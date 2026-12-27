@@ -273,3 +273,82 @@ test('W05 W12 reject malformed numeric input and propagate the cleared view once
   assert.deepEqual(updates, [null])
   assert.equal(session.inspect().subscriptions, 0)
 })
+
+test('W07 quantity inherited from context invalidates a held child even when its final value returns', () => {
+  const count = ui.context('quantity')
+  const child = ui.define({
+    id: 'trigger',
+    kind: 'widget',
+    version: 1,
+    outputs: { press: { type: 'record' } },
+    body: ui.control('trigger', {
+      name: '구매',
+      role: 'button',
+      outputs: { activate: ui.emit('press') },
+    }),
+  })
+  const parent = ui.define({
+    id: 'shop',
+    kind: 'widget',
+    version: 1,
+    effects: { buy: command },
+    body: ui.use('child', ui.ref('kit', 'trigger', 1), {}, { press: ui.request('buy', { count }) }),
+  })
+  const requests: unknown[] = []
+  const plan = ok(ui.compile(parent, { kit: [child] }))
+  const s = ok(
+    ok(
+      plan.prepare(
+        {
+          id: 'buyer',
+          inputs: {},
+          context: { quantity: 1 },
+          allowed: () => true,
+          request: (e) => requests.push(e.args),
+        },
+        { mode: 'live' },
+      ),
+    ).commit(),
+  )
+  const key = s.read()!.children[0].key
+  const held = s.begin(key)!
+  ok(s.update({}, { quantity: 2 }))
+  ok(s.update({}, { quantity: 1 }))
+  assert.equal(s.release(held), false)
+  const good = s.begin(key)!
+  ok(s.update({}, { quantity: 1, accent: 'blue' }))
+  assert.equal(s.release(good), true)
+  assert.deepEqual(requests, [{ count: 1 }])
+  s.dispose()
+})
+
+test('P0-B3 unknown actions and invalid input bindings identify the exact authored bytes', () => {
+  const child = ui.define({
+    id: 'child',
+    kind: 'widget',
+    version: 1,
+    inputs: { price: { type: 'number' } },
+    body: ui.text('cost', ui.input('price')),
+  })
+  const invalid = ui.define({
+    id: 'offer',
+    kind: 'widget',
+    version: 1,
+    body: ui.use('price', ui.ref('shop', 'child', 1), { price: '잘못된 값' }),
+  })
+  for (const format of ['json', 'yaml'] as const)
+    for (const [source, expected, token] of [
+      [{ ...purchase, effects: {} }, 'ui.reference', 'buy'],
+      [invalid, 'ui.type', '잘못된 값'],
+    ] as const) {
+      const text = ok(ui.write(source, format))
+      const result = ui.compile(ok(ui.read(text, format)), { shop: [child] })
+      if (result.ok) assert.fail()
+      assert.equal(result.error.code, expected)
+      assert.equal(result.error.context.document, source.id)
+      assert.equal(result.error.context.version, 1)
+      assert.equal(result.error.path.at(-1), source.id === 'offer' ? 'price' : 'port')
+      const [start, end] = result.error.context.span as number[]
+      assert.equal(Buffer.from(text).subarray(start, end).toString().replace(/["']/g, ''), token)
+    }
+})

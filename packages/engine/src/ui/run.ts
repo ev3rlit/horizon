@@ -75,6 +75,23 @@ function expr(x: unknown, e: Env): unknown {
 function values(map: Fields | undefined, e: Env): Fields {
   return Object.fromEntries(Object.entries(map ?? {}).map(([k, v]) => [k, expr(v, e)]))
 }
+// Identity includes the values read by an action, even if those values came
+// from a parent binding. Style-only context updates may keep a held press.
+function actionInputs(bindings: unknown, rules: Definition['rules'], env: Env) {
+  const reads: unknown[] = []
+  function visit(value: unknown) {
+    if (Array.isArray(value)) return value.forEach(visit)
+    if (!object(value) || Object.hasOwn(value, 'constant')) return
+    if (typeof value.context === 'string' || typeof value.state === 'string') {
+      const found = expr(value, env)
+      reads.push([found !== undefined, found])
+    } else if (value.compute) visit(value.args)
+    else Object.values(value).forEach(visit)
+  }
+  visit(bindings)
+  visit(rules)
+  return reads
+}
 const copy = <T>(v: T): T => {
   checkTree(v)
   return freeze(structuredClone(v))
@@ -192,7 +209,8 @@ function runtime(plan: Compiled, host: UIHost, scope: UIScope) {
                 const link = p.outputs?.[sig.port]
                 return link ? route(link, sig, next, e) : []
               },
-              ancestry + JSON.stringify([p.ref, p.outputs, local]),
+              ancestry +
+                JSON.stringify([p.ref, p.outputs, local, e.item, actionInputs(p.outputs, d.rules, e)]),
             ),
           )
         } else if (p.kind === 'slot') {
@@ -227,7 +245,17 @@ function runtime(plan: Compiled, host: UIHost, scope: UIScope) {
           ) {
             const signature =
               ancestry +
-              JSON.stringify([d.id, d.version, p.outputs, p.role, local, e.item, d.rules, d.effects])
+              JSON.stringify([
+                d.id,
+                d.version,
+                p.outputs,
+                p.role,
+                local,
+                e.item,
+                d.rules,
+                d.effects,
+                actionInputs(p.outputs, d.rules, e),
+              ])
             const prev = actions.get(path)
             generation = prev?.signature === signature ? prev.version : ++serial
             targets.set(path, {
