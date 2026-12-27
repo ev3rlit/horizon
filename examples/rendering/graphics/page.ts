@@ -20,9 +20,10 @@ import { turn, type PathMode } from './recovery/turn'
 import { approach, type FloorMode } from './recovery/approach'
 import { timedFrame } from './recovery/elapsed'
 import { combined, type Shift } from './recovery/combined'
+import { sky } from './recovery/sky'
 let ride: Awaited<ReturnType<typeof combined>>
 let floor: Awaited<ReturnType<typeof approach>>
-let probe: Awaited<ReturnType<typeof air | typeof survey | typeof turn>>
+let probe: Awaited<ReturnType<typeof air | typeof survey | typeof turn | typeof sky>>
 let exercise: Awaited<ReturnType<typeof motion>>
 let device: Hardware
 let clock: ReturnType<typeof meter>
@@ -153,6 +154,9 @@ const operations = {
   },
   async startSurvey(mode: Survey) {
     probe = await survey(device, mode, clock)
+  },
+  async startSky() {
+    probe = await sky(device, clock)
   },
   async startAir(mode: AirMode) {
     probe = await air(device, mode, clock)
