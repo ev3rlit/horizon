@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { workspace, catalog } from '../examples/interface-v3/fleet'
-import { editDocument, type Proposal } from 'everlight-engine/ui/authoring'
+import { ui } from 'everlight-engine/ui'
+import { layoutFrame } from '@everlight/game-ui/portable'
+import { editDocument, restore, type Proposal } from 'everlight-engine/ui/authoring'
 import type { Result } from 'everlight-engine/result'
 import { publish, receive } from '../examples/interface-v3/publish'
 import { segmented } from '../examples/interface-v3/fleet'
@@ -49,4 +51,49 @@ test('P3-4 reconnect a single comparison field and republish with the independen
     requests: 0,
     control: 'slider',
   })
+})
+
+test('P3-4 a private selection and a live press never cross the package boundary', () => {
+  const { catalog: defs, roots, manifest } = publish({ ...catalog, consumer: [segmented] }, segmented)
+  const panel = defs.garage.find((d) => d.id === 'paired')!
+  const inputs = {
+    pinned: { current: 75, max: 100, unit: 'durability' },
+    current: { current: 30, max: 60, unit: 'durability' },
+    selected: { current: 39, max: 100, unit: 'durability' },
+  }
+  const selected: string[] = []
+  const plan = ok(ui.compile(panel, defs))
+  const writer = ok(
+    ok(
+      plan.prepare(
+        { inputs, id: 'private-session', emit: (_, a) => selected.push('private-' + a.id) },
+        { mode: 'live' },
+      ),
+    ).commit(),
+  )
+  const button = layoutFrame(writer.read(), 600, 300).items.find((i) => i.action)!
+  ok(writer.dispatch(button.key, 'activate'))
+  assert.deepEqual(selected, ['private-a'])
+  const pending = writer.begin(button.key)!
+  assert.equal(writer.inspect().pending, 1)
+  const releases = Object.fromEntries(
+    Object.entries(manifest).map(([pkg, entry]) => [pkg, entry.version]),
+  )
+  const raw = JSON.stringify(ok(ui.pack(roots, { catalog: defs, releases })))
+  assert.doesNotMatch(raw, /private-|"current":39/)
+  const restored = ok(restore(JSON.parse(raw), { catalog: defs, releases }))
+  const target = restored.catalog.garage.find((d) => d.id === 'paired')!
+  const reader = ok(
+    ok(
+      ok(ui.compile(target, restored.catalog)).prepare({
+        inputs: { ...inputs, selected: inputs.pinned },
+      }),
+    ).commit(),
+  )
+  assert.equal(reader.inspect().pending, 0)
+  assert.equal(reader.release(pending), false)
+  assert.equal(reader.inspect().requests, 0)
+  assert.equal(writer.inspect().pending, 1)
+  reader.dispose()
+  writer.dispose()
 })
