@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { useRef } from 'react'
-import { Columns2, FolderOpen, Globe, Layers } from 'lucide-react'
+import { Activity, Columns2, FolderOpen, Globe, Layers } from 'lucide-react'
 import type { EngineIssue } from '../../engine/src/result'
 import { Button } from './ui/controls'
 import { Failure } from './ui/Failure'
@@ -63,6 +63,10 @@ function ChooseWorld({
             <Layers />
             멀티 월드
           </a>
+          <a className="button" href="?sample=rl" data-testid="open-rl">
+            <Activity />
+            강화학습
+          </a>
         </nav>
         {error && <Failure error={error} />}
         {fault && (
@@ -88,6 +92,11 @@ async function launch(file?: File) {
     if (!file && new URLSearchParams(location.search).get('sample') === 'worlds') {
       const worlds = await import('./live-world')
       if (!closed) dispose = worlds.mount(root)
+      return
+    }
+    if (!file && new URLSearchParams(location.search).get('sample') === 'rl') {
+      const learning = await import('./rl/workspace')
+      if (!closed) learning.mount(root)
       return
     }
     const session = await import('./session')
