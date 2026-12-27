@@ -47,7 +47,7 @@ export const temporalResolve = defineFeature({
     ),
     freshBackground: parameter.boolean(
       false,
-      'Use a directly sampled background at separating silhouettes for display, without restarting the colour or surface history.',
+      'Display a directly sampled background only on the trailing side of a moving silhouette, keeping the colour and surface histories.',
     ),
     rejectDivergentHistory: parameter.boolean(
       false,

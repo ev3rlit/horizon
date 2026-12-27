@@ -40,9 +40,15 @@ export const sharpen = (sharpness: number, freshBackground = false) =>
             let mark = textureLoad(marks, closest, 0);
             if (mark.b >= 0.99 && mark.a >= 0.99) {
               let center = temporal_moving(closest);
-              let front = temporal_moving(temporal_nearest(closest));
+              let neighbour = temporal_nearest(closest);
+              let front = temporal_moving(neighbour);
               let apart = (front.motion - center.motion) * view.outputSize;
-              if (center.near > 0.0 && center.near < 0.92 * front.near && dot(apart, apart) >= 1.0) {
+              // At the leading edge the same depth gap points against the
+              // relative motion. A jittered background sample there would
+              // erase the arriving foreground. Test both vectors in output pixels.
+              let toward_front = vec2f(neighbour - closest) * view.outputSize / rendered;
+              if (center.near > 0.0 && center.near < 0.92 * front.near &&
+                  dot(apart, apart) >= 1.0 && dot(apart, toward_front) > 0.0) {
                 return Out(vec4f(textureLoad(fresh, closest, 0).rgb, 1.0));
               }
             }
