@@ -1,3 +1,5 @@
+import { sameData, freeze } from '../declarations.js'
+import type { EvaluatedModel } from './evaluate.js'
 import { normalized3 } from '../direction.js'
 import { attempt, type Result } from '../result.js'
 import { pickModelFace, type ArtifactInstance, type ModelArtifact } from './artifact.js'
@@ -23,6 +25,7 @@ export type ModelRepick = Readonly<{
   role?: string
   material?: string
   distance?: number
+  surface?: Readonly<{ source: string; patch: string; parameter: readonly [number, number] }>
 }>
 
 function worldVertex({ mesh, matrix: m }: ArtifactInstance, index: number): XYZ {
@@ -44,7 +47,7 @@ function distance(origin: XYZ, direction: XYZ, a: XYZ, b: XYZ, c: XYZ) {
   const q = cross(delta, ab),
     v = dot(direction, q) / det
   if (Math.min(u, v, 1 - u - v) < -1e-9) return
-  return dot(ac, q) / det
+  return { distance: dot(ac, q) / det, u, v }
 }
 
 /** Re-intersect a visible placement using the detailed display geometry and the original
@@ -61,7 +64,7 @@ export function repickModelFace(artifact: ModelArtifact, ray: ModelRay): Result<
       if (ray.direction.length !== 3 || !ray.direction.every(Number.isFinite)) fail('ray', ['direction'])
       const direction = normalized3(ray.direction) ?? fail('ray', ['direction'])
       const fallback = { part: draw.part, instance: draw.id }
-      const hits: { index: number; distance: number }[] = []
+      const hits: { index: number; distance: number; u: number; v: number }[] = []
       let closest = Infinity
       const { indices, faces } = draw.mesh
       const points = draw.mesh.vertices.map((_, i) => worldVertex(draw, i))
@@ -73,22 +76,137 @@ export function repickModelFace(artifact: ModelArtifact, ray: ModelRay): Result<
           points[indices[i + 1]],
           points[indices[i + 2]],
         )
-        if (t === undefined || !(t >= near && t > 0 && Number.isFinite(t))) continue
-        closest = Math.min(closest, t)
-        hits.push({ index: i / 3, distance: t })
+        if (!t || !(t.distance >= near && t.distance > 0 && Number.isFinite(t.distance))) continue
+        closest = Math.min(closest, t.distance)
+        hits.push({ index: i / 3, ...t })
       }
       const first = hits.filter((h) => h.distance - closest <= 1e-5)
       if (!first.length) return fallback
-      const keys = new Set(first.map((h) => JSON.stringify(faces[h.index])))
-      if (keys.size !== 1 || !faces[first[0].index]) return fallback
-      const triangle = first.find((h) => h.distance === closest)!.index
+      const nearest = first.find((h) => h.distance === closest)!
+      const triangle = nearest.index
+      function recover({ index, u, v }: typeof nearest): ModelRepick['surface'] {
+        const chart = draw!.mesh.charts?.[index]
+        if (!chart) return
+        const [a, b, c] = chart.parameters
+        const at = (k: number) => a[k] * (1 - u - v) + b[k] * u + c[k] * v
+        return { source: chart.source, patch: chart.patch, parameter: [at(0), at(1)] }
+      }
+      const surface = recover(nearest)
+      if (surface) {
+        for (const hit of first) {
+          const other = recover(hit)
+          if (
+            !other ||
+            other.source !== surface.source ||
+            other.patch !== surface.patch ||
+            other.parameter.some((n, i) => Math.abs(n - surface.parameter[i]) > 1e-6)
+          )
+            return fallback
+        }
+        // Some seams are split into different material draw calls. A coincident
+        // second owner at that depth cannot authorize an edit on the first.
+        for (const other of artifact.instances) {
+          if (other === draw || !other.mesh.charts) continue
+          const data = other.mesh.indices
+          for (let k = 0; k < data.length; k += 3) {
+            const t = distance(
+              ray.origin,
+              direction,
+              worldVertex(other, data[k]),
+              worldVertex(other, data[k + 1]),
+              worldVertex(other, data[k + 2]),
+            )
+            if (t && t.distance >= near && Math.abs(t.distance - closest) <= 1e-5) return fallback
+          }
+        }
+      } else if (
+        new Set(first.map((h) => JSON.stringify(faces[h.index]))).size !== 1 ||
+        !faces[triangle]
+      )
+        return fallback
       const selection = checked(
         pickModelFace(artifact, { revision: ray.revision, instance: draw.id, triangle }),
       )
-      return { ...selection, instance: draw.id, distance: closest, triangle }
+      return {
+        ...selection,
+        instance: draw.id,
+        distance: closest,
+        triangle,
+        ...(surface && { surface }),
+      }
     },
     'validation',
     'model.repick',
+  )
+}
+
+export type ModelSurfaceAddress = NonNullable<ModelRepick['surface']> &
+  Readonly<{
+    document: string
+    definition: string
+    part: string
+    placements: readonly (readonly string[])[]
+  }>
+/** Bind a confirmed surface hit to semantic source keys rather than a display triangle. */
+export function modelSurfaceAddress(
+  model: EvaluatedModel,
+  hit: ModelRepick,
+): Result<ModelSurfaceAddress> {
+  return attempt(
+    () => {
+      const part = model.parts.find((p) => p.id === hit.part)
+      const chart = part?.solid.faces.find((f) => sameData(f.key, hit.face))?.chart
+      if (
+        !part ||
+        !hit.surface ||
+        !chart ||
+        chart.source !== hit.surface.source ||
+        chart.patch !== hit.surface.patch
+      )
+        fail('selectionOwner', ['part'])
+      return freeze({
+        document: model.plan.source.id,
+        definition: model.plan.contentId,
+        part: part.id,
+        placements: part.placements ?? [],
+        ...structuredClone(hit.surface),
+      })
+    },
+    'validation',
+    'model.address',
+  )
+}
+
+/** Rebind to a chart after subdivision. Missing, replaced or ambiguous owners reject the edit. */
+export function resolveModelSurface(model: EvaluatedModel, address: ModelSurfaceAddress) {
+  return attempt(
+    () => {
+      const part = model.parts.find((p) => p.id === address.part)
+      if (
+        !part ||
+        model.plan.source.id !== address.document ||
+        model.plan.contentId !== address.definition ||
+        !sameData(part.placements ?? [], address.placements)
+      )
+        fail('selectionOwner', ['part'])
+      const [u, v] = address.parameter
+      if (address.parameter.length !== 2 || ![u, v].every((x) => Number.isFinite(x) && x >= 0 && x <= 1))
+        fail('selectionOwner', ['parameter'])
+      const matches = part.solid.faces.filter(({ chart }) => {
+        if (!chart || chart.source !== address.source || chart.patch !== address.patch) return false
+        // Include adjacent cells on the same chart. The address remains unique even
+        // if several triangles include a knot on the edge of their parameter domain.
+        const [a, b, c] = chart.parameters
+        const cross = (p: typeof a, q: typeof b) =>
+          (q[0] - p[0]) * (v - p[1]) - (q[1] - p[1]) * (u - p[0])
+        const turns = [cross(a, b), cross(b, c), cross(c, a)]
+        return turns.every((t) => t >= -1e-12) || turns.every((t) => t <= 1e-12)
+      })
+      if (!matches.length) fail('selectionOwner', ['patch'])
+      return { part, faces: matches }
+    },
+    'validation',
+    'model.resolveSurface',
   )
 }
 

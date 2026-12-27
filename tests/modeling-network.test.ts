@@ -10,6 +10,9 @@ import {
   inspectModel,
   inspectModelArguments,
   materializeModel,
+  modelSurfaceAddress,
+  resolveModelSurface,
+  repickModelFace,
   modelDefinitions,
   modelWorkshop,
   offsetSurface,
@@ -194,4 +197,34 @@ test('V0.3: derivative failure precedes smoothing and crease shading preserves d
   network.seams[0].continuity = 'crease'
   network.points.a10 = [...network.points.a00]
   failure(openModelSource(doc, workshopV4), 'derivative')
+})
+
+test('V0.4: a diagonal resolves by chart coordinates and survives resampling but a material seam or tied owner cannot be edited', () => {
+  const { doc, network, offset } = example()
+  offset.delta = [0, 0, 0]
+  network.patches[1].material = 'trim'
+  const start = value(openModelSource(doc, workshopV4))
+  const artifact = value(materializeModel(start.parts, 2))
+  const ray = {
+    origin: [-0.4375, 0.5625, 3],
+    direction: [0, 0, -1],
+    instance: 'draw0',
+    revision: 2,
+  } as const
+  const hit = value(repickModelFace(artifact, ray))
+  assert.deepEqual(hit.surface, { source: 'flared', patch: 'left', parameter: [0.5625, 0.5625] })
+  const address = value(modelSurfaceAddress(start, hit))
+  network.patches[0].segments = [16, 16]
+  const next = value(openModelSource(doc, workshopV4, 1))
+  assert.equal(value(resolveModelSurface(next, address)).faces.length, 6)
+  const detail = value(materializeModel(next.parts, 3))
+  assert.deepEqual(value(repickModelFace(detail, { ...ray, revision: 3 })).surface, hit.surface)
+  failure(resolveModelSurface(next, { ...address, patch: 'unknown' }), 'selectionOwner')
+  failure(resolveModelSurface(next, { ...address, part: 'other' }), 'selectionOwner')
+  failure(resolveModelSurface(next, { ...address, definition: 'foreign' }), 'selectionOwner')
+  const seam = value(repickModelFace(artifact, { ...ray, origin: [0, 0.125, 3] }))
+  assert.equal(seam.face, undefined)
+  failure(modelSurfaceAddress(start, seam), 'selectionOwner')
+  const duplicate = value(materializeModel([...start.parts, { ...start.parts[0], id: 'duplicate' }], 2))
+  assert.equal(value(repickModelFace(duplicate, ray)).face, undefined)
 })
