@@ -5169,6 +5169,7 @@
       "pathFlow",
       "placedTexture",
       "present",
+      "projectedTerrainMaterial",
       "rapidFoam",
       "rasterFeature",
       "reflectionProbes",
