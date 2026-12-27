@@ -10,6 +10,7 @@ from sb3_contrib.common.maskable.utils import get_action_masks
 
 from adapters import ArenaEnv, ArenaVec, flags, joint
 from client import MAX_BYTES, SPACE, TIMEOUT, Session, pb, rule
+from evaluate import duels
 
 
 def idle(obs, allowed):
@@ -17,6 +18,23 @@ def idle(obs, allowed):
 
 
 def check_fixture(endpoint):
+    # B alone ends after one turn. Its final observation and score must not
+    # be overwritten while A and C continue in the same session.
+    with Session(endpoint, ["A", "B", "C"]) as game:
+        jobs = [(71, "idle", "idle"), (71, "idle", "rule"), (71, "idle", "idle")]
+        policies = {"idle": idle, "rule": rule}
+        matches = duels(game, jobs, policies, [])
+        assert [m["slot"] for m in matches] == ["A", "B", "C"]
+        assert [m["reason"] for m in matches] == ["limit", "defeat", "limit"]
+        assert [len(m["trace"]) for m in matches] == [10, 1, 10]
+        assert {m["trace"][0]["request"] for m in matches} == {2}
+        assert matches[0]["trace"] == matches[2]["trace"]
+        assert game.wire.stats["StepBatch"] == 10
+        assert game.points["B"].observation[0] == 0
+        game.reopen()
+        single = duels(game, jobs[1:2], policies, [])
+        assert len(single) == 1 and single[0]["session"] != matches[0]["session"]
+        assert single[0]["slot"] == "A" and single[0]["reason"] == "limit"
     env = ArenaVec(endpoint, 3, opponents=[idle, rule, idle])
     try:
         env.seed(71)

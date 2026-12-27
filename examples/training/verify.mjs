@@ -74,6 +74,32 @@ try {
       assert.deepEqual(completed.map((t) => t.slot).sort(), ['A', 'B', 'C'])
       assert.equal(new Set(completed.map((t) => t.session)).size, 1)
       assert.equal(fixture.inspect().transitions, 4)
+      if (attempt === 3) {
+        const [profile] = JSON.parse(
+          await run(
+            'examples/training/python/profile_arena.py',
+            fixture.address,
+            '--worlds',
+            '3',
+            '--rounds',
+            '11',
+            '--check',
+          ),
+        )
+        assert.deepEqual(
+          [
+            profile.batch,
+            profile.stepCalls,
+            profile.resetCalls,
+            profile.queryCalls,
+            profile.transitions,
+            profile.wireChecked,
+            profile.points.length,
+          ],
+          [3, 11, 1, 0, 33, 33, 10],
+        )
+        assert.equal(fixture.inspect().transitions, 37)
+      }
       if (!wireOnly && attempt === 3)
         console.log(await run('examples/training/python/test_adapters.py', fixture.address, '--fixture'))
     } finally {

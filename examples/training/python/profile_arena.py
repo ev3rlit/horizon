@@ -102,7 +102,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("endpoint")
     parser.add_argument("--worlds", type=int, default=64)
-    parser.add_argument("--batch", default="1,16,64")
+    parser.add_argument("--batch", help="comma-separated widths, default up to 64 negotiated rows")
     parser.add_argument("--rounds", type=int, default=1)
     parser.add_argument("--seconds", type=float, default=0)
     parser.add_argument("--warmup", type=float, default=0)
@@ -120,9 +120,16 @@ if __name__ == "__main__":
         torch.set_num_threads(1)
         policy = FrozenPolicy(args.model)
     with Session(args.endpoint, [f"W{i}" for i in range(args.worlds)]) as game:
+        maximum = min(game.max_rows, args.worlds)
+        try:
+            widths = [min(64, maximum)] if args.batch is None else list(map(int, args.batch.split(",")))
+        except ValueError:
+            parser.error("expected comma-separated integer widths")
+        if any(not 1 <= n <= maximum for n in widths):
+            parser.error("batch exceeds world count or negotiated max_rows")
         reset(game, game.slots, args.seed)
         results = []
-        for n in map(int, args.batch.split(",")):
+        for n in widths:
             warmup = 0
             if args.warmup:
                 warmup = run(game, n, 1, args.warmup, policy, args.seed)["elapsedMs"]

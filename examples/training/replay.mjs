@@ -10,11 +10,18 @@ export function replayEvaluation(evaluation, limit) {
   const trace = [],
     seen = new Set()
   for (const [i, game] of evaluation.games.entries()) {
+    // Legacy solo recordings have no slot. Several arenas can legitimately
+    // share a single StepBatch request in the same session.
+    const { slot = 'A' } = game
+    if (typeof slot !== 'string' || !slot || typeof game.session !== 'string' || !game.session)
+      throw Error('replay.identity')
+    const totals = [0, 0]
     const sim = new Simulation('evaluation_' + i)
     try {
       let frame = sim.reset({ seed: game.seed, episode: 1, limit })
       for (const record of game.trace) {
-        const key = game.session + '/' + record.request
+        if (!Number.isSafeInteger(record.request) || record.request <= 0) throw Error('replay.request')
+        const key = JSON.stringify([game.session, record.request, slot])
         if (seen.has(key)) throw Error('replay.duplicate ' + key)
         seen.add(key)
         const [blue, red] = record.actions
@@ -23,14 +30,27 @@ export function replayEvaluation(evaluation, limit) {
           frame.token.decision !== record.decision ||
           frame.ticks !== record.ticks ||
           frame.atUs !== record.atUs ||
+          !Number.isFinite(record.blueReward) ||
           Math.abs(frame.rewards.blue - record.blueReward) > 1e-9
         )
           throw Error('replay.divergence ' + key)
-        trace.push({ session: game.session, request: record.request, slot: 'A', frame })
+        totals[0] += frame.rewards.blue
+        totals[1] += frame.rewards.red
+        trace.push({ session: game.session, request: record.request, slot, frame })
       }
       const reason =
         frame.reason === 'blue' ? 'victory' : frame.reason === 'red' ? 'defeat' : frame.reason
       if (!ended(frame) || reason !== game.reason) throw Error('replay.terminal ' + i)
+      if (
+        game.rewards !== undefined &&
+        (!Array.isArray(game.rewards) ||
+          game.rewards.length !== 2 ||
+          totals.some(
+            (value, seat) =>
+              !Number.isFinite(game.rewards[seat]) || Math.abs(value - game.rewards[seat]) > 1e-9,
+          ))
+      )
+        throw Error('replay.rewards ' + i)
     } finally {
       sim.dispose()
     }
