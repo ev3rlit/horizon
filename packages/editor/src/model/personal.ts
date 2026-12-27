@@ -67,7 +67,7 @@ export function resumeDesk(
     layout &&
     typeof layout === 'object' &&
     'version' in layout &&
-    layout.version === 2 &&
+    (layout.version === 2 || layout.version === 3) &&
     'notes' in layout &&
     layout.notes &&
     typeof layout.notes === 'object'

@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package spellimals.policy.v1;
+
+// A frozen policy sees only one public observation. No session token or mutation.
+service Recommender {
+  rpc Recommend(RecommendationRequest) returns (Recommendation);
+}
+
+message RecommendationRequest {
+  string request_id = 1;
+  string task = 2;
+  string spec_sha256 = 3;
+  string bundle_id = 4;
+  repeated double observation = 5;
+  repeated bool mask = 6;
+}
+
+message Recommendation {
+  string request_id = 1;
+  string task = 2;
+  string spec_sha256 = 3;
+  string bundle_id = 4;
+  optional uint32 action = 5; // missing is distinct from action zero
+}

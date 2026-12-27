@@ -2,7 +2,15 @@
 
 [01 분석](analysis.ko.md) · [개발 계획과 인수 시험](development.ko.md#phases) · [모드별 프롬프트](prompt.ko.md) · [평가 제안서](proposal.ko.md)
 
-**다음 작업은 [03 Ultra 통합 구현](prompt.ko.md#implementation)이다.** [인수 시험](contract.ko.md#acceptance) P0-A에서 시드 47341의 두 경기를 고정하고, P1의 직렬 실행을 기준으로 P5-C까지 한 번에 이어 간다. 01에서 확인한 [기본 타입 검사 오류 3건](analysis.ko.md#discovery)은 03에서 예제 설정을 바꾼 뒤 다시 확인한다.
+## 2026-12-27 · 03 Ultra 통합 구현 완료
+
+**[P0-A~P5-C 18개 구현 시험 통과](implementation.ko.md).** [실행 안내](../../../examples/spellimals/learning/guide.md)에서 첫 선택, 학습과 재투입, 실제 브라우저 추천을 재현할 수 있다. 다음 작업은 [04 Persistent](prompt.ko.md#measure) 한 번으로 04A 기준 측정부터 진행한다.
+
+- 사용자 요청에 따라 `main`의 `9d146ca7`에서 `feat/spellimals-rl`을 분기했다. 위치는 `.worktrees/spellimals-rl`이다. 시작 시 추가·수정·스테이징 0건이었다. 원래 작업 폴더의 미커밋 변경은 가져오지 않았다.
+- P0·P1은 `85ed1c58`과 `7dabbdc2`, P2는 `99d58a33`·`c335dde9`와 공용 Python 전송부의 `5a11e46c`·`8016c013`에서 확인한다. 기존 타입 오류 3건을 해소했다.
+- P3 학습과 판본 검증은 `26801941`·`7b022d0b`·`cbbf454a`·`a8f354ca`, P4는 `ae42d554`·`51e26c6a`·`56ee1d34`다. 16여정 64전이와 새 프로세스에서의 단건·배치 행동, Chrome에서 수정·취소·적용·관전을 검증했다.
+- P5의 독립 검산, 승수·참여자 집계는 `58cf4664`·`caab0729`·`a943a6fc`다. `75f60174`의 새 사본에서 npm 명령으로 설치부터 재현했다. [전체 결과와 별도 문서 검사 실패](implementation.ko.md)를 기록했다.
+- [네 여정](../../../examples/spellimals/learning/four.json)과 연결 시험용 동결 모델을 준비했다. **04 측정 미실행, 개선 후보 0/2 사용**. 05 본 훈련과 최종 평가 시드는 사용하지 않았다. 참여자 성공률도 미측정이다.
 
 ## 2026-12-27 · 02 Max 통합 설계 완료
 
@@ -31,7 +39,7 @@
 - 도중에 `c83c41b1`이 합쳐졌다. Spellimals·학습 예제·호스팅·시뮬레이션 경로는 바뀌지 않았다. 루트의 렌더링 별칭 추가 후에도 [기본 타입 검사](analysis.ko.md#discovery) 오류 3건과 설치본 대조 통과를 다시 확인했다.
 - 게임·첫 관측 근거는 `1c97eef3`, 워커·Python·실제 gRPC 대조는 `5523f9d2`에서 확인할 수 있다. 원본 화면과 최종 판정은 [화면 대조](analysis.ko.md#screen)와 [검산](analysis.ko.md#evaluation)에 이어진다.
 
-## 시험별 분석 결과와 남은 검증
+## 01 종료 당시의 분석 결과와 남은 검증
 
 아래는 **01에서 확인한 선행 근거**다. 03의 통합 예제 인수 시험은 18개 모두 미실행이다. 거부·격리·불일치를 의도한 대조에서 그 결과가 관측돼도 제품 기능이 완료되지는 않는다.
 

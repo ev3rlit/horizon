@@ -22,6 +22,8 @@
 | 지속 평가 벤치마크 | 제안서 원문을 보존하고 기존 평가 도구를 최대한 활용해 설계안과 단계별 개발 계획을 작성한다. | 2026-12-26 |
 | [Networking과 전용 서버](#networking과-전용-서버) | 월드 호스팅과 전용 서버 설계를 먼저 검토하고 단계별 개발 계획과 모드별 프롬프트를 작성한다. | 2026-12-26 |
 | [멀티 월드 시뮬레이션과 강화학습](#멀티-월드-시뮬레이션과-강화학습) | Python과의 첫 연결에 gRPC를 사용한다. ML-Agents 참고 내용을 제안서와 P0~P5 개발 계획·프롬프트에 반영한다. | 2026-12-26 |
+| [월드 렌더링과 뷰포트](#멀티-월드-시뮬레이션과-강화학습) | 게임이 사용하는 화면을 월드 선택만으로 관전하는 구조를 먼저 설계한다. | 2026-12-27 |
+| [강화학습 도구와 기본 배치](#멀티-월드-시뮬레이션과-강화학습) | 강화학습 기능은 개별 캔버스 오브젝트로 제공한다. 새 탭은 캔버스만 추가한다. 빈 곳을 우클릭해 도구나 기본 배치 템플릿을 넣는다. 범용 모니터링과 Spellimals 예제를 분리한다. | 2026-12-27 |
 | 렌더링 제안서 | 새 렌더링의 큰 그림이다. 엔진의 핵심이 될 수 있다. | 2026-12-25 |
 | 렌더링 개발 범위 | 제안서의 P0부터 P4까지 끝까지 구현한다. 모호한 부분은 묻지 않고 언리얼, 유니티, 후디니, 엔비디아처럼 잘 알려진 방식을 찾아 따른다. | 2026-12-25 |
 | 렌더링 개발 재개 | 기존 중단 범위에서 Execution E0~E4와 함께 렌더링 v2 0~D만 재개한다. | 2026-12-26 |
@@ -293,6 +295,20 @@
 
 **연동 방식 결정(2026-12-26).** [Unity ML-Agents 검토](../features/multi-world-runtime/multi-world-reinforcement-learning.md#ml-agents)를 제안서·개발 계획·개발 프롬프트에 반영한다. 첫 실험부터 실제 학습에 사용할 통신 경로를 검증하기 위해 Everlight와 Python은 [gRPC로 연결한다](../features/multi-world-runtime/multi-world-reinforcement-learning.md#grpc). 기존 표준 입출력 파이프 선행안은 폐기한다. 서버와 클라이언트의 역할, 메시지 형식과 학습기 선택은 설계 제안이다.
 
+**강화학습 에디터 구성 결정(2026-12-27).** 일반 월드 도구 옆에 필요한 기능만 배치하고 여러 실행을 비교할 수 있도록 강화학습 기능을 각각 캔버스 오브젝트로 제공한다. 전용 페이지 개념을 없애고 기존 화면 구성은 기본 레이아웃 템플릿으로 제공한다. 펼친 뒤에는 각 오브젝트와 연결을 독립적으로 편집할 수 있어야 한다. [캔버스 오브젝트 설계 제안](../features/reinforcement-learning-editor/v2/proposal.ko.md)의 도구 수, 연결 형식과 배치는 검토안이다.
+
+**탭과 레이아웃 분리 결정(2026-12-27).** 템플릿이 많아져도 탭 생성에 선택 단계가 늘어나지 않도록 새 탭은 새 캔버스를 바로 추가한다. 사용자는 그 캔버스에서 무엇을 어디에 배치할지 결정한다. 필요할 때만 레이아웃 템플릿을 가져온다. [새 캔버스의 동작](../features/reinforcement-learning-editor/v2/proposal.ko.md#canvas-first)을 따른다.
+
+**캔버스 우클릭 삽입 결정(2026-12-27).** 사용자가 먼저 배치할 위치를 정할 수 있도록 [캔버스 빈 곳을 우클릭해 삽입](../features/reinforcement-learning-editor/v2/proposal.ko.md#insert)하는 동작을 기본으로 한다. 같은 위치에 개별 오브젝트나 레이아웃 템플릿을 넣을 수 있다. 탭 제목의 우클릭은 기존 탭 관리에 사용한다. 사용자가 바로 구현하기로 결정해 [일반 에디터에 통합하고 기존 실행으로 검증했다](../features/reinforcement-learning-editor/v2/implementation.ko.md).
+
+**삽입 메뉴의 기본 탐색 방식(2026-12-27).** 오브젝트가 수백 개로 늘어도 찾아보기 쉽도록 캔버스를 우클릭하면 접힌 분류를 먼저 보여 준다. 분류를 펼치거나 이름으로 전체 항목을 검색해 삽입할 수 있다. 학습 중 필요한 정보와 예제 분석의 구분은 [현재 14개 도구의 역할 검토](../features/reinforcement-learning-editor/v2/implementation.ko.md#roles)에 기록했다. 당시 기본 배치 개편은 검토안이었다.
+
+**범용 강화학습과 예제 분리 결정(2026-12-27).** 사용자가 학습 중 보는 정보와 특정 게임을 분석할 때 필요한 정보를 구분하도록 요청했다. Live World와 기존 강화학습 에디터를 분석해 공통 모니터링은 일반 캔버스에서 제공하고, 손패·전투·게임별 정책 검사는 Spellimals 예제로 분리한다. 기존 화면 전체를 기본 배치로 제공하던 결정을 이 범위에서 변경한다. [구현과 검증](../features/reinforcement-learning-editor/v3/implementation.ko.md)에 정리한 기본 도구 6개와 예제 14개 구성은 이 결정을 반영한 구현 선택이다.
+
+**선택한 학습 월드 관전 결정(2026-12-27).** 사용자는 Live World처럼 선택한 월드에서 강화학습이 진행되는 실제 게임 화면을 요청했다. 기본 배치의 **환경 관전**은 화면을 제공하는 실행에서 선택한 워커의 게임 화면을 먼저 보여 준다. 월드 선택과 카메라는 관전자에게만 적용한다. 진행 중인 화면, 확정된 스텝의 재생, 관측값을 구분한다. [첫 적용 대상과 동작](../features/reinforcement-learning-editor/v3/implementation.ko.md#watch)은 관리자가 시작한 Spellimals 학습이다.
+
+**월드 렌더링과 뷰포트 설계 요청(2026-12-27).** 사용자는 게임마다 강화학습용 화면을 따로 만드는 문제를 지적하고, 월드를 선택하면 기존 게임 화면을 볼 수 있는 설계를 먼저 요청했다. [World Rendering & Viewport 제안](../features/world-rendering-viewport/proposal.ko.md)은 월드 런타임, 월드 관리자, 월드 뷰포트와 강화학습 에디터의 현재 경로를 대조한다. `live-world`는 월드 관리자 예제의 코드 위치다. 공통 선택 포트와 기본 시점 선언, 이행 방법은 검토할 제안이다.
+
 **제안.** [검토 실험](../features/multi-world-runtime/simulation-verification.ko.md)에서 GAS 월드의 실행과 저장 지원 범위가 달랐다. 기존 P3의 복원·분기 검증을 P1로 옮겨 지속형 월드 풀과 학습기 연결에 앞서 확인한다. 단계별 기술 선택과 인수 기준은 검토 대상이다.
 
 ## 폴더 구조
@@ -521,6 +537,10 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 **Spellimals 강화학습 예제 개발 계획 요청(2026-12-27).** `main`에서 Spellimals 제안서를 바탕으로 [단계별 개발 계획](../features/reinforcement-learning-example/development.ko.md)과 [개발 모드별 프롬프트](../features/reinforcement-learning-example/prompt.ko.md)를 작성한다. 예제의 P0~P5 구분과 실험 예산·판정 기준은 계획에서 제안한 값이다.
 
 **Spellimals 강화학습 예제 통합 설계(2026-12-27).** `main`에서 [02 Max 통합 설계](../features/reinforcement-learning-example/contract.ko.md)를 마쳤다. 기존 아레나와 별도로 예제에서 공개 학습 세션과 방 워커를 조합한다. 정책 추천은 읽기 전용 gRPC로 조회하고 플레이어가 적용할 때만 여정을 진행한다. [03 Ultra 한 번](../features/reinforcement-learning-example/prompt.ko.md#implementation)으로 P0~P5를 구현하고, 성능과 사용성은 후속 시험에서 평가한다.
+
+**Reinforcement Learning Editor 개발 계획 요청(2026-12-27).** 기존 Live World와 Spellimals 학습을 분석한 [에디터 제안서](../features/reinforcement-learning-editor/proposal.ko.md)를 바탕으로 [단계별 개발 계획](../features/reinforcement-learning-editor/development.ko.md)과 [피처 전체의 모드별 프롬프트](../features/reinforcement-learning-editor/prompt.ko.md)를 작성한다. P0~P5 구분과 인수 시험·성능 목표는 계획에서 제안한 값이다.
+
+**Reinforcement Learning Editor 통합 설계(2026-12-27).** `feat/spellimals-rl`에서 [02 Max 설계](../features/reinforcement-learning-editor/contract.ko.md)를 마쳤다. 두 세션의 같은 슬롯이 관전 화면에서 겹치고 환경 확정과 버퍼 반영 시점이 달라 [조회 모델과 증거를 분리](../features/reinforcement-learning-editor/contract.ko.md#boundary)한다. Live World의 화면 구성을 공유하고 학습 계측·제어에는 별도 로컬 gRPC를 쓴다. [03 Ultra 한 번](../features/reinforcement-learning-editor/prompt.ko.md#implementation)으로 P0~P5를 구현한다. 전송 상한과 측정 조건은 이 피처의 시험 기준이다.
 
 ## 엔진 사용법 조회
 

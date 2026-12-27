@@ -32,3 +32,15 @@ if (process.isMainFrame)
       return () => ipcRenderer.removeListener('editor:change', receive)
     },
   })
+
+if (process.isMainFrame)
+  contextBridge.exposeInMainWorld('everlightRL', {
+    run(command) {
+      return ipcRenderer.invoke('editor:rl', command)
+    },
+    subscribe(listener) {
+      const receive = (_event, data) => listener(data)
+      ipcRenderer.on('editor:rl-summary', receive)
+      return () => ipcRenderer.removeListener('editor:rl-summary', receive)
+    },
+  })

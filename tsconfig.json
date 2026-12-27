@@ -14,6 +14,8 @@
       "everlight-engine/cinematic/data": ["./packages/engine/src/cinematic/data.ts"],
       "@everlight/cinematic-production": ["./packages/cinematic-production/src/index.ts"],
       "@everlight/cinematic-production/node": ["./packages/cinematic-production/src/node.ts"],
+      "everlight-engine/gameplay/spells": ["./packages/engine/src/gameplay/spells/index.ts"],
+      "everlight-engine/hosting": ["./packages/engine/src/hosting/index.ts"],
       "@everlight/rendering/material": ["./packages/rendering/src/features/material/index.ts"],
       "everlight-engine": ["./packages/engine/src/public.ts"],
       "everlight-engine/world": ["./packages/engine/src/declaration/world.ts"],

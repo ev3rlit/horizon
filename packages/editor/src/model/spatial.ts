@@ -4,6 +4,7 @@ export const minScale = 1e-6
 export type Navigation = { x: number; y: number; scale: number; scaleY?: number }
 export const verticalScale = (nav: Navigation) => nav.scaleY ?? nav.scale
 export function canvasBounds(layout: Canvas) {
+  if (!layout.children.length) return { left: 0, top: 0, width: 0, height: 0 }
   const left = Math.min(...layout.children.map((t) => t.position[0]))
   const top = Math.min(...layout.children.map((t) => t.position[1]))
   const width = Math.max(...layout.children.map((t) => t.position[0] + t.size[0])) - left
@@ -11,6 +12,7 @@ export function canvasBounds(layout: Canvas) {
   return { left, top, width, height }
 }
 export function fit(layout: Canvas, [w, h]: Pair): Navigation {
+  if (!layout.children.length) return { x: 0, y: 0, scale: 1 }
   const { left, top, width, height } = canvasBounds(layout)
   const scale = Math.min(
     1.4,

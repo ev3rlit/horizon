@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import {
   PencilLine,
   Languages,
@@ -25,7 +25,6 @@ import { PlanReview } from './PlanReview'
 import type { PanelDefinition } from '../panels/definition'
 import { nameOf } from '../panels/recipes'
 import { replaceMember } from '../panels/sheets'
-import { savePackage } from '../model/package'
 import { registryFor, newId, type Kind } from '../model/registry'
 import { Hierarchy, Properties } from './Properties'
 import { IndependentPlay, GameUI } from './Play'
@@ -62,7 +61,11 @@ import { ControlPanel } from './ControlPanel'
 import { Inspector } from './Inspector'
 import { Viewport, focusFeature } from './Viewport'
 
+const TrainingTool = lazy(() =>
+  import('../rl/workspace').then(({ TrainingTool }) => ({ default: TrainingTool })),
+)
 const icons: Record<Kind, LucideIcon> = {
+  training: Activity,
   'plan-review': ListChecks,
   'reactive-context': Languages,
   'rule-graph': Network,
@@ -91,6 +94,11 @@ const icons: Record<Kind, LucideIcon> = {
 }
 type RenderProps = Pick<Props, 'editor' | 'scene' | 'sessions' | 'tool' | 'reveal'> & { id: string }
 const panels: Record<string, React.ComponentType<RenderProps>> = {
+  training: ({ editor, id }) => (
+    <Suspense fallback={<p role="status">학습 도구를 불러오는 중…</p>}>
+      <TrainingTool key={editor.layoutLoad} editor={editor} id={id} />
+    </Suspense>
+  ),
   'plan-review': PlanReview,
   'reactive-context': ContextPanel,
   inspector: ({ editor, id, scene }) => (
@@ -501,7 +509,7 @@ export function ToolMenu({
             onClick={() => {
               try {
                 const next = choicesForSlot.find((p) => nameOf(p) === replacement)!
-                if (editor.openLayout(savePackage(replaceMember(editor, id, next))).ok) reframe(id)
+                if (editor.replacePanel(() => replaceMember(editor, id, next)).ok) reframe(id)
               } catch (error) {
                 editor.report(error)
               }
@@ -513,7 +521,6 @@ export function ToolMenu({
           label="도구 닫기"
           text="도구 닫기"
           icon={X}
-          disabled={!others.length}
           onClick={() => {
             if (editor.layout([{ kind: 'close', id }], page.id).ok) reframe()
             close()

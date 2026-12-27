@@ -1,4 +1,5 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["*.ts", "campaign/**/*.ts", "content/**/*.ts", "encounters/**/*.ts", "field/**/*.ts", "screens/**/*.ts"]
+  "compilerOptions": {"paths": {}},
+  "include": ["learning/**/*.ts", "*.ts", "campaign/**/*.ts", "content/**/*.ts", "encounters/**/*.ts", "field/**/*.ts", "screens/**/*.ts"]
 }

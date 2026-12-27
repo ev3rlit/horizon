@@ -323,7 +323,11 @@ export function Project({ editor, close, refit, preferences, setPreferences, roo
           icon={Download}
           onClick={() => save(editor.workspace, '.workspace.json')}
         />
-        <small>CLI v1에는 기본 도구와 배치만 저장됩니다.</small>
+        <small>
+          CLI 배치 v{editor.workspace.version}에는 기본 도구와 배치만 저장됩니다.
+          {editor.workspace.version === 2 &&
+            ' 빈 캔버스와 탭 이름을 함께 보존하려면 상단의 배치 저장을 사용하세요.'}
+        </small>
         <Button
           label="그룹 실행 취소"
           text="그룹 실행 취소"

@@ -1,0 +1,149 @@
+#rewards.experiment {
+  display: block;
+  overflow: auto;
+  background: #f1f4ecf2;
+}
+.experiment .rewardBody {
+  margin: 0 auto;
+  max-height: none;
+  gap: clamp(7px, 1.1vh, 12px);
+}
+.experiment .deck {
+  min-height: max-content;
+}
+.experiment .candidate[aria-pressed='true'] {
+  background: var(--leafSoft);
+  box-shadow: 0 0 0 3px var(--leaf);
+}
+.trial,
+.branches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 910px);
+  padding: 4px;
+}
+.trial > :is(div, button),
+.branches section,
+#trainingWatch button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: var(--lift);
+  text-align: left;
+  white-space: normal;
+}
+.trial > div,
+.trial button:hover,
+#trainingWatch button[aria-pressed='true'] {
+  background: var(--leafSoft);
+  box-shadow: 0 0 0 2px var(--leaf);
+}
+.trial small,
+.branches small {
+  color: var(--leaf);
+  font-weight: 700;
+}
+.studyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+}
+.studyActions button {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--leaf);
+  min-height: 36px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.experiment .trialStatus:empty,
+.studyProgress:empty {
+  display: none;
+}
+.studyProgress,
+.trialStatus {
+  color: #a43f25;
+  font-weight: 650;
+}
+.fork {
+  width: min(100%, 910px);
+  padding: 14px 0;
+  text-align: center;
+}
+.fork h3 {
+  margin-bottom: 5px;
+}
+.branches {
+  grid-template-columns: 1fr 1fr;
+  margin: 8px auto;
+}
+#trainingWatch {
+  position: absolute;
+  bottom: var(--bottom);
+  left: var(--gutter);
+  right: var(--gutter);
+  margin: auto;
+  width: min(1060px, 100% - 2 * var(--gutter));
+  background: var(--sheet);
+  padding: 14px;
+  border-radius: 16px;
+  text-align: center;
+}
+#trainingWatch div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+#trainingWatch button {
+  white-space: pre-line;
+  font-size: 14px;
+}
+.watching :is(footer, nav, #banner) {
+  display: none;
+}
+.watching #seedButton {
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .trial {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .trial > :is(div, button),
+  .branches section,
+  #trainingWatch button {
+    padding: 9px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .trial small {
+    font-size: 11px;
+  }
+  .branches {
+    grid-template-columns: 1fr;
+  }
+  .experiment .headline h2 {
+    font-size: 17px;
+  }
+  .experiment .apply .primary {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+  #trainingWatch div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .studyActions {
+    gap: 4px 10px;
+  }
+  .studyActions button {
+    font-size: 12px;
+  }
+}

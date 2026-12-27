@@ -1,0 +1,151 @@
+.empty-board-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  pointer-events: none;
+  gap: 7px;
+  color: var(--muted);
+  padding: 16px;
+  text-align: center;
+}
+.empty-board-hint span:first-child {
+  font-weight: 600;
+  font-size: 16px;
+  color: #d1d7df;
+}
+.insert-menu {
+  width: min(356px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  background: #1e2228;
+  border: 1px solid #474e57;
+  box-shadow: 0 12px 40px #0008;
+}
+.insert-menu.by-pointer {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+}
+.insert-menu::backdrop {
+  background: transparent;
+}
+.insert-menu svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.insert-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid var(--edge);
+  padding: 7px 9px 7px 15px;
+}
+.insert-bar input,
+.insert-bar strong {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  padding: 0;
+  border: 0;
+}
+.insert-bar input:focus {
+  box-shadow: none;
+  outline: none;
+}
+.insert-bar > svg {
+  color: var(--accent);
+}
+.insert-results {
+  padding: 6px;
+  max-height: min(532px, calc(100dvh - 85px));
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.insert-row .insert-toggle {
+  width: 13px;
+  color: var(--muted);
+}
+.insert-row [aria-expanded='true'] .insert-toggle {
+  transform: rotate(90deg);
+}
+.insert-row [aria-expanded='true'] {
+  color: var(--accent);
+}
+.insert-row .insert-version {
+  max-width: 45%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.insert-row small {
+  font-variant-numeric: tabular-nums;
+}
+.insert-row[data-folder='folder/templates'],
+.insert-row[data-folder='folder/favorites'] {
+  border-top: 1px solid var(--edge);
+  padding-top: 5px;
+  margin-top: 5px;
+}
+.insert-row {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.insert-row button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  color: #e4e9ed;
+}
+.insert-row button[role='option'],
+.insert-row button[role='treeitem'] {
+  flex: 1;
+  min-width: 0;
+}
+.insert-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  flex: 1;
+}
+.insert-row button[aria-selected='true'] {
+  background: #253e3a;
+  color: var(--accent);
+}
+.insert-row button[aria-pressed='true'] svg {
+  fill: var(--warm);
+  color: var(--warm);
+}
+.insert-row .insert-star {
+  padding: 8px;
+  color: #85909a;
+}
+.insert-row small,
+.insert-results h4,
+.insert-preview p {
+  color: var(--muted);
+  font-size: 11px;
+}
+.insert-results h4 {
+  margin: 10px 9px 4px;
+  font-weight: 600;
+}
+.insert-results p,
+.insert-menu .error {
+  margin: 12px;
+}
+.insert-preview {
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+.insert-preview p {
+  margin: 0;
+}
+.insert-preview .confirm-insert {
+  justify-self: end;
+}

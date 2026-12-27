@@ -1,6 +1,15 @@
-import { changeWorkspace, type Pair, type Workspace, type Tool, type Layout } from './workspace'
+import {
+  changeWorkspace,
+  mapAt,
+  nextPosition,
+  type Pair,
+  type Workspace,
+  type Tool,
+  type Layout,
+} from './workspace'
 import { sameData } from '../../../engine/src/declarations'
 import { reject } from './edit'
+import { trainingPanels } from '../panels/training'
 import { authorTools } from '../panels/game-tools'
 import { contextPanel } from '../panels/context'
 import { planPanel } from '../panels/plan-review'
@@ -75,6 +84,7 @@ export const builtins = [
   ...authorTools,
   contextPanel,
   planPanel,
+  ...trainingPanels,
 ]
 export class PanelRegistry {
   private definitions = new Map<string, Map<number, PanelDefinition>>()
@@ -91,7 +101,12 @@ export class PanelRegistry {
           ['definitions', def.id, 'version'],
           '이미 등록된 패널입니다. ' + def.id,
         )
-      if (!builtins.includes(input) && (def.renderer !== 'controls' || def.base !== 'inspector'))
+      if (
+        !builtins.includes(input) &&
+        (def.renderer !== 'controls' ||
+          def.base !== 'inspector' ||
+          [...def.inputs, ...def.outputs].some((p) => p.type === 'reference'))
+      )
         reject(
           'panel.extension',
           ['definitions', def.id, 'renderer'],
@@ -178,29 +193,44 @@ export function newId(ws: Workspace, kind: string) {
   while (ws.objects.some((t) => t.id === kind + '-' + i)) i++
   return kind + '-' + i
 }
-export function createTool(ws: Workspace, entry: PanelDefinition, position?: Pair, as?: string) {
+function createSlot(ws: Workspace, entry: PanelDefinition, id: string, firstScope = 'scene'): Tool {
   const kind = entry.id
-  const id = as ?? newId(ws, kind)
   const primary = ws.objects.find((t) => t.kind === 'viewport')
-  const scope = primary?.selectionScope ?? 'scene'
-  const tool: Tool =
-    entry.base === 'viewport'
-      ? { id, kind: 'viewport', document: 'world', selectionScope: kind === 'play' ? id : scope }
-      : {
-          id,
-          kind: 'inspector',
-          document: 'world',
-          target:
-            primary && (entry.targets.includes('feature') || Object.hasOwn(catalog, kind))
-              ? { kind: 'selection', scope }
-              : { kind: 'feature', id: 'unselected' },
-        }
+  const scope = primary?.selectionScope ?? firstScope
+  return entry.base === 'viewport'
+    ? { id, kind: 'viewport', document: 'world', selectionScope: kind === 'play' ? id : scope }
+    : {
+        id,
+        kind: 'inspector',
+        document: 'world',
+        target:
+          primary && (entry.targets.includes('feature') || Object.hasOwn(catalog, kind))
+            ? { kind: 'selection', scope }
+            : { kind: 'feature', id: 'unselected' },
+      }
+}
+export function createTool(
+  ws: Workspace,
+  entry: PanelDefinition,
+  position?: Pair,
+  as?: string,
+  { path = [], firstScope }: { path?: readonly number[]; firstScope?: string } = {},
+) {
+  const id = as ?? newId(ws, entry.id)
+  const tool = createSlot(ws, entry, id, firstScope)
   const root = ws.layout
   let workspace: Workspace
-  if ('kind' in root && root.kind === 'canvas') {
-    const x = Math.max(...root.children.map((t) => t.position[0] + t.size[0])) + 24
+  if (path.length) {
+    const layout = mapAt(root, path, (board) => {
+      if (!('kind' in board) || board.kind !== 'canvas')
+        return reject('canvas.target', ['layout', ...path], '삽입할 캔버스를 찾을 수 없습니다.')
+      const tile = { position: position ?? nextPosition(board), size: entry.size, content: { ref: id } }
+      return { kind: 'canvas', children: [...board.children, tile] }
+    })
+    workspace = changeWorkspace(ws, [{ kind: 'replace', layout, objects: [...ws.objects, tool] }])
+  } else if ('kind' in root && root.kind === 'canvas') {
     workspace = changeWorkspace(ws, [
-      { kind: 'add', tool, position: position ?? [x, 0], size: entry.size },
+      { kind: 'add', tool, position: position ?? nextPosition(root), size: entry.size },
     ])
   } else {
     const layout: Layout = {

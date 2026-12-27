@@ -93,6 +93,7 @@ await run(async ({ open, dir, save }) => {
   assert.equal(await coord(page, 'view', 'X').count(), 0)
   assert.equal((await stats(page)).revision, 5)
   await click(page, '오른쪽으로 분할')
+  await add(page, '월드 뷰포트')
   await page.waitForFunction(() => window.editorMetrics().views[1]?.draws > 0)
   await add(page, '인스펙터')
   await click(tool(page, 'inspector-1'), '대상 확대')

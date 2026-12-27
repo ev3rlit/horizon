@@ -63,3 +63,10 @@ test('reject ambiguous modes and never turn editor dev options into a packaged U
   assert.equal(entry(custom, true).location.protocol, 'file:')
   assert.equal(entry(['--everlight-dev', '--editor-port=5745'], false).location.port, '5173')
 })
+
+test('The retired RL flag cannot select a separate editor route', () => {
+  for (const packaged of [false, true]) {
+    const args = ['--editor', '--everlight-dev']
+    assert.equal(entry([...args, '--rl'], packaged).location.href, entry(args, packaged).location.href)
+  }
+})

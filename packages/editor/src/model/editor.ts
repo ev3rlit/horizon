@@ -1,6 +1,8 @@
 import { rememberLayout } from './layout-history'
 import type { ProjectTools } from '../panels/project'
 import { updateLibrary, withPublished, type Inventory, type LibraryChange } from '../panels/library'
+import { insertRecipe, launchSheet, type Targets } from '../panels/sheets'
+import type { DefinitionRef } from '../panels/definition'
 import { recipeSchema } from '../panels/recipes'
 import { resolveSettings, type SettingDraft } from '../panels/settings'
 import { Playback } from '../panels/playback'
@@ -54,6 +56,13 @@ import {
   type Desk,
 } from './package'
 
+export type InsertTarget = {
+  sheet: string
+  revision: number
+  path?: readonly number[]
+  position?: [number, number]
+}
+
 export type CopyDraft = {
   id: string
   as: string
@@ -90,6 +99,7 @@ export class Editor {
   workspace: Workspace
   notes: Desk['notes']
   layoutRevision = 0
+  layoutLoad = 0
   private focusedTab = 'canvas-1'
   canvasOf(tool: string) {
     return pageFor(this, tool).id
@@ -408,11 +418,14 @@ export class Editor {
   }
   openToolTab(name: Kind, version?: number): Result<string> {
     const page = this.activeTab.id
-    const view = scopeOf(this, page).objects.find((t) => t.kind === 'viewport')
+    const { objects } = scopeOf(this, page)
+    const view = objects.find((t) => t.kind === 'viewport')
     const id = newId(this.workspace, name)
     const current = view
       ? this.selections[view.document + '/' + view.selectionScope]
-      : this.target(scopeOf(this, page).objects[0].id)
+      : objects.length
+        ? this.target(objects[0].id)
+        : undefined
     const pin = featurePort(registryFor(this.notes).get(name, version))
       ? (current ?? this.game.world.architecture.features[0]?.id)
       : undefined
@@ -427,12 +440,60 @@ export class Editor {
     })
     return result.ok ? ok(id) : result
   }
-  addTool(name: string, position?: [number, number], as?: string, version?: number): Result<string> {
+  private checkTarget(target: InsertTarget) {
+    if (target.sheet !== this.activeTab.id || target.revision !== this.layoutRevision)
+      reject('canvas.stale', ['sheet'], '배치가 바뀌었습니다. 삽입 위치를 다시 선택하세요.')
+  }
+  // Library authors can explicitly open a whole derived sheet, preserving its provenance.
+  openCanvasCopy(recipe: DefinitionRef, targets: Targets) {
+    let sheet = ''
+    const result = this.replaceLayout(() => {
+      const next = launchSheet(this, this.activeTab.id, recipe, targets, this.game.world)
+      sheet = next.sheet
+      return next.desk
+    }, 'canvas.copy')
+    if (result.ok) this.focusTab(sheet)
+    return result.ok ? ok(sheet) : result
+  }
+  insertCanvas(recipe: DefinitionRef, targets: Targets, target: InsertTarget) {
+    let ids = new Map<string, string>()
+    const result = this.replaceLayout(() => {
+      this.checkTarget(target)
+      const next = insertRecipe(
+        this,
+        target.sheet,
+        recipe,
+        targets,
+        this.game.world,
+        target.position,
+        target.path,
+      )
+      ids = next.ids
+      return next.desk
+    }, 'canvas.insert')
+    return result.ok ? ok(ids) : result
+  }
+  addTool(
+    name: string,
+    position?: [number, number],
+    as?: string,
+    version?: number,
+    target?: InsertTarget,
+  ): Result<string> {
     let id = ''
     const result = this.replaceLayout(() => {
       const kind = registryFor(this.notes).get(name, version).id
       id = as ?? newId(this.workspace, kind)
-      return addInSheet(this, this.activeTab.id, kind, id, position, version)
+      if (target) this.checkTarget(target)
+      return addInSheet(
+        this,
+        this.activeTab.id,
+        kind,
+        id,
+        target?.position ?? position,
+        version,
+        target?.path,
+      )
     }, 'add.' + name)
     return result.ok ? ok(id) : result
   }
@@ -781,7 +842,10 @@ export class Editor {
     return savePackage(this)
   }
   openLayout(input: unknown) {
-    return this.replaceLayout(() => openPackage(input), 'open')
+    return this.replaceLayout(() => openPackage(input), 'open', undefined, false, true)
+  }
+  replacePanel(resolve: () => Desk) {
+    return this.replaceLayout(resolve, 'panel.replace')
   }
   travelLayout(direction: Direction) {
     const stack = direction === 'undo' ? this.past : this.future
@@ -868,14 +932,27 @@ export class Editor {
     }
     this.layoutRevision++
   }
-  private replaceLayout(resolve: () => Desk, action: string, direction?: Direction, navigation = false) {
+  private replaceLayout(
+    resolve: () => Desk,
+    action: string,
+    direction?: Direction,
+    navigation = false,
+    loading = false,
+  ) {
     if (this.atomic) return this.locked()
     return this.log(
       'workspace',
       action,
       attempt(
         () => {
-          this.commitDesk(this.checkedDesk(resolve()), direction, navigation)
+          const checked = this.checkedDesk(resolve())
+          if (loading) {
+            // A reopened document cannot retain a live record handle or a command authority.
+            for (const { id } of this.workspace.objects)
+              if (this.definition(id).renderer === 'training') this.instances.release(id)
+            this.layoutLoad++
+          }
+          this.commitDesk(checked, direction, navigation)
         },
         'validation',
         'workspace.invalid',

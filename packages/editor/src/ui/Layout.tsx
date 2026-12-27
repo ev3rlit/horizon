@@ -49,6 +49,7 @@ export type LayoutProps = {
     layout(changes: readonly WorkspaceChange[], page: string): void
     report(error: unknown): void
   }
+  insert?: (path: number[], position: Pair, pointer: Pair, nav: Navigation) => void
   keepMounted?: boolean
   sheet: Sheet
   grouped: boolean
@@ -317,6 +318,27 @@ function Board(props: NodeProps & { node: Canvas }) {
         backgroundSize: pitch + 'px ' + pitch + 'px',
         backgroundPosition: nav.x + 'px ' + nav.y + 'px',
       }}
+      onContextMenu={(e) => {
+        if (!props.insert || e.defaultPrevented || drag.current) return
+        const target = e.target as HTMLElement
+        const board = e.currentTarget
+        if (
+          target.closest('.board') !== board ||
+          (target !== board && !target.classList.contains('plane'))
+        )
+          return
+        const b = board.getBoundingClientRect()
+        if (!b.width || !b.height) return
+        e.preventDefault()
+        e.stopPropagation()
+        const point = screenToWorld(
+          nav,
+          ((e.clientX - b.x) * board.clientWidth) / b.width,
+          ((e.clientY - b.y) * board.clientHeight) / b.height,
+        )
+        board.focus({ preventScroll: true })
+        props.insert(path, point, [e.clientX, e.clientY], nav)
+      }}
       onWheel={wheel}
       onPointerMove={move}
       onPointerCancel={cancel}
@@ -349,6 +371,12 @@ function Board(props: NodeProps & { node: Canvas }) {
         }
       }}
     >
+      {!displayed.children.length && props.insert && (
+        <div className="empty-board-hint">
+          <span>빈 캔버스</span>
+          <span>원하는 곳을 우클릭해 도구나 템플릿을 삽입하세요.</span>
+        </div>
+      )}
       <div
         className="plane"
         style={{ transform: 'translate(' + nav.x + 'px,' + nav.y + 'px) scale(' + nav.scale + ')' }}
