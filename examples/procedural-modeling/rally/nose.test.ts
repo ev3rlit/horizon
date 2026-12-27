@@ -141,3 +141,22 @@ test('The rolled grille clears both lamp apertures and the curved bumpers are mo
     assert.ok(nearest(bracket, sheet((side < 0 ? 'Left' : 'Right') + 'FogMount'), 0.05))
   }
 })
+
+test('Both fog-pocket shoulders limit the fold across each tessellated quad', () => {
+  for (const side of [-1, 1]) {
+    const { triangles } = sheet('FrontFairing' + side)
+    const folds: number[] = []
+    for (let i = 0; i < triangles.length; i += 2) {
+      const a = triangles[i],
+        b = triangles[i + 1]
+      const p = a.getMidpoint(new Vector3())
+      if (Math.hypot(p.x - side * 425, p.y - 406) > 135) continue
+      const angle = a.getNormal(new Vector3()).angleTo(b.getNormal(new Vector3()))
+      folds.push((angle * 180) / Math.PI)
+    }
+    folds.sort((a, b) => a - b)
+    assert.ok(folds.length > 0)
+    assert.ok(folds[Math.ceil(0.95 * folds.length) - 1] < 20)
+    assert.ok(folds.at(-1)! < 60)
+  }
+})

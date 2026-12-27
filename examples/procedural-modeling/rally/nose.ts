@@ -2,10 +2,16 @@ import { sheetMesh } from '../../../packages/rendering/src/host'
 import { type Car, type V, pi, mix, mm, Z } from './parts'
 import { hood } from './fender'
 const curve = (fn: (t: number) => V, n = 48) => Array.from({ length: n + 1 }, (_, i) => fn(i / n))
+function fade(x: number) {
+  const w = Math.min(1, Math.max(0, x))
+  return w * w * w * (10 + w * (-15 + 6 * w))
+}
 function fogPocket(x: number, y: number) {
+  // The upper die rolls into the headlamp seat above the grille bar. Keep the
+  // lower lip narrow where the pressing meets the valance.
   const r = Math.hypot(Math.abs(x) - 425, y - 406)
-  const w = Math.max(0, Math.min(1, (101 - r) / 25))
-  return 55 * w * w * (3 - 2 * w)
+  const shoulder = fade((y - 396) / 75)
+  return 65 * fade(1 - (r - 76) / (32 + 42 * shoulder))
 }
 function noseSection(s: number, y: number) {
   const r = (y - 390) / 305
@@ -24,10 +30,10 @@ function face(end: number, s: number, y: number): V {
     // Draw back the inboard lip around the lamp where it would overhang
     // the retaining ring. The outboard side still follows the fender sweep.
     const radius = Math.hypot(Math.abs(x) - 618, y - 591)
-    const t = Math.min(1, Math.max(0, (175 - radius) / 22))
+    const t = Math.min(1, Math.max(0, (176 - radius) / 26))
     const overhang = z - 1900
     const recess = 0.5 * (overhang + Math.hypot(overhang, 6))
-    return [x, y, z - recess * t * t * (3 - 2 * t)]
+    return [x, y, z - recess * fade(t)]
   }
   const sweep = 10 * s ** 2 + 27 * s ** 4 + 35 * s ** 8
   const crown = 11 * Math.max(0, (y - 635) / 65) ** 2
@@ -203,7 +209,12 @@ function aperture(side: number, u: number, v: number): V {
   const x = i <= 48 ? 780 : i < 74 ? 780 - 13 * (i - 48) : i <= 122 ? jamb : jamb + 13 * (i - 122)
   const y =
     i <= 48 ? mix(390, 748, i / 48) : i < 74 ? 748 : i <= 122 ? mix(748, 390, (i - 74) / 48) : 390
-  const scale = mix(147 / Math.hypot(x - 618, y - 591), 1, v)
+  // Follow the circular die with concentric rows. Uniform radial fractions on
+  // a rectangular perimeter would cross the fillet at a different row in every column.
+  const span = Math.hypot(x - 618, y - 591)
+  const roll = Math.min(178, 147 + 0.65 * (span - 147))
+  const radius = v < 0.5 ? mix(147, roll, 2 * v) : mix(roll, span, 2 * v - 1)
+  const scale = radius / span
   return face(1, (side * (618 + (x - 618) * scale)) / 780, 591 + (y - 591) * scale)
 }
 // At the four corners of the annulus, consecutive UV samples turn through
@@ -212,7 +223,7 @@ function aperture(side: number, u: number, v: number): V {
 function fairing(side: number) {
   const mesh = sheetMesh('seat', {
     columns: 148,
-    rows: 16,
+    rows: 44,
     at: (u, v) => mm(aperture(side, side > 0 ? u : 1 - u, v)),
   })
   const normals = new Float32Array(mesh.positions.length)
