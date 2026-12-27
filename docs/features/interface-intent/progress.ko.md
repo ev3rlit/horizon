@@ -2,7 +2,7 @@
 
 [완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
-**[04 Persistent 통합 검증 통과](#04-persistent-통합-결과)** · [29개 조건](integrated-03.ko.md#조건별-대조) · [다음 작업 05 Ultra](prompt.ko.md#05-ultra-최종-검증)
+**[05 Ultra 완료](#05-ultra-통합-결과)** · [29개 조건 대조](integrated-05.ko.md#29개-조건-대조) · [B01~B14](integrated-05.ko.md#원문-시나리오별-검증-범위) · [04 Persistent 결과](#04-persistent-통합-결과)
 
 **[P3 03 구현 통과](#p3-03-구현-결과)** · [검증 명령](#p3-03-실행-기록) · [계획 재생성 횟수](../../measurements/interface-intent/p3-03/panels.json) · [프로세스 간 복구](../../measurements/interface-intent/p3-03/restart.json) · [통합 후 측정할 패널 입력](#p3-04a-인계)
 
@@ -936,3 +936,12 @@ PRODUCTION=1 GL=1 SOFTWARE_GPU=1 node packages/editor/tests/plan-review.mjs
 - [변경 전](../../measurements/interface-intent/integrated-04/summary.json) 회복·구매와 P3~P5, P2 공개 설명은 통과했다. P2 원본·정책 경로만 8,410,795,500ns로 기존 3,904,327,500ns를 넘었다. [실행 기록과 중단 판정](integrated-04.ko.md#변경과-종료-판정)에 원인과 확인 범위를 적었다.
 - `5aa46a2a`에서 플레이어가 시작할 때 작성 도구를 불러오던 경로를 분리했다. [최종 결과](../../measurements/interface-intent/integrated-04/final.json)에서 원본·정책 958,426,291ns, 공개 설명 2,445,608,250ns였다. 마지막 안과 채택한 최저 K의 안은 모두 1번이다. P2의 시도 1/3, 연속 미달 0/2에서 종료했다. 회복·구매와 P3~P5에 추가 변경은 없다.
 - [검증 명령과 회귀 결과](integrated-04.ko.md#재현과-검증)를 확인한다. [05 Ultra](prompt.ko.md#05-ultra-최종-검증)에서 P0~P5의 29개 조건과 B01~B14, 두 예제와 회귀를 독립적으로 대조한다. [04 원자료](../../measurements/interface-intent/integrated-04)를 검산하고 변경 전 미달과 최종 통과를 구분한다.
+
+## 05 Ultra 통합 결과
+
+**2026-12-27 · P0~P5 완료.** [29개 인수 조건](integrated-05.ko.md#29개-조건-대조) · [B01~B14의 입력과 남은 범위](integrated-05.ko.md#원문-시나리오별-검증-범위) · [명령과 종료 코드](../../measurements/interface-intent/integrated-05/regressions.json)
+
+- 시작 커밋 `d4d0b6bd`에 기존 작업 트리 변경 128경로를 포함했다. Node.js 24.18.0과 Chrome 159에서 검증했다. [입력 목록](../../measurements/interface-intent/integrated-05/inputs.sha256)과 [화면·원장 관측](../../measurements/interface-intent/integrated-05/observations.json)을 남겼다.
+- 화면에서 V로 위젯을 교체하면 월드 마커가 키보드 초점을 잃었다. 주문 비교 화면은 위임 회수·편집·정산·인수 뒤 이전 관측을 유지했다. 두 문제를 각각 `660864d1`, `4f0116c7`에서 수정했다. 같은 저장소 객체는 인수 즉시 회수하고 별도 프로세스의 인수는 다음 소유자 접근에서 감지한다.
+- [실행과 회귀](integrated-05.ko.md#실행과-회귀)에서 두 예제, 피처 301건, 루트 2,266건, 에디터 125건, CLI 964건과 추가 시험을 확인했다. 별도 문맥에서 공개 도구만 사용한 [44회 입력과 소유자 상태 5건](../../measurements/interface-intent/integrated-05/player.json)이 재생 결과와 일치했다. Execution의 W2는 별도 커밋에 한해 확인했다.
+- [독립 검산](integrated-05.ko.md#성능과-중단-판정)에서 과거 50개와 통합 45개 실행을 대조했다. 통합 P2의 첫 시간 미달과 개선 1회, 연속 미달 0회, 최종 일곱 입력 K=0과 p95 상한이 일치했다. 측정은 종료 상태로 유지한다. 이후 수정 시 [재현 명령](integrated-05.ko.md#재현-명령)에서 영향받는 조건을 다시 확인한다.

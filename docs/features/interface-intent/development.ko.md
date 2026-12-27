@@ -1,6 +1,6 @@
 # Interface & Intent 통합 개발 계획
 
-**[04 Persistent에서 일곱 입력의 K=0과 p95 상한을 확인했다](integrated-04.ko.md).** 다음 작업은 [05 Ultra 최종 검증](prompt.ko.md#05-ultra-최종-검증)이다. [03 인수 조건 29개](integrated-03.ko.md#조건별-대조)와 [04 측정 원자료](../../measurements/interface-intent/integrated-04)를 독립적으로 확인한다.
+**[05 Ultra 최종 검증 완료](integrated-05.ko.md)** · [29개 조건](integrated-05.ko.md#29개-조건-대조)과 [B01~B14의 범위](integrated-05.ko.md#원문-시나리오별-검증-범위)를 확인했다. [04 성능 원자료](integrated-04.ko.md)를 검산한 결과 일곱 입력 모두 K=0이고 p95 중앙값이 상한 이내다. 아래 계획은 구현 순서와 재검증 기준을 남긴다.
 
 [03 통합 구현](prompt.ko.md#03-ultra-통합-구현) → [04 최적화와 개선](prompt.ko.md#04-persistent-최적화와-개선) → [05 최종 검증](prompt.ko.md#05-ultra-최종-검증)
 

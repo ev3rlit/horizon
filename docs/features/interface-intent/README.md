@@ -1,6 +1,6 @@
 # Everlight Interface & Intent
 
-**[04 Persistent 통과](integrated-04.ko.md)** · [다음 작업 05 Ultra 최종 검증](prompt.ko.md#05-ultra-최종-검증) · [03의 29개 조건](integrated-03.ko.md#조건별-대조) · [새벽 능선 실행](integrated-03.ko.md#새벽-능선-실행)
+**[05 Ultra 완료 · 최종 검증](integrated-05.ko.md)** · [B01~B14와 검증 경계](integrated-05.ko.md#원문-시나리오별-검증-범위) · [04 Persistent 통과](integrated-04.ko.md) · [03의 29개 조건](integrated-03.ko.md#조건별-대조) · [새벽 능선 실행](integrated-03.ko.md#새벽-능선-실행)
 
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
