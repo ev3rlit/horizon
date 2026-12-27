@@ -9,6 +9,7 @@ import { revisionFor } from './builds'
 import { heights, modes, type Api, type Height, type Mode } from './route'
 import { distribution } from './stats'
 import { limits } from './guard'
+import type { Frame } from './page'
 
 type Sample = { seq: number; idleMs: number; requestMs: number; valid: boolean }
 export function summary(samples: Sample[]) {
@@ -37,6 +38,27 @@ export function paired(
   }
 }
 
+type History = Pick<Frame, 'seq' | 'cycles' | 'light' | 'cascades'>
+
+/** Preserve the original clock and shadow observation for subsequent offline audits.
+ * Older control files contain only the summary fields and remain readable as such. */
+export function controlEvidence(frame: History & Pick<Frame, 'timing'>, expected: History) {
+  const { seq, cycles, light, cascades, timing } = frame
+  if (!timing) throw Error('Missing control timing')
+  if (
+    expected.seq !== seq ||
+    expected.cascades !== cascades ||
+    JSON.stringify([expected.cycles, expected.light]) !== JSON.stringify([cycles, light])
+  )
+    throw Error('Changed control history')
+  return { timing, cycles, light, cascades }
+}
+
+type ControlRow = Sample &
+  Pick<NonNullable<Frame['timing']>, 'missing' | 'submissions'> & {
+    evidence?: ReturnType<typeof controlEvidence>
+  }
+
 type Configuration = { api: Api; height: Height; mode: Mode; version: string; input: string }
 async function control(config: Configuration, name: string, treatment: string) {
   const { api, height, mode, version, input } = config
@@ -47,11 +69,11 @@ async function control(config: Configuration, name: string, treatment: string) {
       const setup = await call('start', { height, mode, capture: false }, limits.scene)
       record(setup)
       // Only the moving leg is timed here. Never pool these controls with the five trials.
-      const rows = []
+      const rows: ControlRow[] = []
       for (let seq = 0; seq < 240; seq++) {
         const frame = await call('frame', { height, mode, seq, capture: false })
         if (frame.seq !== seq || frame.shot || !frame.timing) throw Error('Invalid control frame')
-        const { timing: t, cycles, light, cascades, idleMs, requestMs } = frame
+        const { timing: t, idleMs, requestMs } = frame
         const row = {
           seq,
           idleMs,
@@ -63,13 +85,8 @@ async function control(config: Configuration, name: string, treatment: string) {
         record(row)
         if (seq < 120) continue
         const before = expected.data.pixels[seq - 60]
-        if (
-          before.seq !== seq ||
-          before.cascades !== cascades ||
-          JSON.stringify([before.cycles, before.light]) !== JSON.stringify([cycles, light])
-        )
-          throw Error('Changed control history')
-        rows.push(row)
+        // Keep the in-flight progress log small. Serialize full evidence only after the leg ends.
+        rows.push({ ...row, evidence: controlEvidence(frame, before) })
       }
       await call('end')
       return { name, mode, rows, summary: summary(rows), capture: expected.id, hash: setup.hash }
