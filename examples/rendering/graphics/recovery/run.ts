@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, readFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import { session } from '../session'
@@ -12,6 +12,7 @@ import type { Api } from '../route'
 import { paths, turnFrames, type PathMode } from './turn'
 import { airCount, airModes, type AirMode } from './air'
 import { surveyCount, scenes, type Survey } from './survey'
+import { floorFrames, floorModes, type FloorMode } from './approach'
 
 const [api, stage, only] = process.argv.slice(2).filter((v) => !v.startsWith('--'))
 if (
@@ -53,6 +54,48 @@ function verify(
     record.stats.buffers
   )
     throw Error('Mismatched device or resources')
+}
+
+const floorSources: Readonly<Record<string, string>> = {
+  approach: '159a945b60f45c672d689d316d050abeafdfc16b',
+}
+async function floorSeries(api: Api, mode: FloorMode) {
+  const validation = floorSources[stage]
+  const input = digest(readFileSync('examples/rendering/graphics/recovery/approach.ts'))
+  const path = join(folderOf(api), stage, mode + '.json')
+  const frames = path + '.frames'
+  if (existsSync(path)) {
+    const old = JSON.parse(readFileSync(path, 'utf8'))
+    verify(old, input)
+    if (
+      old.build.revision !== validation ||
+      old.data.mode !== mode ||
+      old.data.rows.length !== floorFrames
+    )
+      throw Error('Missing prior floor record')
+    return
+  }
+  const result = await session({ api, height: 180, input, path, validation }, async (call, record) => {
+    await call('startApproach', mode, limits.scene)
+    const rows = []
+    mkdirSync(frames)
+    for (let i = 0; i < floorFrames; i++) {
+      const { captures, rgb, ...values } = await call('floorFrame', i)
+      if (values.seq !== i || !!rgb !== i >= 48) throw Error('Missing floor capture')
+      const bytes = Buffer.from(rgb, 'base64')
+      if (rgb) {
+        if (bytes.length !== 320 * 180 * 3) throw Error('Invalid screen')
+        writeFileSync(join(frames, i + '.gz'), gzipSync(bytes), { flag: 'wx' })
+      }
+      const row = { ...values, captures: compact(captures), digest: rgb ? digest(bytes) : null }
+      rows.push(row)
+      record(row)
+    }
+    const released = await call('endApproach')
+    return { mode, rows, released }
+  })
+  verify(result, input)
+  console.log(api, stage, mode, result.data.rows.length, result.id)
 }
 
 async function plates(api: Api, mode: TestMode) {
@@ -132,6 +175,12 @@ async function sample(api: Api, mode: Survey | AirMode | PathMode) {
 try {
   await exclusive(async () => {
     if (!ready(api, route)) throw Error('Missing hardware qualification')
+    if (Object.hasOwn(floorSources, stage)) {
+      if (only) throw Error('Run the whole floor check')
+      for (const mode of floorModes)
+        if (stage === 'approach' || mode === 'reprojected') await floorSeries(api, mode)
+      return
+    }
     if (stage === 'survey' || stage === 'air' || stage === 'projected' || stage === 'turn') {
       const list = stage === 'turn' ? paths : stage === 'air' ? airModes : scenes
       if (only && !list.some((mode) => mode === only)) throw Error('Invalid probe mode')
