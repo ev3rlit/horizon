@@ -1,0 +1,49 @@
+{
+  "probes": {
+    "rgba": 297,
+    "repeats": 173,
+    "sha256": "e0efb35e8fcab9c7d91bc9fb159b0b7f5ec1e2b48729b847cd657db1ec39a56a"
+  },
+  "roads": [
+    {
+      "height": 90,
+      "frames": 5760,
+      "channels": 41472000,
+      "comparison": 4,
+      "prior": 0,
+      "cross": 0,
+      "rgbPass": 3,
+      "sha256": "d8c3cf5dff34b664bc59c16d7cf4cdaa20839da8a4dd71360532b415d4cc1a1b"
+    },
+    {
+      "height": 180,
+      "frames": 5760,
+      "channels": 124416000,
+      "comparison": 3,
+      "prior": 0,
+      "cross": 0,
+      "rgbPass": 3,
+      "sha256": "620b430f7ebf94deae294a761ee6155d6ed7151a5a97b3f7b6132a8fbb130fa7"
+    },
+    {
+      "height": 720,
+      "frames": 5760,
+      "channels": 25214976000,
+      "comparison": 22,
+      "prior": 4,
+      "cross": 12,
+      "rgbPass": 30,
+      "sha256": "0fdcb2d8cab9d7a4aa37b9d61609e635dd3da81e969694c3ca3f5017eef971de"
+    },
+    {
+      "height": 1080,
+      "frames": 2640,
+      "channels": 17915904000,
+      "comparison": 10,
+      "prior": 2,
+      "cross": 0,
+      "rgbPass": 8,
+      "sha256": "7f92058b4cebc353ea579496ea7ae1a8c773db75eb85e07b285b43b25001e85b"
+    }
+  ]
+}
