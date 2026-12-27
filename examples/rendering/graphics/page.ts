@@ -166,6 +166,24 @@ const operations = {
     const done = performance.now()
     const timing = capture ? null : await clock.finish(done - before)
     const report = evidence(road.view, height, mode, seq)
+    // Some physical sky graphs split the aerial recurrence over two passes.
+    // Preserve every extra reader alongside the three original observations.
+    const inspection = road.view.inspect()
+    const prefix = 'atmosphere.aerialPrefixes'
+    if (inspection.passes.some((item) => item.pass === prefix)) {
+      const extra = inspection.execution.reads!.filter(
+        (r) => r.resource === 'cloud.shadowShare' && r.pass === prefix,
+      )
+      if (extra.length !== 1) throw Error('Expected one partial-light shadow read')
+      const { pass, valid, producer, copy, next, mix, revision } = extra[0]
+      if (
+        !valid ||
+        producer !== 'cloud.shadow' ||
+        [copy, next, mix, revision].some((n, i) => n !== report.light[i])
+      )
+        throw Error('Partial-light shadow publication differs')
+      report.shadowReads.push({ pass, valid, producer, copy, next, mix, revision })
+    }
     if (canvas.width !== innerWidth || canvas.height !== innerHeight)
       throw Error('Canvas differs from viewport')
     const interval = prior ? start - prior : 0
