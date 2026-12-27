@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -20,8 +20,19 @@ const quiet = { cwd: root, encoding: 'utf8' }
 const call = (exe, args) => execFileSync(exe, args, { ...quiet, stdio: 'inherit' })
 const node = (name, ...args) => call(process.execPath, ['--import', 'tsx', join(here, name), ...args])
 // The Python commands persist their full reports in the output directory.
-const run = (name, ...args) =>
-  execFileSync(python, [py(name), ...args], { ...quiet, stdio: ['ignore', 'ignore', 'inherit'] })
+const config =
+  mode === 'learn' && process.env.EVERLIGHT_MONITORED === '1'
+    ? JSON.parse(readFileSync(0, 'utf8'))
+    : undefined
+const run = (name, ...args) => {
+  if (config && name === 'train')
+    return execFileSync(python, [py(name), ...args, '--monitor-fd', '0'], {
+      ...quiet,
+      stdio: ['pipe', 'ignore', 'inherit'],
+      input: JSON.stringify(config),
+    })
+  return execFileSync(python, [py(name), ...args], { ...quiet, stdio: ['ignore', 'ignore', 'inherit'] })
+}
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
 if (!dest || process.argv.length !== 4 || !['learn', 'play'].includes(mode))
@@ -32,7 +43,7 @@ const train = join(out, 'run')
 if (mode === 'learn') {
   if (existsSync(out)) throw Error('Choose a new run directory. Previous evidence is never replaced.')
   const meta = {
-    id: randomUUID(),
+    id: config?.runId ?? randomUUID(),
     ...manifest(),
     started: new Date().toISOString(),
     purpose: 'check',
@@ -48,10 +59,38 @@ if (mode === 'learn') {
       sha(join(root, f)),
     ]),
   }
+  if (config) {
+    assert.equal(config.task, meta.task)
+    assert.equal(config.specSha, meta.spec_sha256)
+    assert.equal(config.spaceSha, meta.space_sha256)
+  }
   mkdirSync(dirname(out), { recursive: true })
   mkdirSync(out)
   const save = (name, value) =>
     writeFileSync(join(out, name), JSON.stringify(value, null, 2) + '\n', { flag: 'wx' })
+  const editor = (name, data) => {
+    save('editor/' + name + '.tmp', data)
+    renameSync(join(out, 'editor', name + '.tmp'), join(out, 'editor', name))
+  }
+  if (config) {
+    mkdirSync(join(out, 'editor'))
+    const { runId, attemptId, trainerId, hostId, task, spaceSha, specSha } = config
+    editor('manifest.json', {
+      major: 1,
+      minor: 0,
+      runId,
+      attemptId,
+      trainerId,
+      hostId,
+      task,
+      spaceSha,
+      specSha,
+      role: 'train',
+      modelSeed: 71,
+      slots: ['A', 'B', 'C', 'D'],
+      seeds: Array.from({ length: 16 }, (_, i) => 101000 + i),
+    })
+  }
   save('inputs.json', meta)
   try {
     console.log('1/4 · 시드 47341의 두 경기를 재생하고 중간 점수를 제외합니다.')
@@ -138,8 +177,31 @@ if (mode === 'learn') {
     })
     console.log('완료 · ' + out)
   } catch (error) {
-    save('failed.json', { id: meta.id, failed: new Date().toISOString(), error: String(error) })
-    throw error
+    if (config && error.status === 75 && existsSync(join(out, 'interrupted.json'))) {
+      process.exitCode = 75
+    } else {
+      save('failed.json', { id: meta.id, failed: new Date().toISOString(), error: String(error) })
+      throw error
+    }
+  } finally {
+    if (config) {
+      const files = [
+        'manifest.json',
+        'trainer.ndjson',
+        'trainer-end.json',
+        'hosts.ndjson',
+        'timing.json',
+      ].filter((n) => existsSync(join(out, 'editor', n)))
+      const phase =
+        ['completed', 'failed', 'interrupted'].find((n) => existsSync(join(out, n + '.json'))) ??
+        'unknown'
+      editor('end.json', {
+        runId: meta.id,
+        attemptId: config.attemptId,
+        phase,
+        files: Object.fromEntries(files.map((n) => [n, sha(join(out, 'editor', n))])),
+      })
+    }
   }
 } else {
   const { servePlay } = await import('./proxy.mjs')

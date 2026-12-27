@@ -4,6 +4,8 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
+      "everlight-engine/gameplay/spells": ["./packages/engine/src/gameplay/spells/index.ts"],
+      "everlight-engine/hosting": ["./packages/engine/src/hosting/index.ts"],
       "@everlight/rendering/material": ["./packages/rendering/src/features/material/index.ts"],
       "everlight-engine": ["./packages/engine/src/public.ts"],
       "everlight-engine/world": ["./packages/engine/src/declaration/world.ts"],
