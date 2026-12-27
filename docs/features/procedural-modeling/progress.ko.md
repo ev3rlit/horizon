@@ -2,6 +2,8 @@
 
 [개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [P0-05 교차 검증](#p0-05-교차-검증) · [P1-05 교차 검증](#p1-05-교차-검증)
 
+**2026-12-27 · 모델링 v3 Rally 07 · [03 Ultra 도면과 실기 재검증](rally-verification-v3.ko.md).** 제품 판 `8403d266`에서 네 방향 윤곽을 모두 허용치 안으로 줄였다. WebGL 2와 WebGPU 각각 1,359장과 편집 전송, 자원 반납, 원본 저장과 배포를 재검증했다. [999건 회귀](verification/v3/rally-03/regression.txt)가 통과했다. [화면 검수](verification/v3/rally-03/inspection.ko.md)에서 앞 코너 반사선과 몰딩 접점, 시트의 조립과 소재, 램프 커버가 남아 아트 승인을 보류한다. 04는 0/18회, 05는 미진입이다.
+
 **2026-12-27 · 모델링 v3 Rally 07 · [03 Ultra 구현과 검증](implementation-v3.ko.md) · 승인 보류.** 기존 모델링 워크트리에서 V0~V4의 공용 연산과 예제, 편집·배포·검증 경로를 연결했다. 제품 판 `b7b43aa5`에서 [도면과 선택](verification/v3/implementation/prepare.json), [재검산](verification/v3/implementation/replay.json), [전체 회귀 979건](verification/v3/implementation/regression.txt)을 남겼다. 기본형·변경형 모두 342자세에서 금지 간섭이 없고 왼쪽 앞 펜더 +12mm를 확인했다.
 
 - V2.1의 도면 A가 네 방향 모두 미달했다. GPU 동시 사용을 검출해 브라우저를 열기 전에 중단했다. [실기 공통 조건](development-v3.ko.md#실기-공통-조건)으로 단독 사용 가능 여부를 확인한 뒤 03에서 재개한다. 실제 API별 화질·전송·할당과 독립 아트 검수가 남았다. 04는 0/18회, 05는 미진입이다.

@@ -1,0 +1,23 @@
+{
+  "root": "/private/tmp/rally03-check.yAXePC/final",
+  "build": "4b8982e366c4852dcf532234f4b2df733379fea8",
+  "cpu": true,
+  "quality": true,
+  "hardware": {
+    "missing": [],
+    "webgl2": {
+      "frames": 1359,
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "sha256": "8f1aa3716cd5b1d8eb8bc956671379c76ccfb8ca5454cb4206c64070d5130b73"
+    },
+    "webgpu": {
+      "frames": 1359,
+      "adapter": "apple metal-3",
+      "sha256": "74b20c740134c30d3d0688dcb24105ea92960fe846b38c6c60f08e7619adebd8"
+    }
+  },
+  "ledger": {
+    "attempts": 0
+  },
+  "complete": true
+}

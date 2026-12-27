@@ -2,6 +2,8 @@
 
 [개발 계획](development-v3.ko.md) · [기준 도면](reference-v3.ko.md) · [편집 가이드](../../guides/presentation/modeling.ko.md#rally-07을-조작하고-다시-열기) · [예제 코드](../../../examples/procedural-modeling/rally) · [CPU 판정 원본](verification/v3/implementation/prepare.json)
 
+**후속 검증 `8403d266`.** [도면과 실기 검증 기록](rally-verification-v3.ko.md)에서 네 방향 윤곽과 두 API의 기능 화면을 다시 판정했다. 아래에는 개선 이전의 수치와 실기 중단 경위를 보존한다.
+
 **2026-12-27 · 03 Ultra · 구현 판 `b7b43aa5`.** 기본형과 변경형을 저장하고 다시 조립할 수 있다. 양쪽 모두 원형 메시 453개, 배치 1,342개, 배치 후 삼각형 758,648개다. **03 통합 승인은 보류**한다. 네 방향 차체 윤곽이 허용치를 넘었으며, 두 API의 기능 화면과 독립 아트 검수가 남았다. AAA급 적합성과 프레임 성능은 미판정이다.
 
 ## 직접 살펴보기
