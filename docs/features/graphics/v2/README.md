@@ -50,7 +50,7 @@ Declarative programming and functional composition guide every design decision. 
 
 [구현 결과와 남은 조건](execution-implementation.ko.md) · [80개 조건 기록](verification/03-native/matrix.json) · [02 통합 설계](execution-contract.ko.md) · [실기 인수 기준](execution-acceptance.ko.md)
 
-공용 실행과 갤러리를 먼저 연결한 뒤 D01과 D20을 메인 병합 시점과 대조한다. 04 Persistent에서 반복 실측과 추가 최적화를 진행한다. FHD와 4K 원본 해상도를 유지한다.
+공용 실행과 갤러리를 연결한 뒤 D01과 D20을 메인 병합 시점과 대조했다. FHD와 4K 원본 해상도에서 [8개 조건의 프레임당 평균 처리 시간](execution-implementation.ko.md#paired)이 17.9~25.5% 줄었다. [D01 WebGPU 색차 35곳](execution-implementation.ko.md#pixels)과 WebGL 2 GPU 시간 유효성은 미해결이다. 04 Persistent의 반복 평가와 추가 최적화는 별도 단계다.
 
 [원 제안](execution-proposal.ko.md) · [01 전체 분석](execution-analysis.ko.md) · [원본 격자 기록 장치 시험](execution-analysis-native.ko.md) · [기존 GPU 표본 재계산](execution-analysis-evidence.ko.md) · [장면별 반례](execution-validation.ko.md)
 
