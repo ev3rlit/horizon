@@ -228,6 +228,42 @@ def control_tests():
         assert ctl.phase == "stopping"
 
 
+def receipt_loss():
+    """Lose the applied receipt on one stream, query it on the next without reapplying."""
+    ctl = Controls(SCOPE)
+    ctl.outbox = Queue(maxsize=16)
+    pause = command("pause")
+    ctl.receive(pause)
+    assert ctl.outbox.get_nowait().receipt.status == "accepted"
+    ctl.disconnect()
+    worker = Thread(target=ctl.boundary, args=("before-update",), daemon=True)
+    worker.start()
+    with ctl.cv:
+        assert ctl.cv.wait_for(lambda: ctl.phase == "paused", timeout=1)
+        assert ctl.outbox is None and ctl.lost is not None
+        ctl.outbox = Queue(maxsize=16)
+        ctl.lost = None
+        ctl.receive(pb.Request(query="missing"))
+        assert ctl.outbox.get_nowait().receipt.status == "unknown"
+        ctl.receive(pb.Request(query="cmd"))
+        receipt = ctl.outbox.get_nowait().receipt
+        assert receipt.status == "applied" and receipt.state.revision == 1
+        assert receipt.state.phase == "paused" and receipt.state.safe_point == "before-update"
+        ctl.receive(pause)
+        assert ctl.outbox.get_nowait().receipt == receipt
+        ctl.receive(command("resume", 1, "resume"))
+    worker.join(timeout=1)
+    assert not worker.is_alive() and ctl.phase == "running"
+    assert [x["op"] for x in ctl.applied] == ["pause", "resume"]
+    assert ctl.revision == 2
+    ctl.receive(pb.Request(query="cmd"))
+    assert ctl.outbox.get_nowait().receipt.status == "accepted"
+    assert ctl.outbox.get_nowait().receipt.status == "applied"
+    assert ctl.outbox.get_nowait().state.phase == "running"
+    assert ctl.outbox.get_nowait().receipt == receipt
+    print("lost pause receipt recovered by query; one pause and one resume")
+
+
 def gap_tests(folder):
     journal = Journal(folder, SCOPE)
     with journal.cv:  # block the writer to create deterministic backpressure
@@ -266,6 +302,7 @@ if __name__ == "__main__":
         row = json.loads(line)
         batches.setdefault(row["request"], {})[row["slot"]] = row
     control_tests()
+    receipt_loss()
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
         gap_tests(folder)
