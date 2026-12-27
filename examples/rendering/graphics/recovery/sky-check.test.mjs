@@ -41,3 +41,13 @@ test('the sky fix must preserve every opaque pixel as well as both quality thres
   for (const change of [{ count: 101 }, { peak: { gap: 24.1 } }, { errors: { p95: 7.1 } }])
     assert(!judgeSky(before, { ...after, ...change }, rgb).pass)
 })
+
+for (const api of ['webgpu', 'webgl2'])
+  test(api + ' preserves the negative screen result when removing all sky locks', () => {
+    const r = inspectSky(api, 'skyGeometry')
+    assert.equal(r.count, 0)
+    assert.equal(r.peak.gap, 3)
+    assert.equal(r.rgb.changedOpaque, 0)
+    assert.equal(r.rgb.p99, 9)
+    assert.deepEqual(r.verdict, { peaks: true, light: true, image: false, pass: false })
+  })
