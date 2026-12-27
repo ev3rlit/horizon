@@ -1,5 +1,5 @@
 import { sheetMesh } from '../../../packages/rendering/src/host'
-import { type Car, type V, pi, mix, mm, path, Z } from './parts'
+import { type Car, type V, pi, mix, mm, Z } from './parts'
 import { hood } from './fender'
 const curve = (fn: (t: number) => V, n = 48) => Array.from({ length: n + 1 }, (_, i) => fn(i / n))
 function fogPocket(x: number, y: number) {
@@ -18,7 +18,17 @@ function noseSection(s: number, y: number) {
 // Cross-car sections in drawing mm. Signed s is the fraction of the half width.
 // End panels and the corner skins consume the same rails, including their stations.
 function face(end: number, s: number, y: number): V {
-  if (end > 0) return [780 * s, y, noseSection(s, y).depth - fogPocket(s * 780, y)]
+  if (end > 0) {
+    const x = 780 * s
+    const z = noseSection(s, y).depth - fogPocket(x, y)
+    // Draw back the inboard lip around the lamp where it would overhang
+    // the retaining ring. The outboard side still follows the fender sweep.
+    const radius = Math.hypot(Math.abs(x) - 618, y - 591)
+    const t = Math.min(1, Math.max(0, (175 - radius) / 22))
+    const overhang = z - 1900
+    const recess = 0.5 * (overhang + Math.hypot(overhang, 6))
+    return [x, y, z - recess * t * t * (3 - 2 * t)]
+  }
   const sweep = 10 * s ** 2 + 27 * s ** 4 + 35 * s ** 8
   const crown = 11 * Math.max(0, (y - 635) / 65) ** 2
   return [760 * s, y, -1980 + sweep + crown]
@@ -108,6 +118,25 @@ function lamp(car: Car, side: number, aux: boolean) {
     rim,
     72,
   )
+  if (aux) {
+    // Stand the auxiliary light proud of its recessed pod on a turned lip.
+    lathe(
+      'Mount',
+      'alloy',
+      c(0),
+      [
+        [76, -42],
+        [79, -35],
+        [80, 1],
+        [78, 5],
+        [74, 6],
+        [74, -39],
+      ],
+      rim,
+      72,
+      true,
+    )
+  }
   ring('Seal', 'ink', c(4), r + 3, aux ? 6 : 10)
   ring('Bezel', 'chrome', c(8), r - 2, aux ? 5 : 9)
   ring('Reflector', 'alloy', c(6), r - 11, 4)
@@ -205,21 +234,45 @@ function frontEnd(car: Car) {
     lamp(car, side, false)
     lamp(car, side, true)
     front.add('Fairing' + side, 'body', () => fairing(side))
-    front.surface(
+    // The round projector sits square to the road while its outer mounting
+    // flange follows the swept fender. Roll the exposed rim back into the seat.
+    const flange = (u: number, v: number): V => {
+      const [x, y] = aperture(side, u, 0)
+      const at = (r: number): V =>
+        face(1, (side * 618 + ((x - side * 618) * r) / 147) / 780, 591 + ((y - 591) * r) / 147)
+      const [px, py] = at(cubic(153, 152, 148, 141, v))
+      const z = at(153)[2]
+      return [px, py, cubic(z - 1, mix(z, 1902, 0.54), 1907, 1908, v)]
+    }
+    front.surface('Retainer' + side, 'alloy', flange, 148, 12, side > 0)
+    front.tube(
       'Gasket' + side,
       'ink',
-      (u, v) => {
-        const [x, y, z] = aperture(side, u, 0)
-        return [mix(x, side * 618, (4 * v) / 147), mix(y, 591, (4 * v) / 147), mix(z, 1904, v)]
-      },
-      148,
-      3,
-      side > 0,
+      curve((u) => flange(u, 0), 148),
+      3.2,
+      8,
     )
-    const p = apron(1, side * 0.8, 0.75)
-    const turn: V = [0, side * 0.31, 0]
-    front.box('Overrider' + side, 'chrome', [p[0], p[1], p[2] - 13], [194, 34, 38], 15, turn)
-    front.box('Insert' + side, 'dark', [p[0] + side * 2, p[1] - 2, p[2] + 6], [169, 10, 5], 2, turn)
+    front.box('FogStay' + side, 'dark', [side * 425, 482, 1930], [44, 23, 26], 6)
+    // Follow the apron at a constant section height. Both ends turn inboard
+    // and meet the panel instead of projecting a flat bar through a curved skin.
+    const bumper = (t: number, d: number): V => {
+      const [x, y, z] = apron(1, side * mix(0.66, 0.94, t), 0.78)
+      return [x, y, z + d - 22 * (2 * t - 1) ** 8]
+    }
+    front.tube(
+      'Overrider' + side,
+      'chrome',
+      curve((t) => bumper(t, 0), 32),
+      14,
+      16,
+    )
+    front.tube(
+      'Insert' + side,
+      'ink',
+      curve((t) => bumper(t, 12), 32),
+      5,
+      10,
+    )
   }
   const header = (x: number, v: number) => face(1, x / 780, mix(lipHeight(x / 780), 636, v))
   front.surface('Header', 'body', (u, v) => header(mix(-jamb, jamb, u), v), 68, 16)
@@ -241,13 +294,17 @@ function frontEnd(car: Car) {
     'Crossbar',
     'body',
     (u, v) => {
-      const x = 498 * (2 * u - 1)
+      // Turn each end around the auxiliary lens, clear of the main aperture.
+      const run = (2 * u - 1) * (425 + 103 * pi * 0.6)
+      const angle = Math.max(0, (Math.abs(run) - 425) / 103)
       const a = 2 * pi * v
-      const y = 494 + 8 * Math.sin(a)
-      const z = noseSection(x / 780, 390).depth
+      const bead = 7 * Math.sin(a)
+      const x = Math.abs(run) <= 425 ? run : Math.sign(run) * (425 + (103 + bead) * Math.sin(angle))
+      const y = 406 + (88 + bead) * Math.cos(angle)
+      const z = noseSection(x / 780, 390).depth - 38 * Math.max(0, (angle - pi / 2) / (0.1 * pi)) ** 2
       return [x, y, z - 4 * Math.exp(-((x / 204) ** 2)) - 31 * (1 - Math.cos(a))]
     },
-    100,
+    140,
     18,
     true,
   )
@@ -256,14 +313,17 @@ function frontEnd(car: Car) {
   front.ring('Medallion', 'chrome', [0, 550, badge + 1], 27, 3)
   front.ball('Badge', 'ivory', [0, 550, badge + 1], [26, 26, 3])
   front.box('BadgeBar', 'body', [0, 550, badge + 2], [30, 5, 1.6], 0.7)
-  // Rolled sheet-metal reveals lead to the inset grille, not through the car.
+  // Four walls of the intake share each corner, including the inward roll.
+  // The wide edge follows the pressing. All four inner edges meet the frame.
   for (const side of [-1, 1]) {
     front.surface(
       'Jamb' + side,
       'body',
       (u, v) => {
-        const [x, y, z] = face(1, (side * jamb) / 780, mix(390, 636, v))
-        return [x - side * 12 * u, y, mix(z, 1905, u * (2 - u))]
+        const x = side * (jamb - 12 * u)
+        const y = mix(390, 636, v)
+        const [, , z] = face(1, (side * jamb) / 780, y)
+        return [x, mix(390 + 8 * u, 636 - 8 * u, v), mix(z, 1905, u * (2 - u))]
       },
       8,
       33,
@@ -274,40 +334,38 @@ function frontEnd(car: Car) {
       'Reveal' + side,
       'body',
       (u, v) => {
-        const [x, , z] = face(1, mix(-jamb, jamb, u) / 780, y)
-        return [x, y - side * 8 * v, mix(z, 1905, v)]
+        const s = 2 * u - 1
+        const [, , z] = face(1, (s * jamb) / 780, y)
+        return [s * (jamb - 12 * v), y - side * 8 * v, mix(z, 1905, v * (2 - v))]
       },
       68,
-      5,
-      side > 0,
+      8,
+      side < 0,
     )
   }
   front.box('Cooler', 'ink', [0, 512, 1870], [910, 270, 49], 18)
-  const outline = (d: number) =>
-    path(
-      [
-        [-406 - d, 397 - d, 1903],
-        [-431 - d, 422, 1903],
-        [-431 - d, 602, 1903],
-        [-406 - d, 627 + d, 1903],
-        [406 + d, 627 + d, 1903],
-        [431 + d, 602, 1903],
-        [431 + d, 422, 1903],
-        [406 + d, 397 - d, 1903],
-        [-406 - d, 397 - d, 1903],
-      ],
-      150,
-    )
-  front.tube('Frame', 'ink', outline(2), 11)
+  const outline = (d: number) => {
+    const points: V[] = []
+    for (let i = 0; i < 4; i++) {
+      const x = i === 0 || i === 3 ? 405 : -405
+      const y = i < 2 ? 604 : 422
+      for (let j = 0; j <= 10; j++) {
+        const a = ((i + j / 10) * pi) / 2
+        points.push([x + (19 + d) * Math.cos(a), y + (19 + d) * Math.sin(a), 1907])
+      }
+    }
+    return [...points, points[0]]
+  }
+  front.tube('Frame', 'ink', outline(2), 8)
   front.tube(
     'Trim',
     'chrome',
-    outline(3).map(([x, y, z]) => [x, y, z + 10]),
+    outline(3).map(([x, y, z]) => [x, y, z + 7]),
     3.2,
   )
   for (let i = 0; i < 11; i++) {
-    front.box('Louver' + i, 'grille', [0, 408 + i * 21, 1901], [848, 8, 27], 3, [-0.21, 0, 0])
-    front.box('Edge' + i, 'steel', [0, 409 + i * 21, 1915], [846, 1.5, 2], 0.6)
+    front.box('Louver' + i, 'grille', [0, 412 + i * 20, 1901], [838, 8, 24], 3, [-0.21, 0, 0])
+    front.box('Edge' + i, 'steel', [0, 413 + i * 20, 1915], [836, 1.5, 2], 0.6)
   }
   for (let i = -4; i <= 4; i++)
     front.box('Stay' + (i + 4), 'grille', [i * 95, 513, 1896], [6, 236, 15], 2)

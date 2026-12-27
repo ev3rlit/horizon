@@ -114,3 +114,30 @@ test('Both exhausts contact their silencers, floor and apron hangers above the c
     }
   }
 })
+
+test('The four grille returns meet at every corner station', () => {
+  for (const side of [-1, 1]) {
+    for (const end of [-1, 1]) {
+      const jamb = edge('FrontJamb' + side, 1, end < 0 ? 0 : 1)
+      const reveal = edge('FrontReveal' + end, 0, end * side < 0 ? 0 : 1)
+      paired(side < 0 ? jamb.reverse() : jamb, reveal)
+    }
+  }
+})
+test('The rolled grille clears both lamp apertures and the curved bumpers are mounted', () => {
+  const bar = sheet('FrontCrossbar')
+  const valance = sheet('FrontValance')
+  for (const side of [-1, 1]) {
+    for (const p of bar.points) {
+      assert.ok(Math.hypot(p.x - 425 * side, p.y - 406) >= 80)
+      assert.ok(Math.hypot(p.x - 618 * side, p.y - 591) >= 153)
+    }
+    const bumper = sheet('FrontOverrider' + side)
+    assert.ok(nearest(bumper, valance, 0.05))
+    assert.ok(nearest(bumper, sheet('FrontInsert' + side), 0.05))
+    assert.ok(nearest(sheet('FrontGasket' + side), sheet('FrontFairing' + side), 0.05))
+    const bracket = sheet('FrontFogStay' + side)
+    assert.ok(nearest(bracket, bar, 0.05))
+    assert.ok(nearest(bracket, sheet((side < 0 ? 'Left' : 'Right') + 'FogMount'), 0.05))
+  }
+})
