@@ -1,0 +1,201 @@
+import { render } from '../../../packages/rendering/src'
+import {
+  sceneHost,
+  latheMesh,
+  validateWorld,
+  createRenderer,
+  type RenderWorld,
+  type Surface,
+  type ReflectionProbe,
+} from '../../../packages/rendering/src/host'
+import {
+  ambientOcclusion,
+  layeredGlass,
+  reflectionProbes,
+  skyBackground,
+  shadowHost,
+  probeHost,
+  temporalResolve,
+  toneMapping,
+  colorGrading,
+  defineMaterial,
+} from '../../../packages/rendering/src/features'
+import { surface, shading, slope, field, point } from '../../../packages/rendering/src/features/material'
+import type { Device } from '../../../packages/rendering/src/device/types'
+import type { ArtifactInstance, ModelArtifact } from '../../../packages/engine/src/modeling'
+import { studio, documentFor } from './scene'
+import { boundFinish } from './binding'
+import type { State, Car } from './parts'
+import { skyInput, skyHost, type Environment } from './environment'
+import type { Studio } from './camera'
+import { paint } from './paint'
+
+export type Stage = 'light' | 'material' | 'grain' | 'photo'
+const basic = surface.standard()
+const both = { doubleSided: true }
+const coat = surface.with(basic, { shading: shading.clearCoat(field.extra(0), field.extra(1)) })
+function materials(detail: boolean) {
+  const at = point.object()
+  const peel = field.fbm({ at: point.object({ shared: true }), size: 0.0035, seed: 42, octaves: 3 })
+  const particles = field.cells({ at, size: 0.00038, seed: 42 })
+  const lacquer = surface.detail(
+    surface.with(coat, {
+      roughness: field.clamp(
+        field.add(surface.roughness(coat), field.multiply(field.add(particles.random(), -0.5), 0.07)),
+      ),
+    }),
+    slope.over(slope.of(peel, 0.000014), slope.of(particles.facet(), 0.0000025)),
+  )
+  const brushed = surface.with(basic, { shading: shading.anisotropic(2 / 3, 'u') })
+  const grain = (size: number, depth: number, stretch: number, seed: number, from = basic) => {
+    const q = point.stretch(at, [stretch, 1, 1])
+    const noise = field.fbm({ at: q, size, octaves: 3, seed })
+    const pores = field.cells({ at: q, size: size * 0.5, seed })
+    const grain = field.add(field.multiply(pores.distance, 0.35), field.multiply(noise, 0.65))
+    const roughness = field.clamp(
+      field.add(surface.roughness(from), field.multiply(field.add(grain, -0.45), 0.18)),
+      0.06,
+      0.98,
+    )
+    return detail ? surface.detail(surface.with(from, { roughness }), slope.of(grain, depth)) : from
+  }
+  return [
+    render.remove('coat', 'material'),
+    defineMaterial('coat', detail ? lacquer : coat, both),
+    defineMaterial('hide', grain(0.0024, 0.00018, 0.64, 42), both),
+    defineMaterial('compound', grain(0.0014, 0.000065, 0.97, 42), both),
+    defineMaterial('machined', grain(0.00085, 0.000011, 0.12, 42, brushed), both),
+    defineMaterial('slate', grain(0.052, 0.00092, 0.91, 42), both),
+  ] as const
+}
+
+export function photoDocument(style: Studio, env: Environment, stage: Stage = 'photo', inspect = false) {
+  const old = documentFor(style)
+  const sky =
+    style === 'stripes'
+      ? []
+      : [
+          render.remove('garage.sky', 'feature'),
+          render.remove('sky.background', 'feature'),
+          skyInput(env),
+          skyBackground({ sun: false }),
+        ]
+  const probe =
+    style === 'studio'
+      ? [
+          reflectionProbes({
+            count: 1,
+            size: 64,
+            samples: 32,
+            faces: 2,
+            bounces: 2,
+            irradiance: true,
+            always: false,
+          }),
+        ]
+      : []
+  return render.define(
+    'RallyPhoto' + style,
+    old,
+    ...sky,
+    ...probe,
+    ambientOcclusion({ radiusM: 0.5, biasM: 0.01, samples: 12 }),
+    ...(inspect ? [render.remove('glass', 'feature'), layeredGlass({ inspect: true })] : []),
+    ...(stage === 'light' ? [] : materials(stage !== 'material')),
+    ...(stage === 'photo'
+      ? [
+          render.remove('resolve.bilinear', 'feature'),
+          temporalResolve({ frames: 32, movingFrames: 10, clip: 1.25, thin: true }),
+          render.remove('toneMapping.simple', 'feature'),
+          colorGrading({ temperature: 6500, exposure: 0, tint: 0, saturation: 1 }),
+          toneMapping({ table: 0, dither: !inspect }),
+        ]
+      : []),
+  )
+}
+const probes: ReflectionProbe[] = [
+  { id: 'studio', position: [3, 1.4, 2.8], minimum: [-5, 0, -5], maximum: [5, 4, 5] },
+]
+// A seamless floor and return. Normals follow the inside of the cyclorama.
+const cove = latheMesh('slab', {
+  segments: 128,
+  points: [
+    [10, 8],
+    ...Array.from({ length: 25 }, (_, j): [number, number] => [
+      7 + 3 * Math.cos((j * Math.PI) / 48),
+      3 - 3 * Math.sin((j * Math.PI) / 48),
+    ]),
+    [0, 0],
+  ],
+})
+function intern<T extends { id: string }>(table: Map<string, [string, T]>, row: T) {
+  const key = JSON.stringify(row),
+    last = table.get(row.id)
+  if (last && last[0] === key) return last[1]
+  table.set(row.id, [key, row])
+  return row
+}
+export function photoWorld(env: Environment, stage: Stage = 'photo') {
+  const make = studio(),
+    paints = new Map<string, [string, Surface]>(),
+    lights = new Map<string, [string, RenderWorld['lights'][number]]>()
+  return (
+    car: Car,
+    artifact: ModelArtifact,
+    state: State,
+    style: Studio,
+    control = false,
+  ): RenderWorld => {
+    const bound = control ? undefined : boundFinish(car)
+    const resolve = (i: ArtifactInstance, s: State) => {
+      const p = bound ? bound.paint(i, s) : paint(i, s)
+      if (stage === 'light') return p
+      switch (i.material) {
+        case 'leather':
+        case 'saddle':
+          return { ...p, program: 'hide' }
+        case 'tread':
+        case 'rubber':
+        case 'liner':
+          return { ...p, program: 'compound' }
+        case 'rotor':
+        case 'alloy':
+        case 'steel':
+          return { ...p, program: 'machined' }
+        default:
+          return p
+      }
+    }
+    const world = make(artifact, state, style, resolve)
+    const interior = style === 'studio'
+    const surfaces = world.surfaces.map((row) =>
+      intern<Surface>(
+        paints,
+        row.id === 'floor'
+          ? {
+              ...row,
+              program: stage === 'light' ? 'standard' : 'slate',
+              baseColor: interior ? [0.21, 0.223, 0.245, 1] : [0.13, 0.124, 0.118, 1],
+              roughness: interior ? 0.7 : 0.86,
+            }
+          : row,
+      ),
+    )
+    return validateWorld({
+      ...world,
+      id: 'rally07/' + env.digest + '/' + style,
+      surfaces,
+      meshes: interior ? world.meshes.map((m) => (m.id === 'slab' ? cove : m)) : world.meshes,
+      lights: world.lights.map((l) =>
+        intern(lights, l.id === 'key' && style !== 'stripes' ? env.key : l),
+      ),
+      ...(interior ? { probes } : {}),
+    })
+  }
+}
+export function photoRenderer(device: Device, env: Environment, uploaded?: () => void) {
+  return createRenderer({
+    device,
+    modules: [sceneHost(), shadowHost(), probeHost(), skyHost(env, uploaded)],
+  })
+}

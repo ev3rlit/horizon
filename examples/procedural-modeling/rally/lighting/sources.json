@@ -1,0 +1,66 @@
+{
+  "studio": {
+    "id": "studio_small_09",
+    "author": "Sergej Majboroda",
+    "license": "CC0",
+    "page": "https://polyhaven.com/a/studio_small_09",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/studio_small_09_2k.hdr",
+    "width": 2048,
+    "height": 1024,
+    "bytes": 16777216,
+    "source": "36724313c0fc66dab126ff90f081b85a0b1ef47be65eda1417bd20b033f0573f",
+    "converter": "e70e853116626eab6c33128a185e7beb83b823691549cd733fd3024f80748f5d",
+    "raw": "e21b153b1045b9b893af1444ddfcb5d91a1546933ebdfa88d8aa6d6c8bb84460",
+    "gzip": "9915dcc499899f9feca10ab5893974eb7eb709e361e22ead62f8e7c7be9d1c2d",
+    "encoding": "linear-sRGB-D65-RGBA16F-LE",
+    "calibration": "relative",
+    "scale": 6500,
+    "rotation": -1.42,
+    "shoulder": 14194,
+    "maximum": 64000,
+    "key": {
+      "keyX": 1237,
+      "keyY": 357,
+      "radius": 0.19,
+      "background": 0.7,
+      "illuminance": 13764.28947622802,
+      "direction": [
+        0.6161782201638032,
+        -0.45644898239688386,
+        -0.6418556905291227
+      ]
+    }
+  },
+  "outdoor": {
+    "id": "industrial_sunset_02",
+    "author": "Sergej Majboroda",
+    "license": "CC0",
+    "page": "https://polyhaven.com/a/industrial_sunset_02",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/industrial_sunset_02_2k.hdr",
+    "width": 2048,
+    "height": 1024,
+    "bytes": 16777216,
+    "source": "79932a707cd0269e289638b181cdcaa13071556e0ec30ceadbf070da8bb457f8",
+    "converter": "e70e853116626eab6c33128a185e7beb83b823691549cd733fd3024f80748f5d",
+    "raw": "3ec5a1c7f9bcad07356ab43aa7b9f1af42fbede911298c4d21ee52bdaae82716",
+    "gzip": "239df8028e7214e6bf7ae49be99fea8396cc7065b405f2c53fdc769f5ec75f45",
+    "encoding": "linear-sRGB-D65-RGBA16F-LE",
+    "calibration": "relative",
+    "scale": 26500,
+    "rotation": -1.85,
+    "shoulder": 130928,
+    "maximum": 64000,
+    "key": {
+      "keyX": 1228,
+      "keyY": 499,
+      "radius": 0.012,
+      "background": 3.5,
+      "illuminance": 3555.242043695591,
+      "direction": [
+        0.9392991635543333,
+        -0.03834012037355279,
+        -0.34095031385213764
+      ]
+    }
+  }
+}
