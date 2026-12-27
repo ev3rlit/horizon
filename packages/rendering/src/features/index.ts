@@ -7,6 +7,7 @@ export { present } from './present'
 export { bilinearResolve } from './resolve'
 export { simpleToneMap } from './tonemap'
 export { frameDebug } from './debug'
+export { glassParameters, layeredGlass, type GlassParameters } from './glass'
 export {
   defineMaterial,
   materialSets,
