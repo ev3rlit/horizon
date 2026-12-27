@@ -19,7 +19,7 @@ export function start(seed:number):Journey {
   seedType.parse(seed)
   return {round:1,log:{version:2,seed,turns:[]},party:{dawn:company(seed,'dawn'),dusk:company(seed,'dusk')}}
 }
-export function rally(log:Journal) {
+export function rally(log:{readonly turns:readonly Pick<Turn,'outcome'>[]}) {
   const winner=log.turns.at(-1)?.outcome
   if(!winner||winner==='draw')return
   let streak=0
