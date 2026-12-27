@@ -31,7 +31,16 @@ test('animated GLB keeps the palette and ordinary ancestors across 108 positions
     for (const reversed of [false, true]) {
       const data = fixture({ ...options, reversed })
       const old = await loadGltf(data)
-      assert.deepEqual([old.meshes.length, old.instances.length, old.notes.length], [1, 1, 3])
+      assert.deepEqual([old.meshes.length, old.instances.length], [1, 1])
+      // The static loader reports each ignored vertex stream as well as the
+      // three unsupported animation features. Check the complete diagnostics.
+      assert.deepEqual([...old.notes].sort(), [
+        'Animations are not loaded.',
+        'Morph targets are not loaded; the base shape is used.',
+        'Skins are not loaded; meshes keep their bind pose.',
+        'Vertex attribute JOINTS_0 is not loaded.',
+        'Vertex attribute WEIGHTS_0 is not loaded.',
+      ])
       const decoded = await decodeAnimatedGltf(data, selection)
       assert.ok(decoded.ok, JSON.stringify(decoded))
       const asset = decoded.value
