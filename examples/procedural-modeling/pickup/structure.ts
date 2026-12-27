@@ -1,8 +1,9 @@
+import { roundOutline } from '../../../packages/rendering/src/host'
 import { hubs, springs, wheels } from './running-gear'
 import { gate, bumper } from './tail'
 import { pair, section, single } from './assembly'
 import { front, nose } from './parameters'
-import { pi } from './forming'
+import { mix, pi, type Pair } from './forming'
 
 export const backbone = section(
   'frame',
@@ -33,20 +34,46 @@ export const backbone = section(
     )
   },
 )
+// One forming die cuts the inside wall, caps the well, and rolls into its
+// inner side. There is no bottom plate across the moving wheel.
+function wheelPress(d: { radius: number; floor: number; archGap: number }, preview: boolean) {
+  const z = d.radius + 64
+  const h = Math.max(116, 2 * d.radius + d.archGap + 28 - d.floor)
+  const profile: Pair[] = [
+    [-z, -38],
+    [z, -38],
+    [z, 4],
+    [z - 112, h - 30],
+    [z - 200, h],
+    [-z + 200, h],
+    [-z + 112, h - 30],
+    [-z, 4],
+  ]
+  const steps = preview ? 2 : 4
+  const upper = roundOutline(profile, 28, steps)
+    .slice(2 * (steps + 1))
+    .reverse()
+  return { profile, upper, z }
+}
 export const bedSides = section(
   'inside',
   '적재함 측벽과 바닥 날개',
-  ['half', 'floor', 'rail', 'start', 'end', 'rear', 'tread', 'radius'],
+  ['half', 'floor', 'rail', 'start', 'end', 'rear', 'tread', 'radius', 'archGap'],
   pair,
   (g, d) => {
     const wall = d.half - 150,
       inner = d.half - d.tread - 60
-    g.pad(
+    const { upper, z } = wheelPress(d, g.preview)
+    const a = d.start - d.rear,
+      b = d.end - d.rear
+    g.panel(
       'liner',
-      [wall + 16, (d.floor + d.rail) / 2, (d.start + d.end) / 2],
-      [32, d.rail - d.floor, d.end - d.start],
-      8,
-      4,
+      [wall + 16, d.floor, d.rear],
+      [[a, -18], [-z, -18], ...upper, [z, -18], [b, -18], [b, d.rail - d.floor], [a, d.rail - d.floor]],
+      32,
+      0,
+      0,
+      [0, -pi / 2, 0],
     )
     for (const [start, end] of [
       [d.start, d.rear - d.radius - 64],
@@ -93,26 +120,23 @@ export const wheelTubs = section(
   (g, d) => {
     const inner = d.half - d.tread - 60,
       wall = d.half - 115
-    const height = Math.max(d.floor + 116, 2 * d.radius + d.archGap + 28) - d.floor
-    const z = d.radius + 64
-    g.panel(
-      'liner',
-      [(inner + wall) / 2, d.floor, 0],
-      [
-        [-z, -38],
-        [z, -38],
-        [z, 4],
-        [z - 112, height - 30],
-        [z - 200, height],
-        [-z + 200, height],
-        [-z + 112, height - 30],
-        [-z, 4],
-      ],
-      wall - inner,
-      28,
-      13,
-      [0, -pi / 2, 0],
-    )
+    const { profile, upper } = wheelPress(d, g.preview)
+    g.panel('liner', [inner + 7, d.floor, 0], profile, 14, 28, 5, [0, -pi / 2, 0])
+    const skin: Pair[] = [...upper].reverse()
+    const underside = upper.map(([z, h]): Pair => [z * 0.972, h - 14])
+    g.panel('liner', [(inner + wall) / 2, d.floor, 0], [...skin, ...underside], wall - inner, 0, 0, [
+      0,
+      -pi / 2,
+      0,
+    ])
+    for (const s of [-1, 1]) {
+      const [z, h] = s < 0 ? upper[0] : upper.at(-1)!
+      g.pad(
+        'liner',
+        [(inner + wall) / 2, d.floor + mix(-38, h, 0.5), z - s * 6],
+        [wall - inner, h + 38, 12],
+      )
+    }
   },
 )
 export const chassis = [backbone, hubs, springs, wheels, bedSides, bulkhead, wheelTubs, gate, bumper]
