@@ -74,15 +74,14 @@ function sameInstance(a: Instance, b: Instance) {
 /** Immutable source segments preserve order. Only the segments replaced by their producer are compared. */
 export function instancePublisher() {
   let sources: readonly Rows[] = []
+  let lengths: readonly number[] = []
   let previous: Rows | undefined
   return (...groups: readonly Rows[]) => {
     let offset = 0,
       draft: Instance[] | undefined
     const at: number[] = []
     const same =
-      previous &&
-      groups.length === sources.length &&
-      groups.every((g, i) => g.length === sources[i].length)
+      previous && groups.length === sources.length && groups.every((g, i) => g.length === lengths[i])
     for (const [k, group] of groups.entries()) {
       if (!same || group !== sources[k] || !Object.isFrozen(group)) {
         for (let j = 0; j < group.length; j++) {
@@ -97,6 +96,7 @@ export function instancePublisher() {
       offset += group.length
     }
     sources = groups.slice()
+    lengths = groups.map((g) => g.length)
     if (!same || draft) previous = finish(same ? previous : undefined, draft ?? [], at)
     return previous!
   }

@@ -637,3 +637,12 @@ test('a scene delta is bound to its immutable parent and preserves order on repl
   })
   assert.equal(restored.instances[0].position[0], 0)
 })
+
+test('resizing a reused source container does not leave removed instances behind', async () => {
+  const { instancePublisher } = await import('../src/scene/changes')
+  const publish = instancePublisher()
+  const rows = [{ id: 'old', surface: 's', mesh: 'm', position: [0, 0, 0] as const }]
+  assert.equal(publish(rows).length, 1)
+  rows.pop()
+  assert.equal(publish(rows).length, 0)
+})
