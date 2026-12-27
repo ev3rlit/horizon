@@ -59,3 +59,22 @@ for (const compute of [false, true])
       },
     )
   }
+
+test('Saved glass samples include valid render order, tie IDs and the overflow owner', async () => {
+  const { verifyGlassSamples } = await import('./gpu/glass.scene')
+  const probes = [0.5, 0.5, 0.51, 0.42, 0.4, 0, 0].map((v, column) => ({
+    column,
+    rgb: [v, v, v],
+    first: [2, 5, 9, 11, 0, 17, 20][column],
+    count: [2, 2, 2, 1, 0, 1, 5][column],
+    issue: column === 5 ? 1 : column === 6 ? 2 : 0,
+    offender: column === 5 ? 18 : column === 6 ? 24 : 0,
+  }))
+  verifyGlassSamples(probes)
+  assert.throws(() => verifyGlassSamples(probes.slice(0, -1)), /Missing/)
+  for (const [i, row] of probes.entries()) {
+    const copy = probes.slice()
+    copy[i] = { ...row, rgb: i < 5 ? [0, 0, 0] : row.rgb, offender: i >= 5 ? row.first : 0 }
+    assert.throws(() => verifyGlassSamples(copy), /probe failed/)
+  }
+})

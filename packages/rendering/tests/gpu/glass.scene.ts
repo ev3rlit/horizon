@@ -103,32 +103,47 @@ export async function checkGlass(renderer: Renderer) {
     view.render({ time: 0, delta: 1 / 60 })
     const hdr = await view.capture('scene.color')
     const report = await view.capture('glass.inspection')
-    const values = [0.5, 0.5, 0.51, 0.42, 0.4]
-    return columns.map((_, i) => {
+    const samples = columns.map((_, i) => {
       const start = (16 * hdr.width + 32 * i + 16) * 4
       const rgb = Array.from(hdr.data.slice(start, start + 3))
       const [first, count, issue, offender] = report.data.slice(start, start + 4)
-      const expected = values[i]
-      const wanted = [2, 2, 2, 1, 0, 1, 5][i]
-      const problem = i === 5 ? 1 : i === 6 ? 2 : 0
-      const owner =
-        i === 4 ? 0 : cells.findIndex((x) => x.id === 'sheet' + i + '_' + (i === 2 ? 2 : 1)) + 1
-      const measured = { column: i, rgb, first, count, issue, offender }
-      if (
-        issue !== problem ||
-        count !== wanted ||
-        (i !== 5 && first !== owner) ||
-        (problem ? !offender || offender === first : offender !== 0) ||
-        (expected !== undefined && !rgb.every((value) => Math.abs(value - expected) <= 0.002))
-      ) {
-        throw Error(
-          'Glass probe failed: ' + JSON.stringify({ measured, expected, wanted, problem, owner }),
-        )
-      }
-      return measured
+      return { column: i, rgb, first, count, issue, offender }
     })
+    verifyGlassSamples(samples)
+    return samples
   } finally {
     view.dispose()
+  }
+}
+/** Replay the same probe checks on a saved report without a renderer or a device. */
+export function verifyGlassSamples(samples: Awaited<ReturnType<typeof checkGlass>>) {
+  const values = [0.5, 0.5, 0.51, 0.42, 0.4]
+  if (!Array.isArray(samples) || samples.length !== columns.length) throw Error('Missing glass probes')
+  for (const [i, measured] of samples.entries()) {
+    const { column, first, count, issue, offender, rgb } = measured
+    const expected = values[i]
+    const wanted = [2, 2, 2, 1, 0, 1, 5][i]
+    const problem = i === 5 ? 1 : i === 6 ? 2 : 0
+    const id = (layer: number) => cells.findIndex((x) => x.id === 'sheet' + i + '_' + layer) + 1
+    const owner = i === 4 ? 0 : id(i === 2 ? 2 : 1)
+    const invalidTie =
+      i === 5 && !((first === id(1) && offender === id(2)) || (first === id(2) && offender === id(1)))
+    if (
+      column !== i ||
+      !Array.isArray(rgb) ||
+      rgb.length !== 3 ||
+      !rgb.every(Number.isFinite) ||
+      issue !== problem ||
+      count !== wanted ||
+      (i !== 5 && first !== owner) ||
+      invalidTie ||
+      (i !== 5 && offender !== (i === 6 ? id(5) : 0)) ||
+      (expected !== undefined && !rgb.every((value) => Math.abs(value - expected) <= 0.002))
+    ) {
+      throw Error(
+        'Glass probe failed: ' + JSON.stringify({ measured, expected, wanted, problem, owner }),
+      )
+    }
   }
 }
 export default glassScene()
