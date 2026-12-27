@@ -28,8 +28,11 @@ export function defineTool({ component, actions, ...options }: Options) {
   return Object.freeze({ definition, component, actions })
 }
 export type ProjectTool = ReturnType<typeof defineTool>
-export function registerProjectTools(entries: readonly ProjectTool[]) {
-  const definitions = entries.map((t) => t.definition)
+export function registerProjectTools(
+  entries: readonly ProjectTool[],
+  panels: readonly PanelDefinition[] = [],
+) {
+  const definitions = [...entries.map((t) => t.definition), ...panels]
   const registry = new PanelRegistry(definitions)
   const byName = new Map(entries.map((t) => [nameOf(t.definition), t]))
   return {

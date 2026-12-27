@@ -90,6 +90,7 @@ export const panelSchema = ref.extend({
   parts: z.array(operation).max(512).default([]),
   title: label,
   renderer: key,
+  presentation: z.literal('inspector').optional(),
   documents: z
     .array(z.enum(['world']))
     .min(1)

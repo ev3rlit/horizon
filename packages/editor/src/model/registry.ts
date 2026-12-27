@@ -2,6 +2,7 @@ import { changeWorkspace, type Pair, type Workspace, type Tool, type Layout } fr
 import { sameData } from '../../../engine/src/declarations'
 import { reject } from './edit'
 import { authorTools } from '../panels/game-tools'
+import { structureInspector } from '../panels/inspector'
 import { contextPanel } from '../panels/context'
 import { planPanel } from '../panels/plan-review'
 import { propertyPanel, rowsOf } from '../panels/controls'
@@ -15,7 +16,7 @@ function spec(title: string, base: Tool['kind'], size: Pair, ...commands: string
 // and commands are data; only the browser registry knows the TSX implementation.
 const legacy = {
   viewport: spec('월드 뷰포트', 'viewport', [860, 560], 'select', 'camera', 'seek', 'play', 'translate'),
-  inspector: spec('인스펙터', 'inspector', [360, 360], 'target', 'field', 'translate', 'remove'),
+  inspector: structureInspector,
   hierarchy: spec(
     '계층',
     'inspector',
@@ -42,11 +43,12 @@ export type Kind = string
 export type Presentation = { id: string; kind: string; version: number; properties?: Values }
 export const catalog = Object.fromEntries(
   Object.entries(legacy).map(([id, spec]) => {
+    if (spec === structureInspector) return [id, spec]
     const picks = ['viewport', 'hierarchy'].includes(id)
     const edits = spec.commands.some((c) =>
       ['field', 'replace', 'translate', 'parameter', 'keyframe', 'connect'].includes(c),
     )
-    const follows = ['inspector', 'hierarchy'].includes(id)
+    const follows = id === 'hierarchy'
     return [
       id,
       declarePanel({
@@ -118,7 +120,7 @@ export class PanelRegistry {
       for (const { item: row, source } of rows) {
         if (!row.panel) continue
         const child = this.get(row.panel.id, row.panel.version)
-        if (child.renderer !== 'controls')
+        if (child.renderer !== 'controls' || child.presentation === 'inspector')
           reject('control.adapter', source, '공통 컨트롤 패널만 포함할 수 있습니다.')
         const dimensions = visit(child)
         count += dimensions.count

@@ -160,6 +160,41 @@ function compileRows(def: PanelDefinition) {
     if (panel && !def.dependencies.some((d) => d.id === panel.id && d.version === panel.version))
       reject('control.dependency', source, '포함할 패널의 버전을 의존성으로 선언하세요.')
   }
+  if (def.presentation === 'inspector') {
+    if (
+      def.base !== 'inspector' ||
+      def.renderer !== 'controls' ||
+      def.inputs.length !== 1 ||
+      def.inputs[0].type !== 'feature' ||
+      def.inputs[0].clock !== 'selection' ||
+      !def.targets.includes('feature') ||
+      !def.capabilities.includes('read') ||
+      !def.capabilities.includes('edit') ||
+      !def.commands.includes('translate') ||
+      !def.commands.includes('field') ||
+      def.properties.length ||
+      def.dependencies.length ||
+      def.outputs.length
+    )
+      reject('panel.adapter', ['presentation'], '인스펙터의 대상과 편집 계약을 확인하세요.')
+    if (!rows.length) reject('control.count', ['parts'], '필드를 추가하세요.')
+    for (const { item, source } of rows) {
+      const binding = item.binding
+      if (
+        item.parent ||
+        !binding ||
+        (item.kind !== 'number' && item.kind !== 'value') ||
+        (binding.source !== 'feature' && !(item.kind === 'value' && binding.source === 'parameter')) ||
+        binding.component ||
+        binding.input ||
+        binding.path ||
+        item.min !== undefined ||
+        item.max !== undefined ||
+        item.step !== undefined
+      )
+        reject('control.binding', source, '구조물 숫자 또는 읽기 전용 값을 연결하세요.')
+    }
+  }
   return { rows, steps }
 }
 export function derivePanel(base: PanelDefinition, id: string, changes: ControlStep[]) {

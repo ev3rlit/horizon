@@ -406,13 +406,15 @@ export class Editor {
       )
     }
   }
+  currentFeature() {
+    const { objects } = scopeOf(this, this.activeTab.id)
+    const view = objects.find((t) => t.kind === 'viewport')
+    return view ? this.selections[view.document + '/' + view.selectionScope] : this.target(objects[0].id)
+  }
   openToolTab(name: Kind, version?: number): Result<string> {
     const page = this.activeTab.id
-    const view = scopeOf(this, page).objects.find((t) => t.kind === 'viewport')
     const id = newId(this.workspace, name)
-    const current = view
-      ? this.selections[view.document + '/' + view.selectionScope]
-      : this.target(scopeOf(this, page).objects[0].id)
+    const current = this.currentFeature()
     const pin = featurePort(registryFor(this.notes).get(name, version))
       ? (current ?? this.game.world.architecture.features[0]?.id)
       : undefined
@@ -564,7 +566,10 @@ export class Editor {
           if (this.hasPending(tool))
             reject('draft.pending', ['objects', tool], '열린 초안을 먼저 적용하거나 취소하세요.')
           const slot = this.workspace.objects.find((t) => t.id === tool)
-          if (!slot || !['viewport', 'inspector'].includes(this.kind(tool)))
+          if (
+            !slot ||
+            (this.kind(tool) !== 'viewport' && this.definition(tool).presentation !== 'inspector')
+          )
             reject('tool.unsupported', ['objects', tool], '위치를 편집할 도구가 없습니다.')
           const target =
             slot.kind === 'viewport'
@@ -797,11 +802,7 @@ export class Editor {
       reject('workspace.document', ['documents'], '열린 월드와 작업 공간의 문서 참조가 다릅니다.')
     for (const [id, file] of this.widgets) {
       if (file.dirty && metadata.tools.find((t) => t.id === id)?.kind !== 'ui')
-        reject(
-          'ui.unsaved',
-          ['objects', id],
-          'UI에서 선언을 저장하거나 이전 저장본으로 복원하세요.',
-        )
+        reject('ui.unsaved', ['objects', id], 'UI에서 선언을 저장하거나 이전 저장본으로 복원하세요.')
     }
     for (const id of [
       ...this.motions.keys(),

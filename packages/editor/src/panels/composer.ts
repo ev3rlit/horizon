@@ -3,6 +3,7 @@ import { asIssue, type EngineIssue } from '../../../engine/src/result'
 import { reject } from '../model/edit'
 import type { PanelRegistry } from '../model/registry'
 import { declarePanel, type PanelDefinition, type ControlStep, type DefinitionRef } from './definition'
+import { inspectorPanel } from './inspector'
 import { rowsOf, writable, groups, type Control } from './controls'
 
 export const palette = {
@@ -86,6 +87,9 @@ export function editDesign(source: Design, edit: Edit, active?: string) {
   } else if (edit.kind === 'add') {
     selected = next(edit.type)
     const field: Control = { id: selected, kind: edit.type, label: palette[edit.type] }
+    if (design.base?.presentation === 'inspector') {
+      field.binding = { source: 'feature', field: edit.type === 'number' ? 'height' : 'width' }
+    }
     if (edit.type === 'progress') Object.assign(field, { min: 0, max: 100 })
     if (edit.type === 'select') field.options = ['A', 'B']
     if (edit.panel) field.panel = edit.panel
@@ -169,6 +173,8 @@ export const needsEntity = (source: string) =>
   ['initial', 'computed', 'runtime', 'identity', 'event'].includes(source)
 export function buildPanel(design: Design, registry: PanelRegistry) {
   const { id, title, version, inputs, rows, size, base } = design
+  if (base?.presentation === 'inspector')
+    return inspectorPanel({ id, title, version, size }, steps(design), base)
   if (inputs.some((n, i) => inputs.indexOf(n) !== i || n === 'scope'))
     reject(
       'control.input',
@@ -199,7 +205,7 @@ export function buildPanel(design: Design, registry: PanelRegistry) {
       if (ref.id === id && ref.version === version)
         reject('panel.cycle', [item.id], '자기 자신을 포함할 수 없습니다. 순환 연결입니다.')
       const child = registry.get(ref.id, ref.version)
-      if (child.renderer !== 'controls')
+      if (child.renderer !== 'controls' || child.presentation === 'inspector')
         reject('panel.adapter', [item.id], '컨트롤로 구성된 패널만 포함할 수 있습니다.')
       if (!dependencies.some((d) => sameData(d, ref))) dependencies.push(ref)
       for (const p of child.inputs) {

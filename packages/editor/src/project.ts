@@ -27,3 +27,6 @@ export {
 export { defineWidgetTool, type WidgetToolOptions, type WidgetField } from './panels/widget-tool'
 
 export { traceWidgetOrigin, type WidgetOriginFile } from './panels/widget-origin'
+
+export { structureInspector, deriveInspector } from './panels/inspector'
+export type { PanelDefinition, ControlStep } from './panels/definition'
