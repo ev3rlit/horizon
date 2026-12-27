@@ -18,6 +18,23 @@ type Pane = {
   ties: number
   overflows: number
 }
+export function verifyScale(a: number[][], b: number[][]) {
+  for (const steps of [a, b]) {
+    assert.equal(steps.length, 16)
+    for (const [i, [value, linear, display, encoded]] of steps.entries()) {
+      assert.equal(value, i ? 2 ** i : 0)
+      assert.ok(Number.isFinite(linear) && Number.isFinite(display) && Number.isFinite(encoded))
+      if (i) assert.ok(encoded >= steps[i - 1][3] && linear > steps[i - 1][1])
+      else assert.equal(linear, 0)
+      const c = Math.min(Math.max(display, 0), 1)
+      const once = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055
+      assert.ok(Math.abs(encoded - once) < 0.001, 'Incorrect sRGB transfer at ' + i)
+    }
+  }
+  for (const [i, [, linear]] of a.entries())
+    assert.ok(Math.abs(2 * linear - b[i][1]) < 1e-5, 'Exposure at ' + i)
+}
+
 function validate(kind: string, a: Readings, b: Readings) {
   const marker = kind === 'rotated' ? 0 : 2
   for (let i = 0; i < 6; i++) {
@@ -27,12 +44,7 @@ function validate(kind: string, a: Readings, b: Readings) {
       assert.ok(Math.abs(a.mirror[i][c] - expected[c]) < 0.1, 'Filtered axis ' + kind + ' ' + i)
     }
   }
-  for (const [i, [value, linear, display, encoded]] of a.steps.entries()) {
-    assert.equal(value, i ? 2 ** i : 0)
-    assert.ok(Math.abs(2 * linear - b.steps[i][1]) < 1e-5)
-    if (i) assert.ok(encoded >= a.steps[i - 1][3] && linear > 0)
-    assert.ok(Number.isFinite(display) && Number.isFinite(encoded))
-  }
+  verifyScale(a.steps, b.steps)
 }
 export async function diagnose(dir: string, api: Api, sweepOnly = false) {
   if (!['webgl2', 'webgpu'].includes(api)) throw Error('Choose a single device API')
@@ -87,6 +99,7 @@ export async function diagnose(dir: string, api: Api, sweepOnly = false) {
         await call('stop')
         save(kind, { a, b })
         if (kind !== 'targets') validate(kind, a, b)
+        else verifyScale(a.steps, b.steps)
         console.log(kind, a.sky[0])
       }
       await page.setViewportSize({ width: 1920, height: 1080 })
