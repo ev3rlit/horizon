@@ -88,7 +88,10 @@ try {
         : mode === 'relay'
           ? "{record:'a',revision:1,start:0,end:2}"
           : "{title:'A',amount:{current:75,max:100}}"
+    copyFileSync(resolve('examples/interface-v3/purchase.tsx'), join(path, 'purchase.tsx'))
     const header = [
+      "import {testPurchase} from './purchase.js'",
+      'export const comparison=testPurchase()',
       "import {ui,type Definition} from 'everlight-engine/ui'",
       "import {restore} from 'everlight-engine/ui/authoring'",
       "import {layoutFrame} from '@everlight/game-ui/portable'",
@@ -134,19 +137,23 @@ try {
     writeFileSync(join(path, 'main.tsx'), header)
     compile(path, 'main.tsx')
     const script =
-      "import {saved,result,next} from './main.js';for (const pkg of " +
+      "import {saved,result,next,comparison} from './main.js';for (const pkg of " +
       JSON.stringify([
         'react',
         '@everlight/editor',
         ...(mode === 'relay' ? ['@everlight/foundation'] : []),
       ]) +
-      "){try{import.meta.resolve(pkg);throw Error('unexpected module '+pkg)}catch(e){if(e.code!=='ERR_MODULE_NOT_FOUND')throw e}}; console.log(JSON.stringify({result,saved,next}))"
-    const { result, saved, next } = JSON.parse(
+      "){try{import.meta.resolve(pkg);throw Error('unexpected module '+pkg)}catch(e){if(e.code!=='ERR_MODULE_NOT_FOUND')throw e}}; console.log(JSON.stringify({result,saved,next,comparison}))"
+    const { result, saved, next, comparison } = JSON.parse(
       execFileSync(process.execPath, ['--input-type=module', '-e', script], {
         cwd: path,
         encoding: 'utf8',
       }),
     )
+    assert.deepEqual(comparison, [
+      { count: 2, price: 4 },
+      { count: 2, price: 4 },
+    ])
     if (next) publication = next
     assert.equal(result.id, id)
     if (mode === 'mixed') writeFileSync(join(temp, 'saved.json'), saved)
@@ -171,7 +178,13 @@ try {
           !k.includes('packages/engine/src'),
       ),
     )
-    receipts.push({ mode, result, modules: imports.length, bytes: build.outputFiles[0].contents.length })
+    receipts.push({
+      mode,
+      result,
+      comparison,
+      modules: imports.length,
+      bytes: build.outputFiles[0].contents.length,
+    })
     console.log(mode, result)
   }
   assert.ok(publication)

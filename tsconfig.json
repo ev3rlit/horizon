@@ -89,6 +89,7 @@
     "packages/game-ui/src",
     "packages/foundation/src",
     "examples/interface-v3/*.ts",
+    "examples/interface-v3/*.tsx",
     "scripts/interface-v3/*.ts",
     "packages/reference/src",
     "src",
