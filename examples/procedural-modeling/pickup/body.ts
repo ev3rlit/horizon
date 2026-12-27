@@ -1,5 +1,7 @@
 import { mask, lamps } from './face'
-import { corners, liner } from './tail'
+import { liner } from './tail'
+import { cornerJoin, corners } from './corners'
+import { flareWidth, skinWidth } from './panels'
 import { pair, single, section } from './assembly'
 import { front, nose, type Layout } from './parameters'
 import { blend, clamp, ease, mix, pi, points, type Press, type V } from './forming'
@@ -27,34 +29,14 @@ export function top(d: Skin, z: number) {
     ? mix(d.hood - 23, d.belt, u * (1.55 - 0.55 * u)) - 25 * (1 - ease(u * 9))
     : atBelt(d, z)
 }
-function flareWidth(d: Skin) {
-  return d.radius + d.archGap * 0.52 + 52
-}
 function shoulder(d: Skin, z: number) {
   return d.belt + d.shoulder - 77 + 61 * ease((z - d.cowl + 850) / (d.cabEnd - d.cowl + 940))
 }
 // Evaluate door reveals and the rolled return of the wheel opening on the same skin.
 // The outer arch is a rounded rectangle whose plan width is independent of body lift.
 function flank(d: Skin, y: number, z: number, axle: number, upper: number, bed: boolean) {
-  const h = y - d.sill
-  const dy = (y - d.sill) / (d.radius * 2 + d.archGap + 52 - d.sill),
-    dz = (z - axle) / flareWidth(d)
-  const distance = (Math.abs(dz) ** 2.65 + Math.abs(dy) ** 2.65) ** (1 / 2.65)
-  const muscle =
-    (d.flare + 9) * (1 - ease((distance - 0.97) / 0.53)) * (1 - ease((y - shoulder(d, z) + 90) / 100))
-  const waist = shoulder(d, z)
-  const relief =
-    d.crown *
-    (0.58 * bell((y - waist + 30) / 147) - 0.47 * bell((h - 129) / 76) + 0.21 * bell((h - 65) / 23))
-  const corner = bed ? 0 : 52 * (1 - ease((z - nose) / 223)) + 31 * ease((z - d.cabEnd + 73) / 73)
-  const lower = d.half - 6 + relief + muscle - 29 * (1 - ease(h / 60)) - corner
-  const crease = 9 * bell((y - waist) / 24) - 7 * bell((y - waist + 45) / 32)
-  const width = mix(
-    lower + crease,
-    d.half - (bed ? 19 : 63) - corner,
-    ease((y - upper + (bed ? 59 : 86)) / (bed ? 59 : 86)),
-  )
-  return width
+  const turn = bed ? 0 : 52 * (1 - ease((z - nose) / 223)) + 31 * ease((z - d.cabEnd + 73) / 73)
+  return skinWidth(d, y, z - axle, upper, shoulder(d, z), turn, bed)
 }
 function wing(
   g: Press,
@@ -182,7 +164,7 @@ export const quarter = section(
   pair,
   (g, d) => {
     const a = d.start - 53,
-      b = d.tail - 39
+      b = d.tail - cornerJoin
     wing(g, d, a, b, d.rear, () => d.rail, true)
     const x = d.half
     g.pad('dark', [x - 81, d.rail + 6, (a + b) / 2], [151, 20, b - a + 13], 8, 4)

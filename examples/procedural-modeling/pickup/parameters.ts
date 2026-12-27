@@ -194,14 +194,15 @@ export const nose = -2490,
 // The low front guard and the parking sensor caps are the actual end stops.
 export const guardFace = nose - 117,
   rearCap = 115,
-  gateDepth = 98
+  gateDepth = 98,
+  rearSetback = 870
 const { add, subtract, divide, multiply } = math
 const t = inputs(schema)
 const cowl = add(nose, t.hoodLength)
 const cabEnd = add(cowl, t.cabLength)
 const start = add(cabEnd, 80)
 const end = add(start, t.bedLength)
-const rear = subtract(end, 870)
+const rear = subtract(end, rearSetback)
 const sill = add(t.clearance, 210)
 const belt = add(sill, t.bodyHeight)
 const rail = add(add(belt, t.shoulder), 69)

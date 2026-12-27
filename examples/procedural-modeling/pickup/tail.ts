@@ -1,5 +1,5 @@
 import { rearCap } from './parameters'
-import { aft, section, pair, single } from './assembly'
+import { aft, section, single } from './assembly'
 import { ease, mix, pi, type V, type Press, type Pair, type Finish } from './forming'
 
 // Small raised model badge. Coordinates are strokes on the actual die surface, in mm.
@@ -155,44 +155,6 @@ export const gate = section('gate', '테일게이트와 손잡이', ['half', 'ra
   )
   badge(g, 'dark', [0, d.rail - 284, -24], 1.24, 153)
 })
-export const corners = section(
-  'corner',
-  '뒤 코너와 복합 램프',
-  ['half', 'rail', 'sill', 'floor'],
-  {
-    depends: ['tail'],
-    place: (d) => pair.place(d).map((p) => ({ ...p, at: [0, 0, d.tail] })),
-  },
-  (g, d) => {
-    const x = d.half - 79,
-      y = d.rail - 210
-    const lo = bottom(d)
-    g.pad('ink', [x + 78, y, -72], [29, 402, 147], 10, 4)
-    g.pad('body', [x, (d.sill + d.rail) / 2, -93], [150, d.rail - d.sill, 167], 42, 23)
-    g.pad('body', [x, lo + 48, -35], [146, 209, 88], 24, 12)
-    g.pad('ink', [x - 1, y, -65], [154, 413, 164], 35, 21)
-    g.pad('red', [x + 3, y + 2, -47], [139, 391, 143], 32, 23)
-    g.pad('dark', [x - 18, y + 7, 21], [81, 299, 24], 19, 6)
-    // A recessed marker and vertical light guide wrap around to the quarter.
-    for (const dz of [0, 11]) {
-      const path: V[] = [
-        [-58, 168],
-        [9, 168],
-        [31, 147],
-        [31, -129],
-        [12, -157],
-        [-51, -157],
-      ].map(([a, b]) => [x + a, y + b, 29 + dz])
-      g.tube(dz ? 'red' : 'ink', path, dz ? 10 : 15, 10)
-    }
-    for (let i = 0; i < 6; i++) g.pad('red', [x - 14, y + 113 - i * 26, 34], [54, 14, 18], 5, 3)
-    g.pad('flute', [x - 13, y - 75, 34], [61, 43, 17], 7, 4)
-    for (const dy of [-85, -72, -59]) g.pad('chrome', [x - 14, y + dy, 44], [48, 4, 5], 1)
-    g.pad('red', [x + 82, y + 8, -67], [34, 374, 134], 8, 7)
-    g.pad('dark', [x + 97, y + 8, -74], [11, 278, 64], 4, 2)
-    g.pad('dark', [x - 6, d.rail + 4, -66], [154, 23, 130], 10, 6)
-  },
-)
 export const bumper = section(
   'step',
   '뒤 범퍼와 발판',
