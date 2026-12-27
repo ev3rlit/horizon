@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
@@ -24,7 +23,7 @@ if (
 const validation =
   stage === 'motion'
     ? '68213f5148910a2688238c43b66fee4f23484d88'
-    : execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+    : 'df3073bf77a80f2ca171c89cac4718fdf067a6c4'
 const { input: route } = load(180)
 const folderOf = (api: Api) => join(driver.path, 'validation', api)
 const control = JSON.parse(readFileSync(join(driver.path, 'gates', api, 'field.json'), 'utf8'))
