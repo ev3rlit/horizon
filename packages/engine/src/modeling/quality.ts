@@ -38,6 +38,37 @@ function checkFaces(solid: Solid) {
     if (loops.has(connectivity)) invalidShape('duplicateFace', path)
     loops.add(connectivity)
     if (face.uv.length !== loop.length) invalidShape('uv', [...path, 'uv'])
+    const { cornerNormals, chart } = face
+    if (
+      cornerNormals !== undefined &&
+      (!Array.isArray(cornerNormals) ||
+        cornerNormals.length !== loop.length ||
+        cornerNormals.some(
+          (n) =>
+            !Array.isArray(n) ||
+            n.length !== 3 ||
+            !n.every(Number.isFinite) ||
+            Math.abs(Math.hypot(...n) - 1) > 1e-6,
+        ))
+    )
+      invalidShape('cornerData', [...path, 'cornerNormals'])
+    if (
+      chart !== undefined &&
+      (!chart ||
+        typeof chart.source !== 'string' ||
+        !chart.source ||
+        typeof chart.patch !== 'string' ||
+        !chart.patch ||
+        !Array.isArray(chart.parameters) ||
+        chart.parameters.length !== loop.length ||
+        chart.parameters.some(
+          (pair) =>
+            !Array.isArray(pair) ||
+            pair.length !== 2 ||
+            !pair.every((x) => Number.isFinite(x) && x >= 0 && x <= 1),
+        ))
+    )
+      invalidShape('cornerData', [...path, 'chart'])
     loop.forEach((index, j) => {
       if (!Number.isInteger(index) || index < 0 || index >= solid.vertices.length)
         invalidShape('index', [...path, 'vertices', j])

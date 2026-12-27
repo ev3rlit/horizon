@@ -9,6 +9,9 @@ export type SolidFace = Readonly<{
   key: ElementKey
   vertices: readonly number[]
   uv: readonly CornerUV[]
+  /** Shading values follow the oriented loop. Geometric queries always use positions. */
+  cornerNormals?: readonly XYZ[]
+  chart?: Readonly<{ source: string; patch: string; parameters: readonly CornerUV[] }>
   material?: string
   role?: string
   parents?: readonly ElementKey[]

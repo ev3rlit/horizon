@@ -21,6 +21,8 @@ export type ArtifactMesh = Readonly<{
   faces: readonly ElementKey[]
   /** Optional per-triangle roles in the same order as the face keys. */
   faceRoles?: readonly (string | null)[]
+  /** Original parametric coordinates of each triangle, independent of texture coordinates. */
+  charts?: readonly (NonNullable<SolidFace['chart']> | null)[]
 }>
 export type ArtifactInstance = Readonly<{
   id: string
@@ -69,18 +71,30 @@ function triangulate(id: string, solid: Solid, group: readonly SolidFace[]): Art
   const faces: ElementKey[] = [],
     vertices: ElementKey[] = []
   const roles = group.some((f) => f.role !== undefined) ? ([] as (string | null)[]) : undefined
+  const charts = group.some((f) => f.chart)
+    ? ([] as (NonNullable<SolidFace['chart']> | null)[])
+    : undefined
   for (const face of group) {
     const start = vertices.length
     const normal = faceNormal(solid, face)
     face.vertices.forEach((vertex, i) => {
       positions.push(...solid.vertices[vertex])
-      normals.push(...normal)
+      normals.push(...(face.cornerNormals?.[i] ?? normal))
       uvs.push(...face.uv[i])
       vertices.push(vertexKey(solid, vertex))
       if (i >= 2) {
         indices.push(start, start + i - 1, start + i)
         faces.push(face.key)
         roles?.push(face.role ?? null)
+        const chart = face.chart
+        charts?.push(
+          chart
+            ? {
+                ...chart,
+                parameters: [chart.parameters[0], chart.parameters[i - 1], chart.parameters[i]],
+              }
+            : null,
+        )
       }
     })
   }
@@ -98,6 +112,7 @@ function triangulate(id: string, solid: Solid, group: readonly SolidFace[]): Art
     vertices,
     faces,
     ...(roles && { faceRoles: roles }),
+    ...(charts && { charts }),
   }
 }
 

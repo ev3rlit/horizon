@@ -282,7 +282,12 @@ export function tubeMesh(
       const angle = ((k % segments) / segments) * 2 * Math.PI
       const out = add(scaleVector(across, Math.cos(angle)), scaleVector(up, Math.sin(angle)))
       const offset = add(out, scaleVector(bend, i && i < last ? dot(out, bend) * wide : 0))
-      return made.vertex(add(p, scaleVector(offset, radius)), normal ?? out, [k / segments, way])
+      // Each cap lies in the local section plane. A constant longitudinal V would
+      // collapse every cap triangle in UV space and make its tangent undefined.
+      const uv: Point2 = normal
+        ? [0.5 + 0.5 * Math.cos(angle), 0.5 - 0.5 * Math.sin(angle)]
+        : [k / segments, way]
+      return made.vertex(add(p, scaleVector(offset, radius)), normal ?? out, uv)
     }
     return { place, along, ring: Array.from({ length: segments + 1 }, (_, k) => place(k)) }
   })

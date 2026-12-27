@@ -8,6 +8,7 @@ type Samples = Readonly<{
   positions: ArrayLike<number>
   indices: ArrayLike<number>
   uvs?: ArrayLike<number>
+  normals?: ArrayLike<number>
 }>
 /** Build a closed solid from a ring generator's explicit section and sector labels.
  * Only matching labels join seam vertices. Duplicate samples must agree exactly in position. */
@@ -15,8 +16,11 @@ export function ringSolid(
   id: string,
   samples: Samples,
   labels: readonly (readonly [string, string])[],
+  options?: { smooth?: boolean },
 ): Solid {
   const { positions, indices, uvs } = samples
+  const normals = options?.smooth ? samples.normals : undefined
+  if (options?.smooth && normals?.length !== positions.length) invalidShape('cornerData', ['normals'])
   if (
     positions.length !== labels.length * 3 ||
     !uvs ||
@@ -48,7 +52,14 @@ export function ringSolid(
       invalidShape('index', ['indices', i])
     const loop = source.map((k) => shared[k])
     const uv = source.map((k): CornerUV => [uvs[k * 2], uvs[k * 2 + 1]])
-    faces.push({ key: [id, 'face', ...loop.map((k) => vertexKeys[k])], vertices: loop, uv })
+    const cornerNormals =
+      normals && source.map((k): XYZ => [normals[k * 3], normals[k * 3 + 1], normals[k * 3 + 2]])
+    faces.push({
+      key: [id, 'face', ...loop.map((k) => vertexKeys[k])],
+      vertices: loop,
+      uv,
+      ...(cornerNormals && { cornerNormals }),
+    })
   }
   const solid = { vertices, vertexKeys, faces }
   validateSolid(solid)
