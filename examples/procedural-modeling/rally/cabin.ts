@@ -467,6 +467,6 @@ export function cabin(car: Car) {
     )
     roof.box('Blade' + s, 'dark', [s * 320, 947, 756], [480, 12, 12], 5, [0, s * 0.06, -s * 0.048])
   }
-  roof.box('Cowl', 'body', [0, 863, 773], [1422, 72, 128], 30)
+  roof.box('Cowl', 'body', [0, 863, 758], [1422, 72, 128], 30)
   roof.box('Shelf', 'leather', [0, 805, -1244], [1450, 41, 645], 20)
 }
