@@ -45,7 +45,13 @@ export class Screen {
   private picture = empty()
   private focusId?: string
   private hoverId?: string
-  private capture?: { id: string; pointer: number }
+  private capture?: {
+    id: string
+    pointer: number
+    command?: string
+    handler?: () => void
+    cancelled: boolean
+  }
   private gamepad: Pad = {}
   constructor(private readonly options: ScreenOptions = {}) {}
   get tree(): readonly UI[number][] {
@@ -75,7 +81,7 @@ export class Screen {
       const id = item.node.id
       item.focused = id === this.focusId
       item.hovered = id === this.hoverId
-      item.pressed = id === this.capture?.id
+      item.pressed = id === this.capture?.id && !this.capture?.cancelled
     }
     try {
       this.options.paint?.(this.commands)
@@ -116,7 +122,19 @@ export class Screen {
     }
     if (this.focusId && !this.active(this.focusId)) this.focusId = undefined
     if (this.hoverId && !this.active(this.hoverId)) this.hoverId = undefined
-    if (this.capture && !this.active(this.capture.id)) this.capture = undefined
+    // Observe every committed binding, including A → B → A between pointer events.
+    // Keep ownership of the cancelled release so it cannot reach a layer below.
+    const press = this.capture
+    if (press) {
+      const node = this.byId.get(press.id)?.node
+      if (
+        node?.kind !== 'button' ||
+        node.disabled ||
+        node.command !== press.command ||
+        this.local.get(press.id) !== press.handler
+      )
+        press.cancelled = true
+    }
     this.resolve()
     this.paint()
   }
@@ -222,6 +240,12 @@ export class Screen {
       if (contains(item.rect, x, y)) return item.node.id
     }
   }
+  /** Cancel a captured command when an external target, authority or modal changes. */
+  invalidatePress(id?: string) {
+    if (!this.capture || this.capture.cancelled || (id && id !== this.capture.id)) return
+    this.capture.cancelled = true
+    this.paint()
+  }
   pointer(kind: 'down' | 'up' | 'move' | 'cancel', x: number, y: number, pointer = 0): boolean {
     const id = this.hit(x, y)
     if (kind === 'down') {
@@ -230,13 +254,22 @@ export class Screen {
         return false
       }
       if (this.capture) return true
-      this.capture = { id, pointer }
+      const node = this.byId.get(id)?.node
+      if (node?.kind !== 'button') return false
+      this.capture = {
+        id,
+        pointer,
+        command: node.command,
+        handler: this.local.get(id),
+        cancelled: false,
+      }
       this.focusId = id
       this.hoverId = id
       this.paint()
       return true
     }
     if (kind === 'move') {
+      if (this.capture?.pointer === pointer && this.capture.id !== id) this.capture.cancelled = true
       if (id !== this.hoverId) {
         this.hoverId = id
         this.paint()
@@ -244,11 +277,12 @@ export class Screen {
       return !!id || this.capture?.pointer === pointer
     }
     if (this.capture?.pointer !== pointer) return false
-    const prev = this.capture.id
+    const prev = this.capture
     this.capture = undefined
     this.hoverId = kind === 'up' ? id : undefined
+    // Dispatch after consumption and before any re-entrant paint callback can retarget it.
+    if (kind === 'up' && !prev.cancelled && prev.id === id) this.press(id)
     this.paint()
-    if (kind === 'up' && prev === id) this.press(id)
     return true
   }
   key(code: string, reverse = false): boolean {

@@ -108,6 +108,8 @@ function insert(parent: Parent, child: Instance, before?: Instance) {
   if (at < 0) parent.children.push(child)
   else parent.children.splice(at, 0, child)
 }
+// Stable by handler identity so a cosmetic reconciler update preserves a held press.
+const synchronous = new WeakMap<() => void, () => void>()
 function collect(parent: Parent, handlers: Map<string, () => void>, live: Set<Instance>): unknown[] {
   return parent.children
     .filter((child) => !child.hidden)
@@ -116,7 +118,12 @@ function collect(parent: Parent, handlers: Map<string, () => void>, live: Set<In
       const node = child.widget
       if (node.kind === 'button' && child.press) {
         const action = child.press
-        handlers.set(node.id, () => renderer.flushSyncFromReconciler(action))
+        let handler = synchronous.get(action)
+        if (!handler) {
+          handler = () => renderer.flushSyncFromReconciler(action)
+          synchronous.set(action, handler)
+        }
+        handlers.set(node.id, handler)
       }
       if (node.kind === 'panel' || node.kind === 'button' || node.kind === 'stack')
         return { ...node, children: collect(child, handlers, live) }
