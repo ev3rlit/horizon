@@ -155,6 +155,28 @@ test('input-only clocks consume a timestamped tape before later deadlines, even 
   assert.equal(world.read().at, 12000)
   assert.equal(get(s.advance(0)).notices.length, 0)
   assert.equal(world.read().state.hits, 3)
+
+  // Event deadlines can straddle the release watermark by exactly one microsecond.
+  const other = get(
+    openExecutionWorld(p, {
+      scope,
+      state: { hits: 0 },
+      work: { hit: (s) => ({ state: { hits: s.hits + 1 } }) },
+      sources: { press: { scope, source: ['press'] } },
+    }),
+  )
+  const timeline = [999999, 1000000, 2000000].map((at, i) => ({ ...inputs[i], at }))
+  const bounded = get(
+    createExecutionScheduler([{ world: other, clock: 'sim', bounded: true, inputs: timeline }]),
+  )
+  for (const [seconds, expected, blocked] of [
+    [2, 1000001, true],
+    [0, 1000000, false],
+  ] as const) {
+    get(bounded.advance(seconds, 'virtual', { maxSteps: 1 }))
+    const d = get(bounded.diagnostics(scope.id))
+    assert.deepEqual([d.retained, d.timeBlocked], [expected, blocked])
+  }
 })
 
 test('elapsed time is scaled and charged to the selected source; injected budgets split turns safely', () => {
@@ -171,4 +193,202 @@ test('elapsed time is scaled and charged to the selected source; injected budget
   get(s.advance(0, 'realtime'))
   assert.equal(game.world.read().at, 100000)
   assert.equal(game.world.read().tick, 12)
+})
+
+test('each shared remainder rotates after the last attempt, regardless of registration order', () => {
+  for (const ids of [
+    ['east', 'west'],
+    ['west', 'east'],
+    ['c', 'a', 'b'],
+  ]) {
+    for (let maxSteps = 0; maxSteps <= 4; maxSteps++) {
+      const owners = ids.map(entry)
+      const s = get(createExecutionScheduler(owners))
+      const sorted = [...ids].sort()
+      for (let i = 0; i < 60; i++) {
+        const t = (n: number) => Math.round((n * 1e6) / 60)
+        const r = get(s.advance((t(i + 1) - t(i)) / 1e6, 'virtual', { maxSteps }))
+        assert.deepEqual(
+          r.notices.map((n) => n.turn[0].ticket.scope.id),
+          Array.from({ length: maxSteps }, (_, j) => sorted[(maxSteps * i + j) % ids.length]),
+        )
+        const counts = owners.map((e) => e.world.read().tick)
+        assert.ok(Math.max(...counts) - Math.min(...counts) <= 1)
+      }
+      assert.equal(get(s.advance(0)).notices.length, 120 * ids.length - 60 * maxSteps)
+    }
+  }
+})
+
+test('each source keeps its own rotation; removing the last id leaves its lexical successor first', () => {
+  const owners = ['a', 'b', 'c'].map(entry)
+  const s = get(
+    createExecutionScheduler([...owners, { ...entry('real'), time: { source: 'realtime' } }]),
+  )
+  const first = get(s.advance(0.1, 'virtual', { maxSteps: 2 }))
+  assert.deepEqual(first.attempts, ['a', 'b'])
+  get(owners[1].world.setPaused(true))
+  get(s.advance(0.1, 'realtime', { maxSteps: 1 }))
+  assert.equal(get(s.inspect('c')).deferred, 1)
+  assert.deepEqual(get(s.advance(0, 'virtual', { maxSteps: 2 })).attempts, ['c', 'a'])
+  get(owners[1].world.setPaused(false))
+  assert.deepEqual(get(s.advance(0, 'virtual', { maxSteps: 1 })).attempts, ['b'])
+  get(owners[2].world.setPaused(true))
+  assert.deepEqual(get(s.advance(0, 'virtual', { maxSteps: 2 })).attempts, ['a', 'b'])
+  assert.equal(get(s.inspect('c')).deferred, 0)
+})
+
+test('visibility excludes funding while a zero background limit and local caps preserve debt', () => {
+  for (const mode of ['pause', 'hide', 'zero']) {
+    const e = entry('east'),
+      w = entry('west')
+    const s = get(
+      createExecutionScheduler([
+        e,
+        { ...w, execution: mode === 'zero' ? { backgroundSteps: 0 } : { visibility: 'visible' } },
+      ]),
+    )
+    const toggle = (active: boolean) =>
+      get(mode === 'pause' ? w.world.setPaused(!active) : s.setVisible('west', active))
+    toggle(false)
+    const first = get(s.advance(1, 'virtual', { maxSteps: 3 }))
+    assert.deepEqual(first.attempts, ['east', 'east', 'east'])
+    assert.equal(first.funding[1].status, mode === 'zero' ? 'accepted' : 'excluded')
+    assert.equal(get(s.inspect('west')).deferred, 0)
+    toggle(true)
+    assert.deepEqual(get(s.advance(0.016667, 'virtual', { maxSteps: 3 })).attempts, [
+      'west',
+      'east',
+      'west',
+    ])
+    assert.equal(get(s.advance(0)).attempts.length, mode === 'zero' ? 238 : 118)
+    assert.equal(w.world.read().tick, mode === 'zero' ? 122 : 2)
+  }
+  const s = get(
+    createExecutionScheduler([
+      { ...entry('east'), execution: { maxSteps: 1 } },
+      { ...entry('west'), execution: { maxSteps: 3 } },
+    ]),
+  )
+  assert.deepEqual(get(s.advance(0.1, 'virtual', { maxSteps: 4 })).attempts, [
+    'east',
+    'west',
+    'west',
+    'west',
+  ])
+  assert.equal(get(s.diagnostics('east')).reason, 'local')
+  assert.equal(get(s.inspect('east')).deferred, 0)
+})
+
+test('failed turns spend one opportunity, carry their scope and instant, and cannot be checkpointed', () => {
+  for (const maxSteps of [1, 2]) {
+    const east = get(
+      openExecutionWorld(plan, {
+        scope: { id: 'east', generation: 1 },
+        state: { count: 0 },
+        work: {
+          step() {
+            throw new Error('failure')
+          },
+        },
+      }),
+    )
+    const s = get(createExecutionScheduler([{ world: east, clock: 'sim' }, entry('west')]))
+    const r = get(s.advance(0.1, 'virtual', { maxSteps }))
+    assert.deepEqual(r.attempts, maxSteps === 1 ? ['east'] : ['east', 'west'])
+    assert.equal(r.failures.length, 1)
+    assert.deepEqual(r.failures[0].path, ['worlds', 0, 'root', 'step120'])
+    assert.equal(r.failures[0].context.at, 8333)
+    assert.equal(r.failures[0].context.id, 'east')
+    assert.equal(east.read().tick, 0)
+    assert.equal(s.snapshot().ok, false)
+    assert.deepEqual(get(s.advance(0, 'virtual', { maxSteps: 1 })).attempts, ['west'])
+  }
+})
+
+test('time limits admit complete turns and replay integer cutoffs without reading the timer', () => {
+  let tick = 0
+  const pair = () => [entry('east'), entry('west')]
+  const s = get(createExecutionScheduler(pair(), () => tick++))
+  const limits = { maxSteps: 3, budgetMs: 3 }
+  const r = get(s.advance(0.1, 'virtual', limits))
+  assert.deepEqual(r.attempts, ['east', 'west'])
+  assert.equal(get(s.diagnostics('east')).reason, 'time')
+  const replay = get(createExecutionScheduler(pair(), () => assert.fail('wall time during replay')))
+  const restored = get(replay.advance(0.1, 'virtual', limits, { replay: [...r.attempts].reverse() }))
+  assert.deepEqual(restored.attempts, r.attempts)
+  assert.deepEqual(restored.notices, r.notices)
+  const rest = get(s.advance(0))
+  assert.equal(rest.attempts.length, 22)
+  assert.deepEqual(rest.notices, get(replay.advance(0)).notices)
+  assert.deepEqual(restored.funding, r.funding)
+  const samples = [0, 1, 1, 4]
+  const local = get(
+    createExecutionScheduler([{ ...entry('local'), execution: { budgetMs: 2 } }], () =>
+      samples.shift()!,
+    ),
+  )
+  assert.deepEqual(get(local.advance(0.1, 'virtual', { budgetMs: 3 })).attempts, ['local'])
+  assert.equal(get(local.diagnostics('local')).reason, 'time')
+})
+
+test('time pressure preserves fractional state, freezes the current request and only re-funds a refusing owner', () => {
+  const s = get(
+    createExecutionScheduler(['east', 'west'].map((id) => ({ ...entry(id), bounded: true }))),
+  )
+  const at = (id: string) => get(s.diagnostics(id))
+  const fund = (seconds: number, maxSteps: number, ids?: string[]) =>
+    get(s.advance(seconds, 'virtual', { maxSteps }, { fund: ids }))
+  assert.equal(fund(2.000001, 0, ['east']).failures[0].code, 'world.timePressure')
+  assert.deepEqual([at('east').timeBlocked, at('east').seq, at('east').retained], [false, 0, 0])
+  fund(1.999999, 0, ['east'])
+  assert.equal(at('east').timeBlocked, false)
+  fund(0.000001, 0, ['east'])
+  assert.deepEqual(
+    [at('east').retained, at('east').through, at('east').timeBlocked],
+    [2000000, 1999999, true],
+  )
+  const refused = fund(0.1, 0)
+  assert.deepEqual(
+    refused.funding.map((f) => [f.from, f.elapsed, f.status]),
+    [
+      [2000000, 2000000, 'refused'],
+      [0, 100000, 'accepted'],
+    ],
+  )
+  assert.equal(at('east').seq, 1)
+  assert.equal(at('east').remaining, 240)
+  fund(0, 131)
+  assert.deepEqual(
+    [at('west').remaining, at('east').timeBlocked, at('east').retained],
+    [0, true, 1008333],
+  )
+  fund(0, 1)
+  assert.deepEqual([at('east').timeBlocked, at('east').retained], [false, 1000000])
+  const retry = fund(0.1, 1000, ['east'])
+  assert.deepEqual(
+    retry.funding.map((f) => [f.status, f.elapsed]),
+    [
+      ['accepted', 2100000],
+      ['skipped', 100000],
+    ],
+  )
+  assert.deepEqual([at('east').retained, at('west').retained, at('east').remaining], [0, 0, 0])
+  assert.equal(fund(0, 0).attempts.length, 0)
+})
+
+test('a closed interval without any due work carries no time debt', () => {
+  const s = get(createExecutionScheduler([entry('east'), entry('west')]))
+  get(s.advance(0.008))
+  const d = get(s.diagnostics('east'))
+  assert.deepEqual(
+    [d.elapsed, d.through, d.position, d.retained, d.remaining, d.nextDue],
+    [8000, 8000, 0, 0, 0, 8333],
+  )
+  get(s.advance(0.492, 'virtual', { maxSteps: 0 }))
+  assert.deepEqual(get(s.advance(0, 'virtual', { maxSteps: 1 })).attempts, ['east'])
+  const r = get(s.advance(0))
+  assert.equal(r.attempts[0], 'west')
+  assert.equal(r.attempts.length, 119)
+  assert.equal(get(s.advance(0)).attempts.length, 0)
 })

@@ -8,6 +8,20 @@ export const budgetSchema = z.strictObject({
   budgetMs: z.number().positive().optional(),
 })
 export type FrameBudget = z.input<typeof budgetSchema>
+// Only the opt-in execution scheduler rotates ties. A replay substitutes the
+// observed integer cutoffs for elapsed wall time, never the observed order.
+export type Rotation = {
+  cursor: Map<number, string>
+  eligible: string[]
+  attempts: string[]
+  replay?: ReadonlyMap<string, number>
+  stops: Map<string, 'shared' | 'local' | 'background' | 'time'>
+}
+
+function compareIds(a: string, b: string, last?: string) {
+  if (last !== undefined && a > last !== b > last) return a > last ? -1 : 1
+  return a < b ? -1 : a > b ? 1 : 0
+}
 export type Scheduled = {
   readonly handle: { id: string; generation: number }
   readonly status: string
@@ -25,22 +39,22 @@ export function schedule(
   source: 'virtual' | 'realtime',
   limits: FrameBudget,
   now: () => number,
+  rotation?: Rotation,
 ) {
   if (source !== 'virtual' && source !== 'realtime') throw new EngineFault(issue('world.source'))
   const delta = interval(seconds)
   const { maxSteps = Number.MAX_SAFE_INTEGER, budgetMs } = budgetSchema.parse(limits)
-  const end = budgetMs === undefined ? Infinity : now() + budgetMs
+  const end = rotation?.replay || budgetMs === undefined ? Infinity : now() + budgetMs
   const failures: EngineIssue[] = []
   const jobs = []
   for (const world of worlds) {
     const { clock, def } = world
     const policy = def.spec.execution
-    if (
-      world.status !== 'running' ||
-      clock.policy.source !== source ||
-      (!clock.visible && policy.visibility === 'visible')
-    )
+    if (clock.policy.source !== source) continue
+    if (world.status !== 'running' || (!clock.visible && policy.visibility === 'visible')) {
+      if (rotation) clock.deferred = 0
       continue
+    }
     try {
       clock.add(delta)
     } catch (error) {
@@ -60,49 +74,86 @@ export function schedule(
       )
       continue
     }
-    if (!clock.due) continue
+    if (!clock.due) {
+      if (rotation) clock.deferred = 0
+      continue
+    }
     const limit = clock.visible
       ? policy.maxSteps
       : Math.min(policy.maxSteps, policy.backgroundSteps ?? Infinity)
-    jobs.push({ world, policy, limit, count: 0, spent: 0 })
+    const budget = rotation?.replay ? undefined : policy.budgetMs
+    const attempts = rotation?.replay?.get(world.handle.id) ?? limit
+    jobs.push({ world, policy, limit, attempts, budget, count: 0, spent: 0 })
   }
   jobs.sort(
     (a, b) =>
       b.world.clock.deferred - a.world.clock.deferred ||
       b.policy.priority - a.policy.priority ||
-      (a.world.handle.id < b.world.handle.id ? -1 : 1),
+      compareIds(a.world.handle.id, b.world.handle.id, rotation?.cursor.get(a.policy.priority)),
   )
+  if (rotation) for (const job of jobs) if (job.limit) rotation.eligible.push(job.world.handle.id)
   let remaining = maxSteps
   let active = true
   rounds: while (active && remaining > 0) {
     active = false
     for (const job of jobs) {
-      const { world, policy, limit } = job
+      const { world, policy, limit, attempts, budget } = job
       if (
         !world.clock.due ||
         job.count >= limit ||
         world.status !== 'running' ||
-        (policy.budgetMs !== undefined && job.spent >= policy.budgetMs)
+        job.count >= attempts ||
+        (budget !== undefined && job.spent >= budget)
       )
         continue
-      if (!remaining || (budgetMs !== undefined && now() >= end)) break rounds
-      const start = policy.budgetMs === undefined ? 0 : now()
+      if (!remaining || (end !== Infinity && now() >= end)) break rounds
+      const start = budget === undefined ? 0 : now()
       remaining--
       job.count++
+      rotation?.cursor.set(policy.priority, world.handle.id)
+      rotation?.attempts.push(world.handle.id)
       try {
         world.tick(false)
       } catch (error) {
-        failures.push(asIssue(error))
+        const problem = asIssue(error)
+        failures.push(
+          rotation
+            ? issue(problem.code, {
+                ...problem,
+                path: [...world.def.source, ...problem.path],
+                context: {
+                  ...problem.context,
+                  ...world.handle,
+                  operation: 'advance',
+                  tick: world.clock.position,
+                  committed: false,
+                },
+              })
+            : problem,
+        )
       }
-      if (policy.budgetMs !== undefined) job.spent += now() - start
+      if (budget !== undefined) job.spent += now() - start
       active ||= world.clock.due && job.count < limit
     }
   }
-  for (const { world, policy, count, limit } of jobs) {
+  for (const { world, policy, count, limit, spent, budget } of jobs) {
     // A caller can drop missed time without forfeiting the next opportunity
     // to run. Only jobs eligible for this round earn scheduling priority.
     world.clock.deferred =
       limit > 0 && !count ? Math.min(Number.MAX_SAFE_INTEGER, world.clock.deferred + 1) : 0
+    if (rotation && world.clock.due)
+      rotation.stops.set(
+        world.handle.id,
+        !limit
+          ? 'background'
+          : count === limit
+            ? 'local'
+            : (budget !== undefined && spent >= budget) ||
+                (remaining > 0 &&
+                  (budgetMs !== undefined || (rotation.replay && policy.budgetMs !== undefined)))
+              ? 'time'
+              : 'shared',
+      )
     if (policy.catchUp === 'discard' && world.status === 'running') world.clock.discard()
   }
   return failures

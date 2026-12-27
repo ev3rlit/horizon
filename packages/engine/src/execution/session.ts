@@ -12,6 +12,7 @@ import {
   sourcesSchema,
 } from './schema.js'
 import { restore, save } from './snapshot.js'
+import { observations, observe } from './observation.js'
 import type { Bindings, ExecutionSession, ExecutionSnapshot, Report } from './types.js'
 
 function authorize(graph: Graph, b: Bindings) {
@@ -174,6 +175,11 @@ export function openSession(
           if (!busy) release()
         },
       }
+      observations.set(session, (clock) => {
+        const lane = lanes.get(clock)
+        if (!lane) reject('clock')
+        return observe(graph, lane, bindings, paused)
+      })
       return Object.freeze(session)
     },
     'runtime',

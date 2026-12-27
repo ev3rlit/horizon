@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { asIssue, attempt, EngineFault, err, issue, ok, type Result } from '../result.js'
 import { receivers } from '../subscription.js'
+import { observations } from '../execution/observation.js'
+import { owners, type SchedulerOwner } from './execution-owner.js'
 import type {
   Bindings,
   Dispatch,
@@ -224,18 +226,38 @@ export function openExecutionWorld<S>(
       )
       if (!session.ok) throw new EngineFault(session.error)
       const owner = session.value
-      return {
+      const world: ExecutionWorld<S> = {
         read: () => current,
         nextDue: owner.nextDue,
         advance(request) {
-          if (closed || current.stopped) return err(issue('world.closed'))
-          return owner.advance({ inputs: [], cuts: {}, ...request, scope })
+          if (control.claimed) return err(issue('world.owner'))
+          return control.advance(request)
         },
-        setPaused: (paused) => owner.setPaused([plan.document.root.id], paused),
+        setPaused: (paused) =>
+          control.busy ? err(issue('world.busy')) : owner.setPaused([plan.document.root.id], paused),
         subscribe(listener) {
           if (closed) throw new EngineFault(issue('world.closed'))
           return listeners.subscribe(listener)
         },
+        snapshot: () => (control.busy ? err(issue('world.busy')) : control.snapshot()),
+        dispose() {
+          if (!closed) {
+            closed = true
+            owner.dispose()
+            listeners.clear()
+            reset()
+          }
+        },
+      }
+      const control: SchedulerOwner = {
+        saved: saved && detached(saved),
+        started: false,
+        claimed: false,
+        busy: false,
+        get closed() {
+          return closed
+        },
+        readClock: observations.get(owner),
         snapshot() {
           if (!schema) return err(issue('world.unsupported'))
           if (closed) return err(issue('world.closed'))
@@ -253,15 +275,15 @@ export function openExecutionWorld<S>(
             }),
           )
         },
-        dispose() {
-          if (!closed) {
-            closed = true
-            owner.dispose()
-            listeners.clear()
-            reset()
-          }
+        advance(request) {
+          if (closed || current.stopped) return err(issue('world.closed'))
+          const result = owner.advance({ inputs: [], cuts: {}, ...request, scope })
+          if (result.ok && result.value.waiting[0]?.reason !== 'paused') control.started = true
+          return result
         },
       }
+      owners.set(world, control)
+      return world
     },
     'runtime',
     'world.execution',

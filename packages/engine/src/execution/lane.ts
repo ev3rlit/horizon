@@ -236,6 +236,8 @@ function causes(lane: Lane, node: Node, c: Candidate): (Stamp | undefined)[] {
 }
 
 function select(lane: Lane, node: Node, c: Candidate) {
+  // Accepted inputs, restored history and staged stamps are already immutable.
+  // Freeze only the new selection containers before handing them to the host.
   const { request, history, counters } = lane.state
   const reads: [string, Selection][] = []
   for (const { name, port, read } of node.reads) {
@@ -246,7 +248,7 @@ function select(lane: Lane, node: Node, c: Candidate) {
     if (read.mode === 'windowOf') {
       const since = Math.max(0, counters[c.index].last)
       const events = series.slice(upper(series, since), upper(series, at))
-      reads.push([name, staged ? events.concat(staged) : events])
+      reads.push([name, Object.freeze(staged ? events.concat(staged) : events)])
       continue
     }
     const strict = read.mode === 'before'
@@ -258,10 +260,10 @@ function select(lane: Lane, node: Node, c: Candidate) {
     }
     if (read.mode === 'same' && found?.at !== at) reject('missing', [...node.path, name])
     if (found) reads.push([name, found])
-    else if (read.initial) reads.push([name, { initial: read.initial }])
+    else if (read.initial) reads.push([name, Object.freeze({ initial: read.initial })])
     else return
   }
-  return Object.fromEntries(reads)
+  return Object.freeze(Object.fromEntries(reads))
 }
 
 function stage(node: Node, c: Candidate, state: ClockState, result: Prepared): Refusal | undefined {
@@ -274,7 +276,10 @@ function stage(node: Node, c: Candidate, state: ClockState, result: Prepared): R
     reject('prepared', node.origin)
   const job = c.jobs.at(-1)!
   for (const raw of result.outputs) {
-    const stamp = freeze(stampSchema.parse(raw))
+    const stamp = stampSchema.parse(raw)
+    Object.freeze(stamp.scope)
+    Object.freeze(stamp.source)
+    Object.freeze(stamp)
     const port = node.outputs.get(stamp.source.at(-1)!)
     if (
       !port ||
@@ -307,7 +312,7 @@ export function discard(lane: Lane, bindings: Bindings) {
 function turnOf(candidate: Candidate): Turn {
   const jobs = candidate.jobs
   if (!jobs.length) reject('emptyTurn')
-  return freeze(jobs as [Dispatch, ...Dispatch[]])
+  return Object.freeze(jobs as [Dispatch, ...Dispatch[]])
 }
 function abort(lane: Lane, bindings: Bindings, receipt: Refusal, notices: Notice[]) {
   const turn = turnOf(lane.active!)
@@ -319,7 +324,7 @@ function abort(lane: Lane, bindings: Bindings, receipt: Refusal, notices: Notice
   lane.blocked = !receipt.retry
   if (receipt.retry && turn.length >= (lane.retry?.length ?? 0)) lane.retry = turn
   lane.attempt++
-  notices.push({ turn, receipt, outputs: [] })
+  notices.push(freeze({ turn, receipt, outputs: [] } as const))
 }
 
 function install(lane: Lane, c: Candidate) {
@@ -414,15 +419,15 @@ export function progress(
           lane.attempt++
           break outer
         }
-        const ticket = {
+        const ticket = Object.freeze({
           scope: bindings.scope,
           clock: state.clock,
           at: c.at,
           path: node.path,
           run: state.counters[c.index].run + ++c.runs[c.index],
           attempt: lane.attempt,
-        }
-        const job = freeze({
+        })
+        const job = Object.freeze({
           ticket,
           seq: request.seq,
           work: node.unit.work,
@@ -475,9 +480,9 @@ export function progress(
       } catch (error) {
         warnings = [asIssue(error, 'effect', 'execution.warning')]
       }
-      const receipt: Receipt = { status: 'committed', warnings }
+      const receipt: Receipt = Object.freeze({ status: 'committed', warnings: freeze(warnings) })
       install(lane, c)
-      notices.push({ turn, receipt, outputs: c.outputs })
+      notices.push(Object.freeze({ turn, receipt, outputs: Object.freeze(c.outputs) }))
       budget--
       stopped = c.stop
       if (stopped || c.at === request.through) state.done = true
@@ -494,5 +499,10 @@ export function progress(
     if (!stopped) state.position = request.through
     prune(lane)
   }
-  return freeze({ notices, pending, waiting, stopped })
+  return Object.freeze({
+    notices: Object.freeze(notices),
+    pending: Object.freeze(pending),
+    waiting: freeze(waiting),
+    stopped,
+  })
 }

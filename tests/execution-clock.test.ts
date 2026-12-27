@@ -25,6 +25,12 @@ function error(result: Result<unknown>, code: string) {
   assert.equal(result.error.code, code)
 }
 const scope = { id: 'run', generation: 1 }
+function assertFrozen(data: unknown) {
+  if (typeof data !== 'object' || !data) return
+  assert.ok(Object.isFrozen(data))
+  for (const part of Object.values(data)) assertFrozen(part)
+}
+
 const source = { id: 'input', generation: 1 }
 const stamp = (at: number, revision: number, port = 'press'): Stamp => ({
   at,
@@ -184,6 +190,7 @@ test('two consumer windows see every event, even when an attempt fails', () => {
   )
   const q = request(250000, 1, [stamp(10000, 1), stamp(125000, 2), stamp(125001, 3), stamp(250000, 4)])
   const failed = value(s.advance(q)).notices[0]
+  assertFrozen(failed)
   assert.equal(failed.receipt.status, 'failed')
   const [first, second] = value(s.advance(q)).notices
   assert.deepEqual(
@@ -238,6 +245,7 @@ test('a budget checkpoint keeps the slowest window, a strict predecessor and fut
   })
   const q = request(1000000, 1, [stamp(920000, 1), stamp(950000, 2)])
   const all = value(value(p.open(b)).advance(q))
+  assertFrozen(all)
   // Independent 8/4/2 Hz calendar. A fast read must leave the slow window open.
   assert.deepEqual(
     all.notices.map(({ turn }) => [
@@ -428,6 +436,7 @@ test('events remain distinct, changes coalesce, clock and request identity survi
     stamp(15000, 2, 'level'),
   ])
   const first = value(s.advance({ ...q, maxTurns: 1 }))
+  assertFrozen(first)
   assert.deepEqual(
     first.notices[0].turn.map((j) => [j.work, j.cause?.revision]),
     [
@@ -439,6 +448,7 @@ test('events remain distinct, changes coalesce, clock and request identity survi
   const checkpoint = JSON.parse(JSON.stringify(value(s.snapshot())))
   const restored = value(p.open({ ...b, scope: { ...scope, generation: 2 } }, checkpoint))
   const r = value(restored.advance({ ...q, scope: { ...scope, generation: 2 } }))
+  assertFrozen(r)
   assert.deepEqual(
     r.notices.map((n) => n.turn.map((j) => [j.work, j.cause?.revision])),
     [[['change', 2]]],
@@ -500,6 +510,37 @@ test('a failed preparation discards the entire turn without losing earlier commi
   assert.deepEqual(dropped, [2])
   error(s.advance(request(500000)), 'execution.failed')
 })
+test('pending and completed turns freeze owned records and leave host data detached', () => {
+  const p = value(plan([unit('async')], { async: work({}, { result: 'state' }) }))
+  const s = value(
+    p.open(
+      bindings({
+        prepare(job) {
+          assertFrozen(job)
+          return { status: 'pending' }
+        },
+        commit(turn) {
+          assertFrozen(turn)
+          return { status: 'committed', warnings: [issue('sample.warning', { context: { count: 1 } })] }
+        },
+      }),
+    ),
+  )
+  const wait = value(s.advance({ ...request(250000), maxTurns: 1 }))
+  assertFrozen(wait)
+  const [ticket] = wait.pending
+  const raw = { ...stamp(ticket.at, 1), scope: { ...scope }, source: [...ticket.path, 'result'] }
+  const report = value(s.complete({ ticket, result: { status: 'ready', outputs: [raw] } }))
+  assertFrozen(report)
+  assert.equal(report.waiting[0].reason, 'budget')
+  raw.source.pop()
+  raw.scope.id = 'changed'
+  const [output] = report.notices[0].outputs
+  assert.deepEqual(output.source, [...ticket.path, 'result'])
+  assert.equal(output.scope.id, scope.id)
+  s.dispose()
+})
+
 test('new input cannot alter previously issued reads; pending or stale completions have no authority', () => {
   const p = value(plan([unit('async')], { async: work() }))
   const s = value(p.open(bindings({ prepare: () => ({ status: 'pending' }) })))
