@@ -219,7 +219,7 @@ export const geometry = defineFeature({
         ...(occlusion ? twice() : [...list.shared, ...list.compute, ...once(list)]),
         ...(software ? virtualResolve() : []),
         ...(atlas ? atlas.compute : []),
-        ...(counters ? countOnGpu(occlusion) : []),
+        ...(counters ? countOnGpu(occlusion, software) : []),
         ...geometryViews(list, { occlusion, impostors: pictures, software }),
       ),
       implementation(

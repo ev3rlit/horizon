@@ -47,6 +47,9 @@ for (const occlusion of [true, false]) {
         const resolved = plan.passes.filter((row) => row.pass.id === id)
         assert.equal(resolved.length, 1)
         const hit = resolved[0]
+        const count = plan.passes.find((row) => row.pass.id === 'geometry.count')!
+        assert.ok(count.reads.some((row) => row.read.resource === 'geometry.virtual.route'))
+        assert.match(linkProgram(count, 0, plan, 'wgsl').wgsl!.source.code, /count_level\(i, 0u\)/)
         const owner = plan.passes.find((row) => row.pass.id === 'geometry.virtual.owner')
         assert.ok(owner && hit.after.includes(owner.pass.id))
         const producer = owner.writes.find((output) => output.write.resource === visibility)

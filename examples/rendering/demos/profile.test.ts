@@ -107,3 +107,20 @@ test('timing discontinuities, device replacement, resize and reset begin a new s
   t.record(observation(2, 10000))
   assert.equal(t.read().summary, null)
 })
+
+test('camera geometry counters do not conflate indirect visibility with direct draws', () => {
+  const t = timeline()
+  const row = observation(1)
+  t.record({
+    ...row,
+    report: {
+      ...row.report,
+      metrics: { ...row.report.metrics, 'render.geometry.counters.triangles': 938 },
+    },
+  })
+  t.record(observation(2))
+  const sample = t.read().samples[0]
+  assert.equal(sample.cameraTriangles, 938)
+  assert.equal(sample.triangles, 6)
+  assert.equal(sample.uncounted, 1)
+})

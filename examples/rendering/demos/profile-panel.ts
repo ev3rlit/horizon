@@ -37,6 +37,7 @@ export function createPanel() {
   for (const [id, name] of rows) {
     const cell = document.createElement('div')
     if (id === 'gpu') cell.append(field('timer'), field(id, 'b'))
+    else if (id === 'tris') cell.append(field('triangleLabel'), field(id, 'b'))
     else cell.append(name, field(id, 'b'))
     grid.append(cell)
   }
@@ -71,6 +72,7 @@ export function createPanel() {
     chart.setAttribute('d', '')
     q('#profile-scope').textContent =
       code(scene) + ' · ' + (api.value === 'webgpu' ? 'WebGPU' : 'WebGL 2')
+    set('triangleLabel', '삼각형')
     set('timer', api.value === 'webgpu' ? 'GPU' : 'GPU 쿼리')
     q('#profile-split').hidden = scene !== 4
     q('#profile-count').textContent = 'ms'
@@ -101,19 +103,30 @@ export function createPanel() {
     set('gpu', fmt(s.gpu))
     set('wait', fmt(s.wait))
     set('draw', number.format(last.draws))
+    const camera = last.geometry && last.cameraTriangles
+    set('triangleLabel', camera !== undefined ? '카메라 △' : '삼각형')
     set(
       'tris',
-      last.uncounted && !last.triangles
-        ? '—'
-        : number.format(last.triangles) + (last.uncounted ? '+' : ''),
+      camera !== undefined
+        ? number.format(camera)
+        : last.uncounted && !last.triangles
+          ? '—'
+          : number.format(last.triangles) + (last.uncounted ? '+' : ''),
     )
     set('passes', String(last.passes))
     const g = last.geometry
     detail.hidden = !g
     if (g) {
       const ratio = Math.round((100 * g.selectedTriangles) / g.sourceTriangles)
-      const raster = g.path === 'hybrid' ? ' · SW ' + number.format(g.rasterTriangles ?? 0) : ''
-      detail.textContent = `VG ${g.path.toUpperCase()} · ${g.resident}/${g.total} · ${(g.residentBytes / 1048576).toFixed(2)} MiB · ${ratio}% · 대기 ${g.pending}${raster}`
+      const raster =
+        g.path === 'hybrid'
+          ? '\nSW ' +
+            number.format(g.rasterTriangles ?? 0) +
+            ' △ · ' +
+            number.format(g.rasterPixels ?? 0) +
+            ' px'
+          : ''
+      detail.textContent = `VG ${g.path.toUpperCase()} · ${g.resident}/${g.total} · ${(g.residentBytes / 1048576).toFixed(2)} MiB · ${ratio}%${g.pending ? ' · ↓' + g.pending : ''}${raster}`
     }
     // 60 Hz guide at 16.67 ms. Only the plotted height is clipped.
     chart.setAttribute(

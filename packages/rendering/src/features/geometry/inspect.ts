@@ -46,10 +46,11 @@ export const counterBuffer = buffer(counters, {
 })
 
 /** Counts on the GPU and reports the numbers some frames later. */
-export const countOnGpu = (occlusion: boolean): readonly ListPart[] => [
+export const countOnGpu = (occlusion: boolean, software = false): readonly ListPart[] => [
   pass.compute('geometry.count', {
     reads: [
       read('geometry.seen.selection', { as: 'selection' }),
+      ...(software ? [read('geometry.virtual.route', { as: 'routes' })] : []),
       read('geometry.lod', { as: 'lods' }),
       read('scene.meshes', { as: 'meshes' }),
       ...(occlusion ? [read('geometry.early.selection', { as: 'guesses' })] : []),
@@ -76,6 +77,20 @@ export const countOnGpu = (occlusion: boolean): readonly ListPart[] => [
           if ((lods[i].selection & 255u) == (LEVEL_NONE | (LEVEL_NONE << 4u))) {
             atomicAdd(&counters[0].vanished, 1u);
             return;
+          }
+          ${
+            software
+              ? wgsl`
+          // Compute clusters skip both hardware lists. Count each submitted triangle
+          // once, independently of the depth and ownership workgroups that visit it.
+          if (routes[i].soft != 0u) {
+            atomicAdd(&counters[0].seen, 1u);
+            atomicAdd(&counters[0].inside, 1u);
+            count_level(i, 0u);
+            return;
+          }
+          `
+              : ''
           }
           let bits = selection[i].bits;
           let seen = (bits >> 31u) == 1u;

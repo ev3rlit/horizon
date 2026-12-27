@@ -17,6 +17,7 @@ export type Sample = {
   gpu: number | null
   draws: number
   triangles: number
+  cameraTriangles?: number
   uncounted: number
   passes: number
   cpuPass: Costs
@@ -72,6 +73,7 @@ export function timeline() {
       gpu: null,
       draws: metrics['render.draw.calls'] ?? 0,
       triangles: metrics['render.geometry.triangles'] ?? 0,
+      cameraTriangles: metrics['render.geometry.counters.triangles'],
       uncounted: metrics['render.draw.uncounted'] ?? 0,
       passes: 0,
       cpuPass: Object.create(null),
