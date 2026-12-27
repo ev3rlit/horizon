@@ -159,7 +159,54 @@ function lamp(car: Car, side: number, aux: boolean) {
     rim,
     72,
   )
-  ball('Bulb', aux ? 'amber' : 'bulb', c(-25), [r * 0.24, r * 0.24, 19])
+  if (car.kit) {
+    // The rear socket emerges through the reflector. A crimped retaining collar
+    // and the rounded glare shield cover the bulb base.
+    const k = aux ? 0.55 : 1
+    lathe(
+      'Socket',
+      'steel',
+      c(0),
+      [
+        [0.1, -54],
+        [25 * k, -54],
+        [27 * k, -41],
+        [22 * k, -38],
+        [20 * k, -31],
+        [17 * k, -27],
+        [0.1, -27],
+      ],
+      rim,
+      64,
+    )
+    ring('Ferrule', 'brass', c(-34), 21 * k, 2.2 * k, rim)
+    ball('Bulb', aux ? 'amber' : 'bulb', c(-22), [14 * k, 14 * k, 13])
+    for (const d of [-1, 1])
+      tube(
+        'Support' + d,
+        'steel',
+        [
+          [x + 38 * k * d, y, z - 45],
+          [x + 23 * k * d, y, z - 12],
+          [x + 17 * k * d, y, z - 7],
+        ],
+        1.5 * k,
+      )
+    lathe(
+      'Shield',
+      'alloy',
+      c(-10),
+      [
+        [18 * k, -4],
+        [17 * k, 2],
+        [12 * k, 5],
+        [0.1, 7],
+      ],
+      rim,
+      48,
+    )
+    ring('Edge', 'chrome', c(-11), 18 * k, 1.1 * k, rim)
+  } else ball('Bulb', aux ? 'amber' : 'bulb', c(-25), [r * 0.24, r * 0.24, 19])
   const rad = r - 9
   // A shallow domed lens, sampled once. The flutes sit inside the cover.
   surface(

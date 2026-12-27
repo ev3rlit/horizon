@@ -8,6 +8,7 @@ import { checkGpuProcesses } from '../verify-processes'
 import { createHash } from 'node:crypto'
 import { dimensions, type ShotFrame } from './shots'
 import type { Submission } from './page'
+import type { Stage } from './photography'
 import type { Variant } from './page'
 import { edited } from './parts'
 
@@ -30,6 +31,7 @@ export async function capture(
   width = 1600,
   height = 900,
   variant: Variant = 'M0R0',
+  stage: Stage = 'photo',
 ) {
   if (!['webgl2', 'webgpu'].includes(api)) throw Error('Expected webgl2 or webgpu')
   mkdirSync(dir)
@@ -37,6 +39,7 @@ export async function capture(
     build: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     api,
     variant,
+    lightingStage: stage,
     width,
     height,
     stage: 'reserved',
@@ -60,6 +63,15 @@ export async function capture(
       fileURLToPath(new URL('./page.ts', import.meta.url)),
       async (page, { browser }) => {
         report.browser = browser.version()
+        if (variant.endsWith('R1'))
+          for (const name of ['studio', 'outdoor']) {
+            await page.route('**/lighting/' + name + '.rgba16f.gz', (route) =>
+              route.fulfill({
+                path: fileURLToPath(new URL('./lighting/' + name + '.rgba16f.gz', import.meta.url)),
+                contentType: 'application/octet-stream',
+              }),
+            )
+          }
         const call = <T>(n: string, arg?: unknown) =>
           page.evaluate<T>('globalThis.' + n + '(' + JSON.stringify(arg ?? null) + ')')
         save('probe')
@@ -78,19 +90,34 @@ export async function capture(
             if (active) await dispose()
             save('setup ' + next)
             await page.setViewportSize({ width: w, height: h })
-            await within('scene', 55000, () => call('setup', [w, h, style, false, variant]))
+            await within('scene', 55000, () => call('setup', [w, h, style, false, variant, stage]))
             active = next
           }
           if (report.frames.length % 30 === 0 || job.motion === undefined) save(job.name)
           report.stage = job.name
-          await within(job.name, 15000, async () => {
-            const sample = await call<Submission>('draw', job)
+          {
+            const sample = await within(job.name, 15000, () => call<Submission>('draw', job))
             if (
               ['steer', 'center', 'paint', 'restore'].includes(job.name) &&
               (sample.created || sample.geometryBytes)
             )
               throw Error('Unexpected geometry transfer')
             if (sample.revision !== sample.state.revision) throw Error('Stale submission')
+            const samples = sample.first ? [sample.first] : []
+            let initial
+            if (
+              variant.endsWith('R1') &&
+              stage === 'photo' &&
+              job.motion === undefined &&
+              job.sweep === undefined &&
+              !job.audit
+            ) {
+              const start = await page.screenshot({ timeout: 15000 })
+              writeFileSync(join(dir, job.name + '-first.png'), start, { flag: 'wx' })
+              initial = createHash('sha256').update(start).digest('hex')
+              for (let i = 1; i < 32; i++)
+                samples.push(await within(job.name + ' sample ' + i, 15000, () => call('settle')))
+            }
             const bytes = await page.screenshot({ timeout: 15000 })
             writeFileSync(join(dir, job.name + '.png'), bytes, { flag: 'wx' })
             if (bytes.readUInt32BE(16) !== w || bytes.readUInt32BE(20) !== h)
@@ -98,12 +125,13 @@ export async function capture(
             report.frames.push({
               ...job,
               ...sample,
+              ...(samples.length ? { samples, initial } : {}),
               width: w,
               height: h,
               sha256: createHash('sha256').update(bytes).digest('hex'),
             })
             console.log(api, job.name, sample.geometryBytes)
-          })
+          }
         }
         if (active) await dispose()
         save('optics')
