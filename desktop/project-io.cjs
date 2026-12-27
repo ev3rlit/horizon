@@ -343,7 +343,7 @@ async function publishLibrary(io, project, cmd, active) {
         ? current.hash !== expected?.hash || current.identity !== expected?.identity
         : expected !== null
     )
-      fail('conflict', '다른 곳에서 패널 파일을 변경했습니다. 초안을 내보내고 폴더를 다시 여세요.')
+      fail('conflict', '다른 곳에서 패널 파일을 변경했습니다. 폴더를 다시 열어 변경 내용을 확인하세요.')
     let old
     if (current) {
       if (current.readOnly) fail('readonly', '패널 파일이 읽기 전용입니다. 쓰기 권한을 확인하세요.')

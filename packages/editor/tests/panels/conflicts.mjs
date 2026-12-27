@@ -1,33 +1,50 @@
 import assert from 'node:assert/strict'
 import { chmod, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { definePanel, derivePanel, exportKit } from '@everlight/editor/project'
 import { scenario } from '../project/electron.mjs'
 import { quit } from '../project/steps.mjs'
-import { button, click, shot } from '../actions.mjs'
+import { add, button, click, shot, tool } from '../actions.mjs'
 import { stats } from '../launch.mjs'
 import { openProject, emptyProject, field, fill, select } from './steps.mjs'
 import { library } from './canvas-steps.mjs'
-import { openComposer, picker } from './composer-steps.mjs'
 import { downloadTo, stamp, sharing } from './exchange-steps.mjs'
 const file = 'everlight.authoring.json'
 await scenario('panel-conflicts', async ({ dir, tmp, start, profile }) => {
   const f = await emptyProject(tmp)
   const world = await f.read(f.entry)
-  const title = '하늘 조정'
-  const draft = join(dir, 'draft.library.json')
+  const clouds = {
+    id: 'clouds',
+    label: '구름량',
+    kind: 'value',
+    binding: { source: 'parameter', field: 'environment.clouds' },
+  }
+  const first = definePanel({ id: 'sky', version: 1, title: '하늘 조정', rows: [clouds] })
+  const second = derivePanel(
+    first,
+    { id: 'sky', version: 2, title: '하늘 조정 수정' },
+    { kind: 'replace', row: { ...clouds, label: '구름 밀도' } },
+  )
+  const source = join(dir, 'sky-v1.library.json')
+  const update = join(dir, 'sky-v2.library.json')
+  await stamp(dir, 'sky-v1.library', exportKit({ definitions: [first] }))
+  await stamp(dir, 'sky-v2.library', exportKit({ definitions: [second] }))
+  const updateBytes = await readFile(update)
   const canvasDraft = join(dir, 'canvas.library.json')
   await start(async (ctx) => {
     const { page } = ctx
     await openProject(ctx, f)
-    const panel = await openComposer(page, '환경 속성')
-    await fill(panel, '패널 이름', title)
-    await fill(panel, '패널 ID', 'sky')
-    await click(panel, '패널 저장')
-    await picker(page).getByRole('status').waitFor()
-    await click(picker(page), title + ' v1 추가')
+    const panel = await sharing(page)
+    await field(panel, '패널 공유 파일').setInputFiles(source)
+    await click(panel, '공유 선언 등록')
+    await panel.getByText('패널과 캔버스를 등록했습니다.').waitFor()
+    await click(panel, '닫기')
+    await add(page, first.title + ' v1')
+    await field(tool(page, 'sky-1'), clouds.label).waitFor()
     const original = await f.read(file)
     const state = await stats(page)
-    assert.equal(state.notes.definitions.length, 1)
+    assert.deepEqual(state.notes.definitions, [first])
+    assert.equal(state.pending, 0)
     await chmod(f.path(file), 0o444)
     const save = await library(page)
     await click(save, '내 캔버스로 저장')
@@ -54,28 +71,19 @@ await scenario('panel-conflicts', async ({ dir, tmp, start, profile }) => {
     assert.equal((await stats(page)).notes.recipes, undefined)
     assert.deepEqual(await f.read(file), original)
     await click(save, '닫기')
-    const editor = await openComposer(page, title)
-    await fill(editor, '패널 이름', title + ' 수정')
-    await ctx.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close())
-    const leave = page.getByRole('dialog', { name: '변경 내용 확인' })
-    await leave.waitFor()
-    await leave.getByText(/패널 제작/).waitFor({ timeout: 2000 })
-    assert.equal(await button(leave, '적용 후 저장').count(), 0)
-    await shot(page, dir, 'pending-close')
-    await click(leave, '취소')
-    await leave.waitFor({ state: 'hidden' })
-    assert.equal(ctx.child.exitCode, null)
-    assert.equal(await field(editor, '패널 이름').inputValue(), title + ' 수정')
+    const review = await sharing(page)
+    await field(review, '패널 공유 파일').setInputFiles(update)
     async function refused(code) {
-      await click(editor, '패널 저장')
-      await editor
+      await click(review, '공유 선언 등록')
+      await review
         .getByRole('alert')
         .getByText(new RegExp('project.' + code))
         .waitFor()
-      assert.equal(await field(editor, '패널 이름').inputValue(), title + ' 수정')
+      await review.getByText('sky@2', { exact: true }).waitFor()
+      assert.deepEqual(await readFile(update), updateBytes)
       const current = await stats(page)
       assert.equal(current.layoutRevision, state.layoutRevision)
-      assert.equal(current.pending, 1)
+      assert.equal(current.pending, 0)
       assert.deepEqual(current.notes, state.notes)
       await shot(page, dir, code)
     }
@@ -86,18 +94,8 @@ await scenario('panel-conflicts', async ({ dir, tmp, start, profile }) => {
     await f.write(file, external)
     await refused('conflict')
     assert.equal((await f.read(file)).toString(), external)
-    await downloadTo(ctx.app)(button(editor, '제작본 내보내기'), draft)
-    const kit = JSON.parse(await readFile(draft))
-    assert.deepEqual(
-      kit.panels.map((p) => [p.title, p.version]),
-      [[title + ' 수정', 2]],
-    )
-    await click(editor, '닫기')
-    await click(editor, '계속 제작')
-    assert.equal(await field(editor, '패널 이름').inputValue(), title + ' 수정')
-    await click(editor, '닫기')
-    await click(editor, '제작 취소')
-    await click(picker(page), '닫기')
+    await click(review, '등록 취소')
+    await click(review, '닫기')
     assert.equal((await stats(page)).pending, 0)
     assert.deepEqual(await f.read(f.entry), world)
     await quit(ctx)
@@ -110,7 +108,7 @@ await scenario('panel-conflicts', async ({ dir, tmp, start, profile }) => {
     assert.ok(await warning.isVisible())
     await shot(ctx.page, dir, 'before-import')
     await chmod(f.path(file), 0o600)
-    await field(share, '패널 공유 파일').setInputFiles(draft)
+    await field(share, '패널 공유 파일').setInputFiles(update)
     await click(share, '공유 선언 등록')
     await share.getByText('패널과 캔버스를 등록했습니다.').waitFor()
     await click(share, '닫기')
@@ -128,16 +126,17 @@ await scenario('panel-conflicts', async ({ dir, tmp, start, profile }) => {
       ['skies'],
     )
     assert.equal(disk.documents[0].assignments[0].values['pinned-target'], 'west-guard')
-    assert.deepEqual(
-      disk.library.panels.map((p) => p.version),
-      [1, 2],
-    )
+    assert.deepEqual(disk.library.panels, [first, second])
+    await add(ctx.page, second.title + ' v2')
+    const inserted = (await stats(ctx.page)).notes.tools.find((t) => t.kind === 'sky' && t.version === 2)
+    assert.ok(inserted)
+    await field(tool(ctx.page, inserted.id), '구름 밀도').waitFor()
     assert.deepEqual(await f.read(f.entry), world)
     await stamp(dir, 'recovered', disk)
     await quit(ctx)
   }, profile + '-recovery')
   console.log(
-    'PASS readonly, concurrent change, draft kept and reimported from independent profile',
+    'PASS public panel versions, readonly and concurrent import failures, independent recovery',
     dir,
   )
 })
