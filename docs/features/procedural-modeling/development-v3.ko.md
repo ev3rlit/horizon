@@ -2,7 +2,7 @@
 
 [기술 제안](proposal-v3.ko.md) · [도면과 촬영표](reference-v3.ko.md) · [원본·곡면·편집](architecture-v3.ko.md) · [조립·재질·배포](appearance-v3.ko.md) · [실행 한도](verification/v3/design/limits.json) · [진행 기록](progress.ko.md)
 
-**다음 작업은 03 Ultra 한 번으로 V0부터 V4까지 구현하는 것이다.** 첫 화면은 왼쪽 앞 펜더·보닛·램프·바퀴를 같은 빛에서 비교한다. 이 구간에서 반사선과 틈이 무너지면 전체 차량에 복제하기 전에 고친다. 최종 대상은 외장, 실내, 동작, 편집과 파일 전달까지 작동하는 한 대다.
+**다음 작업은 [03 Ultra 통합 구현](prompt-v3.ko.md#03-ultra-통합-구현) 한 번으로 V0부터 V4까지 진행한다.** 첫 화면은 왼쪽 앞 펜더·보닛·램프·바퀴를 같은 빛에서 비교한다. 이 구간에서 반사선과 틈이 무너지면 전체 차량에 복제하기 전에 고친다. 최종 대상은 외장, 실내, 동작, 편집과 파일 전달까지 작동하는 한 대다.
 
 V0~V4는 v3의 구현 순서와 시험 지점이다. [기존 P0~P4](development.ko.md)의 번호와 시험 결과를 보존한다. 아래 산출물은 03 이후에 만든다. 02에서 준비한 [수치 입력](verification/v3/design/datum.json)·[시험 원본](verification/v3/design/joint.source.json)·[광학 대조군](verification/v3/design/finish.test.mts)·[한도 검사](verification/v3/design/limits.test.mjs)는 제품 판정과 구별한다.
 

@@ -11,7 +11,7 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
-| [선언형 절차적 모델링](#선언형-절차적-모델링) | [통합 설계](../features/procedural-modeling/architecture.ko.md)에 따라 [03 Ultra](../features/procedural-modeling/prompt.ko.md#03-ultra-통합-구현) 한 번으로 남은 기능을 P4까지 구현하고, 04 Persistent로 측정·개선한 뒤 05 Ultra로 최종 검증한다. | 2026-12-27 |
+| [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
 | 지속 평가 벤치마크 | 제안서 원문을 보존하고 기존 평가 도구를 최대한 활용해 설계안과 단계별 개발 계획을 작성한다. | 2026-12-26 |
 | 렌더링 제안서 | 새 렌더링의 큰 그림이다. 엔진의 핵심이 될 수 있다. | 2026-12-25 |
 | 렌더링 개발 범위 | 제안서의 P0부터 P4까지 끝까지 구현한다. 모호한 부분은 묻지 않고 언리얼, 유니티, 후디니, 엔비디아처럼 잘 알려진 방식을 찾아 따른다. | 2026-12-25 |
@@ -67,6 +67,8 @@
 **모델링 예제 확장(2026-12-27).** 사용자가 자동차, 로봇, 건축물 내부, 나무와 동물을 기존 엔진으로 만들어 평가하도록 요청했다. [두 번째 갤러리](../features/procedural-modeling/gallery-02.ko.md)는 첫 갤러리의 주전자와 원본·배포 절차를 재사용하고, 고정 배치에서의 조각과 새 배치 추가를 나누어 평가한다.
 
 **모델링 시스템 v3 제안 요청(2026-12-27).** 사용자는 두 번째 갤러리의 전반적인 결과가 프로덕션 품질에 미치지 못한다고 평가했다. AAA급 자동차 모델링을 목표로 기존 모델링 워크트리에서 01 Ultra로 [기존 엔진을 분석](../features/procedural-modeling/analysis-v3.ko.md)하고 기존 기능을 최대한 활용하는 [v3 기술 제안서](../features/procedural-modeling/proposal-v3.ko.md)를 작성해 작업 단위별로 커밋한다. 제안한 차종·곡면 표현·검사 수치와 배포 범위는 통합 설계에서 검토할 후보로 남긴다.
+
+**모델링 v3 통합 설계(2026-12-27).** 01 제안의 다음 단계로 [제작 기준](../features/procedural-modeling/reference-v3.ko.md), [원본·곡면·편집](../features/procedural-modeling/architecture-v3.ko.md), [조립·재질·배포](../features/procedural-modeling/appearance-v3.ko.md)를 정리했다. 기존 모델 원본 v1을 유지하고 공유 패치망과 가중 변위만 새 표준 정의로 선택한다. 차량과 미술 자료는 예제에 둔다. 차체 치수와 시안·허용 오차·장치·실험 상한은 이번 설계에서 정한 검증 기준이다. [개발 계획](../features/procedural-modeling/development-v3.ko.md)과 [모드별 프롬프트](../features/procedural-modeling/prompt-v3.ko.md)는 피처 전체에 적용한다. 기존 P0~P4의 측정 사용량과 판정은 유지한다.
 
 **설계 선택.** [P4 추출 방식과 자원 한도](../features/procedural-modeling/p4-volume.ko.md), [조각·변형의 세부 입력](../features/procedural-modeling/p4-deform.ko.md), [04의 변경안 한도와 채택 기준](../features/procedural-modeling/development.ko.md#04a-기준과-04b-개선)은 다음 구현과 검증에 사용할 기술 설계에서 정한 값이다.
 
