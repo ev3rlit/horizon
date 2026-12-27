@@ -1,8 +1,8 @@
 # Widget과 UI Authoring · 무엇을 만들면 완료인가
 
-[제안서](proposal.ko.md) · [02 통합 설계](contract.ko.md) · [03 구현 순서와 검증](development.ko.md) · [구현 전 재현](verification.ko.md)
+[03 구현과 검증 결과](progress.ko.md) · [제안서](proposal.ko.md) · [02 통합 설계](contract.ko.md) · [03 구현 순서와 검증](development.ko.md) · [구현 전 재현](verification.ko.md)
 
-**02에서 정한 인수 조건이다. 제품 시험은 아직 실행하지 않았다.** 아래 차량과 주행 기록은 같은 공개 기능으로 서로 다른 제작 경험을 만들 수 있는지 확인하기 위한 시험 입력이다.
+**02에서 정한 인수 조건이다. 제품 시험 결과는 03 기록에 따로 남겼다.** 아래 차량과 주행 기록은 같은 공개 기능으로 서로 다른 제작 경험을 만들 수 있는지 확인하기 위한 시험 입력이다.
 
 ## 두 산출물의 검증
 

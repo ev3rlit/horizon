@@ -2,9 +2,9 @@
 
 **Widget과 UI Authoring · 디자인 시스템을 만들고, 화면과 제작 도구에 적용하기**
 
-2026-12-27 · [02 Max 통합 설계](contract.ko.md) · [03 Ultra 통합 구현 요청](development.ko.md#03-ultra-통합-구현) · [01 Ultra 분석](analysis.ko.md) · [제작과 합성](authoring.ko.md) · [인수 기준](acceptance.ko.md) · [현행 엔진 재현](verification.ko.md) · [결정 이력](../../../records/history.ko.md#후속-인터페이스-피처)
+2026-12-27 · [03 구현과 검증 결과](progress.ko.md) · [02 Max 통합 설계](contract.ko.md) · [03 Ultra 통합 구현 요청](development.ko.md#03-ultra-통합-구현) · [01 Ultra 분석](analysis.ko.md) · [제작과 합성](authoring.ko.md) · [인수 기준](acceptance.ko.md) · [현행 엔진 재현](verification.ko.md) · [결정 이력](../../../records/history.ko.md#후속-인터페이스-피처)
 
-이 제안은 제작 경험과 범위를 설명한다. v3 구현에는 [선언과 실행 코드의 경계](contract-source.ko.md), [파운데이션과 제작기](contract-tools.ko.md), [입력과 효과](contract-runtime.ko.md), [화면과 월드 표면](contract-surface.ko.md)의 계약을 적용한다. 새 API와 제품 인수 시험은 03에서 구현·검증한다.
+이 제안은 제작 경험과 범위를 설명한다. v3 구현에는 [선언과 실행 코드의 경계](contract-source.ko.md), [파운데이션과 제작기](contract-tools.ko.md), [입력과 효과](contract-runtime.ko.md), [화면과 월드 표면](contract-surface.ko.md)의 계약을 적용한다. 구현된 API와 미검증 범위는 03의 결과를 따른다.
 
 **Everlight에서 게임을 만드는 사람은 엔진 팀이 기본 인터페이스를 만들 때 쓴 도구와 방법을 그대로 쓸 수 있어야 한다.** 처음에는 완성된 위젯을 가져다 쓴다. 필요할 때 그 구성을 열고 고친다. 그렇게 만든 위젯과 도구는 다음 사람이 출발할 수 있는 라이브러리가 된다.
 

@@ -232,6 +232,8 @@
 
 **02의 설계 선택.** [통합 설계](../features/semantic-spatial-interface/v3/contract.ko.md)는 기존 코어 위에 UI 도메인의 19개 책임과 아홉 합성 연산을 배정한다. 함수 교체가 저장에서 사라지는 문제를 막기 위해 원본 판본과 순서 있는 변경을 보존한다. 실행 구현은 기호와 판본으로 대조하고 권한은 호스트에서 다시 검사한다. [두 팀의 제작·편집·이식](../features/semantic-spatial-interface/v3/acceptance.ko.md#두-산출물의-검증)과 [기존 웹 자산 재사용](../features/semantic-spatial-interface/v3/proposal.ko.md#웹-생태계를-활용하는-예)을 각각 검증한다. API·파일 형식과 [P0~P3 인수 조건·측정 한도](../features/semantic-spatial-interface/v3/development.ko.md)는 구현 기준이다. 제품 검증은 03부터 진행한다.
 
+**v3 구현 결정(2026-12-27).** 사용자는 새 워크트리에서 03 Ultra 한 번으로 P0~P3을 통합하고 작업 단위로 커밋하도록 했다. [구현과 검증 결과](../features/semantic-spatial-interface/v3/progress.ko.md)에 기본판과 별도 파운데이션의 제작 도구, W01~W13과 회귀, 04에 사용할 계측 입력과 미확인 범위를 함께 남긴다. 03 계측 표본과 04의 정식 성능 판정을 분리한다.
+
 ## Graphics v1
 
 **통합과 데모 순서 결정(2026-12-27).** 먼저 Graphics v1을 `main`에 병합한다. 다음 작업에서는 통합된 `main`에서 새 브랜치를 만들고 지금까지 구현한 피처로 기존에 계획한 데모를 제작한다. 실제로 플레이하고 평가한 결과에 따라 다음 개선 대상을 정한다.
