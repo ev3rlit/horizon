@@ -1,6 +1,6 @@
 # Spellimals 강화학습 예제 진행 기록
 
-[개발 계획과 인수 시험](development.ko.md#phases) · [모드별 프롬프트](prompt.ko.md) · [평가 제안서](proposal.ko.md)
+[01 분석](analysis.ko.md) · [개발 계획과 인수 시험](development.ko.md#phases) · [모드별 프롬프트](prompt.ko.md) · [평가 제안서](proposal.ko.md)
 
 ## 2026-12-27 · 01 Ultra 전체 시스템 분석
 
@@ -10,8 +10,8 @@
 
 | 범위 | 근거와 상태 |
 | --- | --- |
-| P0-A~C · 게임과 재생 | [대조 경기](development.ko.md#reference)를 현재 판본에서 재확인 중 |
-| P1-A~C · 첫 관측 | TypeScript 7.0.2 기본 설정 오류 3건, 설치본 대조 통과. 공개 세션 대조 중 |
+| P0-A~C · 게임과 재생 | [게임 대조](analysis.ko.md#game) 통과. 자동 보충의 전체 조합은 미검증 |
+| P1-A~C · 첫 관측 | TypeScript 7.0.2 기본 설정 오류 3건, 설치본 대조 통과. [기록 두 건의 수락·거부 대조](analysis.ko.md#point) 통과 |
 | P2-A~C · 워커와 전송 | 조사 중 |
 | P3-A~C · 학습기 | 조사 중 |
 | P4-A~C · 추천과 적용 | 조사 중 |
