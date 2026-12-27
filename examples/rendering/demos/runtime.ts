@@ -183,8 +183,6 @@ export async function renderDemo(demo: Demo, options: Options) {
     } else buttons[focus]?.classList.remove('gamepad')
     previous = pressed
   }
-  // Signal each submission separately. Holding two outstanding frames lets the next
-  // request start as soon as the oldest completes, even while the GPU is still busy.
   const pendingFrames: Promise<void>[] = []
   let stopped = false
   const play = async (now: number) => {
@@ -197,6 +195,7 @@ export async function renderDemo(demo: Demo, options: Options) {
       const [width, height] = viewport()
       if (restart || width !== w || height !== h) {
         await device.idle()
+        pendingFrames.length = 0
         if (signal.aborted) return
         stage.close()
         device.resize(width, height)
@@ -340,23 +339,19 @@ export async function renderDemo(demo: Demo, options: Options) {
       playback = undefined
     }
     const submitted = performance.now()
+    // A fence covers only work submitted up to this point. Waiting for the
+    // oldest of three keeps at most two submissions queued at the next RAF.
+    const done = device.language === 'wgsl' ? device.gpu.queue.onSubmittedWorkDone() : device.idle()
+    pendingFrames.push(
+      done.catch((error) => {
+        if (!stopped && !signal.aborted) fail(error)
+        stopped = true
+      }),
+    )
     let wait = 0
-    if (backend === 'webgpu') {
-      if (completed % 3 === 0) {
-        await device.idle()
-        wait = performance.now() - submitted
-      }
-    } else {
-      pendingFrames.push(
-        device.idle().catch((error) => {
-          if (!stopped && !signal.aborted) fail(error)
-          stopped = true
-        }),
-      )
-      if (pendingFrames.length >= 3) {
-        await pendingFrames.shift()
-        wait = performance.now() - submitted
-      }
+    if (pendingFrames.length >= 3) {
+      await pendingFrames.shift()
+      wait = performance.now() - submitted
     }
     if (profiler.active && !paused && !signal.aborted)
       profiler.record({ now, cpu: submitted - start, wait, report })
