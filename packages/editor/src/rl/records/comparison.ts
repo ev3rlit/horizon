@@ -25,6 +25,7 @@ const game = z.object({
   spec_sha256: digest.optional(),
   space_sha256: digest.optional(),
   controller: z.string().optional(),
+  manual: z.boolean().optional(),
 })
 type Game = z.infer<typeof game>
 const input = z.object({
@@ -49,6 +50,8 @@ const config = z.object({
   mode: z.literal('smoke'),
 })
 const point = z.object({
+  manual: z.literal(false).optional(),
+  controller: z.never().optional(),
   seed: z.uint32(),
   slot: z.string(),
   episode: z.literal(1),
@@ -57,6 +60,7 @@ const point = z.object({
   outcome: ending,
 })
 const policy = z.object({
+  manual: z.literal(false).optional(),
   stage: z.enum(stages),
   modelSeed: z.literal(71),
   purpose: z.literal('check'),
@@ -251,7 +255,7 @@ function evaluations(src: Source, scope: Scope, meta: Meta, training: Model, rep
   )
   const auto = sourceGames(src, 'comparison/auto.ndjson', 4)
   for (const [i, row] of auto.entries()) {
-    expect(row.seed === 110000 + i && !row.controller, '자동 경기 누락·중복 또는 수정')
+    expect(row.seed === 110000 + i && !row.controller && !row.manual, '자동 경기 누락·중복 또는 수정')
     for (let j = 0; j < 4; j++) {
       const state = prefix(row, j),
         menu = draft(state)

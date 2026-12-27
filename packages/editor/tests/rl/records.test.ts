@@ -281,3 +281,35 @@ test(
     assert.deepEqual(row, snapshot)
   },
 )
+
+test(
+  'P4-C exclude manually edited and missing games even if their byte digests were updated',
+  fixture,
+  async () => {
+    for (const kind of ['auto', 'policy', 'missing']) {
+      const data = read()
+      const done = json(data, 'completed.json')
+      const name = kind === 'auto' ? 'comparison/auto.ndjson' : 'check-after/evaluation.json'
+      if (kind === 'auto') {
+        const games = Buffer.from(data.get(name)!)
+          .toString()
+          .trim()
+          .split('\n')
+          .map((raw) => JSON.parse(raw))
+        games[0].manual = true
+        data.set(name, lines(games))
+      } else {
+        const evaluation = json(data, name)
+        if (kind === 'missing') evaluation.journeys.pop()
+        else evaluation.journeys[0].manual = true
+        data.set(name, Buffer.from(JSON.stringify(evaluation)))
+      }
+      if (Object.hasOwn(done.files, name)) done.files[name] = await digest(data.get(name)!)
+      data.set('completed.json', Buffer.from(JSON.stringify(done)))
+      const report = await analyze(data)
+      assert.equal(report.comparison.scores.length, 0, kind)
+      assert.equal(report.comparison.probes.length, 64, kind)
+      assert.equal(report.counts.steps, 64, kind)
+    }
+  },
+)
