@@ -53,6 +53,10 @@ Declarative programming and functional composition guide every design decision. 
 
 직접 만든 게임 패널을 여러 프로젝트에 쓰려면 [체력 실험실 실습](AUTHORING.ko.md)을 따라 한다. **캔버스 → Gameplay**에서 엔티티와 규칙을 만들고 **도구 → 새 패널 만들기**에서 편집기와 실행 버튼을 구성한다. [완성된 공유 파일](examples/vitals.library.yaml)로 다른 프로젝트에서 바로 시작할 수도 있다.
 
+### 강화학습 관찰하기
+
+**월드 열기 → 강화학습 → 기록 열기**에서 Spellimals 실행 폴더를 고른다. 두 화면에 선택 직전의 손패와 다음 전투를 고정하고 수집·갱신 기록을 확인한다. [실제 학습 시작과 로컬 정책 연결](../../docs/features/reinforcement-learning-editor/implementation.ko.md#start)에 준비 명령과 실행 방법이 있다.
+
 ### 실행 중인 여러 월드 관찰하기
 
 [멀티 월드 런타임](../../docs/features/multi-world-runtime/README.md)은 별도 예제다. 저장소 루트에서 `npm run demo:world-runtime`을 실행하고 터미널에 나온 전투 주소를 연다. 게임 우측 상단의 **에디터 열기**를 누르면 새 탭에 **게임 연결됨**이 표시된다. CLI는 터미널에 표시된 같은 세션 경로를 사용한다. 게임을 닫으면 에디터도 연결을 종료한다.
