@@ -44,7 +44,7 @@ function mount(saved?: unknown) {
 }
 mount()
 Object.assign(window, {
-  studio: {
+  widgetFixture: {
     change() {
       sample.publish(vehicle(40))
     },

@@ -191,8 +191,12 @@
   min-height: 32px;
   padding: 3px 8px;
 }
-.widget-tool .widget-preview button {
+.widget-tool .widget-preview :is(button, input) {
+  color: inherit;
   background: white;
+}
+.widget-tool .widget-preview button:hover:enabled {
+  background-color: #e7eef4;
 }
 .widget-tool button:disabled {
   opacity: 0.5;
