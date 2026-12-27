@@ -29,11 +29,9 @@
 
 Boreal Reach에서 **배치 열기**로 [구조물 점검 배치](../../docs/features/semantic-spatial-interface/v3/evidence/inspector/inspector.editor.json)를 열면 기본판과 사용자판을 함께 볼 수 있다. 현재 배치를 유지하려면 먼저 저장한다.
 
-직접 만들려면 **도구 → 인스펙터 오른쪽 연필**을 누른다. 왼쪽에서 필드를 선택하고 오른쪽에서 이름과 연결을 바꾼다. **숫자 입력**은 구조물을 편집한다. **값 표시**는 구조물이나 월드 속성을 읽는다. 가운데 미리보기는 문서에 쓰지 않는다.
+AI가 [기본 인스펙터](src/panels/inspector.ts)에 변경을 합성하고 프로젝트에 등록한다. 사용자는 **도구**에서 완성된 인스펙터를 골라 캔버스에 놓는다. 배치를 저장하면 선언과 고정 대상이 보존된다. 구조물에 적용한 수치는 월드에 저장한다.
 
-**저장** 후 목록에서 사본을 선택하면 현재 캔버스에 추가된다. 기본판은 그대로 남는다. 사용자가 만든 판은 새 버전이나 다른 ID로 저장할 수 있다. 배치를 저장하면 사용자판 선언과 대상 고정도 함께 보존된다. 구조물에 적용한 수치는 월드에 저장한다.
-
-코드에서도 [기본 인스펙터](src/panels/inspector.ts)에 같은 변경을 합성할 수 있다. 아래 예에서 `root`와 `project`는 기존 에디터 호스트가 준비한 React 루트와 열린 프로젝트다.
+아래 코드는 높이를 ‘탑 높이’로 표시하고 구름 밀도를 읽기 전용으로 추가한다. `root`와 `project`는 기존 에디터 호스트가 준비한 React 루트와 열린 프로젝트다.
 
 ```ts
 import { deriveInspector, registerProjectTools, structureInspector } from '@everlight/editor/project'
@@ -52,7 +50,7 @@ const tower = deriveInspector(
   {
     kind: 'add',
     row: {
-      id: 'clouds', label: '구름 밀도', kind: 'value',
+      id: 'value-1', label: '구름 밀도', kind: 'value',
       binding: { source: 'parameter', field: 'environment.clouds' },
     },
   },
