@@ -58,21 +58,34 @@ function verify(
 
 const floorSources: Readonly<Record<string, string>> = {
   approach: '159a945b60f45c672d689d316d050abeafdfc16b',
+  limited: 'f0f4a8237276f569521a3deedcf2b004c20260e0',
 }
 async function floorSeries(api: Api, mode: FloorMode) {
   const validation = floorSources[stage]
   const input = digest(readFileSync('examples/rendering/graphics/recovery/approach.ts'))
-  const path = join(folderOf(api), stage, mode + '.json')
+  const pathOf = (name: string, variant: FloorMode) => join(folderOf(api), name, variant + '.json')
+  const path = pathOf(stage, mode)
   const frames = path + '.frames'
-  if (existsSync(path)) {
-    const old = JSON.parse(readFileSync(path, 'utf8'))
+  const prior = (name: string, variant: FloorMode) => {
+    const old = JSON.parse(readFileSync(pathOf(name, variant), 'utf8'))
     verify(old, input)
     if (
-      old.build.revision !== validation ||
-      old.data.mode !== mode ||
-      old.data.rows.length !== floorFrames
+      old.build.revision !== floorSources[name] ||
+      old.data.mode !== variant ||
+      old.data.rows.length !== floorFrames ||
+      !old.id ||
+      old.driver !== driver.name
     )
       throw Error('Missing prior floor record')
+    return old.id as string
+  }
+  if (stage !== 'approach') {
+    const ids = floorModes.map((m) => prior('approach', m))
+    if (mode !== 'reprojected' || new Set(ids).size !== floorModes.length)
+      throw Error('Expected three independent approach modes')
+  }
+  if (existsSync(path)) {
+    prior(stage, mode)
     return
   }
   const result = await session({ api, height: 180, input, path, validation }, async (call, record) => {

@@ -14,7 +14,10 @@ const root = 'docs/features/graphics/v1/measurements/recovery/'
 const read = (p) => JSON.parse(gunzipSync(readFileSync(p)))
 const open = (version, api) => read(root + version + '-' + api + '.json.gz')
 const drivers = { webgpu: 'review', webgl2: 'staged' }
-const versions = { approach: '159a945b60f45c672d689d316d050abeafdfc16b' }
+const versions = {
+  approach: '159a945b60f45c672d689d316d050abeafdfc16b',
+  limited: 'f0f4a8237276f569521a3deedcf2b004c20260e0',
+}
 const directory = (version, api) =>
   'artifacts/graphics-v1-04/' + drivers[api] + '/validation/' + api + '/' + version + '/'
 const names = ['full', 'coarse', 'reprojected']
@@ -215,7 +218,14 @@ export function inspectFloor(api, records, version = 'approach', candidate = nul
       depthError = Math.max(depthError, ground)
     }
     if (candidate) {
-      for (const key of ['scene.depth', 'scene.color', 'temporal.marks', 'temporal.moving'])
+      for (const key of [
+        'scene.depth',
+        'scene.color',
+        'temporal.marks',
+        'temporal.moving',
+        'temporal.color',
+        'temporal.surface',
+      ])
         assert.deepEqual(p.reprojected[key], p.treatment[key], key)
       if (seq < 72) {
         assert.equal(
