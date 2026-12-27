@@ -5,13 +5,16 @@ import { cpus, release, totalmem, loadavg } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withGpuPage, type Page } from '../../../packages/rendering/tools/gpu-page'
-import type { Calls } from './page'
+import type { Calls as MainCalls } from './page'
+import type { OptionCalls } from './option-page'
 import { bounded, limits } from './guard'
 import { folder } from './freeze'
 import { driver } from './profile'
 import { sourceFor } from './builds'
 import type { Api, Height } from './route'
 
+type Calls = MainCalls & OptionCalls
+const optionEntry = fileURLToPath(new URL('./option-page.ts', import.meta.url))
 const entry = fileURLToPath(new URL('./page.ts', import.meta.url))
 const stop = join(folder, 'STOP.json')
 function channel(page: Page) {
@@ -50,11 +53,13 @@ export type Config = {
   version?: string
   validation?: string
   timerPage?: string
+  optionPage?: true
 }
 export async function session<T>(
   config: Config,
   work: (call: Channel, record: (data: unknown) => void) => Promise<T>,
 ) {
+  if (config.optionPage && !config.timerPage) throw Error('Pin the timer for the option probe')
   const { api, height, path, input } = config
   const width = (height * 16) / 9
   const dir = dirname(path)
@@ -88,7 +93,7 @@ export async function session<T>(
   }
   try {
     const result = await withGpuPage(
-      entry,
+      config.optionPage ? optionEntry : entry,
       async (page, { browser }) => {
         const call = channel(page)
         const gpu = await call(

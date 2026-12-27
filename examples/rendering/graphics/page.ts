@@ -1,15 +1,13 @@
-import { createWebGPUDevice } from '@everlight/rendering/webgpu'
-import { createWebGL2Device } from '@everlight/rendering/webgl2'
+import { canvas, clock, device, hardware, expose } from './hardware'
 import { createRenderer } from '@everlight/rendering/host'
 import type { Pixels } from '@everlight/rendering/device'
 import visibility from '../../../packages/rendering/tests/gpu/lighting-visibility.scene'
 import { field, joint } from '../execution/measure/probes'
 import { cells } from '../execution/measure/cells'
 import { day, type Day } from '../execution/measure/day'
-import { meter, type Hardware } from './meter'
 import { driving, type Driving } from './scene'
 import { evidence } from './evidence'
-import { type Api, type Height, type Mode } from './route'
+import { type Height, type Mode } from './route'
 import { sample } from './read'
 import type { Mask, DepthPoint } from './masks'
 
@@ -18,39 +16,15 @@ import { air, type AirMode } from './recovery/air'
 import { survey, type Survey } from './recovery/survey'
 import { turn, type PathMode } from './recovery/turn'
 import { approach, type FloorMode } from './recovery/approach'
-import { timedFrame, timedSequence } from './recovery/elapsed'
-let price: Awaited<ReturnType<typeof sky | typeof survey>>
+import { timedFrame } from './recovery/elapsed'
 import { combined, type Shift } from './recovery/combined'
 import { sky } from './recovery/sky'
 let ride: Awaited<ReturnType<typeof combined>>
 let floor: Awaited<ReturnType<typeof approach>>
 let probe: Awaited<ReturnType<typeof air | typeof survey | typeof turn | typeof sky>>
 let exercise: Awaited<ReturnType<typeof motion>>
-let device: Hardware
-let clock: ReturnType<typeof meter>
 let trace: Day
 let road: Driving
-let lost: Promise<never>
-const canvas = document.querySelector('canvas')!
-
-function identify(d: Hardware) {
-  if (d.language === 'wgsl') {
-    const a = d.gpu.adapterInfo
-    return {
-      vendor: a.vendor,
-      name: [a.architecture, a.device, a.description].filter(Boolean).join(' '),
-      fallback: a.isFallbackAdapter,
-    }
-  }
-  const gl = d.gpu,
-    info = gl.getExtension('WEBGL_debug_renderer_info')
-  return {
-    vendor: String(gl.getParameter(info?.UNMASKED_VENDOR_WEBGL ?? gl.VENDOR)),
-    name: String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)),
-    fallback: false,
-  }
-}
-
 async function checkVisibility() {
   const renderer = createRenderer({ device, modules: visibility.modules })
   try {
@@ -89,56 +63,12 @@ async function checkVisibility() {
 
 let prior = 0
 const operations = {
-  async open({ api, beforeFlush, batchSize }: { api: Api; beforeFlush: boolean; batchSize?: number }) {
-    if (!crossOriginIsolated || devicePixelRatio !== 1) throw Error('Clock isolation or DPR mismatch')
-    device =
-      api === 'webgpu'
-        ? await createWebGPUDevice({ canvas })
-        : await createWebGL2Device({ canvas, timing: false })
-    const adapter = identify(device)
-    if (adapter.fallback || !adapter.vendor || /swiftshader|software|llvmpipe/i.test(adapter.name))
-      throw Error('Not a hardware adapter')
-    lost = device.lost.then((reason): never => {
-      throw Error('Device lost: ' + reason)
-    })
-    void lost.catch(() => {})
-    clock = meter(device, beforeFlush, batchSize)
-    return {
-      adapter,
-      features: device.capabilities.supports,
-      timer: clock.supported,
-      viewport: [innerWidth, innerHeight],
-      dpr: devicePixelRatio,
-      timeOrigin: performance.timeOrigin,
-      browser: navigator.userAgent,
-    }
-  },
+  ...hardware,
   async small(name: 'field' | 'sky' | 'cells' | 'visibility') {
     if (name === 'field') return field(device, true)
     if (name === 'sky') return joint(device, true)
     if (name === 'cells') return cells(device, true)
     return checkVisibility()
-  },
-  async openOption(scene: 'sky' | 'stones') {
-    price = scene === 'sky' ? await sky(device) : await survey(device, 'stones')
-  },
-  async optionTime({ scene, seq }: { scene: 'sky' | 'stones'; seq: number }) {
-    const { result, intervals } = await timedSequence(device, clock, scene === 'sky' ? 1 : 2, async () =>
-      price.frame(seq),
-    )
-    const { captures, ...frame } = result
-    if (Object.keys(captures).length) throw Error('Unexpected option image')
-    if ('rgb' in frame) {
-      const { rgb, ...values } = frame
-      if (rgb) throw Error('Unexpected display read')
-      return { ...values, intervals }
-    }
-    return { ...frame, intervals }
-  },
-  async closeOption() {
-    price.close()
-    await device.idle()
-    return device.statistics
   },
   async startCombined(shift: Shift) {
     ride = await combined(device, shift, clock)
@@ -289,20 +219,8 @@ const operations = {
     await device.idle()
     return device.statistics
   },
-  async finish() {
-    await device.idle()
-    clock.close()
-    const stats = { ...device.statistics }
-    device.dispose()
-    return stats
-  },
 }
 export type Calls = typeof operations
 export type Frame = Awaited<ReturnType<Calls['frame']>>
 export type DayRow = Awaited<ReturnType<Calls['day']>>
-Object.assign(globalThis, {
-  graphics: (name: keyof Calls, input: never) => {
-    const job = operations[name](input)
-    return name === 'open' || name === 'finish' ? job : Promise.race([job, lost])
-  },
-})
+expose(operations)

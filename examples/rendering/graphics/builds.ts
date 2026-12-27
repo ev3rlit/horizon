@@ -113,17 +113,22 @@ export function sourceFor(version: string, height?: Height, validation?: string,
       // Pin the *same* stopwatch for the two previously captured renderers.
       // Neither the fixture, its options nor the product sources come from it.
       if (timerPage) {
-        build.onLoad({ filter: /\/graphics\/(?:page|recovery\/elapsed)\.ts$/ }, ({ path }) => {
-          const file = relative(process.cwd(), path)
-          if (
-            ![
-              'examples/rendering/graphics/page.ts',
-              'examples/rendering/graphics/recovery/elapsed.ts',
-            ].includes(file)
-          )
-            return
-          return { contents: execFileSync('git', ['show', timerPage + ':' + file]), loader: 'ts' }
-        })
+        build.onLoad(
+          { filter: /\/graphics\/(?:page|option-page|hardware|recovery\/elapsed)\.ts$/ },
+          ({ path }) => {
+            const file = relative(process.cwd(), path)
+            if (
+              ![
+                'examples/rendering/graphics/page.ts',
+                'examples/rendering/graphics/recovery/elapsed.ts',
+                'examples/rendering/graphics/hardware.ts',
+                'examples/rendering/graphics/option-page.ts',
+              ].includes(file)
+            )
+              return
+            return { contents: execFileSync('git', ['show', timerPage + ':' + file]), loader: 'ts' }
+          },
+        )
       }
       if (files.size)
         build.onLoad({ filter: /\.ts$/ }, ({ path }) => {
