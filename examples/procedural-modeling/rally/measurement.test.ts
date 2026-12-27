@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { PNG } from 'pngjs'
-import { difference, intervals, measure } from './measurement.js'
+import { difference, intervals, measure, verifyCaptures } from './measurement.js'
 import type { Sequence } from './page.js'
 import { base } from './parts.js'
 
@@ -30,7 +30,9 @@ test('Missing quality evidence stops before reservation, including a complete qu
         frames: [{ name: 'front', shot: 'Bfront' }],
       }),
     )
-    await assert.rejects(measure(root.path, 'test'), /Missing 4K/)
+    await assert.rejects(measure(root.path, 'test'), /Missing scheduled/)
+    prepare(false)
+    assert.throws(() => verifyCaptures(root.path, 'test'), /Missing scheduled/)
     assert.deepEqual(readdirSync(root.path).sort(), ['prepare.json', 'webgl2'])
   } finally {
     root.remove()

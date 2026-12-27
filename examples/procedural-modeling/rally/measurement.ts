@@ -13,6 +13,10 @@ import { checkGpuProcesses } from '../verify-processes.js'
 import limits from '../../../docs/features/procedural-modeling/verification/v3/design/limits.json' with { type: 'json' }
 import { measureRally, type RallySamples } from './ledger.js'
 import type { Frame, Submission, Sequence } from './page.js'
+import { verifyGlassSamples } from '../../../packages/rendering/tests/gpu/glass.scene.js'
+import { schedule, dimensions, type ShotFrame } from './shots.js'
+import { motion } from './camera.js'
+import { base } from './parts.js'
 import { visibleRevision } from './observation.js'
 import { buildCar } from './car.js'
 import { compareMasks, compareMotion, compareTargets } from './compare.js'
@@ -26,66 +30,104 @@ type Receipt = {
   peakVehicleBytes: number
   sharedBytes: number
 }
-type Proof = { name: string; shot: string; width?: number; height?: number }
+type Proof = ShotFrame & Submission & { width: number; height: number; sha256: string }
 type Report = {
   api: string
   build: string
   stage: string
   adapter: string
-  width?: number
-  height?: number
+  browser: string
   frames: Proof[]
+  resources: Receipt[]
+  optics: Parameters<typeof verifyGlassSamples>[0]
 }
 const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
-export function prerequisites(root: string, build: string) {
-  const links: Record<string, string> = {}
-  function read(name: string) {
-    const data = readFileSync(join(root, name))
-    links[name] = digest(data)
-    return data
+
+function verifyApi(root: string, build: string, api: string) {
+  const raw = readFileSync(join(root, api, 'report.json'))
+  const report: Report = JSON.parse(raw.toString())
+  assert.equal(report.api, api)
+  assert.equal(report.build, build, 'Functional capture build mismatch')
+  assert.equal(report.stage, 'complete')
+  assert.ok(report.adapter && !/software|llvmpipe|swiftshader/i.test(report.adapter))
+  const jobs = schedule()
+  assert.equal(report.frames.length, jobs.length, 'Missing scheduled captures on ' + api)
+  assert.ok(report.browser)
+  verifyGlassSamples(report.optics)
+  let previousLevel = 0,
+    reduced = false,
+    returned = false
+  let groups = 0,
+    last = ''
+  for (const [i, job] of jobs.entries()) {
+    const frame = report.frames[i]
+    const { state, ...expected } = job
+    for (const [key, value] of Object.entries(expected))
+      assert.equal(frame[key as keyof Proof], value, 'Unexpected ' + key + ' at ' + i)
+    const size = dimensions(job)
+    assert.deepEqual([frame.width, frame.height], size)
+    const group = [job.style ?? 'studio', ...size].join('-')
+    if (group !== last) {
+      groups++
+      last = group
+    }
+    assert.equal(frame.revision, i + 1, 'Submission gap')
+    assert.equal(frame.revision, frame.state.revision)
+    const pose = {
+      ...base,
+      ...(job.motion !== undefined ? motion(job.motion).state : {}),
+      ...state,
+      revision: i + 1,
+    }
+    for (const [k, value] of Object.entries(pose)) {
+      const actual = frame.state[k as keyof typeof pose]
+      if (typeof value === 'number')
+        assert.ok(
+          typeof actual === 'number' && Math.abs(value - actual) < 1e-8,
+          'Unexpected ' + k + ' at ' + i,
+        )
+      else assert.equal(actual, value)
+    }
+    if (job.name === 'steer' || job.name === 'paint') {
+      assert.equal(frame.created, 0)
+      assert.equal(frame.geometryBytes, 0)
+    }
+    if (job.motion === undefined || job.full) assert.equal(frame.level, 0)
+    else {
+      assert.ok(frame.level === 0 || frame.level === 1)
+      if (frame.level > previousLevel) reduced = true
+      if (frame.level < previousLevel) returned = true
+      previousLevel = frame.level
+    }
+    const bytes = readFileSync(join(root, api, job.name + '.png'))
+    assert.equal(digest(bytes), frame.sha256, 'Changed ' + api + '/' + job.name)
+    assert.equal(bytes.readUInt32BE(0), 0x89504e47)
+    assert.equal(bytes.readUInt32BE(16), size[0])
+    assert.equal(bytes.readUInt32BE(20), size[1])
+    assert.equal(bytes.toString('ascii', bytes.length - 8, bytes.length - 4), 'IEND')
   }
-  const prepared = JSON.parse(read('prepare.json').toString())
+  assert.ok(reduced && returned, 'Missing motion detail transition')
+  assert.equal(report.resources.length, groups)
+  for (const r of report.resources) {
+    assert.ok(r.allocated > 0 && r.released === r.allocated && r.remaining === 0, 'Leaked resources')
+    assert.ok(
+      r.peakVehicleBytes > 0 && r.peakVehicleBytes <= limits.maxVehicleBytes && r.sharedBytes > 0,
+      'Invalid allocation record',
+    )
+  }
+  return { frames: jobs.length, adapter: report.adapter, sha256: digest(raw) }
+}
+
+/** Offline replay of the two API receipts and raw images even when A failed. */
+export function verifyCaptures(root: string, build: string) {
+  return { webgl2: verifyApi(root, build, 'webgl2'), webgpu: verifyApi(root, build, 'webgpu') }
+}
+export function prerequisites(root: string, build: string) {
+  const bytes = readFileSync(join(root, 'prepare.json'))
+  const prepared = JSON.parse(bytes.toString())
   assert.equal(prepared.build, build, 'Prepare build mismatch')
   assert.equal(prepared.complete, true, 'Incomplete quality evidence')
-  for (const api of limits.backends) {
-    const report: Report = JSON.parse(read(api + '/report.json').toString())
-    assert.equal(report.api, api)
-    assert.equal(report.build, build, 'Functional capture build mismatch')
-    assert.equal(report.stage, 'complete')
-    assert.ok(report.adapter && !/software|llvmpipe|swiftshader/i.test(report.adapter))
-    const shots = report.frames.filter(
-      (f) =>
-        /^[BDE]/.test(f.shot) &&
-        (f.width ?? report.width) === screen.still[0] &&
-        (f.height ?? report.height) === screen.still[1],
-    )
-    const counts: Record<string, number> = {
-      Bfront: 3,
-      Brear: 3,
-      Dgap: 1,
-      Dlamp: 2,
-      Dtire: 1,
-      Dhinge: 1,
-      Dseat: 1,
-      Ddial: 1,
-      Edriver: 1,
-      Eglass: 1,
-      Eacross: 1,
-      Edoor: 3,
-    }
-    const seen = new Set<string>()
-    for (const f of shots) {
-      assert.ok(f.name && /^[\w.-]+$/.test(f.name) && !seen.has(f.name), 'Invalid capture name')
-      seen.add(f.name)
-      const bytes = read(api + '/' + f.name + '.png')
-      assert.equal(bytes.readUInt32BE(0), 0x89504e47)
-      assert.equal(bytes.readUInt32BE(16), screen.still[0])
-      assert.equal(bytes.readUInt32BE(20), screen.still[1])
-      if (Object.hasOwn(counts, f.shot)) counts[f.shot]--
-    }
-    for (const [shot, n] of Object.entries(counts)) assert.ok(n <= 0, 'Missing 4K ' + api + ' ' + shot)
-  }
-  return links
+  return { prepare: digest(bytes), ...verifyCaptures(root, build) }
 }
 export function intervals(record: Sequence, levels: readonly number[]) {
   const { warmup, frames, timestamps } = record
