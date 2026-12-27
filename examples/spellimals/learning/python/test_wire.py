@@ -12,8 +12,8 @@ import grpc
 from task import SLOTS, Task
 from transport import Session, host, pb, session, valid_point
 
-SEEDS = dict(A=47341, B=47341, C=102, D=47341)
-CHOICES = dict(A=[8, 2, 0, 1], B=[0, 2, 0, 2], C=[14, 0, 14, 0], D=[8, 2, 0, 8])
+SEEDS = dict(A=47341, B=102, C=110000, D=110001)
+CHOICES = dict(A=[8, 2, 0, 1], B=[14, 0, 14, 0])
 CHECK = TestCase()
 
 
@@ -30,7 +30,7 @@ def delivery_faults(game, request, batch, initial):
         if field == "order":
             altered.rows.reverse()
         else:
-            altered.rows[0].actions[0] = 0
+            altered.rows[0].actions[0] ^= 1
         rejected(game.stub.StepBatch, altered, "training.conflict")
 
     # Corrupt the return path without sending another mutation. The client must
@@ -76,12 +76,15 @@ def run(task, file, workers):
         CHECK.assertEqual(error.exception.details(), "training.spec")
         with session(address, task) as game:
             game.reset(SEEDS)
+            points = {(s, 0): game.points[s] for s in SLOTS}
             initial = dict(game.points)
             for i in range(4):
                 order = "DBAC" if workers else "ABCD"
-                game.submit({s: [CHOICES[s][i]] for s in order})
+                game.submit({s: [CHOICES[s][i] if s in CHOICES else
+                                 list(game.points[s].mask).index(True)] for s in order})
                 req = game.pending[0]
                 batch = game.receive()
+                points.update({(s, i + 1): game.points[s] for s in SLOTS})
                 if i == 0 and workers:
                     CHECK.assertEqual(game.wire.stats["GetResult"], 1)
                     CHECK.assertEqual(game.wire.stats["StepBatch"], 1)
@@ -89,8 +92,8 @@ def run(task, file, workers):
                     delivery_faults(game, req, batch, initial)
                     old = req.rows[0]
                     earliest = req
-            CHECK.assertEqual(game.points["C"].ticks, 636)
-            CHECK.assertEqual(game.points["C"].observation[7], 1)
+            CHECK.assertEqual(game.points["B"].ticks, 636)
+            CHECK.assertEqual(game.points["B"].observation[7], 1)
             if workers:
                 # Old generation, then request eviction. Neither causes another step.
                 for request in range(6, 20):
@@ -102,6 +105,11 @@ def run(task, file, workers):
                 rejected(game.stub.StepBatch, earliest, "training.expired")
     rows = [json.loads(line) for line in file.read_text().splitlines()]
     CHECK.assertEqual(len(rows), 20)
+    for row in rows:
+        point = points[row["slot"], row["token"]["decision"]]
+        CHECK.assertEqual(row["event"]["point"], dict(
+            observation=list(point.observation), mask=list(point.mask), reason=point.reason,
+            ticks=point.ticks, atUs=point.at_us, reward=point.reward))
     if workers:
         threads = {r["threadId"] for r in rows}
         CHECK.assertEqual(len(threads), 2)
