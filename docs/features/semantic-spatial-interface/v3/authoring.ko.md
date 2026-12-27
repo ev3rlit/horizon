@@ -147,7 +147,7 @@ assert.deepEqual(batched, inOrder)
 
 ## 편집의 원본과 적용
 
-[PanelComposer](../../../../packages/editor/src/ui/PanelComposer.tsx)의 팔레트와 트리, [속성 편집](../../../../packages/editor/src/ui/ComposerProperties.tsx), [바인딩 편집](../../../../packages/editor/src/ui/BindingEditor.tsx), [프로젝트 캔버스](../../../../packages/editor/src/ui/ProjectCanvas.tsx)를 조합해 위젯 편집 작업 공간을 만든다. 사용자가 인스펙터를 빼고 다른 도구를 끼운 뒤 자기 캔버스로 저장할 수 있어야 한다.
+AI가 [패널 공개 API](../../../../packages/editor/PANELS.ko.md#일반-패널-선언과-공유)로 도구를 정의한다. 사용자는 기존 캔버스에서 완성된 패널을 배치하고 [연결 편집기](../../../../packages/editor/src/ui/BindingEditor.tsx)로 선택 대상을 연결한다. 인스펙터를 교체한 작업 공간은 자기 캔버스로 저장할 수 있다. 아래는 위젯 자체를 편집하는 도구의 설계안이다.
 
 1. **선택.** 캔버스에서 채움을 누르면 트리의 지역 키와 출처를 강조한다. 원본 위젯 → 배치한 인스턴스 → 현재 연결 → 표시한 값까지 이동한다. 확대하면 하위 구성과 바인딩을 드러낸다. 배치용 사각형을 옮기는 동작과 내부 자식을 옮기는 동작은 별개다.
 2. **편집 대상 지정.** ‘정의 편집’은 연결된 초안 전체에, ‘이 배치만’은 해당 인스턴스에 적용한다. ‘파생’은 원본 버전과 변경을 남긴다. ‘독립 사본’은 의존성을 명시해 새 ID로 저장한다. 공유 원본을 바꿀 때 영향을 받는 사용처와 덮어쓴 속성을 먼저 보여 준다.

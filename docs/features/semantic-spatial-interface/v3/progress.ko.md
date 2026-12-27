@@ -31,6 +31,14 @@
 
 Boreal Reach에서 **배치 열기**로 [검증에 사용한 배치](evidence/inspector/inspector.editor.json)를 열 수 있다. 배치에는 월드 수치가 포함되지 않는다. 초기 월드에서는 두 첨탑이 모두 470 m이며, 스크린샷은 편집 후의 값이다. 화면은 Chrome 159의 소프트웨어 WebGL 2에서 확인했다.
 
+### 일반 패널
+
+AI는 [공개 API](../../../../packages/editor/PANELS.ko.md#일반-패널-선언과-공유)의 `definePanel`로 패널을 만들고 `derivePanel`로 다음 판본을 만든다. `registerProjectTools`로 프로젝트에 등록하거나 `exportKit`으로 공유 파일을 만든다. 사용자는 **도구**에서 완성된 판본을 골라 기존 캔버스에 놓는다. 인스턴스별 설정과 대상 연결은 패널 원본을 바꾸지 않는다.
+
+- [선언 시험](../../../../packages/editor/tests/public-panel.test.ts)은 공개 API로 만든 패널의 합성, 등록, 공유와 복원을 검사한다.
+- `npm --prefix packages/editor run test:composer`는 [중첩 패널의 실행과 배치 복원](../../../../packages/editor/tests/panels/composer.mjs)을, `npm --prefix packages/editor run test:authoring-responsive`는 [화면 폭에 따른 도구 목록과 판본 선택](../../../../packages/editor/tests/panels/responsive.mjs)을 검사한다.
+- Electron 개발 빌드에서 [파일 충돌 시험](../../../../packages/editor/tests/panels/conflicts.mjs)과 [재시작 시험](../../../../packages/editor/tests/panels/acceptance.mjs)을 실행했다. 읽기 전용이거나 외부에서 바뀐 파일은 덮어쓰지 않았다. 두 프로젝트와 세 프로필로 앱을 다섯 번 열어 기존 배치와 두 판본을 확인했다. 그래픽은 Apple GPU의 WebGPU를 사용했다.
+
 ## 공개 경계와 구현
 
 | 범위 | 새로 연결한 경로 | 보존한 경계 |

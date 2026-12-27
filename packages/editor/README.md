@@ -51,7 +51,7 @@ Declarative programming and functional composition guide every design decision. 
 
 처음 설치할 때 Node.js 24와 npm을 준비하고 저장소 루트에서 `npm ci`를 실행한다. 실제 창을 표시할 수 있는 데스크톱과 WebGPU 또는 WebGL 2가 필요하다. 아래 명령은 모두 저장소 루트 기준이다.
 
-직접 만든 게임 패널을 여러 프로젝트에 쓰려면 [체력 실험실 실습](AUTHORING.ko.md)을 따라 한다. **캔버스 → Gameplay**에서 엔티티와 규칙을 만들고 **도구 → 새 패널 만들기**에서 편집기와 실행 버튼을 구성한다. [완성된 공유 파일](examples/vitals.library.yaml)로 다른 프로젝트에서 바로 시작할 수도 있다.
+[체력 실험실 실습](AUTHORING.ko.md)에서 [완성된 공유 파일](examples/vitals.library.yaml)을 불러와 두 패널을 각각 다른 엔티티에 연결하고, 사용 중인 캔버스를 저장해 다시 연다.
 
 ### 실행 중인 여러 월드 관찰하기
 
@@ -178,13 +178,15 @@ npm --prefix packages/editor run dev
 
 ## 게임 패널과 캔버스
 
+AI는 [공개 API](PANELS.ko.md#일반-패널-선언과-공유)로 패널을 만들고 프로젝트에 등록하거나 공유 파일로 전달한다. 공유 파일은 **캔버스 → 패널 공유 → 공유 파일 가져오기**에서 연결한다. **도구**에서 완성된 패널을 선택하면 다른 캔버스 객체처럼 이동·복제·도킹할 수 있다.
+
 [공개 API로 확장한 인스펙터](PANELS.ko.md#구조물-인스펙터-확장)는 **도구**에서 선택해 현재 캔버스에 놓는다. 기본판과 사용자판 모두 구조물 수치를 편집하고 대상을 고정할 수 있다.
 
 React로 만든 프로젝트 전용 도구를 **도구 추가** 메뉴에 등록하거나 프로젝트에 공간 캔버스를 넣으려면 [프로젝트 도구 등록](PANELS.ko.md#프로젝트-도구-등록)을 참고한다. [UI Demo](../../examples/uidemo/README.md)는 화면과 컴포넌트 예시, 디자인 설정을 같은 캔버스 위에 배치한다.
 
-**캔버스 → Gameplay**로 게임 계층·뷰포트·엔티티 속성·규칙 편집기·실행 인스펙터·콘솔·문제를 함께 연다. **도구 → 새 패널 만들기**에서 숫자 입력, 진행 막대와 이벤트 버튼 등을 연결할 수 있다. **내 캔버스로 저장**은 현재 탭을 재사용하는 선언을 만든다. **패널 공유**에서 패널 또는 캔버스와 의존성을 묶어 내보내고 다른 프로젝트에서 대상을 재지정한다.
+**캔버스 → Gameplay**로 게임 계층·뷰포트·엔티티 속성·규칙 편집기·실행 인스펙터·콘솔·문제를 함께 연다. **내 캔버스로 저장**은 현재 탭을 재사용하는 선언을 만든다. **패널 공유**에서 패널 또는 캔버스와 의존성을 묶어 내보내고 다른 프로젝트에서 대상을 재지정한다.
 
-[구현 경계와 확장 절차](PANELS.ko.md)에서 선언, 실행과 저장의 담당 모듈을 확인할 수 있다. [실습 안내](AUTHORING.ko.md)에 두 프로젝트 생성법과 [공유 예제](examples/vitals.library.yaml), 실패한 저장의 복구 방법이 있다. 프로젝트 폴더에는 패널과 캔버스 버전·월드별 연결을 `everlight.authoring.json`으로 별도 저장한다. 이 파일은 패널이나 캔버스 저장 또는 공유 등록이 성공하면 갱신된다. 재생 중 상태는 포함되지 않는다.
+[구현 경계와 확장 절차](PANELS.ko.md)에서 선언, 실행과 저장의 담당 모듈을 확인할 수 있다. [실습 안내](AUTHORING.ko.md)에 두 프로젝트 생성법과 [공유 예제](examples/vitals.library.yaml), 실패한 저장의 복구 방법이 있다. 프로젝트 폴더에는 패널과 캔버스 버전·월드별 연결을 `everlight.authoring.json`으로 별도 저장한다. 이 파일은 캔버스 저장이나 공유 등록이 성공하면 갱신된다. 재생 중 상태는 포함되지 않는다.
 
 ## 검사와 증거
 
@@ -219,6 +221,7 @@ npm --prefix packages/editor run test:project-launcher
 
 ```sh
 export PANELS_EVIDENCE=1
+npm --prefix packages/editor run test:composer
 npm --prefix packages/editor run test:library-browser
 npm --prefix packages/editor run test:panel-settings
 npm --prefix packages/editor run test:authoring-responsive

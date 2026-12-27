@@ -72,7 +72,7 @@ Everlight의 디자인은 **정밀하게 편집할 때와 빠르게 판단할 �
 
 ## 화면에서 직접 제작하는 과정
 
-아래는 **제안하는 편집 동작**이다. 지금 쓸 수 있는 두 출발점은 [새 패널 만들기](../../../../packages/editor/AUTHORING.ko.md#새-패널-만들기)와 [게임 UI의 선언 편집](../../../../packages/editor/src/ui/Play.tsx)이다.
+아래는 **제안하는 편집 동작**이다. 지금 쓸 수 있는 두 출발점은 [패널 공개 API](../../../../packages/editor/PANELS.ko.md#일반-패널-선언과-공유)와 [UI 선언 편집](../../../../packages/editor/src/ui/Play.tsx)이다.
 
 1. **만들기.** 기본 파운데이션의 상태 표시를 가져온다. 구성을 펼쳐 필요한 표시와 입력만 남기거나 자기 컴포넌트로 교체한다. 제작기는 부품의 출처와 공개된 편집 범위를 보여 준다.
 2. **연결하기.** 외부에 공개할 `title`, `amount`, `inspect`를 지정한다. 현재값과 최대값을 같은 차량에서 가져와 단위·범위를 검사한다. 데이터 없이도 샘플 75/100, 0/100, 값 없음으로 그려 본다.
@@ -117,7 +117,7 @@ Everlight의 디자인은 **정밀하게 편집할 때와 빠르게 판단할 �
 | --- | --- | --- |
 | [에디터 진입점](../../../../packages/editor/src/main.tsx) · [UI Demo](../../../../examples/uidemo/main.tsx) | 실제 React DOM, 웹 빌드와 CSS, 기존 컴포넌트 | 호스트가 공개하는 값·행동, CSS 원본과 배치별 재정의 연결 |
 | [화면 트리](../../../../packages/engine/src/ui/schema.ts) · [Screen](../../../../packages/engine/src/ui/index.ts) · [레이아웃](../../../../packages/engine/src/ui/layout.ts) | 기존 여섯 노드, 값 연결, 측정·배치, 입력 회귀 | 임의 자식 합성, 슬롯, 크기 제약, 클리핑, 입력 취소와 접근성 정보 |
-| [패널 제작기](../../../../packages/editor/src/panels/composer.ts) · [컨트롤](../../../../packages/editor/src/panels/controls.ts) · [인스펙터](../../../../packages/engine/src/inspection/index.ts) | 행 추가·교체·삭제, 원본 경로, 필드 검사, 초안 이력 | 같은 편집을 공통 위젯에 적용하고 게임·월드 표시와 대조 |
+| [패널 컴파일러](../../../../packages/editor/src/panels/composer.ts) · [컨트롤](../../../../packages/editor/src/panels/controls.ts) · [인스펙터](../../../../packages/engine/src/inspection/index.ts) | 행 추가·교체·삭제, 원본 경로, 필드 검사, 변경 이력 | 같은 편집을 공통 위젯에 적용하고 게임·월드 표시와 대조 |
 | [공유 라이브러리](../../../../packages/editor/src/panels/library.ts) · [캔버스 구성](../../../../packages/editor/src/panels/recipes.ts) · [프로젝트 도구](../../../../packages/editor/src/project.ts) | 의존성 검사, 버전, 재연결, 분할·도킹, 호스트 등록 | 위젯 자산 참조와 인스턴스 재정의. 기존 도구도 같은 공개 API로 등록 |
 | [원본 읽기·쓰기](../../../../packages/engine/src/authoring.ts) · [합성 변경 이력](../../../../packages/engine/src/composition/overrides.ts) · [연산 계획](../../../../packages/engine/src/operation/index.ts) | JSON·YAML 진단, 순서와 출처, 지원하는 목록 연산·세션 | 위젯의 작성 위치와 안정 키 대응, 반복 항목의 키 유지, 미지원 경로 진단 |
 | [Context](../../../../packages/engine/src/context/index.ts) · [화면 표현](../../../../packages/engine/src/ui/presentation.ts) · [메시지](../../../../packages/engine/src/ui/messages.ts) | 언어·방향·글꼴·테마, 변경 묶음, 텍스트 측정 | 상태별 디자인 토큰과 변형, 잘림·대체 글꼴·입력기 시험 |
