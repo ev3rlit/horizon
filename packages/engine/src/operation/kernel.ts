@@ -7,6 +7,7 @@ import {
 } from '../composition/record-language.js'
 import { isNode, lower } from '../composition/record-tree.js'
 import { port, type Ports } from '../composition/record-plan.js'
+import { checkTree } from '../declarations.js'
 import { EngineFault, issue } from '../result.js'
 
 /** Accept a computed value, a literal, or an array of independently computed elements. */
@@ -39,14 +40,21 @@ const scalar = new Set([
   'gameTime',
   'gameTick',
 ])
-export function expression(value: unknown): Value {
-  if (Array.isArray(value)) return op('array', ...value.map(expression))
+function expression(value: unknown): Value {
+  if (Array.isArray(value)) return { op: 'array', args: value.map(expression) }
   if (value && typeof value === 'object' && !isNode(value)) {
     if ('kind' in value && typeof value.kind === 'string' && scalar.has(value.kind))
       return lower(value as Operand)
     return { fields: Object.fromEntries(Object.entries(value).map(([k, v]) => [k, expression(v)])) }
   }
   return lower(value as Operand)
+}
+
+// Lowering a profile reads its entries, before compile() checks the finished
+// document. Use the same data rules here so a getter or cycle cannot run first.
+function argument(value: unknown) {
+  if (value && typeof value === 'object' && !isNode(value)) checkTree(value)
+  return expression(value)
 }
 
 /** A group of typed query ports with stable names and positional arguments. */
@@ -63,7 +71,7 @@ export function kernel(prefix: string) {
         return result
       }),
     )
-    return (...args) => op<R>(id, ...args.map(expression))
+    return (...args) => op<R>(id, ...args.map(argument))
   }
   return { define, ports }
 }
