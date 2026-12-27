@@ -1,0 +1,1067 @@
+{
+  "input": "33dfbfadd0bfd5be14bee1c2b1e5e625bc0c33d7db1ff9fc8e4c1088d25e602b",
+  "clocks": {
+    "webgpu-default": {
+      "samples": {
+        "base-1": 120,
+        "base-2": 120,
+        "half-1": 120,
+        "half-2": 120
+      },
+      "qualified": true
+    },
+    "webgl2-default": {
+      "samples": {
+        "half-1": 8
+      },
+      "qualified": false
+    },
+    "webgl2-commands": {
+      "samples": {
+        "base-1": 5,
+        "base-2": 1,
+        "half-1": 13,
+        "half-2": 13
+      },
+      "qualified": false
+    }
+  },
+  "light": "8681f9830b220d34ff805df0de6b2e5797b7e89032d7267ddc18def5bb524589",
+  "rates": [
+    {
+      "id": "cloud.shadow",
+      "count": 32,
+      "interval": 8,
+      "maxAge": 8,
+      "first": 151,
+      "pass": true
+    },
+    {
+      "id": "atmosphere.sky",
+      "count": 32,
+      "interval": 8,
+      "maxAge": 8,
+      "first": 153,
+      "pass": true
+    },
+    {
+      "id": "cloud.dome",
+      "count": 32,
+      "interval": 8,
+      "maxAge": 9,
+      "first": 155,
+      "pass": true
+    },
+    {
+      "id": "lighting.environment",
+      "count": 8,
+      "interval": 30,
+      "maxAge": 29,
+      "first": 155,
+      "pass": true
+    }
+  ],
+  "summary": {
+    "webgpu-720-native-baseline": {
+      "id": "19f8cbb2-769c-47f6-b15f-5327f7a01e0c",
+      "hash": "0f4jkpty9cv2g93mw4bnx3",
+      "count": 33405,
+      "contacts": 27346,
+      "max": 0.00004414873659075447,
+      "deviation": 7.49312200298206,
+      "reveal": 0,
+      "edge": 0,
+      "timing": {
+        "valid": 1200,
+        "peak": 110865142,
+        "gpu95": 14.740273,
+        "gpu50": 11.902111,
+        "prepare95": 2.464999996125698,
+        "submit95": 2.25,
+        "idle95": 19.21500000357628,
+        "idle50": 15.820000000298023,
+        "request95": 20.65999999642372,
+        "request50": 17.115000002086163,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgpu-720-native-bounds": {
+      "id": "a9c5988c-10a9-4fb3-8662-ed2cea159243",
+      "hash": "062uje93sk41ngu4gyyzxf",
+      "count": 33405,
+      "contacts": 27346,
+      "max": 0.00004414873659075447,
+      "deviation": 7.49312200298206,
+      "reveal": 0,
+      "edge": 0,
+      "timing": {
+        "valid": 1200,
+        "peak": 110998262,
+        "gpu95": 12.780221,
+        "gpu50": 9.970056,
+        "prepare95": 2.344999998807907,
+        "submit95": 2.100000001490116,
+        "idle95": 16.390000000596046,
+        "idle50": 13.424999997019768,
+        "request95": 18.354999996721745,
+        "request50": 15.015000000596046,
+        "upload95": 32904
+      },
+      "orders": [
+        {
+          "idle50": 0.9724113222527287,
+          "idle95": 1.0177133654451709,
+          "pass": false
+        },
+        {
+          "idle50": 0.998149518984919,
+          "idle95": 1.041349653170519,
+          "pass": false
+        }
+      ],
+      "decision": {
+        "reduction": 0.132972571132163,
+        "enough": true,
+        "image": true,
+        "paired": false,
+        "pass": false
+      }
+    },
+    "webgpu-720-native-weather": {
+      "id": "75c3b6dd-5338-4768-a7d0-b3308a632575",
+      "hash": "1x0fduuo1dh27c0vfc3a5m",
+      "count": 33405,
+      "contacts": 27346,
+      "max": 0.00004414873659075447,
+      "deviation": 7.49312200298206,
+      "reveal": 0,
+      "edge": 0,
+      "timing": {
+        "valid": 1200,
+        "peak": 122008310,
+        "gpu95": 12.14473,
+        "gpu50": 9.137487,
+        "prepare95": 2.5099999979138374,
+        "submit95": 2.0399999991059303,
+        "idle95": 15.604999996721745,
+        "idle50": 12.475000001490116,
+        "request95": 17.549999997019768,
+        "request50": 13.935000002384186,
+        "upload95": 32904
+      },
+      "orders": [
+        {
+          "idle50": 0.9262962964949785,
+          "idle95": 1.0345637579153992,
+          "pass": true
+        },
+        {
+          "idle50": 0.9283858995569896,
+          "idle95": 1.032930107160434,
+          "pass": true
+        }
+      ],
+      "decision": {
+        "reduction": 0.17608513763618905,
+        "enough": true,
+        "image": true,
+        "paired": true,
+        "pass": true
+      }
+    },
+    "webgpu-720-spatial-baseline": {
+      "id": "7f004cc6-7df7-454b-a9e5-6c1b03aefdad",
+      "hash": "0f4jkpty9cv2g93mw4bnx3",
+      "count": 33387,
+      "contacts": 27219,
+      "max": 0.00007717207687041316,
+      "deviation": 7.404870957709922,
+      "reveal": 32.335799999999836,
+      "edge": 735.4920999999999,
+      "timing": {
+        "valid": 1200,
+        "peak": 72659062,
+        "gpu95": 10.932377,
+        "gpu50": 7.905883,
+        "prepare95": 2.439999997615814,
+        "submit95": 2.230000004172325,
+        "idle95": 15.265000000596046,
+        "idle50": 11.899999998509884,
+        "request95": 16.855000004172325,
+        "request50": 13.100000001490116,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgpu-720-spatial-bounds": {
+      "id": "c3299ad9-90db-4db7-afcd-1c13d10ef3cd",
+      "hash": "062uje93sk41ngu4gyyzxf",
+      "count": 33387,
+      "contacts": 27219,
+      "max": 0.00007717207687041316,
+      "deviation": 7.404870957709922,
+      "reveal": 32.335799999999836,
+      "edge": 735.4920999999999,
+      "timing": {
+        "valid": 1200,
+        "peak": 72792182,
+        "gpu95": 13.293715,
+        "gpu50": 9.606895,
+        "prepare95": 2.3549999967217445,
+        "submit95": 2.1049999967217445,
+        "idle95": 17.03999999910593,
+        "idle50": 13.134999997913837,
+        "request95": 18.735000006854534,
+        "request50": 14.425000004470348,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": {
+        "reduction": -0.2159949295564907,
+        "enough": false,
+        "image": true,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgpu-720-spatial-weather": {
+      "id": "3fc33ad7-1989-4190-ad3c-cad1946967dd",
+      "hash": "1x0fduuo1dh27c0vfc3a5m",
+      "count": 33387,
+      "contacts": 27219,
+      "max": 0.00007717207687041316,
+      "deviation": 7.404870957709922,
+      "reveal": 32.335799999999836,
+      "edge": 735.4920999999999,
+      "timing": {
+        "valid": 1200,
+        "peak": 83802230,
+        "gpu95": 12.995679,
+        "gpu50": 8.662032,
+        "prepare95": 2.510000005364418,
+        "submit95": 2.060000002384186,
+        "idle95": 16.355000004172325,
+        "idle50": 11.904999993741512,
+        "request95": 18.214999996125698,
+        "request50": 13.174999997019768,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": {
+        "reduction": -0.18873315473844343,
+        "enough": false,
+        "image": true,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgpu-720-temporal-baseline": {
+      "id": "5817deeb-7695-432e-b742-15a7fa295e15",
+      "hash": "170jfmvoz4j1atsr2c7v1p",
+      "count": 33194,
+      "contacts": 27236,
+      "max": 0.00008178094489719179,
+      "deviation": 7.020083887347863,
+      "reveal": 163.33579999999984,
+      "edge": 851.1389500000002,
+      "timing": {
+        "valid": 1200,
+        "peak": 102150262,
+        "gpu95": 11.53395,
+        "gpu50": 8.902945,
+        "prepare95": 2.4849999994039536,
+        "submit95": 2.3250000029802322,
+        "idle95": 16.310000002384186,
+        "idle50": 12.900000005960464,
+        "request95": 18.064999997615814,
+        "request50": 14.08500000089407,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgpu-720-temporal-surface": {
+      "id": "a39a0d49-8e41-4d37-b4fd-fb66a388d46a",
+      "hash": "0ze24xl88fs0vmosktmrvc",
+      "count": 33194,
+      "contacts": 27236,
+      "max": 0.00008178094489719179,
+      "deviation": 7.073535652442986,
+      "reveal": 120.5616,
+      "edge": 641.0276000000001,
+      "timing": {
+        "valid": 1200,
+        "peak": 102150262,
+        "gpu95": 12.593392,
+        "gpu50": 9.192985,
+        "prepare95": 2.614999994635582,
+        "submit95": 2.1950000002980232,
+        "idle95": 16.25499999523163,
+        "idle50": 12.609999999403954,
+        "request95": 18.234999999403954,
+        "request50": 14.064999997615814,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": {
+        "reduction": -0.09185422166733859,
+        "enough": false,
+        "image": false,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgpu-720-temporal-bounds": {
+      "id": "61274cab-349d-4bce-a87f-20f887400b0d",
+      "hash": "0s9vcwaojvq1qh2i91gjho",
+      "count": 33194,
+      "contacts": 27236,
+      "max": 0.00008178094489719179,
+      "deviation": 7.020083887347863,
+      "reveal": 163.33579999999984,
+      "edge": 851.1389500000002,
+      "timing": {
+        "valid": 1200,
+        "peak": 102283382,
+        "gpu95": 13.38363,
+        "gpu50": 10.145512,
+        "prepare95": 2.3849999979138374,
+        "submit95": 2.185000002384186,
+        "idle95": 17.059999994933605,
+        "idle50": 13.640000000596046,
+        "request95": 19.055000007152557,
+        "request50": 14.969999998807907,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": {
+        "reduction": -0.16036830400686664,
+        "enough": false,
+        "image": true,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgpu-720-taa-baseline": {
+      "id": "b63d5463-6f96-48aa-846f-dbf11e259fa0",
+      "hash": "170jfmvoz4j1atsr2c7v1p",
+      "count": 33445,
+      "contacts": 27328,
+      "max": 0.000052948095887961344,
+      "deviation": 6.89160285208082,
+      "reveal": 92.71000000000026,
+      "edge": 631.9816000000001,
+      "timing": {
+        "valid": 1200,
+        "peak": 140356342,
+        "gpu95": 16.358791,
+        "gpu50": 13.282921,
+        "prepare95": 2.475000001490116,
+        "submit95": 2.3049999997019768,
+        "idle95": 20.469999998807907,
+        "idle50": 17.360000006854534,
+        "request95": 22.234999999403954,
+        "request50": 18.509999997913837,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgpu-720-taa-surface": {
+      "id": "8382bed2-1629-4702-a2b1-7755586015d4",
+      "hash": "0ze24xl88fs0vmosktmrvc",
+      "count": 33445,
+      "contacts": 27328,
+      "max": 0.000052948095887961344,
+      "deviation": 6.9627577641679235,
+      "reveal": 80.97759999999994,
+      "edge": 516.894,
+      "timing": {
+        "valid": 1200,
+        "peak": 140356342,
+        "gpu95": 11.884487,
+        "gpu50": 10.869293,
+        "prepare95": 2.649999998509884,
+        "submit95": 2.2150000035762787,
+        "idle95": 15.505000002682209,
+        "idle50": 14.320000000298023,
+        "request95": 17.734999999403954,
+        "request50": 15.804999999701977,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": {
+        "reduction": 0.27351067691982867,
+        "enough": true,
+        "image": false,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgpu-720-taa-boundedTaa": {
+      "id": "80879386-cd2f-4863-969d-de486363ce41",
+      "hash": "0s9vcwaojvq1qh2i91gjho",
+      "count": 33445,
+      "contacts": 27328,
+      "max": 0.000052948095887961344,
+      "deviation": 6.89160285208082,
+      "reveal": 92.71000000000026,
+      "edge": 631.9816000000001,
+      "timing": {
+        "valid": 1200,
+        "peak": 140489462,
+        "gpu95": 12.853556,
+        "gpu50": 10.251427,
+        "prepare95": 2.3599999994039536,
+        "submit95": 2.149999998509884,
+        "idle95": 16.80000000447035,
+        "idle50": 13.895000003278255,
+        "request95": 18.650000005960464,
+        "request50": 15.5,
+        "upload95": 32904
+      },
+      "orders": [
+        {
+          "idle50": 0.95517241389587,
+          "idle95": 1.0391844537798334,
+          "pass": false
+        },
+        {
+          "idle50": 0.9571577846111173,
+          "idle95": 1.0782068062961252,
+          "pass": false
+        }
+      ],
+      "decision": {
+        "reduction": 0.21427225275999928,
+        "enough": true,
+        "image": true,
+        "paired": false,
+        "pass": false
+      }
+    },
+    "webgpu-1080-native-baseline": {
+      "id": "aefdf308-18ba-4258-8a88-aec6607ba2c9",
+      "hash": "0f4jkpty9cv2g93mw4bnx3",
+      "count": 33492,
+      "contacts": 27301,
+      "max": 0.00003524745186234135,
+      "deviation": 7.512307133091226,
+      "reveal": 0,
+      "edge": 0,
+      "timing": {
+        "valid": 1200,
+        "peak": 210703222,
+        "gpu95": 19.34883,
+        "gpu50": 18.205722,
+        "prepare95": 2.350000001490116,
+        "submit95": 1.9900000020861626,
+        "idle95": 22.740000002086163,
+        "idle50": 21.564999997615814,
+        "request95": 24.859999999403954,
+        "request50": 23.00500000268221,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgpu-1080-native-bounds": {
+      "id": "697c6df7-2391-4619-b526-caed57820368",
+      "hash": "062uje93sk41ngu4gyyzxf",
+      "count": 33492,
+      "contacts": 27301,
+      "max": 0.00003524745186234135,
+      "deviation": 7.512307133091226,
+      "reveal": 0,
+      "edge": 0,
+      "timing": {
+        "valid": 1200,
+        "peak": 210836342,
+        "gpu95": 16.338125,
+        "gpu50": 15.04777,
+        "prepare95": 2.364999994635582,
+        "submit95": 2.114999994635582,
+        "idle95": 19.985000006854534,
+        "idle50": 18.59000000357628,
+        "request95": 22.114999994635582,
+        "request50": 20.094999998807907,
+        "upload95": 32904
+      },
+      "orders": [
+        {
+          "idle50": 0.8639094269770375,
+          "idle95": 0.861255411019234,
+          "pass": true
+        },
+        {
+          "idle50": 0.8685793612376395,
+          "idle95": 0.8789079700620108,
+          "pass": true
+        }
+      ],
+      "decision": {
+        "reduction": 0.15560139812071316,
+        "enough": true,
+        "image": true,
+        "paired": true,
+        "pass": true
+      }
+    },
+    "webgpu-1080-spatial-baseline": {
+      "id": "f3af00ad-51e3-400a-a5c4-321617a96719",
+      "hash": "0f4jkpty9cv2g93mw4bnx3",
+      "count": 33405,
+      "contacts": 27346,
+      "max": 0.00004414873659075447,
+      "deviation": 7.406289391205105,
+      "reveal": 19.705999999999904,
+      "edge": 555.3151999999998,
+      "timing": {
+        "valid": 1200,
+        "peak": 124689142,
+        "gpu95": 11.878069,
+        "gpu50": 10.235261,
+        "prepare95": 2.355000004172325,
+        "submit95": 1.9299999997019768,
+        "idle95": 15.594999998807907,
+        "idle50": 13.42000000178814,
+        "request95": 17.11999999731779,
+        "request50": 15.084999993443489,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgpu-1080-spatial-bounds": {
+      "id": "87f5849a-be6c-48ee-b225-5010f7372b9a",
+      "hash": "062uje93sk41ngu4gyyzxf",
+      "count": 33405,
+      "contacts": 27346,
+      "max": 0.00004414873659075447,
+      "deviation": 7.406289391205105,
+      "reveal": 19.705999999999904,
+      "edge": 555.3151999999998,
+      "timing": {
+        "valid": 1200,
+        "peak": 124822262,
+        "gpu95": 12.670847,
+        "gpu50": 10.005639,
+        "prepare95": 2.399999998509884,
+        "submit95": 2.130000002682209,
+        "idle95": 16.575000002980232,
+        "idle50": 13.530000001192093,
+        "request95": 18.695000000298023,
+        "request50": 15.105000004172325,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": {
+        "reduction": -0.0667430034292611,
+        "enough": false,
+        "image": true,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgpu-1080-spatial-weather": {
+      "id": "7f990ead-8eb5-4463-b0a3-faa5de035501",
+      "hash": "1x0fduuo1dh27c0vfc3a5m",
+      "count": 33405,
+      "contacts": 27346,
+      "max": 0.00004414873659075447,
+      "deviation": 7.406289391205105,
+      "reveal": 19.705999999999904,
+      "edge": 555.3151999999998,
+      "timing": {
+        "valid": 1200,
+        "peak": 135832310,
+        "gpu95": 11.984444,
+        "gpu50": 9.145318,
+        "prepare95": 2.4650000035762787,
+        "submit95": 2.060000002384186,
+        "idle95": 15.484999999403954,
+        "idle50": 12.5,
+        "request95": 17.490000002086163,
+        "request50": 13.824999995529652,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": {
+        "reduction": -0.008955580237831606,
+        "enough": false,
+        "image": true,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgpu-1080-temporal-baseline": {
+      "id": "3cebd634-1dea-4f4b-a2ed-8069921ff4e0",
+      "hash": "170jfmvoz4j1atsr2c7v1p",
+      "count": 33430,
+      "contacts": 27331,
+      "max": 0.00005204818964421598,
+      "deviation": 7.018416857243992,
+      "reveal": 110.82400000000052,
+      "edge": 866.2928000000006,
+      "timing": {
+        "valid": 1200,
+        "peak": 191044342,
+        "gpu95": 12.556852,
+        "gpu50": 11.693612,
+        "prepare95": 2.339999996125698,
+        "submit95": 2.0099999979138374,
+        "idle95": 15.965000003576279,
+        "idle50": 15.030000001192093,
+        "request95": 17.969999998807907,
+        "request50": 16.649999998509884,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgpu-1080-temporal-surface": {
+      "id": "9b148a11-8532-4bab-a7d8-c551fd4767fb",
+      "hash": "0ze24xl88fs0vmosktmrvc",
+      "count": 33430,
+      "contacts": 27331,
+      "max": 0.00005204818964421598,
+      "deviation": 6.888542273717433,
+      "reveal": 89.27559999999994,
+      "edge": 676.8483999999999,
+      "timing": {
+        "valid": 1200,
+        "peak": 191044342,
+        "gpu95": 12.563932,
+        "gpu50": 11.719571,
+        "prepare95": 2.5099999979138374,
+        "submit95": 2.0750000029802322,
+        "idle95": 16.04500000178814,
+        "idle50": 15.075000002980232,
+        "request95": 18.155000001192093,
+        "request50": 16.615000002086163,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": {
+        "reduction": -0.000563835585543293,
+        "enough": false,
+        "image": false,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgpu-1080-temporal-bounds": {
+      "id": "59af3b97-b352-4fe9-b364-aba580653371",
+      "hash": "0s9vcwaojvq1qh2i91gjho",
+      "count": 33430,
+      "contacts": 27331,
+      "max": 0.00005204818964421598,
+      "deviation": 7.018416857243992,
+      "reveal": 110.82400000000052,
+      "edge": 866.2928000000006,
+      "timing": {
+        "valid": 1200,
+        "peak": 191177462,
+        "gpu95": 12.483808,
+        "gpu50": 10.829044,
+        "prepare95": 2.3549999967217445,
+        "submit95": 2.1649999991059303,
+        "idle95": 16.55000000447035,
+        "idle50": 14.399999998509884,
+        "request95": 18.399999998509884,
+        "request50": 16.05000000447035,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": {
+        "reduction": 0.005817063066443695,
+        "enough": false,
+        "image": true,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgpu-1080-taa-baseline": {
+      "id": "8d529bdd-5cf8-44ca-aaa1-dcafd3851514",
+      "hash": "170jfmvoz4j1atsr2c7v1p",
+      "count": 33521,
+      "contacts": 27326,
+      "max": 0.00003683848063706918,
+      "deviation": 6.854010191308894,
+      "reveal": 70.4974000000002,
+      "edge": 665.3234,
+      "timing": {
+        "valid": 1200,
+        "peak": 277058422,
+        "gpu95": 21.660086,
+        "gpu50": 20.38827,
+        "prepare95": 2.369999997317791,
+        "submit95": 2.0549999997019768,
+        "idle95": 25.13000000268221,
+        "idle50": 23.734999999403954,
+        "request95": 27.060000002384186,
+        "request50": 25.07499999552965,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgpu-1080-taa-surface": {
+      "id": "7b3eadec-e625-4e19-a727-15ac5afa60f3",
+      "hash": "0ze24xl88fs0vmosktmrvc",
+      "count": 33521,
+      "contacts": 27326,
+      "max": 0.00003683848063706918,
+      "deviation": 6.82590555464425,
+      "reveal": 63.13359999999966,
+      "edge": 544.8491000000001,
+      "timing": {
+        "valid": 1200,
+        "peak": 277058422,
+        "gpu95": 21.44184,
+        "gpu50": 20.464021,
+        "prepare95": 2.5,
+        "submit95": 2.0499999970197678,
+        "idle95": 25.015000000596046,
+        "idle50": 23.845000006258488,
+        "request95": 27.195000000298023,
+        "request50": 25.280000001192093,
+        "upload95": 32904
+      },
+      "orders": null,
+      "decision": {
+        "reduction": 0.0100759526070211,
+        "enough": false,
+        "image": true,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgpu-1080-taa-boundedTaa": {
+      "id": "bf79e62d-442a-4ded-b80f-bde8d0a5959d",
+      "hash": "1tu2m3w354c0ehwmbp1f4y",
+      "count": 33521,
+      "contacts": 27326,
+      "max": 0.00003683848063706918,
+      "deviation": 6.82590555464425,
+      "reveal": 63.13359999999966,
+      "edge": 544.8491000000001,
+      "timing": {
+        "valid": 1200,
+        "peak": 277191542,
+        "gpu95": 18.395468,
+        "gpu50": 17.353027,
+        "prepare95": 2.3900000005960464,
+        "submit95": 2.119999997317791,
+        "idle95": 22.04500000178814,
+        "idle50": 20.850000001490116,
+        "request95": 24.16499999910593,
+        "request50": 22.195000000298023,
+        "upload95": 32904
+      },
+      "orders": [
+        {
+          "idle50": 0.8809423641029811,
+          "idle95": 0.9007092200273329,
+          "pass": true
+        },
+        {
+          "idle50": 0.8810126582302358,
+          "idle95": 0.8879759521106876,
+          "pass": true
+        }
+      ],
+      "decision": {
+        "reduction": 0.1507204542031827,
+        "enough": true,
+        "image": true,
+        "paired": true,
+        "pass": true
+      }
+    },
+    "webgl2-720-native-baseline": {
+      "id": "7acf18de-510d-4d8d-81ff-d2eddc668134",
+      "hash": "2d27mk03eqa1hv3ej4rq3p",
+      "count": 33405,
+      "contacts": 27346,
+      "max": 0.00004414873659075447,
+      "deviation": 7.49312200298206,
+      "reveal": 0,
+      "edge": 0,
+      "timing": {
+        "valid": 0,
+        "peak": 110858982,
+        "prepare95": 2.4450000002980232,
+        "submit95": 2.309999994933605,
+        "idle95": 29.694999992847443,
+        "idle50": 27.75500000268221,
+        "request95": 31.679999999701977,
+        "request50": 29,
+        "upload95": 34048,
+        "gpu95": null
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgl2-720-native-bounds": {
+      "id": "ca104af3-f2f8-44d6-9ef7-d782b3b27f2b",
+      "hash": "1c27t4jaf1l1dywz9kyokp",
+      "count": 33405,
+      "contacts": 27346,
+      "max": 0.00004414873659075447,
+      "deviation": 7.49312200298206,
+      "reveal": 0,
+      "edge": 0,
+      "timing": null,
+      "orders": [
+        {
+          "idle50": 0.9946129287569204,
+          "idle95": 0.8871050384331272,
+          "pass": false
+        },
+        {
+          "idle50": 0.9854233225998724,
+          "idle95": 0.9447012499662912,
+          "pass": false
+        }
+      ],
+      "decision": {
+        "reduction": null,
+        "enough": null,
+        "image": true,
+        "paired": false,
+        "pass": false
+      }
+    },
+    "webgl2-720-native-weather": {
+      "id": "52b5d98c-04ee-470e-b2fa-d5768f67f6f1",
+      "hash": "2daqs6w7ee820gd88tvzsv",
+      "count": 33405,
+      "contacts": 27346,
+      "max": 0.00004414873659075447,
+      "deviation": 7.49312200298206,
+      "reveal": 0,
+      "edge": 0,
+      "timing": null,
+      "orders": [
+        {
+          "idle50": 0.9656206276480727,
+          "idle95": 0.8851691239534445,
+          "pass": false
+        },
+        {
+          "idle50": 0.9511420058012349,
+          "idle95": 0.8730644887872536,
+          "pass": false
+        }
+      ],
+      "decision": {
+        "reduction": null,
+        "enough": null,
+        "image": true,
+        "paired": false,
+        "pass": false
+      }
+    },
+    "webgl2-720-spatial-baseline": {
+      "id": "9d6f1ac5-12fa-4e1c-b717-30295183ac7e",
+      "hash": "2d27mk03eqa1hv3ej4rq3p",
+      "count": 33387,
+      "contacts": 27219,
+      "max": 0.00007717207687041316,
+      "deviation": 7.404870957709922,
+      "reveal": 32.335799999999836,
+      "edge": 735.4920999999999,
+      "timing": {
+        "valid": 0,
+        "peak": 72652902,
+        "prepare95": 2.4299999997019768,
+        "submit95": 2.260000005364418,
+        "idle95": 27.42000000178814,
+        "idle50": 23.234999999403954,
+        "request95": 27.66999999433756,
+        "request50": 24.99499999731779,
+        "upload95": 34048,
+        "gpu95": null
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgl2-720-spatial-bounds": {
+      "id": "4b1df57e-c4c2-409f-a268-5777e71093f8",
+      "hash": "1c27t4jaf1l1dywz9kyokp",
+      "count": 33387,
+      "contacts": 27219,
+      "max": 0.00007717207687041316,
+      "deviation": 7.404870957709922,
+      "reveal": 32.335799999999836,
+      "edge": 735.4920999999999,
+      "timing": null,
+      "orders": null,
+      "decision": {
+        "reduction": null,
+        "enough": null,
+        "image": true,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgl2-720-spatial-weather": {
+      "id": "642a5474-6aa5-487f-b54b-88cfb7673397",
+      "hash": "2daqs6w7ee820gd88tvzsv",
+      "count": 33387,
+      "contacts": 27219,
+      "max": 0.00007717207687041316,
+      "deviation": 7.404870957709922,
+      "reveal": 32.335799999999836,
+      "edge": 735.4920999999999,
+      "timing": null,
+      "orders": null,
+      "decision": {
+        "reduction": null,
+        "enough": null,
+        "image": true,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgl2-720-temporal-baseline": {
+      "id": "771f9bc3-37c9-4c7d-940b-bb5b730a5012",
+      "hash": "1lhv3zby86n146sj1h8qws",
+      "count": 33194,
+      "contacts": 27236,
+      "max": 0.00008178094489719179,
+      "deviation": 7.025664133435284,
+      "reveal": 163.27559999999994,
+      "edge": 846.6469,
+      "timing": {
+        "valid": 0,
+        "peak": 102144102,
+        "prepare95": 2.4749999940395355,
+        "submit95": 2.310000002384186,
+        "idle95": 28.225000001490116,
+        "idle50": 23.685000002384186,
+        "request95": 30.21000000089407,
+        "request50": 25.725000001490116,
+        "upload95": 34048,
+        "gpu95": null
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgl2-720-temporal-surface": {
+      "id": "1c9f3789-e474-4c4c-90a2-ad747dcdcec6",
+      "hash": "184zo6zj7vi0isggdplt6n",
+      "count": 33194,
+      "contacts": 27236,
+      "max": 0.00008178094489719179,
+      "deviation": 7.106311415190557,
+      "reveal": 120.5616,
+      "edge": 641.8259999999998,
+      "timing": null,
+      "orders": null,
+      "decision": {
+        "reduction": null,
+        "enough": null,
+        "image": false,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgl2-720-temporal-bounds": {
+      "id": "26df735d-86df-4f46-a6b9-455eae21d38d",
+      "hash": "1lj8kzvsjlt1ozabw3iwov",
+      "count": 33194,
+      "contacts": 27236,
+      "max": 0.00008178094489719179,
+      "deviation": 7.025664133435284,
+      "reveal": 163.27559999999994,
+      "edge": 846.6469,
+      "timing": null,
+      "orders": null,
+      "decision": {
+        "reduction": null,
+        "enough": null,
+        "image": true,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgl2-720-taa-baseline": {
+      "id": "a7fcce50-fe1b-45b5-bde0-04c9adbfc686",
+      "hash": "1lhv3zby86n146sj1h8qws",
+      "count": 33445,
+      "contacts": 27328,
+      "max": 0.000052948095887961344,
+      "deviation": 6.813874789830126,
+      "reveal": 92.71000000000026,
+      "edge": 631.9816000000001,
+      "timing": {
+        "valid": 0,
+        "peak": 140350182,
+        "prepare95": 2.440000005066395,
+        "submit95": 2.339999996125698,
+        "idle95": 32.57999999821186,
+        "idle50": 28.20500000566244,
+        "request95": 34.01500000059605,
+        "request50": 30.070000000298023,
+        "upload95": 34048,
+        "gpu95": null
+      },
+      "orders": null,
+      "decision": null
+    },
+    "webgl2-720-taa-surface": {
+      "id": "a197d6b5-0a23-4e0a-aa84-1e18ef429ed1",
+      "hash": "184zo6zj7vi0isggdplt6n",
+      "count": 33445,
+      "contacts": 27328,
+      "max": 0.000052948095887961344,
+      "deviation": 6.964696267028597,
+      "reveal": 80.44120000000021,
+      "edge": 515.0459999999998,
+      "timing": null,
+      "orders": null,
+      "decision": {
+        "reduction": null,
+        "enough": null,
+        "image": false,
+        "paired": null,
+        "pass": false
+      }
+    },
+    "webgl2-720-taa-boundedTaa": {
+      "id": "d825d4c8-0ede-4c34-9805-f12d34cdd13f",
+      "hash": "1lj8kzvsjlt1ozabw3iwov",
+      "count": 33445,
+      "contacts": 27328,
+      "max": 0.000052948095887961344,
+      "deviation": 6.813874789830126,
+      "reveal": 92.71000000000026,
+      "edge": 631.9816000000001,
+      "timing": null,
+      "orders": [
+        {
+          "idle50": 0.9676555024379748,
+          "idle95": 0.9323247112981227,
+          "pass": false
+        },
+        {
+          "idle50": 0.9757751937956514,
+          "idle95": 0.9103750611797126,
+          "pass": false
+        }
+      ],
+      "decision": {
+        "reduction": null,
+        "enough": null,
+        "image": true,
+        "paired": false,
+        "pass": false
+      }
+    }
+  }
+}
