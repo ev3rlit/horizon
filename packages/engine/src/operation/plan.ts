@@ -24,6 +24,7 @@ import {
 import { analyzeSequence } from './sequence.js'
 import { selectColumns } from './projection.js'
 import { openSession, type Context, type Session } from './session.js'
+import { kernels } from './kernels.js'
 
 export type Inputs = Readonly<Record<string, z.ZodType>>
 export type References<I extends Inputs> = { readonly [K in keyof I]: Operation<z.output<I[K]>> }
@@ -142,7 +143,8 @@ function link<T, I extends Inputs>(
   declaration: Declaration<T> | Operand,
   options: CompileOptions<I> & { [diagnostics]?: Inspection },
 ) {
-  const { ports = {}, algebra, optimize = {} } = options
+  const { algebra, optimize = {} } = options
+  const ports = options.ports ? { ...options.ports, ...kernels } : kernels
   const schemas: Inputs = { ...options.inputs }
   const names = Object.keys(schemas)
   for (const name of names)

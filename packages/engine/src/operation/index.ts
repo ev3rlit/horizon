@@ -14,6 +14,8 @@ export * as collection from './collection.js'
 export * as compare from './compare.js'
 export * as logic from './logic.js'
 export * as math from './math.js'
+export * as vector from './vector.js'
+export * as transform from './transform.js'
 export {
   compile,
   inputs,
