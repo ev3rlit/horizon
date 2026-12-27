@@ -1,0 +1,311 @@
+{
+  "recorded": {
+    "digest": "sha256:20d84ddffe8886dd92068b91d37e7ea0d8cdd12679cf831c6b0213bf96ab0900",
+    "helpOnly": 14,
+    "counts": {
+      "A": {
+        "attempts": 7,
+        "finished": 6,
+        "helpByTask": {
+          "T1": 3,
+          "T2": 2,
+          "T3": 0
+        },
+        "finishedWithHelp": 4,
+        "helpBytes": 6408,
+        "requests": 30,
+        "followupPromptsWithHelp": 22,
+        "sameReplyList": 5,
+        "sameReplySearch": 4,
+        "nextReadInSearch": 4,
+        "promptsWithExampleSyntax": 0,
+        "sawCommandGuidePath": 1,
+        "readCommandGuide": 0,
+        "readCatalog": 0,
+        "projectInstructions": []
+      },
+      "B": {
+        "attempts": 6,
+        "finished": 5,
+        "helpByTask": {
+          "T1": 2,
+          "T2": 2,
+          "T3": 0
+        },
+        "finishedWithHelp": 4,
+        "helpBytes": 6408,
+        "requests": 23,
+        "followupPromptsWithHelp": 15,
+        "sameReplyList": 4,
+        "sameReplySearch": 4,
+        "nextReadInSearch": 4,
+        "promptsWithExampleSyntax": 0,
+        "sawCommandGuidePath": 1,
+        "readCommandGuide": 0,
+        "readCatalog": 0,
+        "projectInstructions": []
+      },
+      "C": {
+        "attempts": 7,
+        "finished": 5,
+        "helpByTask": {
+          "T1": 3,
+          "T2": 2,
+          "T3": 0
+        },
+        "finishedWithHelp": 3,
+        "helpBytes": 6435,
+        "requests": 21,
+        "followupPromptsWithHelp": 14,
+        "sameReplyList": 5,
+        "sameReplySearch": 5,
+        "nextReadInSearch": 5,
+        "promptsWithExampleSyntax": 0,
+        "sawCommandGuidePath": 1,
+        "readCommandGuide": 0,
+        "readCatalog": 1,
+        "projectInstructions": []
+      }
+    },
+    "c": [
+      {
+        "id": "C-T1-1-1",
+        "finished": true,
+        "firstBatch": [
+          "cli",
+          "list",
+          "search",
+          "search"
+        ],
+        "nextReadFromSearch": {
+          "query": "scene.resolved",
+          "opened": "docs/guides/rendering/shore.ko.md"
+        }
+      },
+      {
+        "id": "C-T1-2-1",
+        "finished": false,
+        "firstBatch": [
+          "cli",
+          "list",
+          "search",
+          "search"
+        ],
+        "nextReadFromSearch": {
+          "query": "scene.resolved",
+          "opened": "docs/guides/rendering/shore.ko.md"
+        }
+      },
+      {
+        "id": "C-T1-2-2",
+        "finished": false,
+        "firstBatch": [
+          "list",
+          "cli",
+          "search",
+          "search"
+        ],
+        "nextReadFromSearch": {
+          "query": "scene.resolved",
+          "opened": "docs/guides/rendering/shore.ko.md"
+        }
+      },
+      {
+        "id": "C-T2-1-1",
+        "finished": true,
+        "firstBatch": [
+          "list",
+          "cli",
+          "search"
+        ],
+        "nextReadFromSearch": {
+          "query": "RenderScene",
+          "opened": "examples/rendering/water/shore.ts"
+        }
+      },
+      {
+        "id": "C-T2-2-1",
+        "finished": true,
+        "firstBatch": [
+          "list",
+          "cli",
+          "search"
+        ],
+        "nextReadFromSearch": {
+          "query": "RenderScene",
+          "opened": "examples/rendering/water/shore.ts"
+        }
+      },
+      {
+        "id": "C-T3-1-1",
+        "finished": true,
+        "firstBatch": [
+          "write",
+          "write",
+          "check",
+          "finish"
+        ],
+        "nextReadFromSearch": null
+      },
+      {
+        "id": "C-T3-2-1",
+        "finished": true,
+        "firstBatch": [
+          "write",
+          "write",
+          "check",
+          "finish"
+        ],
+        "nextReadFromSearch": null
+      }
+    ]
+  },
+  "replay": {
+    "node": "v24.18.0",
+    "exampleList": {
+      "A": "resource.unknown",
+      "B": "resource.unknown",
+      "C": 8
+    },
+    "verbs": 53,
+    "pairs": 565,
+    "exampleVerbs": [
+      "describe",
+      "find",
+      "get"
+    ],
+    "probes": [
+      {
+        "args": [
+          "help",
+          "find",
+          "example"
+        ],
+        "length": 590
+      },
+      {
+        "args": [
+          "help",
+          "describe",
+          "example"
+        ],
+        "length": 308
+      },
+      {
+        "args": [
+          "find",
+          "example",
+          "black sand"
+        ],
+        "length": 539,
+        "ids": [
+          "rendering/water/shore"
+        ]
+      },
+      {
+        "args": [
+          "find",
+          "example",
+          "scene.resolved"
+        ],
+        "length": 1482,
+        "ids": [
+          "rendering/sky/alien",
+          "rendering/sky/storm",
+          "rendering/sky/sunset",
+          "rendering/terrain/valley",
+          "rendering/water/calm",
+          "rendering/water/shore"
+        ]
+      },
+      {
+        "args": [
+          "find",
+          "example",
+          "RenderScene"
+        ],
+        "length": 1682,
+        "ids": [
+          "rendering/sky/alien",
+          "rendering/sky/storm",
+          "rendering/sky/sunset",
+          "rendering/terrain/valley",
+          "rendering/water/calm",
+          "rendering/water/shore",
+          "passage"
+        ]
+      },
+      {
+        "args": [
+          "find",
+          "example",
+          "--api",
+          "@everlight/rendering/features#temporalResolve"
+        ],
+        "length": 1302,
+        "ids": [
+          "rendering/water/shore"
+        ]
+      },
+      {
+        "args": [
+          "find",
+          "guide",
+          "scene.resolved",
+          "--limit",
+          "3"
+        ],
+        "length": 769,
+        "ids": [
+          "rendering/shore#4",
+          "architecture/core#1",
+          "language/time-and-data#2"
+        ]
+      },
+      {
+        "args": [
+          "find",
+          "guide",
+          "검은 모래",
+          "--limit",
+          "3"
+        ],
+        "length": 1020,
+        "ids": [
+          "rendering/shore#1",
+          "rendering/shore#2",
+          "world/terrain#8"
+        ]
+      },
+      {
+        "args": [
+          "describe",
+          "guide",
+          "rendering/shore#resolve"
+        ],
+        "length": 2283
+      },
+      {
+        "args": [
+          "describe",
+          "example",
+          "shore@base,shore@default"
+        ],
+        "length": 143711,
+        "checksOffset": 51596,
+        "pages": 11
+      },
+      {
+        "args": [
+          "describe",
+          "example",
+          "shore@base,shore@default",
+          "--json"
+        ],
+        "length": 96601,
+        "checksOffset": 36937,
+        "pages": 7
+      }
+    ]
+  }
+}

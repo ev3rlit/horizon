@@ -1,0 +1,48 @@
+{
+  "profiles": {
+    "wgsl-compute": {"backend":"recording","language":"wgsl","compute":true,"size":[640,360],"capabilities":"recordingCapabilities"},
+    "glsl-raster": {"backend":"recording","language":"glsl","compute":false,"size":[640,360],"capabilities":"drawingCapabilities"},
+    "cpu-20hz": {"backend":"cpu","hz":20}
+  },
+  "cases": [
+    {
+      "example":"passage","entry":"examples/passage/scene.ts","adapter":"examples/passage/checks.ts",
+      "project":"examples/passage/tsconfig.json",
+      "config":["examples/passage/vite.config.ts","examples/rendering/viewer/vite.config.ts","examples/rendering/tsconfig.json"],
+      "profiles":["wgsl-compute","glsl-raster"],
+      "checks":[
+        ["default","plan","composition",{"add":[]},["compiled","surveyLand","surveyWeather","sky","expose","shutter","screen"]],
+        ["temporal","plan","composition",{"add":["temporalResolve"]},["rejected","render.unknownModule","temporal.reprojection","frame.position"]],
+        ["frame-temporal","plan","composition",{"add":["frame","temporalResolve"]},["rejected","render.missingProducer","temporal.prepare","scene.color"]]
+      ]
+    },
+    {
+      "example":"rendering/water/shore","entry":"examples/rendering/water/shore.scene.ts","adapter":"examples/rendering/water/checks.ts",
+      "project":"examples/rendering/tsconfig.json","config":[],
+      "profiles":["wgsl-compute","glsl-raster"],
+      "checks":[
+        ["base","plan","composition",{"ground":true,"resolve":"bilinear"},["compiled","terrain.draw","water.shade","resolve.bilinear"]],
+        ["open","plan","composition",{"ground":false,"resolve":"bilinear"},["compiled","!terrain.draw","water.shade","resolve.bilinear"]],
+        ["both","plan","composition",{"ground":true,"resolve":"both","compare":"base"},["rejected","render.ambiguousOrder","scene.resolved","resolve","resolve.bilinear","temporal.sharpen"]],
+        ["default","plan","composition",{"ground":true,"resolve":"temporal","compare":"base"},["compiled","!resolve.bilinear","water.shade","water.reactive","temporal.prepare","temporal.accumulate","temporal.sharpen"]],
+        ["default","recording","two-frames",{"ground":true,"resolve":"temporal","frames":[[0,0,true],[0.016666666666666666,0.016666666666666666,false]]},["submitted",2,10]]
+      ]
+    },
+    {
+      "example":"rendering/water/calm","entry":"examples/rendering/water/calm.scene.ts","adapter":"examples/rendering/water/checks.ts",
+      "project":"examples/rendering/tsconfig.json","config":[],
+      "profiles":["wgsl-compute","glsl-raster"],
+      "checks":[["default","plan","composition",{},["compiled","!terrain.draw","water.shade",{"wgsl-compute":["geometry.drawEarly","geometry.drawLate"],"glsl-raster":["geometry.draw"]}]]]
+    },
+    {
+      "example":"deskwar/gather","entry":"examples/deskwar/battle.ts","adapter":"examples/deskwar/checks.ts",
+      "project":"examples/deskwar/tsconfig.json","config":[],
+      "aliases":{"everlight-engine/composition":"./packages/engine/src/composition/index.ts","everlight-engine/gameplay":"./packages/engine/src/gameplay/index.ts"},
+      "profiles":["cpu-20hz"],
+      "checks":[
+        ["default","gameplay","grants-and-stock",{"gather":true,"ticks":[0,40,80,81,131,160,200],"compare":"idle"},["replayed",[0,1,1,0,0,1,1],[65,71,79,79,79,87,93],"RemovedAbility"]],
+        ["idle","gameplay","grants-and-stock",{"gather":false,"ticks":[0,40,80,81,131,160,200]},["replayed",[65,65,67,67,67,69,69]]]
+      ]
+    }
+  ]
+}

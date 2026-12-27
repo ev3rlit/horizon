@@ -4798,6 +4798,7 @@
   },
   "@everlight/cli": {
     "type": [
+      "ApiIndexSource",
       "ArgumentCondition",
       "BinaryFiles",
       "Call",
@@ -4840,6 +4841,7 @@
       "Documents.commit",
       "Documents.revision",
       "Environment.apiIndex",
+      "Environment.apiIndexSource",
       "Environment.checkProject",
       "Environment.listFiles",
       "Environment.onEvent",

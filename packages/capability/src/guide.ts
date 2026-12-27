@@ -19,11 +19,12 @@ export function guideOverview(index: ApiIndex) {
 const firstOf = (text: string) => text.split(/(?<=[.!?])\s/)[0]
 
 export function guideFind(index: ApiIndex, { query, ...range }: { query: string } & Page) {
-  const terms = [...new Set(words(query))]
-  const candidates = index.guides.flatMap((guide) =>
+  const terms = [...new Set(words(query.normalize('NFC')))]
+  const candidates = index.guides.flatMap((guide: GuideEntry) =>
     guide.sections.flatMap((section, at) => {
       const scores = weigh(terms, [
         [section.title, 10],
+        [section.links?.keywords.join(' ') ?? '', 8],
         [section.uses.join(' '), 6],
         [section.text, 4],
         [guide.title, 3],
@@ -65,24 +66,47 @@ const WHOLE = 14000
 export function guideDescribe(index: ApiIndex, names: readonly string[]) {
   const missing: string[] = []
   const guides = names.flatMap((name) => {
-    const [path, number] = name.split('#')
+    const [path, key, extra] = name.split('#')
     const guide = guideNamed(index, path)
-    const at = number === undefined ? undefined : Number(number) - 1
-    if (!guide || (at !== undefined && !guide.sections[at])) {
+    const at =
+      key === undefined
+        ? undefined
+        : /^\d+$/.test(key)
+          ? Number(key) - 1
+          : guide?.sections.findIndex(({ links }) => links?.key === key)
+    if (!guide || extra !== undefined || (at !== undefined && !guide.sections[at])) {
       missing.push(name)
       return []
     }
     const { id, title, file, sections } = guide
-    if (at !== undefined)
-      return [{ id: `${id}#${at + 1}`, title, file, text: markdown(within(guide, at)) }]
+    const range = at === undefined ? sections : within(guide, at)
+    const refs =
+      index.schemaVersion === 3
+        ? {
+            links: range.flatMap(({ links }, offset) =>
+              links?.key
+                ? [
+                    {
+                      ref: id + '#' + links.key,
+                      address: id + '#' + ((at ?? 0) + offset + 1),
+                      apiRefs: [...new Set(links.mentions.map(({ api }) => api))].sort(),
+                      exampleRefs: [...links.exampleRefs].sort(),
+                    },
+                  ]
+                : [],
+            ),
+          }
+        : {}
+    if (at !== undefined) return [{ id: `${id}#${at + 1}`, title, file, text: markdown(range), ...refs }]
     const text = markdown(sections)
-    if (text.length <= WHOLE) return [{ id, title, file, text }]
+    if (text.length <= WHOLE) return [{ id, title, file, text, ...refs }]
     return [
       {
         id,
         title,
         file,
         text: sections[0].text,
+        ...refs,
         sections: Object.fromEntries(
           sections.slice(1).map((section, position) => [`${id}#${position + 2}`, section.title]),
         ),
@@ -92,7 +116,7 @@ export function guideDescribe(index: ApiIndex, names: readonly string[]) {
   return { guides, missing }
 }
 /** Accept `scene` for `presentation/scene` when only one guide ends so. */
-function guideNamed(index: ApiIndex, name: string) {
+function guideNamed(index: ApiIndex, name: string): GuideEntry | undefined {
   const exact = index.guides.find(({ id }) => id === name)
   const similar = index.guides.filter(({ id }) => id.endsWith('/' + name))
   return exact ?? (similar.length === 1 ? similar[0] : undefined)

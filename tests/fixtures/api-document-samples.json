@@ -1,0 +1,111 @@
+[
+  {
+    "id": "A",
+    "end": [310, "finished"],
+    "samples": [
+      [120, "1100"],
+      [240, "1111"],
+      [310, "1111"]
+    ],
+    "expect": [240, true]
+  },
+  {
+    "id": "B",
+    "end": [480, "finished"],
+    "samples": [
+      [120, "1100"],
+      [240, "1110"],
+      [360, "1111"],
+      [480, "1101"]
+    ],
+    "expect": [360, false]
+  },
+  {
+    "id": "C",
+    "end": [600, "timeout"],
+    "samples": [
+      [120, "1100"],
+      [240, "1100"],
+      [360, "1110"],
+      [480, "1110"]
+    ],
+    "expect": [null, false]
+  },
+  {
+    "id": "help",
+    "help": 100,
+    "end": [240, "finished"],
+    "samples": [
+      [120, "1100"],
+      [240, "1111"]
+    ],
+    "expect": [null, false]
+  },
+  {
+    "id": "tie",
+    "help": 240,
+    "end": [240, "finished"],
+    "samples": [
+      [120, "1100"],
+      [240, "1111"]
+    ],
+    "expect": [null, false]
+  },
+  {
+    "id": "split",
+    "end": [240, "finished"],
+    "samples": [
+      [120, "1110"],
+      [240, "1101"]
+    ],
+    "expect": [null, false]
+  },
+  {
+    "id": "missing",
+    "end": [240, "finished"],
+    "samples": [
+      [120, "gap"],
+      [240, "111?"]
+    ],
+    "expect": [null, false]
+  },
+  {
+    "id": "late",
+    "end": [600, "timeout"],
+    "samples": [
+      [600, "1111"],
+      [601, "1111"]
+    ],
+    "expect": [null, false]
+  },
+  {
+    "id": "cancel",
+    "end": [240, "cancelled"],
+    "samples": [
+      [120, "1100"],
+      [240, "1111"]
+    ],
+    "expect": [null, false]
+  },
+  {
+    "id": "regress",
+    "end": [480, "finished"],
+    "samples": [
+      [120, "1100"],
+      [240, "1111"],
+      [360, "1111"],
+      [480, "1101"]
+    ],
+    "expect": [240, false]
+  },
+  {
+    "id": "delay",
+    "end": [310, "finished"],
+    "samples": [
+      [120, "gap"],
+      [247, "1111"],
+      [310, "gap"]
+    ],
+    "expect": [247, false]
+  }
+]

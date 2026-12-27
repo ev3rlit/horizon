@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import {
+  canonical,
   describe,
   find,
   indexSchema,
@@ -9,33 +10,87 @@ import {
   overview,
   type ApiIndex,
 } from '../../capability/src/index.js'
-import { reject, text, type Environment } from './protocol.js'
+import { reject, text, type Environment, type ApiIndexSource } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
-/** The index is build output. A missing or older one must never look like an
- * engine without functions. */
-export async function load(env: Environment): Promise<ApiIndex> {
+const origin = z.enum(['host', 'project', 'cli'])
+export const indexSource = z.strictObject({
+  schemaVersion: z.literal(3),
+  hash: z.string(),
+  fileHash: z.string(),
+  origin,
+  path: z.string().nullable(),
+  attempts: z.array(z.strictObject({ origin, code: z.string() })),
+})
+
+// Keep the service usable from the browser SDK as well as the Node host.
+async function digest(text: string) {
+  const bytes = new TextEncoder().encode(text)
+  const hash = await crypto.subtle.digest('SHA-256', bytes)
+  return (
+    'sha256:' + Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  )
+}
+
+async function readSource(env: Environment): Promise<ApiIndexSource> {
+  if (env.apiIndexSource) return env.apiIndexSource()
   const raw = await env.apiIndex?.()
-  if (raw === undefined)
-    reject(
+  return {
+    raw,
+    origin: 'host',
+    attempts: [{ origin: 'host', code: raw === undefined ? 'missing' : 'ok' }],
+  }
+}
+
+/** Read exactly once. The internal hash checks normalized content, the file
+ * hash distinguishes even two differently formatted publications. */
+export async function lookup(env: Environment) {
+  const { raw, origin, path = null, attempts, workspaceEntries } = await readSource(env)
+  const location = { origin, path, attempts }
+  let schemaVersion: number | null = null
+  function invalid(reason: string): never {
+    return reject(
       'api.index',
       ['context', 'project'],
-      '엔진 API 목록이 없습니다. 엔진 저장소에서 npm run build:core를 실행하세요.',
+      `엔진 API 목록을 읽을 수 없습니다 (${reason}). --project로 발행본을 지정하거나 저장소 루트에서 npm run build:core를 실행하고 호환 CLI를 사용하세요.`,
+      { reason, schemaVersion, ...location },
     )
+  }
+  if (raw === undefined) return invalid('missing')
   let value: unknown
   try {
     value = JSON.parse(raw)
   } catch {
-    // The schema reports the same damage as any other invalid content.
+    return invalid('invalid')
   }
-  const index = indexSchema.safeParse(value)
-  if (!index.success)
-    reject(
-      'api.index',
-      ['context', 'project'],
-      '엔진 API 목록이 손상되었거나 이 CLI와 버전이 다릅니다. npm run build:core로 다시 만드세요.',
-    )
-  return index.data
+  if (
+    value &&
+    typeof value === 'object' &&
+    'schemaVersion' in value &&
+    typeof value.schemaVersion === 'number'
+  ) {
+    schemaVersion = value.schemaVersion
+    if (schemaVersion !== 2 && schemaVersion !== 3) return invalid('unsupported')
+  }
+  const parsed = indexSchema.safeParse(value)
+  if (!parsed.success) return invalid('invalid')
+  const index = parsed.data
+  // v2 signed the pre-parse object, so a post-parse digest cannot validate it.
+  if (index.schemaVersion === 2) return { index, source: undefined, invalid }
+  const { hash, ...content } = index
+  if (hash !== (await digest(canonical(content)))) return invalid('hashMismatch')
+  const source = { ...location, schemaVersion: index.schemaVersion, hash, fileHash: await digest(raw) }
+  return { index, source, workspaceEntries, invalid }
+}
+
+export async function load(env: Environment): Promise<ApiIndex> {
+  return (await lookup(env)).index
+}
+
+export async function loadExamples(env: Environment) {
+  const result = await lookup(env)
+  if (!result.source) return result.invalid('legacy')
+  return result
 }
 
 const read = { effect: 'read', permissions: ['read'] } as const

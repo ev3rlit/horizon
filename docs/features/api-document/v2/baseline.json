@@ -1,0 +1,957 @@
+{
+  "date": "2026-12-26",
+  "utcOffset": "+09:00",
+  "head": "8368ed7776f97b3c7f0549421bbf268b489485e0",
+  "tools": {
+    "node": "v22.16.0",
+    "os": "darwin",
+    "arch": "arm64",
+    "npm": "10.9.2",
+    "typescript": "7.0.2",
+    "tsx": "4.23.15",
+    "vite": "8.4.2",
+    "engine": "0.2.0",
+    "deskwarEngine": "0.2.0"
+  },
+  "index": {
+    "path": "dist/core/api.json",
+    "bytes": 6162478,
+    "sha256": "c3c0eb84376ac248f63b1212744a9b84b06dd396824cb56838c370f1cb3f2f56",
+    "schemaVersion": 2,
+    "typescript": "7.0.2",
+    "hash": "sha256:17770319b3a4723d558965e24251f41d51e0b99d9d7b82fd922d324c77a8aee7",
+    "recompile": "2 7.0.2 sha256:17770319b3a4723d558965e24251f41d51e0b99d9d7b82fd922d324c77a8aee7 true",
+    "topics": 7,
+    "guides": 47,
+    "sections": 423,
+    "renderingSections": 0,
+    "modules": 82,
+    "features": {
+      "module": "@everlight/rendering/features",
+      "summary": "Rendering features that come with the engine. They are made of the same public parts as any other feature, so each can be extended, replaced or left out.",
+      "functions": 234,
+      "types": 53,
+      "constants": 12
+    }
+  },
+  "cli": {
+    "findFeatures": [
+      {
+        "term": "검은 모래",
+        "exit": 0,
+        "total": 0,
+        "firstThree": []
+      },
+      {
+        "term": "체적 구름",
+        "exit": 0,
+        "total": 0,
+        "firstThree": []
+      },
+      {
+        "term": "시간축 렌더링",
+        "exit": 0,
+        "total": 0,
+        "firstThree": []
+      },
+      {
+        "term": "temporalResolve",
+        "exit": 0,
+        "total": 11,
+        "firstThree": [
+          "temporalResolve",
+          "temporalSlots",
+          "bilinearResolve"
+        ]
+      },
+      {
+        "term": "terrain",
+        "exit": 0,
+        "total": 80,
+        "firstThree": [
+          "terrain",
+          "TerrainFilter",
+          "TerrainHostOptions"
+        ]
+      },
+      {
+        "term": "cloud",
+        "exit": 0,
+        "total": 13,
+        "firstThree": [
+          "cloudDome",
+          "cloudHost",
+          "cloudLayer"
+        ]
+      },
+      {
+        "term": "water",
+        "exit": 0,
+        "total": 166,
+        "firstThree": [
+          "WaterResult.water",
+          "WaterBody",
+          "WaterOptions"
+        ]
+      },
+      {
+        "term": "lighting",
+        "exit": 0,
+        "total": 33,
+        "firstThree": [
+          "deferredLighting",
+          "imageBasedLighting",
+          "lightingSlots"
+        ]
+      },
+      {
+        "term": "temporal",
+        "exit": 0,
+        "total": 6,
+        "firstThree": [
+          "temporalModules",
+          "temporalResolve",
+          "temporalSlots"
+        ]
+      }
+    ],
+    "getApi": [
+      {
+        "cwd": ".",
+        "args": [
+          "get",
+          "api"
+        ],
+        "status": 0,
+        "ok": true,
+        "data": 82
+      },
+      {
+        "cwd": "examples/rendering",
+        "args": [
+          "get",
+          "api"
+        ],
+        "status": 0,
+        "ok": true,
+        "data": 82
+      },
+      {
+        "cwd": "examples/passage",
+        "args": [
+          "get",
+          "api"
+        ],
+        "status": 1,
+        "ok": false,
+        "data": {
+          "code": "api.index"
+        }
+      },
+      {
+        "cwd": "examples/deskwar",
+        "args": [
+          "get",
+          "api"
+        ],
+        "status": 1,
+        "ok": false,
+        "data": {
+          "code": "api.index"
+        }
+      }
+    ],
+    "projectRootOverrides": [
+      {
+        "cwd": "examples/passage",
+        "project": "../..",
+        "matchesRoot": true
+      },
+      {
+        "cwd": "examples/deskwar",
+        "project": "../..",
+        "matchesRoot": true
+      }
+    ],
+    "other": [
+      {
+        "cwd": ".",
+        "args": [
+          "find",
+          "guide",
+          "waterScene",
+          "--limit",
+          "3"
+        ],
+        "status": 0,
+        "ok": true,
+        "data": {
+          "total": 32,
+          "ids": [
+            "start#2",
+            "start#4",
+            "start#6"
+          ]
+        }
+      },
+      {
+        "cwd": ".",
+        "args": [
+          "find",
+          "guide",
+          "Passage",
+          "--limit",
+          "3"
+        ],
+        "status": 0,
+        "ok": true,
+        "data": {
+          "total": 4,
+          "ids": [
+            "gameplay/ai#2",
+            "language/time-and-data#4",
+            "gameplay/streaming#5"
+          ]
+        }
+      },
+      {
+        "cwd": ".",
+        "args": [
+          "describe",
+          "api",
+          "waterScene"
+        ],
+        "status": 1,
+        "ok": false,
+        "data": {
+          "code": "api.missing"
+        }
+      },
+      {
+        "cwd": ".",
+        "args": [
+          "get",
+          "example"
+        ],
+        "status": 1,
+        "ok": false,
+        "data": {
+          "code": "resource.unknown"
+        }
+      },
+      {
+        "cwd": ".",
+        "args": [
+          "find",
+          "example",
+          "물"
+        ],
+        "status": 1,
+        "ok": false,
+        "data": {
+          "code": "resource.unknown"
+        }
+      },
+      {
+        "cwd": ".",
+        "args": [
+          "describe",
+          "example",
+          "rendering/water/calm"
+        ],
+        "status": 1,
+        "ok": false,
+        "data": {
+          "code": "resource.unknown"
+        }
+      }
+    ],
+    "q2": [
+      {
+        "id": "@everlight/rendering/features#terrain",
+        "source": "packages/rendering/src/features/terrain/index.ts:172",
+        "summary": "Ground from the raster `terrain.heights`, which `fieldHost` supplies. It draws the materials of the set `terrain` and answers `terrain.height` and `terrain.normal`. Needs `terrainHost`.",
+        "calls": [
+          "packages/rendering/tests/terrain.test.ts:336",
+          "packages/rendering/tests/gpu/terrain.kit.ts:105"
+        ],
+        "guides": []
+      },
+      {
+        "id": "@everlight/rendering/features#cloudLayer",
+        "source": "packages/rendering/src/features/cloud/layer.ts:29",
+        "summary": "Where clouds are and how dense they are: a layer of air between two heights that is filled by operators, each a slot that another module can take over. `cloud.coverage` and `cloud.kind` say what the weather does over the land, `cloud.profile` how a kind of cloud is built up over its height, `cloud.shape` its large forms, `cloud.erosion` what is missing at its edges and `cloud.lean` how wind bends it. `cloudShadows`, `cloudView` and `cloudDome` show the result. It needs `skySlots` and `cloudHost`.",
+        "calls": [
+          "packages/rendering/tests/gpu/atmosphere.experiments.ts:491",
+          "packages/rendering/tests/cloud.test.ts:75"
+        ],
+        "guides": []
+      },
+      {
+        "id": "@everlight/rendering/features#waterShading",
+        "source": "packages/rendering/src/features/water/shade.ts:9",
+        "summary": "Shows the water that `waterMesh` drew: what it mirrors, what lies under it, and what it scatters itself, from above and from below. All light comes from the shared slots. The defaults are the absorption of pure water (Pope and Fry 1997 at 610, 550 and 465 nm) and the scattering of clear ocean water (Petzold 1972). Needs `lightingSlots`, `waterSlots` and `surfaces`.",
+        "calls": [
+          "packages/rendering/tests/gpu/water.experiments.ts:351",
+          "packages/rendering/tests/gpu/water.experiments.ts:287"
+        ],
+        "guides": []
+      },
+      {
+        "id": "@everlight/rendering/features#deferredLighting",
+        "source": "packages/rendering/src/features/lighting/deferred.ts:12",
+        "summary": "Lights the G-buffer into `scene.color`. Everything else that matters arrives through slots and through the optional textures `lighting.shadow`, `.occlusion`, `.indirect` and `.reflection`, so features can be added or left out without a change here. It needs `lightingSlots`, `surfaceShading` and `surfaces`.",
+        "calls": [
+          "packages/rendering/tests/gpu/geometry-lit.scene.ts:38"
+        ],
+        "guides": []
+      },
+      {
+        "id": "@everlight/rendering/features#temporalResolve",
+        "source": "packages/rendering/src/features/temporal/resolve.ts:32",
+        "summary": "Makes `scene.resolved` from many frames, each of which sees other places inside of the pixels: antialiasing at equal sizes, and more detail than one frame has when the scene is rendered smaller than it is shown. It takes the place of `bilinearResolve`.",
+        "calls": [
+          "packages/rendering/tests/gpu/temporal.world.ts:159",
+          "packages/rendering/tests/temporal.test.ts:68"
+        ],
+        "guides": []
+      }
+    ]
+  },
+  "guideProbe": {
+    "A": "sha256:17770319b3a4723d558965e24251f41d51e0b99d9d7b82fd922d324c77a8aee7",
+    "B": "sha256:8f05fc268cd10e9eff32556e19b60c26cb9c1ba557c3ebb9c59e2004cd70be81",
+    "added": "docs/features/api-document/v2/shore.ko.md",
+    "q1": [
+      {
+        "term": "검은 모래",
+        "A": {
+          "total": 23,
+          "ids": [
+            "world/terrain#8",
+            "world/terrain#12",
+            "world/terrain#6"
+          ]
+        },
+        "B": {
+          "total": 28,
+          "ids": [
+            "world/terrain#8",
+            "rendering/shore#1",
+            "rendering/shore#2"
+          ]
+        }
+      },
+      {
+        "term": "체적 구름",
+        "A": {
+          "total": 40,
+          "ids": [
+            "world/worlds#8",
+            "world/ridge#6",
+            "architecture/core#7"
+          ]
+        },
+        "B": {
+          "total": 45,
+          "ids": [
+            "rendering/shore#1",
+            "rendering/shore#3",
+            "world/worlds#8"
+          ]
+        }
+      },
+      {
+        "term": "시간축 렌더링",
+        "A": {
+          "total": 90,
+          "ids": [
+            "world/crossing#6",
+            "world/sequence#4",
+            "presentation/animation#12"
+          ]
+        },
+        "B": {
+          "total": 95,
+          "ids": [
+            "rendering/shore#1",
+            "rendering/shore#4",
+            "world/crossing#6"
+          ]
+        }
+      },
+      {
+        "term": "temporalResolve",
+        "A": {
+          "total": 8,
+          "ids": [
+            "architecture/core#1",
+            "language/time-and-data#2",
+            "architecture/dependencies#1"
+          ]
+        },
+        "B": {
+          "total": 11,
+          "ids": [
+            "rendering/shore#3",
+            "rendering/shore#4",
+            "architecture/core#1"
+          ]
+        }
+      }
+    ],
+    "q2B": {
+      "@everlight/rendering/features#terrain": [
+        "rendering/shore#5 장면을 바꾼 뒤 확인할 것",
+        "rendering/shore#2 검은 모래 지형과 물리 기반 조명"
+      ],
+      "@everlight/rendering/features#cloudLayer": [
+        "rendering/shore#3 체적 구름과 물을 같은 장면에 넣기"
+      ],
+      "@everlight/rendering/features#waterShading": [
+        "rendering/shore#3 체적 구름과 물을 같은 장면에 넣기"
+      ],
+      "@everlight/rendering/features#deferredLighting": [
+        "rendering/shore#2 검은 모래 지형과 물리 기반 조명"
+      ],
+      "@everlight/rendering/features#temporalResolve": [
+        "rendering/shore#4 시간축 렌더링으로 교체하기",
+        "rendering/shore#3 체적 구름과 물을 같은 장면에 넣기"
+      ]
+    },
+    "g1A": [
+      {
+        "id": "everlight-engine/gameplay#AbilitySystem.grant@instance",
+        "guides": [],
+        "examples": [
+          "tests/gameplay/fixture-runner.ts:119",
+          "tests/gameplay/abilities.test.ts:1179"
+        ]
+      },
+      {
+        "id": "everlight-engine/gameplay#AbilitySystem.readGrants@instance",
+        "guides": [],
+        "examples": [
+          "tests/gameplay/program.test.ts:574",
+          "tests/gameplay/restore.test.ts:166"
+        ]
+      },
+      {
+        "id": "everlight-engine/gameplay#AbilitySystem.revoke@instance",
+        "guides": [],
+        "examples": [
+          "tests/gameplay/fixture-runner.ts:130",
+          "tests/gameplay/gas.test.ts:709"
+        ]
+      }
+    ]
+  },
+  "offline": {
+    "calm": [
+      "frame declares it as frame: scene-linear luminance, cd/m^2",
+      "resolve.bilinear, bloom.apply make it",
+      "exposure.grid, bloom.down0, toneMapping read it"
+    ],
+    "depth": [
+      "geometry.drawEarly",
+      "geometry.drawLate"
+    ],
+    "storm": [
+      "frame declares it as transient: scene-linear luminance, cd/m^2",
+      "geometry.emission, lighting.ambient, lighting.direct, sky.composite, cloud.composite make it",
+      "resolve.bilinear read it"
+    ]
+  },
+  "R1": [
+    "wgsl [ 'surveyLand', 'surveyWeather', 'sky', 'expose', 'shutter', 'screen' ]",
+    "wgsl [",
+    "  'render.unknownModule',",
+    "  'temporal.reprojection uses frame.position, but no feature declares such a module or slot'",
+    "]",
+    "wgsl [",
+    "  'render.missingProducer',",
+    "  'Pass temporal.prepare reads scene.color, but no other pass writes it'",
+    "]",
+    "glsl [ 'surveyLand', 'surveyWeather', 'sky', 'expose', 'shutter', 'screen' ]",
+    "glsl [",
+    "  'render.unknownModule',",
+    "  'temporal.reprojection uses frame.position, but no feature declares such a module or slot'",
+    "]",
+    "glsl [",
+    "  'render.missingProducer',",
+    "  'Pass temporal.prepare reads scene.color, but no other pass writes it'",
+    "]"
+  ],
+  "R2_R3": [
+    {
+      "language": "wgsl",
+      "compute": true,
+      "submitted": 2,
+      "error": "render.ambiguousOrder",
+      "context": {
+        "resource": "scene.resolved",
+        "passes": [
+          "resolve.bilinear",
+          "temporal.sharpen"
+        ],
+        "features": [
+          "resolve.bilinear",
+          "resolve.temporal"
+        ],
+        "stage": "resolve",
+        "freeStages": [
+          "depthOfField",
+          "motionBlur",
+          "lens",
+          "film"
+        ],
+        "other": [
+          "features",
+          31,
+          "implementations",
+          0,
+          "passes",
+          0,
+          "writes",
+          0
+        ]
+      },
+      "diff": {
+        "added": [
+          "water.reactive",
+          "temporal.prepare",
+          "temporal.accumulate",
+          "temporal.sharpen"
+        ],
+        "removed": [
+          "resolve.bilinear"
+        ],
+        "changed": [
+          {
+            "id": "water.shade",
+            "fields": [
+              "programs"
+            ]
+          }
+        ]
+      },
+      "ran": [
+        "terrain.draw",
+        "cloud.trace",
+        "lighting.direct",
+        "water.shade",
+        "cloud.composite",
+        "water.reactive",
+        "temporal.prepare",
+        "temporal.accumulate",
+        "temporal.sharpen",
+        "present.show"
+      ]
+    },
+    {
+      "language": "glsl",
+      "compute": false,
+      "submitted": 2,
+      "error": "render.ambiguousOrder",
+      "context": {
+        "resource": "scene.resolved",
+        "passes": [
+          "resolve.bilinear",
+          "temporal.sharpen"
+        ],
+        "features": [
+          "resolve.bilinear",
+          "resolve.temporal"
+        ],
+        "stage": "resolve",
+        "freeStages": [
+          "depthOfField",
+          "motionBlur",
+          "lens",
+          "film"
+        ],
+        "other": [
+          "features",
+          31,
+          "implementations",
+          0,
+          "passes",
+          0,
+          "writes",
+          0
+        ]
+      },
+      "diff": {
+        "added": [
+          "water.reactive",
+          "temporal.prepare",
+          "temporal.accumulate",
+          "temporal.sharpen"
+        ],
+        "removed": [
+          "resolve.bilinear"
+        ],
+        "changed": [
+          {
+            "id": "water.shade",
+            "fields": [
+              "programs"
+            ]
+          }
+        ]
+      },
+      "ran": [
+        "terrain.draw",
+        "cloud.trace",
+        "lighting.direct",
+        "water.shade",
+        "cloud.composite",
+        "water.reactive",
+        "temporal.prepare",
+        "temporal.accumulate",
+        "temporal.sharpen",
+        "present.show"
+      ]
+    }
+  ],
+  "openSea": {
+    "columns": [
+      "terrain.draw",
+      "water.shade",
+      "resolve.bilinear",
+      "temporal.prepare"
+    ],
+    "rows": [
+      "wgsl open-sea [ false, true, true, false ]",
+      "wgsl open-sea [ false, true, false, true ]",
+      "glsl open-sea [ false, true, true, false ]",
+      "glsl open-sea [ false, true, false, true ]"
+    ]
+  },
+  "G1": {
+    "columns": [
+      "tick",
+      "grants",
+      "stock",
+      "idleStock"
+    ],
+    "rows": [
+      [
+        0,
+        0,
+        65,
+        65
+      ],
+      [
+        40,
+        1,
+        71,
+        65
+      ],
+      [
+        80,
+        1,
+        79,
+        67
+      ],
+      [
+        81,
+        0,
+        79,
+        67
+      ],
+      [
+        131,
+        0,
+        79,
+        67
+      ],
+      [
+        160,
+        1,
+        87,
+        69
+      ],
+      [
+        200,
+        1,
+        93,
+        69
+      ]
+    ],
+    "status": "Rejected",
+    "stateCommitted": false,
+    "code": "RemovedAbility"
+  },
+  "checks": [
+    {
+      "command": "node --import tsx --test --test-concurrency=1 --test-reporter=spec packages/capability/tests/*.test.ts packages/cli/tests/functions.test.ts packages/rendering/tests/temporal.test.ts tests/start-guide.test.ts",
+      "exit": 0,
+      "pass": 46
+    },
+    {
+      "command": "node --import tsx --test --test-reporter=spec --test-name-pattern='resource point grants' examples/deskwar/battle.test.ts",
+      "exit": 0,
+      "pass": 1
+    },
+    {
+      "command": "npm --prefix packages/capability run check",
+      "exit": 0
+    },
+    {
+      "command": "npm --prefix packages/cli run check",
+      "exit": 0
+    },
+    {
+      "command": "node --import tsx --test --test-concurrency=1 --test-reporter=spec packages/capability/tests/api.test.ts packages/cli/tests/functions.test.ts packages/rendering/tests/temporal.test.ts",
+      "exit": 0,
+      "pass": 22
+    },
+    {
+      "command": "node --import tsx --test --test-reporter=spec tests/capability-eval.test.ts",
+      "exit": 0,
+      "pass": 24
+    },
+    {
+      "command": "npm --prefix examples/passage test",
+      "exit": 0,
+      "pass": 20
+    },
+    {
+      "command": "node --import tsx --test --test-reporter=spec examples/passage/render.test.ts",
+      "exit": 1,
+      "pass": 0,
+      "diagnostic": "ERR_MODULE_NOT_FOUND @everlight/rendering"
+    },
+    {
+      "command": "node node_modules/typescript/bin/tsc --noEmit -p examples/passage/tsconfig.json",
+      "exit": 0
+    },
+    {
+      "command": "node node_modules/typescript/bin/tsc --noEmit -p examples/deskwar/tsconfig.json",
+      "exit": 0
+    },
+    {
+      "command": "node node_modules/typescript/bin/tsc --noEmit -p examples/rendering/tsconfig.json",
+      "exit": 1,
+      "diagnostic": "examples/rendering/execution/measure/yard-masks.test.ts(51,19): error TS2352: Conversion of type '{ seq: number; through: number; tick: number; revision: number; drift: number; position: [number, number, number]; direction: [number, number, number]; renderSize: [number, number]; outputSize: [number, number]; age: number; published: number; sky: { ...; }; }' to type '{ individual: { run: string; session: string; generation: number; display: string; displayGeneration: number; seq: number; submission: number; order: number; view?: string; missing: Missing | undefined; gpu: number | null; passes: readonly Readonly<...>[]; }[]; ... 26 more ...; memory: { ...; } | null; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.\n  Type '{ seq: number; through: number; tick: number; revision: number; drift: number; position: [number, number, number]; direction: [number, number, number]; renderSize: [number, number]; outputSize: [number, number]; age: number; published: number; sky: { ...; }; }' is missing the following properties from type '{ individual: { run: string; session: string; generation: number; display: string; displayGeneration: number; seq: number; submission: number; order: number; view?: string; missing: Missing | undefined; gpu: number | null; passes: readonly Readonly<...>[]; }[]; ... 26 more ...; memory: { ...; } | null; }': individual, missing, timed, gpu, and 12 more."
+    },
+    {
+      "command": "(cd evals && node --import tsx capability/self-test.ts)",
+      "exit": 1,
+      "diagnostic": "The agent workspace still mentions the evaluation:\ndocs/features/engine-skills/proposal.ko.md"
+    }
+  ],
+  "publicApi": {
+    "command": "npm run check:public-api",
+    "exit": 1,
+    "diagnostics": [
+      "entry points · everlight-engine/execution is not classified",
+      "entry points · @everlight/rendering/integration is not classified",
+      "everlight-engine/worlds · ExecutionFunding is not classified",
+      "everlight-engine/worlds · ExecutionScheduleOptions is not classified",
+      "everlight-engine/worlds · ExecutionScheduler is not classified",
+      "everlight-engine/worlds · ExecutionWorld is not classified",
+      "everlight-engine/worlds · SavedExecutionScheduler is not classified",
+      "everlight-engine/worlds · SavedExecutionWorld is not classified",
+      "everlight-engine/worlds · ScheduledExecution is not classified",
+      "everlight-engine/worlds · WorldAdvance is not classified",
+      "everlight-engine/worlds · WorldCommit is not classified",
+      "everlight-engine/worlds · WorldProgram is not classified",
+      "everlight-engine/worlds · WorldStep is not classified",
+      "everlight-engine/worlds · ExecutionScheduler.advance is not classified",
+      "everlight-engine/worlds · ExecutionScheduler.diagnostics is not classified",
+      "everlight-engine/worlds · ExecutionScheduler.enqueue is not classified",
+      "everlight-engine/worlds · ExecutionScheduler.inspect is not classified",
+      "everlight-engine/worlds · ExecutionScheduler.project is not classified",
+      "everlight-engine/worlds · ExecutionScheduler.setVisible is not classified",
+      "everlight-engine/worlds · ExecutionScheduler.snapshot is not classified",
+      "everlight-engine/worlds · ExecutionWorld.advance is not classified",
+      "everlight-engine/worlds · ExecutionWorld.dispose is not classified",
+      "everlight-engine/worlds · ExecutionWorld.nextDue is not classified",
+      "everlight-engine/worlds · ExecutionWorld.read is not classified",
+      "everlight-engine/worlds · ExecutionWorld.setPaused is not classified",
+      "everlight-engine/worlds · ExecutionWorld.snapshot is not classified",
+      "everlight-engine/worlds · ExecutionWorld.subscribe is not classified",
+      "everlight-engine/worlds · WorldProgram.authorize is not classified",
+      "everlight-engine/worlds · bindWorldOperation is not classified",
+      "everlight-engine/worlds · createExecutionScheduler is not classified",
+      "everlight-engine/worlds · openExecutionWorld is not classified",
+      "everlight-engine/worlds · restoreExecutionScheduler is not classified",
+      "@everlight/rendering · Channel is not classified",
+      "@everlight/rendering · CompiledSource is not classified",
+      "@everlight/rendering · CycleDecision is not classified",
+      "@everlight/rendering · ExpandedSource is not classified",
+      "@everlight/rendering · FieldMeaning is not classified",
+      "@everlight/rendering · RenderPort is not classified",
+      "@everlight/rendering · RenderPorts is not classified",
+      "@everlight/rendering · RenderingLibrary is not classified",
+      "@everlight/rendering · RenderingOrigin is not classified",
+      "@everlight/rendering · RenderingSource is not classified",
+      "@everlight/rendering · RenderingLibrary.expand is not classified",
+      "@everlight/rendering · bindingSchema is not classified",
+      "@everlight/rendering · checkBindings is not classified",
+      "@everlight/rendering · checkRenderConnection is not classified",
+      "@everlight/rendering · checkRenderValue is not classified",
+      "@everlight/rendering · compileSource is not classified",
+      "@everlight/rendering · createSourceEditor is not classified",
+      "@everlight/rendering · expandSource is not classified",
+      "@everlight/rendering · parseSource is not classified",
+      "@everlight/rendering · renderPortSchema is not classified",
+      "@everlight/rendering · renderingSourceSchema is not classified",
+      "@everlight/rendering · sourceFeature is not classified",
+      "@everlight/rendering · validateSourceContracts is not classified",
+      "@everlight/rendering/features · TerrainFilter is not classified",
+      "@everlight/rendering/features · sourceField is not classified",
+      "@everlight/rendering/host · HostContext.afterSubmit is not classified",
+      "@everlight/rendering/host · HostContext.optionalInput is not classified",
+      "@everlight/rendering/device · TimingObservation is not classified",
+      "@everlight/rendering/webgpu · WebGPUDeviceOptions.onTiming is not classified",
+      "@everlight/rendering/webgl2 · WebGL2Options.onTiming is not classified"
+    ]
+  },
+  "sha256": {
+    "reference": {
+      "docs/features/declaration-api/public-api.json": "321b8d0dc6b02359407ef3548c41c36c9e0f2ec7394515b24d94f5522b41a896",
+      "examples/deskwar/node_modules/everlight-engine/dist/core/gameplay/abilities/runtime.d.ts": "fd1f871d5ceaeed5eec28a4a0f0c36d81308c4be501745b8e284afd37d6ab93b",
+      "examples/deskwar/node_modules/everlight-engine/package.json": "8b2cc096f880f757f16f527cea90f6959b4aed8047346774e0c1aad7dd1cb379",
+      "examples/deskwar/tsconfig.json": "e0598280fc97c8355a2effd109a52419659039903e50c3ac00aac688411c36b7",
+      "package-lock.json": "f9de3297997a25e4883a479994871607e4a97777137d4fa59735e8b01ef04a15",
+      "tsconfig.json": "c58153f19cc21efc11ffcb5f3493a0e7dca0732d62345004bdea090ad24660e1"
+    },
+    "modified": {
+      "examples/rendering/execution/measure/day.ts": "62b05cd0d2228428cfa608d43f4358117d598978b765aac2a2aa8a79c4702de9",
+      "examples/rendering/execution/measure/gpu.ts": "3109e8de4fcb4ccf6d00285f209205f3aa5ebfc31f00b24179dcec79b2834a93",
+      "examples/rendering/execution/measure/mock.ts": "6f59e93afeef74998a74479b79cea1f4d58cf4ad372b35ad2d77ff9715a786d9",
+      "examples/rendering/execution/measure/page.ts": "d55f8248f92a3ab4c5947336c9bc18a83b3c643f01236b81dffa0522f8e39000",
+      "examples/rendering/execution/measure/quality.ts": "d91899128c8acb8f99fad616841c05ceb8f50b05656ca9b9dc4ffc013cc31987",
+      "examples/rendering/execution/measure/run.ts": "b01aba5d83027404aa77831b46c4bd9a8f9d77384dc0ede43916e719e2680f16",
+      "package.json": "6737bcf35303b6901ee6a340d5b8a61a37893ff8c6b63db8cc58fd125301a6fb",
+      "packages/engine/src/execution/session.ts": "129ee4dbc34bc394c9660e2bc4329f4c35ebfd61a4f290825ba2393c082e01b0",
+      "packages/engine/src/worlds/execution-scheduler.ts": "e13a3405cc58b2d8f1d529e417527a7a299ae54cf7e21ad523a33ab52604bc16",
+      "packages/engine/src/worlds/execution.ts": "5afa1faf530447f1e1d5774165b4c5a187e4e59d7ed098c0adf694aa8cd041aa",
+      "packages/engine/src/worlds/scheduler.ts": "746d4a9b8694f91ecaa96d85cbd97bde9579692ee5d2f2c08686684959978401",
+      "packages/rendering/src/compile/schedule.ts": "76f6b25d41171e5a6e4a8a14a36b02fe7ea5605a2acf888a705436045b704f1e",
+      "packages/rendering/src/compile/types.ts": "bb5ffe40b8ff8570048845b87edb055ddf58829b997279bf1790dd8c26e717c9",
+      "packages/rendering/src/device/shared/timing.ts": "365336162c10fdc4f45b08e20a3b2b195a34569d1dde4d2156fa0e2b735b6294",
+      "packages/rendering/src/device/types.ts": "a75befdc681acaee9219e27120dd7b85506d040a78a664377d3ad64d7b5c9850",
+      "packages/rendering/src/device/webgl2/context.ts": "02e698a2ce05fcbbd80fca96a7b6d426e95ee9ba56cc20e6e84a24dac216ea17",
+      "packages/rendering/src/device/webgl2/device.ts": "77db6bf3d98e740bcca1a9531390b854345ee545e13fd850aea87c34d4b949b6",
+      "packages/rendering/src/device/webgl2/index.ts": "44ad9459aba08a7cf1903f357d5e788ecd96620cc02a20ad511c834bccb94f96",
+      "packages/rendering/src/device/webgl2/timer.ts": "b3fb2996b0d3b00af1f574be3c1f30c465d66abdd150c320103d92eba4c74a6e",
+      "packages/rendering/src/device/webgpu/device.ts": "e4bfba4e9a1ff923821c8021003230e07cfa2c9316417f592533188285216d15",
+      "packages/rendering/src/device/webgpu/timer.ts": "10208fb11e391a363cc0963c1152d09525e780d6e1424a54ab51dfa79f48fa05",
+      "packages/rendering/src/features/terrain/draw.ts": "ec6043f60b3779d5388089acefec1c965be8e10f51234fc2f97642341c216954",
+      "packages/rendering/src/features/terrain/host.ts": "5d7b32073826dd431412a32e0d9bc72bc3db5060430cdf22f2edc36b4fd528b4",
+      "packages/rendering/src/features/terrain/index.ts": "45299c9526b72cbfa2ffdf019932e523c54dd8831e05605c6da70baf8fc174d5",
+      "packages/rendering/src/features/terrain/query.ts": "1a7d62b6132b3090ad81ad8ce500bba012ddfa6c7f8624a7c7f1dacec2928347",
+      "packages/rendering/src/features/terrain/resources.ts": "d7cc13ab05d5d6efb9c0ca24f4439405d8fa7e766df40a989115168289e024c8",
+      "packages/rendering/src/host/types.ts": "fc5ec656f70a33662f4d72e5230cfc54a32ea1e9303a3d66230b9ec80691757f",
+      "packages/rendering/src/host/view.ts": "e7b9ea633396591e958bc72915de9099b8ce884b210bfeab0a27f01f402a4b4a",
+      "packages/rendering/src/integration/group.ts": "94a8cff9ccff422ae82f2ecb49a926ec7e420d85840c421011e103ae7d663469",
+      "packages/rendering/src/integration/presentation.ts": "18e259254cb7e19eb1fb201db582ec4d053b0fe998809e939c3fcd335e459d09",
+      "packages/rendering/tests/schedule.test.ts": "c6c407bce90d6f0581630008cd54b5527fbfbf488acab0c05f31d7afc1d3ae2c",
+      "packages/rendering/tests/terrain.test.ts": "4bcc43cc8d2dae5b848a1de74c2996a1daa571808b9083e4397a808908609af8",
+      "packages/rendering/tools/gpu-page.ts": "ca0659c2c5dc4480e2aa71b1353e4b30a9b966e47ef8812c2f08a600cc394b47",
+      "tests/multi-world-execution-scheduler.test.ts": "0cce4a936df6b7030fbfd92b021f0ff7fb624d6d68416bc86a304ba38534a1b4"
+    },
+    "untracked": {
+      "docs/features/api-document/v2/development.ko.md": "dbffa1868c6b3a392e9945b90dbb6764a7f746a2e3f93891ebae62910f2b251c",
+      "docs/features/api-document/v2/prompt.ko.md": "d4c7ee42476e6d0a7157eb7032c071daca72f1ad55d4fd743dc8c8e77da82c24",
+      "docs/features/api-document/v2/proposal.ko.md": "7756779dc9d31750a07761511e3b5a0a3b75ba8d31e6053956f24e8f52a339bc",
+      "docs/features/api-document/v2/shore.ko.md": "3300445c1d1edbe83aba8a0a8ec3f692fd2729e01e46985623dfeb9c928e9f17",
+      "docs/features/api-document/v2/verification.ko.md": "caaec23a56e381b1d7251b22b9670cbb378cec603d8e29a792f2bb87dde65b5f",
+      "docs/features/benchmark/contract.ko.md": "8150e916d507e9a305eecd1d8aa86f45ef14860f5a12cc2052bd19835ccc775b",
+      "docs/features/benchmark/progress.ko.md": "ff64ca74974e86104fdb539c0101d494f51f29c09659adc45f3bfa7454296977",
+      "examples/passage/README.md": "a650b713d7a730a0997d81be91a194bc3a726b80d9fb6adc046887f48c216e45",
+      "examples/passage/audio/here-for-a-moment.mp3": "b2f036276b14fa051e9dc290b8c26803096f8f98fcdcb95681be0a79da31eb35",
+      "examples/passage/audio/here-for-a-moment.wav": "849ccff7b69dde1894400531a118f0f4ff70d3d8e3da5a80373a3ffc80d39141",
+      "examples/passage/bike.ts": "cc6e9f72323cb0c4219a9ba8dbb478aa3022e705e7f2f4550ae73aa024d5d977",
+      "examples/passage/bike.wgsl": "2a807ba24066446d9de61b04c9841cd3e77e17de950f051ce6f54243bb1687d1",
+      "examples/passage/build.mjs": "43b0a899283e52a6c3fd338f6dbdd19bd28a854d51aed6852982ea65e8d2775e",
+      "examples/passage/climate.wgsl": "fe99b5939dc56ee811b9c7ceed0314a035a63ecc340537a2719bd43c54820b09",
+      "examples/passage/common.wgsl": "c7b751424472ba555ff5afaa0b7b581863d6103946f3be81065a0c64e87cd4aa",
+      "examples/passage/contact.wgsl": "85a2384bde91532a03881e197768255ca47fcf91c22f86467b5131ca1580e005",
+      "examples/passage/dashboard.ts": "0af1dee8333b5a802c5d045bd96658ae76bf4fbbf8c27c46938120f036d29727",
+      "examples/passage/docs/README.md": "00be4c209ec8ca3e8068fd1dd0b43769d2e7ba51dcb40a58056d3099cef538ca",
+      "examples/passage/docs/features/graphics/priorities.ko.md": "1002befa4db978c861cadb5e364d862c41a72453bcdc74c56465d5cbb325a4bf",
+      "examples/passage/docs/features/graphics/verification.ko.md": "8bb204fd8ef387137849dda38c6bbc9b0efe5d799f15d37cb264acb0b61db439",
+      "examples/passage/docs/features/intro/frames/basin.jpg": "52e395670c3aebc22107d9ff06c8e581a160ca5b6aac8fc06cc5fb8da2862608",
+      "examples/passage/docs/features/intro/frames/gate.jpg": "b7fbe180df7be91bec763f8afb1a6dc4d81effa460ef8c98e71e57e206b8ad47",
+      "examples/passage/docs/features/intro/frames/ridge.jpg": "4252d806ef8e35b4a2bd243318e3b5c802e89415974cbc01ffc903ea36a676a0",
+      "examples/passage/docs/features/intro/frames/shore.jpg": "c9f2eb1283c89d54307da826f665adc771d41fd3e2dac8f0ce3779d54f31ad6c",
+      "examples/passage/docs/features/intro/frames/sunbreak.jpg": "ccd5daa08e7c9d2c3017202ad32e9191306194b48234f8e6c6e373e20fb74cac",
+      "examples/passage/docs/features/intro/game-design.ko.md": "f1ca6b489c0140396404f814558d1fb245526471ff3802097b1fe5400c67c2f5",
+      "examples/passage/docs/features/intro/proposal.ko.md": "9ae7cd4b32c30d700ead05825bb6717aa8c47f9df2f1a4a4ea0eca28eb560150",
+      "examples/passage/docs/features/intro/sequence.ko.md": "980f8b4ead36ea0118a4c9dc533657fab9b4499e3c81428b0b5cebefb7039c79",
+      "examples/passage/foley.ts": "17deb14f7cd436621a937bc5c9dd99eaddd4cf9d15d151d31ac1023da6b5b089",
+      "examples/passage/gate.wgsl": "98486b9510adf013b563e849c2b1ede422a3f6d290482c2ad634ade13084f198",
+      "examples/passage/index.html": "3c67d858437aaecf9ceb7492584f73f51fce58a550d9de4189a6cbf6aaf6317b",
+      "examples/passage/input.ts": "5121bbb4c24d309cc8c21f5221bbe69d5c2caad963cf338dd1b2b75a089e4838",
+      "examples/passage/landscape.wgsl": "5965e3686e556b4b607f6abacab8862ae44544c0548076f53a33c51f79e85112",
+      "examples/passage/main.ts": "478a81a9471401bc890aa98c6fb4fe4fef6893e5f0901e59116aa90d3fe974f4",
+      "examples/passage/mount.wgsl": "09d5f237a241eec8e7bc27c07746fc19c36779e38b5322ecb6ecb414ab4c91ca",
+      "examples/passage/package.json": "d11e3660759a0e698048d65ac182f738581499f3ee3919e7baed5a76f36ab7e2",
+      "examples/passage/pattern.wgsl": "8e6b5049b9d24b5a79744eb3c47260e6d212a64cc49195fa8b66741e3dca5050",
+      "examples/passage/playback.mjs": "9f22b6866f38d1ebc26e0e99bffa2aa7c76a1ed066b62b427ad961a224a31380",
+      "examples/passage/relief.wgsl": "d70fef08c0810fa54c83d5819949b467cfeca77b3b5cc2e69a238753677aeab1",
+      "examples/passage/render.test.ts": "cafd44deef740ec2ad24fcdab636fce480faf1259bd5fa8b7aecb4686db10451",
+      "examples/passage/scene.ts": "929fd84e4489ef92e626c8f24940c59ac68c1c4074b98d1330bdd1c41dd8c678",
+      "examples/passage/sequence.test.ts": "e4d755345a60e16a8ed777079649bd85c07ebf9a589e038b966a6d8c93b00c95",
+      "examples/passage/sequence.ts": "66e6024299e9570e170056161a5abdd8f4e38103d040a0d8d180f5ce0b402a62",
+      "examples/passage/shutter.wgsl": "46e3776cd52750f4fd105201ac089a9245e8b9b75770f92c600908c4436778cd",
+      "examples/passage/sky.wgsl": "f26551b3f43896436e1d947d5a3c6a74449f63c53f1e3e1934726e86dffeda68",
+      "examples/passage/style.css": "47a661e223712af54b2818e4d45c88daa3dce06c4d05bcb0adf7861cda5ccffe",
+      "examples/passage/terrain.ts": "fb14ebb0ab7ae2bd1f8dca418ef59ba02ed3a53e5de4a2583348c0584e6984d3",
+      "examples/passage/traveller.wgsl": "7d3a27650ae4d18a5db4126b0dfec7fb9cd3e8b8764e05b27465fabd86dc3e2e",
+      "examples/passage/tsconfig.json": "eef85074f9134318399a09d3eefcf5ad0bfa47a3ec981308dc25e1bde4e3ba75",
+      "examples/passage/vehicle.test.ts": "8ee103174abe65ecbc488a68608a0d67e33a85590cfd6a68f1f286c112cf5276",
+      "examples/passage/vehicle.ts": "d20e4d8615b98bea166caf6eea3a23ade0333fb2c3c3479028c82f8bdd57edc3",
+      "examples/passage/vite.config.ts": "d425c83438a0cbfdad3b2dc68e20507206cc312528d46c61dc0a7f73dca01081",
+      "examples/passage/walk.test.ts": "f3165570142f7e92f7ca96353eb2c008cb47ea694927b1143492b8d2ba8e3dc8",
+      "examples/passage/walk.ts": "4fb465843c6db95b51d1ed2e76d2d4d7e3eba2490dbfcb02ec0130d0643c9c0e",
+      "examples/rendering/execution/engine-paths.test.mjs": "6770849907147f8ef2779512658353d73a370d3b7e8ae043095f4fbac4bea46e",
+      "examples/rendering/execution/measure/audit-v2.mjs": "ec5e44cd1b3ce7cc7123fea0387ca625a44db5e1b49b5d20fa06b0f575d4c274",
+      "examples/rendering/execution/measure/audit-v2.test.mjs": "34bb5ef7e92ef4c73118200013de7ec839501d1676aea7396ad3cc5ed148c1b5",
+      "examples/rendering/execution/measure/audit-v3.mjs": "a3b70e8bbeebf8bb781fb8e52a4466522670761a26308b3aea082db0ed1ea63f",
+      "examples/rendering/execution/measure/audit-v3.test.mjs": "7a8c901df8500015f1f4d1677f11dabecc39ae1f728e95656f3aec320e5c2135",
+      "examples/rendering/execution/measure/dependencies.ts": "a15a92478f296f9e3eda9f46edb314359b5e0c88d6b365f95d45ce9ba6a359fb",
+      "examples/rendering/execution/measure/gravel-diff.ts": "8d4364f0ddcc9678977a98018cb4e71f178107dd7a79de1396f5609e15da99dd",
+      "examples/rendering/execution/measure/gravel-reference.test.ts": "5c90d10877fa8b5c2f00c30e6ea8b2117879e92f7b68b9101f3469c23f49a0e5",
+      "examples/rendering/execution/measure/gravel-reference.ts": "f45507e6865d0c09d19e0f62b917db03e5686fe3236a9dfb172a1051def95f1e",
+      "examples/rendering/execution/measure/gravel.test.ts": "d3a413d1cb7ead09aa32e400a0c77446974dc149848f9cf472dd43086218da75",
+      "examples/rendering/execution/measure/gravel.ts": "5b9618154b20ab51b17423bc84d9d75c4913b2265ab4a8f1bf8e4868b26d78f8",
+      "examples/rendering/execution/measure/paired-v2.mjs": "c797c42a0671c7507ff5f72e142be8136029840859ddc482fdc07d58a580e6f3",
+      "examples/rendering/execution/measure/prepare-v2.mjs": "6a51ca012f99f6694011a80f3d30e337e284f4bc215ce940d1f94e415b3d9670",
+      "examples/rendering/execution/measure/profile-v2.mjs": "c22f3a87720cae58dd73139bb781f193f2d563e60cef7064b5fc9ab87e42e4c8",
+      "examples/rendering/execution/measure/realtime.ts": "6826bcacda26a4a1f05286b95af628ce98f884f15f24318a7dac277ac8cb8684",
+      "examples/rendering/execution/measure/regions.test.ts": "e60e8df68fe5559bd1c36b07623395851c72d06ad67e9fe5bc4f6aeb9b4e0ed3",
+      "examples/rendering/execution/measure/regions.ts": "246246631386b64df2c8b9dc569dc67d076281b0a6c035149644aeaaa7898eb3",
+      "examples/rendering/execution/measure/resolution.test.ts": "f5d8be18c57babafdebce733a7843cbc7b0590915ba356aea73ae9647eb9577c",
+      "examples/rendering/execution/measure/resolution.ts": "3ca868af1a3640043420578eac4f819a5fe8ea11212296781f81be1d905c1275",
+      "examples/rendering/execution/measure/timing.test.ts": "9ca528416cdefc2fd427f00025ecdba3df34b691b66b33691510c870a5086956",
+      "examples/rendering/execution/measure/timing.ts": "ffc0688d96f0e10620bded4d86a6e2d1af4d965f8bcfc14c7f3563fdc052f8b6",
+      "examples/rendering/execution/measure/yard-masks.test.ts": "10d811550dfba439061b0f6b529489baffbc5b869a6ca4fa606b3a9e8cd8183e",
+      "examples/rendering/execution/measure/yard-masks.ts": "3016a090df3f93254d8e19d092e94a1e1047893cf369d87bff7604bf0ccbca82",
+      "examples/rendering/execution/measure/yard-regions.ts": "9b31558662724afc887ce66351f4ac988bb9c6e9be12c6a40ce9c6950263eeeb",
+      "examples/rendering/tsconfig.joint.json": "117ea798335e8349c0988be64ae7353ff5a487e7c1eed9fe7269d253f7051a16",
+      "packages/engine/src/execution/observation.ts": "a48395502203700574dbf91457c71bbba2bf1a9f2001b1ee3e8e8b61e7f582fa",
+      "packages/engine/src/worlds/execution-inputs.ts": "9f235179a5451b735697209d188e8141f076dade0ae9ffbbeccae6600d935b1f",
+      "packages/engine/src/worlds/execution-owner.ts": "86d638c94bef748ea89e3ac19a1f99a3a4655774a567f05782fc04eefaccb88b",
+      "packages/engine/src/worlds/execution-turn.ts": "a46d03528f43faf68b9dbf0b3627d8be24b49c78dee232fd6deeb25ffc364550",
+      "packages/rendering/src/compile/frequency.ts": "335ac4e5d795d4e656ee814eecc2ae1caa27e50ede0a3cb57266055b9c5f919a",
+      "packages/rendering/src/device/observe.ts": "375381d6f86f2e6caefb32bc7dd0ee13a881ffc2a4436adbd73fcd6d61b7020c",
+      "packages/rendering/tests/gpu-guard.test.ts": "9c4ff958a8ff88d403238f1ce6cb83488ec5f3205f9a84e370458706687d6ddd",
+      "packages/rendering/tests/submission-timing.test.ts": "c2c3e8a522f18f8fb40acbbdef36a8433fe6efe628cfcb54a819b4584ea59eaf",
+      "packages/rendering/tools/gpu-guard.ts": "fc8b69e1997205eac2c36a543fa2504b8e64a790ace187f6cc5aa9f5beed55bf",
+      "tests/execution-ford.test.ts": "6783a4a6fc5ad66e7f5e86a8badb2bd8442ff569db6d7e35709f51b0ff668be9",
+      "tests/fixtures/ford-display.ts": "89ac0ef3d5e0f76ca369f9cab77fc4b6cb4b2307606cdba3a35b8b04a5727a82",
+      "tests/fixtures/ford-execution.ts": "ed039a8b1982d3cabdf47b1c2a16a24ddfc46d9a92eadf019d79eca0e98e2c20",
+      "tests/fixtures/ford-restore.mjs": "09cd9964f4ee51dd4b32c245cbf88858ef313e313f1aa5ee3da3ecc1a0db29a3",
+      "tests/multi-world-execution-fixture.ts": "1987a5f0e29ad07fc4a10bba067e2b36882558db4bd7eeb848e03bcc651b148c",
+      "tests/multi-world-execution-inputs.test.ts": "f65bbc2bbcbae4831b6f878e7d6574153c137d3ab72fcd28002041610bd2a0c6",
+      "tests/multi-world-execution-replay.mjs": "a9a0c01cdc6d1cbecfefd68dd4624254fdd03f670f187a15ae8608d5a94b44ea",
+      "tests/multi-world-execution-restore.test.ts": "a19b10defa20134307e17380f2a022d5d84085e4144ee282befd645416b3a817"
+    }
+  }
+}

@@ -11,7 +11,7 @@ export type {
   Type,
 } from 'typescript/unstable/sync'
 export { version } from 'typescript'
-export { SyntaxKind } from 'typescript/unstable/ast'
+export { SyntaxKind, NodeFlags } from 'typescript/unstable/ast'
 export type { Node, SourceFile } from 'typescript/unstable/ast'
 
 import type { Node, SourceFile } from 'typescript/unstable/ast'

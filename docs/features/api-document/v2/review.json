@@ -1,0 +1,698 @@
+{
+  "input": {
+    "date": "2026-12-27",
+    "head": "7a650d618a7c61f4c368bba6d62d66829743a2e5",
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v24.18.0",
+    "typescript": "7.0.2",
+    "initialFiles": 5416,
+    "initialDigest": "3ce68890ac97307d834aa575a455b26f130df369af12339f22b1e03bb7bce825",
+    "untrackedExamples": {
+      "catalog.json": 1,
+      "deskwar": 2,
+      "motion": 2,
+      "passage": 49,
+      "rendering": 38
+    },
+    "sourceFiles": 5418,
+    "sourceManifestSHA256": "e2ce16e9728960a44c4d471e0f7b7be87af9d070086bb43dcf3e8d0586e5fdb4",
+    "changes": {
+      "examples/deskwar/checks.ts": "f3acf3c210b842c5f4da33c9baed455ec1d96e143e18a94ff633bbcbe7db5e5a",
+      "examples/passage/checks.ts": "039780f74f9f086044f2bb1be905e7763d617d1ca40c2f5ecfbf259ca366c129",
+      "examples/rendering/water/checks.ts": "cff39e653739103e5d5051580ce2373a9c88402ff11fc24a3aab20586eb58342",
+      "packages/capability/src/evidence.ts": "d5be1d04691de174803c56078f0a3cc1eea0211829299233f5d6b8a1b2e737a8",
+      "packages/capability/src/example-query.ts": "79f1ed9efae2042d6851905e6761f91c5df741a3e4eabcc9e7165e079eeec9a9",
+      "packages/capability/src/guides.ts": "19b79d3124c190e08a479fedee9045394ebc00675cd4fb56349266975606c02d",
+      "packages/capability/src/references.ts": "9b4350b3a7109a0fc146be5ad7c2d7e692f6905808d666aadf61a6dab2d744d5",
+      "packages/capability/src/trace.ts": "16de0e7efb1d9c1adfc91775dcf42a4d7d0392d42327ca9b514edd125153d151",
+      "packages/capability/tests/catalog.test.ts": "a144ea379b46c2a71865618c819eb95b27159b730fd6026432bebc57de2886ab",
+      "packages/capability/tests/evidence.test.ts": "9def48d3f4f673c0d078c3d4cb561f20fc3c95b92649c55f6b4a1d0e3ea0f669",
+      "packages/capability/tests/publish.test.ts": "f8769a5b455adb445d106ad238c7d045d80f9a0b706711bed26a444eaec87be4",
+      "packages/cli/tests/example.test.ts": "36037104dc9db296b037c5ec31dd72ece6f34a492c8bd14eeef226a7175c859d",
+      "scripts/check-api-examples.mjs": "c2241fbbf419a1d70797638156b1a0cf63243ecc9b0fffcc07c317a336893d12",
+      "evals/capability/api-document/recount.mjs": "23004dd822d482b003647363955660307f9b30672d4a937cd5ecdbcc0f8ef26b",
+      "evals/capability/api-document/review-cli.mjs": "63a51b1b6473fa8b75c0bc18fe17da9634fc1d6810a59043ab16700a85d925cc",
+      "packages/cli/README.md": "a7d5a3ada23ad7a81bf6e9c9184bf31d84bdb22b9acf21a5dff2afc0bc34ce47",
+      "packages/cli/guides/commands.ko.md": "5c5559facfe5dd10a883b4901bc18dfe112fac8a8e3a9a076bc2e556bd28acec",
+      "packages/capability/src/extract.ts": "e911b2dc4c7d0a4c67f3a80bf0dc8d21bba01a9c8505f862ab99c6ce6975004f",
+      "packages/capability/tests/extract.test.ts": "1cb3e5c3a727bb0caa1d659acaaa93e7a023b9e187ad6567c08a2d12e1519726"
+    }
+  },
+  "publication": {
+    "P0": {
+      "schema": 2,
+      "hash": "sha256:d9423a1d710087f1fd0b3b29cae52d288ce73922d85db543de02c75b345f38e3",
+      "fileSHA256": "4ca61ae9aa79dc4fd0a8afcadda1fe32b59cbaa8dae08d325a740f5308da6429",
+      "bytes": 7139512,
+      "missingSummaries": 34
+    },
+    "P1": {
+      "schema": 3,
+      "hash": "sha256:234581c6498ffb6759376048643faf4143baf0c8fc43deb8ea8157afb3510ba3",
+      "fileSHA256": "7473aaffb768bcb3c73dad1965079131a327964932d5ec4aa6da69c08da02dbf",
+      "bytes": 7681573,
+      "missingSummaries": 0
+    },
+    "P2": {
+      "schema": 3,
+      "hash": "sha256:2ec9ea03d08381a0ccc3d975fc6a52ad829931d96868b5b3baf77129889a0e24",
+      "fileSHA256": "9c773881f3e65edb199aeeebfb3ee87b319a3cfcb283396701215cc45e4f2615",
+      "bytes": 7736150,
+      "missingSummaries": 0
+    }
+  },
+  "cli": {
+    "hash": "sha256:2ec9ea03d08381a0ccc3d975fc6a52ad829931d96868b5b3baf77129889a0e24",
+    "ranks": [
+      2,
+      2,
+      2,
+      1
+    ],
+    "api": 5,
+    "checks": [
+      {
+        "args": [
+          "find",
+          "guide",
+          "검은 모래",
+          "--limit",
+          "3"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "describe",
+          "guide",
+          "rendering/shore#2"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "find",
+          "guide",
+          "체적 구름",
+          "--limit",
+          "3"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "describe",
+          "guide",
+          "rendering/shore#3"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "find",
+          "guide",
+          "시간축 렌더링",
+          "--limit",
+          "3"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "describe",
+          "guide",
+          "rendering/shore#4"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "find",
+          "guide",
+          "temporalResolve",
+          "--limit",
+          "3"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "describe",
+          "guide",
+          "rendering/shore#4"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "describe",
+          "api",
+          "terrain,deferredLighting,cloudLayer,waterShading,temporalResolve",
+          "--module",
+          "@everlight/rendering/features"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "get",
+          "example",
+          "--module",
+          "@everlight/rendering/features"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "find",
+          "example",
+          "--api",
+          "grant",
+          "--module",
+          "gameplay"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "find",
+          "example",
+          "--api",
+          "@everlight/rendering/features#terrain"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "describe",
+          "example",
+          "deskwar/gather@default,deskwar/gather@idle,passage@default,passage@frame-temporal,passage@temporal,rendering/water/calm@default,rendering/water/shore@base,rendering/water/shore@both,rendering/water/shore@default,rendering/water/shore@open"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "describe",
+          "example",
+          "calm,none,calm@lost"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "find",
+          "example",
+          "zzzunknown"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "find",
+          "example",
+          "--api",
+          "terrain"
+        ],
+        "status": "api.ambiguous"
+      },
+      {
+        "args": [
+          "find",
+          "example",
+          "--api",
+          "waterScene"
+        ],
+        "status": "api.missing"
+      },
+      {
+        "args": [
+          "find",
+          "example",
+          "--api",
+          "@everlight/rendering/features#terrain",
+          "--module",
+          "gameplay"
+        ],
+        "status": "api.moduleMismatch"
+      },
+      {
+        "args": [
+          "get",
+          "guide"
+        ],
+        "status": "ok"
+      },
+      {
+        "args": [
+          "get",
+          "example"
+        ],
+        "status": "api.index",
+        "reason": "legacy"
+      },
+      {
+        "args": [
+          "get",
+          "example"
+        ],
+        "status": "api.index",
+        "reason": "unsupported"
+      },
+      {
+        "args": [
+          "get",
+          "example"
+        ],
+        "status": "api.index",
+        "reason": "invalid"
+      },
+      {
+        "args": [
+          "get",
+          "example"
+        ],
+        "status": "api.index",
+        "reason": "hashMismatch"
+      }
+    ],
+    "observations": 20,
+    "packagedGuideLinks": 158
+  },
+  "cases": {
+    "outcomes": {
+      "replayed": 2,
+      "compiled": 10,
+      "rejected": 6,
+      "submitted": 2
+    },
+    "unchangedObservations": 20,
+    "previousReportChanges": {
+      "config,checker": 2,
+      "engine,config,checker": 18
+    },
+    "checksSHA256": "f419f698c915b9c99ce0314863bc2ce0ce6c9f8105720434a457b021e95d60d0"
+  },
+  "catalog": {
+    "guides": 48,
+    "sections": 428,
+    "functions": 2617,
+    "modules": 117,
+    "entries": 8,
+    "sites": {
+      "api": 437,
+      "local": 175,
+      "unknown": 2
+    },
+    "incomplete": [
+      {
+        "file": "examples/deskwar/arsenal.ts",
+        "line": 251,
+        "column": 15
+      },
+      {
+        "file": "examples/deskwar/battle.ts",
+        "line": 49,
+        "column": 49
+      }
+    ]
+  },
+  "frozen": {
+    "plan": "sha256:e9f46eb40db6758d8632b8973c672f8f03481e6af07ed3306f47d571aa4fda11",
+    "modelCalls": 0,
+    "valid": {
+      "started": 16,
+      "reached": 0,
+      "final": 0,
+      "medianMs": null
+    },
+    "missing": [
+      "C-T1-2",
+      "B-T3-2"
+    ],
+    "recount": {
+      "inputs": 153,
+      "digest": "sha256:20d84ddffe8886dd92068b91d37e7ea0d8cdd12679cf831c6b0213bf96ab0900",
+      "events": 483,
+      "objects": 116,
+      "receipts": 16,
+      "helpOnly": 14,
+      "lanes": [
+        {
+          "condition": "A",
+          "attempts": 7,
+          "retries": 1,
+          "infraErrors": 1,
+          "pending": [],
+          "slots": [
+            "A-T1-1",
+            "A-T2-1",
+            "A-T3-1",
+            "A-T1-2",
+            "A-T2-2",
+            "A-T3-2"
+          ],
+          "behaviorMs": [
+            null,
+            43323,
+            23078,
+            null,
+            37589,
+            17622
+          ],
+          "firstPassMs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "judged": 6,
+          "finalPass": 0,
+          "supportErrors": 18,
+          "claims": 20,
+          "unknown": 2,
+          "absent": 0,
+          "unfulfilled": 20
+        },
+        {
+          "condition": "B",
+          "attempts": 6,
+          "retries": 0,
+          "infraErrors": 1,
+          "pending": [
+            "B-T3-2"
+          ],
+          "slots": [
+            "B-T1-1",
+            "B-T2-1",
+            "B-T3-1",
+            "B-T1-2",
+            "B-T2-2",
+            "B-T3-2"
+          ],
+          "behaviorMs": [
+            null,
+            42021,
+            21643,
+            null,
+            77543,
+            null
+          ],
+          "firstPassMs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "judged": 5,
+          "finalPass": 0,
+          "supportErrors": 15,
+          "claims": 17,
+          "unknown": 2,
+          "absent": 0,
+          "unfulfilled": 17
+        },
+        {
+          "condition": "C",
+          "attempts": 7,
+          "retries": 1,
+          "infraErrors": 2,
+          "pending": [
+            "C-T1-2"
+          ],
+          "slots": [
+            "C-T1-1",
+            "C-T2-1",
+            "C-T3-1",
+            "C-T1-2",
+            "C-T2-2",
+            "C-T3-2"
+          ],
+          "behaviorMs": [
+            null,
+            43189,
+            20164,
+            null,
+            43683,
+            20024
+          ],
+          "firstPassMs": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "judged": 5,
+          "finalPass": 0,
+          "supportErrors": 15,
+          "claims": 17,
+          "unknown": 2,
+          "absent": 0,
+          "unfulfilled": 17
+        }
+      ]
+    },
+    "references": {
+      "exact": 0,
+      "additional": 35,
+      "other": 13,
+      "unknown": 6,
+      "unmatched": 0
+    },
+    "terminations": {
+      "finished": 16,
+      "infraError": 4
+    },
+    "timeouts": 0
+  },
+  "publicApi": {
+    "baseline": 62,
+    "before": 133,
+    "after": 133,
+    "added": [
+      "@everlight/rendering/features · characterGeometry is not classified",
+      "@everlight/rendering/host · DeformationRetention is not classified",
+      "@everlight/rendering/host · deformationUsage is not classified",
+      "entry points · @everlight/articulation is not classified",
+      "entry points · @everlight/cloth is not classified",
+      "entry points · @everlight/contact is not classified",
+      "entry points · @everlight/deformation is not classified",
+      "entry points · @everlight/dynamics is not classified",
+      "entry points · @everlight/face is not classified",
+      "entry points · @everlight/kinematics is not classified",
+      "entry points · @everlight/locomotion is not classified",
+      "entry points · @everlight/motion is not classified",
+      "entry points · @everlight/motion-authoring is not classified",
+      "entry points · @everlight/motion-capture is not classified",
+      "entry points · @everlight/motion-exchange is not classified",
+      "entry points · @everlight/motion-inspect is not classified",
+      "entry points · @everlight/motion-interaction is not classified",
+      "entry points · @everlight/motion-policy is not classified",
+      "entry points · @everlight/motion-runtime is not classified",
+      "entry points · @everlight/motion-search is not classified",
+      "entry points · @everlight/motion-synthesis is not classified",
+      "entry points · @everlight/physical-control is not classified",
+      "entry points · @everlight/pose is not classified",
+      "entry points · @everlight/procedural-motion is not classified",
+      "entry points · @everlight/retarget is not classified",
+      "entry points · @everlight/rigging is not classified",
+      "entry points · @everlight/secondary is not classified",
+      "entry points · @everlight/skinning is not classified",
+      "entry points · @everlight/strands is not classified",
+      "entry points · @everlight/tissue is not classified",
+      "entry points · @everlight/trajectory is not classified",
+      "entry points · everlight-engine/constraints is not classified",
+      "entry points · everlight-engine/curves is not classified",
+      "entry points · everlight-engine/geometry is not classified",
+      "entry points · everlight-engine/solver is not classified",
+      "entry points · everlight-engine/spatial is not classified",
+      "entry points · everlight-engine/weights is not classified",
+      "everlight-engine/animation · AnimationNodeTrace is not classified",
+      "everlight-engine/animation · AnimationOperation is not classified",
+      "everlight-engine/animation · AnimationPlan is not classified",
+      "everlight-engine/animation · AnimationPlan.bind is not classified",
+      "everlight-engine/animation · AnimationPort is not classified",
+      "everlight-engine/animation · AnimationProvider is not classified",
+      "everlight-engine/animation · AnimationRef is not classified",
+      "everlight-engine/animation · AnimationSample is not classified",
+      "everlight-engine/animation · AnimationSource is not classified",
+      "everlight-engine/animation · BoundAnimation is not classified",
+      "everlight-engine/animation · BoundAnimation.evaluate is not classified",
+      "everlight-engine/animation · animationCall is not classified",
+      "everlight-engine/animation · animationOperation is not classified",
+      "everlight-engine/animation · animationRecipe is not classified",
+      "everlight-engine/animation · animationRefSchema is not classified",
+      "everlight-engine/animation · animationSourceSchema is not classified",
+      "everlight-engine/animation · animationSubgraph is not classified",
+      "everlight-engine/animation · compileAnimationSource is not classified",
+      "everlight-engine/field · Flow is not classified",
+      "everlight-engine/field · VolumeField is not classified",
+      "everlight-engine/field · field is not classified",
+      "everlight-engine/modeling · EvaluatedModel is not classified",
+      "everlight-engine/modeling · Ribbon is not classified",
+      "everlight-engine/modeling · Sculpt is not classified",
+      "everlight-engine/modeling · SurfaceSource is not classified",
+      "everlight-engine/modeling · evaluateModel is not classified",
+      "everlight-engine/modeling · modeling is not classified",
+      "everlight-engine/signals · FilterMemory is not classified",
+      "everlight-engine/signals · waveform is not classified",
+      "everlight-engine/time · ClockRate is not classified",
+      "everlight-engine/time · DelayBuffer is not classified",
+      "everlight-engine/time · Resampled is not classified",
+      "everlight-engine/time · TimedSample is not classified",
+      "everlight-engine/time · time is not classified"
+    ],
+    "removed": [],
+    "addedByReview": [],
+    "removedByReview": [],
+    "missingModuleSummariesBefore": [
+      "@everlight/articulation",
+      "@everlight/cloth",
+      "@everlight/contact",
+      "@everlight/deformation",
+      "@everlight/dynamics",
+      "@everlight/face",
+      "@everlight/kinematics",
+      "@everlight/locomotion",
+      "@everlight/motion",
+      "@everlight/motion-authoring",
+      "@everlight/motion-capture",
+      "@everlight/motion-exchange",
+      "@everlight/motion-inspect",
+      "@everlight/motion-interaction",
+      "@everlight/motion-policy",
+      "@everlight/motion-runtime",
+      "@everlight/motion-search",
+      "@everlight/motion-synthesis",
+      "@everlight/physical-control",
+      "@everlight/pose",
+      "@everlight/procedural-motion",
+      "@everlight/retarget",
+      "@everlight/rigging",
+      "@everlight/secondary",
+      "@everlight/skinning",
+      "@everlight/strands",
+      "@everlight/tissue",
+      "@everlight/trajectory",
+      "everlight-engine/constraints",
+      "everlight-engine/curves",
+      "everlight-engine/geometry",
+      "everlight-engine/solver",
+      "everlight-engine/spatial",
+      "everlight-engine/weights"
+    ],
+    "missingModuleSummariesAfter": [],
+    "addedByModule": {
+      "@everlight/rendering/features": 1,
+      "@everlight/rendering/host": 2,
+      "entry points": 34,
+      "everlight-engine/animation": 18,
+      "everlight-engine/field": 3,
+      "everlight-engine/modeling": 6,
+      "everlight-engine/signals": 2,
+      "everlight-engine/time": 5
+    }
+  },
+  "suites": [
+    {
+      "name": "p0",
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "name": "passage",
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "name": "basetype",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "name": "transport2",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "name": "pcm-final",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "name": "integrated",
+      "tests": 121,
+      "pass": 120,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "name": "affected",
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "name": "plain-final",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "name": "rebuild-final",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "controls": {
+    "shoreOpen": {
+      "before": {
+        "glsl-raster": "pass",
+        "wgsl-compute": "pass"
+      },
+      "after": {
+        "glsl-raster": "fail",
+        "wgsl-compute": "fail"
+      }
+    },
+    "t1ContradictionDetected": false
+  }
+}

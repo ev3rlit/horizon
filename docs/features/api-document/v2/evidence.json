@@ -1,0 +1,134 @@
+{
+  "node": "v24.18.0",
+  "typescript": "7.0.2",
+  "P1": {
+    "hash": "sha256:bb8007c579e331125f5ef150d3ce832d76c05fe1446c13365735ea490ede7125",
+    "fileHash": "bbe77dfb732ad581eb20d5d6d4210b73c6a710282490f401866b3009803e9e32",
+    "entries": 8,
+    "sites": 614,
+    "checks": 20,
+    "outcomes": {}
+  },
+  "P2": {
+    "hash": "sha256:51644d99e99794e5431047438a611f68aba7dd755db7d5adbe694b125acb06e9",
+    "fileHash": "bbbe8ff9986648a607c1b3a286b847be76f8f8f08ed8c31b0fa95bb739e444eb",
+    "entries": 8,
+    "sites": 614,
+    "checks": 20,
+    "outcomes": {
+      "replayed": 2,
+      "compiled": 10,
+      "rejected": 6,
+      "submitted": 2
+    }
+  },
+  "reversePairs": 397,
+  "surface": "3ba69bb94e2b0374de6ae5b4bd0153ec5dea15de5fbd5d33b37b22e3d845e237",
+  "trials": [
+    {
+      "condition": "A",
+      "files": 2571,
+      "digest": "9b72bd74236ab85d9b09ffb091f1963e7163d647f9155c18701bac43a10e7e3c",
+      "format": 2,
+      "hash": "sha256:804bf615d1c8fc1b35523df546747171afbc034a6821adad85e14ca99311d823",
+      "fileHash": "0279be662247dea85e4b110d64f01c78544646f45ee558d8a2a3a77938e5a717",
+      "guides": 47,
+      "sections": 423,
+      "ranks": {
+        "검은 모래": null,
+        "체적 구름": null,
+        "시간축 렌더링": null,
+        "temporalResolve": null
+      },
+      "reverse": []
+    },
+    {
+      "condition": "B",
+      "files": 2572,
+      "digest": "b26d4ad7d11fc9b297b1b0acd85fb546d51289eb92260b8b4500b4be6976bb14",
+      "format": 2,
+      "hash": "sha256:65e3195a0b723482ce416cae913fe69775b7a9e074795761388ab357868e694c",
+      "fileHash": "53e64f619551e93d63de769e8b936c8a504d9a8ef3b3e450bd76322e73dcf451",
+      "guides": 48,
+      "sections": 428,
+      "ranks": {
+        "검은 모래": 2,
+        "체적 구름": 2,
+        "시간축 렌더링": 2,
+        "temporalResolve": 1
+      },
+      "reverse": [
+        "@everlight/rendering/features#terrain",
+        "@everlight/rendering/features#deferredLighting",
+        "@everlight/rendering/features#cloudLayer",
+        "@everlight/rendering/features#waterShading",
+        "@everlight/rendering/features#temporalResolve"
+      ]
+    },
+    {
+      "condition": "C",
+      "files": 2572,
+      "digest": "9f725d5a51fe5cee2d0e63ecd0726bf86757c6cdfc370d1e9adf63b6d1340609",
+      "format": 3,
+      "hash": "sha256:ebadbdf6325273a15eff730922d194bc3ce4a08af10b8aae6e134da763b3d57e",
+      "fileHash": "a592590e7e226b83b04c16ec1f88b75b871d2519c06d47fe650bc83777cab8d1",
+      "guides": 48,
+      "sections": 428,
+      "ranks": {
+        "검은 모래": 2,
+        "체적 구름": 2,
+        "시간축 렌더링": 2,
+        "temporalResolve": 1
+      },
+      "reverse": [
+        "@everlight/rendering/features#terrain",
+        "@everlight/rendering/features#deferredLighting",
+        "@everlight/rendering/features#cloudLayer",
+        "@everlight/rendering/features#waterShading",
+        "@everlight/rendering/features#temporalResolve"
+      ]
+    }
+  ],
+  "filesChanged": {
+    "AB": 4,
+    "BC": 29
+  },
+  "audit": {
+    "unclassified": 62,
+    "added": 0,
+    "removed": 0
+  },
+  "mock": {
+    "judge": "sha256:5a921e99b4251f3188caa9cdc8ff322b8519a5ddc3ae35dff4f68b3ff1557fe3",
+    "modelCalls": 0,
+    "scheduled": 18,
+    "started": 3,
+    "reached": 2,
+    "final": 1,
+    "medianMs": 300000,
+    "finalClaims": [
+      {
+        "attemptId": "scripted-T1",
+        "support": {
+          "errors": 0,
+          "missing": [],
+          "total": 3
+        }
+      },
+      {
+        "attemptId": "scripted-T2",
+        "support": {
+          "errors": 2,
+          "missing": [
+            "matrix#elevation"
+          ],
+          "total": 5
+        }
+      },
+      {
+        "attemptId": "scripted-T3",
+        "support": null
+      }
+    ]
+  }
+}

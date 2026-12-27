@@ -91,6 +91,9 @@ export function extractPackage(
   const pending: (() => void)[] = []
   const modules: ModuleEntry[] = []
   const local = (path: string) => portable(relative(root, path))
+  // Inferred types may spell local cross-module references with the checkout path.
+  const portableType = (raw: string) =>
+    compact(raw).replaceAll('import("' + portable(root) + '/', 'import("')
 
   /** Several entries re-export the same symbol. Ask the compiler only once. */
   function once<T>(read: (symbol: Symbol) => T) {
@@ -509,7 +512,7 @@ export function extractPackage(
     const same = aliased.get(type.id)
     if (same) return same.name
     const whole = checker.typeToString(type, undefined, NO_TRUNCATION)
-    const text = compact(whole.length > SPELL_LIMIT ? checker.typeToString(type) : whole)
+    const text = portableType(whole.length > SPELL_LIMIT ? checker.typeToString(type) : whole)
     return optional ? text.replace(/ \| undefined$/, '') : text
   }
 
@@ -544,7 +547,8 @@ export function extractPackage(
     const type = checker.getDeclaredTypeOfSymbol(symbol)
     // `z.infer<typeof step>` names a value the reader cannot see.
     const opaque = target && /\btypeof\b/.test(text) && !typeParameters.length
-    const expanded = opaque && compact(checker.typeToString(type, undefined, IN_ALIAS | NO_TRUNCATION))
+    const expanded =
+      opaque && portableType(checker.typeToString(type, undefined, IN_ALIAS | NO_TRUNCATION))
     // `type Hero = Actor` has nothing of its own to list.
     const renamed =
       target?.kind === SyntaxKind.TypeReference && !fields(target).typeArguments && mentioned.size > 0
@@ -683,7 +687,10 @@ export function extractPackage(
 /** `@module` marks a comment about the file, not about its first statement. */
 function moduleSummary(text: string) {
   const comment = /^\s*\/\*\*([\s\S]*?)\*\//.exec(text)?.[1].replace(/^\s*\* ?/gm, '')
-  return comment && /^\s*@module\b/m.test(comment) ? prose(comment.split(/^\s*@/m)[0]) : undefined
+  if (!comment) return undefined
+  // A standalone trailing tag is also common in single-line entry comments.
+  const tagged = comment.replace(/[ \t]+@module\s*$/, '\n@module')
+  return /^\s*@module\b/m.test(tagged) ? prose(tagged.split(/^\s*@/m)[0]) : undefined
 }
 const prose = (text: string) => text.replace(/\s+/g, ' ').trim()
 const hidden = (node: Node) =>

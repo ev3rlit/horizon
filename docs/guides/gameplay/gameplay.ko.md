@@ -89,6 +89,7 @@ assert.deepEqual([run.read(energy), run.read(health)], [2, 3])
 `ability(a, b)`는 `atomic(sequence(a, b))`로 펼쳐집니다. `wait`와 난수 추첨, 일시 효과의 추가·해제처럼 원자적 범위에서 허용하지 않는 연산이 있으면 컴파일 단계에서 `atomic.unsupported`를 받습니다. 피격 표시는 `emit`이나 `decreased`로 알리고, 실제 재생은 확정된 결과를 받는 호스트가 담당합니다. 외부 장치 오류와 다른 수신 규칙까지 되돌리지는 않습니다.
 
 ## 실행 중에 능력을 주고 빼앗기
+<!-- everlight {"key":"gather","exampleRefs":["deskwar/gather"],"apiRefs":["everlight-engine/gameplay#AbilitySystem.readGrants@instance","everlight-engine/gameplay#AbilitySystem.grant@instance","everlight-engine/gameplay#AbilitySystem.revoke@instance"]} -->
 
 `actors`의 `grants`는 시작할 때 주는 능력입니다. 어떤 장소에 있는 동안에만 쓰는 능력은 실행 중에 `grant`로 주고 `revoke`로 회수합니다. `grant`를 두 번 부르면 능력도 두 개가 되므로 `readGrants`로 먼저 확인합니다.
 
@@ -126,6 +127,10 @@ run.dispose()
 ```
 
 사용 중인 능력을 회수하면 그 자리에서 취소합니다. 쓰던 것까지는 마치게 하려면 `revoke(held, 'RemoveOnEnd')`를 씁니다. 실행 중에 개체를 만들려면 `run.processor(abilities).createSystem(['Bag'])`을 부르고, 돌려받은 `value`를 보관해 능력을 직접 줍니다.
+
+[DESK WAR의 채집](../../../examples/deskwar/battle.ts)에서는 Clip이 채집 명령을 받고 자원 지점과의 거리가 1.27 미만일 때만 `Gather`를 보유합니다. 처음 들어갈 때 부여하고, 머무는 동안 같은 핸들로 사용합니다. 다른 곳으로 이동하라는 명령을 받으면 즉시 회수합니다. 다시 들어가면 새 핸들이 생깁니다. 첫 핸들로 사용을 시도하면 `RemovedAbility`로 거부됩니다.
+
+조건부 부여와 반복 지급은 따로 확인하세요. [효과 선언](../../../examples/deskwar/arsenal.ts)에서 채집에 성공하면 `Bundle`이 본부 `Stock`에 6을 더합니다. 대기 중에도 `Budget`은 4초마다 2를 더합니다. [명령군과 무명령군 비교](../../../examples/deskwar/gather.test.ts)에서 20Hz의 40틱부터 80틱까지 명령군 재고는 71에서 79로, 무명령군은 65에서 67로 증가합니다. 증가분 8에서 기본 수입 2를 빼면 채집으로 받은 양은 6입니다.
 
 ## 선택 파일과 시나리오
 

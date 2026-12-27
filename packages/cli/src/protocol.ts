@@ -96,6 +96,14 @@ export const streamedEvent = z.strictObject({
 })
 export type SessionEvent = z.output<typeof streamedEvent>
 export type Subscription = { next(): Promise<void>; close(): void | Promise<void> }
+export type ApiIndexSource = {
+  raw?: string
+  origin: 'project' | 'cli' | 'host'
+  path?: string
+  attempts: { origin: ApiIndexSource['origin']; code: string }[]
+  /** Repository-relative files this host confirmed are available in the project. */
+  workspaceEntries?: readonly string[]
+}
 export type Environment = {
   readonly project: string
   readonly permissions: readonly Permission[]
@@ -122,6 +130,8 @@ export type Environment = {
   readonly checkProject?: () => Promise<void>
   /** Generated index of the engine's public functions, or undefined when it was never built. */
   readonly apiIndex?: () => Promise<string | undefined>
+  /** Preferred when available, to report the exact index the query read. */
+  readonly apiIndexSource?: () => Promise<ApiIndexSource>
 }
 
 /** Project host callbacks may rely on class-private state. Preserve their
@@ -147,6 +157,7 @@ export function bindEnvironment(host: Environment): Environment {
     listFiles: host.listFiles?.bind(host),
     checkProject: host.checkProject?.bind(host),
     apiIndex: host.apiIndex?.bind(host),
+    apiIndexSource: host.apiIndexSource?.bind(host),
   }
 }
 export function reject(

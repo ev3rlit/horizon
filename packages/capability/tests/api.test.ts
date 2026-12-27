@@ -242,7 +242,8 @@ test('A guide is found by Korean words and by the names its code uses', () => {
   assert.deepEqual(
     index.guides[0].sections.map(({ uses }) => uses),
     [
-      ['garden/beds#Garden', 'garden/beds#Garden.open', 'garden/beds#bed'],
+      // An import and the prefix of a method are not separate uses.
+      ['garden/beds#Garden.open'],
       ['garden/beds#bed', 'garden/beds#plant'],
       [],
       [],

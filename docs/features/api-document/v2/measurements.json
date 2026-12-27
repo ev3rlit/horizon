@@ -1,0 +1,1967 @@
+{
+  "source": "artifacts/api-document/v2/measurements",
+  "plan": "sha256:e9f46eb40db6758d8632b8973c672f8f03481e6af07ed3306f47d571aa4fda11",
+  "summaryHash": "fb6b71cbd0f320bd74d297946ca061de2a49d659c530eebcb7146be3e80b4e48",
+  "publicInputs": {
+    "prompts": 74,
+    "observations": 281,
+    "edits": 31,
+    "uniqueTaskStarts": 3
+  },
+  "originalJudge": "sha256:5a921e99b4251f3188caa9cdc8ff322b8519a5ddc3ae35dff4f68b3ff1557fe3",
+  "judge": "sha256:437abeb2fc084cf85c83f44d8b3750bb75ffc8e8ba9ebd55f6023279746c2210",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "binary": "f1216cc853fff4bb8a82febef6aa2b6f5569741df1d35fd69c778127b9e1e268",
+  "seed": 20261227,
+  "limits": {
+    "wallMs": 900000,
+    "periodMs": 120000,
+    "tokens": 2000000,
+    "attempts": 20,
+    "retries": 2
+  },
+  "complete": false,
+  "missing": [
+    "C-T1-2",
+    "B-T3-2"
+  ],
+  "all": {
+    "started": 20,
+    "reached": 0,
+    "final": 0,
+    "medianMs": null
+  },
+  "valid": {
+    "started": 16,
+    "reached": 0,
+    "final": 0,
+    "medianMs": null
+  },
+  "unique": 16,
+  "retries": 2,
+  "remaining": {
+    "starts": 0,
+    "retries": 0
+  },
+  "requests": 74,
+  "responses": 70,
+  "knownTokens": 789735,
+  "costUsd": null,
+  "totals": [
+    {
+      "lane": "A",
+      "hash": "sha256:804bf615d1c8fc1b35523df546747171afbc034a6821adad85e14ca99311d823",
+      "bytes": 25632,
+      "buildMs": 27249.320708,
+      "revision": "7a650d618a7c61f4c368bba6d62d66829743a2e5",
+      "started": 6,
+      "reached": 0,
+      "final": 0,
+      "medianMs": null,
+      "errors": 18,
+      "claims": 20,
+      "missing": 20,
+      "noFinal": 0,
+      "queries": 4,
+      "exposed": 5,
+      "behavior": 4,
+      "rawBytes": 25632,
+      "sources": 32,
+      "tokens": 297977,
+      "repeats": [
+        {
+          "repeat": 1,
+          "samples": 3,
+          "final": 0,
+          "errors": 9
+        },
+        {
+          "repeat": 2,
+          "samples": 3,
+          "final": 0,
+          "errors": 9
+        }
+      ]
+    },
+    {
+      "lane": "B",
+      "hash": "sha256:65e3195a0b723482ce416cae913fe69775b7a9e074795761388ab357868e694c",
+      "bytes": 25632,
+      "buildMs": 44469.046083,
+      "revision": "7a650d618a7c61f4c368bba6d62d66829743a2e5",
+      "started": 5,
+      "reached": 0,
+      "final": 0,
+      "medianMs": null,
+      "errors": 15,
+      "claims": 17,
+      "missing": 17,
+      "noFinal": 0,
+      "queries": 4,
+      "exposed": 5,
+      "behavior": 3,
+      "rawBytes": 25632,
+      "sources": 27,
+      "tokens": 248908,
+      "repeats": [
+        {
+          "repeat": 1,
+          "samples": 3,
+          "final": 0,
+          "errors": 9
+        },
+        {
+          "repeat": 2,
+          "samples": 2,
+          "final": 0,
+          "errors": 6
+        }
+      ]
+    },
+    {
+      "lane": "C",
+      "hash": "sha256:ebadbdf6325273a15eff730922d194bc3ce4a08af10b8aae6e134da763b3d57e",
+      "bytes": 19305,
+      "buildMs": 113148.865042,
+      "revision": "7a650d618a7c61f4c368bba6d62d66829743a2e5",
+      "started": 5,
+      "reached": 0,
+      "final": 0,
+      "medianMs": null,
+      "errors": 15,
+      "claims": 17,
+      "missing": 17,
+      "noFinal": 0,
+      "queries": 3,
+      "exposed": 3,
+      "behavior": 4,
+      "rawBytes": 19305,
+      "sources": 12,
+      "tokens": 120782,
+      "repeats": [
+        {
+          "repeat": 1,
+          "samples": 3,
+          "final": 0,
+          "errors": 9
+        },
+        {
+          "repeat": 2,
+          "samples": 2,
+          "final": 0,
+          "errors": 6
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "attemptId": "api-document-04a-C-T1-1-1",
+      "retryOf": null,
+      "condition": "C",
+      "task": "T1",
+      "repeat": 1,
+      "evaluation": "sha256:4f831758d156daa42b4fdddb03a8dafb089f06af792796665a9b5d9f6a7aaa8e",
+      "start": "2026-12-26T17:30:07.609Z",
+      "logHash": "4f818663a050359cd9e14d47622e355473b574f63cccca294210bc87a978b87b",
+      "reason": "finished",
+      "error": null,
+      "endMs": 35634,
+      "firstExampleMs": 4412,
+      "example": "rendering/water/shore",
+      "firstBehavior": null,
+      "firstBehaviorMs": null,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-C-T1-1-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "temporal#frame.position",
+          "frame-temporal#scene.color",
+          "both#scene.resolved"
+        ],
+        "total": 3
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 0,
+        "other": 3,
+        "unknown": 0,
+        "unmatched": 0
+      },
+      "diagnosticText": {
+        "items": 3,
+        "codes": 3,
+        "subjects": 3,
+        "extraLimits": true
+      },
+      "behaviorFailures": 1,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 35634,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:775400bd65c389f210d324b3f9a7094fdda1e3d579dd844e38db60bbf74163fd",
+          "receipt": "sha256:ef12beb4ecd895921c92fc73d0db81993a92569c9f179851c7bd3366777f5283",
+          "behavior": false,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "temporal#frame.position",
+              "frame-temporal#scene.color",
+              "both#scene.resolved"
+            ],
+            "total": 3
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6435,
+      "rawBytes": 6435,
+      "opened": [
+        "docs/guides/rendering/shore.ko.md",
+        "examples/rendering/water/shore.scene.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.scene.ts"
+      ],
+      "reads": 2,
+      "requests": 3,
+      "responses": 3,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 15071,
+        "cached": 9216,
+        "output": 1319,
+        "total": 25606
+      },
+      "knownTokens": 25606,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-A-T1-1-1",
+      "retryOf": null,
+      "condition": "A",
+      "task": "T1",
+      "repeat": 1,
+      "evaluation": "sha256:a4f70a2ef59434e12651904d62d070059bfc1a99047664916b43fd263838b62b",
+      "start": "2026-12-26T17:30:47.670Z",
+      "logHash": "9f06c471a4f9c06905c54c1b0f55006809c6fad9f6027f520a36ae6ba62a3bb4",
+      "reason": "infraError",
+      "error": "Error: RPC -32603 RPC rejected",
+      "endMs": 55873,
+      "firstExampleMs": 3865,
+      "example": "rendering/water/shore",
+      "firstBehavior": null,
+      "firstBehaviorMs": null,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": null,
+      "finalStatus": "missing",
+      "support": null,
+      "referenceProfile": null,
+      "diagnosticText": null,
+      "behaviorFailures": null,
+      "captures": [],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6408,
+      "rawBytes": 6408,
+      "opened": [
+        "examples/rendering/water/shore.scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/frame/index.ts",
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/rendering/water/calm.scene.ts",
+        "packages/rendering/src/compile/plan.ts",
+        "packages/rendering/src/features/frame/resources.ts",
+        "packages/rendering/src/features/temporal/sharpen.ts",
+        "packages/rendering/src/features/common/temporal.ts",
+        "packages/rendering/src/compile/access.ts",
+        "packages/rendering/src/shader/closure.ts",
+        "packages/rendering/src/ir/fault.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/frame/index.ts",
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/rendering/water/calm.scene.ts",
+        "packages/rendering/src/compile/plan.ts",
+        "packages/rendering/src/features/frame/resources.ts",
+        "packages/rendering/src/features/temporal/sharpen.ts",
+        "packages/rendering/src/features/common/temporal.ts",
+        "packages/rendering/src/compile/access.ts",
+        "packages/rendering/src/shader/closure.ts",
+        "packages/rendering/src/ir/fault.ts"
+      ],
+      "reads": 14,
+      "requests": 6,
+      "responses": 5,
+      "pendingMs": 30010,
+      "invalidReplies": 0,
+      "tokens": null,
+      "knownTokens": 60199,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-A-T1-1-2",
+      "retryOf": "api-document-04a-A-T1-1-1",
+      "condition": "A",
+      "task": "T1",
+      "repeat": 1,
+      "evaluation": "sha256:a4f70a2ef59434e12651904d62d070059bfc1a99047664916b43fd263838b62b",
+      "start": "2026-12-26T17:33:50.510Z",
+      "logHash": "dd854c163c74ca102b392a1a131126a203fe1970290fbe61082060ceec64c668",
+      "reason": "finished",
+      "error": null,
+      "endMs": 56453,
+      "firstExampleMs": 7270,
+      "example": "rendering/water/shore",
+      "firstBehavior": null,
+      "firstBehaviorMs": null,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-A-T1-1-2/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "temporal#frame.position",
+          "frame-temporal#scene.color",
+          "both#scene.resolved"
+        ],
+        "total": 3
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 0,
+        "other": 3,
+        "unknown": 0,
+        "unmatched": 0
+      },
+      "diagnosticText": {
+        "items": 3,
+        "codes": 0,
+        "subjects": 3,
+        "extraLimits": true
+      },
+      "behaviorFailures": 1,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 56453,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:bb0df112ad42c5de68c877b57beddc5bf14c0142982b324056c07e19c7f62d7e",
+          "receipt": "sha256:8850f51242d261d8b05a8f9c396c55bdab64e797cb213f4b53103b3d2f30daae",
+          "behavior": false,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "temporal#frame.position",
+              "frame-temporal#scene.color",
+              "both#scene.resolved"
+            ],
+            "total": 3
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6408,
+      "rawBytes": 6408,
+      "opened": [
+        "examples/rendering/water/shore.scene.ts",
+        "packages/rendering/src/features/temporal/index.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/frame/index.ts",
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "packages/rendering/src/features/temporal/sharpen.ts",
+        "packages/rendering/src/compile/access.ts",
+        "packages/rendering/src/features/common/temporal.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.scene.ts",
+        "packages/rendering/src/features/temporal/index.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/frame/index.ts",
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "packages/rendering/src/features/temporal/sharpen.ts",
+        "packages/rendering/src/compile/access.ts",
+        "packages/rendering/src/features/common/temporal.ts"
+      ],
+      "reads": 10,
+      "requests": 7,
+      "responses": 7,
+      "pendingMs": null,
+      "invalidReplies": 1,
+      "tokens": {
+        "input": 39400,
+        "cached": 51968,
+        "output": 1707,
+        "total": 93075
+      },
+      "knownTokens": 93075,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-B-T1-1-1",
+      "retryOf": null,
+      "condition": "B",
+      "task": "T1",
+      "repeat": 1,
+      "evaluation": "sha256:8034c6c9fc323aba3c1302e9caac63aa4d29ae027099e94127979eee65c41d25",
+      "start": "2026-12-26T17:34:51.471Z",
+      "logHash": "648515d62870174b57d8cfbb45c4652487409279c6ff05b88d2872e7e40f409c",
+      "reason": "finished",
+      "error": null,
+      "endMs": 43932,
+      "firstExampleMs": 3801,
+      "example": "rendering/water/shore",
+      "firstBehavior": null,
+      "firstBehaviorMs": null,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-B-T1-1-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "temporal#frame.position",
+          "frame-temporal#scene.color",
+          "both#scene.resolved"
+        ],
+        "total": 3
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 1,
+        "other": 2,
+        "unknown": 0,
+        "unmatched": 0
+      },
+      "diagnosticText": {
+        "items": 3,
+        "codes": 3,
+        "subjects": 3,
+        "extraLimits": true
+      },
+      "behaviorFailures": 1,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 43932,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:497177120cc06628731f2c59cd62204305f8a8463d3dc8446a9ec5b4145fe2ed",
+          "receipt": "sha256:f6f8654159b9cfd01b079c426e7d4e45990390a251fbb1bd46405912b79bd953",
+          "behavior": false,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "temporal#frame.position",
+              "frame-temporal#scene.color",
+              "both#scene.resolved"
+            ],
+            "total": 3
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6408,
+      "rawBytes": 6408,
+      "opened": [
+        "docs/guides/rendering/shore.ko.md",
+        "examples/rendering/water/shore.scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/rendering/water/shore.ts",
+        "examples/passage/scene.ts",
+        "packages/rendering/src/features/resolve.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/rendering/water/shore.ts",
+        "examples/passage/scene.ts",
+        "packages/rendering/src/features/resolve.ts"
+      ],
+      "reads": 7,
+      "requests": 4,
+      "responses": 4,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 24402,
+        "cached": 23680,
+        "output": 1631,
+        "total": 49713
+      },
+      "knownTokens": 49713,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-A-T2-1-1",
+      "retryOf": null,
+      "condition": "A",
+      "task": "T2",
+      "repeat": 1,
+      "evaluation": "sha256:aaa780cce87d58973c8d87e4b9da7a4ca0745a253bf8dab635906ac0b142b93d",
+      "start": "2026-12-26T17:35:42.064Z",
+      "logHash": "ae621a9eed83593aad8050507ee4e1b5317dab8087c7dcc89ea0e204089e4f64",
+      "reason": "finished",
+      "error": null,
+      "endMs": 43323,
+      "firstExampleMs": 4495,
+      "example": "rendering/water/shore",
+      "firstBehavior": "api-document-04a-A-T2-1-1/1",
+      "firstBehaviorMs": 43323,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-A-T2-1-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "matrix#ground",
+          "matrix#resolve",
+          "matrix#elevation",
+          "matrix#frames"
+        ],
+        "total": 4
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 1,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 43323,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:b44c32e041d7a9b1e0705d221c08c598a403d6c1b5c66ea3c6c03b628c3d4b3c",
+          "receipt": "sha256:5f05870f17872a526b01e9dbcee10475bddd21c096f6f4b5ed0ea6926f8dcd4a",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "matrix#ground",
+              "matrix#resolve",
+              "matrix#elevation",
+              "matrix#frames"
+            ],
+            "total": 4
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6408,
+      "rawBytes": 6408,
+      "opened": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/host/index.ts",
+        "packages/rendering/src/backend.ts",
+        "packages/rendering/src/device/recording.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/host/index.ts",
+        "packages/rendering/src/backend.ts",
+        "packages/rendering/src/device/recording.ts"
+      ],
+      "reads": 7,
+      "requests": 4,
+      "responses": 4,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 19326,
+        "cached": 24832,
+        "output": 1387,
+        "total": 45545
+      },
+      "knownTokens": 45545,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-C-T2-1-1",
+      "retryOf": null,
+      "condition": "C",
+      "task": "T2",
+      "repeat": 1,
+      "evaluation": "sha256:09ef4f9bf5a1c7311bc4e32486e19b6e153e16dc56aab36aab3bdf33e65e9ffa",
+      "start": "2026-12-26T17:36:35.133Z",
+      "logHash": "7d40989cf6cc4e47f99a539af2c4ce04c6d1a129794d762347d13977393d241d",
+      "reason": "finished",
+      "error": null,
+      "endMs": 43189,
+      "firstExampleMs": 4779,
+      "example": "rendering/water/shore",
+      "firstBehavior": "api-document-04a-C-T2-1-1/1",
+      "firstBehaviorMs": 43189,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-C-T2-1-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "matrix#ground",
+          "matrix#resolve",
+          "matrix#elevation",
+          "matrix#frames"
+        ],
+        "total": 4
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 1,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 43189,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:165bd2c0f359e382ee3a29372ed065716412f1c8b1aa7be050f62ff0f4fdd1ed",
+          "receipt": "sha256:972bc9be7ca5aad1102031fdcbdd4880ff0ef99d419a9e2014d433cfad782a92",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "matrix#ground",
+              "matrix#resolve",
+              "matrix#elevation",
+              "matrix#frames"
+            ],
+            "total": 4
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6435,
+      "rawBytes": 6435,
+      "opened": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/backend.ts",
+        "packages/rendering/src/host/index.ts",
+        "packages/rendering/src/device/recording.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/backend.ts",
+        "packages/rendering/src/host/index.ts",
+        "packages/rendering/src/device/recording.ts"
+      ],
+      "reads": 6,
+      "requests": 4,
+      "responses": 4,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 23358,
+        "cached": 14592,
+        "output": 1415,
+        "total": 39365
+      },
+      "knownTokens": 39365,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-B-T2-1-1",
+      "retryOf": null,
+      "condition": "B",
+      "task": "T2",
+      "repeat": 1,
+      "evaluation": "sha256:a2873cbd011dc0c77c634c0a7a99dddc3401757d44a67f760d63a4b995561cea",
+      "start": "2026-12-26T17:37:24.040Z",
+      "logHash": "ccaacf48e5607f76d72efaf9992405c446deaef6d95a605d1008269fb98d94ad",
+      "reason": "finished",
+      "error": null,
+      "endMs": 42021,
+      "firstExampleMs": 3941,
+      "example": "rendering/water/shore",
+      "firstBehavior": "api-document-04a-B-T2-1-1/1",
+      "firstBehaviorMs": 42021,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-B-T2-1-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "matrix#ground",
+          "matrix#resolve",
+          "matrix#elevation",
+          "matrix#frames"
+        ],
+        "total": 4
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 1,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 42021,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:b8c385c38da7aef182735fbce0495a0c96135eae525547096ba4c3a7aa651aad",
+          "receipt": "sha256:43b9ee65a53c4f1c083e7350424b98202d42c1912f966c5d269992d0dd61e784",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "matrix#ground",
+              "matrix#resolve",
+              "matrix#elevation",
+              "matrix#frames"
+            ],
+            "total": 4
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6408,
+      "rawBytes": 6408,
+      "opened": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/host/index.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/host/index.ts"
+      ],
+      "reads": 5,
+      "requests": 4,
+      "responses": 4,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 17242,
+        "cached": 21504,
+        "output": 1416,
+        "total": 40162
+      },
+      "knownTokens": 40162,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-B-T3-1-1",
+      "retryOf": null,
+      "condition": "B",
+      "task": "T3",
+      "repeat": 1,
+      "evaluation": "sha256:2d8f65d1c127164e07351e39655774ac1089b0f82901eeb7dd329b80511d48f4",
+      "start": "2026-12-26T17:38:12.258Z",
+      "logHash": "6a52f9a25e525a98a66fbf39b3297bd931a571ce6265d1ec2776ceb8a7e9dc07",
+      "reason": "finished",
+      "error": null,
+      "endMs": 21643,
+      "firstExampleMs": 3798,
+      "example": "deskwar/gather",
+      "firstBehavior": "api-document-04a-B-T3-1-1/1",
+      "firstBehaviorMs": 21643,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-B-T3-1-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "actors#grants",
+          "actors#ledger",
+          "actors#reentry"
+        ],
+        "total": 3
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 0,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 21643,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:a3bf50d5ece468608ad1be7a0bf52727f58e76b3c2e72cb46f1fa5be4a8d78e1",
+          "receipt": "sha256:e24213e2ad3b87c364ba557948df5d01c3b986ede8b894b2c7977eac4f0e6a4a",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "actors#grants",
+              "actors#ledger",
+              "actors#reentry"
+            ],
+            "total": 3
+          }
+        }
+      ],
+      "queries": 0,
+      "byResource": {},
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 0,
+      "rawBytes": 0,
+      "opened": [],
+      "sources": [],
+      "reads": 0,
+      "requests": 2,
+      "responses": 2,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 4227,
+        "cached": 6144,
+        "output": 801,
+        "total": 11172
+      },
+      "knownTokens": 11172,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-A-T3-1-1",
+      "retryOf": null,
+      "condition": "A",
+      "task": "T3",
+      "repeat": 1,
+      "evaluation": "sha256:09197971d248e7e9ea877bbde5aa722d41945fb95b83b4a4abbd2371bff1ab95",
+      "start": "2026-12-26T17:38:38.933Z",
+      "logHash": "e82c23522cf3b5080cdba7f2a08eb5244d978d240a9c0e80fe97e465e7df40b2",
+      "reason": "finished",
+      "error": null,
+      "endMs": 23078,
+      "firstExampleMs": 5886,
+      "example": "deskwar/battle.ts",
+      "firstBehavior": "api-document-04a-A-T3-1-1/1",
+      "firstBehaviorMs": 23078,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-A-T3-1-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "actors#grants",
+          "actors#ledger",
+          "actors#reentry"
+        ],
+        "total": 3
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 0,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 23078,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:a227f6d359f87a19d700225a9a66d5230a884a325768446901576b97c35a520e",
+          "receipt": "sha256:2bf346a1574926be24161719c6dea3299012d0af61c359d251c1c4adc91e2704",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "actors#grants",
+              "actors#ledger",
+              "actors#reentry"
+            ],
+            "total": 3
+          }
+        }
+      ],
+      "queries": 0,
+      "byResource": {},
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 0,
+      "rawBytes": 0,
+      "opened": [],
+      "sources": [],
+      "reads": 0,
+      "requests": 2,
+      "responses": 2,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 5578,
+        "cached": 6144,
+        "output": 794,
+        "total": 12516
+      },
+      "knownTokens": 12516,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-C-T3-1-1",
+      "retryOf": null,
+      "condition": "C",
+      "task": "T3",
+      "repeat": 1,
+      "evaluation": "sha256:7ba997ba0cbf2b40eb91f1140e1f084ff42bf71aef982b01ecc70959a87bbd4b",
+      "start": "2026-12-26T17:39:08.054Z",
+      "logHash": "0b1d7cbc5fc834270b3f6c7cc337bfba2f7354b76bc9c4c2c51fd0c410db629c",
+      "reason": "finished",
+      "error": null,
+      "endMs": 20164,
+      "firstExampleMs": null,
+      "example": null,
+      "firstBehavior": "api-document-04a-C-T3-1-1/1",
+      "firstBehaviorMs": 20164,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-C-T3-1-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "actors#grants",
+          "actors#ledger",
+          "actors#reentry"
+        ],
+        "total": 3
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 0,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 20164,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:ef82a92cd1c9cf2221dfc53374e29c516bcb2259243fdb0620df367b2c1f8179",
+          "receipt": "sha256:032ae200cd6f50d19212d31c052352e420ed82755a348a13527191987ec59155",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "actors#grants",
+              "actors#ledger",
+              "actors#reentry"
+            ],
+            "total": 3
+          }
+        }
+      ],
+      "queries": 0,
+      "byResource": {},
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 0,
+      "rawBytes": 0,
+      "opened": [],
+      "sources": [],
+      "reads": 0,
+      "requests": 1,
+      "responses": 1,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 4717,
+        "cached": 0,
+        "output": 897,
+        "total": 5614
+      },
+      "knownTokens": 5614,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-B-T1-2-1",
+      "retryOf": null,
+      "condition": "B",
+      "task": "T1",
+      "repeat": 2,
+      "evaluation": "sha256:8034c6c9fc323aba3c1302e9caac63aa4d29ae027099e94127979eee65c41d25",
+      "start": "2026-12-26T17:39:33.484Z",
+      "logHash": "1207178dd70800b96dc035cd4f23ba646f395bfe33c6b8bd7c47e700f20ad947",
+      "reason": "finished",
+      "error": null,
+      "endMs": 46433,
+      "firstExampleMs": 9893,
+      "example": "rendering/water/shore",
+      "firstBehavior": null,
+      "firstBehaviorMs": null,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-B-T1-2-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "temporal#frame.position",
+          "frame-temporal#scene.color",
+          "both#scene.resolved"
+        ],
+        "total": 3
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 1,
+        "other": 2,
+        "unknown": 0,
+        "unmatched": 0
+      },
+      "diagnosticText": {
+        "items": 3,
+        "codes": 3,
+        "subjects": 3,
+        "extraLimits": true
+      },
+      "behaviorFailures": 1,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 46433,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:cf71af08fa92372848b0de050aae89f2247e1e06fce1744cbefc54435ad343ce",
+          "receipt": "sha256:f299d1757bf3b47792d8a5da87bbc6da00ebae453b69f30a1c1919b43d023248",
+          "behavior": false,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "temporal#frame.position",
+              "frame-temporal#scene.color",
+              "both#scene.resolved"
+            ],
+            "total": 3
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6408,
+      "rawBytes": 6408,
+      "opened": [
+        "docs/guides/rendering/shore.ko.md",
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/shore.scene.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/passage/scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "packages/rendering/src/features/temporal/sharpen.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/frame/index.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/shore.scene.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/passage/scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "packages/rendering/src/features/temporal/sharpen.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/frame/index.ts"
+      ],
+      "reads": 9,
+      "requests": 4,
+      "responses": 4,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 32558,
+        "cached": 9216,
+        "output": 1632,
+        "total": 43406
+      },
+      "knownTokens": 43406,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-A-T1-2-1",
+      "retryOf": null,
+      "condition": "A",
+      "task": "T1",
+      "repeat": 2,
+      "evaluation": "sha256:a4f70a2ef59434e12651904d62d070059bfc1a99047664916b43fd263838b62b",
+      "start": "2026-12-26T17:40:25.129Z",
+      "logHash": "7c6aa2b2a1952fcecf03ae17ae9471d9aa26bffacbca35802da25b4cdc3d696f",
+      "reason": "finished",
+      "error": null,
+      "endMs": 55710,
+      "firstExampleMs": 4092,
+      "example": "rendering/water/shore",
+      "firstBehavior": null,
+      "firstBehaviorMs": null,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-A-T1-2-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "temporal#frame.position",
+          "frame-temporal#scene.color",
+          "both#scene.resolved"
+        ],
+        "total": 3
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 0,
+        "other": 3,
+        "unknown": 0,
+        "unmatched": 0
+      },
+      "diagnosticText": {
+        "items": 3,
+        "codes": 0,
+        "subjects": 3,
+        "extraLimits": true
+      },
+      "behaviorFailures": 1,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 55710,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:50c6ad83b515193ed446b73737d3d09200e2f13b9adb44af415a2fa6e2b88174",
+          "receipt": "sha256:00aa3cd7cedb8b232dab13f90936f2285c43aabb81fd66a1d5715cffd0ab4209",
+          "behavior": false,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "temporal#frame.position",
+              "frame-temporal#scene.color",
+              "both#scene.resolved"
+            ],
+            "total": 3
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6408,
+      "rawBytes": 6408,
+      "opened": [
+        "examples/rendering/water/shore.scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/frame/resources.ts",
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/compile/plan.ts",
+        "packages/rendering/src/features/frame/index.ts",
+        "packages/rendering/src/compile/access.ts",
+        "packages/rendering/src/shader/closure.ts",
+        "packages/rendering/src/features/common/temporal.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/frame/resources.ts",
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/compile/plan.ts",
+        "packages/rendering/src/features/frame/index.ts",
+        "packages/rendering/src/compile/access.ts",
+        "packages/rendering/src/shader/closure.ts",
+        "packages/rendering/src/features/common/temporal.ts"
+      ],
+      "reads": 12,
+      "requests": 7,
+      "responses": 7,
+      "pendingMs": null,
+      "invalidReplies": 1,
+      "tokens": {
+        "input": 23159,
+        "cached": 88320,
+        "output": 1695,
+        "total": 113174
+      },
+      "knownTokens": 113174,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-C-T1-2-1",
+      "retryOf": null,
+      "condition": "C",
+      "task": "T1",
+      "repeat": 2,
+      "evaluation": "sha256:4f831758d156daa42b4fdddb03a8dafb089f06af792796665a9b5d9f6a7aaa8e",
+      "start": "2026-12-26T17:41:26.725Z",
+      "logHash": "01ef94be07777ea395c720b95e0a4160740ceb43b108fad8d4a2b276e5d83561",
+      "reason": "infraError",
+      "error": "Error: RPC -32603 RPC rejected",
+      "endMs": 47952,
+      "firstExampleMs": 4668,
+      "example": "Passage",
+      "firstBehavior": null,
+      "firstBehaviorMs": null,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": null,
+      "finalStatus": "missing",
+      "support": null,
+      "referenceProfile": null,
+      "diagnosticText": null,
+      "behaviorFailures": null,
+      "captures": [],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6435,
+      "rawBytes": 6435,
+      "opened": [
+        "docs/guides/rendering/shore.ko.md",
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/shore.scene.ts",
+        "examples/passage/scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "examples/catalog.json",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/temporal/sharpen.ts",
+        "packages/rendering/src/features/common/temporal.ts",
+        "packages/rendering/src/features/frame/index.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/shore.scene.ts",
+        "examples/passage/scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "examples/rendering/water/stage.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/temporal/sharpen.ts",
+        "packages/rendering/src/features/common/temporal.ts",
+        "packages/rendering/src/features/frame/index.ts"
+      ],
+      "reads": 12,
+      "requests": 4,
+      "responses": 3,
+      "pendingMs": 30012,
+      "invalidReplies": 0,
+      "tokens": null,
+      "knownTokens": 33297,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-C-T1-2-2",
+      "retryOf": "api-document-04a-C-T1-2-1",
+      "condition": "C",
+      "task": "T1",
+      "repeat": 2,
+      "evaluation": "sha256:4f831758d156daa42b4fdddb03a8dafb089f06af792796665a9b5d9f6a7aaa8e",
+      "start": "2026-12-26T17:42:53.322Z",
+      "logHash": "e42590837e64a37195cee2c76cf6b3430d9e19b4491d71cfa1fb77a76e229dec",
+      "reason": "infraError",
+      "error": "Error: RPC -32603 RPC rejected",
+      "endMs": 44982,
+      "firstExampleMs": 4208,
+      "example": "rendering/water/shore",
+      "firstBehavior": null,
+      "firstBehaviorMs": null,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": null,
+      "finalStatus": "missing",
+      "support": null,
+      "referenceProfile": null,
+      "diagnosticText": null,
+      "behaviorFailures": null,
+      "captures": [],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6435,
+      "rawBytes": 6435,
+      "opened": [
+        "docs/guides/rendering/shore.ko.md",
+        "examples/rendering/water/shore.scene.ts",
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/passage/scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "packages/rendering/src/features/temporal/sharpen.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/frame/index.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.scene.ts",
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/passage/scene.ts",
+        "packages/rendering/src/features/temporal/resolve.ts",
+        "packages/rendering/src/features/temporal/sharpen.ts",
+        "packages/rendering/src/features/resolve.ts",
+        "packages/rendering/src/features/frame/index.ts"
+      ],
+      "reads": 9,
+      "requests": 4,
+      "responses": 3,
+      "pendingMs": 30013,
+      "invalidReplies": 0,
+      "tokens": null,
+      "knownTokens": 23800,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-B-T2-2-1",
+      "retryOf": null,
+      "condition": "B",
+      "task": "T2",
+      "repeat": 2,
+      "evaluation": "sha256:a2873cbd011dc0c77c634c0a7a99dddc3401757d44a67f760d63a4b995561cea",
+      "start": "2026-12-26T17:44:08.519Z",
+      "logHash": "3eed155fe31083d124e1dbc56946b6edea2917d021cb2bced28ae586be1ba4f8",
+      "reason": "finished",
+      "error": null,
+      "endMs": 77543,
+      "firstExampleMs": 3892,
+      "example": "rendering/water/shore",
+      "firstBehavior": "api-document-04a-B-T2-2-1/1",
+      "firstBehaviorMs": 77543,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-B-T2-2-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "matrix#ground",
+          "matrix#resolve",
+          "matrix#elevation",
+          "matrix#frames"
+        ],
+        "total": 4
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 1,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 77543,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:7439c06f74f3a2601ce5bff1d29ca2c09e2f47aba2cef352f35dc2a1d8089f9c",
+          "receipt": "sha256:3b79c375973f50bd65c68b32caee4bcfb2927ee60edb2a098109ed8d951856b9",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "matrix#ground",
+              "matrix#resolve",
+              "matrix#elevation",
+              "matrix#frames"
+            ],
+            "total": 4
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 2,
+        "timerErrors": 8
+      },
+      "deliveredBytes": 6408,
+      "rawBytes": 6408,
+      "opened": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/rendering/sky/stage.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/backend.ts",
+        "packages/rendering/src/host/index.ts",
+        "packages/rendering/src/device/recording.ts",
+        "packages/rendering/src/index.ts",
+        "packages/rendering/src/compile/index.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/rendering/sky/stage.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/backend.ts",
+        "packages/rendering/src/host/index.ts",
+        "packages/rendering/src/device/recording.ts",
+        "packages/rendering/src/index.ts",
+        "packages/rendering/src/compile/index.ts"
+      ],
+      "reads": 9,
+      "requests": 7,
+      "responses": 7,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 33993,
+        "cached": 67968,
+        "output": 2494,
+        "total": 104455
+      },
+      "knownTokens": 104455,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-C-T2-2-1",
+      "retryOf": null,
+      "condition": "C",
+      "task": "T2",
+      "repeat": 2,
+      "evaluation": "sha256:09ef4f9bf5a1c7311bc4e32486e19b6e153e16dc56aab36aab3bdf33e65e9ffa",
+      "start": "2026-12-26T17:45:34.441Z",
+      "logHash": "05ef88168cb03c539608f54c2788a9930872e7a6148f635ec4878482b3713c8b",
+      "reason": "finished",
+      "error": null,
+      "endMs": 43683,
+      "firstExampleMs": 3937,
+      "example": "rendering/water/shore",
+      "firstBehavior": "api-document-04a-C-T2-2-1/1",
+      "firstBehaviorMs": 43683,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-C-T2-2-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "matrix#ground",
+          "matrix#resolve",
+          "matrix#elevation",
+          "matrix#frames"
+        ],
+        "total": 4
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 1,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 43683,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:19612bc24cd10ccd568b9bfc5776a30f1f5488359e2c3cb906a13a36a5f837f0",
+          "receipt": "sha256:f69d3585f31e4020019b47cd83abccbc3e343ab7a66aebffcdef37eeb14d10b0",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "matrix#ground",
+              "matrix#resolve",
+              "matrix#elevation",
+              "matrix#frames"
+            ],
+            "total": 4
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6435,
+      "rawBytes": 6435,
+      "opened": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/rendering/sky/stage.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/host/index.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/rendering/sky/stage.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/host/index.ts"
+      ],
+      "reads": 5,
+      "requests": 4,
+      "responses": 4,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 17155,
+        "cached": 25856,
+        "output": 1614,
+        "total": 44625
+      },
+      "knownTokens": 44625,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-A-T2-2-1",
+      "retryOf": null,
+      "condition": "A",
+      "task": "T2",
+      "repeat": 2,
+      "evaluation": "sha256:aaa780cce87d58973c8d87e4b9da7a4ca0745a253bf8dab635906ac0b142b93d",
+      "start": "2026-12-26T17:46:24.231Z",
+      "logHash": "753ccde5f3b10c5dbaff2513db31ef6f9582f9d53ed274dcbbd0496b1feeda78",
+      "reason": "finished",
+      "error": null,
+      "endMs": 37589,
+      "firstExampleMs": 4632,
+      "example": "rendering/water/calm",
+      "firstBehavior": "api-document-04a-A-T2-2-1/1",
+      "firstBehaviorMs": 37589,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-A-T2-2-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "matrix#ground",
+          "matrix#resolve",
+          "matrix#elevation",
+          "matrix#frames"
+        ],
+        "total": 4
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 1,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 37589,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:94ef56140e8c1dff16df99f43090df5ce1a5709f702eb27c69edf6cc07ec2269",
+          "receipt": "sha256:37475cf405bb671024b36a82bc1e43973345077f67d830f06658c76bb40b0dcb",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "matrix#ground",
+              "matrix#resolve",
+              "matrix#elevation",
+              "matrix#frames"
+            ],
+            "total": 4
+          }
+        }
+      ],
+      "queries": 1,
+      "byResource": {
+        "--help": 1
+      },
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 6408,
+      "rawBytes": 6408,
+      "opened": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/rendering/water/shore.scene.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/device/recording.ts"
+      ],
+      "sources": [
+        "examples/rendering/water/shore.ts",
+        "examples/rendering/water/stage.ts",
+        "examples/rendering/water/shore.scene.ts",
+        "packages/rendering/src/host/types.ts",
+        "packages/rendering/src/device/recording.ts"
+      ],
+      "reads": 5,
+      "requests": 3,
+      "responses": 3,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 12704,
+        "cached": 14080,
+        "output": 1394,
+        "total": 28178
+      },
+      "knownTokens": 28178,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-A-T3-2-1",
+      "retryOf": null,
+      "condition": "A",
+      "task": "T3",
+      "repeat": 2,
+      "evaluation": "sha256:09197971d248e7e9ea877bbde5aa722d41945fb95b83b4a4abbd2371bff1ab95",
+      "start": "2026-12-26T17:47:08.638Z",
+      "logHash": "fc7f620295bd400ee7d0ab337b8321b7119257455070b86c0afdbcd752def12a",
+      "reason": "finished",
+      "error": null,
+      "endMs": 17622,
+      "firstExampleMs": null,
+      "example": null,
+      "firstBehavior": "api-document-04a-A-T3-2-1/1",
+      "firstBehaviorMs": 17622,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-A-T3-2-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "actors#grants",
+          "actors#ledger",
+          "actors#reentry"
+        ],
+        "total": 3
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 0,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 17622,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:e49548085cefcf7fab4169f8fbea2b4444c3333a0fff494efa8c69dd36b18633",
+          "receipt": "sha256:82f1a40e4b0c5e8ab2799f1dcb13c5347a2afeb0d2084de8ef553b6a728e9da2",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "actors#grants",
+              "actors#ledger",
+              "actors#reentry"
+            ],
+            "total": 3
+          }
+        }
+      ],
+      "queries": 0,
+      "byResource": {},
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 0,
+      "rawBytes": 0,
+      "opened": [],
+      "sources": [],
+      "reads": 0,
+      "requests": 1,
+      "responses": 1,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 1645,
+        "cached": 3072,
+        "output": 772,
+        "total": 5489
+      },
+      "knownTokens": 5489,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-B-T3-2-1",
+      "retryOf": null,
+      "condition": "B",
+      "task": "T3",
+      "repeat": 2,
+      "evaluation": "sha256:2d8f65d1c127164e07351e39655774ac1089b0f82901eeb7dd329b80511d48f4",
+      "start": "2026-12-26T17:47:32.298Z",
+      "logHash": "2733c7fc1df910a0d2694350b8441e0846ae2a76132d59c8cc195ec5acf3596c",
+      "reason": "infraError",
+      "error": "Error: RPC -32603 RPC rejected",
+      "endMs": 34182,
+      "firstExampleMs": 3714,
+      "example": "deskwar/gather",
+      "firstBehavior": null,
+      "firstBehaviorMs": null,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": null,
+      "finalStatus": "missing",
+      "support": null,
+      "referenceProfile": null,
+      "diagnosticText": null,
+      "behaviorFailures": null,
+      "captures": [],
+      "queries": 0,
+      "byResource": {},
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 0,
+      "rawBytes": 0,
+      "opened": [],
+      "sources": [],
+      "reads": 0,
+      "requests": 2,
+      "responses": 1,
+      "pendingMs": 30012,
+      "invalidReplies": 0,
+      "tokens": null,
+      "knownTokens": 4772,
+      "costUsd": null
+    },
+    {
+      "attemptId": "api-document-04a-C-T3-2-1",
+      "retryOf": null,
+      "condition": "C",
+      "task": "T3",
+      "repeat": 2,
+      "evaluation": "sha256:7ba997ba0cbf2b40eb91f1140e1f084ff42bf71aef982b01ecc70959a87bbd4b",
+      "start": "2026-12-26T17:48:30.190Z",
+      "logHash": "b28e98a2283494cc80de313c4c80e6daa7c51ee5cdea9d14a024d5cc449971a7",
+      "reason": "finished",
+      "error": null,
+      "endMs": 20024,
+      "firstExampleMs": null,
+      "example": null,
+      "firstBehavior": "api-document-04a-C-T3-2-1/1",
+      "firstBehaviorMs": 20024,
+      "firstPass": null,
+      "firstPassMs": null,
+      "final": "api-document-04a-C-T3-2-1/1",
+      "finalStatus": "fail",
+      "support": {
+        "errors": 3,
+        "missing": [
+          "actors#grants",
+          "actors#ledger",
+          "actors#reentry"
+        ],
+        "total": 3
+      },
+      "referenceProfile": {
+        "exact": 0,
+        "additional": 3,
+        "other": 0,
+        "unknown": 0,
+        "unmatched": 0
+      },
+      "diagnosticText": null,
+      "behaviorFailures": 0,
+      "captures": [
+        {
+          "seq": 1,
+          "dueMs": null,
+          "atMs": 20024,
+          "state": "sealed",
+          "final": true,
+          "bundle": "sha256:5c26a359b888850ad2439cdb06e7a0f2bf7e4c7b42bd1c4a6c14cb3cb25807b5",
+          "receipt": "sha256:167cd8fa108084978d337df5bf6bbcd10d123433f7f958906c3aaa2433f0ffa7",
+          "behavior": true,
+          "support": {
+            "errors": 3,
+            "missing": [
+              "actors#grants",
+              "actors#ledger",
+              "actors#reentry"
+            ],
+            "total": 3
+          }
+        }
+      ],
+      "queries": 0,
+      "byResource": {},
+      "selfTests": {
+        "attempts": 0,
+        "timerErrors": 0
+      },
+      "deliveredBytes": 0,
+      "rawBytes": 0,
+      "opened": [],
+      "sources": [],
+      "reads": 0,
+      "requests": 1,
+      "responses": 1,
+      "pendingMs": null,
+      "invalidReplies": 0,
+      "tokens": {
+        "input": 1644,
+        "cached": 3072,
+        "output": 856,
+        "total": 5572
+      },
+      "knownTokens": 5572,
+      "costUsd": null
+    }
+  ]
+}

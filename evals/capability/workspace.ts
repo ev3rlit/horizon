@@ -19,14 +19,18 @@ import { dirname, join } from 'node:path'
 const withheld = [
   'evals',
   'docs/features/capability-discovery',
+  'docs/features/api-document/v2',
   'packages/capability/tests',
   'tests/capability-eval.test.ts',
+  'tests/api-document-eval.test.ts',
+  'tests/api-example-gameplay.test.ts',
 ]
 /** Files that may link to them. Only the linking lines are dropped. */
 const mentions = [
   'docs/features/README.md',
   'docs/features/api-document/README.md',
   'docs/features/api-document/proposal.ko.md',
+  'docs/features/engine-skills/proposal.ko.md',
   'package.json',
 ]
 const leak = /capability-discovery|evals\/capability|capability-eval/
@@ -135,8 +139,9 @@ export function openLab(repo: string, revision: string, overlay?: Overlay): Lab 
     let found = ''
     try {
       found = run(base, 'git', 'grep', '-lIE', leak.source.replaceAll('\\/', '/'))
-    } catch {
-      // git grep exits with 1 when nothing matches.
+    } catch (error) {
+      // Only a successful negative search can clear the workspace.
+      if ((error as { status?: number }).status !== 1) throw error
     }
     if (found) throw Error('The agent workspace still mentions the evaluation:\n' + found)
     clone(join(repo, 'node_modules'), join(base, 'node_modules'))

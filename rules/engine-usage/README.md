@@ -15,6 +15,13 @@ node --import tsx packages/cli/src/main.ts get api --module composition
 node --import tsx packages/cli/src/main.ts describe api spawn,AbilitySystem.grant
 # 낱말로 찾기. 이름이나 설명에 있는 영어 낱말만 찾고 비슷한 말은 찾지 못한다
 node --import tsx packages/cli/src/main.ts find api "temporary amount" --module composition
+# 5. 실제 호출이 있는 예제와 입력별 검사 결과를 확인한다
+node --import tsx packages/cli/src/main.ts get example --module @everlight/rendering/features
+node --import tsx packages/cli/src/main.ts find example --api '@everlight/rendering/features#terrain'
+node --import tsx packages/cli/src/main.ts describe example rendering/water/calm,rendering/water/shore --json
+node --import tsx packages/cli/src/main.ts describe guide 'rendering/shore#resolve'
 ```
+
+예제를 고를 때는 `guideRefs`로 사용법을 읽고 `exampleRefs`로 호출 위치를 연다. 예를 들어 `calm`의 공통 함수에도 지형 호출은 있지만 이 입력에서는 `excluded`다. `checks`에서 변형·검사 범위·관측 결과를 함께 읽는다. 예상한 거부가 재현돼도 `matched`가 되며 기록 장치 제출만으로 실기 성능을 판단할 수 없다. 조회는 예제를 실행하지 않는다. 근거를 다시 만들려면 [검사와 색인 빌드](../../docs/features/api-document/v2/evidence.ko.md#rebuild)를 따른다.
 
 게임 규칙은 `composition` 목록부터 한 번 읽는다. 함수 이름을 모르면 검색어를 추측하지 말고 목록에서 고른다. 고른 다음 `describe`로 사용 예까지 확인하고, 그래도 부족할 때 소스와 테스트를 연다. 목록이 없거나 함수나 가이드를 추가·수정했으면 `npm run build:core`로 다시 만든다. 공개 함수와 메서드를 추가할 때는 용도와 타입에 드러나지 않는 제약을 함수 바로 위의 JSDoc에 영어 한두 문장으로 쓴다. 목록에는 첫 문장만 나오므로 첫 문장에 무엇을 하는 함수인지 쓴다. 공개 진입점을 추가할 때는 파일 맨 위에 `@module` 주석으로 모듈의 용도를 쓴다.

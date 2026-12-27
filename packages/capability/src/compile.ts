@@ -1,27 +1,22 @@
-import { createHash } from 'node:crypto'
-import { relative } from 'node:path'
+import { relative, resolve } from 'node:path'
+import { collectCatalog } from './catalog.js'
+import { IndexError } from './diagnostics.js'
+import { loadChecks } from './evidence.js'
+import { hashContent } from './hash.js'
+import { publicPaths } from './references.js'
 import { collectUsage, lastName } from './examples.js'
 import { compare, extractPackage } from './extract.js'
 import { collectGuides } from './guides.js'
-import {
-  indexSchema,
-  SCHEMA_VERSION,
-  type ApiIndex,
-  type IndexDiagnostic,
-  type TypeEntry,
-} from './schema.js'
+import { currentSchema, SCHEMA_VERSION, type CurrentIndex, type TypeEntry } from './schema.js'
 import { API, version } from './typescript.js'
 import { discoverPackages, portable } from './workspace.js'
 
-export class IndexError extends Error {
-  constructor(readonly diagnostics: readonly IndexDiagnostic[]) {
-    super(diagnostics.map(({ subject, message }) => `${subject}: ${message}`).join('\n'))
-  }
-}
+export { IndexError } from './diagnostics.js'
 
 /** Read the public surface of every package under `root`. Sources are only
  * parsed and type checked: no engine module is imported or executed. */
-export function compileIndex(root: string): ApiIndex {
+export function compileIndex(root: string, options: { checks?: string } = {}): CurrentIndex {
+  root = resolve(root)
   const api = new API({ cwd: root })
   try {
     const packages = discoverPackages(api, root)
@@ -87,26 +82,37 @@ export function compileIndex(root: string): ApiIndex {
     const errors = diagnostics.filter(({ severity }) => severity === 'error')
     if (errors.length) throw new IndexError(errors)
     const constants = parts.flatMap((part) => part.constants).sort((a, b) => compare(a.id, b.id))
-    const published = new Set([
-      ...functions.flatMap(({ id, aliases }) => [id, ...aliases]),
-      ...constants.flatMap(({ id, aliases }) => [id, ...aliases]),
-      ...[...types.values()].flatMap(({ paths }) => paths),
-    ])
-    const content = {
-      schemaVersion: SCHEMA_VERSION as typeof SCHEMA_VERSION,
-      typescript: version,
-      packages: packages.map(({ name, version }) => ({ name, ...(version && { version }) })),
+    const surface = {
       modules: parts.flatMap((part) => part.modules).sort((a, b) => compare(a.path, b.path)),
       functions,
       types: [...types.values()].sort((a, b) => compare(a.id, b.id)),
       constants,
-      guides: collectGuides(root, published),
-      diagnostics: diagnostics.sort((a, b) => compare(a.subject, b.subject)),
     }
-    return indexSchema.parse({
-      ...content,
-      hash: 'sha256:' + createHash('sha256').update(JSON.stringify(content)).digest('hex'),
+    const release = packages.some((pack) => pack.name === 'everlight-engine' && pack.directory === root)
+    const guides = collectGuides(api, root, publicPaths(surface), diagnostics, release)
+    const catalog = collectCatalog(api, root, surface, release)
+    const checks = loadChecks(root, catalog.entries, options.checks)
+    const parsed = currentSchema.safeParse({
+      schemaVersion: SCHEMA_VERSION,
+      typescript: version,
+      packages: packages.map(({ name, version }) => ({ name, ...(version && { version }) })),
+      ...surface,
+      guides,
+      catalog: { ...catalog, checks },
+      diagnostics: diagnostics.sort((a, b) => compare(a.subject, b.subject)),
+      hash: 'sha256:' + '0'.repeat(64),
     })
+    if (!parsed.success)
+      throw new IndexError(
+        parsed.error.issues.map((issue) => ({
+          code: 'entry',
+          severity: 'error',
+          subject: issue.path.join('.') || 'index',
+          message: issue.message,
+        })),
+      )
+    const { hash: _, ...content } = parsed.data
+    return { ...content, hash: hashContent(content) }
   } finally {
     api.close()
   }

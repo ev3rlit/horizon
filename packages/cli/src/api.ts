@@ -5,12 +5,21 @@ import {
   apiKinds,
   apiList,
   apiOverview,
+  atSchema,
+  checkSchema,
+  exampleList,
+  exampleFind,
+  exampleDescribe,
+  fingerprints,
+  guardSchema,
+  routeSchema,
+  type CurrentIndex,
   guideDescribe,
   guideFind,
   guideOverview,
   moduleNamed,
 } from '../../capability/src/index.js'
-import { load, unknownModule } from './functions.js'
+import { indexSource, load, loadExamples, lookup, unknownModule } from './functions.js'
 import { reject, text } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -122,10 +131,13 @@ export const api: Resource = {
         'Show signatures, methods, fields, related types and real calls. Separate names with commas',
       args: z.strictObject({ module }),
       result: z.strictObject({
+        index: indexSource.optional(),
         items: z.array(
           z.strictObject({
             id: z.string(),
             kind: z.enum(apiKinds),
+            guideRefs: texts.optional(),
+            exampleRefs: texts.optional(),
             summary: z.string().optional(),
             import: z.string().describe('Present when it cannot simply be imported').optional(),
             signatures: texts.optional(),
@@ -160,7 +172,7 @@ export const api: Resource = {
         missing: texts.optional(),
       }),
       async run({ env, command }, args) {
-        const index = await load(env)
+        const { index, source } = await lookup(env)
         const module = args.module && moduleNamed(index, args.module)
         if (args.module && !module) unknownModule(index, args.module)
         const { missing, ...found } = apiDescribe(index, separated(command.resource.id!), module)
@@ -180,7 +192,7 @@ export const api: Resource = {
             { names: missing, similar },
           )
         }
-        return { ...found, ...(missing.length && { missing }) }
+        return { ...(source && { index: source }), ...found, ...(missing.length && { missing }) }
       },
     }),
   ],
@@ -228,11 +240,22 @@ export const guides: Resource = {
       ...read,
       verb: 'describe',
       id: 'required',
-      summary: 'Read a guide, or one section such as scene#3. Separate several with commas',
+      summary: 'Read a guide or a section by key or number, e.g. rendering/shore#resolve or scene#3',
       args: z.strictObject({}),
       result: z.strictObject({
+        index: indexSource.optional(),
         guides: z.array(
           z.strictObject({
+            links: z
+              .array(
+                z.strictObject({
+                  ref: z.string(),
+                  address: z.string(),
+                  apiRefs: texts,
+                  exampleRefs: texts,
+                }),
+              )
+              .optional(),
             id: z.string(),
             title: z.string(),
             file: z.string(),
@@ -243,7 +266,7 @@ export const guides: Resource = {
         missing: texts.optional(),
       }),
       async run({ env, command }) {
-        const index = await load(env)
+        const { index, source } = await lookup(env)
         const { guides, missing } = guideDescribe(index, separated(command.resource.id!))
         if (!guides.length)
           reject(
@@ -252,7 +275,169 @@ export const guides: Resource = {
             '가이드를 찾을 수 없습니다. get guide로 목록을 보세요.',
             { names: missing, available: index.guides.map(({ id }) => id) },
           )
-        return { guides, ...(missing.length && { missing }) }
+        return { ...(source && { index: source }), guides, ...(missing.length && { missing }) }
+      },
+    }),
+  ],
+}
+
+const example = z.strictObject({ id: z.string(), summary: z.string(), variants: texts })
+const call = z.strictObject({
+  api: z.string(),
+  via: z.string(),
+  at: atSchema,
+  through: z.array(z.strictObject({ id: z.string(), at: atSchema, declaration: atSchema })),
+  guards: z.array(guardSchema),
+  state: routeSchema.shape.state,
+})
+const page = z.strictObject({
+  index: indexSource,
+  total: z.int().nonnegative(),
+  offset: z.int().nonnegative(),
+  items: z.array(example),
+})
+const result = checkSchema.shape.result.unwrap()
+const check = z.strictObject({
+  basis: z.literal('index'),
+  status: z.enum(['unverified', 'stale', 'failed', 'matched']),
+  changed: z.array(fingerprints.keyof()),
+  scope: checkSchema.shape.scope,
+  profile: z.string(),
+  checkId: z.string(),
+  observed: result.shape.observed.nullable(),
+  artifact: result.shape.artifact.nullable(),
+  artifactAccess: z.literal('reference'),
+})
+
+function rejectFilter(
+  index: CurrentIndex,
+  failure: Extract<ReturnType<typeof exampleFind>, { error: string }>,
+): never {
+  if (failure.error === 'api.module') return unknownModule(index, failure.module)
+  const { error, api } = failure
+  if (error === 'api.ambiguous')
+    return reject(
+      error,
+      ['arguments', 'api'],
+      '전체 API 경로로 지정하세요. ' + failure.candidates.join(', '),
+      { api, candidates: failure.candidates },
+    )
+  if (error === 'api.moduleMismatch')
+    return reject(error, ['arguments', 'api'], `${api}는 ${failure.module}에서 공개되지 않습니다.`, {
+      api,
+      module: failure.module!,
+    })
+  return reject(error, ['arguments', 'api'], '공개된 API를 찾을 수 없습니다. ' + api, { api })
+}
+
+export const examples: Resource = {
+  kind: 'example',
+  aliases: ['examples'],
+  summary: 'Inspect indexed examples, their call paths, guide sections and published checks',
+  identifiers: async ({ env }) =>
+    (await loadExamples(env)).index.catalog.entries.map((entry) => entry.id),
+  operations: [
+    operation({
+      ...read,
+      verb: 'get',
+      summary: 'List examples, optionally by a module whose API they call',
+      args: z.strictObject({ module, ...range }),
+      result: page,
+      async run({ env }, { limit = 10, offset = 0, module }) {
+        const { index, source } = await loadExamples(env)
+        const found = exampleList(index, { module, limit, offset })
+        if ('error' in found) return rejectFilter(index, found)
+        return { index: source, ...found }
+      },
+    }),
+    operation({
+      ...read,
+      verb: 'find',
+      positional: ['query'],
+      summary: 'Find examples by words or calls. Use a query, --api or --module',
+      args: z.strictObject({
+        query: text.describe('A name, guide keyword or description').optional(),
+        api: text
+          .describe('Public API name or path such as @everlight/rendering/features#terrain')
+          .optional(),
+        module,
+        ...range,
+      }),
+      result: page.extend({
+        items: z.array(
+          example.extend({
+            matchedBy: z.array(z.enum(['module', 'api', 'id', 'keyword', 'helper', 'summary', 'title'])),
+            callCount: z.int().positive().optional(),
+            call: call.optional(),
+          }),
+        ),
+      }),
+      async run({ env }, { limit = 10, offset = 0, query, module, api }) {
+        if (!query?.trim() && !api && !module)
+          reject(
+            'argument.required',
+            ['arguments', 'query'],
+            '검색어나 --api, --module 중 하나를 지정하세요.',
+          )
+        const { index, source } = await loadExamples(env)
+        const found = exampleFind(index, { query, module, api, limit, offset })
+        if ('error' in found) return rejectFilter(index, found)
+        return { index: source, ...found }
+      },
+    }),
+    operation({
+      ...read,
+      verb: 'describe',
+      id: 'required',
+      summary: 'Inspect source branches and checks. Separate IDs with commas, e.g. calm,shore@base',
+      args: z.strictObject({}),
+      result: z.strictObject({
+        index: indexSource,
+        items: z.array(
+          example.extend({
+            variant: z.string(),
+            project: z.string(),
+            entry: z.string(),
+            export: z.string(),
+            sourceAccess: z.enum(['workspace', 'reference']),
+            calls: z.array(call),
+            inputs: z.array(routeSchema.shape.inputs.element.extend({ owner: z.string() })),
+            guideRefs: texts,
+            incomplete: z.array(atSchema),
+            checks: z.array(check),
+          }),
+        ),
+        missing: texts.optional(),
+        ambiguous: z.record(z.string(), texts).optional(),
+      }),
+      async run({ env, command }) {
+        const names = command.resource.id!.split(',').map((name) => name.trim())
+        if (names.includes(''))
+          reject('argument.required', ['resource', 'id'], '빈 예제 ID를 포함할 수 없습니다.')
+        const { index, source, workspaceEntries } = await loadExamples(env)
+        const { items, missing, ambiguous, variants } = exampleDescribe(index, names, workspaceEntries)
+        const multiple = Object.keys(ambiguous).length > 0
+        if (!items.length) {
+          const choices = Object.values(ambiguous).flat()
+          const details = [
+            ...missing,
+            ...choices,
+            ...Object.entries(variants).map(([id, values]) => id + ' @' + values.join(', @')),
+          ]
+          reject(
+            multiple ? 'example.ambiguous' : 'example.missing',
+            ['resource', 'id'],
+            (multiple ? '예제 전체 경로를 지정하세요. ' : '예제나 변형을 찾을 수 없습니다. ') +
+              details.join(', '),
+            { missing, ambiguous, variants },
+          )
+        }
+        return {
+          index: source,
+          items,
+          ...(missing.length && { missing }),
+          ...(multiple && { ambiguous }),
+        }
       },
     }),
   ],

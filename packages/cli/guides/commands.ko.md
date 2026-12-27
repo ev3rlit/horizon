@@ -59,6 +59,40 @@ everlight describe api cast,effect --module gameplay
 
 `get api --module`은 함수, 메서드가 있는 객체, 타입과 상수로 나눠 보여 준다. `describe api`에 객체 이름을 넣으면 생성자, 메서드와 필드가 나오고 `객체.메서드`를 넣으면 시그니처, 관련 타입, 실제 호출 예와 관련 가이드가 나온다. 같은 이름이 여러 모듈에 있으면 `--module`로 좁힌다. `import: Type only`로 표시된 이름은 값으로 가져올 수 없으며 다른 호출이 돌려주는 객체의 타입이다. `webglScene()`처럼 괄호로 끝나는 이름은 그 호출이 돌려주는 이름 없는 객체다. `--kind`에는 `function`, `class`, `method`, `property`, `type`, `interface`, `enum`, `object`, `constant`를 쓴다.
 
+### 가이드에서 예제의 실행 근거까지 따라가기
+
+검은 모래가 있는 해안을 만들 때는 `find guide`에서 시작한다. 절 번호 대신 `rendering/shore#resolve`처럼 가이드에 붙인 키를 쓰면 절이 이동해도 다시 열 수 있다. `describe guide`의 `links`에서 관련 API와 예제로 이동한다. `describe api`는 가이드에서 소개한 절을 `guideRefs`에, 실제 호출을 포함하는 예제를 `exampleRefs`에 표시한다.
+
+```sh
+everlight find guide '검은 모래'
+everlight describe guide 'rendering/shore#resolve'
+everlight describe api temporalResolve --module @everlight/rendering/features
+everlight get examples --module @everlight/rendering/features
+everlight find example --api '@everlight/rendering/features#waterShading' --limit 1 --offset 0 --json
+everlight find example --api '@everlight/rendering/features#terrain'
+everlight describe example rendering/water/calm --json
+everlight describe example shore@base,shore@default --json
+everlight describe example passage@temporal,passage@frame-temporal --json
+everlight find example --module gameplay --api grant --json
+```
+
+`find example`은 검색어, `--api`, `--module`을 함께 쓸 수 있다. `terrain`처럼 여러 공개 선언에 해당하는 이름은 모듈을 지정한다. `--api`가 있으면 `callCount`는 서로 다른 호출 위치 수이고 `call`은 첫 위치와 경유한 함수다. 목록과 검색은 기본 10건이며 `--limit`은 1~100, `--offset`은 건너뛸 개수다. `index.fileHash`가 바뀌면 첫 페이지부터 다시 읽는다.
+
+`calm`도 지형 검색 결과에 나온다. 공통 함수에 `terrain()`이 있지만 이 예제는 `ground`를 생략해 그 분기가 `excluded`다. `candidate`는 소스에서 막힌 조건이 없는 경로이고 `unknown`은 정적으로 판단할 수 없는 경로다. `describe example`의 `calls`는 소스의 경로를, `checks`는 선택한 변형의 발행 당시 관측을 보여 준다. 예를 들어 `shore@base`는 기본 보간을 유지하고 `shore@default`는 시간축 복원으로 교체한다. 변형을 생략하면 `default`를 연다.
+
+검사 결과는 `matched`(기대 일치), `failed`(불일치 또는 오류), `stale`(입력 변경 또는 확인 불가), `unverified`(결과 없음)로 구분한다. 거부를 기대한 검사는 `matched`와 `observed.outcome: rejected`가 함께 나온다. 기록 장치에 제출한 결과와 실기 측정도 구분한다. 조회는 검사나 예제 코드를 실행하지 않는다.
+
+`index.origin`과 `index.path`에서 실제로 읽은 색인을 확인한다. `sourceAccess: reference`의 경로는 원본 저장소 기준이다. 프로젝트가 다른 엔진 버전을 선택했다면 `--project`로 발행본이 있는 루트를 지정한다. 형식 2로는 기존 API와 가이드를 조회할 수 있다. 예제 조회에는 형식 3과 호환 CLI가 필요하다. 선택된 색인이 손상되면 `api.index` 오류와 원인을 확인한다.
+
+저장소의 `npm run build:core`는 예제를 실행하지 않아 검사 결과가 `unverified`다. 실행 근거가 필요할 때는 저장소 루트에서 다음 두 명령을 순서대로 실행한다. 첫 명령이 실패하면 로그와 보고서의 차이를 먼저 확인한다.
+
+```sh
+node --import tsx scripts/check-api-examples.mjs --output artifacts/example-checks/checks.json
+node --import tsx packages/capability/src/main.ts --checks artifacts/example-checks/checks.json --output dist/core/api.json
+```
+
+이후 `passage@temporal`의 `matched`는 `frame.position`이 없어 컴파일이 거부된 결과와 일치한다는 뜻이다. `shore@default`의 `recording`은 두 프레임이 기록 장치에 제출됐다는 뜻이다. GPU 화질과 비용은 따로 측정해야 한다. 변경 뒤에는 색인을 다시 만들어야 이전 결과의 `stale` 여부가 반영된다.
+
 ### 엔진 함수만 찾기
 
 `function`은 위의 `api` 가운데 함수만 다룬다. 빌드할 때 소스에서 만든 목록을 읽으므로 설치한 엔진에 실제로 있는 함수만 나온다.

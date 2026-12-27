@@ -19,7 +19,13 @@ import { createRequire } from 'node:module'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { asIssue, EngineFault, issue } from './core.js'
 import { nodeWorkers } from './core-node.js'
-import { checkCancelled, reject, type Environment, type Permission } from './protocol.js'
+import {
+  checkCancelled,
+  reject,
+  type ApiIndexSource,
+  type Environment,
+  type Permission,
+} from './protocol.js'
 
 const size = 4 * 1024 * 1024
 const binarySize = 16 * 1024 * 1024
@@ -239,21 +245,57 @@ function subscribe(base: string, file: string) {
   }
 }
 
-/** Prefer the engine the project itself resolves, including the engine
- * repository, then the engine installed with this CLI. */
-async function readApiIndex(base: string) {
-  for (const from of [join(base, 'package.json'), import.meta.url]) {
+/** Only a checkout's own index can promise that the entry files are local.
+ * Derive candidates from the local manifest, never from an installed index. */
+async function workspaceEntries(base: string, path: string) {
+  try {
+    const root = await realpath(base)
+    if (join(root, 'dist/core/api.json') !== path) return []
+    const dir = join(root, 'examples')
+    const manifest = join(dir, 'catalog.json')
+    if ((await realpath(manifest)) !== manifest) return []
+    const { projects } = JSON.parse(await readText(manifest, 'utf8'))
+    const available: string[] = []
+    for (const { project, entries } of projects) {
+      for (const { file } of entries) {
+        const entry = resolve(root, dirname(project), file)
+        within(dir, entry)
+        if ((await realpath(entry).catch(() => undefined)) === entry && (await stat(entry)).isFile())
+          available.push(relative(root, entry).split(sep).join('/'))
+      }
+    }
+    return available
+  } catch {
+    // The published index stays readable even without a source checkout.
+    return []
+  }
+}
+
+/** Prefer the project. Once a file is selected, never mask damage by
+ * falling back to a different version of the engine. */
+async function readApiIndex(base: string): Promise<ApiIndexSource> {
+  const attempts: ApiIndexSource['attempts'] = []
+  for (const origin of ['project', 'cli'] as const) {
+    const from = origin === 'project' ? join(base, 'package.json') : import.meta.url
     try {
-      return await readText(createRequire(from).resolve('everlight-engine/api.json'), 'utf8')
+      const path = await realpath(createRequire(from).resolve('everlight-engine/api.json'))
+      const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await readText(path))
+      attempts.push({ origin, code: 'ok' })
+      return {
+        raw,
+        origin,
+        path,
+        attempts,
+        ...(origin === 'project' && { workspaceEntries: await workspaceEntries(base, path) }),
+      }
     } catch (error) {
-      if (
-        !['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED', 'ENOENT'].some((code) =>
-          hasCode(error, code),
-        )
-      )
-        throw error
+      const code = error instanceof Error && 'code' in error ? String(error.code) : 'invalid'
+      attempts.push({ origin, code })
+      if (!['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED', 'ENOENT'].includes(code))
+        return { raw: '', origin, attempts }
     }
   }
+  return { origin: 'cli', attempts }
 }
 
 export function localEnvironment(
@@ -302,7 +344,8 @@ export function localEnvironment(
     trialPool: nodeWorkers,
     ...host,
     subscribeFile: (file) => subscribe(base, file),
-    apiIndex: () => readApiIndex(base),
+    apiIndex: async () => (await readApiIndex(base)).raw,
+    apiIndexSource: () => readApiIndex(base),
     async listFiles() {
       const entries = await readdir(base, { withFileTypes: true })
       return entries.filter((entry) => entry.isFile()).map((entry) => entry.name)

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "project": "examples/rendering/tsconfig.json",
+      "entries": [
+        {"file":"terrain/valley.scene.ts"},
+        {"file":"sky/sunset.scene.ts"},
+        {"file":"sky/storm.scene.ts"},
+        {"file":"sky/alien.scene.ts"},
+        {"file":"water/calm.scene.ts"},
+        {"file":"water/shore.scene.ts","variants":["base","open","both"]}
+      ]
+    },
+    {"project":"examples/passage/tsconfig.json","entries":[
+      {"file":"scene.ts","id":"passage","export":"plan","variants":["temporal","frame-temporal"]}
+    ]},
+    {"project":"examples/deskwar/tsconfig.json","entries":[
+      {"file":"battle.ts","id":"deskwar/gather","export":"battle","variants":["idle"]}
+    ]}
+  ]
+}

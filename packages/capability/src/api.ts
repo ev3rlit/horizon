@@ -30,7 +30,7 @@ export const apiKinds = [
   'constant',
 ] as const
 export type ApiKind = (typeof apiKinds)[number]
-type Item = {
+export type Item = {
   kind: ApiKind
   /** Accepted by every command, best first. */
   ids: string[]
@@ -51,7 +51,7 @@ const bare = (id: string) => (id.endsWith(INSTANCE) ? id.slice(0, -INSTANCE.leng
 const last = (id: string) => nameOf(bare(id)).split('.').at(-1)!
 
 const known = new WeakMap<ApiIndex, Item[]>()
-function itemsOf(index: ApiIndex): Item[] {
+export function itemsOf(index: ApiIndex): Item[] {
   const ready = known.get(index)
   if (ready) return ready
   const classes = new Set(
@@ -260,7 +260,7 @@ export function apiFind(
 
 /** Every declaration a name may mean. `grant` alone also means the member
  * `AbilitySystem.grant`, which stands aside for a function of that name. */
-function apiLookup(index: ApiIndex, name: string, within?: string) {
+export function apiLookup(index: ApiIndex, name: string, within?: string) {
   const items = itemsOf(index)
   const [module, member] = name.includes('#') ? name.split('#') : [within, name]
   const path = module && (moduleNamed(index, module) ?? module)
@@ -335,6 +335,27 @@ function describeItem(index: ApiIndex, { ids, kind, exported, callable, entry, o
     ...(examples.length && { examples }),
     ...(aliases.length && { aliases }),
     ...(guides.length && { guides }),
+    ...(index.schemaVersion === 3 && {
+      guideRefs: index.guides
+        .flatMap((guide) =>
+          guide.sections.flatMap(({ links }) =>
+            links.key && links.mentions.some(({ api }) => ids.includes(api))
+              ? [guide.id + '#' + links.key]
+              : [],
+          ),
+        )
+        .sort(),
+      exampleRefs: index.catalog.entries
+        .flatMap((example) =>
+          example.routes.some(({ site }) => {
+            const { target } = index.catalog.sites[site]
+            return target.kind === 'api' && ids.includes(target.id)
+          })
+            ? [example.id]
+            : [],
+        )
+        .sort(),
+    }),
     source: `${source.file}:${source.line}`,
   }
 }
