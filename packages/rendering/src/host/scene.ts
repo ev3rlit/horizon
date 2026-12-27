@@ -1,3 +1,4 @@
+import { tileGrid } from '../features/common/tiles'
 import { instanceLayout } from '../scene/changes'
 import { hierarchyHost, sameHierarchy, type HierarchyState } from './virtual'
 import { deformationPlan, uploadDeformations, type DeformationHistory } from '../scene/deformation'
@@ -202,7 +203,7 @@ function runMeasure(context: HostContext) {
     const found = context.readback(resource)
     if (found) {
       measureCounters(context, resource, found.pixels.data)
-      if (resource === 'geometry.virtual.rasterCounts')
+      if (resource === 'geometry.virtual.rasterCounts' || resource === 'lighting.tileDraw')
         context.measure('render.' + resource + '.frame', found.frame)
     }
   }
@@ -289,6 +290,9 @@ export function sceneHost(): HostModule {
       'camera.exposure': (context) => exposureOf(context.camera),
       'camera.ev100': (context) => exposureValue(context.camera),
       /** Height of one rendered pixel at 1 m, m. */
+      'scene.tileColumns': (ctx) => tileGrid(ctx.renderSize).columns,
+      'scene.tileRows': (ctx) => tileGrid(ctx.renderSize).rows,
+      'scene.tileCount': (ctx) => tileGrid(ctx.renderSize).count,
       'camera.pixelAngle': (context) => eyeOf(context).pixelAngle,
       /** array<vec4f,6>, see `frustumPlanes`. */
       'camera.frustum': (context) =>

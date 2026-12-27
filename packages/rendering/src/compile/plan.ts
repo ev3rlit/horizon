@@ -38,7 +38,7 @@ import {
 } from './access'
 import { libraryOf } from './closure'
 import { cycleParts, isPlain, storageOf } from './cycles'
-import { select, type Selection } from './select'
+import { select, routedOutput, type Selection } from './select'
 import {
   attachmentProblem,
   checkLimits,
@@ -112,7 +112,7 @@ function build(
   execution?: ExecutionPolicy,
 ): Plan {
   const notes: string[] = []
-  const selection = select(document, capabilities)
+  const selection = select(document, capabilities, execution)
   checkResources(selection, capabilities)
   const supported = new Set<Capability>(capabilities.supports)
   const library = usable(selection, supported, notes)
@@ -228,7 +228,17 @@ function build(
     if ((execution.mode === 'forced') !== !!force)
       fail('executionPolicy', ['execution', 'force'], 'Supply exactly one target in forced mode')
     if (force) {
-      const n = nodes.find((n) => outputs(n).some((o) => operation(n, o).key === force.work))
+      const matches = document.features.flatMap((feature) => {
+        const target = routedOutput(feature, force.work)
+        return target ? [{ feature: feature.id, ...target }] : []
+      })
+      const n = nodes.find((n) =>
+        outputs(n).some(
+          (o) =>
+            operation(n, o).key === force.work ||
+            matches.some((m) => m.feature === n.feature && m.pass === n.pass.id && m.output === o),
+        ),
+      )
       if (!n || !live.has(n)) fail('executionRoute', ['execution', 'force'], 'The target is not live')
       if (n.pass.type === 'image' && force.route === 'compute' && fitsCompute(n, capabilities))
         methods.set(n, 'compute')
@@ -238,7 +248,10 @@ function build(
         !attachmentProblem(n, capabilities)
       )
         methods.set(n, 'fragment')
-      else if (n.pass.id !== 'geometry.virtual.classify' || !['hardware', 'tiles'].includes(force.route))
+      else if (
+        !(force.route === 'tiles' && matches.some((m) => m.feature === n.feature)) &&
+        (n.pass.id !== 'geometry.virtual.classify' || !['hardware', 'tiles'].includes(force.route))
+      )
         fail('executionRoute', ['execution', 'force'], 'Unsupported route for this operation')
     }
   }

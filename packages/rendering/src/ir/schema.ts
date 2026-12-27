@@ -393,6 +393,7 @@ export const leverSchema = z
 export const implementationSchema = z
   .strictObject({
     id,
+    route: z.enum(['tiles', 'direct']).optional(),
     needs: list(capabilitySchema).optional(),
     resources: list(resourceSchema).optional(),
     passes: list(passSchema).optional(),

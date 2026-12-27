@@ -420,6 +420,8 @@ export type Lever = Readonly<{
 
 export type Implementation = Readonly<{
   id: string
+  /** Equivalent execution routes exposed by one feature. */
+  route?: 'tiles' | 'direct'
   needs?: readonly Capability[]
   resources?: readonly Resource[]
   passes?: readonly Pass[]

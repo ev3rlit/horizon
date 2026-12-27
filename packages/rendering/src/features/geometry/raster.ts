@@ -1,3 +1,4 @@
+import { tileVertexFor } from '../common/tiles'
 import type { ListPart } from '../common/culling'
 import { buffer, input, lifetime, pass, read, u32, uniformArray, wgsl, write } from '../../ir/build'
 import { instanceFlag } from '../../scene/layout'
@@ -9,22 +10,7 @@ const counts = 'geometry.virtual.rasterCounts'
 const tiles = 'geometry.virtual.tiles'
 const tileDraw = 'geometry.virtual.tileDraw'
 
-// The tile origin is always even. All lanes in a derivative quad see one
-// owner table, including the uncovered lanes on silhouette edges.
-export const tileVertex = wgsl`
-  struct TileVertex {
-    @builtin(position) position:vec4f,
-    @location(0) @interpolate(flat) offset:u32,
-  }
-  @vertex fn vertex(@builtin(vertex_index) corner:u32,@builtin(instance_index) index:u32) -> TileVertex {
-    let columns = (u32(view.renderSize.x) + 15u) / 16u;
-    let tile = virtual_tiles[index].tile;
-    let x = select(0u,1u,corner==1u || corner==2u || corner==4u);
-    let y = select(0u,1u,corner==2u || corner>=4u);
-    let p = vec2f(vec2u(tile%columns+x, tile/columns+y)*16u);
-    return TileVertex(vec4f((p/view.renderSize*2.0-1.0)*vec2f(1.0,-1.0),0.0,1.0),index*256u);
-  }
-`
+export const tileVertex = tileVertexFor('virtual_tiles')
 const bands = 4
 const lanes = 128
 

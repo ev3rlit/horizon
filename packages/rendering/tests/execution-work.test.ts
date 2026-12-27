@@ -105,3 +105,64 @@ test('backward demand keeps wrapped corners disjoint and treats an unknown proje
     [{ ...box, width: 8, height: 5 }],
   )
 })
+
+test('the two additive lights share a bounded tile list with a complete route for reference and WebGL', async () => {
+  const { lit, testSky } = await import('./gpu/lighting.world')
+  const { deferredLighting } = await import('../src/features')
+  const { tileGrid } = await import('../src/features/common/tiles')
+  const { linkProgram } = await import('../src/shader/link')
+  const { createRecordingDevice } = await import('../src/backend')
+  const recording = (compute: boolean) => {
+    const device = createRecordingDevice({ compute })
+    device.dispose()
+    return device.capabilities
+  }
+  const webgpu = recording(true),
+    webgl = recording(false)
+  const doc = lit('occupied', testSky, deferredLighting({ tiles: true }))
+  const compiled = compilePlan(JSON.parse(JSON.stringify(doc)), webgpu, execution)
+  const choice = (p: typeof compiled) =>
+    p.selected.find((s) => s.feature === 'lighting.deferred')?.implementation
+  const lists = (p: typeof compiled) => p.passes.filter((p) => p.pass.id === 'lighting.classify')
+  assert.equal(choice(compiled), 'occupied')
+  assert.equal(lists(compiled).length, 1)
+  const a = compiled.work!.ops.find((o) => o.pass === 'lighting.direct')!
+  const full = compilePlan(doc, webgpu, {
+    ...execution,
+    mode: 'forced',
+    force: { work: a.key, route: 'direct' },
+  })
+  assert.equal(choice(full), 'complete')
+  assert.equal(lists(full).length, 0)
+  const b = full.work!.ops.find((o) => o.pass === 'lighting.ambient')!
+  assert.equal(
+    choice(
+      compilePlan(doc, webgpu, { ...execution, mode: 'forced', force: { work: b.key, route: 'tiles' } }),
+    ),
+    'occupied',
+  )
+  assert.equal(choice(compilePlan(doc, webgpu, { ...execution, mode: 'reference' })), 'complete')
+  assert.equal(choice(compilePlan(doc, webgl, execution)), 'complete')
+  assert.throws(() =>
+    compilePlan(doc, webgl, { ...execution, mode: 'forced', force: { work: b.key, route: 'tiles' } }),
+  )
+  assert.equal(tileGrid([1920, 1080]).count, 8160)
+  assert.equal(tileGrid([3840, 2160]).count, 32400)
+  assert.equal(tileGrid([17, 17]).count, 4)
+  for (const id of ['lighting.direct', 'lighting.ambient']) {
+    const item = compiled.passes.find((p) => p.pass.id === id)!
+    assert.ok(item.pass.type === 'raster')
+    assert.deepEqual(item.pass.draw, { kind: 'indirectVertices', args: 'lighting.tileDraw', count: 1 })
+    assert.ok(item.reads.some((r) => r.read.resource === 'lighting.tiles'))
+    const code = (p: typeof compiled) =>
+      linkProgram(
+        p.passes.find((row) => row.pass.id === id)!,
+        0,
+        p,
+        'wgsl',
+      ).wgsl!.source.code
+    const kernel = (s: string) => s.slice(s.indexOf('fn lighting_value(')).split('\n}')[0]
+    assert.match(kernel(code(compiled)), /gbuffer_load/)
+    assert.equal(kernel(code(compiled)), kernel(code(full)))
+  }
+})
