@@ -144,6 +144,7 @@ export function createTemporalView(view: RenderView, options: TemporalPolicy) {
     if (
       !receipt ||
       !acceptedBy(receipt, view) ||
+      receipt.sequence !== report.seq ||
       receipt.frame === null ||
       receipt.deviceGeneration !== policy.deviceGeneration ||
       receipt.time !== pending.frame.time ||

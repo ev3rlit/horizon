@@ -25,12 +25,18 @@ export type PresentationSample = Readonly<{
   continuity: TemporalFrame['continuity']
 }>
 
+function checkSequence(group: DisplayGroupReport) {
+  if (group.submissions.some((receipt) => receipt.sequence !== group.seq))
+    throw fault('frameIdentity', ['seq'], 'A submission belongs to a different presentation request.')
+}
+
 /** Join accepted submissions to the source used to build that display group.
  * Pass a plain plan for direct declarations, or choose per owner for mixed documents. */
 export function frameEvidence(
   group: DisplayGroupReport,
   source: CompiledSource | Plan | ((owner: string | null) => CompiledSource | Plan),
 ): readonly Evidence[] {
+  checkSequence(group)
   return group.submissions.flatMap((receipt) => {
     const origin = typeof source === 'function' ? source(receipt.owner) : source
     const plan = 'plan' in origin ? origin.plan : origin
@@ -64,6 +70,7 @@ export function presentationSamples(
   frames: readonly TemporalFrame[],
 ): readonly PresentationSample[] {
   const { stamp, group } = result
+  checkSequence(group)
   const mismatch = () =>
     fault('frameIdentity', ['views'], 'Match the accepted sequence, views and render scales.')
   if (frames.length !== group.views.length) throw mismatch()

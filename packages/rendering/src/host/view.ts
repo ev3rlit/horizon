@@ -109,6 +109,8 @@ export function acceptedBy(receipt: SubmissionReceipt, view: RenderView): boolea
 
 /** Device-local submission and the exact plan steps that ran in this part of the group. */
 export type SubmissionReceipt = Readonly<{
+  /** Original presentation request. Separate requests may have the same time and delta. */
+  sequence: number
   time: number
   delta: number
   cut: boolean
@@ -871,6 +873,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const receipt: SubmissionReceipt | undefined =
         selection &&
         Object.freeze({
+          sequence: selection.sequence,
           time: input.time,
           delta: input.delta,
           cut: !!input.cut,
