@@ -178,6 +178,37 @@ export type CulledList = Readonly<{
   inside: Uint8Array
 }>
 
+/** Support of a box clipped by its bounding sphere against the consumer's planes.
+ * No history or camera results are shared with shadow or reflection consumers.
+ * Terrain has no sphere and retains its double-precision world coordinates. */
+export function selectVisible(
+  plane: ArrayLike<number>,
+  x: number,
+  y: number,
+  z: number,
+  ex: number,
+  ey: number,
+  ez: number,
+  radius = Infinity,
+  slack = 0,
+): 0 | 1 {
+  for (let p = 0; p < plane.length; p += 4) {
+    const a = plane[p],
+      b = plane[p + 1],
+      d = plane[p + 2]
+    if (radius === Infinity) {
+      const distance = a * x + b * y + d * z + plane[p + 3]
+      const reach = Math.abs(a) * ex + Math.abs(b) * ey + Math.abs(d) * ez
+      if (distance + reach + slack < 0) return 0
+      continue
+    }
+    const distance = f(f(f(f(a * x) + f(b * y)) + f(d * z)) + plane[p + 3])
+    const reach = f(f(f(Math.abs(a) * ex) + f(Math.abs(b) * ey)) + f(Math.abs(d) * ez))
+    if (f(f(distance + (reach < radius ? reach : radius)) + slack) < 0) return 0
+  }
+  return 1
+}
+
 /** Lists what the planes let through, grouped by batch and in the order of `scene.members`. Without
  * levels every instance is drawn at its finest one. */
 export function cullInstances(
@@ -199,7 +230,7 @@ export function cullInstances(
   const plane = Float32Array.from(planes)
   const [widen, grow, least] = [f(margin), f(pad), f(minimum_radius)]
   let instances = 0
-  // This runs for every instance in every frame, so it is written out without calls and tuples.
+  // Keep this inner loop allocation-free.
   for (let i = 0, row = 0; i < count; i++, row += stride) {
     const own = u32[row + flagsAt]
     if ((own & bits) !== bits || own & without) continue
@@ -213,18 +244,7 @@ export function cullInstances(
     const ex = f32[row + extentAt]
     const ey = f32[row + extentAt + 1]
     const ez = f32[row + extentAt + 2]
-    let seen = 1
-    for (let p = 0; p < plane.length; p += 4) {
-      const a = plane[p]
-      const b = plane[p + 1]
-      const d = plane[p + 2]
-      const distance = f(f(f(f(a * x) + f(b * y)) + f(d * z)) + plane[p + 3])
-      const reach = f(f(f(Math.abs(a) * ex) + f(Math.abs(b) * ey)) + f(Math.abs(d) * ez))
-      if (f(f(distance + (reach < radius ? reach : radius)) + slack) < 0) {
-        seen = 0
-        break
-      }
-    }
+    const seen = selectVisible(plane, x, y, z, ex, ey, ez, radius, slack)
     inside[i] = seen
     instances += seen
   }

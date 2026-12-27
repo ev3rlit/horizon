@@ -1,3 +1,4 @@
+import { opaqueLimit } from '@everlight/rendering/features'
 import gate from './gate.wgsl?raw'
 import { centre, dress, figure } from './figure'
 import { figureInputs } from './outfit'
@@ -185,7 +186,8 @@ const film = feature(
       bikePose: vec4f(input('cast.bike')),
       trail: uniformArray('vec4f', trailSize, input('cast.trail')),
     },
-    program: common + climate + gate + contact + sun + visibility + receiver + bike + landscape,
+    program:
+      common + climate + gate + contact + sun + visibility + receiver + bike + opaqueLimit + landscape,
   }),
   pass.image('shutter', {
     reads: [read('negative')],
