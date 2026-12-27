@@ -17,6 +17,7 @@ test('submission p95 excludes warmup, does not fabricate missing samples and det
       cascades: 0,
       cycles,
       light: [],
+      shadowReads: [],
       center: 0,
       revision: 1,
       weather: 1,
@@ -60,7 +61,7 @@ test('the two stationary periods are independent and all three reveal ages are c
     const mean = seq >= 240 ? 40 : 10
     const age = seq % 3
     masks.push({ seq, edges: [[1, 'box', 0.03]], still: held ? [0] : [], reveals: [[2, 'post', age]] })
-    const frame = { seq, cycles: [], light: [], bytes: 10, cascades: 0, patches: 1 }
+    const frame = { seq, cycles: [], light: [], shadowReads: [], bytes: 10, cascades: 0, patches: 1 }
     base.push({
       ...frame,
       values: { edges: [1], still: held ? [mean] : [], reveals: [seq], layers: [] },

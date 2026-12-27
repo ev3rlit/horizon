@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { relative, resolve } from 'node:path'
 import type { Plugin } from 'esbuild'
 import { digest } from './freeze'
+import { driver } from './profile'
 import type { Height, Mode } from './route'
 
 /** The renderer in this revision produced the original reference images. Select the
@@ -27,6 +28,8 @@ export function selection(version: string, importer: string) {
 
 export function revisionFor(version: string) {
   if (!Object.hasOwn(revisions, version)) throw Error('Unknown build ' + version)
+  if (version === 'baseline' && driver.batchSize !== undefined)
+    return 'ab39263772403b95d6b7671118c7c8e99ee2fe2e'
   return revisions[version]
 }
 

@@ -9,3 +9,10 @@ test('a separately qualified ANGLE renderer cannot consume Metal timing or captu
   assert.ok(gl.args.includes('--use-angle=gl'))
   assert.throws(() => profile('--swiftshader'), /Unknown hardware/)
 })
+
+test('fenced hardware cannot inherit prior qualifications, queries or results', () => {
+  const profiles = [undefined, '--gl', '--commands', '--fences', '--review'].map(profile)
+  assert.equal(new Set(profiles.map((p) => p.path)).size, profiles.length)
+  assert.equal(profile('--fences').batchSize, 8)
+  assert.equal(profile('--review').batchSize, 0)
+})

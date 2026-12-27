@@ -22,6 +22,7 @@ export function evidence(view: RenderView, height: Height, mode: Mode, seq: numb
     )
   }
   const shadow = e.reads!.filter((v) => v.resource === 'cloud.shadowShare' && readers.includes(v.pass))
+  if (shadow.length !== readers.length) throw Error('Missing or repeated shadow reader at ' + seq)
   const { copy, next, mix, revision } = shadow[0]
   if (
     new Set(shadow.map((v) => v.pass)).size !== readers.length ||
@@ -56,6 +57,15 @@ export function evidence(view: RenderView, height: Height, mode: Mode, seq: numb
     seq,
     cycles,
     light: [copy, next, mix, revision],
+    shadowReads: shadow.map(({ pass, valid, producer, copy, next, mix, revision }) => ({
+      pass,
+      valid,
+      producer,
+      copy,
+      next,
+      mix,
+      revision,
+    })),
     bytes: r.metrics['render.resource.allocated.bytes'],
     cascades: r.metrics['render.shadow.cascades.drawn'],
     patches: r.metrics['render.terrain.drawn.seen'],

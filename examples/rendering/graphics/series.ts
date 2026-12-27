@@ -52,7 +52,7 @@ async function visit(job: Job, inputData: Input) {
         ...(read ? { mask: frames[index], points: points[mode][index] } : {}),
       })
       const { cycles, light, bytes, cascades, patches } = row
-      const state = { seq, cycles, light, bytes, cascades, patches }
+      const state = { seq, cycles, light, shadowReads: row.shadowReads, bytes, cascades, patches }
       timeline.push(state)
       if (row.seq !== seq || read !== !!shot) throw Error('Unexpected frame ' + seq)
       if (shot) {

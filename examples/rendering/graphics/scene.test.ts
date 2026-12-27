@@ -69,6 +69,16 @@ for (const compute of [true, false]) {
               assert.ok(input.center <= input.z && input.z - input.center < 0.25)
               road.draw(seq)
               const r = evidence(road.view, height, mode, seq)
+              assert.deepEqual(r.shadowReads.map((v) => v.pass).sort(), [
+                'atmosphere.aerial',
+                'lighting.direct',
+                'volume.march',
+              ])
+              assert.ok(
+                r.shadowReads.every(
+                  (v) => v.valid && v.producer === 'cloud.shadow' && v.revision === r.light[3],
+                ),
+              )
               frames.push(r)
               assert.ok(r.patches > 0 && r.bytes > 0 && r.bytes < 1024 * 1024 * 1024)
               assert.deepEqual(device.surfaceSize, [(height * 16) / 9, height])

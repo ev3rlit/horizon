@@ -38,7 +38,7 @@ export function paired(
   }
 }
 
-type History = Pick<Frame, 'seq' | 'cycles' | 'light' | 'cascades'>
+type History = Pick<Frame, 'seq' | 'cycles' | 'light' | 'cascades'> & Partial<Pick<Frame, 'shadowReads'>>
 
 /** Preserve the original clock and shadow observation for subsequent offline audits.
  * Older control files contain only the summary fields and remain readable as such. */
@@ -51,7 +51,15 @@ export function controlEvidence(frame: History & Pick<Frame, 'timing'>, expected
     JSON.stringify([expected.cycles, expected.light]) !== JSON.stringify([cycles, light])
   )
     throw Error('Changed control history')
-  return { timing, cycles, light, cascades }
+  if (expected.shadowReads && JSON.stringify(expected.shadowReads) !== JSON.stringify(frame.shadowReads))
+    throw Error('Changed reader history')
+  return {
+    timing,
+    cycles,
+    light,
+    cascades,
+    ...(frame.shadowReads && { shadowReads: frame.shadowReads }),
+  }
 }
 
 type ControlRow = Sample &

@@ -61,6 +61,7 @@ export async function session<T>(
     load: loadavg(),
     driver: driver.name,
     flags: driver.args,
+    batchSize: driver.batchSize,
     id,
     api,
     input,
@@ -82,7 +83,11 @@ export async function session<T>(
       entry,
       async (page, { browser }) => {
         const call = channel(page)
-        const gpu = await call('open', { api, beforeFlush: driver.name === 'commands' }, limits.small)
+        const gpu = await call(
+          'open',
+          { api, beforeFlush: driver.name === 'commands', batchSize: driver.batchSize },
+          limits.small,
+        )
         if (!source.info.script) throw Error('Missing bundle digest')
         record({ browser: browser.version(), gpu, build: source.info })
         if (gpu.viewport[0] !== width || gpu.viewport[1] !== height) throw Error('Viewport mismatch')

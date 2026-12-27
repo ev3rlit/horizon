@@ -5,6 +5,15 @@ import { folder } from './freeze'
  * A different adapter profile must qualify from the first field sample. */
 export function profile(name: string | undefined) {
   if (name === undefined) return { name: 'default', path: folder, args: [] as string[] }
+  if (name === '--review' || name === '--fences') {
+    const id = name.slice(2)
+    return {
+      name: id,
+      path: join(folder, id),
+      args: [] as string[],
+      batchSize: name === '--fences' ? 8 : 0,
+    }
+  }
   if (name === '--commands')
     return { name: 'commands', path: join(folder, 'commands'), args: [] as string[] }
   if (name === '--gl')
