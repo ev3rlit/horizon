@@ -16,3 +16,12 @@ export {
   ProjectWorkspace,
   type Placement,
 } from './model/project-canvas'
+export {
+  widgetDocument,
+  restoreWidgetDocument,
+  type WidgetDocument,
+  type WidgetSample,
+  type WidgetProjectOptions,
+  type PreviewSnapshot,
+} from './panels/widget-document'
+export { defineWidgetTool, type WidgetToolOptions, type WidgetField } from './panels/widget-tool'
