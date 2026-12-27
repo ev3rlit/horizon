@@ -5,9 +5,10 @@ import { pathToFileURL } from 'node:url'
 import { sha } from '../verify/records.mjs'
 import { halfIndex, plane, unpack } from './pixels.mjs'
 import { readers } from './road.mjs'
-import { inspectSurvey } from './survey-check.mjs'
+import { checkFilter, inspectSurvey } from './survey-check.mjs'
 
-const suites = { survey: ['plain', 'stones', 'mixed', 'reverse', 'dim'], air: ['airFull', 'airPrefix'] }
+const terrain = ['plain', 'stones', 'mixed', 'reverse', 'dim']
+const suites = { survey: terrain, projected: terrain, air: ['airFull', 'airPrefix'] }
 const docs = 'docs/features/graphics/v1/measurements/recovery/'
 const drivers = { webgpu: 'review', webgl2: 'staged' }
 const revision = 'df3073bf77a80f2ca171c89cac4718fdf067a6c4'
@@ -95,7 +96,12 @@ export function inspectAir({ airFull, airPrefix }) {
   return { blend, states: fingerprints.size, stats, rounding }
 }
 function collect(api, job) {
-  const base = 'artifacts/graphics-v1-04/' + drivers[api] + '/validation/' + api + '/'
+  const base =
+    'artifacts/graphics-v1-04/' +
+    drivers[api] +
+    '/validation/' +
+    api +
+    (job === 'projected' ? '/projected/' : '/')
   return Object.fromEntries(
     suites[job].map((mode) => [mode, JSON.parse(readFileSync(base + mode + '.json'))]),
   )
@@ -103,7 +109,10 @@ function collect(api, job) {
 
 export function inspect(api, job, records) {
   const gate = read(docs + 'qualification.json.gz')[api].field
-  const input = sha(readFileSync('examples/rendering/graphics/recovery/' + job + '.ts'))
+  const projected = job === 'projected'
+  const input = sha(
+    readFileSync('examples/rendering/graphics/recovery/' + (projected ? 'survey' : job) + '.ts'),
+  )
   const seen = new Set()
   let bundle
   for (const mode of suites[job]) {
@@ -115,13 +124,24 @@ export function inspect(api, job, records) {
       [s.api, s.driver, s.width, s.height, s.browser, s.data.mode, s.input],
       [api, drivers[api], (h * 16) / 9, h, gate.browser, mode, input],
     )
-    assert.equal(s.build.revision, revision)
+    assert.equal(s.build.revision, projected ? 'eb145fed48d50811c02b3a2059417f444ad23549' : revision)
+    assert.equal(s.build.version, projected ? 'projected' : 'baseline')
     bundle ??= s.build.script
     assert.equal(s.build.script, bundle)
     assert.deepEqual(s.gpu.adapter, gate.gpu.adapter)
     for (const v of [s.stats, s.data.released]) assert.equal(v.buffers + v.textures, 0)
   }
-  return job === 'air' ? inspectAir(records) : inspectSurvey(records)
+  if (job === 'air') return inspectAir(records)
+  const result = inspectSurvey(records)
+  if (projected) {
+    const baseline = read(docs + 'survey-' + api + '.json.gz')
+    result.filter = checkFilter(baseline, records)
+    for (const mode of terrain) {
+      assert.notEqual(records[mode].id, baseline[mode].id)
+      assert.notEqual(records[mode].build.script, baseline[mode].build.script)
+    }
+  }
+  return result
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const local = process.argv.includes('--local'),
@@ -136,6 +156,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       if (archive) writeFileSync(file, gzipSync(JSON.stringify(records), { level: 9 }), { flag: 'wx' })
       if (local) assert.deepEqual(records, read(file))
       console.log(JSON.stringify({ api, job, ...result }, null, 2))
+      if (result.filter && !result.filter.pass) {
+        console.error(api, job, 'filter display error')
+        process.exitCode = 1
+      }
       if (result.order && !result.order.exact) {
         console.error(api, job, 'opaque order differs')
         process.exitCode = 1

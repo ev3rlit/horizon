@@ -300,3 +300,54 @@ export function inspectSurvey(records) {
   assert(!order.differences['gbuffer.normal']?.channels[3])
   return { metrics, hybrid, order }
 }
+
+// Compare each new screen with the corresponding old screen. Deliberately
+// changing roughness must not change a surface winner, motion, mask, or colour
+// input. Judge the resulting displayed RGB separately from exact order invariance.
+export function checkFilter(previous, next) {
+  const rows = []
+  for (const mode of ['plain', 'stones', 'mixed', 'reverse', 'dim']) {
+    const data = previous[mode].data.rows,
+      fresh = next[mode].data.rows
+    assert.equal(data.length, fresh.length)
+    for (const [i, r] of data.entries()) {
+      const s = fresh[i]
+      assert.deepEqual([s.gravel, s.window, s.origin], [r.gravel, r.window, r.origin])
+      const a = buffers(r, mode),
+        b = buffers(s, mode)
+      const compare = orderComparison(a, b)
+      for (const field of Object.keys(compare.differences))
+        assert(['gbuffer.normal', 'scene.color', 'display.color'].includes(field))
+      const changed = compare.differences['gbuffer.normal']
+      if (changed) assert.equal(changed.count, changed.channels[2])
+      const counts = new Uint32Array(256)
+      let sum = 0,
+        peak = 0
+      for (let k = 0; k < a.display.length; k++) {
+        if (k % 4 === 3) {
+          assert.equal(a.display[k], b.display[k])
+          continue
+        }
+        const gap = Math.abs(Math.round(a.display[k] * 255) - Math.round(b.display[k] * 255))
+        assert(gap <= 255)
+        sum += gap
+        peak = Math.max(peak, gap)
+        counts[gap]++
+      }
+      let p99 = 0,
+        total = counts[0]
+      while (total * 100 < 99 * n * 3) total += counts[++p99]
+      const mean = sum / (n * 3)
+      rows.push({
+        mode,
+        seq: i,
+        roughness: changed?.count ?? 0,
+        mean,
+        p99,
+        peak,
+        pass: mean <= 0.25 && p99 <= 1,
+      })
+    }
+  }
+  return { pass: rows.every((r) => r.pass), rows }
+}

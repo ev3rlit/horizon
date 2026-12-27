@@ -62,3 +62,30 @@ test('the staged sky experiment retains the validated resolve only on temporal m
     assert.notEqual(revisionFor('prefix'), revisionFor('coveredSky'))
   }
 })
+
+test('only the soil graph can opt into a projected terrain filter', async () => {
+  const survey = resolve('examples/rendering/graphics/recovery/survey.ts')
+  assert.equal(
+    selection('projected', survey),
+    resolve('examples/rendering/graphics/choices/projected.ts'),
+  )
+  assert.equal(selection('projected', resolve('examples/rendering/graphics/scene.ts')), undefined)
+  assert.throws(() => sourceFor('projected', 720))
+  const { plugin } = sourceFor('projected', 180)
+  const r = await build({
+    entryPoints: [survey],
+    bundle: true,
+    write: false,
+    tsconfig: 'examples/rendering/tsconfig.json',
+    metafile: true,
+    plugins: [plugin],
+  })
+  const path = 'examples/rendering/graphics/choices/projected.ts'
+  const refs = Object.entries(r.metafile.inputs).filter(([, v]) =>
+    v.imports.some((k) => k.path === path),
+  )
+  assert.deepEqual(
+    refs.map(([p]) => resolve(p)),
+    [survey],
+  )
+})

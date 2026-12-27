@@ -159,6 +159,7 @@ export async function series(
   version = 'baseline',
 ) {
   if (!['capture', 'cost'].includes(which)) throw Error('Expected capture or cost')
+  if (version === 'projected') throw Error('Use projected on the slope fixture')
   const revision = revisionFor(version)
   const height = heights.find((v) => String(v) === where)
   if (!height || (height < 720 && which === 'cost')) throw Error('Invalid resolution')

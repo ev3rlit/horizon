@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import { session } from '../session'
 import { ready } from '../gates'
+import { revisionFor } from '../builds'
 import { exclusive, limits } from '../guard'
 import { digest, folder, load } from '../freeze'
 import { driver, diagnostic } from '../profile'
@@ -88,15 +89,22 @@ async function sample(api: Api, mode: Survey | AirMode) {
   const input = digest(
     readFileSync('examples/rendering/graphics/recovery/' + (air ? 'air' : 'survey') + '.ts'),
   )
-  const path = join(folderOf(api), mode + '.json')
+  const projected = stage === 'projected'
+  const path = join(folderOf(api), projected ? 'projected' : '', mode + '.json')
+  const build = projected ? { version: 'projected' } : { validation }
   if (existsSync(path)) {
     const old = JSON.parse(readFileSync(path, 'utf8'))
     verify(old, input)
-    if (old.data.mode !== mode || old.data.rows.length !== count) throw Error('Incomplete prior probe')
+    if (
+      old.data.mode !== mode ||
+      old.data.rows.length !== count ||
+      old.build.revision !== (projected ? revisionFor('projected') : validation)
+    )
+      throw Error('Incomplete prior probe')
     return
   }
   const height = air ? 90 : 180
-  const result = await session({ api, height, input, path, validation }, async (call, record) => {
+  const result = await session({ api, height, input, path, ...build }, async (call, record) => {
     if (air) await call('startAir', mode, limits.scene)
     else await call('startSurvey', mode, limits.scene)
     const rows = []
@@ -117,8 +125,8 @@ async function sample(api: Api, mode: Survey | AirMode) {
 try {
   await exclusive(async () => {
     if (!ready(api, route)) throw Error('Missing hardware qualification')
-    if (stage === 'survey' || stage === 'air') {
-      const list = stage === 'survey' ? scenes : airModes
+    if (stage === 'survey' || stage === 'air' || stage === 'projected') {
+      const list = stage === 'air' ? airModes : scenes
       if (only && !list.some((mode) => mode === only)) throw Error('Invalid probe mode')
       for (const mode of list) if (!only || only === mode) await sample(api, mode)
       return

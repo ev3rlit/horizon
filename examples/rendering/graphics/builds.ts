@@ -8,6 +8,7 @@ import type { Height, Mode } from './route'
 /** The renderer in this revision produced the original reference images. Select the
  * product sources before bundling. A comparison never checks out files in the shared tree. */
 const revisions: Record<string, string> = {
+  projected: 'eb145fed48d50811c02b3a2059417f444ad23549',
   baseline: '03eab09ca264c61b7268d9ce54d35b2768cef539',
   prefix: 'c9627957a2cbf014ea94342b7304660eedf7243a',
   covered: '049ba99e818c50770904c3bb3dcf9c808da75114',
@@ -21,6 +22,10 @@ const revisions: Record<string, string> = {
 /** A treatment supplies only the feature factory imported by the road graph. The
  * source tape, masks, camera and physical/wide probes keep their own imports. */
 export function selection(version: string, importer: string) {
+  if (version === 'projected')
+    return relative(process.cwd(), importer) === 'examples/rendering/graphics/recovery/survey.ts'
+      ? resolve('examples/rendering/graphics/choices/projected.ts')
+      : undefined
   if (
     version === 'baseline' ||
     relative(process.cwd(), importer) !== 'examples/rendering/graphics/scene.ts'
@@ -60,6 +65,7 @@ export function sourceFor(version: string, height?: Height, validation?: string)
   if (validation && (version !== 'baseline' || !/^[a-f0-9]{40}$/.test(validation)))
     throw Error('Bad validation revision')
   const revision = validation ?? revisionFor(version)
+  if (version === 'projected' && height !== 180) throw Error('Expected the slope fixture')
   const features = treatment(version, height)
   const changed = execFileSync(
     'git',
@@ -73,7 +79,7 @@ export function sourceFor(version: string, height?: Height, validation?: string)
       'packages/rendering/src',
       'packages/engine/src',
       'examples/rendering/graphics/page.ts',
-      ...(validation ? ['examples/rendering/graphics/recovery'] : []),
+      ...(validation || version === 'projected' ? ['examples/rendering/graphics/recovery'] : []),
       'examples/rendering/graphics/choices',
     ],
     { encoding: 'utf8' },
@@ -84,7 +90,11 @@ export function sourceFor(version: string, height?: Height, validation?: string)
     name: 'measurement-source',
     setup(build) {
       if (version !== 'baseline') {
-        build.onResolve({ filter: /^@everlight\/rendering\/features$/ }, ({ importer }) => {
+        const filter =
+          version === 'projected'
+            ? /^@everlight\/rendering\/material$/
+            : /^@everlight\/rendering\/features$/
+        build.onResolve({ filter }, ({ importer }) => {
           const path = selection(features, importer)
           return path ? { path } : undefined
         })
