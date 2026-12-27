@@ -3,11 +3,30 @@ import test from 'node:test'
 import { createRecordingDevice } from '../../../packages/rendering/src/backend'
 import { audit } from '../verify-view'
 import { base, edited } from './parts'
-import { buildCar } from './car'
+import { buildCar, changeWing } from './car'
 import { studio, documentFor, showroom } from './scene'
 import { camera, motion, sweep } from './camera'
 import { paint, textures } from './paint'
 const car = buildCar()
+test('Partial preview and committed fender match a fresh assembly and retain other prototype identities', () => {
+  const s = { ...base, flare: 12 }
+  const preview = changeWing(car, s, true),
+    next = changeWing(preview, s, false)
+  const count = (a: typeof car) => a.parts.find((p) => p.id === 'LeftFrontFender')!.mesh.indices.length
+  assert.equal(count(preview) * 4, count(next))
+  assert.deepEqual(
+    next.parts.filter((p, i) => p.mesh !== car.parts[i].mesh).map((p) => p.id),
+    ['LeftFrontFender', 'LeftFrontLip', 'LeftFrontReturn'],
+  )
+  const all = buildCar(s)
+  for (const [i, p] of all.parts.entries()) {
+    const q = next.parts[i]
+    assert.equal(q.id, p.id)
+    assert.deepEqual(q.mesh.positions, p.mesh.positions)
+    assert.deepEqual(q.mesh.indices, p.mesh.indices)
+    assert.deepEqual(q.mesh.normals, p.mesh.normals)
+  }
+})
 test('Left wing edit preserves the opposite positions, right hub and bonnet edge', () => {
   const model = car.artifact(),
     changed = buildCar({ ...base, flare: 12 }).artifact()

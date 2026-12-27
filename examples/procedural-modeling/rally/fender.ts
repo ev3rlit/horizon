@@ -1,7 +1,8 @@
 import {
   materializeModel,
   modelSourceSchema,
-  openModelSource,
+  compileModelSource,
+  evaluateModel,
   workshopV4,
   type SurfaceNetwork,
   type ModelSource,
@@ -88,15 +89,18 @@ export function wingSource(end: number, flare: number): ModelSource {
     outputs: ['left', 'right'],
   })
 }
-export function sheet(source: ModelSource) {
-  const model = value(openModelSource(source, workshopV4))
+export function sheet(source: ModelSource, preview = false) {
+  const model = value(
+    evaluateModel(value(compileModelSource(source, workshopV4)), undefined, { preview }),
+  )
   return value(materializeModel(model.parts, model.plan.revision))
 }
-export function fenders(car: Car, s: State) {
-  for (const end of [-1, 1]) {
+export function fenders(car: Car, s: State, mode?: 'preview' | 'final') {
+  for (const end of mode ? [1] : [-1, 1]) {
     const source = wingSource(end, end > 0 ? s.flare : 0)
-    const a = sheet(source)
-    for (const side of [-1, 1]) {
+    const preview = mode === 'preview'
+    const a = sheet(mode ? { ...source, outputs: ['left'] } : source, preview)
+    for (const side of mode ? [-1] : [-1, 1]) {
       const { add, tube, surface, box } = car.group(axle(side, end))
       const { mesh } = a.instances.find((i) => i.part === (side < 0 ? 'left' : 'right'))!
       add('Fender', 'body', () => mesh, Z, Z, axle(side, end) + 'Wing', [-side, 1, 1])
@@ -112,7 +116,8 @@ export function fenders(car: Car, s: State) {
         if (!boundary.some((q) => q[2] === p[2] && q[1] === p[1])) boundary.push(p)
       }
       boundary.sort((a, b) => a[2] - b[2])
-      if (boundary.length !== 65) throw Error('Broken arch boundary: ' + boundary.length)
+      if (boundary.length !== (preview ? 33 : 65))
+        throw Error('Broken arch boundary: ' + boundary.length)
       tube(
         'Lip',
         'body',
@@ -126,7 +131,8 @@ export function fenders(car: Car, s: State) {
         const [x, y, z] = boundary[i].map((a, k) => mix(a, boundary[i + 1][k], t - i))
         return [mix(x, side * 507, v), y + 3 * Math.sin(v * Math.PI), z]
       }
-      surface('Return', 'liner', point, 64, 6, side > 0)
+      surface('Return', 'liner', point, boundary.length - 1, 6, side > 0)
+      if (mode) continue
       box('WheelHouse', 'liner', [side * 500, 464, end * 1210], [14, 581, 780], 6)
     }
   }

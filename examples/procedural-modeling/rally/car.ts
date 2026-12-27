@@ -17,3 +17,16 @@ export function buildCar(input: Partial<State> = {}) {
   interior(car)
   return car
 }
+
+/** Update the front-left patch, lip and liner without invalidating any unrelated prototype. */
+export function changeWing(car: Car, s: State, preview: boolean): Car {
+  if (s.wideRim !== car.state.wideRim) throw Error('Wheel change requires a new assembly')
+  const next = new Car(s)
+  fenders(next, s, preview ? 'preview' : 'final')
+  const updates = new Map(next.parts.map((p) => [p.id, p]))
+  const parts = car.parts.map((p) => updates.get(p.id) ?? p)
+  if (updates.size !== 3 || parts.filter((p) => updates.has(p.id)).length !== 3)
+    throw Error('Wing owner mismatch')
+  next.parts.splice(0, next.parts.length, ...parts)
+  return next
+}
