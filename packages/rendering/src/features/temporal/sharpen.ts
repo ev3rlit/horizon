@@ -3,14 +3,23 @@ import { f32, pass, read, wgsl, write } from '../../ir/build'
 /** Writes `scene.resolved` from the mean of the frames. The history itself stays unsharpened, or
  * every frame would sharpen it again. It is RCAS of FSR 1: each pixel takes as much from its four
  * neighbours as the range of the display allows. */
-export const sharpen = (sharpness: number) =>
+export const sharpen = (sharpness: number, freshBackground = false) =>
   pass.image('temporal.sharpen', {
     description: 'Sharpens the mean of the frames.',
-    reads: [read('temporal.color', { as: 'mean' })],
+    reads: [
+      read('temporal.color', { as: 'mean' }),
+      ...(freshBackground
+        ? [read('scene.color', { as: 'fresh' }), read('temporal.marks', { as: 'marks' })]
+        : []),
+    ],
     writes: [write('scene.resolved', { as: 'color', stage: 'resolve' })],
     uniforms: { sharpness: f32(sharpness) },
     program: {
-      uses: ['temporal.color', 'exposure.previous'],
+      uses: [
+        'temporal.color',
+        'exposure.previous',
+        ...(freshBackground ? ['temporal.motion', 'temporal.jitter'] : []),
+      ],
       code: wgsl`
         fn at(texel: vec2i, exposure: f32) -> vec3f {
           let last = vec2i(u.target_size.xy) - 1;
@@ -18,7 +27,28 @@ export const sharpen = (sharpness: number) =>
         }
         fn kernel(id: vec3u) -> Out {
           let texel = vec2i(id.xy);
-          let known = textureLoad(mean, texel, 0);
+          ${
+            freshBackground
+              ? wgsl`
+            // A jittered foreground texel is not evidence of the background. Use
+            // only this ray's colour, after verifying a real depth and motion gap.
+            // Keep this decision out of both history attachments.
+            let uv = (vec2f(id.xy) + 0.5) / vec2f(u.target_size.xy);
+            let rendered = temporal_extent();
+            let closest = clamp(vec2i(round((uv + temporal_jitter()) * rendered - 0.5)),
+              vec2i(0), vec2i(rendered) - 1);
+            let mark = textureLoad(marks, closest, 0);
+            if (mark.b >= 0.99 && mark.a >= 0.99) {
+              let center = temporal_moving(closest);
+              let front = temporal_moving(temporal_nearest(closest));
+              let apart = (front.motion - center.motion) * view.outputSize;
+              if (center.near > 0.0 && center.near < 0.92 * front.near && dot(apart, apart) >= 1.0) {
+                return Out(vec4f(textureLoad(fresh, closest, 0).rgb, 1.0));
+              }
+            }
+          `
+              : ''
+          }let known = textureLoad(mean, texel, 0);
           let own = known.rgb;
           if (u.sharpness <= 0.0) { return Out(vec4f(own, 1.0)); }
           let exposure = exposure_previous();

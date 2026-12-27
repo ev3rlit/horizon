@@ -96,7 +96,7 @@ for (const compute of [true, false]) {
       const explicit = structuredClone(original)
       const [, sky, resolve] = explicit.program.compose
       Object.assign(sky.options, { litBounds: false, cacheWeatherGradients: false })
-      Object.assign(resolve.options, { rejectDivergentHistory: false })
+      Object.assign(resolve.options, { rejectDivergentHistory: false, freshBackground: false })
       const off = compile(explicit)
       if (!off.ok) assert.fail(JSON.stringify(off.error))
       assert.equal(old.value.plan.hash, off.value.plan.hash)
@@ -107,6 +107,7 @@ for (const compute of [true, false]) {
         [1, 'litBounds'],
         [1, 'cacheWeatherGradients'],
         [2, 'rejectDivergentHistory'],
+        [2, 'freshBackground'],
       ] as const) {
         const broken = structuredClone(original)
         Object.assign(broken.program.compose[at].options, { [key]: 'false' })
@@ -126,12 +127,13 @@ for (const compute of [true, false]) {
       const selected = structuredClone(original)
       const [, sky, resolve] = selected.program.compose
       Object.assign(sky.options, { litBounds: true, cacheWeatherGradients: true })
-      Object.assign(resolve.options, { rejectDivergentHistory: true })
+      Object.assign(resolve.options, { rejectDivergentHistory: true, freshBackground: true })
       const result = compileSource(JSON.stringify(selected), calls, device.capabilities)
       if (!result.ok) assert.fail(JSON.stringify(result.error))
       const { document, origins } = result.value
       const feature = document.features.find((item) => item.id === 'resolve.temporal')!
       assert.equal(feature.parameters.rejectDivergentHistory.value, true)
+      assert.equal(feature.parameters.freshBackground.value, true)
       assert.deepEqual(origins.find((o) => o.id === 'cloud.layer')?.path, [
         'program',
         'compose',

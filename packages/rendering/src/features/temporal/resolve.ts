@@ -45,6 +45,10 @@ export const temporalResolve = defineFeature({
       true,
       'Remembers features thinner than a pixel, which single frames miss, for one round of the jitter.',
     ),
+    freshBackground: parameter.boolean(
+      false,
+      'Use a directly sampled background at separating silhouettes for display, without restarting the colour or surface history.',
+    ),
     rejectDivergentHistory: parameter.boolean(
       false,
       'Restart the background when a closer neighbour moves at least one output pixel relative to it.',
@@ -59,7 +63,16 @@ export const temporalResolve = defineFeature({
       { minimum: -2, maximum: 0, unit: 'mip' },
     ),
   },
-  build: ({ frames, movingFrames, clip, thin, sharpness, detail, rejectDivergentHistory }) => [
+  build: ({
+    frames,
+    movingFrames,
+    clip,
+    thin,
+    sharpness,
+    detail,
+    rejectDivergentHistory,
+    freshBackground,
+  }) => [
     ...temporalModules,
     previousExposureSlot,
     ...slotFillers(detail),
@@ -92,7 +105,7 @@ export const temporalResolve = defineFeature({
     }),
     preparePass(rejectDivergentHistory),
     accumulatePass({ frames, movingFrames, clip, thin, rejectDivergentHistory }),
-    sharpen(sharpness),
+    sharpen(sharpness, freshBackground),
     lever('temporal.sharpness', {
       description: 'Contrast adaptive sharpening of the result.',
       controls: { kind: 'uniform', pass: 'temporal.sharpen', name: 'sharpness' },
