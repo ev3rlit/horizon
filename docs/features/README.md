@@ -4,7 +4,7 @@
 
 | 피처 | 문서의 범위 |
 | --- | --- |
-| [Graphics v1 · 03 구현](graphics/v1/implementation.ko.md) | 통합 깊이·HDR, 이동하는 근경과 재질, 시간축과 적응형 해상도, 대기·조명·그림자를 하나의 렌더링 원본에 합성한다. [두 기록 장치 통합 검사](graphics/v1/contract.check.mjs) · [04 실기 결과와 설정](graphics/v1/results.ko.md) |
+| [Graphics v1 · 03 구현](graphics/v1/implementation.ko.md) | 통합 깊이·HDR, 이동하는 근경과 재질, 시간축과 적응형 해상도, 대기·조명·그림자를 하나의 렌더링 원본에 합성한다. [두 기록 장치 통합 검사](graphics/v1/contract.check.mjs) · [04 실기 결과와 설정](graphics/v1/results.ko.md) · [05 독립 검증과 미완료 항목](graphics/v1/final.ko.md) |
 | [선언형 공개 API](declaration-api/README.md) | 월드 정의·목표 상태·연산·조회를 데이터로 구성하고 SDK, CLI, MCP와 에디터에서 함께 사용한다. [제안서](declaration-api/proposal.ko.md) · [공개 API 분류표](declaration-api/public-api.json) · [측정과 검증](declaration-api/measurements.ko.md) |
 | [컴파일 타임 역량 탐색](capability-discovery/README.md) | 공개 함수와 타입을 빌드할 때 자동으로 추출해 AI가 CLI에서 엔진의 역량을 조회하게 한다. [성공 기준과 단계](capability-discovery/development.ko.md) · [평가 계획](capability-discovery/evaluation.ko.md) · [제안서](capability-discovery/proposal.ko.md) |
 | [API Document와 가이드 조회](api-document/README.md) | **구현**. 함수뿐 아니라 메서드, 타입, 필드와 사용 가이드를 CLI에서 조회한다. 엔진 소스를 열지 않고 새 게임을 시작하게 한다. [제안서](api-document/proposal.ko.md) |

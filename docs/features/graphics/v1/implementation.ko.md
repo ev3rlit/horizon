@@ -1,6 +1,6 @@
 # Graphics v1 · 03 Ultra 구현과 통합
 
-[결정 이력](../../../records/history.ko.md#graphics-v1) · [실행할 통합 검사](contract.check.mjs) · [수치 입력과 기대값](contract.cases.json) · [공개 API 분류](../../declaration-api/public-api.json)
+[결정 이력](../../../records/history.ko.md#graphics-v1) · [실행할 통합 검사](contract.check.mjs) · [수치 입력과 기대값](contract.cases.json) · [공개 API 분류](../../declaration-api/public-api.json) · [05 독립 검증과 미완료 항목](final.ko.md)
 
 한 장면을 세 번 조립한다. 먼저 메시·지형·광선 교차 표면이 깊이와 재질 정보를 공유하게 한다. 여기에 하늘·구름·그림자·안개와 주변광 가림을 더한다. 마지막으로 공간 보간을 시간축 복원으로 교체하고 모션 블러를 붙인다. [통합 테스트](../../../../packages/rendering/tests/graphics.test.ts)가 이 세 구성을 WGSL과 GLSL 기록 장치에서 실행한다.
 
