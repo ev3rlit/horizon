@@ -14,7 +14,7 @@
 | [Concrete Floor](https://polyhaven.com/a/concrete_floor) | D05 기단, D06 석재, D07 바닥 | 기단과 계단의 재질 차이 |
 | [Wooden Planks](https://polyhaven.com/a/wooden_planks) | D01, D04~D06, D09·D10, D19·D20 | 버팀목, 루버와 부두의 결 |
 | [Rusty Metal](https://polyhaven.com/a/rusty_metal) | D04, D19·D20 | 지붕과 강판의 마모 |
-| [Rock Face 02](https://polyhaven.com/a/rock_face_02), [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | D01 | [엔진의 glTF 로더](../../../packages/rendering/src/scene/gltf.ts)가 읽은 바위와 암벽이다. CPU 페이지 전환 실험은 절차적으로 만든 주상절리에 적용한다. |
+| [Rock Face 02](https://polyhaven.com/a/rock_face_02), [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | D01 | [엔진의 glTF 로더](../../../packages/rendering/src/scene/gltf.ts)가 읽은 바위와 암벽이다. 원본 glTF는 [페이지 빌드](outcrop/build.ts)에 사용한다. 실행 중에는 [페이지 디렉터리](outcrop/pages/manifest.json)와 필요한 메시 파일, 원본 텍스처를 읽는다. |
 
 [재질 구성](scanned.ts)은 표면의 기준색을 유지하면서 스캔의 밝기 분산과 채도를 입힌다. 색상 맵은 sRGB로 읽고 노멀과 ARM은 선형으로 읽는다. ARM의 R과 G는 각각 가림과 거칠기에 쓰며 금속성은 장면의 재질 선언에서 가져온다. 서로 다른 크기의 암벽과 계단에 투영할 때는 미터 단위로 세 방향에서 표본을 얻고, 기하 법선의 방향에 따라 섞는다. 각 투영의 노멀 맵은 같은 접평면에 모은다. 표면 방위에 따른 물리적 반응과 거칠기는 [Filament 재질 문서](https://google.github.io/filament/main/materials.html)를 참조했다. D01의 육각 주상절리와 사람이 다닐 수 있는 동선은 [Giant’s Causeway](https://www.nationaltrust.org.uk/visit/northern-ireland/giants-causeway) 사진을 참고했다.
 
