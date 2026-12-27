@@ -2,6 +2,14 @@
 
 [실행 지시](prompt.ko.md) · [개발 명세](development.ko.md)
 
+## 2026-12-27 · 멀티 월드 강화학습 05 Ultra
+
+[최종 교차 검증](simulation-05.ko.md) · [변경 이력](simulation-progress.ko.md) · [검증 자료](../../measurements/simulation/05/)
+
+P0~P5의 아레나·워커·Python gRPC 검증을 마쳤다. 현재 워크트리의 Execution과 커밋 사본의 고정 시계에서 각각 시뮬레이션 51개와 설치본 3개가 통과했다. 03·04·05 평가 24경기의 1,993결정이 일치했다. 04의 5쌍은 추가 측정 없이 검산했고 로컬 64개 월드·2워커의 고정 재생에서 64행 채택을 유지했다.
+
+학습 후 규칙 AI 상대 승률은 0%로 그대로였다. 전체 시험의 기존 문서 상대 링크 오류와 워크트리의 기존 공개 API 분류 오류는 시작 때와 같았다.
+
 ## 2026-12-27 · 멀티 월드 강화학습 04 Persistent
 
 [측정과 재현 절차](simulation-04.ko.md) · [5쌍 원자료](../../measurements/simulation/04/paired.json)
