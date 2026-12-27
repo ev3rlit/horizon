@@ -16,6 +16,7 @@ import { floorFrames, floorModes, type FloorMode } from './approach'
 import { choice, compatible, coverage, timerPage, visits } from './cost-plan'
 import { shifts, length as shiftLength, type Shift } from './combined'
 import { skyFrames } from './sky'
+import { optionCosts } from './option-cost'
 
 const [api, stage, only] = process.argv.slice(2).filter((v) => !v.startsWith('--'))
 if (
@@ -337,6 +338,10 @@ async function sample(api: Api, mode: Survey | AirMode | PathMode) {
 try {
   await exclusive(async () => {
     if (!ready(api, route)) throw Error('Missing hardware qualification')
+    if (stage === 'skyCosts' || stage === 'stoneCosts') {
+      if (only) throw Error('Run the complete option timing order')
+      return optionCosts(api, stage, folderOf(api), verify)
+    }
     if (Object.hasOwn(skySources, stage)) {
       if (only) throw Error('Run the full sky sequence')
       return stationary(api)
