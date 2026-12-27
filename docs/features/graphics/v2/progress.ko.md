@@ -41,6 +41,8 @@
 
 [그래픽스 구성](../../../../examples/procedural-modeling/rally/photography.ts)은 기존 장면·캐스케이드·접촉 그림자·IBL·주변 차폐·지역 프로브·4층 유리와 재질 필드를 합성한다. 차체 도료는 코트 코드 194, 입자와 오렌지 필의 공유 법선을 사용한다. 가죽과 고무의 결, 금속 연마축을 분리했다. 유리 두께는 연결표에서 온다. 정지 촬영은 수동 노출, 32표본, AgX와 sRGB 표시를 쓴다. 두 기록 장치에서 같은 환경 업로드 1회와 최초 IBL 포착 1회, 스튜디오의 2면씩 6회와 뒤이은 0면 3회를 확인했다.
 
+첫 야외 촬영에서 타이어의 접촉점은 맞았지만 하부와 바닥의 명암 차이가 작았다. [바닥 차폐 필드](../../../../examples/procedural-modeling/rally/ground.ts)는 하부 판 두 장과 타이어의 수평 단면 두 개가 바닥에서 차지하는 투영 면적을 근사한다. 하부와 차축은 [조립 치수](../../../../examples/procedural-modeling/rally/dimensions.ts)를 공유하며 앞바퀴의 조향과 상하 운동을 따라간다. 갤러리 차량의 대조 촬영에는 원래 축간거리와 윤거를 쓴다. 바닥의 간접광만 줄이고 화면 공간 차폐와 겹치면 더 큰 차폐를 한 번 적용한다. 직접광과 유리에는 적용하지 않는다. 반사광을 추적한 실측값과는 오차가 있다.
+
 ## P3 · 재개와 정적 전달
 
 [저장기](../../../../examples/procedural-modeling/rally/project-v4.ts)는 기존 편집기의 새 폴더 작성과 교체 직전 판 검사를 쓴다. JSON·YAML 원본과 뒤쪽 제어망, 경계 대응표, 배치, 마감, 시드를 다시 확인한다. 다른 프로세스에서 다시 열어 조립 지문이 같았다. 이전 판의 쓰기와 교체 직전 중단은 기존 파일을 보존한다. 뷰어의 ‘설정 저장’은 자세와 색상 프리셋이며, 전체 저작 원본은 `saveV4`와 `readV4`로 저장·재개한다.
@@ -52,6 +54,38 @@
 ## P4 · 첫 실기에서 발견한 반례
 
 `4fe65ce0`의 [WebGL 2 최초 기록](verification/03/cold-gl-report.json.gz)에서 1,359장, 첫 표본 32장과 제출 2,351건의 [지문과 순서 검사](verification/03/cold-gl.json)는 통과했다. 그러나 F-0 상세와 자동을 실제로 비교하니 픽셀마다 RGB 중 최대 차를 취한 화면 평균이 8비트 기준 20.905였다. 두 장은 같은 해상도·자세·상세 단계였지만 상세 주행 첫 장에서는 지역 프로브 2면을 갱신했고 자동 주행은 이미 완성된 반사를 사용했다. 이 결과로 상세와 자동의 동등성을 판정할 수 없다.
+
+[600쌍 모두 비교한 결과](verification/03/cold-drive.json)에서 첫 축소는 314, 복귀는 515였다. 축소 전에 이미 314쌍이 달랐다. 이후 두 주행 모두 독립된 뷰에서 6회에 걸쳐 각각 12면을 준비하고, 같은 지터의 첫 표본에서 카메라 컷으로 누적 이력을 끊는다. 촬영표와 준비 프레임을 따로 기록한다. 움직임 두 집합은 첫 화면에서 프로브 갱신이 남아 있으면 거절한다.
+
+### 광량과 유리 실기
+
+`af7582c1`에서 Chrome 159.0.8154.113, Apple M1 Max의 WebGL 2와 WebGPU를 하나씩 실행했다. [진단 원자료](verification/03/optics.json)의 단색 HDR 4·축 표지·90° 회전·거울 방향이 기대값에 들어왔다. ISO 100→200에서 선형 입력 4,096의 노출 후 값이 0.426667→0.853333으로 바뀌었다. 16단계에서 단일 sRGB 변환과 단조성을 검사했다. 두 장치 경로의 시편 PNG 지문이 일치했다.
+
+![회색구·거울구와 도장 4종, 고무·금속의 실제 WebGPU 출력](verification/03/specimens.png)
+
+별도 진단 뷰에서 E 여섯 시점을 각 1,920×1,080으로 판독했다. 양쪽의 시점별 겹수 히스토그램이 같았고 동깊이 경합과 4층 초과는 0건이었다. 이 장면의 최대는 두 겹이다. 예를 들어 Eacross의 두 겹은 298,591픽셀, 운전자 시점은 0픽셀이다. 광학 판의 흡수·깊이 순서 대조에는 기존 유리 시험 장면도 사용한다.
+
+### 주행 초기 조건을 맞춘 첫 대조
+
+[두 API의 전체 검사와 전환별 차이](verification/03/warm.json) · [WebGL 2 제출 기록](verification/03/warm-webgl2.json.gz) · [WebGPU 제출 기록](verification/03/warm-webgpu.json.gz)
+
+`af7582c1`에서 각각 1,359장, 정지 첫 표본 32장, 촬영용 제출 2,351건과 준비 12건을 검사했다. 같은 빌드로 CPU 재생과 두 API의 `--verify`가 통과했다. 상세와 자동은 두 API 모두 0~313에서 314쌍이 픽셀 단위로 같았다. 314에서 첫 축소와 함께 차이가 생겼고 515에서 상세로 돌아왔다. 대표 15장에 대해 같은 픽셀에서 RGB 채널 차이 중 최대를 취했을 때 각 장의 99백분위는 0~1이었고 단일 최대는 C-43의 34였다. 국소적인 차이가 남아 있어 픽셀 완전 일치로 판정하지 않는다.
+
+[법선과 시간 누적을 끈 반사 띠](verification/03/sweep.json)는 API별로 각각 120장이다. C-42의 직접 출력을 보면 띠가 구분되지만 이동 중 10표본을 쓰는 출력은 크게 흐려졌다. F-314에는 지역 프로브의 사각 경계와 스튜디오 배경 윗선이 드러났다. 주등은 광원 위치를 가리는 전구 덮개를 도입한 뒤 전방 빔만으로 반사경을 충분히 밝히지 못했다. 첫 조합의 장치 검사를 통과했어도 이 품질 문제는 남았다.
+
+## 차량 도장 검수
+
+[검사기](../../../../examples/procedural-modeling/rally/gloss.ts)는 선형 휘도 단면과 도장 영역의 포화 픽셀 수를 받는다. 실측 9건과 후보 3건을 [인수 기준](acceptance.ko.md)에 따라 각도별로 대조한다. 폭은 양끝 각 10% 표본의 중앙값을 뺀 뒤 반치점 두 곳을 선형 보간해 구한다. 높이는 회색 카드 휘도로 나눈다. 표시 채널 중 하나라도 255인 픽셀은 한 번만 센다.
+
+- 실측 JSON은 `setup`과 `readings`를 가진다. `setup`은 보정·조명·표시 변환·도장 마스크의 SHA-256인 `calibration`, `illumination`, `display`, `mask`와 동일 배율 `mmPerPixel`, 유효 화소 수 `validPixels`를 담는다.
+- 각 표본은 서로 다른 원자료 SHA-256 `source`, 입사각 `angle`(15·45·75), 같은 길이의 선형 휘도 배열 `linear`, 양수인 카드 휘도 `card`, 센서 포화 여부 `sensorClipped`와 출력 포화 픽셀 수 `anyChannel255`를 갖는다. 실측은 각도별 3건, 후보는 각도별 1건이며 후보에 커밋 `build`와 `api`를 추가한다.
+- 검수자가 후보를 보기 전에 실측 허용 구간 파일과 출력 지문을 별도로 보관한다. 검사기는 같은 입력으로 구간을 다시 만들어 지문을 확인한다. RAW 현상·기기 보정·마스크 지정과 권리 확인은 외부 원자료에 의존한다. [합성 시험](../../../../examples/procedural-modeling/rally/gloss.test.ts)은 이 자료를 대신하지 않는다.
+
+```sh
+A=examples/procedural-modeling/rally
+node --import tsx "$A/gloss.ts" --seal measurements.json sealed.json
+node --import tsx "$A/gloss.ts" --compare measurements.json sealed.json trial.json "$PIN"
+```
 
 ## 실행과 재검사
 
@@ -80,6 +114,7 @@ node --import tsx "$A/verify-v4.ts" --prepare "$ROOT"
 | 기존 한 API의 파일·장치 기록 검사 | `node --import tsx "$A/verify-v4.ts" --check "$ROOT" webgl2` |
 | CPU 자료 재생과 양쪽 API 대조 | `node --import tsx "$A/verify-v4.ts" --verify "$ROOT"` |
 | 한 대조군의 촬영 예 | `node --import tsx "$A/verify-v4.ts" --control "$ROOT/m0r1-light" webgl2 M0R1 light` |
+| 같은 API의 상세·자동 600쌍 | `node --import tsx "$A/picture-diff.ts" --drive "$ROOT/webgl2"` |
 | 두 출력 폴더의 표시값 차이 | `node --import tsx "$A/picture-diff.ts" "$ROOT/webgl2" "$ROOT/webgpu"` |
 | 진단용 시편과 유리 6시점 | `node --import tsx "$A/diagnose.ts" "$ROOT/glass-gl" webgl2` |
 | 지터와 시간 누적을 끈 법선·반사선 | `node --import tsx "$A/diagnose.ts" "$ROOT/sweep-gl" webgl2 --sweep` |
