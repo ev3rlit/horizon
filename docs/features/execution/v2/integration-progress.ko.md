@@ -392,7 +392,7 @@ done
 
 `node --import tsx --test tests/docs.test.ts`는 독립 사본에서 링크와 색인 2건이 실패했다. `87589135`의 누락 목록과 일치했다. 절차적 모델링·인터페이스 등의 연결 대상 문서와 월드 호스팅·멀티 월드의 색인을 해당 기능과 함께 반영한 뒤 다시 확인한다. 위 4,099건을 통과한 사본에는 다른 피처의 미커밋 자료도 있었다.
 
-**다음 작업은 기능 통합이다.** 아래 다섯 개정은 `git merge-base --is-ancestor`에서 모두 1을 반환했다. 각 경로도 `git cat-file -e main:<경로>`로 확인했을 때 없었다. API Document v2의 `docs/features/api-document/v2/review.json`도 작업 폴더에만 있었다.
+**16:13 KST 당시의 미반영 목록.** 아래 다섯 개정은 `git merge-base --is-ancestor`에서 모두 1을 반환했다. 각 경로도 `git cat-file -e main:<경로>`로 확인했을 때 없었다. API Document v2의 `docs/features/api-document/v2/review.json`도 작업 폴더에만 있었다.
 
 | 확인한 대상 | main에 없는 대표 경로 |
 | --- | --- |
@@ -402,4 +402,10 @@ done
 | 월드 호스팅·시뮬레이션 `3c01b4c5` | `packages/engine/src/hosting/claim.ts` |
 | 지속 평가 벤치마크 `d81254a7` | `evals/capability/benchmark.ts` |
 
-Graphics v1과 이번 구현은 주기 계획·지형·뷰·표시의 10개 파일을 함께 변경했다. 이 부분을 먼저 대조하고 30 fps·예산 5의 환경광 판, 수심 100·120·100 mm와 두 뷰의 제출을 통합본에서 재검증하는 순서를 권한다. 나머지 대상까지 완료와 반영이 확인되면 [데모 01](demo-prompt.ko.md)에서 같은 엔진의 공개 연산을 검토한다.
+### Execution v2와 렌더링 v3 통합 확인
+
+2026-12-27 로컬 `main`의 `6e0304d6`에서 구현과 고정 입력 재생 세 커밋에 이어 측정·교차 검증 기록 `c5222171`까지 네 커밋을 모두 확인했다. `87589135..c5222171`에서 바뀐 145개 파일에 미커밋 변경이 없어 추가 병합 없이 통합을 마쳤다.
+
+Interface & Intent와 월드 호스팅이 합쳐진 뒤 실행 스케줄러가 바뀌었다. 다른 작업의 미커밋 변경을 제외한 사본에서 코어를 빌드하고 [실행 83건, 연결 12건과 독립 검산 8건](integration-verification.ko.md#재현), 렌더링 42건(`frequency-order`, `schedule`, `terrain`), 공동 예제 11항목을 통과했다. 고정 입력 재생 결과 8파일 207행은 05 원본과 바이트 단위로 일치했다. 문서 검사에서는 절차적 모델링과 벤치마크의 링크 대상 누락으로 한 항목이 실패했다.
+
+[이번 작업 범위](../../../records/history.ko.md#execution-v2와-렌더링-v3)에 따라 Graphics v1의 통합은 별도 작업에서 맡는다. 나머지 대상의 완료와 반영도 확인되면 [데모 01](demo-prompt.ko.md)에서 통합본을 검증한다.
