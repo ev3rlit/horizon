@@ -101,7 +101,31 @@ test('serial smoke closes one episode, resets only after the terminal observatio
     { failures: 1 },
     { discarded: 1 },
     { remainingWorlds: 1 },
+    { queued: 1 },
+    { first: { ...row.first, input: { ...row.first.input, atUs: 8334 } } },
+    { subscriptions: 1 },
+    { remainingWorkers: 1 },
+    { free: 0 },
+    { ticksPerSec: row.ticksPerSec + 1 },
+    { episodesPerSec: -1 },
+    { rssAfterBytes: row.peakBytes + 1 },
+    { roundP99Ms: -1 },
+    { validationMs: null },
+    { warmupMs: 1 },
+    { coldMs: row.totalMs },
   ]) {
     assert.throws(() => compareReport({ ...report, rows: [{ ...row, ...patch }] }), /benchmark/)
   }
+})
+
+test('isolated measurements preserve the pair order, device and independent memory counters', async () => {
+  const report = await benchmark({ worlds: '1', workers: '1', batch: '1', routes: 'serial', pairs: '2' })
+  assert.equal(report.plan.isolated, true)
+  assert.deepEqual(
+    report.rows.map((r) => r.job.pair),
+    [1, 2],
+  )
+  assert.deepEqual(report.rows[0].first, report.rows[1].first)
+  assert.throws(() => compareReport({ ...report, rows: report.rows.toReversed() }), /order/)
+  assert.equal(report.results[0].eligible, false)
 })

@@ -25,6 +25,7 @@ export async function serve({
   fixture = false,
   drop = 0,
   trace,
+  boundary,
   timing,
 } = {}) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 1e9) throw RangeError('limit')
@@ -81,6 +82,10 @@ export async function serve({
       const result = await api[kind + 'Batch'](input)
       stats[kind + 's']++
       stats[kind + 'Ms'] += performance.now() - start
+      // The profiler brackets only admitted work, excluding the initial
+      // reset and teardown of each session from worker and server counters.
+      if (boundary && kind === 'reset' && input.request === 1 && result.ok)
+        boundary('ready', input.session)
       if (
         !dropped &&
         kind === 'step' &&
@@ -101,6 +106,7 @@ export async function serve({
     resetBatch: drive('reset'),
     stepBatch: drive('step'),
     async closeSession(session) {
+      boundary?.('closing', session)
       const result = await api.closeSession(session)
       try {
         await Promise.all(draining.get(session) ?? [])

@@ -30,8 +30,11 @@ def run(game, batch, rounds, seconds, policy, seed, check=False):
     reward = inference = 0.0
     latency = []
     points = []
+    cycle = {}
+    round_latency = []
     start = time.perf_counter()
     while count < rounds or time.perf_counter() - start < seconds:
+        round_start = time.perf_counter()
         done = []
         for slots in chunks(game.slots, batch):
             begin = time.perf_counter()
@@ -46,10 +49,18 @@ def run(game, batch, rounds, seconds, policy, seed, check=False):
             latency.append((time.perf_counter() - begin) * 1000)
             for row in result.rows:
                 p = row.point
-                if check and count == 0:
-                    points.append(dict(slot=row.token.slot, observation=list(p.observation),
-                                       mask=list(p.mask), ticks=p.ticks, atUs=p.at_us,
-                                       reward=p.reward, reason=p.reason))
+                if check:
+                    # Every slot repeats the same ten decisions. Compare all
+                    # wire values, returning just one copy per phase to Node.
+                    phase = count % 10
+                    if phase not in cycle:
+                        cycle[phase] = p
+                        points.append(dict(round=phase, observation=list(p.observation),
+                                           mask=list(p.mask), ticks=p.ticks, atUs=p.at_us,
+                                           reward=p.reward, reason=p.reason))
+                    elif p != cycle[phase]:
+                        raise RuntimeError(f"wire mismatch at {row.token} round {count} "
+                                           f"input {inputs[row.token.slot]} expected {cycle[phase]} got {p}")
                 transitions += 1
                 ticks += p.ticks
                 reward += p.reward
@@ -57,21 +68,25 @@ def run(game, batch, rounds, seconds, policy, seed, check=False):
                     episodes += 1
                     early += p.ticks < 12
                     done.append(row.token.slot)
+        round_latency.append((time.perf_counter() - round_start) * 1000)
         reset(game, done, seed)
         count += 1
     elapsed = time.perf_counter() - start
     if transitions != count * len(game.slots) or stats["StepBatch"] != count * math.ceil(len(game.slots) / batch):
         raise RuntimeError("incomplete or duplicate transition batch")
     latency.sort()
+    round_latency.sort()
 
-    def percentile(p):
-        return latency[math.ceil(p * len(latency)) - 1]
+    def percentile(p, samples=latency):
+        return samples[math.ceil(p * len(samples)) - 1]
 
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     wire = {name: dict(sendBytes=stats[name + "SendBytes"],
                        receiveBytes=stats[name + "ReceiveBytes"])
             for name in ("ResetBatch", "StepBatch", "GetResult")}
-    return dict(wire=wire, **({"points": points} if check else {}),
+    return dict(wire=wire, **({"points": points, "wireChecked": transitions} if check else {}),
+                roundP50Ms=percentile(.50, round_latency), roundP95Ms=percentile(.95, round_latency),
+                roundP99Ms=percentile(.99, round_latency),
                 worlds=len(game.slots), batch=batch, rounds=count, seed=seed, transitions=transitions,
                 ticks=ticks, episodes=episodes, early=early, failures=0, reward=reward,
                 stepCalls=stats["StepBatch"], resetCalls=stats["ResetBatch"], queryCalls=stats["GetResult"],
@@ -92,7 +107,7 @@ if __name__ == "__main__":
     parser.add_argument("--seconds", type=float, default=0)
     parser.add_argument("--warmup", type=float, default=0)
     parser.add_argument("--model", type=Path)
-    parser.add_argument("--check", action="store_true", help="include first-round points")
+    parser.add_argument("--check", action="store_true", help="check each repeated ten-decision cycle")
     parser.add_argument("--seed", type=int, default=71)
     args = parser.parse_args()
     if (args.worlds < 1 or args.rounds < 1 or not 0 <= args.seconds < math.inf
@@ -108,9 +123,11 @@ if __name__ == "__main__":
         reset(game, game.slots, args.seed)
         results = []
         for n in map(int, args.batch.split(",")):
+            warmup = 0
             if args.warmup:
-                run(game, n, 1, args.warmup, policy, args.seed)
+                warmup = run(game, n, 1, args.warmup, policy, args.seed)["elapsedMs"]
                 game.reopen()
                 reset(game, game.slots, args.seed)
-            results.append(run(game, n, args.rounds, args.seconds, policy, args.seed, args.check))
+            result = run(game, n, args.rounds, args.seconds, policy, args.seed, args.check)
+            results.append(dict(result, warmupMs=warmup))
     print(json.dumps(results))

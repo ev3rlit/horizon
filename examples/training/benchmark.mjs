@@ -2,7 +2,8 @@ import { execFile } from 'node:child_process'
 import { cpus, platform, release, totalmem } from 'node:os'
 import { parseArgs, promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
-import { readFileSync } from 'node:fs'
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
+import * as worlds from '../../packages/engine/src/worlds/index.ts'
 import { Simulation, ended } from '../../packages/engine/src/simulation/driver.ts'
 import { simulationPool } from '../../packages/engine/src/simulation/pool.ts'
 import { budgets, compareRows, schedule, compareReport } from './compare.mjs'
@@ -80,16 +81,24 @@ function audit(job) {
     const first = compact(frames[0])
     let wireChecked = 0
     if (point) {
-      const expected = point(first)
-      wireChecked = compareRows(
-        count.map((_, i) => ({ slot: 'W' + i, round: 0, frame: expected })),
-        result.points.map(({ slot, ...frame }) => ({ slot, round: 0, frame })),
+      compareRows(
+        frames.map((f, round) => ({ slot: 'cycle', round, frame: point(f) })),
+        result.points.map(({ round, ...frame }) => ({ slot: 'cycle', round, frame })),
       )
+      wireChecked = result.wireChecked
+      if (wireChecked !== checked) throw Error('benchmark.wire')
       delete result.points
     }
     return { checked, wireChecked, first, validationMs }
   }
-  return { accept, verify, close: () => reference.dispose() }
+  return {
+    accept,
+    verify,
+    close() {
+      reference.dispose()
+      if (error) throw error
+    },
+  }
 }
 
 function diff(after, before) {
@@ -105,11 +114,28 @@ function diff(after, before) {
       'resetMs',
       'steps',
       'resets',
+      'transitions',
+      'reused',
+      'cancelled',
+      'recovered',
     ].map((key) => [key, (after[key] ?? 0) - (before[key] ?? 0)]),
   )
 }
 
+function remaining(pool, worlds) {
+  const {
+    worlds: remainingWorlds = 0,
+    borrowed = 0,
+    queued = 0,
+    subscriptions = 0,
+    workers: remainingWorkers = 0,
+    free = worlds,
+  } = pool ?? {}
+  return { remainingWorlds, borrowed, queued, subscriptions, remainingWorkers, free }
+}
+
 async function direct(job, plan, sample) {
+  const startup = now()
   const { route, worlds, batch, workers } = job
   const slots = Array.from({ length: worlds }, (_, slot) => slot)
   const pool = route === 'pool' ? simulationPool({ workers, capacity: worlds }) : undefined
@@ -119,6 +145,7 @@ async function direct(job, plan, sample) {
   let actual, proof, observed, coldMs
   async function run(seconds, rounds, check) {
     const latency = []
+    const roundLatency = []
     let ticks = 0,
       episodes = 0,
       early = 0,
@@ -142,11 +169,12 @@ async function direct(job, plan, sample) {
       resetMs += now() - t
     }
     await reset(slots)
-    coldMs ??= resetMs
+    coldMs ??= now() - startup
     resetMs = resetCalls = 0
     const previous = pool?.inspect() ?? {}
     const start = now()
     while (steps < rounds || now() - start < seconds * 1000) {
+      const roundStart = now()
       const done = []
       for (let i = 0; i < worlds; i += batch) {
         const t = now()
@@ -178,6 +206,7 @@ async function direct(job, plan, sample) {
           }
         }
       }
+      roundLatency.push(now() - roundStart)
       if (done.length) await reset(done)
       steps++
       sample()
@@ -185,7 +214,8 @@ async function direct(job, plan, sample) {
     const elapsedMs = now() - start
     const transitions = steps * worlds
     latency.sort((a, b) => a - b)
-    const quantile = (p) => latency[Math.ceil(p * latency.length) - 1]
+    roundLatency.sort((a, b) => a - b)
+    const quantile = (p, values = latency) => values[Math.ceil(p * values.length) - 1]
     observed = diff(pool?.inspect() ?? {}, previous)
     return {
       rounds: steps,
@@ -202,6 +232,9 @@ async function direct(job, plan, sample) {
       p50Ms: quantile(0.5),
       p95Ms: quantile(0.95),
       p99Ms: quantile(0.99),
+      roundP50Ms: quantile(0.5, roundLatency),
+      roundP95Ms: quantile(0.95, roundLatency),
+      roundP99Ms: quantile(0.99, roundLatency),
       transitionsPerSec: (transitions * 1000) / elapsedMs,
       ticksPerSec: (ticks * 1000) / elapsedMs,
       episodesPerSec: (episodes * 1000) / elapsedMs,
@@ -229,15 +262,13 @@ async function direct(job, plan, sample) {
     ...proof,
     coldMs,
     warmupMs,
-    remainingWorlds: after?.worlds ?? 0,
-    borrowed: after?.borrowed ?? 0,
+    ...remaining(after, worlds),
   }
 }
 
 async function rpc(job, plan, model) {
   const { serve, point } = await import('./server.mjs')
   let oracle, session, before, actual, proof, observed, coldMs
-  let warmupMs = 0
   const started = now()
   const service = await serve({
     capacity: job.worlds,
@@ -247,14 +278,19 @@ async function rpc(job, plan, model) {
       if (session !== record.session) {
         oracle?.close()
         session = record.session
-        before = service.inspect()
         oracle = audit(job)
-        // A measured replay opens a fresh session after warmup. These two
-        // wall times include the respective cold reset and session turnover.
-        if (coldMs === undefined) coldMs = now() - started
-        else warmupMs = now() - started - coldMs
       }
       oracle.accept(Number(record.slot.slice(1)), record.frame)
+    },
+    boundary: (phase, id) => {
+      if (id !== session) throw Error('benchmark.session')
+      if (phase === 'ready') {
+        coldMs ??= now() - started
+        before = service.inspect()
+        observed = undefined
+      } else {
+        observed = diff(service.inspect(), before)
+      }
     },
   })
   try {
@@ -282,12 +318,21 @@ async function rpc(job, plan, model) {
       maxBuffer: 16 * 1024 ** 2,
     })
     ;[actual] = JSON.parse(stdout)
-    observed = diff(service.inspect(), before)
-    if (observed.steps !== actual.stepCalls || observed.traceErrors) throw Error('benchmark.server')
+    if (
+      !observed ||
+      observed.steps !== actual.stepCalls ||
+      observed.resets !== actual.resetCalls ||
+      observed.transitions !== actual.transitions ||
+      service.inspect().traceErrors
+    )
+      throw Error('benchmark.server')
     proof = oracle.verify(actual, point)
   } finally {
-    oracle?.close()
-    await service.close()
+    try {
+      oracle?.close()
+    } finally {
+      await service.close()
+    }
   }
   const after = service.inspect()
   return {
@@ -295,9 +340,7 @@ async function rpc(job, plan, model) {
     ...actual,
     ...proof,
     coldMs,
-    warmupMs,
-    remainingWorlds: after.worlds,
-    borrowed: after.borrowed,
+    ...remaining(after, job.worlds),
   }
 }
 
@@ -321,6 +364,12 @@ async function measure(job, plan, model, device) {
   sample()
   global.gc?.()
   const rssAfterBytes = process.memoryUsage.rss()
+  // The OS high water mark is per process, never per case in a shared runner.
+  rssPeakBytes = Math.max(
+    rssPeakBytes,
+    rssAfterBytes,
+    plan.isolated ? process.resourceUsage().maxRSS * 1024 : 0,
+  )
   return {
     job,
     device,
@@ -332,6 +381,26 @@ async function measure(job, plan, model, device) {
     totalMs: now() - began,
     earlyFraction: row.episodes ? row.early / row.episodes : 0,
   }
+}
+
+const fields = ['worlds', 'workers', 'routes', 'batch', 'rounds', 'seconds', 'warmup', 'pairs', 'model']
+
+// Keep the exact schedule in each child. A worker that exits or times out
+// invalidates the run. Never silently repeat an unfavourable pair.
+async function isolated(options, index) {
+  const args = [
+    ...(global.gc ? ['--expose-gc'] : []),
+    '--import',
+    'tsx',
+    fileURLToPath(import.meta.url),
+    '--case',
+    String(index),
+  ]
+  for (const field of fields)
+    if (options[field] !== undefined) args.push('--' + field, String(options[field]))
+  if (options['memory-checked']) args.push('--memory-checked')
+  const { stdout } = await exec(process.execPath, args, { timeout: 300000 })
+  return JSON.parse(stdout)
 }
 
 export async function benchmark(options = {}) {
@@ -348,6 +417,7 @@ export async function benchmark(options = {}) {
     warmup: Number(options.warmup ?? 0),
     seconds: Number(options.seconds ?? 0),
     budgets,
+    isolated: Boolean(options.isolate || options.case !== undefined || Number(options.pairs) > 1),
   }
   const jobs = schedule(plan)
   if (plan.worlds.includes(1024) && (!options['memory-checked'] || totalmem() < budgets.peakBytes))
@@ -360,17 +430,35 @@ export async function benchmark(options = {}) {
     memoryBytes: totalmem(),
     build: 'source-tsx/arena-v1',
     gc: !!global.gc,
+    clock: 'openExecutionWorld' in worlds ? 'execution' : 'fixed',
   }
   if (plan.paths.some((r) => r === 'grpc' || r === 'policy')) {
     environment.python = (await exec(python, ['--version'])).stdout.trim()
+    environment.wire = JSON.parse(
+      (
+        await exec(python, [
+          '-c',
+          'import grpc,google.protobuf,json; print(json.dumps(dict(grpc=grpc.__version__,protobuf=google.protobuf.__version__)))',
+        ])
+      ).stdout,
+    )
   }
   if (plan.paths.includes('policy')) {
     if (!options.model) throw Error('benchmark.model')
     environment.model = JSON.parse(readFileSync(options.model + '.json', 'utf8')).sha256
   }
-  const report = { version: 1, plan, environment, rows: [] }
-  for (const job of jobs) {
-    const row = await measure(job, plan, options.model, environment)
+  if (options.case !== undefined) {
+    const job = jobs[Number(options.case)]
+    if (!job) throw Error('benchmark.case')
+    return measure(job, plan, options.model, environment)
+  }
+  const report = { version: 2, plan, environment, rows: [] }
+  if (options.journal) writeFileSync(options.journal, JSON.stringify(report) + '\n', { flag: 'wx' })
+  for (const [index, job] of jobs.entries()) {
+    const row = plan.isolated
+      ? await isolated(options, index)
+      : await measure(job, plan, options.model, environment)
+    if (options.journal) appendFileSync(options.journal, JSON.stringify(row) + '\n')
     report.rows.push(row)
     if (options.verbose)
       console.error(
@@ -379,6 +467,8 @@ export async function benchmark(options = {}) {
           transitions: row.transitions,
           stepCalls: row.stepCalls,
           p95Ms: row.p95Ms,
+          transitionsPerSec: row.transitionsPerSec,
+          peakBytes: row.peakBytes,
         }),
       )
   }
@@ -387,21 +477,13 @@ export async function benchmark(options = {}) {
 }
 
 if (import.meta.main) {
-  const fields = [
-    'worlds',
-    'workers',
-    'routes',
-    'batch',
-    'rounds',
-    'seconds',
-    'warmup',
-    'pairs',
-    'model',
-  ]
   const { values } = parseArgs({
     options: {
       ...Object.fromEntries(fields.map((name) => [name, { type: 'string' }])),
       verbose: { type: 'boolean' },
+      journal: { type: 'string' },
+      case: { type: 'string' },
+      isolate: { type: 'boolean' },
       'memory-checked': { type: 'boolean' },
     },
   })

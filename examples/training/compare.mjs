@@ -107,11 +107,91 @@ export function verdict(baseline, candidate) {
   return { wins, spread, gain, withinBudget, adopt: wins >= 4 && gain > spread && withinBudget }
 }
 
+function checkRun(row, plan, rpc) {
+  const { worlds, route } = row.job
+  const durations = ['stepMs', 'resetMs', 'validationMs', 'queueMs', 'copyMs', 'computeMs']
+  if (rpc) durations.push('protobufMs', 'rpcMs', 'inferenceMs')
+  ensure(
+    durations.every((k) => Number.isFinite(row[k]) && row[k] >= 0),
+    'cost',
+  )
+  ensure(
+    row.coldMs > 0 &&
+      Number.isFinite(row.totalMs) &&
+      Number.isFinite(row.warmupMs) &&
+      (plan.warmup || row.warmupMs === 0) &&
+      row.coldMs + row.elapsedMs + row.warmupMs <= row.totalMs + 1,
+    'phases',
+  )
+  ensure(
+    [row.p50Ms, row.p95Ms, row.p99Ms, row.roundP50Ms, row.roundP95Ms, row.roundP99Ms].every(
+      (n) => Number.isFinite(n) && n > 0 && n <= row.elapsedMs,
+    ) &&
+      row.roundP50Ms <= row.roundP95Ms &&
+      row.roundP95Ms <= row.roundP99Ms,
+    'quantiles',
+  )
+  const memory = [row.rssBeforeBytes, row.rssAfterBytes, row.rssPeakBytes]
+  if (rpc) memory.push(row.rssBytes)
+  ensure(
+    memory.every((n) => Number.isSafeInteger(n) && n > 0) &&
+      Math.max(row.rssBeforeBytes, row.rssAfterBytes) <= row.rssPeakBytes &&
+      row.peakBytes <= row.device.memoryBytes,
+    'memory',
+  )
+  ensure(
+    [row.cancelled, row.recovered, row.queued, row.subscriptions, row.remainingWorkers].every(
+      (n) => n === 0,
+    ) && row.free === worlds,
+    'cleanup',
+  )
+  ensure(
+    row.earlyFraction === 0 &&
+      row.reused === (route === 'serial' ? 0 : row.transitions) &&
+      (route === 'serial' ? row.messages === 0 : Number.isSafeInteger(row.messages) && row.messages > 0),
+    'pool',
+  )
+  for (const key of ['ticks', 'episodes', 'transitions']) {
+    const rate = row[key + 'PerSec']
+    ensure(
+      Number.isFinite(rate) && Math.abs((row[key] * 1000) / row.elapsedMs - rate) < 1e-6,
+      'rate.' + key,
+    )
+  }
+  if (!rpc) return
+  ensure(
+    row.device.wire?.grpc &&
+      row.device.wire?.protobuf &&
+      row.resets === row.resetCalls &&
+      row.rpcMs > 0 &&
+      row.rpcMs <= row.elapsedMs + 1 &&
+      row.protobufMs <= row.rpcMs + 1 &&
+      (route === 'policy' ? row.inferenceMs > 0 : row.inferenceMs === 0),
+    'rpcCost',
+  )
+  exact(Object.keys(row.wire).sort(), ['GetResult', 'ResetBatch', 'StepBatch'], 'methods')
+  for (const [method, calls] of [
+    ['GetResult', row.queryCalls],
+    ['ResetBatch', row.resetCalls],
+    ['StepBatch', row.stepCalls],
+  ]) {
+    for (const prop of ['sendBytes', 'receiveBytes']) {
+      const bytes = row.wire[method][prop]
+      ensure(Number.isSafeInteger(bytes) && (calls ? bytes > 0 : bytes === 0), 'payload')
+    }
+  }
+}
+
 export function compareReport({ version, plan, environment, rows }) {
   ensure(
-    version === 1 && environment?.node && environment.cpu && environment.os && environment.build,
+    (version === 1 || version === 2) &&
+      environment?.node &&
+      environment.cpu &&
+      environment.os &&
+      environment.build,
     'environment',
   )
+  if (version === 2) ensure(['execution', 'fixed'].includes(environment.clock), 'clock')
   exact(plan.budgets, budgets, 'budgets')
   const cases = schedule(plan)
   ensure(rows.length === cases.length, 'incomplete')
@@ -133,6 +213,7 @@ export function compareReport({ version, plan, environment, rows }) {
         'rpc',
       )
     }
+    if (version === 2) checkRun(row, plan, rpc)
     const input = route === 'policy' ? 'policy' : 'fixed'
     ensure(
       row.first?.tick === 12 && row.first?.decision === 1 && Array.isArray(row.first?.events),
@@ -168,7 +249,7 @@ export function compareReport({ version, plan, environment, rows }) {
     ensure(Math.abs((row.transitions * 1000) / row.elapsedMs - row.transitionsPerSec) < 1e-6, 'rate')
     if (rpc) {
       ensure(
-        row.wireChecked === worlds &&
+        row.wireChecked === (version === 2 ? row.transitions : worlds) &&
           row.wire.StepBatch.sendBytes > 0 &&
           row.wire.StepBatch.receiveBytes > 0,
         'wire',
@@ -184,10 +265,8 @@ export function compareReport({ version, plan, environment, rows }) {
       'workload',
     )
     if (route !== 'policy') {
-      ensure(
-        row.first.input?.actions?.blue?.skill === 0 && row.first.input?.actions?.red?.skill === 0,
-        'fixed',
-      )
+      const wait = { move: [0, 0], skill: 0 }
+      exact(row.first.input, { actions: { blue: wait, red: wait }, atUs: 8333 }, 'fixed')
       ensure(Math.abs(row.reward + 0.001 * row.transitions) < 1e-5, 'reward')
     }
     const key = [route, worlds, workers].join('/')
@@ -200,7 +279,11 @@ export function compareReport({ version, plan, environment, rows }) {
     const baseline = entries.filter((r) => r.job.batch === 1)
     const candidate = entries.filter((r) => r.job.batch === 64)
     const eligible =
-      plan.warmup === 10 && plan.seconds === 60 && baseline.length === 5 && candidate.length === 5
+      version === 2 &&
+      plan.warmup === 10 &&
+      plan.seconds === 60 &&
+      baseline.length === 5 &&
+      candidate.length === 5
     results.push({ group, eligible, ...(eligible ? verdict(baseline, candidate) : { adopt: false }) })
   }
   return results
