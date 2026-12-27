@@ -1,7 +1,84 @@
-import { type Car, type V, mix, pi, path } from './parts'
+import { Vector3 } from 'three'
+import { tubeMesh } from '../../../packages/rendering/src/host'
+import { type Car, type V, mm, mix, pi, path } from './parts'
 import { outerRib, hood, rearShoulder } from './fender'
 import { deck } from './nose'
 type Panel = (u: number, v: number) => V
+// Reuse the engine sweep and its transported end frames. Replace the two
+// flat disks with shallow elliptical returns, joined exactly on the rim.
+// A separate disk chart keeps the pole and every UV triangle nondegenerate.
+function finishedTube(
+  group: ReturnType<Car['group']>,
+  tag: string,
+  role: string,
+  path: V[],
+  radius: number,
+  segments = 12,
+) {
+  group.add(tag, role, () => {
+    const points = path.map(mm)
+    const tube = tubeMesh(tag, { points, radius: radius / 1000, segments })
+    const side = points.length * (segments + 1)
+    const faces = (points.length - 1) * segments * 6
+    if (
+      tube.positions.length !== 3 * (side + 2 * segments) ||
+      tube.indices.length !== faces + 6 * (segments - 2)
+    )
+      throw Error('Unexpected sweep layout: ' + tag)
+    const p = Array.from(tube.positions.subarray(0, side * 3))
+    const n = Array.from(tube.normals.subarray(0, side * 3))
+    const uv = Array.from(tube.uvs!.subarray(0, side * 2))
+    const indices = Array.from(tube.indices.subarray(0, faces))
+    const depth = role === 'body' ? 0.52 : 0.4
+    for (const end of [0, 1]) {
+      const origin = new Vector3(...points[end * (points.length - 1)])
+      const base = side + end * segments
+      const axis = new Vector3().fromArray(tube.normals, 3 * base)
+      const triangle = (a: number, b: number, c: number) =>
+        end ? indices.push(a, b, c) : indices.push(a, c, b)
+      const steps = 6
+      for (let j = 0; j < steps; j++) {
+        const angle = (pi * j) / (2 * steps)
+        const h = Math.sin(angle),
+          r = Math.cos(angle)
+        const row = p.length / 3
+        for (let i = 0; i < segments; i++) {
+          const k = base + i
+          const radial = new Vector3().fromArray(tube.positions, 3 * k).sub(origin)
+          const position = origin
+            .clone()
+            .addScaledVector(radial, r)
+            .addScaledVector(axis, (h * depth * radius) / 1000)
+          const normal = radial
+            .normalize()
+            .multiplyScalar(r * depth)
+            .addScaledVector(axis, h)
+            .normalize()
+          p.push(...position.toArray())
+          n.push(...normal.toArray())
+          uv.push(mix(0.5, tube.uvs![2 * k], r), mix(0.5, tube.uvs![2 * k + 1], r))
+          const a = row + i,
+            b = row + ((i + 1) % segments)
+          if (j) {
+            triangle(a - segments, b - segments, b)
+            triangle(a - segments, b, a)
+          }
+          if (j === steps - 1) triangle(a, b, row + segments)
+        }
+      }
+      p.push(...origin.addScaledVector(axis, (depth * radius) / 1000).toArray())
+      n.push(...axis.toArray())
+      uv.push(0.5, 0.5)
+    }
+    return {
+      id: tag,
+      positions: new Float32Array(p),
+      normals: new Float32Array(n),
+      uvs: new Float32Array(uv),
+      indices: new Uint32Array(indices),
+    }
+  })
+}
 export function cabin(car: Car) {
   const roof = car.group('Top')
   // A compound crown. The longest section sits above the occupants; the drip
@@ -69,13 +146,15 @@ export function cabin(car: Car) {
     const columns = group === roof ? 48 : 40
     group.surface(tag, role, fn, columns, 24, flip)
     for (const e of [0, 1]) {
-      group.tube(
+      finishedTube(
+        group,
         tag + 'Foot' + e,
         'ink',
         Array.from({ length: columns + 1 }, (_, i) => fn(i / columns, e)),
         r,
       )
-      group.tube(
+      finishedTube(
+        group,
         tag + 'Jamb' + e,
         'ink',
         Array.from({ length: 25 }, (_, i) => fn(e, i / 24)),
@@ -126,7 +205,8 @@ export function cabin(car: Car) {
     )
     for (const side of [-1, 1]) {
       const e = side < 0 ? 0 : 1
-      roof.tube(
+      finishedTube(
+        roof,
         h + 'Pillar' + side,
         'body',
         Array.from({ length: 25 }, (_, i) => screen(e, i / 24)),
@@ -467,7 +547,8 @@ export function cabin(car: Car) {
     )
     seal('Window', pane, 'glass', d, 14, s < 0)
     seal('Quarter', quarter, 'glass', fixed, 15, s < 0)
-    fixed.tube(
+    finishedTube(
+      fixed,
       'Pillar',
       'body',
       Array.from({ length: 33 }, (_, i): V => {
@@ -501,7 +582,8 @@ export function cabin(car: Car) {
       [d, pane],
       [fixed, quarter],
     ] as const) {
-      g.tube(
+      finishedTube(
+        g,
         'Waistline',
         'chrome',
         Array.from({ length: 41 }, (_, i) => {
@@ -510,7 +592,8 @@ export function cabin(car: Car) {
         }),
         5,
       )
-      g.tube(
+      finishedTube(
+        g,
         'WindowTop',
         'chrome',
         Array.from({ length: 41 }, (_, i) => {

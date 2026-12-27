@@ -188,3 +188,59 @@ test('Door hardware and jambs clear the neighbouring exterior skins', () => {
     }
   }
 })
+
+test('Painted windshield posts roll past both glass corners with a closed, oriented cap', () => {
+  for (const [glass, radius] of [
+    ['TopScreen', 26],
+    ['TopRearGlass', 29],
+  ] as const) {
+    const pane = mesh(glass)
+    const points = (side: number, v: number) => {
+      const u = side > 0 === (glass === 'TopScreen') ? 0 : 1
+      const i = Array.from({ length: pane.positions.length / 3 }, (_, i) => i).find(
+        (i) => pane.uvs![2 * i] === u && Math.abs(pane.uvs![2 * i + 1] - v) < 1e-6,
+      )!
+      return new Vector3().fromArray(pane.positions, 3 * i)
+    }
+    for (const side of [-1, 1]) {
+      const { positions, normals, uvs, indices } = mesh(glass + 'Pillar' + side)
+      const vertex = (i: number) => new Vector3().fromArray(positions, i * 3)
+      const normal = (i: number) => new Vector3().fromArray(normals!, i * 3)
+      for (const end of [0, 1]) {
+        const center = points(side, end)
+        const outward = center
+          .clone()
+          .sub(points(side, end ? 23 / 24 : 1 / 24))
+          .normalize()
+        const depths = Array.from(
+          { length: positions.length / 3 },
+          (_, i) => vertex(i).sub(center).dot(outward) * 1000,
+        )
+        const extent = Math.max(...depths)
+        assert.ok(extent > radius * 0.5 && extent < radius * 0.55)
+        assert.ok(normal(depths.indexOf(extent)).dot(outward) > 0.999)
+      }
+      // Weld by position for topology only. The disk and the sweep have
+      // separate UV charts at the shared rim.
+      const edges = new Map<string, number>()
+      for (let i = 0; i < indices.length; i += 3) {
+        const [a, b, c] = [indices[i], indices[i + 1], indices[i + 2]]
+        const face = vertex(b)
+          .sub(vertex(a))
+          .cross(vertex(c).sub(vertex(a)))
+        assert.ok(face.dot(normal(a)) > 0)
+        const uv = (i: number, k: number) => uvs![2 * i + k] - uvs![2 * a + k]
+        assert.ok(Math.abs(uv(b, 0) * uv(c, 1) - uv(b, 1) * uv(c, 0)) > 1e-12)
+        for (const [l, r] of [
+          [a, b],
+          [b, c],
+          [c, a],
+        ]) {
+          const key = [vertex(l).toArray().join(','), vertex(r).toArray().join(',')].sort().join('/')
+          edges.set(key, (edges.get(key) ?? 0) + 1)
+        }
+      }
+      assert.ok([...edges.values()].every((n) => n === 2))
+    }
+  }
+})
