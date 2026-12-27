@@ -1,0 +1,16 @@
+{
+  "api": "webgl2",
+  "build": "4fe65ce0c1d9848c289b76f7f086b0067c31729a",
+  "variant": "M1R1",
+  "stage": "photo",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+  "browser": "159.0.8154.113",
+  "sha256": "850918156c3ac580dfba132cb5ff7e4da54dc9c8ac34eaeaf9776ae8d4180312",
+  "photos": 1359,
+  "frames": 1359,
+  "submissions": 2351,
+  "groups": 10,
+  "firstShots": 32,
+  "peakVehicleBytes": 27258520,
+  "sharedBytes": 1446715412
+}

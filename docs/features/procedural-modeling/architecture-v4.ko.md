@@ -1,6 +1,6 @@
 # Procedural Modeling v4 · 외판과 부품 조립의 확정 설계
 
-2026-12-27 · **02 Max** · [공통 계약](../graphics/v2/contract.ko.md) · [통합 인수 기준](../graphics/v2/acceptance.ko.md) · [선택 실험](verification/v4/fit.ko.md) · [기존 단면과 검사 위치](geometry-v4.ko.md)
+2026-12-27 · **02 Max** · [03 통합 구현과 실기 검증](../graphics/v2/progress.ko.md) · [공통 계약](../graphics/v2/contract.ko.md) · [통합 인수 기준](../graphics/v2/acceptance.ko.md) · [선택 실험](verification/v4/fit.ko.md) · [기존 단면과 검사 위치](geometry-v4.ko.md)
 
 **기존 곡면망으로 펜더를 제작하고, 서로 다른 표본 수를 잇는 앞 코너는 독립 연결면으로 유지한다.** 정밀한 외판에는 한 장의 금속판이 이어지는 경계, 접선만 맞춰야 하는 전이, 의도된 절곡과 실제로 벌어진 패널이 함께 있다. 각 관계에 맞는 검사만 적용한다.
 

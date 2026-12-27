@@ -46,7 +46,13 @@ Declarative programming and functional composition guide every design decision. 
 
 **Object-oriented programming is optional. Composition is essential.**
 
-## Graphics v2 × Procedural Modeling v4 · 02 Max 통합 설계
+## Graphics v2 × Procedural Modeling v4 · 03 Ultra
+
+[통합 구현 기록과 실기 화면](progress.ko.md) · [실행과 재검사](progress.ko.md#실행과-재검사) · [Rally 07 뷰어](../../../../examples/procedural-modeling/rally/viewer.ts)
+
+기본형과 편집형에서 제어망, 반사각, 윤곽, 부품 접촉, 선택과 GLB를 검사한다. 실제 차체와 조명 변경은 네 조합으로 분리해 비교한다. 사진 적합 판정에는 별도의 보정 사진과 독립 검수가 필요하다.
+
+## 02 Max 통합 설계
 
 Rally 07의 앞 펜더를 넓히고 도장과 조명을 바꿔도 같은 부품을 다시 선택하고, 화면에서 본 조립을 정적 파일로 전달할 수 있어야 한다. **형상과 마감을 따로 편집하고 같은 촬영표에서 함께 검증한다.**
 
@@ -61,7 +67,7 @@ Rally 07의 앞 펜더를 넓히고 도장과 조명을 바꿔도 같은 부품�
 | 외판 곡률, 조립 단면, 편집과 선택 | [차폭을 고정하고 비교한 앞 8구간·뒤 4구간의 근거](../../procedural-modeling/verification/v4/fit.ko.md) |
 | 도면·사진·장치 비용의 독립 판정 | [P0~P4와 04·05의 완료 및 중단 조건](acceptance.ko.md) |
 
-02에서 기존 API와 수치 대안을 확인했다. 새 통합본의 실기와 보정 사진 검수는 남아 있다. 03의 기능 검증 뒤 04 Persistent에서 공동 한도로 측정·개선하고 05 Ultra에서 교차 검증한다.
+02에서 기존 API와 수치 대안을 확인했다. 03의 통과·미달과 남은 실기 범위는 [구현 기록](progress.ko.md)을 기준으로 본다. 03의 기능 검증 뒤 04 Persistent에서 공동 한도로 측정·개선하고 05 Ultra에서 교차 검증한다.
 
 ## 01 Ultra · 분석과 제안
 
