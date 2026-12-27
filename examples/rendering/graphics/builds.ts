@@ -28,6 +28,8 @@ export function selection(version: string, importer: string) {
 
 export function revisionFor(version: string) {
   if (!Object.hasOwn(revisions, version)) throw Error('Unknown build ' + version)
+  if (version === 'baseline' && driver.name === 'staged')
+    return '5377662a17672d41605b62f0d627b11c3adcd26a'
   if (version === 'baseline' && driver.batchSize !== undefined)
     return 'ab39263772403b95d6b7671118c7c8e99ee2fe2e'
   return revisions[version]

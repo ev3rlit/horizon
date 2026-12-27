@@ -11,7 +11,7 @@ test('a separately qualified ANGLE renderer cannot consume Metal timing or captu
 })
 
 test('fenced hardware cannot inherit prior qualifications, queries or results', () => {
-  const profiles = [undefined, '--gl', '--commands', '--fences', '--review'].map(profile)
+  const profiles = [undefined, '--gl', '--commands', '--fences', '--review', '--staged'].map(profile)
   assert.equal(new Set(profiles.map((p) => p.path)).size, profiles.length)
   assert.equal(profile('--fences').batchSize, 8)
   assert.equal(profile('--review').batchSize, 0)
