@@ -10,6 +10,7 @@ export type NodeKind =
 /** One step of a material as plain data: a WGSL expression over other steps. `$0` is the first of
  * `args`; `input` and `pixel` are the `SurfaceInput` and the width of a pixel in metres. */
 export type Node<K extends NodeKind = NodeKind> = Readonly<{
+  operation?: Pick<import('../../ir/types').SurfaceGraph['steps'][number], 'op' | 'params'>
   kind: 'materialNode'
   gives: K
   code: string
@@ -37,7 +38,7 @@ export function node<K extends NodeKind>(
   gives: K,
   code: string,
   args: readonly Node[] = [],
-  more: Partial<Pick<Node, 'uses' | 'uniforms' | 'derives' | 'role'>> = {},
+  more: Partial<Pick<Node, 'uses' | 'uniforms' | 'derives' | 'role' | 'operation'>> = {},
 ): Node<K> {
   return freeze(compact({ kind: 'materialNode' as const, gives, code, args, ...more }))
 }
@@ -123,11 +124,12 @@ export function partitionSurface(graph: Surface) {
   for (const [i, item] of order.entries()) {
     if (item.derives) derivatives.push(i)
     if (coverCall.test(item.code)) conditional.push(i)
-    if (item.uses?.includes('field.noise') && /^noise_(fractal|cells|octave)\(/.test(item.code))
+    if (item.operation?.op === 'field.fractal@1' || item.operation?.op === 'field.cells@1')
       lattice.push(i)
     else perSample.push(i)
     const identity = JSON.stringify([
       item.gives,
+      item.operation,
       item.role,
       item.code,
       item.uses,

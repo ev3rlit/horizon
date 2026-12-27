@@ -204,6 +204,7 @@ function build(
       output,
       method: methods.get(n)!,
       path: n.path,
+      ...(n.pass.evaluation && { evaluation: n.pass.evaluation }),
       needs: [
         ...new Set(
           [...n.reads, ...n.sources, ...(n.depthRead ? [n.depthRead] : [])].map((r) => r.read.resource),

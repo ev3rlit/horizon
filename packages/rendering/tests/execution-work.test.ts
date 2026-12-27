@@ -50,3 +50,31 @@ test('a budget failure precedes submission and never reduces native extent', asy
     kit.device.dispose()
   }
 })
+
+test('region hints are checked against producer aliases, including JSON round trips', () => {
+  const doc = JSON.parse(JSON.stringify(basic))
+  const target = doc.features
+    .flatMap((f: { implementations: { passes: unknown[] }[] }) =>
+      f.implementations.flatMap((i) => i.passes ?? []),
+    )
+    .find((p: { id: string }) => p.id === 'output.encode')
+  target.evaluation = {
+    version: 1,
+    domain: 'screen',
+    consumer: 'camera',
+    output: 'color',
+    depends: [],
+    samples: [
+      {
+        read: 'source',
+        footprint: { kind: 'grid', step: [1, 1], shift: [0, 0], halo: [0, 0], edge: 'clamp' },
+      },
+    ],
+  }
+  const op = compilePlan(doc, webgpu, execution).work!.ops.find((op) => op.pass === 'output.encode')!
+  assert.deepEqual(op.evaluation, target.evaluation)
+  target.evaluation.samples[0].read = 'wrong'
+  assert.throws(() => compilePlan(doc, webgpu, execution), /distinct read/)
+  target.evaluation.output = 'other'
+  assert.throws(() => compilePlan(doc, webgpu, execution), /name a write/)
+})

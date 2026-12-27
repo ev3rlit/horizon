@@ -391,6 +391,25 @@ export function checkRead(node: PassNode, target: ReadNode): void {
 /** Checks the parts of a pass that do not depend on its method. */
 export function checkPass(node: PassNode, selection: Selection): void {
   const { pass, path } = node
+  const evaluation = pass.evaluation
+  if (evaluation) {
+    if (!pass.writes?.some((w) => w.as === evaluation.output))
+      fail(
+        'evaluationOutput',
+        [...path, 'evaluation', 'output'],
+        'The declared output must name a write of the same pass.',
+      )
+    const used = new Set<string>()
+    for (const [index, { read }] of evaluation.samples.entries()) {
+      if (used.has(read) || !pass.reads?.some((r) => r.as === read))
+        fail(
+          'evaluationRead',
+          [...path, 'evaluation', 'samples', index, 'read'],
+          'Each footprint must refer to a distinct read of this pass.',
+        )
+      used.add(read)
+    }
+  }
   if (pass.cycle !== undefined && !selection.cycles.has(pass.cycle))
     fail(
       'unknownCycle',

@@ -1,3 +1,4 @@
+import { evaluationSchema, surfaceGraphSchema } from './execution-record'
 import { z } from 'zod'
 import { violation } from './parameters'
 import { fieldRecordSchema, type FieldRecord } from './field-record'
@@ -262,6 +263,7 @@ export const cycleSchema = z
   .readonly()
 
 const passBase = {
+  evaluation: evaluationSchema.optional(),
   kind: z.literal('pass'),
   id,
   description: z.string().optional(),
@@ -420,6 +422,7 @@ export const featureSchema = z
 export const materialSchema = z
   .strictObject({
     kind: z.literal('material'),
+    graph: surfaceGraphSchema.optional(),
     id,
     description: z.string().optional(),
     sets: z.array(id).min(1).readonly(),

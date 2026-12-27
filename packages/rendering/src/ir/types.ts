@@ -272,7 +272,9 @@ export type Cycle = Readonly<{
 
 // ---------------------------------------------------------------- passes
 
+export type { Evaluation, SurfaceGraph } from './execution-record'
 type PassBase = Readonly<{
+  evaluation?: import('./execution-record').Evaluation
   kind: 'pass'
   id: Id
   description?: string
@@ -448,6 +450,7 @@ export type Edit = Readonly<{ action: 'add' | 'override' | 'remove'; id: Id; fro
 
 /** A surface shader: a module that fills `material.surface`, and the raster sets it joins. */
 export type Material = Readonly<{
+  graph?: import('./execution-record').SurfaceGraph
   kind: 'material'
   id: Id
   description?: string
@@ -557,6 +560,7 @@ export type ExecutionPolicy = Readonly<{
       }>
   )
 export type WorkOp = Readonly<{
+  evaluation?: import('./execution-record').Evaluation
   key: Id
   feature: Id
   implementation: Id
