@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { err, issue, ok } from 'everlight-engine/result'
 import type { ResidentRoom, WorkerRoomFactory } from 'everlight-engine/hosting/workers'
 import { createLease, type JourneyEvent } from './task'
+import { observeRoom } from './spectator'
 
 const control = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('reset'), seed: z.uint32() }),
@@ -24,7 +25,7 @@ export type Reply = {
 const denied = () => err(issue('hosting.authority', { kind: 'rejection' }))
 
 // The training host exclusively owns the room. A controller cannot join as a gameplay seat.
-export function resident(): ResidentRoom {
+export function resident(view?: string): ResidentRoom {
   let episode = 0
   let decision = 0
   let busy = false
@@ -32,17 +33,18 @@ export function resident(): ResidentRoom {
   let isolated = false
   let terminal = true
   let latest: JourneyEvent | undefined
+  const observer = view ? observeRoom(view, () => episode) : undefined
   const lease = createLease((event) => {
     if (latest) throw Error('multiple results for one choice')
     latest = event
-  })
+  }, observer?.tick)
 
   async function run(command: Control, maxSteps: number) {
     latest = undefined
     if (command.kind === 'reset') {
-      await lease.reset(command.seed)
       episode++
       decision = 0
+      await lease.reset(command.seed)
     } else {
       await lease.step([command.action])
       decision++
@@ -90,14 +92,17 @@ export function resident(): ResidentRoom {
       }
     },
     close() {
-      if (!closed) lease.close()
+      if (!closed) {
+        observer?.close()
+        lease.close()
+      }
       closed = true
       return ok(undefined)
     },
   }
 }
 
-export const openWorkerRoom: WorkerRoomFactory = ({ type, recovery, mode }) =>
+export const openWorkerRoom: WorkerRoomFactory = ({ type, recovery, mode, data }) =>
   type === 'spellimals' && recovery === 'volatile' && mode === 'create'
-    ? ok(resident())
+    ? ok(resident(typeof data === 'string' ? data : undefined))
     : err(issue('hosting.unsupported'))

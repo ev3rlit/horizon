@@ -79,12 +79,15 @@ if (import.meta.main) {
       records: { type: 'string' },
     },
   })
+  const frames = process.env.EVERLIGHT_WORLD_FRAMES
+  delete process.env.EVERLIGHT_WORLD_FRAMES
   const server = await serve({
     port: Number(values.port),
     spectator: Number(values.spectator),
     drop: Number(values.drop),
     serial: values.serial,
     records: values.records,
+    frames: values.records && process.env.EVERLIGHT_MONITORED === '1' ? frames : undefined,
   })
   const { address, spectator } = server
   console.log(JSON.stringify({ address, spectator, specSha256: manifest().spec_sha256 }))

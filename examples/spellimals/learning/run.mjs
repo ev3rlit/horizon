@@ -24,12 +24,17 @@ const config =
   mode === 'learn' && process.env.EVERLIGHT_MONITORED === '1'
     ? JSON.parse(readFileSync(0, 'utf8'))
     : undefined
+// Only the monitored trainer's private host may publish world frames. Never
+// give the generator, verification tools or an evaluation process this directory.
+const frameDirectory = process.env.EVERLIGHT_WORLD_FRAMES
+delete process.env.EVERLIGHT_WORLD_FRAMES
 const run = (name, ...args) => {
   if (config && name === 'train')
     return execFileSync(python, [py(name), ...args, '--monitor-fd', '0'], {
       ...quiet,
       stdio: ['pipe', 'ignore', 'inherit'],
       input: JSON.stringify(config),
+      env: frameDirectory ? { ...process.env, EVERLIGHT_WORLD_FRAMES: frameDirectory } : process.env,
     })
   return execFileSync(python, [py(name), ...args], { ...quiet, stdio: ['ignore', 'ignore', 'inherit'] })
 }

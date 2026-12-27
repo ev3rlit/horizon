@@ -59,10 +59,10 @@ export function resume(raw:unknown):Journey {
   for(const [i,entry] of log.turns.entries()) party=advance(party,log.seed,i+1,entry.choice)
   return {party,log,round:log.turns.length+1}
 }
-export function simulate(j:Journey) {
+export function simulate(j:Journey, onTick?:(fight:ReturnType<typeof open>)=>void) {
   const fight=open(j)
   try {
-    while(fight.tick()) { /* no render clock */ }
+    while(fight.tick()) onTick?.(fight)
     return fight.result()
   } finally {fight.dispose()}
 }

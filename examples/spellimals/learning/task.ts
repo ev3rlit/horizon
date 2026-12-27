@@ -130,10 +130,13 @@ export type JourneyEvent = Pick<Journey, 'log' | 'party' | 'round'> &
     point: TrainingPoint
     tailReset?: boolean
   }
-function prepare(game: Journey): Prepared {
-  return { game, report: simulate(game) }
-}
-export function createLease(onEvent?: (event: JourneyEvent) => void) {
+export function createLease(
+  onEvent?: (event: JourneyEvent) => void,
+  onTick?: Parameters<typeof simulate>[1],
+) {
+  function prepare(game: Journey): Prepared {
+    return { game, report: simulate(game, onTick) }
+  }
   let first: Prepared | undefined, current: Prepared | undefined
   let menu: ReturnType<typeof draft> | undefined
   let ticks = 0,

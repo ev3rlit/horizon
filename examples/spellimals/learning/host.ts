@@ -8,6 +8,7 @@ import {
 import { roomWorkers, type WorkerAddress, type WorkerRoom } from 'everlight-engine/hosting/workers'
 import { err, issue, type Result } from 'everlight-engine/result'
 import { space } from './task'
+import { spectators } from './spectator'
 import { resident, type Control, type Reply } from './worker'
 
 const limits = { capacity: 4, maxRows: 4, history: 16 }
@@ -27,6 +28,7 @@ export type RecordRow = {
 }
 type Options = {
   serial?: boolean
+  frames?: string
   record?: (row: RecordRow) => void
   attempt?: (data: object) => void
   drop?: number
@@ -48,7 +50,8 @@ type Owner = {
 }
 
 /** The registry owns wire tokens. Room addresses never cross the training RPC. */
-export function createHost({ serial = false, record, attempt, drop = 0 }: Options = {}) {
+export function createHost({ serial = false, record, attempt, drop = 0, frames }: Options = {}) {
+  const display = frames && !serial ? spectators(frames) : undefined
   const rooms = serial
     ? undefined
     : roomWorkers({
@@ -80,17 +83,36 @@ export function createHost({ serial = false, record, attempt, drop = 0 }: Option
     stats.leases++
     const local = rooms ? undefined : resident()
     let room: WorkerRoom | undefined
+    let viewer: ReturnType<NonNullable<typeof display>['bind']>
+    let expected: { episode: number; decision: number } | undefined
     let token = { slot, generation: 0, episode: 0, decision: 0 }
 
     async function execute(command: Control) {
       try {
+        const previous = token
+        const reset = command.kind === 'reset'
+        const episode = previous.episode + Number(reset)
+        const decision = reset ? 0 : previous.decision + 1
+        expected = { episode, decision }
         if (!room && rooms) {
+          if (!owner.recoveryOf) {
+            viewer = display?.bind(
+              slot,
+              (e, d) =>
+                !!room &&
+                rooms.current(room.address) &&
+                owners.get(session) === owner &&
+                expected?.episode === e &&
+                expected.decision === d,
+            )
+          }
           room = take(
             await rooms.open({
               roomId: 'S' + ++nextRoom,
               type: 'spellimals',
               mode: 'create',
               recovery: 'volatile',
+              ...(viewer && { data: viewer.name }),
             }),
           )
         }
@@ -98,10 +120,6 @@ export function createHost({ serial = false, record, attempt, drop = 0 }: Option
           ? await local.control(command, { maxSteps, pending: 1, outputs: 1 })
           : await room!.control(command)
         const reply = take(output) as Reply
-        const previous = token
-        const reset = command.kind === 'reset'
-        const episode = previous.episode + Number(reset)
-        const decision = reset ? 0 : previous.decision + 1
         if (
           (room && !rooms!.current(room.address)) ||
           owners.get(session) !== owner ||
@@ -114,6 +132,7 @@ export function createHost({ serial = false, record, attempt, drop = 0 }: Option
         owner.pending.set(slot, { ...reply, address: room?.address, previous })
         return reply.event.point
       } catch (error) {
+        expected = undefined
         save(attempt, {
           method: 'fault',
           session,
@@ -137,6 +156,7 @@ export function createHost({ serial = false, record, attempt, drop = 0 }: Option
           action,
         }),
       close() {
+        viewer?.close()
         owner.releases.push(
           (async () => {
             if (local) take(await local.close())
