@@ -322,3 +322,10 @@ export class Screen {
 }
 export * from './navigation.js'
 export * from './flow.js'
+import { declarations } from './definition.js'
+import { compile as compileWidgets } from './run.js'
+import { pack } from './authoring.js'
+export type * from './definition-types.js'
+export type { UIHost, UIScope, UISession, ViewNode, Effect } from './run.js'
+/** Public, data-first composition and linking for widgets and editing tools. */
+export const ui = Object.freeze({ ...declarations, compile: compileWidgets, pack })

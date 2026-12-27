@@ -6,6 +6,11 @@
     "paths": {
       "@everlight/rendering/material": ["./packages/rendering/src/features/material/index.ts"],
       "everlight-engine": ["./packages/engine/src/public.ts"],
+      "everlight-engine/ui": ["./packages/engine/src/ui/index.ts"],
+      "everlight-engine/ui/*": ["./packages/engine/src/ui/*.ts"],
+      "@everlight/foundation": ["./packages/foundation/src/index.ts"],
+      "@everlight/foundation/*": ["./packages/foundation/src/*.ts"],
+      "@everlight/game-ui/*": ["./packages/game-ui/src/*"],
       "everlight-engine/world": ["./packages/engine/src/declaration/world.ts"],
       "everlight-engine/runtime": ["./packages/engine/src/declaration/index.ts"],
       "everlight-engine/random": ["./packages/engine/src/declaration/random.ts"],

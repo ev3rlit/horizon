@@ -454,6 +454,18 @@
       "types": "./dist/core/field/index.d.ts",
       "import": "./dist/core/field/index.js"
     },
+    "./ui/jsx-runtime": {
+      "types": "./dist/core/ui/jsx-runtime.d.ts",
+      "import": "./dist/core/ui/jsx-runtime.js"
+    },
+    "./ui/jsx-dev-runtime": {
+      "types": "./dist/core/ui/jsx-dev-runtime.d.ts",
+      "import": "./dist/core/ui/jsx-dev-runtime.js"
+    },
+    "./ui/authoring": {
+      "types": "./dist/core/ui/authoring.d.ts",
+      "import": "./dist/core/ui/authoring.js"
+    },
     "./ui": {
       "types": "./dist/core/ui/index.d.ts",
       "import": "./dist/core/ui/index.js"
