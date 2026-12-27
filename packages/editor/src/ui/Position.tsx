@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent as Press } from 'react'
-import { Check, X, Move3D } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import type { Vec3 } from '../../../engine/src/world'
 import type { Editor } from '../model/editor'
 import type { Scene } from '../host/scene'
@@ -27,7 +27,6 @@ export function PositionForm({ editor, id, draft }: Props) {
       }}
     >
       <div className="position-header">
-        <Move3D />
         <strong title={draft.id}>{draft.id}</strong>
         <small>{draft.property === 'path' ? '시작점' : '위치'} · m</small>
         <Button label="위치 적용" type="submit" icon={Check} disabled={editor.busy || !valid} />

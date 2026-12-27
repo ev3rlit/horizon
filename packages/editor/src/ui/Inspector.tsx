@@ -1,18 +1,16 @@
-import { useLayoutEffect, useRef } from 'react'
-import { Check, X, Focus, RotateCcw, PencilLine, Move3D } from 'lucide-react'
-import { beginField, fields, type Property } from '../model/edit'
+import { useLayoutEffect, useRef, useMemo } from 'react'
+import { Check, X, Focus, RotateCcw, Move3D } from 'lucide-react'
+import { beginField, fields } from '../model/edit'
 import type { Editor } from '../model/editor'
 import type { Feature } from '../../../engine/src/world'
 import { origin } from '../model/position'
 import { PositionForm } from './Position'
 import { Button } from './controls'
 
-const labels = { spire: '첨탑', halo: '고리', viaduct: '고가교' }
-const fieldSets: Record<Feature['kind'], Property[]> = {
-  spire: ['height', 'width', 'yaw'],
-  halo: ['radius', 'width', 'yaw', 'tilt', 'segments'],
-  viaduct: ['pylon', 'width', 'spans'],
-}
+import { rowsOf } from '../panels/controls'
+import { inspectStructure, type Inspection } from '../panels/inspection-view'
+import type { PanelDefinition } from '../panels/definition'
+
 export function FeatureIcon({ kind }: { kind: Feature['kind'] }) {
   return (
     <svg
@@ -41,64 +39,155 @@ export function FeatureIcon({ kind }: { kind: Feature['kind'] }) {
   )
 }
 
+function useInspection(editor: Editor, def: PanelDefinition, feature?: Feature) {
+  const world = editor.game.world
+  const view = useMemo(
+    () => (feature?.id ? inspectStructure(def, feature, world) : undefined),
+    [def, feature, world],
+  )
+  useLayoutEffect(() => () => view?.dispose(), [view])
+  return view
+}
+
+type Field = Inspection['rows'][number]
+
+function commitField(editor: Editor, id: string, view?: Inspection) {
+  const draft = editor.drafts.get(id)
+  if (!draft || editor.busy || !draft.text.trim()) return
+  // Selection may have moved since focus. Commit only against the original binding and revision.
+  const row = view?.rows.find((r) => r.property === draft.field.property)
+  if (view && row && draft.field.id === view.title) {
+    try {
+      if (view.change(row.node, Number(draft.text)) !== draft.field.property) return
+    } catch (error) {
+      editor.report(error)
+      return
+    }
+  }
+  void editor.commit(id)
+}
+
 function FieldInput({
   editor,
   id,
-  feature,
-  property,
+  view,
+  row,
 }: {
   editor: Editor
   id: string
-  feature: Feature
-  property: Property
+  view: Inspection
+  row: Field
 }) {
-  const [label, unit, range] = fields[property]
+  const { label, property, node } = row
+  const { min, max, step, value } = node.props
   const draft = editor.drafts.get(id)
-  const here = draft?.field.property === property && draft.field.id === feature.id
+  const here = draft?.field.property === property && draft?.field.id === view.title
   const binding = useRef<ReturnType<typeof beginField>>(undefined)
-  // A shortcut may finish the draft while the field keeps keyboard focus.
-  // A live draft still owns its original id and revision.
   useLayoutEffect(() => {
     if (!draft) binding.current = undefined
   }, [draft])
-  const value = Object.getOwnPropertyDescriptor(feature, property)!.value as number
+  if (!property) return <output aria-label={label}>{String(node.props.text)}</output>
   return (
-    <label className={'field' + (here ? ' dirty' : '')}>
-      <span>{label}</span>
-      <span className="numeric">
-        <input
-          aria-label={label}
-          type="number"
-          required
-          min={range.min}
-          max={range.max}
-          step={range.whole ? 1 : 'any'}
-          value={here ? draft.text : value}
-          readOnly={editor.motions.has(id) || (!!draft && !here)}
-          onFocus={(e) => {
-            binding.current = beginField(editor.game, feature.id!, property)
-            e.target.select()
-          }}
-          onChange={(e) => editor.input(id, property, e.target.value, binding.current)}
-          onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              if (!e.currentTarget.reportValidity() || !here) return
-              e.currentTarget.blur()
-              void editor.commit(id)
-            }
-            if (e.key === 'Escape') {
-              e.preventDefault()
-              e.stopPropagation()
-              editor.discard(id)
-              e.currentTarget.blur()
-            }
-          }}
-        />
-        <span>{unit}</span>
-      </span>
-    </label>
+    <input
+      aria-label={label}
+      type="number"
+      required
+      min={Number(min)}
+      max={Number(max)}
+      step={typeof step === 'number' ? step : 'any'}
+      value={here ? draft.text : Number(value)}
+      readOnly={editor.motions.has(id) || (!!draft && !here)}
+      onFocus={(e) => {
+        binding.current = beginField(editor.game, view.title, property)
+        e.target.select()
+      }}
+      onChange={(e) => editor.input(id, property, e.target.value, binding.current)}
+      onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing) return
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          if (!e.currentTarget.reportValidity() || !here) return
+          e.currentTarget.blur()
+          commitField(editor, id, view)
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          e.stopPropagation()
+          editor.discard(id)
+          e.currentTarget.blur()
+        }
+      }}
+    />
+  )
+}
+
+function InspectionFields({
+  editor,
+  id,
+  view,
+  highlight,
+}: {
+  editor: Editor
+  id?: string
+  view: Inspection
+  highlight?: string
+}) {
+  const draft = id ? editor.drafts.get(id) : undefined
+  return (
+    <div className="field-list">
+      {view.rows.map((row) => {
+        const dirty = draft && draft.field.property === row.property && draft.field.id === view.title
+        return (
+          <label
+            className={'field' + (dirty ? ' dirty' : '')}
+            key={row.node.key}
+            data-control={row.node.source.part}
+            data-highlight={row.node.source.part === highlight || undefined}
+          >
+            <span>{row.label}</span>
+            <span className="numeric">
+              {id ? (
+                <FieldInput {...{ editor, id, view, row }} />
+              ) : (
+                <output>{String(row.node.props.value ?? row.node.props.text)}</output>
+              )}
+              <span>{row.unit}</span>
+            </span>
+          </label>
+        )
+      })}
+    </div>
+  )
+}
+
+export function InspectorPreview({
+  editor,
+  def,
+  highlight,
+}: {
+  editor: Editor
+  def: PanelDefinition
+  highlight?: string
+}) {
+  const selected = rowsOf(def).rows.find((r) => r.item.id === highlight)?.item.binding
+  const target = editor.currentFeature()
+  const candidates = editor.game.world.architecture.features.filter(
+    (f) => f.id && (selected?.source !== 'feature' || Object.hasOwn(f, selected.field!)),
+  )
+  const feature = candidates.find((f) => f.id === target) ?? candidates[0]
+  const view = useInspection(editor, def, feature)
+  return view ? (
+    <div className="inspector-body">
+      <div className="feature-heading">
+        <div>
+          <strong>{view.title}</strong>
+          <small>{view.category}</small>
+        </div>
+      </div>
+      <InspectionFields {...{ editor, view, highlight }} />
+    </div>
+  ) : (
+    <small>대상 없음</small>
   )
 }
 
@@ -112,74 +201,76 @@ export function Inspector({
   focus: (feature: Feature) => void
 }) {
   const target = editor.target(id)
-  const feature = editor.game.world.architecture.features.find((f) => f.id === target)
+  const feature = editor.game.world.architecture.features.find((f) => f.id && f.id === target)
+  const view = useInspection(editor, editor.definition(id), feature)
   const draft = editor.drafts.get(id)
-  const xyz = feature && origin(feature)
   const motion = editor.motions.get(id)
+  const active = view?.rows.find((r) => r.property === draft?.field.property)
   return (
     <div className="inspector-body">
       {motion && <PositionForm editor={editor} id={id} draft={motion} />}
       {draft && (
         <div className="pending" role="status">
-          <PencilLine aria-hidden />
           <span>
-            <b>{draft.field.id}</b> · {fields[draft.field.property][0]} {draft.text} {draft.field.unit}
+            <b>{draft.field.id}</b> · {active?.label ?? fields[draft.field.property][0]} {draft.text}{' '}
+            {draft.field.unit}
           </span>
           <Button
             label="초안 적용"
             icon={Check}
             disabled={editor.busy || !draft.text.trim()}
-            onClick={() => void editor.commit(id)}
+            onClick={() => commitField(editor, id, view)}
           />
           <Button label="초안 취소" icon={X} onClick={() => editor.discard(id)} />
         </div>
       )}
-      {feature && xyz ? (
+      {feature && view ? (
         <>
           <div className="feature-heading">
-            <FeatureIcon kind={feature.kind} />
             <div>
-              <strong title={feature.id}>{feature.id}</strong>
-              <small>
-                {labels[feature.kind]} · {feature.kind}
-              </small>
+              <strong title={view.title}>{view.title}</strong>
+              <small>{view.category}</small>
             </div>
             {!motion && (
               <Button
-                label="위치 편집"
+                label={String(view.move.props.name)}
                 icon={Move3D}
                 disabled={!!draft || editor.busy}
-                onClick={() => editor.beginMotion(id)}
+                onClick={() => {
+                  if (view.activate(view.move) === 'move') editor.beginMotion(id)
+                }}
               />
             )}
-            <Button label="대상 확대" icon={Focus} onClick={() => focus(feature)} />
+            <Button
+              label={String(view.focus.props.name)}
+              icon={Focus}
+              onClick={() => {
+                if (view.activate(view.focus) === 'focus') focus(feature)
+              }}
+            />
           </div>
-          <div className="field-list" key={feature.id}>
-            {fieldSets[feature.kind].map((property) => (
-              <FieldInput key={property} {...{ editor, id, feature, property }} />
-            ))}
-          </div>
-          <div className="origin">
-            <span>
-              {feature.kind === 'viaduct' ? '시작점' : '위치'} <small>m</small>
-            </span>
-            <div>
-              {xyz.map((value, i) => (
-                <span key={i}>
-                  <b>{'XYZ'[i]}</b> {value}
-                </span>
-              ))}
+          <InspectionFields key={feature.id} {...{ editor, id, view }} />
+          {!motion && (
+            <div className="origin">
+              <span>
+                {feature.kind === 'viaduct' ? '시작점' : '위치'} <small>m</small>
+              </span>
+              <div>
+                {origin(feature).map((value, i) => (
+                  <span key={i}>
+                    <b>{'XYZ'[i]}</b> {value}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </>
       ) : (
         <div className="empty">
           <strong>{target ? target + ' · 대상 없음' : '선택한 대상이 없습니다.'}</strong>
-          <p>{target ? 'architecture.features.' + target : '뷰포트에서 구조물을 선택하세요.'}</p>
           {target && (
             <Button
               label="삭제 취소"
-              text="게임 실행 취소"
               icon={RotateCcw}
               disabled={!editor.history.peek('undo')}
               onClick={() => void editor.travelGame('undo')}

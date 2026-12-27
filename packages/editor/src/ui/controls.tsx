@@ -1,11 +1,16 @@
 import { useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 import { X, type LucideIcon } from 'lucide-react'
 
-type ButtonProps = ComponentProps<'button'> & { icon: LucideIcon; label: string; text?: string }
-export function Button({ icon: Icon, label, text, className = '', ...attrs }: ButtonProps) {
+type ButtonProps = ComponentProps<'button'> & {
+  icon: LucideIcon
+  label: string
+  text?: string
+  textOnly?: boolean
+}
+export function Button({ icon: Icon, label, text, textOnly, className = '', ...attrs }: ButtonProps) {
   return (
     <button type="button" aria-label={label} title={label} className={'button ' + className} {...attrs}>
-      <Icon aria-hidden />
+      {!(textOnly && text) && <Icon aria-hidden />}
       {text && <span>{text}</span>}
     </button>
   )

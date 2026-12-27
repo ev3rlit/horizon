@@ -16,13 +16,12 @@ import {
   Network,
   Palette,
   PanelsTopLeft,
-  Plus,
   type LucideIcon,
 } from 'lucide-react'
 import { PanelComposer } from './PanelComposer'
 import { ContextPanel } from './ContextPanel'
 import { PlanReview } from './PlanReview'
-import type { PanelDefinition } from '../panels/definition'
+import { featurePort, type PanelDefinition } from '../panels/definition'
 import { nameOf } from '../panels/recipes'
 import { replaceMember } from '../panels/sheets'
 import { savePackage } from '../model/package'
@@ -180,33 +179,32 @@ export function AddTool({
         <Button
           label="새 패널 만들기"
           className="new-panel"
+          textOnly
           icon={PencilLine}
           text="새 패널 만들기"
           onClick={() => compose(null)}
         />
         {saved && (
           <small role="status">
-            {saved.title} v{saved.version} 저장됨 · 아래에서 추가하세요.
+            {saved.title} v{saved.version} 저장됨
           </small>
         )}
         <div>
           {filtered.map((def) => {
             const { id: kind, title, renderer, version } = def
-            const Icon = icons[renderer] ?? PanelsTopLeft
+            const versioned = renderer === 'controls' && kind !== 'inspector'
             return (
               <section className="tool-choice" key={kind + '@' + version}>
                 <button
                   className="row"
                   type="button"
-                  aria-label={title + (renderer === 'controls' ? ' v' + version : '') + ' 추가'}
+                  aria-label={title + (versioned ? ' v' + version : '') + ' 추가'}
                   onClick={() => add(kind, tab, version)}
                 >
-                  <Icon />
                   <span>
                     {title}
-                    {renderer === 'controls' ? ' · v' + version : ''}
+                    {versioned ? ' · v' + version : ''}
                   </span>
-                  <Plus />
                 </button>
                 {renderer === 'controls' && (
                   <Button
@@ -249,7 +247,8 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
   const kind = editor.kind(id)
   const definition = editor.definition(id)
   const Head = icons[definition.renderer] ?? PanelsTopLeft
-  const Panel = panels[definition.renderer]
+  const inspector = definition.presentation === 'inspector'
+  const Panel = panels[inspector ? 'inspector' : definition.renderer]
   const custom = editor.projectTools?.resolve(definition)
   const projectProps = {
     id,
@@ -280,7 +279,10 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
   }, [editor, id, kind])
   const view = tool.kind === 'viewport'
   const pinned = !view && tool.target.kind === 'feature'
-  const owner = kind === 'inspector' ? pageFor(editor, id) : undefined
+  const bound =
+    inspector &&
+    !!editor.notes.bindings?.some((w) => w.to.tool === id && w.to.port === featurePort(definition))
+  const owner = inspector && !bound ? pageFor(editor, id) : undefined
   const firstView = owner
     ? scopeOf(editor, owner.id).objects.find(
         (t) => t.kind === 'viewport' && editor.kind(t.id) === 'viewport',
@@ -305,6 +307,7 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
     <section
       ref={root}
       data-kind={kind}
+      data-inspector={inspector || undefined}
       data-version={definition.version}
       onFocusCapture={(event) => {
         const field = event.target.getAttribute('aria-label')
@@ -321,16 +324,20 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
           onDoubleClick={maximize}
           title="드래그로 이동 · Shift 드래그로 도킹 · 두 번 클릭으로 확대"
         >
-          <GripVertical />
-          <Head />
+          {!inspector && (
+            <>
+              <GripVertical />
+              <Head />
+            </>
+          )}
           <strong>{definition.title}</strong>
         </div>
         {custom?.actions && <custom.actions {...projectProps} />}
-        {kind === 'inspector' && (
+        {inspector && (
           <Button
             className="binding"
             icon={pinned ? Pin : Crosshair}
-            text={pinned ? '고정' : '선택 추적'}
+            aria-pressed={pinned}
             label={pinned ? '고정 해제' : '현재 대상 고정'}
             disabled={!scope || !target}
             onClick={pin}
@@ -390,10 +397,11 @@ export function ToolMenu({
     close()
   }
   const kind = editor.kind(id)
-  const size = editor.definition(id).size
+  const { size, presentation } = editor.definition(id)
+  const inspector = presentation === 'inspector'
   return (
     <Modal title={toolTitle(tool, editor) + ' · ' + id} close={close}>
-      <div className="modal-content">
+      <div className="modal-content" data-inspector={inspector || undefined}>
         {others.length > 0 && (
           <>
             <label className="menu-field">
@@ -411,6 +419,7 @@ export function ToolMenu({
                 const text = dockNames[s]
                 return (
                   <Button
+                    textOnly={inspector}
                     key={s}
                     className={'dock-' + s}
                     label={text + '에 도킹'}
@@ -422,6 +431,7 @@ export function ToolMenu({
               })}
             </div>
             <Button
+              textOnly={inspector}
               label="캔버스로 분리"
               text="캔버스로 분리"
               icon={ArrowUpFromLine}
@@ -434,6 +444,7 @@ export function ToolMenu({
         )}
         {!('ref' in page.layout) && (
           <Button
+            textOnly={inspector}
             label="도구 탭으로 분리"
             text={'도구 탭으로 분리' + (detach.binding ? ' · ' + detach.binding : '')}
             icon={PanelsTopLeft}
@@ -441,6 +452,7 @@ export function ToolMenu({
           />
         )}
         <Button
+          textOnly={inspector}
           label="새 탭으로 복제"
           text={'새 탭으로 복제' + (detach.binding ? ' · ' + detach.binding : '')}
           icon={Copy}
@@ -463,6 +475,7 @@ export function ToolMenu({
               </select>
             </label>
             <Button
+              textOnly={inspector}
               label="선택한 탭에 넣기"
               text={'선택한 탭에 넣기' + (transfer.binding ? ' · ' + transfer.binding : '')}
               icon={PanelLeft}
@@ -471,6 +484,7 @@ export function ToolMenu({
           </>
         )}
         <Button
+          textOnly={inspector}
           label="도구 복제"
           text="도구 복제"
           icon={Copy}
@@ -489,8 +503,9 @@ export function ToolMenu({
               </option>
             ))}
           </select>
-          <small>같은 자리에 새 패널을 엽니다. 이 패널의 설정과 선택 연결은 초기화됩니다.</small>
+          <small>교체하면 설정과 선택 연결이 초기화됩니다.</small>
           <Button
+            textOnly={inspector}
             icon={PanelsTopLeft}
             label="패널 교체 적용"
             text="교체"
@@ -507,6 +522,7 @@ export function ToolMenu({
           />
         </details>
         <Button
+          textOnly={inspector}
           label="도구 닫기"
           text="도구 닫기"
           icon={X}
@@ -520,6 +536,7 @@ export function ToolMenu({
           target &&
           editor.game.world.architecture.features.some((f) => f.id === target) && (
             <Button
+              textOnly={inspector}
               label={confirm ? '삭제 확정' : '구조물 삭제'}
               className="danger"
               icon={Trash2}
