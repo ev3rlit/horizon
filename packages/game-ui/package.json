@@ -12,6 +12,7 @@
     "./react-dom": "./dist/react-dom.js",
     "./canvas": "./dist/canvas-v3.js",
     "./gpu": "./dist/gpu.js",
+    "./preview": "./dist/preview.js",
     "./portable": "./dist/portable.js",
     "./virtual": "./dist/virtual.js"
   },

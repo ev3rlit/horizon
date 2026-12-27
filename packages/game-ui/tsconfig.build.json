@@ -14,6 +14,7 @@
     "allowImportingTsExtensions": false
   },
   "include": [
+    "src/preview.ts",
     "src/portable.ts",
     "src/virtual.ts",
     "src/canvas-v3.ts",
