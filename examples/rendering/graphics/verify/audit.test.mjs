@@ -107,3 +107,32 @@ test('a probe cannot change its reference together with its measured value', () 
   record.edge.actual[4][0] = record.edge.expected[4][0] = 42
   assert.throws(() => qualify(probes, probes.input), /cell edge/)
 })
+
+test('an accepted 1080p TAA comparison still has locally worse disocclusions', () => {
+  const { frames } = open('masks/1080')
+  const [reference, before, after] = ['native-baseline', 'taa-baseline', 'taa-boundedTaa'].map(
+    (name) => open('webgpu-1080-' + name).capture.data.pixels,
+  )
+  const changes = frames.flatMap(({ seq, reveals }, i) =>
+    reveals.map(([pixel, previous, age], j) => {
+      const [r, a, b] = [reference, before, after].map((rows) => rows[i].values.reveals[j])
+      const original = Math.abs(a - r)
+      const candidate = Math.abs(b - r)
+      return { seq, pixel, previous, age, original, candidate, delta: candidate - original }
+    }),
+  )
+  const tally = [-1, 0, 1].map((sign) => changes.filter((s) => Math.sign(s.delta) === sign).length)
+  assert.deepEqual(tally, [2723, 9944, 2063])
+  changes.sort((a, b) => a.delta - b.delta)
+  const locate = (s) => [
+    s.seq,
+    s.pixel % 1920,
+    Math.floor(s.pixel / 1920),
+    s.previous,
+    s.age,
+    +s.original.toFixed(4),
+    +s.candidate.toFixed(4),
+  ]
+  assert.deepEqual(locate(changes[0]), [124, 1000, 624, 'sphere0', 0, 1755.7668, 7.7112])
+  assert.deepEqual(locate(changes.at(-1)), [195, 1065, 624, 'post10', 0, 378.1732, 608.9996])
+})
