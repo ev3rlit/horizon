@@ -1,0 +1,95 @@
+{
+  "api": "webgl2",
+  "browser": "159.0.8154.113",
+  "width": 1392,
+  "height": 600,
+  "frameRange": [
+    0,
+    2880
+  ],
+  "samples": 1,
+  "amend": false,
+  "key": "e8ac1f0dd87cb689f2ebe87e5350ea438188083b6e8d76f893658bf64ea2fe97",
+  "profiles": {
+    "amend": false,
+    "profile": "display-reinhard-rgb8",
+    "pcm": "stereo-frame-index"
+  },
+  "sessions": 4,
+  "warmups": [
+    {
+      "phase": "interrupt",
+      "checkpoint": 0,
+      "first": 0
+    },
+    {
+      "phase": "resume",
+      "checkpoint": 2592,
+      "first": 2592
+    },
+    {
+      "phase": "control",
+      "checkpoint": 0,
+      "first": 0
+    }
+  ],
+  "resumed": {
+    "interruption": 2592,
+    "reused": 2592,
+    "written": 288,
+    "samplesPerChannel": 5760000
+  },
+  "comparison": {
+    "exact": 2880,
+    "spatial": {
+      "mean": 0,
+      "p99": 0,
+      "count": 7216128000
+    },
+    "temporal": {
+      "mean": 0,
+      "p99": 0,
+      "count": 7213622400
+    },
+    "audio": "a6cf4a5b5154b3555182402667782ce15a361b33f5b545bd8fcd79e3814d61ba",
+    "streams": [
+      "d39d11d46332bd5a9aca04721adb08c71e8defa70415b057dee915ff346ffa80",
+      "d39d11d46332bd5a9aca04721adb08c71e8defa70415b057dee915ff346ffa80"
+    ],
+    "frames": [
+      {
+        "frame": 0,
+        "restarted": "9d19c88af2d13ba721ecf6ad912b179c0da645c932402162a4344140a30fdf7e",
+        "reference": "9d19c88af2d13ba721ecf6ad912b179c0da645c932402162a4344140a30fdf7e"
+      },
+      {
+        "frame": 2591,
+        "restarted": "364c555727b1f270eec15c5303168546f583214294328d52879d724157424de0",
+        "reference": "364c555727b1f270eec15c5303168546f583214294328d52879d724157424de0"
+      },
+      {
+        "frame": 2592,
+        "restarted": "f3b6cfe8f0d6b36e58a58f3227a5b66f837307df072823a6f83d2474ad062aa3",
+        "reference": "f3b6cfe8f0d6b36e58a58f3227a5b66f837307df072823a6f83d2474ad062aa3"
+      },
+      {
+        "frame": 2593,
+        "restarted": "6b386e7a101a1c935b4e155806fea4c94a357cc99ead0ed376ad8d3397925cb6",
+        "reference": "6b386e7a101a1c935b4e155806fea4c94a357cc99ead0ed376ad8d3397925cb6"
+      },
+      {
+        "frame": 2879,
+        "restarted": "ac88133fe7911cf4237b4b33a3bd77eef5ed297f5dcab601078e24f22bad38c7",
+        "reference": "ac88133fe7911cf4237b4b33a3bd77eef5ed297f5dcab601078e24f22bad38c7"
+      }
+    ]
+  },
+  "probe": {
+    "frame": 2592,
+    "samples": 1,
+    "take7": "e618cbc5a832dd26112028cb6b66984b82d3bfd0078764dc711ff989c7e416e9",
+    "stage1": "c9140c3b1447c11a2deeaf02442a74abe5d243b6f7bc732f7e729e0b658b5ee7",
+    "distinctPixels": 432385
+  },
+  "elapsedMs": 1134812.123375
+}

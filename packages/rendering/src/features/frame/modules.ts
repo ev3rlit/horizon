@@ -38,16 +38,23 @@ export const frameModules: readonly Module[] = [
     code: wgsl`
       /** Distance along the view direction, m. A depth of 0 lies about 1e9 near planes away. */
       fn frame_distance(depth: f32) -> f32 {
+        if (view.projection[3][3] == 1.0) {
+          return (view.projection[3][2] - depth) / view.projection[2][2];
+        }
         return view.near / max(depth, 1e-9);
       }
       /** Unit direction from the camera through a point of the screen. */
       fn frame_ray(uv: vec2f) -> vec3f {
+        if (view.projection[3][3] == 1.0) { return view.forward; }
         // The near plane has depth 1, and the camera is at the origin.
         let p = view.inverseViewProjection * vec4f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 1.0, 1.0);
         return normalize(p.xyz);
       }
       /** World position relative to the camera, m. */
       fn frame_position(uv: vec2f, depth: f32) -> vec3f {
+        if (view.projection[3][3] == 1.0) {
+          return (view.inverseViewProjection * vec4f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, depth, 1.0)).xyz;
+        }
         let ray = frame_ray(uv);
         return ray * (frame_distance(depth) / dot(ray, view.forward));
       }

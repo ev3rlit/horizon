@@ -1,0 +1,12 @@
+Checking tsconfig.core.json
+passed tsconfig.core.json
+Checking packages/cinematic
+passed packages/cinematic
+Checking packages/cinematic/tsconfig.tests.json
+passed packages/cinematic/tsconfig.tests.json
+Checking packages/cli
+passed packages/cli
+Checking packages/editor
+passed packages/editor
+Checking packages/rendering
+passed packages/rendering

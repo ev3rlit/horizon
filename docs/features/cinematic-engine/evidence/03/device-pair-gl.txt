@@ -1,0 +1,2 @@
+webgl2 [{"frame":1081,"soloHash":"8af6e3b6991ce0f6f50d398704eb727297ff96d6dfdf96ddab6aafd9c02ddc94","first":22609,"changed":206,"mean":0.017859195402298852,"p99":0,"max":36},{"frame":1344,"soloHash":"62118bf70257dc87678941ca2508cb89d03e49b42d1a35a0d2020ca74a3a4948","first":37230,"changed":21,"mean":0.0003017241379310345,"p99":0,"max":1}]
+webgl2 2881 14 [ 'scene', undefined, 'player' ]

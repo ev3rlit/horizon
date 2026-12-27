@@ -1,0 +1,56 @@
+webgpu [ 318.06999999284744, 333.3949999958277 ] {
+  elapsedMs: 5013.54999999702,
+  code: 'cine.missing',
+  submissions: 0,
+  files: [],
+  metadata: [ 'job.sha256' ]
+} [
+  {
+    id: 'arch',
+    input: '10091e8fc5b77c3e45cbcb7a6ebc5c3c0d3babb3c46e8d9f4598d37ab365b561',
+    receipts: [ [Object], [Object] ],
+    hashes: [
+      'cfa48d1b3634b291f9202f559a6de44425d078cd2036f40752dbff29cef31a9f',
+      'cfa48d1b3634b291f9202f559a6de44425d078cd2036f40752dbff29cef31a9f'
+    ],
+    equalBytes: 69600
+  },
+  {
+    id: 'bank',
+    input: '54e80e08a26f9608b1b46fb7a1fd92b2f83c1c8b58041bdd1abbfccfff3d08f3',
+    receipts: [ [Object], [Object] ],
+    hashes: [
+      '26935ece29d9532275be8bec810a55ab28ac771d705ab4818735f30efa904818',
+      '26935ece29d9532275be8bec810a55ab28ac771d705ab4818735f30efa904818'
+    ],
+    equalBytes: 69600
+  }
+]
+webgl2 [ 316.7849999964237, 358.51500000059605 ] {
+  elapsedMs: 5014.560000002384,
+  code: 'cine.missing',
+  submissions: 0,
+  files: [],
+  metadata: [ 'job.sha256' ]
+} [
+  {
+    id: 'arch',
+    input: '10091e8fc5b77c3e45cbcb7a6ebc5c3c0d3babb3c46e8d9f4598d37ab365b561',
+    receipts: [ [Object], [Object] ],
+    hashes: [
+      'cfa48d1b3634b291f9202f559a6de44425d078cd2036f40752dbff29cef31a9f',
+      'cfa48d1b3634b291f9202f559a6de44425d078cd2036f40752dbff29cef31a9f'
+    ],
+    equalBytes: 69600
+  },
+  {
+    id: 'bank',
+    input: '54e80e08a26f9608b1b46fb7a1fd92b2f83c1c8b58041bdd1abbfccfff3d08f3',
+    receipts: [ [Object], [Object] ],
+    hashes: [
+      '26935ece29d9532275be8bec810a55ab28ac771d705ab4818735f30efa904818',
+      '26935ece29d9532275be8bec810a55ab28ac771d705ab4818735f30efa904818'
+    ],
+    equalBytes: 69600
+  }
+]

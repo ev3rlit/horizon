@@ -1,0 +1,17 @@
+✔ C1 · fixed lens, dolly, zoom and constant subject size at 1080 lines (3.086916ms)
+✔ W1 · selection is a query, focus changes the running cells (33.887333ms)
+✔ S1 · absolute frame conversion and an independently counted audio clock (4.397208ms)
+✔ S2 · sampling has no cursor, directed crossings and split seams preserve identity (1.6765ms)
+✔ D1 · Passage passes a cut flag to a recording view, tested separately from history policy (1709.171458ms)
+ℹ {"at":45,"observedCut":true,"declared":"cameraCut","history":"reset"}
+ℹ {"at":108,"observedCut":true,"declared":"continuous","history":"keep"}
+ℹ {"at":120,"observedCut":false,"declared":"handoff","history":"keep"}
+✔ E1 · the draft edit in the document matches the actual shot and audio boundaries (7.394792ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2928.491292

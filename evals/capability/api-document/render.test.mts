@@ -55,7 +55,15 @@ test('T2 recompiles each input, detects ignored inputs, missing hosts and state 
     let count = 0
     const leaking = await gradeScene((o) => {
       const scene = build(o)
-      return { ...scene, camera: { ...scene.camera, fov: scene.camera.fov + ++count / 100 } }
+      const { camera } = scene
+      const change = ++count / 100
+      return {
+        ...scene,
+        camera:
+          camera.projection === 'orthographic'
+            ? { ...camera, height: camera.height + change }
+            : { ...camera, fov: camera.fov + change },
+      }
     })
     assert.match(leaking.join(' '), /repeat changed/)
   } finally {

@@ -1,0 +1,12 @@
+✔ 04 reader · CPU and GPU union, interval identity and nearest rank without trimming (140.320833ms)
+✔ 04 reader · missing evidence is distinct from a measured miss (2.263917ms)
+✔ 04 reader · 40-run order, per-API median, byte maximum, ratios, guard and cumulative limits (26.960542ms)
+✔ 04 handoff · detached logs, exclusive CLI output and cross-checked raw file fingerprint (291.273083ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 551.668959

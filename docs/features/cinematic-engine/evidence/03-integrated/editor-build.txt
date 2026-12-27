@@ -1,0 +1,115 @@
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 3367 modules transformed.
+rendering chunks...
+computing gzip size...
+packages/editor/dist/assets/mark-zM2bbJM0.svg                                   0.15 kB │ gzip:     0.15 kB
+packages/editor/dist/index.html                                                 0.82 kB │ gzip:     0.49 kB
+packages/editor/dist/assets/micro.worker-DZ7VS5Pi.js                            3.95 kB
+packages/editor/dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2        10.25 kB
+packages/editor/dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2         11.23 kB
+packages/editor/dist/assets/ibm-plex-mono-latin-400-normal-VQZwGNOI.woff       13.11 kB
+packages/editor/dist/assets/ibm-plex-mono-latin-400-normal-B6RhGwqP.woff2      14.64 kB
+packages/editor/dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2          18.74 kB
+packages/editor/dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2             18.99 kB
+packages/editor/dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2      25.96 kB
+packages/editor/dist/assets/bank-normal-2-i9hE3v5x.jpg                         32.85 kB
+packages/editor/dist/assets/terrain.worker-BZQGNclm.js                         47.07 kB
+packages/editor/dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2             48.25 kB
+packages/editor/dist/assets/bank-color-2-DNnBcNS3.jpg                          55.50 kB
+packages/editor/dist/assets/bank-properties-0-BZF0DcZx.jpg                     66.45 kB
+packages/editor/dist/assets/gravel-diff-Bgro7oq9.jpg                           82.42 kB
+packages/editor/dist/assets/bank-color-1-C6jFUXQc.jpg                          82.46 kB
+packages/editor/dist/assets/bank-properties-2-Adoy77jz.jpg                     82.62 kB
+packages/editor/dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2         85.06 kB
+packages/editor/dist/assets/bank-color-0-BMy_K3Gs.jpg                         110.06 kB
+packages/editor/dist/assets/bank-properties-3-C0cvgNgT.jpg                    142.49 kB
+packages/editor/dist/assets/crag-patina-B5G5DUxl.jpg                          158.42 kB
+packages/editor/dist/assets/bank-color-3-Cs4wZNFD.jpg                         170.77 kB
+packages/editor/dist/assets/bank-normal-3-DO44HH8A.jpg                        176.29 kB
+packages/editor/dist/assets/lichen-COsY1GJw.jpg                               179.93 kB
+packages/editor/dist/assets/crag-relief-GPRSh11b.jpg                          205.86 kB
+packages/editor/dist/assets/stone-BHBVK8R3.jpg                                217.67 kB
+packages/editor/dist/assets/bank-properties-1-X8ABoVlr.jpg                    231.48 kB
+packages/editor/dist/assets/bank-normal-0-BuVIYWxk.jpg                        237.01 kB
+packages/editor/dist/assets/shoots-Pms6Fwdq.jpg                               292.98 kB
+packages/editor/dist/assets/lava-C5nc8gBs.jpg                                 316.00 kB
+packages/editor/dist/assets/coastal_cliff_04-arm-CQi05WCJ.jpg                 318.46 kB
+packages/editor/dist/assets/shingle-DU-u3fqY.jpg                              327.68 kB
+packages/editor/dist/assets/stokksnes.r16-DN0I1zBv.js                         334.20 kB
+packages/editor/dist/assets/river.worker-Dy8jFiQa.js                          359.24 kB
+packages/editor/dist/assets/moss-BT3xBhKO.jpg                                 359.50 kB
+packages/editor/dist/assets/bank-normal-1-CWJnzmdn.jpg                        374.21 kB
+packages/editor/dist/assets/gravel-nor_gl-Cy8vB7Fq.jpg                        376.76 kB
+packages/editor/dist/assets/generator.worker-Bg7BCKQF.js                      414.44 kB
+packages/editor/dist/assets/coast_land_rocks_02-arm-CTee2-kc.jpg              414.93 kB
+packages/editor/dist/assets/lichen-DVNU4gVf.jpg                               445.99 kB
+packages/editor/dist/assets/coastal_cliff_04-base-DnXBbHIr.png                464.83 kB
+packages/editor/dist/assets/sand-FXzW9QR0.jpg                                 479.01 kB
+packages/editor/dist/assets/coast_land_rocks_02-base-CXbGK4tk.png             500.71 kB
+packages/editor/dist/assets/stone-DiyyskJe.jpg                                533.01 kB
+packages/editor/dist/assets/sand-BCBTgx8U.jpg                                 540.28 kB
+packages/editor/dist/assets/hummocks-z617yYeG.png                             560.32 kB
+packages/editor/dist/assets/crags.vg-BsTQ7GRJ.bin                             566.16 kB
+packages/editor/dist/assets/gravel-surface-CPU4O-SU.png                       611.01 kB
+packages/editor/dist/assets/stokksnes.r16-DGJs_uE_.js                         616.00 kB
+packages/editor/dist/assets/heath-Bj0VL_zK.png                                689.63 kB
+packages/editor/dist/assets/krossa.r16-Dr0U0uZb.js                            719.18 kB
+packages/editor/dist/assets/shingle-BwN75nlu.jpg                              736.66 kB
+packages/editor/dist/assets/landmannalaugar.r16-DM_HJeLx.js                   909.66 kB
+packages/editor/dist/assets/romsdalen.r16-B--rLhyy.js                         912.85 kB
+packages/editor/dist/assets/namib.r16-CfLLFVZp.js                             926.96 kB
+packages/editor/dist/assets/shoots-iqZ5NLCK.jpg                               985.87 kB
+packages/editor/dist/assets/jungfrau.r16-CfXz8fly.js                        1,022.37 kB
+packages/editor/dist/assets/matterhorn.r16-FlQQuCVl.js                      1,040.33 kB
+packages/editor/dist/assets/clay-Cf_vqKbN.jpg                               1,109.73 kB
+packages/editor/dist/assets/hummocks-CQ6e8-qX.jpg                           1,142.80 kB
+packages/editor/dist/assets/lava-Dx16XvIG.jpg                               1,279.59 kB
+packages/editor/dist/assets/moss-C2gTUEfT.jpg                               1,488.16 kB
+packages/editor/dist/assets/color-Br2mv1HS.jpg                              1,745.21 kB
+packages/editor/dist/assets/crags-CkK8DqTN.avg                              1,752.72 kB
+packages/editor/dist/assets/crag-patina-1f6pJn4d.jpg                        1,871.63 kB
+packages/editor/dist/assets/properties-DQEx4NFd.jpg                         1,872.09 kB
+packages/editor/dist/assets/surface-CnNaxAy5.png                            2,037.81 kB
+packages/editor/dist/assets/namib.r16-BNsXaiM7.js                           2,110.21 kB
+packages/editor/dist/assets/landmannalaugar.r16-CdAEIZzn.js                 2,148.21 kB
+packages/editor/dist/assets/coastal_cliff_04-detail.r8-yhvy6YBc.bin         2,177.71 kB
+packages/editor/dist/assets/krossa.r16-DA5dq0NV.js                          2,320.66 kB
+packages/editor/dist/assets/coast_land_rocks_02-detail.r8-nx3WUyFR.bin      2,350.81 kB
+packages/editor/dist/assets/coastal_cliff_04-color-BhaVUyu7.jpg             2,438.47 kB
+packages/editor/dist/assets/coast_land_rocks_02-surface.rgba-BVobz7wY.bin   2,487.24 kB
+packages/editor/dist/assets/coastal_cliff_04-surface.rgba-BTc1U5RT.bin      2,493.16 kB
+packages/editor/dist/assets/normal-B_irxu9_.jpg                             2,942.35 kB
+packages/editor/dist/assets/coast_land_rocks_02-normal-DV0vLqKb.jpg         3,104.76 kB
+packages/editor/dist/assets/coastal_cliff_04-normal-ClO09Gyq.jpg            3,149.73 kB
+packages/editor/dist/assets/coast_land_rocks_02-color-DzNRlvAY.jpg          3,322.95 kB
+packages/editor/dist/assets/heath-Bybsncxj.jpg                              5,370.12 kB
+packages/editor/dist/assets/diff-B7zMio9z.jpg                               5,424.38 kB
+packages/editor/dist/assets/romsdalen.r16-CJLLje6g.js                       8,992.17 kB
+packages/editor/dist/assets/jungfrau.r16-VG9pC1bf.js                        9,816.34 kB
+packages/editor/dist/assets/crag-relief-C1prUuR3.jpg                        9,930.47 kB
+packages/editor/dist/assets/matterhorn.r16-D-LuAYkZ.js                     10,137.58 kB
+packages/editor/dist/assets/romsdalen--WIj6brr.jpg                         10,242.60 kB
+packages/editor/dist/assets/nor_gl-B_SXksMK.jpg                            12,234.43 kB
+packages/editor/dist/assets/jungfrau-BDsQxP-V.jpg                          12,982.15 kB
+packages/editor/dist/assets/coast_land_rocks_02-DKR37Efp.avg               32,895.83 kB
+packages/editor/dist/assets/coastal_cliff_04-DMFFlmG-.avg                  39,313.78 kB
+packages/editor/dist/assets/cinematic-5Dmr7bV3.css                              1.56 kB │ gzip:     0.69 kB
+packages/editor/dist/assets/session-CEwSGICs.css                                9.13 kB │ gzip:     2.65 kB
+packages/editor/dist/assets/live-world-BLd3us_v.css                            11.57 kB │ gzip:     3.11 kB
+packages/editor/dist/assets/index-CmI5lVkm.css                                 64.31 kB │ gzip:    14.56 kB
+packages/editor/dist/assets/VisibilityBufferDrawingPipeline-spKbXiHV.js        12.23 kB │ gzip:     4.76 kB
+packages/editor/dist/assets/cinematic-DOglXGDT.js                              20.71 kB │ gzip:     8.22 kB
+packages/editor/dist/assets/MeshletDrawingPipeline-CesFIm6h.js                 63.54 kB │ gzip:    20.08 kB
+packages/editor/dist/assets/MeshletGeometryUtils-B7E70Lza.js                   74.42 kB │ gzip:    27.67 kB
+packages/editor/dist/assets/live-world-B2NbsF-H.js                             94.91 kB │ gzip:    31.14 kB
+packages/editor/dist/assets/result-BdSeSe38.js                                105.04 kB │ gzip:    30.27 kB
+packages/editor/dist/assets/three.tsl-DUAkkbkz.js                             223.61 kB │ gzip:    65.98 kB
+packages/editor/dist/assets/index-CrNxmzIs.js                                 231.00 kB │ gzip:    73.51 kB
+packages/editor/dist/assets/declaration-BPzI4B2x.js                           505.32 kB │ gzip:   168.62 kB
+packages/editor/dist/assets/embedded-CFjBeJZh.js                              755.01 kB │ gzip:   479.11 kB
+packages/editor/dist/assets/renderer-BF9tlJje.js                              756.93 kB │ gzip:   246.78 kB
+packages/editor/dist/assets/alpine-archive-CpUKvrsI.js                      1,641.37 kB │ gzip: 1,089.46 kB
+packages/editor/dist/assets/session-CeCsal9p.js                             1,718.66 kB │ gzip:   542.56 kB
+
+✓ built in 4.77s

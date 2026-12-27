@@ -1,0 +1,53 @@
+
+> test
+> node --import tsx --test *.test.ts
+
+✔ R1: Passage is valid but frame alone cannot supply linear scene colour on wgsl-compute (5743.033875ms)
+✔ R1: Passage is valid but frame alone cannot supply linear scene colour on glsl-raster (6887.15475ms)
+✔ takeoff, reversal and a sudden stop do not snap limbs or twist the skin off the skeleton (315.9355ms)
+✔ weight shifts over the supporting foot without dropping the pelvis on each downhill stride (219.100166ms)
+✔ both soles follow a cross-slope at heel, toe and outer edges (0.3385ms)
+✔ all garment vertices have valid influences and the opaque visor is rigidly attached to the head (40.820959ms)
+✔ a single bind pose resolves every body joint through a transfer, including a reverse seek (118.028875ms)
+✔ gloves wrap the sloped handlebar and both soles rest on the footrests in bike space (0.560208ms)
+✔ scarf stays continuous when accelerating and braking even after an hour of play (237.606958ms)
+✔ record the score and seek through the WGSL plan (2514.6275ms)
+✔ record the score and seek through the GLSL plan (3205.574083ms)
+✔ the actual stereo master ends on the final cut (4.941708ms)
+✔ each musical cue owns its first sample, including after a rewind (5.1815ms)
+✔ the final note continues the same camera move (0.173125ms)
+✔ every lens is finite, above water and has a well-defined horizontal heading (11.375583ms)
+✔ both resting boots follow the ground while the upper body breathes (5.623792ms)
+✔ each heel strike leads with the opposite hand in walking and running (13.845708ms)
+✔ during support the solved boot stays on the footprint recorded by the controller (44.783584ms)
+✔ either side can transfer weight onto a peg and clear the saddle, including a reverse seek (119.457792ms)
+✔ knees stay on a continuous bend through the full transfer at 120 Hz (146.942625ms)
+✔ hands and feet follow the chassis through bank and pitch (10.43625ms)
+✔ side approaches turn towards the bars while still moving (20.353334ms)
+✔ a half turn alternates the boots and keeps a sole planted in world space (235.954916ms)
+✔ a nearby rider can step backwards without turning around twice (0.382083ms)
+✔ cancelling during a pivot hands both boot contacts and the body lean back to walking (7.066917ms)
+✔ the final approach settles before the pose switches support frames (109.873792ms)
+✔ the leg swinging across the saddle clears both engine barrels (185.276667ms)
+✔ walk to the saddle, plant feet, blend to chase, coast down and reboard the same bike (6.695208ms)
+✔ parked hull blocks walking, distance limits interaction, and approach is cancellable (2.108083ms)
+✔ both sides, nose and tail approach avoid clipping the chassis (17.345917ms)
+✔ boost, bank, brake and reverse integrate independently of display refresh rate (19.321584ms)
+✔ terrain clearance, water and a clear way through the centre of the arch (15.760542ms)
+✔ a raised stone under one skid cannot trap the rider in braking or sink the parked bike (1.735458ms)
+✔ cancelling a stop keeps the same saddle, direction and remaining momentum (1.778583ms)
+✔ a stone rib stops the bike, the outer boundary allows turning back, and unsafe boarding fails (7.263833ms)
+✔ the last shot settles at the playable shoulder camera, without a cut or clock reset (1.202667ms)
+✔ the flight banks around fixed mounts, with exactly one lens cut and independent seeks (2.529208ms)
+✔ survey interpolation uses the first channel, half-texel centres and clamped edges (0.758666ms)
+✔ distance, footfalls and facing follow the input in camera space, independent of refresh rate (6.192625ms)
+✔ a walker follows contours and wades slowly, and cannot pass through the gate stones (3.675833ms)
+✔ the camera clears a rise and the exploration boundary still allows returning (0.674625ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14833.126625

@@ -1,0 +1,493 @@
+{
+  "plan": "83096f295dc8d85a67b340096212f1dc3da86197bef603d21e6249bdf64b6f3b",
+  "trajectory": [
+    {
+      "frame": 2590,
+      "tick": 6475,
+      "pose": {
+        "lens": {
+          "farM": 1000,
+          "kind": "perspective",
+          "nearM": 0.1,
+          "verticalRad": 0.9272952180016122
+        },
+        "position": [
+          -0.010840978569658625,
+          1.0000387814932377,
+          7.999922437013525
+        ],
+        "rotation": [
+          -0.000002423866827529619,
+          0.000003991805681669786,
+          9.675605373849164e-12,
+          0.9999999999890952
+        ]
+      }
+    },
+    {
+      "frame": 2592,
+      "tick": 6480,
+      "pose": {
+        "lens": {
+          "farM": 1000,
+          "kind": "perspective",
+          "nearM": 0.1,
+          "verticalRad": 0.9272952180016122
+        },
+        "position": [
+          -5.51091059616309e-16,
+          1,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "frame": 2594,
+      "tick": 6485,
+      "pose": {
+        "lens": {
+          "farM": 1000,
+          "kind": "perspective",
+          "nearM": 0.1,
+          "verticalRad": 0.9272952180016122
+        },
+        "position": [
+          0.010904846841333214,
+          1,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "frame": 2878,
+      "tick": 7195,
+      "pose": {
+        "lens": {
+          "farM": 1000,
+          "kind": "perspective",
+          "nearM": 0.1,
+          "verticalRad": 0.9272952180016122
+        },
+        "position": [
+          -0.010904846841336151,
+          1,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "frame": 2880,
+      "tick": 7200,
+      "pose": {
+        "lens": {
+          "farM": 1000,
+          "kind": "perspective",
+          "nearM": 0.1,
+          "verticalRad": 0.9272952180016122
+        },
+        "position": [
+          -6.123233995736766e-16,
+          1,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  ],
+  "gameplay": [
+    {
+      "action": "move",
+      "reply": {
+        "tick": 7201,
+        "values": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "accepted": 1,
+        "finalized": 1
+      },
+      "pixels": "e533b4d5c2c498f84474459e174a7e3e0d1c5a3bb1a4d586006fe3135f0ea39a"
+    },
+    {
+      "action": "board",
+      "reply": {
+        "tick": 7320,
+        "values": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "accepted": 2,
+        "finalized": 2
+      },
+      "pixels": "04e44ac68af6b433b12b750ecc8aa3a7bae2779f6d9205855af91e951b5f3167"
+    },
+    {
+      "action": "activate",
+      "reply": {
+        "tick": 7500,
+        "values": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "accepted": 3,
+        "finalized": 3
+      },
+      "pixels": "99f66cbe68d2a9f16dabe8899ef6efd40d533a467f3e9f21c732990d97df3b2f"
+    }
+  ],
+  "cutControl": [
+    {
+      "frame": 1080,
+      "max": 0,
+      "p95": 0
+    },
+    {
+      "frame": 1081,
+      "max": 0,
+      "p95": 0
+    },
+    {
+      "frame": 1082,
+      "max": 0,
+      "p95": 0
+    }
+  ],
+  "api": "webgpu",
+  "full": true,
+  "requestedBytes": 144,
+  "readback": [
+    32,
+    48,
+    32,
+    64
+  ],
+  "settledBytes": 96,
+  "latency": 301.00999999046326,
+  "dissolve": "2d92a7d849975e7ff342dc412a44c5d728866084e504e6cc622773ab82fa6ae6",
+  "input": [
+    "scene",
+    null,
+    "player"
+  ],
+  "frames": 2881,
+  "views": 12,
+  "evidence": [
+    {
+      "frame": 0,
+      "cut": true,
+      "delta": 0,
+      "submission": 1,
+      "deviceGeneration": 1,
+      "section": "detail",
+      "rig": "eye",
+      "tick": 0,
+      "pose": "f064e7ee6195880715ef1dc23499db41f3a8dbf6bba2a8f7eda3398d71ab2486",
+      "sequence": 1,
+      "pixels": {
+        "min": 0,
+        "max": 211,
+        "hash": "e15e5a4e68f3b3cd483f948de08188bdaa78746d0eb3fc2bdab0935c7d07c558"
+      }
+    },
+    {
+      "frame": 239,
+      "cut": false,
+      "delta": 0.04166666666666785,
+      "submission": 241,
+      "deviceGeneration": 1,
+      "section": "detail",
+      "rig": "eye",
+      "tick": 597,
+      "pose": "4400300e7a90fcd6adfd9ffbc4961008cd61007720bb9ab2d3c122f941978d38",
+      "sequence": 240,
+      "pixels": {
+        "min": 0,
+        "max": 212,
+        "hash": "a0a190a96fc6afd27818114ac860e01cc2cad0904dc7e698a1de8e76fc8c4eac"
+      }
+    },
+    {
+      "frame": 240,
+      "cut": true,
+      "delta": 0,
+      "submission": 243,
+      "deviceGeneration": 1,
+      "section": "approach",
+      "rig": "floor",
+      "tick": 600,
+      "pose": "558a05f70a5cfa0e233d7261ee4493a0be8f68b99bbb7ee3108c3a0cecc38262",
+      "sequence": 241,
+      "pixels": {
+        "min": 0,
+        "max": 211,
+        "hash": "15869e95b0923959dfd71e256cf48c0af6f385ec731791d661d2f7c740ee01e4"
+      }
+    },
+    {
+      "frame": 575,
+      "cut": false,
+      "delta": 0.0416666666666643,
+      "submission": 579,
+      "deviceGeneration": 1,
+      "section": "approach",
+      "rig": "floor",
+      "tick": 1437,
+      "pose": "8a1284c84bcbea11ac614fb2f8cf15b77457e388b9781327da106271f9bb2ca9",
+      "sequence": 576,
+      "pixels": {
+        "min": 0,
+        "max": 213,
+        "hash": "48df7fb17ea7ea3853ae25b08271c2e794ec8d466230ec7b3cc421bad51c5699"
+      }
+    },
+    {
+      "frame": 576,
+      "cut": false,
+      "delta": 0.04166666666666785,
+      "submission": 581,
+      "deviceGeneration": 1,
+      "section": "rideSection",
+      "rig": "rush",
+      "tick": 1440,
+      "pose": "0fc996eb07f76ef93a5faff82e2cfadf40dd11563f1c07c9a380905b0afc74a7",
+      "sequence": 577,
+      "pixels": {
+        "min": 0,
+        "max": 213,
+        "hash": "0f9434d7a7b5f957df7e7ec00431da3baceab1b6611265ade88298d77f47ff64"
+      }
+    },
+    {
+      "frame": 1079,
+      "cut": false,
+      "delta": 0.041666666666671404,
+      "submission": 1085,
+      "deviceGeneration": 1,
+      "section": "rideSection",
+      "rig": "rush",
+      "tick": 2697,
+      "pose": "d1f76618bafaeab052ff46977ae8ab109aa1083c012c8278ce9436173d637eb6",
+      "sequence": 1080,
+      "pixels": {
+        "min": 13,
+        "max": 212,
+        "hash": "4c8639454a0c5a1e6cb4ae55494d6e26473afb17f844498e86622549b2d40068"
+      }
+    },
+    {
+      "frame": 1080,
+      "cut": true,
+      "delta": 0,
+      "submission": 1099,
+      "deviceGeneration": 1,
+      "section": "outside",
+      "rig": "ring",
+      "tick": 2700,
+      "pose": "01f666ca52c0b9cc24dab436b90e8d8c5be454cf930a6fd7901f6f90640e3620",
+      "sequence": 1081,
+      "pixels": {
+        "min": 0,
+        "max": 212,
+        "hash": "8bb5c4c44d9828d3511020ab1567c7198e7b7189a5fc08f21b09a00dedf786b2"
+      }
+    },
+    {
+      "frame": 1081,
+      "cut": false,
+      "delta": 0.0416666666666643,
+      "submission": 1106,
+      "deviceGeneration": 1,
+      "section": "outside",
+      "rig": "ring",
+      "tick": 2702,
+      "pose": "a9b04fbd42164416a143e8f278ed676dfc06fdb6a81ad02c126e363ba8e9ade3",
+      "sequence": 1082,
+      "pixels": {
+        "min": 0,
+        "max": 212,
+        "hash": "8af6e3b6991ce0f6f50d398704eb727297ff96d6dfdf96ddab6aafd9c02ddc94"
+      }
+    },
+    {
+      "frame": 1344,
+      "cut": false,
+      "delta": 0.0416666666666643,
+      "submission": 1372,
+      "deviceGeneration": 1,
+      "section": "wide",
+      "rig": "span",
+      "tick": 3360,
+      "pose": "e130c377e146830c128ca021404bb198262446feb379a588d559263a81050471",
+      "sequence": 1345,
+      "pixels": {
+        "min": 0,
+        "max": 213,
+        "hash": "62118bf70257dc87678941ca2508cb89d03e49b42d1a35a0d2020ca74a3a4948"
+      }
+    },
+    {
+      "frame": 1800,
+      "cut": true,
+      "delta": 0,
+      "submission": 1829,
+      "deviceGeneration": 1,
+      "section": "still",
+      "rig": "hush",
+      "tick": 4500,
+      "pose": "0580464fae64a34afc29c16641e792ea7ac8d8728c4f263dc56fd05102d2db28",
+      "sequence": 1801,
+      "pixels": {
+        "min": 0,
+        "max": 212,
+        "hash": "67e462906a5293f095d40d1201772a75457066dca280d432d2e9bff5fe40e878"
+      }
+    },
+    {
+      "frame": 2112,
+      "cut": false,
+      "delta": 0.041666666666671404,
+      "submission": 2142,
+      "deviceGeneration": 1,
+      "section": "tracking",
+      "rig": "flight",
+      "tick": 5280,
+      "pose": "ac6ff6658ce9a15f3a9097a603ce52cf29a58cc7867c986d287479cdb50e5801",
+      "sequence": 2113,
+      "pixels": {
+        "min": 0,
+        "max": 214,
+        "hash": "51728a781688b5061838818ca48d2dd871ba88389d83f25f69426bdbf32cdafe"
+      }
+    },
+    {
+      "frame": 2591,
+      "cut": false,
+      "delta": 0.04166666666665719,
+      "submission": 2622,
+      "deviceGeneration": 1,
+      "section": "tracking",
+      "rig": "flight",
+      "tick": 6477,
+      "pose": "c4a6f0c239d22d11d78eebb31349f019e6d35415aec0eb3e2ea75658e4c0e1e1",
+      "sequence": 2592,
+      "pixels": {
+        "min": 0,
+        "max": 211,
+        "hash": "0e7f3f72dcbc8658fa354cc702add314b47cc5754ebbd864e05bf631a13a8df0"
+      }
+    },
+    {
+      "frame": 2592,
+      "cut": false,
+      "delta": 0.041666666666671404,
+      "submission": 2624,
+      "deviceGeneration": 1,
+      "section": "loop",
+      "rig": "return",
+      "tick": 6480,
+      "pose": "cfce835e31a9b11aaee6918037d095cf4c476a34e5feab5b78ec0c7dd1ce5ef1",
+      "sequence": 2593,
+      "pixels": {
+        "min": 0,
+        "max": 211,
+        "hash": "b9bd33349d84425e8e0e582dcb6ebfc4c22dba63a757e601b4f89c84f9527a66"
+      }
+    },
+    {
+      "frame": 2593,
+      "cut": false,
+      "delta": 0.041666666666671404,
+      "submission": 2626,
+      "deviceGeneration": 1,
+      "section": "loop",
+      "rig": "return",
+      "tick": 6482,
+      "pose": "8e1baf5ff4c9df0ead9053b70b4ae4b995c38bd1187855b8e0da74f08dd05727",
+      "sequence": 2594,
+      "pixels": {
+        "min": 0,
+        "max": 211,
+        "hash": "e39ad5c560422d94d6f1f61f834e8c2ce4a3f1664383b75444e250f2cac11ee9"
+      }
+    },
+    {
+      "frame": 2879,
+      "cut": false,
+      "delta": 0.04166666666665719,
+      "submission": 2913,
+      "deviceGeneration": 1,
+      "section": "loop",
+      "rig": "return",
+      "tick": 7197,
+      "pose": "4f4ed6977691513847625a207ebd33c63187716956cb91d9e084e4948230d990",
+      "sequence": 2880,
+      "pixels": {
+        "min": 0,
+        "max": 212,
+        "hash": "1be5c7505a7a9b9f78ace7126f135c95e3a8e987ca19433904ddd194d60c9bd3"
+      }
+    },
+    {
+      "frame": 2880,
+      "cut": false,
+      "delta": 0.041666666666671404,
+      "submission": 2915,
+      "deviceGeneration": 1,
+      "section": "loop",
+      "rig": "return",
+      "tick": 7200,
+      "pose": "635d02877e2959e67a58b1a717e88635e14a5ec335eb6eff4896a31ee94ec80b",
+      "sequence": 2881,
+      "pixels": {
+        "min": 0,
+        "max": 212,
+        "hash": "809be92b4f4a5090476aa31e8620c3ab33265f97757ca8c4f7de1cddb58c1ae7"
+      }
+    }
+  ],
+  "elapsedMs": 5345.070000007749,
+  "completed": {
+    "tick": 7800,
+    "values": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "accepted": 3,
+    "finalized": 3
+  },
+  "soloFrames": 2881,
+  "soloMatches": 16,
+  "differences": [],
+  "browser": "159.0.8154.113"
+}

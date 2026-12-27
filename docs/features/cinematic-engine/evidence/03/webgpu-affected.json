@@ -1,0 +1,287 @@
+{
+  "api": "webgpu",
+  "browser": "159.0.8154.113",
+  "width": 116,
+  "height": 50,
+  "fps": 24,
+  "duration": 2880,
+  "channel": "display.color RGB8",
+  "language": "ko",
+  "inputRevisions": [
+    [
+      {
+        "ownerPath": [
+          "platform",
+          "surfaceA"
+        ],
+        "contentDigest": "da30a95958be5affbf956c3c8ab5e7cde192b5cb4b4af9b31dd215c2c1b9c998",
+        "revision": 1,
+        "impact": [
+          240,
+          288
+        ]
+      },
+      {
+        "ownerPath": [
+          "shadow",
+          "surfaceA"
+        ],
+        "contentDigest": "da30a95958be5affbf956c3c8ab5e7cde192b5cb4b4af9b31dd215c2c1b9c998",
+        "revision": 1,
+        "impact": [
+          240,
+          360
+        ]
+      },
+      {
+        "ownerPath": [
+          "reflection",
+          "surfaceA"
+        ],
+        "contentDigest": "da30a95958be5affbf956c3c8ab5e7cde192b5cb4b4af9b31dd215c2c1b9c998",
+        "revision": 1,
+        "impact": [
+          240,
+          360
+        ]
+      },
+      {
+        "ownerPath": [
+          "receiver",
+          "ko"
+        ],
+        "contentDigest": "d4dc76747ad958936a6b34cba01292bcc0c7d855827f019a00cac94cffb263e0",
+        "revision": 1,
+        "impact": [
+          0,
+          2880
+        ]
+      }
+    ],
+    [
+      {
+        "ownerPath": [
+          "platform",
+          "surfaceA"
+        ],
+        "contentDigest": "a89c0666dc90f942be757187a51e97d966d1e87639ad569a32f3b8df27c2c8d5",
+        "revision": 2,
+        "impact": [
+          240,
+          288
+        ]
+      },
+      {
+        "ownerPath": [
+          "shadow",
+          "surfaceA"
+        ],
+        "contentDigest": "a89c0666dc90f942be757187a51e97d966d1e87639ad569a32f3b8df27c2c8d5",
+        "revision": 2,
+        "impact": [
+          240,
+          360
+        ]
+      },
+      {
+        "ownerPath": [
+          "reflection",
+          "surfaceA"
+        ],
+        "contentDigest": "a89c0666dc90f942be757187a51e97d966d1e87639ad569a32f3b8df27c2c8d5",
+        "revision": 2,
+        "impact": [
+          240,
+          360
+        ]
+      },
+      {
+        "ownerPath": [
+          "receiver",
+          "ko"
+        ],
+        "contentDigest": "d4dc76747ad958936a6b34cba01292bcc0c7d855827f019a00cac94cffb263e0",
+        "revision": 1,
+        "impact": [
+          0,
+          2880
+        ]
+      }
+    ]
+  ],
+  "loaded": [
+    [
+      "surfaceA",
+      "ko"
+    ],
+    [
+      "surfaceA",
+      "ko"
+    ]
+  ],
+  "directRanges": [
+    [
+      240,
+      288
+    ]
+  ],
+  "affected": [
+    [
+      240,
+      360
+    ]
+  ],
+  "fixture": "G-buffer albedo driving calibrated shadow and reflection slots with one GPU history texture",
+  "direct": 48,
+  "indirect": 72,
+  "changed": 120,
+  "selected": 120,
+  "reused": 2760,
+  "rendered": [
+    2880,
+    2880,
+    120
+  ],
+  "exact": 2880,
+  "files": [
+    {
+      "name": "original",
+      "revision": 1,
+      "range": [
+        0,
+        2880
+      ],
+      "manifestDigest": "5866efac083b6be61e57f1fe9d78e1d257addfac848dbbb390e3b2363db1e493",
+      "imageSeries": "43cafe7abe7a3ec804ba7143519fad91677cf27e8a404b151e9c7883b28a963b"
+    },
+    {
+      "name": "full",
+      "revision": 2,
+      "range": [
+        0,
+        2880
+      ],
+      "manifestDigest": "b10015dadb377942a6411973871fb3af9055d0a7026c07baac7498925c4d70a4",
+      "imageSeries": "ff6908c2913067f85a106a9ec4643f3e0b96a0251c6a3311086f48a38a38beda"
+    },
+    {
+      "name": "selected",
+      "revision": 2,
+      "range": [
+        240,
+        360
+      ],
+      "manifestDigest": "ec40cc508fda97ef767c5cea094c4b2f8acd5d43394095445e7a92e0a3b726de",
+      "imageSeries": "5e83dd42fe24a67bade195d8f71a525bb3497577a965ac496e5e22df3351512b"
+    },
+    {
+      "name": "composed",
+      "revision": 2,
+      "range": [
+        0,
+        2880
+      ],
+      "manifestDigest": "f312c07776ed0b65275e5be44ca312556b6c7905ee70fb9f735689bc7270adc3",
+      "imageSeries": "ff6908c2913067f85a106a9ec4643f3e0b96a0251c6a3311086f48a38a38beda"
+    }
+  ],
+  "samples": [
+    {
+      "before": {
+        "frame": 239,
+        "digest": "079c61c08867506d45f03e3fbeaf2fe8c304b96850d6781f54a46016e08c5409",
+        "shadow": 12962767,
+        "platform": 13160146,
+        "mirror": 10724259
+      },
+      "after": {
+        "frame": 239,
+        "digest": "079c61c08867506d45f03e3fbeaf2fe8c304b96850d6781f54a46016e08c5409",
+        "shadow": 12962767,
+        "platform": 13160146,
+        "mirror": 10724259
+      }
+    },
+    {
+      "before": {
+        "frame": 240,
+        "digest": "ec6b083a1074572a089e0eccc3381b580defee4e28f0dce2915d7c96c3d5b3fe",
+        "shadow": 12831181,
+        "platform": 7510783,
+        "mirror": 10531049
+      },
+      "after": {
+        "frame": 240,
+        "digest": "e55047bd8db27b6dcef75ffb27230ff94c6c753f91ac77816c61257a830ea7f4",
+        "shadow": 6251108,
+        "platform": 16747374,
+        "mirror": 15247517
+      }
+    },
+    {
+      "before": {
+        "frame": 287,
+        "digest": "ec6b083a1074572a089e0eccc3381b580defee4e28f0dce2915d7c96c3d5b3fe",
+        "shadow": 12831181,
+        "platform": 7510783,
+        "mirror": 10531049
+      },
+      "after": {
+        "frame": 287,
+        "digest": "e55047bd8db27b6dcef75ffb27230ff94c6c753f91ac77816c61257a830ea7f4",
+        "shadow": 6251108,
+        "platform": 16747374,
+        "mirror": 15247517
+      }
+    },
+    {
+      "before": {
+        "frame": 288,
+        "digest": "7f82dce88cb854ee39b5d94863e15ece4f0a65a1b8d792829091faca0f12b77c",
+        "shadow": 12831181,
+        "platform": 13160146,
+        "mirror": 10531049
+      },
+      "after": {
+        "frame": 288,
+        "digest": "46aebde8661259504248eae0f31de7fdc44803d2536d7ac1ef614aa611666ac4",
+        "shadow": 6251108,
+        "platform": 13160146,
+        "mirror": 15247517
+      }
+    },
+    {
+      "before": {
+        "frame": 359,
+        "digest": "7f82dce88cb854ee39b5d94863e15ece4f0a65a1b8d792829091faca0f12b77c",
+        "shadow": 12831181,
+        "platform": 13160146,
+        "mirror": 10531049
+      },
+      "after": {
+        "frame": 359,
+        "digest": "46aebde8661259504248eae0f31de7fdc44803d2536d7ac1ef614aa611666ac4",
+        "shadow": 6251108,
+        "platform": 13160146,
+        "mirror": 15247517
+      }
+    },
+    {
+      "before": {
+        "frame": 360,
+        "digest": "079c61c08867506d45f03e3fbeaf2fe8c304b96850d6781f54a46016e08c5409",
+        "shadow": 12962767,
+        "platform": 13160146,
+        "mirror": 10724259
+      },
+      "after": {
+        "frame": 360,
+        "digest": "079c61c08867506d45f03e3fbeaf2fe8c304b96850d6781f54a46016e08c5409",
+        "shadow": 12962767,
+        "platform": 13160146,
+        "mirror": 10724259
+      }
+    }
+  ],
+  "elapsedMs": 13307.468334
+}

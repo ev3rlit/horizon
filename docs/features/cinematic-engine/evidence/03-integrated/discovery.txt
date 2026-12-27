@@ -1,0 +1,4 @@
+{"package":"everlight-engine","modules":8,"functions":92,"types":149,"diagnostics":[]}
+{"package":"@everlight/editor","modules":1,"functions":1,"types":16,"diagnostics":[]}
+{"package":"@everlight/rendering","modules":2,"functions":65,"types":254,"diagnostics":[]}
+{"package":"@everlight/cinematic-production","modules":2,"functions":33,"types":29,"diagnostics":[]}

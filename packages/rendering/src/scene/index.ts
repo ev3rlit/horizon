@@ -9,6 +9,8 @@ export {
   halton,
   jitterOffset,
   jitterPhases,
+  orthographicMatrix,
+  pixelHeight,
   projectionMatrix,
   projectPoint,
   sphereInFrustum,

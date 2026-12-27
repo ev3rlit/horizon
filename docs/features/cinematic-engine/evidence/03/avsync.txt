@@ -1,0 +1,236 @@
+{
+  "scope": "Pre-gain stereo PCM in a real-time AudioWorklet and decoded canvas-stream pixels on the browser performance clock.",
+  "limits": "Audio output time is estimated by AudioContext.getOutputTimestamp. Pixel time is receipt of a VideoFrame. Physical output, compositor presentation, display latency and loudspeaker delay are unmeasured.",
+  "frameMs": 41.666666666666664,
+  "timings": [
+    {
+      "id": "start",
+      "offset": 0,
+      "sourceSample": 5136800,
+      "audioMs": 918.0256666690508,
+      "capturedMs": 927.4750000089407,
+      "videoUs": 598069,
+      "skewMs": 9.449333339889904,
+      "anchorAgeMs": 1.165000006556511
+    },
+    {
+      "id": "mouth",
+      "offset": 24000,
+      "sourceSample": 5160800,
+      "audioMs": 1418.0263333398898,
+      "capturedMs": 1428.4399999976158,
+      "videoUs": 1100006,
+      "skewMs": 10.413666657726026,
+      "anchorAgeMs": 0.7749999910593033
+    },
+    {
+      "id": "contact",
+      "offset": 48000,
+      "sourceSample": 5184800,
+      "audioMs": 1918.0133333345252,
+      "capturedMs": 1927.4350000023842,
+      "videoUs": 1599601,
+      "skewMs": 9.421666667858972,
+      "anchorAgeMs": 3.780000001192093
+    },
+    {
+      "id": "end",
+      "offset": 96000,
+      "sourceSample": 5232800,
+      "audioMs": 2918.010666669051,
+      "capturedMs": 2927.234999999404,
+      "videoUs": 2599466,
+      "skewMs": 9.224333330353147,
+      "anchorAgeMs": 0.9249999970197678
+    }
+  ],
+  "first": 30000,
+  "delivery": {
+    "scheduled": 1,
+    "accepted": true,
+    "overlap": false,
+    "retry": false,
+    "linear": [
+      0.30000000000000004,
+      0.5,
+      0.49999999999999994
+    ],
+    "views": 2
+  },
+  "origin": 5136800,
+  "rate": 48000,
+  "frames": 174,
+  "edges": [
+    {
+      "name": "start",
+      "on": true,
+      "receivedMs": 927.4750000089407,
+      "videoUs": 598069,
+      "anchor": {
+        "contextTime": 0.6332843333333333,
+        "performanceTime": 926.3100000023842
+      }
+    },
+    {
+      "name": "start",
+      "on": false,
+      "receivedMs": 1062.2000000029802,
+      "videoUs": 733478,
+      "anchor": {
+        "contextTime": 0.7666136666666666,
+        "performanceTime": 1059.640000000596
+      }
+    },
+    {
+      "name": "mouth",
+      "on": true,
+      "receivedMs": 1428.4399999976158,
+      "videoUs": 1100006,
+      "anchor": {
+        "contextTime": 1.1346386666666668,
+        "performanceTime": 1427.6650000065565
+      }
+    },
+    {
+      "name": "subtitle",
+      "on": true,
+      "receivedMs": 1428.4399999976158,
+      "videoUs": 1100006,
+      "anchor": {
+        "contextTime": 1.1346386666666668,
+        "performanceTime": 1427.6650000065565
+      }
+    },
+    {
+      "name": "gaze",
+      "on": true,
+      "receivedMs": 1428.4399999976158,
+      "videoUs": 1100006,
+      "anchor": {
+        "contextTime": 1.1346386666666668,
+        "performanceTime": 1427.6650000065565
+      }
+    },
+    {
+      "name": "mouth",
+      "on": false,
+      "receivedMs": 1560.5200000107288,
+      "videoUs": 1232926,
+      "anchor": {
+        "contextTime": 1.2626406666666665,
+        "performanceTime": 1555.6650000065565
+      }
+    },
+    {
+      "name": "contact",
+      "on": true,
+      "receivedMs": 1927.4350000023842,
+      "videoUs": 1599601,
+      "anchor": {
+        "contextTime": 1.6306416666666668,
+        "performanceTime": 1923.655000001192
+      }
+    },
+    {
+      "name": "prop",
+      "on": true,
+      "receivedMs": 1927.4350000023842,
+      "videoUs": 1599601,
+      "anchor": {
+        "contextTime": 1.6306416666666668,
+        "performanceTime": 1923.655000001192
+      }
+    },
+    {
+      "name": "contact",
+      "on": false,
+      "receivedMs": 2427.2400000095367,
+      "videoUs": 2099457,
+      "anchor": {
+        "contextTime": 2.1319630000000003,
+        "performanceTime": 2424.9800000041723
+      }
+    },
+    {
+      "name": "subtitle",
+      "on": false,
+      "receivedMs": 2427.2400000095367,
+      "videoUs": 2099457,
+      "anchor": {
+        "contextTime": 2.1319630000000003,
+        "performanceTime": 2424.9800000041723
+      }
+    },
+    {
+      "name": "gaze",
+      "on": false,
+      "receivedMs": 2427.2400000095367,
+      "videoUs": 2099457,
+      "anchor": {
+        "contextTime": 2.1319630000000003,
+        "performanceTime": 2424.9800000041723
+      }
+    },
+    {
+      "name": "prop",
+      "on": false,
+      "receivedMs": 2427.2400000095367,
+      "videoUs": 2099457,
+      "anchor": {
+        "contextTime": 2.1319630000000003,
+        "performanceTime": 2424.9800000041723
+      }
+    },
+    {
+      "name": "end",
+      "on": true,
+      "receivedMs": 2927.234999999404,
+      "videoUs": 2599466,
+      "anchor": {
+        "contextTime": 2.6332993333333334,
+        "performanceTime": 2926.310000002384
+      }
+    },
+    {
+      "name": "end",
+      "on": false,
+      "receivedMs": 3060.7150000035763,
+      "videoUs": 2732811,
+      "anchor": {
+        "contextTime": 2.7666296666666668,
+        "performanceTime": 3059.640000000596
+      }
+    }
+  ],
+  "pulses": [
+    {
+      "frame": 30000,
+      "left": 0.125,
+      "right": -0.25
+    },
+    {
+      "frame": 54000,
+      "left": 0.375,
+      "right": 0.0625
+    },
+    {
+      "frame": 78000,
+      "left": -0.3125,
+      "right": 0.4375
+    },
+    {
+      "frame": 126000,
+      "left": 0.5,
+      "right": -0.1875
+    }
+  ],
+  "swatch": [
+    78,
+    128,
+    128
+  ],
+  "gain": 0,
+  "baseLatency": 0.005333333333333333,
+  "outputLatency": 0.032,
+  "browser": "159.0.8154.113"
+}
