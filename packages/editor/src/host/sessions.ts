@@ -17,6 +17,7 @@ export class Sessions {
   private bases = new Map<string, DocumentState>()
   private players = new Map<string, Play>()
   private previews = new Map<string, Hud>()
+  private releases = new Map<string, () => void>()
   private disposed = 0
   private released?: ReturnType<Scene['metrics']>
   private closing = new Set<Promise<void>>()
@@ -24,10 +25,24 @@ export class Sessions {
     private editor: Editor,
     private main: Scene,
   ) {}
+  // The editor releases an instance when a slot closes or its panel changes,
+  // even if the replacement uses the same host renderer and canvas object ID.
+  private own(id: string) {
+    if (this.releases.has(id)) return
+    const release = this.editor.instances.own(id, () => {
+      this.releases.delete(id)
+      this.bases.delete(id)
+      this.close(id)
+      this.previews.get(id)?.dispose()
+      this.previews.delete(id)
+    })
+    this.releases.set(id, release)
+  }
   preview(id: string) {
     const previous = this.previews.get(id)
     if (previous) return previous
     const hud = new Hud(this.main, (error) => this.editor.report(error), this.editor.widget(id))
+    this.own(id)
     this.previews.set(id, hud)
     return hud
   }
@@ -52,6 +67,7 @@ export class Sessions {
       hud: new Hud(scene, (error) => this.editor.report(error)),
       loading: false,
     }
+    this.own(id)
     this.players.set(id, play)
     void this.restart(play, baseline)
     return play
@@ -73,16 +89,11 @@ export class Sessions {
     }
   }
   sync() {
-    const kinds = new Map(this.editor.workspace.objects.map((t) => [t.id, this.editor.kind(t.id)]))
-    for (const [id, kind] of kinds)
-      if (kind === 'play' && !this.bases.has(id)) this.bases.set(id, this.editor.game)
-    for (const id of this.bases.keys()) if (kinds.get(id) !== 'play') this.bases.delete(id)
-    for (const id of this.players.keys()) if (kinds.get(id) !== 'play') this.close(id)
-    for (const [id, hud] of this.previews)
-      if (kinds.get(id) !== 'ui') {
-        this.previews.delete(id)
-        hud.dispose()
-      }
+    for (const { id } of this.editor.workspace.objects) {
+      if (this.editor.renderer(id) !== 'play' || this.bases.has(id)) continue
+      this.own(id)
+      this.bases.set(id, this.editor.game)
+    }
   }
   private close(id: string) {
     const play = this.players.get(id)
@@ -114,10 +125,7 @@ export class Sessions {
     }
   }
   dispose() {
-    for (const id of this.players.keys()) this.close(id)
-    for (const hud of this.previews.values()) hud.dispose()
-    this.previews.clear()
-    this.bases.clear()
+    for (const release of this.releases.values()) release()
     return Promise.all(this.closing)
   }
 }

@@ -1,3 +1,4 @@
+import { PanelBody } from './PanelBody'
 import { SourceArea } from './SourceArea'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
@@ -113,26 +114,34 @@ export function UIPanel({ sessions, tool, editor }: Props) {
   }
   return (
     <div className="source-panel ui-art">
-      <div className="row toolbar">
-        <button aria-pressed={!hud.custom} disabled={!!draft} onClick={() => show(false)}>
-          WeatherHud
-        </button>
-        <button aria-pressed={hud.custom} onClick={() => show(true)} aria-label="UI 선언 편집">
-          UI 선언
-        </button>
-        <small>실제 프레임</small>
-      </div>
-      <div className="ui-preview">
-        <HudSurface hud={hud} />
-      </div>
-      {hud.custom ? (
-        <WidgetSource editor={editor} hud={hud} id={tool.id} />
-      ) : (
-        <div className="studio-panel">
-          <small>React TSX · environment.clouds</small>
-          <InspectTree hud={hud} />
-        </div>
-      )}
+      <PanelBody
+        editor={editor}
+        id={tool.id}
+        sections={{
+          mode: (
+            <div className="row toolbar">
+              <button aria-pressed={!hud.custom} disabled={!!draft} onClick={() => show(false)}>
+                WeatherHud
+              </button>
+              <button aria-pressed={hud.custom} onClick={() => show(true)} aria-label="UI 선언 편집">
+                UI 선언
+              </button>
+            </div>
+          ),
+          preview: (
+            <div className="ui-preview">
+              <HudSurface hud={hud} />
+            </div>
+          ),
+          content: hud.custom ? (
+            <WidgetSource editor={editor} hud={hud} id={tool.id} />
+          ) : (
+            <div className="studio-panel">
+              <InspectTree hud={hud} />
+            </div>
+          ),
+        }}
+      />
     </div>
   )
 }
@@ -168,11 +177,12 @@ function WidgetSource({ hud, editor, id }: { hud: Hud; editor: Editor; id: strin
   }
   const importUI = async (file: File) => {
     try {
-      const content = await readFile(file)
+      const content = await editor.instances.read(id, () => readFile(file))
+      if (!content) return
       if (
         !editor.sources.has(id) &&
         editor.workspace.objects.some((t) => t.id === id) &&
-        editor.kind(id) === 'ui'
+        editor.renderer(id) === 'ui'
       )
         editor.text(id, 'json', content.text, { kind: 'ui', revision })
     } catch (error) {
@@ -247,7 +257,6 @@ function WidgetSource({ hud, editor, id }: { hud: Hud; editor: Editor; id: strin
       />
       {analysis?.problem && <Problem area={area} where={analysis.problem} />}
       <div className="actions">
-        <small>독립 UI 파일</small>
         <Button
           label="UI 초안 취소"
           icon={RotateCcw}
@@ -256,6 +265,7 @@ function WidgetSource({ hud, editor, id }: { hud: Hud; editor: Editor; id: strin
         />
         <Button
           label="UI 적용"
+          textOnly
           text="UI 적용"
           className="primary"
           icon={Check}
@@ -303,51 +313,60 @@ function PlayerView({ play, sessions, editor }: { play: Play; sessions: Sessions
   }
   return (
     <div className="viewport-content player">
-      <div className="raster">
-        <div ref={host} className="surface" />
-        <HudSurface hud={hud} />
-        {play.loading && (
-          <div className="loading" role="status">
-            플레이 준비 중…
-          </div>
-        )}
-        <div className="row play-events">
-          {[...events].map(([name, label]) => (
-            <Button
-              key={name}
-              icon={CloudSun}
-              label={label}
-              text={label}
-              disabled={play.loading}
-              onClick={() => send(name)}
-            />
-          ))}
-        </div>
-      </div>
-      <Transport scene={scene} />
-      <div className="actions">
-        <small className={editor.game.revision === baseline.revision ? '' : 'unsaved'}>
-          분리된 사본 v{baseline.revision} · 입력 {scene.runtime.recording().length}개
-        </small>
-        <Button
-          label="화면 밖에서도 실행"
-          text="화면 밖 실행"
-          icon={EyeOff}
-          aria-pressed={scene.background}
-          onClick={() => {
-            scene.background = !scene.background
-            scene.invalidate()
-            editor.notify()
-          }}
-        />
-        <Button
-          icon={RefreshCw}
-          label="최신 월드로 재시작"
-          text="최신 사본"
-          disabled={play.loading || editor.busy}
-          onClick={() => void sessions.restart(play)}
-        />
-      </div>
+      <PanelBody
+        editor={editor}
+        id={id}
+        sections={{
+          surface: (
+            <div className="raster">
+              <div ref={host} className="surface" />
+              <HudSurface hud={hud} />
+              {play.loading && (
+                <div className="loading" role="status">
+                  플레이 준비 중…
+                </div>
+              )}
+              <div className="row play-events">
+                {[...events].map(([name, label]) => (
+                  <Button
+                    key={name}
+                    icon={CloudSun}
+                    label={label}
+                    textOnly
+                    text={label}
+                    disabled={play.loading}
+                    onClick={() => send(name)}
+                  />
+                ))}
+              </div>
+            </div>
+          ),
+          transport: <Transport scene={scene} />,
+          session: (
+            <div className="actions">
+              <small className={editor.game.revision === baseline.revision ? '' : 'unsaved'}>
+                분리된 사본 v{baseline.revision} · 입력 {scene.runtime.recording().length}개
+              </small>
+              <Button
+                label="화면 밖에서도 실행"
+                icon={EyeOff}
+                aria-pressed={scene.background}
+                onClick={() => {
+                  scene.background = !scene.background
+                  scene.invalidate()
+                  editor.notify()
+                }}
+              />
+              <Button
+                icon={RefreshCw}
+                label="최신 월드로 재시작"
+                disabled={play.loading || editor.busy}
+                onClick={() => void sessions.restart(play)}
+              />
+            </div>
+          ),
+        }}
+      />
     </div>
   )
 }

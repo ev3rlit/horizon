@@ -1,3 +1,4 @@
+import { PanelBody } from './PanelBody'
 import { useLayoutEffect, useRef } from 'react'
 import {
   Crosshair,
@@ -65,69 +66,82 @@ export function Viewport({
   }
   return (
     <div className="viewport-content">
-      <div
-        className="raster"
-        onKeyDown={(e) => {
-          if (!(e.target instanceof HTMLCanvasElement) || e.metaKey || e.altKey || e.ctrlKey || e.repeat)
-            return
-          if (!draft && e.code === 'KeyG' && selected && !editor.busy) begin()
-          else if (draft && e.key === 'Escape') editor.discard(tool.id)
-          else return
-          e.preventDefault()
-          e.stopPropagation()
+      <PanelBody
+        editor={editor}
+        id={tool.id}
+        sections={{
+          surface: (
+            <div
+              className="raster"
+              onKeyDown={(e) => {
+                if (
+                  !(e.target instanceof HTMLCanvasElement) ||
+                  e.metaKey ||
+                  e.altKey ||
+                  e.ctrlKey ||
+                  e.repeat
+                )
+                  return
+                if (!draft && e.code === 'KeyG' && selected && !editor.busy) begin()
+                else if (draft && e.key === 'Escape') editor.discard(tool.id)
+                else return
+                e.preventDefault()
+                e.stopPropagation()
+              }}
+            >
+              <div className="surface" ref={host} />
+              {scene.views.get(tool.id)?.parked && (
+                <div className="loading" role="status">
+                  뷰 복원 중…
+                </div>
+              )}
+              {!world && (
+                <div className="loading" role="status">
+                  월드 여는 중…
+                </div>
+              )}
+              {draft && <MoveHandles editor={editor} scene={scene} id={tool.id} draft={draft} />}
+              <label className="scene-selection">
+                <Crosshair />
+                <select
+                  aria-label="장면 선택"
+                  value={features.some((f) => f.id === selected) ? selected : ''}
+                  onChange={(e) => editor.select(tool.selectionScope, e.target.value)}
+                >
+                  <option value="" disabled>
+                    대상 선택
+                  </option>
+                  {features.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.id}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown />
+              </label>
+              <div className="view-actions">
+                {!draft && (
+                  <Button
+                    label="이동 도구"
+                    icon={Move3D}
+                    className="move-tool"
+                    title="선택한 구조물 이동 (G) · 재생 일시 정지"
+                    disabled={!selected || editor.busy}
+                    onClick={begin}
+                  />
+                )}
+                <Button
+                  icon={camera ? RotateCcw : Video}
+                  label="경로 카메라로 복귀"
+                  className="camera"
+                  onClick={() => scene.views.get(tool.id)?.reset()}
+                />
+              </div>
+            </div>
+          ),
+          transport: <Transport scene={scene} />,
         }}
-      >
-        <div className="surface" ref={host} />
-        {scene.views.get(tool.id)?.parked && (
-          <div className="loading" role="status">
-            뷰 복원 중…
-          </div>
-        )}
-        {!world && (
-          <div className="loading" role="status">
-            월드 여는 중…
-          </div>
-        )}
-        {draft && <MoveHandles editor={editor} scene={scene} id={tool.id} draft={draft} />}
-        <label className="scene-selection">
-          <Crosshair />
-          <select
-            aria-label="장면 선택"
-            value={features.some((f) => f.id === selected) ? selected : ''}
-            onChange={(e) => editor.select(tool.selectionScope, e.target.value)}
-          >
-            <option value="" disabled>
-              대상 선택
-            </option>
-            {features.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.id}
-              </option>
-            ))}
-          </select>
-          <ChevronDown />
-        </label>
-        <div className="view-actions">
-          {!draft && (
-            <Button
-              label="이동 도구"
-              icon={Move3D}
-              className="move-tool"
-              title="선택한 구조물 이동 (G) · 재생 일시 정지"
-              disabled={!selected || editor.busy}
-              onClick={begin}
-            />
-          )}
-          <Button
-            icon={camera ? RotateCcw : Video}
-            text={camera ? '경로 복귀' : '경로 카메라'}
-            label="경로 카메라로 복귀"
-            className="camera"
-            onClick={() => scene.views.get(tool.id)?.reset()}
-          />
-        </div>
-      </div>
-      <Transport scene={scene} />
+      />
     </div>
   )
 }

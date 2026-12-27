@@ -1,3 +1,4 @@
+import { PanelBody } from './PanelBody'
 import { useMemo, useState } from 'react'
 import type { Editor } from '../model/editor'
 import { contextCopy } from '../panels/context'
@@ -258,197 +259,221 @@ export function ContextPanel({ editor, id }: { editor: Editor; id: string }) {
   return (
     <div className="studio-panel context-tool">
       <fieldset disabled={copy.loading}>
-        <div className="context-line">
-          <strong>{copy.name}</strong>
-          <small>v{base}</small>
-          {file('컨텍스트 문서 열기')}
-          <button onClick={() => saveJSON(document, 'context-v' + base + '.json')}>사본 저장</button>
-        </div>
-        <div className="context-line">
-          {['범위', '번역'].map((label, i) => (
-            <button
-              key={label}
-              aria-pressed={translation === Boolean(i)}
-              disabled={i === 1 && !catalog}
-              onClick={() => {
-                copy.translation = Boolean(i)
-                copy.result = undefined
-                notify()
-              }}
-            >
-              {label}
-            </button>
-          ))}
-          <small>{copy.loading ? '읽는 중…' : '독립 사본 · 패널을 닫기 전에 저장하세요.'}</small>
-        </div>
-        {!translation ? (
-          <>
-            <div className="context-views">
-              {views.map((v) => (
-                <Preview key={v.id} view={v} />
-              ))}
-            </div>
-            <Tree scopes={scopes} active={scope} onSelect={(s) => select(s, key)} />
-            <div className="context-line">
-              <label>
-                범위
-                <select
-                  aria-label="컨텍스트 범위"
-                  value={scope}
-                  onChange={(e) => select(e.target.value, key)}
-                >
-                  {scopes.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.id} {s.parent ? '← ' + s.parent : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                키
-                <select
-                  aria-label="컨텍스트 키"
-                  value={key}
-                  onChange={(e) => select(scope, e.target.value)}
-                >
-                  {keys.map((k) => (
-                    <option key={k}>{k}</option>
-                  ))}
-                </select>
-              </label>
-              <button disabled={!node} onClick={() => run({ action: 'trace', scope, key })}>
-                의존성 추적
-              </button>
-            </div>
-            {node && spec && (
-              <Input
-                key={JSON.stringify([copy.generation, scope, key, base])}
-                node={node}
-                spec={spec}
-                allow={allow}
-                apply={pin}
-                inherit={() => run({ action: 'inherit', base, scope, key })}
-              />
-            )}
-            {node && !allow && (
-              <small>
-                {spec ? '이 범위에서는 읽기만 가능합니다.' : '파생식의 입력을 선택해 변경하세요.'}
-              </small>
-            )}
-          </>
-        ) : (
-          catalog && (
-            <>
+        <PanelBody
+          editor={editor}
+          id={id}
+          sections={{
+            document: (
               <div className="context-line">
-                <label>
-                  번역 언어
-                  <input
-                    value={locale}
-                    aria-label="번역 언어"
-                    onChange={(e) => {
-                      copy.locale = e.target.value
+                <strong>{copy.name}</strong>
+                <small>v{base}</small>
+                {file('컨텍스트 문서 열기')}
+                <button onClick={() => saveJSON(document, 'context-v' + base + '.json')}>
+                  사본 저장
+                </button>
+              </div>
+            ),
+            mode: (
+              <div className="context-line">
+                {['범위', '번역'].map((label, i) => (
+                  <button
+                    key={label}
+                    aria-pressed={translation === Boolean(i)}
+                    disabled={i === 1 && !catalog}
+                    onClick={() => {
+                      copy.translation = Boolean(i)
                       copy.result = undefined
                       notify()
                     }}
-                  />
-                </label>
-                <button onClick={() => run({ action: 'validate', locale })}>번역 검증</button>
-                <button
-                  onClick={() => {
-                    const sheet = run({ action: 'export', locale })?.sheet
-                    if (sheet) saveJSON(sheet, locale + '.json')
-                  }}
-                >
-                  번역 내보내기
-                </button>
-                {file('번역 가져오기', true)}
-              </div>
-              <small>
-                원문 {catalog.locale} · 카탈로그 v{catalog.revision} · 검수한 JSON 또는 YAML을
-                가져오세요.
-              </small>
-            </>
-          )
-        )}
-        {result && !result.ok && (
-          <div role="alert">
-            {result.error.code} · {result.error.path.join(' › ')} {result.error.message}
-          </div>
-        )}
-        {totals && (
-          <div role="status">
-            승인 {totals.approved}/{totals.total} · 누락 {totals.missing} · 재검수 {totals.needsReview}
-          </div>
-        )}
-        {response?.affected && (
-          <div role="status">
-            {response.affected.length === 0
-              ? '변경 없음'
-              : response.affected.map((row) => (
-                  <div key={row.id}>
-                    {row.id} · 변경 {row.changed.join(', ') || '없음'}{' '}
-                    {row.providers.length > 0 && ' · 공급자 ' + row.providers.join(', ')}
-                  </div>
+                  >
+                    {label}
+                  </button>
                 ))}
-          </div>
-        )}
-        {!translation && node && <Origin node={node} choose={(k) => select(scope, k)} />}
-        {response?.trace?.map((item) => (
-          <div key={item.key} className="context-step">
-            <code>{item.key}</code> {item.reads.join(' + ') || item.provider || '기본값'} →{' '}
-            {show(item.value)}
-          </div>
-        ))}
-        {translation &&
-          catalog?.entries
-            .filter((row) => !row.retired)
-            .map((row) => {
-              const text = Object.hasOwn(row.translations, locale) ? row.translations[locale] : undefined
-              return (
-                <section key={row.id} className="context-info">
-                  <div>
-                    <code>
-                      {row.object}.{row.field}
-                    </code>{' '}
-                    · {row.id} · v{row.source.revision} ·{' '}
-                    {locale === catalog.locale
-                      ? '원문'
-                      : text?.status === 'approved'
-                        ? '승인'
-                        : text
-                          ? '재검수'
-                          : '누락'}
-                  </div>
-                  <div dir="auto">
-                    <Phrase text={row.source.text} />
-                  </div>
-                  {text && (
-                    <strong dir="auto" lang={locale}>
-                      <Phrase text={text.text} />
-                    </strong>
-                  )}
+                <small>{copy.loading ? '읽는 중…' : '닫기 전 사본 저장'}</small>
+              </div>
+            ),
+            preview: !translation && (
+              <div className="context-views">
+                {views.map((v) => (
+                  <Preview key={v.id} view={v} />
+                ))}
+              </div>
+            ),
+            tree: !translation && (
+              <Tree scopes={scopes} active={scope} onSelect={(s) => select(s, key)} />
+            ),
+            selection: !translation && (
+              <div className="context-line">
+                <label>
+                  범위
+                  <select
+                    aria-label="컨텍스트 범위"
+                    value={scope}
+                    onChange={(e) => select(e.target.value, key)}
+                  >
+                    {scopes.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.id} {s.parent ? '← ' + s.parent : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  키
+                  <select
+                    aria-label="컨텍스트 키"
+                    value={key}
+                    onChange={(e) => select(scope, e.target.value)}
+                  >
+                    {keys.map((k) => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </select>
+                </label>
+                <button disabled={!node} onClick={() => run({ action: 'trace', scope, key })}>
+                  의존성 추적
+                </button>
+              </div>
+            ),
+            override: !translation && (
+              <>
+                {node && spec && (
+                  <Input
+                    key={JSON.stringify([copy.generation, scope, key, base])}
+                    node={node}
+                    spec={spec}
+                    allow={allow}
+                    apply={pin}
+                    inherit={() => run({ action: 'inherit', base, scope, key })}
+                  />
+                )}
+                {node && !allow && (
                   <small>
-                    {row.note} {row.file} {row.path.join(' › ')}
+                    {spec ? '이 범위에서는 읽기만 가능합니다.' : '파생식의 입력을 선택해 변경하세요.'}
                   </small>
-                  {row.history.length > 0 && (
-                    <details>
-                      <summary>원문 이력</summary>
-                      {row.history.map((h) => (
-                        <div key={h.revision}>
-                          v{h.revision} · {show(h.text)}
-                        </div>
-                      ))}
-                    </details>
-                  )}
-                </section>
-              )
-            })}
-        {result && (
-          <details>
-            <summary>응답 JSON</summary>
-            <pre data-context-response>{JSON.stringify(result, null, 2)}</pre>
-          </details>
-        )}
+                )}
+              </>
+            ),
+            translation: translation && catalog && (
+              <>
+                <div className="context-line">
+                  <label>
+                    번역 언어
+                    <input
+                      value={locale}
+                      aria-label="번역 언어"
+                      onChange={(e) => {
+                        copy.locale = e.target.value
+                        copy.result = undefined
+                        notify()
+                      }}
+                    />
+                  </label>
+                  <button onClick={() => run({ action: 'validate', locale })}>번역 검증</button>
+                  <button
+                    onClick={() => {
+                      const sheet = run({ action: 'export', locale })?.sheet
+                      if (sheet) saveJSON(sheet, locale + '.json')
+                    }}
+                  >
+                    번역 내보내기
+                  </button>
+                  {file('번역 가져오기', true)}
+                </div>
+                <small>
+                  원문 {catalog.locale} · 카탈로그 v{catalog.revision}
+                </small>
+              </>
+            ),
+            status: (
+              <>
+                {result && !result.ok && (
+                  <div role="alert">
+                    {result.error.code} · {result.error.path.join(' › ')} {result.error.message}
+                  </div>
+                )}
+                {totals && (
+                  <div role="status">
+                    승인 {totals.approved}/{totals.total} · 누락 {totals.missing} · 재검수{' '}
+                    {totals.needsReview}
+                  </div>
+                )}
+                {response?.affected && (
+                  <div role="status">
+                    {response.affected.length === 0
+                      ? '변경 없음'
+                      : response.affected.map((row) => (
+                          <div key={row.id}>
+                            {row.id} · 변경 {row.changed.join(', ') || '없음'}{' '}
+                            {row.providers.length > 0 && ' · 공급자 ' + row.providers.join(', ')}
+                          </div>
+                        ))}
+                  </div>
+                )}
+              </>
+            ),
+            origin: !translation && node && <Origin node={node} choose={(k) => select(scope, k)} />,
+            trace: response?.trace?.map((item) => (
+              <div key={item.key} className="context-step">
+                <code>{item.key}</code> {item.reads.join(' + ') || item.provider || '기본값'} →{' '}
+                {show(item.value)}
+              </div>
+            )),
+            catalog:
+              translation &&
+              catalog?.entries
+                .filter((row) => !row.retired)
+                .map((row) => {
+                  const text = Object.hasOwn(row.translations, locale)
+                    ? row.translations[locale]
+                    : undefined
+                  return (
+                    <section key={row.id} className="context-info">
+                      <div>
+                        <code>
+                          {row.object}.{row.field}
+                        </code>{' '}
+                        · {row.id} · v{row.source.revision} ·{' '}
+                        {locale === catalog.locale
+                          ? '원문'
+                          : text?.status === 'approved'
+                            ? '승인'
+                            : text
+                              ? '재검수'
+                              : '누락'}
+                      </div>
+                      <div dir="auto">
+                        <Phrase text={row.source.text} />
+                      </div>
+                      {text && (
+                        <strong dir="auto" lang={locale}>
+                          <Phrase text={text.text} />
+                        </strong>
+                      )}
+                      <small>
+                        {row.note} {row.file} {row.path.join(' › ')}
+                      </small>
+                      {row.history.length > 0 && (
+                        <details>
+                          <summary>원문 이력</summary>
+                          {row.history.map((h) => (
+                            <div key={h.revision}>
+                              v{h.revision} · {show(h.text)}
+                            </div>
+                          ))}
+                        </details>
+                      )}
+                    </section>
+                  )
+                }),
+            response: result && (
+              <details>
+                <summary>응답 JSON</summary>
+                <pre data-context-response>{JSON.stringify(result, null, 2)}</pre>
+              </details>
+            ),
+          }}
+        />
       </fieldset>
     </div>
   )
