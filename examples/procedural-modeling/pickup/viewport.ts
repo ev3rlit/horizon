@@ -1,0 +1,91 @@
+import { createWebGPUDevice } from '../../../packages/rendering/src/device/webgpu'
+import { createWebGL2Device } from '../../../packages/rendering/src/device/webgl2'
+import type { Camera, RenderView } from '../../../packages/rendering/src/host'
+import { allocations } from '../rally/observation'
+import { photoRenderer } from '../rally/photography'
+import { decodeEnvironment } from '../rally/environment'
+import type { Pickup } from './assembly'
+import { stage } from './studio'
+
+export type Api = 'webgl2' | 'webgpu'
+export type Size = readonly [number, number]
+export async function connect(canvas: HTMLCanvasElement, api: Api) {
+  const dev =
+    api === 'webgpu' ? await createWebGPUDevice({ canvas }) : await createWebGL2Device({ canvas })
+  const adapter = () => {
+    if (dev.language === 'wgsl') {
+      const { vendor, architecture, device, description, isFallbackAdapter } = dev.gpu.adapterInfo
+      if (isFallbackAdapter) return ''
+      return [vendor, architecture, device, description].filter(Boolean).join(' ')
+    }
+    const gl = dev.gpu
+    const ext = gl.getExtension('WEBGL_debug_renderer_info')
+    return String(gl.getParameter(ext?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER))
+  }
+  const name = adapter()
+  if (!name || /software|swiftshader|llvmpipe/i.test(name)) {
+    dev.dispose()
+    throw Error('하드웨어 가속 장치를 확인하세요.')
+  }
+  return { device: dev, adapter: name }
+}
+export type Connection = Awaited<ReturnType<typeof connect>>
+export async function studioView(
+  { device }: Connection,
+  lighting: string,
+  truck: Pickup,
+  camera: Camera,
+  size: Size,
+  matte = true,
+) {
+  const asset = await fetch(lighting)
+  if (!asset.ok) throw Error('스튜디오 환경 파일을 불러올 수 없습니다.')
+  const env = await decodeEnvironment('studio', new Uint8Array(await asset.arrayBuffer()))
+  const scene = stage(env)
+  const memory = allocations(device)
+  const renderer = photoRenderer(memory.wrapped, env)
+  let view: RenderView
+  let revision = 1,
+    clock = 0
+  try {
+    view = await renderer.view({
+      id: 'pickup',
+      document: scene.document,
+      world: scene.world(truck, matte, revision),
+      camera,
+      size,
+      jitter: true,
+    })
+  } catch (e) {
+    renderer.dispose()
+    throw e
+  }
+  let displayed = truck
+  let clay = matte
+  async function frame(next: Pickup, finish: boolean, cam: Camera, dim: Size, cut = true) {
+    if (displayed !== next || finish !== clay || cam !== camera || dim !== size) {
+      const world =
+        displayed !== next || finish !== clay ? scene.world(next, finish, ++revision) : undefined
+      await view.update({ camera: cam, size: dim, ...(world && { world }) })
+      camera = cam
+      size = dim
+      displayed = next
+      clay = finish
+    }
+    view.render({ time: clock++ / 60, delta: 1 / 60, cut })
+    await device.idle()
+    const report = view.inspect()
+    if (!report.execution.submitted) throw Error('표시 프레임을 제출하지 못했습니다.')
+    return report.frame
+  }
+  return {
+    frame,
+    digest: env.digest,
+    memory: memory.report,
+    dispose() {
+      view.dispose()
+      renderer.dispose()
+      return memory.report()
+    },
+  }
+}
