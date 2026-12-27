@@ -230,7 +230,7 @@ export function cabin(car: Car) {
         )
       }
 
-      const p: V = [s * 825, h, 718]
+      const p: V = [s * 825, j ? 562 : 411, 718]
       d.lathe(
         'Pin' + j,
         'brass',
