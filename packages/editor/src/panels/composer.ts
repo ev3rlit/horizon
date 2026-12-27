@@ -173,7 +173,11 @@ function steps({ rows, base }: Design): ControlStep[] {
 }
 export const needsEntity = (source: string) =>
   ['initial', 'computed', 'runtime', 'identity', 'event'].includes(source)
-export function buildPanel(design: Design, registry: PanelRegistry) {
+export function buildPanel(
+  design: Design,
+  registry: PanelRegistry,
+  parts: ControlStep[] = steps(design),
+) {
   const { id, title, version, inputs, rows, size, base } = design
   if (inputs.some((n, i) => inputs.indexOf(n) !== i || n === 'scope'))
     reject(
@@ -269,7 +273,7 @@ export function buildPanel(design: Design, registry: PanelRegistry) {
     version,
     size,
     renderer: 'controls',
-    parts: steps(design),
+    parts,
     inputs: ports,
     properties: props,
     dependencies,

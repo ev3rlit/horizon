@@ -109,7 +109,9 @@ export function rowsOf(def: PanelDefinition) {
   layouts.set(def, plan)
   return plan
 }
-function compileRows(def: PanelDefinition) {
+// The panel compiler needs the active rows before it can infer the final
+// input ports, dependencies and editable properties of a derived panel.
+export function resolveRows(def: Pick<PanelDefinition, 'id' | 'parts'>) {
   // Use the public inspection compiler for ordered overrides and provenance.
   // No mutable property or callback enters the readout plan.
   const parts = def.parts.map((step) => {
@@ -124,6 +126,10 @@ function compileRows(def: PanelDefinition) {
     if (part.kind === 'remove') reject('control.source', source, '표시할 행이 사라졌습니다.')
     return { item: part.row, source }
   })
+  return { rows, steps }
+}
+function compileRows(def: PanelDefinition) {
+  const { rows, steps } = resolveRows(def)
   const active = new Map(rows.map((row) => [row.item.id, row]))
   if (rows.length > 128) reject('control.count', ['parts'], '패널 하나에 128개까지 배치할 수 있습니다.')
   for (const { item, source } of rows) {
