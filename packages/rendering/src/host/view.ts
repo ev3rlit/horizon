@@ -127,6 +127,8 @@ export type SubmissionReceipt = Readonly<{
   frame: number | null
   planHash: string
   passes: readonly number[]
+  /** A shared submission has no view.inspect() of its own. Only its actual work is charged. */
+  sharedWork?: Readonly<Pick<ViewReport, 'passes' | 'metrics'>>
   size: readonly [number, number]
   scale: readonly [number, number]
 }>
@@ -1054,6 +1056,32 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           passes: Object.freeze(
             scheduled.steps.flatMap((step) => (step.kind === 'pass' ? [step.index] : [])),
           ),
+          ...(shared && {
+            sharedWork: Object.freeze({
+              metrics: Object.freeze({
+                ...Object.fromEntries(metrics),
+                'render.draw.calls': count.calls,
+                'render.draw.instances': count.instances,
+                'render.geometry.triangles': count.triangles,
+                'render.draw.uncounted': count.unknown,
+              }),
+              passes: Object.freeze(
+                scheduled.passes.flatMap(({ pass, state }, k) =>
+                  state === 'ran' || state === 'part'
+                    ? [
+                        Object.freeze({
+                          pass,
+                          feature: plan.passes[k].feature,
+                          state,
+                          cpu: cpu.get(pass) ?? 0,
+                          gpu: null,
+                        }),
+                      ]
+                    : [],
+                ),
+              ),
+            }),
+          }),
           size: Object.freeze([...settings.size] as const),
           scale: Object.freeze([...settings.scale] as const),
         })

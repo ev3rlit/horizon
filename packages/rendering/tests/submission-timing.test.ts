@@ -217,3 +217,37 @@ test('display timings merge by accepted order and clock origin', async () => {
   assert.equal(lost.missing, 'lost')
   assert.equal(lost.gpu, null)
 })
+
+test('live display expires complete groups and keeps late or orphan replies out of later samples', async () => {
+  const { displayTrace } = await import('../src/device/display')
+  let t = 0
+  const trace = displayTrace(() => t)
+  const costs = Array.from({ length: 129 }, (_, i) =>
+    trace.accept(i, [
+      { submission: 2 * i, view: null },
+      { submission: 2 * i + 1, view: 'A' },
+    ]),
+  )
+  assert.equal(costs[0].missing, 'expired')
+  assert.equal(costs[1].missing, 'pending')
+  const reply = (frame: number) => trace.observe({ frame, passes: [], gpu: 1 })
+  reply(0)
+  reply(800)
+  t = 5000
+  reply(2)
+  assert.equal(costs.at(-1)!.missing, 'expired')
+  assert.deepEqual(trace.anomalies, { duplicate: 0, late: 2, orphan: 1 })
+  const group = trace.accept(
+    130,
+    [
+      { submission: 900, view: null },
+      { submission: 901, view: 'A' },
+    ],
+    -1,
+  )
+  reply(-1)
+  reply(-1)
+  assert.equal(group.gpu, 1)
+  assert.equal(trace.anomalies.duplicate, 1)
+  trace.close()
+})

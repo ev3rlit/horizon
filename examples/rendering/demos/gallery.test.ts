@@ -130,7 +130,12 @@ for (const compute of [true, false])
             dev.commands.filter((c) => (c.kind === 'raster' || c.kind === 'compute') && c.label === name)
               .length
           for (let i = 0; i < 4; i++) {
-            await stage.frame(next(), i / 60, 1 / 60)
+            const frame = await stage.frame(next(), i / 60, 1 / 60)
+            if (demo === sky)
+              assert.equal(
+                frame.report.passes.filter((p) => p.pass === 'shared/cloud.gradients').length,
+                Number(i === 0),
+              )
             assert.equal(count(), 1, name)
           }
         } finally {

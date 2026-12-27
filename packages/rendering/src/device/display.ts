@@ -215,9 +215,22 @@ export type DisplayCost = {
 }
 
 /** Bind receipts before the device observer delivers its microtasks. One clock domain per device. */
-export function displayTrace() {
+export function displayTrace(clock: () => number = () => performance.now()) {
   const waiting = new Map<number, (obs: TimingObservation | null) => void>()
+  const pending = new Map<DisplayCost, { since: number; expire: () => void }>()
+  const sealed = new Map<number, 'expired' | 'done'>()
+  const anomalies = { orphan: 0, duplicate: 0, late: 0 }
+  let closed = false
+  const expire = () => {
+    const now = clock()
+    for (const entry of pending.values()) {
+      if (now - entry.since < 5000) break
+      entry.expire()
+    }
+  }
   function accept(seq: number, rows: readonly Accepted[], group?: number): DisplayCost {
+    expire()
+    rows = Object.freeze(rows.map(({ submission, view }) => Object.freeze({ submission, view })))
     const result: DisplayCost = {
       submissions: rows,
       gpu: null,
@@ -225,14 +238,33 @@ export function displayTrace() {
       passes: Object.create(null),
     }
     const ids = group === undefined ? rows.map((r) => r.submission) : [group]
-    if (!ids.length || new Set(ids).size !== ids.length || ids.some((id) => waiting.has(id))) {
+    if (
+      closed ||
+      !rows.length ||
+      new Set(rows.map((r) => r.submission)).size !== rows.length ||
+      !ids.length ||
+      new Set(ids).size !== ids.length ||
+      ids.some((id) => waiting.has(id))
+    ) {
       result.missing = 'identity'
       return result
     }
     const observed = new Map<number, TimingObservation>()
     const finished = () => {
-      for (const id of ids) waiting.delete(id)
+      pending.delete(result)
+      for (const id of ids) {
+        waiting.delete(id)
+        sealed.set(id, result.missing === 'expired' ? 'expired' : 'done')
+      }
+      while (sealed.size > 1024) sealed.delete(sealed.keys().next().value!)
     }
+    pending.set(result, {
+      since: clock(),
+      expire() {
+        result.missing = 'expired'
+        finished()
+      },
+    })
     for (const id of ids)
       waiting.set(id, (obs) => {
         if (!obs) {
@@ -240,7 +272,10 @@ export function displayTrace() {
           finished()
           return
         }
-        if (observed.has(id)) return
+        if (observed.has(id)) {
+          anomalies.duplicate++
+          return
+        }
         observed.set(id, obs)
         if (observed.size !== ids.length) return
         finished()
@@ -274,14 +309,24 @@ export function displayTrace() {
           }
         }
       })
-    while (waiting.size > 512) waiting.values().next().value!(null)
+    while (pending.size > 128) pending.values().next().value!.expire()
     return result
   }
   return {
     accept,
-    observe: (obs: TimingObservation) => waiting.get(obs.frame)?.(obs),
+    anomalies,
+    expire,
+    observe(obs: TimingObservation) {
+      expire()
+      const send = waiting.get(obs.frame)
+      if (send) send(obs)
+      else if (sealed.get(obs.frame) === 'expired') anomalies.late++
+      else if (sealed.has(obs.frame)) anomalies.duplicate++
+      else anomalies.orphan++
+    },
     close() {
-      for (const expire of waiting.values()) expire(null)
+      closed = true
+      for (const entry of pending.values()) entry.expire()
     },
   }
 }

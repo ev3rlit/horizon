@@ -5,7 +5,7 @@ import {
   type RenderScene,
 } from '@everlight/rendering/host'
 import type { Device, DisplayTrace, DisplayCost } from '@everlight/rendering/device'
-import { createDisplayGroup } from '@everlight/rendering/integration'
+import { createDisplayGroup, type SubmissionReceipt } from '@everlight/rendering/integration'
 import { EngineFault, issue } from '../../../packages/engine/src/result.js'
 import { camera, publication } from './scene'
 import type { Frame } from './spec'
@@ -98,6 +98,7 @@ export function player(
     }
     const tick = { time, delta: initial ? 0 : delta, cut: initial || !!value.cut }
     let cost: DisplayCost | undefined
+    let shared: SubmissionReceipt['sharedWork']
     if (two) {
       const order = value.reverse ? [views[1], views[0]] : views
       const req = { ...tick, seq: seq++, views: order, cycleBudget: value.budget }
@@ -142,6 +143,7 @@ export function player(
       }
       const measured = trace && device.measureGroup?.(draw)
       const accepted = measured?.value ?? draw()
+      shared = accepted.submissions.find((r) => r.view === null)?.sharedWork
       cost = trace?.accept(
         accepted.seq,
         accepted.submissions.map(({ view, submission }) => ({ view, submission })),
@@ -155,6 +157,7 @@ export function player(
       cost = trace?.accept(report.frame, [{ submission: report.submission, view: report.id }])
     if (two) {
       const reports = [report, views[1].inspect()]
+      const participants = shared ? [...reports, shared] : reports
       const metrics = { ...report.metrics }
       for (const key of [
         'render.draw.calls',
@@ -162,16 +165,19 @@ export function player(
         'render.draw.uncounted',
         'render.geometry.counters.triangles',
       ]) {
-        if (reports.some((r) => r.metrics[key] !== undefined))
-          metrics[key] = reports.reduce((n, r) => n + (r.metrics[key] ?? 0), 0)
+        if (participants.some((r) => r.metrics[key] !== undefined))
+          metrics[key] = participants.reduce((n, r) => n + (r.metrics[key] ?? 0), 0)
       }
       report = {
         ...report,
         metrics,
         timing: null,
-        passes: reports.flatMap((r) =>
-          r.passes.map((p) => ({ ...p, pass: r.id + '/' + p.pass, gpu: null })),
-        ),
+        passes: [
+          ...(shared?.passes ?? []).map((p) => ({ ...p, pass: 'shared/' + p.pass })),
+          ...reports.flatMap((r) =>
+            r.passes.map((p) => ({ ...p, pass: r.id + '/' + p.pass, gpu: null })),
+          ),
+        ],
       }
     }
     value.geometry?.stream.feedback(two ? [report, views[1].inspect()] : [report])
