@@ -66,6 +66,11 @@ test('All corner triangles have area and share their interior edges in opposing 
         .cross(point(c).sub(point(a)))
         .length()
       assert.ok(area > 1e-12, id + ' face ' + j / 3)
+      const face = point(b)
+        .sub(point(a))
+        .cross(point(c).sub(point(a)))
+      for (const k of [a, b, c])
+        assert.ok(face.dot(new Vector3().fromArray(mesh.normals!, 3 * k)) > 0, id + ' reversed at ' + k)
       for (const [p, q] of [
         [a, b],
         [b, c],

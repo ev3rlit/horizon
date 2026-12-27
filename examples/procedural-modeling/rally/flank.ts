@@ -21,15 +21,22 @@ export function corner(end: number, u: number, v: number): V {
   if (sill) first[0] += (finish[0] - a) * (1 - h) ** 2
   // Use the transverse tangent of the actual stamping (including its rake).
   const peer = endRail(end, v, 0.9999)
-  const step = (finish[0] - start[0]) * (end > 0 ? 1.25 : 1.58)
+  // The shoulder turns towards the deck lid and the headlight fillet.
+  // A vanishing transverse handle would pinch the highlight at the corner.
+  const span = finish[0] - start[0]
+  const step =
+    end < 0
+      ? mix(span * 1.58, -51, crown)
+      : 1.25 * span - 87 * Math.sin(Math.PI * Math.max(0, (t - 0.32) / 0.68)) ** 2
   const last = [
     step,
     (step * (finish[1] - peer[1])) / (finish[0] - peer[0]),
     (step * (finish[2] - peer[2])) / (finish[0] - peer[0]),
   ]
   if (end < 0) {
-    last[1] = mix(last[1], -25.8, crown)
-    last[2] = mix(last[2], -4.2, crown)
+    const next = endRail(-1, v + 0.0001)
+    const velocity = (-crown * 0.05) / 0.0001
+    for (let i = 0; i < 3; i++) last[i] += velocity * (next[i] - finish[i])
     if (v === 1) return rearShoulder(u)
   }
   const at = (i: number) =>

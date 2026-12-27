@@ -9,7 +9,7 @@ import { compareMasks, compareTargets, compareMotion } from './compare.js'
 import { rallyLod } from './lod.js'
 
 const car = buildCar()
-test('A measures two directions independently, including failed outlines, on the base vehicle only', () => {
+test('The closed body meets the drawing limits in both directions on all four views', () => {
   const overlays: string[] = []
   const results = compareMasks(car, (key, svg) => {
     assert.match(svg, /3840 2160/)
@@ -23,6 +23,7 @@ test('A measures two directions independently, including failed outlines, on the
     assert.equal(result.max, Math.max(result.actual.max, result.required.max))
     assert.ok(Number.isFinite(result.max) && result.max >= result.p95)
     assert.equal(result.pass, result.p95 <= 2 && result.max <= 5)
+    assert.ok(result.pass, 'Body silhouette outside drawing tolerances ' + JSON.stringify(result))
   }
   assert.throws(() => compareMasks(buildCar({ door: 15 })), /Closed baseline/)
 })
