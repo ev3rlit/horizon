@@ -73,6 +73,7 @@ async function tick() {
       previous.size &&
       (error.message === 'missing inputs' ||
         error.message === 'different run' ||
+        error instanceof SyntaxError ||
         error.code === 'ENOENT')
     ) {
       previous.clear()

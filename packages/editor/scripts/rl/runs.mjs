@@ -133,7 +133,7 @@ export function registry({ base, changed, timingOnly = false }) {
       slots: r.slots,
       buffered: r.buffered,
       updates: r.updates,
-      version: r.version,
+      version: r.reports.size ? r.version : 0,
       generation: r.generation,
       canControl: !!(owner && r.monitor?.connected && ['running', 'paused'].includes(r.phase)),
       pending: r.pending?.op,

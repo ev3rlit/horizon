@@ -95,6 +95,7 @@ function Workspace() {
   const files = useRef<HTMLInputElement | null>(null)
   const run = status.runs.find((r) => r.id === selected)
   const attempt = run?.attemptId
+  const generation = run?.generation
   const lastSeen = useRef('')
   const connected = status.connected
   const control = connected && status.owner && run?.canControl
@@ -113,6 +114,8 @@ function Workspace() {
   }, [])
   useEffect(() => {
     if (!run || !connection.current) return
+    // A replaced or unreadable source invalidates both panels, including pinned decisions.
+    show(undefined)
     let current = true
     const off = connection.current.select(run, (next) => {
       if (current && next.runId === run.id) show(next)
@@ -121,7 +124,7 @@ function Workspace() {
       current = false
       off()
     }
-  }, [selected, attempt])
+  }, [selected, attempt, generation])
   async function guard(label: string, action: () => Promise<void>) {
     const id = ++request.current
     spin(label)
