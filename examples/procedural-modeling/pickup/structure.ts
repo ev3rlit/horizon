@@ -8,21 +8,40 @@ import { mix, pi, type Pair } from './forming'
 export const backbone = section(
   'frame',
   '프레임과 크로스멤버',
-  ['end', 'sill', 'cabEnd', 'half', 'clearance', 'rear'],
+  ['end', 'sill', 'cabEnd', 'half', 'clearance', 'rear', 'radius'],
   single,
   (g, d) => {
     const start = nose + 115
+    // Side elevation of a boxed ladder rail. Step above each half shaft, then
+    // return into the bumper carrier instead of presenting an open square end.
+    const kick = Math.max(205, d.radius + 68 - d.clearance)
+    const stations = [
+      [start, 177, 116],
+      [front - 465, 180, 120],
+      [front - 215, kick, 90],
+      [front + 177, kick, 90],
+      [front + 630, 0, 160],
+      [d.rear - 673, 0, 160],
+      [d.rear - 168, kick, 90],
+      [d.rear + 188, kick, 90],
+      [d.end - 206, 186, 121],
+      [d.end, 186, 113],
+    ]
+    const web: Pair[] = [
+      ...stations.map(([z, y]): Pair => [z, y]),
+      ...stations.map(([z, y, h]): Pair => [z, y + h]).reverse(),
+    ]
     for (const side of [-1, 1]) {
-      g.pad(
-        'liner',
-        [side * 443, d.clearance + 80, (d.end + start) / 2],
-        [104, 160, d.end - start],
-        15,
-        4,
-      )
+      g.panel('liner', [side * 443, d.clearance, 0], web, 104, 24, 5, [0, -pi / 2, 0])
     }
-    for (const z of [start + 100, front + 560, d.cabEnd - 70, d.rear + 555, d.end - 50]) {
-      g.pad('dark', [0, d.clearance + 125, z], [1050, 94, 95], 11, 3)
+    for (const [z, h] of [
+      [start + 100, 237],
+      [front + 560, 133],
+      [d.cabEnd - 70, 111],
+      [d.rear + 555, 266],
+      [d.end - 50, 245],
+    ]) {
+      g.pad('dark', [0, d.clearance + h, z], [1050, 94, 95], 11, 3)
     }
     const floor = front + 540
     g.pad(
