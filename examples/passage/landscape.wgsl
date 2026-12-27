@@ -161,10 +161,10 @@ fn kernel(id:vec3u)->Out {
   let showBike=riding || distance(ro,bikeOrigin())<175.0;
   var walker=vec4f(0.0);
   if (showBike) { walker=bike(ro,rd,t,opening()); }
-  if (!riding) {
-    let person=traveller(ro,rd,select(t,walker.w,walker.w>0.0),opening());
-    if(person.w>0.0) {walker=person;}
-  }
+  // Both surfaces use the eye ray's distance in metres. The hull can pass
+  // between the two boots without changing the rider's material or pose.
+  let person=textureLoad(figure,vec2i(id.xy),0);
+  if(person.w>0. && person.w<select(t,walker.w,walker.w>0.)){walker=person;}
   if(walker.w>0.0){
     t=walker.w;
     c=walker.rgb;
@@ -178,8 +178,8 @@ fn kernel(id:vec3u)->Out {
     if(base.x<=.0001){c=waterShade(p,rd,t,vis);}
     else{c=landShade(p,rd,t,base,vis);}
     if(showBike){c*=bikeShadow(p);}
+    c*=travellerShadow(p);
     if(!riding){
-      c*=travellerShadow(p);
       if(t<27.0 && u.motion.w>0.0){c=traces(c,p,base.x<=.0001);}
     }
     c=airLight(c,rd,p,t);

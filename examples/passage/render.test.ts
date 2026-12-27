@@ -4,9 +4,11 @@ import { runnerImport } from 'vite'
 import { createRecordingDevice } from '@everlight/rendering/device'
 import { createRenderer } from '@everlight/rendering/host'
 import config from './vite.config.ts'
+import { sampleTraveller } from './traveller'
+import { figureInputs } from './outfit'
 import { duration } from './sequence'
 import { arrive, atRest, tick } from './walk'
-import { interact, startJourney, travel } from './vehicle'
+import { interact, parked, startJourney, travel } from './vehicle'
 
 // Load the actual scene through Vite so the test uses the same WGSL sources as the player.
 const { module: scene } = await runnerImport<typeof import('./scene')>('./scene.ts', {
@@ -32,7 +34,7 @@ for (const compute of [true, false]) {
         device.clear()
         await film.drawAt(view, last, time)
         const steps = device.commands.filter((c) => c.kind === 'compute' || c.kind === 'raster')
-        assert.equal(steps.length, last < 0 ? 5 : 3, 'unexpected pass count at ' + time)
+        assert.equal(steps.length, last < 0 ? 7 : 5, 'unexpected pass count at ' + time)
         assert.equal(device.commands.filter((c) => c.kind === 'present').length, 1)
         assert.equal(device.commands.filter((c) => c.kind === 'submit').length, 1)
         last = time
@@ -63,16 +65,36 @@ for (const compute of [true, false]) {
         await film.drawAt(view, last, actor?.time ?? 96, actor)
         last = actor?.time ?? 96
         const draws = device.commands.filter((c) => c.kind === 'compute' || c.kind === 'raster')
-        assert.equal(draws.length, 3)
+        assert.equal(draws.length, 5)
+        // The original vertex and index buffers survive every mode change.
+        assert.equal(
+          device.commands.some((c) => c.kind === 'createBuffer' || c.kind === 'writeBuffer'),
+          false,
+        )
         const bindings = draws.flatMap((d) =>
           d.kind === 'compute' ? d.bindings : d.batches.flatMap((b) => b.bindings),
         )
         const block = bindings.flatMap((b) =>
-          b.kind === 'uniform' && b.values?.actor ? [b.values] : [],
+          b.kind === 'uniform' && b.values?.trail ? [b.values] : [],
         )[0]
         assert.ok(block)
         const pose = actor ?? arrive()
-        assert.deepEqual(block.actor, [pose.x, pose.y, pose.z, pose.yaw].map(Math.fround))
+        const palettes = bindings.flatMap((b) =>
+          b.kind === 'uniform' && b.values?.joints ? [b.values.joints] : [],
+        )
+        assert.equal(palettes.length, 2)
+        assert.ok(palettes[0].every(Number.isFinite))
+        assert.deepEqual(palettes[0], palettes[1])
+        const bike = actor === rider ? rider.bike : parked(flat)
+        const sample = sampleTraveller(pose, bike, flat, last)
+        const fitted = figureInputs(sample, {
+          ...bike,
+          speed: Math.abs(bike.speed),
+          walk: pose.gaitSpeed ?? pose.speed,
+          time: last,
+        })
+        assert.deepEqual(palettes[0], fitted.joints.map(Math.fround))
+        assert.deepEqual(block.leftSole, fitted.left.map(Math.fround))
         assert.equal(block.motion[3], pose.step)
         assert.deepEqual(block.trail, pose.trail.map(Math.fround))
         const shutter = bindings.flatMap((b) =>

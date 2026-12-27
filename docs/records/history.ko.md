@@ -57,6 +57,8 @@
 
 ## 캐릭터와 애니메이션
 
+**Passage 여행자 결정(2026-12-27, 같은 날 보완).** [여행자](../../examples/passage/README.md)의 기존 콘셉트와 색상, 의상을 유지하고 얼굴을 보이지 않게 한다. 걸을 때와 탈 때 서로 다른 머리와 옷으로 전환하던 방식을 없앤다. 도보·승하차·주행 전 구간에서 같은 헬멧, 불투명 바이저, 검은 외투, 주황 스카프와 배낭을 사용한다. 같은 의상과 장비의 세부 묘사를 높인다. [걷기와 달리기](../../examples/passage/docs/features/intro/gait-reference.ko.md), [바이크 승하차](../../examples/passage/docs/features/intro/rider-reference.ko.md)는 실제 영상의 관절 움직임과 손발이 닿는 순서를 분석해 조정한다.
+
 **통합 설계 요청(2026-12-27).** 제안서 v2와 01 분석을 바탕으로 [02 Max 통합 설계](../features/character-animation/contract.ko.md)를 피처 폴더에 작성한다. 기존 엔진의 함수 합성과 선언형 구조를 최대한 활용하고 절차적 모델링과의 관계를 함께 설계한다. [인수 시험과 검산](../features/character-animation/contract-verification.ko.md)은 설계 근거이며 제품 구현과 실기 검증은 후속 단계다.
 
 **분석 요청(2026-12-27).** 제안서 v2에 따라 [01 Ultra 전체 시스템 분석](../features/character-animation/analysis.ko.md)을 피처 폴더에 남긴다. 기존 연산으로 합성되는 범위와 새 연결이 필요한 사례를 재현하고, 절차적 모델링과 함께 설계할 쟁점을 구분한다.

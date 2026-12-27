@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { transform } from 'everlight-engine/spatial'
 import { atRest, controls } from './walk'
 import { stoneAt, type Ground } from './terrain'
+import { names, sampleTraveller } from './traveller'
 import {
   alongside,
   chase,
@@ -34,6 +36,158 @@ function mount(ground: Ground = flat, rate = 60) {
   assert.equal(s.bike.seat, 1)
   return s
 }
+test('side approaches turn towards the bars while still moving', () => {
+  for (const side of [-1, 1]) {
+    const s = startJourney(flat)
+    const b = s.bike
+    b.yaw = 0
+    s.x = b.x + side * 2.5
+    s.z = b.z
+    interact(s, flat)
+    const foot = alongside(b, flat)
+    let turn = 0
+    for (let i = 0; i < 480 && b.mode === 'approach'; i++) {
+      const remaining = Math.hypot(s.x - foot.x, s.z - foot.z)
+      const yaw = s.yaw
+      travel(s, atRest, 1 / 120, flat)
+      if (remaining < 0.055) turn += Math.abs(s.yaw - yaw)
+    }
+    assert.equal(b.mode, 'mount')
+    assert.ok(turn < Math.PI / 9, 'more than 20 degrees left in the last 55 mm')
+  }
+})
+test('a half turn alternates the boots and keeps a sole planted in world space', () => {
+  for (const side of [-1, 1]) {
+    const s = startJourney(flat)
+    const b = s.bike
+    b.yaw = 0
+    Object.assign(s, alongside(b, flat, side), { yaw: Math.PI * side })
+    const soles = () => {
+      const { globals } = sampleTraveller(s, b, flat, s.time)
+      return ['leftFoot', 'rightFoot'].map((key) =>
+        transform.applyPoint(globals[key], [0, -0.09, -0.059]),
+      )
+    }
+    let previous = soles()
+    const lifted: number[] = []
+    interact(s, flat)
+    for (let i = 0; i < 180 && b.mode === 'approach'; i++) {
+      travel(s, atRest, 1 / 120, flat)
+      const current = soles()
+      const shifts = current.map((p, j) => Math.hypot(...p.map((n, k) => n - previous[j][k])))
+      assert.ok(Math.min(...shifts) < 0.002, 'both boots slid during a turn')
+      assert.ok(Math.abs(Math.min(...current.map((p) => p[1])) - flat()) < 0.002)
+      const high = current.findIndex((p) => p[1] - flat() > 0.03)
+      if (high >= 0 && lifted.at(-1) !== high) lifted.push(high)
+      previous = current
+    }
+    assert.equal(b.mode, 'mount')
+    assert.ok(lifted.length >= 4, 'the turn should take several alternating steps')
+  }
+})
+test('a nearby rider can step backwards without turning around twice', () => {
+  const s = startJourney(flat)
+  const b = s.bike
+  b.yaw = 0
+  const foot = alongside(b, flat)
+  Object.assign(s, foot, { z: foot.z - 0.23 })
+  interact(s, flat)
+  for (let i = 0; i < 120 && b.mode === 'approach'; i++) {
+    travel(s, atRest, 1 / 120, flat)
+    assert.ok(Math.abs(s.yaw) < 0.1)
+  }
+  assert.equal(b.mode, 'mount')
+  assert.equal(s.z, foot.z)
+})
+test('cancelling during a pivot hands both boot contacts and the body lean back to walking', () => {
+  for (const frame of [12, 24, 35, 59, 81, 105]) {
+    const s = startJourney(flat)
+    const b = s.bike
+    b.yaw = 0
+    Object.assign(s, alongside(b, flat), { yaw: Math.PI })
+    const pose = () => sampleTraveller(s, b, flat, s.time).globals
+    interact(s, flat)
+    advance(s, frame / 120, atRest, flat, 120)
+    assert.ok(s.alignment)
+    const before = pose()
+    interact(s, flat)
+    assert.equal(b.mode, 'foot')
+    const after = pose()
+    for (const name of ['leftFoot', 'rightFoot', 'pelvis', 'head']) {
+      assert.ok(
+        before[name].every((v, i) => Math.abs(v - after[name][i]) < 1e-5),
+        name,
+      )
+    }
+    advance(s, 0.5)
+    assert.equal(s.alignment, undefined)
+    assert.equal(s.closing, undefined)
+  }
+})
+test('the final approach settles before the pose switches support frames', () => {
+  const slope: Ground = (x, z) => 8 - 0.12 * x + 0.27 * z
+  for (const ground of [flat, slope]) {
+    const s = startJourney(ground)
+    const bike = s.bike
+    const foot = alongside(bike, ground)
+    const pose = () => sampleTraveller(s, bike, ground, s.time).globals
+    interact(s, ground)
+    let settled = 0
+    for (let i = 0; i < 480 && bike.mode === 'approach'; i++) {
+      const lastStep = Math.hypot(s.x - foot.x, s.z - foot.z) < 0.07
+      const before = lastStep ? pose() : undefined
+      travel(s, atRest, 1 / 120, ground)
+      if (!before) continue
+      const after = pose()
+      const handoff = bike.mode !== 'approach'
+      for (const key of ['pelvis', 'leftFoot', 'rightFoot', 'leftHand', 'rightHand']) {
+        const delta: number[] = [12, 13, 14].map((k) => after[key][k] - before[key][k])
+        assert.ok(Math.hypot(...delta) < (handoff ? 0.01 : 0.04), key + ' jumped during alignment')
+      }
+      settled++
+    }
+    assert.ok(settled > 0)
+    assert.equal(bike.mode, 'mount')
+    assert.equal(s.speed, 0)
+    assert.equal(s.gaitSpeed, 0)
+    advance(s, drive.climbSeconds + 0.1, atRest, ground)
+    assert.equal(bike.mode, 'ride')
+    interact(s, ground)
+    for (let i = 0; i < 360 && s.bike.mode !== 'foot'; i++) {
+      travel(s, atRest, 1 / 120, ground)
+    }
+    assert.equal(s.bike.mode, 'foot')
+    assert.equal(s.speed, 0)
+    assert.equal(s.gaitSpeed, 0)
+  }
+})
+test('the leg swinging across the saddle clears both engine barrels', () => {
+  const frames = Math.round(drive.climbSeconds * 120)
+  for (const side of [-1, 1]) {
+    const s = startJourney(flat)
+    const bike = s.bike
+    bike.side = side
+    Object.assign(s, alongside(bike, flat), { yaw: bike.yaw })
+    const leg = names(-side)
+    for (let i = 1; i <= frames; i++) {
+      bike.seat = i / frames
+      const { globals, frame } = sampleTraveller(s, bike, flat, s.time + i / 120)
+      const inverse = transform.inverse(frame)
+      const local = (key: string) =>
+        transform.applyPoint(inverse, transform.applyPoint(globals[key], [0, 0, 0]))
+      const knee = local(leg.shin)
+      const ankle = local(leg.foot)
+      // Sample the shin capsule against the finite cylinders in bike.wgsl.
+      for (let j = 0; j <= 20; j++) {
+        const [x, y, z] = knee.map((v, k) => v + (ankle[k] - v) * (j / 20))
+        const radial = Math.hypot(Math.abs(x) - 0.354, y + 0.023) - 0.147
+        const axial = Math.abs(z - 0.79) - 0.51
+        const clearance = Math.hypot(Math.max(0, radial), Math.max(0, axial))
+        assert.ok(clearance >= 0.074, leg.shin + ' clipped an engine at frame ' + i)
+      }
+    }
+  }
+})
 test('walk to the saddle, plant feet, blend to chase, coast down and reboard the same bike', () => {
   const s = startJourney(flat)
   assert.ok(separation(s) < drive.reach)

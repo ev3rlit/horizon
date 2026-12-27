@@ -1,5 +1,17 @@
 import { clamp, stoneAt, type Ground } from './terrain'
-import { arrive, atRest, controls, follow, tick, type Intent, type Point, type Walker } from './walk'
+import {
+  arrive,
+  atRest,
+  controls,
+  follow,
+  gait,
+  tick,
+  type Intent,
+  type Point,
+  type Walker,
+} from './walk'
+import { closing } from './stride'
+import { alignment, cancelTurn, turnPose } from './approach'
 
 type State = 'foot' | 'approach' | 'mount' | 'ride' | 'brake' | 'dismount'
 export const drive = {
@@ -110,6 +122,9 @@ function insideHull(b: Bike, x: number, z: number) {
   return Math.abs(p.side) < 0.72 && Math.abs(p.back + 0.12) < 1.72
 }
 function change(s: Journey, mode: State) {
+  if (mode === 'foot' && s.closing?.destination) s.closing = { ...s.closing, destination: undefined }
+  if (mode === 'foot' && s.alignment) s.closing = cancelTurn(s, s.alignment)
+  s.alignment = undefined
   s.bike.mode = mode
   s.bike.locating = false
   s.bike.changeAt = s.time
@@ -157,13 +172,63 @@ function align(s: Journey, ground: Ground, dt: number) {
   const p = local(b, s.x, s.z)
   // An approach from a nose or tail goes around the fairing before closing on the seat.
   const around = p.side * b.side < 0.75 && Math.abs(p.back + 0.12) > 1.63
-  const goal = around ? point(b, b.side * 0.98, p.back) : foot
+  // Enter the last step from behind the foothold so the walk already turns
+  // toward the bars. A rider walking down from the nose needs a full pivot.
+  const lateral = Math.abs(p.side - b.side * 0.91)
+  const offset = p.back >= 0.08 - lateral * 0.4 ? Math.min(lateral * 1.33, 0.28) : 0
+  const goal = around
+    ? point(b, b.side * 1.18, Math.sign(p.back) * Math.min(Math.abs(p.back), 2.02))
+    : point(b, b.side * 0.91, 0.08 + offset)
   const gap = Math.hypot(goal.x - s.x, goal.z - s.z)
-  const direction = Math.atan2(goal.x - s.x, s.z - goal.z)
+  const remaining = Math.hypot(foot.x - s.x, foot.z - s.z)
+  const finish = !around && remaining < 0.035
+  const direction = finish ? b.yaw : Math.atan2(goal.x - s.x, s.z - goal.z)
   const angle = wrap(direction - s.yaw)
-  const finish = !around && gap < 0.055
-  const effort = finish ? 0 : clamp(gap * 3, 0.08, 1) * clamp(1 - Math.abs(angle) * 0.68, 0, 1)
-  if (!finish) s.yaw = wrap(s.yaw + clamp(angle, -dt * 7, dt * 7))
+  const smallTurn = 0.31
+  if (!s.alignment && !s.speed && !s.gaitSpeed && !s.closing) {
+    const facing = wrap(b.yaw - s.yaw)
+    // If already within one step, close sideways or backwards without
+    // first spinning to face the mark and then turning back to the bars.
+    if (!around && remaining <= 0.4 && (remaining > 0.015 || Math.abs(facing) >= smallTurn)) {
+      s.alignment = alignment(s, facing, foot.x - s.x, foot.z - s.z)
+    } else if (!finish && Math.abs(angle) > 1.35) s.alignment = alignment(s, angle)
+  }
+  if (s.alignment) {
+    const turn = s.alignment
+    tick(s, atRest, dt, ground)
+    const next = turnPose(turn, s.time)
+    const y = floor(ground, next.x, next.z)
+    if (stoneAt(next.x, y, next.z, 0.3) || stoneAt(next.x, y + 1.8, next.z, 0.3)) {
+      change(s, 'foot')
+      hint(s, '차체 옆으로 조금 더 다가가세요')
+      return
+    }
+    s.turnRate = wrap(next.yaw - s.yaw) / dt
+    s.yaw = wrap(next.yaw)
+    s.x = next.x
+    s.z = next.z
+    s.y = y
+    s.wet = s.y <= 0.01
+    if (s.time >= turn.start + turn.steps * turn.seconds) {
+      s.alignment = undefined
+      s.turnRate = 0
+    }
+    return
+  }
+  if (!around && remaining < 0.17 && !s.closing && s.speed > 0.35) {
+    const base = closing(s, gait(s.gaitSpeed ?? s.speed, s.grade))
+    const yaw = Math.abs(wrap(b.yaw - s.yaw)) < smallTurn ? b.yaw : s.yaw
+    s.closing = { ...base, seconds: 0.228, destination: { x: foot.x, z: foot.z, yaw } }
+  }
+  const effort = finish ? 0 : clamp(gap * 2.15, 0, 1) * clamp(1 - Math.abs(angle) * 0.68, 0, 1)
+  const fromX = s.x,
+    fromZ = s.z
+  const rotation = finish
+    ? Math.abs(angle) < smallTurn
+      ? angle * damp(12, dt)
+      : 0
+    : clamp(angle, -dt * 7, dt * 7)
+  s.yaw = wrap(s.yaw + rotation)
   const rel = s.yaw - s.heading
   tick(
     s,
@@ -172,11 +237,23 @@ function align(s: Journey, ground: Ground, dt: number) {
     ground,
     (x, z) => insideHull(b, x, z),
   )
+  s.turnRate += (rotation / dt) * damp(11, dt)
   if (finish) {
-    s.speed = 0
-    s.yaw = wrap(s.yaw + clamp(wrap(b.yaw - s.yaw), -dt * 6, dt * 6))
-    if (Math.abs(wrap(b.yaw - s.yaw)) < 0.02) {
-      Object.assign(s, foot, { yaw: b.yaw, pivot: foot.y, phase: 0, wet: foot.y <= 0.01 })
+    // The walker decelerates on its normal clock. During the last few
+    // centimetres, close on the foothold even while turning towards the bars.
+    const settle = damp(10, dt)
+    s.x = mix(fromX, foot.x, settle)
+    s.z = mix(fromZ, foot.z, settle)
+    s.y = floor(ground, s.x, s.z)
+    s.wet = s.y <= 0.01
+    if (
+      remaining < 0.003 &&
+      !s.speed &&
+      !s.gaitSpeed &&
+      !s.closing &&
+      Math.abs(wrap(b.yaw - s.yaw)) < 0.02
+    ) {
+      Object.assign(s, foot, { yaw: b.yaw, pivot: foot.y, phase: 0, turnRate: 0, wet: foot.y <= 0.01 })
       change(s, 'mount')
       return
     }

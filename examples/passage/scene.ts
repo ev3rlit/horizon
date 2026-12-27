@@ -1,5 +1,10 @@
 import gate from './gate.wgsl?raw'
-import traveller from './traveller.wgsl?raw'
+import { centre, dress, figure } from './figure'
+import { figureInputs } from './outfit'
+import { sampleTraveller } from './traveller'
+import sun from './sun.wgsl?raw'
+import visibility from './visibility.wgsl?raw'
+import receiver from './receiver.wgsl?raw'
 import {
   render,
   feature,
@@ -24,7 +29,6 @@ import { type Ground } from './terrain'
 import { arrive, follow, trailSize, type Walker } from './walk'
 import shutter from './shutter.wgsl?raw'
 import { parked, chase, type Bike, type Journey } from './vehicle'
-import mount from './mount.wgsl?raw'
 import bike from './bike.wgsl?raw'
 import contact from './contact.wgsl?raw'
 import { sample, aboard } from './sequence'
@@ -49,20 +53,30 @@ export const world: RenderWorld = {
 export function production() {
   const standing = arrive()
   let actor = standing
-  let ground: Ground = () => 0
+  let ground: Ground = () => standing.y
   let vehicle = createRide(ground)
   let travel = [0, 0, 0]
   let idle = parked(ground)
   let chassis = vehicle.bikePose(40)
   let pose = [0, -1, 0, 0]
   let power = 0
+  function fit(time: number) {
+    const mount = { ...chassis, seat: pose[0], side: pose[1], speed: pose[2], pitch: pose[3] }
+    const sample = sampleTraveller(actor, mount, ground, time)
+    return figureInputs(sample, { ...mount, walk: actor.gaitSpeed ?? actor.speed, time })
+  }
+  let fitted = fit(standing.time)
   const module = {
     id: 'passage',
+    operations: { 'cast.dress': dress },
     inputs: {
+      'cast.joints': () => fitted.joints,
+      'cast.centre': () => fitted.centre,
+      'cast.left': () => fitted.left,
+      'cast.right': () => fitted.right,
       'cast.ride': () => pose,
       'cast.power': () => power,
       'cast.travel': () => travel,
-      'cast.actor': () => [actor.x, actor.y, actor.z, actor.yaw],
       'cast.motion': () => [actor.phase, actor.speed, chassis.bank, actor.step],
       'cast.bike': () => [chassis.x, chassis.y, chassis.z, chassis.yaw],
       'cast.trail': () => actor.trail,
@@ -90,6 +104,7 @@ export function production() {
       const d = b.speed * 0.012
       travel = [Math.sin(b.yaw) * d, b.pitch * d, -Math.cos(b.yaw) * d]
     }
+    fitted = fit(time)
     const { position, target, fov, up } = walker?.bike
       ? chase(walker as Journey, ground)
       : walker
@@ -153,21 +168,24 @@ const film = feature(
     category: 'scene',
     description: 'Trace the landscape, sea gate and traveller from the live camera.',
   },
+  ...figure,
   texture('negative', { format: 'rgba8unorm', size: extent.output(), lifetime: lifetime.frame() }),
   texture('film', { format: 'rgba8unorm', size: extent.output(), lifetime: lifetime.frame() }),
   pass.image('expose', {
-    reads: [read('relief'), read('clouds'), read('pattern')],
+    reads: [read('relief'), read('clouds'), read('pattern'), read('figure'), read('silhouette')],
     samplers: { smoothLand: sampler({ filter: 'linear' }), tiled },
     writes: [write('negative')],
     uniforms: {
+      centre,
+      leftSole: vec3f(input('cast.left')),
+      rightSole: vec3f(input('cast.right')),
       ride: vec4f(input('cast.ride')),
       power: f32(input('cast.power')),
-      actor: vec4f(input('cast.actor')),
       motion: vec4f(input('cast.motion')),
       bikePose: vec4f(input('cast.bike')),
       trail: uniformArray('vec4f', trailSize, input('cast.trail')),
     },
-    program: common + climate + gate + contact + traveller + mount + bike + landscape,
+    program: common + climate + gate + contact + sun + visibility + receiver + bike + landscape,
   }),
   pass.image('shutter', {
     reads: [read('negative')],

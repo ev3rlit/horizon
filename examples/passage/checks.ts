@@ -46,7 +46,17 @@ export async function observe(variant: string, profile: string, scope: string, e
       const passes = result.value.passes.map((p) => p.pass.id)
       const correct =
         variant === 'default' &&
-        isDeepStrictEqual(passes, ['surveyLand', 'surveyWeather', 'sky', 'expose', 'shutter', 'screen'])
+        isDeepStrictEqual(passes, [
+          'surveyLand',
+          'surveyWeather',
+          'sky',
+          'dress',
+          'castShadow',
+          'traveller',
+          'expose',
+          'shutter',
+          'screen',
+        ])
       return {
         execution: { ...execution, expected: ['compiled', ...passes] },
         observed: { outcome: 'compiled', facts: [{ kind: 'plan', id: 'passes', value: passes }] },

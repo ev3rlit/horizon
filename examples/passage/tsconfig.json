@@ -1,1 +1,1 @@
-{ "extends": "../rendering/tsconfig.json", "include": ["*.ts"] }
+{ "extends": "../rendering/tsconfig.joint.json", "include": ["*.ts"] }

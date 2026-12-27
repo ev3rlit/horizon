@@ -2,20 +2,14 @@ fn land(p:vec2f) -> vec4f {
   let uv=.5+sign(p)*log(1.0+abs(p)/28.0)/11.2;
   return textureSampleLevel(relief,smoothLand,uv,0.0);
 }
-fn walkerOrigin()->vec3f { return u.actor.xyz; }
-fn walkerYaw()->f32 { return u.actor.w; }
-fn walkerPhase()->f32 { return u.motion.x; }
-fn walkerSpeed()->f32 { return u.motion.y; }
 fn bikeOrigin()->vec3f { return u.bikePose.xyz; }
 fn bikeYaw()->f32 { return u.bikePose.w; }
 fn bikeBank()->f32 { return u.motion.z; }
 
 fn bikeSeat()->f32 { return u.ride.x; }
-fn bikeSide()->f32 { return u.ride.y; }
 fn bikeSpeed()->f32 { return u.ride.z; }
 fn bikePitch()->f32 { return u.ride.w; }
 fn bikePower()->f32 { return u.power; }
-fn boardingFoot()->vec3f { return walkerOrigin(); }
 
 // Each new footfall writes one entry. Rain refills the sand; water sends out rings.
 fn traces(color:vec3f,p:vec3f,water:bool)->vec3f {

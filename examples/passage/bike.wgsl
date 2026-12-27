@@ -28,62 +28,6 @@ fn skPart(hit:vec2f,d:f32,id:f32)->vec2f {
   return select(hit,vec2f(d,id),d<hit.x);
 }
 
-// Dark pressure suit, mirrored visor, folded scarf and a waxed canvas roll.
-// The forearms and shins fold back against the motion of the bike.
-fn skPilot(pos:vec3f)->vec2f {
-  // The grip stays bolted to the bars while the rider absorbs the oscillation.
-  let compression=mix(.005*sin(1.58*view.time),.012*sin(5.1*view.time)+.005*sin(12.7*view.time),
-    smoothstep(0.0,11.0,bikeSpeed()));
-  let p=pos+vec3f(-.061*bikeBank(),compression,-compression*.42)*smoothstep(.67,1.14,pos.y);
-  let q=vec3f(abs(p.x),p.y,p.z);
-  let body=p-vec3f(0,.668,-.043);
-  let back=vec3f(p.x,.8*body.y-.6*body.z,.6*body.y+.8*body.z);
-  let coat=skBox(back,vec3f(.186,.299,.138),.103);
-  let elbow=vec3f(.307,.653,-.197);
-  let hand=vec3f(.315,.626,-.591);
-  let arm=skLink(q,vec3f(.148,.842,-.189),elbow,.081);
-  let sleeve=skLink(q,elbow,hand,.065);
-  var h=vec2f(min(coat,min(arm,sleeve)),3.0);
-  let glove=skBox(q-hand,vec3f(.067,.061,.083),.045);
-  let cuff=skBox(q-vec3f(.315,.643,-.48),vec3f(.073,.07,.035),.016);
-  let pad=skLink(q,vec3f(.172,.846,-.18),vec3f(.231,.788,-.188),.096);
-  let guard=skBox(q-vec3f(.331,.657,-.351),vec3f(.064,.066,.096),.038);
-  h=skPart(h,glove,0.0);
-  h=skPart(h,cuff,2.0);
-  h=skPart(h,min(pad,guard),10.0);
-  let pack=skBox(back-vec3f(0,.058,.198),vec3f(.173,.208,.126),.048);
-  let pocket=skBox(back-vec3f(0,.109,.298),vec3f(.155,.087,.061),.034);
-  h=skPart(h,min(pack,pocket),8.0);
-  let roll=skLink(back,vec3f(-.152,.235,.237),vec3f(.152,.235,.237),.067);
-  h=skPart(h,roll,3.0);
-  if(p.y<.72){
-    let knee=vec3f(.236,.283,-.298);
-    let foot=vec3f(.286,-.048,.037);
-    let thigh=skLink(q,vec3f(.098,.426,.134),knee,.101);
-    let calf=skLink(q,knee,foot,.077);
-    h=skPart(h,min(thigh,calf),3.0);
-    h=skPart(h,skBox(q-knee+vec3f(-.035,.006,.027),vec3f(.079,.097,.093),.057),10.0);
-    h=skPart(h,skBox(q-foot+vec3f(0,.03,.045),vec3f(.086,.073,.159),.047),0.0);
-  }
-  if(p.y>.61){
-    let head=p-vec3f(0,1.05,-.36);
-    let hood=vec3f(head.x,head.y*.96-head.z*.28,head.z*.96+head.y*.28);
-    let shell=skBox(hood,vec3f(.148,.169,.18),.131);
-    let mask=skBox(hood+vec3f(0,-.012,.071),vec3f(.156,.072,.131),.071);
-    let hinge=length(vec3f(q.x-.145,hood.y-.012,hood.z+.006)*vec3f(2.35,1,1))-.043;
-    let chin=skOval(hood+vec3f(0,.089,.066),vec3f(.128,.066,.126));
-    let vent=skOval(hood-vec3f(0,.091,-.102),vec3f(.144,.021,.133));
-    h=skPart(h,shell,5.0);
-    h=skPart(h,mask,6.0);
-    h=skPart(h,min(hinge,chin),11.0);
-    h=skPart(h,vent,0.0);
-    let knot=skBox(back-vec3f(0,.334,0),vec3f(.177,.05,.174),.045);
-    let streamer=skScarf(p-vec3f(-.154,.946,-.27));
-    h=skPart(h,min(knot,streamer),4.0);
-  }
-  return h;
-}
-
 // A narrow chassis with two suspended jet nacelles. The nose and tail
 // share the same chamfer angle and interrupted ceramic heat shield.
 fn skHull(q:vec3f)->vec2f {
@@ -138,33 +82,8 @@ fn skHull(q:vec3f)->vec2f {
   }
   return h;
 }
-fn skShape(p:vec3f,board:SkBoard)->vec2f {
-  let q=vec3f(abs(p.x),p.y,p.z);
-  let bodyBounds=max(q.y-.69,max(q.x-.54,abs(q.z+.15)-1.51));
-  // Only the scarf reaches beyond the port rail in calm air.
-  let left=mix(-1.14,-.54,smoothstep(18.0,23.0,bikeSpeed()));
-  let pilotBounds=max(max(left-p.x,p.x-.54),max(abs(q.z-.205)-.906,abs(q.y-.545)-.705));
-  var h=vec2f(bodyBounds,0.0);
-  if(bodyBounds<.08){h=skHull(q);}
-  let seat=bikeSeat();
-  if(seat<=0.0){return h;}
-  if(seat<1.0){
-    // Clip the hull and figure together so that the far leg passes behind
-    // the tank. At contact the posture already matches the riding rig.
-    let v=p-board.hip;
-    let box=max(max(-1.18-v.x,v.x-.96),max(abs(v.z)-.99,abs(v.y)-1.07));
-    if(box>=h.x){return h;}
-    if(box>.074){return vec2f(box,0);}
-    let rider=skBoardShape(p,board);
-    if(seat<.865){return skPart(h,rider.x,rider.y);}
-    let gear=skPilot(p);
-    let fold=smoothstep(.865,1.0,seat);
-    return skPart(h,mix(rider.x,gear.x,fold),rider.y);
-  }
-  if(pilotBounds>h.x){return h;}
-  if(pilotBounds>.09){return vec2f(pilotBounds,0.0);}
-  let rider=skPilot(p);
-  return skPart(h,rider.x,rider.y);
+fn skShape(p:vec3f)->vec2f {
+  return skHull(vec3f(abs(p.x),p.y,p.z));
 }
 
 fn skFinish(p:vec3f,n:vec3f,rd:vec3f,id:f32,warmth:f32)->vec3f {
@@ -189,23 +108,6 @@ fn skFinish(p:vec3f,n:vec3f,rd:vec3f,id:f32,warmth:f32)->vec3f {
     paint=pigment*(.49+.51*bars)*(.86+.19*weather);
     finish=.33;
   }
-  if(id==2.0){paint=mix(vec3f(.075,.076,.072),vec3f(.726,.341,.084),step(.016,abs(p.z+.48)));}
-  if(id==3.0){
-    let seam=sin(p.y*107.0+sin(p.z*23.0)*1.93);
-    paint=vec3f(.08,.105,.119)*(.83+.16*seam+.23*weather);
-    finish=.06;
-  }
-  if(id==4.0){
-    let rib=sin(p.y*259.0+p.x*73.0+sin(p.z*8.0)*3.0);
-    let fold=sin(p.y*83.0+p.x*32.0+sin(p.z*12.0)*2.0);
-    paint=vec3f(.84,.309,.052)*(.89+.075*rib+.19*fold);
-    finish=.016;
-  }
-  if(id==5.0){
-    let tape=1.0-smoothstep(.006,.011,abs(abs(p.x)-.068));
-    paint=mix(vec3f(.105,.13,.143),vec3f(.27,.29,.278),tape);
-    finish=.32;
-  }
   if(id==6.0){
     let horizon=smoothstep(-.051,.055,viewRay.y+.11*noise(viewRay.xz*12.0));
     let glint=pow(max(dot(viewRay,key),0.0),38.0);
@@ -220,22 +122,11 @@ fn skFinish(p:vec3f,n:vec3f,rd:vec3f,id:f32,warmth:f32)->vec3f {
     let exhaust=mix(vec3f(.29,.129,.07),mix(vec3f(1.45,.91,.52),vec3f(1.08,.356,.081),rim),core);
     return mix(vec3f(.085,.061,.038),exhaust,.07+.93*bikePower());
   }
-  if(id==8.0){
-    let strap=smoothstep(.009,.016,abs(abs(p.x)-.098));
-    paint=mix(vec3f(.047,.039,.031),vec3f(.169,.151,.108),strap)*(.9+.2*weather);
-    finish=.057;
-  }
   if(id==9.0){return vec3f(1.5,.138,.029)*(.24+.76*bikePower());}
   if(id==10.0){
     let cuff=1.0-smoothstep(.005,.008,abs(p.y+.25*p.z-.753));
     paint=mix(vec3f(.152,.174,.168),vec3f(.564,.593,.514),cuff);
     finish=.136;
-  }
-  if(id==11.0){
-    let hinge=length(vec2f(p.y-1.06,p.z+.367));
-    let metal=1.0-smoothstep(.002,.005,abs(hinge-.027));
-    paint=mix(vec3f(.062,.069,.073),vec3f(.473,.444,.328),metal);
-    finish=.18;
   }
   if(id==12.0){
     let grooves=smoothstep(.12,.23,abs(fract((p.z-.48*p.y)*33.0)-.5));
@@ -254,16 +145,8 @@ fn bike(ro:vec3f,rd:vec3f,maxTravel:f32,warmth:f32)->vec4f {
   let origin=skAxes(ro-bikeOrigin());
   let ray=skAxes(rd);
   let inv=1.0/select(ray,vec3f(.000001),abs(ray)<vec3f(.000001));
-  let seat=bikeSeat();
-  let boarding=seat>0.0 && seat<1.0;
-  var lo=vec3f(-.56,-.24,-1.69);
-  var hi=vec3f(.56,1.28,1.37);
-  if(boarding){
-    lo=vec3f(-2.17,-1.51,-1.69);
-    hi=vec3f(1.43,2.31,1.37);
-  }else if(seat>0.0){
-    lo.x=mix(-1.15,-.56,smoothstep(18.0,23.0,bikeSpeed()));
-  }
+  let lo=vec3f(-.56,-.24,-1.69);
+  let hi=vec3f(.56,.86,1.37);
   let a=(lo-origin)*inv;
   let b=(hi-origin)*inv;
   let enter=min(a,b);
@@ -271,31 +154,17 @@ fn bike(ro:vec3f,rd:vec3f,maxTravel:f32,warmth:f32)->vec4f {
   var d=max(.015,max(enter.x,max(enter.y,enter.z)));
   let end=min(maxTravel,min(leave.x,min(leave.y,leave.z)));
   if(d>end){return vec4f(0);}
-  var board:SkBoard;
-  if(boarding){board=skBoard();}
   let eps=clamp(d*view.pixelAngle*.29,.00064,.0039);
   for(var i=0;i<56;i++){
     let p=origin+ray*d;
-    let h=skShape(p,board);
+    let h=skShape(p);
     if(h.x<eps){
       let e=vec3f(max(.0016,eps),0,0);
-      let g=vec3f(skShape(p+e,board).x,skShape(p+e.yxz,board).x,skShape(p+e.zyx,board).x)-h.x;
+      let g=vec3f(skShape(p+e).x,skShape(p+e.yxz).x,skShape(p+e.zyx).x)-h.x;
       let n=normalize(g+vec3f(.000001));
-      // Preserve the walking coat's shading until the rider is sat down.
-      // The last fraction of the transfer brings up the riding gear and
-      // its contact shadows at the same rate as the fabric gathers.
-      var cloth=vec3f(0.0);
-      var material=h.y;
-      var fold=1.0;
-      if(h.y>=20.0){
-        cloth=trShade(skBoardCloth(p,board),n,ray,skAxes(sunDir()),h.y-20.0,warmth);
-        if(seat<=.865){return vec4f(cloth,d);}
-        fold=smoothstep(.865,1.0,seat);
-        material=skPilot(p).y;
-      }
-      let open=saturate(skShape(p+n*.078,board).x/.078);
+      let open=saturate(skShape(p+n*.078).x/.078);
       let light=mix(.42,1.0,open);
-      return vec4f(mix(cloth,skFinish(p,n,ray,material,warmth)*light,fold),d);
+      return vec4f(skFinish(p,n,ray,h.y,warmth)*light*mix(.65,1.,trVisibility(ro+rd*d,.002)),d);
     }
     d+=h.x*.86;
     if(d>end){break;}
@@ -316,8 +185,5 @@ fn bikeShadow(p:vec3f)->f32 {
     *(1.0-smoothstep(1.9,10.4,z));
   let grain=noise(vec2f(x*9.0,z*.7-view.time*12.0));
   let footprint=1.0+lift*(bikePower()*spray*(.16+.81*grain)-.6*shadow);
-  if(bikeSeat()>0.0 && bikeSeat()<.75){
-    return footprint*mix(travellerShadow(p),1.0,smoothstep(.05,.52,bikeSeat()));
-  }
   return footprint;
 }
