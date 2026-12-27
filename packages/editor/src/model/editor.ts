@@ -210,7 +210,7 @@ export class Editor {
   widget(id: string) {
     const existing = this.widgets.get(id)
     if (existing) return existing
-    if (this.kind(id) !== 'ui') reject('tool.unsupported', ['objects', id], '게임 UI 도구를 선택하세요.')
+    if (this.kind(id) !== 'ui') reject('tool.unsupported', ['objects', id], 'UI 도구를 선택하세요.')
     const file = new WidgetFile()
     this.widgets.set(id, file)
     return file
@@ -800,7 +800,7 @@ export class Editor {
         reject(
           'ui.unsaved',
           ['objects', id],
-          '게임 UI에서 선언을 저장하거나 이전 저장본으로 복원하세요.',
+          'UI에서 선언을 저장하거나 이전 저장본으로 복원하세요.',
         )
     }
     for (const id of [

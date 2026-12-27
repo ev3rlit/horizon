@@ -59,7 +59,7 @@ export function defineWidgetTool(options: WidgetToolOptions) {
         <div className="widget-preview">
           <InterfaceView
             frame={state.frame}
-            options={{ label: '게임 미리보기', onEvent: preview.input }}
+            options={{ label: 'UI 미리보기', onEvent: preview.input }}
           />
         </div>
         <div className="widget-info">

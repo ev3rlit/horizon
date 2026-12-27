@@ -28,7 +28,7 @@ import { replaceMember } from '../panels/sheets'
 import { savePackage } from '../model/package'
 import { registryFor, newId, type Kind } from '../model/registry'
 import { Hierarchy, Properties } from './Properties'
-import { IndependentPlay, GameUI } from './Play'
+import { IndependentPlay, UIPanel } from './Play'
 import type { Sessions } from '../host/sessions'
 import { Profiler, Timeline, Rules } from './Special'
 import { Declaration, Signals } from './Sources'
@@ -99,7 +99,7 @@ const panels: Record<string, React.ComponentType<RenderProps>> = {
   viewport: ({ editor, scene, tool }) =>
     tool.kind === 'viewport' ? <Viewport {...{ editor, scene, tool }} /> : null,
   play: IndependentPlay,
-  ui: GameUI,
+  ui: UIPanel,
   controls: ControlPanel,
   'rule-graph': RuleGraph,
   'execution-trace': ExecutionTrace,

@@ -102,7 +102,7 @@ function HudSurface({ hud }: { hud: Hud }) {
   )
 }
 type Props = { editor: Editor; sessions: Sessions; tool: Tool }
-export function GameUI({ sessions, tool, editor }: Props) {
+export function UIPanel({ sessions, tool, editor }: Props) {
   const [hud, setHud] = useState<Hud>()
   useEffect(() => setHud(sessions.preview(tool.id)), [sessions, tool.id])
   if (!hud) return null

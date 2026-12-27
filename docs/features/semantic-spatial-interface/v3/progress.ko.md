@@ -8,7 +8,7 @@
 
 ## 직접 확인하기
 
-1. 저장소 루트에서 `npm --prefix packages/editor run dev`로 기존 에디터를 연다. **도구 추가 → 게임 UI**로 현재 캔버스에 [게임 UI 객체](../../../../packages/editor/src/ui/Play.tsx)를 놓는다. 기존 WeatherHud와 UI 선언 편집을 이 객체에서 사용한다.
+1. 저장소 루트에서 `npm --prefix packages/editor run dev`로 기존 에디터를 연다. **도구 추가 → UI**로 현재 캔버스에 [UI 객체](../../../../packages/editor/src/ui/Play.tsx)를 놓는다. 기존 WeatherHud와 UI 선언 편집을 이 객체에서 사용한다.
 2. [기본 부품](../../../../packages/foundation/src/index.ts)과 [검사·비교 도구](../../../../packages/foundation/src/tools.ts), [Relay](../../../../examples/interface-v3/relay.ts)는 같은 `everlight-engine/ui` 선언과 Operation을 쓴다. [Fleet](../../../../examples/interface-v3/fleet.ts)의 네 배치는 `node --import tsx --test tests/v3-foundation.test.ts`로 확인한다. 이 시험은 기본 에디터의 월드 렌더링을 검증하지 않는다.
 3. [다른 프로젝트로 보내는 예](../../../../examples/interface-v3/publish.ts)에서는 비교 대상 하나만 다시 연결하고 기본 인스펙터를 파생해 묶는다. `npm run test:ui:consumer`는 패키지를 빌드하고 빈 임시 프로젝트에 로컬 배포 파일을 설치해 재게시까지 확인한다. 네트워크로 패키지를 배포하지 않는다.
 

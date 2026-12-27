@@ -35,7 +35,7 @@ const legacy = {
   shader: spec('표면 셰이더', 'inspector', [400, 550], 'parameter'),
   timeline: spec('카메라 타임라인', 'inspector', [450, 550], 'seek', 'keyframe'),
   rules: spec('행동 규칙', 'inspector', [435, 510], 'toggle', 'replace'),
-  ui: spec('게임 UI', 'inspector', [445, 580], 'present', 'inspect'),
+  ui: spec('UI', 'inspector', [445, 580], 'present', 'inspect'),
   profiler: spec('실행 정보', 'inspector', [420, 480], 'inspect'),
 } as const
 export type Kind = string

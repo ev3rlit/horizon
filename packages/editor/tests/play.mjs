@@ -125,7 +125,7 @@ await run(async ({ open, dir, save }) => {
   assert.equal(end.plays.released.subscriptions, 0)
   assert.equal(end.plays.released.pendingFrames, 0)
   assert.equal(end.plays.released.released, 1)
-  await add(page, '게임 UI')
+  await add(page, 'UI')
   const ui = tool(page, 'ui-1')
   await click(ui, '날씨 보기')
   assert.equal(

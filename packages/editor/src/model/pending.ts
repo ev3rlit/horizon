@@ -36,7 +36,7 @@ function sourceChange(editor: Editor, id: string, source: SourceDraft): WorldCom
   const { document, revision, context, text, format } = source
   const base = { document, revision }
   if (context?.kind === 'ui')
-    reject('ui.unsaved', [id], '게임 UI는 별도 선언입니다. 도구에서 먼저 저장하거나 취소하세요.')
+    reject('ui.unsaved', [id], 'UI는 별도 선언입니다. 도구에서 먼저 저장하거나 취소하세요.')
   if (context?.kind === 'lens')
     return { ...base, kind: 'keyframe', at: context.at, pose: { ...context.pose, fov: number(text) } }
   if (editor.kind(id) === 'signals') {
@@ -90,7 +90,7 @@ export function localDraft(editor: Editor) {
       message: '패널 제작 화면에서 먼저 패널을 저장하거나 제작을 취소하세요.',
     }
   if (editor.unsavedWidgets)
-    return { code: 'ui.unsaved', path: [], message: '게임 UI 선언을 해당 도구에서 별도로 저장하세요.' }
+    return { code: 'ui.unsaved', path: [], message: 'UI 선언을 해당 도구에서 별도로 저장하세요.' }
   if (editor.settings.size)
     return {
       code: 'settings.pending',
