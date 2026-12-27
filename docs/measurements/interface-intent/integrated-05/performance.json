@@ -385,8 +385,8 @@
       "reason": "continue",
       "used": 0,
       "stalled": 0,
-      "best": null,
-      "bestK": null
+      "best": "previous",
+      "bestK": 0
     },
     "attempts": [
       {

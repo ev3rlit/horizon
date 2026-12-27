@@ -347,21 +347,26 @@ function check(row, caps) {
 
 // The controller prioritizes completion over lack of K gain on a latency-only fix.
 // Reject extra records past the first terminal state, including an unused attempt.
-function decide(rounds) {
-  let best = null
-  let bestK = null
-  let stalled = 0
-  for (const [used, checks] of rounds.entries()) {
+function decide(rounds, prior) {
+  let best = prior ? 'previous' : null
+  let bestK = prior?.bestK ?? null
+  let stalled = prior?.stalled ?? 0
+  for (const [index, checks] of rounds.entries()) {
+    const used = (prior?.used ?? 0) + index
     const K = sum(checks.map((c) => c.K))
     const complete = checks.every((c) => c.pass)
-    if (complete || (checks.every((c) => c.within) && (best === null || K < bestK))) {
+    // The initial compliance check spends no attempt and cannot displace
+    // a previously valid P2 result when the new CLI misses its latency cap.
+    if (prior && !index) {
+      same(bestK, 0)
+    } else if (complete || (checks.every((c) => c.within) && (best === null || K < bestK))) {
       best = used
       bestK = K
       stalled = 0
-    } else if (used) stalled++
+    } else if (index) stalled++
     const reason = complete ? 'complete' : stalled >= 2 ? 'stalled' : used >= 3 ? 'limit' : 'continue'
-    if (reason !== 'continue' || used === rounds.length - 1) {
-      same(used, rounds.length - 1, 'unexpected measurement after stop')
+    if (reason !== 'continue' || index === rounds.length - 1) {
+      same(index, rounds.length - 1, 'unexpected measurement after stop')
       return { reason, used, stalled, best, bestK }
     }
   }
@@ -435,7 +440,10 @@ same(failed, ['p2-source'])
 same(summary.K, sum(inputs.map((key) => start[key].K)))
 same(summary.changes, 0)
 same(summary.next, '04')
-const first = decide([Object.values(checks)])
+const prior = pick(archive.source.p2, ['used', 'stalled'])
+same(prior, pick(archive.bound.p2, ['used', 'stalled']))
+prior.bestK = archive.source.p2.bestK + archive.bound.p2.bestK
+const first = decide([Object.values(checks)], prior)
 same(first.reason, 'continue')
 
 const trials = matching(integrated, /^p2-\d+$/)
@@ -446,14 +454,20 @@ for (const [i, trial] of trials.entries()) {
   const path = integrated + '/' + trial
   const details = json(path + '/context.json')
   const report = json(path + '/summary.json')
-  same([trial, details.number, report.number], ['p2-' + (i + 1), i + 1, i + 1])
+  const number = prior.used + i + 1
+  same([trial, details.number, report.number], ['p2-' + number, number, number])
   same(details.base, digest(integrated + '/summary.json'))
   for (const field of ['environment', 'core', 'editor', 'engine', 'npm'])
     same(details.original[field], context.original[field])
   same(details.schedule, sequence(channels))
   const quality = json(path + '/quality.json')
   same(quality.length, 14)
-  same(new Set(quality.map((q) => q.command)).size, quality.length)
+  // Pin the ordered 04 command list independently of the archived summary.
+  same(
+    sha(JSON.stringify(quality.map((q) => q.command))),
+    '43196537853aa47a6e23571ebf29349dd5e00adf8feaee5a8336a7396bd9c8be',
+  )
+  for (const row of quality) positive(row.elapsedNs)
   assert(quality.every((q) => q.code === 0))
   same(report.quality, 'pass')
   const rows = collect(path, channels, report, ['quality.json'])
@@ -462,13 +476,11 @@ for (const [i, trial] of trials.entries()) {
   accepted = { ...checks, ...by(channels, (key) => check(rows[key], limits[key])) }
   rounds.push(Object.values(accepted))
 }
-const decision = decide(rounds)
+const decision = decide(rounds, prior)
 same(decision.reason, 'complete')
-same(decision.best, attempts.length)
-same(
-  { ...decision, last: attempts.length, checks: accepted, next: '05' },
-  json(integrated + '/final.json'),
-)
+const last = prior.used + attempts.length
+same(decision.best, last)
+same({ ...decision, last, checks: accepted, next: '05' }, json(integrated + '/final.json'))
 same(files.size, 95)
 // Keep the report small. The comparisons above cover every timing column,
 // including setup, controls, individual media, and the delayed replica.
@@ -492,7 +504,7 @@ const result = {
     first,
     attempts: attempts.map(compact),
     decision,
-    last: attempts.length,
+    last,
     final: by(inputs, (key) => {
       const { K, ns, caps, upperNs, pass } = accepted[key]
       return { K, medianNs: ns.median, caps, upperNs, pass }
