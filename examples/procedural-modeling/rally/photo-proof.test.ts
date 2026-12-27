@@ -74,3 +74,25 @@ test('Bad API, comparison and unrecognized measurement mode stop before hardware
   ])
     await assert.rejects(runV4(args))
 })
+
+test('Motion starts only after a complete local reflection capture, also after a change of LOD mode', () => {
+  const jobs = schedule().filter((job) => job.motion === 0)
+  const check = (frame: number, probes: number) => {
+    const proof = submissionCheck('M0R1', 'photo')
+    for (const [i, job] of jobs.entries()) {
+      const event = {
+        ...job,
+        frame,
+        width: 1920,
+        height: 1080,
+        first: { frame, cut: true, jitter: jitterOffset(frame, jitterPhases(1080, 1080)), probes },
+        revision: i + 1,
+      } as unknown as Parameters<typeof proof.append>[0]
+      proof.append(event, job, i)
+    }
+    assert.deepEqual(proof.summary(), { submissions: 2, groups: 2, firstShots: 0 })
+  }
+  check(6, 0)
+  assert.throws(() => check(0, 2))
+  assert.throws(() => check(6, 2), /Cold probe/)
+})

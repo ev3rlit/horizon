@@ -31,6 +31,7 @@ type Receipt = {
 }
 type Proof = ShotFrame & Submission & { width: number; height: number; sha256: string }
 type Report = {
+  variant?: string
   api: string
   build: string
   stage: string
@@ -65,7 +66,11 @@ export function verifyApi(root: string, build: string, api: 'webgl2' | 'webgpu')
       assert.equal(frame[key as keyof Proof], value, 'Unexpected ' + key + ' at ' + i)
     const size = dimensions(job)
     assert.deepEqual([frame.width, frame.height], size)
-    const group = [job.style ?? 'studio', ...size].join('-')
+    const group = [
+      job.style ?? 'studio',
+      ...size,
+      report.variant?.endsWith('R1') && job.motion !== undefined ? String(job.full) : '',
+    ].join('-')
     if (group !== last) {
       groups++
       last = group

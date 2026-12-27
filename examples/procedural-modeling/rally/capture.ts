@@ -47,6 +47,7 @@ export async function capture(
     stage: 'reserved',
     browser: '',
     adapter: '',
+    preparations: [] as { trajectory: string; frames: { frame: number; faces: number }[] }[],
     frames: [] as unknown[],
     resources: [] as unknown[],
     optics: null as unknown,
@@ -80,6 +81,18 @@ export async function capture(
         report.adapter = await within('probe', 25000, () => call<string>('probe', api))
         if (!report.adapter || /software|llvmpipe|swiftshader/i.test(report.adapter))
           throw Error('No hardware')
+        const chrome = await page.context().newCDPSession(page)
+        // Keep native compositor PNGs. Faster lossless compression avoids spending most of a
+        // motion replay deflating display dither. Device submission is still awaited first.
+        const screenshot = () =>
+          within('screenshot', 15000, async () => {
+            const { data } = await chrome.send('Page.captureScreenshot', {
+              format: 'png',
+              fromSurface: true,
+              optimizeForSpeed: true,
+            })
+            return Buffer.from(data, 'base64')
+          })
         let active = ''
         async function dispose() {
           report.resources.push(await within('release', 15000, () => call('closeScene')))
@@ -87,12 +100,25 @@ export async function capture(
         for (const job of jobs) {
           const style = job.style ?? 'studio'
           const [w, h] = jobs === quick ? [width, height] : dimensions(job)
-          const next = [style, w, h].join('-')
+          const motion = variant.endsWith('R1') && job.motion !== undefined
+          const next = [style, w, h, motion ? (job.full ? 'detail' : 'auto') : ''].join('-')
           if (active !== next) {
             if (active) await dispose()
             save('setup ' + next)
             await page.setViewportSize({ width: w, height: h })
             await within('scene', 55000, () => call('setup', [w, h, style, false, variant, stage]))
+            if (motion) {
+              if (job.motion !== 0) throw Error('Incomplete trajectory')
+              const frames = []
+              for (let i = 0; i < 6; i++) {
+                const row = await within('probe face', 15000, () =>
+                  call<{ frame: number; faces: number }>('warmProbe'),
+                )
+                if (row.frame !== i || row.faces !== 2) throw Error('Missing studio probe face')
+                frames.push(row)
+              }
+              report.preparations.push({ trajectory: job.name, frames })
+            }
             active = next
           }
           if (report.frames.length % 30 === 0 || job.motion === undefined) save(job.name)
@@ -114,7 +140,7 @@ export async function capture(
               job.sweep === undefined &&
               !job.audit
             ) {
-              const start = await page.screenshot({ timeout: 15000 })
+              const start = await screenshot()
               writeFileSync(join(dir, job.name + '-first.png'), start, { flag: 'wx' })
               initial = createHash('sha256').update(start).digest('hex')
               for (let i = 1; i < 32; i++)
@@ -124,7 +150,7 @@ export async function capture(
               report.frames.push({ ...job, ...sample, width: w, height: h })
               continue
             }
-            const bytes = await page.screenshot({ timeout: 15000 })
+            const bytes = await screenshot()
             writeFileSync(join(dir, job.name + '.png'), bytes, { flag: 'wx' })
             if (bytes.readUInt32BE(16) !== w || bytes.readUInt32BE(20) !== h)
               throw Error('Resolution mismatch')
@@ -140,6 +166,7 @@ export async function capture(
           }
         }
         if (active) await dispose()
+        await chrome.detach()
         save('optics')
         report.optics = await within('optics', 15000, () => call('glass'))
         await within('release', 15000, () => call('release'))

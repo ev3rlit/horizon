@@ -36,6 +36,7 @@ type Log = {
   compare: boolean
   optics: Parameters<typeof verifyGlassSamples>[0]
   frames: Photo[]
+  preparations: { trajectory: string; frames: { frame: number; faces: number }[] }[]
   resources: {
     allocated: number
     released: number
@@ -56,11 +57,12 @@ export function submissionCheck(variant: Variant, stage: Stage) {
   return {
     append(f: Photo, job: ShotFrame, index: number) {
       const style = job.style ?? 'studio'
-      const view = [style, ...dimensions(job)].join('/')
+      const moving = variant.endsWith('R1') && job.motion !== undefined
+      const view = [style, ...dimensions(job), moving ? String(job.full) : ''].join('/')
       const start = group !== view
       if (start) {
         group = view
-        frame = 0
+        frame = moving ? 6 : 0
         groups++
       }
       assert.equal(f.frame, frame, 'Frame gap at ' + job.name)
@@ -84,6 +86,7 @@ export function submissionCheck(variant: Variant, stage: Stage) {
             stage === 'photo' ? jitterOffset(s.frame, jitterPhases(f.height, f.height)) : [0, 0],
           )
           assert.ok(s.probes === 0 || (style === 'studio' && s.probes === 2))
+          if (job.motion === 0) assert.equal(s.probes, 0, 'Cold probe at ' + job.name)
           if (variant === 'M1R1' && !job.control) {
             const token = s.token
             assert.ok(token, 'Missing selection token at ' + job.name)
@@ -149,6 +152,24 @@ export async function checkPhotos(
   )
   const jobs = compare ? comparisons() : schedule()
   assert.equal(log.frames.length, jobs.length)
+  const preparations = jobs
+    .filter((j) => variant.endsWith('R1') && j.motion === 0)
+    .map((j) => ({
+      trajectory: j.name,
+      frames: Array.from({ length: 6 }, (_, frame) => ({ frame, faces: 2 })),
+    }))
+  assert.deepEqual(
+    log.preparations,
+    preparations,
+    'Motion captures must start with the same warmed environment',
+  )
+  if (!compare) {
+    const starts = log.frames.filter((f) => f.motion === 0)
+    assert.equal(starts.length, 2)
+    assert.equal(starts[0].first?.probes, 0)
+    assert.equal(starts[1].first?.probes, 0)
+    assert.deepEqual(starts[0].first?.jitter, starts[1].first?.jitter)
+  }
   const sequence = submissionCheck(variant, stage)
   let photos = 0
   for (const [i, job] of jobs.entries()) {
@@ -193,6 +214,7 @@ export async function checkPhotos(
     photos,
     frames: jobs.length,
     ...counts,
+    preparationFrames: preparations.length * 6,
     peakVehicleBytes: Math.max(...log.resources.map((r) => r.peakVehicleBytes)),
     sharedBytes: Math.max(...log.resources.map((r) => r.sharedBytes)),
   }

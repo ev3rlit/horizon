@@ -179,6 +179,13 @@ async function prepare(
   }
   return {
     draw,
+    async warmProbe() {
+      if (!env || style !== 'studio' || present) throw Error('Unexpected preparation')
+      const frame = await expose(!transition)
+      const faces = view.inspect().metrics['render.probes.faces'] ?? 0
+      log.take()
+      return { frame, faces }
+    },
     async settle() {
       if (!present) throw Error('No pending shot')
       const row = await present(false)
@@ -244,6 +251,7 @@ Object.assign(globalThis, {
     checked(async () => {
       scene = await prepare(w, h, style, stamp, variant, stage)
     }),
+  warmProbe: () => checked(() => scene!.warmProbe()),
   settle: () => checked(() => scene!.settle()),
   draw: (frame: Frame) => checked(() => scene!.draw(frame)),
   closeScene: () =>
