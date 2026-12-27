@@ -1,0 +1,1 @@
+{"status":"stopped","reason":"Error: GPU lock is held by {\"pid\":76853,\"started\":\"2026-12-27T14:32:32.166Z\"} at /var/folders/71/g8r1q34n1_7dnyt30v2221kc0000gn/T/everlight-execution-gpu.lock","at":"2026-12-27T14:32:33.258Z"}

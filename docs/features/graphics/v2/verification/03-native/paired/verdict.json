@@ -1,0 +1,708 @@
+{
+  "stage": "03",
+  "diagnostic": false,
+  "env": {
+    "browser": "159.0.8154.113",
+    "channel": "chrome",
+    "hardware": "Apple M1 Max",
+    "os": "26.2"
+  },
+  "source": "2def59379e886b5ac41cc709dfa9187ff49ffea6",
+  "reference": "b2a160d078598feb0d2feeed1c72e029b0a97edc",
+  "rows": {
+    "webgpu-D01-1080": {
+      "adapter": "apple metal-3",
+      "before": {
+        "gpu": {
+          "n": 24,
+          "p50": 21.03706,
+          "p95": 22.47885,
+          "mean": 21.1654
+        },
+        "missing": {},
+        "cpu": {
+          "n": 24,
+          "p50": 3.645,
+          "p95": 17.415,
+          "mean": 6.58
+        },
+        "wallPerFrame": 21.73375,
+        "throughput": 46.01139,
+        "passes": 68,
+        "draws": 145,
+        "uploadedBytes": 15648,
+        "geometry": {
+          "path": "hybrid",
+          "resident": 40,
+          "pending": 0,
+          "selectedTriangles": 431113
+        }
+      },
+      "after": {
+        "gpu": {
+          "n": 24,
+          "p50": 16.64614,
+          "p95": 17.49811,
+          "mean": 16.76629
+        },
+        "missing": {},
+        "cpu": {
+          "n": 24,
+          "p50": 3.595,
+          "p95": 17.54,
+          "mean": 6.36979
+        },
+        "wallPerFrame": 17.62375,
+        "throughput": 56.74161,
+        "passes": 74,
+        "draws": 147,
+        "uploadedBytes": 146224,
+        "geometry": {
+          "path": "hybrid",
+          "resident": 40,
+          "pending": 0,
+          "selectedTriangles": 431113
+        },
+        "lighting": {
+          "totalTiles": 8160,
+          "usedTiles": {
+            "n": 23,
+            "p50": 5852,
+            "p95": 5878,
+            "mean": 5848.3913
+          }
+        },
+        "raster": {
+          "totalTiles": 8160,
+          "active": {
+            "n": 23,
+            "p50": 636,
+            "p95": 690,
+            "mean": 646.52174
+          },
+          "overflow": 0,
+          "fullClearBytes": 16588800,
+          "clearedBytes": {
+            "n": 23,
+            "p50": 1302528,
+            "p95": 1413120,
+            "mean": 1324076.52174
+          }
+        }
+      },
+      "camera": "f2e3d8e52c75ff92958405705773f17f9e2b3c3834f5b4af84e358a68552988e",
+      "image": {
+        "pixels": 2073600,
+        "changed": 18163,
+        "over2": 14,
+        "over2Percent": 0.00068,
+        "p99": 0,
+        "max": 5,
+        "meanAbsolute": 0.00312,
+        "rmse": 0.05653,
+        "ranges": [
+          [
+            4,
+            220
+          ],
+          [
+            4,
+            220
+          ]
+        ]
+      },
+      "changePercent": {
+        "wallPerFrame": -18.91068,
+        "cpuP50": -1.37174,
+        "gpuP50": -20.87231,
+        "gpuP95": -22.15745
+      }
+    },
+    "webgpu-D20-1080": {
+      "adapter": "apple metal-3",
+      "before": {
+        "gpu": {
+          "n": 24,
+          "p50": 19.33312,
+          "p95": 20.77491,
+          "mean": 19.527
+        },
+        "missing": {},
+        "cpu": {
+          "n": 24,
+          "p50": 10.96,
+          "p95": 11.99,
+          "mean": 10.97854
+        },
+        "wallPerFrame": 20.31187,
+        "throughput": 49.23228,
+        "passes": 28,
+        "draws": 39,
+        "uploadedBytes": 24676
+      },
+      "after": {
+        "gpu": {
+          "n": 24,
+          "p50": 15.00774,
+          "p95": 15.99078,
+          "mean": 15.08693
+        },
+        "missing": {},
+        "cpu": {
+          "n": 24,
+          "p50": 4.02,
+          "p95": 4.705,
+          "mean": 4.17396
+        },
+        "wallPerFrame": 15.69125,
+        "throughput": 63.72979,
+        "passes": 51,
+        "draws": 78,
+        "uploadedBytes": 28276,
+        "lighting": {
+          "totalTiles": 8160,
+          "usedTiles": {
+            "n": 23,
+            "p50": 7774,
+            "p95": 8075,
+            "mean": 7782.73913
+          }
+        }
+      },
+      "camera": "6814e65e8fda02674073e05fe59b9f656d0462600f4012553eded44087f26fe5",
+      "image": {
+        "pixels": 2073600,
+        "changed": 106,
+        "over2": 0,
+        "over2Percent": 0,
+        "p99": 0,
+        "max": 1,
+        "meanAbsolute": 0.00002,
+        "rmse": 0.00426,
+        "ranges": [
+          [
+            0,
+            226
+          ],
+          [
+            0,
+            226
+          ]
+        ]
+      },
+      "changePercent": {
+        "wallPerFrame": -22.74837,
+        "cpuP50": -63.32117,
+        "gpuP50": -22.3729,
+        "gpuP95": -23.0284
+      }
+    },
+    "webgpu-D01-2160": {
+      "adapter": "apple metal-3",
+      "after": {
+        "gpu": {
+          "n": 24,
+          "p50": 50.39718,
+          "p95": 51.90451,
+          "mean": 50.50641
+        },
+        "missing": {},
+        "cpu": {
+          "n": 24,
+          "p50": 3.765,
+          "p95": 17.865,
+          "mean": 6.76813
+        },
+        "wallPerFrame": 51.20104,
+        "throughput": 19.53085,
+        "passes": 75,
+        "draws": 147,
+        "uploadedBytes": 534064,
+        "geometry": {
+          "path": "hybrid",
+          "resident": 40,
+          "pending": 0,
+          "selectedTriangles": 508736
+        },
+        "lighting": {
+          "totalTiles": 32400,
+          "usedTiles": {
+            "n": 23,
+            "p50": 22949,
+            "p95": 23076,
+            "mean": 22945.6087
+          }
+        },
+        "raster": {
+          "totalTiles": 32400,
+          "active": {
+            "n": 23,
+            "p50": 1258,
+            "p95": 1347,
+            "mean": 1255.82609
+          },
+          "overflow": 0,
+          "fullClearBytes": 66355200,
+          "clearedBytes": {
+            "n": 23,
+            "p50": 2576384,
+            "p95": 2758656,
+            "mean": 2571931.82609
+          }
+        }
+      },
+      "before": {
+        "gpu": {
+          "n": 24,
+          "p50": 67.82976,
+          "p95": 71.49978,
+          "mean": 68.00179
+        },
+        "missing": {},
+        "cpu": {
+          "n": 24,
+          "p50": 3.57,
+          "p95": 18.295,
+          "mean": 6.63167
+        },
+        "wallPerFrame": 68.70875,
+        "throughput": 14.55419,
+        "passes": 69,
+        "draws": 145,
+        "uploadedBytes": 15648,
+        "geometry": {
+          "path": "hybrid",
+          "resident": 40,
+          "pending": 0,
+          "selectedTriangles": 508736
+        }
+      },
+      "camera": "f2e3d8e52c75ff92958405705773f17f9e2b3c3834f5b4af84e358a68552988e",
+      "image": {
+        "pixels": 8294400,
+        "changed": 83579,
+        "over2": 21,
+        "over2Percent": 0.00025,
+        "p99": 1,
+        "max": 7,
+        "meanAbsolute": 0.00357,
+        "rmse": 0.06,
+        "ranges": [
+          [
+            4,
+            221
+          ],
+          [
+            4,
+            221
+          ]
+        ]
+      },
+      "changePercent": {
+        "wallPerFrame": -25.48105,
+        "cpuP50": 5.46218,
+        "gpuP50": -25.70049,
+        "gpuP95": -27.40606
+      }
+    },
+    "webgpu-D20-2160": {
+      "adapter": "apple metal-3",
+      "after": {
+        "gpu": {
+          "n": 24,
+          "p50": 56.09882,
+          "p95": 58.72026,
+          "mean": 54.91371
+        },
+        "missing": {},
+        "cpu": {
+          "n": 24,
+          "p50": 4.445,
+          "p95": 5.405,
+          "mean": 4.54542
+        },
+        "wallPerFrame": 55.60875,
+        "throughput": 17.98278,
+        "passes": 52,
+        "draws": 78,
+        "uploadedBytes": 28276,
+        "lighting": {
+          "totalTiles": 32400,
+          "usedTiles": {
+            "n": 23,
+            "p50": 30714,
+            "p95": 31984,
+            "mean": 30766.13043
+          }
+        }
+      },
+      "before": {
+        "gpu": {
+          "n": 24,
+          "p50": 69.92691,
+          "p95": 74.31782,
+          "mean": 69.94603
+        },
+        "missing": {},
+        "cpu": {
+          "n": 24,
+          "p50": 10.905,
+          "p95": 12.15,
+          "mean": 10.98438
+        },
+        "wallPerFrame": 70.80813,
+        "throughput": 14.12267,
+        "passes": 28,
+        "draws": 39,
+        "uploadedBytes": 24676
+      },
+      "camera": "6814e65e8fda02674073e05fe59b9f656d0462600f4012553eded44087f26fe5",
+      "image": {
+        "pixels": 8294400,
+        "changed": 487,
+        "over2": 0,
+        "over2Percent": 0,
+        "p99": 0,
+        "max": 2,
+        "meanAbsolute": 0.00002,
+        "rmse": 0.00459,
+        "ranges": [
+          [
+            0,
+            225
+          ],
+          [
+            0,
+            225
+          ]
+        ]
+      },
+      "changePercent": {
+        "wallPerFrame": -21.46559,
+        "cpuP50": -59.23888,
+        "gpuP50": -19.77506,
+        "gpuP95": -20.98764
+      }
+    },
+    "webgl2-D01-1080": {
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "before": {
+        "gpu": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "mean": null
+        },
+        "missing": {
+          "range": 24
+        },
+        "cpu": {
+          "n": 24,
+          "p50": 8.395,
+          "p95": 9.75,
+          "mean": 7.35917
+        },
+        "wallPerFrame": 22.37187,
+        "throughput": 44.69898,
+        "passes": 27,
+        "draws": 88,
+        "uploadedBytes": 11988,
+        "geometry": {
+          "path": "cpu",
+          "resident": 40,
+          "pending": 0,
+          "selectedTriangles": 432959
+        }
+      },
+      "after": {
+        "gpu": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "mean": null
+        },
+        "missing": {
+          "range": 24
+        },
+        "cpu": {
+          "n": 24,
+          "p50": 8.575,
+          "p95": 9.52,
+          "mean": 7.4175
+        },
+        "wallPerFrame": 18.36875,
+        "throughput": 54.44029,
+        "passes": 29,
+        "draws": 88,
+        "uploadedBytes": 11988,
+        "geometry": {
+          "path": "cpu",
+          "resident": 40,
+          "pending": 0,
+          "selectedTriangles": 432959
+        }
+      },
+      "camera": "f2e3d8e52c75ff92958405705773f17f9e2b3c3834f5b4af84e358a68552988e",
+      "image": {
+        "pixels": 2073600,
+        "changed": 15,
+        "over2": 0,
+        "over2Percent": 0,
+        "p99": 0,
+        "max": 1,
+        "meanAbsolute": 0,
+        "rmse": 0.0016,
+        "ranges": [
+          [
+            4,
+            220
+          ],
+          [
+            4,
+            220
+          ]
+        ]
+      },
+      "changePercent": {
+        "wallPerFrame": -17.89354,
+        "cpuP50": 2.14413,
+        "gpuP50": null,
+        "gpuP95": null
+      }
+    },
+    "webgl2-D20-1080": {
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "before": {
+        "gpu": {
+          "n": 1,
+          "p50": 50.13379,
+          "p95": 50.13379,
+          "mean": 50.13379
+        },
+        "missing": {
+          "range": 23
+        },
+        "cpu": {
+          "n": 24,
+          "p50": 10.81,
+          "p95": 12.025,
+          "mean": 10.94479
+        },
+        "wallPerFrame": 21.80063,
+        "throughput": 45.87024,
+        "passes": 21,
+        "draws": 39,
+        "uploadedBytes": 27200
+      },
+      "after": {
+        "gpu": {
+          "n": 1,
+          "p50": 53.59496,
+          "p95": 53.59496,
+          "mean": 53.59496
+        },
+        "missing": {
+          "range": 23
+        },
+        "cpu": {
+          "n": 24,
+          "p50": 3.76,
+          "p95": 5.78,
+          "mean": 3.99833
+        },
+        "wallPerFrame": 17.47833,
+        "throughput": 57.21369,
+        "passes": 21,
+        "draws": 39,
+        "uploadedBytes": 27200
+      },
+      "camera": "6814e65e8fda02674073e05fe59b9f656d0462600f4012553eded44087f26fe5",
+      "image": {
+        "pixels": 2073600,
+        "changed": 106,
+        "over2": 0,
+        "over2Percent": 0,
+        "p99": 0,
+        "max": 1,
+        "meanAbsolute": 0.00002,
+        "rmse": 0.00426,
+        "ranges": [
+          [
+            0,
+            226
+          ],
+          [
+            0,
+            226
+          ]
+        ]
+      },
+      "changePercent": {
+        "wallPerFrame": -19.82649,
+        "cpuP50": -65.21739,
+        "gpuP50": null,
+        "gpuP95": null
+      }
+    },
+    "webgl2-D01-2160": {
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "after": {
+        "gpu": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "mean": null
+        },
+        "missing": {
+          "range": 24
+        },
+        "cpu": {
+          "n": 24,
+          "p50": 9.08,
+          "p95": 12.665,
+          "mean": 8.36938
+        },
+        "wallPerFrame": 54.22875,
+        "throughput": 18.4404,
+        "passes": 29,
+        "draws": 90,
+        "uploadedBytes": 14040,
+        "geometry": {
+          "path": "cpu",
+          "resident": 40,
+          "pending": 0,
+          "selectedTriangles": 525357
+        }
+      },
+      "before": {
+        "gpu": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "mean": null
+        },
+        "missing": {
+          "range": 24
+        },
+        "cpu": {
+          "n": 24,
+          "p50": 9.03,
+          "p95": 10.735,
+          "mean": 8.08917
+        },
+        "wallPerFrame": 69.09333,
+        "throughput": 14.47318,
+        "passes": 27,
+        "draws": 90,
+        "uploadedBytes": 14040,
+        "geometry": {
+          "path": "cpu",
+          "resident": 40,
+          "pending": 0,
+          "selectedTriangles": 525357
+        }
+      },
+      "camera": "f2e3d8e52c75ff92958405705773f17f9e2b3c3834f5b4af84e358a68552988e",
+      "image": {
+        "pixels": 8294400,
+        "changed": 113,
+        "over2": 0,
+        "over2Percent": 0,
+        "p99": 0,
+        "max": 1,
+        "meanAbsolute": 0.00001,
+        "rmse": 0.00232,
+        "ranges": [
+          [
+            4,
+            221
+          ],
+          [
+            4,
+            221
+          ]
+        ]
+      },
+      "changePercent": {
+        "wallPerFrame": -21.51377,
+        "cpuP50": 0.55371,
+        "gpuP50": null,
+        "gpuP95": null
+      }
+    },
+    "webgl2-D20-2160": {
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "after": {
+        "gpu": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "mean": null
+        },
+        "missing": {
+          "range": 24
+        },
+        "cpu": {
+          "n": 24,
+          "p50": 3.915,
+          "p95": 5.175,
+          "mean": 4.13042
+        },
+        "wallPerFrame": 51.56729,
+        "throughput": 19.39214,
+        "passes": 21,
+        "draws": 39,
+        "uploadedBytes": 27196
+      },
+      "before": {
+        "gpu": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "mean": null
+        },
+        "missing": {
+          "range": 24
+        },
+        "cpu": {
+          "n": 24,
+          "p50": 11.07,
+          "p95": 12.49,
+          "mean": 11.23479
+        },
+        "wallPerFrame": 66.86542,
+        "throughput": 14.95541,
+        "passes": 21,
+        "draws": 39,
+        "uploadedBytes": 27196
+      },
+      "camera": "6814e65e8fda02674073e05fe59b9f656d0462600f4012553eded44087f26fe5",
+      "image": {
+        "pixels": 8294400,
+        "changed": 487,
+        "over2": 0,
+        "over2Percent": 0,
+        "p99": 0,
+        "max": 2,
+        "meanAbsolute": 0.00002,
+        "rmse": 0.00459,
+        "ranges": [
+          [
+            0,
+            225
+          ],
+          [
+            0,
+            225
+          ]
+        ]
+      },
+      "changePercent": {
+        "wallPerFrame": -22.87899,
+        "cpuP50": -64.63415,
+        "gpuP50": null,
+        "gpuP95": null
+      }
+    }
+  }
+}
