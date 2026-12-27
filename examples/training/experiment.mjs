@@ -57,23 +57,30 @@ export async function fixedRun(job) {
   if (job.kind === 'worlds') return evaluateWorlds(job.plan, job.snapshot, job.runs)
   if (job.kind !== 'arena') throw Error('study.unsupported')
   const sim = new Simulation('fixed')
-  const frames = []
   try {
-    let frame = sim.reset(job.config)
-    frames.push(frame)
-    for (const actions of job.inputs) {
-      if (ended(frame)) break
-      try {
-        frame = sim.step(frame.token, actions)
-      } catch (error) {
-        return { frames, refused: { decision: frame.token.decision + 1, code: error.code, actions } }
-      }
-      frames.push(frame)
-    }
-    return { frames }
+    const initial = sim.reset(job.config)
+    const replay = fixedDecisions(sim, job.inputs)
+    return { ...replay, frames: [initial, ...replay.frames] }
   } finally {
     sim.dispose()
   }
+}
+
+// A counterfactual input can be impossible under the changed rules. Stop at
+// that exact decision and keep the attempted action, never silently re-plan.
+function fixedDecisions(sim, inputs) {
+  const frames = []
+  for (const actions of inputs) {
+    const frame = sim.observe()
+    if (ended(frame)) break
+    try {
+      frames.push(sim.step(frame.token, actions))
+    } catch (error) {
+      if (!['simulation.mask', 'simulation.action'].includes(error.code)) throw error
+      return { frames, refused: { decision: frame.token.decision + 1, code: error.code, actions } }
+    }
+  }
+  return { frames }
 }
 
 const damagePlan = compileMetrics({
@@ -387,6 +394,22 @@ export function explore() {
     const attack = get(1),
       dash = get(5)
     const state = locateState({ frames: attack }, { frames: dash }, sim)
+    const fixedFork = sim.fork()
+    let fixed
+    try {
+      const actions = attack.map((frame, i) => (i ? frame.input.actions : dash[0].input.actions))
+      const replay = fixedDecisions(fixedFork, actions)
+      if (difference([dash[0]], [replay.frames[0]])) throw Error('study.firstAction')
+      fixed = {
+        decisions: replay.frames.length,
+        refused: replay.refused ?? null,
+        final: replay.frames.at(-1).state,
+        first: difference(attack, replay.frames, ['input']),
+      }
+    } finally {
+      fixedFork.dispose()
+    }
+    if (deliveries || !sameData(original, sim.snapshot())) throw Error('study.isolation')
     const committed = sim.step(sim.observe().token, { blue: plan.chosen, red: 1 })
     const next = { ...config, episode: 2, layout: { count: 4 } }
     const before = sim.inspect().init
@@ -398,6 +421,11 @@ export function explore() {
       deliveries,
       committed,
       input: difference(attack, dash, ['input']),
+      fixed,
+      policy: {
+        decisions: dash.length,
+        firstFollowup: difference(attack.slice(1), dash.slice(1), ['input']),
+      },
       state,
       attack: attack.at(-1).state,
       dash: dash.at(-1).state,

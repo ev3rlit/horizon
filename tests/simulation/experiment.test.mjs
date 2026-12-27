@@ -15,7 +15,13 @@ test('one-field studies preserve their source, seat pairs and actual decimal dam
     traceFrom: 2,
     traceLimit: 1,
   })
+  const full = await runStudy(small, { traceLimit: spec.maxMatches * small.decisions, traceFrom: 2 })
+  assert.deepEqual(full.matches, a.matches)
+  assert.deepEqual(full.pairs, a.pairs)
+  assert.equal(full.omitted, 0)
+  assert.deepEqual(b.trace, full.trace.slice(0, 1))
   assert.equal(b.trace.length, 1)
+  assert.equal(b.omitted, full.trace.length - 1)
   assert.ok(b.omitted > 0)
   assert.equal(b.failed, 0)
   assert.equal(b.pairs.length, 6)
@@ -73,6 +79,15 @@ test('rescore an immutable record without simulation and verify each gRPC decisi
   }
   const replay = () => replayEvaluation({ games: [game] }, 12)
   assert.equal(replay().trace[0].frame.reason, 'limit')
+  const shared = (slot, rewards = [-0.001, -0.001]) =>
+    replayEvaluation({ games: [game, { ...game, slot, rewards }] }, 12)
+  assert.deepEqual(
+    shared('B').trace.map((row) => row.slot),
+    ['A', 'B'],
+  )
+  assert.throws(() => shared('A'), /duplicate/)
+  assert.throws(() => shared('B', [-0.001, 0]), /rewards/)
+  assert.throws(() => shared(null), /identity/)
   game.trace[0].blueReward += 1
   assert.throws(replay, /divergence/)
 })
@@ -83,6 +98,13 @@ test('the 37th attack can be replaced in isolation and the new map is applied on
   assert.equal(result.state.tick, 433)
   assert.equal(result.input.decision, 37)
   assert.equal(result.state.decision, 37)
+  assert.equal(result.fixed.first.decision, 37)
+  assert.equal(result.fixed.first.tick, 433)
+  assert.equal(result.policy.decisions, 10)
+  assert.equal(result.fixed.refused, null)
+  assert.equal(result.fixed.decisions, 10)
+  assert.equal(result.policy.firstFollowup, null)
+  assert.deepEqual(result.fixed.final, result.dash)
   assert.equal(result.committed.token.decision, 37)
   assert.equal(result.curriculum.before.settings.obstacles.length, 2)
   assert.equal(result.curriculum.after.settings.obstacles.length, 4)
