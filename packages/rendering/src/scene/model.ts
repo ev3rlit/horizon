@@ -12,10 +12,12 @@ import { bakeLinear, readGltf, type GltfOptions, type PrimitiveSource } from './
 import { compose, decompose } from './math'
 import { deriveTangents } from './meshes'
 import { validateWorld } from './validate'
-import type { Mesh, RenderWorld, Surface } from './types'
+import type { Mesh, RenderWorld, Surface, TextureData } from './types'
 
 export type ModelWorldOptions = Readonly<{
   id?: string
+  /** Immutable texture table resolved by paint in this revision. */
+  textures?: readonly TextureData[]
   /** Reuse unchanged mesh objects within a single display session. */
   reuse?: WeakMap<ArtifactMesh, Mesh>
   /** Choose the program and surface parameters for one material region. */
@@ -61,7 +63,7 @@ export function modelWorld(artifact: ModelArtifact, options: ModelWorldOptions =
     id: options.id ?? 'model',
     revision: artifact.revision,
     meshes: [...meshes.values()],
-    textures: [],
+    textures: options.textures ?? [],
     surfaces,
     instances,
     lights: [],

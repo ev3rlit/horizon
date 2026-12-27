@@ -1,7 +1,8 @@
 import { attempt, type ArtifactInstance, type ModelArtifact, type Result } from '../engine'
 import { fault } from '../ir/fault'
 import { modelWorld, type ModelWorldOptions } from './model'
-import type { Mesh, Surface } from './types'
+import type { Mesh, Surface, TextureData } from './types'
+import { staticImages, writeStaticMaterial, type GlbFinish } from './static-pbr'
 
 const omitted = {
   calls: 'Generated geometry replaces the call graph.',
@@ -19,6 +20,11 @@ const omitted = {
   weights: 'Static positions replace per-vertex influences.',
   sculpt: 'A static surface replaces authored brush strokes.',
   upstream: 'The source artifact already reports a conversion loss.',
+  surface: 'Triangles replace the control net and patch boundaries.',
+  pattern: 'Baked textures replace the authored pattern.',
+  thickness: 'Normal-incidence attenuation replaces view-dependent optical depth.',
+  environment: 'The live lighting and environment are not part of this geometry snapshot.',
+  lod: 'Only the full-detail geometry survives.',
 } as const
 export type GlbLossKind = keyof typeof omitted
 export type ModelGlbOptions = Readonly<{
@@ -32,6 +38,12 @@ export type ModelGlbOptions = Readonly<{
   sourceFeatures?: readonly Readonly<{ item: GlbLossKind; path: readonly string[] }>[]
   placement?: (item: ArtifactInstance) => readonly string[]
   paint?: ModelWorldOptions['paint']
+  /** Default is the original opaque-only profile. Static PBR requires full detail and explicit bindings. */
+  profile?: 'model.glb@1' | 'pbr-static@2'
+  finish?: (item: ArtifactInstance) => GlbFinish
+  textures?: readonly TextureData[]
+  /** Supply a synchronous RGBA8 encoder when maps are used. */
+  encodePng?: (texture: TextureData) => Uint8Array
 }>
 type Mapping = Readonly<{
   placement: readonly string[]
@@ -49,7 +61,8 @@ type Loss = Readonly<{
 export type ModelGlb = Readonly<{
   bytes: Uint8Array
   report: {
-    method: 'model.glb@1'
+    method: 'model.glb@1' | 'pbr-static@2'
+    pose?: Readonly<{ tick: number; editRevision: number }>
     document: string
     sourceRevision: number
     outputRevision: number
@@ -77,10 +90,19 @@ function pbr(surface: Surface) {
 }
 
 function binaryTable() {
-  const views: { buffer: number; byteOffset: number; byteLength: number; target: number }[] = []
+  const views: { buffer: number; byteOffset: number; byteLength: number; target?: number }[] = []
   const accessors: object[] = []
-  const chunks: (Float32Array | Uint32Array)[] = []
+  const chunks: (Float32Array | Uint32Array | Uint8Array)[] = []
   let size = 0
+  function image(data: Uint8Array) {
+    const index = views.length
+    views.push({ buffer: 0, byteOffset: size, byteLength: data.byteLength })
+    const aligned = new Uint8Array(Math.ceil(data.byteLength / 4) * 4)
+    aligned.set(data)
+    chunks.push(aligned)
+    size += aligned.length
+    return index
+  }
   function accessor(data: Float32Array | Uint32Array, width: number, position = false) {
     const integer = data instanceof Uint32Array
     const bufferView = views.length
@@ -148,9 +170,14 @@ function binaryTable() {
     bytes.fill(0x20, 20 + json.length, 20 + padded)
     word(20 + padded, size)
     word(24 + padded, 0x004e4942)
-    // All accessors use 32-bit components. Their lengths and offsets are already aligned.
+    // Image chunks include padding in the buffer but not in their buffer view.
     let offset = 28 + padded
     for (const chunk of chunks) {
+      if (chunk instanceof Uint8Array) {
+        bytes.set(chunk, offset)
+        offset += chunk.byteLength
+        continue
+      }
       const integer = chunk instanceof Uint32Array
       for (let i = 0; i < chunk.length; i++, offset += 4)
         if (integer) word(offset, chunk[i])
@@ -158,7 +185,7 @@ function binaryTable() {
     }
     return bytes
   }
-  return { geometry, encode }
+  return { geometry, encode, image }
 }
 
 /** Encode the detailed static display as GLB 2.0 and a separate provenance report.
@@ -177,6 +204,18 @@ export function exportModelGlb(artifact: ModelArtifact, options: ModelGlbOptions
         !artifact.instances.length
       )
         throw fault('glbSource', [], 'Expected a nonempty document, source, snapshot and file revision.')
+      const method = options.profile ?? 'model.glb@1'
+      const physical = method === 'pbr-static@2'
+      if (
+        physical
+          ? quality !== 'full' || !options.finish || !options.paint
+          : method !== 'model.glb@1' || options.finish || options.textures || options.encodePng
+      )
+        throw fault(
+          'glbProfile',
+          [document, 'profile'],
+          'Expected an explicit static profile, mapped materials and full detail.',
+        )
       const losses: Loss[] = []
       function loss(item: GlbLossKind, path: readonly string[], replacement = 'none') {
         if (!Object.hasOwn(omitted, item) || !allowLoss.includes(item))
@@ -206,8 +245,16 @@ export function exportModelGlb(artifact: ModelArtifact, options: ModelGlbOptions
             ? 'posed vertices'
             : item === 'wear' || item === 'program'
               ? 'PBR factors'
-              : 'none',
+              : item === 'surface'
+                ? 'triangles'
+                : item === 'pattern'
+                  ? 'texture'
+                  : item === 'lod'
+                    ? 'full detail'
+                    : 'none',
         )
+      if (physical && artifact.pose && !options.sourceFeatures?.some((f) => f.item === 'rig'))
+        loss('rig', ['pose'], 'posed vertices')
       for (const [i, reason] of artifact.losses.entries())
         loss('upstream', ['losses', String(i)], reason)
       const known = new Map(artifact.meshes.map((mesh) => [mesh.id, mesh]))
@@ -228,8 +275,9 @@ export function exportModelGlb(artifact: ModelArtifact, options: ModelGlbOptions
           group.push(i)
         } else groups.set(item.part, [i])
       })
-      const world = modelWorld(artifact, { paint: options.paint })
+      const world = modelWorld(artifact, { paint: options.paint, textures: options.textures })
       const binary = binaryTable()
+      const table = staticImages(world.textures, options.encodePng, binary.image)
       const geometry = new Map(world.meshes.map((mesh) => [mesh.id, binary.geometry(mesh)]))
       const materials: object[] = [],
         meshes: object[] = [],
@@ -251,16 +299,30 @@ export function exportModelGlb(artifact: ModelArtifact, options: ModelGlbOptions
           const item = artifact.instances[i]
           const surface = world.surfaces[i]
           const path = [...placement, item.material ?? String(primitive)]
+          if (physical && item.mesh.charts?.some(Boolean)) loss('surface', path, 'triangles')
           if (item.mesh.faceRoles?.some((role) => role !== null)) loss('role', path)
           if (
-            surface.program !== 'standard' ||
-            surface.extra?.length ||
-            surface.emissive?.some((x) => x !== 0) ||
-            surface.normalScale !== undefined ||
-            surface.occlusion !== undefined
+            !physical &&
+            (surface.program !== 'standard' ||
+              surface.extra?.length ||
+              surface.emissive?.some((x) => x !== 0) ||
+              surface.normalScale !== undefined ||
+              surface.occlusion !== undefined)
           )
             loss('program', path, 'PBR factors')
-          const entry = { name: item.material, pbrMetallicRoughness: pbr(surface) }
+          const entry = {
+            name: item.material,
+            ...(physical
+              ? writeStaticMaterial(
+                  surface,
+                  item.mesh,
+                  options.finish!(item),
+                  table,
+                  [document, ...path],
+                  () => loss('thickness', path, 'normal-incidence base color'),
+                )
+              : { pbrMetallicRoughness: pbr(surface) }),
+          }
           const key = JSON.stringify(entry)
           let material = materialIds.get(key)
           if (material === undefined) {
@@ -297,11 +359,16 @@ export function exportModelGlb(artifact: ModelArtifact, options: ModelGlbOptions
         nodes,
         meshes,
         materials,
+        ...table.definitions(),
       })
       return {
         bytes,
         report: {
-          method: 'model.glb@1' as const,
+          method,
+          ...(physical &&
+            artifact.pose && {
+              pose: { tick: artifact.pose.tick, editRevision: artifact.pose.editRevision },
+            }),
           document,
           sourceRevision: artifact.revision,
           outputRevision,

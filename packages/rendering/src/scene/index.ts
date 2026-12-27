@@ -50,4 +50,5 @@ export { validateCamera, validateWorld, validateWorldResult } from './validate'
 export { modelWorld, loadModelGltf, type ModelWorldOptions, type ImportedModel } from './model'
 export type * from './types'
 
+export type { GlbFinish } from './static-pbr'
 export { exportModelGlb, type ModelGlb, type ModelGlbOptions, type GlbLossKind } from './glb'

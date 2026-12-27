@@ -1,4 +1,5 @@
 import { asFault, fault } from '../ir/fault'
+import { readStaticMaterial, staticExtensions, type GlbFinish } from './static-pbr'
 import { err, ok, type Result } from '../engine'
 import { compose, cross, decompose, dot, multiply, normalize, rotate, type Matrix } from './math'
 import { deriveTangents } from './meshes'
@@ -10,10 +11,14 @@ export type GltfMaterial = Readonly<{
   alphaMode: 'OPAQUE' | 'MASK' | 'BLEND'
   doubleSided: boolean
   extensions: readonly string[]
+  /** Present only for a validated static PBR binding. */
+  finish?: GlbFinish
 }>
 export type GltfOptions = Readonly<{
   /** Put before every id, so that several files can share a world. Default `gltf`. */
   prefix?: string
+  /** Opt into pbr-static@2 coating, transmission and emission semantics. */
+  profile?: 'model.glb@1' | 'pbr-static@2'
   /** Material program for each material. Default: `standard` for all. */
   program?: (material: GltfMaterial) => string
   /** Loads a relative URI. Without it a file that refers to other files is rejected. */
@@ -129,7 +134,7 @@ export async function readGltf(
 ): Promise<GltfParts> {
   const { gltf, binary } = parse(data)
   const prefix = options.prefix ?? 'gltf'
-  const notes = check(gltf)
+  const notes = check(gltf, options.profile)
   const buffers = await Promise.all(
     (gltf.buffers ?? []).map(async (buffer, i) => {
       const bytes =
@@ -309,14 +314,41 @@ function parse(data: ArrayBuffer | Uint8Array | string): { gltf: Gltf; binary: U
   return { gltf, binary }
 }
 
-function check(gltf: Gltf): Set<string> {
+function check(gltf: Gltf, profile: GltfOptions['profile']): Set<string> {
+  if (profile !== undefined && profile !== 'model.glb@1' && profile !== 'pbr-static@2')
+    throw fault('gltfProfile', ['profile'], 'Unknown glTF material profile.')
+  const supportedHere =
+    profile === 'pbr-static@2' ? new Set([...supported, ...staticExtensions]) : supported
+  if (profile === 'pbr-static@2') {
+    const used = new Set(gltf.extensionsUsed)
+    const required = new Set(gltf.extensionsRequired)
+    const actual = new Set<string>()
+    for (const [i, material] of (gltf.materials ?? []).entries()) {
+      for (const name of Object.keys(material.extensions ?? {})) {
+        actual.add(name)
+        if (!used.has(name) || !required.has(name))
+          throw fault(
+            'gltfExtension',
+            ['materials', i, 'extensions', name],
+            'Static material extensions must be marked used and required.',
+          )
+      }
+    }
+    for (const name of staticExtensions)
+      if ((used.has(name) || required.has(name)) && !actual.has(name))
+        throw fault(
+          'gltfExtension',
+          ['extensionsRequired', name],
+          'A declared material extension has no payload.',
+        )
+  }
   const version = gltf.asset?.minVersion ?? gltf.asset?.version
   if (!version?.startsWith('2.'))
     throw fault('gltfVersion', ['asset', 'version'], 'Only glTF 2.0 is supported.', {
       version: version ?? null,
     })
   gltf.extensionsRequired?.forEach((name, i) => {
-    if (!supported.has(name))
+    if (!supportedHere.has(name))
       throw fault(
         'gltfExtension',
         ['extensionsRequired', i],
@@ -326,7 +358,7 @@ function check(gltf: Gltf): Set<string> {
   })
   const notes = new Set<string>()
   for (const name of gltf.extensionsUsed ?? [])
-    if (!supported.has(name) && name !== 'KHR_texture_transform')
+    if (!supportedHere.has(name) && name !== 'KHR_texture_transform')
       notes.add(`The optional extension ${name} is not applied.`)
   if (gltf.animations?.length) notes.add('Animations are not loaded.')
   return notes
@@ -632,6 +664,7 @@ function readMaterial(
     occlusion: idOf(material.occlusionTexture, 'data', [...path, 'occlusionTexture']),
     emissive: idOf(material.emissiveTexture, 'color', [...path, 'emissiveTexture']),
   }
+  const binding = options.profile === 'pbr-static@2' ? readStaticMaterial(material, path) : undefined
   const given = Object.entries(textures).filter(([, texture]) => texture !== undefined)
   return {
     id,
@@ -641,7 +674,11 @@ function readMaterial(
         alphaMode,
         doubleSided: material.doubleSided ?? false,
         extensions: Object.keys(material.extensions ?? {}),
-      }) ?? 'standard',
+        ...(binding && { finish: binding.finish }),
+      }) ??
+      binding?.program ??
+      'standard',
+    ...(binding?.extra && { extra: binding.extra }),
     baseColor: pbr.baseColorFactor ?? [1, 1, 1, 1],
     metallic: pbr.metallicFactor ?? 1,
     roughness: pbr.roughnessFactor ?? 1,
