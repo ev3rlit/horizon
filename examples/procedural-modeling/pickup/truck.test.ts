@@ -22,7 +22,16 @@ function check(p: Pickup) {
     bulkheadEnd = -Infinity
   for (const i of p.artifact.instances) {
     const section = p.parts.get(i.id)!.id
-    const cab = ['side', 'cab', 'canopy', 'cabin', 'mirror', 'cockpit'].includes(section)
+    const cab = [
+      'side',
+      'frontDoor',
+      'rearDoor',
+      'cab',
+      'canopy',
+      'cabin',
+      'mirror',
+      'cockpit',
+    ].includes(section)
     const bed = ['bulkhead', 'quarter', 'inside', 'hoop', 'deck', 'liner', 'tub'].includes(section)
     const z = i.mesh.positions
     for (let k = 2; k < z.length; k += 3) {

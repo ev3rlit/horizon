@@ -30,7 +30,22 @@ import { Inspector } from './inspector'
 import './project.css'
 
 const groups = [
-  ['차체', ['bonnet', 'nose', 'lights', 'side', 'cab', 'canopy', 'mirror', 'cockpit', 'cabin']],
+  [
+    '차체',
+    [
+      'bonnet',
+      'nose',
+      'lights',
+      'side',
+      'frontDoor',
+      'rearDoor',
+      'cab',
+      'canopy',
+      'mirror',
+      'cockpit',
+      'cabin',
+    ],
+  ],
   [
     '적재함과 후면',
     ['deck', 'inside', 'bulkhead', 'quarter', 'liner', 'tub', 'hoop', 'gate', 'corner', 'step'],

@@ -1,3 +1,4 @@
+import { closures } from './closures'
 import { mask, lamps } from './face'
 import { liner } from './tail'
 import { cornerJoin, corners } from './corners'
@@ -68,7 +69,7 @@ function wing(
   }
   surface((u) => [0, base, mix(a, axle - w, u)], 16)
   surface((u) => arch(u, 0), 50)
-  surface((u) => [0, base, mix(axle + w, b, u)], 28)
+  if (bed) surface((u) => [0, base, mix(axle + w, b, u)], 28)
   // A formed lip, trim face, inner hem and the dark wheel-well return.
   const rim = (u: number, i: number): V => {
     const [dr, offset] = (
@@ -124,39 +125,38 @@ function wing(
     })
   }
 }
-export const cabFlanks = section('side', '앞 펜더와 도어 외판', skinKeys, pair, (g, d) => {
-  wing(g, d, nose + 36, d.cabEnd, front, (z) => top(d, z), false)
+function doorTool(g: Press, d: Skin) {
   const lower = (y: number, z: number, offset = 0): V => [
     flank(d, y, z, front, top(d, z), false) + offset,
     y,
     z,
   ]
-  const mid = d.cowl + (d.cabEnd - d.cowl) * 0.54
-  const first = Math.max(front + flareWidth(d) + 8, d.cowl + 141)
-  for (const z of [first, mid, d.cabEnd - 85]) {
-    const at = (v: number) =>
-      z + (z === first ? -66 : 15) * ease((v - 0.6) / 0.4) + 18 * (1 - ease(v * 4))
-    g.tube(
-      'ink',
-      points(48, (v) => lower(mix(d.sill + 6, top(d, at(v)), v), at(v), 1)),
-      2.7,
-    )
-  }
-  const last = d.cabEnd - 80
-  g.tube(
-    'ink',
-    points(52, (u) => lower(d.sill + 38, mix(first + 14, last, u), 1)),
-    2,
-  )
+  return { ...closures(g, d, lower, (z) => top(d, z)), lower }
+}
+export const cabFlanks = section('side', '앞 펜더와 도어 프레임', skinKeys, pair, (g, d) => {
+  wing(g, d, nose + 36, d.cabEnd, front, (z) => top(d, z), false)
+  const { first, last, aperture } = doorTool(g, d)
+  aperture()
   const length = last - first + 159
   g.pad('dark', [d.half - 8, d.sill - 44, (last + first) / 2], [163, 49, length], 21, 14)
   g.pad('rubber', [d.half + 24, d.sill - 17, (last + first) / 2], [107, 9, length - 72], 4, 2)
-  for (const z of [mid - 167, last - 149]) {
-    const y = shoulder(d, z) - 68
-    g.pad('ink', lower(y, z, -2), [19, 55, 177], 9, 5)
-    g.pad('body', lower(y + 4, z + 2, 9), [30, 29, 175], 13, 9)
-  }
 })
+const doors = ([1, 2] as const).map((i) =>
+  section(
+    i === 1 ? 'frontDoor' : 'rearDoor',
+    i === 1 ? '앞 도어와 핸들' : '뒤 도어와 핸들',
+    skinKeys,
+    pair,
+    (g, d) => {
+      const { press, mid, last, lower } = doorTool(g, d)
+      press(i)
+      const z = i === 1 ? mid - 167 : last - 149
+      const y = shoulder(d, z) - 68
+      g.pad('ink', lower(y, z, -2), [19, 55, 177], 9, 5)
+      g.pad('body', lower(y + 4, z + 2, 9), [30, 29, 175], 13, 9)
+    },
+  ),
+)
 export const quarter = section(
   'quarter',
   '적재함 외판과 뒤 펜더',
@@ -209,4 +209,4 @@ export const bonnet = section('bonnet', '보닛과 파워 돔', skinKeys, single
     4,
   )
 })
-export const panels = [cabFlanks, quarter, bonnet, mask, lamps, corners, liner]
+export const panels = [cabFlanks, ...doors, quarter, bonnet, mask, lamps, corners, liner]
