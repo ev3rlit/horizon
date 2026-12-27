@@ -16,7 +16,11 @@ const defaults: Record<string, unknown> = {
     [12, 6],
     [0, 12],
   ],
-  src: 'badge.svg',
+  src:
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#135577" d="M12 0 15 9 24 12 15 15 12 24 9 15 0 12 9 9Z"/></svg>',
+    ),
 }
 export const examples = components
   .filter((d) => d.kind === 'widget')

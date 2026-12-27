@@ -30,6 +30,11 @@ test('P0 all public catalogue examples prepare without the editor', () => {
     const doc = tools.everlight.find((x) => x.id === ex.id)!
     const snapshot = render(doc, ex.inputs)
     assert.ok(snapshot.items.length, doc.id)
+    if (doc.id === 'image') {
+      const src = snapshot.items.find((item) => item.kind === 'image')?.src
+      assert.ok(src && src.startsWith('data:image/svg+xml,'))
+      assert.match(decodeURIComponent(src), /<svg .*<path .*<\/svg>$/)
+    }
   }
 })
 test('W01 one definition, four placements, isolated width and selection, reopen and recompose', () => {
