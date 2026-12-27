@@ -72,6 +72,8 @@
 
 **설계 선택.** [P4 추출 방식과 자원 한도](../features/procedural-modeling/p4-volume.ko.md), [조각·변형의 세부 입력](../features/procedural-modeling/p4-deform.ko.md), [04의 변경안 한도와 채택 기준](../features/procedural-modeling/development.ko.md#04a-기준과-04b-개선)은 다음 구현과 검증에 사용할 기술 설계에서 정한 값이다.
 
+**모델링 v3 구현 요청(2026-12-27).** 사용자가 통합 설계에 이어 구현 진행을 요청했다. 기존 모델링 워크트리에서 작업 단위별로 커밋하고 [03의 구현 결과와 미달 항목](../features/procedural-modeling/implementation-v3.ko.md)을 함께 보존한다. 실기 잠금 충돌 이후에는 다른 작업의 정상 반납과 단독 실행 가능 여부를 확인하고 재개한다. 화면 품질과 04 측정 승인은 별도로 남아 있다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.

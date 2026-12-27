@@ -2,7 +2,12 @@
 
 [개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [P0-05 교차 검증](#p0-05-교차-검증) · [P1-05 교차 검증](#p1-05-교차-검증)
 
-**2026-12-27 · 모델링 v3 Rally 07 · 02 Max 통합 설계 완료.** 다음은 [03 Ultra 통합 구현](prompt-v3.ko.md#03-ultra-통합-구현)이다. [개발 계획](development-v3.ko.md)에 V0~V4의 의존성·인수 항목 20개와 측정·중단 조건을 정했다. 첫 미구현 항목은 V0.1이다.
+**2026-12-27 · 모델링 v3 Rally 07 · [03 Ultra 구현과 검증](implementation-v3.ko.md) · 승인 보류.** 기존 모델링 워크트리에서 V0~V4의 공용 연산과 예제, 편집·배포·검증 경로를 연결했다. 제품 판 `b7b43aa5`에서 [도면과 선택](verification/v3/implementation/prepare.json), [재검산](verification/v3/implementation/replay.json), [전체 회귀 979건](verification/v3/implementation/regression.txt)을 남겼다. 기본형·변경형 모두 342자세에서 금지 간섭이 없고 왼쪽 앞 펜더 +12mm를 확인했다.
+
+- V2.1의 도면 A가 네 방향 모두 미달했다. GPU 동시 사용을 검출해 브라우저를 열기 전에 중단했다. [실기 공통 조건](development-v3.ko.md#실기-공통-조건)으로 단독 사용 가능 여부를 확인한 뒤 03에서 재개한다. 실제 API별 화질·전송·할당과 독립 아트 검수가 남았다. 04는 0/18회, 05는 미진입이다.
+- 신규 공개 항목 19개를 분류했다. 기존 공개 목록 51건과 `aggregation` 색인 경고가 남아 있다. [뷰어와 편집 원본](../../guides/presentation/modeling.ko.md#rally-07을-조작하고-다시-열기)을 같은 구현 판에서 재현한다.
+
+**2026-12-27 · 모델링 v3 Rally 07 · 02 Max 통합 설계 완료.** 당시 다음 단계는 [03 Ultra 통합 구현](prompt-v3.ko.md#03-ultra-통합-구현)이다. [개발 계획](development-v3.ko.md)에 V0~V4의 의존성·인수 항목 20개와 측정·중단 조건을 정했다. 첫 미구현 항목은 V0.1이다.
 
 - `b8a4f0ae`에서 [차량 도면·시안·촬영표](reference-v3.ko.md), `a9da6919`에서 [공유 곡면·편집·게시](architecture-v3.ko.md), `837e8e19`에서 [조립·재질·투명 합성과 GLB](appearance-v3.ko.md), `2f578a83`에서 [측정 조건과 검증 절차](development-v3.ko.md#04-persistent-측정과-개선)를 정했다.
 - [변경 전 검사](development-v3.ko.md#변경-전-검사)에서 01 JSON과 도면을 재생한 결과가 원본과 일치했다. Node.js 24.18.0에서 기존 회귀 190건과 도면 4건·곡면 및 판정 5건·광학과 GLB 4건·한도 4건, **합계 207건 통과, 실패·취소·건너뜀 0건**이다. 설계 시험의 TypeScript 타입과 스크립트 형식을 확인했다.
