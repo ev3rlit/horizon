@@ -27,10 +27,10 @@ const names = ['native', 'spatial', 'temporal', 'taa']
 // Explicit inventory. A missing candidate or control must not silently
 // disappear from a recalculation merely because its archive is absent.
 export const schedules = {
-  720: { native: [], spatial: [], temporal: ['covered'], taa: ['covered'] },
+  720: { native: ['prefix'], spatial: ['prefix'], temporal: ['covered'], taa: ['covered'] },
   1080: { native: [], spatial: [], temporal: ['covered'], taa: ['covered'] },
 }
-export const verifiedPairs = []
+export const verifiedPairs = ['webgl2-720-spatial-prefix', 'webgl2-720-native-prefix']
 
 export function readers(row, prefix) {
   const required = ['atmosphere.aerial', 'lighting.direct', 'volume.march']
@@ -165,6 +165,7 @@ export function orderEvidence(orders, ctx, baseline, candidate) {
     [orders.api, orders.height, orders.mode, orders.version, orders.input, orders.qualified],
     ['webgl2', spec.height, mode, version, inputHash, true],
   )
+  if (local) assert.deepEqual(JSON.parse(packed(candidate.dir + 'controls.json.gz')), orders)
   for (const s of orders.visits) {
     const b = s.data.name.endsWith('-B')
     const source = b ? candidate : baseline
@@ -241,6 +242,11 @@ export async function auditRoad({
   paired = [],
 } = {}) {
   const manifest = readFileSync(base + 'input.json')
+  assert.equal(new Set(paired).size, paired.length, 'repeated control')
+  for (const key of paired) {
+    const [api, h, m, v] = key.split('-')
+    assert(api === 'webgl2' && schedules[h][m].includes(v), 'unregistered control ' + key)
+  }
   assert.equal(sha(manifest), inputHash)
   const input = JSON.parse(manifest)
   const qualification = open('qualification')
@@ -301,6 +307,12 @@ export async function auditRoad({
             prior = check(first, item.prior)
           } else assert.equal(item.prior, undefined)
           first ??= row
+          if (paired.includes(key)) {
+            assert(
+              image && prior !== false && row.stats.gpu95 <= 0.9 * baseline.stats.gpu95,
+              'control before image and five-trial gate',
+            )
+          }
           const evidence = paired.includes(key)
             ? orderEvidence(open(key + '.controls'), ctx, baseline, row)
             : null
