@@ -208,6 +208,8 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 
 **멀티 월드 강화학습 적용(2026-12-27).** 사용자가 모든 페이즈 구현을 요청해 [P0~P5](../features/multi-world-runtime/simulation-03.ko.md)를 한 번의 03 Ultra에서 통합한다. 기존 호스팅 gRPC로 Python 학습과 재투입을 검증한다. 장시간 최적화 판정은 04에서, 최종 교차 검증은 05에서 진행한다.
 
+**강화학습 후속 예제 요청(2026-12-27).** 멀티 월드 강화학습은 [05 교차 검증](../features/multi-world-runtime/simulation-05.ko.md)으로 마무리한다. 다음에는 예제 하나로 실제 사용성을 평가할 [제안서](../features/reinforcement-learning-example/proposal.ko.md)를 먼저 작성한다. Spellimals 선정과 평가 기준은 검토안이다.
+
 ## 엔진 사용법 조회
 
 **결정.** DESK WAR를 만들 때 엔진을 어떻게 쓰는지부터 막혔다. 그래서 CLI의 조회 범위를 함수에서 사용법까지 넓힌다. 메서드와 타입을 조회하고 가이드를 검색하며, 새 게임을 시작하는 안내를 둔다. 증분 빌드와 조회 캐시, 에디터와 MCP 연동은 이번 범위에서 뺀다. 구현과 제안서에서 달라진 점은 [API Document](../features/api-document/README.md)에 있다.
