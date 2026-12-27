@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import { session } from '../session'
@@ -13,6 +13,7 @@ import { paths, turnFrames, type PathMode } from './turn'
 import { airCount, airModes, type AirMode } from './air'
 import { surveyCount, scenes, type Survey } from './survey'
 import { floorFrames, floorModes, type FloorMode } from './approach'
+import { choice, compatible, coverage, timerPage, visits } from './cost-plan'
 
 const [api, stage, only] = process.argv.slice(2).filter((v) => !v.startsWith('--'))
 if (
@@ -111,6 +112,62 @@ async function floorSeries(api: Api, mode: FloorMode) {
   console.log(api, stage, mode, result.data.rows.length, result.id)
 }
 
+async function floorTiming(api: Api) {
+  const input = digest(readFileSync('examples/rendering/graphics/recovery/approach.ts'))
+  const refs = new Map()
+  for (const visit of visits) {
+    const { name, revision } = choice(visit)
+    if (refs.has(name)) continue
+    const ref = JSON.parse(readFileSync(join(folderOf(api), name, 'reprojected.json'), 'utf8'))
+    verify(ref, input)
+    if (
+      ref.build.revision !== revision ||
+      ref.data.mode !== 'reprojected' ||
+      ref.data.rows.length !== floorFrames ||
+      ref.driver !== driver.name
+    )
+      throw Error('Missing visual control ' + name)
+    refs.set(name, ref)
+  }
+  for (const visit of visits) {
+    const { name, revision } = choice(visit)
+    const ref = refs.get(name)
+    const dir = join(folderOf(api), 'timing')
+    if (existsSync(dir) && readdirSync(dir).some((v) => v.endsWith('.partial')))
+      throw Error('Inspect incomplete floor timing before any new device activity')
+    const path = join(dir, visit + '.json')
+    const run = existsSync(path)
+      ? JSON.parse(readFileSync(path, 'utf8'))
+      : await session(
+          { api, height: 180, input, path, validation: revision, timerPage },
+          async (call, record) => {
+            await call('startFloorClock', undefined, limits.scene)
+            const rows = []
+            for (let seq = 0; seq < floorFrames; seq++) {
+              const row = await call('floorClock', seq)
+              record(row)
+              rows.push(row)
+            }
+            return { visit, ref: ref.id, rows, released: await call('endApproach') }
+          },
+        )
+    verify(run, input)
+    if (
+      run.build.revision !== revision ||
+      run.build.timerPage !== timerPage ||
+      run.data.visit !== visit ||
+      run.driver !== driver.name ||
+      run.data.ref !== ref.id ||
+      run.data.released.textures ||
+      run.data.released.buffers
+    )
+      throw Error('Timing and capture identities must match')
+    for (const row of run.data.rows) compatible(row, ref.data.rows[row.seq])
+    const valid = coverage(run.data.rows, visit.includes('-'))
+    console.log(api, 'floor', visit, valid, run.id)
+  }
+}
+
 async function plates(api: Api, mode: TestMode) {
   const input = digest(readFileSync('examples/rendering/graphics/recovery/motion.ts'))
   const path = join(folderOf(api), stage === 'trailing' ? 'trailing' : '', mode + '.json')
@@ -188,6 +245,10 @@ async function sample(api: Api, mode: Survey | AirMode | PathMode) {
 try {
   await exclusive(async () => {
     if (!ready(api, route)) throw Error('Missing hardware qualification')
+    if (stage === 'timing') {
+      if (only) throw Error('Run the whole timing order')
+      return floorTiming(api)
+    }
     if (Object.hasOwn(floorSources, stage)) {
       if (only) throw Error('Run the whole floor check')
       for (const mode of floorModes)
