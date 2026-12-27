@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { copyFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { run, root, ready, settle, stats } from './launch.mjs'
 import { add, button, click, download, field, inputFile, loaded, shot, tool } from './actions.mjs'
@@ -136,6 +137,9 @@ await run(async ({ open, dir, save }) => {
   )
   await click(page, '프로젝트 메뉴')
   const plain = await download(page, dir, button(page, 'CLI 배치 저장'), 'split.workspace.json')
+  // Expand the project-relative world beside the exported layout as in the CLI fixture.
+  await mkdir(join(dir, 'worlds'))
+  await copyFile(join(root, 'examples/studio/worlds/01-boreal.json'), join(dir, 'worlds/01-boreal.json'))
   const cli = JSON.parse(
     execFileSync(
       process.execPath,
@@ -146,7 +150,9 @@ await run(async ({ open, dir, save }) => {
         'inspect',
         'workspace',
         '-f',
-        join(dir, 'split.workspace.json').slice(root.length),
+        'split.workspace.json',
+        '--project',
+        dir,
         '--workspace',
         '--json',
       ],
