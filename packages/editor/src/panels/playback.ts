@@ -41,6 +41,11 @@ export class Playback {
   }
   private cleanups: Array<() => void> = []
   recent: Recent[] = []
+  private seen = 0
+  // Row i in the newest-first window is sequence (eventCount - i).
+  get eventCount() {
+    return this.seen
+  }
   private inputs = 0
   private releases = 0
   time = 0
@@ -53,6 +58,7 @@ export class Playback {
     return entity ? [...(this.routes.get(entity)?.values() ?? [])] : []
   }
   private note(entry: Recent) {
+    this.seen++
     this.recent.unshift(entry)
     if (this.recent.length > 32) this.recent.pop()
   }
@@ -191,6 +197,7 @@ export class Playback {
     this.last = undefined
     this.time = 0
     this.inputs = 0
+    this.seen = 0
     this.recent = []
     this.routes.clear()
   }

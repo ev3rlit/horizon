@@ -17,7 +17,7 @@ import { pageFor, scopeOf } from '../model/canvases'
 import { MoveHandles } from './Position'
 import { Button } from './controls'
 import { frameIndex, timecode } from '../../../engine/src/shot'
-import { FlyCamera } from '../../../engine/src/time'
+import { featureCamera } from '../host/bound-focus'
 import type { Feature } from '../../../engine/src/world'
 import type { Tool } from '../model/workspace'
 
@@ -26,20 +26,7 @@ export function focusFeature(editor: Editor, scene: Scene, tool: string, feature
   const visible = [...scene.views.values()].filter((v) => v.visible && v.canvas.isConnected)
   const view = visible.find((v) => local.some((t) => t.id === v.id)) ?? visible[0]
   if (!view) return
-  const [x, y, z] =
-    feature.kind === 'spire' ? feature.base : feature.kind === 'halo' ? feature.center : feature.path[0]
-  const size =
-    feature.kind === 'spire'
-      ? feature.height
-      : feature.kind === 'halo'
-        ? feature.radius * 2
-        : feature.width * 6
-  const h = y + (feature.kind === 'spire' ? size * 0.55 : 0)
-  view.camera = new FlyCamera({
-    eye: [x - size * 0.42, h + size * 0.15, z + size * 1.65],
-    target: [x, h, z],
-    fov: 47,
-  })
+  view.camera = featureCamera(feature)
   scene.invalidate()
 }
 

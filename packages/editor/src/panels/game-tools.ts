@@ -66,20 +66,28 @@ export const authorTools = [
   gamePanel('component-editor', '컴포넌트 편집기', [390, 570], ['component', 'delete-component']),
   gamePanel('rule-editor', '규칙 편집기', [430, 650], ['rule', 'delete-rule']),
 ]
-export function entityScope(editor: Editor, id: string) {
-  const scope = editor.propertiesOf(id).scope ?? 'canvas'
+export function entityScope(
+  editor: Editor,
+  id: string,
+  scope = editor.propertiesOf(id).scope ?? 'canvas',
+) {
   return scope === 'workspace'
     ? 'workspace'
     : scope === 'tool'
       ? 'tool/' + id
       : 'canvas/' + editor.canvasOf(id)
 }
-export function entityTarget(editor: Editor, id: string, input = 'target'): string | undefined {
+export function entityTarget(
+  editor: Editor,
+  id: string,
+  input = 'target',
+  scope?: 'workspace' | 'tool' | 'canvas',
+): string | undefined {
   const props = editor.propertiesOf(id)
   const edge = editor.notes.bindings?.find((w) => w.to.tool === id && w.to.port === input)
   if (edge) return entityTarget(editor, edge.from.tool)
   if (typeof props[input] === 'string' && props[input]) return String(props[input])
-  return editor.entities.get(entityScope(editor, id))
+  return editor.entities.get(entityScope(editor, id, scope))
 }
 export function chooseEntity(editor: Editor, id: string, name: string) {
   if (editor.leaving || !editor.game.world.simulation?.game.entities.some((e) => e.id === name)) return

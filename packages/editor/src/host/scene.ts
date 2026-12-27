@@ -1,4 +1,4 @@
-import { Runtime, type PresentedFrame } from '../../../engine/src/runtime'
+import { Runtime, type Compiler, type PresentedFrame } from '../../../engine/src/runtime'
 import type { World } from '../../../engine/src/world'
 import { generate } from '../../../../src/host/worker'
 import { StageGroup } from './stage'
@@ -49,9 +49,12 @@ export class Scene {
   readonly views = new Map<string, View>()
   readonly runtime = new Runtime(this.group, (...args) => {
     this.compiles++
-    return generate(...args)
+    return this.compile(...args)
   })
-  constructor(private events: SceneEvents) {
+  constructor(
+    private events: SceneEvents,
+    private compile: Compiler = generate,
+  ) {
     this.stop = this.observeFrame(() => this.frames++)
     document.addEventListener('visibilitychange', this.hidden)
   }
@@ -79,6 +82,9 @@ export class Scene {
   // Membership changes serialize with world installs, so an old stage can
   // never replace a new one after returning to a tab.
   private visibility(view: View, visible: boolean) {
+    // A focus command must become stale even if the view is hidden only
+    // briefly and no frame is scheduled while it is off screen.
+    this.events.update()
     if (visible) {
       this.warm.delete(view)
       if (view.parked) this.activate(view)
