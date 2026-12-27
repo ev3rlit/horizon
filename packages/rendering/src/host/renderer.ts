@@ -1,4 +1,5 @@
 import type { Device } from '../device/types'
+import { createRetention } from './deformation-retention'
 import { attempt, type Result } from '../engine'
 import type { RenderWorld } from '../scene/types'
 import { asFault, fault } from '../ir/fault'
@@ -16,7 +17,8 @@ import { createView, type Core, type View, type ViewHost, type WorldEntry } from
 // submission number, even while the previous renderer still has work in flight.
 const deviceFrames = new WeakMap<Device, number>()
 
-const createCore = (device: Device): Core => ({
+const createCore = (device: Device, limits?: RendererOptions['deformationRetention']): Core => ({
+  retention: limits && createRetention(device, limits),
   device,
   pool: createStoragePool(device),
   pipelines: createPipelineCache(device),
@@ -39,7 +41,8 @@ export function createRenderer(options: RendererOptions): Renderer {
   const worlds = new Map<string, WorldEntry>()
   /** Device frames that no measurement has arrived for. */
   const unmeasured = new Map<number, Readonly<{ view: View; frame: number }>>()
-  let core = createCore(options.device)
+  const retention = options.deformationRetention && { ...options.deformationRetention }
+  let core = createCore(options.device, retention)
   let disposed = false
   /** Set while the device is gone. */
   let gone: { recovery: Promise<void>; failure: unknown } | null = null
@@ -67,7 +70,7 @@ export function createRenderer(options: RendererOptions): Renderer {
       try {
         const device = await recover(reason)
         if (disposed) return
-        core = createCore(device)
+        core = createCore(device, retention)
         gone = null
         watch(core)
         for (const view of views.values()) view.revive()

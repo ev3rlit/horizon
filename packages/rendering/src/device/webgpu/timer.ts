@@ -1,4 +1,5 @@
-import type { FrameTiming } from '../types'
+import type { FrameTiming, TimingObservation } from '../types'
+import { observeTiming } from '../observe'
 import { measuredFrame, unmeasuredFrame } from '../shared'
 import { bufferUsage, mapRead } from './flags'
 
@@ -13,8 +14,18 @@ export type Stamps = Readonly<{
 export function createTimer(
   device: GPUDevice,
   enabled: boolean,
-  { passes = 1024, buffers = 4 }: Readonly<{ passes?: number; buffers?: number }> = {},
+  {
+    passes = 1024,
+    buffers = 4,
+    onTiming,
+  }: Readonly<{
+    passes?: number
+    buffers?: number
+    onTiming?: (observation: TimingObservation) => void
+  }> = {},
 ) {
+  const notify = observeTiming(onTiming)
+  const pending = new Map<GPUBuffer, number>()
   const bytes = passes * 16
   const querySet = enabled
     ? device.createQuerySet({ label: 'pass times', type: 'timestamp', count: passes * 2 })
@@ -44,6 +55,10 @@ export function createTimer(
   let dropped = 0
 
   return {
+    lost() {
+      for (const at of pending.values()) notify.missing(at, 'lost')
+      pending.clear()
+    },
     get latest() {
       return latest
     },
@@ -92,16 +107,44 @@ export function createTimer(
         if (buffer) free.push(buffer)
         return
       }
-      if (!querySet) latest = unmeasuredFrame(at, names)
-      if (!buffer) return
-      await buffer.mapAsync(mapRead, 0, count * 16)
-      const wall = performance.now() - start
-      const stamps = new BigUint64Array(buffer.getMappedRange(0, count * 16).slice(0))
-      buffer.unmap()
-      free.push(buffer)
-      const measured = measuredFrame(at, names, stamps, wall, undefined, idle)
-      if (!measured) dropped++
-      else if (!latest || at >= latest.frame) latest = measured
+      if (!querySet) {
+        latest = unmeasuredFrame(at, names)
+        return notify.missing(at, 'unsupported')
+      }
+      if (!buffer) return notify.missing(at, 'saturated')
+      pending.set(buffer, at)
+      try {
+        await buffer.mapAsync(mapRead, 0, count * 16)
+        if (!pending.has(buffer)) return
+        const wall = performance.now() - start
+        const stamps = new BigUint64Array(buffer.getMappedRange(0, count * 16))
+        const measured = measuredFrame(at, names, stamps, wall, undefined, idle)
+        if (!measured) {
+          dropped++
+          const complete = measuredFrame(at, names, stamps, Number.MAX_VALUE, undefined, idle)
+          notify.missing(at, complete?.gpu != null ? 'range' : 'incomplete')
+        } else {
+          if (!latest || at >= latest.frame) latest = measured
+          if (measured.gpu === null) notify.missing(at, 'incomplete')
+          else if (onTiming) {
+            // Passes in measuredFrame are relative to the earliest nonempty
+            // interval. Export its origin before unmapping the readback.
+            let origin: bigint | undefined
+            for (let i = 0; i < count; i++) {
+              const startNs = stamps[2 * i]
+              if (!idle.has(i) && (origin === undefined || startNs < origin)) origin = startNs
+            }
+            const observation: TimingObservation = { ...measured, originNs: origin?.toString() }
+            notify.measured(observation)
+          }
+        }
+      } catch {
+        if (pending.has(buffer)) notify.missing(at, 'incomplete')
+      } finally {
+        pending.delete(buffer)
+        buffer.unmap()
+        free.push(buffer)
+      }
     },
   }
 }

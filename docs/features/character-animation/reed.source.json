@@ -1,0 +1,54 @@
+{
+  "kind": "animation.source",
+  "version": 1,
+  "id": "reed",
+  "library": "garden@1",
+  "inputs": {
+    "plant": { "asset": "reedModel", "revision": 7, "output": "stem" },
+    "angle": { "source": "windBend", "unit": "deg", "clock": "growth" }
+  },
+  "program": {
+    "version": 1,
+    "compose": [
+      { "use": "plant.chain@1", "options": { "id": "axis", "segments": 2 } },
+      {
+        "use": "pose.drive@1",
+        "options": {
+          "id": "bent",
+          "skeleton": { "from": "axis", "output": "skeleton" },
+          "channels": { "bend": { "input": "angle" } }
+        }
+      },
+      {
+        "use": "pose.forward@1",
+        "options": {
+          "id": "placed",
+          "pose": { "from": "bent", "output": "local" }
+        }
+      },
+      {
+        "use": "skin.bind@1",
+        "options": {
+          "id": "binding",
+          "geometry": { "input": "plant" },
+          "skeleton": { "from": "axis", "output": "skeleton" },
+          "weights": "stemWeights",
+          "bindPose": "rest"
+        }
+      },
+      {
+        "use": "deform.skin@1",
+        "options": {
+          "id": "flex",
+          "geometry": { "input": "plant" },
+          "binding": { "from": "binding", "output": "binding" },
+          "pose": { "from": "placed", "output": "resolved" }
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "stem": { "from": "flex", "output": "geometry" },
+    "sockets": { "from": "placed", "output": "resolved" }
+  }
+}

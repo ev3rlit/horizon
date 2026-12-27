@@ -1,0 +1,2295 @@
+[
+  {
+    "api": "webgpu",
+    "started": "2026-12-27T03:07:17.322Z",
+    "browser": "159.0.8154.113",
+    "adapter": {
+      "vendor": "apple",
+      "name": "metal-3 0x0000 Apple M1 Max",
+      "fallback": false
+    },
+    "field": [
+      {
+        "cpu": 0.2,
+        "pixels": {
+          "count": 16,
+          "error": 2.980232227667301e-9,
+          "first": 0.20000000298023224
+        }
+      },
+      {
+        "cpu": 0.8,
+        "pixels": {
+          "count": 16,
+          "error": 1.1920928910669204e-8,
+          "first": 0.800000011920929
+        }
+      }
+    ],
+    "sky": {
+      "evaluations": 61,
+      "completed": [
+        1,
+        1,
+        1,
+        1,
+        5,
+        5
+      ]
+    },
+    "cells": {
+      "samples": 16,
+      "maxError": 5.78132534068132e-8
+    },
+    "day": [
+      {
+        "size": [
+          320,
+          180
+        ],
+        "count": 1,
+        "timing": {
+          "accepted": 1
+        }
+      },
+      {
+        "size": [
+          320,
+          180
+        ],
+        "count": 7,
+        "timing": {
+          "accepted": 7
+        }
+      },
+      {
+        "size": [
+          160,
+          90
+        ],
+        "count": 31,
+        "timing": {
+          "accepted": 31
+        }
+      },
+      {
+        "size": [
+          320,
+          180
+        ],
+        "count": 31,
+        "timing": {
+          "accepted": 31
+        }
+      },
+      {
+        "size": [
+          1280,
+          720
+        ],
+        "count": 1,
+        "timing": {
+          "accepted": 1
+        }
+      }
+    ],
+    "motion": [
+      {
+        "path": "cpu",
+        "cut": false,
+        "accepted": 16,
+        "rejected": [
+          "B11"
+        ],
+        "maxChannelError": 0.000030518509447574615,
+        "maxUVError": 0.00006103515625,
+        "maxReactiveError": 0.0009804069995880127,
+        "uv12": [
+          0.0625,
+          0.125,
+          0.125
+        ],
+        "morphAndCamera": [
+          0.024993896484375,
+          -0.024993896484375
+        ],
+        "bodyPixels": [
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1358,
+          1380,
+          1382
+        ],
+        "shadowPixels": [
+          1226,
+          1226,
+          1226,
+          1227,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1214
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakRetainedBytes": 408,
+        "peakSamples": 2
+      },
+      {
+        "path": "vertex",
+        "cut": false,
+        "accepted": 16,
+        "rejected": [
+          "B11"
+        ],
+        "maxChannelError": 2.384185793236071e-8,
+        "maxUVError": 0.00006103515625,
+        "maxReactiveError": 0.0009804069995880127,
+        "uv12": [
+          0.0625,
+          0.125,
+          0.125
+        ],
+        "morphAndCamera": [
+          0.024993896484375,
+          -0.024993896484375
+        ],
+        "bodyPixels": [
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1358,
+          1380,
+          1382
+        ],
+        "shadowPixels": [
+          1226,
+          1226,
+          1226,
+          1227,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1214
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakRetainedBytes": 1560,
+        "peakSamples": 2
+      },
+      {
+        "path": "cpu",
+        "cut": true,
+        "accepted": 16,
+        "rejected": [
+          "B11"
+        ],
+        "maxChannelError": 0.000030518509447574615,
+        "maxUVError": 0.00006103515625,
+        "maxReactiveError": 0.0009804069995880127,
+        "uv12": [
+          0.0625,
+          0.125,
+          0.125
+        ],
+        "morphAndCamera": [
+          0.024993896484375,
+          -0.024993896484375
+        ],
+        "bodyPixels": [
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          659,
+          689,
+          691
+        ],
+        "shadowPixels": [
+          613,
+          613,
+          613,
+          632,
+          611,
+          611,
+          611,
+          611,
+          611,
+          611,
+          611,
+          618,
+          618,
+          618,
+          618,
+          607
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakRetainedBytes": 408,
+        "peakSamples": 2
+      },
+      {
+        "path": "vertex",
+        "cut": true,
+        "accepted": 16,
+        "rejected": [
+          "B11"
+        ],
+        "maxChannelError": 2.384185793236071e-8,
+        "maxUVError": 0.00006103515625,
+        "maxReactiveError": 0.0009804069995880127,
+        "uv12": [
+          0.0625,
+          0.125,
+          0.125
+        ],
+        "morphAndCamera": [
+          0.024993896484375,
+          -0.024993896484375
+        ],
+        "bodyPixels": [
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          659,
+          689,
+          691
+        ],
+        "shadowPixels": [
+          613,
+          613,
+          613,
+          632,
+          611,
+          611,
+          611,
+          611,
+          611,
+          611,
+          611,
+          618,
+          618,
+          618,
+          618,
+          607
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakRetainedBytes": 1560,
+        "peakSamples": 2
+      }
+    ],
+    "splits": [
+      {
+        "path": "cpu",
+        "source": [
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          7,
+          7,
+          7,
+          10,
+          10,
+          10
+        ],
+        "visible": [
+          null,
+          null,
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          7,
+          7,
+          7,
+          10
+        ],
+        "remaining": [
+          4,
+          2,
+          0,
+          4,
+          2,
+          0,
+          4,
+          2,
+          0,
+          4,
+          2,
+          0
+        ],
+        "published": [
+          0,
+          0,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "tileOrigins": [
+          [
+            0,
+            256,
+            512,
+            768,
+            262144,
+            262400
+          ],
+          [
+            262656,
+            262912,
+            524288,
+            524544,
+            524800,
+            525056
+          ],
+          [
+            0,
+            256,
+            512,
+            768,
+            262144,
+            262400
+          ],
+          [
+            262656,
+            262912,
+            524288,
+            524544,
+            524800,
+            525056
+          ]
+        ],
+        "readbacks": 60,
+        "maxDepthError": 3.725290284584126e-10,
+        "liveVertexZ": [
+          -0.9800000190734863,
+          -0.7300000190734863,
+          -0.23000000417232513,
+          0.07000000029802322,
+          -0.18000000715255737,
+          -0.6299999952316284,
+          -0.4000000059604645,
+          -0.1599999964237213,
+          -0.7300000190734863,
+          -0.800000011920929,
+          -0.27000001072883606,
+          -0.07999999821186066
+        ],
+        "covered": [
+          [
+            1554,
+            1554,
+            1554,
+            1554,
+            1554,
+            1554
+          ],
+          [
+            1554,
+            1554,
+            1554,
+            1554,
+            1554,
+            1554
+          ],
+          [
+            1556,
+            1556,
+            1556,
+            1556,
+            1556,
+            1556
+          ],
+          [
+            1556,
+            1556,
+            1556,
+            1556,
+            1556,
+            1556
+          ]
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakFrozenBytes": 1904,
+        "peakTransferBytes": 0,
+        "released": {
+          "bytes": 0,
+          "historyBytes": 0,
+          "samples": 0,
+          "peak": 0,
+          "groups": 0,
+          "views": 0
+        }
+      },
+      {
+        "path": "vertex",
+        "source": [
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          7,
+          7,
+          7,
+          10,
+          10,
+          10
+        ],
+        "visible": [
+          null,
+          null,
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          7,
+          7,
+          7,
+          10
+        ],
+        "remaining": [
+          4,
+          2,
+          0,
+          4,
+          2,
+          0,
+          4,
+          2,
+          0,
+          4,
+          2,
+          0
+        ],
+        "published": [
+          0,
+          0,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "tileOrigins": [
+          [
+            0,
+            256,
+            512,
+            768,
+            262144,
+            262400
+          ],
+          [
+            262656,
+            262912,
+            524288,
+            524544,
+            524800,
+            525056
+          ],
+          [
+            0,
+            256,
+            512,
+            768,
+            262144,
+            262400
+          ],
+          [
+            262656,
+            262912,
+            524288,
+            524544,
+            524800,
+            525056
+          ]
+        ],
+        "readbacks": 60,
+        "maxDepthError": 3.725290284584126e-10,
+        "liveVertexZ": [
+          -0.9800000190734863,
+          -0.7300000190734863,
+          -0.23000000417232513,
+          0.07000000029802322,
+          -0.18000000715255737,
+          -0.6299999952316284,
+          -0.4000000059604645,
+          -0.1599999964237213,
+          -0.7300000190734863,
+          -0.800000011920929,
+          -0.27000001072883606,
+          -0.07999999821186066
+        ],
+        "covered": [
+          [
+            1554,
+            1554,
+            1554,
+            1554,
+            1554,
+            1554
+          ],
+          [
+            1554,
+            1554,
+            1554,
+            1554,
+            1554,
+            1554
+          ],
+          [
+            1556,
+            1556,
+            1556,
+            1556,
+            1556,
+            1556
+          ],
+          [
+            1556,
+            1556,
+            1556,
+            1556,
+            1556,
+            1556
+          ]
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakFrozenBytes": 3632,
+        "peakTransferBytes": 0,
+        "released": {
+          "bytes": 0,
+          "historyBytes": 0,
+          "samples": 0,
+          "peak": 0,
+          "groups": 0,
+          "views": 0
+        }
+      }
+    ],
+    "garden": [
+      {
+        "revision": 7,
+        "speed": 0,
+        "angle": 0,
+        "covered": [
+          651,
+          651
+        ],
+        "faces": [
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"high\"]/1",
+          "[\"shoot\",\"low\"]/0",
+          "[\"shoot\",\"high\"]/0"
+        ],
+        "selected": 8,
+        "maxError": 7.78841979451328e-9
+      },
+      {
+        "revision": 7,
+        "speed": 5,
+        "angle": 45,
+        "covered": [
+          651,
+          541
+        ],
+        "faces": [
+          "[\"shoot\",\"high\"]/0",
+          "[\"shoot\",\"high\"]/1",
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"low\"]/0"
+        ],
+        "selected": 8,
+        "maxError": 1.3740877402926288e-8
+      },
+      {
+        "revision": 7,
+        "speed": 10,
+        "angle": 90,
+        "covered": [
+          651,
+          401
+        ],
+        "faces": [
+          "[\"shoot\",\"high\"]/0",
+          "[\"shoot\",\"high\"]/1",
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"low\"]/0"
+        ],
+        "selected": 8,
+        "maxError": 1.5333616633361746e-8
+      },
+      {
+        "revision": 8,
+        "speed": 10,
+        "angle": 90,
+        "covered": [
+          651,
+          409
+        ],
+        "faces": [
+          "[\"shoot\",\"high\"]/0",
+          "[\"shoot\",\"high\"]/1",
+          "[\"leaf\",\"tip\"]/0",
+          "[\"leaf\",\"tip\"]/1",
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"low\"]/0"
+        ],
+        "selected": 10,
+        "maxError": 1.5333616633361746e-8
+      },
+      {
+        "revision": 7,
+        "speed": 10,
+        "angle": 90,
+        "covered": [
+          651,
+          401
+        ],
+        "faces": [
+          "[\"shoot\",\"high\"]/0",
+          "[\"shoot\",\"high\"]/1",
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"low\"]/0"
+        ],
+        "selected": 8,
+        "maxError": 1.5333616633361746e-8
+      },
+      {
+        "revision": 8,
+        "speed": 10,
+        "angle": 90,
+        "covered": [
+          651,
+          409
+        ],
+        "faces": [
+          "[\"shoot\",\"high\"]/0",
+          "[\"shoot\",\"high\"]/1",
+          "[\"leaf\",\"tip\"]/0",
+          "[\"leaf\",\"tip\"]/1",
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"low\"]/0"
+        ],
+        "selected": 10,
+        "maxError": 1.5333616633361746e-8
+      }
+    ],
+    "finish": {
+      "bindGroups": 5,
+      "layouts": 53,
+      "samplers": 4,
+      "textures": 0,
+      "buffers": 0,
+      "submissions": 845,
+      "idleReadbacks": 7,
+      "rejectedTimings": 0
+    }
+  },
+  {
+    "api": "webgl2",
+    "started": "2026-12-27T03:08:56.611Z",
+    "browser": "159.0.8154.113",
+    "adapter": {
+      "vendor": "Google Inc. (Apple)",
+      "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "fallback": false
+    },
+    "field": [
+      {
+        "cpu": 0.2,
+        "pixels": {
+          "count": 16,
+          "error": 2.980232227667301e-9,
+          "first": 0.20000000298023224
+        }
+      },
+      {
+        "cpu": 0.8,
+        "pixels": {
+          "count": 16,
+          "error": 1.1920928910669204e-8,
+          "first": 0.800000011920929
+        }
+      }
+    ],
+    "sky": {
+      "evaluations": 61,
+      "completed": [
+        1,
+        1,
+        1,
+        1,
+        5,
+        5
+      ]
+    },
+    "cells": {
+      "samples": 16,
+      "maxError": 5.78132534068132e-8
+    },
+    "day": [
+      {
+        "size": [
+          320,
+          180
+        ],
+        "count": 1,
+        "timing": {
+          "range": 1
+        }
+      },
+      {
+        "size": [
+          320,
+          180
+        ],
+        "count": 7,
+        "timing": {
+          "range": 7
+        }
+      },
+      {
+        "size": [
+          160,
+          90
+        ],
+        "count": 31,
+        "timing": {
+          "range": 30,
+          "accepted": 1
+        }
+      },
+      {
+        "size": [
+          320,
+          180
+        ],
+        "count": 31,
+        "timing": {
+          "range": 31
+        }
+      },
+      {
+        "size": [
+          1280,
+          720
+        ],
+        "count": 1,
+        "timing": {
+          "range": 1
+        }
+      }
+    ],
+    "motion": [
+      {
+        "path": "cpu",
+        "cut": false,
+        "accepted": 16,
+        "rejected": [
+          "B11"
+        ],
+        "maxChannelError": 0.000030518509447574615,
+        "maxUVError": 0.00006103515625,
+        "maxReactiveError": 0.0009804069995880127,
+        "uv12": [
+          0.0625,
+          0.125,
+          0.125
+        ],
+        "morphAndCamera": [
+          0.024993896484375,
+          -0.024993896484375
+        ],
+        "bodyPixels": [
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1358,
+          1380,
+          1382
+        ],
+        "shadowPixels": [
+          1226,
+          1226,
+          1226,
+          1227,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1214
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakRetainedBytes": 632,
+        "peakSamples": 2
+      },
+      {
+        "path": "vertex",
+        "cut": false,
+        "accepted": 16,
+        "rejected": [
+          "B11"
+        ],
+        "maxChannelError": 2.384185793236071e-8,
+        "maxUVError": 0.00006103515625,
+        "maxReactiveError": 0.0009804069995880127,
+        "uv12": [
+          0.0625,
+          0.125,
+          0.125
+        ],
+        "morphAndCamera": [
+          0.024993896484375,
+          -0.024993896484375
+        ],
+        "bodyPixels": [
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1380,
+          1358,
+          1380,
+          1382
+        ],
+        "shadowPixels": [
+          1226,
+          1226,
+          1226,
+          1227,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1226,
+          1214
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakRetainedBytes": 1784,
+        "peakSamples": 2
+      },
+      {
+        "path": "cpu",
+        "cut": true,
+        "accepted": 16,
+        "rejected": [
+          "B11"
+        ],
+        "maxChannelError": 0.000030518509447574615,
+        "maxUVError": 0.00006103515625,
+        "maxReactiveError": 0.0009804069995880127,
+        "uv12": [
+          0.0625,
+          0.125,
+          0.125
+        ],
+        "morphAndCamera": [
+          0.024993896484375,
+          -0.024993896484375
+        ],
+        "bodyPixels": [
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          659,
+          689,
+          691
+        ],
+        "shadowPixels": [
+          613,
+          613,
+          613,
+          632,
+          611,
+          611,
+          611,
+          611,
+          611,
+          611,
+          611,
+          618,
+          618,
+          618,
+          618,
+          607
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakRetainedBytes": 632,
+        "peakSamples": 2
+      },
+      {
+        "path": "vertex",
+        "cut": true,
+        "accepted": 16,
+        "rejected": [
+          "B11"
+        ],
+        "maxChannelError": 2.384185793236071e-8,
+        "maxUVError": 0.00006103515625,
+        "maxReactiveError": 0.0009804069995880127,
+        "uv12": [
+          0.0625,
+          0.125,
+          0.125
+        ],
+        "morphAndCamera": [
+          0.024993896484375,
+          -0.024993896484375
+        ],
+        "bodyPixels": [
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          689,
+          659,
+          689,
+          691
+        ],
+        "shadowPixels": [
+          613,
+          613,
+          613,
+          632,
+          611,
+          611,
+          611,
+          611,
+          611,
+          611,
+          611,
+          618,
+          618,
+          618,
+          618,
+          607
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakRetainedBytes": 1784,
+        "peakSamples": 2
+      }
+    ],
+    "splits": [
+      {
+        "path": "cpu",
+        "source": [
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          7,
+          7,
+          7,
+          10,
+          10,
+          10
+        ],
+        "visible": [
+          null,
+          null,
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          7,
+          7,
+          7,
+          10
+        ],
+        "remaining": [
+          4,
+          2,
+          0,
+          4,
+          2,
+          0,
+          4,
+          2,
+          0,
+          4,
+          2,
+          0
+        ],
+        "published": [
+          0,
+          0,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "tileOrigins": [
+          [
+            0,
+            256,
+            512,
+            768,
+            262144,
+            262400
+          ],
+          [
+            262656,
+            262912,
+            524288,
+            524544,
+            524800,
+            525056
+          ],
+          [
+            0,
+            256,
+            512,
+            768,
+            262144,
+            262400
+          ],
+          [
+            262656,
+            262912,
+            524288,
+            524544,
+            524800,
+            525056
+          ]
+        ],
+        "readbacks": 60,
+        "maxDepthError": 3.725290284584126e-10,
+        "liveVertexZ": [
+          -0.9800000190734863,
+          -0.7300000190734863,
+          -0.23000000417232513,
+          0.07000000029802322,
+          -0.18000000715255737,
+          -0.6299999952316284,
+          -0.4000000059604645,
+          -0.1599999964237213,
+          -0.7300000190734863,
+          -0.800000011920929,
+          -0.27000001072883606,
+          -0.07999999821186066
+        ],
+        "covered": [
+          [
+            1554,
+            1554,
+            1554,
+            1554,
+            1554,
+            1554
+          ],
+          [
+            1554,
+            1554,
+            1554,
+            1554,
+            1554,
+            1554
+          ],
+          [
+            1556,
+            1556,
+            1556,
+            1556,
+            1556,
+            1556
+          ],
+          [
+            1556,
+            1556,
+            1556,
+            1556,
+            1556,
+            1556
+          ]
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakFrozenBytes": 1856,
+        "peakTransferBytes": 704,
+        "released": {
+          "bytes": 0,
+          "historyBytes": 0,
+          "samples": 0,
+          "peak": 0,
+          "groups": 0,
+          "views": 0
+        }
+      },
+      {
+        "path": "vertex",
+        "source": [
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          7,
+          7,
+          7,
+          10,
+          10,
+          10
+        ],
+        "visible": [
+          null,
+          null,
+          1,
+          1,
+          1,
+          4,
+          4,
+          4,
+          7,
+          7,
+          7,
+          10
+        ],
+        "remaining": [
+          4,
+          2,
+          0,
+          4,
+          2,
+          0,
+          4,
+          2,
+          0,
+          4,
+          2,
+          0
+        ],
+        "published": [
+          0,
+          0,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "tileOrigins": [
+          [
+            0,
+            256,
+            512,
+            768,
+            262144,
+            262400
+          ],
+          [
+            262656,
+            262912,
+            524288,
+            524544,
+            524800,
+            525056
+          ],
+          [
+            0,
+            256,
+            512,
+            768,
+            262144,
+            262400
+          ],
+          [
+            262656,
+            262912,
+            524288,
+            524544,
+            524800,
+            525056
+          ]
+        ],
+        "readbacks": 60,
+        "maxDepthError": 3.725290284584126e-10,
+        "liveVertexZ": [
+          -0.9800000190734863,
+          -0.7300000190734863,
+          -0.23000000417232513,
+          0.07000000029802322,
+          -0.18000000715255737,
+          -0.6299999952316284,
+          -0.4000000059604645,
+          -0.1599999964237213,
+          -0.7300000190734863,
+          -0.800000011920929,
+          -0.27000001072883606,
+          -0.07999999821186066
+        ],
+        "covered": [
+          [
+            1554,
+            1554,
+            1554,
+            1554,
+            1554,
+            1554
+          ],
+          [
+            1554,
+            1554,
+            1554,
+            1554,
+            1554,
+            1554
+          ],
+          [
+            1556,
+            1556,
+            1556,
+            1556,
+            1556,
+            1556
+          ],
+          [
+            1556,
+            1556,
+            1556,
+            1556,
+            1556,
+            1556
+          ]
+        ],
+        "miss": 0,
+        "stale": 0,
+        "peakFrozenBytes": 3584,
+        "peakTransferBytes": 2432,
+        "released": {
+          "bytes": 0,
+          "historyBytes": 0,
+          "samples": 0,
+          "peak": 0,
+          "groups": 0,
+          "views": 0
+        }
+      }
+    ],
+    "garden": [
+      {
+        "revision": 7,
+        "speed": 0,
+        "angle": 0,
+        "covered": [
+          651,
+          651
+        ],
+        "faces": [
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"high\"]/1",
+          "[\"shoot\",\"low\"]/0",
+          "[\"shoot\",\"high\"]/0"
+        ],
+        "selected": 8,
+        "maxError": 7.78841979451328e-9
+      },
+      {
+        "revision": 7,
+        "speed": 5,
+        "angle": 45,
+        "covered": [
+          651,
+          541
+        ],
+        "faces": [
+          "[\"shoot\",\"high\"]/0",
+          "[\"shoot\",\"high\"]/1",
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"low\"]/0"
+        ],
+        "selected": 8,
+        "maxError": 1.3740877402926288e-8
+      },
+      {
+        "revision": 7,
+        "speed": 10,
+        "angle": 90,
+        "covered": [
+          651,
+          401
+        ],
+        "faces": [
+          "[\"shoot\",\"high\"]/0",
+          "[\"shoot\",\"high\"]/1",
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"low\"]/0"
+        ],
+        "selected": 8,
+        "maxError": 1.5333616633361746e-8
+      },
+      {
+        "revision": 8,
+        "speed": 10,
+        "angle": 90,
+        "covered": [
+          651,
+          409
+        ],
+        "faces": [
+          "[\"shoot\",\"high\"]/0",
+          "[\"shoot\",\"high\"]/1",
+          "[\"leaf\",\"tip\"]/0",
+          "[\"leaf\",\"tip\"]/1",
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"low\"]/0"
+        ],
+        "selected": 10,
+        "maxError": 1.5333616633361746e-8
+      },
+      {
+        "revision": 7,
+        "speed": 10,
+        "angle": 90,
+        "covered": [
+          651,
+          401
+        ],
+        "faces": [
+          "[\"shoot\",\"high\"]/0",
+          "[\"shoot\",\"high\"]/1",
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"low\"]/0"
+        ],
+        "selected": 8,
+        "maxError": 1.5333616633361746e-8
+      },
+      {
+        "revision": 8,
+        "speed": 10,
+        "angle": 90,
+        "covered": [
+          651,
+          409
+        ],
+        "faces": [
+          "[\"shoot\",\"high\"]/0",
+          "[\"shoot\",\"high\"]/1",
+          "[\"leaf\",\"tip\"]/0",
+          "[\"leaf\",\"tip\"]/1",
+          "[\"shoot\",\"low\"]/1",
+          "[\"shoot\",\"low\"]/0"
+        ],
+        "selected": 10,
+        "maxError": 1.5333616633361746e-8
+      }
+    ],
+    "elapsed": {
+      "interval": "whole-submission",
+      "slackMs": 0.35,
+      "accepted": 1,
+      "query": 70,
+      "completion": 0,
+      "exceedsBoth": 65,
+      "rows": [
+        {
+          "stage": 0,
+          "seq": 0,
+          "submission": 51,
+          "nanoseconds": 168319166,
+          "collectionMs": 161.98000000417233,
+          "completionMs": 206.49500000476837,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 1,
+          "seq": 0,
+          "submission": 53,
+          "nanoseconds": 161699208,
+          "collectionMs": 129.125,
+          "completionMs": 174.65000000596046,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 1,
+          "seq": 1,
+          "submission": 54,
+          "nanoseconds": 50899750,
+          "collectionMs": 42.769999995827675,
+          "completionMs": 48.57500000298023,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 1,
+          "seq": 2,
+          "submission": 55,
+          "nanoseconds": 53351291,
+          "collectionMs": 30.739999994635582,
+          "completionMs": 35.6499999910593,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 1,
+          "seq": 3,
+          "submission": 56,
+          "nanoseconds": 42739624,
+          "collectionMs": 29.45999999344349,
+          "completionMs": 34.105000004172325,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 1,
+          "seq": 4,
+          "submission": 57,
+          "nanoseconds": 61932375,
+          "collectionMs": 37.28000000119209,
+          "completionMs": 41.7749999910593,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 1,
+          "seq": 5,
+          "submission": 58,
+          "nanoseconds": 56819374,
+          "collectionMs": 26.980000004172325,
+          "completionMs": 31.445000007748604,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 1,
+          "seq": 6,
+          "submission": 59,
+          "nanoseconds": 49094041,
+          "collectionMs": 30.419999986886978,
+          "completionMs": 34.519999995827675,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 0,
+          "submission": 61,
+          "nanoseconds": 150917458,
+          "collectionMs": 105.46000000834465,
+          "completionMs": 147.60499998927116,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 1,
+          "submission": 62,
+          "nanoseconds": 69261666,
+          "collectionMs": 41.98499999940395,
+          "completionMs": 46.12000000476837,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 2,
+          "submission": 63,
+          "nanoseconds": 18384375,
+          "collectionMs": 19.160000011324883,
+          "completionMs": 23.25,
+          "rejectedAt": null
+        },
+        {
+          "stage": 2,
+          "seq": 3,
+          "submission": 64,
+          "nanoseconds": 44277583,
+          "collectionMs": 28.12999999523163,
+          "completionMs": 32.17499999701977,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 4,
+          "submission": 65,
+          "nanoseconds": 83856250,
+          "collectionMs": 48.42499999701977,
+          "completionMs": 52.45000000298023,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 5,
+          "submission": 66,
+          "nanoseconds": 67699666,
+          "collectionMs": 35.41000001132488,
+          "completionMs": 39.10999999940395,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 6,
+          "submission": 67,
+          "nanoseconds": 61077625,
+          "collectionMs": 36.56999999284744,
+          "completionMs": 40.20499999821186,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 7,
+          "submission": 68,
+          "nanoseconds": 110406875,
+          "collectionMs": 41.019999995827675,
+          "completionMs": 45.26500000059605,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 8,
+          "submission": 69,
+          "nanoseconds": 47422708,
+          "collectionMs": 27.52999998629093,
+          "completionMs": 31.705000013113022,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 9,
+          "submission": 70,
+          "nanoseconds": 82791166,
+          "collectionMs": 31.614999994635582,
+          "completionMs": 35.855000004172325,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 10,
+          "submission": 71,
+          "nanoseconds": 74440041,
+          "collectionMs": 35.05000001192093,
+          "completionMs": 39.32999999821186,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 11,
+          "submission": 72,
+          "nanoseconds": 116822666,
+          "collectionMs": 36.46499998867512,
+          "completionMs": 40.78499999642372,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 12,
+          "submission": 73,
+          "nanoseconds": 53816374,
+          "collectionMs": 26.82999999821186,
+          "completionMs": 30.87999999523163,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 13,
+          "submission": 74,
+          "nanoseconds": 138231708,
+          "collectionMs": 47.48999999463558,
+          "completionMs": 51.689999997615814,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 14,
+          "submission": 75,
+          "nanoseconds": 17177833,
+          "collectionMs": 16.59500001370907,
+          "completionMs": 20.78999999165535,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 15,
+          "submission": 76,
+          "nanoseconds": 101636583,
+          "collectionMs": 35.650000005960464,
+          "completionMs": 39.854999989271164,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 16,
+          "submission": 77,
+          "nanoseconds": 102829041,
+          "collectionMs": 42.67499999701977,
+          "completionMs": 46.854999989271164,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 17,
+          "submission": 78,
+          "nanoseconds": 78891333,
+          "collectionMs": 27.275000005960464,
+          "completionMs": 31.424999997019768,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 18,
+          "submission": 79,
+          "nanoseconds": 54409708,
+          "collectionMs": 27.239999994635582,
+          "completionMs": 31.28499999642372,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 19,
+          "submission": 80,
+          "nanoseconds": 78249583,
+          "collectionMs": 37.65500000119209,
+          "completionMs": 41.820000007748604,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 20,
+          "submission": 81,
+          "nanoseconds": 41969291,
+          "collectionMs": 25.42000000178814,
+          "completionMs": 29.474999994039536,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 21,
+          "submission": 82,
+          "nanoseconds": 65661249,
+          "collectionMs": 26.90999999642372,
+          "completionMs": 30.990000009536743,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 22,
+          "submission": 83,
+          "nanoseconds": 75457500,
+          "collectionMs": 36.060000002384186,
+          "completionMs": 40.26500000059605,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 23,
+          "submission": 84,
+          "nanoseconds": 72140583,
+          "collectionMs": 28.024999991059303,
+          "completionMs": 32.29000000655651,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 24,
+          "submission": 85,
+          "nanoseconds": 54050000,
+          "collectionMs": 30.12999999523163,
+          "completionMs": 34.09000000357628,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 25,
+          "submission": 86,
+          "nanoseconds": 75456624,
+          "collectionMs": 36.71500000357628,
+          "completionMs": 40.855000004172325,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 26,
+          "submission": 87,
+          "nanoseconds": 18732875,
+          "collectionMs": 16.50500001013279,
+          "completionMs": 20.530000001192093,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 27,
+          "submission": 88,
+          "nanoseconds": 58789250,
+          "collectionMs": 27.799999997019768,
+          "completionMs": 32.03000000119209,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 28,
+          "submission": 89,
+          "nanoseconds": 75252375,
+          "collectionMs": 36.43000000715256,
+          "completionMs": 40.44499999284744,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 29,
+          "submission": 90,
+          "nanoseconds": 80177875,
+          "collectionMs": 26.37999999523163,
+          "completionMs": 30.46500000357628,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 2,
+          "seq": 30,
+          "submission": 91,
+          "nanoseconds": 54159166,
+          "collectionMs": 25.730000004172325,
+          "completionMs": 29.74500000476837,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 0,
+          "submission": 93,
+          "nanoseconds": 169303208,
+          "collectionMs": 110.19499999284744,
+          "completionMs": 151.02000001072884,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 1,
+          "submission": 94,
+          "nanoseconds": 50627833,
+          "collectionMs": 32.83500000834465,
+          "completionMs": 36.57500000298023,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 2,
+          "submission": 95,
+          "nanoseconds": 23512916,
+          "collectionMs": 18.844999998807907,
+          "completionMs": 22.555000007152557,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 3,
+          "submission": 96,
+          "nanoseconds": 39985124,
+          "collectionMs": 28.92500001192093,
+          "completionMs": 32.60999999940395,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 4,
+          "submission": 97,
+          "nanoseconds": 88368125,
+          "collectionMs": 47.79500000178814,
+          "completionMs": 51.650000005960464,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 5,
+          "submission": 98,
+          "nanoseconds": 55556041,
+          "collectionMs": 26.260000005364418,
+          "completionMs": 29.760000005364418,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 6,
+          "submission": 99,
+          "nanoseconds": 49215291,
+          "collectionMs": 29.844999998807907,
+          "completionMs": 33.435000002384186,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 7,
+          "submission": 100,
+          "nanoseconds": 88990458,
+          "collectionMs": 37.55500000715256,
+          "completionMs": 41.685000002384186,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 8,
+          "submission": 101,
+          "nanoseconds": 45735041,
+          "collectionMs": 25.555000007152557,
+          "completionMs": 29.609999999403954,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 9,
+          "submission": 102,
+          "nanoseconds": 101315125,
+          "collectionMs": 35.45499999821186,
+          "completionMs": 39.514999985694885,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 10,
+          "submission": 103,
+          "nanoseconds": 112895499,
+          "collectionMs": 46.394999995827675,
+          "completionMs": 50.445000007748604,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 11,
+          "submission": 104,
+          "nanoseconds": 149073708,
+          "collectionMs": 47.28000000119209,
+          "completionMs": 51.40500000119209,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 12,
+          "submission": 105,
+          "nanoseconds": 92779666,
+          "collectionMs": 39.65500000119209,
+          "completionMs": 43.679999992251396,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 13,
+          "submission": 106,
+          "nanoseconds": 134535874,
+          "collectionMs": 45.90500000119209,
+          "completionMs": 49.980000004172325,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 14,
+          "submission": 107,
+          "nanoseconds": 49290458,
+          "collectionMs": 29.184999987483025,
+          "completionMs": 34.20499999821186,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 15,
+          "submission": 108,
+          "nanoseconds": 75160416,
+          "collectionMs": 33.019999995827675,
+          "completionMs": 37.51000000536442,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 16,
+          "submission": 109,
+          "nanoseconds": 83665124,
+          "collectionMs": 37.07500000298023,
+          "completionMs": 41.565000012516975,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 17,
+          "submission": 110,
+          "nanoseconds": 147425333,
+          "collectionMs": 43.38000001013279,
+          "completionMs": 47.65999999642372,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 18,
+          "submission": 111,
+          "nanoseconds": 86671750,
+          "collectionMs": 40.87000000476837,
+          "completionMs": 44.91499999165535,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 19,
+          "submission": 112,
+          "nanoseconds": 92442250,
+          "collectionMs": 37.75,
+          "completionMs": 41.939999997615814,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 20,
+          "submission": 113,
+          "nanoseconds": 56430625,
+          "collectionMs": 29.444999992847443,
+          "completionMs": 33.45000000298023,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 21,
+          "submission": 114,
+          "nanoseconds": 82069166,
+          "collectionMs": 31.899999991059303,
+          "completionMs": 36,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 22,
+          "submission": 115,
+          "nanoseconds": 99104541,
+          "collectionMs": 45.429999992251396,
+          "completionMs": 49.55500000715256,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 23,
+          "submission": 116,
+          "nanoseconds": 127294958,
+          "collectionMs": 42.3999999910593,
+          "completionMs": 46.5,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 24,
+          "submission": 117,
+          "nanoseconds": 89134124,
+          "collectionMs": 39.49500000476837,
+          "completionMs": 43.62999999523163,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 25,
+          "submission": 118,
+          "nanoseconds": 86131499,
+          "collectionMs": 35.929999992251396,
+          "completionMs": 40.00500001013279,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 26,
+          "submission": 119,
+          "nanoseconds": 23999333,
+          "collectionMs": 20.314999997615814,
+          "completionMs": 24.219999998807907,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 27,
+          "submission": 120,
+          "nanoseconds": 74608333,
+          "collectionMs": 32.20000000298023,
+          "completionMs": 36.320000007748604,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 28,
+          "submission": 121,
+          "nanoseconds": 84358916,
+          "collectionMs": 41.32500000298023,
+          "completionMs": 45.24500000476837,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 29,
+          "submission": 122,
+          "nanoseconds": 96255874,
+          "collectionMs": 33.224999994039536,
+          "completionMs": 37.269999995827675,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 3,
+          "seq": 30,
+          "submission": 123,
+          "nanoseconds": 61684083,
+          "collectionMs": 31.45999999344349,
+          "completionMs": 35.45499999821186,
+          "rejectedAt": "query"
+        },
+        {
+          "stage": 4,
+          "seq": 0,
+          "submission": 125,
+          "nanoseconds": 288079375,
+          "collectionMs": 136.34999999403954,
+          "completionMs": 176.51500000059605,
+          "rejectedAt": "query"
+        }
+      ],
+      "control": {
+        "bits": 64,
+        "width": 160,
+        "height": 90,
+        "draws": 24,
+        "rows": [
+          {
+            "flush": false,
+            "disjoint": false,
+            "nanoseconds": 1015291,
+            "completionMs": 6.795000001788139,
+            "collectionMs": 6.810000002384186,
+            "pixel": [
+              34,
+              255,
+              64,
+              255
+            ]
+          },
+          {
+            "flush": true,
+            "disjoint": false,
+            "nanoseconds": 2426333,
+            "completionMs": 4.179999992251396,
+            "collectionMs": 4.194999992847443,
+            "pixel": [
+              34,
+              255,
+              64,
+              255
+            ]
+          },
+          {
+            "flush": true,
+            "disjoint": false,
+            "nanoseconds": 2339041,
+            "completionMs": 4.820000007748604,
+            "collectionMs": 4.829999998211861,
+            "pixel": [
+              34,
+              255,
+              64,
+              255
+            ]
+          },
+          {
+            "flush": false,
+            "disjoint": false,
+            "nanoseconds": 1052250,
+            "completionMs": 4.940000012516975,
+            "collectionMs": 4.954999998211861,
+            "pixel": [
+              34,
+              255,
+              64,
+              255
+            ]
+          },
+          {
+            "flush": false,
+            "disjoint": false,
+            "nanoseconds": 1092666,
+            "completionMs": 5.1099999994039536,
+            "collectionMs": 5.11999998986721,
+            "pixel": [
+              34,
+              255,
+              64,
+              255
+            ]
+          },
+          {
+            "flush": true,
+            "disjoint": false,
+            "nanoseconds": 2479124,
+            "completionMs": 5.125,
+            "collectionMs": 5.129999995231628,
+            "pixel": [
+              34,
+              255,
+              64,
+              255
+            ]
+          },
+          {
+            "flush": true,
+            "disjoint": false,
+            "nanoseconds": 2523374,
+            "completionMs": 4.689999997615814,
+            "collectionMs": 4.700000002980232,
+            "pixel": [
+              34,
+              255,
+              64,
+              255
+            ]
+          },
+          {
+            "flush": false,
+            "disjoint": false,
+            "nanoseconds": 1083375,
+            "completionMs": 4.605000004172325,
+            "collectionMs": 4.615000009536743,
+            "pixel": [
+              34,
+              255,
+              64,
+              255
+            ]
+          }
+        ]
+      }
+    },
+    "finish": {
+      "textures": 0,
+      "framebuffers": 0,
+      "buffers": 0,
+      "programs": 0,
+      "vertexArrays": 0
+    }
+  }
+]

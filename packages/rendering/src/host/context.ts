@@ -1,6 +1,7 @@
 import type { PassStep } from '../compile/types'
 import type { Device, Pixels } from '../device/types'
 import type { Buffer, HostPass, Id, Plan, PlannedPass, Texture } from '../ir/types'
+import type { ScenePack } from '../scene/pack'
 import type { Camera, RenderWorld } from '../scene/types'
 import { fault } from '../ir/fault'
 import type { InputUse } from '../compile/inputs'
@@ -14,7 +15,20 @@ export type ModuleStates = Map<HostModule, unknown>
 /** Only present while checking inputs. Live host states never enter this cache. */
 export const probeValues = Symbol('probeValues')
 export type ProbeValues = Map<Id, InputValue>
+/** View-local work prepared with the inputs, adopted only after queue acceptance. */
+const shadowFrame = Symbol('shadowFrame')
+export type ShadowFrame = {
+  draft?: unknown
+  cycle?: string
+  remaining?: number
+  cull?: (pack: ScenePack) => ScenePack
+}
+/** Access only the current view’s speculative shadow state. Input probes have none. */
+export function shadowOf(context: HostContext): ShadowFrame | undefined {
+  return (context as HostContext & { [shadowFrame]?: ShadowFrame })[shadowFrame]
+}
 export type ContextSource = Readonly<{
+  shadow?: ShadowFrame
   probe?: ProbeValues
   device: Device
   plan: Plan
@@ -105,6 +119,7 @@ export function createFrameContext(source: ContextSource): FrameContext {
     }
     return {
       ...(source.probe && { [probeValues]: source.probe }),
+      ...(source.shadow && { [shadowFrame]: source.shadow }),
       device: source.device,
       plan: source.plan,
       world: source.world,

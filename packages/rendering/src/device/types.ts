@@ -131,6 +131,19 @@ export type FrameTiming = Readonly<{
   passes: readonly PassTiming[]
 }>
 
+/** A single submission's GPU measurement, reported with the number passed to
+ * `Device.begin`. A missing measurement has a null GPU time and a reason.
+ * Reports may arrive out of order, including after a later frame was measured. */
+export type TimingObservation = FrameTiming &
+  Readonly<{
+    missing?: 'unsupported' | 'saturated' | 'disjoint' | 'lost' | 'incomplete' | 'range'
+    /** Raw WebGL elapsed query and host interval through collection. Diagnostic only, even when rejected. */
+    elapsed?: Readonly<{ nanoseconds: number; collectionMs: number; passCount?: number }>
+    /** First measured pass time on this WebGPU queue. Decimal ns preserve the full u64
+     * across JSON boundaries. Never compare origins from different devices or generations. */
+    originNs?: string
+  }>
+
 export interface Device {
   readonly capabilities: Capabilities
   readonly language: 'wgsl' | 'glsl'

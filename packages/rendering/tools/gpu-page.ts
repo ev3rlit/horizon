@@ -1,5 +1,6 @@
 /** Runs package code on a real GPU: one headless Chrome per call, a loopback page and the
  * entry file bundled by esbuild. WebGPU and WebGL 2 both work there without any flags. */
+import { withGpuLock } from './gpu-guard'
 import { existsSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -12,6 +13,8 @@ export type GpuPageOptions = Readonly<{
   /** `metal` is the real GPU, `swiftshader` renders both APIs on the CPU and is far slower,
    * `profile` adds timestamps that are not rounded to 65 µs. */
   gpu?: 'metal' | 'profile' | 'swiftshader'
+  /** Explicit aliases for an entry composed from workspace sources. */
+  tsconfig?: string
   /** More Chrome arguments. */
   args?: readonly string[]
   headless?: boolean
@@ -45,8 +48,17 @@ export async function withGpuPage<T>(
   work: (page: Page, context: Readonly<{ browser: Browser; url: string }>) => Promise<T>,
   options: GpuPageOptions = {},
 ): Promise<T> {
+  return withGpuLock(() => run(entry, work, options))
+}
+
+async function run<T>(
+  entry: string | Readonly<{ contents: string; resolveDir: string }>,
+  work: (page: Page, context: Readonly<{ browser: Browser; url: string }>) => Promise<T>,
+  options: GpuPageOptions,
+): Promise<T> {
   const bundle = await build({
     ...(typeof entry === 'string' ? { entryPoints: [entry] } : { stdin: { ...entry, loader: 'ts' } }),
+    tsconfig: options.tsconfig,
     bundle: true,
     write: false,
     format: 'esm',

@@ -5,3 +5,19 @@
 export * from './binding'
 export * from './group'
 export * from './presentation'
+
+export * from './animated-gltf'
+export {
+  deformWorld,
+  type Deformations,
+  type DeformationSample,
+  type DeformationRow,
+  type VertexDeformation,
+} from '../scene/deformation'
+export {
+  compileIndexedDeformation,
+  type IndexedDeformation,
+  type IndexedFrame,
+} from '../scene/indexed-deformation'
+export { characterGeometry } from '../features/geometry/character'
+export * from './character-view'

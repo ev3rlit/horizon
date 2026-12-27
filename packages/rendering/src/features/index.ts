@@ -58,3 +58,5 @@ export { renderScales, temporalResolve } from './temporal'
 export { depthOfField, filmGrain, lensEffects, motionBlur } from './post'
 export { accumulateOverTime } from './common/accumulate'
 export { temporalModules, temporalSlots } from './common/temporal'
+
+export { characterGeometry } from './geometry/character'

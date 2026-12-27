@@ -9,11 +9,13 @@ import type { InstanceList } from '../common/culling'
 export const casterModule = (id: string): Module =>
   module(id, {
     description: 'Places a vertex of a shadow caster relative to the anchor of its map.',
-    uses: ['scene.transforms', 'scene.directions', 'surface.types', 'material.offset'],
+    uses: ['scene.transforms', 'scene.directions', 'surface.types', 'material.offset', 'scene.deform'],
     code: wgsl`
     fn shadow_place(
-      instance: u32, p: vec3f, normal: vec3f, uv: vec2f, color: vec4f, cell: vec3i, origin: vec3f,
+      instance: u32, vertex: u32, bind: vec3f, normal: vec3f, uv: vec2f, color: vec4f, cell: vec3i, origin: vec3f,
     ) -> vec3f {
+      let point = scene_deform(vertex, vec4f(bind, 0.0), 0u);
+      let p = point.xyz;
       let base = vec3f(scene_instances[instance].cell - cell) * 1024.0
         + (scene_instances[instance].position - origin);
       let place = base + vec3f(
@@ -21,6 +23,7 @@ export const casterModule = (id: string): Module =>
         dot(scene_instances[instance].rowY, p),
         dot(scene_instances[instance].rowZ, p),
       );
+      if (point.w != 0.0) { return place; }
       return place + material_offset(
         VertexInput(scene_position(instance, p), normal, uv, color, instance), view.time);
     }
@@ -65,9 +68,9 @@ export function drawCasters(options: CasterOptions): Pass[] {
   } as const
   const start = wgsl`
     let id = ${list.instance}(draw.index, i);
-    let n = scene_normal(id, scene_direction(normal));
+    let n = scene_normal(id, scene_deform(vertex_id, vec4f(scene_direction(normal), 0.0), 2u).xyz);
     let tint = scene_color(color);
-    let place = shadow_place(id, p, n, uv, tint, u.caster_cell, u.caster_origin);
+    let place = shadow_place(id, vertex_id, p, n, uv, tint, u.caster_cell, u.caster_origin);
     var clip = u.caster_matrix * vec4f(place, 1.0);
     ${flat}
   `
@@ -77,7 +80,7 @@ export function drawCasters(options: CasterOptions): Pass[] {
     { location: 2, field: 'uv' },
     { location: 3, field: 'color' },
   ]
-  const uses = [caster, 'scene.transforms', 'scene.directions', list.module]
+  const uses = [caster, 'scene.deform', 'scene.transforms', 'scene.directions', list.module]
   return [
     pass.raster(`${id}.solid`, {
       ...common,
@@ -94,6 +97,7 @@ export function drawCasters(options: CasterOptions): Pass[] {
             @location(2) uv: vec2f,
             @location(3) color: u32,
             @builtin(instance_index) i: u32,
+            @builtin(vertex_index) vertex_id: u32,
           ) -> @builtin(position) vec4f {
             ${start}
             return clip;
@@ -131,12 +135,13 @@ export function drawCasters(options: CasterOptions): Pass[] {
             @location(3) color: u32,
             @location(4) tangent: u32,
             @builtin(instance_index) i: u32,
+            @builtin(vertex_index) vertex_id: u32,
           ) -> Vertex {
             ${start}
-            let t = scene_tangent(tangent);
+            let t = scene_deform(vertex_id, scene_tangent(tangent), 3u);
             let anchor = vec3f(u.caster_cell - view.cell) * 1024.0 + (u.caster_origin - view.origin);
             return Vertex(
-              clip, anchor + place, n, vec4f(scene_rotate(id, t.xyz), t.w), uv, tint, id);
+              clip, anchor + place, n, scene_world_tangent(id, t), uv, tint, id);
           }
           @fragment
           fn fragment(in: Vertex, @builtin(front_facing) front: bool) {

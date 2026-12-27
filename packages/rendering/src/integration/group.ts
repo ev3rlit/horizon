@@ -12,12 +12,15 @@ export type DisplayGroupRequest = FrameInput &
     views: readonly RenderView[]
     cycleBudget?: number
   }>
+/** Device submission in the group's renderer. A null view identifies the shared graph. */
+export type DisplaySubmission = Readonly<{ view: string | null; submission: number }>
 /** Accepted submissions only. Device completion must be observed separately. */
 export type DisplayGroupReport = Readonly<{
   seq: number
   shared: number
   views: readonly string[]
   cycles: readonly CycleDecision[]
+  submissions: readonly DisplaySubmission[]
 }>
 
 const mismatch = () =>
@@ -68,6 +71,10 @@ function prepare(request: DisplayGroupRequest) {
   }
 
   let cycles: readonly CycleDecision[] = []
+  const submissions: DisplaySubmission[] = []
+  const record = (view: string | null) => (submission: number) => {
+    submissions.push(Object.freeze({ view, submission }))
+  }
   let sharedDone = false
   let pinned: (() => boolean) | undefined
   let next = 0
@@ -90,11 +97,17 @@ function prepare(request: DisplayGroupRequest) {
       if (!staged.every((item, index) => item.current(index < next)) || (pinned && !pinned()))
         throw mismatch()
       if (report) return report
+      // Reserve every remaining view before the shared graph or any view can write.
+      const ticket = staged[0].core.retention?.reserve(staged.slice(next).map((v) => v.candidate))
       let running: StagedView | undefined
       try {
         if (producer && !sharedDone) {
           running = producer
-          cycles = producer.submit({ sequence: seq, phase: 'shared', shared, demanded, held }, budget)
+          cycles = producer.submit(
+            { sequence: seq, phase: 'shared', shared, demanded, held },
+            budget,
+            record(null),
+          )
           sharedDone = true
           pinned = producer.pinShared()
         }
@@ -104,6 +117,8 @@ function prepare(request: DisplayGroupRequest) {
           running.submit(
             { sequence: seq, phase: 'view', shared: new Set(running.shared.keys()), demanded, held },
             running.budget,
+            record(running.id),
+            ticket,
           )
         }
       } catch (error) {
@@ -119,18 +134,22 @@ function prepare(request: DisplayGroupRequest) {
             retry,
             shared: sharedDone,
             accepted: views.slice(0, next).map((v) => v.id),
+            submissions: Object.freeze(submissions.slice()),
             cause: error instanceof EngineFault ? error.data.code : 'render.host',
           },
           'effect',
         )
         if (!retry) terminal = failure
         throw failure
+      } finally {
+        ticket?.close()
       }
       report = Object.freeze({
         seq,
         shared: cycles.some((d) => d.parts > 0) ? 1 : 0,
         views: Object.freeze(views.map((v) => v.id)),
         cycles: Object.freeze(cycles),
+        submissions: Object.freeze(submissions),
       })
       return report
     },

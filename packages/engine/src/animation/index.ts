@@ -3,6 +3,7 @@
  * by game events.
  * @module
  */
+export * from './source.js'
 export {
   keyframe,
   linear,

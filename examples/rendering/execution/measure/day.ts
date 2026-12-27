@@ -12,11 +12,14 @@ import type { Device, Pixels } from '@everlight/rendering/device'
 import wide from '../../physical/wide.scene'
 import { advance, battle, take, tape } from '../battle'
 import { weather } from '../valley'
+import { timingBook, type TimingBook, type TimingRequest } from './timing'
 
 const normal = { hz: 8, parts: 4, width: 320, height: 180, views: 1 }
 const half = { ...normal, width: 160, height: 90 }
+const hd = { ...normal, width: 1280, height: 720 }
 export const scenes = {
   base: normal,
+  base720: hd,
   rate: { ...normal, hz: 16 },
   whole: { ...normal, parts: 1 },
   whole30: { ...normal, hz: 30, parts: 1 },
@@ -68,13 +71,22 @@ function encode({ width, height, channels, data }: Pixels, size: number[]) {
 }
 
 // Instrument public commands only. Capture work starts after sampling and is not counted.
-function meter(device: Device) {
+function meter(device: Device, book: TimingBook) {
+  let current: TimingRequest | undefined
   const { begin, writeTexture: texture, writeBuffer: buffer } = device
   const numbers: number[] = []
   let upload = 0
   device.begin = (n) => {
-    numbers.push(n)
-    return begin.call(device, n)
+    const encoder = begin.call(device, n)
+    const request = current
+    if (request) {
+      const submit = encoder.submit.bind(encoder)
+      encoder.submit = () => {
+        book.submit(request, n, numbers.length, submit)
+        numbers.push(n)
+      }
+    }
+    return encoder
   }
   device.writeBuffer = (b, o, data) => {
     upload += data.byteLength
@@ -84,27 +96,21 @@ function meter(device: Device) {
     upload += data.byteLength
     texture.call(device, t, r, data)
   }
-  let prior = device.timing()
   return {
-    clear() {
+    clear(request: TimingRequest) {
+      current = request
       numbers.length = 0
       upload = 0
-      prior = device.timing()
     },
-    read() {
-      const timing = device.timing()
-      const fresh = timing && timing !== prior && timing.frame === numbers.at(-1) ? timing : null
+    read(accepted: readonly { view: string | null; submission: number }[], wall: number) {
+      book.bind(current!, numbers, accepted)
+      current = undefined
       return {
         upload,
         submissions: [...numbers],
-        observed: timing?.frame ?? null,
-        timed: fresh?.frame ?? null,
-        gpu: numbers.length === 1 ? (fresh?.gpu ?? null) : null,
-        lastGpu: fresh?.gpu ?? null,
-        passes:
-          fresh?.passes.flatMap((p) =>
-            p.milliseconds === null ? [] : [[p.label, p.milliseconds] as const],
-          ) ?? [],
+        // Only a diagnostic, never used to fill a sample.
+        observed: device.timing()?.frame ?? null,
+        ...book.frame(numbers, wall),
       }
     },
     close() {
@@ -115,12 +121,18 @@ function meter(device: Device) {
   }
 }
 
-export async function day(device: Device, scene: Scene, retain = false) {
+export async function day(
+  device: Device,
+  scene: Scene,
+  retain = false,
+  book = timingBook({ run: 'record', session: 'record', generation: 1 }, false),
+) {
   const { hz, parts, width, height, views } = scenes[scene]
   const started = performance.now()
   const match = battle('east')
   const { scope, binding, op, release, failures } = weather(match, device)
-  const meterOf = meter(device)
+  const meterOf = meter(device, book)
+  const displayScope = { id: 'yardDisplay', generation: scope.generation }
   const document = render.define(
     'dayReplay',
     wide.document,
@@ -130,7 +142,7 @@ export async function day(device: Device, scene: Scene, retain = false) {
       : []),
   )
   const renderer = createRenderer({ device, modules: [...wide.modules, ...binding.modules] })
-  const display = take(openPresentation({ id: 'yardDisplay', generation: scope.generation }, binding))
+  const display = take(openPresentation(displayScope, binding))
   const list: RenderView[] = []
   function close() {
     release()
@@ -205,7 +217,7 @@ export async function day(device: Device, scene: Scene, retain = false) {
           Math.abs(commit.state.drift - 1.5) > 1e-10)
       )
         throw Error('Bad final state')
-      meterOf.clear()
+      meterOf.clear({ display: displayScope.id, displayGeneration: displayScope.generation, seq })
       const start = performance.now()
       const { camera, world, direction } = pose(drift[0], 0)
       if (seq > staticEnd)
@@ -224,8 +236,8 @@ export async function day(device: Device, scene: Scene, retain = false) {
       )
       const submitted = performance.now()
       await device.idle()
-      const idle = performance.now()
-      const measured = meterOf.read()
+      const idleMs = performance.now() - start
+      const measured = meterOf.read(shown.group.submissions, idleMs)
       const report = list[0].inspect()
       const memory = seq === 0 || seq === frames - 1 ? inspectRender(list[0], 'memory') : null
       const cycles = [...shown.group.cycles, ...report.execution.cycles]
@@ -246,6 +258,7 @@ export async function day(device: Device, scene: Scene, retain = false) {
       if (sky.completed === seq) published = since
       inProgress = sky.part !== 0
       if (published < 0) throw Error('No complete sky')
+      const read = performance.now()
       const pixels = capture ? encode(await list[0].capture('display.color'), [width, height]) : null
       const right =
         capture && list.length > 1
@@ -265,7 +278,10 @@ export async function day(device: Device, scene: Scene, retain = false) {
         age: seq - published,
         simulationMs,
         submitMs: submitted - start,
-        idleMs: idle - start,
+        idleMs,
+        readbackMs: capture ? performance.now() - read : null,
+        renderSize: report.renderSize,
+        outputSize: report.outputSize,
         memory: memory && {
           estimated: memory.estimatedBytes,
           renderer: memory.rendererBytes,

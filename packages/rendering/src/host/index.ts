@@ -3,6 +3,7 @@
  * @module
  */
 export { createRenderer, createRendererResult } from './renderer'
+export { deformationUsage, type DeformationRetention } from './deformation-retention'
 export {
   inspectRender,
   inspectRenderResult,

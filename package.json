@@ -31,6 +31,8 @@
     "build": "npm run check && npm run build:core",
     "format": "prettier --write src packages/engine packages/game-ui packages/reference tests desktop scripts examples tsconfig*.json",
     "build:core": "tsc -p tsconfig.core.json && npm run build:functions",
+    "build:motion": "npm run build:core && tsc -p tsconfig.motion.json && node scripts/motion-packages.mjs",
+    "test:motion": "node --import tsx --test --test-reporter=spec --test-concurrency=3 tests/motion-*.test.ts",
     "build:functions": "node --import tsx packages/capability/src/main.ts",
     "sample": "npm run build:core && node examples/headless.mjs",
     "sample:execution": "TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx examples/rendering/execution/compare.ts",
@@ -358,6 +360,30 @@
     "./signals": {
       "types": "./dist/core/signals/index.d.ts",
       "import": "./dist/core/signals/index.js"
+    },
+    "./spatial": {
+      "types": "./dist/core/spatial/index.d.ts",
+      "import": "./dist/core/spatial/index.js"
+    },
+    "./geometry": {
+      "types": "./dist/core/geometry/index.d.ts",
+      "import": "./dist/core/geometry/index.js"
+    },
+    "./weights": {
+      "types": "./dist/core/weights/index.d.ts",
+      "import": "./dist/core/weights/index.js"
+    },
+    "./constraints": {
+      "types": "./dist/core/constraints/index.d.ts",
+      "import": "./dist/core/constraints/index.js"
+    },
+    "./solver": {
+      "types": "./dist/core/solver/index.d.ts",
+      "import": "./dist/core/solver/index.js"
+    },
+    "./curves": {
+      "types": "./dist/core/curves/index.d.ts",
+      "import": "./dist/core/curves/index.js"
     },
     "./animation": {
       "types": "./dist/core/animation/index.d.ts",

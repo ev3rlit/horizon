@@ -128,6 +128,8 @@ export type ReflectionProbe = Readonly<{
 }>
 
 export type RenderWorld = Readonly<{
+  /** Optional per-instance samples, prepared by deformWorld. The host commits them per view. */
+  deformations?: import('./deformation').Deformations
   id: string
   /** Changes whenever anything below does. Replace changed entries instead of editing them:
    * the renderer compares them by identity. */

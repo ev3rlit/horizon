@@ -1,0 +1,5166 @@
+{
+  "cpu": {
+    "machine": {
+      "node": "v22.16.0",
+      "v8": "12.4.254.21-node.26",
+      "os": "25.2.0",
+      "cpu": "Apple M1 Max",
+      "supply": "Now drawing from 'AC Power'",
+      "power": [
+        " powermode            2"
+      ],
+      "seed": 17,
+      "hz": 60,
+      "warm": 120,
+      "count": 1200,
+      "inputs": {
+        "D2": [
+          32
+        ],
+        "D3": [
+          4096,
+          16
+        ],
+        "D5": [
+          1024,
+          64
+        ]
+      },
+      "workload": "106f94ea8bba81024206ef8beb7a38f2d7995891a735c5eb2b17e17639863636",
+      "runner": "03c55c72b6b1ca77c9d33b268eef105242f1eb55104acb55c7b337f84f3a444c",
+      "rules": "5087e8af46ef0e4e9756afddc233def708120aea94cd666cc75049ff88fd714f"
+    },
+    "changed": [
+      {
+        "path": "packages/dynamics/src/index.ts",
+        "before": "a0a88ea8e1cc0a0a2b91b92284e96ef1b1050b4ab306a4248c6a73eaea197d85",
+        "after": "00838e8599447ff8ab9241119aa8c3dc919bd81396e175adfaaf1429b7ca4b43"
+      },
+      {
+        "path": "packages/engine/src/solver/projection.ts",
+        "before": "2ecdf4691eb20fc73f20c51ea963edc5727aeba345ea9178a6c2724e2894eb80",
+        "after": "078407f864579131387f60e6d910d875cedd035775145faa63187d68fc78e319"
+      },
+      {
+        "path": "packages/kinematics/src/index.ts",
+        "before": "ab4810d06c502ccc1545aecb43cebae88d8db30ad42bee67c893a77090ea2632",
+        "after": "81c29056060d55359898ffbce0e4e0d24c3ac5150833b022f801dc6523594c60"
+      },
+      {
+        "path": "packages/motion-search/src/index.ts",
+        "before": "08093498a6b54a30ecd3f7e3c35f9c6317bebad527f301a2007091cbeff984bd",
+        "after": "889ed6b01f451e9df104d2c52c28f22de35529de0c87012d94b13daede1f78c3"
+      }
+    ],
+    "output": {
+      "D2": "3e28061b737e1a2ab3e8e1b02bcf5f8e0b15cb1361abd05c68237bba84395681",
+      "D3": "facbb66010f6e8b13ae12ab63fcd65c0a6123a8f75a55085b3bcbd2a30194fc7",
+      "D5": "94a638889932afc9dbc15adbcd3af732f0d8bf1293a64cee62c40285b3cc11d7"
+    },
+    "records": [
+      {
+        "name": "baseline",
+        "round": 1,
+        "key": "D2",
+        "p95": 65.4464999999982,
+        "error": 0.00004999934968147819,
+        "sha256": "a96143988c5bd8093b9f4720ede8110695f7a48772ea41cf5b9fa39032239758"
+      },
+      {
+        "name": "baseline",
+        "round": 1,
+        "key": "D3",
+        "p95": 51.84104099999968,
+        "error": 0,
+        "sha256": "baab733d2952ba7bd73f594864b7f136041888ef173597bb52ed8cdba880b867"
+      },
+      {
+        "name": "baseline",
+        "round": 1,
+        "key": "D5",
+        "p95": 2.682583999999906,
+        "error": 5.551115123125783e-17,
+        "sha256": "1f13f9e76c820168a16420dc60c3c2c7abe4a7978222f100fbaf74b316d3efcc"
+      },
+      {
+        "name": "baseline",
+        "round": 2,
+        "key": "D2",
+        "p95": 43.036167000000205,
+        "error": 0.00004999934968147819,
+        "sha256": "8d130a3adb79baf6a05dcba5366410ca0d4c7d5a6c0c2bafe213ff0b291e5488"
+      },
+      {
+        "name": "baseline",
+        "round": 2,
+        "key": "D3",
+        "p95": 52.24395799999911,
+        "error": 0,
+        "sha256": "d890acb053a91f8bde9a663dd9c6afde10bcab9e6b79bb2f2eb654ade403ff0c"
+      },
+      {
+        "name": "baseline",
+        "round": 2,
+        "key": "D5",
+        "p95": 2.335125000000062,
+        "error": 5.551115123125783e-17,
+        "sha256": "6ed91bd441f875dfc17832956093a4a553aa75a9d0c468aad9a2f8e0c5a1e4fd"
+      },
+      {
+        "name": "baseline",
+        "round": 3,
+        "key": "D2",
+        "p95": 33.63195799999812,
+        "error": 0.00004999934968147819,
+        "sha256": "507788aee9e91800ad467fb745b8db8da75ef5c1055224c7a874a10be8bf546e"
+      },
+      {
+        "name": "baseline",
+        "round": 3,
+        "key": "D3",
+        "p95": 46.01891700000124,
+        "error": 0,
+        "sha256": "0cc17b811569fd8ab6c89ae15383510e66203c2b342186826ba9476b79cf87e7"
+      },
+      {
+        "name": "baseline",
+        "round": 3,
+        "key": "D5",
+        "p95": 2.7339579999998023,
+        "error": 5.551115123125783e-17,
+        "sha256": "c1be5dda76cf53e8dac1db4467577625cd77f8626bd63929114fe2fff7a80d46"
+      },
+      {
+        "name": "candidate1",
+        "round": 1,
+        "key": "D2",
+        "p95": 25.471000000001368,
+        "error": 0.00004999934968147819,
+        "sha256": "d135b96245012baadd651a927b964dc8e5db12f048bed9495c6ce5d732573d11"
+      },
+      {
+        "name": "candidate1",
+        "round": 1,
+        "key": "D3",
+        "p95": 26.10349999999744,
+        "error": 0,
+        "sha256": "c7e20571fa2e4b8d05c1e08f96050539f33090165f09033e1374d58444cb99c0"
+      },
+      {
+        "name": "candidate1",
+        "round": 1,
+        "key": "D5",
+        "p95": 1.7900410000002012,
+        "error": 5.551115123125783e-17,
+        "sha256": "ac16ca6bf83d0abb09c419966e996dc9aac6d3fa826c51d30ceff6617ea0b165"
+      },
+      {
+        "name": "candidate1",
+        "round": 2,
+        "key": "D2",
+        "p95": 24.09954099999959,
+        "error": 0.00004999934968147819,
+        "sha256": "584860ce0423bc63b7772eaa195e76c3aa0faf0b9fc43f196bdec303c31520db"
+      },
+      {
+        "name": "candidate1",
+        "round": 2,
+        "key": "D3",
+        "p95": 27.697667000000365,
+        "error": 0,
+        "sha256": "5925561ee301405832c9715e8214061f74df852b3e41e81154a1d7ea2efadc88"
+      },
+      {
+        "name": "candidate1",
+        "round": 2,
+        "key": "D5",
+        "p95": 2.262333000000126,
+        "error": 5.551115123125783e-17,
+        "sha256": "0608d89870e92410ba2a986802a697596d535aea7ed6c8c5598ae7316e8e5fec"
+      },
+      {
+        "name": "candidate1",
+        "round": 3,
+        "key": "D2",
+        "p95": 24.220957999998063,
+        "error": 0.00004999934968147819,
+        "sha256": "97ae062d7cef4bae28e1d4ac0e86db137400796e08349d3874f023c3cc05bf1a"
+      },
+      {
+        "name": "candidate1",
+        "round": 3,
+        "key": "D3",
+        "p95": 25.663540999999896,
+        "error": 0,
+        "sha256": "6d942a6e9c6042f7214fe7b2eac719900e2746cdd868775bda789e36f4ed2a1a"
+      },
+      {
+        "name": "candidate1",
+        "round": 3,
+        "key": "D5",
+        "p95": 1.8919999999998254,
+        "error": 5.551115123125783e-17,
+        "sha256": "39e70d8acc04cb479d088c7429d504621c352d725af6eccda41545b40bea3776"
+      }
+    ]
+  },
+  "gpu": {
+    "used": 54,
+    "limit": 72,
+    "sessions": [
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "browser": "159.0.8154.113",
+        "bundle": "c3ac8c2519e886f3b97f4141ea5a2e8659fb869fc1db870020304ae5a37c992b",
+        "environment": {
+          "source": "Now drawing from 'AC Power'",
+          "mode": [
+            " powermode            0",
+            " powermode            2"
+          ]
+        },
+        "key": {
+          "run": "9360d267-cfdd-4683-8330-9dee767c0e53",
+          "session": "02eabf27-24d5-48f4-84e7-d9667149be09",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "apple",
+          "name": "metal-3 0x0000 Apple M1 Max",
+          "fallback": false
+        },
+        "charged": 0,
+        "used": 12,
+        "passed": true,
+        "stats": {
+          "bindGroups": 5,
+          "layouts": 46,
+          "samplers": 4,
+          "textures": 0,
+          "buffers": 0,
+          "submissions": 17625,
+          "idleReadbacks": 4,
+          "rejectedTimings": 0
+        },
+        "guardSha256": "758f6ccf66d9460d5e2585db1682d9779b39fbe1b36052f2a11bfa597e7c9d03",
+        "day": {
+          "valid": 71
+        },
+        "daySha256": "7059017af0f2b8000d6a5107eefc2097bd356c7a117af412cf6c321aa2706701",
+        "queryRange": 0,
+        "exceededBoth": 0
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "browser": "159.0.8154.113",
+        "bundle": "c3ac8c2519e886f3b97f4141ea5a2e8659fb869fc1db870020304ae5a37c992b",
+        "environment": {
+          "source": "Now drawing from 'AC Power'",
+          "mode": [
+            " powermode            0",
+            " powermode            2"
+          ]
+        },
+        "key": {
+          "run": "d6084fd8-3257-461a-aa9d-bb500fe14dbe",
+          "session": "59dfecd2-7091-4743-b3f2-a9f792dbc01c",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "Google Inc. (Apple)",
+          "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "fallback": false
+        },
+        "charged": 12,
+        "used": 24,
+        "passed": true,
+        "stats": {
+          "textures": 0,
+          "framebuffers": 0,
+          "buffers": 0,
+          "programs": 0,
+          "vertexArrays": 0
+        },
+        "guardSha256": "e57e8e51837eb13c5c98d5cf5ecfd9d955f66a4f8b6e1c61dfac412d06d5abc7",
+        "day": {
+          "range": 70,
+          "valid": 1
+        },
+        "daySha256": "4614e1b30edb6f6808572b5f0031bd4201ae4f72f54ed8f564dfc2bf405d3120",
+        "elapsed": [
+          {
+            "scene": "base",
+            "length": 1,
+            "tick": 0,
+            "submission": 51,
+            "nanoseconds": 161813458,
+            "collectionMs": 134.29999999701977,
+            "passCount": 168,
+            "completionMs": 177.29499998688698,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 0,
+            "submission": 53,
+            "nanoseconds": 154742583,
+            "collectionMs": 98.35500000417233,
+            "passCount": 168,
+            "completionMs": 144.26999999582767,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 1,
+            "submission": 54,
+            "nanoseconds": 50807791,
+            "collectionMs": 37.36999998986721,
+            "passCount": 87,
+            "completionMs": 42.59000000357628,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 2,
+            "submission": 55,
+            "nanoseconds": 23848249,
+            "collectionMs": 19.25,
+            "passCount": 87,
+            "completionMs": 24.21000000834465,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 3,
+            "submission": 56,
+            "nanoseconds": 40210541,
+            "collectionMs": 29.729999989271164,
+            "passCount": 87,
+            "completionMs": 34.43000000715256,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 4,
+            "submission": 57,
+            "nanoseconds": 62077958,
+            "collectionMs": 40.685000002384186,
+            "passCount": 87,
+            "completionMs": 44.939999997615814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 5,
+            "submission": 58,
+            "nanoseconds": 56755250,
+            "collectionMs": 30.935000002384186,
+            "passCount": 93,
+            "completionMs": 35.00500001013279,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 6,
+            "submission": 59,
+            "nanoseconds": 47814250,
+            "collectionMs": 31.195000007748604,
+            "passCount": 63,
+            "completionMs": 35.019999995827675,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 0,
+            "submission": 61,
+            "nanoseconds": 145426625,
+            "collectionMs": 105.83499999344349,
+            "passCount": 168,
+            "completionMs": 147.10499998927116,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 1,
+            "submission": 62,
+            "nanoseconds": 42535666,
+            "collectionMs": 29.474999994039536,
+            "passCount": 87,
+            "completionMs": 33.445000007748604,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 2,
+            "submission": 63,
+            "nanoseconds": 18068583,
+            "collectionMs": 18.510000005364418,
+            "passCount": 87,
+            "completionMs": 22.570000007748604,
+            "rejectedAt": null
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 3,
+            "submission": 64,
+            "nanoseconds": 32658374,
+            "collectionMs": 23.445000007748604,
+            "passCount": 87,
+            "completionMs": 27.405000001192093,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 4,
+            "submission": 65,
+            "nanoseconds": 52967333,
+            "collectionMs": 33.01500000059605,
+            "passCount": 87,
+            "completionMs": 37.04999999701977,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 5,
+            "submission": 66,
+            "nanoseconds": 48258833,
+            "collectionMs": 24.44999998807907,
+            "passCount": 93,
+            "completionMs": 28,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 6,
+            "submission": 67,
+            "nanoseconds": 40727958,
+            "collectionMs": 29.37999999523163,
+            "passCount": 63,
+            "completionMs": 32.92499999701977,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 7,
+            "submission": 68,
+            "nanoseconds": 69260041,
+            "collectionMs": 32.435000002384186,
+            "passCount": 138,
+            "completionMs": 36.79000000655651,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 8,
+            "submission": 69,
+            "nanoseconds": 19536333,
+            "collectionMs": 17.280000001192093,
+            "passCount": 66,
+            "completionMs": 21.75499999523163,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 9,
+            "submission": 70,
+            "nanoseconds": 62467416,
+            "collectionMs": 28.00499999523163,
+            "passCount": 134,
+            "completionMs": 32.064999997615814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 10,
+            "submission": 71,
+            "nanoseconds": 77248791,
+            "collectionMs": 37.025000005960464,
+            "passCount": 68,
+            "completionMs": 41.184999987483025,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 11,
+            "submission": 72,
+            "nanoseconds": 69352458,
+            "collectionMs": 26.58499999344349,
+            "passCount": 160,
+            "completionMs": 30.650000005960464,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 12,
+            "submission": 73,
+            "nanoseconds": 54274000,
+            "collectionMs": 30.32999999821186,
+            "passCount": 66,
+            "completionMs": 34.21000000834465,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 13,
+            "submission": 74,
+            "nanoseconds": 68163708,
+            "collectionMs": 31.934999987483025,
+            "passCount": 136,
+            "completionMs": 35.939999997615814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 14,
+            "submission": 75,
+            "nanoseconds": 19853750,
+            "collectionMs": 16.094999998807907,
+            "passCount": 66,
+            "completionMs": 20.105000004172325,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 15,
+            "submission": 76,
+            "nanoseconds": 57800624,
+            "collectionMs": 26.95999999344349,
+            "passCount": 136,
+            "completionMs": 30.90999999642372,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 16,
+            "submission": 77,
+            "nanoseconds": 75003541,
+            "collectionMs": 32.64000000059605,
+            "passCount": 68,
+            "completionMs": 36.61499999463558,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 17,
+            "submission": 78,
+            "nanoseconds": 76795166,
+            "collectionMs": 26.25499999523163,
+            "passCount": 158,
+            "completionMs": 30.239999994635582,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 18,
+            "submission": 79,
+            "nanoseconds": 53709916,
+            "collectionMs": 27.195000007748604,
+            "passCount": 66,
+            "completionMs": 31.08499999344349,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 19,
+            "submission": 80,
+            "nanoseconds": 71618374,
+            "collectionMs": 34.974999994039536,
+            "passCount": 138,
+            "completionMs": 38.90999999642372,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 20,
+            "submission": 81,
+            "nanoseconds": 20259958,
+            "collectionMs": 16.16500000655651,
+            "passCount": 66,
+            "completionMs": 20.080000013113022,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 21,
+            "submission": 82,
+            "nanoseconds": 61999124,
+            "collectionMs": 26.79500000178814,
+            "passCount": 134,
+            "completionMs": 30.75500001013279,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 22,
+            "submission": 83,
+            "nanoseconds": 75155291,
+            "collectionMs": 35.894999995827675,
+            "passCount": 68,
+            "completionMs": 39.8500000089407,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 23,
+            "submission": 84,
+            "nanoseconds": 70302000,
+            "collectionMs": 28.24500000476837,
+            "passCount": 160,
+            "completionMs": 32.270000010728836,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 24,
+            "submission": 85,
+            "nanoseconds": 54170416,
+            "collectionMs": 26.030000001192093,
+            "passCount": 66,
+            "completionMs": 29.84000000357628,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 25,
+            "submission": 86,
+            "nanoseconds": 70317000,
+            "collectionMs": 32.26000000536442,
+            "passCount": 136,
+            "completionMs": 36.230000004172325,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 26,
+            "submission": 87,
+            "nanoseconds": 19561083,
+            "collectionMs": 15.625,
+            "passCount": 66,
+            "completionMs": 19.45999999344349,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 27,
+            "submission": 88,
+            "nanoseconds": 57591833,
+            "collectionMs": 26.71500000357628,
+            "passCount": 136,
+            "completionMs": 30.799999997019768,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 28,
+            "submission": 89,
+            "nanoseconds": 75994583,
+            "collectionMs": 36.04499998688698,
+            "passCount": 68,
+            "completionMs": 39.92499999701977,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 29,
+            "submission": 90,
+            "nanoseconds": 77092791,
+            "collectionMs": 26.975000008940697,
+            "passCount": 158,
+            "completionMs": 30.87999999523163,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 30,
+            "submission": 91,
+            "nanoseconds": 54421458,
+            "collectionMs": 25.739999994635582,
+            "passCount": 66,
+            "completionMs": 29.480000004172325,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 0,
+            "submission": 93,
+            "nanoseconds": 148852499,
+            "collectionMs": 107.45999999344349,
+            "passCount": 168,
+            "completionMs": 147.4350000023842,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 1,
+            "submission": 94,
+            "nanoseconds": 49929333,
+            "collectionMs": 34.83499999344349,
+            "passCount": 87,
+            "completionMs": 38.519999995827675,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 2,
+            "submission": 95,
+            "nanoseconds": 24509875,
+            "collectionMs": 19.030000001192093,
+            "passCount": 87,
+            "completionMs": 22.62000000476837,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 3,
+            "submission": 96,
+            "nanoseconds": 41682208,
+            "collectionMs": 29.015000000596046,
+            "passCount": 87,
+            "completionMs": 32.610000014305115,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 4,
+            "submission": 97,
+            "nanoseconds": 62160791,
+            "collectionMs": 38.064999997615814,
+            "passCount": 87,
+            "completionMs": 41.775000005960464,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 5,
+            "submission": 98,
+            "nanoseconds": 57017708,
+            "collectionMs": 28.939999997615814,
+            "passCount": 93,
+            "completionMs": 32.45499999821186,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 6,
+            "submission": 99,
+            "nanoseconds": 48157958,
+            "collectionMs": 31.015000000596046,
+            "passCount": 63,
+            "completionMs": 34.40999999642372,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 7,
+            "submission": 100,
+            "nanoseconds": 84986166,
+            "collectionMs": 37.34499999880791,
+            "passCount": 138,
+            "completionMs": 41.21999999880791,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 8,
+            "submission": 101,
+            "nanoseconds": 25689250,
+            "collectionMs": 17.109999999403954,
+            "passCount": 66,
+            "completionMs": 20.91499999165535,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 9,
+            "submission": 102,
+            "nanoseconds": 76875750,
+            "collectionMs": 31.91500000655651,
+            "passCount": 134,
+            "completionMs": 35.74000000953674,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 10,
+            "submission": 103,
+            "nanoseconds": 84861041,
+            "collectionMs": 40.185000002384186,
+            "passCount": 68,
+            "completionMs": 43.98499999940395,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 11,
+            "submission": 104,
+            "nanoseconds": 85808083,
+            "collectionMs": 31.759999990463257,
+            "passCount": 160,
+            "completionMs": 35.67000000178814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 12,
+            "submission": 105,
+            "nanoseconds": 63947750,
+            "collectionMs": 31.135000005364418,
+            "passCount": 66,
+            "completionMs": 34.95499999821186,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 13,
+            "submission": 106,
+            "nanoseconds": 83569375,
+            "collectionMs": 37.65999999642372,
+            "passCount": 136,
+            "completionMs": 41.565000012516975,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 14,
+            "submission": 107,
+            "nanoseconds": 25588041,
+            "collectionMs": 15.745000004768372,
+            "passCount": 66,
+            "completionMs": 19.549999997019768,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 15,
+            "submission": 108,
+            "nanoseconds": 72984166,
+            "collectionMs": 30.929999992251396,
+            "passCount": 136,
+            "completionMs": 34.78000000119209,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 16,
+            "submission": 109,
+            "nanoseconds": 85304749,
+            "collectionMs": 38,
+            "passCount": 68,
+            "completionMs": 41.82999999821186,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 17,
+            "submission": 110,
+            "nanoseconds": 92692041,
+            "collectionMs": 31.655000001192093,
+            "passCount": 158,
+            "completionMs": 35.48499999940395,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 18,
+            "submission": 111,
+            "nanoseconds": 62370291,
+            "collectionMs": 30.884999990463257,
+            "passCount": 66,
+            "completionMs": 34.45499999821186,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 19,
+            "submission": 112,
+            "nanoseconds": 83618541,
+            "collectionMs": 38.00500001013279,
+            "passCount": 138,
+            "completionMs": 41.84000000357628,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 20,
+            "submission": 113,
+            "nanoseconds": 25484708,
+            "collectionMs": 15.950000002980232,
+            "passCount": 66,
+            "completionMs": 19.685000002384186,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 21,
+            "submission": 114,
+            "nanoseconds": 79315374,
+            "collectionMs": 29.839999988675117,
+            "passCount": 134,
+            "completionMs": 33.62000000476837,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 22,
+            "submission": 115,
+            "nanoseconds": 85056374,
+            "collectionMs": 35.80500000715256,
+            "passCount": 68,
+            "completionMs": 39.689999997615814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 23,
+            "submission": 116,
+            "nanoseconds": 85403208,
+            "collectionMs": 30.984999999403954,
+            "passCount": 160,
+            "completionMs": 34.894999995827675,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 24,
+            "submission": 117,
+            "nanoseconds": 63707833,
+            "collectionMs": 31.109999999403954,
+            "passCount": 66,
+            "completionMs": 34.900000005960464,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 25,
+            "submission": 118,
+            "nanoseconds": 87434583,
+            "collectionMs": 36.17000000178814,
+            "passCount": 136,
+            "completionMs": 39.849999994039536,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 26,
+            "submission": 119,
+            "nanoseconds": 27227499,
+            "collectionMs": 20.42000000178814,
+            "passCount": 66,
+            "completionMs": 23.984999999403954,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 27,
+            "submission": 120,
+            "nanoseconds": 72687916,
+            "collectionMs": 31.99500000476837,
+            "passCount": 136,
+            "completionMs": 35.86499999463558,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 28,
+            "submission": 121,
+            "nanoseconds": 86222708,
+            "collectionMs": 40.64000000059605,
+            "passCount": 68,
+            "completionMs": 44.29500000178814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 29,
+            "submission": 122,
+            "nanoseconds": 93892374,
+            "collectionMs": 30.70999999344349,
+            "passCount": 158,
+            "completionMs": 34.33999998867512,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 30,
+            "submission": 123,
+            "nanoseconds": 63635000,
+            "collectionMs": 29.905000001192093,
+            "passCount": 66,
+            "completionMs": 33.54500000178814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base720",
+            "length": 1,
+            "tick": 0,
+            "submission": 125,
+            "nanoseconds": 264158999,
+            "collectionMs": 134.29500000178814,
+            "passCount": 168,
+            "completionMs": 173.17499999701977,
+            "rejectedAt": "query"
+          }
+        ],
+        "queryRange": 70,
+        "exceededBoth": 63,
+        "control": {
+          "bits": 64,
+          "timestampBits": 0,
+          "mode": "tiles",
+          "width": 160,
+          "height": 90,
+          "draws": 64,
+          "rows": [
+            {
+              "flush": false,
+              "targets": 1,
+              "startMs": 1798344853624.07,
+              "disjoint": false,
+              "nanoseconds": 1976874,
+              "completionMs": 5.0899999886751175,
+              "collectionMs": 5.0999999940395355,
+              "pixel": [
+                122,
+                255,
+                64,
+                255
+              ]
+            },
+            {
+              "flush": false,
+              "targets": 16,
+              "startMs": 1798344853629.5,
+              "disjoint": false,
+              "nanoseconds": 2460624,
+              "completionMs": 5.034999996423721,
+              "collectionMs": 5.040000006556511,
+              "pixel": [
+                122,
+                255,
+                64,
+                255
+              ]
+            },
+            {
+              "flush": false,
+              "targets": 32,
+              "startMs": 1798344853634.7551,
+              "disjoint": false,
+              "nanoseconds": 3711666,
+              "completionMs": 9.525000005960464,
+              "collectionMs": 9.530000001192093,
+              "pixel": [
+                122,
+                255,
+                64,
+                255
+              ]
+            },
+            {
+              "flush": false,
+              "targets": 64,
+              "startMs": 1798344853644.495,
+              "disjoint": false,
+              "nanoseconds": 18448041,
+              "completionMs": 10.07999999821186,
+              "collectionMs": 10.084999993443489,
+              "pixel": [
+                122,
+                255,
+                64,
+                255
+              ]
+            },
+            {
+              "flush": false,
+              "targets": 64,
+              "startMs": 1798344853654.8052,
+              "disjoint": false,
+              "nanoseconds": 3926166,
+              "completionMs": 9.16499999165535,
+              "collectionMs": 9.174999997019768,
+              "pixel": [
+                122,
+                255,
+                64,
+                255
+              ]
+            },
+            {
+              "flush": false,
+              "targets": 32,
+              "startMs": 1798344853664.205,
+              "disjoint": false,
+              "nanoseconds": 4064333,
+              "completionMs": 9.480000004172325,
+              "collectionMs": 9.480000004172325,
+              "pixel": [
+                122,
+                255,
+                64,
+                255
+              ]
+            },
+            {
+              "flush": false,
+              "targets": 16,
+              "startMs": 1798344853673.875,
+              "disjoint": false,
+              "nanoseconds": 2308875,
+              "completionMs": 5.040000006556511,
+              "collectionMs": 5.040000006556511,
+              "pixel": [
+                122,
+                255,
+                64,
+                255
+              ]
+            },
+            {
+              "flush": false,
+              "targets": 1,
+              "startMs": 1798344853679.0952,
+              "disjoint": false,
+              "nanoseconds": 2092499,
+              "completionMs": 5.034999996423721,
+              "collectionMs": 5.040000006556511,
+              "pixel": [
+                122,
+                255,
+                64,
+                255
+              ]
+            }
+          ]
+        },
+        "metal": {
+          "instruments": "16.0 (17F42)",
+          "xml": {
+            "gpu-intervals": "d27671904fe0360a57f8a11674fadd13075980d47dca54f4c77325c21e4b0815",
+            "application-encoders-list": "df9b5e16918e8fe6ab25448031eb7916b960c8a493dd3828867d9248bd763e7d",
+            "command-buffer-completed": "4546836f76b22f0644ac1df2ada6185cdca5dfa41091eca0272e0bf45bdffd6a",
+            "application-command-buffer-submissions": "ef291ff6d883050f2a922da25afdcd454d99ad51c92730bc670edd61e9621645"
+          },
+          "rows": [
+            {
+              "buffers": [
+                {
+                  "id": "26669196941",
+                  "encoders": 1,
+                  "createdNs": 994540833,
+                  "beginNs": 995132250,
+                  "endNs": 997109125
+                }
+              ],
+              "sumNs": 1976875,
+              "unionNs": 1976875,
+              "overlapNs": 0,
+              "differenceNs": 1
+            },
+            {
+              "buffers": [
+                {
+                  "id": "26669196946",
+                  "encoders": 16,
+                  "createdNs": 999915208,
+                  "beginNs": 1000746625,
+                  "endNs": 1003207250
+                }
+              ],
+              "sumNs": 2460625,
+              "unionNs": 2460625,
+              "overlapNs": 0,
+              "differenceNs": 1
+            },
+            {
+              "buffers": [
+                {
+                  "id": "26669196966",
+                  "encoders": 16,
+                  "createdNs": 1005175125,
+                  "beginNs": 1005922708,
+                  "endNs": 1007342708
+                },
+                {
+                  "id": "26669196983",
+                  "encoders": 16,
+                  "createdNs": 1005476875,
+                  "beginNs": 1006513458,
+                  "endNs": 1008805125
+                }
+              ],
+              "sumNs": 3711667,
+              "unionNs": 2882417,
+              "overlapNs": 829250,
+              "differenceNs": 1
+            },
+            {
+              "buffers": [
+                {
+                  "id": "26669197003",
+                  "encoders": 16,
+                  "createdNs": 1014907000,
+                  "beginNs": 1015659708,
+                  "endNs": 1020293958
+                },
+                {
+                  "id": "26669197020",
+                  "encoders": 16,
+                  "createdNs": 1015204041,
+                  "beginNs": 1016293458,
+                  "endNs": 1020931791
+                },
+                {
+                  "id": "26669197037",
+                  "encoders": 16,
+                  "createdNs": 1015474041,
+                  "beginNs": 1017023958,
+                  "endNs": 1021579500
+                },
+                {
+                  "id": "26669197054",
+                  "encoders": 16,
+                  "createdNs": 1015756083,
+                  "beginNs": 1017608791,
+                  "endNs": 1022228708
+                }
+              ],
+              "sumNs": 18448042,
+              "unionNs": 6569000,
+              "overlapNs": 11879042,
+              "differenceNs": 1
+            },
+            {
+              "buffers": [
+                {
+                  "id": "26669197074",
+                  "encoders": 16,
+                  "createdNs": 1025234208,
+                  "beginNs": 1026026541,
+                  "endNs": 1026900708
+                },
+                {
+                  "id": "26669197091",
+                  "encoders": 16,
+                  "createdNs": 1025539041,
+                  "beginNs": 1026732333,
+                  "endNs": 1027720166
+                },
+                {
+                  "id": "26669197108",
+                  "encoders": 16,
+                  "createdNs": 1025791041,
+                  "beginNs": 1027562250,
+                  "endNs": 1028533250
+                },
+                {
+                  "id": "26669197125",
+                  "encoders": 16,
+                  "createdNs": 1026081916,
+                  "beginNs": 1028306458,
+                  "endNs": 1029399625
+                }
+              ],
+              "sumNs": 3926167,
+              "unionNs": 3373084,
+              "overlapNs": 553083,
+              "differenceNs": 1
+            },
+            {
+              "buffers": [
+                {
+                  "id": "26669197145",
+                  "encoders": 16,
+                  "createdNs": 1034642958,
+                  "beginNs": 1035445750,
+                  "endNs": 1037454458
+                },
+                {
+                  "id": "26669197162",
+                  "encoders": 16,
+                  "createdNs": 1034933000,
+                  "beginNs": 1035995625,
+                  "endNs": 1038051250
+                }
+              ],
+              "sumNs": 4064333,
+              "unionNs": 2605500,
+              "overlapNs": 1458833,
+              "differenceNs": 0
+            },
+            {
+              "buffers": [
+                {
+                  "id": "26669197182",
+                  "encoders": 16,
+                  "createdNs": 1044290375,
+                  "beginNs": 1045076958,
+                  "endNs": 1047385791
+                }
+              ],
+              "sumNs": 2308833,
+              "unionNs": 2308833,
+              "overlapNs": 0,
+              "differenceNs": -42
+            },
+            {
+              "buffers": [
+                {
+                  "id": "26669197202",
+                  "encoders": 1,
+                  "createdNs": 1049513000,
+                  "beginNs": 1050113916,
+                  "endNs": 1052206416
+                }
+              ],
+              "sumNs": 2092500,
+              "unionNs": 2092500,
+              "overlapNs": 0,
+              "differenceNs": 1
+            }
+          ]
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "browser": "159.0.8154.113",
+        "bundle": "c3ac8c2519e886f3b97f4141ea5a2e8659fb869fc1db870020304ae5a37c992b",
+        "environment": {
+          "source": "Now drawing from 'AC Power'",
+          "mode": [
+            " powermode            0",
+            " powermode            2"
+          ]
+        },
+        "key": {
+          "run": "6b9239e4-adc8-4c4e-a6a8-1e7fc1a40b8a",
+          "session": "e65c88cf-8873-4475-b1c9-0268dc353eaf",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "apple",
+          "name": "metal-3 0x0000 Apple M1 Max",
+          "fallback": false
+        },
+        "charged": 24,
+        "used": 36,
+        "passed": true,
+        "stats": {
+          "bindGroups": 5,
+          "layouts": 47,
+          "samplers": 4,
+          "textures": 0,
+          "buffers": 0,
+          "submissions": 17625,
+          "idleReadbacks": 4,
+          "rejectedTimings": 0
+        },
+        "guardSha256": "3548d193f9564eb4dd76682f01cdb868288b9f1343d10a158f68660a28295bcf",
+        "day": {
+          "valid": 71
+        },
+        "daySha256": "c510e69dafa42bf66dc127f5ea7e08f2d0110638e0f1fe8c7287f9751a82d91a",
+        "queryRange": 0,
+        "exceededBoth": 0
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "browser": "159.0.8154.113",
+        "bundle": "c3ac8c2519e886f3b97f4141ea5a2e8659fb869fc1db870020304ae5a37c992b",
+        "environment": {
+          "source": "Now drawing from 'AC Power'",
+          "mode": [
+            " powermode            0",
+            " powermode            2"
+          ]
+        },
+        "key": {
+          "run": "c582f1e0-81cb-4c04-af57-ddc8b4626f21",
+          "session": "5711edc4-1bb9-45a2-aa6d-ae388918865e",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "Google Inc. (Apple)",
+          "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "fallback": false
+        },
+        "charged": 36,
+        "used": 48,
+        "passed": true,
+        "stats": {
+          "textures": 0,
+          "framebuffers": 0,
+          "buffers": 0,
+          "programs": 0,
+          "vertexArrays": 0
+        },
+        "guardSha256": "559f6f49940fdd6e8991eb5f0da4f1c3adc413cc9d774a52492a8fc845dd32ef",
+        "day": {
+          "range": 70,
+          "valid": 1
+        },
+        "daySha256": "5549c0a2945f9e02d3e37d3e4a3c3f22fcfa06f9254a4527bff6f8d3c8b2c142",
+        "elapsed": [
+          {
+            "scene": "base",
+            "length": 1,
+            "tick": 0,
+            "submission": 51,
+            "nanoseconds": 162733583,
+            "collectionMs": 128.625,
+            "passCount": 168,
+            "completionMs": 174.73999999463558,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 0,
+            "submission": 53,
+            "nanoseconds": 157992583,
+            "collectionMs": 99.00999999046326,
+            "passCount": 168,
+            "completionMs": 145.93000000715256,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 1,
+            "submission": 54,
+            "nanoseconds": 50034916,
+            "collectionMs": 35.195000007748604,
+            "passCount": 87,
+            "completionMs": 40.32999999821186,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 2,
+            "submission": 55,
+            "nanoseconds": 24122624,
+            "collectionMs": 20.719999998807907,
+            "passCount": 87,
+            "completionMs": 25.464999988675117,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 3,
+            "submission": 56,
+            "nanoseconds": 41443333,
+            "collectionMs": 29.185000002384186,
+            "passCount": 87,
+            "completionMs": 33.935000002384186,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 4,
+            "submission": 57,
+            "nanoseconds": 61311541,
+            "collectionMs": 39.560000002384186,
+            "passCount": 87,
+            "completionMs": 43.76500000059605,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 5,
+            "submission": 58,
+            "nanoseconds": 55940291,
+            "collectionMs": 31.15999999642372,
+            "passCount": 93,
+            "completionMs": 35.28999999165535,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 7,
+            "tick": 6,
+            "submission": 59,
+            "nanoseconds": 47875666,
+            "collectionMs": 29.90999999642372,
+            "passCount": 63,
+            "completionMs": 33.91500000655651,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 0,
+            "submission": 61,
+            "nanoseconds": 150636208,
+            "collectionMs": 110.6499999910593,
+            "passCount": 168,
+            "completionMs": 153.2800000011921,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 1,
+            "submission": 62,
+            "nanoseconds": 42019874,
+            "collectionMs": 29.11999998986721,
+            "passCount": 87,
+            "completionMs": 33.060000002384186,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 2,
+            "submission": 63,
+            "nanoseconds": 17674166,
+            "collectionMs": 18.679999992251396,
+            "passCount": 87,
+            "completionMs": 22.569999992847443,
+            "rejectedAt": null
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 3,
+            "submission": 64,
+            "nanoseconds": 33816791,
+            "collectionMs": 24.429999992251396,
+            "passCount": 87,
+            "completionMs": 28.21000000834465,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 4,
+            "submission": 65,
+            "nanoseconds": 54754666,
+            "collectionMs": 35.34499999880791,
+            "passCount": 87,
+            "completionMs": 39.13000001013279,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 5,
+            "submission": 66,
+            "nanoseconds": 49976916,
+            "collectionMs": 24.70499999821186,
+            "passCount": 93,
+            "completionMs": 28.424999997019768,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 6,
+            "submission": 67,
+            "nanoseconds": 40976958,
+            "collectionMs": 28.75499999523163,
+            "passCount": 63,
+            "completionMs": 32.17000000178814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 7,
+            "submission": 68,
+            "nanoseconds": 69178083,
+            "collectionMs": 32.41500000655651,
+            "passCount": 138,
+            "completionMs": 36.58000001311302,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 8,
+            "submission": 69,
+            "nanoseconds": 19772874,
+            "collectionMs": 17.450000002980232,
+            "passCount": 66,
+            "completionMs": 21.61999998986721,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 9,
+            "submission": 70,
+            "nanoseconds": 64670958,
+            "collectionMs": 25.689999997615814,
+            "passCount": 134,
+            "completionMs": 29.885000005364418,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 10,
+            "submission": 71,
+            "nanoseconds": 76565958,
+            "collectionMs": 35.15500000119209,
+            "passCount": 68,
+            "completionMs": 39.25500001013279,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 11,
+            "submission": 72,
+            "nanoseconds": 71034166,
+            "collectionMs": 30.42000000178814,
+            "passCount": 160,
+            "completionMs": 34.57500000298023,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 12,
+            "submission": 73,
+            "nanoseconds": 54712458,
+            "collectionMs": 25.719999998807907,
+            "passCount": 66,
+            "completionMs": 29.724999994039536,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 13,
+            "submission": 74,
+            "nanoseconds": 70641375,
+            "collectionMs": 31.855000004172325,
+            "passCount": 136,
+            "completionMs": 36.054999992251396,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 14,
+            "submission": 75,
+            "nanoseconds": 19760041,
+            "collectionMs": 15.38000001013279,
+            "passCount": 66,
+            "completionMs": 19.514999985694885,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 15,
+            "submission": 76,
+            "nanoseconds": 55101833,
+            "collectionMs": 27.37000000476837,
+            "passCount": 136,
+            "completionMs": 31.490000009536743,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 16,
+            "submission": 77,
+            "nanoseconds": 76840583,
+            "collectionMs": 36.61499999463558,
+            "passCount": 68,
+            "completionMs": 41.394999995827675,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 17,
+            "submission": 78,
+            "nanoseconds": 75492208,
+            "collectionMs": 27.41499999165535,
+            "passCount": 158,
+            "completionMs": 31.90999999642372,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 18,
+            "submission": 79,
+            "nanoseconds": 53607458,
+            "collectionMs": 27.435000002384186,
+            "passCount": 66,
+            "completionMs": 31.90999999642372,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 19,
+            "submission": 80,
+            "nanoseconds": 70900333,
+            "collectionMs": 38.189999997615814,
+            "passCount": 138,
+            "completionMs": 42.70000000298023,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 20,
+            "submission": 81,
+            "nanoseconds": 20199333,
+            "collectionMs": 16.75,
+            "passCount": 66,
+            "completionMs": 20.609999999403954,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 21,
+            "submission": 82,
+            "nanoseconds": 61517249,
+            "collectionMs": 26.549999997019768,
+            "passCount": 134,
+            "completionMs": 30.435000002384186,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 22,
+            "submission": 83,
+            "nanoseconds": 75629000,
+            "collectionMs": 37.440000012516975,
+            "passCount": 68,
+            "completionMs": 41.99500000476837,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 23,
+            "submission": 84,
+            "nanoseconds": 70109458,
+            "collectionMs": 30.349999994039536,
+            "passCount": 160,
+            "completionMs": 34.37000000476837,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 24,
+            "submission": 85,
+            "nanoseconds": 54481666,
+            "collectionMs": 25.74500000476837,
+            "passCount": 66,
+            "completionMs": 29.519999995827675,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 25,
+            "submission": 86,
+            "nanoseconds": 73450208,
+            "collectionMs": 33.03000000119209,
+            "passCount": 136,
+            "completionMs": 37.570000007748604,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 26,
+            "submission": 87,
+            "nanoseconds": 19879541,
+            "collectionMs": 15.980000004172325,
+            "passCount": 66,
+            "completionMs": 20.450000002980232,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 27,
+            "submission": 88,
+            "nanoseconds": 57082416,
+            "collectionMs": 26.555000007152557,
+            "passCount": 136,
+            "completionMs": 30.75,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 28,
+            "submission": 89,
+            "nanoseconds": 77473958,
+            "collectionMs": 34.85999999940395,
+            "passCount": 68,
+            "completionMs": 38.83499999344349,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 29,
+            "submission": 90,
+            "nanoseconds": 78692208,
+            "collectionMs": 30.78499999642372,
+            "passCount": 158,
+            "completionMs": 35.16499999165535,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "half",
+            "length": 31,
+            "tick": 30,
+            "submission": 91,
+            "nanoseconds": 55271124,
+            "collectionMs": 25.40999999642372,
+            "passCount": 66,
+            "completionMs": 29.180000007152557,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 0,
+            "submission": 93,
+            "nanoseconds": 138309666,
+            "collectionMs": 101.58500000834465,
+            "passCount": 168,
+            "completionMs": 142.7900000065565,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 1,
+            "submission": 94,
+            "nanoseconds": 50151541,
+            "collectionMs": 34.480000004172325,
+            "passCount": 87,
+            "completionMs": 38.099999994039536,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 2,
+            "submission": 95,
+            "nanoseconds": 24895583,
+            "collectionMs": 18.90999999642372,
+            "passCount": 87,
+            "completionMs": 22.554999992251396,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 3,
+            "submission": 96,
+            "nanoseconds": 40180208,
+            "collectionMs": 28.91500000655651,
+            "passCount": 87,
+            "completionMs": 32.84000000357628,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 4,
+            "submission": 97,
+            "nanoseconds": 62799874,
+            "collectionMs": 39.435000002384186,
+            "passCount": 87,
+            "completionMs": 43.17000000178814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 5,
+            "submission": 98,
+            "nanoseconds": 58261999,
+            "collectionMs": 29.70499999821186,
+            "passCount": 93,
+            "completionMs": 33.07500000298023,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 6,
+            "submission": 99,
+            "nanoseconds": 49209250,
+            "collectionMs": 30.410000011324883,
+            "passCount": 63,
+            "completionMs": 33.7749999910593,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 7,
+            "submission": 100,
+            "nanoseconds": 85394583,
+            "collectionMs": 37.37000000476837,
+            "passCount": 138,
+            "completionMs": 41.195000007748604,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 8,
+            "submission": 101,
+            "nanoseconds": 25950124,
+            "collectionMs": 19.010000005364418,
+            "passCount": 66,
+            "completionMs": 23.765000000596046,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 9,
+            "submission": 102,
+            "nanoseconds": 79922124,
+            "collectionMs": 31.74500000476837,
+            "passCount": 134,
+            "completionMs": 36.37999999523163,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 10,
+            "submission": 103,
+            "nanoseconds": 86072916,
+            "collectionMs": 41.04000000655651,
+            "passCount": 68,
+            "completionMs": 45.28499999642372,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 11,
+            "submission": 104,
+            "nanoseconds": 84727291,
+            "collectionMs": 33.11999998986721,
+            "passCount": 160,
+            "completionMs": 37.2749999910593,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 12,
+            "submission": 105,
+            "nanoseconds": 63352916,
+            "collectionMs": 31.439999997615814,
+            "passCount": 66,
+            "completionMs": 35.33499999344349,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 13,
+            "submission": 106,
+            "nanoseconds": 83301916,
+            "collectionMs": 36.65500000119209,
+            "passCount": 136,
+            "completionMs": 41.08999998867512,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 14,
+            "submission": 107,
+            "nanoseconds": 25111416,
+            "collectionMs": 15.240000009536743,
+            "passCount": 66,
+            "completionMs": 19.00499999523163,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 15,
+            "submission": 108,
+            "nanoseconds": 70064083,
+            "collectionMs": 28.239999994635582,
+            "passCount": 136,
+            "completionMs": 32.45999999344349,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 16,
+            "submission": 109,
+            "nanoseconds": 84847708,
+            "collectionMs": 35.53000000119209,
+            "passCount": 68,
+            "completionMs": 39.230000004172325,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 17,
+            "submission": 110,
+            "nanoseconds": 91385458,
+            "collectionMs": 30.65999999642372,
+            "passCount": 158,
+            "completionMs": 34.939999997615814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 18,
+            "submission": 111,
+            "nanoseconds": 62723833,
+            "collectionMs": 31.299999997019768,
+            "passCount": 66,
+            "completionMs": 35.39000000059605,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 19,
+            "submission": 112,
+            "nanoseconds": 83348583,
+            "collectionMs": 36.94499999284744,
+            "passCount": 138,
+            "completionMs": 41.14000000059605,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 20,
+            "submission": 113,
+            "nanoseconds": 25288708,
+            "collectionMs": 16.060000002384186,
+            "passCount": 66,
+            "completionMs": 20.25500001013279,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 21,
+            "submission": 114,
+            "nanoseconds": 77460041,
+            "collectionMs": 31.155000001192093,
+            "passCount": 134,
+            "completionMs": 34.935000002384186,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 22,
+            "submission": 115,
+            "nanoseconds": 87025583,
+            "collectionMs": 40.61999998986721,
+            "passCount": 68,
+            "completionMs": 44.51000000536442,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 23,
+            "submission": 116,
+            "nanoseconds": 87240624,
+            "collectionMs": 32.854999989271164,
+            "passCount": 160,
+            "completionMs": 37.15500000119209,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 24,
+            "submission": 117,
+            "nanoseconds": 61346666,
+            "collectionMs": 31.194999992847443,
+            "passCount": 66,
+            "completionMs": 35.37000000476837,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 25,
+            "submission": 118,
+            "nanoseconds": 84491791,
+            "collectionMs": 37.61499999463558,
+            "passCount": 136,
+            "completionMs": 41.49000000953674,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 26,
+            "submission": 119,
+            "nanoseconds": 25577916,
+            "collectionMs": 16.064999997615814,
+            "passCount": 66,
+            "completionMs": 19.79000000655651,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 27,
+            "submission": 120,
+            "nanoseconds": 69568124,
+            "collectionMs": 31.405000001192093,
+            "passCount": 136,
+            "completionMs": 35.770000010728836,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 28,
+            "submission": 121,
+            "nanoseconds": 85311375,
+            "collectionMs": 40.38000001013279,
+            "passCount": 68,
+            "completionMs": 44.25,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 29,
+            "submission": 122,
+            "nanoseconds": 93346541,
+            "collectionMs": 31.979999989271164,
+            "passCount": 158,
+            "completionMs": 35.90500000119209,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base",
+            "length": 31,
+            "tick": 30,
+            "submission": 123,
+            "nanoseconds": 63102416,
+            "collectionMs": 31.325000002980232,
+            "passCount": 66,
+            "completionMs": 34.939999997615814,
+            "rejectedAt": "query"
+          },
+          {
+            "scene": "base720",
+            "length": 1,
+            "tick": 0,
+            "submission": 125,
+            "nanoseconds": 259377374,
+            "collectionMs": 132.64499999582767,
+            "passCount": 168,
+            "completionMs": 170.64000000059605,
+            "rejectedAt": "query"
+          }
+        ],
+        "queryRange": 70,
+        "exceededBoth": 62
+      },
+      {
+        "api": "webgpu",
+        "stage": "indexed",
+        "browser": "159.0.8154.113",
+        "bundle": "8e044414541a5ae6f897c8ebbf16ace15f825673bf3fba4dd4c7ce9e7520d8ca",
+        "environment": {
+          "source": "Now drawing from 'AC Power'",
+          "mode": [
+            " powermode            0",
+            " powermode            2"
+          ]
+        },
+        "key": {
+          "run": "7b645310-2c66-42e9-98dd-aa83975034d9",
+          "session": "61a3d737-6700-4f51-bd59-1ff586308663",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "apple",
+          "name": "metal-3 0x0000 Apple M1 Max",
+          "fallback": false
+        },
+        "charged": 48,
+        "used": 54,
+        "passed": false,
+        "stats": null,
+        "guardSha256": "12e83191a214794bdb598d80d55a51caf472d7d5e5a544e5be3b8df653c86c5b",
+        "day": {
+          "valid": 71
+        },
+        "daySha256": "dc0c7a5a0d493a8282e1c899e30a486c51fad8af5b5f8585c59c0c915eb9bb2d",
+        "queryRange": 0,
+        "exceededBoth": 0
+      }
+    ],
+    "interruption": {
+      "api": "webgpu",
+      "stage": "indexed",
+      "round": 2,
+      "config": {
+        "joints": 64,
+        "views": 1,
+        "path": "indexed"
+      },
+      "name": "webgpu-indexed-2-64-1",
+      "generation": 54,
+      "key": {
+        "run": "7b645310-2c66-42e9-98dd-aa83975034d9",
+        "session": "61a3d737-6700-4f51-bd59-1ff586308663",
+        "generation": 1
+      },
+      "reason": "pending-retention-at-snapshot",
+      "error": "Error: missing frame webgpu-indexed-2-64-1,182",
+      "priorJob": "webgpu-indexed-2-2-1",
+      "lastNormal": {
+        "tick": 181,
+        "ms": 15.989999994635582,
+        "completionMs": 20.384999990463257,
+        "bytes": 491784,
+        "accepted": [
+          {
+            "view": "eye0",
+            "submission": 7599
+          }
+        ],
+        "retained": {
+          "bytes": 491544,
+          "historyBytes": 571536,
+          "samples": 1,
+          "peak": 1,
+          "groups": 0,
+          "views": 1
+        },
+        "quality": [
+          {
+            "id": "eye0",
+            "error": 4.147805719580496e-8,
+            "history": 1.1485885357355566e-7,
+            "badSigns": 0,
+            "uv": 1.3364779565862035e-7,
+            "reactive": 0.0009804069995880127,
+            "body": {
+              "covered": 230440,
+              "interior": 228526,
+              "miss": 0,
+              "stale": 0
+            },
+            "shadow": {
+              "covered": 1283,
+              "interior": 1143,
+              "miss": 0,
+              "stale": 0
+            }
+          }
+        ]
+      },
+      "lastReturned": {
+        "tick": 182,
+        "ms": 15.57999999821186,
+        "completionMs": 19.900000005960464,
+        "bytes": 491784,
+        "accepted": [
+          {
+            "view": "eye0",
+            "submission": 7603
+          }
+        ],
+        "retained": {
+          "bytes": 983088,
+          "historyBytes": 1143072,
+          "samples": 2,
+          "peak": 2,
+          "groups": 1,
+          "views": 1
+        },
+        "quality": [
+          {
+            "id": "eye0",
+            "error": 4.1477942402700365e-8,
+            "history": 1.1556432170307741e-7,
+            "badSigns": 0,
+            "uv": 1.28069209377903e-7,
+            "reactive": 0.0009804069995880127,
+            "body": {
+              "covered": 230908,
+              "interior": 228988,
+              "miss": 0,
+              "stale": 0
+            },
+            "shadow": {
+              "covered": 1282,
+              "interior": 1142,
+              "miss": 0,
+              "stale": 0
+            }
+          }
+        ]
+      },
+      "resources": {
+        "bindGroups": 29,
+        "layouts": 47,
+        "samplers": 4,
+        "textures": 16,
+        "buffers": 28,
+        "submissions": 7753,
+        "idleReadbacks": 4,
+        "rejectedTimings": 0
+      },
+      "ticks": 182,
+      "bytes": 89504688,
+      "transfers": {
+        "scene.vertices": 23855104,
+        "scene.indices": 17336592,
+        "scene.meshes": 8736,
+        "scene.instances": 34944,
+        "scene.deformations": 11927552,
+        "scene.vertexOperands": 36341760
+      },
+      "missing": 58,
+      "startSha256": "a465670aeab14887a8e02764bf5861175e60f3c32847a5f2f0c4969ac60f569d",
+      "sha256": "481af9b93322aa8f2e68cbc46b486fa0d2245542543b75ac6712639dad39e1ce"
+    },
+    "decisions": [
+      {
+        "api": "webgpu",
+        "comparisons": [
+          {
+            "stage": "vertex",
+            "ms": 63.57500000298023,
+            "limit": 40.62000000476837,
+            "bytes": 1007617920,
+            "cpuBytes": 457468800,
+            "pass": false
+          }
+        ],
+        "selected": null
+      },
+      {
+        "api": "webgl2",
+        "comparisons": [
+          {
+            "stage": "vertex",
+            "ms": 65.06499999761581,
+            "limit": 41.16500000655651,
+            "bytes": 1213370880,
+            "cpuBytes": 663221760,
+            "pass": false
+          }
+        ],
+        "selected": null
+      }
+    ],
+    "records": [
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 1,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-1-2-1",
+        "ms": 37.17499999701977,
+        "prepare": 28.989999994635582,
+        "submission": 8.5,
+        "completion": 41.46999999880791,
+        "bytes": 331639680,
+        "retained": 1381592,
+        "historyBytes": 571536,
+        "error": 4.147786049685079e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 1,
+        "setupBytes": 0,
+        "initialBytes": 1381900,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "sha256": "3a86ca429a5580cbf15b4dc105695110630887d9be41695af5e935fec9a337ce",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 1,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-1-64-1",
+        "ms": 36.60999999940395,
+        "prepare": 28.87000000476837,
+        "submission": 8.229999989271164,
+        "completion": 40.95999999344349,
+        "bytes": 331639680,
+        "retained": 1381592,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 2,
+        "setupBytes": 0,
+        "initialBytes": 1381900,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "sha256": "c34d5430f93bb56bcb35dc7516abe1f43accc5b7a72c3ef568df288986a56a35",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 1,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-1-2-2",
+        "ms": 41.1000000089407,
+        "prepare": 29.019999995827675,
+        "submission": 12.49499998986721,
+        "completion": 44.71500000357628,
+        "bytes": 457468800,
+        "retained": 1905880,
+        "historyBytes": 1143072,
+        "error": 4.147786049685079e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 3,
+        "setupBytes": 0,
+        "initialBytes": 1906188,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "sha256": "a059658722889ab6840b01d9cb46c96039e21cc417236051d48038c70ca29a2a",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 1,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-1-64-2",
+        "ms": 40.62000000476837,
+        "prepare": 28.70499999821186,
+        "submission": 12.344999998807907,
+        "completion": 43.93000000715256,
+        "bytes": 457468800,
+        "retained": 1905880,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 4,
+        "setupBytes": 0,
+        "initialBytes": 1906188,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "sha256": "f6ee64857047778358dea98328ecb030c386bdbf06c705f329d60f1d50bd6bae",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 2,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-2-2-1",
+        "ms": 36.605000004172325,
+        "prepare": 28.939999997615814,
+        "submission": 8.114999994635582,
+        "completion": 40.684999987483025,
+        "bytes": 331639680,
+        "retained": 1381592,
+        "historyBytes": 571536,
+        "error": 4.147786049685079e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 5,
+        "setupBytes": 0,
+        "initialBytes": 1381900,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "sha256": "97c1b7e439c9cd3d784d5603cebfeff0235f8f1a6c4e81742c72a42ac7257b2e",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 2,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-2-64-1",
+        "ms": 36.12999999523163,
+        "prepare": 28.50499999523163,
+        "submission": 8.099999994039536,
+        "completion": 40.04999999701977,
+        "bytes": 331639680,
+        "retained": 1381592,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 6,
+        "setupBytes": 0,
+        "initialBytes": 1381900,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "sha256": "2e5b3875b2a6c4860da81fb3503d01f42388b3ea54fd5397d22ec11175f0e70b",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 2,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-2-2-2",
+        "ms": 40.74499998986721,
+        "prepare": 28.739999994635582,
+        "submission": 12.344999998807907,
+        "completion": 44.08500000834465,
+        "bytes": 457468800,
+        "retained": 1905880,
+        "historyBytes": 1143072,
+        "error": 4.147786049685079e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 7,
+        "setupBytes": 0,
+        "initialBytes": 1906188,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "sha256": "567184f5293bd61dbf2a7f7850aedad3e15ae8268edc7eb691851234fde7ba3e",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 2,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-2-64-2",
+        "ms": 40.54500000178814,
+        "prepare": 28.484999999403954,
+        "submission": 12.299999997019768,
+        "completion": 44.09499999880791,
+        "bytes": 457468800,
+        "retained": 1905880,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 8,
+        "setupBytes": 0,
+        "initialBytes": 1906188,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "sha256": "030d729dd778816748e9382c39d9f507b0e9f533bf63c4e4c98b499a9b63b978",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 3,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-3-2-1",
+        "ms": 36.73499999940395,
+        "prepare": 29.025000005960464,
+        "submission": 8.08500000834465,
+        "completion": 40.275000005960464,
+        "bytes": 331639680,
+        "retained": 1381592,
+        "historyBytes": 571536,
+        "error": 4.147786049685079e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 9,
+        "setupBytes": 0,
+        "initialBytes": 1381900,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "sha256": "8f4eefaf7b63f9c412f51a576101e2b15e46e25ebca699cda3387670266ba498",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 3,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-3-64-1",
+        "ms": 36.25,
+        "prepare": 28.61999998986721,
+        "submission": 8.155000001192093,
+        "completion": 40.445000007748604,
+        "bytes": 331639680,
+        "retained": 1381592,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 10,
+        "setupBytes": 0,
+        "initialBytes": 1381900,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "sha256": "5fd0efdc06a4eba57fed150bb7d4d112046ff977c60d9f7ff3691cc8c411b63c",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 3,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-3-2-2",
+        "ms": 40.400000005960464,
+        "prepare": 28.519999995827675,
+        "submission": 12.174999997019768,
+        "completion": 44.07499998807907,
+        "bytes": 457468800,
+        "retained": 1905880,
+        "historyBytes": 1143072,
+        "error": 4.147786049685079e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 11,
+        "setupBytes": 0,
+        "initialBytes": 1906188,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "sha256": "225c11ee376ad8b8dbceb21ae39401b1affd8a7d9ea51b701f7c55b4b8cf843d",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "cpu",
+        "round": 3,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgpu-cpu-3-64-2",
+        "ms": 40.2749999910593,
+        "prepare": 28.484999999403954,
+        "submission": 12.17000000178814,
+        "completion": 43.88500000536442,
+        "bytes": 457468800,
+        "retained": 1905880,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 12,
+        "setupBytes": 0,
+        "initialBytes": 1906188,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "sha256": "2daa978fbdbe8c74888fca07a88c21351bb12f13d62564128190a46a5cf2b644",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 1,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-1-2-1",
+        "ms": 36.89000000059605,
+        "prepare": 29.649999991059303,
+        "submission": 8.019999995827675,
+        "completion": 41.75,
+        "bytes": 537392640,
+        "retained": 2266328,
+        "historyBytes": 571536,
+        "error": 4.147786049685079e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 13,
+        "setupBytes": 0,
+        "initialBytes": 2239248,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "ae215c750b62f20dc5c8493b51fa8ee20aa7365a4e6df0e66d4f2cc259307a7b",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 1,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-1-64-1",
+        "ms": 36.36499999463558,
+        "prepare": 29.225000008940697,
+        "submission": 7.709999993443489,
+        "completion": 41.31999999284744,
+        "bytes": 537392640,
+        "retained": 2266328,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 14,
+        "setupBytes": 0,
+        "initialBytes": 2239248,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "eb3f90a087e72bff2be644bdbab74ea3b6e474e8ba86bfe2e522ea13d7c8b8eb",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 1,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-1-2-2",
+        "ms": 41.48999999463558,
+        "prepare": 29.730000004172325,
+        "submission": 11.859999999403954,
+        "completion": 46.29000000655651,
+        "bytes": 663221760,
+        "retained": 2790616,
+        "historyBytes": 1143072,
+        "error": 4.147786049685079e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 15,
+        "setupBytes": 0,
+        "initialBytes": 2763536,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "6ee22aeb888edaa11f4c5426451f76a6276719206aeb869fd7d59c11c0bba879",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 1,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-1-64-2",
+        "ms": 40.99499998986721,
+        "prepare": 29.299999997019768,
+        "submission": 12.214999988675117,
+        "completion": 45.79499998688698,
+        "bytes": 663221760,
+        "retained": 2790616,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 16,
+        "setupBytes": 0,
+        "initialBytes": 2763536,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "8b9d35fcdcb45c3d47d150d3f17b1e0aecfb585a3f29420a5afb6b19a217b30d",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 2,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-2-2-1",
+        "ms": 36.63499999046326,
+        "prepare": 29.54500000178814,
+        "submission": 7.6400000005960464,
+        "completion": 41.96500000357628,
+        "bytes": 537392640,
+        "retained": 2266328,
+        "historyBytes": 571536,
+        "error": 4.147786049685079e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 17,
+        "setupBytes": 0,
+        "initialBytes": 2239248,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "43e24586e83d4f2ad9b91aecc9e99b97d9aaa8f6d26cb2af1bb78db88dc65607",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 2,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-2-64-1",
+        "ms": 36.25,
+        "prepare": 29.155000001192093,
+        "submission": 7.6400000005960464,
+        "completion": 41.054999992251396,
+        "bytes": 537392640,
+        "retained": 2266328,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 18,
+        "setupBytes": 0,
+        "initialBytes": 2239248,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "b224a0b96354379bff62fc6d6b72ac95e60ecd92721dd3206c7632fbf4b98e4d",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 2,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-2-2-2",
+        "ms": 40.98499999940395,
+        "prepare": 29.364999994635582,
+        "submission": 11.989999994635582,
+        "completion": 45.78000000119209,
+        "bytes": 663221760,
+        "retained": 2790616,
+        "historyBytes": 1143072,
+        "error": 4.147786049685079e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 19,
+        "setupBytes": 0,
+        "initialBytes": 2763536,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "928c428db27d9ea2ed1382bde795d5ef3f94c5e6f54704a5852dd76daf46e5ce",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 2,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-2-64-2",
+        "ms": 41.16500000655651,
+        "prepare": 29.259999990463257,
+        "submission": 12.675000011920929,
+        "completion": 45.86499999463558,
+        "bytes": 663221760,
+        "retained": 2790616,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 20,
+        "setupBytes": 0,
+        "initialBytes": 2763536,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "c91ad10a1beabbe2832b4f193585cfa4c2fed313aa2a992138d2944beeb2dadc",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 3,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-3-2-1",
+        "ms": 36.46500000357628,
+        "prepare": 29.125,
+        "submission": 7.594999998807907,
+        "completion": 41.21000000834465,
+        "bytes": 537392640,
+        "retained": 2266328,
+        "historyBytes": 571536,
+        "error": 4.147786049685079e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 21,
+        "setupBytes": 0,
+        "initialBytes": 2239248,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "5b5d6ab6d8a7ebf0ceb9fcb9504ab794f1b61ca3693fea4be016f8d86f9adf26",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 3,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-3-64-1",
+        "ms": 36.04000000655651,
+        "prepare": 28.740000009536743,
+        "submission": 7.704999998211861,
+        "completion": 41.15999999642372,
+        "bytes": 537392640,
+        "retained": 2266328,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 22,
+        "setupBytes": 0,
+        "initialBytes": 2239248,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "8b202628ce45fa35d4ae05d51abf55205b6d0c545f69d97f6b02784715caed05",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 3,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-3-2-2",
+        "ms": 41.04500000178814,
+        "prepare": 29.114999994635582,
+        "submission": 12.20499999821186,
+        "completion": 45.66500000655651,
+        "bytes": 663221760,
+        "retained": 2790616,
+        "historyBytes": 1143072,
+        "error": 4.147786049685079e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 23,
+        "setupBytes": 0,
+        "initialBytes": 2763536,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "4d7b17fbd6cef8e069130dae0ffce4fe1cdc7f71f0009df3003e5e8a82b2eb29",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "cpu",
+        "round": 3,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "cpu"
+        },
+        "name": "webgl2-cpu-3-64-2",
+        "ms": 40.96500000357628,
+        "prepare": 28.82499998807907,
+        "submission": 12.059999987483025,
+        "completion": 45.56999999284744,
+        "bytes": 663221760,
+        "retained": 2790616,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 24,
+        "setupBytes": 0,
+        "initialBytes": 2763536,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "46b6605cc10450d30cd1ba548a57f670c486e862329f3493b31a55ff27233f15",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 1,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-1-2-1",
+        "ms": 55.11500000953674,
+        "prepare": 38.20499999821186,
+        "submission": 17.524999991059303,
+        "completion": 59.71500000357628,
+        "bytes": 606000000,
+        "retained": 2524760,
+        "historyBytes": 571536,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 25,
+        "setupBytes": 0,
+        "initialBytes": 2525068,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 274360320
+        },
+        "sha256": "62f81ff0cda208f62bcb528ea1af0803229550a0c8b7ebc39988a28511a76d99",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 1,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-1-64-1",
+        "ms": 52.375,
+        "prepare": 36.14000000059605,
+        "submission": 16.910000011324883,
+        "completion": 57,
+        "bytes": 606714240,
+        "retained": 2527736,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 26,
+        "setupBytes": 0,
+        "initialBytes": 2528044,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 275074560
+        },
+        "sha256": "ade62ccf6a0c88f66186fccd3fe87922c819d4cb95fdde1fcdd91be1773a8d50",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 1,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-1-2-2",
+        "ms": 67.54999999701977,
+        "prepare": 38.04000000655651,
+        "submission": 30.200000002980232,
+        "completion": 72.0300000011921,
+        "bytes": 1006189440,
+        "retained": 4192216,
+        "historyBytes": 1143072,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 27,
+        "setupBytes": 0,
+        "initialBytes": 4192524,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 548720640
+        },
+        "sha256": "501f37b7f95f4f13f86b71b148c8491a408d8592070b2c90c930e0ca28b543a0",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 1,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-1-64-2",
+        "ms": 64.39000000059605,
+        "prepare": 35.62000000476837,
+        "submission": 29.269999995827675,
+        "completion": 68.69499999284744,
+        "bytes": 1007617920,
+        "retained": 4198168,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 28,
+        "setupBytes": 0,
+        "initialBytes": 4198476,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 550149120
+        },
+        "sha256": "c78e4bac935e70656be3e0c93b75a9b004665d8a7d709c9b109c3c308496c079",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 2,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-2-2-1",
+        "ms": 54.67000000178814,
+        "prepare": 37.940000012516975,
+        "submission": 17.5,
+        "completion": 59.29999999701977,
+        "bytes": 606000000,
+        "retained": 2524760,
+        "historyBytes": 571536,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 29,
+        "setupBytes": 0,
+        "initialBytes": 2525068,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 274360320
+        },
+        "sha256": "a7c6c2e6fc909fe01ad8d2f59fab804ae30e267fedabaaca481f3477f45ccd41",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 2,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-2-64-1",
+        "ms": 53.03000000119209,
+        "prepare": 36.05500000715256,
+        "submission": 17.179999992251396,
+        "completion": 57.61500000953674,
+        "bytes": 606714240,
+        "retained": 2527736,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 30,
+        "setupBytes": 0,
+        "initialBytes": 2528044,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 275074560
+        },
+        "sha256": "d6d4f8f163c76989cccd71a6d162ae6e3aab90869f3089cbb8524ba5c7fe98d2",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 2,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-2-2-2",
+        "ms": 67.10999999940395,
+        "prepare": 37.28999999165535,
+        "submission": 30.055000007152557,
+        "completion": 71.57999999821186,
+        "bytes": 1006189440,
+        "retained": 4192216,
+        "historyBytes": 1143072,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 31,
+        "setupBytes": 0,
+        "initialBytes": 4192524,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 548720640
+        },
+        "sha256": "03425e223bea21d7387c8868ed636ba34d3cc82725c7cb94ce5752a2b5138157",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 2,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-2-64-2",
+        "ms": 63.57500000298023,
+        "prepare": 34.99000000953674,
+        "submission": 29.430000007152557,
+        "completion": 68.43000000715256,
+        "bytes": 1007617920,
+        "retained": 4198168,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 32,
+        "setupBytes": 0,
+        "initialBytes": 4198476,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 550149120
+        },
+        "sha256": "2eec6412387a1caa6635b8f8e5264a42830feaeade95761cb8ba1a475cf4cebd",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 3,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-3-2-1",
+        "ms": 54.26500000059605,
+        "prepare": 37.36499999463558,
+        "submission": 17.230000004172325,
+        "completion": 58.73999999463558,
+        "bytes": 606000000,
+        "retained": 2524760,
+        "historyBytes": 571536,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 33,
+        "setupBytes": 0,
+        "initialBytes": 2525068,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 274360320
+        },
+        "sha256": "c6a41b75873bbd55a74a98b89b42bc2eab4f0da061507d64d25d5377f11ec90f",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 3,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-3-64-1",
+        "ms": 51.54999999701977,
+        "prepare": 35.21999999880791,
+        "submission": 16.525000005960464,
+        "completion": 56.105000004172325,
+        "bytes": 606714240,
+        "retained": 2527736,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 34,
+        "setupBytes": 0,
+        "initialBytes": 2528044,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 275074560
+        },
+        "sha256": "f8cd5b4fe921669f180db33a5a162397c8acccf6dd81193900dee679a1c8c3a8",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 3,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-3-2-2",
+        "ms": 66.48499999940395,
+        "prepare": 36.98999999463558,
+        "submission": 29.82999999821186,
+        "completion": 70.95999999344349,
+        "bytes": 1006189440,
+        "retained": 4192216,
+        "historyBytes": 1143072,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 35,
+        "setupBytes": 0,
+        "initialBytes": 4192524,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 548720640
+        },
+        "sha256": "0b8cf6001c6fcaeba2f832207d8cf3544c9fcbe95be6582cb6bd63200660b6d9",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "vertex",
+        "round": 3,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgpu-vertex-3-64-2",
+        "ms": 63.04500000178814,
+        "prepare": 34.73499999940395,
+        "submission": 28.83500000834465,
+        "completion": 67.625,
+        "bytes": 1007617920,
+        "retained": 4198168,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 36,
+        "setupBytes": 0,
+        "initialBytes": 4198476,
+        "transfers": {
+          "scene.vertices": 182891520,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 550149120
+        },
+        "sha256": "c7e039974e50bff4ae1663ae43f40a11e6ac9ae6911b9ed79220bfcdf1fb8ec1",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 1,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-1-2-1",
+        "ms": 54.60999999940395,
+        "prepare": 38.29500000178814,
+        "submission": 16.519999995827675,
+        "completion": 59.80500000715256,
+        "bytes": 811752960,
+        "retained": 3413208,
+        "historyBytes": 571536,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 37,
+        "setupBytes": 0,
+        "initialBytes": 3382416,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 274360320
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "ef93981a453f1fc2de45312f13730cd0bc80440495ce34187ad769254ac2c93b",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 1,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-1-64-1",
+        "ms": 51.809999987483025,
+        "prepare": 36.229999989271164,
+        "submission": 16.015000000596046,
+        "completion": 57.12000000476837,
+        "bytes": 812467200,
+        "retained": 3413208,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 38,
+        "setupBytes": 0,
+        "initialBytes": 3385392,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 275074560
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "fc146f3a209da6ab300586689e9315aba63a1e48dfbfa686612c001624a7a431",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 1,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-1-2-2",
+        "ms": 67.64499999582767,
+        "prepare": 37.94499999284744,
+        "submission": 29.625,
+        "completion": 72.1550000011921,
+        "bytes": 1211942400,
+        "retained": 5084376,
+        "historyBytes": 1143072,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 39,
+        "setupBytes": 0,
+        "initialBytes": 5049872,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 548720640
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "1e5d1b114d0eecfcf572fc828f957605f82d1faaad2ab0d30837bfdbdffece4c",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 1,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-1-64-2",
+        "ms": 65.06499999761581,
+        "prepare": 36.37000000476837,
+        "submission": 28.969999998807907,
+        "completion": 70.07999999821186,
+        "bytes": 1213370880,
+        "retained": 5084376,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 40,
+        "setupBytes": 0,
+        "initialBytes": 5055824,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 550149120
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "99379314d7a8e543e6aac415f87e10e72a4d97219bde3438bc5e01a908c39820",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 2,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-2-2-1",
+        "ms": 53.90999999642372,
+        "prepare": 37.62000000476837,
+        "submission": 16.484999999403954,
+        "completion": 59.30500000715256,
+        "bytes": 811752960,
+        "retained": 3413208,
+        "historyBytes": 571536,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 41,
+        "setupBytes": 0,
+        "initialBytes": 3382416,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 274360320
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "8508810ff560cf4834275a51bf76b984bc894db68677e11ee80dbc56b48ac098",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 2,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-2-64-1",
+        "ms": 51.900000005960464,
+        "prepare": 36.064999997615814,
+        "submission": 15.82999999821186,
+        "completion": 56.66499999165535,
+        "bytes": 812467200,
+        "retained": 3413208,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 42,
+        "setupBytes": 0,
+        "initialBytes": 3385392,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 275074560
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "4c554c9ea6fc01cce66fe0d627f06c570dde6cf9cfd292075194981c685e49e2",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 2,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-2-2-2",
+        "ms": 67.32500000298023,
+        "prepare": 38.179999992251396,
+        "submission": 29.61999998986721,
+        "completion": 72.28499999642372,
+        "bytes": 1211942400,
+        "retained": 5084376,
+        "historyBytes": 1143072,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 43,
+        "setupBytes": 0,
+        "initialBytes": 5049872,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 548720640
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "797334d44c16d05c46a7560c78c835c9b9ae5d966293c18d25ab850661393555",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 2,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-2-64-2",
+        "ms": 63.88499999046326,
+        "prepare": 36.26500000059605,
+        "submission": 28.394999995827675,
+        "completion": 68.9699999988079,
+        "bytes": 1213370880,
+        "retained": 5084376,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 44,
+        "setupBytes": 0,
+        "initialBytes": 5055824,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 550149120
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "d78b6012d3043f502700ba62845ac4dd5c9541e486b91d3165da66dfc4202c96",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 3,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-3-2-1",
+        "ms": 53.810000002384186,
+        "prepare": 37.94499999284744,
+        "submission": 16.469999998807907,
+        "completion": 59.189999997615814,
+        "bytes": 811752960,
+        "retained": 3413208,
+        "historyBytes": 571536,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 45,
+        "setupBytes": 0,
+        "initialBytes": 3382416,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 274360320
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "77534ba6d84b90ff742856f27a4f4ea11b82a849406b1c1f032e5141ed7f4dbf",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 3,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-3-64-1",
+        "ms": 51.875,
+        "prepare": 36.275000005960464,
+        "submission": 16.015000000596046,
+        "completion": 57.314999997615814,
+        "bytes": 812467200,
+        "retained": 3413208,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 46,
+        "setupBytes": 0,
+        "initialBytes": 3385392,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 125829120,
+          "scene.vertexOperands": 275074560
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "4cccd79395d392400055e77cb3dca10a8cf85c1bb0fbe8723e01642177d1cf47",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 3,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-3-2-2",
+        "ms": 67.4299999922514,
+        "prepare": 38.01000000536442,
+        "submission": 29.844999998807907,
+        "completion": 71.95499999821186,
+        "bytes": 1211942400,
+        "retained": 5084376,
+        "historyBytes": 1143072,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 47,
+        "setupBytes": 0,
+        "initialBytes": 5049872,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 548720640
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "65925a5819c51d134bb3803efe393b488335eeb1600f1d73ebdcf4998fdb7a36",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgl2",
+        "stage": "vertex",
+        "round": 3,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "vertex"
+        },
+        "name": "webgl2-vertex-3-64-2",
+        "ms": 65.22499999403954,
+        "prepare": 36.439999997615814,
+        "submission": 29.29500000178814,
+        "completion": 69.97499999403954,
+        "bytes": 1213370880,
+        "retained": 5084376,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "multiple": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 48,
+        "setupBytes": 0,
+        "initialBytes": 5055824,
+        "transfers": {
+          "scene.vertices": 365783040,
+          "scene.indices": 45722880,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 251658240,
+          "scene.vertexOperands": 550149120
+        },
+        "passCounts": [
+          14
+        ],
+        "sha256": "28fe5ff64d67d85711e7f338e42d0c13c99f9d664ed2f5893b7f2f2dc5617ac4",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "indexed",
+        "round": 1,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "indexed"
+        },
+        "name": "webgpu-indexed-1-2-1",
+        "ms": 19.100000008940697,
+        "prepare": 14.384999990463257,
+        "submission": 4.719999998807907,
+        "completion": 22.990000009536743,
+        "bytes": 117313920,
+        "retained": 488568,
+        "historyBytes": 571536,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 49,
+        "setupBytes": 0,
+        "layoutMs": 19.644999995827675,
+        "layoutBytes": 321584,
+        "initialBytes": 488876,
+        "transfers": {
+          "scene.vertices": 31457280,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 15728640,
+          "scene.vertexOperands": 47208960
+        },
+        "sha256": "9084818a9c51e5e331d19d51b09b5b96997d2bf497226ee66f2d7aedfd865355",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "indexed",
+        "round": 1,
+        "config": {
+          "joints": 64,
+          "views": 1,
+          "path": "indexed"
+        },
+        "name": "webgpu-indexed-1-64-1",
+        "ms": 17.510000005364418,
+        "prepare": 13.110000014305115,
+        "submission": 4.715000003576279,
+        "completion": 21.689999997615814,
+        "bytes": 118028160,
+        "retained": 491544,
+        "historyBytes": 571536,
+        "error": 4.1516645946754616e-8,
+        "history": 1.2049024472105998e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 50,
+        "setupBytes": 0,
+        "layoutMs": 17.365000009536743,
+        "layoutBytes": 321584,
+        "initialBytes": 491852,
+        "transfers": {
+          "scene.vertices": 31457280,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 15728640,
+          "scene.vertexOperands": 47923200
+        },
+        "sha256": "50c57a92335b378b1cf1d6ae52459e387561f1ce7f7115fbfcdb0e32b9dd80f8",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "indexed",
+        "round": 1,
+        "config": {
+          "joints": 2,
+          "views": 2,
+          "path": "indexed"
+        },
+        "name": "webgpu-indexed-1-2-2",
+        "ms": 22.350000008940697,
+        "prepare": 14.194999992847443,
+        "submission": 8.269999995827675,
+        "completion": 25.91500000655651,
+        "bytes": 180251520,
+        "retained": 750808,
+        "historyBytes": 1143072,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2332659484553445e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 51,
+        "setupBytes": 0,
+        "layoutMs": 20.61999998986721,
+        "layoutBytes": 321584,
+        "initialBytes": 751116,
+        "transfers": {
+          "scene.vertices": 31457280,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 31457280,
+          "scene.vertexOperands": 94417920
+        },
+        "sha256": "07854294e0479b93deb8984010cd8311cb784d99a58a82d2e68705297cffc46a",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "indexed",
+        "round": 1,
+        "config": {
+          "joints": 64,
+          "views": 2,
+          "path": "indexed"
+        },
+        "name": "webgpu-indexed-1-64-2",
+        "ms": 21.099999994039536,
+        "prepare": 13.140000000596046,
+        "submission": 8.13000001013279,
+        "completion": 24.74500000476837,
+        "bytes": 181680000,
+        "retained": 756760,
+        "historyBytes": 1143072,
+        "error": 4.1516645946754616e-8,
+        "history": 1.230943287419433e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.473168433625382e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 480
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 52,
+        "setupBytes": 0,
+        "layoutMs": 19,
+        "layoutBytes": 321584,
+        "initialBytes": 757068,
+        "transfers": {
+          "scene.vertices": 31457280,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 31457280,
+          "scene.vertexOperands": 95846400
+        },
+        "sha256": "ed9d678642dada23c5c9eeb30df7bb59fd6699dff491739e744df99b8c7f2423",
+        "quality": {
+          "eyes": 480,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      },
+      {
+        "api": "webgpu",
+        "stage": "indexed",
+        "round": 2,
+        "config": {
+          "joints": 2,
+          "views": 1,
+          "path": "indexed"
+        },
+        "name": "webgpu-indexed-2-2-1",
+        "ms": 18.885000005364418,
+        "prepare": 14.349999994039536,
+        "submission": 4.555000007152557,
+        "completion": 22.680000007152557,
+        "bytes": 117313920,
+        "retained": 488568,
+        "historyBytes": 571536,
+        "error": 4.1534527369764946e-8,
+        "history": 1.2006433978397407e-7,
+        "contact": 5.9787339602818175e-16,
+        "uv": 1.4054779319988856e-7,
+        "group": {
+          "valid": 240
+        },
+        "queries": {
+          "valid": 240
+        },
+        "rejectedAtQuery": 0,
+        "rejectedAtCompletion": 0,
+        "lateBeyondCompletion": 0,
+        "generation": 53,
+        "setupBytes": 0,
+        "layoutMs": 19.924999997019768,
+        "layoutBytes": 321584,
+        "initialBytes": 488876,
+        "transfers": {
+          "scene.vertices": 31457280,
+          "scene.indices": 22861440,
+          "scene.meshes": 11520,
+          "scene.instances": 46080,
+          "scene.deformations": 15728640,
+          "scene.vertexOperands": 47208960
+        },
+        "sha256": "aa7e00df48ce2e94ea7e750241744484e50ae2bdd931c88d3a82df9a1242318b",
+        "quality": {
+          "eyes": 240,
+          "miss": 0,
+          "stale": 0,
+          "signs": 0,
+          "reactive": 0.0009804069995880127
+        }
+      }
+    ]
+  },
+  "samplesSha256": "d1c9792ccb671178009d0363bc6fa28467c056cd276a0bbf250ce076cc1b70ea"
+}

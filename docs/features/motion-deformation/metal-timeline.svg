@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title detail" viewBox="0 0 1024 460" width="1024" height="460">
+<title id="title">WebGL 2 단일 쿼리와 Metal 명령 버퍼의 중첩</title>
+<desc id="detail">렌더 대상 64개를 그린 명령 버퍼 4개의 구간 합은 18.448 ms, 합집합은 6.569 ms입니다. 첫 버퍼의 GPU 시작을 0으로 놓았습니다.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;fill:#182d44;font-variant-numeric:tabular-nums}.title{font-size:26px;font-weight:700}.label{font-size:16px;font-weight:600}.muted{fill:#425d74;font-size:15px}.note{font-size:18px;font-weight:600;fill:#184441}</style>
+<rect width="1024" height="460" fill="white" rx="12"/>
+<text x="38" y="47" class="title" text-anchor="start">WebGL 2 쿼리 한 번에 겹쳐 집계된 시간</text>
+<text x="38" y="81" class="muted" text-anchor="start">Apple M1 Max   ·   렌더 대상 64개   ·   첫 번째 GPU 구간 시작 기준</text>
+<text x="38" y="125" class="muted" text-anchor="start">시간 (ms)</text><text x="990" y="125" class="muted" text-anchor="end">구간 길이</text>
+<path d="M172 138v232" stroke="#d2dce7"/><text x="172" y="125" class="muted" text-anchor="middle">0</text>
+<path d="M272 138v232" stroke="#d2dce7"/><text x="272" y="125" class="muted" text-anchor="middle">1</text>
+<path d="M372 138v232" stroke="#d2dce7"/><text x="372" y="125" class="muted" text-anchor="middle">2</text>
+<path d="M472 138v232" stroke="#d2dce7"/><text x="472" y="125" class="muted" text-anchor="middle">3</text>
+<path d="M572 138v232" stroke="#d2dce7"/><text x="572" y="125" class="muted" text-anchor="middle">4</text>
+<path d="M672 138v232" stroke="#d2dce7"/><text x="672" y="125" class="muted" text-anchor="middle">5</text>
+<path d="M772 138v232" stroke="#d2dce7"/><text x="772" y="125" class="muted" text-anchor="middle">6</text>
+<path d="M872 138v232" stroke="#d2dce7"/><text x="872" y="125" class="muted" text-anchor="middle">7</text>
+<g><title>26669197003 · 0–4634250 ns</title>
+ <text x="38" y="173" class="label" text-anchor="start">명령 버퍼 1</text>
+ <rect x="172" y="153" width="463.425" height="28" rx="4" fill="#2864a8"/>
+ <text x="990" y="173" class="label" text-anchor="end">4.634 ms</text></g>
+<g><title>26669197020 · 633750–5272083 ns</title>
+ <text x="38" y="218" class="label" text-anchor="start">명령 버퍼 2</text>
+ <rect x="235.375" y="198" width="463.833" height="28" rx="4" fill="#2864a8"/>
+ <text x="990" y="218" class="label" text-anchor="end">4.638 ms</text></g>
+<g><title>26669197037 · 1364250–5919792 ns</title>
+ <text x="38" y="263" class="label" text-anchor="start">명령 버퍼 3</text>
+ <rect x="308.425" y="243" width="455.554" height="28" rx="4" fill="#2864a8"/>
+ <text x="990" y="263" class="label" text-anchor="end">4.556 ms</text></g>
+<g><title>26669197054 · 1949083–6569000 ns</title>
+ <text x="38" y="308" class="label" text-anchor="start">명령 버퍼 4</text>
+ <rect x="366.908" y="288" width="461.992" height="28" rx="4" fill="#2864a8"/>
+ <text x="990" y="308" class="label" text-anchor="end">4.620 ms</text></g>
+<text x="38" y="355" class="label" text-anchor="start">구간 합집합</text>
+<rect x="172" y="335" width="656.9" height="28" rx="4" fill="#08776e"/>
+<text x="990" y="355" class="label" text-anchor="end">6.569 ms</text>
+<rect x="24" y="388" width="976" height="52" rx="8" fill="#e8f4f1"/>
+<text x="512" y="420" class="note" text-anchor="middle">버퍼별 합 18.448 ms   −   한 번만 센 시간 6.569 ms   =   중복 11.879 ms</text>
+</svg>

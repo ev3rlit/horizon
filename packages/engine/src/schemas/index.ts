@@ -53,6 +53,7 @@ import { blendTreeSchema } from '../animation/tree.js'
 import { playheadSchema } from '../animation/playhead.js'
 import { skeletonSchema } from '../animation/joint.js'
 import { rigSchema } from '../animation/rig.js'
+import { animationSourceSchema } from '../animation/source.js'
 import { uiSchema } from '../ui/schema.js'
 import { screenBindingsSchema } from '../ui/presentation.js'
 import { contextProfileSchema, contextSchema } from '../context/schema.js'
@@ -151,6 +152,7 @@ const declarations = {
   playhead: type(playheadSchema, 'playhead'),
   skeleton: type(skeletonSchema, 'skeleton'),
   rig: type(rigSchema, 'rig'),
+  animationSource: type(animationSourceSchema, 'animation.source'),
   ui: type(uiSchema),
   screenBindings: type(screenBindingsSchema),
   contextProgram: type(contextSchema),

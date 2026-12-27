@@ -11,6 +11,7 @@ import { readPoint, rowCount, checkPair } from './points.js'
 import { fieldSchema, prepare, type Field, type Point, type Space } from './scalar.js'
 
 export { sample } from '../units/index.js'
+export * from './volume.js'
 export {
   surfaceSchema,
   surface,

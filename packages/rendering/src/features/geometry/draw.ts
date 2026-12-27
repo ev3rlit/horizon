@@ -10,7 +10,7 @@ type Depth = NonNullable<RasterPass['depth']>
 export const placeModule = (displacement: number): Module =>
   module('geometry.place', {
     description: 'Places a vertex of an instance, now and in the previous frame.',
-    uses: ['scene.transforms', 'scene.directions', 'surface.types', 'material.offset'],
+    uses: ['scene.transforms', 'scene.directions', 'surface.types', 'material.offset', 'scene.deform'],
     uniforms: { geometry_displacement: f32(displacement, 'm') },
     code: wgsl`
       struct Placed {
@@ -18,20 +18,25 @@ export const placeModule = (displacement: number): Module =>
         now: vec3f,
         before: vec3f,
         normal: vec3f,
+        history: f32,
       }
       /** Culling relies on this limit, whatever a material answers. */
       fn geometry_limit(offset: vec3f) -> vec3f {
         return offset * min(1.0, u.geometry_displacement / max(length(offset), 1e-6));
       }
-      fn geometry_place(instance: u32, p: vec3f, normal: u32, uv: vec2f, color: vec4f) -> Placed {
-        let n = scene_normal(instance, scene_direction(normal));
-        let now = scene_position(instance, p);
+      fn geometry_place(instance: u32, vertex: u32, p: vec3f, normal: u32, uv: vec2f, color: vec4f) -> Placed {
+        let n = scene_normal(instance, scene_deform(vertex, vec4f(scene_direction(normal), 0.0), 2u).xyz);
+        let point = scene_deform(vertex, vec4f(p, 0.0), 0u);
+        let now = scene_position(instance, point.xyz);
+        if (point.w != 0.0) {
+          return Placed(now, scene_deform(vertex, vec4f(p, 0.0), 1u).xyz, n, point.w);
+        }
         let before = scene_previous_position(instance, p);
         return Placed(
           now + geometry_limit(material_offset(VertexInput(now, n, uv, color, instance), view.time)),
           before + geometry_limit(
             material_offset(VertexInput(before, n, uv, color, instance), view.time - view.delta)),
-          n,
+          n, 0.0,
         );
       }
     `,
@@ -81,6 +86,7 @@ export function drawInstances(id: Id, options: DrawOptions): RasterPass {
     program: {
       uses: [
         list.module,
+        'scene.deform',
         'geometry.place',
         'scene.directions',
         'scene.transforms',
@@ -103,7 +109,7 @@ export function drawInstances(id: Id, options: DrawOptions): RasterPass {
                   @location(4) uv: vec2f,
                   @location(5) color: vec4f,
                   @location(6) now: vec3f,
-                  @location(7) before: vec3f,
+                  @location(7) before: vec4f,
                   @location(8) @interpolate(flat) instance: u32,`
               : ''
           }
@@ -116,24 +122,25 @@ export function drawInstances(id: Id, options: DrawOptions): RasterPass {
           @location(3) tangent_bits: u32,
           @location(4) uv: vec2f,
           @builtin(instance_index) index: u32,
+          @builtin(vertex_index) vertex_id: u32,
         ) -> Vertex {
           let id = ${list.instance}(draw.index, index);
           let color = scene_color(color_bits);
-          let at = geometry_place(id, p, normal_bits, uv, color);
+          let at = geometry_place(id, vertex_id, p, normal_bits, uv, color);
           var out: Vertex;
           out.position = view.viewProjection * vec4f(at.now, 1.0);
           out.fade = ${list.fade}(draw.index, index);
           ${
             surface
               ? wgsl`
-                  let t = scene_tangent(tangent_bits);
+                  let t = scene_deform(vertex_id, scene_tangent(tangent_bits), 3u);
                   out.place = at.now;
                   out.normal = at.normal;
-                  out.tangent = vec4f(scene_rotate(id, t.xyz), t.w);
+                  out.tangent = scene_world_tangent(id, t);
                   out.uv = uv;
                   out.color = color;
                   out.now = (view.stableViewProjection * vec4f(at.now, 1.0)).xyw;
-                  out.before = (view.previousViewProjection * vec4f(at.before, 1.0)).xyw;
+                  out.before = vec4f((view.previousViewProjection * vec4f(at.before, 1.0)).xyw, at.history);
                   out.instance = id;`
               : ''
           }
@@ -175,11 +182,14 @@ export const drawGbuffer = (
     writes: gbufferWrites(),
     uses: ['surface.gbuffer'],
     shade: wgsl`
-      let motion = (in.now.xy / in.now.z - in.before.xy / in.before.z) * vec2f(0.5, -0.5);
+      let invalid = in.before.w < 0.0 || (in.before.w > 0.0 && in.before.z <= 0.0);
+      let motion = select((in.now.xy / in.now.z - in.before.xy / select(in.before.z, 1.0, invalid)) * vec2f(0.5, -0.5), vec2f(0.0), invalid);
+      var material = surface_pack_material(surface);
+      if (invalid) { material.a = 1.0; }
       return Out(
         surface_pack_albedo(surface),
         surface_pack_normal(surface),
-        surface_pack_material(surface),
+        material,
         vec4f(motion, 0.0, 0.0),
       );
     `,

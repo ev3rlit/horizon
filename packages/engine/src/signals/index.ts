@@ -25,6 +25,7 @@ import {
 import { lower } from './transform.js'
 import { usingPorts } from './ports.js'
 export * from './schema.js'
+export * from './waveform.js'
 export { expose, exposeResult, requiresPorts, requiresPortsResult } from './ports.js'
 
 type Group = {

@@ -75,6 +75,8 @@ export type HostModule = Readonly<{
 }>
 
 export type RendererOptions = Readonly<{
+  /** Opt in to device-wide deformation retention limits and completion tracking. */
+  deformationRetention?: import('./deformation-retention').DeformationRetention
   device: Device
   /** Default: `sceneHost()` alone. */
   modules?: readonly HostModule[]

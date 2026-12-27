@@ -1,9 +1,7 @@
-import { execFileSync } from 'node:child_process'
-import { openSync, closeSync, unlinkSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import { describe, record, type Samples } from './stats'
 import type { Frame, Day, Scene } from './day'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withGpuPage, type Page } from '../../../../packages/rendering/tools/gpu-page'
@@ -46,7 +44,7 @@ async function measure(page: Page, path: string, name: string, extent: string) {
       const { pixels, data, right } = await call<Awaited<ReturnType<Day['next']>>>(
         page,
         'advanceDay',
-        capture,
+        [capture, i === (inspect || extent === 'smoke' ? 0 : frames - 1)],
         15,
       )
       if (data.seq !== i) throw Error('Wrong frame')
@@ -97,35 +95,17 @@ async function measure(page: Page, path: string, name: string, extent: string) {
 export async function gpu(api: string, scene: string, path: string, name: string, extent: string) {
   if (!['webgpu', 'webgl2'].includes(api) || !['field', 'sky', 'cells', 'day'].includes(scene))
     throw Error('gpu <path.json> webgpu|webgl2 field|sky|cells|day')
-  const lock = join(tmpdir(), 'everlight-execution-gpu.lock')
-  const fd = openSync(lock, 'wx')
-  try {
-    const processes = execFileSync('ps', ['-ax', '-o', 'pid=,args='], { encoding: 'utf8' })
-    if (
-      processes
-        .split('\n')
-        .some(
-          (line) =>
-            /^\s*\d+\s+(?:\S*\/)?node\s+.*(?:tests\/gpu\/|tools\/render\.ts)/.test(line) ||
-            /^\s*\d+\s+[^;]*?(?:chrome|chromium)[^;]*? --headless/i.test(line),
-        )
-    )
-      throw Error('A GPU test or headless browser is already in use. Stop this run.')
-    return await withGpuPage(
-      fileURLToPath(new URL('./page.ts', import.meta.url)),
-      async (page, { browser }) => {
-        const adapter = await call(page, 'openMeter', api)
-        const data =
-          scene === 'day'
-            ? await measure(page, path, name, extent)
-            : await call(page, 'probe', scene, 25)
-        const stats = await call(page, 'finishMeter')
-        return { kind: scene, api, browser: browser.version(), adapter, data, stats }
-      },
-      { gpu: 'profile', viewport: { width: 640, height: 360 } },
-    )
-  } finally {
-    closeSync(fd)
-    unlinkSync(lock)
-  }
+  return await withGpuPage(
+    fileURLToPath(new URL('./page.ts', import.meta.url)),
+    async (page, { browser }) => {
+      const adapter = await call(page, 'openMeter', [api, crypto.randomUUID()])
+      const data =
+        scene === 'day'
+          ? await measure(page, path, name, extent)
+          : await call(page, 'probe', scene, 25)
+      const { stats } = await call<{ stats: unknown }>(page, 'finishMeter')
+      return { kind: scene, api, browser: browser.version(), adapter, data, stats }
+    },
+    { gpu: 'profile', viewport: { width: 640, height: 360 } },
+  )
 }

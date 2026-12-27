@@ -1,0 +1,21 @@
+{
+  "name": "@everlight/locomotion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "peerDependencies": {
+    "everlight-engine": "^0.2.0",
+    "@everlight/trajectory": "^0.1.0",
+    "@everlight/contact": "^0.1.0"
+  }
+}

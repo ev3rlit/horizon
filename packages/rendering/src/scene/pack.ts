@@ -53,6 +53,8 @@ export type ScenePack = Readonly<{
   impostorRevision(): number
   records(program: string): Readonly<{ first: number; count: number }>
   slotOf(instance: string): number | undefined
+  /** Return the first vertex index of a mesh already present in the packed scene. */
+  vertexBase(mesh: string): number
   /** Where shadow casters appeared, left, moved or changed shape since the previous frame of a
    * view: x, y, z and radius of a sphere in the world, m, and 1 when it concerns casters without
    * the flag `dynamic`. An infinite radius means that anything may have changed. */
@@ -611,7 +613,7 @@ export function createScenePack(): ScenePack {
   return {
     sync(world, view, frame) {
       const last = seen.get(view)
-      if (last?.frame === frame) return
+      if (last?.frame === frame && world.revision === revision) return
       if (world.revision !== revision) {
         revision = world.revision
         epoch++
@@ -676,6 +678,7 @@ export function createScenePack(): ScenePack {
     impostorRevision: () => pictureRevision,
     records: (program) => ranges.get(program) ?? { first: 0, count: 0 },
     slotOf: (id) => instances.slotOf(id),
+    vertexBase: (mesh) => entries.get(mesh)!.vertexBase,
     casterChanges(view) {
       const { since, changes } = seen.get(view) ?? { since: -1, changes: 0 }
       const first = since - (logged - log.length)

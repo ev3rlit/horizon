@@ -27,6 +27,8 @@ export function measuredFrame(
   /** Passes that drew nothing. A GPU may leave out their readings, so they get no time. */
   empty: ReadonlySet<number> = new Set(),
 ): FrameTiming | null {
+  if (stamps.length % 2 || stamps.length > labels.length * 2 || !Number.isFinite(wall) || wall < 0)
+    return null
   const measured = stamps.length / 2
   if (!measured) return unmeasuredFrame(frame, labels)
   let first: bigint | undefined
@@ -47,7 +49,8 @@ export function measuredFrame(
   const gpu = unionLength(passes.slice(0, measured))
   if (gpu > wall + slack) return null
   // A sum over some of the passes would look like a fast frame.
-  return { frame, gpu: labels.length > measured ? null : gpu, passes }
+  const partial = labels.some((_, i) => i >= measured && !empty.has(i))
+  return { frame, gpu: partial ? null : gpu, passes }
 }
 
 /** The report of a frame on a device that has no GPU timer. */

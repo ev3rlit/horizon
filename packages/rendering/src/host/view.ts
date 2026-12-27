@@ -17,7 +17,7 @@ import type { Camera, RenderWorld } from '../scene/types'
 import { fault } from '../ir/fault'
 import { validateCamera, validateWorld } from '../scene/validate'
 import { packUniforms, viewLayout } from '../shader/layout'
-import { createFrameContext, type ContextSource, type ModuleStates } from './context'
+import { createFrameContext, type ContextSource, type ModuleStates, type ShadowFrame } from './context'
 import { blameView, debugDocument, findDebugView } from './debug'
 import { runStep, type DrawCount } from './execute'
 import type { HostModules } from './inputs'
@@ -38,9 +38,12 @@ import {
 import { storageBytes, type Storage, type StoragePool } from './storage'
 import type { FrameInput, HostModule, RenderView, ViewOptions, ViewReport } from './types'
 import type { Uploads } from './uploads'
+import { captureShadow, type ShadowSnapshot } from './shadow-snapshot'
+import type { Candidate, Retention, Ticket } from './deformation-retention'
 
 /** Everything that lives and dies with one device. */
 export type Core = Readonly<{
+  retention?: Retention
   device: Device
   pool: StoragePool
   pipelines: PipelineCache
@@ -81,6 +84,7 @@ export type View = RenderView &
 
 /** Pins all inputs at the start of a group, before any view can submit commands. */
 export type StagedView = Readonly<{
+  candidate?: Candidate
   core: Core
   id: string
   budget?: number
@@ -90,7 +94,12 @@ export type StagedView = Readonly<{
   held: ReadonlySet<Id>
   current(accepted?: boolean): boolean
   pinShared(): () => boolean
-  submit(selection: FrameSelection, budget?: number): readonly CycleDecision[]
+  submit(
+    selection: FrameSelection,
+    budget?: number,
+    onSubmitted?: (submission: number) => void,
+    ticket?: Ticket,
+  ): readonly CycleDecision[]
 }>
 
 type Settings = Readonly<{
@@ -185,6 +194,24 @@ function checkPlace({ size, place, cycleBudget }: Settings, limit: number) {
 
 /** Every surface that is drawn needs a shader that the document supplies. */
 function checkMaterials(ready: ReadyPlan, world: RenderWorld) {
+  if (world.deformations?.instances.length) {
+    if (!ready.resources.has('scene.deformations'))
+      throw fault('deformation', ['world', 'deformations'], 'This world requires characterGeometry().')
+    const animated = new Set(world.deformations.instances.map((row) => row.instance))
+    const surfaces = new Set(world.instances.filter((i) => animated.has(i.id)).map((i) => i.surface))
+    const programs = new Set(world.surfaces.filter((s) => surfaces.has(s.id)).map((s) => s.program))
+    if (
+      ready.plan.modules.some((m) => m.fills === 'material.offset') ||
+      ready.plan.document.materials.some(
+        (m) => programs.has(m.id) && m.modules.some((item) => item.fills === 'material.offset'),
+      )
+    )
+      throw fault(
+        'deformation',
+        ['world', 'deformations'],
+        'Bake material displacement once into the checked CPU sample.',
+      )
+  }
   if (!ready.plan.passes.some(({ pass }) => pass.type === 'raster' && pass.materials)) return
   const known = new Set(ready.plan.document.materials.map((item) => item.id))
   const used = new Set(world.instances.map((item) => item.surface))
@@ -232,6 +259,9 @@ export function createView(options: ViewOptions, host: ViewHost): View {
   let configuration = 0
   let installed = false
   let camera: CameraFrame | null = null
+  let frozen: ShadowSnapshot | undefined
+  const isShadowMap = (room: Room) =>
+    room.ids.some((id) => id === 'shadow.atlas' || id === 'shadow.still' || id === 'shadow.cascades')
   let shown = ''
   let shownWorld: string | null = null
   let last: FrameRecord | null = null
@@ -320,6 +350,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       | 'time'
       | 'delta'
       | 'historyValid'
+      | 'shadow'
       | 'storage'
       | 'measure'
       | 'afterSubmit'
@@ -495,7 +526,13 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       return
     }
     try {
-      prepareFrame(instance, input).execute()
+      const prepared = prepareFrame(instance, input)
+      const ticket = core.retention?.reserve([prepared.candidate])
+      try {
+        prepared.execute(undefined, undefined, undefined, ticket)
+      } finally {
+        ticket?.close()
+      }
     } catch (error) {
       if (codeOf(error) === 'render.deviceLost') {
         host.lost(core, reasonOf(error))
@@ -503,9 +540,16 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         host.ready()
         return
       }
+      // A retention refusal occurs before the encoder or any frame writes.
+      if (codeOf(error) === 'animation.capacity') throw error
       // Some of the work may be done and some not. The next frame starts from nothing.
-      core.pool.drop(instance)
-      camera = null
+      const keep =
+        codeOf(error) === 'render.frameDropped' && entry.world.deformations
+          ? new Set(instance.rooms.filter(isShadowMap).map((room) => room.key))
+          : undefined
+      core.pool.drop(instance, keep)
+      // A known rejection never replaces the accepted projection for deformation history.
+      if (codeOf(error) !== 'render.frameDropped' || !entry.world.deformations) camera = null
       throw error
     }
   }
@@ -540,7 +584,9 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       frame === beforeFrame + Number(accepted) &&
       host.ready() === core
     let notifications: (() => void)[] = []
+    const shadow: ShadowFrame | undefined = world.deformations || frozen ? {} : undefined
     const context = contextFor(ready, settings, core, {
+      shadow,
       capture,
       afterSubmit: (notify) => notifications.push(notify),
       world: entry.world,
@@ -552,6 +598,27 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       measure,
     })
     const values = context.inputs(ready.inputs)
+    const snapshot =
+      shadow?.cycle && frozen?.cycle === shadow.cycle
+        ? frozen
+        : shadow?.cycle && shadow.remaining
+          ? captureShadow(shadow.cycle, device, ready, at.rooms, values)
+          : undefined
+    if (shadow?.cycle) {
+      shadow.cull = snapshot?.cull
+      measure('render.shadow.deformation.bytes', snapshot?.bytes ?? 0)
+      measure(
+        'render.shadow.deformation.transferBytes',
+        snapshot !== frozen ? (snapshot?.transferBytes ?? 0) : 0,
+      )
+    }
+    const candidate = core.retention?.candidate(
+      identity,
+      world,
+      values,
+      snapshot !== frozen ? snapshot?.bytes : 0,
+      snapshot !== frozen ? snapshot?.transferBytes : 0,
+    )
     const external: ExternalSizes = Object.fromEntries(
       at.sized.map((item) => {
         const { module, run } = host.modules.size(item)!
@@ -623,6 +690,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         id,
         core,
         budget: settings.cycleBudget,
+        candidate,
         shared,
         current,
         demand: advance.due,
@@ -640,13 +708,13 @@ export function createView(options: ViewOptions, host: ViewHost): View {
             )
           }
         },
-        submit(selection, budget) {
+        submit(selection, budget, onSubmitted, ticket) {
           if (!current()) throw fault('frameIdentity', ['views', id], 'The staged view changed.')
           // A confirmed rejection preserves encoded-only writes, unless a resize
           // replaced their old handles or a host operation wrote immediately.
           const before = new Map(at.rooms.map((room) => [room.key, pool.get(room.key)?.handles]))
           try {
-            return execute(selection, budget)
+            return execute(selection, budget, onSubmitted, ticket)
           } catch (error) {
             if (codeOf(error) === 'render.deviceLost') host.lost(core, reasonOf(error))
             else {
@@ -664,19 +732,45 @@ export function createView(options: ViewOptions, host: ViewHost): View {
                   .filter(
                     (room) =>
                       names.has(room.ids[0]) !== shared ||
-                      (clean && pool.get(room.key)?.handles === before.get(room.key)),
+                      ((clean ||
+                        (codeOf(error) === 'render.frameDropped' &&
+                          !!world.deformations &&
+                          isShadowMap(room))) &&
+                        pool.get(room.key)?.handles === before.get(room.key)),
                   )
                   .map((room) => room.key),
               )
               core.pool.drop(at, keep)
-              if (!shared && keep.size !== at.rooms.length) camera = null
+              if (
+                !shared &&
+                keep.size !== at.rooms.length &&
+                (codeOf(error) !== 'render.frameDropped' || !entry.world.deformations)
+              )
+                camera = null
             }
             throw error
           }
         },
       }
     }
-    function execute(selection?: FrameSelection, budget = settings.cycleBudget) {
+    function execute(
+      selection?: FrameSelection,
+      budget = settings.cycleBudget,
+      onSubmitted?: (submission: number) => void,
+      ticket?: Ticket,
+    ) {
+      try {
+        return run(selection, budget, onSubmitted, ticket)
+      } finally {
+        if (selection?.phase !== 'shared') snapshot?.discard()
+      }
+    }
+    function run(
+      selection?: FrameSelection,
+      budget = settings.cycleBudget,
+      onSubmitted?: (submission: number) => void,
+      ticket?: Ticket,
+    ) {
       const shared = selection?.phase === 'shared'
       const protectedResources = selection && resourcesOf(selection)
       notifications = shared ? [] : [...inputNotifications]
@@ -720,6 +814,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           completed: null,
         }
       const viewBlock = (step: PassStep): Uint8Array => {
+        if (snapshot && /^shadow\.update\d+\.(solid|masked)$/.test(step.pass))
+          return snapshot.block(block)
         const { cycle } = plan.passes[step.index].pass
         if (cycle === undefined || !facts.cycles.has(cycle)) return block
         const known = viewsOf(cycle)
@@ -748,7 +844,10 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           encoder,
           ready,
           sizes,
-          storage: storageOf,
+          storage:
+            snapshot && step.kind === 'pass' && step.pass.startsWith('shadow.update')
+              ? (item) => snapshot.storage(item, storageOf(item), encoder)
+              : storageOf,
           placeholders: core.placeholders,
           viewBlock,
           host(planned, running) {
@@ -794,6 +893,13 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       try {
         encoder.submit()
       } catch (error) {
+        if (!shared && codeOf(error) !== 'render.frameDropped') {
+          ticket?.submitted(candidate, null)
+          snapshot?.submitted(ticket)
+          snapshot?.retire()
+          if (frozen !== snapshot) frozen?.retire()
+          frozen = undefined
+        }
         if (
           !selection ||
           codeOf(error) === 'render.frameDropped' ||
@@ -803,7 +909,28 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         throw fault('submission', ['views', id], reasonOf(error), { retry: false }, 'effect')
       }
       accepted = true
-      if (!shared) submitted++
+      if (!shared) {
+        submitted++
+        snapshot?.submitted(ticket)
+        if (frozen !== snapshot) frozen?.retire()
+        frozen = shadow?.remaining ? snapshot : undefined
+        if (!frozen) snapshot?.retire()
+        if (ticket && candidate) {
+          const pins = Object.entries(scheduled.state.cycles).flatMap(([key, state]) =>
+            state.part && state.captured ? [JSON.stringify([key, state.captured.frame])] : [],
+          )
+          if (frozen) pins.push(frozen.cycle)
+          ticket.submitted(candidate, pins)
+        } else core.retention?.forget(identity)
+      }
+      if (onSubmitted) {
+        try {
+          onSubmitted(number)
+        } catch (error) {
+          // An observer must not turn an accepted submission into a retry.
+          frameWarnings.push(String(error))
+        }
+      }
 
       for (const [cycle, { completed }] of Object.entries(scheduled.state.cycles)) {
         const seen = viewsOf(cycle)
@@ -865,7 +992,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         }
       }
     }
-    return { stage, execute }
+    return { stage, execute, candidate }
   }
 
   async function capture(
@@ -981,6 +1108,9 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       if (disposed) return
       disposed = true
       serial++
+      instance?.core.retention?.forget(identity)
+      frozen?.retire()
+      frozen = undefined
       if (instance) retire(instance, true)
       instance = null
       probe = createSceneProbe()
@@ -995,6 +1125,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       })
     },
     forget() {
+      frozen = undefined
+      instance?.core.retention?.forget(identity)
       // Handles of a lost device are dead, so there is nothing to release.
       instance = null
       probe = createSceneProbe()

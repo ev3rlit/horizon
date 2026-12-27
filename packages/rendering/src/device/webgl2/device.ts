@@ -1,3 +1,4 @@
+import type { WebGL2Options } from './context'
 import type { Capabilities } from '../../ir/types'
 import type {
   Bound,
@@ -76,6 +77,7 @@ type Parts = Readonly<{
   /** Whether the device made the canvas and may take its context down. */
   owned: boolean
   debug: boolean
+  onTiming?: WebGL2Options['onTiming']
   extensions: Extensions
   capabilities: Capabilities
 }>
@@ -125,7 +127,7 @@ export class Backend implements WebGL2Device {
     this.gpu = gl
     this.capabilities = capabilities
     this.state = new State(gl, extensions)
-    this.timer = new Timer(gl, extensions.timer)
+    this.timer = new Timer(gl, extensions.timer, parts.onTiming)
     this.textures = new Textures(this, gl, this.state)
     this.buffers = new Buffers(this, gl, this.state)
     this.samplers = new Samplers(gl, extensions)
@@ -148,6 +150,7 @@ export class Backend implements WebGL2Device {
   private end(reason: string) {
     if (this.reason !== null) return
     this.reason = reason
+    this.timer.lost()
     this.session?.abandon()
     this.reader.abandon(this.gone())
     this.markLost(reason)

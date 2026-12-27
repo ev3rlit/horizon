@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { Timer } from '../src/device/webgl2/timer'
+import { createTimer } from '../src/device/webgpu/timer'
+import { measuredFrame } from '../src/device/shared/timing'
+import type { TimingObservation } from '../src/device/types'
+
+const extension = { TIME_ELAPSED_EXT: 1, GPU_DISJOINT_EXT: 2, QUERY_COUNTER_BITS_EXT: 3 }
+function queries(nanoseconds = 1000) {
+  const events: TimingObservation[] = []
+  const ready = new Set<number>()
+  let disjoint = false
+  let started = 0
+  const gl = {
+    QUERY_RESULT_AVAILABLE: 4,
+    createQuery: () => ++started,
+    beginQuery() {},
+    endQuery() {},
+    deleteQuery() {},
+    getQueryParameter: (id: number, key: number) => (key === 4 ? ready.has(id) : nanoseconds * id),
+    getParameter: () => disjoint,
+  } as unknown as WebGL2RenderingContext
+  const timer = new Timer(gl, extension, (o) => events.push(o))
+  return {
+    timer,
+    events,
+    ready,
+    started: () => started,
+    disjoint: () => {
+      disjoint = true
+    },
+    draw(frame: number) {
+      timer.begin(frame)
+      timer.pass('a', () => {})
+      timer.pass('b', () => {})
+      timer.end()
+    },
+  }
+}
+
+test('WebGL observation measures every submission whole and drains late queries by original id', async () => {
+  const { draw, started, timer, events, ready } = queries()
+  draw(31)
+  draw(32)
+  assert.equal(started(), 2)
+  ready.add(2)
+  timer.result(true)
+  ready.add(1)
+  timer.result(true)
+  await Promise.resolve()
+  assert.deepEqual(
+    events.map((o) => [o.frame, o.gpu]),
+    [
+      [32, 0.002],
+      [31, 0.001],
+    ],
+  )
+  assert.equal(timer.result(true)?.frame, 32)
+  assert.ok(events.every((o) => o.passes.every((p) => p.milliseconds === null)))
+})
+
+test('A WebGL elapsed counter beyond collection is diagnostic only and cannot be reused', async () => {
+  const { draw, timer, ready, events } = queries(1e12)
+  draw(41)
+  ready.add(1)
+  assert.equal(timer.result(true), null)
+  await Promise.resolve()
+  assert.equal(events.length, 1)
+  const [item] = events
+  assert.equal(item.frame, 41)
+  assert.equal(item.gpu, null)
+  assert.equal(item.missing, 'range')
+  assert.equal(item.elapsed?.nanoseconds, 1e12)
+  assert.equal(item.elapsed?.passCount, 2)
+  assert.ok(item.elapsed!.collectionMs >= 0 && item.elapsed!.collectionMs < 1e6)
+  assert.equal(timer.result(true), null)
+})
+
+test('Four pending WebGL queries are invalidated even if none are ready, the fifth stays saturated', async () => {
+  const { draw, disjoint, timer, events } = queries()
+  for (let i = 1; i <= 5; i++) draw(i)
+  // A capture-only encoder has no timed pass and must not create another sample.
+  timer.begin(6)
+  timer.end()
+  disjoint()
+  timer.result(true)
+  timer.dispose()
+  await Promise.resolve()
+  assert.deepEqual(
+    events.map((o) => [o.frame, o.missing]),
+    [
+      [5, 'saturated'],
+      [1, 'disjoint'],
+      [2, 'disjoint'],
+      [3, 'disjoint'],
+      [4, 'disjoint'],
+    ],
+  )
+})
+
+test('Missing or malformed intervals fail, empty draws are excluded and wall tolerance is inclusive', () => {
+  const frame = (stamps: bigint[]) => measuredFrame(1, ['a'], stamps, 10)
+  assert.equal(frame([1n]), null)
+  assert.equal(frame([0n, 10n]), null)
+  assert.equal(frame([10n, 9n]), null)
+  assert.equal(frame([1n, 10350001n])?.gpu, 10.35)
+  assert.equal(frame([1n, 10351001n]), null)
+  assert.equal(measuredFrame(1, ['a', 'b'], [1n, 4000001n, 2000001n, 6000001n], 10)?.gpu, 6)
+  assert.equal(measuredFrame(1, ['a', 'b'], [1n, 4000001n], 10, undefined, new Set([1]))?.gpu, 4)
+})
+
+test('WebGPU observations survive reverse map order, aborted maps, unsupported and lost devices', async () => {
+  const events: TimingObservation[] = []
+  const maps: PromiseWithResolvers<void>[] = []
+  const results = [
+    [1n, 1001n],
+    [1n, 2001n],
+    [0n, 0n],
+    [1n, 3000000000000n],
+  ]
+  const gpu = {
+    createBuffer: () => {
+      let index: number
+      return {
+        mapAsync: () => {
+          index = maps.push(Promise.withResolvers<void>()) - 1
+          return maps[index].promise
+        },
+        getMappedRange: () => new BigUint64Array(results[index]).buffer,
+        unmap() {},
+      }
+    },
+    createQuerySet: () => ({}),
+  } as unknown as GPUDevice
+  const opts = { buffers: 2, onTiming: (o: TimingObservation) => events.push(o) }
+  const timer = createTimer(gpu, true, opts)
+  function run(frame: number, source = timer) {
+    source.begin(frame)
+    source.pass('sky')
+    source.submitting()
+    return source.collect()
+  }
+  const a = run(31)
+  const b = run(32)
+  await run(33)
+  maps[1].resolve()
+  await b
+  maps[0].resolve()
+  await a
+  assert.equal(timer.latest?.frame, 32)
+  assert.equal(events.find((e) => e.frame === 32)?.originNs, '1')
+  for (const i of [2, 3, 4, 5]) {
+    const job = run(i + 32)
+    if (i === 5) timer.lost()
+    if (i >= 4) maps[i].reject(Error('map failed'))
+    else maps[i].resolve()
+    await job
+  }
+  await run(38, createTimer(gpu, false, opts))
+  await Promise.resolve()
+  assert.deepEqual(
+    events.map((o) => [o.frame, o.missing ?? o.gpu]),
+    [
+      [33, 'saturated'],
+      [32, 0.002],
+      [31, 0.001],
+      [34, 'incomplete'],
+      [35, 'range'],
+      [36, 'incomplete'],
+      [37, 'lost'],
+      [38, 'unsupported'],
+    ],
+  )
+})

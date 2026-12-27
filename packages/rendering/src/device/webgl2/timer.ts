@@ -1,4 +1,5 @@
-import type { FrameTiming } from '../types'
+import type { FrameTiming, TimingObservation } from '../types'
+import { observeTiming } from '../observe'
 import { measuredFrame, unmeasuredFrame } from '../shared/timing'
 import type { GL, TimerQuery } from './context'
 
@@ -48,19 +49,28 @@ export class Timer {
   private overlap = 0
   private lastWhole = false
 
+  private skipped: { frame: number; started: boolean } | undefined
+  private readonly notify: ReturnType<typeof observeTiming>
+
   constructor(
     private readonly gl: GL,
     private readonly query: TimerQuery | null,
-  ) {}
+    private readonly onTiming?: (observation: TimingObservation) => void,
+  ) {
+    this.notify = observeTiming(onTiming)
+  }
 
   /** Starts the measurement of one frame, which may reach the GPU in several parts. */
   begin(frame: number) {
     this.collect()
     this.cancel()
-    if (this.query && this.pending.length >= inFlight) return
+    if (this.query && this.pending.length >= inFlight) {
+      if (this.onTiming) this.skipped = { frame, started: false }
+      return
+    }
     // Queries cannot nest, so frames take turns until it is clear which kind is worth it.
     const settled = Math.abs(this.overlap) >= agreement
-    const whole = settled ? this.overlap > 0 : !this.lastWhole
+    const whole = !!this.onTiming || (settled ? this.overlap > 0 : !this.lastWhole)
     this.lastWhole = whole
     this.open = { frame, labels: [], queries: [], begun: performance.now(), whole }
   }
@@ -78,7 +88,10 @@ export class Timer {
 
   pass(label: string, run: () => void) {
     const { open } = this
-    if (!open) return run()
+    if (!open) {
+      if (this.skipped) this.skipped.started = true
+      return run()
+    }
     open.labels.push(label)
     if (!this.query) return run()
     if (!open.whole || !open.queries.length) this.start(open)
@@ -91,35 +104,60 @@ export class Timer {
 
   /** Forgets a frame that was never submitted. */
   cancel() {
+    this.skipped = undefined
     this.stop()
     if (this.open) this.idle.push(...this.open.queries)
     this.open = null
   }
 
   end() {
+    if (this.skipped !== undefined) {
+      if (this.skipped.started) this.notify.missing(this.skipped.frame, 'saturated')
+      this.skipped = undefined
+      return
+    }
     this.stop()
     const { open } = this
     this.open = null
     if (!open?.labels.length) return
     if (this.query) this.pending.push(open)
-    else this.publish(unmeasuredFrame(open.frame, open.labels))
+    else {
+      this.notify.missing(open.frame, 'unsupported')
+      this.publish(unmeasuredFrame(open.frame, open.labels))
+    }
+  }
+
+  private invalidate(reason: 'lost' | 'disjoint') {
+    for (const { frame, queries } of this.pending.splice(0)) {
+      this.notify.missing(frame, reason)
+      this.idle.push(...queries)
+    }
+  }
+
+  lost() {
+    this.invalidate('lost')
   }
 
   private collect() {
     const { gl, query, pending } = this
-    if (!query) return
+    if (!query || !pending.length) return
     const ready = (item: WebGLQuery) => gl.getQueryParameter(item, gl.QUERY_RESULT_AVAILABLE) as boolean
-    while (pending.length && pending[0]!.queries.every(ready)) {
-      // Reading the flag clears it, and it spoils everything that was still under way.
-      const disjoint = gl.getParameter(query.GPU_DISJOINT_EXT) as boolean
-      const done = disjoint ? pending.splice(0) : [pending.shift()!]
-      if (!disjoint)
-        for (const sample of done)
-          this.evaluate(
-            sample,
-            sample.queries.map((item) => gl.getQueryParameter(item, gl.QUERY_RESULT) as number),
-          )
-      for (const { queries } of done) this.idle.push(...queries)
+    // Reading the flag clears it, and it spoils even the queries that are not yet ready.
+    if (gl.getParameter(query.GPU_DISJOINT_EXT)) return this.invalidate('disjoint')
+    for (let i = 0; i < pending.length;) {
+      const sample = pending[i]!
+      if (!sample.queries.every(ready)) {
+        // Diagnostic pass queries need their preceding whole query for the overlap vote.
+        if (!this.onTiming) break
+        i++
+        continue
+      }
+      pending.splice(i, 1)
+      const lengths = sample.queries.map((item) => gl.getQueryParameter(item, gl.QUERY_RESULT) as number)
+      this.idle.push(...sample.queries)
+      if (lengths.some((length) => !Number.isSafeInteger(length) || length < 0))
+        this.notify.missing(sample.frame, 'incomplete')
+      else this.evaluate(sample, lengths)
     }
   }
 
@@ -127,11 +165,15 @@ export class Timer {
     const wall = performance.now() - begun
     if (whole) {
       this.whole = lengths[0]!
+      const elapsed = { nanoseconds: this.whole, collectionMs: wall, passCount: labels.length }
       const timing = measuredFrame(frame, labels.slice(0, 1), placePasses(lengths), wall)
-      if (!timing) return
+      if (!timing) return this.notify.missing(frame, 'range', elapsed)
       // Of several passes only the total is known, and no share of it can be made up.
       const known = labels.length === 1
-      return this.publish(known ? timing : { ...unmeasuredFrame(frame, labels), gpu: timing.gpu })
+      const result = known ? timing : { ...unmeasuredFrame(frame, labels), gpu: timing.gpu }
+      this.notify.measured(result, elapsed)
+      if (!this.onTiming || !this.latest || this.latest.frame <= frame) this.publish(result)
+      return
     }
     const settled = Math.abs(this.overlap) >= agreement
     const judged = settled ? Math.sign(this.overlap) : judgeOverlap(lengths, this.whole)
@@ -166,6 +208,7 @@ export class Timer {
   }
 
   dispose() {
+    this.lost()
     this.cancel()
     for (const item of [...this.pending.flatMap(({ queries }) => queries), ...this.idle])
       this.gl.deleteQuery(item)

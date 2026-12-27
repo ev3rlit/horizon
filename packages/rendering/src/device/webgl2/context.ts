@@ -1,3 +1,4 @@
+import type { TimingObservation } from '../types'
 import type { Capabilities, Capability, Format } from '../../ir/types'
 import { bufferTextureWidth } from '../../shader/view'
 import { formatInfo } from '../shared/formats'
@@ -16,6 +17,9 @@ export type WebGL2Options = Readonly<{
   debug?: boolean
   /** Measures passes when the browser can. On by default. */
   timing?: boolean
+  /** Reports whole submissions instead of alternating whole and per-pass queries.
+   * Poll `Device.timing()` to drain pending reports without submitting more work. */
+  onTiming?: (observation: TimingObservation) => void
   /** Extensions to treat as missing, to check how content behaves on weaker devices. */
   without?: readonly string[]
 }>

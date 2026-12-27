@@ -1,0 +1,35 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@everlight/articulation": ["../../packages/articulation/src/index.ts"],
+      "@everlight/contact": ["../../packages/contact/src/index.ts"],
+      "@everlight/pose": ["../../packages/pose/src/index.ts"],
+      "@everlight/skinning": ["../../packages/skinning/src/index.ts"],
+      "@everlight/trajectory": ["../../packages/trajectory/src/index.ts"],
+      "everlight-engine/animation": ["../../packages/engine/src/animation/index.ts"],
+      "everlight-engine/curves": ["../../packages/engine/src/curves/index.ts"],
+      "everlight-engine/geometry": ["../../packages/engine/src/geometry/index.ts"],
+      "everlight-engine/solver": ["../../packages/engine/src/solver/index.ts"],
+      "everlight-engine/spatial": ["../../packages/engine/src/spatial/index.ts"],
+      "everlight-engine/weights": ["../../packages/engine/src/weights/index.ts"],
+      "@everlight/rendering": ["../../packages/rendering/src/index.ts"],
+      "@everlight/rendering/device": ["../../packages/rendering/src/backend.ts"],
+      "@everlight/rendering/integration": ["../../packages/rendering/src/integration/index.ts"],
+      "@everlight/rendering/features": ["../../packages/rendering/src/features/index.ts"],
+      "@everlight/rendering/material": ["../../packages/rendering/src/features/material/index.ts"],
+      "@everlight/rendering/host": ["../../packages/rendering/src/host/index.ts"],
+      "@everlight/rendering/webgpu": ["../../packages/rendering/src/device/webgpu/index.ts"],
+      "@everlight/rendering/webgl2": ["../../packages/rendering/src/device/webgl2/index.ts"],
+      "everlight-engine/worlds": ["../../packages/engine/src/worlds/index.ts"],
+      "everlight-engine/composition": ["../../packages/engine/src/composition/index.ts"],
+      "everlight-engine/execution": ["../../packages/engine/src/execution/index.ts"],
+      "everlight-engine/result": ["../../packages/engine/src/result.ts"],
+      "everlight-engine/operation": ["../../packages/engine/src/operation/index.ts"],
+      "everlight-engine/field": ["../../packages/engine/src/field/index.ts"],
+      "everlight-engine/signals": ["../../packages/engine/src/signals/index.ts"],
+      "everlight-engine/units": ["../../packages/engine/src/units/index.ts"]
+    }
+  },
+  "include": ["execution/**/*.ts"]
+}

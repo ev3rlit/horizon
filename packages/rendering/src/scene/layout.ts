@@ -323,6 +323,10 @@ fn scene_rotate(instance: u32, v: vec3f) -> vec3f {
     dot(scene_instances[instance].rowZ, v)
   ));
 }
+fn scene_world_tangent(instance: u32, t: vec4f) -> vec4f {
+  let mirrored = (scene_instances[instance].flags & 4u) != 0u;
+  return vec4f(scene_rotate(instance, t.xyz), select(t.w, -t.w, mirrored));
+}
 /** Normals. The cofactor matrix keeps them perpendicular under uneven scale. */
 fn scene_normal(instance: u32, n: vec3f) -> vec3f {
   let x = scene_instances[instance].rowX;
@@ -451,6 +455,16 @@ export function sceneData(options: Readonly<{ textureSize?: number }> = {}): Fea
         resources,
         passes: [upload],
         modules: [directions, transforms, members, surfaces, lights],
+        slots: [
+          {
+            kind: 'slot',
+            id: 'scene.deform',
+            description:
+              'Current mesh position or last accepted camera-relative point. w is zero for a static mesh, negative for invalid history.',
+            signature: 'fn scene_deform(vertex: u32, p: vec4f, channel: u32) -> vec4f',
+            fallback: 'return p;',
+          },
+        ],
       },
     ],
   }

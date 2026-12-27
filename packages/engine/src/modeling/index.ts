@@ -15,3 +15,12 @@ export {
 } from './compile.js'
 export * from './mesh.js'
 export { jitteredGrid, type Area, type Site } from './placement.js'
+
+export {
+  modeling,
+  evaluateModel,
+  type EvaluatedModel,
+  type SurfaceSource,
+  type Ribbon,
+  type Sculpt,
+} from './surface.js'

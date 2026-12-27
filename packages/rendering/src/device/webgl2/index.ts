@@ -14,7 +14,14 @@ export type { WebGL2Device, WebGL2Statistics } from './device'
 export async function createWebGL2Device(options: WebGL2Options = {}): Promise<WebGL2Device> {
   const { canvas = createCanvas(), powerPreference = 'high-performance', debug = false } = options
   const gl = await openContext(canvas, powerPreference)
-  return new Backend({ gl, canvas, owned: !options.canvas, debug, ...probe(gl, options) })
+  return new Backend({
+    gl,
+    canvas,
+    owned: !options.canvas,
+    debug,
+    onTiming: options.onTiming,
+    ...probe(gl, options),
+  })
 }
 
 /** Opens a graphics device on WebGL 2 and returns the fault as data instead of throwing it. */

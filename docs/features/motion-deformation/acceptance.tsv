@@ -1,0 +1,629 @@
+B	candidate	entry	canonical	condition	tests (source + installed)	rejection or totality rationale	spec
+19	transform.identity	everlight-engine/spatial#transform.identity	everlight-engine/spatial#transform.identity	단위와 축을 보존	normal+boundary	The identity matrix is a fresh constant with no input.	tests/motion-acceptance/rig-spatial.ts#L33
+20	transform.translation	everlight-engine/spatial#transform.translation	everlight-engine/spatial#transform.translation	길이 단위 확인	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-spatial.ts#L39
+21	transform.rotation	everlight-engine/spatial#transform.rotation	everlight-engine/spatial#transform.rotation	단위 회전만	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-spatial.ts#L45
+22	transform.scale	everlight-engine/spatial#transform.scale	everlight-engine/spatial#transform.scale	0 성분은 역변환 불가로 표시	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-spatial.ts#L51
+23	transform.trs	everlight-engine/spatial#transform.trs	everlight-engine/spatial#transform.trs	열벡터 T·R·S	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-spatial.ts#L57
+24	transform.compose	everlight-engine/spatial#transform.compose	everlight-engine/spatial#transform.compose	오른쪽부터 적용	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-spatial.ts#L63
+25	transform.inverse	everlight-engine/spatial#transform.inverse	everlight-engine/spatial#transform.inverse	특이 판정 후 역산	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/rig-spatial.ts#L69
+26	transform.relative	everlight-engine/spatial#transform.relative	everlight-engine/spatial#transform.toLocal	inverse(parent)·child	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/rig-spatial.ts#L75
+27	transform.interpolate	everlight-engine/spatial#transform.interpolate	everlight-engine/spatial#transform.interpolate	회전 최단호, 전단은 거절	normal+boundary+rejection	spatial.shear	tests/motion-acceptance/rig-spatial.ts#L81
+28	transform.decompose	everlight-engine/spatial#transform.decompose	everlight-engine/spatial#transform.decompose	전단 잔차와 반사 축 보고	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/rig-spatial.ts#L87
+29	transform.applyPoint	everlight-engine/spatial#transform.applyPoint	everlight-engine/spatial#transform.applyPoint	w=1로 이동 포함	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-spatial.ts#L93
+30	transform.applyVector	everlight-engine/spatial#transform.applyVector	everlight-engine/spatial#transform.applyVector	w=0으로 이동 제외	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-spatial.ts#L99
+31	transform.applyNormal	everlight-engine/spatial#transform.applyNormal	everlight-engine/spatial#transform.applyNormal	역전치 후 정규화	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/rig-spatial.ts#L105
+32	transform.toLocal	everlight-engine/spatial#transform.toLocal	everlight-engine/spatial#transform.toLocal	relative와 동일	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/rig-spatial.ts#L116
+33	transform.toGlobal	everlight-engine/spatial#transform.toGlobal	everlight-engine/spatial#transform.compose	compose로 전개	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-spatial.ts#L122
+34	transform.changeBasis	everlight-engine/spatial#transform.changeBasis	everlight-engine/spatial#transform.changeBasis	입출력 축을 각각 변환	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/rig-spatial.ts#L128
+35	transform.reflect	everlight-engine/spatial#transform.reflect	everlight-engine/spatial#transform.reflect	단위 법선과 평면 오프셋 사용	normal+boundary+rejection	spatial.zeroAxis	tests/motion-acceptance/rig-spatial.ts#L134
+36	transform.lookAt	everlight-engine/spatial#transform.lookAt	everlight-engine/spatial#transform.lookAt	시선 0 또는 평행 up 진단	normal+boundary+rejection	spatial.lookAt	tests/motion-acceptance/rig-spatial.ts#L140
+37	transform.align	everlight-engine/spatial#transform.align	everlight-engine/spatial#transform.align	반대 방향은 축 선택 필수	normal+boundary+rejection	spatial.antipodal	tests/motion-acceptance/rig-spatial.ts#L146
+38	transform.extractTwist	everlight-engine/spatial#transform.extractTwist	everlight-engine/spatial#transform.extractTwist	quat.swingTwist의 twist	normal+boundary+rejection	spatial.nonRigid	tests/motion-acceptance/rig-spatial.ts#L152
+46	quat.identity	everlight-engine/spatial#quat.identity	everlight-engine/spatial#quat.identity	XYZW=(0,0,0,1)	normal+boundary	The XYZW identity has no caller-supplied data.	tests/motion-acceptance/rig-spatial.ts#L158
+47	quat.fromEuler	everlight-engine/spatial#quat.fromEuler	everlight-engine/spatial#quat.fromEuler	내재·외재와 rad 명시	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-spatial.ts#L164
+48	quat.fromAxisAngle	everlight-engine/spatial#quat.fromAxisAngle	everlight-engine/spatial#quat.fromAxisAngle	영축 거절	normal+boundary+rejection	spatial.zeroAxis	tests/motion-acceptance/rig-spatial.ts#L170
+49	quat.fromMatrix	everlight-engine/spatial#quat.fromMatrix	everlight-engine/spatial#quat.fromMatrix	정규 직교와 양의 행렬식 요구	normal+boundary+rejection	spatial.nonRigid	tests/motion-acceptance/rig-spatial.ts#L176
+50	quat.fromTo	everlight-engine/spatial#quat.fromTo	everlight-engine/spatial#quat.fromTo	대척 방향에서 pole 사용	normal+boundary+rejection	spatial.antipodal	tests/motion-acceptance/rig-spatial.ts#L182
+51	quat.multiply	everlight-engine/spatial#quat.multiply	everlight-engine/spatial#quat.multiply	q1 먼저 적용	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-spatial.ts#L188
+52	quat.inverse	everlight-engine/spatial#quat.inverse	everlight-engine/spatial#quat.inverse	켤레 회전	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-spatial.ts#L194
+53	quat.normalize	everlight-engine/spatial#quat.normalize	everlight-engine/spatial#quat.normalize	영 길이 거절	normal+boundary+rejection	spatial.zeroQuaternion	tests/motion-acceptance/rig-spatial.ts#L200
+54	quat.dot	everlight-engine/spatial#quat.dot	everlight-engine/spatial#quat.dot	부호를 유지한 내적	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-spatial.ts#L206
+55	quat.angle	everlight-engine/spatial#quat.angle	everlight-engine/spatial#quat.angle	절대 내적으로 최소각	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-spatial.ts#L212
+56	quat.slerp	everlight-engine/spatial#quat.slerp	everlight-engine/spatial#quat.slerp	최단호와 180° 동률 규칙	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-spatial.ts#L218
+57	quat.nlerp	everlight-engine/spatial#quat.nlerp	everlight-engine/spatial#quat.nlerp	부호 정렬 후 선형 혼합	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-spatial.ts#L224
+58	quat.squad	everlight-engine/spatial#quat.squad	everlight-engine/spatial#quat.squad	제어 회전과 두 구면 보간	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-spatial.ts#L230
+59	quat.swingTwist	everlight-engine/spatial#quat.swingTwist	everlight-engine/spatial#quat.swingTwist	분해 불능이면 기준 twist 요구	normal+boundary+rejection	spatial.zeroQuaternion	tests/motion-acceptance/rig-spatial.ts#L236
+60	quat.log	everlight-engine/spatial#quat.log	everlight-engine/spatial#quat.log	주값 반각 벡터, 항등은 0	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-spatial.ts#L242
+61	quat.exp	everlight-engine/spatial#quat.exp	everlight-engine/spatial#quat.exp	반각 벡터의 역변환	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-spatial.ts#L248
+62	quat.average	everlight-engine/spatial#quat.average	everlight-engine/spatial#quat.average	기준 반구 정렬과 평균 잔차	normal+boundary+rejection	spatial.weights	tests/motion-acceptance/rig-spatial.ts#L254
+63	quat.rotateVector	everlight-engine/spatial#quat.rotateVector	everlight-engine/spatial#quat.rotateVector	길이 보존	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-spatial.ts#L260
+79	skeleton.define	@everlight/articulation#skeleton.define	@everlight/articulation#skeleton.define	skeleton으로 조립	normal+boundary+rejection	animation.duplicate	tests/motion-acceptance/rig-pose.ts#L45
+80	skeleton.joint	@everlight/articulation#skeleton.joint	@everlight/articulation#skeleton.joint	joint로 선언	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-pose.ts#L51
+81	skeleton.chain	@everlight/articulation#skeleton.chain	@everlight/articulation#skeleton.chain	n개 고유 키와 끝 역할	normal+boundary+rejection	animation.chain	tests/motion-acceptance/rig-pose.ts#L57
+82	skeleton.branch	@everlight/articulation#skeleton.branch	@everlight/articulation#skeleton.branch	연결점 1개 요구	normal+boundary+rejection	animation.attachment	tests/motion-acceptance/rig-pose.ts#L63
+83	skeleton.attach	@everlight/articulation#skeleton.attach	@everlight/articulation#skeleton.attach	범위별 키 재지정과 축 정렬	normal+boundary+rejection	animation.duplicate	tests/motion-acceptance/rig-pose.ts#L69
+84	skeleton.detach	@everlight/articulation#skeleton.detach	@everlight/articulation#skeleton.detach	분리한 루트의 공간 기록	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L76
+85	skeleton.merge	@everlight/articulation#skeleton.merge	@everlight/articulation#skeleton.merge	skeleton의 부모 후행 선언 허용	normal+boundary+rejection	animation.duplicate	tests/motion-acceptance/rig-pose.ts#L82
+86	skeleton.extract	@everlight/articulation#skeleton.extract	@everlight/articulation#skeleton.extract	필요한 조상 포함 정책	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L88
+87	skeleton.insert	@everlight/articulation#skeleton.insert	@everlight/articulation#skeleton.insert	분할 전후 기준 위치 검사	normal+boundary+rejection	animation.edge	tests/motion-acceptance/rig-pose.ts#L94
+88	skeleton.remove	@everlight/articulation#skeleton.remove	@everlight/articulation#skeleton.remove	자손·가중치 고아 거절	normal+boundary+rejection	animation.orphan	tests/motion-acceptance/rig-pose.ts#L104
+89	skeleton.reparent	@everlight/articulation#skeleton.reparent	@everlight/articulation#skeleton.reparent	순환과 전단 거절	normal+boundary+rejection	animation.cycle	tests/motion-acceptance/rig-pose.ts#L110
+90	skeleton.rename	@everlight/articulation#skeleton.rename	@everlight/articulation#skeleton.rename	표시명 변경은 키 보존	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L116
+91	skeleton.mirror	@everlight/articulation#skeleton.mirror	@everlight/articulation#skeleton.mirror	좌우 역할·회전축도 반사	normal+boundary+rejection	animation.symmetry	tests/motion-acceptance/rig-pose.ts#L122
+92	skeleton.orient	@everlight/articulation#skeleton.orient	@everlight/articulation#skeleton.orient	기준 축 판 갱신	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-pose.ts#L128
+93	skeleton.resample	@everlight/articulation#skeleton.resample	@everlight/articulation#skeleton.resample	호 길이와 부모 기여도 보존	normal+boundary+rejection	animation.resample	tests/motion-acceptance/rig-pose.ts#L134
+94	skeleton.scale	@everlight/articulation#skeleton.scale	@everlight/articulation#skeleton.scale	길이와 소켓 오프셋 동시 갱신	normal+boundary+rejection	animation.scale	tests/motion-acceptance/rig-pose.ts#L140
+95	skeleton.rest	@everlight/articulation#skeleton.rest	@everlight/articulation#skeleton.rest	기준 판 갱신 후 바인딩 재검사	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L146
+96	skeleton.role	@everlight/articulation#skeleton.role	@everlight/articulation#skeleton.role	역할 다중성 명시	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L152
+97	skeleton.socket	@everlight/articulation#skeleton.socket	@everlight/articulation#skeleton.socket	소켓과 부모 관절 분리	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L158
+98	skeleton.virtualJoint	@everlight/articulation#skeleton.virtualJoint	@everlight/articulation#skeleton.virtualJoint	계산 순환 금지, 기본 영향 없음	normal+boundary+rejection	animation.duplicate	tests/motion-acceptance/rig-pose.ts#L165
+99	skeleton.validate	@everlight/articulation#skeleton.validate	@everlight/articulation#skeleton.validate	compileSkeleton 및 확장 키 검증	normal+boundary+rejection	animation.revision	tests/motion-acceptance/rig-pose.ts#L174
+122	joint.select	@everlight/articulation#joint.select	@everlight/articulation#joint.select	관절 표와 collection.filter	normal+boundary	Valid skeletons always yield a selection, including the empty selection.	tests/motion-acceptance/rig-pose.ts#L186
+123	joint.byName	@everlight/articulation#joint.byName	@everlight/articulation#joint.byName	중복 이름 전부 반환	normal+boundary	Valid skeletons always yield a selection, including the empty selection.	tests/motion-acceptance/rig-pose.ts#L200
+124	joint.byRole	@everlight/articulation#joint.byRole	@everlight/articulation#joint.byRole	필수 단수는 별도 검사	normal+boundary	Valid skeletons always yield a selection, including the empty selection.	tests/motion-acceptance/rig-pose.ts#L206
+125	joint.byTag	@everlight/articulation#joint.byTag	@everlight/articulation#joint.byTag	등록한 태그만	normal+boundary	Valid skeletons always yield a selection, including the empty selection.	tests/motion-acceptance/rig-pose.ts#L212
+126	joint.parent	@everlight/articulation#joint.parent	@everlight/articulation#joint.parent	루트이면 없음	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L218
+127	joint.children	@everlight/articulation#joint.children	@everlight/articulation#joint.children	직접 자식만	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L224
+128	joint.ancestors	@everlight/articulation#joint.ancestors	@everlight/articulation#joint.ancestors	직계 부모부터 루트까지	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L230
+129	joint.descendants	@everlight/articulation#joint.descendants	@everlight/articulation#joint.descendants	자기 제외 하위 트리	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L236
+130	joint.path	@everlight/articulation#joint.path	@everlight/articulation#joint.path	공통 조상 없는 경우 실패	normal+boundary+rejection	animation.disconnected	tests/motion-acceptance/rig-pose.ts#L242
+131	joint.root	@everlight/articulation#joint.root	@everlight/articulation#joint.root	지정한 가지의 루트	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L248
+132	joint.leaves	@everlight/articulation#joint.leaves	@everlight/articulation#joint.leaves	자식이 없는 키	normal+boundary	Valid skeletons always yield a selection, including the empty selection.	tests/motion-acceptance/rig-pose.ts#L254
+133	joint.chain	@everlight/articulation#joint.chain	@everlight/articulation#joint.chain	조상에서 자손 방향만	normal+boundary+rejection	animation.chain	tests/motion-acceptance/rig-pose.ts#L260
+134	joint.depth	@everlight/articulation#joint.depth	@everlight/articulation#joint.depth	루트 0	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L266
+135	joint.nearest	@everlight/articulation#joint.nearest	@everlight/articulation#joint.nearest	같은 공간 거리와 키 동률 규칙	normal+boundary+rejection	animation.metric	tests/motion-acceptance/rig-pose.ts#L273
+136	joint.distance	@everlight/articulation#joint.distance	@everlight/articulation#joint.distance	직선 또는 사슬 길이 구분	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L279
+137	joint.symmetry	@everlight/articulation#joint.symmetry	@everlight/articulation#joint.symmetry	대칭 두 번이면 원래 키	normal+boundary+rejection	animation.symmetry	tests/motion-acceptance/rig-pose.ts#L285
+149	pose.rest	@everlight/pose#pose.rest	@everlight/pose#pose.rest	영 구동과 선언한 기준 TRS 구분	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L312
+150	pose.identity	@everlight/pose#pose.identity	@everlight/pose#pose.identity	모든 행 이동 0·회전 항등·배율 1	normal+boundary	All linked skeleton keys admit an identity transform regardless of rest length.	tests/motion-acceptance/rig-pose.ts#L318
+151	pose.fromTransforms	@everlight/pose#pose.fromTransforms	@everlight/pose#pose.fromTransforms	한 키 한 행 검사	normal+boundary+rejection	animation.jointCount	tests/motion-acceptance/rig-pose.ts#L324
+152	pose.sample	@everlight/pose#pose.sample	@everlight/pose#pose.sample	누락 성분 비트 유지	normal+boundary+rejection	animation.time	tests/motion-acceptance/rig-pose.ts#L330
+153	pose.drive	@everlight/pose#pose.drive	@everlight/pose#pose.drive	기존 Pose<C>와 외부 포트 연결	normal+boundary+rejection	animation.missingInput	tests/motion-acceptance/rig-pose.ts#L336
+154	pose.get	@everlight/pose#pose.get	@everlight/pose#pose.get	부모 기준으로 읽기	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L342
+155	pose.set	@everlight/pose#pose.set	@everlight/pose#pose.set	자손의 누적값 무효화	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L348
+156	pose.patch	@everlight/pose#pose.patch	@everlight/pose#pose.fill	fill과 같은 성분 규칙	normal+boundary+rejection	animation.skeletonMismatch	tests/motion-acceptance/rig-pose.ts#L354
+157	pose.fill	@everlight/pose#pose.fill	@everlight/pose#pose.fill	누락만 L에서 복사	normal+boundary+rejection	animation.skeletonMismatch	tests/motion-acceptance/rig-pose.ts#L360
+158	pose.extract	@everlight/pose#pose.extract	@everlight/pose#pose.mask	선택한 성분만 포함	normal+boundary+rejection	animation.weight	tests/motion-acceptance/rig-pose.ts#L370
+159	pose.mix	@everlight/pose#pose.mix	@everlight/pose#pose.mix	layer로 전개	normal+boundary+rejection	animation.skeletonMismatch	tests/motion-acceptance/rig-pose.ts#L376
+160	pose.blend	@everlight/pose#pose.blend	@everlight/pose#pose.blend	양수 합·회전 기준·동률 고정	normal+boundary+rejection	animation.weights	tests/motion-acceptance/rig-pose.ts#L382
+161	pose.layer	@everlight/pose#pose.layer	@everlight/pose#pose.layer	존재하는 성분만 혼합	normal+boundary+rejection	animation.weight	tests/motion-acceptance/rig-pose.ts#L388
+162	pose.delta	@everlight/pose#pose.delta	@everlight/pose#pose.delta	기준 키와 양의 배율비	normal+boundary+rejection	animation.skeletonMismatch	tests/motion-acceptance/rig-pose.ts#L395
+163	pose.add	@everlight/pose#pose.add	@everlight/pose#pose.add	오른쪽 회전 곱	normal+boundary+rejection	animation.weight	tests/motion-acceptance/rig-pose.ts#L401
+164	pose.subtract	@everlight/pose#pose.subtract	@everlight/pose#pose.subtract	역회전·역비로 전체 변화 제거	normal+boundary+rejection	animation.skeletonMismatch	tests/motion-acceptance/rig-pose.ts#L407
+165	pose.scaleDelta	@everlight/pose#pose.scaleDelta	@everlight/pose#pose.scaleDelta	회전 항등에서 보간	normal+boundary+rejection	animation.weight	tests/motion-acceptance/rig-pose.ts#L413
+166	pose.mask	@everlight/pose#pose.mask	@everlight/pose#pose.mask	extract와 동일, 0은 누락	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L419
+167	pose.mirror	@everlight/pose#pose.mirror	@everlight/pose#pose.mirror	기준축과 로컬 프레임 복원	normal+boundary+rejection	animation.symmetry	tests/motion-acceptance/rig-pose.ts#L425
+168	pose.forward	@everlight/pose#pose.forward	@everlight/pose#pose.forward	부모 우선 누적 아핀	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L431
+169	pose.toLocal	@everlight/pose#pose.toLocal	@everlight/pose#pose.toLocal	전단·특이 부모 실패	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/rig-pose.ts#L437
+170	pose.at	@everlight/pose#pose.at	@everlight/pose#pose.at	키와 골격 판 대조	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L443
+171	pose.distance	@everlight/pose#pose.distance	@everlight/pose#pose.distance	관절별 단위 정규화	normal+boundary+rejection	animation.metric	tests/motion-acceptance/rig-pose.ts#L449
+172	pose.velocity	@everlight/pose#pose.velocity	@everlight/pose#pose.velocity	각속도는 상대 회전 로그의 두 배	normal+boundary+rejection	animation.dt	tests/motion-acceptance/rig-pose.ts#L455
+173	pose.predict	@everlight/pose#pose.predict	@everlight/pose#pose.predict	외삽 한도 필수	normal+boundary+rejection	animation.horizon	tests/motion-acceptance/rig-pose.ts#L461
+174	pose.normalize	@everlight/pose#pose.normalize	@everlight/pose#pose.normalize	단위 회전 복구 범위 기록	normal+boundary+rejection	spatial.zeroQuaternion	tests/motion-acceptance/rig-pose.ts#L467
+175	pose.validate	@everlight/pose#pose.validate	@everlight/pose#pose.validate	누락·중복·비유한 값 검사	normal+boundary+rejection	animation.skeletonMismatch	tests/motion-acceptance/rig-pose.ts#L480
+193	weight.constant	everlight-engine/weights#weight.constant	everlight-engine/weights#weight.constant	단위 구간과 키 판	normal+boundary+rejection	weight.range	tests/motion-acceptance/shape-weights.ts#L34
+194	weight.fromAttribute	everlight-engine/weights#weight.fromAttribute	everlight-engine/weights#weight.fromAttribute	정의역이 다르면 매핑 요구	normal+boundary+rejection	weight.domain	tests/motion-acceptance/shape-weights.ts#L40
+195	weight.fromDistance	everlight-engine/weights#weight.fromDistance	everlight-engine/weights#weight.fromDistance	거리 단위와 반경 검사	normal+boundary+rejection	weight.radius	tests/motion-acceptance/shape-weights.ts#L46
+196	weight.fromField	everlight-engine/weights#weight.fromField	everlight-engine/weights#weight.fromField	위치와 표본 시점 고정	normal+boundary+rejection	weight.finite	tests/motion-acceptance/shape-weights.ts#L52
+197	weight.normalize	everlight-engine/weights#weight.normalize	everlight-engine/weights#weight.normalize	고정 몫 보존, 남은 합 0 검사	normal+boundary+rejection	weight.sum	tests/motion-acceptance/shape-weights.ts#L58
+198	weight.clamp	everlight-engine/weights#weight.clamp	everlight-engine/weights#weight.clamp	직접 지정한 범위만 절단	normal+boundary+rejection	weight.range	tests/motion-acceptance/shape-weights.ts#L64
+199	weight.smooth	everlight-engine/weights#weight.smooth	everlight-engine/weights#weight.smooth	동기식 이웃 갱신과 경계 고정	normal+boundary+rejection	weight.passes	tests/motion-acceptance/shape-weights.ts#L70
+200	weight.threshold	everlight-engine/weights#weight.threshold	everlight-engine/weights#weight.threshold	하한 포함	normal+boundary+rejection	weight.range	tests/motion-acceptance/shape-weights.ts#L76
+201	weight.prune	everlight-engine/weights#weight.prune	everlight-engine/weights#weight.prune	허용 범위 재검사	normal+boundary+rejection	weight.range	tests/motion-acceptance/shape-weights.ts#L82
+202	weight.remap	everlight-engine/weights#weight.remap	everlight-engine/weights#weight.remap	동률 키순, 원본 보존	normal+boundary+rejection	weight.count	tests/motion-acceptance/shape-weights.ts#L88
+203	weight.transfer	everlight-engine/weights#weight.transfer	everlight-engine/weights#weight.transfer	부모 계수 합 1	normal+boundary+rejection	geometry.missing	tests/motion-acceptance/shape-weights.ts#L94
+204	mask.fromSelection	everlight-engine/weights#mask.fromSelection	everlight-engine/weights#mask.fromSelection	선택 1, 나머지 0	normal+boundary+rejection	weight.domain	tests/motion-acceptance/shape-weights.ts#L100
+205	mask.fromHierarchy	everlight-engine/weights#mask.fromHierarchy	everlight-engine/weights#mask.fromHierarchy	자기 포함 하위 트리	normal+boundary+rejection	weight.domain	tests/motion-acceptance/shape-weights.ts#L106
+206	mask.invert	everlight-engine/weights#mask.invert	everlight-engine/weights#mask.invert	전체 집합에서 1−w	normal+boundary+rejection	weight.domain	tests/motion-acceptance/shape-weights.ts#L112
+207	mask.feather	everlight-engine/weights#mask.feather	everlight-engine/weights#mask.feather	경계에서 감쇠	normal+boundary+rejection	weight.passes	tests/motion-acceptance/shape-weights.ts#L118
+208	mask.combine	everlight-engine/weights#mask.combine	everlight-engine/weights#mask.combine	max·min·선택 차집합	normal+boundary+rejection	weight.domain	tests/motion-acceptance/shape-weights.ts#L124
+226	rig.define	@everlight/rigging#rig.define	@everlight/rigging#rig.define	제어 키 공간과 출력 선언	normal+boundary+rejection	rig.duplicate	tests/motion-acceptance/rig-controls.ts#L58
+227	rig.control	@everlight/rigging#rig.control	@everlight/rigging#rig.control	입력 핸들과 관절 구분	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/rig-controls.ts#L64
+228	rig.parameter	@everlight/rigging#rig.parameter	@everlight/rigging#rig.parameter	기본값 범위 검사	normal+boundary+rejection	rig.parameter	tests/motion-acceptance/rig-controls.ts#L70
+229	rig.channel	@everlight/rigging#rig.channel	@everlight/rigging#rig.channel	공급자 1개	normal+boundary+rejection	rig.clock	tests/motion-acceptance/rig-controls.ts#L76
+230	rig.bind	@everlight/rigging#rig.bind	@everlight/rigging#rig.bind	쓰기 충돌 검사	normal+boundary+rejection	rig.duplicateOwner	tests/motion-acceptance/rig-controls.ts#L82
+231	rig.drive	@everlight/rigging#rig.drive	@everlight/rigging#rig.drive	단위·시계·공개 포트	normal+boundary+rejection	rig.input	tests/motion-acceptance/rig-controls.ts#L88
+232	rig.map	@everlight/rigging#rig.map	@everlight/rigging#rig.map	시간 대신 제어값 축 사용	normal+boundary+rejection	rig.unit	tests/motion-acceptance/rig-controls.ts#L94
+233	rig.space	@everlight/rigging#rig.space	@everlight/rigging#rig.space	공간 의존성 등록	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-controls.ts#L100
+234	rig.switchSpace	@everlight/rigging#rig.switchSpace	@everlight/rigging#rig.switchSpace	전환 직전 월드값 보존	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/rig-controls.ts#L106
+235	rig.group	@everlight/rigging#rig.group	@everlight/rigging#rig.group	그룹 참조는 멤버로 전개	normal+boundary+rejection	rig.control	tests/motion-acceptance/rig-controls.ts#L112
+236	rig.mirror	@everlight/rigging#rig.mirror	@everlight/rigging#rig.mirror	관절과 제어 키 함께 대칭	normal+boundary+rejection	animation.symmetry	tests/motion-acceptance/rig-controls.ts#L118
+237	rig.expose	@everlight/rigging#rig.expose	@everlight/rigging#rig.expose	비공개 경로 차단	normal+boundary+rejection	rig.port	tests/motion-acceptance/rig-controls.ts#L128
+238	rig.compose	@everlight/rigging#rig.compose	@everlight/rigging#rig.compose	범위 분리 후 관계 병합	normal+boundary+rejection	animation.skeletonMismatch	tests/motion-acceptance/rig-controls.ts#L134
+239	rig.evaluate	@everlight/rigging#rig.evaluate	@everlight/rigging#rig.evaluate	제약 목록과 기준 자세를 분리	normal+boundary+rejection	animation.skeletonMismatch	tests/motion-acceptance/rig-controls.ts#L140
+240	rig.bake	@everlight/rigging#rig.bake	@everlight/rigging#rig.bake	새 자산에 해를 기록	normal+boundary+rejection	rig.bakeRange	tests/motion-acceptance/rig-controls.ts#L146
+241	rig.validate	@everlight/rigging#rig.validate	@everlight/rigging#rig.validate	미등록 제어와 순환 진단	normal+boundary+rejection	rig.port	tests/motion-acceptance/rig-controls.ts#L152
+247	rig.footRoll	@everlight/rigging#rig.footRoll	@everlight/rigging#rig.footRoll	뒤꿈치→발볼→발끝	normal+boundary+rejection	rig.pivots	tests/motion-acceptance/rig-controls.ts#L158
+248	rig.fingerCurl	@everlight/rigging#rig.fingerCurl	@everlight/rigging#rig.fingerCurl	마디별 제한각	normal+boundary+rejection	rig.duplicateOwner	tests/motion-acceptance/rig-controls.ts#L168
+249	rig.spineBend	@everlight/rigging#rig.spineBend	@everlight/rigging#rig.spineBend	호 길이 가중 분산	normal+boundary+rejection	rig.twist	tests/motion-acceptance/rig-controls.ts#L178
+250	rig.twistDistribution	@everlight/rigging#rig.twistDistribution	@everlight/rigging#rig.twistDistribution	총 비틀림과 부호 보존	normal+boundary+rejection	rig.twist	tests/motion-acceptance/rig-controls.ts#L184
+251	rig.stretchLimb	@everlight/rigging#rig.stretchLimb	@everlight/rigging#rig.stretchLimb	길이 갱신 뒤 IK 재검사	normal+boundary+rejection	rig.chain	tests/motion-acceptance/rig-controls.ts#L201
+252	rig.ikFkBlend	@everlight/rigging#rig.ikFkBlend	@everlight/rigging#rig.ikFkBlend	혼합 뒤 필수 접촉 재검사	normal+boundary+rejection	animation.staleContact	tests/motion-acceptance/rig-controls.ts#L207
+253	rig.lookAt	@everlight/rigging#rig.lookAt	@everlight/rigging#rig.lookAt	aim 제약을 추가	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-controls.ts#L217
+254	rig.footPlant	@everlight/rigging#rig.footPlant	@everlight/rigging#rig.footPlant	접촉 잠금과 위치·방향 제약	normal+boundary+rejection	rig.rules	tests/motion-acceptance/rig-controls.ts#L223
+255	rig.corrective	@everlight/rigging#rig.corrective	@everlight/rigging#rig.corrective	자세 특징을 보정 계수로	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/rig-controls.ts#L229
+265	constraint.position	everlight-engine/constraints#constraint.position	everlight-engine/constraints#constraint.position	위치 오차 m	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-controls.ts#L257
+266	constraint.rotation	everlight-engine/constraints#constraint.rotation	everlight-engine/constraints#constraint.rotation	최단 회전각 rad	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-controls.ts#L263
+267	constraint.transform	everlight-engine/constraints#constraint.transform	everlight-engine/constraints#constraint.transform	위치·회전 허용치 분리	normal+boundary+rejection	spatial.nonRigid	tests/motion-acceptance/rig-controls.ts#L269
+268	constraint.distance	everlight-engine/constraints#constraint.distance	everlight-engine/constraints#constraint.distance	거리 차 m	normal+boundary+rejection	constraint.length	tests/motion-acceptance/rig-controls.ts#L275
+269	constraint.angle	everlight-engine/constraints#constraint.angle	everlight-engine/constraints#constraint.angle	지정 축의 각도 rad	normal+boundary+rejection	constraint.target	tests/motion-acceptance/rig-controls.ts#L281
+270	constraint.axis	everlight-engine/constraints#constraint.axis	everlight-engine/constraints#constraint.axis	자유축 이외 성분 제거	normal+boundary+rejection	constraint.direction	tests/motion-acceptance/rig-controls.ts#L287
+271	constraint.plane	everlight-engine/constraints#constraint.plane	everlight-engine/constraints#constraint.plane	부호 거리와 허용 측	normal+boundary+rejection	constraint.plane	tests/motion-acceptance/rig-controls.ts#L293
+272	constraint.aim	everlight-engine/constraints#constraint.aim	everlight-engine/constraints#constraint.aim	일치 목표의 영 방향 검사	normal+boundary+rejection	constraint.aim	tests/motion-acceptance/rig-controls.ts#L299
+273	constraint.parent	everlight-engine/constraints#constraint.parent	everlight-engine/constraints#constraint.parent	추종과 계층 편집 구분	normal+boundary+rejection	spatial.nonRigid	tests/motion-acceptance/rig-controls.ts#L305
+274	constraint.limit	everlight-engine/constraints#constraint.limit	everlight-engine/constraints#constraint.limit	범위 밖 위반량만	normal+boundary+rejection	constraint.bounds	tests/motion-acceptance/rig-controls.ts#L311
+275	constraint.hinge	everlight-engine/constraints#constraint.hinge	everlight-engine/constraints#constraint.hinge	한 회전 자유도 유지	normal+boundary+rejection	constraint.direction	tests/motion-acceptance/rig-controls.ts#L317
+276	constraint.ballSocket	everlight-engine/constraints#constraint.ballSocket	everlight-engine/constraints#constraint.ballSocket	앵커 일치와 원뿔각	normal+boundary+rejection	constraint.bounds	tests/motion-acceptance/rig-controls.ts#L323
+277	constraint.pole	everlight-engine/constraints#constraint.pole	everlight-engine/constraints#constraint.pole	굽힘 평면을 선택	normal+boundary+rejection	constraint.direction	tests/motion-acceptance/rig-controls.ts#L329
+278	constraint.path	everlight-engine/constraints#constraint.path	everlight-engine/constraints#constraint.path	경로 매개변수 고정 여부	normal+boundary+rejection	constraint.path	tests/motion-acceptance/rig-controls.ts#L335
+279	constraint.surface	everlight-engine/constraints#constraint.surface	everlight-engine/constraints#constraint.surface	표면 판·원점과 여유	normal+boundary+rejection	constraint.plane	tests/motion-acceptance/rig-controls.ts#L341
+280	constraint.collision	everlight-engine/constraints#constraint.collision	everlight-engine/constraints#constraint.collision	한쪽 부등식과 쌍 키	normal+boundary+rejection	constraint.range	tests/motion-acceptance/rig-controls.ts#L347
+281	constraint.balance	everlight-engine/constraints#constraint.balance	everlight-engine/constraints#constraint.balance	지지 영역 안쪽 거리	normal+boundary+rejection	constraint.support	tests/motion-acceptance/rig-controls.ts#L353
+282	constraint.symmetry	everlight-engine/constraints#constraint.symmetry	everlight-engine/constraints#constraint.symmetry	반사된 지점과 축	normal+boundary+rejection	spatial.zeroAxis	tests/motion-acceptance/rig-controls.ts#L359
+283	constraint.volume	everlight-engine/constraints#constraint.volume	everlight-engine/constraints#constraint.volume	부호 있는 부피 차 m³	normal+boundary+rejection	constraint.target	tests/motion-acceptance/rig-controls.ts#L365
+284	constraint.stretch	everlight-engine/constraints#constraint.stretch	everlight-engine/constraints#constraint.stretch	정지 길이로 정규화	normal+boundary+rejection	constraint.length	tests/motion-acceptance/rig-controls.ts#L371
+285	constraint.bend	everlight-engine/constraints#constraint.bend	everlight-engine/constraints#constraint.bend	공유 변의 이면각	normal+boundary+rejection	constraint.direction	tests/motion-acceptance/rig-controls.ts#L377
+286	constraint.twist	everlight-engine/constraints#constraint.twist	everlight-engine/constraints#constraint.twist	축 회전 구간	normal+boundary+rejection	constraint.bounds	tests/motion-acceptance/rig-controls.ts#L383
+287	constraint.weight	everlight-engine/constraints#constraint.weight	everlight-engine/constraints#constraint.weight	연성 목표의 비용만 조절	normal+boundary+rejection	constraint.range	tests/motion-acceptance/rig-controls.ts#L389
+288	constraint.priority	everlight-engine/constraints#constraint.priority	everlight-engine/constraints#constraint.priority	강제 조건과 우선순위 구분	normal+boundary+rejection	constraint.tier	tests/motion-acceptance/rig-controls.ts#L395
+289	constraint.compliance	everlight-engine/constraints#constraint.compliance	everlight-engine/constraints#constraint.compliance	XPBD용 차원 있는 유연도	normal+boundary+rejection	constraint.range	tests/motion-acceptance/rig-controls.ts#L401
+290	constraint.tolerance	everlight-engine/constraints#constraint.tolerance	everlight-engine/constraints#constraint.tolerance	잔차와 같은 단위	normal+boundary+rejection	constraint.range	tests/motion-acceptance/rig-controls.ts#L407
+291	constraint.enable	everlight-engine/constraints#constraint.enable	everlight-engine/constraints#constraint.enable	비활성 이유 보관	normal+boundary+rejection	constraint.reason	tests/motion-acceptance/rig-controls.ts#L413
+292	constraint.residual	everlight-engine/constraints#constraint.residual	everlight-engine/constraints#constraint.residual	원 단위와 정규화 오차	normal+boundary+rejection	constraint.frame	tests/motion-acceptance/rig-controls.ts#L419
+318	kinematics.forward	@everlight/kinematics#kinematics.forward	@everlight/kinematics#kinematics.forward	pose.forward와 동일	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-solver.ts#L41
+319	kinematics.inverse	@everlight/kinematics#kinematics.inverse	@everlight/kinematics#kinematics.inverse	solver.solve로 위임	normal+boundary+rejection	solver.unsupportedMethod	tests/motion-acceptance/rig-solver.ts#L47
+320	kinematics.twoBone	@everlight/kinematics#kinematics.twoBone	@everlight/kinematics#kinematics.twoBone	twoBone의 강체 두 마디	normal+boundary+rejection	animation.chain	tests/motion-acceptance/rig-solver.ts#L53
+321	kinematics.chain	@everlight/kinematics#kinematics.chain	@everlight/kinematics#kinematics.chain	연결이 끊기면 실패	normal+boundary+rejection	solver.chainGoal	tests/motion-acceptance/rig-solver.ts#L59
+322	kinematics.fullBody	@everlight/kinematics#kinematics.fullBody	@everlight/kinematics#kinematics.fullBody	공유 골반 변수 하나	normal+boundary+rejection	solver.duplicateOwner	tests/motion-acceptance/rig-solver.ts#L65
+323	kinematics.spline	@everlight/kinematics#kinematics.spline	@everlight/kinematics#kinematics.spline	호 길이와 회전 연속성	normal+boundary+rejection	constraint.path	tests/motion-acceptance/rig-solver.ts#L71
+324	kinematics.jacobian	@everlight/kinematics#kinematics.jacobian	@everlight/kinematics#kinematics.jacobian	행별 단위와 열 순서	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-solver.ts#L81
+325	kinematics.endEffector	@everlight/kinematics#kinematics.endEffector	@everlight/kinematics#kinematics.endEffector	말단 하나 확인	normal+boundary+rejection	animation.chain	tests/motion-acceptance/rig-solver.ts#L87
+326	kinematics.reachability	@everlight/kinematics#kinematics.reachability	@everlight/kinematics#kinematics.reachability	제한 고려 여부를 보고	normal+boundary+rejection	animation.chain	tests/motion-acceptance/rig-solver.ts#L93
+327	kinematics.workspace	@everlight/kinematics#kinematics.workspace	@everlight/kinematics#kinematics.workspace	근삿값과 표본 해상도 기록	normal+boundary+rejection	kinematics.samples	tests/motion-acceptance/rig-solver.ts#L99
+328	kinematics.centerOfMass	@everlight/kinematics#kinematics.centerOfMass	@everlight/kinematics#kinematics.centerOfMass	양수 총질량으로 나눔	normal+boundary+rejection	kinematics.mass	tests/motion-acceptance/rig-solver.ts#L105
+329	kinematics.velocity	@everlight/kinematics#kinematics.velocity	@everlight/kinematics#kinematics.velocity	공간 일치 후 J·dq	normal+boundary+rejection	kinematics.dimension	tests/motion-acceptance/rig-solver.ts#L111
+330	kinematics.acceleration	@everlight/kinematics#kinematics.acceleration	@everlight/kinematics#kinematics.acceleration	J·ddq와 Jdot·dq 합	normal+boundary+rejection	kinematics.dimension	tests/motion-acceptance/rig-solver.ts#L117
+338	solver.define	everlight-engine/solver#solver.define	everlight-engine/solver#solver.define	변수·조건·단위 묶음	normal+boundary+rejection	solver.duplicateOwner	tests/motion-acceptance/rig-solver.ts#L123
+339	solver.variable	everlight-engine/solver#solver.variable	everlight-engine/solver#solver.variable	고정 자유도 제외	normal+boundary+rejection	solver.variable	tests/motion-acceptance/rig-solver.ts#L129
+340	solver.objective	everlight-engine/solver#solver.objective	everlight-engine/solver#solver.objective	잔차 척도 선언	normal+boundary+rejection	solver.scale	tests/motion-acceptance/rig-solver.ts#L135
+341	solver.constraints	everlight-engine/solver#solver.constraints	everlight-engine/solver#solver.constraints	안정 키로 중복 검사	normal+boundary+rejection	solver.rules	tests/motion-acceptance/rig-solver.ts#L141
+342	solver.initial	everlight-engine/solver#solver.initial	everlight-engine/solver#solver.initial	초기값 범위 검사	normal+boundary+rejection	solver.initial	tests/motion-acceptance/rig-solver.ts#L147
+343	solver.analytical	everlight-engine/solver#solver.analytical	everlight-engine/solver#solver.analytical	지원한 닫힌 해만	normal+boundary+rejection	solver.unsupportedMethod	tests/motion-acceptance/rig-solver.ts#L153
+344	solver.ccd	everlight-engine/solver#solver.ccd	everlight-engine/solver#solver.ccd	회전 사슬 말단에서 역순	normal+boundary+rejection	solver.order	tests/motion-acceptance/rig-solver.ts#L159
+345	solver.fabrik	everlight-engine/solver#solver.fabrik	everlight-engine/solver#solver.fabrik	왕복 사슬 투영	normal+boundary+rejection	solver.lengths	tests/motion-acceptance/rig-solver.ts#L165
+346	solver.jacobian	everlight-engine/solver#solver.jacobian	everlight-engine/solver#solver.jacobian	도함수와 스텝 제한	normal+boundary+rejection	solver.method	tests/motion-acceptance/rig-solver.ts#L171
+347	solver.leastSquares	everlight-engine/solver#solver.leastSquares	everlight-engine/solver#solver.leastSquares	단위 보정과 랭크 결손 진단	normal+boundary+rejection	solver.method	tests/motion-acceptance/rig-solver.ts#L177
+348	solver.pbd	everlight-engine/solver#solver.pbd	everlight-engine/solver#solver.pbd	위치 투영과 반복 수 고정	normal+boundary+rejection	solver.iterations	tests/motion-acceptance/rig-solver.ts#L183
+349	solver.xpbd	everlight-engine/solver#solver.xpbd	everlight-engine/solver#solver.xpbd	제약별 승수와 하위 스텝	normal+boundary+rejection	solver.method	tests/motion-acceptance/rig-solver.ts#L189
+350	solver.iterations	everlight-engine/solver#solver.iterations	everlight-engine/solver#solver.iterations	양의 상한 필수	normal+boundary+rejection	solver.iterations	tests/motion-acceptance/rig-solver.ts#L195
+351	solver.tolerance	everlight-engine/solver#solver.tolerance	everlight-engine/solver#solver.tolerance	단위별 종료 기준	normal+boundary+rejection	solver.rule	tests/motion-acceptance/rig-solver.ts#L201
+352	solver.damping	everlight-engine/solver#solver.damping	everlight-engine/solver#solver.damping	지원 방식에서만 적용	normal+boundary+rejection	solver.damping	tests/motion-acceptance/rig-solver.ts#L207
+353	solver.warmStart	everlight-engine/solver#solver.warmStart	everlight-engine/solver#solver.warmStart	동일 판과 간격만 허용	normal+boundary+rejection	solver.warmStart	tests/motion-acceptance/rig-solver.ts#L213
+354	solver.solve	everlight-engine/solver#solver.solve	everlight-engine/solver#solver.solve	상태·잔차·종료 사유 반환	normal+boundary+rejection	solver.unsupportedMethod	tests/motion-acceptance/rig-solver.ts#L223
+355	solver.residual	everlight-engine/solver#solver.residual	everlight-engine/solver#solver.residual	원 조건으로 역추적	normal+boundary+rejection	solver.residual	tests/motion-acceptance/rig-solver.ts#L229
+356	solver.convergence	everlight-engine/solver#solver.convergence	everlight-engine/solver#solver.convergence	수렴·정체·불능·한도 구분	normal+boundary	All solution records carry a terminal status, including infeasible solutions.	tests/motion-acceptance/rig-solver.ts#L235
+357	solver.diagnostics	everlight-engine/solver#solver.diagnostics	everlight-engine/solver#solver.diagnostics	활성 조건과 충돌 집합	normal+boundary	Diagnostic fields are present for every completed solver state.	tests/motion-acceptance/rig-solver.ts#L241
+369	curve.constant	everlight-engine/curves#curve.constant	everlight-engine/curves#curve.constant	한 키와 같은 상수	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L14
+370	curve.linear	everlight-engine/curves#curve.linear	everlight-engine/curves#curve.linear	동등한 스칼라는 linear 구간	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L20
+371	curve.step	everlight-engine/curves#curve.step	everlight-engine/curves#curve.step	hold에 맞는 키 경계만	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L26
+372	curve.bezier	everlight-engine/curves#curve.bezier	everlight-engine/curves#curve.bezier	시간 역산은 단조 구간만	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L32
+373	curve.hermite	everlight-engine/curves#curve.hermite	everlight-engine/curves#curve.hermite	초당 접선에 dt 적용	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L42
+374	curve.catmullRom	everlight-engine/curves#curve.catmullRom	everlight-engine/curves#curve.catmullRom	끝점과 중복 처리 명시	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L58
+375	curve.bspline	everlight-engine/curves#curve.bspline	everlight-engine/curves#curve.bspline	매듭 수와 차수 검사	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L64
+376	curve.keyframes	everlight-engine/curves#curve.keyframes	everlight-engine/curves#curve.keyframes	기존 track의 키 제한 적용	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L70
+377	curve.sample	everlight-engine/curves#curve.sample	everlight-engine/curves#curve.sample	끝점과 정의역 정책 명시	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L76
+378	curve.derivative	everlight-engine/curves#curve.derivative	everlight-engine/curves#curve.derivative	불연속에서 좌우 구분	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L82
+379	curve.integral	everlight-engine/curves#curve.integral	everlight-engine/curves#curve.integral	단위에 매개변수 곱	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L92
+380	curve.resample	everlight-engine/curves#curve.resample	everlight-engine/curves#curve.resample	원래 시각 보존	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L103
+381	curve.smooth	everlight-engine/curves#curve.smooth	everlight-engine/curves#curve.smooth	경계와 보호 키 고정	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L109
+382	curve.reverse	everlight-engine/curves#curve.reverse	everlight-engine/curves#curve.reverse	접선 부호도 반전	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L115
+383	curve.remap	everlight-engine/curves#curve.remap	everlight-engine/curves#curve.remap	입력축과 값축 구분	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L121
+384	curve.trim	everlight-engine/curves#curve.trim	everlight-engine/curves#curve.trim	절단 경계에 값과 접선 삽입	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L127
+385	curve.concat	everlight-engine/curves#curve.concat	everlight-engine/curves#curve.concat	경계 중복 정책	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L133
+386	curve.blend	everlight-engine/curves#curve.blend	everlight-engine/curves#curve.blend	단위와 정의역 통일	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L139
+387	curve.simplify	everlight-engine/curves#curve.simplify	everlight-engine/curves#curve.simplify	극값·표식 오차 검사	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L145
+388	curve.fit	everlight-engine/curves#curve.fit	everlight-engine/curves#curve.fit	허용 오차와 잔차 반환	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/sampling.ts#L155
+394	time.offset	everlight-engine/time#time.offset	everlight-engine/time#time.offset	같은 시계에서 이동	normal+boundary+rejection	time.range	tests/motion-acceptance/sampling.ts#L161
+395	time.scale	everlight-engine/time#time.scale	everlight-engine/time#time.scale	원점 기준 유리수 배율	normal+boundary+rejection	time.rate	tests/motion-acceptance/sampling.ts#L167
+396	time.reverse	everlight-engine/time#time.reverse	everlight-engine/time#time.reverse	끝과 시작 교환	normal+boundary+rejection	time.range	tests/motion-acceptance/sampling.ts#L179
+397	time.loop	everlight-engine/time#time.loop	everlight-engine/time#time.loop	양의 주기와 loop 경계	normal+boundary+rejection	time.period	tests/motion-acceptance/sampling.ts#L185
+398	time.pingPong	everlight-engine/time#time.pingPong	everlight-engine/time#time.pingPong	pingPong의 반전 지점 단일화	normal+boundary+rejection	time.period	tests/motion-acceptance/sampling.ts#L191
+399	time.clamp	everlight-engine/time#time.clamp	everlight-engine/time#time.clamp	경계 밖 정지	normal+boundary+rejection	time.range	tests/motion-acceptance/sampling.ts#L197
+400	time.normalize	everlight-engine/time#time.normalize	everlight-engine/time#time.normalize	길이 0 거절	normal+boundary+rejection	time.period	tests/motion-acceptance/sampling.ts#L203
+401	time.quantize	everlight-engine/time#time.quantize	everlight-engine/time#time.quantize	음수와 동률 정책	normal+boundary+rejection	time.period	tests/motion-acceptance/sampling.ts#L209
+402	time.remap	everlight-engine/time#time.remap	everlight-engine/time#time.remap	비단조는 통과 구간 분할	normal+boundary+rejection	time.period	tests/motion-acceptance/sampling.ts#L219
+403	time.phase	everlight-engine/time#time.phase	everlight-engine/time#time.phase	음수에서도 [0,1)	normal+boundary+rejection	time.period	tests/motion-acceptance/sampling.ts#L242
+404	time.synchronize	everlight-engine/time#time.synchronize	everlight-engine/time#time.synchronize	앵커가 없을 때 정책 요구	normal+boundary+rejection	time.missingAnchor	tests/motion-acceptance/sampling.ts#L248
+405	time.resample	everlight-engine/time#time.resample	everlight-engine/time#time.resample	원본 시각과 나이 보존	normal+boundary+rejection	time.stale	tests/motion-acceptance/sampling.ts#L275
+406	time.delay	everlight-engine/time#time.delay	everlight-engine/time#time.delay	명시 버퍼와 상한	normal+boundary+rejection	time.overflow	tests/motion-acceptance/sampling.ts#L298
+407	time.window	everlight-engine/time#time.window	everlight-engine/time#time.window	windowOf에서 시작 제외	normal+boundary+rejection	time.range	tests/motion-acceptance/sampling.ts#L319
+415	clip.define	@everlight/motion#clip.define	@everlight/motion#clip.define	clip의 이름 유일성	normal+boundary+rejection	motion.marker	tests/motion-acceptance/timeline.ts#L49
+416	clip.track	@everlight/motion#clip.track	@everlight/motion#clip.track	기존 track 허용 범위	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/timeline.ts#L55
+417	clip.channel	@everlight/motion#clip.channel	@everlight/motion#clip.channel	channel 이름 보존	normal+boundary+rejection	motion.channel	tests/motion-acceptance/timeline.ts#L61
+418	clip.keyframe	@everlight/motion#clip.keyframe	@everlight/motion#clip.keyframe	keyframe의 나가는 구간	normal+boundary+rejection	motion.keyframe	tests/motion-acceptance/timeline.ts#L67
+419	clip.marker	@everlight/motion#clip.marker	@everlight/motion#clip.marker	marker와 표식 위치, 반복은 별도	normal+boundary+rejection	motion.marker	tests/motion-acceptance/timeline.ts#L76
+420	clip.event	@everlight/motion#clip.event	@everlight/motion#clip.event	통과 후보만 생성	normal+boundary+rejection	motion.window	tests/motion-acceptance/timeline.ts#L82
+421	clip.sample	@everlight/motion#clip.sample	@everlight/motion#clip.sample	compileClip의 스칼라 표본	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/timeline.ts#L96
+422	clip.trim	@everlight/motion#clip.trim	@everlight/motion#clip.trim	경계 키와 마커 이동	normal+boundary+rejection	motion.trim	tests/motion-acceptance/timeline.ts#L102
+423	clip.split	@everlight/motion#clip.split	@everlight/motion#clip.split	경계 사건 중복 금지	normal+boundary+rejection	motion.trim	tests/motion-acceptance/timeline.ts#L112
+424	clip.concat	@everlight/motion#clip.concat	@everlight/motion#clip.concat	시각 재배치와 이음 검증	normal+boundary+rejection	motion.seam	tests/motion-acceptance/timeline.ts#L122
+425	clip.reverse	@everlight/motion#clip.reverse	@everlight/motion#clip.reverse	트랙·마커·접선 방향 반전	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/timeline.ts#L128
+426	clip.retime	@everlight/motion#clip.retime	@everlight/motion#clip.retime	다가 역상은 구간별 처리	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/timeline.ts#L134
+427	clip.mirror	@everlight/motion#clip.mirror	@everlight/motion#clip.mirror	이벤트 좌우 의미도 교환	normal+boundary+rejection	motion.duplicate	tests/motion-acceptance/timeline.ts#L152
+428	clip.extract	@everlight/motion#clip.extract	@everlight/motion#clip.extract	원순서 유지	normal+boundary+rejection	motion.channel	tests/motion-acceptance/timeline.ts#L158
+429	clip.merge	@everlight/motion#clip.merge	@everlight/motion#clip.merge	중복 채널은 기존 clip에서 실패	normal+boundary+rejection	motion.overlap	tests/motion-acceptance/timeline.ts#L164
+430	clip.resample	@everlight/motion#clip.resample	@everlight/motion#clip.resample	표식 원시각 유지	normal+boundary+rejection	motion.clip	tests/motion-acceptance/timeline.ts#L170
+431	clip.compress	@everlight/motion#clip.compress	@everlight/motion#clip.compress	복호 후 관절·접촉 최대 오차	normal+boundary+rejection	motion.contactLoss	tests/motion-acceptance/timeline.ts#L180
+432	clip.reduceKeys	@everlight/motion#clip.reduceKeys	@everlight/motion#clip.reduceKeys	curve.simplify와 키 잠금	normal+boundary+rejection	motion.tolerance	tests/motion-acceptance/timeline.ts#L199
+433	clip.bake	@everlight/motion#clip.bake	@everlight/motion#clip.bake	원본 판과 샘플 조건	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/timeline.ts#L205
+434	clip.validate	@everlight/motion#clip.validate	@everlight/motion#clip.validate	compileClip과 확장 채널 검사	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/timeline.ts#L216
+448	animation.blend	@everlight/motion#animation.blend	@everlight/motion#animation.blend	같은 시각 자세를 pose.blend	normal+boundary+rejection	animation.weights	tests/motion-acceptance/timeline.ts#L222
+449	animation.crossfade	@everlight/motion#animation.crossfade	@everlight/motion#animation.crossfade	전환 시작과 중단 시점 저장	normal+boundary+rejection	animation.skeletonMismatch	tests/motion-acceptance/timeline.ts#L228
+450	animation.blendSpace1D	@everlight/motion#animation.blendSpace1D	@everlight/motion#animation.blendSpace1D	호환 스칼라 blendTree	normal+boundary+rejection	time.period	tests/motion-acceptance/timeline.ts#L244
+451	animation.blendSpace2D	@everlight/motion#animation.blendSpace2D	@everlight/motion#animation.blendSpace2D	삼각형과 바깥 투영 정책	normal+boundary+rejection	motion.outside	tests/motion-acceptance/timeline.ts#L250
+452	animation.blendSpaceND	@everlight/motion#animation.blendSpaceND	@everlight/motion#animation.blendSpaceND	퇴화·지원 차원 검사	normal+boundary+rejection	motion.degenerate	tests/motion-acceptance/timeline.ts#L256
+453	animation.layer	@everlight/motion#animation.layer	@everlight/motion#animation.layer	시각별 pose.layer	normal+boundary+rejection	animation.weight	tests/motion-acceptance/timeline.ts#L272
+454	animation.additive	@everlight/motion#animation.additive	@everlight/motion#animation.additive	시각별 pose.add	normal+boundary+rejection	animation.weight	tests/motion-acceptance/timeline.ts#L282
+455	animation.override	@everlight/motion#animation.override	@everlight/motion#animation.override	강도 1인 layer	normal+boundary+rejection	animation.skeletonMismatch	tests/motion-acceptance/timeline.ts#L288
+456	animation.transition	@everlight/motion#animation.transition	@everlight/motion#animation.transition	중단 정책·활성 전이 명시	normal+boundary+rejection	time.period	tests/motion-acceptance/timeline.ts#L297
+457	animation.inertialize	@everlight/motion#animation.inertialize	@everlight/motion#animation.inertialize	전환 순간 오프셋과 속도 감쇠	normal+boundary+rejection	motion.offset	tests/motion-acceptance/timeline.ts#L311
+458	animation.synchronize	@everlight/motion#animation.synchronize	@everlight/motion#animation.synchronize	위상 지도 공유	normal+boundary+rejection	time.missingAnchor	tests/motion-acceptance/timeline.ts#L317
+459	animation.alignMarkers	@everlight/motion#animation.alignMarkers	@everlight/motion#animation.alignMarkers	대응 누락과 역전 거절	normal+boundary+rejection	time.anchorOrder	tests/motion-acceptance/timeline.ts#L326
+460	animation.select	@everlight/motion#animation.select	@everlight/motion#animation.select	선택한 가지에서만 표본 계산	normal+boundary+rejection	motion.clip	tests/motion-acceptance/timeline.ts#L332
+461	animation.sequence	@everlight/motion#animation.sequence	@everlight/motion#animation.sequence	구간 나누기와 마커 정책	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/timeline.ts#L341
+462	animation.parallel	@everlight/motion#animation.parallel	@everlight/motion#clip.merge	독립 출력 묶음, 스레드 보장 없음	normal+boundary+rejection	motion.overlap	tests/motion-acceptance/timeline.ts#L347
+478	retarget.map	@everlight/retarget#retarget.map	@everlight/retarget#retarget.map	출발·대상 판과 역할 고정	normal+boundary+rejection	retarget.duplicate	tests/motion-acceptance/rig-transfer.ts#L29
+479	retarget.autoMap	@everlight/retarget#retarget.autoMap	@everlight/retarget#retarget.autoMap	동률 후보 자동 확정 금지	normal+boundary+rejection	retarget.duplicate	tests/motion-acceptance/rig-transfer.ts#L35
+480	retarget.chainMap	@everlight/retarget#retarget.chainMap	@everlight/retarget#retarget.chainMap	호 길이 대응과 여분 관절	normal+boundary+rejection	retarget.chain	tests/motion-acceptance/rig-transfer.ts#L41
+481	retarget.alignRest	@everlight/retarget#retarget.alignRest	@everlight/retarget#retarget.alignRest	기준 로컬 차 제거	normal+boundary+rejection	retarget.skeleton	tests/motion-acceptance/rig-transfer.ts#L47
+482	retarget.alignAxes	@everlight/retarget#retarget.alignAxes	@everlight/retarget#retarget.alignAxes	축변환의 역과 반사 검사	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/rig-transfer.ts#L53
+483	retarget.scaleTranslation	@everlight/retarget#retarget.scaleTranslation	@everlight/retarget#retarget.scaleTranslation	고관절과 사지 비율 분리	normal+boundary+rejection	retarget.ratio	tests/motion-acceptance/rig-transfer.ts#L59
+484	retarget.distributeTwist	@everlight/retarget#retarget.distributeTwist	@everlight/retarget#retarget.distributeTwist	합 1과 축 부호 검사	normal+boundary+rejection	retarget.twist	tests/motion-acceptance/rig-transfer.ts#L65
+485	retarget.preserveContact	@everlight/retarget#retarget.preserveContact	@everlight/retarget#retarget.preserveContact	대상 공간에 다시 풀 목표 생성	normal+boundary+rejection	retarget.sharedJoint	tests/motion-acceptance/rig-transfer.ts#L78
+486	retarget.pose	@everlight/retarget#retarget.pose	@everlight/retarget#retarget.pose	미대응 성분의 기준 자세 선택	normal+boundary+rejection	retarget.skeleton	tests/motion-acceptance/rig-transfer.ts#L84
+487	retarget.clip	@everlight/retarget#retarget.clip	@everlight/retarget#retarget.clip	원시각과 사건 키 유지	normal+boundary+rejection	retarget.time	tests/motion-acceptance/rig-transfer.ts#L90
+488	retarget.motion	@everlight/retarget#retarget.motion	@everlight/retarget#retarget.motion	접촉과 진행 상태 함께 전달	normal+boundary+rejection	retarget.skeleton	tests/motion-acceptance/rig-transfer.ts#L107
+489	retarget.validate	@everlight/retarget#retarget.validate	@everlight/retarget#retarget.validate	필수 역할 누락·중복 쓰기 검사	normal+boundary+rejection	retarget.skeleton	tests/motion-acceptance/rig-transfer.ts#L117
+490	retarget.report	@everlight/retarget#retarget.report	@everlight/retarget#retarget.report	남은 관절과 접촉 잔차	normal+boundary	Reporting a validated mapping always yields two lists, even without any paired keys.	tests/motion-acceptance/rig-transfer.ts#L123
+496	motion.extractRoot	@everlight/motion#motion.extractRoot	@everlight/motion#motion.extractRoot	동일 성분 이중 사용 금지	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/timeline.ts#L353
+497	motion.removeRoot	@everlight/motion#motion.removeRoot	@everlight/motion#motion.removeRoot	추출 변환의 역을 한 번 적용	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/timeline.ts#L368
+498	motion.applyRoot	@everlight/motion#motion.applyRoot	@everlight/motion#motion.applyRoot	승인된 소유자만 배치 합성	normal+boundary+rejection	motion.root	tests/motion-acceptance/timeline.ts#L374
+499	motion.accumulate	@everlight/motion#motion.accumulate	@everlight/motion#motion.accumulate	순환과 역방향 구간순 합성	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/timeline.ts#L395
+500	motion.delta	@everlight/motion#motion.delta	@everlight/motion#motion.delta	이전 역변환·현재	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/timeline.ts#L412
+501	motion.warp	@everlight/motion#motion.warp	@everlight/motion#motion.warp	충돌 전 남은 구간만	normal+boundary+rejection	time.range	tests/motion-acceptance/timeline.ts#L418
+502	motion.orientationWarp	@everlight/motion#motion.orientationWarp	@everlight/motion#motion.orientationWarp	상체·발 방향 보정	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/timeline.ts#L436
+503	motion.strideWarp	@everlight/motion#motion.strideWarp	@everlight/motion#motion.strideWarp	잠근 발을 다시 해결	normal+boundary+rejection	motion.stride	tests/motion-acceptance/timeline.ts#L448
+504	motion.distanceMatch	@everlight/motion#motion.distanceMatch	@everlight/motion#motion.distanceMatch	단조 구간의 역과 정지 정책	normal+boundary+rejection	time.period	tests/motion-acceptance/timeline.ts#L464
+505	motion.speedMatch	@everlight/motion#motion.speedMatch	@everlight/motion#motion.speedMatch	분모 0일 때 정지 규칙	normal+boundary+rejection	time.period	tests/motion-acceptance/timeline.ts#L480
+506	motion.align	@everlight/motion#motion.align	@everlight/motion#motion.align	회전과 위치를 동일 축으로	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/timeline.ts#L486
+507	motion.stitch	@everlight/motion#motion.stitch	@everlight/motion#motion.stitch	정렬·관성 전환·사건 중복 검사	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/timeline.ts#L492
+508	motion.project	@everlight/motion#motion.project	@everlight/motion#motion.project	접선이 없으면 거절	normal+boundary+rejection	trajectory.stationary	tests/motion-acceptance/timeline.ts#L503
+524	skin.weights.define	@everlight/skinning#skin.weights.define	@everlight/skinning#skin.weights.define	점과 관절 키 보존	normal+boundary+rejection	skin.joint	tests/motion-acceptance/shape-weights.ts#L152
+525	skin.weights.assign	@everlight/skinning#skin.weights.assign	@everlight/skinning#skin.weights.assign	수동 목록 전체 교체	normal+boundary+rejection	skin.vertex	tests/motion-acceptance/shape-weights.ts#L158
+526	skin.weights.nearest	@everlight/skinning#skin.weights.nearest	@everlight/skinning#skin.weights.nearest	거리 동률을 키순 처리	normal+boundary+rejection	geometry.vector	tests/motion-acceptance/shape-weights.ts#L164
+527	skin.weights.envelope	@everlight/skinning#skin.weights.envelope	@everlight/skinning#skin.weights.envelope	끝점 캡과 범위 지정	normal+boundary+rejection	skin.envelope	tests/motion-acceptance/shape-weights.ts#L170
+528	skin.weights.heat	@everlight/skinning#skin.weights.heat	@everlight/skinning#skin.weights.heat	고립 성분과 경계값 진단	normal+boundary+rejection	skin.passes	tests/motion-acceptance/shape-weights.ts#L176
+529	skin.weights.geodesic	@everlight/skinning#skin.weights.geodesic	@everlight/skinning#skin.weights.geodesic	연결되지 않은 섬은 제외	normal+boundary+rejection	skin.seed	tests/motion-acceptance/shape-weights.ts#L182
+530	skin.weights.voxel	@everlight/skinning#skin.weights.voxel	@everlight/skinning#skin.weights.voxel	해상도와 누출 검사	normal+boundary+rejection	skin.grid	tests/motion-acceptance/shape-weights.ts#L188
+531	skin.weights.normalize	@everlight/skinning#skin.weights.normalize	@everlight/skinning#skin.weights.normalize	점별 weight.normalize	normal+boundary+rejection	weight.sum	tests/motion-acceptance/shape-weights.ts#L194
+532	skin.weights.smooth	@everlight/skinning#skin.weights.smooth	@everlight/skinning#skin.weights.smooth	weight.smooth와 이음새 정책	normal+boundary+rejection	weight.passes	tests/motion-acceptance/shape-weights.ts#L204
+533	skin.weights.prune	@everlight/skinning#skin.weights.prune	@everlight/skinning#skin.weights.prune	weight.prune 뒤 명시적 정규화	normal+boundary+rejection	weight.count	tests/motion-acceptance/shape-weights.ts#L214
+534	skin.weights.mirror	@everlight/skinning#skin.weights.mirror	@everlight/skinning#skin.weights.mirror	양쪽 키 일대일	normal+boundary+rejection	geometry.keys	tests/motion-acceptance/shape-weights.ts#L220
+535	skin.weights.transfer	@everlight/skinning#skin.weights.transfer	@everlight/skinning#skin.weights.transfer	대응 판·보간 계수 검사	normal+boundary+rejection	animation.geometry	tests/motion-acceptance/shape-weights.ts#L226
+536	skin.weights.remap	@everlight/skinning#skin.weights.remap	@everlight/skinning#skin.weights.remap	관절 병합 항을 합산	normal+boundary+rejection	skin.mapping	tests/motion-acceptance/shape-weights.ts#L236
+537	skin.weights.lock	@everlight/skinning#skin.weights.lock	@everlight/skinning#skin.weights.lock	고정 합 1 초과 실패	normal+boundary+rejection	skin.lock	tests/motion-acceptance/shape-weights.ts#L242
+538	skin.weights.validate	@everlight/skinning#skin.weights.validate	@everlight/skinning#skin.weights.validate	총합·중복·범위·빈 행 검사	normal+boundary+rejection	checked result	tests/motion-acceptance/shape-weights.ts#L248
+552	skin.bind	@everlight/skinning#skin.bind	@everlight/skinning#skin.bind	기준과 영향 판을 포함	normal+boundary+rejection	skin.sum	tests/motion-acceptance/shape-weights.ts#L254
+553	skin.rebind	@everlight/skinning#skin.rebind	@everlight/skinning#skin.rebind	새 후보 검증 후 교체	normal+boundary+rejection	skin.revision	tests/motion-acceptance/shape-weights.ts#L260
+554	skin.unbind	@everlight/skinning#skin.unbind	@everlight/skinning#skin.unbind	기준 원본 참조 반환	normal+boundary	All validated bindings retain their original geometry and influence rows.	tests/motion-acceptance/shape-weights.ts#L266
+555	skin.inverseBind	@everlight/skinning#skin.inverseBind	@everlight/skinning#skin.inverseBind	역·바인드 공간 확인	normal+boundary+rejection	animation.singular	tests/motion-acceptance/shape-weights.ts#L272
+556	skin.palette	@everlight/skinning#skin.palette	@everlight/skinning#skin.palette	인덱스 순서와 평가 행 분리	normal+boundary+rejection	skin.joint	tests/motion-acceptance/shape-weights.ts#L278
+557	skin.linearBlend	@everlight/skinning#skin.linearBlend	@everlight/skinning#skin.linearBlend	혼합 선형부 특이 검사	normal+boundary+rejection	skin.palette	tests/motion-acceptance/shape-weights.ts#L284
+558	skin.dualQuaternion	@everlight/skinning#skin.dualQuaternion	@everlight/skinning#skin.dualQuaternion	강체와 반구 정렬 검사	normal+boundary+rejection	spatial.nonRigid	tests/motion-acceptance/shape-weights.ts#L290
+559	skin.hybrid	@everlight/skinning#skin.hybrid	@everlight/skinning#skin.hybrid	점별 혼합과 방향 재계산	normal+boundary+rejection	skin.hybrid	tests/motion-acceptance/shape-weights.ts#L299
+560	skin.corrective	@everlight/skinning#skin.corrective	@everlight/skinning#skin.corrective	deform.corrective에 위임	normal+boundary+rejection	morph.coefficients	tests/motion-acceptance/shape-weights.ts#L305
+561	skin.transfer	@everlight/skinning#skin.transfer	@everlight/skinning#skin.transfer	가중치 전이 후 재결합	normal+boundary+rejection	animation.geometry	tests/motion-acceptance/shape-weights.ts#L312
+562	skin.bounds	@everlight/skinning#skin.bounds	@everlight/skinning#skin.bounds	deform.bounds와 동일	normal+boundary+rejection	geometry.empty	tests/motion-acceptance/shape-weights.ts#L318
+563	deform.skin	@everlight/skinning#deform.skin	@everlight/skinning#deform.skin	기준 공간을 한 번 소비	normal+boundary+rejection	animation.stage	tests/motion-acceptance/shape-weights.ts#L324
+577	morph.target	@everlight/deformation#morph.target	@everlight/deformation#morph.target	위치·방향 정의역 구분	normal+boundary+rejection	morph.count	tests/motion-acceptance/shape-deform.ts#L24
+578	morph.delta	@everlight/deformation#morph.delta	@everlight/deformation#morph.delta	동일 원본 점 대응 필수	normal+boundary+rejection	animation.geometry	tests/motion-acceptance/shape-deform.ts#L30
+579	morph.blend	@everlight/deformation#morph.blend	@everlight/deformation#morph.blend	계수 합 1 요구 없음	normal+boundary+rejection	morph.coefficients	tests/motion-acceptance/shape-deform.ts#L36
+580	morph.interpolate	@everlight/deformation#morph.interpolate	@everlight/deformation#morph.interpolate	같은 공간·위상	normal+boundary+rejection	morph.coefficients	tests/motion-acceptance/shape-deform.ts#L42
+581	morph.inBetween	@everlight/deformation#morph.inBetween	@everlight/deformation#morph.inBetween	중간 키 중복 거절	normal+boundary+rejection	morph.knots	tests/motion-acceptance/shape-deform.ts#L48
+582	morph.mask	@everlight/deformation#morph.mask	@everlight/deformation#morph.mask	점과 코너의 대응 사용	normal+boundary+rejection	weight.domain	tests/motion-acceptance/shape-deform.ts#L54
+583	morph.mirror	@everlight/deformation#morph.mirror	@everlight/deformation#morph.mirror	위치 차에는 이동 미적용	normal+boundary+rejection	animation.direction	tests/motion-acceptance/shape-deform.ts#L60
+584	morph.transfer	@everlight/deformation#morph.transfer	@everlight/deformation#morph.transfer	부모 대응과 공간 기저	normal+boundary+rejection	animation.geometry	tests/motion-acceptance/shape-deform.ts#L66
+585	morph.corrective	@everlight/deformation#morph.corrective	@everlight/deformation#morph.corrective	적용 단계와 특징량 고정	normal+boundary+rejection	morph.driver	tests/motion-acceptance/shape-deform.ts#L72
+586	morph.compress	@everlight/deformation#morph.compress	@everlight/deformation#morph.compress	방향각과 위치 오차	normal+boundary+rejection	morph.error	tests/motion-acceptance/shape-deform.ts#L79
+587	morph.validate	@everlight/deformation#morph.validate	@everlight/deformation#morph.validate	개수·키·기준 판 대조	normal+boundary+rejection	morph.duplicate	tests/motion-acceptance/shape-deform.ts#L85
+588	deform.morph	@everlight/deformation#deform.morph	@everlight/deformation#deform.morph	스킨 전 기준 델타 적용	normal+boundary+rejection	animation.geometry	tests/motion-acceptance/shape-deform.ts#L91
+604	deform.translate	@everlight/deformation#deform.translate	@everlight/deformation#deform.translate	점은 평행이동, 방향 유지	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/shape-deform.ts#L98
+605	deform.rotate	@everlight/deformation#deform.rotate	@everlight/deformation#deform.rotate	기준 중심과 방향 회전	normal+boundary+rejection	spatial.unitRotation	tests/motion-acceptance/shape-deform.ts#L104
+606	deform.scale	@everlight/deformation#deform.scale	@everlight/deformation#deform.scale	감기·접선 부호 대조	normal+boundary+rejection	animation.singular	tests/motion-acceptance/shape-deform.ts#L110
+607	deform.bend	@everlight/deformation#deform.bend	@everlight/deformation#deform.bend	굽힐 길이와 방향 명시	normal+boundary+rejection	deform.span	tests/motion-acceptance/shape-deform.ts#L116
+608	deform.twist	@everlight/deformation#deform.twist	@everlight/deformation#deform.twist	축 위치별 각도	normal+boundary+rejection	geometry.vector	tests/motion-acceptance/shape-deform.ts#L122
+609	deform.taper	@everlight/deformation#deform.taper	@everlight/deformation#deform.taper	단면 축소 허용 범위	normal+boundary+rejection	deform.fold	tests/motion-acceptance/shape-deform.ts#L128
+610	deform.stretch	@everlight/deformation#deform.stretch	@everlight/deformation#deform.squash	길이 축과 횡방향 정책	normal+boundary+rejection	deform.factor	tests/motion-acceptance/shape-deform.ts#L134
+611	deform.squash	@everlight/deformation#deform.squash	@everlight/deformation#deform.squash	부피 보존은 명시 옵션	normal+boundary+rejection	deform.factor	tests/motion-acceptance/shape-deform.ts#L140
+612	deform.shear	@everlight/deformation#deform.shear	@everlight/deformation#deform.shear	전단 행렬 그대로 보관	normal+boundary+rejection	animation.singular	tests/motion-acceptance/shape-deform.ts#L148
+613	deform.inflate	@everlight/deformation#deform.inflate	@everlight/deformation#deform.inflate	영 법선·뒤집힘 진단	normal+boundary+rejection	animation.direction	tests/motion-acceptance/shape-deform.ts#L154
+614	deform.displace	@everlight/deformation#deform.displace	@everlight/deformation#deform.displace	변위 길이·공간·최대 경계	normal+boundary+rejection	deform.field	tests/motion-acceptance/shape-deform.ts#L161
+615	deform.noise	@everlight/deformation#deform.noise	@everlight/deformation#deform.noise	노이즈 장을 길이로 변환	normal+boundary+rejection	deform.seed	tests/motion-acceptance/shape-deform.ts#L167
+616	deform.wave	@everlight/deformation#deform.wave	@everlight/deformation#deform.wave	진행축과 매질 기준	normal+boundary+rejection	deform.wavelength	tests/motion-acceptance/shape-deform.ts#L173
+617	deform.ripple	@everlight/deformation#deform.ripple	@everlight/deformation#deform.ripple	중심 특이점 처리	normal+boundary+rejection	deform.wavelength	tests/motion-acceptance/shape-deform.ts#L180
+618	deform.smooth	@everlight/deformation#deform.smooth	@everlight/deformation#deform.smooth	경계 잠금과 동기 갱신	normal+boundary+rejection	deform.passes	tests/motion-acceptance/shape-deform.ts#L193
+619	deform.relax	@everlight/deformation#deform.relax	@everlight/deformation#deform.relax	잔차와 반복 상한	normal+boundary+rejection	deform.pin	tests/motion-acceptance/shape-deform.ts#L200
+620	deform.project	@everlight/deformation#deform.project	@everlight/deformation#deform.project	빗나간 점의 보존 정책	normal+boundary+rejection	deform.parallel	tests/motion-acceptance/shape-deform.ts#L207
+621	deform.shrinkwrap	@everlight/deformation#deform.shrinkwrap	@everlight/deformation#deform.shrinkwrap	투영 후 표면 간격	normal+boundary+rejection	deform.target	tests/motion-acceptance/shape-deform.ts#L213
+622	deform.lattice	@everlight/deformation#deform.lattice	@everlight/deformation#deform.lattice	셀 밖 외삽 규칙	normal+boundary+rejection	deform.grid	tests/motion-acceptance/shape-deform.ts#L220
+623	deform.cage	@everlight/deformation#deform.cage	@everlight/deformation#deform.cage	닫힘과 좌표 합 검사	normal+boundary+rejection	deform.coordinates	tests/motion-acceptance/shape-deform.ts#L228
+624	deform.spline	@everlight/deformation#deform.spline	@everlight/deformation#deform.spline	비틀림 연속성·영 접선 검사	normal+boundary+rejection	animation.direction	tests/motion-acceptance/shape-deform.ts#L234
+625	deform.wrap	@everlight/deformation#deform.wrap	@everlight/deformation#deform.wrap	원본 표면 부착점의 상대 변위	normal+boundary+rejection	deform.count	tests/motion-acceptance/shape-deform.ts#L241
+626	deform.deltaMush	@everlight/deformation#deform.deltaMush	@everlight/deformation#deform.deltaMush	평활 기준에서 국부 차 복원	normal+boundary+rejection	animation.geometry	tests/motion-acceptance/shape-deform.ts#L247
+627	deform.preserveVolume	@everlight/deformation#deform.preserveVolume	@everlight/deformation#deform.preserveVolume	닫힌 영역의 부호 부피와 잔차	normal+boundary+rejection	deform.open	tests/motion-acceptance/shape-deform.ts#L253
+628	deform.corrective	@everlight/deformation#deform.corrective	@everlight/deformation#deform.corrective	바인드·골격·접선 공간 구별	normal+boundary+rejection	morph.doubleCorrection	tests/motion-acceptance/shape-deform.ts#L260
+642	muscle.define	@everlight/tissue#muscle.define	@everlight/tissue#muscle.define	기준 길이 양수	normal+boundary+rejection	tissue.positive	tests/motion-acceptance/shape-material.ts#L30
+643	muscle.attach	@everlight/tissue#muscle.attach	@everlight/tissue#muscle.attach	뼈 공간 앵커 두 개	normal+boundary+rejection	tissue.anchors	tests/motion-acceptance/shape-material.ts#L36
+644	muscle.fiber	@everlight/tissue#muscle.fiber	@everlight/tissue#muscle.fiber	단위 섬유 방향	normal+boundary+rejection	tissue.fiber	tests/motion-acceptance/shape-material.ts#L42
+645	muscle.activate	@everlight/tissue#muscle.activate	@everlight/tissue#muscle.activate	[0,1]과 포화 보고	normal+boundary+rejection	tissue.activation	tests/motion-acceptance/shape-material.ts#L48
+646	muscle.contract	@everlight/tissue#muscle.contract	@everlight/tissue#muscle.contract	최소 수축 길이	normal+boundary+rejection	tissue.activation	tests/motion-acceptance/shape-material.ts#L54
+647	muscle.relax	@everlight/tissue#muscle.relax	@everlight/tissue#muscle.relax	이전 활성과 이완 시간	normal+boundary+rejection	tissue.positive	tests/motion-acceptance/shape-material.ts#L60
+648	muscle.bulge	@everlight/tissue#muscle.bulge	@everlight/tissue#muscle.bulge	부피 기준 단면 반경	normal+boundary+rejection	tissue.positive	tests/motion-acceptance/shape-material.ts#L66
+649	muscle.tension	@everlight/tissue#muscle.tension	@everlight/tissue#muscle.tension	양의 장력과 상한	normal+boundary+rejection	tissue.velocity	tests/motion-acceptance/shape-material.ts#L72
+650	muscle.force	@everlight/tissue#muscle.force	@everlight/tissue#muscle.force	양 끝 반대 방향	normal+boundary+rejection	tissue.force	tests/motion-acceptance/shape-material.ts#L78
+651	tendon.define	@everlight/tissue#tendon.define	@everlight/tissue#tendon.define	길이와 인장 응답	normal+boundary+rejection	tissue.positive	tests/motion-acceptance/shape-material.ts#L84
+652	tendon.attach	@everlight/tissue#tendon.attach	@everlight/tissue#tendon.attach	연결 키와 방향 검사	normal+boundary+rejection	tissue.anchors	tests/motion-acceptance/shape-material.ts#L90
+653	tissue.define	@everlight/tissue#tissue.define	@everlight/tissue#tissue.define	폐쇄 셀과 밀도	normal+boundary+rejection	geometry.invertedCell	tests/motion-acceptance/shape-material.ts#L112
+654	tissue.elasticity	@everlight/tissue#tissue.elasticity	@everlight/tissue#tissue.elasticity	양수와 단위 검사	normal+boundary+rejection	tissue.positive	tests/motion-acceptance/shape-material.ts#L118
+655	tissue.compressibility	@everlight/tissue#tissue.compressibility	@everlight/tissue#tissue.compressibility	체적 응답 범위	normal+boundary+rejection	tissue.positive	tests/motion-acceptance/shape-material.ts#L124
+656	tissue.slide	@everlight/tissue#tissue.slide	@everlight/tissue#tissue.slide	접선 마찰과 법선 분리	normal+boundary+rejection	tissue.ratio	tests/motion-acceptance/shape-material.ts#L130
+657	tissue.bind	@everlight/tissue#tissue.bind	@everlight/tissue#tissue.bind	셀 좌표와 표면 대응 보존	normal+boundary+rejection	tissue.count	tests/motion-acceptance/shape-material.ts#L136
+658	deform.muscle	@everlight/tissue#deform.muscle	@everlight/tissue#deform.muscle	형상 출력과 힘 구분	normal+boundary+rejection	tissue.activation	tests/motion-acceptance/shape-material.ts#L142
+659	deform.tissue	@everlight/tissue#deform.tissue	@everlight/tissue#deform.tissue	지방층·피부 변위와 방향 갱신	normal+boundary+rejection	geometry.invertedCell	tests/motion-acceptance/shape-material.ts#L148
+679	field.constant	everlight-engine/field#field.constant	everlight-engine/field#field.constant	범위와 단위 지정	normal+boundary+rejection	field.grid	tests/motion-acceptance/rig-fields.ts#L38
+680	field.scalar	everlight-engine/field#field.scalar	everlight-engine/field#field.scalar	기존 XZ 스칼라 격자	normal+boundary+rejection	field.grid	tests/motion-acceptance/rig-fields.ts#L44
+681	field.vector	everlight-engine/field#field.vector	everlight-engine/field#field.vector	각 성분의 차원 일치	normal+boundary+rejection	field.domain	tests/motion-acceptance/rig-fields.ts#L50
+682	field.distance	everlight-engine/field#field.distance	everlight-engine/field#field.distance	공간 거리와 표면 거리 구분	normal+boundary+rejection	field.vector	tests/motion-acceptance/rig-fields.ts#L56
+683	field.signedDistance	everlight-engine/field#field.signedDistance	everlight-engine/field#field.signedDistance	폐쇄·내외부 기준 검사	normal+boundary+rejection	field.surface	tests/motion-acceptance/rig-fields.ts#L62
+684	field.gradient	everlight-engine/field#field.gradient	everlight-engine/field#field.gradient	길이로 나눈 단위, 경계 명시	normal+boundary+rejection	field.outside	tests/motion-acceptance/rig-fields.ts#L71
+685	field.divergence	everlight-engine/field#field.divergence	everlight-engine/field#field.divergence	같은 좌표계의 대각 미분 합	normal+boundary+rejection	field.vector	tests/motion-acceptance/rig-fields.ts#L77
+686	field.curl	everlight-engine/field#field.curl	everlight-engine/field#field.curl	3차원 회전 방향과 축	normal+boundary+rejection	field.vector	tests/motion-acceptance/rig-fields.ts#L83
+687	field.noise	everlight-engine/field#field.noise	everlight-engine/field#field.noise	위치·시각·시드 고정	normal+boundary+rejection	field.noise	tests/motion-acceptance/rig-fields.ts#L89
+688	field.radial	everlight-engine/field#field.radial	everlight-engine/field#field.radial	중심 방향의 영점 처리	normal+boundary+rejection	field.vector	tests/motion-acceptance/rig-fields.ts#L95
+689	field.directional	everlight-engine/field#field.directional	everlight-engine/field#field.directional	단위 방향과 크기 구분	normal+boundary+rejection	field.vector	tests/motion-acceptance/rig-fields.ts#L101
+690	field.vortex	everlight-engine/field#field.vortex	everlight-engine/field#field.vortex	중심축의 속도 상한	normal+boundary+rejection	field.axis	tests/motion-acceptance/rig-fields.ts#L107
+691	field.falloff	everlight-engine/field#field.falloff	everlight-engine/field#field.falloff	반경 0 검사	normal+boundary+rejection	field.radius	tests/motion-acceptance/rig-fields.ts#L113
+692	field.sample	everlight-engine/field#field.sample	everlight-engine/field#field.sample	XZ는 sampleField, 3D는 확장	normal+boundary+rejection	field.expired	tests/motion-acceptance/rig-fields.ts#L119
+693	field.transform	everlight-engine/field#field.transform	everlight-engine/field#field.transform	좌표 역매핑과 값 역할별 변환	normal+boundary+rejection	spatial.singular	tests/motion-acceptance/rig-fields.ts#L125
+694	field.warp	everlight-engine/field#field.warp	everlight-engine/field#field.warp	변위의 길이 단위 필수	normal+boundary+rejection	field.displacement	tests/motion-acceptance/rig-fields.ts#L136
+695	field.mask	everlight-engine/field#field.mask	everlight-engine/field#field.mask	동일 정의역·판	normal+boundary+rejection	field.domain	tests/motion-acceptance/rig-fields.ts#L142
+696	field.blend	everlight-engine/field#field.blend	everlight-engine/field#field.blend	좌표·단위·시계 일치	normal+boundary+rejection	field.blend	tests/motion-acceptance/rig-fields.ts#L148
+697	field.advect	everlight-engine/field#field.advect	everlight-engine/field#field.advect	역추적 스텝과 경계 유출량	normal+boundary+rejection	field.velocity	tests/motion-acceptance/rig-fields.ts#L154
+698	field.integrate	everlight-engine/field#field.integrate	everlight-engine/field#field.integrate	면적·부피·오차 단위	normal+boundary+rejection	field.region	tests/motion-acceptance/rig-fields.ts#L165
+720	signal.constant	everlight-engine/signals#waveform.constant	everlight-engine/signals#waveform.constant	값·범위·시계 선언	normal+boundary+rejection	signal.nonFinite	tests/motion-acceptance/rig-fields.ts#L179
+721	signal.sine	everlight-engine/signals#waveform.sine	everlight-engine/signals#waveform.sine	t초에 sin(2πft+φ)	normal+boundary+rejection	signal.nonFinite	tests/motion-acceptance/rig-fields.ts#L185
+722	signal.cosine	everlight-engine/signals#waveform.cosine	everlight-engine/signals#waveform.cosine	sine과 위상 π/2 차	normal+boundary+rejection	signal.nonFinite	tests/motion-acceptance/rig-fields.ts#L191
+723	signal.triangle	everlight-engine/signals#waveform.triangle	everlight-engine/signals#waveform.triangle	절점에서 기울기 구분	normal+boundary+rejection	signal.nonFinite	tests/motion-acceptance/rig-fields.ts#L197
+724	signal.sawtooth	everlight-engine/signals#waveform.sawtooth	everlight-engine/signals#waveform.sawtooth	주기 끝을 시작에 귀속	normal+boundary+rejection	signal.nonFinite	tests/motion-acceptance/rig-fields.ts#L203
+725	signal.pulse	everlight-engine/signals#waveform.pulse	everlight-engine/signals#waveform.pulse	폭과 경계 포함 방향	normal+boundary+rejection	signal.duty	tests/motion-acceptance/rig-fields.ts#L209
+726	signal.noise	everlight-engine/signals#waveform.noise	everlight-engine/signals#waveform.noise	표본 순서 독립	normal+boundary+rejection	signal.seed	tests/motion-acceptance/rig-fields.ts#L215
+727	signal.oscillator	everlight-engine/signals#waveform.oscillator	everlight-engine/signals#waveform.oscillator	위상 초기값 명시	normal+boundary+rejection	signal.clock	tests/motion-acceptance/rig-fields.ts#L221
+728	signal.envelope	everlight-engine/signals#waveform.envelope	everlight-engine/signals#waveform.envelope	시각별 진폭 계수	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/rig-fields.ts#L227
+729	signal.phaseShift	everlight-engine/signals#waveform.phaseShift	everlight-engine/signals#waveform.phaseShift	위상 단위 확인	normal+boundary+rejection	time.range	tests/motion-acceptance/rig-fields.ts#L233
+730	signal.frequency	everlight-engine/signals#waveform.frequency	everlight-engine/signals#waveform.frequency	가변 주파수의 위상 누적	normal+boundary+rejection	signal.clock	tests/motion-acceptance/rig-fields.ts#L239
+731	signal.amplitude	everlight-engine/signals#waveform.amplitude	everlight-engine/signals#waveform.amplitude	출력 단위 재계산	normal+boundary+rejection	signal.nonFinite	tests/motion-acceptance/rig-fields.ts#L245
+732	signal.modulate	everlight-engine/signals#waveform.modulate	everlight-engine/signals#waveform.modulate	무차원 게인 또는 명시 변환	normal+boundary+rejection	signal.nonFinite	tests/motion-acceptance/rig-fields.ts#L251
+733	signal.sampleHold	everlight-engine/signals#waveform.sampleHold	everlight-engine/signals#waveform.sampleHold	hold와 허용 나이	normal+boundary+rejection	time.period	tests/motion-acceptance/rig-fields.ts#L257
+734	signal.lowPass	everlight-engine/signals#waveform.lowPass	everlight-engine/signals#waveform.lowPass	양의 차단 주파수와 초기값	normal+boundary+rejection	signal.clock	tests/motion-acceptance/rig-fields.ts#L263
+735	signal.highPass	everlight-engine/signals#waveform.highPass	everlight-engine/signals#waveform.highPass	원 신호에서 동기 저역값 제거	normal+boundary+rejection	signal.tau	tests/motion-acceptance/rig-fields.ts#L269
+736	signal.smooth	everlight-engine/signals#waveform.smooth	everlight-engine/signals#waveform.smooth	반감기와 초기값	normal+boundary+rejection	signal.tau	tests/motion-acceptance/rig-fields.ts#L275
+737	signal.derivative	everlight-engine/signals#waveform.derivative	everlight-engine/signals#waveform.derivative	이전 표본 차와 실제 시간차	normal+boundary+rejection	signal.clock	tests/motion-acceptance/rig-fields.ts#L281
+738	signal.integrate	everlight-engine/signals#waveform.integrate	everlight-engine/signals#waveform.integrate	적분 규칙·단위·재개 값	normal+boundary+rejection	signal.clock	tests/motion-acceptance/rig-fields.ts#L287
+739	signal.resample	everlight-engine/signals#waveform.resample	everlight-engine/signals#waveform.resample	시계 대응과 미래값 정책	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/rig-fields.ts#L293
+747	motion.oscillate	@everlight/procedural-motion#motion.oscillate	@everlight/procedural-motion#motion.oscillate	운동축과 자세 단위 연결	normal+boundary+rejection	spatial.zeroAxis	tests/motion-acceptance/rig-transfer.ts#L137
+748	motion.sway	@everlight/procedural-motion#motion.sway	@everlight/procedural-motion#motion.sway	바람을 굽힘각으로 변환	normal+boundary+rejection	math.nonFinite	tests/motion-acceptance/rig-transfer.ts#L143
+749	motion.breathe	@everlight/procedural-motion#motion.breathe	@everlight/procedural-motion#motion.breathe	흉부와 모프의 위상 공유	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-transfer.ts#L149
+750	motion.follow	@everlight/procedural-motion#motion.follow	@everlight/procedural-motion#motion.follow	최대 속도 제한	normal+boundary+rejection	motion.follow	tests/motion-acceptance/rig-transfer.ts#L155
+751	motion.lag	@everlight/procedural-motion#motion.lag	@everlight/procedural-motion#motion.lag	지연 이력과 초기 자세	normal+boundary+rejection	motion.history	tests/motion-acceptance/rig-transfer.ts#L161
+752	motion.spring	@everlight/procedural-motion#motion.spring	@everlight/procedural-motion#motion.spring	위치와 속도 복원	normal+boundary+rejection	motion.spring	tests/motion-acceptance/rig-transfer.ts#L167
+753	motion.noise	@everlight/procedural-motion#motion.noise	@everlight/procedural-motion#motion.noise	관절 키별로 시드 분리	normal+boundary+rejection	motion.noise	tests/motion-acceptance/rig-transfer.ts#L173
+754	motion.recoil	@everlight/procedural-motion#motion.recoil	@everlight/procedural-motion#motion.recoil	발사 키당 한 펄스	normal+boundary+rejection	motion.impulse	tests/motion-acceptance/rig-transfer.ts#L179
+755	motion.shake	@everlight/procedural-motion#motion.shake	@everlight/procedural-motion#motion.shake	카메라와 본체 채널 분리	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/rig-transfer.ts#L190
+756	motion.anticipate	@everlight/procedural-motion#motion.anticipate	@everlight/procedural-motion#motion.anticipate	예비 동작 구간 명시	normal+boundary+rejection	motion.span	tests/motion-acceptance/rig-transfer.ts#L200
+757	motion.overshoot	@everlight/procedural-motion#motion.overshoot	@everlight/procedural-motion#motion.overshoot	목표 초과 한도	normal+boundary+rejection	motion.peak	tests/motion-acceptance/rig-transfer.ts#L206
+758	motion.settle	@everlight/procedural-motion#motion.settle	@everlight/procedural-motion#motion.settle	정지 오차와 시간 상한	normal+boundary+rejection	motion.spring	tests/motion-acceptance/rig-transfer.ts#L212
+759	motion.propagate	@everlight/procedural-motion#motion.propagate	@everlight/procedural-motion#motion.propagate	마디별 지연과 경계 상태	normal+boundary+rejection	motion.history	tests/motion-acceptance/rig-transfer.ts#L218
+760	motion.phaseOffset	@everlight/procedural-motion#motion.phaseOffset	@everlight/procedural-motion#motion.phaseOffset	관절 키별 위상	normal+boundary+rejection	time.range	tests/motion-acceptance/rig-transfer.ts#L224
+761	motion.distribute	@everlight/procedural-motion#motion.distribute	@everlight/procedural-motion#motion.distribute	총 각도 보존	normal+boundary+rejection	motion.weights	tests/motion-acceptance/rig-transfer.ts#L230
+771	trajectory.define	@everlight/trajectory#trajectory.define	@everlight/trajectory#trajectory.define	시각 엄격 증가	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/control-travel.ts#L16
+772	trajectory.fromPath	@everlight/trajectory#trajectory.fromPath	@everlight/trajectory#trajectory.fromPath	호 길이와 시간 대응	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/control-travel.ts#L22
+773	trajectory.fromVelocity	@everlight/trajectory#trajectory.fromVelocity	@everlight/trajectory#trajectory.fromVelocity	속도 m/s와 예측 길이	normal+boundary+rejection	trajectory.duration	tests/motion-acceptance/control-travel.ts#L28
+774	trajectory.predict	@everlight/trajectory#trajectory.predict	@everlight/trajectory#trajectory.predict	예측 판 구분, 확정 이동 없음	normal+boundary+rejection	trajectory.horizon	tests/motion-acceptance/control-travel.ts#L34
+775	trajectory.sample	@everlight/trajectory#trajectory.sample	@everlight/trajectory#trajectory.sample	위치·방향·표본 시점	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/control-travel.ts#L40
+776	trajectory.velocity	@everlight/trajectory#trajectory.velocity	@everlight/trajectory#trajectory.velocity	초당 거리	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/control-travel.ts#L46
+777	trajectory.acceleration	@everlight/trajectory#trajectory.acceleration	@everlight/trajectory#trajectory.acceleration	속도 미분	normal+boundary+rejection	trajectory.domain	tests/motion-acceptance/control-travel.ts#L52
+778	trajectory.curvature	@everlight/trajectory#trajectory.curvature	@everlight/trajectory#trajectory.curvature	정지점 정의 불가 보고	normal+boundary+rejection	trajectory.stationary	tests/motion-acceptance/control-travel.ts#L58
+779	trajectory.smooth	@everlight/trajectory#trajectory.smooth	@everlight/trajectory#trajectory.smooth	접촉 앵커와 끝점 보존	normal+boundary+rejection	trajectory.passes	tests/motion-acceptance/control-travel.ts#L64
+780	trajectory.limitSpeed	@everlight/trajectory#trajectory.limitSpeed	@everlight/trajectory#trajectory.limitSpeed	길이 대비 시간 하한	normal+boundary+rejection	trajectory.vector	tests/motion-acceptance/control-travel.ts#L70
+781	trajectory.limitAcceleration	@everlight/trajectory#trajectory.limitAcceleration	@everlight/trajectory#trajectory.limitAcceleration	가속 한도와 지연 보고	normal+boundary+rejection	trajectory.duration	tests/motion-acceptance/control-travel.ts#L76
+782	trajectory.project	@everlight/trajectory#trajectory.project	@everlight/trajectory#trajectory.project	지면 판 고정	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/control-travel.ts#L82
+783	trajectory.blend	@everlight/trajectory#trajectory.blend	@everlight/trajectory#trajectory.blend	시각·공간 재표본 후 합성	normal+boundary+rejection	trajectory.space	tests/motion-acceptance/control-travel.ts#L88
+784	trajectory.distance	@everlight/trajectory#trajectory.distance	@everlight/trajectory#trajectory.distance	구간 호 길이와 적분 오차	normal+boundary+rejection	trajectory.span	tests/motion-acceptance/control-travel.ts#L94
+798	gait.define	@everlight/locomotion#gait.define	@everlight/locomotion#gait.define	모든 사지 키 일치	normal+boundary+rejection	gait.invalid	tests/motion-acceptance/control-travel.ts#L106
+799	gait.phase	@everlight/locomotion#gait.phase	@everlight/locomotion#gait.phase	주기 내 [0,1)	normal+boundary+rejection	gait.phase	tests/motion-acceptance/control-travel.ts#L112
+800	gait.cycle	@everlight/locomotion#gait.cycle	@everlight/locomotion#gait.cycle	양의 초	normal+boundary+rejection	gait.frequency	tests/motion-acceptance/control-travel.ts#L118
+801	gait.limb	@everlight/locomotion#gait.limb	@everlight/locomotion#gait.limb	사지당 말단 지정	normal+boundary+rejection	gait.limb	tests/motion-acceptance/control-travel.ts#L124
+802	gait.stride	@everlight/locomotion#gait.stride	@everlight/locomotion#gait.stride	한 주기 전진 거리	normal+boundary+rejection	gait.frequency	tests/motion-acceptance/control-travel.ts#L130
+803	gait.frequency	@everlight/locomotion#gait.frequency	@everlight/locomotion#gait.frequency	주기와 모순이면 거절	normal+boundary+rejection	gait.frequency	tests/motion-acceptance/control-travel.ts#L136
+804	gait.dutyFactor	@everlight/locomotion#gait.dutyFactor	@everlight/locomotion#gait.dutyFactor	접지 비율 0~1	normal+boundary+rejection	gait.limb	tests/motion-acceptance/control-travel.ts#L142
+805	gait.phaseOffset	@everlight/locomotion#gait.phaseOffset	@everlight/locomotion#gait.phaseOffset	위상 단위는 주기 비율	normal+boundary+rejection	gait.limb	tests/motion-acceptance/control-travel.ts#L148
+806	gait.stance	@everlight/locomotion#gait.stance	@everlight/locomotion#gait.stance	시작 포함, 이탈 제외	normal+boundary+rejection	gait.phase	tests/motion-acceptance/control-travel.ts#L154
+807	gait.swing	@everlight/locomotion#gait.swing	@everlight/locomotion#gait.swing	stance의 여집합	normal+boundary+rejection	gait.phase	tests/motion-acceptance/control-travel.ts#L160
+808	gait.footTrajectory	@everlight/locomotion#gait.footTrajectory	@everlight/locomotion#gait.footTrajectory	지지 중 고정, 공중 높이	normal+boundary+rejection	gait.arc	tests/motion-acceptance/control-travel.ts#L166
+809	gait.transition	@everlight/locomotion#gait.transition	@everlight/locomotion#gait.transition	남은 지지 시간 보존	normal+boundary+rejection	gait.transition	tests/motion-acceptance/control-travel.ts#L172
+810	gait.adapt	@everlight/locomotion#gait.adapt	@everlight/locomotion#gait.adapt	도달 길이와 보폭 제한	normal+boundary+rejection	gait.frequency	tests/motion-acceptance/control-travel.ts#L178
+811	locomotion.steer	@everlight/locomotion#locomotion.steer	@everlight/locomotion#locomotion.steer	이동 방향과 시선 분리	normal+boundary+rejection	trajectory.limit	tests/motion-acceptance/control-travel.ts#L184
+812	locomotion.turn	@everlight/locomotion#locomotion.turn	@everlight/locomotion#locomotion.turn	각속도 상한	normal+boundary+rejection	gait.turn	tests/motion-acceptance/control-travel.ts#L190
+813	locomotion.stop	@everlight/locomotion#locomotion.stop	@everlight/locomotion#locomotion.stop	정지 거리와 마지막 지지점	normal+boundary+rejection	trajectory.limit	tests/motion-acceptance/control-travel.ts#L196
+814	locomotion.step	@everlight/locomotion#locomotion.step	@everlight/locomotion#locomotion.step	디딤 키 한 개	normal+boundary+rejection	gait.missingFoot	tests/motion-acceptance/control-travel.ts#L202
+815	locomotion.jump	@everlight/locomotion#locomotion.jump	@everlight/locomotion#locomotion.jump	접지 해제는 승인 후	normal+boundary+rejection	trajectory.horizon	tests/motion-acceptance/control-travel.ts#L208
+816	locomotion.land	@everlight/locomotion#locomotion.land	@everlight/locomotion#locomotion.land	같은 접촉의 중복 착지 차단	normal+boundary+rejection	contact.surface	tests/motion-acceptance/control-travel.ts#L214
+822	contact.detect	@everlight/contact#contact.detect	@everlight/contact#contact.detect	실제·예측 접촉 구분	normal+boundary+rejection	contact.tolerance	tests/motion-acceptance/control-travel.ts#L228
+823	contact.project	@everlight/contact#contact.project	@everlight/contact#contact.project	점·법선·표면 판 보존	normal+boundary+rejection	contact.stale	tests/motion-acceptance/control-travel.ts#L234
+824	contact.normal	@everlight/contact#contact.normal	@everlight/contact#contact.normal	가역 공간으로 변환	normal+boundary+rejection	contact.normal	tests/motion-acceptance/control-travel.ts#L241
+825	contact.lock	@everlight/contact#contact.lock	@everlight/contact#contact.lock	지지체 로컬 좌표로 보관	normal+boundary+rejection	contact.surface	tests/motion-acceptance/control-travel.ts#L247
+826	contact.release	@everlight/contact#contact.release	@everlight/contact#contact.release	해당 세대에서 한 번	normal+boundary+rejection	trajectory.vector	tests/motion-acceptance/control-travel.ts#L254
+827	contact.plan	@everlight/contact#contact.plan	@everlight/contact#contact.plan	시점·사지·지지체 명시	normal+boundary+rejection	contact.surface	tests/motion-acceptance/control-travel.ts#L260
+828	contact.predict	@everlight/contact#contact.predict	@everlight/contact#contact.predict	실제 사건 발행 금지	normal+boundary+rejection	trajectory.horizon	tests/motion-acceptance/control-travel.ts#L266
+829	contact.slip	@everlight/contact#contact.slip	@everlight/contact#contact.slip	접선 방향 상대 이동량	normal+boundary+rejection	contact.normal	tests/motion-acceptance/control-travel.ts#L272
+830	contact.supportPolygon	@everlight/contact#contact.supportPolygon	@everlight/contact#contact.supportPolygon	점·선분·볼록 다각형 구분	normal+boundary+rejection	contact.degenerate	tests/motion-acceptance/control-travel.ts#L278
+831	balance.centerOfMass	@everlight/contact#balance.centerOfMass	@everlight/contact#balance.centerOfMass	kinematics.centerOfMass와 동일	normal+boundary+rejection	balance.mass	tests/motion-acceptance/control-travel.ts#L284
+832	balance.project	@everlight/contact#balance.project	@everlight/contact#balance.project	평행 투영 불가 보고	normal+boundary+rejection	balance.parallel	tests/motion-acceptance/control-travel.ts#L297
+833	balance.margin	@everlight/contact#balance.margin	@everlight/contact#balance.margin	안쪽 양수, 바깥 음수	normal+boundary+rejection	contact.point	tests/motion-acceptance/control-travel.ts#L303
+834	balance.adjust	@everlight/contact#balance.adjust	@everlight/contact#balance.adjust	골반과 계획 발의 목표만	normal+boundary+rejection	contact.degenerate	tests/motion-acceptance/control-travel.ts#L309
+835	balance.recover	@everlight/contact#balance.recover	@everlight/contact#balance.recover	재디딤·손 짚기 우선순위	normal+boundary+rejection	contact.degenerate	tests/motion-acceptance/control-travel.ts#L315
+836	balance.validate	@everlight/contact#balance.validate	@everlight/contact#balance.validate	정적 여유와 동적 안정 구분	normal+boundary+rejection	balance.height	tests/motion-acceptance/control-travel.ts#L321
+842	motionDatabase.define	@everlight/motion-search#motionDatabase.define	@everlight/motion-search#motionDatabase.define	판·표본률·기준 골격 고정	normal+boundary+rejection	search.id	tests/motion-acceptance/control-search-edit.ts#L13
+843	motionDatabase.add	@everlight/motion-search#motionDatabase.add	@everlight/motion-search#motionDatabase.add	표본 키 유일성	normal+boundary+rejection	search.id	tests/motion-acceptance/control-search-edit.ts#L19
+844	motionDatabase.index	@everlight/motion-search#motionDatabase.index	@everlight/motion-search#motionDatabase.index	원본 판과 거리 정의 고정	normal+boundary+rejection	search.id	tests/motion-acceptance/control-search-edit.ts#L25
+845	motionFeature.pose	@everlight/motion-search#motionFeature.pose	@everlight/motion-search#motionFeature.pose	루트 상대 위치와 방향	normal+boundary+rejection	search.dimension	tests/motion-acceptance/control-search-edit.ts#L31
+846	motionFeature.velocity	@everlight/motion-search#motionFeature.velocity	@everlight/motion-search#motionFeature.velocity	속도 기준 시각 일치	normal+boundary+rejection	search.time	tests/motion-acceptance/control-search-edit.ts#L44
+847	motionFeature.trajectory	@everlight/motion-search#motionFeature.trajectory	@everlight/motion-search#motionFeature.trajectory	미래 표본의 상대 좌표	normal+boundary+rejection	search.dimension	tests/motion-acceptance/control-search-edit.ts#L50
+848	motionFeature.contact	@everlight/motion-search#motionFeature.contact	@everlight/motion-search#motionFeature.contact	잠금 키와 마스크	normal+boundary+rejection	search.keys	tests/motion-acceptance/control-search-edit.ts#L56
+849	motionFeature.normalize	@everlight/motion-search#motionFeature.normalize	@everlight/motion-search#motionFeature.normalize	학습 집합 통계 고정, 영 분산 제외	normal+boundary+rejection	search.scale	tests/motion-acceptance/control-search-edit.ts#L62
+850	motionFeature.weight	@everlight/motion-search#motionFeature.weight	@everlight/motion-search#motionFeature.weight	음수·전부 0 거절	normal+boundary+rejection	search.weight	tests/motion-acceptance/control-search-edit.ts#L68
+851	motionSearch.query	@everlight/motion-search#motionSearch.query	@everlight/motion-search#motionSearch.rank	스키마와 DB 판 대조	normal+boundary+rejection	search.revision	tests/motion-acceptance/control-search-edit.ts#L74
+852	motionSearch.distance	@everlight/motion-search#motionSearch.distance	@everlight/motion-search#motionSearch.distance	항목별 정규화 제곱합	normal+boundary+rejection	search.dimension	tests/motion-acceptance/control-search-edit.ts#L80
+853	motionSearch.filter	@everlight/motion-search#motionSearch.filter	@everlight/motion-search#motionSearch.filter	금지 태그·필수 접촉 먼저	normal+boundary+rejection	search.keys	tests/motion-acceptance/control-search-edit.ts#L86
+854	motionSearch.nearest	@everlight/motion-search#motionSearch.nearest	@everlight/motion-search#motionSearch.select	정확 검색과 동률 대조	normal+boundary+rejection	search.count	tests/motion-acceptance/control-search-edit.ts#L92
+855	motionSearch.rank	@everlight/motion-search#motionSearch.rank	@everlight/motion-search#motionSearch.rank	총비용·자산 키·표본순	normal+boundary+rejection	search.switch	tests/motion-acceptance/control-search-edit.ts#L98
+856	motionSearch.select	@everlight/motion-search#motionSearch.select	@everlight/motion-search#motionSearch.select	빈 집합 정책과 차선 기록	normal+boundary+rejection	search.noMatch	tests/motion-acceptance/control-search-edit.ts#L104
+857	motionSearch.continuity	@everlight/motion-search#motionSearch.continuity	@everlight/motion-search#motionSearch.continuity	점프·재선택 벌점 분해	normal+boundary+rejection	search.switch	tests/motion-acceptance/control-search-edit.ts#L110
+867	dynamics.mass	@everlight/dynamics#dynamics.mass	@everlight/dynamics#dynamics.mass	양의 질량과 고정점 분리	normal+boundary+rejection	dynamics.mass	tests/motion-acceptance/control-physics.ts#L17
+868	dynamics.inertia	@everlight/dynamics#dynamics.inertia	@everlight/dynamics#dynamics.inertia	질량중심 기준 대칭 양의 정부호	normal+boundary+rejection	dynamics.mass	tests/motion-acceptance/control-physics.ts#L23
+869	dynamics.velocity	@everlight/dynamics#dynamics.velocity	@everlight/dynamics#dynamics.velocity	m/s	normal+boundary+rejection	dynamics.time	tests/motion-acceptance/control-physics.ts#L29
+870	dynamics.angularVelocity	@everlight/dynamics#dynamics.angularVelocity	@everlight/dynamics#dynamics.angularVelocity	rad/s	normal+boundary+rejection	dynamics.time	tests/motion-acceptance/control-physics.ts#L35
+871	dynamics.force	@everlight/dynamics#dynamics.force	@everlight/dynamics#dynamics.force	작용점과 N	normal+boundary+rejection	dynamics.vector	tests/motion-acceptance/control-physics.ts#L41
+872	dynamics.torque	@everlight/dynamics#dynamics.torque	@everlight/dynamics#dynamics.torque	N·m, 축 정규화	normal+boundary+rejection	dynamics.vector	tests/motion-acceptance/control-physics.ts#L47
+873	dynamics.impulse	@everlight/dynamics#dynamics.impulse	@everlight/dynamics#dynamics.impulse	N·s, 같은 키 한 번	normal+boundary+rejection	dynamics.particle	tests/motion-acceptance/control-physics.ts#L53
+874	dynamics.gravity	@everlight/dynamics#dynamics.gravity	@everlight/dynamics#dynamics.gravity	질량과 중력의 곱	normal+boundary+rejection	dynamics.particle	tests/motion-acceptance/control-physics.ts#L59
+875	dynamics.drag	@everlight/dynamics#dynamics.drag	@everlight/dynamics#dynamics.drag	상대 운동 반대 방향	normal+boundary+rejection	dynamics.drag	tests/motion-acceptance/control-physics.ts#L65
+876	dynamics.damping	@everlight/dynamics#dynamics.damping	@everlight/dynamics#dynamics.damping	비음수 감쇠	normal+boundary+rejection	dynamics.damping	tests/motion-acceptance/control-physics.ts#L71
+877	dynamics.friction	@everlight/dynamics#dynamics.friction	@everlight/dynamics#dynamics.friction	마찰 한도와 접선	normal+boundary+rejection	dynamics.friction	tests/motion-acceptance/control-physics.ts#L77
+878	dynamics.spring	@everlight/dynamics#dynamics.spring	@everlight/dynamics#dynamics.spring	늘어난 길이에 비례	normal+boundary+rejection	dynamics.spring	tests/motion-acceptance/control-physics.ts#L83
+879	dynamics.motor	@everlight/dynamics#dynamics.motor	@everlight/dynamics#dynamics.motor	축과 힘·토크 상한	normal+boundary+rejection	dynamics.motor	tests/motion-acceptance/control-physics.ts#L89
+880	dynamics.integrate	@everlight/dynamics#dynamics.integrate	@everlight/dynamics#dynamics.predict	시간 적분만 수행	normal+boundary+rejection	dynamics.time	tests/motion-acceptance/control-physics.ts#L95
+881	dynamics.predict	@everlight/dynamics#dynamics.predict	@everlight/dynamics#dynamics.predict	별도 후보, 외부 효과 0	normal+boundary+rejection	dynamics.particle	tests/motion-acceptance/control-physics.ts#L101
+882	dynamics.step	@everlight/dynamics#dynamics.step	@everlight/dynamics#dynamics.step	적분·제약·속도 갱신	normal+boundary+rejection	motion.stepBudget	tests/motion-acceptance/control-physics.ts#L107
+896	secondary.springBone	@everlight/secondary#secondary.springBone	@everlight/secondary#secondary.springBone	동적 끝점을 관절축에 복원	normal+boundary+rejection	dynamics.spring	tests/motion-acceptance/control-physics.ts#L114
+897	secondary.chain	@everlight/secondary#secondary.chain	@everlight/secondary#secondary.chain	연결 간격과 굽힘 제한	normal+boundary+rejection	motion.stepBudget	tests/motion-acceptance/control-physics.ts#L120
+898	secondary.inertia	@everlight/secondary#secondary.inertia	@everlight/secondary#secondary.inertia	기준계 가속도와 반대	normal+boundary+rejection	dynamics.particle	tests/motion-acceptance/control-physics.ts#L126
+899	secondary.followThrough	@everlight/secondary#secondary.followThrough	@everlight/secondary#secondary.springBone	여진과 수렴 기준	normal+boundary+rejection	dynamics.time	tests/motion-acceptance/control-physics.ts#L132
+900	secondary.drag	@everlight/secondary#secondary.drag	@everlight/secondary#secondary.drag	감쇠력으로 전개	normal+boundary+rejection	dynamics.damping	tests/motion-acceptance/control-physics.ts#L138
+901	secondary.wind	@everlight/secondary#secondary.wind	@everlight/secondary#secondary.wind	풍속에서 힘으로 변환	normal+boundary+rejection	dynamics.vector	tests/motion-acceptance/control-physics.ts#L144
+902	secondary.collide	@everlight/secondary#secondary.collide	@everlight/secondary#secondary.collide	표면 판과 간격 검사	normal+boundary+rejection	secondary.floor	tests/motion-acceptance/control-physics.ts#L150
+903	secondary.limit	@everlight/secondary#secondary.limit	@everlight/secondary#secondary.limit	constraint.limit에 위임	normal+boundary+rejection	dynamics.infeasible	tests/motion-acceptance/control-physics.ts#L156
+904	secondary.pin	@everlight/secondary#secondary.pin	@everlight/secondary#secondary.pin	앵커 판과 자유도	normal+boundary+rejection	secondary.attachment	tests/motion-acceptance/control-physics.ts#L162
+905	secondary.reset	@everlight/secondary#secondary.reset	@everlight/secondary#secondary.reset	이전 속도·승수 제거	normal+boundary+rejection	secondary.attachment	tests/motion-acceptance/control-physics.ts#L168
+913	cloth.define	@everlight/cloth#cloth.define	@everlight/cloth#cloth.define	원본 코너와 시뮬레이션 점 구분	normal+boundary+rejection	dynamics.mass	tests/motion-acceptance/shape-material.ts#L161
+914	cloth.pin	@everlight/cloth#cloth.pin	@everlight/cloth#cloth.pin	봉제점과 고정점 충돌 검사	normal+boundary+rejection	cloth.index	tests/motion-acceptance/shape-material.ts#L167
+915	cloth.stretch	@everlight/cloth#cloth.stretch	@everlight/cloth#cloth.stretch	날실·씨실 휴지 길이	normal+boundary+rejection	cloth.compliance	tests/motion-acceptance/shape-material.ts#L173
+916	cloth.shear	@everlight/cloth#cloth.shear	@everlight/cloth#cloth.shear	전단 방향 지정	normal+boundary+rejection	cloth.index	tests/motion-acceptance/shape-material.ts#L179
+917	cloth.bend	@everlight/cloth#cloth.bend	@everlight/cloth#cloth.bend	공유 변과 기준각	normal+boundary+rejection	cloth.hinge	tests/motion-acceptance/shape-material.ts#L185
+918	cloth.seam	@everlight/cloth#cloth.seam	@everlight/cloth#cloth.seam	길이 차와 짝 누락 검사	normal+boundary+rejection	cloth.index	tests/motion-acceptance/shape-material.ts#L191
+919	cloth.thickness	@everlight/cloth#cloth.thickness	@everlight/cloth#cloth.thickness	양의 접촉 간격	normal+boundary+rejection	cloth.positive	tests/motion-acceptance/shape-material.ts#L197
+920	cloth.selfCollision	@everlight/cloth#cloth.selfCollision	@everlight/cloth#cloth.selfCollision	이웃 제외·초과 시 보고	normal+boundary+rejection	cloth.budget	tests/motion-acceptance/shape-material.ts#L203
+921	cloth.aerodynamics	@everlight/cloth#cloth.aerodynamics	@everlight/cloth#cloth.aerodynamics	양면 상대풍과 면적	normal+boundary+rejection	animation.direction	tests/motion-acceptance/shape-material.ts#L209
+922	cloth.tether	@everlight/cloth#cloth.tether	@everlight/cloth#cloth.tether	최대 길이 단측 제한	normal+boundary+rejection	cloth.index	tests/motion-acceptance/shape-material.ts#L215
+923	softBody.define	@everlight/cloth#softBody.define	@everlight/cloth#softBody.define	방향 있는 유효 셀	normal+boundary+rejection	geometry.invertedCell	tests/motion-acceptance/shape-material.ts#L221
+924	softBody.elasticity	@everlight/cloth#softBody.elasticity	@everlight/cloth#softBody.elasticity	단위와 안정 범위	normal+boundary+rejection	cloth.positive	tests/motion-acceptance/shape-material.ts#L227
+925	softBody.volume	@everlight/cloth#softBody.volume	@everlight/cloth#softBody.volume	부호 반전 검사	normal+boundary+rejection	geometry.invertedCell	tests/motion-acceptance/shape-material.ts#L233
+926	softBody.shapeMatching	@everlight/cloth#softBody.shapeMatching	@everlight/cloth#softBody.shapeMatching	최적 강체와 퇴화 검사	normal+boundary+rejection	cloth.degenerate	tests/motion-acceptance/shape-material.ts#L239
+927	softBody.pressure	@everlight/cloth#softBody.pressure	@everlight/cloth#softBody.pressure	닫힌 면의 바깥 방향	normal+boundary+rejection	cloth.open	tests/motion-acceptance/shape-material.ts#L245
+928	softBody.plasticity	@everlight/cloth#softBody.plasticity	@everlight/cloth#softBody.plasticity	소성 변형 판 따로 저장	normal+boundary+rejection	cloth.plasticity	tests/motion-acceptance/shape-material.ts#L251
+929	softBody.fracture	@everlight/cloth#softBody.fracture	@everlight/cloth#softBody.fracture	새 연결은 모델링 승인 후	normal+boundary+rejection	cloth.positive	tests/motion-acceptance/shape-material.ts#L257
+935	ragdoll.define	@everlight/physical-control#ragdoll.define	@everlight/physical-control#ragdoll.define	물리 키와 골격 대응 분리	normal+boundary+rejection	control.ownership	tests/motion-acceptance/control-physics.ts#L177
+936	ragdoll.fromSkeleton	@everlight/physical-control#ragdoll.fromSkeleton	@everlight/physical-control#ragdoll.fromSkeleton	질량·충돌체 결정 근거	normal+boundary+rejection	control.ownership	tests/motion-acceptance/control-physics.ts#L183
+937	ragdoll.collider	@everlight/physical-control#ragdoll.collider	@everlight/physical-control#ragdoll.collider	자기 충돌 그룹 명시	normal+boundary+rejection	control.gain	tests/motion-acceptance/control-physics.ts#L189
+938	ragdoll.joint	@everlight/physical-control#ragdoll.joint	@everlight/physical-control#ragdoll.joint	중복 자유도 검사	normal+boundary+rejection	control.joint	tests/motion-acceptance/control-physics.ts#L195
+939	ragdoll.activate	@everlight/physical-control#ragdoll.activate	@everlight/physical-control#ragdoll.activate	해제 시 속도 인계	normal+boundary+rejection	control.ownership	tests/motion-acceptance/control-physics.ts#L201
+940	controller.targetPose	@everlight/physical-control#controller.targetPose	@everlight/physical-control#controller.targetPose	물리 관절 기준으로 변환	normal+boundary+rejection	control.nonFinite	tests/motion-acceptance/control-physics.ts#L207
+941	controller.targetVelocity	@everlight/physical-control#controller.targetVelocity	@everlight/physical-control#controller.targetVelocity	목표 속도 단위 확인	normal+boundary+rejection	control.nonFinite	tests/motion-acceptance/control-physics.ts#L213
+942	controller.pd	@everlight/physical-control#controller.pd	@everlight/physical-control#controller.pd	각도 최단 오차와 감쇠	normal+boundary+rejection	control.pd	tests/motion-acceptance/control-physics.ts#L219
+943	controller.pid	@everlight/physical-control#controller.pid	@everlight/physical-control#controller.pid	포화 때 적분 정지	normal+boundary+rejection	control.pid	tests/motion-acceptance/control-physics.ts#L225
+944	controller.stiffness	@everlight/physical-control#controller.stiffness	@everlight/physical-control#controller.damping	축별 비음수 강성	normal+boundary+rejection	control.gain	tests/motion-acceptance/control-physics.ts#L231
+945	controller.damping	@everlight/physical-control#controller.damping	@everlight/physical-control#controller.damping	축별 비음수 감쇠	normal+boundary+rejection	control.gain	tests/motion-acceptance/control-physics.ts#L237
+946	controller.maxForce	@everlight/physical-control#controller.maxForce	@everlight/physical-control#controller.damping	힘과 토크 한도 분리	normal+boundary+rejection	control.gain	tests/motion-acceptance/control-physics.ts#L243
+947	controller.track	@everlight/physical-control#controller.track	@everlight/physical-control#controller.track	목표만 읽고 적분은 한 번	normal+boundary+rejection	control.unit	tests/motion-acceptance/control-physics.ts#L249
+948	controller.balance	@everlight/physical-control#controller.balance	@everlight/physical-control#controller.balance	지지 한계 밖이면 재디딤	normal+boundary+rejection	control.pd	tests/motion-acceptance/control-physics.ts#L255
+949	controller.recover	@everlight/physical-control#controller.recover	@everlight/physical-control#ragdoll.activate	넘어짐·일어서기·권한 인계	normal+boundary+rejection	control.axis	tests/motion-acceptance/control-physics.ts#L261
+950	physics.blendPose	@everlight/physical-control#physics.blendPose	@everlight/physical-control#physics.blendPose	표시용 혼합, 몸 위치 재확정 금지	normal+boundary+rejection	control.blend	tests/motion-acceptance/control-physics.ts#L267
+966	facial.define	@everlight/face#facial.define	@everlight/face#facial.define	좌우·강도·중립 자세	normal+boundary+rejection	face.owner	tests/motion-acceptance/shape-appearance.ts#L32
+967	facial.actionUnit	@everlight/face#facial.actionUnit	@everlight/face#facial.actionUnit	행위 단위와 표정 이름 구분	normal+boundary+rejection	face.ratio	tests/motion-acceptance/shape-appearance.ts#L38
+968	facial.expression	@everlight/face#facial.expression	@everlight/face#facial.expression	프리셋의 계수 묶음	normal+boundary+rejection	face.ratio	tests/motion-acceptance/shape-appearance.ts#L44
+969	facial.emotion	@everlight/face#facial.emotion	@everlight/face#facial.emotion	작품별 매핑, 감정 추정 없음	normal+boundary+rejection	face.preset	tests/motion-acceptance/shape-appearance.ts#L50
+970	facial.viseme	@everlight/face#facial.viseme	@everlight/face#facial.viseme	언어와 발음판	normal+boundary+rejection	face.viseme	tests/motion-acceptance/shape-appearance.ts#L56
+971	facial.phonemeMap	@everlight/face#facial.phonemeMap	@everlight/face#facial.phonemeMap	미등록 음소 정책	normal+boundary+rejection	face.language	tests/motion-acceptance/shape-appearance.ts#L62
+972	facial.lipSync	@everlight/face#facial.lipSync	@everlight/face#facial.lipSync	원 음성 시각·선행·겹침	normal+boundary+rejection	face.clock	tests/motion-acceptance/shape-appearance.ts#L68
+973	facial.jaw	@everlight/face#facial.jaw	@everlight/face#facial.jaw	턱 회전과 모프 분담	normal+boundary+rejection	face.ratio	tests/motion-acceptance/shape-appearance.ts#L74
+974	facial.gaze	@everlight/face#facial.gaze	@everlight/face#facial.gaze	수렴 거리와 안구 각도	normal+boundary+rejection	animation.direction	tests/motion-acceptance/shape-appearance.ts#L80
+975	facial.blink	@everlight/face#facial.blink	@everlight/face#facial.blink	양쪽 눈과 재개 시각	normal+boundary+rejection	face.blink	tests/motion-acceptance/shape-appearance.ts#L86
+976	facial.saccade	@everlight/face#facial.saccade	@everlight/face#facial.saccade	점프 속도와 고정 구간	normal+boundary+rejection	face.time	tests/motion-acceptance/shape-appearance.ts#L92
+977	facial.pupil	@everlight/face#facial.pupil	@everlight/face#facial.pupil	눈동자 재질 범위	normal+boundary+rejection	face.ratio	tests/motion-acceptance/shape-appearance.ts#L98
+978	facial.asymmetry	@everlight/face#facial.asymmetry	@everlight/face#facial.asymmetry	좌우 차이 한도	normal+boundary+rejection	face.ratio	tests/motion-acceptance/shape-appearance.ts#L104
+979	facial.blend	@everlight/face#facial.blend	@everlight/face#facial.blend	소유자 충돌과 포화량	normal+boundary+rejection	face.layers	tests/motion-acceptance/shape-appearance.ts#L110
+980	facial.corrective	@everlight/face#facial.corrective	@everlight/face#facial.corrective	이중 보정 방지	normal+boundary+rejection	geometry.keys	tests/motion-acceptance/shape-appearance.ts#L117
+981	facial.retarget	@everlight/face#facial.retarget	@everlight/face#facial.retarget	누락 채널·좌우 기준	normal+boundary+rejection	geometry.keys	tests/motion-acceptance/shape-appearance.ts#L123
+987	strand.define	@everlight/strands#strand.define	@everlight/strands#strand.define	가닥·가이드 원본 키	normal+boundary+rejection	strand.missingGuide	tests/motion-acceptance/shape-appearance.ts#L135
+988	strand.root	@everlight/strands#strand.root	@everlight/strands#strand.root	합 1과 면 판	normal+boundary+rejection	geometry.bary	tests/motion-acceptance/shape-appearance.ts#L141
+989	strand.guide	@everlight/strands#strand.guide	@everlight/strands#strand.guide	노드 순서와 꼬임 방향	normal+boundary+rejection	strand.segment	tests/motion-acceptance/shape-appearance.ts#L147
+990	strand.interpolate	@everlight/strands#strand.interpolate	@everlight/strands#strand.interpolate	뿌리 고정과 재현 가능한 분포	normal+boundary+rejection	strand.missingGuide	tests/motion-acceptance/shape-appearance.ts#L153
+991	strand.length	@everlight/strands#strand.length	@everlight/strands#strand.length	양의 호 길이	normal+boundary+rejection	strand.range	tests/motion-acceptance/shape-appearance.ts#L159
+992	strand.width	@everlight/strands#strand.width	@everlight/strands#strand.width	반경과 지름 구분	normal+boundary+rejection	strand.range	tests/motion-acceptance/shape-appearance.ts#L165
+993	strand.clump	@everlight/strands#strand.clump	@everlight/strands#strand.clump	뭉치 대표와 경계	normal+boundary+rejection	strand.missingGuide	tests/motion-acceptance/shape-appearance.ts#L171
+994	strand.curl	@everlight/strands#strand.curl	@everlight/strands#strand.curl	기준 프레임 연속성	normal+boundary+rejection	strand.range	tests/motion-acceptance/shape-appearance.ts#L177
+995	strand.frizz	@everlight/strands#strand.frizz	@everlight/strands#strand.frizz	가닥 키별 난수	normal+boundary+rejection	strand.seed	tests/motion-acceptance/shape-appearance.ts#L183
+996	strand.comb	@everlight/strands#strand.comb	@everlight/strands#strand.comb	두피 접선에 투영	normal+boundary+rejection	animation.direction	tests/motion-acceptance/shape-appearance.ts#L189
+997	strand.trim	@everlight/strands#strand.trim	@everlight/strands#strand.trim	뿌리·제어 키 보존	normal+boundary+rejection	strand.range	tests/motion-acceptance/shape-appearance.ts#L195
+998	strand.bind	@everlight/strands#strand.bind	@everlight/strands#strand.bind	실제 변형 표면에서 복원	normal+boundary+rejection	geometry.topology	tests/motion-acceptance/shape-appearance.ts#L201
+999	strand.simulate	@everlight/strands#strand.simulate	@everlight/strands#strand.simulate	가이드만 한 번 적분	normal+boundary+rejection	strand.tick	tests/motion-acceptance/shape-appearance.ts#L207
+1000	strand.collide	@everlight/strands#strand.collide	@everlight/strands#strand.collide	몸·가닥의 간격 명시	normal+boundary+rejection	strand.range	tests/motion-acceptance/shape-appearance.ts#L213
+1001	strand.lod	@everlight/strands#strand.lod	@everlight/strands#strand.lod	유지할 뿌리·폭·전환 명시	normal+boundary+rejection	strand.budget	tests/motion-acceptance/shape-appearance.ts#L219
+1011	keyframe.insert	@everlight/motion-authoring#keyframe.insert	@everlight/motion-authoring#keyframe.insert	같은 시각 충돌 정책	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/control-search-edit.ts#L133
+1012	keyframe.remove	@everlight/motion-authoring#keyframe.remove	@everlight/motion-authoring#keyframe.remove	마지막 키 삭제 의미 확인	normal+boundary+rejection	edit.empty	tests/motion-acceptance/control-search-edit.ts#L139
+1013	keyframe.move	@everlight/motion-authoring#keyframe.move	@everlight/motion-authoring#keyframe.move	순서 역전·보호 구간 검사	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/control-search-edit.ts#L145
+1014	keyframe.scale	@everlight/motion-authoring#keyframe.scale	@everlight/motion-authoring#keyframe.scale	단위와 회전 표현 보존	normal+boundary+rejection	edit.lock	tests/motion-acceptance/control-search-edit.ts#L151
+1015	keyframe.tangent	@everlight/motion-authoring#keyframe.tangent	@everlight/motion-authoring#keyframe.tangent	초당 접선과 연결 정책	normal+boundary+rejection	edit.interpolation	tests/motion-acceptance/control-search-edit.ts#L157
+1016	keyframe.snap	@everlight/motion-authoring#keyframe.snap	@everlight/motion-authoring#keyframe.snap	동률과 중복 병합 정책	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/control-search-edit.ts#L163
+1017	keyframe.reduce	@everlight/motion-authoring#keyframe.reduce	@everlight/motion-authoring#keyframe.reduce	clip.reduceKeys와 같은 기준	normal+boundary+rejection	edit.contactLoss	tests/motion-acceptance/control-search-edit.ts#L169
+1018	animation.bake	@everlight/motion-authoring#animation.bake	@everlight/motion-authoring#animation.bake	원본 보존, clip.bake로 전개	normal+boundary+rejection	edit.rate	tests/motion-acceptance/control-search-edit.ts#L175
+1019	animation.record	@everlight/motion-authoring#animation.record	@everlight/motion-authoring#animation.record	확정 표본·누락 구간 기록	normal+boundary+rejection	edit.clock	tests/motion-acceptance/control-search-edit.ts#L181
+1020	animation.capture	@everlight/motion-authoring#animation.capture	@everlight/motion-authoring#animation.capture	권한·원시각·소실 표시	normal+boundary+rejection	edit.capture	tests/motion-acceptance/control-search-edit.ts#L187
+1021	animation.clean	@everlight/motion-authoring#animation.clean	@everlight/motion-authoring#animation.clean	원본 판과 수정 이력	normal+boundary+rejection	edit.contactLoss	tests/motion-acceptance/control-search-edit.ts#L193
+1022	animation.compare	@everlight/motion-authoring#animation.compare	@everlight/motion-authoring#take.compare	키·시각 대응 뒤 최대 오차	normal+boundary+rejection	edit.metric	tests/motion-acceptance/control-search-edit.ts#L199
+1023	animation.preview	@everlight/motion-authoring#animation.preview	@everlight/motion-authoring#animation.preview	독립 조회와 사건 0건	normal+boundary+rejection	curve.invalid	tests/motion-acceptance/control-search-edit.ts#L205
+1029	animation.lod	@everlight/motion-runtime#animation.lod	@everlight/motion-runtime#animation.lod	필수 출력 하한	normal+boundary+rejection	motion.lod	tests/motion-acceptance/control-runtime.ts#L30
+1030	animation.cadence	@everlight/motion-runtime#animation.cadence	@everlight/motion-runtime#animation.cadence	Execution 주기와 보간 검사	normal+boundary+rejection	motion.cadence	tests/motion-acceptance/control-runtime.ts#L36
+1031	animation.budget	@everlight/motion-runtime#animation.budget	@everlight/motion-runtime#animation.budget	시간·바이트·표본 별도	normal+boundary+rejection	motion.budget	tests/motion-acceptance/control-runtime.ts#L42
+1032	animation.cull	@everlight/motion-runtime#animation.cull	@everlight/motion-runtime#animation.cull	접촉·사건은 생략 금지	normal+boundary+rejection	motion.request	tests/motion-acceptance/control-runtime.ts#L48
+1033	animation.cache	@everlight/motion-runtime#animation.cache	@everlight/motion-runtime#animation.cache	판·입력·상태 수명	normal+boundary+rejection	motion.request	tests/motion-acceptance/control-runtime.ts#L54
+1034	animation.sharePose	@everlight/motion-runtime#animation.sharePose	@everlight/motion-runtime#animation.batch	제약 직전까지 동등성	normal+boundary+rejection	motion.request	tests/motion-acceptance/control-runtime.ts#L60
+1035	animation.interpolateFrames	@everlight/motion-runtime#animation.interpolateFrames	@everlight/motion-runtime#animation.interpolateFrames	표시 중간값만	normal+boundary+rejection	motion.interpolation	tests/motion-acceptance/control-runtime.ts#L70
+1036	animation.batch	@everlight/motion-runtime#animation.batch	@everlight/motion-runtime#animation.batch	쓰기 범위와 세대 분리	normal+boundary+rejection	motion.duplicateWrite	tests/motion-acceptance/control-runtime.ts#L76
+1037	skeleton.reduce	@everlight/articulation#skeleton.reduce	@everlight/articulation#skeleton.reduce	필수 소켓의 조상 보존	normal+boundary+rejection	animation.joint	tests/motion-acceptance/rig-pose.ts#L180
+1038	skin.reduceInfluences	@everlight/skinning#skin.reduceInfluences	@everlight/skinning#skin.reduceInfluences	prune 후 재결합과 변형 오차	normal+boundary+rejection	weight.count	tests/motion-acceptance/shape-weights.ts#L330
+1039	clip.compress	@everlight/motion#clip.compress	@everlight/motion#clip.compress	13번과 동일 계약	normal+boundary+rejection	motion.tolerance	tests/motion-acceptance/control-runtime.ts#L93
+1040	deform.bounds	@everlight/deformation#deform.bounds	@everlight/deformation#deform.bounds	모든 최종 점 포함	normal+boundary+rejection	geometry.vector	tests/motion-acceptance/shape-deform.ts#L266
+1048	inspect.skeleton	@everlight/motion-inspect#inspect.skeleton	@everlight/motion-inspect#inspect.skeleton	키·부모·평가 행	normal+boundary+rejection	inspect.keys	tests/motion-acceptance/control-runtime.ts#L138
+1049	inspect.pose	@everlight/motion-inspect#inspect.pose	@everlight/motion-inspect#inspect.pose	로컬·누적·단위	normal+boundary+rejection	inspect.joint	tests/motion-acceptance/control-runtime.ts#L144
+1050	inspect.rig	@everlight/motion-inspect#inspect.rig	@everlight/motion-inspect#inspect.rig	공개 제어와 구동 채널	normal+boundary+rejection	inspect.control	tests/motion-acceptance/control-runtime.ts#L150
+1051	inspect.constraints	@everlight/motion-inspect#inspect.constraints	@everlight/motion-inspect#inspect.constraints	활성·제외 사유	normal+boundary+rejection	inspect.keys	tests/motion-acceptance/control-runtime.ts#L156
+1052	inspect.residuals	@everlight/motion-inspect#inspect.residuals	@everlight/motion-inspect#inspect.residuals	원 단위·목표·실제	normal+boundary+rejection	inspect.residual	tests/motion-acceptance/control-runtime.ts#L162
+1053	inspect.weights	@everlight/motion-inspect#inspect.weights	@everlight/motion-inspect#inspect.weights	원본 슬롯·합·전이	normal+boundary+rejection	inspect.point	tests/motion-acceptance/control-runtime.ts#L175
+1054	inspect.deformation	@everlight/motion-inspect#inspect.deformation	@everlight/motion-inspect#inspect.deformation	단계별 위치·방향·경계	normal+boundary+rejection	inspect.point	tests/motion-acceptance/control-runtime.ts#L181
+1055	inspect.motion	@everlight/motion-inspect#inspect.motion	@everlight/motion-inspect#inspect.motion	의도·선택·승인 경로	normal+boundary+rejection	inspect.keys	tests/motion-acceptance/control-runtime.ts#L187
+1056	inspect.contacts	@everlight/motion-inspect#inspect.contacts	@everlight/motion-inspect#inspect.contacts	탄생·미끄럼·해제 이유	normal+boundary+rejection	inspect.keys	tests/motion-acceptance/control-runtime.ts#L193
+1057	inspect.solver	@everlight/motion-inspect#inspect.solver	@everlight/motion-inspect#inspect.solver	종료 사유와 반복 기록	normal+boundary+rejection	inspect.solver	tests/motion-acceptance/control-runtime.ts#L199
+1058	inspect.dependencies	@everlight/motion-inspect#inspect.dependencies	@everlight/motion-inspect#inspect.dependencies	읽기·쓰기·지연·효과	normal+boundary+rejection	inspect.output	tests/motion-acceptance/control-runtime.ts#L210
+1059	inspect.cost	@everlight/motion-inspect#inspect.cost	@everlight/motion-inspect#inspect.cost	CPU·GPU·전송·결측 분리	normal+boundary+rejection	inspect.cost	tests/motion-acceptance/control-runtime.ts#L216
+1060	inspect.provenance	@everlight/motion-inspect#inspect.provenance	@everlight/motion-inspect#inspect.provenance	출력에서 원본·판·호출 위치까지	normal+boundary+rejection	inspect.output	tests/motion-acceptance/control-runtime.ts#L230

@@ -1,3 +1,4 @@
+import type { TimingObservation } from '../types'
 import type { Capabilities, Sampler } from '../../ir/types'
 import type { LinkedProgram } from '../../shader/types'
 import type {
@@ -63,6 +64,9 @@ export type WebGPUDeviceOptions = Readonly<{
   /** Attributes GPU errors to the call that caused them. Errors that the browser reports are
    * thrown from the next `begin` or `idle` either way. */
   debug?: boolean
+  /** Reports the union of all nonempty pass intervals for each submission,
+   * including late reports that no longer appear in `Device.timing()`. */
+  onTiming?: (observation: TimingObservation) => void
 }>
 
 /** Counters for tests and tools that watch for leaks and needless work. */
@@ -176,7 +180,7 @@ export async function createWebGPUDevice(options: WebGPUDeviceOptions = {}): Pro
     const surface = canvas ? await createSurface(gpu, canvas) : undefined
     // A default device may still carry features; only what was asked for is reported.
     const capabilities = describeCapabilities(new Set<string>(requested), gpu.limits)
-    return operate(gpu, capabilities, surface, debug)
+    return operate(gpu, capabilities, surface, debug, options.onTiming)
   } catch (error) {
     gpu.destroy()
     throw error
@@ -202,12 +206,13 @@ function operate(
   capabilities: Capabilities,
   surface: Surface | undefined,
   debug: boolean,
+  onTiming: WebGPUDeviceOptions['onTiming'],
 ): WebGPUDevice {
   const owner = {}
   const uniforms = createUniformRing(gpu)
   const drawIndices = createDrawIndices(gpu)
   const readbacks = createReadbackPool(gpu)
-  const timer = createTimer(gpu, capabilities.supports.includes('timestamps'))
+  const timer = createTimer(gpu, capabilities.supports.includes('timestamps'), { onTiming })
   const groups = new Map<string, Group>()
   const layouts = new Map<string, Layout>()
   const samplers = new Map<string, Readonly<{ id: number; gpu: GPUSampler }>>()
@@ -225,6 +230,7 @@ function operate(
   // ---------------------------------------------------------------- errors
 
   const lost = gpu.lost.then((info) => {
+    timer.lost()
     gone ??= info.message || info.reason
     return gone
   })
@@ -889,6 +895,7 @@ function operate(
     lost,
     dispose() {
       if (gone === undefined) {
+        timer.lost()
         gone = 'disposed'
         abandon()
         surface?.context.unconfigure()

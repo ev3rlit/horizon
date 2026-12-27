@@ -1,0 +1,42 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "packages",
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "dist/motion",
+    "declaration": true
+  },
+  "include": [
+    "packages/articulation/src/**/*.ts",
+    "packages/pose/src/**/*.ts",
+    "packages/kinematics/src/**/*.ts",
+    "packages/rigging/src/**/*.ts",
+    "packages/trajectory/src/**/*.ts",
+    "packages/motion/src/**/*.ts",
+    "packages/contact/src/**/*.ts",
+    "packages/retarget/src/**/*.ts",
+    "packages/deformation/src/**/*.ts",
+    "packages/skinning/src/**/*.ts",
+    "packages/procedural-motion/src/**/*.ts",
+    "packages/locomotion/src/**/*.ts",
+    "packages/motion-search/src/**/*.ts",
+    "packages/dynamics/src/**/*.ts",
+    "packages/secondary/src/**/*.ts",
+    "packages/cloth/src/**/*.ts",
+    "packages/physical-control/src/**/*.ts",
+    "packages/tissue/src/**/*.ts",
+    "packages/face/src/**/*.ts",
+    "packages/strands/src/**/*.ts",
+    "packages/motion-capture/src/**/*.ts",
+    "packages/motion-authoring/src/**/*.ts",
+    "packages/motion-exchange/src/**/*.ts",
+    "packages/motion-runtime/src/**/*.ts",
+    "packages/motion-inspect/src/**/*.ts",
+    "packages/motion-interaction/src/**/*.ts",
+    "packages/motion-synthesis/src/**/*.ts",
+    "packages/motion-policy/src/**/*.ts"
+  ]
+}

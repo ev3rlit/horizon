@@ -1,3 +1,4 @@
+import { deformationPlan, uploadDeformations, type DeformationHistory } from '../scene/deformation'
 import type { Id, Plan } from '../ir/types'
 import { cameraPlanes, defaultExposure, exposureOf, exposureValue } from '../scene/camera'
 import { sceneBuffers, sceneData, type SceneBufferName } from '../scene/layout'
@@ -16,7 +17,7 @@ import {
 } from '../scene/cull'
 import { createScenePack, sunOf, type ScenePack, type TextureArrayName } from '../scene/pack'
 import type { RenderWorld } from '../scene/types'
-import { probeValues, type ProbeValues } from './context'
+import { probeValues, shadowOf, type ProbeValues } from './context'
 import type { HostContext, HostModule, InputValue } from './types'
 
 /** Angular radius of the sun as seen from the earth, rad. */
@@ -96,6 +97,7 @@ function packed(
 }
 /** What a view remembers about the scene. */
 type ViewState = {
+  history?: DeformationHistory
   lod: LodState | null
   /** Levels that are on the GPU, and the storage they went to. */
   sent: Readonly<{ selection: Uint32Array; generation: number | null }> | null
@@ -138,7 +140,8 @@ function runSelectLevels(context: HostContext) {
  * `visible`, `ranges` and `draws`. */
 function runCull(context: HostContext) {
   const { pass, uniforms } = context.running!
-  const pack = packOf(context)
+  const live = packOf(context)
+  const pack = pass.id.startsWith('shadow.update') ? (shadowOf(context)?.cull?.(live) ?? live) : live
   const { lod } = viewOf(context)
   const levels = uniforms.camera_levels === 2 && lod ? solidLevels(pack, lod) : lod
   const list = cullInstances(
@@ -242,6 +245,8 @@ export function sceneHost(): HostModule {
   return {
     id: 'scene',
     inputs: {
+      'scene.vertexOperands.capacity': (context) => deformationPlan(packOf(context), context).operands,
+      'scene.deformations.capacity': (context) => deformationPlan(packOf(context), context).rows,
       'time.seconds': (context) => context.time,
       'time.delta': (context) => context.delta,
       'time.frame': (context) => context.frame,
@@ -303,6 +308,7 @@ export function sceneHost(): HostModule {
     sizes: Object.fromEntries(textures),
     operations: {
       'scene.upload': (context) => packOf(context).flush(context),
+      'scene.deformUpload': (context) => uploadDeformations(context, packOf(context), viewOf(context)),
       'scene.selectLevels': runSelectLevels,
       'scene.cull': runCull,
       'scene.measure': runMeasure,

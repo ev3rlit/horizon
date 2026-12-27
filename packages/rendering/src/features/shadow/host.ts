@@ -1,3 +1,4 @@
+import { shadowOf } from '../../host/context'
 import type { HostContext, HostModule, InputValue } from '../../host/types'
 import { fault } from '../../ir/fault'
 import type { Id } from '../../ir/types'
@@ -5,14 +6,27 @@ import { createTable, type Table } from '../../scene/table'
 import { cross, dot, normalize, scaleVector, splitPosition, subtract, transform } from '../../scene/math'
 import { sunOf } from '../../scene/pack'
 import type { Vec3 } from '../../scene/types'
-import { viewMatrix, viewPlanes, type LightView, type LocalLight } from './atlas'
+import { placeTiles, viewMatrix, viewPlanes, type LightView, type LocalLight } from './atlas'
 import { windowCenter, windowMatrix, windowPlanes } from './cascades'
 import { lightBuffer, tileBuffer } from './local'
 import { advanceSun, createSun, isAnimated, type Cascade, type SunSettings, type SunState } from './sun'
 import { createTiles, scheduleTiles, type Face, type Tiles, type TileSettings } from './tiles'
 
 type LocalSettings = TileSettings & Readonly<{ near: number }>
-type LocalState = { frame: number; plan: unknown; world: string; tiles: Tiles }
+type LocalState = {
+  frame: number
+  plan: unknown
+  world: string
+  tiles: Tiles
+  pending?: Update[]
+  previous?: Map<string, Face[]>
+  cycle?: string
+  tick?: number
+  at?: number
+  layout?: string
+  textures?: HostContext['world']['textures']
+  dirty?: boolean
+}
 type State = { sun: SunState; local: LocalState; tables: { tiles: Table; lights: Table } | null }
 
 /** Reads the options that a feature of the document was built with. */
@@ -23,12 +37,34 @@ function optionsOf<T>(context: HostContext, feature: string): T | null {
     Object.entries(found.parameters).map(([key, { value }]) => [key, value]),
   ) as T
 }
-const stateOf = (context: HostContext): State =>
-  context.state('view', () => ({
+function stateOf(context: HostContext): State {
+  const committed = context.state<State>('view', () => ({
     sun: createSun(),
     local: { frame: -1, plan: null, world: '', tiles: createTiles() },
     tables: null,
   }))
+  const stage = shadowOf(context)
+  if (!stage) return committed
+  if (!stage.draft) {
+    // Tile entries and the work queue refer to the same faces. Clone both in one
+    // operation so a refused frame cannot consume any part of an accepted cube.
+    const { tiles, pending } = committed.local
+    const draft: State = {
+      sun: context.historyValid ? { ...committed.sun } : createSun(),
+      local: {
+        ...committed.local,
+        ...structuredClone({ tiles, pending }),
+        previous: pending?.length
+          ? committed.local.previous
+          : new Map([...tiles.entries].map(([id, entry]) => [id, entry.faces])),
+      },
+      tables: committed.tables,
+    }
+    stage.draft = draft
+    context.afterSubmit(() => Object.assign(committed, draft))
+  }
+  return stage.draft as State
+}
 
 /** Casters farther from a point than this do not widen the search for its penumbra, m. */
 const farthestPenumbra = 500
@@ -69,29 +105,152 @@ function localState(context: HostContext): LocalState | null {
   if (!settings) return null
   const { local } = stateOf(context)
   const { frame, plan, world, camera, renderSize } = context
-  if (local.plan !== plan || local.world !== world.id)
-    // Another plan may have made the atlas anew.
-    Object.assign(local, { plan, world: world.id, tiles: createTiles(), frame: -1 })
-  if (local.frame === frame) return local
+  if (local.frame === frame && local.plan === plan && local.world === world.id) return local
+  const stage = shadowOf(context)
+  const data = stage && world.deformations?.instances.length ? world.deformations : undefined
+  // New samples and placements can wait for the next cycle. A changed draw
+  // layout cannot use the saved vertex ranges or a previous texture layer.
+  const layout =
+    data &&
+    JSON.stringify([
+      data.scope,
+      data.generation,
+      data.path,
+      // Streaming can change the number of resident instances and draws
+      // without changing a mesh id. Never cull into a smaller live list.
+      context.input('scene.members.count'),
+      context.input('scene.batches.count'),
+      context.input('scene.instances.count'),
+      data.instances.map((r) => [
+        r.instance,
+        r.generation,
+        r.skeleton,
+        r.bindingRevision,
+        r.mappingRevision,
+        r.sample.key,
+        r.sample.revision,
+        r.sample.topology,
+      ]),
+      world.instances.map((r) => [
+        r.id,
+        r.mesh,
+        r.surface,
+        r.castShadow,
+        typeof r.scale === 'object' ? r.scale[0] * r.scale[1] * r.scale[2] < 0 : (r.scale ?? 1) < 0,
+      ]),
+      world.meshes.map((r) => [
+        r.id,
+        r.positions.length,
+        r.indices.length,
+        r.levels?.map((l) => l.indices.length),
+      ]),
+      world.surfaces.map((r) => [r.id, r.program]),
+      world.lights.map((r) => [r.id, r.kind]),
+    ])
+  if (
+    local.plan !== plan ||
+    local.world !== world.id ||
+    local.layout !== layout ||
+    (data &&
+      (!context.historyValid ||
+        data.tick < (local.tick ?? 0) ||
+        data.at < (local.at ?? 0) ||
+        local.textures?.length !== world.textures.length ||
+        local.textures.some((texture, i) => texture !== world.textures[i])))
+  ) {
+    Object.assign(local, {
+      plan,
+      world: world.id,
+      tiles: createTiles(),
+      layout,
+      pending: undefined,
+      previous: undefined,
+      cycle: undefined,
+      tick: undefined,
+      at: undefined,
+      dirty: false,
+      textures: data && world.textures.slice(),
+    })
+  }
   local.frame = frame
   const planes = context.input('camera.frustum') as readonly number[]
-  scheduleTiles(
-    local.tiles,
-    {
-      frame,
-      lights: world.lights,
-      camera: camera.position,
-      frustum: Array.from({ length: 6 }, (_, i) => planes.slice(i * 4, i * 4 + 4)),
-      pixelAngle: (2 * Math.tan(camera.fov / 2)) / renderSize[1],
-      changes: context.input('shadow.casters.changes') as readonly number[],
-      animated: isAnimated(plan),
-    },
-    settings,
-  )
+  const changes = context.input('shadow.casters.changes') as readonly number[]
+  if (data && local.pending?.length) {
+    // A sample may change many times before the last tile. Coalesce the
+    // invalidations without growing an unbounded list of old spheres.
+    local.dirty ||= changes.length > 0 || data.tick !== local.tick
+    local.tiles.updates = local.pending.splice(0, settings.updates)
+  } else {
+    scheduleTiles(
+      local.tiles,
+      {
+        frame,
+        lights: world.lights,
+        camera: camera.position,
+        frustum: Array.from({ length: 6 }, (_, i) => planes.slice(i * 4, i * 4 + 4)),
+        pixelAngle: (2 * Math.tan(camera.fov / 2)) / renderSize[1],
+        changes,
+        animated: isAnimated(plan) || !!(data && (local.dirty || data.tick !== local.tick)),
+      },
+      data ? { ...settings, updates: settings.lights * 6 } : settings,
+    )
+    if (data) {
+      local.pending = local.tiles.updates.splice(settings.updates)
+      preservePublished(local, settings)
+      local.tick = data.tick
+      local.at = data.at
+      local.cycle = 'shadow.local:' + frame
+      local.dirty = false
+    }
+  }
+  if (!local.pending?.length) local.previous = undefined
+  if (data && stage) {
+    stage.cycle = local.cycle
+    stage.remaining = local.pending!.length
+    context.measure('render.shadow.deformation.tick', local.tick!)
+    context.measure('render.shadow.deformation.remaining', stage.remaining)
+  }
   context.measure('render.shadow.tiles.drawn', local.tiles.updates.length)
   return local
 }
 type Update = Readonly<{ light: LocalLight; face: Face }>
+
+/** Publish the last complete light until all of its replacement faces are ready.
+ * Use unused squares in the existing atlas, never an extra depth texture. When
+ * full, prefer a temporarily unshadowed light over a cube of mixed samples. */
+function preservePublished(local: LocalState, settings: TileSettings) {
+  const old = local.previous
+  local.previous = undefined
+  if (!old?.size || !local.pending?.length) return
+  const used = [...local.tiles.entries.values()].flatMap((entry) => entry.faces.map((face) => face.tile))
+  const waiting = new Set(local.pending.map((item) => item.light.id))
+  const updates = [...local.tiles.updates, ...local.pending]
+  const published = new Map<string, Face[]>()
+  for (const id of waiting) {
+    const before = old.get(id)
+    const entry = local.tiles.entries.get(id)!
+    // The allocator may have resized or evicted the old light. Its old pixels
+    // can already belong to another lamp and are no longer safe to sample.
+    if (
+      !before?.length ||
+      before.length !== entry.faces.length ||
+      before.some(({ light, tile }, i) => {
+        const next = entry.faces[i].tile
+        return !light || tile.x !== next.x || tile.y !== next.y || tile.size !== next.size
+      })
+    )
+      continue
+    const draws = updates.filter((item) => item.light.id === id)
+    const spare = placeTiles(settings.resolution, used, entry.size, draws.length)
+    if (!spare) continue
+    used.push(...spare)
+    draws.forEach(({ face }, index) => {
+      face.tile = spare[index]
+    })
+    published.set(id, before)
+  }
+  local.previous = published
+}
 /** What the passes ask for that draw one tile. */
 const tileInputs: Record<string, (update: Update, context: HostContext, near: number) => InputValue> = {
   active: () => 1,
@@ -138,7 +297,10 @@ function upload(context: HostContext): void {
   const lights = context.world.lights.filter((light) => light !== sun)
   lights.forEach((light, index) => {
     const { entries, seen } = local.tiles
-    const faces = (seen.has(light.id) && entries.get(light.id)?.faces) || []
+    const waiting = local.pending?.some((item) => item.light.id === light.id)
+    const faces =
+      (seen.has(light.id) && (waiting ? local.previous?.get(light.id) : entries.get(light.id)?.faces)) ||
+      []
     // Half a cube would leak, so a light has all of its tiles or none.
     const whole = faces.length > 0 && faces.every((face) => face.light)
     tables.lights.put(index, { first: whole ? next : 0, faces: whole ? faces.length : 0 })

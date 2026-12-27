@@ -202,6 +202,19 @@ function openBinding<S>(
           },
           apply(base: RenderWorld) {
             if (disposed) fail('disposed', [], 'World binding is disposed.')
+            const table = base.deformations
+            if (
+              table &&
+              (table.scope !== scope.id ||
+                table.generation !== scope.generation ||
+                table.at !== stamp.at ||
+                table.tick !== frame.tick)
+            )
+              fail(
+                'staleInput',
+                ['deformations'],
+                'The surface and the pinned producer must belong to the same commit.',
+              )
             for (const key of Object.keys(values))
               if (Object.hasOwn(base.environment, key))
                 fail('inputConflict', ['environment', key], 'The binding owns this input.')

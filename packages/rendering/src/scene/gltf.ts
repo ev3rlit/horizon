@@ -54,12 +54,14 @@ type Primitive = Readonly<{
   indices?: number
   material?: number
   mode?: number
-  targets?: readonly unknown[]
+  targets?: readonly Readonly<Record<string, number>>[]
+  extensions?: Record<string, unknown>
 }>
 type Node = Readonly<{
   name?: string
   children?: readonly number[]
   mesh?: number
+  weights?: readonly number[]
   skin?: number
   camera?: number
   matrix?: readonly number[]
@@ -81,14 +83,18 @@ type Accessor = Readonly<{
     values: Readonly<{ bufferView: number; byteOffset?: number }>
   }>
 }>
-type Gltf = Readonly<{
+export type Gltf = Readonly<{
   asset?: Readonly<{ version?: string; minVersion?: string }>
   extensionsUsed?: readonly string[]
   extensionsRequired?: readonly string[]
   scene?: number
   scenes?: readonly Readonly<{ nodes?: readonly number[] }>[]
   nodes?: readonly Node[]
-  meshes?: readonly Readonly<{ name?: string; primitives: readonly Primitive[] }>[]
+  meshes?: readonly Readonly<{
+    name?: string
+    primitives: readonly Primitive[]
+    weights?: readonly number[]
+  }>[]
   materials?: readonly Material[]
   textures?: readonly Readonly<{ source?: number; sampler?: number }>[]
   samplers?: readonly Readonly<{ wrapS?: number; wrapT?: number }>[]
@@ -99,10 +105,14 @@ type Gltf = Readonly<{
     byteOffset?: number
     byteLength: number
     byteStride?: number
+    extensions?: Record<string, unknown>
   }>[]
   accessors?: readonly Accessor[]
-  animations?: readonly unknown[]
-  skins?: readonly unknown[]
+  animations?: readonly {
+    channels: readonly { sampler: number; target: { node: number; path: string } }[]
+    samplers: readonly { input: number; output: number; interpolation?: string }[]
+  }[]
+  skins?: readonly { joints: readonly number[]; skeleton?: number; inverseBindMatrices?: number }[]
   extensions?: Readonly<Record<string, Record<string, unknown>>>
 }>
 
@@ -254,7 +264,11 @@ function at<T>(list: readonly T[] | undefined, index: number, path: (string | nu
   return item
 }
 
-function parse(data: ArrayBuffer | Uint8Array | string): { gltf: Gltf; binary: Uint8Array | null } {
+/** Parse a glTF JSON document or GLB container without resolving external resources. */
+export function parse(data: ArrayBuffer | Uint8Array | string): {
+  gltf: Gltf
+  binary: Uint8Array | null
+} {
   const readJson = (text: string): Gltf => {
     let value: unknown
     try {
@@ -318,7 +332,8 @@ function check(gltf: Gltf): Set<string> {
   return notes
 }
 
-async function fetchUri(
+/** Decode an inline data URI or delegate external reads to the supplied loader. */
+export async function fetchUri(
   uri: string,
   path: (string | number)[],
   options: GltfOptions,
@@ -355,6 +370,7 @@ const components: Record<string, number> = {
   VEC2: 2,
   VEC3: 3,
   VEC4: 4,
+  MAT4: 16,
 }
 const numbers: Record<
   number,
@@ -368,7 +384,11 @@ const numbers: Record<
   5126: { size: 4, read: (v, o) => v.getFloat32(o, true), max: 1 },
 }
 type Read = (index: number, types: readonly string[], path: (string | number)[]) => Float64Array
-function accessorReader(gltf: Gltf, buffers: readonly Uint8Array[]): Read {
+/** Create a numeric accessor reader over resolved buffers. Strict mode limits total decoded attributes to 128 MiB per reader. */
+export function accessorReader(gltf: Gltf, buffers: readonly Uint8Array[], strict = false): Read {
+  // Dynamic files may expand tiny sparse inputs to a large in-memory surface.
+  let remaining = 128 * 1024 * 1024
+  const natural = (v: number) => Number.isSafeInteger(v) && v >= 0
   return (index, types, path) => {
     const accessor = at(gltf.accessors, index, path)
     const here = ['accessors', index]
@@ -380,9 +400,68 @@ function accessorReader(gltf: Gltf, buffers: readonly Uint8Array[]): Read {
     if (!format)
       throw fault('gltfAccessor', here, 'Unknown component type.', { type: accessor.componentType })
     const width = components[accessor.type]
+    if (strict) {
+      remaining -= accessor.count * width * 8
+      if (!natural(accessor.count) || !accessor.count || !natural(remaining))
+        throw fault('gltfRange', here, 'Invalid count or decoded attributes exceed 128 MiB.')
+      const validate = (
+        id: number,
+        offset: number,
+        size: number,
+        pitch: number,
+        count: number,
+        sparse: boolean,
+      ) => {
+        const view = at(gltf.bufferViews, id, here)
+        const step = view.byteStride ?? pitch
+        if (
+          !natural(id) ||
+          !natural(offset) ||
+          offset % size ||
+          ((view.byteOffset ?? 0) + offset) % size ||
+          (view.byteStride !== undefined &&
+            (sparse || !natural(step) || step % 4 || step < pitch || step > 252)) ||
+          offset + step * (count - 1) + pitch > view.byteLength
+        )
+          throw fault('gltfRange', here, 'Accessor offset, alignment, stride or range is invalid.')
+      }
+      if (accessor.bufferView !== undefined)
+        validate(
+          accessor.bufferView,
+          accessor.byteOffset ?? 0,
+          format.size,
+          width * format.size,
+          accessor.count,
+          false,
+        )
+      else if (accessor.byteOffset !== undefined)
+        throw fault('gltfRange', here, 'An offset needs a buffer view.')
+      if (accessor.sparse) {
+        const { count, indices, values } = accessor.sparse
+        if (
+          !natural(count) ||
+          !count ||
+          count > accessor.count ||
+          ![5121, 5123, 5125].includes(indices.componentType)
+        )
+          throw fault('gltfRange', [...here, 'sparse'], 'Invalid sparse count or index type.')
+        const size = numbers[indices.componentType].size
+        validate(indices.bufferView, indices.byteOffset ?? 0, size, size, count, true)
+        validate(
+          values.bufferView,
+          values.byteOffset ?? 0,
+          format.size,
+          width * format.size,
+          count,
+          true,
+        )
+      }
+    }
     const out = new Float64Array(accessor.count * width)
     const convert = (value: number) =>
-      accessor.normalized && accessor.componentType !== 5126 ? Math.max(value / format.max, -1) : value
+      !strict && accessor.normalized && accessor.componentType !== 5126
+        ? Math.max(value / format.max, -1)
+        : value
     const copy = (
       bytes: Uint8Array,
       offset: number,
@@ -393,9 +472,11 @@ function accessorReader(gltf: Gltf, buffers: readonly Uint8Array[]): Read {
       if (count && offset + (count - 1) * stride + width * format.size > bytes.byteLength)
         throw fault('gltfRange', here, 'The accessor reaches past the end of its view.')
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-      for (let i = 0; i < count; i++)
+      for (let i = 0; i < count; i++) {
+        const base = put(i) * width
         for (let c = 0; c < width; c++)
-          out[put(i) * width + c] = convert(format.read(view, offset + i * stride + c * format.size))
+          out[base + c] = convert(format.read(view, offset + i * stride + c * format.size))
+      }
     }
     if (accessor.bufferView !== undefined) {
       const stride = at(gltf.bufferViews, accessor.bufferView, here).byteStride || width * format.size
@@ -407,8 +488,16 @@ function accessorReader(gltf: Gltf, buffers: readonly Uint8Array[]): Read {
       const type = numbers[indices.componentType]
       const bytes = viewBytes(gltf, buffers, indices.bufferView, here)
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+      let previous = -1
       const target = (i: number) => {
         const element = type.read(view, (indices.byteOffset ?? 0) + i * type.size)
+        if (strict && element <= previous)
+          throw fault(
+            'gltfRange',
+            [...here, 'sparse', 'indices', i],
+            'Sparse indices must be strictly increasing.',
+          )
+        previous = element
         if (element >= accessor.count)
           throw fault('gltfRange', [...here, 'sparse'], 'A sparse index is out of range.')
         return element
@@ -421,6 +510,8 @@ function accessorReader(gltf: Gltf, buffers: readonly Uint8Array[]): Read {
         target,
       )
     }
+    if (strict && !out.every(Number.isFinite))
+      throw fault('gltfAccessor', here, 'An attribute contains non-finite values.')
     return out
   }
 }
