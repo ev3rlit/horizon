@@ -101,15 +101,18 @@ for (const action of [8, 0]) {
   const log = JSON.parse(JSON.stringify(j.log))
   assert.equal(log.turns.length, 4)
   const restored = replay(log)
+  assert.equal(restored.round, 5)
   assert.deepEqual(restored, j)
-  assert.deepEqual(verdict(simulate(restored)), rounds[3])
+  const boss = verdict(simulate(restored))
+  assert.deepEqual(boss, rounds[3])
+  assert.deepEqual(boss.damage, action === 8 ? [385, 341] : [236, 753])
   const damaged = structuredClone(log)
   damaged.turns[3].damage[0]++
   assert.deepEqual(resume(damaged).party, j.party)
   assert.throws(() => replay(damaged), /Replay diverged at round 4/)
   const changedBoss = structuredClone(rounds[3])
   changedBoss.damage[0]++
-  assert.notDeepEqual(verdict(simulate(restored)), changedBoss)
+  assert.notDeepEqual(boss, changedBoss)
 
   // Score only the four stored post-choice verdicts. No game calls during rescoring.
   const frames = rounds.map((v) => v.frame)
@@ -119,6 +122,7 @@ for (const action of [8, 0]) {
   const signs = rounds.map((v) => ({ dawn: 1, draw: 0, dusk: -1 })[v.outcome])
   const scores = [signs[3] + (signs[0] + signs[1] + signs[2]) / 10, signs[3]]
   assert.deepEqual(frames, action === 8 ? [1413, 1778, 1953, 1754] : [1126, 2100, 2100, 2100])
+  assert.deepEqual(signs, action === 8 ? [-1, 1, 1, -1] : [1, 1, 1, -1])
   assert.deepEqual(scores, action === 8 ? [-0.9, -1] : [-0.7, -1])
   assert.equal(times[3], action === 8 ? 114966667 : 123766667)
   assert.deepEqual(first, original)
