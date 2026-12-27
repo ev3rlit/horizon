@@ -134,6 +134,8 @@ function compileRows(def: PanelDefinition) {
     }
     const b = item.binding
     if (b?.source === 'property') {
+      if (def.inputs.some((input) => input.id === b.field))
+        reject('control.property', source, '공개 입력과 다른 속성 이름을 사용하세요.')
       const prop = def.properties.find((p) => p.id === b.field)
       if (!prop) reject('control.property', source, '패널 속성 정의가 없습니다.')
       if (

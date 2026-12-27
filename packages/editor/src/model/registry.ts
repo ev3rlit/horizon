@@ -132,13 +132,24 @@ export class PanelRegistry {
         depth = Math.max(depth, 1 + dimensions.depth)
         if (depth > 12 || count > 512)
           reject('control.limit', [name, ...source], '중첩 깊이 12와 전체 요소 512개 한도를 확인하세요.')
-        for (const setting of child.properties)
+        for (const setting of child.properties) {
+          // An entity port carries its own selection value, never a sibling's setting.
+          if (
+            item.inputs.some((p) => p.id === setting.id) &&
+            !child.inputs.some((p) => p.id === setting.id)
+          )
+            reject(
+              'control.property',
+              [name, ...source],
+              '공개 입력과 다른 속성 이름을 사용하세요. ' + setting.id,
+            )
           if (!item.properties.some((prop) => sameData(prop, setting)))
             reject(
               'control.property',
               [name, ...source],
               '포함한 패널의 속성과 범위를 공개하세요. ' + setting.id,
             )
+        }
         for (const input of child.inputs)
           if (
             !item.inputs.some(

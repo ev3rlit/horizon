@@ -166,3 +166,34 @@ test('the public API rejects incomplete panels, invalid overrides and missing ne
     }),
   )
 })
+
+test('nested selection ports cannot be overwritten by local or sibling settings in either order', () => {
+  const target = definePanel({
+    id: 'target-view',
+    title: '대상',
+    inputs: ['subject'],
+    rows: [
+      { id: 'name', kind: 'value', label: '이름', binding: { source: 'identity', input: 'subject' } },
+    ],
+  })
+  const setting: Control = {
+    id: 'alias',
+    kind: 'text',
+    label: '별명',
+    binding: { source: 'property', field: 'subject' },
+  }
+  const settings = definePanel({ id: 'settings', title: '설정', rows: [setting] })
+  const include = ({ id, title, version }: PanelDefinition): Control => ({
+    id,
+    kind: 'panel',
+    label: title,
+    panel: { id, version },
+  })
+  const outer = { id: 'outer', title: '보기', dependencies: [target, settings] }
+  for (const prop of [setting, include(settings)]) {
+    const rows = [include(target), prop]
+    for (const order of [rows, [...rows].reverse()]) {
+      assert.throws(() => definePanel({ ...outer, rows: order }), /공개 입력과 다른 속성 이름/)
+    }
+  }
+})
