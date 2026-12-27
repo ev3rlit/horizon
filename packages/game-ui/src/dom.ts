@@ -534,3 +534,4 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
   }
 }
 export { listWindow, type ListRow } from './virtual.js'
+export { connectPages, type PageSource, type PageHost } from './page-host.js'
