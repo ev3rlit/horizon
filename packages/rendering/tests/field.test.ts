@@ -4,6 +4,8 @@ import { convert, kelvin, measureResult } from '../../engine/src/units/index'
 import { library } from '../src/engine'
 import {
   changedRegion,
+  planReuse,
+  propagate,
   createRaster,
   declareField,
   defineFieldOperator,
@@ -458,4 +460,36 @@ test('Seeded authored fields preserve precision, input revisions and clamping at
   assert.notEqual(before.version, after.version)
   assert.equal(after.at(x, 0, z), 1)
   assert.equal(before.at(x, 0, z), clock)
+})
+
+test('disjoint dirty footprints, forked revisions and periodic borders', () => {
+  const base = waves()
+  const pixel = { x: 0, y: 0, width: 1, height: 1 }
+  const a = editRaster(base, pixel, () => 7)
+  const b = editRaster(a, { ...pixel, x: 10, y: 9 }, () => 8)
+  const fork = editRaster(base, { ...pixel, x: 1 }, () => 9)
+  const count = (rs: readonly { width: number; height: number }[]) =>
+    rs.reduce((s, r) => s + r.width * r.height, 0)
+  const all = base.columns * base.rows
+  assert.equal(count(planReuse(b, base).missing), 2)
+  assert.equal(count(planReuse(b, base).fresh), all - 2)
+  assert.equal(count(planReuse(a, fork).missing), all)
+  assert.equal(count(planReuse(b, fork).missing), all)
+  assert.equal(count(planReuse(a, base, [{ halo: 1, border: 'repeat' }]).missing), 9)
+  assert.equal(count(planReuse(a, base, [{ halo: 1, border: 'clamp' }]).missing), 4)
+  assert.equal(
+    count(
+      propagate(
+        base,
+        [pixel, pixel],
+        [
+          { halo: 1, border: 'repeat' },
+          { halo: 1, border: 'repeat' },
+        ],
+      ),
+    ),
+    25,
+  )
+  assert.equal(count(planReuse(b, a, ['unknown']).missing), all)
+  assert.equal(count(planReuse(b, a, [], pixel).missing), 0)
 })

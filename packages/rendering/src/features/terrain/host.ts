@@ -1,7 +1,7 @@
 import type { HostContext, HostModule } from '../../host/types'
 import { fail } from '../../ir/fault'
 import type { Id } from '../../ir/types'
-import { changedRegion, hostRaster, type Raster, type Region } from '../field'
+import { planReuse, hostRaster, type Raster, type Region } from '../field'
 
 import {
   choosePatches,
@@ -105,9 +105,9 @@ function groundOf(context: HostContext): Ground & { raster: Raster; relief: Reli
     )
   const known = ground.relief && ground.settings === settings && sameShape(ground.raster!, raster)
   const relief = known ? ground.relief! : createRelief(layout)
-  const region = changedRegion(raster, known ? ground.raster : null)
+  const { missing } = planReuse(raster, known ? ground.raster : null)
   const change: number[] = []
-  if (region) {
+  for (const region of missing) {
     // Include the previous heights before mutating the shared relief. A translated bed
     // invalidates the old terrain at its former position as well as the new one.
     if (ground.raster && ground.relief)
