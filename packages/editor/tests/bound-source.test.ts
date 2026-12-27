@@ -237,3 +237,42 @@ test('edited port metadata, additional arguments, missing or extra providers and
   const pure = ui.define({ kind: 'widget', id: 'sub', version: 1, body: ui.text('title', 'Title') })
   take(defineBoundPanel(source(plans.light, embed, [pure])))
 })
+
+test('deriving the root can preserve requests but embedding the same base cannot install a second owner', () => {
+  const plan: Plan = {
+    reads: { tower: { op: 'selection.feature' }, view: { op: 'view.target' } },
+    focus: { feature: 'tower', view: 'view' },
+  }
+  const ports = take(panelPorts(plan))
+  const base = ui.tool({
+    id: 'base',
+    version: 1,
+    ...ports,
+    body: ui.group('root', [click('focus', {})]),
+  })
+  const ref = ui.ref('team', base.id, base.version)
+  const args = Object.fromEntries(Object.keys(ports.inputs).map((name) => [name, ui.input(name)]))
+  const derive = (child: Part) => {
+    const tool = ui.derive(ref, { kind: 'tool', id: 'changed', version: 1 }, ui.add([], child))
+    const bundle = take(
+      ui.pack([ui.ref('team', tool.id, 1)], {
+        catalog: { team: [tool, base] },
+        releases: { team: '1.0.0' },
+        providers: [{ ...ports.effects.focus, target: 'editor', build: '1' }],
+      }),
+    )
+    return defineBoundPanel({
+      kind: 'everlight.panel',
+      schema: 1,
+      id: tool.id,
+      version: 1,
+      size: [320, 180],
+      title: 'Derived',
+      bundle,
+      plan,
+    })
+  }
+  take(derive(ui.text('caption', 'Focused')))
+  const path = denied(derive(ui.use('nested', ref, args)), 'panel.contract')
+  assert.deepEqual(path.slice(-4), ['changes', 0, 'child', 'ref'])
+})

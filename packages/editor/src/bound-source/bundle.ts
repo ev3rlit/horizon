@@ -40,7 +40,14 @@ function exact(a: unknown, b: unknown, at: SourcePath) {
 }
 
 const actions = z.strictObject({ port: identifier, args: z.record(identifier, z.unknown()) })
-function inspect(doc: Definition, owner: boolean, plan: Plan, expected: PanelPorts, at: SourcePath) {
+function inspect(
+  doc: Definition,
+  owner: boolean,
+  plan: Plan,
+  expected: PanelPorts,
+  at: SourcePath,
+  roots: ReadonlySet<string>,
+) {
   function action(kind: 'emit' | 'request', input: unknown, path: SourcePath) {
     // Unknown widget-local emissions belong to the parent's mapping. Only
     // actions that can reach the host have the editor's closed argument shape.
@@ -71,9 +78,15 @@ function inspect(doc: Definition, owner: boolean, plan: Plan, expected: PanelPor
   function changes(edits: Edit[] | undefined, path: SourcePath, root: boolean) {
     edits?.forEach((edit, i) => {
       if (edit.op === 'add') walk(edit.child, [...path, i, 'child'], root)
+      if (edit.op === 'replace' && roots.has(address(edit.use)))
+        reject('panel.contract', [...path, i, 'use'])
     })
   }
   function walk(part: Part, path: SourcePath, root: boolean) {
+    // A base may supply the tool's own ports. Using it as a nested child
+    // would install the same direct host requests under a second owner.
+    if (part.kind === 'use' && part.ref && roots.has(address(part.ref)))
+      reject('panel.contract', [...path, 'ref'])
     if (part.kind === 'provider') reject('panel.contract', [...path, 'kind'])
     for (const [event, binding] of Object.entries(part.outputs ?? {})) {
       if (!binding || typeof binding !== 'object') continue
@@ -138,7 +151,7 @@ export function checkBundle(
     here = entry.doc.base
   }
   for (const [name, { doc, path }] of docs) {
-    inspect(doc, owners.has(name), plan, expected, path)
+    inspect(doc, owners.has(name), plan, expected, path, owners)
   }
   const providers = Object.values(expected.effects).map((r) => ({ ...r, target: 'editor', build: '1' }))
   const releases = Object.fromEntries(
