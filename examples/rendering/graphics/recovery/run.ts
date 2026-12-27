@@ -9,6 +9,7 @@ import { digest, folder, load } from '../freeze'
 import { driver, diagnostic } from '../profile'
 import { modes, lengthOf, type TestMode } from './motion'
 import type { Api } from '../route'
+import { paths, turnFrames, type PathMode } from './turn'
 import { airCount, airModes, type AirMode } from './air'
 import { surveyCount, scenes, type Survey } from './survey'
 
@@ -22,11 +23,13 @@ if (
 // The motion input precedes the separate slope and atmosphere probes. Keep its
 // page and renderer stable even if a later test adds a new entry point.
 const validation =
-  stage === 'motion'
-    ? '68213f5148910a2688238c43b66fee4f23484d88'
-    : stage === 'trailing'
-      ? '3370da91c5f264058f582c027e9c80f3db8df56e'
-      : 'df3073bf77a80f2ca171c89cac4718fdf067a6c4'
+  stage === 'turn'
+    ? 'e7a6b228bb698568bbeb325928b8463dc6473cc7'
+    : stage === 'motion'
+      ? '68213f5148910a2688238c43b66fee4f23484d88'
+      : stage === 'trailing'
+        ? '3370da91c5f264058f582c027e9c80f3db8df56e'
+        : 'df3073bf77a80f2ca171c89cac4718fdf067a6c4'
 const { input: route } = load(180)
 const folderOf = (api: Api) => join(driver.path, 'validation', api)
 const control = JSON.parse(readFileSync(join(driver.path, 'gates', api, 'field.json'), 'utf8'))
@@ -83,14 +86,17 @@ async function plates(api: Api, mode: TestMode) {
   console.log(api, mode, result.data.rows.length, result.id)
 }
 
-async function sample(api: Api, mode: Survey | AirMode) {
+async function sample(api: Api, mode: Survey | AirMode | PathMode) {
+  const turning = (paths as readonly string[]).includes(mode)
   const air = mode === 'airFull' || mode === 'airPrefix'
-  const count = air ? airCount : surveyCount(mode)
+  const count = turning ? turnFrames : air ? airCount : surveyCount(mode as Survey)
   const input = digest(
-    readFileSync('examples/rendering/graphics/recovery/' + (air ? 'air' : 'survey') + '.ts'),
+    readFileSync(
+      'examples/rendering/graphics/recovery/' + (turning ? 'turn' : air ? 'air' : 'survey') + '.ts',
+    ),
   )
   const projected = stage === 'projected'
-  const path = join(folderOf(api), projected ? 'projected' : '', mode + '.json')
+  const path = join(folderOf(api), turning ? 'turn' : projected ? 'projected' : '', mode + '.json')
   const build = projected ? { version: 'projected' } : { validation }
   if (existsSync(path)) {
     const old = JSON.parse(readFileSync(path, 'utf8'))
@@ -105,8 +111,9 @@ async function sample(api: Api, mode: Survey | AirMode) {
   }
   const height = air ? 90 : 180
   const result = await session({ api, height, input, path, ...build }, async (call, record) => {
-    if (air) await call('startAir', mode, limits.scene)
-    else await call('startSurvey', mode, limits.scene)
+    if (turning) await call('startTurn', mode as PathMode, limits.scene)
+    else if (air) await call('startAir', mode, limits.scene)
+    else await call('startSurvey', mode as Survey, limits.scene)
     const rows = []
     for (let i = 0; i < count; i++) {
       const { captures, ...values } = await call('sampleProbe', i)
@@ -125,8 +132,8 @@ async function sample(api: Api, mode: Survey | AirMode) {
 try {
   await exclusive(async () => {
     if (!ready(api, route)) throw Error('Missing hardware qualification')
-    if (stage === 'survey' || stage === 'air' || stage === 'projected') {
-      const list = stage === 'air' ? airModes : scenes
+    if (stage === 'survey' || stage === 'air' || stage === 'projected' || stage === 'turn') {
+      const list = stage === 'turn' ? paths : stage === 'air' ? airModes : scenes
       if (only && !list.some((mode) => mode === only)) throw Error('Invalid probe mode')
       for (const mode of list) if (!only || only === mode) await sample(api, mode)
       return
