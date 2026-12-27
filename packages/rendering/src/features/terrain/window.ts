@@ -3,6 +3,7 @@ import { fail } from '../../ir/fault'
 import type { RenderPorts } from '../../ir/semantics'
 import type { Document } from '../../ir/types'
 import { fields, type Grid, type Raster } from '../field'
+import { squareSpacing } from '../field/raster'
 import type { LayoutOptions } from './levels'
 import { heightsId, type TerrainFilter } from './resources'
 
@@ -35,7 +36,7 @@ export type GroundCut = Readonly<{
   maxOffsetM: number
 }>
 
-function check(condition: boolean, key: string, message: string) {
+function check(condition: boolean, key: string, message: string): asserts condition {
   if (!condition) fail('groundWindow', ['ground', key], message)
 }
 
@@ -112,18 +113,14 @@ const equal = (a: number, b: number) => Math.abs(a - b) <= 1e-8 * Math.max(Math.
 function grid(plan: FieldPlan, name: string, window: GroundWindow): Grid {
   const { ir } = plan
   const { x, z, space } = ir.lattice
-  const spacing = (x.max - x.min) / (x.count - 1)
+  const spacing = squareSpacing(ir.lattice)
   check(
     space.id === window.space && space.unit === 'm' && ir.unit === 'm',
     name,
     'Heights and positions must be in metres in the same space.',
   )
   check(
-    ir.filter === 'linear' &&
-      ir.edge === 'clamp' &&
-      !ir.window &&
-      !ir.padding &&
-      spacing === (z.max - z.min) / (z.count - 1),
+    ir.filter === 'linear' && ir.edge === 'clamp' && !ir.window && !ir.padding && spacing !== null,
     name,
     'A complete linear, clamped field with square cells is required.',
   )

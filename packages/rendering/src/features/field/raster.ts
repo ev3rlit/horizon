@@ -1,3 +1,4 @@
+import type { FieldPlan } from '../../engine'
 import { fail } from '../../ir/fault'
 
 /** Samples on a square lattice over the ground. Sample (i, j) lies at `origin + (i, j) * spacing`
@@ -29,6 +30,19 @@ export type Raster = Grid &
     /** The same object in all versions of one raster. */
     lineage: object
   }>
+
+// A field stores endpoints rather than spacing. Subtracting world coordinates can round
+// differently on each axis. Allow only the uncertainty from those endpoints and arithmetic,
+// capped so that even the far end of the projected grid stays within 1e-8 of a cell.
+export function squareSpacing({ x, z }: FieldPlan['ir']['lattice']): number | null {
+  const dx = (x.max - x.min) / (x.count - 1)
+  const dz = (z.max - z.min) / (z.count - 1)
+  if (dx === dz) return dx
+  const error = ({ min, max, count }: typeof x, step: number) =>
+    Number.EPSILON * (Math.abs(min) / (count - 1) + Math.abs(max) / (count - 1) + 2 * step)
+  const limit = (1e-8 * Math.min(dx, dz)) / (Math.max(x.count, z.count) - 1)
+  return Math.abs(dx - dz) <= Math.min(limit, error(x, dx) + error(z, dz)) ? dx : null
+}
 
 const mostEdits = 64
 
