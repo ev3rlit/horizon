@@ -8,7 +8,12 @@ export function cabin(car: Car) {
       b = v * 2 - 1
     return [
       a * (650 - 20 * b * b),
-      1390 - 12 * b * b - (b < 0 ? 66 : 29) * b ** 4 - 37 * a * a - 35 * a ** 8 + 28 * a * a * b * b,
+      1390 -
+        (b < 0 ? 44 : 11) * b * b -
+        (b < 0 ? 48 : 57) * b ** 4 -
+        37 * a * a -
+        39 * a ** 8 +
+        43 * a * a * b * b,
       -393 + b * (742 - a * a * 47),
     ]
   }
@@ -49,9 +54,9 @@ export function cabin(car: Car) {
       const a = u * 2 - 1
       const p = shell(u, end === 1 ? 1 : 0)
       return [
-        mix(a * 736, p[0], v),
+        mix(a * 765, p[0], v),
         mix(end > 0 ? 897 : 886, p[1], v) + (end > 0 ? 14 : 50) * v * (1 - v),
-        mix(end > 0 ? 829 - a * a * 119 : -1744 + a * a * 48, p[2], v) + end * 54 * v * (1 - v),
+        mix(end > 0 ? 829 - a * a * 60 : -1744 + a * a * 48, p[2], v) + end * 54 * v * (1 - v),
       ]
     }
     seal(h, screen, 'glass')
@@ -61,7 +66,7 @@ export function cabin(car: Car) {
         'body',
         (u, v) => {
           const [x, y, z] = screen(u, 0)
-          const cowl = 848 - 54 * (x / 736) ** 2
+          const cowl = 850 - 49 * (x / 756) ** 2
           return [mix(x, x * 1.057, v), mix(y, hood(cowl) - 8, v), mix(z, cowl, v)]
         },
         48,
@@ -152,8 +157,8 @@ export function cabin(car: Car) {
       28,
     )
     const lower = (z: number, u: number): V => [
-      s * (847 - 105 * u ** 4),
-      326 - 166 * (1 - (1 - u) ** 2),
+      s * (847 + 105 * u * (1 - u) - 105 * u ** 2),
+      326 - 166 * (1 - (1 - u) ** 2.35),
       z,
     ]
     fixed.surface('Rocker', 'body', (u, v) => lower(1652 * u - 826, v), 32, 16, s > 0)
@@ -166,6 +171,20 @@ export function cabin(car: Car) {
       3,
       s > 0,
     )
+    // Flanged end plates close the pressed sill inside the wheel housings.
+    for (const end of [-1, 1]) {
+      fixed.surface(
+        'SillEnd' + end,
+        'body',
+        (u, v) => {
+          const [x, y] = lower(end * 826, v)
+          return [mix(x, s * 715, u), y, end * (826 - 3 * u)]
+        },
+        8,
+        24,
+        end * s < 0,
+      )
+    }
     fixed.tube('Sill', 'chrome', [lower(-817, 0.73), lower(817, 0.73)], 5)
     fixed.box('Threshold', 'body', [s * 793, 298, 86], [86, 56, 1166], 12)
     d.box('Backing', 'leather', [s * 757, 556, 90], [32, 444, 1115], 15)
@@ -351,9 +370,9 @@ export function cabin(car: Car) {
       (u, v) => {
         const [x, y, z] = pane(1, v)
         return [
-          mix(x - s * 10, s * mix(736, 634, v), u),
-          mix(y, mix(897, 1313, v) + 14 * v * (1 - v), u),
-          mix(z + 12, mix(710, 302, v) + 54 * v * (1 - v), u),
+          mix(x - s * 10, s * mix(765, 630, v), u),
+          mix(y, mix(897, 1289, v) + 14 * v * (1 - v), u),
+          mix(z + 12, mix(769, 302, v) + 54 * v * (1 - v), u),
         ]
       },
       12,

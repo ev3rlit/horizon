@@ -98,10 +98,10 @@ export function nose(car: Car) {
   const leading = (x: number, t: number): V => {
     const [px, h] = skin(x, 1594),
       q = x / 652.5
-    const tip = 1979 - 78 * q ** 2 - 41 * q ** 6
+    const tip = 1937 - 27 * q ** 2 - 59 * q ** 6
     return [
       px,
-      h - (42 - 19 * q * q) * t - (87 - 38 * q * q) * t ** 5,
+      h - (88 - 61 * q * q) * t - (50 - 2 * q * q) * t ** 3,
       mix(1594, tip, Math.sin((t * pi) / 2)),
     ]
   }
@@ -161,7 +161,9 @@ export function nose(car: Car) {
         return [
           side * (618 + ox),
           591 + oy,
-          1901 + 7 * Math.sin(v * pi) - v * (0.0058 * falloff ** 2 + 0.19 * ox + 0.00064 * oy ** 2),
+          1901 +
+            3 * Math.sin(v * pi) -
+            v * (0.0058 * falloff ** 2 + 0.19 * ox + 0.00064 * oy ** 2 + Math.max(0, oy - 100) * 0.5),
         ]
       },
       96,
@@ -181,7 +183,7 @@ export function nose(car: Car) {
     (u, v) => {
       const x = 938 * (u - 0.5)
       const [, y, z] = leading(x, 1)
-      return [x, mix(y, 632, v), z - 6 * v * v]
+      return [x, mix(y, 632, v), z + v * (19 - 31 * (x / 469) ** 2)]
     },
     64,
     8,
@@ -191,15 +193,50 @@ export function nose(car: Car) {
     'body',
     (u, v) => {
       const a = 2 * u - 1
-      return [a * (764 - 68 * v * v), 361 - 99 * v + 17 * a * a, 1965 - 95 * a * a - 65 * v * v]
+      return [
+        a * (764 - 68 * v * v),
+        367 - 122 * v + 39 * v * v + 17 * a * a,
+        1979 - 22 * a * a - 125 * a ** 6 - 65 * v * v,
+      ]
     },
     64,
     16,
   )
-  front.box('Bumper', 'body', [0, 316, 1767], [1510, 161, 303], 72)
-  front.box('LowerMouth', 'ink', [0, 276, 1908], [831, 42, 16], 8)
+  front.box('Bumper', 'body', [0, 333, 1750], [1510, 151, 303], 72)
+  // Split grille with turned edges, rising out of the valance into the hood.
+  front.surface(
+    'Divider',
+    'body',
+    (u, v) => {
+      const a = u * 2 - 1
+      return [a * (9 + 9 * (2 * v - 1) ** 4), 350 + 292 * v, 1980 - 55 * a * a - 20 * v ** 3]
+    },
+    14,
+    28,
+  )
+  front.box('DividerWeb', 'grille', [0, 499, 1927], [17, 279, 67], 7)
+  front.ring('Medallion', 'chrome', [0, 550, 1976], 27, 3)
+  front.ball('Badge', 'ivory', [0, 550, 1976], [26, 26, 3])
+  front.box('BadgeBar', 'body', [0, 550, 1979], [30, 5, 1.6], 0.7)
+  // Fold the lower lip under the front body, closing the space between the corner returns.
+  front.surface(
+    'Chin',
+    'body',
+    (u, v) => {
+      const a = u * 2 - 1
+      return [
+        a * (702 - 39 * v),
+        mix(302 + 9 * a * a, 213 + 14 * a * a, v) + 9 * Math.sin(pi * v),
+        1954 - 84 * a ** 4 - v * (296 - 53 * a ** 4),
+      ]
+    },
+    64,
+    18,
+    true,
+  )
+  front.box('LowerMouth', 'ink', [0, 285, 1921], [831, 36, 16], 8)
   for (let i = 0; i < 3; i++)
-    front.box('LowerGrille' + i, 'dark', [0, 264 + i * 12, 1918], [808, 5, 10], 2)
+    front.box('LowerGrille' + i, 'dark', [0, 273 + i * 12, 1930], [808, 5, 10], 2)
   front.box('Cooler', 'ink', [0, 502, 1870], [942, 331, 49], 22)
   const outline = (d: number) =>
     path(
@@ -250,7 +287,7 @@ export function nose(car: Car) {
       (u, v) => {
         const x0 = x + (u - 0.5) * 57
         const [, y, z] = leading(x0, 1)
-        return [x0, mix(y, 638, v), z - 6 * v * v + 1.4]
+        return [x0, mix(y, 632, v), z + v * (19 - 31 * (x0 / 469) ** 2) + 1.4]
       },
       6,
       8,
@@ -267,7 +304,7 @@ export function nose(car: Car) {
     32,
     36,
   )
-  rear.box('Boot', 'body', [0, 530, -1819], [1540, 502, 261], 116)
+  rear.box('Boot', 'body', [0, 530, -1830], [1470, 502, 267], 108)
   rear.surface(
     'Apron',
     'body',
@@ -289,7 +326,22 @@ export function nose(car: Car) {
     17,
   )
   rear.box('Bumper', 'body', [0, 333, -1813], [1520, 172, 238], 71)
-  rear.box('Plate', 'ink', [0, 527, -1953], [406, 133, 14], 7)
+  rear.surface(
+    'DeckReturn',
+    'body',
+    (u, v) => {
+      const a = u * 2 - 1
+      return [
+        a * 656,
+        768 - 70 * v - 69 * v * v - 15 * a * a,
+        -1890 - (89 - 75 * a ** 4) * (1 - (1 - v) ** 2),
+      ]
+    },
+    56,
+    22,
+    true,
+  )
+  rear.box('Plate', 'ink', [0, 527, -1974], [406, 133, 14], 7)
   for (const side of [-1, 1]) {
     rear.box('TailSeal' + side, 'ink', [side * 615, 578, -1940], [214, 167, 50], 24)
     for (const i of [-1, 1]) {

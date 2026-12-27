@@ -39,15 +39,17 @@ export function wingSource(end: number, flare: number): ModelSource {
     const slope = end > 0 ? -0.054 - 0.000126 * (anchor - 826) : 0.08 + 0.000064 * (-anchor - 826)
     const top = hood(anchor) + slope * (z - anchor)
     const outside = i === 0 || i === 6
-    const x = [882, 903, 920, 920, 920, 903, 882][i]
+    // Keep the door-facing haunch narrower than the outer bumper returns.
+    const inboard = (i - 3) * end < 0
+    const x = inboard ? [920, 920, 868, 861][Math.abs(i - 3)] : [920, 920, 897, 882][Math.abs(i - 3)]
     const line: V[] = [
       [-x, height[i], end * 1210 + arc[i]],
       [
-        -(outside ? 913 : Math.min(920, x + 11)),
+        -(outside ? (inboard ? 882 : 913) : Math.min(920, x + 11)),
         mix(height[i], top, 0.44),
         end * 1210 + mix(arc[i], (i - 3) * 128, 0.4) + (i === 0 ? -14 : i === 6 ? 14 : 0),
       ],
-      [-838, top + 8, z],
+      [-(outside ? 838 : 886), top + (outside ? 8 : 42), z],
       [-656, top, z],
     ]
     for (const j of rows) {
@@ -153,7 +155,9 @@ export function outerRib(t: number, z: number): V {
       3 * 805 * c * t * t +
       656 * t ** 3 +
       Math.min(1, Math.max(0, (Math.abs(z) - 670) / 156)) ** 2 *
-        (35 * c ** 3 + 153 * c * c * t + 99 * t * t * c),
+        ((Math.abs(z) < 1000 ? 14 : 35) * c ** 3 +
+          (Math.abs(z) < 1000 ? 60 : 153) * c * c * t +
+          99 * t * t * c),
     326 * c ** 3 + 3 * mix(326, h, 0.44) * c * c * t + 3 * (h + 8) * c * t * t + h * t ** 3,
     z,
   ]
@@ -171,15 +175,16 @@ export function flank(car: Car) {
           const [x, y] = outerRib(v, z0)
           const t = u * 1.42
           let px = x - (182 - 181 * v ** 3) * (1 - Math.cos(t))
-          const py = y + u * (end > 0 ? -41 : -19)
+          const py = y + u * (end > 0 ? -41 - 21 * u * v : -19)
           // The return wraps around the lamp bucket. Leave clearance for the
           // seal, including the chords between sampled elevations.
           if (end > 0) {
             const d = Math.hypot(px - 618, py - 591)
-            const tuck = d - 154
+            const tuck = d - 152
             px += 0.5 * (Math.hypot(tuck, 6) - tuck)
           }
-          return [px, py, z0 + end * 301 * Math.sin(t)]
+          const bend = 42 * v * (1 - v) ** 2 * (1 - u) ** 3
+          return [px, py, z0 + end * ((end > 0 ? 301 - 43 * v : 301) * Math.sin(t) + bend)]
         },
         32,
         24,
@@ -191,8 +196,8 @@ export function flank(car: Car) {
         (u, v) => {
           const t = u * 1.42
           return [
-            882 - 182 * (1 - Math.cos(t)) - 81 * v ** 2,
-            326 - u * (end > 0 ? 41 : 19) - v * (114 - 50 * u),
+            882 - 182 * (1 - Math.cos(t)) - (47 + 34 * u) * v ** 2,
+            mix(326 - u * (end > 0 ? 41 : 19), 212 + 64 * u ** 1.65, v),
             z0 + end * 301 * Math.sin(t),
           ]
         },
