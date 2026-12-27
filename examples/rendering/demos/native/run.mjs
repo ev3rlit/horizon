@@ -6,9 +6,11 @@ import { existsSync, readFileSync, writeFileSync, appendFileSync, mkdirSync, rea
 import { resolve, extname, join } from 'node:path'
 import { createServer } from 'node:http'
 import { gzipSync } from 'node:zlib'
+import { differencePoints } from './points.mjs'
 import { withGpuLock, within } from '../../../../packages/rendering/tools/gpu-guard.ts'
+const trace = process.argv[3] === '--pixels'
 const dir = resolve(process.argv[2]),
-  root = resolve('artifacts/v2/pair')
+  root = resolve(trace ? 'artifacts/v2/trace-build' : 'artifacts/v2/pair')
 const save = (name, value) =>
   writeFileSync(join(dir, name), JSON.stringify(value, null, 2) + '\n', { flag: 'wx' })
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -33,10 +35,16 @@ for (const api of ['webgpu', 'webgl2'])
         })
       }
     }
+if (trace) {
+  const paired = resolve(process.argv[4])
+  cells.splice(0, cells.length, ...differencePoints(paired))
+  if (!cells.length) throw Error('No D01 WebGPU differences above the display bound')
+}
 mkdirSync(dir, { recursive: true })
 save('reservation.json', {
   stage: '03',
-  diagnostic,
+  diagnostic: diagnostic || trace,
+  ...(trace && { purpose: 'Retained pixel replay only. Excluded from performance comparisons.' }),
   cells,
   started: new Date(),
   source: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
@@ -126,6 +134,12 @@ try {
               }
             }, cell)
             if (!result || !result.rows?.length) throw Error('missing raw data')
+            if (
+              trace &&
+              (result.pixelTrace?.samples?.length !== cell.points.length ||
+                result.pixelTrace.frame !== result.rows.at(-1).n + cell.warm)
+            )
+              throw Error('Missing retained pixels or frame mismatch')
             const raw = gzipSync(JSON.stringify(result))
             writeFileSync(join(dir, tag + '.json.gz'), raw, { flag: 'wx' })
             const png = await page.screenshot({ path: join(dir, tag + '.png'), timeout: 15000 })
