@@ -9,6 +9,7 @@ import type { Height, Mode } from './route'
  * product sources before bundling. A comparison never checks out files in the shared tree. */
 const revisions: Record<string, string> = {
   baseline: '03eab09ca264c61b7268d9ce54d35b2768cef539',
+  prefix: 'c9627957a2cbf014ea94342b7304660eedf7243a',
   surface: '9281e97a8b1bfec3a1aefd057f0e12239c25536d',
   bounds: '6c778b2c721d3e301b87a4faa831b7aee1e1c64a',
   boundedTaa: '01936a42294b9c750bff7f88abebc195dea0611a',

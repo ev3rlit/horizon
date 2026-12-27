@@ -7,6 +7,7 @@ import { readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { selection, sourceFor, treatment } from './builds'
 import { heights, modes, type Height, type Mode } from './route'
+import { driver } from './profile'
 
 async function link(height: Height, mode: Mode, plugin: Plugin) {
   const result = await build({
@@ -28,11 +29,24 @@ async function link(height: Height, mode: Mode, plugin: Plugin) {
     .map((line) => JSON.parse(line))
 }
 
-// Every archived WebGPU input is also compiled on the GLSL recording device.
-// Do not use a GPU to qualify an unmeasured API or extend the hardware quota.
-const records = readdirSync('docs/features/graphics/v1/measurements')
-  .filter((file) => /^webgpu-(720|1080)-\w+-\w+\.json\.gz$/.test(file))
-  .sort()
+// With --staged, compile the recovery captures on both recording devices.
+// A version and comma-separated list of modes can be checked before its first run.
+const staged = driver.name === 'staged'
+const [version, subset, ...rest] = process.argv.slice(2).filter((a) => a !== '--staged')
+if (rest.length || (version && (!staged || !subset || !/^\w+$/.test(version))))
+  throw Error('Expected relink.ts [--staged [version mode[,mode]]]')
+
+const records = version
+  ? [720, 1080].flatMap((size) =>
+      subset.split(',').map((mode) => ['webgl2', size, mode, version].join('-') + '.json.gz'),
+    )
+  : staged
+    ? readdirSync('docs/features/graphics/v1/measurements/recovery')
+        .filter((file) => /^webgl2-(720|1080)-\w+-\w+\.json\.gz$/.test(file))
+        .sort()
+    : readdirSync('docs/features/graphics/v1/measurements')
+        .filter((file) => /^webgpu-(720|1080)-\w+-\w+\.json\.gz$/.test(file))
+        .sort()
 assert.ok(records.length > 0)
 for (const file of records) {
   const [, size, name, version] = file.split('.')[0].split('-')
