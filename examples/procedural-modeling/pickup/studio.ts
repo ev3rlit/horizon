@@ -59,13 +59,13 @@ export const shots = {
   side: { label: '측면', eye: [10.65, 1.19, 0.145] },
   head: { label: '전면', eye: [0, 1.42, -9.35] },
   tail: { label: '후면', eye: [0, 1.62, 9.65] },
-  box: { label: '적재함', eye: [4.3, 6.66, 7.3] },
+  box: { label: '적재함', eye: [4.87, 7.4, 8.33] },
 } as const
 export type Shot = keyof typeof shots
-export const center: V = [0, 0.94, 0.145]
+export const center: V = [0, 0.94, 0.36]
 export function lens(eye: V, target: V, aspect: number): Camera {
   const c = camera('Bfront')
-  const fov = 2 * Math.atan(Math.max(0.171, 0.339 / aspect))
+  const fov = 2 * Math.atan(Math.max(0.19, 0.364 / aspect))
   return { ...c, position: eye, rotation: lookAt(eye, target), fov }
 }
 export function stage(env: Environment) {

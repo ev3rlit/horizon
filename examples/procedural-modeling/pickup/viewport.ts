@@ -1,7 +1,8 @@
+import { render } from '../../../packages/rendering/src'
 import { createWebGPUDevice } from '../../../packages/rendering/src/device/webgpu'
 import { createWebGL2Device } from '../../../packages/rendering/src/device/webgl2'
 import type { Camera, RenderView } from '../../../packages/rendering/src/host'
-import { allocations } from '../rally/observation'
+import { allocations, editStamp } from '../rally/observation'
 import { photoRenderer } from '../rally/photography'
 import { decodeEnvironment } from '../rally/environment'
 import type { Pickup } from './assembly'
@@ -37,6 +38,7 @@ export async function studioView(
   camera: Camera,
   size: Size,
   matte = true,
+  measure = false,
 ) {
   const asset = await fetch(lighting)
   if (!asset.ok) throw Error('스튜디오 환경 파일을 불러올 수 없습니다.')
@@ -47,11 +49,16 @@ export async function studioView(
   let view: RenderView
   let revision = 1,
     clock = 0
+  const worldFor = (body: Pickup, clay: boolean) => {
+    const world = scene.world(body, clay, revision)
+    if (!measure) return world
+    return { ...world, environment: { ...world.environment, 'rally.revision': revision } }
+  }
   try {
     view = await renderer.view({
       id: 'pickup',
-      document: scene.document,
-      world: scene.world(truck, matte, revision),
+      document: measure ? render.define('PickupRevision', scene.document, editStamp) : scene.document,
+      world: worldFor(truck, matte),
       camera,
       size,
       jitter: true,
@@ -62,16 +69,27 @@ export async function studioView(
   }
   let displayed = truck
   let clay = matte
-  async function frame(next: Pickup, finish: boolean, cam: Camera, dim: Size, cut = true) {
+  async function frame(
+    next: Pickup,
+    finish: boolean,
+    cam: Camera,
+    dim: Size,
+    cut = true,
+    current = () => true,
+  ) {
     if (displayed !== next || finish !== clay || cam !== camera || dim !== size) {
-      const world =
-        displayed !== next || finish !== clay ? scene.world(next, finish, ++revision) : undefined
+      const changed = displayed !== next || finish !== clay
+      if (changed) revision++
+      const world = changed ? worldFor(next, finish) : undefined
       await view.update({ camera: cam, size: dim, ...(world && { world }) })
       camera = cam
       size = dim
       displayed = next
       clay = finish
     }
+    // Updating the view may compile new bindings asynchronously. Never submit
+    // that draft if it was superseded while preparing it.
+    if (!current()) return undefined
     view.render({ time: clock++ / 60, delta: 1 / 60, cut })
     await device.idle()
     const report = view.inspect()
@@ -81,6 +99,7 @@ export async function studioView(
   return {
     frame,
     digest: env.digest,
+    revision: () => revision,
     memory: memory.report,
     dispose() {
       view.dispose()
