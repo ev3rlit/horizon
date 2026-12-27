@@ -105,6 +105,7 @@ nvm use 24
 npm --prefix packages/editor run dev
 ```
 
+- [예제 목록](http://127.0.0.1:5743/?project=open)에서 **TALUS 픽업트럭**을 연다. 후면에서 테일게이트를 선택하고 인스펙터의 `talus.pickup@1`을 펼쳐 **적재함 길이**를 찾는다. 후방 ¾로 돌아와 슬라이더를 움직인 뒤 실행 취소 한 번으로 원복한다. [독립 앱으로 치수 옮기기와 검증 기록](../../docs/features/procedural-modeling/pickup.ko.md)에서 파일 교환 방법을 확인한다.
 - [두 캔버스 비교](http://127.0.0.1:5743/?sample=two-canvases)에서 왼쪽 **구조물**은 두 첨탑을, 오른쪽 **설경**은 지형과 빛을 편집한다. 오른쪽 장면을 드래그해 시점을 바꿔 본다. 두 뷰는 같은 월드와 재생 시각을 공유하고 각각 카메라와 선택을 유지한다.
 - [기본 Boreal](http://127.0.0.1:5743/)은 [원본 배치](../../docs/features/spatial-editor/boreal.workspace.json)와 [월드 사본](../../examples/studio/worlds/01-boreal.json)을 연다. [WebGL 2로 열기](http://127.0.0.1:5743/?gl)도 가능하다.
 - [다른 월드 열기](http://127.0.0.1:5743/?project=open)에서 JSON이나 YAML을 선택한다. 한 앱은 월드 하나를 편집한다. 다른 월드를 함께 보려면 왼쪽 위 **Everlight → 다른 월드 열기**를 눌러 별도 브라우저 탭을 연다.

@@ -30,6 +30,30 @@
 - 드래그로 회전하고 Shift와 드래그 또는 우클릭 드래그로 이동한다. 휠로 확대·축소하고 더블클릭으로 복귀한다. 부품을 클릭하면 연결된 치수만 남는다. Alt를 누른 채 클릭하면 유리 안쪽을 선택한다. 에디터에서는 선택한 부품 아래의 `talus.pickup@1`을 펼쳐 원본 인수로 이동할 수 있다.
 - 숫자는 Enter 또는 포커스 이동 시 적용한다. Esc로 드래그를 취소한다. **저장**은 해당 브라우저와 출처에 최근 문서 한 개를 보관한다. 여러 프리셋은 JSON 파일로 저장해 다시 열 수 있다. 두 포트는 저장소가 분리되므로 호스트 사이에서 파일을 옮길 때도 JSON을 쓴다.
 
+### 같은 차에서 무엇이 변하는가
+
+[치수 선언](../../../examples/procedural-modeling/pickup/parameters.ts)의 초기 조합에서 한 번에 한 치수만 움직인다. 아래 수치는 최소 → 기본 → 최대다. 각도와 림을 제외한 단위는 mm다. **선택 해제**로 전체 목록을 복구한다. 개별 복원은 현재 조합의 유효 범위를 따르고, 상단의 **기본값**은 다른 치수까지 최초 상태로 돌린다.
+
+| 분류 | 치수 | 비교할 부위 |
+| --- | --- | --- |
+| 적재함 | 길이 1,450 → 1,580 → 2,130 | 앞바퀴와 캐빈은 제자리에 남는다. 바닥의 리브와 측벽이 길어지고 뒤 차축·휠하우스·후면 모듈이 물러난다. |
+| 적재함 | 깊이 435 → 510 → 595 | 상단 레일을 둔 채 바닥을 내린다. 타이어를 둘러싼 휠하우스가 적재함 안으로 더 드러난다. |
+| 캐빈 | 길이 2,010 → 2,210 → 2,480 | 필러·뒷문과 뒤쪽 구조가 이동한다. |
+| 캐빈 | 지붕 높이 515 → 585 → 675 | 창문 하단을 유지하고 루프·유리 상단과 보호대 높이가 함께 바뀐다. |
+| 캐빈 | 앞유리 경사 30° → 42° → 50° | 유리 상단, 지붕 앞단, 앞 필러와 와이퍼를 비교한다. |
+| 차체 | 차폭 1,780 → 1,880 → 2,020 | 외판·유리·적재함 내폭과 윤거가 달라진다. |
+| 차체 | 차고 795 → 850 → 930 | 사이드실 위의 패널 높이를 조절한다. 보닛 높이를 745 이하로 낮추면 차고 790까지 허용한다. |
+| 차체 | 지상고 195 → 245 → 340 | 프레임이 이동해도 네 타이어의 접지는 유지된다. |
+| 전면 | 보닛 길이 1,110 → 1,240 → 1,460 | 앞바퀴는 그대로 두고 앞유리 하단과 그 뒤의 조립체를 옮긴다. |
+| 전면 | 보닛 높이 685 → 750 → 805 | 보닛 앞단·그릴·램프 위치가 변한다. 창문 하단과 45 이상 차이를 둔다. |
+| 펜더 | 돌출량 30 → 65 → 115 | 아치 근처 바깥쪽 굴곡과 윤거가 늘어난다. |
+| 펜더 | 휠아치 여유 55 → 105 → 155 | 타이어 지름을 그대로 두고 아치 입구와 안쪽 리턴을 바꾼다. |
+| 바퀴 | 타이어 직경 740 → 810 → 880 | 차축 높이와 펜더 개구부가 함께 바뀐다. |
+| 바퀴 | 폭 235 → 275 → 315 | 접지 폭과 림 폭, 바퀴 중심과 휠하우스 사이를 확인한다. |
+| 바퀴 | 림 직경 17 → 19 → 22 in | 브레이크와 스포크가 따라간다. 타이어 반경과 림 반경 차이가 110 이상인 범위로 양쪽 입력을 제한한다. |
+| 디자인 | 숄더 높이 −30 → 0 → 40 | 문 손잡이 아래·위의 굴곡, 적재함 레일과 등화 높이를 비교한다. |
+| 디자인 | 볼륨 12 → 32 → 60 | 보닛과 지붕 단면, 문 중앙과 하부의 굴곡이 달라진다. |
+
 ### 설계 근거와 재사용
 
 [Ford의 더블캡 치수표](https://www.ford.co.uk/content/dam/guxeu/uk/documents/brochures/commercial-vehicles/BRO-Ranger.pdf#page=35)와 [북미 사양표](https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2024/ranger/2024%20Ford%20Ranger%20Specs.pdf#page=3)에서 차축 간격과 오버행, 적재함 깊이와 휠하우스 사이 폭을 비교했다. [실차 적재함과 보호대 사진](https://www.volkswagen-vans.co.uk/idhub/content/dam/onehub_nfz/importers/gb/downloads/brochures/amarok/amarok-brochure.pdf#page=9), [후면 조립 사진](https://www.volkswagen-vans.co.uk/idhub/content/dam/onehub_nfz/importers/gb/downloads/brochures/amarok/amarok-brochure.pdf#page=11)에서 캐빈 뒤 여백, 처마의 둥근 단면, 적재함 모서리를 감싸는 등화와 범퍼의 깊이를 살폈다. 사진·완성 메시·변형 타깃은 앱에 포함하지 않는다.
@@ -41,6 +65,21 @@
 - 차체 외판은 `sheetMesh`, 단면과 회전체는 `extrudeMesh`와 `latheMesh`, 몰딩은 `tubeMesh`로 만든다. 부품·마감 단위로 합쳐 반대편과 네 바퀴가 같은 메시를 쓴다. 이동만 하는 부품은 배치만 바꾼다. 드래그용과 상세용 캐시는 각각 현재 치수의 부품만 유지한다.
 - Rally 07과 공통으로 광학 환경, 소재 프로그램, 카메라로 쏜 광선의 삼각형 선택, 자원 계측을 사용한다. 조명과 환경 반사, 노출, 톤매핑은 그대로 유지한다. 접지 계산의 차축 위치와 접촉 폭은 생성된 타이어를 따른다.
 - [편집 이력](../../../packages/editor/src/model/history.ts)의 스냅샷 타입을 일반화해 원본 선언을 기록한다. [표시 대기열](../../../examples/procedural-modeling/pickup/queue.ts)은 비동기 준비 중 교체된 입력을 제출 직전에 다시 확인한다. 장치 메서드는 프로토타입과 핸들 소유자를 보존해 계측한다.
+
+### 검증 재현
+
+루트에서 `npm run test:pickup`, `node_modules/.bin/tsc --noEmit -p examples/procedural-modeling`, `npm --prefix packages/editor run check`를 실행한다. [기존 회귀 묶음](verification/v3/implementation/regression.zsh)은 `zsh docs/features/procedural-modeling/verification/v3/implementation/regression.zsh`로 실행한다. 기록 장치와 CPU 검사는 실제 화면 시간에 합산하지 않는다.
+
+실기 전 `npm run build:pickup`, `npm --prefix packages/editor run build`, `npm run pack:pickup`으로 앱과 에디터, 단일 파일을 만든다. 아래의 `P`는 `examples/procedural-modeling/pickup`, `OUT`은 실행마다 새로 정하는 로컬 출력 경로다. 각 도구는 `node --import tsx "$P/도구이름.ts"`로 부른다. GPU 작업은 다른 그래픽 프로세스와 공유 잠금 보유자가 없을 때 한 번에 하나씩 실행한다. 각 실행에서 어댑터와 완료 단계를 확인한 뒤 다음 검증으로 넘어간다.
+
+| 도구 | 인수와 판정 |
+| --- | --- |
+| `capture.ts` | `--prepare "$OUT"`으로 번들을 고정한다. 마지막에 로컬 커밋을 지정하면 그 시점의 모델을 같은 카메라와 장치 코드로 촬영할 수 있다. `webgl2 "$OUT" --controls`는 한 번에 한 입력만 바꾼다. 다른 출력 경로에서 `front rear side head tail box rear-paint rear-clay-long` 같은 이름으로 장면을 고른다. |
+| `gallery.ts` | `"$OUT/webgl2"`에서 17개 대조군의 입력·카메라·해상도·프레임 수·파일 해시와 자원 반납을 확인하고 원본 PNG를 겹쳐 볼 수 있는 `index.html`을 만든다. |
+| `exercise.ts` | `editor webgl2 "$OUT"` 형식으로 조작, 저장·재로드, JSON 왕복, 카메라와 선택, 화면 크기를 검사한다. 호스트는 `editor`, `example`, `file` 중 하나이며 마지막은 네트워크를 끈 로컬 HTML이다. 장치는 `webgl2` 또는 `webgpu`다. |
+| `matrix.ts`와 `compare.ts` | 에디터와 앱 각각 두 장치로 `exercise.ts`와 같은 인수를 사용한다. 네 결과 폴더를 `compare.ts`에 전달해 드래그용 형상 17건, 끝점과 원복 51건, 프리셋 3건에 대해 제출한 정점·법선·인덱스·배치가 같은지 확인한다. 서로 다른 화면 크기의 픽셀이 같다는 뜻은 아니다. |
+| `measure.ts` | 에디터와 앱, 두 장치에서 같은 인수를 사용한다. 실시간 입력 시험 전 별도 두 장으로 화면의 리비전과 제출 번호를 대조한다. 시간 측정 중에는 캡처하지 않는다. 입력 이벤트부터 GPU 작업 완료 후 첫 애니메이션 프레임 콜백까지 측정한다. 실제 패널의 광학 응답은 측정하지 않는다. |
+| `record.ts` | `example webgl2 "$OUT"`에서 화면과 실제 시각을 기록한다. `ffmpeg -f concat -safe 0 -i "$OUT/clip.txt" -vf fps=30 -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$OUT/talus.mp4"`로 무음 영상을 만든다. |
 
 ### 최초 판정과 재개 기록
 
