@@ -34,10 +34,10 @@ const cycleIds = [
   'lighting.environment',
 ]
 const rolling = new Set(['atmosphere.sky', 'cloud.shadow', 'cloud.dome', 'lighting.environment'])
-export function checkCycles(cycles, seq, previous) {
+export function checkCycles(cycles, seq, previous, { terrain = true } = {}) {
   assert.deepEqual(
     cycles.map(([id]) => id),
-    cycleIds,
+    terrain ? cycleIds : cycleIds.slice(1),
   )
   let total = 0
   for (const [i, [id, completed, charged]] of cycles.entries()) {
