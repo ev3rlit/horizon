@@ -15,6 +15,8 @@
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [인터페이스와 의도](#인터페이스와-의도) | 게임 UI에서 출발해 사람·AI·게임 시스템이 함께 쓰는 인터페이스로 설계 범위를 넓힌다. | 2026-12-26 |
 | 지속 평가 벤치마크 | 제안서 원문을 보존하고 기존 평가 도구를 최대한 활용해 설계안과 단계별 개발 계획을 작성한다. | 2026-12-26 |
+| [Networking과 전용 서버](#networking과-전용-서버) | 월드 호스팅과 전용 서버 설계를 먼저 검토하고 단계별 개발 계획과 모드별 프롬프트를 작성한다. | 2026-12-26 |
+| [멀티 월드 시뮬레이션과 강화학습](#멀티-월드-시뮬레이션과-강화학습) | Python과의 첫 연결에 gRPC를 사용한다. ML-Agents 참고 내용을 제안서와 P0~P5 개발 계획·프롬프트에 반영한다. | 2026-12-26 |
 | 렌더링 제안서 | 새 렌더링의 큰 그림이다. 엔진의 핵심이 될 수 있다. | 2026-12-25 |
 | 렌더링 개발 범위 | 제안서의 P0부터 P4까지 끝까지 구현한다. 모호한 부분은 묻지 않고 언리얼, 유니티, 후디니, 엔비디아처럼 잘 알려진 방식을 찾아 따른다. | 2026-12-25 |
 | 렌더링 개발 재개 | 기존 중단 범위에서 Execution E0~E4와 함께 렌더링 v2 0~D만 재개한다. | 2026-12-26 |
@@ -153,6 +155,22 @@
 **개발 프롬프트(2026-12-26).** 변경된 [개발 모드 선택 기준](../../rules/development-mode/README.md)을 적용해 [벤치마크 개발 프롬프트](../features/benchmark/prompt.ko.md)를 단계별로 나눈다.
 
 **제안.** [Spellimals의 규칙 변경](../features/benchmark/spellimals.ko.md)을 첫 실험으로 삼는다. 과제, 지표의 판정 방식, 비용 한도와 시행 주기는 검토 대상이다.
+
+## Networking과 전용 서버
+
+**설계 요청(2026-12-26).** 기존 Network, 멀티 월드 런타임, Execution을 분석해 [Networking, World Hosting & Dedicated Server 아키텍처 제안서](../features/world-hosting/proposal.ko.md)를 먼저 작성한다. [기존 동작과 재현 절차](../features/world-hosting/verification.ko.md)를 함께 기록한다. 방의 소유권, 입력 처리 방식, 저장과 배포 구조는 검토할 제안이다.
+
+**개발 계획과 프롬프트 요청(2026-12-26).** 설계 제안서를 바탕으로 [단계별 개발 계획](../features/world-hosting/development.ko.md)과 [개발 모드 선택 기준](../../rules/development-mode/README.md)에 맞춘 [단계별 프롬프트](../features/world-hosting/prompt.ko.md)를 작성한다. H0~H6 구분과 완료 시험은 검토안이다.
+
+## 멀티 월드 시뮬레이션과 강화학습
+
+**설계 요청(2026-12-26).** 공동 행동, 종료 시 채점, 저장과 병렬 실행을 검토한 결과를 [기존 제안서](../features/multi-world-runtime/multi-world-reinforcement-learning.md)에 반영하고 [P0~P5 개발 계획](../features/multi-world-runtime/simulation-development.ko.md)을 작성한다.
+
+**개발 프롬프트(2026-12-26).** [개발 모드 선택 기준](../../rules/development-mode/README.md)에 따라 [P0~P5 각 단계의 프롬프트](../features/multi-world-runtime/simulation-prompt.ko.md)를 분석·설계·구현·실험·교차 검증으로 나누고 다음 작업에 넘길 근거를 명시한다.
+
+**연동 방식 결정(2026-12-26).** [Unity ML-Agents 검토](../features/multi-world-runtime/multi-world-reinforcement-learning.md#ml-agents)를 제안서·개발 계획·개발 프롬프트에 반영한다. 첫 실험부터 실제 학습에 사용할 통신 경로를 검증하기 위해 Everlight와 Python은 [gRPC로 연결한다](../features/multi-world-runtime/multi-world-reinforcement-learning.md#grpc). 기존 표준 입출력 파이프 선행안은 폐기한다. 서버와 클라이언트의 역할, 메시지 형식과 학습기 선택은 설계 제안이다.
+
+**제안.** [검토 실험](../features/multi-world-runtime/simulation-verification.ko.md)에서 GAS 월드의 실행과 저장 지원 범위가 달랐다. 기존 P3의 복원·분기 검증을 P1로 옮겨 지속형 월드 풀과 학습기 연결에 앞서 확인한다. 단계별 기술 선택과 인수 기준은 검토 대상이다.
 
 ## 폴더 구조
 
