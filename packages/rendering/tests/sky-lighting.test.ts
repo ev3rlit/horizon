@@ -85,7 +85,14 @@ test('sky and ambient visibility are editable calls with checked units and bound
   assert.equal(document.features.find((x) => x.id === 'cloud.shadows')!.parameters.rate.value, 4)
   assert.equal(document.features.find((x) => x.id === 'lighting.occlusion')!.parameters.samples.value, 6)
   assert.ok(origins.some((item) => item.use === 'sky@1' && item.id === 'shadow.cascaded'))
-  for (const invalid of [{ shadowHz: 0 }, { environmentHz: 0 }, { cascades: 1.5 }, { shadowParts: 0 }])
+  for (const invalid of [
+    { weatherHz: -1 },
+    { domeHz: 0 },
+    { shadowHz: 0 },
+    { environmentHz: 0 },
+    { cascades: 1.5 },
+    { shadowParts: 0 },
+  ])
     assert.throws(() => skyLighting(invalid), codeOf('render.parameter'))
   for (const invalid of [
     { radiusM: 0 },

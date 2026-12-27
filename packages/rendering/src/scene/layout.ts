@@ -26,6 +26,8 @@ export const instanceFlag = {
   resident: 16,
   /** The instance moved recently. Caches of what stands still leave it out. */
   dynamic: 32,
+  /** Virtual page using the opaque rigid standard surface, eligible for compute coverage. */
+  virtualRaster: 64,
 } as const
 export const surfaceFlag = { alphaTest: 1 } as const
 export const lightKind = { directional: 0, point: 1, spot: 2, rectangle: 3 } as const

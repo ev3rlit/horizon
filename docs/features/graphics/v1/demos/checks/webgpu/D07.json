@@ -1,0 +1,210 @@
+{
+  "code": "D07",
+  "api": "webgpu",
+  "chrome": "159.0.8154.113",
+  "height": 720,
+  "errors": [],
+  "start": {
+    "frames": 15,
+    "state": "복원\n시간축\n배율\n67%\n철망\n11 mm\n속도\n1×",
+    "detail": {
+      "time": "0.350",
+      "eye": [
+        1.3030463315286007,
+        1.29,
+        4.94
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "temporal.weight",
+        "temporal.thin",
+        "temporal.flicker",
+        "temporal.marks",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "1npwb23hm0b0k5m0grtifv",
+      "size": [
+        854,
+        480
+      ],
+      "passes": 48
+    }
+  },
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "name": "",
+    "fallback": false
+  },
+  "actions": [
+    {
+      "label": "2\n해상도 변경",
+      "frames": 36,
+      "state": "복원\n시간축\n배율\n50%\n철망\n11 mm\n속도\n1×",
+      "detail": {
+        "time": "0.817",
+        "eye": [
+          1.497363420726857,
+          1.29,
+          4.94
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 32,
+        "retries": 0,
+        "plan": "1npwb23hm0b0k5m0grtifv",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 48
+      }
+    },
+    {
+      "label": "3\n카메라 컷",
+      "frames": 48,
+      "state": "복원\n시간축\n배율\n50%\n철망\n11 mm\n속도\n1×",
+      "detail": {
+        "time": "1.033",
+        "eye": [
+          -1.5805701441551112,
+          1.29,
+          4.94
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 42,
+        "retries": 0,
+        "plan": "1npwb23hm0b0k5m0grtifv",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 63
+      }
+    },
+    {
+      "label": "1\n공간 / 시간축",
+      "frames": 54,
+      "state": "복원\n공간\n배율\n50%\n철망\n11 mm\n속도\n1×",
+      "detail": {
+        "time": "1.200",
+        "eye": [
+          -1.640479577596774,
+          1.29,
+          4.94
+        ],
+        "rebuild": true,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 0,
+        "retries": 0,
+        "plan": "0nh57vzyk8i27rujj8gi85",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 62
+      }
+    }
+  ]
+}

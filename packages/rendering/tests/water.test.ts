@@ -19,6 +19,7 @@ import {
   significantHeight,
   slopeFlow,
   solveWaves,
+  spectralWaves,
   spectrumOf,
   spreadFactor,
   standingShare,
@@ -35,7 +36,8 @@ import {
 } from '../src/features'
 import { sceneHost } from '../src/host'
 import { input, render } from '../src/index'
-import { basic, setup, world } from './host-kit'
+import { createDisplayGroup } from '../src/integration/group'
+import { basic, camera, setup, uniformsOf, world } from './host-kit'
 
 const near = (value: number, expected: number, share: number, what = '') =>
   assert.ok(
@@ -314,6 +316,9 @@ test('query: it finds the water over a place, not the water that rests there', (
   near(Math.sqrt(square), Math.sqrt(waves.waves.spectrum.variance()), 0.3)
 })
 
+const seaWorld = (revision: number, speed: number) =>
+  world('sea', { revision, environment: { wind: [speed, 0] } })
+
 test('a five percent wind change advances the input revision without changing the solved wave revision', async () => {
   const scene = sceneHost()
   const revisions: number[][] = []
@@ -341,8 +346,6 @@ test('a five percent wind change advances the input revision without changing th
     waterSlots(),
     gerstnerWaves({ count: 4, systems: [windSea({ wind: input('wind') })] }),
   )
-  const seaWorld = (revision: number, speed: number) =>
-    world('sea', { revision, environment: { wind: [speed, 0] } })
   const a = await view({ document, world: seaWorld(10, 10) })
   a.render({ time: 0, delta: 0 })
   await a.update({ world: seaWorld(11, 10.5) })
@@ -355,4 +358,125 @@ test('a five percent wind change advances the input revision without changing th
     [12, 12, 2],
   ])
   renderer.dispose()
+})
+
+const waveDocument = (seed = 4) =>
+  render.define(
+    'sea',
+    basic,
+    waterSlots(),
+    spectralWaves({
+      systems: [windSea({ wind: input('wind') })],
+      spectral: { count: 2, resolution: 64 },
+      seed,
+    }),
+  )
+
+function recordedSea(compute = true) {
+  const recording = setup({ modules: [sceneHost(), waterHost()], recording: { compute } })
+  const writes = () =>
+    recording.all('writeTexture').filter((w) => w.to.texture.startsWith('waves.start#'))
+  const layers = () => writes().map(({ to, bytes }) => [to.layer, bytes])
+  return { ...recording, writes, layers }
+}
+
+// Two RGBA32F layers. Count actual device transfers even when the host pass still runs.
+const spectrumLayers = [
+  [0, 64 * 64 * 16],
+  [1, 64 * 64 * 16],
+]
+for (const compute of [true, false]) {
+  test(`spectral waves reuse the initial spectrum while time advances (${compute ? 'WGSL' : 'GLSL'})`, async (t) => {
+    const { device, view, renderer, work, layers } = recordedSea(compute)
+    t.after(() => renderer.dispose())
+    const a = await view({ document: waveDocument(), world: seaWorld(10, 10) })
+    await a.show('waves.height')
+    const draw = (time: number, cut = false) => {
+      device.clear()
+      a.render({ time, delta: time ? 1 : 0, cut })
+      const updates = work('waves.evolve')
+      assert.ok(updates.length > 0)
+      assert.deepEqual(uniformsOf(updates[0]).part, [Math.fround(time / waveLoop)])
+      return layers()
+    }
+    assert.deepEqual(draw(0), spectrumLayers)
+    assert.deepEqual(draw(1), [])
+    await a.update({ world: seaWorld(11, 10.5), size: [128, 64] })
+    assert.deepEqual(draw(2, true), [])
+    await a.update({ world: seaWorld(12, 10.51) })
+    assert.deepEqual(draw(3), spectrumLayers)
+    assert.deepEqual(draw(4), [])
+    await a.update({ document: waveDocument(5) })
+    assert.deepEqual(draw(5), spectrumLayers)
+  })
+}
+
+test('two cameras share the spectrum but each evolves waves, including after a wind change', async (t) => {
+  const { device, view, renderer, work, layers } = recordedSea()
+  const group = createDisplayGroup()
+  t.after(() => {
+    group.dispose()
+    renderer.dispose()
+  })
+  const document = waveDocument()
+  const sea = seaWorld(1, 10)
+  const a = await view({ document, world: sea })
+  const b = await view({
+    id: 'second',
+    document,
+    world: sea,
+    camera: { ...camera, position: [1, 2, 5] },
+  })
+  await Promise.all([a.show('waves.height'), b.show('waves.height')])
+  const draw = (seq: number) => {
+    device.clear()
+    group.render({ seq, time: seq, delta: seq ? 1 : 0, views: seq % 2 ? [b, a] : [a, b] })
+    assert.equal(work('waves.evolve').length, 2)
+    return layers()
+  }
+  assert.deepEqual(draw(0), spectrumLayers)
+  await b.update({ world: seaWorld(2, 12) })
+  assert.deepEqual(draw(1), spectrumLayers)
+  assert.deepEqual(draw(2), [])
+})
+
+test('returning to a spectral document fills replacement storage even with identical wind', async (t) => {
+  const { device, view, renderer, layers, writes } = recordedSea()
+  t.after(() => renderer.dispose())
+  const document = waveDocument()
+  const a = await view({ document, world: seaWorld(1, 10) })
+  await a.show('waves.height')
+  a.render({ time: 0, delta: 0 })
+  const texture = writes()[0].to.texture
+  await a.show(null)
+  await a.update({ document: basic })
+  a.render({ time: 1, delta: 1 })
+  assert.ok(!device.live.includes(texture))
+  await a.update({ document })
+  await a.show('waves.height')
+  device.clear()
+  a.render({ time: 2, delta: 1 })
+  assert.deepEqual(layers(), spectrumLayers)
+  assert.notEqual(writes()[0].to.texture, texture)
+})
+
+test('a partial spectrum upload does not mark the other layers as ready', async (t) => {
+  const { device, view, renderer, layers } = recordedSea()
+  t.after(() => renderer.dispose())
+  const a = await view({ document: waveDocument(), world: seaWorld(1, 10) })
+  await a.show('waves.height')
+  const write = device.writeTexture
+  device.writeTexture = (to, region, data) => {
+    if (to.layer === 1) throw Error('interrupted spectrum')
+    write(to, region, data)
+  }
+  assert.throws(() => a.render({ time: 0, delta: 0 }), /interrupted spectrum/)
+  assert.deepEqual(layers(), spectrumLayers.slice(0, 1))
+  device.writeTexture = write
+  device.clear()
+  a.render({ time: 0, delta: 0 })
+  assert.deepEqual(layers(), spectrumLayers)
+  device.clear()
+  a.render({ time: 1, delta: 1 })
+  assert.deepEqual(layers(), [])
 })

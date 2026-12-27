@@ -1,5 +1,5 @@
 import type { ListPart } from '../common/culling'
-import { input, lever, module, slot, wgsl } from '../../ir/build'
+import { input, lever, module, read, slot, wgsl } from '../../ir/build'
 import { implementation } from '../../ir/compose'
 import { defineFeature, parameter } from '../../ir/feature'
 import { cullInstances, cullingModules, type InstanceList } from '../common/culling'
@@ -7,6 +7,9 @@ import { drawImpostorGbuffer, impostors, impostorWrites } from './impostors'
 import { counterBuffer, counterWrite, countOnGpu, geometryViews } from './inspect'
 import { drawDepth, drawEmission, drawGbuffer, placeModule } from './draw'
 import { levelSelection } from './lod'
+import { hierarchy } from './hierarchy'
+import { virtualRaster } from './raster'
+import { virtualResolve } from './resolve'
 import { cameraFrustum, twoPhaseCulling } from './occlusion'
 
 export { cullInstances, type CullingOptions, type InstanceList } from '../common/culling'
@@ -19,6 +22,14 @@ export const geometry = defineFeature({
   category: 'geometry',
   description: 'Culls the instances of the world, chooses their levels of detail and draws them.',
   parameters: {
+    virtual: parameter.boolean(
+      false,
+      'Select resident page hierarchies on compute devices and report page demand.',
+    ),
+    virtualRaster: parameter.boolean(
+      false,
+      'Compute visibility of eligible virtual triangles and resolve their opaque surfaces.',
+    ),
     occlusion: parameter.boolean(
       true,
       'Leaves out what other things hide. Needs compute; devices without it draw more.',
@@ -78,6 +89,7 @@ export const geometry = defineFeature({
   },
   build: (options) => {
     const { occlusion, prepass, displacement, counters } = options
+    const software = options.virtual && options.virtualRaster
     const pictures = options.impostorPixels > 0
     const fades = options.transition > 0
     const lod = levelSelection({ ...options, impostors: pictures ? options.impostorPairs : 0 })
@@ -112,7 +124,7 @@ export const geometry = defineFeature({
         description: 'Materials of what the depth passes found nearest.',
       })
     const twice = (): ListPart[] => {
-      const { early, late, seen, parts } = twoPhaseCulling(frustum)
+      const { early, late, seen, parts } = twoPhaseCulling(frustum, software)
       const first = { list: early, fades, depth: { resource: near, stage: 'occluder', clear: 0 } }
       const second = { list: late, fades, depth: { resource: near, stage: 'opaque' } }
       return [
@@ -139,6 +151,7 @@ export const geometry = defineFeature({
     }
     const list = cullInstances({
       id: 'geometry.seen',
+      virtualRaster: software,
       planes: input('camera.frustum'),
       margin: input('camera.pixelAngle'),
       pad: displacement + 0.001,
@@ -190,15 +203,37 @@ export const geometry = defineFeature({
       implementation(
         'compute',
         { needs: ['compute'] },
+        ...(options.virtual
+          ? [
+              ...hierarchy(),
+              module('geometry.virtual.page', {
+                description: 'Use the same virtual cut for probe and finest-level shadow casters.',
+                fills: 'culling.page',
+                reads: [read('geometry.virtual.active', { as: 'virtual_pages' })],
+                code: wgsl`fn culling_page(i: u32) -> bool { return virtual_pages[i].state != 1u; }`,
+              }),
+            ]
+          : []),
+        ...(software ? virtualRaster() : []),
         ...lod.compute,
         ...(occlusion ? twice() : [...list.shared, ...list.compute, ...once(list)]),
+        ...(software ? virtualResolve() : []),
         ...(atlas ? atlas.compute : []),
-        ...(counters ? countOnGpu(occlusion) : []),
-        ...geometryViews(list, { occlusion, impostors: pictures }),
+        ...(counters ? countOnGpu(occlusion, software) : []),
+        ...geometryViews(list, { occlusion, impostors: pictures, software }),
       ),
       implementation(
         'host',
         {},
+        ...(options.virtual
+          ? [
+              module('geometry.virtual.page', {
+                description: 'CPU resolution has already removed all inactive pages.',
+                fills: 'culling.page',
+                code: wgsl`fn culling_page(i: u32) -> bool { return true; }`,
+              }),
+            ]
+          : []),
         ...lod.host,
         ...list.shared,
         ...onHost,

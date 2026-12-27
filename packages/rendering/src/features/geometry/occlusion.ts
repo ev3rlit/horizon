@@ -16,7 +16,10 @@ const count = { count: u32(input('scene.instances.count')) }
 /** Lists what the camera may see in two steps, as Haar and Aaltonen 2015 do. What was visible by
  * the depth of the previous frame is drawn first. The rest is tested again, against the depth that
  * this just made, so a wrong guess costs time and never a hole. */
-export function twoPhaseCulling(frustum: Uniforms): Readonly<{
+export function twoPhaseCulling(
+  frustum: Uniforms,
+  virtualRaster = false,
+): Readonly<{
   early: InstanceList
   late: InstanceList
   seen: InstanceList
@@ -35,6 +38,7 @@ export function twoPhaseCulling(frustum: Uniforms): Readonly<{
       perInstance('geometry.early.cull', {
         reads: [
           read('geometry.lod', { as: 'lods' }),
+          ...(virtualRaster ? [read('geometry.virtual.route', { as: 'raster_routes' })] : []),
           read('geometry.pyramid', { as: 'before', previous: 1 }),
         ],
         writes: [write('geometry.early.selection', { as: 'selection' })],
@@ -48,6 +52,7 @@ export function twoPhaseCulling(frustum: Uniforms): Readonly<{
               let i = id.x;
               if (i >= u.count) { return; }
               selection[i].bits = 0u;
+              ${virtualRaster ? 'if (raster_routes[i].soft != 0u) { return; }' : ''}
               const needed = ${instanceFlag.alive | instanceFlag.resident}u;
               if ((culling_instances[i].flags & needed) != needed) { return; }
               let bits = lods[i].selection;

@@ -5,6 +5,7 @@ import { fadeSteps } from '../../scene/cull'
 import { instanceFlag } from '../../scene/layout'
 
 export type LevelLimits = Readonly<{
+  virtual?: boolean
   pixelError: number
   hysteresis: number
   minimumPixels: number
@@ -51,7 +52,10 @@ export function levelSelection(limits: LevelLimits): Readonly<{
         lifetime: lifetime.persistent(),
       }),
       pass.compute('geometry.lod', {
-        reads: [read('scene.meshes', { as: 'meshes' })],
+        reads: [
+          read('scene.meshes', { as: 'meshes' }),
+          ...(limits.virtual ? [read('geometry.virtual.active', { as: 'virtual_pages' })] : []),
+        ],
         writes: [
           write('geometry.lod', { as: 'lods', mode: 'modify' }),
           write('geometry.lodState', { as: 'states', mode: 'modify' }),
@@ -92,6 +96,19 @@ export function levelSelection(limits: LevelLimits): Readonly<{
                 lods[i].selection = LEVEL_NONE | (LEVEL_NONE << 4u);
                 states[i].identity = 0u;
                 return;
+              }
+              ${
+                limits.virtual
+                  ? wgsl`
+                // GPU selection is authoritative: never fine-tune a page independently of its group.
+                let page_state = virtual_pages[i].state;
+                if (page_state != 0u) {
+                  lods[i].selection = select(LEVEL_NONE | (LEVEL_NONE << 4u), 0u, page_state == 2u);
+                  states[i].identity = 0u;
+                  return;
+                }
+              `
+                  : ''
               }
               let c = culling_center(i);
               let squared = c.x * c.x + c.y * c.y + c.z * c.z;

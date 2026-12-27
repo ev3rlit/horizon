@@ -1,0 +1,149 @@
+{
+  "code": "D12",
+  "api": "webgl2",
+  "chrome": "159.0.8154.113",
+  "height": 360,
+  "errors": [],
+  "start": {
+    "frames": 14,
+    "state": "경로\n첫 갈림길로 이동\n이동\n0.6 m\n장비 잔량\n1\n수문\n닫힘",
+    "detail": {
+      "time": "0.300",
+      "eye": [
+        1,
+        10.4,
+        14.6
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "0wq3dupaopn1a4ivvahu88",
+      "size": [
+        640,
+        360
+      ],
+      "passes": 28
+    }
+  },
+  "device": {
+    "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "actions": [
+    {
+      "label": "1\n수문 닫기",
+      "frames": 59,
+      "state": "경로\n첫 갈림길로 이동\n이동\n0.7 m\n장비 잔량\n1\n수문\n닫힘",
+      "detail": {
+        "time": "1.150",
+        "eye": [
+          1,
+          10.4,
+          14.6
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 56,
+        "retries": 0,
+        "plan": "0wq3dupaopn1a4ivvahu88",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 28
+      }
+    },
+    {
+      "label": "2\n동료 호출",
+      "frames": 68,
+      "state": "경로\n첫 갈림길로 이동\n이동\n0.1 m\n장비 잔량\n1\n수문\n닫힘",
+      "detail": {
+        "time": "1.283",
+        "eye": [
+          1,
+          10.4,
+          14.6
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 64,
+        "retries": 0,
+        "plan": "0wq3dupaopn1a4ivvahu88",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 28
+      }
+    }
+  ]
+}

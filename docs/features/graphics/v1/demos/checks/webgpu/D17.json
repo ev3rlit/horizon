@@ -1,0 +1,198 @@
+{
+  "code": "D17",
+  "api": "webgpu",
+  "chrome": "159.0.8154.113",
+  "height": 720,
+  "errors": [],
+  "start": {
+    "frames": 13,
+    "state": "설치판\nv1\n패치\n0 B\n변환\n0.000 ms\n경로\nquarry/jade\n오류\n없음",
+    "detail": {
+      "time": "0.250",
+      "eye": [
+        0,
+        8.4,
+        13
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "20ciwgljaf41i1i3hfncwx",
+      "size": [
+        1280,
+        720
+      ],
+      "passes": 46
+    }
+  },
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "name": "",
+    "fallback": false
+  },
+  "actions": [
+    {
+      "label": "1\n패치 중단",
+      "frames": 26,
+      "state": "설치판\nv1\n패치\n25 B\n변환\n0.150 ms\n경로\nquarry/jade\n오류\n없음",
+      "detail": {
+        "time": "0.517",
+        "eye": [
+          0,
+          8.4,
+          13
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 24,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 54
+      }
+    },
+    {
+      "label": "2\n이어받기",
+      "frames": 32,
+      "state": "설치판\nv2\n패치\n40 B\n변환\n0.055 ms\n경로\nquarry/jade\n오류\n없음",
+      "detail": {
+        "time": "0.583",
+        "eye": [
+          0,
+          8.4,
+          13
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 28,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 67
+      }
+    },
+    {
+      "label": "3\n충돌 주입",
+      "frames": 38,
+      "state": "설치판\nv2\n패치\n40 B\n변환\n0.055 ms\n경로\nquarry/jade\n오류\n충돌",
+      "detail": {
+        "time": "0.683",
+        "eye": [
+          0,
+          8.4,
+          13
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 34,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 53
+      }
+    }
+  ]
+}

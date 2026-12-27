@@ -1,0 +1,332 @@
+{
+  "code": "D05",
+  "api": "webgpu",
+  "chrome": "159.0.8154.113",
+  "height": 720,
+  "errors": [],
+  "start": {
+    "frames": 14,
+    "state": "재질\n청록 도장\n젖음\n부분\n거칠기\n0.25\n노멀\n켜짐\n표현\n물리 기반",
+    "detail": {
+      "time": "0.367",
+      "eye": [
+        0.2908184564241501,
+        2.38,
+        4.9514669165211105
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "lights",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "probes",
+        "lighting.occlusion",
+        "temporal.weight",
+        "temporal.thin",
+        "temporal.flicker",
+        "temporal.marks",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "1rmeandbnnl20hyw6mvyap",
+      "size": [
+        1280,
+        720
+      ],
+      "passes": 25,
+      "faces": 0
+    }
+  },
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "name": "",
+    "fallback": false
+  },
+  "actions": [
+    {
+      "label": "7\n저장",
+      "frames": 24,
+      "state": "재질\n청록 도장\n젖음\n부분\n거칠기\n0.25\n노멀\n켜짐\n표현\n물리 기반",
+      "detail": {
+        "time": "0.600",
+        "eye": [
+          0.47541789594299605,
+          2.38,
+          4.937162932719269
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "probes",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 21,
+        "retries": 0,
+        "plan": "1rmeandbnnl20hyw6mvyap",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 25,
+        "faces": 0
+      }
+    },
+    {
+      "label": "1\n재질 교체",
+      "frames": 29,
+      "state": "재질\n이끼\n젖음\n부분\n거칠기\n0.78\n노멀\n켜짐\n표현\n물리 기반",
+      "detail": {
+        "time": "0.783",
+        "eye": [
+          0.6200134288455355,
+          2.38,
+          4.921095746686016
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "probes",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 25,
+        "retries": 0,
+        "plan": "1rmeandbnnl20hyw6mvyap",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 58,
+        "faces": 3
+      }
+    },
+    {
+      "label": "2\n젖음 전환",
+      "frames": 33,
+      "state": "재질\n이끼\n젖음\n건조\n거칠기\n0.78\n노멀\n켜짐\n표현\n물리 기반",
+      "detail": {
+        "time": "1.150",
+        "eye": [
+          0.9074810424276453,
+          2.38,
+          4.87627707966174
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "probes",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 32,
+        "retries": 0,
+        "plan": "1rmeandbnnl20hyw6mvyap",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 26,
+        "faces": 0
+      }
+    },
+    {
+      "label": "8\n다시 불러오기",
+      "frames": 38,
+      "state": "재질\n청록 도장\n젖음\n부분\n거칠기\n0.25\n노멀\n켜짐\n표현\n물리 기반",
+      "detail": {
+        "time": "1.200",
+        "eye": [
+          0.946461803718812,
+          2.38,
+          4.868861268726121
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "probes",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 34,
+        "retries": 0,
+        "plan": "1rmeandbnnl20hyw6mvyap",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 50,
+        "faces": 3
+      }
+    },
+    {
+      "label": "3\n만화풍 전환",
+      "frames": 42,
+      "state": "재질\n청록 도장\n젖음\n부분\n거칠기\n0.25\n노멀\n켜짐\n표현\n만화풍",
+      "detail": {
+        "time": "1.533",
+        "eye": [
+          1.2046637619196536,
+          2.38,
+          4.811484721031293
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "probes",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 1,
+        "retries": 0,
+        "plan": "1eo4n9ewlcu291swmsmrdf",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 45,
+        "faces": 3
+      }
+    }
+  ]
+}

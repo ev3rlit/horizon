@@ -1,0 +1,195 @@
+{
+  "code": "D15",
+  "api": "webgl2",
+  "chrome": "159.0.8154.113",
+  "height": 360,
+  "errors": [],
+  "start": {
+    "frames": 14,
+    "state": "통신\n재접속\n수리\n1회\n남은 부품\n3\n전송\n1125 B\n동기화\n대기",
+    "detail": {
+      "time": "0.300",
+      "eye": [
+        0,
+        6.1,
+        11.9
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "0wq3dupaopn1a4ivvahu88",
+      "size": [
+        640,
+        360
+      ],
+      "passes": 28
+    }
+  },
+  "device": {
+    "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "actions": [
+    {
+      "label": "1\n지연 수리",
+      "frames": 24,
+      "state": "통신\n지연\n수리\n0회\n남은 부품\n4\n전송\n593 B\n동기화\n대기",
+      "detail": {
+        "time": "0.517",
+        "eye": [
+          0,
+          6.1,
+          11.9
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 21,
+        "retries": 0,
+        "plan": "0wq3dupaopn1a4ivvahu88",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 23
+      }
+    },
+    {
+      "label": "2\n패킷 손실",
+      "frames": 29,
+      "state": "통신\n유실\n수리\n0회\n남은 부품\n4\n전송\n593 B\n동기화\n대기",
+      "detail": {
+        "time": "0.600",
+        "eye": [
+          0,
+          6.1,
+          11.9
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 26,
+        "retries": 0,
+        "plan": "0wq3dupaopn1a4ivvahu88",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 23
+      }
+    },
+    {
+      "label": "3\n재접속",
+      "frames": 34,
+      "state": "통신\n재접속\n수리\n0회\n남은 부품\n4\n전송\n593 B\n동기화\n대기",
+      "detail": {
+        "time": "0.700",
+        "eye": [
+          0,
+          6.1,
+          11.9
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 32,
+        "retries": 0,
+        "plan": "0wq3dupaopn1a4ivvahu88",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 27
+      }
+    }
+  ]
+}

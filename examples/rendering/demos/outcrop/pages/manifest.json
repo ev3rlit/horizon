@@ -1,0 +1,1024 @@
+{
+  "meshes": [
+    {
+      "id": "rock_face_02/mesh/0/0",
+      "root": "rock_face_02/mesh/0/0",
+      "pages": [
+        {
+          "id": "rock_face_02/mesh/0/0",
+          "center": [
+            -0.9055043607950211,
+            1.0963641628623009,
+            -0.12483534216880798
+          ],
+          "radius": 2.0118278479796317,
+          "error": 0.03334270417690277,
+          "children": [
+            "rock_face_02/mesh/0/0.0",
+            "rock_face_02/mesh/0/0.1"
+          ],
+          "bytes": 99064,
+          "triangles": 1846,
+          "hash": 938570158
+        },
+        {
+          "id": "rock_face_02/mesh/0/0.0",
+          "center": [
+            -1.4047105014324188,
+            1.096986100077629,
+            -0.1435982882976532
+          ],
+          "radius": 1.7828574876959633,
+          "error": 0.009179945103824139,
+          "children": [
+            "rock_face_02/mesh/0/0.0.0",
+            "rock_face_02/mesh/0/0.0.1"
+          ],
+          "bytes": 158824,
+          "triangles": 3694,
+          "hash": 427840379
+        },
+        {
+          "id": "rock_face_02/mesh/0/0.0.0",
+          "center": [
+            -1.4037266671657562,
+            0.5595626085996628,
+            0.02123919129371643
+          ],
+          "radius": 1.399510963600808,
+          "error": 0,
+          "children": [],
+          "bytes": 284788,
+          "triangles": 7391,
+          "hash": 1583540836
+        },
+        {
+          "id": "rock_face_02/mesh/0/0.0.1",
+          "center": [
+            -1.4167179465293884,
+            1.7720560431480408,
+            -0.6365779340267181
+          ],
+          "radius": 1.1160145292218213,
+          "error": 0,
+          "children": [],
+          "bytes": 287968,
+          "triangles": 7392,
+          "hash": 336565121
+        },
+        {
+          "id": "rock_face_02/mesh/0/0.1",
+          "center": [
+            -0.1086953729391098,
+            1.09601940959692,
+            0.029991745948791504
+          ],
+          "radius": 1.5434939367705078,
+          "error": 0.010695374570786953,
+          "children": [
+            "rock_face_02/mesh/0/0.1.0",
+            "rock_face_02/mesh/0/0.1.1"
+          ],
+          "bytes": 167776,
+          "triangles": 3692,
+          "hash": 3650971116
+        },
+        {
+          "id": "rock_face_02/mesh/0/0.1.0",
+          "center": [
+            -0.1086953729391098,
+            0.5726401433348656,
+            0.26386240124702454
+          ],
+          "radius": 1.064989445448831,
+          "error": 0,
+          "children": [],
+          "bytes": 292468,
+          "triangles": 7391,
+          "hash": 1661862673
+        },
+        {
+          "id": "rock_face_02/mesh/0/0.1.1",
+          "center": [
+            -0.09877482056617737,
+            1.7908546924591064,
+            -0.44178924546577036
+          ],
+          "radius": 0.8021603703555066,
+          "error": 0,
+          "children": [],
+          "bytes": 295120,
+          "triangles": 7392,
+          "hash": 2426957520
+        }
+      ]
+    },
+    {
+      "id": "rock_moss_set_02/mesh/0/0",
+      "root": "rock_moss_set_02/mesh/0/0",
+      "pages": [
+        {
+          "id": "rock_moss_set_02/mesh/0/0",
+          "center": [
+            0.06852585077285767,
+            0.25333211943507195,
+            0.04769548773765564
+          ],
+          "radius": 0.7533929891686839,
+          "error": 0.0215910617262125,
+          "children": [
+            "rock_moss_set_02/mesh/0/0.0",
+            "rock_moss_set_02/mesh/0/0.1"
+          ],
+          "bytes": 20128,
+          "triangles": 500,
+          "hash": 1545419099
+        },
+        {
+          "id": "rock_moss_set_02/mesh/0/0.0",
+          "center": [
+            -0.25098250433802605,
+            0.25356337474659085,
+            0.04769548773765564
+          ],
+          "radius": 0.5816071260443677,
+          "error": 0.008358106948435307,
+          "children": [
+            "rock_moss_set_02/mesh/0/0.0.0",
+            "rock_moss_set_02/mesh/0/0.0.1"
+          ],
+          "bytes": 41392,
+          "triangles": 1000,
+          "hash": 3145363578
+        },
+        {
+          "id": "rock_moss_set_02/mesh/0/0.0.0",
+          "center": [
+            -0.2556865643709898,
+            0.24788549588993192,
+            -0.20732556283473969
+          ],
+          "radius": 0.41678116937900583,
+          "error": 0,
+          "children": [],
+          "bytes": 76384,
+          "triangles": 2000,
+          "hash": 1927053547
+        },
+        {
+          "id": "rock_moss_set_02/mesh/0/0.0.1",
+          "center": [
+            -0.24366332218050957,
+            0.2598357175011188,
+            0.25357996858656406
+          ],
+          "radius": 0.43036819365213314,
+          "error": 0,
+          "children": [],
+          "bytes": 76432,
+          "triangles": 2000,
+          "hash": 2138130292
+        },
+        {
+          "id": "rock_moss_set_02/mesh/0/0.1",
+          "center": [
+            0.31927417777478695,
+            0.24404899403452873,
+            -0.00044955313205718994
+          ],
+          "radius": 0.6018829857500213,
+          "error": 0.008836920373141766,
+          "children": [
+            "rock_moss_set_02/mesh/0/0.1.0",
+            "rock_moss_set_02/mesh/0/0.1.1"
+          ],
+          "bytes": 41032,
+          "triangles": 998,
+          "hash": 1831271798
+        },
+        {
+          "id": "rock_moss_set_02/mesh/0/0.1.0",
+          "center": [
+            0.2679832484573126,
+            0.24404899403452873,
+            -0.20866854675114155
+          ],
+          "radius": 0.43281989135810905,
+          "error": 0,
+          "children": [],
+          "bytes": 76912,
+          "triangles": 2000,
+          "hash": 3715809934
+        },
+        {
+          "id": "rock_moss_set_02/mesh/0/0.1.1",
+          "center": [
+            0.31985202990472317,
+            0.2512089442461729,
+            0.20718729682266712
+          ],
+          "radius": 0.46420984754710665,
+          "error": 0,
+          "children": [],
+          "bytes": 76768,
+          "triangles": 2000,
+          "hash": 991911612
+        }
+      ]
+    },
+    {
+      "id": "rock_moss_set_02/mesh/1/0",
+      "root": "rock_moss_set_02/mesh/1/0",
+      "pages": [
+        {
+          "id": "rock_moss_set_02/mesh/1/0",
+          "center": [
+            0.03651052713394165,
+            0.26705061458051205,
+            -0.020350977778434753
+          ],
+          "radius": 0.9162104666164564,
+          "error": 0.016828494146466255,
+          "children": [
+            "rock_moss_set_02/mesh/1/0.0",
+            "rock_moss_set_02/mesh/1/0.1"
+          ],
+          "bytes": 19888,
+          "triangles": 492,
+          "hash": 838419826
+        },
+        {
+          "id": "rock_moss_set_02/mesh/1/0.0",
+          "center": [
+            -0.3998892717063427,
+            0.26705061458051205,
+            -0.020350977778434753
+          ],
+          "radius": 0.6586761719674493,
+          "error": 0.0065499115735292435,
+          "children": [
+            "rock_moss_set_02/mesh/1/0.0.0",
+            "rock_moss_set_02/mesh/1/0.0.1"
+          ],
+          "bytes": 40396,
+          "triangles": 985,
+          "hash": 2779833788
+        },
+        {
+          "id": "rock_moss_set_02/mesh/1/0.0.0",
+          "center": [
+            -0.3507711701095104,
+            0.2793899632524699,
+            -0.1979045867919922
+          ],
+          "radius": 0.5166878206343896,
+          "error": 0,
+          "children": [],
+          "bytes": 75868,
+          "triangles": 1973,
+          "hash": 1461007557
+        },
+        {
+          "id": "rock_moss_set_02/mesh/1/0.0.1",
+          "center": [
+            -0.4011899773031473,
+            0.26705061458051205,
+            0.28592221438884735
+          ],
+          "radius": 0.45633415914661274,
+          "error": 0,
+          "children": [],
+          "bytes": 75736,
+          "triangles": 1974,
+          "hash": 825400998
+        },
+        {
+          "id": "rock_moss_set_02/mesh/1/0.1",
+          "center": [
+            0.38877151906490326,
+            0.24029922112822533,
+            -0.03884392976760864
+          ],
+          "radius": 0.6842389297441651,
+          "error": 0.00643946835771203,
+          "children": [
+            "rock_moss_set_02/mesh/1/0.1.0",
+            "rock_moss_set_02/mesh/1/0.1.1"
+          ],
+          "bytes": 40492,
+          "triangles": 985,
+          "hash": 605406380
+        },
+        {
+          "id": "rock_moss_set_02/mesh/1/0.1.0",
+          "center": [
+            0.38877151906490326,
+            0.19969326071441174,
+            -0.2939406167715788
+          ],
+          "radius": 0.5527569884125947,
+          "error": 0,
+          "children": [],
+          "bytes": 76876,
+          "triangles": 1973,
+          "hash": 497171595
+        },
+        {
+          "id": "rock_moss_set_02/mesh/1/0.1.1",
+          "center": [
+            0.38831986859440804,
+            0.24029922112822533,
+            0.16829253360629082
+          ],
+          "radius": 0.5695246421412193,
+          "error": 0,
+          "children": [],
+          "bytes": 75976,
+          "triangles": 1974,
+          "hash": 249918046
+        }
+      ]
+    },
+    {
+      "id": "rock_moss_set_02/mesh/2/0",
+      "root": "rock_moss_set_02/mesh/2/0",
+      "pages": [
+        {
+          "id": "rock_moss_set_02/mesh/2/0",
+          "center": [
+            0.031750887632369995,
+            0.33578394539654255,
+            -0.004594564437866211
+          ],
+          "radius": 0.9381944708152211,
+          "error": 0.031754057854413986,
+          "children": [
+            "rock_moss_set_02/mesh/2/0.0",
+            "rock_moss_set_02/mesh/2/0.1"
+          ],
+          "bytes": 23044,
+          "triangles": 499,
+          "hash": 631072664
+        },
+        {
+          "id": "rock_moss_set_02/mesh/2/0.0",
+          "center": [
+            -0.3711484046652913,
+            0.33578394539654255,
+            -0.0033476054668426514
+          ],
+          "radius": 0.8151273363173647,
+          "error": 0.01156236045062542,
+          "children": [
+            "rock_moss_set_02/mesh/2/0.0.0",
+            "rock_moss_set_02/mesh/2/0.0.1"
+          ],
+          "bytes": 44836,
+          "triangles": 999,
+          "hash": 1183882482
+        },
+        {
+          "id": "rock_moss_set_02/mesh/2/0.0.0",
+          "center": [
+            -0.3414496751502156,
+            0.34316252078861,
+            -0.2766674906015396
+          ],
+          "radius": 0.5881636195313127,
+          "error": 0,
+          "children": [],
+          "bytes": 79732,
+          "triangles": 1999,
+          "hash": 3785178007
+        },
+        {
+          "id": "rock_moss_set_02/mesh/2/0.0.1",
+          "center": [
+            -0.3713625082746148,
+            0.3311814535409212,
+            0.4105559252202511
+          ],
+          "radius": 0.5516910008618178,
+          "error": 0,
+          "children": [],
+          "bytes": 79552,
+          "triangles": 2000,
+          "hash": 656357900
+        },
+        {
+          "id": "rock_moss_set_02/mesh/2/0.1",
+          "center": [
+            0.38527175039052963,
+            0.3270063390955329,
+            -0.038244545459747314
+          ],
+          "radius": 0.8092031655422358,
+          "error": 0.012019644491374493,
+          "children": [
+            "rock_moss_set_02/mesh/2/0.1.0",
+            "rock_moss_set_02/mesh/2/0.1.1"
+          ],
+          "bytes": 42784,
+          "triangles": 1000,
+          "hash": 2176933878
+        },
+        {
+          "id": "rock_moss_set_02/mesh/2/0.1.0",
+          "center": [
+            0.3824666030704975,
+            0.335635167080909,
+            -0.4002588763833046
+          ],
+          "radius": 0.6032476454527036,
+          "error": 0,
+          "children": [],
+          "bytes": 78256,
+          "triangles": 2000,
+          "hash": 2640856333
+        },
+        {
+          "id": "rock_moss_set_02/mesh/2/0.1.1",
+          "center": [
+            0.38527175039052963,
+            0.32332909014075994,
+            0.25488609820604324
+          ],
+          "radius": 0.64149197167083,
+          "error": 0,
+          "children": [],
+          "bytes": 77584,
+          "triangles": 2000,
+          "hash": 2555495700
+        }
+      ]
+    },
+    {
+      "id": "rock_moss_set_02/mesh/3/0",
+      "root": "rock_moss_set_02/mesh/3/0",
+      "pages": [
+        {
+          "id": "rock_moss_set_02/mesh/3/0",
+          "center": [
+            -0.03880465030670166,
+            -0.030813395977020264,
+            -0.5652864961884916
+          ],
+          "radius": 1.169538943028344,
+          "error": 0.02682097814977169,
+          "children": [
+            "rock_moss_set_02/mesh/3/0.0",
+            "rock_moss_set_02/mesh/3/0.1"
+          ],
+          "bytes": 21496,
+          "triangles": 494,
+          "hash": 1114129793
+        },
+        {
+          "id": "rock_moss_set_02/mesh/3/0.0",
+          "center": [
+            -0.5168855059891939,
+            -0.013531118631362915,
+            -0.5704543518368155
+          ],
+          "radius": 0.9162925111316221,
+          "error": 0.010749776847660542,
+          "children": [
+            "rock_moss_set_02/mesh/3/0.0.0",
+            "rock_moss_set_02/mesh/3/0.0.1"
+          ],
+          "bytes": 41800,
+          "triangles": 990,
+          "hash": 3267077569
+        },
+        {
+          "id": "rock_moss_set_02/mesh/3/0.0.0",
+          "center": [
+            -0.5139111559838057,
+            -0.24421797692775726,
+            -0.5867360010743141
+          ],
+          "radius": 0.7861818084949785,
+          "error": 0,
+          "children": [],
+          "bytes": 77704,
+          "triangles": 1982,
+          "hash": 285512626
+        },
+        {
+          "id": "rock_moss_set_02/mesh/3/0.0.1",
+          "center": [
+            -0.5168855059891939,
+            0.32280740700662136,
+            -0.5704543518368155
+          ],
+          "radius": 0.7877814656571478,
+          "error": 0,
+          "children": [],
+          "bytes": 76264,
+          "triangles": 1982,
+          "hash": 991387628
+        },
+        {
+          "id": "rock_moss_set_02/mesh/3/0.1",
+          "center": [
+            0.4680090695619583,
+            -0.04069817066192627,
+            -0.5652864961884916
+          ],
+          "radius": 0.924678229243688,
+          "error": 0.012001256458461285,
+          "children": [
+            "rock_moss_set_02/mesh/3/0.1.0",
+            "rock_moss_set_02/mesh/3/0.1.1"
+          ],
+          "bytes": 42856,
+          "triangles": 990,
+          "hash": 3413340741
+        },
+        {
+          "id": "rock_moss_set_02/mesh/3/0.1.0",
+          "center": [
+            0.48066344298422337,
+            -0.3801800236105919,
+            -0.5470539121888578
+          ],
+          "radius": 0.7541226518664338,
+          "error": 0,
+          "children": [],
+          "bytes": 77320,
+          "triangles": 1982,
+          "hash": 2491540205
+        },
+        {
+          "id": "rock_moss_set_02/mesh/3/0.1.1",
+          "center": [
+            0.4359156936407089,
+            0.1989205926656723,
+            -0.5704133794642985
+          ],
+          "radius": 0.7760125237090968,
+          "error": 0,
+          "children": [],
+          "bytes": 77704,
+          "triangles": 1982,
+          "hash": 3662800645
+        }
+      ]
+    },
+    {
+      "id": "rock_moss_set_02/mesh/4/0",
+      "root": "rock_moss_set_02/mesh/4/0",
+      "pages": [
+        {
+          "id": "rock_moss_set_02/mesh/4/0",
+          "center": [
+            0.037474989891052246,
+            0.35990763641893864,
+            -0.008744150400161743
+          ],
+          "radius": 1.1175283524893889,
+          "error": 0.024844074621796608,
+          "children": [
+            "rock_moss_set_02/mesh/4/0.0",
+            "rock_moss_set_02/mesh/4/0.1"
+          ],
+          "bytes": 20560,
+          "triangles": 500,
+          "hash": 1973046253
+        },
+        {
+          "id": "rock_moss_set_02/mesh/4/0.0",
+          "center": [
+            -0.50788838788867,
+            0.35652084089815617,
+            -0.008744150400161743
+          ],
+          "radius": 0.8495106700779121,
+          "error": 0.008808113634586334,
+          "children": [
+            "rock_moss_set_02/mesh/4/0.0.0",
+            "rock_moss_set_02/mesh/4/0.0.1"
+          ],
+          "bytes": 41440,
+          "triangles": 1000,
+          "hash": 1060463147
+        },
+        {
+          "id": "rock_moss_set_02/mesh/4/0.0.0",
+          "center": [
+            -0.5070263259112835,
+            0.3567364482441917,
+            -0.34854731336236
+          ],
+          "radius": 0.7488988707185558,
+          "error": 0,
+          "children": [],
+          "bytes": 77056,
+          "triangles": 2000,
+          "hash": 1932408124
+        },
+        {
+          "id": "rock_moss_set_02/mesh/4/0.0.1",
+          "center": [
+            -0.5125619508326054,
+            0.35652084089815617,
+            0.38605997362174094
+          ],
+          "radius": 0.7172591982415948,
+          "error": 0,
+          "children": [],
+          "bytes": 76672,
+          "triangles": 2000,
+          "hash": 3692131482
+        },
+        {
+          "id": "rock_moss_set_02/mesh/4/0.1",
+          "center": [
+            0.5460220817476511,
+            0.3616291442885995,
+            -0.06902918219566345
+          ],
+          "radius": 0.9004733610315504,
+          "error": 0.011031904257833958,
+          "children": [
+            "rock_moss_set_02/mesh/4/0.1.0",
+            "rock_moss_set_02/mesh/4/0.1.1"
+          ],
+          "bytes": 40816,
+          "triangles": 1000,
+          "hash": 3563512913
+        },
+        {
+          "id": "rock_moss_set_02/mesh/4/0.1.0",
+          "center": [
+            0.5300393346697092,
+            0.3547762806992978,
+            -0.33712666062638164
+          ],
+          "radius": 0.7306066344246093,
+          "error": 0,
+          "children": [],
+          "bytes": 76720,
+          "triangles": 2000,
+          "hash": 3704994992
+        },
+        {
+          "id": "rock_moss_set_02/mesh/4/0.1.1",
+          "center": [
+            0.5581098990514874,
+            0.3616291442885995,
+            0.25372013077139854
+          ],
+          "radius": 0.7347139325504694,
+          "error": 0,
+          "children": [],
+          "bytes": 76528,
+          "triangles": 2000,
+          "hash": 3674102988
+        }
+      ]
+    },
+    {
+      "id": "rock_moss_set_02/mesh/5/0",
+      "root": "rock_moss_set_02/mesh/5/0",
+      "pages": [
+        {
+          "id": "rock_moss_set_02/mesh/5/0",
+          "center": [
+            -0.008709639310836792,
+            0.3979276716709137,
+            -0.18928003311157227
+          ],
+          "radius": 1.1187891445110554,
+          "error": 0.02886032871901989,
+          "children": [
+            "rock_moss_set_02/mesh/5/0.0",
+            "rock_moss_set_02/mesh/5/0.1"
+          ],
+          "bytes": 21616,
+          "triangles": 500,
+          "hash": 2077933922
+        },
+        {
+          "id": "rock_moss_set_02/mesh/5/0.0",
+          "center": [
+            -0.48052328545600176,
+            0.42295848578214645,
+            -0.1557234227657318
+          ],
+          "radius": 0.8713847239038458,
+          "error": 0.010806266218423843,
+          "children": [
+            "rock_moss_set_02/mesh/5/0.0.0",
+            "rock_moss_set_02/mesh/5/0.0.1"
+          ],
+          "bytes": 42496,
+          "triangles": 1000,
+          "hash": 1254067640
+        },
+        {
+          "id": "rock_moss_set_02/mesh/5/0.0.0",
+          "center": [
+            -0.4577591409906745,
+            0.38097142428159714,
+            -0.516616128385067
+          ],
+          "radius": 0.7660243092086433,
+          "error": 0,
+          "children": [],
+          "bytes": 77872,
+          "triangles": 2000,
+          "hash": 1697073920
+        },
+        {
+          "id": "rock_moss_set_02/mesh/5/0.0.1",
+          "center": [
+            -0.48052328545600176,
+            0.5010873526334763,
+            0.17487113922834396
+          ],
+          "radius": 0.7993961570913733,
+          "error": 0,
+          "children": [],
+          "bytes": 78016,
+          "triangles": 2000,
+          "hash": 355373418
+        },
+        {
+          "id": "rock_moss_set_02/mesh/5/0.1",
+          "center": [
+            0.46394561044871807,
+            0.3933986723423004,
+            -0.18928003311157227
+          ],
+          "radius": 0.8939020118499973,
+          "error": 0.01134355179965496,
+          "children": [
+            "rock_moss_set_02/mesh/5/0.1.0",
+            "rock_moss_set_02/mesh/5/0.1.1"
+          ],
+          "bytes": 41896,
+          "triangles": 998,
+          "hash": 2700749258
+        },
+        {
+          "id": "rock_moss_set_02/mesh/5/0.1.0",
+          "center": [
+            0.46394561044871807,
+            0.29987478256225586,
+            -0.6093091368675232
+          ],
+          "radius": 0.8091589739064294,
+          "error": 0,
+          "children": [],
+          "bytes": 77488,
+          "triangles": 2000,
+          "hash": 194443518
+        },
+        {
+          "id": "rock_moss_set_02/mesh/5/0.1.1",
+          "center": [
+            0.44057781249284744,
+            0.4130116403102875,
+            0.12190981209278107
+          ],
+          "radius": 0.7923345439803504,
+          "error": 0,
+          "children": [],
+          "bytes": 77200,
+          "triangles": 2000,
+          "hash": 692309644
+        }
+      ]
+    },
+    {
+      "id": "rock_moss_set_02/mesh/6/0",
+      "root": "rock_moss_set_02/mesh/6/0",
+      "pages": [
+        {
+          "id": "rock_moss_set_02/mesh/6/0",
+          "center": [
+            -0.06733685731887817,
+            0.07832266390323639,
+            -0.00731128454208374
+          ],
+          "radius": 1.4172770896810045,
+          "error": 0.019902100786566734,
+          "children": [
+            "rock_moss_set_02/mesh/6/0.0",
+            "rock_moss_set_02/mesh/6/0.1"
+          ],
+          "bytes": 26872,
+          "triangles": 614,
+          "hash": 1424545308
+        },
+        {
+          "id": "rock_moss_set_02/mesh/6/0.0",
+          "center": [
+            -0.6292779594659805,
+            0.07625582814216614,
+            -0.00731128454208374
+          ],
+          "radius": 1.1478983538042427,
+          "error": 0.0071536703035235405,
+          "children": [
+            "rock_moss_set_02/mesh/6/0.0.0",
+            "rock_moss_set_02/mesh/6/0.0.1"
+          ],
+          "bytes": 52708,
+          "triangles": 1227,
+          "hash": 1094857573
+        },
+        {
+          "id": "rock_moss_set_02/mesh/6/0.0.0",
+          "center": [
+            -0.6396138779819012,
+            0.07625582814216614,
+            -0.41970429569482803
+          ],
+          "radius": 0.9111559162872085,
+          "error": 0,
+          "children": [],
+          "bytes": 95632,
+          "triangles": 2456,
+          "hash": 3375102836
+        },
+        {
+          "id": "rock_moss_set_02/mesh/6/0.0.1",
+          "center": [
+            -0.6292779594659805,
+            0.08439873158931732,
+            0.42659926414489746
+          ],
+          "radius": 0.8835360196889905,
+          "error": 0,
+          "children": [],
+          "bytes": 95020,
+          "triangles": 2457,
+          "hash": 1146773206
+        },
+        {
+          "id": "rock_moss_set_02/mesh/6/0.1",
+          "center": [
+            0.5556169003248215,
+            0.07832266390323639,
+            0.027287930250167847
+          ],
+          "radius": 1.1351905284643085,
+          "error": 0.008397306315600872,
+          "children": [
+            "rock_moss_set_02/mesh/6/0.1.0",
+            "rock_moss_set_02/mesh/6/0.1.1"
+          ],
+          "bytes": 51172,
+          "triangles": 1227,
+          "hash": 2855403518
+        },
+        {
+          "id": "rock_moss_set_02/mesh/6/0.1.0",
+          "center": [
+            0.5556169003248215,
+            0.054173603653907776,
+            -0.40954266488552094
+          ],
+          "radius": 0.846529696777712,
+          "error": 0,
+          "children": [],
+          "bytes": 93328,
+          "triangles": 2456,
+          "hash": 302196430
+        },
+        {
+          "id": "rock_moss_set_02/mesh/6/0.1.1",
+          "center": [
+            0.5151055231690407,
+            0.07832266390323639,
+            0.3838353119790554
+          ],
+          "radius": 0.8307940132185127,
+          "error": 0,
+          "children": [],
+          "bytes": 95164,
+          "triangles": 2457,
+          "hash": 818202335
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "mesh": "rock_face_02/mesh/0/0",
+      "surface": "rock_face_02/material/0"
+    },
+    {
+      "mesh": "rock_moss_set_02/mesh/0/0",
+      "surface": "rock_moss_set_02/material/0"
+    },
+    {
+      "mesh": "rock_moss_set_02/mesh/1/0",
+      "surface": "rock_moss_set_02/material/0"
+    },
+    {
+      "mesh": "rock_moss_set_02/mesh/2/0",
+      "surface": "rock_moss_set_02/material/0"
+    },
+    {
+      "mesh": "rock_moss_set_02/mesh/3/0",
+      "surface": "rock_moss_set_02/material/0"
+    },
+    {
+      "mesh": "rock_moss_set_02/mesh/4/0",
+      "surface": "rock_moss_set_02/material/0"
+    },
+    {
+      "mesh": "rock_moss_set_02/mesh/5/0",
+      "surface": "rock_moss_set_02/material/0"
+    },
+    {
+      "mesh": "rock_moss_set_02/mesh/6/0",
+      "surface": "rock_moss_set_02/material/0"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "rock_face_02/material/0",
+      "program": "standard",
+      "baseColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 1,
+      "emissive": [
+        0,
+        0,
+        0
+      ],
+      "normalScale": 1,
+      "occlusion": 1,
+      "textures": {
+        "baseColor": "rock_face_02/image/1/color",
+        "metallicRoughness": "rock_face_02/image/2/data",
+        "normal": "rock_face_02/image/0/data"
+      }
+    },
+    {
+      "id": "rock_moss_set_02/material/0",
+      "program": "standard",
+      "baseColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 1,
+      "emissive": [
+        0,
+        0,
+        0
+      ],
+      "normalScale": 1,
+      "occlusion": 1,
+      "textures": {
+        "baseColor": "rock_moss_set_02/image/1/color",
+        "metallicRoughness": "rock_moss_set_02/image/2/data",
+        "normal": "rock_moss_set_02/image/0/data"
+      }
+    }
+  ],
+  "textures": [
+    {
+      "id": "rock_face_02/image/1/color",
+      "encoding": "color",
+      "file": "rock_face_02_diff_1k.jpg"
+    },
+    {
+      "id": "rock_face_02/image/2/data",
+      "encoding": "data",
+      "file": "rock_face_02_arm_1k.jpg"
+    },
+    {
+      "id": "rock_face_02/image/0/data",
+      "encoding": "data",
+      "file": "rock_face_02_nor_gl_1k.jpg"
+    },
+    {
+      "id": "rock_moss_set_02/image/1/color",
+      "encoding": "color",
+      "file": "rock_moss_set_02_diff_1k.jpg"
+    },
+    {
+      "id": "rock_moss_set_02/image/2/data",
+      "encoding": "data",
+      "file": "rock_moss_set_02_rough_1k.jpg"
+    },
+    {
+      "id": "rock_moss_set_02/image/0/data",
+      "encoding": "data",
+      "file": "rock_moss_set_02_nor_gl_1k.jpg"
+    }
+  ]
+}

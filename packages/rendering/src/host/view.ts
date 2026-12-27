@@ -253,6 +253,23 @@ function checkPlace({ size, place, cycleBudget, cycleOrder }: Settings, limit: n
 
 /** Every surface that is drawn needs a shader that the document supplies. */
 function checkMaterials(ready: ReadyPlan, world: RenderWorld) {
+  if (world.virtualGeometry) {
+    const required = world.virtualGeometry.raster
+      ? 'geometry.virtual.resolve'
+      : 'geometry.virtual.traverse'
+    // A debug view of e.g. the depth pyramid can legitimately prune the final
+    // material pass. Only accept unused passes of the selected implementation.
+    if (
+      !ready.plan.passes.some((row) => row.pass.id === required) &&
+      !ready.plan.culled.some((row) => row.pass === required && row.reason === 'unused')
+    ) {
+      throw fault(
+        'virtualGeometry',
+        ['world', 'virtualGeometry'],
+        'GPU candidates require matching compute geometry passes. Resolve with path cpu for a non-compute device.',
+      )
+    }
+  }
   if (world.deformations?.instances.length) {
     if (!ready.resources.has('scene.deformations'))
       throw fault('deformation', ['world', 'deformations'], 'This world requires characterGeometry().')

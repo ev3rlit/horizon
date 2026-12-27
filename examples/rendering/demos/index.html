@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Everlight · Graphics v1</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./screen.css" />
+  </head>
+  <body>
+    <main id="stage">
+      <div id="screen"></div>
+      <div id="busy" role="status" aria-label="장면 준비 중"></div>
+      <div id="stick" role="group" aria-label="이동 조이스틱"><i></i></div>
+      <div id="touch">
+        <button id="boost" aria-label="빠르게 이동"></button>
+        <button id="interact" hidden aria-label="상호작용"></button>
+      </div>
+      <aside id="profiler" aria-label="실시간 프레임 프로파일" hidden>
+        <div id="profile-meta"><span id="profile-scope"></span><span id="profile-count"></span></div>
+        <div id="profile-split" hidden>FPS·CPU·대기 A+B　나머지 뷰 A</div>
+        <div id="profile-title"></div>
+        <svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true">
+          <path id="profile-line" stroke="currentColor" stroke-width=".76" />
+          <path
+            d="M0 33.33H120 M0 16.67H120"
+            stroke="white"
+            stroke-width=".8"
+            stroke-dasharray="1 1"
+            opacity=".55"
+          />
+        </svg>
+        <div id="profile-grid"></div>
+        <div id="profile-foot">
+          <button data-cost="GPU" aria-label="GPU 패스 시간">GPU</button>
+          <button data-cost="CPU" aria-label="CPU 패스 시간">CPU</button>
+          <span id="profile-legend"></span>
+          <button id="profile-save" aria-label="프로파일 JSON 저장"></button>
+        </div>
+        <div id="profile-costs"></div>
+      </aside>
+      <div class="hud" id="top">
+        <div class="bar">
+          <button id="pause" aria-label="일시정지"></button>
+          <button id="reset" aria-label="처음으로"></button>
+          <button
+            id="profile"
+            aria-label="프레임 프로파일"
+            aria-controls="profiler"
+            aria-pressed="false"
+            aria-keyshortcuts="G"
+          ></button>
+          <button id="tools" aria-label="도구" aria-controls="options" aria-expanded="false"></button>
+          <button id="full" aria-label="전체 화면"></button>
+        </div>
+        <div class="bar" id="options" hidden>
+          <label for="api"
+            ><select aria-label="그래픽 API" id="api">
+              <option value="webgpu">WebGPU</option>
+              <option value="webgl2">WebGL 2</option>
+            </select></label
+          >
+          <label for="size"
+            ><select id="size" aria-label="출력 해상도">
+              <option>360p</option>
+              <option>540p</option>
+              <option>720p</option>
+              <option>1080p</option>
+            </select></label
+          >
+          <label for="pass"><select aria-label="출력 패스" id="pass"></select></label>
+          <button id="detail" aria-label="스캔 재질"></button>
+          <button id="replay" aria-label="입력 재생"></button>
+          <button id="save" aria-label="입력 기록 저장"></button>
+          <button id="snap" aria-label="화면 저장"></button>
+        </div>
+      </div>
+      <div class="hud" id="bottom">
+        <nav class="bar" id="catalogue" aria-label="모든 장면" hidden></nav>
+        <div class="bar" id="controls" role="group" aria-label="장면 조작" hidden></div>
+        <div class="bar" id="dock">
+          <button
+            id="list"
+            aria-label="장면 목록"
+            aria-controls="catalogue"
+            aria-expanded="false"
+          ></button>
+          <button id="prev" aria-label="이전 장면"></button>
+          <nav id="strip" aria-label="같은 목록의 장면"></nav>
+          <button id="next" aria-label="다음 장면"></button>
+          <button
+            id="actions"
+            aria-label="장면 조작"
+            aria-controls="controls"
+            aria-expanded="false"
+          ></button>
+        </div>
+      </div>
+      <div hidden>
+        <dl id="metrics"></dl>
+        <output id="note"></output>
+        <pre id="info"></pre>
+      </div>
+    </main>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>

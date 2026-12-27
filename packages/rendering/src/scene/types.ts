@@ -20,6 +20,8 @@ export type Mesh = Readonly<{
   levels?: readonly Readonly<{ indices: Uint32Array; error: number }>[]
   /** Lets far instances show a picture of the mesh instead, if a feature makes one. */
   impostor?: boolean
+  /** Upload this mesh in the same submission as its first draw, for atomic replacements. */
+  upload?: 'immediate'
 }>
 
 export type TextureData = Readonly<{
@@ -128,6 +130,8 @@ export type ReflectionProbe = Readonly<{
 }>
 
 export type RenderWorld = Readonly<{
+  /** Resident candidates for a GPU-selected cut. Prepared by createVirtualGeometry. */
+  virtualGeometry?: import('../virtual/gpu').VirtualFrame
   /** Optional per-instance samples, prepared by deformWorld. The host commits them per view. */
   deformations?: import('./deformation').Deformations
   id: string

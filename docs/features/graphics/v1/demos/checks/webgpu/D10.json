@@ -1,0 +1,152 @@
+{
+  "code": "D10",
+  "api": "webgpu",
+  "chrome": "159.0.8154.113",
+  "height": 720,
+  "errors": [],
+  "start": {
+    "frames": 16,
+    "state": "하중\n105 kg\n최대 침하\n5.1 cm\n고정구\n연결\n파편\n0\n사건 틱\n대기",
+    "detail": {
+      "time": "0.367",
+      "eye": [
+        3,
+        3.8,
+        12.7
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "0nh57vzyk8i27rujj8gi85",
+      "size": [
+        1280,
+        720
+      ],
+      "passes": 46
+    }
+  },
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "name": "",
+    "fallback": false
+  },
+  "actions": [
+    {
+      "label": "1\n과적 출발",
+      "frames": 40,
+      "state": "하중\n490 kg\n최대 침하\n18.7 cm\n고정구\n연결\n파편\n0\n사건 틱\n대기",
+      "detail": {
+        "time": "0.783",
+        "eye": [
+          3,
+          3.8,
+          12.7
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 32,
+        "retries": 0,
+        "plan": "0nh57vzyk8i27rujj8gi85",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 54
+      }
+    },
+    {
+      "label": "4\n접합부 확대",
+      "frames": 64,
+      "state": "하중\n490 kg\n최대 침하\n25.0 cm\n고정구\n연결\n파편\n0\n사건 틱\n대기",
+      "detail": {
+        "time": "1.217",
+        "eye": [
+          1,
+          2.77,
+          5.2
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 56,
+        "retries": 0,
+        "plan": "0nh57vzyk8i27rujj8gi85",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 30
+      }
+    }
+  ]
+}

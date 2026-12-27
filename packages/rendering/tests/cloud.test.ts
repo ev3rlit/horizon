@@ -69,6 +69,36 @@ describe('light in clouds', () => {
   })
 
   for (const compute of [true, false])
+    test(`weather map keeps its last complete capture between ticks, compute ${compute}`, async () => {
+      const device = createRecordingDevice({ compute })
+      const renderer = createRenderer({ device, modules: [sceneHost(), cloudHost()] })
+      try {
+        const view = await renderer.view({
+          id: 'weatherCadence',
+          document: documentOf(cloudLayer({ weatherHz: 4 }), cloudView()),
+          size: [64, 64],
+          world: skyWorld(40, 0, { 'weather.wind': [9, 0, 4], 'weather.cloudCoverage': 0.36 }),
+          camera: cameraAt(2, 0, 10),
+        })
+        const refreshed: number[] = []
+        for (let i = 0; i <= 30; i++) {
+          view.render({ time: i / 60, delta: i ? 1 / 60 : 0 })
+          const ran = view
+            .inspect()
+            .passes.filter((p) => p.state === 'ran')
+            .map((p) => p.pass)
+          assert.ok(ran.includes('cloud.trace'))
+          if (ran.includes('cloud.map')) refreshed.push(i)
+        }
+        assert.deepEqual(refreshed, [0, 15, 30])
+      } finally {
+        renderer.dispose()
+        assert.deepEqual(device.live, [])
+        device.dispose()
+      }
+    })
+
+  for (const compute of [true, false])
     test(`cached weather keeps the noise update only, compute ${compute}`, async () => {
       const device = createRecordingDevice({ compute })
       const renderer = createRenderer({ device, modules: [sceneHost(), cloudHost()] })

@@ -197,6 +197,40 @@ test('a mirrored instance draws reversed triangles', () => {
   assert.ok(pack.table('instances').read(1, 'flags')[0] & instanceFlag.mirrored)
 })
 
+test('packs share bounds by mesh identity while keeping instance transforms local', () => {
+  let reads = 0
+  const positions = new Proxy(box.positions, {
+    get(target, key) {
+      if (typeof key === 'string' && /^\d+$/.test(key)) reads++
+      return Reflect.get(target, key, target)
+    },
+  })
+  const mesh = { ...box, positions }
+  const first = createScenePack()
+  const second = createScenePack()
+  const view = {}
+  const instances = [place('a', 10, { scale: [2, 1, 1] })]
+  // Only sync computes bounds. Uploading vertices would also read the coordinates.
+  first.sync({ ...empty, meshes: [mesh], instances: [place('a', 5)] }, {}, 0)
+  const initialReads = reads
+  assert.ok(initialReads > 0)
+  second.sync({ ...empty, meshes: [mesh], instances }, view, 0)
+  assert.equal(reads, initialReads)
+  const a = first.table('instances')
+  const b = second.table('instances')
+  assert.deepEqual(b.read(0, 'center'), [10, 0, 0])
+  assert.deepEqual(b.read(0, 'extent'), [2, 1, 1])
+
+  // Replace the geometry under the same id without changing the instance or its transform.
+  const replacement = { ...box, positions: box.positions.map((v, i) => (i % 3 === 0 ? 2 * v + 3 : v)) }
+  second.sync({ ...empty, revision: 2, meshes: [replacement], instances }, view, 1)
+  assert.deepEqual(b.read(0, 'center'), [16, 0, 0])
+  assert.deepEqual(b.read(0, 'extent'), [4, 1, 1])
+  assert.equal(second.table('meshes').read(b.read(0, 'mesh')[0], 'radius')[0], Math.fround(Math.sqrt(6)))
+  assert.deepEqual(a.read(0, 'center'), [5, 0, 0])
+  assert.deepEqual(a.read(0, 'extent'), [1, 1, 1])
+})
+
 test('bounds follow rotation and uneven scale', () => {
   const pack = createScenePack()
   const quarter = Math.SQRT1_2

@@ -1,0 +1,149 @@
+{
+  "code": "D09",
+  "api": "webgl2",
+  "chrome": "159.0.8154.113",
+  "height": 360,
+  "errors": [],
+  "start": {
+    "frames": 14,
+    "state": "강수\n비\n풍향\n동쪽 →\n젖음\n47%\n발자국\n1\n입자\n87",
+    "detail": {
+      "time": "0.300",
+      "eye": [
+        3.6,
+        3.9,
+        11.3
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "0b4yqhkgmxy24c6vnelehr",
+      "size": [
+        640,
+        360
+      ],
+      "passes": 28
+    }
+  },
+  "device": {
+    "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "actions": [
+    {
+      "label": "2\n비와 눈",
+      "frames": 25,
+      "state": "강수\n눈\n풍향\n동쪽 →\n젖음\n52%\n발자국\n2\n입자\n88",
+      "detail": {
+        "time": "0.583",
+        "eye": [
+          3.6,
+          3.9,
+          11.3
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 24,
+        "retries": 0,
+        "plan": "0b4yqhkgmxy24c6vnelehr",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 36
+      }
+    },
+    {
+      "label": "3\n왕복",
+      "frames": 30,
+      "state": "강수\n눈\n풍향\n동쪽 →\n젖음\n53%\n발자국\n2\n입자\n87",
+      "detail": {
+        "time": "0.633",
+        "eye": [
+          3.6,
+          3.9,
+          11.3
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 27,
+        "retries": 0,
+        "plan": "0b4yqhkgmxy24c6vnelehr",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 20
+      }
+    }
+  ]
+}
