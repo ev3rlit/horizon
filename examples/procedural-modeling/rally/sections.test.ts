@@ -3,16 +3,24 @@ import test from 'node:test'
 import { stitchBed } from './interior'
 import { Vector3, Ray } from 'three'
 import { buildV4, buildCar } from './car'
-import { stripe } from './reflection'
+import { compareSections } from './sections'
 import { checkSeams } from './seams'
 import { base, edited } from './parts'
 
 const car = buildV4()
 test('C-42 tests the same five adjacent pairs independently of lighting and post processing', () => {
-  const before = stripe(buildCar().artifact()),
-    after = stripe(car.artifact())
-  assert.ok(Math.abs(before.max - 1.1112955) < 1e-6)
-  assert.ok(after.max <= before.max * 0.9)
+  const { original, candidate, refined, cuts } = compareSections(buildCar().artifact(), car.artifact())
+  assert.ok(Math.abs(original.max - 1.1112955) < 1e-6)
+  assert.ok(candidate.max <= original.max * 0.9)
+  assert.ok(candidate.max < refined.max)
+  for (const cut of cuts) {
+    assert.ok(cut.candidate.samples.length > 100)
+    assert.ok(cut.candidate.inflections.length <= cut.original.inflections.length)
+    for (const [j, p] of cut.candidate.samples.entries()) {
+      assert.equal(p.mm, j + 1)
+      assert.ok(Number.isFinite(p.curvature) && Number.isFinite(p.delta))
+    }
+  }
 })
 test('A ribbed optical cover replaces opaque flutes. Panel and glass sections follow their actual rails', () => {
   assert.ok(checkSeams(car).pass)
