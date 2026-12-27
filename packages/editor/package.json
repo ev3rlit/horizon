@@ -1,8 +1,20 @@
 {
   "name": "@everlight/editor",
   "private": true,
+  "version": "0.1.0",
+  "files": [
+    "authoring/dist"
+  ],
+  "peerDependencies": {
+    "everlight-engine": "^0.2.0",
+    "zod": "^4.6.7"
+  },
   "type": "module",
   "exports": {
+    "./panels": {
+      "types": "./authoring/dist/panels.d.ts",
+      "import": "./authoring/dist/panels.js"
+    },
     "./project": "./src/project.ts",
     "./project.css": "./src/project.css",
     "./session": "./src/session.tsx"
@@ -12,6 +24,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "build:panels": "tsc -p tsconfig.panels.json",
     "sample:authoring": "node --import tsx scripts/authoring-sample.mjs",
     "sample:project": "node scripts/forest-lab.mjs",
     "check": "tsc --noEmit -p tsconfig.json",
