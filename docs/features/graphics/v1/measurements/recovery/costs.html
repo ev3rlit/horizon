@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Graphics v1 · 주행 성능과 화질</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        background: #121516;
+        color: #f1f5ef;
+        font:
+          16px/1.58 system-ui,
+          sans-serif;
+        --sub: #c7d1d1;
+        --line: #3c4547;
+        --ok: #a4dfc0;
+        --no: #ffb893;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1150px;
+        margin: auto;
+        padding: 36px 4% 60px;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      h1 {
+        font-size: clamp(1.7rem, 4vw, 2.6rem);
+        line-height: 1.2;
+        letter-spacing: -0.04em;
+        margin: 0.2em 0 0.45em;
+      }
+      h2 {
+        font-size: 1.2rem;
+        margin: 1.4em 0 0.3em;
+      }
+      p {
+        color: var(--sub);
+        margin: 0.35em 0;
+        text-wrap: pretty;
+      }
+      a,
+      small,
+      .ok {
+        color: var(--ok);
+      }
+      .no {
+        color: var(--no);
+      }
+      header,
+      .row,
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.7em 1.1em;
+      }
+      header {
+        justify-content: space-between;
+      }
+      nav {
+        margin-top: 1.4em;
+        border-top: 1px solid var(--line);
+        padding-top: 1.35em;
+      }
+      select {
+        font: inherit;
+        background: #202729;
+        border: 1px solid #687173;
+        padding: 0.4em 0.75em;
+        border-radius: 6px;
+        color: #f1f5ef;
+        margin-left: 0.45em;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        color: inherit;
+        text-align: left;
+        background: none;
+        border: 0;
+        border-top: 1px solid var(--line);
+        cursor: pointer;
+        padding: 0.7em 0;
+        display: grid;
+        align-items: center;
+        grid-template-columns: 7em 1fr 9em;
+        gap: 1em;
+        width: 100%;
+      }
+      button:hover,
+      button[aria-pressed='true'] {
+        background: #202a29;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--ok);
+        outline-offset: 3px;
+      }
+      button span:first-child {
+        padding-left: 0.4em;
+      }
+      button span:last-child {
+        font-weight: 500;
+      }
+      span em {
+        display: block;
+        font-style: normal;
+        color: var(--sub);
+        font-size: 0.84rem;
+        font-weight: 400;
+      }
+      .chart {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5em;
+        position: relative;
+      }
+      .chart i {
+        background: #819398;
+        display: block;
+        height: 0.5em;
+        border-radius: 0 2px 2px 0;
+      }
+      .chart i:last-child {
+        background: currentColor;
+      }
+      .chart b {
+        position: absolute;
+        height: 100%;
+        border-left: 1px dashed white;
+      }
+      #details {
+        border-block: 1px solid var(--line);
+        padding: 0.6em 0 1em;
+        margin: 1.25em 0;
+      }
+      #details h2 {
+        margin: 0.5em 0;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+        gap: 1em;
+        margin-top: 1em;
+      }
+      article {
+        border-top: 2px solid var(--line);
+      }
+      article h3 {
+        margin: 0.6em 0 0;
+        font-size: 1.05rem;
+      }
+      article strong {
+        display: block;
+        font-size: 1.55rem;
+        margin: 0.4em 0;
+      }
+      article p,
+      footer,
+      .caption {
+        font-size: 0.9rem;
+      }
+      footer {
+        justify-content: space-between;
+      }
+      @media (max-width: 510px) {
+        button {
+          gap: 0.45em;
+          grid-template-columns: 5.7em 1fr 5.3em;
+          font-size: 0.9rem;
+        }
+        select {
+          margin: 0;
+        }
+        label {
+          display: grid;
+          gap: 0.25em;
+        }
+        span em {
+          font-size: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <small>EVERLIGHT　/　GRAPHICS V1　/　04</small><a href="index.html">실기 화면 대조 ↗</a>
+    </header>
+    <h1>주행 성능과 화질</h1>
+    <p>
+      92 m를 시속 165.6 km로 달리는 구간과 전후 정지를 측정했습니다. 같은 장치와 API에서 설정별로 새
+      브라우저 다섯 번의 GPU p95 중앙값을 비교합니다.
+    </p>
+    <noscript>설정별 자료를 보려면 JavaScript를 켜세요.</noscript>
+    <nav class="row" aria-label="측정 조건">
+      <label
+        >그래픽 API
+        <select id="api">
+          <option value="webgl2">WebGL 2</option>
+          <option value="webgpu">WebGPU</option>
+        </select></label
+      >
+      <label
+        >출력
+        <select id="size">
+          <option value="720">720p</option>
+          <option value="1080">1080p</option>
+        </select></label
+      >
+      <strong id="status" aria-live="polite"></strong>
+    </nav>
+    <p id="context"></p>
+    <h2>설정별 GPU p95</h2>
+    <p class="caption">
+      위는 기준, 아래는 마지막 후보입니다. 점선은 기준의 90%입니다. 같은 표에서는 막대 길이를 같은 단위로
+      표시합니다. 행을 누르면 아래에서 모든 후보를 볼 수 있습니다.
+    </p>
+    <div id="bars" aria-label="설정 선택"></div>
+    <section id="details" aria-live="polite"></section>
+    <p class="caption">
+      정지는 휘도 표준편차의 평균, 해제는 앞 물체가 사라진 뒤 3프레임 동안 참조와의 휘도 절대오차
+      p95입니다. 각각 cd/m²입니다. 순서 대조는 이동 중 유휴 시간의 후보/기준 비율입니다. AB는 기준 먼저,
+      BA는 후보 먼저입니다. 판정에는 반올림 전 값을 씁니다.
+    </p>
+    <footer>
+      <a href="../../recovery.ko.md">판정과 한계</a><a href="audit.json">검산 결과 JSON</a
+      ><a href="../report.html">이전 측정</a>
+    </footer>
+    <script src="costs.js"></script>
+    <script>
+      const byId = (id) => document.getElementById(id)
+      const labels = { native: '원본', spatial: '⅔ 공간', temporal: '⅔ 시간축', taa: 'TAA' }
+      const units = (x, n = 3) => x.toFixed(n)
+      const delta = (a, v) => {
+        const d = 100 * (v.gpu95 / a.gpu95 - 1)
+        return (d > 0 ? '+' : '') + units(d, 2) + '%'
+      }
+      let selectedMode = 'temporal'
+      function add(parent, tag, content = '', type = '') {
+        const e = document.createElement(tag)
+        e.textContent = content
+        e.className = type
+        parent.append(e)
+        return e
+      }
+      function reason(v) {
+        const fail = []
+        if (!v.image) fail.push('화질')
+        if (!v.enough) fail.push('GPU 시간')
+        if (v.orders?.some((o) => !o.pass)) fail.push('순서 대조')
+        return fail.length ? fail.join('·') + ' 미달' : '통과'
+      }
+      function detail(row) {
+        const wrap = byId('details')
+        wrap.replaceChildren()
+        const mode = row.id.split('-')[2]
+        add(
+          wrap,
+          'h2',
+          labels[mode] + '　·　' + (row.saved === 'baseline' ? '기준 유지' : row.saved + ' 통과'),
+        )
+        const cards = add(wrap, 'div', '', 'cards')
+        const first = row.baseline
+        for (const v of [first, ...row.tested]) {
+          const base = v === first,
+            version = base ? 'baseline' : v.name
+          const card = add(cards, 'article')
+          add(card, 'h3', base ? '기준' : version + ' · ' + reason(v), base ? '' : v.pass ? 'ok' : 'no')
+          add(card, 'strong', units(v.gpu95) + ' ms')
+          add(card, 'p', '5회 p95　' + v.trials.map((t) => units(t, 2)).join(' / '))
+          add(
+            card,
+            'p',
+            '유효 ' +
+              v.valid.toLocaleString('ko-KR') +
+              ' / 1,200　·　최대 할당 추정 ' +
+              units(v.peak / 1048576, 2) +
+              ' MiB',
+          )
+          add(card, 'p', '정지 ' + units(v.still) + '　·　해제 ' + units(v.reveal))
+          if (!base) {
+            add(card, 'p', '기준 대비 ' + delta(first, v))
+            add(card, 'p', '기준과 후보 25쌍 중 ' + v.sensitivity.tenPercent + '쌍에서 10% 이상 감소')
+            if (v.orders)
+              v.orders.forEach((o, i) =>
+                add(
+                  card,
+                  'p',
+                  (i ? 'BA' : 'AB') + ' p50 / p95　' + units(o.idle50) + ' / ' + units(o.idle95),
+                  o.pass ? 'ok' : 'no',
+                ),
+              )
+            else add(card, 'p', '순서 대조 미실행')
+          }
+          const path = (row.id.startsWith('webgpu-') ? '../' : '') + row.id + '-' + version
+          add(card, 'a', '본선 원자료').href = path + '.json.gz'
+          if (v.orders) {
+            card.append('　')
+            add(card, 'a', '순서 대조').href = path + '.controls.json.gz'
+          }
+        }
+        add(
+          wrap,
+          'p',
+          '기준 5회와 후보 5회의 모든 조합을 비교한 값입니다. 독립 실험 횟수는 각각 5회입니다.',
+          'caption',
+        )
+      }
+      function show() {
+        const api = byId('api').value,
+          size = byId('size').value
+        const rows = roadResults.filter((r) => r.id.startsWith(api + '-' + size + '-'))
+        byId('status').textContent =
+          rows.filter((r) => r.saved !== 'baseline').length + ' / ' + rows.length + ' 통과'
+        byId('context').textContent =
+          api === 'webgl2'
+            ? '새 직렬 계측에서 명령을 여덟 개씩 실행했습니다. 이 시간으로 일반 비동기 실행의 FPS를 추정할 수 없습니다.'
+            : '기존 제출의 패스 시간 합집합을 원자료에서 다시 계산했습니다. WebGL 2와 시간 정의가 다릅니다.'
+        const bars = byId('bars')
+        bars.replaceChildren()
+        const max = Math.max(...rows.flatMap((r) => [r.baseline.gpu95, r.tested.at(-1).gpu95]))
+        const buttons = []
+        for (const row of rows) {
+          const mode = row.id.split('-')[2],
+            a = row.baseline,
+            v = row.tested.at(-1)
+          const button = add(bars, 'button')
+          button.type = 'button'
+          const name = add(button, 'span', labels[mode])
+          add(name, 'em', v.pass ? '통과' : '기준 유지', v.pass ? 'ok' : 'no')
+          const plot = add(button, 'span', '', 'chart ' + (v.pass ? 'ok' : 'no'))
+          plot.setAttribute('aria-hidden', 'true')
+          add(plot, 'i').style.width = (100 * a.gpu95) / max + '%'
+          add(plot, 'b').style.left = (90 * a.gpu95) / max + '%'
+          add(plot, 'i').style.width = (100 * v.gpu95) / max + '%'
+          const val = add(button, 'span', delta(a, v), v.pass ? 'ok' : 'no')
+          add(val, 'em', units(a.gpu95, 2) + ' → ' + units(v.gpu95, 2) + ' ms')
+          buttons.push(button)
+          button.setAttribute('aria-pressed', String(mode === selectedMode))
+          button.onclick = () => {
+            selectedMode = mode
+            for (const b of buttons) b.setAttribute('aria-pressed', String(b === button))
+            detail(row)
+          }
+          if (mode === selectedMode) detail(row)
+        }
+      }
+      for (const id of ['size', 'api']) byId(id).onchange = show
+      show()
+    </script>
+  </body>
+</html>
