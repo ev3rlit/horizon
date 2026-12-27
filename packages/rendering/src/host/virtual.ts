@@ -158,13 +158,10 @@ export function hierarchyHost(
       Number(
         ctx.plan.work?.policy.mode !== 'reference' &&
           ctx.plan.work?.policy.force?.route !== 'hardware' &&
-          tileCapacity(ctx) > 0 &&
+          (!ctx.plan.work?.policy.limits || tileCapacity(ctx) > 0) &&
           !!ctx.world.virtualGeometry?.raster &&
           rasterSupported(ctx.plan),
       ),
-    'virtual.width': (ctx) => ctx.renderSize[0],
-    'virtual.height': (ctx) => ctx.renderSize[1],
-    'virtual.pixels': (ctx) => ctx.renderSize[0] * ctx.renderSize[1],
     'virtual.tileCount': (ctx) => tileCount(ctx.renderSize),
     'virtual.tileCapacity': (ctx) => Math.max(1, tileCapacity(ctx)),
     'virtual.tilePixels': (ctx) => Math.max(1, tileCapacity(ctx)) * 256,

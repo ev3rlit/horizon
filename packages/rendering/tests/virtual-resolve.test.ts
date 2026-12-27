@@ -12,7 +12,7 @@ import {
   type GeometryView,
 } from '../src/host'
 import { buildVirtualMesh } from '../src/virtual/builder'
-import { input, render } from '../src/index'
+import { render } from '../src/index'
 import { linkProgram } from '../src/shader/link'
 
 const id = 'geometry.virtual.resolve'
@@ -70,7 +70,13 @@ for (const occlusion of [true, false]) {
         const shader = linkProgram(hit, 0, plan, 'wgsl')
         assert.deepEqual(shader.stages, ['vertex', 'fragment'])
         const uniforms = shader.bindings.find((binding) => binding.kind === 'uniforms')
-        assert.deepEqual(uniforms?.values.width.value, input('virtual.width'))
+        assert.equal(uniforms?.values.width, undefined)
+        assert.deepEqual(hit.pass.type === 'raster' && hit.pass.draw, {
+          kind: 'indirectVertices',
+          args: 'geometry.virtual.tileDraw',
+          count: 1,
+        })
+        assert.match(shader.wgsl!.source.code, /virtual_pixels\[in\.offset \+/)
         assert.equal(uniforms?.values.temporal_bias?.value, prepass ? -0.5 : undefined)
         const reads = shader.bindings.flatMap((binding) =>
           binding.kind === 'buffer' || binding.kind === 'texture'
@@ -78,6 +84,7 @@ for (const occlusion of [true, false]) {
             : [],
         )
         assert.deepEqual(reads.sort(), [
+          'geometry.virtual.tiles',
           visibility,
           'scene.colorTextures',
           'scene.dataTextures',
