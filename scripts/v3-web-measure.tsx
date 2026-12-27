@@ -34,7 +34,7 @@ const equipment = ui.define({
 type Snapshot = { revision: number; selected: string; lang: 'ko' | 'en' }
 type Route = 'React' | 'JSX' | 'function'
 const routes: Route[] = ['React', 'JSX', 'function']
-function setup(route: Route, select: (id: string) => void) {
+export function setup(route: Route, select: (id: string) => void) {
   const root = document.body.appendChild(document.createElement('section'))
   root.style.cssText = 'height:180px;width:340px;overflow:auto;display:inline-block'
   const ref = ui.ref('gear', 'equipment', 1)
@@ -100,6 +100,7 @@ function setup(route: Route, select: (id: string) => void) {
   return {
     root,
     buttons,
+    requests: () => session.inspect().requests,
     change(snapshot: Snapshot, quantity: number) {
       fill(snapshot, quantity)
       value(session.update({ items: rows }))
