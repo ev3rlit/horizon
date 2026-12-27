@@ -1,6 +1,6 @@
 # Spellimals · 들판의 마법 전쟁
 
-[플레이 파일 열기](Spellimals.html) · [검증 기록](QA.md) · [미술과 소리](art/README.md)
+[플레이 파일 열기](Spellimals.html) · [강화학습 시작하기](learning/guide.md) · [검증 기록](QA.md) · [미술과 소리](art/README.md)
 
 ## RPG
 
@@ -19,6 +19,19 @@
 ## 라운드 데모
 
 **평화로운 자연, 복슬복슬한 동물, 터무니없는 마법 전투.** 자연 다큐멘터리 같은 들판에서 라마가 평소처럼 한 번 울고 고출력 레이저를 쏩니다. 아침 무리의 동물 세 마리로 시작하는 3D 자동 전투 게임입니다. 매번 승패를 확인하고, 새 친구를 맞을지 한 마리의 마법을 더 깊게 합성할지 고르세요. 다섯 라운드마다 저녁 무리의 선봉이 우두머리로 나타납니다. 져도 다음 보상을 받고 계속 도전할 수 있습니다.
+
+## 강화학습으로 첫 카드와 대상 추천받기
+
+[설치부터 첫 경기까지](learning/guide.md) 안내에 따라 Node와 Python 환경을 준비합니다. 저장소 루트에서 다음 명령을 실행합니다. 첫 명령에는 매번 새 폴더를 지정하고, 다음 명령에는 모델을 저장한 같은 폴더를 지정합니다.
+
+```sh
+npm --prefix examples/spellimals run learning -- artifacts/rl
+npm --prefix examples/spellimals run learning:play -- artifacts/rl
+```
+
+출력된 주소를 열고 첫 전투를 마칩니다. 기존 자동 선택과 모델 추천을 비교하고 대상을 직접 바꿔 보세요. **적용하고 다음 전투**를 눌러야 여정이 진행됩니다. 추천 화면은 이 명령에서 빌드한 데모에 들어 있습니다. 게임 시작에 모델이 필요하지는 않습니다.
+
+[학습기와 모델](learning/python/README.md) · [네 월드와 실패 복구](learning/host.md) · [추천과 관전](learning/play.md) · [참여자 과제](learning/participants.md)
 
 ## 첫 전투
 
