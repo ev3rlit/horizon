@@ -28,11 +28,13 @@
 | 연산과 실행 계획 | 선언·계획·실행을 나누고 `rows`를 범용 `collection`으로 발전시킨다. 문서를 그대로 옮기기보다 기존 엔진의 단순성을 우선한다. | 2026-12-26 |
 | [작업 방식](#작업-방식) | 저장소 공통 작업 규칙은 `rules/` 아래에 주제별 폴더로 관리한다. | 2026-12-26 |
 | [Git 작업](../../rules/git/README.md) | `main`에서 커밋한다. 요청 없이 브랜치를 만들거나 바꾸지 않는다. | 2026-12-25 |
-| [개발 모드 선택](../../rules/development-mode/README.md) | 과제의 성격에 따라 Ultra, Max, Persistent를 선택한다. | 2026-12-26 |
+| [개발 모드 선택](../../rules/development-mode/README.md) | 한 피처의 전체 설계를 02에서 확정한다. 03에서 모든 범위를 일괄 구현하고, 통합 후 04와 05를 진행한다. | 2026-12-26 |
 
 ## 인터페이스와 의도
 
 **계획과 관측의 경계(2026-12-27).** [P4·P5 통합 구현](../features/interface-intent/integrated-03.ko.md#통합-결정)에서 예측과 원본 적용을 분리했다. 같은 시각과 대기열 길이에도 입력이 달라질 수 있어 실행 직전에 앞선 입력과 승인 범위를 대조한다. 위젯에는 현재 허용한 값만 넘기고 배치에는 권한과 관측값을 저장하지 않는다. 관전 전환이 정산 도중이면 이전 응답을 차단하고 확정한 지출을 보존한 채 회수를 마친다.
+
+**통합 결정(2026-12-26).** 두 작업에서 회복과 구매를 확장한 경로가 달라 한쪽을 덮어쓰면 공개 연결과 시험이 누락된다. 두 결과를 한 워크트리에 합치고 [통합 기록](../features/interface-intent/integration.ko.md)에 차이와 검증 결과를 남긴다. 이후 작업은 [전체 설계 확정](../features/interface-intent/prompt.ko.md#02-max-전체-설계-확정)에서 미결 사항을 함께 결정한 뒤 일괄 구현한다. 이전 단계별 인계는 당시 작업 이력이다.
 
 **방향 결정(2026-12-26).** 화면 중심의 UI만으로는 사람·AI·게임 시스템이 상태를 이해하고 의도를 전달하는 과정을 함께 다루기 어렵다. 엔진의 설계 범위를 인터페이스로 넓히고 [Interface & Intent 제안서 원문](../features/interface-intent/proposal.ko.md)을 피처 문서에 보존한다.
 
@@ -71,6 +73,34 @@
 **P3 구현 요청(2026-12-26).** 기존 워크트리에서 [P3 03 Ultra](../features/interface-intent/prompt.ko.md#p3-03-ultra)로 편집기의 계획 검토와 수정, 호스트의 승인·위임·공동 예산, 저장과 복구를 구현한다. 작업 단위마다 커밋하고 [P3-A~D와 회귀 결과](../features/interface-intent/progress.ko.md#p3-03-구현-결과), 패널 이동 8회와 수량 수정 1회의 계획 재생성 횟수를 04A에 남긴다.
 
 **진행 방식 변경(2026-12-26).** 페이즈마다 모드를 다시 나누면서 구현이 끊겼다. [Interface & Intent 개발 계획](../features/interface-intent/development.ko.md#어디서-시작할까)에서 구현을 시작하면 남은 모든 페이즈를 [03 Ultra 한 번](../features/interface-intent/prompt.ko.md#03-ultra-통합-구현)으로 구현·통합한다. 페이즈는 시험과 재개 지점으로 유지한다. P3 구현 이후에는 P4와 P5를 이어서 구현한다. 전체 통합 후 [04 Persistent](../features/interface-intent/prompt.ko.md#04-persistent-최적화와-개선)에서 기준 측정과 필요한 최적화·개선을 함께 진행하고 [05 Ultra](../features/interface-intent/prompt.ko.md#05-ultra-최종-검증)에서 최종 검증한다. 앞서 기록한 페이즈별 요청과 측정 결과는 당시 이력으로 보존한다.
+
+### 연결별 공개 범위와 도구 검증 이력
+
+**구현 요청(2026-12-26).** 새 워크트리에서 [첫 구현 03 Ultra](../features/interface-intent/bound-prompt.ko.md#첫-구현-03-ultra)를 진행한다. P0·P1의 회복과 구매를 함께 구현하고 13개 완료 조건과 기존 회귀 시험을 검증한다. [구현 기록](../features/interface-intent/bound-progress.ko.md)에 기준 판본과 재현 절차를 남긴다.
+
+**첫 회차 검증 요청(2026-12-26).** 03과 같은 워크트리에서 04A 기준 측정, 04B 개선, [05 Ultra 교차 검증](../features/interface-intent/bound-progress.ko.md#첫-구현-05-교차-검증)을 차례로 진행한다. 05에서 원문 시나리오별 확인 범위를 기록하고 P2의 분석에 넘긴다.
+
+**표현과 도구 분석 요청(2026-12-26).** 첫 회차 05를 마친 워크트리에서 [P2 01 Ultra](../features/interface-intent/bound-p2-analysis.ko.md)를 이어간다. 기존 HUD·CLI·로컬 MCP의 실제 조회, 권한 검사와 입력 전달 차이를 기록한다. 매체 간 공유 방식은 다음 설계 단계의 검토 대상이다.
+
+**표현과 도구 설계 요청(2026-12-26).** P2 01과 같은 워크트리에서 [P2 02 Max](../features/interface-intent/p2-design.ko.md)를 진행한다. 같은 반례로 두 방식을 대조한 결과, 03의 설계안은 주체·정책·확정본별 공개 값을 공유하고 주문 조회와 정산을 분리한다. [기대 출력과 검산](../features/interface-intent/bound-p2-contract.ko.md)에 제시한 명령·도구와 로컬 연결은 구현 전 설계다.
+
+**표현과 도구 구현 요청(2026-12-26).** P2 02와 같은 워크트리에서 [P2 03 Ultra](../features/interface-intent/p2-implementation.ko.md)를 진행한다. 기존 상점과 정찰병에 HUD·CLI·로컬 MCP를 연결하고 주체 전환과 입력·알림 재전달, 공개 도구만 사용한 탐색을 확인한다. [03 실행 기록](../features/interface-intent/bound-progress.ko.md#p2-03-ultra-표현과-도구-구현)에 04A용 반복 입력과 검증 범위를 남긴다.
+
+**표현과 도구 기준 측정 요청(2026-12-26).** P2 03과 같은 워크트리에서 [P2 04A Persistent](../features/interface-intent/bound-prompt.ko.md#p2-04a-persistent)를 진행한다. 제품을 유지하고 실제 HUD·CLI·로컬 MCP의 반복 조회를 한 세트 측정한다. [기준 측정 기록](../features/interface-intent/bound-progress.ko.md#p2-04a-persistent-기준-측정)에 초과 구성 합계와 시간 상한, 04B의 완료·중단 조건을 남긴다.
+
+**표현과 도구 개선 검증 요청(2026-12-26).** P2 04A와 같은 워크트리에서 [P2 04B Persistent](../features/interface-intent/bound-prompt.ko.md#p2-04b-persistent)를 진행한다. 저장한 기준 자료와 실제 동작을 대조해 제품 변경이 필요한지 판정하고, [검증 기록](../features/interface-intent/bound-progress.ko.md#p2-04b-persistent-개선-판정)에 채택 근거와 05에서 확인할 범위를 남긴다.
+
+**표현과 도구 교차 검증 요청(2026-12-26).** P2 04B와 같은 워크트리에서 [P2 05 Ultra](../features/interface-intent/bound-progress.ko.md#p2-05-ultra-교차-검증)를 진행한다. 구매와 회복을 세 경로에서 대조하고 새 참가자의 실제 도구 사용, 첫 회차 회귀와 04A 원자료를 검증해 [P3 01 Ultra](../features/interface-intent/bound-prompt.ko.md#p3-01-ultra)에 넘긴다.
+
+**공동 편집과 위임 분석 요청(2026-12-26).** P2 05를 마친 같은 워크트리에서 [P3 01 Ultra](../features/interface-intent/bound-p3-analysis.ko.md)를 진행한다. 기존 검토와 1회 승인, 편집, 공동 예산, 취소와 저장형 방의 복구 한계를 재현해 [실행 기록](../features/interface-intent/bound-progress.ko.md#p3-01-ultra-공동-편집과-위임-분석)에 남긴다. 위임의 범위와 확정 순서는 다음 설계 단계에서 비교한다.
+
+### 후속 인터페이스 피처
+
+**후속 작업 결정(2026-12-26).** [Semantic & Spatial Interface Architecture v2 제안서 원문](../features/semantic-spatial-interface/proposal.ko.md)을 Interface & Intent의 후속 피처로 보존한다. 기존 회복·구매 계획은 유지한다. 후속 제안의 P0~P3 로드맵, 헌법 추가 문구, API와 성능 목표는 검토 단계다.
+
+**후속 제안서 보강 요청(2026-12-26).** 원문을 유지하고 [별도 보강본](../features/semantic-spatial-interface/proposal-revised.ko.md)에 리뷰 결과와 두 피처의 책임, 회복·구매 시험을 이어받는 순서를 정리한다. [리뷰 사례 재현](../features/semantic-spatial-interface/verification.ko.md)에 현행 동작과 검증 방법을 남긴다. 보강본의 입력 처리 규칙, 단계별 완료 조건과 측정 한도는 검토할 제안이다.
+
+**후속 개발 계획과 프롬프트 요청(2026-12-26).** 보강본을 바탕으로 [Semantic & Spatial Interface 단계별 개발 계획](../features/semantic-spatial-interface/development.ko.md)과 [모드별 프롬프트](../features/semantic-spatial-interface/prompt.ko.md)를 작성한다. [Interface & Intent와의 선후 관계](../features/semantic-spatial-interface/development.ko.md#두-피처의-선후-관계)에 두 피처가 공유할 검증 결과와 병행할 수 있는 작업을 명시한다. 후속 회차별 진입 시점과 실험 한도는 검토안이다.
 
 ## 지속 평가 벤치마크
 
@@ -238,6 +268,8 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 **결정(2026-12-25).** 여러 작업이 같은 폴더를 쓰므로 브랜치를 바꾸면 다른 작업도 함께 옮겨진다. 이에 따라 [Git 작업 규칙](../../rules/git/README.md)을 정했다.
 
 ### 개발 모드 선택
+
+**적용 범위 명확화(2026-12-26).** 기능별로 설계·구현·성능 측정을 반복하면서 전체 설계가 끝나기 전에 구현과 측정이 끊겼다. [개발 모드](../../rules/development-mode/README.md)는 한 피처 전체에 한 번 적용한다. 02 Max에서 모든 범위의 계약과 인수 시험을 확정한 뒤 03 Ultra 한 요청에서 일괄 구현한다. P 번호는 의존 순서와 시험·재개 지점이다. 전체 통합이 끝나면 04 Persistent에서 기준 측정과 필요한 개선을 하고 05 Ultra에서 최종 검증한다.
 
 **결정(2026-12-26).** 개발 과제의 성격에 따라 작업을 다섯 단계로 나누고 [단계별 모드 선택 기준](../../rules/development-mode/README.md)을 정했다.
 

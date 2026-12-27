@@ -2,6 +2,10 @@
 
 **[05 Ultra 완료 · 최종 검증](integrated-05.ko.md)** · [B01~B14와 검증 경계](integrated-05.ko.md#원문-시나리오별-검증-범위) · [04 Persistent 통과](integrated-04.ko.md) · [03의 29개 조건](integrated-03.ko.md#조건별-대조) · [새벽 능선 실행](integrated-03.ko.md#새벽-능선-실행)
 
+**[워크트리 통합 결과와 재현 방법](integration.ko.md)** · [전체 설계 확인표](development.ko.md#전체-설계-확인표) · [후속 피처와의 선후 관계](../semantic-spatial-interface/development.ko.md#두-피처의-선후-관계)
+
+회복·구매와 공동 편집은 같은 공개 패키지에서 실행한다. [정책별 연결](p2-contract.ko.md)과 [연결별 공개 설명](p2-implementation.ko.md)을 함께 유지한다. 남은 설계는 [02 Max](prompt.ko.md#02-max-전체-설계-확정)에서 한꺼번에 확정한다.
+
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
 정찰병의 물약과 마법을 비교하고 승인한 행동 하나를 실행한다. HUD·월드 마커·CLI는 같은 관측을 사용한다. [위젯을 교체하고 배치를 복원하는 예제](../../../examples/interface-intent/lookout/consumer.ts)와 [응답을 잃은 주문을 다른 매체에서 확인하는 예제](../../../examples/interface-intent/compared-shop.ts)는 [29개 조건과 회귀](integrated-03.ko.md#검증-명령)를 통과했다. 통합본의 [일곱 입력](integrated-04.ko.md#통합본에서-잰-값)에서 초과 작업 K=0과 p95 상한을 확인했다.

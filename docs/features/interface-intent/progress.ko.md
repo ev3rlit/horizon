@@ -2,6 +2,8 @@
 
 [완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
+**[워크트리 통합과 검증](integration.ko.md)** · [연결별 구현의 기존 기록](bound-progress.ko.md) · [전체 설계 확인표](development.ko.md#전체-설계-확인표)
+
 **[05 Ultra 완료](#05-ultra-통합-결과)** · [29개 조건 대조](integrated-05.ko.md#29개-조건-대조) · [B01~B14](integrated-05.ko.md#원문-시나리오별-검증-범위) · [04 Persistent 결과](#04-persistent-통합-결과)
 
 **[P3 03 구현 통과](#p3-03-구현-결과)** · [검증 명령](#p3-03-실행-기록) · [계획 재생성 횟수](../../measurements/interface-intent/p3-03/panels.json) · [프로세스 간 복구](../../measurements/interface-intent/p3-03/restart.json) · [통합 후 측정할 패널 입력](#p3-04a-인계)
@@ -914,6 +916,8 @@ PRODUCTION=1 GL=1 SOFTWARE_GPU=1 node packages/editor/tests/plan-review.mjs
 다음 측정에서는 표본마다 `panelSample({ beforeMove, afterSubmit })`을 새로 호출한다. 첫 이동 직전부터 옛 승인 제출이 반환된 직후까지 잰다. 초기 구성과 종료 정리는 제외한다. 이동 중 동의·판본 보존과 마지막 거절을 매번 대조한다. [측정 규칙](development.ko.md#04a-기준-측정)에 따라 제품 변경 없이 독립 실행 5회, 매회 예열 10회와 본측정 100회로 한 세트만 진행한다. 이번 03의 계수는 기능 확인용이다. K, p95와 상한 U는 04A에서 정한다.
 
 ## 통합 구현 재개
+
+**통합 후 기준.** [두 구현의 검증 기록](integration.ko.md)에서 기존 동작과 시험을 확인한다. P0~P5에 미결 설계가 있으면 [02에서 함께 확정](prompt.ko.md#02-max-전체-설계-확정)한 뒤 아래 03을 실행한다. 이전의 단계별 인계는 이력이다.
 
 **2026-12-26 · 진행 방식 변경.** `fde14e41`까지 [P0·P1](#05-교차-검증-결과)과 [P2](#p2-05-교차-검증-결과)는 당시 교차 검증을 통과했고 [P3](#p3-03-구현-결과)는 구현 시험까지 통과했다. 아래 순서가 앞선 기록의 개별 인계 지시를 대체한다. 이번 변경은 개발 계획과 실행 지침에 한정한다.
 
