@@ -63,7 +63,17 @@ export type Input = {
   time: number
   keys: ReadonlySet<string>
   action?: string
-  pointer?: { x: number; y: number } // click, normalized 0..1 from top left
+  /** Camera rotation delta in radians, positive to the right and upwards. */
+  look?: readonly [number, number]
+  /** Natural log of the incremental magnification. */
+  zoom?: number
+  pointer?: {
+    x: number
+    y: number
+    aspect?: number
+    /** The last view presented when the normalized top-left click was recorded. */
+    camera?: Pick<Frame, 'eye' | 'target' | 'fov'>
+  }
 }
 export type Demo = {
   id: number
@@ -73,4 +83,6 @@ export type Demo = {
   hint?: string
   create: () => (input: Input) => Frame
   temporal?: boolean
+  /** This scene owns movement and view rotation. The gallery still handles the lens. */
+  navigation?: 'scene'
 }

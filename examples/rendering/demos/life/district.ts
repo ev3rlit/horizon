@@ -1,4 +1,5 @@
 import { rot } from '../kit'
+import { pointerRay } from '../walk'
 import type { Demo, Input } from '../spec'
 import { Setpiece, clamp, smooth } from './land'
 import { branch, nodes, market, rescue, type Choice, type Fault } from './decisions'
@@ -124,10 +125,12 @@ export const patrol: Demo = {
 
 /** Project a pointer through the front-facing sign with the same lens used for drawing. */
 export function hitSign(pointer: NonNullable<Input['pointer']>, scale: number) {
-  const field = 2 * 8 * Math.tan(0.62 / 2)
+  const { eye, direction } = pointerRay(pointer, { eye: [0, 1.85, 8], target: [0, 1.85, 0], fov: 0.62 })
+  if (direction[2] >= 0 || eye[2] <= 0) return false
+  const distance = -eye[2] / direction[2]
   return (
-    (Math.abs(pointer.x - 0.5) * field * 16) / 9 <= 0.75 * scale &&
-    Math.abs(pointer.y - 0.5) * field <= 0.52 * scale
+    Math.abs(eye[0] + direction[0] * distance) <= 0.75 * scale &&
+    Math.abs(eye[1] + direction[1] * distance - 1.85) <= 0.52 * scale
   )
 }
 export const shop: Demo = {

@@ -1,4 +1,5 @@
 import { obj, rot, rng } from '../kit'
+import { aim, angles } from '../walk'
 import type { Demo, Frame, Instance, Input, Vec3 } from '../spec'
 import { land, type Route, clamp } from './land'
 import { simulate, local, fordActions, portActions, type Journey } from './travel'
@@ -16,18 +17,22 @@ function cameraFor(
   route: Route,
   time: number,
   orbit: number,
+  drag: number,
+  pitch: number,
 ): Pick<Frame, 'eye' | 'target' | 'fov'> {
   const { floor } = land(route)
   const y = floor(state.x, state.s)
-  const angle = state.angle + orbit
+  const angle = state.angle + orbit + drag
   if (route === 'ford') {
     const follow = state.camera === 0
     const side = state.camera === 1
     const offset = side ? 2.87 : follow ? 2.95 : 0
     const back = side ? 2.66 : follow ? 8.46 : 11
+    // Drag rotates the sightline and boom together. Recorded J/L moves only
+    // the boom, keeping the original target fixed ahead of the vehicle.
     const where = local({ ...state, angle }, offset, -back)
-    const target = local(state, 0, side ? 1.7 : follow ? 5.2 : 8)
-    const elevation = side ? 1.53 : follow ? 3.44 : 18
+    const target = local({ ...state, angle: state.angle + drag }, 0, side ? 1.7 : follow ? 5.2 : 8)
+    const elevation = (side ? 1.53 : follow ? 3.44 : 18) - pitch * back
     const eye: Vec3 = [where.x, max(0.42, floor(where.x, where.s) + 0.93, y + elevation), -where.s]
     const aim = side ? y + 1.03 : follow ? y + 1.21 : y
     return { eye, target: [target.x, aim, -target.s], fov: side ? 0.94 : 0.83 }
@@ -35,9 +40,13 @@ function cameraFor(
   const bob = clamp(abs(state.velocity) / 5)
   const where = local({ ...state, angle }, 0, 5)
   const tilt = clamp((floor(where.x, where.s) - y) * 0.62, -2, 1.82)
+  const eye: Vec3 = [state.x, y + 1.79 + 0.041 * bob * sin(time * 10), -state.s]
+  const target: Vec3 = [where.x, y + 1.39 + tilt, -where.s]
+  if (!pitch) return { eye, target, fov: 0.91 }
+  const facing = angles(eye, target)
   return {
-    eye: [state.x, y + 1.79 + 0.041 * bob * sin(time * 10), -state.s],
-    target: [where.x, y + 1.39 + tilt, -where.s],
+    eye,
+    target: aim(eye, { ...facing, pitch: clamp(facing.pitch + pitch, -1.55, 1.55) }),
     fov: 0.91,
   }
 }
@@ -95,15 +104,26 @@ function make(route: Route) {
   ]
   const rand = rng(170)
   const glints = Array.from({ length: 64 }, () => [rand() * 56 - 28, rand() * 30 + 47, rand()])
-  let orbit = 0
+  let orbit = 0,
+    drag = 0,
+    pitch = 0
   return (input: Input): Frame => {
     const wasExchanged = sim.state.exchanged
     const wasComplete = sim.state.status === 'complete'
+    const [yaw, tilt] = input.look ?? [0, 0]
+    // Manual walking steers the body. A driver and an automatic passenger can
+    // look around freely without changing the simulation's heading.
+    drag += yaw
+    if (!ford && !sim.state.autopilot && !wasComplete && drag) {
+      sim.state.angle += drag
+      drag = 0
+    }
+    pitch = clamp(pitch + tilt, -1.45, ford ? 0.48 : 1.45)
     const state = sim.step(input)
     const turn = Number(input.keys.has('KeyL')) - Number(input.keys.has('KeyJ'))
     orbit += turn * input.dt * 1.65
     const returned = !ford && !wasComplete && state.status === 'complete'
-    if (input.keys.has('KeyK') || returned) orbit = 0
+    if (input.keys.has('KeyK') || returned) orbit = drag = pitch = 0
     const distance = hypot(sim.destination().s - state.s, sim.destination().x - state.x)
     const goal = ford
       ? ['A 이끼', 'B 현무암', '귀환'][state.samples]
@@ -151,7 +171,7 @@ function make(route: Route) {
       meshes,
       instances,
       surfaces: sets[Number(state.weather) + 2 * Number(state.stylize)],
-      ...cameraFor(state, route, input.time, orbit),
+      ...cameraFor(state, route, input.time, orbit, drag, pitch),
       ...(!ford
         ? {
             lights: [
@@ -184,6 +204,7 @@ function make(route: Route) {
 export const expedition: Demo[] = [
   {
     id: 19,
+    navigation: 'scene',
     title: '검은 모래 지형 주행',
     subtitle: '120초 안에 두 표본을 기록하고 반대편 능선에 도착하세요.',
     actions: fordActions,
@@ -192,6 +213,7 @@ export const expedition: Demo[] = [
   },
   {
     id: 20,
+    navigation: 'scene',
     title: '산 위에서 항구 창고 안까지',
     subtitle: '닫힌 수문을 돌아 붉은 지붕의 창고에서 장갑판을 교환한 뒤 출발지로 돌아오세요.',
     actions: portActions,

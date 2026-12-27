@@ -1,4 +1,4 @@
-import { lookAt, modelWorld, rotate } from '@everlight/rendering/host'
+import { modelWorld } from '@everlight/rendering/host'
 import { armorSource, checkArmorLift } from '../../../procedural-modeling/armor'
 import { compileModelSource } from '../../../../packages/engine/src/modeling/source'
 import {
@@ -13,7 +13,8 @@ import {
 } from '../../../../packages/engine/src/modeling/artifact'
 import { EngineFault, type Result } from '../../../../packages/engine/src/result'
 import { obj, mat, rot } from '../kit'
-import type { Demo, Instance, Mesh, Vec3 } from '../spec'
+import type { Demo, Input, Instance, Mesh, Vec3 } from '../spec'
+import { pointerRay } from '../walk'
 import { partitions } from './pages'
 import { shore } from './coast'
 
@@ -118,9 +119,9 @@ function workshop(edit: Edit) {
 const eye: Vec3 = [4, 15, 21],
   target: Vec3 = [0, 1, 0],
   fov = 0.81
-function pick(x: number, y: number, artifact: ModelArtifact) {
-  const k = Math.tan(fov * 0.5)
-  const d = rotate(lookAt(eye, target), [((x * 2 - 1) * k * 16) / 9, (1 - y * 2) * k, -1])
+function pick(pointer: NonNullable<Input['pointer']>, artifact: ModelArtifact) {
+  const { eye: origin, direction: d } = pointerRay(pointer, { eye, target, fov })
+  if (d[1] >= 0) return -1
   // Both source placements are translation-only. Intersect upward-facing
   // triangles on the original model even while showing index pages.
   for (const { id, mesh, matrix } of artifact.instances) {
@@ -130,9 +131,9 @@ function pick(x: number, y: number, artifact: ModelArtifact) {
         b = indices[i + 1] * 3,
         c = indices[i + 2] * 3
       if (mesh.normals[a + 1] < 0.999999) continue
-      const t = (p[a + 1] + matrix[10] - eye[1]) / d[1]
-      const u = eye[0] + t * d[0] - matrix[9],
-        v = eye[2] + t * d[2] - matrix[11]
+      const t = (p[a + 1] + matrix[10] - origin[1]) / d[1]
+      const u = origin[0] + t * d[0] - matrix[9],
+        v = origin[2] + t * d[2] - matrix[11]
       const cross = (j: number, l: number) =>
         (p[l] - p[j]) * (v - p[j + 2]) - (p[l + 2] - p[j + 2]) * (u - p[j])
       if (t <= 0 || cross(a, b) > 1e-6 || cross(b, c) > 1e-6 || cross(c, a) > 1e-6) continue
@@ -175,7 +176,7 @@ export const armor: Demo = {
     return ({ action, pointer }) => {
       let current = history[cursor],
         note = ''
-      if (pointer) selected = pick(pointer.x, pointer.y, session.read().artifact)
+      if (pointer) selected = pick(pointer, session.read().artifact)
       if (action === '군집 보기') cluster = !cluster
       if (action === '모호한 선택')
         ambiguous = !ambiguous && session.fault(current) === 'model.ambiguous'

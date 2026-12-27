@@ -8,6 +8,7 @@ import {
 } from '@everlight/rendering/host'
 import type { Demo, Frame, Instance, Light, Mesh, Vec3 } from './spec'
 import { mat, obj, rng, rot } from './kit'
+import { aim, angles, motion } from './walk'
 
 const paint = [
   mat('lime', '#f5e7ce', 0.65),
@@ -376,7 +377,43 @@ lamps.push({
   inner: 0.19,
   outer: 0.414,
 })
+// Circle footprints for the pieces and the dais. Stay outside the ribbon base and
+// the first riser. The moving wall is checked in its own rotated coordinates.
+function floorPlan(fixed: Instance[]) {
+  const radius = 0.24
+  const pieces = fixed.flatMap(({ id, mesh, position: [x, , z], scale }) => {
+    if (id === 'base') return [{ x, z, r: 0.87 }]
+    if (typeof scale !== 'number') return []
+    if (mesh === 'sphere') return [{ x, z, r: scale / 2 }]
+    if (mesh === 'bottle') return [{ x, z, r: 0.372 * scale }]
+    return []
+  })
+  return (x: number, z: number, wall: Instance) => {
+    if (Math.abs(x) > 3.52 || z > 4.72 || z < -2.77) return false
+    if (z < -1.135 + radius && x > 1.475 - radius) return false
+    if (z < -1.865 + radius && Math.abs(x + 0.09) < 0.95 + radius) return false
+    if (pieces.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + radius)) return false
+    const dx = x - wall.position[0],
+      dz = z - wall.position[2]
+    const [, y, , w] = wall.rotation!
+    const cos = 1 - 2 * y * y,
+      sin = 2 * y * w
+    return Math.abs(dx * cos - dz * sin) > 0.08 + radius || Math.abs(dx * sin + dz * cos) > 1.83 + radius
+  }
+}
+function partition(near: boolean, red: boolean) {
+  return obj(
+    'partition',
+    'box',
+    red ? 'carmine' : 'lime',
+    [near ? -2.37 : -3.52, 1.92, -1.18],
+    [0.16, 3.84, 3.66],
+    rot(near ? -0.5 : -0.16),
+  )
+}
+
 export const room: Demo = {
+  navigation: 'scene',
   id: 6,
   title: '채광창과 붉은 벽',
   subtitle: '채광창을 닫고 붉은 벽을 옮겨 흰 구에 번진 빛과 거울에 비친 전시실을 비교하세요.',
@@ -392,17 +429,18 @@ export const room: Demo = {
       irradiance = true,
       hops = 2,
       view = 0,
-      red = true,
-      pan = 0,
-      tilt = 0
+      red = true
+    const clear = floorPlan(fixed)
     let eye = shots[view].eye
-    return ({ action, keys, dt }) => {
+    let facing = angles(eye, shots[view].target)
+    return (input) => {
+      const { action } = input
       switch (actions.indexOf(action ?? '')) {
         case 0:
           open = !open
           break
         case 1:
-          near = !near
+          if (clear(eye[0], eye[2], partition(!near, red))) near = !near
           break
         case 2:
           ambient = !ambient
@@ -424,45 +462,34 @@ export const room: Demo = {
         case 7:
           view = (view + 1) % shots.length
           eye = shots[view].eye
-          pan = tilt = 0
+          facing = angles(eye, shots[view].target)
           break
         case 8:
           red = !red
           break
       }
-      const instances = [
-        ...(ao && ambient ? shaded : fixed),
-        obj(
-          'partition',
-          'box',
-          red ? 'carmine' : 'lime',
-          [near ? -2.37 : -3.52, 1.92, -1.18],
-          [0.16, 3.84, 3.66],
-          rot(near ? -0.5 : -0.16),
-        ),
-      ]
+      const wall = partition(near, red)
+      const instances = [...(ao && ambient ? shaded : fixed), wall]
       if (!open) instances.push(obj('cover', 'box', 'slate', [-1.1, 5.26, -0.35], [3.9, 0.24, 5.7]))
       const shot = shots[view]
-      const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
-      const bound = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
-      pan += axis('ArrowRight', 'ArrowLeft') * dt * 1.18
-      tilt = bound(tilt + axis('ArrowUp', 'ArrowDown') * dt, -0.72, 0.89)
-      const [dx, dy, dz] = shot.target.map((a, i) => a - shot.eye[i])
-      const angle = Math.atan2(dx, -dz) + pan
-      const pitch = Math.atan2(dy, Math.hypot(dx, dz)) + tilt
-      const across = axis('KeyD', 'KeyA'),
-        forward = axis('KeyW', 'KeyS')
-      const speed = (1.9 * dt) / Math.max(1, Math.hypot(across, forward))
-      eye = [
-        bound(eye[0] + speed * (Math.cos(angle) * across + Math.sin(angle) * forward), -3.52, 3.52),
-        eye[1],
-        bound(eye[2] + speed * (Math.sin(angle) * across - Math.cos(angle) * forward), 1.08, 4.72),
-      ]
-      const target: Vec3 = [
-        eye[0] + Math.sin(angle) * Math.cos(pitch),
-        eye[1] + Math.sin(pitch),
-        eye[2] - Math.cos(angle) * Math.cos(pitch),
-      ]
+      const control = motion(input, 1.9)
+      if (input.keys.has('KeyK')) {
+        eye = shot.eye
+        facing = angles(eye, shot.target)
+      }
+      facing = control.turn(facing)
+      if (control.moving) {
+        const [dx, , dz] = control.move(facing)
+        // Resolve the two axes separately so a diagonal step slides along a wall.
+        const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.075))
+        let [x, y, z] = eye
+        for (let step = 0; step < steps; step++) {
+          if (clear(x + dx / steps, z, wall)) x += dx / steps
+          if (clear(x, z + dz / steps, wall)) z += dz / steps
+        }
+        eye = [x, y, z]
+      }
+      const target = aim(eye, facing)
       return {
         eye,
         target,

@@ -23,6 +23,7 @@ import { lookAt } from '@everlight/rendering/host'
 import { waterScene } from '../water/stage'
 import { shoreInput } from '../water/shore'
 import type { Demo, Vec3 } from './spec'
+import { aim, angles, motion } from './walk'
 
 const actions = [
   '능선',
@@ -37,6 +38,7 @@ const actions = [
 ]
 export const coast: Demo = {
   id: 8,
+  navigation: 'scene',
   title: '산맥에서 물가까지',
   subtitle: '산등성이에서 두 물길을 확인하고 빙하만까지 걸어가세요.',
   actions,
@@ -124,8 +126,14 @@ export const coast: Demo = {
     let base: ReturnType<typeof scene> | undefined,
       entries = 0,
       inside = false
-    return ({ dt, keys, action }) => {
+    let facing: ReturnType<typeof angles> | undefined
+    let walking = false
+    return (input) => {
+      const { dt, keys, action } = input
       const i = actions.indexOf(action ?? '')
+      const preset = i === 8 || (i >= 0 && i <= 3)
+      if (preset || i === 7 || keys.has('KeyK')) facing = undefined
+      if (preset || i === 7) walking = false
       if (i >= 0 && i <= 3) {
         z = [298, 198, 23, -5][i]
         x = 0
@@ -149,34 +157,42 @@ export const coast: Demo = {
           x = 0
         }
       }
-      const speed = dt * Math.max(3, Math.min(30, (z + 8) * 0.25)) * (keys.has('ShiftLeft') ? 2 : 1)
-      if (keys.has('KeyW') || keys.has('KeyS')) auto = false
-      z = Math.max(
-        -30,
-        Math.min(300, z + speed * (Number(keys.has('KeyS')) - Number(keys.has('KeyW') || auto))),
-      )
-      if (z <= -12) auto = false
-      x = Math.min(
-        230,
-        Math.max(-230, x + speed * (Number(keys.has('KeyD')) - Number(keys.has('KeyA')))),
-      )
+      // Keep the authored flyover until a movement key takes us down to eye level.
+      const control = motion(input, 2.8)
+      const descend = control.moving && !walking && z > 28
+      const shot = (eye: Vec3): Vec3 => {
+        const t = Math.min(1, Math.max(0, (z - 15) / 248))
+        return [
+          x - 85 * (0.41 - 0.06 * t),
+          eye[1] + 85 * (0.042 - 0.204 * t - 0.17 * Math.max(0, 1 - Math.abs(z - 22) / 22)),
+          z - 85,
+        ]
+      }
+      if (control.moving || control.turning) {
+        const origin: Vec3 = [x, 0, z]
+        facing = control.turn(facing ?? angles(origin, shot(origin)))
+        auto = false
+      }
+      if (control.moving && facing) {
+        walking = true
+        const [dx, , dz] = control.move(facing)
+        x = Math.max(-230, Math.min(230, x + dx))
+        z = Math.max(-30, Math.min(300, z + dz))
+      } else if (auto) {
+        z -= dt * Math.max(3, Math.min(30, (z + 8) * 0.25))
+        if (z <= -12) auto = false
+      }
       const floor = height(x, z)
       const level = levelAt(z)
       if (floor <= level && !inside) entries++
       inside = floor <= level
-      const rise = Math.max(0, z - 28) * 0.1
+      const rise = walking ? 0 : Math.max(0, z - 28) * 0.1
       const eye: Vec3 = [x, Math.max(level, floor) + 1.67 + rise, z]
-      const distance = 85
-      const t = Math.min(1, Math.max(0, (z - 15) / 248))
-      const target: Vec3 = [
-        x - distance * (0.41 - 0.06 * t),
-        eye[1] + distance * (0.042 - 0.204 * t - 0.17 * Math.max(0, 1 - Math.abs(z - 22) / 22)),
-        z - distance,
-      ]
+      const target = facing ? aim(eye, facing) : shot(eye)
       return {
         eye,
         target,
-        cut: i === 8 || (i >= 0 && i < 4) || (i === 7 && z > 290),
+        cut: preset || descend || (i === 7 && z > 290),
         instances: [],
         surfaces: [],
         scene: {
