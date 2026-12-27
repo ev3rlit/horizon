@@ -22,7 +22,7 @@ export type Bundle = {
   providers: Provider[]
 }
 const address = ({ pkg, id, version }: Ref) => pkg + '/' + id + '@' + version
-const fail = (code: string, path: string[] = []): never => {
+const fail = (code: string, path: (string | number)[] = []): never => {
   throw new EngineFault(issue('ui.' + code, { path }))
 }
 function get<T>(result: Result<T>) {
@@ -98,7 +98,9 @@ export function pack(roots: readonly Ref[], lock: PackageLock): Result<Bundle> {
     const used = [...required.values()]
     for (const docs of Object.values(catalog))
       for (const doc of docs)
-        get(declarations.compile(doc, catalog, { capabilities: lock.capabilities ?? [], providers: used }))
+        get(
+          declarations.compile(doc, catalog, { capabilities: lock.capabilities ?? [], providers: used }),
+        )
     return detached({
       schema: 1 as const,
       roots: roots.map(({ pkg, id, version }) => ({ pkg, id, version })),
@@ -114,7 +116,16 @@ export function restore(saved: Bundle, approved: PackageLock): Result<Bundle> {
   return attempt(() => {
     checkTree(saved)
     const current = get(pack(saved.roots, approved))
-    if (!sameData(current, saved)) fail('lock')
+    if (!sameData(current, saved)) {
+      for (let i = 0; i < current.providers.length; i++) {
+        const provider = current.providers[i]
+        for (const field of ['pkg', 'id', 'version', 'build', 'target'] as const)
+          if (saved.providers?.[i]?.[field] !== provider[field]) fail('lock', ['providers', i, field])
+      }
+      for (const field of ['schema', 'roots', 'manifest', 'catalog', 'providers'] as const)
+        if (!sameData(saved[field], current[field])) fail('lock', [field])
+      fail('lock')
+    }
     return current
   })
 }
@@ -183,28 +194,26 @@ export function editDocument(source: Definition, options: AuthoringOptions) {
     const views = new Map<string, ViewPreparation>()
     const receipts = new Map<string, { command: Proposal; receipt: Receipt }>()
     function preview(command: Proposal) {
-      if (
-        !command.commandId ||
-        command.document !== current.source.id ||
-        command.baseRevision !== current.revision
-      )
-        fail('conflict')
+      if (!command.commandId) fail('conflict', ['commandId'])
+      if (command.document !== current.source.id) fail('conflict', ['document'])
+      if (command.baseRevision !== current.revision) fail('conflict', ['baseRevision'])
       return compile(update(current.source, command), current.revision + 1)
     }
-    function apply(input: Proposal, action: 'edit' | 'undo' | 'redo') {
+    function apply(input: Proposal, action: 'edit' | 'undo' | 'redo', authorized = () => true) {
       return attempt(() => {
         const command = detached(input)
-        if (!options.allowed(command)) fail('denied')
-        const old = receipts.get(command.commandId)
-        if (old) return sameData(old.command, command) ? old.receipt : fail('conflict')
         if (busy) fail('conflict')
         busy = true
         const prepared = new Map<string, PreparedView>()
         let committed = false
         try {
+          if (!options.allowed(command)) fail('denied')
+          const old = receipts.get(command.commandId)
+          if (old) return sameData(old.command, command) ? old.receipt : fail('conflict')
           const candidate = preview(command)
           for (const [key, prepare] of views) prepared.set(key, prepare(candidate))
-          if (!options.allowed(command) || current.revision !== command.baseRevision) fail('conflict')
+          if (!options.allowed(command) || !authorized() || current.revision !== command.baseRevision)
+            fail('conflict')
           current = candidate
           committed = true
           if (action === 'edit') {
@@ -247,7 +256,48 @@ export function editDocument(source: Definition, options: AuthoringOptions) {
         undo ? 'undo' : 'redo',
       )
     }
+    // Host-issued closures confine a reviewer to a checked path. A serialized
+    // proposal contains no approval, host callback or reference to the project.
+    function reviewer(allowed: (action: 'propose' | 'read' | 'approve', command: Proposal) => boolean) {
+      return (input: Proposal) =>
+        attempt(() => {
+          const command = detached(input)
+          const check = (action: 'propose' | 'read' | 'approve') => {
+            if (!allowed(action, command)) fail('denied')
+            if (command.baseRevision !== current.revision) fail('conflict', ['baseRevision'])
+          }
+          check('propose')
+          preview(command)
+          return {
+            read: (mode: 'original' | 'diff') =>
+              attempt(() => {
+                check('read')
+                const { commandId, document, path, scope, baseRevision, before, after } = command
+                return freeze({
+                  commandId,
+                  document,
+                  path,
+                  scope,
+                  baseRevision,
+                  before,
+                  ...(mode === 'diff' ? { after } : {}),
+                  valid: true as const,
+                })
+              }),
+            approve: () =>
+              attempt(() => {
+                check('approve')
+                return () =>
+                  attempt(() => {
+                    check('approve')
+                    return get(apply(command, 'edit', () => allowed('approve', command)))
+                  })
+              }),
+          }
+        })
+    }
     return {
+      reviewer,
       read: () => current,
       preview: (cmd: Proposal) => attempt(() => preview(detached(cmd))),
       apply: (cmd: Proposal) => apply(cmd, 'edit'),

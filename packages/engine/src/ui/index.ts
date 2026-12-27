@@ -329,3 +329,5 @@ export type * from './definition-types.js'
 export type { UIHost, UIScope, UISession, ViewNode, Effect } from './run.js'
 /** Public, data-first composition and linking for widgets and editing tools. */
 export const ui = Object.freeze({ ...declarations, compile: compileWidgets, pack })
+export { migrateUI } from './migrate.js'
+export { observeInterface, sampledRatio } from './observation.js'

@@ -170,3 +170,106 @@ test('W13 packaging follows reachable roots and rejects build or content substit
   code(resolveTokens({ a: { alias: 'b' }, b: { alias: 'a' } }), 'cycle')
   assert.equal(ok(resolveTokens({ fg: { alias: 'ink' }, ink: '#111' }, { ink: '#222' })).fg, '#222')
 })
+
+test('P3-1 P3-2 reviewer checks proposal, public diff and approval independently in both arrival orders', () => {
+  for (const winner of ['author', 'assistant']) {
+    const doc = ok(editDocument(purchase, { allowed: (c) => c.path.join('.') === 'body.name' }))
+    const initial = doc.read()
+    let visible = true,
+      authorized = true
+    const propose = doc.reviewer(
+      (action, c) => c.path.join('.') === 'body.name' && (action === 'approve' ? authorized : visible),
+    )
+    const input = (actor: string) => ({
+      commandId: actor,
+      document: purchase.id,
+      scope: 'definition' as const,
+      path: ['body', 'name'],
+      before: '구매',
+      after: actor,
+      baseRevision: 0,
+    })
+    const other = winner === 'author' ? 'assistant' : 'author'
+    const draft = input(winner)
+    const a = ok(propose(draft)),
+      b = ok(propose(input(other)))
+    draft.after = 'substitution'
+    assert.equal(ok(a.read('diff')).after, winner)
+    assert.ok(!('after' in ok(a.read('original'))))
+    assert.equal(doc.read(), initial)
+    visible = false
+    code(a.read('diff'), 'denied')
+    code(propose(input('new')), 'denied')
+    visible = true
+    const late = ok(b.approve()),
+      commit = ok(a.approve())
+    authorized = false
+    code(commit(), 'denied')
+    assert.equal(doc.read(), initial)
+    authorized = true
+    assert.equal(ok(commit()).revision, 1)
+    code(late(), 'conflict')
+    code(b.read('diff'), 'conflict')
+    assert.equal(doc.read().source.body?.name, winner)
+    const retry = ok(propose({ ...input(other), before: winner, baseRevision: 1, commandId: 'retry' }))
+    assert.equal(ok(retry.read('diff')).before, winner)
+    assert.equal(ok(ok(retry.approve())()).revision, 2)
+  }
+})
+test('P3-2 authority lost during preparation discards candidate and prevents re-entrant application', () => {
+  let allowed = true,
+    discarded = 0
+  const doc = ok(editDocument(purchase, { allowed: () => true }))
+  const command = {
+    document: 'purchase',
+    scope: 'definition' as const,
+    commandId: 'edit',
+    path: ['body', 'name'],
+    baseRevision: 0,
+    before: '구매',
+    after: 'Buy',
+  }
+  const request = ok(doc.reviewer(() => allowed)(command))
+  doc.follow('hud', () => {
+    code(doc.apply({ ...command, commandId: 'nested' }), 'conflict')
+    allowed = false
+    return {
+      discard() {
+        discarded++
+      },
+      commit() {
+        assert.fail()
+      },
+    }
+  })
+  code(ok(request.approve())(), 'conflict')
+  assert.equal(discarded, 1)
+  assert.equal(doc.read().revision, 0)
+})
+test('W05 W12 reject malformed numeric input and propagate the cleared view once on teardown', () => {
+  const numeric = ui.define({
+    kind: 'widget',
+    id: 'edit',
+    version: 1,
+    outputs: { draft: { type: 'record' } },
+    body: ui.control('field', {
+      role: 'spinbutton',
+      min: 0,
+      max: 10,
+      step: 1,
+      value: 5,
+      name: 'n',
+      outputs: { preview: ui.emit('draft') },
+    }),
+  })
+  const session = open(numeric, { inputs: {}, emit: () => assert.fail() })
+  const key = session.read()!.key
+  code(session.dispatch(key, 'preview', { value: '6' }), 'type')
+  code(session.dispatch(key, 'preview', { value: 5.5 }), 'range')
+  const updates: unknown[] = []
+  session.subscribe(() => updates.push(session.read()))
+  session.dispose()
+  session.dispose()
+  assert.deepEqual(updates, [null])
+  assert.equal(session.inspect().subscriptions, 0)
+})

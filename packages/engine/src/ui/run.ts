@@ -214,7 +214,10 @@ function runtime(plan: Compiled, host: UIHost, scope: UIScope) {
           }
         } else {
           for (const child of p.children ?? []) children.push(walk(child, path, e))
-          if (p.kind === 'provider') props.inputs = values(p.inputs, e)
+          if (p.kind === 'provider') {
+            props.inputs = values(p.inputs, e)
+            props.outputNames = Object.keys(p.outputs ?? {})
+          }
           if (
             (p.kind === 'control' || p.kind === 'provider') &&
             !props.disabled &&
@@ -233,6 +236,17 @@ function runtime(plan: Compiled, host: UIHost, scope: UIScope) {
               send: (kind, data, next) => {
                 if (!Object.hasOwn(p.outputs ?? {}, kind) && !d.rules?.some((r) => r.on === kind))
                   return fail('event', [path, kind])
+                if (
+                  (props.role === 'slider' || props.role === 'spinbutton') &&
+                  (kind === 'preview' || Object.hasOwn(data, 'value'))
+                ) {
+                  if (typeof data.value !== 'number' || !Number.isFinite(data.value))
+                    fail('type', [path, 'value'])
+                  if (typeof props.step === 'number' && props.step > 0) {
+                    const steps = (Number(data.value) - Number(props.min ?? 0)) / props.step
+                    if (Math.abs(steps - Math.round(steps)) > 1e-8) fail('range', [path, 'value'])
+                  }
+                }
                 if (
                   typeof data.value === 'number' &&
                   (data.value < Number(props.min ?? -Infinity) ||
@@ -291,8 +305,8 @@ function runtime(plan: Compiled, host: UIHost, scope: UIScope) {
     state.clear()
     inputs = {}
     context = {}
-    store.dispose()
     store.publish(null)
+    store.dispose()
   }
   const session = {
     read: store.read,
@@ -378,6 +392,7 @@ function runtime(plan: Compiled, host: UIHost, scope: UIScope) {
             }
           if (!live() || target !== actions.get(id)) fail('stale', [id])
           const results = events.map((s) => {
+            if (!live() || target !== actions.get(id)) return fail('stale', [id])
             if (!s.ref) {
               host.emit?.(s.port, s.args)
               return
