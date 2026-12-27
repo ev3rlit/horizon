@@ -4,6 +4,50 @@
 
 2026-12-27. 05의 마지막 커밋 `1db817a0`에서 시작했다. 1~4순위만 다룬다. 입력·오류·선행 측정과 판정은 이전 디렉터리에 둔다. 성공한 설정은 재탐색하지 않는다. 미달한 WebGPU 다섯 설정의 기존 후보 횟수는 각각 2다. 추가 허용 없이는 같은 조건에서 후보 실기를 더 열지 않는다.
 
+## 이 장치에서의 판정
+
+[16개 비용과 화질 비교](measurements/recovery/costs.html) · [실기 화면 47개 비교](measurements/recovery/index.html) · [계산 결과와 원자료 지문](measurements/recovery/audit.json) · [남은 항목과 재현](#remaining)
+
+**주행 16개 중 11개가 비용·화면·양방향 순서 대조를 모두 통과했다.** Apple M1 Max 32 GiB, Chrome 159.0.8154.113, Metal 환경이다. 05에서 중단했던 WebGL 2는 업로드 순서를 보존하고 명령을 여덟 개씩 실행해 완료를 확인했다. 이 경로에서 본선 24,000/24,000개가 유효했고, 독립 순서 대조 3,840개의 원시 시간과 조명 이력을 보존했다. WebGPU 8개는 기존 결과를 재계산했다. WebGL 2의 직렬 계측과 WebGPU의 타임스탬프는 대기 방식이 다르다. 아래 수치는 각 API 안에서 설정을 고르는 데 쓴다. 일반 비동기 재생 FPS를 나타내지 않는다.
+
+표의 값은 기준 → 채택한 설정의 GPU p95(ms)다. 실행당 60장 예열 후 240장을 측정하고 독립 5회의 p95 중앙값을 구했다. ‘유지’는 두 후보가 모두 채택 조건에 미달해 기준값을 유지한 경우다. ⅔는 내부 가로·세로에 적용했다.
+
+| 출력 | 복원 | WebGL 2 | WebGPU |
+| --- | --- | ---: | ---: |
+| 720p | 원본 크기 공간 보간 | 46.760 → 36.329 | 14.740 → 12.145 |
+| 720p | 원본 크기 TAA | 48.410 → 37.573 | 16.359 유지 |
+| 720p | ⅔ 공간 보간 | 44.475 → 32.116 | 10.932 유지 |
+| 720p | ⅔ 시간축 복원 | 46.439 → 34.055 | 11.534 유지 |
+| 1080p | 원본 크기 공간 보간 | 40.030 → 33.916 | 19.349 → 16.338 |
+| 1080p | 원본 크기 TAA | 40.706 → 35.540 | 21.660 → 18.395 |
+| 1080p | ⅔ 공간 보간 | 45.800 → 36.419 | 11.878 유지 |
+| 1080p | ⅔ 시간축 복원 | 48.408 → 39.049 | 12.557 유지 |
+
+### 장면에서 선택할 조합
+
+[도로 선언](../../../../examples/rendering/graphics/scene.ts)의 하늘과 복원 두 자리에 합성한다. WebGL 2에서는 8개 설정의 GPU p95가 12.69~27.79% 줄었다. WebGPU에서는 [기존에 통과한 세 조합](results.ko.md)을 사용한다. 장치나 화면 크기로 엔진 기본 동작이 바뀌지 않는다.
+
+```ts
+import * as f from '@everlight/rendering/features'
+
+// WebGL 2 공간 보간. 원본 크기 또는 ⅔, 지터 끔
+const spatial = [f.skyLighting({ aerialPrefixes: true }), f.bilinearResolve()]
+
+// WebGL 2 시간축. 원본 크기 TAA 또는 ⅔, 지터 켬
+const temporal = [
+  f.skyLighting({ aerialPrefixes: true }),
+  f.temporalResolve({ freshBackground: true }),
+]
+```
+
+**고속 이동에서 가림 해제가 우선이면 ⅔ 공간 보간을 권한다.** WebGL 2의 보정 후 이동 오차 p95는 720p 공간 32.34, 시간축 155.87 cd/m²였고 1080p는 19.71, 107.13이었다. 정지 변동은 시간축이 더 작았다. 720p에서 7.405 → 7.026, 1080p에서 7.406 → 7.030 cd/m²였다. 시간축을 선택한다면 위 보정으로 720p의 해제 오차 p95를 163.28에서 155.87, 1080p를 110.56에서 107.13으로 낮출 수 있었다. 원본 크기 TAA도 92.71 → 89.84, 69.71 → 68.80으로 줄었다. 국소 악화가 남아 있다.
+
+아래 세 옵션은 320×180의 기능 검증에서 비용을 따로 쟀다. 표의 720p·1080p 주행에는 포함하지 않았다.
+
+- 재질의 제출 순서 차이가 문제이면 `f.terrainMaterial(f.projectedTerrainMaterial('soil', surface))`를 쓴다. 여기서 `surface`는 기존 재질 층이다. 두 API에서 7개 출력이 순서와 무관하게 일치했다. 두 번째 제출 GPU p50이 약 0.23 ms 늘었다.
+- 접근하는 젖은 지면에 밝은 잔상이 생기면 `temporalResolve`에 `limitMovingHighlights: true`를 추가한다. 이동 중 측정 영역의 선형 휘도 오차 p95는 두 API 모두 약 12.6% 줄었다. 후진의 어두운 잔상은 남는다. WebGPU의 GPU p95는 약 12% 늘었다.
+- 구름의 고립된 점은 위 두 시간축 보정과 함께 `limitSkyOutliers: true`를 추가해 검증했다. 고정 시점의 확대 전환 후 18장, 130×42 영역에서 WebGPU 6,269개와 WebGL 2 6,266개가 각각 4개로 줄었다. 여러 픽셀에 걸친 무늬는 남았다. 움직이는 [통합 검사](../../../../examples/rendering/graphics/recovery/combined.ts)에는 이 마지막 옵션이 없다.
+
 ## WebGL 2 계측 계획
 
 원래 제출의 `TIME_ELAPSED_EXT`가 벽시계를 넘었다. [ANGLE의 Metal 구현](https://github.com/google/angle/blob/main/src/libANGLE/renderer/metal/ContextMtl.mm#L1716-L1725)은 [렌더 패스 한도](https://github.com/google/angle/blob/main/src/libANGLE/renderer/metal/mtl_common.h#L120-L123)에서 명령 버퍼를 중간 제출할 수 있다. 설치된 브라우저의 내부 버퍼별 시간은 관측할 수 없다. 중첩 가설을 검증하기 위해 실제 동기화가 가능한 경로를 분리한다. [Chromium의 finish 구현](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc#L3467-L3477)은 flush를 호출한다.
@@ -504,3 +548,74 @@ WebGPU는 비용 범위가 크게 겹치며 이동 유휴 중앙값은 양쪽 �
 | WebGL 2 | 두 번째 | 0.504 (0.483~0.605) | 0.732 (0.710~0.771) | 0.788 (0.694~1.362) | 1.563 (1.096~1.638) |
 
 지형은 본선 200개와 별도 순서 대조 80개가 전부 유효했다. 두 번째 제출 유휴 p50 B/A는 WebGPU 0.9862·1.1229, WebGL 2 1.0000·1.1096이다. 투영한 두 이웃에서도 재질을 계산하는 방식은 이 장면에서 두 번째 제출 GPU p50을 각각 약 0.227·0.228 ms 높였다. 원본의 순서 차이가 문제가 될 때 선택한다. 320×180의 짧은 구간으로 긴 주행이나 고해상도 비용을 추정하지 않는다.
+
+<a id="remaining"></a>
+
+## 05 미완료 항목의 재검증과 남은 조건
+
+| 05에서 다시 보기로 한 항목 | 이 워크트리에서 검증한 범위 | 남은 제약 |
+| --- | --- | --- |
+| WebGL 2와 순서 대조 | 실기 자격·픽셀·720p·1080p와 AB·BA를 통과했다. 새 대조는 제출별 쿼리·명령·주기·독자를 포함한다. | 초기 일반 제출의 비정상 쿼리와 옛 대조의 미저장 구간은 복원할 수 없다. 직렬 경로의 비용을 일반 재생으로 옮겨 쓰지 않는다. |
+| 1 · 표면 | 평면과 구·메시·지형이 교차하는 57,600개 광선, 근평면 안팎, 감마와 선형 HDR, 표면과 역깊이 및 출력 순서를 검사했다. | 기존 WebGPU 지형의 거칠기 9개·선형 색 5개가 순서에 따라 달랐다. 투영 재질을 선택한 경우에 7개 출력이 일치했다. |
+| 2 · 지형 | API마다 급경사 포함 279,345개 지면과 자갈 중심 343개의 최대 오차는 각각 0.086·0.44 mm 이하였다. 2.8 km 떨어진 곳에서 격자를 옮기고 복귀했다. | 다섯 위치에서의 접지·재현성 검사다. 전체 2.8 km를 연속 고속 이동한 자료는 없다. |
+| 3 · 시간축 | 가림 해제·방향 반전, 카메라 컷, 셔터, 해상도 정책의 지연·중복 표본을 검사했다. 배율 상향·하향 합성에서 288개 제출이 유효했다. 두 API에서 같은 시각의 144쌍은 프레임별 RGB 오차 p99가 1단계 이하, 최대 5였다. | 전경에 걸친 지터, 국소 휘도 악화, 후진 잔상, 하늘의 남은 무늬가 있다. 고정 주행의 셔터는 꺼져 있다. 320×180 합성에서 관측한 전환을 고해상도 비용으로 간주하지 않는다. |
+| 4 · 조명 | 구름 그림자의 개별 독자와 32층 공중 원근, 구름·안개가 겹치는 제출을 검산했다. 두 API에서 중간 합을 사용한 41장씩의 최종 색이 원본과 같았다. | 이 장면의 수식 표면은 빛을 받는다. 별도 광원 투영과 임의 장면의 물리적 정확도는 확인 범위 밖이다. |
+
+### 성능 목표가 남은 다섯 설정
+
+WebGPU에서 비용과 화면을 함께 맞추려면 다음 여유가 필요하다. 화면 조건을 통과한 후보 중 가장 빠른 판을 기준 p95의 90%와 대조했다. 차이는 반올림 전 값으로 계산했다.
+
+| WebGPU 미달 설정 | GPU p95 상한 ms | 화질 통과 후보 | 측정 ms | 추가로 충족할 조건 |
+| --- | ---: | --- | ---: | --- |
+| 720p 원본 TAA | 14.723 | boundedTaa | 12.854 | 유휴 p50 비율 AB 0.9552·BA 0.9572를 각각 0.95 이하로 |
+| 720p ⅔ 공간 | 9.839 | weather | 12.996 | GPU p95 3.157 ms 감소 |
+| 720p ⅔ 시간축 | 10.381 | bounds | 13.384 | GPU p95 3.003 ms 감소 |
+| 1080p ⅔ 공간 | 10.690 | weather | 11.984 | GPU p95 1.294 ms 감소 |
+| 1080p ⅔ 시간축 | 11.301 | bounds | 12.484 | GPU p95 1.183 ms 감소 |
+
+- **설정마다 후보 두 개를 소진해 기존 설정을 유지한다.** 같은 조건의 추가 후보는 누적 한도 변경이 필요하다. ⅔ 네 설정 모두 기준과 해당 후보를 회차별로 교차한 25쌍 중 10% 이상 개선된 쌍은 없었다. 1080p ⅔ 시간축은 기준의 느린 65장에 환경광 갱신 40번이 모두 들어 있었다. 구름 돔과 환경광이 겹치는 시점을 우선 확인할 근거가 된다. 인과관계나 해당 패스를 바꿨을 때의 절감 폭은 이 자료만으로 알 수 없다.
+- WebGL 2 1080p TAA는 통과했지만 AB 유휴 비율이 0.9462다. 기준 5회와 후보 5회를 교차했을 때 10% 이상 빨라진 쌍은 13/25였다. 같은 실행을 재사용한 민감도 점검이며 독립 25회로 세지 않는다.
+- 두 API 공통 기본값 변경, 다른 장치의 성능 보장, Passage 반영은 보류한다. 이번 실기는 1~4순위 검증 장면을 대상으로 했다. 기존 실패 기록을 보존하고 성공한 설정은 추가 탐색하지 않았다.
+
+## 재현과 판독
+
+저장소 루트에서 실행한다. 첫 묶음은 압축 기록과 PNG를 읽는다. 새 브라우저를 시작하거나 결과를 덮어쓰지 않는다. 최초 04의 WebGL 2에 표시되는 `no GPU time`은 옛 측정의 결측이다. 재개 경로는 마지막 `GL valid`와 `pending`에서 확인한다.
+
+```sh
+r=examples/rendering/graphics/recovery
+node "$r/report.mjs"
+node "$r/costs.mjs"
+node "$r/gallery.mjs"
+node --test --test-concurrency=1 examples/rendering/graphics/verify/*.test.mjs "$r"/*.test.mjs
+```
+
+[재계산기](../../../../examples/rendering/graphics/recovery/report.mjs)는 61개 압축본의 지문과 수치를 [원장](measurements/recovery/audit.json)에 대조한다. [비용표](measurements/recovery/costs.html)와 [화면](measurements/recovery/index.html)은 파일로 열 수 있다. 오프라인 Chrome에서 47개 비교, 중복을 제외한 115장, 화면 폭 1,350·390·320에서 비용표의 16개 설정을 확인했다.
+
+아래 대조는 해당 커밋의 Git 객체와 개발 의존성이 있는 워크트리에서 실행한다. 렌더러·장면과 계측 코드의 판본을 구분한다.
+
+```sh
+g=examples/rendering/graphics
+node --import tsx "$g/recovery/bundles.ts"
+node --import tsx "$g/relink.ts"
+node --import tsx "$g/relink.ts" --staged
+node --import tsx "$g/recovery/relink.ts"
+```
+
+- [번들 대조](../../../../examples/rendering/graphics/recovery/bundles.ts)는 측정판과 당시 실행 호스트의 97개 조합을 다시 빌드했다. 27개 스크립트의 지문이 548개 세션에서 일치했다. 최초 04의 720p 기준 캡처 8개는 지문이 없어 제외했다.
+- [도로 43개 설정](../../../../examples/rendering/graphics/relink.ts)과 [추가 검사 5개](../../../../examples/rendering/graphics/recovery/relink.ts)의 프로그램을 양쪽 기록 장치에서 대조했다. 급경사 지형·젖은 바닥·하늘·해상도 하향·상향의 프레임 기록은 장치마다 371개였다. 실제 시간과 파생 캐시 키는 이 대조에서 제외한다.
+- 로컬 `artifacts/graphics-v1-04`가 있으면 [최초 04 원본 검증](final.ko.md)과 아래 검사를 함께 실행한다. 원본 및 비교 무결성 확인에만 사용한다.
+
+```sh
+r=examples/rendering/graphics/recovery
+node "$r/road.mjs" --local
+node "$r/qualification.mjs" --local
+node "$r/combined-check.mjs" --local
+node "$r/approach-check.mjs" limited --local
+node "$r/cost-check.mjs" --local
+node "$r/option-cost-check.mjs" --local
+node "$r/sky-check.mjs" skyLimited --local
+node "$r/sky-residual.mjs" --local
+node "$r/gallery.mjs" --local
+```
+
+기존 지형의 반례도 남겼다. `node examples/rendering/graphics/recovery/probes.mjs survey webgpu`는 `webgpu survey opaque order differs`로 종료하고 `survey`를 `projected`로 바꾸면 통과한다.
