@@ -135,7 +135,7 @@ export class PanelRegistry {
         for (const setting of child.properties) {
           // An entity port carries its own selection value, never a sibling's setting.
           if (
-            item.inputs.some((p) => p.id === setting.id) &&
+            item.inputs.some((p) => p.type === 'entity' && p.id === setting.id) &&
             !child.inputs.some((p) => p.id === setting.id)
           )
             reject(
