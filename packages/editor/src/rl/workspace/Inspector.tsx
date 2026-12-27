@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Report, DecisionRow, Token, TrainerEvent } from '../records'
 import type { Run } from '../client'
+import { Branch } from './Branch'
 
 export function signed(n: number) {
   return (n > 0 ? '+' : '') + Number(n.toFixed(4))
@@ -311,6 +312,7 @@ export function Inspector({ report, row, run }: { report: Report; row?: Decision
     ['fields', '관측 ' + report.fields.length.toLocaleString('ko')],
     ['training', '수집과 갱신'],
     ['compare', '정책 비교'],
+    ['branch', '한 선택 분기'],
     ['evidence', `검증 내역${report.issues.length ? ' · ' + report.issues.length : ''}`],
   ]
   return (
@@ -336,6 +338,8 @@ export function Inspector({ report, row, run }: { report: Report; row?: Decision
           ))}
         {tab === 'training' && <Metrics evidence={evidence} report={report} run={run} />}
         {tab === 'compare' && <Comparison report={report} />}
+        {tab === 'branch' &&
+          (row ? <Branch key={row.key} report={report} row={row} /> : <p>분기할 결정을 선택하세요.</p>)}
         {tab === 'decision' && row && (
           <>
             <p>

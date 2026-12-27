@@ -44,6 +44,25 @@ try {
   assert.match(await right.innerText(), /830틱/)
   assert.match(await right.innerText(), /\+0.1/)
   assert.match(await right.innerText(), /12\/42/)
+  await test('branch').click()
+  const alternative = test('alternative')
+  assert(!(await alternative.locator('option').allTextContents()).some((text) => text.startsWith('0 ·')))
+  const action = await alternative.inputValue()
+  await test('fork').click()
+  await test('branches').waitFor()
+  const branches = await test('branches').locator('code').allTextContents()
+  assert.deepEqual(
+    branches.map((line) => line.split(' → ')[0]),
+    ['0', action],
+  )
+  assert.equal(await left.getAttribute('data-rl-key'), key)
+  await shot('branch')
+  await test('fork').click()
+  await test('decision').click()
+  await test('branch').click()
+  assert.equal(await test('branches').count(), 0)
+  assert.equal(await test('fork').isEnabled(), true)
+  await test('decision').click()
   await test('play').click()
   await page.waitForFunction(
     () => Number(document.querySelector('[data-rl-frame]')?.dataset.rlFrame) > 5,

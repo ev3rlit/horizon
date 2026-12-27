@@ -629,6 +629,10 @@
   background: transparent;
   border-color: var(--mint);
 }
+.rl-branch {
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
 .rl-inspect-body {
   overflow: auto;
   padding: 13px 16px;
