@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>경기 기록 · Everlight</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        background: #14171d;
+        color: #f1f5fa;
+        --line: #343b46;
+        --muted: #aab7cb;
+        --accent: #b8edbd;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1280px;
+        padding: 24px;
+      }
+      button,
+      input,
+      .load,
+      select {
+        font: inherit;
+        color: inherit;
+        background: #20252e;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 7px 12px;
+        min-width: 0;
+      }
+      button,
+      .load,
+      summary {
+        cursor: pointer;
+      }
+      button:hover:enabled,
+      .load:hover {
+        border-color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      .load:focus-within {
+        outline: 2px solid var(--accent);
+      }
+      header,
+      nav,
+      .top,
+      .pair {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: space-between;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      h2 {
+        font-size: 27px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      header b,
+      summary {
+        color: var(--accent);
+      }
+      .load {
+        position: relative;
+      }
+      #file {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      form {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 10px;
+        padding: 22px 0;
+        margin: 24px 0;
+        border-block: 1px solid var(--line);
+      }
+      label,
+      small,
+      #time,
+      #identity,
+      #count,
+      code,
+      time {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      input {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+      }
+      form label:nth-child(1),
+      form label:nth-child(2),
+      form label:nth-child(7) {
+        grid-column: span 3;
+      }
+      @media (min-width: 901px) {
+        form label:nth-child(7) {
+          grid-column: span 5;
+        }
+      }
+      form button {
+        align-self: end;
+      }
+      button[type='submit'] {
+        background: var(--accent);
+        color: #112817;
+        font-weight: 700;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(240px, 28%) 1fr;
+        gap: 32px;
+      }
+      main > * {
+        min-width: 0;
+      }
+      nav {
+        margin-bottom: 12px;
+      }
+      select {
+        width: 100%;
+        margin-bottom: 12px;
+      }
+      #diff {
+        background: #24352d;
+        color: var(--accent);
+        padding: 12px;
+        margin-bottom: 18px;
+        overflow-wrap: anywhere;
+      }
+      #list {
+        display: grid;
+        gap: 6px;
+        max-height: 64vh;
+        overflow: auto;
+        align-content: start;
+      }
+      #list button {
+        text-align: left;
+        display: grid;
+        gap: 3px;
+        overflow-wrap: anywhere;
+        padding: 12px 16px;
+      }
+      button[aria-pressed='true'] {
+        background: #24352d;
+        border-color: var(--accent);
+      }
+      #identity {
+        overflow-wrap: anywhere;
+      }
+      .top {
+        margin: 6px 0 20px;
+        flex-wrap: wrap;
+      }
+      #teams {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      section {
+        padding: 16px 18px;
+        background: #1e232a;
+        border-top: 2px solid currentColor;
+        overflow-wrap: anywhere;
+      }
+      .blue {
+        color: #86caff;
+      }
+      .red {
+        color: #ffa49c;
+      }
+      strong {
+        font-size: 23px;
+        color: #f5f7fa;
+        font-variant-numeric: tabular-nums;
+        display: block;
+        margin: 4px 0;
+      }
+      ol {
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        border-top: 1px solid var(--line);
+        padding: 12px 4px;
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+      }
+      li.focus {
+        background: #23352f;
+      }
+      li code {
+        margin-left: auto;
+      }
+      details {
+        padding-block: 14px;
+        border-top: 1px solid var(--line);
+      }
+      pre {
+        font:
+          13px/1.55 ui-monospace,
+          monospace;
+        overflow: auto;
+        max-height: 48vh;
+        background: #0e1116;
+        padding: 12px;
+      }
+      @media (max-width: 900px) {
+        form {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        form label:nth-child(1),
+        form label:nth-child(2),
+        form label:nth-child(7) {
+          grid-column: span 2;
+        }
+        main {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        #list {
+          max-height: 170px;
+        }
+        body {
+          padding: 16px;
+        }
+        #teams {
+          gap: 10px;
+        }
+        section {
+          padding: 12px;
+        }
+        strong {
+          font-size: 17px;
+        }
+      }
+      @media (max-width: 520px) {
+        form label:nth-child(1),
+        form button[type='submit'] {
+          grid-column: span 3;
+        }
+        form {
+          grid-template-columns: repeat(3, 1fr);
+          margin: 12px 0;
+          padding: 12px 0;
+        }
+        label,
+        .load,
+        button {
+          font-size: 13px;
+        }
+        h1 {
+          font-size: 17px;
+        }
+        li {
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><b>Everlight</b> · 경기 기록</h1>
+      <label class="load"
+        >JSON 열기<input type="file" id="file" accept="application/json,.json"
+      /></label>
+    </header>
+    <form id="filters">
+      <label>경기 ID<input name="match" /></label>
+      <label>월드<input name="world" /></label>
+      <label>세대<input name="generation" type="number" min="0" /></label>
+      <label>에피소드<input name="episode" type="number" min="0" /></label>
+      <label>결정<input name="decision" type="number" min="0" /></label>
+      <label>물리 틱<input name="tick" type="number" min="0" /></label>
+      <label>gRPC 세션<input name="session" /></label>
+      <label>요청<input name="request" type="number" min="0" /></label>
+      <label>슬롯<input name="slot" /></label>
+      <label>표시 행<input name="limit" type="number" min="1" max="128" value="32" required /></label>
+      <button type="reset">초기화</button><button type="submit">조회</button>
+    </form>
+    <main>
+      <aside>
+        <select id="pairs" aria-label="첫 차이로 이동" hidden></select>
+        <nav>
+          <span id="count" role="status">기록을 읽는 중…</span>
+          <div class="pair">
+            <button id="previous" aria-label="이전 페이지" disabled>←</button
+            ><button id="next" aria-label="다음 페이지" disabled>→</button>
+          </div>
+        </nav>
+        <div id="list"></div>
+      </aside>
+      <article id="details" hidden>
+        <p id="identity"></p>
+        <div class="top">
+          <h2 id="title"></h2>
+          <span id="time"></span>
+        </div>
+        <p id="diff" hidden></p>
+        <div id="teams"></div>
+        <h3>확정 사건</h3>
+        <ol id="events"></ol>
+        <details>
+          <summary>입력 · 관측 · 행동 마스크 · 보상 원문</summary>
+          <pre id="raw"></pre>
+        </details>
+      </article>
+    </main>
+    <script type="module" src="./viewer.mjs"></script>
+  </body>
+</html>
