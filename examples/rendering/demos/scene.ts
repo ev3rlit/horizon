@@ -1,3 +1,4 @@
+import { scanned } from './scanned'
 import { render, material, module, wgsl, type DocumentPart } from '@everlight/rendering'
 import * as f from '@everlight/rendering/features'
 import {
@@ -26,13 +27,15 @@ export function settings(frame: Frame) {
     ...mode,
     probes: !!frame.probes?.length,
     textured: !!frame.textures?.length,
+    scans: !!frame.scans,
+    materials: frame.materials,
     local: !!frame.lights?.length,
   }
 }
 export function compose(frame: Frame) {
   const m = settings(frame)
   const parts: DocumentPart[] = [
-    sceneData({ textureSize: m.textured ? 256 : 4 }),
+    sceneData({ textureSize: m.scans ? 1024 : m.textured ? 256 : 4 }),
     f.frame(),
     f.environmentSlots(),
     f.surfaces(),
@@ -43,6 +46,8 @@ export function compose(frame: Frame) {
     f.surfaceShading(),
     f.deferredLighting({ ambient: m.ambient !== false }),
     f.terrainSlots(),
+    ...(m.scans ? [scanned] : []),
+    ...(frame.materials ?? []),
   ]
   if (m.stylize)
     parts.push(
@@ -91,7 +96,7 @@ export function compose(frame: Frame) {
     parts.push(
       f.reflectionProbes({
         count: 2,
-        size: 128,
+        size: 256,
         faces: 3,
         bounces: m.bounces ?? 2,
         irradiance: m.irradiance !== false,

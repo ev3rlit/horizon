@@ -1,3 +1,4 @@
+import type { DocumentPart } from '@everlight/rendering'
 import type {
   TextureData,
   Mesh,
@@ -28,6 +29,8 @@ export type Frame = {
   surfaces: Surface[]
   meshes?: Mesh[]
   textures?: TextureData[]
+  materials?: readonly DocumentPart[]
+  scans?: boolean
   lights?: Light[]
   probes?: ReflectionProbe[]
   sun?: Vec3
