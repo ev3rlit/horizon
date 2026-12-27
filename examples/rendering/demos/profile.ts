@@ -1,8 +1,14 @@
-import type { ViewReport } from '@everlight/rendering/host'
+import type { ViewReport, GeometryStats } from '@everlight/rendering/host'
 
 type Costs = Record<string, number>
 type Report = Pick<ViewReport, 'frame' | 'metrics' | 'passes' | 'renderSize' | 'timing'>
-export type Observation = { now: number; cpu: number; wait: number; report: Report }
+export type Observation = {
+  now: number
+  cpu: number
+  wait: number
+  report: Report
+  geometry?: GeometryStats
+}
 export type Sample = {
   frame: number
   ms: number
@@ -16,6 +22,7 @@ export type Sample = {
   cpuPass: Costs
   gpuPass: Costs
   submission?: number
+  geometry?: GeometryStats
 }
 
 const valid = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0
@@ -35,7 +42,7 @@ export function timeline() {
     generation = undefined
     size = [0, 0]
   }
-  function record({ now, cpu, wait, report }: Observation) {
+  function record({ now, cpu, wait, report, geometry }: Observation) {
     const { timing, frame, metrics, renderSize, passes } = report
     if (!valid(now) || !valid(cpu) || !valid(wait) || frame < 0) return reset()
     if (
@@ -58,6 +65,7 @@ export function timeline() {
     size = renderSize
     open = {
       frame,
+      ...(geometry ? { geometry } : {}),
       ms: 0,
       cpu,
       wait,

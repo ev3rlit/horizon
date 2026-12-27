@@ -23,7 +23,7 @@ for (const demo of studio)
       assert.ok(world.instances.length > 0 && world.instances.length < 600)
     }
   })
-test('D01 page eviction never accepts an earlier completion for the same generation slot', () => {
+test('D02 tile eviction never accepts an earlier completion for the same generation slot', () => {
   const p = residentPages(1, 64, (id) => id)
   p.tick(0, [0], 1)
   p.tick(0.01, [1], 1)
@@ -33,36 +33,19 @@ test('D01 page eviction never accepts an earlier completion for the same generat
   assert.equal(p.tick(0.11, [0], 1).read, 64)
   assert.equal(p.get(0), 0)
 })
-test('D01 each region has one owner at zero budget, after recovery and on page faults', () => {
+test('D01 controls select the real scan policy, leaving the procedural columns on engine LOD', () => {
   const show = crags.create()
-  for (const [i, action] of [
-    undefined,
-    '슬롯 비우기·복원',
-    '슬롯 비우기·복원',
-    '누락·복구',
-    '누락·복구',
-  ].entries()) {
-    show(at(action, i))
-    const frame = show(at(undefined, i + 0.3))
-    const cells = frame.instances.filter((o) => o.id.startsWith('cliff'))
-    assert.equal(new Set(cells.map((c) => c.id)).size, cells.length)
-    assert.ok(cells.length > 70)
-    if (i === 1) assert.ok(cells.every((c) => c.mesh === 'low'))
-    if (i === 3) assert.ok(cells.filter((c) => c.mesh === 'ridgePage0').length <= 35)
-    const full = frame.meshes!.find((m) => m.id === 'ridge')!
-    assert.deepEqual(
-      frame.meshes!.filter((m) => m.id.startsWith('ridgePage')).flatMap((m) => [...m.indices]),
-      [...full.indices],
-    )
-    const sites = new Set(cells.map((c) => c.id.split('p')[0]))
-    for (const site of sites) {
-      const part = cells.filter((c) => c.id.split('p')[0] === site)
-      assert.deepEqual(
-        part.map((c) => c.mesh),
-        part.length === 1 ? ['low'] : ['ridgePage0', 'ridgePage1'],
-      )
-    }
-  }
+  const frame = show(at())
+  assert.equal(frame.detail?.mode, 'adaptive')
+  const columns = frame.instances.filter((i) => i.id.startsWith('cliff'))
+  assert.ok(columns.length > 70 && columns.every((i) => i.mesh === 'columnLod'))
+  assert.ok(frame.meshes!.find((m) => m.id === 'columnLod')?.levels?.length)
+  assert.equal(show(at('표시 전환')).detail?.mode, 'full')
+  assert.equal(show(at('표시 전환')).detail?.mode, 'roots')
+  assert.equal(show(at('슬롯 비우기·복원')).detail?.empty, true)
+  assert.equal(show(at('슬롯 비우기·복원')).detail?.empty, false)
+  assert.equal(show(at('누락·복구')).detail?.damaged, true)
+  assert.equal(show(at('경계 색')).detail?.inspect, true)
 })
 test('D02 the final texels match the original, including seams, while clearing pages preserves wet cells', () => {
   const show = mural.create()

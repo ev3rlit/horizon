@@ -8,6 +8,8 @@ import type {
   ReflectionProbe,
   Vec3,
   Quaternion,
+  VirtualGeometry,
+  GeometryPolicy,
   RenderScene,
 } from '@everlight/rendering/host'
 export type {
@@ -40,6 +42,8 @@ export type Frame = {
   interaction?: string
   note?: string
   scene?: RenderScene
+  detail?: { mode: 'full' | 'roots' | 'adaptive'; damaged: boolean; inspect: boolean; empty: boolean }
+  geometry?: { stream: VirtualGeometry; policy: GeometryPolicy }
   mode?: {
     ambient?: boolean
     ao?: boolean

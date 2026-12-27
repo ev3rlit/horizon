@@ -36,10 +36,20 @@ export function player(
     debug = id
   }
   async function frame(value: Frame, time: number, delta: number) {
-    const next = publish(value)
+    const base = publish(value)
     const two = !!value.secondary
-    const cameras = [next.camera, ...(value.secondary ? [camera(value.secondary)] : [])]
+    const cameras = [base.camera, ...(value.secondary ? [camera(value.secondary)] : [])]
     const scale = value.scale ?? ([1, 1] as const)
+    const dimension = (n: number) => Math.max(1, Math.ceil((n * scale[0]) / scale[1]))
+    const resolved = value.geometry?.stream.resolve(
+      base.world,
+      cameras.map((camera) => ({
+        camera,
+        size: [dimension(size[0] / cameras.length), dimension(size[1])],
+      })),
+      value.geometry.policy,
+    )
+    const next = resolved ? { ...base, world: resolved.world } : base
     const rebuild = last?.document !== next.document || views.length !== cameras.length
     if (rebuild) {
       close()
@@ -120,6 +130,7 @@ export function player(
     const report = views[0].inspect()
     return {
       report,
+      geometry: resolved?.stats,
       rebuild,
       debug,
       views: views[0].plan.views.map((v) => v.id),

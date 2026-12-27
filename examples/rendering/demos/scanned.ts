@@ -71,7 +71,20 @@ export const hasScans = (id: number) => !!recipes[id]
 /** Load only maps referenced by the scene. No requests to external sites during play. */
 async function loadMap(name: Kind, slot: string): Promise<TextureData> {
   const filename = name + '_' + slot + '_1k'
-  const response = await fetch(new URL(`./scans/${filename}.jpg`, import.meta.url))
+  return loadImage(
+    new URL(`./scans/${filename}.jpg`, import.meta.url),
+    filename,
+    slot === 'diff' ? 'color' : 'data',
+  )
+}
+
+export async function loadImage(
+  url: URL,
+  filename: string,
+  encoding: TextureData['encoding'],
+  signal?: AbortSignal,
+): Promise<TextureData> {
+  const response = await fetch(url, { signal })
   if (!response.ok) throw Error(filename + ' ' + response.status)
   const image = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none' })
   try {
@@ -82,7 +95,7 @@ async function loadMap(name: Kind, slot: string): Promise<TextureData> {
     const ctx = canvas.getContext('2d')!
     ctx.drawImage(image, 0, 0)
     const pixels = new Uint8Array(ctx.getImageData(0, 0, width, height).data.buffer)
-    return { id: filename, width, height, pixels, encoding: slot === 'diff' ? 'color' : 'data' }
+    return { id: filename, width, height, pixels, encoding }
   } finally {
     image.close()
   }

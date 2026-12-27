@@ -1,37 +1,57 @@
-import { loadGltf } from '@everlight/rendering/host'
+import { createVirtualGeometry, openGeometrySource, type VirtualMesh } from '@everlight/rendering/host'
 import { rng, obj, rot } from '../kit'
-import type { Frame, Instance, Vec3 } from '../spec'
-async function rock(id: string) {
-  const read = async (url: URL) => {
-    const r = await fetch(url)
-    if (!r.ok) throw Error('Could not load ' + url)
-    return new Uint8Array(await r.arrayBuffer())
-  }
-  const source = await read(new URL(`./${id}.gltf`, import.meta.url))
-  return loadGltf(source, {
-    prefix: id,
-    load: (uri) => {
-      const file = uri
-        .split('/')
-        .pop()!
-        .replace(/\.jpg$/, '')
-      if (file.endsWith('.bin')) return read(new URL(`./${id}.bin`, import.meta.url))
-      return read(new URL(`./${file}.jpg`, import.meta.url))
-    },
-  })
+import { loadImage } from '../scanned'
+import { readPage } from './transport'
+import type { Frame, Instance, Vec3, Surface, TextureData } from '../spec'
+
+type Manifest = {
+  meshes: VirtualMesh[]
+  props: Pick<Instance, 'mesh' | 'surface'>[]
+  surfaces: Surface[]
+  textures: (Pick<TextureData, 'id' | 'encoding'> & { file: string })[]
 }
-export async function outcrop() {
-  const [face, set] = await Promise.all([rock('rock_face_02'), rock('rock_moss_set_02')])
-  const meshes = [...face.meshes, ...set.meshes]
-  const surfaces = [...face.surfaces, ...set.surfaces].map((s) => ({
-    ...s,
-    baseColor: [0.47, 0.54, 0.62, 1] as const,
-  }))
-  const textures = [...face.textures, ...set.textures]
+
+export async function outcrop(signal: AbortSignal) {
+  const response = await fetch(new URL('./pages/manifest.json', import.meta.url), { signal })
+  if (!response.ok) throw Error('Rock manifest ' + response.status)
+  const archive: Manifest = await response.json()
+  const { meshes, props } = archive
+  let damaged = false
+  const missing = meshes[0].pages.find((p) => p.id === meshes[0].root)!.children[0]
+  const [source, textures] = await Promise.all([
+    openGeometrySource(
+      meshes,
+      async (page, signal) => {
+        if (damaged && page.id === missing) throw Error('Controlled missing rock page')
+        const name = page.id.replaceAll('/', '_')
+        const r = await fetch(new URL(`./pages/${name}.bin`, import.meta.url), { signal })
+        return readPage(r, page.bytes)
+      },
+      signal,
+    ),
+    Promise.all(
+      archive.textures.map(({ id, encoding, file }) => {
+        const name = file.replace(/\.jpg$/, '')
+        return loadImage(new URL(`./${name}.jpg`, import.meta.url), id, encoding, signal)
+      }),
+    ),
+  ])
+  signal.throwIfAborted()
+  const pages = meshes.flatMap((m) => m.pages)
+  const bytes = pages.reduce((sum, p) => sum + p.bytes, 0)
+  const stream = createVirtualGeometry(source, { bytes, concurrency: 4 })
+  signal.addEventListener('abort', () => stream.dispose(), { once: true })
+  const colors = new Map(
+    pages.map((p) => [
+      p.id,
+      !p.children.length ? 'straw' : meshes.some((m) => m.root === p.id) ? 'copper' : 'gilt',
+    ]),
+  )
+  const surfaces = archive.surfaces.map((s) => ({ ...s, baseColor: [0.47, 0.54, 0.62, 1] as const }))
   const decor: Instance[] = [obj('lower', 'box', 'salt', [0, -0.38, 9], [14, 0.71, 7])]
   const dice = rng(34)
   function place(which: number, position: Vec3, scale: Vec3, yaw: number, pitch = 0, roll = 0) {
-    const prop = which < 0 ? face.instances[0] : set.instances[which % set.instances.length]
+    const prop = props[which < 0 ? 0 : 1 + (which % (props.length - 1))]
     decor.push(
       obj('scan' + decor.length, prop.mesh, prop.surface, position, scale, rot(yaw, pitch, roll)),
     )
@@ -83,16 +103,33 @@ export async function outcrop() {
       )
     }
   }
-  return (frame: Frame): Frame => ({
-    ...frame,
-    instances: [...frame.instances, ...decor],
-    surfaces: [
-      ...frame.surfaces.map((s) =>
-        s.id === 'salt' ? { ...s, baseColor: [0.051, 0.054, 0.054, 1] as const } : s,
-      ),
-      ...surfaces,
-    ],
-    textures: [...(frame.textures ?? []), ...textures],
-    meshes: [...(frame.meshes ?? []), ...meshes],
-  })
+  let empty = false
+  return (frame: Frame): Frame => {
+    const detail = frame.detail!
+    if (detail.damaged !== damaged || (detail.empty && !empty)) stream.clear()
+    damaged = detail.damaged
+    empty = detail.empty
+    const full = detail.mode === 'full' && !empty
+    const pixels = full ? 0 : empty || detail.mode === 'roots' ? Infinity : 5
+    return {
+      ...frame,
+      geometry: {
+        stream,
+        policy: {
+          pixels,
+          bytes: full ? bytes : Math.min(bytes, 2.75 * 1024 ** 2),
+          surfaces: detail.inspect ? colors : undefined,
+        },
+      },
+      instances: [...frame.instances, ...decor],
+      surfaces: [
+        ...frame.surfaces.map((s) =>
+          s.id === 'salt' ? { ...s, baseColor: [0.051, 0.054, 0.054, 1] as const } : s,
+        ),
+        ...surfaces,
+      ],
+      textures: [...(frame.textures ?? []), ...textures],
+      meshes: [...(frame.meshes ?? []), ...source.roots],
+    }
+  }
 }

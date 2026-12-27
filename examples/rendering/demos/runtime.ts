@@ -33,7 +33,9 @@ export async function renderDemo(demo: Demo, options: Options) {
   const backend = api.value
   const [shade, landscape] = await Promise.all([
     loadScans(demo.id, scans),
-    demo.id === 1 && scans ? import('./outcrop').then((m) => m.outcrop()) : Promise.resolve(undefined),
+    demo.id === 1 && scans
+      ? import('./outcrop').then((m) => m.outcrop(signal))
+      : Promise.resolve(undefined),
   ])
   if (signal.aborted) return
   if (sunset) actions.unshift(demo.actions[8])
@@ -184,6 +186,7 @@ export async function renderDemo(demo: Demo, options: Options) {
     previous = pressed
   }
   const pendingFrames: Promise<void>[] = []
+  let loading = false
   let stopped = false
   const play = async (now: number) => {
     const start = performance.now()
@@ -221,6 +224,7 @@ export async function renderDemo(demo: Demo, options: Options) {
     }
     if (
       paused &&
+      !loading &&
       !redraw &&
       !input.changed &&
       !pointers.length &&
@@ -248,6 +252,7 @@ export async function renderDemo(demo: Demo, options: Options) {
       display = undefined
     }
     const { report, ...result } = await stage.frame(value, clock, tick.dt)
+    loading = !!result.geometry?.pending
     if (result.rebuild) profiler.reset()
     if (signal.aborted) return
     const available = playback ? undefined : value.interaction
@@ -288,6 +293,7 @@ export async function renderDemo(demo: Demo, options: Options) {
           target: value.target,
           fov: value.scene?.camera.fov ?? value.fov ?? 0.83,
           metrics: value.metrics,
+          geometry: result.geometry,
           plan: result.plan,
           render: result.size,
         })
@@ -354,7 +360,7 @@ export async function renderDemo(demo: Demo, options: Options) {
       wait = performance.now() - submitted
     }
     if (profiler.active && !paused && !signal.aborted)
-      profiler.record({ now, cpu: submitted - start, wait, report })
+      profiler.record({ now, cpu: submitted - start, wait, report, geometry: result.geometry })
   }
 
   let raf = 0,

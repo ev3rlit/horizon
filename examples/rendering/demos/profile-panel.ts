@@ -40,6 +40,10 @@ export function createPanel() {
     else cell.append(name, field(id, 'b'))
     grid.append(cell)
   }
+  const detail = document.createElement('div')
+  detail.id = 'profile-geometry'
+  detail.hidden = true
+  grid.after(detail)
   const costs = q('#profile-costs')
   for (let i = 0; i < 3; i++) {
     const row = document.createElement('div')
@@ -62,6 +66,7 @@ export function createPanel() {
     timelineData.reset()
     lastUpdate = -Infinity
     panel.dataset.samples = '0'
+    detail.hidden = true
     for (const key of fields.keys()) set(key, '—')
     chart.setAttribute('d', '')
     q('#profile-scope').textContent =
@@ -103,6 +108,12 @@ export function createPanel() {
         : number.format(last.triangles) + (last.uncounted ? '+' : ''),
     )
     set('passes', String(last.passes))
+    const g = last.geometry
+    detail.hidden = !g
+    if (g) {
+      const ratio = Math.round((100 * g.selectedTriangles) / g.sourceTriangles)
+      detail.textContent = `VG  ${g.resident}/${g.total} · ${(g.residentBytes / 1048576).toFixed(2)} MiB · 원본의 ${ratio}% · 대기 ${g.pending}`
+    }
     // 60 Hz guide at 16.67 ms. Only the plotted height is clipped.
     chart.setAttribute(
       'd',

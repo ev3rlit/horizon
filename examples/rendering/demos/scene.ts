@@ -28,6 +28,7 @@ export function settings(frame: Frame) {
     probes: !!frame.probes?.length,
     textured: !!frame.textures?.length,
     scans: !!frame.scans,
+    virtual: !!frame.geometry,
     materials: frame.materials,
     local: !!frame.lights?.length,
   }
@@ -39,7 +40,7 @@ export function compose(frame: Frame) {
     f.frame(),
     f.environmentSlots(),
     f.surfaces(),
-    f.geometry({ occlusion: false }),
+    f.geometry({ occlusion: m.virtual }),
     f.standardMaterial(),
     f.standardMaterial('glow', { emissive: true }),
     f.lightingSlots(),
@@ -78,7 +79,10 @@ export function compose(frame: Frame) {
     parts.push(
       render.define(
         'daylight',
-        f.skyLighting({ shadowParts: 4 }),
+        f.skyLighting({
+          shadowParts: 4,
+          ...(m.virtual ? { weatherHz: 4, shadowHz: 4, domeHz: 2, aerialPrefixes: true } : {}),
+        }),
         render.override(f.groundFog({ extinction: 0.001, depth: 4 })),
       ),
     )
