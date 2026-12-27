@@ -1,6 +1,6 @@
 # 모델링 v3 통합 설계 · 곡면에서 편집과 표시까지
 
-[01 분석](analysis-v3.ko.md) · [제안서](proposal-v3.ko.md) · [차량과 촬영표](reference-v3.ko.md) · [새 원본 표본](verification/v3/design/joint.source.json) · [독립 정답](verification/v3/design/joint.test.mts)
+[01 분석](analysis-v3.ko.md) · [제안서](proposal-v3.ko.md) · [차량과 촬영표](reference-v3.ko.md) · [조립·재질·배포](appearance-v3.ko.md) · [새 원본 표본](verification/v3/design/joint.source.json) · [독립 정답](verification/v3/design/joint.test.mts)
 
 **02 Max · 2026-12-27.** 이 문서는 `ebee07f1`에서 시작한 v3 기술 결정이다. 기존 [P0~P4 통합 경로](architecture.ko.md)를 유지한다. 아래 `workshop@4`와 새 호출은 03이 구현할 계약이다. 02에서 돌린 코드는 도면과 정답을 검사한다.
 
