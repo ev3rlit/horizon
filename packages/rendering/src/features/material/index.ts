@@ -19,6 +19,7 @@ export {
 export { color, layer, mapping, shading, slope, surface, texture } from './surface'
 export type { Layer, Shading, SurfaceProperties } from './surface'
 export { point } from './point'
+export { partitionSurface } from './node'
 export type * from './node'
 
 /** Declares what a material is: the slots that materials fill, the types they share, the

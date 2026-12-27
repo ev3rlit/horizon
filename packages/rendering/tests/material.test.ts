@@ -18,7 +18,7 @@ import {
   type Surface,
 } from '../src/features/material'
 import { monotone } from '../src/features/material/field'
-import { print, steps } from '../src/features/material/node'
+import { partitionSurface, print, steps } from '../src/features/material/node'
 import { run, setup } from './host-kit'
 import scene from './gpu/material-surfaces.scene'
 
@@ -172,4 +172,21 @@ test('every operator becomes a valid shader, in both languages', async () => {
     assert.ok(drawn.length > 3)
     renderer.dispose()
   }
+})
+
+test('integer lattice preparation preserves corner values including wrapped coordinates', () => {
+  for (const base of [-2147483648, -1025, 0, 2147483647])
+    for (const offset of [-1, 0, 1])
+      for (const seed of [0, 1, 0xffffffff]) {
+        const affine = (x: number) =>
+          (Math.imul(x + Math.imul(seed, 0x9e3779b9), 1664525) + 1013904223) >>> 0
+        assert.equal((affine(base) + Math.imul(offset, 1664525)) >>> 0, affine(base + offset))
+      }
+  const n = () => field.fbm({ size: 2, octaves: 6, seed: 72 })
+  const graph = surface.of({ relief: n(), depth: 0.1, roughness: n() })
+  const plan = partitionSurface(graph)
+  assert.equal(plan.order.length, plan.perSample.length + plan.lattice.length)
+  assert.ok(plan.lattice.length > 0)
+  assert.ok(plan.common.length > 0)
+  assert.equal(count(code(graph), 'noise_fractal('), 1)
 })

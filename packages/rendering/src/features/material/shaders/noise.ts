@@ -22,8 +22,13 @@ export const noiseModule: Module = module('field.noise', {
   uses: ['field.values', 'field.points'],
   code: wgsl`
       /** pcg3d, Jarzynski and Olano 2020. */
-      fn noise_hash(p: vec3u) -> vec3u {
-        var v = p * 1664525u + 1013904223u;
+      fn noise_lattice(cell: vec3i, seed: u32) -> vec3u {
+        let p = bitcast<vec3u>(cell) + seed * vec3u(0x9e3779b9u, 0x7f4a7c15u, 0x94d049bbu);
+        return p * 1664525u + 1013904223u;
+      }
+      // The affine prefix distributes over lattice offsets modulo 2^32.
+      fn noise_corner(start: vec3u, c: vec3i) -> vec3f {
+        var v = start + bitcast<vec3u>(c) * 1664525u;
         v.x += v.y * v.z;
         v.y += v.z * v.x;
         v.z += v.x * v.y;
@@ -31,12 +36,11 @@ export const noiseModule: Module = module('field.noise', {
         v.x += v.y * v.z;
         v.y += v.z * v.x;
         v.z += v.x * v.y;
-        return v;
+        return vec3f(v >> vec3u(8u)) / 16777216.0;
       }
       /** Three random numbers in [0, 1) that belong to a lattice point. */
       fn noise_random(cell: vec3i, seed: u32) -> vec3f {
-        let h = noise_hash(bitcast<vec3u>(cell) + seed * vec3u(0x9e3779b9u, 0x7f4a7c15u, 0x94d049bbu));
-        return vec3f(h >> vec3u(8u)) / 16777216.0;
+        return noise_corner(noise_lattice(cell, seed),vec3i(0));
       }
 
       /** The functions below give the gradient in xyz and the value in w. p lies in the lattice
@@ -48,11 +52,12 @@ export const noiseModule: Module = module('field.noise', {
         let s = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
         let d = 30.0 * f * f * (f * (f - 2.0) + 1.0);
         var sum = vec4f(0.0);
+        let start = noise_lattice(i,seed);
         for (var k = 0; k < 8; k++) {
           let c = vec3i(k & 1, (k >> 1) & 1, k >> 2);
           let on = vec3f(c);
           let w = mix(1.0 - s, s, on);
-          let r = noise_random(i + c, seed).x * 2.0 - 1.0;
+          let r = noise_corner(start,c).x * 2.0 - 1.0;
           let sign = on * 2.0 - 1.0;
           sum += r * vec4f(
             sign.x * d.x * w.y * w.z, w.x * sign.y * d.y * w.z, w.x * w.y * sign.z * d.z,
@@ -68,11 +73,12 @@ export const noiseModule: Module = module('field.noise', {
         let s = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
         let d = 30.0 * f * f * (f * (f - 2.0) + 1.0);
         var sum = vec4f(0.0);
+        let start = noise_lattice(i,seed);
         for (var k = 0; k < 8; k++) {
           let c = vec3i(k & 1, (k >> 1) & 1, k >> 2);
           let on = vec3f(c);
           let w = mix(1.0 - s, s, on);
-          let g = noise_random(i + c, seed) * 2.0 - 1.0;
+          let g = noise_corner(start,c) * 2.0 - 1.0;
           let r = dot(g, f - on);
           let sign = on * 2.0 - 1.0;
           let all = w.x * w.y * w.z;
@@ -83,9 +89,9 @@ export const noiseModule: Module = module('field.noise', {
         }
         return sum * ${statistics.scale.gradient.toFixed(5)};
       }
-      fn noise_simplex_corner(cell: vec3i, x: vec3f, seed: u32) -> vec4f {
+      fn noise_simplex_corner(start: vec3u, offset: vec3i, x: vec3f) -> vec4f {
         let t = max(0.5 - dot(x, x), 0.0);
-        let g = noise_random(cell, seed) * 2.0 - 1.0;
+        let g = noise_corner(start, offset) * 2.0 - 1.0;
         let r = dot(g, x);
         let t2 = t * t;
         return vec4f(g * (t2 * t2) - x * (8.0 * t2 * t * r), t2 * t2 * r);
@@ -101,10 +107,11 @@ export const noiseModule: Module = module('field.noise', {
         let l = 1.0 - g;
         let one = min(g, l.zxy);
         let two = max(g, l.zxy);
-        return (noise_simplex_corner(i, a, seed)
-          + noise_simplex_corner(i + vec3i(one), a - one + 1.0 / 6.0, seed)
-          + noise_simplex_corner(i + vec3i(two), a - two + 1.0 / 3.0, seed)
-          + noise_simplex_corner(i + vec3i(1), a - 0.5, seed)) * ${statistics.scale.simplex.toFixed(5)};
+        let start = noise_lattice(i, seed);
+        return (noise_simplex_corner(start, vec3i(0), a)
+          + noise_simplex_corner(start, vec3i(one), a - one + 1.0 / 6.0)
+          + noise_simplex_corner(start, vec3i(two), a - two + 1.0 / 3.0)
+          + noise_simplex_corner(start, vec3i(1), a - 0.5)) * ${statistics.scale.simplex.toFixed(5)};
       }
 
       /** How much of a pattern with this spacing a pixel of this width still shows. */
@@ -194,13 +201,14 @@ export const noiseModule: Module = module('field.noise', {
           let base = floor(p);
           let f = p - base;
           let cell = at.cell * vec3i(steps) + vec3i(base);
+          let start = noise_lattice(cell,seed + at.seed);
           for (var n = 0; n < 27; n++) {
             // The middle comes first, so that most of the others are too far to matter.
             let m = (n + 13) % 27;
             let c = vec3i(m % 3, (m / 3) % 3, m / 9) - 1;
             let gap = max(max(vec3f(c) - f, f - vec3f(c) - 1.0), vec3f(0.0));
             if (dot(gap, gap) > next.w * next.w) { continue; }
-            let r = noise_random(cell + c, seed + at.seed);
+            let r = noise_corner(start,c);
             let away = f - vec3f(c) - 0.5 - (r - 0.5) * jitter;
             let d = max(length(away), 1e-5);
             let found = vec4f(away, d);
