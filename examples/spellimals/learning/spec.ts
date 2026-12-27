@@ -7,7 +7,18 @@ import { space, weights } from './task'
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
 const spaceText = JSON.stringify(space)
 const space_sha256 = sha(spaceText)
-const files = ['battle', 'cards', 'gas', 'grimoire', 'journey', 'spell']
+const files = [
+  'battle',
+  'cards',
+  'flight',
+  'gas',
+  'grimoire',
+  'journey',
+  'rites',
+  'spell',
+  'learning/draft',
+  'learning/task',
+]
 const game_sha256 = sha(
   JSON.stringify(
     files.map((name) => [

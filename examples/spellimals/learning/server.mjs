@@ -1,3 +1,4 @@
+import { manifest } from './spec.ts'
 import { appendFileSync, closeSync, openSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { parseArgs } from 'node:util'
@@ -86,7 +87,7 @@ if (import.meta.main) {
     records: values.records,
   })
   const { address, spectator } = server
-  console.log(JSON.stringify({ address, spectator }))
+  console.log(JSON.stringify({ address, spectator, specSha256: manifest().spec_sha256 }))
   for (const signal of ['SIGINT', 'SIGTERM'])
     process.once(signal, async () => {
       await server.close()
