@@ -99,8 +99,8 @@ export type ModelComparison =
       actual: unknown
     }
 
-function geometry(solid: Solid): ModelFact[] {
-  validateSolid(solid)
+function geometry(solid: Solid, usage: 'surface' | 'solid' = 'solid'): ModelFact[] {
+  validateSolid(solid, usage)
   const { vertices, faces } = solid
   return [
     { path: ['vertexKeys'], unit: 'exact', value: vertices.map((_, i) => vertexKey(solid, i)) },
@@ -111,11 +111,25 @@ function geometry(solid: Solid): ModelFact[] {
         unit: 'exact',
         value: [face.key, face.vertices, face.parents ?? [], face.role ?? null, face.material ?? null],
       },
+      ...(face.cornerNormals
+        ? [
+            {
+              path: ['faces', i, 'cornerNormals'],
+              unit: 'normalized' as const,
+              value: face.cornerNormals.flat(),
+            },
+          ]
+        : []),
+      ...(face.chart
+        ? [{ path: ['faces', i, 'chart'], unit: 'exact' as const, value: face.chart }]
+        : []),
       { path: ['faces', i, 'uv'], unit: 'normalized', value: face.uv.flat() },
       { path: ['faces', i, 'normal'], unit: 'normalized', value: faceNormal(solid, face) },
       { path: ['faces', i, 'area'], unit: 'm2', value: [faceArea(solid, face)] },
     ]),
-    { path: ['volume'], unit: 'm3', value: [solidVolume(solid)] },
+    usage === 'surface'
+      ? { path: ['volume'], unit: 'exact', value: null }
+      : { path: ['volume'], unit: 'm3', value: [solidVolume(solid)] },
   ]
 }
 
@@ -164,7 +178,7 @@ export function observeModel(
         let shape = indices.get(solid)
         if (shape === undefined) {
           shape = shapes.length
-          const data = geometry(solid)
+          const data = geometry(solid, part.deformation?.usage)
           checkFacts(data)
           shapes.push(data)
           indices.set(solid, shape)

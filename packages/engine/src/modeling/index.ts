@@ -24,6 +24,7 @@ export {
   workshop,
   workshopV2,
   workshopV3,
+  workshopV4,
   type ModelSource,
   type ModelDefinitions,
   type ModelingPlan,
@@ -54,3 +55,13 @@ export * from './deform.js'
 export * from './request.js'
 export * from './publication.js'
 export * from './repick.js'
+export {
+  surfaceNetworkSchema,
+  surfaceOffsetSchema,
+  type SurfaceNetwork,
+  type SurfaceOffset,
+  type SurfacePatch,
+  type SurfaceSeam,
+  type SurfaceSide,
+} from './surface-layout.js'
+export { surfaceNetworkSolid, offsetSurface } from './surface-network.js'

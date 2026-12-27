@@ -1,3 +1,5 @@
+import { applySurfaceOffset, buildSurface } from './surface-network.js'
+import type { SurfaceNetwork } from './surface-layout.js'
 import { modelDependencies } from './dependencies.js'
 import * as volume from './volume.js'
 import * as deform from './deform.js'
@@ -66,12 +68,17 @@ function pinnedFaces(owner: SolidPart, keys: readonly ElementKey[]) {
 
 /** Evaluate a pinned plan with independent Operation sessions. Box placements share their
  * local topology and build it only when queried or materialized. */
-export function evaluateModel(plan: ModelingPlan, assets?: deform.ModelAssets): Result<EvaluatedModel> {
-  return runModel(plan, assets)
+export function evaluateModel(
+  plan: ModelingPlan,
+  assets?: deform.ModelAssets,
+  options?: { preview?: boolean },
+): Result<EvaluatedModel> {
+  return runModel(plan, assets, undefined, undefined, options?.preview)
 }
 
 type SavedCall = {
   step: ModelStep
+  network?: SurfaceNetwork
   part?: SolidPart
   group?: readonly SolidPart[]
   model?: ModelPlan
@@ -123,10 +130,12 @@ function runModel(
   assets?: deform.ModelAssets,
   pass?: Pass,
   previous?: Pass,
+  preview = false,
 ): Result<EvaluatedModel> {
   return attempt(
     () => {
       const parts = new Map<string, SolidPart>()
+      const networks = new Map<string, SurfaceNetwork>()
       const groups = new Map<string, readonly SolidPart[]>()
       const roots = new Set(plan.source.outputs)
       let remaining = plan.maxInstances ?? Infinity
@@ -183,6 +192,7 @@ function runModel(
           pass.trace.push({ call: id, use: step.use, reads, action: reusable ? 'reuse' : 'evaluate' })
           if (old && reusable) {
             reused.add(id)
+            if (old.network) networks.set(id, old.network)
             if (old.model) models.set(id, old.model)
             if (old.value !== undefined) values.set(id, old.value)
             // Publish new owners even for an unchanged shape. Keep the original lazy getter.
@@ -204,6 +214,26 @@ function runModel(
         }
         located(path, () => {
           switch (step.use) {
+            case 'surface.network@1':
+            case 'surface.offset@1': {
+              const network =
+                step.use === 'surface.network@1'
+                  ? step.options
+                  : applySurfaceOffset(networks.get(step.options.input)!, step.options)
+              const solid = buildSurface(network, preview)
+              networks.set(id, network)
+              parts.set(
+                id,
+                freeze({
+                  id,
+                  solid,
+                  matrix: placed({}),
+                  color: '#ffffff',
+                  deformation: { usage: 'surface' as const },
+                }),
+              )
+              return
+            }
             case 'distance.sphere@1':
               fields.set(id, volume.distanceSphere(step.options))
               return
@@ -387,6 +417,7 @@ function runModel(
         })
         pass?.calls.set(id, {
           step,
+          network: networks.get(id),
           part: parts.get(id),
           group: groups.get(id),
           model: models.get(id),

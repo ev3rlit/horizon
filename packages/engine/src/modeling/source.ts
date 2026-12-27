@@ -18,6 +18,13 @@ import {
   type SourcePath,
 } from '../result.js'
 import type { ElementKey } from './solid.js'
+import {
+  surfaceNetworkSchema,
+  surfaceOffsetSchema,
+  surfaceLayout,
+  validateOffset,
+  type SurfaceNetwork,
+} from './surface-layout.js'
 
 const versioned = z.string().regex(/^[A-Za-z][\w.-]*@[1-9]\d*$/)
 const options = z.strictObject({ id }).catchall(z.json())
@@ -149,17 +156,22 @@ const primitives = {
     driver: z.strictObject({ id, unit: z.literal('m/s'), clock: z.literal('tick') }),
   }),
 }
-function vocabulary(version?: 2 | 3) {
-  return version === 3 ? primitives : version === 2 ? repeated : standard
+const surfaces = {
+  ...primitives,
+  'surface.network@1': surfaceNetworkSchema,
+  'surface.offset@1': surfaceOffsetSchema,
 }
-type Steps = typeof primitives
+function vocabulary(version?: 2 | 3 | 4) {
+  return version === 4 ? surfaces : version === 3 ? primitives : version === 2 ? repeated : standard
+}
+type Steps = typeof surfaces
 export type ModelStep = { [K in keyof Steps]: { use: K; options: z.infer<Steps[K]> } }[keyof Steps]
 type Recipe = FeatureSource & { declaration: z.ZodType }
 type Recorder = Parameters<ReturnType<typeof library>['expand']>[1]
 export type ModelDefinitions = Readonly<{
   name: string
   contentId: string
-  version?: 2 | 3
+  version?: 2 | 3 | 4
   maxInstances?: number
   search: (text?: string) => readonly { use: string; input: object }[]
   catalog: () => object
@@ -173,7 +185,7 @@ export function modelDefinitions(
   name: string,
   contentId: string,
   recipes: Record<string, Recipe> = {},
-  options?: { version: 2 | 3; maxInstances?: number },
+  options?: { version: 2 | 3 | 4; maxInstances?: number },
 ): ModelDefinitions {
   versioned.parse(name)
   z.string().min(1).parse(contentId)
@@ -211,6 +223,9 @@ export const workshopV2 = modelDefinitions('workshop@2', 'everlight.modeling/2',
 /** Enable signed fields, volume extraction and binding to approved shape and rig assets. */
 export const workshopV3 = modelDefinitions('workshop@3', 'everlight.modeling/3', {}, { version: 3 })
 
+/** Opt in to shared parametric patches and composable control-point offsets. */
+export const workshopV4 = modelDefinitions('workshop@4', 'everlight.modeling/4', {}, { version: 4 })
+
 export function fail(code: string, path: SourcePath, context: ErrorContext = {}): never {
   throw new EngineFault(issue('model.' + code, { kind: 'rejection', phase: 'compile', path, context }))
 }
@@ -231,7 +246,7 @@ type LinkedCall = Readonly<{ step: ModelStep; path: SourcePath; calculation?: Pl
 export type ModelingPlan = Readonly<{
   source: ModelSource
   contentId: string
-  definitionVersion?: 2 | 3
+  definitionVersion?: 2 | 3 | 4
   maxInstances?: number
   calls: readonly LinkedCall[]
   revision: number
@@ -273,7 +288,7 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     const use = item.use as keyof Steps
     const step = located(
       base(i),
-      () => ({ use, options: primitives[use].parse(item.options) }) as ModelStep,
+      () => ({ use, options: surfaces[use].parse(item.options) }) as ModelStep,
     )
     if (step.options.id === parent) publicIds.add(parent)
     else {
@@ -328,6 +343,9 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
   const visiting = new Set<string>(),
     seen = new Set<string>()
   const bound = new Set<string>()
+  const networks = new Map<string, { network: SurfaceNetwork; triangles: number }>()
+  const derivedSurfaces = new Set<string>()
+  let triangleBudget = 1048576
   function distance(name: string, path: SourcePath) {
     const producer = visit(name, path)
     if (producer.use !== 'distance.sphere@1' && producer.use !== 'distance.combine@1')
@@ -343,7 +361,22 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     const { step, path: p } = call
     if (seen.has(name)) return step
     visiting.add(name)
-    if (step.use === 'distance.combine@1') {
+    if (step.use === 'surface.network@1' || step.use === 'surface.offset@1') {
+      const entry =
+        step.use === 'surface.network@1'
+          ? { network: step.options, triangles: located(p, () => surfaceLayout(step.options)).triangles }
+          : (() => {
+              const { input } = step.options
+              visit(input, [...p, 'input'])
+              const entry = networks.get(input) ?? fail('output', [...p, 'input'])
+              located(p, () => validateOffset(entry.network, step.options))
+              return entry
+            })()
+      triangleBudget -= entry.triangles
+      if (triangleBudget < 0) fail('limit', p)
+      networks.set(name, entry)
+      derivedSurfaces.add(name)
+    } else if (step.use === 'distance.combine@1') {
       distance(step.options.left, [...p, 'left'])
       distance(step.options.right, [...p, 'right'])
     } else if (step.use === 'volume.sample@1') distance(step.options.input, [...p, 'input'])
@@ -352,6 +385,19 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
         fail('output', [...p, 'input'])
     } else if ('input' in step.options) {
       part(step.options.input, [...p, 'input'], step.use === 'part.instances@1')
+      if (derivedSurfaces.has(step.options.input)) {
+        if (
+          ![
+            'part.place@1',
+            'part.instances@1',
+            'faces.facing@1',
+            'part.attribute@1',
+            'faces.attribute@1',
+          ].includes(step.use)
+        )
+          fail('surfaceInput', [...p, 'input'])
+        derivedSurfaces.add(name)
+      }
       if (bound.has(step.options.input)) {
         if (!['part.place@1', 'part.instances@1', 'faces.facing@1'].includes(step.use))
           fail('boundInput', [...p, 'input'])

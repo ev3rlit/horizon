@@ -14,6 +14,7 @@ import {
   workshop,
   workshopV2,
   workshopV3,
+  workshopV4,
   type ModelDefinitions,
   type ModelingPlan,
 } from './source.js'
@@ -22,6 +23,7 @@ import {
  * still fail source linking unless the caller explicitly supplies their definitions. */
 export function modelWorkshop(source: unknown): ModelDefinitions {
   const name = source && typeof source === 'object' && 'library' in source ? source.library : undefined
+  if (name === workshopV4.name) return workshopV4
   return name === workshopV3.name ? workshopV3 : name === workshopV2.name ? workshopV2 : workshop
 }
 
