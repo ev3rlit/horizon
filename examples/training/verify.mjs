@@ -42,45 +42,49 @@ try {
   )
   const file = join(tmp, 'vectors.json')
   await writeFile(file, JSON.stringify({ vectors, actions }))
-  const trace = []
-  const fixture = await serve({
-    workers: 2,
-    capacity: 3,
-    fixture: true,
-    drop: 42,
-    trace: (v) => trace.push(v),
-  })
-  try {
-    const replay = JSON.parse(
-      await run(
-        'examples/training/python/replay.py',
-        fixture.address,
-        '--fixture',
-        '--drop',
-        '--vectors',
-        file,
-      ),
-    )
-    const a = direct(false),
-      b = direct(true)
-    assert.deepEqual(replay, {
-      one: [a.end],
-      three: [a.end, b.end, a.end],
-      reset: b.initial,
-      recovered: true,
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const trace = []
+    const fixture = await serve({
+      workers: 2,
+      capacity: 3,
+      fixture: true,
+      drop: 42,
+      trace: (v) => trace.push(v),
     })
-    const completed = trace.filter((t) => t.request === 42)
-    assert.deepEqual(completed.map((t) => t.slot).sort(), ['A', 'B', 'C'])
-    assert.equal(new Set(completed.map((t) => t.session)).size, 1)
-    assert.equal(fixture.inspect().transitions, 4)
-    if (!wireOnly)
-      console.log(await run('examples/training/python/test_adapters.py', fixture.address, '--fixture'))
-  } finally {
-    await fixture.close()
+    try {
+      const replay = JSON.parse(
+        await run(
+          'examples/training/python/replay.py',
+          fixture.address,
+          '--fixture',
+          '--drop',
+          '--vectors',
+          file,
+        ),
+      )
+      const a = direct(false),
+        b = direct(true)
+      assert.deepEqual(replay, {
+        one: [a.end],
+        three: [a.end, b.end, a.end],
+        reset: b.initial,
+        recovered: true,
+      })
+      const completed = trace.filter((t) => t.request === 42)
+      assert.deepEqual(completed.map((t) => t.slot).sort(), ['A', 'B', 'C'])
+      assert.equal(new Set(completed.map((t) => t.session)).size, 1)
+      assert.equal(fixture.inspect().transitions, 4)
+      if (!wireOnly && attempt === 3)
+        console.log(await run('examples/training/python/test_adapters.py', fixture.address, '--fixture'))
+    } finally {
+      await fixture.close()
+    }
+    const { free, worlds, borrowed, queued, workers, subscriptions } = fixture.inspect()
+    assert.deepEqual([free, worlds, borrowed, queued, workers, subscriptions], [3, 0, 0, 0, 0, 0])
+    console.log(
+      'seed 71, request 42: reconnect, GetResult, serial = gRPC, three transitions, one terminal, B reset, no leaks',
+    )
   }
-  const { free, worlds, borrowed, queued, workers, subscriptions } = fixture.inspect()
-  assert.deepEqual([free, worlds, borrowed, queued, workers, subscriptions], [3, 0, 0, 0, 0, 0])
-  console.log('seed 71, request 42: serial = gRPC, three transitions, one terminal, B reset, no leaks')
   if (!wireOnly) {
     const server = await serve({ capacity: 3, workers: 2 })
     try {

@@ -63,9 +63,15 @@ def replay(endpoint, fixture, drop):
         game.reset(dict.fromkeys(game.slots, 71))
         game.submit({"A": [0, 0], "B": [0, 1], "C": [0, 0]})
         request = game.pending[0]
+        channel = game.wire.channel
         batch = game.receive()
         recovered = game.wire.stats["GetResult"] > 0
         assert batch.request == 42 and (recovered or not drop)
+        assert game.wire.stats["OpenSession"] == game.wire.stats["StepBatch"] == 1
+        assert request.session == batch.session == game.session
+        if recovered:
+            assert channel is not game.wire.channel and game.wire.stats["reconnects"] == 1
+        # Deliberate idempotency probes after recovery. Neither may step twice.
         assert game.stub.StepBatch(request, timeout=TIMEOUT) == batch
         request.rows[1].actions[1] = 0
         try:

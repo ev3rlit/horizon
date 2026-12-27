@@ -47,11 +47,20 @@ class Wire:
         if host != "127.0.0.1" or not port.isdigit() or not 0 < int(port) < 65536:
             raise ValueError("expected 127.0.0.1:PORT")
         self.stats = Counter()
-        self.channel = grpc.insecure_channel(endpoint, options=[
+        self.endpoint = endpoint
+        self.channel = self._connect()
+
+    def _connect(self):
+        return grpc.insecure_channel(self.endpoint, options=[
             ("grpc.enable_retries", 0),
             ("grpc.max_receive_message_length", MAX_BYTES),
             ("grpc.max_send_message_length", MAX_BYTES),
         ])
+
+    def reconnect(self):
+        self.channel.close()
+        self.channel = self._connect()
+        self.stats["reconnects"] += 1
 
     def unary_unary(self, method, request_serializer, response_deserializer, **kwargs):
         name = method.rsplit("/", 1)[-1]
@@ -153,13 +162,18 @@ class Session:
     def _recover(self, request):
         key = pb.Query(session=request.session, request=request.request)
         deadline = time.monotonic() + TIMEOUT
-        while time.monotonic() < deadline:
-            # Missing, expired or lost results propagate. No guessed reward,
-            # no second StepBatch, and no training row for an unknown commit.
-            batch = self.stub.GetResult(key, timeout=TIMEOUT)
+        # Replace only the transport. Reopening a session would invalidate
+        # the request ledger, tokens and any committed terminal observation.
+        self.wire.reconnect()
+        self.stub = EnvironmentStub(self.wire)
+        while (remaining := deadline - time.monotonic()) > 0:
+            # Missing, expired or lost results propagate. Never retry a write.
+            batch = self.stub.GetResult(key, timeout=remaining, wait_for_ready=True)
+            if batch.session != key.session or batch.request != key.request:
+                raise RuntimeError("unrelated recovery result")
             if batch.status != "pending":
                 return batch
-            time.sleep(.01)
+            time.sleep(min(.01, remaining))
         raise TimeoutError("unresolved training batch")
 
     def receive(self):
