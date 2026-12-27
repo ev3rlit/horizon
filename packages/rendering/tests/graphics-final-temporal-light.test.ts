@@ -104,6 +104,7 @@ for (const compute of [true, false]) {
         rejectDivergentHistory: false,
         freshBackground: false,
         limitMovingHighlights: false,
+        thinGeometryOnly: false,
       })
       const off = compile(explicit)
       if (!off.ok) assert.fail(JSON.stringify(off.error))
@@ -118,6 +119,7 @@ for (const compute of [true, false]) {
         [2, 'rejectDivergentHistory'],
         [2, 'freshBackground'],
         [2, 'limitMovingHighlights'],
+        [2, 'thinGeometryOnly'],
       ] as const) {
         const broken = structuredClone(original)
         Object.assign(broken.program.compose[at].options, { [key]: 'false' })
@@ -141,6 +143,7 @@ for (const compute of [true, false]) {
         rejectDivergentHistory: true,
         freshBackground: true,
         limitMovingHighlights: true,
+        thinGeometryOnly: true,
       })
       const result = compileSource(JSON.stringify(selected), calls, device.capabilities)
       if (!result.ok) assert.fail(JSON.stringify(result.error))
@@ -149,6 +152,7 @@ for (const compute of [true, false]) {
       assert.equal(feature.parameters.rejectDivergentHistory.value, true)
       assert.equal(feature.parameters.freshBackground.value, true)
       assert.equal(feature.parameters.limitMovingHighlights.value, true)
+      assert.equal(feature.parameters.thinGeometryOnly.value, true)
       assert.deepEqual(origins.find((o) => o.id === 'cloud.layer')?.path, [
         'program',
         'compose',
