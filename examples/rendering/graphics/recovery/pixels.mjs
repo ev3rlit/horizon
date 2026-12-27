@@ -11,6 +11,15 @@ export function plane(p, width, height, channels) {
   assert(data.every(Number.isFinite))
   return data
 }
+// Positive binary16 values, ordered by their bit patterns. This also handles
+// subnormals and adjacent samples straddling an exponent transition.
+export function halfIndex(value) {
+  assert(Number.isFinite(value) && value >= 0 && value <= 65504)
+  const exponent = Math.max(-14, Math.floor(Math.log2(value)))
+  const index = (exponent + 14) * 1024 + value * 2 ** (10 - exponent)
+  assert(Number.isInteger(index), 'expected an exact half-float value')
+  return index
+}
 export function srgb(v) {
   return v > 0.0031308 ? 1.055 * v ** (1 / 2.4) - 0.055 : 12.92 * v
 }

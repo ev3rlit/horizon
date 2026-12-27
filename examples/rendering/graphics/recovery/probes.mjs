@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { pathToFileURL } from 'node:url'
 import { sha } from '../verify/records.mjs'
-import { plane, unpack } from './pixels.mjs'
+import { halfIndex, plane, unpack } from './pixels.mjs'
 import { readers } from './road.mjs'
 import { inspectSurvey } from './survey-check.mjs'
 
@@ -26,6 +26,7 @@ export function inspectAir({ airFull, airPrefix }) {
     ]),
   )
   let blend = 0
+  const rounding = { maxSteps: 0, channels: [0, 0, 0, 0], worst: null }
   const fingerprints = new Set()
   for (const [i, r] of a.entries()) {
     const s = b[i]
@@ -59,6 +60,20 @@ export function inspectAir({ airFull, airPrefix }) {
         }
         if (x[j] !== y[j]) {
           record.different++
+          if (group === 'volume') {
+            rounding.channels[j % 4]++
+            const gap = Math.abs(halfIndex(x[j]) - halfIndex(y[j]))
+            rounding.maxSteps = Math.max(rounding.maxSteps, gap)
+            if (Math.abs(x[j] - y[j]) > record.max)
+              rounding.worst = {
+                seq: i,
+                id,
+                texel: Math.floor(j / 4),
+                channel: j % 4,
+                before: x[j],
+                after: y[j],
+              }
+          }
           record.max = Math.max(record.max, Math.abs(x[j] - y[j]))
         }
       }
@@ -77,7 +92,7 @@ export function inspectAir({ airFull, airPrefix }) {
     }
   }
   assert(blend > 0 && fingerprints.size > 1)
-  return { blend, states: fingerprints.size, stats }
+  return { blend, states: fingerprints.size, stats, rounding }
 }
 function collect(api, job) {
   const base = 'artifacts/graphics-v1-04/' + drivers[api] + '/validation/' + api + '/'
