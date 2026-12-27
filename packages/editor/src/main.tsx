@@ -63,6 +63,10 @@ function ChooseWorld({
             <Layers />
             멀티 월드
           </a>
+          <a className="button" href="./?project=cinematic">
+            <Columns2 />
+            시네마틱 편집
+          </a>
         </nav>
         {error && <Failure error={error} />}
         {fault && (
@@ -85,6 +89,11 @@ async function launch(file?: File) {
   opening = true
   if (file) root.render(<ChooseWorld loading />)
   try {
+    if (!file && new URLSearchParams(location.search).get('project') === 'cinematic') {
+      const { CinematicEditor } = await import('./cinematic')
+      if (!closed) root.render(<CinematicEditor />)
+      return
+    }
     if (!file && new URLSearchParams(location.search).get('sample') === 'worlds') {
       const worlds = await import('./live-world')
       if (!closed) dispose = worlds.mount(root)

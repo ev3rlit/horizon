@@ -37,6 +37,12 @@
       "import": "./dist/cli.mjs"
     }
   },
+  "peerDependencies": {
+    "@everlight/cinematic-production": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@everlight/cinematic-production": { "optional": true }
+  },
   "dependencies": {
     "everlight-engine": "0.2.0",
     "yaml": "^2.9.1",

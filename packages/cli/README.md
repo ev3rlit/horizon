@@ -4,6 +4,24 @@ Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하
 
 [명령 예제](guides/commands.ko.md) · [실행 중인 멀티 월드](guides/live-world.ko.md) · [SDK와 확장](guides/sdk.ko.md) · [전체 예제 스크립트](examples/walkthrough.sh) · [작업별 안내](#작업별-예제)
 
+## 시네마틱 편집과 파일 출력
+
+로컬 터미널에서 `@everlight/cinematic-production`을 함께 설치한 CLI를 사용한다. 편집기에서 저장한 `cuts.json`과 `edit.roll('B', 2)`를 담은 `{ id, base, change }` 형식의 `roll.json`을 준비한다. `base`는 기존 편집 문서의 `stamp`다. 미리보기는 파일을 쓰지 않는다. 적용할 때는 비어 있는 새 경로를 지정한다.
+
+```sh
+everlight cinematic inspect --input cuts.json --frame 25
+everlight cinematic edit --input cuts.json --patch roll.json --dry-run
+everlight cinematic edit --input cuts.json --patch roll.json --apply --out revised.json
+everlight cinematic render --input revised.json --job job.json --source plate.json --grant public1 --out frames-out
+everlight cinematic verify --manifest frames-out/result.json
+```
+
+`inspect`는 지정한 프레임에서 활성화된 모든 트랙의 배치를 선언 순서로 보여 준다. `render`는 작업에 고정한 트랙이 있으면 그 트랙을, 없으면 첫 배치의 트랙을 출력한다. 두 명령에 같은 `--track foreground`를 주면 조회한 트랙에서 영상·보조 채널·음향의 원본 프레임을 선택한다.
+
+미리 합성한 영상에서는 한 테이크의 분할·롤·슬립 등 시간 편집을 지원한다. 셔터가 읽는 구간에서 배우나 이동체 등 한 역할이라도 원래 배치와 다르면 출력 파일을 만들거나 재사용하기 전에 거절한다. 교체를 취소해 원래 연결을 복구하면 다시 출력할 수 있다. 편집이 없는 원본 출력은 `--input`을 생략한다. 작업에 편집 판이 이미 고정돼 있다면 그 판과 일치하는 편집 파일을 반드시 함께 지정한다.
+
+`render`는 24 fps `baked-linear` 출력 작업과 `plate` 역할이 있는 테이크 또는 세트 파일을 읽는다. `linearRGB` 1판의 각 표본에는 선형 RGB 배열 `rgb`와 48 kHz 스테레오의 16비트 정수 4,000개 `pcm`을 둔다. 보조 출력을 켜면 `depth`와 `ids`도 필요하다. 같은 명령으로 중단된 출력의 확인된 프레임을 재사용한다. `mux`를 켤 때는 FFmpeg가 필요하다. `--grant`는 로컬 파일에 명시한 권한 이름과 일치해야 한다. 서비스에서 사용자 권한을 검증하려면 `openSource`와 `capture`의 호스트 권한 함수를 사용한다.
+
 ## 첫 조회
 
 저장소 루트에서 설치된 Node.js 24와 개발 의존성을 사용한다.

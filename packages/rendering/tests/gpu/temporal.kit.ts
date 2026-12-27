@@ -7,6 +7,7 @@ import {
   exposureOf,
   sceneHost,
   type Camera,
+  type ViewCamera,
   type RenderView,
   type RenderWorld,
 } from '../../src/host'
@@ -37,7 +38,7 @@ export type Moment = Readonly<{
 export type Take = Readonly<{
   document: Document
   world: RenderWorld
-  camera: Camera
+  camera: ViewCamera
   size: Size
   scale?: Size
   frames: number

@@ -21,6 +21,7 @@ try {
     type: 'module',
     ...coreEntries(manifest),
     dependencies: {
+      '@noble/hashes': manifest.dependencies['@noble/hashes'],
       zod: manifest.dependencies.zod,
       'temporal-polyfill': manifest.dependencies['temporal-polyfill'],
       'jsonc-parser': manifest.dependencies['jsonc-parser'],

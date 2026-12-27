@@ -37,7 +37,10 @@ export default defineConfig({
       },
     },
   ],
-  resolve: { alias: [{ find: /^three$/, replacement: 'three/webgpu' }] },
+  resolve: {
+    tsconfigPaths: true,
+    alias: [{ find: /^three$/, replacement: 'three/webgpu' }],
+  },
   worker: { format: 'es', plugins: () => [browserOnly()] },
   assetsInclude: ['**/*.r16.gz'],
   server: {
