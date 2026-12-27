@@ -326,19 +326,28 @@ const fixedModes = ['reference', 'taa', 'taaFresh', 'up', 'upFresh', 'shutter']
 const drivers = { webgpu: 'review', webgl2: 'staged' }
 const docs = 'docs/features/graphics/v1/measurements/recovery/'
 const modes = [...fixedModes, 'pressure', 'headroom']
-function collect(api) {
+const replaced = ['taaFresh', 'upFresh', 'shutter', 'pressure', 'headroom']
+function collect(api, second) {
   return Object.fromEntries(
-    modes.map((mode) => [
+    (second ? replaced : modes).map((mode) => [
       mode,
       JSON.parse(
         readFileSync(
-          'artifacts/graphics-v1-04/' + drivers[api] + '/validation/' + api + '/' + mode + '.json',
+          'artifacts/graphics-v1-04/' +
+            drivers[api] +
+            '/validation/' +
+            api +
+            (second ? '/trailing/' : '/') +
+            mode +
+            '.json',
         ),
       ),
     ]),
   )
 }
-export function auditMotion(api, records) {
+export function auditMotion(api, original, second) {
+  if (second) assert.deepEqual(Object.keys(second).sort(), [...replaced].sort())
+  const records = { ...original, ...second }
   const input = sha(readFileSync('examples/rendering/graphics/recovery/motion.ts'))
   const gate = JSON.parse(gunzipSync(readFileSync(docs + 'qualification.json.gz')))[api].field
   const sessions = new Set()
@@ -353,8 +362,15 @@ export function auditMotion(api, records) {
     assert.deepEqual(r.gpu.adapter, gate.gpu.adapter)
     assert.equal(r.stats.buffers + r.stats.textures, 0)
     assert.equal(r.data.released.buffers + r.data.released.textures, 0)
-    assert.equal(r.build.revision, '68213f5148910a2688238c43b66fee4f23484d88')
-    assert.equal(r.build.script, records.reference.build.script)
+    if (second && replaced.includes(mode)) {
+      assert.equal(r.build.revision, '3370da91c5f264058f582c027e9c80f3db8df56e')
+      assert.equal(r.build.script, second.taaFresh.build.script)
+      assert.notEqual(r.id, original[mode].id)
+      assert.notEqual(r.build.script, original[mode].build.script)
+    } else {
+      assert.equal(r.build.revision, '68213f5148910a2688238c43b66fee4f23484d88')
+      assert.equal(r.build.script, records.reference.build.script)
+    }
   }
   const frames = Object.fromEntries(fixedModes.map((name) => [name, fixed(records[name].data, name)]))
   const patches = checkPatches(frames.reference[0].patches, frames.reference[0].screen)
@@ -406,10 +422,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     archive = process.argv.includes('--archive')
   for (const api of Object.keys(drivers)) {
     if (process.argv.some((v) => Object.hasOwn(drivers, v)) && !process.argv.includes(api)) continue
-    const file = docs + 'motion-' + api + '.json.gz'
-    const read = () => JSON.parse(gunzipSync(readFileSync(file)))
-    const records = archive || local ? collect(api) : read()
-    const summary = auditMotion(api, records)
+    const second = process.argv.includes('--trailing')
+    const file = docs + (second ? 'trailing-' : 'motion-') + api + '.json.gz'
+    const read = (f = file) => JSON.parse(gunzipSync(readFileSync(f)))
+    const records = archive || local ? collect(api, second) : read()
+    const summary = second
+      ? auditMotion(api, read(docs + 'motion-' + api + '.json.gz'), records)
+      : auditMotion(api, records)
     if (archive) writeFileSync(file, gzipSync(JSON.stringify(records), { level: 9 }), { flag: 'wx' })
     if (local) assert.deepEqual(records, read())
     console.log(JSON.stringify({ api, ...summary }, null, 2))

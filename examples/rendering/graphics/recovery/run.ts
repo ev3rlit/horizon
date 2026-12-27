@@ -23,7 +23,9 @@ if (
 const validation =
   stage === 'motion'
     ? '68213f5148910a2688238c43b66fee4f23484d88'
-    : 'df3073bf77a80f2ca171c89cac4718fdf067a6c4'
+    : stage === 'trailing'
+      ? '3370da91c5f264058f582c027e9c80f3db8df56e'
+      : 'df3073bf77a80f2ca171c89cac4718fdf067a6c4'
 const { input: route } = load(180)
 const folderOf = (api: Api) => join(driver.path, 'validation', api)
 const control = JSON.parse(readFileSync(join(driver.path, 'gates', api, 'field.json'), 'utf8'))
@@ -51,11 +53,15 @@ function verify(
 
 async function plates(api: Api, mode: TestMode) {
   const input = digest(readFileSync('examples/rendering/graphics/recovery/motion.ts'))
-  const path = join(folderOf(api), mode + '.json')
+  const path = join(folderOf(api), stage === 'trailing' ? 'trailing' : '', mode + '.json')
   if (existsSync(path)) {
     const old = JSON.parse(readFileSync(path, 'utf8'))
     verify(old, input)
-    if (old.data.mode !== mode || old.data.rows.length !== lengthOf(mode))
+    if (
+      old.build.revision !== validation ||
+      old.data.mode !== mode ||
+      old.data.rows.length !== lengthOf(mode)
+    )
       throw Error('Incomplete prior acquisition')
     return
   }
@@ -117,9 +123,27 @@ try {
       for (const mode of list) if (!only || only === mode) await sample(api, mode)
       return
     }
-    if (stage !== 'motion') throw Error('Unknown validation stage')
-    if (only && !modes.some((mode) => mode === only)) throw Error('Invalid mode')
-    for (const mode of modes) if (!only || mode === only) await plates(api, mode)
+    if (stage !== 'motion' && stage !== 'trailing') throw Error('Unknown validation stage')
+    const chosen =
+      stage === 'motion'
+        ? modes
+        : modes.filter(
+            (m) => m.endsWith('Fresh') || m === 'shutter' || m === 'pressure' || m === 'headroom',
+          )
+    if (stage === 'trailing') {
+      for (const name of modes) {
+        const original = JSON.parse(readFileSync(join(folderOf(api), name + '.json'), 'utf8'))
+        verify(original, digest(readFileSync('examples/rendering/graphics/recovery/motion.ts')))
+        if (
+          original.build.revision !== '68213f5148910a2688238c43b66fee4f23484d88' ||
+          original.data.mode !== name ||
+          original.data.rows.length !== lengthOf(name)
+        )
+          throw Error('Missing original motion comparison')
+      }
+    }
+    if (only && !chosen.some((mode) => mode === only)) throw Error('Invalid mode')
+    for (const mode of chosen) if (!only || mode === only) await plates(api, mode)
   })
 } catch (error) {
   appendFileSync(
