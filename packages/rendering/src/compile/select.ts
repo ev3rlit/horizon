@@ -90,13 +90,10 @@ export function select(
     const rejected: { implementation: string; missing: string[] }[] = []
     const forced = execution?.force
     const route =
-      forced &&
-      (forced.route === 'tiles' || forced.route === 'direct') &&
-      routedOutput(feature, forced.work)
+      forced && forced.route !== 'compute' && routedOutput(feature, forced.work)
         ? forced.route
-        : (execution?.mode === 'reference' || execution?.limits) &&
-            feature.implementations.some((i) => i.route === 'direct')
-          ? 'direct'
+        : execution?.mode === 'reference' || execution?.limits
+          ? feature.implementations.find((i) => i.route === 'direct' || i.route === 'hardware')?.route
           : undefined
     const index = feature.implementations.findIndex((item) => {
       if (route && route !== item.route) return false

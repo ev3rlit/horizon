@@ -133,6 +133,7 @@ export const textureSchema = z
     shape: z.enum(['2d', '2d-array', '3d', 'cube']).optional(),
     mips: z.union([count, z.literal('full')]).optional(),
     lifetime: lifetimeSchema,
+    budget: z.enum(['cache', 'work']).optional(),
     stages: z.array(name).min(1).readonly().optional(),
     depthChain: z
       .strictObject({
@@ -157,6 +158,7 @@ export const bufferSchema = z
       .readonly(),
     count: z.union([count, inputSchema]),
     lifetime: lifetimeSchema,
+    budget: z.enum(['cache', 'work']).optional(),
     usage: list(z.enum(['vertex', 'index', 'indirect', 'storage'])).optional(),
     meaning: z.string().optional(),
     channels: channels.optional(),
@@ -393,7 +395,7 @@ export const leverSchema = z
 export const implementationSchema = z
   .strictObject({
     id,
-    route: z.enum(['tiles', 'direct']).optional(),
+    route: z.enum(['tiles', 'direct', 'cache', 'hardware']).optional(),
     needs: list(capabilitySchema).optional(),
     resources: list(resourceSchema).optional(),
     passes: list(passSchema).optional(),

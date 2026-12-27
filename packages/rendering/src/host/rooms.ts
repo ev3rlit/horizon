@@ -11,6 +11,7 @@ export type Room = Readonly<{
   key: string
   ids: readonly Id[]
   shared: boolean
+  budget?: Buffer['budget']
   shape(size: ResourceSize): StorageShape
 }>
 
@@ -36,6 +37,7 @@ export function planRooms(
       key,
       ids,
       shared: shared.resources.has(ids[0]),
+      budget: all.find((item) => item.resource.budget)?.resource.budget,
       shape:
         resource.kind === 'texture'
           ? textureShape(

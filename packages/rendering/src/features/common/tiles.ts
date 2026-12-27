@@ -33,12 +33,14 @@ export function tileGrid([w, h]: readonly number[]) {
 export function occupiedTiles() {
   return [
     buffer(list, {
+      budget: 'work',
       struct: 'OccupiedTile',
       fields: { tile: 'u32' },
       count: input('scene.tileCount'),
       lifetime: lifetime.frame(),
     }),
     buffer(args, {
+      budget: 'work',
       struct: 'LightingDraw',
       fields: { vertices: 'u32', instances: 'u32', first: 'u32', base: 'u32' },
       count: 1,

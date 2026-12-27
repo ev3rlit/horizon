@@ -232,13 +232,23 @@ function build(
         const target = routedOutput(feature, force.work)
         return target ? [{ feature: feature.id, ...target }] : []
       })
-      const n = nodes.find((n) =>
+      const target = nodes.find((n) =>
         outputs(n).some(
           (o) =>
             operation(n, o).key === force.work ||
             matches.some((m) => m.feature === n.feature && m.pass === n.pass.id && m.output === o),
         ),
       )
+      // Removing a tile classifier removes its output as well. Resolve the
+      // forced route against a live raster in that same feature.
+      const n =
+        target ??
+        (force.route === 'hardware'
+          ? nodes.find(
+              (n) =>
+                live.has(n) && n.pass.type === 'raster' && matches.some((m) => m.feature === n.feature),
+            )
+          : undefined)
       if (!n || !live.has(n)) fail('executionRoute', ['execution', 'force'], 'The target is not live')
       if (n.pass.type === 'image' && force.route === 'compute' && fitsCompute(n, capabilities))
         methods.set(n, 'compute')
@@ -248,10 +258,9 @@ function build(
         !attachmentProblem(n, capabilities)
       )
         methods.set(n, 'fragment')
-      else if (
-        !(force.route === 'tiles' && matches.some((m) => m.feature === n.feature)) &&
-        (n.pass.id !== 'geometry.virtual.classify' || !['hardware', 'tiles'].includes(force.route))
-      )
+      else if (!(
+        ['hardware', 'tiles'].includes(force.route) && matches.some((m) => m.feature === n.feature)
+      ))
         fail('executionRoute', ['execution', 'force'], 'Unsupported route for this operation')
     }
   }

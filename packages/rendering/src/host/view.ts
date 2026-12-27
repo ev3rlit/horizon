@@ -1,4 +1,4 @@
-import { compilePlan, createSchedule, scheduleFrame, estimatedBytes } from '../compile'
+import { compilePlan, createSchedule, scheduleFrame } from '../compile'
 import { frameDemand, schedulePhase, type FrameSelection } from '../compile/schedule'
 import { factsOf, modulesOf, type PlanFacts } from '../compile/facts'
 import type {
@@ -880,33 +880,22 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       let scheduled = schedule(lost)
       if (shared && scheduled.decisions.every((d) => d.parts === 0)) return scheduled.decisions
       const limits = plan.work?.policy.limits
-      if (limits) {
-        let total = 0,
-          cache = 0
-        for (const room of at.rooms) {
-          const id = room.ids[0],
-            item = ready.resources.get(id)!
-          const size = scheduled.sizes[id]
-          if (!size) continue
-          const bytes = estimatedBytes(item.resource, size) * item.copies
-          total += bytes
-          if (item.resource.lifetime.kind === 'persistent' || item.resource.lifetime.kind === 'history')
-            cache += bytes
-        }
-        if (total > limits.totalBytes || cache > limits.cacheBytes)
-          throw fault(
-            'executionBudget',
-            ['execution', 'limits'],
-            'The requested native plan exceeds its declared storage budget.',
-            { total, cache },
-          )
-      }
+      if (limits)
+        pool.admit(
+          at.rooms.flatMap((room) => {
+            const size = scheduled.sizes[room.ids[0]]
+            return size
+              ? [{ key: room.key, shape: room.shape(size), grow: room.shared, budget: room.budget }]
+              : []
+          }),
+          limits,
+        )
       const number = host.nextFrame(view, shared ? -1 : frame)
       const encoder = device.begin(number)
       const { sizes } = scheduled
       for (const room of at.rooms) {
         if (protectedResources && protectedResources.has(room.ids[0]) !== shared) continue
-        pool.ensure(room.key, room.shape(sizes[room.ids[0]]), encoder, room.shared)
+        pool.ensure(room.key, room.shape(sizes[room.ids[0]]), encoder, room.shared, room.budget)
       }
       // Storage that had to be made anew has lost what the schedule relies on.
       const gone = lostSince().filter((item) => !lost.includes(item))

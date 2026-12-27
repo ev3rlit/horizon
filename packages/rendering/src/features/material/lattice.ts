@@ -10,9 +10,8 @@ import {
   wgsl,
   write,
 } from '../../ir/build'
-import { feature } from '../../ir/compose'
+import { feature, implementation } from '../../ir/compose'
 import type { Material } from '../../ir/types'
-import { hashText } from '../../shader/hash'
 import { fail } from '../../ir/fault'
 
 /** Entries use the same seed offset as noise_fractal. No view-dependent values,
@@ -52,31 +51,35 @@ export function latticePages(material: Material, limit = 4) {
 export function materialLattice(material: Material, limit = 4) {
   const seeds = latticePages(material, limit)
   if (!seeds.length) return []
-  const key = 'lattice.s' + hashText(JSON.stringify(seeds))
+  const key = 'lattice.s' + seeds.join('_')
   const id = key + '.values'
   return feature(
     'lattice.cache',
     { category: 'material', description: 'Resident coarse material lattice.' },
-    cycle(key, { update: update.once() }),
-    texture(id, {
-      size: extent.fixed(1024, 32 * seeds.length),
-      format: 'rgba32float',
-      lifetime: lifetime.persistent('world'),
-    }),
-    pass.image('lattice.populate', {
-      cycle: key,
-      writes: [write(id, { as: 'value' })],
-      evaluation: {
-        version: 1,
-        domain: 'world-xyz',
-        output: 'value',
-        consumer: 'shared',
-        depends: [],
-        samples: [],
-      },
-      program: {
-        uses: ['field.latticeMath'],
-        code: wgsl`
+    implementation(
+      'resident',
+      { route: 'cache' },
+      cycle(key, { update: update.once() }),
+      texture(id, {
+        budget: 'cache',
+        size: extent.fixed(1024, 32 * seeds.length),
+        format: 'rgba32float',
+        lifetime: lifetime.persistent('world'),
+      }),
+      pass.image('lattice.populate', {
+        cycle: key,
+        writes: [write(id, { as: 'value' })],
+        evaluation: {
+          version: 1,
+          domain: 'world-xyz',
+          output: 'value',
+          consumer: 'shared',
+          depends: [],
+          samples: [],
+        },
+        program: {
+          uses: ['field.latticeMath'],
+          code: wgsl`
     fn kernel(id:vec3u)->Out{
       var seeds=array<u32,${seeds.length}>(${seeds.map((v) => v + 'u').join(',')});
       let at=vec3i(vec3u(id.x%32u,id.y%32u,id.x/32u))-16;
@@ -84,14 +87,14 @@ export function materialLattice(material: Material, limit = 4) {
       return Out(vec4f(noise_corner(v,vec3i(0)),1.0));
     }
    `,
-      },
-    }),
-    module('lattice.read', {
-      description: 'Exact table lookup for resident signed coordinates.',
-      fills: 'field.lattice',
-      uses: ['field.latticeMath'],
-      reads: [read(id, { as: 'cached_lattice' })],
-      code: wgsl`
+        },
+      }),
+      module('lattice.read', {
+        description: 'Exact table lookup for resident signed coordinates.',
+        fills: 'field.lattice',
+        uses: ['field.latticeMath'],
+        reads: [read(id, { as: 'cached_lattice' })],
+        code: wgsl`
     fn field_lattice(start:vec3u,cell:vec3i,offset:vec3i,seed:u32)->vec3f{
       let point=cell+offset;
       if(all(point>=vec3i(-16)) && all(point<vec3i(16))){
@@ -105,6 +108,8 @@ export function materialLattice(material: Material, limit = 4) {
       return noise_corner(start,offset);
     }
    `,
-    }),
+      }),
+    ),
+    implementation('evaluate', { route: 'direct' }),
   )
 }

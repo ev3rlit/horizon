@@ -101,6 +101,8 @@ export type Texture = Readonly<{
   /** A number, or `full` for the whole chain. */
   mips?: number | 'full'
   lifetime: Lifetime
+  /** Optional allocation charged against the named execution sub-budget. */
+  budget?: 'cache' | 'work'
   /** Ordered steps at which passes may change this texture. See `Write.stage`. */
   stages?: readonly string[]
   /** Continuous depth attachment. Only the first submitted writer clears. */
@@ -120,6 +122,8 @@ export type Buffer = Readonly<{
   fields: readonly BufferField[]
   count: number | Input
   lifetime: Lifetime
+  /** Optional allocation charged against the named execution sub-budget. */
+  budget?: 'cache' | 'work'
   usage?: readonly ('vertex' | 'index' | 'indirect' | 'storage')[]
   meaning?: string
   channels?: readonly Channel[]
@@ -421,7 +425,7 @@ export type Lever = Readonly<{
 export type Implementation = Readonly<{
   id: string
   /** Equivalent execution routes exposed by one feature. */
-  route?: 'tiles' | 'direct'
+  route?: 'tiles' | 'direct' | 'cache' | 'hardware'
   needs?: readonly Capability[]
   resources?: readonly Resource[]
   passes?: readonly Pass[]

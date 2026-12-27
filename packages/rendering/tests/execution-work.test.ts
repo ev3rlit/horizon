@@ -166,3 +166,73 @@ test('the two additive lights share a bounded tile list with a complete route fo
     assert.equal(kernel(code(compiled)), kernel(code(full)))
   }
 })
+
+test('device reservations count two pools, shared slots once and both copies on a resize', async () => {
+  const { createStoragePool } = await import('../src/host/storage')
+  const { createRecordingDevice } = await import('../src/backend')
+  const dev = createRecordingDevice()
+  const a = createStoragePool(dev),
+    b = createStoragePool(dev)
+  const shape = (bytes: number) =>
+    ({
+      kind: 'buffer',
+      copies: 1,
+      description: { label: 'values', bytes, words: 1, usage: ['storage'] },
+    }) as const
+  const item = (bytes: number) =>
+    ({ key: 'slot', grow: false, shape: shape(bytes), budget: 'work' }) as const
+  const limit = { totalBytes: 128, workBytes: 64, cacheBytes: 64 }
+  const left = {},
+    right = {}
+  a.claim('slot', left)
+  a.claim('slot', right)
+  b.claim('slot', right)
+  try {
+    const encoder = dev.begin(1)
+    a.admit([item(64)], limit)
+    a.ensure('slot', shape(64), encoder, false, 'work')
+    encoder.submit()
+    a.admit([item(64)], limit)
+    assert.throws(() => a.admit([item(16)], limit), /budget/)
+    assert.throws(() => b.admit([item(16)], limit), /budget/)
+    b.admit([{ ...item(64), budget: 'cache' }], limit)
+    assert.throws(
+      () => b.admit([{ ...item(68), budget: 'cache' }], { ...limit, totalBytes: 512 }),
+      /budget/,
+    )
+    a.release('slot', left)
+    assert.throws(() => b.admit([item(16)], limit), /budget/)
+    a.release('slot', right)
+    b.admit([item(64)], limit)
+  } finally {
+    a.clear()
+    b.clear()
+    dev.dispose()
+  }
+})
+
+test('a native reference or a constrained arena keeps GPU traversal and drops all virtual tile storage', async () => {
+  const { drawn } = await import('./gpu/geometry.world')
+  const { standardMaterial } = await import('../src/features')
+  const { createRecordingDevice } = await import('../src/backend')
+  const device = createRecordingDevice()
+  try {
+    const doc = drawn({ virtual: true, virtualRaster: true, occlusion: true }, standardMaterial())
+    const plan = (policy: import('../src/ir/types').ExecutionPolicy) =>
+      compilePlan(doc, device.capabilities, policy)
+    const tiled = plan(execution)
+    const op = tiled.work!.ops.find((r) => r.pass === 'geometry.virtual.classify')!
+    assert.ok(op)
+    for (const chosen of [
+      plan({ ...execution, mode: 'reference' }),
+      plan({ ...execution, mode: 'forced', force: { work: op.key, route: 'hardware' } }),
+      plan({ ...execution, limits: { totalBytes: 2 ** 31, workBytes: 0, cacheBytes: 0 } }),
+    ]) {
+      assert.ok(chosen.resources.some((r) => r.resource.id === 'geometry.virtual.active'))
+      assert.ok(!chosen.resources.some((r) => r.resource.id === 'geometry.virtual.visibility'))
+      assert.ok(!chosen.passes.some((r) => r.pass.id === 'geometry.virtual.classify'))
+    }
+  } finally {
+    device.dispose()
+  }
+})

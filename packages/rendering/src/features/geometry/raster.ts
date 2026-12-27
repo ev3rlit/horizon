@@ -35,12 +35,14 @@ export function virtualRaster(): readonly ListPart[] {
       lifetime: lifetime.frame(),
     }),
     buffer(tiles, {
+      budget: 'work',
       struct: 'VirtualTile',
       fields: { marked: 'u32', slot: 'u32', tile: 'u32', total: 'u32' },
       count: input('virtual.tileCount'),
       lifetime: lifetime.frame(),
     }),
     buffer(tileDraw, {
+      budget: 'work',
       struct: 'VirtualTileDraw',
       fields: { vertices: 'u32', instances: 'u32', first: 'u32', base: 'u32' },
       count: 1,
@@ -48,6 +50,7 @@ export function virtualRaster(): readonly ListPart[] {
       lifetime: lifetime.frame(),
     }),
     buffer(visibility, {
+      budget: 'work',
       description:
         'Top left origin. Reversed f32 depth bits and slot:16 | (triangle + 1):16. Zero misses.',
       struct: 'VirtualVisibility',
