@@ -374,7 +374,55 @@ export const animationBlend = primitive({
   failures: [{ code: 'animation.time', kind: 'rejection' }],
   bind: (options) => attempt(() => prepareBlendChannel(options).sample, 'compile', 'animation.invalid'),
 })
+// Model dimensions use the same versioned scalar calls as simulation rules.
+const real = (x: number) => (Number.isFinite(x) ? canonical(x) : err(issue('math.domain')))
+const unaryMath = (name: string, fn: (x: number) => number) =>
+  primitive({
+    id: 'math.' + name,
+    version: 1,
+    parameters: ['x'],
+    options: z.null(),
+    failures: ['math.domain'],
+    bind: () => (x) => real(fn(x)),
+  })
+const binaryMath = (name: string, fn: (a: number, b: number) => number) =>
+  primitive({
+    id: 'math.' + name,
+    version: 1,
+    parameters: ['a', 'b'],
+    options: z.null(),
+    failures: ['math.domain'],
+    bind: () => (a, b) => real(fn(a, b)),
+  })
+export const numeric = {
+  sin: unaryMath('sin', Math.sin),
+  cos: unaryMath('cos', Math.cos),
+  tan: unaryMath('tan', Math.tan),
+  asin: unaryMath('asin', Math.asin),
+  acos: unaryMath('acos', Math.acos),
+  atan: unaryMath('atan', Math.atan),
+  atan2: binaryMath('atan2', Math.atan2),
+  pow: binaryMath('pow', Math.pow),
+  exp: unaryMath('exp', Math.exp),
+  log: unaryMath('log', Math.log),
+  ceil: unaryMath('ceil', Math.ceil),
+  sign: unaryMath('sign', Math.sign),
+  fract: unaryMath('fract', (x) => x - Math.floor(x)),
+  smoothstep: primitive({
+    id: 'math.smoothstep',
+    version: 1,
+    parameters: ['lo', 'hi', 'x'],
+    options: z.null(),
+    failures: ['math.interval'],
+    bind: () => (lo, hi, x) => {
+      if (!(hi > lo) || !Number.isFinite(hi - lo)) return err(issue('math.interval', { path: ['hi'] }))
+      const t = Math.max(0, Math.min(1, (x - lo) / (hi - lo)))
+      return t * t * (3 - 2 * t)
+    },
+  }),
+}
 export const standardAlgebra = algebra(
+  ...Object.values(numeric),
   length2,
   mix,
   transfer,
