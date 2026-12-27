@@ -4,7 +4,7 @@ import { createWebGL2Device } from '../../../packages/rendering/src/device/webgl
 import type { Camera, RenderView } from '../../../packages/rendering/src/host'
 import { allocations, editStamp } from '../rally/observation'
 import { photoRenderer } from '../rally/photography'
-import { decodeEnvironment } from '../rally/environment'
+import { environmentResponse } from '../rally/environment'
 import type { Pickup } from './assembly'
 import { stage } from './studio'
 
@@ -42,7 +42,7 @@ export async function studioView(
 ) {
   const asset = await fetch(lighting)
   if (!asset.ok) throw Error('스튜디오 환경 파일을 불러올 수 없습니다.')
-  const env = await decodeEnvironment('studio', new Uint8Array(await asset.arrayBuffer()))
+  const env = await environmentResponse('studio', asset)
   const scene = stage(env)
   const memory = allocations(device)
   const renderer = photoRenderer(memory.wrapped, env)

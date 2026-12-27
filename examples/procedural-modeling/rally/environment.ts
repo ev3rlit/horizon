@@ -22,20 +22,22 @@ export async function decodeEnvironment(
   encoded: Uint8Array,
   rotation = sources[name].rotation,
 ) {
+  if ((await fingerprint(encoded)) !== sources[name].gzip) throw Error('Invalid light source ' + name)
+  const stream = new Blob([Uint8Array.from(encoded)])
+    .stream()
+    .pipeThrough(new DecompressionStream('gzip'))
+  return radiance(name, new Uint8Array(await new Response(stream).arrayBuffer()), rotation)
+}
+async function radiance(name: Location, bytes: Uint8Array<ArrayBuffer>, rotation: number) {
   const spec = sources[name]
   if (
     !Number.isFinite(rotation) ||
     spec.width !== 2048 ||
     spec.height !== 1024 ||
     spec.scale <= 0 ||
-    spec.encoding !== 'linear-sRGB-D65-RGBA16F-LE' ||
-    (await fingerprint(encoded)) !== spec.gzip
+    spec.encoding !== 'linear-sRGB-D65-RGBA16F-LE'
   )
     throw Error('Invalid light source ' + name)
-  const stream = new Blob([Uint8Array.from(encoded)])
-    .stream()
-    .pipeThrough(new DecompressionStream('gzip'))
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer())
   if (
     bytes.length !== spec.bytes ||
     bytes.length !== 2048 * 1024 * 8 ||
@@ -63,10 +65,18 @@ export async function decodeEnvironment(
   }
   return { name, rotation, key, pixels, digest: await fingerprint({ spec, rotation }) }
 }
-export async function loadEnvironment(name: Location) {
-  const r = await fetch('/lighting/' + name + '.rgba16f.gz')
+export async function environmentResponse(name: Location, r: Response) {
   if (!r.ok) throw Error('Missing ' + name + ' environment')
-  return decodeEnvironment(name, new Uint8Array(await r.arrayBuffer()))
+  const bytes = new Uint8Array(await r.arrayBuffer())
+  // Some static servers treat the .gz suffix as HTTP transport encoding.
+  // Fetch has already inflated that response. Still require the pinned raw digest.
+  const spec = sources[name]
+  if (r.headers.get('content-encoding')?.toLowerCase() === 'gzip' && bytes.byteLength === spec.bytes)
+    return radiance(name, bytes, spec.rotation)
+  return decodeEnvironment(name, bytes)
+}
+export async function loadEnvironment(name: Location) {
+  return environmentResponse(name, await fetch('/lighting/' + name + '.rgba16f.gz'))
 }
 export function skyInput(env: Environment) {
   const c = Math.cos(env.rotation).toFixed(10),
