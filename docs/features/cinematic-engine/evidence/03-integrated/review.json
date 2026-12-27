@@ -1,0 +1,30 @@
+[
+  {
+    "api": "webgpu",
+    "play": 2881,
+    "pairedMatches": 16,
+    "revealP95": 0.002024024724960327,
+    "commands": 3,
+    "recovered": 2880,
+    "pcm": 5760000,
+    "retake": 48,
+    "fullAudio": "a6cf4a5b5154b3555182402667782ce15a361b33f5b545bd8fcd79e3814d61ba",
+    "retakeAudio": "c41725418504aab77bb0dd1b7a4481fecd16e40d5c90a9cf44092da0c58357d0",
+    "faces": 10,
+    "partial": 120
+  },
+  {
+    "api": "webgl2",
+    "play": 2881,
+    "pairedMatches": 16,
+    "revealP95": 0.002024024724960327,
+    "commands": 3,
+    "recovered": 2880,
+    "pcm": 5760000,
+    "retake": 48,
+    "fullAudio": "a6cf4a5b5154b3555182402667782ce15a361b33f5b545bd8fcd79e3814d61ba",
+    "retakeAudio": "c41725418504aab77bb0dd1b7a4481fecd16e40d5c90a9cf44092da0c58357d0",
+    "faces": 10,
+    "partial": 120
+  }
+]

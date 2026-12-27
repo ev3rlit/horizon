@@ -1,0 +1,8 @@
+
+added 10 packages in 2s
+
+
+{"camera":[2.625,1,8],"channels":{"light":0.5,"subtitle":"next"},"accepted":2592}
+{"rig":"alternate","edit":"early","cues":1,"cameras":1}
+
+Installed and executed all 9 cinematic exports. Node v24.18.0

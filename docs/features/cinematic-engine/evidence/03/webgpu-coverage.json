@@ -1,0 +1,430 @@
+{
+  "api": "webgpu",
+  "width": 64,
+  "height": 16,
+  "held": [
+    {
+      "device": "webgpu",
+      "generation": 1,
+      "used": 768,
+      "peak": 864,
+      "limit": 864,
+      "count": 3,
+      "retiring": 1
+    },
+    {
+      "device": "webgpu",
+      "generation": 1,
+      "used": 768,
+      "peak": 864,
+      "limit": 864,
+      "count": 3,
+      "retiring": 1
+    },
+    {
+      "device": "webgpu",
+      "generation": 1,
+      "used": 384,
+      "peak": 864,
+      "limit": 864,
+      "count": 2,
+      "retiring": 0
+    }
+  ],
+  "retired": [
+    6,
+    9,
+    13,
+    16,
+    20,
+    23,
+    30,
+    1,
+    27,
+    34,
+    43,
+    46,
+    49
+  ],
+  "denials": [
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "duplicate-gap",
+      "code": "cine.coverage"
+    },
+    {
+      "step": "refused submission",
+      "code": "cine.stale"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "gap",
+      "code": "cine.coverage"
+    },
+    {
+      "step": "refused submission",
+      "code": "cine.stale"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "duplicate",
+      "code": "cine.coverage"
+    },
+    {
+      "step": "refused submission",
+      "code": "cine.stale"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "not all prepared",
+      "code": "cine.notReady"
+    },
+    {
+      "step": "late cancelled transfer",
+      "code": "cine.stale"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "incomplete mips",
+      "code": "cine.mip"
+    },
+    {
+      "step": "missing material",
+      "code": "cine.missing"
+    },
+    {
+      "step": "pending bytes",
+      "code": "cine.budget"
+    },
+    {
+      "step": "remaining fence",
+      "code": "cine.budget"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    },
+    {
+      "step": "previous generation",
+      "code": "cine.stale"
+    },
+    {
+      "step": "old lease",
+      "code": "cine.stale"
+    },
+    {
+      "step": "old completion did not publish",
+      "code": "cine.notReady"
+    },
+    {
+      "step": "under-aligned transfer",
+      "code": "cine.budget"
+    }
+  ],
+  "loss": "disposed",
+  "final": {
+    "device": "webgpu",
+    "generation": 2,
+    "used": 0,
+    "peak": 864,
+    "limit": 864,
+    "count": 0,
+    "retiring": 0
+  },
+  "browser": "159.0.8154.113",
+  "readings": [
+    {
+      "name": "parent",
+      "present": true,
+      "submission": 1,
+      "generation": 1,
+      "slots": [
+        1
+      ],
+      "sha256": "aa850585a970a45dbb6c42e2641d0f5637b9a7578749543b4fb54087dcef7864",
+      "revision": 1,
+      "counts": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "name": "duplicate-gap",
+      "present": false,
+      "submission": 2,
+      "generation": 1,
+      "slots": [
+        6,
+        9
+      ],
+      "sha256": "1efb8f437fa16b8c7ff923b08a0d1e703c0c2e8cf5839d6b538ad7e77a70da6a",
+      "revision": 2,
+      "counts": [
+        256,
+        512,
+        256,
+        0
+      ],
+      "missing": 256,
+      "duplicate": 256
+    },
+    {
+      "name": "held-duplicate-gap",
+      "present": true,
+      "submission": 3,
+      "generation": 1,
+      "slots": [
+        1
+      ],
+      "sha256": "aa850585a970a45dbb6c42e2641d0f5637b9a7578749543b4fb54087dcef7864",
+      "revision": 1,
+      "counts": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "name": "gap",
+      "present": false,
+      "submission": 4,
+      "generation": 1,
+      "slots": [
+        13,
+        16
+      ],
+      "sha256": "3cf2e52ad507bc91e2d6554aed1e843fbba93440d52d664c6af8c50524503c50",
+      "revision": 2,
+      "counts": [
+        256,
+        256,
+        256,
+        0
+      ],
+      "missing": 256,
+      "duplicate": 0
+    },
+    {
+      "name": "held-gap",
+      "present": true,
+      "submission": 5,
+      "generation": 1,
+      "slots": [
+        1
+      ],
+      "sha256": "aa850585a970a45dbb6c42e2641d0f5637b9a7578749543b4fb54087dcef7864",
+      "revision": 1,
+      "counts": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "name": "duplicate",
+      "present": false,
+      "submission": 6,
+      "generation": 1,
+      "slots": [
+        20,
+        23
+      ],
+      "sha256": "66a6c202ffa49978fec2092755983c10b689c983ffe15bd7c290ebc56c11bdd3",
+      "revision": 2,
+      "counts": [
+        256,
+        512,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 256
+    },
+    {
+      "name": "held-duplicate",
+      "present": true,
+      "submission": 7,
+      "generation": 1,
+      "slots": [
+        1
+      ],
+      "sha256": "aa850585a970a45dbb6c42e2641d0f5637b9a7578749543b4fb54087dcef7864",
+      "revision": 1,
+      "counts": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "name": "held-cancel",
+      "present": true,
+      "submission": 8,
+      "generation": 1,
+      "slots": [
+        1
+      ],
+      "sha256": "aa850585a970a45dbb6c42e2641d0f5637b9a7578749543b4fb54087dcef7864",
+      "revision": 1,
+      "counts": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "name": "held-material",
+      "present": true,
+      "submission": 9,
+      "generation": 1,
+      "slots": [
+        1
+      ],
+      "sha256": "aa850585a970a45dbb6c42e2641d0f5637b9a7578749543b4fb54087dcef7864",
+      "revision": 1,
+      "counts": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "name": "inflight-game",
+      "present": true,
+      "submission": 10,
+      "generation": 1,
+      "slots": [
+        1
+      ],
+      "sha256": "aa850585a970a45dbb6c42e2641d0f5637b9a7578749543b4fb54087dcef7864",
+      "revision": 1,
+      "counts": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "name": "inflight-watch",
+      "present": true,
+      "submission": 11,
+      "generation": 1,
+      "slots": [
+        1
+      ],
+      "sha256": "aa850585a970a45dbb6c42e2641d0f5637b9a7578749543b4fb54087dcef7864",
+      "revision": 1,
+      "counts": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "name": "children",
+      "present": true,
+      "submission": 12,
+      "generation": 1,
+      "slots": [
+        27,
+        34
+      ],
+      "sha256": "64b74176b4d5c3d269f866a8fd0b8d5f6378e47a47f2f8ca68b779863e7b44f6",
+      "revision": 2,
+      "counts": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 0
+    },
+    {
+      "name": "reopened",
+      "present": true,
+      "submission": 13,
+      "generation": 2,
+      "slots": [
+        46,
+        49
+      ],
+      "sha256": "c78f242375fa1b2b38c4a044dc46740994e611db0d451188a6b79f8540ab7c89",
+      "revision": 3,
+      "counts": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "missing": 0,
+      "duplicate": 0
+    }
+  ],
+  "rawSha256": "cb1a820ed8f74edd0d946755c4cd4d223c25c8589ad4e17de533dd2c3ec1cd29",
+  "sheetSha256": "d3b8fe4f35e94f123fec77f9f408e4e0795289d7c5d6f5f0f585089801dfb448"
+}

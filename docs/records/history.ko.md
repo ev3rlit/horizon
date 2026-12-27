@@ -11,6 +11,7 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
+| [카메라와 시네마틱](#카메라와-시네마틱) | 기존 워크트리에서 [카메라 워킹과 샷 연출](../features/cinematic-engine/v2/proposal.ko.md)을 후속 피처로 계획한다. [S U B L I M E](../features/cinematic-engine/demo.ko.md)는 이후 별도 제작한다. Passage는 제외한다. | 2026-12-27 |
 | [모션·리깅·형상 변형](#모션리깅형상-변형) | 캐릭터 애니메이션에서 생물·기계·식물과 물리 변형까지 범위를 넓혀 패키지와 함수, 데모 사례를 설계한다. [기존 이력](#캐릭터와-애니메이션) | 2026-12-27 |
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
@@ -40,6 +41,28 @@
 | [창작 콘셉트 제한](#창작-콘셉트-제한) | 천문대, 등대, 관측소를 게임·예제·데모·장면의 콘셉트로 사용하지 않는다. | 2026-12-27 |
 | [Git 작업](../../rules/git/README.md) | `main`에서 커밋한다. 요청 없이 브랜치를 만들거나 바꾸지 않는다. | 2026-12-25 |
 | [개발 모드 선택](../../rules/development-mode/README.md) | 피처 전체를 설계한 뒤 한 번의 Ultra 요청으로 모든 페이즈를 구현한다. 통합 후 Persistent 개선과 Ultra 최종 검증을 진행한다. | 2026-12-26 |
+
+## 카메라와 시네마틱
+
+**범위 결정(2026-12-27).** 카메라를 만들고 움직이는 일과 그 카메라로 연출하는 일을 나눈다. 처음에는 카메라 워킹에 집중하기로 했다. 게임 엔진과 시네마틱 엔진에 필요한 내용을 함께 검토하기 위해 이번 [피처 제안서](../features/cinematic-engine/proposal.ko.md)의 범위를 카메라, 월드 가상화, 시네마틱과 시퀀서로 넓힌다.
+
+**개발 단위 결정(2026-12-27).** 카메라·월드 가상화·시네마틱·시퀀서 전체를 하나의 피처로 보고 [통합 개발 계획](../features/cinematic-engine/development.ko.md)과 [01 Ultra부터 05 Ultra까지 모드별 프롬프트](../features/cinematic-engine/prompt.ko.md)를 작성한다.
+
+**예제 변경 결정(2026-12-27).** 02 Max에서 사용자가 발전한 부분을 한눈에 볼 수 있도록 이번 피처의 예제를 새 작품으로 만들기로 했다. Passage는 건드리지 않는다. 이미 보관한 01 분석은 당시의 근거로 남긴다. 사용자가 제공한 [MISSION — AMAZE US](../features/cinematic-engine/mission.ko.md)를 원문 그대로 보존하고 새 예제의 창작 메타프롬프트로 쓴다.
+
+**제작 순서와 표기 결정(2026-12-27).** 사용자 최종안에 따라 시네마틱 관련 엔진 구현을 먼저 마친다. 기능은 [시험 전용 장면](../features/cinematic-engine/test-scene.ko.md)으로 검증한다. 데모는 구현한 기능을 토대로 별도로 제작한다. [최종 네 줄](../features/cinematic-engine/demo.ko.md)은 `E V E R L I G H T`, 제목 `S U B L I M E`, `Beyond the limits of perception.`, `A CINEMATIC TECHNOLOGY SHOWCASE` 순이다. 띄어쓰기와 대소문자·마침표를 유지한다. 창작 메타프롬프트에는 제목을 덧붙이지 않는다.
+
+**통합 경계 결정(2026-12-27).** 02 설계에서 제안한 단일 독립 패키지를 변경한다. 카메라, 월드 관측, 시네마틱, 시퀀서는 `packages/engine/src`에서 구현하고 기본 엔진의 공개 경로로 제공한다. 편집·테이크·교환·오프라인 출력 등 제작 전용 기능만 `@everlight/cinematic-production`으로 분리한다. 게임에서 기본 기능을 쓰기 위해 제작 의존성을 설치할 필요가 없도록 한다. 기존 워크트리에서 리뷰 결함과 함께 03 통합 구현을 재검증한다.
+
+**측정 범위 결정(2026-12-27).** 기존 워크트리에서 [04 Persistent 측정과 개선](../features/cinematic-engine/measurements.ko.md)을 진행한다. P4-B의 실물 장비 동기 검증은 보류한다. 브라우저 내부 시차와 파일 동기는 따로 확인한다. 데모 제작과 기존 작품은 이번 측정에서 제외한다.
+
+**측정 중단과 후속 피처 요청(2026-12-27).** 사용자는 위 04의 반복 측정을 멈추고 카메라 워킹이 단순했던 원인을 실제 코드로 확인하도록 했다. 기존 `cinematic-03` 워크트리에서 Dolly·Truck·Crane·Arc·Orbit, Rack Focus와 Dolly Zoom을 포함한 렌즈 연출, 독립 앵커와 화면 구도, 시퀀서의 곡선·샷 연결·합성을 하나의 [후속 피처](../features/cinematic-engine/v2/proposal.ko.md)로 정리하고 [개발 계획](../features/cinematic-engine/v2/development.ko.md)과 [01 Ultra~05 Ultra 프롬프트](../features/cinematic-engine/v2/prompt.ko.md)를 작성한다. 데모는 이후에 별도로 제작하고 Passage는 건드리지 않는다.
+
+**후속 검증 제안.** v2의 [수치 인수 시험 14개](../features/cinematic-engine/v2/acceptance.ko.md)와 [04의 입력 수·변경안 한도](../features/cinematic-engine/v2/development.ko.md#measure)는 02에서 검산할 계획값이다. 선행 측정의 미완료 항목과 P4-B 실물 장비 보류는 그대로 둔다.
+
+**병합 요청(2026-12-27).** 후속 01 분석을 시작하기 전에 기존 워크트리의 시네마틱 엔진 구현·시험과 후속 제안 문서를 커밋하고 `main`에 병합해 푸시한다. [04 중단 기록](../features/cinematic-engine/progress.ko.md#measure)과 실물 장비 검증 보류는 유지한다.
+
+**제안.** 카메라와 시퀀서를 독립적으로 사용하는 방식, 월드 관측과 자원 준비의 경계, 연출 권한과 출력 절차, P0~P5의 순서와 인수 시험·측정 수치는 검토안이다. 기존 월드 가상화 제안(`docs/features/world-virtualization/proposal.ko.md`)은 원래 위치에 보존한다.
 
 ## 모션·리깅·형상 변형
 

@@ -1,0 +1,373 @@
+{
+  "decision": "incomplete",
+  "reason": "user-stop",
+  "candidates": 0,
+  "root": "artifacts/cinematic-04/baseline-2026-12-27T13-35-41-900Z",
+  "profile": {
+    "started": "2026-12-27T13:36:24.586Z",
+    "pilot": false,
+    "build": "d582abe6de4e18257bb32e056bf0ab784b43431a0a46f9d5c35ad05c6036964b",
+    "source": "bbec96b675a78db078862d0628bbe3a12df79891270c4c50b73c17f350a95509",
+    "bytes": 3305250
+  },
+  "counts": {
+    "recorded": 31,
+    "failed": 1,
+    "interrupted": 1,
+    "not-started": 7
+  },
+  "runs": [
+    {
+      "run": "1-webgpu-play",
+      "status": "recorded",
+      "sha256": "eed8fe86e05df6e71913853f800cd3a7608b3780be75247634320c3691a2bf85",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "1-webgpu-pair",
+      "status": "recorded",
+      "sha256": "2e4539c7c16b6444bfcfacd28d838a98fa786b48515053c6b95f33239d8010b5",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "1-webgpu-seek",
+      "status": "recorded",
+      "sha256": "8eff56fc59c78880d5db871cbebc991afb896df8020bdd1d7856973ad7a1932a",
+      "observations": 100,
+      "profileMatches": true,
+      "issues": [
+        "presentation"
+      ]
+    },
+    {
+      "run": "1-webgpu-capture",
+      "status": "recorded",
+      "sha256": "59545e2d9a69feb0f0755ed51b5b9a333bc6a38f64d263c5346122dfa7029a9b",
+      "observations": 48,
+      "profileMatches": true,
+      "issues": []
+    },
+    {
+      "run": "1-webgl2-play",
+      "status": "recorded",
+      "sha256": "45ed30e8a58c6bd269f0c14d7739249a7ec53cc0f7817d5ad6cc10ea54b2cdc8",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "1-webgl2-pair",
+      "status": "recorded",
+      "sha256": "292940bf6fcef8a37f12e628fbba5a2ab4ac1f9fd88e7594346bde4edf048480",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "1-webgl2-seek",
+      "status": "recorded",
+      "sha256": "df111a732104dbefd70cf2cf74fb6e72e79a2dedef2df2baec49f7ccebfa517e",
+      "observations": 100,
+      "profileMatches": true,
+      "issues": [
+        "presentation"
+      ]
+    },
+    {
+      "run": "1-webgl2-capture",
+      "status": "recorded",
+      "sha256": "a9f31192b1379af7f2e9d735c1ef86031b0e96f18438238a136e6bf249013135",
+      "observations": 48,
+      "profileMatches": true,
+      "issues": []
+    },
+    {
+      "run": "2-webgpu-play",
+      "status": "recorded",
+      "sha256": "e956da14f2c141375a9ae9a04625b26ddb1a7c07038f9af41422f733c8dc667c",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "2-webgpu-pair",
+      "status": "recorded",
+      "sha256": "8e64e008e3901299eb0a4ec959c636b7342a065a136d3945ddc7a50ce67d166d",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "2-webgpu-seek",
+      "status": "recorded",
+      "sha256": "823f6be9d7f07a78512b2dbc01159bb483abe8abea92e2d1e5e24ea557ed2c67",
+      "observations": 100,
+      "profileMatches": true,
+      "issues": [
+        "presentation"
+      ]
+    },
+    {
+      "run": "2-webgpu-capture",
+      "status": "recorded",
+      "sha256": "2e1e4e3217dc1d600cde5cd5f856d0dfde9cb56242c10a7dbf68becc3c08c257",
+      "observations": 48,
+      "profileMatches": false,
+      "issues": [
+        "profile"
+      ]
+    },
+    {
+      "run": "2-webgl2-play",
+      "status": "recorded",
+      "sha256": "af0f0b881179303d0bc00dbc9cbfefc05da578073f97061bfe806189b38fd60f",
+      "observations": 2880,
+      "profileMatches": false,
+      "issues": [
+        "profile",
+        "presentation",
+        "cpu clock",
+        "input"
+      ]
+    },
+    {
+      "run": "2-webgl2-pair",
+      "status": "recorded",
+      "sha256": "87aa1939d97dbb6d53621f77bfef0e9bb7d623de8862c4ec6e4142500a38c7ad",
+      "observations": 2880,
+      "profileMatches": false,
+      "issues": [
+        "profile",
+        "presentation",
+        "cpu clock",
+        "input"
+      ]
+    },
+    {
+      "run": "2-webgl2-seek",
+      "status": "recorded",
+      "sha256": "31288d382e1990e66e4f18f161f367096497c66a90a2477d9e490e29309f8ec9",
+      "observations": 100,
+      "profileMatches": true,
+      "issues": [
+        "presentation"
+      ]
+    },
+    {
+      "run": "2-webgl2-capture",
+      "status": "recorded",
+      "sha256": "bcabe9e6971c9536e92bd2859df58b90b585c5be0af652d2107d032abfac2dd3",
+      "observations": 48,
+      "profileMatches": false,
+      "issues": [
+        "profile"
+      ]
+    },
+    {
+      "run": "3-webgpu-play",
+      "status": "recorded",
+      "sha256": "820f931a87f0ba647ab16fd357149c77fbd21ddcfefcff0cbb26feb98fba6ab8",
+      "observations": 2880,
+      "profileMatches": false,
+      "issues": [
+        "profile",
+        "cpu clock",
+        "input"
+      ]
+    },
+    {
+      "run": "3-webgpu-pair",
+      "status": "recorded",
+      "sha256": "7921bb6fe02bd170f699d35450d08f454ebe61827144ec59c288d9677cce8d78",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "3-webgpu-seek",
+      "status": "recorded",
+      "sha256": "574082f399d8277a770903018f1e86ebe9bfa18817b99844e3f8aff329344a96",
+      "observations": 100,
+      "profileMatches": false,
+      "issues": [
+        "profile",
+        "presentation"
+      ]
+    },
+    {
+      "run": "3-webgpu-capture",
+      "status": "recorded",
+      "sha256": "1a12d314cdfb00d55d1c1490a1092129fdf8cd9ecf194b2a49d9377d204ec8b7",
+      "observations": 48,
+      "profileMatches": false,
+      "issues": [
+        "profile"
+      ]
+    },
+    {
+      "run": "3-webgl2-play",
+      "status": "recorded",
+      "sha256": "1a901804db0e17fa79767afc56754b997376c2c9c330e9452d22f9454c3983b5",
+      "observations": 2880,
+      "profileMatches": false,
+      "issues": [
+        "profile",
+        "cpu clock",
+        "input"
+      ]
+    },
+    {
+      "run": "3-webgl2-pair",
+      "status": "recorded",
+      "sha256": "d53cf16930305ba8a2a51ffb956f5de5bde50058311190bdfec5298408e81769",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "3-webgl2-seek",
+      "status": "recorded",
+      "sha256": "5b5b7e834e6017f9b7cb0b2694f4538590973dba649858b7763d8e79717f8959",
+      "observations": 100,
+      "profileMatches": true,
+      "issues": [
+        "presentation"
+      ]
+    },
+    {
+      "run": "3-webgl2-capture",
+      "status": "recorded",
+      "sha256": "9585e72e4a346a99413de180e51f44cbc2d22942e65e856092294403b19e7ff1",
+      "observations": 48,
+      "profileMatches": true,
+      "issues": []
+    },
+    {
+      "run": "4-webgpu-play",
+      "status": "recorded",
+      "sha256": "8ca8ab113588823a0b2009762429fea5ef9d67ecc5cf3e1e306a34904098b5fd",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "4-webgpu-pair",
+      "status": "failed",
+      "sha256": "9ead464229801673ffa0e915f0705e08b4c828d07e310142df68f0494d66c119",
+      "reason": "Error: page.evaluate: Error: clipped"
+    },
+    {
+      "run": "4-webgpu-seek",
+      "status": "recorded",
+      "sha256": "9c31f57c6a6ed0cc2227407821722c94f9d461ffaea585d788bc321622d45cf1",
+      "observations": 100,
+      "profileMatches": false,
+      "issues": [
+        "profile",
+        "presentation"
+      ]
+    },
+    {
+      "run": "4-webgpu-capture",
+      "status": "recorded",
+      "sha256": "84c59dbbc96a4b3b9782fcae50331209f0608752e41ff881a9d2b67e5d1bfed0",
+      "observations": 48,
+      "profileMatches": false,
+      "issues": [
+        "profile"
+      ]
+    },
+    {
+      "run": "4-webgl2-play",
+      "status": "recorded",
+      "sha256": "44d4e901ed7df407c443b1833d7f4326fe36028ebf59d2105b25f32ffc76b0c7",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "4-webgl2-pair",
+      "status": "recorded",
+      "sha256": "06d45e5984425faa0b75bc7d1a2a2149465de07e3ca8c5bef84e6121c53c5984",
+      "observations": 2880,
+      "profileMatches": true,
+      "issues": [
+        "cpu clock"
+      ]
+    },
+    {
+      "run": "4-webgl2-seek",
+      "status": "recorded",
+      "sha256": "ddab25236f43db1687517f4977279844552bc38a89f90044de963020b8cb958c",
+      "observations": 100,
+      "profileMatches": true,
+      "issues": [
+        "presentation"
+      ]
+    },
+    {
+      "run": "4-webgl2-capture",
+      "status": "recorded",
+      "sha256": "dc40e5dcb9af0ea5e7c54fa5bc8721f5c20488bb6a07115e24ed58a906ae33f2",
+      "observations": 48,
+      "profileMatches": true,
+      "issues": []
+    },
+    {
+      "run": "5-webgpu-play",
+      "status": "interrupted"
+    },
+    {
+      "run": "5-webgpu-pair",
+      "status": "not-started"
+    },
+    {
+      "run": "5-webgpu-seek",
+      "status": "not-started"
+    },
+    {
+      "run": "5-webgpu-capture",
+      "status": "not-started"
+    },
+    {
+      "run": "5-webgl2-play",
+      "status": "not-started"
+    },
+    {
+      "run": "5-webgl2-pair",
+      "status": "not-started"
+    },
+    {
+      "run": "5-webgl2-seek",
+      "status": "not-started"
+    },
+    {
+      "run": "5-webgl2-capture",
+      "status": "not-started"
+    }
+  ]
+}

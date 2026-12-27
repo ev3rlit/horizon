@@ -1,0 +1,30 @@
+webgpu coverage [
+  [ 'parent', 0, 0 ],
+  [ 'duplicate-gap', 256, 256 ],
+  [ 'held-duplicate-gap', 0, 0 ],
+  [ 'gap', 256, 0 ],
+  [ 'held-gap', 0, 0 ],
+  [ 'duplicate', 0, 256 ],
+  [ 'held-duplicate', 0, 0 ],
+  [ 'held-cancel', 0, 0 ],
+  [ 'held-material', 0, 0 ],
+  [ 'inflight-game', 0, 0 ],
+  [ 'inflight-watch', 0, 0 ],
+  [ 'children', 0, 0 ],
+  [ 'reopened', 0, 0 ]
+] [ 768, 768, 384 ]
+webgl2 coverage [
+  [ 'parent', 0, 0 ],
+  [ 'duplicate-gap', 256, 256 ],
+  [ 'held-duplicate-gap', 0, 0 ],
+  [ 'gap', 256, 0 ],
+  [ 'held-gap', 0, 0 ],
+  [ 'duplicate', 0, 256 ],
+  [ 'held-duplicate', 0, 0 ],
+  [ 'held-cancel', 0, 0 ],
+  [ 'held-material', 0, 0 ],
+  [ 'inflight-game', 0, 0 ],
+  [ 'inflight-watch', 0, 0 ],
+  [ 'children', 0, 0 ],
+  [ 'reopened', 0, 0 ]
+] [ 768, 768, 384 ]
