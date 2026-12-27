@@ -1,22 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import {
-  Languages,
-  Terminal,
-  Bug,
-  ListChecks,
-  Blend,
-  Activity,
-  Clapperboard,
-  CodeXml,
-  Gamepad2,
-  GitBranch,
-  ListTree,
-  MountainSnow,
-  Network,
-  Palette,
-  PanelsTopLeft,
-  type LucideIcon,
-} from 'lucide-react'
 import { ContextPanel } from './ContextPanel'
 import { PlanReview } from './PlanReview'
 import { featurePort } from '../panels/definition'
@@ -30,11 +12,8 @@ import type { Sessions } from '../host/sessions'
 import { Profiler, Timeline, Rules } from './Special'
 import { Declaration, Signals } from './Sources'
 import {
-  GripVertical,
   Pin,
   Crosshair,
-  SlidersHorizontal,
-  Box,
   Maximize,
   Minimize2,
   MoreHorizontal,
@@ -43,6 +22,7 @@ import {
   Trash2,
   Layers,
   PanelLeft,
+  PanelsTopLeft,
   ArrowUpFromLine,
 } from 'lucide-react'
 import type { Editor } from '../model/editor'
@@ -59,33 +39,6 @@ import { ControlPanel } from './ControlPanel'
 import { Inspector } from './Inspector'
 import { Viewport, focusFeature } from './Viewport'
 
-const icons: Record<Kind, LucideIcon> = {
-  'plan-review': ListChecks,
-  'reactive-context': Languages,
-  'rule-graph': Network,
-  'execution-trace': GitBranch,
-  'execution-metrics': Activity,
-  'runtime-inspector': Bug,
-  console: Terminal,
-  problems: ListChecks,
-  'game-hierarchy': ListTree,
-  'entity-inspector': SlidersHorizontal,
-  'component-editor': Box,
-  'rule-editor': GitBranch,
-  viewport: Box,
-  inspector: SlidersHorizontal,
-  hierarchy: ListTree,
-  assets: Palette,
-  declaration: CodeXml,
-  signals: Network,
-  play: Gamepad2,
-  terrain: MountainSnow,
-  shader: Blend,
-  timeline: Clapperboard,
-  rules: GitBranch,
-  ui: PanelsTopLeft,
-  profiler: Activity,
-}
 type RenderProps = Pick<Props, 'editor' | 'scene' | 'sessions' | 'tool' | 'reveal'> & { id: string }
 const panels: Record<string, React.ComponentType<RenderProps>> = {
   'plan-review': PlanReview,
@@ -161,7 +114,7 @@ export function AddTool({
         <div>
           {filtered.map((def) => {
             const { id: kind, title, renderer, version } = def
-            const versioned = renderer === 'controls' && kind !== 'inspector'
+            const versioned = renderer === 'controls' && kind !== 'inspector' && def.adapter?.id !== kind
             return (
               <button
                 key={kind + '@' + version}
@@ -205,9 +158,8 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
   const id = tool.id
   const kind = editor.kind(id)
   const definition = editor.definition(id)
-  const Head = icons[definition.renderer] ?? PanelsTopLeft
   const inspector = definition.presentation === 'inspector'
-  const Panel = panels[inspector ? 'inspector' : definition.renderer]
+  const Panel = panels[editor.renderer(id)]
   const custom = editor.projectTools?.resolve(definition)
   const projectProps = {
     id,
@@ -244,7 +196,7 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
   const owner = inspector && !bound ? pageFor(editor, id) : undefined
   const firstView = owner
     ? scopeOf(editor, owner.id).objects.find(
-        (t) => t.kind === 'viewport' && editor.kind(t.id) === 'viewport',
+        (t) => t.kind === 'viewport' && editor.renderer(t.id) === 'viewport',
       )
     : undefined
   const scope = firstView?.kind === 'viewport' ? firstView.selectionScope : undefined
@@ -268,6 +220,7 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
       data-kind={kind}
       data-inspector={inspector || undefined}
       data-version={definition.version}
+      data-renderer={editor.renderer(id)}
       onFocusCapture={(event) => {
         const field = event.target.getAttribute('aria-label')
         if (field) editor.instances.focus.set(id, field)
@@ -283,12 +236,6 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
           onDoubleClick={maximize}
           title="드래그로 이동 · Shift 드래그로 도킹 · 두 번 클릭으로 확대"
         >
-          {!inspector && (
-            <>
-              <GripVertical />
-              <Head />
-            </>
-          )}
           <strong>{definition.title}</strong>
         </div>
         {custom?.actions && <custom.actions {...projectProps} />}
@@ -378,7 +325,7 @@ export function ToolMenu({
                 const text = dockNames[s]
                 return (
                   <Button
-                    textOnly={inspector}
+                    textOnly
                     key={s}
                     className={'dock-' + s}
                     label={text + '에 도킹'}
@@ -390,7 +337,7 @@ export function ToolMenu({
               })}
             </div>
             <Button
-              textOnly={inspector}
+              textOnly
               label="캔버스로 분리"
               text="캔버스로 분리"
               icon={ArrowUpFromLine}
@@ -403,7 +350,7 @@ export function ToolMenu({
         )}
         {!('ref' in page.layout) && (
           <Button
-            textOnly={inspector}
+            textOnly
             label="도구 탭으로 분리"
             text={'도구 탭으로 분리' + (detach.binding ? ' · ' + detach.binding : '')}
             icon={PanelsTopLeft}
@@ -411,7 +358,7 @@ export function ToolMenu({
           />
         )}
         <Button
-          textOnly={inspector}
+          textOnly
           label="새 탭으로 복제"
           text={'새 탭으로 복제' + (detach.binding ? ' · ' + detach.binding : '')}
           icon={Copy}
@@ -434,7 +381,7 @@ export function ToolMenu({
               </select>
             </label>
             <Button
-              textOnly={inspector}
+              textOnly
               label="선택한 탭에 넣기"
               text={'선택한 탭에 넣기' + (transfer.binding ? ' · ' + transfer.binding : '')}
               icon={PanelLeft}
@@ -443,7 +390,7 @@ export function ToolMenu({
           </>
         )}
         <Button
-          textOnly={inspector}
+          textOnly
           label="도구 복제"
           text="도구 복제"
           icon={Copy}
@@ -464,7 +411,7 @@ export function ToolMenu({
           </select>
           <small>교체하면 설정과 선택 연결이 초기화됩니다.</small>
           <Button
-            textOnly={inspector}
+            textOnly
             icon={PanelsTopLeft}
             label="패널 교체 적용"
             text="교체"
@@ -481,7 +428,7 @@ export function ToolMenu({
           />
         </details>
         <Button
-          textOnly={inspector}
+          textOnly
           label="도구 닫기"
           text="도구 닫기"
           icon={X}
@@ -491,11 +438,12 @@ export function ToolMenu({
             close()
           }}
         />
-        {(kind === 'inspector' || kind === 'hierarchy') &&
+        {(kind === 'inspector' ||
+          (editor.renderer(id) === 'hierarchy' && editor.definition(id).commands.includes('remove'))) &&
           target &&
           editor.game.world.architecture.features.some((f) => f.id === target) && (
             <Button
-              textOnly={inspector}
+              textOnly
               label={confirm ? '삭제 확정' : '구조물 삭제'}
               className="danger"
               icon={Trash2}

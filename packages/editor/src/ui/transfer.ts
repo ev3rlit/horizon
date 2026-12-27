@@ -28,7 +28,7 @@ export function describeTransfer(
   if (slot.kind === 'inspector' && slot.target.kind === 'selection') {
     const viewer = to
       ? scopeOf(editor, to).objects.find(
-          (t) => t.kind === 'viewport' && editor.kind(t.id) === 'viewport',
+          (t) => t.kind === 'viewport' && editor.renderer(t.id) === 'viewport',
         )
       : undefined
     if (viewer?.kind === 'viewport') {

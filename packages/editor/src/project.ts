@@ -28,8 +28,9 @@ export { defineWidgetTool, type WidgetToolOptions, type WidgetField } from './pa
 
 export { traceWidgetOrigin, type WidgetOriginFile } from './panels/widget-origin'
 
-export { definePanel, derivePanel, type PanelOptions } from './panels/authoring'
+export { definePanel, derivePanel, editorPanels, type PanelOptions } from './model/registry'
 export { propertyPanel, rowsOf, type Control, type Binding } from './panels/controls'
 export { exportKit, readKit, type Kit } from './panels/library'
 export { structureInspector, deriveInspector } from './panels/inspector'
 export type { PanelDefinition, ControlStep } from './panels/definition'
+export { panelSlot, panelView, requiredSlots } from './panels/foundation'

@@ -258,7 +258,13 @@ export function addInSheet(
   position?: Pair,
   version?: number,
 ) {
-  const def = registryFor(desk.notes).get(kind, version)
-  const scoped = inSheet(desk, canvas, (ws) => createTool(ws, def, position, id).workspace)
+  const registry = registryFor(desk.notes)
+  const def = registry.get(kind, version)
+  const independent = new Set(
+    desk.notes.tools
+      .filter((t) => registry.get(t.kind, t.version).adapter?.id === 'play')
+      .map((t) => t.id),
+  )
+  const scoped = inSheet(desk, canvas, (ws) => createTool(ws, def, position, id, independent).workspace)
   return { ...scoped, notes: withTool(scoped.notes, { id, kind, version: def.version }) }
 }

@@ -152,7 +152,9 @@ test('a copied inspector cannot request new writes, replace builtins or bypass i
   assert.throws(() => registerProjectTools([], [{ ...custom, id: 'inspector' }]))
   assert.throws(() => registerProjectTools([], [{ ...custom, commands: [] }]))
   for (const base of [structureInspector, custom]) {
-    assert.throws(() => derivePanel(base, { id: 'copy', title: '사본' }), /일반 컨트롤/)
+    const next = derivePanel(base, { id: 'copy', title: '사본' })
+    assert.deepEqual(next, deriveInspector(base, { id: 'copy', title: '사본', version: 1 }))
+    assert.throws(() => derivePanel(base, { id: 'copy', title: '사본', inputs: ['entity'] }))
     assert.throws(
       () =>
         definePanel({

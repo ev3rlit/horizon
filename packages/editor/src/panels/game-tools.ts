@@ -1,4 +1,5 @@
-import { declarePanel, type PanelDefinition } from './definition'
+import { hostTemplate } from './foundation'
+import { type PanelDefinition } from './definition'
 import type { Editor } from '../model/editor'
 export const entityProperties: PanelDefinition['properties'] = [
   { id: 'target', type: 'text' },
@@ -13,7 +14,7 @@ export function gamePanel(
   commands: string[],
   capabilities: PanelDefinition['capabilities'] = ['read', 'edit', 'select'],
 ) {
-  return declarePanel({
+  return hostTemplate({
     id,
     title,
     version: 1,
@@ -36,7 +37,7 @@ export const authorTools = [
     ['inspect', 'start', 'pause', 'resume', 'restart', 'latest', 'stop'],
     ['read', 'run'],
   ),
-  declarePanel({
+  hostTemplate({
     id: 'execution-metrics',
     title: '실행 지표',
     version: 1,
@@ -52,7 +53,7 @@ export const authorTools = [
     ['read', 'run'],
   ),
   gamePanel('console', '콘솔', [380, 490], ['send', 'step'], ['read', 'run']),
-  declarePanel({
+  hostTemplate({
     id: 'problems',
     title: '문제',
     version: 1,

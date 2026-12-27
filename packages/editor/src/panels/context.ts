@@ -1,10 +1,11 @@
-import { declarePanel, type Instances } from './definition'
+import { hostTemplate } from './foundation'
+import { type Instances } from './definition'
 import { declarationReader } from '../../../engine/src/authoring'
 import { openContextTools, type ContextReport } from '../../../engine/src/context-tools'
 import { asIssue, err, type Result } from '../../../engine/src/result'
 import { inventoryDocument } from '../../../../examples/reactive-context/workbench'
 
-export const contextPanel = declarePanel({
+export const contextPanel = hostTemplate({
   id: 'reactive-context',
   title: '컨텍스트 · 번역',
   version: 1,

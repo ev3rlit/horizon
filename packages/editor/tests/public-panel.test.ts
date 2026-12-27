@@ -157,7 +157,12 @@ test('the public API rejects incomplete panels, invalid overrides and missing ne
   assert.throws(() =>
     derivePanel(weather, { id: weather.id, title: weather.title, version: weather.version }),
   )
-  assert.throws(() => derivePanel(structureInspector, panel))
+  assert.throws(() =>
+    derivePanel(structureInspector, panel, {
+      kind: 'add',
+      row: { ...clouds, kind: 'number' },
+    }),
+  )
   assert.throws(() => exportKit({ definitions: [dashboard] }))
   assert.throws(() =>
     readKit({

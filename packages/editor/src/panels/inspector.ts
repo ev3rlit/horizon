@@ -14,7 +14,7 @@ const structureFields = (
   row: { id: field, label: fields[field][0], kind: 'number', binding: { source: 'feature', field } },
 }))
 
-function inspectorPanel(identity: Identity, parts: ControlStep[], base?: PanelDefinition) {
+export function inspectorPanel(identity: Identity, parts: ControlStep[], base?: PanelDefinition) {
   const panel = declarePanel({
     id: identity.id,
     version: identity.version,

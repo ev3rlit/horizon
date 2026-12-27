@@ -113,7 +113,7 @@ export function problems(editor: Editor) {
     })
   }
   for (const [tool, draft] of editor.sources) {
-    if (editor.kind(tool) !== 'declaration') continue
+    if (editor.renderer(tool) !== 'declaration') continue
     const { model, error, where } = inspectDeclaration(editor.game, draft)
     if (!error) continue
     const index = indexLines(draft.text)
@@ -141,8 +141,8 @@ export function problems(editor: Editor) {
       })
   }
   if (editor.playback.error) {
-    const console = editor.workspace.objects.find((t) => editor.kind(t.id) === 'console')
-    const runtime = editor.workspace.objects.find((t) => editor.kind(t.id) === 'runtime-inspector')
+    const console = editor.workspace.objects.find((t) => editor.renderer(t.id) === 'console')
+    const runtime = editor.workspace.objects.find((t) => editor.renderer(t.id) === 'runtime-inspector')
     const target = console ?? runtime
     if (target)
       list.push({

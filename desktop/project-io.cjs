@@ -312,7 +312,14 @@ function libraryDocument(text, projectId) {
     kit.version !== 1 ||
     !Array.isArray(kit.panels) ||
     !Array.isArray(kit.canvases) ||
-    !kit.panels.every((p) => p?.renderer === 'controls' && p.base === 'inspector') ||
+    !kit.panels.every(
+      (p) =>
+        p?.renderer === 'controls' &&
+        (p.base === 'inspector' ||
+          (p.base === 'viewport' &&
+            ['viewport', 'play'].includes(p.adapter?.id) &&
+            p.adapter.version === 1)),
+    ) ||
     !kit.canvases.every((c) => c?.kind === 'everlight.canvas') ||
     Object.keys(value).some((k) => !['kind', 'version', 'project', 'documents', 'library'].includes(k))
   )

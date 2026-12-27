@@ -39,13 +39,13 @@ function sourceChange(editor: Editor, id: string, source: SourceDraft): WorldCom
     reject('ui.unsaved', [id], 'UI는 별도 선언입니다. 도구에서 먼저 저장하거나 취소하세요.')
   if (context?.kind === 'lens')
     return { ...base, kind: 'keyframe', at: context.at, pose: { ...context.pose, fov: number(text) } }
-  if (editor.kind(id) === 'signals') {
+  if (editor.renderer(id) === 'signals') {
     const result = bindSignals({ ...editor.game, ...base }, text)
     if (!result.ok) throw new EngineFault(result.error)
     return result.value
   }
   const parsed =
-    context?.kind !== 'rule' && editor.kind(id) === 'declaration'
+    context?.kind !== 'rule' && editor.renderer(id) === 'declaration'
       ? worldInput(readDeclaration(text, format))
       : declarationSource(text, format).read()
   if (!parsed.ok) throw new EngineFault(parsed.error)
@@ -57,7 +57,7 @@ function sourceChange(editor: Editor, id: string, source: SourceDraft): WorldCom
       rule: context.rule,
       value: ruleSchema.parse(parsed.value),
     }
-  if (editor.kind(id) !== 'declaration')
+  if (editor.renderer(id) !== 'declaration')
     reject('draft.pending', [id], '도구에서 먼저 입력을 적용하세요.')
   return { ...base, kind: 'replace', world: parsed.value }
 }

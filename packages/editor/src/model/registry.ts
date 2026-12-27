@@ -1,8 +1,13 @@
 import { changeWorkspace, type Pair, type Workspace, type Tool, type Layout } from './workspace'
 import { sameData } from '../../../engine/src/declarations'
 import { reject } from './edit'
+import { composeSurface, validateSurface } from '../panels/foundation'
 import { authorTools } from '../panels/game-tools'
-import { structureInspector } from '../panels/inspector'
+import { inspectorPanel } from '../panels/inspector'
+import { worldTemplates } from '../panels/authoring'
+import { buildPanel } from '../panels/composer'
+import type { Control } from '../panels/controls'
+import type { ControlStep } from '../panels/definition'
 import { contextPanel } from '../panels/context'
 import { planPanel } from '../panels/plan-review'
 import { propertyPanel, rowsOf } from '../panels/controls'
@@ -14,75 +19,102 @@ import {
 } from '../panels/definition'
 export { declarePanel } from '../panels/definition'
 
-function spec(title: string, base: Tool['kind'], size: Pair, ...commands: string[]) {
-  return { title, base, size, commands: ['dock', 'duplicate', 'close', ...commands] }
-}
-// A presentation augments a CLI tool, never its layout schema. All tool names
-// and commands are data; only the browser registry knows the TSX implementation.
-const legacy = {
-  viewport: spec('월드 뷰포트', 'viewport', [860, 560], 'select', 'camera', 'seek', 'play', 'translate'),
-  inspector: structureInspector,
-  hierarchy: spec(
-    '계층',
-    'inspector',
-    [340, 460],
-    'select',
-    'focus',
-    'copyFeature',
-    'translate',
-    'append',
-    'remove',
-  ),
-  assets: spec('에셋 · 재질', 'inspector', [380, 480], 'parameter'),
-  declaration: spec('선언 편집기', 'inspector', [570, 590], 'replace', 'validate', 'inspect'),
-  signals: spec('신호 연결', 'inspector', [540, 600], 'validate', 'connect'),
-  play: spec('독립 플레이', 'viewport', [760, 520], 'seek', 'play', 'send', 'reset'),
-  terrain: spec('지형 · 조명', 'inspector', [385, 530], 'parameter'),
-  shader: spec('표면 셰이더', 'inspector', [400, 550], 'parameter'),
-  timeline: spec('카메라 타임라인', 'inspector', [450, 550], 'seek', 'keyframe'),
-  rules: spec('행동 규칙', 'inspector', [435, 510], 'toggle', 'replace'),
-  ui: spec('UI', 'inspector', [445, 580], 'present', 'inspect'),
-  profiler: spec('실행 정보', 'inspector', [420, 480], 'inspect'),
-} as const
 export type Kind = string
 export type Presentation = { id: string; kind: string; version: number; properties?: Values }
-export const catalog = Object.fromEntries(
-  Object.entries(legacy).map(([id, spec]) => {
-    if (spec === structureInspector) return [id, spec]
-    const picks = ['viewport', 'hierarchy'].includes(id)
-    const edits = spec.commands.some((c) =>
-      ['field', 'replace', 'translate', 'parameter', 'keyframe', 'connect'].includes(c),
-    )
-    const follows = id === 'hierarchy'
-    return [
-      id,
-      declarePanel({
-        id,
-        version: 1,
-        renderer: id,
-        ...spec,
-        targets: follows ? ['feature', 'selection'] : ['world'],
-        capabilities: [
-          'read',
-          ...(picks ? ['select' as const] : []),
-          ...(edits ? ['edit' as const] : []),
-          ...(spec.commands.includes('play') ? ['run' as const] : []),
-        ],
-        inputs: follows ? [{ id: 'target', type: 'feature', clock: 'selection' }] : [],
-        outputs: picks ? [{ id: 'selection', type: 'feature', clock: 'selection' }] : [],
-      }),
-    ]
-  }),
-) as Record<string, PanelDefinition>
-
 type Library = { definitions?: PanelDefinition[] }
-export const builtins = [
-  ...Object.values(catalog),
+const templates = [
+  ...Object.values(worldTemplates),
   propertyPanel,
   ...authorTools,
   contextPanel,
   planPanel,
 ]
+export type PanelOptions = {
+  id: string
+  title: string
+  version?: number
+  size?: readonly [number, number]
+  /** Named entity selections exposed by the panel. */
+  inputs?: readonly string[]
+  /** Project definitions available to embedded panel references, including their dependencies. */
+  dependencies?: readonly PanelDefinition[]
+}
+
+function compose(options: PanelOptions, parts: ControlStep[], base?: PanelDefinition) {
+  const { id, title, version = 1, size = base?.size ?? [368, 496], dependencies = [] } = options
+  if (base && base.id === id && base.version === version)
+    reject('panel.duplicate', ['version'], '새 ID 또는 다른 버전을 지정하세요.')
+  const inputs = options.inputs ?? base?.inputs.filter((p) => p.type === 'entity').map((p) => p.id) ?? []
+  const source = declarePanel({ id, title, version, size: [...size], renderer: 'controls', parts })
+  const panel = buildPanel(source, registryFor({ definitions: [...dependencies] }), inputs, base)
+  // Check the whole graph including this root against the editor's nesting and identifier rules.
+  new PanelRegistry([...dependencies, panel])
+  return panel
+}
+
+/** Compose a panel and infer its contract from the controls and embedded panels. */
+export function definePanel({
+  rows,
+  from,
+  ...options
+}: PanelOptions & { rows: readonly Control[]; from?: PanelDefinition }) {
+  const steps = rows.map((row): ControlStep => ({ kind: 'add', row }))
+  if (!from) return compose(options, steps)
+  // A canonical reconstruction cannot change the identity or host contract.
+  if (from.id === options.id && from.version === (options.version ?? 1)) {
+    const copy = declarePanel({
+      ...from,
+      title: options.title,
+      size: options.size ? [...options.size] : from.size,
+      parts: steps,
+    })
+    if (options.inputs || options.dependencies || !templates.some((source) => sameData(source, copy)))
+      reject('panel.duplicate', [options.id], '다른 ID 또는 다음 판본을 지정하세요.')
+    return copy
+  }
+  if (from.adapter || from.presentation) return fromTemplate(from, options, steps)
+  return compose(options, steps, from)
+}
+
+function fromTemplate(base: PanelDefinition, options: PanelOptions, parts: ControlStep[]) {
+  const { id, title, version = 1, size = base.size } = options
+  if (options.inputs || options.dependencies || (id === base.id && version === base.version))
+    reject('panel.adapter', [id], '원본의 연결 계약을 유지하고 다른 ID 또는 판본을 지정하세요.')
+  const identity = { id, title, version, size: [...size] as [number, number] }
+  const panel =
+    base.presentation === 'inspector'
+      ? inspectorPanel(identity, parts, base)
+      : composeSurface(base, identity, parts)
+  new PanelRegistry([panel])
+  return panel
+}
+
+/** Preserve the ordered source chain while recalculating the contract from the resulting rows. */
+export function derivePanel(base: PanelDefinition, options: PanelOptions, ...changes: ControlStep[]) {
+  if (base.adapter || base.presentation === 'inspector')
+    return fromTemplate(base, options, [...base.parts, ...changes])
+  if (!usesGenericControls(base)) reject('panel.adapter', ['renderer'], '일반 컨트롤 패널을 지정하세요.')
+  return compose(options, [...base.parts, ...changes], base)
+}
+
+/** Built-ins and consumers both compose public rows through definePanel. */
+export const builtins = Object.freeze(
+  templates.map((from) =>
+    definePanel({
+      from,
+      id: from.id,
+      title: from.title,
+      version: from.version,
+      rows: rowsOf(from).rows.map(({ item }) => item),
+    }),
+  ),
+)
+export const catalog = Object.fromEntries(
+  builtins.filter((p) => Object.hasOwn(worldTemplates, p.id)).map((p) => [p.id, p]),
+)
+export const editorPanels: Readonly<Record<string, PanelDefinition>> = Object.freeze(
+  Object.fromEntries(builtins.map((panel) => [panel.id, panel])),
+)
 export class PanelRegistry {
   private definitions = new Map<string, Map<number, PanelDefinition>>()
   constructor(extra: PanelDefinition[] = []) {
@@ -98,7 +130,8 @@ export class PanelRegistry {
           ['definitions', def.id, 'version'],
           '이미 등록된 패널입니다. ' + def.id,
         )
-      if (!builtins.includes(input) && (def.renderer !== 'controls' || def.base !== 'inspector'))
+      if (def.adapter) validateSurface(def, editorPanels[def.adapter.id])
+      else if (def.renderer !== 'controls' || def.base !== 'inspector')
         reject(
           'panel.extension',
           ['definitions', def.id, 'renderer'],
@@ -196,20 +229,34 @@ export function newId(ws: Workspace, kind: string) {
   while (ws.objects.some((t) => t.id === kind + '-' + i)) i++
   return kind + '-' + i
 }
-export function createTool(ws: Workspace, entry: PanelDefinition, position?: Pair, as?: string) {
+export function createTool(
+  ws: Workspace,
+  entry: PanelDefinition,
+  position?: Pair,
+  as?: string,
+  independent?: ReadonlySet<string>,
+) {
   const kind = entry.id
   const id = as ?? newId(ws, kind)
-  const primary = ws.objects.find((t) => t.kind === 'viewport')
+  const primary = ws.objects.find(
+    (t): t is Extract<Tool, { kind: 'viewport' }> => t.kind === 'viewport' && !independent?.has(t.id),
+  )
   const scope = primary?.selectionScope ?? 'scene'
   const tool: Tool =
     entry.base === 'viewport'
-      ? { id, kind: 'viewport', document: 'world', selectionScope: kind === 'play' ? id : scope }
+      ? {
+          id,
+          kind: 'viewport',
+          document: 'world',
+          selectionScope: entry.adapter?.id === 'play' ? id : scope,
+        }
       : {
           id,
           kind: 'inspector',
           document: 'world',
           target:
-            primary && (entry.targets.includes('feature') || Object.hasOwn(catalog, kind))
+            primary &&
+            (entry.targets.includes('feature') || Object.hasOwn(catalog, entry.adapter?.id ?? kind))
               ? { kind: 'selection', scope }
               : { kind: 'feature', id: 'unselected' },
         }

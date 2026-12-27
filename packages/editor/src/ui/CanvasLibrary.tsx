@@ -40,7 +40,8 @@ function Preview({ layout, plan, editor }: { layout: Layout; plan: Plan; editor:
   ): React.ReactNode {
     if ('ref' in node) {
       const ref = plan.members.find((m) => m.id === node.ref)!.panel
-      const label = registry.get(ref.id, ref.version).title
+      const definition = registry.get(ref.id, ref.version)
+      const label = definition.title
       return (
         <g>
           <rect
@@ -49,7 +50,7 @@ function Preview({ layout, plan, editor }: { layout: Layout; plan: Plan; editor:
             width={Math.max(0, w - 4)}
             height={Math.max(0, h - 4)}
             rx="5"
-            className={ref.id === 'viewport' ? 'scene-area' : ''}
+            className={definition.adapter?.id === 'viewport' ? 'scene-area' : ''}
           />
           {w > 50 && h > 23 && (
             <text textAnchor="middle" x={x + w / 2} y={y + h / 2 + 4}>

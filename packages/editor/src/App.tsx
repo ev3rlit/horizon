@@ -94,7 +94,7 @@ function useHosts(
     sessions.sync()
     for (const id of hosts.keys()) {
       const tool = editor.workspace.objects.find((t) => t.id === id)
-      if (!tool || editor.kind(id) !== 'viewport') scene.release(id)
+      if (!tool || editor.renderer(id) !== 'viewport') scene.release(id)
       if (!tool) hosts.delete(id)
     }
   }, [editor, editor.workspace, editor.notes, hosts, scene, sessions])
@@ -388,7 +388,7 @@ export function App({
     if (page.id !== sheet.id && !editor.tab({ kind: 'select', id: page.id }).ok) return
     if (!editor.layout([{ kind: 'activate', id }], page.id).ok) return
     focusNested({ id })
-    showTool(id, editor.kind(id) === 'viewport')
+    showTool(id, editor.renderer(id) === 'viewport')
     if (compact) setCompactTool(id)
     setFull(undefined)
     browse(false)
@@ -396,7 +396,7 @@ export function App({
   const lastPending = useRef<string>(undefined)
   const nextPending = (widget = false) => {
     const changes = objects.filter(
-      (t) => editor.hasPending(t.id) && (!widget || editor.kind(t.id) === 'ui'),
+      (t) => editor.hasPending(t.id) && (!widget || editor.renderer(t.id) === 'ui'),
     )
     if (!changes.length) return
     const index = changes.findIndex((t) => t.id === lastPending.current)

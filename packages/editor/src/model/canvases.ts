@@ -438,7 +438,7 @@ export function changeTabs(source: Desk, input: TabCommand) {
       const role = spec.id
       const id = cmd.as
       if (spec.base === 'viewport' && cmd.pin) return invalid('뷰포트에는 고정 대상이 없습니다.')
-      if ((spec.presentation === 'inspector' || role === 'hierarchy') && !cmd.pin)
+      if ((spec.presentation === 'inspector' || spec.adapter?.id === 'hierarchy') && !cmd.pin)
         reject('canvas.binding', ['pin'], '단독 탭에서 확인할 구조물 ID를 지정하세요.')
       objects.push(
         spec.base === 'viewport'

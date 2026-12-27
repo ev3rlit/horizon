@@ -317,14 +317,6 @@ main > .slot > .tool-host > .tool,
   min-width: 0;
   touch-action: none;
 }
-.handle svg {
-  color: #b8c1cb;
-}
-.handle svg:first-child {
-  color: #717985;
-  width: 14px;
-  margin-right: -3px;
-}
 .handle strong {
   font-weight: 600;
   font-size: 13px;
@@ -830,7 +822,6 @@ h2 {
   }
 }
 @container (max-width:300px) {
-  .handle svg:nth-child(2),
   .transport output {
     display: none;
   }

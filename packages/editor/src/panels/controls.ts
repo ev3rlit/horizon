@@ -122,6 +122,8 @@ function compileRows(def: PanelDefinition) {
   if (rows.length > 128) reject('control.count', ['parts'], '패널 하나에 128개까지 배치할 수 있습니다.')
   for (const { item, source } of rows) {
     validateControl(item, source)
+    if (item.kind === 'slot' && !def.adapter)
+      reject('panel.adapter', source, '등록된 패널의 영역만 사용할 수 있습니다.')
     const path = new Set<string>([item.id])
     let cursor = item.parent
     while (cursor) {

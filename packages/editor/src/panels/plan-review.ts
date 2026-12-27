@@ -1,8 +1,9 @@
-import { declarePanel, type Instances } from './definition'
+import { hostTemplate } from './foundation'
+import { type Instances } from './definition'
 import type { IntentArguments, DelegationReview } from 'everlight-engine/interface'
 import type { Result } from '../../../engine/src/result'
 
-export const planPanel = declarePanel({
+export const planPanel = hostTemplate({
   id: 'plan-review',
   version: 1,
   renderer: 'plan-review',

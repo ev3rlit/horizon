@@ -1,3 +1,4 @@
+import { rendererOf } from '../panels/definition'
 import { rememberLayout } from './layout-history'
 import type { ProjectTools } from '../panels/project'
 import { updateLibrary, withPublished, type Inventory, type LibraryChange } from '../panels/library'
@@ -208,7 +209,7 @@ export class Editor {
   widget(id: string) {
     const existing = this.widgets.get(id)
     if (existing) return existing
-    if (this.kind(id) !== 'ui') reject('tool.unsupported', ['objects', id], 'UI 도구를 선택하세요.')
+    if (this.renderer(id) !== 'ui') reject('tool.unsupported', ['objects', id], 'UI 도구를 선택하세요.')
     const file = new WidgetFile()
     this.widgets.set(id, file)
     return file
@@ -217,7 +218,12 @@ export class Editor {
     if (this.atomic) return this.locked()
     const id = this.target(tool)
     const slot = this.workspace.objects.find((t) => t.id === tool)
-    if (!id || slot?.kind !== 'inspector' || this.kind(tool) !== 'hierarchy' || this.copies.has(tool))
+    if (
+      !id ||
+      slot?.kind !== 'inspector' ||
+      this.renderer(tool) !== 'hierarchy' ||
+      this.copies.has(tool)
+    )
       return
     const scope = slot.target.kind === 'selection' ? slot.target.scope : undefined
     this.copies.set(tool, {
@@ -268,7 +274,7 @@ export class Editor {
     return result
   }
   async connect(id: string, initial: string) {
-    if (this.kind(id) !== 'signals')
+    if (this.renderer(id) !== 'signals')
       return this.log<void>('game', 'connect', err(issue('tool.unsupported')))
     const source = this.sources.get(id)
     const text = source?.text ?? this.signalSources.get(id) ?? initial
@@ -278,11 +284,18 @@ export class Editor {
     )
     if (!change.ok) return this.log<void>('game', 'connect', change)
     const result = await this.edit([change.value])
-    if (result.ok && this.workspace.objects.some((t) => t.id === id) && this.kind(id) === 'signals') {
+    if (
+      result.ok &&
+      this.workspace.objects.some((t) => t.id === id) &&
+      this.renderer(id) === 'signals'
+    ) {
       this.signalSources.set(id, text)
       if (this.sources.get(id) === source) this.discard(id)
     }
     return result
+  }
+  renderer(id: string) {
+    return rendererOf(this.definition(id))
   }
   definition(id: string) {
     const instance = this.notes.tools.find((t) => t.id === id)
@@ -397,7 +410,7 @@ export class Editor {
     if (slot?.kind !== 'inspector' || !this.game.world.architecture.features.some((f) => f.id === id))
       return
     if (slot.target.kind === 'selection') this.select(slot.target.scope, id)
-    else if (this.kind(tool) === 'hierarchy') {
+    else if (this.renderer(tool) === 'hierarchy') {
       this.layout(
         [{ kind: 'target', id: tool, target: { kind: 'feature', id } }],
         pageFor(this, tool).id,
@@ -406,11 +419,14 @@ export class Editor {
   }
   openToolTab(name: Kind, version?: number): Result<string> {
     const page = this.activeTab.id
-    const view = scopeOf(this, page).objects.find((t) => t.kind === 'viewport')
+    const view = scopeOf(this, page).objects.find(
+      (t) => t.kind === 'viewport' && this.renderer(t.id) === 'viewport',
+    )
     const id = newId(this.workspace, name)
-    const current = view
-      ? this.selections[view.document + '/' + view.selectionScope]
-      : this.target(scopeOf(this, page).objects[0].id)
+    const current =
+      view?.kind === 'viewport'
+        ? this.selections[view.document + '/' + view.selectionScope]
+        : this.target(scopeOf(this, page).objects[0].id)
     const pin = featurePort(registryFor(this.notes).get(name, version))
       ? (current ?? this.game.world.architecture.features[0]?.id)
       : undefined
@@ -447,7 +463,7 @@ export class Editor {
     this.notify()
   }
   async commitText(id: string) {
-    if (this.kind(id) !== 'declaration')
+    if (this.renderer(id) !== 'declaration')
       return this.log<void>('game', 'replace', err(issue('tool.unsupported')))
     const source = this.sources.get(id)
     if (!source) return ok(undefined)
@@ -564,7 +580,7 @@ export class Editor {
           const slot = this.workspace.objects.find((t) => t.id === tool)
           if (
             !slot ||
-            (this.kind(tool) !== 'viewport' && this.definition(tool).presentation !== 'inspector')
+            (this.renderer(tool) !== 'viewport' && this.definition(tool).presentation !== 'inspector')
           )
             reject('tool.unsupported', ['objects', tool], '위치를 편집할 도구가 없습니다.')
           const target =
@@ -685,7 +701,7 @@ export class Editor {
       undefined,
       () => {
         for (const [id, source] of this.sources)
-          if (this.kind(id) === 'signals') this.signalSources.set(id, source.text)
+          if (this.renderer(id) === 'signals') this.signalSources.set(id, source.text)
         this.clearDrafts()
       },
       write,
@@ -789,6 +805,14 @@ export class Editor {
     if (!stack.length) return ok(undefined)
     return this.replaceLayout(() => stack.at(-1)!, direction, direction)
   }
+  private retainsPanel(id: string, workspace: Workspace, notes: Desk['notes']) {
+    const saved = notes.tools.find((t) => t.id === id)
+    const kind = saved?.kind ?? workspace.objects.find((t) => t.id === id)?.kind
+    if (!kind || kind !== this.kind(id)) return false
+    const current = this.definition(id)
+    const incoming = registryFor(notes).get(kind, saved?.version)
+    return current === incoming || sameData(current, incoming)
+  }
   private checkedDesk({ workspace: next, notes }: Desk): Desk {
     const metadata = validateNotes(
       next,
@@ -797,7 +821,7 @@ export class Editor {
     if (!sameData(next.documents, this.workspace.documents))
       reject('workspace.document', ['documents'], '열린 월드와 작업 공간의 문서 참조가 다릅니다.')
     for (const [id, file] of this.widgets) {
-      if (file.dirty && metadata.tools.find((t) => t.id === id)?.kind !== 'ui')
+      if (file.dirty && !this.retainsPanel(id, next, metadata))
         reject('ui.unsaved', ['objects', id], 'UI에서 선언을 저장하거나 이전 저장본으로 복원하세요.')
     }
     for (const id of [
@@ -809,12 +833,7 @@ export class Editor {
       ...this.forms.keys(),
       ...this.copies.keys(),
     ]) {
-      const incoming =
-        metadata.tools.find((t) => t.id === id)?.kind ?? next.objects.find((t) => t.id === id)?.kind
-      if (
-        incoming !== this.kind(id) ||
-        this.definition(id).version !== (metadata.tools.find((t) => t.id === id)?.version ?? 1)
-      )
+      if (!this.retainsPanel(id, next, metadata))
         reject('draft.pending', ['objects', id], '먼저 입력을 적용하거나 취소하세요.')
     }
     return { workspace: next, notes: metadata }
@@ -829,12 +848,7 @@ export class Editor {
     if (!navigation)
       rememberLayout({ workspace: current, notes: this.notes }, this.past, this.future, direction)
     for (const { id } of current.objects) {
-      const incoming =
-        metadata.tools.find((t) => t.id === id)?.kind ?? next.objects.find((t) => t.id === id)?.kind
-      if (
-        incoming !== this.kind(id) ||
-        this.definition(id).version !== (metadata.tools.find((t) => t.id === id)?.version ?? 1)
-      ) {
+      if (!this.retainsPanel(id, next, metadata)) {
         this.instances.release(id)
         this.entities.delete('tool/' + id)
         this.widgets.delete(id)
@@ -850,7 +864,7 @@ export class Editor {
       this.playback.baseline &&
       !next.objects.some((t) => {
         const panel = this.definition(t.id)
-        return panel.capabilities.includes('run') && panel.id !== 'play' && panel.id !== 'viewport'
+        return panel.capabilities.includes('run') && panel.base !== 'viewport'
       })
     )
       this.playback.dispose()

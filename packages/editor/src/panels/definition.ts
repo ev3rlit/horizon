@@ -67,6 +67,7 @@ export const controlSchema = z.strictObject({
     'column',
     'tabs',
     'panel',
+    'slot',
   ]),
   unit: label.optional(),
   min: z.number().optional(),
@@ -91,6 +92,7 @@ export const panelSchema = ref.extend({
   title: label,
   renderer: key,
   presentation: z.literal('inspector').optional(),
+  adapter: ref.optional(),
   documents: z
     .array(z.enum(['world']))
     .min(1)
@@ -114,7 +116,9 @@ export type Values = z.output<typeof values>
 export type Port = z.output<typeof port>
 // Only plain controls can be embedded in another panel.
 export const usesGenericControls = (definition: PanelDefinition) =>
-  definition.renderer === 'controls' && !definition.presentation
+  definition.renderer === 'controls' && !definition.presentation && !definition.adapter
+export const rendererOf = (definition: PanelDefinition) =>
+  definition.adapter?.id ?? definition.presentation ?? definition.renderer
 export const featurePort = (definition: PanelDefinition) =>
   definition.inputs.find((p) => p.type === 'feature')?.id
 const declared = new WeakSet<PanelDefinition>()
@@ -173,6 +177,21 @@ export class Instances {
   readonly focus = new Map<string, string>()
   get size() {
     return this.closing.size
+  }
+  /** A closed or replaced panel must never receive the old panel's file. */
+  async read<T>(id: string, load: () => Promise<T>) {
+    let active = true
+    const release = this.own(id, () => {
+      active = false
+    })
+    try {
+      const value = await load()
+      return active ? value : undefined
+    } catch (error) {
+      if (active) throw error
+    } finally {
+      release()
+    }
   }
   own(id: string, dispose: () => void) {
     const all = this.closing.get(id) ?? new Set<() => void>()
