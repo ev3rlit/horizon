@@ -132,6 +132,11 @@ export function live(canvas: HTMLCanvasElement, api: Api, initial: Values, hooks
     request()
   }
   function select(instance?: string) {
+    const parts = shown?.body.parts
+    if (instance && parts && !parts.has(instance)) {
+      const id = instance
+      instance = [...parts].find(([, part]) => part.id === id)?.[0]
+    }
     const binding = instance && shown?.body.parts.get(instance)
     if (!binding || !instance) {
       hooks.select()
