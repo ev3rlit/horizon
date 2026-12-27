@@ -140,6 +140,26 @@ try {
             assert.equal(pose.glyphs, output.moves[0].glyphs)
             pose.center = center
           }
+          output.scaled = []
+          let lastX
+          for (const [index, x] of [0, ...cases.measurement.cameraX, 0].entries()) {
+            const hidden = index === 9
+            const expected = 500 - 80 * x
+            const pose = await call('scaledMarker', { x, hidden })
+            const captureFrame = await capture(backend + '-scaled-' + index, 1000, 700)
+            assert.deepEqual(pose.record.outputExtent, [1600, 1200])
+            assert.equal(pose.record.scale, 2)
+            assert.equal(captureFrame.data[4 * (expected + 350 * 1000)] > 127, !hidden)
+            if (lastX !== undefined) await page.mouse.click(lastX, 350)
+            await page.mouse.click(expected, 350)
+            const inputs = await call('markerInput')
+            output.scaled.push({ ...pose, inputs })
+            assert.equal(inputs.length, index ? 2 : 1)
+            assert.equal(inputs.at(-1).key, hidden ? undefined : 'inspect')
+            assert.ok(inputs.every((input) => input.frame === pose.record.frame))
+            if (index) assert.equal(inputs[0].key, undefined)
+            lastX = expected
+          }
           let actions = 0
           for (const [kind, , , , expected] of cases.panel.hits) {
             const pose = await call('panel', kind)
@@ -170,6 +190,7 @@ try {
           output.brightness = await call('read')
           assert.deepEqual(output.brightness.changes, [65])
           output.counters = await call('closeGPU')
+          output.navigation = []
           for (const [i, kind] of ['dom', 'canvas', backend, backend].entries()) {
             if (kind === 'canvas' || i === 2) {
               await page.reload()
@@ -180,7 +201,22 @@ try {
             output.semantic.push(semantics)
             assert.deepEqual(semantics, output.semantic[0])
             const button = page.getByRole('button', { name: '상세' })
-            await button.press('Enter', { timeout: 2500 })
+            const tree = await page
+              .locator('section[data-everlight-input]')
+              .ariaSnapshot({ timeout: 2500 })
+            await button.focus({ timeout: 2500 })
+            const focus = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))
+            const order = [await focus()]
+            await page.keyboard.press('Tab')
+            order.push(await focus())
+            await page.keyboard.press('Shift+Tab')
+            order.push(await focus())
+            output.navigation.push({ tree, order })
+            assert.deepEqual(order, ['상세', '닫기', '상세'])
+            assert.deepEqual(tree, output.navigation[0].tree)
+            assert.ok(await page.getByRole('button', { name: '판매' }).isDisabled())
+            assert.deepEqual(semantics[0].at(-1), [0, 100, 75])
+            await page.keyboard.press('Enter')
             assert.equal(await call('unbind'), ++actions)
           }
           const timing = [...output.moves, ...output.updates]

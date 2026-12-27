@@ -106,9 +106,56 @@ for (const backend of ['webgpu', 'webgl2']) {
   assert.equal(rec.semantic.length, 4)
   for (const roles of rec.semantic) assert.deepEqual(roles, rec.semantic[0])
   assert.ok(rec.semantic[0].some(([role, name]) => role === 'button' && name === '상세'))
+  let extended = false
+  if (rec.scaled || process.argv.includes('--extended')) {
+    assert.equal(rec.scaled.length, 10)
+    for (const [index, camera] of [0, ...cases.measurement.cameraX, 0].entries()) {
+      const px = pixels(backend + '-scaled-' + index, 1000, 700)
+      const row = rec.scaled[index]
+      const x = 500 - 80 * camera
+      let count = 0,
+        sumX = 0,
+        sumY = 0
+      for (let u = 0; u < 1000; u++)
+        for (let v = 330; v < 370; v++) {
+          if (px(u, v)[0] < 128) continue
+          count++
+          sumX += u + 0.5
+          sumY += v + 0.5
+        }
+      const hidden = index === 9
+      assert.equal(count, hidden ? 0 : 100)
+      if (!hidden) assert.ok(Math.abs(sumX / count - x) <= 1 && Math.abs(sumY / count - 350) <= 1)
+      assert.deepEqual(row.record.outputExtent, [1600, 1200])
+      assert.equal(row.record.scale, 2)
+      assert.equal(row.record.submission, row.submission)
+      assert.equal(row.inputs.length, index ? 2 : 1)
+      const click = row.inputs.at(-1)
+      assert.deepEqual([click.x, click.y, click.key], [x, 350, hidden ? undefined : 'inspect'])
+      assert.ok(row.inputs.every((input) => input.frame === row.record.frame))
+      if (index) assert.equal(row.inputs[0].key, undefined)
+    }
+    assert.equal(rec.navigation.length, 4)
+    for (const history of rec.navigation) {
+      assert.equal(history.tree, rec.navigation[0].tree)
+      assert.deepEqual(history.order, ['상세', '닫기', '상세'])
+    }
+    assert.deepEqual(rec.semantic[0][0].at(-1), [0, 100, 75])
+    assert.ok(
+      rec.semantic[0].some(
+        ([role, name, , disabled]) => role === 'button' && name === '판매' && disabled,
+      ),
+    )
+    extended = true
+  }
   const missing = measured.filter((t) => t.deviceStatus !== 'measured' || !(t.deviceMs > 0))
   assert.ok(measured.every((t) => Number.isFinite(t.prepareMs) && Number.isFinite(t.cpuSubmitMs)))
-  result[backend] = { still, checkpoints, missingDeviceSamples: missing.map((t) => t.submission) }
+  result[backend] = {
+    still,
+    checkpoints,
+    extended,
+    missingDeviceSamples: missing.map((t) => t.submission),
+  }
 }
 result.cross = score(...captures)
 result.readyForDeviceTiming = ['webgpu', 'webgl2'].every(

@@ -2,6 +2,7 @@ import {
   createGPU,
   mountGPU,
   marker,
+  hitFrame,
   worldPanel,
   panelPoint,
   worldInput,
@@ -59,6 +60,20 @@ const controls: UIFrame = {
       height: 40,
       color: '#333333',
     },
+    ...['판매', '닫기'].map((name, i): UIItem => ({
+      key: i ? 'close' : 'sell',
+      kind: 'control',
+      role: 'button',
+      action: i ? 'close' : 'sell',
+      name,
+      text: name,
+      disabled: i === 0,
+      x: 120 + i * 96,
+      y: 120,
+      width: 80,
+      height: 40,
+      color: '#333333',
+    })),
   ],
 }
 const screen = document.querySelector('canvas')!
@@ -171,9 +186,70 @@ async function move(x: number) {
   })
   return { ...info, point }
 }
+const markerClicks: { frame: number; key?: string; x: number; y: number }[] = []
+async function scaledMarker({ x, hidden }: { x: number; hidden: boolean }) {
+  const viewport = { left: 100, top: 50, width: 800, height: 600 }
+  screen.style.cssText = 'display:block;position:absolute;left:100px;top:50px;width:800px;height:600px'
+  if (screen.width !== 1600 || screen.height !== 1200) {
+    screen.width = 1600
+    screen.height = 1200
+  }
+  const stable = [1, 0, 0, 0, 0, 4 / 3, 0, 0, 0, 0, 0, -1, -x, 0, 0.1, 0]
+  const sampled = stable.slice()
+  sampled[12] += seq % 2 === 0 ? 0.001 : -0.001
+  const view: SurfaceView = {
+    ...base,
+    frame: seq + 1,
+    stable,
+    sampled,
+    viewport,
+    renderExtent: [960, 540],
+    eye: [x, 0, 0],
+  }
+  const depth = {
+    ...base,
+    frame: view.frame,
+    width: 960,
+    height: 540,
+    values: hidden ? new Float32Array(clear.length).fill(0.95) : clear,
+  }
+  const point = marker(view, [0, 0, -5], depth)
+  const frame: UIFrame = {
+    width: 800,
+    height: 600,
+    items: point
+      ? [
+          {
+            ...solid(
+              'marker',
+              point.x - viewport.left - 5,
+              point.y - viewport.top - 5,
+              10,
+              10,
+              '#ffffff',
+            ),
+            action: 'inspect',
+            name: '차량 정보',
+          },
+        ]
+      : [],
+  }
+  const { present, ...cost } = await driver.draw(frame)
+  await done()
+  if (!present({ ...stamp(++seq), scale: 2, layoutRevision: 2 })) throw Error('scaled frame not shown')
+  const record = driver.displayed!
+  screen.onclick = (e) => {
+    if (driver.displayed !== record || record.frame !== depth.frame) return
+    const key = hitFrame(frame, { x: e.offsetX, y: e.offsetY })?.action
+    markerClicks.push({ frame: record.frame, key, x: e.clientX, y: e.clientY })
+  }
+  return { ...cost, record, point }
+}
 let gestures: ReturnType<typeof worldInput> | undefined
 const changes: number[] = []
 async function panel(kind: string) {
+  screen.onclick = null
+  screen.style.cssText = 'display:block'
   screen.width = 400
   screen.height = 200
   const s = Math.sin(0.35),
@@ -316,7 +392,14 @@ async function bind(backend: Backend | 'canvas' | 'dom') {
   }
   return [...host.element.children]
     .filter((el) => el.hasAttribute('aria-label'))
-    .map((el) => [el.getAttribute('role'), el.getAttribute('aria-label'), el.getAttribute('value')])
+    .map((el) => [
+      el.getAttribute('role'),
+      el.getAttribute('aria-label'),
+      el.getAttribute('value'),
+      el.matches(':disabled'),
+      el.getAttribute('aria-disabled'),
+      el instanceof HTMLMeterElement ? [el.min, el.max, el.value] : null,
+    ])
 }
 async function unbind() {
   await attached?.dispose()
@@ -328,6 +411,8 @@ Object.assign(globalThis, {
   openGPU: open,
   reference,
   move,
+  scaledMarker,
+  markerInput: () => markerClicks.splice(0),
   panel,
   read: () => ({ events, accepted, changes, frame: driver.displayed?.frame }),
   setVisibility: (value: boolean) => {
