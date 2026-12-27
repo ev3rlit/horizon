@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Graphics v1 · 실기 화면 대조</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        background: #121516;
+        color: #f1f5ef;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1220px;
+        padding: 36px 4% 60px;
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid #3c4547;
+        padding-bottom: 1.25em;
+      }
+      h1 {
+        margin: 0.15em 0;
+        font-size: clamp(1.65rem, 4vw, 2.6rem);
+        letter-spacing: -0.04em;
+        line-height: 1.25;
+      }
+      small,
+      output,
+      a {
+        color: #a4dfc0;
+      }
+      p {
+        margin: 0.4em 0 0;
+        color: #c7d1d1;
+      }
+      .row,
+      .pair {
+        display: flex;
+        gap: 1em;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .row {
+        margin: 1.2em 0;
+      }
+      #note {
+        margin: 0 0 1.25em;
+        max-width: 100%;
+        word-break: keep-all;
+        text-wrap: pretty;
+      }
+      .pair {
+        align-items: flex-start;
+      }
+      article {
+        flex: 1 1 310px;
+        min-width: 0;
+      }
+      select,
+      button {
+        color: inherit;
+        background: #222a2d;
+        border: 1px solid #465256;
+        border-radius: 6px;
+        padding: 0.6em 0.8em;
+        font: inherit;
+        max-width: 100%;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: #344043;
+      }
+      :focus-visible {
+        outline: 3px solid #a4dfc0;
+        outline-offset: 3px;
+      }
+      label {
+        display: flex;
+        gap: 0.55em;
+        align-items: center;
+        min-width: 0;
+        max-width: 100%;
+      }
+      article label {
+        justify-content: space-between;
+        margin-bottom: 0.75em;
+      }
+      article img {
+        display: block;
+        width: 100%;
+        height: auto;
+        image-rendering: pixelated;
+        cursor: crosshair;
+        background: #0c0f11;
+      }
+      .detail {
+        margin-top: 10px;
+        height: 180px;
+        background-color: #0c0f11;
+        background-repeat: no-repeat;
+        image-rendering: pixelated;
+        position: relative;
+      }
+      .detail::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 12px;
+        height: 12px;
+        transform: translate(-50%, -50%);
+        outline: 1px solid #55f5ab;
+        box-shadow: 0 0 0 2px #122822;
+      }
+      article p {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1em;
+        justify-content: space-between;
+        font-size: 0.91rem;
+      }
+      footer {
+        border-top: 1px solid #3c4547;
+        padding-top: 1em;
+        margin-top: 1.6em;
+        font-size: 0.93em;
+      }
+      @media (max-width: 730px) {
+        body {
+          padding-top: 20px;
+        }
+        .row {
+          gap: 0.6em;
+        }
+        .detail {
+          height: 96px;
+        }
+        article {
+          flex-basis: 46%;
+        }
+        article label {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.3em;
+        }
+        select,
+        button {
+          font-size: 0.92rem;
+          padding: 0.42em;
+        }
+        article p {
+          gap: 0.2em;
+          font-size: 0.85rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <small>EVERLIGHT　/　GRAPHICS V1　/　04</small>
+      <h1>실기 화면 대조</h1>
+      <p>
+        화면에서 한 점을 누르면 양쪽의 같은 좌표가 아래에 12배로 확대됩니다. 방향키로 한 픽셀씩 움직일 수
+        있습니다.
+      </p>
+    </header>
+    <noscript>이 페이지에서 화면을 선택하려면 JavaScript를 켜세요.</noscript>
+    <nav class="row" aria-label="측정 선택">
+      <label
+        >API<select id="api">
+          <option value="webgpu">WebGPU</option>
+          <option value="webgl2" selected>WebGL 2</option>
+        </select></label
+      >
+      <label>입력<select id="scene"></select></label>
+      <button id="reset" type="button">초기 좌표</button>
+      <output id="position" aria-live="polite"></output>
+    </nav>
+    <p id="note" aria-live="polite"></p>
+    <main class="pair">
+      <article>
+        <label
+          >왼쪽<select
+          ></select></label
+        ><img alt="왼쪽 원본" tabindex="0" />
+        <div class="detail" aria-hidden="true"></div>
+        <p><span></span><a target="_blank" rel="noopener">원본 열기 ↗</a></p>
+      </article>
+      <article>
+        <label
+          >오른쪽<select
+          ></select></label
+        ><img alt="오른쪽 원본" tabindex="0" />
+        <div class="detail" aria-hidden="true"></div>
+        <p><span></span><a target="_blank" rel="noopener">원본 열기 ↗</a></p>
+      </article>
+    </main>
+    <footer>
+      <a href="../../recovery.ko.md">측정 조건과 판정</a>
+      <p>
+        왼쪽 위가 (0, 0)입니다. 입력의 숫자는 프레임 순번이고 확대 영역의 초록 테두리는 선택한
+        픽셀입니다. 초기 좌표에서는 그 점의 RGB를, 다른 점에서는 원본 크기를 표시합니다. 원본은 표시
+        단계의 8비트 RGB입니다. 파일명은 이 바이트의 SHA-256입니다. 두 화면이 같으면 같은 파일을
+        가리킵니다.
+      </p>
+      <p>
+        가림과 해제는 선형 휘도로 판정했습니다. 표시 화면에서는 밝은 값이 압축됩니다. 정지·이동·주기와
+        GPU 비용은 전체 기록을 기준으로 봐 주세요.
+      </p>
+    </footer>
+    <script src="frames/data.js"></script>
+    <script>
+      const byId = (id) => document.getElementById(id)
+      const api = byId('api'),
+        scene = byId('scene'),
+        position = byId('position')
+      const panels = [...document.querySelectorAll('article')]
+      let group, x, y
+      function draw() {
+        position.textContent = '(' + x + ', ' + y + ')'
+        for (const panel of panels) {
+          const img = panel.querySelector('img')
+          if (!img.complete || !img.naturalWidth) continue
+          const crop = panel.querySelector('.detail')
+          crop.style.backgroundImage = 'url("' + img.src + '")'
+          crop.style.backgroundSize = img.naturalWidth * 12 + 'px ' + img.naturalHeight * 12 + 'px'
+          crop.style.backgroundPosition =
+            Math.round(crop.clientWidth / 2 - x * 12 - 6) +
+            'px ' +
+            Math.round(crop.clientHeight / 2 - y * 12 - 6) +
+            'px'
+          const selected = group.views[panel.querySelector('select').selectedIndex]
+          if (!selected || !img.src.endsWith(selected.file)) continue
+          panel.querySelector('span').textContent =
+            (group.x === x && group.y === y
+              ? 'RGB ' + selected.rgb.join(' · ')
+              : img.naturalWidth + ' × ' + img.naturalHeight) +
+            '　' +
+            selected.file.slice(0, 8)
+        }
+      }
+      function reset() {
+        x = group.x
+        y = group.y
+        draw()
+      }
+      function show(panel) {
+        const view = group.views[panel.querySelector('select').selectedIndex]
+        const img = panel.querySelector('img')
+        img.alt = group.title + ' · ' + view.label
+        panel.querySelector('.detail').style.backgroundImage = 'none'
+        panel.querySelector('span').textContent = ''
+        img.src = 'frames/' + view.file
+        panel.querySelector('a').href = img.src
+        draw()
+      }
+      function choose() {
+        group = groups[Number(scene.value)]
+        byId('note').textContent = group.note
+        x = group.x
+        y = group.y
+        panels.forEach((panel, i) => {
+          const list = panel.querySelector('select')
+          list.replaceChildren(...group.views.map((v, j) => new Option(v.label, j)))
+          list.selectedIndex = group.initial[i]
+          show(panel)
+        })
+      }
+      function load() {
+        scene.replaceChildren(
+          ...groups.flatMap((g, i) => (g.api === api.value ? [new Option(g.title, i)] : [])),
+        )
+        choose()
+      }
+      for (const panel of panels) {
+        const img = panel.querySelector('img')
+        const move = (a, b) => {
+          x = Math.min(img.naturalWidth - 1, Math.max(0, a))
+          y = Math.min(img.naturalHeight - 1, Math.max(0, b))
+          draw()
+        }
+        img.onload = draw
+        img.onclick = (e) =>
+          move(
+            Math.floor((e.offsetX / img.clientWidth) * img.naturalWidth),
+            Math.floor((e.offsetY / img.clientHeight) * img.naturalHeight),
+          )
+        img.onkeydown = (e) => {
+          if (!img.complete || !img.naturalWidth) return
+          const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
+            e.key
+          ]
+          if (d) {
+            e.preventDefault()
+            move(x + d[0], y + d[1])
+          }
+        }
+        panel.querySelector('select').onchange = () => show(panel)
+      }
+      window.onresize = draw
+      byId('reset').onclick = reset
+      api.onchange = load
+      scene.onchange = choose
+      load()
+    </script>
+  </body>
+</html>

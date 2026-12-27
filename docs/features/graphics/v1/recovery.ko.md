@@ -270,3 +270,11 @@ WebGL 2 직렬 계측 경로에서 두 설정 모두 첫 후보 `prefix`로 종�
 720p 접근 15,521개 중 WebGL 2 ⅔ 시간축에서 8단계 넘게 다른 위치는 6,083개이고 5,977개가 더 밝다. 1080p에서는 34,606개 중 7,476개가 다르고 7,314개가 더 밝다. `covered`가 바꾼 위치는 두 설정 세 구간 모두 0개다. 이 결과만으로 잘못된 이력과 화면 안에서 움직이는 반사를 구분할 수 없다.
 
 각 구간의 RGB 표본을 기록했다. `node examples/rendering/graphics/recovery/contact.mjs`로 재계산한다. `--local`을 붙이면 720개 원본 프레임의 지문을 검사한 뒤 같은 광선에서 RGB를 다시 추출한다.
+
+## 직접 보는 화면
+
+[실기 화면 대조 열기](measurements/recovery/index.html) · [원본 확인 코드](../../../../examples/rendering/graphics/recovery/gallery.mjs)
+
+두 API에 걸쳐 29개 비교와 중복을 제외한 63장을 담았다. 720p와 1080p의 해제 표본에서 개선·악화 폭이 가장 큰 지점을 각각 고른다. 720p 239번째는 해제 지점 (665, 416)과 바닥 (607, 505)을 같은 원본에서 별도로 볼 수 있다. 이동 차폐물의 실패, 셔터, 방향 전환, 급경사와 격자 이동, 제출 순서와 광량 변화도 확인할 수 있다.
+
+저장소 루트에서 `node examples/rendering/graphics/recovery/gallery.mjs`로 PNG를 풀어 RGB의 SHA-256을 측정 기록과 대조한다. `--local`은 도로 원본까지 대조한다. HTML을 파일로 열 수 있다. `node --import tsx examples/rendering/graphics/recovery/gallery-smoke.mjs`로 설치된 Chrome에서 오프라인 선택·확대·키보드·초기화를 확인한다. 이 검사도 공유 잠금을 사용한다.
