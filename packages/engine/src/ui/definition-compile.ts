@@ -20,11 +20,6 @@ import { expression, record, compatible, validatePort } from './definition-value
 export { evaluateOperation, validatePort } from './definition-values.js'
 const named = (r: Ref) => r.pkg + '/' + r.id + '@' + r.version
 const identity = ({ kind, id, version }: Definition) => ({ kind, id, version })
-const verified = (source: unknown) => {
-  const data = normalize(source)
-  if (!data.ok) throw new EngineFault(data.error)
-  return data.value
-}
 function unique(keys: unknown[], path: SourcePath, doc: Definition) {
   const found = new Set()
   for (const [i, key] of keys.entries()) {
@@ -244,6 +239,15 @@ function available(profile: Profile, req?: string[]) {
 export function compile(input: unknown, catalog: Catalog = {}, profile: Profile = {}): Result<Compiled> {
   return attempt(
     () => {
+      const linkCounts = { sources: 0, normalizations: 0, references: 0 }
+      function verified(raw: unknown) {
+        const data = normalize(raw)
+        if (!data.ok) throw new EngineFault(data.error)
+        linkCounts.sources++
+        // The codec returns its exact frozen input only on the normalized fast path.
+        if (data.value !== raw) linkCounts.normalizations++
+        return data.value
+      }
       const source = verified(input)
       portable(catalog)
       portable(profile)
@@ -278,6 +282,7 @@ export function compile(input: unknown, catalog: Catalog = {}, profile: Profile 
       function get(ref: Ref | undefined, path: SourcePath, doc: Definition) {
         const target = ref && refs.get(named(ref))
         if (!target) fail('reference', path, doc)
+        linkCounts.references++
         return target
       }
       const active = new Set<Definition>()
@@ -408,7 +413,7 @@ export function compile(input: unknown, catalog: Catalog = {}, profile: Profile 
         }
         return out
       }
-      return freeze({ source, root: resolve(source, []), origins, support })
+      return freeze({ source, root: resolve(source, []), origins, support, linkCounts })
     },
     'compile',
     'ui.invalid',

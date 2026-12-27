@@ -110,6 +110,7 @@ export type Origin = {
   span?: [number, number]
 }
 export type Compiled = {
+  linkCounts: Readonly<{ sources: number; normalizations: number; references: number }>
   source: Definition
   root: Definition
   origins: Origin[]
