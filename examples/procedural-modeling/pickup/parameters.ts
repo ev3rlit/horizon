@@ -191,6 +191,10 @@ export function read<T>(result: Result<T>) {
 // The front axle stays fixed even when the overhang or the load box is edited.
 export const nose = -2490,
   front = -1650
+// The low front guard and the parking sensor caps are the actual end stops.
+export const guardFace = nose - 117,
+  rearCap = 115,
+  gateDepth = 98
 const { add, subtract, divide, multiply } = math
 const t = inputs(schema)
 const cowl = add(nose, t.hoodLength)
@@ -223,9 +227,9 @@ const plan = read(
       hood: add(sill, t.hoodHeight),
       opening: add(radius, t.archGap),
       rimRadius: multiply(t.rim, 12.7),
-      tail: add(end, 98),
+      tail: add(end, gateDepth),
       wheelbase: subtract(rear, front),
-      length: subtract(add(end, 205), nose - 75),
+      length: subtract(add(end, gateDepth + rearCap), guardFace),
       axles: collection.map(list(front, rear), (station) => fields({ station, track, radius })),
     }),
     { inputs: schema },

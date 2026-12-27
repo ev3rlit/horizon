@@ -32,7 +32,7 @@
 
 [Ford의 더블캡 치수표](https://www.ford.co.uk/content/dam/guxeu/uk/documents/brochures/commercial-vehicles/BRO-Ranger.pdf#page=35)와 [북미 사양표](https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2024/ranger/2024%20Ford%20Ranger%20Specs.pdf#page=3)에서 차축 간격과 오버행, 적재함 깊이와 휠하우스 사이 폭을 비교했다. [실차 적재함과 보호대 사진](https://www.volkswagen-vans.co.uk/idhub/content/dam/onehub_nfz/importers/gb/downloads/brochures/amarok/amarok-brochure.pdf#page=9), [후면 조립 사진](https://www.volkswagen-vans.co.uk/idhub/content/dam/onehub_nfz/importers/gb/downloads/brochures/amarok/amarok-brochure.pdf#page=11)에서 캐빈 뒤 여백, 처마의 둥근 단면, 적재함 모서리를 감싸는 등화와 범퍼의 깊이를 살폈다. 사진·완성 메시·변형 타깃은 앱에 포함하지 않는다.
 
-기본 TALUS의 축거는 3,400 mm, 본체 폭은 1,880 mm, 루프 중앙은 지면에서 1,890 mm다. 적재함은 길이 1,580 mm, 내폭 1,580 mm, 깊이 510 mm이며 좌우 휠하우스 사이는 1,210 mm다. 범퍼와 미러를 포함한 외곽치수와 각 부품의 설계 기준면은 구별한다.
+기본 TALUS의 전장은 5,440 mm, 축거는 3,400 mm, 본체 폭은 1,880 mm, 루프 중앙은 지면에서 1,890 mm다. 적재함은 길이 1,580 mm, 내폭 1,580 mm, 깊이 510 mm이며 좌우 휠하우스 사이는 1,210 mm다. 범퍼와 미러를 포함한 외곽치수와 각 부품의 설계 기준면은 구별한다.
 
 - [치수와 제약](../../../examples/procedural-modeling/pickup/parameters.ts)은 Operation의 `compile`, `fields`, `collection.map`으로 차체 기준점과 두 차축을 계산한다. 림과 타이어, 보닛과 벨트 높이는 상호 제한한다. 수치 입력은 유효 간격에 맞춘다. 문서 불러오기는 범위 밖 수치를 거절한다.
 - [모델 문서](../../../examples/procedural-modeling/pickup/source.ts)의 단일 피처 호출이 17개 인수와 실제 적재함 바닥을 소유한다. `openModelDocument`가 편집 제안과 Execution 실행을 관리하고, 증분 평가와 실체화 결과에서 바닥 메시와 위치를 받는다. [차체 부품](../../../examples/procedural-modeling/pickup/assembly.ts)은 같은 문서가 승인한 값에서 만드는 TALUS 전용 합성 함수다. 독립적인 일반 엔진 피처로 등록된 범위는 바닥을 만드는 선언까지다.
@@ -56,6 +56,6 @@
 
 | 원인과 횟수 | 변경 전 근거와 가설 | 비교 방법 | 결과 |
 | --- | --- | --- | --- |
-| B 전장 1 | 기본 전장 표시 5,390 mm와 메시 외곽 5,438.67 mm가 다르다. 강체 양 끝의 기준면과 조립 치수가 일치하지 않는다. 가장 앞·뒤 부품의 실제 단면을 치수 선언과 공유한다. | 세 프리셋과 극값의 실제 전후 끝점, 전장과 적재함 증분을 비교한다. | 검증 예정 |
+| B 전장 1 | 기본 전장 표시 5,390 mm와 메시 외곽 5,438.67 mm가 다르다. 강체 양 끝의 기준면과 조립 치수가 일치하지 않는다. 가장 앞·뒤 부품의 실제 단면을 치수 선언과 공유한다. | 세 프리셋과 극값의 실제 전후 끝점, 전장과 적재함 증분을 비교한다. | 통과. 앞 보호판과 후방 센서 캡의 실제 끝을 공유했다. 세 프리셋, 복합 경계 4개와 17개 제어 양 끝에서 외곽과 표시의 차이가 0.001 mm 미만이다. |
 | A 캐빈 1 | 지붕의 끝이 필러와 각지게 만난다. 상부가 같은 곡선 단면을 따르도록 하고 유리 가장자리와 도어 리턴을 그 기준선에 붙인다. | 고정 측면·앞뒤 사선과 지붕 경계의 접선 차이를 비교한다. | 검증 예정 |
 | A 뒤 코너 1 | 후미등의 옆면이 별도 직육면체처럼 튀어나온다. 펜더 쪽에서 테일게이트까지 이어지는 같은 곡률의 모서리 단면 위에 하우징과 등화를 놓는다. | 뒤 사선과 후면, 적재함의 위쪽 모서리를 같은 시점에서 비교한다. | 검증 예정 |

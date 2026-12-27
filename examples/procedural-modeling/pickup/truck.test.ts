@@ -15,6 +15,20 @@ function shape({ artifact }: Pickup) {
 }
 function check(p: Pickup) {
   const d = p.dimensions
+  let fore = Infinity,
+    aft = -Infinity
+  for (const i of p.artifact.instances) {
+    const z = i.mesh.positions
+    for (let k = 2; k < z.length; k += 3) {
+      const station = (z[k] + i.matrix[11]) * 1000
+      fore = Math.min(fore, station)
+      aft = Math.max(aft, station)
+    }
+  }
+  assert.ok(
+    Math.abs(aft - fore - d.length) < 0.001,
+    'assembled length ' + (aft - fore) + ' vs ' + d.length,
+  )
   const byName = new Map(p.artifact.instances.map((i) => [i.id, i]))
   assert.equal(byName.size, p.parts.size)
   for (const i of byName.values()) {

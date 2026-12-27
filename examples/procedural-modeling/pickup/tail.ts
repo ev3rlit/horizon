@@ -1,3 +1,4 @@
+import { rearCap } from './parameters'
 import { aft, section, pair, single } from './assembly'
 import { ease, mix, pi, type V, type Press, type Pair, type Finish } from './forming'
 
@@ -215,7 +216,7 @@ export const bumper = section(
       for (const b of [x - 161, x + 154])
         g.spin(
           'ink',
-          [s * b, h - 88, 114],
+          [s * b, h - 88, rearCap - 1],
           [
             [0, -3],
             [11, -3],

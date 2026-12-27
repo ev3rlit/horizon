@@ -1,5 +1,6 @@
+import { roundOutline } from '../../../packages/rendering/src/host'
 import { section, pair, single } from './assembly'
-import { nose } from './parameters'
+import { guardFace, nose } from './parameters'
 import { badge } from './tail'
 import { mix, pi, type Pair, type V, type Press } from './forming'
 
@@ -103,7 +104,7 @@ export const mask = section('nose', '그릴과 흡기 덕트', ['half', 'hood', 
   for (const h of [-38, -12, 14]) g.pad('dark', [0, mid + h, nose - 71], [845, 7, 17])
   g.panel(
     'steel',
-    [0, mid - 117, nose - 24],
+    [0, mid - 117, guardFace + 5 + 87 / 2],
     [
       [-446, -62],
       [446, -62],
@@ -114,7 +115,7 @@ export const mask = section('nose', '그릴과 흡기 덕트', ['half', 'hood', 
     24,
     14,
   )
-  for (let i = -4; i <= 4; i++) g.pad('dark', [i * 89, mid - 116, nose - 67], [53, 28, 10], 10, 3)
+  for (let i = -4; i <= 4; i++) g.pad('dark', [i * 89, mid - 116, guardFace + 5], [53, 28, 10], 10, 3)
   g.pad('liner', [0, d.sill - 62, nose + 194], [859, 59, 387], 24, 15, [-0.154, 0, 0])
 })
 export const lamps = section(
@@ -132,7 +133,7 @@ export const lamps = section(
     const at = (u: number, v: number, depth: number): V => [
       x + u * Math.cos(phi) - depth * Math.sin(phi),
       y + v,
-      nose + 25 + u * Math.sin(phi) + depth * Math.cos(phi),
+      nose + 38 + u * Math.sin(phi) + depth * Math.cos(phi),
     ]
     const lamp = (m: number): Pair[] => [
       [-w + 22 + m, -87 + m],
@@ -204,7 +205,15 @@ export const lamps = section(
     g.tube('bulb', line(-80), 8, 10)
     for (let i = 0; i < 6; i++)
       g.pad('amber', at(w - 74 - i * 1.9, 43 - i * 16, -75), [18, 9, 11], 3, 2, angle)
-    g.panel('lens', at(0, 0, -101), lamp(9), 3, 17, 1, angle)
+    const glass = lamp(9)
+    // Carry the lamp mask forward to the lip of the lens. Housing and lens
+    // share every perimeter sample in both detail levels.
+    const rim = roundOutline(glass, 17, g.preview ? 2 : 4)
+    rim.forEach(([ax, ay], i) => {
+      const [bx, by] = rim[(i + 1) % rim.length]
+      g.sheet('grille', 1, 1, (u, v) => at(mix(ax, bx, u), mix(ay, by, u), mix(-48, -100, v)))
+    })
+    g.panel('lens', at(0, 0, -101), glass, 3, 17, 1, angle)
     // A return at the side hides the inner shell from the front wheel.
     g.pad('body', [d.half - 129, d.sill + 237, nose + 123], [119, 361, 202], 39, 26, [0, -0.16, 0])
     const c = d.half - 225,
