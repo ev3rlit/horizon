@@ -308,3 +308,14 @@ WebGL 2 직렬 계측 경로에서 두 설정 모두 첫 후보 `prefix`로 종�
 ## 본선 전 작은 화면의 대조
 
 [90p와 180p 원자료](measurements/recovery/preflight.json.gz)에는 WebGL 2에서 시험한 열 조합의 입력 마스크와 판·광선·화면 지문이 있다. 각각 2,400장이다. [검사기](../../../../examples/rendering/graphics/recovery/preflight.mjs)는 720p와 같은 빌드·광원·주기를 사용했고 작은 화면부터 차례로 실행했는지 확인한다. 90p 광선 321,018개와 180p 광선 329,025개에서 깊이 오판이 없었다. 접지 268,779개와 271,112개에서 최대 오차는 각각 0.743 mm와 0.316 mm였다. `node examples/rendering/graphics/recovery/preflight.mjs --local`로 원본 4,800장을 재확인했다. 로컬 프레임 없이도 옵션을 빼고 같은 광선·접지 계산을 할 수 있다.
+
+## 1080p 시간축의 비용과 순서 대조
+
+| 설정과 본선 | GPU p95 ms | 감소 | 별도 대조 | AB 유휴 p50 / p95 | BA 유휴 p50 / p95 |
+| --- | ---: | ---: | --- | ---: | ---: |
+| [⅔ 시간축](measurements/recovery/webgl2-1080-temporal-coveredSky.json.gz) | 48.408 → 39.049 | 19.33% | [480개](measurements/recovery/webgl2-1080-temporal-coveredSky.controls.json.gz) | 0.847 / 0.846 | 0.892 / 0.868 |
+| [TAA](measurements/recovery/webgl2-1080-taa-coveredSky.json.gz) | 40.706 → 35.540 | 12.69% | [480개](measurements/recovery/webgl2-1080-taa-coveredSky.controls.json.gz) | 0.946 / 0.993 | 0.936 / 0.918 |
+
+두 설정의 `coveredSky` 본선 2,400개, 대조 960개 모두 유효했다. `covered`와 비교한 480장 모두 표시 바이트와 휘도 지표가 같고 무보정 대비 정지 구간도 같았다. TAA의 AB 유휴 중앙값 비율은 0.946194로 상한 0.95에 가깝다. 다른 기기나 일반 제출에서 같은 이득을 보장할 여유로 해석하지 않는다.
+
+두 해상도에서 기준 8개와 후보 12개의 본선 총 24,000개가 유효했다. 별도 순서 대조 3,840개를 포함하지 않은 수다. 본선의 쿼리/유휴 비율 최댓값은 0.8041 미만, 접지 오차는 최대 0.082 mm였다. 두 해상도, 네 가지 설정 모두 비용·화질·양방향 순서 기준을 함께 통과해 이 입력에서 측정을 종료했다.

@@ -131,18 +131,19 @@ test('AB/BA requires the timing and the light read at each frame, even with unch
   }
 })
 
-test('the 720p lighting change keeps the corrected image, including local regressions', async () => {
-  const rows = await auditRoad({ heights: [720], versions: 'registered', paired: verifiedPairs })
-  for (const mode of ['temporal', 'taa']) {
-    const base = 'webgl2-720-' + mode + '-'
-    const a = rows[base + 'covered'],
-      b = rows[base + 'coveredSky']
-    assert.equal(b.stats.peak - a.stats.peak, 229376)
-    assert.equal(b.reveal, a.reveal)
-    assert.equal(b.deviation, a.deviation)
-    assert.deepEqual([b.adoption.priorFrames, b.adoption.priorError], [240, 0])
-    assert(b.adoption.prior && b.adoption.image)
-    assert.equal(b.stats.valid, 1200)
-    assert(b.adoption.enough && b.adoption.pass)
-  }
+test('both lighting changes keep the corrected images, including local regressions', async () => {
+  const rows = await auditRoad({ heights: [720, 1080], versions: 'registered', paired: verifiedPairs })
+  for (const height of [720, 1080])
+    for (const mode of ['temporal', 'taa']) {
+      const base = 'webgl2-' + height + '-' + mode + '-'
+      const a = rows[base + 'covered'],
+        b = rows[base + 'coveredSky']
+      assert.equal(b.stats.peak - a.stats.peak, 229376)
+      assert.equal(b.reveal, a.reveal)
+      assert.equal(b.deviation, a.deviation)
+      assert.deepEqual([b.adoption.priorFrames, b.adoption.priorError], [240, 0])
+      assert(b.adoption.prior && b.adoption.image)
+      assert.equal(b.stats.valid, 1200)
+      assert(b.adoption.enough && b.adoption.pass)
+    }
 })

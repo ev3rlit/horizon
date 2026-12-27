@@ -33,9 +33,16 @@ export const schedules = {
     temporal: ['covered', 'coveredSky'],
     taa: ['covered', 'coveredSky'],
   },
-  1080: { native: ['prefix'], spatial: ['prefix'], temporal: ['covered'], taa: ['covered'] },
+  1080: {
+    native: ['prefix'],
+    spatial: ['prefix'],
+    temporal: ['covered', 'coveredSky'],
+    taa: ['covered', 'coveredSky'],
+  },
 }
 export const verifiedPairs = [
+  'webgl2-1080-temporal-coveredSky',
+  'webgl2-1080-taa-coveredSky',
   'webgl2-720-temporal-coveredSky',
   'webgl2-720-taa-coveredSky',
   'webgl2-1080-native-prefix',
