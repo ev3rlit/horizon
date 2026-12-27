@@ -11,6 +11,10 @@ test('competing owners and renderers start zero browsers and keep the shared loc
   const dir = mkdtempSync(join(tmpdir(), 'graphics-test-'))
   t.after(() => rmSync(dir, { recursive: true }))
   const path = join(dir, 'lock')
+  assert.deepEqual(
+    competingPids('123456 node --import tsx examples/rendering/graphics/recovery/run.ts webgpu motion'),
+    [123456],
+  )
   const none = () => []
   let launched = 0
   const start = async () => {

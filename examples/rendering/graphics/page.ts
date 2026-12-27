@@ -13,6 +13,8 @@ import { type Api, type Height, type Mode } from './route'
 import { sample } from './read'
 import type { Mask, DepthPoint } from './masks'
 
+import { motion, type TestMode } from './recovery/motion'
+let exercise: Awaited<ReturnType<typeof motion>>
 let device: Hardware
 let clock: ReturnType<typeof meter>
 let trace: Day
@@ -105,6 +107,17 @@ const operations = {
     if (name === 'sky') return joint(device, true)
     if (name === 'cells') return cells(device, true)
     return checkVisibility()
+  },
+  async startMotion(mode: TestMode) {
+    exercise = await motion(device, mode, clock)
+  },
+  async move(seq: number) {
+    return exercise.frame(seq)
+  },
+  async endMotion() {
+    exercise.close()
+    await device.idle()
+    return device.statistics
   },
   async startDay(name: 'base' | 'half') {
     trace = await day(device, name, false)

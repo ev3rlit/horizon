@@ -29,7 +29,7 @@ export function competingPids(
     const rendering =
       !recordingOnly &&
       /(?:^|\/)(?:node|bun)\s/.test(args) &&
-      /(?:tests\/gpu\/|tools\/render\.ts|execution\/measure\/|graphics\/run\.ts|gpu-page|gpu-guard|bench:execution)/.test(
+      /(?:tests\/gpu\/|tools\/render\.ts|execution\/measure\/|graphics\/(?:recovery\/)?run\.ts|gpu-page|gpu-guard|bench:execution)/.test(
         args,
       )
     return headless || rendering ? [Number(pid)] : []

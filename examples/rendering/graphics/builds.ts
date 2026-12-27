@@ -52,8 +52,10 @@ export function retained(version: string, height: Height, mode: Mode) {
   return null
 }
 
-export function sourceFor(version: string, height?: Height) {
-  const revision = revisionFor(version)
+export function sourceFor(version: string, height?: Height, validation?: string) {
+  if (validation && (version !== 'baseline' || !/^[a-f0-9]{40}$/.test(validation)))
+    throw Error('Bad validation revision')
+  const revision = validation ?? revisionFor(version)
   const features = treatment(version, height)
   const changed = execFileSync(
     'git',
@@ -67,6 +69,7 @@ export function sourceFor(version: string, height?: Height) {
       'packages/rendering/src',
       'packages/engine/src',
       'examples/rendering/graphics/page.ts',
+      ...(validation ? ['examples/rendering/graphics/recovery'] : []),
       'examples/rendering/graphics/choices',
     ],
     { encoding: 'utf8' },
