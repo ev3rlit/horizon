@@ -1,10 +1,9 @@
 import { mkdirSync, writeFileSync, renameSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withGpuPage } from '../../../packages/rendering/tools/gpu-page'
-import { acquireLock, within, type Api } from '../measure-evidence'
+import { within, type Api } from '../measure-evidence'
 import { checkGpuProcesses } from '../verify-processes'
 import { createHash } from 'node:crypto'
 import { dimensions, type ShotFrame } from './shots'
@@ -44,13 +43,8 @@ export async function capture(dir: string, api: Api, jobs: ShotFrame[], width = 
     renameSync(join(dir, 'next.json'), join(dir, 'report.json'))
   }
   save('lock')
-  let release: (() => void) | undefined
   try {
-    release = acquireLock(join(tmpdir(), 'everlight-execution-gpu.lock'), {
-      pid: process.pid,
-      api,
-      dir,
-    })
+    // withGpuPage owns the cross-process lock through browser teardown.
     checkGpuProcesses()
     save('browser')
     await withGpuPage(
@@ -114,8 +108,6 @@ export async function capture(dir: string, api: Api, jobs: ShotFrame[], width = 
   } catch (err) {
     save('failed: ' + report.stage + ' ' + String(err))
     throw err
-  } finally {
-    release?.()
   }
 }
 if (import.meta.main) await capture(process.argv[2], process.argv[3] as Api, quick)
