@@ -73,7 +73,15 @@ export function virtualRaster(): readonly ListPart[] {
       description:
         'Compute-routed instances, submitted triangles and distinct covered pixels before hardware depth testing.',
       struct: 'VirtualRasterCounts',
-      fields: { instances: 'u32', triangles: 'u32', pixels: 'u32' },
+      fields: {
+        instances: 'u32',
+        triangles: 'u32',
+        pixels: 'u32',
+        requestedTiles: 'u32',
+        activeTiles: 'u32',
+        capacity: 'u32',
+        overflow: 'u32',
+      },
       count: 1,
       lifetime: lifetime.frame(),
     }),
@@ -101,7 +109,7 @@ export function virtualRaster(): readonly ListPart[] {
             if (i == 0u) {
               groups[0].y = ${bands}u;
               groups[0].z = 1u;
-              counters[0] = VirtualRasterCounts(0u, 0u, 0u);
+              counters[0] = VirtualRasterCounts(0u, 0u, 0u, 0u, 0u, 0u, 0u);
             }
             if (i >= u.count) { return; }
             for (var slot = i; slot < u.count; slot += 65536u) {
@@ -162,6 +170,7 @@ export function virtualRaster(): readonly ListPart[] {
         write(route, { as: 'routes', mode: 'modify' }),
         write(dispatch, { as: 'groups', mode: 'modify' }),
         write(tileDraw, { as: 'draws' }),
+        write(counts, { as: 'counters', mode: 'modify' }),
         write(visibility, { as: 'cells' }),
       ],
       uniforms: {
@@ -178,8 +187,13 @@ export function virtualRaster(): readonly ListPart[] {
           let tile_count=select(total,0u,total>u.capacity);
           if(id.x==0u) {
             draws[0]=VirtualTileDraw(6u,tile_count,0u,0u);
+            counters[0].requestedTiles=total;
+            counters[0].activeTiles=tile_count;
+            counters[0].capacity=u.capacity;
+            counters[0].overflow=select(0u,1u,total>u.capacity);
             if(tile_count==0u){groups[0].x=0u;}
           }
+          if(total==0u){return;}
           if(tile_count==0u){
             for(var s=id.x;s<u.count;s+=65536u){routes[s].soft=0u;}
             return;
