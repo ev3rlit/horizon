@@ -4,21 +4,38 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { adaptive, auditMotion } from './motion-check.mjs'
 
-const records = JSON.parse(
-  gunzipSync(readFileSync('docs/features/graphics/v1/measurements/recovery/motion-webgpu.json.gz')),
-)
+const read = (api, variant = 'motion') =>
+  JSON.parse(
+    gunzipSync(
+      readFileSync(
+        'docs/features/graphics/v1/measurements/recovery/' + variant + '-' + api + '.json.gz',
+      ),
+    ),
+  )
+const records = read('webgpu')
 
-test('moving towards a pixel exposes an error not seen in the initial reveal gate', () => {
-  const r = auditMotion('webgpu', records)
-  assert.deepEqual(r.patches.codes, [109, 191, 247, 36])
-  assert.equal(r.shutter.moving, 120)
-  for (const name of ['taa', 'up']) {
-    const result = r.results[name]
-    assert(result.registered && result.trailing && !result.front && !result.pass)
-    assert.equal(r.edgeMetrics[name].covered.n, 5808)
-    assert.equal(r.edgeMetrics[name].uncovered.n, 5832)
-  }
-})
+for (const api of ['webgpu', 'webgl2']) {
+  test(api + ' moving towards a pixel exposes an error not seen in the initial reveal gate', () => {
+    const r = auditMotion(api, api === 'webgpu' ? records : read(api))
+    assert.deepEqual(
+      r.pressure.moves.map((m) => m.seq),
+      [13, 25, 37],
+    )
+    assert.deepEqual(
+      r.headroom.moves.map((m) => m.seq),
+      [31, 61, 91],
+    )
+    assert.equal(r.pressure.missing + r.headroom.missing, 0)
+    assert.deepEqual(r.patches.codes, [109, 191, 247, 36])
+    assert.equal(r.shutter.moving, 120)
+    for (const name of ['taa', 'up']) {
+      const result = r.results[name]
+      assert(result.registered && result.trailing && !result.front && !result.pass)
+      assert.equal(r.edgeMetrics[name].covered.n, 5808)
+      assert.equal(r.edgeMetrics[name].uncovered.n, 5832)
+    }
+  })
+}
 test('delayed tickets, changed history, lost motion or an extra scale switch cannot pass', () => {
   for (const corrupt of [
     (r) => (r[13].reads[0] = 0),
