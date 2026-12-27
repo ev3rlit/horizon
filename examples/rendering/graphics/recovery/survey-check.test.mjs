@@ -53,3 +53,20 @@ test('even a single channel in one pixel blocks the exact order verdict', () => 
     assert.equal(orderComparison(make(), v).exact, false)
   }
 })
+
+for (const api of ['webgpu', 'webgl2'])
+  test(
+    api + ' projected sampling fixes the order comparison with at most one display code of change',
+    () => {
+      const inputs = JSON.parse(
+        gunzipSync(
+          readFileSync('docs/features/graphics/v1/measurements/recovery/projected-' + api + '.json.gz'),
+        ),
+      )
+      const { order, filter } = inspect(api, 'projected', inputs)
+      assert.deepEqual(order, { exact: true, differences: {} })
+      assert(filter.pass)
+      assert.equal(filter.rows.length, 13)
+      assert(filter.rows.every((r) => r.roughness > 0 && r.peak <= 1 && r.mean < 0.00246 && r.p99 === 0))
+    },
+  )
