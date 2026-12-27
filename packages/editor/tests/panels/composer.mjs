@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
+import { definePanel } from '@everlight/editor/project'
 import { run, stats, settle } from '../launch.mjs'
-import { button, click, tool, shot, download, reveal } from '../actions.mjs'
-import { fill, select, field } from './steps.mjs'
+import { button, click, tool, shot, download, reveal, add, inputFile, closeTool } from '../actions.mjs'
+import { select, field } from './steps.mjs'
 import {
   emptyBrowser,
   makeGame,
@@ -10,9 +11,8 @@ import {
   attachTwice,
   checkInitial,
   revise,
-  openComposer,
-  picker,
-  lab,
+  importPanels,
+  revisedVitals,
   labTool,
   reading,
 } from './composer-steps.mjs'
@@ -28,28 +28,23 @@ await run(async ({ open, dir, save }) => {
   assert.equal(await field(second, '이름').textContent(), 'Enemy')
   assert.equal(await field(second, '현재 수치').textContent(), '100')
   assert.equal(await reading(labTool(page)), 100)
-  const composer = await openComposer(page)
-  await fill(composer, '패널 ID', 'combined')
-  await fill(composer, '패널 이름', '장비 점검')
-  await click(composer, '패널 포함 배치')
-  await select(composer, '포함할 패널', lab.id + '@2')
-  const selected = button(composer, lab.title + ' 선택')
-  await selected.press('Alt+g')
-  await fill(composer, '표시 이름', '요약')
-  await select(composer, '요소 종류', 'tabs')
-  await click(composer, '요소 복제')
-  await click(composer, '요소 제거')
-  await click(composer, '값 표시 배치')
-  await fill(composer, '표시 이름', '표본')
-  await select(composer, '연결 종류', 'property')
-  await click(composer, '앞으로 이동')
-  await button(composer, '표본 선택').press('Alt+ArrowLeft')
-  assert.equal(await field(composer, '너비 칸').inputValue(), '11')
-  await button(composer, '표본 선택').press('Alt+ArrowDown')
-  await button(composer, '표본 선택').press('Delete')
-  await shot(page, dir, 'nested')
-  await click(composer, '패널 저장')
-  await click(picker(page), '장비 점검 v1 추가')
+  const equipment = definePanel({
+    id: 'combined',
+    title: '장비 점검',
+    dependencies: [revisedVitals],
+    rows: [
+      { id: 'summary', kind: 'tabs', label: '요약' },
+      {
+        id: 'vitals',
+        parent: 'summary',
+        kind: 'panel',
+        label: revisedVitals.title,
+        panel: { id: revisedVitals.id, version: 2 },
+      },
+    ],
+  })
+  await importPanels(page, [revisedVitals, equipment])
+  await add(page, '장비 점검 v1')
   const nested = tool(page, 'combined-1')
   await select(nested, '대상 엔티티', 'Enemy')
   await click(nested, '피해')
@@ -62,14 +57,6 @@ await run(async ({ open, dir, save }) => {
   const m = await stats(page)
   assert.equal(m.playback.inputs, 1)
   await shot(page, dir, 'source-play')
-  const sky = await openComposer(page, '환경 속성')
-  await fill(sky, '패널 이름', '변경중')
-  await page.keyboard.press('Escape')
-  await click(sky, '계속 제작')
-  assert.equal(await field(sky, '패널 이름').inputValue(), '변경중')
-  await click(sky, '닫기')
-  await click(sky, '제작 취소')
-  await click(picker(page), '닫기')
   assert.equal((await stats(page)).pending, 0)
   const game = await download(page, dir, button(page, '월드 저장'), 'original.world.json')
   assert.deepEqual(
@@ -78,6 +65,17 @@ await run(async ({ open, dir, save }) => {
   )
   const editor = await download(page, dir, button(page, '배치 저장'), 'composed.editor.json')
   assert.equal(editor.notes.definitions.length, 3)
+  await reveal(page, 'combined-1')
+  await closeTool(page, 'combined-1')
+  assert.ok(!(await stats(page)).workspace.objects.some((o) => o.id === 'combined-1'))
+  await inputFile(page, editor)
+  await page.waitForFunction(() =>
+    window.editorMetrics().workspace.objects.some((o) => o.id === 'combined-1'),
+  )
+  await reveal(page, 'combined-1')
+  assert.equal(await field(nested, '대상 엔티티').inputValue(), 'Enemy')
+  assert.equal(await field(nested, '현재 수치').textContent(), '80')
+  assert.equal((await stats(page)).playback.inputs, 1)
   await save('composed', {
     ...evidence,
     nested: m.playback,
@@ -85,7 +83,7 @@ await run(async ({ open, dir, save }) => {
     revision: m.revision,
   })
   console.log(
-    'PASS graphical creation, invalid binding recovery, one event for one target, versioning, embedded panel',
+    'PASS declared panels, one event for one target, versioning, nesting and layout restore',
     dir,
   )
 })

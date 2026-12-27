@@ -1,32 +1,33 @@
 import assert from 'node:assert/strict'
+import { definePanel } from '@everlight/editor/project'
 import { run, stats } from '../launch.mjs'
 import { button, click, tool, download, shot, reveal, add } from '../actions.mjs'
-import { openComposer, emptyBrowser, picker } from './composer-steps.mjs'
+import { importPanels, emptyBrowser } from './composer-steps.mjs'
 import { field, fill, select } from './steps.mjs'
 
 await run(async ({ open, dir, save }) => {
   const page = await emptyBrowser(open)
   const before = await stats(page)
-  const c = await openComposer(page)
-  await fill(c, '패널 이름', '계기판')
-  await fill(c, '패널 ID', 'instrument')
-  const control = async (type, label, name) => {
-    await click(c, type + ' 배치')
-    await fill(c, '표시 이름', label)
-    await select(c, '연결 종류', 'property')
-    await fill(c, '속성 키', name)
-  }
-  await control('숫자 입력', '단계', 'strength')
-  await fill(c, '최솟값', 10)
-  await fill(c, '최댓값', 20)
-  await control('값 표시', '표시 중', 'mode')
-  await control('선택 목록', '방식', 'mode')
-  await fill(c, '선택지', '낮,밤')
-  await control('토글', '경보', 'alarm')
-  await control('문자 입력', '별칭', 'caption')
-  await shot(page, dir, 'design')
-  await click(c, '패널 저장')
-  await click(picker(page), '계기판 v1 추가')
+  const property = (id, kind, label, field, options = {}) => ({
+    id,
+    kind,
+    label,
+    binding: { source: 'property', field },
+    ...options,
+  })
+  const instrument = definePanel({
+    id: 'instrument',
+    title: '계기판',
+    rows: [
+      property('strength', 'number', '단계', 'strength', { min: 10, max: 20 }),
+      property('display', 'value', '표시 중', 'mode'),
+      property('mode', 'select', '방식', 'mode', { options: ['낮', '밤'] }),
+      property('alarm', 'toggle', '경보', 'alarm'),
+      property('caption', 'text', '별칭', 'caption'),
+    ],
+  })
+  await importPanels(page, [instrument])
+  await add(page, '계기판 v1')
   const a = tool(page, 'instrument-1')
   const value = field(a, '단계')
   await value.fill('1')

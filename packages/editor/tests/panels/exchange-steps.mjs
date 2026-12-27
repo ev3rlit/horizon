@@ -161,7 +161,7 @@ export async function importB(page, dir, source) {
   await showSheet(page, dialog)
   assert.deepEqual((await stats(page)).notes.definitions, kit.panels)
   const ids = await checkPair(page, dir, alternate, 'rebound')
-  const v2 = await revise(page, dir)
+  const v2 = await revise(page, dir, alternate)
   await select(v2, '대상 엔티티', alternate.owner)
   assert.equal(await field(v2, '이름').textContent(), alternate.owner)
   assert.equal(await field(v2, '현재 수치').textContent(), '100')

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
+import { definePanel, derivePanel, exportKit } from '@everlight/editor/project'
 import source from '../../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import { ready, stats, settle } from '../launch.mjs'
 import { add, button, click, loaded, reveal, shot, tool } from '../actions.mjs'
 import { example, createGame, duplicateEntity, field, fill, select } from './steps.mjs'
-import { openSheet } from './canvas-steps.mjs'
+import { openSheet, library } from './canvas-steps.mjs'
 export const lab = { id: 'vitals', title: '체력 실험실' }
-export const dialog = (page) => page.getByRole('dialog', { name: '패널 제작' })
 export const picker = (page) => page.getByRole('dialog', { name: '도구 추가' })
 export const labTool = (page, index = 1) => tool(page, lab.id + '-' + index)
 export async function emptyBrowser(open, name = '새 게임', width = 1570) {
@@ -49,55 +49,76 @@ export async function startGame(page, views, names = example, dir) {
   assert.equal(await read.textContent(), '100')
   assert.equal((await stats(page)).playback.inputs, 0)
 }
-export async function openComposer(page, title, version = 1) {
-  await click(page, '도구 추가')
-  await click(picker(page), title ? title + ' v' + version + ' 제작 열기' : '새 패널 만들기')
-  const c = dialog(page)
-  await c.waitFor()
-  return c
+// Exercise the public declarations and the same file import used by projects.
+export async function importPanels(page, definitions, bindings = {}) {
+  const dialog = await library(page)
+  await click(dialog, '패널 공유')
+  await field(dialog, '패널 공유 파일').setInputFiles({
+    name: 'project.library.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(exportKit({ definitions }))),
+  })
+  await dialog.getByText('가져오기 검토', { exact: true }).waitFor()
+  for (const [label, value] of Object.entries(bindings)) await select(dialog, label, value)
+  await click(dialog, '공유 선언 등록')
+  await dialog.getByText('패널과 캔버스를 등록했습니다.').waitFor()
+  await click(dialog, '닫기')
+  await settle(page)
 }
-export async function buildLab(page, dir, names = example) {
-  const c = await openComposer(page)
-  await fill(c, '패널 이름', lab.title)
-  await fill(c, '패널 ID', lab.id)
-  await click(c, '엔티티 입력 추가')
-  await select(c, '미리볼 엔티티', names.owner)
+export async function panelPicker(page) {
+  await click(page, '도구 추가')
+  const tools = picker(page)
+  await tools.waitFor()
+  assert.equal(await tools.getByRole('button', { name: /새 패널 만들기|제작 열기/ }).count(), 0)
+  assert.equal(await tools.locator('.tool-picker button:has(svg)').count(), 0)
+  return tools
+}
+const runtime = { source: 'runtime', component: example.field, input: 'target' }
+const current = { id: 'current', kind: 'value', label: '현재 체력', binding: runtime }
+export const vitals = definePanel({
+  ...lab,
+  inputs: ['target'],
+  rows: [
+    {
+      id: 'initial',
+      kind: 'number',
+      label: '초기 체력',
+      min: 0,
+      max: 200,
+      binding: { ...runtime, source: 'initial' },
+    },
+    current,
+    { id: 'remaining', kind: 'progress', label: '남은 체력', min: 0, max: 100, binding: runtime },
+    {
+      id: 'damage',
+      kind: 'button',
+      width: 6,
+      label: '피해',
+      binding: { source: 'event', field: example.trigger, input: 'target', payload: 1 },
+    },
+    { id: 'restart', kind: 'button', width: 6, label: '재시작', binding: { source: 'restart' } },
+  ],
+})
+export const revisedVitals = derivePanel(
+  vitals,
+  { ...lab, version: 2 },
+  { kind: 'replace', row: { ...current, label: '현재 수치' } },
+  {
+    kind: 'add',
+    row: { id: 'name', kind: 'value', label: '이름', binding: { source: 'identity', input: 'target' } },
+  },
+)
+export async function buildLab(page, dir) {
   const original = await stats(page)
-  const row = async (kind, title, source) => {
-    await click(c, kind + ' 배치')
-    await fill(c, '표시 이름', title)
-    await select(c, '연결 종류', source)
-    if (source === 'initial' || source === 'runtime') await select(c, '컴포넌트', names.field)
-    else if (source === 'event') await select(c, '이벤트', names.trigger)
-  }
-  await row('숫자 입력', '초기 체력', 'initial')
-  await fill(c, '최솟값', 0)
-  await fill(c, '최댓값', 200)
-  await select(c, '연결 종류', 'runtime')
-  await c.getByText(/읽기 전용 값은/).waitFor()
-  assert.ok(await button(c, '패널 저장').isDisabled())
-  assert.equal(await field(c, '초기 체력').inputValue(), '100')
-  await shot(page, dir, 'composer-invalid')
-  await click(c, '제작 실행 취소')
-  assert.equal(await field(c, '연결 종류').inputValue(), 'initial')
-  await row('값 표시', '현재 체력', 'runtime')
-  await row('진행 막대', '남은 체력', 'runtime')
-  await row('버튼', '피해', 'event')
-  await row('버튼', '재시작', 'restart')
-  await fill(c, '너비 칸', 6)
-  await click(c, '피해 선택')
-  await fill(c, '너비 칸', 6)
-  assert.ok(await button(c, '피해').isDisabled())
-  assert.ok(await button(c, '재시작').isDisabled())
+  await importPanels(page, [vitals])
   assert.equal((await stats(page)).playback.inputs, 0)
   assert.equal((await stats(page)).revision, original.revision)
-  assert.equal((await stats(page)).layoutRevision, original.layoutRevision)
-  assert.equal((await stats(page)).pending, 1)
-  await shot(page, dir, 'composer-ready')
-  await click(c, '패널 저장')
-  await picker(page).getByRole('status').waitFor()
   assert.equal((await stats(page)).pending, 0)
-  await click(picker(page), lab.title + ' v1 추가')
+  const tools = await panelPicker(page)
+  await tools.getByRole('searchbox').fill(lab.title)
+  await button(tools, lab.title + ' v1 추가').waitFor()
+  await shot(page, dir, 'completed-panels')
+  await click(tools, lab.title + ' v1 추가')
   await settle(page)
 }
 export const reading = async (panel) => Number(await field(panel, '현재 체력').textContent())
@@ -125,17 +146,13 @@ export async function attachTwice(page, dir, names = example) {
   assert.equal((await stats(page)).playback.inputs, 0)
   return { values: [80, 100], after: after.playback, restored: (await stats(page)).playback }
 }
-export async function revise(page, dir) {
-  const c = await openComposer(page, lab.title)
-  await click(c, '현재 체력 선택')
-  await fill(c, '표시 이름', '현재 수치')
-  await click(c, '값 표시 배치')
-  await fill(c, '표시 이름', '이름')
-  await select(c, '연결 종류', 'identity')
-  assert.equal(await field(c, '저장 방식').inputValue(), 'version')
+export async function revise(page, dir, names = example) {
+  await importPanels(page, [revisedVitals], {
+    [lab.id + '@2 · 컴포넌트 ' + example.field]: names.field,
+    [lab.id + '@2 · 이벤트 ' + example.trigger]: names.trigger,
+  })
+  await add(page, lab.title + ' v2')
   await shot(page, dir, 'v2')
-  await click(c, '패널 저장')
-  await click(picker(page), lab.title + ' v2 추가')
   const m = await stats(page)
   assert.deepEqual(
     m.notes.definitions.filter((d) => d.id === lab.id).map((d) => d.version),
