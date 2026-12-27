@@ -136,3 +136,63 @@ test('an aborted initial load cannot publish its late root', async () => {
   abort.abort()
   await assert.rejects(opening, { name: 'AbortError' })
 })
+
+test('GPU feedback drives residency without a CPU cut, respects epochs and combines both eyes', async () => {
+  const { mesh, payloads } = await build()
+  const requests: string[] = []
+  const source = await openGeometrySource([mesh], async (page) => {
+    requests.push(page.id)
+    return payloads.get(page.id)!
+  })
+  const stream = createVirtualGeometry(source, { bytes: 1 << 20 })
+  const policy = { pixels: 0, path: 'hybrid' } as const
+  const resolve = () => stream.resolve(world, eyes, policy)
+  const root = resolve()
+  const prefix = 'render.geometry.virtual.'
+  const report = (epoch: number, score: number) => ({
+    metrics: {
+      [prefix + 'epoch']: epoch,
+      [prefix + 'request.0']: score,
+      [prefix + 'frame']: 7,
+      [prefix + 'selectedTriangles']: 70,
+      [prefix + 'visited']: 12,
+      [prefix + 'fallbacks']: 1,
+      [prefix + 'rasterCounts.triangles']: 21,
+      [prefix + 'rasterCounts.pixels']: 45,
+    },
+  })
+  const epoch = root.stats.epoch!
+  assert.equal(root.stats.feedbackFrame, -1)
+  assert.equal(root.world.virtualGeometry?.rasterCandidates.size, 2)
+  assert.equal(root.world.virtualGeometry?.raster, true)
+  stream.feedback([report(epoch - 1, 10)])
+  assert.equal(resolve().world, root.world)
+  assert.deepEqual(requests, ['scan'], 'even a forced full cut waits for a genuine GPU request')
+  stream.feedback([report(epoch, 0), report(epoch, 10)])
+  assert.equal(resolve().stats.feedbackFrame, 7)
+  await setImmediate()
+  const warm = resolve()
+  validateWorld(warm.world)
+  assert.deepEqual(requests, ['scan', ...mesh.pages[0].children])
+  assert.equal(warm.world.instances.length, 2 * requests.length)
+  assert.equal(warm.stats.rasterTriangles, 21)
+  assert.equal(warm.stats.rasterPixels, 45)
+  assert.equal(warm.stats.selectedTriangles, 70)
+  assert.equal(warm.stats.visited, 12)
+  assert.equal(warm.stats.fallbacks, 1)
+  assert.equal(resolve().world, warm.world)
+  stream.clear()
+  const cold = resolve()
+  assert.notEqual(cold.stats.epoch, epoch)
+  stream.feedback([report(epoch, 10)])
+  assert.equal(resolve().stats.feedbackFrame, -1)
+  assert.equal(resolve().stats.pending, 0)
+  const onlyHardware = stream.resolve(world, eyes, { ...policy, path: 'gpu' })
+  assert.equal(onlyHardware.world.virtualGeometry?.raster, false)
+  assert.notEqual(onlyHardware.stats.epoch, cold.stats.epoch)
+  const cpu = stream.resolve(world, eyes, { pixels: Infinity })
+  assert.equal(cpu.stats.path, 'cpu')
+  assert.equal(cpu.world.virtualGeometry, undefined)
+  assert.deepEqual(cpu.world.instances, world.instances)
+  stream.dispose()
+})

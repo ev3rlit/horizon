@@ -322,6 +322,7 @@ export function createScenePack(): ScenePack {
     if ((extras || changed) && pictured.has(slot)) pictureRevision++
   }
 
+  let rasterCandidates: ReadonlySet<string> | undefined
   const packInstance = (slot: number, instance: Instance, fresh: boolean, reshaped: boolean) => {
     const before = fresh ? null : sphereOf(slot)
     const { cell, local } = splitPosition(instance.position)
@@ -370,6 +371,7 @@ export function createScenePack(): ScenePack {
     const moved = table.put(slot, { cell, position: local, rowX: x, rowY: y, rowZ: z }) && !fresh
     const flags =
       instanceFlag.alive |
+      (rasterCandidates?.has(instance.id) ? instanceFlag.virtualRaster : 0) |
       (instance.castShadow === false ? 0 : instanceFlag.castShadow) |
       (mirrored ? instanceFlag.mirrored : 0) |
       (table.read(slot, 'flags')[0] &
@@ -517,6 +519,8 @@ export function createScenePack(): ScenePack {
 
   const apply = (world: RenderWorld) => {
     const changedMeshes = syncMeshes(world)
+    const priorCandidates = rasterCandidates
+    rasterCandidates = world.virtualGeometry?.rasterCandidates
     if (changedMeshes.size) regroup = true
     if (world.meshes.some((mesh) => mesh.impostor && changedMeshes.has(mesh.id))) pictureRevision++
     const clear = (slot: number) => {
@@ -533,7 +537,9 @@ export function createScenePack(): ScenePack {
       world.instances,
       (slot, instance, fresh) => packInstance(slot, instance, fresh, changedMeshes.has(instance.mesh)),
       clear,
-      (instance) => changedMeshes.has(instance.mesh),
+      (instance) =>
+        changedMeshes.has(instance.mesh) ||
+        priorCandidates?.has(instance.id) !== rasterCandidates?.has(instance.id),
     )
     for (const slot of before) if (!moving.has(slot) && instances.get(slot)) settle(slot)
     for (const [slot, at] of movedAt)

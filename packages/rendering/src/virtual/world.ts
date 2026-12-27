@@ -3,6 +3,7 @@ import type { Instance, Mesh, RenderWorld } from '../scene/types'
 import { validateCamera } from '../scene/validate'
 import { createPageCache } from './residency'
 import { createPageSelector } from './selection'
+import { gpuSession, partId } from './gpu'
 import { pageDirectory } from './source'
 import type { GeometrySource, GeometryView } from './types'
 
@@ -13,6 +14,8 @@ export type GeometryBudget = Readonly<{
 }>
 
 export type GeometryPolicy = Readonly<{
+  /** Supply 'gpu' or 'hybrid' with a matching compute geometry feature and feed back view reports. */
+  path?: 'cpu' | 'gpu' | 'hybrid'
   /** Projected error in pixels. Zero requests all leaves, Infinity keeps only proxies. */
   pixels?: number
   /** Temporarily lower the payload budget without discarding the entire cache. */
@@ -22,7 +25,19 @@ export type GeometryPolicy = Readonly<{
 }>
 
 export type VirtualGeometry = ReturnType<typeof createVirtualGeometry>
-export type GeometryStats = ReturnType<VirtualGeometry['resolve']>['stats']
+export type GeometryStats = ReturnType<ReturnType<typeof createPageCache>['stats']> & {
+  total: number
+  sourceTriangles: number
+  selectedTriangles: number
+  fallbacks: number
+  path: 'cpu' | 'gpu' | 'hybrid'
+  epoch?: number
+  /** -1 until an accepted GPU answer arrives. Camera counters refer to the first view. */
+  feedbackFrame?: number
+  visited?: number
+  rasterTriangles?: number
+  rasterPixels?: number
+}
 
 function sameViews(a: readonly GeometryView[], b: readonly GeometryView[]) {
   return (
@@ -56,6 +71,7 @@ export function createVirtualGeometry(source: GeometrySource, budget: GeometryBu
   )
     throw fault('geometryRoot', ['geometry'], 'Each virtual mesh needs its matching proxy.')
   const cache = createPageCache(source, { bytes: budget.bytes, concurrency: budget.concurrency ?? 4 })
+  const gpu = gpuSession(source, cache)
   const select = createPageSelector(source.meshes)
   // An entire replacement must be drawable in the frame where its parent leaves the cut.
   const immediate = new WeakMap<Mesh, Mesh>()
@@ -78,13 +94,18 @@ export function createVirtualGeometry(source: GeometrySource, budget: GeometryBu
     world,
     stats: {
       ...cache.stats(),
+      path: 'cpu' as const,
       total: pages.size,
       fallbacks: selection.fallbacks,
       selectedTriangles: selection.selectedTriangles,
       sourceTriangles: selection.sourceTriangles,
     },
   })
-  function resolve(world: RenderWorld, views: readonly GeometryView[], policy: GeometryPolicy = {}) {
+  function resolve(
+    world: RenderWorld,
+    views: readonly GeometryView[],
+    policy: GeometryPolicy = {},
+  ): { world: RenderWorld; stats: GeometryStats } {
     if (closed) throw fault('geometryClosed', ['geometry'], 'This geometry session was disposed.')
     const pixels = policy.pixels ?? 2
     if (!(pixels >= 0) || !views.length)
@@ -113,6 +134,24 @@ export function createVirtualGeometry(source: GeometrySource, budget: GeometryBu
             'Virtual geometry supports rigid instances only.',
           )
     }
+    if (policy.path === 'gpu' || policy.path === 'hybrid') {
+      const next = gpu.prepare(world, policy)
+      if (!output || output.virtualGeometry !== next.frame) {
+        input = world
+        cached = undefined
+        previous = undefined
+        instances.clear()
+        output = {
+          ...world,
+          virtualGeometry: next.frame,
+          revision: Math.max(world.revision, output?.revision ?? 0) + 1,
+          instances: next.instances,
+          meshes: [...world.meshes.filter((m) => !roots.has(m.id)), ...next.residents.map(prepared)],
+        }
+      }
+      return { world: output, stats: gpu.stats() }
+    }
+    if (output?.virtualGeometry) gpu.reset()
     const evaluate = () => select(world.instances, views, (id) => cache.get(id), pixels)
     const before = cache.resident()
     // The view can be stationary while weather and lighting keep advancing. Keep retry
@@ -159,10 +198,7 @@ export function createVirtualGeometry(source: GeometrySource, budget: GeometryBu
           ...original,
           mesh,
           surface: material,
-          id:
-            mesh === original.mesh
-              ? original.id
-              : 'vg/' + original.id.length + '/' + original.id + '/' + mesh,
+          id: partId(original, mesh),
         }
       })
       next.set(original.id, { original, parts })
@@ -182,13 +218,16 @@ export function createVirtualGeometry(source: GeometrySource, budget: GeometryBu
   }
   return {
     resolve,
+    feedback: gpu.feedback,
     clear() {
+      gpu.reset()
       cached = undefined
       cache.clear()
     },
     dispose() {
       if (closed) return
       closed = true
+      gpu.reset()
       cache.dispose()
       instances.clear()
       cached = undefined
