@@ -51,7 +51,7 @@ async function start() {
   const count = land.trees.length / 4
   const state = { heights: ui.heights, eye: [0, 0, 0, 0], facing: [1, 0, 1, 0] }
   const cover = extended(readReach(query))
-  const cells = patchSet(land, cover)
+  const cells = patchSet(land, cover, wood.skeleton)
   status.reach = String(readReach(query))
   const fly = flight(land)
   if (ui.fast) ui.pose = fly(ui.time)

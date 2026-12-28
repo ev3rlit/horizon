@@ -131,13 +131,15 @@ export function grassland(count: number, bands: readonly Band[] = base) {
         count: horizonCapacity,
         lifetime: once,
       }),
-      buffer('treesClose', {
-        struct: 'NearbyTree',
-        fields: { placement: 'vec4f' },
-        usage: ['vertex'],
-        count: 1024,
-        lifetime: once,
-      }),
+      ...['treesClose', 'treesSun'].map((id) =>
+        buffer(id, {
+          struct: 'NearbyTree',
+          fields: { placement: 'vec4f' },
+          usage: ['vertex'],
+          count: 1024,
+          lifetime: once,
+        }),
+      ),
       buffer('skeleton', {
         struct: 'Branch',
         fields: { low: 'vec4f', high: 'vec4f' },
@@ -150,6 +152,7 @@ export function grassland(count: number, bands: readonly Band[] = base) {
         writes: [
           write('woodCells', { mode: 'modify' }),
           write('treesClose', { mode: 'modify' }),
+          write('treesSun', { mode: 'modify' }),
           ...bands.map((b) => write(b.id + 'Cells', { mode: 'modify' })),
         ],
       }),
@@ -201,15 +204,15 @@ export function grassland(count: number, bands: readonly Band[] = base) {
       ).map(([id, n, code]) =>
         pass.raster('cast.' + id, {
           ...drawing(id, undefined, true),
-          when: input('meadow.hasTrees'),
+          when: input('meadow.hasCasters'),
           vertices: [
             {
-              buffer: 'treesClose',
+              buffer: 'treesSun',
               step: 'instance',
               attributes: [{ field: 'placement', location: 0 }],
             },
           ],
-          draw: { kind: 'vertices', count: n, instances: input('meadow.stands') },
+          draw: { kind: 'vertices', count: n, instances: input('meadow.castingTrees') },
           program: common + landFunctions + cast(code, id),
         }),
       ),

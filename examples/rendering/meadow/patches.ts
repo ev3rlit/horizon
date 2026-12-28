@@ -58,8 +58,8 @@ export function visible(b: Band, pose: Pose, land: Land) {
   return selectCells(b, pose, land).data
 }
 
-export function patchSet(land: Land, bands: readonly Band[] = base) {
-  const trees = treeIndex(land),
+export function patchSet(land: Land, bands: readonly Band[] = base, skeleton?: Float32Array) {
+  const trees = treeIndex(land, skeleton),
     range = horizon(land)
   const shadow = new Uint32Array(bands.length)
   let key = ''
@@ -75,7 +75,8 @@ export function patchSet(land: Land, bands: readonly Band[] = base) {
       return data
     })
     count = selected.reduce((n, a) => n + (a.length * area) / 4, 0)
-    selected.push(trees(pose), range.update(pose))
+    const nearby = trees(pose)
+    selected.push(nearby.color, range.update(pose), nearby.cast)
     count += selected[bands.length].length / 2 + range.candidates()
     return count
   }
@@ -84,7 +85,12 @@ export function patchSet(land: Land, bands: readonly Band[] = base) {
       previous: new Map<string, Float32Array>(),
       generation: new Map<string, number | null>(),
     }))
-    for (const [i, id] of [...bands.map((b) => b.id + 'Cells'), 'treesClose', 'woodCells'].entries()) {
+    for (const [i, id] of [
+      ...bands.map((b) => b.id + 'Cells'),
+      'treesClose',
+      'woodCells',
+      'treesSun',
+    ].entries()) {
       const data = selected[i],
         generation = ctx.generation(id)
       const old = cache.generation.get(id) === generation ? cache.previous.get(id) : undefined
@@ -102,6 +108,8 @@ export function patchSet(land: Land, bands: readonly Band[] = base) {
     id: 'meadow.clusters',
     operations: { 'meadow.select': submit },
     inputs: {
+      'meadow.hasCasters': () => Number(selected[bands.length + 2].length > 0),
+      'meadow.castingTrees': () => selected[bands.length + 2].length / 4,
       'meadow.stands': () => selected[bands.length].length / 4,
       'meadow.horizon': () => (selected[bands.length + 1].length * stride) / 4,
       'meadow.hasHorizon': () => Number(selected[bands.length + 1].length > 0),

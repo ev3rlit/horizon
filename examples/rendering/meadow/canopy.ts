@@ -1,4 +1,5 @@
-import { sequence } from './planting'
+import { meadow, sequence } from './planting'
+import { sun } from './sun'
 import { extent, wrap, type Land } from './land'
 import type { Pose } from './camera'
 import { wgsl } from '@everlight/rendering'
@@ -11,20 +12,78 @@ export const foliageCount = shoots * 6
 const tile = 32
 const sides = extent / tile
 const group = (x: number, z: number) => ((x + sides) & (sides - 1)) + ((z + sides) & (sides - 1)) * sides
+// Bound every woody segment and leaf plane by height. This rejects tall
+// trees whose bases alone cross the projection. Each band includes the
+// maximum wind and stretch selectable by the inspector.
+export function shadowProfiles(skeleton: Float32Array) {
+  if (skeleton.length !== structureSize * 8) throw Error('Missing woodland branches')
+  return Array.from({ length: 8 }, (_, species) => {
+    const segments = Array.from({ length: 8 }, () => ({ low: Infinity, high: -Infinity, radius: 0 }))
+    for (let i = 0; i < recordCount; i++) {
+      const at = 8 * (species * recordCount + i)
+      const leaf = i >= 384
+      const w = leaf ? 0.081 : Math.max(skeleton[at + 3], skeleton[at + 7]) * 1.07 + 0.005
+      const top = skeleton[at + 5],
+        base = leaf ? top : skeleton[at + 1]
+      const a = leaf ? 0 : Math.hypot(skeleton[at], skeleton[at + 2])
+      const b = Math.hypot(skeleton[at + 4], skeleton[at + 6])
+      const band = segments[Math.max(0, Math.min(7, Math.floor((top + base) * 4)))]
+      const high = Math.max(base, top) + w
+      band.low = Math.min(band.low, Math.min(base, top) - w - 0.02)
+      band.high = Math.max(band.high, high - 0.02)
+      band.radius = Math.max(
+        band.radius,
+        1.22 * (Math.max(a, b) + w + (leaf ? 0.007 : 0)) + 0.042 * high * high,
+      )
+    }
+    return segments.filter((t) => t.radius > 0)
+  })
+}
+type Profile = ReturnType<typeof shadowProfiles>[number]
+const conservative = [{ low: -0.13, high: 1.12, radius: 0.84 }]
+export function shadesEye(x: number, y: number, z: number, h: number, bands: Profile) {
+  const width = Math.abs(x * sun.horizontal[0] + z * sun.horizontal[2]) - sun.width - 0.04
+  const elevation = x * sun.vertical[0] + y * sun.vertical[1] + z * sun.vertical[2]
+  const depth = -x + 0.39 * y + 0.225 * z
+  for (const band of bands) {
+    const r = band.radius * h
+    if (width > r) continue
+    const mid = (band.low + band.high) * 0.5 * h
+    const half = (band.high - band.low) * 0.5 * h
+    if (
+      Math.abs(elevation + sun.vertical[1] * mid) >
+      sun.height + 0.04 + 0.356 * r + sun.vertical[1] * half
+    )
+      continue
+    if (Math.abs(depth + 0.39 * mid) <= 55.6 + 1.026 * r + 0.39 * half) return true
+  }
+  return false
+}
+
 // Bins in metres are independent of resolution. A crown is at most 46 m from
 // its transition. Never drop nearer trees to enforce a fixed number per shot.
-export function treeIndex(land: Land) {
+export function treeIndex(land: Land, skeleton?: Float32Array) {
+  const profiles = skeleton && shadowProfiles(skeleton)
   const bins = Array.from({ length: sides * sides }, () => [] as number[])
   const trees = land.trees
   for (let i = 0; i < trees.length; i += 4)
     bins[group(Math.floor(trees[i] / tile), Math.floor(trees[i + 1] / tile))].push(i)
   return (p: Pose) => {
-    const out: number[] = []
+    const out: number[] = [],
+      shade: number[] = []
+    const ca = Math.cos(p.yaw),
+      sa = Math.sin(p.yaw),
+      cp = Math.cos(p.pitch),
+      sp = Math.sin(p.pitch)
+    const ty = Math.tan(meadow.fov / 2),
+      tx = (ty * 16) / 9,
+      fx = Math.hypot(1, tx),
+      fy = Math.hypot(1, ty)
     const px = Math.floor(p.x / tile),
       pz = Math.floor(p.z / tile)
     const elevation = land.height(p.x, p.z) + p.height
-    for (let j = pz - 2; j <= pz + 2; j++)
-      for (let i = px - 2; i <= px + 2; i++) {
+    for (let j = pz - 3; j <= pz + 3; j++)
+      for (let i = px - 3; i <= px + 3; i++) {
         for (const k of bins[group(i, j)]) {
           const x = trees[k],
             z = trees[k + 1],
@@ -32,19 +91,25 @@ export function treeIndex(land: Land) {
           const dx = wrap(x - p.x),
             dz = wrap(z - p.z),
             dy = land.height(x, z) - elevation
+          const center = dy + h * 0.5
+          // A trunk behind the eye can still shade visible grasses. Select
+          // against the light before testing the camera's four side planes.
+          const bounds = 0.84 * h + 0.6
+          if (shadesEye(dx, dy, dz, h, profiles?.[Math.floor(trees[k + 3])] ?? conservative))
+            shade.push(x, z, h, trees[k + 3])
           const radius = Math.min(46, 12 + h * 2.24)
           if (dx * dx + dz * dz + dy * dy > radius * radius) continue
-          const front = Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz
-          if (Math.cos(p.pitch) * front + Math.sin(p.pitch) * (dy + h * 0.5) < -h) continue
+          const along = sa * dx + ca * dz
+          const front = cp * along + sp * center
           if (
-            Math.abs(Math.cos(p.yaw) * dx - Math.sin(p.yaw) * dz) >
-            Math.max(0, front) * 0.91 + h + Math.abs(dy)
+            Math.abs(ca * dx - sa * dz) > front * tx + bounds * fx ||
+            Math.abs(cp * center - sp * along) > front * ty + bounds * fy
           )
             continue
           out.push(x, z, h, trees[k + 3])
         }
       }
-    return new Float32Array(out)
+    return { color: new Float32Array(out), cast: new Float32Array(shade) }
   }
 }
 

@@ -9,7 +9,7 @@ import { flight } from './flight'
 import { bands, extended, meadow, readReach } from './planting'
 import { selectCells, visible, capacity, patchSet } from './patches'
 import { directory, horizon, horizonCapacity, stride } from './horizon'
-import { recordCount, shoots, structureSize, treeIndex } from './canopy'
+import { recordCount, shoots, structureSize, treeIndex, shadowProfiles, shadesEye } from './canopy'
 import { grassland, world, atlasSizes } from './scene'
 
 const land = survey(meadow.seed)
@@ -36,7 +36,7 @@ test('a survey is continuous at each edge, with mixed tall and young stands and 
   assert.equal(kinds.size, 8)
   assert.ok(tall > 10000 && young > 3500)
   const nearby = treeIndex(land)
-  assert.ok(nearby(vantage(3)).length > nearby(vantage(1)).length + 60)
+  assert.ok(nearby(vantage(3)).color.length > nearby(vantage(1)).color.length + 60)
   const binary = readFileSync(new URL('./skeleton.bin', import.meta.url))
   assert.equal(binary.length, structureSize * 8 * 4)
 })
@@ -251,4 +251,49 @@ test('each tree has matching geometry, eight sun directions and eight crown view
     }
     assert.ok(levels.size > 30, 'a constant would flatten highlights on species ' + tree)
   }
+})
+
+test('rotating the eye never removes a hidden tree shadow from the sun projection', () => {
+  // A tree to the west shades the field, while the eye looks east.
+  const forest = treeIndex({ ...tiny, trees: new Float32Array([-15, 0, 10, 1, 0, 28, 10, 2]) })
+  const p = { ...vantage(1), yaw: Math.PI / 2 }
+  const away = forest(p)
+  const facing = forest({ ...p, yaw: -Math.PI / 2 })
+  assert.deepEqual(away.cast, new Float32Array([-15, 0, 10, 1]))
+  assert.deepEqual(away.cast, facing.cast)
+  assert.equal(away.color.length, 0)
+  assert.deepEqual(facing.color, facing.cast)
+})
+
+test('sun pruning includes shoots at arbitrary rotations and cuts out unrelated forest work', () => {
+  const skeleton = new Float32Array(readFileSync(new URL('./skeleton.bin', import.meta.url)).buffer)
+  const profiles = shadowProfiles(skeleton)
+  for (let kind = 0; kind < 8; kind++) {
+    for (let branch = 0; branch < recordCount; branch += 3) {
+      const at = 8 * (kind * recordCount + branch) + 4
+      const a = branch * 0.61803399 * 6.283
+      const x = 1.22 * (skeleton[at] * Math.cos(a) - skeleton[at + 2] * Math.sin(a))
+      const y = skeleton[at + 1] - 0.02
+      const z = 1.22 * (skeleton[at] * Math.sin(a) + skeleton[at + 2] * Math.cos(a))
+      const h = 18
+      // Place this exact branch end inside one of the four edges of the projection.
+      const u = branch % 2 ? 14.99 : -14.99,
+        v = branch % 5 > 1 ? 8.99 : -8.99
+      assert.ok(
+        shadesEye(
+          0.2195122 * u + 0.34694 * v - h * x,
+          0.9346 * v - h * y,
+          0.9756098 * u - 0.07806 * v - h * z,
+          h,
+          profiles[kind],
+        ),
+      )
+    }
+  }
+  const p = vantage(3)
+  const shaped = treeIndex(land, skeleton)(p)
+  const full = treeIndex(land)(p)
+  assert.deepEqual(shaped.color, full.color)
+  assert.ok(shaped.cast.length < full.cast.length * 0.88)
+  assert.deepEqual(shaped.cast, treeIndex(land, skeleton)({ ...p, yaw: p.yaw + Math.PI }).cast)
 })
