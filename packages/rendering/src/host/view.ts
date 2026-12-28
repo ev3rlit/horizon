@@ -317,7 +317,7 @@ function checkMaterials(ready: ReadyPlan, world: RenderWorld) {
 
 /** Creates a view that has no plan yet. `build` compiles the first one. */
 export function createView(options: ViewOptions, host: ViewHost): View {
-  const { id } = options
+  const { id, onReadback } = options
   const identity = {}
   const base = ++views * frameSpan
   let settings: Settings = {
@@ -1019,8 +1019,23 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           deliver(to, pixels) {
             pixels.then(
               (found) => {
-                if (accepted && at === instance && !disposed && (readbacks.get(to)?.frame ?? -1) < now)
+                if (!accepted || at !== instance || disposed) return
+                if ((readbacks.get(to)?.frame ?? -1) < now)
                   readbacks.set(to, { frame: now, pixels: found })
+                if (onReadback) {
+                  try {
+                    onReadback({
+                      view: id,
+                      frame: now,
+                      submission: number,
+                      to,
+                      pixels: { ...found, data: found.data.slice() },
+                    })
+                  } catch (error) {
+                    // Completion observers cannot invalidate a successful GPU submission.
+                    frameWarnings.push(String(error))
+                  }
+                }
               },
               (error: unknown) => {
                 const code = codeOf(error)

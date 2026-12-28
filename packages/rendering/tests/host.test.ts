@@ -767,6 +767,43 @@ test('a readback reaches the host with the frame it was made in', async () => {
   assert.deepEqual(seen, [undefined, 0, 1])
 })
 
+test('readback observers receive each original submission without replacing or mutating the host sample', async () => {
+  const events: [string, number, number, string, number][] = []
+  const host: number[] = []
+  const { view, all } = setup({
+    modules: [
+      loader((context) => {
+        const data = context.readback('test.result')?.pixels.data
+        if (data) host.push(data[0])
+        context.writeBuffer('test.values', 0, new Uint32Array([context.frame + 1, 0, 0, 0]))
+      }),
+    ],
+  })
+  const main = await view({
+    document: hosted(
+      ['test.values'],
+      pass.readback('test.read', { from: 'test.values', to: 'test.result' }),
+    ),
+    onReadback({ view, frame, submission, to, pixels }) {
+      events.push([view, frame, submission, to, pixels.data[0]])
+      pixels.data[0] = 42
+      if (frame === 0) throw Error('observer failed')
+    },
+  })
+  run(main, 3)
+  await settle()
+  assert.deepEqual(
+    events,
+    all('submit').map(({ frame }, i) => ['main', i, frame, 'test.result', i + 1]),
+  )
+  assert.equal(events.length, 3)
+  run(main, 1, 3)
+  assert.deepEqual(host, [3])
+  main.dispose()
+  await settle()
+  assert.equal(events.length, 3)
+})
+
 // ---------------------------------------------------------------- cycles
 
 test('a cycle spread over frames keeps the camera it began with', async () => {

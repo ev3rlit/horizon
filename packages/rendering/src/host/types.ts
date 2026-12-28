@@ -118,6 +118,12 @@ export type ViewOptions = Readonly<{
   /** Hears how far the pipelines of a document are, when it is compiled for the first time, for a
    * change, a debug view or a new device. Until all are there the view draws what it drew before. */
   progress?: (state: CompileProgress) => void
+  /** Observe each completed readback from an accepted submission while its plan is current.
+   * Deliveries may be out of order. The observer owns a copy of the pixels. Host operations
+   * still see only the newest result through HostContext.readback. */
+  onReadback?: (
+    result: Readonly<{ view: string; frame: number; submission: number; to: Id; pixels: Pixels }>,
+  ) => void
 }>
 /** Pipelines of a document that are ready to draw, out of all it needs. */
 export type CompileProgress = Readonly<{ done: number; total: number }>
