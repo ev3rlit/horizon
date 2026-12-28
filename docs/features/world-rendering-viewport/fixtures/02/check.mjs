@@ -8,6 +8,30 @@ const cases = json('cases')
 const game = json('game')
 const contract = read('../../contract.ko.md')
 const plan = read('../../development.ko.md')
+const measureSection = (text) => text.split('<a id="measure"></a>')[1].split('<a id=')[0]
+const prompt = read('../../prompt.ko.md')
+for (const section of [contract, plan, prompt].map(measureSection)) {
+  for (const rule of [
+    '012 / 120 / 201 / 210 / 102',
+    '100 × (T1 / T0 − 1)',
+    '100 × (T2 / T0 − 1)',
+    '5%',
+    '누적 최대 3개',
+    '9회',
+    '2ms',
+    'ceil(8 × D초)',
+    '250ms',
+    '300ms',
+    '125ms',
+    'ceil(0.95 × n)',
+  ])
+    assert(section.includes(rule), rule)
+}
+for (const section of [contract, measureSection(plan), measureSection(prompt)]) {
+  for (const rule of ['800×540', '1e-5', '1.0', '0.5%', '599쌍', '1.5', '16픽셀']) {
+    assert(section.includes(rule), rule)
+  }
+}
 const ids = Array.from({ length: 6 }, (_, p) => ['A', 'B', 'C'].map((k) => 'P' + p + '-' + k)).flat()
 assert.deepEqual(
   cases.map((c) => c.id),
@@ -38,6 +62,15 @@ for (const [i, change] of mutations.input.eachMutation.entries()) {
   assert.equal(path, mutations.expected.paths[i])
   const original = path.split('.').reduce((o, k) => o[k], display)
   assert(original && original !== value)
+}
+const race = byId['P1-C']
+assert.deepEqual(race.input.requests, ['A', 'B', 'A'])
+for (const completions of [race.input.completed, race.input.assets]) {
+  assert.equal(completions.at(-1), 1)
+  assert.deepEqual(
+    completions.filter((n) => n === race.input.requests.length),
+    race.expected.shownBeforeRevoke,
+  )
 }
 assert.equal(game.duel.find((v) => v.tick === 61).helm, byId['P2-C'].input.helm)
 const { input, expected } = byId['P4-B']

@@ -1,11 +1,53 @@
 # World Rendering & Viewport · 진행과 재개
 
-[01 전체 시스템 분석](analysis.ko.md) · [인수 시험](development.ko.md#acceptance) · [02 Max 프롬프트](prompt.ko.md#design)
+[01 분석](analysis.ko.md) · [02 통합 설계](contract.ko.md) · [고정 입력 18개](fixtures/02/cases.json) · [03 Ultra 통합 구현](prompt.ko.md#implementation)
 
-**2026-12-28 · 로컬 `main` · 01 Ultra 완료.** 다음 작업은 P0~P5 전체의 02 Max 통합 설계다. 기존 경로 네 개를 추적하고 포트 부재, 세션 충돌, 장면 차이를 재현했다. 18개 시험의 **현행 동작**을 기록했으며 신규 기능 인수는 미실행이다. 제품 소스·학습 프로토콜·기존 배치를 수정하지 않았다.
+**2026-12-28 · 로컬 `main` · 02 Max 완료.** P0~P5의 화면 선언, 선택과 권한, 출력 수명, 구독, 게임·기록, 호환과 측정 조건을 한 계약에 정리했다. 다음은 [03 Ultra 한 번](prompt.ko.md#implementation)으로 P0-A부터 P5-C까지 구현하는 단계다. 제품 소스와 기존 배포물은 변경하지 않았다.
+
+<a id="design"></a>
+
+## 02에서 검산한 범위
+
+`ae86d5fb`에서 시작했다. [이전 배치와 게임 원본](fixtures/02/sources.mjs) `2ee3a323`, [계약과 18개 사례](contract.ko.md#cases) `213ac998`, [판정식 검산](fixtures/02/check.mjs) `fcd4265b` 순으로 작업했다. 도중에 합쳐진 에디터 `a33f5768`에서 조회·회귀·이전 저장본·워커 반례를 다시 확인했다. 새로 추가된 `view` 속성의 위치 참조와 닫힌 패널의 비동기 읽기 해제는 [선택 포트와 수명](contract.ko.md#selection)에 반영했다.
+
+저장소 루트, Node 24.18.0에서 실행한다. 실행 기록은 로컬 `artifacts/world-rendering-viewport/design-02/`에, 병합판 재실행은 그 아래 `integrated/`에 있다. 고정 입력·검산 코드와 아래 결과를 버전 관리한다.
+
+```bash
+node --import tsx packages/cli/src/main.ts find guide 월드 --limit 3
+node --import tsx packages/cli/src/main.ts describe api 'everlight-engine/worlds#WorldRuntime.openView@instance'
+node --import tsx packages/cli/src/main.ts find example --api 'everlight-engine/worlds#WorldRuntime.openView@instance'
+node --import tsx packages/cli/src/main.ts describe api 'authorize,pin,valid' --module observation
+node --import tsx --test tests/multi-world-{scenes,inspection,manager,fork,snapshot}.test.ts \
+  tests/world-hosting-projection.test.ts examples/spellimals/learning/spectator.test.ts
+(cd packages/editor && node --import tsx --test tests/{live-world,stage}.test.ts \
+  tests/rl/{observed-worlds,viewer,training-session}.test.ts)
+node --import tsx --test tests/cinematic/observe*.test.ts tests/cinematic/renderer.test.ts
+D=docs/features/world-rendering-viewport
+node --import tsx "$D/analysis-runtime.mjs"
+node --import tsx "$D/analysis-worker.mjs"
+node --import tsx "$D/fixtures/02/sources.mjs"
+node "$D/fixtures/02/check.mjs"
+node_modules/.bin/prettier --check "$D"/fixtures/02/*.mjs
+node --import tsx --test tests/docs.test.ts
+```
+
+| 확인한 입력 | 기대와 실제, 처음 갈리는 지점 | 근거 |
+| --- | --- | --- |
+| 공개 조회와 기존 회귀 | 월드 지침 151개, `openView` 직접 연결 예제 0개. 타입과 권한 API를 조회하고 실제 호출로 보완했다. 월드·호스팅 33건, 에디터 26건, 관측·렌더러 17건 모두 통과했다. | `guide/api/examples/grants.log`와 `runtime/editor/observe.log` 각각 |
+| 로컬 두 출력과 A → B → A | 같은 0틱·체력 5, 자원 1개를 공유했다. 기존 `decision → viewport.world`는 입력 부재로 `binding.port`다. 세션 검사만 두면 과거 A의 10틱이 통과하고 요청 취소 시 사라졌다. 새 계약은 포트 추가 후 `binding.contract`로 거절하고 출력 요청 번호도 검사한다. | `local.log`, [P1-A·C, P2-B](contract.ko.md#cases) |
+| 두 세션에서 같은 A | 시드 47341·102가 파일 `A.json` 하나를 공유했다. 첫 확정 전 표본은 도착했고 같은 전투에서 1413 → 1틱을 모두 수락했다. 새 기대값은 독립 파일 2개와 같은 전투 역행 거절이다. | `worker.log`, [P1-B, P4-A](contract.ko.md#cases) |
+| 6개·14개 저장본과 게임 | 연결 5·15개와 저장 왕복 값 일치. 기사 60→61틱에 장비 1→2, Spellimals 2라운드 121틱에 투사체 6개·영역 1개·냉각 1개, 종료 1413틱·피해 370/449. `cart-2`의 기울기 0.0625 → −0.125 → 0.0625. [고정값](fixtures/02/game.json)과 차이 없음. | `sources.log`와 두 저장본 |
+| 18개 사례와 [합성 입력](fixtures/02/measurement.json) | 사례 ID·필수 항목과 원본 표본을 대조했다. 512 KiB와 5%는 허용, 1바이트·1ns 초과는 거절했다. 20건의 보정 p95는 125ms였다. 처음에는 16건에 같은 최장 지연을 넣어 표시량 시험도 실패했다. 16번째가 p95이므로 가장 느린 표본을 분리해 16건 통과와 132ms 거절을 각각 확인했다. 보정·첫 표시·공백·정지·연속 화질 경계도 통과했다. | `check.mjs`, `check.log` |
+| 문서와 형식 | 문서 시험 3건과 검산 코드 2개의 형식 검사 통과. 01에서 발견한 다른 피처의 색인 누락은 이미 `ae86d5fb`에서 해결됐다. | `docs.log`, `format.log` |
+
+**판정 범위.** 재현된 기존 한계는 설계를 위한 반례다. 설계 검산에 남은 실패는 없다. 새 제품의 [인수 시험](development.ko.md#acceptance)은 **0/18개 실행**이다. 이 단계에서는 게임 화면의 실기 비교, 패키징한 Electron, 두 백엔드, 배포·자원 회수, 관전 비용을 측정하지 않았다. [04](contract.ko.md#measure)는 기준 **0/15회**, 변경안 **0/3개 소진, 3개 남음**이다.
+
+## 01 분석 시점의 기록
+
+**2026-12-28 · 로컬 `main` · 01 Ultra 완료.** 기존 경로 네 개를 추적하고 포트 부재, 세션 충돌, 장면 차이를 재현했다. 아래 1~2절은 분석 당시의 판본과 결과다.
 
 - 시작 시점 `9f00e431`, 분석 기준 `10a457ac`. 이후 병행 작업과 구분해 [실행·캔버스](analysis-runtime.mjs) `95e4c826`, [워커·기록](analysis-worker.mjs) `01d3d246`, [실기 화면](analysis-screen.mjs) `64b9e678`, 복제·재열람 보강 `e96cc009`를 커밋했다.
-- macOS arm64, Apple M1 Max, Node 24.18.0, Chrome 159.0.8154.113, WebGL 2의 ANGLE Metal. 기존 `packages/editor/dist/index.html`의 SHA-256은 `f2f7fa537ef9937af3e283a82c9ae92c3e159601de229c27d5d9a76ba0d7b9b3`이다. 이 값은 진입 파일만 식별한다. 설치 패키지 전체의 지문은 02에서 정한다.
+- macOS arm64, Apple M1 Max, Node 24.18.0, Chrome 159.0.8154.113, WebGL 2의 ANGLE Metal. 기존 `packages/editor/dist/index.html`의 SHA-256은 `f2f7fa537ef9937af3e283a82c9ae92c3e159601de229c27d5d9a76ba0d7b9b3`이다. 이 값은 진입 파일만 식별한다. 설치 패키지 전체의 비교 범위는 [02 계약 7절](contract.ko.md#release)에 정했다.
 - 진단용 원자료는 로컬 `artifacts/world-rendering-viewport/analysis-01/`에 있다. 아래 경로는 이 디렉터리 기준이며 별도로 표시한 경로는 저장소 루트 기준이다. 재현 코드와 관찰값을 버전 관리한다. 실행 폴더, 녹화물, 임시 주소와 권한은 커밋하지 않는다.
 
 <a id="commands"></a>
@@ -73,7 +115,7 @@ L의 `PYTHON`은 이번 기기에 준비된 가상환경의 실행 파일이다.
 
 [입력별 기대·실제·첫 차이와 재사용 경계](analysis.ko.md#cases)를 기준으로 재개한다. **관찰**은 기존 경로가 기대 일부를 지원한다는 뜻이고 **차이**는 기대와 다른 동작을 재현했다는 뜻이다. **미실행**은 해당 통합 환경이 아직 없거나 이번 단계에서 검증하지 않은 경우다.
 
-| ID | 근거 | 01에서 바꾼 입력 → 기대와 실제 | 02에서 결정하거나 고정할 내용 |
+| ID | 근거 | 01에서 바꾼 입력 → 기대와 실제 | 02로 넘긴 쟁점 |
 | --- | --- | --- | --- |
 | P0-A | R | 차이 · 기본 시점 추가 → 정의에서 거절 | 선택적 등록 위치와 화면 없는 실행 |
 | P0-B | R H | 차이 · 미등록 카메라 → 이름만으로 열림 | 검증 시점과 자원 회수 순서 |
@@ -94,9 +136,9 @@ L의 `PYTHON`은 이번 기기에 준비된 가상환경의 실행 파일이다.
 | P5-B | S M G L | 미실행 · 기존 경로별 비교만 수행, 통합 배포물 없음 | 두 프로젝트의 선언 변경·원복과 장치 기준 |
 | P5-C | R K | 관찰 · 기록 출력 100회, 기사 GPU 복구 후 자원 회수 | 공통 출력의 로드 경합·숨김·손실·종료 |
 
-## 3. 재개 순서와 남은 한도
+## 3. 02 이후 재개 순서와 남은 한도
 
-1. [02 Max 통합 설계](prompt.ko.md#design)에서 [다섯 쟁점](analysis.ko.md#next)을 함께 결정하고 `contract.ko.md`와 `fixtures/02/`에 반례와 독립적인 기대값을 고정한다. 분석 스크립트에는 현재의 실패 동작을 재현하는 검사도 있다. 03에서 수정한 동작에는 새 기대값을 쓰고 이 실험은 기준 판본에서 비교한다.
-2. 02 이후 [03 Ultra](prompt.ko.md#implementation) 한 번으로 P0~P5를 이어서 구현한다. 공통 화면의 WebGPU·WebGL 2, 패키징한 Electron, 두 프로젝트 설치 교체, 장시간 연속 출력과 가시성 전환은 미검증이다. 브라우저의 WebGL 2와 기록 장치 시험으로 대신 판정하지 않는다.
-3. [04 Persistent](development.ko.md#measure) 기준 **0/15회**, 변경안 **0/3개 소진, 3개 남음**. 기준 충족 시 변경 없이 종료한다. 필수 증거 부족·기준 미확보·3개 소진 시 미완료로 중단한다. 이번 정지 화면 비교와 CPU 학습에서 관전 비용이나 p95 충족을 추론하지 않는다.
+1. [다섯 쟁점](analysis.ko.md#next)은 [02에서 결정했다](contract.ko.md). 03 시작 전에 `fixtures/02/`의 원본·계약을 검산하고 기존 화면을 보존한다. 01 진단용 스크립트는 당시 실패 동작까지 단언하므로 기준 판본에만 적용한다. 새 동작은 [고정 입력과 기대값](fixtures/02/cases.json)을 사용한다.
+2. [03 Ultra](prompt.ko.md#implementation) 한 번으로 P0~P5를 이어서 구현한다. 공통 화면의 WebGPU·WebGL 2, 패키징한 Electron, 두 프로젝트 설치 교체, 장시간 연속 출력과 가시성 전환은 미검증이다. 브라우저의 WebGL 2와 기록 장치 시험으로 대신 판정하지 않는다.
+3. [04 Persistent](development.ko.md#measure) 기준 **0/15회**, 변경안 **0/3개 소진, 3개 남음**. 기준 충족 시 변경 없이 종료한다. 필수 증거 부족·기준 미확보·3개 소진 시 미완료로 중단한다. 01의 정지 화면 비교·CPU 학습이나 02의 합성 입력에서 관전 비용이나 p95 충족을 추론하지 않는다.
 4. [05 Ultra](prompt.ko.md#verify)는 미착수다. 계약이나 입력이 바뀐 범위만 다시 검토하고, 최종 통합본에서 18개 시험을 독립적으로 판정한다.
