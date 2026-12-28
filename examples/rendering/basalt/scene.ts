@@ -50,6 +50,9 @@ const bindings = {
 const maps = Object.keys(sizes) as (keyof typeof sizes)[]
 const source = (id: Layer) => id + 'Roots'
 const indexName = (id: string) => id + 'Mesh'
+
+/** D22 BASALT REACH combines stable instance slots, partial buffer uploads and
+ * wind-driven silvergrass on a volcanic coast with a shared shoreline map. */
 export function basalt(land: Island) {
   const distant = archipelago()
   const coastMap = shoreline(land, distant)

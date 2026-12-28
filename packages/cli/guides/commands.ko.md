@@ -110,6 +110,24 @@ everlight describe example vast-wilderness@forest,vast-wilderness@flight --json 
 
 [기록 검사](../../../examples/rendering/meadow/checks.ts)는 WGSL 11개 변형과 GLSL 숲길·×8에서 3840×2160으로 두 프레임을 제출한다. 실시간 장면과 지형·수목 조사, 선별과 렌더 그래프를 공유한다. `preload=false`로 정적 이미지와 정점 업로드를 생략하고 셰이더는 실행하지 않는다. `ran`은 제출한 패스 이름이고 GPU 시간은 실기에서 수집한다.
 
+### BASALT REACH에서 셰이더 연결과 회전 비용 찾기
+
+[D22 제작 가이드](../../../docs/guides/rendering/basalt.ko.md)는 `shader pass bindings`에서 호스트가 쓰는 텍스처와 셰이더 모듈을 직접 연결한다. `stable instance slots`는 카메라를 조금 돌릴 때 버퍼 대부분을 다시 쓰는 문제를 다룬다. 이삭 외곽은 `plume coverage`, 수면의 밝은 띠는 `shoreline reflection`, 이동 중 끊김은 `moving camera profiling`으로 찾는다.
+
+```sh
+everlight find guide 'shader pass bindings' --limit 3
+everlight find guide 'stable instance slots' --limit 3
+everlight describe guide 'rendering/basalt#composition,rendering/basalt#slots' --json
+everlight describe api '@everlight/rendering#module,@everlight/rendering#read,@everlight/rendering#sampler'
+everlight describe api '@everlight/rendering/host#HostContext.generation,@everlight/rendering/host#HostContext.afterSubmit'
+everlight find example --api '@everlight/rendering/host#farSpace.changedWords'
+everlight describe example basalt-reach@default,basalt-reach@turn,basalt-reach@crossing --json --read-only
+```
+
+`describe example basalt-reach`는 기본 변형만 연다. `find example basalt --json`의 `variants`에서 비교할 이름을 찾아 `@` 뒤에 지정한다. `calls`에서 [변경 구간 계산](../../../examples/rendering/basalt/residency.ts)과 [실제 버퍼 쓰기](../../../examples/rendering/basalt/scene.ts)를 대조한다. `checks`에 관측이 있다면 같은 `profile`을 골라 `observed.facts`에서 `input`을 먼저 읽는다. `frame-1`의 `rootBytes`와 `rootWrites`를 `visibleBytes`와 비교한다. `default`는 바람과 높이 등만 바꾼 경우, `turn`은 같은 시각에 조금 회전한 경우, `crossing`은 같은 경로의 서로 떨어진 두 위치다.
+
+[기록 검사](../../../examples/rendering/basalt/checks.ts)는 4K 두 프레임에서 `Roots`로 끝나는 버퍼에 쓴 양을 합산한다. 이 값이 0이어도 렌더링은 계속된다. 셰이더 실행 시간과 화면 품질은 [별도 실기 기록](../../../examples/rendering/basalt/verification.ko.md)에서 확인한다.
+
 ### 엔진 함수만 찾기
 
 `function`은 위의 `api` 가운데 함수만 다룬다. 빌드할 때 소스에서 만든 목록을 읽으므로 설치한 엔진에 실제로 있는 함수만 나온다.

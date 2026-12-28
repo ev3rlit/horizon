@@ -1,6 +1,6 @@
 # VAST WILDERNESS · D21에서 배우는 대규모 식생 배치와 최적화
 
-발밑의 잎을 따라 걷다가 숲으로 들어가고, 언덕 위로 날아올랐을 때도 같은 나무와 그늘이 남아야 합니다. 먼저 보존할 월드와 피복을 선언하고, 어떤 인스턴스를 어떤 비용으로 그릴지 결정합니다. [실시간 진입점](../../../examples/rendering/meadow/main.ts)과 기록 검사는 같은 [장면 합성 함수](../../../examples/rendering/meadow/wilderness.ts)를 사용합니다. 아래의 거리와 분기 조건은 이 데모에서 선택한 값입니다.
+발밑의 잎을 따라 걷다가 숲으로 들어가고, 언덕 위로 날아올랐을 때도 같은 나무와 그늘이 남아야 합니다. 먼저 보존할 월드와 피복을 선언하고, 어떤 인스턴스를 어떤 비용으로 그릴지 결정합니다. [실시간 진입점](../../../examples/rendering/meadow/main.ts)과 기록 검사는 같은 [장면 합성 함수](../../../examples/rendering/meadow/wilderness.ts)를 사용합니다. 아래의 거리와 분기 조건은 이 데모에서 선택한 값입니다. 카메라를 조금 돌렸는데 전송량이 급증하거나 여러 패스가 같은 재질을 읽어야 한다면 [D22의 슬롯 유지와 셰이더 합성](basalt.ko.md)을 이어서 봅니다.
 
 ## Large scale instancing · 수백만 후보를 어디에 저장할까
 <!-- everlight {"key":"instances","keywords":["large scale instancing","large-scale instancing","GPU instancing","dense vegetation","large world rendering","millions of instances","foliage instancing","instance buffers","D21"],"apiRefs":["@everlight/rendering/features#farSurface.white","@everlight/rendering/host#farSpace.changedWords","@everlight/rendering/host#createRenderer"],"exampleRefs":["vast-wilderness"]} -->

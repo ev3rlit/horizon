@@ -33,9 +33,12 @@ node --import tsx packages/cli/src/main.ts find guide 'vegetation placement' --l
 node --import tsx packages/cli/src/main.ts describe guide 'rendering/wilderness#habitat'
 node --import tsx packages/cli/src/main.ts describe api '@everlight/rendering/features#farSurface.white'
 node --import tsx packages/cli/src/main.ts describe example vast-wilderness@default,vast-wilderness@extreme --json
+node --import tsx packages/cli/src/main.ts find guide 'shader pass bindings' --limit 3
+node --import tsx packages/cli/src/main.ts describe api '@everlight/rendering/host#HostContext.generation'
+node --import tsx packages/cli/src/main.ts describe example basalt-reach@turn --json --read-only
 ```
 
-`calls`는 소스의 호출 경로다. `checks`는 발행할 때 넣은 검사 결과다. 기본 빌드에서 관측을 넣지 않은 검사는 `unverified`로 표시한다.
+`calls`는 소스의 호출 경로다. `checks`는 발행할 때 넣은 검사 결과다. 기본 빌드에서 관측을 넣지 않은 검사는 `unverified`로 표시한다. [D22의 세 가지 입력 비교](guides/commands.ko.md#basalt-reach에서-셰이더-연결과-회전-비용-찾기)에서 카메라 회전으로 발생한 전송을 따로 확인할 수 있다.
 
 게임 상태를 살펴보려면 다음처럼 재생할 입력과 시각을 지정한다.
 

@@ -11,7 +11,8 @@
         {"file":"water/calm.scene.ts"},
         {"file":"water/shore.scene.ts","variants":["base","open","both"]},
         {"file":"meadow/wilderness.ts","id":"vast-wilderness","export":"wilderness",
-          "variants":["base","ground","forest","hills","aerial","flight","wildflowers","edge","leaves","extreme"]}
+          "variants":["base","ground","forest","hills","aerial","flight","wildflowers","edge","leaves","extreme"]},
+        {"file":"basalt/scene.ts","id":"basalt-reach","export":"basalt","variants":["turn","crossing"]}
       ]
     },
     {"project":"examples/passage/tsconfig.json","entries":[

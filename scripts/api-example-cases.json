@@ -8,6 +8,16 @@
   },
   "cases": [
     {
+      "example":"basalt-reach","entry":"examples/rendering/basalt/scene.ts","adapter":"examples/rendering/basalt/checks.ts",
+      "project":"examples/rendering/tsconfig.json","config":[],
+      "profiles":["wgsl-4k","glsl-4k"],
+      "checks":[
+        ["default","recording","two-frames",{"view":1,"seed":22539,"preload":false,"times":[0,0.016666666666666666],"wind":[true,false],"heightScale":[1,0.65]},["submitted",2,497155,1643012,"reuse"]],
+        ["turn","recording","two-frames",{"view":1,"seed":22539,"preload":false,"times":[0,0],"wind":[true,true],"heightScale":[1,1],"x":0,"z":0,"pitch":0.027,"yaw":[0,0.04]},["submitted",2,497155,1643012,"partial"]],
+        ["crossing","recording","two-frames",{"view":4,"seed":22539,"preload":false,"times":[5,17],"wind":[true,true],"heightScale":[1,1]},["submitted",2,497155,1643012,"crossing"]]
+      ]
+    },
+    {
       "example":"vast-wilderness","entry":"examples/rendering/meadow/wilderness.ts","adapter":"examples/rendering/meadow/checks.ts",
       "project":"examples/rendering/tsconfig.json","config":["examples/rendering/meadow/skeleton.bin"],
       "profiles":["wgsl-4k"],

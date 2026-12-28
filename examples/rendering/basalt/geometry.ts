@@ -1,5 +1,6 @@
+import { farSurface } from '@everlight/rendering/features'
 import { directory, resident } from './residency'
-import { coast, white, type Island, type Pose } from './island'
+import { coast, type Island, type Pose } from './island'
 
 function grid(columns: number, rows: number, first = 0) {
   const data = new Uint32Array(columns * rows * 6)
@@ -78,7 +79,8 @@ export function archipelago() {
       const flank =
         (1 - lip ** power) *
         (1 + (0.068 * Math.sin(a * 6 + id) + 0.24 * corrugation + drainage) * Math.min(1, r * 10))
-      const crags = (white(i, j, id + 71) - 0.5) * 0.027 + 0.026 * Math.sin(x * 0.086 + z * 0.073)
+      const crags =
+        (farSurface.white(i, j, id + 71) - 0.5) * 0.027 + 0.026 * Math.sin(x * 0.086 + z * 0.073)
       vertices.push(x, height * (flank + crags * Math.min(1, r * 12, (1 - r) * 4)) - 3, z, power)
     })
   })
@@ -86,22 +88,24 @@ export function archipelago() {
   // Erosion tears off sections of a flow. Detached prisms and their aprons
   // intersect the sea plane independently, so foam can wrap around each one.
   function prism(x: number, z: number, size: number, height: number, key: number) {
-    const tilt = (white(key, 4, 89) - 0.48) * 0.38
-    const spin = white(key, 5, 89) * tau
+    const tilt = (farSurface.white(key, 4, 89) - 0.48) * 0.38
+    const spin = farSurface.white(key, 5, 89) * tau
     rings(
       6,
       3,
       (i, j) => {
-        const angle = spin + ((i + 0.16 * white(key, i, 64)) * tau) / 6
+        const angle = spin + ((i + 0.16 * farSurface.white(key, i, 64)) * tau) / 6
         const radius =
-          size * (j === 3 ? 0 : j === 2 ? 0.67 : j === 1 ? 1 : 1.24) * (0.76 + 0.41 * white(key, i, 17))
+          size *
+          (j === 3 ? 0 : j === 2 ? 0.67 : j === 1 ? 1 : 1.24) *
+          (0.76 + 0.41 * farSurface.white(key, i, 17))
         const h =
           j === 0
             ? -2
             : j === 1
-              ? height * (0.28 + 0.33 * white(key, i, 33))
+              ? height * (0.28 + 0.33 * farSurface.white(key, i, 33))
               : j === 2
-                ? height * (0.73 + 0.3 * white(key, i, 76))
+                ? height * (0.73 + 0.3 * farSurface.white(key, i, 76))
                 : height
         vertices.push(x + Math.cos(angle) * radius + tilt * h, h, z + Math.sin(angle) * radius * 0.79, 6)
       },
@@ -132,7 +136,7 @@ export function archipelago() {
         a = (i * tau) / columns
       const cos = Math.cos(a),
         sin = Math.sin(a)
-      const w = (seed: number) => white(key, 71, seed)
+      const w = (seed: number) => farSurface.white(key, 71, seed)
       const fold =
         0.14 * Math.sin(3 * a + id) + 0.089 * Math.sin(5 * a - id) + 0.052 * Math.cos(13 * a + id)
       const tooth = 0.033 * Math.sin(24 * a + id) + (w(12) - 0.5) * 0.072
@@ -143,7 +147,7 @@ export function archipelago() {
       const radius =
         cap *
         (foot + (1 - foot) * (0.49 * wall + 0.51 * debris)) *
-        (1 + fold + tooth * cap ** 5 + 0.007 * (white(key, j, 58) - 0.5))
+        (1 + fold + tooth * cap ** 5 + 0.007 * (farSurface.white(key, j, 58) - 0.5))
       const x = rx * radius * cos,
         z = rz * radius * sin
       const roll = Math.sin(0.094 * x + id) * Math.cos(0.076 * z) + 0.6 * Math.sin(0.19 * z + 0.03 * x)
@@ -156,7 +160,7 @@ export function archipelago() {
           0.37 * tooth * cap ** 7
       const h =
         height * Math.max(0.12, crown) * (1 - wall) +
-        (0.5 - white(key, j, 64)) * cap ** 5 * 1.35 -
+        (0.5 - farSurface.white(key, j, 64)) * cap ** 5 * 1.35 -
         2.8 * wall
       // Keep the turf boundary independent of individual triangle normals.
       // Ranges use w <= 1.2, scarps 4..5 with interpolated soil, bare stacks 6.
