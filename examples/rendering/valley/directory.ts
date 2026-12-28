@@ -345,6 +345,7 @@ export function valleyInputs(program: string, options: Options = {}): FarSceneIn
       const p = placement(id)
       rows.push({
         asset: variants[p.species],
+        original: model[p.species],
         key: String(id),
         position: [p.x, p.y, p.z],
         scale: p.radius,

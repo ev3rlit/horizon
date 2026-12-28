@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createRecordingDevice } from '@everlight/rendering/device'
 import { openValley, camera } from './frame'
 import { valleyPolicy } from './input'
+import { comparison } from './comparison'
 
 for (const compute of [true, false])
   for (const size of valleyPolicy.sizes)
@@ -60,3 +61,34 @@ for (const compute of [true, false])
         device.dispose()
       }
     })
+
+for (const compute of [true, false])
+  test('T2/T3 near plane uses original geometry ' + compute, async () => {
+    const device = createRecordingDevice({ compute })
+    const input = comparison(camera, 'standard', 0, true)
+    try {
+      const scene = await openValley(device, valleyPolicy.sizes[0], {
+        ...input,
+        payload(draw, ctx, lookup) {
+          const rows = input.payload(draw, ctx, lookup)
+          return draw.form === 'impostor' || draw.form === 'voxel'
+            ? rows.map((r, k) => (k === 0 ? { ...r, position: camera.position } : r))
+            : rows
+        },
+      })
+      try {
+        await scene.frame(0)
+        const report = scene.view.inspect()
+        assert.equal(report.metrics['render.far.rayFallbacks'], 2)
+        for (const node of ['ledge2', 'ledge3']) {
+          const rows = [...scene.table().values()].filter((row) => row.node === node)
+          assert.equal(rows.filter((row) => row.form === 'original').length, 1)
+          assert.equal(rows.length, 96)
+        }
+      } finally {
+        scene.dispose()
+      }
+    } finally {
+      device.dispose()
+    }
+  })

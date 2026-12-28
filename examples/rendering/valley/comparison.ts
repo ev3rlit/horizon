@@ -110,6 +110,7 @@ export function comparison(
       return {
         key: String(key),
         asset,
+        original: rock,
         position,
         scale: size,
         coverage: k === 0 ? 1 : 0.91,

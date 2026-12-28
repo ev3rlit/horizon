@@ -1,7 +1,8 @@
 import { changedWords } from './space/patches'
 import { packFrontier, readFrontier } from './session/selection'
 import type { HostContext, HostModule } from '../host/types'
-import type { Mesh, Vec3 } from '../scene/types'
+import type { Mesh, Vec3, ViewCamera } from '../scene/types'
+import { dot, rotate } from '../scene/math'
 import type { Draw, FarRead, Lookup } from './session/types'
 import type { Brick } from './space/brick'
 import { morton } from './space/brick'
@@ -13,6 +14,8 @@ import type { Roles } from './types'
 export type FarAsset = Mesh | Brick | DepthTile
 export type FarInstance = Readonly<{
   asset: FarAsset
+  /** Exact source geometry when the eye leaves a depth tile's domain. */
+  original?: Mesh
   position: Vec3
   previous?: Vec3
   scale?: number
@@ -133,7 +136,10 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
     const samples = policy('sampling', 'samples' in coverage ? coverage.samples : appearance.samples)
     return { appearance, coverage, samples }
   }
-  let total = 0
+  let total = 0,
+    fallback = 0
+  const eye: ViewCamera = ctx.camera as ViewCamera
+  const forward = rotate(eye.rotation, [0, 0, -1])
   // Unlinked and reference plans must submit the sole CPU cover, even with a custom selector.
   const gpu = ctx.plan.passes.some((p) => p.pass.id === 'far.select')
   const cutting = packFrontier(gpu ? choice : { ...choice, frontier: undefined }, ctx.camera.position)
@@ -141,11 +147,36 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
     const instances = payload(draw, ctx, lookup)
     if (!instances.length) fail('farPayload', [draw.node], 'Missing representation payload.')
     for (const instance of instances) {
-      const asset = instance.asset
+      let asset = instance.asset
+      let selected = draw
       if ('mask' in asset !== (draw.form === 'voxel') || 'depth' in asset !== (draw.form === 'impostor'))
         fail('farPayload', [draw.node], 'Representation disagrees with asset.')
+      if ('mask' in asset || 'depth' in asset) {
+        const { center, radius } = packFarAsset(asset)
+        const scale = instance.scale ?? 1
+        const offset: Vec3 = [
+          instance.position[0] - eye.position[0] + scale * center[0],
+          instance.position[1] - eye.position[1] + scale * center[1],
+          instance.position[2] - eye.position[2] + scale * center[2],
+        ]
+        // The billboard requires a complete entry and exit. A ray through the
+        // eye or the back of a depth sheet cannot guarantee either.
+        if (
+          eye.projection === 'orthographic' ||
+          dot(offset, forward) <= eye.near + scale * radius ||
+          ('depth' in asset && dot(offset, asset.toward) >= -scale * radius)
+        ) {
+          asset =
+            'mask' in asset
+              ? asset.mesh
+              : (instance.original ??
+                fail('farPayload', [draw.node], 'Missing original mesh for an invalid depth-tile view.'))
+          selected = { ...draw, form: 'original' }
+          fallback++
+        }
+      }
       const list = table.get(asset) ?? []
-      list.push({ draw, instance })
+      list.push({ draw: selected, instance })
       table.set(asset, list)
       total++
     }
@@ -265,6 +296,7 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
     }
   })
   return {
+    fallback,
     jobs: new Uint32Array(jobs.length ? jobs : [0xffffffff]),
     tileCount: jobs.length,
     assets,
@@ -415,6 +447,7 @@ export function farDrawHost(payload: FarPayload, observe?: (view: string, table:
             send('visible', d.visible)
           }
           c.measure('render.far.instances', d.total)
+          c.measure('render.far.rayFallbacks', d.fallback)
           c.measure('render.far.bytes', bytes)
           c.measure('render.far.batches', d.count)
           c.afterSubmit(() => {
