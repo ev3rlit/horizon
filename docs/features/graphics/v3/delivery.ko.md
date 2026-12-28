@@ -10,7 +10,8 @@
 
 작업 트리 루트, Node.js 24에서 `npm run demo:graphics`를 실행한다. 별도 자산 다운로드 없이 절차 입력을 쓴다.
 
-- [Valley · A 조망](http://127.0.0.1:5198/rendering/valley/?route=A&api=webgpu&h=1080&profile=1)에서 A~D 버튼으로 구간을 바꾼다. 재생과 일시 정지, 아래 슬라이더와 지표 버튼을 쓴다. [4K 밀집지](http://127.0.0.1:5198/rendering/valley/?route=B&api=webgl2&h=2160&profile=1)와 [두 뷰가 켜지는 D](http://127.0.0.1:5198/rendering/valley/?route=D&i=240&api=webgpu&h=1080&profile=1)도 같은 입력을 사용한다. 첫 화면은 정지 상태다. 각 단계는 1/60초의 논리 시각이다.
+- [D21 · VAST WILDERNESS](http://127.0.0.1:5198/rendering/meadow/?view=1&api=webgpu&h=1080)에서 초원, 숲과 구릉을 직접 탐색한다. 6번은 연속 비행이다. [식생 레벨의 조작과 실측](wilderness.ko.md)을 별도로 기록했다.
+- Valley의 공개 구간은 [C](http://127.0.0.1:5198/rendering/valley/?route=C&api=webgpu&h=1080&profile=1)와 [두 뷰가 켜지는 D](http://127.0.0.1:5198/rendering/valley/?route=D&i=240&api=webgpu&h=1080&profile=1)다. 첫 화면은 정지 상태이고 한 단계는 1/60초다. A·B와 예전 D09 링크는 D21로 연결한다. 아래 A·B 수치와 오프라인 입력은 변경 전 03 인수 기록의 재현을 위해 보존한다.
 - [D01 비교](http://127.0.0.1:5198/rendering/demos/?d=D01&far=1&api=webgpu&h=1080&profile=1)에서 `d`를 D07·D08·D20으로 변경할 수 있다. `far=1`을 빼면 기존 장면이다. 비교 변형은 고정한 지형과 암석군을 더해 합성을 확인한다. 기존 장면 전체를 새 월드로 바꾸지는 않는다.
 - `api=webgpu` 또는 `api=webgl2`, `h=1080` 또는 `h=2160`을 사용한다. 창에 맞춘 CSS 크기와 내부 픽셀 수를 구별한다. 캔버스의 해상도 축소로 비용을 맞추지 않는다. HUD의 제출 후보에는 GPU가 버릴 부모와 자식이 모두 들어갈 수 있다. 최종 기여 수는 아래의 별도 읽기에서 구한다.
 
