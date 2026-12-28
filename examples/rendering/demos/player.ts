@@ -1,5 +1,10 @@
 import {
   createRenderer,
+  sceneHost,
+  bindFarScene,
+  withFarScene,
+  type Camera,
+  type FarSceneInputs,
   type RenderView,
   type Renderer,
   type RenderScene,
@@ -16,8 +21,18 @@ export function player(
   progress?: (v: { done: number; total: number }) => void,
   native = false,
   trace?: DisplayTrace,
+  farRegion?: number,
 ) {
   const publish = publication()
+  // Publish ordinary worlds unchanged. Pin the comparison region once, even across a
+  // background/temporal switch which rebuilds the render document at a different pose.
+  let binding: ReturnType<typeof bindFarScene> | undefined
+  let anchor: Camera | undefined
+  let owners = 0
+  if (farRegion !== undefined) native = true
+  const execution = native
+    ? ({ resolution: 'native', mode: 'auto', trace: 'counters' } as const)
+    : undefined
   let renderer: Renderer | undefined,
     views: RenderView[] = [],
     last: RenderScene | undefined
@@ -28,6 +43,9 @@ export function player(
     initial = true
   const close = () => {
     group.dispose()
+    binding?.dispose()
+    binding = undefined
+    owners = 0
     renderer?.dispose()
     renderer = undefined
     views = []
@@ -63,18 +81,35 @@ export function player(
       close()
       group = createDisplayGroup()
       initial = true
-      renderer = createRenderer({
-        device,
-        modules: next.modules,
-        ...(native && { execution: { resolution: 'native', mode: 'auto', trace: 'counters' } }),
-      })
+      let document = next.document
+      let modules = next.modules
+      if (farRegion !== undefined) {
+        if (two) throw Error('Distant comparison expects a single camera.')
+        const { comparison } = await import('../valley/comparison')
+        const material = document.materials.find((m) => m.id === 'standard') ?? document.materials[0]
+        if (!material) throw Error('Distant comparison requires an existing scene material.')
+        const local = document.features.some((f) => f.id === 'resolve.temporal')
+        const placement = anchor ?? base.camera
+        anchor = placement
+        const inputs: FarSceneInputs = {
+          ...comparison(placement, material.id, farRegion, local),
+          execution,
+          observe: (_, table) => {
+            owners = table.size
+          },
+        }
+        document = withFarScene(document, inputs)
+        binding = bindFarScene(device, document, inputs)
+        modules = [...(modules ?? [sceneHost()]), binding.module]
+      }
+      renderer = createRenderer({ device, modules, execution })
       debug = ''
       for (const [i, cam] of cameras.entries()) {
         const width = two ? size[0] / 2 : size[0]
         views.push(
           await renderer.view({
             id: i ? 'B' : 'A',
-            document: next.document,
+            document,
             camera: cam,
             world: next.world,
             cycleOrder: 'dependency',
@@ -99,7 +134,18 @@ export function player(
     const tick = { time, delta: initial ? 0 : delta, cut: initial || !!value.cut }
     let cost: DisplayCost | undefined
     let shared: SubmissionReceipt['sharedWork']
-    if (two) {
+    if (binding) {
+      const runtime = binding
+      const draw = () =>
+        runtime.render(views, next.world, tick.time, tick.delta, tick.cut, cameras, size)
+      const measured = trace && device.measureGroup?.(draw)
+      const accepted = measured?.value ?? draw()
+      cost = trace?.accept(
+        accepted.seq,
+        accepted.submissions.map(({ view, submission }) => ({ view, submission })),
+        measured?.query,
+      )
+    } else if (two) {
       const order = value.reverse ? [views[1], views[0]] : views
       const req = { ...tick, seq: seq++, views: order, cycleBudget: value.budget }
       // Reject before the second camera opens an encoder. Nothing has reached the device for it.
@@ -153,7 +199,7 @@ export function player(
     initial = false
     last = next
     let report = views[0].inspect()
-    if (!two && report.submission !== undefined)
+    if (!two && !binding && report.submission !== undefined)
       cost = trace?.accept(report.frame, [{ submission: report.submission, view: report.id }])
     if (two) {
       const reports = [report, views[1].inspect()]
@@ -185,6 +231,7 @@ export function player(
       report,
       cost,
       geometry: resolved?.stats,
+      ...(binding ? { far: { region: farRegion, owners } } : {}),
       rebuild,
       debug,
       views: views[0].plan.views.map((v) => v.id),
