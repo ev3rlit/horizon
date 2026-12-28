@@ -79,6 +79,7 @@ function verify(batch: Version[], base: Version) {
     'started,build,host,api,drag,mm,inputs,previews,p95_ms,all_p95_ms,release_ms,first_second,wait_p95,build_p95,submit_p95,boundary_p95,release_wait,release_build,release_submit,release_boundary,pointer_ms,dispatch_jitter_ms,meshes,handles,live_bytes,peak_vehicle_bytes,peak_shared_bytes,pass'
   const rows: string[] = []
   const baseline = base.runs[0]
+  const model = (batch.find((v) => v.version === 'v5') ?? unpack('initial')[1]).profile
   const slots = new Set()
   const first = baseline.report
   const reference = first['warm-1580']
@@ -93,6 +94,11 @@ function verify(batch: Version[], base: Version) {
     slots.add(version)
     assert.equal(runs.length, names.length)
     assert.equal(cpu.portable, version !== 'v4')
+    assert.equal(cpu.node, base.profile.node)
+    if (cpu.portable) {
+      assert.equal(cpu.sha256, model.sha256)
+      assert.equal(cpu.bytes, model.bytes)
+    }
     if (version === 'v4' || version === 'v5') assert.equal(cpu.revision, initial[version])
     assert.equal(cpu.times.preview.length, 300)
     assert.equal(cpu.times.detail.length, 6)
@@ -147,6 +153,8 @@ function verify(batch: Version[], base: Version) {
         )
         for (const frame of trace[i].display) {
           assert.equal(frame.meshes, 107)
+          assert.equal(frame.handles, s.handles)
+          assert.equal(frame.bytes, s.bytes)
           assert.deepEqual(frame.camera, baseline.trace[0].display[0].camera)
           assert.deepEqual(frame.size, [r.fixture.width, r.fixture.height])
           assert.deepEqual(frame.input.values, {
@@ -184,12 +192,25 @@ function verify(batch: Version[], base: Version) {
             .join(','),
         )
       }
+      // The first visible preview can have a different cost from a drag's
+      // p95. Missing previews are never substitutes for zero-cost builds.
+      const assembly = trace.map((g) => {
+        const f = g.display.find((frame) => frame.input.preview)
+        return f && f.built - f.started
+      })
+      function worstMs(values: (number | undefined)[]) {
+        return values.every((v) => v !== undefined) ? Math.max(...values).toFixed(1) : 'n/a'
+      }
       log(
         ' ',
         names[j],
         passed ? 'PASS' : 'FAIL',
         stats.filter((s) => s.passed).length + '/6',
         ...Object.values(worst).map((v) => (v === null ? 'n/a' : v.toFixed(1))),
+        'first build',
+        worstMs(assembly),
+        'build p95',
+        worstMs(stats.map((s) => s.breakdown?.build)),
       )
     }
   }
