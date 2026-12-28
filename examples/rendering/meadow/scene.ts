@@ -23,7 +23,7 @@ import { surface, layerView } from './surfaces'
 import { topology } from './topology'
 import { closeLeaves, shootCapacity, shootTopology } from './shoots'
 import { grove } from './crowns'
-import { structureSize, branchCount, foliageCount, timber, leaves } from './canopy'
+import { structureSize, branchCount, foliageCount, timber, leaves, leafCasters } from './canopy'
 import { horizonCapacity } from './horizon'
 import { capacity } from './patches'
 import { farSurface } from '@everlight/rendering/features'
@@ -161,7 +161,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
   const buds = (shadow: boolean) =>
     pass.raster(shadow ? 'cast.shoots' : 'shoots', {
       ...drawing('shoots', undefined, shadow),
-      when: input('meadow.hasBuds'),
+      when: input(shadow ? 'meadow.hasBuds' : 'meadow.hasVisibleBuds'),
       vertices: [
         {
           buffer: 'nearShoots',
@@ -173,7 +173,11 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
         },
       ],
       indices: 'shootIndices',
-      draw: { kind: 'indexed', count: shootTopology.length, instances: input('meadow.buds') },
+      draw: {
+        kind: 'indexed',
+        count: shootTopology.length,
+        instances: input(shadow ? 'meadow.buds' : 'meadow.visibleBuds'),
+      },
       program:
         common +
         landFunctions +
@@ -295,7 +299,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       ...(
         [
           ['trunks', branchCount, timber],
-          ['leafage', foliageCount, leaves],
+          ['leafage', foliageCount, leafCasters],
         ] as const
       ).map(([id, n, code]) =>
         pass.raster('cast.' + id, {

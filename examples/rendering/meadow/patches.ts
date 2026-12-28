@@ -1,4 +1,4 @@
-import { nearShoots, leavesPerShoot } from './shoots'
+import { selectShoots, leavesPerShoot } from './shoots'
 import { forwardGrid, horizon, stride } from './horizon'
 import { reachesShadowMap } from './sun'
 import { treeIndex } from './canopy'
@@ -76,6 +76,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
   const trees = treeIndex(land, skeleton),
     range = horizon(land)
   const shadow = new Uint32Array(bands.length)
+  let visibleShoots = 0
   let key = ''
   let selected: Float32Array[] = [],
     count = 0
@@ -90,12 +91,9 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     })
     count = selected.reduce((n, a) => n + (a.length * area) / 4, 0)
     const nearby = trees(pose)
-    selected.push(
-      nearby.color,
-      range.update(pose),
-      nearby.cast,
-      nearShoots(land, skeleton, nearby.cast, pose),
-    )
+    const buds = selectShoots(land, skeleton, nearby.cast, pose)
+    visibleShoots = buds.visible
+    selected.push(nearby.color, range.update(pose), nearby.cast, buds.all)
     count += selected[bands.length].length / 2 + range.candidates()
     return count
   }
@@ -130,6 +128,8 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     inputs: {
       'meadow.hasCasters': () => Number(selected[bands.length + 2].length > 0),
       'meadow.castingTrees': () => selected[bands.length + 2].length / 4,
+      'meadow.visibleBuds': () => visibleShoots,
+      'meadow.hasVisibleBuds': () => Number(visibleShoots > 0),
       'meadow.buds': () => selected[bands.length + 3].length / 8,
       'meadow.hasBuds': () => Number(selected[bands.length + 3].length > 0),
       'meadow.stands': () => selected[bands.length].length / 4,
@@ -151,6 +151,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     module,
     stems: range.sorted,
     forest: range.candidates,
+    visibleLeaves: () => visibleShoots * leavesPerShoot,
     leaves: () => (selected[bands.length + 3].length / 8) * leavesPerShoot,
     casters: () => shadow.reduce((n, s) => n + s, 0),
     breakdown: () => {

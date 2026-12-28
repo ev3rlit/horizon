@@ -286,10 +286,11 @@ fn fragment(in:WoodOut)->Out {
   return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
 `
-export const leaves =
-  budShape +
-  structure +
-  wgsl`
+function sprays(shadow: boolean) {
+  return (
+    budShape +
+    structure +
+    wgsl`
   let k=index/4u;
   let t=vec2f(f32(index%2u),f32((index/2u)%2u));
   let part=skeleton[species*${recordCount}u+k+384u];
@@ -312,8 +313,8 @@ export const leaves =
   let direct=vec3f(.45,.49,.56)+vec3f(.82,.694,.47)*open*open;
   let rgb=direct*tint*part.low.w*lightLevel*side*(.69+.39*anchor.y)*(.66+.62*fract(g*49.));
 ` +
-  finish('blend*(1.-budWeight(root,anchor,sc,h,hscale))') +
-  wgsl`
+    finish((shadow ? '' : 'blend*') + '(1.-budWeight(root,anchor,sc,h,hscale))') +
+    wgsl`
 @fragment
 fn fragment(in:WoodOut)->Out {
   let step=fwidth(in.uv)*2048.;
@@ -329,3 +330,8 @@ fn fragment(in:WoodOut)->Out {
   return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
 `
+  )
+}
+// The viewer's distance fade is not a boundary of the light projection.
+export const leaves = sprays(false)
+export const leafCasters = sprays(true)

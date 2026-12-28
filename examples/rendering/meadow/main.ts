@@ -119,6 +119,7 @@ async function start() {
     status.instances = String(total)
     status.crowns = String(cells.forest())
     status.leaves = String(cells.leaves())
+    status.visibleLeaves = String(cells.visibleLeaves())
     const camera = lens(ui.pose, land)
     state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]
     state.facing = [

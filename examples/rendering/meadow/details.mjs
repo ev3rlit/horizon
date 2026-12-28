@@ -66,6 +66,7 @@ try {
         wind,
         candidates,
         individualLeaves: +document.body.dataset.leaves || 0,
+        submittedColorLeaves: +document.body.dataset.visibleLeaves || 0,
       }
     })
     assert.equal(row.view, id)

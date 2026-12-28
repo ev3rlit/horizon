@@ -1,4 +1,5 @@
 import { outerLeafRange, budShape } from './buds'
+import { meadow } from './planting'
 import { wgsl } from '@everlight/rendering'
 import { wrap, type Land } from './land'
 import type { Pose } from './camera'
@@ -41,8 +42,29 @@ export function nearShoots(
   trees: Float32Array,
   pose: Pose,
 ) {
-  if (!skeleton || !trees.length) return new Float32Array()
-  const picked: number[] = []
+  return selectShoots(land, skeleton, trees, pose, false).all
+}
+
+// The colour draw reads a prefix. The light always consumes the entire
+// selection, including foliage behind the camera or outside its frustum.
+export function selectShoots(
+  land: Land,
+  skeleton: Float32Array | undefined,
+  trees: Float32Array,
+  pose: Pose,
+  clip = true,
+) {
+  if (!skeleton || !trees.length) return { all: new Float32Array(), visible: 0 }
+  const picked: number[] = [],
+    back: number[] = []
+  const sa = Math.sin(pose.yaw),
+    ca = Math.cos(pose.yaw),
+    cp = Math.cos(pose.pitch),
+    sp = Math.sin(pose.pitch)
+  const ty = Math.tan(meadow.fov * 0.5),
+    tx = (ty * 16) / 9
+  const ex = Math.hypot(1, tx),
+    ey = Math.hypot(1, ty)
   const eye = land.height(pose.x, pose.z) + pose.height
   const reach = outerLeafRange + 0.19
   for (let i = 0; i < trees.length; i += 4) {
@@ -74,11 +96,37 @@ export function nearShoots(
       const u = ax + scale * skeleton[at + 4],
         v = az + scale * skeleton[at + 6]
       if (u * u + v * v + y * y > reach * reach) continue
-      picked.push(x, z, height, type, k, 0, 0, 0)
+      // A sphere covers the twig from its low endpoint through each
+      // bent petiole. The radius includes a 2.5× gust, tree scale and
+      // floating-point survey error. No current wind sample enters culling.
+      const a = (skeleton[at] - skeleton[at + 4]) * scale * 0.5
+      const b = (skeleton[at + 1] - skeleton[at + 5]) * height * 0.5
+      const c = (skeleton[at + 2] - skeleton[at + 6]) * scale * 0.5
+      const upper = Math.max(Math.abs(skeleton[at + 1]), Math.abs(skeleton[at + 5])) + 0.122
+      const radius =
+        Math.sqrt(a * a + b * b + c * c) +
+        0.119 * Math.max(height, scale) +
+        0.043 * upper * upper * height +
+        0.19
+      const x0 = (u + a) * cos - (v + c) * sin,
+        y0 = y + b,
+        z0 = (u + a) * sin + (v + c) * cos
+      const along = sa * x0 + ca * z0
+      const distance = along * cp + y0 * sp
+      const outside =
+        clip &&
+        (distance < -radius ||
+          Math.abs(ca * x0 - sa * z0) > tx * distance + radius * ex ||
+          Math.abs(y0 * cp - along * sp) > ty * distance + radius * ey)
+      const group = outside ? back : picked
+      group.push(x, z, height, type, k, 0, 0, 0)
     }
   }
-  if (picked.length > shootCapacity * 8) throw Error('Shoot buffer capacity exceeded')
-  return new Float32Array(picked)
+  if (picked.length + back.length > shootCapacity * 8) throw Error('Shoot buffer capacity exceeded')
+  const all = new Float32Array(picked.length + back.length)
+  all.set(picked)
+  all.set(back, picked.length)
+  return { all, visible: picked.length / 8 }
 }
 
 export const closeLeaves =

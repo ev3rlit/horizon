@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
-import { nearShoots, shootTopology, tipVertices, leavesPerShoot } from './shoots'
+import { selectShoots, nearShoots, shootTopology, tipVertices, leavesPerShoot } from './shoots'
 import { vantage } from './camera'
 import { recordCount, shoots, structureSize } from './canopy'
 
@@ -40,4 +40,38 @@ test('bud selection follows the true 3D shoot position, independent of the wind 
     assert.ok(sk[(recordCount * 2 + 384 + k) * 8 + 5] > 0)
   }
   assert.equal(nearShoots(land, sk, trees, { ...p, height: 80 }).length, 0)
+})
+
+test('the colour prefix skips hidden shoots without dropping any light-space branch', () => {
+  const sk = new Float32Array(readFileSync(new URL('./skeleton.bin', import.meta.url)).buffer)
+  const trees = new Float32Array([0, 3, 6, 0.13, 0, -3, 6, 1.41, 3, 0, 6, 3.67])
+  const land = { trees, height: () => 0, shadeAtEye: () => 0, data: new Uint16Array() }
+  const pose = { ...vantage(1), height: 2.8 }
+  const full = nearShoots(land, sk, trees, pose)
+  const keys = (data: Float32Array) =>
+    Array.from({ length: data.length / 8 }, (_, i) => data.slice(i * 8, i * 8 + 5).join(',')).sort()
+  const source = keys(full)
+  for (const yaw of [0, 2, 4, Math.PI]) {
+    const { all, visible } = selectShoots(land, sk, trees, { ...pose, yaw })
+    assert.deepEqual(keys(all), source)
+    assert.ok(visible > 0 && visible < (all.length / 8) * 0.85)
+    // Every hidden centre must also lie outside the unclipped frustum.
+    for (let i = visible * 8; i < all.length; i += 8) {
+      const [x, z, h, type, k] = all.subarray(i, i + 5)
+      const at = (Math.floor(type) * recordCount + 384 + k) * 8
+      const seed = type % 1,
+        angle = seed * 6.283,
+        scale = h * (0.84 + 0.38 * ((seed * 31) % 1))
+      const a = x + scale * (sk[at + 4] * Math.cos(angle) - sk[at + 6] * Math.sin(angle))
+      const b = z + scale * (sk[at + 4] * Math.sin(angle) + sk[at + 6] * Math.cos(angle))
+      const dy = h * (sk[at + 5] - 0.02) - pose.height
+      const right = a * Math.cos(yaw) - b * Math.sin(yaw)
+      const along = a * Math.sin(yaw) + b * Math.cos(yaw)
+      const d = along * Math.cos(pose.pitch) + dy * Math.sin(pose.pitch)
+      const up = dy * Math.cos(pose.pitch) - along * Math.sin(pose.pitch)
+      assert.ok(
+        d <= 0 || Math.abs(right) > (d * Math.tan(0.445) * 16) / 9 || Math.abs(up) > d * Math.tan(0.445),
+      )
+    }
+  }
 })
