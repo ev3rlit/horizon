@@ -91,6 +91,18 @@ const operations: Record<string, (...args: unknown[]) => unknown> = {
   hypot: binary(Math.hypot),
   concat: (a, b) => String(a) + String(b),
 }
+/** Internal numeric bindings for pure compiler specializations with an already linked
+ * argument list. No runtime lookup by an authored name, and no port or state access. */
+export const recordNumbers = Object.freeze({
+  add: operations.add,
+  sub: operations.sub,
+  mul: operations.mul,
+  div: operations.div,
+  mod: operations.mod,
+  min: operations.min,
+  max: operations.max,
+  round: operations.round,
+})
 export type Frame = {
   tracking?: RecordChanges
   stats: AggregateStats
