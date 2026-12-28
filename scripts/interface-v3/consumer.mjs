@@ -23,9 +23,15 @@ try {
   const engine = resolve('artifacts', root.name + '-' + root.version + '.tgz')
   const deps = [
     engine,
-    ...['zod', 'yaml', 'jsonc-parser', 'temporal-spec', 'temporal-utils', 'temporal-polyfill'].map((n) =>
-      pack('node_modules/' + n),
-    ),
+    ...[
+      '@noble/hashes',
+      'zod',
+      'yaml',
+      'jsonc-parser',
+      'temporal-spec',
+      'temporal-utils',
+      'temporal-polyfill',
+    ].map((n) => pack('node_modules/' + n)),
     pack('packages/game-ui'),
   ]
   const foundation = pack('packages/foundation')

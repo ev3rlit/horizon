@@ -21,7 +21,7 @@ import { buildSync } from 'esbuild'
 const root = resolve('examples/interface-v3/panels')
 const results = resolve('artifacts/semantic-spatial-interface/v3/panels/consumer')
 const staging = realpathSync(mkdtempSync(join(tmpdir(), 'panel-consumer-')))
-const frozen = '607014ac'
+const frozen = '3bb6497d'
 const hash = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
 const save = (name, data) =>
   writeFileSync(join(results, name + '.json'), JSON.stringify(data, null, 2) + '\n')
@@ -136,9 +136,15 @@ try {
   const base = [
     resolve('artifacts', engine.name + '-' + engine.version + '.tgz'),
     pack('packages/editor'),
-    ...['zod', 'yaml', 'jsonc-parser', 'temporal-polyfill', 'temporal-spec', 'temporal-utils'].map(
-      (name) => pack('node_modules/' + name),
-    ),
+    ...[
+      '@noble/hashes',
+      'zod',
+      'yaml',
+      'jsonc-parser',
+      'temporal-polyfill',
+      'temporal-spec',
+      'temporal-utils',
+    ].map((name) => pack('node_modules/' + name)),
   ]
   const foundation = pack('packages/foundation')
   save('releases', {
