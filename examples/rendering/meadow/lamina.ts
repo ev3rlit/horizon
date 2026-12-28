@@ -35,6 +35,20 @@ export const shootOutline = wgsl`
 fn outsideLeaf(uv:vec2f,gene:f32)->bool {
   let arc=max(0.,sin(3.14159265*uv.y));
   let edge=pow(arc,.5+.4*gene)*(.81+.29*uv.y)*leafWidth(uv,gene);
-  return abs(uv.x*2.-1.)>edge;
+  let petiole=.04*(1.-smoothstep(.0,.24,uv.y));
+  return abs(uv.x*2.-1.)>max(petiole,edge);
+}
+// The rays and disc retain the same silhouette in the sunlight and colour views.
+fn trimmedFlower(tex:vec2f,kind:f32)->bool {
+  let x=abs(tex.x*2.-1.);
+  if(kind>=4.){return outsideLeaf(tex,kind-4.);}
+  if(kind>=2.99){return distance(tex,vec2f(.5))>.496;}
+  if(kind>1.5){
+    let gene=kind-2.;
+    let notch=smoothstep(.11,.62,gene)*.083*(1.-smoothstep(.0,.26,x));
+    let point=(.16+.38*gene)*x*x;
+    return tex.y>1.-point-notch||x>.68+.32*smoothstep(.0,.31,tex.y);
+  }
+  return kind>.5&&x>.93+.066*sin(tex.y*74.);
 }
 `

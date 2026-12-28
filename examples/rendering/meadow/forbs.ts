@@ -39,7 +39,7 @@ export const flower = wgsl`
     let axis=vec3f(cos(phi),0.,sin(phi));
     let width=(.002+.033*sin(t*3.05))*(1.3-node);
     let span=.153*(1.23-node)*(.8+.51*variation);
-    let rise=span*t*(1.16-.93*t)+.008*abs(w);
+    let rise=span*t*(1.16-.93*t)+.008*abs(w)*sin(3.14159*t);
     offset=axis*(span*t)+vec3f(-axis.z,0.,axis.x)*w*width*reach+vec3f(.0,rise,.0);
     tint=verdant*(.57+.31*t+.36*(w+.5))*(.72+.35*abs(axis.x));
     tex=vec2f(u0,t);
@@ -53,23 +53,36 @@ export const flower = wgsl`
     let span=(.017+.019*rand.x)*(.64+.53*opening)*reach;
     if(j<49u) {
       let id=f32((j-21u)/2u);
-      let angle=seed+id*(6.2831853/14.)+sin(id*17.+seed)*.042;
+      // All fourteen rays have a place. More open flowers distribute
+      // them around the rim, tighter heads lift a second whorl inside.
+      let outer=select(select(14.,10.+floor(2.*rand.x),blossom==1.),7.+floor(2.*rand.x),blossom==2.);
+      let inner=id>=outer;
+      let count=select(outer,14.-outer,inner);
+      let slot=select(id,id-outer+.417,inner);
+      let angle=seed+slot*6.2831853/count+sin(id*17.+seed)*.078;
       let ray=cos(angle)*across+sin(angle)*axis;
-      let wide=mix(.208,.48,sin(t*2.82))+.137*variation;
       let s=sin(seed*2.3+id*41.2);
-      let roll=t*(.205+.81*(1.-opening)+.18*s-.41*t*mature);
-      offset=span*(ray*t*(.79+.16*s)+cross(normal,ray)*wide*w+normal*(roll-.034*abs(w)));
+      let face=cross(normal,ray);
+      let wide=(mix(.191,.464,sin(t*2.74))+.115*variation)*(.839+.153*blossom+.091*s);
+      let roll=t*(.205+.81*(1.-opening)+.18*s-.41*t*mature+select(.0,.31,inner));
+      let lengthScale=select(1.,.61+.079*s,inner);
+      let turn=.077*s*t*t+w*wide;
+      offset=span*(ray*t*(.847+.132*s)*lengthScale+face*turn+normal*(roll+.122*s*w*t+.084*(1.-t)));
       let petal=select(select(vec3f(.964,.921,.808),vec3f(.913,.678,.153),blossom==1.),vec3f(.702,.532,.673),blossom==2.);
       tint=mix(vec3f(.48,.28,.037),petal,smoothstep(.0,.59,t))*(.83+.116*s+.13*t);
       tex=vec2f(u0,t);
-      tag=2.;
+      tag=2.+.258*blossom+.102*(.5+.5*s);
     } else {
       offset=span*(across*w*.63+axis*(v0-.5)*.63+normal*.111);
       tint=select(vec3f(.96,.64,.152),vec3f(.324,.162,.053),blossom==1.);
       tag=3.;
     }
   }
-  let delta=(lean*(1.-.42*node)+sway*node*.76)*node*height;
+  // Attach each leaf to the actual five-segment stalk, not to an
+  // unsegmented reference curve several millimetres away.
+  let start=floor(node*5.)*.2;
+  let square=start*start+(node-start)*(2.*start+.2);
+  let delta=(lean*(node-.42*square)+sway*square*.76)*height;
   let rel=root+vec3f(delta.x,height*node-.02,delta.y)+offset*scale;
   return Cutting(project(rel),tex,vec4f(tint*ambient*(.69+.34*lit),tag),rel);
 }
@@ -78,23 +91,27 @@ fn fragment(in:Cutting)->Out {
   let x=abs(in.uv.x*2.-1.);
   let t=in.uv.y;
   var light=1.;
+  if(trimmedFlower(in.uv,in.coloring.w)){discard;}
   if(in.coloring.w>=4.){
     let gene=in.coloring.w-4.;
-    if(outsideLeaf(in.uv,gene)){discard;}
     let veins=venation(in.uv,gene);
     let color=in.coloring.xyz*transmitted(in.rel)*veins;
     return Out(vec4f(aerial(color,in.rel),surfaceId()));
   }
-  if(in.coloring.w==1.){
-    if(x>.93+.066*sin(t*74.)){discard;}
-    light=.91+.21*exp(-x*23.)+.064*sin((t-.28*x)*43.);
-  } else if(in.coloring.w==2.){
-    if(t>.999-.21*x*x){discard;}
-    light=.835+.06*sin(in.uv.x*31.)+.11*x+.104*t;
-  } else if(in.coloring.w==3.){
-    let r=distance(in.uv,vec2f(.5));
-    if(r>.496){discard;}
-    light=.63+.44*hash2(floor(in.uv*24.))+.21*(1.-r)+.18*in.uv.x;
+  if(in.coloring.w>=2.99){
+    let q=in.uv-.5;
+    let r=length(q);
+    let pollen=fract((atan2(q.y,q.x)+3.142)*2.387+r*7.);
+    light=.71+.35*hash2(floor(in.uv*24.))+.19*(1.-r)+.21*in.uv.x+.15*cos(pollen*6.283);
+  } else if(in.coloring.w>1.5){
+    let veins=sin((in.uv.x-.5)*(53.-t*18.)+in.coloring.w*.77);
+    let scatter=smoothstep(.72,1.,x)+.43*smoothstep(.83,1.,t);
+    light=.846+.046*veins+.11*x+.104*t+.114*scatter+.061*noise(in.uv*27.);
+  } else if(in.coloring.w>.5){
+    light=.87+.21*exp(-x*23.)+.064*sin((t-.28*x)*43.)+.115*noise(in.uv*31.);
+  } else {
+    // Round the stalk and run fine longitudinal ribs along each internode.
+    light=.58+.39*sqrt(max(.0,1.-x*x))+.107*sin(in.uv.x*47.)+.16*in.uv.x;
   }
   return Out(vec4f(aerial(in.coloring.xyz*transmitted(in.rel)*light,in.rel),surfaceId()));
 }
