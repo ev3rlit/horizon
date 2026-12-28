@@ -97,7 +97,6 @@ const symbols: Record<number, readonly (keyof typeof paths)[]> = {
   6: ['window', 'wall', 'sun', 'bounce', 'shadow', 'beams', 'bulb', 'camera', 'paint'],
   7: ['time', 'resolution', 'cut', 'speed', 'fence', 'motion'],
   8: ['peaks', 'river', 'sand', 'steps', 'waves', 'time', 'leaf', 'auto', 'sunset'],
-  9: ['wind', 'sleet', 'swap', 'rain', 'grass'],
   10: ['heavy', 'box', 'debris', 'joint'],
   11: ['auto', 'steps', 'person', 'group', 'speed'],
   12: ['gate', 'group', 'route', 'eye'],

@@ -29,7 +29,7 @@ try {
           const valley = id === 'valley'
           await page.goto(
             'http://localhost/rendering/' +
-              (valley ? 'valley/?route=A' : 'demos/?far=1&d=' + id) +
+              (valley ? 'valley/?route=C' : 'demos/?far=1&d=' + id) +
               '&api=' +
               api +
               '&h=' +

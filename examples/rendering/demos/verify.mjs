@@ -4,7 +4,9 @@ import { chromium } from 'playwright'
 import { mkdirSync, existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 const [api = 'webgpu', ids = '', height = '360'] = process.argv.slice(2)
-const wanted = ids ? ids.split(',').map(Number) : Array.from({ length: 20 }, (_, i) => i + 1)
+const wanted = ids
+  ? ids.split(',').map(Number)
+  : Array.from({ length: 20 }, (_, i) => i + 1).filter((id) => id !== 9)
 const out = process.env.DEMO_OUT || 'artifacts/demo-qa/' + api
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({
@@ -101,7 +103,6 @@ try {
           6: [0, 0, 1, 7, 2],
           7: [1, 2, 0],
           8: [2, 4, 3],
-          9: [1, 2],
           10: [0, 3],
           11: [2, 1],
           12: [0, 1],

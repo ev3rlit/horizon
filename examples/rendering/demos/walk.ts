@@ -62,7 +62,6 @@ export function aim(eye: Vec3, { yaw, pitch }: ReturnType<typeof angles>): Vec3 
 const actorKeys: Record<number, string[]> = {
   1: ['KeyW', 'KeyS'],
   3: ['KeyA', 'KeyD'],
-  9: ['KeyA', 'KeyD'],
 }
 const cameraActions = new Set(['돌아보기', '근접·전체', '접합부 확대', '발 확대', '카메라 이동'])
 

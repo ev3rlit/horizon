@@ -21,12 +21,15 @@ function sequence(demo: Demo) {
     })
 }
 
-test('D01–D20 are unique, including the original Passage entry', () => {
+test('The active gallery entries are unique, including the original Passage entry', () => {
   assert.deepEqual(
     catalogue.map((d) => d.id),
-    Array.from({ length: 20 }, (_, i) => i + 1),
+    Array.from({ length: 20 }, (_, i) => i + 1).filter((id) => id !== 9),
   )
-  assert.equal(catalogue[12], passage)
+  assert.equal(
+    catalogue.find((demo) => demo.id === 13),
+    passage,
+  )
   for (const d of catalogue) {
     assert.equal(new Set(d.actions).size, d.actions.length)
     assert.ok(d.actions.length > 0 && d.actions.length <= 9)

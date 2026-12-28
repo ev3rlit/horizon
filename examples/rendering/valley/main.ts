@@ -8,10 +8,10 @@ const slider = document.querySelector('input')!
 const play = document.querySelector<HTMLButtonElement>('#play')!
 const url = new URL(location.href)
 const param = url.searchParams
-const route = (['A', 'B', 'C', 'D'].find((v) => v === param.get('route')) ?? 'A') as Route
+const route = (['C', 'D'].find((v) => v === param.get('route')) ?? 'C') as Route
 const size = valleyPolicy.sizes[param.get('h') === '2160' ? 1 : 0]
 const api = param.get('api') === 'webgl2' ? 'webgl2' : 'webgpu'
-for (const id of ['A', 'B', 'C', 'D']) {
+for (const id of ['C', 'D']) {
   const a = document.createElement('a')
   const path = new URL(url)
   path.searchParams.set('route', id)
