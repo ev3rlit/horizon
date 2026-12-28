@@ -52,6 +52,7 @@
       "everlight-engine/interface": ["./packages/engine/src/interface/index.ts"],
       "everlight-engine/worlds": ["./packages/engine/src/worlds/index.ts"],
       "everlight-engine/execution": ["./packages/engine/src/execution/index.ts"],
+      "everlight-engine/persistence": ["./packages/engine/src/persistence/index.ts"],
       "everlight-engine/streaming": ["./packages/engine/src/streaming/index.ts"],
       "everlight-engine/time": ["./packages/engine/src/chrono/index.ts"],
       "everlight-engine/animation": ["./packages/engine/src/animation/index.ts"],

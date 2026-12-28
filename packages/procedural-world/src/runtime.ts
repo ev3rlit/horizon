@@ -40,7 +40,7 @@ export type {
   Support,
 } from './runtime/vehicle.js'
 export { vehicle, talusChassis, HZ, supportAt } from './runtime/vehicle.js'
-export { brakingDistance } from './runtime/stream.js'
+export { brakingDistance, openVisits, type VisitReport, type VisitSession } from './runtime/stream.js'
 
 export type GroundRequest = {
   cut: string
