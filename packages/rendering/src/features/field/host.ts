@@ -1,4 +1,5 @@
 import type { HostContext, HostModule } from '../../host/types'
+import { immutableInput } from '../../host/context'
 import { fail } from '../../ir/fault'
 import type { ColorFormat, Feature, Id, Plan, Slot } from '../../ir/types'
 import { hashText } from '../../shader/hash'
@@ -67,7 +68,9 @@ export function fieldHost(
       switch (what) {
         case 'data':
           sources.set(raster.data, raster)
-          return raster.data
+          // editRaster publishes new storage. Keeping this identity also keeps
+          // the edit history used by hostRaster when a display group stages.
+          return immutableInput(context, id, raster.data)
         case 'version':
           return versionOf(name, raster, context)
         case 'shape':
