@@ -114,7 +114,12 @@ async function start() {
     status.crowns = String(cells.forest())
     const camera = lens(ui.pose, land)
     state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]
-    state.facing = [Math.cos(ui.pose.yaw), -Math.sin(ui.pose.yaw), ui.wind ? ui.strength : 0, 0]
+    state.facing = [
+      Math.cos(ui.pose.yaw),
+      -Math.sin(ui.pose.yaw),
+      ui.wind ? ui.strength : 0,
+      land.shadeAtEye(ui.pose.x, ui.pose.z, ui.pose.height),
+    ]
     await view.update({ camera, jitter: !ui.paused })
     if (stopped) return
     const cut = ui.revision !== previousRevision || delta > 0.09

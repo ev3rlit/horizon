@@ -15,6 +15,10 @@ import { grassland, world, atlasSizes } from './scene'
 const land = survey(meadow.seed)
 
 test('a survey is continuous at each edge, with mixed tall and young stands and open ground', () => {
+  const forest = vantage(3)
+  assert.ok(land.shadeAtEye(forest.x, forest.z, forest.height) > 0.16)
+  assert.equal(land.shadeAtEye(forest.x, forest.z, 180), 0)
+  assert.equal(land.shadeAtEye(0, 0, 1.63), 0)
   const records = land.trees
   assert.ok(records.length / 4 > 100000)
   assert.equal(land.data.length, extent * extent * 4)
@@ -162,6 +166,7 @@ test('automatic flight holds speed, clears the entire survey and crosses the sea
 // The real image upload and shader results are checked separately in Chrome.
 const tiny: Land = {
   height: () => 0,
+  shadeAtEye: () => 0,
   data: new Uint16Array(0),
   trees: new Float32Array([0, 15, 7, 2, 90, 90, 11, 1]),
 }

@@ -54,7 +54,9 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   let scale=(.76+.48*rand.x)*(.79+vigor*.42)*near*far*reach;
   let e=f32(index%2u);
   let f=f32(index/2u)/${b.vertices / 2 - 1}.;
-  let sway=vec2f(.16*gust+.035*sin(p.x*13.+u.eye.w*3.1)*u.facing.z,.063*gust);
+  let gustAxis=vec2f(gust,crossWind(p,gust));
+  let flutter=.035*sin(p.x*13.+u.eye.w*(2.2+1.52*rand.x))*u.facing.z;
+  let sway=.16*gustAxis+vec2f(flutter,.31*flutter);
   `
 }
 export function grass(b: Band) {
@@ -199,19 +201,23 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   if((colony>.72&&draw<.22)||(data.z<.24&&draw<.14)){kind=10.+floor(variation*2.);}
   if((colony>.78&&draw<.067)||(sunny>.84&&draw<.09)){kind=12.+floor(variation*2.);}
   if(sub){kind=select(15.,14.,data.w>.17&&variation<.21+.51*smoothstep(.32,.81,noise(p*.64)));}
+  // Young woody shoots grow in patches in the sheltered understory.
+  let thicket=smoothstep(.43,.71,noise(p*.39+vec2f(6.4,13.7)))*smoothstep(.07,.61,data.w);
+  let sapling=thicket>.09&&draw<.14*thicket;
+  if(sapling){kind=12.+floor(variation*2.);}
   let fern=kind==14.;
   let shrub=kind>=12.&&kind<14.;
-  let h=${b.id === 'tufts' ? 'u.heights.w' : b.height}*scale*smoothstep(.22,.75,dist)*select(select(select(1.,1.37,kind==10.||kind==11.),1.86,shrub),1.12+.52*variation,fern);
+  let h=${b.id === 'tufts' ? 'u.heights.w' : b.height}*scale*smoothstep(.22,.75,dist)*select(1.,1.05+.4*rand.y+.42*variation,sapling)*select(select(select(1.,1.37,kind==10.||kind==11.),1.86,shrub),1.12+.52*variation,fern);
   let w=${b.width}*reach*(.83+rand.y*.38)*select(select(1.,1.42,fern),1.20,shrub);
   let turn=(rand.y-.5)*2.19;
   let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
   let overhead=smoothstep(.084,.72,-root.y/dist);
-  let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead*near*far+h*(sway*f*f+vec2f(.27*(variation-.5)*f,.14*f*(rand.y-.5)));
+  let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead*near*far+h*(sway*select(1.,.51,shrub)*f*f+vec2f(.27*(variation-.5)*f,.14*f*(rand.y-.5)));
   let rise=(field(p+delta).x-data.x)*overhead;
   let rel=root+vec3f(delta.x,f*h-.036+rise,delta.y);
   let uv=cell(kind,vec2f(select(e,1.-e,rand.x<.5),1.-f));
   let warm=mix(vec3f(.77,.84,.79),vec3f(1.09,1.01,.93),dry);
-  let baseTint=warm*ambient*select(lit,.67+.51*lit,fern)*(.74+.55*fract(variation*11.))*(.76+.44*f);
+  let baseTint=warm*ambient*select(vec3f(1.),vec3f(.853,.786,.794)*(.64+.34*data.y+.34*variation),sapling)*select(lit,.67+.51*lit,fern)*(.74+.55*fract(variation*11.))*(.76+.44*f);
   let exposure=mix(baseTint,mix(vec3f(.92,.99,.93),vec3f(1.09,1.05,1.),data.z)*(.69+.43*data.y),smoothstep(38.,213.,dist));
   return Cutting(project(rel),uv,vec4f(exposure,.365-.153*smoothstep(5.,28.,dist)+.12*smoothstep(68.,270.,dist)),rel);
 }

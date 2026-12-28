@@ -89,6 +89,17 @@ fn breeze(p:vec2f)->f32 {
   let flow=sin(dot(p,vec2f(.42,.17))-t*1.67+1.6*sin(p.y*.71+t*.8));
   return (.42+.47*flow+.17*sin(p.x*1.85+p.y*2.4-t*3.05)+.1*sin(p.y*5.+t*4.7))*u.facing.z;
 }
+// A cross-current drifts through the main wave. Crown poses use the same
+// vector field on both sides of the transition from branches to impostors.
+fn crossWind(p:vec2f,gust:f32)->f32 {
+  let t=u.eye.w;
+  let phase=dot(p,vec2f(-.093,.16))-.51*t;
+  return gust*(.26+.43*sin(phase))+.12*u.facing.z*sin(.81*t+.9*p.x+.19*p.y);
+}
+fn branchWind(p:vec2f)->vec2f {
+  let gust=breeze(p);
+  return vec2f(gust,crossWind(p,gust))*.011;
+}
 `
 
 export const hills = wgsl`
@@ -163,6 +174,9 @@ fn fragment(in:LandOut)->Out {
 // History is stored at the delivered size. Logarithmic depth in the spare
 // channel detects disocclusion, while neighbourhood bounds reject moving tips.
 export const develop = wgsl`
+fn exposureAtEye(value:vec3f)->vec3f {
+  return value*(1.+u.facing.w)/(vec3f(1.)+u.facing.w*value);
+}
 fn encodedDistance(z:f32)->f32 {return saturate(.22+log2(max(.03,z))*.059);}
 fn kernel(id:vec3u)->Out {
   let size=view.outputSize;
@@ -175,10 +189,10 @@ fn kernel(id:vec3u)->Out {
   let c=textureSampleLevel(exposure,glass,uv+d*vec2f(1,-1),0.).rgb;
   let e=textureSampleLevel(exposure,glass,uv+d*vec2f(-1,1),0.).rgb;
   let lens=1.-.246*dot(uv-.5,uv-.5);
-  let low=min(center,min(min(a,b),min(c,e)))*lens;
-  let high=max(center,max(max(a,b),max(c,e)))*lens;
+  let low=exposureAtEye(min(center,min(min(a,b),min(c,e)))*lens);
+  let high=exposureAtEye(max(center,max(max(a,b),max(c,e)))*lens);
   let grain=(hash2(vec2f(id.xy))-.5)*.009;
-  let fresh=mix(center,(a+b+c+e)*.25,.28)*lens+grain;
+  let fresh=exposureAtEye(mix(center,(a+b+c+e)*.25,.28)*lens)+grain;
   let z=view.near/max(.000001,depth);
   let stored=encodedDistance(z);
   var rgb=fresh;

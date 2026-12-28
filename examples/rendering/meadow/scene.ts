@@ -292,6 +292,7 @@ export function grassland(count: number, coverage: readonly Band[] = base) {
       { category: 'post', description: 'Native pixel integration and present.' },
       texture('film', { format: 'rgba8unorm', size: extent.output(), lifetime: lifetime.history(1) }),
       pass.image('develop', {
+        uniforms: { facing: vec4f(input('meadow.facing')) },
         reads: [
           read('exposure'),
           read('depth', { as: 'zBuffer' }),

@@ -35,11 +35,11 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) instance:u32
   let e=f32(index%2u);
   let f=f32(index/2u);
   let top=smoothstep(.46,.91,-r.y/max(1.,distance));
-  let swing=breeze(p)*.014*h;
+  let swing=branchWind(p)*h;
   let width=h*(.84+.38*fract(s*31.));
   let side=along*(e-.5);
   let pole=vec2f(-along.y,along.x)*(f-.5);
-  let offset=(side+pole*top)*width+vec2f(swing*f*f,.0);
+  let offset=(side+pole*top)*width+swing*f*f;
   let rel=r+vec3f(offset.x,h*mix(f-.029,.616,top),offset.y);
   let spin=s*6.2831853;
   let cs=vec2f(cos(spin),sin(spin));

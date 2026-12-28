@@ -230,8 +230,8 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->WoodOut
 `
 const finish = wgsl`
   let rotated=vec2f(pos.x*sc.x-pos.z*sc.y,pos.z*sc.x+pos.x*sc.y);
-  let sway=breeze(p)*.014*pos.y*pos.y*h;
-  let rel=root+vec3f(rotated.x*hscale+sway,pos.y*h-.02*h,rotated.y*hscale);
+  let sway=branchWind(p)*pos.y*pos.y*h;
+  let rel=root+vec3f(rotated.x*hscale+sway.x,pos.y*h-.02*h,rotated.y*hscale+sway.y);
   let normal=vec3f(axis.x*sc.x-axis.z*sc.y,axis.y,axis.z*sc.x+axis.x*sc.y);
   return WoodOut(project(rel),uv,normal,rel,rgb,blend);
 }
@@ -252,7 +252,10 @@ export const timber =
   let r=mix(segment.low.w,segment.high.w,t.y)*(1.+.061*sin(31.416*angle+spin));
   let stem=mix(segment.low.xyz,segment.high.xyz,t.y);
   let pos=stem+axis*r+select((t.y-.5)*.008*along,vec3f(0),trunk);
-  let uv=vec2f(angle*select(1.,2.,trunk)+s,-(pos.y+pos.z*.26)*h*.79+s);
+  // A branch growing sideways still needs a longitudinal texture coordinate.
+  // The radial term follows the bough away from the stem at its fork.
+  let alongBark=select(.58*stem.y+length(stem.xz),stem.y+stem.z*.12,trunk);
+  let uv=vec2f(angle*select(.31,1.,trunk)+s,-alongBark*h*1.26+s);
   let rgb=woodTint*(.81+.42*s)*lightLevel*mix(.55,1.,smoothstep(.0,.13,pos.y));
 ` +
   finish +
@@ -267,7 +270,11 @@ fn fragment(in:WoodOut)->Out {
   let sunlight=normalize(vec3f(-1,.39,.225));
   let facing=max(0.,dot(bump,sunlight));
   let gaps=lightGap(in.rel,.036);
-  let color=base*(.49+.17*detail.z+1.37*facing*gaps)*in.light+vec3f(.012,.018,.025);
+  let knots=vec2f(in.uv.x*6.+in.uv.y*.09,in.uv.y*4.);
+  let moss=smoothstep(.64,.84,noise(knots*.46)*.62+noise(knots*4.)*.25+.4*detail.x);
+  let crack=smoothstep(.28,.91,noise(knots*vec2f(17.,4.))+.18*detail.x);
+  let barkTone=mix(base*(.72+.4*crack),vec3f(.43,.452,.26)*(.82+.52*detail.y),moss*.77);
+  let color=barkTone*(.49+.17*detail.z+1.37*facing*gaps)*in.light+vec3f(.012,.018,.025);
   return Out(vec4f(aerial(color,in.rel),1.));
 }
 `

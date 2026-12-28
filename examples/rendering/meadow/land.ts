@@ -64,15 +64,29 @@ export function survey(seed: number) {
           0.003 * raster[at],
       )
     }
-  const height = (x: number, z: number) => {
+  const sample = (x: number, z: number, channel: number) => {
     const a = Math.floor(x),
       b = Math.floor(z),
       u = x - a,
       v = z - b
     return (
-      ((1 - u) * raster[index(a, b)] + u * raster[index(a + 1, b)]) * (1 - v) +
-      ((1 - u) * raster[index(a, b + 1)] + u * raster[index(a + 1, b + 1)]) * v
+      ((1 - u) * raster[index(a, b) + channel] + u * raster[index(a + 1, b) + channel]) * (1 - v) +
+      ((1 - u) * raster[index(a, b + 1) + channel] + u * raster[index(a + 1, b + 1) + channel]) * v
     )
+  }
+  const height = (x: number, z: number) => sample(x, z, 0)
+  // Integrate the surrounding canopy rather than changing exposure every
+  // time a single leaf crosses the lens. Keep highlights bounded in develop.
+  const shadeAtEye = (x: number, z: number, altitude: number) => {
+    if (altitude > 18) return 0
+    let cover = 0
+    for (let j = -2; j <= 2; j++)
+      for (let i = -2; i <= 2; i++) {
+        const u = x + i * 2.6,
+          v = z + j * 2.6
+        cover += sample(u, v, 3) * (0.54 + 0.46 * (1 - sample(u, v, 1)))
+      }
+    return 0.52 * smooth(saturate(cover / 15)) * smooth(saturate((18 - altitude) / 12))
   }
   // Shade follows the sun vector. Separate the canopy and the raking shadow:
   // either can affect undergrowth without changing the tree distribution.
@@ -188,7 +202,7 @@ export function survey(seed: number) {
       raster[at + 1] += (1 - raster[at + 1]) * (0.074 + 0.61 * aperture)
     }
   const halfData = new Float16Array(raster)
-  return { height, trees: new Float32Array(trees), data: new Uint16Array(halfData.buffer) }
+  return { height, shadeAtEye, trees: new Float32Array(trees), data: new Uint16Array(halfData.buffer) }
 }
 
 export type Land = ReturnType<typeof survey>
