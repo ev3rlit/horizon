@@ -2,6 +2,16 @@
 
 초원에 멈춰 서면 먼 나무와 하늘의 경계가 제자리를 지켜야 한다. 그 경계를 향해 걷고 몸을 낮출 때, 같은 풀의 잎맥과 이삭이 다가오고 숲 안에서는 가지에 매달린 잎을 옆과 아래에서 구별할 수 있어야 한다. 바람을 멈췄을 때에도 숲의 외곽이 반짝이거나 카메라를 따라 풀이 눕는다면 실패다.
 
+**무풍 상태의 원경 떨림과 보행 시 잎이 낮아지는 현상은 재현 검사에서 해결됐다. 4K 전 구간 60 FPS는 미달이다.** [최종 측정](#final-timings)과 [원경 비교](#silhouettes)에서 확인할 수 있다.
+
+[실행 방법](wilderness.ko.md#직접-보기)에 따라 개발 서버를 연 뒤 아래 이미지를 누르면 같은 월드의 각 시점에서 4K 탐색을 시작한다. 표에는 실제 FHD 캡처를 실었다. 숫자키 1~9의 순서다.
+
+| 1 초원 | 2 풀잎 | 3 숲길 |
+| --- | --- | --- |
+| [![1 초원](verification/wilderness-persistent/current/webgpu-1080-1.jpg)](http://127.0.0.1:5198/rendering/meadow/?api=webgpu&h=2160&view=1&profile=1) | [![2 풀잎](verification/wilderness-persistent/current/webgpu-1080-2.jpg)](http://127.0.0.1:5198/rendering/meadow/?api=webgpu&h=2160&view=2&profile=1) | [![3 숲길](verification/wilderness-persistent/current/webgpu-1080-3.jpg)](http://127.0.0.1:5198/rendering/meadow/?api=webgpu&h=2160&view=3&profile=1) |
+| **4 구릉**<br>[![4 구릉](verification/wilderness-persistent/current/webgpu-1080-4.jpg)](http://127.0.0.1:5198/rendering/meadow/?api=webgpu&h=2160&view=4&profile=1) | **5 상공**<br>[![5 상공](verification/wilderness-persistent/current/webgpu-1080-5.jpg)](http://127.0.0.1:5198/rendering/meadow/?api=webgpu&h=2160&view=5&profile=1) | **6 고속 횡단**<br>[![6 고속 횡단](verification/wilderness-persistent/current/webgpu-1080-6.jpg)](http://127.0.0.1:5198/rendering/meadow/?api=webgpu&h=2160&view=6&profile=1) |
+| **7 야생초**<br>[![7 야생초](verification/wilderness-persistent/current/webgpu-1080-7.jpg)](http://127.0.0.1:5198/rendering/meadow/?api=webgpu&h=2160&view=7&profile=1) | **8 숲 가장자리**<br>[![8 숲 가장자리](verification/wilderness-persistent/current/webgpu-1080-8.jpg)](http://127.0.0.1:5198/rendering/meadow/?api=webgpu&h=2160&view=8&profile=1) | **9 나뭇잎**<br>[![9 나뭇잎](verification/wilderness-persistent/current/webgpu-1080-9.jpg)](http://127.0.0.1:5198/rendering/meadow/?api=webgpu&h=2160&view=9&profile=1) |
+
 ## 비교 조건
 
 [03 장면과 실측](wilderness.ko.md)을 보존한다. 기존 워크트리의 `9c843a1b`를 기준으로 삼고 [v3 측정 규칙](acceptance.ko.md#persistent)을 D21 한 레벨에 적용한다. 기존 협곡 데모는 제거했다. 여기서 A~D는 다음 D21 입력을 가리킨다. 협곡·편집·다중 뷰를 포함한 엔진 전체의 인수 시험과 구분한다.
@@ -108,6 +118,7 @@ node docs/features/graphics/v3/verification/wilderness-persistent/check-stems.mj
 
 `726f6759`의 `index-3aUFDLrN.js`와 1차를 3840×2160, 1.875초에서 대조했다. 초원, 숲길, 잎 근접의 식생 분류는 API별 24,883,200픽셀이 모두 일치했다. 숲길의 후보 637,787개를 그대로 두고 화면과 그림자의 합계 삼각형은 18,172,577개에서 14,771,089개로 줄었다. 세 시점 원본 RGB의 채널별 최대 차이는 초원 0, 숲길 2, 잎 1이었다. 바뀐 픽셀과 전후 해시는 [WebGPU](verification/wilderness-persistent/compare-webgpu-2160.json)와 [WebGL 2](verification/wilderness-persistent/compare-webgl2-2160.json)에 따로 남겼다. 같은 04B의 불필요한 그림자 작업만 비교한 것이므로 03과의 재질 차이나 이동 중 모든 프레임을 판정하지 않는다.
 
+<a id="final-timings"></a>
 ## 04B 2차 · 최종 측정
 
 **4K 전 구간의 안정적인 60 FPS는 미달이다.** 2차의 초원은 양 API 모두 세 번의 4K 실행에서 25 ms 초과가 없었지만, 숲길과 8배 거리에서는 긴 프레임이 나왔다. 다음 표는 1차의 결과와 섞지 않은 최종판이다. 각 칸은 초원 / 숲길 / 고속 비행 / ×8 순서다. 횟수는 세 번 합쳐 1,800개 간격 기준이다. 최소 FPS는 세 번의 **실행별 평균** 중 최솟값이다.
@@ -132,6 +143,7 @@ node docs/features/graphics/v3/verification/wilderness-persistent/check-stems.mj
 - **비용**도 늘었다. 4K에서 렌더 그래프가 신고한 자원 크기의 최댓값은 기준판 약 326 MiB에서 WebGPU 약 487 MiB, WebGL 2 약 463 MiB로 늘었다. 각 구간의 새 페이지가 초기 프레임에 도달할 때까지 걸린 시간 12개의 중앙값은 4K WebGPU 2.247→2.833초, WebGL 2 2.337→2.859초다. 브라우저 캐시와 OS 파일 캐시를 물리적으로 비운 기동 시간과 다르다.
 - **종료** 시 [36묶음](verification/wilderness-persistent/ledger.ndjson)을 모두 사용했다. 144개 압축 파일의 해시, 86,400개 간격과 GPU 응답 86,400개를 대조했다. [마지막 실행 설정](verification/wilderness-persistent/manifest-second.json)에 따라 측정한 2차를 보존한다. [04 중단 조건](acceptance.ko.md#persistent)에 따라 같은 비교를 추가 실행하지 않는다. 원본과 근접 재질이 다른 판 간에는 새 표현까지 포함한 전체 비용을 비교한 것이며, 그림자만 바꿨을 때의 화면 비교는 위 1차와 2차의 독립 대조에 한정한다.
 
+<a id="silhouettes"></a>
 ## 원경 수관의 떨림
 
 03에서 일시 정지하면 투영이 고정되고, 실행하면 카메라가 정지한 상태에서도 표본 위치가 바뀌었다. 수관과 가지를 교대하는 피복 판정에도 그 이동이 들어갔다. 이 경우 파란 하늘은 비슷하게 남아도 잎과 하늘이 맞닿은 픽셀은 두 색을 오갈 수 있다.
@@ -167,4 +179,3 @@ node docs/features/graphics/v3/verification/wilderness-persistent/check-stems.mj
 [검산기](verification/wilderness-persistent/check-views.mjs)는 [15개 표면 분류](verification/wilderness-persistent/current/coverage.json)의 두 API 식별값을 한 바이트로 묶은 [FHD](verification/wilderness-persistent/current/masks-1080.bin.gz)와 [4K](verification/wilderness-persistent/current/masks-2160.bin.gz)를 푼다. 9개 시점에서 API 간 분류가 다른 지점은 FHD 18,662,400쌍 중 22쌍, 4K 74,649,600쌍 중 111쌍이다. 같은 표면 번호도 밝기와 색까지 같다는 뜻은 아니다. 9번에서 `shoots` 근접 잎은 4K 화면 전체의 53.826%였다. 3번은 화면 위쪽에 잎과 잔가지가 보이고, 잎이 멀어질수록 중거리의 잎 묶음이 보인다.
 
 [조작 기록](verification/wilderness-persistent/current/checks.json)은 D21·이전 D09·Valley A/B 주소에서 시작했다. 일시 정지 후 추가 제출이 멈췄고 바람을 껐다 켜면 해당 고정 시각의 RGB가 전부 복원됐다. 가속 42 m/s, 회전·높이·초기화, 비행에서 수동 이동, 설정과 갤러리를 확인했다. [에디터](verification/wilderness-persistent/current/editor.json)에서는 `VAST WILDERNESS`를 열어 `planting.ts`의 풀잎 높이 0.69→1.04와 바람 1→0을 포함해 7회 수정했다. 수정마다 화면이 바뀌고 원복 시 PNG가 일치했다. 별도의 [정점 검사](verification/wilderness-persistent/check-stems.mjs)를 최종 소스로 다시 실행했고, 앞서 보관한 양 API·해상도의 정점 원본과 바이트가 일치했다.
-
