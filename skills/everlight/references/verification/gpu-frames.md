@@ -5,13 +5,14 @@ parent: verification
 title: WebGPU와 WebGL 2의 프레임 비용과 화면 안정성
 summary: 같은 장면에서 제출량, GPU 시간, 프레임 간격과 윤곽 떨림을 분리해 원인을 좁힌다.
 keywords: [GPU profiling, frame time, performance regression, D21, FPS, GPU, WebGL2, 성능, 프로파일링, 식생, 컬링, LOD, 떨림, 잔상]
-related: [verification/rendering, verification/vegetation-regression]
+related: [verification/rendering, verification/vegetation-regression, verification/camera-path]
 guideRefs: [rendering/wilderness#measurement]
 exampleRefs: [vast-wilderness]
 tests: [packages/rendering/tests/submission-timing.test.ts, packages/rendering/tests/host.test.ts, examples/rendering/meadow/optics.test.ts, examples/rendering/meadow/receivers.test.ts]
 ---
 
 [장면의 계획과 실행](rendering.md)에서 제출 경로를 먼저 확인한다. [D21 초원](../../../../docs/features/graphics/v3/wilderness-persistent.ko.md)은 원본 FHD·4K에서 같은 장면을 두 API로 재생하는 사례다.
+이동할 때만 느려지거나 에디터에서 바꾼 값이 남으면 [D22의 고정 구도와 이동 구간 대조](camera-path.md)를 따른다.
 
 ### 프레임이 떨어질 때
 

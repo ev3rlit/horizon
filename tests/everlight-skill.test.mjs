@@ -25,6 +25,13 @@ const skill = join(root, 'skills/everlight')
 const dir = join(skill, 'references')
 const read = (file) => readFileSync(file, 'utf8')
 const ids = (rows) => rows.map((row) => row.id)
+const basaltNotes = [
+  ['shader pass bindings', 'composition', 'guides/basalt-reach'],
+  ['stable instance slots', 'slots', 'patterns/stable-instance-slots'],
+  ['plume coverage', 'coverage', 'guides/photorealistic-vegetation'],
+  ['shoreline reflection', 'shore', 'guides/coast'],
+  ['moving camera profiling', 'measurement', 'verification/camera-path'],
+]
 
 test('one repo skill exposes the four entry points, each note and all referenced local files', () => {
   assert.equal(realpathSync(join(root, '.agents/skills/everlight')), skill)
@@ -69,6 +76,7 @@ test('one repo skill exposes the four entry points, each note and all referenced
     'patterns/ecological-distribution',
     'patterns/large-scale-instancing',
     'patterns/periodic-effect',
+    'patterns/stable-instance-slots',
     'patterns/visibility-culling',
   ])
   const overview = lookup(notes, 'get', undefined, 2)
@@ -108,6 +116,13 @@ test('local summaries have stable text/JSON identifiers, empty searches and fail
   }
   assert.deepEqual(json('find', 'no-such-skill-query'), [])
   assert.equal(json('find', '채집')[0].id, 'guides/resource-gathering')
+  assert.equal(json('find', 'D22')[0].id, 'guides/basalt-reach')
+  for (const [term, key, id] of basaltNotes) {
+    assert.equal(json('find', term)[0].id, id, term)
+    const [note] = json('describe', id)
+    assert.ok(note.guideRefs.includes('rendering/basalt#' + key), term)
+    assert.ok(note.exampleRefs.includes('basalt-reach'), term)
+  }
   for (const args of [
     ['describe', 'no-such-note'],
     ['get', '--depth', '0'],
@@ -166,7 +181,7 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
     assert.ok(link, ref)
     known.set(ref, link)
   }
-  for (const [term, key, note] of [
+  const wildernessNotes = [
     ['large scale instancing', 'instances', 'patterns/large-scale-instancing'],
     ['vegetation placement', 'habitat', 'patterns/ecological-distribution'],
     ['LOD transition', 'lod', 'patterns/distance-representation'],
@@ -175,14 +190,28 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
     ['photorealistic vegetation', 'appearance', 'guides/photorealistic-vegetation'],
     ['tree shimmer', 'stability', 'verification/vegetation-regression'],
     ['GPU profiling', 'measurement', 'verification/gpu-frames'],
+  ]
+  for (const [term, ref, note, example] of [
+    ...wildernessNotes.map(([term, key, id]) => [
+      term,
+      'rendering/wilderness#' + key,
+      id,
+      'vast-wilderness',
+    ]),
+    ...basaltNotes.map(([term, key, id]) => [term, 'rendering/basalt#' + key, id, 'basalt-reach']),
   ]) {
-    const ref = 'rendering/wilderness#' + key
     assert.ok(ids(lookup(notes, 'find', term)).includes(note), term)
     assert.ok(notes.get(note).guideRefs.includes(ref), note)
     const matches = await query('find', 'guide', term, '--limit', '3')
     assert.ok(ids(matches.items).includes(known.get(ref).address), term)
-    assert.ok(known.get(ref).exampleRefs.includes('vast-wilderness'), ref)
+    assert.ok(known.get(ref).exampleRefs.includes(example), ref)
   }
+  const variants = ['default', 'turn', 'crossing'].map((variant) => 'basalt-reach@' + variant)
+  const comparison = await query('describe', 'example', variants.join(','))
+  assert.deepEqual(
+    comparison.items.map(({ id, variant }) => id + '@' + variant),
+    variants,
+  )
   for (const n of notes.values()) {
     for (const id of n.exampleRefs) {
       const {
@@ -199,6 +228,8 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
     }
   }
   for (const [ref, api, id] of [
+    ['rendering/basalt#composition', '@everlight/rendering/host#createRenderer', 'basalt-reach'],
+    ['rendering/basalt#slots', '@everlight/rendering/host#farSpace.changedWords', 'basalt-reach'],
     [
       'rendering/wilderness#habitat',
       '@everlight/rendering/features#farSurface.white',

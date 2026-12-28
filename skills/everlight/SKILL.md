@@ -35,6 +35,8 @@ node --import tsx packages/cli/src/main.ts describe example shore@base,shore@def
 
 - **대규모 자연환경, 도시, 군집 또는 프레임 저하.** [VAST WILDERNESS](references/guides/vast-wilderness.md)에서 필요한 결정 하나를 고른다. `find guide 'large scale instancing'`으로 시작하거나 `node skills/everlight/scripts/references.mjs find 'vegetation placement'`로 메모를 찾는다. 기존 월드 배치와 피복을 고정하고 선별·전송·그리기 중 바뀌는 비용을 구분한다.
 
+- **시야를 돌리면 거의 전부 다시 전송되거나 셰이더 연결이 막힌다.** [BASALT REACH](references/guides/basalt-reach.md)에서 증상에 맞춰 `stable instance slots` 또는 `shader pass bindings`를 찾는다. 같은 개체가 어느 버퍼 구간에 남는지, 각 패스가 어떤 자료를 읽고 다음 패스에 넘기는지 추적한다.
+
 ## 무엇을 더 읽을지 고르기
 
 - [선언과 실행](references/fundamentals/index.md) · 주체, 상태, 관계, 조건, 비용, 효과와 시간의 경계가 불명확할 때

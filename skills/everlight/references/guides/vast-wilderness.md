@@ -27,4 +27,6 @@ tests: [tests/everlight-skill-ridge.test.ts, examples/rendering/meadow/meadow.te
 
 [능선의 고정 슬롯 실험](../../../../tests/everlight-skill-ridge.test.ts)은 월드 배치를 보존하고 시야를 돌릴 때 달라지는 전송 범위를 확인한다. `node --import tsx --test tests/everlight-skill-ridge.test.ts`로 실행한다. 고정 슬롯은 변경을 국소화하지만, 가시 목록을 조밀하게 압축하는 쪽이 그리기 비용을 줄이는 경우도 있다. 둘의 전송량과 실제 제출량을 같은 시점에서 대조한다.
 
+네 슬롯 실험을 넘어 보이는 개체 수까지 달라지면 [D22의 슬롯 재사용](../patterns/stable-instance-slots.md)을 본다. [BASALT REACH](basalt-reach.md)에서는 같은 지형과 배치를 유지한 채 패스별 선별과 바람 변형을 따로 바꾼다.
+
 예를 들어 설원에서는 안정된 수목 ID와 타일 범위 제출을 재사용할 수 있다. 적설에 따른 가지 처짐, 눈의 반사, 그에 따른 그림자 경계 확대는 새 규칙이다. 눈을 늘린 전후에 같은 나무가 남는지, 가시 영역과 광원 경계에서 가지가 잘리지 않는지 먼저 검증한다.
