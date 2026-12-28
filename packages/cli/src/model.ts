@@ -1,3 +1,11 @@
+import {
+  editProject,
+  inspectProject,
+  isProject,
+  packProject,
+  projectInfo,
+  projectArgument,
+} from './model-project.js'
 import { z } from 'zod'
 import {
   inspectModel,
@@ -16,7 +24,7 @@ import { auxiliarySource, readOperand } from './input.js'
 import { checkCancelled, inputFile, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
-const file = text.describe('Project-relative modeling.source JSON or YAML file')
+const file = text.describe('Project-relative model source, project or package')
 const assets = text.describe('Explicitly approved local shape, rig and weight bundle').optional()
 const fields = z.strictObject({ file, assets })
 const report = z.strictObject({
@@ -24,7 +32,7 @@ const report = z.strictObject({
   revision: z.string(),
   contentId: z.string(),
   scope: modelRequestSchema.shape.scope,
-  model: modelSummarySchema,
+  model: z.union([modelSummarySchema, projectInfo]),
 })
 const argument = z.strictObject({
   call: text,
@@ -35,8 +43,11 @@ const argument = z.strictObject({
   upstream: z.string().optional(),
   source: sourceSpan,
 })
-async function read(env: Environment, args: z.infer<typeof fields>) {
-  const input = await revisionedSource(env, args.file)
+async function read(
+  env: Environment,
+  args: z.infer<typeof fields>,
+  input: Awaited<ReturnType<typeof revisionedSource>>,
+) {
   const approved = args.assets ? await auxiliarySource(env, args.assets, 'assets') : undefined
   const definitions = modelWorkshop(input.value)
   // Each invocation opens a fresh copy, pinned by the content revision of this exact file.
@@ -59,14 +70,25 @@ export const modelResource: Resource = {
   summary: 'Inspect authored model arguments and commit a checked edit batch to JSON or YAML',
   schemas: { 'model-request': modelRequestSchema },
   operations: [
+    packProject,
     operation({
       ...readFile,
       verb: 'inspect',
       summary: 'Show the source, units and affected placements for editable model arguments',
       args: fields.extend({ part: text.optional() }),
-      result: report.extend({ arguments: z.array(argument) }),
+      result: report.extend({ arguments: z.array(z.union([argument, projectArgument])) }),
       async run({ env }, args) {
-        const { input, doc, scope, contentId, file } = await read(env, args)
+        const input = await revisionedSource(env, args.file)
+        if (isProject(input.value)) {
+          if (args.assets)
+            reject(
+              'model.project.external',
+              ['arguments', 'assets'],
+              '휴대 가능한 프로젝트는 외부 자산을 읽지 않습니다.',
+            )
+          return inspectProject(env, args, input.revision)
+        }
+        const { doc, scope, contentId, file } = await read(env, args, input)
         try {
           const { model } = doc.read()
           if (args.part !== undefined && !model.parts.some((p) => p.id === args.part))
@@ -109,12 +131,23 @@ export const modelResource: Resource = {
       result: report.extend({
         dryRun: z.boolean(),
         nextRevision: z.string(),
+        savedRevision: z.string().optional(),
         requests: z.array(modelRequestSchema),
         locations: z.array(sourceSpan),
         versions: z.strictObject({ draft: z.int(), evaluation: z.int(), view: z.null(), file: z.int() }),
       }),
       async run({ env, command }, args) {
-        const { input, doc, scope, contentId, file } = await read(env, args)
+        const input = await revisionedSource(env, args.file)
+        if (isProject(input.value)) {
+          if (args.assets)
+            reject(
+              'model.project.external',
+              ['arguments', 'assets'],
+              '휴대 가능한 프로젝트는 외부 자산을 읽지 않습니다.',
+            )
+          return editProject(env, args, input.revision, command.context.expectedRevision)
+        }
+        const { doc, scope, contentId, file } = await read(env, args, input)
         try {
           const dryRun = !!args.dryRun
           expectRevision(command.context.expectedRevision, input.revision, !dryRun)
