@@ -5,17 +5,22 @@ import { batch } from './ribbons'
 import type { Pose } from './camera'
 import type { Land } from './land'
 
-// The ten grass islands in the clump atlas share their exact quadratic
-// stems with the near mesh. Woody growth has its own understory geometry.
+// The ten grass islands and the base of each mixed island share their
+// exact quadratic stems with the atlas. Leafy strips share the same draw.
 export const perClump = 236
 export const grassyIslands = 10
-export const clumpTemplate = perClump * grassyIslands
 export const tillerIntervals = 15
+// Six mixed islands share the first 57 blades of their atlas cell. Each
+// remaining strip follows a spine or four individually folded leaves.
+export const apron = 57
+export const sprayOffset = perClump * 16
+export const sprayRows = (perClump - apron) * (tillerIntervals + 1)
+export const clumpTemplate = sprayOffset + (16 - grassyIslands) * sprayRows
 export const nearClump = 1.08,
   farClump = 1.93
 const guard = 0.075
 export const clumpCapacity = (2 * Math.ceil((farClump + guard) / bands[3].step) + 4) ** 2
-export const bladesIn = (id: number) => (id < 8 ? perClump : id < grassyIslands ? 136 : 57)
+export const bladesIn = (id: number) => (id < 8 ? perClump : id < grassyIslands ? 136 : apron)
 
 // Only inspect roots from submitted clump cells. Test the exact seed on the
 // CPU so the binding of shoots to their parent is independent of draw order.
@@ -36,10 +41,20 @@ export function nearClumps(cells: Float32Array, pose: Pose, land: Land) {
       for (let k = 0; k < batch; k++) {
         const x = x0 + k,
           z = z0 + j
-        const u = (x + farSurface.white(x, z, 419)) * step
-        const v = (z + farSurface.white(x, z, 1897)) * step
+        const a = farSurface.white(x, z, 419),
+          b = farSurface.white(x, z, 1897)
+        const u = (x + a) * step,
+          v = (z + b) * step
         const d = (u - pose.x) ** 2 + (v - pose.z) ** 2
-        if (d > span * span || d + (land.height(u, v) - eye) ** 2 > span * span) continue
+        if (d > span * span) continue
+        const dy = land.height(u, v) - eye
+        // Only mixed islands can come close through their upper stems.
+        // Their selection threshold is at most .035 + 1*.34. Protect
+        // either side of the 32-bit fract boundary.
+        const key = (a * 22.34 + b) % 1
+        const lift = key < 0.376 || key > 0.9999 ? 1.86 : 0
+        const gap = Math.max(0, dy, -dy - lift)
+        if (d + gap * gap > span * span) continue
         selected.push(x, z, 0, 0)
       }
   }
@@ -48,8 +63,19 @@ export function nearClumps(cells: Float32Array, pose: Pose, land: Land) {
 }
 
 export const clumpBlend = wgsl`
-fn flatCover(kind:f32,distanceToRoot:f32)->f32 {
-  return select(1.,smoothstep(${nearClump},${farClump},distanceToRoot),kind<${grassyIslands}.);
+fn flatCover(kind:f32,distanceToRoot:f32,root:vec3f,h:f32)->f32 {
+  let dy=clamp(-root.y,0.,min(h,1.86));
+  let distanceToShoot=length(root+vec3f(0.,dy,0.));
+  let d=select(distanceToShoot,distanceToRoot,kind<${grassyIslands}.);
+  return smoothstep(${nearClump},${farClump},d);
+}
+fn trimFrond(uv:vec2f,tag:f32)->bool{
+  if(tag<9.5||tag>=10.5){return false;}
+  // Six pairs of pinnules along the midrib, sloped towards the tip.
+  let x=abs(uv.x*2.-1.);
+  let phase=uv.y*6.9-.58*x+select(.0,.37,uv.x>.5);
+  let slit=abs(fract(phase)-.5);
+  return x>.135&&slit>.37-.23*x;
 }
 `
 
@@ -57,9 +83,33 @@ fn flatCover(kind:f32,distanceToRoot:f32)->f32 {
 // The textured centreline never rotates to face the eye. Colour and shadow
 // use the same material index, bend, transition sample and attachment point.
 export const tillers = wgsl`
-  let flatness=flatCover(kind,dist);
+  let flatness=flatCover(kind,dist,root,h);
   if(flatness>=1.){return absent();}
   let id=index/${2 * (tillerIntervals + 1)}u;
+  if(kind>=${grassyIslands}. && id>=${apron}u){
+    let row=(id-${apron}u)*${tillerIntervals + 1}u+(index/2u)%${tillerIntervals + 1}u;
+    let node=patterns[${sprayOffset}u+(u32(kind)-${grassyIslands}u)*${sprayRows}u+row];
+    let tag=node.start.w;
+    if(tag<=0.){return absent();}
+    let center=node.start.xyz;
+    let leaf=tag>=8.5;
+    let t=node.end.w;
+    let gene=node.hue.w;
+    let across=node.end.xyz*(e-.5);
+    let leafSwing=.027*t*t*sin(u.eye.w*(1.83+gene)+gene*73.+variation*39.)*u.facing.z;
+    let tip=center+across+vec3f(.0,.0,select(.0,leafSwing,tag>=8.5&&tag<10.5));
+    let side=select(tip.x,-tip.x,rand.x<.5);
+    let lift=tip.y;
+    let crossAxis=vec2f(-axis.y,axis.x);
+    let drift=vec2f((.27+.42*thicket)*(variation-.5),(.14+.48*thicket)*(rand.y-.5));
+    let delta=w*(axis*side+crossAxis*(tip.z+overhead*(lift-.44)))+h*(sway*lift*lift+drift*lift);
+    let rise=field(p+delta).x-data.x;
+    let rel=root+vec3f(delta.x,lift*h-.034+rise,delta.y);
+    let shape=select(e,.5,leaf&&(t==0.||t>=1.));
+    let warmth=mix(vec3f(.806,.84,.767),vec3f(1.18,1.09,.887),dry);
+    let color=node.hue.xyz*warmth*ambient*(.55+.55*lit)*(.67+.56*lift)*(.85+.26*shape);
+    return Cutting(project(rel),vec2f(shape,t),vec4f(color,tag+.32*gene),rel,flatness);
+  }
   let item=patterns[u32(round(kind))*${perClump}u+id];
   if(item.end.z<=0.){return absent();}
   let t=f32((index/2u)%${tillerIntervals + 1}u)/${tillerIntervals}.;
@@ -93,8 +143,15 @@ export const tillers = wgsl`
 }
 @fragment
 fn fragment(in:Cutting)->Out{
-  let real=bladeSurface(in.uv,round(in.coloring.w),in.rel);
-  if(in.flatness>threshold(in.position.xy)){discard;}
-  return Out(vec4f(aerial(in.coloring.xyz*real*transmitted(in.rel),in.rel),surfaceId()));
+  let tag=round(in.coloring.w);
+  let blade=bladeSurface(in.uv,min(7.,tag),in.rel);
+  if(in.flatness>threshold(in.position.xy)||trimFrond(in.uv,tag)){discard;}
+  var pigment=blade;
+  if(tag>=8.){
+    pigment=vec3f(.71+.29*sin(in.uv.x*3.14159));
+    if(tag==9.||tag==10.){pigment=venation(in.uv,(in.coloring.w-tag)*3.125);}
+    if(tag==11.){pigment=vec3f(.912+.187*noise(in.uv*18.));}
+  }
+  return Out(vec4f(aerial(in.coloring.xyz*pigment*transmitted(in.rel),in.rel),surfaceId()));
 }
 `

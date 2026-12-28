@@ -1,12 +1,13 @@
 import { bladesIn, clumpTemplate, grassyIslands, perClump } from './tillers'
+import { spray, type Node } from './spray'
 import { sequence } from './planting'
 
 // Bake the silhouettes once. Each cell contains one clump, never the field.
 // The shader bends the top independently and derives moisture and exposure at the root.
-export function herbarium(seed: number) {
+export function herbarium(seed: number, c = document.createElement('canvas')) {
   const patterns = new Float32Array(clumpTemplate * 12)
   const size = 512
-  const c = document.createElement('canvas')
+  let brush: ReturnType<typeof spray> | undefined
   c.width = c.height = 4 * size
   const ctx = c.getContext('2d')!
   const random = sequence(seed)
@@ -30,11 +31,14 @@ export function herbarium(seed: number) {
     width: number,
     tint: Ink,
     shine: number,
+    depth?: number,
+    pinna = false,
   ) {
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(a)
     const bend = vary(length * 0.2)
+    if (depth !== undefined) brush!.leaf(x, y, depth, a, length, width, bend, tint, shine, pinna)
     for (const dir of [-1, 1]) {
       ctx.beginPath()
       ctx.moveTo(0, 0)
@@ -57,6 +61,9 @@ export function herbarium(seed: number) {
     const color = woody ? [106, 113, 35] : [96, 116, 42]
     const bend = vary(38)
     const stem = woody ? [128, 85, 43] : [159, 142, 62]
+    const rootDepth = brush!.depth(183),
+      lean = brush!.depth(156)
+    const path: Node[] = [[x, y, rootDepth, woody ? 5 : 2.86, 0.42]]
     let xx = x,
       yy = y
     for (let j = 1; j <= 13; j++) {
@@ -64,6 +71,8 @@ export function herbarium(seed: number) {
       const px = x + t * dx + bend * t * t,
         py = y - t * height
       stroke(xx, yy, px, py, (woody ? 3.8 : 2.2) * (1.3 - t), rgb(stem, 0.42 + t * 0.62))
+      const z = rootDepth + t * lean
+      path.push([px, py, z, (woody ? 3.8 : 2.2) * (1.3 - t), 0.42 + t * 0.62])
       xx = px
       yy = py
       const dir = j % 2 ? 1 : -1
@@ -72,7 +81,11 @@ export function herbarium(seed: number) {
         const wid = dir * (25 + random() * 50)
         const len = height * 0.23
         stroke(px, py, px + wid, py - len, 1.45, rgb(stem))
+        const reach = brush!.depth(105)
+        const offshoot: Node[] = [[px, py, z, 1.77, 0.72]]
         for (let k = 1; k <= 7; k++) {
+          const zz = z + (reach * k) / 7
+          offshoot.push([px + (wid * k) / 7, py - (len * k) / 7, zz, 1.77 - 0.13 * k, 0.72 + 0.033 * k])
           leaf(
             px + (wid * k) / 7,
             py - (len * k) / 7,
@@ -81,8 +94,10 @@ export function herbarium(seed: number) {
             6 + random() * 7,
             color,
             (0.36 + t * 0.74) * (0.51 + random() * 0.92),
+            zz,
           )
         }
+        brush!.spine(offshoot, stem, false)
       }
       leaf(
         px,
@@ -92,16 +107,21 @@ export function herbarium(seed: number) {
         woody ? 11 : 15,
         color,
         (0.3 + t * 0.71) * (0.4 + random() * 1.1),
+        z,
       )
     }
+    brush!.spine(path, stem)
     if (!woody)
       for (let i = 0; i < 18; i++) {
         const cx = xx + vary(20),
           cy = yy - 13 + vary(8)
         stroke(xx, yy, cx, cy, 0.88, '#969033')
-        ctx.fillStyle = rgb([239, 190, 61], 0.76 + random() * 0.36)
+        const shine = 0.76 + random() * 0.36
+        const size = 2 + random() * 2
+        brush!.floret(path.at(-1)!, cx, cy, size, shine)
+        ctx.fillStyle = rgb([239, 190, 61], shine)
         ctx.beginPath()
-        ctx.ellipse(cx, cy, 2 + random() * 2, 2, 0, 0, 6.29)
+        ctx.ellipse(cx, cy, size, 2, 0, 0, 6.29)
         ctx.fill()
       }
   }
@@ -117,18 +137,21 @@ export function herbarium(seed: number) {
         [x + dx * t, 508 - h * t * (1.6 - 0.69 * t) - 28 * t * Math.cos(angle)] as const
       const shade = 0.52 + random() * 0.62
       const dir = dx < 0 ? -1 : 1
+      const path: Node[] = [[x, 508, 0, 3.2, 0.4 * shade]]
       for (let i = 1; i <= 23; i++) {
         const t = i / 23
         const [a, b] = point(t),
           [u, v] = point((i - 1) / 23)
         stroke(a, b, u, v, 3.2 - 2.4 * t, rgb([156, 155, 74], shade * (0.4 + 0.68 * t)))
+        const z = t * r * Math.cos(angle)
+        path.push([a, b, z, 3.2 - 2.4 * t, shade * (0.4 + 0.68 * t)])
         if (i < 5) continue
         const slope = Math.atan2(a - u, v - b)
         const len = (15 + random() * 8 + 43 * Math.sin((t - 0.16) * 3.74)) * (1 - 0.32 * t)
         for (const side of [-1, 1]) {
           const phi = slope + side * (0.83 + vary(0.13)) + dir * 0.06
           const light = (0.47 + 0.74 * t) * (0.89 + side * 0.13) * shade
-          leaf(a, b, phi, len, 5 + random() * 4, color, light)
+          leaf(a, b, phi, len, 5 + random() * 4, color, light, z, true)
           for (let n = 1; n < 7; n++) {
             const d = n / 7
             const xx = a + Math.sin(phi) * len * d,
@@ -146,9 +169,11 @@ export function herbarium(seed: number) {
           }
         }
       }
+      brush!.spine(path, [156, 155, 74])
     }
   }
   for (let id = 0; id < 16; id++) {
+    brush = id >= grassyIslands ? spray(patterns, id, size, seed) : undefined
     ctx.save()
     ctx.translate(size * (id % 4), size * Math.floor(id / 4))
     ctx.beginPath()
@@ -173,7 +198,7 @@ export function herbarium(seed: number) {
       const pale = ripe ? [180, 151, 89] : wide ? [132, 145, 55] : [115, 124, 62]
       const v = (0.38 + random() * 0.84) * (0.75 + Math.min(1, h / 410) * 0.33)
       const w = head ? 2.14 + random() * 0.97 : (wide ? 5 : 1.5) + random() * (wide ? 8 : 4)
-      if (id < grassyIslands) {
+      {
         const tile = ripe ? 5 + ((i + id) % 3) : (3 * i + id) % 5
         patterns.set(
           [
@@ -210,7 +235,7 @@ export function herbarium(seed: number) {
         ctx.translate(tipX, tipY)
         ctx.rotate(theta)
         const length = 12 + random() * 33
-        if (id < grassyIslands) patterns[12 * (id * perClump + i) + 11] = length / size
+        patterns[12 * (id * perClump + i) + 11] = length / size
         const tint = ripe ? [231, 186, 113] : [182, 164, 91]
         stroke(0, 3, 0, -length, 1.08, rgb(tint, v))
         for (let k = 0; k < 16; k++) {
@@ -240,8 +265,10 @@ export function herbarium(seed: number) {
           9 + random() * 19,
           j % 3 ? [154, 103, 47] : [106, 91, 37],
           0.32 + random() * 0.84,
+          brush!.depth(273),
         )
       }
+    brush?.finish()
     ctx.restore()
   }
   return { canvas: c, patterns }

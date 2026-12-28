@@ -228,6 +228,7 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   const tuft = b.id === 'tufts'
   const colony =
     (tuft ? cutting(true) + clumpBlend : sprite) +
+    (loose && !shadow ? lamina : '') +
     aggregate +
     (loose && !shadow ? bladeMaterial : '') +
     roots(b, loose) +
@@ -265,7 +266,7 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   let warm=mix(vec3f(.77,.84,.79),vec3f(1.09,1.01,.93),dry);
   let baseTint=warm*ambient*select(vec3f(1.),vec3f(.853,.786,.794)*(.64+.34*data.y+.34*variation),sapling)*select(lit,.67+.51*lit,fern)*(.74+.55*fract(variation*11.))*(.76+.44*f);
   let exposure=mix(baseTint,mix(vec3f(.92,.99,.93),vec3f(1.09,1.05,1.),data.z)*(.69+.43*data.y),smoothstep(38.,213.,dist));
-  return Cutting(project(rel),uv,vec4f(exposure,.365-.153*smoothstep(5.,28.,dist)+.12*smoothstep(68.,270.,dist)),rel${tuft ? ',flatCover(kind,dist)' : ''});
+  return Cutting(project(rel),uv,vec4f(exposure,.365-.153*smoothstep(5.,28.,dist)+.12*smoothstep(68.,270.,dist)),rel${tuft ? ',flatCover(kind,dist,root,h)' : ''});
 }
 ` +
     cutout(tuft).replace(

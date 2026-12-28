@@ -79,7 +79,7 @@ export function cast(
           : kind === 'leafage'
             ? 'if(textureSample(twigs,tiled,in.uv).a<.4||in.blend<=threshold(in.position.xy)){discard;}'
             : kind === 'tillers'
-              ? 'if(in.flatness>threshold(in.position.xy)){discard;}'
+              ? 'if(in.flatness>threshold(in.position.xy)||trimFrond(in.uv,in.coloring.w)){discard;}'
               : kind === 'tufts'
                 ? 'if(textureSample(foliage,linearAtlas,in.uv).a<.36||in.flatness<=threshold(in.position.xy)){discard;}'
                 : kind === 'mulch'
