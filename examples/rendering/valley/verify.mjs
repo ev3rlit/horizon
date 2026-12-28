@@ -14,6 +14,7 @@ const { outputFiles } = await build({
  import {routeAt} from './examples/rendering/valley/input'
  import {openValley,camera} from './examples/rendering/valley/frame'
  import {comparison} from './examples/rendering/valley/comparison'
+ import {farSpace} from '@everlight/rendering/host'
  import {createWebGPUDevice} from '@everlight/rendering/webgpu'
  import {createWebGL2Device} from '@everlight/rendering/webgl2'
  globalThis.check=async (api,size,route,step)=>{
@@ -52,7 +53,21 @@ const { outputFiles } = await build({
        metrics:Object.fromEntries(Object.entries(report.metrics).filter(([k])=>k.startsWith('render.far')))}
     }finally{run.dispose();device.dispose()}
   }
-  const scene=await openValley(device,size,undefined,undefined,true)
+  // Same world and projected sizes. Ledge 2 uses tiny local triangles to
+  // expose absolute-area tolerances in both GPU ray intersection stages.
+  function fixture(){
+    const input=comparison(camera,'standard',0,true)
+    let tiny
+    const unit=2**-17
+    return {...input,payload(draw,ctx,lookup){
+      const rows=input.payload(draw,ctx,lookup)
+      if(draw.form!=='voxel')return rows
+      const mesh=rows[0].asset.mesh
+      tiny??=farSpace.bakeBrick({...mesh,positions:mesh.positions.map(x=>x*unit)})
+      return rows.map(row=>({...row,asset:tiny,scale:row.scale/unit}))
+    }}
+  }
+  const scene=await openValley(device,size,fixture(),undefined,true)
   try {
     await scene.frame(0)
     await scene.frame(1/60)
@@ -80,7 +95,7 @@ const { outputFiles } = await build({
     }
     let difference
     if(api==='webgpu'){
-      const input=comparison(camera,'standard',0,true)
+      const input=fixture()
       const execution={resolution:'native',trace:'counters',mode:'forced',
          force:{work:JSON.stringify(['far.frame','compact','far.surface','gbuffer.albedo']),route:'hardware'}}
       const other=await openValley(device,size,{...input,execution},camera,true)
@@ -107,7 +122,7 @@ const { outputFiles } = await build({
         difference={owners,depths,worst,mismatch}
       }finally{other.dispose()}
     }
-    return {api,size,actual:report.renderSize,owned,background,unknown,invalid,unique:ids.size,seen,difference,metrics:Object.fromEntries(Object.entries(report.metrics).filter(([k])=>k.startsWith('render.far')))}
+    return {api,size,actual:report.renderSize,owned,background,unknown,invalid,unique:ids.size,seen,difference,voxelLocalScale:2**-17,metrics:Object.fromEntries(Object.entries(report.metrics).filter(([k])=>k.startsWith('render.far')))}
   } finally{scene.dispose();device.dispose()}
  }`,
   },
@@ -168,6 +183,7 @@ try {
           continue
         }
         assert.equal(result.invalid, 0)
+        assert.equal(result.metrics['render.far.rayFallbacks'], 0)
         if (api === 'webgpu') {
           assert.equal(result.metrics['render.far.brickTiles'], 96)
           assert.deepEqual(result.difference, { owners: 0, depths: 0, worst: 0, mismatch: {} })

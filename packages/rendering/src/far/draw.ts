@@ -108,7 +108,7 @@ export function packFarAsset(asset: FarAsset): Packed {
   packed.set(asset, result)
   return result
 }
-type Entry = { draw: Draw; instance: FarInstance }
+type Entry = { draw: Draw; instance: FarInstance; branch: number }
 type Batch = { asset: Packed; items: Entry[] }
 function token(s: string) {
   let h = 2166136261
@@ -176,7 +176,9 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
         }
       }
       const list = table.get(asset) ?? []
-      list.push({ draw: selected, instance })
+      // Look up the decision with the original frontier object even when the
+      // raster representation had to change at the near plane.
+      list.push({ draw: selected, instance, branch: cutting.codes.get(draw) ?? 0 })
       table.set(asset, list)
       total++
     }
@@ -217,7 +219,7 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
     groups.set([start, items.length, asset.vertices, offset], b * 4)
     args.set([asset.vertices, items.length, 0, 0], b * 4)
     if (asset !== batches[b + 1]?.asset) offset += asset.words.length / 4
-    for (const { draw, instance: i } of items) {
+    for (const { draw, instance: i, branch } of items) {
       const k = draw.form === 'ring' ? 'ring:' + draw.owner : 'group:' + draw.owner
       const p = policies.get(k) ?? bind(draw)
       policies.set(k, p)
@@ -286,7 +288,7 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
         ],
         a + 16,
       )
-      if (links) links[start] = cutting.codes.get(draw) ?? 0
+      if (links) links[start] = branch
       if (tiled) {
         jobs.push(b * 256 + start - first)
         bits[a + 19] |= jobs.length << 8

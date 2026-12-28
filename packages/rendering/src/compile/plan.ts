@@ -53,8 +53,9 @@ import {
   missingNeeds,
 } from './validate'
 
-import {linkFar,hasFar} from '../far/link'
-import {validateFramePlan} from '../features/frame/check'
+import { linkFar, hasFar } from '../far/link'
+import { validateFramePlan } from '../features/frame/check'
+
 const plans = new Map<string, Plan>()
 const keys = new WeakMap<Capabilities, string>()
 const cacheSize = 32
@@ -68,7 +69,7 @@ export function compilePlan(
 ): Plan {
   const checked = parseDocument(document)
   const distant = hasFar(checked)
-  if(distant) execution ??= {resolution:'native',mode:'auto',trace:'counters'}
+  if (distant) execution ??= { resolution: 'native', mode: 'auto', trace: 'counters' }
   let device = keys.get(capabilities)
   if (device === undefined) {
     const parsed = capabilitiesSchema.safeParse(capabilities)
@@ -96,7 +97,7 @@ export function compilePlan(
     execution && structuredClone(execution),
   )
   if (distant) {
-    plan = freeze({...plan,far:linkFar(plan)})
+    plan = freeze({ ...plan, far: linkFar(plan) })
     validateFramePlan(plan)
   }
   plans.set(key, plan)

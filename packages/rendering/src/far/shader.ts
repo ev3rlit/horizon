@@ -11,7 +11,7 @@ fn far_facet(addr:u32,o:vec3f,d:vec3f)->FarHit {
     let f=far_word(addr+4u).xyz-a;
     let h=cross(d,f);
     let det=dot(e,h);
-    if(abs(det)<0.00000001){return far_miss();}
+    if(det==0.0){return far_miss();}
     let rel=o-a;
     let q=cross(rel,e);
     let uv=vec2f(dot(rel,h),dot(d,q))/det;
@@ -46,7 +46,7 @@ fn far_cube(base:u32,o:vec3f,d:vec3f)->u32 {
     let f=far_word(addr+4u).xyz-a;
     let h=cross(d,f);
     let det=dot(e,h);
-    if(abs(det)<0.00000001){continue;}
+    if(det==0.0){continue;}
     let rel=o-a;
     let q=cross(rel,e);
     let uv=vec2f(dot(rel,h),dot(d,q))/det;
