@@ -52,7 +52,19 @@ function at(source: WorldSource, node: string, path: Path) {
   const address = pathOf(source.recipe, node, [...path])
   let value: any = source.recipe
   let target: string | undefined
-  for (const key of address) {
+  for (const [index, key] of address.entries()) {
+    // The only optional argument in world@1 is a zero lateral offset. Its
+    // original anchor is the insertion point, never a made-up source span.
+    if (
+      key === 'offsetM' &&
+      index === address.length - 1 &&
+      path.length === 3 &&
+      path[0] === 'anchors' &&
+      typeof path[1] === 'number' &&
+      target &&
+      !Object.hasOwn(value, key)
+    )
+      return { value: 0, address, target, insertAt: address.slice(0, -1) }
     if (
       !value ||
       typeof value !== 'object' ||
@@ -83,6 +95,18 @@ function patch(source: WorldSource, changes: readonly Change[]) {
       )
         reject('conflict', current.address, { node }, 'runtime')
       paths.push(current.address)
+      if (current.insertAt) {
+        const { start } = take(source.span(current.insertAt))
+        const flow = text[start.offset] === '{'
+        const pos = start.offset + Number(flow)
+        const line = text.includes('\r\n') ? '\r\n' : '\n'
+        const suffix = flow ? ', ' : line + ' '.repeat(start.column - 1)
+        return {
+          start: pos,
+          end: pos,
+          text: value === 0 ? '' : '"offsetM": ' + canonical(value) + suffix,
+        }
+      }
       const { start, end } = take(source.span(current.address))
       return { start: start.offset, end: end.offset, text: canonical(value) }
     })
@@ -157,6 +181,10 @@ function open(plan: ProceduralPlan, ports: AuthorPorts) {
         if (input.basePublication !== publication || !match(input.scope, scope)) stale()
         if (!['preview', 'detail'].includes(input.kind) || (input.kind === 'preview' && !input.drag))
           reject('schema', ['kind'])
+        // A newer, correctly addressed intent supersedes older pending work
+        // even if its values fail validation. A late message cannot cancel it.
+        if (!Number.isSafeInteger(input.request) || input.request <= serial) stale()
+        cancel()
         return prepare(patch(active.source, input.changes), 'edit', input.kind, input.request)
       },
       'runtime',

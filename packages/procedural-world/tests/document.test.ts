@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { stringify } from 'yaml'
 import { ok, err, issue, type Result } from 'everlight-engine/result'
 import {
   openRecipe,
+  openWorldDocument,
   readWorldRecipe,
   compileProceduralWorld,
   limits,
@@ -270,5 +272,65 @@ test('a root containing the package name is not a delivery, and a frame cannot g
   value(doc.confirm(frame))
   error(doc.confirm({ ...frame, seq: 2, tick: 6 }), 'pw.stale')
   error(doc.confirm({ ...frame, seq: NaN }), 'pw.stale')
+  doc.dispose()
+})
+test('YAML and JSON edits preserve comments, implicit offsets and nested delivery paths', () => {
+  const yaml = ('# route\n' + stringify(JSON.parse(worldText)) + '# end\n').replaceAll('\n', '\r\n')
+  for (const [ext, text] of [
+    ['json', worldText],
+    ['yaml', yaml],
+  ]) {
+    const entry = 'routes/demo.world.' + ext
+    const source = value(
+      readWorldRecipe({
+        entry,
+        files: [
+          { path: entry, text },
+          { path: 'routes/talus.model.json', text: modelText },
+        ],
+      }),
+    )
+    const doc = value(openWorldDocument(value(compileProceduralWorld(source))))
+    const address = ['anchors', 6, 'offsetM']
+    value(doc.change('main', address, 0))
+    assert.equal(doc.publication, 1)
+    value(doc.change('main', address, 2))
+    value(doc.change('main', path, 12))
+    const edit = doc.text()
+    if (ext === 'yaml') {
+      assert.ok(edit.startsWith('# route\r\n') && edit.endsWith('# end\r\n'))
+      assert.doesNotMatch(edit, /(?<!\r)\n/)
+    }
+    const reopened = value(openRecipe(JSON.stringify(value(doc.pack()))))
+    assert.equal(reopened.text(), edit)
+    assert.equal(reopened.recipe.nodes[2].args.anchors[6].offsetM, 2)
+    assert.equal(reopened.recipe.nodes[2].args.anchors[5].offsetM, 12)
+    value(doc.undo())
+    value(doc.undo())
+    assert.equal(doc.text(), text)
+    doc.dispose()
+    reopened.dispose()
+  }
+})
+test('a failed newer edit discards old work exactly once without erasing undo', async () => {
+  const released: number[] = []
+  const doc = open({ discard: (c) => released.push(c.request) })
+  value(doc.change('main', path, 1))
+  const pending = value(doc.stage('main', path, 3))
+  const edit: Edit = {
+    scope: doc.scope,
+    request: pending.request,
+    basePublication: doc.publication,
+    kind: 'detail',
+    changes: [{ node: 'main', path, before: 1, value: 1e50, targetId: 'bend-01' }],
+  }
+  error(await doc.edit(edit), 'pw.stale')
+  assert.deepEqual(released, [])
+  error(await doc.edit({ ...edit, request: pending.request + 1 }), 'pw.space')
+  assert.deepEqual(released, [pending.request])
+  error(doc.publish(pending), 'pw.stale')
+  assert.equal(doc.publication, 2)
+  value(doc.undo())
+  assert.equal(doc.text(), worldText)
   doc.dispose()
 })
