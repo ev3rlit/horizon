@@ -1,0 +1,63 @@
+{
+  "api": "webgpu",
+  "height": 1080,
+  "chrome": "159.0.8154.113",
+  "errors": [],
+  "initial": {
+    "api": "webgpu",
+    "h": "1080",
+    "view": "1",
+    "time": "0.0834000000000001",
+    "paused": "0",
+    "wind": "1",
+    "profile": "0",
+    "heightScale": "1",
+    "frame": "4",
+    "fps": "0",
+    "p95": "0",
+    "cpu": "0",
+    "gpu": "",
+    "gpuSamples": "0",
+    "draws": "7",
+    "triangles": "4477822",
+    "instances": "58594",
+    "rocks": "497155",
+    "plumes": "1643012",
+    "x": "-0.87",
+    "y": "28.4904375",
+    "z": "13.42",
+    "yaw": "0.045",
+    "pitch": "-0.109",
+    "auto": "false",
+    "ready": "1",
+    "demo": "D22",
+    "frames": "4",
+    "eye": "-0.87,28.4904375,13.42",
+    "size": "1920x1080"
+  },
+  "hardware": {
+    "size": [1920, 1080],
+    "renderer": "apple metal-3 ",
+    "fallback": false
+  },
+  "reduced": {
+    "changed": 699207,
+    "fraction": 0.3371947337962963,
+    "mae": 14.909169720936214
+  },
+  "restored": {
+    "changed": 0,
+    "fraction": 0,
+    "mae": 0
+  },
+  "raised": {
+    "changed": 1747667,
+    "fraction": 0.8428178047839506,
+    "mae": 37.491910686728396
+  },
+  "closeRestored": {
+    "changed": 0,
+    "fraction": 0,
+    "mae": 0
+  }
+}
