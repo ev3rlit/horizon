@@ -11,6 +11,16 @@
   font-size: 12px;
   user-select: text;
 }
+.fullscreen .tool .bound-panel > * {
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+@container (min-width: 246px) {
+  .bound-panel .author-field select {
+    width: calc(50% - 4px);
+  }
+}
 .bound-panel .bound-block,
 .bound-panel .bound-line {
   min-width: 0;
@@ -27,6 +37,10 @@
 .bound-line > * {
   flex: 1 1 52px;
   min-width: 0;
+}
+/* Keep a trailing unit beside its number instead of reserving a whole column for it. */
+.bound-line > [data-numeric] + span:last-child:not([data-numeric]) {
+  flex: 0 1 auto;
 }
 .bound-panel span {
   min-width: 0;
