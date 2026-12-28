@@ -1,5 +1,7 @@
 # Procedural Modeling v5 공통 계약 · 원본, 함수, 조립과 전달
 
+[03 구현 범위와 추가 함수 문법](execution-v5.ko.md#함수-표현-범위) · [원본 폴더](../../../examples/procedural-modeling/pickup/talus) · [실제 전달본](../../../examples/procedural-modeling/pickup/talus.model.json)
+
 2026-12-28 · 02 Max 확정 · [01의 선택지](proposal-v5.ko.md) · [완전한 두 파일 예](verification/v5/axles/project.yaml) · [단일 전달본](verification/v5/axles.model.json) · [기대값](verification/v5/expected.json)
 
 **한 부품의 동작을 고쳐 원본 폴더에서 열어도, 한 파일로 묶어 다른 컴퓨터에서 열어도 같은 조립이 나와야 한다.** 이 문서는 에디터·독립 앱·CLI가 지켜야 할 v5 규격이다. `v5`는 피처의 판이다. 아래 문서 태그와 새 진입점은 03의 구현 대상이다.

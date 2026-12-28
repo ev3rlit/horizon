@@ -8,7 +8,7 @@
 
 > 03 Ultra로 Procedural Modeling v5의 [공통 계약](contract-v5.ko.md), 이 아키텍처와 [인수 시험](acceptance-v5.ko.md)에 따라 P0부터 P4까지 한 번에 구현하고 통합해주세요. 기준 자료를 먼저 보존하고 현행 Operation·Collection·Execution·모델 문서·공용 CPU 분할을 재사용해주세요. 독립 앱과 에디터에서 같은 전달본을 수정·저장하고 예제 코드 없는 프로세스에서도 재생해주세요. 각 구간의 시험을 거쳐 다음 구간으로 이어 가고 작업 단위마다 커밋해주세요. 실기는 장치 사용 지침을 지키고 실제 무광 비교 화면을 공유해주세요. 미실행·실패와 재개 조건을 기록하고 04의 반복 최적화는 분리해주세요.
 
-**현재 상태** · 01 관찰과 02 설계·검산까지 완료했다. 아래 진입점과 동작은 03 구현 기준이다. 지금 제품의 `talus@1`은 바닥 하나만 출력하고 [나머지 섹션](../../../examples/procedural-modeling/pickup/truck.ts)은 예제에 있다.
+**현재 상태** · [03 통합 구현과 실기 결과](execution-v5.ko.md)에 구현 경계와 재현 방법을 기록했다. 아래는 02에서 결정한 설계다. 기존 바닥과 나머지 25개 그룹은 [TALUS 프로젝트](../../../examples/procedural-modeling/pickup/talus/project.yaml)로 옮겼다.
 
 ## 1. 네 가지 결정
 

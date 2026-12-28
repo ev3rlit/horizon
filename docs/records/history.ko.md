@@ -197,6 +197,8 @@
 
 **픽업트럭 선언형 파일의 통합 설계(2026-12-28).** 사용자는 `main`에서 기존 엔진을 최대한 활용하는 Procedural Modeling v5의 02 Max 설계를 요청했다. [공통 계약](../features/procedural-modeling/contract-v5.ko.md)은 기존 원본 형식을 유지하고 프로젝트·부품 모듈·단일 전달본을 구분한다. [아키텍처](../features/procedural-modeling/architecture-v5.ko.md)는 함수와 반복을 기존 Operation으로 컴파일하고 공용 CPU 분할기와 Execution을 사용한다. 문서·조립·캐시는 함께 확정하고 화면 확인과 파일 저장은 따로 추적한다. [인수 시험](../features/procedural-modeling/acceptance-v5.ko.md)에서 차량 예제 코드 없이 형상 함수를 편집해 다시 여는 것을 요구한다. 제품 구현과 실기는 03 이후의 검증 대상이다.
 
+**픽업트럭 선언형 파일 03 통합 구현(2026-12-28).** 사용자는 새 워크트리에서 P0부터 P4까지 기존 엔진을 활용해 구현하고 작업 단위별 커밋과 실제 화면 공유를 요청했다. [구현 기록](../features/procedural-modeling/execution-v5.ko.md)에 TALUS 26개 그룹의 원본, Operation·Collection과 곡면 함수의 연결 범위, Execution 편집, 에디터·예제 앱·CLI 간 전달과 실기 결과를 남겼다. 폴더 전체의 조건부 교체를 지원하지 않는 호스트는 단일 파일로 내보낸다. 04 성능 비교와 05 교차 검증은 별도 단계다.
+
 ## 인터페이스와 의도
 
 **계획과 관측의 경계(2026-12-27).** [P4·P5 통합 구현](../features/interface-intent/integrated-03.ko.md#통합-결정)에서 예측과 원본 적용을 분리했다. 같은 시각과 대기열 길이에도 입력이 달라질 수 있어 실행 직전에 앞선 입력과 승인 범위를 대조한다. 위젯에는 현재 허용한 값만 넘기고 배치에는 권한과 관측값을 저장하지 않는다. 관전 전환이 정산 도중이면 이전 응답을 차단하고 확정한 지출을 보존한 채 회수를 마친다.
