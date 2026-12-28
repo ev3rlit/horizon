@@ -2,9 +2,36 @@
   "profiles": {
     "wgsl-compute": {"backend":"recording","language":"wgsl","compute":true,"size":[640,360],"capabilities":"recordingCapabilities"},
     "glsl-raster": {"backend":"recording","language":"glsl","compute":false,"size":[640,360],"capabilities":"drawingCapabilities"},
+    "wgsl-4k": {"backend":"recording","language":"wgsl","compute":true,"size":[3840,2160],"capabilities":"recordingCapabilities"},
+    "glsl-4k": {"backend":"recording","language":"glsl","compute":false,"size":[3840,2160],"capabilities":"drawingCapabilities"},
     "cpu-20hz": {"backend":"cpu","hz":20}
   },
   "cases": [
+    {
+      "example":"vast-wilderness","entry":"examples/rendering/meadow/wilderness.ts","adapter":"examples/rendering/meadow/checks.ts",
+      "project":"examples/rendering/tsconfig.json","config":["examples/rendering/meadow/skeleton.bin"],
+      "profiles":["wgsl-4k"],
+      "checks":[
+        ["default","recording","two-frames",{"view":1,"reach":2,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]],
+        ["base","recording","two-frames",{"view":1,"reach":1,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]],
+        ["ground","recording","two-frames",{"view":2,"reach":2,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]],
+        ["hills","recording","two-frames",{"view":4,"reach":2,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]],
+        ["aerial","recording","two-frames",{"view":5,"reach":2,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]],
+        ["flight","recording","two-frames",{"view":6,"reach":2,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]],
+        ["wildflowers","recording","two-frames",{"view":7,"reach":2,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]],
+        ["edge","recording","two-frames",{"view":8,"reach":2,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]],
+        ["leaves","recording","two-frames",{"view":9,"reach":2,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]]
+      ]
+    },
+    {
+      "example":"vast-wilderness","entry":"examples/rendering/meadow/wilderness.ts","adapter":"examples/rendering/meadow/checks.ts",
+      "project":"examples/rendering/tsconfig.json","config":["examples/rendering/meadow/skeleton.bin"],
+      "profiles":["wgsl-4k","glsl-4k"],
+      "checks":[
+        ["forest","recording","two-frames",{"view":3,"reach":2,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]],
+        ["extreme","recording","two-frames",{"view":1,"reach":8,"seed":15807,"wind":1,"sunlight":true,"preload":false,"times":[0,0.016666666666666666]},["submitted",2,101023]]
+      ]
+    },
     {
       "example":"passage","entry":"examples/passage/scene.ts","adapter":"examples/passage/checks.ts",
       "project":"examples/passage/tsconfig.json",

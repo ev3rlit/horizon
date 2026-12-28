@@ -60,9 +60,10 @@ test('I3: module and API pages use the same order and evidence in text and JSON'
     'rendering/terrain/valley',
     calm,
     shore,
+    'vast-wilderness',
   ])
-  assert.equal(list.total, 6)
-  assert.equal((await query(['get', 'examples'])).total, 8)
+  assert.equal(list.total, 7)
+  assert.equal((await query(['get', 'examples'])).total, 9)
   const page = (offset: number) =>
     query(['find', 'example', '--api', water, '--limit', '1', '--offset', String(offset)], true)
   const first = await page(0),
@@ -101,10 +102,15 @@ test('I3: omitted optional inputs remain distinct from call sites and variant-sp
       ),
     )
   const ground = item.calls.find((call: { api: string }) => call.api === terrain)
-  assert.equal(ground.at.line, 89)
+  function callAt(at: { file: string; line: number; column: number }, file: string, name: string) {
+    assert.equal(at.file, file)
+    const line = readFileSync(root + file, 'utf8').split('\n')[at.line - 1]
+    assert.ok(line?.slice(at.column - 1).startsWith(name + '('), JSON.stringify(at))
+  }
+  callAt(ground.at, 'examples/rendering/water/stage.ts', 'terrain')
   assert.equal(ground.state, 'excluded')
   assert.equal(ground.through[0].id, helper)
-  assert.equal(ground.through[0].at.line, 12)
+  callAt(ground.through[0].at, 'examples/rendering/water/calm.scene.ts', 'waterScene')
   assert.ok(
     ground.guards.some(
       (guard: { expression: string; branch: string }) =>

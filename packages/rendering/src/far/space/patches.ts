@@ -1,9 +1,13 @@
 import { fail } from '../../ir/fault'
 export type DirtyRange = Readonly<{ start: number; end: number }>
-/** Exclusive end. Units are individual 32 bit scalars, *not* vec4 entries.
- * Default ranges contain only changed bit patterns. Optional padding reduces
- * calls where the cost of a write outweighs copying a short unchanged gap.
- * An absent prior generation must be fully uploaded by the caller. */
+/**
+ * Scan CPU snapshots bitwise for dirty ranges to upload to a GPU buffer.
+ * Each [start, end) counts 32-bit words, so use `writeBuffer(id, 4 * start, next.subarray(start, end))`.
+ * @param previous - Keep the last uploaded snapshot immutable. The same array returns no changes.
+ * @param next - A length change selects all of next. Upload in full on first use or generation change.
+ * @param mergeGap - Bridge up to this many unchanged words to save calls (nonnegative safe integer).
+ * @param alignment - Round ranges outward in words, capped at next.length (positive safe integer).
+ */
 export function changedWords(
   previous: Float32Array,
   next: Float32Array,

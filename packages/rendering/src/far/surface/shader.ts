@@ -1,7 +1,12 @@
 import { module } from '../../ir/build'
 
-/** Standalone helpers for external material compilers. The engine consumes the WGSL module below
- * and links it through the standard WGSL and GLSL printers. No implicit texture or clock. */
+/**
+ * Generate WGSL or GLSL source for sampling, alpha coverage, roughness and glint helpers.
+ * For stable instance placement, pass `far_white` the same seed and integer cells as CPU `white`,
+ * keeping cell coordinates exactly representable as shader floats.
+ * @param language - Match the custom shader's language. Engine modules can link `farSurfaceModule` instead.
+ * @returns Standalone functions without an entry point, texture bindings or implicit clock.
+ */
 export function farSurfaceShader(language: 'wgsl' | 'glsl'): string {
   const wgsl = language === 'wgsl'
   const fn = (name: string, params: Record<string, string>, result: string, body: string) => {

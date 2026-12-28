@@ -18,7 +18,7 @@ import {
   buffer,
   sampler,
 } from '@everlight/rendering'
-import type { HostModule, RenderWorld } from '@everlight/rendering/host'
+import type { HostContext, HostModule, RenderWorld } from '@everlight/rendering/host'
 import { extent as size, type Land } from './land'
 import { common, sky, composeSky, develop, occluder, hills, landFunctions } from './air'
 import { tissueSide, tissueLevels } from './tissue'
@@ -81,7 +81,7 @@ export type Weather = {
   facing: number[]
   heights: number[]
 }
-export function habitat(assets: Assets, state: Weather): HostModule {
+export function habitat(state: Weather, preload: (ctx: HostContext) => void): HostModule {
   return {
     id: 'wilderness',
     inputs: {
@@ -93,21 +93,22 @@ export function habitat(assets: Assets, state: Weather): HostModule {
       'meadow.eye': () => state.eye,
       'meadow.facing': () => state.facing,
     },
-    operations: {
-      'meadow.preload'(ctx) {
-        for (const [id, data] of Object.entries(topology)) ctx.writeBuffer(id, 0, data)
-        ctx.writeBuffer('patterns', 0, assets.patterns)
-        ctx.writeBuffer('skeleton', 0, assets.skeleton)
-        ctx.writeBuffer('stems', 0, assets.stems)
-        ctx.writeTexture('surveyMap', { x: 0, y: 0, width: size, height: size }, assets.land.data)
-        for (const atlas of Object.keys(atlasSizes) as (keyof typeof atlasSizes)[]) {
-          assets[atlas].forEach((data, mip) => {
-            const side = atlasSizes[atlas] >> mip
-            ctx.writeTexture(atlas, { x: 0, y: 0, width: side, height: side, mip }, data)
-          })
-        }
-      },
-    },
+    operations: { 'meadow.preload': preload },
+  }
+}
+export function preload(assets: Assets) {
+  return (ctx: HostContext) => {
+    for (const [id, data] of Object.entries(topology)) ctx.writeBuffer(id, 0, data)
+    ctx.writeBuffer('patterns', 0, assets.patterns)
+    ctx.writeBuffer('skeleton', 0, assets.skeleton)
+    ctx.writeBuffer('stems', 0, assets.stems)
+    ctx.writeTexture('surveyMap', { x: 0, y: 0, width: size, height: size }, assets.land.data)
+    for (const atlas of Object.keys(atlasSizes) as (keyof typeof atlasSizes)[]) {
+      assets[atlas].forEach((data, mip) => {
+        const side = atlasSizes[atlas] >> mip
+        ctx.writeTexture(atlas, { x: 0, y: 0, width: side, height: side, mip }, data)
+      })
+    }
   }
 }
 function patchDraw(b: RibbonBand, shadow = false) {

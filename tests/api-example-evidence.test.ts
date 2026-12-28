@@ -4,7 +4,8 @@ import { evidence } from './fixtures/api-evidence.js'
 
 test('E1: observed plans, two submissions and expected rejections survive the real CLI', async (t) => {
   const { query, checks } = evidence(t)
-  const wanted = checks.filter((c) => c.scope !== 'gameplay')
+  const scenes = ['passage', 'rendering/water/calm', 'rendering/water/shore']
+  const wanted = checks.filter((c) => scenes.includes(c.example))
   assert.equal(wanted.length, 18)
   const names = [...new Set(wanted.map((c) => c.example + '@' + c.variant))]
   const { items, index } = await query('describe', 'example', names.join(','))

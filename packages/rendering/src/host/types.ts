@@ -32,17 +32,27 @@ export interface HostContext {
   /** Private to one module and one view (or one world), and survives between frames. A lost
    * device takes it along, because it may describe what was on the GPU. */
   state<T>(scope: 'view' | 'world', create: () => T): T
-  /** Defer a notification until this frame is adopted. Failed frames discard these actions. */
+  /**
+   * Commit CPU cache updates when the host adopts this frame.
+   * Failed frames discard the callback and adoption does not wait for GPU completion.
+   */
   afterSubmit(notify: () => void): void
   /** Resolve an optional provider without suppressing errors thrown by that provider. */
   optionalInput(id: Id): InputValue | undefined
   input(id: Id): InputValue
   resource(id: Id): Texture | Buffer
-  /** Changes when the storage of a resource was made anew and its contents are lost. Null when
-   * the plan has no such resource. A buffer that grows keeps its contents. */
+  /**
+   * Track resource storage generation to invalidate cached uploads after content loss.
+   * Re-upload in full on change. Growth that preserves data keeps the same generation.
+   * @returns null for an unknown resource, zero before allocation, otherwise the storage generation.
+   */
   generation(id: Id): number | null
-  /** Writes at once, or, with `later`, in the first frame that has upload budget left. `later`
-   * runs when all of the data was written. The data must not change until then. */
+  /**
+   * Upload a view at a byte offset in a buffer declared for writing by the running host pass.
+   * Writes are immediate by default and fail outside an operation or for an undeclared target.
+   * @param later - Queue a budgeted upload and keep the data immutable until the final write calls this callback.
+   * Losing the storage generation discards pending writes without calling it.
+   */
   writeBuffer(id: Id, offset: number, data: ArrayBufferView, later?: () => void): void
   writeTexture(
     id: Id,

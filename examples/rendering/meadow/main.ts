@@ -1,15 +1,11 @@
-import { createRenderer } from '@everlight/rendering/host'
 import { createWebGPUDevice } from '@everlight/rendering/webgpu'
 import { createWebGL2Device } from '@everlight/rendering/webgl2'
-import { grassland, habitat, world } from './scene'
-import { survey } from './land'
-import { optics } from './optics'
-import { flight } from './flight'
+import { preload } from './scene'
+import { wilderness } from './wilderness'
 import { lens } from './camera'
 import { leafTissue } from './tissue'
 import { sprigs } from './canopy'
-import { patchSet } from './patches'
-import { meadow, extended, readReach } from './planting'
+import { meadow, readReach } from './planting'
 import { woodlandAtlas } from './woodland'
 import { cutout, herbarium } from './herbarium'
 import { profile } from './profile'
@@ -54,23 +50,19 @@ async function start() {
     device.dispose()
     return
   }
-  const land = survey(meadow.seed)
-  const count = land.trees.length / 4
-  const focus = optics()
-  const state = {
-    optics: { generation: 0, cache: 0, fixed: 0 },
+  const reach = readReach(query)
+  const scene = wilderness(wood.skeleton, {
+    reach,
+    compute: backend === 'webgpu',
+    layers: query.get('layers') === '1',
     heights: ui.heights,
     sunlight: ui.sunlight,
-    eye: [0, 0, 0, 0],
-    facing: [1, 0, 1, 0],
-  }
-  const cover = extended(readReach(query))
-  const cells = patchSet(land, cover, wood.skeleton)
-  status.reach = String(readReach(query))
+  })
+  const { land, count, cells, fly, state } = scene
+  status.reach = String(reach)
   const walk = walking(land, wood.skeleton, cells.stands)
   let previousPose = ui.pose,
     previousHeight = ui.pose.height
-  const fly = flight(land, cells.stands)
   if (ui.fast) ui.pose = fly(ui.time)
   const herbs = herbarium(meadow.seed)
   const assets = {
@@ -92,16 +84,10 @@ async function start() {
     patterns: herbs.patterns,
   }
   cells.update(ui.pose)
-  const renderer = createRenderer({
-    device,
-    execution: { resolution: 'native', mode: 'auto', trace: 'counters' },
-    modules: [habitat(assets, state), cells.module],
-  })
+  const renderer = scene.mount(device, preload(assets))
   const view = await renderer.view({
-    id: 'range',
+    ...scene.view,
     onReadback: meter.onReadback,
-    world,
-    document: grassland(count, cover, query.get('layers') === '1', backend === 'webgpu'),
     camera: lens(ui.pose, land),
     size: [canvas.width, canvas.height],
   })
@@ -156,16 +142,7 @@ async function start() {
     status.tillers = String(cells.tillers())
     status.leaves = String(cells.leaves())
     status.visibleLeaves = String(cells.visibleLeaves())
-    const camera = lens(ui.pose, land)
-    state.sunlight = ui.sunlight
-    state.optics = focus(ui.pose)
-    state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]
-    state.facing = [
-      Math.cos(ui.pose.yaw),
-      -Math.sin(ui.pose.yaw),
-      ui.wind ? ui.strength : 0,
-      land.shadeAtEye(ui.pose.x, ui.pose.z, ui.pose.height),
-    ]
+    const camera = scene.cameraAt(ui.pose, ui.time, ui.wind ? ui.strength : 0, ui.sunlight)
     // Native samples and cutout coverage share the stable camera in both
     // playback and pause. Motion still reprojects into the previous view.
     await view.update({ camera, jitter: false })

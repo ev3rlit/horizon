@@ -61,6 +61,7 @@
 장면을 구성하는 예제와 기능을 찾아 입력을 바꾸고 계획을 검사합니다.
 
 - [검은 모래 해안에 체적 구름과 물을 놓고 시간축 렌더링 적용하기](rendering/shore.ko.md)
+- [VAST WILDERNESS · 수백만 식생 후보를 배치하고 거리별 피복과 전송 비용 비교하기](rendering/wilderness.ko.md)
 
 ## 월드와 촬영
 

@@ -20,6 +20,12 @@ function mix(a: number) {
   a = Math.imul(a ^ (a >>> 15), 0x846ca68b)
   return (a ^ (a >>> 16)) >>> 0
 }
+/**
+ * Hash integer world cells and a seed into a deterministic sample in [0, 1) for instance placement.
+ * Floor coordinates first, especially below zero, since CPU coercion truncates and shader `far_white` floors.
+ * @param seed - Use the same unsigned 32-bit seed across frames and a distinct seed per placement axis.
+ * @returns The low 24 bits of the hash divided by 2^24.
+ */
 export function white(x: number, y: number, seed: number) {
   return (mix(Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ seed) & 0xffffff) / 16777216
 }
