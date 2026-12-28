@@ -2,18 +2,53 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { build } from 'esbuild'
-const root = 'examples/rendering/valley/'
+const route = process.argv[4]
+const step = Number(process.argv[5] ?? 0)
+if (route && !['A', 'B', 'C', 'D'].includes(route)) throw Error('unknown route')
 const { outputFiles } = await build({
   stdin: {
     resolveDir: process.cwd(),
     contents: `
+ import {replay,routeCamera} from './examples/rendering/valley/replay'
+ import {valleyFrustum} from './examples/rendering/valley/directory'
+ import {routeAt} from './examples/rendering/valley/input'
  import {openValley} from './examples/rendering/valley/frame'
  import {createWebGPUDevice} from '@everlight/rendering/webgpu'
  import {createWebGL2Device} from '@everlight/rendering/webgl2'
- globalThis.check=async (api,size)=>{
+ globalThis.check=async (api,size,route,step)=>{
   const canvas=document.createElement('canvas')
   canvas.width=size[0]; canvas.height=size[1]; document.body.append(canvas)
   const device=await (api==='webgpu'?createWebGPUDevice({canvas}):createWebGL2Device({canvas,debug:true}))
+  if(route){
+    const run=replay(device,size,route)
+    try{
+     const scene=await run.step(step)
+     await device.idle()
+     const report=scene.view.inspect()
+     const summary=report.far
+     const forms=new Map(summary.selection.draws.map(d=>[d.node,d.form]))
+     const pixels=await scene.view.capture('far.owner')
+     const ids=new Set(),byForm={}
+     let unknown=0,background=0,owned=0
+     const rgba=pixels.data
+     for(let i=0;i<rgba.length;i+=4){
+       const token=(Math.round(255*rgba[i])|(Math.round(255*rgba[i+1])<<8)|(Math.round(255*rgba[i+2])<<16)|(Math.round(255*rgba[i+3])<<24))>>>0
+       if(!token){background++;continue}
+       owned++
+       if(ids.has(token))continue
+       ids.add(token)
+       const ref=scene.table().get(token)
+       const form=ref&&forms.get(ref.node)
+       if(!form){unknown++;continue}
+       byForm[form]=(byForm[form]??0)+1
+     }
+     return {api,size,actual:report.renderSize,route,step,owned,unknown,background,unique:ids.size,byForm,
+       originals:valleyFrustum(routeCamera(route,step),size,routeAt(route,step).removed),
+       overLimit:summary.selection.draws.filter(d=>d.status==='overLimit').length,
+       selected:summary.selection.draws.length,
+       metrics:Object.fromEntries(Object.entries(report.metrics).filter(([k])=>k.startsWith('render.far')))}
+    }finally{run.dispose();device.dispose()}
+  }
   const scene=await openValley(device,size,undefined,undefined,true)
   try {
     await scene.frame(0)
@@ -72,7 +107,7 @@ try {
         })
         await page.addScriptTag({ content: outputFiles[0].text })
         const result = await page.evaluate(
-          async ([api, size]) => {
+          async ([api, size, route, step]) => {
             const gl = document.createElement('canvas').getContext('webgl2')
             const renderer = gl?.getExtension('WEBGL_debug_renderer_info')
             const model = renderer ? gl.getParameter(renderer.UNMASKED_RENDERER_WEBGL) : null
@@ -83,17 +118,22 @@ try {
                 adapter: adapter
                   ? [adapter.info.vendor, adapter.info.architecture, adapter.info.isFallbackAdapter]
                   : null,
-                ...(await window.check(api, size)),
+                ...(await window.check(api, size, route, step)),
               }
             } catch (e) {
               throw Error(e.stack + ' ' + JSON.stringify(e.data ?? e.message).slice(0, 2400))
             }
           },
-          [api, [(h * 16) / 9, h]],
+          [api, [(h * 16) / 9, h], route, step],
         )
         console.log(JSON.stringify({ browser: browser.version(), ...result }))
         assert.deepEqual(result.actual, result.size)
-        assert.equal(result.unknown + result.invalid, 0)
+        assert.equal(result.unknown, 0)
+        if (route) {
+          assert(result.owned > 0)
+          continue
+        }
+        assert.equal(result.invalid, 0)
         assert(result.background > 0 && result.owned > 0)
         for (const node of ['ground', 'ledge0', 'ledge1', 'ledge2', 'ledge3'])
           assert(result.seen[node] > 0, node + ' missing')
