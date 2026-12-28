@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { foundationIds, verifyInventory } from './foundation-inventory'
 import {
   definePanel,
   derivePanel,
@@ -44,38 +45,9 @@ function reopen(editor: Editor) {
   return next
 }
 
-// Expected inventory comes from the canvas tool picker, independently of the public map.
-const tools = [
-  'viewport',
-  'inspector',
-  'hierarchy',
-  'assets',
-  'declaration',
-  'signals',
-  'play',
-  'terrain',
-  'shader',
-  'timeline',
-  'rules',
-  'ui',
-  'profiler',
-  'atmosphere',
-  'rule-graph',
-  'execution-trace',
-  'execution-metrics',
-  'runtime-inspector',
-  'console',
-  'problems',
-  'game-hierarchy',
-  'entity-inspector',
-  'component-editor',
-  'rule-editor',
-  'reactive-context',
-  'plan-review',
-]
 test('every built-in canvas tool has a publicly readable declaration', () => {
-  assert.deepEqual(Object.keys(editorPanels).sort(), [...tools].sort())
-  for (const id of tools) {
+  verifyInventory(editorPanels)
+  for (const id of foundationIds) {
     const base = editorPanels[id]
     assert.equal(base.id, id)
     const rows = rowsOf(base).rows
@@ -86,7 +58,7 @@ test('every built-in canvas tool has a publicly readable declaration', () => {
   }
 })
 
-for (const id of tools) {
+for (const id of foundationIds) {
   test(
     id + ' · both project versions and a separate copy reopen on the original canvas and new tabs',
     () => {

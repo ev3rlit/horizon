@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { derivePanel, editorPanels, exportKit } from '@everlight/editor/project'
 import { ready, run, settle, stats } from './launch.mjs'
+import { foundationIds, verifyInventory } from './foundation-inventory.ts'
 import { button, click, closeTool, tool } from './actions.mjs'
 import { importPanels, panelPicker } from './panels/composer-steps.mjs'
 
@@ -34,10 +35,11 @@ const probes = {
   console: action('이벤트 전달'),
   problems: (panel) => panel.getByText('문제 · 0', { exact: true }),
 }
-assert.deepEqual(Object.keys(probes).sort(), Object.keys(editorPanels).sort())
+verifyInventory(editorPanels)
+assert.deepEqual(Object.keys(probes).sort(), [...foundationIds].sort())
 const kit = exportKit({
-  definitions: Object.values(editorPanels).map((p) =>
-    derivePanel(p, { id: 'team-' + p.id, title: '팀 ' + p.title }),
+  definitions: foundationIds.map((id) =>
+    derivePanel(editorPanels[id], { id: 'team-' + id, title: '팀 ' + editorPanels[id].title }),
   ),
 })
 

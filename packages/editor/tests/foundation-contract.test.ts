@@ -23,7 +23,13 @@ test('each shipped panel can be reconstructed solely from the project exports', 
     assert.equal(rebuilt, from)
     assert.equal(panelView(rebuilt), panelView(from))
     assert.throws(() => definePanel({ from, id, title: '변경', version, size, rows }))
-    assert.throws(() => definePanel({ from, id, title, version, size, rows: [] }))
+    if (from.renderer === 'training') {
+      assert.deepEqual(rows, [])
+      assert.throws(() => derivePanel(from, { id: 'imitation', title: '사본' }))
+      assert.throws(() => definePanel({ from, id, title, version, size, rows: [panelSlot('surface')] }))
+    } else {
+      assert.throws(() => definePanel({ from, id, title, version, size, rows: [] }))
+    }
     assert.equal(Object.isFrozen(from), true)
     for (const key of requiredSlots(from)) {
       assert.throws(
@@ -31,6 +37,23 @@ test('each shipped panel can be reconstructed solely from the project exports', 
         /필요한 영역/,
       )
     }
+  }
+})
+
+test('training renderers and read-only selection references cannot be registered by projects or kits', () => {
+  const training = editorPanels['rl-decisions']
+  const ordinary = derivePanel(editorPanels.atmosphere, { id: 'forecast', title: '날씨' })
+  const kit = exportKit({ definitions: [ordinary] })
+  for (const invalid of [
+    { ...training, id: 'copied-training' },
+    { ...ordinary, id: training.id },
+    { ...ordinary, renderer: 'training' },
+    { ...ordinary, inputs: training.inputs },
+    { ...ordinary, outputs: training.outputs },
+    { ...ordinary, adapter: { id: training.id, version: training.version } },
+  ]) {
+    assert.throws(() => registerProjectTools([], [invalid]))
+    assert.throws(() => readKit({ ...kit, panels: [invalid] }))
   }
 })
 
