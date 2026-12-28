@@ -39,3 +39,25 @@ node --import tsx --test --test-concurrency=2 \
 ```
 
 기존 27개 파일의 **193건 통과**, 실패·취소·건너뜀 각 0건. 이 수에는 01에서 실행했던 시험이 포함된다. 두 설계 검사 파일은 별도다. 저장소 `tsconfig.json`을 상속한 임시 설정으로 두 `.mts` 파일과 의존 소스를 `noEmit` 검사했다. 렌더링 시험에는 기록 장치가 포함된다. 실기 속도나 실제 관찰자 판정을 대신하지 않는다.
+
+## 실행 경계의 추가 회귀
+
+주행 상태와 화면을 연결할 때 [Execution 월드](../../../../packages/engine/src/worlds/execution.ts)와 [렌더 통합](../../../../packages/rendering/src/integration/index.ts)을 함께 쓰기로 했다. 서로 다른 파일 5개를 아래와 같이 추가 실행했다.
+
+```sh
+node --import tsx --test --test-concurrency=2 tests/multi-world-execution{,-inputs,-restore,-scheduler}.test.ts packages/rendering/tests/integration.test.ts
+```
+
+34건 통과, 실패·취소·건너뜀 0건이다. 위 193건과 합하면 **기존 시험 32개 파일, 227건 통과**다. 생산자와 표시의 서로 다른 시계, 같은 요청의 재개, 저장·복원, 같은 판의 여러 소비자와 잘못된 입력을 검사한다. 새 장면을 통한 동시 게시 시험은 03의 대상이다.
+
+## 선언과 수치 대조
+
+[기준 선언](red-mesa.world.json)과 [독립 검사](contract.check.mts)로 고정된 입력의 연결과 수치를 확인한다. 이 검사는 11개 노드의 참조와 입출력, 잘못된 연결 4건, 모델 파일 요약, 곡선·배치·저속 조향의 기대값을 검사한다. 완전한 월드 스키마 검사나 지형·차량 생성은 수행하지 않는다.
+
+```sh
+v=docs/features/procedural-world/verification
+out=$(mktemp)
+node --import tsx "$v/contract.check.mts" > "$out" && cmp "$v/contract-expected.json" "$out"
+```
+
+[결과](contract-expected.json)에서 노선 길이는 기존 `curve.length`와 별도로 1,024개 현을 더한 값으로 대조했다. 세 경우의 차이는 모두 0.03mm 이내다. 고개의 보호 시야와 건물 외곽을 비교해 최초 부지의 간섭을 발견하고 +X 40m 이동 후 다시 측정했다. `flat`은 지정한 수식으로 구한 기대값이다. 03의 주행 솔버는 이 파일을 읽어 상태를 결정할 수 없다. 세 `.mts` 모두 같은 설정으로 타입 검사를 통과했다.
