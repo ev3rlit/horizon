@@ -4,7 +4,7 @@ kind: verification
 parent: verification
 title: 장면의 계획과 실행
 summary: 선택한 변형이 만든 패스와 기록 장치에 실제 제출한 프레임을 구분한다.
-related: [guides/coast]
+related: [guides/coast, verification/gpu-frames]
 tests: [examples/passage/composition.test.ts, packages/rendering/tests/shore.test.ts, tests/everlight-skill-coast.test.ts]
 ---
 
