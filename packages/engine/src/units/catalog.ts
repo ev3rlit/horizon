@@ -7,6 +7,8 @@ const scales = {
   normalized: ['normalized', 1],
   ratio: ['ratio', 1],
   m: ['length', 1],
+  mm: ['length', 0.001],
+  in: ['length', 0.0254],
   cm: ['length', 0.01],
   km: ['length', 1000],
   s: ['time', 1],

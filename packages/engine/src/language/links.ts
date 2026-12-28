@@ -449,6 +449,25 @@ export function links(focus: Focus, lookup?: FeatureLookup) {
   const { key, path, root } = focus
   const kind = descend(root, ['kind'])
   const field = path.at(-1)
+  if (kind === 'modeling.project' || kind === 'modeling.module') {
+    const refs = references()
+    const fn = path[0] === 'functions' && typeof path[1] === 'string' ? path.slice(0, 2) : []
+    const names = (base: SourcePath) => {
+      const record = descend(root, base)
+      if (!record || typeof record !== 'object') return
+      for (const name of Object.keys(record)) {
+        refs.add(name, [...base, name])
+        refs.names.get(name)!.key = true
+      }
+    }
+    if ((!key && field === 'input') || (key && path[0] === 'values' && path.length === 1))
+      names([...fn, 'inputs'])
+    else if (!key && (field === 'ref' || (field === 0 && path.at(-2) === 'get'))) names([...fn, 'let'])
+    else if (!key && field === 'call') names(['functions'])
+    else if (!key && field === 'role') names(['finishes'])
+    else return
+    return refs.names
+  }
   const model = modelLinks(focus)
   if (model) return model
   const origins =

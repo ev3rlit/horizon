@@ -93,3 +93,20 @@ export async function loadDeclaration<T>(
       )
     : response
 }
+
+export {
+  readModelProject,
+  readModelProjectSync,
+  packModelProject,
+  readProjectImports,
+  projectDigest,
+  setProjectValues,
+  projectLimits,
+  type ProjectSnapshot,
+  type ProjectSource,
+  type ProjectFile,
+  type ProjectLimits,
+  type ProjectModule,
+  type ProjectRoot,
+  type ProjectControl,
+} from './modeling/project-source.js'
