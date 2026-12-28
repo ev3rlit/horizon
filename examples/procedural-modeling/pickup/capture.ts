@@ -32,7 +32,7 @@ if (mode === '--prepare') {
             setup(build) {
               build.onLoad({ filter: /\/pickup\/[^/]+\.ts$/ }, ({ path }) => {
                 const file = basename(path)
-                if (['viewport.ts', 'review.ts', 'studio.ts'].includes(file)) return
+                if (['viewport.ts', 'studio.ts'].includes(file)) return
                 const contents = execFileSync(
                   'git',
                   ['show', model + ':examples/procedural-modeling/pickup/' + file],
@@ -49,7 +49,18 @@ if (mode === '--prepare') {
     format: 'esm',
     target: 'es2023',
     write: false,
+    metafile: true,
   })
+  const inputs = Object.keys(result.metafile.inputs)
+  if (!model) {
+    const legacy = inputs.filter((p) =>
+      /\/pickup\/(truck|assembly|forming|running-gear|tyre-operation|body|cab|closures|corners|face|fittings|panels|structure|tail)\.ts$/.test(
+        p,
+      ),
+    )
+    if (legacy.length || !inputs.some((p) => p.endsWith('/pickup/talus.model.json')))
+      throw Error('Unexpected vehicle dependencies: ' + JSON.stringify(legacy))
+  }
   const code = result.outputFiles[0].contents
   mkdirSync(root)
   writeFileSync(bundle, code)
@@ -59,6 +70,7 @@ if (mode === '--prepare') {
       {
         head: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
         model,
+        pickupInputs: inputs.filter((p) => p.includes('/pickup/')),
         sha256: hash(code),
         changes: execFileSync('git', ['status', '--short'], { encoding: 'utf8' }),
       },
