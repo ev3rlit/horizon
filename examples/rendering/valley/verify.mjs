@@ -12,7 +12,8 @@ const { outputFiles } = await build({
  import {replay,routeCamera} from './examples/rendering/valley/replay'
  import {valleyFrustum} from './examples/rendering/valley/directory'
  import {routeAt} from './examples/rendering/valley/input'
- import {openValley} from './examples/rendering/valley/frame'
+ import {openValley,camera} from './examples/rendering/valley/frame'
+ import {comparison} from './examples/rendering/valley/comparison'
  import {createWebGPUDevice} from '@everlight/rendering/webgpu'
  import {createWebGL2Device} from '@everlight/rendering/webgl2'
  globalThis.check=async (api,size,route,step)=>{
@@ -77,7 +78,36 @@ const { outputFiles } = await build({
       if(frame.width!==size[0]||frame.height!==size[1])throw Error(resource+' is scaled')
       if(samples.some(i=>!frame.data.subarray(i,i+4).every(Number.isFinite)))throw Error(resource+' invalid texels')
     }
-    return {api,size,actual:report.renderSize,owned,background,unknown,invalid,unique:ids.size,seen,metrics:Object.fromEntries(Object.entries(report.metrics).filter(([k])=>k.startsWith('render.far')))}
+    let difference
+    if(api==='webgpu'){
+      const input=comparison(camera,'standard',0,true)
+      const execution={resolution:'native',trace:'counters',mode:'forced',
+         force:{work:JSON.stringify(['far.frame','compact','far.surface','gbuffer.albedo']),route:'hardware'}}
+      const other=await openValley(device,size,{...input,execution},camera,true)
+      try{
+        await other.frame(0)
+        await other.frame(1/60)
+        await device.idle()
+        if(other.view.plan.passes.some(row=>row.pass.id==='far.traceBricks'))throw Error('forced route ignored')
+        const check=await other.view.capture('far.owner')
+        const base=await other.view.capture('scene.depth')
+        let owners=0,depths=0,worst=0
+        const mismatch={}
+        for(let j=0;j<depth.data.length;j++){
+          const i=4*j,a=pixels.data,b=check.data
+          if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])owners++
+          if(depth.data[j]!==base.data[j]){
+            const token=(Math.round(255*a[i])|(Math.round(255*a[i+1])<<8)|(Math.round(255*a[i+2])<<16)|(Math.round(255*a[i+3])<<24))>>>0
+            const name=scene.table().get(token)?.node??'other'
+            mismatch[name]=(mismatch[name]??0)+1
+            depths++
+            worst=Math.max(worst,Math.abs(depth.data[j]-base.data[j]))
+          }
+        }
+        difference={owners,depths,worst,mismatch}
+      }finally{other.dispose()}
+    }
+    return {api,size,actual:report.renderSize,owned,background,unknown,invalid,unique:ids.size,seen,difference,metrics:Object.fromEntries(Object.entries(report.metrics).filter(([k])=>k.startsWith('render.far')))}
   } finally{scene.dispose();device.dispose()}
  }`,
   },
@@ -138,6 +168,10 @@ try {
           continue
         }
         assert.equal(result.invalid, 0)
+        if (api === 'webgpu') {
+          assert.equal(result.metrics['render.far.brickTiles'], 96)
+          assert.deepEqual(result.difference, { owners: 0, depths: 0, worst: 0, mismatch: {} })
+        }
         assert(result.background > 0 && result.owned > 0)
         for (const node of ['ground', 'ledge0', 'ledge1', 'ledge2', 'ledge3'])
           assert(result.seen[node] > 0, node + ' missing')

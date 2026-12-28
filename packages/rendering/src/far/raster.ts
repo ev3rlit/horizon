@@ -4,7 +4,7 @@ import { texture, buffer, input, lifetime, pass, read, write, u32 } from '../ir/
 import { implementation } from '../ir/compose'
 import { gbufferWrites } from '../features/frame/resources'
 import { farSurfaceModule } from './surface/shader'
-import { farShader } from './shader'
+import { farShader, traceBricks } from './shader'
 
 /** One ordered span per indirect record. The original offset is also the upper
  * bound of the output slice, so no two invocations can claim the same slot. */
@@ -42,9 +42,10 @@ export function farRaster(compute: boolean) {
     write('far.visible', { as: 'far_visible' }),
     write('far.arguments', { as: 'far_arguments' }),
   ]
+  const tiles = [read('far.tileHits', { as: 'far_hits' })]
   return implementation(
     compute ? 'compact' : 'host',
-    compute ? { needs: ['compute', 'indirect'] } : { route: 'hardware' },
+    compute ? { route: 'tiles', needs: ['compute', 'indirect'] } : { route: 'hardware' },
     farSurfaceModule,
     farVisibility,
     selectionSlot,
@@ -79,13 +80,20 @@ export function farRaster(compute: boolean) {
       count: batches,
       usage: ['storage', 'indirect'],
     }),
+    // Keep one shared final interpolation program across the two routes.
+    // An empty page on the direct route has no active addresses.
+    buffer('far.tileHits', {
+      struct: 'FarTileHit',
+      fields: { value: 'u32' },
+      count: compute ? input('far.tileHits') : 1,
+    }),
     pass.host('far.upload', {
       operation: 'far.upload',
       writes: [
         write('far.assets'),
         write('far.instances'),
         write('far.batches'),
-        ...(compute ? [] : outputs),
+        ...(compute ? [write('far.tileJobs')] : [...outputs, write('far.tileHits')]),
       ],
     }),
     ...(compute
@@ -97,10 +105,28 @@ export function farRaster(compute: boolean) {
             uniforms: { batch_count: u32(batches) },
             program: { uses: ['far.visible.test', 'visibility.branch'], code: compact },
           }),
+          buffer('far.tileJobs', {
+            struct: 'FarJob',
+            fields: { code: 'u32' },
+            count: input('far.tileJobs'),
+          }),
+          pass.compute('far.traceBricks', {
+            reads: [
+              ...reads,
+              read('far.assets', { as: 'far_assets' }),
+              read('far.tileJobs', { as: 'far_jobs' }),
+              read('far.arguments', { as: 'far_arguments' }),
+              read('far.visible', { as: 'far_visible' }),
+            ],
+            writes: [write('far.tileHits', { as: 'far_hits' })],
+            workgroups: [input('far.tileJobs'), 1, 1],
+            program: { uses: ['frame.position'], code: traceBricks },
+          }),
         ]
       : []),
     pass.raster('far.surface', {
       reads: [
+        ...tiles,
         ...reads,
         read('far.assets', { as: 'far_assets' }),
         read('far.visible', { as: 'far_visible' }),
@@ -110,11 +136,15 @@ export function farRaster(compute: boolean) {
       writes: gbufferWrites(),
       depth: { resource: 'scene.depth', stage: 'opaque' },
       cull: 'none',
-      program: { uses: ['frame.motion', 'gbuffer.codec', 'far.surface.sampling'], code: farShader() },
+      program: {
+        uses: ['frame.position', 'frame.motion', 'gbuffer.codec', 'far.surface.sampling'],
+        code: farShader(false),
+      },
     }),
     texture('far.owner', { format: 'rgba8unorm', lifetime: lifetime.history(1) }),
     pass.raster('far.identify', {
       reads: [
+        ...tiles,
         ...reads,
         read('far.assets', { as: 'far_assets' }),
         read('far.visible', { as: 'far_visible' }),
@@ -124,7 +154,7 @@ export function farRaster(compute: boolean) {
       writes: [write('far.owner', { clear: [0, 0, 0, 0] })],
       depth: { resource: 'scene.depth', stage: 'opaque', write: false, compare: 'equal' },
       cull: 'none',
-      program: { uses: ['far.surface.sampling'], code: farShader(true) },
+      program: { uses: ['frame.position', 'far.surface.sampling'], code: farShader(true) },
     }),
   )
 }

@@ -53,6 +53,10 @@ test('A recorded native frame resolves the large directory into actual geometry 
       assert.ok(selection.draws.some((d) => d.status === 'overLimit'))
       assert.ok(selection.draws.filter((d) => d.form === 'proxy').every((d) => d.status === 'overLimit'))
       assert.ok(info.metrics['render.far.instances'] < 200000)
+      assert.ok(info.metrics['render.far.branches'] > 0)
+      assert.ok(
+        info.metrics['render.far.brickTiles'] > 0 && info.metrics['render.far.brickTiles'] <= 4096,
+      )
       assert.equal(scene.table().size, info.metrics['render.far.instances'])
       assert.equal(info.far!.counts.directVisible, null)
     } finally {

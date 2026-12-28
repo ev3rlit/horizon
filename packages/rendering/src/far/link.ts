@@ -81,7 +81,8 @@ export function linkFar(plan: Plan): FarPlan {
       sources.set(key, { key, kind })
     }
     function draw(form: Form) {
-      uses.push({ owner, form, consumer: 'main', route: 'hardware', passes, resources })
+      const route = form === 'voxel' && passes.includes('far.traceBricks') ? 'tiles' : 'hardware'
+      uses.push({ owner, form, consumer: 'main', route, passes, resources })
     }
     if ('samples' in value) ref('sampling', value.samples, 'samples')
     if ('appearance' in value) ref('appearance', value.appearance)

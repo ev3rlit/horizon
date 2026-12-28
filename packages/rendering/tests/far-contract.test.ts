@@ -86,6 +86,18 @@ for (const compute of [true, false])
       })
       assert(!fallback.passes.some((p) => p.pass.id === 'far.compact'))
       assert(fallback.passes.some((p) => p.pass.id === 'far.surface'))
+      const tiled = () =>
+        render.compile(direct, caps, {
+          mode: 'forced',
+          resolution: 'native',
+          trace: 'off',
+          force: {
+            work: JSON.stringify(['far.frame', 'host', 'far.surface', 'gbuffer.albedo']),
+            route: 'tiles',
+          },
+        })
+      if (compute) assert(tiled().passes.some((p) => p.pass.id === 'far.traceBricks'))
+      else assert.throws(tiled)
       assert.throws(() =>
         render.compile(
           render.define(

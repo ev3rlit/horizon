@@ -174,9 +174,15 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
   const visible = new Uint32Array(Math.max(total, 1))
   const links = gpu ? new Uint32Array(visible.length) : undefined
   const ids = new Map<number, OwnerRecord>()
+  const tilePath = ctx.plan.passes.some((p) => p.pass.id === 'far.traceBricks')
+  const jobs: number[] = []
   let start = 0,
     offset = 0
   batches.forEach(({ asset, items }, b) => {
+    // Assign complete batches only. After compaction, a visible row may have
+    // moved anywhere within this range. The hit cache never exceeds 1 MiB.
+    const tiled = tilePath && asset.words[0] === 1 && jobs.length + items.length <= 4096
+    const first = start
     groups.set([start, items.length, asset.vertices, offset], b * 4)
     args.set([asset.vertices, items.length, 0, 0], b * 4)
     if (asset !== batches[b + 1]?.asset) offset += asset.words.length / 4
@@ -250,11 +256,17 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
         a + 16,
       )
       if (links) links[start] = cutting.codes.get(draw) ?? 0
+      if (tiled) {
+        jobs.push(b * 256 + start - first)
+        bits[a + 19] |= jobs.length << 8
+      }
       visible[start] = start
       start++
     }
   })
   return {
+    jobs: new Uint32Array(jobs.length ? jobs : [0xffffffff]),
+    tileCount: jobs.length,
     assets,
     groups,
     records,
@@ -308,6 +320,8 @@ export function farDrawHost(payload: FarPayload, observe?: (view: string, table:
         'far.branchGroups': (c) => Math.max(1, Math.ceil((data(c)?.cutting.rows.length ?? 0) / 64)),
         'far.capacity': (c) => Math.max(1, data(c)?.total ?? 0),
         'far.phase': (c) => data(c)?.phase ?? 0,
+        'far.tileJobs': (c) => data(c)?.jobs.length ?? 1,
+        'far.tileHits': (c) => (data(c)?.jobs.length ?? 1) * 64,
         'far.words': (c) => data(c)?.words ?? 1,
         'far.batches': (c) => data(c)?.count ?? 1,
         'far.dispatch': (c) => Math.ceil((data(c)?.count ?? 1) / 64),
@@ -388,10 +402,15 @@ export function farDrawHost(payload: FarPayload, observe?: (view: string, table:
           }
           c.measure('render.far.assetBytes', bytes)
           send('batches', d.groups)
+          if (c.running?.pass.writes?.some((w) => w.resource === 'far.tileJobs')) {
+            send('tileJobs', d.jobs)
+            c.measure('render.far.brickTiles', d.tileCount)
+          }
           const start = bytes
           delta('instances', 0, reuseRecords ? cache.records : undefined, d.records)
           c.measure('render.far.instanceBytes', bytes - start)
           if (c.running?.pass.writes?.some((w) => w.resource === 'far.arguments')) {
+            send('tileHits', new Uint32Array(1))
             send('arguments', d.args)
             send('visible', d.visible)
           }

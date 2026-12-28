@@ -18,6 +18,15 @@ for (const compute of [true, false])
         assert.deepEqual(inspection.outputSize, size)
         assert.equal(inspection.far?.selection.draws.length, 5)
         assert.equal(inspection.metrics['render.far.instances'], 385 + Number(compute))
+        assert.equal(inspection.metrics['render.far.brickTiles'], compute ? 96 : undefined)
+        assert.equal(
+          view.plan.far?.uses.find((u) => u.form === 'voxel')?.route,
+          compute ? 'tiles' : 'hardware',
+        )
+        assert.equal(
+          view.plan.passes.some((p) => p.pass.id === 'far.traceBricks'),
+          compute,
+        )
         assert.equal(scene.table().size, 385 + Number(compute))
         assert.equal(
           view.plan.passes.some((row) => row.pass.id === 'far.select'),
