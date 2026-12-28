@@ -1,0 +1,114 @@
+{
+  "gapM": {
+    "splitThenSweep": [
+      0.160067348,
+      0,
+      0.160067348
+    ],
+    "sweepThenSplit": [
+      0,
+      0,
+      0
+    ]
+  },
+  "centerDepthM": [
+    10,
+    0,
+    0
+  ],
+  "crossingM": {
+    "picked": 14.142135624,
+    "passes": [
+      14.142135624,
+      62.426406871
+    ]
+  },
+  "scatter": {
+    "full": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "reversed": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "missingFirst": [
+      1,
+      3,
+      5,
+      7
+    ]
+  },
+  "resampleBinding": {
+    "operation": "ok",
+    "projectError": "model.project.external",
+    "path": [
+      "value",
+      "op"
+    ]
+  },
+  "truck": [
+    {
+      "bedLengthMm": 1580,
+      "wheelbaseMm": 3400,
+      "radiusMm": 405,
+      "wheelXYZm": [
+        [
+          -0.8337,
+          0.405,
+          -1.65
+        ],
+        [
+          0.8337,
+          0.405,
+          -1.65
+        ],
+        [
+          -0.8337,
+          0.405,
+          1.75
+        ],
+        [
+          0.8337,
+          0.405,
+          1.75
+        ]
+      ],
+      "meshes": 107,
+      "instances": 198
+    },
+    {
+      "bedLengthMm": 2080,
+      "wheelbaseMm": 3900,
+      "radiusMm": 405,
+      "wheelXYZm": [
+        [
+          -0.8337,
+          0.405,
+          -1.65
+        ],
+        [
+          0.8337,
+          0.405,
+          -1.65
+        ],
+        [
+          -0.8337,
+          0.405,
+          2.25
+        ],
+        [
+          0.8337,
+          0.405,
+          2.25
+        ]
+      ],
+      "meshes": 107,
+      "instances": 198
+    }
+  ]
+}
