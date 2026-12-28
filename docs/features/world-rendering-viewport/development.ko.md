@@ -4,7 +4,7 @@
 
 **목표는 월드를 한 번 선택하면 게임에서 쓰는 장면이 바로 보이는 것이다.** 같은 에디터 빌드에서 기사의 장비를 바꾸면 플레이와 월드 관리자에 함께 반영되고, Spellimals 학습 중 B에서 C로 옮기면 C의 전투가 보인다. 두 번째 뷰포트로 같은 전투를 다른 각도에서 봐도 게임은 한 번만 실행된다.
 
-**현재는 [01 Ultra 전체 시스템 분석](prompt.ko.md#analysis) 전이다.** [이미 확인한 동작](proposal.ko.md#2-연결-실험과-설계-대안)을 출발점으로 삼는다. 아래의 포트·선언·실험 수치는 구현 전 계획이다. 02에서 전체 설계를 마치면 [03 Ultra 한 번](prompt.ko.md#implementation)으로 남은 P0~P5를 모두 구현한다.
+**[01 Ultra 전체 시스템 분석](analysis.ko.md)을 마쳤다. 다음 단계는 [02 Max 통합 설계](prompt.ko.md#design)다.** [진행 기록](progress.ko.md)에 현재 동작과 미검증 범위를 구분했다. 아래의 포트·선언·실험 수치는 구현 전 계획이다. 02에서 전체 설계를 마치면 [03 Ultra 한 번](prompt.ko.md#implementation)으로 남은 P0~P5를 모두 구현한다.
 
 <a id="modes"></a>
 
@@ -12,7 +12,7 @@
 
 | 단계 | 이 폴더에 남길 결과 | 다음 단계로 갈 수 있는 조건 |
 | --- | --- | --- |
-| [01 Ultra 전체 시스템 분석](prompt.ko.md#analysis) | `analysis.ko.md`, `progress.ko.md` | 편집 문서, 실행 월드, 호스팅·워커, 기록의 데이터와 권한을 생산부터 해제까지 추적했다. 선택 포트 부재, 같은 슬롯의 구분 한계, 플레이와 관전의 차이를 재현하고 첫 차이와 미확인 범위를 기록했다. |
+| [01 Ultra 전체 시스템 분석](prompt.ko.md#analysis) | [분석 결과](analysis.ko.md) · [진행과 재개](progress.ko.md) | 편집 문서, 실행 월드, 호스팅·워커, 기록의 데이터와 권한을 생산부터 해제까지 추적했다. 선택 포트 부재, 같은 슬롯의 구분 한계, 플레이와 관전의 차이를 재현하고 첫 차이와 미확인 범위를 기록했다. |
 | [02 Max 통합 설계](prompt.ko.md#design) | `contract.ko.md`, 고정 입력과 기대값 `fixtures/02/` | [설계 쟁점](#decisions)을 한꺼번에 결정했다. [18개 시험](#acceptance)의 기대값과 실패 동작, 장치별 비교 구간·허용 오차, 04 측정 방법을 구현과 독립적으로 검산할 수 있다. |
 | [03 Ultra 통합 구현](prompt.ko.md#implementation) | 제품 코드·시험·사용 안내, `implementation.ko.md` | P0~P5를 연결했다. 같은 에디터로 두 게임과 화면 없는 기록을 열고 18개 인수 시험과 관련 회귀를 통과했다. 04에 통합 판과 재현 도구를 넘긴다. |
 | [04 Persistent 측정과 개선](prompt.ko.md#measure) | `measurements.ko.md`, 기준·변경안별 원자료와 소진 횟수 | [완료 조건](#measure)을 모두 만족하면 즉시 끝낸다. 기준 미확보, 한도 도달 등으로 남은 항목이 있으면 미완료로 기록한다. |
@@ -45,7 +45,7 @@ P1 이후 P2와 P3의 독립 부분을 나눠 진행한다. 게임 쪽 장면 �
 | [포트](../../../packages/editor/src/panels/definition.ts), [연결 검사](../../../packages/editor/src/panels/bindings.ts), [도구 목록](../../../packages/editor/src/model/registry.ts)과 [학습 세션](../../../packages/editor/src/rl/workspace/session.ts)에 서로 다른 참조와 명령이 있다. | `world-selection-v1`의 생산자와 소비자, 저장 가능한 연결과 일시적인 값, 명령 차단 위치를 정한다. 입력 없음·연결 후 선택 없음·대상 소멸을 구분한다. 두 세션이 같은 슬롯을 쓸 때와 첫 전이 전을 포함한다. |
 | [문서의 여러 출력](../../../packages/editor/src/host/stage.ts), [런타임의 뷰](../../../packages/engine/src/worlds/runtime.ts), [읽기 권한](../../../packages/engine/src/observation/grant.ts), [불변 관측](../../../packages/engine/src/observation/index.ts), [카메라별 제출](../../../packages/engine/src/cinematic/render.ts)이 있다. | 공유할 표시 상태와 출력마다 둘 카메라·이력·장치의 수명을 정한다. 게임이 공개한 틱, 표시 시각, 고정 기록의 시계와 학습 전이 확정을 구분한다. 비동기 준비 중 권한을 잃은 경우의 폐기 순서를 정한다. |
 | [관리자 연결](../../../packages/editor/src/live-world/client.ts), [방 관전](../../../packages/engine/src/hosting/spectator.ts), [워커 표본](../../../examples/spellimals/learning/spectator.ts), [관리자의 조회](../../../packages/editor/scripts/rl/server.mjs)는 전달 범위가 다르다. | 로컬 참조, 완결 표본, 기준점이 필요한 변경분을 대조한다. 구독 시작·해제 신호가 실제 생산자까지 도달하는 방법을 정한다. 세션·임기·세대·공개 범위·판본 변경, 누락과 재연결의 정상·실패 순서를 적는다. |
-| [기사 예제](../../../examples/multi-world-runtime/presentation.ts)와 [Spellimals 일반 전투](../../../examples/spellimals/field/index.ts)·[학습 화면](../../../examples/spellimals/learning/screen.ts)은 화면을 여는 방식이 다르다. | 장비 변경과 전투 효과를 비교할 시드·틱·카메라 경로와 원본 선언을 정한다. 게임의 표시 함수 하나를 두 경로가 쓰는지, 수치가 일치해도 실제 화면에서 사라진 것이 있는지 각각 판별한다. |
+| [기사 예제](../../../examples/multi-world-runtime/presentation.ts)와 [Spellimals 여정 전투](../../../examples/spellimals/demo.ts)·[학습 화면](../../../examples/spellimals/learning/screen.ts)은 화면을 여는 방식이 다르다. | 장비 변경과 전투 효과를 비교할 시드·틱·카메라 경로와 원본 선언을 정한다. 게임의 표시 함수 하나를 두 경로가 쓰는지, 수치가 일치해도 실제 화면에서 사라진 것이 있는지 각각 판별한다. |
 
 결정마다 기존 조합, 다른 대안, 채택 근거, 거부 시점과 실패 후 남는 상태를 남긴다. 새 기본 연산을 제안할 때는 [헌법](../../../rules/constitution/README.md) 5.1절과 15.1절에 따라 기존 조합으로 표현되지 않는 최소 사례와 다른 사용처를 제시한다. 새 백엔드, 영상 송출, 카메라 연출 시스템, 학습 알고리즘 변경과 서버의 임의 상태 조회는 범위에서 제외한다.
 

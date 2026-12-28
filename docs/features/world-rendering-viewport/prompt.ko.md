@@ -2,7 +2,7 @@
 
 [아키텍처 제안](proposal.ko.md) · [단계별 개발 계획](development.ko.md) · [인수 시험 18개](development.ko.md#acceptance) · [공통 지침](#common)
 
-**지금 시작할 작업은 [01 Ultra 전체 시스템 분석](#analysis)이다.** 아래에서 요청할 모드의 블록 하나를 사용한다. 모든 모드는 피처 전체에 적용한다. 02에서 전체 설계를 마치면 [03 Ultra 한 번](#implementation)으로 P0~P5를 모두 구현하고 통합한다.
+**다음 작업은 [02 Max 통합 설계](#design)다.** [01 분석 결과](analysis.ko.md)와 [진행 기록](progress.ko.md)을 이어받는다. 아래에서 요청할 모드의 블록 하나를 사용한다. 모든 모드는 피처 전체에 적용한다. 02에서 전체 설계를 마치면 [03 Ultra 한 번](#implementation)으로 P0~P5를 모두 구현하고 통합한다.
 
 [01 Ultra 분석](#analysis) → [02 Max 설계](#design) → [03 Ultra 구현](#implementation) → [04 Persistent 측정과 개선](#measure) → [05 Ultra 최종 교차 검증](#verify)
 

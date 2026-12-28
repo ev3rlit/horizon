@@ -2,11 +2,11 @@
 
 **아키텍처 설계 제안 · 2026-12-27 · 12-28 병합 대상 대조** · [피처 목록](../README.md) · [현재 월드 API](../multi-world-runtime/api.ko.md) · [에디터의 캔버스 도구](../../../packages/editor/PANELS.ko.md) · [현재 학습 관전 사용법](../reinforcement-learning-editor/v3/implementation.ko.md#watch)
 
-[P0~P5 개발 계획](development.ko.md) · [인수 시험 18개](development.ko.md#acceptance) · [01~05 모드별 프롬프트](prompt.ko.md)
+[P0~P5 개발 계획](development.ko.md) · [인수 시험 18개](development.ko.md#acceptance) · [01~05 모드별 프롬프트](prompt.ko.md) · [01 분석 결과](analysis.ko.md) · [진행과 재개](progress.ko.md)
 
 **목표는 게임이 평소 쓰는 장면을 한 번 정의하고, 사용자가 월드를 고르면 같은 장면을 어느 월드 뷰포트에서나 볼 수 있게 하는 것이다.** 게임을 추가할 때 강화학습 에디터와 월드 관리자의 소스 코드를 고치는 일을 없앤다. 캐릭터, 배경, 모션과 효과를 어떻게 그리는지는 게임이 결정한다. 에디터는 어느 월드를 어느 카메라로 볼지 결정한다.
 
-이 문서의 1~2절은 현행 동작과 재현 결과다. 3절부터는 제안이다. 새 포트, 선언과 예시는 아직 제공하는 API가 아니다. 이번 변경은 설계 제안까지이며 현재 Spellimals 관전은 계속 사용할 수 있다.
+이 문서의 1~2절은 현행 동작과 재현 결과다. 3절부터는 제안이다. 새 포트, 선언과 예시는 아직 제공하는 API가 아니다. [같은 틱에서 비교한 결과](analysis.ko.md#battle)는 01 분석에 기록했다. 기존 Spellimals 관전은 계속 사용할 수 있다.
 
 ## 1. 왜 월드 선택만으로 연결되지 않는가
 
@@ -23,7 +23,7 @@
 
 **병합 대상의 추가 경로.** 로컬 `main`의 `b255c603`에는 `packages/editor/src/host/presentation.ts`가 추가됐다. 신뢰한 `everlight.motion-assembly` 선언을 읽고 모션 예제의 `present`를 불러온다. `Scene`이 문서를 검증하고 `Tools`가 프로젝트의 `View`를 선택한다. 게임 프로젝트에서 뷰포트의 내용을 결정할 수 있는 기존 경로다. 현재 `View`의 입력은 에디터 한 개로, 서로 다른 실행 월드를 출력마다 고르는 계약이 없다. 프로젝트의 화면을 찾는 이 경로를 먼저 확장하고 게임 종류를 판별하는 두 번째 목록을 만들지 않는다.
 
-**Spellimals에서 이미 공유하는 부분과 아직 중복된 부분.** [일반 전투](../../../examples/spellimals/field/index.ts)는 [게임 뷰포트](../../../examples/spellimals/viewport.ts)의 `render`를 사용한다. [관전 화면](../../../examples/spellimals/learning/screen.ts)은 같은 뷰포트를 열지만 `explore`에 동물과 효과를 배치하는 함수를 따로 넘긴다. 두 경로는 지형·모델·자세 계산을 공유해도, 새 전투 효과를 한쪽에만 추가할 수 있다. 게임에 효과 하나를 추가했을 때 관전에도 자동으로 나타나는지를 통합 완료의 기준으로 삼는다.
+**Spellimals에서 이미 공유하는 부분과 아직 중복된 부분.** [여정 전투](../../../examples/spellimals/demo.ts)와 [필드 전투](../../../examples/spellimals/field/index.ts)는 [게임 뷰포트](../../../examples/spellimals/viewport.ts)의 `render`를 사용한다. [관전 화면](../../../examples/spellimals/learning/screen.ts)은 같은 뷰포트를 열지만 `explore`에 동물과 효과를 배치하는 함수를 따로 넘긴다. 두 경로는 지형·모델·자세 계산을 공유해도, 새 전투 효과를 한쪽에만 추가할 수 있다. 게임에 효과 하나를 추가했을 때 관전에도 자동으로 나타나는지를 통합 완료의 기준으로 삼는다.
 
 ## 2. 연결 실험과 설계 대안
 
