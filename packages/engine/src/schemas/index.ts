@@ -10,7 +10,11 @@ import { expansionHistorySchema } from '../composition/library.js'
 import { compilationReportSchema } from '../composition/incremental.js'
 import { publisherSchema, publicationSchema } from '../composition/publication.js'
 import { planExplanationSchema } from '../composition/explanation.js'
-import { telemetryOptionsSchema, telemetryReportSchema, causeReportSchema } from '../composition/telemetry.js'
+import {
+  telemetryOptionsSchema,
+  telemetryReportSchema,
+  causeReportSchema,
+} from '../composition/telemetry.js'
 import { gameSchema, replaySchema } from '../composition/schema.js'
 import { recordingSchema } from '../composition/recording.js'
 import { eventBatchSchema } from '../composition/batch.js'
@@ -63,7 +67,11 @@ import { metricsSchema, writeSchema as metricWriteSchema } from '../metrics/sche
 import { metricCollectorSchema } from '../metrics/processor.js'
 import { metricBindingsSchema } from '../metrics/bindings.js'
 import { metricSnapshotSchema } from '../metrics/snapshot.js'
-import { contextDocumentSchema, contextReportSchema, toolRequestSchema } from '../context-tools/schema.js'
+import {
+  contextDocumentSchema,
+  contextReportSchema,
+  toolRequestSchema,
+} from '../context-tools/schema.js'
 import { catalogSchema, translationSheetSchema } from '../localization/catalog.js'
 import { contextReplicationSchema, contextScheduleSchema } from '../network/context.js'
 import { projectSchema as worldProjectSchema } from '../worlds/definition.js'
