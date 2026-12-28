@@ -1,24 +1,14 @@
 import { z } from 'zod'
 import { execute, type Plan } from '../operation/index.js'
-import { pool, type ResourceLease, type Slot } from '../context/resources.js'
+import type { ResourceLease } from '../context/resources.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { scopeSchema } from '../execution/schema.js'
 import type { Scope, Ticket } from '../execution/types.js'
-import {
-  asIssue,
-  attempt,
-  EngineFault,
-  err,
-  issue,
-  ok,
-  type EngineIssue,
-  type Result,
-} from '../result.js'
-import { releaseOnce } from '../subscription.js'
+import { attempt, err, issue, type EngineIssue, type Result } from '../result.js'
 import { modelDisplayId, pickModelFace, type ModelArtifact, type ModelHit } from './artifact.js'
 import { readModelInputs, type ModelInputCut, type ModelInputs } from './comparison.js'
 import type { ModelAssets } from './deform.js'
-import { modelEditingPlan } from './editing-plan.js'
+import { modelFrames, modelWrites, scheduleModelJob } from './publication-channel.js'
 import { openModelSource, type EvaluatedModel } from './evaluate.js'
 import { applyModelRequests, type ModelChange, type ModelRequest } from './request.js'
 import {
@@ -199,21 +189,16 @@ export function openModelDocument(
       options.fileRevision === undefined
         ? undefined
         : freeze({ revision: options.fileRevision, evaluation })
-    let closed = false,
-      saving = false,
-      serial = 0
+    let closed = false
     const jobs = new Set<() => void>()
-    let display: Slot<ModelDisplay> | undefined
-    let pending: { controller: AbortController; view: string; device: number } | undefined
-    const invalidated = new Map<string, number>()
-    const submissions = new Map<string, (signal: AbortSignal) => Promise<ResourceLease<ModelDisplay>>>()
-    const frames = pool<ModelDisplay>({
-      async load(_, id, signal) {
-        const submit = submissions.get(id)
-        if (!submit) fail('staleDisplay', ['serial'])
-        return submit(signal)
+    const save = modelWrites<ModelSource>()
+    const frames = modelFrames(
+      scope,
+      () => closed,
+      (error) => {
+        if (error || draft.request === evaluation) diagnostic = error
       },
-    })
+    )
     function ensureOpen() {
       if (closed) fail('closed', [])
     }
@@ -232,11 +217,10 @@ export function openModelDocument(
       }
       if (!Number.isSafeInteger(latest + 1)) fail('revision', [])
       const request = ++latest
-      pending?.controller.abort()
+      frames.abort()
       draft = freeze({ request, batch })
       diagnostic = undefined
       const { inputs, release } = preparation ?? {}
-      const drop = releaseOnce(release)
       const current = inputs?.current
       let next: Calculated | undefined
       const change = attempt(() => {
@@ -281,63 +265,27 @@ export function openModelDocument(
           ),
         )
       })
-      const job = checked(
-        modelEditingPlan().open({
-          scope,
-          sources: { edit: { scope, source: ['edit'] } },
-          initial: {},
-          authorize: () => ok({ source: scope.id }),
-          prepare: () => ({ status: 'pending' }),
-          commit() {
-            const revoked = request === latest && current && next && current(next.cut) !== true
-            if (closed || request !== latest || base !== model)
-              return { status: 'failed', retry: false, error: issue('model.stale') }
-            if (!change.ok || revoked) {
-              diagnostic = change.ok ? issue('model.inputCut', { path: ['cut'] }) : change.error
-              return { status: 'failed', retry: false, error: diagnostic }
-            }
-            previous = base.plan.source
-            calculated = next
-            model = change.value.model
-            evaluation = request
-            return { status: 'committed', warnings: [] }
-          },
-          discard: drop,
-        }),
-      )
-      const stamp = { scope, source: ['edit'], clock: 'author', at: request, revision: request }
-      const ticket = checked(
-        job.advance({ scope, seq: 1, clock: 'author', through: request, cuts: {}, inputs: [stamp] }),
-      ).pending[0]
-      const cancel = () => {
-        if (!jobs.delete(cancel)) return
-        if (request === latest) {
-          draft = freeze({ request: evaluation, batch: [] })
-          diagnostic = undefined
-        }
-        job.dispose()
-        drop()
-      }
-      jobs.add(cancel)
-      return Object.freeze({
-        request,
-        ticket,
-        cancel,
-        complete() {
-          return attempt(() => {
-            if (!jobs.delete(cancel))
-              throw new EngineFault(issue(closed ? 'execution.closed' : 'execution.staleCompletion'))
-            try {
-              const notice = checked(job.complete({ ticket, result: { status: 'ready', outputs: [] } }))
-                .notices[0]
-              if (!notice) fail('unpublished', [])
-              if (notice.receipt.status === 'failed') throw new EngineFault(notice.receipt.error)
-              return checked(change)
-            } finally {
-              job.dispose()
-              drop()
-            }
-          })
+      return scheduleModelJob(scope, request, jobs, {
+        closed: () => closed,
+        release,
+        cancel() {
+          if (request === latest) {
+            draft = freeze({ request: evaluation, batch: [] })
+            diagnostic = undefined
+          }
+        },
+        commit() {
+          const revoked = request === latest && current && next && current(next.cut) !== true
+          if (closed || request !== latest || base !== model) return err(issue('model.stale'))
+          if (!change.ok || revoked) {
+            diagnostic = change.ok ? issue('model.inputCut', { path: ['cut'] }) : change.error
+            return err(diagnostic)
+          }
+          previous = base.plan.source
+          calculated = next
+          model = change.value.model
+          evaluation = request
+          return change
         },
       })
     }
@@ -350,7 +298,7 @@ export function openModelDocument(
           evaluation,
           model,
           calculated,
-          view: display?.value.frame,
+          view: frames.read()?.frame,
           file,
           diagnostic,
         }),
@@ -369,126 +317,38 @@ export function openModelDocument(
         })
       },
       async present({ view, device, tick, quality, displayRevision = model.plan.revision, submit }) {
-        const shown = display?.value.frame
-        if (
-          shown &&
-          shown.view === view &&
-          shown.device === device &&
-          shown.evaluation === evaluation &&
-          shown.tick === tick &&
-          ((quality === 'preview' && shown.quality === 'detail') ||
-            (quality &&
-              shown.quality &&
-              quality !== shown.quality &&
-              displayRevision === shown.displayRevision))
-        )
-          return err(issue('model.staleDisplay', { path: ['quality'] }))
         const base = model,
-          request = latest,
-          id = ++serial
-        const controller = new AbortController()
-        const { signal } = controller
-        const valid = () =>
-          !closed && !signal.aborted && model === base && request === latest && id === serial
-        const key = String(id)
-        try {
-          ensureOpen()
-          if (
-            !view ||
-            !Number.isSafeInteger(device) ||
-            device < 0 ||
-            device <= (invalidated.get(view) ?? -1) ||
-            !Number.isSafeInteger(displayRevision) ||
-            displayRevision < 0 ||
-            (tick !== undefined && (!Number.isSafeInteger(tick) || tick < 0))
-          )
-            fail('staleDisplay', ['view'])
-          pending?.controller.abort()
-          pending = { controller, view, device }
-          submissions.set(key, async (inner) => {
-            const lease = await submit(base, inner)
-            try {
-              const frame = await lease.confirmed
-              const { pose } = lease.value
-              // Static documents may carry a view tick without changing their geometry.
-              const matchingPose = pose
-                ? tick !== undefined &&
+          request = latest
+        return frames.present({
+          view,
+          device,
+          tick,
+          quality,
+          displayRevision,
+          evaluation,
+          revision: base.plan.revision,
+          current: () => base === model && request === latest,
+          submit: (signal) => submit(base, signal),
+          accepts({ pose }) {
+            // Static documents may carry a view tick without changing their geometry.
+            return pose
+              ? tick !== undefined &&
                   pose.tick === tick &&
                   pose.owner === modelDisplayId(base) &&
                   pose.editRevision === base.plan.revision
-                : tick === undefined || !base.parts.some((part) => part.deformation?.skin)
-              if (
-                !valid() ||
-                !Number.isSafeInteger(frame) ||
-                frame < 0 ||
-                lease.value.revision !== displayRevision ||
-                !matchingPose
-              )
-                fail('staleDisplay', ['frame'])
-              const token = freeze({
-                scope,
-                view,
-                device,
-                ...(tick !== undefined && { tick }),
-                serial: id,
-                frame,
-                displayRevision,
-                ...(quality && { quality }),
-                evaluation,
-                revision: base.plan.revision,
-              })
-              return {
-                value: Object.freeze({ frame: token, artifact: lease.value }),
-                release: () => lease.release(),
-              }
-            } catch (error) {
-              lease.release()
-              throw error
-            }
-          })
-          const ready = await frames.acquire({ key: 'model' }, key, signal)
-          if (!valid()) {
-            ready.release()
-            fail('staleDisplay', ['frame'])
-          }
-          const prior = display
-          display = ready
-          if (draft.request === evaluation) diagnostic = undefined
-          prior?.release()
-          return ok(ready.value.frame)
-        } catch (error) {
-          const fault = asIssue(error, 'effect', 'model.presentation')
-          const cause = fault.code === 'context.resource' ? (fault.cause ?? fault) : fault
-          if (valid()) diagnostic = cause
-          return err(cause)
-        } finally {
-          if (pending?.controller === controller) pending = undefined
-          submissions.delete(key)
-        }
-      },
-      invalidate(view, device) {
-        if (closed || !Number.isSafeInteger(device) || device < 0) return
-        invalidated.set(view, Math.max(device, invalidated.get(view) ?? -1))
-        if (pending?.view === view && pending.device <= device) pending.controller.abort()
-        if (display?.value.frame.view === view && display.value.frame.device <= device) {
-          const retired = display
-          display = undefined
-          retired.release()
-        }
-      },
-      retain() {
-        return attempt(() => {
-          ensureOpen()
-          if (!display) fail('unpublished', [])
-          return display.retain()
+              : tick === undefined || !base.parts.some((part) => part.deformation?.skin)
+          },
         })
       },
+      invalidate: frames.invalidate,
+      retain: frames.retain,
       pick(frame, hit) {
         return attempt(() => {
           ensureOpen()
-          if (!display || !sameData(frame, display.value.frame) || frame.evaluation !== evaluation)
+          const display = frames.read()
+          if (!display || !sameData(frame, display.frame) || frame.evaluation !== evaluation)
             fail('staleDisplay', ['frame'])
-          const picked = checked(pickModelFace(display.value.artifact, hit))
+          const picked = checked(pickModelFace(display.artifact, hit))
           const owner = model.parts.find((part) => part.id === picked.part)
           if (!owner || !owner.solid.faces.some((face) => sameData(face.key, picked.face)))
             fail('selectionOwner', ['instance'])
@@ -503,29 +363,20 @@ export function openModelDocument(
           if (base !== model || revision !== base.plan.revision || file?.revision !== expected)
             fail('stale', ['revision'])
         }
-        if (saving) return err(issue('revision.busy'))
-        saving = true
-        try {
-          guard()
-          const value = await write(base.plan.source, guard)
-          file = freeze({ revision: value, evaluation: saved })
-          return ok(value)
-        } catch (error) {
-          const fault = asIssue(error, 'effect', 'model.save')
-          if (!closed && base === model) diagnostic = fault
-          return err(fault)
-        } finally {
-          saving = false
-        }
+        const result = await save(base.plan.source, guard, write, (revision) => {
+          file = freeze({ revision, evaluation: saved })
+        })
+        if (!result.ok && !closed && base === model && result.error.code !== 'revision.busy')
+          diagnostic = result.error
+        return result
       },
       dispose() {
         if (closed) return
         closed = true
-        pending?.controller.abort()
+        frames.abort()
         for (const cancel of jobs) cancel()
         previous = undefined
-        display?.release()
-        display = undefined
+        frames.dispose()
       },
     }
     return Object.freeze(document)
