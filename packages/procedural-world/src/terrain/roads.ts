@@ -147,7 +147,7 @@ function road(
   anchors.push({ id: ids.at(-1)!, s: length, x, y, z })
   const junction = anchors.find((p) => p.id === access)?.s
   const last = sections.length - 1
-  const turns = sections.map((p, i) => {
+  const turns = sections.map((_, i) => {
     const a = sections[Math.max(0, i - 1)],
       b = sections[Math.min(last, i + 1)]
     return (a.fz * b.fx - a.fx * b.fz) / (b.s - a.s)
@@ -285,5 +285,23 @@ export function accessRoad(main: Road, args: Alignment, original: (x: number, z:
     }
   choices.sort((a, b) => a.cost - b.cost || a.road.length - b.road.length)
   if (!choices.length) fail('alignment', 'no feasible approach ' + rejected.join(','), access.at)
-  return { side: choices[0].road, junctionS: s }
+  const raw = choices[0].road
+  const side: Road = {
+    ...raw,
+    point(station, t) {
+      const p = raw.point(station, t)
+      if (station < 8) {
+        // Attach the entrance to exact main edge samples, then blend out
+        // the tangent correction while preserving the designed centreline.
+        const join = main.point(s - t, main.laneM),
+          base = raw.point(0, t)
+        p.x += (join.x - base.x) * (1 - station / 8)
+        p.z += (join.z - base.z) * (1 - station / 8)
+        p.y = mix(join.y, p.y, station / 8)
+      }
+      p.y = mix(b.y, p.y, smooth(0, 8, raw.length - station))
+      return p
+    },
+  }
+  return { side, junctionS: s }
 }
