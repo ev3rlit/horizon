@@ -1,0 +1,319 @@
+{
+  "kind": "everlight.editor",
+  "version": 2,
+  "workspace": {
+    "version": 1,
+    "id": "boreal-comparison",
+    "documents": {
+      "world": "worlds/01-boreal.json"
+    },
+    "objects": [
+      {
+        "id": "view",
+        "kind": "viewport",
+        "document": "world",
+        "selectionScope": "scene"
+      },
+      {
+        "id": "pinned",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "east-guard"
+        }
+      },
+      {
+        "id": "following",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "selection",
+          "scope": "scene"
+        }
+      },
+      {
+        "id": "rl-session-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-environments-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-environment-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-returns-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-metrics-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-checkpoints-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      }
+    ],
+    "layout": {
+      "kind": "tabs",
+      "active": 1,
+      "children": [
+        {
+          "kind": "canvas",
+          "children": [
+            {
+              "position": [
+                0,
+                0
+              ],
+              "size": [
+                960,
+                640
+              ],
+              "content": {
+                "ref": "view"
+              }
+            },
+            {
+              "position": [
+                984,
+                0
+              ],
+              "size": [
+                360,
+                640
+              ],
+              "content": {
+                "kind": "split",
+                "axis": "vertical",
+                "ratio": 0.5,
+                "children": [
+                  {
+                    "ref": "pinned"
+                  },
+                  {
+                    "ref": "following"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "canvas",
+          "children": [
+            {
+              "position": [
+                0,
+                0
+              ],
+              "size": [
+                1384,
+                154
+              ],
+              "content": {
+                "ref": "rl-session-1"
+              }
+            },
+            {
+              "position": [
+                0,
+                168
+              ],
+              "size": [
+                302,
+                460
+              ],
+              "content": {
+                "ref": "rl-environments-1"
+              }
+            },
+            {
+              "position": [
+                316,
+                168
+              ],
+              "size": [
+                606,
+                460
+              ],
+              "content": {
+                "ref": "rl-environment-1"
+              }
+            },
+            {
+              "position": [
+                936,
+                168
+              ],
+              "size": [
+                448,
+                460
+              ],
+              "content": {
+                "ref": "rl-returns-1"
+              }
+            },
+            {
+              "position": [
+                0,
+                642
+              ],
+              "size": [
+                922,
+                260
+              ],
+              "content": {
+                "ref": "rl-metrics-1"
+              }
+            },
+            {
+              "position": [
+                936,
+                642
+              ],
+              "size": [
+                448,
+                260
+              ],
+              "content": {
+                "ref": "rl-checkpoints-1"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "notes": {
+    "tabs": [
+      {
+        "id": "canvas-1",
+        "title": "캔버스 1"
+      },
+      {
+        "id": "canvas-2",
+        "title": "캔버스 2"
+      }
+    ],
+    "tools": [
+      {
+        "id": "rl-session-1",
+        "kind": "rl-session",
+        "version": 1
+      },
+      {
+        "id": "rl-environments-1",
+        "kind": "rl-environments",
+        "version": 1
+      },
+      {
+        "id": "rl-environment-1",
+        "kind": "rl-environment",
+        "version": 1
+      },
+      {
+        "id": "rl-returns-1",
+        "kind": "rl-returns",
+        "version": 1
+      },
+      {
+        "id": "rl-metrics-1",
+        "kind": "rl-metrics",
+        "version": 1
+      },
+      {
+        "id": "rl-checkpoints-1",
+        "kind": "rl-checkpoints",
+        "version": 1
+      }
+    ],
+    "bookmarks": [],
+    "links": [],
+    "bindings": [
+      {
+        "from": {
+          "tool": "rl-session-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-environments-1",
+          "port": "run"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-environments-1",
+          "port": "decision"
+        },
+        "to": {
+          "tool": "rl-environment-1",
+          "port": "decision"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-session-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-returns-1",
+          "port": "run"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-session-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-metrics-1",
+          "port": "run"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-session-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-checkpoints-1",
+          "port": "run"
+        }
+      }
+    ]
+  }
+}
