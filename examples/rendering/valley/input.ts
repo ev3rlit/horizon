@@ -37,7 +37,7 @@ export function placement(id: number) {
     x,
     y: height(x, z),
     z,
-    species,
+    species: species as 'pine' | 'rock' | 'roof',
     radius: species === 'pine' ? 2 + k : species === 'rock' ? k : 3,
   }
 }

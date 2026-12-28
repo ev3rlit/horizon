@@ -1,0 +1,106 @@
+// One browser and one device at a time. Functional readback, not a timing run.
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { build } from 'esbuild'
+const root = 'examples/rendering/valley/'
+const { outputFiles } = await build({
+  stdin: {
+    resolveDir: process.cwd(),
+    contents: `
+ import {openValley} from './examples/rendering/valley/frame'
+ import {createWebGPUDevice} from '@everlight/rendering/webgpu'
+ import {createWebGL2Device} from '@everlight/rendering/webgl2'
+ globalThis.check=async (api,size)=>{
+  const canvas=document.createElement('canvas')
+  canvas.width=size[0]; canvas.height=size[1]; document.body.append(canvas)
+  const device=await (api==='webgpu'?createWebGPUDevice({canvas}):createWebGL2Device({canvas,debug:true}))
+  const scene=await openValley(device,size,undefined,undefined,true)
+  try {
+    await scene.frame(0)
+    await scene.frame(1/60)
+    await device.idle()
+    const report=scene.view.inspect()
+    const pixels=await scene.view.capture('far.owner')
+    const depth=await scene.view.capture('scene.depth')
+    const ids=new Set(),seen={},samples=[]
+    let unknown=0,background=0,owned=0,invalid=0
+    for(let i=0;i<pixels.data.length;i+=4){
+      const rgba=pixels.data
+      const token=(Math.round(255*rgba[i])|(Math.round(255*rgba[i+1])<<8)|(Math.round(255*rgba[i+2])<<16)|(Math.round(255*rgba[i+3])<<24))>>>0
+      if(!token){background++;continue}
+      owned++
+      if(!(depth.data[i/4]>0))invalid++
+      const ref=scene.table().get(token)
+      if(!ref){unknown++;continue}
+      if(!ids.has(token)){ids.add(token);samples.push(i)}
+      seen[ref.node]=(seen[ref.node]??0)+1
+    }
+    for(const resource of ['gbuffer.albedo','gbuffer.normal','gbuffer.material','gbuffer.motion','display.color']){
+      const frame=await scene.view.capture(resource)
+      if(frame.width!==size[0]||frame.height!==size[1])throw Error(resource+' is scaled')
+      if(samples.some(i=>!frame.data.subarray(i,i+4).every(Number.isFinite)))throw Error(resource+' invalid texels')
+    }
+    return {api,size,actual:report.renderSize,owned,background,unknown,invalid,unique:ids.size,seen,metrics:Object.fromEntries(Object.entries(report.metrics).filter(([k])=>k.startsWith('render.far')))}
+  } finally{scene.dispose();device.dispose()}
+ }`,
+  },
+  format: 'iife',
+  bundle: true,
+  target: 'es2023',
+  write: false,
+  tsconfig: 'examples/rendering/tsconfig.json',
+})
+const browser = await chromium.launch({
+  channel: 'chrome',
+  chromiumSandbox: true,
+  ignoreDefaultArgs: ['--enable-unsafe-swiftshader'],
+})
+try {
+  for (const api of process.argv[2] ? [process.argv[2]] : ['webgpu', 'webgl2'])
+    for (const h of process.argv[3] ? [Number(process.argv[3])] : [1080, 2160]) {
+      const page = await browser.newPage()
+      try {
+        await page.route('http://localhost/**', (route) =>
+          route.fulfill({
+            contentType: 'text/html',
+            body: '<!doctype html><title>Far fixture</title><body></body>',
+          }),
+        )
+        await page.goto('http://localhost/')
+        page.on('console', (m) => {
+          if (m.type() === 'error' || m.type() === 'warning') console.error(m.text().slice(0, 1100))
+        })
+        await page.addScriptTag({ content: outputFiles[0].text })
+        const result = await page.evaluate(
+          async ([api, size]) => {
+            const gl = document.createElement('canvas').getContext('webgl2')
+            const renderer = gl?.getExtension('WEBGL_debug_renderer_info')
+            const model = renderer ? gl.getParameter(renderer.UNMASKED_RENDERER_WEBGL) : null
+            const adapter = api === 'webgpu' && (await navigator.gpu?.requestAdapter())
+            try {
+              return {
+                model,
+                adapter: adapter
+                  ? [adapter.info.vendor, adapter.info.architecture, adapter.info.isFallbackAdapter]
+                  : null,
+                ...(await window.check(api, size)),
+              }
+            } catch (e) {
+              throw Error(e.stack + ' ' + JSON.stringify(e.data ?? e.message).slice(0, 2400))
+            }
+          },
+          [api, [(h * 16) / 9, h]],
+        )
+        console.log(JSON.stringify({ browser: browser.version(), ...result }))
+        assert.deepEqual(result.actual, result.size)
+        assert.equal(result.unknown + result.invalid, 0)
+        assert(result.background > 0 && result.owned > 0)
+        for (const node of ['ground', 'ledge0', 'ledge1', 'ledge2', 'ledge3'])
+          assert(result.seen[node] > 0, node + ' missing')
+      } finally {
+        await page.close()
+      }
+    }
+} finally {
+  await browser.close()
+}
