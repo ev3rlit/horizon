@@ -39,7 +39,7 @@ import { structureSize, branchCount, foliageCount, timber, jointed, leaves, leaf
 import { horizonCapacity } from './horizon'
 import { capacity } from './patches'
 import { farSurface } from '@everlight/rendering/features'
-import { cast, sunlight, reliefCaster } from './sun'
+import { cast, sunlight, reliefCaster, projection } from './sun'
 import { bands as base, type Band } from './planting'
 import { area, ribbons, sourceLayer, type RibbonBand } from './ribbons'
 
@@ -74,7 +74,13 @@ export type Assets = {
   stems: Float32Array
   patterns: Float32Array
 } & Record<keyof typeof atlasSizes, Uint8Array[]>
-export type Weather = { optics: LensState; eye: number[]; facing: number[]; heights: number[] }
+export type Weather = {
+  sunlight: boolean
+  optics: LensState
+  eye: number[]
+  facing: number[]
+  heights: number[]
+}
 export function habitat(assets: Assets, state: Weather): HostModule {
   return {
     id: 'wilderness',
@@ -82,6 +88,7 @@ export function habitat(assets: Assets, state: Weather): HostModule {
       'meadow.heights': () => state.heights,
       'meadow.skyRevision': () => state.optics.generation,
       'meadow.sampleSky': () => state.optics.cache,
+      'meadow.sunlight': () => Number(state.sunlight),
       'meadow.stationary': () => state.optics.fixed,
       'meadow.eye': () => state.eye,
       'meadow.facing': () => state.facing,
@@ -587,15 +594,24 @@ export function grassland(
       { category: 'post', description: 'Native pixel integration and present.' },
       texture('film', { format: 'rgba8unorm', size: extent.output(), lifetime: lifetime.history(1) }),
       pass.image('develop', {
-        uniforms: { facing: vec4f(input('meadow.facing')), stationary: f32(input('meadow.stationary')) },
+        uniforms: {
+          facing: vec4f(input('meadow.facing')),
+          stationary: f32(input('meadow.stationary')),
+          eye: vec4f(input('meadow.eye')),
+          sunlight: f32(input('meadow.sunlight')),
+        },
         reads: [
+          ...(!showLayers ? [read('sunMap', { compare: true })] : []),
           read('exposure'),
           read('depth', { as: 'zBuffer' }),
           read('film', { as: 'history', previous: 1 }),
         ],
         writes: [write('film')],
-        samplers: { glass: sampler({ filter: 'linear' }) },
-        program: showLayers ? layerView : common + develop,
+        samplers: {
+          glass: sampler({ filter: 'linear' }),
+          ...(!showLayers ? { pcf: sampler({ compare: 'greater-equal' }) } : {}),
+        },
+        program: showLayers ? layerView : common + projection + develop,
       }),
       pass.present('screen', { from: 'film' }),
     ),

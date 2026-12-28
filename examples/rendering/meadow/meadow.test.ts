@@ -194,6 +194,7 @@ const mock: HostModule = {
     'meadow.heights': () => [0.69, 0.76, 0.87, 0.55],
     'meadow.sampleSky': () => 1,
     'meadow.skyRevision': () => 0,
+    'meadow.sunlight': () => 1,
     'meadow.stationary': () => 0,
     'meadow.eye': () => [0, 1.63, 0, 0],
     'meadow.facing': () => [1, 0, 1, 0],

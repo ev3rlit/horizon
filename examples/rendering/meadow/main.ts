@@ -58,6 +58,7 @@ async function start() {
   const state = {
     optics: { generation: 0, cache: 0, fixed: 0 },
     heights: ui.heights,
+    sunlight: ui.sunlight,
     eye: [0, 0, 0, 0],
     facing: [1, 0, 1, 0],
   }
@@ -153,6 +154,7 @@ async function start() {
     status.leaves = String(cells.leaves())
     status.visibleLeaves = String(cells.visibleLeaves())
     const camera = lens(ui.pose, land)
+    state.sunlight = ui.sunlight
     state.optics = focus(ui.pose)
     state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]
     state.facing = [

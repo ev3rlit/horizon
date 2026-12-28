@@ -7,6 +7,8 @@ const icons = {
   profile: 'M2 12h5l3-8 4 16 3-8h5',
   gallery: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   wind: 'M3 8h11c4 0 4-6 0-6-1.8 0-2.7 1.1-2.7 2.5M2 12h17c4.4 0 4.4-6 1-6M4 16h10c4 0 4 6 0 6-1.6 0-2.6-.9-2.6-2.2',
+  sunlight:
+    'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
   pause: 'M8 5v14M16 5v14',
   play: 'M6 4l13 8-13 8z',
   reset: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
@@ -33,6 +35,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
   const ui = {
     revision: 0,
     strength: meadow.wind,
+    sunlight: query.get('sun') !== '0',
     heights: bands.filter((b) => b.from === 0).map((b) => Number(b.height)),
     pose: vantage(1),
     paused: query.get('paused') === '1',
@@ -64,6 +67,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
   }
   function update() {
     icon('pause', ui.paused ? 'play' : 'pause', ui.paused ? '재생 · Space' : '일시정지 · Space')
+    el('sunlight').ariaPressed = String(ui.sunlight)
     el('wind').ariaPressed = String(ui.wind)
     el('profile').ariaPressed = String(!el('profiler').hidden)
     el('shots')
@@ -92,6 +96,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
   const n = Number(query.get('view'))
   select(views[n - 1] ? n : 1)
   icon('gallery', 'gallery', '그래픽 데모')
+  icon('sunlight', 'sunlight', '햇살과 산란광 · L')
   icon('wind', 'wind', '바람 · G')
   icon('view', 'view', '시점 · 1–9')
   icon('profile', 'profile', '프로파일 · P')
@@ -134,6 +139,11 @@ export function controls(query: URLSearchParams, backend: string, height: number
     ui.revision++
     update()
   }
+  el('sunlight').onclick = () => {
+    ui.sunlight = !ui.sunlight
+    ui.revision++
+    update()
+  }
   el('wind').onclick = () => {
     ui.wind = !ui.wind
     ui.revision++
@@ -161,6 +171,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
         const url = new URL(location.href)
         url.searchParams.set('api', opt('api').value)
         url.searchParams.set('reach', opt('reach').value)
+        url.searchParams.set('sun', ui.sunlight ? '1' : '0')
         url.searchParams.set('wind', ui.wind ? '1' : '0')
         url.searchParams.set('paused', ui.paused ? '1' : '0')
         url.searchParams.set('h', opt('size').value)
@@ -173,6 +184,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
     KeyR: 'reset',
     KeyP: 'profile',
     KeyG: 'wind',
+    KeyL: 'sunlight',
   }
   addEventListener('keydown', (e) => {
     if (

@@ -210,6 +210,60 @@ export const develop = wgsl`
 fn exposureAtEye(value:vec3f)->vec3f {
   return value*(1.+u.facing.w)/(vec3f(1.)+u.facing.w*value);
 }
+// Light the winning sample once, including distant crowns and grass aggregates.
+// Project an overhead cloud field down the same solar vector as the casters.
+fn lateLight(rgb:vec3f,ray:vec3f,distance:f32,skyPixel:bool)->vec3f {
+  let sun=normalize(vec3f(-1.,.39,.225));
+  let mu=max(0.,dot(ray,sun));
+  let forward=mu*mu*mu*mu;
+  let glow=forward*forward;
+  let amber=vec3f(1.,.766,.456);
+  if(skyPixel){
+    let halo=glow*(.083+.28*glow*glow);
+    return rgb+(1.-rgb)*amber*halo;
+  }
+  let rel=ray*distance;
+  let worldPos=u.eye.xyz+rel;
+  let plane=worldPos.xz-worldPos.y*(sun.xz/sun.y);
+  let p=plane*vec2f(.0061,.0093)+vec2f(4.69,8.32);
+  let cover=noise(p)*.68+noise(vec2f(p.x+p.y,p.y-p.x)*1.74+8.)*.32;
+  let opening=smoothstep(.31,.66,cover);
+  let skyLight=vec3f(.716,.799,.932);
+  let beam=vec3f(1.30,1.166,.988);
+  var lit=mix(skyLight,beam,opening);
+  var mist=vec3f(0.);
+  // The local map is snapped in sun space. Sample the line from the eye
+  // only inside woodland, and stop at the first visible surface.
+  if(u.facing.w>.012){
+    let woods=smoothstep(.012,.27,u.facing.w);
+    let reach=min(12.,distance);
+    let start=sunPosition(vec3f(0.)).xyz;
+    let stepRay=(lightPlane(ray*reach)-vec3f(0.,0.,.5))*.125;
+    var gaps=0.;
+    for(var i=0;i<8;i++){
+      let s=start+stepRay*(f32(i)+.5);
+      let edge=max(abs(s.x),abs(s.y));
+      let v=textureSampleCompareLevel(sunMap,pcf,s.xy*vec2f(.5,-.5)+.5,s.z);
+      gaps+=v*(1.-smoothstep(.76,.99,edge));
+    }
+    // The eye adapts under the canopy. Keep the cool skylight on shaded
+    // bark, while sun-facing gaps warm both the leaf edges and the air.
+    let stop=start+stepRay*8.;
+    let inside=1.-smoothstep(.76,.99,max(abs(stop.x),abs(stop.y)));
+    let direct=textureSampleCompareLevel(sunMap,pcf,stop.xy*vec2f(.5,-.5)+.5,stop.z+.00017);
+    let flecks=inside*direct*(1.-smoothstep(9.,12.,distance));
+    lit=mix(lit,vec3f(.857,.93,1.036)+amber*(.22*opening+.76*flecks),woods);
+    mist=amber*woods*reach*((.0016+.003*forward)+gaps*.125*(.006+.028*forward));
+  }
+  let falloff=exp(-distance*.0019);
+  let modulation=rgb*(lit-1.)*falloff;
+  let air=(1.-exp(-distance*.006))*(.036+.25*glow);
+  let rim=forward*(.035+.11*opening);
+  let radiance=rgb+modulation+mist+(1.-rgb)*amber*(air+rim*falloff);
+  // A gentle shoulder keeps highlights on individual blades separated.
+  let excess=max(vec3f(0.),radiance-.78);
+  return radiance-excess+excess/(1.+excess*3.8);
+}
 fn encodedDistance(z:f32)->f32 {return saturate(.22+log2(max(.03,z))*.059);}
 fn kernel(id:vec3u)->Out {
   let size=view.outputSize;
@@ -234,8 +288,17 @@ fn kernel(id:vec3u)->Out {
   let axis=mix((a+b)*.5,(c+e)*.5,diagonal.x/max(.0001,diagonal.x+diagonal.y));
   let edge=smoothstep(.085,.42,contrast);
   let spatial=mix(neighborhood,axis,.42*edge);
-  let fresh=exposureAtEye(mix(center,spatial,.19+.42*edge)*lens)+grain;
+  let sampleColor=exposureAtEye(mix(center,spatial,.19+.42*edge)*lens);
   let z=view.near/max(.000001,depth);
+  var fresh=sampleColor+grain;
+  var boundsOffset=vec3f(0.);
+  if(u.sunlight>.5){
+    let nearPoint=view.inverseViewProjection*vec4f(uv*vec2f(2.,-2.)+vec2f(-1.,1.),1.,1.);
+    let along=nearPoint.xyz*vec3f(1.,1.,-1.);
+    let light=lateLight(sampleColor,normalize(along),z*length(along),depth==0.);
+    boundsOffset=light-sampleColor;
+    fresh=light+grain;
+  }
   let stored=encodedDistance(z);
   var rgb=fresh;
   if(valid_history&&view.historyValid!=0u) {
@@ -259,7 +322,7 @@ fn kernel(id:vec3u)->Out {
     }
     if(front){
       let gap=abs(last.a-expected);
-      let prior=clamp(last.rgb,low-.012,high+.012);
+      let prior=clamp(last.rgb,low+boundsOffset-.012,high+boundsOffset+.012);
       let motion=length((uv-before)*size);
       let blend=(.72-.48*smoothstep(1.,18.,motion))*(1.-smoothstep(.004,.025,gap));
       rgb=mix(fresh,prior,blend*(1.-.72*smoothstep(.06,.35,length(last.rgb-prior))));
