@@ -6,6 +6,8 @@
 
 [VAST WILDERNESS](../../guides/rendering/wilderness.ko.md)는 대규모 인스턴싱, 식생 군락, 거리 전환, 가시성, 캐시, 잎의 표현과 떨림, 성능 측정을 다룬다. 영어 기술어 `incremental upload`로 찾으면 `farSpace.changedWords`의 입력 단위와 [실제 장면의 호출 및 제출 기록](../../../packages/cli/guides/commands.ko.md#vast-wilderness에서-대규모-식생-배치와-부분-전송-찾기)을 비교할 수 있다.
 
+[BASALT REACH](../../guides/rendering/basalt.ko.md)는 `shader pass bindings`로 찾는 실행 예제와 `stable instance slots`로 찾는 [카메라 회전 전후의 전송 기록](../../../packages/cli/guides/commands.ko.md#basalt-reach에서-셰이더-연결과-회전-비용-찾기)을 제공한다. [별도 제안](../engine-skills/basalt-reach-proposal.ko.md)에 제작 에이전트가 소스로 확인해야 했던 지점과 CLI에서 더 보여줄 정보를 정리했다.
+
 저장소 루트에서 `npm run build:core`로 색인을 만든 뒤 아래 순서로 조회한다.
 
 ```sh

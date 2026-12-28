@@ -678,6 +678,8 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 
 **가이드 검색과 제작 노하우 결정(2026-12-29).** 가이드 검색이 언어 간 자동 변환을 지원하지 않아 [엔진 사용법 찾기](../../rules/engine-usage/README.md)와 Everlight 스킬에서 짧은 영어 기술어를 먼저 쓴다. [VAST WILDERNESS](../guides/rendering/wilderness.ko.md)의 배치·최적화 판단 기준은 필요한 메모에서 골라 읽고, 공용 API와 장면 전용 정책, 기록 장치 제출과 실기 측정을 구분한다.
 
+**BASALT REACH 제작 경험 반영(2026-12-29).** 제작 에이전트가 추가로 소스를 확인해야 했던 셰이더 입출력과 부분 전송을 [D22 가이드](../guides/rendering/basalt.ko.md)와 단일 Everlight 스킬에 연결했다. CLI에서 같은 장면의 고정·회전·횡단 제출을 조회한다. 저장된 실기 간격·픽셀 검산과 새 기록 장치 제출을 구분하며 자동 연결 분석은 [후속 제안](../features/engine-skills/basalt-reach-proposal.ko.md)에 둔다.
+
 **남은 결정.** `api`가 `function`의 내용을 모두 포함한다. `function` 명령을 없앨지는 정하지 않았다.
 
 ## 렌더링 분석에서 확인한 내용
