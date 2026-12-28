@@ -118,6 +118,7 @@ async function start() {
     const selectionMs = performance.now() - selectionStart
     status.instances = String(total)
     status.crowns = String(cells.forest())
+    status.leaves = String(cells.leaves())
     const camera = lens(ui.pose, land)
     state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]
     state.facing = [

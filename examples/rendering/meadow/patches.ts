@@ -1,3 +1,4 @@
+import { nearShoots, leavesPerShoot } from './shoots'
 import { forwardGrid, horizon, stride } from './horizon'
 import { reachesShadowMap } from './sun'
 import { treeIndex } from './canopy'
@@ -86,7 +87,12 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     })
     count = selected.reduce((n, a) => n + (a.length * area) / 4, 0)
     const nearby = trees(pose)
-    selected.push(nearby.color, range.update(pose), nearby.cast)
+    selected.push(
+      nearby.color,
+      range.update(pose),
+      nearby.cast,
+      nearShoots(land, skeleton, nearby.cast, pose),
+    )
     count += selected[bands.length].length / 2 + range.candidates()
     return count
   }
@@ -100,6 +106,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
       'treesClose',
       'woodCells',
       'treesSun',
+      'nearShoots',
     ].entries()) {
       const data = selected[i],
         generation = ctx.generation(id)
@@ -120,6 +127,8 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     inputs: {
       'meadow.hasCasters': () => Number(selected[bands.length + 2].length > 0),
       'meadow.castingTrees': () => selected[bands.length + 2].length / 4,
+      'meadow.buds': () => selected[bands.length + 3].length / 8,
+      'meadow.hasBuds': () => Number(selected[bands.length + 3].length > 0),
       'meadow.stands': () => selected[bands.length].length / 4,
       'meadow.horizon': () => (selected[bands.length + 1].length * stride) / 4,
       'meadow.hasHorizon': () => Number(selected[bands.length + 1].length > 0),
@@ -139,6 +148,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     module,
     stems: range.sorted,
     forest: range.candidates,
+    leaves: () => (selected[bands.length + 3].length / 8) * leavesPerShoot,
     casters: () => shadow.reduce((n, s) => n + s, 0),
     breakdown: () => Object.fromEntries(bands.map((b, i) => [b.id, (selected[i].length * area) / 4])),
   }

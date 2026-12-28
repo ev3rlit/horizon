@@ -1,0 +1,215 @@
+import { outerLeafRange, budShape } from './buds'
+import { wgsl } from '@everlight/rendering'
+import { wrap, type Land } from './land'
+import type { Pose } from './camera'
+import { shoots, recordCount } from './canopy'
+
+// Each bud in the original crown gives rise to seven twigs. The mesh and
+// its more distant spray share the same tip, lighting and wind field.
+export const twigFan = 7
+export const bladesPerTwig = 9
+export const leavesPerShoot = twigFan * bladesPerTwig
+export const shootCapacity = 65536
+const stemVertices = (1 + twigFan) * 6
+export const tipVertices = stemVertices + leavesPerShoot * 15
+
+export function shootIndices() {
+  const indices: number[] = []
+  const quad = (a: number, b: number, c: number, d: number) => indices.push(a, b, c, c, b, d)
+  for (let i = 0; i <= twigFan; i++)
+    for (let face = 0; face < 3; face++) {
+      const a = i * 6 + face,
+        b = i * 6 + ((face + 1) % 3)
+      quad(a, b, a + 3, b + 3)
+    }
+  for (let leaf = 0; leaf < leavesPerShoot; leaf++)
+    for (let v = 0; v < 4; v++)
+      for (let u = 0; u < 2; u++) {
+        const base = stemVertices + 15 * leaf + v * 3 + u
+        quad(base, base + 1, base + 3, base + 4)
+      }
+  return new Uint32Array(indices)
+}
+export const shootTopology = shootIndices()
+
+// Only upload shoot identities. Cull in the undeformed frame; the shader
+// computes the blend at that same anchor, so a moving tip cannot select LOD.
+// An extra margin covers survey float16 conversion and bilinear filtering.
+export function nearShoots(
+  land: Land,
+  skeleton: Float32Array | undefined,
+  trees: Float32Array,
+  pose: Pose,
+) {
+  if (!skeleton || !trees.length) return new Float32Array()
+  const picked: number[] = []
+  const eye = land.height(pose.x, pose.z) + pose.height
+  const reach = outerLeafRange + 0.19
+  for (let i = 0; i < trees.length; i += 4) {
+    const x = trees[i],
+      z = trees[i + 1],
+      height = trees[i + 2],
+      type = trees[i + 3]
+    const dx = wrap(x - pose.x),
+      dz = wrap(z - pose.z),
+      dy = land.height(pose.x + dx, pose.z + dz) - eye
+    if (
+      dx * dx + dz * dz > (reach + height * 0.85) ** 2 ||
+      dy - height * 0.12 > reach ||
+      dy + height * 1.1 < -reach
+    )
+      continue
+    const species = Math.floor(type)
+    const seed = type - species
+    const scale = height * (0.84 + 0.38 * ((seed * 31) % 1))
+    const cos = Math.cos(seed * 6.283),
+      sin = Math.sin(seed * 6.283)
+    const ax = dx * cos + dz * sin,
+      az = dz * cos - dx * sin
+    const base = (species * recordCount + 384) * 8
+    for (let k = 0; k < shoots; k++) {
+      const at = base + k * 8
+      const y = dy + height * (skeleton[at + 5] - 0.02)
+      if (Math.abs(y) > reach) continue
+      const u = ax + scale * skeleton[at + 4],
+        v = az + scale * skeleton[at + 6]
+      if (u * u + v * v + y * y > reach * reach) continue
+      picked.push(x, z, height, type, k, 0, 0, 0)
+    }
+  }
+  if (picked.length > shootCapacity * 8) throw Error('Shoot buffer capacity exceeded')
+  return new Float32Array(picked)
+}
+
+export const closeLeaves =
+  budShape +
+  wgsl`
+struct BudVertex {
+  @builtin(position) position:vec4f,
+  @location(0) uv:vec2f,
+  @location(1) normal:vec3f,
+  @location(2) rel:vec3f,
+  @location(3) hue:vec3f,
+  @location(4) data:vec3f,
+}
+@vertex
+fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location(1) bud:vec4f)->BudVertex {
+  let p=specimen.xy+round((u.eye.xz-specimen.xy)/2048.)*2048.;
+  let ground=field(p);
+  let root=vec3f(p.x,ground.x,p.y)-u.eye.xyz;
+  let species=u32(specimen.w);
+  let pine=species>=4u;
+  let h=specimen.z;
+  let seed=fract(specimen.w);
+  let sc=vec2f(cos(seed*6.283),sin(seed*6.283));
+  let spread=h*(.84+.38*fract(seed*31.));
+  let k=u32(bud.x);
+  let part=skeleton[species*${recordCount}u+384u+k];
+  let start=part.low.xyz;
+  let end=part.high.xyz;
+  let g=fract(f32(k)*.618034+seed);
+  let radius=select(.077,.071,pine)*(.61+.79*fract(g*75.));
+  let stem=index<${stemVertices}u;
+  let leaf=max(index,${stemVertices}u)-${stemVertices}u;
+  let fan=select((leaf/15u)/${bladesPerTwig}u+1u,index/6u,stem);
+  let branch=f32(fan);
+  let rank=f32(leaf/15u%${bladesPerTwig}u);
+  let phase=fract(g*187.13+branch*.61803);
+  let phi=(g+.381966*branch)*6.2831853;
+  let axis=vec3f(cos(phi),0.,sin(phi));
+  let vertical=vec3f(0.,1.,0.);
+  let lift=fract(29.17*phase)*1.25-.47;
+  let forward=normalize(axis+vertical*lift);
+  let spring=sin(u.eye.w*(1.76+phase)+g*41.+branch*.67)*u.facing.z;
+  let origin=select(mix(start,end,.55+.44*phase),start,fan==0u);
+  let tip=select(origin+radius*(forward*(.285+.19*phase)+vec3f(.021,.013,.0)*spring),end,fan==0u);
+  let aim=normalize(tip-origin+vec3f(.0,.000001,.0));
+  let side=normalize(cross(aim,vec3f(.002,1.,.0)));
+  let up=cross(side,aim);
+  var pos=vec3f(0.);
+  var normal=vec3f(0.);
+  var tint=vec3f(0.);
+  var uv=vec2f(0.);
+  var variant=-1.;
+  if(stem){
+    let along=f32((index/3u)%2u);
+    let theta=f32(index%3u)*2.094395;
+    normal=side*cos(theta)+up*sin(theta);
+    let width=radius*select(.0038,.0071,fan==0u)*(1.-.63*along);
+    pos=mix(origin,tip,along)+width*normal;
+    tint=vec3f(.287,.218,.126)*(.64+.54*phase);
+  }else{
+    let gene=fract(phase*79.39+rank*.618034);
+    let t=(rank+.38+.33*gene)/${bladesPerTwig}.;
+    let direction=select(-1.,1.,rank%2.==0.);
+    let azimuth=direction*(.65+.91*gene)+.35*spring;
+    let lean=fract(gene*239.8)-.5;
+    let roll=sin(u.eye.w*(2.3+1.74*gene)+26.82*gene+phase*6.28)*u.facing.z;
+    // The axis starts at the same point on the twig for every wind phase.
+    let a=normalize(aim*cos(azimuth)+side*sin(azimuth)+up*(lean+.12*roll));
+    let perpendicular=normalize(cross(up,a));
+    let angle=lean*1.26+.37*roll;
+    let across=perpendicular*cos(angle)+cross(a,perpendicular)*sin(angle);
+    let n=cross(a,across);
+    let len=radius*(.111+.112*gene);
+    let width=len*select(.4+.22*phase,.146+.11*phase,pine);
+    let u0=f32(leaf%3u)*.5;
+    let v=f32((leaf%15u)/3u)*.25;
+    let shape=select(.06,select(.83,1.,v==.5),v>.0&&v<1.);
+    let margin=(u0-.5)*width*shape;
+    let droop=len*v*v*(lean*.39-.22+.14*roll);
+    let twist=margin*(.41*lean+.39*roll)*(v-.33);
+    let fold=abs(margin)*(.28+.26*gene);
+    pos=mix(origin,tip,t)+a*(len*v)+across*margin+n*(fold+twist+droop);
+    normal=normalize(n-across*((u0-.5)*(.55+.51*gene)+.37*lean*v)-a*v*(.78*lean-.44+.28*roll));
+    let olive=mix(vec3f(.388,.42,.152),vec3f(.687,.529,.219),smoothstep(.47,.94,gene)*(.37+.61*seed));
+    tint=select(olive,vec3f(.298,.332,.159)*(.79+.44*gene),pine)*(.81+.46*fract(gene*51.1));
+    uv=vec2f(u0,v);
+    variant=floor(gene*4.);
+  }
+  let moved=branchWind(p)*h*pos.y*pos.y;
+  let rel=root+vec3f((pos.x*sc.x-pos.z*sc.y)*spread+moved.x,(pos.y-.02)*h,(pos.z*sc.x+pos.x*sc.y)*spread+moved.y);
+  let axisN=vec3f(normal.x*sc.x-normal.z*sc.y,normal.y,normal.z*sc.x+normal.x*sc.y);
+  let offset=u32(floor(seed*8.+.5))%8u;
+  let open=f32((u32(part.high.w)>>(offset*3u))&7u)/7.;
+  let light=(.73+.27*ground.y)*part.low.w*(.79+.32*end.y);
+  return BudVertex(project(rel),uv,axisN,rel,tint*light,vec3f(variant,budWeight(root,end,sc,h,spread),open));
+}
+@fragment
+fn fragment(in:BudVertex)->Out {
+  let footprint=fwidth(in.uv)*vec2f(256.,512.);
+  let mip=clamp(log2(max(1.,max(footprint.x,footprint.y)))-.36,0.,6.);
+  if(1.-in.data.y>threshold(in.position.xy)){discard;}
+  let bud=in.data.x;
+  let leaf=bud>=.0;
+  let sun=normalize(vec3f(-1.,.39,.225));
+  let normal=normalize(in.normal);
+  let n=select(normal,-normal,dot(normal,in.rel)>.0);
+  let gaps=lightGap(in.rel,.019);
+  let direct=.31*in.data.z+.69*gaps;
+  let eye=normalize(-in.rel);
+  let rim=max(.0,dot(-eye,sun));
+  var tone=in.hue;
+  let cosine=dot(n,sun);
+  var gloss=vec3f(0.);
+  if(leaf) {
+    let x=abs(in.uv.x*2.-1.);
+    let tooth=abs(fract(in.uv.y*(12.+2.*bud)+.314*in.uv.x)-.5);
+    if(x>.98-.131*tooth){discard;}
+    let bounds=vec2f(256.,512.);
+    let tile=vec2f(2.+bud%2.,floor(bud*.5));
+    let pad=.5*exp2(ceil(mip));
+    let at=tile*bounds+clamp(in.uv*bounds,vec2f(pad),bounds-pad);
+    let m=textureSampleLevel(tissue,veinFilter,at/1024.,mip);
+    let yellow=mix(vec3f(1.),vec3f(1.37,.87,.47),m.g);
+    let through=.25+.82*max(0.,-cosine)+.67*rim*rim*rim;
+    tone*=yellow*(.36+1.39*m.r+.35*(m.b-.5));
+    tone+=vec3f(.93,.84,.446)*through*m.a*direct*.41;
+    let wet=max(.0,dot(n,normalize(eye+sun)));
+    gloss=vec3f(.12,.136,.127)*pow(wet,24.)*direct;
+  }
+  let sky=vec3f(.41,.482,.53)+vec3f(.111,.116,.088)*n.y;
+  let color=tone*(sky+vec3f(1.17,.99,.78)*direct*max(.0,cosine))+gloss;
+  return Out(vec4f(aerial(color,in.rel),surfaceId()));
+}
+`

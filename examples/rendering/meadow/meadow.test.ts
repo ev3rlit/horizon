@@ -102,7 +102,7 @@ test('overlapping distance bands include ground directly below an elevated camer
   assert.ok(cells.some((x, i) => i % 4 === 0 && x === 0 && cells[i + 1] === 0))
   assert.equal(visible(bands[0], pose, land).length, 0)
   assert.ok(visible(bands[0], vantage(1), land).length > 0)
-  assert.equal(views.length, 8)
+  assert.equal(views.length, 9)
 })
 
 test('compact far ranges keep roots at signed tile boundaries, retain cached ranges and skip hidden cells', () => {
@@ -382,7 +382,7 @@ test('every level pass has a unique pixel label for pre-history coverage checks'
   const { layers, surface } = await import('./surfaces')
   assert.equal(new Set(Object.values(layers)).size, Object.keys(layers).length)
   const layout = drawBands(extended(2))
-  const tags = ['sky', 'relief', 'trunks', 'leafage', 'wood', ...layout.map((b) => b.id)]
+  const tags = ['sky', 'relief', 'trunks', 'shoots', 'leafage', 'wood', ...layout.map((b) => b.id)]
   assert.deepEqual(Object.keys(layers).sort(), tags.sort())
   const channel = Object.keys(layers) as (keyof typeof layers)[]
   assert.ok(channel.length <= 256)

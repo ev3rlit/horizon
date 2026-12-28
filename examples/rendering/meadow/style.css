@@ -76,7 +76,7 @@
 }
 @media (max-width: 410px) {
   #shots button {
-    width: min(38px, (100vw - 48px) / 8);
+    width: min(38px, (100vw - 48px) / 9);
   }
   #options select {
     padding: 0 6px;

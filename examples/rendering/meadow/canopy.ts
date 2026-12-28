@@ -1,3 +1,4 @@
+import { budShape } from './buds'
 import { meadow, sequence } from './planting'
 import { sun } from './sun'
 import { extent, wrap, type Land } from './land'
@@ -238,12 +239,12 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->WoodOut
   let woodTint=mix(vec3f(.78,.9,.78),vec3f(1.1,1.,.88),s);
   let lightLevel=.71+.29*data.y;
 `
-const finish = wgsl`
+const finish = (coverage = 'blend') => wgsl`
   let rotated=vec2f(pos.x*sc.x-pos.z*sc.y,pos.z*sc.x+pos.x*sc.y);
   let sway=branchWind(p)*pos.y*pos.y*h;
   let rel=root+vec3f(rotated.x*hscale+sway.x,pos.y*h-.02*h,rotated.y*hscale+sway.y);
   let normal=vec3f(axis.x*sc.x-axis.z*sc.y,axis.y,axis.z*sc.x+axis.x*sc.y);
-  return WoodOut(project(rel),uv,normal,rel,rgb,blend);
+  return WoodOut(project(rel),uv,normal,rel,rgb,${coverage});
 }
 `
 export const timber =
@@ -268,7 +269,7 @@ export const timber =
   let uv=vec2f(angle*select(.31,1.,trunk)+s,-alongBark*h*1.26+s);
   let rgb=woodTint*(.81+.42*s)*lightLevel*mix(.55,1.,smoothstep(.0,.13,pos.y));
 ` +
-  finish +
+  finish() +
   wgsl`
 @fragment
 fn fragment(in:WoodOut)->Out {
@@ -289,6 +290,7 @@ fn fragment(in:WoodOut)->Out {
 }
 `
 export const leaves =
+  budShape +
   structure +
   wgsl`
   let k=index/6u;
@@ -312,7 +314,7 @@ export const leaves =
   let direct=vec3f(.45,.49,.56)+vec3f(.82,.694,.47)*open*open;
   let rgb=direct*tint*part.low.w*lightLevel*side*(.69+.39*anchor.y)*(.66+.62*fract(g*49.));
 ` +
-  finish +
+  finish('blend*(1.-budWeight(root,anchor,sc,h,hscale))') +
   wgsl`
 @fragment
 fn fragment(in:WoodOut)->Out {
@@ -320,7 +322,7 @@ fn fragment(in:WoodOut)->Out {
   let mip=clamp(log2(max(max(step.x,step.y),1.))-.54,0.,4.);
   let tex=textureSampleLevel(twigs,tiled,in.uv,mip);
   let coverage=mix(.43,.36,smoothstep(.35,3.,mip));
-  if(tex.a<coverage||in.blend<threshold(in.position.xy)){discard;}
+  if(tex.a<coverage||in.blend<=threshold(in.position.xy)){discard;}
   let opening=lightGap(in.rel,.032);
   let trans=.74+.36*opening+.19*abs(dot(in.normal,vec3f(-.83,.38,.24)));
   let reflected=tex.rgb*(in.light*trans/tex.a);

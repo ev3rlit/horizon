@@ -93,7 +93,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
   select(views[n - 1] ? n : 1)
   icon('gallery', 'gallery', '그래픽 데모')
   icon('wind', 'wind', '바람 · G')
-  icon('view', 'view', '시점 · 1–8')
+  icon('view', 'view', '시점 · 1–9')
   icon('profile', 'profile', '프로파일 · P')
   icon('tools', 'tools', '렌더링 설정')
   icon('reset', 'reset', '시점 초기화 · R')
@@ -192,7 +192,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
       )
     if (shortcuts[e.code]) el(shortcuts[e.code]).click()
     if (e.code === 'KeyV') select((ui.number % views.length) + 1)
-    if (/^Digit[1-8]$/.test(e.code)) select(Number(e.code.slice(5)))
+    if (/^Digit[1-9]$/.test(e.code)) select(Number(e.code.slice(5)))
     if (e.code === 'Escape') panel()
     if (/^Key[WASDQE]$|^Arrow/.test(e.code)) ui.fast = false
   })

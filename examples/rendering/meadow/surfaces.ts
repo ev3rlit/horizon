@@ -16,6 +16,7 @@ export const layers = {
   sward: 0x3ca3c3,
   prairie: 0x7878c9,
   mulch: 0xc5a670,
+  shoots: 0x94b445,
 } as const
 export type Layer = keyof typeof layers
 

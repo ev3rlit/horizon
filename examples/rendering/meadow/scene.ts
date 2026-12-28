@@ -20,6 +20,7 @@ import { common, sky, develop, hills, landFunctions } from './air'
 import { tissueSide, tissueLevels } from './tissue'
 import { grass } from './growth'
 import { surface, layerView } from './surfaces'
+import { closeLeaves, shootCapacity, shootTopology } from './shoots'
 import { grove } from './crowns'
 import { structureSize, branchCount, foliageCount, timber, leaves } from './canopy'
 import { horizonCapacity } from './horizon'
@@ -65,6 +66,7 @@ export function habitat(assets: Assets, state: Weather): HostModule {
     },
     operations: {
       'meadow.preload'(ctx) {
+        ctx.writeBuffer('shootIndices', 0, shootTopology)
         ctx.writeBuffer('skeleton', 0, assets.skeleton)
         ctx.writeBuffer('stems', 0, assets.stems)
         ctx.writeTexture('surveyMap', { x: 0, y: 0, width: size, height: size }, assets.land.data)
@@ -81,8 +83,14 @@ export function habitat(assets: Assets, state: Weather): HostModule {
 export function grassland(count: number, coverage: readonly Band[] = base, showLayers = false) {
   const bands = drawBands(coverage)
   const once = lifetime.external()
-  const geometry = ['relief', 'trunks', 'leafage', 'wood', ...bands.map((b) => b.id)]
-  const stages = ['floor', 'trunks', 'leafage', ...bands.filter((b) => b.from === 0).map((b) => b.id)]
+  const geometry = ['relief', 'trunks', 'shoots', 'leafage', 'wood', ...bands.map((b) => b.id)]
+  const stages = [
+    'floor',
+    'trunks',
+    'shoots',
+    'leafage',
+    ...bands.filter((b) => b.from === 0).map((b) => b.id),
+  ]
   const cover = (id: string) =>
     id === 'mulch' || id === 'detail' || id === 'blades' || id === 'ears' || id === 'forbs'
       ? undefined
@@ -99,8 +107,9 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       ...(bands.some((b) => b.id === stage && b.from > 0) ? [read('ground'), read('aerialScan')] : []),
       ...(stage === 'relief' ? [read('ground'), read('litter'), read('aerialScan')] : []),
       ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),
+      ...(stage === 'shoots' ? [read('skeleton')] : []),
       ...(stage === 'trunks' ? [read('skeleton'), read('bark'), read('barkNormal')] : []),
-      ...(!shadow && stage === 'detail' ? [read('tissue')] : []),
+      ...(!shadow && (stage === 'detail' || stage === 'shoots') ? [read('tissue')] : []),
       ...(stage === 'leafage' ? [read('skeleton'), read('twigs')] : []),
       ...(bands.some((b) => b.id === stage) ? [read(stage + 'Cells', { as: 'clusters' })] : []),
       ...(atlas ? [read(atlas, { as: 'foliage' })] : []),
@@ -109,7 +118,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     samplers: {
       ...(!shadow && stage !== 'wood' ? { pcf: sampler({ compare: 'greater-equal' }) } : {}),
       tiled: sampler({ address: 'repeat', filter: 'linear' }),
-      ...(!shadow && stage === 'detail'
+      ...(!shadow && (stage === 'detail' || stage === 'shoots')
         ? { veinFilter: sampler({ filter: 'linear', mip: 'linear' }) }
         : {}),
       ...(atlas ? { linearAtlas: sampler({ filter: 'linear', mip: 'linear' }) } : {}),
@@ -117,6 +126,27 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     depth: { resource: shadow ? 'sunMap' : 'depth', stage },
     cull: 'none' as const,
   })
+  const buds = (shadow: boolean) =>
+    pass.raster(shadow ? 'cast.shoots' : 'shoots', {
+      ...drawing('shoots', undefined, shadow),
+      when: input('meadow.hasBuds'),
+      vertices: [
+        {
+          buffer: 'nearShoots',
+          step: 'instance',
+          attributes: [
+            { field: 'placement', location: 0 },
+            { field: 'bud', location: 1 },
+          ],
+        },
+      ],
+      indices: 'shootIndices',
+      draw: { kind: 'indexed', count: shootTopology.length, instances: input('meadow.buds') },
+      program:
+        common +
+        landFunctions +
+        (shadow ? cast(closeLeaves, 'shoots') : surface('shoots') + sunlight + closeLeaves),
+    })
   return render.define(
     'vastWilderness',
     feature(
@@ -150,6 +180,20 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
           lifetime: once,
         }),
       ),
+      buffer('nearShoots', {
+        struct: 'Shoot',
+        fields: { placement: 'vec4f', bud: 'vec4f' },
+        usage: ['vertex'],
+        count: shootCapacity,
+        lifetime: once,
+      }),
+      buffer('shootIndices', {
+        struct: 'ShootIndex',
+        fields: { vertex: 'u32' },
+        usage: ['index'],
+        count: shootTopology.length,
+        lifetime: once,
+      }),
       buffer('skeleton', {
         struct: 'Branch',
         fields: { low: 'vec4f', high: 'vec4f' },
@@ -162,6 +206,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
         writes: [
           write('woodCells', { mode: 'modify' }),
           write('treesClose', { mode: 'modify' }),
+          write('nearShoots', { mode: 'modify' }),
           write('treesSun', { mode: 'modify' }),
           ...bands.map((b) => write(b.id + 'Cells', { mode: 'modify' })),
         ],
@@ -186,7 +231,9 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       pass.host('sow', {
         operation: 'meadow.preload',
         cycle: 'planting',
-        writes: ['surveyMap', ...Object.keys(atlasSizes), 'stems', 'skeleton'].map((id) => write(id)),
+        writes: ['surveyMap', ...Object.keys(atlasSizes), 'stems', 'skeleton', 'shootIndices'].map(
+          (id) => write(id),
+        ),
       }),
     ),
     feature(
@@ -226,6 +273,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
           program: common + landFunctions + cast(code, id),
         }),
       ),
+      buds(true),
       ...bands.flatMap((b) =>
         b.from === 0
           ? [
@@ -283,6 +331,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
           program: surface(id) + common + landFunctions + sunlight + code,
         }),
       ),
+      buds(false),
       pass.raster('crowns', {
         ...drawing('wood', 'trees'),
         when: input('meadow.hasHorizon'),
