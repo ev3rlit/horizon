@@ -434,7 +434,10 @@ function printStage(linked: Linked, stage: Stage, samplers: Combined, path: Path
     const symbol = checked.symbols.get(name)!
     if (symbol.kind === 'global') {
       const { uniform } = symbol.global
-      if (uniform) return primary(uniform.text.replace(uniform.field, memberName(uniform.field)))
+      // Generated read metadata can be the only reference to u in a raster stage.
+      // Register the same block as an explicit member access, including bool conversion.
+      if (uniform)
+        return primary(uniform.text.replace(`u.${uniform.field}`, blockMember('u', uniform.field)))
       return primary(globalValue(symbol.global))
     }
     return primary(state.locals.get(symbol)!)

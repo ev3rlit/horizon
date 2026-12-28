@@ -363,6 +363,22 @@ describe('reads', () => {
     )
   })
 
+  it('declares the GLSL uniform block when a raster stage uses only generated read metadata', () => {
+    for (const [flags, expr] of [
+      [{ blend: true }, 'mix_picture'],
+      [{ previous: 1 }, 'select(0.0,1.0,valid_picture)'],
+      [{}, 'scale_picture'],
+    ] as const) {
+      const code = glsl({
+        pass: raster(`${vertex}@fragment fn fragment() -> Out { return Out(vec4f(${expr})); }`, {
+          reads: [{ resource: 'in.color', as: 'picture', ...flags }],
+        }),
+      })
+      assert.match(code, /layout\(std140\) uniform [^{]+\{[^}]+\} u;/)
+      assert.match(code, /u\.\w*picture/)
+    }
+  })
+
   it('bring values the host fills in', () => {
     const uniforms = (setup: Setup) => {
       const [item] = link(setup).bindings.filter(({ kind }) => kind === 'uniforms')
