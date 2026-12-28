@@ -1,0 +1,82 @@
+import { instancePublisher, type RenderWorld, type Instance } from '@everlight/rendering/host'
+import { worldHost } from '@everlight/procedural-world/host'
+import type { DriveSession, DriveState } from '@everlight/procedural-world/runtime'
+import type { Landscape } from '@everlight/procedural-world/terrain'
+import type { Device } from '@everlight/rendering/device'
+import { camera, type Shot } from './camera'
+import { sky, modules, sunlight } from './sky'
+import { pavement } from './paving'
+import { planting, structures } from './objects'
+
+type Truck = { world: RenderWorld; pose: (state: DriveState) => readonly Instance[] }
+export function stage(device: Device, session: DriveSession) {
+  const host = worldHost(device, sky, modules(), session.commit(), () => [4, 0, 1])
+  const publish = instancePublisher()
+  const roads = new WeakMap<Landscape['main'], ReturnType<typeof pavement>>()
+  const placements = new WeakMap<Landscape, ReturnType<typeof planting>>()
+  let land: Landscape | undefined,
+    vehicle: Truck | undefined,
+    table: RenderWorld | undefined,
+    weather: boolean | undefined
+  let fixed: readonly Instance[] = []
+  let rev = 0
+  function assemble(next: Landscape, rig: Truck | undefined, sunset: boolean) {
+    let paving = roads.get(next.main)
+    if (!paving) {
+      paving = pavement(next)
+      roads.set(next.main, paving)
+    }
+    if (!placements.has(next)) placements.set(next, planting(next))
+    const buildings = structures(next)
+    fixed = Object.freeze([...paving.instances, ...buildings.instances])
+    const tables = [paving, buildings, ...(rig ? [rig.world] : [])]
+    vehicle = rig
+    land = next
+    weather = sunset
+    return {
+      id: 'red-mesa',
+      revision: 0,
+      meshes: tables.flatMap((b) => b.meshes),
+      textures: tables.flatMap((b) => b.textures),
+      surfaces: tables.flatMap((b) => b.surfaces),
+      instances: [],
+      environment: { 'weather.cloudCoverage': 0.4 },
+      lights: [sunlight(sunset)],
+    }
+  }
+  return {
+    dispose: host.dispose,
+    seen: host.seen,
+    async frame(
+      next: Landscape,
+      rig: Truck | undefined,
+      sunset: boolean,
+      shot: Shot,
+      size: readonly [number, number],
+      publication: number,
+      cut = true,
+      authorize = () => true,
+      preview = false,
+    ) {
+      if (!table || next !== land || vehicle !== rig || sunset !== weather)
+        table = assemble(next, rig, sunset)
+      const commit = session.commit(),
+        state = commit.state
+      const [x, z] = state.rearXZ
+      const view = camera(next, state, shot, sunset)
+      const world = {
+        ...table,
+        revision: ++rev,
+        instances: publish(fixed, placements.get(next)!.around(x, z), rig?.pose(state) ?? []),
+      }
+      const grids = { bed: next.raster, detail: next.detail(x, z, rev) }
+      const result = await host.draw(
+        { world, camera: view, commit, grids, size, publication },
+        cut,
+        authorize,
+        preview ? 'preview' : 'detail',
+      )
+      return result && { ...result, camera: view, instances: world.instances.length }
+    },
+  }
+}
