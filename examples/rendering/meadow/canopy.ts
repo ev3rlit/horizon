@@ -156,7 +156,7 @@ const finish = wgsl`
   let sway=breeze(p)*.014*pos.y*pos.y*h;
   let rel=root+vec3f(rotated.x*hscale+sway,pos.y*h-.02*h,rotated.y*hscale);
   let normal=vec3f(axis.x*sc.x-axis.z*sc.y,axis.y,axis.z*sc.x+axis.x*sc.y);
-  return WoodOut(clip(rel),uv,normal,rel,rgb,blend);
+  return WoodOut(project(rel),uv,normal,rel,rgb,blend);
 }
 `
 export const timber =
@@ -189,8 +189,8 @@ fn fragment(in:WoodOut)->Out {
   let bump=normalize(n+vec3f(n.z*detail.x,detail.y,-n.x*detail.x)*.84);
   let sunlight=normalize(vec3f(-1,.39,.225));
   let facing=max(0.,dot(bump,sunlight));
-  let gaps=smoothstep(.3,.78,noise(in.rel.xz+u.eye.xz+vec2f(1.7,2.3)*in.rel.y));
-  let color=base*(.56+.18*detail.z+.79*facing*gaps)*in.light+vec3f(.012,.018,.025);
+  let gaps=lightGap(in.rel,.036);
+  let color=base*(.49+.17*detail.z+1.37*facing*gaps)*in.light+vec3f(.012,.018,.025);
   return Out(vec4f(aerial(color,in.rel),1.));
 }
 `
@@ -220,7 +220,7 @@ export const leaves =
 fn fragment(in:WoodOut)->Out {
   let tex=textureSample(twigs,tiled,in.uv);
   if(tex.a<.4||in.blend<hash2(floor(in.position.xy))){discard;}
-  let trans=.94+.31*abs(dot(in.normal,vec3f(-.83,.38,.24)));
+  let trans=.85+.79*lightGap(in.rel,.032)+.33*abs(dot(in.normal,vec3f(-.83,.38,.24)));
   return Out(vec4f(aerial(tex.rgb*(in.light*trans/tex.a),in.rel),1.));
 }
 `

@@ -107,11 +107,14 @@ export function grass(b: Band) {
   let tone=mix(vec3f(.32,.395,.179),vec3f(.88,.71,.446),bronze);
   let catchLight=.53+.62*abs(dir.x)+.25*(e-.5);
   let color=tone*ambient*lit*catchLight*(.23+.74*f*f)*(.57+.77*fract(rand.y*103.51));
-  return Cutting(clip(rel),vec2f(e,f),vec4f(color,1.),rel);
+  return Cutting(project(rel),vec2f(e,f),vec4f(color,1.),rel);
 }
 @fragment
 fn fragment(in:Cutting)->Out {
-  return Out(vec4f(in.coloring.xyz,1.));
+  let edge=abs(in.uv.x*2.-1.);
+  let streak=.91+.14*edge+.15*exp(-edge*24.)+.072*sin(39.*in.uv.x);
+  let gold=vec3f(1.,.81,.49)*smoothstep(.957,1.,edge)*.064*in.uv.y;
+  return Out(vec4f(in.coloring.xyz*transmitted(in.rel)*streak+gold,1.));
 }
 `
     )
@@ -138,9 +141,9 @@ fn fragment(in:Cutting)->Out {
   let uv=cell(kind,vec2f(select(e,1.-e,rand.x<.5),1.-f));
   let warm=mix(vec3f(.77,.84,.79),vec3f(1.09,1.01,.93),dry);
   let exposure=warm*ambient*lit*(.74+.55*fract(variation*11.))*(.76+.44*f);
-  return Cutting(clip(rel),uv,vec4f(exposure,.365-.13*smoothstep(5.,28.,dist)),root);
+  return Cutting(project(rel),uv,vec4f(exposure,.365-.13*smoothstep(5.,28.,dist)),rel);
 }
 ` +
-    cutout
+    cutout.replace('aerial(color,', 'aerial(color*transmitted(in.rel),')
   )
 }

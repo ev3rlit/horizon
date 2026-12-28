@@ -21,6 +21,7 @@ import { grove, grass } from './growth'
 import { structureSize, branchCount, foliageCount, timber, leaves } from './canopy'
 import { capacity } from './patches'
 import { farSurface } from '@everlight/rendering/features'
+import { cast, sunlight, reliefCaster } from './sun'
 import { bands } from './planting'
 
 export const world: RenderWorld = {
@@ -62,21 +63,24 @@ export function habitat(assets: Assets, state: Weather): HostModule {
 export function grassland(count: number) {
   const once = lifetime.external()
   const geometry = ['relief', 'trunks', 'leafage', 'wood', 'blades', 'tufts', 'bank', 'sward']
-  const drawing = (stage: string, atlas?: string) => ({
+  const stages = ['floor', 'trunks', 'leafage', 'blades', 'tufts']
+  const drawing = (stage: string, atlas?: string, shadow = false) => ({
     uniforms: { eye: vec4f(input('meadow.eye')), facing: vec4f(input('meadow.facing')) },
     reads: [
       read('surveyMap'),
+      ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),
       ...(stage === 'trunks' ? [read('skeleton'), read('bark'), read('barkNormal')] : []),
       ...(stage === 'leafage' ? [read('skeleton'), read('twigs')] : []),
       ...(bands.some((b) => b.id === stage) ? [read(stage + 'Cells', { as: 'clusters' })] : []),
       ...(atlas ? [read(atlas, { as: 'foliage' })] : []),
     ],
-    writes: [write('exposure', { stage, mode: 'modify' })],
+    writes: shadow ? [] : [write('exposure', { stage, mode: 'modify' })],
     samplers: {
+      ...(!shadow && stage !== 'wood' ? { pcf: sampler({ compare: 'greater-equal' }) } : {}),
       tiled: sampler({ address: 'repeat', filter: 'linear' }),
       ...(atlas ? { linearAtlas: sampler({ filter: 'linear', mip: 'linear' }) } : {}),
     },
-    depth: { resource: 'depth', stage },
+    depth: { resource: shadow ? 'sunMap' : 'depth', stage },
     cull: 'none' as const,
   })
   return render.define(
@@ -146,6 +150,51 @@ export function grassland(count: number) {
         category: 'environment',
         description: 'Sunlit hills and woodlands, with a common reversed depth buffer for every blade.',
       },
+      texture('sunMap', {
+        format: 'depth32float',
+        size: extent.fixed(2048, 2048),
+        stages,
+        depthChain: { stages, initial: 0 },
+      }),
+      pass.raster('occludeTerrain', {
+        ...drawing('floor', undefined, true),
+        draw: { kind: 'vertices', count: 72 * 72 * 6 },
+        program: common + landFunctions + reliefCaster,
+      }),
+      ...(
+        [
+          ['trunks', branchCount, timber],
+          ['leafage', foliageCount, leaves],
+        ] as const
+      ).map(([id, n, code]) =>
+        pass.raster('cast.' + id, {
+          ...drawing(id, undefined, true),
+          when: input('meadow.hasTrees'),
+          vertices: [
+            {
+              buffer: 'treesClose',
+              step: 'instance',
+              attributes: [{ field: 'placement', location: 0 }],
+            },
+          ],
+          draw: { kind: 'vertices', count: n, instances: input('meadow.stands') },
+          program: common + landFunctions + cast(code, id),
+        }),
+      ),
+      ...bands.flatMap((b) =>
+        b.id === 'blades' || b.id === 'tufts'
+          ? [
+              pass.raster('cast.' + b.id, {
+                ...drawing(b.id, b.id === 'blades' ? undefined : 'herbs', true),
+                when: input('meadow.' + b.id + '.active'),
+                topology: 'triangle-strip',
+                draw: { kind: 'vertices', count: b.vertices, instances: input('meadow.' + b.id) },
+                program:
+                  farSurface.farSurfaceShader('wgsl') + common + landFunctions + cast(grass(b), b.id),
+              }),
+            ]
+          : [],
+      ),
       texture('exposure', { size: extent.output(), format: 'rgba8unorm', stages: ['sky', ...geometry] }),
       texture('depth', {
         size: extent.output(),
@@ -157,7 +206,7 @@ export function grassland(count: number) {
       pass.raster('landform', {
         ...drawing('relief'),
         draw: { kind: 'vertices', count: 384 * 384 * 6 },
-        program: common + landFunctions + hills,
+        program: common + landFunctions + sunlight + hills,
       }),
       ...(
         [
@@ -176,7 +225,7 @@ export function grassland(count: number) {
             },
           ],
           draw: { kind: 'vertices', count: n, instances: input('meadow.stands') },
-          program: common + landFunctions + code,
+          program: common + landFunctions + sunlight + code,
         }),
       ),
       pass.raster('crowns', {
@@ -194,7 +243,7 @@ export function grassland(count: number) {
           ...drawing(b.id, b.id === 'blades' ? undefined : 'herbs'),
           topology: 'triangle-strip',
           draw: { kind: 'vertices', count: b.vertices, instances: input('meadow.' + b.id) },
-          program: farSurface.farSurfaceShader('wgsl') + common + landFunctions + grass(b),
+          program: farSurface.farSurfaceShader('wgsl') + common + landFunctions + sunlight + grass(b),
         }),
       ),
     ),

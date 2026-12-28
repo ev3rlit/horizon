@@ -1,0 +1,70 @@
+import { wgsl } from '@everlight/rendering'
+
+// Coordinates of a metre on the ground projected onto the sun's light plane.
+// The camera translates in whole shadow texels. The caster and receiver share
+// the same basis, reverse Z convention and deformed vertex positions.
+export const projection = wgsl`
+fn lightPlane(p:vec3f)->vec3f {
+  return vec3f(dot(p,vec3f(.2195122,0.,.9756098))/15.,
+    dot(p,vec3f(.34694,.9346,-.07806))/9.,
+    .5+dot(p,vec3f(-1.,.39,.225))*.009);
+}
+fn sunPosition(rel:vec3f)->vec4f {
+  let uv=lightPlane(u.eye.xyz).xy*1024.;
+  let snap=(uv-round(uv))/1024.;
+  let point=lightPlane(rel);
+  return vec4f(point.xy+snap,point.z,1.);
+}
+`
+export const sunlight =
+  projection +
+  wgsl`
+fn project(p:vec3f)->vec4f {return clip(p);}
+fn lightGap(rel:vec3f,bias:f32)->f32 {
+  let coord=sunPosition(rel);
+  let edge=max(abs(coord.x),abs(coord.y));
+  if(edge>=1.){return .72;}
+  let uv=coord.xy*vec2f(.5,-.5)+.5;
+  let visibility=textureSampleCompareLevel(sunMap,pcf,uv,coord.z+bias*.009);
+  return mix(visibility,.72,smoothstep(.74,.99,edge));
+}
+fn transmitted(rel:vec3f)->vec3f {
+  let through=lightGap(rel,.017);
+  return mix(vec3f(.67,.76,.848),vec3f(1.31,1.22,1.09),through);
+}
+`
+// Shadow stages run the exact vertex entry used for the colour stage.
+// Opaque wood and grass write depth. A twig has to survive its cutout.
+export function cast(program: string, kind: 'trunks' | 'leafage' | 'blades' | 'tufts') {
+  const split = program.indexOf('@fragment')
+  if (split < 0) throw new Error('A casting surface requires a fragment stage')
+  const type = kind === 'trunks' || kind === 'leafage' ? 'WoodOut' : 'Cutting'
+  const body =
+    kind === 'leafage'
+      ? 'if(textureSample(twigs,tiled,in.uv).a<.4){discard;}'
+      : kind === 'tufts'
+        ? 'if(textureSample(foliage,linearAtlas,in.uv).a<.36){discard;}'
+        : ''
+  return (
+    projection +
+    wgsl`
+ fn project(p:vec3f)->vec4f {return sunPosition(p);}
+ ${program.slice(0, split)}
+ @fragment
+ fn fragment(in:${type}){${body}}
+ `
+  )
+}
+
+export const reliefCaster =
+  projection +
+  wgsl`
+@vertex
+fn vertex(@builtin(vertex_index) index:u32)->@builtin(position) vec4f {
+  let i=index/6u;
+  let k=index%6u;
+  let corner=vec2f(select(0.,1.,k==1u||k==3u||k==4u),select(0.,1.,k==2u||k==4u||k==5u));
+  let p=floor(u.eye.xz)+vec2f(f32(i%72u),f32(i/72u))+corner-36.;
+  return sunPosition(vec3f(p.x,field(p).x,p.y)-u.eye.xyz);
+}
+`

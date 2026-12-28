@@ -106,6 +106,7 @@ fn fragment(in:LandOut)->Out {
   grass*=.41+.59*smoothstep(3.,64.,d);
   let forest=mix(vec3f(.143,.146,.089),vec3f(.32,.301,.17),close);
   grass=mix(grass,forest*light,saturate(data.w*1.75));
+  if(d<35.){grass*=mix(.47+.71*lightGap(in.rel,.05),1.,smoothstep(12.,34.,d));}
   return Out(vec4f(aerial(grass,in.rel),1.));
 }
 `
