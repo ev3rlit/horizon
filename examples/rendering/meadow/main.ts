@@ -38,7 +38,9 @@ async function start() {
     inspect(ui)
   }
   const meter = profile(query.get('record') === '1')
-  const options = { canvas, onTiming: meter.observe }
+  // Allow for out-of-order readbacks during sustained ×8 stress. This ring
+  // only holds timestamps and never throttles rendering or changes resolution.
+  const options = { canvas, onTiming: meter.observe, timingCapacity: 16 }
   const [wood, device] = await Promise.all([
     woodlandAtlas(),
     backend === 'webgpu' ? createWebGPUDevice(options) : createWebGL2Device(options),
@@ -109,7 +111,9 @@ async function start() {
       }
     } else held = ''
     status.settled = '0'
+    const selectionStart = performance.now()
     const total = cells.update(ui.pose)
+    const selectionMs = performance.now() - selectionStart
     status.instances = String(total)
     status.crowns = String(cells.forest())
     const camera = lens(ui.pose, land)
@@ -127,6 +131,7 @@ async function start() {
     meter.measure({
       now,
       started,
+      selectionMs,
       cut,
       view: ui.number,
       pose: ui.pose,

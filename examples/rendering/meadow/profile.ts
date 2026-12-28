@@ -1,4 +1,4 @@
-import { displayTrace } from '@everlight/rendering/device'
+import { displayTrace, type TimingObservation } from '@everlight/rendering/device'
 import type { ViewReport } from '@everlight/rendering/host'
 import { timeline } from '../demos/profile'
 import type { Pose } from './camera'
@@ -6,6 +6,7 @@ import type { Pose } from './camera'
 type Reading = {
   now: number
   started: number
+  selectionMs: number
   cut: boolean
   time: number
   paused: boolean
@@ -42,6 +43,9 @@ export function profile(record: boolean) {
       const detail = {
         now,
         cpu,
+        selectionMs: r.selectionMs,
+        allocatedBytes: metrics['render.resource.allocated.bytes'],
+        uploadedBytes: metrics['render.streaming.upload.bytes'],
         cut,
         frame,
         submission,
@@ -96,5 +100,9 @@ export function profile(record: boolean) {
     )
     el('target').setAttribute('d', 'M0 ' + (31 - (30 * 1000) / 60 / horizon).toFixed(2) + 'h120')
   }
-  return { measure, observe: trace.observe, close: trace.close }
+  function observe(receipt: TimingObservation) {
+    trace.observe(receipt)
+    if (record) document.dispatchEvent(new CustomEvent('everlight:meadow-timing', { detail: receipt }))
+  }
+  return { measure, observe, close: trace.close }
 }
