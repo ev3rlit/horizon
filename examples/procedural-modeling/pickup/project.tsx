@@ -8,6 +8,7 @@ import {
   FileInput,
   Focus,
   FolderOpen,
+  FolderInput,
   HelpCircle,
   ListTree,
   Maximize2,
@@ -25,10 +26,11 @@ import mark from '../../../packages/editor/mark.svg'
 import { ProjectEdits, slot, same, type Vehicle } from './project-edits'
 import { loadPickup, projectTruck } from './declarative'
 import { importLegacyPickup } from './migration'
-import { packModelProject, projectLimits } from '../../../packages/engine/src/modeling/project-source'
+import { packModelProject } from '../../../packages/engine/src/modeling/project-source'
 import { keys, read as checked, type Values } from './parameters'
 import { live, type Picked } from './live'
 import { shots, type Shot } from './studio'
+import { openSelection, openNative } from './project-files'
 import { ModuleEditor } from './module-editor'
 import { Inspector } from './inspector'
 import './project.css'
@@ -333,7 +335,7 @@ function Workspace({ initial, editor }: { initial: Opened; editor: boolean }) {
       select(undefined)
       say(report ? '17개 치수를 이관했습니다. 새 파일로 저장하세요.' : name + ' 파일을 열었습니다.')
     } catch {
-      if (current()) say('TALUS 프로젝트 파일을 확인하세요. 기존 차량을 유지합니다.')
+      if (current()) say('프로젝트 원본과 잠금표를 확인하세요. 기존 차량을 유지합니다.')
     }
   }
   function load() {
@@ -347,14 +349,26 @@ function Workspace({ initial, editor }: { initial: Opened; editor: boolean }) {
       true,
     )
   }
-  function read(f: File) {
-    if (f.size > projectLimits.packageBytes) return say('프로젝트 파일은 최대 4 MiB입니다.')
-    void replace(
-      async () =>
-        new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await f.arrayBuffer()),
-      f.name,
-      false,
-    )
+  function read(files: File[]) {
+    if (files.length)
+      void replace(
+        () => openSelection(files),
+        files.length === 1 ? files[0].name : '선언 프로젝트',
+        false,
+      )
+  }
+  function openFolder() {
+    const host = window.everlightProject
+    if (editor && host) {
+      void replace(() => openNative(host), '선언 프로젝트', false)
+      return
+    }
+    const picker = document.createElement('input')
+    picker.type = 'file'
+    picker.webkitdirectory = true
+    picker.multiple = true
+    picker.onchange = () => read(Array.from(picker.files ?? []))
+    picker.click()
   }
   function finish(clay: boolean) {
     setMatte(clay)
@@ -423,15 +437,16 @@ function Workspace({ initial, editor }: { initial: Opened; editor: boolean }) {
           />
           <Tool icon={<FolderOpen />} label="저장본 다시 열기" disabled={!saved} run={load} />
           <Tool icon={<FileInput />} label="JSON 파일 열기" run={() => file.current?.click()} />
+          <Tool icon={<FolderInput />} label="선언 폴더 열기" run={openFolder} />
           <input
             type="file"
+            multiple
             hidden
-            accept="application/json,.json"
+            accept="application/json,.json,.yaml"
             aria-label="TALUS 프로젝트"
             ref={file}
             onChange={(e) => {
-              const f = e.target.files?.[0]
-              if (f) void read(f)
+              read(Array.from(e.target.files ?? []))
               e.target.value = ''
             }}
           />
