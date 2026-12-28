@@ -51,7 +51,7 @@ fn transmitted(rel:vec3f)->vec3f {
 // Opaque wood and grass write depth. A twig has to survive its cutout.
 export function cast(
   program: string,
-  kind: 'trunks' | 'leafage' | 'blades' | 'ears' | 'tufts' | 'forbs',
+  kind: 'trunks' | 'leafage' | 'mulch' | 'detail' | 'blades' | 'ears' | 'tufts' | 'forbs',
 ) {
   const split = program.indexOf('@fragment')
   if (split < 0) throw new Error('A casting surface requires a fragment stage')

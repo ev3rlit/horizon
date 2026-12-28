@@ -17,9 +17,35 @@ export const bands = [
   { id: 'sward', step: 1.18, from: 30, to: 112, width: 3.2, height: 0.76, vertices: 4 },
   { id: 'prairie', step: 2.03, from: 66, to: 416, width: 4.58, height: 0.92, vertices: 4 },
 ] as const
+export const detailedRange = 2.8
+export const mulchLayer = {
+  id: 'mulch',
+  step: 0.026,
+  from: 0,
+  to: 2.6,
+  width: 0.145,
+  height: 0.073,
+  vertices: 14,
+} as const
+type CloseBlades = Omit<(typeof bands)[0], 'id' | 'to' | 'vertices'> & {
+  readonly id: 'detail'
+  readonly to: number
+  readonly vertices: 26
+}
 export type Band =
+  | CloseBlades
+  | typeof mulchLayer
   | Exclude<(typeof bands)[number], { id: 'blades' | 'ears' }>
   | (Omit<Extract<(typeof bands)[number], { id: 'blades' | 'ears' }>, 'to'> & { readonly to: number })
+export function drawBands(source: readonly Band[]): readonly Band[] {
+  // Both passes describe the same roots and the same visible range. The
+  // selector assigns each cell to exactly one of the two vertex budgets.
+  if (source.some((b) => b.id === 'detail')) return source
+  const blades = source.find((b) => b.id === 'blades')
+  if (!blades || blades.id !== 'blades') return source
+  const detail: CloseBlades = { ...bands[0], id: 'detail', to: blades.to, vertices: 26 }
+  return [detail, ...source, mulchLayer]
+}
 export type Reach = 1 | 2 | 4 | 8
 export function readReach(query: URLSearchParams): Reach {
   const value = query.get('reach')

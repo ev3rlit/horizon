@@ -1,4 +1,5 @@
 import { flower } from './forbs'
+import { mulch } from './mulch'
 import { wgsl } from '@everlight/rendering'
 import type { Band } from './planting'
 
@@ -48,7 +49,8 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   let gust=breeze(p);
   let lit=clamp(.48+.66*noise(p*vec2f(.355,.75)+13.7)+.15*gust,.34,1.2);
   let ambient=mix(vec3f(.39,.45,.53),vec3f(1.03,.98,.92),data.y);
-  let reach=smoothstep(.12,.55,length(xz))+(1.-smoothstep(.12,.55,length(xz)))*smoothstep(.83,1.52,abs(root.y));
+  let lowView=${b.id === 'detail' ? 'smoothstep(.066,.37,length(xz))' : 'smoothstep(.12,.55,length(xz))'};
+  let reach=mix(lowView,1.,smoothstep(.83,1.52,abs(root.y)));
   let scale=(.76+.48*rand.x)*(.79+vigor*.42)*near*far*reach;
   let e=f32(index%2u);
   let f=f32(index/2u)/${b.vertices / 2 - 1}.;
@@ -56,6 +58,7 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   `
 }
 export function grass(b: Band) {
+  if (b.id === 'mulch') return sprite + roots(b) + mulch
   if (b.id === 'forbs') return sprite + roots(b) + flower
   if (b.id === 'ears')
     return (
@@ -76,7 +79,7 @@ export function grass(b: Band) {
   let shape=smoothstep(0.,.25,knot)*(1.-smoothstep(.59,1.03,knot));
   let head=.003+.009*shape*rand.y;
   let width=select(clamp(dist*.00058,.00155,.007),head,knot>.05)*(1.-smoothstep(.92,1.05,knot));
-  let delta=height*t*(bend*(.23+.42*t)+sway*(.23+.75*t))+u.facing.xy*width*(e-.5);
+  let delta=height*t*(bend*(.23+.42*t)+sway*(.23+.75*t))+u.facing.xy*width*reach*(e-.5);
   let rel=root+vec3f(delta.x,height*t*(1.-.104*t*t*rand.y)-.021,delta.y);
   let straw=mix(vec3f(.39,.436,.15),vec3f(.78,.57,.265),ripe);
   let spike=mix(vec3f(.65,.61,.29),vec3f(1.,.811,.524),ripe);
@@ -96,7 +99,7 @@ fn fragment(in:Cutting)->Out {
 }
 `
     )
-  if (b.id === 'blades')
+  if (b.id === 'blades' || b.id === 'detail')
     return (
       sprite +
       roots(b) +
@@ -106,22 +109,51 @@ fn fragment(in:Cutting)->Out {
   let h=scale*u.heights.x*(.29+.53*rand.y)*(.64+.61*crease);
   let dir=vec2f(cos(variation*6.283),sin(variation*6.283));
   let curve=dir*(.15+.98*curl);
-  let lateral=curve*(.12+.69*f)+sway*f;
-  let width=${b.width}*(1.-.963*f*f)*(.26+1.26*fract(rand.x*136.));
-  let delta=lateral*h*f+vec2f(dir.y,-dir.x)*(e-.5)*width;
-  let rel=root+vec3f(delta.x,h*f*(1.-.51*curl*f*f)-.023,delta.y);
+  ${
+    b.id === 'detail'
+      ? wgsl`
+  // Match the coarse piecewise-linear curve before the cell changes hands.
+  let young=1.-smoothstep(.95,2.42,dist);
+  let q=floor(f*3.)/3.;
+  let next=q+1./3.;
+  let k=fract(f*3.);
+  let square=mix(mix(q*q,next*next,k),f*f,young);
+  let cube=mix(mix(q*q*q,next*next*next,k),f*f*f,young);
+  let twist=young*(rand.x-.5)*2.49*f+young*.077*sin(11.*f+rand.y*6.);
+  let axis=vec2f(dir.y,-dir.x)*cos(twist)+dir*sin(twist);
+  `
+      : wgsl`
+  let square=f*f;
+  let cube=square*f;
+  let axis=vec2f(dir.y,-dir.x);
+  `
+  }
+  let width=${b.width}*(1.-.963*square)*(.26+1.26*fract(rand.x*136.))*reach;
+  let delta=(curve*(.12*f+.69*square)+sway*square)*h+axis*(e-.5)*width;
+  let rel=root+vec3f(delta.x,h*(f-.51*curl*cube)-.015,delta.y);
   let bronze=smoothstep(.33,.88,dry+.35*(rand.y-.5));
   let tone=mix(vec3f(.32,.395,.179),vec3f(.88,.71,.446),bronze);
   let catchLight=.53+.62*abs(dir.x)+.25*(e-.5);
-  let color=tone*ambient*lit*catchLight*(.23+.74*f*f)*(.57+.77*fract(rand.y*103.51));
+  let color=tone*ambient*lit*catchLight*(.23+.74*square)*(.57+.77*fract(rand.y*103.51));
   return Cutting(project(rel),vec2f(e,f),vec4f(color,1.),rel);
 }
 @fragment
 fn fragment(in:Cutting)->Out {
   let edge=abs(in.uv.x*2.-1.);
-  let streak=.91+.14*edge+.15*exp(-edge*24.)+.072*sin(39.*in.uv.x);
+  let rib=exp(-edge*24.);
+  let streak=.91+.14*edge+.15*rib+.055*sin(39.*in.uv.x);
+  ${
+    b.id === 'detail'
+      ? wgsl`
+  let fibres=noise(in.uv*vec2f(29.,7.))+.44*noise(in.uv*vec2f(63.,15.))-.72;
+  let flecks=noise(in.uv*vec2f(9.,38.));
+  let tint=vec3f(1.,1.,1.)+((.21-.35*in.uv.x)+.37*fibres-.29*smoothstep(.67,.88,flecks)+.41*rib)*vec3f(.94,1.,.85)*(1.-smoothstep(.56,2.42,length(in.rel)));
+  `
+      : 'let tint=vec3f(1.);'
+  }
+
   let gold=vec3f(1.,.81,.49)*smoothstep(.957,1.,edge)*.064*in.uv.y;
-  return Out(vec4f(in.coloring.xyz*transmitted(in.rel)*streak+gold,1.));
+  return Out(vec4f(in.coloring.xyz*transmitted(in.rel)*streak*tint+gold,1.));
 }
 `
     )
@@ -170,7 +202,7 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   let fern=kind==14.;
   let shrub=kind>=12.&&kind<14.;
   let h=${b.id === 'tufts' ? 'u.heights.w' : b.height}*scale*smoothstep(.22,.75,dist)*select(select(select(1.,1.37,kind==10.||kind==11.),1.86,shrub),1.12+.52*variation,fern);
-  let w=${b.width}*(.83+rand.y*.38)*select(select(1.,1.42,fern),1.20,shrub);
+  let w=${b.width}*reach*(.83+rand.y*.38)*select(select(1.,1.42,fern),1.20,shrub);
   let turn=(rand.y-.5)*2.19;
   let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
   let overhead=smoothstep(.084,.72,-root.y/dist);

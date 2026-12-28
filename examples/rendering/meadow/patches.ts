@@ -2,19 +2,20 @@ import { horizon, stride } from './horizon'
 import { reachesShadowMap } from './sun'
 import { treeIndex } from './canopy'
 import { farSpace, type HostContext, type HostModule } from '@everlight/rendering/host'
-import { bands as base, meadow, type Band } from './planting'
+import { bands as base, drawBands, detailedRange, meadow, type Band } from './planting'
 import type { Pose } from './camera'
 import type { Land } from './land'
 
 export const batch = 16
 export const area = batch * batch
-export const capacity = (b: Band) => (Math.ceil(b.to / (batch * b.step)) * 2 + 4) ** 2
+const reach = (b: Band) => (b.id === 'detail' ? Math.min(detailedRange, b.to) : b.to)
+export const capacity = (b: Band) => (Math.ceil(reach(b) / (batch * b.step)) * 2 + 4) ** 2
 
 // Reject whole groups in the host before invoking a vertex shader. These
 // are world lattice origins, not copies of blades. The GPU tests the fringe.
 export function selectCells(b: Band, pose: Pose, land: Land) {
   const w = b.step * batch,
-    r = Math.ceil(b.to / w) + 1
+    r = Math.ceil(reach(b) / w) + 1
   const cx = Math.floor(pose.x / w),
     cz = Math.floor(pose.z / w)
   const ca = Math.cos(pose.yaw),
@@ -34,6 +35,11 @@ export function selectCells(b: Band, pose: Pose, land: Land) {
         dz = z - pose.z
       const d2 = dx * dx + dz * dz
       if (d2 > (b.to + radius) ** 2) continue
+      if (
+        (b.id === 'detail' || b.id === 'blades') &&
+        d2 < detailedRange * detailedRange !== (b.id === 'detail')
+      )
+        continue
       const dy = land.height(x, z) - y
       const distance2 = d2 + dy * dy
       if (distance2 > (b.to + radius + 1) ** 2 || distance2 < Math.max(0, b.from - radius - 1) ** 2)
@@ -58,7 +64,8 @@ export function visible(b: Band, pose: Pose, land: Land) {
   return selectCells(b, pose, land).data
 }
 
-export function patchSet(land: Land, bands: readonly Band[] = base, skeleton?: Float32Array) {
+export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?: Float32Array) {
+  const bands = drawBands(coverage)
   const trees = treeIndex(land, skeleton),
     range = horizon(land)
   const shadow = new Uint32Array(bands.length)

@@ -57,7 +57,11 @@ fn kernel(id:vec3u)->Out {
   let blue=mix(vec3f(.267,.553,.748),vec3f(.077,.267,.533),smoothstep(.31,.92,elevation));
   var color=mix(horizon(ray),blue,smoothstep(.014,.501,elevation));
   let glare=pow(forward,3.8);
-  color+=vec3f(.36,.275,.145)*glare+vec3f(.77,.64,.47)*pow(forward,36.);
+  // A broad warm aureole and a compact solar disc. The halo approaches
+  // white smoothly even when the player looks straight into the light.
+  color=mix(color,vec3f(.93,.858,.719),.48*glare);
+  color=mix(color,vec3f(.982,.918,.793),.61*pow(forward,21.));
+  color=mix(color,vec3f(1.,.978,.879),.95*pow(forward,326.));
   if(ray.y>.005){
     let p=ray.xz/(.025+elevation)*vec2f(1.58,3.52);
     let cirrus=fbm(p+fbm(p*.84)*.8);
@@ -66,12 +70,16 @@ fn kernel(id:vec3u)->Out {
       (.3+.43*glare)*exp(-pow(abs(elevation-.064)*37.,2.));
     color=mix(color,vec3f(1.,.913,.824),cloud+lowBank);
   }
-  return Out(vec4f(color,1.));
+  let disc=1.-smoothstep(.000006,.000016,1.-forward);
+  return Out(vec4f(mix(color,vec3f(1.),disc),1.));
 }
 `
 export const landFunctions = wgsl`
 fn field(p:vec2f)->vec4f {
   return textureSampleLevel(surveyMap,tiled,(p+.5)/2048.+.5,0.);
+}
+fn soilHeight(p:vec2f)->f32 {
+  return field(p).x+(noise(p*4.)-.5)*.012*(1.-smoothstep(2.,4.,length(p-u.eye.xz)));
 }
 fn clip(rel:vec3f)->vec4f {
   return view.viewProjection*vec4f(rel.x,rel.y,-rel.z,1.);
@@ -93,10 +101,16 @@ fn vertex(@builtin(vertex_index) index:u32)->LandOut {
   let i=index/6u;
   let k=index%6u;
   let corner=vec2f(select(0.,1.,k==1u||k==3u||k==4u),select(0.,1.,k==2u||k==4u||k==5u));
-  let f=(vec2f(f32(i%384u),f32(i/384u))+corner)/192.-1.;
-  let snapped=floor(u.eye.xz);
-  let p=snapped+f*(152.+f*f*(820.+f*f*4192.));
-  let h=field(p).x;
+  let grid=vec2f(f32(i%384u),f32(i/384u))+corner-192.;
+  let axis=abs(grid);
+  // One eighth metre cells around the eye line up with the survey knots.
+  // Keep the outer extent at 5,164 m. Both joins have continuous slope.
+  let close=min(axis,vec2f(32.));
+  let mid=clamp(axis-32.,vec2f(0.),vec2f(32.));
+  let far=max(axis-64.,vec2f(0.));
+  let radial=close*.125+mid*(.125+.4375*mid/32.)+far*(1.+39.171875*(far/128.)*(far/128.));
+  let p=floor(u.eye.xz)+sign(grid)*radial;
+  let h=soilHeight(p);
   let rel=vec3f(p.x,h,p.y)-u.eye.xyz;
   return LandOut(clip(rel),rel);
 }
@@ -122,7 +136,16 @@ fn fragment(in:LandOut)->Out {
   let sun=mix(vec3f(.51,.57,.61),vec3f(1.04,1.,.97),select(data.y,0.,shadow));
   let grit=dot(fibrous,vec3f(.27,.64,.09))-.48;
   let aerialTone=dot(scan+over,vec3f(.23,.19,.068))-.321;
-  let groundcover=mix(leaves,debris,saturate(data.w*2.));
+  var groundcover=mix(leaves,debris,saturate(data.w*2.));
+  if(d<2.7) {
+    let knots=vec2f(p.x*.82-p.y*.57,p.x*.57+p.y*.82);
+    let mip=clamp(log2(max(.001,d)*2114./view.outputSize.y),0.,3.);
+    let fibres=textureSampleLevel(litter,tiled,knots/.61,mip).rgb;
+    let roots=textureSampleLevel(ground,tiled,p/.48,mip).rgb;
+    let grains=noise(p*670.)+.49*noise(p*213.)-.745;
+    let mulch=mix(fibres,roots,.49)*vec3f(.89,.81,.72)*(.99+.51*grains);
+    groundcover=mix(groundcover,mulch,.84*(1.-smoothstep(.32,2.7,d)));
+  }
   let relief=dot(groundcover,vec3f(.37,.48,.15))-.48;
   let mottled=.85+.16*corn+.17*dense+(close-.5)*.37/(1.+width)+.97*aerialTone+.92*grit+.79*relief;
   var grass=warm*sun*mottled*light*(.94+.085*breeze(p));

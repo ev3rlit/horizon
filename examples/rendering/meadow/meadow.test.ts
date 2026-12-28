@@ -6,7 +6,7 @@ import { createRenderer, type HostModule } from '@everlight/rendering/host'
 import { vantage, lens, views } from './camera'
 import { survey, extent, wrap, type Land } from './land'
 import { flight } from './flight'
-import { bands, extended, meadow, readReach } from './planting'
+import { bands, drawBands, detailedRange, extended, meadow, readReach } from './planting'
 import { selectCells, visible, capacity, patchSet } from './patches'
 import { directory, horizon, horizonCapacity, stride } from './horizon'
 import { recordCount, shoots, structureSize, treeIndex, shadowProfiles, shadesEye } from './canopy'
@@ -137,16 +137,26 @@ test('automatic flight holds speed, clears the entire survey and crosses the sea
   assert.ok(Math.min(...heights) < 4 && Math.max(...heights) > 22)
   // No camera intersection with a trunk along the flight. Compare the
   // sampled height to each tree whose crown reaches the guide.
-  const nearby = treeIndex(land)
-  for (let sample = 0; sample < 70 * 20; sample++) {
-    const p = glide(sample / 20),
-      records = nearby(p)
-    for (let i = 0; i < records.length; i += 4) {
-      const [x, z, h] = records.subarray(i, i + 3)
-      if (Math.hypot(wrap(x - p.x), wrap(z - p.z)) < h * 0.42)
+  const trees = land.trees
+  // Check all trees in the corridor, even when the renderer culls them.
+  const corridor: number[] = []
+  for (let i = 0; i < trees.length; i += 4) if (Math.abs(trees[i] - vantage(6).x) < 110) corridor.push(i)
+  let checked = 0
+  for (let sample = 0; sample < 75 * 20; sample++) {
+    const p = glide(sample / 20)
+    for (const i of corridor) {
+      const dz = wrap(trees[i + 1] - p.z)
+      const h = trees[i + 2]
+      if (Math.abs(dz) >= h * 0.42) continue
+      const x = trees[i],
+        z = trees[i + 1]
+      if (Math.hypot(wrap(x - p.x), dz) < h * 0.42) {
         assert.ok(land.height(p.x, p.z) + p.height > land.height(x, z) + h)
+        checked++
+      }
     }
   }
+  assert.ok(checked > 300)
 })
 
 // The real image upload and shader results are checked separately in Chrome.
@@ -207,6 +217,9 @@ for (const compute of [true, false])
             'occludeTerrain',
             'cast.leafage',
             'cast.blades',
+            'cast.detail',
+            'detail',
+            'mulch',
             'atmosphere',
             'landform',
             'trunks',
@@ -296,4 +309,32 @@ test('sun pruning includes shoots at arbitrary rotations and cuts out unrelated 
   assert.deepEqual(shaped.color, full.color)
   assert.ok(shaped.cast.length < full.cast.length * 0.88)
   assert.deepEqual(shaped.cast, treeIndex(land, skeleton)({ ...p, yaw: p.yaw + Math.PI }).cast)
+})
+
+test('fine curves and ordinary blades partition the root lattice without overlap or density changes', () => {
+  const layout = drawBands(extended(2))
+  assert.equal(drawBands(layout), layout)
+  const fine = layout.find((b) => b.id === 'detail')!
+  const outer = layout.find((b) => b.id === 'blades')!
+  assert.equal(fine.to, outer.to)
+  assert.equal(fine.step, outer.step)
+  assert.equal((fine.vertices - 2) % (outer.vertices - 2), 0)
+  const p = vantage(1)
+  const w = fine.step * 16
+  const seen = new Set<string>()
+  for (const b of [fine, outer]) {
+    const ranges = visible(b, p, land)
+    assert.ok(ranges.length > 0 && ranges.length / 4 <= capacity(b))
+    for (let i = 0; i < ranges.length; i += 4) {
+      const x = ranges[i] / 16,
+        z = ranges[i + 1] / 16
+      const id = x + ',' + z
+      assert.ok(!seen.has(id))
+      seen.add(id)
+      const d = Math.hypot((x + 0.5) * w, (z + 0.5) * w)
+      assert.equal(d < detailedRange, b === fine)
+    }
+  }
+  // Test directly ahead, crossing the boundary between the two allocations.
+  for (let z = 4; z < 24; z++) assert.ok(seen.has('0,' + z))
 })

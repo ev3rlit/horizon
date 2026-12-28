@@ -24,7 +24,7 @@ import { horizonCapacity } from './horizon'
 import { capacity } from './patches'
 import { farSurface } from '@everlight/rendering/features'
 import { cast, sunlight, reliefCaster } from './sun'
-import { bands as base, type Band } from './planting'
+import { bands as base, drawBands, type Band } from './planting'
 
 export const world: RenderWorld = {
   id: 'wilderness',
@@ -75,12 +75,15 @@ export function habitat(assets: Assets, state: Weather): HostModule {
     },
   }
 }
-export function grassland(count: number, bands: readonly Band[] = base) {
+export function grassland(count: number, coverage: readonly Band[] = base) {
+  const bands = drawBands(coverage)
   const once = lifetime.external()
   const geometry = ['relief', 'trunks', 'leafage', 'wood', ...bands.map((b) => b.id)]
   const stages = ['floor', 'trunks', 'leafage', ...bands.filter((b) => b.from === 0).map((b) => b.id)]
   const cover = (id: string) =>
-    id === 'blades' || id === 'ears' || id === 'forbs' ? undefined : 'herbs'
+    id === 'mulch' || id === 'detail' || id === 'blades' || id === 'ears' || id === 'forbs'
+      ? undefined
+      : 'herbs'
   const drawing = (stage: string, atlas?: string, shadow = false) => ({
     uniforms: {
       heights: vec4f(input('meadow.heights')),
