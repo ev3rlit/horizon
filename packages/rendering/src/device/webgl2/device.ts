@@ -78,6 +78,7 @@ type Parts = Readonly<{
   owned: boolean
   debug: boolean
   onTiming?: WebGL2Options['onTiming']
+  timingCapacity?: number
   extensions: Extensions
   capabilities: Capabilities
 }>
@@ -127,7 +128,7 @@ export class Backend implements WebGL2Device {
     this.gpu = gl
     this.capabilities = capabilities
     this.state = new State(gl, extensions)
-    this.timer = new Timer(gl, extensions.timer, parts.onTiming)
+    this.timer = new Timer(gl, extensions.timer, parts.onTiming, parts.timingCapacity)
     this.textures = new Textures(this, gl, this.state)
     this.buffers = new Buffers(this, gl, this.state)
     this.samplers = new Samplers(gl, extensions)

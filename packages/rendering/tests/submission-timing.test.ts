@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { timingCapacity } from '../src/device/observe'
 import { Timer } from '../src/device/webgl2/timer'
 import { createTimer } from '../src/device/webgpu/timer'
 import { measuredFrame } from '../src/device/shared/timing'
 import type { TimingObservation } from '../src/device/types'
 
 const extension = { TIME_ELAPSED_EXT: 1, GPU_DISJOINT_EXT: 2, QUERY_COUNTER_BITS_EXT: 3 }
-function queries(nanoseconds = 1000) {
+function queries(nanoseconds = 1000, capacity?: number) {
   const events: TimingObservation[] = []
   const ready = new Set<number>()
   let disjoint = false
@@ -20,7 +21,7 @@ function queries(nanoseconds = 1000) {
     getQueryParameter: (id: number, key: number) => (key === 4 ? ready.has(id) : nanoseconds * id),
     getParameter: () => disjoint,
   } as unknown as WebGL2RenderingContext
-  const timer = new Timer(gl, extension, (o) => events.push(o))
+  const timer = new Timer(gl, extension, (o) => events.push(o), capacity)
   return {
     timer,
     events,
@@ -74,6 +75,28 @@ test('A WebGL elapsed counter beyond collection is diagnostic only and cannot be
   assert.equal(item.elapsed?.passCount, 2)
   assert.ok(item.elapsed!.collectionMs >= 0 && item.elapsed!.collectionMs < 1e6)
   assert.equal(timer.result(true), null)
+})
+
+test('Timing capacity admits delayed receipts without reusing old submissions or waiting', async () => {
+  assert.equal(timingCapacity(), 4)
+  for (const n of [1, 16, 64]) assert.equal(timingCapacity(n), n)
+  for (const n of [0, -1, 3.2, 65, NaN, Infinity]) assert.throws(() => timingCapacity(n), RangeError)
+  const { draw, timer, ready, events, started } = queries(1000, 16)
+  for (let i = 1; i <= 17; i++) draw(i)
+  assert.equal(started(), 16)
+  for (let i = 16; i >= 1; i--) {
+    ready.add(i)
+    timer.result(true)
+  }
+  await Promise.resolve()
+  assert.equal(events.length, 17)
+  assert.equal(events[0].missing, 'saturated')
+  assert.equal(events[0].frame, 17)
+  for (let i = 1; i <= 16; i++) {
+    assert.equal(events[i].frame, 17 - i)
+    assert.equal(events[i].gpu, (17 - i) / 1000)
+  }
+  timer.dispose()
 })
 
 test('Four pending WebGL queries are invalidated even if none are ready, the fifth stays saturated', async () => {
