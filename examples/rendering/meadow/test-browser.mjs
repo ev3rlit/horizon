@@ -56,6 +56,7 @@ export async function renderPage(browser, api, height, extra = '', path = 'meado
       renderer,
       size: [canvas.width, canvas.height],
       trees: +document.body.dataset.trees,
+      reach: +document.body.dataset.reach,
       api: document.querySelector('#api').value,
     }
   }, api)

@@ -1,7 +1,7 @@
 import { horizon, stride } from './horizon'
 import { treeIndex } from './canopy'
 import { farSpace, type HostContext, type HostModule } from '@everlight/rendering/host'
-import { bands, meadow, type Band } from './planting'
+import { bands as base, meadow, type Band } from './planting'
 import type { Pose } from './camera'
 import type { Land } from './land'
 
@@ -46,7 +46,7 @@ export function visible(b: Band, pose: Pose, land: Land) {
   return new Float32Array(list)
 }
 
-export function patchSet(land: Land) {
+export function patchSet(land: Land, bands: readonly Band[] = base) {
   const trees = treeIndex(land),
     range = horizon(land)
   let key = ''

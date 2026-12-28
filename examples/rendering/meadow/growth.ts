@@ -117,7 +117,7 @@ export function grass(b: Band) {
   let ripe=smoothstep(.22,.67,dry+soil*.27);
   let shape=smoothstep(0.,.25,knot)*(1.-smoothstep(.59,1.03,knot));
   let head=.003+.009*shape*rand.y;
-  let width=select(max(.00155,dist*.00058),head,knot>.05)*(1.-smoothstep(.92,1.05,knot));
+  let width=select(clamp(dist*.00058,.00155,.007),head,knot>.05)*(1.-smoothstep(.92,1.05,knot));
   let delta=height*t*(bend*(.23+.42*t)+sway*(.23+.75*t))+u.facing.xy*width*(e-.5);
   let rel=root+vec3f(delta.x,height*t*(1.-.104*t*t*rand.y)-.021,delta.y);
   let straw=mix(vec3f(.39,.436,.15),vec3f(.78,.57,.265),ripe);

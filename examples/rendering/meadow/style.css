@@ -46,3 +46,32 @@
     top: calc(60px + var(--edge-y));
   }
 }
+
+#options label {
+  width:auto;
+  border-radius:1.2rem;
+}
+#options select{
+  position:static;
+  width:auto;
+  height: var(--hit);
+  opacity:1;
+  color:#fff;
+  background:transparent;
+  font: 12px system-ui,sans-serif;
+  border:none;
+  border-radius:1.2rem;
+  padding:0 10px;
+}
+#shots{
+  max-width:100%;
+  flex-wrap:wrap;
+}
+#shots button {
+  font: 500 13px ui-monospace,monospace;
+}
+@media (max-width:410px){
+  #shots button{width: min(38px,(100vw - 48px) / 8)}
+  #options select{padding:0 6px;}
+}
+

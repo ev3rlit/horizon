@@ -1,3 +1,4 @@
+import { readReach } from './planting'
 import { views, vantage } from './camera'
 const el = (id: string) => document.getElementById(id)!
 const opt = (id: string) => el(id) as HTMLSelectElement
@@ -110,16 +111,23 @@ export function controls(query: URLSearchParams, backend: string, height: number
     update()
   }
   opt('api').value = backend
+  opt('reach').value = String(readReach(query))
   opt('size').value = String(height)
   el('backend').innerText = backend === 'webgpu' ? 'WebGPU' : 'WebGL 2'
   el('resolution').innerText = (height === 1080 ? '1920' : '3840') + ' × ' + height
-  opt('api').onchange = opt('size').onchange = () => {
-    const url = new URL(location.href)
-    url.searchParams.set('api', opt('api').value)
-    url.searchParams.set('h', opt('size').value)
-    url.searchParams.set('profile', el('profiler').hidden ? '0' : '1')
-    location.replace(url.href)
-  }
+  opt('api').onchange =
+    opt('reach').onchange =
+    opt('size').onchange =
+      () => {
+        const url = new URL(location.href)
+        url.searchParams.set('api', opt('api').value)
+        url.searchParams.set('reach', opt('reach').value)
+        url.searchParams.set('wind', ui.wind ? '1' : '0')
+        url.searchParams.set('paused', ui.paused ? '1' : '0')
+        url.searchParams.set('h', opt('size').value)
+        url.searchParams.set('profile', el('profiler').hidden ? '0' : '1')
+        location.replace(url.href)
+      }
   const shortcuts: Record<string, string> = {
     Space: 'pause',
     KeyF: 'full',

@@ -17,5 +17,19 @@ export const bands = [
   { id: 'sward', step: 1.18, from: 30, to: 112, width: 3.2, height: 0.76, vertices: 4 },
   { id: 'prairie', step: 2.03, from: 66, to: 416, width: 4.58, height: 0.92, vertices: 4 },
 ] as const
-export type Band = (typeof bands)[number]
+export type Band =
+  | Exclude<(typeof bands)[number], { id: 'blades' | 'ears' }>
+  | (Omit<Extract<(typeof bands)[number], { id: 'blades' | 'ears' }>, 'to'> & { readonly to: number })
+export type Reach = 1 | 2 | 4 | 8
+export function readReach(query: URLSearchParams): Reach {
+  const value = query.get('reach')
+  return value === '8' ? 8 : value === '4' ? 4 : value === '1' ? 1 : 2
+}
+// Only extend the range of individual ribbons, keeping every other plant,
+// root, camera, pixel, wind sample and aggregate pass in the base level.
+export function extended(reach: Reach): readonly Band[] {
+  return reach === 1
+    ? bands
+    : bands.map((b) => (b.id === 'blades' || b.id === 'ears' ? { ...b, to: b.to * reach } : b))
+}
 export const meadow = { seed: 15807, wind: 1, eye: 1.63, pitch: 0.085, fov: 0.89 }

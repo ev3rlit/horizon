@@ -38,75 +38,90 @@ export function describe(rows) {
 }
 const [mode = 'full', singleApi, singleHeight] = process.argv.slice(2)
 const quick = mode === 'probe'
+const stress = mode === 'stress'
+assert.ok(['probe', 'stress', 'full'].includes(mode))
+if (singleApi) assert.ok(['webgpu', 'webgl2'].includes(singleApi))
+if (singleHeight) assert.ok(['1080', '2160'].includes(singleHeight))
 const browser = await startBrowser()
 const summary = []
 try {
   for (const api of singleApi ? [singleApi] : ['webgpu', 'webgl2']) {
     for (const height of singleHeight ? [Number(singleHeight)] : [1080, 2160]) {
-      const { page, hardware, startup, check, advance } = await renderPage(browser, api, height)
-      const facts = { ...hardware, chrome: browser.version(), startup, run: new Date().toISOString() }
-      console.log(JSON.stringify(facts))
-      await advance(quick ? 24 : 90)
-      const runs = []
-      for (const id of quick ? [1, 3, 6] : [1, 2, 3, 4, 5, 7, 8, 6]) {
-        const warmup = quick ? 16 : 48
-        const duration = quick ? 1100 : id === 6 ? 15000 : 3200
-        await page.evaluate((view) => {
-          window.framesForTest.length = 0
-          window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit' + view }))
-          window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Digit' + view }))
-        }, id)
-        await page.waitForFunction(
-          ({ id, duration, warmup }) => {
-            const a = window.framesForTest
-            return a[warmup]?.view === id && a.at(-1).now - a[warmup].now >= duration
-          },
-          { id, duration, warmup },
+      for (const reach of stress ? [1, 2, 4, 8] : [2]) {
+        const { page, hardware, startup, check, advance } = await renderPage(
+          browser,
+          api,
+          height,
+          '&reach=' + reach,
         )
-        // Wait for the asynchronous GPU receipts past the measurement end.
-        await advance(16)
-        const rows = await page.evaluate(
-          ({ warmup, duration }) => {
-            const frames = window.framesForTest.slice(warmup)
-            const end = frames.findIndex((r) => r.now - frames[0].now >= duration)
-            return frames.slice(0, end).map((r, i) => {
-              const { cost, ...row } = r
-              return {
-                ...row,
-                ms: +(frames[i + 1].now - r.now).toFixed(4),
-                gpu: cost?.gpu ?? null,
-                missing: cost?.missing ?? null,
-                passes: cost?.passes ?? {},
-              }
-            })
-          },
-          { warmup, duration },
-        )
-        assert.ok(rows.length > 12)
-        const ids = new Set()
-        for (const row of rows) {
-          assert.equal(row.view, id)
-          assert.deepEqual(row.renderSize, hardware.size)
-          assert.ok(row.ms > 0 && row.cpu >= 0 && Number.isSafeInteger(row.submission))
-          assert.ok(!ids.has(row.submission))
-          ids.add(row.submission)
+        assert.equal(hardware.reach, reach)
+        const facts = { ...hardware, chrome: browser.version(), startup, run: new Date().toISOString() }
+        console.log(JSON.stringify(facts))
+        await advance(quick ? 24 : 90)
+        const runs = []
+        for (const id of stress ? [1] : quick ? [1, 3, 6] : [1, 2, 3, 4, 5, 7, 8, 6]) {
+          const warmup = quick ? 16 : 48
+          const duration = quick ? 1100 : id === 6 ? 15000 : 3200
+          await page.evaluate((view) => {
+            window.framesForTest.length = 0
+            window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit' + view }))
+            window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Digit' + view }))
+          }, id)
+          await page.waitForFunction(
+            ({ id, duration, warmup }) => {
+              const a = window.framesForTest
+              return a[warmup]?.view === id && a.at(-1).now - a[warmup].now >= duration
+            },
+            { id, duration, warmup },
+          )
+          // Wait for the asynchronous GPU receipts past the measurement end.
+          await advance(16)
+          const rows = await page.evaluate(
+            ({ warmup, duration }) => {
+              const frames = window.framesForTest.slice(warmup)
+              const end = frames.findIndex((r) => r.now - frames[0].now >= duration)
+              return frames.slice(0, end).map((r, i) => {
+                const { cost, ...row } = r
+                return {
+                  ...row,
+                  ms: +(frames[i + 1].now - r.now).toFixed(4),
+                  gpu: cost?.gpu ?? null,
+                  missing: cost?.missing ?? null,
+                  passes: cost?.passes ?? {},
+                }
+              })
+            },
+            { warmup, duration },
+          )
+          assert.ok(rows.length > 12)
+          const ids = new Set()
+          for (const row of rows) {
+            assert.equal(row.view, id)
+            assert.deepEqual(row.renderSize, hardware.size)
+            assert.ok(row.ms > 0 && row.cpu >= 0 && Number.isSafeInteger(row.submission))
+            assert.ok(!ids.has(row.submission))
+            ids.add(row.submission)
+          }
+          const totals = describe(rows)
+          console.log(JSON.stringify({ view: id, ...totals }))
+          runs.push({ view: id, warmup, duration, totals, rows })
+          await check()
         }
-        const totals = describe(rows)
-        console.log(JSON.stringify({ view: id, ...totals }))
-        runs.push({ view: id, warmup, duration, totals, rows })
-        await check()
+        const aggregate = describe(runs.flatMap((s) => s.rows))
+        const stem = mode + '-' + api + '-' + height + (stress ? '-' + reach : '')
+        writeFileSync(
+          join(output, stem + '.json.gz'),
+          gzipSync(JSON.stringify({ facts, runs, aggregate }), { level: 9 }),
+        )
+        summary.push({ facts, aggregate, views: runs.map(({ view, totals }) => ({ view, ...totals })) })
+        await page.close()
       }
-      const aggregate = describe(runs.flatMap((s) => s.rows))
-      const stem = mode + '-' + api + '-' + height
-      writeFileSync(
-        join(output, stem + '.json.gz'),
-        gzipSync(JSON.stringify({ facts, runs, aggregate }), { level: 9 }),
-      )
-      summary.push({ facts, aggregate, views: runs.map(({ view, totals }) => ({ view, ...totals })) })
-      await page.close()
     }
   }
-  writeFileSync(join(output, mode + '-summary.json'), JSON.stringify(summary, null, 2) + '\n')
+  writeFileSync(
+    join(output, [mode, singleApi, singleHeight, 'summary'].filter(Boolean).join('-') + '.json'),
+    JSON.stringify(summary, null, 2) + '\n',
+  )
 } finally {
   await browser.close()
 }

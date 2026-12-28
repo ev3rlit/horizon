@@ -7,7 +7,7 @@ import { flight } from './flight'
 import { lens } from './camera'
 import { sprigs } from './canopy'
 import { patchSet } from './patches'
-import { meadow } from './planting'
+import { meadow, extended, readReach } from './planting'
 import { woodlandAtlas } from './woodland'
 import { cutout, herbarium } from './herbarium'
 import { profile } from './profile'
@@ -38,7 +38,9 @@ async function start() {
   const land = survey(meadow.seed)
   const count = land.trees.length / 4
   const state = { eye: [0, 0, 0, 0], facing: [1, 0, 1, 0] }
-  const cells = patchSet(land)
+  const cover = extended(readReach(query))
+  const cells = patchSet(land, cover)
+  status.reach = String(readReach(query))
   const fly = flight(land)
   if (ui.fast) ui.pose = fly(ui.time)
   const assets = {
@@ -63,7 +65,7 @@ async function start() {
   const view = await renderer.view({
     id: 'range',
     world,
-    document: grassland(count),
+    document: grassland(count, cover),
     camera: lens(ui.pose, land),
     size: [canvas.width, canvas.height],
   })
