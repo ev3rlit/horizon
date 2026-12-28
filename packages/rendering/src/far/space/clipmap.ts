@@ -246,11 +246,32 @@ export function createClipmap(
       loZ = oz + last.z * last.step,
       hiZ = loZ + q * last.step
     for (const r of rings) {
+      const child = rings[r.level - 1]
+      const left = child?.x / 2,
+        bottom = child?.z / 2
+      const step = 2 * r.step
       for (let j = r.z; j <= r.z + q; j++)
         for (let i = r.x; i <= r.x + q; i++) {
           const k = 3 * (r.level * n * n + (j - r.z) * n + i - r.x),
             x = ox + i * r.step,
             z = oz + j * r.step
+          // A grid edge is piecewise linear. Away from ring seams the central slope
+          // over ±stepM equals that of its incident edges; no multi-ring lookup is needed.
+          const inner = child && i >= left && i <= left + q / 2 && j >= bottom && j <= bottom + q / 2
+          if (inner && i > left && i < left + q / 2 && j > bottom && j < bottom + q / 2) {
+            // Unreferenced interior vertices are never submitted.
+            normals[k + 1] = 1
+            continue
+          }
+          if (!inner && i > r.x && i < r.x + q && j > r.z && j < r.z + q) {
+            const dx = (positions[k - 2] - positions[k + 4]) / step
+            const dz = (positions[k + 1 - 3 * n] - positions[k + 1 + 3 * n]) / step
+            const inv = 1 / Math.sqrt(1 + dx * dx + dz * dz)
+            normals[k] = dx * inv
+            normals[k + 1] = inv
+            normals[k + 2] = dz * inv
+            continue
+          }
           const x0 = Math.max(x - stepM, loX),
             x1 = Math.min(x + stepM, hiX),
             z0 = Math.max(z - stepM, loZ),
