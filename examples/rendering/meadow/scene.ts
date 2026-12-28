@@ -16,7 +16,7 @@ import {
 } from '@everlight/rendering'
 import type { HostModule, RenderWorld } from '@everlight/rendering/host'
 import { extent as size, type Land } from './land'
-import { common, sky, develop, hills, landFunctions } from './air'
+import { common, sky, develop, occluder, hills, landFunctions } from './air'
 import { tissueSide, tissueLevels } from './tissue'
 import { grass } from './growth'
 import { surface, layerView } from './surfaces'
@@ -100,7 +100,16 @@ function patchDraw(b: RibbonBand, shadow = false) {
 export function grassland(count: number, coverage: readonly Band[] = base, showLayers = false) {
   const bands = ribbons(coverage)
   const once = lifetime.external()
-  const geometry = ['relief', 'trunks', 'shoots', 'leafage', 'wood', ...bands.map((b) => b.id)]
+  const geometry = [
+    'solid',
+    'trunks',
+    'shoots',
+    'leafage',
+    'wood',
+    ...bands.map((b) => b.id),
+    'relief',
+    'sky',
+  ]
   const stages = [
     'floor',
     'trunks',
@@ -321,22 +330,25 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
             ]
           : [],
       ),
-      texture('exposure', { size: extent.output(), format: 'rgba8unorm', stages: ['sky', ...geometry] }),
+      texture('exposure', { size: extent.output(), format: 'rgba8unorm', stages: geometry }),
       texture('depth', {
         size: extent.output(),
         format: 'depth32float',
         stages: geometry,
         depthChain: { stages: geometry, initial: 0 },
       }),
-      pass.image('atmosphere', {
-        writes: [write('exposure', { stage: 'sky' })],
-        program: surface('sky') + common + sky,
-      }),
-      pass.raster('landform', {
-        ...drawing('relief'),
+      // This first draw initializes the two attachments even above the cloudless horizon.
+      // Both terrain draws use the same position program, mesh and camera.
+      pass.raster('ground.solid', {
+        uniforms: { eye: vec4f(input('meadow.eye')), facing: vec4f(input('meadow.facing')) },
+        reads: [read('surveyMap')],
+        samplers: { tiled: sampler({ address: 'repeat', filter: 'linear' }) },
+        writes: [write('exposure', { stage: 'solid' })],
+        depth: { resource: 'depth', stage: 'solid' },
+        cull: 'none',
         indices: 'reliefIndices',
         draw: { kind: 'indexed', count: topology.reliefIndices.length },
-        program: surface('relief') + common + landFunctions + sunlight + hills,
+        program: common + landFunctions + occluder,
       }),
       ...(
         [
@@ -381,6 +393,19 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
             grass(b),
         }),
       ),
+      pass.raster('landform', {
+        ...drawing('relief'),
+        indices: 'reliefIndices',
+        draw: { kind: 'indexed', count: topology.reliefIndices.length },
+        program: surface('relief') + common + landFunctions + sunlight + hills,
+      }),
+      pass.raster('atmosphere', {
+        writes: [write('exposure', { stage: 'sky', mode: 'modify' })],
+        depth: { resource: 'depth', stage: 'sky' },
+        draw: { kind: 'vertices', count: 3 },
+        cull: 'none',
+        program: surface('sky') + common + sky,
+      }),
     ),
     feature(
       'lens',

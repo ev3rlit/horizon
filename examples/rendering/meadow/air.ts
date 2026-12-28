@@ -44,9 +44,16 @@ fn aerial(rgb:vec3f,rel:vec3f)->vec3f {
   return mix(rgb,mix(vec3f(.485,.546,.62),horizon(ray),k),k);
 }
 `
+// Reversed Z places the sky exactly at clear depth. Solid land and
+// vegetation can reject the full cloud shader before it evaluates fBm.
 export const sky = wgsl`
-fn kernel(id:vec3u)->Out {
-  let uv=(vec2f(id.xy)+.5)/view.outputSize;
+@vertex
+fn vertex(@builtin(vertex_index) index:u32)->@builtin(position) vec4f {
+  return vec4f(f32(index%2u)*4.-1.,f32(index/2u)*4.-1.,0.,1.);
+}
+@fragment
+fn fragment(@builtin(position) coords:vec4f)->Out {
+  let uv=coords.xy/view.outputSize;
   let along=view.inverseViewProjection*vec4f(uv*vec2f(2,-2)+vec2f(-1,1),1.,1.);
   let ray=normalize(along.xyz)*vec3f(1,1,-1);
   let sun=normalize(vec3f(-1,.39,.225));
@@ -100,7 +107,7 @@ fn branchWind(p:vec2f)->vec2f {
 }
 `
 
-export const hills = wgsl`
+const landVertex = wgsl`
 struct LandOut {
   @builtin(position) position:vec4f,
   @location(0) rel:vec3f,
@@ -123,6 +130,16 @@ fn vertex(@builtin(vertex_index) index:u32)->LandOut {
   let rel=vec3f(p.x,h,p.y)-u.eye.xyz;
   return LandOut(clip(rel),rel);
 }
+`
+export const occluder =
+  landVertex +
+  wgsl`
+@fragment
+fn fragment(in:LandOut)->Out {return Out(vec4f(0.));}
+`
+export const hills =
+  landVertex +
+  wgsl`
 @fragment
 fn fragment(in:LandOut)->Out {
   let p=in.rel.xz+u.eye.xz;

@@ -227,6 +227,7 @@ for (const compute of [true, false])
           for (const pass of [
             'sow',
             'occludeTerrain',
+            'ground.solid',
             'cast.leafage',
             'cast.blades',
             'cast.detail',
@@ -241,6 +242,12 @@ for (const compute of [true, false])
             'develop',
           ])
             assert.ok(first.includes(pass), pass)
+          for (const vegetation of ['trunks', 'crowns', 'detail', ...bands.map((b) => b.id)]) {
+            assert.ok(first.indexOf('ground.solid') < first.indexOf(vegetation))
+            assert.ok(first.indexOf(vegetation) < first.indexOf('landform'))
+          }
+          assert.ok(first.indexOf('landform') < first.indexOf('atmosphere'))
+          assert.ok(first.indexOf('atmosphere') < first.indexOf('develop'))
           assert.ok(device.commands.some((c) => c.kind === 'writeBuffer'))
           cells.update({ ...pose })
           assert.ok(!render(1 / 60).includes('sow'))
