@@ -42,14 +42,14 @@ fn kernel(id:vec3u)->Out {
   let sun=normalize(vec3f(-1,.39,.225));
   let forward=max(0.,dot(ray,sun));
   let elevation=max(.0,ray.y);
-  let blue=mix(vec3f(.267,.557,.749),vec3f(.077,.267,.533),smoothstep(.31,.92,elevation));
-  var color=mix(horizon(ray),blue,smoothstep(.015,.55,elevation));
+  let blue=mix(vec3f(.25,.558,.776),vec3f(.077,.267,.533),smoothstep(.31,.92,elevation));
+  var color=mix(horizon(ray),blue,smoothstep(.014,.501,elevation));
   let glare=pow(forward,3.8);
-  color+=vec3f(.31,.225,.115)*glare+vec3f(.77,.64,.47)*pow(forward,36.);
+  color+=vec3f(.36,.275,.145)*glare+vec3f(.77,.64,.47)*pow(forward,36.);
   if(ray.y>.005){
     let p=ray.xz/(.025+elevation)*vec2f(1.58,3.52);
     let cirrus=fbm(p+fbm(p*.84)*.8);
-    let cloud=smoothstep(.50,.91,cirrus)*smoothstep(0.,.07,elevation)*(.22+.23*glare);
+    let cloud=smoothstep(.50,.91,cirrus)*smoothstep(0.,.07,elevation)*(.104+.105*glare);
     color=mix(color,vec3f(1.,.917,.839),cloud);
   }
   return Out(vec4f(color,1.));
@@ -119,8 +119,8 @@ fn kernel(id:vec3u)->Out {
     textureSampleLevel(exposure,glass,uv-d,0.).rgb+
     textureSampleLevel(exposure,glass,uv+d*vec2f(1,-1),0.).rgb+
     textureSampleLevel(exposure,glass,uv+d*vec2f(-1,1),0.).rgb;
-  let rgb=mix(center,edges*.25,.39);
-  let grain=(hash2(vec2f(id.xy))-.5)*.012;
+  let rgb=mix(center,edges*.25,.62);
+  let grain=(hash2(vec2f(id.xy))-.5)*.016;
   let lens=1.-.31*dot(uv-.5,uv-.5);
   return Out(vec4f(rgb*lens+grain,1.));
 }

@@ -1,0 +1,88 @@
+import { farSpace, type HostContext, type HostModule } from '@everlight/rendering/host'
+import { bands, meadow, type Band } from './planting'
+import type { Pose } from './camera'
+import type { Land } from './land'
+
+export const batch = 16
+export const area = batch * batch
+export const capacity = (b: Band) => (Math.ceil(b.to / (batch * b.step)) * 2 + 4) ** 2
+
+// Reject whole groups in the host before invoking a vertex shader. These
+// are world lattice origins, not copies of blades. The GPU tests the fringe.
+export function visible(b: Band, pose: Pose, land: Land) {
+  const w = b.step * batch,
+    r = Math.ceil(b.to / w) + 1
+  const cx = Math.floor(pose.x / w),
+    cz = Math.floor(pose.z / w)
+  const ca = Math.cos(pose.yaw),
+    sa = Math.sin(pose.yaw),
+    cp = Math.cos(pose.pitch),
+    sp = Math.sin(pose.pitch)
+  const y = land.height(pose.x, pose.z) + pose.height
+  const tan = Math.tan(meadow.fov / 2)
+  const radius = 0.72 * w + b.width + 0.48
+  const list: number[] = []
+  for (let j = cz - r; j <= cz + r; j++)
+    for (let i = cx - r; i <= cx + r; i++) {
+      const x = (i + 0.5) * w,
+        z = (j + 0.5) * w
+      const dx = x - pose.x,
+        dz = z - pose.z
+      const d2 = dx * dx + dz * dz
+      if (d2 > (b.to + radius) ** 2 || d2 < Math.max(0, b.from - radius) ** 2) continue
+      const dy = land.height(x, z) - y
+      if (d2 + dy * dy > (b.to + radius + 1) ** 2) continue
+      const along = sa * dx + ca * dz
+      const ahead = along * cp + (dy + b.height * 0.63) * sp
+      if (Math.abs(ca * dx - sa * dz) > (ahead * tan * 16) / 9 + radius * 1.56) continue
+      if (Math.abs((dy + b.height * 0.63) * cp - along * sp) > ahead * tan + radius * 1.5 + b.height)
+        continue
+      list.push(i * batch, j * batch, 0, 0)
+    }
+  return new Float32Array(list)
+}
+
+export function patchSet(land: Land) {
+  let key = ''
+  let selected: Float32Array[] = [],
+    count = 0
+  function update(pose: Pose) {
+    const next = [pose.x, pose.z, pose.yaw, pose.pitch, pose.height].join(',')
+    if (next === key) return count
+    key = next
+    selected = bands.map((b) => visible(b, pose, land))
+    count = selected.reduce((n, a) => n + (a.length * area) / 4, 0)
+    return count
+  }
+  function submit(ctx: HostContext) {
+    const cache = ctx.state('view', () => ({
+      previous: new Map<string, Float32Array>(),
+      generation: new Map<string, number | null>(),
+    }))
+    for (const [i, b] of bands.entries()) {
+      const id = b.id + 'Cells',
+        data = selected[i],
+        generation = ctx.generation(id)
+      const old = cache.generation.get(id) === generation ? cache.previous.get(id) : undefined
+      if (old === data) continue
+      for (const { start, end } of farSpace.changedWords(old ?? new Float32Array(), data, 256, 4)) {
+        ctx.writeBuffer(id, 4 * start, data.subarray(start, end))
+      }
+      ctx.afterSubmit(() => {
+        cache.previous.set(id, data)
+        cache.generation.set(id, generation)
+      })
+    }
+  }
+  const module: HostModule = {
+    id: 'meadow.clusters',
+    operations: { 'meadow.select': submit },
+    inputs: Object.fromEntries(
+      bands.flatMap((b, i) => [
+        ['meadow.' + b.id, () => (selected[i].length * area) / 4],
+        ['meadow.' + b.id + '.active', () => Number(selected[i].length > 0)],
+      ]),
+    ),
+  }
+  return { update, module }
+}

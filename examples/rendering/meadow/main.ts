@@ -4,7 +4,8 @@ import { createWebGL2Device } from '@everlight/rendering/webgl2'
 import { grassland, habitat, world } from './scene'
 import { survey } from './land'
 import { lens } from './camera'
-import { bands, meadow } from './planting'
+import { patchSet } from './patches'
+import { meadow } from './planting'
 import { woodlandAtlas } from './woodland'
 import { cutout, herbarium } from './herbarium'
 import { controls } from './hud'
@@ -33,10 +34,12 @@ async function start() {
   const count = land.trees.length / 4
   const state = { eye: [0, 0, 0, 0], facing: [1, 0, 1, 0] }
   const assets = { land, trees: cutout(wood, 7), herbs: cutout(herbarium(meadow.seed), 7) }
+  const cells = patchSet(land)
+  cells.update(ui.pose)
   const renderer = createRenderer({
     device,
     execution: { resolution: 'native', mode: 'auto', trace: 'counters' },
-    modules: [habitat(assets, state)],
+    modules: [habitat(assets, state), cells.module],
   })
   const view = await renderer.view({
     id: 'range',
@@ -50,9 +53,7 @@ async function start() {
     begin = 0,
     samples = 0,
     stopped = false
-  const total = bands.reduce((n, b) => n + b.side * b.side, count)
-  el('instances').innerText = total.toLocaleString('en-US')
-  status.instances = String(total)
+
   status.trees = String(count)
   async function step(now: number) {
     if (stopped) return
@@ -60,6 +61,9 @@ async function start() {
     if (!previous) begin = now
     previous = now
     advance(delta)
+    const total = cells.update(ui.pose) + count
+    status.instances = String(total)
+    if (frame % 15 === 0) el('instances').innerText = total.toLocaleString('en-US')
     const camera = lens(ui.pose, land)
     state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]
     state.facing = [Math.cos(ui.pose.yaw), -Math.sin(ui.pose.yaw), ui.wind ? meadow.wind : 0, 0]

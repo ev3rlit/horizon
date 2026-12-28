@@ -116,18 +116,18 @@ export function herbarium(seed: number) {
     for (let i = 0; i < stems; i++) {
       const x = 256 + vary(116),
         y = 501 + vary(13)
-      const angle = (x - 256) * 0.59 + vary(95) + ((id % 4) - 1) * 13
-      const ripe = hay || random() < 0.22,
-        head = random() < (hay ? 0.16 : 0.058)
+      const angle = (x - 256) * 0.59 + vary(126) + ((id % 4) - 1) * 13
+      const ripe = hay || random() < 0.14,
+        head = random() < (hay ? 0.035 : 0.012)
       const h = (head ? 368 + vary(78) : 165 + vary(99) + random() * 117) * (forbs ? 0.5 : 1)
       const bend = angle * 0.64 + vary(40)
       const tipX = x + angle,
         tipY = y - h + Math.abs(angle) * 0.27
       const midX = x + angle * 0.41 - bend * 0.57,
         midY = y - h * (head ? 0.54 : 0.78 + random() * 0.25)
-      const pale = ripe ? [204, 164, 95] : wide ? [132, 145, 55] : [142, 142, 65]
+      const pale = ripe ? [180, 151, 89] : wide ? [132, 145, 55] : [115, 124, 62]
       const v = (0.38 + random() * 0.84) * (0.75 + Math.min(1, h / 410) * 0.33)
-      const w = head ? 0.94 + random() * 0.94 : (wide ? 5 : 1.5) + random() * (wide ? 8 : 4)
+      const w = head ? 1.24 + random() * 0.74 : (wide ? 5 : 1.5) + random() * (wide ? 8 : 4)
       const shade = ctx.createLinearGradient(x, y, tipX, tipY)
       shade.addColorStop(0, '#221f13')
       shade.addColorStop(0.47, rgb(pale, 0.42 * v))
@@ -144,7 +144,7 @@ export function herbarium(seed: number) {
         ctx.save()
         ctx.translate(tipX, tipY)
         ctx.rotate(theta)
-        const length = 17 + random() * 46
+        const length = 12 + random() * 33
         const tint = ripe ? [231, 186, 113] : [182, 164, 91]
         stroke(0, 3, 0, -length, 1.08, rgb(tint, v))
         for (let k = 0; k < 16; k++) {

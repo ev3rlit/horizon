@@ -18,6 +18,8 @@ import type { HostModule, RenderWorld } from '@everlight/rendering/host'
 import { extent as size, type Land } from './land'
 import { common, sky, develop, hills, landFunctions } from './air'
 import { grove, grass } from './growth'
+import { capacity } from './patches'
+import { farSurface } from '@everlight/rendering/features'
 import { bands } from './planting'
 
 export const world: RenderWorld = {
@@ -57,7 +59,11 @@ export function grassland(count: number) {
   const geometry = ['relief', 'wood', 'blades', 'tufts', 'bank', 'sward']
   const drawing = (stage: string, atlas?: string) => ({
     uniforms: { eye: vec4f(input('meadow.eye')), facing: vec4f(input('meadow.facing')) },
-    reads: [read('surveyMap'), ...(atlas ? [read(atlas, { as: 'foliage' })] : [])],
+    reads: [
+      read('surveyMap'),
+      ...(bands.some((b) => b.id === stage) ? [read(stage + 'Cells', { as: 'clusters' })] : []),
+      ...(atlas ? [read(atlas, { as: 'foliage' })] : []),
+    ],
     writes: [write('exposure', { stage, mode: 'modify' })],
     samplers: {
       tiled: sampler({ address: 'repeat', filter: 'linear' }),
@@ -74,6 +80,19 @@ export function grassland(count: number) {
         category: 'terrain',
         description: 'A periodic watershed and forest survey with a shared understorey.',
       },
+      ...bands.map((b) =>
+        buffer(b.id + 'Cells', {
+          struct: 'Root' + b.id,
+          fields: { origin: 'vec4f' },
+          usage: ['storage'],
+          count: capacity(b),
+          lifetime: once,
+        }),
+      ),
+      pass.host('clipCells', {
+        operation: 'meadow.select',
+        writes: bands.map((b) => write(b.id + 'Cells', { mode: 'modify' })),
+      }),
       cycle('planting', { update: update.once() }),
       texture('surveyMap', { size: extent.fixed(size, size), format: 'rgba16float', lifetime: once }),
       ...Object.entries(atlasSizes).map(([id, side]) =>
@@ -127,10 +146,11 @@ export function grassland(count: number) {
       }),
       ...bands.map((b) =>
         pass.raster(b.id, {
+          when: input('meadow.' + b.id + '.active'),
           ...drawing(b.id, b.id === 'blades' ? undefined : 'herbs'),
           topology: 'triangle-strip',
-          draw: { kind: 'vertices', count: b.vertices, instances: b.side * b.side },
-          program: common + landFunctions + grass(b),
+          draw: { kind: 'vertices', count: b.vertices, instances: input('meadow.' + b.id) },
+          program: farSurface.farSurfaceShader('wgsl') + common + landFunctions + grass(b),
         }),
       ),
     ),

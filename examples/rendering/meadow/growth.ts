@@ -56,8 +56,8 @@ function roots(b: Band) {
   return wgsl`
 @vertex
 fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->Cutting {
-  let grid=vec2f(f32(inst%${b.side}u),f32(inst/${b.side}u))+floor(u.eye.xz/${b.step})-${b.side / 2}.;
-  let rand=vec2f(hash2(grid),hash2(grid+vec2f(29.56,7.29)));
+  let grid=vec2f(f32(inst%16u),f32((inst/16u)%16u))+clusters[inst/256u].origin.xy;
+  let rand=vec2f(far_white(grid,419u),far_white(grid,1897u));
   let p=(grid+rand)*${b.step};
   let xz=p-u.eye.xz;
   let d2=dot(xz,xz);
@@ -72,11 +72,11 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   if(far*near<=.0){return absent();}
   let variation=fract(rand.y*13.732+rand.x*3.75);
   let vigor=noise(p*1.47+14.);
-  let dry=saturate(data.z+.48*(vigor-.5)+.42*(variation-.5));
+  let dry=saturate(.26+.33*data.z+.65*(vigor-.5)+.38*(variation-.5)+.27*(noise(p*.76)-.5));
   let gust=breeze(p);
-  let lit=clamp(.63+.76*noise(p*.49+13.7)+.15*gust,.55,1.29);
-  let ambient=mix(vec3f(.41,.51,.59),vec3f(1.1,1.,.95),data.y);
-  let scale=(.67+.64*rand.x)*(.70+vigor*.58)*near*far;
+  let lit=clamp(.41+.68*noise(p*vec2f(.355,.75)+13.7)+.135*gust,.34,1.17);
+  let ambient=mix(vec3f(.39,.45,.53),vec3f(1.03,.98,.92),data.y);
+  let scale=(.76+.48*rand.x)*(.79+vigor*.42)*near*far;
   let e=f32(index%2u);
   let f=f32(index/2u)/${b.vertices / 2 - 1}.;
   let sway=vec2f(.16*gust+.035*sin(p.x*13.+u.eye.w*3.1)*u.facing.z,.063*gust);
@@ -88,17 +88,19 @@ export function grass(b: Band) {
       sprite +
       roots(b) +
       wgsl`
-  let h=scale*${b.height}*(.49+.70*rand.y);
+  let curl=fract(rand.x*182.64);
+  let crease=noise(p*3.21);
+  let h=scale*${b.height}*(.29+.56*rand.y)*(.64+.61*crease);
   let dir=vec2f(cos(variation*6.283),sin(variation*6.283));
-  let curve=dir*(.33+.48*variation);
-  let lateral=curve*(.33+.77*f)+sway*f;
+  let curve=dir*(.15+.98*curl);
+  let lateral=curve*(.12+.69*f)+sway*f;
   let width=${b.width}*(1.-.963*f*f)*(.26+1.26*fract(rand.x*136.));
   let delta=lateral*h*f+vec2f(dir.y,-dir.x)*(e-.5)*width;
-  let rel=root+vec3f(delta.x,h*f*(1.-.23*f*f)-.023,delta.y);
-  let bronze=smoothstep(.29,.79,dry+.24*(rand.y-.5));
-  let tone=mix(vec3f(.35,.409,.134),vec3f(.835,.656,.356),bronze);
+  let rel=root+vec3f(delta.x,h*f*(1.-.51*curl*f*f)-.023,delta.y);
+  let bronze=smoothstep(.30,.86,dry+.35*(rand.y-.5));
+  let tone=mix(vec3f(.32,.395,.179),vec3f(.88,.71,.446),bronze);
   let catchLight=.53+.62*abs(dir.x)+.25*(e-.5);
-  let color=tone*ambient*lit*catchLight*(.18+.94*f*f)*(.54+.87*fract(rand.y*103.51));
+  let color=tone*ambient*lit*catchLight*(.23+.74*f*f)*(.57+.77*fract(rand.y*103.51));
   return Cutting(clip(rel),vec2f(e,f),vec4f(color,1.),rel);
 }
 @fragment
@@ -115,21 +117,21 @@ fn fragment(in:Cutting)->Out {
   let draw=fract(rand.x*22.34+rand.y);
   let sub=draw<.04+data.w*.26;
   var kind=floor(variation*4.)+select(.0,4.,dry>.54);
-  if(colony>.59&&draw<.7){kind=8.+floor(variation*2.);}
-  if(colony>.63&&draw<.31){kind=10.+floor(variation*2.);}
-  if(colony>.69&&draw<.14){kind=12.+floor(variation*2.);}
+  if(colony>.65&&draw<.66){kind=8.+floor(variation*2.);}
+  if(colony>.72&&draw<.22){kind=10.+floor(variation*2.);}
+  if(colony>.78&&draw<.067){kind=12.+floor(variation*2.);}
   if(sub){kind=14.+floor(variation*2.);}
   let shrub=kind>=12.&&kind<14.;
-  let h=${b.height}*scale*select(1.,2.15,shrub);
-  let w=${b.width}*(.83+rand.y*.38)*select(1.,1.44,shrub);
+  let h=${b.height}*scale*smoothstep(.22,.75,dist)*select(1.,1.95,shrub);
+  let w=${b.width}*(.83+rand.y*.38)*select(1.,1.20,shrub);
   let turn=(rand.y-.5)*2.19;
   let side=u.facing.xy;
-  let axis=side*cos(turn)+vec2f(-side.y,side.x)*sin(turn);
+  let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
   let delta=axis*w*(e-.5)+h*(sway*f*f+vec2f(.27*(variation-.5)*f,.14*f*(rand.y-.5)));
   let rel=root+vec3f(delta.x,f*h-.036,delta.y);
   let uv=cell(kind,vec2f(select(e,1.-e,rand.x<.5),1.-f));
-  let warm=mix(vec3f(.785,.874,.76),vec3f(1.26,1.13,1.05),dry);
-  let exposure=warm*ambient*lit*(.75+.49*fract(variation*11.))*(.68+.47*f);
+  let warm=mix(vec3f(.77,.84,.79),vec3f(1.09,1.01,.93),dry);
+  let exposure=warm*ambient*lit*(.74+.55*fract(variation*11.))*(.76+.44*f);
   return Cutting(clip(rel),uv,vec4f(exposure,.365-.13*smoothstep(5.,28.,dist)),root);
 }
 ` +

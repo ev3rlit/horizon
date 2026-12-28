@@ -47,8 +47,8 @@ export function survey(seed: number) {
         n(x + 33, z, 64) * 6 +
         n(x, z, 32) * 2.8
       const blend = smooth(saturate((x * x + z * z - 120000) / 610000))
-      const low = -9 * Math.exp(-((z - 164) ** 2 / 15000 + (x * x) / 85000))
-      const ridge = 32 * Math.exp(-((z - 516) ** 2 / 50000 + (x + 355) ** 2 / 92000))
+      const low = -12 * Math.exp(-((z - 164) ** 2 / 15000 + (x * x) / 85000))
+      const ridge = 23 * Math.exp(-((z - 516) ** 2 / 50000 + (x + 355) ** 2 / 92000))
       const peak = 69 * Math.exp(-((z + 245) ** 2 / 22000 + (x + 163) ** 2 / 26000))
       const hill = 20 * Math.exp(-((z - 277) ** 2 / 30000 + (x - 387) ** 2 / 30000))
       const spur = 0.76 * Math.exp(-((z - 39) ** 2 / 630 + (x - 18) ** 2 / 1800))
@@ -57,11 +57,11 @@ export function survey(seed: number) {
       raster[at] = basin + (roll - basin) * blend + fine * (0.34 + blend)
       raster[at + 1] = 1
       raster[at + 2] = saturate(
-        0.48 +
-          0.89 * n(x + 32, z, 64) +
+        0.435 +
+          0.62 * n(x - 19, z + 96, 64) +
           0.31 * n(x, z, 32) +
-          0.51 * n(x, z, 8) +
-          0.29 * n(x, z, 2) +
+          0.38 * n(x, z, 8) +
+          0.46 * n(x, z, 2) +
           0.003 * raster[at],
       )
     }
