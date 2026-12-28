@@ -22,7 +22,12 @@ function fingerprint(root: string) {
   ]
   return Object.fromEntries(files.map((f) => [f, sha(readFileSync(join(root, f)))]))
 }
-export async function session(args: string[], work: (run: Run) => Promise<void>, measure = false) {
+export async function session(
+  args: string[],
+  work: (run: Run) => Promise<void>,
+  measure = false,
+  snapshot?: string,
+) {
   const [host, api, path] = args
   if (
     !path ||
@@ -30,13 +35,17 @@ export async function session(args: string[], work: (run: Run) => Promise<void>,
     (api !== 'webgl2' && api !== 'webgpu')
   )
     throw Error('Expected editor|example|file webgl2|webgpu output-dir')
-  const root = resolve(host === 'editor' ? 'packages/editor/dist' : 'artifacts/pickup/example')
-  const standalone = resolve('artifacts/pickup/standalone/Pickup.html')
+  const source = resolve(snapshot ?? '.')
+  const root = resolve(source, host === 'editor' ? 'packages/editor/dist' : 'artifacts/pickup/example')
+  const standalone = resolve(source, 'artifacts/pickup/standalone/Pickup.html')
+  const revision = snapshot ? readFileSync(join(source, 'revision'), 'utf8').trim() : undefined
+  if (snapshot && !/^[a-f0-9]{40}$/.test(revision ?? '')) throw Error('Missing build revision')
   const folder = resolve(path)
   const report: Record<string, unknown> = {
     host,
     api,
     measure,
+    revision,
     build: host === 'file' ? { 'Pickup.html': sha(readFileSync(standalone)) } : fingerprint(root),
     head: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     changes: execFileSync('git', ['status', '--short'], { encoding: 'utf8' }),
