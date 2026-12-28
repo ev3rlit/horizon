@@ -13,6 +13,11 @@
     "drive"
   ],
   "negativeChecks": 4,
+  "yard": {
+    "viewClearanceDeg": 1.658039743,
+    "oldViewClearanceDeg": -1.333744132,
+    "courtClearanceM": 7.083189158
+  },
   "route": {
     "base": {
       "lengthM": 2058.507987774,

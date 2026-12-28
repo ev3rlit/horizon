@@ -55,7 +55,7 @@
         "laneM": 3.6,
         "shoulderM": 1.5,
         "crown": 0.02,
-        "access": { "at": "bend-01", "to": [190, 46, 260], "widthM": 7 },
+        "access": { "at": "bend-01", "to": [230, 46, 260], "widthM": 7 },
         "culvertAt": "wash",
         "reserve": { "from": "crest", "towardXZ": [220, -3300], "halfAngleDeg": 18 }
       }
@@ -65,11 +65,11 @@
       "op": "parcel@1",
       "read": { "land": "watershed", "road": "main" },
       "args": {
-        "minXZ": [190, 224],
-        "maxXZ": [270, 296],
+        "minXZ": [230, 224],
+        "maxXZ": [310, 296],
         "padY": 46,
         "setbackM": 4,
-        "court": { "centerXZ": [214, 260], "radiusM": 17 }
+        "court": { "centerXZ": [254, 260], "radiusM": 17 }
       }
     },
     {
@@ -84,8 +84,8 @@
       "read": { "parcel": "yard", "ground": "finished" },
       "args": {
         "buildings": [
-          { "id": "garage", "minXZ": [238, 234], "sizeXZ": [20, 24], "heightM": 7, "bayM": 6, "entry": "west" },
-          { "id": "shed", "minXZ": [238, 266], "sizeXZ": [14, 20], "heightM": 5, "bayM": 5, "entry": "west" }
+          { "id": "garage", "minXZ": [278, 234], "sizeXZ": [20, 24], "heightM": 7, "bayM": 6, "entry": "west" },
+          { "id": "shed", "minXZ": [278, 266], "sizeXZ": [14, 20], "heightM": 5, "bayM": 5, "entry": "west" }
         ],
         "overrides": [{ "key": ["garage", "west", "bay-1", "door"], "finish": "oxide" }]
       }

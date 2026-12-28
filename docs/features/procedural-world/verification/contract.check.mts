@@ -131,6 +131,40 @@ const affected = anchors
   .map((a) => a.id)
 assert.deepEqual(affected, ['wash', 'rise', 'bend-01', 'rock'])
 assert.ok(Math.abs(bend.summary.lengthM - base.summary.lengthM) > 0.001)
+// The entire rectangular footprint has to be on the right of the view wedge, not just its centre.
+const yard = input.nodes.find((n: Node) => n.id === 'yard').args
+const buildings = input.nodes.find((n: Node) => n.id === 'facades').args.buildings
+const crest = anchors.find((a) => a.id === route.reserve.from)!.xyz
+const bearing = (x: number, z: number) => (Math.atan2(x - crest[0], crest[2] - z) * 180) / Math.PI
+const [tx, tz] = route.reserve.towardXZ
+const viewLimit = bearing(tx, tz) + route.reserve.halfAngleDeg
+const [cx, cz] = yard.court.centerXZ
+assert.equal(route.access.to[0], yard.minXZ[0])
+assert.equal(route.access.to[1], yard.padY)
+assert.equal(route.access.to[2], cz)
+assert.ok(
+  Math.min(cx - yard.minXZ[0], yard.maxXZ[0] - cx, cz - yard.minXZ[1], yard.maxXZ[1] - cz) >=
+    yard.court.radiusM,
+)
+let clearance = Infinity,
+  angle = Infinity
+for (const b of buildings) {
+  const [x, z] = b.minXZ,
+    [dx, dz] = b.sizeXZ
+  assert.ok(x >= yard.minXZ[0] + yard.setbackM && z >= yard.minXZ[1] + yard.setbackM)
+  assert.ok(x + dx <= yard.maxXZ[0] - yard.setbackM && z + dz <= yard.maxXZ[1] - yard.setbackM)
+  assert.equal(Math.floor(dz / b.bayM), 4)
+  for (const vx of [x, x + dx])
+    for (const vz of [z, z + dz]) angle = Math.min(angle, bearing(vx, vz) - viewLimit)
+  clearance = Math.min(
+    clearance,
+    Math.hypot(Math.max(x - cx, 0, cx - x - dx), Math.max(z - cz, 0, cz - z - dz)) - yard.court.radiusM,
+  )
+}
+assert.ok(buildings[0].minXZ[1] + buildings[0].sizeXZ[1] < buildings[1].minXZ[1])
+assert.ok(angle > 0 && clearance > 0)
+const oldAngle = bearing(238, 234) - viewLimit
+assert.ok(oldAngle < 0)
 const math = [3.4, 3.9].map((wheelbaseM) => {
   const frontAngle = Math.atan(3.4 / 12)
   const radius = wheelbaseM / Math.tan(frontAngle)
@@ -151,6 +185,11 @@ console.log(
     {
       order,
       negativeChecks: 4,
+      yard: {
+        viewClearanceDeg: round(angle),
+        oldViewClearanceDeg: round(oldAngle),
+        courtClearanceM: round(clearance),
+      },
       route: {
         base: base.summary,
         bend: bend.summary,
