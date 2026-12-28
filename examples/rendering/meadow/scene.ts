@@ -208,9 +208,13 @@ export function grassland(count: number, bands: readonly Band[] = base) {
           ? [
               pass.raster('cast.' + b.id, {
                 ...drawing(b.id, cover(b.id), true),
-                when: input('meadow.' + b.id + '.active'),
+                when: input('meadow.' + b.id + '.casts'),
                 topology: b.id === 'forbs' ? 'triangles' : 'triangle-strip',
-                draw: { kind: 'vertices', count: b.vertices, instances: input('meadow.' + b.id) },
+                draw: {
+                  kind: 'vertices',
+                  count: b.vertices,
+                  instances: input('meadow.' + b.id + '.casters'),
+                },
                 program:
                   farSurface.farSurfaceShader('wgsl') + common + landFunctions + cast(grass(b), b.id),
               }),

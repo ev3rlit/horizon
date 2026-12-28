@@ -1,4 +1,5 @@
 import { horizon, stride } from './horizon'
+import { reachesShadowMap } from './sun'
 import { treeIndex } from './canopy'
 import { farSpace, type HostContext, type HostModule } from '@everlight/rendering/host'
 import { bands as base, meadow, type Band } from './planting'
@@ -11,7 +12,7 @@ export const capacity = (b: Band) => (Math.ceil(b.to / (batch * b.step)) * 2 + 4
 
 // Reject whole groups in the host before invoking a vertex shader. These
 // are world lattice origins, not copies of blades. The GPU tests the fringe.
-export function visible(b: Band, pose: Pose, land: Land) {
+export function selectCells(b: Band, pose: Pose, land: Land) {
   const w = b.step * batch,
     r = Math.ceil(b.to / w) + 1
   const cx = Math.floor(pose.x / w),
@@ -23,6 +24,7 @@ export function visible(b: Band, pose: Pose, land: Land) {
   const y = land.height(pose.x, pose.z) + pose.height
   const tan = Math.tan(meadow.fov / 2)
   const radius = 0.72 * w + b.width + 0.48
+  const casters: number[] = []
   const list: number[] = []
   for (let j = cz - r; j <= cz + r; j++)
     for (let i = cx - r; i <= cx + r; i++) {
@@ -41,14 +43,25 @@ export function visible(b: Band, pose: Pose, land: Land) {
       if (Math.abs(ca * dx - sa * dz) > (ahead * tan * 16) / 9 + radius * 1.56) continue
       if (Math.abs((dy + b.height * 0.63) * cp - along * sp) > ahead * tan + radius * 1.5 + b.height)
         continue
-      list.push(i * batch, j * batch, 0, 0)
+      // Depth and colour consume one stable root buffer. Only the prefix can
+      // intersect the finite sun projection, even in the longest stress sweep.
+      const batchList = b.from === 0 && reachesShadowMap(dx, dy, dz, 1.9 * radius + 2.1) ? casters : list
+      batchList.push(i * batch, j * batch, 0, 0)
     }
-  return new Float32Array(list)
+  const data = new Float32Array(casters.length + list.length)
+  data.set(casters)
+  data.set(list, casters.length)
+  return { data, cast: (casters.length * area) / 4 }
+}
+
+export function visible(b: Band, pose: Pose, land: Land) {
+  return selectCells(b, pose, land).data
 }
 
 export function patchSet(land: Land, bands: readonly Band[] = base) {
   const trees = treeIndex(land),
     range = horizon(land)
+  const shadow = new Uint32Array(bands.length)
   let key = ''
   let selected: Float32Array[] = [],
     count = 0
@@ -56,7 +69,11 @@ export function patchSet(land: Land, bands: readonly Band[] = base) {
     const next = [pose.x, pose.z, pose.yaw, pose.pitch, pose.height].join(',')
     if (next === key) return count
     key = next
-    selected = bands.map((b) => visible(b, pose, land))
+    selected = bands.map((b, i) => {
+      const { data, cast } = selectCells(b, pose, land)
+      shadow[i] = cast
+      return data
+    })
     count = selected.reduce((n, a) => n + (a.length * area) / 4, 0)
     selected.push(trees(pose), range.update(pose))
     count += selected[bands.length].length / 2 + range.candidates()
@@ -92,6 +109,8 @@ export function patchSet(land: Land, bands: readonly Band[] = base) {
       ...Object.fromEntries(
         bands.flatMap((b, i) => [
           ['meadow.' + b.id, () => (selected[i].length * area) / 4],
+          ['meadow.' + b.id + '.casters', () => shadow[i]],
+          ['meadow.' + b.id + '.casts', () => Number(shadow[i] > 0)],
           ['meadow.' + b.id + '.active', () => Number(selected[i].length > 0)],
         ]),
       ),
@@ -102,6 +121,7 @@ export function patchSet(land: Land, bands: readonly Band[] = base) {
     module,
     stems: range.sorted,
     forest: range.candidates,
+    casters: () => shadow.reduce((n, s) => n + s, 0),
     breakdown: () => Object.fromEntries(bands.map((b, i) => [b.id, (selected[i].length * area) / 4])),
   }
 }

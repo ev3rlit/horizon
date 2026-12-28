@@ -3,10 +3,24 @@ import { wgsl } from '@everlight/rendering'
 // Coordinates of a metre on the ground projected onto the sun's light plane.
 // The camera translates in whole shadow texels. The caster and receiver share
 // the same basis, reverse Z convention and deformed vertex positions.
+// Half extents in light-space metres. CPU patch selection and the GPU
+// caster share the basis. The guard covers wind, bending, slope and snapping.
+export const sun = {
+  horizontal: [0.2195122, 0, 0.9756098],
+  vertical: [0.34694, 0.9346, -0.07806],
+  width: 15,
+  height: 9,
+} as const
+export function reachesShadowMap(x: number, y: number, z: number, r: number) {
+  return (
+    Math.abs(x * sun.horizontal[0] + z * sun.horizontal[2]) <= sun.width + r &&
+    Math.abs(x * sun.vertical[0] + y * sun.vertical[1] + z * sun.vertical[2]) <= sun.height + r
+  )
+}
 export const projection = wgsl`
 fn lightPlane(p:vec3f)->vec3f {
-  return vec3f(dot(p,vec3f(.2195122,0.,.9756098))/15.,
-    dot(p,vec3f(.34694,.9346,-.07806))/9.,
+  return vec3f(dot(p,vec3f(${sun.horizontal.join(',')}))/${sun.width}.,
+    dot(p,vec3f(${sun.vertical.join(',')}))/${sun.height}.,
     .5+dot(p,vec3f(-1.,.39,.225))*.009);
 }
 fn sunPosition(rel:vec3f)->vec4f {

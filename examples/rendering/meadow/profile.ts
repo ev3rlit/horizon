@@ -14,6 +14,7 @@ type Reading = {
   pose: Pose
   candidates: number
   crowns: number
+  casters: number
   report: ViewReport
 }
 const el = (id: string) => document.getElementById(id)!
@@ -52,6 +53,7 @@ export function profile(record: boolean) {
         renderSize,
         candidates,
         crowns,
+        casters: r.casters,
         cost,
         draws: metrics['render.draw.calls'],
         triangles: metrics['render.geometry.triangles'],

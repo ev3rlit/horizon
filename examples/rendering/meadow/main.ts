@@ -103,6 +103,7 @@ async function start() {
       time: ui.time,
       candidates: total,
       crowns: cells.forest(),
+      casters: cells.casters(),
       report: view.inspect(),
     })
     previousRevision = ui.revision

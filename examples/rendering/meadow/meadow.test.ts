@@ -7,7 +7,7 @@ import { vantage, lens, views } from './camera'
 import { survey, extent, wrap, type Land } from './land'
 import { flight } from './flight'
 import { bands, extended, meadow, readReach } from './planting'
-import { visible, capacity, patchSet } from './patches'
+import { selectCells, visible, capacity, patchSet } from './patches'
 import { directory, horizon, horizonCapacity, stride } from './horizon'
 import { structureSize, treeIndex } from './canopy'
 import { grassland, world } from './scene'
@@ -57,6 +57,31 @@ test('extending individual geometry preserves all lattice steps, cover layers an
       assert.ok(visible(b, vantage(1), land).length / 4 <= capacity(b))
     }
   }
+})
+
+test('sun projection clips only caster work and leaves every colour candidate available', () => {
+  const p = vantage(1),
+    [blades] = extended(8)
+  const { data, cast } = selectCells(blades, p, land)
+  assert.ok(cast > 0 && cast < ((data.length * 256) / 4) * 0.25)
+  const size = blades.step * 16
+  for (let i = 0; i < data.length; i += 4) {
+    const x = (data[i] + 8) * blades.step - p.x,
+      z = (data[i + 1] + 8) * blades.step - p.z
+    const y = land.height(x + p.x, z + p.z) - land.height(p.x, p.z) - p.height
+    if (
+      Math.abs(0.2195122 * x + 0.9756098 * z) < 15 + size &&
+      Math.abs(0.34694 * x + 0.9346 * y - 0.07806 * z) < 9 + size
+    )
+      assert.ok((i / 4) * 256 < cast)
+  }
+  const normal = patchSet(land, extended(2)),
+    heavy = patchSet(land, extended(8))
+  const a = normal.update(p),
+    b = heavy.update(p)
+  assert.ok(b > 5e6 && b > a * 9)
+  assert.equal(normal.forest(), heavy.forest())
+  assert.ok(heavy.casters() < b * 0.25)
 })
 
 test('overlapping distance bands include ground directly below an elevated camera', () => {
