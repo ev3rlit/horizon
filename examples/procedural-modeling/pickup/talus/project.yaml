@@ -1,0 +1,2309 @@
+kind: modeling.project
+version: 1
+id: talus
+seed: 42
+library: workshop@4
+imports:
+  design: ./design.json
+  corners: ./corners.json
+  tail: ./tail.json
+  face: ./face.json
+  body: ./body.json
+  cab: ./cab.json
+  fittings: ./fittings.json
+  structure: ./structure.json
+  runninggear: ./runninggear.json
+lock:
+  vocabulary: modeling.standard@1
+  definitions: everlight.modeling/4
+  modules:
+    design.json: sha256:153b8c99d2f5eb290b187ed5ba324de16eaa1be6dfc9dcdcb3bca7ba1e29e377
+    tyre.json: sha256:e626f969eff68722551ef559152d05ee04397df7b76579935b8d90feae562372
+    panels.json: sha256:eac28b6ba47c27b25087f62dd0e3c8c797e3defcd6dbda4f0ab2236363cd78eb
+    closures.json: sha256:ad1338087b35832e1b606966b46bd1cdda8fdce53bd3247c37c8f867014fd416
+    corners.json: sha256:5266ba9d70143f49c73d7078aabdbff0bb55c98a9911a424766a6386b999893c
+    tail.json: sha256:05e15c3fe3c7099793f41b92b26891a35c0f8dc7203deb646739f2632e8027ac
+    face.json: sha256:342b2dcfe9b27bb4a9bfc5f21500aa4de87fe69fa9843c1039805e2ea4b95d5d
+    body.json: sha256:f83720550877c9b3b1ebfbf4dc7be67cf963630b8840a52565327f3c3faadf29
+    cab.json: sha256:a0ee753fe80d4ecb53a6b71c83f47242a59681d15028f1f277a8ad293841e030
+    fittings.json: sha256:dd8240fd5acc13c99d45cc3cedbaa3d9a81ce467217323a7fce76acbf05a634a
+    structure.json: sha256:8fc137bf0f02652dd3bbc3943d4d9e1aa0b0b6407e52be7f5bb0a1a68a80b676
+    runninggear.json: sha256:a181ef08109b0ecdbc631f7e065eb3a3a6b6655eb08c6e32310a9b8904e413f5
+    common.json: sha256:dfd7269be7ee75bd8708a18137908af7b8bf0e01ef67525f57bc4cc00a89327b
+inputs:
+  bedLength:
+    use: design.bedLength
+  bedDepth:
+    use: design.bedDepth
+  cabLength:
+    use: design.cabLength
+  roofRise:
+    use: design.roofRise
+  rake:
+    use: design.rake
+  bodyWidth:
+    use: design.bodyWidth
+  bodyHeight:
+    use: design.bodyHeight
+  clearance:
+    use: design.clearance
+  hoodLength:
+    use: design.hoodLength
+  hoodHeight:
+    use: design.hoodHeight
+  flare:
+    use: design.flare
+  archGap:
+    use: design.archGap
+  tire:
+    use: design.tire
+  tread:
+    use: design.tread
+  rim:
+    use: design.rim
+  shoulder:
+    use: design.shoulder
+  crown:
+    use: design.crown
+values:
+  bedLength: 1580
+  bedDepth: 510
+  cabLength: 2210
+  roofRise: 585
+  rake: 42
+  bodyWidth: 1880
+  bodyHeight: 850
+  clearance: 245
+  hoodLength: 1240
+  hoodHeight: 750
+  flare: 65
+  archGap: 105
+  tire: 810
+  tread: 275
+  rim: 19
+  shoulder: 0
+  crown: 32
+presets:
+  standard:
+    use: design.standard
+  long:
+    use: design.long
+  terrain:
+    use: design.terrain
+finishes:
+  liner:
+    binding: liner
+    version: 1
+  dark:
+    binding: dark
+    version: 1
+  rotor:
+    binding: rotor
+    version: 1
+  ink:
+    binding: ink
+    version: 1
+  caliper:
+    binding: caliper
+    version: 1
+  steel:
+    binding: steel
+    version: 1
+  grille:
+    binding: grille
+    version: 1
+  rubber:
+    binding: rubber
+    version: 1
+  tread:
+    binding: tread
+    version: 1
+  alloy:
+    binding: alloy
+    version: 1
+  flute:
+    binding: flute
+    version: 1
+  body:
+    binding: body
+    version: 1
+  chrome:
+    binding: chrome
+    version: 1
+  red:
+    binding: red
+    version: 1
+  bulb:
+    binding: bulb
+    version: 1
+  amber:
+    binding: amber
+    version: 1
+  lens:
+    binding: lens
+    version: 1
+  glass:
+    binding: glass
+    version: 1
+  leather:
+    binding: leather
+    version: 1
+  instrument:
+    binding: instrument
+    version: 1
+  carpet:
+    binding: carpet
+    version: 1
+let:
+  dimensions:
+    call: design.layout
+    with:
+      bedLength:
+        input: bedLength
+      bedDepth:
+        input: bedDepth
+      cabLength:
+        input: cabLength
+      roofRise:
+        input: roofRise
+      rake:
+        input: rake
+      bodyWidth:
+        input: bodyWidth
+      bodyHeight:
+        input: bodyHeight
+      clearance:
+        input: clearance
+      hoodLength:
+        input: hoodLength
+      hoodHeight:
+        input: hoodHeight
+      flare:
+        input: flare
+      archGap:
+        input: archGap
+      tire:
+        input: tire
+      tread:
+        input: tread
+      rim:
+        input: rim
+      shoulder:
+        input: shoulder
+      crown:
+        input: crown
+groups:
+  - id: deck
+    title: 적재함 바닥
+    prototype:
+      solid:
+        role: liner
+        output: deck
+        compose:
+          - use: shape.box@1
+            options:
+              id: blank
+              width:
+                op: math.divide
+                args:
+                  - op: math.subtract
+                    args:
+                      - get:
+                          - dimensions
+                          - bodyWidth
+                      - op: math.multiply
+                        args:
+                          - op: math.add
+                            args:
+                              - get:
+                                  - dimensions
+                                  - tread
+                              - 60
+                          - 2
+                  - 1000
+              height: 0.038
+              depth:
+                op: math.divide
+                args:
+                  - get:
+                      - dimensions
+                      - bedLength
+                  - 1000
+          - use: part.place@1
+            options:
+              id: deck
+              input: blank
+              position:
+                - 0
+                - op: math.divide
+                  args:
+                    - op: math.subtract
+                      args:
+                        - get:
+                            - dimensions
+                            - floor
+                        - 19
+                    - 1000
+                - op: math.divide
+                  args:
+                    - op: math.add
+                      args:
+                        - get:
+                            - dimensions
+                            - start
+                        - get:
+                            - dimensions
+                            - end
+                    - 2000
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+    display:
+      meshByRole:
+        liner: mesh0
+      instanceBySite:
+        '["self"]':
+          liner: deck
+    inspectOrder:
+      - bodyWidth
+      - tread
+      - clearance
+      - bodyHeight
+      - bedDepth
+      - shoulder
+      - hoodLength
+      - cabLength
+      - bedLength
+  - id: frame
+    title: 프레임과 크로스멤버
+    prototype:
+      call: structure.form_frame
+      with:
+        d:
+          fields:
+            end:
+              get:
+                - dimensions
+                - end
+            sill:
+              get:
+                - dimensions
+                - sill
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            half:
+              get:
+                - dimensions
+                - half
+            clearance:
+              get:
+                - dimensions
+                - clearance
+            rear:
+              get:
+                - dimensions
+                - rear
+            radius:
+              get:
+                - dimensions
+                - radius
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        liner: frame_liner
+        dark: frame_dark
+      instanceBySite:
+        '["self"]':
+          liner: frame_liner
+          dark: frame_dark
+    inspectOrder:
+      - hoodLength
+      - cabLength
+      - bedLength
+      - clearance
+      - bodyWidth
+      - tire
+  - id: axle
+    title: 차축과 브레이크
+    prototype:
+      call: runninggear.form_axle
+      with:
+        d:
+          fields:
+            track:
+              get:
+                - dimensions
+                - track
+            rimRadius:
+              get:
+                - dimensions
+                - rimRadius
+    sites:
+      - site:
+          - FrontR
+        position:
+          - get:
+              - dimensions
+              - track
+          - get:
+              - dimensions
+              - radius
+          - -1650
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - FrontL
+        position:
+          - op: math.negate
+            args:
+              - get:
+                  - dimensions
+                  - track
+          - get:
+              - dimensions
+              - radius
+          - -1650
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+      - site:
+          - RearR
+        position:
+          - get:
+              - dimensions
+              - track
+          - get:
+              - dimensions
+              - radius
+          - get:
+              - dimensions
+              - rear
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - RearL
+        position:
+          - op: math.negate
+            args:
+              - get:
+                  - dimensions
+                  - track
+          - get:
+              - dimensions
+              - radius
+          - get:
+              - dimensions
+              - rear
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        dark: axle_dark
+        liner: axle_liner
+        rotor: axle_rotor
+        ink: axle_ink
+        caliper: axle_caliper
+      instanceBySite:
+        '["FrontR"]':
+          dark: axle_darkFrontR
+          liner: axle_linerFrontR
+          rotor: axle_rotorFrontR
+          ink: axle_inkFrontR
+          caliper: axle_caliperFrontR
+        '["FrontL"]':
+          dark: axle_darkFrontL
+          liner: axle_linerFrontL
+          rotor: axle_rotorFrontL
+          ink: axle_inkFrontL
+          caliper: axle_caliperFrontL
+        '["RearR"]':
+          dark: axle_darkRearR
+          liner: axle_linerRearR
+          rotor: axle_rotorRearR
+          ink: axle_inkRearR
+          caliper: axle_caliperRearR
+        '["RearL"]':
+          dark: axle_darkRearL
+          liner: axle_linerRearL
+          rotor: axle_rotorRearL
+          ink: axle_inkRearL
+          caliper: axle_caliperRearL
+    inspectOrder:
+      - bodyWidth
+      - tread
+      - flare
+      - rim
+      - hoodLength
+      - cabLength
+      - bedLength
+      - tire
+  - id: suspension
+    title: 서스펜션 암과 코일
+    prototype:
+      call: runninggear.form_suspension
+      with:
+        d:
+          fields:
+            sill:
+              get:
+                - dimensions
+                - sill
+            track:
+              get:
+                - dimensions
+                - track
+            radius:
+              get:
+                - dimensions
+                - radius
+            tread:
+              get:
+                - dimensions
+                - tread
+    sites:
+      - site:
+          - FrontR
+        position:
+          - get:
+              - dimensions
+              - track
+          - get:
+              - dimensions
+              - radius
+          - -1650
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - FrontL
+        position:
+          - op: math.negate
+            args:
+              - get:
+                  - dimensions
+                  - track
+          - get:
+              - dimensions
+              - radius
+          - -1650
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+      - site:
+          - RearR
+        position:
+          - get:
+              - dimensions
+              - track
+          - get:
+              - dimensions
+              - radius
+          - get:
+              - dimensions
+              - rear
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - RearL
+        position:
+          - op: math.negate
+            args:
+              - get:
+                  - dimensions
+                  - track
+          - get:
+              - dimensions
+              - radius
+          - get:
+              - dimensions
+              - rear
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        dark: suspension_dark
+        steel: suspension_steel
+        grille: suspension_grille
+      instanceBySite:
+        '["FrontR"]':
+          dark: suspension_darkFrontR
+          steel: suspension_steelFrontR
+          grille: suspension_grilleFrontR
+        '["FrontL"]':
+          dark: suspension_darkFrontL
+          steel: suspension_steelFrontL
+          grille: suspension_grilleFrontL
+        '["RearR"]':
+          dark: suspension_darkRearR
+          steel: suspension_steelRearR
+          grille: suspension_grilleRearR
+        '["RearL"]':
+          dark: suspension_darkRearL
+          steel: suspension_steelRearL
+          grille: suspension_grilleRearL
+    inspectOrder:
+      - clearance
+      - bodyWidth
+      - tread
+      - flare
+      - tire
+      - hoodLength
+      - cabLength
+      - bedLength
+  - id: wheel
+    title: 전천후 타이어와 분기 스포크 휠
+    prototype:
+      call: runninggear.form_wheel
+      with:
+        d:
+          fields:
+            radius:
+              get:
+                - dimensions
+                - radius
+            tread:
+              get:
+                - dimensions
+                - tread
+            rimRadius:
+              get:
+                - dimensions
+                - rimRadius
+    sites:
+      - site:
+          - FrontR
+        position:
+          - get:
+              - dimensions
+              - track
+          - get:
+              - dimensions
+              - radius
+          - -1650
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - FrontL
+        position:
+          - op: math.negate
+            args:
+              - get:
+                  - dimensions
+                  - track
+          - get:
+              - dimensions
+              - radius
+          - -1650
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+      - site:
+          - RearR
+        position:
+          - get:
+              - dimensions
+              - track
+          - get:
+              - dimensions
+              - radius
+          - get:
+              - dimensions
+              - rear
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - RearL
+        position:
+          - op: math.negate
+            args:
+              - get:
+                  - dimensions
+                  - track
+          - get:
+              - dimensions
+              - radius
+          - get:
+              - dimensions
+              - rear
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        rubber: wheel_rubber
+        tread: wheel_tread
+        grille: wheel_grille
+        alloy: wheel_alloy
+        dark: wheel_dark
+        steel: wheel_steel
+        ink: wheel_ink
+        flute: wheel_flute
+      instanceBySite:
+        '["FrontR"]':
+          rubber: wheel_rubberFrontR
+          tread: wheel_treadFrontR
+          grille: wheel_grilleFrontR
+          alloy: wheel_alloyFrontR
+          dark: wheel_darkFrontR
+          steel: wheel_steelFrontR
+          ink: wheel_inkFrontR
+          flute: wheel_fluteFrontR
+        '["FrontL"]':
+          rubber: wheel_rubberFrontL
+          tread: wheel_treadFrontL
+          grille: wheel_grilleFrontL
+          alloy: wheel_alloyFrontL
+          dark: wheel_darkFrontL
+          steel: wheel_steelFrontL
+          ink: wheel_inkFrontL
+          flute: wheel_fluteFrontL
+        '["RearR"]':
+          rubber: wheel_rubberRearR
+          tread: wheel_treadRearR
+          grille: wheel_grilleRearR
+          alloy: wheel_alloyRearR
+          dark: wheel_darkRearR
+          steel: wheel_steelRearR
+          ink: wheel_inkRearR
+          flute: wheel_fluteRearR
+        '["RearL"]':
+          rubber: wheel_rubberRearL
+          tread: wheel_treadRearL
+          grille: wheel_grilleRearL
+          alloy: wheel_alloyRearL
+          dark: wheel_darkRearL
+          steel: wheel_steelRearL
+          ink: wheel_inkRearL
+          flute: wheel_fluteRearL
+    inspectOrder:
+      - tire
+      - tread
+      - rim
+      - hoodLength
+      - cabLength
+      - bedLength
+      - bodyWidth
+      - flare
+  - id: inside
+    title: 적재함 측벽과 바닥 날개
+    prototype:
+      call: structure.form_inside
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            floor:
+              get:
+                - dimensions
+                - floor
+            rail:
+              get:
+                - dimensions
+                - rail
+            start:
+              get:
+                - dimensions
+                - start
+            end:
+              get:
+                - dimensions
+                - end
+            rear:
+              get:
+                - dimensions
+                - rear
+            tread:
+              get:
+                - dimensions
+                - tread
+            radius:
+              get:
+                - dimensions
+                - radius
+            archGap:
+              get:
+                - dimensions
+                - archGap
+    sites:
+      - site:
+          - R
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - L
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        liner: inside_liner
+      instanceBySite:
+        '["R"]':
+          liner: inside_linerR
+        '["L"]':
+          liner: inside_linerL
+    inspectOrder:
+      - bodyWidth
+      - clearance
+      - bodyHeight
+      - bedDepth
+      - shoulder
+      - hoodLength
+      - cabLength
+      - bedLength
+      - tread
+      - tire
+      - archGap
+  - id: bulkhead
+    title: 적재함 앞벽
+    prototype:
+      call: structure.form_bulkhead
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            start:
+              get:
+                - dimensions
+                - start
+            floor:
+              get:
+                - dimensions
+                - floor
+            rail:
+              get:
+                - dimensions
+                - rail
+            sill:
+              get:
+                - dimensions
+                - sill
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: bulkhead_body
+        liner: bulkhead_liner
+      instanceBySite:
+        '["self"]':
+          body: bulkhead_body
+          liner: bulkhead_liner
+    inspectOrder:
+      - bodyWidth
+      - hoodLength
+      - cabLength
+      - clearance
+      - bodyHeight
+      - bedDepth
+      - shoulder
+  - id: tub
+    title: 적재함 휠하우스
+    prototype:
+      call: structure.form_tub
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            radius:
+              get:
+                - dimensions
+                - radius
+            floor:
+              get:
+                - dimensions
+                - floor
+            tread:
+              get:
+                - dimensions
+                - tread
+            archGap:
+              get:
+                - dimensions
+                - archGap
+    sites:
+      - site:
+          - L
+        position:
+          - 0
+          - 0
+          - get:
+              - dimensions
+              - rear
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+      - site:
+          - R
+        position:
+          - 0
+          - 0
+          - get:
+              - dimensions
+              - rear
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        liner: tub_liner
+      instanceBySite:
+        '["L"]':
+          liner: tub_linerL
+        '["R"]':
+          liner: tub_linerR
+    inspectOrder:
+      - bodyWidth
+      - tire
+      - clearance
+      - bodyHeight
+      - bedDepth
+      - shoulder
+      - tread
+      - archGap
+      - hoodLength
+      - cabLength
+      - bedLength
+  - id: gate
+    title: 테일게이트와 손잡이
+    prototype:
+      call: tail.form_gate
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            rail:
+              get:
+                - dimensions
+                - rail
+            floor:
+              get:
+                - dimensions
+                - floor
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - get:
+              - dimensions
+              - tail
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: gate_body
+        ink: gate_ink
+        liner: gate_liner
+        dark: gate_dark
+        steel: gate_steel
+        chrome: gate_chrome
+      instanceBySite:
+        '["self"]':
+          body: gate_body
+          ink: gate_ink
+          liner: gate_liner
+          dark: gate_dark
+          steel: gate_steel
+          chrome: gate_chrome
+    inspectOrder:
+      - bodyWidth
+      - clearance
+      - bodyHeight
+      - shoulder
+      - bedDepth
+      - hoodLength
+      - cabLength
+      - bedLength
+  - id: step
+    title: 뒤 범퍼와 발판
+    prototype:
+      call: tail.form_step
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            floor:
+              get:
+                - dimensions
+                - floor
+            rail:
+              get:
+                - dimensions
+                - rail
+            sill:
+              get:
+                - dimensions
+                - sill
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - get:
+              - dimensions
+              - tail
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        liner: step_liner
+        dark: step_dark
+        rubber: step_rubber
+        steel: step_steel
+        ink: step_ink
+        red: step_red
+        alloy: step_alloy
+      instanceBySite:
+        '["self"]':
+          liner: step_liner
+          dark: step_dark
+          rubber: step_rubber
+          steel: step_steel
+          ink: step_ink
+          red: step_red
+          alloy: step_alloy
+    inspectOrder:
+      - bodyWidth
+      - clearance
+      - bodyHeight
+      - bedDepth
+      - shoulder
+      - hoodLength
+      - cabLength
+      - bedLength
+  - id: side
+    title: 앞 펜더와 도어 프레임
+    prototype:
+      call: body.form_side
+      with:
+        d:
+          fields:
+            sill:
+              get:
+                - dimensions
+                - sill
+            belt:
+              get:
+                - dimensions
+                - belt
+            half:
+              get:
+                - dimensions
+                - half
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            crown:
+              get:
+                - dimensions
+                - crown
+            shoulder:
+              get:
+                - dimensions
+                - shoulder
+            radius:
+              get:
+                - dimensions
+                - radius
+            archGap:
+              get:
+                - dimensions
+                - archGap
+            flare:
+              get:
+                - dimensions
+                - flare
+            hood:
+              get:
+                - dimensions
+                - hood
+    sites:
+      - site:
+          - R
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - L
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: side_body
+        dark: side_dark
+        liner: side_liner
+        ink: side_ink
+        rubber: side_rubber
+      instanceBySite:
+        '["R"]':
+          body: side_bodyR
+          dark: side_darkR
+          liner: side_linerR
+          ink: side_inkR
+          rubber: side_rubberR
+        '["L"]':
+          body: side_bodyL
+          dark: side_darkL
+          liner: side_linerL
+          ink: side_inkL
+          rubber: side_rubberL
+    inspectOrder:
+      - clearance
+      - bodyHeight
+      - bodyWidth
+      - hoodLength
+      - cabLength
+      - crown
+      - shoulder
+      - tire
+      - archGap
+      - flare
+      - hoodHeight
+  - id: frontDoor
+    title: 앞 도어와 핸들
+    prototype:
+      call: body.form_frontDoor
+      with:
+        d:
+          fields:
+            sill:
+              get:
+                - dimensions
+                - sill
+            belt:
+              get:
+                - dimensions
+                - belt
+            half:
+              get:
+                - dimensions
+                - half
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            crown:
+              get:
+                - dimensions
+                - crown
+            shoulder:
+              get:
+                - dimensions
+                - shoulder
+            radius:
+              get:
+                - dimensions
+                - radius
+            archGap:
+              get:
+                - dimensions
+                - archGap
+            flare:
+              get:
+                - dimensions
+                - flare
+    sites:
+      - site:
+          - R
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - L
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: frontDoor_body
+        ink: frontDoor_ink
+      instanceBySite:
+        '["R"]':
+          body: frontDoor_bodyR
+          ink: frontDoor_inkR
+        '["L"]':
+          body: frontDoor_bodyL
+          ink: frontDoor_inkL
+    inspectOrder:
+      - clearance
+      - bodyHeight
+      - bodyWidth
+      - hoodLength
+      - cabLength
+      - crown
+      - shoulder
+      - tire
+      - archGap
+      - flare
+  - id: rearDoor
+    title: 뒤 도어와 핸들
+    prototype:
+      call: body.form_rearDoor
+      with:
+        d:
+          fields:
+            sill:
+              get:
+                - dimensions
+                - sill
+            belt:
+              get:
+                - dimensions
+                - belt
+            half:
+              get:
+                - dimensions
+                - half
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            crown:
+              get:
+                - dimensions
+                - crown
+            shoulder:
+              get:
+                - dimensions
+                - shoulder
+    sites:
+      - site:
+          - R
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - L
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: rearDoor_body
+        ink: rearDoor_ink
+      instanceBySite:
+        '["R"]':
+          body: rearDoor_bodyR
+          ink: rearDoor_inkR
+        '["L"]':
+          body: rearDoor_bodyL
+          ink: rearDoor_inkL
+    inspectOrder:
+      - clearance
+      - bodyHeight
+      - bodyWidth
+      - hoodLength
+      - cabLength
+      - crown
+      - shoulder
+  - id: quarter
+    title: 적재함 외판과 뒤 펜더
+    prototype:
+      call: body.form_quarter
+      with:
+        d:
+          fields:
+            sill:
+              get:
+                - dimensions
+                - sill
+            belt:
+              get:
+                - dimensions
+                - belt
+            half:
+              get:
+                - dimensions
+                - half
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            crown:
+              get:
+                - dimensions
+                - crown
+            shoulder:
+              get:
+                - dimensions
+                - shoulder
+            radius:
+              get:
+                - dimensions
+                - radius
+            archGap:
+              get:
+                - dimensions
+                - archGap
+            flare:
+              get:
+                - dimensions
+                - flare
+            rear:
+              get:
+                - dimensions
+                - rear
+            start:
+              get:
+                - dimensions
+                - start
+            rail:
+              get:
+                - dimensions
+                - rail
+            tail:
+              get:
+                - dimensions
+                - tail
+    sites:
+      - site:
+          - R
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - L
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: quarter_body
+        dark: quarter_dark
+        liner: quarter_liner
+      instanceBySite:
+        '["R"]':
+          body: quarter_bodyR
+          dark: quarter_darkR
+          liner: quarter_linerR
+        '["L"]':
+          body: quarter_bodyL
+          dark: quarter_darkL
+          liner: quarter_linerL
+    inspectOrder:
+      - clearance
+      - bodyHeight
+      - bodyWidth
+      - hoodLength
+      - cabLength
+      - crown
+      - shoulder
+      - tire
+      - archGap
+      - flare
+      - bedLength
+  - id: bonnet
+    title: 보닛과 파워 돔
+    prototype:
+      call: body.form_bonnet
+      with:
+        d:
+          fields:
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            hood:
+              get:
+                - dimensions
+                - hood
+            half:
+              get:
+                - dimensions
+                - half
+            belt:
+              get:
+                - dimensions
+                - belt
+            crown:
+              get:
+                - dimensions
+                - crown
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: bonnet_body
+        ink: bonnet_ink
+      instanceBySite:
+        '["self"]':
+          body: bonnet_body
+          ink: bonnet_ink
+    inspectOrder:
+      - hoodLength
+      - cabLength
+      - clearance
+      - hoodHeight
+      - bodyWidth
+      - bodyHeight
+      - crown
+  - id: nose
+    title: 그릴과 흡기 덕트
+    prototype:
+      call: face.form_nose
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            hood:
+              get:
+                - dimensions
+                - hood
+            sill:
+              get:
+                - dimensions
+                - sill
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: nose_body
+        grille: nose_grille
+        steel: nose_steel
+        dark: nose_dark
+        ink: nose_ink
+        flute: nose_flute
+        liner: nose_liner
+      instanceBySite:
+        '["self"]':
+          body: nose_body
+          grille: nose_grille
+          steel: nose_steel
+          dark: nose_dark
+          ink: nose_ink
+          flute: nose_flute
+          liner: nose_liner
+    inspectOrder:
+      - bodyWidth
+      - clearance
+      - hoodHeight
+  - id: lights
+    title: 헤드램프와 전면 모서리
+    prototype:
+      call: face.form_lights
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            hood:
+              get:
+                - dimensions
+                - hood
+            sill:
+              get:
+                - dimensions
+                - sill
+    sites:
+      - site:
+          - R
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - L
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        ink: lights_ink
+        grille: lights_grille
+        chrome: lights_chrome
+        dark: lights_dark
+        flute: lights_flute
+        bulb: lights_bulb
+        steel: lights_steel
+        amber: lights_amber
+        lens: lights_lens
+        body: lights_body
+      instanceBySite:
+        '["R"]':
+          ink: lights_inkR
+          grille: lights_grilleR
+          chrome: lights_chromeR
+          dark: lights_darkR
+          flute: lights_fluteR
+          bulb: lights_bulbR
+          steel: lights_steelR
+          amber: lights_amberR
+          lens: lights_lensR
+          body: lights_bodyR
+        '["L"]':
+          ink: lights_inkL
+          grille: lights_grilleL
+          chrome: lights_chromeL
+          dark: lights_darkL
+          flute: lights_fluteL
+          bulb: lights_bulbL
+          steel: lights_steelL
+          amber: lights_amberL
+          lens: lights_lensL
+          body: lights_bodyL
+    inspectOrder:
+      - bodyWidth
+      - clearance
+      - hoodHeight
+  - id: corner
+    title: 뒤 코너와 복합 램프
+    prototype:
+      call: corners.form_corner
+      with:
+        d:
+          fields:
+            sill:
+              get:
+                - dimensions
+                - sill
+            half:
+              get:
+                - dimensions
+                - half
+            radius:
+              get:
+                - dimensions
+                - radius
+            archGap:
+              get:
+                - dimensions
+                - archGap
+            crown:
+              get:
+                - dimensions
+                - crown
+            flare:
+              get:
+                - dimensions
+                - flare
+            rail:
+              get:
+                - dimensions
+                - rail
+    sites:
+      - site:
+          - R
+        position:
+          - 0
+          - 0
+          - get:
+              - dimensions
+              - tail
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - L
+        position:
+          - 0
+          - 0
+          - get:
+              - dimensions
+              - tail
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: corner_body
+        dark: corner_dark
+        ink: corner_ink
+        red: corner_red
+        flute: corner_flute
+        chrome: corner_chrome
+        lens: corner_lens
+        liner: corner_liner
+      instanceBySite:
+        '["R"]':
+          body: corner_bodyR
+          dark: corner_darkR
+          ink: corner_inkR
+          red: corner_redR
+          flute: corner_fluteR
+          chrome: corner_chromeR
+          lens: corner_lensR
+          liner: corner_linerR
+        '["L"]':
+          body: corner_bodyL
+          dark: corner_darkL
+          ink: corner_inkL
+          red: corner_redL
+          flute: corner_fluteL
+          chrome: corner_chromeL
+          lens: corner_lensL
+          liner: corner_linerL
+    inspectOrder:
+      - clearance
+      - bodyWidth
+      - tire
+      - archGap
+      - crown
+      - flare
+      - bodyHeight
+      - shoulder
+      - hoodLength
+      - cabLength
+      - bedLength
+  - id: liner
+    title: 적재함 프레스와 고정 고리
+    prototype:
+      call: tail.form_liner
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            tread:
+              get:
+                - dimensions
+                - tread
+            start:
+              get:
+                - dimensions
+                - start
+            end:
+              get:
+                - dimensions
+                - end
+            rear:
+              get:
+                - dimensions
+                - rear
+            floor:
+              get:
+                - dimensions
+                - floor
+            rail:
+              get:
+                - dimensions
+                - rail
+            radius:
+              get:
+                - dimensions
+                - radius
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        dark: liner_dark
+        steel: liner_steel
+      instanceBySite:
+        '["self"]':
+          dark: liner_dark
+          steel: liner_steel
+    inspectOrder:
+      - bodyWidth
+      - tread
+      - hoodLength
+      - cabLength
+      - bedLength
+      - clearance
+      - bodyHeight
+      - bedDepth
+      - shoulder
+      - tire
+  - id: cab
+    title: 앞·중앙·뒤 필러와 도어 유리
+    prototype:
+      call: cab.form_cab
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            belt:
+              get:
+                - dimensions
+                - belt
+            roof:
+              get:
+                - dimensions
+                - roof
+            rake:
+              get:
+                - dimensions
+                - rake
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            crown:
+              get:
+                - dimensions
+                - crown
+    sites:
+      - site:
+          - R
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - L
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: cab_body
+        glass: cab_glass
+        rubber: cab_rubber
+        ink: cab_ink
+        dark: cab_dark
+      instanceBySite:
+        '["R"]':
+          body: cab_bodyR
+          glass: cab_glassR
+          rubber: cab_rubberR
+          ink: cab_inkR
+          dark: cab_darkR
+        '["L"]':
+          body: cab_bodyL
+          glass: cab_glassL
+          rubber: cab_rubberL
+          ink: cab_inkL
+          dark: cab_darkL
+    inspectOrder:
+      - bodyWidth
+      - clearance
+      - bodyHeight
+      - roofRise
+      - rake
+      - hoodLength
+      - cabLength
+      - crown
+  - id: canopy
+    title: 루프 패널과 유리 몰딩
+    prototype:
+      call: cab.form_canopy
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            belt:
+              get:
+                - dimensions
+                - belt
+            roof:
+              get:
+                - dimensions
+                - roof
+            rake:
+              get:
+                - dimensions
+                - rake
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            crown:
+              get:
+                - dimensions
+                - crown
+            sill:
+              get:
+                - dimensions
+                - sill
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        body: canopy_body
+        glass: canopy_glass
+        rubber: canopy_rubber
+        ink: canopy_ink
+        red: canopy_red
+        dark: canopy_dark
+        steel: canopy_steel
+      instanceBySite:
+        '["self"]':
+          body: canopy_body
+          glass: canopy_glass
+          rubber: canopy_rubber
+          ink: canopy_ink
+          red: canopy_red
+          dark: canopy_dark
+          steel: canopy_steel
+    inspectOrder:
+      - bodyWidth
+      - clearance
+      - bodyHeight
+      - roofRise
+      - rake
+      - hoodLength
+      - cabLength
+      - crown
+  - id: cabin
+    title: 캐빈 실내와 좌석
+    prototype:
+      call: cab.form_cabin
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            belt:
+              get:
+                - dimensions
+                - belt
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            sill:
+              get:
+                - dimensions
+                - sill
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        leather: cabin_leather
+        instrument: cabin_instrument
+      instanceBySite:
+        '["self"]':
+          leather: cabin_leather
+          instrument: cabin_instrument
+    inspectOrder:
+      - bodyWidth
+      - clearance
+      - bodyHeight
+      - hoodLength
+      - cabLength
+  - id: mirror
+    title: 도어 미러와 삼각 받침
+    prototype:
+      call: fittings.form_mirror
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            belt:
+              get:
+                - dimensions
+                - belt
+            rake:
+              get:
+                - dimensions
+                - rake
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            roof:
+              get:
+                - dimensions
+                - roof
+            crown:
+              get:
+                - dimensions
+                - crown
+    sites:
+      - site:
+          - R
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+      - site:
+          - L
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - -1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        ink: mirror_ink
+        dark: mirror_dark
+        body: mirror_body
+        rubber: mirror_rubber
+        chrome: mirror_chrome
+        flute: mirror_flute
+      instanceBySite:
+        '["R"]':
+          ink: mirror_inkR
+          dark: mirror_darkR
+          body: mirror_bodyR
+          rubber: mirror_rubberR
+          chrome: mirror_chromeR
+          flute: mirror_fluteR
+        '["L"]':
+          ink: mirror_inkL
+          dark: mirror_darkL
+          body: mirror_bodyL
+          rubber: mirror_rubberL
+          chrome: mirror_chromeL
+          flute: mirror_fluteL
+    inspectOrder:
+      - bodyWidth
+      - hoodLength
+      - clearance
+      - bodyHeight
+      - rake
+      - cabLength
+      - roofRise
+      - crown
+  - id: cockpit
+    title: 스티어링과 계기판
+    prototype:
+      call: fittings.form_cockpit
+      with:
+        d:
+          fields:
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            half:
+              get:
+                - dimensions
+                - half
+            belt:
+              get:
+                - dimensions
+                - belt
+            sill:
+              get:
+                - dimensions
+                - sill
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        ink: cockpit_ink
+        dark: cockpit_dark
+        instrument: cockpit_instrument
+        leather: cockpit_leather
+        carpet: cockpit_carpet
+      instanceBySite:
+        '["self"]':
+          ink: cockpit_ink
+          dark: cockpit_dark
+          instrument: cockpit_instrument
+          leather: cockpit_leather
+          carpet: cockpit_carpet
+    inspectOrder:
+      - hoodLength
+      - bodyWidth
+      - clearance
+      - bodyHeight
+  - id: wiper
+    title: 앞유리 와이퍼와 암
+    prototype:
+      call: fittings.form_wiper
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            cowl:
+              get:
+                - dimensions
+                - cowl
+            belt:
+              get:
+                - dimensions
+                - belt
+            rake:
+              get:
+                - dimensions
+                - rake
+            cabEnd:
+              get:
+                - dimensions
+                - cabEnd
+            roof:
+              get:
+                - dimensions
+                - roof
+            crown:
+              get:
+                - dimensions
+                - crown
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        rubber: wiper_rubber
+        ink: wiper_ink
+        dark: wiper_dark
+      instanceBySite:
+        '["self"]':
+          rubber: wiper_rubber
+          ink: wiper_ink
+          dark: wiper_dark
+    inspectOrder:
+      - bodyWidth
+      - hoodLength
+      - clearance
+      - bodyHeight
+      - rake
+      - cabLength
+      - roofRise
+      - crown
+  - id: hoop
+    title: 적재함 보호대
+    prototype:
+      call: fittings.form_hoop
+      with:
+        d:
+          fields:
+            half:
+              get:
+                - dimensions
+                - half
+            start:
+              get:
+                - dimensions
+                - start
+            rail:
+              get:
+                - dimensions
+                - rail
+            roof:
+              get:
+                - dimensions
+                - roof
+            end:
+              get:
+                - dimensions
+                - end
+    sites:
+      - site:
+          - self
+        position:
+          - 0
+          - 0
+          - 0
+        unit: mm
+        scale:
+          - 1
+          - 1
+          - 1
+    display:
+      meshByRole:
+        ink: hoop_ink
+        dark: hoop_dark
+      instanceBySite:
+        '["self"]':
+          ink: hoop_ink
+          dark: hoop_dark
+    inspectOrder:
+      - bodyWidth
+      - hoodLength
+      - cabLength
+      - clearance
+      - bodyHeight
+      - shoulder
+      - roofRise
+      - bedLength

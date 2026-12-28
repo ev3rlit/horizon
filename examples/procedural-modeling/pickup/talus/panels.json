@@ -1,0 +1,113 @@
+{
+  "kind": "modeling.module",
+  "version": 1,
+  "id": "panels",
+  "imports": {"common":"./common.json"},
+  "functions": {
+    "flareWidth": {
+      "inputs": {"d":"record"},
+      "returns": "expression",
+      "result": {"compose":["+",["+",["get","$d","radius"],["*",["get","$d","archGap"],0.52]],52]}
+    },
+    "bell": {"inputs":{"v":"value"},"returns":"expression","result":{"compose":["exp",["*",["neg","$v"],"$v"]]}},
+    "skinWidth": {
+      "inputs": {
+        "d": "record",
+        "y": "value",
+        "station": "value",
+        "upper": "value",
+        "waist": "value",
+        "corner": "value",
+        "bed": "value",
+        "arch": "value"
+      },
+      "returns": "expression",
+      "result": {
+        "compose": [
+          "let",
+          [
+            ["h",["-","$y",["get","$d","sill"]]],
+            [
+              "muscle",
+              [
+                "choose",
+                "$arch",
+                [
+                  "call",
+                  [
+                    "fn",
+                    [],
+                    [
+                      "let",
+                      [
+                        [
+                          "dy",
+                          [
+                            "/",
+                            "$h",
+                            ["-",["+",["+",["*",["get","$arch","radius"],2],["get","$arch","archGap"]],52],["get","$d","sill"]]
+                          ]
+                        ],
+                        ["dz",["/","$station",["call","$flareWidth","$arch"]]],
+                        ["distance",["**",["+",["**",["abs","$dz"],2.65],["**",["abs","$dy"],2.65]],["/",1,2.65]]]
+                      ],
+                      [
+                        "*",
+                        ["*",["+",["get","$arch","flare"],9],["-",1,["call","$common.ease",["/",["-","$distance",0.97],0.53]]]],
+                        ["-",1,["call","$common.ease",["/",["+",["-","$y","$waist"],90],100]]]
+                      ]
+                    ]
+                  ]
+                ],
+                0
+              ]
+            ],
+            [
+              "relief",
+              [
+                "*",
+                ["get","$d","crown"],
+                [
+                  "+",
+                  [
+                    "-",
+                    ["*",0.58,["call","$bell",["/",["+",["-","$y","$waist"],30],147]]],
+                    ["*",0.47,["call","$bell",["/",["-","$h",129],76]]]
+                  ],
+                  ["*",0.21,["call","$bell",["/",["-","$h",65],23]]]
+                ]
+              ]
+            ],
+            [
+              "lower",
+              [
+                "-",
+                [
+                  "-",
+                  ["+",["+",["-",["get","$d","half"],6],"$relief"],"$muscle"],
+                  ["*",29,["-",1,["call","$common.ease",["/","$h",60]]]]
+                ],
+                "$corner"
+              ]
+            ],
+            [
+              "crease",
+              [
+                "-",
+                ["*",9,["call","$bell",["/",["-","$y","$waist"],24]]],
+                ["*",7,["call","$bell",["/",["+",["-","$y","$waist"],45],32]]]
+              ]
+            ]
+          ],
+          [
+            "call",
+            "$common.mix",
+            ["+","$lower","$crease"],
+            ["-",["-",["get","$d","half"],["choose","$bed",19,63]],"$corner"],
+            ["call","$common.ease",["/",["+",["-","$y","$upper"],["choose","$bed",59,86]],["choose","$bed",59,86]]]
+          ]
+        ]
+      }
+    }
+  }
+}

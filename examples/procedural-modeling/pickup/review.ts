@@ -1,4 +1,4 @@
-import { truck } from './truck'
+import { loadPickup, projectTruck } from './declarative'
 import { pivot, lens, shots, type Shot } from './studio'
 import { connect, studioView, type Api, type Connection } from './viewport'
 import {
@@ -16,7 +16,7 @@ const canvas = document.querySelector('canvas')!
 document.body.style.margin = '0'
 canvas.style.display = 'block'
 let device: Connection, view: Awaited<ReturnType<typeof studioView>>
-const assembly = truck()
+const assembly = projectTruck(await loadPickup())
 const size = [innerWidth, innerHeight] as const
 const camera = (shot: Shot) => lens(shots[shot].eye, pivot(shot), size[0] / size[1])
 let body = assembly.evaluate(defaults),

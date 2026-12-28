@@ -1,0 +1,575 @@
+{
+  "kind": "modeling.module",
+  "version": 1,
+  "id": "body",
+  "imports": {"common":"./common.json","panels":"./panels.json","closures":"./closures.json"},
+  "functions": {
+    "noseTurn": {
+      "inputs": {"z":"value"},
+      "returns": "expression",
+      "result": {"compose":["*",52,["-",1,["call","$common.ease",["/",["-","$z",-2490],223]]]]}
+    },
+    "bell": {"inputs":{"v":"value"},"returns":"expression","result":{"compose":["exp",["*",["neg","$v"],"$v"]]}},
+    "atBelt": {
+      "inputs": {"d":"record","z":"value"},
+      "returns": "expression",
+      "result": {
+        "compose": [
+          "+",
+          ["get","$d","belt"],
+          [
+            "*",
+            38,
+            [
+              "call",
+              "$common.clamp",
+              ["/",["-","$z",["get","$d","cowl"]],["-",["get","$d","cabEnd"],["get","$d","cowl"]]]
+            ]
+          ]
+        ]
+      }
+    },
+    "top": {
+      "inputs": {"d":"record","z":"value"},
+      "returns": "expression",
+      "result": {
+        "compose": [
+          "let",
+          [["u",["call","$common.clamp",["/",["-","$z",-2490],["-",["get","$d","cowl"],-2490]]]]],
+          [
+            "choose",
+            ["<","$z",["get","$d","cowl"]],
+            [
+              "-",
+              [
+                "call",
+                "$common.mix",
+                ["-",["get","$d","hood"],23],
+                ["get","$d","belt"],
+                ["*","$u",["-",1.55,["*",0.55,"$u"]]]
+              ],
+              ["*",25,["-",1,["call","$common.ease",["*","$u",9]]]]
+            ],
+            ["call","$atBelt","$d","$z"]
+          ]
+        ]
+      }
+    },
+    "shoulder": {
+      "inputs": {"d":"record","z":"value"},
+      "returns": "expression",
+      "result": {
+        "compose": [
+          "+",
+          ["-",["+",["get","$d","belt"],["get","$d","shoulder"]],77],
+          [
+            "*",
+            61,
+            [
+              "call",
+              "$common.ease",
+              ["/",["+",["-","$z",["get","$d","cowl"]],850],["+",["-",["get","$d","cabEnd"],["get","$d","cowl"]],940]]
+            ]
+          ]
+        ]
+      }
+    },
+    "flank": {
+      "inputs": {"d":"record","y":"value","z":"value","axle":"value","upper":"value","bed":"value","arch":"value"},
+      "returns": "expression",
+      "result": {
+        "compose": [
+          "let",
+          [
+            [
+              "turn",
+              [
+                "choose",
+                "$bed",
+                0,
+                [
+                  "+",
+                  ["call","$noseTurn","$z"],
+                  ["*",31,["call","$common.ease",["/",["+",["-","$z",["get","$d","cabEnd"]],73],73]]]
+                ]
+              ]
+            ]
+          ],
+          [
+            "call",
+            "$panels.skinWidth",
+            "$d",
+            "$y",
+            ["-","$z","$axle"],
+            "$upper",
+            ["call","$shoulder","$d","$z"],
+            "$turn",
+            "$bed",
+            "$arch"
+          ]
+        ]
+      }
+    },
+    "wing": {
+      "inputs": {"d":"record","a":"value","b":"value","axle":"value","cap":"value","bed":"value"},
+      "returns": "expression",
+      "result": {
+        "compose": [
+          "let",
+          [
+            ["w",["call","$panels.flareWidth","$d"]],
+            ["base",["get","$d","sill"]],
+            [
+              "arch",
+              [
+                "fn",
+                ["u","out"],
+                [
+                  "let",
+                  [
+                    ["t",["*",3.141592653589793,["call","$common.clamp","$u"]]],
+                    ["x",["neg",["cos","$t"]]],
+                    ["y",["sin","$t"]],
+                    ["scale",["**",["+",["**",["abs","$x"],2.65],["**","$y",2.65]],["/",["neg",1],2.65]]],
+                    ["z",["+","$axle",["*",["*",["+","$w","$out"],"$x"],"$scale"]]],
+                    [
+                      "h",
+                      [
+                        "+",
+                        "$base",
+                        [
+                          "*",
+                          [
+                            "*",
+                            ["+",["-",["+",["+",["*",2,["get","$d","radius"]],["get","$d","archGap"]],52],"$base"],"$out"],
+                            "$y"
+                          ],
+                          "$scale"
+                        ]
+                      ]
+                    ]
+                  ],
+                  ["list",["call","$flank","$d","$h","$z","$axle",["call","$cap","$z"],"$bed","$d"],"$h","$z"]
+                ]
+              ]
+            ],
+            [
+              "surface",
+              [
+                "fn",
+                ["at","columns"],
+                [
+                  "make",
+                  "sheet",
+                  "body",
+                  "$columns",
+                  30,
+                  [
+                    "fn",
+                    ["u","v"],
+                    [
+                      "let",
+                      [
+                        [[null,"h","z"],["call","$at","$u"]],
+                        ["high",["call","$cap","$z"]],
+                        ["y",["call","$common.mix","$h","$high","$v"]]
+                      ],
+                      ["list",["call","$flank","$d","$y","$z","$axle","$high","$bed","$d"],"$y","$z"]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "rim",
+              [
+                "fn",
+                ["u","i"],
+                [
+                  "let",
+                  [
+                    [
+                      ["dr","offset"],
+                      [
+                        "get",
+                        [
+                          "list",
+                          ["list",0,0],
+                          ["list",["neg",6],7],
+                          ["list",["neg",13],10],
+                          ["list",["neg",43],15],
+                          ["list",["neg",49],11],
+                          ["list",["neg",52],4],
+                          ["list",["neg",52],["neg",20]],
+                          ["list",["neg",52],["neg",98]]
+                        ],
+                        "$i"
+                      ]
+                    ],
+                    [["x"],["call","$arch","$u",0]],
+                    [[null,"y","z"],["call","$arch","$u","$dr"]]
+                  ],
+                  ["list",["+","$x","$offset"],"$y","$z"]
+                ]
+              ]
+            ]
+          ],
+          [
+            "parts",
+            [
+              "call",
+              "$surface",
+              ["fn",["u"],["list",0,"$base",["call","$common.mix","$a",["-","$axle","$w"],"$u"]]],
+              16
+            ],
+            ["call","$surface",["fn",["u"],["call","$arch","$u",0]],50],
+            [
+              "choose",
+              "$bed",
+              [
+                "call",
+                "$surface",
+                ["fn",["u"],["list",0,"$base",["call","$common.mix",["+","$axle","$w"],"$b","$u"]]],
+                28
+              ],
+              null
+            ],
+            [
+              "each",
+              "i",
+              ["range",0,7],
+              [
+                "make",
+                "sheet",
+                ["choose",["==","$i",0],"body",["choose",[">=","$i",5],"liner","dark"]],
+                48,
+                1,
+                [
+                  "fn",
+                  ["u","v"],
+                  ["call","$common.blend",["call","$rim","$u","$i"],["call","$rim","$u",["+","$i",1]],"$v"]
+                ],
+                true
+              ]
+            ],
+            [
+              "make",
+              "sheet",
+              "liner",
+              44,
+              2,
+              [
+                "fn",
+                ["u","v"],
+                [
+                  "let",
+                  [[["x","y","z"],["call","$rim","$u",7]]],
+                  ["list",["call","$common.mix","$x",["-",["get","$d","half"],370],"$v"],["+","$y",["*",32,"$v"]],"$z"]
+                ]
+              ]
+            ],
+            [
+              "make",
+              "sheet",
+              "liner",
+              44,
+              3,
+              [
+                "fn",
+                ["u","v"],
+                [
+                  "let",
+                  [[[null,"y","z"],["call","$rim","$u",7]]],
+                  [
+                    "list",
+                    ["-",["get","$d","half"],370],
+                    ["call","$common.mix",["-",["get","$d","sill"],46],["+","$y",32],"$v"],
+                    "$z"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "each",
+              "z",
+              ["list","$a","$b"],
+              [
+                "make",
+                "sheet",
+                "body",
+                5,
+                30,
+                [
+                  "fn",
+                  ["u","v"],
+                  [
+                    "let",
+                    [["y",["call","$common.mix","$base",["call","$cap","$z"],"$v"]]],
+                    [
+                      "list",
+                      [
+                        "call",
+                        "$common.mix",
+                        ["call","$flank","$d","$y","$z","$axle",["call","$cap","$z"],"$bed","$d"],
+                        ["-",["get","$d","half"],141],
+                        "$u"
+                      ],
+                      "$y",
+                      ["+","$z",["*",["*",["choose",["==","$z","$a"],["neg",1],1],["sin",["*","$u",3.141592653589793]]],5]]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "each",
+              ["lo","hi"],
+              ["list",["list","$a",["-","$axle","$w"]],["list",["+","$axle","$w"],"$b"]],
+              [
+                "make",
+                "sheet",
+                "body",
+                22,
+                3,
+                [
+                  "fn",
+                  ["u","v"],
+                  [
+                    "let",
+                    [["z",["call","$common.mix","$lo","$hi","$u"]]],
+                    [
+                      "list",
+                      ["-",["call","$flank","$d","$base","$z","$axle",["call","$cap","$z"],"$bed","$d"],["*",88,"$v"]],
+                      ["-","$base",["*",17,["sin",["/",["*","$v",3.141592653589793],2]]]],
+                      "$z"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "doorTool": {
+      "inputs": {
+        "d": "record",
+        "wheel": "value",
+        "cap": {"optional":"value","fallback":["fn",["z"],["call","$atBelt","$d","$z"]]}
+      },
+      "returns": "expression",
+      "result": {
+        "compose": [
+          "let",
+          [
+            [
+              "lower",
+              [
+                "fn",
+                ["y","z",{"name":"offset","fallback":0}],
+                [
+                  "list",
+                  ["+",["call","$flank","$d","$y","$z",-1650,["call","$cap","$z"],false,"$wheel"],"$offset"],
+                  "$y",
+                  "$z"
+                ]
+              ]
+            ]
+          ],
+          ["fields",["spread",["call","$closures.closures","$d","$lower","$cap","$wheel"]],["lower","$lower"]]
+        ]
+      }
+    },
+    "form_side": {
+      "inputs": {"d":"record"},
+      "returns": "prototype",
+      "result": {
+        "compose": [
+          "let",
+          [
+            [
+              {"fields":[["first","first"],["last","last"],["aperture","aperture"]]},
+              ["call","$doorTool","$d","$d",["fn",["z"],["call","$top","$d","$z"]]]
+            ],
+            ["length",["+",["-","$last","$first"],159]]
+          ],
+          [
+            "parts",
+            [
+              "call",
+              "$wing",
+              "$d",
+              ["+",-2490,36],
+              ["get","$d","cabEnd"],
+              -1650,
+              ["fn",["z"],["call","$top","$d","$z"]],
+              false
+            ],
+            ["call","$aperture"],
+            [
+              "make",
+              "pad",
+              "dark",
+              ["list",["-",["get","$d","half"],8],["-",["get","$d","sill"],44],["/",["+","$last","$first"],2]],
+              ["list",163,49,"$length"],
+              21,
+              14
+            ],
+            [
+              "make",
+              "pad",
+              "rubber",
+              ["list",["+",["get","$d","half"],24],["-",["get","$d","sill"],17],["/",["+","$last","$first"],2]],
+              ["list",107,9,["-","$length",72]],
+              4,
+              2
+            ]
+          ]
+        ]
+      }
+    },
+    "door": {
+      "inputs": {"d":"record","i":"value","wheel":"value"},
+      "returns": "expression",
+      "result": {
+        "compose": [
+          "let",
+          [
+            [
+              {"fields":[["press","press"],["mid","mid"],["last","last"],["lower","lower"]]},
+              ["call","$doorTool","$d","$wheel"]
+            ],
+            ["z",["choose",["==","$i",1],["-","$mid",167],["-","$last",149]]],
+            ["y",["-",["call","$shoulder","$d","$z"],68]]
+          ],
+          [
+            "parts",
+            ["call","$press","$i"],
+            ["make","pad","ink",["call","$lower","$y","$z",["neg",2]],["list",19,55,177],9,5],
+            ["make","pad","body",["call","$lower",["+","$y",4],["+","$z",2],9],["list",30,29,175],13,9]
+          ]
+        ]
+      }
+    },
+    "form_frontDoor": {"inputs":{"d":"record"},"returns":"prototype","result":{"compose":["call","$door","$d",1,"$d"]}},
+    "form_rearDoor": {"inputs":{"d":"record"},"returns":"prototype","result":{"compose":["call","$door","$d",2]}},
+    "form_quarter": {
+      "inputs": {"d":"record"},
+      "returns": "prototype",
+      "result": {
+        "compose": [
+          "let",
+          [["a",["-",["get","$d","start"],34]],["b",["-",["get","$d","tail"],163]],["x",["get","$d","half"]]],
+          [
+            "parts",
+            ["call","$wing","$d","$a","$b",["get","$d","rear"],["fn",[],["get","$d","rail"]],true],
+            [
+              "make",
+              "pad",
+              "dark",
+              ["list",["-","$x",81],["+",["get","$d","rail"],6],["/",["+","$a","$b"],2]],
+              ["list",151,20,["+",["-","$b","$a"],13]],
+              8,
+              4
+            ],
+            [
+              "make",
+              "pad",
+              "body",
+              ["list",["-","$x",77],["-",["get","$d","rail"],40],["+","$a",17]],
+              ["list",117,77,39],
+              8,
+              4
+            ]
+          ]
+        ]
+      }
+    },
+    "form_bonnet": {
+      "inputs": {"d":"record"},
+      "returns": "prototype",
+      "result": {
+        "compose": [
+          "let",
+          [
+            [
+              "at",
+              [
+                "fn",
+                ["u","v"],
+                [
+                  "let",
+                  [
+                    ["z",["call","$common.mix",["+",-2490,36],["get","$d","cowl"],"$v"]],
+                    ["h",["call","$top","$d","$z"]],
+                    ["k",["-",["*",2,"$u"],1]],
+                    ["t",["abs","$k"]],
+                    ["outer",["-",["-",["get","$d","half"],63],["call","$noseTurn","$z"]]],
+                    [
+                      "dome",
+                      [
+                        "*",
+                        [
+                          "*",
+                          [
+                            "*",
+                            ["+",["get","$d","crown"],14],
+                            ["-",1,["call","$common.ease",["/",["-",["-","$t",0.46],["*",0.115,"$v"]],0.16]]]
+                          ],
+                          ["-",1,["call","$common.ease",["/",["-","$v",0.84],0.16]]]
+                        ],
+                        ["+",0.4,["*",0.6,["call","$common.ease",["*","$v",4]]]]
+                      ]
+                    ],
+                    [
+                      "y",
+                      [
+                        "+",
+                        ["+",["+","$h",["*",["-",1,["*","$t","$t"]],["-",35,["*",14,"$v"]]]],"$dome"],
+                        ["*",["*",19,["call","$bell",["/",["-","$t",0.79],0.09]]],["sin",["*","$v",3.141592653589793]]]
+                      ]
+                    ]
+                  ],
+                  [
+                    "list",
+                    ["*","$k","$outer"],
+                    "$y",
+                    ["-","$z",["*",["-",1,["*","$t","$t"]],["call","$common.mix",35,93,"$v"]]]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "parts",
+            ["make","sheet","body",64,24,"$at"],
+            [
+              "each",
+              "u",
+              ["list",0.091,0.909],
+              ["make","tube","ink",["call","$common.points",36,["fn",["v"],["call","$at","$u","$v"]]],2.5]
+            ],
+            [
+              "make",
+              "sheet",
+              "body",
+              56,
+              6,
+              [
+                "fn",
+                ["u","v"],
+                [
+                  "let",
+                  [[["x","y","z"],["call","$at","$u",0]]],
+                  ["list","$x",["-","$y",["*",75,"$v"]],["-","$z",["*",14,["sin",["/",["*","$v",3.141592653589793],2]]]]]
+                ]
+              ],
+              true
+            ],
+            ["make","tube","ink",["call","$common.points",52,["fn",["u"],["call","$at","$u",1]]],4]
+          ]
+        ]
+      }
+    }
+  }
+}
