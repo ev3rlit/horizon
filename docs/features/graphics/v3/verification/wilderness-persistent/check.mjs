@@ -102,6 +102,27 @@ for (const [index, batch] of reservations.entries()) {
       if (i) assert.equal(r.now, rows[i - 1].next)
       const dt = +(r.next - r.now).toFixed(4)
       near(dt, r.ms)
+      assert.ok(Number.isSafeInteger(r.triangles) && r.triangles > 0)
+      if (edition !== 'initial') {
+        assert.ok(Number.isSafeInteger(r.directTriangles) && r.directTriangles > 0)
+        if (s === 'D' && api === 'webgpu') {
+          const draw = r.tips
+          assert.deepEqual([draw.frame, draw.submission], [r.frame, r.submission])
+          assert.ok(
+            Number.isSafeInteger(draw.survivors) &&
+              draw.survivors >= 0 &&
+              draw.survivors <= draw.candidates,
+          )
+          assert.ok(
+            draw.candidates > 0 && draw.candidates % 256 === 0 && draw.candidates <= r.candidates,
+          )
+          assert.equal(draw.triangles, draw.survivors > 2 ** 21 ? draw.candidates : draw.survivors)
+          assert.equal(r.triangles, r.directTriangles + draw.triangles)
+        } else {
+          assert.equal(r.tips, null)
+          assert.equal(r.triangles, r.directTriangles)
+        }
+      }
       const q = replies.get(r.submission)
       assert.ok(dt > 0 && q && !q.missing && r.missing === null && q.gpu >= 0 && r.cpu >= 0)
       if (api === 'webgpu') {

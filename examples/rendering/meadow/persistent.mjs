@@ -109,6 +109,14 @@ async function measure(browser, { api, height }, segment) {
           !r.paused &&
           r.cpu >= 0 &&
           r.selectionMs >= 0 &&
+          Number.isSafeInteger(r.triangles) &&
+          r.triangles > 0 &&
+          (edition === 'initial' ||
+            (api === 'webgpu' && segment === 'D'
+              ? r.tips?.submission === r.submission &&
+                r.tips?.frame === r.frame &&
+                r.triangles === r.directTriangles + r.tips.triangles
+              : r.tips === null && r.triangles === r.directTriangles)) &&
           r.allocatedBytes > 0 &&
           r.uploadedBytes >= 0 &&
           r.ms > 0 &&
