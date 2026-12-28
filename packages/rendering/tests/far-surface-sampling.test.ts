@@ -116,10 +116,10 @@ for (const compute of [true, false])
     const device = createRecordingDevice({ compute })
     try {
       const f = feature(
-        'far.check',
+        'test.farSampling',
         { category: 'lighting', description: 'Sampled masks.' },
         farSurfaceModule,
-        pass.image('far.check', {
+        pass.image('test.farSampling', {
           effect: true,
           writes: [write('scene.reactive', { as: 'value' })],
           program: {
@@ -135,7 +135,7 @@ for (const compute of [true, false])
         }),
       )
       const plan = compilePlan(plain(f), device.capabilities)
-      const row = plan.passes.find((p) => p.pass.id === 'far.check')!
+      const row = plan.passes.find((p) => p.pass.id === 'test.farSampling')!
       assert.ok(linkProgram(row, 0, plan, device.language).key)
       assert.match(farSurfaceShader(device.language), /far_rank/)
     } finally {
