@@ -91,6 +91,11 @@ fn fragment(in:LandOut)->Out {
   let p=in.rel.xz+u.eye.xz;
   let data=field(p);
   let d=length(in.rel);
+  let scan=textureSample(aerialScan,tiled,p/54.).rgb;
+  let over=textureSample(aerialScan,tiled,vec2f(p.y-p.x,p.x+p.y)/131.).rgb;
+  let debris=textureSample(litter,tiled,p/4.2).rgb;
+  let leaves=textureSample(ground,tiled,p/3.11).rgb;
+  let fibrous=textureSample(ground,tiled,vec2f(p.x*.029+p.y*.016,p.y*.029-p.x*.016)).rgb;
   let slope=field(p+vec2f(1,0)).x-field(p-vec2f(1,0)).x;
   let light=clamp(.83+.43*slope,.43,1.27);
   let shadow=field(p+vec2f(-14.,3.)).x>data.x+5.6;
@@ -98,14 +103,20 @@ fn fragment(in:LandOut)->Out {
   let corn=noise(p*.43+29.5);
   let close=noise(p*5.64);
   let dense=fbm(p*.104);
-  let dry=saturate(data.z+.61*(corn-.5)+.94*(dense-.5));
-  let warm=mix(vec3f(.286,.308,.147),vec3f(.716,.541,.291),dry);
+  let dry=saturate(.135+data.z*.61+.41*(corn-.5)+.61*(dense-.5)+.27*(scan.b-.17));
+  let warm=mix(vec3f(.335,.374,.186),vec3f(.763,.597,.331),dry);
   let sun=mix(vec3f(.51,.57,.61),vec3f(1.04,1.,.97),select(data.y,0.,shadow));
-  let mottled=.68+.31*corn+.25*dense+(close-.5)*.31/(1.+width);
+  let grit=dot(fibrous,vec3f(.27,.64,.09))-.48;
+  let aerialTone=dot(scan+over,vec3f(.23,.19,.068))-.321;
+  let groundcover=mix(leaves,debris,saturate(data.w*2.));
+  let relief=dot(groundcover,vec3f(.37,.48,.15))-.48;
+  let mottled=.85+.16*corn+.17*dense+(close-.5)*.37/(1.+width)+.97*aerialTone+.92*grit+.79*relief;
   var grass=warm*sun*mottled*light*(.94+.085*breeze(p));
-  grass*=.41+.59*smoothstep(3.,64.,d);
+  grass*=.37+.63*smoothstep(3.,49.,d);
+  grass=mix(groundcover*sun*vec3f(.51,.48,.4),grass,smoothstep(7.,57.,d));
   let forest=mix(vec3f(.143,.146,.089),vec3f(.32,.301,.17),close);
-  grass=mix(grass,forest*light,saturate(data.w*1.75));
+  grass=mix(grass,forest*light*mottled,saturate(data.w*1.6));
+  grass+=vec3f((hash2(floor(in.position.xy))-.5)*.047*smoothstep(32.,150.,d));
   if(d<35.){grass*=mix(.47+.71*lightGap(in.rel,.05),1.,smoothstep(12.,34.,d));}
   return Out(vec4f(aerial(grass,in.rel),1.));
 }

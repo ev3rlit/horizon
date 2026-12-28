@@ -80,15 +80,53 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   let vigor=noise(p*1.47+14.);
   let dry=saturate(.26+.33*data.z+.65*(vigor-.5)+.38*(variation-.5)+.27*(noise(p*.76)-.5));
   let gust=breeze(p);
-  let lit=clamp(.41+.68*noise(p*vec2f(.355,.75)+13.7)+.135*gust,.34,1.17);
+  let lit=clamp(.48+.66*noise(p*vec2f(.355,.75)+13.7)+.15*gust,.34,1.2);
   let ambient=mix(vec3f(.39,.45,.53),vec3f(1.03,.98,.92),data.y);
-  let scale=(.76+.48*rand.x)*(.79+vigor*.42)*near*far;
+  let scale=(.76+.48*rand.x)*(.79+vigor*.42)*near*far*smoothstep(.025,.42,dist);
   let e=f32(index%2u);
   let f=f32(index/2u)/${b.vertices / 2 - 1}.;
   let sway=vec2f(.16*gust+.035*sin(p.x*13.+u.eye.w*3.1)*u.facing.z,.063*gust);
   `
 }
 export function grass(b: Band) {
+  if (b.id === 'ears')
+    return (
+      sprite +
+      roots(b) +
+      wgsl`
+  // One ribbon from root through glumes. Extra longitudinal knots form
+  // the narrow neck, swollen ear and taper. No detached alpha-tested stem.
+  let size=fract(rand.y*116.1);
+  let soil=noise(p*vec2f(.83,1.38)+9.);
+  let height=${b.height}*scale*(.32+.48*size+.31*soil)*(.79+.22*data.y);
+  let phase=variation*6.283;
+  let dir=vec2f(cos(phase),sin(phase));
+  let bend=dir*(.11+rand.x*.44);
+  let t=select(f*1.6,.8+(f-.5)*.4,f>.5);
+  let knot=max(0.,(t-.8)*5.);
+  let ripe=smoothstep(.22,.67,dry+soil*.27);
+  let shape=smoothstep(0.,.25,knot)*(1.-smoothstep(.59,1.03,knot));
+  let head=.003+.009*shape*rand.y;
+  let width=select(max(.00155,dist*.00058),head,knot>.05)*(1.-smoothstep(.92,1.05,knot));
+  let delta=height*t*(bend*(.23+.42*t)+sway*(.23+.75*t))+u.facing.xy*width*(e-.5);
+  let rel=root+vec3f(delta.x,height*t*(1.-.104*t*t*rand.y)-.021,delta.y);
+  let straw=mix(vec3f(.39,.436,.15),vec3f(.78,.57,.265),ripe);
+  let spike=mix(vec3f(.65,.61,.29),vec3f(1.,.811,.524),ripe);
+  let hue=mix(straw,spike,smoothstep(.0,.28,knot));
+  let color=ambient*hue*(.45+.61*lit)*(.28+.65*t)*(.42+.67*fract(rand.x*131.));
+  return Cutting(project(rel),vec2f(e,knot),vec4f(color,1.),rel);
+}
+@fragment
+fn fragment(in:Cutting)->Out {
+  let x=in.uv.x-.5;
+  let awns=sin((in.uv.y*10.-abs(x)*1.7+x*.5)*6.28);
+  let grain=smoothstep(.0,.12,in.uv.y);
+  if(abs(x)>.413+awns*.084+(1.-grain)*.21){discard;}
+  let furrow=1.+(.31*awns-.22*abs(x))*grain;
+  return Out(vec4f(in.coloring.xyz*transmitted(in.rel)*furrow,1.));
+}
+`
+    )
   if (b.id === 'blades')
     return (
       sprite +
@@ -96,14 +134,14 @@ export function grass(b: Band) {
       wgsl`
   let curl=fract(rand.x*182.64);
   let crease=noise(p*3.21);
-  let h=scale*${b.height}*(.29+.56*rand.y)*(.64+.61*crease);
+  let h=scale*${b.height}*(.29+.53*rand.y)*(.64+.61*crease);
   let dir=vec2f(cos(variation*6.283),sin(variation*6.283));
   let curve=dir*(.15+.98*curl);
   let lateral=curve*(.12+.69*f)+sway*f;
   let width=${b.width}*(1.-.963*f*f)*(.26+1.26*fract(rand.x*136.));
   let delta=lateral*h*f+vec2f(dir.y,-dir.x)*(e-.5)*width;
   let rel=root+vec3f(delta.x,h*f*(1.-.51*curl*f*f)-.023,delta.y);
-  let bronze=smoothstep(.30,.86,dry+.35*(rand.y-.5));
+  let bronze=smoothstep(.33,.88,dry+.35*(rand.y-.5));
   let tone=mix(vec3f(.32,.395,.179),vec3f(.88,.71,.446),bronze);
   let catchLight=.53+.62*abs(dir.x)+.25*(e-.5);
   let color=tone*ambient*lit*catchLight*(.23+.74*f*f)*(.57+.77*fract(rand.y*103.51));
@@ -125,10 +163,11 @@ fn fragment(in:Cutting)->Out {
   let colony=noise(p*.28+vec2f(18,6))+.2*(vigor-.5);
   let draw=fract(rand.x*22.34+rand.y);
   let sub=draw<.04+data.w*.26;
+  let sunny=noise(p*.66+vec2f(140,361));
   var kind=floor(variation*4.)+select(.0,4.,dry>.54);
   if(colony>.65&&draw<.66){kind=8.+floor(variation*2.);}
   if(colony>.72&&draw<.22){kind=10.+floor(variation*2.);}
-  if(colony>.78&&draw<.067){kind=12.+floor(variation*2.);}
+  if((colony>.78&&draw<.067)||(sunny>.84&&draw<.09)){kind=12.+floor(variation*2.);}
   if(sub){kind=14.+floor(variation*2.);}
   let shrub=kind>=12.&&kind<14.;
   let h=${b.height}*scale*smoothstep(.22,.75,dist)*select(1.,1.95,shrub);

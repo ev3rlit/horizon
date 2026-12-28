@@ -118,7 +118,7 @@ export function herbarium(seed: number) {
         y = 501 + vary(13)
       const angle = (x - 256) * 0.59 + vary(126) + ((id % 4) - 1) * 13
       const ripe = hay || random() < 0.14,
-        head = random() < (hay ? 0.035 : 0.012)
+        head = random() < (hay ? 0.012 : 0.004)
       const h = (head ? 368 + vary(78) : 165 + vary(99) + random() * 117) * (forbs ? 0.5 : 1)
       const bend = angle * 0.64 + vary(40)
       const tipX = x + angle,
@@ -127,7 +127,7 @@ export function herbarium(seed: number) {
         midY = y - h * (head ? 0.54 : 0.78 + random() * 0.25)
       const pale = ripe ? [180, 151, 89] : wide ? [132, 145, 55] : [115, 124, 62]
       const v = (0.38 + random() * 0.84) * (0.75 + Math.min(1, h / 410) * 0.33)
-      const w = head ? 1.24 + random() * 0.74 : (wide ? 5 : 1.5) + random() * (wide ? 8 : 4)
+      const w = head ? 2.14 + random() * 0.97 : (wide ? 5 : 1.5) + random() * (wide ? 8 : 4)
       const shade = ctx.createLinearGradient(x, y, tipX, tipY)
       shade.addColorStop(0, '#221f13')
       shade.addColorStop(0.47, rgb(pale, 0.42 * v))

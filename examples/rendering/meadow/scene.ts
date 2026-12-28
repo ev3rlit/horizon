@@ -35,7 +35,16 @@ export const world: RenderWorld = {
   environment: {},
 }
 const levels = 7
-export const atlasSizes = { herbs: 2048, trees: 3072, bark: 1024, barkNormal: 1024, twigs: 2048 }
+export const atlasSizes = {
+  herbs: 2048,
+  trees: 3072,
+  bark: 1024,
+  barkNormal: 1024,
+  twigs: 2048,
+  ground: 1024,
+  litter: 1024,
+  aerialScan: 2048,
+}
 export type Assets = { land: Land; skeleton: Float32Array } & Record<
   keyof typeof atlasSizes,
   Uint8Array[]
@@ -62,12 +71,13 @@ export function habitat(assets: Assets, state: Weather): HostModule {
 }
 export function grassland(count: number) {
   const once = lifetime.external()
-  const geometry = ['relief', 'trunks', 'leafage', 'wood', 'blades', 'tufts', 'bank', 'sward']
-  const stages = ['floor', 'trunks', 'leafage', 'blades', 'tufts']
+  const geometry = ['relief', 'trunks', 'leafage', 'wood', 'blades', 'ears', 'tufts', 'bank', 'sward']
+  const stages = ['floor', 'trunks', 'leafage', 'blades', 'ears', 'tufts']
   const drawing = (stage: string, atlas?: string, shadow = false) => ({
     uniforms: { eye: vec4f(input('meadow.eye')), facing: vec4f(input('meadow.facing')) },
     reads: [
       read('surveyMap'),
+      ...(stage === 'relief' ? [read('ground'), read('litter'), read('aerialScan')] : []),
       ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),
       ...(stage === 'trunks' ? [read('skeleton'), read('bark'), read('barkNormal')] : []),
       ...(stage === 'leafage' ? [read('skeleton'), read('twigs')] : []),
@@ -182,10 +192,10 @@ export function grassland(count: number) {
         }),
       ),
       ...bands.flatMap((b) =>
-        b.id === 'blades' || b.id === 'tufts'
+        b.id === 'blades' || b.id === 'ears' || b.id === 'tufts'
           ? [
               pass.raster('cast.' + b.id, {
-                ...drawing(b.id, b.id === 'blades' ? undefined : 'herbs', true),
+                ...drawing(b.id, b.id === 'blades' || b.id === 'ears' ? undefined : 'herbs', true),
                 when: input('meadow.' + b.id + '.active'),
                 topology: 'triangle-strip',
                 draw: { kind: 'vertices', count: b.vertices, instances: input('meadow.' + b.id) },
@@ -240,7 +250,7 @@ export function grassland(count: number) {
       ...bands.map((b) =>
         pass.raster(b.id, {
           when: input('meadow.' + b.id + '.active'),
-          ...drawing(b.id, b.id === 'blades' ? undefined : 'herbs'),
+          ...drawing(b.id, b.id === 'blades' || b.id === 'ears' ? undefined : 'herbs'),
           topology: 'triangle-strip',
           draw: { kind: 'vertices', count: b.vertices, instances: input('meadow.' + b.id) },
           program: farSurface.farSurfaceShader('wgsl') + common + landFunctions + sunlight + grass(b),

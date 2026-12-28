@@ -35,7 +35,7 @@ fn transmitted(rel:vec3f)->vec3f {
 `
 // Shadow stages run the exact vertex entry used for the colour stage.
 // Opaque wood and grass write depth. A twig has to survive its cutout.
-export function cast(program: string, kind: 'trunks' | 'leafage' | 'blades' | 'tufts') {
+export function cast(program: string, kind: 'trunks' | 'leafage' | 'blades' | 'ears' | 'tufts') {
   const split = program.indexOf('@fragment')
   if (split < 0) throw new Error('A casting surface requires a fragment stage')
   const type = kind === 'trunks' || kind === 'leafage' ? 'WoodOut' : 'Cutting'
