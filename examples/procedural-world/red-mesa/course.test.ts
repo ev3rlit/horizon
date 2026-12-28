@@ -4,7 +4,7 @@ import test from 'node:test'
 import { createRecordingDevice } from '@everlight/rendering/device'
 import { fields, openCourse } from './drive'
 const source = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8')
-test('production driving controller publishes only confirmed frames, round trips all edits and restarts T', async () => {
+test('production driving controller publishes only confirmed frames, round trips all edits and restarts T', async (t) => {
   const dev = createRecordingDevice({ compute: false })
   const c = openCourse(
     dev,
@@ -96,6 +96,56 @@ test('production driving controller publishes only confirmed frames, round trips
     c.play(JSON.parse(JSON.stringify(record)))
     while (c.mode() === 'replay') c.tick(0.025)
     assert.deepEqual(c.drive().state(), before)
+    for (const key of ['left', 'right']) {
+      await t.test(
+        `manual ${key} steering and release keep the pickup moving at highway speed`,
+        async () => {
+          c.reset()
+          await c.draw(size, true)
+          c.manual()
+          c.held.add('up')
+          const run = (frames: number) => {
+            for (let i = 0; i < frames; i++) assert.ok(c.tick(1 / 30))
+            assert.equal(c.mode(), 'manual')
+            return c.drive().state()
+          }
+          const start = run(300)
+          assert.equal(start.vMps, 25)
+          c.held.add(key)
+          const turn = run(15)
+          assert.ok((key === 'left' ? -1 : 1) * (turn.yawRad - start.yawRad) > 0.1)
+          assert.ok(await c.draw(size))
+          c.held.delete(key)
+          const released = run(10)
+          assert.equal(released.command.steerRad, 0)
+          assert.ok(released.vMps > 20)
+          assert.ok(released.rearXZ[1] < turn.rearXZ[1])
+          assert.ok(await c.draw(size))
+        },
+      )
+    }
+    await t.test('a single reverse input clears a boulder after a held turn', async () => {
+      c.reset()
+      await c.draw(size, true)
+      c.manual()
+      c.held.add('up')
+      for (let i = 0; i < 450; i++) c.tick(1 / 30)
+      c.held.add('left')
+      for (let i = 0; i < 120 && c.mode() === 'manual'; i++) c.tick(1 / 30)
+      const stopped = c.drive().state()
+      assert.equal(c.mode(), 'park')
+      assert.ok(stopped.barrier.includes('boulder'))
+      assert.equal(c.held.size, 0)
+      c.reverse()
+      c.manual()
+      c.held.add('up')
+      for (let i = 0; i < 15; i++) assert.ok(c.tick(1 / 30))
+      const moving = c.drive().state()
+      assert.equal(moving.mode, 'drive')
+      assert.equal(moving.command.steerRad, 0)
+      assert.ok(moving.vMps < 0)
+      assert.ok(moving.rearXZ[1] > stopped.rearXZ[1])
+    })
   } finally {
     await c.dispose()
     const usage = c.usage()

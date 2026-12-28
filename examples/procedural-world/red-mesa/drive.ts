@@ -289,6 +289,9 @@ export function openCourse(
       mode = 'park'
       seconds = 0
       held.clear()
+      // Parked ticks cannot unwind the previous turn. Start the escape
+      // command straight so reversing does not sweep the nose into the rock.
+      if (state.mode === 'collision') steer = 0
     }
     return true
   }
