@@ -173,3 +173,5 @@ export function worldHost<S>(
     },
   }
 }
+
+export { worldAllocations, type WorldAllocations } from './host/budget.js'
