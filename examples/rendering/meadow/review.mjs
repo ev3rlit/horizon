@@ -75,6 +75,8 @@ for (const name of ['walk', 'forest', 'flight']) {
   template = template.replace(name + '.mp4', clip.info.file)
 }
 assert.equal(artifacts.length, 4)
+const cameras = artifacts[0].records.length
+assert.ok([8, 9].includes(cameras) && artifacts.every((a) => a.records.length === cameras))
 assert.equal(versions.size, 1, 'Mixed production bundles')
 const device = inputs.reports.find((r) => r.hardware.api === 'webgl2').hardware.renderer
 const hardwareLabel = /Metal Renderer: ([^,]+)/.exec(device)?.[1] ?? String(device)

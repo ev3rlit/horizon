@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
-import { startBrowser, renderPage, output } from './test-browser.mjs'
+import { startBrowser, renderPage, shotIds, output } from './test-browser.mjs'
 import { trail } from './trail.mjs'
 
 import { describe } from './statistics.mjs'
@@ -37,16 +37,9 @@ try {
         console.log(JSON.stringify(facts))
         await advance(quick ? 24 : 90)
         const runs = []
+        const tour = (await shotIds(page)).filter((id) => id !== 6).concat(6)
         if (soak) page.setDefaultTimeout(130000)
-        for (const id of canopy || forest
-          ? [3]
-          : soak
-            ? [6]
-            : stress
-              ? [1]
-              : quick
-                ? [1, 3, 6]
-                : [1, 2, 3, 4, 5, 7, 8, 6]) {
+        for (const id of canopy || forest ? [3] : soak ? [6] : stress ? [1] : quick ? [1, 3, 6] : tour) {
           const warmup = quick ? 16 : 48
           if (forest) await page.evaluate(trail, warmup)
           const duration = canopy

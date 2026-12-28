@@ -3,11 +3,14 @@
 import { strict as assert } from 'node:assert'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { createHash } from 'node:crypto'
 import { PNG } from 'pngjs'
-import { startBrowser, renderPage, output } from './test-browser.mjs'
+import { startBrowser, renderPage, shotIds, output } from './test-browser.mjs'
 
-const [left, right, api = 'webgpu', h = '2160'] = process.argv.slice(2)
+const [left, right, api = 'webgpu', h = '2160', selection] = process.argv.slice(2)
 assert.ok(left && right && left !== right, 'Pass two graphics production bundle directories')
+const requested = selection?.split(',').map(Number)
+if (requested) assert.equal(requested.length, new Set(requested).size)
 const browser = await startBrowser()
 function compare(a, b) {
   const lhs = PNG.sync.read(a),
@@ -49,7 +52,9 @@ try {
       hardware.push(desc.hardware)
       await page.addStyleTag({ content: '.hud,#stick{display:none!important}' })
       const rows = []
-      for (const id of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const ids = await shotIds(page)
+      for (const id of requested ?? ids) {
+        assert.ok(ids.includes(id), 'Camera ' + id + ' is unavailable on ' + desc.hardware.bundle)
         const initial = await page.evaluate(() => +document.body.dataset.frames)
         await page.keyboard.press(String(id))
         await page.waitForFunction(
@@ -62,35 +67,49 @@ try {
         await check()
         const { pose, candidates, triangles } = await page.evaluate(() => window.framesForTest.at(-1))
         const png = await page.screenshot()
-        rows.push({ id, pose, candidates, triangles, png })
+        const sha256 = createHash('sha256').update(png).digest('hex')
+        if (selection)
+          writeFileSync(
+            join(
+              output,
+              [api, h, build === left ? 'before' : 'after', id, layers ? 'mask' : 'color'].join('-') +
+                '.png',
+            ),
+            png,
+          )
+        rows.push({ id, pose, candidates, triangles, png, sha256 })
       }
       await page.close()
       shots.push(rows)
     }
     assert.notEqual(hardware[0].bundle, hardware[1].bundle)
-    const records = shots[0].map(({ id, pose, candidates, triangles, png }, i) => {
-      const other = shots[1][i]
-      assert.equal(id, other.id)
-      assert.deepEqual(pose, other.pose)
-      const delta = compare(png, other.png)
-      console.log(
-        layers ? 'class' : 'color',
-        id,
-        candidates,
-        '→',
-        other.candidates,
-        delta.changed,
-        delta.over3,
-        delta.mae,
-      )
-      return {
-        id,
-        pose,
-        candidates: [candidates, other.candidates],
-        triangles: [triangles, other.triangles],
-        ...delta,
-      }
-    })
+    // Different generations share their first eight cameras.
+    const records = shots[0]
+      .slice(0, shots[1].length)
+      .map(({ id, pose, candidates, triangles, png, sha256 }, i) => {
+        const other = shots[1][i]
+        assert.equal(id, other.id)
+        assert.deepEqual(pose, other.pose)
+        const delta = compare(png, other.png)
+        console.log(
+          layers ? 'class' : 'color',
+          id,
+          candidates,
+          '→',
+          other.candidates,
+          delta.changed,
+          delta.over3,
+          delta.mae,
+        )
+        return {
+          id,
+          pose,
+          candidates: [candidates, other.candidates],
+          triangles: [triangles, other.triangles],
+          sha256: [sha256, other.sha256],
+          ...delta,
+        }
+      })
     comparisons.push({ layers, hardware, records })
   }
   writeFileSync(

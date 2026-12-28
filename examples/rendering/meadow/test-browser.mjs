@@ -89,3 +89,11 @@ export async function renderPage(browser, api, height, extra = '', path = 'meado
   }
   return { page, hardware, startup, check, advance }
 }
+
+// Archived 03 bundles have eight cameras. 04 adds the close leaf view.
+// Read the actual HUD so a comparison cannot label a reset meadow as #9.
+export async function shotIds(page) {
+  const count = await page.locator('#shots button').count()
+  assert.ok(count === 8 || count === 9, 'Unexpected D21 camera count: ' + count)
+  return Array.from({ length: count }, (_, i) => i + 1)
+}

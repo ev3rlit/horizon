@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { inspect, layers, sum, tags } from './read-layers.mjs'
-import { renderPage, startBrowser, output } from './test-browser.mjs'
+import { renderPage, startBrowser, shotIds, output } from './test-browser.mjs'
 
 const [singleApi, singleHeight] = process.argv.slice(2)
 const reports = []
@@ -20,7 +20,7 @@ try {
       )
       await page.addStyleTag({ content: '.hud,#stick{display:none!important}' })
       const views = []
-      for (let id = 1; id <= 8; id++) {
+      for (const id of await shotIds(page)) {
         const before = await page.evaluate(() => +document.body.dataset.frames)
         await page.keyboard.press(String(id))
         await page.waitForFunction(
@@ -49,6 +49,7 @@ try {
           assert.ok(pixels.wood + pixels.trunks + pixels.leafage > 500)
         }
         if (id === 5) assert.ok(pixels.wood > 10000 && pixels.relief > 1000)
+        if (id === 9) assert.ok(pixels.shoots > sum(pixels) * 0.05, 'No close leaf mesh in view 9')
         views.push({ id, pixels, lower })
       }
       const all = tags.map((key) => [key, views.reduce((s, v) => s + v.pixels[key], 0)])

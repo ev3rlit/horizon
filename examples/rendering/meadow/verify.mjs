@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
-import { startBrowser, renderPage, output } from './test-browser.mjs'
+import { startBrowser, renderPage, shotIds, output } from './test-browser.mjs'
 
 function difference(a, b) {
   const first = PNG.sync.read(a),
@@ -67,11 +67,12 @@ try {
       await page.keyboard.press(String(k))
       return await settle(f)
     }
-    for (let id = 1; id <= 8; id++) {
+    for (const id of await shotIds(page)) {
       const s = await change(id)
       assert.equal(+s.view, id)
       assert.equal(+s.time, 1.875)
       assert.equal(s.size, hardware.size.join('x'))
+      if (id === 9) assert.ok(+s.visibleLeaves > 0)
       const shot = await page.screenshot({ path: join(output, key + '-' + id + '.jpg'), quality: 94 })
       assert.ok(shot.byteLength > 75000)
       report.shots.push({ id, eye: s.eye, instances: +s.instances, crowns: +s.crowns })

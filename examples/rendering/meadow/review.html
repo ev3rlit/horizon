@@ -614,7 +614,17 @@
       'use strict'
       const $ = (id) => document.getElementById(id)
       const { artifacts, layers, hardwareLabel, hasReference } = JSON.parse($('data').textContent)
-      const names = ['초원', '풀잎', '숲길', '구릉', '상공', '비행', '야생초', '숲 경계']
+      const names = [
+        '초원',
+        '풀잎',
+        '숲길',
+        '구릉',
+        '상공',
+        '비행',
+        '야생초',
+        '숲 경계',
+        '나뭇잎',
+      ].slice(0, artifacts[0].records.length)
       const labels = {
         detail: '근접 잎',
         blades: '풀잎',

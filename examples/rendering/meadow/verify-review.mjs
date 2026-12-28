@@ -14,6 +14,8 @@ try {
   page.on('pageerror', (e) => faults.push(e.message))
   page.on('requestfailed', (r) => faults.push(r.url()))
   await page.goto(pathToFileURL(join(output, 'review.html')).href)
+  const cameras = await page.locator('#views button').count()
+  assert.ok(cameras === 8 || cameras === 9)
   const waitForPhotos = () =>
     page.evaluate(async () => {
       await Promise.all(Array.from(document.images).map((im) => im.decode()))
@@ -128,7 +130,7 @@ try {
         if (api === 'webgpu' && h === '2160' && !i)
           await page.screenshot({ path: join(output, 'report-peak.png'), fullPage: true })
       }
-      for (let k = 0; k < 8; k++) {
+      for (let k = 0; k < cameras; k++) {
         await page.locator('#views button').nth(k).click()
         assert.ok(await waitForPhotos())
         assert.equal(await page.locator('#photo').evaluate((img) => img.naturalHeight), +h)
@@ -168,7 +170,9 @@ try {
   await page.screenshot({ path: join(output, 'report-mobile.png') })
   assert.deepEqual(faults, [])
   console.log(
-    'Checked 32 image pairs, launch URLs, surface categories, 8 peak positions and narrow layouts.',
+    'Checked ' +
+      4 * cameras +
+      ' image pairs, launch URLs, surface categories, 8 peak positions and narrow layouts.',
   )
 } finally {
   await browser.close()

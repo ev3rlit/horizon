@@ -1,4 +1,4 @@
-// Losslessly retain 32 native raster masks without committing 32 full PNGs.
+// Losslessly retain all native raster masks without committing full PNGs.
 // Per view, row major, one byte per pixel. The low nibble is WebGPU, the
 // high nibble is WebGL2, indexed in the key order of coverage.json.
 import assert from 'node:assert/strict'
@@ -8,7 +8,14 @@ import { join } from 'node:path'
 import { PNG } from 'pngjs'
 
 const dir = process.argv[2] ?? 'artifacts/wilderness'
-const { layers } = JSON.parse(readFileSync(join(dir, 'coverage.json')))
+const { layers, reports } = JSON.parse(readFileSync(join(dir, 'coverage.json')))
+const countViews = reports[0].views.length
+assert.ok([8, 9].includes(countViews) && reports.length === 4)
+for (const { views } of reports)
+  assert.deepEqual(
+    views.map((v) => v.id),
+    Array.from({ length: countViews }, (_, i) => i + 1),
+  )
 const colors = Object.values(layers)
 assert.ok(colors.length <= 16)
 const lookup = new Map(colors.map((rgb, id) => [rgb, id]))
@@ -16,9 +23,9 @@ const lookup = new Map(colors.map((rgb, id) => [rgb, id]))
 for (const h of [1080, 2160]) {
   const w = (h * 16) / 9,
     count = w * h
-  const masks = Buffer.alloc(8 * count)
+  const masks = Buffer.alloc(countViews * count)
   let changed = 0
-  for (let view = 1; view <= 8; view++) {
+  for (let view = 1; view <= countViews; view++) {
     const base = (view - 1) * count
     for (const [api, shift] of [
       ['webgpu', 0],
