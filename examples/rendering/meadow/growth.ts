@@ -1,5 +1,4 @@
 import { flower } from './forbs'
-import { stride, radius } from './horizon'
 import { wgsl } from '@everlight/rendering'
 import type { Band } from './planting'
 
@@ -24,47 +23,6 @@ fn fragment(in:Cutting)->Out {
   return Out(vec4f(aerial(color,in.rel),1.));
 }
 `
-export const grove =
-  sprite +
-  wgsl`
-@vertex
-fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) instance:u32)->Cutting {
-  let record=woodCells[instance/${stride}u].span;
-  let id=instance%${stride}u;
-  if(id>=u32(record.y)){return absent();}
-  let specimen=stems[u32(record.x)+id].placement;
-  let p=specimen.xy+record.zw;
-  let local=p-u.eye.xz;
-  let data=field(p);
-  let r=vec3f(local.x,data.x-u.eye.y,local.y);
-  let distance=length(r);
-  let h=specimen.z;
-  if(distance>${radius}.){return absent();}
-  let limit=min(46.,12.+2.24*h);
-  let blend=1.-smoothstep(limit*.64,limit,distance)+smoothstep(1600.,${radius}.,distance);
-  if(blend>=1.){return absent();}
-  let s=fract(specimen.w);
-  let along=u.facing.xy;
-  let e=f32(index%2u);
-  let f=f32(index/2u);
-  let top=smoothstep(.49,.91,-r.y/max(1.,distance));
-  let swing=breeze(p)*.008*h;
-  let width=h*(.84+.38*fract(s*31.));
-  let offset=along*width*(e-.5)+vec2f(swing*f*f,.0);
-  let plane=vec2f(-along.y,along.x)*(f-.5)*h*top;
-  let rel=r+vec3f(offset.x+plane.x,h*(f*(1.-top)+.61*top-.04),offset.y+plane.y);
-  let uv=cell(floor(specimen.w)+select(0.,8.,top>s),vec2f(e,1.-f));
-  let light=(.76+.32*fract(s*53.))*(.73+.27*data.y);
-  let shade=vec3f(.73,.71,.68)+vec3f(.43,.43,.45)*(.34+.66*f);
-  let color=mix(vec3f(.88,.97,.92),vec3f(1.14,.986,.83),s)*light*shade;
-  return Cutting(clip(rel),uv,vec4f(color,.34+blend*1.1),r);
-}
-` +
-  cutout.replace(
-    'if(rgba.w<in.coloring.w)',
-    'if(rgba.w<.34||(in.coloring.w-.34)/1.1>=threshold(in.position.xy))',
-  )
-
 function roots(b: Band) {
   return wgsl`
 @vertex

@@ -1,5 +1,5 @@
-/** Four broadleaf crowns, then four pines, in square cells read from the top left.
- * The offline bake in bake-woodland.mjs projects its roots at (0.5, 0.99).
+/** Four broadleaf rows, then four conifers. Each contains eight azimuths and a top view.
+ * The 9x9 atlas keeps one padding row. Its side projections have roots at (0.5, 0.99).
  */
 export async function textureCanvas(url: URL): Promise<HTMLCanvasElement> {
   const image = new Image()

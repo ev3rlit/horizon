@@ -9,8 +9,8 @@ import { flight } from './flight'
 import { bands, extended, meadow, readReach } from './planting'
 import { selectCells, visible, capacity, patchSet } from './patches'
 import { directory, horizon, horizonCapacity, stride } from './horizon'
-import { structureSize, treeIndex } from './canopy'
-import { grassland, world } from './scene'
+import { recordCount, shoots, structureSize, treeIndex } from './canopy'
+import { grassland, world, atlasSizes } from './scene'
 
 const land = survey(meadow.seed)
 
@@ -234,3 +234,21 @@ for (const compute of [true, false])
       },
     )
   }
+
+test('each tree has matching geometry, eight sun directions and eight crown views plus its roof', () => {
+  const png = readFileSync(new URL('./woodland.png', import.meta.url))
+  assert.equal(png.readUInt32BE(16), atlasSizes.trees)
+  assert.equal(png.readUInt32BE(20), atlasSizes.trees)
+  assert.equal(atlasSizes.trees, 9 * 384)
+  const binary = readFileSync(new URL('./skeleton.bin', import.meta.url))
+  for (let tree = 0; tree < 8; tree++) {
+    const levels = new Set<number>()
+    for (let k = 0; k < shoots; k++) {
+      const offset = ((tree * recordCount + 384 + k) * 8 + 7) * 4
+      const value = binary.readFloatLE(offset)
+      assert.ok(Number.isInteger(value) && value >= 0 && value < 2 ** 24)
+      levels.add(value)
+    }
+    assert.ok(levels.size > 30, 'a constant would flatten highlights on species ' + tree)
+  }
+})

@@ -17,7 +17,8 @@ import {
 import type { HostModule, RenderWorld } from '@everlight/rendering/host'
 import { extent as size, type Land } from './land'
 import { common, sky, develop, hills, landFunctions } from './air'
-import { grove, grass } from './growth'
+import { grass } from './growth'
+import { grove } from './crowns'
 import { structureSize, branchCount, foliageCount, timber, leaves } from './canopy'
 import { horizonCapacity } from './horizon'
 import { capacity } from './patches'
@@ -38,7 +39,7 @@ export const world: RenderWorld = {
 const levels = 7
 export const atlasSizes = {
   herbs: 2048,
-  trees: 3072,
+  trees: 3456,
   bark: 1024,
   barkNormal: 1024,
   twigs: 2048,

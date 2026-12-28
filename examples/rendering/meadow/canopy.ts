@@ -3,9 +3,11 @@ import { extent, wrap, type Land } from './land'
 import type { Pose } from './camera'
 import { wgsl } from '@everlight/rendering'
 
-export const structureSize = 8 * 896
+export const shoots = 1280
+export const recordCount = shoots + 384
+export const structureSize = 8 * recordCount
 export const branchCount = 64 * 12 * 6 + 320 * 5 * 6
-export const foliageCount = 512 * 6
+export const foliageCount = shoots * 6
 const tile = 32
 const sides = extent / tile
 const group = (x: number, z: number) => ((x + sides) & (sides - 1)) + ((z + sides) & (sides - 1)) * sides
@@ -175,7 +177,7 @@ export const timber =
   let trunk=index<4608u;
   let sides=select(5u,12u,trunk);
   let ring=select((index-4608u)/30u+64u,index/72u,trunk);
-  let segment=skeleton[species*896u+ring];
+  let segment=skeleton[species*${recordCount}u+ring];
   let line=segment.high.xyz-segment.low.xyz;
   let along=normalize(line+vec3f(0,.00001,0));
   let tangent=select(normalize(cross(along,vec3f(0,0,1))),vec3f(1,0,0),trunk);
@@ -208,30 +210,37 @@ export const leaves =
   structure +
   wgsl`
   let k=index/6u;
-  let part=skeleton[species*896u+k+384u];
+  let part=skeleton[species*${recordCount}u+k+384u];
   let g=fract(f32(k)*.618034+s);
   let a=g*6.2831853;
   let az=vec3f(cos(a),0.,sin(a));
   let tilt=fract(g*134.74)*2.32-1.16;
   let across=vec3f(-az.z*sin(tilt),cos(tilt),az.x*sin(tilt));
-  let span=select(.136,.113,species>=4u)*(.68+.61*fract(g*75.));
+  let span=select(.077,.071,species>=4u)*(.61+.79*fract(g*75.));
   let anchor=part.high.xyz;
-  let flutter=sin(u.eye.w*(1.72+g)+g*41.)*u.facing.z*.007;
+  let flutter=sin(u.eye.w*(1.72+g)+g*41.)*u.facing.z*.0025;
   let pos=anchor+span*((t.x-.5)*az+(t.y-.5)*across)+vec3f(flutter,flutter*.47,.0);
   let axis=cross(az,across);
   let cellId=floor(8.*fract(g*61.))+select(0.,8.,species>=4u);
   let uv=(vec2f(cellId%4.,floor(cellId*.25))+vec2f(t.x,1.-t.y)*.99+.005)*.25;
-  let side=clamp(.85-(anchor.x*sc.x-anchor.z*sc.y)*1.43,.48,1.35);
-  let rgb=woodTint*part.low.w*lightLevel*side*(.51+.66*anchor.y)*(.68+.54*fract(g*49.));
+  let offset=u32(floor(s*8.+.5))%8u;
+  let open=f32((u32(part.high.w)>>(offset*3u))&7u)/7.;
+  let side=clamp(.91-(anchor.x*sc.x-anchor.z*sc.y)*.9,.64,1.24);
+  let tint=mix(vec3f(.97,.97,.95),vec3f(1.19,1.,.87),s);
+  let direct=vec3f(.45,.49,.56)+vec3f(.82,.694,.47)*open*open;
+  let rgb=direct*tint*part.low.w*lightLevel*side*(.69+.39*anchor.y)*(.66+.62*fract(g*49.));
 ` +
   finish +
   wgsl`
 @fragment
 fn fragment(in:WoodOut)->Out {
-  let tex=textureSample(twigs,tiled,in.uv);
-  if(tex.a<.4||in.blend<threshold(in.position.xy)){discard;}
+  let step=fwidth(in.uv)*2048.;
+  let mip=clamp(log2(max(max(step.x,step.y),1.))-1.12,0.,3.);
+  let tex=textureSampleLevel(twigs,tiled,in.uv,mip);
+  let coverage=.29+.38*hash2(floor(in.uv*2048.));
+  if(tex.a<coverage||in.blend<threshold(in.position.xy)){discard;}
   let opening=lightGap(in.rel,.032);
-  let trans=.79+.58*opening+.28*abs(dot(in.normal,vec3f(-.83,.38,.24)));
+  let trans=.74+.36*opening+.19*abs(dot(in.normal,vec3f(-.83,.38,.24)));
   let reflected=tex.rgb*(in.light*trans/tex.a);
   let blue=vec3f(.018,.031,.052)*(1.-opening);
   let color=reflected/(1.+.29*max(0.,reflected.g-.45))+blue;

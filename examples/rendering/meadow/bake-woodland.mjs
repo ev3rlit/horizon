@@ -1,10 +1,54 @@
 // Run node examples/rendering/meadow/bake-woodland.mjs to rebuild the meadow's
 // transparent tree cards. The 3D crowns, wood, foliage and lighting are original.
-// Distances below are in arbitrary growth units, y up, view from positive z.
+// Distances below are in arbitrary growth units, y up. Side 0 looks down +z.
 import { writeFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 
 const size = 768
+const leafCount = 1280
+
+// A ground contact shadow cannot describe sunlight deep in a crown. Project
+// individual shoots onto the sun plane in eight azimuths and keep the openness
+// of each sprig, not a single brightness for the whole tree. 8 x 3 bits fit
+// exactly in the significand of the unused fourth component of its end point.
+function shelter(parts, buds, norm) {
+  const resolution = 256
+  const result = new Uint32Array(buds.length)
+  const sun = new Float32Array(resolution * resolution)
+  const scale = norm * resolution * 0.68
+  for (let n = 0; n < 8; n++) {
+    const phi = (n * Math.PI) / 4,
+      c = Math.cos(phi),
+      s = Math.sin(phi)
+    function project([x, y, z]) {
+      const a = c * x - s * z,
+        b = s * x + c * z
+      const i = Math.floor(resolution * 0.5 + (0.219512 * a + 0.97561 * b) * scale)
+      const j = Math.floor(
+        resolution * 0.5 + (0.34694 * a + 0.9346 * (y - 0.5 / norm) - 0.07806 * b) * scale,
+      )
+      return [i + j * resolution, (-a + 0.39 * y + 0.225 * b) * scale]
+    }
+    sun.fill(-1024)
+    for (const [start, end, r] of parts) {
+      const [i, d] = project(end)
+      const [j, e] = project(start)
+      sun[i] = Math.max(sun[i], d + r * scale)
+      sun[j] = Math.max(sun[j], e + r * scale)
+    }
+    for (const [k, [, point]] of buds.entries()) {
+      const [at, d] = project(point)
+      let direct = 0
+      for (let i = -3; i <= 3; i++)
+        for (let j = -3; j <= 3; j++) {
+          const diff = Math.max(0, sun[at + i * resolution + j] - d - 2)
+          direct += 1 / (1 + diff * 0.25)
+        }
+      result[k] |= Math.round(direct / 7) << (3 * n)
+    }
+  }
+  return result
+}
 const species = [
   // seed, radius of crown, height of lowest live bough, wood radius, leaf tint
   [711, 264, 186, 12, [145, 132, 67]],
@@ -122,7 +166,34 @@ function grow([seed, reach, base, radius], pine) {
 // Orthographic z and sun maps, both derived from the same varied branch skeleton.
 // Bake a second projection so that the crowns do not collapse during a flyover.
 const records = []
-const sheet = new PNG({ width: size * 4, height: size * 4 })
+// One row per species. Eight horizontal projections and one overhead view.
+// Bake with 2x2 supersampling to keep the small needles and twig silhouettes.
+const side = size / 2
+const sheet = new PNG({ width: side * 9, height: side * 9 })
+const layer = new Uint8Array(size * size * 4)
+function resolve(cell, sector) {
+  for (let y = 0; y < side; y++)
+    for (let x = 0; x < side; x++) {
+      const out = 4 * (sector * side + x + (cell * side + y) * sheet.width)
+      const at = 8 * (x + y * size)
+      let a = 0,
+        r = 0,
+        g = 0,
+        b = 0
+      for (const i of [at, at + 4, at + 4 * size, at + 4 * size + 4]) {
+        const alpha = layer[i + 3]
+        a += alpha
+        r += layer[i] * alpha
+        g += layer[i + 1] * alpha
+        b += layer[i + 2] * alpha
+      }
+      if (!a) continue
+      sheet.data[out] = Math.round(r / a)
+      sheet.data[out + 1] = Math.round(g / a)
+      sheet.data[out + 2] = Math.round(b / a)
+      sheet.data[out + 3] = Math.min(255, Math.round(a * 0.287))
+    }
+}
 function paint({ parts, trunk, branches, sprigs }, cell, tint) {
   let scale = 0
   for (const [p, q, w] of parts)
@@ -150,15 +221,25 @@ function paint({ parts, trunk, branches, sprigs }, cell, tint) {
     const [p, q, w, end] = part
     records.push(...pt(p), w * norm, ...pt(q), end * norm)
   }
-  for (let k = 0; k < 512; k++) {
-    const [p, q, v] = sprigs[Math.floor((k * sprigs.length) / 512)]
-    records.push(...pt(p), v, ...pt(q), norm)
-  }
+  const buds = Array.from({ length: leafCount }, (_, k) => {
+    const [p, q, v] = sprigs[Math.floor((k * sprigs.length) / leafCount)]
+    if (sprigs.length >= leafCount) return [p, q, v]
+    // Conifers have fewer sprays. Split the needles between the end and
+    // the base of each shoot without scattering disconnected duplicates.
+    const t = 0.36 + 0.75 * ((k * 0.61803398875) % 1)
+    return [p, q.map((a, i) => p[i] + (a - p[i]) * t), v]
+  })
+  const openings = shelter(parts, buds, norm)
+  for (const [k, [p, q, v]] of buds.entries()) records.push(...pt(p), v, ...pt(q), openings[k])
   const sun = new Float32Array(size * size).fill(-1e4)
   const front = new Float32Array(size * size).fill(-1e4)
+  let c = 1,
+    si = 0
   function project(p, view) {
-    const [x, y, z] = p.map((v) => v * scale)
-    if (view === 0) return [size * 0.5 + x, size - 7 - y, z]
+    const x = (p[0] * c - p[2] * si) * scale
+    const y = p[1] * scale,
+      z = (p[2] * c + p[0] * si) * scale
+    if (view === 0) return [size * 0.5 + x, size - 7 - y, -z]
     if (view === 1) return [size * 0.5 + x, size * 0.5 + z, y]
     return [
       size * 0.5 + (0.33 * x + 0.944 * z) * 0.8,
@@ -166,60 +247,65 @@ function paint({ parts, trunk, branches, sprigs }, cell, tint) {
       -0.835 * x + 0.466 * y + 0.292 * z,
     ]
   }
-  for (const view of [2, 0, 1]) {
-    front.fill(-1e4)
-    const ox = (cell % 4) * size,
-      oy = (Math.floor(cell / 4) + view * 2) * size
-    for (const [a, b, width, leaf, variation] of parts) {
-      const [x, y, z] = project(a, view),
-        [ex, ey, ez] = project(b, view)
-      const [u, v, s] = project(a, 2),
-        [eu, ev, es] = project(b, 2)
-      const dx = ex - x,
-        dy = ey - y,
-        l = 1 / Math.max(0.01, dx * dx + dy * dy)
-      const radius = width * scale
-      for (
-        let j = Math.max(0, Math.floor(Math.min(y, ey) - radius));
-        j <= Math.min(size - 1, Math.ceil(Math.max(y, ey) + radius));
-        j++
-      )
+  for (let sector = 0; sector <= 8; sector++) {
+    c = Math.cos((sector * Math.PI) / 4)
+    si = Math.sin((sector * Math.PI) / 4)
+    sun.fill(-1e4)
+    layer.fill(0)
+    for (const view of [2, sector === 8 ? 1 : 0]) {
+      front.fill(-1e4)
+      for (const [a, b, width, leaf, variation] of parts) {
+        const [x, y, z] = project(a, view),
+          [ex, ey, ez] = project(b, view)
+        const [u, v, s] = project(a, 2),
+          [eu, ev, es] = project(b, 2)
+        const dx = ex - x,
+          dy = ey - y,
+          l = 1 / Math.max(0.01, dx * dx + dy * dy)
+        const radius = width * scale
         for (
-          let i = Math.max(0, Math.floor(Math.min(x, ex) - radius));
-          i <= Math.min(size - 1, Math.ceil(Math.max(x, ex) + radius));
-          i++
-        ) {
-          const t = Math.max(0, Math.min(1, ((i - x) * dx + (j - y) * dy) * l))
-          const a = i - x - dx * t,
-            b = j - y - dy * t,
-            r = Math.sqrt(a * a + b * b)
-          if (r > radius + 0.33) continue
-          const idx = i + j * size,
-            depth = z + (ez - z) * t + Math.sqrt(Math.max(0, radius * radius - r * r))
-          if (view === 2) {
-            sun[idx] = Math.max(sun[idx], depth)
-            continue
+          let j = Math.max(0, Math.floor(Math.min(y, ey) - radius));
+          j <= Math.min(size - 1, Math.ceil(Math.max(y, ey) + radius));
+          j++
+        )
+          for (
+            let i = Math.max(0, Math.floor(Math.min(x, ex) - radius));
+            i <= Math.min(size - 1, Math.ceil(Math.max(x, ex) + radius));
+            i++
+          ) {
+            const t = Math.max(0, Math.min(1, ((i - x) * dx + (j - y) * dy) * l))
+            const a = i - x - dx * t,
+              b = j - y - dy * t,
+              r = Math.sqrt(a * a + b * b)
+            if (r > radius + 0.33) continue
+            const idx = i + j * size,
+              depth = z + (ez - z) * t + Math.sqrt(Math.max(0, radius * radius - r * r))
+            if (view === 2) {
+              sun[idx] = Math.max(sun[idx], depth)
+              continue
+            }
+            if (front[idx] >= depth) continue
+            front[idx] = depth
+            const offset = Math.round(u + (eu - u) * t) + Math.round(v + (ev - v) * t) * size
+            const gap = sun[offset] - s - (es - s) * t - width * 1.38
+            const dot = Math.max(0, 0.48 - (a * 0.84 + b * 0.47) / (radius + 0.001))
+            const light = (gap < 3 ? 1 : gap < 14 ? 0.57 : gap < 55 ? 0.21 : 0) * (0.32 + dot * 0.69)
+            const ao =
+              0.75 + 0.25 * Math.min(1, Math.max(0, (view === 0 ? 1 - j / size : depth / size) * 1.35))
+            const color = leaf ? tint : [92, 68, 46]
+            const at = 4 * idx
+            for (let c = 0; c < 3; c++)
+              layer[at + c] = Math.min(
+                255,
+                Math.round(
+                  color[c] * variation * (0.32 * ao + light * [0.85, 0.76, 0.6][c]) + [5, 8, 10][c],
+                ),
+              )
+            layer[at + 3] = Math.round(255 * Math.min(1, Math.max(0.15, radius + 0.55 - r)))
           }
-          if (front[idx] >= depth) continue
-          front[idx] = depth
-          const offset = Math.round(u + (eu - u) * t) + Math.round(v + (ev - v) * t) * size
-          const gap = sun[offset] - s - (es - s) * t - width * 1.38
-          const dot = Math.max(0, 0.48 - (a * 0.84 + b * 0.47) / (radius + 0.001))
-          const light = (gap < 3 ? 1 : gap < 14 ? 0.57 : gap < 55 ? 0.21 : 0) * (0.32 + dot * 0.69)
-          const ao =
-            0.75 + 0.25 * Math.min(1, Math.max(0, (view === 0 ? 1 - j / size : depth / size) * 1.35))
-          const color = leaf ? tint : [92, 68, 46]
-          const at = 4 * ((j + oy) * sheet.width + i + ox)
-          for (let c = 0; c < 3; c++)
-            sheet.data[at + c] = Math.min(
-              255,
-              Math.round(
-                color[c] * variation * (0.32 * ao + light * [0.85, 0.76, 0.6][c]) + [5, 8, 10][c],
-              ),
-            )
-          sheet.data[at + 3] = Math.round(255 * Math.min(1, Math.max(0.15, radius + 0.55 - r)))
-        }
+      }
     }
+    resolve(cell, sector)
   }
 }
 for (const [cell, preset] of species.entries()) {
