@@ -66,3 +66,15 @@ node --import tsx "$W/hotspots.mts" "$X/initial.cpuprofile"
 ```
 
 [최초 표본 분포](data/sampling-v5.json)에서 전체 16,356개 중 12,523개(76.6%)의 호출 스택에 `sheetMesh`가 있었다. 직접 실행 지점이 `project-functions.ts`의 익명 함수인 표본은 9,723개(59.4%)였다. 전자는 내부 수식 실행을 포함하므로 두 수치를 더하지 않는다. [집계기](hotspots.mts)는 같은 스택에서 같은 파일명·함수명이 여러 번 나타나도 포함 건수를 한 번만 센다. 경로와 사용자 식별자가 담길 수 있는 원본 프로필은 로컬에 남긴다.
+
+## 미리보기와 상세의 중간 형상
+
+[고정 길이 대조](drag-shapes.mts)는 성능 측정 밖에서 수행한다. [기존 엔진의 지문](data/drag-shapes.json)은 1,580~2,080 mm의 10 mm 간격 51개 길이마다 미리보기와 상세를 담는다. 기존 [바이트 판정기](../receipt.mts)로 배치 순서·선택 키·제어 관계와 메시의 속성 및 형식을 비교한다. 양 끝의 화면만 같아도 중간 형상이 다르면 실패한다.
+
+```sh
+node --import tsx "$W/drag-shapes.mts" "$X/build/v4" > "$X/drag-shapes.json"
+cmp "$W/data/drag-shapes.json" "$X/drag-shapes.json"
+node --import tsx "$W/drag-shapes.mts" "$X/build/b3" "$X/drag-shapes.json"
+```
+
+마지막 명령의 첫 인자는 같은 방법으로 빌드한 후보 폴더다. 한 문서에서 입력을 병합하지 않고 3회 왕복해 미리보기 300개와 놓기 6개를 대조한다. 이어 중간 길이 49개에서도 상세 형상을 대조한다. `27c715d4`에서 355건이 일치했다. 브라우저가 실제로 표시한 프레임 수는 원시 이벤트 기록에서 따로 센다.
