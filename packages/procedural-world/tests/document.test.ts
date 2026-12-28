@@ -238,3 +238,37 @@ test('charge shared resources once and avoid partial CPU allocation on device fa
   error(budget.reserve({}, Number.MAX_VALUE, 0), 'pw.budget')
   assert.deepEqual(budget.usage(), { cpuBytes: 0, deviceBytes: 0 })
 })
+
+test('no cache crosses a generation, forged product set, or producer implementation', async () => {
+  const doc = open()
+  const plan = value(compileProceduralWorld(doc.source))
+  const req = { scope: doc.scope, basePublication: 1, request: 2, kind: 'detail' as const }
+  const { products: previous } = value(doc.active())
+  const reused = value(await plan.evaluate({ ...req, previous }))
+  assert.deepEqual(reused.rebuilt, [])
+  error(await plan.evaluate({ ...req, previous: { ...previous } }), 'pw.stale')
+  error(
+    await plan.evaluate({ ...req, previous, scope: { ...doc.scope, generation: 100000 } }),
+    'pw.stale',
+  )
+  error(await plan.evaluate({ ...req, previous }, { produce: () => 1 }), 'pw.stale')
+  doc.dispose()
+})
+test('a root containing the package name is not a delivery, and a frame cannot go backwards', () => {
+  const x = JSON.parse(worldText)
+  x.id = 'procedural-world-package'
+  const doc = value(openRecipe(JSON.stringify(x), modelText))
+  const frame: FrameKey = {
+    scope: doc.scope,
+    seq: 1,
+    publication: 1,
+    view: 'drive',
+    device: 1,
+    tick: 7,
+    quality: 'detail',
+  }
+  value(doc.confirm(frame))
+  error(doc.confirm({ ...frame, seq: 2, tick: 6 }), 'pw.stale')
+  error(doc.confirm({ ...frame, seq: NaN }), 'pw.stale')
+  doc.dispose()
+})

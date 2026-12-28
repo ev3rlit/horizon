@@ -142,7 +142,82 @@ export function link(recipe: Recipe, policy: Limits) {
   const get = (op: string) => nodes.find((n) => n.op === op)!.args
   const tiles = get('tiles@1'),
     terrain = get('relief@1')
-  budget(policy, 'baseSamples', terrain.spanM / tiles.baseStepM + 1, ['nodes'], 'compile')
+  // The first profile has a single ground stack. A second producer read only by
+  // one downstream node cannot be silently replaced with the first producer by op.
+  const producers = new Set<string>()
+  for (const [i, node] of nodes.entries()) {
+    if (producers.has(node.op))
+      reject('reference', ['nodes', i, 'op'], { reason: 'ambiguous producer', op: node.op }, 'compile')
+    producers.add(node.op)
+  }
+  const location = (op: string, key: string) => [
+    'nodes',
+    nodes.findIndex((n) => n.op === op),
+    'args',
+    key,
+  ]
+  // Grade, window and streaming all use this profile. Reject unsupported scales
+  // before accepting an input that would schedule a different footprint.
+  if (tiles.baseStepM !== 4 || tiles.sizeM !== 128 || tiles.detailStepM !== 0.125)
+    reject('schema', location('tiles@1', 'baseStepM'), { reason: 'world@1 grid' }, 'compile')
+  budget(
+    policy,
+    'baseSamples',
+    terrain.spanM / tiles.baseStepM + 1,
+    location('relief@1', 'spanM'),
+    'compile',
+  )
+  if (terrain.spanM < 2 * tiles.sizeM || !Number.isInteger(terrain.spanM / tiles.sizeM))
+    reject('schema', location('relief@1', 'spanM'), { reason: 'tile alignment' }, 'compile')
+  const road = get('align@1'),
+    yard = get('parcel@1'),
+    grade = get('grade@1')
+  const inside = (x: number, z: number) =>
+    [x, z].every((p, i) => Math.abs(p - terrain.centerXZ[i]) <= terrain.spanM / 2)
+  if (
+    terrain.centerXZ.some(
+      (p: number) => !Number.isSafeInteger(Math.trunc((Math.abs(p) + terrain.spanM) * 10000)),
+    )
+  )
+    reject('space', location('relief@1', 'centerXZ'), { reason: 'coordinate precision' }, 'compile')
+  for (const [i, a] of road.anchors.entries()) {
+    if (!inside(a.xyz[0], a.xyz[2]) || Math.abs(a.offsetM ?? 0) > terrain.spanM)
+      reject('space', [...location('align@1', 'anchors'), i], { reason: 'outside basin' }, 'compile')
+  }
+  if (
+    !inside(road.access.to[0], road.access.to[2]) ||
+    !inside(yard.minXZ[0], yard.minXZ[1]) ||
+    !inside(yard.maxXZ[0], yard.maxXZ[1])
+  )
+    reject('space', location('parcel@1', 'minXZ'), { reason: 'outside basin' }, 'compile')
+  const reach = Math.max(road.laneM, road.access.widthM / 2) + road.shoulderM + grade.tieLimitM
+  if (reach > tiles.sizeM)
+    reject(
+      'budget',
+      location('grade@1', 'tieLimitM'),
+      { reason: 'footprint exceeds tile margin' },
+      'compile',
+    )
+  const radius = (tiles.cells / 2 - tiles.edgeCells) * tiles.detailStepM
+  if (tiles.cells % 2 !== 0 || tiles.protectedM + (Math.SQRT2 * tiles.detailStepM) / 2 > radius)
+    reject('schema', location('tiles@1', 'protectedM'), { reason: 'unaligned detail window' }, 'compile')
+  const span = terrain.spanM / get('erode@1').cells.at(-1)
+  const outlet = terrain.outletXZ.map((v: number, i: number) => v - terrain.centerXZ[i])
+  if (
+    !outlet.every(
+      (v: number) =>
+        Math.abs(v) <= terrain.spanM / 2 && Number.isInteger((v + terrain.spanM / 2) / span),
+    ) ||
+    !outlet.some((v: number) => Math.abs(v) === terrain.spanM / 2)
+  )
+    reject(
+      'drainage',
+      location('relief@1', 'outletXZ'),
+      { reason: 'expected outer grid sample' },
+      'compile',
+    )
+  if (emit.args.spawn.sM > policy.sections || Math.abs(emit.args.spawn.tM) > road.laneM + road.shoulderM)
+    reject('contact', location('drive@1', 'spawn'), { reason: 'outside road profile' }, 'compile')
   const edge = emit.args.spawn.edge
   const anchors = get('align@1').anchors as { id: string }[]
   if (!anchors.some((a, i) => a.id === edge[0] && anchors[i + 1]?.id === edge[1]))

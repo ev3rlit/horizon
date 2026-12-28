@@ -1,5 +1,6 @@
 import { attempt, asIssue, err, type Result, type SourcePath } from 'everlight-engine/result'
 import type { Scope } from 'everlight-engine/execution'
+import { declarationReader } from 'everlight-engine/authoring'
 import { limits, canonical, deepFreeze, reject, take, size, budget } from './schema.js'
 import { packWorldRecipe, pathOf, readWorldRecipe, reparse, textOf, type WorldSource } from './source.js'
 import {
@@ -309,10 +310,13 @@ function open(plan: ProceduralPlan, ports: AuthorPorts) {
         check()
         if (
           !match(scope, seen.scope) ||
+          ![seen.seq, seen.tick, seen.device].every((v) => Number.isSafeInteger(v) && v >= 0) ||
+          !seen.view ||
           seen.publication !== publication ||
           seen.quality !== 'detail' ||
           (frame &&
-            (seen.device < frame.device || (seen.device === frame.device && seen.seq <= frame.seq)))
+            (seen.device < frame.device ||
+              (seen.device === frame.device && (seen.seq <= frame.seq || seen.tick < frame.tick))))
         )
           stale()
         frame = deepFreeze(structuredClone(seen))
@@ -378,9 +382,16 @@ export function openRecipe(
     () => {
       budget(limits, 'packageBytes', size(worldText))
       const entry = 'red-mesa.world.json'
+      const packaged = declarationReader(
+        (value) =>
+          typeof value === 'object' &&
+          value !== null &&
+          'kind' in value &&
+          value.kind === 'procedural-world-package',
+      ).json(worldText)
       const source = take(
         readWorldRecipe(
-          worldText.includes('procedural-world-package')
+          packaged
             ? { packageText: worldText }
             : {
                 entry,

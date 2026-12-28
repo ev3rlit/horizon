@@ -114,3 +114,26 @@ test('accepts exact static budgets and rejects the first overrun before generati
   }
   assert.equal(source.delivery.files[0].text, original)
 })
+
+test('reject an impossible grading footprint, invalid grid and off-domain controls before sampling', () => {
+  for (const [i, field, data, code] of [
+    [7, 'baseStepM', 1e50, 'schema'],
+    [7, 'cells', 239, 'schema'],
+    [0, 'outletXZ', [160, -4095], 'drainage'],
+    [4, 'tieLimitM', Number.MAX_VALUE, 'budget'],
+    [2, 'laneM', Number.MAX_VALUE, 'budget'],
+    [3, 'minXZ', [-1e30, 224], 'space'],
+    [0, 'centerXZ', [Number.MAX_VALUE, 0], 'space'],
+    [10, 'spawn', { edge: ['start', 'crest'], sM: 250, tM: 2000 }, 'contact'],
+  ] as const)
+    error(readWorldRecipe(recipe((r) => (r.nodes[i].args[field] = data))), 'pw.' + code)
+})
+test('model digest integrity and the model vocabulary are separate checks', () => {
+  const tampered = JSON.parse(model.text)
+  tampered.version = 999
+  const text = JSON.stringify(tampered)
+  const set = recipe((r) => (r.assets.truck.digest = projectDigest(text)))
+  const bad = error(readWorldRecipe({ ...set, files: [{ ...model, text }, set.files[1]] }), 'pw.schema')
+  assert.equal(bad.context.file, model.path)
+  assert.ok(bad.cause)
+})

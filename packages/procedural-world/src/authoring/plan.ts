@@ -99,6 +99,7 @@ function schedule(source: WorldSource) {
   )
 }
 const schedules = new WeakMap<WorldSource, ExecutionPlan>()
+const provenance = new WeakMap<ProductSet, { scope: Scope; produce: BuildPorts['produce'] }>()
 /** Compile typed data dependencies into an isolated author-clock Execution plan. */
 export function compileProceduralWorld(source: WorldSource): Result<ProceduralPlan> {
   return attempt(
@@ -124,7 +125,24 @@ export function evaluateNow(
   ports: BuildPorts = {},
   parent?: WorldSource,
 ): Candidate {
-  const { scope, kind, basePublication, previous } = request
+  const { kind, basePublication, previous } = request
+  const scope = Object.freeze({ ...request.scope })
+  if (
+    (kind !== 'preview' && kind !== 'detail') ||
+    !Number.isSafeInteger(basePublication) ||
+    basePublication < 0
+  )
+    reject('schema', ['request'])
+  if (previous) {
+    const cache = provenance.get(previous)
+    if (
+      !cache ||
+      cache.scope.id !== scope.id ||
+      cache.scope.generation !== scope.generation ||
+      cache.produce !== ports.produce
+    )
+      reject('stale', ['previous'], {}, 'runtime')
+  }
   const { recipe } = source
   const nodes = new Map(recipe.nodes.map((n) => [n.id, n]))
   // Edits address args only. Share the compiled graph, never its open session.
@@ -219,6 +237,7 @@ export function evaluateNow(
       Object.keys(keys).length !== nodes.size
     )
       reject('incomplete', [], {}, 'runtime')
+    provenance.set(products, { scope, produce: ports.produce })
     return Object.freeze({
       scope,
       kind,
