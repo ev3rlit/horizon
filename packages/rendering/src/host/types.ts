@@ -5,8 +5,12 @@ import type { CycleDecision, FrameRequest, StepRead } from '../compile/types'
 
 export type { InputValue } from '../ir/types'
 
+export type DisplayIdentity = Readonly<{ sequence: number; view: string; lease: number }>
+
 /** What a host operation may see and do. Writes are limited to declared resources. */
 export interface HostContext {
+  /** Bound before any input is resolved, absent during probes and ordinary frames. */
+  readonly display?: DisplayIdentity
   readonly device: Device
   readonly plan: Plan
   readonly world: RenderWorld

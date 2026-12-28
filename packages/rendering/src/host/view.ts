@@ -37,7 +37,14 @@ import {
   type SharedStates,
 } from './shared'
 import { storageBytes, type Storage, type StoragePool } from './storage'
-import type { FrameInput, HostModule, RenderView, ViewOptions, ViewReport } from './types'
+import type {
+  DisplayIdentity,
+  FrameInput,
+  HostModule,
+  RenderView,
+  ViewOptions,
+  ViewReport,
+} from './types'
 import type { Uploads } from './uploads'
 import { captureShadow, type ShadowSnapshot } from './shadow-snapshot'
 import type { Candidate, Retention, Ticket } from './deformation-retention'
@@ -76,7 +83,7 @@ export type ViewHost = Readonly<{
 }>
 export type View = RenderView &
   Readonly<{
-    stage(input: FrameInput): StagedView
+    stage(input: FrameInput, display?: DisplayIdentity): StagedView
     /** Compiles the first plan. */
     build(): Promise<void>
     /** Compiles everything again for a new device. When that fails, `render` says why. */
@@ -411,7 +418,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     const make = (wanted: Document) =>
       preparePlan(wanted, core.device, core.pipelines, host.modules, progress, host.execution)
     if (show === null) return make(document)
-    const plan = compilePlan(document, core.device.capabilities)
+    const plan = compilePlan(document, core.device.capabilities, host.execution)
     const view = findDebugView(plan.views, show)
     // The planner offers only views of textures.
     const resource = factsOf(plan).declared.get(view.resource) as Texture
@@ -447,6 +454,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     now: Pick<
       ContextSource,
       | 'world'
+      | 'display'
       | 'probe'
       | 'states'
       | 'time'
@@ -665,7 +673,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     }
   }
 
-  function prepareFrame(at: Instance, input: FrameInput, capture = false) {
+  function prepareFrame(at: Instance, input: FrameInput, capture = false, display?: DisplayIdentity) {
     const began = performance.now()
     const { core, ready, facts, keys } = at
     const { device, pool, uploads } = core
@@ -699,6 +707,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     let notifications: (() => void)[] = []
     const shadow: ShadowFrame | undefined = world.deformations || frozen ? {} : undefined
     const context = contextFor(ready, settings, core, {
+      display,
       shadow,
       capture,
       afterSubmit: (notify) => notifications.push(notify),
@@ -1226,7 +1235,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     },
     update,
     render,
-    stage(input) {
+    stage(input, display) {
       const at = current()
       if (host.ready() !== at.core) throw fault('deviceLost', ['views', id], 'The device is not ready.')
       if (failure !== null) {
@@ -1234,7 +1243,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         failure = null
         throw error
       }
-      return prepareFrame(at, input, true).stage()
+      return prepareFrame(at, input, true, display).stage()
     },
     capture,
     async show(wanted) {

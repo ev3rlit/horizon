@@ -16,6 +16,7 @@ export {
 } from './inspect'
 export { environmentDefaults, sceneHost } from './scene'
 export type {
+  DisplayIdentity,
   FrameInput,
   HostContext,
   HostModule,
