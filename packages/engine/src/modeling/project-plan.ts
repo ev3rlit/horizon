@@ -63,15 +63,12 @@ function reference(source: ProjectSource, name: string) {
 }
 function reads(value: unknown, views: Dict = {}, seen = new Set<string>()): string[] {
   if (!value || typeof value !== 'object') return []
-  const read = (value as Dict).read
-  if (typeof read === 'string') {
-    const [name, key] = read.split('.')
-    if (name === 'input') return [key]
-    if (Object.hasOwn(views, name) && !seen.has(name)) {
-      seen.add(name)
-      return reads(views[name], views, seen)
-    }
+  const { read, view } = value as Dict
+  if (typeof view === 'string' && Object.hasOwn(views, view) && !seen.has(view)) {
+    seen.add(view)
+    return reads(views[view], views, seen)
   }
+  if (typeof read === 'string' && read.startsWith('input.')) return [read.split('.')[1]]
   return Object.values(value).flatMap((x) => reads(x, views, seen))
 }
 function link(source: ProjectSource): ProjectPlan {
@@ -174,22 +171,31 @@ function link(source: ProjectSource): ProjectPlan {
     const evaluate = linkOperation(graph, def.inputs, limits)
     exact(Object.keys(item.with), Object.keys(def.inputs), ['let', id, 'with'])
     const parameters = Object.entries(item.with as Dict).map(([key, e]) => {
-      if (!controls[e.input] || controls[e.input].type !== def.inputs[key])
-        reject('unit', ['let', id, key])
-      return [key, e.input] as const
+      const path = ['let', id, 'with', key]
+      const formula = linkFormula(source, e, path)
+      if (!formula.accepts(def.inputs[key])) reject(formula.unit ? 'unit' : 'type', path)
+      return [key, formula] as const
     })
-    const control = new Map(parameters)
+    const bindings = new Map(parameters)
     for (const [k, v] of Object.entries(graph.value.fields))
-      dimensions.set(k, unique(reads(v, graph.views).map((n) => control.get(n) ?? n)))
+      dimensions.set(k, unique(reads(v, graph.views).flatMap((n) => bindings.get(n)?.inputs ?? [])))
     layout = (values, reserve) => ({
       ...values,
       ...(evaluate(
-        Object.fromEntries(parameters.map(([k, name]) => [k, values[name]])),
+        Object.fromEntries(parameters.map(([k, f]) => [k, f.read(values)])),
         reserve,
       ) as Dict),
     })
   }
-  const ownValues = (d: Dict) => Object.fromEntries(keys.map((k) => [k, d[k]]))
+  // A layout may expose a field with the same spelling as a control. Keep the two
+  // lexical sources distinct in both the formula bindings and the cache signature.
+  const argumentsByLayout = new WeakMap<Dict, Values>()
+  const ownValues = (d: Dict) => argumentsByLayout.get(d)!
+  const raw = (name: string) => '@' + name
+  function usesLayout(x: unknown): boolean {
+    if (!dimensionsKey || !x || typeof x !== 'object') return false
+    return (x as Dict).get?.[0] === dimensionsKey || Object.values(x).some(usesLayout)
+  }
   // Placement and recipe arguments remain data until their source dependencies are known.
   function argument(x: any, path: SourcePath, deps: Set<string>, unit?: string): Input {
     if (x === null || typeof x !== 'object') return () => x
@@ -203,7 +209,7 @@ function link(source: ProjectSource): ProjectPlan {
       deps.add(key)
       return (d) => d[key]
     }
-    if (dimensionsKey && x.op && JSON.stringify(x).includes('"get"')) {
+    if (x.op && usesLayout(x)) {
       const args: Input[] = x.args.map((v: any, i: number) => argument(v, [...path, 'args', i], deps))
       const schema = Object.fromEntries(args.map((_, i) => ['arg' + i, z.number()]))
       const refs = Object.values(inputs(schema))
@@ -229,7 +235,7 @@ function link(source: ProjectSource): ProjectPlan {
     ) {
       const f = linkFormula(source, x, path)
       if (unit && f.unit && unit !== f.unit) reject('unit', path)
-      f.inputs.forEach((k) => deps.add(k))
+      f.inputs.forEach((k) => deps.add(raw(k)))
       return (d) => f.read(ownValues(d))
     }
     const fields = Object.entries(x.fields ?? x).map(
@@ -237,52 +243,104 @@ function link(source: ProjectSource): ProjectPlan {
     )
     return (d) => Object.fromEntries(fields.map(([k, f]) => [k, f(d)]))
   }
-  const drivers = (deps: Set<string>) => unique([...deps].flatMap((k) => dimensions.get(k) ?? [k]))
+  const drivers = (deps: Set<string>) =>
+    unique([...deps].flatMap((k) => (k.startsWith('@') ? [k.slice(1)] : (dimensions.get(k) ?? [k]))))
+  type Site = { site: string[]; token: string; inputs: string[]; at: (d: Dict) => Affine }
+  function matrix(m: Affine, path: SourcePath) {
+    const det = determinant(m)
+    if (!m.every(Number.isFinite) || !Number.isFinite(det) || !det) reject('model.transform', path)
+    return m
+  }
   function sites(group: Group, path: SourcePath) {
-    const seen = new Set<string>()
-    if (!Array.isArray(group.sites) || !group.sites.length) return reject('type', path, 'sites')
-    return group.sites.map((site: any, i) => {
-      const p = [...path, 'sites', i]
-      if (
-        !site ||
-        !Array.isArray(site.site) ||
-        !site.site.length ||
-        !site.site.every((k: any) => typeof k === 'string' && k.length) ||
-        !['mm', 'm'].includes(site.unit)
-      )
-        reject('type', p)
-      const token = JSON.stringify(site.site)
-      if (seen.has(token)) reject('model.duplicateKey', p, token)
-      seen.add(token)
-      const deps = new Set<string>()
-      const pos = argument(site.position, [...p, 'position'], deps, site.unit),
-        rot = argument(site.rotation ?? [0, 0, 0], [...p, 'rotation'], deps, 'rad'),
-        scale = argument(site.scale ?? [1, 1, 1], [...p, 'scale'], deps)
-      return {
-        site: site.site as string[],
-        token,
-        inputs: drivers(deps),
-        at(d: Dict) {
-          const position = pos(d),
-            rotation = rot(d),
-            size = scale(d)
-          if (
-            ![position, rotation, size].every(
-              (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite),
+    const location = [...path, 'sites']
+    function rows(items: unknown, dynamic?: { inputs: string[]; types: Dict }): Site[] {
+      if (!Array.isArray(items) || !items.length) return reject('type', location)
+      guard('instances', items.length)
+      const seen = new Set<string>()
+      return items.map((site: any, i) => {
+        const p = [...location, i]
+        if (
+          !site ||
+          !Array.isArray(site.site) ||
+          !site.site.length ||
+          !site.site.every((k: any) => typeof k === 'string' && k.length) ||
+          !['mm', 'm'].includes(site.unit) ||
+          Object.keys(site).some((k) => !['site', 'unit', 'position', 'rotation', 'scale'].includes(k))
+        )
+          reject('type', p)
+        const token = JSON.stringify(site.site)
+        if (seen.has(token)) reject('model.duplicateKey', p, token)
+        seen.add(token)
+        const deps = new Set<string>()
+        function component(key: string, unit: string, fallback?: number[]): Input {
+          const field = [...p, key]
+          const x = site[key] === undefined ? fallback : site[key]
+          if (!dynamic) return argument(x, field, deps, unit)
+          // Values from an Operation are data, never a second set of authored expressions.
+          const type = dynamic.types[key]
+          if (type) {
+            if (!type.vector || type.vector[0] !== 3) reject('type', field)
+            const scalar = type.vector[1]
+            if (scalar !== 'number' && scalar !== (unit === 'rad' ? 'angle.rad' : 'length.' + unit))
+              reject('unit', field)
+          }
+          return () => x
+        }
+        const pos = component('position', site.unit),
+          rot = component('rotation', 'rad', [0, 0, 0]),
+          scale = component('scale', '1', [1, 1, 1])
+        return {
+          site: site.site,
+          token,
+          inputs: dynamic?.inputs ?? drivers(deps),
+          at(d: Dict) {
+            const position = pos(d),
+              rotation = rot(d),
+              size = scale(d)
+            if (
+              ![position, rotation, size].every(
+                (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite),
+              )
             )
-          )
-            return reject('model.transform', p)
-          const m = placed({
-            position: site.unit === 'mm' ? position.map((x: number) => x / 1000) : position,
-            rotation,
-            scale: size,
-          })
-          if (!m.every(Number.isFinite) || !Number.isFinite(determinant(m)) || !determinant(m))
-            reject('model.transform', p)
-          return m
-        },
+              return reject('model.transform', p)
+            return matrix(
+              placed({
+                position: site.unit === 'mm' ? position.map((x: number) => x / 1000) : position,
+                rotation,
+                scale: size,
+              }),
+              p,
+            )
+          },
+        }
+      })
+    }
+    if (Array.isArray(group.sites)) {
+      const fixed = rows(group.sites)
+      return {
+        inputs: unique(fixed.flatMap((s) => s.inputs)),
+        describe: fixed.map(({ site, inputs }) => ({ site, inputs })),
+        resolve: (_d: Dict, _preview: boolean) => fixed,
       }
-    })
+    }
+    const link = (preview: boolean) => {
+      const f = linkFormula(source, group.sites, location, {}, { preview })
+      const types = (f.type as Dict)?.list?.record
+      if (types?.site?.list !== 'string' || types.unit !== 'string' || !types.position)
+        return reject('type', location)
+      return { f, types }
+    }
+    const detail = link(false),
+      low = link(true)
+    const inputs = unique([...detail.f.inputs, ...low.f.inputs])
+    return {
+      inputs,
+      describe: [{ dynamic: true, inputs }],
+      resolve(d: Dict, preview: boolean) {
+        const { f, types } = preview ? low : detail
+        return rows(f.read(ownValues(d)), { inputs, types })
+      },
+    }
   }
   const owner = {}
   const definitions = new Set<string>()
@@ -324,11 +382,11 @@ function link(source: ProjectSource): ProjectPlan {
       }
     } else {
       const f = linkEmit(source, proto, [...path, 'prototype'])
-      f.inputs.forEach((k) => deps.add(k))
+      f.inputs.forEach((k) => deps.add(raw(k)))
       emit = (d, out, reserve) => f.run(ownValues(d), out, reserve)
     }
     const shape = drivers(deps)
-    const required = unique([...shape, ...places.flat().flatMap((p) => p.inputs)])
+    const required = unique([...shape, ...places.flatMap((p) => p.inputs)])
     if (group.inspectOrder) exact(group.inspectOrder, required, [group.id, 'inspectOrder'])
     const order = group.inspectOrder ?? keys
     const make = (
@@ -337,7 +395,9 @@ function link(source: ProjectSource): ProjectPlan {
       previous: Batch | undefined,
       reserve: (c: Costs) => void,
     ): Batch => {
-      const signature = JSON.stringify([...deps].map((k) => d[k]))
+      const signature = JSON.stringify(
+        [...deps].map((k) => (k.startsWith('@') ? ownValues(d)[k.slice(1)] : d[k])),
+      )
       if (previous?.signature === signature) {
         reserve(previous.cost)
         return previous
@@ -399,6 +459,7 @@ function link(source: ProjectSource): ProjectPlan {
         take(validate(values))
         const cost: Costs = {}
         const d = layout(values, reserve)
+        argumentsByLayout.set(d, values)
         function reserve(charges: Costs) {
           for (const [key, n] of Object.entries(charges)) {
             const k = key as keyof Costs
@@ -415,9 +476,24 @@ function link(source: ProjectSource): ProjectPlan {
           previous?.preview === preview && previous[cache]?.owner === owner
             ? previous[cache].batches
             : undefined
+        // Resolve each parent branch once. Reject a Cartesian expansion before allocating
+        // any of its placements, even if each individual branch fits the host limit.
+        const branches = new Map<ReturnType<typeof sites>, Site[]>()
         for (const { group, key, shape, places, order, make } of batches) {
+          let count = 1
+          const resolved = places.map((branch) => {
+            let rows = branches.get(branch)
+            if (!rows) {
+              rows = branch.resolve(d, preview)
+              branches.set(branch, rows)
+            }
+            count *= rows.length
+            guard('instances', count + instances.length)
+            return rows
+          })
           const old = prior?.get(key),
             batch = make(d, preview, old, reserve)
+          reserve({ instances: count * batch.layers.size })
           next.set(key, batch)
           if (old !== batch && !batch.solid) rebuilt.push(group.id)
           for (const mesh of batch.layers.values()) {
@@ -437,9 +513,9 @@ function link(source: ProjectSource): ProjectPlan {
             })
           }
           function place(depth: number, parent?: Affine, tokens: string[] = [], drivers: string[] = []) {
-            for (const site of places[depth]) {
+            for (const site of resolved[depth]) {
               const local = site.at(d),
-                base = parent ? multiply(parent, local) : local,
+                base = parent ? matrix(multiply(parent, local), [group.id, 'sites']) : local,
                 trail = [...tokens, site.token],
                 affected = [...drivers, ...site.inputs]
               if (depth + 1 < places.length) {
@@ -447,11 +523,13 @@ function link(source: ProjectSource): ProjectPlan {
                 continue
               }
               for (const [role, mesh] of batch.layers) {
-                reserve({ instances: 1, placedTriangles: mesh.indices.length / 3 })
+                reserve({ placedTriangles: mesh.indices.length / 3 })
                 const route = [key, ...trail, role]
                 const id = group.display?.instanceBySite[site.token]?.[role] ?? JSON.stringify(route)
                 if (parts.has(id)) reject('model.duplicateKey', [group.id, id])
-                const matrix = batch.solid ? multiply(base, batch.solid.matrix) : base
+                const transform = batch.solid
+                  ? matrix(multiply(base, batch.solid.matrix), [group.id, 'sites'])
+                  : base
                 const inputs = order.filter((k) => shape.includes(k) || affected.includes(k))
                 parts.set(id, { id: group.id, title: group.title, inputs })
                 addresses.set(id, route)
@@ -459,7 +537,7 @@ function link(source: ProjectSource): ProjectPlan {
                   id,
                   part: id,
                   mesh,
-                  matrix,
+                  matrix: transform,
                   material: role,
                   tint: batch.solid?.tint ?? [1, 1, 1, 1],
                 })
@@ -501,7 +579,7 @@ function link(source: ProjectSource): ProjectPlan {
       batches.map(({ key, shape, places }) => ({
         key,
         shape,
-        sites: places.map((branch) => branch.map(({ site, inputs }) => ({ site, inputs }))),
+        sites: places.map((branch) => branch.describe),
         limits,
       })),
   }
