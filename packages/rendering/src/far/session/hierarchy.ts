@@ -1,3 +1,4 @@
+import { frontier, type Frontier } from './selection'
 import { fail } from '../../ir/fault'
 import {
   choose,
@@ -12,6 +13,8 @@ export type FarDirectory = Readonly<{
   owner: string
   source: SourceVersion
   policy: SpacePolicy
+  /** On compute devices, submit one resident parent/children level to far.select. */
+  gpuFrontier?: boolean
   roots: readonly SpaceNode[]
   pages: ReadonlyMap<string, Page>
   /** Optional visibility proof and implementation restrictions for one consumer. */
@@ -64,6 +67,7 @@ export function farHierarchy(
       const staged = new Map<string, State>()
       prepared.set(request, staged)
       return request.eyes.map((eye) => {
+        const branches: Frontier[] = []
         const draws: Draw[] = [],
           needs: Demand[] = [],
           omitted: Choice['omitted'][number][] = [],
@@ -81,14 +85,16 @@ export function farHierarchy(
             fail('farOwnership', [d.owner], 'The directory belongs to another publication.')
           const page = (id: string) =>
             d.pages.get(id) ?? fail('farPage', [d.owner, id], 'No binding for this page.')
-          const cut = choose(d.roots, eye, d.policy, {
+          const options: SpaceOptions = {
             ...d.visibility?.(request, eye),
             resident: (id) => !!lookup(page(id)),
             previous:
               eye.previous !== null && !eye.cut && last?.lineage === lineage
                 ? last.history[i]
                 : undefined,
-          })
+          }
+          const cut = choose(d.roots, eye, d.policy, options)
+          if (d.gpuFrontier) branches.push(...frontier(d, eye, options, cut, page, draws.length))
           hierarchy.original += d.roots.reduce((sum, node) => sum + node.count, 0)
           hierarchy.visited += cut.visited
           hierarchy.occluded += cut.omitted.filter((o) => o.reason === 'occluded').length
@@ -111,11 +117,18 @@ export function farHierarchy(
               },
             })
           }
-          for (const id of cut.needs) needs.push({ page: page(id), users: [eye.id], rank: 0 })
+          for (const id of cut.needs) needs.push({ page: page(id), users: [eye.id], rank: 1 })
           for (const item of cut.omitted) omitted.push(item)
         }
         staged.set(eye.id, { lineage, history })
-        return { view: eye.id, draws, needs, omitted, hierarchy }
+        return {
+          view: eye.id,
+          draws,
+          needs,
+          omitted,
+          hierarchy,
+          ...(branches.length && { frontier: branches }),
+        }
       })
     },
     accepted(request, view) {

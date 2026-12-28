@@ -27,4 +27,15 @@ node_modules/.bin/tsc -p packages/rendering/tsconfig.json
 node --import tsx --test packages/rendering/tests/{far-session*,group,host,host-parts,integration}.test.ts
 ```
 
-타입 검사 오류 0건, 위 범위 70건 통과. [형제 뷰의 재시도](../../../../packages/rendering/tests/far-session-group.test.ts), [지연 응답과 한도](../../../../packages/rendering/tests/far-session-pages.test.ts), [차폐 증명과 누락](../../../../packages/rendering/tests/far-session-hierarchy.test.ts), [표시 및 완료 경계](../../../../packages/rendering/tests/far-session.test.ts)를 포함한다. 두 장치 프로필의 기록 장치에서 계획과 명령을 확인했다. 이 결과로는 실기 화면과 GPU 시간의 합격을 판정할 수 없다.
+타입 검사 오류 0건, 위 범위 74건 통과. [형제 뷰의 재시도](../../../../packages/rendering/tests/far-session-group.test.ts), [지연 응답과 한도](../../../../packages/rendering/tests/far-session-pages.test.ts), [차폐 증명과 누락](../../../../packages/rendering/tests/far-session-hierarchy.test.ts), [표시 및 완료 경계](../../../../packages/rendering/tests/far-session.test.ts)를 포함한다. 두 장치 프로필의 기록 장치에서 계획과 명령을 확인했다. 이 결과로는 실기 화면과 GPU 시간의 합격을 판정할 수 없다.
+
+## 6.01·6.06 · 상주한 부모와 자식의 GPU 선택
+
+`FarDirectory.gpuFrontier = true`인 그룹에서 [장면 합성](../../../../packages/rendering/src/far/runtime.ts)이 자동 모드에 `visibility.branch.cut`을 추가한다. 연산·간접 드로우 지원 장치는 [far.select](../../../../packages/rendering/src/far/session/selection.ts)에서 가지마다 하나의 GPU 호출로 부모의 보수적 화면 오차를 계산한다. [far.compact](../../../../packages/rendering/src/far/raster.ts)는 이 결정과 시야·차폐 판정을 통과한 인스턴스 번호만 간접 목록에 쓴다. 주 표면과 소유자 확인이 같은 목록을 쓴다. 모든 후보를 그려 놓고 나중에 화면에서 지우는 비용을 피한다.
+
+- GPU가 결정하는 구간은 한 그룹의 상주 프록시와 바로 아래 원본 메시 묶음 사이 한 단계다. 깊은 가지의 공간 탐색·형식 자격·피복·조명·준비 완료 검사는 호스트가 담당한다. 다른 형식 조합과 정사영, 강제·기준 경로 및 컴퓨트 미지원 장치는 기존 CPU 선택만 제출한다. 임의 깊이의 모든 공간 노드를 GPU로 옮기지는 않았다.
+- 급히 확대되거나 면적·광량이 허용 범위 밖이면 세부 표현을 요구한다. 화면 경계의 수치 오차는 상세 쪽을 택하도록 처리한다. 제출 직전 자식 하나라도 준비되지 않았다면 부모를 유지한다. 준비된 자식과 활성 부모의 페이지를 모두 완료까지 보존한다.
+- 결정 버퍼의 첫 단어는 뷰 프레임에 1을 더한 번호다. 다음 단어들은 가지 순서대로 0이면 부모, 1이면 자식, 2이면 지연된 자식이 필요하면서 부모를 유지한다. [업로드 모듈](../../../../packages/rendering/src/far/draw.ts)이 비동기 응답을 직전 최대 8건의 수락된 뷰별 판과 대조한다. 같은 원본·판·내용·주소가 다음 준비에서도 여전히 필요한 경우에만 읽기 우선순위를 높인다. 도착 순서가 소유권을 바꾸지 않는다.
+- `render.far.branches`는 준비된 가지 수다. `render.far.gpu.expanded`와 `render.far.gpu.requested`는 일치하는 GPU 회신이 있을 때만 기록한다. `render.far.instances`와 토큰 표는 프록시와 자식 양쪽의 제출 후보를 포함할 수 있다. 실제 화면의 소유자는 선택한 픽셀의 `far.owner`로 확인한다.
+
+[선택 시험](../../../../packages/rendering/tests/far-session-selection.test.ts)은 컴퓨트·비컴퓨트 경로, 이력의 두 번 연속 안정 조건, 누락·지연된 페이지와 잘못된 GPU 응답을 대조한다.

@@ -1,3 +1,4 @@
+import { selectionSlot } from './session/selection'
 import { farVisibility } from './session/occlusion'
 import { texture, buffer, input, lifetime, pass, read, write, u32 } from '../ir/build'
 import { implementation } from '../ir/compose'
@@ -20,7 +21,7 @@ fn main(@builtin(global_invocation_id) at: vec3u) {
    let p = view.viewProjection * vec4f(sphere.xyz,1.0);
    let ex = abs(view.projection[0].x) + 1.01;
    let ey = abs(view.projection[1].y) + 1.01;
-   if (abs(p.x) <= p.w + ex*sphere.w && abs(p.y) <= p.w + ey*sphere.w && p.w >= -sphere.w && far_visible_test(sphere)) {
+   if (abs(p.x) <= p.w + ex*sphere.w && abs(p.y) <= p.w + ey*sphere.w && p.w >= -sphere.w && far_in_cut(index) && far_visible_test(sphere)) {
      far_visible[batch.start+count].entry = index;
      count++;
    }
@@ -46,6 +47,7 @@ export function farRaster(compute: boolean) {
     compute ? { needs: ['compute', 'indirect'] } : { route: 'hardware' },
     farSurfaceModule,
     farVisibility,
+    selectionSlot,
     buffer('far.assets', {
       struct: 'FarWord',
       fields: { value: 'vec4f' },
@@ -92,7 +94,7 @@ export function farRaster(compute: boolean) {
             writes: outputs,
             workgroups: [input('far.dispatch'), 1, 1],
             uniforms: { batch_count: u32(batches) },
-            program: { uses: ['far.visible.test'], code: compact },
+            program: { uses: ['far.visible.test', 'visibility.branch'], code: compact },
           }),
         ]
       : []),

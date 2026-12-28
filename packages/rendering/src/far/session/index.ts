@@ -100,6 +100,9 @@ export function createFarSession(
     for (const source of plan.far.requiredSources)
       if (!pages.sources.has(source.key)) badSource(source.key)
     const reports = new Map<string, FarReport>()
+    const priority = new Set<string>()
+    const pageKey = (p: import('./types').Page) =>
+      JSON.stringify([p.source.key, p.source.revision, p.part, p.address, p.digest])
     const pending = new Set<Active>()
     const accepted = new WeakMap<SubmissionReceipt, number>()
     const previous = (view: string) => reports.get(view)?.submission ?? null
@@ -138,7 +141,14 @@ export function createFarSession(
         (ctx.delta !== request.delta && !(eye.cut && ctx.delta === 0))
       )
         wrong('inputs')
-      return { lease, choice: requireChoice(choices, id.view), lookup: pages.lookup }
+      return {
+        lease,
+        choice: requireChoice(choices, id.view),
+        lookup: pages.lookup,
+        feedback(list) {
+          for (const p of list) if (priority.size < 65536) priority.add(pageKey(p))
+        },
+      }
     }
     const adopt: Session['adopt'] = (id, r) =>
       attempt(() => {
@@ -311,7 +321,7 @@ export function createFarSession(
             pages.schedule([])
             fail('farCoverage', ['roots'], 'Awaiting verified roots.', {}, 'runtime')
           }
-          const choices = freeze(
+          const choices: readonly Choice[] = freeze(
             structuredClone(
               options.select?.(request, world, pages.lookup) ??
                 request.eyes.map((e) => ({ view: e.id, draws: [], omitted: [], needs: [] })),
@@ -322,9 +332,22 @@ export function createFarSession(
           if (!integer(reserve.hostBytes) || !integer(reserve.workBytes)) wrong('reservation')
           const free = pages.reserve(reserve.hostBytes, reserve.workBytes)
           try {
-            const token = pages.pin(choices.flatMap((c) => c.draws.flatMap((d) => d.pages)))
+            const token = pages.pin(
+              choices.flatMap((c) => [
+                ...c.draws.flatMap((d) => d.pages),
+                ...(c.frontier ?? []).flatMap((b) => [
+                  ...b.parent.pages,
+                  ...b.children.flatMap((d) => d.pages),
+                ]),
+              ]),
+            )
             try {
-              pages.schedule(choices.flatMap((c) => c.needs))
+              pages.schedule(
+                choices
+                  .flatMap((c) => c.needs)
+                  .map((d) => (priority.has(pageKey(d.page)) ? { ...d, rank: 0 } : d)),
+              )
+              priority.clear()
             } catch (e) {
               token.release()
               throw e

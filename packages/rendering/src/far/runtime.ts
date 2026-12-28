@@ -1,3 +1,4 @@
+import { selectionFeature } from './session/selection'
 import { compilePlan } from '../compile/plan'
 import type { Device } from '../device/types'
 import { EngineFault } from '../engine'
@@ -46,7 +47,10 @@ export function withFarScene(base: Document, inputs: FarSceneInputs) {
           ),
         ]
       : []
-  return define(base.id, base, ...extra, ...inputs.features)
+  const hierarchy =
+    inputs.directories.some((d) => d.gpuFrontier) &&
+    (!inputs.execution?.mode || inputs.execution.mode === 'auto')
+  return define(base.id, base, ...extra, ...inputs.features, ...(hierarchy ? [selectionFeature()] : []))
 }
 
 /** Bind one immutable publication to a renderer. Dynamic providers can instead
@@ -72,6 +76,7 @@ export function bindFarScene(device: Device, document: Document, inputs: FarScen
     )
     return {
       ...d,
+      gpuFrontier: d.gpuFrontier && plan.passes.some((item) => item.pass.id === 'far.select'),
       policy: { ...d.policy, ...policy },
       visibility: (...args: Parameters<NonNullable<FarDirectory['visibility']>>) => {
         const custom = d.visibility?.(...args)

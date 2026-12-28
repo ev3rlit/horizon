@@ -1,3 +1,4 @@
+import { packFrontier, readFrontier } from './session/selection'
 import type { HostContext, HostModule } from '../host/types'
 import type { Mesh, Vec3 } from '../scene/types'
 import type { Draw, FarRead, Lookup } from './session/types'
@@ -132,7 +133,10 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
     return { appearance, coverage, samples }
   }
   let total = 0
-  for (const draw of choice.draws) {
+  // Unlinked and reference plans must submit the sole CPU cover, even with a custom selector.
+  const gpu = ctx.plan.passes.some((p) => p.pass.id === 'far.select')
+  const cutting = packFrontier(gpu ? choice : { ...choice, frontier: undefined }, ctx.camera.position)
+  for (const draw of cutting.draws) {
     const instances = payload(draw, ctx, lookup)
     if (!instances.length) fail('farPayload', [draw.node], 'Missing representation payload.')
     for (const instance of instances) {
@@ -163,6 +167,7 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
   const groups = new Uint32Array(count * 4),
     args = new Uint32Array(count * 4)
   const visible = new Uint32Array(Math.max(total, 1))
+  const links = gpu ? new Uint32Array(visible.length) : undefined
   const ids = new Map<number, { owner: string; node: string; key: string; generation: number }>()
   let start = 0,
     offset = 0
@@ -233,6 +238,7 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
         ],
         a + 16,
       )
+      if (links) links[start] = cutting.codes.get(draw) ?? 0
       visible[start] = start
       start++
     }
@@ -244,6 +250,8 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
     visible,
     args,
     count,
+    links,
+    cutting,
     words: Math.max(1, wordCount),
     total,
     ids,
@@ -260,6 +268,7 @@ export function farDrawHost(payload: FarPayload, observe?: (view: string, table:
     const state = (c: HostContext) =>
       c.state('view', () => ({
         generation: null as number | null,
+        deferred: new Map<number, readonly (readonly import('./session/types').Page[])[]>(),
         assets: [] as Packed[],
         tokens: new Map<number, string>(),
         phase: 0,
@@ -277,12 +286,45 @@ export function farDrawHost(payload: FarPayload, observe?: (view: string, table:
     return {
       id: 'far.session',
       inputs: {
+        'far.branchCount': (c) => Math.max(1, data(c)?.cutting.rows.length ?? 0),
+        'far.decisionCount': (c) => 1 + Math.max(1, data(c)?.cutting.rows.length ?? 0),
+        'far.branchGroups': (c) => Math.max(1, Math.ceil((data(c)?.cutting.rows.length ?? 0) / 64)),
         'far.capacity': (c) => Math.max(1, data(c)?.total ?? 0),
         'far.words': (c) => data(c)?.words ?? 1,
         'far.batches': (c) => data(c)?.count ?? 1,
         'far.dispatch': (c) => Math.ceil((data(c)?.count ?? 1) / 64),
       },
       operations: {
+        'far.publishBranches': (c) => {
+          const d = data(c) ?? fail('farDisplay', [], 'No display lease.')
+          if (!d.links) fail('farDisplay', [], 'No resident level selection.')
+          c.writeBuffer('far.links', 0, d.links)
+          c.writeBuffer('far.branches', 0, d.cutting.nodes)
+          c.measure('render.far.bytes', d.links.byteLength + d.cutting.nodes.byteLength)
+          c.measure('render.far.branches', d.cutting.rows.length)
+          const map = state(c).deferred
+          const values = c.readback('far.decisions')?.pixels.data
+          const epoch = (c.frame + 1) >>> 0
+          const missing = d.cutting.rows.map((row) => row.missing)
+          const feedback = read(c).feedback
+          if (values instanceof Uint32Array) {
+            const pending = map.get(values[0])
+            const result = pending && readFrontier(values, values[0], pending)
+            if (result) {
+              c.measure('render.far.gpu.expanded', result.expanded)
+              c.measure('render.far.gpu.requested', result.pages.length)
+              const completed = values[0]
+              c.afterSubmit(() => {
+                map.delete(completed)
+                feedback?.(result.pages)
+              })
+            }
+          }
+          c.afterSubmit(() => {
+            map.set(epoch, missing)
+            if (map.size > 8) map.delete(map.keys().next().value!)
+          })
+        },
         'far.upload': (c) => {
           const d = data(c) ?? fail('farDisplay', [], 'No display lease.')
           const cache = state(c)

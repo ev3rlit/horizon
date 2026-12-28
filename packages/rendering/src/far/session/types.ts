@@ -80,6 +80,7 @@ export type HierarchyMetrics = Readonly<{
 }>
 export type Choice = Readonly<{
   hierarchy?: HierarchyMetrics
+  frontier?: readonly import('./selection').Frontier[]
   view: Id
   draws: readonly Draw[]
   needs: readonly Demand[]
@@ -113,7 +114,7 @@ export type PagePipeline = Readonly<{
 export type Lookup = (page: Page) => Uint8Array | undefined
 export type FarRead = (
   context: HostContext,
-) => Readonly<{ lease: Lease; choice: Choice; lookup: Lookup }>
+) => Readonly<{ lease: Lease; choice: Choice; lookup: Lookup; feedback?(pages: readonly Page[]): void }>
 export type SessionOptions = PagePipeline &
   Readonly<{
     select?(request: Request, world: RenderWorld, lookup: Lookup): readonly Choice[]
