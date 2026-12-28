@@ -25,6 +25,7 @@ import {
   type ApiIndexSource,
   type Environment,
   type Permission,
+  type DocumentStamp,
 } from './protocol.js'
 
 const size = 4 * 1024 * 1024
@@ -113,6 +114,87 @@ function busy(file: string): never {
   return reject('revision.busy', ['context', 'expectedRevision'], '다른 쓰기가 진행 중입니다.', { file })
 }
 
+function identity(stat: { dev: bigint; ino: bigint; birthtimeNs: bigint }) {
+  return [stat.dev, stat.ino, stat.birthtimeNs].join(':')
+}
+
+// Files in a project snapshot must be reachable by a single logical path.
+// In particular resolving a symlink inside the workspace still changes ownership.
+async function directPath(base: string, file: string) {
+  const root = await realpath(base)
+  const path = resolve(root, file)
+  within(root, path)
+  if (isAbsolute(file) || (await realpath(path)) !== path)
+    reject('model.project.path', ['arguments', 'file'], '모델 의존 파일은 직접 경로로 여세요.', { file })
+  return path
+}
+async function snapshot(base: string, file: string, signal?: AbortSignal, limit = size) {
+  checkCancelled(signal)
+  const path = await directPath(base, file)
+  const handle = await open(path, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW)
+  try {
+    const stat = await handle.stat({ bigint: true })
+    if (!stat.isFile())
+      reject('input.file', ['arguments', 'file'], '일반 파일만 읽을 수 있습니다.', { file })
+    checkSize(Number(stat.size), limit)
+    const bytes = await handle.readFile({ signal })
+    checkSize(bytes.length, limit)
+    return {
+      file,
+      text: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes),
+      identity: identity(stat),
+      revision: revision(bytes),
+    }
+  } finally {
+    await handle.close()
+  }
+}
+
+async function publishRoot(
+  base: string,
+  file: string,
+  reads: readonly DocumentStamp[],
+  next: string,
+  guard: () => void,
+  signal?: AbortSignal,
+) {
+  const root = reads.find((entry) => entry.file === file)
+  if (!root || reads.length > 128 || new Set(reads.map((row) => row.identity)).size !== reads.length)
+    reject('model.project.path', ['arguments', 'file'], '중복되거나 불완전한 원본 목록입니다.', { file })
+  const locks: (() => Promise<void>)[] = []
+  try {
+    // Use the same exclusive lock protocol as all other local writes. The
+    // root lock and atomic rename are owned by save(). No dependency is written.
+    for (const row of reads) {
+      if (row === root) continue
+      const path = await directPath(base, row.file)
+      const lockPath = join(dirname(path), '.' + basename(path) + '.everlight.lock')
+      const lock = await open(lockPath, 'wx', 0o600).catch((error) => {
+        if (hasCode(error, 'EEXIST')) busy(row.file)
+        throw error
+      })
+      locks.push(() => lock.close().finally(() => unlink(lockPath)))
+    }
+    let staged = ''
+    await save(base, file, root.revision, next, true, signal, guard, async (handle) => {
+      staged = identity(await handle.stat({ bigint: true }))
+      for (const row of reads) {
+        const current = await snapshot(base, row.file, signal)
+        if (current.revision !== row.revision || current.identity !== row.identity)
+          reject(
+            'model.project.conflict',
+            ['context', 'expectedRevision'],
+            '의존 파일이 변경되었습니다.',
+            { file: row.file, expected: row.revision, current: current.revision },
+          )
+      }
+    })
+    return { file, identity: staged, revision: revision(next) }
+  } finally {
+    await Promise.all(locks.map((release) => release()))
+  }
+}
+
 /** Both previews and commits verify the projected bytes and destination.
  * A preview holds no lock. A writer always repeats the check under its own lock. */
 async function save(
@@ -123,6 +205,7 @@ async function save(
   apply: boolean,
   signal?: AbortSignal,
   guard?: () => void,
+  validateReadSet?: (temp: import('node:fs/promises').FileHandle) => Promise<void>,
 ) {
   checkCancelled(signal)
   checkSize(Buffer.byteLength(next), typeof next === 'string' ? size : binarySize)
@@ -188,6 +271,7 @@ async function save(
       await handle.writeFile(next, { signal })
       if (stat) await handle.chmod(stat.mode & 0o777)
       await handle.sync()
+      await validateReadSet?.(handle)
     } finally {
       await handle.close()
     }
@@ -371,6 +455,9 @@ export function localEnvironment(
     readChunks: (file, limit, signal) => readChunks(base, file, limit, signal),
     documents: {
       revision,
+      snapshot: (file) => snapshot(base, file, options.signal, maxInputBytes),
+      commitFrom: (file, reads, next, guard) =>
+        publishRoot(base, file, reads, next, guard, options.signal),
       check: writer(false),
       commit: writer(true),
     },

@@ -58,7 +58,13 @@ function scopedEnvironment(host: Environment, op: Operation, preview: boolean): 
   const canSave = edit || (!preview && ['control', 'workspace'].includes(op.effect))
   return {
     ...env,
-    documents: canSave ? host.documents : readOnly(host.documents),
+    documents:
+      canSave || !host.documents
+        ? host.documents
+        : {
+            ...readOnly(host.documents)!,
+            snapshot: host.documents.snapshot?.bind(host.documents),
+          },
     binaryFiles: edit ? host.binaryFiles : readOnly(host.binaryFiles),
   }
 }

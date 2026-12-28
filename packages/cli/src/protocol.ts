@@ -84,7 +84,17 @@ export type VersionedFiles<T, Revision = string> = {
   /** Recheck the evaluation owner under the file lock just before replacement. */
   commit(file: string, expected: string | null, next: T, guard?: () => void): Promise<void>
 }
-export type Documents = VersionedFiles<string>
+export type DocumentStamp = Readonly<{ file: string; identity: string; revision: string }>
+export type Documents = VersionedFiles<string> & {
+  /** Optional host capability for a guarded root edit with immutable dependencies. */
+  snapshot?(file: string): Promise<DocumentStamp & { text: string }>
+  commitFrom?(
+    file: string,
+    reads: readonly DocumentStamp[],
+    next: string,
+    guard: () => void,
+  ): Promise<DocumentStamp>
+}
 export type BinaryFiles = VersionedFiles<Uint8Array<ArrayBuffer>, string | Promise<string>>
 export const errorHandling = z.enum(['handled', 'unhandled'])
 export const streamedEvent = z.strictObject({
