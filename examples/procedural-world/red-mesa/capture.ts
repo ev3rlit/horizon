@@ -2,7 +2,9 @@
 import { strict as assert } from 'node:assert'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { setTimeout as pause } from 'node:timers/promises'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { checkGpuProcesses } from '../../procedural-modeling/verify-processes'
 import { withGpuPage } from '../../../packages/rendering/tools/gpu-page'
@@ -45,9 +47,31 @@ const record = (phase: string, detail?: unknown) => {
   writeFileSync(join(folder, 'report.json'), JSON.stringify(report, null, 2))
   console.log(phase)
 }
+// Wait only before the first reservation. Once a reservation is attempted,
+// any conflict, timeout, incomplete frame or loss ends this run.
+async function awaitVacancy() {
+  const lock = join(tmpdir(), 'everlight-execution-gpu.lock')
+  const deadline = Date.now() + 3600000
+  while (Date.now() < deadline) {
+    if (!existsSync(lock)) {
+      try {
+        checkGpuProcesses()
+      } catch (error) {
+        if (!(error instanceof Error && error.message.startsWith('GPU process already running:')))
+          throw error
+        await pause(500)
+        continue
+      }
+      if (!existsSync(lock)) return
+    }
+    await pause(150)
+  }
+  throw Error('Timed out before GPU reservation')
+}
 record('preflight')
 try {
-  checkGpuProcesses()
+  if (process.env.RED_MESA_WAIT_FOR_DEVICE === '1') await awaitVacancy()
+  else checkGpuProcesses()
   await withGpuPage(
     { contents: 'export {}', resolveDir: root },
     async (page, { browser, url }) => {
