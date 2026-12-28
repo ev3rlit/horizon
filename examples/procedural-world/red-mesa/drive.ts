@@ -20,6 +20,7 @@ import { rotate, type Camera } from '@everlight/rendering/host'
 import tape from './drive-input.json'
 import { makeRig } from './rig'
 import { stage } from './scene'
+import { hitWorld } from './hit'
 import { createTrip } from './trip'
 import type { Shot } from './camera'
 
@@ -271,56 +272,48 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
     if (!verified || !frame || !camera || mode !== 'park') return
     const scale = Math.tan(camera.fov / 2)
     const dir = rotate(camera.rotation, [(u * 2 - 1) * aspect * scale, (1 - v * 2) * scale, -1])
+    const marked = display.presented()
+    if (!marked || !stationary()) return
     const { land } = active
-    const state = drive.state()
-    let choice: Control = 'sky'
-    let sourceKey = ['daylight']
-    for (let d = camera.near; d < 4200; d += Math.max(0.06, d / 420)) {
+    const length = Math.hypot(...dir)
+    const hit = hitWorld(marked, camera.position, dir, {
+      near: camera.near * length,
+      far: 12000,
+      origin: active.vehicle.origin,
+    })
+    // The terrain is a height field outside the instance table. A nearer
+    // ridge must occlude a mesh even when looking down from the overlook.
+    const end = (hit?.distance ?? 12000) / length
+    for (let d = camera.near; d < end; d += Math.max(0.15, d / 700)) {
       const [x, y, z] = camera.position.map((p, i) => p + dir[i] * d)
-      const [cx, cy, cz] = state.carOrigin
-      const dx = x - cx,
-        dz = z - cz,
-        a = state.yawRad
-      if (
-        Math.abs(dx * Math.cos(a) + dz * Math.sin(a)) < 1.1 &&
-        Math.abs(dz * Math.cos(a) - dx * Math.sin(a)) < 3.1 &&
-        y > cy &&
-        y < cy + 2
-      ) {
-        sourceKey = ['pickup', 'body']
-        choice = 'bed'
-        break
-      }
-      const building = land.buildings.find(
-        (b) =>
-          Math.abs(x - b.x) < b.width / 2 &&
-          Math.abs(z - b.z) < b.depth / 2 &&
-          y > b.y &&
-          y < b.y + b.height,
-      )
-      if (building) {
-        const first = building.z - (building.bays - 1) * building.bayM * 0.5
-        if (
-          building.id !== 'garage' ||
-          x > building.x - building.width / 2 + 0.55 ||
-          Math.abs(z - first) > 1.8 ||
-          y > building.y + 3
-        )
-          return
-        sourceKey = [building.id, 'west', 'bay-1', 'door']
-        choice = 'garage'
-        break
-      }
-      if (y <= land.height(x, z)) {
-        const hit = land.ground(x, z)
-        if (hit.key[0] !== 'main' || !['wash', 'rise', 'bend-01', 'rock'].includes(hit.key[1])) return
-        sourceKey = hit.key
-        choice = 'bend'
-        break
-      }
+      if (Math.max(Math.abs(x), Math.abs(z)) > 4096) break
+      if (y < land.visible(x, z) - 0.02) return
     }
+    let choice: Control
+    let sourceKey: string[]
+    if (!hit) {
+      choice = 'sky'
+      sourceKey = ['daylight']
+    } else if (hit.source) {
+      choice = 'bed'
+      sourceKey = [
+        hit.source.instance,
+        ...(hit.source.element?.key.map(String) ?? []),
+        String(hit.source.triangle),
+      ]
+    } else if (hit.mesh === 'shutter' && hit.tags?.join('/') === 'garage/west/bay-1/door') {
+      choice = 'garage'
+      sourceKey = [...hit.tags]
+    } else if (hit.id.startsWith('road_0_')) {
+      const [x, , z] = hit.position
+      const ground = land.ground(x, z)
+      if (ground.key[0] !== 'main' || !['wash', 'rise', 'bend-01', 'rock'].includes(ground.key[1]))
+        return
+      choice = 'bend'
+      sourceKey = [...ground.key, hit.id, String(hit.triangle)]
+    } else return
     const result = get(doc.locate(frame, { ...address(doc.recipe, choice), key: sourceKey }))
-    return { choice, path: result.inputPaths[0].join('.'), key: result.key }
+    return { choice, path: result.inputPaths[0].join('.'), key: result.key, hit }
   }
   return {
     doc,

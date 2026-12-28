@@ -21,6 +21,7 @@ export function stage(device: Device, session: DriveSession) {
     weather: boolean | undefined
   let fixed: readonly Instance[] = []
   let rev = 0
+  let presented: RenderWorld | undefined
   function assemble(next: Landscape, rig: Truck | undefined, sunset: boolean) {
     let paving = roads.get(next.main)
     if (!paving) {
@@ -47,7 +48,11 @@ export function stage(device: Device, session: DriveSession) {
     }
   }
   return {
-    dispose: host.dispose,
+    dispose() {
+      presented = undefined
+      host.dispose()
+    },
+    presented: () => presented,
     seen: host.seen,
     async frame(
       next: Landscape,
@@ -78,6 +83,7 @@ export function stage(device: Device, session: DriveSession) {
         authorize,
         preview ? 'preview' : 'detail',
       )
+      if (result) presented = preview ? undefined : world
       return result && { ...result, camera: view, instances: world.instances.length }
     },
   }

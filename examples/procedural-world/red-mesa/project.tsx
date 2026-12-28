@@ -277,7 +277,7 @@ export function Project({ editor = false }: { editor?: boolean }) {
         box.width / box.height,
       )
       if (hit) {
-        select(hit.path)
+        select(hit.path + ' · ' + hit.key.join('/'))
         hide(false)
         open(true)
       }

@@ -16,9 +16,15 @@ test('production driving controller publishes only confirmed frames, round trips
     const first = await c.draw(size, true)
     assert.ok(first && first.instances > 200)
     const original = c.pack()
+    const body = c.pick(0.585, 0.678, 16 / 9)
+    assert.equal(body?.choice, 'bed')
+    assert.ok(body?.hit?.source?.instance)
+    assert.equal(c.pick(0.5, 0.02, 16 / 9)?.choice, 'sky')
+    assert.equal(c.pick(0.44, 0.94, 16 / 9), undefined)
     const trial = c.edit('bed', 1800, true)
     assert.equal((await c.draw(size, true, trial))?.quality, 'preview')
     assert.throws(() => c.pack())
+    assert.equal(c.pick(0.585, 0.678, 16 / 9), undefined)
     assert.equal(c.doc.publication, 1)
     await c.draw(size, true)
     assert.equal(c.pack(), original)
@@ -33,7 +39,15 @@ test('production driving controller publishes only confirmed frames, round trips
       const seen = await c.draw(size, true)
       assert.equal(seen?.publication, c.doc.publication)
       assert.equal(fields(c.doc.recipe)[control], value)
-      if (control === 'bend') assert.equal(c.pick(0.5, 0.5, 16 / 9)?.choice, 'bend')
+      if (control === 'bend') {
+        const road = c.pick(0.5, 0.5, 16 / 9)
+        assert.equal(road?.choice, 'bend')
+        assert.ok(road?.hit?.id.startsWith('road_0_'))
+      }
+      if (control === 'garage') {
+        assert.equal(c.pick(0.302, 0.566, 16 / 9)?.choice, 'garage')
+        assert.equal(c.pick(0.68, 0.56, 16 / 9), undefined)
+      }
       c.edit('undo', 0)
       await c.draw(size, true)
       assert.deepEqual(JSON.parse(c.pack()).lock, JSON.parse(original).lock)
