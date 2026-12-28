@@ -46,3 +46,17 @@ test('reject a coincident station, steep grade and reversing turn between anchor
     assert.throws(() => mainRoad(a), /pw.alignment/)
   }
 })
+
+test('v1 rejects an undeclared crossing even if its two pass heights differ', () => {
+  const a = read()
+  a.anchors = Array.from({ length: 33 }, (_, i) => {
+    const angle = ((i - 8) * Math.PI) / 16
+    return { id: 'k' + i, xyz: [850 * Math.sin(2 * angle), i * 0.45, 1600 * Math.sin(angle)] }
+  })
+  assert.throws(
+    () => mainRoad(a),
+    (e: unknown) =>
+      (e as { data?: { context?: { reason: string } } }).data?.context?.reason ===
+      'overlapping unconnected surfaces',
+  )
+})

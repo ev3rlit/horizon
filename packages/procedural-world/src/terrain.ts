@@ -79,6 +79,7 @@ export function generateTerrain(recipe: Recipe, previous?: Landscape, preview = 
   const roadKey = JSON.stringify([basinKey, alignment, parcel, grade, tiles, recipe.space])
   const parcelKey = JSON.stringify([
     alignment.reserve,
+    alignment.access,
     parcel,
     facades,
     alignment.anchors.find((a) => a.id === alignment.reserve.from),

@@ -211,6 +211,46 @@ function road(
   }
 }
 
+// Index the short measured chords once. V1 has no bridge constructor, so
+// two distant stations occupying the same planar footprint are ambiguous
+// for grading even if they differ in elevation.
+function footprint(road: Road) {
+  const entries = new Map<string, Section[]>()
+  const width = road.laneM + road.shoulderM
+  const cell = 2 * width + 1
+  for (const p of road.sections) {
+    const key = Math.floor(p.x / cell) + ',' + Math.floor(p.z / cell)
+    const row = entries.get(key) ?? []
+    row.push(p)
+    entries.set(key, row)
+  }
+  return (other: Road, junctionS?: number) => {
+    const separation = width + other.laneM + other.shoulderM
+    const radius = Math.ceil(separation / cell)
+    for (const p of other.sections) {
+      const ix = Math.floor(p.x / cell),
+        iz = Math.floor(p.z / cell)
+      for (let i = ix - radius; i <= ix + radius; i++)
+        for (let j = iz - radius; j <= iz + radius; j++) {
+          const row = entries.get(i + ',' + j)
+          if (!row) continue
+          for (const q of row) {
+            if (road === other && p.s - q.s < separation * 2) continue
+            if (
+              junctionS !== undefined &&
+              p.s < separation * 2 &&
+              Math.abs(q.s - junctionS) < separation * 2
+            )
+              continue
+            if ((p.x - q.x) ** 2 + (p.z - q.z) ** 2 < separation ** 2) {
+              fail('alignment', 'overlapping unconnected surfaces', p.edge + ' / ' + q.edge, ['anchors'])
+            }
+          }
+        }
+    }
+  }
+}
+
 export function mainRoad(args: Alignment, previous?: Road) {
   const { laneM, shoulderM, crown, anchors } = args
   const raw = anchors.map((a) => point(a.xyz))
@@ -229,17 +269,22 @@ export function mainRoad(args: Alignment, previous?: Road) {
       1 / ((h[i - 1] ?? 0) + (h[i] ?? 0)),
     ),
   )
+  let total = 1
   const spans = h.map((m, i) => {
     const controls = [p[i], shift(p[i], d[i], m / 3), shift(p[i + 1], d[i + 1], -m / 3), p[i + 1]]
     const old = previous?.spans[i]
-    return old &&
+    const span =
+      old &&
       laneM === previous?.laneM &&
       shoulderM === previous.shoulderM &&
       JSON.stringify(old.controls) === JSON.stringify(controls)
-      ? old
-      : measure(controls, anchors[i].id, false, laneM + shoulderM)
+        ? old
+        : measure(controls, anchors[i].id, false, laneM + shoulderM)
+    total += span.samples.length - 1
+    if (total > 65536) fail('budget', 'section count', anchors[i].id)
+    return span
   })
-  return road(
+  const main = road(
     spans,
     anchors.map((a) => a.id),
     laneM,
@@ -247,6 +292,8 @@ export function mainRoad(args: Alignment, previous?: Road) {
     crown,
     args.access.at,
   )
+  footprint(main)(main)
+  return main
 }
 
 export function accessRoad(main: Road, args: Alignment, original: (x: number, z: number) => number) {
@@ -261,6 +308,7 @@ export function accessRoad(main: Road, args: Alignment, original: (x: number, z:
   const length = horizontal(diff(b, a))
   const choices: { road: Road; cost: number; index: number }[] = []
   const rejected: string[] = []
+  const check = footprint(main)
   for (const i of [4, 3, 2])
     for (const j of [4, 3, 2]) {
       try {
@@ -271,6 +319,7 @@ export function accessRoad(main: Road, args: Alignment, original: (x: number, z:
           access.widthM / 2 + shoulderM,
         )
         const candidate = road([span], ['access', 'entry'], access.widthM / 2, shoulderM, crown)
+        check(candidate, s)
         let cost = 0
         for (let k = 1; k < candidate.sections.length; k++) {
           const p = candidate.sections[k]

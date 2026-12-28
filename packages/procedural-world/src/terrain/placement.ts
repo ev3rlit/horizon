@@ -11,7 +11,13 @@ type Rule = { families: string[]; spacingM: number }
 const schema = {
   bounds: z.object({ minX: z.number(), minZ: z.number(), maxX: z.number(), maxZ: z.number() }),
 }
-function competitors(args: Alignment, seed: number, spacing: number, near: boolean) {
+function competitors(
+  args: Alignment,
+  seed: number,
+  spacing: number,
+  near: boolean,
+  locate: ReturnType<typeof makeLocator>,
+) {
   const { bounds } = inputs(schema)
   const spread = Math.max(near ? 13 : 78, spacing)
   const grid = jitteredGrid(bounds, {
@@ -45,8 +51,6 @@ function competitors(args: Alignment, seed: number, spacing: number, near: boole
   )
     fail('budget', 'global site candidates', 'sites')
   const all = read(execute(plan, { inputs: { bounds: area } }))
-  const base = mainRoad({ ...args, anchors: args.anchors.map((p) => ({ ...p, offsetM: 0 })) })
-  const locate = makeLocator(base, 40)
   return all
     .filter((p) => (locate(p.x, p.z)?.d ?? Infinity) < 26 === near)
     .map((p) => ({ ...p, ordinal: near ? '1' : '0' }))
@@ -70,9 +74,13 @@ export function distribute(g: Graded, land: Basin, args: Alignment, rule: Rule, 
       Math.hypot(x - end.x, z - end.z) - 18,
     )
   }
+  const reference = args.anchors.some((a) => a.offsetM)
+    ? mainRoad({ ...args, anchors: args.anchors.map((p) => ({ ...p, offsetM: 0 })) }, main)
+    : main
+  const locate = makeLocator(reference, 40)
   const list = [
-    ...competitors(args, seed, rule.spacingM, false),
-    ...competitors(args, seed, rule.spacingM, true),
+    ...competitors(args, seed, rule.spacingM, false, locate),
+    ...competitors(args, seed, rule.spacingM, true, locate),
   ]
   if (list.length > 1024) fail('budget', 'global site candidates', 'sites')
   const candidates = list.map(({ x, z, i, j, roll, ordinal }): ModelSite => {
