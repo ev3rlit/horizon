@@ -49,6 +49,7 @@ const levels = tissueLevels
 export const atlasSizes = {
   herbs: 2048,
   trees: 3456,
+  tilted: 3072,
   bark: 1024,
   barkNormal: 1024,
   twigs: 2048,
@@ -158,7 +159,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     },
     reads: [
       read('surveyMap'),
-      ...(stage === 'wood' ? [read('stems'), read('woodCells')] : []),
+      ...(stage === 'wood' ? [read('stems'), read('woodCells'), read('tilted')] : []),
       ...(bands.some((b) => b.id === stage && b.from > 0) ? [read('ground'), read('aerialScan')] : []),
       ...(stage === 'relief' ? [read('ground'), read('litter'), read('aerialScan')] : []),
       ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),

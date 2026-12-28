@@ -166,17 +166,19 @@ function grow([seed, reach, base, radius], pine) {
 }
 
 // Orthographic z and sun maps, both derived from the same varied branch skeleton.
-// Bake a second projection so that the crowns do not collapse during a flyover.
+// A 45-degree ring between the side views and the zenith keeps the
+// trunk and canopy separate on a hillside or during a flyover.
 const records = []
 // One row per species. Eight horizontal projections and one overhead view.
 // Bake with 2x2 supersampling to keep the small needles and twig silhouettes.
 const side = size / 2
 const sheet = new PNG({ width: side * 9, height: side * 9 })
+const tilted = new PNG({ width: side * 8, height: side * 8 })
 const layer = new Uint8Array(size * size * 4)
-function resolve(cell, sector) {
+function resolve(cell, sector, target = sheet) {
   for (let y = 0; y < side; y++)
     for (let x = 0; x < side; x++) {
-      const out = 4 * (sector * side + x + (cell * side + y) * sheet.width)
+      const out = 4 * (sector * side + x + (cell * side + y) * target.width)
       const at = 8 * (x + y * size)
       let a = 0,
         r = 0,
@@ -190,10 +192,10 @@ function resolve(cell, sector) {
         b += layer[i + 2] * alpha
       }
       if (!a) continue
-      sheet.data[out] = Math.round(r / a)
-      sheet.data[out + 1] = Math.round(g / a)
-      sheet.data[out + 2] = Math.round(b / a)
-      sheet.data[out + 3] = Math.min(255, Math.round(a * 0.287))
+      target.data[out] = Math.round(r / a)
+      target.data[out + 1] = Math.round(g / a)
+      target.data[out + 2] = Math.round(b / a)
+      target.data[out + 3] = Math.min(255, Math.round(a * 0.287))
     }
 }
 // Follow the exact parent objects chosen by each sprig. Width sorting of
@@ -289,6 +291,15 @@ function paint({ parts, trunk, branches, sprigs, fibres }, cell, tint) {
     const y = p[1] * scale,
       z = (p[2] * c + p[0] * si) * scale
     if (view === 0) return [size * 0.5 + x, size - 7 - y, -z]
+    if (view === 3) {
+      // A 1.25-height frame includes the diagonal extent of the crown.
+      const upright = y - size * 0.5
+      return [
+        size * 0.5 + x / 1.065,
+        size * 0.5 - ((upright + z) * Math.SQRT1_2) / 1.25,
+        (upright - z) * Math.SQRT1_2,
+      ]
+    }
     if (view === 1) return [size * 0.5 + x, size * 0.5 + z, y]
     return [
       size * 0.5 + (0.33 * x + 0.944 * z) * 0.8,
@@ -296,14 +307,17 @@ function paint({ parts, trunk, branches, sprigs, fibres }, cell, tint) {
       -0.835 * x + 0.466 * y + 0.292 * z,
     ]
   }
-  for (let sector = 0; sector <= 8; sector++) {
-    c = Math.cos((sector * Math.PI) / 4)
-    si = Math.sin((sector * Math.PI) / 4)
+  for (let sector = 0; sector < 17; sector++) {
+    const turn = sector >= 9 ? sector - 9 : sector
+    c = Math.cos((turn * Math.PI) / 4)
+    si = Math.sin((turn * Math.PI) / 4)
     sun.fill(-1e4)
     layer.fill(0)
-    for (const view of [2, sector === 8 ? 1 : 0]) {
+    for (const view of [2, sector >= 9 ? 3 : sector === 8 ? 1 : 0]) {
       front.fill(-1e4)
       for (const [a, b, width, leaf, variation] of parts) {
+        const aHeight = a[1] * scale,
+          bHeight = b[1] * scale
         const [x, y, z] = project(a, view),
           [ex, ey, ez] = project(b, view)
         const [u, v, s] = project(a, 2),
@@ -340,7 +354,19 @@ function paint({ parts, trunk, branches, sprigs, fibres }, cell, tint) {
             const dot = Math.max(0, 0.48 - (a * 0.84 + b * 0.47) / (radius + 0.001))
             const light = (gap < 3 ? 1 : gap < 14 ? 0.57 : gap < 55 ? 0.21 : 0) * (0.32 + dot * 0.69)
             const ao =
-              0.75 + 0.25 * Math.min(1, Math.max(0, (view === 0 ? 1 - j / size : depth / size) * 1.35))
+              0.75 +
+              0.25 *
+                Math.min(
+                  1,
+                  Math.max(
+                    0,
+                    (view === 3
+                      ? (aHeight + (bHeight - aHeight) * t) / size
+                      : view === 0
+                        ? 1 - j / size
+                        : depth / size) * 1.35,
+                  ),
+                )
             const color = leaf ? tint : [92, 68, 46]
             const at = 4 * idx
             for (let c = 0; c < 3; c++)
@@ -354,7 +380,7 @@ function paint({ parts, trunk, branches, sprigs, fibres }, cell, tint) {
           }
       }
     }
-    resolve(cell, sector)
+    resolve(cell, turn, sector >= 9 ? tilted : sheet)
   }
 }
 for (const [cell, preset] of species.entries()) {
@@ -379,3 +405,5 @@ for (const [i, limbs] of paths.entries()) {
 console.log('Woodland records:', records.length / 8)
 writeFileSync(new URL('./skeleton.bin', import.meta.url), Buffer.from(new Float32Array(records).buffer))
 writeFileSync(new URL('./woodland.png', import.meta.url), PNG.sync.write(sheet))
+
+writeFileSync(new URL('./oblique.png', import.meta.url), PNG.sync.write(tilted))

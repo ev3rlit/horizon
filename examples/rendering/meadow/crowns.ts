@@ -35,39 +35,59 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) instance:u32
   let along=normalize(vec2f(local.y,-local.x)+vec2f(.0001,0.));
   let e=f32(index%2u);
   let f=f32(index/2u);
-  let top=smoothstep(.46,.91,-r.y/max(1.,distance));
-  let swing=branchWind(p)*h;
   let width=h*(.84+.38*fract(s*31.));
+  let viewToCentre=vec3f(r.x,-r.y-h*.471,r.z);
+  let elevation=viewToCentre.y/max(1.,length(viewToCentre));
+  let incline=smoothstep(.231,.694,elevation);
+  let top=smoothstep(.724,.979,elevation);
+  let middle=incline*(1.-top);
   let side=along*(e-.5);
   let pole=vec2f(-along.y,along.x)*(f-.5);
-  let offset=(side+pole*top)*width+swing*f*f;
-  let rel=r+vec3f(offset.x,h*mix(f-.029,.616,top),offset.y);
+  // The intermediate plane spans the diagonal of the same crown.
+  // Keep the roof albedo and displacement fixed to the tree at the pole.
+  let bend=mix(f,.616,top);
+  let swing=branchWind(p)*h*bend*bend;
+  let tilt=1.25*.707106781;
+  let offset=(side*(1.+.065*middle)+pole*(tilt*middle+top))*width+swing;
+  let y=mix(mix(f-.029,.471+tilt*(f-.5),incline),.616,top);
+  let rel=r+vec3f(offset.x,h*y,offset.y);
   let spin=s*6.2831853;
   let cs=vec2f(cos(spin),sin(spin));
   let roof=vec2f(dot(side+pole,cs),dot(side+pole,vec2f(-cs.y,cs.x)))+.5;
   let angle=fract(s+atan2(-along.y,along.x)*.15915494)*8.;
   let light=(.76+.32*fract(s*53.))*(.73+.27*data.y);
-  let shade=vec3f(.73,.71,.68)+vec3f(.43,.43,.45)*(.34+.66*f);
+  let shade=vec3f(.73,.71,.68)+vec3f(.43,.43,.45)*(.34+.66*bend);
   let color=mix(vec3f(.88,.97,.92),vec3f(1.14,.986,.83),s)*light*shade;
-  return Crown(clip(rel),vec4f(e,1.-f,roof),vec4f(color,blend),r,vec4f(floor(specimen.w),angle,top,width));
+  return Crown(clip(rel),vec4f(e,1.-f,roof),vec4f(color,blend),r,vec4f(floor(specimen.w),angle,incline+top,width));
 }
 fn plate(col:f32,row:f32,uv:vec2f,lod:f32)->vec4f {
   let inset=.5*exp2(ceil(lod))/384.;
   let st=(vec2f(col,row)+clamp(uv,vec2f(inset),vec2f(1.-inset)))/9.;
   return textureSampleLevel(foliage,linearAtlas,st,lod);
 }
+fn middlePlate(col:f32,row:f32,uv:vec2f,lod:f32)->vec4f{
+  let inset=.5*exp2(ceil(lod))/384.;
+  let st=(vec2f(col,row)+clamp(uv,vec2f(inset),vec2f(1.-inset)))/8.;
+  return textureSampleLevel(tilted,linearAtlas,st,lod);
+}
 @fragment
 fn fragment(in:Crown)->Out {
   let row=in.directions.x;
   let angle=in.directions.y;
-  let top=in.directions.z;
+  let incline=saturate(in.directions.z);
+  let top=saturate(in.directions.z-1.);
   let lod=clamp(log2(max(1.,length(in.rel)*384./(in.directions.w*view.outputSize.y)))-.28,0.,6.);
   if(in.coloring.w>=threshold(in.position.xy)){discard;}
   var base=vec4f(0.);
-  if(top<1.){
+  if(incline<1.){
     let a=plate(floor(angle),row,in.uv.xy,lod);
     let b=plate((floor(angle)+1.)%8.,row,in.uv.xy,lod);
     base=mix(a,b,smoothstep(.13,.87,fract(angle)));
+  }
+  if(incline>0.&&top<1.){
+    let a=middlePlate(floor(angle),row,in.uv.xy,lod);
+    let b=middlePlate((floor(angle)+1.)%8.,row,in.uv.xy,lod);
+    base=mix(base,mix(a,b,smoothstep(.13,.87,fract(angle))),incline);
   }
   if(top>0.){
     var overhead=vec4f(0.);

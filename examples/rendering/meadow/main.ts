@@ -71,6 +71,7 @@ async function start() {
     skeleton: wood.skeleton,
     stems: cells.stems,
     trees: cutout(wood.wood, 7),
+    tilted: cutout(wood.oblique, 7),
     ground: cutout(wood.ground, 7),
     litter: cutout(wood.litter, 7),
     aerialScan: cutout(wood.aerial, 7),

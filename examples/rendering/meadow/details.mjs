@@ -41,6 +41,8 @@ try {
     ['aerial', 5, 0, 0, 0],
     ['rim', 8, 0, 0, 0],
     ['canopy', 9, 0, 0, 0],
+    ['oblique', 3, 107, 310, -1743],
+    ['zenith', 3, -41, 516, -1920],
   ]) {
     if (selection && !selection.split(',').includes(name)) continue
     if (id === 9 && !(await page.locator('#shots button').nth(8).count())) continue
