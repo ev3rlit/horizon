@@ -1,3 +1,4 @@
+import type { ReceiverVolume } from './receivers'
 import { budShape } from './buds'
 import { meadow, sequence } from './planting'
 import { sun } from './sun'
@@ -41,7 +42,14 @@ export function shadowProfiles(skeleton: Float32Array) {
 }
 type Profile = ReturnType<typeof shadowProfiles>[number]
 const conservative = [{ low: -0.13, high: 1.12, radius: 0.84 }]
-export function shadesEye(x: number, y: number, z: number, h: number, bands: Profile) {
+export function shadesEye(
+  x: number,
+  y: number,
+  z: number,
+  h: number,
+  bands: Profile,
+  receives?: ReceiverVolume,
+) {
   const width = Math.abs(x * sun.horizontal[0] + z * sun.horizontal[2]) - sun.width - 0.04
   const elevation = x * sun.vertical[0] + y * sun.vertical[1] + z * sun.vertical[2]
   const depth = -x + 0.39 * y + 0.225 * z
@@ -55,6 +63,7 @@ export function shadesEye(x: number, y: number, z: number, h: number, bands: Pro
       sun.height + 0.04 + 0.356 * r + sun.vertical[1] * half
     )
       continue
+    if (receives && !receives(x, y + mid, z, Math.hypot(r, half) + 0.18)) continue
     if (Math.abs(depth + 0.39 * mid) <= 55.6 + 1.026 * r + 0.39 * half) return true
   }
   return false
@@ -64,9 +73,10 @@ export function shadesEye(x: number, y: number, z: number, h: number, bands: Pro
 // its transition. Never drop nearer trees to enforce a fixed number per shot.
 export function treeIndex(land: Land, skeleton?: Float32Array, stands = directory(land.trees)) {
   const profiles = skeleton && shadowProfiles(skeleton)
-  return (p: Pose) => {
+  return (p: Pose, receives?: ReceiverVolume) => {
     const frontOrder: { distance: number; x: number; z: number; h: number; type: number }[] = [],
-      shade: number[] = []
+      shade: number[] = [],
+      projected: number[] = []
     const ca = Math.cos(p.yaw),
       sa = Math.sin(p.yaw),
       cp = Math.cos(p.pitch),
@@ -84,8 +94,13 @@ export function treeIndex(land: Land, skeleton?: Float32Array, stands = director
       // A trunk behind the eye can still shade visible grasses. Select
       // against the light before testing the camera's four side planes.
       const bounds = 0.84 * h + 0.6
-      if (shadesEye(dx, dy, dz, h, profiles?.[Math.floor(type)] ?? conservative))
+      const crown = profiles?.[Math.floor(type)] ?? conservative
+      if (shadesEye(dx, dy, dz, h, crown)) {
         shade.push(x, z, h, type)
+        // Close twigs and boughs have their own larger wind envelopes.
+        // Keep the full set for them even when a distant spray misses.
+        if (receives && shadesEye(dx, dy, dz, h, crown, receives)) projected.push(x, z, h, type)
+      }
       const radius = Math.min(46, 12 + h * 2.24)
       if (dx * dx + dz * dz + dy * dy > radius * radius) return
       const along = sa * dx + ca * dz
@@ -108,7 +123,8 @@ export function treeIndex(land: Land, skeleton?: Float32Array, stands = director
       color[4 * i + 2] = h
       color[4 * i + 3] = type
     }
-    return { color, cast: new Float32Array(shade) }
+    const cast = new Float32Array(shade)
+    return { color, cast, projected: receives ? new Float32Array(projected) : cast }
   }
 }
 

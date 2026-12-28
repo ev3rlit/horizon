@@ -2,6 +2,7 @@ import { extent, type Land } from './land'
 import { meadow, mulchLayer } from './planting'
 import { lift, toSurvey, valley, mapStretch, grade } from './watershed'
 import { area, batch } from './ribbons'
+import type { ReceiverVolume } from './receivers'
 import type { Pose } from './camera'
 
 // The projection of a mulched patch can miss the eye but still cover the
@@ -42,7 +43,12 @@ export const groundBounds = (land: Land) => {
     return { low: low + y - padding, high: high + y + padding, cover }
   }
 }
-export function bedDraw(land: Land, pose: Pose, source: { data: Float32Array; cast: number }) {
+export function bedDraw(
+  land: Land,
+  pose: Pose,
+  source: { data: Float32Array; cast: number },
+  receives?: ReceiverVolume,
+) {
   const bounds = groundBounds(land)
   const { data, cast } = source
   const total = (data.length / 4) * area
@@ -82,6 +88,7 @@ export function bedDraw(land: Land, pose: Pose, source: { data: Float32Array; ca
       depth > 0 &&
       Math.abs(dx * ca - dz * sa) <= tx * depth + alongPad &&
       Math.abs(center * cp - forward * sp) <= ty * depth + Math.abs(sp) * alongPad + Math.abs(cp) * pad
+    if (!inside && receives && !receives(dx, center, dz, Math.hypot(radius, radius, pad))) continue
     ;(inside ? visible : shadow).push(gx, gz, 0, 0)
   }
   const rows = new Float32Array(visible.length + shadow.length)

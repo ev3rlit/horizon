@@ -1,3 +1,4 @@
+import { receiverVolume } from './receivers'
 import { bedDraw } from './bed'
 import { testGaps, groupCount } from './gaps'
 import { seedbed } from './germination'
@@ -98,11 +99,12 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     const next = [pose.x, pose.z, pose.yaw, pose.pitch, pose.height].join(',')
     if (next === key) return count
     key = next
+    const receives = receiverVolume(pose)
     selected = bands.map((b, i) => {
       const source = selectCells(b, pose, land)
       candidates[i] = (source.data.length * area) / 4
       if (b.id === 'mulch') {
-        const { data, cast, visible } = bedDraw(land, pose, source)
+        const { data, cast, visible } = bedDraw(land, pose, source, receives)
         shadow[i] = cast
         instances[i] = visible
         return data
@@ -114,15 +116,15 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     })
     testTips = tips >= 0 && testGaps(candidates[tips], pose.height)
     count = candidates.reduce((n, a) => n + a, 0)
-    const nearby = trees(pose)
-    const buds = selectShoots(land, skeleton, nearby.cast, pose)
+    const nearby = trees(pose, receives)
+    const buds = selectShoots(land, skeleton, nearby.cast, pose, true, receives)
     visibleShoots = buds.visible
-    const limbs = detailedWood(land, nearby.cast, pose)
+    const limbs = detailedWood(land, nearby.cast, pose, receives)
     visibleJoints = limbs.visible
     selected.push(
       nearby.color,
       range.update(pose),
-      nearby.cast,
+      nearby.projected,
       buds.all,
       tufts >= 0 ? nearClumps(selected[tufts], pose, land) : new Float32Array(),
       limbs.all,

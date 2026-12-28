@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
+import { receiverVolume } from './receivers'
 import { vantage } from './camera'
 import { survey } from './land'
 import { meadow, mulchLayer } from './planting'
@@ -82,4 +83,15 @@ test('projection of short stems remains conservative at signed patch boundaries 
       }
     }
   }
+})
+
+test('filtering receivers keeps the entire eye prefix and removes only unreachable shadow cells', () => {
+  const p = vantage(3)
+  const cells = selectCells(mulchLayer, p, land)
+  const all = bedDraw(land, p, cells)
+  const kept = bedDraw(land, p, cells, receiverVolume(p))
+  assert.equal(kept.visible, all.visible)
+  assert.ok(kept.cast >= kept.visible && kept.cast < all.cast)
+  const words = (all.visible * 4) / area
+  assert.deepEqual(kept.data.subarray(0, words), all.data.subarray(0, words))
 })

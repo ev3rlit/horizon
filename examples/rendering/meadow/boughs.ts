@@ -1,3 +1,4 @@
+import type { ReceiverVolume } from './receivers'
 import type { Pose } from './camera'
 import type { Land } from './land'
 import { meadow } from './planting'
@@ -52,7 +53,7 @@ function sections(tree: Float32Array) {
 
 export function boughIndex(skeleton?: Float32Array) {
   const profiles = skeleton && sections(skeleton)
-  return (land: Land, trees: Float32Array, pose: Pose) => {
+  return (land: Land, trees: Float32Array, pose: Pose, receives?: ReceiverVolume) => {
     if (!profiles || trees.length === 0) return { all: new Float32Array(), visible: 0 }
     const visible: number[] = [],
       remainder: number[] = []
@@ -89,6 +90,7 @@ export function boughIndex(skeleton?: Float32Array) {
           d = cp * f + sp * y
         const off =
           Math.abs(ca * u - sa * v) > d * tx + r * ex || Math.abs(y * cp - f * sp) > d * ty + r * ey
+        if (off && receives && !receives(u, y, v, r)) continue
         const group = off ? remainder : visible
         group.push(x, z, height, type, b.i, 0, 0, 0)
       }

@@ -1,3 +1,4 @@
+import type { ReceiverVolume } from './receivers'
 import { outerLeafRange, budShape } from './buds'
 import { meadow } from './planting'
 import { wgsl } from '@everlight/rendering'
@@ -64,6 +65,7 @@ export function selectShoots(
   trees: Float32Array,
   pose: Pose,
   clip = true,
+  receives?: ReceiverVolume,
 ) {
   if (!skeleton || !trees.length) return { all: new Float32Array(), visible: 0 }
   const picked: number[] = [],
@@ -129,6 +131,7 @@ export function selectShoots(
         (distance < -radius ||
           Math.abs(ca * x0 - sa * z0) > tx * distance + radius * ex ||
           Math.abs(y0 * cp - along * sp) > ty * distance + radius * ey)
+      if (outside && receives && !receives(x0, y0, z0, radius)) continue
       const group = outside ? back : picked
       group.push(x, z, height, type, k, 0, 0, 0)
     }
