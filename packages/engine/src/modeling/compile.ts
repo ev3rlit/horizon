@@ -74,16 +74,24 @@ function local(node: Extract<ModelNode, { kind: 'transform' | 'between' }>, path
   }
   return placed(node)
 }
-export function placed(node: Placing): Affine {
-  const [x, y, z] = node.rotation ?? [0, 0, 0]
+/** Convert local XYZ Euler angles in radians to the quaternion used by placements and mesh parts. */
+export function rotationXYZ([x, y, z]: readonly [number, number, number]): readonly [
+  number,
+  number,
+  number,
+  number,
+] {
   const a = Math.cos(x / 2),
     b = Math.cos(y / 2),
     c = Math.cos(z / 2)
   const u = Math.sin(x / 2),
     v = Math.sin(y / 2),
     w = Math.sin(z / 2)
+  return [u * b * c + a * v * w, a * v * c - u * b * w, a * b * w + u * v * c, a * b * c - u * v * w]
+}
+export function placed(node: Placing): Affine {
   return basis(
-    [u * b * c + a * v * w, a * v * c - u * b * w, a * b * w + u * v * c, a * b * c - u * v * w],
+    rotationXYZ(node.rotation ?? [0, 0, 0]),
     node.scale ?? [1, 1, 1],
     node.position ?? [0, 0, 0],
   )
