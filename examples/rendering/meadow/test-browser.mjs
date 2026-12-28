@@ -3,7 +3,7 @@ import { resolve, sep } from 'node:path'
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
 
-export const output = resolve('artifacts/wilderness')
+export const output = resolve(process.env.WILDERNESS_RESULTS ?? 'artifacts/wilderness')
 mkdirSync(output, { recursive: true })
 export const startBrowser = () =>
   chromium.launch({
@@ -15,7 +15,7 @@ export const startBrowser = () =>
 // No dev server, hot reload or third-party page can influence the capture.
 export async function renderPage(browser, api, height, extra = '', path = 'meadow/?view=1') {
   const editor = path === 'editor'
-  const root = resolve(editor ? 'packages/editor/dist' : 'artifacts/demos')
+  const root = resolve(editor ? 'packages/editor/dist' : (process.env.WILDERNESS_BUILD ?? 'artifacts/demos'))
   const width = (height * 16) / 9
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
   page.setDefaultTimeout(60000)
@@ -63,6 +63,7 @@ export async function renderPage(browser, api, height, extra = '', path = 'meado
     }
     return {
       renderer,
+      bundle: document.querySelector('script[type="module"][src]').src.split('/').at(-1),
       size: [canvas.width, canvas.height],
       trees: +document.body.dataset.trees,
       reach: +document.body.dataset.reach,

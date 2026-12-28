@@ -14,6 +14,8 @@ try {
   )
   const settled = () => page.waitForFunction(() => document.body.dataset.settled === '1')
   await settled()
+  // The demo hides the HUD while the cursor is idle during shader compilation.
+  await page.mouse.move(75, 85)
   const panel = page.locator('#plant-inspector')
   assert.ok(await panel.isVisible())
   const dock = await page.locator('#dock').boundingBox()
@@ -26,9 +28,17 @@ try {
   await page.screenshot({ path: join(output, 'editor.jpg'), quality: 92 })
   await page.addStyleTag({ content: '.hud,#stick,#plant-inspector{display:none!important}' })
   const rows = []
-  for (const field of ['blades', 'ears', 'forbs', 'tufts', 'wind']) {
+  for (const [field, view] of [
+    ['blades', 1],
+    ['ears', 1],
+    ['forbs', 7],
+    ['tufts', 1],
+    ['wind', 1],
+    ['blades', 2],
+    ['wind', 3],
+  ]) {
     const frame = await page.evaluate(() => Number(document.body.dataset.frames))
-    await page.keyboard.press(field === 'forbs' ? '7' : '1')
+    await page.keyboard.press(String(view))
     await page.waitForFunction(
       (f) => +document.body.dataset.frames > f && document.body.dataset.settled === '1',
       frame,
@@ -64,7 +74,7 @@ try {
     )
     assert.equal(await panel.locator('input').inputValue(), value.previous)
     assert.ok(reference.equals(await page.screenshot()), field + ' should restore the original render')
-    rows.push({ field, ...value, changed: true, identicalOnRestore: true })
+    rows.push({ field, view, ...value, changed: true, identicalOnRestore: true })
     console.log(field, 'edit/restore OK')
   }
   await check()
