@@ -1,0 +1,364 @@
+{
+  "editor-webgl2": {
+    "host": "editor",
+    "api": "webgl2",
+    "measure": false,
+    "build": {
+      "index.html": "1d11d0d431eb8a2cdd24991c84fb3e690804470296f919d354e824fe2c979d5d",
+      "assets/BufferGeometryUtils-71v6_-EK.js": "642b95b61b47e0797ea5cd196833b62ce4572e8611502b5214ad63722717119d",
+      "assets/MeshletDrawingPipeline-q0YeF7XJ.js": "90ea5cf6c3d0cdd85b2d27f241f5717cbe9429b371eb2bc6d8834f452455735d",
+      "assets/MeshletGeometryUtils-BuZuv9HF.js": "5792d2dd39167cc2475fa984a50bbfa802f32e334fc94c8b146fc6f26d5bf18d",
+      "assets/Sample-Cc3tH-zh.js": "2f291ccbb1d3a5b67c900b0b8de10cacbbf4b0e8cbb71576dc5aeee56f490518",
+      "assets/VisibilityBufferDrawingPipeline-C7NvCOTJ.js": "4c8eff03547dbdbd1bb43db748284483ef8ca78ca285031b8b8b566a331e1217",
+      "assets/World-D5QZcenI.js": "50454e9e2cf9ceb2a9b77a008129d43d1960369e8b83acbcbe5394aa0f655c36",
+      "assets/alpine-archive-CpUKvrsI.js": "daf4a77448cfe97221374269688a202a69171930a8cde770105dcf08ec615eea",
+      "assets/bank-color-0-BMy_K3Gs.jpg": "9c618aab3b71bae183b297067bee1a4111b9ff511b8ec74eb3d216a54204cdfd",
+      "assets/bank-color-1-C6jFUXQc.jpg": "2fee0f8655eb96675c22d1b21e9980ebb2110263e6958188e07769a5fe42a811",
+      "assets/bank-color-2-DNnBcNS3.jpg": "2a3a2bbe48171d3905dc006d05ccf44e977b309da3cef190b3cf727e3dc76efa",
+      "assets/bank-color-3-Cs4wZNFD.jpg": "a2c421fb4d9d6d5b57ed0d0683bb896ccaf17a0285a9fc0ce0de6ad02fc176d7",
+      "assets/bank-normal-0-BuVIYWxk.jpg": "7fe491d5d969cba3070442d292279a30ea4cee0415719c15dcf5bb287d9a2abb",
+      "assets/bank-normal-1-CWJnzmdn.jpg": "e81d9453b42b60982eedd3206a57b2ef29b4dcc874e35e0adecacd4d3eafd0c0",
+      "assets/bank-normal-2-i9hE3v5x.jpg": "9e58483f3694e7b32aac0861b1bb9658cfac181386585b5290e804709fb959f0",
+      "assets/bank-normal-3-DO44HH8A.jpg": "dcf040f1208e90302d64dc38dd6edf14ee4f746ea237690b25ac46f9f2c6298e",
+      "assets/bank-properties-0-BZF0DcZx.jpg": "705694608df5824c45a786d5282ff65ce2f0f00eaa0d75c1708d8cc42becbfe1",
+      "assets/bank-properties-1-X8ABoVlr.jpg": "c96c55250334391208bafda4f89a30f3b9104b3287cea4e412afbbc37b6fd3c2",
+      "assets/bank-properties-2-Adoy77jz.jpg": "71fd7a2716493b5e101d7aeb816e39f428497333c8d9d9ac1f1a19dcbaf317cf",
+      "assets/bank-properties-3-C0cvgNgT.jpg": "cbd4a6a4bcacf15d75daea07feaa91b9837115c45ef89a03c7bf1e44af8c5d5a",
+      "assets/braces-CVlsrmd4.js": "bd8760b67950dea873becbab451907fe05b2f4e300ea759859b6c7eda268bbad",
+      "assets/branch.worker-B6wyLrZs.js": "9f6b4a1573fbb5d8e3032b5f149679079ad759e4e0722312c21c5416ec2ac3a2",
+      "assets/check-BYChG5vw.js": "aa4839d2fd72325d9c58815adaf6db3177a587a86b7bc70ebb0cb2471b1a1113",
+      "assets/cinematic-5Dmr7bV3.css": "142d0d496954490e1917f1cee1ba88fc15c3b90134b0aad02eaebff6be501da4",
+      "assets/cinematic-DUIICvRa.js": "85ee7907e746d5e22efee23fe6a2d03e0f6a1addf43c52161f8d50df1204ac6b",
+      "assets/clay-Cf_vqKbN.jpg": "e6610b305afd566612cb0e3f604661d82a399cef0fe7b61d6ce0a40136a87a1f",
+      "assets/coast_land_rocks_02-DKR37Efp.avg": "acc76c7f0501f44668ca94a70a482ae446382304d5c0b94903b1a11449df7036",
+      "assets/coast_land_rocks_02-arm-CTee2-kc.jpg": "164a36dd399497f3fdeec108319836258488f20c34857172658677780e715c0a",
+      "assets/coast_land_rocks_02-base-CXbGK4tk.png": "8da511a13c7f1cd56c25d247efe78e72ad6427c4b9ff433b14bc12716f50f12d",
+      "assets/coast_land_rocks_02-color-DzNRlvAY.jpg": "8bb3d1b27a8434e80eb78a1aeb67ba12d1a9487fe6a99e33eee9676bdcbb8da4",
+      "assets/coast_land_rocks_02-detail.r8-nx3WUyFR.bin": "4c0d9b65d1ca42a90180b9fe3f62c5d357606281d86da0c598b1111492a3c0bb",
+      "assets/coast_land_rocks_02-normal-DV0vLqKb.jpg": "7d5ca19d77f219ba142539756a514fbd01cb87aad86d26d4de5799107322a408",
+      "assets/coast_land_rocks_02-surface.rgba-BVobz7wY.bin": "62c709842238cf1cd042fb8db132deb5fa894d3099c5ecacfef1fe8148891f59",
+      "assets/coastal_cliff_04-DMFFlmG-.avg": "2f7fcadef3a58f0a081f1c75fd0e593f627b489fd794f8fb17bae4bfdbddd642",
+      "assets/coastal_cliff_04-arm-CQi05WCJ.jpg": "8ca9907da602da45dfd88da6713524b87ed6a845da9cd5d1242900fd656b5203",
+      "assets/coastal_cliff_04-base-DnXBbHIr.png": "49c9da693989b6655f0d60e5fee8f59fa908d22083b1768ca1d6c82f661c8a66",
+      "assets/coastal_cliff_04-color-BhaVUyu7.jpg": "135e0bbe0ed99d420f7602dc49898526e47701db1ce1dc044f6e3a3487e0ddcc",
+      "assets/coastal_cliff_04-detail.r8-yhvy6YBc.bin": "0f4d157751a08be992bcbe6219141f3f8c83f6537b1a6db5cce425d0c05373f8",
+      "assets/coastal_cliff_04-normal-ClO09Gyq.jpg": "57732de102b69b05f2719683bacbcb15ebdb90ab35baf2712230749e9f7699a1",
+      "assets/coastal_cliff_04-surface.rgba-BTc1U5RT.bin": "128097e2c159a17049c4abd55323bf1650cca8bbfcaea726c8a4e114370f2d63",
+      "assets/color-Br2mv1HS.jpg": "2b9ac0ee5b59c38c9286d28bafc49149151dcf1bd8e8216f0141a479522591e7",
+      "assets/crag-patina-1f6pJn4d.jpg": "203772080d8cf61ce42348acd7c0409cb81628d23084ae1319707554e5f98529",
+      "assets/crag-patina-B5G5DUxl.jpg": "790d18faca5f21ab648b9f65f4d486cfbc3a95a869537c92d5909c364c302dc7",
+      "assets/crag-relief-C1prUuR3.jpg": "4e75fc0fe97d3d2f18f8e8b9ab4c5ec15d97c183d9723a23ee4cc30ac6825309",
+      "assets/crag-relief-GPRSh11b.jpg": "333ea4fbadac8c4fe507934fe8210c6c4eaa624ad2784daebd9c20ab6043ff70",
+      "assets/crags-CkK8DqTN.avg": "4caba38c707bb96bce47889cad79752c7e2a7907d669e2bf944a2f05566e897e",
+      "assets/crags.vg-BsTQ7GRJ.bin": "4af39379790fc79721e924ab4230350447d2df7d5acae970189364a287a67636",
+      "assets/createLucideIcon-DL_aX-wS.js": "a12acdfde9ec727fcc291fc5bd77840b06a590cc1c19ab96620dbf08c345efc4",
+      "assets/declaration-BROrSQCM.js": "eb5b3e0c82d7e1458c730566de7dbee9b93106d727b5ac0947951ddb13dad85b",
+      "assets/definition-CvwAnYI2.js": "d59efa869240826b0b78f6db01e829e2cebd5755a073d73e797eeaeb0345376c",
+      "assets/diff-B7zMio9z.jpg": "a89193baf8871811c59e321264e899496ffff2a43a5d0f8c6faecb0116719b16",
+      "assets/editor-GqwifF0s.css": "517ca1a3cc692ef692c239981d515234de79df616a381b9c1e3f984f1c82dab0",
+      "assets/editor-Y8-W-I8b.js": "e3803218541c29caaa92acc2f7ac4237d012249df36701df297c5efef074bc41",
+      "assets/embedded-CFjBeJZh.js": "cbf2e838003c3c83d128c8f6b9e214312b6e49d35718b91f09c414ef027eafb3",
+      "assets/everlight.project-DnIxzNZ7.js": "ccfe4793f1d138fc4adf9bb34830c9ad949b258ced17731cb8ede31bfb9519bd",
+      "assets/generator.worker-qHysPmMU.js": "80a1f705aca644ed9a6bd1ad9083af6cb10597a1ed5473c4102707a9d25cd900",
+      "assets/gravel-diff-Bgro7oq9.jpg": "8272ca49a4f1e1c7e25be83f5728774a7d04f3acdbf9f5fcfb77c6cb3052ff1d",
+      "assets/gravel-nor_gl-Cy8vB7Fq.jpg": "e071fab0629de76ff3065f38006dfb455b61c6bbb3b8eec3cbd7ba575a733f5f",
+      "assets/gravel-surface-CPU4O-SU.png": "bbab191bea86622928e15de9f19190cfe8af863b99107986cf71ac8592c979e3",
+      "assets/hall.runtime-P0nIDPF_.js": "41940574990690870914f38db067134dfd1cca8f9b32f64f962b05bad08934cb",
+      "assets/hall.world-f6mvd_kt.js": "03e1e131156f9741a22e973bb3d63b7bb9f0088f2c097b50d56863609492a298",
+      "assets/heath-Bj0VL_zK.png": "4abfe188925d54310452c2dbcf7ef75797ebe042c216433bec834bc7c1850d12",
+      "assets/heath-Bybsncxj.jpg": "7877dc2991b47f906adfc63935dd335b5ff659945a29edb84047a8dbf789147f",
+      "assets/hummocks-CQ6e8-qX.jpg": "d200846137ec0262f7cd5b3dc49525057c26685e76eeae73fadb386a64654be5",
+      "assets/hummocks-z617yYeG.png": "55facc88f25d992ba1c23c772b8f3cb2a8d9b4faa526d591df3126b51011d06d",
+      "assets/ibm-plex-mono-latin-400-normal-B6RhGwqP.woff2": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f",
+      "assets/ibm-plex-mono-latin-400-normal-VQZwGNOI.woff": "57650dc92f3665d38e6090ee3bd94d083add53a2e8f54eb7d7c89bad63b2c578",
+      "assets/import.worker-CUNWnXTI.js": "b384cb0b028b0b30927ceafba55ebefe88433fff7a9a2050b9d57e584138a0d0",
+      "assets/index-C-lEic2p.js": "9939a7ba0b5d6324056a2ef4bc179826ddd4e8b680073ae2c8e431583cc49587",
+      "assets/index-CLvIJSaQ.css": "4901bbca8e2e3bd9523c56e788563c49d16c0656b424f67f7513f75353938f1a",
+      "assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2": "ca157063339ac4ad418f214f3abfed119b0798ab4d377386ce5c9e5a7a435ebd",
+      "assets/inter-cyrillic-wght-normal-DqGufNeO.woff2": "71d5ee93cc1e9f1d520a3a8b66456de18c7879d8df09d57fcd2eaff75fef0075",
+      "assets/inter-greek-ext-wght-normal-DlzME5K_.woff2": "6e9e020a25f9b56d418f2c085b1d3c09725a4da23fe693a5b463064606732190",
+      "assets/inter-greek-wght-normal-CkhJZR-_.woff2": "1be3448e292fbf05ffe176fe1e43f135013d50b1e7d324ad1a558f623d3bb6f6",
+      "assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2": "5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2",
+      "assets/jsx-runtime-Bf270uCm.js": "e0c26579f38bb3b0f91dd9a33160bcdc942d122b8600a06684d833cd73a08177",
+      "assets/jungfrau-BDsQxP-V.jpg": "8779ebf8b7a4d6c396906b22a53eec059a8afb71d41427dd4508b0928ccff81a",
+      "assets/jungfrau.r16-CfXz8fly.js": "269b850239d0b90f123179d5b0811708bca8377f5d3fa0dc3424d6c13fb3964a",
+      "assets/jungfrau.r16-VG9pC1bf.js": "37f993fd7ce1f63f42837a6c9754be93ac57900314ec9ec348c969390e0b93f6",
+      "assets/krossa.r16-DA5dq0NV.js": "93447d9f7327110a0cfdff165b28897f5205b96273fe64e41ba5d0db28914509",
+      "assets/krossa.r16-Dr0U0uZb.js": "4293902d5970731cf33f26f766eee5cfca35d7c172c25ae36141ef403e7213a2",
+      "assets/landmannalaugar.r16-CdAEIZzn.js": "917eee4fd1b275f7d1b27c59d2a1cdbdbbc1eb32ce770a02c94c1dfc9f8fce76",
+      "assets/landmannalaugar.r16-DM_HJeLx.js": "ac10bdfb5965a6e79d5d242017ad61e75b0c58409acff7a533a14d684051f37a",
+      "assets/lava-C5nc8gBs.jpg": "3ede992e67279ebee74206dba74181127db785fb27213b94621847d7593224e6",
+      "assets/lava-Dx16XvIG.jpg": "b5d7b2ded51b09a5701a15cde6f1c91f8d95c706b73f9590eeffa6485fc2f2f0",
+      "assets/lichen-COsY1GJw.jpg": "b9eb55880318e5718aa7d0418247ed188c018a44030dd9fae12720b5f2360e05",
+      "assets/lichen-DVNU4gVf.jpg": "6e952f45ffa2336e4e480243bfafef00a5b3b9d718086f74142e35fff61d1c2e",
+      "assets/live-world-BLd3us_v.css": "362885c15aa1f0723dee65a0de2f36fb8f1da3e4f292e23876a8a07a68700c0b",
+      "assets/live-world-_ycq2mqo.js": "303f838c21e5ddc5d6a23ad546c64cc602d5fb1126962540b9f133245c25f13d",
+      "assets/mark-zM2bbJM0.svg": "49b1a429f1d5960fa54c05a81005e00219badcc86eccca33fca61107ac5e46d0",
+      "assets/matterhorn.r16-D-LuAYkZ.js": "9802e4ec2bc556f349f656b3b705873270ceb7bfe7de3320ca0d0c8453dc2936",
+      "assets/matterhorn.r16-FlQQuCVl.js": "74dee5fe11b666bc170a4ae4f6d0e3f7f60b4ad10d7ca01c0a08901753f1ba56",
+      "assets/micro.worker-DZ7VS5Pi.js": "35c945ed58313009cdf8e508ca5232f305067991ab203cec25699729cb96331a",
+      "assets/moss-BT3xBhKO.jpg": "870b0e32ae43c00512591d8a0e596306ab6e367acd2ca522818eed51c194722c",
+      "assets/moss-C2gTUEfT.jpg": "6c5ceb1a75c4b67867707e9cccfaddce7321b784b2253d4d45920953f9104c21",
+      "assets/namib.r16-BNsXaiM7.js": "4c0fd8e234b137654366ce1822c655e86c0b5a66e693b24c43d62e9b33bc34d2",
+      "assets/namib.r16-CfLLFVZp.js": "4df7b86fe697378bbe2f3ab31c1d986d052a59ef554ac623543699dfaef66b25",
+      "assets/nor_gl-B_SXksMK.jpg": "3bd920dcdb4253641a77343ab50a4f16ea573310bb4397dd72139cadf987868a",
+      "assets/normal-B_irxu9_.jpg": "c957c4f4b14914845546ce407b21fea7607d08a567acf20fd15fdeabb89dfc74",
+      "assets/observation-CzEagFG3.js": "1e1381178279451f5d67c97302d9cf1c28dd152ed20f933dc038718fcac555e4",
+      "assets/project-BUJSz3WT.js": "04a935a87126288aaba12918718c76cc551f7cf0191c950428d7b4531c12cd6d",
+      "assets/project-LAQszHpA.css": "7d6f77b14235b3021830c7d872bbcc80bb202a60f16091d17c7a40ace9731aea",
+      "assets/project-host-BLiELnwj.js": "0a0dee0fdcb2b4e61f3b97e8d600fc926058e7a3651a7bd41fa8a889b831891e",
+      "assets/properties-DQEx4NFd.jpg": "109eaf7dc87e9d147b6904b62c4fea8fd79cd1792d6ba31491555d7e57c76fcb",
+      "assets/random-dTCMDlQV.js": "cd97fc259233728e5331b2ce6ce2f8a75e22cd3a14eb426e736c70d0c938aff8",
+      "assets/renderer-SbSejd-P.js": "4a3ebde33d2cf1a77f393e6cd490f4fe2a1fffb870a63ec12227974d9ce199bb",
+      "assets/resources-B8i1pMSY.js": "a039dcd5a6e92abcfc143ca07f46fd2e8b3a4aeb6cbbfc1b54db3a41993f551c",
+      "assets/result-BlAZH7N4.js": "dba4fd88f89390c125d3194d1914182d9755494352732f52f67fcb07d2f96409",
+      "assets/river.worker-D85HcYB8.js": "a44e601de3d5012f9bbb72d61b9be87226732726813bf7a19417f3c48fbfe9ea",
+      "assets/romsdalen--WIj6brr.jpg": "140fd4c634c5efce1aea518ec977bd7ef314aaa159f5d4fb904f9c766538f755",
+      "assets/romsdalen.r16-B--rLhyy.js": "a470d186679ce5ad0aff3a00731b85348f6f2604a4d44bb341975d9722763391",
+      "assets/romsdalen.r16-CJLLje6g.js": "c4771989b0ab559327e0c6e972c0b768eca0fc4c75b40934b2a9db69bb783c6f",
+      "assets/sand-BCBTgx8U.jpg": "987b04466e5cccde46f578f70404e262e59ec5cef43fe9f5516371eeee734baa",
+      "assets/sand-FXzW9QR0.jpg": "d05256ef37627bca763551e7ff12fe33e8735f8a35a99bde1562c1bd016f7250",
+      "assets/screen-BXi8wUkL.js": "7a66e958be0e026bb6524c397a4ae351e1e7756e93e56d868d2cea8b1c3774ca",
+      "assets/session-B9LdI5-L.css": "5a29b3215c6e52905955ec89cad236530bbf90f5d8b6ce7a6aa67a880c5f850f",
+      "assets/session-BfMxYhEt.js": "d79b1ec31abe375ff47764bd7def64288e8ef44ed3dad0b8dd0d5113aff53384",
+      "assets/sha2-Dj7RgjT9.js": "5364e51727135f2fdcf9a326741cbdf5512b95ba056a559d7913605a38e2dfd8",
+      "assets/shingle-Bu8X-WTM.js": "7d5c2b70f47cf3c8e6ffe651549d30905e1a789abe39e14061ce20be6baae29a",
+      "assets/shingle-BwN75nlu.jpg": "1e54455266578e9095a5bd046be5d6adabf7fc0f52b20d3ab1d6eb3b6e18afcf",
+      "assets/shingle-DU-u3fqY.jpg": "dad40297306f7d3b2a2024574688cdaf6836c6211e630bac0f4c704ef67210d0",
+      "assets/shoots-Pms6Fwdq.jpg": "1d6e94264c02262e822f913bd8eaec7e535be2b1d35e65d8443f107707dc33ba",
+      "assets/shoots-iqZ5NLCK.jpg": "718362ccc01e1ce58aebb927b847d96979726917cc974165916ef24d0ad6733f",
+      "assets/simulation-BWJXSE4k.js": "ded154d12653e4a805c0cce8976e4078693f65ab1c3baccfac0bfa6ef37713ec",
+      "assets/spellimals-CGVtmQNB.js": "b3576519409e7f8b35dacbb202d19d8e1d0b2ba6c57d0a0fbf960a4f517f9038",
+      "assets/spellimals-animals-BjQ9hd8X.js": "d7d2d6f42481d93e32df3a5c00a19aae209723cf437d214f786d9ebae042cfe5",
+      "assets/spellimals-nature-C6mGXuhy.js": "e22e9b4667a8d766c840816ca82f3d0e3e0c16440faedcecfaca81c4696c921e",
+      "assets/stokksnes.r16-DGJs_uE_.js": "838320711ce55f800a84a5973b4895fce022421bdea2caef7c2cfcdef4ad9292",
+      "assets/stokksnes.r16-DN0I1zBv.js": "e5765e0c1b92f94edca9edb6c9bfee27ea98218e940ba71a31163b5ebec70a4e",
+      "assets/stone-BHBVK8R3.jpg": "89610d4a19e08530c57cb16484a199b696571f491cad72486ea0dd567d7041e6",
+      "assets/stone-DiyyskJe.jpg": "4268468a7aca6a6836b43e53740cac8879acee9da522817bd4796dd4056c2a0b",
+      "assets/studio.rgba16f-DsKT3o7H.gz": "9915dcc499899f9feca10ab5893974eb7eb709e361e22ead62f8e7c7be9d1c2d",
+      "assets/surface-CnNaxAy5.png": "e8f7df5222a349c41b0fed75b06ee13db20025e3272b49bd557655090c324740",
+      "assets/tactical-C6QOBtWS.js": "54f2dcce412fc7c11dfebac39e914de39aca7ed866d8d5d39ced0f56fe6b11b7",
+      "assets/terrain.worker-BZQGNclm.js": "c1fcb86b7cd5b8d6a99954e8cce3361bbc574361c4778088650a426211bf04ff",
+      "assets/three.webgpu-DJxBnrSY.js": "645249e8e20fbeb52f3d48bd8eac3045ee13e0ba0435e6a230541bbfba918297",
+      "assets/time-BpVOaHdM.js": "13dde739963627ec6f7917318cb73327ab77b7488782cba0632bed73fffb29e0",
+      "assets/workspace-n7-6ZG88.css": "811c5bfe6863fee3f87ad65ab7c069f9a4fe6cc553c06fc8b809e0879520112f",
+      "assets/workspace-uRnwUDfo.js": "c283617b29ad984b7df542dfacf36ad9b8a793d7f21a91fdf040d1324ccdf140",
+      "assets/world-C9e_-4qV.js": "f201ce3d81add0d4bb29d9fdca254b70331ee5f6aef53e629179b571e16fed1e"
+    },
+    "head": "d6892df017714bef6efa8ef9f7ccf9e82679c2f3",
+    "changes": " M docs/features/procedural-modeling/performance-v5.ko.md\n",
+    "started": "2026-12-28T09:46:21.867Z",
+    "phase": "complete",
+    "chrome": "159.0.8154.113",
+    "ready": {
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "viewport": {
+        "x": 224,
+        "y": 54,
+        "width": 974.09375,
+        "height": 854
+      },
+      "api": "WebGL 2"
+    },
+    "open": {
+      "sha256": "8e054f1c928a2683aca5474cb9a3d47647b3c9d0fa11de06228351a229968478",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "1580",
+        "revision": "1"
+      }
+    },
+    "declaration": {
+      "sha256": "1b7582f7de0265b5623af3bb61e8072b93694da4a9fb9c69a216c6c453af1849",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "1580",
+        "revision": "1"
+      }
+    },
+    "before": {
+      "sha256": "f5b0666e85cfb9115ac3176926555d4ee7b8f676aed9e1f41cdb403d0de61cc5",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "1580",
+        "revision": "1"
+      }
+    },
+    "held": {
+      "bed": "2080",
+      "numeric": "2080",
+      "selected": "테일게이트와 손잡이",
+      "pose": "후방 ¾"
+    },
+    "dragging": {
+      "sha256": "ff0b1ad7e60f7865c6b7d2b75758d5c8121de03bfd461bdbee343af419dfce87",
+      "frameOnly": false,
+      "state": {
+        "phase": "preview",
+        "bed": "2080",
+        "revision": "14"
+      }
+    },
+    "after": {
+      "sha256": "b0b7eeff9f41e3d39ebbd8fac2da7aef7d49fc25334def39e76f94d37eba4658",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "2080",
+        "revision": "15"
+      }
+    },
+    "finish": {
+      "sha256": "695ce9880e66d669f14ef32249a4fc1290e820631a70bf3463b9dea08642447c",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "1580",
+        "revision": "3"
+      }
+    },
+    "wide": {
+      "sha256": "6c469d8d0ec9ef53256e4db926bd6a628b65489de530e8d0f2469404db171ae5",
+      "frameOnly": false,
+      "state": {
+        "phase": "detail",
+        "bed": "1580",
+        "revision": "4"
+      }
+    },
+    "mobile": {
+      "sha256": "14102da9e76cefc40c8d6b9ce61c031988409d875545d372c63a9fd2dd1cdfe5",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "1580",
+        "revision": "4"
+      }
+    },
+    "checks": {
+      "controls": 17,
+      "host": "editor",
+      "held": {
+        "bed": "2080",
+        "numeric": "2080",
+        "selected": "테일게이트와 손잡이",
+        "pose": "후방 ¾"
+      },
+      "roundTrip": 1820,
+      "undo": 1580,
+      "redo": 2080
+    },
+    "savedSha256": "de363c266ef7a1c7a82d98abf310376b01c2cd47f9c7a5b4f8fc18353dbe5a9d"
+  },
+  "file-webgl2": {
+    "host": "file",
+    "api": "webgl2",
+    "measure": false,
+    "build": {
+      "Pickup.html": "25e4470a20b0d6db2a5854b16ea05cea86342bbed26af4655ad86d7e4b09e3fe"
+    },
+    "head": "d6892df017714bef6efa8ef9f7ccf9e82679c2f3",
+    "changes": "",
+    "started": "2026-12-28T09:45:54.683Z",
+    "phase": "complete",
+    "chrome": "159.0.8154.113",
+    "ready": {
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "viewport": {
+        "x": 0,
+        "y": 54,
+        "width": 1198.09375,
+        "height": 854
+      },
+      "api": "WebGL 2"
+    },
+    "open": {
+      "sha256": "14ec415689e1d5f87d1bfcba8d5680a8003cdbbe28f5d79c292f1a2e07854777",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "1580",
+        "revision": "1"
+      }
+    },
+    "before": {
+      "sha256": "1272c66ad6a626f26f0bd5a108d166db6935a4237a46937f7081038869e7dd0b",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "1580",
+        "revision": "1"
+      }
+    },
+    "held": {
+      "bed": "2080",
+      "numeric": "2080",
+      "selected": "테일게이트와 손잡이",
+      "pose": "후방 ¾"
+    },
+    "dragging": {
+      "sha256": "58d936463e91adeaa67a4529bf4e6d8a4a888186c9ff0f654e3582b4e683cdcc",
+      "frameOnly": false,
+      "state": {
+        "phase": "preview",
+        "bed": "2080",
+        "revision": "16"
+      }
+    },
+    "after": {
+      "sha256": "73f64b4c6a9dd6f764391ebc949944ac67cd822f2a9387015865e23b8725cdb6",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "2080",
+        "revision": "17"
+      }
+    },
+    "finish": {
+      "sha256": "197972d6df44c38a00fd44466efc5b9e1661680ae4ebdf3ebb5b880277fc9135",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "1580",
+        "revision": "3"
+      }
+    },
+    "wide": {
+      "sha256": "31fdd9368ec41bc3d54e6f8fd7334ba0a5e95f92b2d7345e306b76208e826cda",
+      "frameOnly": false,
+      "state": {
+        "phase": "detail",
+        "bed": "1580",
+        "revision": "4"
+      }
+    },
+    "mobile": {
+      "sha256": "cf41353ffc4408f9bc554ced04cd5cf7a43e6ab05d1e610b6f71a9a1cde7e99a",
+      "frameOnly": false,
+      "state": {
+        "phase": "settled",
+        "bed": "1580",
+        "revision": "4"
+      }
+    },
+    "checks": {
+      "controls": 17,
+      "host": "file",
+      "held": {
+        "bed": "2080",
+        "numeric": "2080",
+        "selected": "테일게이트와 손잡이",
+        "pose": "후방 ¾"
+      },
+      "roundTrip": 1820,
+      "undo": 1580,
+      "redo": 2080
+    },
+    "savedSha256": "de363c266ef7a1c7a82d98abf310376b01c2cd47f9c7a5b4f8fc18353dbe5a9d"
+  }
+}
