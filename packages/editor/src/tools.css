@@ -707,7 +707,7 @@ dialog:has(.review-panel) {
   margin-top: 10px;
 }
 .project-open nav a {
-  flex: 1;
+  flex: 1 0 auto;
   white-space: nowrap;
 }
 .project-open .issue-box {
