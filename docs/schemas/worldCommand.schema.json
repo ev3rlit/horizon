@@ -2270,6 +2270,8 @@
         "normalized",
         "ratio",
         "m",
+        "mm",
+        "in",
         "cm",
         "km",
         "s",
