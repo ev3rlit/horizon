@@ -1,0 +1,204 @@
+/** Capture a fresh production build, one host on one hardware adapter per invocation. */
+import { strict as assert } from 'node:assert'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { resolve, join } from 'node:path'
+import { checkGpuProcesses } from '../../procedural-modeling/verify-processes'
+import { withGpuPage } from '../../../packages/rendering/tools/gpu-page'
+import { within } from '../../../packages/rendering/tools/gpu-guard'
+import { views, type Shot } from './camera'
+
+const [host, api, folder, run = 'check', transfer] = process.argv.slice(2)
+assert.ok(host === 'example' || host === 'editor')
+assert.ok(api === 'webgl2' || api === 'webgpu')
+assert.ok(folder && ['check', 'scout', 'drive', 'uhd'].includes(run))
+const root = resolve(host === 'example' ? 'artifacts/red-mesa/example' : 'packages/editor/dist')
+const digest = (f: string) =>
+  createHash('sha256')
+    .update(readFileSync(join(root, f)))
+    .digest('hex')
+const [width, height] = run === 'uhd' ? [3840, 2160] : [1920, 1080]
+const events: unknown[] = []
+const report = {
+  host,
+  api,
+  run,
+  width,
+  height,
+  transfer,
+  build: Object.fromEntries(
+    [
+      'index.html',
+      ...readdirSync(join(root, 'assets'))
+        .sort()
+        .map((n) => 'assets/' + n),
+    ].map((f) => [f, digest(f)]),
+  ),
+  revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  changes: execFileSync('git', ['status', '--short'], { encoding: 'utf8' }),
+  events,
+}
+mkdirSync(folder)
+const record = (phase: string, detail?: unknown) => {
+  events.push({ phase, detail, at: new Date().toISOString() })
+  writeFileSync(join(folder, 'report.json'), JSON.stringify(report, null, 2))
+  console.log(phase)
+}
+record('preflight')
+try {
+  checkGpuProcesses()
+  await withGpuPage(
+    { contents: 'export {}', resolveDir: root },
+    async (page, { browser, url }) => {
+      const base = url + 'red-mesa/'
+      page.setDefaultTimeout(15000)
+      page.on('pageerror', (e) => record('pageerror', String(e)))
+      page.on('console', (m) => {
+        if (['warning', 'error'].includes(m.type())) record(m.type(), m.text().slice(0, 1000))
+      })
+      await page.route(base + '**', async (route) => {
+        const file = new URL(route.request().url()).pathname.slice('/red-mesa/'.length) || 'index.html'
+        if (!/^(index\.html|assets\/[a-zA-Z0-9_.-]+)$/.test(file)) return route.abort()
+        await route.fulfill({ path: join(root, file) })
+      })
+      const match = async (expect: Record<string, string> = {}, prev = '', deadline = 15000) => {
+        const result = await within('display', deadline, () =>
+          page.waitForFunction(
+            ([want, old]) => {
+              const canvas = document.querySelector<HTMLCanvasElement>('.red-mesa canvas')
+              const error = document.querySelector('[role=alert]')?.textContent
+              if (error) throw Error(error)
+              if (!canvas) return
+              const d = canvas.dataset
+              if (d.phase === 'error') throw Error('device lost')
+              if (d.phase !== 'detail' || (old && old === d.frame)) return
+              for (const [k, v] of Object.entries(want)) if (d[k] !== v) return
+              return { ...d, target: canvas.width + 'x' + canvas.height }
+            },
+            [expect, prev] as const,
+            { timeout: deadline },
+          ),
+        )
+        const data = (await result.jsonValue()) as Record<string, string> | undefined
+        await result.dispose()
+        assert.ok(data && data.adapter)
+        assert.equal(data.target, width + 'x' + height)
+        assert.equal(data.api, api)
+        return data
+      }
+      const click = async (name: string) => page.getByRole('button', { name, exact: true }).click()
+      const shot = async (name: string) => {
+        const d = await match()
+        await page.screenshot({ path: join(folder, name + '.png'), timeout: 15000 })
+        record(name, d)
+      }
+      const hide = async (hidden: boolean) => {
+        await page.keyboard.press('h')
+        await page.locator('.red-mesa header').waitFor({ state: hidden ? 'hidden' : 'visible' })
+      }
+      const view = async (name: Shot) => {
+        await click(views[name])
+        await match({ shot: name })
+      }
+      const clean = async (name: string) => {
+        await hide(true)
+        await shot(name)
+        await hide(false)
+      }
+      const href = base + '?sample=red-mesa&native=1&api=' + api + (run === 'drive' ? '&matte=1' : '')
+      record('navigate', { href, chrome: browser.version() })
+      await page.goto(href, { waitUntil: 'domcontentloaded', timeout: 25000 })
+      record('ready', await match({}, '', 55000))
+      if (transfer) {
+        const old = await match()
+        await page.locator('input[type=file]').setInputFiles(transfer)
+        record('reopened', await match({}, old.frame, 55000))
+      }
+      await shot('controls')
+      await clean('follow')
+      if (run === 'drive' || run === 'uhd') {
+        if (run === 'uhd') await view('shoulder')
+        await click('12초 재생')
+        let d = await match({ mode: 'replay' })
+        await hide(true)
+        const frames = []
+        let milestone = 0
+        while (d.mode === 'replay') {
+          d = await match({}, d.frame)
+          frames.push([performance.now(), d.step, d.frame, d.contacts])
+          if (Number(d.step) >= [380, 720, 1250][milestone]) await shot('pass' + ++milestone)
+          if (run === 'uhd' && Number(d.step) >= 560) break
+        }
+        if (run === 'drive') assert.equal(Number(d.step), 1440)
+        record('tape', frames)
+        return
+      }
+      await view('vista')
+      await clean('vista')
+      await view('yard')
+      await clean('yard')
+      await view('bend')
+      await clean('before')
+      if (run === 'scout') return
+      if (host === 'example') await click('월드 편집')
+      const edit = async (control: string, prop: string, value: string) => {
+        await page.getByRole('slider', { name: control }).press('End')
+        await match({ [prop]: value })
+      }
+      await edit('첫 굽이 이동', 'bend', '12')
+      await clean('after')
+      await click('되돌리기')
+      await match({ bend: '0' })
+      await click('다시 실행')
+      await match({ bend: '12' })
+      await click('되돌리기')
+      await match({ bend: '0' })
+      await view('yard')
+      await click('정비소 문 · 적갈색')
+      await match({ garage: 'sand' })
+      await clean('door')
+      await click('되돌리기')
+      await match({ garage: 'oxide' })
+      await view('follow')
+      await edit('적재함 길이', 'bed', '2080')
+      await clean('long')
+      await click('되돌리기')
+      await match({ bed: '1580' })
+      await click('차체 무광')
+      await match({ matte: 'true' })
+      await clean('matte')
+      await click('차체 무광')
+      await match({ matte: 'false' })
+      await view('vista')
+      await click('낮')
+      await match({ sky: 'sunset' })
+      await clean('sunset')
+      const delivery = page.waitForEvent('download')
+      await click('저장')
+      await (await delivery).saveAs(join(folder, 'transfer.world.json'))
+      await click('되돌리기')
+      await match({ sky: 'day' })
+      await view('follow')
+      await page.keyboard.down('w')
+      let d = await match({ mode: 'manual' })
+      while (Number(d.speed) < 2) d = await match({}, d.frame)
+      await page.keyboard.up('w')
+      await page.keyboard.press('Space')
+      record('braked', await match({ mode: 'park', speed: '0' }))
+      await click('출발점')
+      await match({ step: '0' })
+      await click('12초 재생')
+      d = await match({ mode: 'replay' })
+      await hide(true)
+      while (Number(d.step) < 400) d = await match({}, d.frame)
+      await shot('gravel')
+      record('contact', d.contacts)
+    },
+    { viewport: { width, height } },
+  )
+  record('complete')
+} catch (e) {
+  record('stopped', e instanceof Error ? e.stack : String(e))
+  throw e
+}
