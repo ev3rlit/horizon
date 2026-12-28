@@ -28,7 +28,8 @@ import { horizonCapacity } from './horizon'
 import { capacity } from './patches'
 import { farSurface } from '@everlight/rendering/features'
 import { cast, sunlight, reliefCaster } from './sun'
-import { bands as base, drawBands, type Band } from './planting'
+import { bands as base, type Band } from './planting'
+import { ribbons, sourceLayer, type RibbonBand } from './ribbons'
 
 export const world: RenderWorld = {
   id: 'wilderness',
@@ -81,8 +82,23 @@ export function habitat(assets: Assets, state: Weather): HostModule {
     },
   }
 }
+function patchDraw(b: RibbonBand, shadow = false) {
+  const indices =
+    b.id === 'forbs' ? 'forbsIndices' : b.id === 'filaments' ? 'filamentIndices' : undefined
+  const instances = input('meadow.' + b.id + (shadow ? '.casters' : ''))
+  return indices
+    ? {
+        topology: 'triangles' as const,
+        indices,
+        draw: { kind: 'indexed' as const, count: topology[indices].length, instances },
+      }
+    : {
+        topology: 'triangle-strip' as const,
+        draw: { kind: 'vertices' as const, count: b.vertices, instances },
+      }
+}
 export function grassland(count: number, coverage: readonly Band[] = base, showLayers = false) {
-  const bands = drawBands(coverage)
+  const bands = ribbons(coverage)
   const once = lifetime.external()
   const geometry = ['relief', 'trunks', 'shoots', 'leafage', 'wood', ...bands.map((b) => b.id)]
   const stages = [
@@ -93,7 +109,13 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     ...bands.filter((b) => b.from === 0).map((b) => b.id),
   ]
   const cover = (id: string) =>
-    id === 'mulch' || id === 'detail' || id === 'blades' || id === 'ears' || id === 'forbs'
+    id === 'mulch' ||
+    id === 'detail' ||
+    id === 'blades' ||
+    id === 'ears' ||
+    id === 'spikes' ||
+    id === 'filaments' ||
+    id === 'forbs'
       ? undefined
       : 'herbs'
   const drawing = (stage: string, atlas?: string, shadow = false) => ({
@@ -289,18 +311,12 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
               pass.raster('cast.' + b.id, {
                 ...drawing(b.id, cover(b.id), true),
                 when: input('meadow.' + b.id + '.casts'),
-                topology: b.id === 'forbs' ? 'triangles' : 'triangle-strip',
-                ...(b.id === 'forbs' ? { indices: 'forbsIndices' } : {}),
-                draw: {
-                  kind: b.id === 'forbs' ? 'indexed' : 'vertices',
-                  count: b.vertices,
-                  instances: input('meadow.' + b.id + '.casters'),
-                },
+                ...patchDraw(b, true),
                 program:
                   farSurface.farSurfaceShader('wgsl') +
                   common +
                   landFunctions +
-                  cast(grass(b, true), b.id),
+                  cast(grass(b, true), sourceLayer(b.id)),
               }),
             ]
           : [],
@@ -355,15 +371,9 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
         pass.raster(b.id, {
           when: input('meadow.' + b.id + '.active'),
           ...drawing(b.id, cover(b.id)),
-          topology: b.id === 'forbs' ? 'triangles' : 'triangle-strip',
-          ...(b.id === 'forbs' ? { indices: 'forbsIndices' } : {}),
-          draw: {
-            kind: b.id === 'forbs' ? 'indexed' : 'vertices',
-            count: b.vertices,
-            instances: input('meadow.' + b.id),
-          },
+          ...patchDraw(b),
           program:
-            surface(b.id) +
+            surface(sourceLayer(b.id)) +
             farSurface.farSurfaceShader('wgsl') +
             common +
             landFunctions +

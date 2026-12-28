@@ -3,18 +3,19 @@ import { forwardGrid, horizon, stride } from './horizon'
 import { reachesShadowMap } from './sun'
 import { treeIndex } from './canopy'
 import { farSpace, type HostContext, type HostModule } from '@everlight/rendering/host'
-import { bands as base, drawBands, detailedRange, meadow, type Band } from './planting'
+import { bands as base, detailedRange, meadow, type Band } from './planting'
+import { area, batch, rootsPerDraw, ribbons, sourceLayer, type RibbonBand } from './ribbons'
 import type { Pose } from './camera'
 import type { Land } from './land'
 
-export const batch = 16
-export const area = batch * batch
-const reach = (b: Band) => (b.id === 'detail' ? Math.min(detailedRange, b.to) : b.to)
-export const capacity = (b: Band) => (Math.ceil(reach(b) / (batch * b.step)) * 2 + 4) ** 2
+export { batch, area }
+const reach = (b: RibbonBand) =>
+  b.id === 'detail' ? Math.min(detailedRange, b.to) : 'until' in b && b.until != null ? b.until : b.to
+export const capacity = (b: RibbonBand) => (Math.ceil(reach(b) / (batch * b.step)) * 2 + 4) ** 2
 
 // Reject whole groups in the host before invoking a vertex shader. These
 // are world lattice origins, not copies of blades. The GPU tests the fringe.
-export function selectCells(b: Band, pose: Pose, land: Land) {
+export function selectCells(b: RibbonBand, pose: Pose, land: Land) {
   const w = b.step * batch,
     r = Math.ceil(reach(b) / w) + 1
   const cx = Math.floor(pose.x / w),
@@ -23,6 +24,8 @@ export function selectCells(b: Band, pose: Pose, land: Land) {
     sa = Math.sin(pose.yaw),
     cp = Math.cos(pose.pitch),
     sp = Math.sin(pose.pitch)
+  const high = 'until' in b && b.until ? b.until * b.until : Infinity
+  const low = 'after' in b ? b.after * b.after : 0
   const y = land.height(pose.x, pose.z) + pose.height
   const tan = Math.tan(meadow.fov / 2)
   const radius = 0.72 * w + b.width + 0.48
@@ -38,7 +41,7 @@ export function selectCells(b: Band, pose: Pose, land: Land) {
       const dx = x - pose.x,
         dz = z - pose.z
       const d2 = dx * dx + dz * dz
-      if (d2 > (b.to + radius) ** 2) continue
+      if (d2 >= high || d2 < low || d2 > (b.to + radius) ** 2) continue
       if (
         (b.id === 'detail' || b.id === 'blades') &&
         d2 < detailedRange * detailedRange !== (b.id === 'detail')
@@ -69,7 +72,7 @@ export function visible(b: Band, pose: Pose, land: Land) {
 }
 
 export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?: Float32Array) {
-  const bands = drawBands(coverage)
+  const bands = ribbons(coverage)
   const trees = treeIndex(land, skeleton),
     range = horizon(land)
   const shadow = new Uint32Array(bands.length)
@@ -135,8 +138,8 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
       'meadow.hasTrees': () => Number(selected[bands.length].length > 0),
       ...Object.fromEntries(
         bands.flatMap((b, i) => [
-          ['meadow.' + b.id, () => (selected[i].length * area) / 4],
-          ['meadow.' + b.id + '.casters', () => shadow[i]],
+          ['meadow.' + b.id, () => (selected[i].length * (area / rootsPerDraw(b))) / 4],
+          ['meadow.' + b.id + '.casters', () => shadow[i] / rootsPerDraw(b)],
           ['meadow.' + b.id + '.casts', () => Number(shadow[i] > 0)],
           ['meadow.' + b.id + '.active', () => Number(selected[i].length > 0)],
         ]),
@@ -150,6 +153,13 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     forest: range.candidates,
     leaves: () => (selected[bands.length + 3].length / 8) * leavesPerShoot,
     casters: () => shadow.reduce((n, s) => n + s, 0),
-    breakdown: () => Object.fromEntries(bands.map((b, i) => [b.id, (selected[i].length * area) / 4])),
+    breakdown: () => {
+      const counts: Record<string, number> = {}
+      for (const [i, b] of bands.entries()) {
+        const name = sourceLayer(b.id)
+        counts[name] = (counts[name] ?? 0) + (selected[i].length * area) / 4
+      }
+      return counts
+    },
   }
 }

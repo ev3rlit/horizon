@@ -3,7 +3,15 @@ import { flower } from './forbs'
 import { mulch } from './mulch'
 import { lamina, shootOutline } from './lamina'
 import { wgsl } from '@everlight/rendering'
-import type { Band } from './planting'
+import {
+  batch,
+  area,
+  bladeJoin,
+  earJoin,
+  taperShader,
+  tipFraction,
+  type RibbonBand as Band,
+} from './ribbons'
 
 const sprite = wgsl`
 struct Cutting {
@@ -29,8 +37,10 @@ fn fragment(in:Cutting)->Out {
 function roots(b: Band) {
   return wgsl`
 @vertex
-fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->Cutting {
-  let grid=vec2f(f32(inst%16u),f32((inst/16u)%16u))+clusters[inst/256u].origin.xy;
+fn vertex(@builtin(vertex_index) raw:u32,@builtin(instance_index) cellId:u32)->Cutting {
+  let inst=${b.id === 'filaments' ? 'cellId*' + area + 'u+raw/4u' : 'cellId'};
+  let index=${b.id === 'filaments' ? 'raw%4u' : 'raw'};
+  let grid=vec2f(f32(inst%${batch}u),f32((inst/${batch}u)%${batch}u))+clusters[inst/${area}u].origin.xy;
   let rand=vec2f(far_white(grid,419u),far_white(grid,1897u));
   let p=(grid+rand)*${b.step};
   let xz=p-u.eye.xz;
@@ -65,7 +75,7 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
 export function grass(b: Band, shadow = false) {
   if (b.id === 'mulch') return sprite + lamina + roots(b) + mulch
   if (b.id === 'forbs') return sprite + lamina + shootOutline + roots(b) + flower
-  if (b.id === 'ears')
+  if (b.id === 'ears' || b.id === 'spikes')
     return (
       sprite +
       roots(b) +
@@ -78,7 +88,19 @@ export function grass(b: Band, shadow = false) {
   let phase=variation*6.283;
   let dir=vec2f(cos(phase),sin(phase));
   let bend=dir*(.11+rand.x*.44);
-  let t=select(f*1.6,.8+(f-.5)*.4,f>.5);
+  ${
+    b.id === 'spikes'
+      ? wgsl`
+  let t=select(select(0.,.8,f>.2),select(.88,1.,f>.87),f>.5);
+  `
+      : b.until
+        ? wgsl`
+  let original=select(f*1.6,.8+(f-.5)*.4,f>.5);
+  let chord=select(select(0.,.8,f>.25),select(.88,1.,f>.85),f>.65);
+  let t=mix(original,chord,smoothstep(${earJoin - 9}.,${earJoin - 2}.,dist));
+  `
+        : 'let t=select(f*1.6,.8+(f-.5)*.4,f>.5);'
+  }
   let knot=max(0.,(t-.8)*5.);
   let ripe=smoothstep(.22,.67,dry+soil*.27);
   let shape=smoothstep(0.,.25,knot)*(1.-smoothstep(.59,1.03,knot));
@@ -104,7 +126,7 @@ fn fragment(in:Cutting)->Out {
 }
 `
     )
-  if (b.id === 'blades' || b.id === 'detail')
+  if (b.id === 'blades' || b.id === 'detail' || b.id === 'filaments')
     return (
       sprite +
       roots(b) +
@@ -126,14 +148,17 @@ fn fragment(in:Cutting)->Out {
   let cube=mix(mix(q*q*q,next*next*next,k),f*f*f,young);
   let twist=young*(rand.x-.5)*2.49*f+young*.077*sin(11.*f+rand.y*6.);
   let axis=vec2f(dir.y,-dir.x)*cos(twist)+dir*sin(twist);
+  let taper=1.-.963*square;
   `
       : wgsl`
-  let square=f*f;
-  let cube=square*f;
+  let coarse=${b.id === 'filaments' ? '1.' : b.until ? 'smoothstep(' + (bladeJoin - 7) + '.,' + (bladeJoin - 0.4) + ',dist)' : '0.'};
+  let square=mix(f*f,f,coarse);
+  let cube=mix(f*f*f,f,coarse);
+  let taper=mix(1.-.963*f*f,${taperShader}*mix(${1 - tipFraction},${tipFraction},f),coarse);
   let axis=vec2f(dir.y,-dir.x);
   `
   }
-  let width=${b.width}*(1.-.963*square)*(.26+1.26*fract(rand.x*136.))*reach;
+  let width=${b.width}*taper*(.26+1.26*fract(rand.x*136.))*reach;
   let delta=(curve*(.12*f+.69*square)+sway*square)*h+axis*(e-.5)*width;
   let rel=root+vec3f(delta.x,h*(f-.51*curl*cube)-.015,delta.y);
   let bronze=smoothstep(.33,.88,dry+.35*(rand.y-.5));

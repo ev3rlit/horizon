@@ -4,9 +4,10 @@ import { join } from 'node:path'
 import { startBrowser, renderPage, output } from './test-browser.mjs'
 import { inspect } from './read-layers.mjs'
 
-const [api = 'webgpu', size = '2160', option = 'color', selection] = process.argv.slice(2)
+const [api = 'webgpu', size = '2160', option = 'color', selection, reach = '2'] = process.argv.slice(2)
 const height = Number(size)
 assert.ok([1080, 2160].includes(height) && ['webgpu', 'webgl2'].includes(api))
+assert.ok(['1', '2', '4', '8'].includes(reach))
 const mask = option === 'mask'
 const browser = await startBrowser()
 try {
@@ -14,7 +15,7 @@ try {
     browser,
     api,
     height,
-    '&wind=0&time=1.875&paused=1' + (mask ? '&layers=1' : ''),
+    '&wind=0&time=1.875&paused=1&reach=' + reach + (mask ? '&layers=1' : ''),
   )
   await page.addStyleTag({ content: '.hud,#stick{display:none!important}' })
   const shots = []

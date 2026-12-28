@@ -1,3 +1,4 @@
+import { area } from './ribbons'
 import { shoots } from './canopy'
 import { shootTopology } from './shoots'
 
@@ -32,6 +33,7 @@ function tubes() {
 }
 
 export const topology = {
+  filamentIndices: gridIndices(1, 1, area),
   reliefIndices: gridIndices(384, 384),
   shadowIndices: gridIndices(72, 72),
   trunksIndices: tubes(),
