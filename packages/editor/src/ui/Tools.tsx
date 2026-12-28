@@ -271,7 +271,7 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
         <Button icon={MoreHorizontal} label="도구 메뉴" onClick={options} />
       </div>
       {portable ? (
-        <BoundPanelView {...{ editor, id, scene, sessions, panel: portable }} />
+        <BoundPanelView key={editor.layoutLoad} {...{ editor, id, scene, sessions, panel: portable }} />
       ) : custom ? (
         <custom.component key={nameOf(definition)} {...projectProps} />
       ) : (

@@ -971,8 +971,10 @@ export class Editor {
           const checked = this.checkedDesk(resolve())
           if (loading) {
             // A reopened document cannot retain a live record handle or a command authority.
-            for (const { id } of this.workspace.objects)
-              if (this.definition(id).renderer === 'training') this.instances.release(id)
+            for (const { id } of this.workspace.objects) {
+              const { renderer } = this.definition(id)
+              if (renderer === 'training' || renderer === 'bound') this.instances.release(id)
+            }
             this.layoutLoad++
           }
           this.commitDesk(checked, direction, navigation)

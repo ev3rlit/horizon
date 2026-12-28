@@ -226,7 +226,7 @@ async function setup(t, kit, project, { twin = false } = {}) {
     assert.equal(host.read(), null)
     assert.equal(host.inspect().subscribers, 0)
   })
-  return { e, scene, sessions, id, host, duplicate, delay, restore }
+  return { e, scene, sessions, id, host, attach, duplicate, delay, restore }
 }
 
 async function activity(t, kit, project) {
@@ -745,6 +745,49 @@ for (const k of installed)
 after(() => {
   for (const k of installed) Reflect.deleteProperty(globalThis, k)
 })
+
+for (const [i, kit] of kits.slice(2, 4).entries()) {
+  test('Same editor reopens and revokes held input: ' + kit.boundPanels[0].id, async (t) => {
+    const { e, id, host, attach } = await setup(t, kit, i === 0)
+    const height = port(host, 'feature.number', (r) => r.field === 'height')
+    function edit(panel, current, raw) {
+      const input = inputs(panel).find((n) => Number(n.props.value) === current)
+      assert.ok(input && panel.dispatch(input, 'edit', { raw }))
+    }
+    edit(host, 470, '512')
+    press(host, 'apply')
+    await settle()
+    const first = receipt(host)
+    assert.equal(first.state, 'applied')
+    assert.equal(e.game.revision, 1)
+    edit(host, 512, '555')
+    assert.ok(published(host).draft.dirty)
+    const held = host.begin(action(host, 'apply'))
+    assert.ok(held)
+
+    // Reopening the identical layout is a session boundary even if every ID survives.
+    take(e.openLayout(JSON.parse(JSON.stringify(e.exportLayout()))))
+    assert.equal(host.release(held), false)
+    assert.equal(host.read(), null)
+    assert.equal(host.receipt(first.id), undefined)
+    const fresh = attach(id)
+    assert.notEqual(fresh, host)
+    assert.equal(fresh.inspect().requests, 0)
+    assert.equal(receipt(fresh), undefined)
+    assert.equal(fresh.receipt(first.id), undefined)
+    assert.equal(published(fresh).draft.dirty, false)
+    assert.equal(published(fresh).draft.fields[height].raw, '512')
+    assert.equal(e.game.revision, 1)
+
+    edit(fresh, 512, '520')
+    press(fresh, 'apply')
+    await settle()
+    assert.equal(receipt(fresh).state, 'applied')
+    assert.notEqual(receipt(fresh).id, first.id)
+    assert.equal(ready(published(fresh)[height]).current, 520)
+    assert.equal(e.game.revision, 2)
+  })
+}
 
 for (const [i, run] of [activity, light, comparison].entries()) {
   const pair = kits.slice(2 * i, 2 * i + 2)
