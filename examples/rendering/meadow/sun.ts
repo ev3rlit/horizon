@@ -85,10 +85,7 @@ export const reliefCaster =
   wgsl`
 @vertex
 fn vertex(@builtin(vertex_index) index:u32)->@builtin(position) vec4f {
-  let i=index/6u;
-  let k=index%6u;
-  let corner=vec2f(select(0.,1.,k==1u||k==3u||k==4u),select(0.,1.,k==2u||k==4u||k==5u));
-  let p=floor(u.eye.xz)+vec2f(f32(i%72u),f32(i/72u))+corner-36.;
+  let p=floor(u.eye.xz)+vec2f(f32(index%73u),f32(index/73u))-36.;
   return sunPosition(vec3f(p.x,field(p).x,p.y)-u.eye.xyz);
 }
 `

@@ -15,10 +15,9 @@ export const flower = wgsl`
   let height=u.heights.z*scale*(.53+.32*rand.y+.26*vigor)*(1.-data.w*.46);
   let seed=variation*6.2831853;
   let lean=vec2f(cos(seed),sin(seed))*(.07+.27*rand.x);
-  let i=index%6u;
-  let u0=select(.0,1.,i==1u||i==3u||i==4u);
-  let v0=select(.0,1.,i==2u||i==4u||i==5u);
-  let j=index/6u;
+  let u0=f32(index%2u);
+  let v0=f32((index/2u)%2u);
+  let j=index/4u;
   let w=u0-.5;
   ${understory}
   let t=(f32((j+1u)%2u)+v0)*.5;

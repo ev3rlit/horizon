@@ -107,10 +107,7 @@ struct LandOut {
 }
 @vertex
 fn vertex(@builtin(vertex_index) index:u32)->LandOut {
-  let i=index/6u;
-  let k=index%6u;
-  let corner=vec2f(select(0.,1.,k==1u||k==3u||k==4u),select(0.,1.,k==2u||k==4u||k==5u));
-  let grid=vec2f(f32(i%384u),f32(i/384u))+corner-192.;
+  let grid=vec2f(f32(index%385u),f32(index/385u))-192.;
   let axis=abs(grid);
   // One eighth metre cells around the eye line up with the survey knots.
   // Keep the outer extent at 5,164 m. Both joins have continuous slope.

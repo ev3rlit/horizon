@@ -215,10 +215,6 @@ struct WoodOut {
   @location(3) light:vec3f,
   @location(4) blend:f32,
 }
-fn corner(i:u32)->vec2f {
-  let k=i%6u;
-  return vec2f(select(0.,1.,k==1u||k==3u||k==4u),select(0.,1.,k==2u||k==4u||k==5u));
-}
 @vertex
 fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->WoodOut {
   // Remove the integer repeat before the subtraction. Folding relative
@@ -232,7 +228,6 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->WoodOut
   let h=specimen.z;
   let limit=min(46.,12.+2.24*h);
   let blend=1.-smoothstep(limit*.64,limit,length(root));
-  let t=corner(index);
   let spin=6.283*s;
   let sc=vec2f(cos(spin),sin(spin));
   let hscale=h*(.84+.38*fract(s*31.));
@@ -250,15 +245,17 @@ const finish = (coverage = 'blend') => wgsl`
 export const timber =
   structure +
   wgsl`
-  let trunk=index<4608u;
+  let trunk=index<1664u;
   let sides=select(5u,12u,trunk);
-  let ring=select((index-4608u)/30u+64u,index/72u,trunk);
+  let ix=select(index-1664u,index,trunk);
+  let ring=select(ix/12u+64u,ix/26u,trunk);
+  let t=vec2f(f32(ix%(sides+1u)),f32((ix/(sides+1u))%2u));
   let segment=skeleton[species*${recordCount}u+ring];
   let line=segment.high.xyz-segment.low.xyz;
   let along=normalize(line+vec3f(0,.00001,0));
   let tangent=select(normalize(cross(along,vec3f(0,0,1))),vec3f(1,0,0),trunk);
   let bitangent=select(cross(tangent,along),vec3f(0,0,1),trunk);
-  let angle=(f32((index/6u)%sides)+t.x)/f32(sides);
+  let angle=t.x/f32(sides);
   let axis=tangent*cos(angle*6.2831853)+bitangent*sin(angle*6.2831853);
   let r=mix(segment.low.w,segment.high.w,t.y)*(1.+.061*sin(31.416*angle+spin));
   let stem=mix(segment.low.xyz,segment.high.xyz,t.y);
@@ -293,7 +290,8 @@ export const leaves =
   budShape +
   structure +
   wgsl`
-  let k=index/6u;
+  let k=index/4u;
+  let t=vec2f(f32(index%2u),f32((index/2u)%2u));
   let part=skeleton[species*${recordCount}u+k+384u];
   let g=fract(f32(k)*.618034+s);
   let a=g*6.2831853;

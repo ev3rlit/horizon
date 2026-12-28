@@ -20,6 +20,7 @@ import { common, sky, develop, hills, landFunctions } from './air'
 import { tissueSide, tissueLevels } from './tissue'
 import { grass } from './growth'
 import { surface, layerView } from './surfaces'
+import { topology } from './topology'
 import { closeLeaves, shootCapacity, shootTopology } from './shoots'
 import { grove } from './crowns'
 import { structureSize, branchCount, foliageCount, timber, leaves } from './canopy'
@@ -66,7 +67,7 @@ export function habitat(assets: Assets, state: Weather): HostModule {
     },
     operations: {
       'meadow.preload'(ctx) {
-        ctx.writeBuffer('shootIndices', 0, shootTopology)
+        for (const [id, data] of Object.entries(topology)) ctx.writeBuffer(id, 0, data)
         ctx.writeBuffer('skeleton', 0, assets.skeleton)
         ctx.writeBuffer('stems', 0, assets.stems)
         ctx.writeTexture('surveyMap', { x: 0, y: 0, width: size, height: size }, assets.land.data)
@@ -187,13 +188,15 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
         count: shootCapacity,
         lifetime: once,
       }),
-      buffer('shootIndices', {
-        struct: 'ShootIndex',
-        fields: { vertex: 'u32' },
-        usage: ['index'],
-        count: shootTopology.length,
-        lifetime: once,
-      }),
+      ...Object.entries(topology).map(([id, indices]) =>
+        buffer(id, {
+          struct: 'Index' + id,
+          fields: { vertex: 'u32' },
+          usage: ['index'],
+          count: indices.length,
+          lifetime: once,
+        }),
+      ),
       buffer('skeleton', {
         struct: 'Branch',
         fields: { low: 'vec4f', high: 'vec4f' },
@@ -231,9 +234,13 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       pass.host('sow', {
         operation: 'meadow.preload',
         cycle: 'planting',
-        writes: ['surveyMap', ...Object.keys(atlasSizes), 'stems', 'skeleton', 'shootIndices'].map(
-          (id) => write(id),
-        ),
+        writes: [
+          'surveyMap',
+          ...Object.keys(atlasSizes),
+          'stems',
+          'skeleton',
+          ...Object.keys(topology),
+        ].map((id) => write(id)),
       }),
     ),
     feature(
@@ -250,7 +257,8 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       }),
       pass.raster('occludeTerrain', {
         ...drawing('floor', undefined, true),
-        draw: { kind: 'vertices', count: 72 * 72 * 6 },
+        indices: 'shadowIndices',
+        draw: { kind: 'indexed', count: topology.shadowIndices.length },
         program: common + landFunctions + reliefCaster,
       }),
       ...(
@@ -269,7 +277,8 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
               attributes: [{ field: 'placement', location: 0 }],
             },
           ],
-          draw: { kind: 'vertices', count: n, instances: input('meadow.castingTrees') },
+          indices: id + 'Indices',
+          draw: { kind: 'indexed', count: n, instances: input('meadow.castingTrees') },
           program: common + landFunctions + cast(code, id),
         }),
       ),
@@ -281,8 +290,9 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
                 ...drawing(b.id, cover(b.id), true),
                 when: input('meadow.' + b.id + '.casts'),
                 topology: b.id === 'forbs' ? 'triangles' : 'triangle-strip',
+                ...(b.id === 'forbs' ? { indices: 'forbsIndices' } : {}),
                 draw: {
-                  kind: 'vertices',
+                  kind: b.id === 'forbs' ? 'indexed' : 'vertices',
                   count: b.vertices,
                   instances: input('meadow.' + b.id + '.casters'),
                 },
@@ -308,7 +318,8 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       }),
       pass.raster('landform', {
         ...drawing('relief'),
-        draw: { kind: 'vertices', count: 384 * 384 * 6 },
+        indices: 'reliefIndices',
+        draw: { kind: 'indexed', count: topology.reliefIndices.length },
         program: surface('relief') + common + landFunctions + sunlight + hills,
       }),
       ...(
@@ -327,7 +338,8 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
               attributes: [{ field: 'placement', location: 0 }],
             },
           ],
-          draw: { kind: 'vertices', count: n, instances: input('meadow.stands') },
+          indices: id + 'Indices',
+          draw: { kind: 'indexed', count: n, instances: input('meadow.stands') },
           program: surface(id) + common + landFunctions + sunlight + code,
         }),
       ),
@@ -344,7 +356,12 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
           when: input('meadow.' + b.id + '.active'),
           ...drawing(b.id, cover(b.id)),
           topology: b.id === 'forbs' ? 'triangles' : 'triangle-strip',
-          draw: { kind: 'vertices', count: b.vertices, instances: input('meadow.' + b.id) },
+          ...(b.id === 'forbs' ? { indices: 'forbsIndices' } : {}),
+          draw: {
+            kind: b.id === 'forbs' ? 'indexed' : 'vertices',
+            count: b.vertices,
+            instances: input('meadow.' + b.id),
+          },
           program:
             surface(b.id) +
             farSurface.farSurfaceShader('wgsl') +
