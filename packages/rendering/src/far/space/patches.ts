@@ -1,0 +1,74 @@
+import { fail } from '../../ir/fault'
+export type DirtyRange = Readonly<{ start: number; end: number }>
+/** Exclusive end. Units are individual 32 bit scalars, *not* vec4 entries.
+ * Default ranges contain only changed bit patterns. Optional padding reduces
+ * calls where the cost of a write outweighs copying a short unchanged gap.
+ * An absent prior generation must be fully uploaded by the caller. */
+export function changedWords(
+  previous: Float32Array,
+  next: Float32Array,
+  mergeGap = 0,
+  alignment = 1,
+): readonly DirtyRange[] {
+  if (
+    !Number.isSafeInteger(mergeGap) ||
+    mergeGap < 0 ||
+    !Number.isSafeInteger(alignment) ||
+    alignment < 1
+  )
+    fail('farDelta', [], 'Invalid upload gap or alignment.')
+  if (previous === next || !next.length) return []
+  if (previous.length !== next.length) return [{ start: 0, end: next.length }]
+  // Compare bitwise, including signed zero, NaNs and floats aliasing packed identifiers.
+  const a = new Uint32Array(previous.buffer, previous.byteOffset, previous.length)
+  const b = new Uint32Array(next.buffer, next.byteOffset, next.length)
+  const dirtyRanges: { start: number; end: number }[] = []
+  let at = 0
+  while (at < b.length) {
+    while (at < b.length && a[at] === b[at]) at++
+    if (at === b.length) break
+    const start = at - (at % alignment)
+    while (at < b.length && a[at] !== b[at]) at++
+    const end = Math.min(b.length, Math.ceil(at / alignment) * alignment)
+    const last = dirtyRanges[dirtyRanges.length - 1]
+    if (last && start - last.end <= mergeGap) last.end = end
+    else dirtyRanges.push({ start, end })
+    at = end
+  }
+  return dirtyRanges
+}
+
+/** Stable slot for a visible quad in an even-sized ring, independent of the
+ * previous frame. Per residue modulo Q/2 there are four candidates. The hole
+ * removes exactly one, so three dense banks suffice. Only the bank whose slot
+ * is borrowed by quadrant 3 changes ownership as the inner window moves. */
+export function ringQuad(q: number, x: number, z: number, left: number, bottom: number) {
+  const half = q / 2
+  const u = ((x % half) + half) % half,
+    v = ((z % half) + half) % half
+  const bank = (Math.floor(x / half) & 1) + 2 * (Math.floor(z / half) & 1)
+  const physical =
+    bank !== 3 ? bank : (Math.ceil((left - u) / half) & 1) + 2 * (Math.ceil((bottom - v) / half) & 1)
+  return (physical * half + v) * half + u
+}
+
+/** A fixed Z-order permutation. Discard out-of-domain addresses so grids such
+ * as 257² are dense and both horizontal and vertical strips remain local. */
+export function spatialOrder(n: number) {
+  const order = new Uint32Array(n * n)
+  let at = 0
+  function visit(x: number, z: number, width: number) {
+    if (x >= n || z >= n) return
+    if (width === 1) {
+      order[z * n + x] = at++
+      return
+    }
+    const half = width / 2
+    visit(x, z, half)
+    visit(x + half, z, half)
+    visit(x, z + half, half)
+    visit(x + half, z + half, half)
+  }
+  visit(0, 0, 2 ** Math.ceil(Math.log2(n)))
+  return order
+}

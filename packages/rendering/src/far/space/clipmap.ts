@@ -1,4 +1,5 @@
 import { fail } from '../../ir/fault'
+import { ringQuad, spatialOrder, type DirtyRange } from './patches'
 import type { Mesh, Vec3 } from '../../scene/types'
 
 export type GridRect = Readonly<{ x: number; z: number; width: number; height: number }>
@@ -209,34 +210,82 @@ export function createClipmap(
     }
     return fail('farClip', [], 'Outside this consumer’s ring coverage.')
   }
+  const vertexOrder = spatialOrder(n)
+  const quadOrder = spatialOrder(q)
+  const bankOrder = spatialOrder(q / 2)
+  function bankSlot(k: number) {
+    const local = k % bankOrder.length
+    return k - local + bankOrder[local]
+  }
+  const quadStart = (level: number) => (level === 0 ? 0 : q * q + ((level - 1) * q * q * 3) / 4)
+  let published: Mesh | undefined
+  let previous: readonly ClipRing[] = []
+  // Conservative spans since the last mesh publication. Scalar index offsets
+  // and vertex numbers are independent of the host's eventual packing.
+  function dirtyRanges() {
+    const indices: DirtyRange[] = [],
+      vertices: DirtyRange[] = []
+    const moved = (r: ClipRing | undefined) =>
+      !!r && (previous[r.level]?.x !== r.x || previous[r.level]?.z !== r.z)
+    const changed = (r: ClipRing | undefined) => !!r && previous[r.level]?.generation !== r.generation
+    for (const r of rings) {
+      const l = r.level
+      if (moved(r) || moved(rings[l - 1]))
+        indices.push({ start: quadStart(l) * 6, end: quadStart(l + 1) * 6 })
+      // Position morphing reads the parent. Normals on a shared edge read
+      // each immediate neighbour. Other levels can keep their previous bytes.
+      if (changed(r) || changed(rings[l - 1]) || changed(rings[l + 1]))
+        vertices.push({ start: l * n * n, end: (l + 1) * n * n })
+    }
+    return { indices, vertices }
+  }
   function mesh(id: string): Mesh {
     if (!rings.length) fail('farClip', [id], 'Prepare a clipmap before reading.')
-    const positions = new Float32Array(levels * n * n * 3),
-      normals = new Float32Array(positions.length)
-    const indices = new Uint32Array(6 * (levels * q * q - ((levels - 1) * q * q) / 4))
-    let at = 0
-    for (const r of rings) {
+    const dirty = dirtyRanges()
+    if (published && !dirty.vertices.length) {
+      if (published.id !== id) published = { ...published, id }
+      return published
+    }
+    const positions = published?.positions.slice() ?? new Float32Array(levels * n * n * 3),
+      normals = published?.normals.slice() ?? new Float32Array(positions.length)
+    const indices = published
+      ? dirty.indices.length
+        ? published.indices.slice()
+        : published.indices
+      : new Uint32Array(6 * quadStart(levels))
+    const horizontal = (i: number) => wrap(i, n)
+    const vertical = (j: number) => n * wrap(j, n)
+    const affected = rings.filter((r) => dirty.vertices.some((s) => s.start === r.level * n * n))
+    for (const r of affected) {
+      const base = r.level * n * n
+      const first = quadStart(r.level)
+      const topology = dirty.indices.some((s) => s.start === first * 6)
       const child = rings[r.level - 1]
       const left = child?.x / 2,
         bottom = child?.z / 2
       for (let j = r.z; j <= r.z + q; j++)
         for (let i = r.x; i <= r.x + q; i++) {
-          const k = r.level * n * n + (j - r.z) * n + i - r.x
+          const k = base + vertexOrder[vertical(j) + horizontal(i)]
           positions[3 * k] = ox + i * r.step
           positions[3 * k + 1] = vertex(r.level, i, j)
           positions[3 * k + 2] = oz + j * r.step
           if (
+            !topology ||
             i === r.x + q ||
             j === r.z + q ||
             (child && i >= left && i < left + q / 2 && j >= bottom && j < bottom + q / 2)
           )
             continue
-          indices[at++] = k
-          indices[at++] = k + n
-          indices[at++] = k + 1
-          indices[at++] = k + 1
-          indices[at++] = k + n
-          indices[at++] = k + n + 1
+          const slot = child ? bankSlot(ringQuad(q, i, j, left, bottom)) : quadOrder[mapRing(i, j, q)]
+          const at = 6 * (first + slot)
+          const right = base + vertexOrder[vertical(j) + horizontal(i + 1)]
+          const up = base + vertexOrder[vertical(j + 1) + horizontal(i)]
+          indices[at] = k
+          indices[at + 1] = up
+          indices[at + 2] = right
+          indices[at + 3] = right
+          indices[at + 4] = up
+          indices[at + 5] = base + vertexOrder[vertical(j + 1) + horizontal(i + 1)]
         }
     }
     // Continuity at shared edges needs the same physical finite-difference width on both sides.
@@ -245,14 +294,15 @@ export function createClipmap(
       hiX = loX + q * last.step,
       loZ = oz + last.z * last.step,
       hiZ = loZ + q * last.step
-    for (const r of rings) {
+    for (const r of affected) {
+      const base = r.level * n * n
       const child = rings[r.level - 1]
       const left = child?.x / 2,
         bottom = child?.z / 2
       const step = 2 * r.step
       for (let j = r.z; j <= r.z + q; j++)
         for (let i = r.x; i <= r.x + q; i++) {
-          const k = 3 * (r.level * n * n + (j - r.z) * n + i - r.x),
+          const k = 3 * (base + vertexOrder[vertical(j) + horizontal(i)]),
             x = ox + i * r.step,
             z = oz + j * r.step
           // A grid edge is piecewise linear. Away from ring seams the central slope
@@ -260,12 +310,23 @@ export function createClipmap(
           const inner = child && i >= left && i <= left + q / 2 && j >= bottom && j <= bottom + q / 2
           if (inner && i > left && i < left + q / 2 && j > bottom && j < bottom + q / 2) {
             // Unreferenced interior vertices are never submitted.
+            normals[k] = 0
             normals[k + 1] = 1
+            normals[k + 2] = 0
             continue
           }
           if (!inner && i > r.x && i < r.x + q && j > r.z && j < r.z + q) {
-            const dx = (positions[k - 2] - positions[k + 4]) / step
-            const dz = (positions[k + 1 - 3 * n] - positions[k + 1 + 3 * n]) / step
+            const row = vertical(j),
+              col = horizontal(i),
+              start = 3 * base + 1
+            const dx =
+              (positions[start + 3 * vertexOrder[row + horizontal(i - 1)]] -
+                positions[start + 3 * vertexOrder[row + horizontal(i + 1)]]) /
+              step
+            const dz =
+              (positions[start + 3 * vertexOrder[col + vertical(j - 1)]] -
+                positions[start + 3 * vertexOrder[col + vertical(j + 1)]]) /
+              step
             const inv = 1 / Math.sqrt(1 + dx * dx + dz * dz)
             normals[k] = dx * inv
             normals[k + 1] = inv
@@ -284,7 +345,9 @@ export function createClipmap(
           normals[k + 2] = dz * inv
         }
     }
-    return { id, positions, normals, indices }
+    previous = rings.slice()
+    published = { id, positions, normals, indices }
+    return published
   }
-  return { rings: rings as readonly ClipRing[], update, height, mesh, vertex }
+  return { rings: rings as readonly ClipRing[], update, height, mesh, vertex, dirtyRanges }
 }
