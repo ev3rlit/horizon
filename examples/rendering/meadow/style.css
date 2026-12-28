@@ -1,0 +1,48 @@
+@import '../demos/screen.css';
+
+#field {
+  object-fit: cover;
+}
+#gallery {
+  width: var(--hit);
+  height: var(--hit);
+  border-radius: 50%;
+}
+#gallery:hover {
+  background-color: #ffffff21;
+}
+#profile-grid {
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #ffffff26;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+#profiler {
+  width: min(225px, 100% - 2 * var(--edge-x));
+}
+#stage.idle #stick {
+  opacity: 0;
+  pointer-events: none;
+}
+#error {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(32rem, 90vw);
+  height: fit-content;
+  max-height: 55vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: #091016e3;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  user-select: text;
+  padding: 16px;
+  border-radius: 16px;
+}
+@media (max-width: 410px) {
+  #profiler {
+    top: calc(60px + var(--edge-y));
+  }
+}

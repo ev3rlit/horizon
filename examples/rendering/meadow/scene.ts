@@ -1,0 +1,150 @@
+import {
+  render,
+  feature,
+  pass,
+  read,
+  write,
+  cycle,
+  update,
+  texture,
+  extent,
+  lifetime,
+  vec4f,
+  input,
+  buffer,
+  sampler,
+} from '@everlight/rendering'
+import type { HostModule, RenderWorld } from '@everlight/rendering/host'
+import { extent as size, type Land } from './land'
+import { common, sky, develop, hills, landFunctions } from './air'
+import { grove, grass } from './growth'
+import { bands } from './planting'
+
+export const world: RenderWorld = {
+  id: 'wilderness',
+  revision: 1,
+  meshes: [],
+  textures: [],
+  surfaces: [],
+  instances: [],
+  lights: [],
+  environment: {},
+}
+const levels = 7
+export const atlasSizes = { herbs: 2048, trees: 3072 }
+export type Assets = { land: Land; herbs: Uint8Array[]; trees: Uint8Array[] }
+export type Weather = { eye: number[]; facing: number[] }
+export function habitat(assets: Assets, state: Weather): HostModule {
+  return {
+    id: 'wilderness',
+    inputs: { 'meadow.eye': () => state.eye, 'meadow.facing': () => state.facing },
+    operations: {
+      'meadow.preload'(ctx) {
+        ctx.writeBuffer('stems', 0, assets.land.trees)
+        ctx.writeTexture('surveyMap', { x: 0, y: 0, width: size, height: size }, assets.land.data)
+        for (const atlas of ['herbs', 'trees'] as const) {
+          assets[atlas].forEach((data, mip) => {
+            const side = atlasSizes[atlas] >> mip
+            ctx.writeTexture(atlas, { x: 0, y: 0, width: side, height: side, mip }, data)
+          })
+        }
+      },
+    },
+  }
+}
+export function grassland(count: number) {
+  const once = lifetime.external()
+  const geometry = ['relief', 'wood', 'blades', 'tufts', 'bank', 'sward']
+  const drawing = (stage: string, atlas?: string) => ({
+    uniforms: { eye: vec4f(input('meadow.eye')), facing: vec4f(input('meadow.facing')) },
+    reads: [read('surveyMap'), ...(atlas ? [read(atlas, { as: 'foliage' })] : [])],
+    writes: [write('exposure', { stage, mode: 'modify' })],
+    samplers: {
+      tiled: sampler({ address: 'repeat', filter: 'linear' }),
+      ...(atlas ? { linearAtlas: sampler({ filter: 'linear', mip: 'linear' }) } : {}),
+    },
+    depth: { resource: 'depth', stage },
+    cull: 'none' as const,
+  })
+  return render.define(
+    'vastWilderness',
+    feature(
+      'biome',
+      {
+        category: 'terrain',
+        description: 'A periodic watershed and forest survey with a shared understorey.',
+      },
+      cycle('planting', { update: update.once() }),
+      texture('surveyMap', { size: extent.fixed(size, size), format: 'rgba16float', lifetime: once }),
+      ...Object.entries(atlasSizes).map(([id, side]) =>
+        texture(id, {
+          size: extent.fixed(side, side),
+          format: 'rgba8unorm',
+          mips: levels,
+          lifetime: once,
+        }),
+      ),
+      buffer('stems', {
+        struct: 'Specimen',
+        fields: { placement: 'vec4f' },
+        usage: ['vertex'],
+        count,
+        lifetime: once,
+      }),
+      pass.host('sow', {
+        operation: 'meadow.preload',
+        cycle: 'planting',
+        writes: ['surveyMap', 'herbs', 'trees', 'stems'].map((id) => write(id)),
+      }),
+    ),
+    feature(
+      'range',
+      {
+        category: 'environment',
+        description: 'Sunlit hills and woodlands, with a common reversed depth buffer for every blade.',
+      },
+      texture('exposure', { size: extent.output(), format: 'rgba8unorm', stages: ['sky', ...geometry] }),
+      texture('depth', {
+        size: extent.output(),
+        format: 'depth32float',
+        stages: geometry,
+        depthChain: { stages: geometry, initial: 0 },
+      }),
+      pass.image('atmosphere', { writes: [write('exposure', { stage: 'sky' })], program: common + sky }),
+      pass.raster('landform', {
+        ...drawing('relief'),
+        draw: { kind: 'vertices', count: 384 * 384 * 6 },
+        program: common + landFunctions + hills,
+      }),
+      pass.raster('crowns', {
+        ...drawing('wood', 'trees'),
+        vertices: [
+          { buffer: 'stems', step: 'instance', attributes: [{ field: 'placement', location: 0 }] },
+        ],
+        topology: 'triangle-strip',
+        draw: { kind: 'vertices', count: 4, instances: count },
+        program: common + landFunctions + grove,
+      }),
+      ...bands.map((b) =>
+        pass.raster(b.id, {
+          ...drawing(b.id, b.id === 'blades' ? undefined : 'herbs'),
+          topology: 'triangle-strip',
+          draw: { kind: 'vertices', count: b.vertices, instances: b.side * b.side },
+          program: common + landFunctions + grass(b),
+        }),
+      ),
+    ),
+    feature(
+      'lens',
+      { category: 'post', description: 'Native pixel integration and present.' },
+      texture('film', { format: 'rgba8unorm', size: extent.output() }),
+      pass.image('develop', {
+        reads: [read('exposure')],
+        writes: [write('film')],
+        samplers: { glass: sampler({ filter: 'linear' }) },
+        program: common + develop,
+      }),
+      pass.present('screen', { from: 'film' }),
+    ),
+  )
+}
