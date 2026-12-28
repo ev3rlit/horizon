@@ -1,3 +1,4 @@
+import { bladeMaterial } from './tissue'
 import { flower } from './forbs'
 import { mulch } from './mulch'
 import { lamina, shootOutline } from './lamina'
@@ -61,7 +62,7 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   let sway=.16*gustAxis+vec2f(flutter,.31*flutter);
   `
 }
-export function grass(b: Band) {
+export function grass(b: Band, shadow = false) {
   if (b.id === 'mulch') return sprite + lamina + roots(b) + mulch
   if (b.id === 'forbs') return sprite + lamina + shootOutline + roots(b) + flower
   if (b.id === 'ears')
@@ -139,8 +140,9 @@ fn fragment(in:Cutting)->Out {
   let tone=mix(vec3f(.32,.395,.179),vec3f(.88,.71,.446),bronze);
   let catchLight=.53+.62*abs(dir.x)+.25*(e-.5);
   let color=tone*ambient*lit*catchLight*(.23+.74*square)*(.57+.77*fract(rand.y*103.51));
-  return Cutting(project(rel),vec2f(e,f),vec4f(color,1.),rel);
+  return Cutting(project(rel),vec2f(e,f),vec4f(color,${b.id === 'detail' ? 'floor(variation*8.)' : '1.'}),rel);
 }
+${b.id === 'detail' && !shadow ? bladeMaterial : ''}
 @fragment
 fn fragment(in:Cutting)->Out {
   let edge=abs(in.uv.x*2.-1.);
@@ -149,9 +151,7 @@ fn fragment(in:Cutting)->Out {
   ${
     b.id === 'detail'
       ? wgsl`
-  let fibres=noise(in.uv*vec2f(29.,7.))+.44*noise(in.uv*vec2f(63.,15.))-.72;
-  let flecks=noise(in.uv*vec2f(9.,38.));
-  let tint=vec3f(1.,1.,1.)+((.21-.35*in.uv.x)+.37*fibres-.29*smoothstep(.67,.88,flecks)+.41*rib)*vec3f(.94,1.,.85)*(1.-smoothstep(.56,2.42,length(in.rel)));
+  let tint=bladeSurface(in.uv,in.coloring.w,in.rel);
   `
       : 'let tint=vec3f(1.);'
   }

@@ -17,6 +17,7 @@ import {
 import type { HostModule, RenderWorld } from '@everlight/rendering/host'
 import { extent as size, type Land } from './land'
 import { common, sky, develop, hills, landFunctions } from './air'
+import { tissueSide, tissueLevels } from './tissue'
 import { grass } from './growth'
 import { surface, layerView } from './surfaces'
 import { grove } from './crowns'
@@ -37,13 +38,14 @@ export const world: RenderWorld = {
   lights: [],
   environment: {},
 }
-const levels = 7
+const levels = tissueLevels
 export const atlasSizes = {
   herbs: 2048,
   trees: 3456,
   bark: 1024,
   barkNormal: 1024,
   twigs: 2048,
+  tissue: tissueSide,
   ground: 1024,
   litter: 1024,
   aerialScan: 2048,
@@ -98,6 +100,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       ...(stage === 'relief' ? [read('ground'), read('litter'), read('aerialScan')] : []),
       ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),
       ...(stage === 'trunks' ? [read('skeleton'), read('bark'), read('barkNormal')] : []),
+      ...(!shadow && stage === 'detail' ? [read('tissue')] : []),
       ...(stage === 'leafage' ? [read('skeleton'), read('twigs')] : []),
       ...(bands.some((b) => b.id === stage) ? [read(stage + 'Cells', { as: 'clusters' })] : []),
       ...(atlas ? [read(atlas, { as: 'foliage' })] : []),
@@ -106,6 +109,9 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     samplers: {
       ...(!shadow && stage !== 'wood' ? { pcf: sampler({ compare: 'greater-equal' }) } : {}),
       tiled: sampler({ address: 'repeat', filter: 'linear' }),
+      ...(!shadow && stage === 'detail'
+        ? { veinFilter: sampler({ filter: 'linear', mip: 'linear' }) }
+        : {}),
       ...(atlas ? { linearAtlas: sampler({ filter: 'linear', mip: 'linear' }) } : {}),
     },
     depth: { resource: shadow ? 'sunMap' : 'depth', stage },
@@ -233,7 +239,10 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
                   instances: input('meadow.' + b.id + '.casters'),
                 },
                 program:
-                  farSurface.farSurfaceShader('wgsl') + common + landFunctions + cast(grass(b), b.id),
+                  farSurface.farSurfaceShader('wgsl') +
+                  common +
+                  landFunctions +
+                  cast(grass(b, true), b.id),
               }),
             ]
           : [],

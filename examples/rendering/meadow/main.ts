@@ -5,6 +5,7 @@ import { grassland, habitat, world } from './scene'
 import { survey } from './land'
 import { flight } from './flight'
 import { lens } from './camera'
+import { leafTissue } from './tissue'
 import { sprigs } from './canopy'
 import { patchSet } from './patches'
 import { meadow, extended, readReach } from './planting'
@@ -67,6 +68,7 @@ async function start() {
     aerialScan: cutout(wood.aerial, 7),
     bark: cutout(wood.bark, 7),
     barkNormal: cutout(wood.normals, 7),
+    tissue: leafTissue(meadow.seed),
     twigs: cutout(sprigs(meadow.seed), 7),
     herbs: cutout(herbarium(meadow.seed), 7),
   }
