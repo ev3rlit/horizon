@@ -62,6 +62,8 @@
         "outsideRad": 0.261055876
       }
     ],
+    "finalSpeedMps": 12,
+    "forwardM": 172.38616581,
     "rightShiftM": 1.517148869,
     "rightWheelAtM": 4.150848869
   }

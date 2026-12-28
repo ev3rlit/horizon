@@ -176,8 +176,39 @@ const math = [3.4, 3.9].map((wheelbaseM) => {
     outsideRad: round(Math.atan(wheelbaseM / (radius + 0.8337))),
   }
 })
-const approach = (15 * 108) / 120
-const r = 120
+// A closed form for four equal circular arcs on a flat road, independent of tick integration.
+const tape = JSON.parse(readFileSync(new URL('drive-input.json', import.meta.url), 'utf8'))
+type DriveEvent = {
+  step: number
+  seq: number
+  steerRad: number
+  throttle: number
+  brake: number
+  gear: string
+}
+const events: DriveEvent[] = tape.commands
+assert.deepEqual([tape.rateHz, tape.steps, tape.initialMps], [120, 1440, 15])
+assert.deepEqual(
+  events.map((e) => e.step),
+  [1, 241, 349, 457, 601, 709, 817, 1081, 1201],
+)
+const steering = Math.atan(3.4 / 120)
+for (const [i, e] of events.entries()) {
+  assert.deepEqual([e.seq, e.gear, e.throttle, e.brake], [i + 1, 'forward', 0, i === 7 ? 0.5 : 0])
+  assert.ok(Math.abs(e.steerRad - [0, 1, -1, 0, -1, 1, 0, 0, 0][i] * steering) < 1e-14)
+}
+const arcSeconds = (events[2].step - events[1].step) / tape.rateHz
+const approach = tape.initialMps * arcSeconds
+const r = 3.4 / Math.tan(steering)
+const before = (events[7].step - 1) / tape.rateHz
+const brake = (events[8].step - events[7].step) / tape.rateHz
+const after = tape.steps / tape.rateHz - before - brake
+const endSpeed = tape.initialMps - 6 * events[7].brake * brake
+const forwardM =
+  tape.initialMps * (before - 4 * arcSeconds) +
+  4 * r * Math.sin(approach / r) +
+  ((tape.initialMps + endSpeed) * brake) / 2 +
+  endSpeed * after
 const y = 2 * r * (1 - Math.cos(approach / r))
 assert.ok(1.8 + y + 0.8337 > route.laneM && 1.8 + y - 0.8337 < route.laneM)
 console.log(
@@ -197,7 +228,13 @@ console.log(
         affected,
         deltaM: round(bend.summary.lengthM - base.summary.lengthM),
       },
-      flat: { turns: math, rightShiftM: round(y), rightWheelAtM: round(1.8 + y + 0.8337) },
+      flat: {
+        turns: math,
+        finalSpeedMps: endSpeed,
+        forwardM: round(forwardM),
+        rightShiftM: round(y),
+        rightWheelAtM: round(1.8 + y + 0.8337),
+      },
     },
     null,
     2,
