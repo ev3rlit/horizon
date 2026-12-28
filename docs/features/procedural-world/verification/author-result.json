@@ -1,0 +1,118 @@
+{
+  "command": "node --import tsx --test packages/procedural-world/tests/red-mesa.test.ts",
+  "node": "v24.18.0",
+  "verification": "CPU detail products and fixed-step input T",
+  "sha256": {
+    "packages/procedural-world/tests/red-mesa.test.ts": "09d7f2dda12baf267a2539c6c6c17d48c54da921c3417d5368ae9012f5a88a61",
+    "examples/procedural-world/red-mesa/red-mesa.world.json": "a54b060a84c8835161760a014a3e67fb644813e5b54e01fad99b7462cbd4f9e7",
+    "examples/procedural-world/red-mesa/drive-input.json": "3cf1134a7356f2d6ce0a5fff4be106490ed00198f661263b3d7d4023366fa033",
+    "examples/procedural-modeling/pickup/talus.model.json": "e56d1c6b9f7007cc4d3d5eb1fb4d44faf704bd4cd7fb5da505e5d18b6d91b3d7"
+  },
+  "stateTrace": {
+    "hz": 120,
+    "steps": 1440,
+    "frontRight": "first gravel tick",
+    "rearRight": "first gravel tick"
+  },
+  "assertions": {
+    "incrementalEqualsCold": [
+      "main",
+      "pickup",
+      "facades",
+      "light"
+    ],
+    "undoEqualsA": [
+      "main",
+      "pickup",
+      "facades",
+      "light"
+    ]
+  },
+  "products": {
+    "A": {
+      "relief": "87f1476235c3e6fb7bcd17b01fd948eff099e53dca4f253aae63b81681371777",
+      "main": "c8c7de01a46def8f914ed20dabd62d7357cd5ed607b400c7d7ef808ec74e7890",
+      "access": "b325a2256bfdb63ee04fb8a85b801706e94b28c8eb85f7b5aa32fb9d81ea7f81",
+      "graded": "765411107fec343a9e5c98bcfba0caeda9964f04915b806f8bab15dc5e6d7865",
+      "placement": "d7123716b37b9958ef07cc64c6f1b93a99677714d5f7871a88b17b534b3de409",
+      "trace": "7b36cc5e29abdc1d14f4f01cb28a161c859c7a0aef7db6a77c1051ecb7f405d2",
+      "frontRight": 342,
+      "rearRight": 370,
+      "geometry": "3a93e66a0875c01dcd6d1e42aab35fb1b805252f1fe92770bcf2bbbd37b77b4d"
+    },
+    "B": {
+      "relief": "663a0dec06f6fb6d7ed533c3c4d1f9d476460e95bc49ae1b941a98b9bee0eb9f",
+      "main": "c8c7de01a46def8f914ed20dabd62d7357cd5ed607b400c7d7ef808ec74e7890",
+      "access": "b325a2256bfdb63ee04fb8a85b801706e94b28c8eb85f7b5aa32fb9d81ea7f81",
+      "graded": "096938010493289424bd9904dc0698b0c5310d7500d6bafb30182e092be367dc",
+      "placement": "b7419b921a19b445c36e6d30680d6b44f6e24373ad0e2c659756d50b5694f401",
+      "trace": "7b36cc5e29abdc1d14f4f01cb28a161c859c7a0aef7db6a77c1051ecb7f405d2",
+      "frontRight": 342,
+      "rearRight": 370
+    },
+    "C": {
+      "relief": "87f1476235c3e6fb7bcd17b01fd948eff099e53dca4f253aae63b81681371777",
+      "main": "e14638b39a83028c60e78b05dac9283ca93a795d93bf9aa8e8fe380118e440a2",
+      "access": "b325a2256bfdb63ee04fb8a85b801706e94b28c8eb85f7b5aa32fb9d81ea7f81",
+      "graded": "f6c3ba830ef3702c807ebb5d5deed5577945abca082dd8e55ab230b9bff9481b",
+      "placement": "9bbe2a97489ca5814ab1bc387c62eded9080ef38821b29203e67e830ddc6cf73",
+      "trace": "7b36cc5e29abdc1d14f4f01cb28a161c859c7a0aef7db6a77c1051ecb7f405d2",
+      "frontRight": 342,
+      "rearRight": 370
+    },
+    "D": {
+      "relief": "663a0dec06f6fb6d7ed533c3c4d1f9d476460e95bc49ae1b941a98b9bee0eb9f",
+      "main": "e14638b39a83028c60e78b05dac9283ca93a795d93bf9aa8e8fe380118e440a2",
+      "access": "b325a2256bfdb63ee04fb8a85b801706e94b28c8eb85f7b5aa32fb9d81ea7f81",
+      "graded": "247d246033a69d79cbfed0007c214ac92678c741fb2d924e86786f9c12b345cd",
+      "placement": "35d42a6d98f0116fc5a34be4c96659de3554d3a122b53ff5bf98160d93fcfd97",
+      "trace": "7b36cc5e29abdc1d14f4f01cb28a161c859c7a0aef7db6a77c1051ecb7f405d2",
+      "frontRight": 342,
+      "rearRight": 370
+    },
+    "main": {
+      "relief": "87f1476235c3e6fb7bcd17b01fd948eff099e53dca4f253aae63b81681371777",
+      "main": "356f049ae0f987fb8b4aea8cbe0a0eaa8e6f1b139e7fa949582141baece212c3",
+      "access": "69a8f6708cf8d4342fd23fe5041c55023338388972949bb9c098a06382b225ba",
+      "graded": "f610336506ad754ecfdd49cc493dabcea9081ccbee8bd1b7b1df4055d986d39d",
+      "placement": "7f2e2fab6a4950951787c5be9ffafd7d9e2a2384fcda24ea5594094b033a9513",
+      "trace": "7b36cc5e29abdc1d14f4f01cb28a161c859c7a0aef7db6a77c1051ecb7f405d2",
+      "frontRight": 342,
+      "rearRight": 370,
+      "geometry": "3a93e66a0875c01dcd6d1e42aab35fb1b805252f1fe92770bcf2bbbd37b77b4d"
+    },
+    "pickup": {
+      "relief": "87f1476235c3e6fb7bcd17b01fd948eff099e53dca4f253aae63b81681371777",
+      "main": "c8c7de01a46def8f914ed20dabd62d7357cd5ed607b400c7d7ef808ec74e7890",
+      "access": "b325a2256bfdb63ee04fb8a85b801706e94b28c8eb85f7b5aa32fb9d81ea7f81",
+      "graded": "765411107fec343a9e5c98bcfba0caeda9964f04915b806f8bab15dc5e6d7865",
+      "placement": "d7123716b37b9958ef07cc64c6f1b93a99677714d5f7871a88b17b534b3de409",
+      "trace": "8eb056a49cf05174150c1e4bc173e5b91045e873977a99980548ccb624cc2bfc",
+      "frontRight": 347,
+      "rearRight": 385,
+      "geometry": "b1470c6f36982d2e1d4553842a833cf5105306eabc7ef269e4c3b5a02595789e"
+    },
+    "facades": {
+      "relief": "87f1476235c3e6fb7bcd17b01fd948eff099e53dca4f253aae63b81681371777",
+      "main": "c8c7de01a46def8f914ed20dabd62d7357cd5ed607b400c7d7ef808ec74e7890",
+      "access": "b325a2256bfdb63ee04fb8a85b801706e94b28c8eb85f7b5aa32fb9d81ea7f81",
+      "graded": "765411107fec343a9e5c98bcfba0caeda9964f04915b806f8bab15dc5e6d7865",
+      "placement": "999b7c73f4653a97db6797048ee73e4e75c6d0d992c4d01e262990e03ec50964",
+      "trace": "7b36cc5e29abdc1d14f4f01cb28a161c859c7a0aef7db6a77c1051ecb7f405d2",
+      "frontRight": 342,
+      "rearRight": 370,
+      "geometry": "3a93e66a0875c01dcd6d1e42aab35fb1b805252f1fe92770bcf2bbbd37b77b4d"
+    },
+    "light": {
+      "relief": "87f1476235c3e6fb7bcd17b01fd948eff099e53dca4f253aae63b81681371777",
+      "main": "c8c7de01a46def8f914ed20dabd62d7357cd5ed607b400c7d7ef808ec74e7890",
+      "access": "b325a2256bfdb63ee04fb8a85b801706e94b28c8eb85f7b5aa32fb9d81ea7f81",
+      "graded": "765411107fec343a9e5c98bcfba0caeda9964f04915b806f8bab15dc5e6d7865",
+      "placement": "d7123716b37b9958ef07cc64c6f1b93a99677714d5f7871a88b17b534b3de409",
+      "trace": "7b36cc5e29abdc1d14f4f01cb28a161c859c7a0aef7db6a77c1051ecb7f405d2",
+      "frontRight": 342,
+      "rearRight": 370,
+      "geometry": "3a93e66a0875c01dcd6d1e42aab35fb1b805252f1fe92770bcf2bbbd37b77b4d"
+    }
+  }
+}
