@@ -56,6 +56,7 @@ export function farRaster(compute: boolean) {
     }),
     buffer('far.instances', {
       struct: 'FarRecord',
+      lifetime: lifetime.persistent(),
       fields: {
         origin: 'vec4f',
         bounds: 'vec4f',
@@ -104,6 +105,7 @@ export function farRaster(compute: boolean) {
         read('far.assets', { as: 'far_assets' }),
         read('far.visible', { as: 'far_visible' }),
       ],
+      uniforms: { far_phase: u32(input('far.phase')) },
       draw: { kind: 'indirectVertices', args: 'far.arguments', count: batches },
       writes: gbufferWrites(),
       depth: { resource: 'scene.depth', stage: 'opaque' },
@@ -117,6 +119,7 @@ export function farRaster(compute: boolean) {
         read('far.assets', { as: 'far_assets' }),
         read('far.visible', { as: 'far_visible' }),
       ],
+      uniforms: { far_phase: u32(input('far.phase')) },
       draw: { kind: 'indirectVertices', args: 'far.arguments', count: batches },
       writes: [write('far.owner', { clear: [0, 0, 0, 0] })],
       depth: { resource: 'scene.depth', stage: 'opaque', write: false, compare: 'equal' },

@@ -39,6 +39,12 @@ for (const compute of [true, false])
         const b = await scene.frame(1 / 60, camera, camera)
         assert.equal(b.views.length, 2)
         assert(view.inspect().metrics['render.far.bytes'] < inspection.metrics['render.far.bytes'])
+        assert.equal(view.inspect().metrics['render.far.assetBytes'], 0)
+        assert.equal(view.inspect().metrics['render.far.instanceBytes'], 0)
+        await scene.frame(2 / 60, { ...camera, position: [0.25, 3, 12] })
+        const moved = view.inspect().metrics
+        assert(moved['render.far.assetBytes'] > 0)
+        assert(moved['render.far.assetBytes'] < inspection.metrics['render.far.assetBytes'] / 2)
         assert.equal(scene.binding.session.stats().lastFailure, undefined)
         scene.dispose()
       } finally {

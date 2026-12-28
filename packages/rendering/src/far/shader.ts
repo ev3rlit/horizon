@@ -144,9 +144,9 @@ struct FarPixel {
  if(depth<0.0 || depth>1.0){discard;}
  let seed=it.noise.x^it.noise.z;
  let uv=(p-it.origin.xyz).xy;
- var threshold=far_rank(in.position.xy,it.noise.y,seed);
+ var threshold=far_rank(in.position.xy,(it.noise.y*u.far_phase),seed);
  if(it.noise.w==1u){threshold=far_hash(uv,max(view.pixelAngle*length(p),0.00001),seed);}
- if(it.noise.w==3u){threshold=far_white(in.position.xy,seed+it.noise.y);}
+ if(it.noise.w==3u){threshold=far_white(in.position.xy,seed+(it.noise.y*u.far_phase));}
  if(it.noise.w==4u){threshold=0.5;}
  if(!far_hit(albedo.w,threshold)){discard;}
  ${
@@ -160,7 +160,7 @@ struct FarPixel {
  let before=view.previousViewProjection*vec4f(p+(it.previous.xyz-it.origin.xyz),1.0);
  let motion=frame_motion(now.xyw,before.xyw);
  let rough=far_roughness(it.finish.x,vec2f(it.finish.z*0.5));
- let glint=far_glint(it.finish.w*0.05,0.1,far_rank(in.position.xy,it.noise.y,seed^31129u));
+ let glint=far_glint(it.finish.w*0.05,0.1,far_rank(in.position.xy,(it.noise.y*u.far_phase),seed^31129u));
  return FarPixel(vec4f(albedo.rgb,1.0),
  gbuffer_pack_normal(normalize(n),clamp(rough/glint,0.02,1.0),it.finish.y),
  gbuffer_pack_material(0u,0.0,0.0,max(motion.z,it.previous.w)),vec4f(motion.xy,0.0,0.0),depth);`

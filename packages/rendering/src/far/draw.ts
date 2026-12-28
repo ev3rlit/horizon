@@ -1,3 +1,4 @@
+import { changedWords } from './space/patches'
 import { packFrontier, readFrontier } from './session/selection'
 import type { HostContext, HostModule } from '../host/types'
 import type { Mesh, Vec3 } from '../scene/types'
@@ -152,7 +153,11 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
   const batches: Batch[] = [],
     assets: Packed[] = []
   let wordCount = 0
-  for (const [asset, entries] of table) {
+  // Ring offsets must not move when the number of object batches changes.
+  const ordered = [...table].sort(
+    ([, a], [, b]) => Number(b[0].draw.form === 'ring') - Number(a[0].draw.form === 'ring'),
+  )
+  for (const [asset, entries] of ordered) {
     const a = packFarAsset(asset)
     assets.push(a)
     wordCount += a.words.length / 4
@@ -226,7 +231,7 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
       bits.set(
         [
           samples.seed,
-          samples.temporal === 'stbn' ? phase : 0,
+          samples.temporal === 'stbn' ? 1 : 0,
           id,
           coverage.mode === 'hashed'
             ? 1
@@ -270,6 +275,8 @@ export function farDrawHost(payload: FarPayload, observe?: (view: string, table:
         generation: null as number | null,
         deferred: new Map<number, readonly (readonly import('./session/types').Page[])[]>(),
         assets: [] as Packed[],
+        records: undefined as Float32Array | undefined,
+        recordGeneration: null as number | null,
         tokens: new Map<number, string>(),
         phase: 0,
       }))
@@ -290,6 +297,7 @@ export function farDrawHost(payload: FarPayload, observe?: (view: string, table:
         'far.decisionCount': (c) => 1 + Math.max(1, data(c)?.cutting.rows.length ?? 0),
         'far.branchGroups': (c) => Math.max(1, Math.ceil((data(c)?.cutting.rows.length ?? 0) / 64)),
         'far.capacity': (c) => Math.max(1, data(c)?.total ?? 0),
+        'far.phase': (c) => data(c)?.phase ?? 0,
         'far.words': (c) => data(c)?.words ?? 1,
         'far.batches': (c) => data(c)?.count ?? 1,
         'far.dispatch': (c) => Math.ceil((data(c)?.count ?? 1) / 64),
@@ -335,16 +343,44 @@ export function farDrawHost(payload: FarPayload, observe?: (view: string, table:
             c.writeBuffer('far.' + id, at, values)
             bytes += values.byteLength
           }
+          const recordGeneration = c.generation('far.instances')
+          const reuseRecords = recordGeneration !== null && cache.recordGeneration === recordGeneration
+          // A failed submission may still have written a prefix of a persistent buffer.
+          // Invalidate the mirror before the first write and publish it only on acceptance.
+          cache.generation = null
+          cache.recordGeneration = null
+          function delta(id: string, at: number, prior: Float32Array | undefined, next: Float32Array) {
+            if (prior === next) return
+            if (!prior || prior.length !== next.length) {
+              send(id, next, at)
+              return
+            }
+            const changes = changedWords(prior, next, id === 'assets' ? 64 : 32, 4)
+            if (changes.length > 8192) {
+              send(id, next, at)
+              return
+            }
+            for (const { start, end } of changes) send(id, next.subarray(start, end), at + 4 * start)
+          }
           let offset = 0,
-            matching = reuse
+            previousOffset = 0
           for (let i = 0; i < d.assets.length; i++) {
             const asset = d.assets[i]
-            matching = matching && asset === cache.assets[i]
-            if (!matching) send('assets', asset.words, offset)
+            const prior = cache.assets[i]
+            delta(
+              'assets',
+              offset,
+              reuse && offset === previousOffset ? prior?.words : undefined,
+              asset.words,
+            )
+            previousOffset += prior?.words.byteLength ?? 0
             offset += asset.words.byteLength
           }
+          c.measure('render.far.assetBytes', bytes)
           send('batches', d.groups)
-          send('instances', d.records)
+          const start = bytes
+          delta('instances', 0, reuseRecords ? cache.records : undefined, d.records)
+          c.measure('render.far.instanceBytes', bytes - start)
           if (c.running?.pass.writes?.some((w) => w.resource === 'far.arguments')) {
             send('arguments', d.args)
             send('visible', d.visible)
@@ -355,6 +391,8 @@ export function farDrawHost(payload: FarPayload, observe?: (view: string, table:
           c.afterSubmit(() => {
             cache.assets = d.assets
             cache.generation = generation
+            cache.records = d.records
+            cache.recordGeneration = recordGeneration
             cache.tokens = d.tokens
             cache.phase = d.phase
             if (c.display) observe?.(c.display.view, d.ids)
