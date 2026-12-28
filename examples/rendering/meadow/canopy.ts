@@ -194,7 +194,7 @@ export const timber =
 fn fragment(in:WoodOut)->Out {
   let base=textureSample(bark,tiled,in.uv).rgb;
   let detail=textureSample(barkNormal,tiled,in.uv).rgb*2.-1.;
-  if(in.blend<hash2(floor(in.position.xy))){discard;}
+  if(in.blend<threshold(in.position.xy)){discard;}
   let n=normalize(in.normal);
   let bump=normalize(n+vec3f(n.z*detail.x,detail.y,-n.x*detail.x)*.84);
   let sunlight=normalize(vec3f(-1,.39,.225));
@@ -229,7 +229,7 @@ export const leaves =
 @fragment
 fn fragment(in:WoodOut)->Out {
   let tex=textureSample(twigs,tiled,in.uv);
-  if(tex.a<.4||in.blend<hash2(floor(in.position.xy))){discard;}
+  if(tex.a<.4||in.blend<threshold(in.position.xy)){discard;}
   let opening=lightGap(in.rel,.032);
   let trans=.79+.58*opening+.28*abs(dot(in.normal,vec3f(-.83,.38,.24)));
   let reflected=tex.rgb*(in.light*trans/tex.a);

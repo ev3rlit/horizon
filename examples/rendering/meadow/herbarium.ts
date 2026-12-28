@@ -103,6 +103,49 @@ export function herbarium(seed: number) {
         ctx.fill()
       }
   }
+  function bracken() {
+    const color = [122, 136, 58]
+    for (let j = 0; j < 11; j++) {
+      const angle = 2.39996 * j
+      const r = 104 + random() * 162
+      const dx = Math.sin(angle) * r,
+        h = (0.52 + random() * 0.48) * 366
+      const x = 256 + vary(28)
+      const point = (t: number) =>
+        [x + dx * t, 508 - h * t * (1.6 - 0.69 * t) - 28 * t * Math.cos(angle)] as const
+      const shade = 0.52 + random() * 0.62
+      const dir = dx < 0 ? -1 : 1
+      for (let i = 1; i <= 23; i++) {
+        const t = i / 23
+        const [a, b] = point(t),
+          [u, v] = point((i - 1) / 23)
+        stroke(a, b, u, v, 3.2 - 2.4 * t, rgb([156, 155, 74], shade * (0.4 + 0.68 * t)))
+        if (i < 5) continue
+        const slope = Math.atan2(a - u, v - b)
+        const len = (15 + random() * 8 + 43 * Math.sin((t - 0.16) * 3.74)) * (1 - 0.32 * t)
+        for (const side of [-1, 1]) {
+          const phi = slope + side * (0.83 + vary(0.13)) + dir * 0.06
+          const light = (0.47 + 0.74 * t) * (0.89 + side * 0.13) * shade
+          leaf(a, b, phi, len, 5 + random() * 4, color, light)
+          for (let n = 1; n < 7; n++) {
+            const d = n / 7
+            const xx = a + Math.sin(phi) * len * d,
+              yy = b - Math.cos(phi) * len * d
+            for (const side2 of [-1, 1])
+              leaf(
+                xx,
+                yy,
+                phi + side2 * 0.81,
+                9 + 7 * (1 - d),
+                2.9,
+                color,
+                light * (0.82 + random() * 0.42),
+              )
+          }
+        }
+      }
+    }
+  }
   for (let id = 0; id < 16; id++) {
     ctx.save()
     ctx.translate(size * (id % 4), size * Math.floor(id / 4))
@@ -163,16 +206,16 @@ export function herbarium(seed: number) {
         const wood = id >= 12
         shoot(256 + vary(67), 503, 245 + vary(136), vary(106), wood)
       }
-    if (id === 14 || id === 15)
+    if (id === 14) bracken()
+    if (id === 15)
       for (let j = 0; j < 63; j++) {
-        const dry = id === 15
         leaf(
           256 + vary(131),
           499 + vary(20),
           vary(1.66),
           54 + random() * 160,
           9 + random() * 19,
-          dry ? [154, 103, 47] : [90, 115, 37],
+          j % 3 ? [154, 103, 47] : [106, 91, 37],
           0.32 + random() * 0.84,
         )
       }

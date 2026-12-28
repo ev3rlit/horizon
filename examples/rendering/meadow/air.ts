@@ -5,6 +5,13 @@ fn hash2(p:vec2f)->f32 {
   v+=vec3f(dot(v,v.yzx+33.33));
   return fract((v.x+v.y)*v.z);
 }
+// Correlated dither for the near mesh and its projected crown. Vary the
+// interleaved sample with the integration phase instead of baking grain
+// into a moving silhouette.
+fn threshold(p:vec2f)->f32 {
+  let q=floor(p)+view.jitter*view.outputSize*5.36;
+  return fract(52.982*fract(dot(q,vec2f(.06711,.00584))));
+}
 fn noise(p:vec2f)->f32 {
   let j=floor(p);
   let a=fract(p);

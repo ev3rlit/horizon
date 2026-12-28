@@ -72,19 +72,10 @@ export function habitat(assets: Assets, state: Weather): HostModule {
 }
 export function grassland(count: number) {
   const once = lifetime.external()
-  const geometry = [
-    'relief',
-    'trunks',
-    'leafage',
-    'wood',
-    'blades',
-    'ears',
-    'tufts',
-    'bank',
-    'sward',
-    'prairie',
-  ]
-  const stages = ['floor', 'trunks', 'leafage', 'blades', 'ears', 'tufts']
+  const geometry = ['relief', 'trunks', 'leafage', 'wood', ...bands.map((b) => b.id)]
+  const stages = ['floor', 'trunks', 'leafage', ...bands.filter((b) => b.from === 0).map((b) => b.id)]
+  const cover = (id: string) =>
+    id === 'blades' || id === 'ears' || id === 'forbs' ? undefined : 'herbs'
   const drawing = (stage: string, atlas?: string, shadow = false) => ({
     uniforms: { eye: vec4f(input('meadow.eye')), facing: vec4f(input('meadow.facing')) },
     reads: [
@@ -213,12 +204,12 @@ export function grassland(count: number) {
         }),
       ),
       ...bands.flatMap((b) =>
-        b.id === 'blades' || b.id === 'ears' || b.id === 'tufts'
+        b.from === 0
           ? [
               pass.raster('cast.' + b.id, {
-                ...drawing(b.id, b.id === 'blades' || b.id === 'ears' ? undefined : 'herbs', true),
+                ...drawing(b.id, cover(b.id), true),
                 when: input('meadow.' + b.id + '.active'),
-                topology: 'triangle-strip',
+                topology: b.id === 'forbs' ? 'triangles' : 'triangle-strip',
                 draw: { kind: 'vertices', count: b.vertices, instances: input('meadow.' + b.id) },
                 program:
                   farSurface.farSurfaceShader('wgsl') + common + landFunctions + cast(grass(b), b.id),
@@ -269,8 +260,8 @@ export function grassland(count: number) {
       ...bands.map((b) =>
         pass.raster(b.id, {
           when: input('meadow.' + b.id + '.active'),
-          ...drawing(b.id, b.id === 'blades' || b.id === 'ears' ? undefined : 'herbs'),
-          topology: 'triangle-strip',
+          ...drawing(b.id, cover(b.id)),
+          topology: b.id === 'forbs' ? 'triangles' : 'triangle-strip',
           draw: { kind: 'vertices', count: b.vertices, instances: input('meadow.' + b.id) },
           program: farSurface.farSurfaceShader('wgsl') + common + landFunctions + sunlight + grass(b),
         }),

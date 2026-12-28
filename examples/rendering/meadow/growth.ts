@@ -1,3 +1,4 @@
+import { flower } from './forbs'
 import { stride, radius } from './horizon'
 import { wgsl } from '@everlight/rendering'
 import type { Band } from './planting'
@@ -61,7 +62,7 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) instance:u32
 ` +
   cutout.replace(
     'if(rgba.w<in.coloring.w)',
-    'if(rgba.w<.34||(in.coloring.w-.34)/1.1>=hash2(floor(in.position.xy)))',
+    'if(rgba.w<.34||(in.coloring.w-.34)/1.1>=threshold(in.position.xy))',
   )
 
 function roots(b: Band) {
@@ -97,6 +98,7 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   `
 }
 export function grass(b: Band) {
+  if (b.id === 'forbs') return sprite + roots(b) + flower(b.height)
   if (b.id === 'ears')
     return (
       sprite +
@@ -171,16 +173,17 @@ fn fragment(in:Cutting)->Out {
     wgsl`
   let colony=noise(p*.28+vec2f(18,6))+.2*(vigor-.5);
   let draw=fract(rand.x*22.34+rand.y);
-  let sub=draw<.04+data.w*.26;
+  let sub=draw<.035+data.w*.34;
   let sunny=noise(p*.66+vec2f(140,361));
   var kind=floor(variation*4.)+select(.0,4.,dry>.54);
   if(colony>.65&&draw<.66){kind=8.+floor(variation*2.);}
-  if(colony>.72&&draw<.22){kind=10.+floor(variation*2.);}
+  if((colony>.72&&draw<.22)||(data.z<.24&&draw<.14)){kind=10.+floor(variation*2.);}
   if((colony>.78&&draw<.067)||(sunny>.84&&draw<.09)){kind=12.+floor(variation*2.);}
-  if(sub){kind=14.+floor(variation*2.);}
+  if(sub){kind=select(15.,14.,data.w>.17&&variation<.21+.51*smoothstep(.32,.81,noise(p*.64)));}
+  let fern=kind==14.;
   let shrub=kind>=12.&&kind<14.;
-  let h=${b.height}*scale*smoothstep(.22,.75,dist)*select(1.,1.95,shrub);
-  let w=${b.width}*(.83+rand.y*.38)*select(1.,1.20,shrub);
+  let h=${b.height}*scale*smoothstep(.22,.75,dist)*select(select(select(1.,1.37,kind==10.||kind==11.),1.86,shrub),1.12+.52*variation,fern);
+  let w=${b.width}*(.83+rand.y*.38)*select(select(1.,1.42,fern),1.20,shrub);
   let turn=(rand.y-.5)*2.19;
   let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
   let overhead=smoothstep(.18,.86,-root.y/dist);
@@ -188,7 +191,7 @@ fn fragment(in:Cutting)->Out {
   let rel=root+vec3f(delta.x,f*h-.036,delta.y);
   let uv=cell(kind,vec2f(select(e,1.-e,rand.x<.5),1.-f));
   let warm=mix(vec3f(.77,.84,.79),vec3f(1.09,1.01,.93),dry);
-  let baseTint=warm*ambient*lit*(.74+.55*fract(variation*11.))*(.76+.44*f);
+  let baseTint=warm*ambient*select(lit,.67+.51*lit,fern)*(.74+.55*fract(variation*11.))*(.76+.44*f);
   let exposure=mix(baseTint,mix(vec3f(.92,.99,.93),vec3f(1.09,1.05,1.),data.z)*(.69+.43*data.y),smoothstep(38.,213.,dist));
   return Cutting(project(rel),uv,vec4f(exposure,.365-.153*smoothstep(5.,28.,dist)+.12*smoothstep(68.,270.,dist)),rel);
 }

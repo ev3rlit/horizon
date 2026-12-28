@@ -11,6 +11,7 @@ export function sequence(seed: number) {
 export const bands = [
   { id: 'blades', step: 0.025, from: 0, to: 7.86, width: 0.013, height: 0.69, vertices: 8 },
   { id: 'ears', step: 0.14, from: 0, to: 12.65, width: 0.009, height: 0.76, vertices: 22 },
+  { id: 'forbs', step: 0.355, from: 0, to: 15.9, width: 0.36, height: 0.87, vertices: 300 },
   { id: 'tufts', step: 0.205, from: 0, to: 15.8, width: 0.63, height: 0.55, vertices: 6 },
   { id: 'bank', step: 0.46, from: 10, to: 42, width: 1.32, height: 0.65, vertices: 4 },
   { id: 'sward', step: 1.18, from: 30, to: 112, width: 3.2, height: 0.76, vertices: 4 },
