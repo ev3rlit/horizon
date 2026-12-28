@@ -8,7 +8,7 @@ import { pavement } from './paving'
 // Use final uploaded floats with the instance origin restored, never the curve
 // evaluator, to check the heights actually available to a tyre.
 test('rendered tarmac has oriented faces and a continuous ride across strip boundaries', () => {
-  const land = generateTerrain(recipe as Recipe, undefined, true)
+  const land = generateTerrain(recipe as unknown as Recipe, undefined, true)
   const { meshes, instances } = pavement(land)
   const endpoints = new Map<string, number[][]>()
   let count = 0,

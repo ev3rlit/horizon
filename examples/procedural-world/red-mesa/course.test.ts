@@ -1,0 +1,62 @@
+import { strict as assert } from 'node:assert'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { createRecordingDevice } from '@everlight/rendering/device'
+import { fields, openCourse } from './drive'
+const source = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8')
+test('production driving controller publishes only confirmed frames, round trips all edits and restarts T', async () => {
+  const dev = createRecordingDevice({ compute: false })
+  const c = openCourse(
+    dev,
+    source('./red-mesa.world.json'),
+    source('../../procedural-modeling/pickup/talus.model.json'),
+  )
+  const size = [400, 225] as const
+  try {
+    const first = await c.draw(size, true)
+    assert.ok(first && first.instances > 200)
+    const original = c.pack()
+    const trial = c.edit('bed', 1800, true)
+    assert.equal((await c.draw(size, true, trial))?.quality, 'preview')
+    assert.throws(() => c.pack())
+    assert.equal(c.doc.publication, 1)
+    await c.draw(size, true)
+    assert.equal(c.pack(), original)
+    for (const [control, value, shot] of [
+      ['bed', 2080, 'follow'],
+      ['bend', 12, 'bend'],
+      ['garage', 'sand', 'yard'],
+      ['sky', 'sunset', 'vista'],
+    ] as const) {
+      c.view(shot)
+      c.edit(control, value)
+      const seen = await c.draw(size, true)
+      assert.equal(seen?.publication, c.doc.publication)
+      assert.equal(fields(c.doc.recipe)[control], value)
+      if (control === 'bend') assert.equal(c.pick(0.5, 0.5, 16 / 9)?.choice, 'bend')
+      c.edit('undo', 0)
+      await c.draw(size, true)
+      assert.deepEqual(JSON.parse(c.pack()).lock, JSON.parse(original).lock)
+    }
+    c.view('follow')
+    c.reset('replay')
+    await c.draw(size, true)
+    for (let j = 0; j < 180; j++) {
+      assert.ok(c.tick(1 / 15))
+      if (j === 44 || j === 100) assert.ok(await c.draw(size))
+    }
+    assert.equal(c.drive().state().step, 1440)
+    assert.equal(c.mode(), 'park')
+    assert.ok(await c.draw(size))
+    assert.throws(() => c.edit('bed', 2080))
+    c.stop()
+    for (let k = 0; k < 90 && !c.stationary(); k++) c.tick(1 / 15)
+    assert.ok(c.stationary())
+    c.reverse()
+    assert.equal(c.status().gear, 'reverse')
+  } finally {
+    c.dispose()
+    assert.equal(dev.live.length, 0)
+    dev.dispose()
+  }
+})

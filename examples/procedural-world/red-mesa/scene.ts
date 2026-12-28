@@ -5,6 +5,7 @@ import type { Landscape } from '@everlight/procedural-world/terrain'
 import type { Device } from '@everlight/rendering/device'
 import { camera, type Shot } from './camera'
 import { sky, modules, sunlight } from './sky'
+import { cliffs } from './cliffs'
 import { pavement } from './paving'
 import { planting, structures } from './objects'
 
@@ -27,9 +28,10 @@ export function stage(device: Device, session: DriveSession) {
       roads.set(next.main, paving)
     }
     if (!placements.has(next)) placements.set(next, planting(next))
-    const buildings = structures(next)
-    fixed = Object.freeze([...paving.instances, ...buildings.instances])
-    const tables = [paving, buildings, ...(rig ? [rig.world] : [])]
+    const buildings = structures(next),
+      ledges = cliffs(next)
+    fixed = Object.freeze([...paving.instances, ...buildings.instances, ...ledges.instances])
+    const tables = [paving, buildings, ledges, ...(rig ? [rig.world] : [])]
     vehicle = rig
     land = next
     weather = sunset
