@@ -26,8 +26,44 @@ export function linkFar(plan: Plan): FarPlan {
   const frame = document.features.find((f) => f.id === 'far.frame')
   if (!frame) fail('farFrame', ['features'], 'Require far.frame.', { feature: rows[0].id })
   const settings = farOptions(frame, 'frame')
-  const passes = plan.passes.filter((p) => p.feature === 'far.frame').map((p) => p.pass.id)
-  const resources = plan.resources.filter((p) => p.feature === 'far.frame').map((p) => p.resource.id)
+  const participates = (p: { feature: string }) =>
+    p.feature === 'far.frame' || p.feature === 'visibility.branch.cut'
+  const passes = plan.passes.filter(participates).map((p) => p.pass.id)
+  const resources = plan.resources.filter(participates).map((p) => p.resource.id)
+  const core = (id: string) => plan.passes.find((p) => p.feature === 'far.frame' && p.pass.id === id)
+  const surface = core('far.surface')
+  const owner = core('far.identify')
+  if (
+    core('far.upload')?.method !== 'host' ||
+    surface?.method !== 'raster' ||
+    // The planner removes replay altogether when neither capture nor history uses it.
+    ((settings.history === 'local' || owner !== undefined) &&
+      (owner?.method !== 'raster' || !owner.writes.some((w) => w.write.resource === 'far.owner'))) ||
+    !['albedo', 'normal', 'material', 'motion'].every((channel) =>
+      surface.writes.some((w) => w.write.resource === 'gbuffer.' + channel),
+    )
+  )
+    fail(
+      'farFrame',
+      ['features', 'far.frame'],
+      'A far frame needs upload, all surface outputs and owner replay.',
+    )
+  if (settings.history === 'local') {
+    const taps = plan.passes.find((p) => p.pass.id === 'temporal.accumulate')?.reads ?? []
+    if (
+      ![0, 1].every((index) =>
+        taps.some(
+          ({ read, from }) => from && read.resource === 'far.owner' && (read.previous ?? 0) === index,
+        ),
+      )
+    )
+      fail(
+        'farBinding',
+        ['features', 'far.frame', 'parameters', 'history'],
+        'Local history needs current and previous ownership. Use withFarScene or farTemporalResolve.',
+        { feature: 'far.frame' },
+      )
+  }
   for (const [owner, row] of rows.entries()) {
     const f = document.features[row.featureIndex]
     const value = farOptions(f, row.role)
@@ -62,6 +98,7 @@ export function linkFar(plan: Plan): FarPlan {
       ref('coverage', value.coverage)
       source(value.source, 'placements')
       draw('original')
+      draw('trianglePage')
       if (value.proxy && value.protect !== 'individual') draw('proxy')
     }
     if ('group' in value) {

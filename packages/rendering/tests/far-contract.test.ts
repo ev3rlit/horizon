@@ -78,6 +78,64 @@ for (const compute of [true, false])
       assert.equal(plan.far?.roles.length, 8)
       assert.equal(plan.work?.policy.resolution, 'native')
       assert.equal(plan.far?.requiredSources.length, 3)
+      assert(plan.far?.uses.some((u) => u.form === 'trianglePage'))
+      const fallback = render.compile(direct, caps, {
+        mode: 'reference',
+        resolution: 'native',
+        trace: 'off',
+      })
+      assert(!fallback.passes.some((p) => p.pass.id === 'far.compact'))
+      assert(fallback.passes.some((p) => p.pass.id === 'far.surface'))
+      assert.throws(() =>
+        render.compile(
+          render.define(
+            'valley',
+            direct,
+            render.override(far.group({ ...options.group, protect: 'individual' })),
+          ),
+          caps,
+        ),
+      )
+      assert.throws(() =>
+        render.compile(
+          render.define('valley', direct, far.voxel({ ...options.voxel, id: 'duplicate' })),
+          caps,
+        ),
+      )
+      assert.throws(() =>
+        render.compile(
+          render.define(
+            'valley',
+            direct,
+            render.override(far.appearance({ ...options.appearance, material: 'unknown' })),
+          ),
+          caps,
+        ),
+      )
+      assert.throws(() =>
+        render.compile(
+          render.define(
+            'valley',
+            direct,
+            render.override(far.frame({ ...options.frame, history: 'local' })),
+          ),
+          caps,
+        ),
+      )
+      const invalid = render.parse(render.serialize(direct))
+      const detached = invalid.features.find((f) => f.id === 'far.frame')!
+      const policy = invalid.features.find((f) => f.id === 'far.group.grove')!
+      assert.throws(() =>
+        render.compile(
+          {
+            ...invalid,
+            features: invalid.features.map((f) =>
+              f === detached ? { ...f, implementations: policy.implementations } : f,
+            ),
+          },
+          caps,
+        ),
+      )
       const edited = render.define(
         'valley',
         direct,
