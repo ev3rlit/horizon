@@ -56,6 +56,7 @@ const label = {
 }
 const info = (c: Course) => ({
   ...c.status(),
+  collision: c.drive().state().mode === 'collision',
   ...fields(c.doc.recipe),
   stationary: c.stationary(),
   shot: c.shot(),
@@ -498,7 +499,7 @@ export function Project({ editor = false }: { editor?: boolean }) {
             <div className="rm-speed">
               {Math.round(Math.abs(ui.speed) * 3.6)} <small>km/h</small>
               <em>
-                {ui.gear === 'forward' ? 'D' : 'R'} · {label[ui.mode]}
+                {ui.gear === 'forward' ? 'D' : 'R'} · {ui.collision ? '충돌 정지' : label[ui.mode]}
               </em>
             </div>
             <div className="rm-drive">
@@ -522,7 +523,11 @@ export function Project({ editor = false }: { editor?: boolean }) {
                   <RotateCcw />
                 </button>
               </div>
-              <small>W A S D / 방향키　운전　　 Space　정차　　 R　기어　　 C　시점　　 H　화면</small>
+              <small>
+                {ui.collision
+                  ? 'R로 기어를 바꾸고 W로 빠져나오거나 출발점 버튼을 누르세요.'
+                  : 'W A S D / 방향키　운전　　 Space　정차　　 R　기어　　 C　시점　　 H　화면'}
+              </small>
             </div>
           </footer>
         </>
