@@ -40,7 +40,7 @@
 
 ### 편집과 단위
 
-`inputs`는 제어 ID 사전이다. 각 제어는 `{type,label,min,default,max,step,group?,description?,order?,bounds?}`다. `bounds`의 `min?`·`max?`는 다른 입력의 **확정값**을 읽는 순수식이다. 두 슬라이더가 서로를 제한해도 상대의 제한식을 재귀 호출하지 않는다. 표시 순서는 `order` 뒤 ID 순이다. `constraints`는 `[{id,check,fields,message}]`다. `check`는 불리언이며 거절하면 관련 입력 경로를 함께 반환한다.
+`inputs`는 제어 ID 사전이다. 각 제어는 `{type,label,min,default,max,step,group?,description?,order?,bounds?}`다. `bounds`의 `min?`·`max?`는 같은 입력 묶음의 다른 값을 읽는 순수식이다. 평소에는 확정값을, 일괄 편집 검사 때는 모든 변경을 적용한 후보값을 쓴다. 두 슬라이더가 서로를 제한해도 상대의 제한식을 재귀 호출하지 않는다. 표시 순서는 `order` 뒤 ID 순이다. `constraints`는 `[{id,check,fields,message}]`다. `check`는 불리언이며 거절하면 관련 입력 경로를 함께 반환한다.
 
 - `values`는 모든 루트 입력의 현재 값이다. 새 프로젝트를 만들 때만 기본값으로 채운다. 프리셋 항목은 `{label,values}`이고 적용하면 **기본값 + 지정한 차이**를 한 요청으로 검사한다. 저장본은 완성된 현재 값이 우선이다. 프리셋을 다시 적용하지 않는다. 공유 정의를 바꾸는 동작과 현재 차 한 대의 값을 고치는 동작을 분리한다.
 - 제어값은 표시 단위의 정수 눈금이다. `min ≤ default ≤ max`, 양수 `step`, 정적·동적 범위의 교집합 안에서 `(value−min) mod step = 0`이어야 한다. 동적 하한은 위, 상한은 아래 눈금으로 맞춘다. 드래그 중에는 가까운 눈금으로 반올림하고 동률이면 큰 쪽을 쓴다. 파일·직접 수치 요청은 오류를 숨기지 않고 거절한다. 여러 값은 최종 후보로 한 번 검사한다. 예를 들어 22 in 림에 허용되는 타이어 최소 직경은 780 mm다.
@@ -61,17 +61,17 @@
 | `{call:alias.name,with:{...}}` | 같은 모듈은 `name`만 쓴다. 인수 이름이 정확히 일치해야 한다. 각 인수를 한 번 바인딩한 뒤 [함수 합성](../../../packages/engine/src/composition/functional.ts)의 캡처 회피와 `rows.letIn`을 사용한다. 선언을 문자열로 치환하지 않는다. |
 | `{op:collection.map,args:[원본,{as:name,by:식}]}` | 바인더의 범위는 `by`뿐이다. `filter, flatMap`도 같은 규칙을 쓴다. `range(a,b)`는 정수 반개구간, `logic.choose`는 선택한 분기만 평가한다. 결괏값 순서는 입력 행 순이다. |
 
-파일에서 조회 가능한 이름과 호출 가능한 이름을 구별한다. 첫 판의 순수 어휘는 `math`·`compare`·`logic`·`vector`·`transform`의 결정적 수치식, `collection.range/map/filter/flatMap/zip/limit/first/count`, `rows.lookup`, [커널](../../../packages/engine/src/operation/kernels.ts)의 검증된 형상·곡선·곡면·수정·분석 질의다. `materialize` 같은 호스트 변환, 임의 포트, 시각·환경 읽기, 암묵적 난수는 제외한다. 정수·실수·차원·좌표계·배열 길이 검사와 허용된 선택자의 종류는 작성·컴파일·언어 도구가 같은 카탈로그를 읽는다. `map(range(0,n), i → lookup(points,n−1−i))`로 단면 역순을 표현할 수 있어 별도 역순 커널을 만들지 않는다.
+파일에서 조회 가능한 이름과 호출 가능한 이름을 구별한다. 첫 판의 순수 어휘는 `math`·`compare`·`logic`·`vector`·`transform`의 결정적 수치식, `collection.range/map/filter/flatMap/zip/limit/first/count`, `rows.lookup`, [커널](../../../packages/engine/src/operation/kernels.ts)의 검증된 형상·곡선·곡면·수정·분석 질의다. `materialize` 같은 호스트 변환, 임의 포트, 시각·환경 읽기, 암묵적 난수는 제외한다. `{seed:true}`는 현재 프로젝트의 명시적인 정수 시드를 읽는다. 정수·실수·차원·좌표계·배열 길이 검사와 허용된 선택자의 종류는 작성·컴파일·언어 도구가 같은 카탈로그를 읽는다. `map(range(0,n), i → lookup(points,n−1−i))`로 단면 역순을 표현할 수 있어 별도 역순 커널을 만들지 않는다.
 
 길이끼리 나누면 단위 없는 비가 되고 길이와 무차원 배율의 곱은 길이다. 합·차·대소 비교는 같은 차원과 단위에서만, 삼각함수는 라디안에서만 연결한다. 내적·외적의 차원은 인수 차원의 곱이며 정규화하면 무차원 방향이 된다. 규격에 없는 차원의 결과를 일반 수치로 암묵 변환하지 않는다. [기존 geometry.roundOutline](../../../packages/engine/src/operation/geometry.ts)은 같은 단위의 2차원 점 목록, 반경, 양의 정수 분할 수를 받는다. 휠하우스에서는 이 결과의 일부를 역순으로 읽는다.
 
 ## 4. 형상 출력과 선택 주소
 
-`Group = {id,title,prototype,sites}`. 그룹 배열 순서가 조립 순서다. `prototype`은 아래 셋 중 하나의 결과 또는 그 결과를 돌려주는 함수다.
+`Group = {id,title,prototype,sites,inspectOrder?,display?}`. 그룹 배열 순서가 조립 순서다. `prototype`은 아래 셋 중 하나의 결과 또는 그 결과를 돌려주는 함수다.
 
 | 결과 | 데이터 | 소비 경로 |
 | --- | --- | --- |
-| `{solid:{compose,output}}` | 기존 모델 호출과 공개 결과 한 개. 타입을 확인한 수치·좌표식은 현행 옵션 값으로 확정한다. | `program.version=1`과 루트의 라이브러리·시드로 [compileModelSource](../../../packages/engine/src/modeling/source.ts)에 넘긴다. 단위는 기존 m·rad다. |
+| `{solid:{compose,output,role?}}` | 기존 모델 호출과 공개 결과 한 개. `role`을 명시하면 배치에서 그 마감 참조를 사용한다. 생략하면 솔리드 자체의 마감을 보존한다. 픽업 바닥은 `role: liner`다. 타입을 확인한 수치·좌표식은 현행 옵션 값으로 확정한다. | `program.version=1`과 루트의 라이브러리·시드로 [compileModelSource](../../../packages/engine/src/modeling/source.ts)에 넘긴다. 단위는 기존 m·rad다. |
 | `{emit:[...]}` | 마감별로 합칠 순서 있는 출력. 열린 판과 삼각형 메시를 허용한다. | 공용 CPU 분할과 [mergeMeshes](../../../packages/engine/src/geometry/tessellation/shapes.ts)를 사용한다. |
 | `{groups:[...]}` | 독립된 하위 조립. 같은 그룹 규칙으로 배치와 소유 경로를 합성한다. | 상위 행렬 × 하위 행렬, 상위 경로 뒤에 하위 경로를 붙인다. |
 
@@ -91,6 +91,8 @@
 | `geometry` | 검증된 Geometry 식이다. [geometry.materialize](../../../packages/engine/src/operation/geometry-artifact.ts)의 코너 분리·변환을 쓰되 소유 주소는 별도로 전달한다. |
 
 새 원형을 만들 때 공용 `make`의 길이값은 그 식의 타입에 지정된 단위에서 m로 한 번 변환한다. `sheet.point` 안에서 `{local:u}`·`{local:v}`는 무차원이다. `flipU`는 함수에 넣는 첫 좌표만 `1−u`로 바꾼다. `{quality:{preview:식,detail:식}}`은 명시된 두 실행 품질 중 하나를 고른다. 두 분기는 같은 출력 형식을 가져야 한다. `pad`, `panel`, `spin`과 `pads`는 이 규격으로 만든 공개 모듈 함수로 제공한다. 같은 이름의 새 원시 연산은 두지 않는다.
+
+`logic.choose`와 `quality`는 값뿐 아니라 같은 종류의 원형끼리도 연결한다. 둘 다 `emit`인 분기에서 한쪽은 상자, 다른 쪽은 압출로 만들 수 있다. 계산·할당은 선택된 쪽에서만 수행한다. 분기 두 곳의 같은 논리 출력을 보존하려면 동일한 ID·역할을 명시한다. 생성 방법이 바뀌면 면의 대응을 다시 확인한다. `role`은 고정 이름 또는 `{input:name}` 형태의 문자열 인수로 전달한다. 연결 시 가능한 이름의 유한 집합을 확인하고 해당 프로젝트에 없는 역할은 거절한다. 장착 부위별로 같은 `pad`를 호출할 때 역할만 다르게 넘길 수 있다.
 
 아래는 `tread` 역할과 `blocks` 행이 있는 타이어 원형에서 트레드 블록을 내보내는 **함수 본문 발췌**다. `station`과 `lane`은 표시 순서가 바뀌어도 유지하는 설계상의 구간과 열이다.
 
@@ -113,6 +115,8 @@ emit:
 ```
 
 **원형 키와 배치 키를 분리한다.** 원형의 식별 경로는 정의 ID, 포함·출력 ID, 반복 키, 역할을 보존한다. 배치 주소는 문서 ID, 그룹 경로와 각 단계 `site`의 배열이다. 선택 주소는 둘에 원형의 요소 키와 토폴로지 판을 더한다. 토큰 경계를 보존하는 중첩 배열로 저장하며 이어 붙인 문자열이나 정점 수로 판정하지 않는다. 기존 `wheel_rubberRearR` 등은 호환 표시용으로 매핑하고 중복 시 거절한다. 바인딩 표에는 정의·호출 위치, 각 속성에 영향을 주는 입력, 출력 구간과 현행 표시 키를 함께 둔다.
+
+`inspectOrder`는 해당 그룹의 모든 배치에 영향을 줄 수 있는 입력 ID의 순열이다. 각 배치에 실제 연결된 부분만 그 순서로 보여 준다. 지정하지 않으면 제어 정의의 순서를 쓴다. 의존성을 이 목록에서 유추하지 않는다. `display`는 이전 표시 ID를 보존하는 선택적 사전이다. `{meshByRole, instanceBySite}`에서 역할별 메시 ID와 배치별 역할→표시 ID를 지정한다. `instanceBySite`의 키는 `site` 배열을 JSON 문자열로 쓴 값이다. 메시와 배치는 별도 이름 공간을 사용한다. 각 공간 안의 표시 ID는 유일하다. 지정하지 않으면 구조화된 경로에서 결정적으로 생성한다. 구형 어댑터가 만든 자동 번호는 공개 주소가 아니다.
 
 ## 5. 연결 오류와 비용 한도
 
