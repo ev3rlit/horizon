@@ -165,7 +165,12 @@ async function start() {
     // playback and pause. Motion still reprojects into the previous view.
     await view.update({ camera, jitter: false })
     if (stopped) return
-    const cut = ui.revision !== previousRevision || (delta > 0.09 && (!ui.paused || !state.optics.fixed))
+    // Seed paused history from the first stationary sample. The initial
+    // sample after a camera cut can still use the moving-view sky path.
+    const cut =
+      ui.revision !== previousRevision ||
+      (ui.paused && repeats === 1) ||
+      (delta > 0.09 && (!ui.paused || !state.optics.fixed))
     view.render({ time: ui.time, delta, cut })
     meter.measure({
       now,
