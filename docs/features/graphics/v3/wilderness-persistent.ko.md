@@ -149,3 +149,22 @@ node docs/features/graphics/v3/verification/wilderness-persistent/check-stems.mj
 
 하늘은 두 판, 모든 조건에서 변화량 p95가 0이었다. 무풍 04의 수관은 최댓값도 0이었다. 4K에서 바람을 켠 풀 영역의 변화량 p95는 WebGPU 23, WebGL 2 29였다. 약한 변화와 정지 윤곽을 구별할 수 있다. 윤곽의 시간 안정성은 개선됐고 인접 픽셀의 대비는 일부 낮아졌다. [검산기](verification/wilderness-persistent/check-stability.mjs)는 지역·프레임별 히스토그램과 원본 시각을 검증한다. 로컬에서 [03](verification/wilderness-persistent/original)과 [04](verification/wilderness-persistent/current)의 64개 연속 프레임 PNG 묶음을 SHA-256, 공간 대비, 밝기 분포까지 다시 읽어 일치시켰다. Git에는 PNG 묶음의 해시와 분포를 담았다.
 
+## 아홉 시점과 에디터
+
+[초원](verification/wilderness-persistent/current/webgpu-1080-1.jpg) · [풀잎](verification/wilderness-persistent/current/webgpu-1080-2.jpg) · [숲길](verification/wilderness-persistent/current/webgpu-1080-3.jpg) · [나뭇잎](verification/wilderness-persistent/current/webgpu-1080-9.jpg)은 WebGPU FHD, 1.875초의 화면이다. 성능 측정과 분리해서 HUD를 감추고 캡처했다. 두 API의 FHD와 4K에서 9개 시점을 같은 순서로 재생했다.
+
+아래는 4K에서 화면 하단 절반 4,147,200픽셀 중 깊이 검사 후 남은 지표 식생의 비율이다. 풀잎·이삭·포기·야생초와 군락 3단계를 더했다. 지형에 그린 잔색, 나무·잎·낙엽은 제외한다. 같은 격자를 써도 굽은 잎과 더 가까운 수목이 덮는 영역이 달라져 작은 차이가 생긴다. 지상 면적당 줄기 수와 화면 피복률을 구분해야 한다.
+
+| 시점 | 03 | 04 |
+| --- | ---: | ---: |
+| 1 초원 | 78.089% | 78.334% |
+| 2 풀잎 | 91.019% | 91.139% |
+| 3 숲길 | 85.892% | 85.535% |
+| 4 구릉 | 82.705% | 83.133% |
+| 7 야생초 | 99.966% | 99.948% |
+| 8 숲 가장자리 | 84.911% | 85.554% |
+
+[검산기](verification/wilderness-persistent/check-views.mjs)는 [15개 표면 분류](verification/wilderness-persistent/current/coverage.json)의 두 API 식별값을 한 바이트로 묶은 [FHD](verification/wilderness-persistent/current/masks-1080.bin.gz)와 [4K](verification/wilderness-persistent/current/masks-2160.bin.gz)를 푼다. 9개 시점에서 API 간 분류가 다른 지점은 FHD 18,662,400쌍 중 22쌍, 4K 74,649,600쌍 중 111쌍이다. 같은 표면 번호도 밝기와 색까지 같다는 뜻은 아니다. 9번에서 `shoots` 근접 잎은 4K 화면 전체의 53.826%였다. 3번은 화면 위쪽에 잎과 잔가지가 보이고, 잎이 멀어질수록 중거리의 잎 묶음이 보인다.
+
+[조작 기록](verification/wilderness-persistent/current/checks.json)은 D21·이전 D09·Valley A/B 주소에서 시작했다. 일시 정지 후 추가 제출이 멈췄고 바람을 껐다 켜면 해당 고정 시각의 RGB가 전부 복원됐다. 가속 42 m/s, 회전·높이·초기화, 비행에서 수동 이동, 설정과 갤러리를 확인했다. [에디터](verification/wilderness-persistent/current/editor.json)에서는 `VAST WILDERNESS`를 열어 `planting.ts`의 풀잎 높이 0.69→1.04와 바람 1→0을 포함해 7회 수정했다. 수정마다 화면이 바뀌고 원복 시 PNG가 일치했다. 별도의 [정점 검사](verification/wilderness-persistent/check-stems.mjs)를 최종 소스로 다시 실행했고, 앞서 보관한 양 API·해상도의 정점 원본과 바이트가 일치했다.
+
