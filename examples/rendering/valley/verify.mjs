@@ -26,23 +26,25 @@ const { outputFiles } = await build({
      await device.idle()
      const report=scene.view.inspect()
      const summary=report.far
-     const forms=new Map(summary.selection.draws.map(d=>[d.node,d.form]))
      const pixels=await scene.view.capture('far.owner')
-     const ids=new Set(),byForm={}
-     let unknown=0,background=0,owned=0
+     const depth=await scene.view.capture('scene.depth')
+     const ids=new Set(),direct=new Set(),byForm={}
+     let unknown=0,background=0,owned=0,invalid=0
      const rgba=pixels.data
      for(let i=0;i<rgba.length;i+=4){
        const token=(Math.round(255*rgba[i])|(Math.round(255*rgba[i+1])<<8)|(Math.round(255*rgba[i+2])<<16)|(Math.round(255*rgba[i+3])<<24))>>>0
        if(!token){background++;continue}
        owned++
+       if(!(depth.data[i/4]>0))invalid++
        if(ids.has(token))continue
        ids.add(token)
        const ref=scene.table().get(token)
-       const form=ref&&forms.get(ref.node)
+       const form=ref?.form
        if(!form){unknown++;continue}
+       if(form==='original'||form==='trianglePage')direct.add(ref.key)
        byForm[form]=(byForm[form]??0)+1
      }
-     return {api,size,actual:report.renderSize,route,step,owned,unknown,background,unique:ids.size,byForm,
+     return {api,size,actual:report.renderSize,route,step,owned,unknown,invalid,background,unique:ids.size,direct:direct.size,byForm,
        originals:valleyFrustum(routeCamera(route,step),size,routeAt(route,step).removed),
        overLimit:summary.selection.draws.filter(d=>d.status==='overLimit').length,
        selected:summary.selection.draws.length,
@@ -131,6 +133,8 @@ try {
         assert.equal(result.unknown, 0)
         if (route) {
           assert(result.owned > 0)
+          assert.equal(result.invalid, 0)
+          assert.equal(result.direct, (result.byForm.original ?? 0) + (result.byForm.trianglePage ?? 0))
           continue
         }
         assert.equal(result.invalid, 0)

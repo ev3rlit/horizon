@@ -173,7 +173,7 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
     args = new Uint32Array(count * 4)
   const visible = new Uint32Array(Math.max(total, 1))
   const links = gpu ? new Uint32Array(visible.length) : undefined
-  const ids = new Map<number, { owner: string; node: string; key: string; generation: number }>()
+  const ids = new Map<number, OwnerRecord>()
   let start = 0,
     offset = 0
   batches.forEach(({ asset, items }, b) => {
@@ -203,7 +203,13 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
       tokens.set(id, identity)
       if (ids.has(id) || scale <= 0 || !(q >= 0 && q <= 1))
         fail('farPayload', [draw.node], 'Duplicate history token, invalid scale or area.')
-      ids.set(id, { owner: draw.owner, node: draw.node, key, generation: draw.ref.generation })
+      ids.set(id, {
+        owner: draw.owner,
+        node: draw.node,
+        form: draw.form,
+        key,
+        generation: draw.ref.generation,
+      })
       records.set(
         [
           ...origin,
@@ -264,10 +270,14 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
     phase,
   }
 }
-export type OwnerTable = ReadonlyMap<
-  number,
-  { owner: string; node: string; key: string; generation: number }
->
+type OwnerRecord = Readonly<{
+  owner: string
+  node: string
+  form: Draw['form']
+  key: string
+  generation: number
+}>
+export type OwnerTable = ReadonlyMap<number, OwnerRecord>
 export function farDrawHost(payload: FarPayload, observe?: (view: string, table: OwnerTable) => void) {
   return (read: FarRead): HostModule => {
     const state = (c: HostContext) =>
