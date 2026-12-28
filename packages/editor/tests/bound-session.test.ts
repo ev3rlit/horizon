@@ -1,6 +1,7 @@
 import { panelMounts } from '../src/host/panel-mount'
 import type { Editor } from '../src/model/editor'
 import { test } from 'node:test'
+import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { ui, type Part, type ViewNode } from 'everlight-engine/ui'
 import type { Result } from 'everlight-engine/result'
@@ -150,6 +151,47 @@ const replay = probe(
   ),
 )
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve))
+
+test('restoring in a fresh process never reissues a previous profile’s row key', () => {
+  const entry = new URL('../src/host/panel-session.ts', import.meta.url)
+  const { source } = fixture()
+  const startup = JSON.stringify({
+    panel: replay,
+    values: Object.fromEntries(
+      Object.values(replay.plan.reads).map((read) => [
+        read.op,
+        source.read(read, replay.plan.reads, {}),
+      ]),
+    ),
+  })
+  const profile = () =>
+    execFileSync(
+      process.execPath,
+      [
+        '--import',
+        'tsx',
+        '--input-type=module',
+        '-e',
+        `
+    import { readFileSync } from 'node:fs'
+    import { PanelSession } from '${entry.href}'
+    const { panel, values } = JSON.parse(readFileSync(0, 'utf8'))
+    const source = { guard: () => '', stamp: () => '', read: op => values[op.op] }
+    const host = new PanelSession(panel, source, { read: () => true, write: () => true })
+    const find = node => node.source.part === 'restart'
+      ? node.props.name : node.children.map(find).find(Boolean)
+    process.stdout.write(find(host.read()))
+    host.dispose()
+  `,
+      ],
+      { input: startup, encoding: 'utf8' },
+    )
+  const first = profile()
+  const restored = profile()
+  assert.ok(first && restored)
+  assert.doesNotMatch(first + restored, /private/)
+  assert.notEqual(first, restored)
+})
 
 test('guard breaks ABA holds, retries deliver once, revoke clears previously exposed values', () => {
   const { source, effects, choose } = fixture()

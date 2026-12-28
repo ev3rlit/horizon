@@ -16,7 +16,6 @@ const take = <T>(r: Result<T>): T => {
   if (!r.ok) throw new EngineFault(r.error)
   return r.value
 }
-let serial = 0
 function link(source: BoundPanel) {
   const { bundle, plan } = take(readBoundPanel(source))
   const { effects } = take(panelPorts(plan))
@@ -104,7 +103,8 @@ export class PanelSession {
     return { ...values, status: { busy, canApply, canFocus, last: this.last, code: this.code } }
   }
   private connect(access: PanelAccess) {
-    const prefix = (this.prefix = 'panel-' + ++serial)
+    // Profiles can restore the same kit in different processes with identical local counters.
+    const prefix = (this.prefix = 'panel-' + crypto.randomUUID())
     const o = (this.observation = new Observations(
       this.panel.plan,
       this.source,
