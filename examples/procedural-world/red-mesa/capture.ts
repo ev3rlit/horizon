@@ -119,6 +119,34 @@ try {
       await clean('follow')
       if (run === 'drive' || run === 'uhd') {
         if (run === 'uhd') await view('shoulder')
+        // Capture only photons presented by this canvas. No frame stitching or time stretching.
+        const clip = await page.evaluateHandle(() => {
+          const canvas = document.querySelector<HTMLCanvasElement>('.red-mesa canvas')!
+          const stream = canvas.captureStream(60)
+          const recorder = new MediaRecorder(stream, {
+            mimeType: 'video/webm;codecs=vp9',
+            videoBitsPerSecond: canvas.width >= 3840 ? 32000000 : 14000000,
+          })
+          const chunks: Blob[] = []
+          const done = new Promise<number>((resolve, reject) => {
+            recorder.ondataavailable = (e) => {
+              if (e.data.size) chunks.push(e.data)
+            }
+            recorder.onerror = () => reject(new Error('Recording failed'))
+            recorder.onstop = () => {
+              stream.getTracks().forEach((t) => t.stop())
+              const file = new Blob(chunks, { type: recorder.mimeType })
+              const a = document.createElement('a')
+              a.href = URL.createObjectURL(file)
+              a.download = 'drive.webm'
+              a.click()
+              setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+              resolve(file.size)
+            }
+          })
+          recorder.start(1000)
+          return { recorder, done }
+        })
         await click('12초 재생')
         let d = await match({ mode: 'replay' })
         await hide(true)
@@ -132,6 +160,17 @@ try {
         }
         if (run === 'drive') assert.equal(Number(d.step), 1440)
         record('tape', frames)
+        const saved = page.waitForEvent('download')
+        const bytes = await within('recording', 15000, () =>
+          clip.evaluate(({ recorder, done }) => {
+            recorder.stop()
+            return done
+          }),
+        )
+        assert.ok(bytes > 0)
+        await (await saved).saveAs(join(folder, 'drive.webm'))
+        record('video', { bytes })
+        await clip.dispose()
         return
       }
       await view('vista')
@@ -142,6 +181,10 @@ try {
       await clean('before')
       if (run === 'scout') return
       if (host === 'example') await click('월드 편집')
+      if ((await match()).sky === 'sunset') {
+        await click('석양')
+        await match({ sky: 'day' })
+      }
       const edit = async (control: string, prop: string, value: string) => {
         await page.getByRole('slider', { name: control }).press('End')
         await match({ [prop]: value })
@@ -194,6 +237,11 @@ try {
       while (Number(d.step) < 400) d = await match({}, d.frame)
       await shot('gravel')
       record('contact', d.contacts)
+      assert.equal(d.contacts, 'asphalt,gravel,asphalt,gravel')
+      while (d.mode === 'replay') d = await match({}, d.frame)
+      assert.equal(d.step, '1440')
+      assert.equal(d.contacts, 'asphalt,asphalt,asphalt,asphalt')
+      record('returned', d)
     },
     { viewport: { width, height } },
   )
