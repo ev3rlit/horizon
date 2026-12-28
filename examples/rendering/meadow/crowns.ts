@@ -31,7 +31,8 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) instance:u32
   let blend=1.-smoothstep(limit*.64,limit,distance)+smoothstep(1600.,${radius}.,distance);
   if(blend>=1.){return absentCrown();}
   let s=fract(specimen.w);
-  let along=normalize(vec2f(local.y,-local.x)+u.facing.xy*.0001);
+  // Keep the overhead plate in the tree frame even directly above its root.
+  let along=normalize(vec2f(local.y,-local.x)+vec2f(.0001,0.));
   let e=f32(index%2u);
   let f=f32(index/2u);
   let top=smoothstep(.46,.91,-r.y/max(1.,distance));

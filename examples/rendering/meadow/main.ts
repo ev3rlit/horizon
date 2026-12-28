@@ -124,7 +124,9 @@ async function start() {
       ui.wind ? ui.strength : 0,
       land.shadeAtEye(ui.pose.x, ui.pose.z, ui.pose.height),
     ]
-    await view.update({ camera, jitter: !ui.paused })
+    // Native samples and cutout coverage share the stable camera in both
+    // playback and pause. Motion still reprojects into the previous view.
+    await view.update({ camera, jitter: false })
     if (stopped) return
     const cut = ui.revision !== previousRevision || delta > 0.09
     view.render({ time: ui.time, delta, cut })

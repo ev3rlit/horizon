@@ -220,8 +220,10 @@ fn corner(i:u32)->vec2f {
 }
 @vertex
 fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->WoodOut {
-  let local=fract((specimen.xy-u.eye.xz)/2048.+.5)*2048.-1024.;
-  let p=u.eye.xz+local;
+  // Remove the integer repeat before the subtraction. Folding relative
+  // coordinates through fract() loses fractional motion near the camera.
+  let p=specimen.xy+round((u.eye.xz-specimen.xy)/2048.)*2048.;
+  let local=p-u.eye.xz;
   let data=field(p);
   let root=vec3f(local.x,data.x-u.eye.y,local.y);
   let species=u32(specimen.w);
@@ -315,9 +317,9 @@ export const leaves =
 @fragment
 fn fragment(in:WoodOut)->Out {
   let step=fwidth(in.uv)*2048.;
-  let mip=clamp(log2(max(max(step.x,step.y),1.))-1.12,0.,3.);
+  let mip=clamp(log2(max(max(step.x,step.y),1.))-.54,0.,4.);
   let tex=textureSampleLevel(twigs,tiled,in.uv,mip);
-  let coverage=.29+.38*hash2(floor(in.uv*2048.));
+  let coverage=mix(.43,.36,smoothstep(.35,3.,mip));
   if(tex.a<coverage||in.blend<threshold(in.position.xy)){discard;}
   let opening=lightGap(in.rel,.032);
   let trans=.74+.36*opening+.19*abs(dot(in.normal,vec3f(-.83,.38,.24)));

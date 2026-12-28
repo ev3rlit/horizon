@@ -5,11 +5,9 @@ fn hash2(p:vec2f)->f32 {
   v+=vec3f(dot(v,v.yzx+33.33));
   return fract((v.x+v.y)*v.z);
 }
-// Correlated dither for the near mesh and its projected crown. Vary the
-// interleaved sample with the integration phase instead of baking grain
-// into a moving silhouette.
+// The crown and the branch mesh use complementary, time-invariant samples.
 fn threshold(p:vec2f)->f32 {
-  let q=floor(p)+view.jitter*view.outputSize*5.36;
+  let q=floor(p);
   return fract(52.982*fract(dot(q,vec2f(.06711,.00584))));
 }
 fn noise(p:vec2f)->f32 {
@@ -120,7 +118,10 @@ fn vertex(@builtin(vertex_index) index:u32)->LandOut {
   let mid=clamp(axis-32.,vec2f(0.),vec2f(32.));
   let far=max(axis-64.,vec2f(0.));
   let radial=close*.125+mid*(.125+.4375*mid/32.)+far*(1.+39.171875*(far/128.)*(far/128.));
-  let p=floor(u.eye.xz)+sign(grid)*radial;
+  // Do not advance the entire horizon a metre when the eye crosses a knot.
+  let aligned=floor(u.eye.xz*8.)*.125;
+  let anchor=mix(aligned,u.eye.xz,smoothstep(vec2f(3.),vec2f(23.),radial));
+  let p=anchor+sign(grid)*radial;
   let h=soilHeight(p);
   let rel=vec3f(p.x,h,p.y)-u.eye.xyz;
   return LandOut(clip(rel),rel);
@@ -197,12 +198,21 @@ fn kernel(id:vec3u)->Out {
   let low=exposureAtEye(min(center,min(min(a,b),min(c,e)))*lens);
   let high=exposureAtEye(max(center,max(max(a,b),max(c,e)))*lens);
   let grain=(hash2(vec2f(id.xy))-.5)*.009;
-  let fresh=exposureAtEye(mix(center,(a+b+c+e)*.25,.28)*lens)+grain;
+  // Reconstruct subpixel silhouettes from the native footprint. Leave
+  // low-contrast fibre detail alone and filter along high-contrast edges.
+  let neighborhood=(a+b+c+e)*.25;
+  let luma=vec3f(.2126,.7152,.0722);
+  let contrast=dot(high-low,luma);
+  let diagonal=abs(vec2f(dot(a-b,luma),dot(c-e,luma)));
+  let axis=mix((a+b)*.5,(c+e)*.5,diagonal.x/max(.0001,diagonal.x+diagonal.y));
+  let edge=smoothstep(.085,.42,contrast);
+  let spatial=mix(neighborhood,axis,.42*edge);
+  let fresh=exposureAtEye(mix(center,spatial,.19+.42*edge)*lens)+grain;
   let z=view.near/max(.000001,depth);
   let stored=encodedDistance(z);
   var rgb=fresh;
   if(valid_history&&view.historyValid!=0u) {
-    let here=view.inverseViewProjection*vec4f((uv+view.jitter)*vec2f(2,-2)+vec2f(-1,1),max(depth,.000001),1.);
+    let here=view.inverseViewProjection*vec4f(uv*vec2f(2,-2)+vec2f(-1,1),max(depth,.000001),1.);
     let then=view.previousViewProjection*vec4f(here.xyz/max(here.w,.000001),1.);
     let before=(then.xy/max(.00001,then.w))*vec2f(.5,-.5)+.5;
     if(then.w>.0&&all(before>=vec2f(0.))&&all(before<=vec2f(1.))){
