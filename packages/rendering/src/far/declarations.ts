@@ -1,3 +1,4 @@
+import { farRaster } from './raster'
 import { z } from 'zod'
 import { defineCall } from '../engine'
 import { override, remove, implementation } from '../ir/compose'
@@ -123,7 +124,8 @@ function make<K extends Role>(role: K) {
       version: 1,
       description: 'Distant world ' + role,
       parameters,
-      build: () => implementation('policy', {}),
+      build: () =>
+        role === 'frame' ? [farRaster(true), farRaster(false)] : implementation('policy', {}),
     })()
   }
 }

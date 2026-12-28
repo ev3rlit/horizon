@@ -59,3 +59,4 @@ export {
   type FarInstance,
   type OwnerTable,
 } from '../far/draw'
+export { bindFarScene, withFarScene, type FarSceneInputs } from '../far/runtime'

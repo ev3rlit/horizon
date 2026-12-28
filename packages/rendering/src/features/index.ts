@@ -84,3 +84,6 @@ export {
   farOptions,
 } from '../far/declarations'
 export type { Roles as FarRoles, FarPlan, Linked as FarLinkedPlan } from '../far/types'
+export { farTemporalResolve } from '../far/surface/time'
+export * as farSurface from '../far/surface'
+export { farOcclusion } from '../far/session/occlusion'
