@@ -1,3 +1,4 @@
+import { groundBounds } from './bed'
 import { farSurface } from '@everlight/rendering/features'
 import { wgsl } from '@everlight/rendering'
 import { bands } from './planting'
@@ -27,6 +28,7 @@ export const bladesIn = (id: number) => (id < 8 ? perClump : id < grassyIslands 
 export function nearClumps(cells: Float32Array, pose: Pose, land: Land) {
   const eye = land.height(pose.x, pose.z) + pose.height
   const selected: number[] = []
+  const bounds = groundBounds(land)
   const span = farClump + guard,
     step = bands[3].step
   for (let i = 0; i < cells.length; i += 4) {
@@ -52,7 +54,16 @@ export function nearClumps(cells: Float32Array, pose: Pose, land: Land) {
         // Their selection threshold is at most .035 + 1*.34. Protect
         // either side of the 32-bit fract boundary.
         const key = (a * 22.34 + b) % 1
-        const lift = key < 0.376 || key > 0.9999 ? 1.86 : 0
+        // Above .221 only the sheltered group from field(p).w can lift
+        // the visibility test off the ground. Bound the whole filter footprint.
+        const mixed =
+          key < 0.221 ||
+          key > 0.9999 ||
+          (key < 0.376 &&
+            (!bounds ||
+              Math.max(Math.abs(u), Math.abs(v)) > 32760 ||
+              key < 0.036 + 0.34 * bounds(u, v, 0.012).cover))
+        const lift = mixed ? 1.86 : 0
         const gap = Math.max(0, dy, -dy - lift)
         if (d + gap * gap > span * span) continue
         selected.push(x, z, 0, 0)

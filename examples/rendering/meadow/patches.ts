@@ -1,3 +1,4 @@
+import { bedDraw } from './bed'
 import { testGaps, groupCount } from './gaps'
 import { seedbed } from './germination'
 import { boughIndex } from './boughs'
@@ -99,6 +100,12 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     selected = bands.map((b, i) => {
       const source = selectCells(b, pose, land)
       candidates[i] = (source.data.length * area) / 4
+      if (b.id === 'mulch') {
+        const { data, cast, visible } = bedDraw(land, pose, source)
+        shadow[i] = cast
+        instances[i] = visible
+        return data
+      }
       const { data, cast } = compact[i]?.(source.data, source.cast) ?? source
       instances[i] = compact[i] ? data.length / 4 : candidates[i] / rootsPerDraw(b)
       shadow[i] = cast
@@ -177,7 +184,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
           ['meadow.' + b.id, () => instances[i]],
           ['meadow.' + b.id + '.casters', () => shadow[i] / rootsPerDraw(b)],
           ['meadow.' + b.id + '.casts', () => Number(shadow[i] > 0)],
-          ['meadow.' + b.id + '.active', () => Number(selected[i].length > 0)],
+          ['meadow.' + b.id + '.active', () => Number(instances[i] > 0)],
         ]),
       ),
     },
