@@ -149,6 +149,7 @@ type Transition = {
   kind: ProjectChange['kind']
   next: Accepted
   preview?: Draft
+  completedPreview?: ProjectEvaluation
   history?: { entries: Snapshot[]; cursor: number }
 }
 
@@ -185,6 +186,9 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
     let latest = 0,
       closed = false
     let draft: Draft | undefined
+    // Only the previous successful drag's tessellation. It is not a live
+    // draft and confers no request, selection or publication rights.
+    let warmPreview: ProjectEvaluation | undefined
     let diagnostic: EngineIssue | undefined
     let file =
       options.fileRevision === undefined
@@ -247,6 +251,7 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
           if (!candidate.ok) return rejected(token, candidate.error)
           const { kind, next, preview, history: nextHistory } = candidate.value
           // All fallible operations ran on the candidate. No customer or device code here.
+          warmPreview = candidate.value.completedPreview
           state = next
           draft = preview
           if (nextHistory) history = nextHistory
@@ -367,12 +372,14 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
         const values = { ...base.source.root.values, ...changes }
         if (sameData(values, base.source.root.values)) return { kind: 'unchanged', next: base }
         if (intent.kind === 'preview') {
-          const previous = draft?.drag === intent.drag ? draft.model : undefined
+          // The plan still verifies ownership, quality, input signatures
+          // and logical costs for every batch, including a cache hit.
+          const previous = draft ? (draft.drag === intent.drag ? draft.model : undefined) : warmPreview
           const model = evaluate(base.plan, values, request, true, previous)
           return { kind: 'preview', next: base, preview: { request, drag: intent.drag, model } }
         }
         const source = checked(setProjectValues(base.source, changes))
-        return commitCandidate(token, { plan: base.plan, source })
+        return { ...commitCandidate(token, { plan: base.plan, source }), completedPreview: draft?.model }
       })
       return ok(stageCandidate(token, candidate))
     }
@@ -638,7 +645,7 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
         if (closed) return
         closed = true
         for (const cancel of jobs) cancel()
-        draft = undefined
+        draft = warmPreview = undefined
         history = { entries: [], cursor: 0 }
         frames.dispose()
       },

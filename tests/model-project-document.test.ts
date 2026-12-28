@@ -320,3 +320,41 @@ test('TALUS follows a wheel to its defining module and never guesses between two
     reason: 'topology',
   })
 })
+
+test('only a successful detail edit can carry the last preview across gestures', (t) => {
+  const used: (number | undefined)[] = []
+  let reject = false
+  const doc = value(
+    openModelProject(
+      {
+        ...plan,
+        evaluate(values, preview, previous) {
+          if (preview) used.push(previous?.values.bedLength)
+          return plan.evaluate(values, preview, previous)
+        },
+      },
+      {
+        scope,
+        validateCandidate: () => (reject ? err(issue('fixture.late')) : ok(undefined)),
+      },
+    ),
+  )
+  t.after(doc.dispose)
+  const move = (drag: number, bedLength: number) =>
+    value(doc.edit({ bedLength }, { kind: 'preview', drag }))
+  move(1, 1700)
+  reject = true
+  assert.equal(problem(doc.edit({ bedLength: 1700 })).code, 'fixture.late')
+  reject = false
+  move(2, 1820)
+  detail(doc, 1820)
+  move(3, 1850)
+  value(doc.undo(1))
+  move(4, 1860)
+  const pending = value(doc.stage(value(doc.propose('bedLength', 1860))))
+  pending.cancel()
+  move(5, 1890)
+  assert.deepEqual(used, [undefined, undefined, 1820, undefined, undefined])
+  doc.dispose()
+  assert.equal(problem(doc.edit({ bedLength: 1800 })).code, 'model.closed')
+})

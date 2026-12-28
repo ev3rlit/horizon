@@ -171,3 +171,52 @@ test('rim and tire constraints validate the whole request and no-ops retain the 
   assert.equal(doc.read().values.tire, 780)
   assert.equal(doc.read().values.rim, 22)
 })
+
+test('a new drag reuses only the last completed preview, never its selection or another document', async (t) => {
+  const plan = await loadPickup()
+  const doc = value(openModelProject(plan, { scope }))
+  const other = value(openModelProject(plan, { scope: { ...scope, generation: 2 } }))
+  t.after(doc.dispose)
+  t.after(other.dispose)
+  const drag = (target: typeof doc, id: number, bedLength: number) => {
+    value(target.edit({ bedLength }, { kind: 'preview', drag: id }))
+    return target.read().preview!
+  }
+  const first = drag(doc, 1, 2080)
+  assert.equal(first.rebuilt.length, 25)
+  const token = value(
+    await doc.present({
+      view: 'test',
+      device: 1,
+      displayRevision: 99,
+      async submit(view) {
+        return { value: view.artifact, confirmed: Promise.resolve(1), release() {} }
+      },
+    }),
+  )
+  const hit = { revision: 99, instance: first.artifact.instances[0].id, triangle: 0 }
+  assert.ok(doc.pick(token, hit).ok)
+  value(doc.edit({ bedLength: 2080 }))
+  assert.equal(doc.read().preview, undefined)
+  assert.equal(doc.read().revision, 1)
+  const second = drag(doc, 2, 1900)
+  assert.deepEqual(second.rebuilt, changes[0][4])
+  assert.equal(doc.read().revision, 1)
+  assert.equal(problem(doc.pick(token, hit)).code, 'model.staleDisplay')
+  const cold = drag(other, 1, 1900)
+  assert.equal(cold.rebuilt.length, 25)
+  assert.deepEqual(placements(second.artifact), placements(cold.artifact))
+  assert.ok(second.artifact.meshes.some((m) => first.artifact.meshes.includes(m)))
+  for (const [i, mesh] of second.artifact.meshes.entries()) {
+    assert.ok(isDeepStrictEqual(mesh, cold.artifact.meshes[i]), mesh.id)
+    assert.notEqual(mesh, cold.artifact.meshes[i])
+    assert.ok(!doc.read().model.artifact.meshes.includes(mesh))
+  }
+  doc.cancel()
+  assert.equal(doc.read().preview, undefined)
+  const afterCancel = drag(doc, 3, 1840)
+  assert.equal(afterCancel.rebuilt.length, 25)
+  assert.ok(!afterCancel.artifact.meshes.some((m) => second.artifact.meshes.includes(m)))
+  assert.equal(value(doc.undo(1)).revision, 2)
+  assert.equal(doc.read().values.bedLength, 1580)
+})
