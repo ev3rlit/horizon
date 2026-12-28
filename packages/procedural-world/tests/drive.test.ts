@@ -1,0 +1,209 @@
+import { strict as assert } from 'node:assert'
+import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import type { Result } from 'everlight-engine/result'
+import {
+  openDrive,
+  brakingDistance,
+  type DriveWorld,
+  type DriveControl,
+  type DriveInput,
+  type DriveSession,
+} from '../src/runtime.js'
+
+const fixture = (id: string) =>
+  JSON.parse(
+    readFileSync(
+      new URL('../../../docs/features/procedural-world/verification/' + id + '.json', import.meta.url),
+      'utf8',
+    ),
+  )
+const tape = fixture('drive-input') as { commands: DriveInput[]; steps: number }
+const reference = fixture('contract-expected').flat
+const main = { point: (s: number, t: number) => ({ x: t, z: 250 - s }), at: () => ({ fx: 0, fz: -1 }) }
+const road = { height: 0, normal: [0, 1, 0] as const, surface: 'asphalt', key: ['ground'] }
+const flat: DriveWorld = { main, ground: () => road }
+const neutral: DriveControl = { gear: 'forward', steerRad: 0, throttle: 0, brake: 0 }
+function value<T>(r: Result<T>): T {
+  if (!r.ok) assert.fail(JSON.stringify(r.error))
+  return r.value
+}
+function close(a: number, b: number, tol = 1e-6) {
+  assert.ok(Math.abs(a - b) < tol, `${a} ≠ ${b}`)
+}
+function ticks(w: DriveSession, n: number) {
+  for (let i = 0; i < n; i += 8) value(w.tick(Math.min(8, n - i)))
+  return w.state()
+}
+
+test('recording T on level F reproduces the independent four-arc solution across time budgets', () => {
+  const w = value(openDrive(flat))
+  for (const input of tape.commands) value(w.submit(input))
+  const observed: number[][] = []
+  w.subscribe(({ state: s }) => observed.push([...s.rearXZ, s.vMps, s.yawRad]))
+  const s = ticks(w, tape.steps)
+  assert.equal(observed.length, 1440)
+  close(s.rearXZ[0], 1.8)
+  close(-s.rearXZ[1], reference.forwardM)
+  close(s.vMps, reference.finalSpeedMps)
+  close(Math.max(...observed.map((p) => p[0])) - 1.8, reference.rightShiftM)
+  const other = value(openDrive(flat))
+  for (const input of w.recording()) value(other.submit(input))
+  const request = {
+    clock: 'sim',
+    scope: other.commit().scope,
+    seq: 1,
+    through: 12000000,
+    inputs: [],
+    cuts: {},
+  }
+  other.subscribe(({ state: s }) =>
+    assert.deepEqual([...s.rearXZ, s.vMps, s.yawRad], observed[s.step - 1]),
+  )
+  for (let i = 0; i < 180; i++) assert.equal(value(other.advance(request)).remaining, i < 179)
+  assert.deepEqual(other.state(), s)
+  w.dispose()
+  other.dispose()
+})
+
+test('support load, both wheelbases, forward/reverse free coasting and left/right steering geometry', () => {
+  for (const [bedLength, expected] of [
+    [1580, reference.turns[0]],
+    [2080, reference.turns[1]],
+  ]) {
+    const straight = value(openDrive(flat, { initialMps: 5, bedLength }))
+    close(
+      straight.state().contacts.reduce((a, w) => a + w.load, 0),
+      23544,
+    )
+    close(straight.state().contacts[0].load, 23544 * 0.27)
+    const s = ticks(straight, 1200)
+    close(s.rearXZ[1], -50)
+    for (const phase of s.wheelPhase) close(phase, -50 / 0.405)
+    straight.dispose()
+    for (const sign of [-1, 1]) {
+      const w = value(openDrive(flat, { initialMps: sign * 5, bedLength }))
+      value(
+        w.control({
+          ...neutral,
+          gear: sign === 1 ? 'forward' : 'reverse',
+          steerRad: sign * Math.atan(3.4 / 12),
+        }),
+      )
+      for (let j = 0; j < 3; j++) {
+        const state = ticks(w, 80)
+        const [x, z] = state.rearXZ,
+          cx = 1.8 + sign * expected.turnM
+        close(Math.hypot(x - cx, z), expected.turnM)
+        close(
+          Math.hypot(
+            x + Math.sin(state.yawRad) * state.wheelbase - cx,
+            z - Math.cos(state.yawRad) * state.wheelbase,
+          ),
+          expected.frontM,
+        )
+        close(state.contacts[sign > 0 ? 1 : 0].steerRad, sign * expected.insideRad)
+        close(state.contacts[sign > 0 ? 0 : 1].steerRad, sign * expected.outsideRad)
+      }
+      w.dispose()
+    }
+  }
+})
+
+test('queued revisions resolve by highest sequence, stale edits reject, closed checkpoints continue exactly', () => {
+  const w = value(openDrive(flat))
+  const one = { ...neutral, step: 1, seq: 1 }
+  value(w.submit(one))
+  value(w.submit(one))
+  assert.ok(!w.submit({ ...one, brake: 1 }).ok)
+  assert.ok(!w.submit({ ...one, scope: { id: 'old', generation: 1 } }).ok)
+  value(w.submit({ ...one, seq: 2, throttle: 0.2 }))
+  assert.equal(value(w.tick()).lastInputSeq, 2)
+  assert.ok(!w.submit({ ...one, seq: 3 }).ok)
+  assert.ok(!w.change(flat, { publication: 2, cutId: 'changed' }).ok)
+  assert.ok(!w.control({ ...neutral, gear: 'reverse' }).ok)
+  value(w.submit({ ...one, step: 309, seq: 3, steerRad: 0.03 }))
+  ticks(w, 263)
+  const save = JSON.parse(JSON.stringify(value(w.snapshot())))
+  const other = value(openDrive(flat, { saved: save }))
+  assert.equal(other.commit().scope.generation, 2)
+  assert.ok(!openDrive(flat, { saved: save, bedLength: 2080 }).ok)
+  assert.deepEqual(ticks(w, 147), ticks(other, 147))
+  w.dispose()
+  other.dispose()
+  assert.ok(!other.tick().ok)
+})
+
+test('stopped publication switches supports and chassis on a separate control tick, never a forced relocation', () => {
+  const w = value(openDrive(flat, { initialMps: 0 }))
+  const first = w.commit()
+  assert.ok(!w.change({ ...flat, ground: () => undefined }, { cutId: 'x', publication: 2 }).ok)
+  assert.equal(w.commit(), first)
+  const s = value(w.change(flat, { cutId: 'long', bedLength: 2080, publication: 2 }))
+  assert.equal(s.step, 0)
+  assert.equal(w.commit().tick, 1)
+  close(s.wheelbase, 3.9)
+  assert.deepEqual(s.rearXZ, first.state.rearXZ)
+  value(w.control({ ...neutral, gear: 'reverse', throttle: 1 }))
+  assert.ok(value(w.tick(8)).vMps < 0)
+  assert.equal(w.state().step, 8)
+  w.dispose()
+})
+
+test('height layers, unloaded cells, empty space, air and solid barriers stay distinct', () => {
+  const upper = { ...road, key: ['bridge'], height: 4 }
+  let ready = true
+  const w = value(openDrive({ ...flat, layers: () => [upper] }, { residency: { ready: () => ready } }))
+  const q = { purpose: 'wheel' as const, cut: 'initial', xz: [1.8, 0] as const, minY: -1, maxY: 1 }
+  const h = value(w.ground(q))
+  assert.equal(h.kind, 'hit')
+  assert.equal(h.heightM, 0)
+  const b = value(w.ground({ ...q, maxY: 5 }))
+  assert.equal(b.kind, 'hit')
+  assert.equal(b.heightM, 4)
+  assert.equal(value(w.ground({ ...q, minY: 1, maxY: 3 })).kind, 'air')
+  assert.ok(!w.ground({ ...q, cut: 'old' }).ok)
+  const last = w.commit()
+  ready = false
+  assert.equal(value(w.ground(q)).kind, 'pending')
+  assert.ok(!w.tick().ok)
+  assert.equal(w.commit(), last)
+  ready = true
+  value(w.tick())
+  close(brakingDistance(25), 128.66666667)
+  w.dispose()
+  const hollow = value(openDrive({ ...flat, ground: (_x, z) => (z < -4 ? undefined : road) }))
+  assert.equal(ticks(hollow, 14).contacts[0].load, 0)
+  hollow.dispose()
+  const barrier = { key: ['wall'], minX: -1, maxX: 2, minY: 0, maxY: 4, minZ: -6.001, maxZ: -6 }
+  const crash = value(openDrive({ ...flat, obstacles: [barrier] }))
+  const after = ticks(crash, 20)
+  assert.equal(after.vMps, 0)
+  assert.equal(after.mode, 'collision')
+  assert.deepEqual(after.barrier, ['wall'])
+  assert.ok(after.rearXZ[1] - after.rearZ - 2.69 > -6)
+  crash.dispose()
+})
+
+test('one-sided ramp compresses the front right first, settles on the flat, and emergency braking does not reverse', () => {
+  const w = value(
+    openDrive(
+      {
+        ...flat,
+        ground: (x, z) => ({
+          ...road,
+          height: x > 1.8 && z < -4 && z > -7 ? 0.05 * Math.sin((Math.PI * (-z - 4)) / 3) : 0,
+        }),
+      },
+      { initialMps: 5 },
+    ),
+  )
+  const s = ticks(w, 26)
+  assert.ok(s.contacts[1].compression > s.contacts[0].compression)
+  const b = ticks(w, 350)
+  assert.ok(Math.abs(b.body.roll) < 0.001)
+  value(w.control({ ...neutral, brake: 1 }))
+  const stopped = ticks(w, 144)
+  assert.equal(Math.abs(stopped.vMps), 0)
+  w.dispose()
+})
