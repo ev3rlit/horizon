@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import { fileURLToPath } from 'node:url'
-import viewer from '../viewer/vite.config'
+import viewer from '../viewer/vite.config.ts'
+import passage from '../../passage/vite.config.ts'
 const url = (s: string) => fileURLToPath(new URL(s, import.meta.url))
 export default defineConfig({
   root: url('../../'),
@@ -28,19 +29,9 @@ export default defineConfig({
     },
   ],
   base: './',
-  resolve: {
-    alias: [
-      ...(viewer.resolve!.alias as { find: RegExp; replacement: string }[]),
-      {
-        find: /^@everlight\/rendering\/integration$/,
-        replacement: url('../../../packages/rendering/src/integration/index.ts'),
-      },
-      {
-        find: /^@everlight\/rendering\/device$/,
-        replacement: url('../../../packages/rendering/src/backend.ts'),
-      },
-    ],
-  },
+  // D13 and the gallery share the joint source entries, including the
+  // traveller's rig, skinning and spatial dependencies in a fresh worktree.
+  resolve: passage.resolve,
   server: {
     ...viewer.server,
     fs: { allow: [url('../../../')] },

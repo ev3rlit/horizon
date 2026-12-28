@@ -16,7 +16,7 @@ import {
 } from './vehicle'
 import { production, plan, world } from './scene'
 import { duration } from './sequence'
-import track from './audio/here-for-a-moment.wav?inline'
+import track from './audio/here-for-a-moment.wav?url'
 
 const main = document.querySelector('main')!
 const canvas = document.querySelector('canvas')!
