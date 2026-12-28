@@ -7,10 +7,10 @@ import { PNG } from 'pngjs'
 const size = 768
 const species = [
   // seed, radius of crown, height of lowest live bough, wood radius, leaf tint
-  [711, 264, 100, 12, [145, 132, 67]],
-  [812, 219, 158, 10, [153, 131, 53]],
-  [915, 278, 140, 14, [139, 124, 58]],
-  [167, 188, 75, 9, [143, 135, 79]],
+  [711, 264, 186, 12, [145, 132, 67]],
+  [812, 219, 217, 10, [153, 131, 53]],
+  [915, 278, 205, 14, [139, 124, 58]],
+  [167, 188, 108, 9, [143, 135, 79]],
   [121, 205, 236, 10, [121, 109, 56]],
   [309, 142, 122, 8, [103, 100, 57]],
   [208, 174, 183, 10, [120, 118, 74]],
@@ -43,7 +43,20 @@ function grow([seed, reach, base, radius], pine) {
       p = end
     }
     if (bole) trunk.push([start, p, width])
-    else if (width >= 0.67) branches.push([start, p, width])
+    else if (width >= 0.67) {
+      // Keep the knots of the large forks; a straight line from end to end
+      // would leave the side shoots hanging in air.
+      const knots = Math.min(n, Math.ceil(Math.hypot(span, up) / (width > 2 ? 27 : 57)))
+      const dir = (t) => points[Math.round(n * t)]
+      const gauge = (t) => width * (1.08 - 0.96 * t ** 1.29)
+      const segments = []
+      for (let j = 0; j < knots; j++) {
+        const start = j / knots,
+          end = (j + 1) / knots
+        segments.push([dir(start), dir(end), gauge(start), gauge(end)])
+      }
+      branches.push({ width, segments })
+    }
     return (t) => points[Math.round(t * n)]
   }
   function leaves(p, a, count, vitality) {
@@ -94,8 +107,8 @@ function grow([seed, reach, base, radius], pine) {
     const t = (p[1] - base) / (length - base)
     if (t < 0 || random() < (pine ? 0.22 : 0.38)) {
       if (pine && p[1] > 85 && random() < 0.58) {
-        const bare = branch(p, a, between(10, 85), vary(26), between(0.7, 2.3), 24)
-        branch(bare(0.66), a + vary(1.3), between(8, 25), vary(16), 0.43, 8)
+        const bare = branch(p, a, between(9, 48), vary(18), between(0.7, 1.7), 21)
+        branch(bare(0.66), a + vary(1.3), between(6, 21), vary(16), 0.76, 8)
       }
       continue
     }
@@ -127,15 +140,15 @@ function paint({ parts, trunk, branches, sprigs }, cell, tint) {
     const [p, q, w] = part
     records.push(...pt(p), w * norm, ...pt(q), (trunk[k + 1]?.[2] ?? 0.4) * norm)
   }
-  branches.sort((a, b) => b[2] - a[2])
+  const limbs = branches.sort((a, b) => b.width - a.width).flatMap((b) => b.segments)
   for (let k = 0; k < 320; k++) {
-    const part = branches[k]
+    const part = limbs[k]
     if (!part) {
       records.push(0, 0, 0, 0, 0, 0, 0, 0)
       continue
     }
-    const [p, q, w] = part
-    records.push(...pt(p), w * norm * 1.17, ...pt(q), w * norm * 0.4)
+    const [p, q, w, end] = part
+    records.push(...pt(p), w * norm, ...pt(q), end * norm)
   }
   for (let k = 0; k < 512; k++) {
     const [p, q, v] = sprigs[Math.floor((k * sprigs.length) / 512)]

@@ -74,7 +74,7 @@ export function sprigs(seed: number) {
       const r = 85 + rng() * 111
       const dx = r * Math.cos(theta),
         dy = r * Math.sin(theta)
-      stroke(256, 281, 256 + dx, 256 + dy, 1 + rng() * 4, '#443821')
+      stroke(256, 281, 256 + dx, 256 + dy - 25, 1 + rng() * 4, '#443821')
       for (let t = 0; t < (pine ? 18 : 9); t++) {
         const d = 0.22 + 0.78 * rng()
         const bx = 256 + dx * d,
@@ -100,16 +100,26 @@ export function sprigs(seed: number) {
             ctx.save()
             ctx.translate(xx, yy)
             ctx.rotate(angle)
-            const w = len * (0.28 + 0.39 * rng())
+            const w = len * (0.22 + 0.31 * rng())
             for (const dir of [-1, 1]) {
               ctx.beginPath()
               ctx.moveTo(0, 0)
               ctx.bezierCurveTo(len * 0.32, w * dir, len * 0.68, w * dir, len, 0)
               ctx.quadraticCurveTo(len * 0.39, w * 0.14, 0, 0)
-              ctx.fillStyle = paint(dir < 0 ? 0.82 : 1.15)
+              const shade = ctx.createLinearGradient(0, 0, len, w * dir * 0.4)
+              const gain = dir < 0 ? 0.71 : 1.04
+              shade.addColorStop(0, paint(0.62 * gain))
+              shade.addColorStop(0.67, paint(1.12 * gain))
+              shade.addColorStop(1, paint(1.43 * gain))
+              ctx.fillStyle = shade
               ctx.fill()
             }
-            stroke(0, 0, len * 0.91, 0, 0.88, paint(1.22))
+            for (let row = 1; row < 5; row++) {
+              const from = len * row * 0.147
+              for (const dir of [-1, 1])
+                stroke(from, 0, from + 0.19 * len, dir * w * (0.58 - row * 0.033), 0.46, paint(1.12))
+            }
+            stroke(0, 0, len * 0.91, 0, 0.75, paint(1.22))
             ctx.restore()
           }
         }
@@ -204,7 +214,7 @@ export const leaves =
   let az=vec3f(cos(a),0.,sin(a));
   let tilt=fract(g*134.74)*2.32-1.16;
   let across=vec3f(-az.z*sin(tilt),cos(tilt),az.x*sin(tilt));
-  let span=select(.151,.119,species>=4u)*(.68+.61*fract(g*75.));
+  let span=select(.136,.113,species>=4u)*(.68+.61*fract(g*75.));
   let anchor=part.high.xyz;
   let flutter=sin(u.eye.w*(1.72+g)+g*41.)*u.facing.z*.007;
   let pos=anchor+span*((t.x-.5)*az+(t.y-.5)*across)+vec3f(flutter,flutter*.47,.0);
@@ -220,7 +230,11 @@ export const leaves =
 fn fragment(in:WoodOut)->Out {
   let tex=textureSample(twigs,tiled,in.uv);
   if(tex.a<.4||in.blend<hash2(floor(in.position.xy))){discard;}
-  let trans=.85+.79*lightGap(in.rel,.032)+.33*abs(dot(in.normal,vec3f(-.83,.38,.24)));
-  return Out(vec4f(aerial(tex.rgb*(in.light*trans/tex.a),in.rel),1.));
+  let opening=lightGap(in.rel,.032);
+  let trans=.79+.58*opening+.28*abs(dot(in.normal,vec3f(-.83,.38,.24)));
+  let reflected=tex.rgb*(in.light*trans/tex.a);
+  let blue=vec3f(.018,.031,.052)*(1.-opening);
+  let color=reflected/(1.+.29*max(0.,reflected.g-.45))+blue;
+  return Out(vec4f(aerial(color,in.rel),1.));
 }
 `

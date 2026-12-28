@@ -17,4 +17,4 @@ export const bands = [
   { id: 'prairie', step: 2.03, from: 66, to: 416, width: 4.58, height: 0.92, vertices: 4 },
 ] as const
 export type Band = (typeof bands)[number]
-export const meadow = { seed: 15807, wind: 1, eye: 1.63, pitch: 0.057, fov: 0.89 }
+export const meadow = { seed: 15807, wind: 1, eye: 1.63, pitch: 0.085, fov: 0.89 }
