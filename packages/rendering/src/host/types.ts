@@ -67,6 +67,7 @@ export type TextureSize = Readonly<{ width: number; height: number; depth: numbe
 /** Trusted code that a document refers to by id. A document stays data; the host decides
  * which operations it offers. */
 export type HostModule = Readonly<{
+  far?: import('../far/session/binding').FarBinding
   id: Id
   /** Runs before scheduling, and once more before a new document or world takes effect, with
    * fresh view and world state. Each id must be unique among the modules of a renderer. */
@@ -161,6 +162,7 @@ export interface RenderView {
   dispose(): void
 }
 export type ViewReport = Readonly<{
+  far?: import('../far/session/types').FarReport
   work?: import('./work').FrameWork
   submission?: number
   id: string

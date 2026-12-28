@@ -49,3 +49,5 @@ export {
   type SceneVersion,
   type SceneUpdate,
 } from '../scene/changes'
+export * as farSpace from '../far/space'
+export * from '../far/session'

@@ -4,6 +4,7 @@ import type { HostContext, HostModule, InputValue } from './types'
 
 /** Host modules that were checked together: every id has one owner. */
 export type HostModules = Readonly<{
+  far?: HostModule
   /** Asks the module that owns an input, then those that answer inputs they do not list. */
   input(id: Id, contextOf: (module: HostModule) => HostContext): InputValue | undefined
   /** The module that lists an input as its own. */
@@ -32,6 +33,8 @@ export function joinModules(modules: readonly HostModule[]): HostModules {
     })
     return found
   }
+  const sessions = modules.filter((module) => module.far)
+  if (sessions.length > 1) throw fault('farOwnership', ['modules'], 'Bind one far session per renderer.')
   const ids = new Set<Id>()
   modules.forEach(({ id }, i) => {
     if (ids.has(id))
@@ -42,6 +45,7 @@ export function joinModules(modules: readonly HostModule[]): HostModules {
   const operations = collect('operations', (module) => module.operations)
   const sizes = collect('sizes', (module) => module.sizes)
   return {
+    ...(sessions.length && { far: sessions[0] }),
     input(id, contextOf) {
       const owner = inputs.get(id)
       if (owner) return owner.run(contextOf(owner.module))

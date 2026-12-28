@@ -397,7 +397,11 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         )
     }
     checkSizes(wanted.size, wanted.scale, limit)
-    if (host.execution?.resolution === 'native' && wanted.scale[0] !== wanted.scale[1])
+    if (
+      (host.execution?.resolution === 'native' ||
+        wanted.document.features.some((f) => f.id === 'far.frame')) &&
+      wanted.scale[0] !== wanted.scale[1]
+    )
       throw fault('nativeSize', ['scale'], 'Native rendering requires a 1:1 scale.')
     checkPlace(wanted, limit)
   }
@@ -719,6 +723,18 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       storage: storageOf,
       measure,
     })
+    const far = plan.far ? host.modules.far : undefined
+    const validate = () => {
+      if (!plan.far) return
+      if (!display || !far?.far)
+        throw fault(
+          'farReceipt',
+          ['display', id],
+          'A far view requires a prepared display group and session.',
+        )
+      far.far.validate(context.of(far), core.generation, !!input.cut)
+    }
+    validate()
     const values = context.inputs(ready.inputs)
     const snapshot =
       shadow?.cycle && frozen?.cycle === shadow.cycle
@@ -833,6 +849,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         },
         submit(selection, budget, onSubmitted, ticket) {
           if (!current()) throw fault('frameIdentity', ['views', id], 'The staged view changed.')
+          // Recheck an unsubmitted retry after a possible lease cancellation.
+          validate()
           // A confirmed rejection preserves encoded-only writes, unless a resize
           // replaced their old handles or a host operation wrote immediately.
           const before = new Map(at.rooms.map((room) => [room.key, pool.get(room.key)?.handles]))
@@ -907,7 +925,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const lost = lostSince()
       let scheduled = schedule(lost)
       if (shared && scheduled.decisions.every((d) => d.parts === 0)) return scheduled.decisions
-      const limits = plan.work?.policy.limits
+      const limits = far?.far?.limits(plan.work?.policy.limits) ?? plan.work?.policy.limits
       if (limits)
         pool.admit(
           at.rooms.flatMap((room) => {
@@ -1272,7 +1290,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const { core, ready, roomOf, facts } = current()
       const scheduled = last?.scheduled.state.plan === ready.plan ? last.scheduled : null
       if (host.ready() === core) host.collectTimings()
-      return report({
+      const summary = report({
         id,
         world: entry.world.id,
         renderSize: renderSizeOf(settings),
@@ -1307,6 +1325,11 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         roomOf,
         storage: (item) => core.pool.get(roomOf.get(item) ?? ''),
       })
+      const far =
+        ready.plan.far &&
+        summary.submission !== undefined &&
+        host.modules.far?.far?.report(id, summary.submission)
+      return far ? { ...summary, far } : summary
     },
     dispose() {
       if (disposed) return

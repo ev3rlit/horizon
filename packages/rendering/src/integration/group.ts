@@ -3,6 +3,7 @@ import { EngineFault } from '../engine'
 import type { FrameInput, RenderView } from '../host/types'
 import type { StagedView, View, SubmissionReceipt } from '../host/view'
 export type { SubmissionReceipt } from '../host/view'
+import { stagedBy, acceptedByGroup } from '../far/session/binding'
 import { same } from '../ir/data'
 import { fault } from '../ir/fault'
 
@@ -60,12 +61,16 @@ function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
     throw mismatch()
   if (cycleBudget !== undefined && (!Number.isSafeInteger(cycleBudget) || cycleBudget < 0))
     throw fault('cycleBudget', ['cycleBudget'], 'The shared budget must be a nonnegative integer.')
-  const staged = views.map((view) =>
-    (view as View).stage(
+  const ids = views.map((v) => v.id)
+  const staged = views.map((view) => {
+    const display =
+      lease === undefined ? undefined : Object.freeze({ sequence: seq, view: view.id, lease })
+    if (display) stagedBy.set(display, { hooks: hooks!, views: ids })
+    return (view as View).stage(
       cuts[view.id] === true ? { time, delta: 0, cut: true } : { time, delta, cut },
-      lease === undefined ? undefined : Object.freeze({ sequence: seq, view: view.id, lease }),
-    ),
-  )
+      display,
+    )
+  })
   const participants = staged.filter((v) => v.shared.size)
   const producer = participants[0]
   const shared = new Set(producer?.shared.keys())
@@ -100,7 +105,10 @@ function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
   const record = (receipt: SubmissionReceipt) => {
     submissions.push(receipt)
     // The view isolates observer errors. Never lose evidence of a successful submission.
-    if (lease !== undefined) hooks!.onAccepted(lease, receipt)
+    if (lease !== undefined) {
+      acceptedByGroup.set(receipt, hooks!)
+      hooks!.onAccepted(lease, receipt)
+    }
   }
   let sharedDone = false
   let pinned: (() => boolean) | undefined
