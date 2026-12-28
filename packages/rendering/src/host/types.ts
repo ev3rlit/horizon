@@ -54,6 +54,9 @@ export interface HostContext {
    * Losing the storage generation discards pending writes without calling it.
    */
   writeBuffer(id: Id, offset: number, data: ArrayBufferView, later?: () => void): void
+  /** Upload a pixel region of a texture declared in the running host pass's writes.
+   * Layer and mip default to zero. Dimensions and offsets refer to the selected mip.
+   * With `later`, keep the data immutable until delivery, as for `writeBuffer`. */
   writeTexture(
     id: Id,
     region: Readonly<{

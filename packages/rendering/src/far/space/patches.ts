@@ -3,6 +3,9 @@ export type DirtyRange = Readonly<{ start: number; end: number }>
 /**
  * Scan CPU snapshots bitwise for dirty ranges to upload to a GPU buffer.
  * Each [start, end) counts 32-bit words, so use `writeBuffer(id, 4 * start, next.subarray(start, end))`.
+ * Preserve surviving records in their slots before diffing a dense instance list.
+ * When the valid length changes inside fixed storage, compare equal-length prefixes
+ * and upload any new tail. Limit the draw to the new count.
  * @param previous - Keep the last uploaded snapshot immutable. The same array returns no changes.
  * @param next - A length change selects all of next. Upload in full on first use or generation change.
  * @param mergeGap - Bridge up to this many unchanged words to save calls (nonnegative safe integer).

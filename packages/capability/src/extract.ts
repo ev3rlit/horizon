@@ -470,7 +470,9 @@ export function extractPackage(
     if (!own) return false
     const id = `${own.path}#${symbol.name}`
     mentioned.add(id)
-    if (!types.has(id) && !known.has(id)) {
+    // An earlier package may have reached this declaration through a signature.
+    // Revisit direct exports so their members also acquire the new public paths.
+    if (!types.has(id) && (!known.has(id) || typeRoutes.has(symbol.id))) {
       // Reserve the key and describe it later: types refer to each other in
       // circles and in chains too long to follow by recursion.
       const entry = { id } as TypeEntry
@@ -562,7 +564,13 @@ export function extractPackage(
   ): Omit<TypeEntry, 'id'> {
     const kind = KINDS[node.kind]!
     const routes = canonical(typeRoutes.get(symbol.id) ?? [], path)
-    const paths = [...new Set(routes.map((route) => `${route.module}#${route.name}`))]
+    const previous = known.get(id)
+    const paths = [
+      ...new Set([
+        ...(previous?.paths ?? []),
+        ...routes.map((route) => `${route.module}#${route.name}`),
+      ]),
+    ]
     const mentioned = new Set<string>()
     const { typeParameters = [], heritageClauses = [], type: target } = fields(node)
     for (const part of [...typeParameters, ...heritageClauses]) mention(part, mentioned)
@@ -592,7 +600,8 @@ export function extractPackage(
       name: symbol.name,
       kind,
       paths,
-      ...(kind === 'class' && routes.some((route) => route.value) && { value: true as const }),
+      ...(kind === 'class' &&
+        (previous?.value || routes.some((route) => route.value)) && { value: true as const }),
       ...clipped(expanded ? `type ${symbol.name} = ${expanded}` : text, TYPE_LIMIT),
       ...(description && { summary: description }),
       ...(deprecated !== undefined && { deprecated }),

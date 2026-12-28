@@ -110,6 +110,7 @@ export const lifetime = {
   history: (frames = 1): Lifetime => data({ kind: 'history', frames }),
   persistent: (scope: 'view' | 'world' | 'shared' = 'view'): Lifetime =>
     data({ kind: 'persistent', scope }),
+  /** Keeps host-supplied content in the selected scope. Schedule its producer separately, for example with a cycle using `update.once()`. */
   external: (scope: 'view' | 'world' | 'shared' = 'view'): Lifetime => data({ kind: 'external', scope }),
 } as const
 
@@ -148,20 +149,23 @@ export const buffer = (
 
 // ---------------------------------------------------------------- access
 
-/** Makes a resource readable in a shader. The variable is named after the resource unless
- * `as` names it: `scene.depth` becomes `sceneDepth`. */
+/** Binds a resource for a pass or shader module. By default `scene.depth` becomes
+ * `sceneDepth`. Use `as` to choose the shader name and declare a sampler for filtered reads. */
 export const read = (resource: Id, options: Partial<Omit<Read, 'resource'>> = {}): Read =>
   data({ resource, as: variable(resource), ...compact(options) })
-/** Makes a pass produce a resource through the field `as` of its `Out` struct. */
+/** Declares a pass output. Shader outputs use the field `as` of `Out`.
+ * A host operation must declare each upload target here. Use a stage and mode
+ * `modify` when continuing the previous contents of a staged attachment. */
 export const write = (resource: Id, options: Partial<Omit<Write, 'resource'>> = {}): Write =>
   data({ resource, as: variable(resource), ...compact(options) })
-/** Declares how textures are filtered. */
+/** Describes texture filtering and addressing. The key in `samplers` names the shader binding. */
 export const sampler = (options: Sampler = {}): Sampler => data(options)
 
 // ---------------------------------------------------------------- shaders
 
-/** Tags WGSL text so that editors can highlight it. Removes the common indentation and
- * inserts numbers and strings as they are. */
+/** Composes WGSL text, stripping common indentation and inserting strings or finite numbers.
+ * Declare shader bindings on the pass or on a module in `program.uses`.
+ * Interpolating a string alone adds no resource dependencies. */
 export function wgsl(parts: TemplateStringsArray, ...values: readonly (string | number)[]): string {
   let text = parts[0]
   values.forEach((value, i) => {
@@ -185,7 +189,8 @@ export function wgsl(parts: TemplateStringsArray, ...values: readonly (string | 
   return lines.map((line) => (line.trim() ? line.slice(common) : '')).join('\n')
 }
 
-/** Declares a reusable piece of WGSL together with everything it binds. */
+/** Packages reusable WGSL helpers with their reads, uniforms and samplers.
+ * Reference the module ID in `program.uses`. Keep entry points in the pass. */
 export const module = (id: Id, options: Omit<Module, 'kind' | 'id'>): Module =>
   data({ kind: 'module', id, ...options })
 /** Declares a function that some module supplies and others call without knowing which. */
@@ -204,6 +209,7 @@ export const update = {
       inputs: inputs.map((item) => (typeof item === 'string' ? item : item.id)),
     }),
   onDemand: (): Update => data({ kind: 'onDemand' }),
+  /** Runs the cycle until its first completion. For changing dependencies use `update.onChange`. */
   once: (): Update => data({ kind: 'once' }),
 } as const
 /** Declares one unit of work: its passes share an update policy and publish together. */
@@ -222,7 +228,9 @@ const triangle: RasterPass['draw'] = { kind: 'fullscreen' }
 
 /** Constructors of passes. Each returns plain data. */
 export const pass = {
-  /** Draws geometry, or a full-screen triangle when no draw is given. */
+  /** Draws geometry, or a full-screen triangle when no draw is given.
+   * Match vertex attributes to shader locations and use `step: 'instance'` for instance records.
+   * Supply texture reads and samplers here or via `program.uses`. */
   raster: (id: Id, options: WithProgram<Fields<RasterPass, 'draw'>>): RasterPass =>
     data({
       kind: 'pass',
@@ -238,7 +246,9 @@ export const pass = {
   /** Runs a free-form compute shader. It needs the capability `compute`. */
   compute: (id: Id, options: WithProgram<Fields<ComputePass>>): ComputePass =>
     data({ kind: 'pass', type: 'compute', id, ...options, program: program(options.program) }),
-  /** Runs a host operation by name. The host decides which operations exist. */
+  /** Runs an operation registered in a renderer host module.
+   * Match `operation` to the module's operations key. List all write targets,
+   * including textures initialized before their first shader read. */
   host: (id: Id, options: Fields<HostPass>): HostPass =>
     data({ kind: 'pass', type: 'host', id, ...options }),
   /** Copies one resource to another with the same description. */
