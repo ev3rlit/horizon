@@ -10,6 +10,7 @@ import { patchSet } from './patches'
 import { meadow } from './planting'
 import { woodlandAtlas } from './woodland'
 import { cutout, herbarium } from './herbarium'
+import { profile } from './profile'
 import { controls } from './hud'
 const el = (id: string) => document.getElementById(id)!
 const status = document.body.dataset
@@ -28,9 +29,11 @@ function fail(e: unknown) {
   console.error(e)
 }
 async function start() {
+  const meter = profile(query.get('record') === '1')
+  const options = { canvas, onTiming: meter.observe }
   const [wood, device] = await Promise.all([
     woodlandAtlas(),
-    backend === 'webgpu' ? createWebGPUDevice({ canvas }) : createWebGL2Device({ canvas }),
+    backend === 'webgpu' ? createWebGPUDevice(options) : createWebGL2Device(options),
   ])
   const land = survey(meadow.seed)
   const count = land.trees.length / 4
@@ -67,51 +70,54 @@ async function start() {
   let previousRevision = 0
   let frame = 0,
     previous = 0,
-    begin = 0,
-    samples = 0,
     stopped = false
 
   status.trees = String(count)
   async function step(now: number) {
     if (stopped) return
+    const started = performance.now()
     const delta = previous ? Math.min(0.1, (now - previous) * 0.001) : 0
-    if (!previous) begin = now
     previous = now
     advance(delta)
     if (ui.fast) ui.pose = fly(ui.time)
     const total = cells.update(ui.pose)
     status.instances = String(total)
     status.crowns = String(cells.forest())
-    if (frame % 15 === 0) el('instances').innerText = total.toLocaleString('en-US')
     const camera = lens(ui.pose, land)
     state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]
     state.facing = [Math.cos(ui.pose.yaw), -Math.sin(ui.pose.yaw), ui.wind ? meadow.wind : 0, 0]
     await view.update({ camera })
     if (stopped) return
-    view.render({ time: ui.time, delta, cut: ui.revision !== previousRevision || delta > 0.09 })
+    const cut = ui.revision !== previousRevision || delta > 0.09
+    view.render({ time: ui.time, delta, cut })
+    meter.measure({
+      now,
+      started,
+      cut,
+      view: ui.number,
+      pose: ui.pose,
+      wind: ui.wind,
+      paused: ui.paused,
+      time: ui.time,
+      candidates: total,
+      crowns: cells.forest(),
+      report: view.inspect(),
+    })
     previousRevision = ui.revision
     if (!frame) {
       el('busy').hidden = true
       status.demo = 'D21'
     }
     frame++
-    samples++
     status.frames = String(frame)
     status.view = String(ui.number)
     status.eye = state.eye
       .slice(0, 3)
       .map((v) => v.toFixed(3))
       .join(',')
-    const gpu = device.timing()?.gpu
-    status.gpu = gpu == null ? '' : String(gpu)
-    if (now - begin > 500) {
-      const ms = (now - begin) / samples
-      el('fps').innerText = (1000 / ms).toFixed(1)
-      el('interval').innerText = ms.toFixed(1) + ' ms'
-      el('gpu').innerText = gpu == null ? '—' : gpu.toFixed(2) + ' ms'
-      begin = now
-      samples = 0
-    }
+    status.wind = String(ui.wind)
+    status.paused = String(ui.paused)
+    status.time = ui.time.toFixed(4)
     requestAnimationFrame(tick)
   }
   function tick(now: number) {
@@ -122,6 +128,7 @@ async function start() {
     (e) => {
       if (e.persisted) return
       stopped = true
+      meter.close()
       renderer.dispose()
       device.dispose()
     },

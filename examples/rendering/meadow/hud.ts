@@ -48,6 +48,8 @@ export function controls(query: URLSearchParams, backend: string, height: number
   }
   function panel(id = '') {
     for (const key of ['options', 'shots']) el(key).hidden = key !== id || !el(key).hidden
+    el('tools').ariaExpanded = String(!el('options').hidden)
+    el('view').ariaExpanded = String(!el('shots').hidden)
     show()
   }
   function update() {

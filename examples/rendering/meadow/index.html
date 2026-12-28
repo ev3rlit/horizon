@@ -9,15 +9,38 @@
   </head>
   <body>
     <main id="stage">
-      <canvas id="field" aria-label="초지. 드래그로 둘러보고 WASD 또는 휠로 이동합니다."></canvas>
+      <canvas
+        id="field"
+        aria-label="초지. 드래그로 둘러보고 WASD로 이동합니다. 휠로 높이를 바꿉니다."
+      ></canvas>
       <div id="busy" role="status" aria-label="초지 준비 중"></div>
       <output hidden id="error" role="alert"></output>
       <aside id="profiler" aria-label="실시간 프레임 프로파일" hidden>
         <div id="profile-meta"><span id="backend"></span><span id="resolution"></span></div>
         <div id="profile-title"><strong id="fps">—</strong> FPS<span id="interval"></span></div>
+        <svg aria-hidden="true" viewBox="0 0 120 32" preserveAspectRatio="none">
+          <path
+            id="target"
+            stroke="#ffffff5f"
+            stroke-dasharray="2 2"
+            stroke-width="0.8"
+            vector-effect="non-scaling-stroke"
+          />
+          <path
+            id="curve"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.4"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
         <div id="profile-grid">
+          <div>CPU<b id="cpu">—</b></div>
           <div>GPU<b id="gpu">—</b></div>
-          <div>제출 인스턴스<b id="instances">—</b></div>
+          <div>드로 호출<b id="draws">—</b></div>
+          <div>GPU 표본<b id="receipt">—</b></div>
+          <div>인스턴스 후보<b id="instances">—</b></div>
+          <div>원경 수목 후보<b id="crowns">—</b></div>
         </div>
       </aside>
       <div id="stick" role="group" aria-label="이동 조이스틱"><i></i></div>

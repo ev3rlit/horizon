@@ -18,7 +18,7 @@
   padding-top: 8px;
 }
 #profiler {
-  width: min(225px, 100% - 2 * var(--edge-x));
+  width: min(246px, 100% - 2 * var(--edge-x));
 }
 #stage.idle #stick {
   opacity: 0;
