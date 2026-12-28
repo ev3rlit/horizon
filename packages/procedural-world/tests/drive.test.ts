@@ -1,9 +1,11 @@
 import { strict as assert } from 'node:assert'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
+import { geometry } from 'everlight-engine/geometry'
 import type { Result } from 'everlight-engine/result'
 import {
   openDrive,
+  meshLayers,
   brakingDistance,
   type DriveWorld,
   type DriveControl,
@@ -281,5 +283,85 @@ test('a publication listener reads support from the new cut and cannot reenter t
   assert.ok(!w.change(flat, { cutId: 'flat', publication: 3 }).ok)
   value(w.tick())
   value(w.change(flat, { cutId: 'flat', publication: 3 }))
+  w.dispose()
+})
+
+test('a narrow patch between the three tire probes supports the tire at its exact source edge', () => {
+  const deck = (key: string, y: number, z0: number, z1: number) =>
+    geometry.create({
+      key,
+      topology: 'span-1',
+      positions: [
+        [-2, y, z0],
+        [-2, y, z1],
+        [4, y, z1],
+        [4, y, z0],
+      ],
+      corners: [0, 1, 2, 0, 2, 3],
+      faceKeys: ['west', 'east'],
+    })
+  const raised = deck('joint', 0.05, -3.5, -3.47)
+  const bridge = deck('overpass', 4, -9, -6)
+  const over = value(meshLayers([{ mesh: deck('bridge', 4, -6, 1), surface: 'asphalt' }]))
+  const beneath = value(openDrive({ ...flat, ...over }, { initialMps: 0 }))
+  assert.ok(beneath.state().contacts.every((c) => c.key[0] === 'ground'))
+  const above = value(openDrive({ ...flat, ...over }, { initialMps: 0, initialHeightM: 4 }))
+  assert.ok(above.state().contacts.every((c) => c.key[0] === 'bridge'))
+  const renewed = value(above.change({ ...flat, ...over }, { cutId: 'renewed', publication: 2 }))
+  assert.ok(renewed.contacts.every((c) => c.key[0] === 'bridge'))
+  assert.ok(!above.change(flat, { cutId: 'removed', publication: 3 }).ok)
+  assert.equal(above.state(), renewed)
+  beneath.dispose()
+  above.dispose()
+  const layers = value(
+    meshLayers([
+      { mesh: raised, surface: 'asphalt' },
+      { mesh: bridge, surface: 'asphalt' },
+    ]),
+  )
+  const w = value(openDrive({ ...flat, ...layers }))
+  for (const front of w.state().contacts.slice(0, 2)) {
+    close(front.hubY, 0.05 + Math.sqrt(0.405 ** 2 - 0.07 ** 2))
+    close(front.point[2], -3.47)
+    assert.ok(front.anchor)
+    const source = geometry.follow(front.anchor, raised)
+    for (let i = 0; i < 3; i++) close(source.position[i], front.point[i])
+  }
+  const query = { cut: 'initial', purpose: 'wheel' as const, xz: [1, -7] as const, minY: -1, maxY: 5 }
+  const upper = value(w.ground(query))
+  assert.equal(upper.kind, 'hit')
+  assert.ok(upper.anchor)
+  close(geometry.follow(upper.anchor, bridge).position[1], 4)
+  const lower = value(w.ground({ ...query, maxY: 1 }))
+  assert.equal(lower.kind, 'hit')
+  assert.deepEqual(lower.key, ['ground'])
+  assert.ok(!w.ground({ ...query, previous: [''] }).ok)
+  for (let i = 0; i < 6; i++) {
+    const s = value(w.tick(8))
+    assert.ok(s.contacts.every((c) => c.hubY < 0.55 && c.key[0] !== 'overpass'))
+  }
+  w.dispose()
+})
+
+test('inclined plane tangent, downhill braking and reverse uphill preserve continuous support', () => {
+  const g = 0.08,
+    norm = Math.hypot(1, g)
+  const hill: DriveWorld = {
+    ...flat,
+    ground: (_x, z) => ({ ...road, height: g * z, normal: [0, 1 / norm, -g / norm] }),
+  }
+  const w = value(openDrive(hill, { initialMps: 4 }))
+  for (const c of w.state().contacts) {
+    close(c.hubY, g * c.z + 0.405 * norm)
+    close(c.point[2] - c.z, (0.405 * g) / norm)
+  }
+  value(w.control({ ...neutral, brake: 1, throttle: 1 }))
+  const stopped = ticks(w, 110)
+  assert.equal(stopped.vMps, 0)
+  assert.deepEqual(ticks(w, 100).rearXZ, stopped.rearXZ)
+  value(w.control({ ...neutral, gear: 'reverse', throttle: 1 }))
+  const reverse = ticks(w, 120)
+  assert.ok(reverse.vMps < 0 && reverse.rearXZ[1] > stopped.rearXZ[1])
+  assert.ok(reverse.contacts.every((c) => c.supported))
   w.dispose()
 })

@@ -2,6 +2,7 @@
  * Drive a four-contact vehicle from stamped driver inputs on a fixed 120 Hz world.
  * @module
  */
+import type { Anchor } from 'everlight-engine/geometry'
 import { frequency } from 'everlight-engine/composition'
 import {
   compileExecution,
@@ -39,6 +40,7 @@ export type {
   Chassis,
   Support,
 } from './runtime/vehicle.js'
+export { meshLayers } from './runtime/layers.js'
 export { vehicle, talusChassis, HZ, supportAt } from './runtime/vehicle.js'
 export { brakingDistance, openVisits, type VisitReport, type VisitSession } from './runtime/stream.js'
 
@@ -59,6 +61,7 @@ export type GroundResult =
       key: readonly string[]
       normal: readonly [number, number, number]
       surface: string
+      anchor?: Anchor
       friction: number
       layer: string
       heightM: number
@@ -77,6 +80,8 @@ export type DriveOptions = {
   sM?: number
   tM?: number
   initialMps?: number
+  /** Initial support height when spawning above or below the primary road. */
+  initialHeightM?: number
   start?: DrivePose
   bedLength?: number
   chassis?: Chassis
@@ -178,6 +183,8 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
         publication = options.publication ?? 1,
         v = options.initialMps ?? 15
       validate(d, v)
+      if (options.initialHeightM !== undefined && !Number.isFinite(options.initialHeightM))
+        reject('contact', 'height')
       if (
         saved &&
         (saved.version !== 1 ||
@@ -195,6 +202,7 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
             v,
             cut,
             publication,
+            options.initialHeightM,
           )
       if (
         start.cutId !== cut ||
@@ -409,6 +417,7 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
               0,
               o.cutId!,
               o.publication!,
+              next.layers || terrain.layers ? p.contacts.map((c) => c.hubY - d.radius) : undefined,
             )
             changing = {
               ...replacement,
@@ -437,6 +446,11 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
             check()
             const [x, z] = q.xz
             if (q.cut !== state().cutId) reject('stale', 'cut')
+            if (
+              q.previous &&
+              (!q.previous.length || q.previous.some((k) => typeof k !== 'string' || !k))
+            )
+              reject('contact', 'key')
             if (![x, z, q.minY, q.maxY].every(Number.isFinite) || q.minY > q.maxY)
               reject('contact', 'range')
             const missing = pages.missing(x, z)
@@ -450,6 +464,7 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
               kind: 'hit',
               cut: q.cut,
               key: [...s.key],
+              ...(s.anchor && { anchor: { ...s.anchor, bary: [...s.anchor.bary] } }),
               layer: s.key[0] ?? 'ground',
               heightM: s.height,
               normal: [...s.normal],

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Anchor } from 'everlight-engine/geometry'
 import { EngineFault, issue } from 'everlight-engine/result'
 
 export type Support = {
@@ -6,6 +7,7 @@ export type Support = {
   normal: readonly [number, number, number]
   surface: string
   key: readonly string[]
+  anchor?: Anchor
 }
 type Barrier = {
   minX: number
@@ -20,6 +22,7 @@ export type DriveGround = {
   ground(x: number, z: number): Support | undefined
   /** Optional extra layers indexed independently of the ground height field. */
   layers?(x: number, z: number): readonly Support[]
+  wheelSamples?(x: number, z: number, fx: number, fz: number, r: number): readonly number[]
   obstacles?: readonly Barrier[]
 }
 export type DriveWorld = DriveGround & {
@@ -81,6 +84,15 @@ const contact = z.strictObject({
   normal: vec3,
   surface: z.string(),
   key: z.array(z.string()),
+  anchor: z
+    .strictObject({
+      key: z.string(),
+      topology: z.union([z.string(), z.int()]),
+      face: z.string(),
+      bary: vec3,
+      offset: z.number(),
+    })
+    .optional(),
   steerRad: z.number(),
   load: z.number().nonnegative(),
   compression: z.number(),
@@ -128,7 +140,10 @@ const grip = (surface: string) =>
   Object.hasOwn(vehicle.grip, surface)
     ? vehicle.grip[surface as keyof typeof vehicle.grip]
     : vehicle.grip.soil
-const rank = (s: Support) => ['junction', 'asphalt', 'yard', 'gravel', 'soil'].indexOf(s.surface)
+const rank = (s: Support) => {
+  const order = ['junction', 'asphalt', 'yard', 'gravel', 'soil'].indexOf(s.surface)
+  return order < 0 ? 5 : order
+}
 
 /** Select the highest reachable support in the requested vertical interval. */
 export function supportAt(
@@ -172,6 +187,7 @@ function sample(
   i: number,
   steerRad: number,
   previous?: Wheel,
+  initialHubY?: number,
 ): Wheel {
   const [x, z] = hubXZ(p, d, i)
   const r = d.radius,
@@ -180,7 +196,7 @@ function sample(
   const evaluate = (distance: number) => {
     const xx = x + distance * fx,
       zz = z + distance * fz
-    const h = previous?.hubY
+    const h = previous?.hubY ?? initialHubY
     const q = supportAt(
       world,
       xx,
@@ -214,6 +230,12 @@ function sample(
       }
     }
   }
+  if (world.wheelSamples) {
+    for (const t of world.wheelSamples(x, z, fx, fz, r)) {
+      if (!Number.isFinite(t) || Math.abs(t) > r / 2) reject('sample')
+      inspect(evaluate(t))
+    }
+  }
   if (best) {
     const m = slope(best.q)
     if (Math.abs(m) > 1e-10) inspect(evaluate(clamp((r * m) / Math.hypot(1, m), -r * 0.5, r * 0.5)))
@@ -228,6 +250,9 @@ function sample(
     normal: best ? [...best.q.normal] : [0, 1, 0],
     surface: best?.q.surface ?? 'air',
     key: best ? [...best.q.key] : [],
+    ...(best?.q.anchor && {
+      anchor: { ...best.q.anchor, bary: [...best.q.anchor.bary] as [number, number, number] },
+    }),
     steerRad,
     load: 0,
     compression: 0,
@@ -261,8 +286,16 @@ export function initialState(
   v: number,
   cutId: string,
   publication: number,
+  initialHeight?: number | readonly number[],
 ): DriveState {
-  const w = [0, 1, 2, 3].map((i) => sample(world, p, d, i, 0))
+  const w = [0, 1, 2, 3].map((i) => {
+    // The primary road, or an explicit vertical hint, disambiguates a stacked spawn.
+    const height =
+      typeof initialHeight === 'number'
+        ? initialHeight
+        : (initialHeight?.[i] ?? (world.layers ? world.ground(...hubXZ(p, d, i))?.height : undefined))
+    return sample(world, p, d, i, 0, undefined, height === undefined ? undefined : height + d.radius)
+  })
   if (w.some((x) => !x.supported)) reject('spawn')
   const [a, b, c, e] = w.map((q) => q.hubY - d.radius),
     front = (a + b) / 2,
