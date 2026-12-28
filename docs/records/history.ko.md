@@ -17,6 +17,7 @@
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
+| [Graphics v3 대규모 월드와 원경](#graphics-v3-대규모-월드와-원경) | 원본 FHD·4K에서 대규모 메시의 디테일을 유지할 일곱 기술과 추가 자료 83종의 [02 통합 설계](../features/graphics/v3/architecture.ko.md)를 작성한다. | 2026-12-28 |
 | [Graphics v2 공용 렌더링 실행](#graphics-v2-공용-렌더링-실행) | [03 구현과 실기 자료](../features/graphics/v2/execution-implementation.ko.md)를 병합하고 [화질·계측·갤러리 과제](../features/graphics/v2/execution-implementation.ko.md#handoff)를 남긴다. FHD와 4K 원본 해상도를 유지한다. | 2026-12-28 |
 | [Graphics v2와 Procedural Modeling v4](#선언형-절차적-모델링) | [배치별 공통 계약](../features/graphics/v2/contract.ko.md)에 맞춰 Rally 07을 제작하고 [같은 촬영표](../features/graphics/v2/acceptance.ko.md)로 형상·광학·사진 적합성을 구분해 검증한다. | 2026-12-27 |
 | [인터페이스와 의도](#인터페이스와-의도) | 게임 UI에서 출발해 사람·AI·게임 시스템이 함께 쓰는 인터페이스로 설계 범위를 넓힌다. | 2026-12-26 |
@@ -300,6 +301,18 @@
 **공개 API로 새 패널을 제작하는 기준 확정(2026-12-27).** 사용자는 기존 패널에 의존하지 않는 AI 제작 경로와 엔진·에디터·Foundation의 책임을 정하고 세 가지 신규 도구로 검증하도록 요청했다. [02 Max 통합 설계](../features/semantic-spatial-interface/v3/panel-contract.ko.md)는 엔진의 v3 도구 선언과 효과 요청을 재사용하고, 에디터에 내장 등록 목록을 불러오지 않는 제작 진입점과 권한을 검사하는 실행 연결을 둔다. Everlight와 사용자 Foundation은 같은 관측·출력으로 각자 표현을 구성한다. 선택 엔티티의 입력과 변화, 구조물과 환경 편집·초점, 독립 플레이 사본 비교를 기존 캔버스에서 검증한다. 기존 26종의 파생 성공은 독립 제작의 합격 근거에서 제외한다. 이 결정은 구현에 앞선 설계다.
 
 **독립 패널 통합 결정(2026-12-28).** 성능 개선은 뒤로 미룬다. 빈 캔버스와 기존 배치의 저장·복원 호환성을 유지하고 학습 도구의 실행 권한을 Foundation의 표현 계약과 분리한다. 신규 패널 6종과 [기존 회귀 검증](../features/semantic-spatial-interface/v3/panel-results.ko.md#메인-통합-검증)을 통과한 제품을 메인에 병합하면서 로컬 편집은 미커밋 상태로 보존한다.
+
+## Graphics v3 대규모 월드와 원경
+
+**03 통합 구현 요청(2026-12-28).** main을 기준으로 새 워크트리를 만들고 7개 핵심과 83개 기술을 원본 FHD·4K에서 합성한다. 독립 작업은 병렬로 진행하고 단위별 커밋을 남긴다.
+
+**02 통합 설계 요청(2026-12-28).** 사용자는 [일곱 핵심 기술](../features/graphics/v3/architecture.ko.md#seven)과 [추가 자료 83개](../features/graphics/v3/techniques.ko.md)의 구현 방향과 인터페이스를 기존 함수 합성과 선언형 아키텍처를 최대한 활용해 구체적으로 설계하도록 요청했다. FHD·4K 원본 해상도에서 광활한 월드와 대규모 메시 인스턴스의 디테일을 보존한다. [공개 함수와 실행 자료](../features/graphics/v3/interfaces.ko.md), [측정 환경·규모·오차·예산](../features/graphics/v3/acceptance.ko.md)은 02에서 정한 설계 기준이며 구현과 실기 달성 여부는 별도로 검증한다.
+
+**01 분석 요청(2026-12-28).** 사용자는 [일곱 핵심 기술과 추가 자료 83개 전부](../features/graphics/v3/analysis.ko.md#catalogue)를 공용 엔진의 기존 함수 합성과 선언형 아키텍처에 도입할 방법을 분석하고 문서로 남기도록 요청했다. 광활한 월드와 대규모 메시 인스턴스의 디테일을 원본 FHD·4K에서 유지한다. [기존 엔진의 재현 결과](../features/graphics/v3/analysis-verification.ko.md)와 [02에서 결정할 설계 쟁점](../features/graphics/v3/analysis.ko.md#decisions)을 구분한다.
+
+**제안서 작성 결정(2026-12-28).** 사용자는 광활한 월드에서 매우 많은 메시 인스턴스와 다양한 지형·식생·건축물이 원경까지 보이도록 [Graphics v3 제안서](../features/graphics/v3/proposal.ko.md)를 요청했다. 기존 함수 합성과 선언형 아키텍처를 최대한 활용해 HLOD, 가상화 복셀 지오메트리, 깊이 임포스터 통합, 지형 클립맵, 확률적 렌더링, 서브픽셀 점유율 보존, 통계적 재질 표현을 모두 다룬다. FHD와 4K 원본 해상도를 유지한다. [추가 자료와 우선순위](../features/graphics/v3/technology-map.ko.md)를 함께 첨부하고 반영한다. 구현은 이번 범위에서 제외한다.
+
+**제안.** [규모와 판정 기준](../features/graphics/v3/evaluation.ko.md)은 검토할 후보로 둔다. 원본 배치 수, 시야 안에 포함된 수, 한 프레임에서 직접 보이는 메시 수와 집합으로 표현한 면적을 구분한다. 수치와 신규 API는 미확정이다.
 
 ## Graphics v2 공용 렌더링 실행
 
