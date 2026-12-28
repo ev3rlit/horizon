@@ -87,6 +87,7 @@
       "inputs": {"d":"record","preview":"value"},
       "returns": "expression",
       "result": {
+        "parameters": ["d","preview"],
         "compose": [
           "let",
           [

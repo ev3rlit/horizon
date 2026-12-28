@@ -15,6 +15,7 @@
       "inputs": {"d":"record","skin":"value","top":"value","wheel":"value"},
       "returns": "expression",
       "result": {
+        "parameters": ["d","skin","top","wheel"],
         "compose": [
           "let",
           [

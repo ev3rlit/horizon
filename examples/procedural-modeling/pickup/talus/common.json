@@ -7,7 +7,7 @@
     "mix": {
       "inputs": {"x":"value","y":"value","t":"value"},
       "returns": "expression",
-      "result": {"compose":["+","$x",["*",["-","$y","$x"],"$t"]]}
+      "result": {"parameters":["x","y","t"],"compose":["+","$x",["*",["-","$y","$x"],"$t"]]}
     },
     "clamp": {"inputs":{"t":"value"},"returns":"expression","result":{"compose":["min",1,["max","$t",0]]}},
     "ease": {
@@ -19,6 +19,7 @@
       "inputs": {"a":"value","b":"value","t":"value"},
       "returns": "expression",
       "result": {
+        "parameters": ["a","b","t"],
         "compose": [
           "list",
           ["call","$mix",["get","$a",0],["get","$b",0],"$t"],
@@ -30,7 +31,10 @@
     "points": {
       "inputs": {"n":"value","at":"value"},
       "returns": "expression",
-      "result": {"compose":["map",["range",0,["+","$n",1]],["fn",["_","i"],["call","$at",["/","$i","$n"]]]]}
+      "result": {
+        "parameters": ["n","at"],
+        "compose": ["map",["range",0,["+","$n",1]],["fn",["_","i"],["call","$at",["/","$i","$n"]]]]
+      }
     }
   }
 }

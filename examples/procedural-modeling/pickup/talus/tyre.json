@@ -10,6 +10,7 @@
       },
       "returns": "record",
       "result": {
+        "parameters": ["dimensions","stationCount"],
         "operation": {
           "kind": "operation",
           "version": 1,

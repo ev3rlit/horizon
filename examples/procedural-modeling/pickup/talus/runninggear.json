@@ -8,6 +8,7 @@
       "inputs": {"a":"value","x":"value","r":"value","shift":{"optional":"value","fallback":0}},
       "returns": "expression",
       "result": {
+        "parameters": ["a","x","r","shift"],
         "compose": [
           "list",
           "$x",
@@ -215,6 +216,7 @@
       "inputs": {"h":"value","b":"value"},
       "returns": "expression",
       "result": {
+        "parameters": ["h","b"],
         "compose": [
           "let",
           [["edge",["*","$h",0.828]],["face",["*","$h",0.714]]],

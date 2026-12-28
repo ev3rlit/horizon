@@ -23,6 +23,7 @@
       },
       "returns": "expression",
       "result": {
+        "parameters": ["d","y","station","upper","waist","corner","bed","arch"],
         "compose": [
           "let",
           [

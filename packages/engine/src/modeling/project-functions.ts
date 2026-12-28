@@ -37,7 +37,30 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
   const registry = new Map<string, Method>(),
     active = new Set<string>()
   let operators: ReturnType<typeof operations> | undefined
-  const make = new Set(['panel', 'pad', 'spin', 'sheet', 'sheetRaw', 'tube', 'pads'])
+  const make = new Map<string, [number, number]>([
+    ['panel', [4, 7]],
+    ['pad', [3, 6]],
+    ['spin', [3, 6]],
+    ['sheet', [4, 5]],
+    ['sheetRaw', [4, 5]],
+    ['tube', [3, 4]],
+    ['pads', [2, 2]],
+  ])
+  const unary = new Set([
+    'round',
+    'neg',
+    'sin',
+    'cos',
+    'tan',
+    'sqrt',
+    'abs',
+    'exp',
+    'normalize',
+    'toArray',
+    'not',
+    'reverse',
+  ])
+  const ternary = new Set(['each', 'choose', 'addScaledVector'])
 
   const guard = (r: Run) => {
     if (++r.steps > limits.totalNodes * 12 || ++r.depth > limits.callDepth)
@@ -52,8 +75,28 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
     active.add(addr)
     const definition = source.modules[file]?.functions?.[key]
     if (!definition) return rejectProject('reference', [file, key])
-    const params = Object.keys(definition.inputs)
+    const inputs = Object.keys(definition.inputs)
     const result = definition.result as Dict
+    const site = [file, 'functions', key, 'result']
+    if (
+      !result ||
+      typeof result !== 'object' ||
+      Array.isArray(result) ||
+      Number(Object.hasOwn(result, 'operation')) + Number(Object.hasOwn(result, 'compose')) !== 1 ||
+      Object.keys(result).some((k) => !['parameters', 'operation', 'compose'].includes(k))
+    )
+      rejectProject('type', site, 'Expected one operation or compose result')
+    // Positional applications carry a signature. Reordering a mapping in YAML/JSON
+    // must not silently swap the meaning of two same-typed arguments.
+    const params: string[] =
+      inputs.length <= 1 && result.parameters === undefined ? inputs : result.parameters
+    if (
+      !Array.isArray(params) ||
+      params.length !== inputs.length ||
+      new Set(params).size !== inputs.length ||
+      !params.every((k) => safe(k) && Object.hasOwn(definition.inputs, k))
+    )
+      rejectProject('type', [...site, 'parameters'], 'Expected a permutation of input names')
     let method: Method
     if (result?.operation) {
       const evaluate = linkOperation(result.operation, definition.inputs, limits)
@@ -110,10 +153,21 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
               f(r, a)
         }
         if (!Array.isArray(x)) {
-          if (x !== null && typeof x === 'object') fail(x)
+          if (x === undefined || (x !== null && typeof x === 'object')) fail(x)
           return () => x
         }
         const [op, ...a] = x
+        if (typeof op !== 'string') fail('operation')
+        if (op === 'call' || op === 'hypot' || op === 'min' || op === 'max') {
+          if (!a.length) fail(op)
+        } else if (
+          op !== 'make' &&
+          op !== 'fields' &&
+          op !== 'list' &&
+          op !== 'parts' &&
+          a.length !== (unary.has(op) ? 1 : ternary.has(op) ? 3 : 2)
+        )
+          fail(op)
         const read = (v: any) => term(v, names)
         if (op === 'let') {
           const local = new Map(names)
@@ -198,7 +252,8 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
         }
         if (op === 'make') {
           const [tag, ...rest] = a
-          if (!make.has(tag)) fail(tag)
+          const arity = make.get(tag)
+          if (!arity || rest.length < arity[0] || rest.length > arity[1]) fail(tag)
           const getters = rest.map(read)
           const id = number++
           return (r, s) => {
@@ -237,7 +292,13 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
               f = right(r, s)
             r.reserve({ rows: xs.length })
             if (typeof f !== 'function') fail(op)
-            return xs.map((v, i) => f(v, i))
+            if (op === 'map') return xs.map((v, i) => f(v, i))
+            const prefix = r.out.key
+            for (const [i, v] of xs.entries()) {
+              r.out.key = [...prefix, i]
+              f(v, i)
+            }
+            r.out.key = prefix
           }
         if (op === 'parts')
           return (r, s) => {
@@ -280,12 +341,26 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
       }
     }
     active.delete(addr)
-    registry.set(addr, method)
-    return method
+    const invoke: Method = (r, args) => {
+      if (
+        args.length > params.length ||
+        params.slice(args.length).some((k) => !(definition.inputs[k] as Dict)?.optional)
+      )
+        rejectProject('type', site, 'Wrong argument count')
+      return method(r, args)
+    }
+    registry.set(addr, invoke)
+    return invoke
   }
   return (file: string, key: string) => {
     const method = link(file, key)
+    const def = source.modules[file].functions![key]
+    const input = Object.keys(def.inputs)
+    const order = ((def.result as Dict).parameters ?? input).map((name: string) => input.indexOf(name))
     return (out: ProjectOutput, args: any[], reserve: Run['reserve']) =>
-      method({ out, reserve, steps: 0, depth: 0 }, args)
+      method(
+        { out, reserve, steps: 0, depth: 0 },
+        order.map((i: number) => args[i]),
+      )
   }
 }

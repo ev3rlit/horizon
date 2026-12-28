@@ -8,6 +8,7 @@
       "inputs": {"width":"value","high":"value","low":"value"},
       "returns": "expression",
       "result": {
+        "parameters": ["width","high","low"],
         "compose": [
           "let",
           [
