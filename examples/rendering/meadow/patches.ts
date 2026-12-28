@@ -1,3 +1,4 @@
+import { testGaps, groupCount } from './gaps'
 import { seedbed } from './germination'
 import { boughIndex } from './boughs'
 import { nearClumps } from './tillers'
@@ -76,6 +77,8 @@ export function visible(b: Band, pose: Pose, land: Land) {
 
 export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?: Float32Array) {
   const bands = ribbons(coverage)
+  const tips = bands.findIndex((b) => b.id === 'filaments')
+  let testTips = false
   const tufts = bands.findIndex((b) => b.id === 'tufts')
   const trees = treeIndex(land, skeleton),
     range = horizon(land)
@@ -101,6 +104,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
       shadow[i] = cast
       return data
     })
+    testTips = tips >= 0 && testGaps(candidates[tips], pose.height)
     count = candidates.reduce((n, a) => n + a, 0)
     const nearby = trees(pose)
     const buds = selectShoots(land, skeleton, nearby.cast, pose)
@@ -149,6 +153,9 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     id: 'meadow.clusters',
     operations: { 'meadow.select': submit },
     inputs: {
+      'meadow.screen': () => Number(testTips),
+      'meadow.direct': () => Number(!testTips && tips >= 0 && instances[tips] > 0),
+      'meadow.tipGroups': () => (tips < 0 ? 0 : groupCount(instances[tips])),
       'meadow.hasCasters': () => Number(selected[bands.length + 2].length > 0),
       'meadow.castingTrees': () => selected[bands.length + 2].length / 4,
       'meadow.boughs': () => selected[bands.length + 5].length / 8,

@@ -22,6 +22,7 @@ import type { HostModule, RenderWorld } from '@everlight/rendering/host'
 import { extent as size, type Land } from './land'
 import { common, sky, composeSky, develop, occluder, hills, landFunctions } from './air'
 import { tissueSide, tissueLevels } from './tissue'
+import { tipPasses, visibleTips } from './gaps'
 import { grass } from './growth'
 import { surface, layerView } from './surfaces'
 import { topology } from './topology'
@@ -114,11 +115,17 @@ function patchDraw(b: RibbonBand, shadow = false) {
         draw: { kind: 'vertices' as const, count: b.vertices, instances },
       }
 }
-export function grassland(count: number, coverage: readonly Band[] = base, showLayers = false) {
+export function grassland(
+  count: number,
+  coverage: readonly Band[] = base,
+  showLayers = false,
+  compute = false,
+) {
   // Draw the opaque and cutout foreground before testing millions of far tips.
   const bands = ribbons(coverage).sort(
     (a, b) => Number(a.id === 'filaments') - Number(b.id === 'filaments'),
   )
+  const screened = compute ? bands.find((b) => b.id === 'filaments') : undefined
   const once = lifetime.external()
   const geometry = [
     'solid',
@@ -129,6 +136,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     'wood',
     'tillers',
     ...bands.map((b) => b.id),
+    ...(screened ? ['screened'] : []),
     'relief',
     'sky',
   ]
@@ -151,7 +159,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     id === 'forbs'
       ? undefined
       : 'herbs'
-  const drawing = (stage: string, atlas?: string, shadow = false) => ({
+  const drawing = (stage: string, atlas?: string, shadow = false, target = stage) => ({
     uniforms: {
       heights: vec4f(input('meadow.heights')),
       eye: vec4f(input('meadow.eye')),
@@ -178,7 +186,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       ...(bands.some((b) => b.id === stage) ? [read(stage + 'Cells', { as: 'clusters' })] : []),
       ...(atlas ? [read(atlas, { as: 'foliage' })] : []),
     ],
-    writes: shadow ? [] : [write('exposure', { stage, mode: 'modify' })],
+    writes: shadow ? [] : [write('exposure', { stage: target, mode: 'modify' })],
     samplers: {
       ...(!shadow && stage !== 'wood' ? { pcf: sampler({ compare: 'greater-equal' }) } : {}),
       tiled: sampler({ address: 'repeat', filter: 'linear' }),
@@ -187,7 +195,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
         : {}),
       ...(atlas ? { linearAtlas: sampler({ filter: 'linear', mip: 'linear' }) } : {}),
     },
-    depth: { resource: shadow ? 'sunMap' : 'depth', stage },
+    depth: { resource: shadow ? 'sunMap' : 'depth', stage: target },
     cull: 'none' as const,
   })
   const boughs = (shadow: boolean) =>
@@ -254,6 +262,25 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
         landFunctions +
         (shadow ? cast(closeLeaves, 'shoots') : surface('shoots') + sunlight + closeLeaves),
     })
+  const compacted = (b: RibbonBand) => {
+    const options = drawing(b.id, undefined, false, 'screened')
+    return [
+      ...tipPasses(b),
+      pass.raster('screened', {
+        ...options,
+        when: input('meadow.screen'),
+        reads: [...options.reads, read('tipDraw'), read('tipIds', { as: 'ids' })],
+        draw: { kind: 'indirectVertices', args: 'tipDraw', count: 1 },
+        program:
+          surface(sourceLayer(b.id)) +
+          farSurface.farSurfaceShader('wgsl') +
+          common +
+          landFunctions +
+          sunlight +
+          visibleTips(b),
+      }),
+    ]
+  }
   return render.define(
     'vastWilderness',
     feature(
@@ -484,7 +511,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       }),
       ...bands.map((b) =>
         pass.raster(b.id, {
-          when: input('meadow.' + b.id + '.active'),
+          when: input(b === screened ? 'meadow.direct' : 'meadow.' + b.id + '.active'),
           ...drawing(b.id, cover(b.id)),
           ...patchDraw(b),
           program:
@@ -496,6 +523,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
             grass(b),
         }),
       ),
+      ...(screened ? compacted(screened) : []),
       pass.raster('landform', {
         ...drawing('relief'),
         indices: 'reliefIndices',

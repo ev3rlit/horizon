@@ -92,8 +92,9 @@ async function start() {
   })
   const view = await renderer.view({
     id: 'range',
+    onReadback: meter.onReadback,
     world,
-    document: grassland(count, cover, query.get('layers') === '1'),
+    document: grassland(count, cover, query.get('layers') === '1', backend === 'webgpu'),
     camera: lens(ui.pose, land),
     size: [canvas.width, canvas.height],
   })

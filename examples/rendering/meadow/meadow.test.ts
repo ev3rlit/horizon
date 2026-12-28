@@ -12,6 +12,9 @@ import { directory, horizon, horizonCapacity, stride } from './horizon'
 import { recordCount, shoots, structureSize, treeIndex, shadowProfiles, shadesEye } from './canopy'
 import { grassland, world, atlasSizes } from './scene'
 
+import { groupCount, listCapacity, partitions, tile } from './gaps'
+import { ribbons } from './ribbons'
+
 const land = survey(meadow.seed)
 
 test('a survey is continuous at each edge, with mixed tall and young stands and open ground', () => {
@@ -406,3 +409,74 @@ test('every level pass has a unique pixel label for pre-history coverage checks'
   assert.ok(channel.length <= 256)
   assert.equal(new Set(channel.map(surface)).size, channel.length)
 })
+
+test('every cell fits in the two dispatch rows and every native pixel belongs to a full depth tile', () => {
+  const band = ribbons(extended(8)).find((b) => b.id === 'filaments')!
+  const cells = capacity(band)
+  assert.ok(groupCount(cells) <= 65535 && groupCount(cells) * partitions >= cells)
+  assert.ok(groupCount(cells - 1) * partitions >= cells - 1)
+  assert.ok(3 * cells * 256 < 2 ** 32)
+  assert.equal(listCapacity * 4, 8 * 1024 * 1024)
+  for (const dim of [1920, 1080, 3840, 2160]) assert.equal(dim % tile, 0)
+})
+
+for (const compute of [true, false]) {
+  test(
+    'the longest band switches between exactly one direct or current-depth draw and none above range ' +
+      compute,
+    async () => {
+      const device = createRecordingDevice({ compute })
+      const layout = extended(8)
+      const cells = patchSet(tiny, layout)
+      const pose = vantage(1)
+      const roots = cells.update(pose)
+      const renderer = createRenderer({
+        device,
+        modules: [cells.module, mock],
+        execution: { mode: 'auto', resolution: 'native', trace: 'counters' },
+      })
+      try {
+        const size = [3840, 2160] as const
+        const view = await renderer.view({
+          id: 'range',
+          world,
+          document: grassland(2, layout, false, compute),
+          camera: lens(pose, tiny),
+          size,
+        })
+        let time = 0
+        for (const [camera, active] of [
+          [pose, true],
+          [{ ...pose, height: 8 }, true],
+          [vantage(5), false],
+          [pose, true],
+        ] as const) {
+          const count = cells.update(camera)
+          if (camera === pose) assert.equal(count, roots)
+          await view.update({ camera: lens(camera, tiny) })
+          view.render({ time, delta: 1 / 60 })
+          time += 1 / 60
+          const report = view.inspect()
+          assert.deepEqual(report.renderSize, size)
+          const steps = report.passes.filter((p) => p.state === 'ran').map((p) => p.pass)
+          const indirect = camera === pose && compute
+          assert.equal(steps.includes('filaments'), active && !indirect)
+          for (const id of ['tipCover', 'chooseTips', 'readTips', 'screened']) {
+            assert.equal(steps.includes(id), indirect, id)
+          }
+          if (indirect) {
+            assert.ok(steps.indexOf('mulch') < steps.indexOf('tipCover'))
+            assert.ok(steps.indexOf('tipCover') < steps.indexOf('chooseTips'))
+            assert.ok(steps.indexOf('chooseTips') < steps.indexOf('screened'))
+            assert.ok(steps.indexOf('screened') < steps.indexOf('landform'))
+          }
+        }
+      } finally {
+        renderer.dispose()
+        const live = device.live
+        device.dispose()
+        assert.deepEqual(live, [])
+      }
+    },
+  )
+}

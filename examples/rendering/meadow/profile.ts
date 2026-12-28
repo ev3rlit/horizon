@@ -1,3 +1,4 @@
+import { tipReceipts } from './commands'
 import { displayTrace, type TimingObservation } from '@everlight/rendering/device'
 import type { ViewReport } from '@everlight/rendering/host'
 import { timeline } from '../demos/profile'
@@ -25,6 +26,7 @@ const ms = (value: number | null) => (value == null ? '—' : value.toFixed(2) +
 // The renderer binds each asynchronous receipt to the submission that made it.
 // A later frame can never borrow the previous GPU reading.
 export function profile(record: boolean) {
+  const commands = tipReceipts()
   const trace = displayTrace()
   const stats = timeline()
   let last = -Infinity
@@ -60,8 +62,11 @@ export function profile(record: boolean) {
         casters: r.casters,
         cost,
         draws: metrics['render.draw.calls'],
-        triangles: metrics['render.geometry.triangles'],
+        directTriangles: metrics['render.geometry.triangles'],
+        triangles: metrics['render.draw.uncounted'] ? null : metrics['render.geometry.triangles'],
+        tips: null,
       }
+      if (detail.triangles === null) commands.expect(detail)
       document.dispatchEvent(new CustomEvent('everlight:meadow-frame', { detail }))
     }
     if (cut || document.hidden) {
@@ -104,5 +109,13 @@ export function profile(record: boolean) {
     trace.observe(receipt)
     if (record) document.dispatchEvent(new CustomEvent('everlight:meadow-timing', { detail: receipt }))
   }
-  return { measure, observe, close: trace.close }
+  return {
+    measure,
+    observe,
+    onReadback: commands.accept,
+    close: () => {
+      commands.clear()
+      trace.close()
+    },
+  }
 }

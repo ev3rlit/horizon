@@ -8,26 +8,16 @@ export const tipRatio = tipFraction / (1 - tipFraction)
 export const apexHeight = 1 / (1 - tipRatio)
 export const trimTip = 'if(in.uv.y>1.){discard;}'
 
-// A flat instance key survives clipping. Shade the winning root at the
-// fragment, avoiding a material evaluation at every hidden corner.
-export function filaments(b: RibbonBand) {
-  return wgsl`
-struct Cutting {
- @builtin(position) position:vec4f,
- @location(0) uv:vec2f,
- @location(1) @interpolate(flat) seed:u32,
-}
-@vertex
-fn vertex(@builtin(vertex_index) raw:u32,@builtin(instance_index) cellId:u32)->Cutting {
+// The visibility kernel must bound exactly the same vertices, including
+// wind and blade edits. Share the placement, height and two taper endpoints.
+export const tipShape = (b: RibbonBand, excluded: string) => wgsl`
   let grid=vec2f(f32((raw/3u)%${batch}u),f32(raw/${3 * batch}u))+clusters[cellId].origin.xy;
   let rand=vec2f(far_white(grid,419u),far_white(grid,1897u));
   let p=(grid+rand)*${b.step};
   let xz=p-u.eye.xz;
   let root=vec3f(xz.x,field(p).x-u.eye.y,xz.y);
   let dist=length(root);
-  if(dist>=${b.to}){return Cutting(vec4f(-2,-2,-2,1),vec2f(0),0u);}
-  let e=select(f32(raw%3u),.5,raw%3u==2u);
-  let f=select(0.,${apexHeight},raw%3u==2u);
+  if(dist>=${b.to}){${excluded}}
   let reach=1.-smoothstep(${b.to * 0.73},f32(${b.to}),dist);
   let variation=fract(rand.y*13.732+rand.x*3.75);
   let curl=fract(rand.x*182.64);
@@ -35,7 +25,6 @@ fn vertex(@builtin(vertex_index) raw:u32,@builtin(instance_index) cellId:u32)->C
   let taper=${taperShader}*${1 - tipFraction};
   let width=${b.width}*taper*(.26+1.26*fract(rand.x*136.))*reach;
   let axis=vec2f(dir.y,-dir.x);
-  let lateral=axis*(e-.5)*width;
   let vigor=noise(p*1.47+14.);
   let crease=noise(p*3.21);
   let gust=breeze(p);
@@ -44,8 +33,30 @@ fn vertex(@builtin(vertex_index) raw:u32,@builtin(instance_index) cellId:u32)->C
   let flutter=.035*sin(p.x*13.+u.eye.w*(2.2+1.52*rand.x))*u.facing.z;
   let sway=.16*gustAxis+vec2f(flutter,.31*flutter);
   let h=scale*u.heights.x*(.29+.53*rand.y)*(.64+.61*crease);
+`
+export const tipPosition = wgsl`
+  let lateral=axis*(e-.5)*width;
   let delta=(dir*(.15+.98*curl)*.81+sway)*h*f+lateral;
   let rel=root+vec3f(delta.x,h*f*(1.-.51*curl)-.015,delta.y);
+`
+
+// A flat instance key survives clipping. Shade the winning root at the
+// fragment, avoiding a material evaluation at every hidden corner.
+export function filaments(b: RibbonBand, lookup?: string) {
+  const excluded = 'return Cutting(vec4f(-2,-2,-2,1),vec2f(0),0u);'
+  return wgsl`
+struct Cutting {
+ @builtin(position) position:vec4f,
+ @location(0) uv:vec2f,
+ @location(1) @interpolate(flat) seed:u32,
+}
+@vertex
+fn vertex(@builtin(vertex_index) ${lookup ? 'vertexId:u32' : 'raw:u32,@builtin(instance_index) cellId:u32'})->Cutting {
+  ${lookup ?? ''}
+  ${tipShape(b, excluded)}
+  let e=select(f32(raw%3u),.5,raw%3u==2u);
+  let f=select(0.,${apexHeight},raw%3u==2u);
+  ${tipPosition}
   return Cutting(project(rel),vec2f(e,f),cellId*${area}u+raw/3u);
 }
 @fragment
