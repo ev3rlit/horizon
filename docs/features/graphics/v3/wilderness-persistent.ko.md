@@ -104,3 +104,9 @@ node docs/features/graphics/v3/verification/wilderness-persistent/check-stems.mj
 
 4K ×8의 GPU p95는 WebGPU에서 30.4%, WebGL 2에서 48.0% 줄었다. 그러나 WebGPU 4K 숲길은 3회에 각각 4·21·16개의 긴 간격이 남았다. WebGL 2 4K ×8의 3회차에도 33.3 ms가 한 번 있었다. 일부 구간에서 새 잎과 풀의 재질·형상 처리와 함께 GPU 시간이 증가했다. 1차는 목표 미달이다.
 
+### 2차 가설과 독립 대조
+
+숲길 시작점의 화면 밖에는 태양 깊이만 그리는 잎 묶음도 있다. 화면 안에 그림자를 드리울 수 있는 물체는 남겨야 한다. [가시 영역 검사](../../../../examples/rendering/meadow/receivers.ts)는 카메라에서 본 공간을 광원 방향으로 연장한다. 그 영역을 벗어났음이 확실한 나무·가지·잎·낙엽만 깊이 그리기에서 생략한다. 비교 필터의 외곽과 흔들리는 형상의 반경을 포함한다. [광선 검사](../../../../examples/rendering/meadow/receivers.test.ts)는 실제로 화면 안에 닿는 광선과 카메라 뒤쪽의 차폐물을 포함한다.
+
+`726f6759`의 `index-3aUFDLrN.js`와 1차를 3840×2160, 1.875초에서 대조했다. 초원, 숲길, 잎 근접의 식생 분류는 API별 24,883,200픽셀이 모두 일치했다. 숲길의 후보 637,787개를 그대로 두고 화면과 그림자의 합계 삼각형은 18,172,577개에서 14,771,089개로 줄었다. 세 시점 원본 RGB의 채널별 최대 차이는 초원 0, 숲길 2, 잎 1이었다. 바뀐 픽셀과 전후 해시는 [WebGPU](verification/wilderness-persistent/compare-webgpu-2160.json)와 [WebGL 2](verification/wilderness-persistent/compare-webgl2-2160.json)에 따로 남겼다. 같은 04B의 불필요한 그림자 작업만 비교한 것이므로 03과의 재질 차이나 이동 중 모든 프레임을 판정하지 않는다.
+

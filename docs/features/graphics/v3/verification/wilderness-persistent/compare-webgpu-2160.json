@@ -1,0 +1,246 @@
+[
+  {
+    "layers": false,
+    "hardware": [
+      {
+        "renderer": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "bundle": "index-BOf7Gf8J.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgpu"
+      },
+      {
+        "renderer": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "bundle": "index-3aUFDLrN.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgpu"
+      }
+    ],
+    "records": [
+      {
+        "id": 1,
+        "pose": {
+          "x": 0,
+          "z": 0,
+          "height": 1.63,
+          "yaw": 0,
+          "pitch": 0.085
+        },
+        "candidates": [
+          629490,
+          629490
+        ],
+        "triangles": [
+          10657305,
+          10301593
+        ],
+        "sha256": [
+          "93fc123a21dbfe3dd1da2c35a37355b3f61c9e214351501e7f13457d7162fb84",
+          "93fc123a21dbfe3dd1da2c35a37355b3f61c9e214351501e7f13457d7162fb84"
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 3,
+        "pose": {
+          "x": 107,
+          "z": 60,
+          "height": 1.72,
+          "yaw": -1.77,
+          "pitch": 0.009
+        },
+        "candidates": [
+          637787,
+          637787
+        ],
+        "triangles": [
+          18172577,
+          14771089
+        ],
+        "sha256": [
+          "84ba87c9fa77b77f1bca98fac809179bbfbdc72dd0142f5ed637a06df0e65ff4",
+          "8e1cffb9eff2b2de37d8223b313c07a9d8a12c1bb6bc98d0132d6e33c60a4a41"
+        ],
+        "pixels": 8294400,
+        "changed": 276,
+        "over3": 0,
+        "peak": 2,
+        "mae": 0.000011975951646090535
+      },
+      {
+        "id": 9,
+        "pose": {
+          "x": 23.0311,
+          "z": -0.9971,
+          "height": 2.8414,
+          "yaw": -0.608,
+          "pitch": 0.483
+        },
+        "candidates": [
+          205818,
+          205818
+        ],
+        "triangles": [
+          5411937,
+          4131457
+        ],
+        "sha256": [
+          "01f5c0b9920f8b3f3c9ae1310943db05eca90472f573d79343ce121c67eaf777",
+          "e998717e7aba16ef81d054883aea2783091eee5fa6467e6bd5d5536d2ccb9523"
+        ],
+        "pixels": 8294400,
+        "changed": 35,
+        "over3": 0,
+        "peak": 1,
+        "mae": 0.000001687885802469136
+      }
+    ]
+  },
+  {
+    "layers": true,
+    "hardware": [
+      {
+        "renderer": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "bundle": "index-BOf7Gf8J.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgpu"
+      },
+      {
+        "renderer": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "bundle": "index-3aUFDLrN.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgpu"
+      }
+    ],
+    "records": [
+      {
+        "id": 1,
+        "pose": {
+          "x": 0,
+          "z": 0,
+          "height": 1.63,
+          "yaw": 0,
+          "pitch": 0.085
+        },
+        "candidates": [
+          629490,
+          629490
+        ],
+        "triangles": [
+          10657305,
+          10301593
+        ],
+        "sha256": [
+          "72e5f560ba9d1a24dbf4dd1d6f406b9c35dc61b3836c8938f31ed4a0d636c12d",
+          "72e5f560ba9d1a24dbf4dd1d6f406b9c35dc61b3836c8938f31ed4a0d636c12d"
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 3,
+        "pose": {
+          "x": 107,
+          "z": 60,
+          "height": 1.72,
+          "yaw": -1.77,
+          "pitch": 0.009
+        },
+        "candidates": [
+          637787,
+          637787
+        ],
+        "triangles": [
+          18172577,
+          14771089
+        ],
+        "sha256": [
+          "4ce8b2cbce7017660f880c44bc51c2618f3ca6aa78845b543696d678faaed79e",
+          "4ce8b2cbce7017660f880c44bc51c2618f3ca6aa78845b543696d678faaed79e"
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 9,
+        "pose": {
+          "x": 23.0311,
+          "z": -0.9971,
+          "height": 2.8414,
+          "yaw": -0.608,
+          "pitch": 0.483
+        },
+        "candidates": [
+          205818,
+          205818
+        ],
+        "triangles": [
+          5411937,
+          4131457
+        ],
+        "sha256": [
+          "4b62504cd2641f404aaff4fe26426b854ba9a0262596339614241b1048b40db4",
+          "4b62504cd2641f404aaff4fe26426b854ba9a0262596339614241b1048b40db4"
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      }
+    ]
+  }
+]
