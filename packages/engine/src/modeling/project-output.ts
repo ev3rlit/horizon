@@ -54,16 +54,36 @@ export class ProjectOutput {
     // xyz, normals, UV, tangent; three indices per triangle.
     this.reserve({ outputs: 1, samples, workingBytes: vertices * 48 + triangles * 12 })
   }
-  private put(role: string, mesh: Mesh, at: Vec3, turn?: Vec3) {
+  private put(role: string, mesh: Mesh, at: Vec3, turn?: Vec3, metric = false) {
     if (!role.length || (turn && (turn.length !== 3 || !turn.every(Number.isFinite))))
       fail('transform', ['turn'])
     const parts = this.layers.get(role) ?? []
     const ranges = this.ranges.get(role) ?? []
     const last = ranges.at(-1)
     ranges.push([last ? last[0] + last[1] : 0, mesh.indices.length / 3, this.key.slice()])
-    parts.push({ mesh, position: mm(at), rotation: turn && rotationXYZ(turn) })
+    parts.push({ mesh, position: metric ? at : mm(at), rotation: turn && rotationXYZ(turn) })
     this.layers.set(role, parts)
     this.ranges.set(role, ranges)
+  }
+
+  /** Reserve before calling an exact-quality metre-space tessellator. */
+  metric(
+    role: string,
+    at: Vec3,
+    turn: Vec3 | undefined,
+    counts: { vertices: number; triangles: number; samples?: number },
+    build: () => Mesh,
+  ) {
+    this.allocate(counts.vertices, counts.triangles, counts.samples)
+    const mesh = build()
+    if (
+      !mesh.positions.every(Number.isFinite) ||
+      !mesh.normals.every(Number.isFinite) ||
+      mesh.tangents?.some((n) => !Number.isFinite(n)) ||
+      mesh.uvs?.some((n) => !Number.isFinite(n))
+    )
+      fail('project.type', ['mesh'])
+    this.put(role, mesh, at, turn, true)
   }
 
   add(role: string, mesh: Mesh, at: Vec3 = origin, turn?: Vec3) {
