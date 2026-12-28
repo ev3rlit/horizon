@@ -11,18 +11,29 @@ export const twigFan = 7
 export const bladesPerTwig = 9
 export const leavesPerShoot = twigFan * bladesPerTwig
 export const shootCapacity = 65536
-const stemVertices = (1 + twigFan) * 6
+export const twigSides = 4
+export const twigVertices = 3 * twigSides
+const stemVertices = (1 + twigFan) * twigVertices
 export const tipVertices = stemVertices + leavesPerShoot * 15
 
 export function shootIndices() {
   const indices: number[] = []
   const quad = (a: number, b: number, c: number, d: number) => indices.push(a, b, c, c, b, d)
-  for (let i = 0; i <= twigFan; i++)
-    for (let face = 0; face < 3; face++) {
-      const a = i * 6 + face,
-        b = i * 6 + ((face + 1) % 3)
-      quad(a, b, a + 3, b + 3)
+  for (let i = 0; i <= twigFan; i++) {
+    const root = i * twigVertices
+    for (let row = 0; row < 2; row++) {
+      const at = root + row * twigSides
+      for (let j = 0; j < twigSides; j++) {
+        const a = at + j,
+          b = at + ((j + 1) % twigSides)
+        quad(a, b, a + twigSides, b + twigSides)
+      }
     }
+    // Cap the bud and the heel even when the parent joint is very thin.
+    quad(root + 1, root, root + 2, root + 3)
+    const tip = root + 2 * twigSides
+    quad(tip, tip + 1, tip + 3, tip + 2)
+  }
   for (let leaf = 0; leaf < leavesPerShoot; leaf++)
     for (let v = 0; v < 4; v++)
       for (let u = 0; u < 2; u++) {
@@ -132,6 +143,11 @@ export function selectShoots(
 export const closeLeaves =
   budShape +
   wgsl`
+// The mesh has a ring at the elbow. Sample the two actual spans here
+// so alternating nodes remain attached under both curl and gusts.
+fn elbow(a:vec3f,b:vec3f,bend:vec3f,t:f32)->vec3f{
+  return mix(a,b,t)+bend*(1.-abs(t*2.-1.));
+}
 struct BudVertex {
   @builtin(position) position:vec4f,
   @location(0) uv:vec2f,
@@ -160,7 +176,7 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
   let radius=select(.077,.071,pine)*(.61+.79*fract(g*75.));
   let stem=index<${stemVertices}u;
   let leaf=max(index,${stemVertices}u)-${stemVertices}u;
-  let fan=select((leaf/15u)/${bladesPerTwig}u+1u,index/6u,stem);
+  let fan=select((leaf/15u)/${bladesPerTwig}u+1u,index/${twigVertices}u,stem);
   let branch=f32(fan);
   let rank=f32(leaf/15u%${bladesPerTwig}u);
   let phase=fract(g*187.13+branch*.61803);
@@ -170,11 +186,13 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
   let lift=fract(29.17*phase)*1.25-.47;
   let forward=normalize(axis+vertical*lift);
   let spring=sin(u.eye.w*(1.76+phase)+g*41.+branch*.67)*u.facing.z;
-  let origin=select(mix(start,end,.55+.44*phase),start,fan==0u);
+  let crook=(vec3f(fract(g*37.),fract(g*64.67),fract(g*181.))-.5)*(.049*radius);
+  let origin=select(elbow(start,end,crook,.55+.44*phase),start,fan==0u);
   let tip=select(origin+radius*(forward*(.285+.19*phase)+vec3f(.021,.013,.0)*spring),end,fan==0u);
   let aim=normalize(tip-origin+vec3f(.0,.000001,.0));
   let side=normalize(cross(aim,vec3f(.002,1.,.0)));
   let up=cross(side,aim);
+  let bend=select((side*(phase-.5)+up*(fract(phase*82.)-.56))*.063*radius,crook,fan==0u);
   var pos=vec3f(0.);
   var normal=vec3f(0.);
   var tint=vec3f(0.);
@@ -182,12 +200,13 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
   var variant=-1.;
   var textureAxis=side;
   if(stem){
-    let along=f32((index/3u)%2u);
-    let theta=f32(index%3u)*2.094395;
+    let along=f32((index/${twigSides}u)%3u)*.5;
+    let theta=f32(index%${twigSides}u)*1.5707963+.79*phase;
     normal=side*cos(theta)+up*sin(theta);
-    let width=radius*select(.00335,.0068,fan==0u)*(1.-.84*along);
-    pos=mix(origin,tip,along)+width*normal;
-    tint=vec3f(.287,.218,.126)*(.64+.54*phase);
+    let width=radius*select(.0031,.0064,fan==0u)*(1.-.79*along);
+    pos=elbow(origin,tip,bend,along)+width*normal;
+    tint=mix(vec3f(.56,.357,.165),vec3f(.554,.521,.171),.45*along+.5*phase);
+    uv=vec2f(phase,along);
   }else{
     let gene=fract(phase*79.39+rank*.618034);
     let t=(rank+.38+.33*gene)/${bladesPerTwig}.;
@@ -211,7 +230,7 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
     let droop=len*v*v*(lean*.39-.22+.14*roll);
     let twist=margin*(.41*lean+.39*roll)*(v-.33);
     let fold=abs(margin)*(.28+.26*gene);
-    pos=mix(origin,tip,t)+a*(len*v)+across*margin+n*(fold+twist+droop);
+    pos=elbow(origin,tip,bend,t)+a*(len*v)+across*margin+n*(fold+twist+droop);
     normal=normalize(n-across*((u0-.5)*(.55+.51*gene)+.37*lean*v)-a*v*(.78*lean-.44+.28*roll));
     let olive=mix(vec3f(.388,.42,.152),vec3f(.687,.529,.219),smoothstep(.47,.94,gene)*(.37+.61*seed));
     tint=select(olive,vec3f(.298,.332,.159)*(.79+.44*gene),pine)*(.81+.46*fract(gene*51.1));
@@ -225,7 +244,7 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
   let open=f32((u32(part.high.w)>>(offset*3u))&7u)/7.;
   let light=(.73+.27*ground.y)*part.low.w*(.79+.32*end.y);
   let at=vec3f(textureAxis.x*sc.x-textureAxis.z*sc.y,textureAxis.y,textureAxis.z*sc.x+textureAxis.x*sc.y);
-  return BudVertex(project(rel),uv,axisN,rel,tint*light,vec3f(variant,budWeight(root,end,sc,h,spread),open),at);
+  return BudVertex(project(rel),uv,axisN,rel,tint*select(light,.55+.48*light,stem),vec3f(variant,budWeight(root,end,sc,h,spread),open),at);
 }
 // Match the same UV island in both light and colour projections. The
 // alpha is a measured silhouette on a folded mesh with 15 vertices.
@@ -298,6 +317,11 @@ fn fragment(in:BudVertex)->Out {
     let wet=max(.0,dot(tissueN,normalize(eye+sun)));
     let sheen=pow(1.-abs(dot(eye,tissueN)),3.4)*(.12+.09*min(1.,direct));
     gloss=vec3f(.294,.274,.19)*pow(wet,33.)*direct+vec3f(.53,.62,.67)*sheen;
+  }else{
+    let node=fract(in.uv.y*9.+.5*in.uv.x+.17*sin(13.*in.uv.y+in.uv.x*9.));
+    let edge=abs(node-.5);
+    tone*=.967+.137*smoothstep(.34,.48,edge)+.041*sin(in.uv.y*137.+in.uv.x);
+    tone+=vec3f(.19,.15,.053)*direct*max(.0,-cosine);
   }
   let sky=vec3f(.565,.652,.797)+vec3f(.142,.175,.164)*n.y;
   let color=tone*(sky+vec3f(1.41,1.236,.93)*direct*max(.0,cosine))+gloss+vec3f(.014,.019,.041);

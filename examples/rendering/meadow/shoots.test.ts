@@ -1,7 +1,15 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
-import { selectShoots, nearShoots, shootTopology, tipVertices, leavesPerShoot } from './shoots'
+import {
+  selectShoots,
+  nearShoots,
+  shootTopology,
+  tipVertices,
+  leavesPerShoot,
+  twigFan,
+  twigVertices,
+} from './shoots'
 import { vantage } from './camera'
 import { recordCount, shoots, structureSize } from './canopy'
 
@@ -74,4 +82,26 @@ test('the colour prefix skips hidden shoots without dropping any light-space bra
       )
     }
   }
+})
+
+test('bent twigs have a heel, elbow and tip with no open seams or reversed caps', () => {
+  const remaining = new Set<string>()
+  const vertices = (1 + twigFan) * twigVertices
+  const used = new Set<number>()
+  let count = 0
+  for (let i = 0; i < shootTopology.length && shootTopology[i] < vertices; i += 3) {
+    const stem = Math.floor(shootTopology[i] / twigVertices)
+    for (let j = 0; j < 3; j++) {
+      const a = shootTopology[i + j],
+        b = shootTopology[i + ((j + 1) % 3)]
+      used.add(a)
+      assert.equal(Math.floor(b / twigVertices), stem)
+      assert.ok(!remaining.has(a + ',' + b))
+      if (!remaining.delete(b + ',' + a)) remaining.add(a + ',' + b)
+    }
+    count++
+  }
+  assert.equal(remaining.size, 0)
+  assert.equal(used.size, vertices)
+  assert.equal(count, 2 * vertices - 4 * (twigFan + 1))
 })
