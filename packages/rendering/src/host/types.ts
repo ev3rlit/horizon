@@ -5,8 +5,12 @@ import type { CycleDecision, FrameRequest, StepRead } from '../compile/types'
 
 export type { InputValue } from '../ir/types'
 
+export type DisplayIdentity = Readonly<{ sequence: number; view: string; lease: number }>
+
 /** What a host operation may see and do. Writes are limited to declared resources. */
 export interface HostContext {
+  /** Bound before any input is resolved, absent during probes and ordinary frames. */
+  readonly display?: DisplayIdentity
   readonly device: Device
   readonly plan: Plan
   readonly world: RenderWorld
@@ -63,6 +67,7 @@ export type TextureSize = Readonly<{ width: number; height: number; depth: numbe
 /** Trusted code that a document refers to by id. A document stays data; the host decides
  * which operations it offers. */
 export type HostModule = Readonly<{
+  far?: import('../far/session/binding').FarBinding
   id: Id
   /** Runs before scheduling, and once more before a new document or world takes effect, with
    * fresh view and world state. Each id must be unique among the modules of a renderer. */
@@ -113,6 +118,12 @@ export type ViewOptions = Readonly<{
   /** Hears how far the pipelines of a document are, when it is compiled for the first time, for a
    * change, a debug view or a new device. Until all are there the view draws what it drew before. */
   progress?: (state: CompileProgress) => void
+  /** Observe each completed readback from an accepted submission while its plan is current.
+   * Deliveries may be out of order. The observer owns a copy of the pixels. Host operations
+   * still see only the newest result through HostContext.readback. */
+  onReadback?: (
+    result: Readonly<{ view: string; frame: number; submission: number; to: Id; pixels: Pixels }>,
+  ) => void
 }>
 /** Pipelines of a document that are ready to draw, out of all it needs. */
 export type CompileProgress = Readonly<{ done: number; total: number }>
@@ -157,6 +168,7 @@ export interface RenderView {
   dispose(): void
 }
 export type ViewReport = Readonly<{
+  far?: import('../far/session/types').FarReport
   work?: import('./work').FrameWork
   submission?: number
   id: string

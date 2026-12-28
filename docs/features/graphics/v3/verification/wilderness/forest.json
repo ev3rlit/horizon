@@ -1,0 +1,69 @@
+{
+  "hardware": {
+    "renderer": {
+      "vendor": "apple",
+      "architecture": "metal-3",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": false
+    },
+    "bundle": "index-26WwJPgJ.js",
+    "size": [
+      1920,
+      1080
+    ],
+    "trees": 101023,
+    "reach": 2,
+    "api": "webgpu"
+  },
+  "info": {
+    "file": "forest.mp4",
+    "mimeType": "video/mp4;codecs=avc1.64002a",
+    "bytes": 84767530,
+    "wall": 12.205,
+    "submitted": 721
+  },
+  "duration": 11.998167,
+  "views": [
+    {
+      "t": 0.4,
+      "changed": 0,
+      "lit": 2070120
+    },
+    {
+      "t": 2,
+      "changed": 1726128,
+      "lit": 2064780
+    },
+    {
+      "t": 3.5,
+      "changed": 1734798,
+      "lit": 2062193
+    },
+    {
+      "t": 5,
+      "changed": 1758459,
+      "lit": 2067312
+    },
+    {
+      "t": 7,
+      "changed": 1756727,
+      "lit": 2062130
+    },
+    {
+      "t": 8.5,
+      "changed": 1768276,
+      "lit": 2051188
+    },
+    {
+      "t": 10,
+      "changed": 1785269,
+      "lit": 2067874
+    },
+    {
+      "t": 11.6,
+      "changed": 1768632,
+      "lit": 2069626
+    }
+  ]
+}

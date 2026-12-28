@@ -1,0 +1,216 @@
+이 네 가지는 모두 미세한 시각적 디테일을 표현하는 데 활용할 수 있지만, 각각 해결하는 문제가 다릅니다. 특히 원거리에서 지오메트리의 복잡도를 줄이면서 자연스러운 외관을 유지하는 데 유용합니다.
+
+## **1. Blue Noise — 자연스러운 샘플 분포**
+
+Regular
+
+White Noise
+
+Blue Noise
+
+분포 특성을 설명하기 위한 개념도입니다. 오른쪽은 실제 Blue Noise 생성 알고리즘이 아닌 근사 표현입니다.
+
+Blue Noise는 무작위성을 유지하면서도 샘플이 특정 영역에 과도하게 밀집하지 않도록 하는 분포입니다. 저주파 노이즈를 억제하고 고주파 영역에 노이즈 에너지를 집중시킵니다.
+
+일반적인 난수는 입자들이 뭉치거나 빈 공간을 만들지만, Blue Noise는 상대적으로 균일하고 자연스러운 분포를 만들어냅니다.
+
+렌더링에서는 다음과 같은 곳에 활용합니다.
+
+- 풀, 나무, 바위의 절차적 배치
+- 그림자 및 간접광 샘플링
+- LOD 전환 디더링
+- 원거리 미세 디테일 샘플링
+- 볼류메트릭 렌더링
+
+Blue Noise 자체가 디테일을 만들어내는 것은 아닙니다. **제한된 샘플로 디테일을 표현할 때 발생하는 시각적 오차를 덜 거슬리게 분산시키는 기술**입니다.
+
+## **2. Hashed Alpha — 원거리 식생의 밀도 보존**
+
+[Exploring ways to mipmap alpha-tested textures | lisyarus blog](https://images.openai.com/static-rsc-4/2AmZEmq5u5k0Rj-Tm_qeWb0qxBKFBvwMD9uTq9sXvJCpPBHdQ89z1FcDBJ6Ite4g_8KxwGxtWQ125UQn4qy6Kc69jVDB2yAFZWCSXkWYp96KEitoOxbxi1jSzbVYFPS9C9KZduebW47_MZAJA1FNF5xMabpGdfXW1sg5WiSRNaI?purpose=inline)
+
+**일반적인 Alpha Test**
+
+[Hashed alpha testing - Showcase - three.js forum](https://images.openai.com/static-rsc-4/yPZIglj7ZCUiRcYnMPz3vaPTuRmqXayOZPzoRZ2c4Lgmu12ZsWQi2YF-alqM10hsHPdIC0FHufX49LkssWxfsxfZS_yiqiVGrMHQiL0Z4hsq0vsOmaCziaRuD2d-afrNgxnhVo6xNUs5sPTA5idEaNkcYu1jBS2b215cAWvr0FQ?purpose=inline)
+
+**Hashed Alpha Testing**
+
+일반적인 게임의 나뭇잎이나 풀은 모든 잎을 메시로 만드는 대신 투명 텍스처를 활용합니다.
+
+문제는 멀어질수록 Mipmap에 의해 알파값이 평균화되면서, 고정된 Alpha Test 임계값을 통과하지 못하는 잎들이 사라질 수 있다는 것입니다.
+
+일반적인 Alpha Test:
+
+```wgsl
+if (alpha < 0.5) {
+    discard;
+}
+```
+
+Hashed Alpha의 기본 개념:
+
+```wgsl
+let threshold = spatialHash(position);
+
+if (alpha < threshold) {
+    discard;
+}
+```
+
+고정된 임계값 대신 공간적으로 안정적인 해시값을 활용합니다.
+
+예를 들어 알파값이 0.2라면 모든 픽셀을 제거하는 대신, 통계적으로 약 20%의 샘플이 살아남도록 하는 것입니다.
+
+표면의 Alpha 값
+
+**0.30**
+
+고정 Alpha Test
+
+Hashed Alpha
+
+동일한 알파값에 대한 픽셀 생존 방식의 개념적 비교
+
+이 기술은 특히 광활한 숲이나 초원에서 중요합니다. 멀리 떨어져도 식생이 갑자기 듬성듬성해지거나 사라지는 현상을 줄일 수 있기 때문입니다.
+
+실제 구현에서는 해시의 공간적 안정성, 화면 해상도, Mipmap, 시간축 누적까지 고려해야 합니다.
+
+## **3. Stochastic Shading — 확률적 표면 셰이딩**
+
+[Gray concrete or cement texture for background.](https://images.openai.com/static-rsc-4/Nt1lQXDrNPJjPGibY_pS3xDHH-OGo2slf7yRoLXB1z71NDyGAP-D2pWCHuuaXnKBmlWXMshH_gYJi0Gjxzo87ognFZHLOo3Q3JoO032ZXciQdyEnHASgY1w4viOA1bsaBOLuIHJh2-k_2zxFwHsKMIhMG8CwndZ25eZtvvrzonHsO8-TvVqIZAT4_-XGSnln?purpose=inline)
+
+**균일한 표면**
+
+[Warm sunlight shining on rough exposed aggregate concrete texture background. Close up view of small dark pebbles embedded in sandy yellow cement base](https://images.openai.com/static-rsc-4/YEzeZ--ejAxI7QYunIPqKKBe0nmdlK9t0wDuazEx0AuJAvVC_vjM_eRzmRHq80wSCv04BhmpU0iH34bKcbgdJfx8eKL_1FWuM59bFv6zLmJIVn_V9b0X2gLdNYq7OAlJ0JEc7ECzabMCjBgyW4Q1pAgT4MxeXG8OGBtfiknnQvlKktDsS7aITr21xXykh0_H?purpose=inline)
+
+**복합적인 미세 표면**
+
+Stochastic Shading은 확률적 샘플링을 활용하여 복잡한 셰이딩 계산을 근사하는 접근 방식입니다. 특정한 하나의 알고리즘이라기보다는 여러 기법을 포함하는 넓은 개념입니다.
+
+실제 자연의 표면은 균일하지 않습니다.
+
+콘크리트 하나만 하더라도 미세한 요철, 입자, 반사율, 노멀 방향, 거칠기가 모두 다릅니다.
+
+이러한 정보를 모두 지오메트리로 표현하거나 모든 광원 반응을 계산하는 것은 비용이 너무 큽니다. 대신 확률적으로 일부 정보를 샘플링하고 그 결과를 공간적·시간적으로 재구성할 수 있습니다.
+
+| 표현 대상  | 활용 가능한 확률적 처리               |
+| ------ | --------------------------- |
+| 미세 요철  | Normal Sampling             |
+| 표면 거칠기 | Roughness Distribution      |
+| 복합 재질  | Material Sampling           |
+| 미세 반사  | Microfacet Sampling         |
+| 간접광    | Monte Carlo Sampling        |
+| 반복 텍스처 | Stochastic Texture Sampling |
+
+다만 무작위로 색상이나 노멀을 변경하는 것만으로 물리적으로 정확한 셰이딩이 되는 것은 아닙니다. 올바른 분포와 필터링, 에너지 보존이 필요합니다.
+
+## **4. Specular Glint — 미세한 빛의 반짝임**
+
+[Snow](https://images.openai.com/static-rsc-4/LFLJuUr0xScLeVhn3ivczNrrS6DxYSyea03J0jSH5-G0oXu8ue5vkMzNgK5q7VM95aJOfdASMNsWRczw69BxTQMVkbewrAeJ-2i6mpJhgIzxnkVLgynqdIyt5iN_7qLalT4v83eWCXOqA61wlX7p6eOPH0VIv-NBmwxKGkwXCa-Y10czBjPmTQzxkIF5zrqU?purpose=inline)
+
+눈 결정의 반짝임
+
+[Sunlight sparkling on rippled ocean water surface](https://images.openai.com/static-rsc-4/KTorqmRGWebGAelcmUEAhXXwcNg_8UHzu6D8WkFEG7vVCtwXEHN7q7QpTIslQCJFa2nmUrUQSEOSCOQqTVPwOqt_jdXU59dBsXCBUMYpObafdv0nQd6DMW9d9pFUrOXkmZAl-ucLFoESgi3XepCaXilMbfpcvVb_Cw4-UjMnuiS4z7YaCZFznP2yOIgm4BRS?purpose=inline)
+
+수면의 미세 반사광
+
+[从沙子变处理器：总共分几步--快科技--科技改变未来](https://images.openai.com/static-rsc-4/BwIr_gdaRf-SeJ4t5DmWAadqgoHiw6TM_31ZdNZMkPlQ4eCGi2zwl51O3DsuGA06MXjrH2FnRoXwfSKTPZGN4B5nbatreOakN3_So2liPZ_EaYGfcM1ARhryVTcjcHFPLZL3qjT4jalmjizTe_dKnuOiEr1DhMOQJB37jWVaj3A?purpose=inline)
+
+모래 입자의 반짝임
+
+[Eclipse Series | Tropical Glitz](https://images.openai.com/static-rsc-4/W6WD29IyJE8_qPSHM-2VdDIRBMg_kDbNO_1IjfFpTnmVq20AZ7-gBPofujTryUJ2X_GbmnNnAolNbalTyCwfSY9VehnEt4FJgj5cKkiS329-jQgYSHN7lmh04z9yzPBHdZvAIQz3A_zHLkyXKO5HYjP70_ehf1eruLR8JhxgCjs?purpose=inline)
+
+금속 입자의 반짝임
+
+Specular Glint는 표면의 미세한 구조물이 특정 방향에서 빛을 강하게 반사하면서 발생하는 작은 반짝임입니다.
+
+일반적인 PBR의 GGX 모델은 수많은 미세 표면의 반사 특성을 통계적으로 평균화합니다. 그래서 표면이 자연스럽게 반사되지만 개별적인 반짝임은 사라질 수 있습니다.
+
+Glint Rendering은 이러한 개별 반사 현상을 다시 표현합니다.
+
+특히 다음 재질에서 효과가 큽니다.
+
+- 사막의 모래
+- 눈과 얼음
+- 바다와 호수
+- 금속 및 자동차 도장
+- 젖은 아스팔트
+- 암석과 광물
+- 직물과 섬유
+
+카메라나 광원의 방향이 변하면 반짝이는 위치도 물리적으로 변해야 합니다. 단순한 화면 노이즈와는 다른 부분입니다.
+
+## **5. 네 가지 기술의 차이**
+
+| 구분     | Blue Noise | Hashed Alpha | Stochastic Shading | Specular Glint |
+| ------ | ---------- | ------------ | ------------------ | -------------- |
+| 핵심 역할  | 샘플 분포      | 표면 점유율       | 광원·재질 계산           | 미세 반사광         |
+| 적용 영역  | 렌더링 전반     | 투명·마스크 재질    | 셰이딩                | 반사 셰이딩         |
+| 원경 디테일 | 간접 보존      | 밀도 보존        | 외관 보존              | 반짝임 보존         |
+| 성능 최적화 | 샘플 효율      | 표현 효율        | 계산 근사              | 구현에 따라 다름      |
+| 구현 난이도 | 낮음         | 낮음\~중간       | 중간\~높음             | 중간\~높음         |
+
+## **6. Everlight에서 네 가지를 합성한다면**
+
+예를 들어 광활한 초원을 구현한다고 가정하겠습니다.
+
+[В Херсонской области засеют более 991 тысячи гектаров пашни в 2026 году - МК Херсонская область](https://images.openai.com/static-rsc-4/oAThzbIUHjqvGsQkTQvAwoCIHHjM_xnJGkMQJ43jUguzy6kvhXZxxxXlVAm0Vd6ZLkfkWqiBNcafShbZBxbeFy3aBVgXQN2tibj6y2A1rdgIpaRXoqNjlZ77hO2HnjIOXFZiucyi_VhTP6EUxrsTEZfvq0iFASWN9Iu4hW7lJN8?purpose=inline)
+
+[mk-herson.ru](https://www.mk-herson.ru/social/2026/02/27/v-khersonskoy-oblasti-zaseyut-bolee-991-tysyachi-gektarov-pashni-v-2026-godu.html?utm_source=chatgpt.com)
+
+| 기술                    | 초원에서의 역할                 |
+| --------------------- | ------------------------ |
+| GPU Instancing        | 수백만 개의 풀 처리              |
+| CLOD                  | 거리에 따른 지오메트리 복잡도 조절      |
+| Blue Noise            | 풀의 자연스러운 배치 및 샘플링        |
+| Hashed Alpha          | 원거리 풀의 밀도 유지             |
+| Stochastic Shading    | 풀마다 미세하게 다른 색상과 광원 반응 표현 |
+| Specular Glint        | 햇빛이나 이슬에 의한 반짝임          |
+| Temporal Accumulation | 프레임 간 시각적 안정성 확보         |
+| Geometry Clipmap      | 지평선까지 이어지는 지형            |
+
+Everlight의 선언형 구조라면 이러한 기술도 독립적인 기능으로 합성할 수 있을 것입니다.
+
+```typescript
+material.define('grass',
+  shading.pbr(),
+
+  sampling.blueNoise(),
+  opacity.hashedAlpha(),
+
+  shading.stochastic(
+    distribution.normal(),
+    distribution.roughness(),
+    distribution.albedo()
+  ),
+
+  reflection.glint(
+    density(0.15),
+    intensity(0.3)
+  ),
+
+  temporal.accumulation()
+);
+```
+
+위 코드는 현재 엔진 API가 아니라 설계 예시입니다.
+
+## **7. 추가로 주목할 만한 기술**
+
+사실 말씀하신 원경의 현실적인 자글거림을 구현하려면 이 네 가지 외에도 다음 기술들을 함께 연구할 가치가 있습니다.
+
+| 기술                        | 역할                    |
+| ------------------------- | --------------------- |
+| Alpha Coverage Mipmap     | 원거리 식생 점유율 보존         |
+| LEAN Mapping              | 미세 노멀 분포의 통계적 보존      |
+| LEADR Mapping             | 변위 표면의 미세 반사 특성 보존    |
+| Toksvig Filtering         | 원거리 노멀맵의 반사광 안정화      |
+| Stochastic Texture Tiling | 광활한 지형의 텍스처 반복 제거     |
+| Procedural Microgeometry  | 수학적으로 미세 표면 구조 생성     |
+| Appearance Prefiltering   | 복잡한 표면의 외관을 저해상도에서 보존 |
+| Spatiotemporal Blue Noise | 공간과 시간에 걸친 샘플 분포 최적화  |
+
+특히 **Appearance Prefiltering과 Procedural Microgeometry**를 주목할 만합니다.
+
+결국 포토리얼리즘을 위해서는 폴리곤 수를 무조건 늘리는 것이 아니라, 폴리곤을 줄이더라도 그 지오메트리가 만들어냈던 색상, 명암, 밀도, 반사광을 보존할 수 있어야 합니다.
+
+지오메트리에는 LOD를 적용하면서 재질에도 독립적인 Appearance LOD를 적용하는 것입니다. 이 두 시스템을 결합하면 근경과 원경 모두에서 디테일을 유지하는 렌더링 아키텍처를 설계할 수 있습니다.

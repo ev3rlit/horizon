@@ -1,0 +1,91 @@
+{
+  "hardware": {
+    "renderer": {
+      "vendor": "apple",
+      "architecture": "metal-3",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": false
+    },
+    "bundle": "index-1GTFJ8kv.js",
+    "size": [
+      1920,
+      1080
+    ],
+    "trees": 101023,
+    "reach": 2,
+    "api": "webgpu"
+  },
+  "rows": [
+    {
+      "field": "blades",
+      "view": 1,
+      "previous": "0.69",
+      "value": "1.04",
+      "path": "planting.ts · 12  /  blades.height",
+      "frame": 48,
+      "changed": true,
+      "identicalOnRestore": true
+    },
+    {
+      "field": "ears",
+      "view": 1,
+      "previous": "0.76",
+      "value": "1.04",
+      "path": "planting.ts · 13  /  ears.height",
+      "frame": 120,
+      "changed": true,
+      "identicalOnRestore": true
+    },
+    {
+      "field": "forbs",
+      "view": 7,
+      "previous": "0.87",
+      "value": "1.04",
+      "path": "planting.ts · 14  /  forbs.height",
+      "frame": 192,
+      "changed": true,
+      "identicalOnRestore": true
+    },
+    {
+      "field": "tufts",
+      "view": 1,
+      "previous": "0.55",
+      "value": "1.04",
+      "path": "planting.ts · 15  /  tufts.height",
+      "frame": 264,
+      "changed": true,
+      "identicalOnRestore": true
+    },
+    {
+      "field": "wind",
+      "view": 1,
+      "previous": "1",
+      "value": "0",
+      "path": "planting.ts · 62  /  meadow.wind",
+      "frame": 336,
+      "changed": true,
+      "identicalOnRestore": true
+    },
+    {
+      "field": "blades",
+      "view": 2,
+      "previous": "0.69",
+      "value": "1.04",
+      "path": "planting.ts · 12  /  blades.height",
+      "frame": 408,
+      "changed": true,
+      "identicalOnRestore": true
+    },
+    {
+      "field": "wind",
+      "view": 3,
+      "previous": "1",
+      "value": "0",
+      "path": "planting.ts · 62  /  meadow.wind",
+      "frame": 480,
+      "changed": true,
+      "identicalOnRestore": true
+    }
+  ]
+}

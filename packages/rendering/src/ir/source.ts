@@ -190,13 +190,14 @@ export function compileSource(
   library: RenderingLibrary,
   capabilities: Capabilities,
   ports?: RenderPorts,
+  execution?: import('./types').ExecutionPolicy,
 ): Result<CompiledSource> {
   const result = expandSource(input, library)
   if (!result.ok) return result
   const { source, document, origins } = result.value
   const checked = checkBindings(source.bindings, ports)
   if (!checked.ok) return checked
-  const built = compilePlanResult(document, capabilities)
+  const built = compilePlanResult(document, capabilities, execution)
   if (!built.ok) return err(sourceFault(built.error, origins, document).data)
   if (source.contract === 'frame') {
     const complete = attempt(() => validateFramePlan(built.value), 'compile', 'render.frame')

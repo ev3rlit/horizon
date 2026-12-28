@@ -142,6 +142,8 @@ export type TimingObservation = FrameTiming &
     /** First measured pass time on this WebGPU queue. Decimal ns preserve the full u64
      * across JSON boundaries. Never compare origins from different devices or generations. */
     originNs?: string
+    /** Host interval from WebGPU submission to mapping the query readback. */
+    collectionMs?: number
   }>
 
 export interface Device {

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>VAST WILDERNESS — Everlight</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="stage">
+      <canvas
+        id="field"
+        aria-label="초지. 드래그로 둘러보고 WASD로 이동합니다. 휠로 높이를 바꿉니다."
+      ></canvas>
+      <div id="busy" role="status" aria-label="초지 준비 중"></div>
+      <output hidden id="error" role="alert"></output>
+      <aside id="profiler" aria-label="실시간 프레임 프로파일" hidden>
+        <div id="profile-meta"><span id="backend"></span><span id="resolution"></span></div>
+        <div id="profile-title"><strong id="fps">—</strong> FPS<span id="interval"></span></div>
+        <svg aria-hidden="true" viewBox="0 0 120 32" preserveAspectRatio="none">
+          <path
+            id="target"
+            stroke="#ffffff5f"
+            stroke-dasharray="2 2"
+            stroke-width="0.8"
+            vector-effect="non-scaling-stroke"
+          />
+          <path
+            id="curve"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.4"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+        <div id="profile-grid">
+          <div>CPU<b id="cpu">—</b></div>
+          <div>GPU<b id="gpu">—</b></div>
+          <div>드로 호출<b id="draws">—</b></div>
+          <div>GPU 표본<b id="receipt">—</b></div>
+          <div>인스턴스 후보<b id="instances">—</b></div>
+          <div>원경 수목 후보<b id="crowns">—</b></div>
+        </div>
+      </aside>
+      <div id="stick" role="group" aria-label="이동 조이스틱"><i></i></div>
+      <div class="hud" id="top">
+        <div class="bar">
+          <button id="profile" aria-controls="profiler" aria-keyshortcuts="P"></button>
+          <button id="tools" aria-controls="options" aria-expanded="false"></button>
+          <button id="full" aria-keyshortcuts="F"></button>
+        </div>
+        <div class="bar" id="options" hidden>
+          <label title="그래픽 API">
+            <select aria-label="그래픽 API" id="api">
+              <option value="webgpu">WebGPU</option>
+              <option value="webgl2">WebGL 2</option>
+            </select>
+          </label>
+          <label title="개별 풀잎과 이삭의 표현 거리">
+            <select aria-label="개별 풀잎과 이삭의 표현 거리" id="reach">
+              <option value="1">풀잎 ×1</option>
+              <option value="2">풀잎 ×2</option>
+              <option value="4">풀잎 ×4</option>
+              <option value="8">풀잎 ×8</option>
+            </select>
+          </label>
+          <label title="출력 해상도">
+            <select aria-label="출력 해상도" id="size">
+              <option value="1080">FHD · 1920 × 1080</option>
+              <option value="2160">4K · 3840 × 2160</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <nav class="hud" id="bottom" aria-label="초지 조작">
+        <div class="bar" id="catalogue" hidden></div>
+        <div class="bar" id="shots" hidden></div>
+        <div class="bar" id="dock">
+          <button id="gallery" aria-expanded="false" aria-controls="catalogue"></button>
+          <button id="view" aria-keyshortcuts="V"></button
+          ><button id="pause" aria-keyshortcuts="Space"></button>
+          <button id="reset" aria-keyshortcuts="R"></button>
+          <button id="wind" aria-keyshortcuts="G"></button>
+        </div>
+      </nav>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -248,7 +248,9 @@ const preparePass = (rejectDivergentHistory: boolean) =>
     },
   })
 
-const accumulatePass = (
+/** Optional owner data is a native rgba8unorm token with one preserved frame.
+ * The material point and every contributing history tap must agree before accumulation. */
+export const accumulatePass = (
   options: Readonly<{
     frames: number
     movingFrames: number
@@ -256,6 +258,7 @@ const accumulatePass = (
     thin: boolean
     rejectDivergentHistory: boolean
   }>,
+  owner?: string,
 ) =>
   pass.image('temporal.accumulate', {
     description: 'Adds the samples of this frame to the history of each shown pixel.',
@@ -266,6 +269,9 @@ const accumulatePass = (
       read('temporal.marks', { as: 'marks' }),
       read('temporal.color', { as: 'history', previous: 1 }),
       read('temporal.surface', { as: 'surface', previous: 1 }),
+      ...(owner
+        ? [read(owner, { as: 'owner_now' }), read(owner, { as: 'owner_then', previous: 1 })]
+        : []),
     ],
     writes: [write('temporal.color', { as: 'mean' }), write('temporal.surface', { as: 'known' })],
     uniforms: {
@@ -342,7 +348,28 @@ const accumulatePass = (
 
           // ------------------------------------------------ what is known from before
           var trust = temporal_inside(then);
-          if (!valid_history || !valid_surface) { trust = 0.0; }
+          if (!valid_history || !valid_surface) { trust = 0.0; }${
+            owner
+              ? wgsl`
+          // Owner tokens are packed bytes, never interpolated. The same cubic history taps as history_at.
+          if (!valid_owner_then) { trust = 0.0; }
+          if (trust > 0.0) {
+            let token = textureLoad(owner_now, nearest, 0);
+            let past = then * size - 0.5;
+            let base = vec2i(floor(past));
+            let wx = temporal_weights(fract(past.x));
+            let wy = temporal_weights(fract(past.y));
+            for (var y = 0; y < 4; y++) {
+              for (var x = 0; x < 4; x++) {
+                let p = clamp(base + vec2i(x, y) - 1, vec2i(0), last);
+                if (wx[x] * wy[y] != 0.0 && any(textureLoad(owner_then, p, 0) != token)) {
+                  trust = 0.0;
+                }
+              }
+            }
+          }`
+              : ''
+          }
           var before = vec4f(0.0);
           if (trust > 0.0) {
             let place = vec2i(then * size);

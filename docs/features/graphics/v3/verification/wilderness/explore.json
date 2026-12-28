@@ -1,0 +1,117 @@
+{
+  "hardware": {
+    "renderer": {
+      "vendor": "apple",
+      "architecture": "metal-3",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": false
+    },
+    "bundle": "index-26WwJPgJ.js",
+    "size": [
+      1920,
+      1080
+    ],
+    "trees": 101023,
+    "reach": 2,
+    "api": "webgpu"
+  },
+  "shots": [
+    {
+      "name": "soil",
+      "view": 1,
+      "pose": {
+        "x": 0,
+        "z": 0,
+        "height": 0.17,
+        "yaw": 0.8892000000000002,
+        "pitch": -0.4375999999999999
+      },
+      "candidates": 608215,
+      "bytes": 523581
+    },
+    {
+      "name": "backlit",
+      "view": 1,
+      "pose": {
+        "x": 0,
+        "z": 0,
+        "height": 1.4188972917304756,
+        "yaw": -1.5444000000000002,
+        "pitch": 0.32160000000000005
+      },
+      "candidates": 605435,
+      "bytes": 378814
+    },
+    {
+      "name": "thicket",
+      "view": 3,
+      "pose": {
+        "x": 107,
+        "z": 60,
+        "height": 1.1216763314333595,
+        "yaw": 0.6141999999999996,
+        "pitch": -0.10019999999999998
+      },
+      "candidates": 646980,
+      "bytes": 661546
+    },
+    {
+      "name": "ferns",
+      "view": 3,
+      "pose": {
+        "x": 107,
+        "z": 60,
+        "height": 0.30697907013511655,
+        "yaw": -2.487600000000001,
+        "pitch": -0.55
+      },
+      "candidates": 263831,
+      "bytes": 448209
+    },
+    {
+      "name": "ridge",
+      "view": 4,
+      "pose": {
+        "x": -162,
+        "z": -208,
+        "height": 6.009658002221681,
+        "yaw": -1.8422,
+        "pitch": -0.5666000000000001
+      },
+      "candidates": 613216,
+      "bytes": 958026
+    },
+    {
+      "name": "survey",
+      "view": 5,
+      "pose": {
+        "x": 40,
+        "z": -274,
+        "height": 500,
+        "yaw": 0.7899999999999999,
+        "pitch": -1.3099999999999994
+      },
+      "candidates": 21449,
+      "bytes": 557140
+    },
+    {
+      "name": "vertical",
+      "view": 5,
+      "pose": {
+        "x": 40,
+        "z": -274,
+        "height": 148.59054109818604,
+        "yaw": -1.2042,
+        "pitch": -1.54
+      },
+      "candidates": 37044,
+      "bytes": 677220
+    }
+  ],
+  "gallery": [
+    "D21",
+    "D08",
+    "D21"
+  ]
+}

@@ -1,3 +1,4 @@
+import { farComparison, comparisonSize } from './far'
 import { displayTrace } from '@everlight/rendering/device'
 import { loadScans } from './scanned'
 import { createWebGPUDevice } from '@everlight/rendering/webgpu'
@@ -43,11 +44,19 @@ export async function renderDemo(demo: Demo, options: Options) {
   ])
   if (signal.aborted) return
   if (sunset) actions.unshift(demo.actions[8])
-  let [w, h] = viewport()
+  const compare = farComparison(demo.id, new URLSearchParams(location.search))
+  const dimensions = () => (compare ? comparisonSize(parseInt(size.value)) : viewport())
+  let [w, h] = dimensions()
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h
   canvas.ariaLabel = demo.title
+  // Keep client geometry identical to the displayed image for picking on non-16:9 screens.
+  if (compare) {
+    canvas.style.width = 'min(100vw, 177.777778vh)'
+    canvas.style.height = 'min(100vh, 56.25vw)'
+    canvas.style.margin = 'auto'
+  }
   q('#screen').replaceChildren(canvas)
   const trace = displayTrace()
   signal.addEventListener('abort', () => trace.close(), { once: true })
@@ -58,7 +67,8 @@ export async function renderDemo(demo: Demo, options: Options) {
     device.dispose()
     return
   }
-  const createPlayer = () => player(device, [w, h], undefined, parseInt(size.value) >= 1080, trace)
+  const createPlayer = () =>
+    player(device, [w, h], undefined, parseInt(size.value) >= 1080, trace, compare ? demo.id : undefined)
   let stage = createPlayer(),
     step = explore(demo),
     clock = 0,
@@ -201,7 +211,7 @@ export async function renderDemo(demo: Demo, options: Options) {
     let redraw = false
     if (changed || restart) {
       changed = false
-      const [width, height] = viewport()
+      const [width, height] = dimensions()
       if (restart || width !== w || height !== h) {
         await device.idle()
         pendingFrames.length = 0
@@ -300,6 +310,7 @@ export async function renderDemo(demo: Demo, options: Options) {
           fov: value.scene?.camera.fov ?? value.fov ?? 0.83,
           metrics: value.metrics,
           geometry: result.geometry,
+          far: result.far,
           plan: result.plan,
           render: result.size,
         })

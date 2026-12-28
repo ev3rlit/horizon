@@ -20,6 +20,9 @@ export type WebGL2Options = Readonly<{
   /** Reports whole submissions instead of alternating whole and per-pass queries.
    * Poll `Device.timing()` to drain pending reports without submitting more work. */
   onTiming?: (observation: TimingObservation) => void
+  /** Maximum pending GPU timing submissions (1–64, default 4).
+   * Bounds diagnostic storage only. Rendering never waits for a query slot. */
+  timingCapacity?: number
   /** Extensions to treat as missing, to check how content behaves on weaker devices. */
   without?: readonly string[]
 }>

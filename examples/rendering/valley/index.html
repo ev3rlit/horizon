@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Everlight · Valley</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101519;
+        color: #edf3fa;
+        font: 14px system-ui;
+      }
+      canvas {
+        display: block;
+        object-fit: contain;
+        width: 100vw;
+        height: 100dvh;
+      }
+      nav {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        background: #12171ddd;
+        border: 1px solid #55606a;
+        padding: 6px 10px;
+        border-radius: 15px;
+      }
+      button,
+      a {
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        display: block;
+        min-width: 32px;
+        text-align: center;
+        height: 32px;
+        line-height: 32px;
+        color: inherit;
+        text-decoration: none;
+        border-radius: 8px;
+        background: none;
+        border: none;
+      }
+      button:hover,
+      a:hover {
+        background: #30414a;
+      }
+      a[aria-current] {
+        background: #b4eadb;
+        color: #142a27;
+      }
+      input {
+        width: min(36vw, 360px);
+        accent-color: #aaf0d2;
+      }
+      output {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        display: block;
+        max-width: 90vw;
+        white-space: pre-wrap;
+        background: #111b;
+        border-radius: 8px;
+        font: 12px/1.6 monospace;
+      }
+      output:not(:empty) {
+        padding: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="대규모 월드 원본 해상도 재생"></canvas
+    ><output aria-live="polite">불러오는 중…</output>
+    <nav aria-label="경로와 시점">
+      <button aria-label="재생 또는 정지" id="play">▶</button>
+      <input aria-label="경로 시점" type="range" min="0" max="600" step="1" value="0" />
+      <button id="report" aria-label="제출 통계">∑</button>
+    </nav>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

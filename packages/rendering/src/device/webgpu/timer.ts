@@ -1,5 +1,5 @@
 import type { FrameTiming, TimingObservation } from '../types'
-import { observeTiming } from '../observe'
+import { observeTiming, timingCapacity } from '../observe'
 import { measuredFrame, unmeasuredFrame } from '../shared'
 import { bufferUsage, mapRead } from './flags'
 
@@ -16,7 +16,7 @@ export function createTimer(
   enabled: boolean,
   {
     passes = 1024,
-    buffers = 4,
+    buffers = timingCapacity(),
     onTiming,
   }: Readonly<{
     passes?: number
@@ -134,7 +134,11 @@ export function createTimer(
               const startNs = stamps[2 * i]
               if (!idle.has(i) && (origin === undefined || startNs < origin)) origin = startNs
             }
-            const observation: TimingObservation = { ...measured, originNs: origin?.toString() }
+            const observation: TimingObservation = {
+              ...measured,
+              originNs: origin?.toString(),
+              collectionMs: wall,
+            }
             notify.measured(observation)
           }
         }

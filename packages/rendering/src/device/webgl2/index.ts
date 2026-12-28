@@ -3,6 +3,7 @@
  */
 import { attempt, type Result } from '../../engine'
 import { createCanvas, openContext, probe, type WebGL2Options } from './context'
+import { timingCapacity } from '../observe'
 import { Backend, type WebGL2Device } from './device'
 
 export { DeviceFault, type ProgramMessage } from '../shared/fault'
@@ -13,6 +14,7 @@ export type { WebGL2Device, WebGL2Statistics } from './device'
  * Rejects with a `DeviceFault` when the browser or the machine has none. */
 export async function createWebGL2Device(options: WebGL2Options = {}): Promise<WebGL2Device> {
   const { canvas = createCanvas(), powerPreference = 'high-performance', debug = false } = options
+  const pendingTimings = timingCapacity(options.timingCapacity)
   const gl = await openContext(canvas, powerPreference)
   return new Backend({
     gl,
@@ -20,6 +22,7 @@ export async function createWebGL2Device(options: WebGL2Options = {}): Promise<W
     owned: !options.canvas,
     debug,
     onTiming: options.onTiming,
+    timingCapacity: pendingTimings,
     ...probe(gl, options),
   })
 }

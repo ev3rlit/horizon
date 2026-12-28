@@ -16,6 +16,7 @@ export {
 } from './inspect'
 export { environmentDefaults, sceneHost } from './scene'
 export type {
+  DisplayIdentity,
   FrameInput,
   HostContext,
   HostModule,
@@ -48,3 +49,14 @@ export {
   type SceneVersion,
   type SceneUpdate,
 } from '../scene/changes'
+export * as farSpace from '../far/space'
+export * from '../far/session'
+export {
+  farDrawHost,
+  packFarAsset,
+  type FarAsset,
+  type FarPayload,
+  type FarInstance,
+  type OwnerTable,
+} from '../far/draw'
+export { bindFarScene, withFarScene, type FarSceneInputs } from '../far/runtime'

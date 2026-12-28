@@ -28,6 +28,7 @@ export function shadowOf(context: HostContext): ShadowFrame | undefined {
   return (context as HostContext & { [shadowFrame]?: ShadowFrame })[shadowFrame]
 }
 export type ContextSource = Readonly<{
+  display?: HostContext['display']
   shadow?: ShadowFrame
   probe?: ProbeValues
   device: Device
@@ -120,6 +121,7 @@ export function createFrameContext(source: ContextSource): FrameContext {
     return {
       ...(source.probe && { [probeValues]: source.probe }),
       ...(source.shadow && { [shadowFrame]: source.shadow }),
+      ...(source.display && { display: source.display }),
       device: source.device,
       plan: source.plan,
       world: source.world,

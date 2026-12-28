@@ -15,5 +15,10 @@ export const passage = {
   actions: ['바로 걷기', '인트로', '바이크 근접'],
   hint: 'WASD 이동 · E 승하차 · Shift 가속 · V 시점',
 }
-export const catalogue = [...demos, passage].sort((a, b) => a.id - b.id)
+export const wilderness = {
+  id: 21,
+  title: 'VAST WILDERNESS',
+  actions: ['초원', '풀잎', '숲길', '구릉', '상공', '고속 횡단', '야생초', '숲 가장자리'],
+}
+export const catalogue = [...demos, passage, wilderness].sort((a, b) => a.id - b.id)
 export const code = (n: number) => 'D' + String(n).padStart(2, '0')
