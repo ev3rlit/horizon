@@ -1,4 +1,4 @@
-// The same rubber and tread as running-gear.ts, authored as one portable plan.
+// One wheel recipe serves both the editor and the pickup app.
 // Distances remain in millimetres until Press converts them to metres.
 import { z } from 'zod'
 import {
@@ -15,7 +15,6 @@ import {
   math,
   type Operand,
 } from '../../../packages/engine/src/operation'
-import { axleSites, section } from './assembly'
 import { origin, type Press } from './forming'
 import { controls, read, type Layout } from './parameters'
 
@@ -23,8 +22,8 @@ type N = Operand<number>
 const { add, subtract: sub, multiply: mul, remainder } = math
 
 // Keep the bound names in sync with the assembly dependency list.
-const drivers = ['radius', 'tread', 'rimRadius'] as const
-type Dimensions = Pick<Layout, (typeof drivers)[number]>
+export const tyreDrivers = ['radius', 'tread', 'rimRadius'] as const
+type Dimensions = Pick<Layout, (typeof tyreDrivers)[number]>
 const { tire, tread, rim } = controls
 export const tyreInputs = {
   dimensions: z
@@ -122,13 +121,11 @@ export function describeTyre({ radius, tread, rimRadius }: Dimensions) {
   return read(execute(tyrePlan, { inputs: { dimensions: { radius, tread, rimRadius } } }))
 }
 
-function formTyre(g: Press, d: Dimensions) {
+/** Feed the common pressing pipeline once. The axle sites share its baked layers. */
+export function formTyre(g: Press, d: Dimensions) {
   const shape = describeTyre(d)
   g.spin('rubber', origin, shape.carcass, 96)
   for (const ring of shape.ribs) g.spin('tread', origin, ring, 80)
   for (const p of shape.blocks) g.pad('tread', p.at, p.size, 0, 0, p.turn)
   for (const p of shape.marks) g.pad('rubber', p.at, p.size, 0, 0, p.turn)
 }
-
-/** Alternative rubber-only section. The production wheel also casts the metal rim. */
-export const tyreSection = section('wheel', '타이어', drivers, axleSites, formTyre)

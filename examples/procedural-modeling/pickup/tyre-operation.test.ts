@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { compile, execute } from '../../../packages/engine/src/operation'
+import { EngineFault } from '../../../packages/engine/src/result'
 import { assemble, type Pickup } from './assembly'
+import { Press } from './forming'
 import { defaults, edit, layout, presets, read } from './parameters'
 import { wheels } from './running-gear'
 import { describeTyre, tyrePlan, tyreInputs } from './tyre-operation'
@@ -78,7 +80,21 @@ test('the exported tyre plan reloads without a custom algebra or a render device
   )
   const saved = read(compile(JSON.parse(JSON.stringify(tyrePlan.document)), { inputs: tyreInputs }))
   assert.deepEqual(read(execute(saved, { inputs: { dimensions } })), description)
-  assert.throws(() => describeTyre({ ...dimensions, radius: 370, rimRadius: 22 * 12.7 }))
+})
+
+test('the production wheel enforces the tyre plan input contract before emitting any geometry', () => {
+  // Both dimensions are legal separately, but together leave too little sidewall.
+  const invalid = { ...layout(defaults), radius: 370, rimRadius: 22 * 12.7 }
+  const error = (cause: unknown) => {
+    assert.ok(cause instanceof EngineFault)
+    assert.equal(cause.data.code, 'schema.invalid')
+    assert.deepEqual(cause.path, ['inputs', 'dimensions'])
+    return true
+  }
+  assert.throws(() => describeTyre(invalid), error)
+  const press = new Press()
+  assert.throws(() => wheels.build(press, invalid), error)
+  assert.equal(press.bake('wheel').size, 0)
 })
 
 test('production tyres and rims match the original wheel buffers and placements across 20 cases', (t) => {
