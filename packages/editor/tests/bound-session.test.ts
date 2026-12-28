@@ -1,3 +1,5 @@
+import { panelMounts } from '../src/host/panel-mount'
+import type { Editor } from '../src/model/editor'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ui, type Part, type ViewNode } from 'everlight-engine/ui'
@@ -252,4 +254,52 @@ test('installation failure never becomes applied; unrelated updates do not publi
   assert.equal(host.inspect().code, 'panel.install')
   assert.deepEqual(effects, [])
   host.dispose()
+})
+
+test('a malformed unavailable view cannot delay revocation of a sibling or its held input', () => {
+  const { source, effects } = fixture()
+  const errors: unknown[] = []
+  const mounts = panelMounts({
+    notify() {},
+    report(error: unknown) {
+      errors.push(error)
+    },
+  } as Editor)
+  // This portable declaration assumes the optional list always exists. It is
+  // renderable for the owner, but fails preparation after access is withdrawn.
+  const unguarded = probe(
+    {
+      reads: {
+        version: { op: 'document.revision' },
+        copies: { op: 'play.instances', document: 'version' },
+      },
+    },
+    ui.repeat(
+      'members',
+      { items: ui.input('copies', 'value'), keyBy: ui.item('key') },
+      ui.text('label', ui.item('label')),
+    ),
+  )
+  const first = new PanelSession(unguarded, source, ownerAccess)
+  const second = new PanelSession(focus, source, ownerAccess)
+  mounts.sessions.set('first', first)
+  mounts.sessions.set('second', second)
+  const held = second.begin(node(second, 'go'))!
+  const seen: (ViewNode | null)[] = []
+  const stop = first.subscribe(() => seen.push(second.read()))
+  assert.doesNotThrow(() => mounts.restrict(noAccess))
+  assert.equal(first.read(), null)
+  assert.equal(first.inspect().active, false)
+  assert.deepEqual(seen, [null])
+  assert.equal(node(second, 'item').props.text, 'unavailable')
+  assert.equal(second.release(held), false)
+  assert.equal(errors.length, 1)
+  assert.equal(effects.length, 0)
+  stop()
+  mounts.restrict(ownerAccess)
+  assert.equal(node(first, 'label').props.text, 'copy')
+  assert.ok(second.dispatch(node(second, 'go')))
+  assert.deepEqual(effects, ['a/camera'])
+  first.dispose()
+  second.dispose()
 })

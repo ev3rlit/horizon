@@ -10,13 +10,27 @@ import { noAccess, ownerAccess, type PanelAccess } from './panel-source'
 class Mounts {
   readonly sessions = new Map<string, PanelSession>()
   readonly locks = new Set<string>()
+  private epoch = 0
   access = ownerAccess
   constructor(private editor: Editor) {}
   restrict(next: PanelAccess) {
+    const epoch = ++this.epoch
+    const current = [...this.sessions.values()]
     this.access = noAccess
-    for (const session of this.sessions.values()) session.changeAccess(noAccess)
+    for (const session of current) session.suspend()
     this.access = next
-    for (const session of this.sessions.values()) session.changeAccess(next)
+    const errors: unknown[] = []
+    for (const session of current) {
+      // A listener may close a panel or trigger another policy change.
+      if (this.epoch !== epoch) return
+      try {
+        session.changeAccess(next)
+      } catch (error) {
+        // Keep failed views blank until a later policy can reconnect them.
+        errors.push(error)
+      }
+    }
+    for (const error of errors) this.editor.report(error)
     this.editor.notify()
   }
   canRead(panel: BoundPanel, op: Read['op']) {

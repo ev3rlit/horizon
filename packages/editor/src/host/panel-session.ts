@@ -133,10 +133,13 @@ export class PanelSession {
     )
     this.render()
   }
-  private retire() {
+  // Clear the cached snapshot without calling any view listener. Owners revoke
+  // every sibling first, so callbacks cannot observe another panel's old values.
+  suspend() {
     const previous = this.live
     this.prefix = ''
     this.live = undefined
+    this.view = null
     this.receiptId = undefined
     this.receipts.clear()
     this.observation.clear()
@@ -145,17 +148,23 @@ export class PanelSession {
     this.last = 'idle'
     previous?.revoke()
     previous?.dispose()
-    this.render()
   }
   changeAccess(access: PanelAccess) {
     if (this.closed) return
-    this.retire()
-    this.connect(access)
+    if (this.live) this.suspend()
+    try {
+      this.connect(access)
+    } catch (error) {
+      this.suspend()
+      this.render()
+      throw error
+    }
   }
   dispose() {
     if (this.closed) return
     this.closed = true
-    this.retire()
+    this.suspend()
+    this.render()
     this.listeners.clear()
   }
   sync = () => {
