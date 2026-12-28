@@ -17,7 +17,7 @@
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
-| [Graphics v3 대규모 월드와 원경](#graphics-v3-대규모-월드와-원경) | 원본 FHD·4K에서 대규모 메시의 디테일을 유지할 일곱 기술과 추가 자료 83종의 [02 통합 설계](../features/graphics/v3/architecture.ko.md)를 작성한다. | 2026-12-28 |
+| [Graphics v3 대규모 월드와 원경](#graphics-v3-대규모-월드와-원경) | 원본 FHD·4K에서 대규모 메시를 표현할 일곱 기술과 추가 자료 83종의 [02 설계](../features/graphics/v3/architecture.ko.md)를 기준으로 [03 구현·통합](../features/graphics/v3/delivery.ko.md)을 진행한다. | 2026-12-28 |
 | [Graphics v2 공용 렌더링 실행](#graphics-v2-공용-렌더링-실행) | [03 구현과 실기 자료](../features/graphics/v2/execution-implementation.ko.md)를 병합하고 [화질·계측·갤러리 과제](../features/graphics/v2/execution-implementation.ko.md#handoff)를 남긴다. FHD와 4K 원본 해상도를 유지한다. | 2026-12-28 |
 | [Graphics v2와 Procedural Modeling v4](#선언형-절차적-모델링) | [배치별 공통 계약](../features/graphics/v2/contract.ko.md)에 맞춰 Rally 07을 제작하고 [같은 촬영표](../features/graphics/v2/acceptance.ko.md)로 형상·광학·사진 적합성을 구분해 검증한다. | 2026-12-27 |
 | [인터페이스와 의도](#인터페이스와-의도) | 게임 UI에서 출발해 사람·AI·게임 시스템이 함께 쓰는 인터페이스로 설계 범위를 넓힌다. | 2026-12-26 |
