@@ -192,6 +192,8 @@
 
 **픽업트럭 타이어 전환(2026-12-28).** 사용자는 새 형상 연산을 기존 픽업트럭 타이어에 적용하도록 요청했다. 앱과 에디터에서 같은 [타이어 선언](../../examples/procedural-modeling/pickup/tyre-operation.ts)을 실행한다. 금속 휠과 네 바퀴의 배치, 기존 정점과 면 식별자를 유지했다. [검증 기록](../features/procedural-modeling/geometry-operations.ko.md#재현과-측정)에 교체 전후 결과를 남겼다.
 
+**픽업트럭 전체의 선언형 파일화(2026-12-28).** 사용자는 Graphics v2와 Procedural Modeling v4 작업을 `main`에 병합한 뒤 기존 엔진을 최대한 활용해 트럭 전체를 선언형 파일로 구조화하는 01 Ultra 기술 제안을 요청했다. 병합 기준은 `6493ad43`이다. [Procedural Modeling v5 제안서](../features/procedural-modeling/proposal-v5.ko.md)에 현행 저장 범위와 검증 결과를 기록했다. 모듈 형식과 단일 전달본, 구현·검증 단계는 제안이며 02에서 확정한다.
+
 ## 인터페이스와 의도
 
 **계획과 관측의 경계(2026-12-27).** [P4·P5 통합 구현](../features/interface-intent/integrated-03.ko.md#통합-결정)에서 예측과 원본 적용을 분리했다. 같은 시각과 대기열 길이에도 입력이 달라질 수 있어 실행 직전에 앞선 입력과 승인 범위를 대조한다. 위젯에는 현재 허용한 값만 넘기고 배치에는 권한과 관측값을 저장하지 않는다. 관전 전환이 정산 도중이면 이전 응답을 차단하고 확정한 지출을 보존한 채 회수를 마친다.
