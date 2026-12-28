@@ -1,0 +1,222 @@
+[
+  {
+    "layers": false,
+    "hardware": [
+      {
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "bundle": "index-BOf7Gf8J.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgl2"
+      },
+      {
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "bundle": "index-3aUFDLrN.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgl2"
+      }
+    ],
+    "records": [
+      {
+        "id": 1,
+        "pose": {
+          "x": 0,
+          "z": 0,
+          "height": 1.63,
+          "yaw": 0,
+          "pitch": 0.085
+        },
+        "candidates": [
+          629490,
+          629490
+        ],
+        "triangles": [
+          10657305,
+          10301593
+        ],
+        "sha256": [
+          "14b9cf124b64eb6fbae58ad143c1738878ccad49ec12d1ff43f55ddde9881244",
+          "14b9cf124b64eb6fbae58ad143c1738878ccad49ec12d1ff43f55ddde9881244"
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 3,
+        "pose": {
+          "x": 107,
+          "z": 60,
+          "height": 1.72,
+          "yaw": -1.77,
+          "pitch": 0.009
+        },
+        "candidates": [
+          637787,
+          637787
+        ],
+        "triangles": [
+          18172577,
+          14771089
+        ],
+        "sha256": [
+          "2049154d9423232fd2e63a7b05efe379d814dc5e43460d96fb362255ecd28d75",
+          "2642f3bf3f26a54806420ec48a1c0699e27b5a526347909541a49ad19c1086a6"
+        ],
+        "pixels": 8294400,
+        "changed": 589,
+        "over3": 0,
+        "peak": 2,
+        "mae": 0.000026443544238683126
+      },
+      {
+        "id": 9,
+        "pose": {
+          "x": 23.0311,
+          "z": -0.9971,
+          "height": 2.8414,
+          "yaw": -0.608,
+          "pitch": 0.483
+        },
+        "candidates": [
+          205818,
+          205818
+        ],
+        "triangles": [
+          5411937,
+          4131457
+        ],
+        "sha256": [
+          "80610ce6b2aed0e63edb0c20d52a86f12d037fb4aea5e83ba2d538f5eacf7f34",
+          "bf7199be62a49db5c287e028676b8e81580f1f7e862eef67dc3fa3b66738357b"
+        ],
+        "pixels": 8294400,
+        "changed": 45,
+        "over3": 0,
+        "peak": 1,
+        "mae": 0.000002290702160493827
+      }
+    ]
+  },
+  {
+    "layers": true,
+    "hardware": [
+      {
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "bundle": "index-BOf7Gf8J.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgl2"
+      },
+      {
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "bundle": "index-3aUFDLrN.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgl2"
+      }
+    ],
+    "records": [
+      {
+        "id": 1,
+        "pose": {
+          "x": 0,
+          "z": 0,
+          "height": 1.63,
+          "yaw": 0,
+          "pitch": 0.085
+        },
+        "candidates": [
+          629490,
+          629490
+        ],
+        "triangles": [
+          10657305,
+          10301593
+        ],
+        "sha256": [
+          "8a3900ed32c41a454c42fe9c2ba5cee429e5ff1cc72b9b13d67bccee9beab500",
+          "8a3900ed32c41a454c42fe9c2ba5cee429e5ff1cc72b9b13d67bccee9beab500"
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 3,
+        "pose": {
+          "x": 107,
+          "z": 60,
+          "height": 1.72,
+          "yaw": -1.77,
+          "pitch": 0.009
+        },
+        "candidates": [
+          637787,
+          637787
+        ],
+        "triangles": [
+          18172577,
+          14771089
+        ],
+        "sha256": [
+          "024f29883742ec193f89f56aa4f74e9428b1b4378a165a08f0862da04b112e9c",
+          "024f29883742ec193f89f56aa4f74e9428b1b4378a165a08f0862da04b112e9c"
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 9,
+        "pose": {
+          "x": 23.0311,
+          "z": -0.9971,
+          "height": 2.8414,
+          "yaw": -0.608,
+          "pitch": 0.483
+        },
+        "candidates": [
+          205818,
+          205818
+        ],
+        "triangles": [
+          5411937,
+          4131457
+        ],
+        "sha256": [
+          "2503f3c73c5938fd5fa9eee0f4b91e1629c7e1e66f8de60ac21eee9d678c99a0",
+          "2503f3c73c5938fd5fa9eee0f4b91e1629c7e1e66f8de60ac21eee9d678c99a0"
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      }
+    ]
+  }
+]

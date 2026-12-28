@@ -4,7 +4,9 @@ import { chromium } from 'playwright'
 import { mkdirSync, existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 const [api = 'webgpu', ids = '', height = '360'] = process.argv.slice(2)
-const wanted = ids ? ids.split(',').map(Number) : Array.from({ length: 20 }, (_, i) => i + 1)
+const wanted = ids
+  ? ids.split(',').map(Number)
+  : Array.from({ length: 21 }, (_, i) => i + 1).filter((id) => id !== 9)
 const out = process.env.DEMO_OUT || 'artifacts/demo-qa/' + api
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({
@@ -34,14 +36,25 @@ try {
           '&h=' +
           height,
       )
-      const stage = page.locator('#screen')
+      const stage = page.locator(id === 21 ? '#field' : '#screen')
       async function snapshot(suffix = '') {
         await stage.scrollIntoViewIfNeeded()
         const clip = await stage.boundingBox()
         if (!clip) throw Error('No stage')
         await page.screenshot({ clip, path: join(out, code + suffix + '.jpg'), quality: 91 })
       }
-      if (id === 13) {
+      if (id === 21) {
+        await page.waitForFunction(
+          () => document.body.dataset.demo === 'D21' && Number(document.body.dataset.frames) > 10,
+        )
+        report.start = await stage.getAttribute('height')
+        if (Number(report.start) !== (Number(height) === 2160 ? 2160 : 1080))
+          throw Error('Native height mismatch')
+        await snapshot()
+        await page.keyboard.press('3')
+        await page.waitForFunction(() => document.body.dataset.view === '3')
+        await snapshot('-forest')
+      } else if (id === 13) {
         const sub = page.frameLocator('iframe')
         await sub.locator('canvas[data-mode="walk"][data-api="' + api + '"]').waitFor()
         report.start = await sub.locator('canvas').getAttribute('data-position')
@@ -101,7 +114,6 @@ try {
           6: [0, 0, 1, 7, 2],
           7: [1, 2, 0],
           8: [2, 4, 3],
-          9: [1, 2],
           10: [0, 3],
           11: [2, 1],
           12: [0, 1],

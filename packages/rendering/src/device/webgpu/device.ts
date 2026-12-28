@@ -1,4 +1,5 @@
 import type { TimingObservation } from '../types'
+import { timingCapacity } from '../observe'
 import type { Capabilities, Sampler } from '../../ir/types'
 import type { LinkedProgram } from '../../shader/types'
 import type {
@@ -67,6 +68,9 @@ export type WebGPUDeviceOptions = Readonly<{
   /** Reports the union of all nonempty pass intervals for each submission,
    * including late reports that no longer appear in `Device.timing()`. */
   onTiming?: (observation: TimingObservation) => void
+  /** Maximum pending GPU timing submissions (1–64, default 4).
+   * Bounds diagnostic storage only. Rendering never waits for a query slot. */
+  timingCapacity?: number
 }>
 
 /** Counters for tests and tools that watch for leaks and needless work. */
@@ -142,6 +146,7 @@ const compatible: Readonly<Record<TextureDescription['shape'], GPUTextureViewDim
 /** Opens a graphics device on WebGPU. Rejects with a `DeviceFault` when the browser or the
  * machine has none. */
 export async function createWebGPUDevice(options: WebGPUDeviceOptions = {}): Promise<WebGPUDevice> {
+  const timingBuffers = timingCapacity(options.timingCapacity)
   const { canvas, powerPreference = 'high-performance', features = 'all', debug = false } = options
   const none = (message: string) =>
     new DeviceFault(
@@ -180,7 +185,7 @@ export async function createWebGPUDevice(options: WebGPUDeviceOptions = {}): Pro
     const surface = canvas ? await createSurface(gpu, canvas) : undefined
     // A default device may still carry features; only what was asked for is reported.
     const capabilities = describeCapabilities(new Set<string>(requested), gpu.limits)
-    return operate(gpu, capabilities, surface, debug, options.onTiming)
+    return operate(gpu, capabilities, surface, debug, options.onTiming, timingBuffers)
   } catch (error) {
     gpu.destroy()
     throw error
@@ -207,12 +212,13 @@ function operate(
   surface: Surface | undefined,
   debug: boolean,
   onTiming: WebGPUDeviceOptions['onTiming'],
+  buffers: number,
 ): WebGPUDevice {
   const owner = {}
   const uniforms = createUniformRing(gpu)
   const drawIndices = createDrawIndices(gpu)
   const readbacks = createReadbackPool(gpu)
-  const timer = createTimer(gpu, capabilities.supports.includes('timestamps'), { onTiming })
+  const timer = createTimer(gpu, capabilities.supports.includes('timestamps'), { buffers, onTiming })
   const groups = new Map<string, Group>()
   const layouts = new Map<string, Layout>()
   const samplers = new Map<string, Readonly<{ id: number; gpu: GPUSampler }>>()

@@ -1,5 +1,5 @@
 import type { FrameTiming, TimingObservation } from '../types'
-import { observeTiming } from '../observe'
+import { observeTiming, timingCapacity } from '../observe'
 import { measuredFrame, unmeasuredFrame } from '../shared/timing'
 import type { GL, TimerQuery } from './context'
 
@@ -12,8 +12,6 @@ type Sample = Readonly<{
   whole: boolean
 }>
 
-/** More frames than this in flight mean that the GPU is behind or never answers. */
-const inFlight = 4
 /** Frames that must agree on whether passes overlap before the question is settled. */
 const agreement = 3
 
@@ -75,6 +73,7 @@ export class Timer {
     private readonly gl: GL,
     private readonly query: TimerQuery | null,
     private readonly onTiming?: (observation: TimingObservation) => void,
+    private readonly inFlight = timingCapacity(),
   ) {
     this.notify = observeTiming(onTiming)
   }
@@ -84,7 +83,7 @@ export class Timer {
     if (this.grouped) return
     this.collect()
     this.cancel()
-    if (this.query && this.pending.length >= inFlight) {
+    if (this.query && this.pending.length >= this.inFlight) {
       if (this.onTiming) this.skipped = { frame, started: false }
       return
     }

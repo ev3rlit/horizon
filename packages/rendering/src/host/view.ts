@@ -37,7 +37,14 @@ import {
   type SharedStates,
 } from './shared'
 import { storageBytes, type Storage, type StoragePool } from './storage'
-import type { FrameInput, HostModule, RenderView, ViewOptions, ViewReport } from './types'
+import type {
+  DisplayIdentity,
+  FrameInput,
+  HostModule,
+  RenderView,
+  ViewOptions,
+  ViewReport,
+} from './types'
 import type { Uploads } from './uploads'
 import { captureShadow, type ShadowSnapshot } from './shadow-snapshot'
 import type { Candidate, Retention, Ticket } from './deformation-retention'
@@ -76,7 +83,7 @@ export type ViewHost = Readonly<{
 }>
 export type View = RenderView &
   Readonly<{
-    stage(input: FrameInput): StagedView
+    stage(input: FrameInput, display?: DisplayIdentity): StagedView
     /** Compiles the first plan. */
     build(): Promise<void>
     /** Compiles everything again for a new device. When that fails, `render` says why. */
@@ -310,7 +317,7 @@ function checkMaterials(ready: ReadyPlan, world: RenderWorld) {
 
 /** Creates a view that has no plan yet. `build` compiles the first one. */
 export function createView(options: ViewOptions, host: ViewHost): View {
-  const { id } = options
+  const { id, onReadback } = options
   const identity = {}
   const base = ++views * frameSpan
   let settings: Settings = {
@@ -390,7 +397,11 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         )
     }
     checkSizes(wanted.size, wanted.scale, limit)
-    if (host.execution?.resolution === 'native' && wanted.scale[0] !== wanted.scale[1])
+    if (
+      (host.execution?.resolution === 'native' ||
+        wanted.document.features.some((f) => f.id === 'far.frame')) &&
+      wanted.scale[0] !== wanted.scale[1]
+    )
       throw fault('nativeSize', ['scale'], 'Native rendering requires a 1:1 scale.')
     checkPlace(wanted, limit)
   }
@@ -411,7 +422,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     const make = (wanted: Document) =>
       preparePlan(wanted, core.device, core.pipelines, host.modules, progress, host.execution)
     if (show === null) return make(document)
-    const plan = compilePlan(document, core.device.capabilities)
+    const plan = compilePlan(document, core.device.capabilities, host.execution)
     const view = findDebugView(plan.views, show)
     // The planner offers only views of textures.
     const resource = factsOf(plan).declared.get(view.resource) as Texture
@@ -447,6 +458,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     now: Pick<
       ContextSource,
       | 'world'
+      | 'display'
       | 'probe'
       | 'states'
       | 'time'
@@ -636,6 +648,13 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       if (stuck !== null) throw stuck
       return
     }
+    // Reject missing identity before entering the recovery block that drops live storage.
+    if (instance.ready.plan.far)
+      throw fault(
+        'farReceipt',
+        ['display', id],
+        'A far view requires a prepared display group and session.',
+      )
     try {
       const prepared = prepareFrame(instance, input)
       const ticket = core.retention?.reserve([prepared.candidate])
@@ -665,7 +684,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     }
   }
 
-  function prepareFrame(at: Instance, input: FrameInput, capture = false) {
+  function prepareFrame(at: Instance, input: FrameInput, capture = false, display?: DisplayIdentity) {
     const began = performance.now()
     const { core, ready, facts, keys } = at
     const { device, pool, uploads } = core
@@ -699,6 +718,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     let notifications: (() => void)[] = []
     const shadow: ShadowFrame | undefined = world.deformations || frozen ? {} : undefined
     const context = contextFor(ready, settings, core, {
+      display,
       shadow,
       capture,
       afterSubmit: (notify) => notifications.push(notify),
@@ -710,6 +730,18 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       storage: storageOf,
       measure,
     })
+    const far = plan.far ? host.modules.far : undefined
+    const validate = () => {
+      if (!plan.far) return
+      if (!display || !far?.far)
+        throw fault(
+          'farReceipt',
+          ['display', id],
+          'A far view requires a prepared display group and session.',
+        )
+      far.far.validate(context.of(far), core.generation, !!input.cut)
+    }
+    validate()
     const values = context.inputs(ready.inputs)
     const snapshot =
       shadow?.cycle && frozen?.cycle === shadow.cycle
@@ -824,6 +856,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         },
         submit(selection, budget, onSubmitted, ticket) {
           if (!current()) throw fault('frameIdentity', ['views', id], 'The staged view changed.')
+          // Recheck an unsubmitted retry after a possible lease cancellation.
+          validate()
           // A confirmed rejection preserves encoded-only writes, unless a resize
           // replaced their old handles or a host operation wrote immediately.
           const before = new Map(at.rooms.map((room) => [room.key, pool.get(room.key)?.handles]))
@@ -898,7 +932,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const lost = lostSince()
       let scheduled = schedule(lost)
       if (shared && scheduled.decisions.every((d) => d.parts === 0)) return scheduled.decisions
-      const limits = plan.work?.policy.limits
+      const limits = far?.far?.limits(plan.work?.policy.limits) ?? plan.work?.policy.limits
       if (limits)
         pool.admit(
           at.rooms.flatMap((room) => {
@@ -985,8 +1019,23 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           deliver(to, pixels) {
             pixels.then(
               (found) => {
-                if (accepted && at === instance && !disposed && (readbacks.get(to)?.frame ?? -1) < now)
+                if (!accepted || at !== instance || disposed) return
+                if ((readbacks.get(to)?.frame ?? -1) < now)
                   readbacks.set(to, { frame: now, pixels: found })
+                if (onReadback) {
+                  try {
+                    onReadback({
+                      view: id,
+                      frame: now,
+                      submission: number,
+                      to,
+                      pixels: { ...found, data: found.data.slice() },
+                    })
+                  } catch (error) {
+                    // Completion observers cannot invalidate a successful GPU submission.
+                    frameWarnings.push(String(error))
+                  }
+                }
               },
               (error: unknown) => {
                 const code = codeOf(error)
@@ -1226,7 +1275,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     },
     update,
     render,
-    stage(input) {
+    stage(input, display) {
       const at = current()
       if (host.ready() !== at.core) throw fault('deviceLost', ['views', id], 'The device is not ready.')
       if (failure !== null) {
@@ -1234,7 +1283,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         failure = null
         throw error
       }
-      return prepareFrame(at, input, true).stage()
+      return prepareFrame(at, input, true, display).stage()
     },
     capture,
     async show(wanted) {
@@ -1263,7 +1312,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const { core, ready, roomOf, facts } = current()
       const scheduled = last?.scheduled.state.plan === ready.plan ? last.scheduled : null
       if (host.ready() === core) host.collectTimings()
-      return report({
+      const summary = report({
         id,
         world: entry.world.id,
         renderSize: renderSizeOf(settings),
@@ -1298,6 +1347,11 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         roomOf,
         storage: (item) => core.pool.get(roomOf.get(item) ?? ''),
       })
+      const far =
+        ready.plan.far &&
+        summary.submission !== undefined &&
+        host.modules.far?.far?.report(id, summary.submission)
+      return far ? { ...summary, far } : summary
     },
     dispose() {
       if (disposed) return

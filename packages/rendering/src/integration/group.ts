@@ -3,6 +3,7 @@ import { EngineFault } from '../engine'
 import type { FrameInput, RenderView } from '../host/types'
 import type { StagedView, View, SubmissionReceipt } from '../host/view'
 export type { SubmissionReceipt } from '../host/view'
+import { stagedBy, acceptedByGroup } from '../far/session/binding'
 import { same } from '../ir/data'
 import { fault } from '../ir/fault'
 
@@ -10,6 +11,8 @@ import { fault } from '../ir/fault'
 export type DisplayGroupRequest = FrameInput &
   Readonly<{
     seq: number
+    /** Pins one already prepared set of view inputs. Requires a receipt observer. */
+    lease?: number
     views: readonly RenderView[]
     /** Additional camera cuts by view ID, independent of the group's global cut. */
     cuts?: Readonly<Record<string, boolean>>
@@ -32,7 +35,15 @@ const mismatch = () =>
     ['seq'],
     'A display frame requires a unique, increasing sequence number and immutable participants.',
   )
-function prepare(request: DisplayGroupRequest) {
+export type GroupHooks = Readonly<{
+  /** Called once per accepted submission, even when a later view is rejected. */
+  onAccepted(lease: number, receipt: SubmissionReceipt): void
+}>
+
+function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
+  const { lease } = request
+  if (lease !== undefined && (!Number.isSafeInteger(lease) || lease < 0 || !hooks?.onAccepted))
+    throw mismatch()
   const { seq, time, delta, cut, cycleBudget } = request
   const views = [...request.views]
   const cuts = { ...request.cuts }
@@ -50,9 +61,16 @@ function prepare(request: DisplayGroupRequest) {
     throw mismatch()
   if (cycleBudget !== undefined && (!Number.isSafeInteger(cycleBudget) || cycleBudget < 0))
     throw fault('cycleBudget', ['cycleBudget'], 'The shared budget must be a nonnegative integer.')
-  const staged = views.map((view) =>
-    (view as View).stage(cuts[view.id] === true ? { time, delta: 0, cut: true } : { time, delta, cut }),
-  )
+  const ids = views.map((v) => v.id)
+  const staged = views.map((view) => {
+    const display =
+      lease === undefined ? undefined : Object.freeze({ sequence: seq, view: view.id, lease })
+    if (display) stagedBy.set(display, { hooks: hooks!, views: ids })
+    return (view as View).stage(
+      cuts[view.id] === true ? { time, delta: 0, cut: true } : { time, delta, cut },
+      display,
+    )
+  })
   const participants = staged.filter((v) => v.shared.size)
   const producer = participants[0]
   const shared = new Set(producer?.shared.keys())
@@ -86,6 +104,11 @@ function prepare(request: DisplayGroupRequest) {
   const submissions: SubmissionReceipt[] = []
   const record = (receipt: SubmissionReceipt) => {
     submissions.push(receipt)
+    // The view isolates observer errors. Never lose evidence of a successful submission.
+    if (lease !== undefined) {
+      acceptedByGroup.set(receipt, hooks!)
+      hooks!.onAccepted(lease, receipt)
+    }
   }
   let sharedDone = false
   let pinned: (() => boolean) | undefined
@@ -96,6 +119,7 @@ function prepare(request: DisplayGroupRequest) {
     seq,
     matches(r: DisplayGroupRequest) {
       return (
+        r.lease === lease &&
         r.time === time &&
         r.delta === delta &&
         r.cut === cut &&
@@ -173,7 +197,7 @@ function prepare(request: DisplayGroupRequest) {
 
 /** Collects all demand before submitting one shared graph, followed by independent views.
  * Retry only a frame explicitly rejected before submission. The views remain caller-owned. */
-export function createDisplayGroup() {
+export function createDisplayGroup(hooks?: GroupHooks) {
   let current: ReturnType<typeof prepare> | undefined
   let busy = false
   let disposed = false
@@ -192,7 +216,7 @@ export function createDisplayGroup() {
       try {
         if (current?.seq === request.seq) {
           if (!current.matches(request)) throw mismatch()
-        } else current = prepare(request)
+        } else current = prepare(request, hooks)
         return current.run()
       } finally {
         busy = false

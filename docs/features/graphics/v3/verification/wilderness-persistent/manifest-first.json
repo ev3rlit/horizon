@@ -1,0 +1,86 @@
+{
+  "edition": "first",
+  "bundle": "index-BOf7Gf8J.js",
+  "fingerprint": "f6fd5b88f0f0c33275346a82210591092cdd12e0dd62f75a375f87de3f4f9113",
+  "schedule": [
+    {
+      "api": "webgpu",
+      "height": 1080,
+      "trial": 1,
+      "segments": "ABCD"
+    },
+    {
+      "api": "webgpu",
+      "height": 2160,
+      "trial": 1,
+      "segments": "ABCD"
+    },
+    {
+      "api": "webgl2",
+      "height": 1080,
+      "trial": 1,
+      "segments": "ABCD"
+    },
+    {
+      "api": "webgl2",
+      "height": 2160,
+      "trial": 1,
+      "segments": "ABCD"
+    },
+    {
+      "api": "webgpu",
+      "height": 1080,
+      "trial": 2,
+      "segments": "BCDA"
+    },
+    {
+      "api": "webgpu",
+      "height": 2160,
+      "trial": 2,
+      "segments": "BCDA"
+    },
+    {
+      "api": "webgl2",
+      "height": 1080,
+      "trial": 2,
+      "segments": "BCDA"
+    },
+    {
+      "api": "webgl2",
+      "height": 2160,
+      "trial": 2,
+      "segments": "BCDA"
+    },
+    {
+      "api": "webgpu",
+      "height": 1080,
+      "trial": 3,
+      "segments": "CDAB"
+    },
+    {
+      "api": "webgpu",
+      "height": 2160,
+      "trial": 3,
+      "segments": "CDAB"
+    },
+    {
+      "api": "webgl2",
+      "height": 1080,
+      "trial": 3,
+      "segments": "CDAB"
+    },
+    {
+      "api": "webgl2",
+      "height": 2160,
+      "trial": 3,
+      "segments": "CDAB"
+    }
+  ],
+  "warmup": 120,
+  "count": 600,
+  "seed": 15807,
+  "wind": 1,
+  "view": "range",
+  "clock": "requestAnimationFrame ms",
+  "timers": 16
+}

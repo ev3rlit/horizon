@@ -56,13 +56,6 @@ const recipes: Record<number, Record<string, Kind>> = {
     concrete: 'concrete_floor',
   },
   7: { road: 'concrete_floor' },
-  9: {
-    stone: 'rock_face',
-    granite: 'rock_face',
-    sage: 'rock_ground_02',
-    lichen: 'mossy_rock',
-    cedar: 'wooden_planks',
-  },
   10: { stone: 'rock_face', granite: 'rock_face', plank: 'wooden_planks', cedar: 'wooden_planks' },
   19: { ...terrain, ground: 'rock_ground_02' },
   20: { ...terrain, soil: 'rock_ground_02' },

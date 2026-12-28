@@ -142,12 +142,16 @@ export function validateFramePlan(plan: Plan): void {
 }
 
 /** Parse and validate all declarations, then check the device plan for one complete deferred frame. */
-export function checkFrame(document: Document, capabilities: Capabilities): Result<Plan> {
+export function checkFrame(
+  document: Document,
+  capabilities: Capabilities,
+  execution?: import('../../ir/types').ExecutionPolicy,
+): Result<Plan> {
   return attempt(
     () => {
       const parsed = parseDocument(document)
       validateSourceContracts(parsed)
-      const plan = compilePlanResult(parsed, capabilities)
+      const plan = compilePlanResult(parsed, capabilities, execution)
       if (!plan.ok) throw new EngineFault(plan.error)
       validateFramePlan(plan.value)
       return plan.value

@@ -1,0 +1,69 @@
+{
+  "hardware": {
+    "renderer": {
+      "vendor": "apple",
+      "architecture": "metal-3",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": false
+    },
+    "bundle": "index-26WwJPgJ.js",
+    "size": [
+      1920,
+      1080
+    ],
+    "trees": 101023,
+    "reach": 2,
+    "api": "webgpu"
+  },
+  "info": {
+    "file": "flight.mp4",
+    "mimeType": "video/mp4;codecs=avc1.64002a",
+    "bytes": 102307638,
+    "wall": 15.099900000005961,
+    "submitted": 901
+  },
+  "duration": 15.0129,
+  "views": [
+    {
+      "t": 0.4,
+      "changed": 0,
+      "lit": 2073600
+    },
+    {
+      "t": 2,
+      "changed": 1690318,
+      "lit": 2073598
+    },
+    {
+      "t": 3.5,
+      "changed": 1813599,
+      "lit": 2072910
+    },
+    {
+      "t": 5,
+      "changed": 1582652,
+      "lit": 2072709
+    },
+    {
+      "t": 7,
+      "changed": 1927180,
+      "lit": 2072693
+    },
+    {
+      "t": 8.5,
+      "changed": 1823211,
+      "lit": 2073212
+    },
+    {
+      "t": 10,
+      "changed": 1557787,
+      "lit": 2072962
+    },
+    {
+      "t": 14.6,
+      "changed": 1870247,
+      "lit": 2073595
+    }
+  ]
+}

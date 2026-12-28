@@ -1,5 +1,9 @@
 # 실시간 데모에 사용한 외부 자료
 
+## D21 · VAST WILDERNESS
+
+[사용한 표면 사진과 출처](../meadow/NOTICE.txt)에 수피, 지표, 낙엽과 항공 시점용 원본의 주소와 해시를 기록했다. [수목의 모양과 가지 배치](../meadow/bake-woodland.mjs)는 시드로 재생성한다. 사용자가 제시한 기준 사진은 구도와 색을 대조할 때만 보았다.
+
 ## 표면과 형상
 
 [Poly Haven 이용 조건](https://polyhaven.com/license)에 따라 CC0로 배포된 원본 자산을 워크트리에 포함했다. 플레이 중 외부 사이트에 연결하지 않는다. [파일별 배포 주소와 SHA-256](sources.json)으로 원본 버전을 확인할 수 있다. 1K는 한 변이 1,024픽셀인 소스 맵 크기다. 표시 해상도는 갤러리에서 따로 바꾼다.
@@ -7,12 +11,12 @@
 | 원본 | 사용 위치 | 관찰할 부분 |
 | --- | --- | --- |
 | [Rock Face](https://polyhaven.com/a/rock_face) | D01 주상절리, D04 산, D05 현무암, D19·D20 암석 | 층리, 균열 방향과 수직면의 거칠기 |
-| [Rock Ground 02](https://polyhaven.com/a/rock_ground_02) | D01 계단 아래, D04 풀밭, D09 초지, D20 배후 지면 | 잔돌과 흙의 명암 변화 |
-| [Mossy Rock](https://polyhaven.com/a/mossy_rock) | D01, D05, D09, D19·D20 | 이끼와 암석의 불균일한 색 |
+| [Rock Ground 02](https://polyhaven.com/a/rock_ground_02) | D01 계단 아래, D04 풀밭, D20 배후 지면 | 잔돌과 흙의 명암 변화 |
+| [Mossy Rock](https://polyhaven.com/a/mossy_rock) | D01, D05, D19·D20 | 이끼와 암석의 불균일한 색 |
 | [Sand 02](https://polyhaven.com/a/sand_02) | D19 | 물가로 진입할 때 젖은 모래의 거칠기 변화 |
 | [White Plaster 02](https://polyhaven.com/a/white_plaster_02) | D04~D06, D19·D20 건축 | 표면의 미세한 기복과 빛의 방향 |
 | [Concrete Floor](https://polyhaven.com/a/concrete_floor) | D05 기단, D06 석재, D07 바닥 | 기단과 계단의 재질 차이 |
-| [Wooden Planks](https://polyhaven.com/a/wooden_planks) | D01, D04~D06, D09·D10, D19·D20 | 버팀목, 루버와 부두의 결 |
+| [Wooden Planks](https://polyhaven.com/a/wooden_planks) | D01, D04~D06, D10, D19·D20 | 버팀목, 루버와 부두의 결 |
 | [Rusty Metal](https://polyhaven.com/a/rusty_metal) | D04, D19·D20 | 지붕과 강판의 마모 |
 | [Rock Face 02](https://polyhaven.com/a/rock_face_02), [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | D01 | [엔진의 glTF 로더](../../../packages/rendering/src/scene/gltf.ts)가 읽은 바위와 암벽이다. 원본 glTF는 [페이지 빌드](outcrop/build.ts)에 사용한다. 실행 중에는 [페이지 디렉터리](outcrop/pages/manifest.json)와 필요한 메시 파일, 원본 텍스처를 읽는다. |
 

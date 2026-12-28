@@ -1,3 +1,4 @@
+import { farComparison } from './far'
 import { catalogue, code, demos, passage } from './gallery'
 import {
   api,
@@ -43,6 +44,11 @@ function openScene(url?: string, replace = false) {
   const { signal } = current
   const query = new URLSearchParams(location.search)
   const id = Number(query.get('d')?.replace(/^D/i, '') || 8)
+  if (id === 9 || id === 21) {
+    query.delete('d')
+    location.replace('../meadow/?' + query.toString())
+    return
+  }
   const item = catalogue.find((d) => d.id === id) ?? catalogue.find((d) => d.id === 8)!
   const sunset = item.id === 8 && (!query.has('d') || query.get('shot') === 'sunset')
   const scans = query.get('detail') !== 'off'
@@ -51,6 +57,9 @@ function openScene(url?: string, replace = false) {
   size.value = ['360', '540', '720', '1080', '2160'].includes(query.get('h') ?? '')
     ? query.get('h') + 'p'
     : '1080p'
+  const compare = farComparison(item.id, query)
+  for (const option of size.options) option.disabled = compare && parseInt(option.value) < 1080
+  if (compare && parseInt(size.value) < 1080) size.value = '1080p'
   const link = (target: number, detail = true) =>
     '?d=' +
     code(target) +
@@ -60,6 +69,7 @@ function openScene(url?: string, replace = false) {
     parseInt(size.value) +
     (target === 8 && sunset ? '&shot=sunset' : '') +
     (detail ? '' : '&detail=off') +
+    (query.get('far') === '1' ? '&far=1' : '') +
     (query.has('vg') ? '&vg=' + encodeURIComponent(query.get('vg')!) : '') +
     (profiler.active ? '&profile=1' : '')
   const go = (n: number) => openScene(link(n))

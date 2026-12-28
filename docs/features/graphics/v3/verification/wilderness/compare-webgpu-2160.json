@@ -1,0 +1,452 @@
+[
+  {
+    "layers": false,
+    "hardware": [
+      {
+        "renderer": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "bundle": "index-D9FJvOkh.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgpu"
+      },
+      {
+        "renderer": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "bundle": "index-26WwJPgJ.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgpu"
+      }
+    ],
+    "records": [
+      {
+        "id": 1,
+        "pose": {
+          "x": 0,
+          "z": 0,
+          "height": 1.63,
+          "yaw": 0,
+          "pitch": 0.085
+        },
+        "candidates": [
+          629157,
+          629157
+        ],
+        "triangles": [
+          9262304,
+          9262304
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 2,
+        "pose": {
+          "x": -3.2,
+          "z": 4,
+          "height": 0.65,
+          "yaw": 0.13,
+          "pitch": 0.037
+        },
+        "candidates": [
+          643671,
+          643671
+        ],
+        "triangles": [
+          9771296,
+          9771296
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 3,
+        "pose": {
+          "x": 107,
+          "z": 60,
+          "height": 1.72,
+          "yaw": -1.77,
+          "pitch": 0.009
+        },
+        "candidates": [
+          637539,
+          637539
+        ],
+        "triangles": [
+          11917984,
+          11917984
+        ],
+        "pixels": 8294400,
+        "changed": 1639,
+        "over3": 2,
+        "peak": 11,
+        "mae": 0.00008491673096707819
+      },
+      {
+        "id": 4,
+        "pose": {
+          "x": -162,
+          "z": -208,
+          "height": 2.15,
+          "yaw": 0.49,
+          "pitch": -0.2
+        },
+        "candidates": [
+          642172,
+          642172
+        ],
+        "triangles": [
+          9376608,
+          9376608
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 5,
+        "pose": {
+          "x": 40,
+          "z": -274,
+          "height": 172,
+          "yaw": -0.25,
+          "pitch": -0.53
+        },
+        "candidates": [
+          158195,
+          158195
+        ],
+        "triangles": [
+          661504,
+          661504
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 6,
+        "pose": {
+          "x": -60.67049858563136,
+          "z": -25.665964471393224,
+          "height": 15.524828181256987,
+          "yaw": 0.3702626240083195,
+          "pitch": -0.30718501734103865
+        },
+        "candidates": [
+          220213,
+          220213
+        ],
+        "triangles": [
+          1378944,
+          1378944
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 7,
+        "pose": {
+          "x": -9,
+          "z": 119,
+          "height": 1.04,
+          "yaw": 0.41,
+          "pitch": -0.237
+        },
+        "candidates": [
+          640093,
+          640093
+        ],
+        "triangles": [
+          10006272,
+          10006272
+        ],
+        "pixels": 8294400,
+        "changed": 38,
+        "over3": 0,
+        "peak": 1,
+        "mae": 0.0000017280735596707818
+      },
+      {
+        "id": 8,
+        "pose": {
+          "x": 15,
+          "z": 8,
+          "height": 1.59,
+          "yaw": 0.67,
+          "pitch": 0.035
+        },
+        "candidates": [
+          638153,
+          638153
+        ],
+        "triangles": [
+          9930272,
+          9930272
+        ],
+        "pixels": 8294400,
+        "changed": 1329,
+        "over3": 9,
+        "peak": 120,
+        "mae": 0.00007125289351851852
+      }
+    ]
+  },
+  {
+    "layers": true,
+    "hardware": [
+      {
+        "renderer": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "bundle": "index-D9FJvOkh.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgpu"
+      },
+      {
+        "renderer": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "bundle": "index-26WwJPgJ.js",
+        "size": [
+          3840,
+          2160
+        ],
+        "trees": 101023,
+        "reach": 2,
+        "api": "webgpu"
+      }
+    ],
+    "records": [
+      {
+        "id": 1,
+        "pose": {
+          "x": 0,
+          "z": 0,
+          "height": 1.63,
+          "yaw": 0,
+          "pitch": 0.085
+        },
+        "candidates": [
+          629157,
+          629157
+        ],
+        "triangles": [
+          9262304,
+          9262304
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 2,
+        "pose": {
+          "x": -3.2,
+          "z": 4,
+          "height": 0.65,
+          "yaw": 0.13,
+          "pitch": 0.037
+        },
+        "candidates": [
+          643671,
+          643671
+        ],
+        "triangles": [
+          9771296,
+          9771296
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 3,
+        "pose": {
+          "x": 107,
+          "z": 60,
+          "height": 1.72,
+          "yaw": -1.77,
+          "pitch": 0.009
+        },
+        "candidates": [
+          637539,
+          637539
+        ],
+        "triangles": [
+          11917984,
+          11917984
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 4,
+        "pose": {
+          "x": -162,
+          "z": -208,
+          "height": 2.15,
+          "yaw": 0.49,
+          "pitch": -0.2
+        },
+        "candidates": [
+          642172,
+          642172
+        ],
+        "triangles": [
+          9376608,
+          9376608
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 5,
+        "pose": {
+          "x": 40,
+          "z": -274,
+          "height": 172,
+          "yaw": -0.25,
+          "pitch": -0.53
+        },
+        "candidates": [
+          158195,
+          158195
+        ],
+        "triangles": [
+          661504,
+          661504
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 6,
+        "pose": {
+          "x": -60.67049858563136,
+          "z": -25.665964471393224,
+          "height": 15.524828181256987,
+          "yaw": 0.3702626240083195,
+          "pitch": -0.30718501734103865
+        },
+        "candidates": [
+          220213,
+          220213
+        ],
+        "triangles": [
+          1378944,
+          1378944
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 7,
+        "pose": {
+          "x": -9,
+          "z": 119,
+          "height": 1.04,
+          "yaw": 0.41,
+          "pitch": -0.237
+        },
+        "candidates": [
+          640093,
+          640093
+        ],
+        "triangles": [
+          10006272,
+          10006272
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      },
+      {
+        "id": 8,
+        "pose": {
+          "x": 15,
+          "z": 8,
+          "height": 1.59,
+          "yaw": 0.67,
+          "pitch": 0.035
+        },
+        "candidates": [
+          638153,
+          638153
+        ],
+        "triangles": [
+          9930272,
+          9930272
+        ],
+        "pixels": 8294400,
+        "changed": 0,
+        "over3": 0,
+        "peak": 0,
+        "mae": 0
+      }
+    ]
+  }
+]

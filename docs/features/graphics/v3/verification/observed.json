@@ -1,0 +1,600 @@
+{
+  "far": [
+    {
+      "height": 1080,
+      "minimum": 1,
+      "pictures": 0,
+      "alive": 1,
+      "vanished": 1,
+      "frustum": 1,
+      "seen": 0,
+      "cards": 0,
+      "triangles": 0,
+      "first": 15
+    },
+    {
+      "height": 1080,
+      "minimum": 1,
+      "pictures": 24,
+      "alive": 1,
+      "vanished": 1,
+      "frustum": 1,
+      "seen": 0,
+      "cards": 0,
+      "triangles": 0,
+      "first": 15
+    },
+    {
+      "height": 1080,
+      "minimum": 0,
+      "pictures": 24,
+      "alive": 1,
+      "vanished": 0,
+      "frustum": 1,
+      "seen": 1,
+      "cards": 1,
+      "triangles": 0,
+      "first": 14
+    },
+    {
+      "height": 2160,
+      "minimum": 1,
+      "pictures": 0,
+      "alive": 1,
+      "vanished": 0,
+      "frustum": 1,
+      "seen": 1,
+      "cards": 0,
+      "triangles": 120,
+      "first": 1
+    },
+    {
+      "height": 2160,
+      "minimum": 1,
+      "pictures": 24,
+      "alive": 1,
+      "vanished": 0,
+      "frustum": 1,
+      "seen": 1,
+      "cards": 1,
+      "triangles": 0,
+      "first": 14
+    },
+    {
+      "height": 2160,
+      "minimum": 0,
+      "pictures": 24,
+      "alive": 1,
+      "vanished": 0,
+      "frustum": 1,
+      "seen": 1,
+      "cards": 1,
+      "triangles": 0,
+      "first": 14
+    }
+  ],
+  "field": {
+    "instances": 100144,
+    "slotCapacity": 131072,
+    "strideBytes": 192,
+    "eligiblePairs": 15,
+    "initial": {
+      "scene.vertices": 28640,
+      "scene.indices": 30480,
+      "scene.meshes": 816,
+      "scene.instances": 19227648,
+      "scene.surfaces": 896,
+      "scene.batches": 340,
+      "scene.members": 4001152,
+      "scene.impostors": 480,
+      "scene.draws": 340,
+      "scene.casterDraws": 340
+    },
+    "repeat": {},
+    "selection": [
+      {
+        "height": 1080,
+        "minimum": 1,
+        "pictures": 0,
+        "alive": 100144,
+        "vanished": 5950,
+        "frustum": 49427,
+        "seen": 43655,
+        "cards": 0,
+        "triangles": 846510,
+        "first": 0
+      },
+      {
+        "height": 1080,
+        "minimum": 1,
+        "pictures": 24,
+        "alive": 100144,
+        "vanished": 5950,
+        "frustum": 49427,
+        "seen": 43655,
+        "cards": 43389,
+        "triangles": 72886,
+        "first": 0
+      },
+      {
+        "height": 2160,
+        "minimum": 1,
+        "pictures": 0,
+        "alive": 100144,
+        "vanished": 0,
+        "frustum": 49427,
+        "seen": 49427,
+        "cards": 0,
+        "triangles": 1722402,
+        "first": 0
+      },
+      {
+        "height": 2160,
+        "minimum": 1,
+        "pictures": 24,
+        "alive": 100144,
+        "vanished": 0,
+        "frustum": 49427,
+        "seen": 49427,
+        "cards": 48365,
+        "triangles": 384406,
+        "first": 0
+      }
+    ]
+  },
+  "hierarchies": [
+    {
+      "pages": 1,
+      "placements": 1,
+      "visits": 1,
+      "descriptorBytes": 56,
+      "feedbackWords": 5
+    },
+    {
+      "pages": 1,
+      "placements": 128,
+      "visits": 128,
+      "descriptorBytes": 7168,
+      "feedbackWords": 5
+    },
+    {
+      "pages": 1,
+      "placements": 4096,
+      "visits": 4096,
+      "descriptorBytes": 229376,
+      "feedbackWords": 5
+    },
+    {
+      "pages": 7,
+      "placements": 1,
+      "visits": 7,
+      "descriptorBytes": 344,
+      "feedbackWords": 11
+    },
+    {
+      "pages": 7,
+      "placements": 128,
+      "visits": 896,
+      "descriptorBytes": 44032,
+      "feedbackWords": 11
+    },
+    {
+      "pages": 7,
+      "placements": 4096,
+      "visits": 28672,
+      "descriptorBytes": 1409024,
+      "feedbackWords": 11
+    },
+    {
+      "pages": 31,
+      "placements": 1,
+      "visits": 31,
+      "descriptorBytes": 1496,
+      "feedbackWords": 35
+    },
+    {
+      "pages": 31,
+      "placements": 128,
+      "visits": 3968,
+      "descriptorBytes": 191488,
+      "feedbackWords": 35
+    },
+    {
+      "pages": 31,
+      "placements": 4096,
+      "visits": 126976,
+      "descriptorBytes": 6127616,
+      "feedbackWords": 35
+    }
+  ],
+  "transitions": [
+    {
+      "continuity": "continuous",
+      "cut": false,
+      "delta": 1,
+      "storage": "keep"
+    },
+    {
+      "continuity": "cameraCut",
+      "cut": true,
+      "delta": 0,
+      "storage": "reset"
+    },
+    {
+      "continuity": "seek",
+      "cut": true,
+      "delta": 0,
+      "storage": "reset"
+    },
+    {
+      "continuity": "handoff",
+      "cut": false,
+      "delta": 1,
+      "storage": "keep"
+    },
+    {
+      "continuity": "worldReplaced",
+      "cut": true,
+      "delta": 0,
+      "storage": "reset"
+    }
+  ],
+  "recorded": [
+    {
+      "compute": true,
+      "conflict": "render.ambiguousOrder",
+      "render": [
+        1920,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "passes": [
+        {
+          "geometry.impostors.count": "ran",
+          "geometry.impostors.sum": "ran",
+          "geometry.impostors.place": "ran",
+          "geometry.impostorDraws": "ran",
+          "geometry.impostorBake": "ran",
+          "geometry.drawImpostors": "ran",
+          "temporal.prepare": "ran",
+          "temporal.accumulate": "ran",
+          "temporal.sharpen": "ran"
+        },
+        {
+          "geometry.impostors.count": "ran",
+          "geometry.impostors.sum": "ran",
+          "geometry.impostors.place": "ran",
+          "geometry.impostorDraws": "fresh",
+          "geometry.impostorBake": "fresh",
+          "geometry.drawImpostors": "ran",
+          "temporal.prepare": "ran",
+          "temporal.accumulate": "ran",
+          "temporal.sharpen": "ran"
+        }
+      ],
+      "resources": [
+        {
+          "id": "scene.depth",
+          "size": [
+            1920,
+            1080,
+            1
+          ],
+          "estimatedBytes": 8294400
+        },
+        {
+          "id": "scene.color",
+          "size": [
+            1920,
+            1080,
+            1
+          ],
+          "estimatedBytes": 16588800
+        },
+        {
+          "id": "scene.resolved",
+          "size": [
+            1920,
+            1080,
+            1
+          ],
+          "estimatedBytes": 16588800
+        },
+        {
+          "id": "geometry.impostorDepth",
+          "size": [
+            2048,
+            2048,
+            1
+          ],
+          "estimatedBytes": 16777216
+        },
+        {
+          "id": "temporal.color",
+          "size": [
+            1920,
+            1080,
+            1
+          ],
+          "estimatedBytes": 33177600
+        },
+        {
+          "id": "temporal.surface",
+          "size": [
+            1920,
+            1080,
+            1
+          ],
+          "estimatedBytes": 33177600
+        }
+      ]
+    },
+    {
+      "compute": true,
+      "conflict": "render.ambiguousOrder",
+      "render": [
+        3840,
+        2160
+      ],
+      "output": [
+        3840,
+        2160
+      ],
+      "passes": [
+        {
+          "geometry.impostors.count": "ran",
+          "geometry.impostors.sum": "ran",
+          "geometry.impostors.place": "ran",
+          "geometry.impostorDraws": "ran",
+          "geometry.impostorBake": "ran",
+          "geometry.drawImpostors": "ran",
+          "temporal.prepare": "ran",
+          "temporal.accumulate": "ran",
+          "temporal.sharpen": "ran"
+        },
+        {
+          "geometry.impostors.count": "ran",
+          "geometry.impostors.sum": "ran",
+          "geometry.impostors.place": "ran",
+          "geometry.impostorDraws": "fresh",
+          "geometry.impostorBake": "fresh",
+          "geometry.drawImpostors": "ran",
+          "temporal.prepare": "ran",
+          "temporal.accumulate": "ran",
+          "temporal.sharpen": "ran"
+        }
+      ],
+      "resources": [
+        {
+          "id": "scene.depth",
+          "size": [
+            3840,
+            2160,
+            1
+          ],
+          "estimatedBytes": 33177600
+        },
+        {
+          "id": "scene.color",
+          "size": [
+            3840,
+            2160,
+            1
+          ],
+          "estimatedBytes": 66355200
+        },
+        {
+          "id": "scene.resolved",
+          "size": [
+            3840,
+            2160,
+            1
+          ],
+          "estimatedBytes": 66355200
+        },
+        {
+          "id": "geometry.impostorDepth",
+          "size": [
+            2048,
+            2048,
+            1
+          ],
+          "estimatedBytes": 16777216
+        },
+        {
+          "id": "temporal.color",
+          "size": [
+            3840,
+            2160,
+            1
+          ],
+          "estimatedBytes": 132710400
+        },
+        {
+          "id": "temporal.surface",
+          "size": [
+            3840,
+            2160,
+            1
+          ],
+          "estimatedBytes": 132710400
+        }
+      ]
+    },
+    {
+      "compute": false,
+      "conflict": "render.ambiguousOrder",
+      "render": [
+        1920,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "passes": [
+        {
+          "geometry.impostorDraws": "ran",
+          "geometry.impostorBake": "ran",
+          "geometry.drawImpostors": "ran",
+          "temporal.prepare": "ran",
+          "temporal.accumulate": "ran",
+          "temporal.sharpen": "ran"
+        },
+        {
+          "geometry.impostorDraws": "fresh",
+          "geometry.impostorBake": "fresh",
+          "geometry.drawImpostors": "ran",
+          "temporal.prepare": "ran",
+          "temporal.accumulate": "ran",
+          "temporal.sharpen": "ran"
+        }
+      ],
+      "resources": [
+        {
+          "id": "scene.depth",
+          "size": [
+            1920,
+            1080,
+            1
+          ],
+          "estimatedBytes": 8294400
+        },
+        {
+          "id": "scene.color",
+          "size": [
+            1920,
+            1080,
+            1
+          ],
+          "estimatedBytes": 16588800
+        },
+        {
+          "id": "scene.resolved",
+          "size": [
+            1920,
+            1080,
+            1
+          ],
+          "estimatedBytes": 16588800
+        },
+        {
+          "id": "geometry.impostorDepth",
+          "size": [
+            2048,
+            2048,
+            1
+          ],
+          "estimatedBytes": 16777216
+        },
+        {
+          "id": "temporal.color",
+          "size": [
+            1920,
+            1080,
+            1
+          ],
+          "estimatedBytes": 33177600
+        },
+        {
+          "id": "temporal.surface",
+          "size": [
+            1920,
+            1080,
+            1
+          ],
+          "estimatedBytes": 33177600
+        }
+      ]
+    },
+    {
+      "compute": false,
+      "conflict": "render.ambiguousOrder",
+      "render": [
+        3840,
+        2160
+      ],
+      "output": [
+        3840,
+        2160
+      ],
+      "passes": [
+        {
+          "geometry.impostorDraws": "ran",
+          "geometry.impostorBake": "ran",
+          "geometry.drawImpostors": "ran",
+          "temporal.prepare": "ran",
+          "temporal.accumulate": "ran",
+          "temporal.sharpen": "ran"
+        },
+        {
+          "geometry.impostorDraws": "fresh",
+          "geometry.impostorBake": "fresh",
+          "geometry.drawImpostors": "ran",
+          "temporal.prepare": "ran",
+          "temporal.accumulate": "ran",
+          "temporal.sharpen": "ran"
+        }
+      ],
+      "resources": [
+        {
+          "id": "scene.depth",
+          "size": [
+            3840,
+            2160,
+            1
+          ],
+          "estimatedBytes": 33177600
+        },
+        {
+          "id": "scene.color",
+          "size": [
+            3840,
+            2160,
+            1
+          ],
+          "estimatedBytes": 66355200
+        },
+        {
+          "id": "scene.resolved",
+          "size": [
+            3840,
+            2160,
+            1
+          ],
+          "estimatedBytes": 66355200
+        },
+        {
+          "id": "geometry.impostorDepth",
+          "size": [
+            2048,
+            2048,
+            1
+          ],
+          "estimatedBytes": 16777216
+        },
+        {
+          "id": "temporal.color",
+          "size": [
+            3840,
+            2160,
+            1
+          ],
+          "estimatedBytes": 132710400
+        },
+        {
+          "id": "temporal.surface",
+          "size": [
+            3840,
+            2160,
+            1
+          ],
+          "estimatedBytes": 132710400
+        }
+      ]
+    }
+  ]
+}

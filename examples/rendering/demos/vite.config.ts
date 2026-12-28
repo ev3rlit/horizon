@@ -53,6 +53,13 @@ export default defineConfig({
     outDir: url('../../../artifacts/demos'),
     emptyOutDir: true,
     chunkSizeWarningLimit: 3000,
-    rollupOptions: { input: [url('./index.html'), url('../../passage/index.html')] },
+    rollupOptions: {
+      input: [
+        url('./index.html'),
+        url('../../passage/index.html'),
+        url('../valley/index.html'),
+        url('../meadow/index.html'),
+      ],
+    },
   },
 })

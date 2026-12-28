@@ -1,0 +1,276 @@
+{
+  "inputs": {
+    "digest": "11d319ccc99005b47f8e48b59e7070cd94074df708e802c264d90cf4b70368d2",
+    "items": [
+      {
+        "path": "examples/rendering/valley/comparison.ts",
+        "bytes": 6473,
+        "sha256": "5506f03c942fa562bf34646615a681254310016464a4f507a71ee124a6fd11ce"
+      },
+      {
+        "path": "examples/rendering/valley/directory.ts",
+        "bytes": 15909,
+        "sha256": "7dc1f6a70fe0a6086128e684e94f220f04591314af05edefdeca2b828b91ee78"
+      },
+      {
+        "path": "examples/rendering/valley/frame.ts",
+        "bytes": 3010,
+        "sha256": "212dbaeb88b0e128866f502ce0e92d4c740d0ad0c47140ec16ed8dc50ac4d971"
+      },
+      {
+        "path": "examples/rendering/valley/input.ts",
+        "bytes": 2926,
+        "sha256": "28e88ee963090dbc51c40ed180b7468396c580fcc5ae1496339d58a466665523"
+      },
+      {
+        "path": "examples/rendering/valley/reference.ts",
+        "bytes": 8120,
+        "sha256": "afacbd3fbb025868dd3d168db9cb2d711bd5dcbaa94cac752952bfd1d21de5a5"
+      },
+      {
+        "path": "examples/rendering/valley/replay.ts",
+        "bytes": 2165,
+        "sha256": "f7564213e0cd5632da1e721178753aafb02021434c39586702a1a4e8cc19c305"
+      }
+    ]
+  },
+  "engine": {
+    "digest": "1ddf6fdd8a0c316de8180a4e9b818a7ffc5c451a54a63a972d192d6b32643725",
+    "items": [
+      {
+        "path": "packages/rendering/src/far/declarations.ts",
+        "bytes": 6368,
+        "sha256": "862fd66e59948f68cb5b36b838869a0a41b27cca3e3139c3c33fa49ea441ac1b"
+      },
+      {
+        "path": "packages/rendering/src/far/draw.ts",
+        "bytes": 19467,
+        "sha256": "a0748f5ab6756ea88bb3439946d568aea621a08ba8215de217f9f4d469f0e22b"
+      },
+      {
+        "path": "packages/rendering/src/far/link.ts",
+        "bytes": 5815,
+        "sha256": "72480de679df55f164dacbea4e77c8dc1eac00deaf3b9ecee87d58f246339b3e"
+      },
+      {
+        "path": "packages/rendering/src/far/raster.ts",
+        "bytes": 5804,
+        "sha256": "d9c5e2074434a4b26a4c746ebf63b480102556586ab4fd96472fe4d7f3a375e8"
+      },
+      {
+        "path": "packages/rendering/src/far/runtime.ts",
+        "bytes": 6903,
+        "sha256": "73e56456f20c6ebef7f5e909b1d49181c8a6ef612ff28763c9ca2dc7c2de0852"
+      },
+      {
+        "path": "packages/rendering/src/far/session/binding.ts",
+        "bytes": 829,
+        "sha256": "ade595ec63f4f96eba48006aee128ee1dd763d7429e7cf6dc26eb798ac481039"
+      },
+      {
+        "path": "packages/rendering/src/far/session/depth.ts",
+        "bytes": 3754,
+        "sha256": "605a04f57fc2e3d9452b31133d6b7692bd483192c59da166cf879037a18addd8"
+      },
+      {
+        "path": "packages/rendering/src/far/session/hierarchy.ts",
+        "bytes": 5764,
+        "sha256": "77503a38c44d690cae3686b7ac234d200c9b44421f4cb7f8200a0f86680bf1ce"
+      },
+      {
+        "path": "packages/rendering/src/far/session/index.ts",
+        "bytes": 15368,
+        "sha256": "20df8e8006f0a29a396858b1322a33fae1d8cd0e8655c414fef54c60fccae004"
+      },
+      {
+        "path": "packages/rendering/src/far/session/occlusion.ts",
+        "bytes": 1452,
+        "sha256": "770b846464a5a588b68f510018ed78832f07a88205769732336b4097aac3bf87"
+      },
+      {
+        "path": "packages/rendering/src/far/session/pages.ts",
+        "bytes": 12121,
+        "sha256": "06bae1086208032eba232b058aa0ff0746275757cdbed39ed79e1c2e88b1b6b3"
+      },
+      {
+        "path": "packages/rendering/src/far/session/selection.ts",
+        "bytes": 9072,
+        "sha256": "06206657639c10afb141d4d3277a5e845f3c37b24a54b56fc34418e5e40f8c2e"
+      },
+      {
+        "path": "packages/rendering/src/far/session/types.ts",
+        "bytes": 5411,
+        "sha256": "98e92456ba32331a907650340f6159dffa19cf205825cca03b53ac93f0d38a1d"
+      },
+      {
+        "path": "packages/rendering/src/far/shader.ts",
+        "bytes": 8577,
+        "sha256": "bbe1393203efbb9ba3da5396fd4519171f4a9079d39dccbf9c14994b4868257c"
+      },
+      {
+        "path": "packages/rendering/src/far/space/alternatives.ts",
+        "bytes": 2821,
+        "sha256": "54e57c03c37a6b7a36984746b4eead734c5ff6d4dc9e0632d0479ed1bfb211dd"
+      },
+      {
+        "path": "packages/rendering/src/far/space/assets.ts",
+        "bytes": 6850,
+        "sha256": "9304c5d34de0ccabf5a39f41ff557009391a4e443976727cef6a97d5c189144a"
+      },
+      {
+        "path": "packages/rendering/src/far/space/brick.ts",
+        "bytes": 10074,
+        "sha256": "0da0ac6e95a411b6fce1d5e75439e560814e3d0b90b27a6156f30f810ccddc3f"
+      },
+      {
+        "path": "packages/rendering/src/far/space/clipmap.ts",
+        "bytes": 14307,
+        "sha256": "8b04adb98074701c8258f2e70c65b4215ab00a5048b744501a3a301fdf110d55"
+      },
+      {
+        "path": "packages/rendering/src/far/space/ground.ts",
+        "bytes": 7097,
+        "sha256": "5ba94edbf99e3c8f71f04843810fc5bbdabfe66a5482f5dd70ea3f8442a476f5"
+      },
+      {
+        "path": "packages/rendering/src/far/space/hierarchy.ts",
+        "bytes": 12647,
+        "sha256": "9f64678757da0ce80ec6a29abd948ee9b657fcb043fc96ef09567e0066635ab3"
+      },
+      {
+        "path": "packages/rendering/src/far/space/index.ts",
+        "bytes": 264,
+        "sha256": "eb1d267b9c488546417ec2da6d12f13b3f65a1a06144a6a57e9dd3df95d87401"
+      },
+      {
+        "path": "packages/rendering/src/far/space/pages.ts",
+        "bytes": 4904,
+        "sha256": "0cbe2b8307da18796a46c3a981756a61b5b95bb8db62c2be790ab8fa0df8ed74"
+      },
+      {
+        "path": "packages/rendering/src/far/space/patches.ts",
+        "bytes": 3005,
+        "sha256": "097b6945cdcd284aad7f52ce07c0f59bf902ee5146a083d4809060788ec4ddbd"
+      },
+      {
+        "path": "packages/rendering/src/far/space/tile.ts",
+        "bytes": 7546,
+        "sha256": "814a4db032fdf6a88dac57e81c3ce4c91d1f28cb2de242eacf9536d34d6b3431"
+      },
+      {
+        "path": "packages/rendering/src/far/surface/consumers.ts",
+        "bytes": 11167,
+        "sha256": "402975d81c4eb70d608b752690215162cb37b57630b9da6fdb406317fc72b231"
+      },
+      {
+        "path": "packages/rendering/src/far/surface/coverage.ts",
+        "bytes": 7111,
+        "sha256": "487ea472078e74c06cedd36b6541699102ca88c2a543ab06a3896d5c100c6093"
+      },
+      {
+        "path": "packages/rendering/src/far/surface/index.ts",
+        "bytes": 204,
+        "sha256": "7e2081f7e9cd159908b5ae7b9a9e510a8d8ee17f0b7d5ce48deec9e7ba2a7b78"
+      },
+      {
+        "path": "packages/rendering/src/far/surface/light.ts",
+        "bytes": 7241,
+        "sha256": "3ce7586d490b62319554f766ffa990eb7f88fbf95c4c7edf2e22435c17993597"
+      },
+      {
+        "path": "packages/rendering/src/far/surface/mask.ts",
+        "bytes": 3860,
+        "sha256": "b2ba7a7cd94bd5240ff334ee4cda43f34b152c29f70bc7bbd241e18cb080fcc5"
+      },
+      {
+        "path": "packages/rendering/src/far/surface/material.ts",
+        "bytes": 10274,
+        "sha256": "c367f2d23391c9072da48f350e5613f3f01990eed77300c888a228bd66b9b1bb"
+      },
+      {
+        "path": "packages/rendering/src/far/surface/sampling.ts",
+        "bytes": 5726,
+        "sha256": "1f2329bd1bab59c237aa374bd66a5a8d27ad87b4c3e19f1e2a04a7c2e2922e5a"
+      },
+      {
+        "path": "packages/rendering/src/far/surface/shader.ts",
+        "bytes": 3082,
+        "sha256": "10303183711c26be2bd583fd4e17f8811ba4ac2c15a7c542531339680ac18dca"
+      },
+      {
+        "path": "packages/rendering/src/far/surface/time.ts",
+        "bytes": 4598,
+        "sha256": "4708ec156bb8a47282e84c4d94f2e03ce9a1701b41e3d5fda8bfcbc3b90b6c9c"
+      },
+      {
+        "path": "packages/rendering/src/far/types.ts",
+        "bytes": 2399,
+        "sha256": "eacdb623f8d43535b1d2ba7974d09594e8a25d357a1aab437d291962b026401a"
+      }
+    ]
+  },
+  "declarations": [
+    {
+      "id": "outcrop",
+      "document": "1yt6eoufj4v0e42v1ss0o1",
+      "profiles": [
+        {
+          "compute": true,
+          "plan": "0y6sth2jqnt1lrt7o64gik",
+          "work": "0g90m89j6np19c84psem4j",
+          "passes": [
+            "far.upload",
+            "far.publishBranches",
+            "far.select",
+            "far.compact",
+            "far.traceBricks",
+            "far.surface",
+            "far.identify",
+            "far.readDecisions"
+          ]
+        },
+        {
+          "compute": false,
+          "plan": "052i17i0ay111jgzekjjns",
+          "work": "162t8o7jq750hqgs150f4d",
+          "passes": [
+            "far.upload",
+            "far.surface",
+            "far.identify"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "population",
+      "document": "1xg2d7y12yr257adqs7nr3",
+      "profiles": [
+        {
+          "compute": true,
+          "plan": "0agm6in0h9p1rd3crda611",
+          "work": "2727tisf1ey15ynw9vcdf4",
+          "passes": [
+            "far.upload",
+            "far.publishBranches",
+            "far.select",
+            "far.compact",
+            "far.traceBricks",
+            "far.surface",
+            "far.identify",
+            "far.readDecisions"
+          ]
+        },
+        {
+          "compute": false,
+          "plan": "1581zmi0wpb0vqofs1hfmn",
+          "work": "10c3pxnwz5t1379igt9949",
+          "passes": [
+            "far.upload",
+            "far.surface",
+            "far.identify"
+          ]
+        }
+      ]
+    }
+  ]
+}

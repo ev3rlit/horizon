@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { meadow, pontoon } from './upland'
+import { pontoon } from './upland'
 import { walk } from './carrier'
 import { branch, market, rescue } from './decisions'
 import { hitSign, shop } from './district'
@@ -9,31 +9,6 @@ import { validateWorld } from '@everlight/rendering/host'
 import { shapes } from '../kit'
 
 const tick = { dt: 1 / 60, time: 0, keys: new Set<string>() }
-
-test('D09 · visual density does not alter grassland wetness, wet footprints or movement', () => {
-  const a = meadow(),
-    b = meadow()
-  b.run(0, '밀도 전환')
-  for (let i = 0; i < 600; i++) {
-    const action = i === 40 ? '바람 반전' : i === 130 ? '비와 눈' : undefined
-    a.run(1 / 60, action)
-    b.run(1 / 60, action)
-    const x = a.read(),
-      y = b.read()
-    assert.deepEqual(x.wet, y.wet)
-    assert.deepEqual(x.prints, y.prints)
-    assert.equal(x.x, y.x)
-    assert.ok(x.precipitation.length >= y.precipitation.length)
-    for (const p of x.precipitation)
-      assert.ok(p.y >= 2.98 || p.x < 1.5 || p.x > 5.5 || Math.abs(p.z) >= 2.5)
-    for (const p of x.prints) assert.ok(p.x < 1.5)
-    if (i === 120) assert.ok(x.prints.length > 0)
-  }
-  assert.ok(a.read().sheltered)
-  assert.equal(a.read().moisture, 0)
-  a.run(1, '강수 전환')
-  assert.equal(a.read().precipitation.length, 0)
-})
 
 test('D10 · load failure is pinned to one simulation tick across display rates and decorative debris', () => {
   for (const heavy of [true, false]) {
@@ -50,7 +25,7 @@ test('D10 · load failure is pinned to one simulation tick across display rates 
       if (heavy) assert.ok(actual.cart < 0)
     }
   }
-  const display = life[1].create()
+  const display = life.find((d) => d.id === 10)!.create()
   const decorated = display({ ...tick, action: '과적 출발', dt: 4 })
   const plain = display({ ...tick, action: '파편 전환', dt: 0 })
   assert.equal(plain.metrics.고정구, '파손')
