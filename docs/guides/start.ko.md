@@ -273,7 +273,7 @@ npm --prefix examples/lantern run build   # artifacts/lantern/Lantern.html
 ```sh
 everlight() { node --import tsx packages/cli/src/main.ts "$@"; }
 everlight get guide                              # 가이드 목록
-everlight find guide 충돌                         # 가이드 본문과 코드 검색
+everlight find guide 'vegetation placement'      # 영어 기술어로 시작하고 결과가 적으면 원문으로 재검색
 everlight describe guide scene                   # 가이드 읽기. 길면 목차와 절 번호를 보여 준다
 everlight get api                                # 모듈마다 무엇을 하는지
 everlight get api --module gameplay              # 한 모듈의 함수, 메서드가 있는 객체, 타입

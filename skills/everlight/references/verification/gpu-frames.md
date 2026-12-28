@@ -4,8 +4,10 @@ kind: verification
 parent: verification
 title: WebGPU와 WebGL 2의 프레임 비용과 화면 안정성
 summary: 같은 장면에서 제출량, GPU 시간, 프레임 간격과 윤곽 떨림을 분리해 원인을 좁힌다.
-keywords: [D21, FPS, GPU, WebGL2, 성능, 프로파일링, 식생, 컬링, LOD, 떨림, 잔상]
-related: [verification/rendering]
+keywords: [GPU profiling, frame time, performance regression, D21, FPS, GPU, WebGL2, 성능, 프로파일링, 식생, 컬링, LOD, 떨림, 잔상]
+related: [verification/rendering, verification/vegetation-regression]
+guideRefs: [rendering/wilderness#measurement]
+exampleRefs: [vast-wilderness]
 tests: [packages/rendering/tests/submission-timing.test.ts, packages/rendering/tests/host.test.ts, examples/rendering/meadow/optics.test.ts, examples/rendering/meadow/receivers.test.ts]
 ---
 
@@ -22,6 +24,8 @@ tests: [packages/rendering/tests/submission-timing.test.ts, packages/rendering/t
 
 - 시계와 렌더링을 유지하고 바람만 끈다. [연속 화면 검사](../../../../examples/rendering/meadow/stability.mjs)로 하늘과 수관 경계의 프레임 간 밝기 변화량 및 공간 대비를 함께 본다. 투영 지터, 피복 표본과 재투영을 확인한다.
 - [접근 검사](../../../../examples/rendering/meadow/stems.probe.ts)처럼 같은 뿌리와 끝점의 월드 좌표를 추적한다. 길이가 변하면 성장 입력을, 길이가 고정되면 가림·폭·LOD 교대와 시간축 처리를 조사한다.
+
+[CLI와 브라우저의 후보 대조](../../../../tests/everlight-wilderness-browser.mjs)는 검사 결과를 포함한 색인과 같은 소스로 만든 그래픽스 빌드를 사용한다. D21 전체 테스트에는 `Float16Array`를 기본 지원하는 Node 24를 권장한다. 카메라별 수목·후보·근접 잎 수가 같아도 픽셀과 시간은 별도로 확인한다.
 
 저장된 D21 기록을 브라우저 없이 재계산한다. 새 성능 측정은 이 검산과 구분한다.
 

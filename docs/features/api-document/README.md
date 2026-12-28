@@ -4,10 +4,12 @@
 
 **현재 사용법은 [정식 해안 가이드](../../guides/rendering/shore.ko.md)와 [CLI 명령 설명](../../../packages/cli/guides/commands.ko.md#가이드에서-예제의-실행-근거까지-따라가기)에서 확인한다.** [05 교차 검증](v2/review.ko.md)에 검색 결과와 실행 근거, 실제 에이전트 비교의 한계를 나눠 기록했다.
 
+[VAST WILDERNESS](../../guides/rendering/wilderness.ko.md)는 대규모 인스턴싱, 식생 군락, 거리 전환, 가시성, 캐시, 잎의 표현과 떨림, 성능 측정을 다룬다. 영어 기술어 `incremental upload`로 찾으면 `farSpace.changedWords`의 입력 단위와 [실제 장면의 호출 및 제출 기록](../../../packages/cli/guides/commands.ko.md#vast-wilderness에서-대규모-식생-배치와-부분-전송-찾기)을 비교할 수 있다.
+
 저장소 루트에서 `npm run build:core`로 색인을 만든 뒤 아래 순서로 조회한다.
 
 ```sh
-node --import tsx packages/cli/src/main.ts find guide '검은 모래' --limit 3
+node --import tsx packages/cli/src/main.ts find guide 'temporalResolve' --limit 3
 node --import tsx packages/cli/src/main.ts describe guide 'rendering/shore#resolve'
 node --import tsx packages/cli/src/main.ts find example --api '@everlight/rendering/features#terrain'
 node --import tsx packages/cli/src/main.ts describe example calm,shore@base,shore@default --json

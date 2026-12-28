@@ -45,7 +45,7 @@ everlight help set feature
 
 ```sh
 everlight get guide
-everlight find guide 충돌
+everlight find guide 'vegetation placement'
 everlight describe guide start
 everlight describe guide scene#3
 everlight get api
@@ -55,7 +55,7 @@ everlight describe api AbilitySystem.grant,AbilitySystem.revoke,CastSpec.trigger
 everlight describe api cast,effect --module gameplay
 ```
 
-처음이라면 `describe guide start`로 작은 게임을 하나 만들어 본다. `describe guide`는 짧은 가이드는 전체를, 긴 가이드는 소개와 절 목록을 보여 준다. 절은 `scene#3`처럼 번호로 연다. 가이드는 한국어로 검색한다.
+처음이라면 `describe guide start`로 작은 게임을 하나 만들어 본다. `describe guide`는 짧은 가이드는 전체를, 긴 가이드는 소개와 절 목록을 보여 준다. 절은 `scene#3`처럼 번호로 연다. 검색어를 자동 번역하지 않으므로 영어 기술어나 공개 심벌명으로 먼저 검색한다. 결과가 적으면 단어를 줄이거나 문서에 쓰인 원문으로 찾는다.
 
 `get api --module`은 함수, 메서드가 있는 객체, 타입과 상수로 나눠 보여 준다. `describe api`에 객체 이름을 넣으면 생성자, 메서드와 필드가 나오고 `객체.메서드`를 넣으면 시그니처, 관련 타입, 실제 호출 예와 관련 가이드가 나온다. 같은 이름이 여러 모듈에 있으면 `--module`로 좁힌다. `import: Type only`로 표시된 이름은 값으로 가져올 수 없으며 다른 호출이 돌려주는 객체의 타입이다. `webglScene()`처럼 괄호로 끝나는 이름은 그 호출이 돌려주는 이름 없는 객체다. `--kind`에는 `function`, `class`, `method`, `property`, `type`, `interface`, `enum`, `object`, `constant`를 쓴다.
 
@@ -64,7 +64,7 @@ everlight describe api cast,effect --module gameplay
 검은 모래가 있는 해안을 만들 때는 `find guide`에서 시작한다. 절 번호 대신 `rendering/shore#resolve`처럼 가이드에 붙인 키를 쓰면 절이 이동해도 다시 열 수 있다. `describe guide`의 `links`에서 관련 API와 예제로 이동한다. `describe api`는 가이드에서 소개한 절을 `guideRefs`에, 실제 호출을 포함하는 예제를 `exampleRefs`에 표시한다.
 
 ```sh
-everlight find guide '검은 모래'
+everlight find guide 'temporalResolve'
 everlight describe guide 'rendering/shore#resolve'
 everlight describe api temporalResolve --module @everlight/rendering/features
 everlight get examples --module @everlight/rendering/features
@@ -92,6 +92,23 @@ node --import tsx packages/capability/src/main.ts --checks artifacts/example-che
 ```
 
 이후 `passage@temporal`의 `matched`는 `frame.position`이 없어 컴파일이 거부된 결과와 일치한다는 뜻이다. `shore@default`의 `recording`은 두 프레임이 기록 장치에 제출됐다는 뜻이다. GPU 화질과 비용은 따로 측정해야 한다. 변경 뒤에는 색인을 다시 만들어야 이전 결과의 `stale` 여부가 반영된다.
+
+### VAST WILDERNESS에서 대규모 식생 배치와 부분 전송 찾기
+
+[식생 가이드](../../../docs/guides/rendering/wilderness.ko.md)에서 `vegetation placement`로 군락 배치, `LOD transition`으로 피복 전환, `incremental upload`로 전송 비용을 찾는다. 가이드의 `links`에서 공개 경로를 가져와 예제의 실제 호출 위치까지 확인한다.
+
+```sh
+everlight find guide 'large scale instancing' --limit 3
+everlight describe guide 'rendering/wilderness#residency' --json
+everlight describe api '@everlight/rendering/host#farSpace.changedWords'
+everlight find example --api '@everlight/rendering/features#farSurface.white'
+everlight describe example vast-wilderness@default,vast-wilderness@extreme --json --read-only
+everlight describe example vast-wilderness@forest,vast-wilderness@flight --json --read-only
+```
+
+`default`와 `extreme`은 같은 초원의 개별 잎과 이삭 거리만 바꾼다. `forest`와 `flight`는 각각 숲길과 이동 중인 카메라다. `checks[].observed.facts`의 `input`에서 설정을 먼저 읽고 `frame-0`과 `frame-1`의 `candidates`, `visibleLeaves`, `cellBytes`를 비교한다. `cellBytes`는 이름이 `Cells`로 끝나는 버퍼 쓰기만 더한 값이다. 0이어도 다른 전송과 그리기는 남는다.
+
+[기록 검사](../../../examples/rendering/meadow/checks.ts)는 WGSL 11개 변형과 GLSL 숲길·×8에서 3840×2160으로 두 프레임을 제출한다. 실시간 장면과 지형·수목 조사, 선별과 렌더 그래프를 공유한다. `preload=false`로 정적 이미지와 정점 업로드를 생략하고 셰이더는 실행하지 않는다. `ran`은 제출한 패스 이름이고 GPU 시간은 실기에서 수집한다.
 
 ### 엔진 함수만 찾기
 

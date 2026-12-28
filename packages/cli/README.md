@@ -26,11 +26,13 @@ everlight cinematic verify --manifest frames-out/result.json
 
 저장소 루트에서 설치된 Node.js 24와 개발 의존성을 사용한다.
 
-엔진 사용법은 [가이드 → 공개 API → 예제 순서](guides/commands.ko.md#가이드에서-예제의-실행-근거까지-따라가기)로 찾는다. 저장소에서 `npm run build:core`로 형식 3 색인을 만들면 아래 명령을 쓸 수 있다.
+짧은 영어 기술어로 먼저 검색한다. 엔진 사용법은 [가이드 → 공개 API → 예제 순서](guides/commands.ko.md#가이드에서-예제의-실행-근거까지-따라가기)로 찾는다. 저장소에서 `npm run build:core`로 형식 3 색인을 만들면 아래 명령을 쓸 수 있다.
 
 ```sh
-node --import tsx packages/cli/src/main.ts find guide '검은 모래' --limit 3
-node --import tsx packages/cli/src/main.ts describe example calm,shore@default --json
+node --import tsx packages/cli/src/main.ts find guide 'vegetation placement' --limit 3
+node --import tsx packages/cli/src/main.ts describe guide 'rendering/wilderness#habitat'
+node --import tsx packages/cli/src/main.ts describe api '@everlight/rendering/features#farSurface.white'
+node --import tsx packages/cli/src/main.ts describe example vast-wilderness@default,vast-wilderness@extreme --json
 ```
 
 `calls`는 소스의 호출 경로다. `checks`는 발행할 때 넣은 검사 결과다. 기본 빌드에서 관측을 넣지 않은 검사는 `unverified`로 표시한다.

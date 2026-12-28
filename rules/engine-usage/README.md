@@ -4,10 +4,12 @@
 
 에이전트가 기존 기능을 조합할 때는 [Everlight 스킬](../../skills/everlight/SKILL.md)에서 지금 가진 단서에 맞는 조회를 고른다. 주제는 가이드에서, 공개 API의 실제 호출은 예제에서, 특정 입력의 동작은 변형별 검사 결과에서 확인한다. Codex에서는 `$everlight`로 직접 지정할 수도 있다.
 
+가이드는 영어 기술어로 먼저 찾는다. 검색어를 자동으로 번역하지 않으므로 한국어로 요청받은 주제도 `vegetation placement`, `GPU culling`처럼 짧게 바꾼다. 결과가 없으면 단어를 줄이거나 심벌명과 문서 원문으로 다시 찾는다.
+
 ```bash
 # 1. 어떻게 쓰는지 읽기. 주제별 가이드 목록, 본문 검색, 가이드나 절 읽기
 node --import tsx packages/cli/src/main.ts get guide
-node --import tsx packages/cli/src/main.ts find guide 충돌
+node --import tsx packages/cli/src/main.ts find guide 'vegetation placement'
 node --import tsx packages/cli/src/main.ts describe guide gameplay
 # 2. 어느 모듈을 볼지 고르기. 모듈마다 용도를 보여 준다
 node --import tsx packages/cli/src/main.ts get api

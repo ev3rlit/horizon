@@ -1,6 +1,6 @@
 ---
 name: everlight
-description: Everlight 엔진으로 게임·데모·실시간 장면을 만들거나 수정할 때 사용한다. 이 저장소에서 기존 기능을 찾아 합성하고, 렌더 패스 충돌이나 게임플레이 규칙의 오작동을 진단하고, 공개 API·예제·입력별 실행 근거를 확인한다. Use for Everlight scene composition, gameplay, and API discovery.
+description: Everlight 엔진으로 게임·데모·실시간 장면을 만들거나 수정할 때 사용한다. 이 저장소에서 기존 기능을 찾아 합성하고, 렌더 패스 충돌이나 게임플레이 규칙의 오작동을 진단하고, 공개 API·예제·입력별 실행 근거를 확인한다. Use for Everlight scene composition, large-scale instancing, vegetation, LOD, GPU performance, gameplay, and API discovery.
 ---
 
 # Everlight
@@ -11,10 +11,10 @@ description: Everlight 엔진으로 게임·데모·실시간 장면을 만들�
 
 저장소 루트에서 실행한다. 아래는 독립적인 예다. 필요한 행의 검색어·ID만 과제에 맞게 바꾼다. 새 게임은 [시작 가이드](../../docs/guides/start.ko.md)의 진입 파일을 사용한다.
 
-- **원하는 장면·규칙이나 오류만 안다.** 한국어 주제나 진단 대상 하나로 가이드를 찾는다. 검색 결과의 절 ID를 열고 `links`에서 `apiRefs`와 `exampleRefs`를 고른다.
+- **원하는 장면·규칙이나 오류만 안다.** 먼저 짧은 영어 기술어로 검색한다. 가이드 검색에 자동 번역이 없으므로 한국어 요청도 `vegetation placement`, `GPU culling`, `temporalResolve`처럼 바꾼다. 결과가 없으면 단어를 줄이거나 공개 심벌, 기존 문서의 원문을 쓴다. 검색 결과의 절 ID를 열고 `links`에서 `apiRefs`와 `exampleRefs`를 고른다.
 
 ```sh
-node --import tsx packages/cli/src/main.ts find guide '검은 모래' --limit 3
+node --import tsx packages/cli/src/main.ts find guide 'temporalResolve' --limit 3
 node --import tsx packages/cli/src/main.ts describe guide 'rendering/shore#resolve' --json
 ```
 
@@ -31,16 +31,18 @@ node --import tsx packages/cli/src/main.ts find example --api '@everlight/render
 node --import tsx packages/cli/src/main.ts describe example shore@base,shore@default --json --read-only | node skills/everlight/scripts/brief.mjs --api '@everlight/rendering/features#temporalResolve'
 ```
 
-셸 없이 행동 JSON만 받는 호스트에서는 제공된 도구 규약을 따른다. 예를 들어 `{"op":"cli","args":["find","guide","채집","--limit","3"]}`을 보내고, 결과의 ID로 다음 조회를 정한다. 셸 파이프는 CLI 인자가 아니다.
+셸 없이 행동 JSON만 받는 호스트에서는 제공된 도구 규약을 따른다. 예를 들어 `{"op":"cli","args":["find","guide","vegetation placement","--limit","3"]}`을 보내고, 결과의 ID로 다음 조회를 정한다. 셸 파이프는 CLI 인자가 아니다.
+
+- **대규모 자연환경, 도시, 군집 또는 프레임 저하.** [VAST WILDERNESS](references/guides/vast-wilderness.md)에서 필요한 결정 하나를 고른다. `find guide 'large scale instancing'`으로 시작하거나 `node skills/everlight/scripts/references.mjs find 'vegetation placement'`로 메모를 찾는다. 기존 월드 배치와 피복을 고정하고 선별·전송·그리기 중 바뀌는 비용을 구분한다.
 
 ## 무엇을 더 읽을지 고르기
 
 - [선언과 실행](references/fundamentals/index.md) · 주체, 상태, 관계, 조건, 비용, 효과와 시간의 경계가 불명확할 때
-- [재사용할 패턴](references/patterns/index.md) · 조건이 유지되는 동안 능력을 소유하거나 주기적으로 효과를 낼 때
+- [재사용할 패턴](references/patterns/index.md) · 효과의 수명, 군락 배치, 대규모 인스턴싱, 선별 또는 캐시 갱신을 설계할 때
 - [과제별 경로](references/guides/index.md) · 여러 렌더 기능을 합치거나 기존 게임 규칙을 다른 과제에 옮길 때
 - [검증](references/verification/index.md) · 실행 결과가 없거나, 중복·종료·거부·기기별 지원을 확인할 때
 
-스킬 메모만 좁혀 볼 때는 `node skills/everlight/scripts/references.mjs find 장착`으로 ID를 찾거나 `node skills/everlight/scripts/references.mjs describe patterns/conditional-grant`로 바로 연다. 메모의 `guideRefs`와 `exampleRefs`는 위의 엔진 CLI에서 조회한다.
+스킬 메모만 좁혀 볼 때는 `node skills/everlight/scripts/references.mjs find 'GPU culling'`으로 ID를 찾거나 `node skills/everlight/scripts/references.mjs describe patterns/conditional-grant`로 바로 연다. 메모의 `guideRefs`와 `exampleRefs`는 위의 엔진 CLI에서 조회한다.
 
 이미 아는 절이나 예제로 바로 간다. 같은 ID는 다시 펼치지 않는다. 선택한 공개 선언의 입력·출력, 적용 조건과 반례를 설명할 수 있으면 광범위한 탐색을 멈춘다.
 
@@ -52,7 +54,8 @@ node --import tsx packages/cli/src/main.ts describe example shore@base,shore@def
 
 ## 막힐 때
 
-- 빈 목록·동명·`missing`이면 모듈과 전체 ID, `index.origin`·`index.path`를 확인한다. 형식 2에서는 가이드와 API를 쓰고 예제는 원본으로 확인한다. 색인 오류나 빈 검색은 기능 부재의 근거가 되지 않는다.
+- 이 저장소의 CPU 실험은 루트에서 `node --import tsx --input-type=module`로 실행한다. 일반 Node에서 `@everlight/rendering/*`를 찾지 못하면 [경로 매핑](../../tsconfig.json)과 로더를 확인한다. CLI는 발행한 색인을 읽고 이 방식의 실험은 현재 소스를 읽는다.
+- 빈 목록·동명·`missing`이면 모듈과 전체 ID, `index.origin`·`index.path`를 확인한다. 형식 2에서는 가이드와 API를 쓰고 예제는 원본으로 확인한다. 색인 오류나 빈 검색은 기능 부재의 근거가 되지 않는다. 현재 소스와 선택한 발행본의 차이를 확인한다. 이 저장소의 색인을 갱신할 때는 `npm run build:core`를 쓴다. 기존 검사 결과까지 필요하면 아래의 검사 후 색인 생성 절차를 쓴다.
 - 긴 ID 여러 개를 묶어 `schema.invalid`가 `resource.id`를 가리키면 조회를 나누거나 `describe api AbilitySystem.grant,AbilitySystem.revoke --module gameplay`처럼 줄인다.
 - `unverified`는 기록 없음, `stale`은 입력 불일치 또는 확인 불가, `failed`는 불일치 또는 오류다. 필요한 경우 [검사 후 색인 생성](../../packages/cli/guides/commands.ko.md#가이드에서-예제의-실행-근거까지-따라가기)을 따른다. 기존 작업을 덮어쓰지 않도록 빌드 위치를 확인한다.
 - CLI를 쓸 수 없으면 [가이드 목차](../../docs/guides/README.md), [예제 목록](../../examples/catalog.json), 공개 선언과 해당 시험으로 확인한다. [설계 헌법](../../rules/constitution/README.md)과 [사용법 조회 규칙](../../rules/engine-usage/README.md)을 따른다.

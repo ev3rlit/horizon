@@ -63,8 +63,13 @@ test('one repo skill exposes the four entry points, each note and all referenced
     'verification',
   ])
   assert.deepEqual(ids(lookup(notes, 'get', 'patterns')), [
+    'patterns/cache-invalidation',
     'patterns/conditional-grant',
+    'patterns/distance-representation',
+    'patterns/ecological-distribution',
+    'patterns/large-scale-instancing',
     'patterns/periodic-effect',
+    'patterns/visibility-culling',
   ])
   const overview = lookup(notes, 'get', undefined, 2)
   assert.equal(overview.length, notes.size)
@@ -161,6 +166,23 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
     assert.ok(link, ref)
     known.set(ref, link)
   }
+  for (const [term, key, note] of [
+    ['large scale instancing', 'instances', 'patterns/large-scale-instancing'],
+    ['vegetation placement', 'habitat', 'patterns/ecological-distribution'],
+    ['LOD transition', 'lod', 'patterns/distance-representation'],
+    ['GPU culling', 'visibility', 'patterns/visibility-culling'],
+    ['incremental upload', 'residency', 'patterns/cache-invalidation'],
+    ['photorealistic vegetation', 'appearance', 'guides/photorealistic-vegetation'],
+    ['tree shimmer', 'stability', 'verification/vegetation-regression'],
+    ['GPU profiling', 'measurement', 'verification/gpu-frames'],
+  ]) {
+    const ref = 'rendering/wilderness#' + key
+    assert.ok(ids(lookup(notes, 'find', term)).includes(note), term)
+    assert.ok(notes.get(note).guideRefs.includes(ref), note)
+    const matches = await query('find', 'guide', term, '--limit', '3')
+    assert.ok(ids(matches.items).includes(known.get(ref).address), term)
+    assert.ok(known.get(ref).exampleRefs.includes('vast-wilderness'), ref)
+  }
   for (const n of notes.values()) {
     for (const id of n.exampleRefs) {
       const {
@@ -177,6 +199,21 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
     }
   }
   for (const [ref, api, id] of [
+    [
+      'rendering/wilderness#habitat',
+      '@everlight/rendering/features#farSurface.white',
+      'vast-wilderness',
+    ],
+    [
+      'rendering/wilderness#residency',
+      '@everlight/rendering/host#farSpace.changedWords',
+      'vast-wilderness',
+    ],
+    [
+      'rendering/wilderness#appearance',
+      '@everlight/rendering/features#farSurface.farSurfaceShader',
+      'vast-wilderness',
+    ],
     [
       'gameplay/gameplay#gather',
       'everlight-engine/gameplay#AbilitySystem.grant@instance',
@@ -202,5 +239,20 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
     const call = items.find((item) => item.id === id)?.call
     assert.equal(call.api, api)
     assert.ok(existsSync(join(root, call.at.file)))
+  }
+})
+
+test('wilderness guide CPU examples run with public imports and unchanged documentation', () => {
+  const md = read(join(root, 'docs/guides/rendering/wilderness.ko.md'))
+  const snippets = [...md.matchAll(/^node --import tsx --input-type=module <<'JS'\n([\s\S]*?)^JS$/gm)]
+  assert.equal(snippets.length, 2)
+  for (const [, input] of snippets) {
+    const run = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module'], {
+      cwd: root,
+      encoding: 'utf8',
+      input,
+    })
+    assert.equal(run.status, 0, run.stderr)
+    assert.ok(run.stdout.trim())
   }
 })
