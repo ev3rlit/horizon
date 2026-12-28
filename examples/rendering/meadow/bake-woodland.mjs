@@ -22,11 +22,14 @@ function grow([seed, reach, base, radius], pine) {
   const between = (a, b) => a + (b - a) * random()
   const vary = (n) => between(-n, n)
   const add = ([x, y, z], a, w, h) => [x + Math.cos(a) * w, y + h, z + Math.sin(a) * w]
-  const parts = []
+  const parts = [],
+    trunk = [],
+    branches = [],
+    sprigs = []
   const length = 700
   // Represent both wood and leaves as round strokes. Subdivide long branches
   // so twists, changing thickness and the forking sites stay connected.
-  function branch(start, a, span, up, width, bend) {
+  function branch(start, a, span, up, width, bend, bole = false) {
     const points = [start]
     let p = start
     const n = Math.ceil(Math.hypot(span, up) / 10) + 1
@@ -35,10 +38,12 @@ function grow([seed, reach, base, radius], pine) {
       const t = i / n
       drift += vary(0.12)
       const end = add(p, a + drift + vary(0.14), span / n, (up + (2 * t - 1) * bend) / n + vary(1.7))
-      parts.push([p, end, Math.max(0.29, width * (1.03 - 0.76 * t)), 0, between(0.85, 1.13)])
+      parts.push([p, end, Math.max(0.29, width * (bole ? 1 : 1.03 - 0.76 * t)), 0, between(0.85, 1.13)])
       points.push(end)
       p = end
     }
+    if (bole) trunk.push([start, p, width])
+    else if (width >= 0.67) branches.push([start, p, width])
     return (t) => points[Math.round(t * n)]
   }
   function leaves(p, a, count, vitality) {
@@ -54,6 +59,7 @@ function grow([seed, reach, base, radius], pine) {
   }
   function spray(origin, a, span, up, vitality) {
     const axis = branch(origin, a, span, up, 0.55, vary(6))
+    sprigs.push([origin, axis(1), vitality])
     for (let j = 0; j < 6; j++) {
       const dir = a + (j % 2 ? -1 : 1) * between(0.35, 1.64)
       const bud = branch(axis(between(0.22, 1)), dir, between(2, 13), between(-3, 12), 0.31, 0)
@@ -83,7 +89,7 @@ function grow([seed, reach, base, radius], pine) {
   while (p[1] < length) {
     const h = between(7, 19)
     const thickness = radius * (1 - p[1] / (length + 10)) ** 0.7 * (p[1] < 25 ? 1.32 : 1)
-    p = branch(p, vary(0.45), (lean + vary(pine ? 0.11 : 0.37)) * h, h, thickness * 1.46, 0)(1)
+    p = branch(p, vary(0.45), (lean + vary(pine ? 0.11 : 0.37)) * h, h, thickness * 1.04, 0, true)(1)
     a += 2.39996 + vary(0.6)
     const t = (p[1] - base) / (length - base)
     if (t < 0 || random() < (pine ? 0.22 : 0.38)) {
@@ -97,18 +103,44 @@ function grow([seed, reach, base, radius], pine) {
     const rise = pine ? between(-0.25, 0.22) * span + t * 44 : between(0.16, 0.66) * span + 14
     limb(p, a, span, rise, Math.max(1, thickness * (pine ? 0.38 : 0.73)), pine ? 1 : 2)
   }
-  return parts
+  return { parts, trunk, branches, sprigs }
 }
 
 // Orthographic z and sun maps, both derived from the same varied branch skeleton.
 // Bake a second projection so that the crowns do not collapse during a flyover.
+const records = []
 const sheet = new PNG({ width: size * 4, height: size * 4 })
-function paint(parts, cell, tint) {
+function paint({ parts, trunk, branches, sprigs }, cell, tint) {
   let scale = 0
   for (const [p, q, w] of parts)
     for (const [x, y, z] of [p, q])
       scale = Math.max(scale, y + w, 2 * Math.abs(x) + 2 * w, 2 * Math.abs(z) + 2 * w)
   scale = (size - 20) / scale
+  const norm = scale / size
+  const pt = (v) => v.map((x) => x * norm)
+  for (let k = 0; k < 64; k++) {
+    const part = trunk[k]
+    if (!part) {
+      records.push(0, 0, 0, 0, 0, 0, 0, 0)
+      continue
+    }
+    const [p, q, w] = part
+    records.push(...pt(p), w * norm, ...pt(q), (trunk[k + 1]?.[2] ?? 0.4) * norm)
+  }
+  branches.sort((a, b) => b[2] - a[2])
+  for (let k = 0; k < 320; k++) {
+    const part = branches[k]
+    if (!part) {
+      records.push(0, 0, 0, 0, 0, 0, 0, 0)
+      continue
+    }
+    const [p, q, w] = part
+    records.push(...pt(p), w * norm * 1.17, ...pt(q), w * norm * 0.4)
+  }
+  for (let k = 0; k < 512; k++) {
+    const [p, q, v] = sprigs[Math.floor((k * sprigs.length) / 512)]
+    records.push(...pt(p), v, ...pt(q), norm)
+  }
   const sun = new Float32Array(size * size).fill(-1e4)
   const front = new Float32Array(size * size).fill(-1e4)
   function project(p, view) {
@@ -179,7 +211,8 @@ function paint(parts, cell, tint) {
 }
 for (const [cell, preset] of species.entries()) {
   const tree = grow(preset, cell >= 4)
-  console.log(cell, tree.length)
+  console.log(cell, tree.parts.length, tree.trunk.length, tree.branches.length, tree.sprigs.length)
   paint(tree, cell, preset[4])
 }
+writeFileSync(new URL('./skeleton.bin', import.meta.url), Buffer.from(new Float32Array(records).buffer))
 writeFileSync(new URL('./woodland.png', import.meta.url), PNG.sync.write(sheet))

@@ -1,3 +1,4 @@
+import { treeIndex } from './canopy'
 import { farSpace, type HostContext, type HostModule } from '@everlight/rendering/host'
 import { bands, meadow, type Band } from './planting'
 import type { Pose } from './camera'
@@ -43,6 +44,7 @@ export function visible(b: Band, pose: Pose, land: Land) {
 }
 
 export function patchSet(land: Land) {
+  const trees = treeIndex(land)
   let key = ''
   let selected: Float32Array[] = [],
     count = 0
@@ -52,6 +54,8 @@ export function patchSet(land: Land) {
     key = next
     selected = bands.map((b) => visible(b, pose, land))
     count = selected.reduce((n, a) => n + (a.length * area) / 4, 0)
+    selected.push(trees(pose))
+    count += selected[bands.length].length / 2
     return count
   }
   function submit(ctx: HostContext) {
@@ -59,9 +63,8 @@ export function patchSet(land: Land) {
       previous: new Map<string, Float32Array>(),
       generation: new Map<string, number | null>(),
     }))
-    for (const [i, b] of bands.entries()) {
-      const id = b.id + 'Cells',
-        data = selected[i],
+    for (const [i, id] of [...bands.map((b) => b.id + 'Cells'), 'treesClose'].entries()) {
+      const data = selected[i],
         generation = ctx.generation(id)
       const old = cache.generation.get(id) === generation ? cache.previous.get(id) : undefined
       if (old === data) continue
@@ -77,12 +80,16 @@ export function patchSet(land: Land) {
   const module: HostModule = {
     id: 'meadow.clusters',
     operations: { 'meadow.select': submit },
-    inputs: Object.fromEntries(
-      bands.flatMap((b, i) => [
-        ['meadow.' + b.id, () => (selected[i].length * area) / 4],
-        ['meadow.' + b.id + '.active', () => Number(selected[i].length > 0)],
-      ]),
-    ),
+    inputs: {
+      'meadow.stands': () => selected[bands.length].length / 4,
+      'meadow.hasTrees': () => Number(selected[bands.length].length > 0),
+      ...Object.fromEntries(
+        bands.flatMap((b, i) => [
+          ['meadow.' + b.id, () => (selected[i].length * area) / 4],
+          ['meadow.' + b.id + '.active', () => Number(selected[i].length > 0)],
+        ]),
+      ),
+    },
   }
   return { update, module }
 }

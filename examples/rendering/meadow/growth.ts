@@ -33,6 +33,9 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->Cutting
   let r=vec3f(local.x,data.x-u.eye.y,local.y);
   let distance=length(r);
   let h=specimen.z;
+  let limit=min(46.,12.+2.24*h);
+  let blend=1.-smoothstep(limit*.64,limit,distance);
+  if(blend>=1.){return absent();}
   let s=fract(specimen.w);
   let along=u.facing.xy;
   let e=f32(index%2u);
@@ -47,10 +50,13 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->Cutting
   let light=(.76+.32*fract(s*53.))*(.73+.27*data.y);
   let shade=vec3f(.73,.71,.68)+vec3f(.43,.43,.45)*(.34+.66*f);
   let color=mix(vec3f(.88,.97,.92),vec3f(1.14,.986,.83),s)*light*shade;
-  return Cutting(clip(rel),uv,vec4f(color,.34),r);
+  return Cutting(clip(rel),uv,vec4f(color,.34+blend*1.1),r);
 }
 ` +
-  cutout
+  cutout.replace(
+    'if(rgba.w<in.coloring.w)',
+    'if(rgba.w<.34||(in.coloring.w-.34)/1.1>=hash2(floor(in.position.xy)))',
+  )
 
 function roots(b: Band) {
   return wgsl`

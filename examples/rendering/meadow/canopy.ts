@@ -1,0 +1,226 @@
+import { sequence } from './planting'
+import { extent, wrap, type Land } from './land'
+import type { Pose } from './camera'
+import { wgsl } from '@everlight/rendering'
+
+export const structureSize = 8 * 896
+export const branchCount = 64 * 12 * 6 + 320 * 5 * 6
+export const foliageCount = 512 * 6
+const tile = 32
+const sides = extent / tile
+const group = (x: number, z: number) => ((x + sides) & (sides - 1)) + ((z + sides) & (sides - 1)) * sides
+// Bins in metres are independent of resolution. A crown is at most 46 m from
+// its transition. Never drop nearer trees to enforce a fixed number per shot.
+export function treeIndex(land: Land) {
+  const bins = Array.from({ length: sides * sides }, () => [] as number[])
+  const trees = land.trees
+  for (let i = 0; i < trees.length; i += 4)
+    bins[group(Math.floor(trees[i] / tile), Math.floor(trees[i + 1] / tile))].push(i)
+  return (p: Pose) => {
+    const out: number[] = []
+    const px = Math.floor(p.x / tile),
+      pz = Math.floor(p.z / tile)
+    const elevation = land.height(p.x, p.z) + p.height
+    for (let j = pz - 2; j <= pz + 2; j++)
+      for (let i = px - 2; i <= px + 2; i++) {
+        for (const k of bins[group(i, j)]) {
+          const x = trees[k],
+            z = trees[k + 1],
+            h = trees[k + 2]
+          const dx = wrap(x - p.x),
+            dz = wrap(z - p.z),
+            dy = land.height(x, z) - elevation
+          const radius = Math.min(46, 12 + h * 2.24)
+          if (dx * dx + dz * dz + dy * dy > radius * radius) continue
+          const front = Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz
+          if (Math.cos(p.pitch) * front + Math.sin(p.pitch) * (dy + h * 0.5) < -h) continue
+          if (
+            Math.abs(Math.cos(p.yaw) * dx - Math.sin(p.yaw) * dz) >
+            Math.max(0, front) * 0.91 + h + Math.abs(dy)
+          )
+            continue
+          out.push(x, z, h, trees[k + 3])
+        }
+      }
+    return new Float32Array(out)
+  }
+}
+
+// The sprigs occupy 3D branches. Each fork carries a different lighting
+// gradient and a mix of backlit and occluded leaves.
+export function sprigs(seed: number) {
+  const rng = sequence(seed)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 2048
+  const ctx = canvas.getContext('2d')!
+  const vary = (n: number) => n * (rng() * 2 - 1)
+  function stroke(x: number, y: number, u: number, v: number, r: number, color: string) {
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(u, v)
+    ctx.strokeStyle = color
+    ctx.lineWidth = r
+    ctx.stroke()
+  }
+  for (let k = 0; k < 16; k++) {
+    const pine = k >= 8
+    ctx.save()
+    ctx.translate((k % 4) * 512, Math.floor(k / 4) * 512)
+    ctx.beginPath()
+    ctx.rect(2, 2, 508, 508)
+    ctx.clip()
+    for (let j = 0; j < 17; j++) {
+      const theta = j * 2.39996 + vary(0.44)
+      const r = 85 + rng() * 111
+      const dx = r * Math.cos(theta),
+        dy = r * Math.sin(theta)
+      stroke(256, 281, 256 + dx, 256 + dy, 1 + rng() * 4, '#443821')
+      for (let t = 0; t < (pine ? 18 : 9); t++) {
+        const d = 0.22 + 0.78 * rng()
+        const bx = 256 + dx * d,
+          by = 281 + (dy - 25) * d
+        const a = theta + (t % 2 ? 1 : -1) * (0.42 + rng())
+        const x = bx + (36 + rng() * 14) * Math.cos(a),
+          y = by + (36 + rng() * 14) * Math.sin(a)
+        stroke(bx, by, x, y, 1.8, '#493622')
+        for (let b = 0; b < (pine ? 26 : 8); b++) {
+          const u = rng(),
+            xx = bx + (x - bx) * u,
+            yy = by + (y - by) * u
+          const angle = a + vary(1.81)
+          const lum = (0.44 + rng() * 0.74) * (0.55 + d * 0.68) * (0.69 + (0.49 * j) / 17)
+          const paint = (f: number) =>
+            'rgb(' +
+            [pine ? 124 : 151, pine ? 119 : 138, 64].map((c) => Math.floor(c * lum * f)).join(',') +
+            ')'
+          const len = pine ? 16 + rng() * 24 : 12 + rng() * 26
+          if (pine) {
+            stroke(xx, yy, xx + len * Math.cos(angle), yy + len * Math.sin(angle), 1.6 + rng(), paint(1))
+          } else {
+            ctx.save()
+            ctx.translate(xx, yy)
+            ctx.rotate(angle)
+            const w = len * (0.28 + 0.39 * rng())
+            for (const dir of [-1, 1]) {
+              ctx.beginPath()
+              ctx.moveTo(0, 0)
+              ctx.bezierCurveTo(len * 0.32, w * dir, len * 0.68, w * dir, len, 0)
+              ctx.quadraticCurveTo(len * 0.39, w * 0.14, 0, 0)
+              ctx.fillStyle = paint(dir < 0 ? 0.82 : 1.15)
+              ctx.fill()
+            }
+            stroke(0, 0, len * 0.91, 0, 0.88, paint(1.22))
+            ctx.restore()
+          }
+        }
+      }
+    }
+    ctx.restore()
+  }
+  return canvas
+}
+
+const structure = wgsl`
+struct WoodOut {
+  @builtin(position) position:vec4f,
+  @location(0) uv:vec2f,
+  @location(1) normal:vec3f,
+  @location(2) rel:vec3f,
+  @location(3) light:vec3f,
+  @location(4) blend:f32,
+}
+fn corner(i:u32)->vec2f {
+  let k=i%6u;
+  return vec2f(select(0.,1.,k==1u||k==3u||k==4u),select(0.,1.,k==2u||k==4u||k==5u));
+}
+@vertex
+fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->WoodOut {
+  let local=fract((specimen.xy-u.eye.xz)/2048.+.5)*2048.-1024.;
+  let p=u.eye.xz+local;
+  let data=field(p);
+  let root=vec3f(local.x,data.x-u.eye.y,local.y);
+  let species=u32(specimen.w);
+  let s=fract(specimen.w);
+  let h=specimen.z;
+  let limit=min(46.,12.+2.24*h);
+  let blend=1.-smoothstep(limit*.64,limit,length(root));
+  let t=corner(index);
+  let spin=6.283*s;
+  let sc=vec2f(cos(spin),sin(spin));
+  let hscale=h*(.84+.38*fract(s*31.));
+  let woodTint=mix(vec3f(.78,.9,.78),vec3f(1.1,1.,.88),s);
+  let lightLevel=.71+.29*data.y;
+`
+const finish = wgsl`
+  let rotated=vec2f(pos.x*sc.x-pos.z*sc.y,pos.z*sc.x+pos.x*sc.y);
+  let sway=breeze(p)*.014*pos.y*pos.y*h;
+  let rel=root+vec3f(rotated.x*hscale+sway,pos.y*h-.02*h,rotated.y*hscale);
+  let normal=vec3f(axis.x*sc.x-axis.z*sc.y,axis.y,axis.z*sc.x+axis.x*sc.y);
+  return WoodOut(clip(rel),uv,normal,rel,rgb,blend);
+}
+`
+export const timber =
+  structure +
+  wgsl`
+  let trunk=index<4608u;
+  let sides=select(5u,12u,trunk);
+  let ring=select((index-4608u)/30u+64u,index/72u,trunk);
+  let segment=skeleton[species*896u+ring];
+  let line=segment.high.xyz-segment.low.xyz;
+  let along=normalize(line+vec3f(0,.00001,0));
+  let tangent=select(normalize(cross(along,vec3f(0,0,1))),vec3f(1,0,0),trunk);
+  let bitangent=select(cross(tangent,along),vec3f(0,0,1),trunk);
+  let angle=(f32((index/6u)%sides)+t.x)/f32(sides);
+  let axis=tangent*cos(angle*6.2831853)+bitangent*sin(angle*6.2831853);
+  let r=mix(segment.low.w,segment.high.w,t.y)*(1.+.061*sin(31.416*angle+spin));
+  let stem=mix(segment.low.xyz,segment.high.xyz,t.y);
+  let pos=stem+axis*r+select((t.y-.5)*.008*along,vec3f(0),trunk);
+  let uv=vec2f(angle*select(1.,2.,trunk)+s,-(pos.y+pos.z*.26)*h*.79+s);
+  let rgb=woodTint*(.81+.42*s)*lightLevel*mix(.55,1.,smoothstep(.0,.13,pos.y));
+` +
+  finish +
+  wgsl`
+@fragment
+fn fragment(in:WoodOut)->Out {
+  let base=textureSample(bark,tiled,in.uv).rgb;
+  let detail=textureSample(barkNormal,tiled,in.uv).rgb*2.-1.;
+  if(in.blend<hash2(floor(in.position.xy))){discard;}
+  let n=normalize(in.normal);
+  let bump=normalize(n+vec3f(n.z*detail.x,detail.y,-n.x*detail.x)*.84);
+  let sunlight=normalize(vec3f(-1,.39,.225));
+  let facing=max(0.,dot(bump,sunlight));
+  let gaps=smoothstep(.3,.78,noise(in.rel.xz+u.eye.xz+vec2f(1.7,2.3)*in.rel.y));
+  let color=base*(.56+.18*detail.z+.79*facing*gaps)*in.light+vec3f(.012,.018,.025);
+  return Out(vec4f(aerial(color,in.rel),1.));
+}
+`
+export const leaves =
+  structure +
+  wgsl`
+  let k=index/6u;
+  let part=skeleton[species*896u+k+384u];
+  let g=fract(f32(k)*.618034+s);
+  let a=g*6.2831853;
+  let az=vec3f(cos(a),0.,sin(a));
+  let tilt=fract(g*134.74)*2.32-1.16;
+  let across=vec3f(-az.z*sin(tilt),cos(tilt),az.x*sin(tilt));
+  let span=select(.151,.119,species>=4u)*(.68+.61*fract(g*75.));
+  let anchor=part.high.xyz;
+  let flutter=sin(u.eye.w*(1.72+g)+g*41.)*u.facing.z*.007;
+  let pos=anchor+span*((t.x-.5)*az+(t.y-.5)*across)+vec3f(flutter,flutter*.47,.0);
+  let axis=cross(az,across);
+  let cellId=floor(8.*fract(g*61.))+select(0.,8.,species>=4u);
+  let uv=(vec2f(cellId%4.,floor(cellId*.25))+vec2f(t.x,1.-t.y)*.99+.005)*.25;
+  let side=clamp(.85-(anchor.x*sc.x-anchor.z*sc.y)*1.43,.48,1.35);
+  let rgb=woodTint*part.low.w*lightLevel*side*(.51+.66*anchor.y)*(.68+.54*fract(g*49.));
+` +
+  finish +
+  wgsl`
+@fragment
+fn fragment(in:WoodOut)->Out {
+  let tex=textureSample(twigs,tiled,in.uv);
+  if(tex.a<.4||in.blend<hash2(floor(in.position.xy))){discard;}
+  let trans=.94+.31*abs(dot(in.normal,vec3f(-.83,.38,.24)));
+  return Out(vec4f(aerial(tex.rgb*(in.light*trans/tex.a),in.rel),1.));
+}
+`

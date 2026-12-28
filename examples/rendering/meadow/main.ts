@@ -4,6 +4,7 @@ import { createWebGL2Device } from '@everlight/rendering/webgl2'
 import { grassland, habitat, world } from './scene'
 import { survey } from './land'
 import { lens } from './camera'
+import { sprigs } from './canopy'
 import { patchSet } from './patches'
 import { meadow } from './planting'
 import { woodlandAtlas } from './woodland'
@@ -33,7 +34,15 @@ async function start() {
   const land = survey(meadow.seed)
   const count = land.trees.length / 4
   const state = { eye: [0, 0, 0, 0], facing: [1, 0, 1, 0] }
-  const assets = { land, trees: cutout(wood, 7), herbs: cutout(herbarium(meadow.seed), 7) }
+  const assets = {
+    land,
+    skeleton: wood.skeleton,
+    trees: cutout(wood.wood, 7),
+    bark: cutout(wood.bark, 7),
+    barkNormal: cutout(wood.normals, 7),
+    twigs: cutout(sprigs(meadow.seed), 7),
+    herbs: cutout(herbarium(meadow.seed), 7),
+  }
   const cells = patchSet(land)
   cells.update(ui.pose)
   const renderer = createRenderer({
