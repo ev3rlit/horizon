@@ -1,5 +1,6 @@
 import { extent, type Land } from './land'
 import { meadow, mulchLayer } from './planting'
+import { lift, toSurvey, valley, mapStretch, grade } from './watershed'
 import { area, batch } from './ribbons'
 import type { Pose } from './camera'
 
@@ -31,7 +32,15 @@ function envelope(values: Float16Array, x: number, z: number, span: number) {
 export const groundBounds = (land: Land) => {
   if (land.data.length !== extent * extent * 4) return null
   const values = new Float16Array(land.data.buffer, land.data.byteOffset, land.data.length)
-  return (x: number, z: number, span: number) => envelope(values, x, z, span + 0.022)
+  return (x: number, z: number, span: number) => {
+    const r = span + 0.022
+    if (Math.max(Math.abs(x), Math.abs(z)) + r <= valley) return envelope(values, x, z, r)
+    const { u, v } = toSurvey(x, z)
+    const { low, high, cover } = envelope(values, u, v, r * mapStretch)
+    const y = lift(x, z),
+      padding = r * grade + 0.008
+    return { low: low + y - padding, high: high + y + padding, cover }
+  }
 }
 export function bedDraw(land: Land, pose: Pose, source: { data: Float32Array; cast: number }) {
   const bounds = groundBounds(land)

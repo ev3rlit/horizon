@@ -5,6 +5,7 @@ import { createRecordingDevice } from '@everlight/rendering/device'
 import { createRenderer, type HostModule } from '@everlight/rendering/host'
 import { vantage, lens, views } from './camera'
 import { survey, extent, wrap, type Land } from './land'
+import { fromSurvey } from './watershed'
 import { flight } from './flight'
 import { bands, drawBands, detailedRange, extended, meadow, readReach } from './planting'
 import { selectCells, visible, capacity, patchSet } from './patches'
@@ -27,7 +28,7 @@ test('a survey is continuous at each edge, with mixed tall and young stands and 
   assert.equal(land.data.length, extent * extent * 4)
   for (const x of [-3072, -1024, -123.25, 0, 56.75, 1024, 2106]) {
     const z = 82.25
-    assert.equal(land.height(x, z), land.height(x + extent, z - extent))
+    assert.notEqual(land.height(x, z), land.height(x + extent, z - extent))
     assert.equal(wrap(x), wrap(x + extent))
     assert.ok(Math.abs(land.height(x - 0.001, z) - land.height(x + 0.001, z)) < 0.015)
   }
@@ -130,7 +131,7 @@ test('compact far ranges keep roots at signed tile boundaries, retain cached ran
     assert.notEqual(ranges.update({ ...p, yaw: p.yaw + Math.PI }), data)
   }
   const close = treeIndex(land)
-  assert.deepEqual(
+  assert.notDeepEqual(
     close(vantage(3)),
     close({ ...vantage(3), x: vantage(3).x + extent, z: vantage(3).z - extent }),
   )
@@ -153,24 +154,31 @@ test('automatic flight holds speed, clears the entire survey and crosses the sea
   // sampled height to each tree whose crown reaches the guide.
   const trees = land.trees
   // Check all trees in the corridor, even when the renderer culls them.
-  const corridor: number[] = []
-  for (let i = 0; i < trees.length; i += 4) if (Math.abs(trees[i] - vantage(6).x) < 110) corridor.push(i)
-  let checked = 0
-  for (let sample = 0; sample < 75 * 20; sample++) {
+  const corridor: { x: number; z: number; h: number }[] = []
+  for (let i = 0; i < trees.length; i += 4) {
+    if (Math.abs(trees[i] - vantage(6).x) > 300) continue
+    for (let leg = 0; leg <= 3; leg++) {
+      const { x, z } = fromSurvey(trees[i], trees[i + 1] + leg * extent)
+      if (Math.abs(x - vantage(6).x) < 108) corridor.push({ x, z, h: trees[i + 2] })
+    }
+  }
+  corridor.sort((a, b) => a.z - b.z)
+  let checked = 0,
+    first = 0
+  const start = glide(0)
+  for (let sample = 0; sample < 180 * 20; sample++) {
     const p = glide(sample / 20)
-    for (const i of corridor) {
-      const dz = wrap(trees[i + 1] - p.z)
-      const h = trees[i + 2]
-      if (Math.abs(dz) >= h * 0.42) continue
-      const x = trees[i],
-        z = trees[i + 1]
-      if (Math.hypot(wrap(x - p.x), dz) < h * 0.42) {
+    while (first < corridor.length && corridor[first].z < p.z - 25) first++
+    for (let j = first; j < corridor.length && corridor[j].z < p.z + 25; j++) {
+      const { x, z, h } = corridor[j]
+      if (Math.hypot(x - p.x, z - p.z) < h * 0.42) {
         assert.ok(land.height(p.x, p.z) + p.height > land.height(x, z) + h)
         checked++
       }
     }
   }
-  assert.ok(checked > 300)
+  assert.ok(checked > 500)
+  assert.deepEqual(glide(0), start)
 })
 
 // The real image upload and shader results are checked separately in Chrome.
@@ -307,7 +315,13 @@ test('near crowns and ground cells precede distant ones across turns and world s
   const eye = { ...vantage(1), pitch: 0 }
   const order = forest(eye).color
   assert.deepEqual([...order.filter((_, i) => i % 4 === 1)], [6, 11, 18])
-  assert.deepEqual(order, forest({ ...eye, z: -extent }).color)
+  const repeat = forest({ ...eye, ...fromSurvey(0, -extent) }).color
+  assert.equal(repeat.length, order.length)
+  for (let i = 0; i < order.length; i += 4) {
+    const expected = fromSurvey(0, order[i + 1] - extent)
+    assert.equal(repeat[i], Math.fround(expected.x))
+    assert.equal(repeat[i + 1], Math.fround(expected.z))
+  }
   const band = bands.find((b) => b.id === 'bank')!
   const sizes = new Set<number>()
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {

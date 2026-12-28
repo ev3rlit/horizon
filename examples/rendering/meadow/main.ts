@@ -63,7 +63,7 @@ async function start() {
   const cover = extended(readReach(query))
   const cells = patchSet(land, cover, wood.skeleton)
   status.reach = String(readReach(query))
-  const fly = flight(land)
+  const fly = flight(land, cells.stands)
   if (ui.fast) ui.pose = fly(ui.time)
   const herbs = herbarium(meadow.seed)
   const assets = {

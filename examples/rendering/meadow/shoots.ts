@@ -1,7 +1,7 @@
 import { outerLeafRange, budShape } from './buds'
 import { meadow } from './planting'
 import { wgsl } from '@everlight/rendering'
-import { wrap, type Land } from './land'
+import type { Land } from './land'
 import type { Pose } from './camera'
 import { shoots, recordCount } from './canopy'
 
@@ -83,8 +83,8 @@ export function selectShoots(
       z = trees[i + 1],
       height = trees[i + 2],
       type = trees[i + 3]
-    const dx = wrap(x - pose.x),
-      dz = wrap(z - pose.z),
+    const dx = x - pose.x,
+      dz = z - pose.z,
       dy = land.height(pose.x + dx, pose.z + dz) - eye
     if (
       dx * dx + dz * dz > (reach + height * 0.85) ** 2 ||
@@ -256,7 +256,7 @@ struct BudVertex {
 }
 @vertex
 fn vertex(@builtin(vertex_index) index:u32,${prepared ? '@builtin(instance_index) slot:u32,' : ''}@location(0) specimen:vec4f,@location(1) bud:vec4f)->BudVertex {
-  let p=specimen.xy+round((u.eye.xz-specimen.xy)/2048.)*2048.;
+  let p=specimen.xy;
   let ground=field(p);
   let root=vec3f(p.x,ground.x,p.y)-u.eye.xyz;
   ${specimenData}

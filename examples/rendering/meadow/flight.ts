@@ -1,5 +1,6 @@
 import { vantage } from './camera'
-import { extent, wrap, type Land } from './land'
+import { extent, type Land } from './land'
+import { directory, neighbourhood } from './horizon'
 
 // One continuous flight. The guide is parameterised by horizontal arc length
 // so changing the render rate does not change the path or the flight speed.
@@ -7,42 +8,68 @@ const speed = 33
 const origin = vantage(6)
 const phase = (4 * Math.PI) / extent
 const track = (s: number) => origin.x + 33 * Math.sin(phase * s) + 22 * (1 - Math.cos(2 * phase * s))
-const cyclic = (s: number) => ((s % extent) + extent) % extent
-export function flight(land: Land) {
-  const profile = new Float64Array(extent),
-    arc = new Float64Array(extent + 1)
+const block = 512
+const climb = 130
+const blur = 13
+const halo = climb + blur
+
+export function flight(land: Land, stands = directory(land.trees)) {
+  const arc = new Float64Array(extent + 1)
   for (let i = 0; i < extent; i++) {
-    profile[i] = land.height(track(i), origin.z + i) + 3.2
     arc[i + 1] = arc[i] + Math.hypot(1, track(i + 1) - track(i))
   }
-  // Crown heights come from the same stand declaration as the renderer.
-  for (let at = 0; at < land.trees.length; at += 4) {
-    const x = land.trees[at],
-      z = land.trees[at + 1],
-      h = land.trees[at + 2]
-    if (Math.abs(wrap(x - track(z - origin.z))) > 20) continue
-    const radius = h * 0.54 + 1.4
-    const top = land.height(x, z) + h + 3.2
-    for (let i = Math.floor(z - origin.z - radius); i <= z - origin.z + radius; i++) {
-      if (Math.hypot(wrap(x - track(i)), z - origin.z - i) > radius) continue
-      profile[cyclic(i)] = Math.max(profile[cyclic(i)], top)
+
+  // Only the horizontal arc repeats. Build each short section in absolute
+  // metres, including enough neighbouring terrain and crown heights for
+  // *both* filters. Adjacent sections agree even after a long seek.
+  function trace(start: number) {
+    const first = start - halo
+    const raw = Float64Array.from(
+      { length: block + 2 * halo + 1 },
+      (_, i) => land.height(track(first + i), origin.z + first + i) + 3.2,
+    )
+    const pad = 24
+    for (let z0 = first - pad; z0 <= first + raw.length + pad; z0 += 32) {
+      // The guide moves at most 0.48 m sideways per metre forward.
+      // The tallest crown in the survey is narrower than the extra pad.
+      neighbourhood(stands, track(z0 + 16), origin.z + z0 + 16, 40, (x, z, h) => {
+        const s = z - origin.z
+        if (s < z0 || s >= z0 + 32) return
+        const radius = h * 0.54 + 1.4
+        if (Math.abs(x - track(s)) > radius * 1.5) return
+        const top = land.height(x, z) + h + 3.2
+        for (
+          let i = Math.max(0, Math.ceil(s - first - radius));
+          i < raw.length && first + i <= s + radius;
+          i++
+        ) {
+          if (Math.hypot(x - track(first + i), s - first - i) <= radius) raw[i] = Math.max(raw[i], top)
+        }
+      })
     }
+    const safe = Float64Array.from({ length: block + 2 * blur + 1 }, (_, i) => {
+      let top = raw[i + climb]
+      for (let j = -climb; j <= climb; j++) top = Math.max(top, raw[i + climb + j] - 0.0043 * j * j)
+      return top
+    })
+    return Float64Array.from({ length: block + 1 }, (_, i) => {
+      let sum = 0
+      for (let j = -blur; j <= blur; j++) sum += safe[i + blur + j] * (blur + 1 - Math.abs(j))
+      return sum / (blur + 1) ** 2
+    })
   }
-  // Smooth the upper envelope rather than following every bump in the ground.
-  // A quadratic support function starts the climb before the first branches.
-  const safe = Float64Array.from(profile, (top, i) => {
-    for (let j = -130; j <= 130; j++) top = Math.max(top, profile[cyclic(i + j)] - 0.0043 * j * j)
-    return top
-  })
-  const smooth = Float64Array.from(safe, (_, i) => {
-    let sum = 0
-    for (let j = -13; j <= 13; j++) sum += safe[cyclic(i + j)] * (14 - Math.abs(j))
-    return sum / 196
-  })
+  const cache = new Map<number, Float64Array>()
   const elevation = (d: number) => {
-    const n = Math.floor(d),
-      w = d - n
-    return smooth[cyclic(n)] * (1 - w) + smooth[cyclic(n + 1)] * w
+    const start = Math.floor(d / block) * block
+    let profile = cache.get(start)
+    if (!profile) {
+      profile = trace(start)
+      if (cache.size >= 4) cache.delete(cache.keys().next().value!)
+      cache.set(start, profile)
+    }
+    const i = Math.floor(d) - start,
+      w = d - start - i
+    return profile[i] * (1 - w) + profile[i + 1] * w
   }
   return (seconds: number) => {
     const distance = (seconds * speed) % arc[extent]

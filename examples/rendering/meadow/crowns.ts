@@ -20,9 +20,10 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) instance:u32
   let id=instance%${stride}u;
   if(id>=u32(record.y)){return absentCrown();}
   let specimen=stems[u32(record.x)+id].placement;
-  let p=specimen.xy+record.zw;
+  let q=specimen.xy+record.zw;
+  let p=worldAt(q);
   let local=p-u.eye.xz;
-  let data=field(p);
+  let data=terrainAt(p,q);
   let r=vec3f(local.x,data.x-u.eye.y,local.y);
   let distance=length(r);
   let h=specimen.z;

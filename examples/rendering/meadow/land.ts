@@ -1,3 +1,4 @@
+import { toSurvey, lift } from './watershed'
 import { sequence } from './planting'
 
 // A 1 m survey with a periodic boundary. Ground, plant roots, shade and the
@@ -74,7 +75,10 @@ export function survey(seed: number) {
       ((1 - u) * raster[index(a, b + 1) + channel] + u * raster[index(a + 1, b + 1) + channel]) * v
     )
   }
-  const height = (x: number, z: number) => sample(x, z, 0)
+  const height = (x: number, z: number) => {
+    const { u, v } = toSurvey(x, z)
+    return sample(u, v, 0) + lift(x, z)
+  }
   // Integrate the surrounding canopy rather than changing exposure every
   // time a single leaf crosses the lens. Keep highlights bounded in develop.
   const shadeAtEye = (x: number, z: number, altitude: number) => {
@@ -82,8 +86,7 @@ export function survey(seed: number) {
     let cover = 0
     for (let j = -2; j <= 2; j++)
       for (let i = -2; i <= 2; i++) {
-        const u = x + i * 2.6,
-          v = z + j * 2.6
+        const { u, v } = toSurvey(x + i * 2.6, z + j * 2.6)
         cover += sample(u, v, 3) * (0.54 + 0.46 * (1 - sample(u, v, 1)))
       }
     return 0.52 * smooth(saturate(cover / 15)) * smooth(saturate((18 - altitude) / 12))
@@ -118,7 +121,10 @@ export function survey(seed: number) {
         z = b + random() * 4
       const at = index(Math.floor(x), Math.floor(z))
       const slope =
-        Math.hypot(height(x + 2, z) - height(x - 2, z), height(x, z + 2) - height(x, z - 2)) * 0.25
+        Math.hypot(
+          sample(x + 2, z, 0) - sample(x - 2, z, 0),
+          sample(x, z + 2, 0) - sample(x, z - 2, 0),
+        ) * 0.25
       const nx = n(x - 41, z + 93, 128) * 117 + n(x, z, 32) * 48 + n(x + 5, z + 41, 8) * 18
       const nz = n(x + 113, z, 128) * 126 + n(x - 31, z + 15, 32) * 43 + n(x + 7, z, 8) * 15
       const u = x + nx,

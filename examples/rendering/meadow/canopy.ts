@@ -1,7 +1,8 @@
 import { budShape } from './buds'
 import { meadow, sequence } from './planting'
 import { sun } from './sun'
-import { extent, wrap, type Land } from './land'
+import type { Land } from './land'
+import { directory, neighbourhood } from './horizon'
 import type { Pose } from './camera'
 import { wgsl } from '@everlight/rendering'
 import { shoots, recordCount, structureSize, fullyBranched, lastBough } from './boughs'
@@ -9,9 +10,6 @@ import { shoots, recordCount, structureSize, fullyBranched, lastBough } from './
 export { shoots, recordCount, structureSize }
 export const branchCount = 64 * 12 * 6 + 320 * 5 * 6
 export const foliageCount = shoots * 6
-const tile = 32
-const sides = extent / tile
-const group = (x: number, z: number) => ((x + sides) & (sides - 1)) + ((z + sides) & (sides - 1)) * sides
 // Bound every woody segment and leaf plane by height. This rejects tall
 // trees whose bases alone cross the projection. Each band includes the
 // maximum wind and stretch selectable by the inspector.
@@ -64,14 +62,10 @@ export function shadesEye(x: number, y: number, z: number, h: number, bands: Pro
 
 // Bins in metres are independent of resolution. A crown is at most 46 m from
 // its transition. Never drop nearer trees to enforce a fixed number per shot.
-export function treeIndex(land: Land, skeleton?: Float32Array) {
+export function treeIndex(land: Land, skeleton?: Float32Array, stands = directory(land.trees)) {
   const profiles = skeleton && shadowProfiles(skeleton)
-  const bins = Array.from({ length: sides * sides }, () => [] as number[])
-  const trees = land.trees
-  for (let i = 0; i < trees.length; i += 4)
-    bins[group(Math.floor(trees[i] / tile), Math.floor(trees[i + 1] / tile))].push(i)
   return (p: Pose) => {
-    const frontOrder: { distance: number; offset: number }[] = [],
+    const frontOrder: { distance: number; x: number; z: number; h: number; type: number }[] = [],
       shade: number[] = []
     const ca = Math.cos(p.yaw),
       sa = Math.sin(p.yaw),
@@ -81,43 +75,38 @@ export function treeIndex(land: Land, skeleton?: Float32Array) {
       tx = (ty * 16) / 9,
       fx = Math.hypot(1, tx),
       fy = Math.hypot(1, ty)
-    const px = Math.floor(p.x / tile),
-      pz = Math.floor(p.z / tile)
     const elevation = land.height(p.x, p.z) + p.height
-    for (let j = pz - 3; j <= pz + 3; j++)
-      for (let i = px - 3; i <= px + 3; i++) {
-        for (const k of bins[group(i, j)]) {
-          const x = trees[k],
-            z = trees[k + 1],
-            h = trees[k + 2]
-          const dx = wrap(x - p.x),
-            dz = wrap(z - p.z),
-            dy = land.height(x, z) - elevation
-          const center = dy + h * 0.5
-          // A trunk behind the eye can still shade visible grasses. Select
-          // against the light before testing the camera's four side planes.
-          const bounds = 0.84 * h + 0.6
-          if (shadesEye(dx, dy, dz, h, profiles?.[Math.floor(trees[k + 3])] ?? conservative))
-            shade.push(x, z, h, trees[k + 3])
-          const radius = Math.min(46, 12 + h * 2.24)
-          if (dx * dx + dz * dz + dy * dy > radius * radius) continue
-          const along = sa * dx + ca * dz
-          const front = cp * along + sp * center
-          if (
-            Math.abs(ca * dx - sa * dz) > front * tx + bounds * fx ||
-            Math.abs(cp * center - sp * along) > front * ty + bounds * fy
-          )
-            continue
-          frontOrder.push({ distance: dx * dx + dz * dz + center * center, offset: k })
-        }
-      }
+    neighbourhood(stands, p.x, p.z, 96, (x, z, h, type) => {
+      const dx = x - p.x,
+        dz = z - p.z,
+        dy = land.height(x, z) - elevation
+      const center = dy + h * 0.5
+      // A trunk behind the eye can still shade visible grasses. Select
+      // against the light before testing the camera's four side planes.
+      const bounds = 0.84 * h + 0.6
+      if (shadesEye(dx, dy, dz, h, profiles?.[Math.floor(type)] ?? conservative))
+        shade.push(x, z, h, type)
+      const radius = Math.min(46, 12 + h * 2.24)
+      if (dx * dx + dz * dz + dy * dy > radius * radius) return
+      const along = sa * dx + ca * dz
+      const front = cp * along + sp * center
+      if (
+        Math.abs(ca * dx - sa * dz) > front * tx + bounds * fx ||
+        Math.abs(cp * center - sp * along) > front * ty + bounds * fy
+      )
+        return
+      frontOrder.push({ distance: dx * dx + dz * dz + center * center, x, z, h, type })
+    })
     // Near branches go first for early depth rejection, independent of
     // camera yaw. Leave the sun's order alone when only the eye turns.
     frontOrder.sort((a, b) => a.distance - b.distance)
     const color = new Float32Array(4 * frontOrder.length)
     for (let i = 0; i < frontOrder.length; i++) {
-      const k = frontOrder[i].offset
-      for (let j = 0; j < 4; j++) color[4 * i + j] = trees[k + j]
+      const { x, z, h, type } = frontOrder[i]
+      color[4 * i] = x
+      color[4 * i + 1] = z
+      color[4 * i + 2] = h
+      color[4 * i + 3] = type
     }
     return { color, cast: new Float32Array(shade) }
   }
@@ -219,9 +208,9 @@ struct WoodOut {
 }
 @vertex
 fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f${joints ? ',@location(1) knot:vec4f' : ''})->WoodOut {
-  // Remove the integer repeat before the subtraction. Folding relative
-  // coordinates through fract() loses fractional motion near the camera.
-  let p=specimen.xy+round((u.eye.xz-specimen.xy)/2048.)*2048.;
+  // The host has unwrapped and placed this root in world space, including
+  // the distant survey's shear. Subtract the eye only once.
+  let p=specimen.xy;
   let local=p-u.eye.xz;
   let data=field(p);
   let root=vec3f(local.x,data.x-u.eye.y,local.y);

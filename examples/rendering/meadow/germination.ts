@@ -1,5 +1,6 @@
 import { farSurface } from '@everlight/rendering/features'
 import { extent, type Land } from './land'
+import { toSurvey } from './watershed'
 import { area, batch } from './ribbons'
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -44,10 +45,11 @@ export function seedbed(land: Land, step: number) {
         q = (z + b) * step
       // Outside the validated filter footprint keep the whole candidate.
       if (reliable && Math.max(Math.abs(p), Math.abs(q)) < 32768) {
-        const x0 = Math.floor(p),
-          z0 = Math.floor(q),
-          u = p - x0,
-          v = q - z0
+        const chart = toSurvey(p, q)
+        const x0 = Math.floor(chart.u),
+          z0 = Math.floor(chart.v),
+          u = chart.u - x0,
+          v = chart.v - z0
         const aa = index(x0, z0),
           ab = index(x0 + 1, z0),
           ba = index(x0, z0 + 1),

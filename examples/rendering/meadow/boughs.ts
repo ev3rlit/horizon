@@ -1,5 +1,5 @@
 import type { Pose } from './camera'
-import { wrap, type Land } from './land'
+import type { Land } from './land'
 import { meadow } from './planting'
 
 export const shoots = 1280
@@ -70,8 +70,8 @@ export function boughIndex(skeleton?: Float32Array) {
         z = trees[j + 1],
         height = trees[j + 2],
         type = trees[j + 3]
-      const dx = wrap(x - pose.x),
-        dz = wrap(z - pose.z)
+      const dx = x - pose.x,
+        dz = z - pose.z
       if (dx * dx + dz * dz > (lastBough + 0.78 * height + 0.21) ** 2) continue
       const dy = land.height(pose.x + dx, pose.z + dz) - eye
       if (dy > 0.11 * height + lastBough || dy < -1.14 * height - lastBough) continue

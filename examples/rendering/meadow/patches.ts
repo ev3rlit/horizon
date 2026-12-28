@@ -4,7 +4,7 @@ import { seedbed } from './germination'
 import { boughIndex } from './boughs'
 import { nearClumps } from './tillers'
 import { selectShoots, leavesPerShoot, preparedBuds } from './shoots'
-import { forwardGrid, horizon, stride } from './horizon'
+import { directory, forwardGrid, horizon, stride } from './horizon'
 import { reachesShadowMap } from './sun'
 import { treeIndex } from './canopy'
 import { farSpace, type HostContext, type HostModule } from '@everlight/rendering/host'
@@ -81,8 +81,9 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
   const tips = bands.findIndex((b) => b.id === 'filaments')
   let testTips = false
   const tufts = bands.findIndex((b) => b.id === 'tufts')
-  const trees = treeIndex(land, skeleton),
-    range = horizon(land)
+  const stands = directory(land.trees),
+    trees = treeIndex(land, skeleton, stands),
+    range = horizon(land, stands)
   const compact = bands.map((b) => (b.id === 'forbs' ? seedbed(land, b.step) : null))
   const candidates = new Uint32Array(bands.length)
   const instances = new Uint32Array(bands.length)
@@ -193,6 +194,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
   return {
     update,
     module,
+    stands,
     stems: range.sorted,
     forest: range.candidates,
     tillers: () => selected[bands.length + 4].length / 4,

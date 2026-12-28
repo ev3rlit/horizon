@@ -1,3 +1,4 @@
+import { drainage } from './watershed'
 import { wgsl } from '@everlight/rendering'
 export const common = wgsl`
 fn hash2(p:vec2f)->f32 {
@@ -92,10 +93,9 @@ fn fragment(@builtin(position) coords:vec4f)->Out {
   return illuminate(coords);
 }
 `
-export const landFunctions = wgsl`
-fn field(p:vec2f)->vec4f {
-  return textureSampleLevel(surveyMap,tiled,(p+.5)/2048.+.5,0.);
-}
+export const landFunctions =
+  drainage +
+  wgsl`
 fn soilHeight(p:vec2f)->f32 {
   return field(p).x+(noise(p*4.)-.5)*.012*(1.-smoothstep(2.,4.,length(p-u.eye.xz)));
 }
