@@ -8,13 +8,14 @@ test('v5 sends a mirrored native pointer schedule with one release at 1260 ms', 
   const back = schedule(2080, 1580)
   assert.equal(forward.length, 52)
   assert.equal(forward[0].type, 'mousePressed')
+  assert.equal(forward.at(-2)!.at, 1100)
   assert.deepEqual(forward.at(-1), { type: 'mouseReleased', value: 2080, at: 1260 })
   for (const [i, event] of forward.entries()) {
     assert.equal(event.at, back[i].at)
     assert.equal(event.value + back[i].value, 3660)
     if (i > 0 && i <= 50) {
       assert.equal(event.type, 'mouseMoved')
-      assert.equal(event.at, i * 25)
+      assert.equal(event.at, i * 22)
       assert.equal(event.value, 1580 + i * 10)
     }
   }

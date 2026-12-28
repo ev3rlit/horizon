@@ -17,6 +17,9 @@ export type Gesture = Omit<Round, 'display'> & {
   sent: number[]
 }
 
+// Move throughout the entire first second. Hold the endpoint from 1100 to
+// 1260 ms so a busy renderer can deliver the native range input before up.
+// Keep the timestamps unaltered. Any inversion still invalidates the run.
 export function schedule(from: number, target: number) {
   if (!endpoints.some((n) => n === from) || !endpoints.some((n) => n === target) || from === target)
     throw Error('Expected 1580 → 2080 or 2080 → 1580')
@@ -25,7 +28,7 @@ export function schedule(from: number, target: number) {
     ...Array.from({ length: 50 }, (_, i) => ({
       type: 'mouseMoved' as const,
       value: from + ((target - from) * (i + 1)) / 50,
-      at: 25 * (i + 1),
+      at: 22 * (i + 1),
     })),
     { type: 'mouseReleased' as const, value: target, at: 1260 },
   ]
