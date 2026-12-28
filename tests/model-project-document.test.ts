@@ -274,3 +274,49 @@ test('late preview acknowledgement releases one temporary lease and cannot displ
   assert.equal(value(doc.repick(frame, { ...ray, origin: [100, 0, 0] })).face, undefined)
   assert.equal(problem(doc.repick({ ...frame, device: 2 }, ray)).code, 'model.staleDisplay')
 })
+
+test('TALUS follows a wheel to its defining module and never guesses between two split floor ribs', async (t) => {
+  const asset = readFileSync(
+    new URL('../examples/procedural-modeling/pickup/talus.model.json', import.meta.url),
+    'utf8',
+  )
+  const project = value(compileModelProject(value(readModelProjectSync({ packageText: asset }))))
+  const doc = value(openModelProject(project, { scope }))
+  t.after(() => doc.dispose())
+  function present() {
+    return doc.present({
+      view: 'app',
+      device: 1,
+      async submit(model) {
+        return { value: model.artifact, confirmed: Promise.resolve(10), release() {} }
+      },
+    })
+  }
+  const a = value(await present())
+  const wheel = value(
+    doc.pick(a, { revision: a.displayRevision, instance: 'wheel_rubberRearR', triangle: 0 }),
+  )
+  assert.equal(wheel.location.group.file, 'project.yaml')
+  assert.equal(wheel.location.definition?.file, 'runninggear.json')
+  assert.equal(wheel.location.output?.file, 'tyre.json')
+  assert.ok(wheel.location.output!.start.line > 1)
+  const length = doc.inspect('wheel_rubberRearR').find((e) => e.field === 'bedLength')
+  assert.equal(length?.source.file, 'project.yaml')
+  assert.equal(length?.definition.file, 'design.json')
+  detail(doc)
+  const b = value(await present())
+  const again = value(doc.reselect(b, wheel))
+  assert.equal(again.kind, 'face')
+  assert.equal(problem(doc.reselect(b, { ...wheel })).code, 'model.selectionOwner')
+  const rib = value(doc.pick(b, { revision: b.displayRevision, instance: 'liner_dark', triangle: 624 }))
+  assert.equal(rib.location.output?.file, 'tail.json')
+  assert.deepEqual(rib.element?.key.slice(0, 2), [2, 0])
+  value(doc.edit({ tread: 315 }))
+  const c = value(await present())
+  assert.deepEqual(value(doc.reselect(c, rib)), {
+    kind: 'part',
+    part: 'liner_dark',
+    instance: 'liner_dark',
+    reason: 'topology',
+  })
+})

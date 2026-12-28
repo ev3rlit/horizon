@@ -288,6 +288,7 @@ export function linkEmit(source: ProjectSource, prototype: unknown, path: Source
       if (typeof binding !== 'string' || !Object.hasOwn(source.root.finishes ?? {}, binding))
         fail('project.reference', [...path, 'role'])
       r.out.key = prefix
+      r.out.origin = { file: env.file, path: p }
       build(
         r,
         s,
@@ -433,11 +434,13 @@ export function linkEmit(source: ProjectSource, prototype: unknown, path: Source
   return {
     inputs: [...inputs],
     run(values: Runtime['values'], out: ProjectOutput, reserve: Runtime['reserve']) {
-      const key = out.key
+      const key = out.key,
+        origin = out.origin
       try {
         ;(out.preview ? preview : detail)({ values, out, reserve }, {}, key)
       } finally {
         out.key = key
+        out.origin = origin
       }
     },
   }

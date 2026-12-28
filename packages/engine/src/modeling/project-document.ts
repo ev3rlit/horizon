@@ -17,6 +17,8 @@ import {
 import { pickModelFace, type ModelArtifact, type ModelHit } from './artifact.js'
 import { compileModelProject, type ProjectPlan, type ProjectEvaluation } from './project-plan.js'
 import { projectElement } from './project-output.js'
+import { controlSpan, locateProjectOutput, type ProjectLocation } from './project-document-location.js'
+export type { ProjectLocation } from './project-document-location.js'
 import { readModelProject, setProjectValues, type ProjectSource } from './project-source.js'
 import type { ModelDisplay, ModelFrame } from './publication.js'
 import { modelFrames, modelWrites, scheduleModelJob } from './publication-channel.js'
@@ -65,6 +67,7 @@ export type ProjectArgument = Readonly<{
   affects: string[]
   path: SourcePath
   source: SourceSpan
+  definition: SourceSpan
 }>
 export type ProjectFrame = ModelFrame & Readonly<{ drag?: number; request?: number }>
 export type ProjectPresentation = Readonly<{
@@ -77,7 +80,10 @@ export type ProjectPresentation = Readonly<{
     signal: AbortSignal,
   ) => Promise<ResourceLease<ModelArtifact> & { confirmed: Promise<number> }>
 }>
-type ProjectPick = Readonly<{
+export type ProjectSelection = Readonly<{
+  instance: string
+  triangle: number
+  location: ProjectLocation
   part: string
   face: ElementKey
   role?: string
@@ -86,6 +92,10 @@ type ProjectPick = Readonly<{
   element?: ReturnType<typeof projectElement>
   preview: boolean
 }>
+export type ProjectReselection = Readonly<
+  | { kind: 'face'; selection: ProjectSelection }
+  | { kind: 'part'; part: string; instance: string; reason: 'preview' | 'topology' }
+>
 type Snapshot = Readonly<{ plan: ProjectPlan; source: ProjectSource }>
 type Accepted = Snapshot & Readonly<{ model: ProjectEvaluation; revision: number; evaluation: number }>
 export type ProjectState = Accepted &
@@ -113,7 +123,9 @@ export type ProjectDocument = Readonly<{
   present(target: ProjectPresentation): Promise<Result<ProjectFrame>>
   invalidate(view: string, device: number): void
   retain(): Result<ResourceLease<ModelDisplay>>
-  pick(frame: ProjectFrame, hit: ModelHit): Result<ProjectPick>
+  locate(instance: string, triangle?: number): Result<ProjectLocation>
+  pick(frame: ProjectFrame, hit: ModelHit): Result<ProjectSelection>
+  reselect(frame: ProjectFrame, selection: ProjectSelection): Result<ProjectReselection>
   /** Resolve the ray again against confirmed detail. Ambiguous contacts retain the part only. */
   repick(frame: ProjectFrame, ray: ModelRay): Result<ModelRepick>
   save(
@@ -187,6 +199,14 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
       },
     )
     const save = modelWrites<ProjectSource>()
+    // Tokens carry no mesh reference. A retained selection cannot pin an obsolete buffer.
+    const topology = new WeakMap<object, object>()
+    function topologyToken(faces: object) {
+      const token = topology.get(faces) ?? {}
+      topology.set(faces, token)
+      return token
+    }
+    const selected = new WeakMap<ProjectSelection, object>()
 
     function ensureOpen() {
       if (closed) fail('closed', [])
@@ -399,6 +419,7 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
               affects,
               path,
               source: checked(source.span(source.entry, path)),
+              definition: controlSpan(source, field),
             }
           }),
         )
@@ -501,6 +522,12 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
       },
       invalidate: frames.invalidate,
       retain: frames.retain,
+      locate(instance, triangle) {
+        return attempt(() => {
+          ensureOpen()
+          return locateProjectOutput(state.source, draft?.model ?? state.model, instance, triangle)
+        })
+      },
       pick(frame, hit) {
         return attempt(() => {
           ensureOpen()
@@ -525,11 +552,54 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
             !sameData(owner.mesh.faces[hit.triangle], picked.face)
           )
             fail('selectionOwner', ['instance'])
-          return {
+          const selection = freeze({
             ...picked,
+            instance: hit.instance,
+            triangle: hit.triangle,
+            location: locateProjectOutput(state.source, target, hit.instance, hit.triangle),
             address: address.slice(),
             element: projectElement(owner.mesh, hit.triangle),
             preview: !!draft,
+          })
+          selected.set(selection, topologyToken(owner.mesh.faces))
+          return selection
+        })
+      },
+      reselect(frame, selection) {
+        return attempt((): ProjectReselection => {
+          ensureOpen()
+          const token = selected.get(selection)
+          if (!token) fail('selectionOwner', ['selection'])
+          const shown = frames.read()
+          if (
+            !shown ||
+            draft ||
+            frame.quality !== 'detail' ||
+            frame.evaluation !== state.evaluation ||
+            !sameData(shown.frame, frame)
+          )
+            fail('staleDisplay', ['frame'])
+          const owner = state.model.artifact.instances.find((item) =>
+            sameData(state.model.addresses.get(item.id), selection.address),
+          )
+          if (!owner) fail('selectionOwner', ['instance'])
+          const { triangle } = selection
+          if (
+            selection.preview ||
+            token !== topologyToken(owner.mesh.faces) ||
+            !sameData(owner.mesh.faces[triangle], selection.face)
+          )
+            return {
+              kind: 'part',
+              part: owner.part,
+              instance: owner.id,
+              reason: selection.preview ? 'preview' : 'topology',
+            }
+          return {
+            kind: 'face',
+            selection: checked(
+              doc.pick(frame, { instance: owner.id, revision: frame.displayRevision, triangle }),
+            ),
           }
         })
       },

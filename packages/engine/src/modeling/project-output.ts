@@ -11,6 +11,7 @@ import {
 import { boxMesh } from '../geometry/tessellation/meshes.js'
 import type { Mesh, Vec3 } from '../geometry/tessellation/types.js'
 import type { ArtifactMesh } from './artifact.js'
+import type { SourcePath } from '../result.js'
 import { rotationXYZ } from './compile.js'
 import { fail } from './source.js'
 import type { ElementKey } from './solid.js'
@@ -29,10 +30,20 @@ const axis = (n: number) => {
     fail('project.limit', ['segments'], { value: String(n), limit: 4096 })
 }
 const metadata = new WeakMap<ArtifactMesh, readonly Range[]>()
+type Origin = { file: string; path: SourcePath }
+const origins = new WeakMap<Range, Origin>()
+const rangeAt = (mesh: ArtifactMesh, triangle: number) =>
+  metadata.get(mesh)?.find(([first, count]) => first <= triangle && triangle < first + count)
+
+/** Resolve the source expression for an emitted triangle without persisting it in renderer data. */
+export function projectOrigin(mesh: ArtifactMesh, triangle: number) {
+  const segment = rangeAt(mesh, triangle)
+  return segment && origins.get(segment)
+}
 
 /** Map a visible triangle to its original repeat key and local face number. */
 export function projectElement(mesh: ArtifactMesh, triangle: number) {
-  const r = metadata.get(mesh)?.find(([first, count]) => first <= triangle && triangle < first + count)
+  const r = rangeAt(mesh, triangle)
   return r && { key: r[2].slice(), triangle: triangle - r[0] }
 }
 
@@ -40,6 +51,7 @@ export function projectElement(mesh: ArtifactMesh, triangle: number) {
 // Compiled placement inputs use millimetres here. The shared tessellators use metres.
 export class ProjectOutput {
   key: (number | string)[] = []
+  origin?: Origin
   readonly ranges = new Map<string, Range[]>()
   private readonly layers = new Map<string, MeshPart[]>()
   private readonly blanks = new Map<string, Mesh>()
@@ -61,6 +73,7 @@ export class ProjectOutput {
     const ranges = this.ranges.get(role) ?? []
     const last = ranges.at(-1)
     ranges.push([last ? last[0] + last[1] : 0, mesh.indices.length / 3, this.key.slice()])
+    if (this.origin) origins.set(ranges.at(-1)!, this.origin)
     parts.push({ mesh, position: metric ? at : mm(at), rotation: turn && rotationXYZ(turn) })
     this.layers.set(role, parts)
     this.ranges.set(role, ranges)
