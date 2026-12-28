@@ -83,7 +83,14 @@ test('sun projection clips only caster work and leaves every colour candidate av
     heavy = patchSet(land, extended(8))
   const a = normal.update(p),
     b = heavy.update(p)
-  assert.ok(b > 5e6 && b > a * 9)
+  // Far grass and forest coverage can grow independently. Compare only
+  // the two layers whose radius changes in this stress case.
+  const { blades: normalLeaves, ears: normalEars, ...normalRest } = normal.breakdown()
+  const { blades: longLeaves, ears: longEars, ...longRest } = heavy.breakdown()
+  assert.deepEqual(normalRest, longRest)
+  assert.ok(b > 5e6 && b - a > 4.7e6)
+  assert.equal(b - a, longLeaves - normalLeaves + longEars - normalEars)
+  assert.ok(longLeaves > 9 * normalLeaves && longEars > 9 * normalEars)
   assert.equal(normal.forest(), heavy.forest())
   assert.ok(heavy.casters() < b * 0.25)
 })

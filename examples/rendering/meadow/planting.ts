@@ -13,9 +13,9 @@ export const bands = [
   { id: 'ears', step: 0.14, from: 0, to: 12.65, width: 0.009, height: 0.76, vertices: 22 },
   { id: 'forbs', step: 0.355, from: 0, to: 15.9, width: 0.36, height: 0.87, vertices: 300 },
   { id: 'tufts', step: 0.205, from: 0, to: 15.8, width: 0.63, height: 0.55, vertices: 6 },
-  { id: 'bank', step: 0.46, from: 10, to: 42, width: 1.32, height: 0.65, vertices: 4 },
-  { id: 'sward', step: 1.18, from: 30, to: 112, width: 3.2, height: 0.76, vertices: 4 },
-  { id: 'prairie', step: 2.03, from: 66, to: 416, width: 4.58, height: 0.92, vertices: 4 },
+  { id: 'bank', step: 0.321, from: 10, to: 42, width: 0.78, height: 0.65, vertices: 4 },
+  { id: 'sward', step: 0.735, from: 30, to: 112, width: 1.39, height: 0.76, vertices: 4 },
+  { id: 'prairie', step: 1.37, from: 66, to: 416, width: 2.23, height: 0.92, vertices: 4 },
 ] as const
 export const detailedRange = 2.8
 export const mulchLayer = {

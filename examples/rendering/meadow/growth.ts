@@ -167,12 +167,14 @@ fn fragment(in:Cutting)->Out {
 fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   let xz=u.eye.xz+rel.xz;
   let d=length(rel);
-  let top=smoothstep(.045,.38,-rel.y/max(.01,d))*smoothstep(4.,19.,-rel.y);
   let m=field(xz);
   let slope=field(xz+vec2f(1.,0.)).x-field(xz-vec2f(1.,0.)).x;
+  let fall=field(xz+vec2f(0.,1.)).x-field(xz-vec2f(0.,1.)).x;
+  let incline=dot(vec2f(slope,fall)*.5,rel.xz);
+  let top=smoothstep(.035,.42,(incline-rel.y)/max(.01,d));
   let sun=mix(vec3f(.51,.57,.61),vec3f(1.04,1.,.97),m.y);
   let corn=swardNoise(xz);
-  let hue=mix(vec3f(.335,.374,.186),vec3f(.763,.597,.331),saturate(.13+.61*m.z+.41*(corn-.5)));
+  let hue=mix(vec3f(.335,.374,.186),vec3f(.763,.597,.331),saturate(.1+.68*m.z+.53*(corn-.5)+.33*(noise(xz*.114)-.5)));
   let lod=clamp(log2(max(.05,d)*.022),0.,6.);
   let scan=textureSampleLevel(aerialScan,tiled,xz/54.,lod).rgb;
   let blades=textureSampleLevel(ground,tiled,xz/8.,lod+.7).rgb;
@@ -180,10 +182,13 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   let tips=dot(blades,vec3f(.3,.52,.18))-.44;
   let relief=(noise(xz*5.64)-.5)*.29+.81*surface+.65*tips;
   let light=clamp(.83+.43*slope,.43,1.27);
-  let tone=hue*sun*(.925+relief+.22*(corn-.5)+.086*breeze(xz)+.18*(noise(xz*.089)-.5))*light;
+  let tone=hue*sun*(.925+relief+.29*(corn-.5)+.096*breeze(xz)+.23*(noise(xz*.089)-.5))*light;
   let reflected=color*vec3f(1.128,1.084,1.023);
-  let sampleWeight=1.-(1.-.754*top)*(1.-.84*smoothstep(46.,375.,d));
-  return mix(reflected,tone,clamp(sampleWeight+.02,0.,.95));
+  // On a rising hill the viewer sees the tops even at low eye height.
+  // Keep the aggregate colour attached to the soil, never to the quad.
+  let weight=1.-(1.-.57*top)*(1.-.43*smoothstep(8.,46.,d))*(1.-.74*smoothstep(56.,344.,d));
+  let detail=(hash2(floor(xz*49.))-.5)*.061;
+  return mix(reflected,tone+detail,clamp(weight+.04,0.,.95));
 }
 `
       : ''
@@ -213,8 +218,9 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
   let overhead=smoothstep(.084,.72,-root.y/dist);
   let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead*near*far+h*(sway*select(1.,.51,shrub)*f*f+vec2f(.27*(variation-.5)*f,.14*f*(rand.y-.5)));
-  let rise=(field(p+delta).x-data.x)*overhead;
-  let rel=root+vec3f(delta.x,f*h-.036+rise,delta.y);
+  let rise=(field(p+delta).x-data.x);
+  let crownRipple=(noise((p+delta)*3.93)-.5)*.5;
+  let rel=root+vec3f(delta.x,f*h*(1.+crownRipple)-.036+rise,delta.y);
   let uv=cell(kind,vec2f(select(e,1.-e,rand.x<.5),1.-f));
   let warm=mix(vec3f(.77,.84,.79),vec3f(1.09,1.01,.93),dry);
   let baseTint=warm*ambient*select(vec3f(1.),vec3f(.853,.786,.794)*(.64+.34*data.y+.34*variation),sapling)*select(lit,.67+.51*lit,fern)*(.74+.55*fract(variation*11.))*(.76+.44*f);
