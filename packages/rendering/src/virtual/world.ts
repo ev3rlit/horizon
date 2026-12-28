@@ -39,6 +39,8 @@ export type GeometryStats = ReturnType<ReturnType<typeof createPageCache>['stats
   rasterFrame?: number
   rasterTriangles?: number
   rasterPixels?: number
+  /** Same readback as rasterFrame. Active tiles account for 256 depth/owner pairs each. */
+  rasterTiles?: Readonly<{ requested: number; active: number; capacity: number; overflow: boolean }>
 }
 
 function sameViews(a: readonly GeometryView[], b: readonly GeometryView[]) {

@@ -157,10 +157,16 @@ export function hierarchyHost(
       return pixels === Infinity ? -1 : pixels
     },
     'virtual.rasterEnabled': (ctx) =>
-      Number(!!ctx.world.virtualGeometry?.raster && rasterSupported(ctx.plan)),
-    'virtual.width': (ctx) => ctx.renderSize[0],
-    'virtual.height': (ctx) => ctx.renderSize[1],
-    'virtual.pixels': (ctx) => ctx.renderSize[0] * ctx.renderSize[1],
+      Number(
+        ctx.plan.work?.policy.mode !== 'reference' &&
+          ctx.plan.work?.policy.force?.route !== 'hardware' &&
+          (!ctx.plan.work?.policy.limits || tileCapacity(ctx) > 0) &&
+          !!ctx.world.virtualGeometry?.raster &&
+          rasterSupported(ctx.plan),
+      ),
+    'virtual.tileCount': (ctx) => tileCount(ctx.renderSize),
+    'virtual.tileCapacity': (ctx) => Math.max(1, tileCapacity(ctx)),
+    'virtual.tilePixels': (ctx) => Math.max(1, tileCapacity(ctx)) * 256,
   }
   const operations: HostModule['operations'] = {
     'scene.uploadHierarchy': (ctx) => {
@@ -199,4 +205,15 @@ export function hierarchyHost(
     },
   }
   return { inputs, dimensions, operations, changedCut }
+}
+
+const tileCount = ([w, h]: readonly number[]) => Math.ceil(w / 16) * Math.ceil(h / 16)
+
+function tileCapacity(ctx: HostContext) {
+  const tiles = tileCount(ctx.renderSize)
+  const allowed = ctx.plan.work?.policy.limits?.workBytes ?? Infinity
+  return Math.max(
+    0,
+    Math.min(Math.max(1, Math.floor(tiles / 2)), Math.floor((allowed - tiles * 16 - 16) / 2048)),
+  )
 }

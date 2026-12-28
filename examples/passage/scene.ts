@@ -1,3 +1,4 @@
+import { opaqueLimit } from '@everlight/rendering/features'
 import gate from './gate.wgsl?raw'
 import { centre, dress, figure } from './figure'
 import { figureInputs } from './outfit'
@@ -123,8 +124,11 @@ export function production() {
       time < last ||
       time - last > 0.3 ||
       (!walker && sample(last).index !== sample(time).index)
-    await view.update({ camera: lens(time, walker) })
-    view.render({ time, delta: cut ? 0 : time - last, cut })
+    const camera = lens(time, walker)
+    await view.update({ camera })
+    const tick = { time, delta: cut ? 0 : time - last, cut }
+    view.render(tick)
+    return { ...tick, camera }
   }
   return { module, survey, lens, drawAt }
 }
@@ -172,6 +176,27 @@ const film = feature(
   texture('negative', { format: 'rgba8unorm', size: extent.output(), lifetime: lifetime.frame() }),
   texture('film', { format: 'rgba8unorm', size: extent.output(), lifetime: lifetime.frame() }),
   pass.image('expose', {
+    evaluation: {
+      version: 1,
+      domain: 'view',
+      consumer: 'camera',
+      output: 'negative',
+      depends: ['view', 'time'],
+      samples: [
+        {
+          read: 'figure',
+          footprint: { kind: 'grid', step: [1, 1], shift: [0, 0], halo: [0, 0], edge: 'clamp' },
+        },
+        {
+          read: 'relief',
+          footprint: { kind: 'projection', transform: 'camera', bounds: 'basin', halo: [1, 1] },
+        },
+        ...['silhouette', 'clouds', 'pattern'].map((read) => ({
+          read,
+          footprint: { kind: 'all' as const },
+        })),
+      ],
+    },
     reads: [read('relief'), read('clouds'), read('pattern'), read('figure'), read('silhouette')],
     samplers: { smoothLand: sampler({ filter: 'linear' }), tiled },
     writes: [write('negative')],
@@ -185,7 +210,8 @@ const film = feature(
       bikePose: vec4f(input('cast.bike')),
       trail: uniformArray('vec4f', trailSize, input('cast.trail')),
     },
-    program: common + climate + gate + contact + sun + visibility + receiver + bike + landscape,
+    program:
+      common + climate + gate + contact + sun + visibility + receiver + bike + opaqueLimit + landscape,
   }),
   pass.image('shutter', {
     reads: [read('negative')],

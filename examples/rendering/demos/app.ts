@@ -48,9 +48,9 @@ function openScene(url?: string, replace = false) {
   const scans = query.get('detail') !== 'off'
   api.value =
     query.get('api') === 'webgl2' || (!query.has('api') && !('gpu' in navigator)) ? 'webgl2' : 'webgpu'
-  size.value = ['360', '540', '720', '1080'].includes(query.get('h') ?? '')
+  size.value = ['360', '540', '720', '1080', '2160'].includes(query.get('h') ?? '')
     ? query.get('h') + 'p'
-    : '720p'
+    : '1080p'
   const link = (target: number, detail = true) =>
     '?d=' +
     code(target) +

@@ -1,5 +1,6 @@
 import type { DocumentPart } from '@everlight/rendering'
 import type {
+  Camera,
   TextureData,
   Mesh,
   Instance,
@@ -23,11 +24,14 @@ export type {
   Quaternion,
   RenderScene,
 }
+/** Gallery zoom, picking and virtual geometry use a perspective lens. */
+export type GalleryScene = RenderScene & { readonly camera: Camera }
 export type Frame = {
   eye: Vec3
   target: Vec3
   fov?: number
   instances: Instance[]
+  instanceGroups?: readonly (readonly Instance[])[]
   surfaces: Surface[]
   meshes?: Mesh[]
   textures?: TextureData[]
@@ -41,7 +45,7 @@ export type Frame = {
   /** Available action at the current location, from Demo.actions. */
   interaction?: string
   note?: string
-  scene?: RenderScene
+  scene?: GalleryScene
   detail?: { mode: 'full' | 'roots' | 'adaptive'; damaged: boolean; inspect: boolean; empty: boolean }
   geometry?: { stream: VirtualGeometry; policy: GeometryPolicy }
   mode?: {

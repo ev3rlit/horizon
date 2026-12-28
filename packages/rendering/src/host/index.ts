@@ -3,6 +3,7 @@
  * @module
  */
 export { createRenderer, createRendererResult } from './renderer'
+export { inspectPixels } from './pixel'
 export { deformationUsage, type DeformationRetention } from './deformation-retention'
 export * from './temporal'
 export {
@@ -39,3 +40,11 @@ export {
   type GeometryPolicy,
   type GeometryStats,
 } from '../virtual/world'
+
+export {
+  instancePublisher,
+  instanceChanges,
+  prepareDelta,
+  type SceneVersion,
+  type SceneUpdate,
+} from '../scene/changes'

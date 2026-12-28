@@ -138,6 +138,12 @@ export const lightingSlots = defineFeature({
       fallback: 'return vec4f(0.0, 0.0, 0.0, 1.0);',
       space: 'screen',
     }),
+    slot('volume.emptyTail', {
+      description: 'Proves all subsequent samples on this camera ray have zero density.',
+      signature: 'fn volume_empty_tail(p: vec3f, ray: vec3f) -> bool',
+      fallback: 'return false;',
+      space: 'world',
+    }),
     slot('volume.medium', {
       description: 'Fog, smoke and dust at a point: rgb scattering, a extinction, both 1/m.',
       signature: 'fn volume_medium(p: vec3f) -> vec4f',

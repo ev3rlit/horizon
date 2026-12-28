@@ -336,6 +336,9 @@ export class Backend implements WebGL2Device {
     canvas.height = height
   }
 
+  measureGroup<T>(draw: () => T) {
+    return this.timer.group(draw)
+  }
   begin(frame: number): Encoder {
     this.assertAlive()
     this.reader.poll()

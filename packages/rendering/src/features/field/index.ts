@@ -27,6 +27,9 @@ export {
 export { latticeRandom } from './noise'
 export {
   changedRegion,
+  propagate,
+  planReuse,
+  type Footprint,
   createRaster,
   editRaster,
   gridOf,

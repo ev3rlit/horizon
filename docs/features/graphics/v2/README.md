@@ -46,6 +46,15 @@ Declarative programming and functional composition guide every design decision. 
 
 **Object-oriented programming is optional. Composition is essential.**
 
+## Graphics v2 · 공용 렌더링 실행 03 Ultra
+
+[구현 결과](execution-implementation.ko.md) · [남은 작업과 데모 피드백](execution-implementation.ko.md#handoff) · [80개 조건 기록](verification/03-native/matrix.json) · [02 통합 설계](execution-contract.ko.md) · [실기 인수 기준](execution-acceptance.ko.md)
+
+공용 실행과 갤러리를 연결한 뒤 D01과 D20을 메인 병합 시점과 대조했다. FHD와 4K 원본 해상도에서 [8개 조건의 프레임당 평균 처리 시간](execution-implementation.ko.md#paired)이 17.9~25.5% 줄었다. [D01 WebGPU 색차 35곳](execution-implementation.ko.md#pixels)과 WebGL 2 GPU 시간 유효성은 미해결이다. 04 Persistent의 반복 평가와 추가 최적화는 별도 단계다.
+
+[원 제안](execution-proposal.ko.md) · [01 전체 분석](execution-analysis.ko.md) · [원본 격자 기록 장치 시험](execution-analysis-native.ko.md) · [기존 GPU 표본 재계산](execution-analysis-evidence.ko.md) · [장면별 반례](execution-validation.ko.md)
+
+<a id="rally-design"></a>
 ## Graphics v2 × Procedural Modeling v4 · 03 Ultra
 
 [통합 구현 기록과 실기 화면](progress.ko.md) · [실행과 재검사](progress.ko.md#실행과-재검사) · [Rally 07 뷰어](../../../../examples/procedural-modeling/rally/viewer.ts)
@@ -56,9 +65,14 @@ Declarative programming and functional composition guide every design decision. 
 
 Rally 07의 앞 펜더를 넓히고 도장과 조명을 바꿔도 같은 부품을 다시 선택하고, 화면에서 본 조립을 정적 파일로 전달할 수 있어야 한다. **형상과 마감을 따로 편집하고 같은 촬영표에서 함께 검증한다.**
 
+<details>
+<summary>Rally 07 공동 설계에 한정된 기존 P0~P4 구현 요청</summary>
+
 > **03 Ultra 통합 구현 요청**
 >
 > [공통 계약](contract.ko.md), [Graphics v2 설계](architecture.ko.md), [Procedural Modeling v4 설계](../../procedural-modeling/architecture-v4.ko.md)와 [통합 인수 기준](acceptance.ko.md)에 따라 두 피처의 P0~P4를 한 번에 구현해주세요. 기존 엔진의 공개 경로를 우선 사용하고 변경 전 입력을 보존해주세요. 단계마다 구현·시험·커밋 후 다음 단계로 이어가세요. Rally 07에서 형상과 광학 변경을 분리해 비교하고 두 API의 통합 결과와 미완료 항목을 남겨주세요. 장치 단독 사용과 중단 조건을 지키고, 확보하지 못한 실사 자료에 의존하는 판정은 보류한 채 독립 작업을 계속해주세요.
+
+</details>
 
 | 확인할 결정 | 구현자가 먼저 볼 근거 |
 | --- | --- |

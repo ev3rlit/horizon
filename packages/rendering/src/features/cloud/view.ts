@@ -109,6 +109,14 @@ export const cloudView = defineFeature({
         meaning: 'rg like cloud.traceDistance, b how often the pixel has been drawn',
       }),
       pass.image('cloud.trace', {
+        evaluation: {
+          version: 1,
+          domain: 'view',
+          consumer: 'camera',
+          output: 'light',
+          depends: ['time', 'view', 'jitter'],
+          samples: [{ read: 'depth', footprint: { kind: 'all' } }],
+        },
         description: 'Follows one ray per block of pixels.',
         reads: [read('scene.depth', { as: 'depth' })],
         writes: [

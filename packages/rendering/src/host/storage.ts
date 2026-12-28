@@ -7,7 +7,7 @@ import type {
   Encoder,
   TextureDescription,
 } from '../device/types'
-import type { Id } from '../ir/types'
+import type { Id, Resource, ExecutionPolicy } from '../ir/types'
 import { fault } from '../ir/fault'
 
 type Handle = DeviceTexture | DeviceBuffer
@@ -23,6 +23,7 @@ export type Storage = {
   /** Changes whenever the contents are lost. Never repeats within a renderer. */
   generation: number
   alive: boolean
+  budget?: Resource['budget']
   /** What the host wrote into a buffer of draw records, so that the CPU can count them.
    * Missing when a shader may have changed them. */
   records?: Uint32Array
@@ -38,7 +39,14 @@ export type StoragePool = Readonly<{
   release(key: string, owner: object): void
   get(key: string): Storage | null
   /** Allocates or resizes. `grow` keeps larger storage as it is and copies contents along. */
-  ensure(key: string, shape: StorageShape, encoder: Encoder, grow: boolean): Storage
+  ensure(
+    key: string,
+    shape: StorageShape,
+    encoder: Encoder,
+    grow: boolean,
+    budget?: Resource['budget'],
+  ): Storage
+  admit(requests: readonly StorageRequest[], limits: NonNullable<ExecutionPolicy['limits']>): void
   /** Everything that is allocated now. */
   all(): readonly Storage[]
   /** Frees everything an owner uses, so that the next frame starts from empty storage. */
@@ -50,9 +58,20 @@ const same = (a: StorageShape, b: StorageShape): boolean =>
   JSON.stringify([a.kind, a.copies, { ...a.description, label: '' }]) ===
   JSON.stringify([b.kind, b.copies, { ...b.description, label: '' }])
 
+type StorageRequest = Readonly<{
+  key: string
+  shape: StorageShape
+  grow: boolean
+  budget?: Resource['budget']
+}>
+// Device-wide logical byte accounting across renderers. A resize may temporarily
+// keep both the source and its replacement alive for the copy.
+const deviceStorage = new WeakMap<Device, Set<Storage>>()
 /** Creates the pool for one device. */
 export function createStoragePool(device: Device): StoragePool {
   const entries = new Map<string, Entry>()
+  const live = deviceStorage.get(device) ?? new Set<Storage>()
+  deviceStorage.set(device, live)
   let generation = 0
   const allocate = (shape: StorageShape): Handle[] => {
     const handles: Handle[] = []
@@ -70,6 +89,7 @@ export function createStoragePool(device: Device): StoragePool {
     return handles
   }
   const free = (storage: Storage) => {
+    live.delete(storage)
     storage.alive = false
     for (const handle of storage.handles) device.release(handle)
     storage.handles = []
@@ -87,7 +107,36 @@ export function createStoragePool(device: Device): StoragePool {
       entries.delete(key)
     },
     get: (key) => entries.get(key)?.storage ?? null,
-    ensure(key, wanted, encoder, grow) {
+    admit(requests, limits) {
+      const peak = { total: 0, cache: 0, work: 0 }
+      const charge = (shape: StorageShape, budget?: Resource['budget']) => {
+        const bytes = storageBytes(shape)
+        peak.total += bytes
+        if (budget) peak[budget] += bytes
+      }
+      for (const item of live) charge(item.shape, item.budget)
+      const seen = new Set<string>()
+      for (const { key, shape: wanted, grow, budget } of requests) {
+        if (seen.has(key)) throw fault('storage', [key], 'Duplicate physical slot in a reservation.')
+        seen.add(key)
+        const old = entries.get(key)?.storage
+        const shape = grow && old ? grown(old.shape, wanted) : wanted
+        if (!old || !same(old.shape, shape)) charge(shape, budget)
+        else if (budget && old.budget !== budget) peak[budget] += storageBytes(shape)
+      }
+      if (
+        peak.total > limits.totalBytes ||
+        peak.cache > limits.cacheBytes ||
+        peak.work > limits.workBytes
+      )
+        throw fault(
+          'executionBudget',
+          ['execution', 'limits'],
+          'The requested native plan exceeds its declared storage budget.',
+          peak,
+        )
+    },
+    ensure(key, wanted, encoder, grow, budget) {
       const entry = entries.get(key)
       if (!entry) throw fault('storage', [key], 'Storage must be claimed before it is allocated.')
       const old = entry.storage
@@ -95,19 +144,25 @@ export function createStoragePool(device: Device): StoragePool {
         entry.storage = {
           key,
           shape: wanted,
+          budget,
           handles: allocate(wanted),
           generation: ++generation,
           alive: true,
         }
+        live.add(entry.storage)
         return entry.storage
       }
       const shape = grow ? grown(old.shape, wanted) : wanted
-      if (same(old.shape, shape)) return old
+      if (same(old.shape, shape)) {
+        old.budget = budget
+        return old
+      }
       const handles = allocate(shape)
       const kept = grow && copyContents(old, shape, handles, encoder)
       for (const handle of old.handles) device.release(handle)
       old.handles = handles
       old.shape = shape
+      old.budget = budget
       if (!kept) {
         old.generation = ++generation
         old.records = undefined

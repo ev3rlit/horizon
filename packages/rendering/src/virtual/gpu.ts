@@ -47,6 +47,7 @@ export function gpuSession(source: GeometrySource, cache: Cache) {
         | 'rasterFrame'
         | 'rasterTriangles'
         | 'rasterPixels'
+        | 'rasterTiles'
       >
     | undefined
   let last:
@@ -83,6 +84,14 @@ export function gpuSession(source: GeometrySource, cache: Cache) {
           rasterFrame: m[prefix + 'rasterCounts.frame'],
           rasterTriangles: m[prefix + 'rasterCounts.triangles'] ?? 0,
           rasterPixels: m[prefix + 'rasterCounts.pixels'] ?? 0,
+          ...(m[prefix + 'rasterCounts.activeTiles'] !== undefined && {
+            rasterTiles: {
+              requested: m[prefix + 'rasterCounts.requestedTiles'],
+              active: m[prefix + 'rasterCounts.activeTiles'],
+              capacity: m[prefix + 'rasterCounts.capacity'],
+              overflow: m[prefix + 'rasterCounts.overflow'] === 1,
+            },
+          }),
         }
       }
       accepted = true

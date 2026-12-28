@@ -67,5 +67,19 @@ export const groundFog = defineFeature({
         }
       `,
     }),
+    module('fog.tail', {
+      description:
+        'Only flat layers have a known global ceiling. Compare with exactly the medium formula.',
+      fills: 'volume.emptyTail',
+      uses: ['fog.ground'],
+      code: wgsl`
+        fn volume_empty_tail(p: vec3f, ray: vec3f) -> bool {
+          if (u.fog_extinction == 0.0) { return true; }
+          if (u.fog_follow != 0.0 || ray.y <= 0.0) { return false; }
+          let base = u.fog_base - f32(view.cell.y) * 1024.0 - view.origin.y;
+          return max(p.y - base - u.fog_depth, 0.0) / u.fog_falloff > 8.0;
+        }
+      `,
+    }),
   ],
 })

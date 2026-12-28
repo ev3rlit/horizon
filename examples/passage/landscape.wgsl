@@ -1,7 +1,9 @@
-fn traceBasin(ro:vec3f,rd:vec3f)->f32 {
+fn traceBasin(ro:vec3f,rd:vec3f,limit:f32)->f32 {
   var t=.05;
   var low=0.0;
   for(var i=0;i<230;i++){
+    // Keep the bracketing step and all six refinements at a silhouette.
+    if (!bounded_hit(low,limit)) { break; }
     let p=ro+rd*t;
     let gap=p.y-max(land(p.xz).x,0.0);
     if(gap<.0005){
@@ -153,23 +155,24 @@ fn kernel(id:vec3u)->Out {
   let uv=(vec2f(id.xy)+.5)/view.outputSize;
   let rd=directionAt(uv);
   let ro=eyePoint();
-  var t=traceBasin(ro,rd);
-  var c=textureSampleLevel(clouds,smoothLand,uv,0.0).rgb;
-  let ruin=gate(ro,rd,t,opening());
+  let person=textureLoad(figure,vec2i(id.xy),0);
+  let limit=opaque_limit(person.w,6600.0);
+  var t=traceBasin(ro,rd,limit);
+  var c=vec3f(0.0);
+  let ruin=gate(ro,rd,min(t,limit+0.001));
   if(ruin.w>0.0){ t=ruin.w; }
   let riding=bikeSeat()>0.0;
   let showBike=riding || distance(ro,bikeOrigin())<175.0;
   var walker=vec4f(0.0);
-  if (showBike) { walker=bike(ro,rd,t,opening()); }
+  if (showBike) { walker=bike(ro,rd,min(t,limit),opening()); }
   // Both surfaces use the eye ray's distance in metres. The hull can pass
   // between the two boots without changing the rider's material or pose.
-  let person=textureLoad(figure,vec2i(id.xy),0);
   if(person.w>0. && person.w<select(t,walker.w,walker.w>0.)){walker=person;}
   if(walker.w>0.0){
     t=walker.w;
     c=walker.rgb;
   }else if(ruin.w>0.0){
-    c=airLight(ruin.rgb,rd,ro+rd*t,t);
+    c=airLight(gateSurface(ruin.xyz,gateAxes(rd),t,opening()),rd,ro+rd*t,t);
   }else if(t<6500.0){
     let p=ro+t*rd;
     let base=land(p.xz);
@@ -183,6 +186,8 @@ fn kernel(id:vec3u)->Out {
       if(t<27.0 && u.motion.w>0.0){c=traces(c,p,base.x<=.0001);}
     }
     c=airLight(c,rd,p,t);
+  }else{
+    c=textureSampleLevel(clouds,smoothLand,uv,0.0).rgb;
   }
   if (riding && view.time>=45.0 && bikePower()>.04) {c+=bikePower()*jetLight(ro,rd,t);}
   let halo=pow(max(0.0,dot(rd,sunDir())),36.0);

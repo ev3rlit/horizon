@@ -1,3 +1,5 @@
+import { tileGrid } from '../features/common/tiles'
+import { instanceLayout } from '../scene/changes'
 import { hierarchyHost, sameHierarchy, type HierarchyState } from './virtual'
 import { deformationPlan, uploadDeformations, type DeformationHistory } from '../scene/deformation'
 import { fault } from '../ir/fault'
@@ -58,6 +60,7 @@ export function createSceneProbe() {
     id: string
     lights: number
     entries: (readonly object[])[]
+    layout?: object
     virtual: RenderWorld['virtualGeometry']
   }
   let previous: { shape: Shape; plan: Plan; values: ProbeValues } | undefined
@@ -73,6 +76,8 @@ export function createSceneProbe() {
       lights === shape.lights &&
       sameHierarchy(shape.virtual, world.virtualGeometry) &&
       keys.every((key, i) => {
+        if (key === 'instances' && shape.layout && shape.layout === instanceLayout(world.instances))
+          return true
         const entries = shape.entries[i]
         return entries.length === world[key].length && entries.every((item, j) => world[key][j] === item)
       })
@@ -88,6 +93,7 @@ export function createSceneProbe() {
                 id: world.id,
                 lights,
                 virtual: world.virtualGeometry,
+                layout: instanceLayout(world.instances),
                 entries: keys.map((key) => world[key].slice()),
               },
         }
@@ -199,7 +205,7 @@ function runMeasure(context: HostContext) {
     const found = context.readback(resource)
     if (found) {
       measureCounters(context, resource, found.pixels.data)
-      if (resource === 'geometry.virtual.rasterCounts')
+      if (resource === 'geometry.virtual.rasterCounts' || resource === 'lighting.tileDraw')
         context.measure('render.' + resource + '.frame', found.frame)
     }
   }
@@ -293,6 +299,9 @@ export function sceneHost(): HostModule {
       'camera.exposure': (context) => exposureOf(context.camera),
       'camera.ev100': (context) => exposureValue(context.camera),
       /** Height of one rendered pixel at 1 m, m. */
+      'scene.tileColumns': (ctx) => tileGrid(ctx.renderSize).columns,
+      'scene.tileRows': (ctx) => tileGrid(ctx.renderSize).rows,
+      'scene.tileCount': (ctx) => tileGrid(ctx.renderSize).count,
       'camera.pixelAngle': (context) => eyeOf(context).pixelAngle,
       /** array<vec4f,6>, see `frustumPlanes`. */
       'camera.frustum': (context) =>

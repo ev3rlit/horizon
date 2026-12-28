@@ -1,3 +1,4 @@
+import { displayTrace } from '@everlight/rendering/device'
 import { loadScans } from './scanned'
 import { createWebGPUDevice } from '@everlight/rendering/webgpu'
 import { createWebGL2Device } from '@everlight/rendering/webgl2'
@@ -24,7 +25,8 @@ type Options = {
 export function viewport(): [number, number] {
   const base = parseInt(size.value)
   const aspect = Math.max(1, innerWidth) / Math.max(1, innerHeight)
-  const h = Math.min(2560, 2560 / aspect, Math.sqrt((base * base * 16) / 9 / aspect))
+  const longest = base === 2160 ? 3840 : 2560
+  const h = Math.min(longest, longest / aspect, Math.sqrt((base * base * 16) / 9 / aspect))
   return [Math.max(2, 2 * Math.round((h * aspect) / 2)), Math.max(2, Math.round(h))]
 }
 
@@ -47,14 +49,16 @@ export async function renderDemo(demo: Demo, options: Options) {
   canvas.height = h
   canvas.ariaLabel = demo.title
   q('#screen').replaceChildren(canvas)
+  const trace = displayTrace()
+  signal.addEventListener('abort', () => trace.close(), { once: true })
   const device = await (backend === 'webgpu'
-    ? createWebGPUDevice({ canvas })
-    : createWebGL2Device({ canvas }))
+    ? createWebGPUDevice({ canvas, onTiming: trace.observe })
+    : createWebGL2Device({ canvas, onTiming: trace.observe }))
   if (signal.aborted) {
     device.dispose()
     return
   }
-  const createPlayer = () => player(device, [w, h])
+  const createPlayer = () => player(device, [w, h], undefined, parseInt(size.value) >= 1080, trace)
   let stage = createPlayer(),
     step = explore(demo),
     clock = 0,
@@ -253,7 +257,7 @@ export async function renderDemo(demo: Demo, options: Options) {
       await stage.show(display)
       display = undefined
     }
-    const { report, ...result } = await stage.frame(value, clock, tick.dt)
+    const { report, cost, ...result } = await stage.frame(value, clock, tick.dt)
     loading = !!result.geometry?.pending || result.geometry?.feedbackFrame === -1
     if (result.rebuild) profiler.reset()
     if (signal.aborted) return
@@ -362,7 +366,7 @@ export async function renderDemo(demo: Demo, options: Options) {
       wait = performance.now() - submitted
     }
     if (profiler.active && !paused && !signal.aborted)
-      profiler.record({ now, cpu: submitted - start, wait, report, geometry: result.geometry })
+      profiler.record({ now, cpu: submitted - start, wait, report, cost, geometry: result.geometry })
   }
 
   let raf = 0,

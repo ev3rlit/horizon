@@ -160,6 +160,10 @@ test('GPU feedback drives residency without a CPU cut, respects epochs and combi
       [prefix + 'rasterCounts.frame']: 6,
       [prefix + 'rasterCounts.triangles']: 21,
       [prefix + 'rasterCounts.pixels']: 45,
+      [prefix + 'rasterCounts.requestedTiles']: 8,
+      [prefix + 'rasterCounts.activeTiles']: 8,
+      [prefix + 'rasterCounts.capacity']: 9,
+      [prefix + 'rasterCounts.overflow']: 0,
     },
   })
   const epoch = root.stats.epoch!
@@ -179,6 +183,7 @@ test('GPU feedback drives residency without a CPU cut, respects epochs and combi
   assert.equal(warm.stats.rasterFrame, 6)
   assert.equal(warm.stats.rasterTriangles, 21)
   assert.equal(warm.stats.rasterPixels, 45)
+  assert.deepEqual(warm.stats.rasterTiles, { requested: 8, active: 8, capacity: 9, overflow: false })
   assert.equal(warm.stats.selectedTriangles, 70)
   assert.equal(warm.stats.visited, 12)
   assert.equal(warm.stats.fallbacks, 1)

@@ -1,5 +1,7 @@
 import type {
   Capabilities,
+  ExecutionPolicy,
+  Feature,
   Cycle,
   DebugView,
   Document,
@@ -35,7 +37,22 @@ const meaning = (item: object) => ({ ...item, description: undefined, meaning: u
 /** Chooses one implementation of every feature and merges what they declare. Features may
  * repeat a resource, module, slot or cycle word for word, because they do not know of each
  * other; two different declarations with one id are an error. */
-export function select(document: Document, capabilities: Capabilities): Selection {
+/** A forced key must be one of the declared outputs of its original implementation.
+ * Re-select an equivalent implementation as a unit, including its preparation passes. */
+export function routedOutput(feature: Feature, work: string) {
+  for (const item of feature.implementations) {
+    if (!item.route) continue
+    for (const p of item.passes ?? []) {
+      for (const output of p.writes?.length ? p.writes.map((w) => w.resource) : [p.id])
+        if (JSON.stringify([feature.id, item.id, p.id, output]) === work) return { pass: p.id, output }
+    }
+  }
+}
+export function select(
+  document: Document,
+  capabilities: Capabilities,
+  execution?: ExecutionPolicy,
+): Selection {
   const supported = new Set<string>(capabilities.supports)
   const selected: Plan['selected'][number][] = []
   const table = <T extends Readonly<{ id: Id }>>(what: string, repeats: boolean) => {
@@ -71,7 +88,15 @@ export function select(document: Document, capabilities: Capabilities): Selectio
       fail('duplicate', ['features', i, 'id'], `Feature ${feature.id} appears twice`, { id: feature.id })
     features.add(feature.id)
     const rejected: { implementation: string; missing: string[] }[] = []
+    const forced = execution?.force
+    const route =
+      forced && forced.route !== 'compute' && routedOutput(feature, forced.work)
+        ? forced.route
+        : execution?.mode === 'reference' || execution?.limits
+          ? feature.implementations.find((i) => i.route === 'direct' || i.route === 'hardware')?.route
+          : undefined
     const index = feature.implementations.findIndex((item) => {
+      if (route && route !== item.route) return false
       const missing = [...new Set([...(feature.commonNeeds ?? []), ...needsOf(item)])].filter(
         (need) => !supported.has(need),
       )

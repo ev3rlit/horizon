@@ -5,7 +5,15 @@ import { createFoley } from './foley'
 import { walkingInput } from './input'
 import { fromRelief, type Ground } from './terrain'
 import { dashboard } from './dashboard'
-import { driving, interact, travel, startJourney, separation, type Journey } from './vehicle'
+import {
+  driving,
+  interact,
+  travel,
+  startJourney,
+  separation,
+  type Journey,
+  type DriveInput,
+} from './vehicle'
 import { production, plan, world } from './scene'
 import { duration } from './sequence'
 import track from './audio/here-for-a-moment.wav?inline'
@@ -31,7 +39,10 @@ const audio = new Audio(track)
 const params = new URLSearchParams(location.search)
 const embedded = document.documentElement.classList.contains('embedded')
 if (embedded) for (const element of main.querySelectorAll('[title]')) element.removeAttribute('title')
-const width = Math.min(2560, Math.max(464, Math.round(Number(params.get('width')) || 1392)))
+const width = Math.min(
+  embedded ? 3840 : 2560,
+  Math.max(464, Math.round(Number(params.get('width')) || 1392)),
+)
 const api = params.get('api') === 'webgl2' ? 'webgl2' : 'webgpu'
 const backend = api === 'webgpu' ? 'WebGPU' : 'WebGL 2'
 const preview = 96
@@ -145,9 +156,11 @@ function player(view: RenderView, first: number, ground: Ground) {
       try {
         const started = profiling() && !document.hidden ? performance.now() : undefined
         const actor = walker
+        let applied: DriveInput | undefined
         if (actor && !stopped) {
           const riding = driving(actor.bike)
-          travel(actor, input.intent(), previous === undefined ? 0 : (now - previous) * 0.001, ground)
+          applied = input.intent()
+          travel(actor, applied, previous === undefined ? 0 : (now - previous) * 0.001, ground)
           previous = now
           if (driving(actor.bike) !== riding) resetProfile()
         }
@@ -157,7 +170,7 @@ function player(view: RenderView, first: number, ground: Ground) {
         const current = segment
         if (resize) await view.update({ size: outputSize() })
         if (resize || time !== last || (actor && previous === now && time === duration)) {
-          await film.drawAt(view, resize ? -1 : last, time, actor)
+          const shot = await film.drawAt(view, resize ? -1 : last, time, actor)
           if (started !== undefined && current === segment && profiling() && !document.hidden) {
             const cpu = performance.now() - started
             const report = view.inspect()
@@ -165,7 +178,22 @@ function player(view: RenderView, first: number, ground: Ground) {
             if (report.execution.submitted > submitted) {
               submitted = report.execution.submitted
               window.dispatchEvent(
-                new CustomEvent('everlight-frame', { detail: { now, cpu, wait: 0, report } }),
+                new CustomEvent('everlight-frame', {
+                  detail: {
+                    now,
+                    cpu,
+                    wait: 0,
+                    report,
+                    source: {
+                      ...shot,
+                      input: applied ?? null,
+                      canvas: [canvas.width, canvas.height],
+                      render: report.renderSize,
+                      output: report.outputSize,
+                      submission: report.submission,
+                    },
+                  },
+                }),
               )
             }
           }
@@ -381,7 +409,12 @@ async function start() {
     return
   }
   const make = () => (api === 'webgpu' ? createWebGPUDevice({ canvas }) : createWebGL2Device({ canvas }))
-  const renderer = createRenderer({ device: await make(), recover: make, modules: [film.module] })
+  const renderer = createRenderer({
+    device: await make(),
+    recover: make,
+    modules: [film.module],
+    ...(embedded && { execution: { resolution: 'native', mode: 'auto', trace: 'counters' } }),
+  })
   try {
     const first = params.has('play')
       ? duration

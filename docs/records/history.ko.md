@@ -16,6 +16,7 @@
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
+| [Graphics v2 공용 렌더링 실행](#graphics-v2-공용-렌더링-실행) | [03 구현과 실기 자료](../features/graphics/v2/execution-implementation.ko.md)를 병합하고 [화질·계측·갤러리 과제](../features/graphics/v2/execution-implementation.ko.md#handoff)를 남긴다. FHD와 4K 원본 해상도를 유지한다. | 2026-12-28 |
 | [Graphics v2와 Procedural Modeling v4](#선언형-절차적-모델링) | [배치별 공통 계약](../features/graphics/v2/contract.ko.md)에 맞춰 Rally 07을 제작하고 [같은 촬영표](../features/graphics/v2/acceptance.ko.md)로 형상·광학·사진 적합성을 구분해 검증한다. | 2026-12-27 |
 | [인터페이스와 의도](#인터페이스와-의도) | 게임 UI에서 출발해 사람·AI·게임 시스템이 함께 쓰는 인터페이스로 설계 범위를 넓힌다. | 2026-12-26 |
 | [Graphics v1](#graphics-v1) | 1~4순위 구현과 실기 평가를 먼저 `main`에 합친다. 후속 데모는 통합된 `main`에서 새 브랜치를 만들어 제작하고 평가한다. | 2026-12-27 |
@@ -262,6 +263,20 @@
 **후속 제안서 보강 요청(2026-12-26).** 원문을 유지하고 [별도 보강본](../features/semantic-spatial-interface/proposal-revised.ko.md)에 리뷰 결과와 두 피처의 책임, 회복·구매 시험을 이어받는 순서를 정리한다. [리뷰 사례 재현](../features/semantic-spatial-interface/verification.ko.md)에 현행 동작과 검증 방법을 남긴다. 보강본의 입력 처리 규칙, 단계별 완료 조건과 측정 한도는 검토할 제안이다.
 
 **후속 개발 계획과 프롬프트 요청(2026-12-26).** 보강본을 바탕으로 [Semantic & Spatial Interface 단계별 개발 계획](../features/semantic-spatial-interface/development.ko.md)과 [모드별 프롬프트](../features/semantic-spatial-interface/prompt.ko.md)를 작성한다. [Interface & Intent와의 선후 관계](../features/semantic-spatial-interface/development.ko.md#두-피처의-선후-관계)에 두 피처가 공유할 검증 결과와 병행할 수 있는 작업을 명시한다. 후속 회차별 진입 시점과 실험 한도는 검토안이다.
+
+## Graphics v2 공용 렌더링 실행
+
+**03 병합 결정(2026-12-28).** 현재 구현과 실기 자료를 커밋해 main에 병합한다. [남은 작업](../features/graphics/v2/execution-implementation.ko.md#handoff)에 D01 색차와 WebGL 2 계측 문제를 기록한다. 갤러리 두 번째·세 번째 줄에서 일부 예제의 목적이 잘 드러나지 않는다는 피드백은 후속 데모 개선에 반영한다.
+
+**03 구현 순서 결정(2026-12-27).** 데모 병합 직후의 main에서 새 워크트리를 만들어 전체 구현과 통합을 먼저 진행한다. 그 뒤 D01과 D20을 원본 해상도에서 대조한다. 더 깊은 최적화는 04 Persistent에서 이어간다.
+
+**결정(2026-12-27).** 데모 전반에서 확인한 [렌더링 문제 열 가지와 공용 기술 일곱 가지](../features/graphics/v2/execution-proposal.ko.md)를 이번 Graphics v2의 전체 구현 범위에 포함한다. 기존 함수 합성과 선언형 아키텍처를 활용하고 그래픽 품질을 유지한다. FHD(1920×1080)와 4K UHD(3840×2160)를 기본 실시간 대상으로 삼는다. 내부 해상도를 낮추는 방법은 성능 개선 수단에서 제외한다. 이번 요청은 제안서 작성까지다.
+
+**후속 결정(2026-12-27).** [01 Ultra 전체 시스템 분석](../features/graphics/v2/execution-analysis.ko.md)에서 열 가지 문제와 일곱 기술 전부를 기존 선언·함수 합성에 연결하고 원본 해상도에서의 제약을 분석한다. 구현과 실기 개선은 별도 단계로 유지한다.
+
+**통합 설계 결정(2026-12-27).** [02 Max](../features/graphics/v2/execution-contract.ko.md)에서 열 가지 문제와 일곱 공용 기술을 함께 설계하고 기존 함수 합성과 선언형 아키텍처를 활용해 [구현 방향과 인터페이스](../features/graphics/v2/execution-api.ko.md)를 구체화한다. 두 해상도에서 원본 격자와 그래픽 품질을 유지한다. 이번 작업은 설계와 문서 검증까지 진행한다.
+
+**적용 범위.** 이전 Graphics v1의 비교 결과와 Graphics v2 자동차 공동 설계는 보존한다. 공용 실행의 [장치·화질·비용·중단 기준](../features/graphics/v2/execution-acceptance.ko.md)에 있는 시험 편성과 수치는 02의 설계 기준이다. 이후 구현과 실측에서 달성 여부를 판정한다.
 
 ## Graphics v1
 

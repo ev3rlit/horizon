@@ -4,8 +4,8 @@ import {
   type Renderer,
   type RenderScene,
 } from '@everlight/rendering/host'
-import type { Device } from '@everlight/rendering/device'
-import { createDisplayGroup } from '@everlight/rendering/integration'
+import type { Device, DisplayTrace, DisplayCost } from '@everlight/rendering/device'
+import { createDisplayGroup, type SubmissionReceipt } from '@everlight/rendering/integration'
 import { EngineFault, issue } from '../../../packages/engine/src/result.js'
 import { camera, publication } from './scene'
 import type { Frame } from './spec'
@@ -14,6 +14,8 @@ export function player(
   device: Device,
   size: readonly [number, number],
   progress?: (v: { done: number; total: number }) => void,
+  native = false,
+  trace?: DisplayTrace,
 ) {
   const publish = publication()
   let renderer: Renderer | undefined,
@@ -45,7 +47,7 @@ export function player(
     const base = publish(value)
     const two = !!value.secondary
     const cameras = [base.camera, ...(value.secondary ? [camera(value.secondary)] : [])]
-    const scale = value.scale ?? ([1, 1] as const)
+    const scale = native ? ([1, 1] as const) : (value.scale ?? ([1, 1] as const))
     const dimension = (n: number) => Math.max(1, Math.ceil((n * scale[0]) / scale[1]))
     const resolved = value.geometry?.stream.resolve(
       base.world,
@@ -61,7 +63,11 @@ export function player(
       close()
       group = createDisplayGroup()
       initial = true
-      renderer = createRenderer({ device, modules: next.modules })
+      renderer = createRenderer({
+        device,
+        modules: next.modules,
+        ...(native && { execution: { resolution: 'native', mode: 'auto', trace: 'counters' } }),
+      })
       debug = ''
       for (const [i, cam] of cameras.entries()) {
         const width = two ? size[0] / 2 : size[0]
@@ -91,6 +97,8 @@ export function player(
       }
     }
     const tick = { time, delta: initial ? 0 : delta, cut: initial || !!value.cut }
+    let cost: DisplayCost | undefined
+    let shared: SubmissionReceipt['sharedWork']
     if (two) {
       const order = value.reverse ? [views[1], views[0]] : views
       const req = { ...tick, seq: seq++, views: order, cycleBudget: value.budget }
@@ -113,30 +121,69 @@ export function player(
           }
           return begin.call(device, n)
         }
-      try {
-        group.render(req)
-      } catch (error) {
-        if (!injected || !(error instanceof EngineFault) || error.data.context?.retry !== true)
-          throw error
-        device.begin = begin
-        const accepted = order[0].inspect().frame
-        const recovered = group.render(req)
-        if (
-          order[0].inspect().frame !== accepted ||
-          recovered.submissions.filter((row) => row.view !== null).length !== 2
-        )
-          throw Error('Duplicate camera submission')
-        retries++
-      } finally {
-        if (value.reject) device.begin = begin
+      const draw = () => {
+        try {
+          return group.render(req)
+        } catch (error) {
+          if (!injected || !(error instanceof EngineFault) || error.data.context?.retry !== true)
+            throw error
+          device.begin = begin
+          const accepted = order[0].inspect().frame
+          const recovered = group.render(req)
+          if (
+            order[0].inspect().frame !== accepted ||
+            recovered.submissions.filter((row) => row.view !== null).length !== 2
+          )
+            throw Error('Duplicate camera submission')
+          retries++
+          return recovered
+        } finally {
+          if (value.reject) device.begin = begin
+        }
       }
+      const measured = trace && device.measureGroup?.(draw)
+      const accepted = measured?.value ?? draw()
+      shared = accepted.submissions.find((r) => r.view === null)?.sharedWork
+      cost = trace?.accept(
+        accepted.seq,
+        accepted.submissions.map(({ view, submission }) => ({ view, submission })),
+        measured?.query,
+      )
     } else views[0].render(tick)
     initial = false
     last = next
-    const report = views[0].inspect()
+    let report = views[0].inspect()
+    if (!two && report.submission !== undefined)
+      cost = trace?.accept(report.frame, [{ submission: report.submission, view: report.id }])
+    if (two) {
+      const reports = [report, views[1].inspect()]
+      const participants = shared ? [...reports, shared] : reports
+      const metrics = { ...report.metrics }
+      for (const key of [
+        'render.draw.calls',
+        'render.geometry.triangles',
+        'render.draw.uncounted',
+        'render.geometry.counters.triangles',
+      ]) {
+        if (participants.some((r) => r.metrics[key] !== undefined))
+          metrics[key] = participants.reduce((n, r) => n + (r.metrics[key] ?? 0), 0)
+      }
+      report = {
+        ...report,
+        metrics,
+        timing: null,
+        passes: [
+          ...(shared?.passes ?? []).map((p) => ({ ...p, pass: 'shared/' + p.pass })),
+          ...reports.flatMap((r) =>
+            r.passes.map((p) => ({ ...p, pass: r.id + '/' + p.pass, gpu: null })),
+          ),
+        ],
+      }
+    }
     value.geometry?.stream.feedback(two ? [report, views[1].inspect()] : [report])
     return {
       report,
+      cost,
       geometry: resolved?.stats,
       rebuild,
       debug,

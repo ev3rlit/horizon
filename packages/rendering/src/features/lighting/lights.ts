@@ -40,6 +40,9 @@ export const localLights: readonly FeaturePart[] = [
     code: wgsl`
       /** What light number i of scene.lights adds at a point, before shadows. */
       fn local_unshadowed(s: Shaded, p: vec3f, i: u32) -> vec3f {
+        return local_prepared(s,p,i,area_prepare(s));
+      }
+      fn local_prepared(s: Shaded, p: vec3f, i: u32, prepared: PreparedArea) -> vec3f {
         let sample = scene_light(i, p);
         if (all(sample.illuminance <= vec3f(0.0))) { return vec3f(0.0); }
         let light = scene_lights[i];
@@ -61,10 +64,10 @@ export const localLights: readonly FeaturePart[] = [
           small = shading_light(s, sample.direction, spread) * sample.illuminance;
         }
         if (part == 0.0) { return small; }
-        return mix(small, local_area(s, light, center, squared, sample), part);
+        return mix(small, local_area(s, prepared, light, center, squared, sample), part);
       }
       /** The same for a light whose size counts. */
-      fn local_area(s: Shaded, light: SceneLight, center: vec3f, squared: f32, sample: LightSample) -> vec3f {
+      fn local_area(s: Shaded, prepared: PreparedArea, light: SceneLight, center: vec3f, squared: f32, sample: LightSample) -> vec3f {
         if (light.category == 3u) {
           let x = light.right * light.radius;
           let y = cross(light.right, light.direction) * light.halfHeight;
@@ -72,22 +75,28 @@ export const localLights: readonly FeaturePart[] = [
           // The sample has the inverse square and the cosine at the light, which the integral
           // brings itself. What remains is the window and the colour.
           let facing = max(-dot(sample.direction, light.direction), 1e-4);
-          return area_rectangle(s, center, x, y) * sample.illuminance * (squared / (facing * area));
+          return area_rect_prepared(s, prepared, center, x, y) * sample.illuminance * (squared / (facing * area));
         }
         let area = 3.14159265 * light.radius * light.radius;
-        return area_ball(s, center, light.radius) * sample.illuminance * (squared / area);
+        return area_ball_prepared(s, prepared, center, light.radius) * sample.illuminance * (squared / area);
       }
       /** Light of all lamps near a point that a surface reflects to the eye, cd/m^2. \`facet\` is
        * its normal without small bumps, which cast no shadow. \`other\` is light that it reflects
        * besides. */
       fn local_light(s: Shaded, p: vec3f, facet: vec3f, other: vec3f) -> vec3f {
         var sum = vec3f(0.0);
+        var prepared: PreparedArea;
+        var ready = false;
         for (var word = 0u; word < lights_words(); word++) {
           var bits = lights_near(p, word);
           while (bits != 0u) {
             let i = word * 32u + firstTrailingBit(bits);
             bits &= bits - 1u;
-            let light = local_unshadowed(s, p, i);
+            if (!ready && scene_lights[i].category != 0u && scene_lights[i].radius > 0.0) {
+              prepared = area_prepare(s);
+              ready = true;
+            }
+            let light = local_prepared(s, p, i, prepared);
             if (all(light <= vec3f(0.0))) { continue; }
             // A lamp in daylight changes less than half a step of the display, with or without its
             // shadow, which is what costs the time.

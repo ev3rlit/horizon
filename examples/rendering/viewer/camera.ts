@@ -3,7 +3,7 @@ import {
   axisRotation,
   multiplyQuaternions,
   rotate,
-  type Camera,
+  type ViewCamera,
   type Vec3,
 } from '@everlight/rendering/host'
 
@@ -39,14 +39,14 @@ const rotationOf = ({ yaw, pitch }: Rig) =>
 const eyeOf = (rig: Rig): Vec3 => along(rig.target, rotate(rotationOf(rig), [0, 0, 1]), rig.distance)
 
 /** Takes over the place and the line of sight of a camera. */
-export function rigOf(camera: Camera, distance: number, mode: Mode): Rig {
+export function rigOf(camera: ViewCamera, distance: number, mode: Mode): Rig {
   const [x, y, z] = rotate(camera.rotation, [0, 0, -1])
   return {
     ...{ mode, distance, yaw: Math.atan2(-x, -z), pitch: Math.asin(clamp(y, -1, 1)) },
     target: along(camera.position, [x, y, z], distance),
   }
 }
-export const cameraOf = (rig: Rig, lens: Camera): Camera => ({
+export const cameraOf = (rig: Rig, lens: ViewCamera): ViewCamera => ({
   ...lens,
   position: eyeOf(rig),
   rotation: rotationOf(rig),

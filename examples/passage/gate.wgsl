@@ -81,7 +81,9 @@ fn gateSurface(p: vec3f, ray: vec3f, travel: f32, warmth: f32) -> vec3f {
 }
 
 // Clip to the depth slab and both radial bounds before evaluating any stone.
-fn gate(ro: vec3f, rd: vec3f, maxTravel: f32, warmth: f32) -> vec4f {
+// Preserve the local hit position. Finishing stone before the rider and hull
+// compete for depth would also shade fragments that cannot contribute.
+fn gate(ro: vec3f, rd: vec3f, maxTravel: f32) -> vec4f {
   let origin = gateLocal(ro);
   let ray = gateAxes(rd);
   let iz = 1.0/select(ray.z, .00001, abs(ray.z) < .00001);
@@ -96,7 +98,7 @@ fn gate(ro: vec3f, rd: vec3f, maxTravel: f32, warmth: f32) -> vec4f {
     let p = origin + ray*travel;
     let h = gateStone(p);
     if (h < eps) {
-      return vec4f(gateSurface(p,ray,travel,warmth),travel);
+      return vec4f(p,travel);
     }
     travel += h*.8;
     if (travel >= end) { break; }

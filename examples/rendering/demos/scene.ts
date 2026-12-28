@@ -2,6 +2,7 @@ import { scanned } from './scanned'
 import { render, material, module, wgsl, type DocumentPart } from '@everlight/rendering'
 import * as f from '@everlight/rendering/features'
 import {
+  instancePublisher,
   sceneData,
   sceneHost,
   lookAt,
@@ -9,7 +10,7 @@ import {
   type RenderWorld,
   type RenderScene,
 } from '@everlight/rendering/host'
-import type { Frame, Vec3 } from './spec'
+import type { Frame, GalleryScene, Vec3 } from './spec'
 import { shapes } from './kit'
 
 export function camera(frame: Pick<Frame, 'eye' | 'target' | 'fov' | 'iso'>): Camera {
@@ -29,6 +30,7 @@ export function settings(frame: Frame) {
     textured: !!frame.textures?.length,
     scans: !!frame.scans,
     virtual: !!frame.geometry,
+    grouped: !!frame.instanceGroups,
     gpuGeometry: frame.geometry?.policy.path === 'gpu' || frame.geometry?.policy.path === 'hybrid',
     software: frame.geometry?.policy.path === 'hybrid',
     materials: frame.materials,
@@ -42,12 +44,16 @@ export function compose(frame: Frame) {
     f.frame(),
     f.environmentSlots(),
     f.surfaces(),
-    f.geometry({ occlusion: m.virtual, virtual: m.gpuGeometry, virtualRaster: m.software }),
+    f.geometry({
+      occlusion: m.virtual || m.grouped,
+      virtual: m.gpuGeometry,
+      virtualRaster: m.software,
+    }),
     f.standardMaterial(),
     f.standardMaterial('glow', { emissive: true }),
     f.lightingSlots(),
     f.surfaceShading(),
-    f.deferredLighting({ ambient: m.ambient !== false }),
+    f.deferredLighting({ ambient: m.ambient !== false, tiles: m.virtual || m.grouped }),
     f.terrainSlots(),
     ...(m.scans ? [scanned] : []),
     ...(frame.materials ?? []),
@@ -83,9 +89,12 @@ export function compose(frame: Frame) {
         'daylight',
         f.skyLighting({
           shadowParts: 4,
+          sharedNoise: true,
+          cacheWeatherGradients: true,
+          litBounds: true,
           ...(m.virtual ? { weatherHz: 4, shadowHz: 4, domeHz: 2, aerialPrefixes: true } : {}),
         }),
-        render.override(f.groundFog({ extinction: 0.001, depth: 4 })),
+        render.override(f.groundFog({ extinction: 0.001, depth: 4, follow: 0 })),
       ),
     )
   else
@@ -94,10 +103,10 @@ export function compose(frame: Frame) {
       f.atmosphere(),
       f.imageBasedLighting(),
       f.skyComposite(),
-      f.cascadedShadows({ count: 3, resolution: 1024, nearest: 7, distance: 280 }),
+      f.cascadedShadows({ count: 3, resolution: 1024, nearest: 7, distance: 280, litBounds: true }),
       f.shadowMask(),
     )
-  if (m.fog && !m.clouds) parts.push(f.groundFog({ extinction: 0.045 }), f.mediumMarch())
+  if (m.fog && !m.clouds) parts.push(f.groundFog({ extinction: 0.045, follow: 0 }), f.mediumMarch())
   if (m.probes && m.ambient !== false)
     parts.push(
       f.reflectionProbes({
@@ -134,11 +143,12 @@ const identical = <T>(a: readonly T[], b: readonly T[]) =>
   a.length === b.length && a.every((item, i) => item === b[i])
 // The simulation owns new values. Preserve identity of unchanged uploads and probe inputs.
 export function publication() {
+  const publishRows = instancePublisher()
   let old: RenderWorld | undefined
   let graph: ReturnType<typeof compose>
   let key = ''
   let modules: RenderScene['modules']
-  return (frame: Frame): RenderScene => {
+  return (frame: Frame): GalleryScene => {
     if (frame.scene) return frame.scene
     const variant = JSON.stringify(settings(frame))
     if (key !== variant) {
@@ -162,7 +172,9 @@ export function publication() {
       },
       ...(frame.lights ?? []),
     ])
-    const instances = stable(old?.instances ?? [], frame.instances)
+    const instances = frame.instanceGroups
+      ? publishRows(...frame.instanceGroups)
+      : publishRows(frame.instances)
     const surfaces = stable(old?.surfaces ?? [], frame.surfaces)
     const probes = stable(old?.probes ?? [], frame.probes ?? [])
     const meshes = [...shapes(), ...(frame.meshes ?? [])]

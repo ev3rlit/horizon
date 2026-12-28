@@ -10,6 +10,7 @@ export type NodeKind =
 /** One step of a material as plain data: a WGSL expression over other steps. `$0` is the first of
  * `args`; `input` and `pixel` are the `SurfaceInput` and the width of a pixel in metres. */
 export type Node<K extends NodeKind = NodeKind> = Readonly<{
+  operation?: Pick<import('../../ir/types').SurfaceGraph['steps'][number], 'op' | 'params'>
   kind: 'materialNode'
   gives: K
   code: string
@@ -37,7 +38,7 @@ export function node<K extends NodeKind>(
   gives: K,
   code: string,
   args: readonly Node[] = [],
-  more: Partial<Pick<Node, 'uses' | 'uniforms' | 'derives' | 'role'>> = {},
+  more: Partial<Pick<Node, 'uses' | 'uniforms' | 'derives' | 'role' | 'operation'>> = {},
 ): Node<K> {
   return freeze(compact({ kind: 'materialNode' as const, gives, code, args, ...more }))
 }
@@ -109,13 +110,49 @@ export function steps(graph: Node): Node[] {
  * only where the share is above 0. */
 export const coverCall = /^matter_cover\(input, \$0, \$1, \$2, (.*)\)$/
 
+/** Retain the exact expression DAG. Only an integer hash prefix may be shared
+ * between corners. Warp, pixel footprint, interpolation and gradients stay local. */
+export function partitionSurface(graph: Surface) {
+  const order = steps(graph)
+  const lattice: number[] = [],
+    perSample: number[] = [],
+    derivatives: number[] = [],
+    conditional: number[] = []
+  const canonical = new Map<string, number>()
+  const index = new Map<Node, number>()
+  const common: Array<readonly [number, number]> = []
+  for (const [i, item] of order.entries()) {
+    if (item.derives) derivatives.push(i)
+    if (coverCall.test(item.code)) conditional.push(i)
+    if (item.operation?.op === 'field.fractal@1' || item.operation?.op === 'field.cells@1')
+      lattice.push(i)
+    else perSample.push(i)
+    const identity = JSON.stringify([
+      item.gives,
+      item.operation,
+      item.role,
+      item.code,
+      item.uses,
+      item.uniforms,
+      item.derives,
+      item.args.map((a) => index.get(a)),
+    ])
+    const first = canonical.get(identity)
+    if (first !== undefined) common.push([i, first])
+    else canonical.set(identity, i)
+    index.set(item, first ?? i)
+  }
+  return { graph, order, lattice, perSample, derivatives, conditional, common }
+}
+
 /** Prints a graph as the statements of a function body that returns `finish` of its result. */
 export function print(
   graph: Surface,
   output: 'surface' | 'matter' = 'surface',
 ): Readonly<{ body: string; uses: Id[]; uniforms: Record<string, Uniform> }> {
   const lines: string[] = []
-  const all = steps(graph)
+  const { order: all, derivatives, common } = partitionSurface(graph)
+  const shared = new Map(common.map(([item, first]) => [all[item], all[first]]))
   const uniforms: Record<string, Uniform> = {}
   const uses = new Set<Id>()
   for (const item of all) {
@@ -140,6 +177,7 @@ export function print(
     return undefined
   }
   const emit = (item: Node, scope: Scope, indent: string): string => {
+    item = shared.get(item) ?? item
     const known = find(scope, 'known', item)
     if (known) return known
     const cover = item.gives === 'surface' ? coverCall.exec(item.code) : null
@@ -170,7 +208,7 @@ export function print(
     return name
   }
   const root: Scope = { known: new Map(), texts: new Map() }
-  for (const item of all) if (item.derives) emit(item, root, '  ')
+  for (const index of derivatives) emit(all[index], root, '  ')
   const result = emit(graph, root, '  ')
   return {
     body: [

@@ -13,6 +13,7 @@ import {
   foamPattern,
   waterShading,
 } from '@everlight/rendering/features'
+import { materialLattice } from '@everlight/rendering/material'
 import { inlet, currents, levelAt, estuaryLevel } from './inlet/ridge'
 import { ground, basalt } from './inlet/ground'
 import { render } from '@everlight/rendering'
@@ -55,10 +56,11 @@ export const coast: Demo = {
       x = 0,
       auto = false
     const scene = () => {
+      const bed = ground(wet)
       const base = waterScene({
         ...shoreInput(false),
         id: 'estuary',
-        ground: { heights, material: ground(wet), rasters: { estuaryFlow: flow } },
+        ground: { heights, material: bed, rasters: { estuaryFlow: flow } },
         environment: { 'weather.cloudCoverage': 0.28, 'weather.wind': [6, 0, 3] },
         air: { mie: [0.000063, 0.000095, 0.00014], mieHeight: 370, range: 18000, mieForward: 0.69 },
         compensation: 0.32,
@@ -113,8 +115,9 @@ export const coast: Demo = {
         document: render.define(
           'glacialShelf',
           base.document,
-          render.override(geometry({ occlusion: false })),
+          render.override(geometry({ occlusion: true })),
           basalt,
+          materialLattice(bed),
           ambientOcclusion({ samples: 10, radiusM: 2.4 }),
           render.remove('water.mirror', 'feature'),
           basinMirror,

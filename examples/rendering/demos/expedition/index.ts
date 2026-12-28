@@ -96,6 +96,8 @@ function make(route: Route) {
     ...houses.fixed,
   ]
   const details = [...rocks.detail, ...houses.detail, ...wharfs.instances]
+  const complete = Object.freeze(fixed.concat(details))
+  Object.freeze(fixed)
   const sets = [
     materials(false, false),
     materials(true, false),
@@ -130,8 +132,8 @@ function make(route: Route) {
       : state.exchanged
         ? '산길'
         : '27번 창고'
-    const instances: Instance[] = [...fixed]
-    if (!state.lean) instances.push(...details)
+    const base = state.lean ? fixed : complete
+    const instances: Instance[] = []
     if (ford) instances.push(...flags(state, input.time), ...rover(state), ...wake(state))
     else instances.push(...harborLife(state, input.time))
     if (!state.lean)
@@ -162,14 +164,17 @@ function make(route: Route) {
           소지품: state.exchanged ? '새 장갑판' : '젖은 장갑판',
           날씨: state.weather ? '비' : '맑음',
           표현: state.stylize ? '선명' : '자연',
-          배치: instances.length + '개',
+          배치: base.length + instances.length + '개',
         }
     return {
       materials: ford ? river : riverAndMist,
       environment: { 'weather.wind': [12, 0, 3], 'weather.cloudCoverage': 0.43 },
       iso: ford ? 270 : 244,
       meshes,
-      instances,
+      get instances() {
+        return base.concat(instances)
+      },
+      instanceGroups: [base, instances],
       surfaces: sets[Number(state.weather) + 2 * Number(state.stylize)],
       ...cameraFor(state, route, input.time, orbit, drag, pitch),
       ...(!ford

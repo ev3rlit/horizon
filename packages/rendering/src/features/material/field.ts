@@ -61,7 +61,21 @@ function fractal(form: keyof typeof forms, options: NoiseOptions, octaves: numbe
     literal(within(lacunarity, 'lacunarity', 1.1, 8)),
     `${whole(seed, 'seed', 0, 1e6)}u`,
   ]
-  return fieldNode(`noise_fractal($0, ${numbers.join(', ')})`, [at], noise)
+  return fieldNode(`noise_fractal($0, ${numbers.join(', ')})`, [at], {
+    ...noise,
+    operation: {
+      op: 'field.fractal@1',
+      params: {
+        size: options.size,
+        basis,
+        seed,
+        form,
+        gain,
+        lacunarity,
+        octaves: options.octaves ?? octaves,
+      },
+    },
+  })
 }
 
 /** Random points, one per lattice cell, and what they say about a place. */
@@ -111,12 +125,10 @@ export const field = {
   cells(options: Readonly<{ size: number; at?: Point; jitter?: number; seed?: number }>): Cells {
     const { at = point.world(), jitter = 1, seed = 0 } = options
     const numbers = `${size(options.size)}, ${literal(within(jitter, 'jitter', 0, 1))}`
-    const cells = node(
-      'cells',
-      `cells_find($0, ${numbers}, ${whole(seed, 'seed', 0, 1e6)}u)`,
-      [at],
-      noise,
-    )
+    const cells = node('cells', `cells_find($0, ${numbers}, ${whole(seed, 'seed', 0, 1e6)}u)`, [at], {
+      ...noise,
+      operation: { op: 'field.cells@1', params: { size: options.size, jitter, seed } },
+    })
     return {
       distance: fieldNode('cells_distance($0)', [cells], noise),
       edge: fieldNode('cells_edge($0)', [cells], noise),

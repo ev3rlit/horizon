@@ -1,0 +1,518 @@
+{
+  "stage": "03",
+  "diagnostic": true,
+  "purpose": "Retained pixel replay only. Excluded from performance comparisons.",
+  "cells": [
+    {
+      "api": "webgpu",
+      "id": 1,
+      "width": 1920,
+      "height": 1080,
+      "version": "before",
+      "warm": 18,
+      "frames": 24,
+      "points": [
+        [
+          439,
+          122
+        ],
+        [
+          440,
+          122
+        ],
+        [
+          422,
+          138
+        ],
+        [
+          1658,
+          442
+        ],
+        [
+          1640,
+          447
+        ],
+        [
+          1490,
+          449
+        ],
+        [
+          1489,
+          450
+        ],
+        [
+          1490,
+          450
+        ],
+        [
+          1710,
+          484
+        ],
+        [
+          686,
+          800
+        ],
+        [
+          637,
+          862
+        ],
+        [
+          517,
+          1010
+        ],
+        [
+          462,
+          1077
+        ],
+        [
+          461,
+          1079
+        ]
+      ]
+    },
+    {
+      "api": "webgpu",
+      "id": 1,
+      "width": 1920,
+      "height": 1080,
+      "version": "after",
+      "warm": 18,
+      "frames": 24,
+      "points": [
+        [
+          439,
+          122
+        ],
+        [
+          440,
+          122
+        ],
+        [
+          422,
+          138
+        ],
+        [
+          1658,
+          442
+        ],
+        [
+          1640,
+          447
+        ],
+        [
+          1490,
+          449
+        ],
+        [
+          1489,
+          450
+        ],
+        [
+          1490,
+          450
+        ],
+        [
+          1710,
+          484
+        ],
+        [
+          686,
+          800
+        ],
+        [
+          637,
+          862
+        ],
+        [
+          517,
+          1010
+        ],
+        [
+          462,
+          1077
+        ],
+        [
+          461,
+          1079
+        ]
+      ]
+    },
+    {
+      "api": "webgpu",
+      "id": 1,
+      "width": 3840,
+      "height": 2160,
+      "version": "before",
+      "warm": 18,
+      "frames": 24,
+      "points": [
+        [
+          896,
+          240
+        ],
+        [
+          897,
+          240
+        ],
+        [
+          882,
+          242
+        ],
+        [
+          870,
+          244
+        ],
+        [
+          866,
+          246
+        ],
+        [
+          840,
+          282
+        ],
+        [
+          543,
+          310
+        ],
+        [
+          546,
+          312
+        ],
+        [
+          3314,
+          886
+        ],
+        [
+          3329,
+          889
+        ],
+        [
+          2980,
+          899
+        ],
+        [
+          2979,
+          900
+        ],
+        [
+          2975,
+          904
+        ],
+        [
+          3227,
+          908
+        ],
+        [
+          3226,
+          909
+        ],
+        [
+          3227,
+          909
+        ],
+        [
+          1484,
+          1334
+        ],
+        [
+          1484,
+          1335
+        ],
+        [
+          1282,
+          1712
+        ],
+        [
+          1003,
+          2057
+        ],
+        [
+          957,
+          2115
+        ]
+      ]
+    },
+    {
+      "api": "webgpu",
+      "id": 1,
+      "width": 3840,
+      "height": 2160,
+      "version": "after",
+      "warm": 18,
+      "frames": 24,
+      "points": [
+        [
+          896,
+          240
+        ],
+        [
+          897,
+          240
+        ],
+        [
+          882,
+          242
+        ],
+        [
+          870,
+          244
+        ],
+        [
+          866,
+          246
+        ],
+        [
+          840,
+          282
+        ],
+        [
+          543,
+          310
+        ],
+        [
+          546,
+          312
+        ],
+        [
+          3314,
+          886
+        ],
+        [
+          3329,
+          889
+        ],
+        [
+          2980,
+          899
+        ],
+        [
+          2979,
+          900
+        ],
+        [
+          2975,
+          904
+        ],
+        [
+          3227,
+          908
+        ],
+        [
+          3226,
+          909
+        ],
+        [
+          3227,
+          909
+        ],
+        [
+          1484,
+          1334
+        ],
+        [
+          1484,
+          1335
+        ],
+        [
+          1282,
+          1712
+        ],
+        [
+          1003,
+          2057
+        ],
+        [
+          957,
+          2115
+        ]
+      ]
+    }
+  ],
+  "started": "2026-12-27T14:42:31.501Z",
+  "source": "4f133c7599f328d656684b03386d9c085f32557f",
+  "reference": "b2a160d078598feb0d2feeed1c72e029b0a97edc",
+  "input": "Warm-up paused at t=0, then KeyW for each 1/60 s tick. At most two submissions in flight. Final screenshot outside timings.",
+  "probe": "e59ee4679558c2f48559802bccf6d5ccadf67f5130b3e93629d3387098a0ce28",
+  "bundles": {
+    "after/assets/concrete_floor_arm_1k-BqI-6e5a.jpg": "626b3f6bf3e7ac4793b569af87fc7e15cd375a59ff121654a0a4b67d9907878f",
+    "after/assets/concrete_floor_diff_1k-SRt8L_vV.jpg": "5e06d0fb226f671470f59bf7798954b6965c9ed56dd45084dfd012e15737e444",
+    "after/assets/concrete_floor_nor_gl_1k-C9NwvOTW.jpg": "5a403c176361193b785198ab363d3dc3755773ca5b023f19e05874e50caea302",
+    "after/assets/index-B-YN6E64.js": "c8574f69448face5a31b7216e3c4df3577e17a3405eba4deea2e8af573a72f95",
+    "after/assets/index-DX4RQnEz.js": "9a3ea84343c3c953ba91701326006385acb91870a9adca879f12a81548cee46e",
+    "after/assets/manifest-DJ8QPaaa.json": "55ebc37b355ee6e33f0df9d1b47f2cc57799915ccedd96f936d212bad78ef280",
+    "after/assets/mossy_rock_arm_1k-BXtSbcel.jpg": "1c1b8da603c93e863ccb68a8f4fcc6ff02774b83d9a6e9422c7d4aa77397b6a3",
+    "after/assets/mossy_rock_diff_1k-CTA2NkjH.jpg": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+    "after/assets/mossy_rock_nor_gl_1k-Oy0okZHg.jpg": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+    "after/assets/rock_face_02_arm_1k-i-q723Sp.jpg": "0f3f64b9f56e3c5cecbb99e45d8fa0d4cbf025d4455439d1c5f6672a408365ee",
+    "after/assets/rock_face_02_diff_1k-A4PoyE1J.jpg": "d777f2c9b598773c2143751c34913cf5eef0ae392af31fb73c28b98afab6fb7b",
+    "after/assets/rock_face_02_mesh_0_0-3EEZQ-gT.bin": "fb14160324cfc9a40afe06f4c98689d1034b80495174cf3482c23f8e75da8cde",
+    "after/assets/rock_face_02_mesh_0_0.0-DzAxijOh.bin": "7a909aa2deb1697946c3638db2b8a74c8b8d70a0dc8b18b13225dd59db3d04c3",
+    "after/assets/rock_face_02_mesh_0_0.0.0-CwTBlY50.bin": "579192ceac5ab3ee0607e60be6ffa62cf271c4f1ee75f7f13a1419c2e58582aa",
+    "after/assets/rock_face_02_mesh_0_0.0.1-BwjNQy1f.bin": "dfb02cce541e63303a6904acabbadb1472db07cec281b001115cb915972ea197",
+    "after/assets/rock_face_02_mesh_0_0.1-gQAI4r8Q.bin": "81b7623bea820767baf62e5eb6cdf829d63b9089b2b9f528e68ee4d302075cdc",
+    "after/assets/rock_face_02_mesh_0_0.1.0-DGm4BORO.bin": "d55ea50ecbfb3a576788550e5c002fe08ee1297148f2e095ff914d640f924a12",
+    "after/assets/rock_face_02_mesh_0_0.1.1-BPxDLXnv.bin": "e63c9703ff81f634c797ea8207a359bd7c8c14690a2594384122104fd34443c4",
+    "after/assets/rock_face_02_nor_gl_1k-CMQXbStF.jpg": "a9dc200810f5488395fdc928b5a9441c007c33047d0375d946f33dcd2ff1c853",
+    "after/assets/rock_face_arm_1k-CPm1phAd.jpg": "3a0fce8658ba2bac6690f68e79630c16e004f1676c1588ef4d54906fc3907616",
+    "after/assets/rock_face_diff_1k-Sw-kDxoL.jpg": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2",
+    "after/assets/rock_face_nor_gl_1k-tWkHH0Pd.jpg": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef",
+    "after/assets/rock_ground_02_arm_1k-DmQcoIi0.jpg": "967ef2cf461484337464b28c800d1869fcfe6f7ae617e83427a5d9ec047db54e",
+    "after/assets/rock_ground_02_diff_1k-BGcXdbem.jpg": "b3ea55a57b73f89de3ee43cc37f074b3a9fb8bca7301776139be0c5469564a11",
+    "after/assets/rock_ground_02_nor_gl_1k-COU-8Bcp.jpg": "2dbdc55716072d03d409dbd1f9ee9517d1210d2463e26e92bb0a12b81738e564",
+    "after/assets/rock_moss_set_02_diff_1k-C_uPM02a.jpg": "91dd2cc77d5198b067d77e5bdb3fa8ee7b8950aeff5aec2c1ccaddb76dcca481",
+    "after/assets/rock_moss_set_02_mesh_0_0-DJy9836Z.bin": "c4f3560193ae2452062ada2c8a55757c278c01ebad393a25ea2507af171fdfbc",
+    "after/assets/rock_moss_set_02_mesh_0_0.0-CYOP8dfT.bin": "70352ceb9f256c306781ef8ef2ebe992233729e12d534fd99396aa45f165a9bb",
+    "after/assets/rock_moss_set_02_mesh_0_0.0.0-DUGy-fIm.bin": "d74dee1c1d7cdb63cbc323d5df3a359476aec57df6aaff46a34d3dafcde6c98b",
+    "after/assets/rock_moss_set_02_mesh_0_0.0.1-DCZuBVCH.bin": "78e36b4a5ec00a7a46a55634a39b8d09b73f7aa0074182317584f1b8330dd8cb",
+    "after/assets/rock_moss_set_02_mesh_0_0.1-CYvmak-_.bin": "34b449ee3562bdcc1d13fd46c8e37ebb1f97359f8a2d96ff20ff32d1a7365316",
+    "after/assets/rock_moss_set_02_mesh_0_0.1.0-ioHVkHD1.bin": "f4fc6149266ccab400d59ca9908fc0e8c1d52489c1ea989512a288e8e328b0ab",
+    "after/assets/rock_moss_set_02_mesh_0_0.1.1-BFxbi-Xm.bin": "78264ede25a96871beb354471a9adf463f514d20d4922179bd2949b0f0a81db5",
+    "after/assets/rock_moss_set_02_mesh_1_0-D6ORGFEV.bin": "ec341d52485913ab48be215d9e102e6937a3001e1a8becc5fe0f406d3a2418b5",
+    "after/assets/rock_moss_set_02_mesh_1_0.0-NOiilPIV.bin": "ed4897925d0b2b6b38f049ccc84f42532a48c6bd625c391d996a10c65bc2f7ad",
+    "after/assets/rock_moss_set_02_mesh_1_0.0.0-DQuE7uaN.bin": "f2f11b35d44ee9b3c5e07d170a703911ee848d24e1f87cf0b396e264c4025960",
+    "after/assets/rock_moss_set_02_mesh_1_0.0.1-BsBpWHLB.bin": "2f6e7686c3873dbff06f563778729e78711522de7d64bd44915a7871159d2d82",
+    "after/assets/rock_moss_set_02_mesh_1_0.1-B9IQ1tuZ.bin": "2641286a47cc2f759ebc1ad59cd47708b549b494c75c80315309a21e9a657b85",
+    "after/assets/rock_moss_set_02_mesh_1_0.1.0-CMPC3X85.bin": "dcb21da20e8925c6136eb6978381004ece9629fe918d887ef4ed3f5300223610",
+    "after/assets/rock_moss_set_02_mesh_1_0.1.1-CCL9ny8D.bin": "c37cf288e0b4a7ae14cbc880dc6e6b180fb292c9ab4b54fadb64f70375e86cc0",
+    "after/assets/rock_moss_set_02_mesh_2_0-D3i7aNcw.bin": "576e8c38c3a3e9a73dff801d42c346b51ca26f8b0f4d8c2aab64eba9706bd07a",
+    "after/assets/rock_moss_set_02_mesh_2_0.0-4bcOq4VS.bin": "9abad3abcaaed7cdef038d7585ef1d04720a5bb4e9ec2b72f5a4e2ff1727c6d3",
+    "after/assets/rock_moss_set_02_mesh_2_0.0.0-BuZpvvC-.bin": "338284ea281f03b2bf9f60ee1f143da068cc94ae5bfffe3b4dc9f51126c64117",
+    "after/assets/rock_moss_set_02_mesh_2_0.0.1-DHODNUUp.bin": "11d1c9b5b3f738140def94520c2ee5add1dbaf5ac34e86a76ecf8efefbda7579",
+    "after/assets/rock_moss_set_02_mesh_2_0.1-CZqTrV5O.bin": "c457af595840f541787e9a14677ddcc39a9a31277956c3ae961821d47ae69a9f",
+    "after/assets/rock_moss_set_02_mesh_2_0.1.0-DjT5A4Ql.bin": "77260f89084f091dbdf9a97ca8915a9bd400fc4437c79991e48de6c503d977f3",
+    "after/assets/rock_moss_set_02_mesh_2_0.1.1-CA92tZiH.bin": "c1196553d2de11603ad729e4c32c5aa5bb69b3e03d894fbc9815a60eb895ac69",
+    "after/assets/rock_moss_set_02_mesh_3_0-CrHK1Owg.bin": "6bc2242da8b0fdea895bf6b7ebd7f6d3b4787944260666e953e762077fe40b17",
+    "after/assets/rock_moss_set_02_mesh_3_0.0-D6u9Pp6p.bin": "85d19afce6652f880d12d2749d940c462fec70c2ad90a84f181eec0b5d70ac44",
+    "after/assets/rock_moss_set_02_mesh_3_0.0.0-CibKRHpJ.bin": "128cb260f2c1e10fc7b1d01c60151a0f33c17008284dbea985f57c3e4037a2ac",
+    "after/assets/rock_moss_set_02_mesh_3_0.0.1-BDLSMJYb.bin": "1eaad57184bf27854e7e6057afbac477b8a6c31bb5f7b8499cfccf66a3c1f778",
+    "after/assets/rock_moss_set_02_mesh_3_0.1-HjcwzEjd.bin": "6dcf86430c4df20e72516ece04d5d50fb5074b90d69a2c1143144305210e479e",
+    "after/assets/rock_moss_set_02_mesh_3_0.1.0-qeDPDF34.bin": "989a2a30b06f302c1026639fe00bcd3b4fabfb1e4fe2ee628096d71abef364d4",
+    "after/assets/rock_moss_set_02_mesh_3_0.1.1-DORhyNT1.bin": "cfd7be1f7ef22a52396c5e46f53486d32d83255791c655c2b298217dd07deb19",
+    "after/assets/rock_moss_set_02_mesh_4_0-DK-QCSI_.bin": "7062bc12ee6c9704acfd3c5fc80e9c3427bde7829e1935ea416bebaa0f284ca0",
+    "after/assets/rock_moss_set_02_mesh_4_0.0-C34jD4c1.bin": "344b36da80f9c393edd235dcde720b1e6860c50cc766e3f4e7632878c8f0268a",
+    "after/assets/rock_moss_set_02_mesh_4_0.0.0-sxEugNUu.bin": "695b9e98be24e3dc57ad3ddfd81534b2d6b38bddd0fd61a5215c5fa9d3b39347",
+    "after/assets/rock_moss_set_02_mesh_4_0.0.1-DwjhnZTF.bin": "c3897ce0307fd78c533c127e372a3c3d62b55aec3861c9f7ed916221ceab417b",
+    "after/assets/rock_moss_set_02_mesh_4_0.1-2UbIohzN.bin": "34527bc3311ed3db1988ffd58c78f9698e6d2944987cd085add1dd1654d87a3f",
+    "after/assets/rock_moss_set_02_mesh_4_0.1.0-C_2pNfra.bin": "808ea8cf23f9ca0139fed66e1120ef119c459b2496166b5a0949126de165c62b",
+    "after/assets/rock_moss_set_02_mesh_4_0.1.1-CGMq_GPh.bin": "89181cc258c41df1582ad98888c298ea10bc3669913f370a86fd8cf79bd91706",
+    "after/assets/rock_moss_set_02_mesh_5_0-B10Ngql_.bin": "988749e7dce47a62a802acb05842c4252bb4834f922482163251c3694d350b21",
+    "after/assets/rock_moss_set_02_mesh_5_0.0-CpVA0wIy.bin": "47704be2586b0e0b5b3e262f4aa590f680cdd345cb51714f740799175f4e586f",
+    "after/assets/rock_moss_set_02_mesh_5_0.0.0-CNp3ATmX.bin": "cb0e07e6c77555d5747cb9eace18e6906070e7c83a50b07bff6e32cd743c1fd4",
+    "after/assets/rock_moss_set_02_mesh_5_0.0.1-C7kPb821.bin": "5fd12860f5dfe8ce1018633a19b3a534f7558e8303e9469511f3b266e7f16de5",
+    "after/assets/rock_moss_set_02_mesh_5_0.1-DJq0niGp.bin": "09a4855ab20a27dcfab23f6619a774c220fc2d4c6770e50e1d7ab8f436349ff9",
+    "after/assets/rock_moss_set_02_mesh_5_0.1.0-DITgxOtU.bin": "e600c444728178fe997b2f421debec4f0919e420bd5bebf94960b42fe49ab32a",
+    "after/assets/rock_moss_set_02_mesh_5_0.1.1-BZOmOKEq.bin": "73c6f4e62cfa043dbe5e4856e601357b4a84146c04d6fd94f3924cd1b5e45f41",
+    "after/assets/rock_moss_set_02_mesh_6_0-CLeDXhK0.bin": "b6864b47461a09ab9ddc85e5bbd03c98aedeffaedfad2fb3835447409d434e7a",
+    "after/assets/rock_moss_set_02_mesh_6_0.0-BMvbBWj9.bin": "c91341a9e961cfcfa7d6c44e46f92a25035a403180f386cadc8f1deb675be8b3",
+    "after/assets/rock_moss_set_02_mesh_6_0.0.0-BcbpLXCh.bin": "536544599d8921bf310af9c7442c750d9025f2039c742d4db964763befef6b73",
+    "after/assets/rock_moss_set_02_mesh_6_0.0.1-DApQG4FX.bin": "69d749bdcde539f910c308fc97fd6103e9ddcf01317b3aa86f8cd0b1d33cab1a",
+    "after/assets/rock_moss_set_02_mesh_6_0.1-BAeFol3S.bin": "07b1070076c2706c33267f4e62450263fe4b4b463769346bb9867e13f9792c0a",
+    "after/assets/rock_moss_set_02_mesh_6_0.1.0-Dirohmo4.bin": "89a77a1c212c915e908251a69e94d07c03ba6c35b4c548c5dba765104d20c33c",
+    "after/assets/rock_moss_set_02_mesh_6_0.1.1-BarvcQgH.bin": "7dd2ecb47041808e4aee89ab1cf657784f5ba8d9cf9cc6041b4be66bff3c6153",
+    "after/assets/rock_moss_set_02_nor_gl_1k-BOPUa0Ci.jpg": "dd2503789089fb72ef469efd14364d393e769c0de8781a251475cac7e0b6f51d",
+    "after/assets/rock_moss_set_02_rough_1k-CXgqMr_Y.jpg": "12252219a98a560940359973e83af831abdcfab0ead3f0a2a7b135a0143105f1",
+    "after/assets/rusty_metal_arm_1k-DmI9tEXJ.jpg": "a9e7409b0e0b0ee2982802e3f70f8dbfc86eafd67b8c7f3d5fbdcb9974e42f67",
+    "after/assets/rusty_metal_diff_1k-C1-lzJZE.jpg": "b532f22a08a9c36b5adf785373e213cd635a2d3769cb61196bbf5404cce7cd43",
+    "after/assets/rusty_metal_nor_gl_1k-DKZOVnPO.jpg": "cf7c8d72c7b5e1923321762d47f91d59b5233cb5b3c456823c54a2403109ff6a",
+    "after/assets/sand_02_arm_1k-DMv9IgAR.jpg": "a590802b0afef16ec17ce04bde119f870a4251a54b7036bd1ef756649dde4212",
+    "after/assets/sand_02_diff_1k-D0yucMRx.jpg": "1429b1930308f623f3d9ff56315b0c894004731c239019353ff9bfefabe70ee9",
+    "after/assets/sand_02_nor_gl_1k-BSIqKk3g.jpg": "95d3686b83b60313892d545607cab21a2957e69c81cbf91d725dc3f20c443a8e",
+    "after/assets/webgl2-DIiTUvCJ.js": "e77e67b758967ed720d4f6fa26d59aa0f122cc7173376fbbc60a97a1adcfa327",
+    "after/assets/white_plaster_02_arm_1k-CRceMUnl.jpg": "2bb1115821715dfd8bbd1c5a294a5bb43b97d5c46b1aa8aa8f744bcaf5eeeb10",
+    "after/assets/white_plaster_02_diff_1k-DpB2TUUa.jpg": "a1ebbe091bd1ae93d2abd5de8d69f9003a8d0ee6532bcf9a87c2492c97051f23",
+    "after/assets/white_plaster_02_nor_gl_1k-DzjY4EGh.jpg": "eb572ca3630d5bfde72e2601b1f02412da23ca005cd19384dced8690be4cb783",
+    "after/assets/wooden_planks_arm_1k-BsRz6zUc.jpg": "4f4201d86653299329a8f743b9b4962359cbcc2d5c306e64e6eaab4e27f05c77",
+    "after/assets/wooden_planks_diff_1k-ywaJT_lO.jpg": "1273876d6f92fb1a1d29c1bb28f548a9256154187531e84f993b56e347f1d17b",
+    "after/assets/wooden_planks_nor_gl_1k-B3JnJQ2y.jpg": "6c85ff0a410a2993cc09d25859d7d735bc05e9f15dc51393d2e58aa2ce8a0916",
+    "before/assets/concrete_floor_arm_1k-BqI-6e5a.jpg": "626b3f6bf3e7ac4793b569af87fc7e15cd375a59ff121654a0a4b67d9907878f",
+    "before/assets/concrete_floor_diff_1k-SRt8L_vV.jpg": "5e06d0fb226f671470f59bf7798954b6965c9ed56dd45084dfd012e15737e444",
+    "before/assets/concrete_floor_nor_gl_1k-C9NwvOTW.jpg": "5a403c176361193b785198ab363d3dc3755773ca5b023f19e05874e50caea302",
+    "before/assets/index-B0qNKMp1.js": "53af3dbf6465bb1a0cdba4ab776698972917d41d02642ced9d3c7b26e5f9e5f7",
+    "before/assets/index-srA3j6BP.js": "7dac7d5bb618cff6092f35e5ed4668bd7bbb39897d0561b265db6e70841cf289",
+    "before/assets/manifest-DJ8QPaaa.json": "55ebc37b355ee6e33f0df9d1b47f2cc57799915ccedd96f936d212bad78ef280",
+    "before/assets/mossy_rock_arm_1k-BXtSbcel.jpg": "1c1b8da603c93e863ccb68a8f4fcc6ff02774b83d9a6e9422c7d4aa77397b6a3",
+    "before/assets/mossy_rock_diff_1k-CTA2NkjH.jpg": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+    "before/assets/mossy_rock_nor_gl_1k-Oy0okZHg.jpg": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+    "before/assets/rock_face_02_arm_1k-i-q723Sp.jpg": "0f3f64b9f56e3c5cecbb99e45d8fa0d4cbf025d4455439d1c5f6672a408365ee",
+    "before/assets/rock_face_02_diff_1k-A4PoyE1J.jpg": "d777f2c9b598773c2143751c34913cf5eef0ae392af31fb73c28b98afab6fb7b",
+    "before/assets/rock_face_02_mesh_0_0-3EEZQ-gT.bin": "fb14160324cfc9a40afe06f4c98689d1034b80495174cf3482c23f8e75da8cde",
+    "before/assets/rock_face_02_mesh_0_0.0-DzAxijOh.bin": "7a909aa2deb1697946c3638db2b8a74c8b8d70a0dc8b18b13225dd59db3d04c3",
+    "before/assets/rock_face_02_mesh_0_0.0.0-CwTBlY50.bin": "579192ceac5ab3ee0607e60be6ffa62cf271c4f1ee75f7f13a1419c2e58582aa",
+    "before/assets/rock_face_02_mesh_0_0.0.1-BwjNQy1f.bin": "dfb02cce541e63303a6904acabbadb1472db07cec281b001115cb915972ea197",
+    "before/assets/rock_face_02_mesh_0_0.1-gQAI4r8Q.bin": "81b7623bea820767baf62e5eb6cdf829d63b9089b2b9f528e68ee4d302075cdc",
+    "before/assets/rock_face_02_mesh_0_0.1.0-DGm4BORO.bin": "d55ea50ecbfb3a576788550e5c002fe08ee1297148f2e095ff914d640f924a12",
+    "before/assets/rock_face_02_mesh_0_0.1.1-BPxDLXnv.bin": "e63c9703ff81f634c797ea8207a359bd7c8c14690a2594384122104fd34443c4",
+    "before/assets/rock_face_02_nor_gl_1k-CMQXbStF.jpg": "a9dc200810f5488395fdc928b5a9441c007c33047d0375d946f33dcd2ff1c853",
+    "before/assets/rock_face_arm_1k-CPm1phAd.jpg": "3a0fce8658ba2bac6690f68e79630c16e004f1676c1588ef4d54906fc3907616",
+    "before/assets/rock_face_diff_1k-Sw-kDxoL.jpg": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2",
+    "before/assets/rock_face_nor_gl_1k-tWkHH0Pd.jpg": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef",
+    "before/assets/rock_ground_02_arm_1k-DmQcoIi0.jpg": "967ef2cf461484337464b28c800d1869fcfe6f7ae617e83427a5d9ec047db54e",
+    "before/assets/rock_ground_02_diff_1k-BGcXdbem.jpg": "b3ea55a57b73f89de3ee43cc37f074b3a9fb8bca7301776139be0c5469564a11",
+    "before/assets/rock_ground_02_nor_gl_1k-COU-8Bcp.jpg": "2dbdc55716072d03d409dbd1f9ee9517d1210d2463e26e92bb0a12b81738e564",
+    "before/assets/rock_moss_set_02_diff_1k-C_uPM02a.jpg": "91dd2cc77d5198b067d77e5bdb3fa8ee7b8950aeff5aec2c1ccaddb76dcca481",
+    "before/assets/rock_moss_set_02_mesh_0_0-DJy9836Z.bin": "c4f3560193ae2452062ada2c8a55757c278c01ebad393a25ea2507af171fdfbc",
+    "before/assets/rock_moss_set_02_mesh_0_0.0-CYOP8dfT.bin": "70352ceb9f256c306781ef8ef2ebe992233729e12d534fd99396aa45f165a9bb",
+    "before/assets/rock_moss_set_02_mesh_0_0.0.0-DUGy-fIm.bin": "d74dee1c1d7cdb63cbc323d5df3a359476aec57df6aaff46a34d3dafcde6c98b",
+    "before/assets/rock_moss_set_02_mesh_0_0.0.1-DCZuBVCH.bin": "78e36b4a5ec00a7a46a55634a39b8d09b73f7aa0074182317584f1b8330dd8cb",
+    "before/assets/rock_moss_set_02_mesh_0_0.1-CYvmak-_.bin": "34b449ee3562bdcc1d13fd46c8e37ebb1f97359f8a2d96ff20ff32d1a7365316",
+    "before/assets/rock_moss_set_02_mesh_0_0.1.0-ioHVkHD1.bin": "f4fc6149266ccab400d59ca9908fc0e8c1d52489c1ea989512a288e8e328b0ab",
+    "before/assets/rock_moss_set_02_mesh_0_0.1.1-BFxbi-Xm.bin": "78264ede25a96871beb354471a9adf463f514d20d4922179bd2949b0f0a81db5",
+    "before/assets/rock_moss_set_02_mesh_1_0-D6ORGFEV.bin": "ec341d52485913ab48be215d9e102e6937a3001e1a8becc5fe0f406d3a2418b5",
+    "before/assets/rock_moss_set_02_mesh_1_0.0-NOiilPIV.bin": "ed4897925d0b2b6b38f049ccc84f42532a48c6bd625c391d996a10c65bc2f7ad",
+    "before/assets/rock_moss_set_02_mesh_1_0.0.0-DQuE7uaN.bin": "f2f11b35d44ee9b3c5e07d170a703911ee848d24e1f87cf0b396e264c4025960",
+    "before/assets/rock_moss_set_02_mesh_1_0.0.1-BsBpWHLB.bin": "2f6e7686c3873dbff06f563778729e78711522de7d64bd44915a7871159d2d82",
+    "before/assets/rock_moss_set_02_mesh_1_0.1-B9IQ1tuZ.bin": "2641286a47cc2f759ebc1ad59cd47708b549b494c75c80315309a21e9a657b85",
+    "before/assets/rock_moss_set_02_mesh_1_0.1.0-CMPC3X85.bin": "dcb21da20e8925c6136eb6978381004ece9629fe918d887ef4ed3f5300223610",
+    "before/assets/rock_moss_set_02_mesh_1_0.1.1-CCL9ny8D.bin": "c37cf288e0b4a7ae14cbc880dc6e6b180fb292c9ab4b54fadb64f70375e86cc0",
+    "before/assets/rock_moss_set_02_mesh_2_0-D3i7aNcw.bin": "576e8c38c3a3e9a73dff801d42c346b51ca26f8b0f4d8c2aab64eba9706bd07a",
+    "before/assets/rock_moss_set_02_mesh_2_0.0-4bcOq4VS.bin": "9abad3abcaaed7cdef038d7585ef1d04720a5bb4e9ec2b72f5a4e2ff1727c6d3",
+    "before/assets/rock_moss_set_02_mesh_2_0.0.0-BuZpvvC-.bin": "338284ea281f03b2bf9f60ee1f143da068cc94ae5bfffe3b4dc9f51126c64117",
+    "before/assets/rock_moss_set_02_mesh_2_0.0.1-DHODNUUp.bin": "11d1c9b5b3f738140def94520c2ee5add1dbaf5ac34e86a76ecf8efefbda7579",
+    "before/assets/rock_moss_set_02_mesh_2_0.1-CZqTrV5O.bin": "c457af595840f541787e9a14677ddcc39a9a31277956c3ae961821d47ae69a9f",
+    "before/assets/rock_moss_set_02_mesh_2_0.1.0-DjT5A4Ql.bin": "77260f89084f091dbdf9a97ca8915a9bd400fc4437c79991e48de6c503d977f3",
+    "before/assets/rock_moss_set_02_mesh_2_0.1.1-CA92tZiH.bin": "c1196553d2de11603ad729e4c32c5aa5bb69b3e03d894fbc9815a60eb895ac69",
+    "before/assets/rock_moss_set_02_mesh_3_0-CrHK1Owg.bin": "6bc2242da8b0fdea895bf6b7ebd7f6d3b4787944260666e953e762077fe40b17",
+    "before/assets/rock_moss_set_02_mesh_3_0.0-D6u9Pp6p.bin": "85d19afce6652f880d12d2749d940c462fec70c2ad90a84f181eec0b5d70ac44",
+    "before/assets/rock_moss_set_02_mesh_3_0.0.0-CibKRHpJ.bin": "128cb260f2c1e10fc7b1d01c60151a0f33c17008284dbea985f57c3e4037a2ac",
+    "before/assets/rock_moss_set_02_mesh_3_0.0.1-BDLSMJYb.bin": "1eaad57184bf27854e7e6057afbac477b8a6c31bb5f7b8499cfccf66a3c1f778",
+    "before/assets/rock_moss_set_02_mesh_3_0.1-HjcwzEjd.bin": "6dcf86430c4df20e72516ece04d5d50fb5074b90d69a2c1143144305210e479e",
+    "before/assets/rock_moss_set_02_mesh_3_0.1.0-qeDPDF34.bin": "989a2a30b06f302c1026639fe00bcd3b4fabfb1e4fe2ee628096d71abef364d4",
+    "before/assets/rock_moss_set_02_mesh_3_0.1.1-DORhyNT1.bin": "cfd7be1f7ef22a52396c5e46f53486d32d83255791c655c2b298217dd07deb19",
+    "before/assets/rock_moss_set_02_mesh_4_0-DK-QCSI_.bin": "7062bc12ee6c9704acfd3c5fc80e9c3427bde7829e1935ea416bebaa0f284ca0",
+    "before/assets/rock_moss_set_02_mesh_4_0.0-C34jD4c1.bin": "344b36da80f9c393edd235dcde720b1e6860c50cc766e3f4e7632878c8f0268a",
+    "before/assets/rock_moss_set_02_mesh_4_0.0.0-sxEugNUu.bin": "695b9e98be24e3dc57ad3ddfd81534b2d6b38bddd0fd61a5215c5fa9d3b39347",
+    "before/assets/rock_moss_set_02_mesh_4_0.0.1-DwjhnZTF.bin": "c3897ce0307fd78c533c127e372a3c3d62b55aec3861c9f7ed916221ceab417b",
+    "before/assets/rock_moss_set_02_mesh_4_0.1-2UbIohzN.bin": "34527bc3311ed3db1988ffd58c78f9698e6d2944987cd085add1dd1654d87a3f",
+    "before/assets/rock_moss_set_02_mesh_4_0.1.0-C_2pNfra.bin": "808ea8cf23f9ca0139fed66e1120ef119c459b2496166b5a0949126de165c62b",
+    "before/assets/rock_moss_set_02_mesh_4_0.1.1-CGMq_GPh.bin": "89181cc258c41df1582ad98888c298ea10bc3669913f370a86fd8cf79bd91706",
+    "before/assets/rock_moss_set_02_mesh_5_0-B10Ngql_.bin": "988749e7dce47a62a802acb05842c4252bb4834f922482163251c3694d350b21",
+    "before/assets/rock_moss_set_02_mesh_5_0.0-CpVA0wIy.bin": "47704be2586b0e0b5b3e262f4aa590f680cdd345cb51714f740799175f4e586f",
+    "before/assets/rock_moss_set_02_mesh_5_0.0.0-CNp3ATmX.bin": "cb0e07e6c77555d5747cb9eace18e6906070e7c83a50b07bff6e32cd743c1fd4",
+    "before/assets/rock_moss_set_02_mesh_5_0.0.1-C7kPb821.bin": "5fd12860f5dfe8ce1018633a19b3a534f7558e8303e9469511f3b266e7f16de5",
+    "before/assets/rock_moss_set_02_mesh_5_0.1-DJq0niGp.bin": "09a4855ab20a27dcfab23f6619a774c220fc2d4c6770e50e1d7ab8f436349ff9",
+    "before/assets/rock_moss_set_02_mesh_5_0.1.0-DITgxOtU.bin": "e600c444728178fe997b2f421debec4f0919e420bd5bebf94960b42fe49ab32a",
+    "before/assets/rock_moss_set_02_mesh_5_0.1.1-BZOmOKEq.bin": "73c6f4e62cfa043dbe5e4856e601357b4a84146c04d6fd94f3924cd1b5e45f41",
+    "before/assets/rock_moss_set_02_mesh_6_0-CLeDXhK0.bin": "b6864b47461a09ab9ddc85e5bbd03c98aedeffaedfad2fb3835447409d434e7a",
+    "before/assets/rock_moss_set_02_mesh_6_0.0-BMvbBWj9.bin": "c91341a9e961cfcfa7d6c44e46f92a25035a403180f386cadc8f1deb675be8b3",
+    "before/assets/rock_moss_set_02_mesh_6_0.0.0-BcbpLXCh.bin": "536544599d8921bf310af9c7442c750d9025f2039c742d4db964763befef6b73",
+    "before/assets/rock_moss_set_02_mesh_6_0.0.1-DApQG4FX.bin": "69d749bdcde539f910c308fc97fd6103e9ddcf01317b3aa86f8cd0b1d33cab1a",
+    "before/assets/rock_moss_set_02_mesh_6_0.1-BAeFol3S.bin": "07b1070076c2706c33267f4e62450263fe4b4b463769346bb9867e13f9792c0a",
+    "before/assets/rock_moss_set_02_mesh_6_0.1.0-Dirohmo4.bin": "89a77a1c212c915e908251a69e94d07c03ba6c35b4c548c5dba765104d20c33c",
+    "before/assets/rock_moss_set_02_mesh_6_0.1.1-BarvcQgH.bin": "7dd2ecb47041808e4aee89ab1cf657784f5ba8d9cf9cc6041b4be66bff3c6153",
+    "before/assets/rock_moss_set_02_nor_gl_1k-BOPUa0Ci.jpg": "dd2503789089fb72ef469efd14364d393e769c0de8781a251475cac7e0b6f51d",
+    "before/assets/rock_moss_set_02_rough_1k-CXgqMr_Y.jpg": "12252219a98a560940359973e83af831abdcfab0ead3f0a2a7b135a0143105f1",
+    "before/assets/rusty_metal_arm_1k-DmI9tEXJ.jpg": "a9e7409b0e0b0ee2982802e3f70f8dbfc86eafd67b8c7f3d5fbdcb9974e42f67",
+    "before/assets/rusty_metal_diff_1k-C1-lzJZE.jpg": "b532f22a08a9c36b5adf785373e213cd635a2d3769cb61196bbf5404cce7cd43",
+    "before/assets/rusty_metal_nor_gl_1k-DKZOVnPO.jpg": "cf7c8d72c7b5e1923321762d47f91d59b5233cb5b3c456823c54a2403109ff6a",
+    "before/assets/sand_02_arm_1k-DMv9IgAR.jpg": "a590802b0afef16ec17ce04bde119f870a4251a54b7036bd1ef756649dde4212",
+    "before/assets/sand_02_diff_1k-D0yucMRx.jpg": "1429b1930308f623f3d9ff56315b0c894004731c239019353ff9bfefabe70ee9",
+    "before/assets/sand_02_nor_gl_1k-BSIqKk3g.jpg": "95d3686b83b60313892d545607cab21a2957e69c81cbf91d725dc3f20c443a8e",
+    "before/assets/webgl2-CpVYCX2x.js": "2b3ca8b793bdfb2da1a41174fdddcb23f7b60113966709bac27fa6d979134bec",
+    "before/assets/white_plaster_02_arm_1k-CRceMUnl.jpg": "2bb1115821715dfd8bbd1c5a294a5bb43b97d5c46b1aa8aa8f744bcaf5eeeb10",
+    "before/assets/white_plaster_02_diff_1k-DpB2TUUa.jpg": "a1ebbe091bd1ae93d2abd5de8d69f9003a8d0ee6532bcf9a87c2492c97051f23",
+    "before/assets/white_plaster_02_nor_gl_1k-DzjY4EGh.jpg": "eb572ca3630d5bfde72e2601b1f02412da23ca005cd19384dced8690be4cb783",
+    "before/assets/wooden_planks_arm_1k-BsRz6zUc.jpg": "4f4201d86653299329a8f743b9b4962359cbcc2d5c306e64e6eaab4e27f05c77",
+    "before/assets/wooden_planks_diff_1k-ywaJT_lO.jpg": "1273876d6f92fb1a1d29c1bb28f548a9256154187531e84f993b56e347f1d17b",
+    "before/assets/wooden_planks_nor_gl_1k-B3JnJQ2y.jpg": "6c85ff0a410a2993cc09d25859d7d735bc05e9f15dc51393d2e58aa2ce8a0916"
+  }
+}

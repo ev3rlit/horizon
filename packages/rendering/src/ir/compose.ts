@@ -295,11 +295,15 @@ class Contents {
       'validation',
     )
   }
-  implementation(id: string, needs: readonly Capability[] | undefined): Implementation {
+  implementation(
+    id: string,
+    needs: readonly Capability[] | undefined,
+    route?: Implementation['route'],
+  ): Implementation {
     const lists = fields
       .map((field) => [field, [...this.tables[field].items.values()]] as const)
       .filter(([, items]) => items.length)
-    return compact({ id, needs, ...Object.fromEntries(lists) }) as Implementation
+    return compact({ id, needs, route, ...Object.fromEntries(lists) }) as Implementation
   }
   get edits(): Edit[] {
     return fields.flatMap((field) => this.tables[field].edits)
@@ -315,12 +319,12 @@ const isImplementation = (part: unknown): part is Implementation =>
 /** Groups the parts of one way to realise a feature with the capabilities it needs. */
 export function implementation(
   id: string,
-  options: Readonly<{ needs?: readonly Capability[] }>,
+  options: Readonly<{ needs?: readonly Capability[]; route?: Implementation['route'] }>,
   ...parts: readonly Change<Leaf>[]
 ): Implementation {
   const contents = new Contents(`Implementation ${id}`, [id])
   for (const part of flat(parts)) contents.apply(part, id)
-  return freeze(contents.implementation(id, options.needs))
+  return freeze(contents.implementation(id, options.needs, options.route))
 }
 
 export type FeatureOptions = Readonly<{
@@ -359,7 +363,7 @@ export function feature(
     const contents = new Contents(`Feature ${id}`, [id, base.id], base)
     for (const part of shared) contents.apply(part, id)
     const needs = [...new Set([...(options.needs ?? []), ...(base.needs ?? [])])]
-    return contents.implementation(base.id, needs.length ? needs : undefined)
+    return contents.implementation(base.id, needs.length ? needs : undefined, base.route)
   })
   return freeze({
     kind: 'feature',
@@ -392,7 +396,7 @@ export function extend(base: Feature, ...parts: readonly Change<FeaturePart | Wi
     const item = variants.items.get(id)!
     const contents = new Contents(`Feature ${base.id}`, [base.id, id], item)
     apply(contents)
-    variants.items.set(id, contents.implementation(id, item.needs))
+    variants.items.set(id, contents.implementation(id, item.needs, item.route))
     edits.push(...contents.edits)
   }
   const removesVariant = (part: Remove): boolean => {

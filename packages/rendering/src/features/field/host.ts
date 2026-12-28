@@ -9,7 +9,7 @@ import { canonical } from '../../ir/data'
 import { runProgram } from './evaluate'
 import type { FieldEnvironment, FieldPlace, FieldValue } from './node'
 import { rasterModuleId } from './operators'
-import { changedRegion, createRaster, type Raster, type Region } from './raster'
+import { planReuse, createRaster, type Raster, type Region } from './raster'
 
 /** A raster, or a function that finds the one for the world of a view. */
 export type RasterSource = Raster | ((context: HostContext) => Raster)
@@ -101,8 +101,12 @@ export function fieldHost(
           const before = sent.get(id)
           const generation = context.generation(id)
           const known = before?.generation === generation ? before.raster : null
-          const region = changedRegion(raster, known)
-          if (region) {
+          const { missing, fresh } = planReuse(raster, known)
+          context.measure(
+            'render.field.reused',
+            fresh.reduce((n, p) => n + p.width * p.height, 0),
+          )
+          for (const region of missing) {
             const resource = context.resource(id)
             context.writeTexture(
               id,
@@ -111,7 +115,7 @@ export function fieldHost(
             )
             context.measure('render.field.uploaded', region.width * region.height)
           }
-          sent.set(id, { raster, generation })
+          context.afterSubmit(() => sent.set(id, { raster, generation }))
         }
       },
     },

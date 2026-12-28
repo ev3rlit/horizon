@@ -1,0 +1,703 @@
+{
+  "paired": "2def59379e886b5ac41cc709dfa9187ff49ffea6",
+  "diagnostic": "4f133c7599f328d656684b03386d9c085f32557f",
+  "rows": {
+    "webgpu-D01-1080": {
+      "points": 14,
+      "reproduction": {
+        "before": {
+          "samePNG": false,
+          "matchingPixels": 14
+        },
+        "after": {
+          "samePNG": false,
+          "matchingPixels": 14
+        }
+      },
+      "channels": {
+        "display.color": {
+          "different": 14,
+          "max": 0.019607871770858765
+        },
+        "scene.resolved": {
+          "different": 14,
+          "max": 1320
+        },
+        "scene.color": {
+          "different": 0,
+          "max": 0
+        },
+        "scene.depth": {
+          "different": 0,
+          "max": 0
+        },
+        "gbuffer.normal": {
+          "different": 0,
+          "max": 0
+        },
+        "gbuffer.material": {
+          "different": 0,
+          "max": 0
+        },
+        "gbuffer.albedo": {
+          "different": 0,
+          "max": 0
+        },
+        "gbuffer.motion": {
+          "different": 0,
+          "max": 0
+        }
+      },
+      "candidates": 0,
+      "changedCandidates": 0,
+      "pixels": [
+        {
+          "point": [
+            439,
+            122
+          ],
+          "tile": 867,
+          "before": [
+            97,
+            94,
+            93
+          ],
+          "after": [
+            100,
+            97,
+            95
+          ]
+        },
+        {
+          "point": [
+            440,
+            122
+          ],
+          "tile": 867,
+          "before": [
+            77,
+            74,
+            72
+          ],
+          "after": [
+            80,
+            77,
+            75
+          ]
+        },
+        {
+          "point": [
+            422,
+            138
+          ],
+          "tile": 986,
+          "before": [
+            125,
+            123,
+            121
+          ],
+          "after": [
+            130,
+            128,
+            126
+          ]
+        },
+        {
+          "point": [
+            1658,
+            442
+          ],
+          "tile": 3343,
+          "before": [
+            187,
+            185,
+            183
+          ],
+          "after": [
+            190,
+            188,
+            186
+          ]
+        },
+        {
+          "point": [
+            1640,
+            447
+          ],
+          "tile": 3342,
+          "before": [
+            79,
+            78,
+            79
+          ],
+          "after": [
+            83,
+            81,
+            82
+          ]
+        },
+        {
+          "point": [
+            1490,
+            449
+          ],
+          "tile": 3453,
+          "before": [
+            200,
+            199,
+            196
+          ],
+          "after": [
+            197,
+            196,
+            193
+          ]
+        },
+        {
+          "point": [
+            1489,
+            450
+          ],
+          "tile": 3453,
+          "before": [
+            191,
+            189,
+            187
+          ],
+          "after": [
+            196,
+            194,
+            192
+          ]
+        },
+        {
+          "point": [
+            1490,
+            450
+          ],
+          "tile": 3453,
+          "before": [
+            149,
+            146,
+            144
+          ],
+          "after": [
+            146,
+            143,
+            142
+          ]
+        },
+        {
+          "point": [
+            1710,
+            484
+          ],
+          "tile": 3706,
+          "before": [
+            203,
+            201,
+            200
+          ],
+          "after": [
+            206,
+            204,
+            202
+          ]
+        },
+        {
+          "point": [
+            686,
+            800
+          ],
+          "tile": 6042,
+          "before": [
+            95,
+            89,
+            84
+          ],
+          "after": [
+            92,
+            87,
+            83
+          ]
+        },
+        {
+          "point": [
+            637,
+            862
+          ],
+          "tile": 6399,
+          "before": [
+            112,
+            101,
+            89
+          ],
+          "after": [
+            115,
+            103,
+            90
+          ]
+        },
+        {
+          "point": [
+            517,
+            1010
+          ],
+          "tile": 7592,
+          "before": [
+            110,
+            98,
+            85
+          ],
+          "after": [
+            107,
+            96,
+            83
+          ]
+        },
+        {
+          "point": [
+            462,
+            1077
+          ],
+          "tile": 8068,
+          "before": [
+            96,
+            86,
+            77
+          ],
+          "after": [
+            99,
+            89,
+            79
+          ]
+        },
+        {
+          "point": [
+            461,
+            1079
+          ],
+          "tile": 8068,
+          "before": [
+            115,
+            102,
+            90
+          ],
+          "after": [
+            110,
+            98,
+            86
+          ]
+        }
+      ]
+    },
+    "webgpu-D01-2160": {
+      "points": 21,
+      "reproduction": {
+        "before": {
+          "samePNG": true,
+          "matchingPixels": 21
+        },
+        "after": {
+          "samePNG": true,
+          "matchingPixels": 21
+        }
+      },
+      "channels": {
+        "display.color": {
+          "different": 21,
+          "max": 0.027450978755950928
+        },
+        "scene.resolved": {
+          "different": 21,
+          "max": 1104
+        },
+        "scene.color": {
+          "different": 0,
+          "max": 0
+        },
+        "scene.depth": {
+          "different": 0,
+          "max": 0
+        },
+        "gbuffer.normal": {
+          "different": 0,
+          "max": 0
+        },
+        "gbuffer.material": {
+          "different": 0,
+          "max": 0
+        },
+        "gbuffer.albedo": {
+          "different": 0,
+          "max": 0
+        },
+        "gbuffer.motion": {
+          "different": 0,
+          "max": 0
+        }
+      },
+      "candidates": 2,
+      "changedCandidates": 0,
+      "pixels": [
+        {
+          "point": [
+            896,
+            240
+          ],
+          "tile": 3656,
+          "before": [
+            196,
+            192,
+            190
+          ],
+          "after": [
+            198,
+            195,
+            192
+          ]
+        },
+        {
+          "point": [
+            897,
+            240
+          ],
+          "tile": 3656,
+          "before": [
+            197,
+            194,
+            193
+          ],
+          "after": [
+            193,
+            191,
+            189
+          ]
+        },
+        {
+          "point": [
+            882,
+            242
+          ],
+          "tile": 3655,
+          "before": [
+            197,
+            195,
+            192
+          ],
+          "after": [
+            200,
+            197,
+            194
+          ]
+        },
+        {
+          "point": [
+            870,
+            244
+          ],
+          "tile": 3654,
+          "before": [
+            198,
+            196,
+            193
+          ],
+          "after": [
+            201,
+            198,
+            195
+          ]
+        },
+        {
+          "point": [
+            866,
+            246
+          ],
+          "tile": 3654,
+          "before": [
+            102,
+            99,
+            98
+          ],
+          "after": [
+            105,
+            102,
+            100
+          ]
+        },
+        {
+          "point": [
+            840,
+            282
+          ],
+          "tile": 4132,
+          "before": [
+            147,
+            144,
+            143
+          ],
+          "after": [
+            150,
+            146,
+            145
+          ]
+        },
+        {
+          "point": [
+            543,
+            310
+          ],
+          "tile": 4593,
+          "before": [
+            139,
+            137,
+            137
+          ],
+          "after": [
+            142,
+            140,
+            140
+          ]
+        },
+        {
+          "point": [
+            546,
+            312
+          ],
+          "tile": 4594,
+          "before": [
+            144,
+            141,
+            140
+          ],
+          "after": [
+            146,
+            143,
+            143
+          ]
+        },
+        {
+          "point": [
+            3314,
+            886
+          ],
+          "tile": 13407,
+          "before": [
+            121,
+            119,
+            121
+          ],
+          "after": [
+            118,
+            117,
+            118
+          ]
+        },
+        {
+          "point": [
+            3329,
+            889
+          ],
+          "tile": 13408,
+          "before": [
+            113,
+            112,
+            115
+          ],
+          "after": [
+            120,
+            119,
+            121
+          ]
+        },
+        {
+          "point": [
+            2980,
+            899
+          ],
+          "tile": 13626,
+          "before": [
+            201,
+            199,
+            197
+          ],
+          "after": [
+            198,
+            196,
+            193
+          ]
+        },
+        {
+          "point": [
+            2979,
+            900
+          ],
+          "tile": 13626,
+          "before": [
+            197,
+            194,
+            191
+          ],
+          "after": [
+            199,
+            197,
+            194
+          ]
+        },
+        {
+          "point": [
+            2975,
+            904
+          ],
+          "tile": 13625,
+          "before": [
+            193,
+            190,
+            187
+          ],
+          "after": [
+            196,
+            194,
+            191
+          ]
+        },
+        {
+          "point": [
+            3227,
+            908
+          ],
+          "tile": 13641,
+          "before": [
+            204,
+            200,
+            199
+          ],
+          "after": [
+            206,
+            203,
+            202
+          ]
+        },
+        {
+          "point": [
+            3226,
+            909
+          ],
+          "tile": 13641,
+          "before": [
+            161,
+            158,
+            155
+          ],
+          "after": [
+            164,
+            160,
+            158
+          ]
+        },
+        {
+          "point": [
+            3227,
+            909
+          ],
+          "tile": 13641,
+          "before": [
+            128,
+            126,
+            124
+          ],
+          "after": [
+            123,
+            122,
+            120
+          ]
+        },
+        {
+          "point": [
+            1484,
+            1334
+          ],
+          "tile": 20012,
+          "before": [
+            113,
+            103,
+            92
+          ],
+          "after": [
+            116,
+            105,
+            94
+          ]
+        },
+        {
+          "point": [
+            1484,
+            1335
+          ],
+          "tile": 20012,
+          "before": [
+            109,
+            99,
+            90
+          ],
+          "after": [
+            112,
+            101,
+            92
+          ]
+        },
+        {
+          "point": [
+            1282,
+            1712
+          ],
+          "tile": 25760,
+          "before": [
+            67,
+            64,
+            64
+          ],
+          "after": [
+            64,
+            63,
+            63
+          ]
+        },
+        {
+          "point": [
+            1003,
+            2057
+          ],
+          "tile": 30782,
+          "before": [
+            89,
+            80,
+            72
+          ],
+          "after": [
+            86,
+            78,
+            70
+          ]
+        },
+        {
+          "point": [
+            957,
+            2115
+          ],
+          "tile": 31739,
+          "before": [
+            117,
+            104,
+            92
+          ],
+          "after": [
+            114,
+            102,
+            90
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,8 @@
 import type { HostContext, HostModule } from '../../host/types'
+import { selectVisible } from '../../scene/cull'
 import { fail } from '../../ir/fault'
 import type { Id } from '../../ir/types'
-import { changedRegion, hostRaster, type Raster, type Region } from '../field'
+import { planReuse, hostRaster, type Raster, type Region } from '../field'
 
 import {
   choosePatches,
@@ -105,9 +106,9 @@ function groundOf(context: HostContext): Ground & { raster: Raster; relief: Reli
     )
   const known = ground.relief && ground.settings === settings && sameShape(ground.raster!, raster)
   const relief = known ? ground.relief! : createRelief(layout)
-  const region = changedRegion(raster, known ? ground.raster : null)
+  const { missing } = planReuse(raster, known ? ground.raster : null)
   const change: number[] = []
-  if (region) {
+  for (const region of missing) {
     // Include the previous heights before mutating the shared relief. A translated bed
     // invalidates the old terrain at its former position as well as the new one.
     if (ground.raster && ground.relief)
@@ -201,7 +202,7 @@ function select(context: HostContext): void {
   let patches: readonly Patch[] | null = null
   // Budget first: a view that needs more patches gets larger errors, never holes.
   for (let round = 0; !patches; round++, error *= 1.25) {
-    if (round === 40)
+    if (round === 40 || (round > 0 && context.plan.work?.policy.resolution === 'native'))
       fail(
         'terrainPatches',
         ['features', 'terrain', 'patches'],
@@ -244,14 +245,18 @@ function cull(context: HostContext): void {
   let count = 0
   patches.forEach(({ x, z, level, low, high }, i) => {
     const half = (quads * raster.spacing * 2 ** level) / 2
-    const center = [(2 * x + 1) * half - x0, (low + high) / 2 - y0, (2 * z + 1) * half - z0]
-    const tall = (high - low) / 2
-    for (let p = 0; p < planes.length; p += 4) {
-      const [nx, ny, nz, d] = [planes[p], planes[p + 1], planes[p + 2], planes[p + 3]]
-      const distance = nx * center[0] + ny * center[1] + nz * center[2] + d
-      const reach = Math.abs(nx) * half + Math.abs(ny) * tall + Math.abs(nz) * half
-      if (distance + reach < 0) return
-    }
+    if (
+      !selectVisible(
+        planes,
+        (2 * x + 1) * half - x0,
+        (low + high) / 2 - y0,
+        (2 * z + 1) * half - z0,
+        half,
+        (high - low) / 2,
+        half,
+      )
+    )
+      return
     visible[count++] = i
   })
   const [list, draws] = pass.writes!.map(({ resource }) => resource)

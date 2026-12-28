@@ -89,7 +89,7 @@ export const geometry = defineFeature({
   },
   build: (options) => {
     const { occlusion, prepass, displacement, counters } = options
-    const software = options.virtual && options.virtualRaster
+    const hybrid = options.virtual && options.virtualRaster
     const pictures = options.impostorPixels > 0
     const fades = options.transition > 0
     const lod = levelSelection({ ...options, impostors: pictures ? options.impostorPairs : 0 })
@@ -123,7 +123,7 @@ export const geometry = defineFeature({
         depth: { resource: near, stage: 'opaque', write: false, compare: 'equal' },
         description: 'Materials of what the depth passes found nearest.',
       })
-    const twice = (): ListPart[] => {
+    const twice = (software: boolean): ListPart[] => {
       const { early, late, seen, parts } = twoPhaseCulling(frustum, software)
       const first = { list: early, fades, depth: { resource: near, stage: 'occluder', clear: 0 } }
       const second = { list: late, fades, depth: { resource: near, stage: 'opaque' } }
@@ -149,14 +149,16 @@ export const geometry = defineFeature({
             ]),
       ]
     }
-    const list = cullInstances({
-      id: 'geometry.seen',
-      virtualRaster: software,
-      planes: input('camera.frustum'),
-      margin: input('camera.pixelAngle'),
-      pad: displacement + 0.001,
-      levels: 'shown',
-    })
+    const cameraList = (software: boolean) =>
+      cullInstances({
+        id: 'geometry.seen',
+        virtualRaster: software,
+        planes: input('camera.frustum'),
+        margin: input('camera.pixelAngle'),
+        pad: displacement + 0.001,
+        levels: 'shown',
+      })
+    const list = cameraList(false)
     const atlas = pictures
       ? impostors({ pairs: options.impostorPairs, resolution: options.impostorResolution })
       : null
@@ -167,6 +169,33 @@ export const geometry = defineFeature({
         ? { ...part, writes: [...(part.writes ?? []), ...more] }
         : part,
     )
+    const compute = (software: boolean) => {
+      const list = cameraList(software)
+      return implementation(
+        hybrid && !software ? 'hardware' : 'compute',
+        hybrid
+          ? { needs: ['compute', 'indirect'], route: software ? 'tiles' : 'hardware' }
+          : { needs: ['compute'] },
+        ...(options.virtual
+          ? [
+              ...hierarchy(),
+              module('geometry.virtual.page', {
+                description: 'Use the same virtual cut for probe and finest-level shadow casters.',
+                fills: 'culling.page',
+                reads: [read('geometry.virtual.active', { as: 'virtual_pages' })],
+                code: wgsl`fn culling_page(i: u32) -> bool { return virtual_pages[i].state != 1u; }`,
+              }),
+            ]
+          : []),
+        ...(software ? virtualRaster() : []),
+        ...lod.compute,
+        ...(occlusion ? twice(software) : [...list.shared, ...list.compute, ...once(list)]),
+        ...(software ? virtualResolve() : []),
+        ...(atlas ? atlas.compute : []),
+        ...(counters ? countOnGpu(occlusion, software) : []),
+        ...geometryViews(list, { occlusion, impostors: pictures, software }),
+      )
+    }
     return [
       ...cullingModules,
       placeModule(displacement),
@@ -200,31 +229,11 @@ export const geometry = defineFeature({
             }),
           ]
         : []),
-      implementation(
-        'compute',
-        { needs: ['compute'] },
-        ...(options.virtual
-          ? [
-              ...hierarchy(),
-              module('geometry.virtual.page', {
-                description: 'Use the same virtual cut for probe and finest-level shadow casters.',
-                fills: 'culling.page',
-                reads: [read('geometry.virtual.active', { as: 'virtual_pages' })],
-                code: wgsl`fn culling_page(i: u32) -> bool { return virtual_pages[i].state != 1u; }`,
-              }),
-            ]
-          : []),
-        ...(software ? virtualRaster() : []),
-        ...lod.compute,
-        ...(occlusion ? twice() : [...list.shared, ...list.compute, ...once(list)]),
-        ...(software ? virtualResolve() : []),
-        ...(atlas ? atlas.compute : []),
-        ...(counters ? countOnGpu(occlusion, software) : []),
-        ...geometryViews(list, { occlusion, impostors: pictures, software }),
-      ),
+      compute(hybrid),
+      ...(hybrid ? [compute(false)] : []),
       implementation(
         'host',
-        {},
+        hybrid ? { route: 'hardware' } : {},
         ...(options.virtual
           ? [
               module('geometry.virtual.page', {

@@ -124,7 +124,15 @@ export function createPanel() {
             number.format(g.rasterTriangles ?? 0) +
             ' △ · ' +
             number.format(g.rasterPixels ?? 0) +
-            ' px'
+            ' px' +
+            (g.rasterTiles
+              ? ' · ' +
+                number.format(g.rasterTiles.active) +
+                '/' +
+                number.format(g.rasterTiles.capacity) +
+                ' tiles' +
+                (g.rasterTiles.overflow ? ' → HW' : '')
+              : '')
           : ''
       detail.textContent = `VG ${g.path.toUpperCase()} · ${g.resident}/${g.total} · ${(g.residentBytes / 1048576).toFixed(2)} MiB · ${ratio}%${g.pending ? ' · ↓' + g.pending : ''}${raster}`
     }
@@ -170,7 +178,7 @@ export function createPanel() {
     const data = {
       id: code(scene),
       api: api.value,
-      view: scene === 4 ? 'A' : 'single',
+      view: scene === 4 ? 'shared+A+B' : 'single',
       loop: scene === 4 ? 'A+B' : 'single',
       gpuSource: api.value === 'webgpu' ? 'timestamp-union' : 'elapsed-query',
       ...timelineData.read(prefer),

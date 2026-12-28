@@ -115,3 +115,33 @@ test('D08 wind changes the water rendering without duplicating the entry event',
   next(0)
   assert.equal(next(3).metrics.입수, '2회')
 })
+
+for (const compute of [true, false])
+  test(
+    'D08 caches only exact integer corners, D04 shares a single immutable lattice, compute ' + compute,
+    async () => {
+      for (const demo of [coast, sky]) {
+        const dev = createRecordingDevice({ compute })
+        const stage = player(dev, [1920, 1080], undefined, true)
+        const next = sequence(demo)
+        try {
+          const name = demo === coast ? 'lattice.populate' : 'cloud.gradients'
+          const count = () =>
+            dev.commands.filter((c) => (c.kind === 'raster' || c.kind === 'compute') && c.label === name)
+              .length
+          for (let i = 0; i < 4; i++) {
+            const frame = await stage.frame(next(), i / 60, 1 / 60)
+            if (demo === sky)
+              assert.equal(
+                frame.report.passes.filter((p) => p.pass === 'shared/cloud.gradients').length,
+                Number(i === 0),
+              )
+            assert.equal(count(), 1, name)
+          }
+        } finally {
+          stage.close()
+          dev.dispose()
+        }
+      }
+    },
+  )

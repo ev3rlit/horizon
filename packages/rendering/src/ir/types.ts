@@ -101,8 +101,12 @@ export type Texture = Readonly<{
   /** A number, or `full` for the whole chain. */
   mips?: number | 'full'
   lifetime: Lifetime
+  /** Optional allocation charged against the named execution sub-budget. */
+  budget?: 'cache' | 'work'
   /** Ordered steps at which passes may change this texture. See `Write.stage`. */
   stages?: readonly string[]
+  /** Continuous depth attachment. Only the first submitted writer clears. */
+  depthChain?: Readonly<{ stages: readonly string[]; initial: number }>
   /** What a texel means, e.g. `scene-linear radiance`, `reversed depth`, `m/s`. */
   meaning?: string
   channels?: readonly Channel[]
@@ -118,6 +122,8 @@ export type Buffer = Readonly<{
   fields: readonly BufferField[]
   count: number | Input
   lifetime: Lifetime
+  /** Optional allocation charged against the named execution sub-budget. */
+  budget?: 'cache' | 'work'
   usage?: readonly ('vertex' | 'index' | 'indirect' | 'storage')[]
   meaning?: string
   channels?: readonly Channel[]
@@ -270,7 +276,9 @@ export type Cycle = Readonly<{
 
 // ---------------------------------------------------------------- passes
 
+export type { Evaluation, SurfaceGraph } from './execution-record'
 type PassBase = Readonly<{
+  evaluation?: import('./execution-record').Evaluation
   kind: 'pass'
   id: Id
   description?: string
@@ -416,6 +424,8 @@ export type Lever = Readonly<{
 
 export type Implementation = Readonly<{
   id: string
+  /** Equivalent execution routes exposed by one feature. */
+  route?: 'tiles' | 'direct' | 'cache' | 'hardware'
   needs?: readonly Capability[]
   resources?: readonly Resource[]
   passes?: readonly Pass[]
@@ -446,6 +456,7 @@ export type Edit = Readonly<{ action: 'add' | 'override' | 'remove'; id: Id; fro
 
 /** A surface shader: a module that fills `material.surface`, and the raster sets it joins. */
 export type Material = Readonly<{
+  graph?: import('./execution-record').SurfaceGraph
   kind: 'material'
   id: Id
   description?: string
@@ -542,7 +553,32 @@ export type PlannedResource = Readonly<{
   copies: number
 }>
 
+export type ExecutionPolicy = Readonly<{
+  resolution: 'native'
+  trace: 'off' | 'counters' | 'detail'
+  limits?: Readonly<{ totalBytes: number; cacheBytes: number; workBytes: number }>
+}> &
+  (
+    | Readonly<{ mode: 'reference' | 'auto'; force?: never }>
+    | Readonly<{
+        mode: 'forced'
+        force: Readonly<{ work: Id; route: 'direct' | 'compute' | 'hardware' | 'tiles' }>
+      }>
+  )
+export type WorkOp = Readonly<{
+  evaluation?: import('./execution-record').Evaluation
+  key: Id
+  feature: Id
+  implementation: Id
+  pass: Id
+  output: Id
+  method: PlannedPass['method']
+  path: readonly (number | string)[]
+  needs: readonly Id[]
+}>
+export type WorkPlan = Readonly<{ hash: string; policy: ExecutionPolicy; ops: readonly WorkOp[] }>
 export type Plan = Readonly<{
+  work?: WorkPlan
   document: Document
   capabilities: Capabilities
   hash: string

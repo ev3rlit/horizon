@@ -8,6 +8,8 @@ import type {
   Buffer,
   Capabilities,
   Capability,
+  ExecutionPolicy,
+  WorkOp,
   Cycle,
   Document,
   Id,
@@ -36,7 +38,7 @@ import {
 } from './access'
 import { libraryOf } from './closure'
 import { cycleParts, isPlain, storageOf } from './cycles'
-import { select, type Selection } from './select'
+import { select, routedOutput, type Selection } from './select'
 import {
   attachmentProblem,
   checkLimits,
@@ -57,7 +59,11 @@ const cacheSize = 32
 
 /** Turns a rendering document into the plan for one set of capabilities. The same document and
  * capabilities return the same plan. Throws an `EngineFault` that names what is wrong. */
-export function compilePlan(document: Document, capabilities: Capabilities): Plan {
+export function compilePlan(
+  document: Document,
+  capabilities: Capabilities,
+  execution?: ExecutionPolicy,
+): Plan {
   const checked = parseDocument(document)
   let device = keys.get(capabilities)
   if (device === undefined) {
@@ -71,27 +77,42 @@ export function compilePlan(document: Document, capabilities: Capabilities): Pla
     if (Object.isFrozen(capabilities)) keys.set(capabilities, device)
   }
   // The whole text is the key. A hash could give two documents the same plan.
-  const key = `${device}\n${documentKey(checked)}`
+  const sourceKey = `${device}\n${documentKey(checked)}`
+  const key = execution ? sourceKey + '\n' + canonical(execution) : sourceKey
   const known = plans.get(key)
   if (known) {
     plans.delete(key)
     plans.set(key, known)
     return known
   }
-  const plan = build(checked, freeze(structuredClone(capabilities)), hashText(key))
+  const plan = build(
+    checked,
+    freeze(structuredClone(capabilities)),
+    hashText(sourceKey),
+    execution && structuredClone(execution),
+  )
   plans.set(key, plan)
   if (plans.size > cacheSize) plans.delete(plans.keys().next().value!)
   return plan
 }
 /** Turns a document into a plan like `compilePlan` and returns a Result. */
-export const compilePlanResult = (document: Document, capabilities: Capabilities): Result<Plan> =>
-  attempt(() => compilePlan(document, capabilities), 'compile', 'render.compile')
+export const compilePlanResult = (
+  document: Document,
+  capabilities: Capabilities,
+  execution?: ExecutionPolicy,
+): Result<Plan> =>
+  attempt(() => compilePlan(document, capabilities, execution), 'compile', 'render.compile')
 
 type Program = Readonly<{ material: Material | null; closure: Closure }>
 
-function build(document: Document, capabilities: Capabilities, hash: string): Plan {
+function build(
+  document: Document,
+  capabilities: Capabilities,
+  hash: string,
+  execution?: ExecutionPolicy,
+): Plan {
   const notes: string[] = []
-  const selection = select(document, capabilities)
+  const selection = select(document, capabilities, execution)
   checkResources(selection, capabilities)
   const supported = new Set<Capability>(capabilities.supports)
   const library = usable(selection, supported, notes)
@@ -135,6 +156,25 @@ function build(document: Document, capabilities: Capabilities, hash: string): Pl
   const split = new Set(
     [...selection.cycles.values()].flatMap(({ item }) => ((item.parts ?? 1) > 1 ? [item.id] : [])),
   )
+  for (const { item, path } of selection.resources.values()) {
+    if (item.kind !== 'texture' || !item.depthChain) continue
+    const { stages, initial } = item.depthChain
+    const start = item.stages?.indexOf(stages[0]) ?? -1
+    if (
+      !item.format.startsWith('depth') ||
+      !Number.isFinite(initial) ||
+      initial < 0 ||
+      initial > 1 ||
+      start < 0 ||
+      !stages.length ||
+      stages.some((s, i) => item.stages?.[start + i] !== s)
+    )
+      fail(
+        'depthClear',
+        [...path, 'depthChain'],
+        'A depth chain requires consecutive depth stages and an initial value in [0,1].',
+      )
+  }
   alignDepth(nodes)
   for (const node of nodes) {
     checkPass(node, selection)
@@ -152,6 +192,78 @@ function build(document: Document, capabilities: Capabilities, hash: string): Pl
   checkTargets(nodes, selection)
   const live = findLive(nodes, accesses, resources)
   const methods = new Map(nodes.map((node) => [node, methodOf(node, capabilities)] as const))
+  const owners = new Map(selection.selected.map((s) => [s.feature, s.implementation]))
+  const outputs = (n: PassNode) => (n.writes.length ? n.writes.map((t) => t.resource.id) : [n.pass.id])
+  const operation = (n: PassNode, output: Id): WorkOp => {
+    const implementation = owners.get(n.feature) ?? n.feature
+    return {
+      key: JSON.stringify([n.feature, implementation, n.pass.id, output]),
+      feature: n.feature,
+      implementation,
+      pass: n.pass.id,
+      output,
+      method: methods.get(n)!,
+      path: n.path,
+      ...(n.pass.evaluation && { evaluation: n.pass.evaluation }),
+      needs: [
+        ...new Set(
+          [...n.reads, ...n.sources, ...(n.depthRead ? [n.depthRead] : [])].map((r) => r.read.resource),
+        ),
+      ],
+    }
+  }
+  if (execution) {
+    if (
+      execution.resolution !== 'native' ||
+      !['reference', 'auto', 'forced'].includes(execution.mode) ||
+      !['off', 'detail', 'counters'].includes(execution.trace) ||
+      (execution.limits &&
+        ['totalBytes', 'workBytes', 'cacheBytes'].some((k) => {
+          const v = execution.limits![k as keyof typeof execution.limits]
+          return !Number.isSafeInteger(v) || v < 0
+        }))
+    )
+      fail('executionPolicy', ['execution'], 'Invalid execution policy')
+    const force = execution.force
+    if ((execution.mode === 'forced') !== !!force)
+      fail('executionPolicy', ['execution', 'force'], 'Supply exactly one target in forced mode')
+    if (force) {
+      const matches = document.features.flatMap((feature) => {
+        const target = routedOutput(feature, force.work)
+        return target ? [{ feature: feature.id, ...target }] : []
+      })
+      const target = nodes.find((n) =>
+        outputs(n).some(
+          (o) =>
+            operation(n, o).key === force.work ||
+            matches.some((m) => m.feature === n.feature && m.pass === n.pass.id && m.output === o),
+        ),
+      )
+      // Removing a tile classifier removes its output as well. Resolve the
+      // forced route against a live raster in that same feature.
+      const n =
+        target ??
+        (force.route === 'hardware'
+          ? nodes.find(
+              (n) =>
+                live.has(n) && n.pass.type === 'raster' && matches.some((m) => m.feature === n.feature),
+            )
+          : undefined)
+      if (!n || !live.has(n)) fail('executionRoute', ['execution', 'force'], 'The target is not live')
+      if (n.pass.type === 'image' && force.route === 'compute' && fitsCompute(n, capabilities))
+        methods.set(n, 'compute')
+      else if (
+        n.pass.type === 'image' &&
+        force.route === 'direct' &&
+        !attachmentProblem(n, capabilities)
+      )
+        methods.set(n, 'fragment')
+      else if (!(
+        ['hardware', 'tiles'].includes(force.route) && matches.some((m) => m.feature === n.feature)
+      ))
+        fail('executionRoute', ['execution', 'force'], 'Unsupported route for this operation')
+    }
+  }
   for (const node of nodes) checkLimits(node, methods.get(node)!, capabilities, notes)
   checkLevers(selection, nodes)
 
@@ -224,10 +336,14 @@ function build(document: Document, capabilities: Capabilities, hash: string): Pl
     closure(library, item.uses ?? [], [...path, 'uses'], `debug view ${item.id}`)
     return [item]
   })
+  const ops = execution ? order.flatMap((n) => outputs(n).map((o) => operation(n, o))) : []
   return freeze({
     document,
     capabilities,
     hash,
+    ...(execution && {
+      work: { hash: hashText(canonical([2, hash, execution, ops])), policy: execution, ops },
+    }),
     passes,
     resources: planned,
     cycles: [...cycles.values()].filter((cycle) => usedCycles.has(cycle.id)),
@@ -541,6 +657,26 @@ function alignDepth(nodes: readonly PassNode[]): void {
       groups.set(key, [...(groups.get(key) ?? []), write])
     }
   for (const group of groups.values()) {
+    const first = group[0]
+    const chain = first.resource.kind === 'texture' ? first.resource.depthChain : undefined
+    if (chain && chain.stages.includes(first.write.stage!)) {
+      // Preserve the previous stage as an input. A later stage can still be
+      // the first live writer when the earlier feature was culled or disabled.
+      const previous = [...groups.values()].some(
+        ([other]) =>
+          other.resource.id === first.resource.id &&
+          other.stage < first.stage &&
+          other.layer === first.layer &&
+          chain.stages.includes(other.write.stage!),
+      )
+      for (const write of group) {
+        if (write.write.clear !== undefined && write.write.clear !== chain.initial)
+          fail('depthClear', [...write.path, 'clear'], 'Depth clear differs from the attachment chain.')
+        write.mode = previous ? 'modify' : 'replace'
+        write.write = { ...write.write, mode: write.mode, clear: chain.initial }
+      }
+      continue
+    }
     const named = group.filter((write) => write.write.clear !== undefined)
     if (!named.length) continue
     const other = named.find((write) => write.write.clear !== named[0].write.clear)
@@ -884,6 +1020,16 @@ function loadOf(write: WriteNode, order: readonly PassNode[]): 'clear' | 'load' 
     carried: carried(write.resource),
     earlier: earlier.length > 0,
     sibling: earlier.some((other) => other.stage === write.stage && other.commutes && write.commutes),
+    ...(write.depth &&
+      write.resource.kind === 'texture' &&
+      write.resource.depthChain?.stages.includes(write.write.stage!) && {
+        chain: earlier.some(
+          (other) =>
+            other.depth &&
+            other.resource.kind === 'texture' &&
+            other.resource.depthChain?.stages.includes(other.write.stage!),
+        ),
+      }),
   })
 }
 /** The one rule for what a target holds before a pass changes it. */
@@ -892,6 +1038,7 @@ export function loadRule(
     /** Nothing has to be cleared for the pass, see `isWhole`. */
     whole: boolean
     swap: boolean
+    chain?: boolean
     modify: boolean
     carried: boolean
     /** An overlapping write came before it in this frame. */
@@ -900,6 +1047,7 @@ export function loadRule(
     sibling: boolean
   }>,
 ): 'clear' | 'load' | 'discard' {
+  if (facts.chain !== undefined) return facts.chain ? 'load' : 'clear'
   if (facts.swap) return facts.whole ? 'discard' : 'clear'
   if (facts.modify) return facts.earlier || facts.carried ? 'load' : 'clear'
   if (facts.whole) return 'discard'

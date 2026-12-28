@@ -15,6 +15,7 @@ import type { Document, Id, Texture } from '../ir/types'
 import { cameraValues, type CameraFrame } from '../scene/camera'
 import type { ViewCamera as Camera, RenderWorld } from '../scene/types'
 import { fault } from '../ir/fault'
+import { prepareDelta, usedSurfaces } from '../scene/changes'
 import { validateCamera, validateWorld } from '../scene/validate'
 import { packUniforms, viewLayout } from '../shader/layout'
 import { createFrameContext, type ContextSource, type ModuleStates, type ShadowFrame } from './context'
@@ -56,6 +57,7 @@ export type Core = Readonly<{
 export type WorldEntry = { world: RenderWorld; states: ModuleStates; readonly views: Set<object> }
 /** What a view asks of the renderer that made it. */
 export type ViewHost = Readonly<{
+  execution?: import('../ir/types').ExecutionPolicy
   modules: HostModules
   uploadBudget: number
   core(): Core
@@ -125,6 +127,8 @@ export type SubmissionReceipt = Readonly<{
   frame: number | null
   planHash: string
   passes: readonly number[]
+  /** A shared submission has no view.inspect() of its own. Only its actual work is charged. */
+  sharedWork?: Readonly<Pick<ViewReport, 'passes' | 'metrics'>>
   size: readonly [number, number]
   scale: readonly [number, number]
 }>
@@ -163,6 +167,8 @@ type Instance = Member & {
 }
 /** What the last frame did, for reports and captures. */
 export type FrameRecord = Readonly<{
+  submission: number
+  deviceGeneration: number
   time: number
   frame: number
   scheduled: ScheduledFrame
@@ -290,7 +296,7 @@ function checkMaterials(ready: ReadyPlan, world: RenderWorld) {
   }
   if (!ready.plan.passes.some(({ pass }) => pass.type === 'raster' && pass.materials)) return
   const known = new Set(ready.plan.document.materials.map((item) => item.id))
-  const used = new Set(world.instances.map((item) => item.surface))
+  const used = usedSurfaces(world.instances)
   world.surfaces.forEach(({ id, program }, i) => {
     if (used.has(id) && !known.has(program))
       throw fault(
@@ -384,6 +390,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         )
     }
     checkSizes(wanted.size, wanted.scale, limit)
+    if (host.execution?.resolution === 'native' && wanted.scale[0] !== wanted.scale[1])
+      throw fault('nativeSize', ['scale'], 'Native rendering requires a 1:1 scale.')
     checkPlace(wanted, limit)
   }
   function assertOpen() {
@@ -401,7 +409,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
   async function prepare(core: Core, document: Document, show: Id | null): Promise<ReadyPlan> {
     const { progress } = settings
     const make = (wanted: Document) =>
-      preparePlan(wanted, core.device, core.pipelines, host.modules, progress)
+      preparePlan(wanted, core.device, core.pipelines, host.modules, progress, host.execution)
     if (show === null) return make(document)
     const plan = compilePlan(document, core.device.capabilities)
     const view = findDebugView(plan.views, show)
@@ -579,9 +587,18 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       enter(next, entry)
     }
   }
-  async function update(change: Partial<Omit<ViewOptions, 'id'>>): Promise<void> {
+  async function update(change: import('./types').ViewChange): Promise<void> {
     assertOpen()
-    const { scale, retain, ...rest } = change
+    const { scale, retain, sceneUpdate, ...rest } = change
+    if (sceneUpdate) {
+      if (rest.world || pending || change.document)
+        throw fault(
+          'sceneConflict',
+          ['sceneUpdate'],
+          'Install the scene after any pending document change.',
+        )
+      Object.assign(rest, { world: prepareDelta(entry.world, sceneUpdate) })
+    }
     const wanted: Change = Object.fromEntries(
       Object.entries({ ...rest, scale, retain }).filter(([, value]) => value !== undefined),
     )
@@ -881,12 +898,23 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const lost = lostSince()
       let scheduled = schedule(lost)
       if (shared && scheduled.decisions.every((d) => d.parts === 0)) return scheduled.decisions
+      const limits = plan.work?.policy.limits
+      if (limits)
+        pool.admit(
+          at.rooms.flatMap((room) => {
+            const size = scheduled.sizes[room.ids[0]]
+            return size
+              ? [{ key: room.key, shape: room.shape(size), grow: room.shared, budget: room.budget }]
+              : []
+          }),
+          limits,
+        )
       const number = host.nextFrame(view, shared ? -1 : frame)
       const encoder = device.begin(number)
       const { sizes } = scheduled
       for (const room of at.rooms) {
         if (protectedResources && protectedResources.has(room.ids[0]) !== shared) continue
-        pool.ensure(room.key, room.shape(sizes[room.ids[0]]), encoder, room.shared)
+        pool.ensure(room.key, room.shape(sizes[room.ids[0]]), encoder, room.shared, room.budget)
       }
       // Storage that had to be made anew has lost what the schedule relies on.
       const gone = lostSince().filter((item) => !lost.includes(item))
@@ -1036,6 +1064,32 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           passes: Object.freeze(
             scheduled.steps.flatMap((step) => (step.kind === 'pass' ? [step.index] : [])),
           ),
+          ...(shared && {
+            sharedWork: Object.freeze({
+              metrics: Object.freeze({
+                ...Object.fromEntries(metrics),
+                'render.draw.calls': count.calls,
+                'render.draw.instances': count.instances,
+                'render.geometry.triangles': count.triangles,
+                'render.draw.uncounted': count.unknown,
+              }),
+              passes: Object.freeze(
+                scheduled.passes.flatMap(({ pass, state }, k) =>
+                  state === 'ran' || state === 'part'
+                    ? [
+                        Object.freeze({
+                          pass,
+                          feature: plan.passes[k].feature,
+                          state,
+                          cpu: cpu.get(pass) ?? 0,
+                          gpu: null,
+                        }),
+                      ]
+                    : [],
+                ),
+              ),
+            }),
+          }),
           size: Object.freeze([...settings.size] as const),
           scale: Object.freeze([...settings.scale] as const),
         })
@@ -1077,6 +1131,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const all = pool.all()
       const compiled = core.pipelines.statistics()
       last = {
+        submission: number,
+        deviceGeneration: core.generation,
         time: input.time,
         frame,
         scheduled,

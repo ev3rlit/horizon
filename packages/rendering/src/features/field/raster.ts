@@ -108,6 +108,18 @@ export function createRaster(
   })
 }
 
+// Store ancestry tokens, not complete old rasters. A fork can have the same
+// lineage and version and still contain different texels.
+const ancestry = new WeakMap<Raster, readonly object[]>()
+function history(raster: Raster) {
+  let old = ancestry.get(raster)
+  if (!old) {
+    old = [{}]
+    ancestry.set(raster, old)
+  }
+  return old
+}
+
 /** Returns a raster in which a region has other values. `change` gets the old value, the sample and
  * the channel. The region is cut at the borders. */
 export function editRaster(
@@ -128,23 +140,117 @@ export function editRaster(
         const at = (j * columns + i) * channels + c
         data[at] = change(data[at], i, j, c)
       }
-  return Object.freeze({
+  const next = Object.freeze({
     ...raster,
     data,
     version: raster.version + 1,
     edits: [...raster.edits, { x, y, width, height }].slice(-mostEdits),
   })
+  ancestry.set(next, [...history(raster), {}].slice(-mostEdits - 1))
+  return next
+}
+
+function overlap(a: Region, b: Region) {
+  const x = Math.max(a.x, b.x),
+    y = Math.max(a.y, b.y)
+  const width = Math.min(a.x + a.width, b.x + b.width) - x,
+    height = Math.min(a.y + a.height, b.y + b.height) - y
+  return width > 0 && height > 0 ? { x, y, width, height } : null
+}
+function minus(a: Region, b: Region): Region[] {
+  const hit = overlap(a, b)
+  if (!hit) return [a]
+  const end = hit.y + hit.height,
+    right = hit.x + hit.width
+  return [
+    { ...a, height: hit.y - a.y },
+    { ...a, y: end, height: a.y + a.height - end },
+    { ...hit, x: a.x, width: hit.x - a.x },
+    { ...hit, x: right, width: a.x + a.width - right },
+  ].filter((p) => p.width > 0 && p.height > 0)
+}
+const full = (r: Grid) => ({ x: 0, y: 0, width: r.columns, height: r.rows })
+export type Footprint = Readonly<{ halo: number; border: 'clamp' | 'repeat' }> | 'unknown'
+
+/** Propagate a set of changed samples through successive local filters. Each output
+ * is charged once even when halos overlap or wrap at a corner. */
+export function propagate(
+  grid: Grid,
+  source: readonly Region[],
+  filters: readonly Footprint[] = [],
+): Region[] {
+  let parts = source.slice()
+  const axis = (at: number, n: number, size: number, repeat: boolean) => {
+    if (!repeat) return [[Math.max(0, at), Math.min(size, at + n) - Math.max(0, at)]]
+    if (n >= size) return [[0, size]]
+    const start = ((at % size) + size) % size
+    return start + n <= size
+      ? [[start, n]]
+      : [
+          [start, size - start],
+          [0, start + n - size],
+        ]
+  }
+  for (const rule of filters.length ? filters : [{ halo: 0, border: 'clamp' } as const]) {
+    if (!parts.length) return []
+    if (rule === 'unknown' || !Number.isSafeInteger(rule.halo) || rule.halo < 0) return [full(grid)]
+    const result: Region[] = []
+    const k = rule.halo,
+      wrap = rule.border === 'repeat'
+    for (const box of parts) {
+      for (const [x, width] of axis(box.x - k, box.width + 2 * k, grid.columns, wrap))
+        for (const [y, height] of axis(box.y - k, box.height + 2 * k, grid.rows, wrap)) {
+          if (width <= 0 || height <= 0) continue
+          let added = [{ x, y, width, height }]
+          for (const prev of result) added = added.flatMap((a) => minus(a, prev))
+          result.push(...added)
+          if (result.length > 128) return [full(grid)]
+        }
+    }
+    parts = result
+  }
+  return parts
+}
+
+/** Reading the cache is pure. Its owner installs the next version after submission. */
+export function planReuse(
+  raster: Raster,
+  known: Raster | null,
+  filters: readonly Footprint[] = [],
+  need: Region = full(raster),
+) {
+  const demand = overlap(need, full(raster))
+  if (!demand) return { missing: [], fresh: [] }
+  const steps = known ? raster.version - known.version : -1
+  const valid =
+    known &&
+    known.lineage === raster.lineage &&
+    steps >= 0 &&
+    steps <= raster.edits.length &&
+    history(raster).at(-1 - steps) === history(known).at(-1)
+  const updates = valid
+    ? steps === 0
+      ? []
+      : propagate(raster, raster.edits.slice(-steps), filters)
+    : [full(raster)]
+  const missing: Region[] = [],
+    freshStart = [demand]
+  let fresh = freshStart
+  for (const box of updates) {
+    const hit = overlap(demand, box)
+    if (!hit) continue
+    missing.push(hit)
+    fresh = fresh.flatMap((a) => minus(a, hit))
+  }
+  return { missing, fresh }
 }
 
 /** Returns what differs from an earlier version: null for nothing, the smallest region around all
  * edits, or everything when the two are not related or too much happened in between. */
 export function changedRegion(raster: Raster, known: Raster | null): Region | null {
   if (known === raster) return null
-  const steps = known ? raster.version - known.version : -1
-  if (known?.lineage !== raster.lineage || steps < 0 || steps > raster.edits.length)
-    return { x: 0, y: 0, width: raster.columns, height: raster.rows }
-  if (steps === 0) return null
-  const parts = raster.edits.slice(-steps)
+  const { missing: parts } = planReuse(raster, known)
+  if (!parts.length) return null
   const x = Math.min(...parts.map((item) => item.x))
   const y = Math.min(...parts.map((item) => item.y))
   return {

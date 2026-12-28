@@ -12,6 +12,7 @@ export const frameTextures = (history: Readonly<{ depth: number; resolved: numbe
       lifetime: keep(history.depth),
       // What is drawn as `occluder` hides other things from culling before the rest is drawn.
       stages: ['occluder', 'opaque'],
+      depthChain: { stages: ['occluder', 'opaque'], initial: 0 },
       meaning: 'reversed depth: 1 at the near plane, 0 at infinity',
     }),
     texture('gbuffer.albedo', {

@@ -1,4 +1,5 @@
-import { input, pass, read, u32, wgsl } from '../../ir/build'
+import { tileVertex } from './raster'
+import { pass, read, wgsl } from '../../ir/build'
 import type { ListPart } from '../common/culling'
 import { gbufferWrites } from '../frame/resources'
 
@@ -9,11 +10,13 @@ export const virtualResolve = (): readonly ListPart[] => [
     description: 'Reconstructs a rigid opaque surface from the triangle visible at each pixel.',
     reads: [
       read('geometry.virtual.visibility', { as: 'virtual_pixels' }),
+      read('geometry.virtual.tiles', { as: 'virtual_tiles' }),
       read('scene.meshes', { as: 'virtual_meshes' }),
       read('scene.indices', { as: 'virtual_indices' }),
       read('scene.vertices', { as: 'virtual_vertices' }),
     ],
-    uniforms: { width: u32(input('virtual.width')) },
+    draw: { kind: 'indirectVertices', args: 'geometry.virtual.tileDraw', count: 1 },
+    cull: 'none',
     // Geometry already initializes depth. A second clear here would discard early occluders.
     depth: { resource: 'scene.depth', stage: 'opaque' },
     writes: gbufferWrites(),
@@ -29,6 +32,7 @@ export const virtualResolve = (): readonly ListPart[] => [
         'frame.motion',
       ],
       code: wgsl`
+        ${tileVertex}
         struct VirtualHit {
           @location(0) albedo: vec4f,
           @location(1) normal: vec4f,
@@ -114,9 +118,9 @@ export const virtualResolve = (): readonly ListPart[] => [
         }
 
         @fragment
-        fn fragment(in: Screen) -> VirtualHit {
+        fn fragment(in: TileVertex) -> VirtualHit {
           let pixel = vec2u(in.position.xy);
-          let hit = virtual_pixels[pixel.y * u.width + pixel.x];
+          let hit = virtual_pixels[in.offset + (pixel.y & 15u) * 16u + (pixel.x & 15u)];
           var visible: VirtualSample;
           if (hit.owner != 0u) {
             visible = virtual_shade(hit.owner, in.position.xy);
