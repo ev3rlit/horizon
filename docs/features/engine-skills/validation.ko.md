@@ -2,6 +2,8 @@
 
 2026-12-27 KST · [스킬 원본](../../../skills/everlight/SKILL.md) · [설계 제안](proposal.ko.md) · [개발 배경](../api-document/v2/discovery.ko.md) · [조회 규칙](../../../rules/engine-usage/README.md)
 
+**2026-12-29 추가 검증** · [VAST WILDERNESS 제작 노하우를 화산섬에 옮긴 평가](wilderness-evaluation.ko.md)에서 영어 우선 검색, 새 에이전트의 CPU 실험과 실시간 D21 대조를 확인한다. 아래의 03~05 수치는 2026-12-27 당시 기록이다.
+
 이 저장소에서 게임이나 실시간 장면을 만들 때 `$everlight`를 지정해 기존 합성 사례와 검증 근거를 찾을 수 있다. 예를 들어 아래처럼 요청한다.
 
 > $everlight 수면과 구름을 유지한 채 지형을 끄고 시간축 복원을 적용하고 싶습니다. 기존 예제에서 무엇을 유지하고 교체할지 찾고, 이 조합의 동작을 확인해 주세요.
