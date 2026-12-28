@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="900" height="668" viewBox="0 0 900 668" xml:lang="ko" role="img" aria-labelledby="title desc">
+  <title id="title">Everlight Engine 전체 아키텍처</title>
+  <desc id="desc">제작 도구로 선언을 합성하면 영역별 컴파일러가 계획을 만듭니다.
+    게임과 월드는 호스팅 및 학습 환경과 입력과 결과를 주고받습니다.
+    연산과 실행은 모델링과 모션에 쓰이고, 필요에 따라 월드나 화면 표시에 연결됩니다.
+    렌더러는 장면을 WebGPU 또는 WebGL 2로 출력합니다.</desc>
+  <style>
+    :root {
+      --paper: #ffffff; --ink: #182537; --caption: #45566b;
+      --edge: #78899d; --rule: #c9d3de; --side: #eaf0f6;
+    }
+    .game { color: #2366b0; --soft: #e3f0ff; --mid: #a7cff8; }
+    .work { color: #af510c; --soft: #fff0dc; --mid: #f8c084; }
+    .view { color: #08765e; --soft: #dff6ef; --mid: #93dcca; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0d1117; --ink: #edf3fa; --caption: #b6c4d3;
+        --edge: #91a2b6; --rule: #3c495a; --side: #1f2a39;
+      }
+      .game { color: #83bcff; --soft: #152d4a; --mid: #2e5886; }
+      .work { color: #ffb76b; --soft: #3d2a1c; --mid: #78481e; }
+      .view { color: #6adcc0; --soft: #0c312c; --mid: #175d53; }
+    }
+    text {
+      fill: var(--caption); stroke: none; text-anchor: middle;
+      font: 15.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    }
+    .heading { font-size: 20px; font-weight: 700; fill: var(--ink); }
+    .base { fill: var(--paper); }
+    .side { fill: var(--side); }
+    .line { stroke: var(--rule); }
+    .wire { stroke: currentColor; stroke-width: 1.5; }
+    .fill { fill: var(--soft); stroke: currentColor; }
+    .mid { fill: var(--mid); stroke: currentColor; }
+    .solid { fill: currentColor; stroke: none; }
+    .plain { fill: var(--paper); stroke: currentColor; }
+    .plates { stroke: var(--edge); stroke-width: 1.2; }
+    .arrow { stroke: currentColor; stroke-width: 1.8; }
+    .optional { stroke-dasharray: 6 6; }
+  </style>
+
+  <defs>
+    <g id="board">
+      <path class="side" d="M0 64H102l2 3H2Z M102 0l2 3v64l-2-3Z"/>
+      <rect class="base" width="102" height="64" rx="2"/>
+    </g>
+    <g id="mark">
+      <circle r="5.3" class="plain"/>
+      <circle r="2" class="solid"/>
+    </g>
+    <g id="code">
+      <g transform="matrix(1 .25 -.55 .68 41 8)">
+        <use xlink:href="#board"/>
+        <path class="side" d="M1 11H101V1H1Z"/>
+        <path class="line" d="M27 11V63M8 18H20M8 25H15M8 32H22M8 39H18M8 46H21M8 53H14"/>
+        <circle cx="7" cy="6" r="2" class="solid"/>
+        <circle cx="14" cy="6" r="2" class="mid"/>
+        <circle cx="21" cy="6" r="2" class="base"/>
+        <path class="wire" d="M35 20H55M42 28H51M56 28H84M48 36H64M42 44H58M35 52H44"/>
+        <path d="M60 20H76M68 36H94M64 44H82"/>
+        <path class="fill" d="M65 49H96V60H65Z"/>
+        <path class="wire" d="M70 52l4 2-4 3m8 0h9"/>
+      </g>
+    </g>
+    <g id="compose">
+      <g transform="matrix(1 .25 -.55 .68 41 8)">
+        <use xlink:href="#board"/>
+        <path class="line" d="M8 10H94M8 22H94M8 34H94M8 46H94M8 58H94M12 6V58M32 6V58M52 6V58M72 6V58M92 6V58"/>
+        <path class="wire" d="M14 14H28Q35 14 35 22V28Q35 34 44 34H51M14 49H27Q35 49 35 41V33M51 34H64Q71 34 71 26V21Q71 14 78 14H89M51 34H64Q71 34 71 42V44Q71 50 78 50H89"/>
+        <use xlink:href="#mark" x="14" y="14"/>
+        <use xlink:href="#mark" x="14" y="49"/>
+        <use xlink:href="#mark" x="89" y="14"/>
+        <use xlink:href="#mark" x="89" y="50"/>
+        <path class="mid" d="M40 34 51 23 62 34 51 45Z"/>
+        <path class="wire" d="M46 34H56M51 29V39"/>
+      </g>
+    </g>
+    <g id="compile">
+      <g transform="matrix(.92 .23 -.49 .61 43 22)">
+        <use xlink:href="#board"/>
+        <use xlink:href="#board" x="-5" y="-10"/>
+        <use xlink:href="#board" x="-10" y="-20"/>
+        <g transform="translate(-10 -20)">
+          <path class="side" d="M8 8H94V18H8Z"/>
+          <path class="line" d="M34 25V57M59 25V57M83 25V57M9 34H94M9 46H94"/>
+          <path class="wire" d="M12 28l3 3 5-7M12 41l3 3 5-7M12 53l3 3 5-7"/>
+          <path class="mid" d="M29 25H55V31H29ZM39 37H76V43H39ZM66 49H92V55H66Z"/>
+          <path class="wire" d="M13 13H48M78 13H89"/>
+        </g>
+      </g>
+    </g>
+    <g id="globe">
+      <circle class="plain" r="27"/>
+      <path class="fill" d="M-22 -15L-9 -24 -3 -18 -5 -9 6 -8 7 1 1 5 -2 18 -7 13 -10 3 -22 -2Z M14 0L23 -9 25 3 19 12 11 9Z"/>
+      <g class="wire" style="stroke-width:.85">
+        <ellipse rx="12" ry="27"/>
+        <ellipse rx="27" ry="9"/>
+        <path d="M-23 -14Q0 -5 23 -14M-23 14Q0 6 23 14"/>
+      </g>
+    </g>
+    <g id="world">
+      <g transform="matrix(1 .25 -.55 .68 40 11)">
+        <use xlink:href="#board"/>
+        <path class="line" d="M1 16H101M1 32H101M1 48H101M17 0V64M34 0V64M51 0V64M68 0V64M85 0V64"/>
+      </g>
+      <ellipse cx="76" cy="59" rx="32" ry="10" class="side"/>
+      <g transform="translate(77 34) rotate(-15)"><use xlink:href="#globe"/></g>
+      <path class="wire" d="M34 46h-7m4-4v8M119 40h8m-4-4v8"/>
+    </g>
+    <g id="clock">
+      <g transform="matrix(1 .25 -.55 .68 41 10)">
+        <use xlink:href="#board"/>
+        <path class="line" d="M8 16H95M8 30H95M8 44H95M8 58H95M14 6V58M30 6V58M46 6V58M62 6V58M78 6V58M94 6V58"/>
+        <rect class="fill" x="12" y="20" width="19" height="7" rx="2"/>
+        <rect class="mid" x="33" y="34" width="28" height="7" rx="2"/>
+        <rect class="mid" x="62" y="48" width="30" height="7" rx="2"/>
+        <path class="wire" d="M55 11V58"/>
+      </g>
+      <circle class="side" cx="108" cy="30" r="24"/>
+      <circle class="plain" cx="108" cy="27" r="24"/>
+      <path d="M108 7V10M108 44V47M88 27H91M125 27H128"/>
+      <path class="wire" d="M108 14V27L119 33"/>
+      <circle class="solid" cx="108" cy="27" r="2.4"/>
+    </g>
+    <g id="mesh">
+      <g transform="matrix(1 .25 -.55 .68 41 11)">
+        <use xlink:href="#board"/>
+        <path class="line" d="M1 18H101M1 33H101M1 48H101M17 1V63M34 1V63M51 1V63M68 1V63M85 1V63"/>
+      </g>
+      <path class="fill" d="M18 51L38 31 54 38 79 7 98 23 109 42 130 50 109 68 65 64Z"/>
+      <path class="mid" d="M79 7L89 36 109 42 98 23Z M54 38L89 36 65 64ZM109 42L109 68 130 50Z"/>
+      <path class="wire" style="stroke-width:.95" d="M18 51L54 38 65 64 38 31M54 38L89 36 98 23M79 7L89 36 109 68 65 64 109 42M79 7L72 26 54 38M72 26L89 36 109 42"/>
+      <circle class="mid" cx="119" cy="17" r="7"/>
+    </g>
+    <g id="server-slab">
+      <path class="side" d="M18 35L99 55V65L18 45Z"/>
+      <path class="fill" d="M99 55L133 37V47L99 65Z"/>
+      <path class="base" d="M18 35L52 17L133 37L99 55Z"/>
+      <path class="wire" d="M26 41L31 42M37 44L42 45M72 52L91 57"/>
+    </g>
+    <g id="server">
+      <use xlink:href="#server-slab" y="16"/>
+      <use xlink:href="#server-slab"/>
+      <use xlink:href="#server-slab" y="-15"/>
+      <path class="line" d="M52 10L102 22M46 14L96 26M40 18L90 30"/>
+      <path class="mid" d="M86 14L114 21 100 29 72 22Z"/>
+    </g>
+    <g id="rig">
+      <g transform="matrix(1 .25 -.55 .68 41 10)">
+        <use xlink:href="#board"/>
+        <path class="line" d="M1 18H101M1 33H101M1 48H101M17 1V64M34 1V64M51 1V64M68 1V64M85 1V64"/>
+      </g>
+      <path class="fill" d="M49 55L55 37 75 14 95 21 100 45 120 57 107 64 86 53 78 32 62 56Z"/>
+      <path class="wire" style="stroke-width:.9" d="M49 55L78 32 55 37 62 56M75 14L78 32 95 21 86 53 100 45 107 64M86 53L120 57M62 56L78 32"/>
+      <path class="plain" d="M33 52L50 48 60 25 82 10 82 24 65 36 52 57Z"/>
+      <path class="wire" d="M34 53L54 52 63 31 82 16"/>
+      <use xlink:href="#mark" x="34" y="53"/>
+      <use xlink:href="#mark" x="54" y="52"/>
+      <use xlink:href="#mark" x="63" y="31"/>
+      <use xlink:href="#mark" x="82" y="16"/>
+    </g>
+    <g id="screen">
+      <path class="side" d="M42 66L71 58 108 66 81 77Z"/>
+      <path class="side" d="M70 52L84 54V68L70 65Z"/>
+      <path class="side" d="M19 7L24 4 133 23V74L129 77Z"/>
+      <path class="base" d="M19 7L129 26V77L19 58Z"/>
+      <g transform="matrix(1 .175 0 1 24 12)">
+        <rect class="fill" width="100" height="41"/>
+        <circle cx="79" cy="12" r="6" class="plain"/>
+        <path class="base" d="M1 34L24 13 35 23 49 8 71 27 82 21 99 34V40H1Z"/>
+        <path class="mid" d="M3 39L35 23 49 8 46 27 58 23 79 39Z"/>
+        <path class="wire" d="M3 40L23 31 37 33 46 27 73 35 82 30 99 39"/>
+        <path class="wire" d="M7 12V6H16M92 29V35H84"/>
+      </g>
+    </g>
+    <path id="head" d="M-8 -5 0 0 -8 5"/>
+    <g id="down">
+      <path d="M0 0V30"/>
+      <use xlink:href="#head" transform="translate(0 30) rotate(90)"/>
+    </g>
+  </defs>
+
+  <rect class="base" width="900" height="668" rx="12"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Declarations branch into independent plans. -->
+    <g class="game arrow">
+      <path d="M237 58H368M532 58H663"/>
+      <use xlink:href="#head" x="368" y="58"/>
+      <use xlink:href="#head" x="663" y="58"/>
+      <path d="M745 184V219M745 201H155V219M450 201V219"/>
+      <use xlink:href="#head" transform="translate(155 219) rotate(90)"/>
+      <use xlink:href="#head" transform="translate(450 219) rotate(90)"/>
+      <use xlink:href="#head" transform="translate(745 219) rotate(90)"/>
+      <use xlink:href="#down" x="155" y="399"/>
+      <use xlink:href="#head" transform="translate(155 399) rotate(-90)"/>
+    </g>
+    <g class="work arrow">
+      <path class="optional" d="M368 272H237M532 272H663"/>
+      <use xlink:href="#head" transform="translate(237 272) rotate(180)"/>
+      <use xlink:href="#head" x="663" y="272"/>
+      <use xlink:href="#down" x="450" y="399"/>
+    </g>
+    <use class="view arrow" xlink:href="#down" x="745" y="399"/>
+
+    <g class="plates">
+      <g class="game" transform="translate(155 14)">
+        <use xlink:href="#code" x="-75"/>
+        <text class="heading" y="110">제작 도구</text>
+        <text y="134">에디터 · CLI · MCP</text>
+        <text y="155">사람과 AI</text>
+      </g>
+      <g class="game" transform="translate(450 14)">
+        <use xlink:href="#compose" x="-75"/>
+        <text class="heading" y="110">선언과 함수 합성</text>
+        <text y="134">TypeScript · JSON · YAML</text>
+        <text y="155">상태 · 관계 · 규칙 · 효과</text>
+      </g>
+      <g class="game" transform="translate(745 14)">
+        <use xlink:href="#compile" x="-75"/>
+        <text class="heading" y="110">영역별 컴파일</text>
+        <text y="134">타입 · 참조 · 의존성 검사</text>
+        <text y="155">재사용 가능한 실행 계획</text>
+      </g>
+
+      <g class="game" transform="translate(155 228)">
+        <use xlink:href="#world" x="-75"/>
+        <text class="heading" y="110">게임과 월드</text>
+        <text y="134">Simulation · WorldRuntime</text>
+        <text y="155">엔티티 · 이벤트 · 능력(GAS)</text>
+      </g>
+      <g class="work" transform="translate(450 228)">
+        <use xlink:href="#clock" x="-75"/>
+        <text class="heading" y="110">연산과 실행</text>
+        <text y="134">Operation · Execution</text>
+        <text y="155">컬렉션 · 독립 시계 · 작업 순서</text>
+      </g>
+      <g class="view" transform="translate(745 228)">
+        <use xlink:href="#mesh" x="-75"/>
+        <text class="heading" y="110">장면과 렌더링</text>
+        <text y="134">렌더 그래프 · 셰이더</text>
+        <text y="155">지형 · 재질 · 빛</text>
+      </g>
+
+      <g class="game" transform="translate(155 441)">
+        <use xlink:href="#server" x="-75"/>
+        <text class="heading" y="110">호스팅과 학습</text>
+        <text y="134">네트워크 · 복제 · 저장</text>
+        <text y="155">워커 풀 · gRPC · Python</text>
+      </g>
+      <g class="work" transform="translate(450 441)">
+        <use xlink:href="#rig" x="-75"/>
+        <text class="heading" y="110">모델링과 모션</text>
+        <text y="134">곡면 · 조립 · 리깅</text>
+        <text y="155">애니메이션 · 물리 변형</text>
+      </g>
+      <g class="view" transform="translate(745 441)">
+        <use xlink:href="#screen" x="-75"/>
+        <text class="heading" y="110">그래픽 출력</text>
+        <text y="134">WebGPU · WebGL 2</text>
+        <text y="155">다중 뷰 · 시네마틱</text>
+      </g>
+    </g>
+
+    <path class="line" d="M35 618H865"/>
+    <g class="arrow" color="var(--caption)" transform="translate(0 643)">
+      <path d="M173 0H213M391 0H431"/>
+      <path class="optional" d="M583 0H623"/>
+      <use xlink:href="#head" x="213"/>
+      <use xlink:href="#head" transform="translate(391 0) rotate(180)"/>
+      <use xlink:href="#head" x="431"/>
+      <use xlink:href="#head" x="623"/>
+      <text x="282" y="5">계획과 데이터</text>
+      <text x="487" y="5">입력과 결과</text>
+      <text x="679" y="5">선택적 연결</text>
+    </g>
+  </g>
+</svg>
