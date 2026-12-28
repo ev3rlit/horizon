@@ -1,0 +1,63 @@
+{
+  "order": [
+    "basin",
+    "pickup",
+    "light",
+    "watershed",
+    "main",
+    "yard",
+    "finished",
+    "facades",
+    "sites",
+    "landscape",
+    "drive"
+  ],
+  "negativeChecks": 4,
+  "route": {
+    "base": {
+      "lengthM": 2058.507987774,
+      "chordsM": 2058.507963856,
+      "sampledMaxGrade": 0.048291826,
+      "sampledMinRadiusM": 64.665617674
+    },
+    "bend": {
+      "lengthM": 2065.802498105,
+      "chordsM": 2065.80247325,
+      "sampledMaxGrade": 0.048291826,
+      "sampledMinRadiusM": 64.665617674
+    },
+    "other": {
+      "lengthM": 2064.926287495,
+      "chordsM": 2064.926261076,
+      "sampledMaxGrade": 0.048291826,
+      "sampledMinRadiusM": 57.690831307
+    },
+    "affected": [
+      "wash",
+      "rise",
+      "bend-01",
+      "rock"
+    ],
+    "deltaM": 7.294510331
+  },
+  "flat": {
+    "turns": [
+      {
+        "wheelbaseM": 3.4,
+        "turnM": 12,
+        "frontM": 12.472369462,
+        "insideRad": 0.295568766,
+        "outsideRad": 0.258977982
+      },
+      {
+        "wheelbaseM": 3.9,
+        "turnM": 13.764705882,
+        "frontM": 14.306541442,
+        "insideRad": 0.292924649,
+        "outsideRad": 0.261055876
+      }
+    ],
+    "rightShiftM": 1.517148869,
+    "rightWheelAtM": 4.150848869
+  }
+}
