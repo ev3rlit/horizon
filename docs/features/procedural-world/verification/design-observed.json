@@ -1,0 +1,86 @@
+{
+  "clock": {
+    "ticks": 1440,
+    "firstUs": [
+      8333,
+      16667,
+      25000
+    ],
+    "lastUs": 12000000,
+    "stale": "execution.staleCompletion",
+    "duplicate": "execution.staleCompletion",
+    "commits": 1,
+    "drops": 1
+  },
+  "ground": {
+    "centerXZ": [
+      -0.125,
+      1024
+    ],
+    "samples": 33949,
+    "maxErrorM": 0,
+    "baseSamples": 4225,
+    "renderSamples": 4198401,
+    "rejected14m": "render.groundWindow"
+  },
+  "anchors": {
+    "upper": 4,
+    "lower": 0,
+    "raised": 4.25,
+    "changedTopology": "rejected"
+  },
+  "sites": {
+    "reasons": [
+      "forbidden",
+      "selected",
+      "spacing",
+      "budget"
+    ],
+    "missing": "model.incomplete"
+  },
+  "axle": {
+    "contentId": "sha256:d47244c1f9b37488b12241d36186a51853548eeb4dcba2c05a9eef43d319d12f",
+    "samples": [
+      {
+        "bedLength": 1580,
+        "preview": false,
+        "perSite": {
+          "2": 224,
+          "9": 672,
+          "12": 312
+        },
+        "sites": 4
+      },
+      {
+        "bedLength": 1580,
+        "preview": true,
+        "perSite": {
+          "2": 112,
+          "9": 672,
+          "12": 24
+        },
+        "sites": 4
+      },
+      {
+        "bedLength": 2080,
+        "preview": false,
+        "perSite": {
+          "2": 224,
+          "9": 672,
+          "12": 312
+        },
+        "sites": 4
+      },
+      {
+        "bedLength": 2080,
+        "preview": true,
+        "perSite": {
+          "2": 112,
+          "9": 672,
+          "12": 24
+        },
+        "sites": 4
+      }
+    ]
+  }
+}
