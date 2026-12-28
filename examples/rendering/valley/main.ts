@@ -95,7 +95,12 @@ async function start() {
   )
   await tick()
 }
-start().catch((e) => {
-  info.textContent = String(e)
-  console.error(e)
-})
+if (['A', 'B'].includes(param.get('route') ?? '')) {
+  param.delete('route')
+  param.delete('i')
+  location.replace('../meadow/?' + param.toString())
+} else
+  start().catch((e) => {
+    info.textContent = String(e)
+    console.error(e)
+  })

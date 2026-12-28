@@ -24,7 +24,7 @@ function sequence(demo: Demo) {
 test('The active gallery entries are unique, including the original Passage entry', () => {
   assert.deepEqual(
     catalogue.map((d) => d.id),
-    Array.from({ length: 20 }, (_, i) => i + 1).filter((id) => id !== 9),
+    Array.from({ length: 21 }, (_, i) => i + 1).filter((id) => id !== 9),
   )
   assert.equal(
     catalogue.find((demo) => demo.id === 13),

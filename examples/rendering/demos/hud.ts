@@ -111,8 +111,8 @@ export function setupHud() {
 }
 
 export const series = [
-  { title: '풍경과 빛', ids: [8, 6, 1, 5, 13, 19, 20] },
-  { title: '렌더링 비교', ids: [4, 7, 2, 10, 16] },
+  { title: '풍경과 빛', ids: [8, 6, 1, 21, 13, 19, 20] },
+  { title: '렌더링 비교', ids: [4, 7, 2, 5, 10, 16] },
   { title: '엔진 기능 시험', ids: [3, 11, 12, 14, 15, 17, 18] },
 ]
 export function neighbor(id: number, by: number) {
@@ -154,10 +154,11 @@ export function showHud(
     // Omit the old captions baked into the bottom of the original captures.
     if ([13, 19, 20].includes(id)) a.className = 'crop'
     const img = document.createElement('img')
-    img.src = new URL(
-      `../../../docs/features/graphics/v1/demos/frames/${code(id)}.jpg`,
-      import.meta.url,
-    ).href
+    img.src =
+      id === 21
+        ? new URL('../meadow/preview.jpg', import.meta.url).href
+        : new URL(`../../../docs/features/graphics/v1/demos/frames/${code(id)}.jpg`, import.meta.url)
+            .href
     img.alt = ''
     a.append(img)
     a.onclick = (e) => {

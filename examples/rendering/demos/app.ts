@@ -44,6 +44,11 @@ function openScene(url?: string, replace = false) {
   const { signal } = current
   const query = new URLSearchParams(location.search)
   const id = Number(query.get('d')?.replace(/^D/i, '') || 8)
+  if (id === 9 || id === 21) {
+    query.delete('d')
+    location.replace('../meadow/?' + query.toString())
+    return
+  }
   const item = catalogue.find((d) => d.id === id) ?? catalogue.find((d) => d.id === 8)!
   const sunset = item.id === 8 && (!query.has('d') || query.get('shot') === 'sunset')
   const scans = query.get('detail') !== 'off'
