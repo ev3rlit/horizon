@@ -480,3 +480,59 @@ for (const compute of [true, false]) {
     },
   )
 }
+
+for (const compute of [true, false]) {
+  test(
+    'the same folded leaf population feeds the eye and light through the selected backend ' + compute,
+    async () => {
+      const device = createRecordingDevice({ compute })
+      const cover = extended(2)
+      const forest = new Float32Array(readFileSync(new URL('./skeleton.bin', import.meta.url)).buffer)
+      const cells = patchSet(land, cover, forest)
+      const pose = vantage(3)
+      cells.update(pose)
+      const renderer = createRenderer({
+        device,
+        modules: [cells.module, mock],
+        execution: { mode: 'auto', resolution: 'native', trace: 'counters' },
+      })
+      try {
+        const view = await renderer.view({
+          id: 'range',
+          world,
+          document: grassland(land.trees.length / 4, cover, false, compute),
+          camera: lens(pose, land),
+          size: [3840, 2160],
+        })
+        let clock = 0
+        for (const camera of [pose, vantage(5), vantage(9)]) {
+          cells.update(camera)
+          await view.update({ camera: lens(camera, land) })
+          view.render({ time: clock, delta: 1 / 60 })
+          clock += 1 / 60
+          const active = view
+            .inspect()
+            .passes.filter((p) => p.state === 'ran')
+            .map((p) => p.pass)
+          const live = camera.height < 10
+          assert.equal(active.includes('shoots'), live)
+          assert.equal(active.includes('cast.shoots'), live)
+          assert.equal(active.includes('poseLeaves'), compute && live)
+          if (live) {
+            assert.ok(cells.visibleLeaves() > 0 && cells.visibleLeaves() <= cells.leaves())
+            if (compute) {
+              assert.equal(active.filter((p) => p === 'poseLeaves').length, 1)
+              for (const stage of ['cast.shoots', 'shoots'])
+                assert.ok(active.indexOf('poseLeaves') < active.indexOf(stage))
+            }
+          }
+        }
+      } finally {
+        renderer.dispose()
+        const live = device.live
+        device.dispose()
+        assert.deepEqual(live, [])
+      }
+    },
+  )
+}

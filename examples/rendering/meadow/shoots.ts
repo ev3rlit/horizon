@@ -140,42 +140,28 @@ export function selectShoots(
   return { all, visible: picked.length / 8 }
 }
 
-export const closeLeaves =
-  budShape +
-  wgsl`
+// The same branch frame is used for each of the fifteen vertices of a
+// folded leaf, including vertices emitted again for the shadow map.
+export const preparedBuds = 4096
+const elbow = wgsl`
 // The mesh has a ring at the elbow. Sample the two actual spans here
 // so alternating nodes remain attached under both curl and gusts.
 fn elbow(a:vec3f,b:vec3f,bend:vec3f,t:f32)->vec3f{
   return mix(a,b,t)+bend*(1.-abs(t*2.-1.));
 }
-struct BudVertex {
-  @builtin(position) position:vec4f,
-  @location(0) uv:vec2f,
-  @location(1) normal:vec3f,
-  @location(2) rel:vec3f,
-  @location(3) hue:vec3f,
-  @location(4) data:vec3f,
-  @location(5) axis:vec3f,
-}
-@vertex
-fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location(1) bud:vec4f)->BudVertex {
-  let p=specimen.xy+round((u.eye.xz-specimen.xy)/2048.)*2048.;
-  let ground=field(p);
-  let root=vec3f(p.x,ground.x,p.y)-u.eye.xyz;
+`
+const specimenData = wgsl`
   let species=u32(specimen.w);
   let pine=species>=4u;
-  let h=specimen.z;
   let seed=fract(specimen.w);
-  let sc=vec2f(cos(seed*6.283),sin(seed*6.283));
-  let spread=h*(.84+.38*fract(seed*31.));
   let k=u32(bud.x);
   let part=skeleton[species*${recordCount}u+384u+k];
+`
+const joint = wgsl`
   let start=part.low.xyz;
   let end=part.high.xyz;
   let g=fract(f32(k)*.618034+seed);
   let radius=select(.077,.071,pine)*(.61+.79*fract(g*75.));
-  let stem=index<${stemVertices}u;
-  let leaf=max(index,${stemVertices}u)-${stemVertices}u;
   let fan=select((leaf/15u)/${bladesPerTwig}u+1u,index/${twigVertices}u,stem);
   let branch=f32(fan);
   let rank=f32(leaf/15u%${bladesPerTwig}u);
@@ -193,21 +179,9 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
   let side=normalize(cross(aim,vec3f(.002,1.,.0)));
   let up=cross(side,aim);
   let bend=select((side*(phase-.5)+up*(fract(phase*82.)-.56))*.063*radius,crook,fan==0u);
-  var pos=vec3f(0.);
-  var normal=vec3f(0.);
-  var tint=vec3f(0.);
-  var uv=vec2f(0.);
-  var variant=-1.;
-  var textureAxis=side;
-  if(stem){
-    let along=f32((index/${twigSides}u)%3u)*.5;
-    let theta=f32(index%${twigSides}u)*1.5707963+.79*phase;
-    normal=side*cos(theta)+up*sin(theta);
-    let width=radius*select(.0031,.0064,fan==0u)*(1.-.79*along);
-    pos=elbow(origin,tip,bend,along)+width*normal;
-    tint=mix(vec3f(.56,.357,.165),vec3f(.554,.521,.171),.45*along+.5*phase);
-    uv=vec2f(phase,along);
-  }else{
+`
+const makePose = wgsl`
+  ${joint}
     let gene=fract(phase*79.39+rank*.618034);
     let t=(rank+.38+.33*gene)/${bladesPerTwig}.;
     let direction=select(-1.,1.,rank%2.==0.);
@@ -219,10 +193,109 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
     let perpendicular=normalize(cross(up,a));
     let angle=lean*1.26+.37*roll;
     let across=perpendicular*cos(angle)+cross(a,perpendicular)*sin(angle);
-    textureAxis=across;
-    let n=cross(a,across);
     let len=radius*(.111+.112*gene);
     let width=len*select(.54+.28*phase,.18+.15*phase,pine);
+
+    frame.node=vec4f(elbow(origin,tip,bend,t),len);
+    frame.aim=vec4f(a,roll);
+    frame.edge=vec4f(across,width);
+    frame.curve=vec4f(gene,lean,0.,0.);
+`
+
+export const poseLeaves =
+  elbow +
+  wgsl`
+@compute @workgroup_size(64)
+fn main(@builtin(workgroup_id) group:vec3u,@builtin(local_invocation_index) lane:u32){
+  if(lane>=${leavesPerShoot}u){return;}
+  let specimen=shootList[group.x].placement;
+  let bud=shootList[group.x].bud;
+  let leaf=lane*15u;
+  let index=${stemVertices}u+leaf;
+  let stem=false;
+  ${specimenData}
+  var frame:LeafPose;
+  ${makePose}
+  cached[group.x*${leavesPerShoot}u+lane]=frame;
+}
+`
+
+const loadPose = wgsl`
+    if(slot<${preparedBuds}u) {
+      frame=cached[slot*${leavesPerShoot}u+leaf/15u];
+    } else {
+      // The cache is bounded, geometry is not. Excess shoots evaluate
+      // exactly the same pose on demand, as in the direct renderer.
+      ${makePose}
+    }
+`
+
+export function closeLeaves(prepared: boolean) {
+  return (
+    budShape +
+    elbow +
+    (prepared
+      ? ''
+      : wgsl`
+struct LeafPose {
+  node:vec4f,
+  aim:vec4f,
+  edge:vec4f,
+  curve:vec4f,
+}
+`) +
+    wgsl`
+struct BudVertex {
+  @builtin(position) position:vec4f,
+  @location(0) uv:vec2f,
+  @location(1) normal:vec3f,
+  @location(2) rel:vec3f,
+  @location(3) hue:vec3f,
+  @location(4) data:vec3f,
+  @location(5) axis:vec3f,
+}
+@vertex
+fn vertex(@builtin(vertex_index) index:u32,${prepared ? '@builtin(instance_index) slot:u32,' : ''}@location(0) specimen:vec4f,@location(1) bud:vec4f)->BudVertex {
+  let p=specimen.xy+round((u.eye.xz-specimen.xy)/2048.)*2048.;
+  let ground=field(p);
+  let root=vec3f(p.x,ground.x,p.y)-u.eye.xyz;
+  ${specimenData}
+  let h=specimen.z;
+  let sc=vec2f(cos(seed*6.283),sin(seed*6.283));
+  let spread=h*(.84+.38*fract(seed*31.));
+  let weight=budWeight(root,part.high.xyz,sc,h,spread);
+  if(weight<=0.){return BudVertex(vec4f(-2,-2,-2,1),vec2f(0),vec3f(0),vec3f(0),vec3f(0),vec3f(0),vec3f(0));}
+  let stem=index<${stemVertices}u;
+  let leaf=max(index,${stemVertices}u)-${stemVertices}u;
+  var pos=vec3f(0.);
+  var normal=vec3f(0.);
+  var tint=vec3f(0.);
+  var uv=vec2f(0.);
+  var variant=-1.;
+  var textureAxis=vec3f(0.);
+  if(stem){
+    ${joint}
+    textureAxis=side;
+    let along=f32((index/${twigSides}u)%3u)*.5;
+    let theta=f32(index%${twigSides}u)*1.5707963+.79*phase;
+    normal=side*cos(theta)+up*sin(theta);
+    let width=radius*select(.0031,.0064,fan==0u)*(1.-.79*along);
+    pos=elbow(origin,tip,bend,along)+width*normal;
+    tint=mix(vec3f(.56,.357,.165),vec3f(.554,.521,.171),.45*along+.5*phase);
+    uv=vec2f(phase,along);
+  }else{
+
+    var frame:LeafPose;
+    ${prepared ? loadPose : '{' + makePose + '}'}
+    let len=frame.node.w;
+    let a=frame.aim.xyz;
+    let across=frame.edge.xyz;
+    let width=frame.edge.w;
+    let gene=frame.curve.x;
+    let lean=frame.curve.y;
+    let roll=frame.aim.w;
+    let n=cross(a,across);
+    textureAxis=across;
     let u0=f32(leaf%3u)*.5;
     let v=f32((leaf%15u)/3u)*.25;
     let shape=select(.39,select(1.02,1.13,v==.5),v>.0&&v<1.);
@@ -230,7 +303,7 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
     let droop=len*v*v*(lean*.39-.22+.14*roll);
     let twist=margin*(.41*lean+.39*roll)*(v-.33);
     let fold=abs(margin)*(.28+.26*gene);
-    pos=elbow(origin,tip,bend,t)+a*(len*v)+across*margin+n*(fold+twist+droop);
+    pos=frame.node.xyz+a*(len*v)+across*margin+n*(fold+twist+droop);
     normal=normalize(n-across*((u0-.5)*(.55+.51*gene)+.37*lean*v)-a*v*(.78*lean-.44+.28*roll));
     let olive=mix(vec3f(.388,.42,.152),vec3f(.687,.529,.219),smoothstep(.47,.94,gene)*(.37+.61*seed));
     tint=select(olive,vec3f(.298,.332,.159)*(.79+.44*gene),pine)*(.81+.46*fract(gene*51.1));
@@ -242,9 +315,9 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
   let axisN=vec3f(normal.x*sc.x-normal.z*sc.y,normal.y,normal.z*sc.x+normal.x*sc.y);
   let offset=u32(floor(seed*8.+.5))%8u;
   let open=f32((u32(part.high.w)>>(offset*3u))&7u)/7.;
-  let light=(.73+.27*ground.y)*part.low.w*(.79+.32*end.y);
+  let light=(.73+.27*ground.y)*part.low.w*(.79+.32*part.high.y);
   let at=vec3f(textureAxis.x*sc.x-textureAxis.z*sc.y,textureAxis.y,textureAxis.z*sc.x+textureAxis.x*sc.y);
-  return BudVertex(project(rel),uv,axisN,rel,tint*select(light,.55+.48*light,stem),vec3f(variant,budWeight(root,end,sc,h,spread),open),at);
+  return BudVertex(project(rel),uv,axisN,rel,tint*select(light,.55+.48*light,stem),vec3f(variant,weight,open),at);
 }
 // Match the same UV island in both light and colour projections. The
 // alpha is a measured silhouette on a folded mesh with 15 vertices.
@@ -328,3 +401,5 @@ fn fragment(in:BudVertex)->Out {
   return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
 `
+  )
+}

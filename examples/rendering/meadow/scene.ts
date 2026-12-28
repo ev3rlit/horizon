@@ -26,7 +26,14 @@ import { tipPasses, visibleTips } from './gaps'
 import { grass } from './growth'
 import { surface, layerView } from './surfaces'
 import { topology } from './topology'
-import { closeLeaves, shootCapacity, shootTopology } from './shoots'
+import {
+  poseLeaves,
+  preparedBuds,
+  leavesPerShoot,
+  closeLeaves,
+  shootCapacity,
+  shootTopology,
+} from './shoots'
 import { grove } from './crowns'
 import { structureSize, branchCount, foliageCount, timber, jointed, leaves, leafCasters } from './canopy'
 import { horizonCapacity } from './horizon'
@@ -171,7 +178,9 @@ export function grassland(
       ...(bands.some((b) => b.id === stage && b.from > 0) ? [read('ground'), read('aerialScan')] : []),
       ...(stage === 'relief' ? [read('ground'), read('litter'), read('aerialScan')] : []),
       ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),
-      ...(stage === 'shoots' ? [read('skeleton')] : []),
+      ...(stage === 'shoots'
+        ? [read('skeleton'), ...(compute ? [read('leafStock', { as: 'cached' })] : [])]
+        : []),
       ...(stage === 'tillers' ? [read('patterns'), read('nearClumps', { as: 'clusters' })] : []),
       ...(stage === 'trunks' || stage === 'joints'
         ? [read('skeleton'), read('bark'), read('barkNormal')]
@@ -260,7 +269,9 @@ export function grassland(
       program:
         common +
         landFunctions +
-        (shadow ? cast(closeLeaves, 'shoots') : surface('shoots') + sunlight + closeLeaves),
+        (shadow
+          ? cast(closeLeaves(compute), 'shoots')
+          : surface('shoots') + sunlight + closeLeaves(compute)),
     })
   const compacted = (b: RibbonBand) => {
     const options = drawing(b.id, undefined, false, 'screened')
@@ -324,7 +335,7 @@ export function grassland(
       buffer('nearShoots', {
         struct: 'Shoot',
         fields: { placement: 'vec4f', bud: 'vec4f' },
-        usage: ['vertex'],
+        usage: compute ? ['vertex', 'storage'] : ['vertex'],
         count: shootCapacity,
         lifetime: once,
       }),
@@ -439,6 +450,24 @@ export function grassland(
           program: common + landFunctions + cast(code, id),
         }),
       ),
+      ...(compute
+        ? [
+            buffer('leafStock', {
+              struct: 'LeafPose',
+              fields: { node: 'vec4f', aim: 'vec4f', edge: 'vec4f', curve: 'vec4f' },
+              count: preparedBuds * leavesPerShoot,
+              lifetime: lifetime.frame(),
+            }),
+            pass.compute('poseLeaves', {
+              when: input('meadow.hasBuds'),
+              reads: [read('skeleton'), read('nearShoots', { as: 'shootList' })],
+              writes: [write('leafStock', { as: 'cached' })],
+              uniforms: { eye: vec4f(input('meadow.eye')), facing: vec4f(input('meadow.facing')) },
+              workgroups: [input('meadow.prepareBuds'), 1, 1],
+              program: poseLeaves,
+            }),
+          ]
+        : []),
       boughs(true),
       buds(true),
       sheaf(true),

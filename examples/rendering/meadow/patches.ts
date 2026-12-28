@@ -3,7 +3,7 @@ import { testGaps, groupCount } from './gaps'
 import { seedbed } from './germination'
 import { boughIndex } from './boughs'
 import { nearClumps } from './tillers'
-import { selectShoots, leavesPerShoot } from './shoots'
+import { selectShoots, leavesPerShoot, preparedBuds } from './shoots'
 import { forwardGrid, horizon, stride } from './horizon'
 import { reachesShadowMap } from './sun'
 import { treeIndex } from './canopy'
@@ -174,6 +174,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
       'meadow.visibleBuds': () => visibleShoots,
       'meadow.hasVisibleBuds': () => Number(visibleShoots > 0),
       'meadow.buds': () => selected[bands.length + 3].length / 8,
+      'meadow.prepareBuds': () => Math.min(preparedBuds, selected[bands.length + 3].length / 8),
       'meadow.hasBuds': () => Number(selected[bands.length + 3].length > 0),
       'meadow.stands': () => selected[bands.length].length / 4,
       'meadow.horizon': () => (selected[bands.length + 1].length * stride) / 4,
