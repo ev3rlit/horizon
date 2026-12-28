@@ -1,0 +1,36 @@
+{
+  "kind": "modeling.module",
+  "version": 1,
+  "id": "common",
+  "imports": {},
+  "functions": {
+    "mix": {
+      "inputs": {"x":"value","y":"value","t":"value"},
+      "returns": "expression",
+      "result": {"compose":["+","$x",["*",["-","$y","$x"],"$t"]]}
+    },
+    "clamp": {"inputs":{"t":"value"},"returns":"expression","result":{"compose":["min",1,["max","$t",0]]}},
+    "ease": {
+      "inputs": {"t":"value"},
+      "returns": "expression",
+      "result": {"compose":["*",["**",["call","$clamp","$t"],2],["-",3,["*",2,["call","$clamp","$t"]]]]}
+    },
+    "blend": {
+      "inputs": {"a":"value","b":"value","t":"value"},
+      "returns": "expression",
+      "result": {
+        "compose": [
+          "list",
+          ["call","$mix",["get","$a",0],["get","$b",0],"$t"],
+          ["call","$mix",["get","$a",1],["get","$b",1],"$t"],
+          ["call","$mix",["get","$a",2],["get","$b",2],"$t"]
+        ]
+      }
+    },
+    "points": {
+      "inputs": {"n":"value","at":"value"},
+      "returns": "expression",
+      "result": {"compose":["map",["range",0,["+","$n",1]],["fn",["_","i"],["call","$at",["/","$i","$n"]]]]}
+    }
+  }
+}

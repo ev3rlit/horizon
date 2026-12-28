@@ -1,0 +1,1246 @@
+{
+  "kind": "modeling.module",
+  "version": 1,
+  "id": "tyre",
+  "functions": {
+    "blocks": {
+      "inputs": {
+        "dimensions": {"record":{"radius":"length.mm","tread":"length.mm","rimRadius":"length.mm"}},
+        "stationCount": "integer"
+      },
+      "returns": "record",
+      "result": {
+        "operation": {
+          "kind": "operation",
+          "version": 1,
+          "value": {
+            "fields": {
+              "carcass": {
+                "op": "array",
+                "args": [
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [-1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.77
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},14]},
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [-1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.9
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},35]},
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [-1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.966
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,64]}]
+                      },
+                      {
+                        "op": "mul",
+                        "args": [-1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,34]}]
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [-1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.965
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,18]}]
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [-1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.9
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,10]}]
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [-1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.77
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,10]}]
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.77
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,18]}]
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.9
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,34]}]
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.965
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,64]}]
+                      },
+                      {
+                        "op": "mul",
+                        "args": [1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},35]},
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.966
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},14]},
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.9
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_vec2",
+                    "args": [
+                      {"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [1,{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]}]
+                          },
+                          0.77
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "ribs": {
+                "op": "array",
+                "args": [
+                  {
+                    "op": "array",
+                    "args": [
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},21]},
+                              {"op":"mul","args":[-1,3]}
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.92]
+                              },
+                              {"op":"mul","args":[-1,5]}
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [{"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},21]},3]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.92]
+                              },
+                              {"op":"mul","args":[-1,5]}
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [{"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},21]},3]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.92]
+                              },
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},21]},
+                              {"op":"mul","args":[-1,1]}
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.92]
+                              },
+                              2.5
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "array",
+                    "args": [
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},32]},
+                              {"op":"mul","args":[-1,3]}
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.96]
+                              },
+                              {"op":"mul","args":[-1,5]}
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [{"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},32]},3]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.96]
+                              },
+                              {"op":"mul","args":[-1,5]}
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [{"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},32]},3]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.96]
+                              },
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {"op":"add","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"rimRadius"]},32]},
+                              {"op":"mul","args":[-1,1]}
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.96]
+                              },
+                              2.5
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "array",
+                    "args": [
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,58]}]
+                              },
+                              {"op":"mul","args":[-1,3]}
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},1]
+                              },
+                              {"op":"mul","args":[-1,5]}
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,58]}]
+                              },
+                              3
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},1]
+                              },
+                              {"op":"mul","args":[-1,5]}
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,58]}]
+                              },
+                              3
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},1]
+                              },
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,58]}]
+                              },
+                              {"op":"mul","args":[-1,1]}
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},1]
+                              },
+                              2.5
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "array",
+                    "args": [
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,47]}]
+                              },
+                              {"op":"mul","args":[-1,3]}
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.99]
+                              },
+                              {"op":"mul","args":[-1,5]}
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,47]}]
+                              },
+                              3
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.99]
+                              },
+                              {"op":"mul","args":[-1,5]}
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,47]}]
+                              },
+                              3
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.99]
+                              },
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "model_vector_vec2",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,47]}]
+                              },
+                              {"op":"mul","args":[-1,1]}
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.99]
+                              },
+                              2.5
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "blocks": {
+                "let": "value1",
+                "value": {
+                  "op": "add",
+                  "args": [
+                    {"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},
+                    {
+                      "op": "mul",
+                      "args": [
+                        -1,
+                        {
+                          "op": "model_vector_y",
+                          "args": [
+                            {
+                              "op": "lookup",
+                              "args": [
+                                {
+                                  "op": "model_analysis_bounds",
+                                  "args": [
+                                    {
+                                      "op": "model_geometry_transform",
+                                      "args": [
+                                        {
+                                          "op": "model_geometry_box",
+                                          "args": [
+                                            {
+                                              "op": "model_vector_vec3",
+                                              "args": [
+                                                {
+                                                  "op": "mul",
+                                                  "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.4]
+                                                },
+                                                20,
+                                                {
+                                                  "op": "add",
+                                                  "args": [
+                                                    {
+                                                      "op": "mul",
+                                                      "args": [
+                                                        {"op":"mul","args":[2,{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]}]},
+                                                        {
+                                                          "kind": "call",
+                                                          "id": "math.tan",
+                                                          "version": 1,
+                                                          "options": null,
+                                                          "args": [{"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.4]}]
+                                                        }
+                                                      ]
+                                                    },
+                                                    {"op":"mul","args":[-1,4]}
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {"op":"model_transform_rotate","args":[{"op":"array","args":[0,0,1]},0.095]}
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "max"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "in": {
+                  "select": "flatMap",
+                  "from": {"op":"range","args":[0,{"read":"input.stationCount"}]},
+                  "as": "row",
+                  "by": {
+                    "op": "array",
+                    "args": [
+                      {
+                        "fields": {
+                          "at": {
+                            "op": "model_vector_cylindrical",
+                            "args": [
+                              {"read":"value1"},
+                              {
+                                "op": "mul",
+                                "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                              },
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},-0.66]
+                              }
+                            ]
+                          },
+                          "size": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.4]
+                              },
+                              20,
+                              {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "mul",
+                                    "args": [
+                                      {"op":"mul","args":[2,{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]}]},
+                                      {
+                                        "kind": "call",
+                                        "id": "math.tan",
+                                        "version": 1,
+                                        "options": null,
+                                        "args": [{"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.4]}]
+                                      }
+                                    ]
+                                  },
+                                  {"op":"mul","args":[-1,4]}
+                                ]
+                              }
+                            ]
+                          },
+                          "turn": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                              },
+                              0.11,
+                              0.095
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "fields": {
+                          "at": {
+                            "op": "model_vector_cylindrical",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,8]}]
+                              },
+                              {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "mul",
+                                    "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                                  },
+                                  {"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.21]}
+                                ]
+                              },
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},-0.309]
+                              }
+                            ]
+                          },
+                          "size": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.257]
+                              },
+                              14,
+                              {
+                                "op": "mul",
+                                "args": [
+                                  {"op":"mul","args":[2,{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]}]},
+                                  {
+                                    "kind": "call",
+                                    "id": "math.tan",
+                                    "version": 1,
+                                    "options": null,
+                                    "args": [{"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.4]}]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "turn": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "mul",
+                                    "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                                  },
+                                  {"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.21]}
+                                ]
+                              },
+                              -0.23,
+                              0
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "fields": {
+                          "at": {
+                            "op": "model_vector_cylindrical",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,25.5]}]
+                              },
+                              {
+                                "op": "mul",
+                                "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                              },
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},-0.894]
+                              }
+                            ]
+                          },
+                          "size": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.166]
+                              },
+                              15,
+                              {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "add",
+                                    "args": [
+                                      {
+                                        "op": "mul",
+                                        "args": [
+                                          {"op":"mul","args":[2,{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]}]},
+                                          {
+                                            "kind": "call",
+                                            "id": "math.tan",
+                                            "version": 1,
+                                            "options": null,
+                                            "args": [{"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.4]}]
+                                          }
+                                        ]
+                                      },
+                                      {"op":"mul","args":[-1,8]}
+                                    ]
+                                  },
+                                  {
+                                    "op": "mul",
+                                    "args": [{"op":"choose","args":[{"op":"eq","args":[{"op":"mod","args":[{"read":"row"},2]},0]},1,-1]},-1]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "turn": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                              },
+                              -0.12,
+                              0.64
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "fields": {
+                          "at": {
+                            "op": "model_vector_cylindrical",
+                            "args": [
+                              {"read":"value1"},
+                              {
+                                "op": "mul",
+                                "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                              },
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.66]
+                              }
+                            ]
+                          },
+                          "size": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.4]
+                              },
+                              20,
+                              {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "mul",
+                                    "args": [
+                                      {"op":"mul","args":[2,{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]}]},
+                                      {
+                                        "kind": "call",
+                                        "id": "math.tan",
+                                        "version": 1,
+                                        "options": null,
+                                        "args": [{"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.4]}]
+                                      }
+                                    ]
+                                  },
+                                  {"op":"mul","args":[-1,4]}
+                                ]
+                              }
+                            ]
+                          },
+                          "turn": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                              },
+                              -0.11,
+                              -0.095
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "fields": {
+                          "at": {
+                            "op": "model_vector_cylindrical",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,8]}]
+                              },
+                              {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "mul",
+                                    "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                                  },
+                                  {"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.21]}
+                                ]
+                              },
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.309]
+                              }
+                            ]
+                          },
+                          "size": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.257]
+                              },
+                              14,
+                              {
+                                "op": "mul",
+                                "args": [
+                                  {"op":"mul","args":[2,{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]}]},
+                                  {
+                                    "kind": "call",
+                                    "id": "math.tan",
+                                    "version": 1,
+                                    "options": null,
+                                    "args": [{"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.4]}]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "turn": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "mul",
+                                    "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                                  },
+                                  {"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.21]}
+                                ]
+                              },
+                              0.23,
+                              0
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "fields": {
+                          "at": {
+                            "op": "model_vector_cylindrical",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,25.5]}]
+                              },
+                              {
+                                "op": "mul",
+                                "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                              },
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.894]
+                              }
+                            ]
+                          },
+                          "size": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.166]
+                              },
+                              15,
+                              {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "add",
+                                    "args": [
+                                      {
+                                        "op": "mul",
+                                        "args": [
+                                          {"op":"mul","args":[2,{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]}]},
+                                          {
+                                            "kind": "call",
+                                            "id": "math.tan",
+                                            "version": 1,
+                                            "options": null,
+                                            "args": [{"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.4]}]
+                                          }
+                                        ]
+                                      },
+                                      {"op":"mul","args":[-1,8]}
+                                    ]
+                                  },
+                                  {
+                                    "op": "mul",
+                                    "args": [{"op":"choose","args":[{"op":"eq","args":[{"op":"mod","args":[{"read":"row"},2]},0]},1,-1]},1]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "turn": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                              },
+                              0.12,
+                              -0.64
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "fields": {
+                          "at": {
+                            "op": "model_vector_cylindrical",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,8]}]
+                              },
+                              {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "mul",
+                                    "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                                  },
+                                  {"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.51]}
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          "size": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "mul",
+                                "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.289]
+                              },
+                              14,
+                              {
+                                "op": "mul",
+                                "args": [
+                                  {"op":"mul","args":[2,{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]}]},
+                                  {
+                                    "kind": "call",
+                                    "id": "math.tan",
+                                    "version": 1,
+                                    "options": null,
+                                    "args": [{"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.4]}]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "turn": {
+                            "op": "model_vector_vec3",
+                            "args": [
+                              {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "mul",
+                                    "args": [{"read":"row"},{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]}]
+                                  },
+                                  {"op":"mul","args":[{"op":"div","args":[6.283185307179586,{"read":"input.stationCount"}]},0.51]}
+                                ]
+                              },
+                              {
+                                "op": "mul",
+                                "args": [{"op":"choose","args":[{"op":"eq","args":[{"op":"mod","args":[{"read":"row"},2]},0]},1,-1]},-0.19]
+                              },
+                              0
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "marks": {
+                "select": "map",
+                "from": {"op":"range","args":[0,60]},
+                "as": "row",
+                "by": {
+                  "fields": {
+                    "at": {
+                      "op": "model_vector_cylindrical",
+                      "args": [
+                        {
+                          "op": "add",
+                          "args": [{"op":"lookup","args":[{"read":"input.dimensions"},"radius"]},{"op":"mul","args":[-1,50]}]
+                        },
+                        {"op":"div","args":[{"op":"mul","args":[3.141592653589793,{"read":"row"}]},30]},
+                        {
+                          "op": "mul",
+                          "args": [{"op":"div","args":[{"op":"lookup","args":[{"read":"input.dimensions"},"tread"]},2]},0.988]
+                        }
+                      ]
+                    },
+                    "size": {"op":"model_vector_vec3","args":[5,31,5]},
+                    "turn": {
+                      "op": "model_vector_vec3",
+                      "args": [
+                        {
+                          "op": "add",
+                          "args": [{"op":"div","args":[{"op":"mul","args":[3.141592653589793,{"read":"row"}]},30]},0.31]
+                        },
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "views": {}
+        }
+      }
+    },
+    "formTyre": {
+      "inputs": {"d":"record"},
+      "returns": "prototype",
+      "let": {"stationCount":56},
+      "result": {
+        "compose": [
+          "let",
+          [["shape",["call","$blocks","$d","$stationCount"]]],
+          [
+            "parts",
+            ["make","spin","rubber",["list",0,0,0],["get","$shape","carcass"],96],
+            ["each","rib",["get","$shape","ribs"],["make","spin","tread",["list",0,0,0],"$rib",80]],
+            ["make","pads","tread",["get","$shape","blocks"]],
+            ["make","pads","rubber",["get","$shape","marks"]]
+          ]
+        ]
+      }
+    }
+  }
+}

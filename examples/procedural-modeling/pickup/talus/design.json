@@ -1,0 +1,541 @@
+{
+  "kind": "modeling.module",
+  "version": 1,
+  "id": "design",
+  "controls": {
+    "bedLength": {
+      "group": "적재함",
+      "label": "적재함 길이",
+      "description": "뒤 차축과 휠하우스, 테일게이트가 함께 이동합니다.",
+      "min": 1450,
+      "max": 2130,
+      "step": 10,
+      "type": "length.mm",
+      "default": 1580,
+      "order": 0
+    },
+    "bedDepth": {
+      "group": "적재함",
+      "label": "적재함 깊이",
+      "description": "상단 레일을 유지하고 바닥을 내립니다.",
+      "min": 435,
+      "max": 595,
+      "step": 5,
+      "type": "length.mm",
+      "default": 510,
+      "order": 1
+    },
+    "cabLength": {
+      "group": "캐빈",
+      "label": "캐빈 길이",
+      "description": "앞유리 하단부터 캐빈 뒷벽까지의 거리입니다.",
+      "min": 2010,
+      "max": 2480,
+      "step": 10,
+      "type": "length.mm",
+      "default": 2210,
+      "order": 2
+    },
+    "roofRise": {
+      "group": "캐빈",
+      "label": "지붕 높이",
+      "description": "창문 하단 기준선부터 루프 중앙까지 올립니다.",
+      "min": 515,
+      "max": 675,
+      "step": 5,
+      "type": "length.mm",
+      "default": 585,
+      "order": 3
+    },
+    "rake": {
+      "group": "캐빈",
+      "label": "앞유리 경사",
+      "description": "수직선에서 뒤로 기울이는 각도입니다.",
+      "min": 30,
+      "max": 50,
+      "step": 1,
+      "type": "angle.deg",
+      "default": 42,
+      "order": 4
+    },
+    "bodyWidth": {
+      "group": "차체",
+      "label": "차폭",
+      "description": "펜더를 제외한 차체 폭에 맞춰 윤거도 조정합니다.",
+      "min": 1780,
+      "max": 2020,
+      "step": 10,
+      "type": "length.mm",
+      "default": 1880,
+      "order": 5
+    },
+    "bodyHeight": {
+      "group": "차체",
+      "label": "차고",
+      "description": "사이드실에서 창문 하단 기준선까지의 높이입니다.",
+      "min": 790,
+      "max": 930,
+      "step": 5,
+      "type": "length.mm",
+      "default": 850,
+      "order": 6,
+      "bounds": {"min":{"op":"math.add","args":[{"input":"hoodHeight"},{"value":45,"unit":"mm"}]}}
+    },
+    "clearance": {
+      "group": "차체",
+      "label": "지상고",
+      "description": "차대 하단을 올립니다. 타이어는 지면에 남습니다.",
+      "min": 195,
+      "max": 340,
+      "step": 5,
+      "type": "length.mm",
+      "default": 245,
+      "order": 7
+    },
+    "hoodLength": {
+      "group": "전면",
+      "label": "보닛 길이",
+      "description": "앞 차축을 기준으로 캐빈과 뒤쪽 모듈을 옮깁니다.",
+      "min": 1110,
+      "max": 1460,
+      "step": 10,
+      "type": "length.mm",
+      "default": 1240,
+      "order": 8
+    },
+    "hoodHeight": {
+      "group": "전면",
+      "label": "보닛 높이",
+      "description": "사이드실 기준 앞쪽 노즈 상단의 높이입니다.",
+      "min": 685,
+      "max": 805,
+      "step": 5,
+      "type": "length.mm",
+      "default": 750,
+      "order": 9,
+      "bounds": {"max":{"op":"math.subtract","args":[{"input":"bodyHeight"},{"value":45,"unit":"mm"}]}}
+    },
+    "flare": {
+      "group": "펜더",
+      "label": "펜더 돌출량",
+      "description": "휠아치 둘레의 바깥 굴곡을 넓힙니다.",
+      "min": 30,
+      "max": 115,
+      "step": 5,
+      "type": "length.mm",
+      "default": 65,
+      "order": 10
+    },
+    "archGap": {
+      "group": "펜더",
+      "label": "휠아치 여유",
+      "description": "타이어 정점에서 아치 안쪽까지의 여유입니다.",
+      "min": 55,
+      "max": 155,
+      "step": 5,
+      "type": "length.mm",
+      "default": 105,
+      "order": 11
+    },
+    "tire": {
+      "group": "바퀴",
+      "label": "타이어 직경",
+      "description": "차축과 휠하우스를 함께 조절합니다.",
+      "min": 740,
+      "max": 880,
+      "step": 10,
+      "type": "length.mm",
+      "default": 810,
+      "order": 12,
+      "bounds": {"min":{"op":"math.add","args":[{"convert":{"input":"rim"},"to":"mm"},{"value":220,"unit":"mm"}]}}
+    },
+    "tread": {
+      "group": "바퀴",
+      "label": "타이어 폭",
+      "description": "폭에 따라 바깥 어깨와 림 폭이 바뀝니다.",
+      "min": 235,
+      "max": 315,
+      "step": 5,
+      "type": "length.mm",
+      "default": 275,
+      "order": 13
+    },
+    "rim": {
+      "group": "바퀴",
+      "label": "림 직경",
+      "description": "림과 타이어 사이에 최소 110 mm를 남깁니다.",
+      "min": 17,
+      "max": 22,
+      "step": 1,
+      "type": "length.in",
+      "default": 19,
+      "order": 14,
+      "bounds": {"max":{"convert":{"op":"math.subtract","args":[{"input":"tire"},{"value":220,"unit":"mm"}]},"to":"in"}}
+    },
+    "shoulder": {
+      "group": "디자인",
+      "label": "숄더 라인 높이",
+      "description": "창문 아래 프레스 선과 적재함 레일을 이동합니다.",
+      "min": -30,
+      "max": 40,
+      "step": 5,
+      "type": "length.mm",
+      "default": 0,
+      "order": 15
+    },
+    "crown": {
+      "group": "디자인",
+      "label": "곡면 볼륨",
+      "description": "도어, 보닛과 지붕의 볼록한 정도입니다.",
+      "min": 12,
+      "max": 60,
+      "step": 2,
+      "type": "length.mm",
+      "default": 32,
+      "order": 16
+    }
+  },
+  "presets": {
+    "standard": {
+      "label": "더블캡",
+      "values": {
+        "bedLength": 1580,
+        "bedDepth": 510,
+        "cabLength": 2210,
+        "roofRise": 585,
+        "rake": 42,
+        "bodyWidth": 1880,
+        "bodyHeight": 850,
+        "clearance": 245,
+        "hoodLength": 1240,
+        "hoodHeight": 750,
+        "flare": 65,
+        "archGap": 105,
+        "tire": 810,
+        "tread": 275,
+        "rim": 19,
+        "shoulder": 0,
+        "crown": 32
+      }
+    },
+    "long": {
+      "label": "롱베드",
+      "values": {
+        "bedLength": 2080,
+        "bedDepth": 570,
+        "cabLength": 2040,
+        "roofRise": 585,
+        "rake": 35,
+        "bodyWidth": 1820,
+        "bodyHeight": 850,
+        "clearance": 205,
+        "hoodLength": 1170,
+        "hoodHeight": 750,
+        "flare": 65,
+        "archGap": 105,
+        "tire": 760,
+        "tread": 275,
+        "rim": 17,
+        "shoulder": 0,
+        "crown": 32
+      }
+    },
+    "terrain": {
+      "label": "오프로드",
+      "values": {
+        "bedLength": 1470,
+        "bedDepth": 510,
+        "cabLength": 2270,
+        "roofRise": 610,
+        "rake": 42,
+        "bodyWidth": 1990,
+        "bodyHeight": 850,
+        "clearance": 315,
+        "hoodLength": 1240,
+        "hoodHeight": 795,
+        "flare": 110,
+        "archGap": 150,
+        "tire": 870,
+        "tread": 315,
+        "rim": 18,
+        "shoulder": 0,
+        "crown": 48
+      }
+    }
+  },
+  "functions": {
+    "layout": {
+      "inputs": {
+        "bedLength": "length.mm",
+        "bedDepth": "length.mm",
+        "cabLength": "length.mm",
+        "roofRise": "length.mm",
+        "rake": "angle.deg",
+        "bodyWidth": "length.mm",
+        "bodyHeight": "length.mm",
+        "clearance": "length.mm",
+        "hoodLength": "length.mm",
+        "hoodHeight": "length.mm",
+        "flare": "length.mm",
+        "archGap": "length.mm",
+        "tire": "length.mm",
+        "tread": "length.mm",
+        "rim": "length.in",
+        "shoulder": "length.mm",
+        "crown": "length.mm"
+      },
+      "returns": {
+        "record": {
+          "cowl": "length.mm",
+          "cabEnd": "length.mm",
+          "start": "length.mm",
+          "end": "length.mm",
+          "rear": "length.mm",
+          "sill": "length.mm",
+          "belt": "length.mm",
+          "rail": "length.mm",
+          "half": "length.mm",
+          "radius": "length.mm",
+          "track": "length.mm",
+          "floor": "length.mm",
+          "roof": "length.mm",
+          "hood": "length.mm",
+          "opening": "length.mm",
+          "rimRadius": "length.mm",
+          "tail": "length.mm",
+          "wheelbase": "length.mm",
+          "length": "length.mm",
+          "axles": {"list":{"record":{"station":"length.mm","track":"length.mm","radius":"length.mm"}},"max":2}
+        }
+      },
+      "result": {
+        "operation": {
+          "kind": "operation",
+          "version": 1,
+          "value": {
+            "fields": {
+              "cowl": {"op":"add","args":[-2490,{"read":"input.hoodLength"}]},
+              "cabEnd": {"op":"add","args":[{"op":"add","args":[-2490,{"read":"input.hoodLength"}]},{"read":"input.cabLength"}]},
+              "start": {
+                "op": "add",
+                "args": [
+                  {"op":"add","args":[{"op":"add","args":[-2490,{"read":"input.hoodLength"}]},{"read":"input.cabLength"}]},
+                  80
+                ]
+              },
+              "end": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {"op":"add","args":[{"op":"add","args":[-2490,{"read":"input.hoodLength"}]},{"read":"input.cabLength"}]},
+                      80
+                    ]
+                  },
+                  {"read":"input.bedLength"}
+                ]
+              },
+              "rear": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [
+                          {"op":"add","args":[{"op":"add","args":[-2490,{"read":"input.hoodLength"}]},{"read":"input.cabLength"}]},
+                          80
+                        ]
+                      },
+                      {"read":"input.bedLength"}
+                    ]
+                  },
+                  {"op":"mul","args":[-1,870]}
+                ]
+              },
+              "sill": {"op":"add","args":[{"read":"input.clearance"},210]},
+              "belt": {"op":"add","args":[{"op":"add","args":[{"read":"input.clearance"},210]},{"read":"input.bodyHeight"}]},
+              "rail": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {"op":"add","args":[{"op":"add","args":[{"read":"input.clearance"},210]},{"read":"input.bodyHeight"}]},
+                      {"read":"input.shoulder"}
+                    ]
+                  },
+                  69
+                ]
+              },
+              "half": {"op":"div","args":[{"read":"input.bodyWidth"},2]},
+              "radius": {"op":"div","args":[{"read":"input.tire"},2]},
+              "track": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {"op":"div","args":[{"read":"input.bodyWidth"},2]},
+                      {"op":"mul","args":[-1,{"op":"div","args":[{"read":"input.tread"},2]}]}
+                    ]
+                  },
+                  {"op":"mul","args":[{"read":"input.flare"},0.48]}
+                ]
+              },
+              "floor": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [
+                          {"op":"add","args":[{"op":"add","args":[{"read":"input.clearance"},210]},{"read":"input.bodyHeight"}]},
+                          {"read":"input.shoulder"}
+                        ]
+                      },
+                      69
+                    ]
+                  },
+                  {"op":"mul","args":[-1,{"read":"input.bedDepth"}]}
+                ]
+              },
+              "roof": {
+                "op": "add",
+                "args": [
+                  {"op":"add","args":[{"op":"add","args":[{"read":"input.clearance"},210]},{"read":"input.bodyHeight"}]},
+                  {"read":"input.roofRise"}
+                ]
+              },
+              "hood": {"op":"add","args":[{"op":"add","args":[{"read":"input.clearance"},210]},{"read":"input.hoodHeight"}]},
+              "opening": {"op":"add","args":[{"op":"div","args":[{"read":"input.tire"},2]},{"read":"input.archGap"}]},
+              "rimRadius": {"op":"mul","args":[{"read":"input.rim"},12.7]},
+              "tail": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [
+                          {"op":"add","args":[{"op":"add","args":[-2490,{"read":"input.hoodLength"}]},{"read":"input.cabLength"}]},
+                          80
+                        ]
+                      },
+                      {"read":"input.bedLength"}
+                    ]
+                  },
+                  98
+                ]
+              },
+              "wheelbase": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {"op":"add","args":[{"op":"add","args":[-2490,{"read":"input.hoodLength"}]},{"read":"input.cabLength"}]},
+                              80
+                            ]
+                          },
+                          {"read":"input.bedLength"}
+                        ]
+                      },
+                      {"op":"mul","args":[-1,870]}
+                    ]
+                  },
+                  {"op":"mul","args":[-1,-1650]}
+                ]
+              },
+              "length": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "add",
+                        "args": [
+                          {
+                            "op": "add",
+                            "args": [
+                              {"op":"add","args":[{"op":"add","args":[-2490,{"read":"input.hoodLength"}]},{"read":"input.cabLength"}]},
+                              80
+                            ]
+                          },
+                          {"read":"input.bedLength"}
+                        ]
+                      },
+                      213
+                    ]
+                  },
+                  {"op":"mul","args":[-1,-2607]}
+                ]
+              },
+              "axles": {
+                "select": "map",
+                "from": {
+                  "op": "array",
+                  "args": [
+                    -1650,
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "add",
+                          "args": [
+                            {
+                              "op": "add",
+                              "args": [
+                                {"op":"add","args":[{"op":"add","args":[-2490,{"read":"input.hoodLength"}]},{"read":"input.cabLength"}]},
+                                80
+                              ]
+                            },
+                            {"read":"input.bedLength"}
+                          ]
+                        },
+                        {"op":"mul","args":[-1,870]}
+                      ]
+                    }
+                  ]
+                },
+                "as": "row",
+                "by": {
+                  "fields": {
+                    "station": {"read":"row"},
+                    "track": {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "add",
+                          "args": [
+                            {"op":"div","args":[{"read":"input.bodyWidth"},2]},
+                            {"op":"mul","args":[-1,{"op":"div","args":[{"read":"input.tread"},2]}]}
+                          ]
+                        },
+                        {"op":"mul","args":[{"read":"input.flare"},0.48]}
+                      ]
+                    },
+                    "radius": {"op":"div","args":[{"read":"input.tire"},2]}
+                  }
+                }
+              }
+            }
+          },
+          "views": {}
+        }
+      }
+    }
+  }
+}
