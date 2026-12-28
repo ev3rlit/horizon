@@ -154,8 +154,12 @@ fn fragment(in:LandOut)->Out {
     let fibres=textureSampleLevel(litter,tiled,knots/.61,mip).rgb;
     let roots=textureSampleLevel(ground,tiled,p/.48,mip).rgb;
     let grains=noise(p*670.)+.49*noise(p*213.)-.745;
-    let mulch=mix(fibres,roots,.49)*vec3f(.89,.81,.72)*(.99+.51*grains);
-    groundcover=mix(groundcover,mulch,.84*(1.-smoothstep(.32,2.7,d)));
+    let clods=noise(knots*74.)+.22*noise(knots*251.);
+    let side=noise(knots*74.+vec2f(.38,.12))+.22*noise(knots*251.+vec2f(.86,.4));
+    let occlusion=.69+.47*smoothstep(.22,.9,clods);
+    let mulch=mix(fibres,roots,.42-.24*data.w)*vec3f(.98,.921,.827)*
+      (.99+.73*grains+.68*(side-clods))*occlusion;
+    groundcover=mix(groundcover,mulch,.94*(1.-smoothstep(.39,2.7,d)));
   }
   let relief=dot(groundcover,vec3f(.37,.48,.15))-.48;
   let mottled=.85+.16*corn+.17*dense+(close-.5)*.37/(1.+width)+.97*aerialTone+.92*grit+.79*relief;
@@ -164,7 +168,8 @@ fn fragment(in:LandOut)->Out {
   grass*=.37+.63*smoothstep(3.,49.,carpet);
   grass=mix(groundcover*sun*vec3f(.51,.48,.4),grass,smoothstep(7.,57.,carpet));
   let forest=mix(vec3f(.143,.146,.089),vec3f(.32,.301,.17),close);
-  grass=mix(grass,forest*light*mottled,saturate(data.w*1.6));
+  // The distant understory tint must not paint over resolved fallen leaves.
+  grass=mix(grass,forest*light*mottled,saturate(data.w*1.6)*smoothstep(1.,6.,d));
   grass+=vec3f((hash2(floor(in.position.xy))-.5)*.047*smoothstep(32.,150.,d));
   if(d<35.){grass*=mix(.47+.71*lightGap(in.rel,.05),1.,smoothstep(12.,34.,d));}
   return Out(vec4f(aerial(grass,in.rel),1.));

@@ -61,7 +61,11 @@ export function cast(
       ? 'if(textureSample(twigs,tiled,in.uv).a<.4){discard;}'
       : kind === 'tufts'
         ? 'if(textureSample(foliage,linearAtlas,in.uv).a<.36){discard;}'
-        : ''
+        : kind === 'mulch'
+          ? 'if(in.coloring.w>=0.&&abs(in.uv.x*2.-1.)>leafWidth(in.uv,in.coloring.w)){discard;}'
+          : kind === 'forbs'
+            ? 'if(in.coloring.w>=4.&&outsideLeaf(in.uv,in.coloring.w-4.)){discard;}'
+            : ''
   return (
     projection +
     wgsl`

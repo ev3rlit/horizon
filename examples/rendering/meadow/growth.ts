@@ -1,5 +1,6 @@
 import { flower } from './forbs'
 import { mulch } from './mulch'
+import { lamina, shootOutline } from './lamina'
 import { wgsl } from '@everlight/rendering'
 import type { Band } from './planting'
 
@@ -60,8 +61,8 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   `
 }
 export function grass(b: Band) {
-  if (b.id === 'mulch') return sprite + roots(b) + mulch
-  if (b.id === 'forbs') return sprite + roots(b) + flower
+  if (b.id === 'mulch') return sprite + lamina + roots(b) + mulch
+  if (b.id === 'forbs') return sprite + lamina + shootOutline + roots(b) + flower
   if (b.id === 'ears')
     return (
       sprite +
@@ -212,12 +213,12 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   if(sapling){kind=12.+floor(variation*2.);}
   let fern=kind==14.;
   let shrub=kind>=12.&&kind<14.;
-  let h=${b.id === 'tufts' ? 'u.heights.w' : b.height}*scale*smoothstep(.22,.75,dist)*select(1.,1.05+.4*rand.y+.42*variation,sapling)*select(select(select(1.,1.37,kind==10.||kind==11.),1.86,shrub),1.12+.52*variation,fern);
-  let w=${b.width}*reach*(.83+rand.y*.38)*select(select(1.,1.42,fern),1.20,shrub);
+  let h=${b.id === 'tufts' ? 'u.heights.w' : b.height}*scale*smoothstep(.22,.75,dist)*select(1.,.76+.59*rand.y+.37*variation,sapling)*select(select(select(1.,1.37,kind==10.||kind==11.),1.86,shrub),1.12+.52*variation,fern);
+  let w=${b.width}*reach*(.83+rand.y*.38)*select(select(1.,1.42,fern),1.19+.73*thicket,shrub);
   let turn=(rand.y-.5)*2.19;
   let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
   let overhead=smoothstep(.084,.72,-root.y/dist);
-  let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead*near*far+h*(sway*select(1.,.51,shrub)*f*f+vec2f(.27*(variation-.5)*f,.14*f*(rand.y-.5)));
+  let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead*near*far+h*(sway*select(1.,.51,shrub)*f*f+vec2f((.27+.42*thicket)*(variation-.5)*f,(.14+.48*thicket)*f*(rand.y-.5)));
   let rise=(field(p+delta).x-data.x);
   let crownRipple=(noise((p+delta)*3.93)-.5)*.5;
   let rel=root+vec3f(delta.x,f*h*(1.+crownRipple)-.036+rise,delta.y);

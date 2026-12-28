@@ -25,7 +25,8 @@ export const mulchLayer = {
   to: 2.6,
   width: 0.145,
   height: 0.073,
-  vertices: 14,
+  // Each half of the leaf shares a midrib with the reverse strip.
+  vertices: (8 + 1) * 4,
 } as const
 type CloseBlades = Omit<(typeof bands)[0], 'id' | 'to' | 'vertices'> & {
   readonly id: 'detail'
