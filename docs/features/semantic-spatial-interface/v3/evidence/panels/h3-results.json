@@ -1,0 +1,1167 @@
+{
+  "day": "2026-12-28",
+  "base": "607014ac09823e3651a0269a23c9ef6156d26e5e",
+  "authors": "336a027e",
+  "casesSha256": "f723d0c14093ac27156b33a9e48ba5031acb468003b15c9df75a6978147384dd",
+  "accepted": [
+    "PX01",
+    "PX02",
+    "PX03",
+    "PX04",
+    "PX05",
+    "PX06",
+    "PA01",
+    "PA02",
+    "PA03",
+    "PA04",
+    "PB01",
+    "PB02",
+    "PB03",
+    "PB04",
+    "PC01",
+    "PC02",
+    "PC03",
+    "PC04"
+  ],
+  "exit": {
+    "check": 0,
+    "test": 0,
+    "test:project": 0,
+    "test:ui:v3": 0,
+    "runtime": 0,
+    "integration": 0,
+    "test:ui:consumer": 0,
+    "build:panels": 0,
+    "consumers": 0,
+    "discovery": 0,
+    "bound-meter": 0,
+    "bound-layout": 0,
+    "bound-electron": 0,
+    "foundation-panels": 0,
+    "foundation-catalog": 0,
+    "inspector": 0,
+    "project-tools": 0,
+    "library-browser": 0,
+    "panel-acceptance": 0,
+    "panel-conflicts": 0
+  },
+  "tests": {
+    "test": {
+      "tests": 206,
+      "pass": 206,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test:project": {
+      "tests": 68,
+      "pass": 68,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test:ui:v3": {
+      "tests": 146,
+      "pass": 146,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "runtime": {
+      "tests": 29,
+      "pass": 29,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "integration": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "packages": {
+    "everlight-engine-0.2.0.tgz": "1a31fb3dc79420676efafa6780209861759b6a0c4f8c0216e5f9f8648049c947",
+    "everlight-editor-0.1.0.tgz": "7e0ca6222a64b06b4ba3845f436918700389f6926e000dfcf3b9237c219763e4",
+    "zod-4.6.7.tgz": "84efd155bed93270286e793fc951be270b536cbd5b0eeb111f0fa3967201d698",
+    "yaml-2.9.1.tgz": "5648e80d3e8969770b61c1e3a48b701dea49cf6b690b039221bfd3df91a2a0c1",
+    "jsonc-parser-3.3.1.tgz": "4a0315b8671e7463bae7af7c142cdf19e9aa7ba39eb36dc2df383b8648e3cbc9",
+    "temporal-polyfill-1.0.8.tgz": "d8487b7222eec7b7ca73161ef320dfb03370d227b745b50c1548282e6942fcc8",
+    "temporal-spec-1.0.1.tgz": "550e08d6a7b1ae9588708b1e9673c776026953f192f0d86c6ca97348607defe0",
+    "temporal-utils-1.0.4.tgz": "42a05e3dcfe59163ec3b4dc3f4c286f56d8e05ed3a67d15e698a9eabc7e6ef32",
+    "everlight-foundation-0.1.0.tgz": "928fb3315edb4303320d5f9de95709b21ca1240ffbb0f0db525043a020bc5dd2"
+  },
+  "discovery": {
+    "hash": "sha256:48c15619b8bb4a0a94312741c3093346a44d8689423261f3d51d6551800a703f",
+    "diagnostics": [
+      {
+        "code": "symbol",
+        "severity": "warning",
+        "message": "Not indexed because everlight-engine/composition is not installed or does not export it",
+        "subject": "@everlight/compose#aggregation"
+      }
+    ],
+    "items": [
+      {
+        "id": "@everlight/editor/panels#panelPorts",
+        "kind": "function",
+        "guideRefs": [],
+        "exampleRefs": [],
+        "summary": "Derive the inputs, local outputs and editor requests for a UI tool. A missing or mismatched dependency returns panel.plan. No live values are read.",
+        "signatures": [
+          "panelPorts(plan: Plan): Result<PanelPorts>"
+        ],
+        "examples": [
+          {
+            "code": "take(panelPorts({ reads: { history: { op: 'run.events', entity: 'actor', limit: 32 }, actor: { op: 'selection.entity', scope: 'tool' } } }))",
+            "file": "packages/editor/tests/bound-source.test.ts",
+            "line": 122
+          },
+          {
+            "code": "take(panelPorts(plan))",
+            "file": "packages/editor/tests/bound-sample.ts",
+            "line": 19
+          }
+        ],
+        "aliases": [
+          "@everlight/editor/project#panelPorts"
+        ],
+        "source": "packages/editor/src/panels.ts:37"
+      },
+      {
+        "id": "@everlight/editor/panels#defineBoundPanel",
+        "kind": "function",
+        "guideRefs": [],
+        "exampleRefs": [],
+        "summary": "Check one UI tool against its plan and lock. The detached result grants no permissions.",
+        "signatures": [
+          "defineBoundPanel(source: BoundPanel): Result<BoundPanel>"
+        ],
+        "examples": [
+          {
+            "code": "take(defineBoundPanel({ kind: 'everlight.panel', schema: 1, id: 'probe', version: 1, title: 'probe', size: [320, 240], plan, bundle }))",
+            "file": "packages/editor/tests/bound-session.test.ts",
+            "line": 26
+          },
+          {
+            "code": "take(defineBoundPanel({ id, version, kind: 'everlight.panel', schema: 1, title: '읽기 도구', size: [320, 240], plan, bundle }))",
+            "file": "packages/editor/tests/bound-sample.ts",
+            "line": 28
+          }
+        ],
+        "aliases": [
+          "@everlight/editor/project#defineBoundPanel"
+        ],
+        "source": "packages/editor/src/panels.ts:52"
+      },
+      {
+        "id": "@everlight/editor/panels#readBoundPanel",
+        "kind": "function",
+        "guideRefs": [],
+        "exampleRefs": [],
+        "summary": "Verify a single external panel object and all its reachable UI dependencies before registration. Host access and release approval are checked again at mount time.",
+        "signatures": [
+          "readBoundPanel(data: unknown): Result<BoundPanel>"
+        ],
+        "examples": [
+          {
+            "code": "assert.deepEqual(denied(readBoundPanel({ ...panel, [name]: 'inspector' }), 'panel.schema'), [name])",
+            "file": "packages/editor/tests/bound-source.test.ts",
+            "line": 159
+          },
+          {
+            "code": "assert.deepEqual(take(readBoundPanel(library.boundPanels[0])), panel)",
+            "file": "packages/editor/tests/bound-source.test.ts",
+            "line": 88
+          }
+        ],
+        "aliases": [
+          "@everlight/editor/project#readBoundPanel"
+        ],
+        "source": "packages/editor/src/panels.ts:61"
+      },
+      {
+        "id": "@everlight/editor/panels#writePanelKit",
+        "kind": "function",
+        "guideRefs": [],
+        "exampleRefs": [],
+        "summary": "Validate a nonempty set of distinct panel versions and write a portable library v2 JSON file. Drafts, host instances and permissions are never part of the file.",
+        "signatures": [
+          "writePanelKit(panels: readonly BoundPanel[]): Result<string>"
+        ],
+        "examples": [
+          {
+            "code": "assert.deepEqual(denied(writePanelKit([panel, { ...panel, plan: { reads: {} } }]), 'panel.plan'), ['boundPanels', 1, 'plan', 'reads'])",
+            "file": "packages/editor/tests/bound-source.test.ts",
+            "line": 176
+          },
+          {
+            "code": "JSON.parse(take(writePanelKit([a, b])))",
+            "file": "packages/editor/tests/bound-storage.test.ts",
+            "line": 22
+          }
+        ],
+        "aliases": [
+          "@everlight/editor/project#writePanelKit"
+        ],
+        "source": "packages/editor/src/panels.ts:77"
+      },
+      {
+        "id": "@everlight/foundation/tools#valueField",
+        "kind": "function",
+        "guideRefs": [],
+        "exampleRefs": [],
+        "summary": "Present a named observation, with its unit kept separate from the number.",
+        "signatures": [
+          "valueField({ key, label, text, unit }: { key: string; label: string; text: unknown; unit?: string }): Part"
+        ],
+        "examples": [
+          {
+            "code": "valueField({ key: 'level', label: 'Level', text: 0, unit: 'm' })",
+            "file": "tests/v3-panel-parts.test.ts",
+            "line": 18
+          }
+        ],
+        "source": "packages/foundation/src/tools.ts:233"
+      },
+      {
+        "id": "@everlight/foundation/tools#draftField",
+        "kind": "function",
+        "guideRefs": [],
+        "exampleRefs": [],
+        "summary": "Keep the full user's text, including incomplete decimals. Emit a local edit only.",
+        "signatures": [
+          "draftField({ key, label, field, raw, error, disabled }: { key: string; label: string; field: string; raw: unknown; error: unknown; disabled: unknown }): Part"
+        ],
+        "examples": [
+          {
+            "code": "draftField({ key: 'draft', label: 'Level', field: 'level', raw: '4.', error: '', disabled: false })",
+            "file": "tests/v3-panel-parts.test.ts",
+            "line": 19
+          }
+        ],
+        "source": "packages/foundation/src/tools.ts:259"
+      },
+      {
+        "id": "@everlight/foundation/tools#recordList",
+        "kind": "function",
+        "guideRefs": [],
+        "exampleRefs": [],
+        "summary": "Repeat a caller-supplied view with stable keys, preserving the row's actions.",
+        "signatures": [
+          "recordList({ key, label, items, keyBy, row }: { key: string; label: string; items: unknown; keyBy: unknown; row: Part }): Part"
+        ],
+        "examples": [
+          {
+            "code": "recordList({ key: 'records', label: 'Entries', items: ui.input('items'), keyBy: ui.item('key'), row: ui.text('item', ui.item('title')) })",
+            "file": "tests/v3-panel-parts.test.ts",
+            "line": 27
+          }
+        ],
+        "source": "packages/foundation/src/tools.ts:302"
+      },
+      {
+        "id": "everlight-engine/ui#ui.tool",
+        "kind": "function",
+        "guideRefs": [],
+        "exampleRefs": [],
+        "summary": "Compose a portable editor tool. Declare all input, output and effect ports before linking.",
+        "signatures": [
+          "ui.tool(spec: Template): Definition"
+        ],
+        "examples": [
+          {
+            "code": "ui.tool({ id: 'base', version: 1, ...ports, body: ui.group('root', [click('focus', {})]) })",
+            "file": "packages/editor/tests/bound-source.test.ts",
+            "line": 247
+          },
+          {
+            "code": "ui.tool({ id, version, ...take(panelPorts(plan)), body: ui.text('item', label) })",
+            "file": "packages/editor/tests/bound-sample.ts",
+            "line": 19
+          }
+        ],
+        "aliases": [
+          "everlight-engine#ui.ui.tool"
+        ],
+        "source": "packages/engine/src/ui/definition.ts:164"
+      }
+    ]
+  },
+  "consumers": {
+    "base": "607014ac",
+    "changes": "",
+    "untracked": "",
+    "entries": [
+      {
+        "name": "a-everlight",
+        "id": "trace-everlight",
+        "plan": {
+          "reads": {
+            "entity": {
+              "op": "selection.entity",
+              "scope": "canvas"
+            },
+            "strength": {
+              "op": "run.number",
+              "entity": "entity",
+              "component": "strength"
+            },
+            "opening": {
+              "op": "run.number",
+              "entity": "entity",
+              "component": "opening"
+            },
+            "strength-cause": {
+              "op": "run.cause",
+              "field": "strength"
+            },
+            "opening-cause": {
+              "op": "run.cause",
+              "field": "opening"
+            },
+            "events": {
+              "op": "run.events",
+              "entity": "entity",
+              "limit": 5
+            },
+            "metrics": {
+              "op": "run.metrics"
+            }
+          }
+        },
+        "packageHash": "c303767462235170b68ede1dfd26094d15e844d07973f858ea741c1569423879",
+        "modules": 392,
+        "esm": 313,
+        "contributed": 296,
+        "sourceHashes": {
+          "a-everlight.ts": "c9de07bd4d1faf85ccccb1782439909dbcb13e82a2fdd96b89a10a5ef8723de1",
+          "trace.ts": "774e4521277054a6dfdc5d8aaf245e0a2e20ba06c6d891fc486a1bedde09d6ff",
+          "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+          "everlight.ts": "534973eeb8b45850e28ebed33b2f2769e2be3df51fc59384986d3dbc0e2e6c48"
+        }
+      },
+      {
+        "name": "a-user",
+        "id": "trace-user",
+        "plan": {
+          "reads": {
+            "entity": {
+              "op": "selection.entity",
+              "scope": "canvas"
+            },
+            "strength": {
+              "op": "run.number",
+              "entity": "entity",
+              "component": "strength"
+            },
+            "opening": {
+              "op": "run.number",
+              "entity": "entity",
+              "component": "opening"
+            },
+            "strength-cause": {
+              "op": "run.cause",
+              "field": "strength"
+            },
+            "opening-cause": {
+              "op": "run.cause",
+              "field": "opening"
+            },
+            "events": {
+              "op": "run.events",
+              "entity": "entity",
+              "limit": 5
+            },
+            "metrics": {
+              "op": "run.metrics"
+            }
+          }
+        },
+        "packageHash": "d290ad3b259e8f5d4bfa12e37eabb293384a94369c0e3392b6930fd0db784dfb",
+        "modules": 390,
+        "esm": 311,
+        "contributed": 294,
+        "sourceHashes": {
+          "a-user.ts": "a4fa33a5d0d860c5b9fe6fa7f19f7d45a4dd2f6f43f3a6217bcb5cb1767327ef",
+          "trace.ts": "774e4521277054a6dfdc5d8aaf245e0a2e20ba06c6d891fc486a1bedde09d6ff",
+          "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+          "user.ts": "8b7d0d7a36442b4f443d0adc5bd456d34112049ffcd9c0f0bf369bc2259903e2"
+        }
+      },
+      {
+        "name": "b-everlight",
+        "id": "site-everlight",
+        "plan": {
+          "reads": {
+            "feature": {
+              "op": "selection.feature"
+            },
+            "height": {
+              "op": "feature.number",
+              "feature": "feature",
+              "field": "height"
+            },
+            "haze": {
+              "op": "world.parameter",
+              "path": "environment.haze"
+            },
+            "clouds": {
+              "op": "world.parameter",
+              "path": "environment.clouds"
+            },
+            "view": {
+              "op": "view.target"
+            }
+          },
+          "edit": {
+            "fields": [
+              "height",
+              "haze"
+            ]
+          },
+          "focus": {
+            "feature": "feature",
+            "view": "view"
+          }
+        },
+        "packageHash": "20cc1f30c5e4144e22f395f16a7ba8942f074ae9cf0764fa226aa54ef8ba1fce",
+        "modules": 392,
+        "esm": 313,
+        "contributed": 296,
+        "sourceHashes": {
+          "b-everlight.ts": "048b8231cc58ad0eeb4b1d228f2ac03c0cc18e9aa3f228e8a96cd57adece302e",
+          "site.ts": "dfd3a340a0f92f52ba2ca3c1728bee16e079552b8247262ab7981494515a46ce",
+          "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+          "everlight.ts": "534973eeb8b45850e28ebed33b2f2769e2be3df51fc59384986d3dbc0e2e6c48"
+        }
+      },
+      {
+        "name": "b-user",
+        "id": "site-user",
+        "plan": {
+          "reads": {
+            "feature": {
+              "op": "selection.feature"
+            },
+            "height": {
+              "op": "feature.number",
+              "feature": "feature",
+              "field": "height"
+            },
+            "haze": {
+              "op": "world.parameter",
+              "path": "environment.haze"
+            },
+            "clouds": {
+              "op": "world.parameter",
+              "path": "environment.clouds"
+            },
+            "view": {
+              "op": "view.target"
+            }
+          },
+          "edit": {
+            "fields": [
+              "height",
+              "haze"
+            ]
+          },
+          "focus": {
+            "feature": "feature",
+            "view": "view"
+          }
+        },
+        "packageHash": "5cb07beb4a10cbbabc3bbbc7b1404f70fa53a736ca37a63ac88cc7a06f6fd959",
+        "modules": 390,
+        "esm": 311,
+        "contributed": 294,
+        "sourceHashes": {
+          "b-user.ts": "5b4ac7b3c52c240d8546da4ef15ec1682808cbfea62b609e46c566d1e42afcb4",
+          "site.ts": "dfd3a340a0f92f52ba2ca3c1728bee16e079552b8247262ab7981494515a46ce",
+          "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+          "user.ts": "8b7d0d7a36442b4f443d0adc5bd456d34112049ffcd9c0f0bf369bc2259903e2"
+        }
+      },
+      {
+        "name": "c-everlight",
+        "id": "copies-everlight",
+        "plan": {
+          "reads": {
+            "document": {
+              "op": "document.revision"
+            },
+            "instances": {
+              "op": "play.instances",
+              "document": "document"
+            }
+          },
+          "restartLatest": {
+            "instances": "instances"
+          }
+        },
+        "packageHash": "6ead2041969aac68b368498f9484be8d79f0b3ccbe7cfe322aa4308100273194",
+        "modules": 392,
+        "esm": 313,
+        "contributed": 296,
+        "sourceHashes": {
+          "c-everlight.ts": "5d8ebd50e06b545a609fb3824a842d3eed70bfa6ed814a82e5b6309c2b87773b",
+          "copies.ts": "2024027e34c4e4a43d5f60a49a0821918235cf99a0aafdf6daf3079421c357cd",
+          "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+          "everlight.ts": "534973eeb8b45850e28ebed33b2f2769e2be3df51fc59384986d3dbc0e2e6c48"
+        }
+      },
+      {
+        "name": "c-user",
+        "id": "copies-user",
+        "plan": {
+          "reads": {
+            "document": {
+              "op": "document.revision"
+            },
+            "instances": {
+              "op": "play.instances",
+              "document": "document"
+            }
+          },
+          "restartLatest": {
+            "instances": "instances"
+          }
+        },
+        "packageHash": "c03ef6c5844ce3be0a1e5991cfb1fcc4a31ab3d745f7c9a5a7e4267ad208393f",
+        "modules": 390,
+        "esm": 311,
+        "contributed": 294,
+        "sourceHashes": {
+          "c-user.ts": "4881d3ed21b93cf655f4cf34660442bd61a0bb917e2ce806965be0ec44891544",
+          "copies.ts": "2024027e34c4e4a43d5f60a49a0821918235cf99a0aafdf6daf3079421c357cd",
+          "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+          "user.ts": "8b7d0d7a36442b4f443d0adc5bd456d34112049ffcd9c0f0bf369bc2259903e2"
+        }
+      }
+    ]
+  },
+  "probes": [
+    "trace-everlight PASS",
+    "PASS a-everlight trace-everlight 392 modules 313 loaded",
+    "trace-user PASS",
+    "alt-trace PASS",
+    "PASS a-user trace-user 390 modules 311 loaded",
+    "site-everlight PASS",
+    "PASS b-everlight site-everlight 392 modules 313 loaded",
+    "site-user PASS",
+    "PASS b-user site-user 390 modules 311 loaded",
+    "copies-everlight PASS",
+    "PASS c-everlight copies-everlight 392 modules 313 loaded",
+    "copies-user PASS",
+    "PASS c-user copies-user 390 modules 311 loaded"
+  ],
+  "integration": [
+    {
+      "ids": [
+        "trace-everlight",
+        "trace-user"
+      ],
+      "checks": [
+        "PA01",
+        "PA02",
+        "PA03",
+        "PA04"
+      ],
+      "observed": {
+        "observations": [
+          {
+            "totals": {
+              "stages": 1,
+              "evaluations": 11,
+              "changes": 0,
+              "outputs": 0,
+              "failures": 0,
+              "omitted": 0
+            },
+            "opening": 0,
+            "coverage": "initial",
+            "changes": 0
+          },
+          {
+            "totals": {
+              "stages": 2,
+              "evaluations": 16,
+              "changes": 2,
+              "outputs": 0,
+              "failures": 0,
+              "omitted": 0
+            },
+            "opening": 0.19999999999999996,
+            "coverage": "recorded",
+            "changes": 1
+          }
+        ],
+        "window": [
+          32,
+          8,
+          6
+        ],
+        "recent": [
+          34,
+          26,
+          20,
+          15,
+          12
+        ],
+        "limited": [
+          34,
+          26,
+          20
+        ],
+        "writes": 0
+      }
+    },
+    {
+      "ids": [
+        "site-everlight",
+        "site-user"
+      ],
+      "checks": [
+        "PB01",
+        "PB02",
+        "PB03",
+        "PB04"
+      ],
+      "observed": {
+        "camera": [
+          {
+            "eye": [
+              -292.4,
+              329,
+              -1394.5
+            ],
+            "target": [
+              -95.00000000000003,
+              258.5,
+              -2170
+            ],
+            "fov": 47
+          },
+          {
+            "eye": [
+              -67.4,
+              329,
+              -1354.5
+            ],
+            "target": [
+              130,
+              258.5,
+              -2130
+            ],
+            "fov": 47
+          }
+        ],
+        "committed": {
+          "height": 512,
+          "haze": 0.7,
+          "clouds": 0.47,
+          "revision": 1
+        },
+        "afterRevocation": {
+          "height": 470,
+          "haze": 1,
+          "clouds": 0.81,
+          "revision": 3
+        },
+        "applied": 4
+      }
+    },
+    {
+      "ids": [
+        "copies-everlight",
+        "copies-user"
+      ],
+      "checks": [
+        "PC01",
+        "PC02",
+        "PC03",
+        "PC04"
+      ],
+      "observed": {
+        "after": [
+          {
+            "label": "A",
+            "baseline": 1,
+            "tick": 0,
+            "inputs": 0
+          },
+          {
+            "label": "B",
+            "baseline": 0,
+            "tick": 2000000,
+            "inputs": 2
+          }
+        ],
+        "failures": [
+          "panel.install",
+          "revoked",
+          "revision:panel.stale",
+          "replacement:panel.stale"
+        ],
+        "reordered": [
+          [
+            "b",
+            0
+          ],
+          [
+            "a",
+            3
+          ]
+        ],
+        "applied": 1,
+        "remaining": 1
+      }
+    }
+  ],
+  "canvas": {
+    "environment": {
+      "node": "v24.18.0",
+      "platform": "darwin",
+      "architecture": "arm64",
+      "mode": "development",
+      "headless": true,
+      "softwareRequested": false,
+      "pages": [
+        {
+          "profile": 1,
+          "version": "159.0.8154.113",
+          "width": 1440,
+          "height": 900,
+          "dpr": 1,
+          "forcedGL": false,
+          "query": ""
+        },
+        {
+          "profile": 2,
+          "version": "159.0.8154.113",
+          "width": 1900,
+          "height": 1100,
+          "dpr": 1,
+          "forcedGL": false,
+          "query": ""
+        },
+        {
+          "profile": 3,
+          "version": "159.0.8154.113",
+          "width": 1440,
+          "height": 900,
+          "dpr": 1,
+          "forcedGL": false,
+          "query": ""
+        },
+        {
+          "profile": 4,
+          "version": "159.0.8154.113",
+          "width": 1900,
+          "height": 1100,
+          "dpr": 1,
+          "forcedGL": false,
+          "query": ""
+        }
+      ]
+    },
+    "screens": [
+      {
+        "id": "trace-everlight",
+        "width": 320,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 0,
+        "controls": 1,
+        "overflow": 0,
+        "image": "trace-everlight-320.png",
+        "sha256": "e9e0f3556058797f6cafeb363734c0d66c313108bac03c3adc1dac427931203e"
+      },
+      {
+        "id": "trace-everlight",
+        "width": 1440,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 0,
+        "controls": 1,
+        "overflow": 0,
+        "image": "trace-everlight-1440.png",
+        "sha256": "4dc5b554ff60f43fb5fcac65804453ddec581842b932e16107bbb4886638f4b0"
+      },
+      {
+        "id": "site-everlight",
+        "width": 320,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 1,
+        "controls": 7,
+        "overflow": 0,
+        "image": "site-everlight-320.png",
+        "sha256": "5bbf23a55daa2823f7e14d6ec14da836b71c1b1b681e5d2b85e4c8f8ac4e40be"
+      },
+      {
+        "id": "site-everlight",
+        "width": 1440,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 1,
+        "controls": 7,
+        "overflow": 0,
+        "image": "site-everlight-1440.png",
+        "sha256": "66638e13076198bc13ebdd5767dfd384fc450211a5b248e7a581769119bb6bf1"
+      },
+      {
+        "id": "copies-everlight",
+        "width": 320,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 1,
+        "controls": 2,
+        "overflow": 0,
+        "image": "copies-everlight-320.png",
+        "sha256": "2f8ed81b30a15cb348d958135b4b269efbf01f21e806f8d0987a8e3b425eeb3d"
+      },
+      {
+        "id": "copies-everlight",
+        "width": 1440,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 1,
+        "controls": 2,
+        "overflow": 0,
+        "image": "copies-everlight-1440.png",
+        "sha256": "d14a4d6ad11dc10e84971c43877d4b40404b093190817559811a14ab91c9151a"
+      },
+      {
+        "id": "trace-user",
+        "width": 320,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 0,
+        "controls": 1,
+        "overflow": 0,
+        "image": "trace-user-320.png",
+        "sha256": "5e49ae928c97d85673dae994f56daa0cc5a706ef522c4b51789ae87106604ee2"
+      },
+      {
+        "id": "trace-user",
+        "width": 1440,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 0,
+        "controls": 1,
+        "overflow": 0,
+        "image": "trace-user-1440.png",
+        "sha256": "170a826412b7cc809f443b626c919a46d94bfb9bef91bb4ffc5e44d6b9266511"
+      },
+      {
+        "id": "site-user",
+        "width": 320,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 1,
+        "controls": 7,
+        "overflow": 0,
+        "image": "site-user-320.png",
+        "sha256": "2e37f705c47ead0209697e1393efbe7383df9f6cf3bba05ab598cfb99f9bfa0f"
+      },
+      {
+        "id": "site-user",
+        "width": 1440,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 1,
+        "controls": 7,
+        "overflow": 0,
+        "image": "site-user-1440.png",
+        "sha256": "fb8df4ebb0de8da109208fb89217340da51dbd1683ef3397e0e0235d075871cb"
+      },
+      {
+        "id": "copies-user",
+        "width": 320,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 1,
+        "controls": 2,
+        "overflow": 0,
+        "image": "copies-user-320.png",
+        "sha256": "ad8e39b8615588c23579a9fec74f88381349fa1b2072392005b385c4bc3e9055"
+      },
+      {
+        "id": "copies-user",
+        "width": 1440,
+        "pointer": true,
+        "keyboard": true,
+        "issues": [],
+        "units": 1,
+        "controls": 2,
+        "overflow": 0,
+        "image": "copies-user-1440.png",
+        "sha256": "8f3c4f4a303d9c39bb32c48f647c081492b5c226ba79ca81a6651b08eb960c7b"
+      }
+    ],
+    "errors": [],
+    "focus": [
+      {
+        "id": "site-everlight",
+        "unmodified": "view",
+        "destination": "viewport-1",
+        "revision": 0,
+        "results": [
+          {
+            "feature": "west-guard",
+            "eye": [
+              -292.4,
+              329,
+              -1394.5
+            ],
+            "target": [
+              -95.00000000000003,
+              258.5,
+              -2170
+            ],
+            "fov": 47
+          },
+          {
+            "feature": "east-guard",
+            "eye": [
+              -67.4,
+              329,
+              -1354.5
+            ],
+            "target": [
+              129.99999999999997,
+              258.5,
+              -2130
+            ],
+            "fov": 47
+          }
+        ]
+      },
+      {
+        "id": "site-user",
+        "unmodified": "view",
+        "destination": "viewport-1",
+        "revision": 0,
+        "results": [
+          {
+            "feature": "west-guard",
+            "eye": [
+              -292.4,
+              329,
+              -1394.5
+            ],
+            "target": [
+              -95.00000000000003,
+              258.5,
+              -2170
+            ],
+            "fov": 47
+          },
+          {
+            "feature": "east-guard",
+            "eye": [
+              -67.4,
+              329,
+              -1354.5
+            ],
+            "target": [
+              129.99999999999997,
+              258.5,
+              -2130
+            ],
+            "fov": 47
+          }
+        ]
+      }
+    ]
+  },
+  "layout": [
+    {
+      "id": "trace-everlight",
+      "versions": [
+        1,
+        2
+      ],
+      "read": "entity",
+      "observations": [
+        3,
+        3,
+        4,
+        5
+      ],
+      "drafts": false,
+      "closedSubscriptions": 0,
+      "sameLayout": true,
+      "sameNotes": true
+    },
+    {
+      "id": "trace-user",
+      "versions": [
+        1,
+        2
+      ],
+      "read": "entity",
+      "observations": [
+        3,
+        3,
+        4,
+        5
+      ],
+      "drafts": false,
+      "closedSubscriptions": 0,
+      "sameLayout": true,
+      "sameNotes": true
+    },
+    {
+      "id": "site-everlight",
+      "versions": [
+        1,
+        2
+      ],
+      "read": "feature",
+      "observations": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "drafts": true,
+      "closedSubscriptions": 0,
+      "sameLayout": true,
+      "sameNotes": true
+    },
+    {
+      "id": "site-user",
+      "versions": [
+        1,
+        2
+      ],
+      "read": "feature",
+      "observations": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "drafts": true,
+      "closedSubscriptions": 0,
+      "sameLayout": true,
+      "sameNotes": true
+    },
+    {
+      "id": "copies-everlight",
+      "versions": [
+        1,
+        2
+      ],
+      "read": "document",
+      "observations": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "drafts": false,
+      "closedSubscriptions": 0,
+      "sameLayout": true,
+      "sameNotes": true
+    },
+    {
+      "id": "copies-user",
+      "versions": [
+        1,
+        2
+      ],
+      "read": "document",
+      "observations": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "drafts": false,
+      "closedSubscriptions": 0,
+      "sameLayout": true,
+      "sameNotes": true
+    }
+  ],
+  "electron": {
+    "pids": [
+      6520,
+      7059,
+      7074,
+      7095,
+      7145,
+      7182
+    ],
+    "projects": [
+      {
+        "id": "bound-a",
+        "versions": [
+          "fixture-reader@1",
+          "fixture-reader@2",
+          "trace-everlight@1",
+          "trace-user@1",
+          "site-everlight@1",
+          "site-user@1",
+          "copies-everlight@1",
+          "copies-user@1"
+        ],
+        "sameLayout": true,
+        "cleanProfile": true,
+        "worldUnchanged": true
+      },
+      {
+        "id": "bound-b",
+        "versions": [
+          "fixture-reader@1",
+          "fixture-reader@2",
+          "trace-everlight@1",
+          "trace-user@1",
+          "site-everlight@1",
+          "site-user@1",
+          "copies-everlight@1",
+          "copies-user@1"
+        ],
+        "sameLayout": true,
+        "cleanProfile": true,
+        "worldUnchanged": true
+      }
+    ],
+    "refused": [
+      "panel.schema",
+      "project.readonly",
+      "project.conflict"
+    ]
+  },
+  "meter": {
+    "file": "h3-meter.json",
+    "sha256": "5bc4ecb280e48df5cd0d6d9be5fb1e34fc4feb7d50d02a0b1e2851bd25c89baf"
+  },
+  "rawDirectories": {
+    "profiles": "artifacts/editor/browser-QXUYsT",
+    "layout": "artifacts/editor/browser-5pDBfM",
+    "projects": "artifacts/editor/project-explorer/bound-panels-dev-72dxjz",
+    "sdk": "artifacts/semantic-spatial-interface/v3/panels"
+  }
+}

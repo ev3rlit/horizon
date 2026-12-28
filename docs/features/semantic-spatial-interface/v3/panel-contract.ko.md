@@ -2,7 +2,7 @@
 
 [공개 타입과 세 가지 구성](panel-contract.ts) · [독립 제작 인수표](panel-acceptance.ko.md) · [03 통합 구현 요청](panel-development.ko.md) · [01 분석](panel-analysis.ko.md) · [26종 근거](panel-inventory.ko.md)
 
-2026-12-27 · 기준 `29c74fa5` · 이 문서는 후속 구현의 계약이다. **새 진입점과 세 패널은 아직 제품에 없다.** [기존 v3 도구 계약](contract-tools.ko.md)에서 열린 에디터와 외부 제작물의 연결 부분을 구체화한다. 기존 26종과 저장된 프로젝트를 유지한다.
+2026-12-27 · 기준 `29c74fa5` · 이 문서는 후속 구현의 계약이다. 새 진입점과 세 패널의 구현은 [03 결과](panel-results.ko.md)에 기록했다. [기존 v3 도구 계약](contract-tools.ko.md)에서 열린 에디터와 외부 제작물의 연결 부분을 구체화한다. 기존 26종과 저장된 프로젝트를 유지한다.
 
 ## 결정
 
