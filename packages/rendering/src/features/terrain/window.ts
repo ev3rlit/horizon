@@ -200,7 +200,18 @@ export function terrainSettings(document: Document) {
   return settings
 }
 
-const checkedBeds = new WeakSet<Raster>()
+// Placement and the permitted relief belong to the current document. Only
+// the measured bound belongs to the immutable raster shared by probe and draw.
+const bounds = new WeakMap<Raster, number>()
+function maxHeight(raster: Raster): number {
+  const known = bounds.get(raster)
+  if (known !== undefined) return known
+  const { data } = raster
+  let peak = 0
+  for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]))
+  bounds.set(raster, peak)
+  return peak
+}
 /** Check the two grids as one cut before any caster or geometry revision can advance. */
 export function checkDetailRaster(base: Raster, detail: Raster, settings: Settings) {
   checkPlacement(base, detail, settings.detailCells, settings.detailStep, settings.refinement)
@@ -209,16 +220,13 @@ export function checkDetailRaster(base: Raster, detail: Raster, settings: Settin
     heightsId,
     'The bed must contain whole patches.',
   )
-  if (!checkedBeds.has(base)) {
-    check(
-      base.channels === 1 && base.data.every((v) => Math.abs(v) <= 20000),
-      heightsId,
-      'The bed must contain finite heights within the height range.',
-    )
-    checkedBeds.add(base)
-  }
   check(
-    detail.channels === 1 && detail.data.every((v) => Math.abs(v) <= Math.fround(settings.relief)),
+    base.channels === 1 && maxHeight(base) <= 20000,
+    heightsId,
+    'The bed must contain finite heights within the height range.',
+  )
+  check(
+    detail.channels === 1 && maxHeight(detail) <= Math.fround(settings.relief),
     detailId,
     'One height channel is required and all offsets must fit relief.',
   )

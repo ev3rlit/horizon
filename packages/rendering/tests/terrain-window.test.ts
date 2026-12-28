@@ -18,9 +18,10 @@ import {
   rangesOf,
   updateRelief,
 } from '../src/features/terrain/levels'
-import { detailField, terrainSettings } from '../src/features/terrain/window'
+import { checkDetailRaster, detailField, terrainSettings } from '../src/features/terrain/window'
 import { render } from '../src/index'
 import { linkRendering } from '../src/integration/binding'
+import { createDisplayGroup } from '../src/integration/group'
 import { validateSourceContracts, type RenderPort } from '../src/ir/semantics'
 import { fault, webgpu } from './graph-fixtures'
 import { codeOf, run, setup, uniformsOf } from './host-kit'
@@ -477,6 +478,127 @@ for (const compute of [false, true])
       device.dispose()
     }
   })
+
+test('cached raster bounds respect tighter relief limits, alignment and non-finite edits', () => {
+  const settings = terrainSettings(beach())!
+  const bed = raster(heights(0, 0, 1, () => 0))
+  const fine = raster(heights(0, 0, 0.125, () => 0.25))
+  checkDetailRaster(bed, fine, { ...settings, relief: 1 })
+  const invalid = codeOf('render.groundWindow')
+  assert.throws(() => checkDetailRaster(bed, fine, { ...settings, relief: 0.1 }), invalid)
+  assert.throws(() => checkDetailRaster(raster(heights(0.01, 0, 1, () => 0)), fine, settings), invalid)
+  const pixel = { x: 0, y: 0, width: 1, height: 1 }
+  for (const value of [NaN, Infinity, -Infinity]) {
+    assert.throws(
+      () =>
+        checkDetailRaster(
+          f.editRaster(bed, pixel, () => value),
+          fine,
+          settings,
+        ),
+      invalid,
+    )
+    assert.throws(
+      () =>
+        checkDetailRaster(
+          bed,
+          f.editRaster(fine, pixel, () => value),
+          settings,
+        ),
+      invalid,
+    )
+  }
+})
+
+test('world updates and grouped frames reuse bed analysis across moving windows and rejected probes', async () => {
+  let reads = 0,
+    copies = 0
+  const samples = new Proxy(new Float32Array(81), {
+    get(data, key) {
+      if (typeof key === 'string' && /^\d+$/.test(key)) reads++
+      if (key === 'slice') copies++
+      const value = Reflect.get(data, key, data)
+      return typeof value === 'function' ? value.bind(data) : value
+    },
+  })
+  const original = f.createRaster({ columns: 9, rows: 9, spacing: 1, origin: [-4, -4] }, samples)
+  let bed = original
+  let fine = raster(heights(0, 0, 0.125, () => 0))
+  const terrain = f.terrainHost({ material: 'soil' })
+  const changes: number[][] = []
+  const { renderer, view, device } = setup({
+    modules: [
+      sceneHost(),
+      f.fieldHost({ rasters: { 'terrain.heights': () => bed, 'ground.offset': () => fine } }),
+      f.shadowHost({ changes: ['terrain.casters.changes'] }),
+      {
+        ...terrain,
+        inputs: {
+          ...terrain.inputs,
+          'terrain.casters.changes': (ctx) => {
+            const values = terrain.inputs!['terrain.casters.changes'](ctx) as number[]
+            ctx.afterSubmit(() => changes.push(values))
+            return values
+          },
+        },
+      },
+    ],
+  })
+  const group = createDisplayGroup()
+  try {
+    const world = {
+      id: 'moving',
+      revision: 1,
+      meshes: [],
+      instances: [],
+      textures: [],
+      surfaces: [],
+      lights: [],
+      environment: {},
+    }
+    const v = await view({ world, document: beach() })
+    const draw = (seq: number) => group.render({ views: [v], seq, time: seq / 60, delta: 1 / 60 })
+    draw(1)
+    assert.ok(reads >= 81)
+    const initialReads = reads
+    const update = (revision: number) => v.update({ world: { ...world, revision } })
+    await update(2)
+    draw(2)
+    assert.deepEqual(changes.at(-1), [])
+    fine = raster(heights(1, 0, 0.125, () => 2))
+    await assert.rejects(update(3), codeOf('render.groundWindow'))
+    fine = raster(heights(2, 0, 0.125, () => 0.25))
+    await update(4)
+    draw(4)
+    assert.equal(copies, 0)
+    assert.equal(reads, initialReads)
+    assert.deepEqual(
+      changes.at(-1)?.filter((_, i) => i % 5 === 0),
+      [0, 2],
+    )
+    const edit = (height: number) =>
+      f.editRaster(original, { x: 4, y: 4, width: 1, height: 1 }, () => height)
+    for (const [i, next] of [edit(10), edit(-10), original].entries()) {
+      bed = next
+      await update(5 + i)
+      draw(5 + i)
+      const dirty = changes.at(-1)!
+      assert.equal(dirty.length, 10)
+      assert.deepEqual(
+        [dirty[1], dirty[6]],
+        [
+          [0, 5],
+          [5, -5],
+          [-5, 0],
+        ][i],
+      )
+    }
+  } finally {
+    group.dispose()
+    renderer.dispose()
+    device.dispose()
+  }
+})
 
 test('the projected ground filter keeps material inputs and uniform declarations', () => {
   const graph = surface.wet(
