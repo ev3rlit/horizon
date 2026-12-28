@@ -61,6 +61,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   function lost(from: Core, reason: string) {
     if (disposed || from !== core || gone) return
     const failure = fault('deviceLost', [], `The graphics device is gone: ${reason}`, { reason })
+    joined.far?.far?.lost()
     for (const view of views.values()) view.forget()
     for (const world of worlds.values()) world.states = new Map()
     unmeasured.clear()
@@ -130,7 +131,10 @@ export function createRenderer(options: RendererOptions): Renderer {
       unmeasured.delete(timing.frame)
     },
     closed(view) {
-      if (views.get(view.id) === view) views.delete(view.id)
+      if (views.get(view.id) === view) {
+        joined.far?.far?.forget(view.id)
+        views.delete(view.id)
+      }
     },
   }
   watch(core)

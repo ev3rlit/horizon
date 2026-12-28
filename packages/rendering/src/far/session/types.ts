@@ -110,6 +110,8 @@ export type SessionOptions = PagePipeline &
   Readonly<{
     select?(request: Request, world: RenderWorld, lookup: Lookup): readonly Choice[]
     module?(read: FarRead): HostModule
+    /** Publish only the history of an accepted color view. */
+    accepted?(request: Request, view: string): void
     /** Reservations outside the graph pool. Cached pages are counted separately. */
     reserve?(
       request: Request,
@@ -170,5 +172,7 @@ export type Session = Readonly<{
   adopt(id: number, receipt: SubmissionReceipt): Result<void>
   abort(id: number, reason: 'unsubmitted' | 'unknown' | 'lost'): void
   retire(generation: number, submission: number): Result<void>
+  /** Capture a submission boundary before awaiting idle, even during recovery from unknown submission. */
+  complete(): Promise<Result<void>>
   dispose(): void
 }>

@@ -6,6 +6,8 @@ import type { ExecutionPolicy } from '../../ir/types'
 export type FarBinding = Readonly<{
   validate(ctx: HostContext, generation: number, cut: boolean): void
   limits(execution?: ExecutionPolicy['limits']): NonNullable<ExecutionPolicy['limits']>
+  lost(): void
+  forget(view: string): void
   report(view: string, submission: number): FarReport | undefined
 }>
 // Keep capabilities off public receipt data. A copied receipt or reused display ID is not evidence.

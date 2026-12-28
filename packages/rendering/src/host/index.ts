@@ -51,3 +51,11 @@ export {
 } from '../scene/changes'
 export * as farSpace from '../far/space'
 export * from '../far/session'
+export {
+  farDrawHost,
+  packFarAsset,
+  type FarAsset,
+  type FarPayload,
+  type FarInstance,
+  type OwnerTable,
+} from '../far/draw'

@@ -1,4 +1,5 @@
 import { attempt, EngineFault, type EngineIssue } from '../../engine'
+import { farDrawHost } from '../draw'
 import { fail } from '../../ir/fault'
 import { same, freeze } from '../../ir/data'
 import { sceneVersion } from '../../scene/changes'
@@ -21,6 +22,7 @@ import type {
 } from './types'
 
 export type * from './types'
+export { farHierarchy, type FarDirectory } from './hierarchy'
 export { farLimits, farPageDigest } from './pages'
 
 type Active = {
@@ -183,6 +185,7 @@ export function createFarSession(
         lastSubmission = a.last = r.submission
         a.adopt(r.sequence)
         if (a.colors.every((e) => a.received.has(e.id))) finish(a)
+        if (r.view !== null) options.accepted?.(a.lease.request, r.view)
       })
     const hooks: GroupHooks = Object.freeze({
       onAccepted(id: number, r: SubmissionReceipt) {
@@ -193,7 +196,8 @@ export function createFarSession(
         }
       },
     })
-    const module = options.module?.(read) ?? { id: 'far.session' }
+    const module = (options.module ?? farDrawHost(() => []))(read)
+    let device: import('../../device/types').Device | undefined
     const dispose = () => {
       if (current) finish(current)
       closed = true
@@ -205,6 +209,8 @@ export function createFarSession(
         far: {
           validate(ctx, g, cut) {
             const { lease } = read(ctx)
+            if (device && device !== ctx.device) wrong('device')
+            device = ctx.device
             const id = ctx.display!
             const group = stagedBy.get(id)
             const a = active()
@@ -217,6 +223,15 @@ export function createFarSession(
               a.colors.find((e) => e.id === id.view)?.cut !== cut
             )
               wrong('participants')
+          },
+          lost() {
+            dispose()
+            for (const a of pending) release(a)
+            quarantined = undefined
+            reports.clear()
+          },
+          forget(view) {
+            reports.delete(view)
           },
           limits(existing) {
             const result = pages.remaining()
@@ -344,6 +359,30 @@ export function createFarSession(
             current = undefined
           } else finish(current)
         }
+      },
+      async complete() {
+        const last = lastSubmission,
+          held = quarantined
+        if (!device) return attempt(() => wrong('device'))
+        try {
+          await device.idle()
+        } catch (error) {
+          return attempt(
+            () => {
+              throw error
+            },
+            'effect',
+            'render.deviceLost',
+          )
+        }
+        return attempt(() => {
+          retired = Math.max(retired, last)
+          if (held && quarantined === held) {
+            for (const e of held.colors) if (!held.received.has(e.id)) reports.delete(e.id)
+            quarantined = undefined
+          }
+          for (const a of pending) if (a !== quarantined && a.last <= retired) release(a)
+        })
       },
       retire(g, submission) {
         return attempt(() => {
