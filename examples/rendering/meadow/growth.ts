@@ -167,8 +167,37 @@ fn fragment(in:Cutting)->Out {
 }
 `
     )
+  const aggregate =
+    b.from > 0
+      ? wgsl`
+// Broad tiles at grazing incidence expose the sides of the stems. Looking
+// down into the same cover exposes their sunlit tops and the scanned sward.
+fn aggregate(color:vec3f,rel:vec3f)->vec3f {
+  let xz=u.eye.xz+rel.xz;
+  let d=length(rel);
+  let top=smoothstep(.045,.38,-rel.y/max(.01,d))*smoothstep(4.,19.,-rel.y);
+  let m=field(xz);
+  let slope=field(xz+vec2f(1.,0.)).x-field(xz-vec2f(1.,0.)).x;
+  let sun=mix(vec3f(.51,.57,.61),vec3f(1.04,1.,.97),m.y);
+  let corn=swardNoise(xz);
+  let hue=mix(vec3f(.335,.374,.186),vec3f(.763,.597,.331),saturate(.13+.61*m.z+.41*(corn-.5)));
+  let lod=clamp(log2(max(.05,d)*.022),0.,6.);
+  let scan=textureSampleLevel(aerialScan,tiled,xz/54.,lod).rgb;
+  let blades=textureSampleLevel(ground,tiled,xz/8.,lod+.7).rgb;
+  let surface=dot(scan,vec3f(.29,.56,.15))-.34;
+  let tips=dot(blades,vec3f(.3,.52,.18))-.44;
+  let relief=(noise(xz*5.64)-.5)*.29+.81*surface+.65*tips;
+  let light=clamp(.83+.43*slope,.43,1.27);
+  let tone=hue*sun*(.925+relief+.22*(corn-.5)+.086*breeze(xz)+.18*(noise(xz*.089)-.5))*light;
+  let reflected=color*vec3f(1.128,1.084,1.023);
+  let sampleWeight=1.-(1.-.754*top)*(1.-.84*smoothstep(46.,375.,d));
+  return mix(reflected,tone,clamp(sampleWeight+.02,0.,.95));
+}
+`
+      : ''
   return (
     sprite +
+    aggregate +
     roots(b) +
     wgsl`
   let colony=noise(p*.28+vec2f(18,6))+.2*(vigor-.5);
@@ -186,9 +215,10 @@ fn fragment(in:Cutting)->Out {
   let w=${b.width}*(.83+rand.y*.38)*select(select(1.,1.42,fern),1.20,shrub);
   let turn=(rand.y-.5)*2.19;
   let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
-  let overhead=smoothstep(.18,.86,-root.y/dist);
-  let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead+h*(sway*f*f+vec2f(.27*(variation-.5)*f,.14*f*(rand.y-.5)));
-  let rel=root+vec3f(delta.x,f*h-.036,delta.y);
+  let overhead=smoothstep(.084,.72,-root.y/dist);
+  let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead*near*far+h*(sway*f*f+vec2f(.27*(variation-.5)*f,.14*f*(rand.y-.5)));
+  let rise=(field(p+delta).x-data.x)*overhead;
+  let rel=root+vec3f(delta.x,f*h-.036+rise,delta.y);
   let uv=cell(kind,vec2f(select(e,1.-e,rand.x<.5),1.-f));
   let warm=mix(vec3f(.77,.84,.79),vec3f(1.09,1.01,.93),dry);
   let baseTint=warm*ambient*select(lit,.67+.51*lit,fern)*(.74+.55*fract(variation*11.))*(.76+.44*f);
@@ -196,6 +226,9 @@ fn fragment(in:Cutting)->Out {
   return Cutting(project(rel),uv,vec4f(exposure,.365-.153*smoothstep(5.,28.,dist)+.12*smoothstep(68.,270.,dist)),rel);
 }
 ` +
-    cutout.replace('aerial(color,', 'aerial(color*transmitted(in.rel),')
+    cutout.replace(
+      'aerial(color,',
+      b.from > 0 ? 'aerial(aggregate(color,in.rel),' : 'aerial(color*transmitted(in.rel),',
+    )
   )
 }

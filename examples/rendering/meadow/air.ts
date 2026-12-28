@@ -19,6 +19,11 @@ fn noise(p:vec2f)->f32 {
   return mix(mix(hash2(j),hash2(j+vec2f(1,0)),b.x),
     mix(hash2(j+vec2f(0,1)),hash2(j+1.),b.x),b.y);
 }
+fn swardNoise(xz:vec2f)->f32 {
+  let u=vec2f(xz.x*.389+xz.y*.183,xz.y*.389-xz.x*.183);
+  let a=noise(u*.819+29.5);
+  return mix(a,noise(vec2f(xz.x*.31-xz.y*.457,xz.y*.31+xz.x*.457)+a*.86),.47);
+}
 fn fbm(p:vec2f)->f32 {
   var q=p;
   var gain=.516;
@@ -49,15 +54,17 @@ fn kernel(id:vec3u)->Out {
   let sun=normalize(vec3f(-1,.39,.225));
   let forward=max(0.,dot(ray,sun));
   let elevation=max(.0,ray.y);
-  let blue=mix(vec3f(.25,.558,.776),vec3f(.077,.267,.533),smoothstep(.31,.92,elevation));
+  let blue=mix(vec3f(.267,.553,.748),vec3f(.077,.267,.533),smoothstep(.31,.92,elevation));
   var color=mix(horizon(ray),blue,smoothstep(.014,.501,elevation));
   let glare=pow(forward,3.8);
   color+=vec3f(.36,.275,.145)*glare+vec3f(.77,.64,.47)*pow(forward,36.);
   if(ray.y>.005){
     let p=ray.xz/(.025+elevation)*vec2f(1.58,3.52);
     let cirrus=fbm(p+fbm(p*.84)*.8);
-    let cloud=smoothstep(.50,.91,cirrus)*smoothstep(0.,.07,elevation)*(.104+.105*glare);
-    color=mix(color,vec3f(1.,.917,.839),cloud);
+    let cloud=smoothstep(.55,.88,cirrus)*smoothstep(0.,.07,elevation)*(.097+.082*glare);
+    let lowBank=smoothstep(.641,.827,noise(p*1.91+6.)*.46+cirrus*.54)*
+      (.3+.43*glare)*exp(-pow(abs(elevation-.064)*37.,2.));
+    color=mix(color,vec3f(1.,.913,.824),cloud+lowBank);
   }
   return Out(vec4f(color,1.));
 }
@@ -107,7 +114,7 @@ fn fragment(in:LandOut)->Out {
   let light=clamp(.83+.43*slope,.43,1.27);
   let shadow=field(p+vec2f(-14.,3.)).x>data.x+5.6;
   let width=max(.05,length(fwidth(p)));
-  let corn=noise(p*.43+29.5);
+  let corn=swardNoise(p);
   let close=noise(p*5.64);
   let dense=fbm(p*.104);
   let dry=saturate(.135+data.z*.61+.41*(corn-.5)+.61*(dense-.5)+.27*(scan.b-.17));
@@ -119,8 +126,9 @@ fn fragment(in:LandOut)->Out {
   let relief=dot(groundcover,vec3f(.37,.48,.15))-.48;
   let mottled=.85+.16*corn+.17*dense+(close-.5)*.37/(1.+width)+.97*aerialTone+.92*grit+.79*relief;
   var grass=warm*sun*mottled*light*(.94+.085*breeze(p));
-  grass*=.37+.63*smoothstep(3.,49.,d);
-  grass=mix(groundcover*sun*vec3f(.51,.48,.4),grass,smoothstep(7.,57.,d));
+  let carpet=d+32.*smoothstep(4.,21.,-in.rel.y);
+  grass*=.37+.63*smoothstep(3.,49.,carpet);
+  grass=mix(groundcover*sun*vec3f(.51,.48,.4),grass,smoothstep(7.,57.,carpet));
   let forest=mix(vec3f(.143,.146,.089),vec3f(.32,.301,.17),close);
   grass=mix(grass,forest*light*mottled,saturate(data.w*1.6));
   grass+=vec3f((hash2(floor(in.position.xy))-.5)*.047*smoothstep(32.,150.,d));

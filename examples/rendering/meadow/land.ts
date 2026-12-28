@@ -47,7 +47,7 @@ export function survey(seed: number) {
         n(x, z, 32) * 2.8
       const blend = smooth(saturate((x * x + z * z - 120000) / 610000))
       const low = -15 * Math.exp(-((z - 189) ** 2 / 22000 + (x * x) / 85000))
-      const ridge = 17 * Math.exp(-((z - 516) ** 2 / 50000 + (x + 355) ** 2 / 92000))
+      const ridge = 33 * Math.exp(-((z - 453) ** 2 / 42100 + (x + 271) ** 2 / 53300))
       const peak = 69 * Math.exp(-((z + 245) ** 2 / 22000 + (x + 163) ** 2 / 26000))
       const hill = 20 * Math.exp(-((z - 277) ** 2 / 30000 + (x - 387) ** 2 / 30000))
       const spur = 2.56 * Math.exp(-((z - 42) ** 2 / 598 + (x - 18) ** 2 / 1800))
@@ -110,7 +110,7 @@ export function survey(seed: number) {
       const u = x + nx,
         v = z + nz
       const edge = n(u, v, 128) + 0.54 * n(x + 71, z, 32) + 0.27 * n(x, z + 8, 8)
-      const density = saturate(0.408 + edge * 3.45 - 0.86 * slope - 0.005 * raster[at])
+      const density = saturate(0.418 + edge * 3.45 - 0.86 * slope - 0.005 * raster[at])
       let chance = density,
         age = 1
       const d2 = x * x + z * z
@@ -120,12 +120,21 @@ export function survey(seed: number) {
           saturate((1 - ((u - cx) / rx) ** 2 - ((v - cz) / rz) ** 2 + edge * 0.63) * 1.9)
         const stream = z - 228 - 28 * Math.sin(x * 0.016) + 0.75 * nz - 0.1 * x
         const bank =
-          saturate((72 - Math.abs(stream) + edge * 67) / 43) * saturate((u + 78 + edge * 85) / 104)
+          saturate((72 - Math.abs(stream) + edge * 67) / 43) *
+          saturate((u + 78 + edge * 85) / 104) *
+          smooth(saturate((x + 50 + 0.23 * nx + Math.max(0, z - 156) * 0.55) / 59))
         const spur = grove(193, -3, 163, 98)
         const shade = grove(103, 28, 57, 97)
         const headland = grove(83, 22, 38, 55)
         const right = Math.max(spur, shade, headland, grove(294, 42, 137, 141))
-        const clearing = saturate((x - 32 + 0.31 * nx + Math.max(0, Math.abs(z) - 97) * 0.5) / 28)
+        const clearing = saturate(
+          (x -
+            32 +
+            0.31 * nx +
+            Math.max(0, Math.abs(z) - 97) * 0.5 -
+            17 * Math.sin(z * 0.076) * smooth(saturate((Math.abs(z) - 22) / 40))) /
+            28,
+        )
         const near = right * clearing
         const rear = Math.max(
           grove(171, -246, 278, 150),
@@ -134,7 +143,7 @@ export function survey(seed: number) {
         )
         const fringe = grove(-384, 85, 119, 168)
         const saddle = grove(-271, 225, 49, 77)
-        const strip = saturate(1 - Math.abs(z - 510 - 28 * Math.cos(x * 0.021) - nz * 0.46) / 27)
+        const strip = saturate(1 - Math.abs(z - 436 - 28 * Math.cos(x * 0.021) - nz * 0.46) / 27)
         const pocket = saturate(0.43 + 1.4 * n(x, z - 25, 32) + 0.58 * n(x + 39, z, 16))
         const inner = Math.max(
           bank * 0.83,
@@ -148,7 +157,7 @@ export function survey(seed: number) {
         const lee = saturate((-u - 49) / 78) * saturate((v - 178) / 104) * saturate((601 - v) / 92)
         const exposed = smooth(saturate((raster[at] - 43 + edge * 12) / 18))
         chance = (inner * (1 - w) + density * w * (1 - 0.97 * lee)) * (1 - exposed)
-        age = 0.67 + 0.35 * saturate(chance * 1.45) + 0.06 * w
+        age = (0.67 + 0.35 * saturate(chance * 1.45) + 0.06 * w) * (1 - 0.26 * bank)
       }
       if (random() >= chance) continue
       const conifer = random() < 0.38 + 0.88 * n(x, z + 457, 64)

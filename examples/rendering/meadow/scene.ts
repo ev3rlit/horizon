@@ -81,6 +81,7 @@ export function grassland(count: number, bands: readonly Band[] = base) {
     reads: [
       read('surveyMap'),
       ...(stage === 'wood' ? [read('stems'), read('woodCells')] : []),
+      ...(bands.some((b) => b.id === stage && b.from > 0) ? [read('ground'), read('aerialScan')] : []),
       ...(stage === 'relief' ? [read('ground'), read('litter'), read('aerialScan')] : []),
       ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),
       ...(stage === 'trunks' ? [read('skeleton'), read('bark'), read('barkNormal')] : []),
