@@ -259,8 +259,44 @@ function sample(
     supported: !!best,
   }
 }
+function restHub(d: Chassis, b: Body, i: number) {
+  return b.y - vehicle.height + arm(d, i) * b.pitch + d.halfTrack * side(i) * b.roll + d.radius
+}
+
+// A bump stop constrains vertical motion at the wheel, not forward travel.
+// Project the chassis along the contact impulse using its mass and angular inertias.
+function constrainTravel(d: Chassis, b: Body, wheels: Wheel[]) {
+  const { mass, pitchInertia, rollInertia, travel } = vehicle
+  let corrected = false
+  for (const [i, w] of wheels.entries()) {
+    if (!w.supported) continue
+    const excess = w.hubY - restHub(d, b, i) - travel
+    if (excess <= 0) continue
+    corrected = true
+    const l = arm(d, i),
+      x = side(i) * d.halfTrack
+    const effectiveMass = 1 / (1 / mass + (l * l) / pitchInertia + (x * x) / rollInertia)
+    const lift = excess * effectiveMass
+    b.y += lift / mass
+    b.pitch += (l * lift) / pitchInertia
+    b.roll += (x * lift) / rollInertia
+    const closing = Math.max(0, -(b.vy + l * b.pitchRate + x * b.rollRate))
+    const impulse = closing * effectiveMass
+    b.vy += impulse / mass
+    b.pitchRate += (l * impulse) / pitchInertia
+    b.rollRate += (x * impulse) / rollInertia
+  }
+  // Correcting one corner can lower a previous corner. A final vertical
+  // correction satisfies all four limits without adding rebound velocity.
+  if (corrected) {
+    for (const [i, w] of wheels.entries()) {
+      if (w.supported) b.y += Math.max(0, w.hubY - restHub(d, b, i) - travel)
+    }
+  }
+}
+
 function loadWheel(d: Chassis, b: Body, i: number, w: Wheel, prior?: Wheel): Wheel {
-  const h = b.y - vehicle.height + arm(d, i) * b.pitch + d.halfTrack * side(i) * b.roll + d.radius
+  const h = restHub(d, b, i)
   const e = w.hubY - h
   if (!w.supported || e < -vehicle.travel)
     return { ...w, supported: false, hubY: h - vehicle.travel, load: 0, compression: -vehicle.travel }
@@ -449,18 +485,19 @@ export function stepVehicle(
   )
   const wheels = contacts.map((prior, i) => {
     const steer = i < 2 ? Math.atan2(L * k, 1 - side(i) * d.halfTrack * k) : 0
-    const wheel = sample(world, q, d, i, steer, prior)
-    return loadWheel(d, body, i, wheel, prior)
+    return sample(world, q, d, i, steer, prior)
   })
+  // Only a rise in the support itself can block the path. Check the surface
+  // height even when the tire first touches the ledge away from its center.
   const stopped = wheels.find(
     (w, i) =>
       w.supported &&
-      w.hubY -
-        d.radius -
-        (body.y - vehicle.height + arm(d, i) * body.pitch + side(i) * d.halfTrack * body.roll) >
-        vehicle.travel,
+      w.y - (contacts[i].supported ? contacts[i].y : contacts[i].hubY - d.radius) > vehicle.travel &&
+      w.y + d.radius - restHub(d, body, i) > vehicle.travel,
   )
   if (stopped) return { ...p, ...next, vMps: 0, mode: 'collision', barrier: stopped.key }
+  constrainTravel(d, body, wheels)
+  for (const [i, w] of wheels.entries()) wheels[i] = loadWheel(d, body, i, w, contacts[i])
   return {
     ...p,
     ...next,
