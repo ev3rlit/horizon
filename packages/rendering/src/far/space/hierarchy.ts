@@ -42,6 +42,9 @@ export type SpaceOptions = Readonly<{
   /** A proof for this consumer and frame, never an inference from a stale depth pyramid. */
   occluded?: (node: SpaceNode) => boolean
   allowed?: (node: SpaceNode, candidate: SpaceCandidate) => boolean
+  /** When fine data exceeds this consumer's budget, hold a complete resident representative
+   * with its actual status and error. Never suppress an uncovered branch. */
+  refine?: (node: SpaceNode) => boolean
   previous?: SpaceHistory
 }>
 
@@ -140,7 +143,8 @@ export function choose(
       choices.push({
         node,
         candidate,
-        error: [px, areaDelta, lightDelta],
+        // The receipt is serializable, including a near-plane overrun.
+        error: [Math.min(Number.MAX_VALUE, px), areaDelta, lightDelta],
         status: good ? (px + areaDelta + lightDelta === 0 ? 'exact' : 'bounded') : 'overLimit',
       })
     }
@@ -165,6 +169,7 @@ export function choose(
     if (!choice || choice.status === 'overLimit') for (const page of missing) needs.add(page)
     if (
       node.children?.length &&
+      (!choice || options.refine?.(node) !== false) &&
       (!choice ||
         choice.status === 'overLimit' ||
         (prior?.form === 'children' && !(stable && prior.stable)))

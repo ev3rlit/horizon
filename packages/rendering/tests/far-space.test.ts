@@ -145,3 +145,19 @@ test('cluster roundtrip, fallback, reversible split order and aggregate owner tr
   assert.equal(proxy.mesh.indices.length, 2 * mesh.indices.length)
   assert.deepEqual(proxy.owners, ['a', 'b'])
 })
+test('budgeted parent preserves violations and cannot suppress a range without its own representation', () => {
+  const r = choose([branch], eye, policy, { refine: () => false })
+  assert.equal(r.visited, 1)
+  assert.equal(r.draws[0].status, 'overLimit')
+  assert.equal(r.draws[0].node.count, 2)
+  const s = choose([{ ...branch, candidates: [] }], eye, policy, { refine: () => false })
+  assert.equal(s.draws.length, 2)
+  const near = choose(
+    [{ ...branch, center: [0, 0, -1], candidates: [{ ...branch.candidates[0], form: 'proxy' }] }],
+    eye,
+    policy,
+    { refine: () => false },
+  )
+  assert.equal(near.draws[0].error[0], Number.MAX_VALUE)
+  assert.equal(near.draws[0].status, 'overLimit')
+})
