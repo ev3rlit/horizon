@@ -157,7 +157,11 @@ const tiny: Land = {
 }
 const mock: HostModule = {
   id: 'loaded',
-  inputs: { 'meadow.eye': () => [0, 1.63, 0, 0], 'meadow.facing': () => [1, 0, 1, 0] },
+  inputs: {
+    'meadow.heights': () => [0.69, 0.76, 0.87, 0.55],
+    'meadow.eye': () => [0, 1.63, 0, 0],
+    'meadow.facing': () => [1, 0, 1, 0],
+  },
   operations: { 'meadow.preload': () => {} },
 }
 for (const compute of [true, false])

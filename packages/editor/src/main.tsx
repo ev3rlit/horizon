@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { useRef } from 'react'
-import { Columns2, FolderOpen, Globe, Layers, Truck } from 'lucide-react'
+import { Columns2, FolderOpen, Globe, Layers, Trees, Truck } from 'lucide-react'
 import type { EngineIssue } from '../../engine/src/result'
 import { Button } from './ui/controls'
 import { Failure } from './ui/Failure'
@@ -69,6 +69,9 @@ function ChooseWorld({
             <Columns2 />
             시네마틱 편집
           </a>
+          <a className="button" href="./?sample=wilderness">
+            <Trees /> VAST WILDERNESS
+          </a>
           <a className="button" href="./?sample=pickup">
             <Truck />
             TALUS 픽업트럭
@@ -102,6 +105,11 @@ async function launch(file?: File) {
       return
     }
     const sample = query?.get('sample')
+    if (sample === 'wilderness') {
+      const { openMeadow } = await import('../../../examples/rendering/meadow/editor')
+      if (!closed) dispose = await openMeadow(document.getElementById('root')!)
+      return
+    }
     if (sample === 'pickup') {
       const { Project } = await import('../../../examples/procedural-modeling/pickup/project')
       if (!closed) {

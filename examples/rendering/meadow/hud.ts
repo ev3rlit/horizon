@@ -1,5 +1,5 @@
 import { series, neighbor, thumbnail, demoId } from '../demos/navigation'
-import { readReach } from './planting'
+import { readReach, bands, meadow } from './planting'
 import { views, vantage } from './camera'
 const el = (id: string) => document.getElementById(id)!
 const opt = (id: string) => el(id) as HTMLSelectElement
@@ -32,6 +32,8 @@ export function controls(query: URLSearchParams, backend: string, height: number
   const startTime = Math.max(0, Math.min(3600, Number(query.get('time')) || 0))
   const ui = {
     revision: 0,
+    strength: meadow.wind,
+    heights: bands.filter((b) => b.from === 0).map((b) => Number(b.height)),
     pose: vantage(1),
     paused: query.get('paused') === '1',
     wind: query.get('wind') !== '0',
@@ -173,7 +175,14 @@ export function controls(query: URLSearchParams, backend: string, height: number
     KeyG: 'wind',
   }
   addEventListener('keydown', (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLSelectElement) return
+    if (
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.target instanceof HTMLSelectElement ||
+      e.target instanceof HTMLInputElement
+    )
+      return
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
     keys.add(e.code)
     if (e.repeat) return

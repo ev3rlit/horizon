@@ -28,16 +28,28 @@ function fail(e: unknown) {
   el('error').innerText = status.error = String(e)
   console.error(e)
 }
+const jobs = new AbortController()
+export function shutdown() {
+  jobs.abort()
+}
 async function start() {
+  if (query.get('sample') === 'wilderness' || query.get('inspect') === '1') {
+    const { inspect } = await import('./inspector')
+    inspect(ui)
+  }
   const meter = profile(query.get('record') === '1')
   const options = { canvas, onTiming: meter.observe }
   const [wood, device] = await Promise.all([
     woodlandAtlas(),
     backend === 'webgpu' ? createWebGPUDevice(options) : createWebGL2Device(options),
   ])
+  if (jobs.signal.aborted) {
+    device.dispose()
+    return
+  }
   const land = survey(meadow.seed)
   const count = land.trees.length / 4
-  const state = { eye: [0, 0, 0, 0], facing: [1, 0, 1, 0] }
+  const state = { heights: ui.heights, eye: [0, 0, 0, 0], facing: [1, 0, 1, 0] }
   const cover = extended(readReach(query))
   const cells = patchSet(land, cover)
   status.reach = String(readReach(query))
@@ -102,7 +114,7 @@ async function start() {
     status.crowns = String(cells.forest())
     const camera = lens(ui.pose, land)
     state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]
-    state.facing = [Math.cos(ui.pose.yaw), -Math.sin(ui.pose.yaw), ui.wind ? meadow.wind : 0, 0]
+    state.facing = [Math.cos(ui.pose.yaw), -Math.sin(ui.pose.yaw), ui.wind ? ui.strength : 0, 0]
     await view.update({ camera, jitter: !ui.paused })
     if (stopped) return
     const cut = ui.revision !== previousRevision || delta > 0.09
@@ -141,16 +153,23 @@ async function start() {
   function tick(now: number) {
     step(now).catch(fail)
   }
+  const close = () => {
+    stopped = true
+    meter.close()
+    renderer.dispose()
+    device.dispose()
+  }
+  if (jobs.signal.aborted) {
+    close()
+    return
+  }
+  jobs.signal.addEventListener('abort', close, { once: true })
   addEventListener(
     'pagehide',
     (e) => {
-      if (e.persisted) return
-      stopped = true
-      meter.close()
-      renderer.dispose()
-      device.dispose()
+      if (!e.persisted) shutdown()
     },
-    { once: true },
+    { signal: jobs.signal },
   )
   requestAnimationFrame(tick)
 }

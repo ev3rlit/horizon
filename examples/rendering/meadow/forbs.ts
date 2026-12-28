@@ -1,7 +1,6 @@
 import { wgsl } from '@everlight/rendering'
 
-export function flower(h: number) {
-  return wgsl`
+export const flower = wgsl`
 // The moist hollows carry flowering stems. Draw the calyx, leaves and petals
 // in world space, so their width and projection also work from above.
 
@@ -13,7 +12,7 @@ export function flower(h: number) {
   let form=select(select(0.,1.,colony>.4),2.,colony>.65);
   let mature=fract(rand.x*31.79);
   let opening=smoothstep(.21,.64,mature);
-  let height=${h}*scale*(.53+.32*rand.y+.26*vigor)*(1.-data.w*.46);
+  let height=u.heights.z*scale*(.53+.32*rand.y+.26*vigor)*(1.-data.w*.46);
   let seed=variation*6.2831853;
   let lean=vec2f(cos(seed),sin(seed))*(.07+.27*rand.x);
   let i=index%6u;
@@ -93,4 +92,3 @@ fn fragment(in:Cutting)->Out {
   return Out(vec4f(aerial(in.coloring.xyz*transmitted(in.rel)*light,in.rel),1.));
 }
 `
-}

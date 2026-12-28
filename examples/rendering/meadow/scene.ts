@@ -50,11 +50,15 @@ export type Assets = { land: Land; skeleton: Float32Array; stems: Float32Array }
   keyof typeof atlasSizes,
   Uint8Array[]
 >
-export type Weather = { eye: number[]; facing: number[] }
+export type Weather = { eye: number[]; facing: number[]; heights: number[] }
 export function habitat(assets: Assets, state: Weather): HostModule {
   return {
     id: 'wilderness',
-    inputs: { 'meadow.eye': () => state.eye, 'meadow.facing': () => state.facing },
+    inputs: {
+      'meadow.heights': () => state.heights,
+      'meadow.eye': () => state.eye,
+      'meadow.facing': () => state.facing,
+    },
     operations: {
       'meadow.preload'(ctx) {
         ctx.writeBuffer('skeleton', 0, assets.skeleton)
@@ -77,7 +81,11 @@ export function grassland(count: number, bands: readonly Band[] = base) {
   const cover = (id: string) =>
     id === 'blades' || id === 'ears' || id === 'forbs' ? undefined : 'herbs'
   const drawing = (stage: string, atlas?: string, shadow = false) => ({
-    uniforms: { eye: vec4f(input('meadow.eye')), facing: vec4f(input('meadow.facing')) },
+    uniforms: {
+      heights: vec4f(input('meadow.heights')),
+      eye: vec4f(input('meadow.eye')),
+      facing: vec4f(input('meadow.facing')),
+    },
     reads: [
       read('surveyMap'),
       ...(stage === 'wood' ? [read('stems'), read('woodCells')] : []),

@@ -3,7 +3,6 @@ import { resolve, sep } from 'node:path'
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
 
-const root = resolve('artifacts/demos')
 export const output = resolve('artifacts/wilderness')
 mkdirSync(output, { recursive: true })
 export const startBrowser = () =>
@@ -15,6 +14,8 @@ export const startBrowser = () =>
 
 // No dev server, hot reload or third-party page can influence the capture.
 export async function renderPage(browser, api, height, extra = '', path = 'meadow/?view=1') {
+  const editor = path === 'editor'
+  const root = resolve(editor ? 'packages/editor/dist' : 'artifacts/demos')
   const width = (height * 16) / 9
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
   page.setDefaultTimeout(60000)
@@ -36,7 +37,15 @@ export async function renderPage(browser, api, height, extra = '', path = 'meado
   })
   const url = 'http://localhost/rendering/' + path + '&api=' + api + '&h=' + height + '&record=1' + extra
   const start = Date.now()
-  await page.goto(url, { waitUntil: 'commit' })
+  if (editor) {
+    await page.goto('http://localhost/?project=open')
+    await page.getByRole('link', { name: 'VAST WILDERNESS' }).click()
+    await page.waitForFunction(() => document.body.dataset.error || +document.body.dataset.frames >= 2)
+    assert.ok(page.url().includes('sample=wilderness'))
+    await page.goto(
+      'http://localhost/?sample=wilderness&api=' + api + '&h=' + height + '&record=1' + extra,
+    )
+  } else await page.goto(url, { waitUntil: 'commit' })
   await page.waitForFunction(() => document.body?.dataset.error || window.framesForTest?.length >= 2)
   assert.equal(await page.locator('body').getAttribute('data-error'), null)
   const startup = Date.now() - start

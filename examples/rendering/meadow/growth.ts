@@ -98,7 +98,7 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   `
 }
 export function grass(b: Band) {
-  if (b.id === 'forbs') return sprite + roots(b) + flower(b.height)
+  if (b.id === 'forbs') return sprite + roots(b) + flower
   if (b.id === 'ears')
     return (
       sprite +
@@ -108,7 +108,7 @@ export function grass(b: Band) {
   // the narrow neck, swollen ear and taper. No detached alpha-tested stem.
   let size=fract(rand.y*116.1);
   let soil=noise(p*vec2f(.83,1.38)+9.);
-  let height=${b.height}*scale*(.32+.48*size+.31*soil)*(.79+.22*data.y);
+  let height=u.heights.y*scale*(.32+.48*size+.31*soil)*(.79+.22*data.y);
   let phase=variation*6.283;
   let dir=vec2f(cos(phase),sin(phase));
   let bend=dir*(.11+rand.x*.44);
@@ -145,7 +145,7 @@ fn fragment(in:Cutting)->Out {
       wgsl`
   let curl=fract(rand.x*182.64);
   let crease=noise(p*3.21);
-  let h=scale*${b.height}*(.29+.53*rand.y)*(.64+.61*crease);
+  let h=scale*u.heights.x*(.29+.53*rand.y)*(.64+.61*crease);
   let dir=vec2f(cos(variation*6.283),sin(variation*6.283));
   let curve=dir*(.15+.98*curl);
   let lateral=curve*(.12+.69*f)+sway*f;
@@ -211,7 +211,7 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   if(sub){kind=select(15.,14.,data.w>.17&&variation<.21+.51*smoothstep(.32,.81,noise(p*.64)));}
   let fern=kind==14.;
   let shrub=kind>=12.&&kind<14.;
-  let h=${b.height}*scale*smoothstep(.22,.75,dist)*select(select(select(1.,1.37,kind==10.||kind==11.),1.86,shrub),1.12+.52*variation,fern);
+  let h=${b.id === 'tufts' ? 'u.heights.w' : b.height}*scale*smoothstep(.22,.75,dist)*select(select(select(1.,1.37,kind==10.||kind==11.),1.86,shrub),1.12+.52*variation,fern);
   let w=${b.width}*(.83+rand.y*.38)*select(select(1.,1.42,fern),1.20,shrub);
   let turn=(rand.y-.5)*2.19;
   let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
