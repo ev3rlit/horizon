@@ -27,11 +27,13 @@ export function controls(query: URLSearchParams, backend: string, height: number
   const keys = new Set<string>()
   const stage = el('stage'),
     canvas = el('field')
+  const startTime = Math.max(0, Math.min(3600, Number(query.get('time')) || 0))
   const ui = {
+    revision: 0,
     pose: vantage(1),
     paused: query.get('paused') === '1',
     wind: query.get('wind') !== '0',
-    time: Number(query.get('time')) || 0,
+    time: startTime,
     fast: false,
     number: 1,
   }
@@ -58,9 +60,10 @@ export function controls(query: URLSearchParams, backend: string, height: number
   }
   function select(n: number) {
     ui.number = n
+    ui.revision++
     ui.pose = vantage(n)
     ui.fast = n === 6
-    ui.time = Number(query.get('time')) || 0
+    ui.time = startTime
     const url = new URL(location.href)
     url.searchParams.set('view', String(n))
     history.replaceState(null, '', url)
@@ -91,6 +94,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
   }
   el('wind').onclick = () => {
     ui.wind = !ui.wind
+    ui.revision++
     update()
   }
   el('view').onclick = () => panel('shots')
@@ -130,7 +134,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
     if (e.code === 'KeyV') select((ui.number % views.length) + 1)
     if (/^Digit[1-8]$/.test(e.code)) select(Number(e.code.slice(5)))
     if (e.code === 'Escape') panel()
-    if (/^Key[WASD]$/.test(e.code)) ui.fast = false
+    if (/^Key[WASDQE]$|^Arrow/.test(e.code)) ui.fast = false
   })
   let drag: number | undefined,
     x = 0,
@@ -150,6 +154,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
   })
   canvas.onpointerdown = (e) => {
     panel()
+    ui.fast = false
     drag = e.pointerId
     x = e.clientX
     y = e.clientY
@@ -169,6 +174,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
   }
   canvas.onwheel = (e) => {
     e.preventDefault()
+    ui.fast = false
     ui.pose.height *= Math.exp(-e.deltaY * 0.0019)
   }
   const stick = el('stick')
@@ -202,7 +208,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
     const side = axis('KeyD', 'KeyA') + sx,
       walk = axis('KeyW', 'KeyS') + sz
     const m = (dt * speed) / Math.max(1, Math.hypot(side, walk))
-    const march = walk * m + (ui.fast && !ui.paused ? dt * 33 : 0)
+    const march = walk * m
     p.x += Math.sin(p.yaw) * march + Math.cos(p.yaw) * side * m
     p.z += Math.cos(p.yaw) * march - Math.sin(p.yaw) * side * m
   }

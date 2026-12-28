@@ -3,6 +3,7 @@ import { createWebGPUDevice } from '@everlight/rendering/webgpu'
 import { createWebGL2Device } from '@everlight/rendering/webgl2'
 import { grassland, habitat, world } from './scene'
 import { survey } from './land'
+import { flight } from './flight'
 import { lens } from './camera'
 import { sprigs } from './canopy'
 import { patchSet } from './patches'
@@ -35,6 +36,8 @@ async function start() {
   const count = land.trees.length / 4
   const state = { eye: [0, 0, 0, 0], facing: [1, 0, 1, 0] }
   const cells = patchSet(land)
+  const fly = flight(land)
+  if (ui.fast) ui.pose = fly(ui.time)
   const assets = {
     land,
     skeleton: wood.skeleton,
@@ -61,7 +64,7 @@ async function start() {
     camera: lens(ui.pose, land),
     size: [canvas.width, canvas.height],
   })
-  let previousView = 0
+  let previousRevision = 0
   let frame = 0,
     previous = 0,
     begin = 0,
@@ -75,6 +78,7 @@ async function start() {
     if (!previous) begin = now
     previous = now
     advance(delta)
+    if (ui.fast) ui.pose = fly(ui.time)
     const total = cells.update(ui.pose)
     status.instances = String(total)
     status.crowns = String(cells.forest())
@@ -84,8 +88,8 @@ async function start() {
     state.facing = [Math.cos(ui.pose.yaw), -Math.sin(ui.pose.yaw), ui.wind ? meadow.wind : 0, 0]
     await view.update({ camera })
     if (stopped) return
-    view.render({ time: ui.time, delta, cut: ui.number !== previousView || delta > 0.09 })
-    previousView = ui.number
+    view.render({ time: ui.time, delta, cut: ui.revision !== previousRevision || delta > 0.09 })
+    previousRevision = ui.revision
     if (!frame) {
       el('busy').hidden = true
       status.demo = 'D21'
