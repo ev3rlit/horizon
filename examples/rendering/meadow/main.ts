@@ -13,6 +13,7 @@ import { meadow, extended, readReach } from './planting'
 import { woodlandAtlas } from './woodland'
 import { cutout, herbarium } from './herbarium'
 import { profile } from './profile'
+import { walking } from './trunks'
 import { controls } from './hud'
 const el = (id: string) => document.getElementById(id)!
 const status = document.body.dataset
@@ -63,6 +64,9 @@ async function start() {
   const cover = extended(readReach(query))
   const cells = patchSet(land, cover, wood.skeleton)
   status.reach = String(readReach(query))
+  const walk = walking(land, wood.skeleton, cells.stands)
+  let previousPose = ui.pose,
+    previousHeight = ui.pose.height
   const fly = flight(land, cells.stands)
   if (ui.fast) ui.pose = fly(ui.time)
   const herbs = herbarium(meadow.seed)
@@ -111,8 +115,22 @@ async function start() {
     const started = performance.now()
     const delta = previous ? Math.min(0.1, (now - previous) * 0.001) : 0
     previous = now
+    // A preset is a cut. Wheel edits made between frames still start
+    // at the last rendered height. Flight has its own crown-safe guide.
+    const before = {
+      x: ui.pose.x,
+      z: ui.pose.z,
+      height: previousPose === ui.pose ? previousHeight : ui.pose.height,
+    }
     advance(delta)
     if (ui.fast) ui.pose = fly(ui.time)
+    else {
+      const moved = walk(before, ui.pose)
+      ui.pose.x = moved.x
+      ui.pose.z = moved.z
+    }
+    previousPose = ui.pose
+    previousHeight = ui.pose.height
     // A stationary paused frame stops submitting after the colour history
     // converges. Inspecting it, editing or moving resumes immediately.
     if (ui.paused) {
