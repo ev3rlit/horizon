@@ -165,18 +165,19 @@ fn fragment(in:Cutting)->Out {
   let tone=mix(vec3f(.32,.395,.179),vec3f(.88,.71,.446),bronze);
   let catchLight=.53+.62*abs(dir.x)+.25*(e-.5);
   let color=tone*ambient*lit*catchLight*(.23+.74*square)*(.57+.77*fract(rand.y*103.51));
-  return Cutting(project(rel),vec2f(e,f),vec4f(color,${b.id === 'detail' ? 'floor(variation*8.)' : '1.'}),rel);
+  return Cutting(project(rel),vec2f(e,f),vec4f(color,${b.id === 'detail' ? 'select(floor(variation*5.),5.+floor(variation*3.),bronze>.57)' : '1.'}),rel);
 }
 ${b.id === 'detail' && !shadow ? bladeMaterial : ''}
 @fragment
 fn fragment(in:Cutting)->Out {
   let edge=abs(in.uv.x*2.-1.);
   let rib=exp(-edge*24.);
-  let streak=.91+.14*edge+.15*rib+.055*sin(39.*in.uv.x);
+  let striation=.91+.14*edge+.15*rib+.055*sin(39.*in.uv.x);
+  let streak=${b.id === 'detail' ? 'mix(1.+.057*rib-.049*edge,striation,smoothstep(1.58,2.49,length(in.rel)))' : 'striation'};
   ${
     b.id === 'detail'
       ? wgsl`
-  let tint=bladeSurface(in.uv,in.coloring.w,in.rel);
+  let tint=bladeSurface(in.uv,round(in.coloring.w),in.rel);
   `
       : 'let tint=vec3f(1.);'
   }

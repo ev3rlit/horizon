@@ -59,7 +59,7 @@ export function cast(
     kind === 'shoots' ? 'BudVertex' : kind === 'trunks' || kind === 'leafage' ? 'WoodOut' : 'Cutting'
   const body =
     kind === 'shoots'
-      ? 'if(1.-in.data.y>threshold(in.position.xy)){discard;}'
+      ? 'let mip=leafMipmap(in.uv); if(1.-in.data.y>threshold(in.position.xy)){discard;} let kind=round(in.data.x); if(kind>=0. && outOfLeaf(in.uv,leafColour(in.uv,kind,mip).a,mip)){discard;}'
       : kind === 'leafage'
         ? 'if(textureSample(twigs,tiled,in.uv).a<.4||in.blend<=threshold(in.position.xy)){discard;}'
         : kind === 'tufts'

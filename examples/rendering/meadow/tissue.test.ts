@@ -38,3 +38,31 @@ test('leaf albedo, water loss, ridges and transmission are authored and filtered
     }
   }
 })
+
+test('real colour and normal atlases align at every leaf and blade mip', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { atlasSizes } = await import('./scene')
+  for (const id of ['cuticle', 'veins'] as const) {
+    const content = readFileSync(new URL('./' + id + '.webp', import.meta.url))
+    assert.equal(content.toString('ascii', 8, 12), 'WEBP')
+    const type = content.toString('ascii', 12, 16)
+    assert.ok(type === 'VP8X' || type === 'VP8 ')
+    if (id === 'cuticle') {
+      assert.equal(type, 'VP8X')
+      assert.ok(content[20] & 16, 'leaf silhouettes need their alpha channel')
+    }
+    const size = atlasSizes[id]
+    for (const axis of [0, 1]) {
+      const side: number =
+        type === 'VP8X'
+          ? 1 + content.readUIntLE(24 + 3 * axis, 3)
+          : content.readUInt16LE(26 + 2 * axis) & 16383
+      assert.equal(side, size)
+    }
+    for (let i = 0; i < tissueLevels; i++) {
+      assert.equal((size >> i) / 2, 8 * (128 >> i))
+      assert.equal((size >> i) / 2, 4 * (256 >> i))
+      assert.equal(size >> i, 2 * (1024 >> i))
+    }
+  }
+})

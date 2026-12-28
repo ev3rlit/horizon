@@ -15,17 +15,19 @@ export async function textureCanvas(url: URL): Promise<HTMLCanvasElement> {
 }
 
 export async function woodlandAtlas() {
-  const [wood, bark, normals, ground, aerial, litter, skeleton] = await Promise.all([
+  const [wood, bark, normals, ground, aerial, litter, cuticle, veins, skeleton] = await Promise.all([
     textureCanvas(new URL('./woodland.png', import.meta.url)),
     textureCanvas(new URL('./bark_brown_01_diff_1k.jpg', import.meta.url)),
     textureCanvas(new URL('./bark_brown_01_nor_gl_1k.jpg', import.meta.url)),
     textureCanvas(new URL('./leafy_grass_diff_1k.jpg', import.meta.url)),
     textureCanvas(new URL('./aerial_grass_rock_diff_2k.jpg', import.meta.url)),
     textureCanvas(new URL('./forrest_ground_01_diff_1k.jpg', import.meta.url)),
+    textureCanvas(new URL('./cuticle.webp', import.meta.url)),
+    textureCanvas(new URL('./veins.webp', import.meta.url)),
     fetch(new URL('./skeleton.bin', import.meta.url)).then(async (response) => {
       if (!response.ok) throw new Error('Missing tree skeleton')
       return new Float32Array(await response.arrayBuffer())
     }),
   ])
-  return { wood, bark, normals, ground, aerial, litter, skeleton }
+  return { wood, bark, normals, ground, aerial, litter, cuticle, veins, skeleton }
 }

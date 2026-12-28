@@ -49,6 +49,8 @@ export const atlasSizes = {
   barkNormal: 1024,
   twigs: 2048,
   tissue: tissueSide,
+  cuticle: 2048,
+  veins: 2048,
   ground: 1024,
   litter: 1024,
   aerialScan: 2048,
@@ -141,7 +143,8 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),
       ...(stage === 'shoots' ? [read('skeleton')] : []),
       ...(stage === 'trunks' ? [read('skeleton'), read('bark'), read('barkNormal')] : []),
-      ...(!shadow && (stage === 'detail' || stage === 'shoots') ? [read('tissue')] : []),
+      ...(!shadow && (stage === 'shoots' || stage === 'detail') ? [read('tissue'), read('veins')] : []),
+      ...(stage === 'shoots' || (!shadow && stage === 'detail') ? [read('cuticle')] : []),
       ...(stage === 'leafage' ? [read('skeleton'), read('twigs')] : []),
       ...(bands.some((b) => b.id === stage) ? [read(stage + 'Cells', { as: 'clusters' })] : []),
       ...(atlas ? [read(atlas, { as: 'foliage' })] : []),
@@ -150,7 +153,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     samplers: {
       ...(!shadow && stage !== 'wood' ? { pcf: sampler({ compare: 'greater-equal' }) } : {}),
       tiled: sampler({ address: 'repeat', filter: 'linear' }),
-      ...(!shadow && (stage === 'detail' || stage === 'shoots')
+      ...(stage === 'shoots' || (!shadow && stage === 'detail')
         ? { veinFilter: sampler({ filter: 'linear', mip: 'linear' }) }
         : {}),
       ...(atlas ? { linearAtlas: sampler({ filter: 'linear', mip: 'linear' }) } : {}),

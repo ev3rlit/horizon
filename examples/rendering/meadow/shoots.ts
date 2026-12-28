@@ -200,10 +200,10 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
     let across=perpendicular*cos(angle)+cross(a,perpendicular)*sin(angle);
     let n=cross(a,across);
     let len=radius*(.111+.112*gene);
-    let width=len*select(.4+.22*phase,.146+.11*phase,pine);
+    let width=len*select(.54+.28*phase,.18+.15*phase,pine);
     let u0=f32(leaf%3u)*.5;
     let v=f32((leaf%15u)/3u)*.25;
-    let shape=select(.06,select(.83,1.,v==.5),v>.0&&v<1.);
+    let shape=select(.39,select(1.02,1.13,v==.5),v>.0&&v<1.);
     let margin=(u0-.5)*width*shape;
     let droop=len*v*v*(lean*.39-.22+.14*roll);
     let twist=margin*(.41*lean+.39*roll)*(v-.33);
@@ -212,8 +212,8 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
     normal=normalize(n-across*((u0-.5)*(.55+.51*gene)+.37*lean*v)-a*v*(.78*lean-.44+.28*roll));
     let olive=mix(vec3f(.388,.42,.152),vec3f(.687,.529,.219),smoothstep(.47,.94,gene)*(.37+.61*seed));
     tint=select(olive,vec3f(.298,.332,.159)*(.79+.44*gene),pine)*(.81+.46*fract(gene*51.1));
-    uv=vec2f(u0,v);
-    variant=floor(gene*4.);
+    uv=vec2f(.5+(u0-.5)*shape,v);
+    variant=floor(gene*8.);
   }
   let moved=branchWind(p)*h*pos.y*pos.y;
   let rel=root+vec3f((pos.x*sc.x-pos.z*sc.y)*spread+moved.x,(pos.y-.02)*h,(pos.z*sc.x+pos.x*sc.y)*spread+moved.y);
@@ -223,41 +223,62 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
   let light=(.73+.27*ground.y)*part.low.w*(.79+.32*end.y);
   return BudVertex(project(rel),uv,axisN,rel,tint*light,vec3f(variant,budWeight(root,end,sc,h,spread),open));
 }
+// Match the same UV island in both light and colour projections. The
+// alpha is a measured silhouette on a folded mesh with 15 vertices.
+fn leafMipmap(uv:vec2f)->f32 {
+  let footprint=fwidth(uv)*vec2f(256.,1024.);
+  return clamp(log2(max(1.,max(footprint.x,footprint.y)))-.39,0.,6.);
+}
+fn specimenUV(uv:vec2f,id:f32,mip:f32)->vec2f {
+  let bounds=vec2f(256.,1024.);
+  let tile=vec2f(4.+id%4.,floor(id*.25));
+  let pad=.5*exp2(ceil(mip));
+  return (tile*bounds+clamp(uv*bounds,vec2f(pad),bounds-pad))/2048.;
+}
+fn leafColour(uv:vec2f,id:f32,mip:f32)->vec4f{
+  return textureSampleLevel(cuticle,veinFilter,specimenUV(uv,id,mip),mip);
+}
+fn outOfLeaf(uv:vec2f,alpha:f32,mip:f32)->bool{
+  return abs(uv.x-.5)>.5||alpha<.45-.17*smoothstep(1.,6.,mip);
+}
 @fragment
 fn fragment(in:BudVertex)->Out {
-  let footprint=fwidth(in.uv)*vec2f(256.,512.);
-  let mip=clamp(log2(max(1.,max(footprint.x,footprint.y)))-.36,0.,6.);
+  let mip=leafMipmap(in.uv);
   if(1.-in.data.y>threshold(in.position.xy)){discard;}
-  let bud=in.data.x;
+  let bud=round(in.data.x);
   let leaf=bud>=.0;
   let sun=normalize(vec3f(-1.,.39,.225));
   let normal=normalize(in.normal);
   let n=select(normal,-normal,dot(normal,in.rel)>.0);
   let gaps=lightGap(in.rel,.019);
-  let direct=.31*in.data.z+.69*gaps;
+  let direct=.22*in.data.z+.78*gaps;
   let eye=normalize(-in.rel);
   let rim=max(.0,dot(-eye,sun));
   var tone=in.hue;
-  let cosine=dot(n,sun);
+  var cosine=dot(n,sun);
   var gloss=vec3f(0.);
   if(leaf) {
-    let x=abs(in.uv.x*2.-1.);
-    let tooth=abs(fract(in.uv.y*(12.+2.*bud)+.314*in.uv.x)-.5);
-    if(x>.98-.131*tooth){discard;}
-    let bounds=vec2f(256.,512.);
-    let tile=vec2f(2.+bud%2.,floor(bud*.5));
+    let co=leafColour(in.uv,bud,mip);
+    if(outOfLeaf(in.uv,co.a,mip)){discard;}
+    let paper=co.rgb/max(.27,co.a);
+    let groove=textureSampleLevel(veins,veinFilter,specimenUV(in.uv,bud,mip),mip).xyz*2.-1.;
+    let tile=vec2f(2.+bud%2.,floor(bud*.5)%2.);
     let pad=.5*exp2(ceil(mip));
+    let bounds=vec2f(256.,512.);
     let at=tile*bounds+clamp(in.uv*bounds,vec2f(pad),bounds-pad);
     let m=textureSampleLevel(tissue,veinFilter,at/1024.,mip);
-    let yellow=mix(vec3f(1.),vec3f(1.37,.87,.47),m.g);
-    let through=.25+.82*max(0.,-cosine)+.67*rim*rim*rim;
-    tone*=yellow*(.36+1.39*m.r+.35*(m.b-.5));
-    tone+=vec3f(.93,.84,.446)*through*m.a*direct*.41;
-    let wet=max(.0,dot(n,normalize(eye+sun)));
-    gloss=vec3f(.12,.136,.127)*pow(wet,24.)*direct;
+    let yellow=mix(vec3f(1.),vec3f(1.19,.91,.69),m.g);
+    cosine=clamp(cosine+.42*groove.x-.28*groove.y+.17*(m.b-.5),-1.,1.);
+    let through=.21+.81*max(0.,-cosine)+.57*rim*rim*rim;
+    let mineral=clamp(in.hue*vec3f(2.45,2.52,4.75),vec3f(.57),vec3f(1.54));
+    tone=paper*mineral*yellow*(.88+.35*m.r+.16*(m.b-.5));
+    tone*=1.+.4*groove.x-.26*groove.y;
+    tone+=vec3f(1.,.924,.436)*through*m.a*direct*.7;
+    let wet=max(.0,dot(n,normalize(eye+sun))+.023*groove.x);
+    gloss=vec3f(.224,.224,.17)*pow(wet,26.)*direct;
   }
-  let sky=vec3f(.41,.482,.53)+vec3f(.111,.116,.088)*n.y;
-  let color=tone*(sky+vec3f(1.17,.99,.78)*direct*max(.0,cosine))+gloss;
+  let sky=vec3f(.577,.637,.773)+vec3f(.123,.165,.135)*n.y;
+  let color=tone*(sky+vec3f(1.41,1.236,.93)*direct*max(.0,cosine))+gloss+vec3f(.014,.019,.041);
   return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
 `

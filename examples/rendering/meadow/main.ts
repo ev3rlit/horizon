@@ -69,6 +69,8 @@ async function start() {
     bark: cutout(wood.bark, 7),
     barkNormal: cutout(wood.normals, 7),
     tissue: leafTissue(meadow.seed),
+    cuticle: cutout(wood.cuticle, 7),
+    veins: cutout(wood.veins, 7),
     twigs: cutout(sprigs(meadow.seed), 7),
     herbs: cutout(herbarium(meadow.seed), 7),
   }

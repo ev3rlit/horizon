@@ -112,11 +112,18 @@ fn bladeSurface(uv:vec2f,tile:f32,rel:vec3f)->vec3f {
   let pad=.5*exp2(ceil(mip));
   let at=vec2f(tile*64.,0.)+clamp(uv*bounds,vec2f(pad),bounds-pad);
   let grain=textureSampleLevel(tissue,veinFilter,at/1024.,mip);
+  let diffuse=textureSampleLevel(cuticle,veinFilter,at/1024.,min(mip+1.,6.)).rgb;
+  let groove=textureSampleLevel(veins,veinFilter,at/1024.,min(mip+1.,6.)).xyz*2.-1.;
+  let dry=tile>=5.;
+  let base=select(vec3f(.402,.468,.247),vec3f(.707,.574,.465),dry);
+  let scan=clamp(diffuse/base,vec3f(.25),vec3f(2.1));
   let bleached=mix(vec3f(1.),vec3f(1.32,.91,.64),grain.g);
   let fibre=.29+1.39*grain.r+.33*(grain.b-.5);
   let light=vec3f(1.,.923,.689)*(.102+.39*max(.0,grain.a-.41));
   let wax=pow(max(.0,grain.a-.27)*1.33,3.)*vec3f(.22,.215,.17);
-  let withRibs=(fibre*bleached+light+wax)*(.88+.24*uv.x);
+  let relief=clamp(.998+.58*groove.x+.37*groove.y,.59,1.49);
+  let faded=mix(vec3f(1.),fibre*bleached,.37);
+  let withRibs=(mix(vec3f(1.),scan,.77)*faded*relief+.65*light+.82*wax)*(.923+.153*uv.x);
   return mix(withRibs,vec3f(1.),smoothstep(1.58,2.49,length(rel)));
 }
 `
