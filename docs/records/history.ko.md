@@ -15,7 +15,7 @@
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
-| [Graphics v2 공용 렌더링 실행](#graphics-v2-공용-렌더링-실행) | [02 통합 설계](../features/graphics/v2/execution-contract.ko.md)에서 열 가지 문제와 일곱 엔진 기술을 모두 연결한다. FHD와 4K 원본 해상도와 그래픽 품질을 유지한다. | 2026-12-27 |
+| [Graphics v2 공용 렌더링 실행](#graphics-v2-공용-렌더링-실행) | [03 구현과 실기 자료](../features/graphics/v2/execution-implementation.ko.md)를 병합하고 [화질·계측·갤러리 과제](../features/graphics/v2/execution-implementation.ko.md#handoff)를 남긴다. FHD와 4K 원본 해상도를 유지한다. | 2026-12-28 |
 | [Graphics v2와 Procedural Modeling v4](#선언형-절차적-모델링) | [배치별 공통 계약](../features/graphics/v2/contract.ko.md)에 맞춰 Rally 07을 제작하고 [같은 촬영표](../features/graphics/v2/acceptance.ko.md)로 형상·광학·사진 적합성을 구분해 검증한다. | 2026-12-27 |
 | [인터페이스와 의도](#인터페이스와-의도) | 게임 UI에서 출발해 사람·AI·게임 시스템이 함께 쓰는 인터페이스로 설계 범위를 넓힌다. | 2026-12-26 |
 | [Graphics v1](#graphics-v1) | 1~4순위 구현과 실기 평가를 먼저 `main`에 합친다. 후속 데모는 통합된 `main`에서 새 브랜치를 만들어 제작하고 평가한다. | 2026-12-27 |
@@ -224,6 +224,8 @@
 **후속 개발 계획과 프롬프트 요청(2026-12-26).** 보강본을 바탕으로 [Semantic & Spatial Interface 단계별 개발 계획](../features/semantic-spatial-interface/development.ko.md)과 [모드별 프롬프트](../features/semantic-spatial-interface/prompt.ko.md)를 작성한다. [Interface & Intent와의 선후 관계](../features/semantic-spatial-interface/development.ko.md#두-피처의-선후-관계)에 두 피처가 공유할 검증 결과와 병행할 수 있는 작업을 명시한다. 후속 회차별 진입 시점과 실험 한도는 검토안이다.
 
 ## Graphics v2 공용 렌더링 실행
+
+**03 병합 결정(2026-12-28).** 현재 구현과 실기 자료를 커밋해 main에 병합한다. [남은 작업](../features/graphics/v2/execution-implementation.ko.md#handoff)에 D01 색차와 WebGL 2 계측 문제를 기록한다. 갤러리 두 번째·세 번째 줄에서 일부 예제의 목적이 잘 드러나지 않는다는 피드백은 후속 데모 개선에 반영한다.
 
 **03 구현 순서 결정(2026-12-27).** 데모 병합 직후의 main에서 새 워크트리를 만들어 전체 구현과 통합을 먼저 진행한다. 그 뒤 D01과 D20을 원본 해상도에서 대조한다. 더 깊은 최적화는 04 Persistent에서 이어간다.
 
