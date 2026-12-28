@@ -179,3 +179,75 @@ node docs/features/graphics/v3/verification/wilderness-persistent/check-stems.mj
 [검산기](verification/wilderness-persistent/check-views.mjs)는 [15개 표면 분류](verification/wilderness-persistent/current/coverage.json)의 두 API 식별값을 한 바이트로 묶은 [FHD](verification/wilderness-persistent/current/masks-1080.bin.gz)와 [4K](verification/wilderness-persistent/current/masks-2160.bin.gz)를 푼다. 9개 시점에서 API 간 분류가 다른 지점은 FHD 18,662,400쌍 중 22쌍, 4K 74,649,600쌍 중 111쌍이다. 같은 표면 번호도 밝기와 색까지 같다는 뜻은 아니다. 9번에서 `shoots` 근접 잎은 4K 화면 전체의 53.826%였다. 3번은 화면 위쪽에 잎과 잔가지가 보이고, 잎이 멀어질수록 중거리의 잎 묶음이 보인다.
 
 [조작 기록](verification/wilderness-persistent/current/checks.json)은 D21·이전 D09·Valley A/B 주소에서 시작했다. 일시 정지 후 추가 제출이 멈췄고 바람을 껐다 켜면 해당 고정 시각의 RGB가 전부 복원됐다. 가속 42 m/s, 회전·높이·초기화, 비행에서 수동 이동, 설정과 갤러리를 확인했다. [에디터](verification/wilderness-persistent/current/editor.json)에서는 `VAST WILDERNESS`를 열어 `planting.ts`의 풀잎 높이 0.69→1.04와 바람 1→0을 포함해 7회 수정했다. 수정마다 화면이 바뀌고 원복 시 PNG가 일치했다. 별도의 [정점 검사](verification/wilderness-persistent/check-stems.mjs)를 최종 소스로 다시 실행했고, 앞서 보관한 양 API·해상도의 정점 원본과 바이트가 일치했다.
+
+## 4K 연속 비행과 경계 통과
+
+기본 거리에서 6번 카메라로 75초 동안 33 m/s의 수평 이동을 기록했다. 아래는 [긴 비행 검산기](verification/wilderness-persistent/check-flight.mjs)로 프레임 번호, 제출 순서, 속도, 좌표, 시간과 GPU 응답 수를 확인한 결과다. 04B의 세 회차를 대체하지 않는다.
+
+| API와 원자료 | 이동 거리 | 프레임 / GPU 응답 | FPS | 간격 p95 / p99 / 최대 (ms) | 25 ms 초과 | CPU / GPU p95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [WebGPU](verification/wilderness-persistent/current/soak-webgpu-2160.json.gz) | 2,474.9 m | 4,501 / 4,501 | 60.002 | 16.8 / 16.8 / 16.8 | 0 | 2.8 / 15.335 |
+| [WebGL 2](verification/wilderness-persistent/current/soak-webgl2-2160.json.gz) | 2,474.9 m | 4,501 / 4,501 | 60.002 | 16.8 / 16.8 / 16.8 | 0 | 2.6 / 18.285 |
+
+별도로 각 경계 전후 6 m 이상을 따라 208개 시점을 정지시켜 깊이를 통과한 픽셀을 읽었다. 화면 아래 절반에서 하늘·지형·낙엽을 뺀 면적이므로 위의 지표 식생과 달리 나무도 포함한다. 경계에서 가장 가까운 두 시점의 차이는 최대 0.199%p, 전체 인접 쌍에서는 최대 0.497%p였다. 국소적인 한 장의 잎 교체는 이 수치만으로 알기 어렵다.
+
+| 경계 전후 피복률 차이 | z = 0 m | 1,024 m | 1,963 m | 2,048 m |
+| --- | ---: | ---: | ---: | ---: |
+| [WebGPU](verification/wilderness-persistent/current/crossings-webgpu-2160.json.gz) | 0.020%p | 0.198%p | 0.132%p | 0.017%p |
+| [WebGL 2](verification/wilderness-persistent/current/crossings-webgl2-2160.json.gz) | 0.022%p | 0.199%p | 0.118%p | 0.018%p |
+
+## 판정과 남은 문제
+
+| 항목 | 판정 | 근거 |
+| --- | --- | --- |
+| 바람을 끈 원경의 떨림 | 통과 | 동일한 카메라·연속 시각에서 양 API, 양 해상도의 능선·수관 윤곽 변화량 p95가 0이었다. 회전·이동 시 모든 잔상을 검증한 범위는 아니다. |
+| 걸을 때 풀이 눕는 현상 | 통과 | 무풍 접근에서 뿌리와 잎끝이 고정됐다. 경계에서 굵기가 바뀌거나 앞의 풀잎이 뒤의 잎을 가리는 현상은 남는다. |
+| 가까운 나뭇잎과 풀잎 | 통과 | 근접 수관에는 가지별로 움직이는 잎 메시가 있다. 풀잎과 잎은 표본별 색·윤곽·미세 법선을 읽는다. 9번 화면에서는 겹친 잎에 깔리는 그림자와 밝은 가장자리를 구분할 수 있다. |
+| 사진과의 일치 | 미달 | 1번은 낮은 산등성이와 금빛 풀, 수관의 역광을 담는다. 사진에 비해 전경의 이삭이 밝고 2번의 몇몇 이삭은 형태가 비슷하다. 3번의 높은 수관은 가까운 가지보다 평평해 보인다. 9번의 잎에도 윤곽과 잎맥 반복이 남는다. |
+| 엔진과 조작 | 통과 | 같은 구성으로 두 장치에서 9개 시점의 탐색·전환을 확인했다. 에디터에서 두 시점의 풀잎과 바람을 포함한 7회 원복을 확인했다. 공용 변경은 장치의 비동기 계측 용량과 뷰의 읽기 결과 통지다. 식생 표현과 선별은 D21 장면이 선언한다. |
+| 4K 60 FPS | 미달 | 4K 기본 초원은 두 API의 세 회 모두 60 FPS 수준이었다. 모든 구간이 반복해서 목표를 충족하지는 못했다. 장치가 다른 PC, 모바일, 전원·열 조건, 실제 디스플레이에 표시된 시각은 검증하지 않았다. |
+| 첫 관객의 경험 | 미실행 | 독립 관람자의 평가 기록은 없다. 이 결과는 화면·동작과 성능의 검증에 한정한다. |
+
+다음 비교에서는 WebGPU 4K 숲길의 1·2회 프레임과 같은 시각의 가지·수관·후처리 GPU 구간, WebGL 2 ×8의 직접 제출량부터 확인한다. 전용 측정 장치에서 같은 입력을 교대로 실행해 시스템 부하와 장면 차이를 구분할 필요가 있다. 04의 장부는 보존하고 추가 측정 계획을 별도로 기록한다.
+
+## 실행 검사
+
+- 샘플·에디터·공용 렌더링 패키지 타입 검사와 그래픽스·에디터 빌드가 통과했다. 번들 크기 경고가 있다.
+- `npm run test:graphics` 151건 및 `packages/rendering`에서 `node --import tsx --test --test-concurrency=2 tests/*.test.ts` 752건을 통과했다. 151건에는 D21 단위 검사 57건이 포함된다. 다른 엔진 도메인 전체의 시험은 이 숫자에 포함하지 않았다.
+- 정식 검산과 화질·장시간 비행 검사는 별도 실행이다. 프레임 시간 집계에 PNG 읽기와 동영상 녹화를 넣지 않았다.
+
+## 재현
+
+Node.js 24와 저장소에 설치된 의존성을 쓴다. 브라우저가 없어도 [측정 장부](verification/wilderness-persistent/ledger.ndjson)와 압축 원본에서 통계를 다시 계산할 수 있다. 검산은 프레임·구간·해시·픽셀의 일치 여부를 확인한다. 검산 프로그램의 종료 코드가 프레임 목표의 달성 여부를 뜻하지는 않는다.
+
+```sh
+evidence=docs/features/graphics/v3/verification/wilderness-persistent
+node "$evidence/check.mjs"
+node "$evidence/check-stems.mjs"
+node "$evidence/check-stability.mjs"
+node "$evidence/check-views.mjs"
+node "$evidence/check-flight.mjs"
+```
+
+현재 소스의 독립 화면 시험은 설치된 Chrome에서 실행한다. 아래 명령은 출력 폴더를 따로 쓰며 04A·04B의 장부를 바꾸지 않는다. 녹화·개발 서버·다른 GPU 시험을 같은 장치에서 함께 실행하면 결과가 달라질 수 있다.
+
+```sh
+npm run test:graphics
+npm run build:graphics
+npm --prefix packages/editor run build
+scene=examples/rendering/meadow
+export WILDERNESS_RESULTS=artifacts/d21-04/replay
+node "$scene/verify.mjs"
+node "$scene/coverage.mjs"
+node "$scene/pack-layers.mjs" "$WILDERNESS_RESULTS"
+node "$scene/verify-editor.mjs"
+for api in webgpu webgl2
+do
+  node "$scene/stability.mjs" "$api" 1080
+  node "$scene/stability.mjs" "$api" 2160
+  node "$scene/benchmark.mjs" soak "$api" 2160
+  node "$scene/crossings.mjs" "$api" 2160
+done
+```
+
+기존 비교에서 사용한 장면은 03 원본 `9c843a1b`, 04A 계측판 `83c86e1c`, 04B 1차 `13b06444`, 2차 `726f6759`다. 실행 번들 이름·해시·시드·장치·순서와 구간별 600개 간격의 시각은 각 판의 `manifest-*.json`, 장부 및 `*.json.gz`에서 확인할 수 있다. 실행 장부에는 실패와 재시도도 포함한다. [측정기](../../../../examples/rendering/meadow/persistent.mjs)는 같은 장부의 추가 측정을 제한한다.
