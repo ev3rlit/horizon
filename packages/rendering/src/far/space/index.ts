@@ -1,2 +1,6 @@
 export * from './hierarchy'
 export * from './assets'
+export * from './brick'
+export * from './tile'
+export * from './alternatives'
+export * from './pages'
