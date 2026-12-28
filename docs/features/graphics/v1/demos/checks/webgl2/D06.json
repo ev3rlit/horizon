@@ -1,0 +1,326 @@
+{
+  "code": "D06",
+  "api": "webgl2",
+  "chrome": "159.0.8154.113",
+  "height": 360,
+  "errors": [],
+  "start": {
+    "frames": 14,
+    "state": "채광창\n열림\n조명\n반사 + 확산\n프로브\n2회\nAO\n켜짐\n체적광\n꺼짐",
+    "detail": {
+      "time": "0.317",
+      "eye": [
+        1.83,
+        1.82,
+        4.54
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "lights",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "probes",
+        "lighting.occlusion",
+        "temporal.weight",
+        "temporal.thin",
+        "temporal.flicker",
+        "temporal.marks",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "0zx29j1e2aa25qpyqag8k1",
+      "size": [
+        640,
+        360
+      ],
+      "passes": 18,
+      "faces": 0
+    }
+  },
+  "device": {
+    "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "actions": [
+    {
+      "label": "1\n채광창 여닫기",
+      "frames": 36,
+      "state": "채광창\n닫힘\n조명\n반사 + 확산\n프로브\n2회\nAO\n켜짐\n체적광\n꺼짐",
+      "detail": {
+        "time": "0.717",
+        "eye": [
+          1.83,
+          1.82,
+          4.54
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "probes",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 32,
+        "retries": 0,
+        "plan": "0zx29j1e2aa25qpyqag8k1",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 18,
+        "faces": 0
+      }
+    },
+    {
+      "label": "1\n채광창 여닫기",
+      "frames": 56,
+      "state": "채광창\n열림\n조명\n반사 + 확산\n프로브\n2회\nAO\n켜짐\n체적광\n꺼짐",
+      "detail": {
+        "time": "0.983",
+        "eye": [
+          1.83,
+          1.82,
+          4.54
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "probes",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 48,
+        "retries": 0,
+        "plan": "0zx29j1e2aa25qpyqag8k1",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 18,
+        "faces": 0
+      }
+    },
+    {
+      "label": "2\n붉은 벽 이동",
+      "frames": 70,
+      "state": "채광창\n열림\n조명\n반사 + 확산\n프로브\n2회\nAO\n켜짐\n체적광\n꺼짐",
+      "detail": {
+        "time": "1.250",
+        "eye": [
+          1.83,
+          1.82,
+          4.54
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "probes",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 64,
+        "retries": 0,
+        "plan": "0zx29j1e2aa25qpyqag8k1",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 18,
+        "faces": 0
+      }
+    },
+    {
+      "label": "8\n시점 변경",
+      "frames": 83,
+      "state": "채광창\n열림\n조명\n반사 + 확산\n프로브\n2회\nAO\n켜짐\n체적광\n꺼짐",
+      "detail": {
+        "time": "1.517",
+        "eye": [
+          -2.28,
+          1.04,
+          3.2
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "probes",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 80,
+        "retries": 0,
+        "plan": "0zx29j1e2aa25qpyqag8k1",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 19,
+        "faces": 0
+      }
+    },
+    {
+      "label": "3\n직접광만",
+      "frames": 97,
+      "state": "채광창\n열림\n조명\n직접광\n프로브\n꺼짐\nAO\n꺼짐\n체적광\n꺼짐",
+      "detail": {
+        "time": "1.950",
+        "eye": [
+          -2.28,
+          1.04,
+          3.2
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 11,
+        "retries": 0,
+        "plan": "2e3ivtvxzwz27wny7msm28",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 16
+      }
+    }
+  ]
+}

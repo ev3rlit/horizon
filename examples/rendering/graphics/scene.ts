@@ -14,7 +14,7 @@ import { boxes, camera, eyeZ, route, settings, spheres, type Height, type Mode }
 /** A single depth writer for the two analytic surfaces. Ray length is converted to
  * forward distance before testing against the terrain and instanced meshes. */
 function markers() {
-  return f.opaqueHit({
+  return f.boundedHit({
     id: 'road.markers',
     passId: 'road.hit',
     description: 'Two opaque survey markers',
@@ -46,8 +46,10 @@ function markers() {
             .map(
               ({ position, radius }, i) => `
           let c${i} = vec3f(${position.map((v) => v.toFixed(3)).join(',')}) - eye;
-          let t${i} = crossing(ray,c${i},${radius});
-          if (t${i} < best) { best = t${i}; center = c${i}; }
+          if (bounded_hit(dot(ray,c${i}) - ${radius}, best)) {
+            let t${i} = crossing(ray,c${i},${radius});
+            if (t${i} < best) { best = t${i}; center = c${i}; }
+          }
           `,
             )
             .join('')}

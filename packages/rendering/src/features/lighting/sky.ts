@@ -10,6 +10,8 @@ import { imageBasedLighting } from './environment'
 
 /** Serializable options for registering skyLighting as one editable source call. */
 export const skyLightingSchema = z.strictObject({
+  weatherHz: z.number().min(0).max(120).optional(),
+  domeHz: z.number().min(0.1).max(120).optional(),
   shadowHz: z.number().min(0.1).max(120).optional(),
   shadowParts: z.number().int().min(1).max(32).optional(),
   environmentHz: z.number().positive().max(60).optional(),
@@ -17,6 +19,7 @@ export const skyLightingSchema = z.strictObject({
   resolution: z.literal(cascadedShadows.parameters.resolution.choices).optional(),
   aerialPrefixes: z.boolean().optional(),
   litBounds: z.boolean().optional(),
+  sharedNoise: z.boolean().optional(),
   cacheWeatherGradients: z.boolean().optional(),
 })
 export type SkyOptions = Readonly<z.infer<typeof skyLightingSchema>>
@@ -38,6 +41,8 @@ export function skyLighting(options: SkyOptions = {}): Document {
     )
   }
   const {
+    weatherHz = 0,
+    domeHz = 8,
     shadowHz = 8,
     shadowParts = 6,
     environmentHz = 2,
@@ -51,10 +56,10 @@ export function skyLighting(options: SkyOptions = {}): Document {
     'sky.lighting',
     skySlots(),
     atmosphere({ aerialPrefixes }),
-    cloudLayer({ cacheWeatherGradients }),
+    cloudLayer({ cacheWeatherGradients, weatherHz, sharedNoise: checked.data.sharedNoise ?? false }),
     cloudShadows({ rate: shadowHz, parts: shadowParts }),
     cloudView(),
-    cloudDome(),
+    cloudDome({ rate: domeHz }),
     imageBasedLighting({ rate: environmentHz }),
     skyComposite(),
     cascadedShadows({ count: cascades, resolution, litBounds }),

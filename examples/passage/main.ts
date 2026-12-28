@@ -5,7 +5,15 @@ import { createFoley } from './foley'
 import { walkingInput } from './input'
 import { fromRelief, type Ground } from './terrain'
 import { dashboard } from './dashboard'
-import { driving, interact, travel, startJourney, separation, type Journey } from './vehicle'
+import {
+  driving,
+  interact,
+  travel,
+  startJourney,
+  separation,
+  type Journey,
+  type DriveInput,
+} from './vehicle'
 import { production, plan, world } from './scene'
 import { duration } from './sequence'
 import track from './audio/here-for-a-moment.wav?inline'
@@ -29,7 +37,12 @@ const seek = document.querySelector('input')!
 const clock = document.querySelector('output')!
 const audio = new Audio(track)
 const params = new URLSearchParams(location.search)
-const width = Math.min(2560, Math.max(464, Math.round(Number(params.get('width')) || 1392)))
+const embedded = document.documentElement.classList.contains('embedded')
+if (embedded) for (const element of main.querySelectorAll('[title]')) element.removeAttribute('title')
+const width = Math.min(
+  embedded ? 3840 : 2560,
+  Math.max(464, Math.round(Number(params.get('width')) || 1392)),
+)
 const api = params.get('api') === 'webgl2' ? 'webgl2' : 'webgpu'
 const backend = api === 'webgpu' ? 'WebGPU' : 'WebGL 2'
 const preview = 96
@@ -37,6 +50,13 @@ const limit = (time: number) => Math.max(0, Math.min(duration, time))
 const stamp = (time: number) =>
   Math.floor(time / 60) + ':' + String(Math.floor(time % 60)).padStart(2, '0')
 let failed = false
+
+function outputSize(): [number, number] {
+  if (!embedded || !innerWidth || !innerHeight) return [width, Math.round(width / 2.32)]
+  // Keep the long edge within the gallery's resolution budget after rotations.
+  const scale = width / Math.max(innerWidth, innerHeight)
+  return [Math.max(1, Math.round(innerWidth * scale)), Math.max(1, Math.round(innerHeight * scale))]
+}
 
 function fail(error: unknown, message = backend + '에서 장면을 그리지 못했습니다.') {
   console.error(error)
@@ -53,25 +73,36 @@ function fail(error: unknown, message = backend + '에서 장면을 그리지 �
   const url = new URL(location.href)
   url.searchParams.set('api', api === 'webgpu' ? 'webgl2' : 'webgpu')
   other.href = url.href
-  other.textContent = api === 'webgpu' ? 'WebGL 2로 열기' : 'WebGPU로 열기'
+  other.querySelector('span')!.textContent = api === 'webgpu' ? 'WebGL 2로 열기' : 'WebGPU로 열기'
   other.hidden = !!audio.error
 }
 
 function nameButton(button: HTMLButtonElement, label: string) {
   button.setAttribute('aria-label', label)
-  button.title = label + ' (' + button.getAttribute('aria-keyshortcuts') + ')'
+  if (!embedded) button.title = label + ' (' + button.getAttribute('aria-keyshortcuts') + ')'
 }
 
 function player(view: RenderView, first: number, ground: Ground) {
   let last = first
   let frames = 0
   let pending = false
+  let resized = false
   let timer = 0
   let helpTimer = 0
   let walker: Journey | undefined
   let stopped = false
   let previous: number | undefined
   const input = walkingInput(main, () => (stopped ? undefined : walker), foley.unlock)
+
+  // Only the gallery subscribes. The report stays in this window, without copying GPU data.
+  const profiling = () => embedded && document.documentElement.dataset.profile === 'on'
+  let segment = 0
+  let submitted = 0
+  function resetProfile() {
+    if (!profiling()) return
+    segment++
+    window.dispatchEvent(new Event('everlight-reset'))
+  }
 
   function soundFrame() {
     foley.update({
@@ -115,6 +146,7 @@ function player(view: RenderView, first: number, ground: Ground) {
       clock.value = stamp(time) + ' / ' + stamp(duration)
     }
   }
+  const filmTime = () => (welcome.hidden ? limit(audio.currentTime) : preview)
   // Only a single camera submission may be in flight. When the last sample has
   // been presented, continue on the next animation frame with the same view.
   function requestFrame() {
@@ -122,14 +154,49 @@ function player(view: RenderView, first: number, ground: Ground) {
     pending = true
     requestAnimationFrame(async (now) => {
       try {
+        const started = profiling() && !document.hidden ? performance.now() : undefined
         const actor = walker
+        let applied: DriveInput | undefined
         if (actor && !stopped) {
-          travel(actor, input.intent(), previous === undefined ? 0 : (now - previous) * 0.001, ground)
+          const riding = driving(actor.bike)
+          applied = input.intent()
+          travel(actor, applied, previous === undefined ? 0 : (now - previous) * 0.001, ground)
           previous = now
+          if (driving(actor.bike) !== riding) resetProfile()
         }
-        const time = actor?.time ?? limit(audio.currentTime)
-        if (time !== last || (actor && previous === now && time === duration)) {
-          await film.drawAt(view, last, time, actor)
+        const time = actor?.time ?? filmTime()
+        const resize = resized
+        resized = false
+        const current = segment
+        if (resize) await view.update({ size: outputSize() })
+        if (resize || time !== last || (actor && previous === now && time === duration)) {
+          const shot = await film.drawAt(view, resize ? -1 : last, time, actor)
+          if (started !== undefined && current === segment && profiling() && !document.hidden) {
+            const cpu = performance.now() - started
+            const report = view.inspect()
+            // Device recovery may leave the last successful submission on screen.
+            if (report.execution.submitted > submitted) {
+              submitted = report.execution.submitted
+              window.dispatchEvent(
+                new CustomEvent('everlight-frame', {
+                  detail: {
+                    now,
+                    cpu,
+                    wait: 0,
+                    report,
+                    source: {
+                      ...shot,
+                      input: applied ?? null,
+                      canvas: [canvas.width, canvas.height],
+                      render: report.renderSize,
+                      output: report.outputSize,
+                      submission: report.submission,
+                    },
+                  },
+                }),
+              )
+            }
+          }
           record(time, actor)
           last = time
         }
@@ -140,7 +207,7 @@ function player(view: RenderView, first: number, ground: Ground) {
       } finally {
         pending = false
       }
-      if (walker ? !stopped : !audio.paused || limit(audio.currentTime) !== last) requestFrame()
+      if (resized || (walker ? !stopped : !audio.paused || filmTime() !== last)) requestFrame()
     })
   }
   function wake() {
@@ -156,11 +223,13 @@ function player(view: RenderView, first: number, ground: Ground) {
     helpTimer = window.setTimeout(() => hint.classList.add('faded'), 6200)
   }
   function pauseWalk(pause: boolean) {
+    resetProfile()
     stopped = pause
     input.clear()
     previous = undefined
     rideBar.hidden = rest.hidden = hint.hidden = pause
-    button('resume').textContent = walker && driving(walker.bike) ? '계속 달리기' : '계속 걷기'
+    document.querySelector('#resume-label')!.textContent =
+      walker && driving(walker.bike) ? '계속 달리기' : '계속 걷기'
     if (walker && !pause) dashboard(walker, help)
     camp.hidden = !pause
     if (!pause) {
@@ -184,6 +253,7 @@ function player(view: RenderView, first: number, ground: Ground) {
   }
   function refresh() {
     if (failed || walker) return
+    resetProfile()
     canvas.dataset.mode = 'intro'
     welcome.hidden = true
     controls.hidden = false
@@ -209,7 +279,7 @@ function player(view: RenderView, first: number, ground: Ground) {
     refresh()
   }
   function fullscreen() {
-    if (!document.fullscreenEnabled) return
+    if (embedded || !document.fullscreenEnabled) return
     const action = document.fullscreenElement ? document.exitFullscreen() : main.requestFullscreen()
     action.catch((error) => console.warn(error))
   }
@@ -251,7 +321,7 @@ function player(view: RenderView, first: number, ground: Ground) {
   audio.onseeked = requestFrame
   seek.oninput = () => jump(seek.valueAsNumber)
   button('restart').onclick = () => jump(0)
-  full.hidden = button('expand').hidden = !document.fullscreenEnabled
+  full.hidden = button('expand').hidden = embedded || !document.fullscreenEnabled
   full.onclick = button('expand').onclick = fullscreen
   document.onfullscreenchange = () => {
     const label = document.fullscreenElement ? '전체 화면 종료' : '전체 화면'
@@ -263,7 +333,10 @@ function player(view: RenderView, first: number, ground: Ground) {
   document.onvisibilitychange = () => {
     if (!document.hidden) return
     if (walker) pauseWalk(true)
-    else audio.pause()
+    else {
+      resetProfile()
+      audio.pause()
+    }
   }
   window.addEventListener('pagehide', () => foley.dispose())
   document.onpointermove = main.onpointerdown = wake
@@ -314,6 +387,17 @@ function player(view: RenderView, first: number, ground: Ground) {
     canvas.dataset.mode = 'preview'
   }
   canvas.dataset.api = api
+  if (embedded) {
+    const fit = () => {
+      const [w, h] = outputSize()
+      if (canvas.width === w && canvas.height === h) return
+      resetProfile()
+      resized = true
+      requestFrame()
+    }
+    window.addEventListener('resize', fit)
+    fit()
+  }
 }
 
 async function start() {
@@ -325,7 +409,12 @@ async function start() {
     return
   }
   const make = () => (api === 'webgpu' ? createWebGPUDevice({ canvas }) : createWebGL2Device({ canvas }))
-  const renderer = createRenderer({ device: await make(), recover: make, modules: [film.module] })
+  const renderer = createRenderer({
+    device: await make(),
+    recover: make,
+    modules: [film.module],
+    ...(embedded && { execution: { resolution: 'native', mode: 'auto', trace: 'counters' } }),
+  })
   try {
     const first = params.has('play')
       ? duration
@@ -337,7 +426,7 @@ async function start() {
       document: plan,
       world,
       camera: film.lens(preview),
-      size: [width, Math.round(width / 2.32)],
+      size: outputSize(),
     })
     view.render({ time: preview, delta: 0 })
     const ground = fromRelief(await view.capture('relief'))

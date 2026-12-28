@@ -1,0 +1,28 @@
+{
+  "schema": "cinematic.budget.1",
+  "device": { "gpu": "Apple M1 Max", "os": "macOS 26.2 arm64", "browser": "Chrome 159.0.8154.113", "node": "24.18.0", "displayHz": 60, "dpr": 1 },
+  "apis": ["webgpu", "webgl2"],
+  "scene": ["testScene", 1],
+  "take": ["take7", 7],
+  "seed": 71,
+  "fps": 24,
+  "frames": 2880,
+  "size": [1392, 600],
+  "guestSize": [696, 300],
+  "repeats": 5,
+  "paths": ["play", "pair", "seek", "capture"],
+  "warmup": [0, 120],
+  "seeks": {
+    "prefix": [0, 1079, 1080, 1081, 2591, 2592, 2593, 2879, 2592, 1080, 0, 2879],
+    "append": { "count": 88, "multiply": 73, "add": 17, "mod": 2880 }
+  },
+  "capture": { "range": [2568, 2616], "samples": 4 },
+  "limits": {
+    "play": { "coldMs": 3500, "cpuMs": 12, "gpuMs": 28, "presentMs": 51, "firstInputMs": 83, "peakMiB": 768, "readMiB": 384, "uploadMiB": 512 },
+    "pair": { "coldMs": 4500, "cpuMs": 18, "gpuMs": 36, "presentMs": 51, "firstInputMs": 83, "peakMiB": 1024, "readMiB": 512, "uploadMiB": 640 },
+    "seek": { "coldMs": 3500, "responseMs": 67, "exactMs": 250, "peakMiB": 896, "readMiB": 768, "uploadMiB": 1024 },
+    "capture": { "wallMs": 18000, "peakMiB": 1280, "readMiB": 384, "uploadMiB": 640 }
+  },
+  "valid": { "eachHalf": 0.95, "wallToleranceMs": 0.35, "resolveMs": 2000 },
+  "decision": { "quantile": 0.95, "seekRatio": 0.90, "otherRatio": 0.95, "guardRatio": 1.05, "maxSeconds": 7200, "maxAttempts": 3 }
+}

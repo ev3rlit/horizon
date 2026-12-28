@@ -5,6 +5,7 @@ import { fadeSteps } from '../../scene/cull'
 import { instanceFlag } from '../../scene/layout'
 
 export type LevelLimits = Readonly<{
+  virtual?: boolean
   pixelError: number
   hysteresis: number
   minimumPixels: number
@@ -51,7 +52,10 @@ export function levelSelection(limits: LevelLimits): Readonly<{
         lifetime: lifetime.persistent(),
       }),
       pass.compute('geometry.lod', {
-        reads: [read('scene.meshes', { as: 'meshes' })],
+        reads: [
+          read('scene.meshes', { as: 'meshes' }),
+          ...(limits.virtual ? [read('geometry.virtual.active', { as: 'virtual_pages' })] : []),
+        ],
         writes: [
           write('geometry.lod', { as: 'lods', mode: 'modify' }),
           write('geometry.lodState', { as: 'states', mode: 'modify' }),
@@ -62,12 +66,14 @@ export function levelSelection(limits: LevelLimits): Readonly<{
           uses: ['culling.levels', 'culling.bounds'],
           code: wgsl`
             /** The coarsest level that will do when every limit is scaled by k. */
-            fn wanted(i: u32, squared: f32, k: f32) -> u32 {
+            fn wanted(i: u32, distance2: f32, k: f32) -> u32 {
               let reach = k * view.pixelAngle;
               let radius = culling_instances[i].radius;
               let size = 4.0 * radius * radius;
               let edge = u.maximum_distance + radius;
-              if (k * k * squared > edge * edge) { return LEVEL_NONE; }
+              if (k * k * distance2 > edge * edge) { return LEVEL_NONE; }
+              let ortho = view.projection[3][3] == 1.0;
+              let squared = select(distance2, 1.0, ortho);
               let least = u.minimum_pixels * reach;
               if (size < least * least * squared) { return LEVEL_NONE; }
               let picture = u.impostor_pixels * reach;
@@ -78,7 +84,7 @@ export function levelSelection(limits: LevelLimits): Readonly<{
               let t = u.pixel_error * reach;
               let mesh = culling_instances[i].mesh;
               for (var level = min(meshes[mesh].levels - 1u, LEVEL_COARSEST); level > 0u; level--) {
-                let side = meshes[mesh + level].error * culling_instances[i].scale + t * radius;
+                let side = meshes[mesh + level].error * culling_instances[i].scale + select(t * radius, 0.0, ortho);
                 if (side * side <= t * t * squared) { return level; }
               }
               return 0u;
@@ -92,6 +98,19 @@ export function levelSelection(limits: LevelLimits): Readonly<{
                 lods[i].selection = LEVEL_NONE | (LEVEL_NONE << 4u);
                 states[i].identity = 0u;
                 return;
+              }
+              ${
+                limits.virtual
+                  ? wgsl`
+                // GPU selection is authoritative: never fine-tune a page independently of its group.
+                let page_state = virtual_pages[i].state;
+                if (page_state != 0u) {
+                  lods[i].selection = select(LEVEL_NONE | (LEVEL_NONE << 4u), 0u, page_state == 2u);
+                  states[i].identity = 0u;
+                  return;
+                }
+              `
+                  : ''
               }
               let c = culling_center(i);
               let squared = c.x * c.x + c.y * c.y + c.z * c.z;

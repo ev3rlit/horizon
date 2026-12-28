@@ -2,25 +2,14 @@
  * learns who draws it; several views and several renderers may read the same one.
  * Positions are 64-bit metres and are made relative to a camera cell on upload. */
 
-export type Vec3 = readonly [number, number, number]
-export type Quaternion = readonly [number, number, number, number]
+import type { Vec3, Quaternion, Mesh as BaseMesh } from '../engine'
+export type { Vec3, Quaternion } from '../engine'
 
-export type Mesh = Readonly<{
-  id: string
-  positions: Float32Array
-  normals: Float32Array
-  /** xyz and handedness. Derived from the UVs when absent. */
-  tangents?: Float32Array
-  /** The first row of a texture is at v = 0, as in glTF. */
-  uvs?: Float32Array
-  /** Linear rgba. */
-  colors?: Float32Array
-  indices: Uint32Array
-  /** Coarser index lists over the same vertices, with their error in metres. */
-  levels?: readonly Readonly<{ indices: Uint32Array; error: number }>[]
-  /** Lets far instances show a picture of the mesh instead, if a feature makes one. */
-  impostor?: boolean
-}>
+export type Mesh = BaseMesh &
+  Readonly<{
+    /** Upload this mesh in the same submission as its first draw, for atomic replacements. */
+    upload?: 'immediate'
+  }>
 
 export type TextureData = Readonly<{
   id: string
@@ -128,6 +117,8 @@ export type ReflectionProbe = Readonly<{
 }>
 
 export type RenderWorld = Readonly<{
+  /** Resident candidates for a GPU-selected cut. Prepared by createVirtualGeometry. */
+  virtualGeometry?: import('../virtual/gpu').VirtualFrame
   /** Optional per-instance samples, prepared by deformWorld. The host commits them per view. */
   deformations?: import('./deformation').Deformations
   id: string
@@ -144,11 +135,9 @@ export type RenderWorld = Readonly<{
   environment: Readonly<Record<string, number | readonly number[]>>
 }>
 
-export type Camera = Readonly<{
+type CameraBody = Readonly<{
   position: Vec3
   rotation: Quaternion
-  /** Vertical field of view, rad. */
-  fov: number
   near: number
   /** Aperture in f-stops, shutter in s and ISO; they define a manual exposure. */
   aperture?: number
@@ -156,3 +145,10 @@ export type Camera = Readonly<{
   iso?: number
   focus?: number
 }>
+
+/** Backwards-compatible perspective input. Vertical field of view is in radians. */
+export type Camera = CameraBody & Readonly<{ projection?: 'perspective'; fov: number }>
+/** Constant vertical span in metres, finite reversed depth. */
+export type OrthographicCamera = CameraBody &
+  Readonly<{ projection: 'orthographic'; height: number; far: number; fov?: never }>
+export type ViewCamera = Camera | OrthographicCamera

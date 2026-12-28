@@ -42,6 +42,25 @@ export class Timer {
   private readonly idle: WebGLQuery[] = []
   private open: Sample | null = null
   private running = false
+  private grouped = false
+  private nextGroup = -1
+  group<T>(draw: () => T) {
+    if (this.grouped || this.open) throw Error('Elapsed queries cannot nest')
+    const query = this.nextGroup--
+    this.begin(query)
+    if (this.open) Object.assign(this.open, { whole: true })
+    this.grouped = true
+    try {
+      const value = draw()
+      this.grouped = false
+      this.end()
+      return { value, query }
+    } catch (error) {
+      this.grouped = false
+      this.cancel()
+      throw error
+    }
+  }
   private latest: FrameTiming | null = null
   /** Length of the last frame that was measured as a whole, ns. */
   private whole = 0
@@ -62,6 +81,7 @@ export class Timer {
 
   /** Starts the measurement of one frame, which may reach the GPU in several parts. */
   begin(frame: number) {
+    if (this.grouped) return
     this.collect()
     this.cancel()
     if (this.query && this.pending.length >= inFlight) {
@@ -104,6 +124,7 @@ export class Timer {
 
   /** Forgets a frame that was never submitted. */
   cancel() {
+    if (this.grouped) return
     this.skipped = undefined
     this.stop()
     if (this.open) this.idle.push(...this.open.queries)
@@ -111,6 +132,7 @@ export class Timer {
   }
 
   end() {
+    if (this.grouped) return
     if (this.skipped !== undefined) {
       if (this.skipped.started) this.notify.missing(this.skipped.frame, 'saturated')
       this.skipped = undefined
@@ -172,6 +194,7 @@ export class Timer {
       const known = labels.length === 1
       const result = known ? timing : { ...unmeasuredFrame(frame, labels), gpu: timing.gpu }
       this.notify.measured(result, elapsed)
+      if (frame < 0) return
       if (!this.onTiming || !this.latest || this.latest.frame <= frame) this.publish(result)
       return
     }

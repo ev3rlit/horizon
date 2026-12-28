@@ -161,6 +161,8 @@ export interface Device {
   /** Starts a frame. An earlier frame that was not submitted is dropped. Throws GPU errors
    * that were reported since the last frame. */
   begin(frame: number): Encoder
+  /** Single elapsed query over synchronous submissions on backends without a queue clock. */
+  measureGroup?<T>(draw: () => T): { value: T; query: number }
   /** The newest finished measurement, or null. */
   timing(): FrameTiming | null
   /** Resolves when all submitted work is done. */

@@ -1,0 +1,387 @@
+[
+  {
+    "api": "webgpu",
+    "artifacts": "editor-HEmX5Q",
+    "started": "2026-12-27T14:36:33.286Z",
+    "project": "motion-deformation",
+    "preflightBrowser": "159.0.8154.113",
+    "adapter": {
+      "vendor": "apple",
+      "name": "metal-3 0x0000 Apple M1 Max",
+      "fallback": false
+    },
+    "renderer": [
+      "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))"
+    ],
+    "warnings": 0,
+    "errors": [],
+    "preflight": [
+      {
+        "name": "base",
+        "count": 1,
+        "missing": 0,
+        "missingReasons": []
+      },
+      {
+        "name": "base",
+        "count": 7,
+        "missing": 0,
+        "missingReasons": []
+      },
+      {
+        "name": "half",
+        "count": 31,
+        "missing": 0,
+        "missingReasons": []
+      },
+      {
+        "name": "base",
+        "count": 31,
+        "missing": 0,
+        "missingReasons": []
+      },
+      {
+        "name": "base720",
+        "count": 1,
+        "missing": 0,
+        "missingReasons": []
+      }
+    ],
+    "afterPreflight": {
+      "bindGroups": 5,
+      "layouts": 39,
+      "samplers": 4,
+      "textures": 0,
+      "buffers": 0,
+      "submissions": 273,
+      "idleReadbacks": 7,
+      "rejectedTimings": 0
+    },
+    "route": [
+      "drop",
+      "bench",
+      "step",
+      "reach",
+      "twist",
+      "bench",
+      "body",
+      "bench",
+      "press",
+      "wind",
+      "drop",
+      "bench",
+      "drop",
+      "wind",
+      "press",
+      "bench",
+      "body",
+      "bench",
+      "twist",
+      "reach",
+      "step",
+      "bench"
+    ],
+    "actions": [
+      "플레이 시작",
+      "실행 재시작",
+      "운반대 밀기",
+      "한 번 밀기",
+      "골격",
+      "접촉",
+      "일시 정지",
+      "한 틱 전진",
+      "골격",
+      "접촉",
+      "계속 실행",
+      "다시 시도",
+      "기본값",
+      "같은 힘으로 누르기",
+      "동시에 놓기",
+      "돌풍 0.5초",
+      "이 몸 기억",
+      "기억한 몸 가져오기",
+      "프로젝트에 남기기",
+      "새 배치로 복제",
+      "공을 조립대로",
+      "낙하대로 회수",
+      "입력 재생",
+      "실행 정지",
+      "편집 적용"
+    ],
+    "stopped": {
+      "playing": false,
+      "time": 0,
+      "inputs": 0,
+      "subscriptions": 0,
+      "releases": 3,
+      "recent": []
+    },
+    "facts": {
+      "retreat": [
+        "왼쪽 앞발후퇴",
+        "지지 중L0 · R0 · L1 · R1"
+      ],
+      "reach": [
+        "목표 거리68.0 cm",
+        "접촉 방향미성립",
+        "잡기0"
+      ],
+      "grip": [
+        "목표 거리68.0 cm",
+        "접촉 방향서로 마주 봄",
+        "잡기1"
+      ],
+      "sample": [
+        "LBS · 반경0.707",
+        "DQS · 반경1.000",
+        "혼합 · 반경0.854",
+        "원본점643"
+      ],
+      "drop": [
+        "첫 접촉 · 기준 / 시험0.639 s / 0.639 s",
+        "처짐 · 기준 / 시험22.1 cm / 22.1 cm"
+      ],
+      "reuse": [
+        "천 부착등",
+        "왼쪽 앞발지지",
+        "지지 중L0 · R0 · L1 · R1 · L2 · R2 · L3 · R3"
+      ],
+      "handoff": [
+        "목표 거리47.2 cm",
+        "접촉 방향미성립",
+        "잡기0",
+        "공05A에서 가져옴"
+      ]
+    },
+    "measurements": {
+      "frames": 4772,
+      "simulation": 2916,
+      "stops": 1,
+      "query": "timestamp-query",
+      "measuredGpu": 279,
+      "frameP95ms": 17.599999999998545,
+      "cpuTickP95ms": 4.0999999940395355,
+      "submitP95ms": 3.8999999910593033,
+      "submittedBufferBytes": 604972912,
+      "gpuP95ms": 3.538944,
+      "missing": {
+        "duplicate": 39
+      }
+    },
+    "sha256": {
+      "report": "84f5621355d821de905928ad489cdfe6750d99115dec51092be7f5337ba11d2d",
+      "trace": "7d2cc4334fb225d613e264aeb484fb36cdf45ecf1f6fe3cb3cd28bf29ef001f5",
+      "gates": "5318596ecb78580f1fa506dc9286bd6fda91e24babdef76ee4194092de868cb8",
+      "images": {
+        "edit": "603fea004e61014e43344ed4d2d3fa2e5eb635d66953f7adb1994623c85df27e",
+        "bench": "372d83434f33991435e65d116994b2e3dc6fa9bf31cdcbb27b97f368554f357a",
+        "step": "5ff2b397eeed1e32241d19fa5f6d4a29e9723a8347751947f3244d64b4706dba",
+        "paused": "463cc2078f9c7a8a414cc5e46c1349e62e927339d5c1dd86efa596f6c7141057",
+        "retreat": "fd9a41e78bc252fab8d67fc364db9e2317ea0ed49c6465ccd3d89e20f9f61db5",
+        "reach": "c88cca5e1df8a0485f0d866025797d823e6bdaea6a350e6daeeb5c1cd1e08b69",
+        "grip": "c6ae79ded5a4ca9e044d258b621bdabde34d988f41304b55f3b8f800cf16201f",
+        "twist": "1eebb4c04584c916527dccac22c2a7f18306055c5c611650957d2ed7a842c861",
+        "sample": "3df714aab0f85787804e2c962f54ead7bc15e5aec5a66a24a8238709aab96e88",
+        "press": "307d21149e390706be836832b10974635b574b22a52801c71c64d34b05091332",
+        "drop": "1edb5a5e1f270b4e1a0f91a2ed141b3ca451051e5950d0b3051756e59fb69331",
+        "wind": "8b29c0577f48b7b9d75163506cab527a3ea5871f83f80ddaaf2d5c95f6b14861",
+        "body": "1b3f64684c796282c40d74f430efe72fe965d8435cba6fbcc0930440b323634b",
+        "reuse": "b1f3b21fe53540704d0597d85ad386878aeac6925dafae892633fdc4f38bb4d0",
+        "handoff": "e3c4d116543bd6284d86cfc3d3f32c5598d526cfb05bdca89e098985419d76fd",
+        "copy": "e57208e7088e4295e2451c2e679ae81ceaaa9a018afb4a1ebd69779ea37710b5",
+        "saved": "ea10f3f34f8c388a0c07258657fb36ca29b8fc6ab9de27231a1138a3e88a43ef"
+      }
+    }
+  },
+  {
+    "api": "webgl2",
+    "artifacts": "editor-XQPNN9",
+    "started": "2026-12-27T14:38:07.859Z",
+    "project": "motion-deformation",
+    "preflightBrowser": "159.0.8154.113",
+    "adapter": {
+      "vendor": "Google Inc. (Apple)",
+      "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "fallback": false
+    },
+    "renderer": [
+      "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))"
+    ],
+    "warnings": 0,
+    "errors": [],
+    "preflight": [
+      {
+        "name": "base",
+        "count": 1,
+        "missing": 1,
+        "missingReasons": null
+      },
+      {
+        "name": "base",
+        "count": 7,
+        "missing": 7,
+        "missingReasons": null
+      },
+      {
+        "name": "half",
+        "count": 31,
+        "missing": 30,
+        "missingReasons": null
+      },
+      {
+        "name": "base",
+        "count": 31,
+        "missing": 31,
+        "missingReasons": null
+      },
+      {
+        "name": "base720",
+        "count": 1,
+        "missing": 1,
+        "missingReasons": null
+      }
+    ],
+    "afterPreflight": {
+      "textures": 0,
+      "framebuffers": 0,
+      "buffers": 0,
+      "programs": 0,
+      "vertexArrays": 0
+    },
+    "route": [
+      "drop",
+      "bench",
+      "step",
+      "reach",
+      "twist",
+      "bench",
+      "body",
+      "bench",
+      "press",
+      "wind",
+      "drop",
+      "bench",
+      "drop",
+      "wind",
+      "press",
+      "bench",
+      "body",
+      "bench",
+      "twist",
+      "reach",
+      "step",
+      "bench"
+    ],
+    "actions": [
+      "플레이 시작",
+      "실행 재시작",
+      "운반대 밀기",
+      "한 번 밀기",
+      "골격",
+      "접촉",
+      "일시 정지",
+      "한 틱 전진",
+      "골격",
+      "접촉",
+      "계속 실행",
+      "다시 시도",
+      "기본값",
+      "같은 힘으로 누르기",
+      "동시에 놓기",
+      "돌풍 0.5초",
+      "이 몸 기억",
+      "기억한 몸 가져오기",
+      "프로젝트에 남기기",
+      "새 배치로 복제",
+      "공을 조립대로",
+      "낙하대로 회수",
+      "입력 재생",
+      "실행 정지",
+      "편집 적용"
+    ],
+    "stopped": {
+      "playing": false,
+      "time": 0,
+      "inputs": 0,
+      "subscriptions": 0,
+      "releases": 3,
+      "recent": []
+    },
+    "facts": {
+      "retreat": [
+        "왼쪽 앞발후퇴",
+        "지지 중L0 · R0 · L1 · R1"
+      ],
+      "reach": [
+        "목표 거리68.0 cm",
+        "접촉 방향미성립",
+        "잡기0"
+      ],
+      "grip": [
+        "목표 거리68.0 cm",
+        "접촉 방향서로 마주 봄",
+        "잡기1"
+      ],
+      "sample": [
+        "LBS · 반경0.707",
+        "DQS · 반경1.000",
+        "혼합 · 반경0.854",
+        "원본점643"
+      ],
+      "drop": [
+        "첫 접촉 · 기준 / 시험0.639 s / 0.639 s",
+        "처짐 · 기준 / 시험22.1 cm / 22.1 cm"
+      ],
+      "reuse": [
+        "천 부착등",
+        "왼쪽 앞발지지",
+        "지지 중L0 · R0 · L1 · R1 · L2 · R2 · L3 · R3"
+      ],
+      "handoff": [
+        "목표 거리47.2 cm",
+        "접촉 방향미성립",
+        "잡기0",
+        "공05A에서 가져옴"
+      ]
+    },
+    "measurements": {
+      "frames": 4670,
+      "simulation": 2873,
+      "stops": 1,
+      "query": "EXT_disjoint_timer_query_webgl2",
+      "measuredGpu": 310,
+      "frameP95ms": 17.599999999998545,
+      "cpuTickP95ms": 4.0999999940395355,
+      "submitP95ms": 3.9000000059604645,
+      "submittedBufferBytes": 596942852,
+      "gpuP95ms": 2.388624,
+      "missing": {
+        "closed": 1
+      }
+    },
+    "sha256": {
+      "report": "221d61031a31403f70a5b89b9050bd804a49f417a9f81d267ddccf1ba2934e8b",
+      "trace": "2fb21a6b2dc010c44f4799b924833bd660b21bda8c5fe6f3d55ee860f3b29253",
+      "gates": "0626d3c6e72d61714ef821953c7a5cc89c048ea4121d28d5a2dadebbeb8ba9ac",
+      "images": {
+        "edit": "78b218b2b3b1d2b5f34045505612007838a907e6972f54e2231e4388b899aa93",
+        "bench": "27f1d2cc2f0d58a5f1b20d3b965670e0294b4bb843f5c49b66a1d6e88de51c08",
+        "step": "e69e8997865b32fbc308f77c357fd20bc75a88581870a5e7142284f7e9d72a1a",
+        "paused": "2d56feecabe2c581051d2c13c079906f804271aec60379cfd45ba7530309034e",
+        "retreat": "596ad42dce1d3d0264adac44f876c875e9cf2863f404937edb869a16a350d435",
+        "reach": "97efd10f7db58dfe6c346cbea17ec5d214b6f942df21f2f8eddeef4740545890",
+        "grip": "d0b7d7d8558ffe2058cafc9b126a4a4d35d66345a03b89399576f5bcc9088409",
+        "twist": "0ea95835c36a05de860a7dc83abe15a0944f5f7583718c85d2c225c3626a7ab0",
+        "sample": "05e9c155982dd8d35b854207afe9c70e8035cf841307975474cdd81e2bbaa164",
+        "press": "ded23b719d9c62a0ccad38b444eb6cf3bb2bfac555bacc3c09376deb7741b340",
+        "drop": "80701fcc4ee7cabdc3a5d5addec763fa40b79faadc6966c358e79222bb4fa50b",
+        "wind": "9f5c95d001ba49e992ba68999fd920720d997423fab9ae8606b5415da6c7810c",
+        "body": "101ddb4bf0b24c68c529a89785c1cec459f961b6f5449a049aa3d74526fbbd33",
+        "reuse": "a350c6645d3488a8a0a2ec1ecbcd95a9600c6e9b96bd3b281b8dffccc262f1df",
+        "handoff": "a75bd07c7e5db12583a56a6a410612a3ac9518227cae2dcd57689b319a4322f5",
+        "copy": "47e7d6f70037f184d9bb7c76c6aa05fcd1a4a458ecdbbc27301ad3b45b6aac51",
+        "saved": "647dc0dcf43d1529bc149833e48173354669d4c4dfd68d0321f9b03b0a51f8bd"
+      }
+    }
+  }
+]

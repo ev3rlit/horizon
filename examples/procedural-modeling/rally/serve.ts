@@ -74,6 +74,14 @@ if (entry === '--check') {
     ['/index.html', ['text/html', html]],
     ['/viewer.css', ['text/css', css]],
     ['/viewer.js', ['text/javascript', script]],
+    [
+      '/lighting/studio.rgba16f.gz',
+      ['application/octet-stream', readFileSync(join(directory, 'lighting/studio.rgba16f.gz'))],
+    ],
+    [
+      '/lighting/outdoor.rgba16f.gz',
+      ['application/octet-stream', readFileSync(join(directory, 'lighting/outdoor.rgba16f.gz'))],
+    ],
   ])
   createServer((req, res) => {
     if (req.headers.host !== host || req.method !== 'GET') {

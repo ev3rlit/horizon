@@ -35,6 +35,7 @@ export function dashboard(s: Journey, showHelp: () => void) {
   const near = range <= drive.reach
   const message = b.until > s.time ? b.message : ''
   const phase = message || b.mode
+  if (action.dataset.mode !== b.mode) action.dataset.mode = b.mode
   if (ui.dataset.phase !== phase) {
     ui.dataset.phase = phase
     const tips = riding ? guide.ride : guide.foot

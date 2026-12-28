@@ -1,0 +1,309 @@
+{
+  "packageHash": "sha256:e5642e510cf52686b11583b0552d99850ee4e3174274ab441c0ecbf45fc61e0e",
+  "where": {
+    "source": [
+      "functions",
+      "stations",
+      "result",
+      "fields",
+      "rear",
+      "args",
+      1,
+      "unit"
+    ],
+    "start": {
+      "offset": 378,
+      "line": 14,
+      "column": 77
+    },
+    "end": {
+      "offset": 380,
+      "line": 14,
+      "column": 79
+    },
+    "file": "layout.yaml"
+  },
+  "caller": {
+    "source": [
+      "let",
+      "bed",
+      "call"
+    ],
+    "start": {
+      "offset": 515,
+      "line": 18,
+      "column": 11
+    },
+    "end": {
+      "offset": 530,
+      "line": 18,
+      "column": 26
+    },
+    "file": "project.yaml"
+  },
+  "stations": {
+    "kind": "operation",
+    "version": 1,
+    "value": {
+      "let": "value",
+      "value": {
+        "op": "add",
+        "args": [
+          1040,
+          {
+            "read": "input.bedLength"
+          }
+        ]
+      },
+      "in": {
+        "fields": {
+          "rear": {
+            "op": "add",
+            "args": [
+              {
+                "read": "value"
+              },
+              {
+                "op": "mul",
+                "args": [
+                  -1,
+                  870
+                ]
+              }
+            ]
+          },
+          "tail": {
+            "op": "add",
+            "args": [
+              {
+                "read": "value"
+              },
+              98
+            ]
+          }
+        }
+      }
+    },
+    "views": {}
+  },
+  "sites": {
+    "kind": "operation",
+    "version": 1,
+    "value": {
+      "select": "map",
+      "from": {
+        "read": "input.locations"
+      },
+      "as": "row",
+      "by": {
+        "fields": {
+          "site": {
+            "op": "array",
+            "args": [
+              {
+                "op": "lookup",
+                "args": [
+                  {
+                    "read": "row"
+                  },
+                  "key"
+                ]
+              }
+            ]
+          },
+          "position": {
+            "op": "model_vector_vec3",
+            "args": [
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "op": "lookup",
+                    "args": [
+                      {
+                        "read": "row"
+                      },
+                      "x"
+                    ]
+                  },
+                  1000
+                ]
+              },
+              0.405,
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "op": "lookup",
+                    "args": [
+                      {
+                        "read": "row"
+                      },
+                      "z"
+                    ]
+                  },
+                  1000
+                ]
+              }
+            ]
+          },
+          "scale": {
+            "op": "model_vector_vec3",
+            "args": [
+              {
+                "op": "lookup",
+                "args": [
+                  {
+                    "read": "row"
+                  },
+                  "sign"
+                ]
+              },
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "views": {}
+  },
+  "samples": [
+    {
+      "bedLength": 1580,
+      "rear": 1750,
+      "tail": 2718,
+      "matrices": [
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0.8,
+          0.405,
+          -1.65
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          -0.8,
+          0.405,
+          -1.65
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0.8,
+          0.405,
+          1.75
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          -0.8,
+          0.405,
+          1.75
+        ]
+      ],
+      "duplicate": "model.duplicateKey"
+    },
+    {
+      "bedLength": 2080,
+      "rear": 2250,
+      "tail": 3218,
+      "matrices": [
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0.8,
+          0.405,
+          -1.65
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          -0.8,
+          0.405,
+          -1.65
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0.8,
+          0.405,
+          2.25
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          -0.8,
+          0.405,
+          2.25
+        ]
+      ],
+      "duplicate": "model.duplicateKey"
+    }
+  ],
+  "reversed": [
+    10,
+    6,
+    4,
+    2.8,
+    2.54,
+    2.4
+  ]
+}

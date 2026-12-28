@@ -1,0 +1,123 @@
+{
+  "code": "D19",
+  "api": "webgl2",
+  "chrome": "159.0.8154.113",
+  "height": 360,
+  "errors": [],
+  "start": {
+    "frames": 15,
+    "state": "목표\nA 이끼 · 28 m\n속도\n0 km/h\n수심\n0 cm\n입수\n0회\n남은시간\n120초",
+    "detail": {
+      "time": "0.383",
+      "eye": [
+        2.95,
+        19.25721305847168,
+        8.46
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "cloud.map",
+        "cloud.shadow",
+        "cloud.trace",
+        "cloud.through",
+        "cloud.dome",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow",
+        "volume.light",
+        "volume.through",
+        "lighting.occlusion",
+        "temporal.weight",
+        "temporal.thin",
+        "temporal.flicker",
+        "temporal.marks",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "0jkd1ufzcoo2cnfk6722su",
+      "size": [
+        640,
+        360
+      ],
+      "passes": 32
+    }
+  },
+  "device": {
+    "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "actions": [
+    {
+      "label": "1\n자동 주행",
+      "frames": 40,
+      "state": "목표\nA 이끼 · 28 m\n속도\n6 km/h\n수심\n0 cm\n입수\n0회\n남은시간\n120초",
+      "detail": {
+        "time": "1.067",
+        "eye": [
+          2.95,
+          19.256220548417833,
+          8.454444444444444
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "cloud.map",
+          "cloud.shadow",
+          "cloud.trace",
+          "cloud.through",
+          "cloud.dome",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow",
+          "volume.light",
+          "volume.through",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 33,
+        "retries": 0,
+        "plan": "0jkd1ufzcoo2cnfk6722su",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 30
+      }
+    }
+  ]
+}

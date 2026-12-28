@@ -18,7 +18,7 @@ import {
   validateProperties,
 } from '../panels/definition'
 import { CanvasLibrary, recipeSchema, originSchema } from '../panels/recipes'
-import { pageFor, scopeOf, tabInfo, validateTabs, inSheet } from './canvases'
+import { freshScope, pageFor, scopeOf, tabInfo, validateTabs, inSheet } from './canvases'
 import { minScale } from './spatial'
 import { reject } from './edit'
 
@@ -200,19 +200,28 @@ export function retainNotes(
     links: source.links.filter((l) => ids.has(l.from) && ids.has(l.to)),
   }
 }
+// v3 preserves either an empty canvas (workspace v2), bound declarations, or both.
+function needsV3(workspace: Workspace, notes: Notes) {
+  return workspace.version === 2 || !!notes.boundPanels?.length
+}
 export function openPackage(input: unknown): Desk {
   checkTree(input)
   if (input && typeof input === 'object' && 'kind' in input) {
     const { workspace, notes, version } = manifest.parse(input)
-    if ((version === 3) !== !!notes.boundPanels)
-      reject('package.version', ['version'], '패널 선언과 배치 버전이 다릅니다.')
-    if (version === 1) v1Notes.parse(notes)
     const validated = defineWorkspace(workspace)
+    if (validated.version === 2 && version < 3)
+      reject('package.loss', ['version'], '빈 캔버스를 저장하려면 편집기 배치 v3가 필요합니다.')
+    if ((version === 3) !== needsV3(validated, notes))
+      reject('package.version', ['version'], '배치 내용과 파일 버전이 다릅니다.')
+    if (version === 1) v1Notes.parse(notes)
     const result = { workspace: validated, notes: validateNotes(validated, notes) }
     if (version === 1) saveV1(result)
     return result
   }
-  return { workspace: defineWorkspace(input), notes: emptyNotes() }
+  const workspace = defineWorkspace(input)
+  const notes = emptyNotes()
+  if (workspace.version === 2) validateTabs({ workspace, notes })
+  return { workspace, notes }
 }
 export function withTool(source: Notes, tool: Presentation): Notes {
   if ((tool.kind === 'viewport' || tool.kind === 'inspector') && !tool.properties) return source
@@ -234,7 +243,7 @@ export function additions(notes: Notes) {
   return fields
 }
 export function savePackage({ workspace, notes }: Desk) {
-  if (notes.boundPanels?.length)
+  if (needsV3(workspace, notes))
     return { kind: 'everlight.editor' as const, version: 3 as const, workspace, notes }
   if (additions(notes).length)
     return { kind: 'everlight.editor' as const, version: 2 as const, workspace, notes }
@@ -255,6 +264,7 @@ export function saveWorkspaceV1(desk: Desk) {
   return output
 }
 export function saveV1({ workspace, notes }: Desk) {
+  if (workspace.version === 2) reject('package.loss', ['layout'], '빈 캔버스는 v1에 저장할 수 없습니다.')
   const extra = additions(notes)
   if (extra.length)
     reject('package.loss', ['notes'], 'v1에 저장할 수 없는 정보가 있습니다. ' + extra.join(', '))
@@ -274,6 +284,7 @@ export function addInSheet(
   id: string,
   position?: Pair,
   version?: number,
+  path: readonly number[] = [],
 ) {
   const registry = registryFor(desk.notes)
   const def = registry.get(kind, version)
@@ -282,6 +293,17 @@ export function addInSheet(
       .filter((t) => registry.get(t.kind, t.version).adapter?.id === 'play')
       .map((t) => t.id),
   )
-  const scoped = inSheet(desk, canvas, (ws) => createTool(ws, def, position, id, independent).workspace)
+  // Newly added viewports follow their own sheet's primary camera. A
+  // first camera cannot adopt the selection of another sheet's camera.
+  const firstScope =
+    def.base === 'viewport' &&
+    desk.workspace.objects.some((t) => t.kind === 'viewport' && t.selectionScope === 'scene')
+      ? freshScope(desk.workspace.objects)
+      : undefined
+  const scoped = inSheet(
+    desk,
+    canvas,
+    (ws) => createTool(ws, def, position, id, { path, firstScope, independent }).workspace,
+  )
   return { ...scoped, notes: withTool(scoped.notes, { id, kind, version: def.version }) }
 }

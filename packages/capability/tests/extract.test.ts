@@ -90,6 +90,39 @@ test('Signatures keep what the author wrote', () => {
   assert.ok(index.modules[0].values.includes('Bed.water'))
 })
 
+test('Instantiated fixed tuple rests publish every labelled parameter and ordinary rests keep their array', () => {
+  using space = workspace({
+    'src/index.ts': `
+      type Argument<T> = T | { read: T }
+      type Args<A extends unknown[]> = { [K in keyof A]: Argument<A[K]> }
+      type Builder<A extends unknown[], R> = (...args: Args<A>) => R
+      declare function define<A extends unknown[], R>(run: (...args: A) => R): Builder<A, R>
+      export const vec = define((x: number, y: number, z: number) => [x, y, z])
+      export const empty = define(() => 0)
+      type Named<A extends unknown[]> = (tag: string, ...values: A) => string
+      export declare const mixed: Named<[size: number, title?: string]>
+      export declare const variadic: Named<[first: string, ...more: number[]]>
+      export declare const repeated: Named<number[]>
+      export function explicit(...parts: [kind: string, count: number]) {}
+    `,
+  })
+  const index = compileIndex(space.root)
+  assert.deepEqual(texts(index), {
+    'garden#empty': ['empty(): number'],
+    'garden#explicit': ['explicit(...parts: [kind: string, count: number]): void'],
+    'garden#mixed': ['mixed(tag: string, size: number, title?: string): string'],
+    'garden#repeated': ['repeated(tag: string, ...values: number[]): string'],
+    'garden#variadic': ['variadic(tag: string, ...values: [first: string, ...more: number[]]): string'],
+    'garden#vec': ['vec(x: Argument<number>, y: Argument<number>, z: Argument<number>): number[]'],
+  })
+  const mixed = index.functions.find(({ name }) => name === 'mixed')!
+  assert.deepEqual(mixed.signatures[0].parameters.at(-1), {
+    name: 'title',
+    type: 'string',
+    optional: true,
+  })
+})
+
 test('A type written across lines keeps its members apart', () => {
   using space = workspace({
     'src/index.ts': `export type Plot = {

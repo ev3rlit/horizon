@@ -4,6 +4,7 @@ import { sameData } from '../../../engine/src/declarations'
 export {
   changeWorkspace,
   defineWorkspace,
+  layoutVersion,
   workspaceEditSchema,
   workspaceSchema,
   type Workspace,
@@ -19,6 +20,10 @@ export type Pair = [number, number]
 export type Mode = 'canvas' | 'tabs' | 'split'
 export type Side = Extract<WorkspaceChange, { kind: 'dock' }>['side']
 
+export function nextPosition(board: Canvas): Pair {
+  if (!board.children.length) return [0, 0]
+  return [Math.max(...board.children.map((t) => t.position[0] + t.size[0])) + 24, 0]
+}
 export function refs(node: Layout): string[] {
   if ('ref' in node) return [node.ref]
   return node.kind === 'canvas'
@@ -45,6 +50,7 @@ export function mapAt(root: Layout, path: readonly number[], apply: (part: Layou
 }
 export function arrange(ws: Workspace, mode: Mode, restore?: Canvas): WorkspaceChange {
   const focus = ws.objects.find((t) => t.kind === 'viewport') ?? ws.objects[0]
+  if (!focus) return { kind: 'layout', layout: { kind: 'canvas', children: [] } }
   const left = { ref: focus.id }
   const other = ws.objects.filter((t) => t !== focus).map((t) => ({ ref: t.id }))
   const tabs = (children: Layout[]): Layout => ({ kind: 'tabs', active: 0, children })

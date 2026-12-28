@@ -1,0 +1,8 @@
+webgl2 []
+webgl2 [
+  { frame: 1080, max: 0, p95: 0 },
+  { frame: 1081, max: 0, p95: 0 },
+  { frame: 1082, max: 0, p95: 0 }
+]
+webgl2 return 0.001292393716736325 0.006421823622607501
+webgl2 2881 16 [ 'scene', undefined, 'player' ]

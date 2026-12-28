@@ -1,3 +1,4 @@
+import { evaluationSchema, surfaceGraphSchema } from './execution-record'
 import { z } from 'zod'
 import { violation } from './parameters'
 import { fieldRecordSchema, type FieldRecord } from './field-record'
@@ -132,7 +133,15 @@ export const textureSchema = z
     shape: z.enum(['2d', '2d-array', '3d', 'cube']).optional(),
     mips: z.union([count, z.literal('full')]).optional(),
     lifetime: lifetimeSchema,
+    budget: z.enum(['cache', 'work']).optional(),
     stages: z.array(name).min(1).readonly().optional(),
+    depthChain: z
+      .strictObject({
+        stages: z.array(name).min(1).readonly(),
+        initial: z.number().min(0).max(1),
+      })
+      .readonly()
+      .optional(),
     meaning: z.string().optional(),
     channels: channels.optional(),
   })
@@ -149,6 +158,7 @@ export const bufferSchema = z
       .readonly(),
     count: z.union([count, inputSchema]),
     lifetime: lifetimeSchema,
+    budget: z.enum(['cache', 'work']).optional(),
     usage: list(z.enum(['vertex', 'index', 'indirect', 'storage'])).optional(),
     meaning: z.string().optional(),
     channels: channels.optional(),
@@ -255,6 +265,7 @@ export const cycleSchema = z
   .readonly()
 
 const passBase = {
+  evaluation: evaluationSchema.optional(),
   kind: z.literal('pass'),
   id,
   description: z.string().optional(),
@@ -384,6 +395,7 @@ export const leverSchema = z
 export const implementationSchema = z
   .strictObject({
     id,
+    route: z.enum(['tiles', 'direct', 'cache', 'hardware']).optional(),
     needs: list(capabilitySchema).optional(),
     resources: list(resourceSchema).optional(),
     passes: list(passSchema).optional(),
@@ -413,6 +425,7 @@ export const featureSchema = z
 export const materialSchema = z
   .strictObject({
     kind: z.literal('material'),
+    graph: surfaceGraphSchema.optional(),
     id,
     description: z.string().optional(),
     sets: z.array(id).min(1).readonly(),

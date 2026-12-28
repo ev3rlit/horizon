@@ -1,0 +1,35 @@
+# Four measuring blocks. The front axle remains fixed when bedLength changes.
+kind: modeling.project
+version: 1
+id: axles
+seed: 42
+library: workshop@4
+imports: { layout: ./layout.yaml }
+lock:
+  vocabulary: modeling.standard@1
+  definitions: everlight.modeling/4
+  modules:
+    layout.yaml: sha256:87e6889387dbe97297a6e28e9793bcdc5983091e27dd52c37b0615329a58ba3f
+inputs:
+  bedLength: { type: length.mm, label: 적재함 길이, min: 1450, default: 1580, max: 2130, step: 10 }
+values: { bedLength: 1580 }
+let:
+  bed:
+    call: layout.stations
+    with:
+      start: { value: 1040, unit: mm }
+      bedLength: { input: bedLength }
+groups:
+  - id: gauge
+    title: 차축 기준점
+    prototype:
+      solid:
+        compose:
+          - use: shape.box@1
+            options: { id: blank, width: 0.1, height: 0.1, depth: 0.1 }
+        output: blank
+    sites:
+      - { site: [FrontR], position: [800, 405, -1650], unit: mm }
+      - { site: [FrontL], position: [-800, 405, -1650], unit: mm, scale: [-1, 1, 1] }
+      - { site: [RearR], position: [800, 405, { get: [bed, rear] }], unit: mm }
+      - { site: [RearL], position: [-800, 405, { get: [bed, rear] }], unit: mm, scale: [-1, 1, 1] }

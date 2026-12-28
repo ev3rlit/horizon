@@ -1,0 +1,14 @@
+webgpu {
+  direct: 48,
+  indirect: 72,
+  changed: 120,
+  exact: 2880,
+  hash: 'ff6908c2913067f85a106a9ec4643f3e0b96a0251c6a3311086f48a38a38beda'
+}
+webgl2 {
+  direct: 48,
+  indirect: 72,
+  changed: 120,
+  exact: 2880,
+  hash: 'ff6908c2913067f85a106a9ec4643f3e0b96a0251c6a3311086f48a38a38beda'
+}

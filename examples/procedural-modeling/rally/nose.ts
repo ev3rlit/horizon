@@ -1,3 +1,4 @@
+import { floorHeight, undertrays } from './dimensions'
 import { sheetMesh } from '../../../packages/rendering/src/host'
 import { type Car, type V, pi, mix, mm, Z } from './parts'
 import { hood } from './fender'
@@ -145,7 +146,7 @@ function lamp(car: Car, side: number, aux: boolean) {
   }
   ring('Seal', 'ink', c(4), r + 3, aux ? 6 : 10)
   ring('Bezel', 'chrome', c(8), r - 2, aux ? 5 : 9)
-  ring('Reflector', 'alloy', c(6), r - 11, 4)
+  ring('Reflector', 'alloy', c(car.kit ? 1 : 6), r - 11, 4)
   lathe(
     'Bowl',
     aux ? 'gold' : 'chrome',
@@ -159,7 +160,54 @@ function lamp(car: Car, side: number, aux: boolean) {
     rim,
     72,
   )
-  ball('Bulb', aux ? 'amber' : 'bulb', c(-25), [r * 0.24, r * 0.24, 19])
+  if (car.kit) {
+    // The rear socket emerges through the reflector. A crimped retaining collar
+    // and the rounded glare shield cover the bulb base.
+    const k = aux ? 0.55 : 1
+    lathe(
+      'Socket',
+      'steel',
+      c(0),
+      [
+        [0.1, -54],
+        [25 * k, -54],
+        [27 * k, -41],
+        [22 * k, -38],
+        [20 * k, -31],
+        [17 * k, -27],
+        [0.1, -27],
+      ],
+      rim,
+      64,
+    )
+    ring('Ferrule', 'brass', c(-34), 21 * k, 2.2 * k)
+    ball('Bulb', aux ? 'amber' : 'bulb', c(-22), [14 * k, 14 * k, 13])
+    for (const d of [-1, 1])
+      tube(
+        'Support' + d,
+        'steel',
+        [
+          [x + 38 * k * d, y, z - 45],
+          [x + 23 * k * d, y, z - 12],
+          [x + 17 * k * d, y, z - 7],
+        ],
+        1.5 * k,
+      )
+    lathe(
+      'Shield',
+      'alloy',
+      c(-10),
+      [
+        [18 * k, -4],
+        [17 * k, 2],
+        [12 * k, 5],
+        [5 * k, 7],
+      ],
+      rim,
+      48,
+    )
+    ring('Edge', 'chrome', c(-11), 18 * k, 1.1 * k)
+  } else ball('Bulb', aux ? 'amber' : 'bulb', c(-25), [r * 0.24, r * 0.24, 19])
   const rad = r - 9
   // A shallow domed lens, sampled once. The flutes sit inside the cover.
   surface(
@@ -170,12 +218,16 @@ function lamp(car: Car, side: number, aux: boolean) {
         b = (v - 0.5) * 2
       const h = a * Math.sqrt(1 - b * b * 0.5),
         k = b * Math.sqrt(1 - a * a * 0.5)
-      return [x + rad * h, y + rad * k, z + 8 + (1 - h * h - k * k) * 14]
+      // Press the twenty-one ribs into a single optical sheet. Fade them out at the seat.
+      const fade = Math.min(1, Math.max(0, (1 - h * h - k * k) * 8))
+      const flute = car.kit ? 0.55 * (0.5 + 0.5 * Math.cos(h * 22 * Math.PI)) * fade : 0
+      return [x + rad * h, y + rad * k, z + 8 + (1 - h * h - k * k) * 14 + flute]
     },
-    32,
-    32,
+    car.kit ? 176 : 32,
+    car.kit ? 56 : 32,
     true,
   )
+  if (car.kit) return
   for (let i = -10; i <= 10; i++) {
     const h = i / 11
     const l = Math.sqrt(1 - h * h)
@@ -516,6 +568,5 @@ export function nose(car: Car) {
   frontEnd(car)
   rearEnd(car)
   const { box } = car.group('Bonnet')
-  box('Floor', 'liner', [0, 175, 0], [975, 30, 2990], 10, Z)
-  box('CentreFloor', 'liner', [0, 175, 0], [1435, 30, 1550], 10, Z)
+  for (const { id, size } of undertrays) box(id, 'liner', [0, floorHeight, 0], size, 10, Z)
 }

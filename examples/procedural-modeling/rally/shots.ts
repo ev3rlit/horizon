@@ -51,6 +51,28 @@ export function schedule() {
     }
   return jobs
 }
+// Run every preceding motion sample so that temporal history and LOD hysteresis are genuine.
+export function comparisons() {
+  return schedule().filter(
+    (j) =>
+      [
+        'Bfront-studio',
+        'Brear-studio',
+        'Dlamp',
+        'Dseat',
+        'Dgap',
+        'Dtire',
+        'Eglass',
+        'Edoor-32.5',
+      ].includes(j.name) ||
+      (j.sweep !== undefined && j.sweep <= 43) ||
+      (j.motion !== undefined && j.full === false),
+  )
+}
+export const retainComparison = (job: ShotFrame) =>
+  job.sweep !== undefined
+    ? job.sweep >= 41 && job.sweep <= 43
+    : job.motion === undefined || [0, 199, 399, 599].includes(job.motion)
 export function dimensions(frame: Frame) {
   return frame.audit || frame.motion !== undefined || frame.sweep !== undefined
     ? limits.screen.moving

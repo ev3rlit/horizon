@@ -1,0 +1,1 @@
+artifacts/cli/everlight-cli-0.1.0.tgz

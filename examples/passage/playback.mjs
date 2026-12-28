@@ -1,5 +1,5 @@
-// After npm --prefix examples/passage run dev:
-// node examples/passage/playback.mjs [--quick] [--webgl2] [--offline]
+// Start npm --prefix examples/passage run dev, or npm run demo:graphics for --embed.
+// node examples/passage/playback.mjs [--quick | --embed] [--webgl2] [--offline]
 import assert from 'node:assert/strict'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
@@ -11,13 +11,22 @@ const { withGpuLock, within } = await tsImport(
 )
 const { shots, duration } = await tsImport('./sequence.ts', import.meta.url)
 const { values } = parseArgs({
-  options: { quick: { type: 'boolean' }, webgl2: { type: 'boolean' }, offline: { type: 'boolean' } },
+  options: {
+    quick: { type: 'boolean' },
+    embed: { type: 'boolean' },
+    webgl2: { type: 'boolean' },
+    offline: { type: 'boolean' },
+  },
 })
 const api = values.webgl2 ? 'webgl2' : 'webgpu'
 const address = values.offline
   ? new URL('../../artifacts/passage/Passage.html', import.meta.url)
-  : new URL('http://127.0.0.1:5197/')
+  : new URL(values.embed ? 'http://127.0.0.1:5198/passage/index.html' : 'http://127.0.0.1:5197/')
 address.searchParams.set('api', api)
+if (values.embed) {
+  address.searchParams.set('embed', '1')
+  address.searchParams.set('width', '960')
+}
 const url = address.href
 
 async function inspect(page) {
@@ -57,6 +66,92 @@ async function inspect(page) {
       description: gl.getParameter(ext?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER),
     }
   })
+}
+
+async function embedded(page) {
+  const noText = async () => assert.equal((await page.locator('body').innerText()).trim(), '')
+  const fit = async (width, height) => {
+    await page.setViewportSize({ width, height })
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('canvas')
+      return (
+        canvas.clientWidth === innerWidth &&
+        canvas.clientHeight === innerHeight &&
+        Math.max(canvas.width, canvas.height) === 960 &&
+        Math.abs(canvas.width / canvas.height - innerWidth / innerHeight) < 0.003
+      )
+    })
+    await noText()
+  }
+  await page.evaluate(() => {
+    const stats = (window.profileEvents = { frames: 0, resets: 0, submitted: 0, invalid: [] })
+    window.addEventListener('everlight-reset', () => stats.resets++)
+    window.addEventListener('everlight-frame', ({ detail }) => {
+      const { now, cpu, wait, report } = detail
+      if (
+        !Number.isFinite(now) ||
+        !Number.isFinite(cpu) ||
+        cpu < 0 ||
+        wait !== 0 ||
+        report.execution.submitted <= stats.submitted ||
+        report.frame < 0 ||
+        !report.passes.length
+      )
+        stats.invalid.push({ now, cpu, wait, frame: report.frame })
+      stats.submitted = report.execution.submitted
+      stats.frames++
+    })
+  })
+  const resets = () => page.evaluate(() => window.profileEvents.resets)
+  await fit(390, 844)
+  assert.equal(await page.locator('canvas').getAttribute('data-mode'), 'preview')
+  await page.tap('#go')
+  await page.waitForFunction(() => !window.score.paused && window.score.currentTime > 0)
+  await noText()
+  assert.equal(await resets(), 0)
+  assert.equal(await page.evaluate(() => window.profileEvents.frames), 0)
+  await page.evaluate(() => {
+    document.documentElement.dataset.profile = 'on'
+  })
+  await page.waitForFunction(() => window.profileEvents.frames >= 2)
+  const beforeWalk = await resets()
+  await page.tap('#skip')
+  await page.waitForSelector('canvas[data-vehicle="foot"]')
+  assert.ok((await resets()) > beforeWalk)
+  await noText()
+  await page.tap('#action')
+  await page.waitForSelector('canvas[data-vehicle="ride"]')
+  await noText()
+  await page.tap('#camera')
+  await page.tap('#brake')
+  const beforePause = await resets()
+  await page.tap('#rest')
+  await page.waitForSelector('#resume')
+  const paused = await resets()
+  assert.ok(paused > beforePause)
+  await fit(960, 540)
+  assert.ok((await resets()) > paused)
+  await page.tap('#resume')
+  await page.tap('#action')
+  await page.waitForSelector('canvas[data-vehicle="foot"]')
+  await page.keyboard.press('r')
+  await page.waitForFunction(() => document.querySelector('canvas').dataset.position === '[0,8,0]')
+  await noText()
+  const off = await page.evaluate(() => {
+    delete document.documentElement.dataset.profile
+    return {
+      frame: Number(document.querySelector('canvas').dataset.frames),
+      stats: window.profileEvents,
+    }
+  })
+  await page.waitForFunction(
+    (f) => Number(document.querySelector('canvas').dataset.frames) > f + 2,
+    off.frame,
+  )
+  assert.deepEqual(off.stats.invalid, [])
+  assert.ok(off.stats.frames > 2)
+  assert.deepEqual(await page.evaluate(() => window.profileEvents), off.stats)
+  return { embedded: true, tap: true, resize: true, profile: off.stats }
 }
 
 async function quick(page) {
@@ -314,7 +409,10 @@ await withGpuLock(async () => {
     args: ['--enable-gpu'],
   })
   try {
-    const page = await browser.newPage({ viewport: { width: 1392, height: 600 } })
+    const page = await browser.newPage({
+      viewport: { width: 1392, height: 600 },
+      hasTouch: !!values.embed,
+    })
     page.setDefaultTimeout(15_000)
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -329,7 +427,11 @@ await withGpuLock(async () => {
       !device.isFallbackAdapter && !/swiftshader|llvmpipe|software/i.test(JSON.stringify(device)),
       'Software adapter',
     )
-    const report = values.quick ? await quick(page) : await within('playback', 140_000, () => full(page))
+    const report = values.embed
+      ? await embedded(page)
+      : values.quick
+        ? await quick(page)
+        : await within('playback', 140_000, () => full(page))
     const bike = await travel(page)
     assert.equal(await page.evaluate(() => window.lost), undefined)
     assert.deepEqual(errors, [])

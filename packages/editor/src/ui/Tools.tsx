@@ -1,10 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { ContextPanel } from './ContextPanel'
 import { PlanReview } from './PlanReview'
 import { featurePort } from '../panels/definition'
 import { nameOf } from '../panels/recipes'
 import { replaceMember } from '../panels/sheets'
-import { savePackage } from '../model/package'
 import { BoundPanelView } from './BoundPanel'
 import { boundSource, registryFor, newId, type Kind } from '../model/registry'
 import { Hierarchy, Properties } from './Properties'
@@ -40,15 +39,26 @@ import { ControlPanel } from './ControlPanel'
 import { Inspector } from './Inspector'
 import { Viewport, focusFeature } from './Viewport'
 
+const TrainingTool = lazy(() =>
+  import('../rl/workspace').then(({ TrainingTool }) => ({ default: TrainingTool })),
+)
 type RenderProps = Pick<Props, 'editor' | 'scene' | 'sessions' | 'tool' | 'reveal'> & { id: string }
 const panels: Record<string, React.ComponentType<RenderProps>> = {
+  training: ({ editor, id }) => (
+    <Suspense fallback={<p role="status">학습 도구를 불러오는 중…</p>}>
+      <TrainingTool key={editor.layoutLoad} editor={editor} id={id} />
+    </Suspense>
+  ),
   'plan-review': PlanReview,
   'reactive-context': ContextPanel,
   inspector: ({ editor, id, scene }) => (
     <Inspector {...{ editor, id }} focus={(feature) => focusFeature(editor, scene, id, feature)} />
   ),
-  viewport: ({ editor, scene, tool }) =>
-    tool.kind === 'viewport' ? <Viewport {...{ editor, scene, tool }} /> : null,
+  viewport: ({ editor, scene, tool }) => {
+    const View = scene.presentation?.View
+    if (View) return <View editor={editor} />
+    return tool.kind === 'viewport' ? <Viewport {...{ editor, scene, tool }} /> : null
+  },
   play: IndependentPlay,
   ui: UIPanel,
   controls: ControlPanel,
@@ -425,7 +435,7 @@ export function ToolMenu({
             onClick={() => {
               try {
                 const next = choicesForSlot.find((p) => nameOf(p) === replacement)!
-                if (editor.openLayout(savePackage(replaceMember(editor, id, next))).ok) reframe(id)
+                if (editor.replacePanel(() => replaceMember(editor, id, next)).ok) reframe(id)
               } catch (error) {
                 editor.report(error)
               }
@@ -438,7 +448,6 @@ export function ToolMenu({
           label="도구 닫기"
           text="도구 닫기"
           icon={X}
-          disabled={!others.length}
           onClick={() => {
             if (editor.layout([{ kind: 'close', id }], page.id).ok) reframe()
             close()

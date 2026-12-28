@@ -45,6 +45,7 @@ import { frameTool } from './model/docking'
 import { useDocking } from './ui/Docking'
 import { QuickOpen } from './ui/QuickOpen'
 import { splitCommand, type Jump } from './model/palette'
+import { InsertMenu, type InsertRequest } from './ui/InsertMenu'
 import { CanvasDialog } from './ui/CanvasLibrary'
 import { CanvasGroups, focusSheet } from './ui/CanvasGroups'
 import {
@@ -58,7 +59,7 @@ import {
 } from './model/canvases'
 import { Slots } from './ui/slots'
 import { LayoutNode } from './ui/Layout'
-import { centerOn, fit, fitGroup, zoom, type Navigation } from './model/spatial'
+import { centerOn, detail, fit, fitGroup, zoom, type Navigation } from './model/spatial'
 import { MiniMap, Navigator } from './ui/Navigator'
 import type { Kind } from './model/registry'
 import { AddTool, ToolPanel, ToolMenu, toolTitle } from './ui/Tools'
@@ -176,6 +177,7 @@ export function App({
   const [project, setProject] = useState(false)
   const [library, setLibrary] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [inserting, setInsertion] = useState<InsertRequest>()
   const [explore, browse] = useState(false)
   const [full, setFull] = useState<string>()
   const [compactTool, setCompactTool] = useState<string>()
@@ -404,6 +406,20 @@ export function App({
     lastPending.current = target.id
     reveal(target.id)
   }
+  const frameTemplate = () => {
+    const next = editor.activeTab.layout
+    if (board && 'kind' in next && next.kind === 'canvas') {
+      const added = next.children.slice(board.children.length)
+      // Keep context when everything is readable. On a large canvas, show the
+      // inserted objects instead of shrinking all their controls to thumbnails.
+      if (added.length && detail(added[0], fitArea(next, area), area) === 'overview') {
+        const view = fitArea({ kind: 'canvas', children: added }, area)
+        navigate(detail(added[0], view, area) === 'overview' ? centerOn(added[0], area) : view)
+        return
+      }
+    }
+    navigate(undefined)
+  }
   const frameAdded = (id?: string) => {
     if (id) {
       showTool(id)
@@ -512,6 +528,17 @@ export function App({
             key={page.id}
             editor={editor}
             grouped={grouped}
+            insert={(path, position, pointer, view) => {
+              editor.focusTab(page.id)
+              setInsertion({
+                sheet: page.id,
+                revision: editor.layoutRevision,
+                path,
+                position,
+                pointer,
+                view,
+              })
+            }}
             sheet={page}
             slots={slots}
             focus={focus}
@@ -522,7 +549,7 @@ export function App({
             navigate={move}
             snap={snap}
           />
-          {board && !only && mini && (
+          {board && !!board.children.length && !only && mini && (
             <MiniMap board={board} {...navigation} nav={nav} navigate={move} size={size} />
           )}
         </div>
@@ -597,9 +624,16 @@ export function App({
                 onClick={() => setLibrary(true)}
               />
               <Button
+                label="삽입"
+                text="삽입"
+                icon={Plus}
+                className="insert-trigger"
+                onClick={() => setInsertion({ sheet: sheet.id, revision: editor.layoutRevision })}
+              />
+              <Button
                 label="도구 추가"
                 className="add-tool"
-                icon={Plus}
+                icon={LayoutGrid}
                 text="도구"
                 onClick={() => setAdding(true)}
               />
@@ -846,10 +880,27 @@ export function App({
           editor={editor}
           close={() => setLibrary(false)}
           opened={(id) => {
-            freshPage(id)
+            if (id === sheet.id) frameTemplate()
+            else freshPage(id)
             setFull(undefined)
             setCompactTool(undefined)
             setLibrary(false)
+          }}
+        />
+      )}
+      {inserting && (
+        <InsertMenu
+          editor={editor}
+          request={inserting}
+          close={() => setInsertion(undefined)}
+          added={(id, template) => {
+            setInsertion(undefined)
+            setFull(undefined)
+            setCompactTool(id)
+            if (inserting.path?.length) return
+            if (template) frameTemplate()
+            else if (inserting.view && inserting.position) navigate(inserting.view)
+            else if (id) showTool(id)
           }}
         />
       )}

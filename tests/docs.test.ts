@@ -44,18 +44,20 @@ test('Every relative link in the documentation leads to a file', () => {
   assert.deepEqual(broken, [])
 })
 
-test('Every guide, idea, feature and record can be reached from the index of its folder', () => {
-  const missing = ['guides', 'ideas', 'features', 'roadmap', 'records'].flatMap((name) => {
-    const seen = new Set<string>()
-    const open = (file: string) => {
-      if (seen.has(file)) return
-      seen.add(file)
-      for (const target of targets(file))
-        if (target.startsWith('docs/' + name + '/') && target.endsWith('.md') && existsSync(target))
-          open(target)
-    }
-    open('docs/' + name + '/README.md')
-    return documents('docs/' + name).filter((file) => !seen.has(file))
-  })
+test('Each documentation section links to every page from its index', () => {
+  const missing = ['guides', 'ideas', 'features', 'improvements', 'roadmap', 'records'].flatMap(
+    (name) => {
+      const seen = new Set<string>()
+      const open = (file: string) => {
+        if (seen.has(file)) return
+        seen.add(file)
+        for (const target of targets(file))
+          if (target.startsWith('docs/' + name + '/') && target.endsWith('.md') && existsSync(target))
+            open(target)
+      }
+      open('docs/' + name + '/README.md')
+      return documents('docs/' + name).filter((file) => !seen.has(file))
+    },
+  )
   assert.deepEqual(missing, [])
 })

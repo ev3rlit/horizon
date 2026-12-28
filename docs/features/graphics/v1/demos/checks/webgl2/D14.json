@@ -1,0 +1,195 @@
+{
+  "code": "D14",
+  "api": "webgl2",
+  "chrome": "159.0.8154.113",
+  "height": 360,
+  "errors": [],
+  "start": {
+    "frames": 13,
+    "state": "거래\nHUD\n잔액\n20 코인\n인수\n0\n재고\n8\n결제\n0회",
+    "detail": {
+      "time": "0.300",
+      "eye": [
+        0,
+        1.85,
+        8
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "0wq3dupaopn1a4ivvahu88",
+      "size": [
+        640,
+        360
+      ],
+      "passes": 28
+    }
+  },
+  "device": {
+    "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "actions": [
+    {
+      "label": "1\nHUD 구매",
+      "frames": 24,
+      "state": "거래\nHUD\n잔액\n12 코인\n인수\n2\n재고\n6\n결제\n1회",
+      "detail": {
+        "time": "0.517",
+        "eye": [
+          0,
+          1.85,
+          8
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 21,
+        "retries": 0,
+        "plan": "0wq3dupaopn1a4ivvahu88",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 23
+      }
+    },
+    {
+      "label": "4\n재전송",
+      "frames": 30,
+      "state": "거래\nHUD\n잔액\n12 코인\n인수\n2\n재고\n6\n결제\n1회",
+      "detail": {
+        "time": "0.600",
+        "eye": [
+          0,
+          1.85,
+          8
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 26,
+        "retries": 0,
+        "plan": "0wq3dupaopn1a4ivvahu88",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 23
+      }
+    },
+    {
+      "label": "5\n표지 가리기",
+      "frames": 35,
+      "state": "거래\nHUD\n잔액\n12 코인\n인수\n2\n재고\n6\n결제\n1회",
+      "detail": {
+        "time": "0.700",
+        "eye": [
+          0,
+          1.85,
+          8
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 32,
+        "retries": 0,
+        "plan": "0wq3dupaopn1a4ivvahu88",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 36
+      }
+    }
+  ]
+}

@@ -27,6 +27,7 @@ import {
 } from './project-host'
 
 export type Folder = {
+  game?: import('./presentation').GameSource
   session: string
   manifest: Manifest
   entries: FileEntry[]
@@ -42,6 +43,7 @@ type Stage = (
   path?: string,
   restored?: Restored,
   projectId?: string,
+  game?: import('./presentation').GameSource,
 ) => Promise<Staged>
 type Prompt = { target: string; resolve: (allow: boolean) => void; closing: boolean }
 
@@ -492,8 +494,8 @@ export class Projects {
   restore() {
     return this.connect(true)
   }
-  choose() {
-    return this.connect(false)
+  choose(sample?: 'motion-deformation') {
+    return this.connect(false, sample)
   }
   async reset() {
     const { host, file, folder, editor } = this
@@ -510,7 +512,7 @@ export class Projects {
       this.report(error)
     }
   }
-  private async connect(restore: boolean) {
+  private async connect(restore: boolean, sample?: 'motion-deformation') {
     if (!this.host || this.opening || this.closing || this.editor.leaving) return
     const host = this.host
     const generation = ++this.generation
@@ -520,7 +522,7 @@ export class Projects {
     try {
       const selected = restore
         ? await request(host, { kind: 'resume' })
-        : await request(host, { kind: 'choose' })
+        : await request(host, { kind: 'choose', ...(sample ? { sample } : {}) })
       if (!selected) return
       const { session, manifest } = selected
       const state = 'state' in selected ? selected.state : undefined
@@ -536,6 +538,7 @@ export class Projects {
       const folder: Folder = {
         session,
         manifest: checked.value,
+        game: checked.value.entrypoints.game ? snapshots.get(checked.value.entrypoints.game) : undefined,
         entries,
         explorer: initialExplorer(checked.value.entrypoints.world),
       }
@@ -625,7 +628,13 @@ export class Projects {
     restored?: Restored,
   ) {
     const source = openWorld(file)
-    const next = await this.stage(source, folder ? file.path : undefined, restored, folder?.manifest.id)
+    const next = await this.stage(
+      source,
+      folder ? file.path : undefined,
+      restored,
+      folder?.manifest.id,
+      folder?.manifest.entrypoints.world === file.path ? folder.game : undefined,
+    )
     const previous = this.folder
     let published = false
     let resume: (() => void) | undefined

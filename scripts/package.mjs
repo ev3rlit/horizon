@@ -35,6 +35,9 @@ try {
     for (const file of [
       'desktop/editor-preload.cjs',
       'desktop/editor-window.cjs',
+      'desktop/rl-records.cjs',
+      'desktop/rl-bridge.cjs',
+      'node_modules/ws',
       'desktop/project.cjs',
       'desktop/project-io.cjs',
       'desktop/project-profile.cjs',
@@ -51,7 +54,11 @@ try {
     assert.ok(page.includes("connect-src 'self' data: blob:"))
     assert.doesNotMatch(page, /ws:\/\/|@vite\/client|(?:src|href)="\//)
   }
-  await writeNotices(root, [...Object.keys(pkg.dependencies), 'scheduler', 'meshoptimizer'], true)
+  await writeNotices(
+    root,
+    [...Object.keys(pkg.dependencies), 'scheduler', 'meshoptimizer', ...(editor ? ['ws'] : [])],
+    true,
+  )
   await createPackage(root, out)
   const files = listPackage(out).map((file) => file.replaceAll('\\', '/'))
   for (const page of [

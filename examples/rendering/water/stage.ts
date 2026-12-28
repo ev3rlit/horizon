@@ -37,6 +37,7 @@ import {
   lookAt,
   sceneData,
   sceneHost,
+  type Camera,
   type HostModule,
   type RenderScene,
   type RenderWorld,
@@ -69,7 +70,7 @@ export type Stage = Readonly<{
 }>
 
 /** A complete picture of water under a sky. */
-export function waterScene(given: Stage): RenderScene {
+export function waterScene(given: Stage): RenderScene & { readonly camera: Camera } {
   const { id, water, ground, sky = [], air, sun, environment = {}, eye, look } = given
   const { compensation = 0, overGround = false, shadows = 600, modules = [] } = given
   const { elevation, azimuth = 0, illuminance = 128000 } = sun

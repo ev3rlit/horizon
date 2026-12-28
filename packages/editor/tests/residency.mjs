@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { run, ready, stats, settle } from './launch.mjs'
-import { click, drag, tool, shot, field, loaded } from './actions.mjs'
+import { add, click, drag, tool, shot, field, loaded } from './actions.mjs'
 const tab = (page, n) => page.getByRole('tab', { name: '캔버스 ' + n, exact: true })
 const totals = ({ views }) =>
   views.reduce(
@@ -39,6 +39,7 @@ await run(async ({ open, dir, save }) => {
   await edit.fill('518')
   for (let i = 1; i < count; i++) {
     await click(page, '새 캔버스')
+    await add(page, '월드 뷰포트')
     await visible(page, 'viewport-' + i)
     log.push(totals(await stats(page)))
   }
@@ -80,7 +81,9 @@ await run(async ({ open, dir, save }) => {
   assert.equal(resumed.targets.following, 'east-guard')
   assert.equal(resumed.pendingFrames, 0)
   assert.equal(resumed.loops, 1)
-  assert.equal(resumed.subscriptions, 1)
+  assert.equal(base.sceneSubscriptions, 1)
+  assert.equal(resumed.sceneSubscriptions, base.sceneSubscriptions)
+  assert.equal(resumed.subscriptions, base.subscriptions)
   assert.equal(resumed.installations, base.installations)
   assert.equal(resumed.compiles, base.compiles)
   assert.equal(totals(resumed).live, 3)
@@ -112,6 +115,8 @@ await run(async ({ open, dir, save }) => {
   assert.equal(final.views[0].listeners, base.views[0].listeners)
   assert.deepEqual(final.views[0].pose, base.views[0].pose)
   assert.equal(final.loops, 1)
+  assert.equal(final.sceneSubscriptions, base.sceneSubscriptions)
+  assert.equal(final.subscriptions, base.subscriptions)
   assert.equal(final.pendingFrames, 0)
   assert.equal(final.installations, changed.installations)
   assert.equal(final.compiles, changed.compiles)

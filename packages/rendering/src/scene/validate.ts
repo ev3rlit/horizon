@@ -1,8 +1,9 @@
+import { validationRows, acceptRows } from './changes'
 import { attempt, type Result } from '../engine'
 import { fault } from '../ir/fault'
 import { cross, normalize } from './math'
 import type {
-  Camera,
+  ViewCamera,
   Instance,
   Light,
   Mesh,
@@ -203,7 +204,8 @@ export function validateWorld(world: RenderWorld): RenderWorld {
   const meshes = unique(world.meshes, 'meshes')
   const textures = unique(world.textures, 'textures')
   const surfaces = unique(world.surfaces, 'surfaces')
-  unique(world.instances, 'instances')
+  const touched = validationRows(world)
+  if (!touched) unique(world.instances, 'instances')
   unique(world.lights, 'lights')
   world.meshes.forEach((mesh, i) => once(mesh, () => checkMesh(mesh, ['meshes', i])))
   world.textures.forEach((texture, i) => once(texture, () => checkTexture(texture, ['textures', i])))
@@ -211,7 +213,7 @@ export function validateWorld(world: RenderWorld): RenderWorld {
     checkSurface(surface, textures, ['surfaces', i], !checked.has(surface))
     checked.add(surface)
   })
-  world.instances.forEach((instance, i) => {
+  const validateInstance = (instance: Instance, i: number) => {
     once(instance, () => checkInstance(instance, ['instances', i]))
     if (!meshes.has(instance.mesh))
       throw fault('unknownMesh', ['instances', i, 'mesh'], 'No mesh has this id.', { id: instance.mesh })
@@ -219,7 +221,10 @@ export function validateWorld(world: RenderWorld): RenderWorld {
       throw fault('unknownSurface', ['instances', i, 'surface'], 'No surface has this id.', {
         id: instance.surface,
       })
-  })
+  }
+  if (touched) for (const i of touched) validateInstance(world.instances[i], i)
+  else world.instances.forEach(validateInstance)
+  acceptRows(world)
   world.lights.forEach((light, i) => once(light, () => checkLight(light, ['lights', i])))
   unique(world.probes ?? [], 'probes')
   world.probes?.forEach((probe, i) => once(probe, () => checkProbe(probe, ['probes', i])))
@@ -232,12 +237,29 @@ export const validateWorldResult = (world: RenderWorld): Result<RenderWorld> =>
   attempt(() => validateWorld(world), 'validation', 'render.invalidWorld')
 
 /** Checks a camera and throws an EngineFault at the first problem. */
-export function validateCamera(camera: Camera, path: Path = ['camera']): Camera {
+export function validateCamera<T extends ViewCamera>(camera: T, path: Path = ['camera']): T {
   checkNumbers(camera.position, [...path, 'position'])
   checkNumbers(camera.rotation, [...path, 'rotation'])
   if (Math.abs(Math.hypot(...camera.rotation) - 1) > 1e-3)
     throw fault('rotationLength', [...path, 'rotation'], 'The quaternion must have length 1.')
-  if (!(camera.fov > 0 && camera.fov < Math.PI))
+  if (camera.projection === 'orthographic') {
+    if (
+      camera.fov !== undefined ||
+      !(
+        camera.height > 0 &&
+        Number.isFinite(camera.height) &&
+        camera.far > camera.near &&
+        Number.isFinite(camera.far)
+      )
+    )
+      throw fault(
+        'projection',
+        [...path, 'projection'],
+        'Orthographic projection requires a positive height and finite far plane beyond near.',
+      )
+  } else if (camera.projection !== undefined && camera.projection !== 'perspective')
+    throw fault('projection', [...path, 'projection'], 'Unknown projection.')
+  else if (!(camera.fov > 0 && camera.fov < Math.PI))
     throw fault('outOfRange', [...path, 'fov'], 'The field of view must be between 0 and pi.')
   if (!(camera.near > 0 && Number.isFinite(camera.near)))
     throw fault('outOfRange', [...path, 'near'], 'The near plane must be in front of the camera.')

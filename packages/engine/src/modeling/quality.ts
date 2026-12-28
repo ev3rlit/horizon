@@ -1,16 +1,7 @@
 import { checkIntersections } from './geometry-contact.js'
 import type { Solid } from './solid.js'
 import type { XYZ } from './schema.js'
-import {
-  cross,
-  dot,
-  minus,
-  faceArea,
-  inspectTopology,
-  invalidShape,
-  solidVolume,
-  type Topology,
-} from './topology.js'
+import { cross, dot, minus, faceArea, inspectTopology, invalidShape, solidVolume } from './topology.js'
 
 function checkFaces(solid: Solid) {
   if (!solid.faces.length) invalidShape('emptyShape', ['faces'])
@@ -96,9 +87,8 @@ function join(graph: Map<number, number[]>, a: number, b: number) {
   }
 }
 
-// After the intersection check, a sample lies strictly on one side of every
-// other shell. The absolute solid angle is 4π inside, 0 outside.
-function contains(shell: Solid, point: XYZ) {
+/** Test a point away from all faces. The absolute solid angle is 4π inside and 0 outside. */
+export function contains(shell: Solid, point: XYZ) {
   let angle = 0
   for (const face of shell.faces) {
     const vectors = face.vertices.map((index) => minus(shell.vertices[index], point))
@@ -116,7 +106,11 @@ function contains(shell: Solid, point: XYZ) {
   return Math.abs(angle) > 2 * Math.PI
 }
 
-function checkIncidence(solid: Solid, topology: Topology, closed: boolean) {
+/** Check oriented edge incidence and connected vertex fans without testing spatial contacts. */
+export function inspectManifold(solid: Solid, requireClosed = false) {
+  checkFaces(solid)
+  const topology = inspectTopology(solid)
+  let closed = true
   const around = new Map<number, Map<number, number[]>>()
   const shells = new Map<number, number[]>()
   for (const { vertex, face } of topology.corners) {
@@ -127,7 +121,8 @@ function checkIncidence(solid: Solid, topology: Topology, closed: boolean) {
     const [a, b] = edge.corners.map((index) => topology.corners[index])
     if (edge.corners.length > 2) invalidShape('nonManifoldEdge', ['edges', i])
     if (!b) {
-      if (closed) invalidShape('openBoundary', ['edges', i])
+      closed = false
+      if (requireClosed) invalidShape('openBoundary', ['edges', i])
       return
     }
     if (a.vertex === b.vertex) invalidShape('winding', ['edges', i])
@@ -139,8 +134,11 @@ function checkIncidence(solid: Solid, topology: Topology, closed: boolean) {
     const first = fan.keys().next().value!
     if (connected(first, fan).size !== fan.size) invalidShape('nonManifoldVertex', ['vertices', vertex])
   }
-  checkIntersections(solid, closed)
-  if (!closed) return
+  return { closed, shells }
+}
+
+/** Check outward winding of closed components, alternating signs on nested cavities. */
+export function checkShells(solid: Solid, shells: Map<number, number[]>) {
   const components: Solid[] = []
   const seen = new Set<number>()
   for (const first of shells.keys()) {
@@ -162,7 +160,8 @@ function checkIncidence(solid: Solid, topology: Topology, closed: boolean) {
 /** Check convex planar faces, edge and vertex incidence, orientation and intersections.
  * Use surface for open sheets or disconnected UV seams. No coordinates are welded. */
 export function validateSolid(solid: Solid, usage: 'solid' | 'surface' = 'solid'): void {
-  checkFaces(solid)
   const closed = usage === 'solid'
-  checkIncidence(solid, inspectTopology(solid), closed)
+  const { shells } = inspectManifold(solid, closed)
+  checkIntersections(solid, closed)
+  if (closed) checkShells(solid, shells)
 }

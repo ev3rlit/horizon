@@ -1,0 +1,152 @@
+{
+  "code": "D11",
+  "api": "webgpu",
+  "chrome": "159.0.8154.113",
+  "height": 720,
+  "errors": [],
+  "start": {
+    "frames": 32,
+    "state": "접지 횟수\n1\n보정 전 편차\n9.7 cm\n보정 후 편차\n0.0 cm\n체격\n1.00배",
+    "detail": {
+      "time": "0.550",
+      "eye": [
+        -1.52,
+        4.15,
+        9.4
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 24,
+      "retries": 0,
+      "plan": "20ciwgljaf41i1i3hfncwx",
+      "size": [
+        1280,
+        720
+      ],
+      "passes": 47
+    }
+  },
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "name": "",
+    "fallback": false
+  },
+  "actions": [
+    {
+      "label": "3\n체격 전환",
+      "frames": 99,
+      "state": "접지 횟수\n4\n보정 전 편차\n3.9 cm\n보정 후 편차\n0.0 cm\n체격\n1.24배",
+      "detail": {
+        "time": "1.867",
+        "eye": [
+          -1.52,
+          4.15,
+          9.4
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 96,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 46
+      }
+    },
+    {
+      "label": "2\n발 확대",
+      "frames": 120,
+      "state": "접지 횟수\n4\n보정 전 편차\n3.3 cm\n보정 후 편차\n0.0 cm\n체격\n1.24배",
+      "detail": {
+        "time": "2.133",
+        "eye": [
+          -0.8863750000000008,
+          1.8312817949218343,
+          3.44
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 112,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 31
+      }
+    }
+  ]
+}

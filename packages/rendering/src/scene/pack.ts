@@ -1,3 +1,4 @@
+import { changedInstances, sameCut } from './changes'
 import type { Id } from '../ir/types'
 import { textureMips } from './images'
 import { instanceFlag, lightKind, sceneBuffers, surfaceFlag, type SceneBufferName } from './layout'
@@ -99,6 +100,28 @@ type TextureArray = {
   generation: number | null
 }
 
+// World entries are immutable. A speculative input check builds a temporary
+// pack; it can reuse geometry bounds, never another pack's slots or GPU state.
+const bounds = new WeakMap<Mesh, Pick<Entry, 'center' | 'extent' | 'radius'>>()
+function boundsOf(mesh: Mesh) {
+  const known = bounds.get(mesh)
+  if (known) return known
+  const low = [Infinity, Infinity, Infinity]
+  const high = [-Infinity, -Infinity, -Infinity]
+  const p = mesh.positions
+  for (let i = 0; i < p.length; i++) {
+    low[i % 3] = Math.min(low[i % 3], p[i])
+    high[i % 3] = Math.max(high[i % 3], p[i])
+  }
+  const center = low.map((v, i) => (v + high[i]) / 2) as unknown as Vec3
+  let radius = 0
+  for (let i = 0; i < p.length; i += 3)
+    radius = Math.max(radius, Math.hypot(p[i] - center[0], p[i + 1] - center[1], p[i + 2] - center[2]))
+  const box = { center, extent: low.map((v, i) => (high[i] - v) / 2) as unknown as Vec3, radius }
+  bounds.set(mesh, box)
+  return box
+}
+
 /** Creates the CPU side of the GPU scene for one world. It keeps slots stable, so that an
  * instance keeps its number for as long as it exists. */
 export function createScenePack(): ScenePack {
@@ -126,6 +149,7 @@ export function createScenePack(): ScenePack {
   const generations = new Map<string, number>()
   const ranges = new Map<string, { first: number; count: number }>()
   let moving = new Set<number>()
+  let applied: RenderWorld | undefined
   let revision: number | null = null
   let lights: readonly Light[] | null = null
   /** Counts applied revisions, to tell whether a view has already shown the current one. */
@@ -173,23 +197,10 @@ export function createScenePack(): ScenePack {
 
   const addMesh = (mesh: Mesh, urgent: boolean): Entry => {
     const lists = [{ indices: mesh.indices, error: 0 }, ...(mesh.levels ?? [])]
-    const low = [Infinity, Infinity, Infinity]
-    const high = [-Infinity, -Infinity, -Infinity]
-    const p = mesh.positions
-    for (let i = 0; i < p.length; i++) {
-      low[i % 3] = Math.min(low[i % 3], p[i])
-      high[i % 3] = Math.max(high[i % 3], p[i])
-    }
-    const center = low.map((v, i) => (v + high[i]) / 2) as unknown as Vec3
-    let radius = 0
-    for (let i = 0; i < p.length; i += 3)
-      radius = Math.max(radius, Math.hypot(p[i] - center[0], p[i + 1] - center[1], p[i + 2] - center[2]))
-    const vertexCount = p.length / 3
+    const vertexCount = mesh.positions.length / 3
     const entry: Entry = {
       mesh,
-      center,
-      extent: low.map((v, i) => (high[i] - v) / 2) as unknown as Vec3,
-      radius,
+      ...boundsOf(mesh),
       vertexBase: vertices.allocate(vertexCount),
       vertexCount,
       lists,
@@ -251,7 +262,7 @@ export function createScenePack(): ScenePack {
       const entry = entries.get(mesh.id)
       if (entry?.mesh === mesh) continue
       if (entry) removeMesh(entry)
-      entries.set(mesh.id, addMesh(mesh, entry !== undefined))
+      entries.set(mesh.id, addMesh(mesh, entry !== undefined || mesh.upload === 'immediate'))
       changed.add(mesh.id)
     }
     return changed
@@ -313,6 +324,7 @@ export function createScenePack(): ScenePack {
     if ((extras || changed) && pictured.has(slot)) pictureRevision++
   }
 
+  let rasterCandidates: ReadonlySet<string> | undefined
   const packInstance = (slot: number, instance: Instance, fresh: boolean, reshaped: boolean) => {
     const before = fresh ? null : sphereOf(slot)
     const { cell, local } = splitPosition(instance.position)
@@ -361,6 +373,7 @@ export function createScenePack(): ScenePack {
     const moved = table.put(slot, { cell, position: local, rowX: x, rowY: y, rowZ: z }) && !fresh
     const flags =
       instanceFlag.alive |
+      (rasterCandidates?.has(instance.id) ? instanceFlag.virtualRaster : 0) |
       (instance.castShadow === false ? 0 : instanceFlag.castShadow) |
       (mirrored ? instanceFlag.mirrored : 0) |
       (table.read(slot, 'flags')[0] &
@@ -508,6 +521,8 @@ export function createScenePack(): ScenePack {
 
   const apply = (world: RenderWorld) => {
     const changedMeshes = syncMeshes(world)
+    const priorCandidates = rasterCandidates
+    rasterCandidates = world.virtualGeometry?.rasterCandidates
     if (changedMeshes.size) regroup = true
     if (world.meshes.some((mesh) => mesh.impostor && changedMeshes.has(mesh.id))) pictureRevision++
     const clear = (slot: number) => {
@@ -520,12 +535,25 @@ export function createScenePack(): ScenePack {
     surfaces.sync(world.surfaces, (slot, surface) => packSurface(slot, surface), tables.surfaces.clear)
     const before = moving
     moving = new Set()
-    instances.sync(
-      world.instances,
-      (slot, instance, fresh) => packInstance(slot, instance, fresh, changedMeshes.has(instance.mesh)),
-      clear,
-      (instance) => changedMeshes.has(instance.mesh),
-    )
+    const edits =
+      !changedMeshes.size && priorCandidates === rasterCandidates && applied?.surfaces === world.surfaces
+        ? changedInstances(applied.instances, world.instances)
+        : undefined
+    if (edits) {
+      for (const i of edits) {
+        const item = world.instances[i]
+        const slot = instances.replace(item)
+        packInstance(slot, item, false, false)
+      }
+    } else
+      instances.sync(
+        world.instances,
+        (slot, instance, fresh) => packInstance(slot, instance, fresh, changedMeshes.has(instance.mesh)),
+        clear,
+        (instance) =>
+          changedMeshes.has(instance.mesh) ||
+          priorCandidates?.has(instance.id) !== rasterCandidates?.has(instance.id),
+      )
     for (const slot of before) if (!moving.has(slot) && instances.get(slot)) settle(slot)
     for (const [slot, at] of movedAt)
       if (epoch - at > settleAfter) {
@@ -627,11 +655,13 @@ export function createScenePack(): ScenePack {
   return {
     sync(world, view, frame) {
       const last = seen.get(view)
-      if (last?.frame === frame && world.revision === revision) return
-      if (world.revision !== revision) {
+      const current = world.revision === revision && sameCut(applied, world)
+      if (last?.frame === frame && current) return
+      if (!current) {
         revision = world.revision
         epoch++
         apply(world)
+        applied = world
       } else if (last?.epoch === epoch && moving.size) {
         // This view has already shown the last movement, and nothing moved since.
         for (const slot of moving) if (instances.get(slot)) settle(slot)
@@ -743,6 +773,11 @@ function createSlots<T extends { id: string }>() {
   const byId = new Map<string, number>()
   const free: number[] = []
   return {
+    replace(item: T) {
+      const slot = byId.get(item.id)!
+      slots[slot] = item
+      return slot
+    },
     slotOf: (id: string) => byId.get(id),
     get: (slot: number) => slots[slot],
     each(run: (item: T, slot: number) => void) {

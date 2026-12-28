@@ -1,7 +1,16 @@
 import { readBoundPanel, type BoundPanel } from '../panels'
-import { changeWorkspace, type Pair, type Workspace, type Tool, type Layout } from './workspace'
+import {
+  changeWorkspace,
+  mapAt,
+  nextPosition,
+  type Pair,
+  type Workspace,
+  type Tool,
+  type Layout,
+} from './workspace'
 import { sameData } from '../../../engine/src/declarations'
 import { reject } from './edit'
+import { trainingPanels } from '../panels/training'
 import { composeSurface, validateSurface } from '../panels/foundation'
 import { authorTools } from '../panels/game-tools'
 import { inspectorPanel } from '../panels/inspector'
@@ -84,6 +93,7 @@ const templates = [
   ...authorTools,
   contextPanel,
   planPanel,
+  ...trainingPanels,
 ]
 export type PanelOptions = {
   id: string
@@ -192,7 +202,13 @@ export class PanelRegistry {
           '이미 등록된 패널입니다. ' + def.id,
         )
       if (def.adapter) validateSurface(def, editorPanels[def.adapter.id])
-      else if (!boundSource(def) && (def.renderer !== 'controls' || def.base !== 'inspector'))
+      else if (
+        !builtins.includes(input) &&
+        !boundSource(def) &&
+        (def.renderer !== 'controls' ||
+          def.base !== 'inspector' ||
+          [...def.inputs, ...def.outputs].some((p) => p.type === 'reference'))
+      )
         reject(
           'panel.extension',
           ['definitions', def.id, 'renderer'],
@@ -299,43 +315,62 @@ export function newId(ws: Workspace, kind: string) {
   while (ws.objects.some((t) => t.id === kind + '-' + i)) i++
   return kind + '-' + i
 }
+function createSlot(
+  ws: Workspace,
+  entry: PanelDefinition,
+  id: string,
+  firstScope = 'scene',
+  independent?: ReadonlySet<string>,
+): Tool {
+  const kind = entry.id
+  const primary = ws.objects.find(
+    (t): t is Extract<Tool, { kind: 'viewport' }> => t.kind === 'viewport' && !independent?.has(t.id),
+  )
+  const scope = primary?.selectionScope ?? firstScope
+  return entry.base === 'viewport'
+    ? {
+        id,
+        kind: 'viewport',
+        document: 'world',
+        selectionScope: entry.adapter?.id === 'play' ? id : scope,
+      }
+    : {
+        id,
+        kind: 'inspector',
+        document: 'world',
+        target:
+          primary &&
+          (entry.targets.includes('feature') || Object.hasOwn(catalog, entry.adapter?.id ?? kind))
+            ? { kind: 'selection', scope }
+            : { kind: 'feature', id: 'unselected' },
+      }
+}
 export function createTool(
   ws: Workspace,
   entry: PanelDefinition,
   position?: Pair,
   as?: string,
-  independent?: ReadonlySet<string>,
+  {
+    path = [],
+    firstScope,
+    independent,
+  }: { path?: readonly number[]; firstScope?: string; independent?: ReadonlySet<string> } = {},
 ) {
-  const kind = entry.id
-  const id = as ?? newId(ws, kind)
-  const primary = ws.objects.find(
-    (t): t is Extract<Tool, { kind: 'viewport' }> => t.kind === 'viewport' && !independent?.has(t.id),
-  )
-  const scope = primary?.selectionScope ?? 'scene'
-  const tool: Tool =
-    entry.base === 'viewport'
-      ? {
-          id,
-          kind: 'viewport',
-          document: 'world',
-          selectionScope: entry.adapter?.id === 'play' ? id : scope,
-        }
-      : {
-          id,
-          kind: 'inspector',
-          document: 'world',
-          target:
-            primary &&
-            (entry.targets.includes('feature') || Object.hasOwn(catalog, entry.adapter?.id ?? kind))
-              ? { kind: 'selection', scope }
-              : { kind: 'feature', id: 'unselected' },
-        }
+  const id = as ?? newId(ws, entry.id)
+  const tool = createSlot(ws, entry, id, firstScope, independent)
   const root = ws.layout
   let workspace: Workspace
-  if ('kind' in root && root.kind === 'canvas') {
-    const x = Math.max(...root.children.map((t) => t.position[0] + t.size[0])) + 24
+  if (path.length) {
+    const layout = mapAt(root, path, (board) => {
+      if (!('kind' in board) || board.kind !== 'canvas')
+        return reject('canvas.target', ['layout', ...path], '삽입할 캔버스를 찾을 수 없습니다.')
+      const tile = { position: position ?? nextPosition(board), size: entry.size, content: { ref: id } }
+      return { kind: 'canvas', children: [...board.children, tile] }
+    })
+    workspace = changeWorkspace(ws, [{ kind: 'replace', layout, objects: [...ws.objects, tool] }])
+  } else if ('kind' in root && root.kind === 'canvas') {
     workspace = changeWorkspace(ws, [
-      { kind: 'add', tool, position: position ?? [x, 0], size: entry.size },
+      { kind: 'add', tool, position: position ?? nextPosition(root), size: entry.size },
     ])
   } else {
     const layout: Layout = {

@@ -1,0 +1,244 @@
+{
+  "code": "D03",
+  "api": "webgpu",
+  "chrome": "159.0.8154.113",
+  "height": 720,
+  "errors": [],
+  "start": {
+    "frames": 20,
+    "state": "활성\nwest\n표시\nwest · 묶음\n상자\n—\n접촉\n0\n섬 틱\n0",
+    "detail": {
+      "time": "0.383",
+      "eye": [
+        -5.88,
+        8,
+        14
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 16,
+      "retries": 0,
+      "plan": "20ciwgljaf41i1i3hfncwx",
+      "size": [
+        1280,
+        720
+      ],
+      "passes": 23
+    }
+  },
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "name": "",
+    "fallback": false
+  },
+  "actions": [
+    {
+      "label": "1\n다리로",
+      "frames": 45,
+      "state": "활성\npier\n표시\npier · 묶음\n상자\nS07\n접촉\n1\n섬 틱\n0",
+      "detail": {
+        "time": "0.817",
+        "eye": [
+          -3.6799999999999997,
+          8,
+          14
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 40,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 67
+      }
+    },
+    {
+      "label": "2\n건너기",
+      "frames": 56,
+      "state": "활성\ncove\n표시\ncove · 개별\n상자\nS07\n접촉\n1\n섬 틱\n7",
+      "detail": {
+        "time": "0.967",
+        "eye": [
+          9,
+          6,
+          7
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 49,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 67
+      }
+    },
+    {
+      "label": "3\n저장·떠나기",
+      "frames": 63,
+      "state": "활성\ninland\n표시\ninland\n상자\n—\n접촉\n0\n섬 틱\n0",
+      "detail": {
+        "time": "1.150",
+        "eye": [
+          11999987.5,
+          8,
+          14
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 60,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 68
+      }
+    },
+    {
+      "label": "4\n불러오기",
+      "frames": 72,
+      "state": "활성\ncove\n표시\ncove · 개별\n상자\nS07\n접촉\n1\n섬 틱\n16",
+      "detail": {
+        "time": "1.267",
+        "eye": [
+          9,
+          6,
+          7
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 67,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 68
+      }
+    }
+  ]
+}

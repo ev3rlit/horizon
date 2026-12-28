@@ -33,6 +33,7 @@ export type WriteFacts = Readonly<{
   earlier: readonly number[]
   /** Those among them that commute with this one. */
   siblings: readonly number[]
+  depthPrior?: readonly number[]
 }>
 export type ReadFacts = Readonly<{
   read: Read
@@ -233,7 +234,14 @@ function derive(plan: Plan): PlanFacts {
       const siblings = write.commutes
         ? before.filter((item) => stageOf(item)?.commutes && stageOf(item)?.stage === write.stage)
         : []
+      const chain =
+        isDepth && resource.resource.kind === 'texture' ? resource.resource.depthChain : undefined
       const facts: WriteFacts = {
+        ...(chain?.stages.includes(write.stage!) && {
+          depthPrior: before
+            .filter((item) => chain.stages.includes(stageOf(item)?.stage!))
+            .map((item) => item.pass),
+        }),
         resource,
         pass: index,
         version,

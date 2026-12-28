@@ -1,6 +1,10 @@
+import { tileGrid } from '../features/common/tiles'
+import { instanceLayout } from '../scene/changes'
+import { hierarchyHost, sameHierarchy, type HierarchyState } from './virtual'
 import { deformationPlan, uploadDeformations, type DeformationHistory } from '../scene/deformation'
+import { fault } from '../ir/fault'
 import type { Id, Plan } from '../ir/types'
-import { cameraPlanes, defaultExposure, exposureOf, exposureValue } from '../scene/camera'
+import { pixelHeight, cameraPlanes, defaultExposure, exposureOf, exposureValue } from '../scene/camera'
 import { sceneBuffers, sceneData, type SceneBufferName } from '../scene/layout'
 import { normalize, scaleVector, splitPosition } from '../scene/math'
 import {
@@ -52,7 +56,13 @@ function packOf(context: HostContext): ScenePack {
  * other than the sun. The light values themselves are always read afresh. */
 export function createSceneProbe() {
   const keys = ['meshes', 'textures', 'surfaces', 'instances'] as const
-  type Shape = { id: string; lights: number; entries: (readonly object[])[] }
+  type Shape = {
+    id: string
+    lights: number
+    entries: (readonly object[])[]
+    layout?: object
+    virtual: RenderWorld['virtualGeometry']
+  }
   let previous: { shape: Shape; plan: Plan; values: ProbeValues } | undefined
   return (world: RenderWorld, plan: Plan, check: (values: ProbeValues) => void) => {
     const sun = sunOf(world)
@@ -64,7 +74,10 @@ export function createSceneProbe() {
       previous?.plan === plan &&
       shape.id === world.id &&
       lights === shape.lights &&
+      sameHierarchy(shape.virtual, world.virtualGeometry) &&
       keys.every((key, i) => {
+        if (key === 'instances' && shape.layout && shape.layout === instanceLayout(world.instances))
+          return true
         const entries = shape.entries[i]
         return entries.length === world[key].length && entries.every((item, j) => world[key][j] === item)
       })
@@ -74,7 +87,15 @@ export function createSceneProbe() {
       ? {
           plan,
           values,
-          shape: same ? shape : { id: world.id, lights, entries: keys.map((key) => world[key].slice()) },
+          shape: same
+            ? shape
+            : {
+                id: world.id,
+                lights,
+                virtual: world.virtualGeometry,
+                layout: instanceLayout(world.instances),
+                entries: keys.map((key) => world[key].slice()),
+              },
         }
       : undefined
   }
@@ -97,6 +118,7 @@ function packed(
 }
 /** What a view remembers about the scene. */
 type ViewState = {
+  hierarchy?: HierarchyState
   history?: DeformationHistory
   lod: LodState | null
   /** Levels that are on the GPU, and the storage they went to. */
@@ -109,7 +131,8 @@ const eyeOf = (context: HostContext): Eye => {
   return {
     cell,
     origin: local,
-    pixelAngle: (2 * Math.tan(context.camera.fov / 2)) / context.renderSize[1],
+    pixelAngle: pixelHeight(context.camera, context.renderSize[1]),
+    orthographic: context.camera.projection === 'orthographic',
     delta: context.delta,
     historyValid: context.historyValid,
   }
@@ -180,7 +203,11 @@ function measureCounters(context: HostContext, id: string, words: ArrayLike<numb
 function runMeasure(context: HostContext) {
   for (const { resource } of context.running!.pass.reads ?? []) {
     const found = context.readback(resource)
-    if (found) measureCounters(context, resource, found.pixels.data)
+    if (found) {
+      measureCounters(context, resource, found.pixels.data)
+      if (resource === 'geometry.virtual.rasterCounts' || resource === 'lighting.tileDraw')
+        context.measure('render.' + resource + '.frame', found.frame)
+    }
   }
 }
 /** Writes one record per batch that draws the pictures of its impostors, `views` of each. */
@@ -208,6 +235,8 @@ const sun = (context: HostContext) => sunOf(context.world)
  * operations `scene.upload`, which fills the resources of `sceneData()`, `scene.selectLevels` and
  * `scene.cull`, which choose what a view draws on devices without compute. */
 export function sceneHost(): HostModule {
+  const hierarchyState = (ctx: HostContext) => (viewOf(ctx).hierarchy ??= {})
+  const virtual = hierarchyHost(packOf, hierarchyState)
   const counts = (Object.keys(sceneBuffers) as SceneBufferName[]).flatMap((name) => {
     const { id } = sceneBuffers[name]
     const capacity = (context: HostContext) =>
@@ -253,7 +282,14 @@ export function sceneHost(): HostModule {
       /** Metres inside `camera.cell`. */
       'camera.position': (context) => splitPosition(context.camera.position).local,
       'camera.cell': (context) => splitPosition(context.camera.position).cell,
-      'camera.fov': (context) => context.camera.fov,
+      'camera.fov': ({ camera }) => {
+        if (camera.projection === 'orthographic')
+          throw fault('projection', ['camera', 'fov'], 'This pass requires a perspective field of view.')
+        return camera.fov
+      },
+      'camera.orthographic': ({ camera }) => (camera.projection === 'orthographic' ? 1 : 0),
+      'camera.height': ({ camera }) => (camera.projection === 'orthographic' ? camera.height : 0),
+      'camera.far': ({ camera }) => (camera.projection === 'orthographic' ? camera.far : 0),
       'camera.near': (context) => context.camera.near,
       'camera.aperture': (context) => context.camera.aperture ?? defaultExposure.aperture,
       'camera.shutter': (context) => context.camera.shutter ?? defaultExposure.shutter,
@@ -263,6 +299,9 @@ export function sceneHost(): HostModule {
       'camera.exposure': (context) => exposureOf(context.camera),
       'camera.ev100': (context) => exposureValue(context.camera),
       /** Height of one rendered pixel at 1 m, m. */
+      'scene.tileColumns': (ctx) => tileGrid(ctx.renderSize).columns,
+      'scene.tileRows': (ctx) => tileGrid(ctx.renderSize).rows,
+      'scene.tileCount': (ctx) => tileGrid(ctx.renderSize).count,
       'camera.pixelAngle': (context) => eyeOf(context).pixelAngle,
       /** array<vec4f,6>, see `frustumPlanes`. */
       'camera.frustum': (context) =>
@@ -282,10 +321,22 @@ export function sceneHost(): HostModule {
         packed(context, 'impostor', (pack) => pack.impostorRevision()),
       /** See `ScenePack.casterChanges`. Caches of shadow maps ask for these. */
       'scene.casters.changes': (context) =>
-        packed(context, 'changes', (pack) => pack.casterChanges(viewOf(context))),
+        virtual.changedCut(context)
+          ? [0, 0, 0, Infinity, 1]
+          : packed(context, 'changes', (pack) => pack.casterChanges(viewOf(context))),
       'scene.casters.dynamic': (context) => packed(context, 'dynamic', (pack) => pack.dynamicCasters()),
       'sun.angularRadius': (context) => sun(context)?.angularRadius ?? sunRadius,
       ...Object.fromEntries(counts),
+      // A probe gets a fresh pack. Once a matching world has passed validation, only the
+      // immutable dimensions may be reused; the live view still resolves its own slot mapping.
+      ...Object.fromEntries(
+        Object.entries(virtual.dimensions).map(([id, read]) => [
+          id,
+          (context: HostContext & { [probeValues]?: ProbeValues }) =>
+            context[probeValues] ? packed(context, id, () => read(context)) : read(context),
+        ]),
+      ),
+      ...virtual.inputs,
     },
     input(id, context) {
       const { environment } = context.world
@@ -307,6 +358,7 @@ export function sceneHost(): HostModule {
     },
     sizes: Object.fromEntries(textures),
     operations: {
+      ...virtual.operations,
       'scene.upload': (context) => packOf(context).flush(context),
       'scene.deformUpload': (context) => uploadDeformations(context, packOf(context), viewOf(context)),
       'scene.selectLevels': runSelectLevels,

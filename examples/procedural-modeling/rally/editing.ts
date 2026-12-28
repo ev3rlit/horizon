@@ -180,10 +180,10 @@ function regular(path: string) {
   return readFileSync(path, 'utf8')
 }
 const filenames = ['source.json', 'source.yaml', 'assets.json', 'bindings.json'] as const
-function manifest(root: string) {
+function manifest(root: string, version: 1 | 2 = 1) {
   const m = JSON.parse(regular(join(root, 'manifest.json')))
   if (
-    m.version !== 1 ||
+    m.version !== version ||
     m.definition !== workshopV4.contentId ||
     typeof m.directory !== 'string' ||
     !/^rally-[A-Za-z0-9]{6}$/.test(m.directory) ||
@@ -194,8 +194,8 @@ function manifest(root: string) {
   return { revision: m.revision as string, directory: m.directory as string, files: m.files }
 }
 
-export function readProject(root: string) {
-  const { directory, revision, files } = manifest(root)
+export function readBundle(root: string, version: 1 | 2) {
+  const { directory, revision, files } = manifest(root, version)
   const folder = join(root, directory)
   const read = (name: (typeof filenames)[number]) => {
     const data = regular(join(folder, name))
@@ -204,9 +204,18 @@ export function readProject(root: string) {
   }
   const source = modelSourceSchema.parse(JSON.parse(read('source.json')))
   if (!isDeepStrictEqual(source, parse(read('source.yaml')))) throw Error('Different YAML')
-  const assets: ModelAssets = JSON.parse(read('assets.json'))
+  return {
+    source,
+    revision,
+    folder,
+    assets: JSON.parse(read('assets.json')),
+    bindings: JSON.parse(read('bindings.json')),
+  }
+}
+
+export function readProject(root: string) {
+  const { source, revision, folder, assets, bindings } = readBundle(root, 1)
   if (!isDeepStrictEqual(assets, JSON.parse(json(profiles())))) throw Error('Unapproved asset revision')
-  const bindings = JSON.parse(read('bindings.json'))
   const state = checked(bindings.state)
   if (Object.keys(state).some((k) => !Object.hasOwn(base, k))) throw Error('Invalid state')
   if (!isDeepStrictEqual(bindings, binding(state))) throw Error('Invalid bindings')
@@ -253,15 +262,27 @@ async function publish(
   expected?: string,
   beforeReplace?: () => void,
 ) {
+  const state = controls(doc.read().model, pose)
+  return publishBundle(doc, root, 1, assets, binding(state), expected, beforeReplace)
+}
+
+export async function publishBundle(
+  doc: ModelDocument,
+  root: string,
+  version: 1 | 2,
+  assets: unknown,
+  bindings: unknown,
+  expected?: string,
+  beforeReplace?: () => void,
+) {
   const { model, file } = doc.read()
-  const state = controls(model, pose)
   mkdirSync(root, { recursive: true })
   const lock = join(root, '.edit.lock'),
     fd = openSync(lock, 'wx')
   try {
     const target = join(root, 'manifest.json')
     const check = () => {
-      const current = existsSync(target) ? manifest(root).revision : undefined
+      const current = existsSync(target) ? manifest(root, version).revision : undefined
       if (current !== expected) throw new EngineFault(issue('rally.staleFile'))
     }
     check()
@@ -269,7 +290,7 @@ async function publish(
       await doc.save(model.plan.revision, file!.revision, async (source, guard) => {
         const path = mkdtempSync(join(root, 'rally-')),
           directory = basename(path)
-        const data = [json(source), stringify(source), json(assets), json(binding(state))]
+        const data = [json(source), stringify(source), json(assets), json(bindings)]
         const files = Object.fromEntries(
           filenames.map((name, i) => {
             writeFileSync(join(path, name), data[i], { flag: 'wx' })
@@ -280,7 +301,7 @@ async function publish(
         const pending = join(path, 'entry.json')
         writeFileSync(
           pending,
-          json({ version: 1, definition: workshopV4.contentId, directory, files, revision }),
+          json({ version, definition: workshopV4.contentId, directory, files, revision }),
           { flag: 'wx' },
         )
         beforeReplace?.()

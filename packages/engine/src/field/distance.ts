@@ -1,5 +1,5 @@
 /** Closed triangle surfaces and pointwise distance queries. @module */
-import { Triangle, Vector3 } from 'three'
+import { Triangle, Vector3 } from '../spatial/math.js'
 import type { Geometry } from '../geometry/index.js'
 import type { Vec3 } from '../spatial/index.js'
 export type TriangleSurface = Pick<Geometry, 'positions' | 'corners' | 'space'>

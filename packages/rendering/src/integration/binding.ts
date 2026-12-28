@@ -11,6 +11,7 @@ import { fieldHost } from '../features/field/host'
 import { createRaster, squareSpacing, type Raster } from '../features/field/raster'
 import { groundPublication } from '../features/terrain/window'
 import type { HostModule, RenderWorld } from '../host'
+import { prepareDelta, sceneVersion, type SceneUpdate } from '../scene/changes'
 import { freeze, same } from '../ir/data'
 import { fail } from '../ir/fault'
 import { checkBindings, validateBoundValue, type RenderPort, type RenderPorts } from '../ir/semantics'
@@ -25,7 +26,7 @@ export type FrameInputs = PublishedInputs &
     /** Read an isolated copy of a grid. */
     raster(id: string): Raster
     /** Bind this exact cut to a render world, without mutating the caller's world. */
-    apply(world: RenderWorld): RenderWorld
+    apply(world: RenderWorld, change?: SceneUpdate): RenderWorld
   }>
 export type OutputProvider<S> = Readonly<{
   read(commit: WorldCommit<S>): Result<Readonly<Record<string, Value | FieldPlan>>>
@@ -113,9 +114,11 @@ function openBinding<S>(
           fail('clock', [source], 'A publication must use its producer clock.')
       }
       type Bundle = { frame: FrameInputs; rasters: Map<string, Raster> }
+      // A producer revision alone collides when the source world is restored.
+      let serial = 0
       let published: Bundle | undefined
       let latest: WorldCommit<S> | undefined
-      let active = new WeakMap<RenderWorld, Bundle>()
+      let active = new WeakMap<RenderWorld, Bundle & { source: RenderWorld }>()
       let disposed = false,
         busy = false
       const used = (world: RenderWorld) => {
@@ -189,6 +192,8 @@ function openBinding<S>(
           revision: (published?.frame.stamp.revision ?? 0) + 1,
           source: ['published'],
         })
+        const projected = new WeakMap<RenderWorld, RenderWorld>()
+        const applied = new WeakMap<RenderWorld, WeakMap<SceneUpdate, RenderWorld>>()
         const frame: FrameInputs = Object.freeze({
           stamp,
           tick: commit.tick,
@@ -198,8 +203,33 @@ function openBinding<S>(
             if (!grid) fail('missingInput', [id], 'Unknown published raster.')
             return createRaster({ ...grid, origin: [...grid.origin] }, grid.data.slice(), 1)
           },
-          apply(base: RenderWorld) {
+          apply(base: RenderWorld, change?: SceneUpdate) {
             if (disposed) fail('disposed', [], 'World binding is disposed.')
+            if (change) {
+              if (!same(change.version.publication, stamp))
+                fail(
+                  'staleInput',
+                  ['sceneUpdate', 'publication'],
+                  'A bound scene update must name the pinned producer stamp.',
+                )
+              const parent = active.get(base)?.source ?? base
+              const prior = applied.get(parent)?.get(change)
+              if (prior) return prior
+              const world = frame.apply(prepareDelta(parent, change))
+              let entries = applied.get(parent)
+              if (!entries) applied.set(parent, (entries = new WeakMap()))
+              entries.set(change, world)
+              return world
+            }
+            const published = sceneVersion(base)?.publication
+            if (published && !same(published, stamp))
+              fail(
+                'staleInput',
+                ['world', 'publication'],
+                'The scene belongs to a different producer stamp.',
+              )
+            const prior = projected.get(base)
+            if (prior) return prior
             const table = base.deformations
             if (
               table &&
@@ -219,9 +249,10 @@ function openBinding<S>(
             const world = {
               ...base,
               id: JSON.stringify([base.id, scope.id, scope.generation]),
-              revision: base.revision + stamp.revision,
+              revision: ++serial,
             }
-            active.set(world, { frame, rasters: grids })
+            projected.set(base, world)
+            active.set(world, { frame, rasters: grids, source: base })
             return world
           },
         })

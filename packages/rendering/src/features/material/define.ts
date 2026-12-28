@@ -2,6 +2,7 @@ import { material, module, wgsl } from '../../ir/build'
 import { hashText } from '../../shader/hash'
 import type { Id, Material } from '../../ir/types'
 import type { MaterialSet } from './contract'
+import { recordSurface } from './operation'
 import { print, steps, type Surface } from './node'
 
 export type MaterialOptions = Readonly<{
@@ -19,6 +20,7 @@ export function defineMaterial(id: Id, from: Surface, options: MaterialOptions =
   const { body, uses, uniforms } = print(from)
   const has = (role: string) => steps(from).some((item) => item.role === role)
   return material(id, {
+    graph: recordSurface(from),
     sets: setsOf({ transparent, masked: has('cuts'), emissive: has('emits') }),
     ...(description && { description }),
     ...(doubleSided && { doubleSided }),

@@ -40,6 +40,7 @@ export async function buildStandalone({
   assets = [],
   localNotices = [],
   configFile = false,
+  assetsInlineLimit = 2000000,
 }) {
   const id = basename(game)
   if (!/^[A-Z][A-Za-z]*$/.test(title) || title.toLowerCase() !== id)
@@ -53,7 +54,7 @@ export async function buildStandalone({
       target: 'es2022',
       outDir,
       emptyOutDir: false,
-      assetsInlineLimit: 2000000,
+      assetsInlineLimit,
       chunkSizeWarningLimit: 1200,
     },
   })

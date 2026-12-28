@@ -1,10 +1,16 @@
+import { historyStep, type Transition } from '../../../packages/rendering/src/features/temporal/policy'
+import { jitterOffset, jitterPhases } from '../../../packages/rendering/src/scene/camera'
+import { loadEnvironment } from './environment'
+import { photoDocument, photoRenderer, photoWorld, type Stage } from './photography'
+import { publication } from './binding'
+import { displaced } from './pressings'
 import { device, checked } from '../verify-device'
 import { probe } from '../p2-page'
 import { audit } from '../verify-view'
 import { render } from '../../../packages/rendering/src'
 import { checkGlass } from '../../../packages/rendering/tests/gpu/glass.scene'
 import { control } from './control'
-import { buildCar, changeWing } from './car'
+import { buildCar, buildV4, changeWing } from './car'
 import { type State, base } from './parts'
 import { camera, type Shot, type Studio, sweep, motion } from './camera'
 import { studio, showroom, documentFor } from './scene'
@@ -12,6 +18,7 @@ import { rallyLod } from './lod'
 import { allocations, screenClock, onDisplay, editStamp } from './observation'
 import limits from '../../../docs/features/procedural-modeling/verification/v3/design/limits.json'
 
+export type Variant = 'M0R0' | 'M1R0' | 'M0R1' | 'M1R1'
 export type Frame = {
   shot: Shot
   style?: Studio
@@ -24,27 +31,63 @@ export type Frame = {
   preview?: boolean
 }
 let idx = 0
-async function prepare(width: number, height: number, style: Studio, stamp = false) {
+async function prepare(
+  width: number,
+  height: number,
+  style: Studio,
+  stamp = false,
+  variant: Variant = 'M0R0',
+  stage: Stage = 'photo',
+) {
+  const env = variant.endsWith('R1')
+    ? await loadEnvironment(style === 'outdoor' ? 'outdoor' : 'studio')
+    : null
+  const jitter = !!env && stage === 'photo'
   const log = audit(device),
     memory = allocations(log.wrapped),
-    renderer = showroom(memory.wrapped)
+    renderer = env ? photoRenderer(memory.wrapped, env) : showroom(memory.wrapped)
+  const build = variant.startsWith('M1') ? buildV4 : buildCar
   const make = studio(),
-    car = buildCar(),
+    car = build(),
     lod = rallyLod(car)
-  function world(...args: Parameters<typeof make>) {
-    const w = make(...args)
+  let current = car
+  const photo = env ? photoWorld(env, stage) : undefined
+  function world(a: ReturnType<typeof car.artifact>, s: State, style: Studio, control = false) {
+    const w = photo ? photo(current, a, s, style, control) : make(a, s, style)
     return stamp ? { ...w, environment: { ...w.environment, 'rally.revision': w.revision } } : w
   }
-  const document = documentFor(style)
+  const document = env ? photoDocument(style, env, stage) : documentFor(style)
   const view = await renderer.view({
     id: 'showroom',
     world: world(car.artifact(), base, style),
     document: stamp ? render.define('RallyRevision', document, editStamp) : document,
     camera: camera('Bfront'),
     size: [width, height],
-    jitter: false,
+    jitter,
   })
-  let current = car
+  let owner: ReturnType<typeof publication> | undefined
+  let active: typeof car | undefined
+  let transition: Transition | null = null
+  let trajectory = ''
+  let sampleTime = 0
+  let present: ((cut: boolean) => Promise<unknown>) | undefined
+  async function expose(cut: boolean) {
+    const step: Transition = {
+      continuity: cut ? 'cameraCut' : 'continuous',
+      time: sampleTime,
+      sameScope: true,
+      sameProjectionModel: true,
+      scale: [1, 1],
+    }
+    const history = historyStep(transition, step)
+    view.render({ time: step.time, delta: history.delta, cut: history.cut })
+    await device.idle()
+    const proof = view.inspect()
+    if (!proof.execution.submitted) throw Error('Missing display acknowledgement')
+    transition = step
+    sampleTime += 1 / 60
+    return proof.frame
+  }
   let previous = new Set(car.artifact().meshes)
   let pendingPreview = false
   async function draw(frame: Frame) {
@@ -61,7 +104,7 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
       current.state.flare !== state.flare ||
       current.state.wideRim !== state.wideRim
     )
-      current = state.flare || state.wideRim ? buildCar(state) : car
+      current = state.flare || state.wideRim ? build(state) : car
     pendingPreview = !!frame.preview
     const result = sample && !frame.full ? lod.update(state, cam) : undefined
     const a = frame.control
@@ -78,10 +121,40 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
         mm = Math.max(mm, Math.abs(mesh.positions[i]) * 1000)
       wing = { mm, vertices: mesh.positions.length / 3 }
     }
-    const prepared = world(a, state, style)
+    const prepared = world(a, state, style, frame.control)
     await view.update({ camera: cam, world: prepared })
-    view.render({ time: 0, delta: 1 / 60 })
-    await device.idle()
+    if (active !== current || frame.control) {
+      owner?.dispose()
+      active = frame.control ? undefined : current
+      owner = active?.kit ? publication(displaced(active.kit.front, state.flare)) : undefined
+    }
+    const detailed =
+      result?.full ?? (frame.preview ? changeWing(current, state, false).artifact(state) : a)
+    const quality = frame.preview ? 'preview' : 'detail'
+    present = async (cut: boolean) => {
+      const token = owner
+        ? await owner.present(current, detailed, a, quality, 1, () => expose(cut))
+        : undefined
+      const frame = token?.frame ?? (await expose(cut))
+      const inspection = view.inspect()
+      return {
+        frame,
+        cut,
+        token,
+        jitter: jitter ? jitterOffset(frame, jitterPhases(inspection.renderSize[1], height)) : [0, 0],
+        probes: inspection.metrics['render.probes.faces'] ?? 0,
+      }
+    }
+    const group =
+      frame.motion !== undefined
+        ? 'motion' + String(frame.full)
+        : frame.sweep !== undefined
+          ? 'sweep'
+          : 'still'
+    const first = await present(
+      trajectory !== group || group === 'still' || frame.motion === 0 || frame.sweep === 0,
+    )
+    trajectory = group
     const inspection = view.inspect()
     if (!inspection.execution.submitted) throw Error('Missing submission')
     const writes = log.take()
@@ -92,6 +165,7 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
     if (elapsed > limits.guardMs.frame) throw Error('Frame timeout')
     return {
       state,
+      ...(env ? { first, environment: env.digest } : {}),
       created,
       ...(frame.audit ? { writes } : {}),
       before,
@@ -105,6 +179,19 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
   }
   return {
     draw,
+    async warmProbe() {
+      if (!env || style !== 'studio' || present) throw Error('Unexpected preparation')
+      const frame = await expose(!transition)
+      const faces = view.inspect().metrics['render.probes.faces'] ?? 0
+      log.take()
+      return { frame, faces }
+    },
+    async settle() {
+      if (!present) throw Error('No pending shot')
+      const row = await present(false)
+      log.take()
+      return row
+    },
     async sequence() {
       const { warmup, frameMs } = limits.samples
       // A slow frame may leave the browser unable to run a local timeout.
@@ -136,6 +223,7 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
       return { warmup, frames, timestamps }
     },
     finish() {
+      owner?.dispose()
       const allocation = memory.report()
       view.dispose()
       renderer.dispose()
@@ -159,10 +247,12 @@ Object.assign(globalThis, {
         renderer.dispose()
       }
     }),
-  setup: ([w, h, style, stamp]: [number, number, Studio, boolean?]) =>
+  setup: ([w, h, style, stamp, variant, stage]: [number, number, Studio, boolean?, Variant?, Stage?]) =>
     checked(async () => {
-      scene = await prepare(w, h, style, stamp)
+      scene = await prepare(w, h, style, stamp, variant, stage)
     }),
+  warmProbe: () => checked(() => scene!.warmProbe()),
+  settle: () => checked(() => scene!.settle()),
   draw: (frame: Frame) => checked(() => scene!.draw(frame)),
   closeScene: () =>
     checked(async () => {

@@ -1,0 +1,152 @@
+{
+  "code": "D18",
+  "api": "webgpu",
+  "chrome": "159.0.8154.113",
+  "height": 720,
+  "errors": [],
+  "start": {
+    "frames": 13,
+    "state": "작업\n원본\n선택\n전체\n색 변경\n0 / 80\n오류\n28\n최초 통과\n—",
+    "detail": {
+      "time": "0.233",
+      "eye": [
+        4.2,
+        6.2,
+        12.3
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "20ciwgljaf41i1i3hfncwx",
+      "size": [
+        1280,
+        720
+      ],
+      "passes": 46
+    }
+  },
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "name": "",
+    "fallback": false
+  },
+  "actions": [
+    {
+      "label": "1\n강우 조건",
+      "frames": 27,
+      "state": "작업\n원본\n선택\n비가 온 곳\n색 변경\n0 / 80\n오류\n28\n최초 통과\n—",
+      "detail": {
+        "time": "0.500",
+        "eye": [
+          4.2,
+          6.2,
+          12.3
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 24,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 46
+      }
+    },
+    {
+      "label": "2\n지붕 제외",
+      "frames": 33,
+      "state": "작업\n원본\n선택\n비가 온 곳 + 지붕 제외\n색 변경\n0 / 80\n오류\n28\n최초 통과\n—",
+      "detail": {
+        "time": "0.633",
+        "eye": [
+          4.2,
+          6.2,
+          12.3
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 32,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 47
+      }
+    }
+  ]
+}

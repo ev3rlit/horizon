@@ -1,6 +1,6 @@
 import { cellSize, type viewFields } from '../shader/view'
 import { multiply, normalize, rotate, splitPosition, subtract, transform, type Matrix } from './math'
-import type { Camera, Vec3 } from './types'
+import type { ViewCamera as Camera, Vec3 } from './types'
 
 /** Sunny 16 at ISO 100. A camera without exposure settings uses these. */
 export const defaultExposure = { aperture: 16, shutter: 1 / 125, iso: 100 } as const
@@ -49,28 +49,62 @@ export function projectionMatrix(
   // The z column times -z divides out to a constant clip offset.
   return [f / aspect, 0, 0, 0, 0, f, 0, 0, -2 * jitter[0], 2 * jitter[1], 0, -1, 0, 0, near, 0]
 }
-/** Inverts a matrix from `projectionMatrix` exactly. */
-const inverseProjection = (p: Matrix): number[] => [
-  1 / p[0],
-  0,
-  0,
-  0,
-  0,
-  1 / p[5],
-  0,
-  0,
-  0,
-  0,
-  0,
-  1 / p[14],
-  p[8] / p[0],
-  p[9] / p[5],
-  -1,
-  0,
-]
+/** Build the finite orthographic transform with the same clip conventions as the infinite perspective camera. */
+export function orthographicMatrix(
+  height: number,
+  aspect: number,
+  near: number,
+  far: number,
+  jitter: readonly [number, number] = [0, 0],
+): number[] {
+  return [
+    2 / (height * aspect),
+    0,
+    0,
+    0,
+    0,
+    2 / height,
+    0,
+    0,
+    0,
+    0,
+    1 / (far - near),
+    0,
+    2 * jitter[0],
+    -2 * jitter[1],
+    far / (far - near),
+    1,
+  ]
+}
+/** Return the vertical metres per pixel at one metre (all distances for orthographic views). */
+export function pixelHeight(camera: Camera, rows: number): number {
+  return (camera.projection === 'orthographic' ? camera.height : 2 * Math.tan(camera.fov / 2)) / rows
+}
+/** Return inverse projection without inverting the rigid view transform. */
+const inverseProjection = (p: Matrix): number[] =>
+  p[15] === 1
+    ? [
+        1 / p[0],
+        0,
+        0,
+        0,
+        0,
+        1 / p[5],
+        0,
+        0,
+        0,
+        0,
+        1 / p[10],
+        0,
+        -p[12] / p[0],
+        -p[13] / p[5],
+        -p[14] / p[10],
+        1,
+      ]
+    : [1 / p[0], 0, 0, 0, 0, 1 / p[5], 0, 0, 0, 0, 0, 1 / p[14], p[8] / p[0], p[9] / p[5], -1, 0]
 
 /** Six planes `(n, d)` with `dot(n, p) + d >= 0` inside, in camera relative space. Order:
- * left, right, bottom, top, near, and a plane that passes everything instead of a far plane. */
+ * left, right, bottom, top, near and far. Infinite perspective views have a neutral far plane. */
 export function frustumPlanes(viewProjection: Matrix): readonly (readonly number[])[] {
   const row = (r: number) => [0, 1, 2, 3].map((c) => viewProjection[c * 4 + r])
   const [x, y, z, w] = [row(0), row(1), row(2), row(3)]
@@ -85,7 +119,7 @@ export function frustumPlanes(viewProjection: Matrix): readonly (readonly number
     plane(w, y, 1),
     plane(w, y, -1),
     plane(w, z, -1),
-    [0, 0, 0, 1],
+    viewProjection[15] === 1 ? plane(z, z, 1) : [0, 0, 0, 1],
   ]
 }
 /** Returns whether a sphere may touch the inside of all planes. */
@@ -99,6 +133,7 @@ export const sphereInFrustum = (
 /** What the next frame needs to know about this one. */
 export type CameraFrame = Readonly<{
   position: Vec3
+  orthographic?: boolean
   stableViewProjection: Matrix
   jitter: readonly [number, number]
 }>
@@ -115,7 +150,10 @@ function matrices(camera: Camera, aspect: number, jitter: readonly [number, numb
   // The camera is the origin, so the view matrix is the transposed rotation alone.
   const view = [...[0, 1, 2].flatMap((i) => [axes[0][i], axes[1][i], axes[2][i], 0]), ...[0, 0, 0, 1]]
   const rotation = [...axes[0], 0, ...axes[1], 0, ...axes[2], 0, 0, 0, 0, 1]
-  const projection = projectionMatrix(camera.fov, aspect, camera.near, jitter)
+  const projection =
+    camera.projection === 'orthographic'
+      ? orthographicMatrix(camera.height, aspect, camera.near, camera.far, jitter)
+      : projectionMatrix(camera.fov, aspect, camera.near, jitter)
   return { view, rotation, projection, viewProjection: multiply(projection, view) }
 }
 
@@ -135,7 +173,9 @@ export function cameraValues(
     seed?: number
   }>,
 ): Readonly<{ values: ViewValues; planes: readonly (readonly number[])[]; next: CameraFrame }> {
-  const { render, output, previous } = frame
+  const { render, output } = frame
+  const orthographic = camera.projection === 'orthographic'
+  const previous = !!frame.previous?.orthographic === orthographic ? frame.previous : null
   const { cell, local } = splitPosition(camera.position)
   const offset = frame.jitter
     ? jitterOffset(frame.frame, jitterPhases(render[1], output[1]))
@@ -150,7 +190,7 @@ export function cameraValues(
   const shift = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ...moved, 1]
   return {
     planes: frustumPlanes(stable),
-    next: { position: camera.position, stableViewProjection: stable, jitter },
+    next: { position: camera.position, orthographic, stableViewProjection: stable, jitter },
     values: {
       viewProjection,
       inverseViewProjection: multiply(rotation, inverseProjection(projection)),
@@ -171,7 +211,7 @@ export function cameraValues(
       jitter,
       previousJitter: previous ? previous.jitter : jitter,
       exposure: exposureOf(camera),
-      pixelAngle: (2 * Math.tan(camera.fov / 2)) / render[1],
+      pixelAngle: pixelHeight(camera, render[1]),
       historyValid: previous ? 1 : 0,
       seed: frame.seed ?? hashFrame(frame.frame),
     },

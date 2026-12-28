@@ -18,7 +18,7 @@ export function BindingEditor({ editor }: { editor: Editor }) {
       return panel[direction].map((p) => ({
         ref: { tool: id, port: p.id },
         title: panel.title,
-        type: p.type,
+        type: p.contract ?? p.type,
         clock: p.clock,
         unit: p.unit,
       }))

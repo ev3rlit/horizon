@@ -54,8 +54,8 @@ function loft(end: number, u: number, v: number): V {
 // The face and hood climb the same rail at different speeds. Blend their
 // interior sections across the fold. The blend dies quadratically at both
 // ends, preserving the source positions and transverse derivatives.
-function corner(end: number, u: number, v: number): V {
-  const w = 0.09 * (4 * u * (1 - u)) ** 2
+export function corner(end: number, u: number, v: number, width = 0.09): V {
+  const w = width * (4 * u * (1 - u)) ** 2
   const d = v - 0.75
   if (Math.abs(d) >= w || u <= 0 || u >= 1) return loft(end, u, v)
   const t = (d + w) / (2 * w),
@@ -72,14 +72,13 @@ function corner(end: number, u: number, v: number): V {
 // The stamped panel has 72 vertical cuts and the wing has 16. Retain every
 // station on both rails and triangulate the intervening strip once. Sampling
 // a finer copy of the same cubic at the join would leave slits at its chords.
-function cornerMesh(end: number, id: string) {
-  const cols = 28,
-    rows = 72,
+export function cornerMesh(end: number, id: string, width = 0.09, cols = 28) {
+  const rows = 72,
     rail = 16
   const mesh = sheetMesh(id, {
     columns: cols - 1,
     rows,
-    at: (u, v) => mm(corner(end, (1 + u * (cols - 1)) / cols, 0.25 + 0.75 * v)),
+    at: (u, v) => mm(corner(end, (1 + u * (cols - 1)) / cols, 0.25 + 0.75 * v, width)),
     uv: (u, v) => [(1 + u * (cols - 1)) / cols, v],
   })
   const positions = new Float32Array(mesh.positions.length + 3 * (rail + 1))
@@ -125,7 +124,7 @@ export function flank(car: Car) {
     const a = car.group(side < 0 ? 'Left' : 'Right', 'body', transform(Z, Z, [side, 1, 1]))
     for (const end of [-1, 1]) {
       const name = end === 1 ? 'Nose' : 'Tail'
-      a.add(name, 'body', () => cornerMesh(end, name))
+      a.add(name, 'body', () => cornerMesh(end, name, car.kit && end > 0 ? 0.07 : 0.09))
       a.surface(name + 'Sill', 'body', (u, v) => corner(end, u, 0.25 * v), 28, 24, end < 0)
     }
   }

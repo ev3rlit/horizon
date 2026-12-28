@@ -109,6 +109,41 @@ test('publish the whole world cut once, pin both consumers, release the owner', 
   assert.equal(b.publish({ ...current, tick: 2, at: 1200, state: { value: 2 } }).ok, false)
   assert.equal(unwrap(b.pin()).tick, 1)
   unwrap(b.publish({ ...current, tick: 3, at: 2000, state: { value: 0.8 } }))
+  const oldWorld = { ...world(), revision: 7 }
+  const rewind = { ...oldWorld, revision: 6 }
+  const before = frame.apply(oldWorld)
+  const after = unwrap(b.pin()).apply(rewind)
+  assert.notEqual(before.revision, after.revision)
+  assert.equal(frame.apply(oldWorld), before)
+  const version = {
+    world: oldWorld.id,
+    lineage: 'session',
+    base: 7,
+    publication: frame.stamp,
+    snapshot: 'first',
+  }
+  const snapshot = { kind: 'snapshot', world: oldWorld, version } as const
+  const installed = frame.apply(oldWorld, snapshot)
+  assert.equal(frame.apply(oldWorld, snapshot), installed)
+  const next = unwrap(b.pin())
+  const delta = {
+    kind: 'delta',
+    parent: version,
+    version: { ...version, publication: next.stamp, snapshot: 'rewind', base: 6 },
+    rows: [],
+    environment: { 'wind.speed': 45 },
+  } as const
+  assert.throws(() => frame.apply(installed, delta), /pinned producer/)
+  const updated = next.apply(installed, delta)
+  assert.equal(next.apply(installed, delta), updated)
+  assert.equal(updated.environment['wind.speed'], 45)
+  assert.equal(updated.id, installed.id)
+  assert.notEqual(updated.revision, installed.revision)
+  assert.throws(() => next.apply(oldWorld, delta), /parent/)
+  assert.throws(
+    () => next.apply(installed, { ...delta, version: { ...delta.version, snapshot: 'first' } }),
+    /new immutable/,
+  )
   assert.equal(frame.values.value, 0.2)
   assert.equal(unwrap(b.pin()).values.value, 0.8)
   frame.raster('ground').data[0] = 0

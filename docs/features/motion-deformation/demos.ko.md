@@ -2,6 +2,10 @@
 
 [통합 설계](contract.ko.md) · [고정 입력 검산](cases.mts) · [시험 H~U](verification.ko.md) · [패키지](packages.ko.md)
 
+**[에디터 예제 월드 상세 기획](demo-world.ko.md)**에서 아래 사례의 기술을 한 월드에 조립한다. [구역별 조작](demo-world.ko.md#walk)과 [결과에서 원본 선언을 찾아 수정하는 과정](demo-world.ko.md#edit)을 함께 설계했다.
+
+**모션 기술 데모를 제안하기 전에** [기술 데모 공통 규칙](../../../rules/technical-demos/README.md)과 [모션 장면 검토 항목](one-beat-ahead-retrospective.ko.md#review)을 읽는다. 아래 D1~D12는 설계 사례다.
+
 **첫 세 장면에서 조작하는 값은 바람, 지지체의 속도, 여행자의 목표다.** 화면을 멈추고 한 점이나 발 하나를 선택하면 원본 호출, 입력의 판, 적용된 제약, 최종 위치까지 거슬러 올라갈 수 있어야 한다. 화면 제작과 독립적으로 실행한 [CPU 검산](verification.ko.md#run)은 아래에 따로 표시했다. 코드는 03의 제안 문법이다.
 
 <a id="tree"></a>
@@ -88,4 +92,4 @@ const body = pipe(mesh,
 | D11 · 편집실과 공연장 | motion-authoring·motion-exchange. 궤적을 고치고 원본과 베이크 결과를 겹쳐 본다. | 고정 접촉을 건드리는 키 축약은 실패한다. 취소 후 원본 키·사건을 복원한다. |
 | D12 · 바람 속 군집과 두 관찰자 | motion-runtime·motion-inspect·rendering. 개체를 늘리고 뷰 하나를 잠시 멈춘다. | 미리 합친 보행과 각기 다른 발 잠금을 구분한다. 재개한 뷰는 마지막으로 본 표면을 읽는다. |
 
-D4~D6 검산은 표의 숫자와 상태 전이만 확인한다. D7~D12는 설계 사례다. 모두 실제 설치 패키지의 [인수 시험](verification.ko.md)과 [데모 착수 조건](../execution/v2/integration.ko.md#데모-착수-조건)을 확인한 뒤 별도 화면으로 제작한다. 실제 예제 프로젝트는 [저장소 시작 가이드](../../guides/start.ko.md)를 따른다.
+D4~D6 검산은 표의 숫자와 상태 전이만 확인한다. D1~D12를 제작할 때는 실제 설치 패키지의 [인수 시험](verification.ko.md)과 [데모 착수 조건](../execution/v2/integration.ko.md#데모-착수-조건)을 확인한다. 예제 프로젝트는 [저장소 시작 가이드](../../guides/start.ko.md)를 따른다. 동작 검사는 에디터의 예제 목록에서 같은 장면을 열어 재생·선택·수정할 수 있게 한다.

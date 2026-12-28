@@ -1,0 +1,16 @@
+✔ preorder threads each placement and links only its resident slots across holes (1.072417ms)
+✔ zero placements still bind safely and no two invocations can write the same scene slot (1.42775ms)
+✔ feedback rejects stale or partial results and decodes priorities using the directory and byte offset (0.183042ms)
+✔ geometry consumes the current GPU cut directly, clearing both outputs before every traversal (49.979708ms)
+✔ WebGPU agrees with the CPU cut for every sibling residency subset, across workgroups and camera history (1122.094958ms)
+✔ a compact dispatch drives both raster passes and resolves only after the depth election (23.736708ms)
+✔ the WGSL linker makes only the field being elected atomic in each phase (19.716916ms)
+✔ WebGPU preserves coverage, nearest depth and ties across the compute/hardware split (1753.402333ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3919.766834

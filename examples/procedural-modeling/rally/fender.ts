@@ -1,3 +1,4 @@
+import { displaced, stitchPreview } from './pressings'
 import {
   materializeModel,
   modelSourceSchema,
@@ -188,12 +189,20 @@ export function sheet(source: ModelSource, preview = false) {
 }
 export function fenders(car: Car, s: State, mode?: 'preview' | 'final') {
   for (const end of mode ? [1] : [-1, 1]) {
-    const source = wingSource(end, end > 0 ? s.flare : 0)
+    const source = car.kit
+      ? end > 0
+        ? displaced(car.kit.front, s.flare)
+        : car.kit.rear
+      : wingSource(end, end > 0 ? s.flare : 0)
     const preview = mode === 'preview'
     const a = sheet(mode ? { ...source, outputs: ['left'] } : source, preview)
     for (const side of mode ? [-1] : [-1, 1]) {
       const { add, tube, surface, box } = car.group(axle(side, end))
-      const { mesh } = a.instances.find((i) => i.part === (side < 0 ? 'left' : 'right'))!
+      const { mesh: draft } = a.instances.find((i) => i.part === (side < 0 ? 'left' : 'right'))!
+      const mesh =
+        preview && car.kit
+          ? stitchPreview(draft, sheet({ ...source, outputs: ['left'] }).instances[0].mesh)
+          : draft
       add('Fender', 'body', () => mesh, Z, Z, axle(side, end) + 'Wing', [-side, 1, 1])
       // Get the lip from the evaluated boundary, including the local edit, not from a second circle.
       const boundary: V[] = []
@@ -209,17 +218,35 @@ export function fenders(car: Car, s: State, mode?: 'preview' | 'final') {
       boundary.sort((a, b) => a[2] - b[2])
       if (boundary.length !== (preview ? 33 : 65))
         throw Error('Broken arch boundary: ' + boundary.length)
-      tube(
-        'Lip',
-        'body',
-        boundary.map(([x, y, z]) => {
-          // Roll the lip away from the tyre around the actual arch, including its feet.
-          const angle = Math.atan2(y - 326, z - end * 1210)
-          return [x - side * 4, y + 4 * Math.sin(angle), z + 3.8 * Math.cos(angle)]
-        }),
-        4,
-        10,
-      )
+      if (car.kit) {
+        surface(
+          'Lip',
+          'body',
+          (u, v) => {
+            const [x, y, z] =
+              boundary[Math.max(0, Math.min(boundary.length - 1, Math.round(u * (boundary.length - 1))))]
+            const angle = Math.atan2(y - 326, z - end * 1210)
+            const t = (Math.min(1, (8 * v) / 7) * Math.PI) / 2
+            const depth = 1.5 * (1 - Math.cos(t)) + 8 * Math.max(0, v * 8 - 7)
+            const radial = 1.5 * Math.sin(t)
+            return [x - side * depth, y + radial * Math.sin(angle), z + radial * Math.cos(angle)]
+          },
+          boundary.length - 1,
+          8,
+          side > 0,
+        )
+      } else
+        tube(
+          'Lip',
+          'body',
+          boundary.map(([x, y, z]) => {
+            // Roll the lip away from the tyre around the actual arch, including its feet.
+            const angle = Math.atan2(y - 326, z - end * 1210)
+            return [x - side * 4, y + 4 * Math.sin(angle), z + 3.8 * Math.cos(angle)]
+          }),
+          4,
+          10,
+        )
       const point = (u: number, v: number): V => {
         const t = u * (boundary.length - 1),
           i = Math.max(0, Math.min(boundary.length - 2, Math.floor(t)))

@@ -1,5 +1,6 @@
 // 02 design experiment only. Run from the repository root with node --import tsx.
 // Evaluate isolated, clamped strips through the current engine. Never replace the car.
+import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { wingSource, sheet } from '../../../../../examples/procedural-modeling/rally/fender.ts'
 import {
@@ -216,6 +217,12 @@ for (const k of [1, 2, 4, 8]) {
     const [n, e] = doc.program.compose
     n.options = { ...(end === 1 ? base : rear), id: n.options.id }
     e.options.weights = end === 1 ? weights : { [Object.keys(rear.points)[0]]: 0 }
+    if (mm === 0 && process.argv[2]) {
+      const name = end === 1 ? 'front' : 'rear'
+      writeFileSync(process.argv[2] + '/' + name + '.source.json', JSON.stringify(doc) + '\n', {
+        flag: 'wx',
+      })
+    }
     const moved = offsetSurface(n.options, e.options)
     if (end === 1) {
       const expected = mm === 0 ? base : mm === 12 ? wide : middle

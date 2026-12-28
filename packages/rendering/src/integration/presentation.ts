@@ -36,7 +36,12 @@ export type PresentedFrame = Readonly<{
   committedThrough: number
 }>
 export type PresentationRequest = DisplayGroupRequest &
-  Readonly<{ world: RenderWorld; committedThrough: number; extracted?: ExtractedScene }>
+  Readonly<{
+    world: RenderWorld
+    committedThrough: number
+    extracted?: ExtractedScene
+    authorize?: () => boolean
+  }>
 
 /** Use one external frame request per display group. The simulation cutoff is supplied in
  * producer microseconds, never inferred from presentation time. */
@@ -108,6 +113,8 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
         },
         commit() {
           try {
+            if (active!.request.authorize && !active!.request.authorize())
+              return { status: 'failed', error: issue('render.authority'), retry: false }
             active!.accepted = group.render(active!.request)
             return { status: 'committed', warnings: [] }
           } catch (error) {
@@ -150,6 +157,7 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
                 if (!checked.ok) return checked
               }
               candidate = active
+              if (input.authorize && !input.authorize()) return err(issue('render.authority'))
             } else {
               const pinned = binding.pin()
               if (!pinned.ok) return pinned

@@ -6,10 +6,10 @@
 
 ## 03 Ultra 통합 구현
 
-**다음 작업은 03 Ultra 통합 구현이다.** [통합 설계](contract.ko.md), [인수 시험 18개](contract.ko.md#acceptance)와 [진행 기록](progress.ko.md)을 기준으로 아래 블록 하나를 쓴다. [01에서 대조한 원본](analysis.ko.md)은 판본과 입력이 달라진 곳만 다시 조사한다. P 번호는 Spellimals 예제에 한정한다.
+**[03 통합 구현 완료](implementation.ko.md) · 다음 작업은 [04 Persistent 측정과 개선](#measure)이다.** 03을 재현하거나 변경된 범위를 다시 구현할 때는 [통합 설계](contract.ko.md), [인수 시험 18개](contract.ko.md#acceptance)와 [진행 기록](progress.ko.md)을 기준으로 아래 블록 하나를 쓴다. [01에서 대조한 원본](analysis.ko.md)은 판본과 입력이 달라진 곳만 다시 조사한다. P 번호는 Spellimals 예제에 한정한다.
 
 ```text
-main에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 지침과 contract.ko.md, development.ko.md에 따라 Spellimals 강화학습 예제 P0~P5 전체를 03 Ultra로 구현해 주세요.
+현재 작업 브랜치에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 지침과 contract.ko.md, development.ko.md에 따라 Spellimals 강화학습 예제 P0~P5 전체를 03 Ultra로 구현해 주세요.
 첫 실행은 P0-A부터, 재개할 때는 progress.ko.md에서 아직 통과하지 않은 첫 시험부터 시작하세요. 페이즈마다 정상·거부·복구를 검증한 뒤 같은 요청에서 다음 페이즈로 이어 가세요.
 
 P0. P5의 기록 형식을 처음부터 사용하세요. 원본 게임으로 47341의 두 선택과 102의 마지막 합류를 고정하세요. 첫 손패 42칸, 대상, 여러 장 채움과 거부 후 상태 보존을 시험하세요.
@@ -27,7 +27,7 @@ P0-A~P5-C의 명령·입력·기대값·실제값·근거와 미실행 사유를
 
 ## 공통 지침
 
-1. [작업 원칙](../../../AGENTS.md), [헌법 전문](../../../rules/constitution/README.md), [결정 이력](../../records/history.ko.md), [작업 규칙](../../../rules/README.md)과 [Git 규칙](../../../rules/git/README.md)을 확인한다. `main`의 현재 커밋, 작업 폴더와 기존 변경을 기록한다. 다른 작업의 편집은 보존한다. 브랜치 전환과 원격 푸시는 별도 요청이 있을 때만 한다.
+1. [작업 원칙](../../../AGENTS.md), [헌법 전문](../../../rules/constitution/README.md), [결정 이력](../../records/history.ko.md), [작업 규칙](../../../rules/README.md)과 [Git 규칙](../../../rules/git/README.md)을 확인한다. 작업 브랜치와 현재 커밋, 기준 `main`, 작업 폴더와 기존 변경을 기록한다. 03은 별도로 요청한 `feat/spellimals-rl` 워크트리에서 진행했다. 다른 작업의 편집은 보존한다. 브랜치 전환과 원격 푸시는 별도 요청이 있을 때만 한다.
 2. [엔진 사용법 찾기](../../../rules/engine-usage/README.md)와 [Everlight 스킬](../../../skills/everlight/SKILL.md)에 따라 공개 기능과 사례를 먼저 조회한다. 목록에 없으면 색인 출처와 실제 패키지의 내보내기·원본·시험을 대조한다. 분석에 열어 본 내부 코드와 예제 실행에 필요한 직접 참조를 구분한다.
 3. [연속 전투 데모](../../../examples/spellimals/demo.ts)의 아침 무리가 고르는 첫 카드와 대상만 바꾼다. 전투, 카드, 성장과 저녁의 자동 선택은 원본을 사용한다. 게임 규칙은 예제에 둔다. 관측·행동·점수·종료의 입력과 출력을 분리하고, 기존 연산으로 표현되지 않는 최소 사례가 있을 때만 공통 확장을 검토한다.
 4. [대조 경기](development.ko.md#reference)와 [시험별 기록](development.ko.md#evidence)을 쓴다. 게임 시드와 모델 초기화 시드, 1라운드 준비와 네 전이, 관전과 실행, 추천과 적용, 사람의 수정과 모델 단독 결과를 구분한다. 평가 시드로 개발하거나 자동화 결과를 참여자 성공으로 세지 않는다.
@@ -70,10 +70,11 @@ spellimals-draft-v1의 필드 순서·단위·정규화·빈 칸, 아침 한 자
 
 ## 04 Persistent 측정과 개선
 
-**시작 조건** · 03 통합본과 검증한 연결 시험용 모델, [고정 입력](development.ko.md#measure)과 [같은 환경에서 비교할 조건](contract.ko.md#measure)이 준비돼 있다. 04A와 04B는 아래 한 요청 안에서 수행한다.
+**시작 조건** · [03 통합본과 검증한 연결 시험용 모델](implementation.ko.md), [고정 입력](development.ko.md#measure)과 [같은 환경에서 비교할 조건](contract.ko.md#measure)이 준비돼 있다. 04A와 04B는 아래 한 요청 안에서 수행한다.
 
 ```text
-main에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 지침에 따라 통합본 전체의 04 Persistent 측정과 개선을 진행해 주세요.
+03 통합본이 있는 작업 브랜치에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 지침에 따라 통합본 전체의 04 Persistent 측정과 개선을 진행해 주세요.
+implementation.ko.md의 인계 기록과 examples/spellimals/learning/four.json을 확인하고 한 판본의 명세와 동결 모델을 사용하세요.
 04A에서는 110000~110003의 같은 네 여정, 16전이, 동일 장치와 CPU 설정을 고정하세요. 직렬 S, 두 워커 W, Python gRPC G, 한 화면을 켠 U를 각각 1세트 예열한 뒤 순서와 역순을 교대해 경로별 5세트를 측정하세요. 동결 모델 추론은 같은 관측과 마스크로 별도 예열 1세트, 측정 5세트를 실행하세요.
 세트별 처리량과 중앙값·범위, 경로별 20개 배치의 p95, 최고 메모리, 준비 전투·계산·대기·전송·화면·추론의 비용을 남기세요.
 완료 조건은 W 처리량이 S의 1.20배 이상이고 U가 G의 90% 이상이며, 결정별 차이·누락·중복·금지 행동 대체·미반납이 0건이고 재로딩과 수동 전환이 유지되는 것입니다. 기준에서 충족하면 변경 없이 종료하세요.
@@ -89,7 +90,7 @@ main에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 �
 **검증 기준** · [동결 평가 절차](contract.ko.md#evaluation)에 따라 [모델 평가](development.ko.md#policy)와 [개발자·플레이어 과제](development.ko.md#usability)를 서로 독립적으로 판정한다.
 
 ```text
-main에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 지침에 따라 Spellimals 강화학습 예제 전체의 05 Ultra 최종 교차 검증을 진행해 주세요.
+검증할 통합본이 있는 작업 브랜치에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 지침에 따라 Spellimals 강화학습 예제 전체의 05 Ultra 최종 교차 검증을 진행해 주세요.
 새 사본에서 안내만으로 P0-A~P5-C를 재현하세요. 원본 게임과 별도 검산기로 47341과 102, 종료 직후의 5라운드 판정, 전투 실행 0회의 재채점을 확인하세요. 직렬·워커·실제 Python gRPC·브라우저 기록과 04의 원자료를 대조하세요. 04의 미달과 소진한 한도는 유지하세요.
 코드와 조건을 먼저 동결하세요. CPU MaskablePPO, 4월드·2워커, 모델 시드 71·72·73에 같은 훈련 여정 100000~100511을 배정해 각각 2,048전이를 학습하세요. 같은 판본의 검증된 훈련 결과가 있으면 해시와 시드 순서를 확인해 재사용하세요.
 기존 자동 선택, 세 모델의 갱신 전과 마지막 갱신본을 각각 최종 시드 200000~200063에서 평가하세요. 448여정의 원본과 승수 변화를 양방향으로 대조하고 무승부를 분모에 남기세요. 누락·중복·실패가 남으면 비교 미완료입니다.

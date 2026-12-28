@@ -1,0 +1,398 @@
+{
+  "surfaces": [
+    {
+      "columns": 2,
+      "rows": 2,
+      "samples": 25,
+      "cornerNormal": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "columns": 18,
+      "rows": 16,
+      "samples": 399,
+      "cornerNormal": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "columns": 36,
+      "rows": 36,
+      "samples": 1521,
+      "cornerNormal": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "columns": 72,
+      "rows": 30,
+      "samples": 2475,
+      "cornerNormal": [
+        0,
+        0,
+        -1
+      ]
+    }
+  ],
+  "census": {
+    "preview": {
+      "emissions": 1351,
+      "rawBytes": 3445296,
+      "sheets": 158,
+      "samples": 14967,
+      "largestSheet": 500,
+      "conversion": [
+        {
+          "id": "wheel",
+          "changed": [
+            "positions",
+            "normals",
+            "indices",
+            "uvs",
+            "tangents"
+          ],
+          "bytes": 694016
+        },
+        {
+          "id": "frontDoor",
+          "changed": [
+            "positions",
+            "normals",
+            "indices",
+            "uvs",
+            "tangents"
+          ],
+          "bytes": 19072
+        },
+        {
+          "id": "wiper",
+          "changed": [
+            "positions",
+            "normals",
+            "indices",
+            "uvs",
+            "tangents"
+          ],
+          "bytes": 28384
+        }
+      ]
+    },
+    "detail": {
+      "emissions": 1365,
+      "rawBytes": 9963888,
+      "sheets": 172,
+      "samples": 47832,
+      "largestSheet": 2565,
+      "conversion": [
+        {
+          "id": "wheel",
+          "changed": [
+            "positions",
+            "normals",
+            "indices",
+            "uvs",
+            "tangents"
+          ],
+          "bytes": 1026496
+        },
+        {
+          "id": "frontDoor",
+          "changed": [
+            "positions",
+            "normals",
+            "indices",
+            "uvs",
+            "tangents"
+          ],
+          "bytes": 89280
+        },
+        {
+          "id": "wiper",
+          "changed": [
+            "positions",
+            "normals",
+            "indices",
+            "uvs",
+            "tangents"
+          ],
+          "bytes": 44032
+        }
+      ]
+    }
+  },
+  "limits": [
+    {
+      "preview": true,
+      "cases": 39,
+      "max": {
+        "meshes": 107,
+        "placements": 198,
+        "vertices": 59097,
+        "triangles": 51492,
+        "placedTriangles": 111002,
+        "bufferBytes": 3454176
+      }
+    },
+    {
+      "preview": false,
+      "cases": 39,
+      "max": {
+        "meshes": 107,
+        "placements": 198,
+        "vertices": 169390,
+        "triangles": 155424,
+        "placedTriangles": 286412,
+        "bufferBytes": 9995424
+      }
+    }
+  ],
+  "frames": [
+    {
+      "name": "더블캡",
+      "preview": true,
+      "all": {
+        "meshes": 107,
+        "placements": 198,
+        "vertices": 58953,
+        "triangles": 51404,
+        "placedTriangles": 110914,
+        "bufferBytes": 3446208,
+        "sha256": "19d096d6231ed99d7f8bcc5b8ecc0350ad3f8d8b8623f3517282a56662168148"
+      },
+      "frontDoor": {
+        "meshes": 2,
+        "placements": 4,
+        "vertices": 371,
+        "triangles": 600,
+        "placedTriangles": 1200,
+        "bufferBytes": 25008,
+        "sha256": "b89ca32c3ad18df59d0e53c02241363b0fa35e4bb18ab26a22b59b371c15d035"
+      },
+      "wiper": {
+        "meshes": 3,
+        "placements": 3,
+        "vertices": 584,
+        "triangles": 808,
+        "placedTriangles": 808,
+        "bufferBytes": 37728,
+        "sha256": "cb286296f0cdbc06918ce87fa8387731e34f9e5f8ce1d1b910863d41debd4692"
+      },
+      "wheel": {
+        "meshes": 8,
+        "placements": 32,
+        "vertices": 18864,
+        "triangles": 11832,
+        "placedTriangles": 47328,
+        "bufferBytes": 1047456,
+        "sha256": "d0a5cb3ab0e757e1894b01e36f26a9bb6ac11ec8cdb3c23470e47001bbef0acb"
+      }
+    },
+    {
+      "name": "롱베드",
+      "preview": true,
+      "all": {
+        "meshes": 107,
+        "placements": 198,
+        "vertices": 58953,
+        "triangles": 51404,
+        "placedTriangles": 110914,
+        "bufferBytes": 3446208,
+        "sha256": "095f5d30c9f40608077a0d3fe2962570eb8851746f2e2276228692fc45b3907c"
+      },
+      "frontDoor": {
+        "meshes": 2,
+        "placements": 4,
+        "vertices": 371,
+        "triangles": 600,
+        "placedTriangles": 1200,
+        "bufferBytes": 25008,
+        "sha256": "3d7baa2056e72b01339c13d6c15c41a4fe6ce70357aa14db3799966cb26a8ff8"
+      },
+      "wiper": {
+        "meshes": 3,
+        "placements": 3,
+        "vertices": 584,
+        "triangles": 808,
+        "placedTriangles": 808,
+        "bufferBytes": 37728,
+        "sha256": "2ea13bdd115b7994ad41de9bee3dc26699d19855ddf1d24359ec41947fdb394c"
+      },
+      "wheel": {
+        "meshes": 8,
+        "placements": 32,
+        "vertices": 18864,
+        "triangles": 11832,
+        "placedTriangles": 47328,
+        "bufferBytes": 1047456,
+        "sha256": "9c951a537ab47ade7ec4c58e4a4ba98f769aeddb82b825a6e6c4df2d834d4fec"
+      }
+    },
+    {
+      "name": "오프로드",
+      "preview": true,
+      "all": {
+        "meshes": 107,
+        "placements": 198,
+        "vertices": 58953,
+        "triangles": 51404,
+        "placedTriangles": 110914,
+        "bufferBytes": 3446208,
+        "sha256": "539653d684248a6ec83bac8ad4e2e8d75699178d85631f2a510f051b6c5d80cd"
+      },
+      "frontDoor": {
+        "meshes": 2,
+        "placements": 4,
+        "vertices": 371,
+        "triangles": 600,
+        "placedTriangles": 1200,
+        "bufferBytes": 25008,
+        "sha256": "6cfcca33843165cee57426a9b3e026a80399d0e6803362a50011e2c1ec7ae691"
+      },
+      "wiper": {
+        "meshes": 3,
+        "placements": 3,
+        "vertices": 584,
+        "triangles": 808,
+        "placedTriangles": 808,
+        "bufferBytes": 37728,
+        "sha256": "77505abf16ddb2e8325d7f523b3bd4d3f7e532c44fe7b66f6af0ca5482a63a69"
+      },
+      "wheel": {
+        "meshes": 8,
+        "placements": 32,
+        "vertices": 18864,
+        "triangles": 11832,
+        "placedTriangles": 47328,
+        "bufferBytes": 1047456,
+        "sha256": "5cfd451f863a8f316fe83d3e76d9837e5165d6d974f98f8f6e63532b789866b2"
+      }
+    },
+    {
+      "name": "더블캡",
+      "preview": false,
+      "all": {
+        "meshes": 107,
+        "placements": 198,
+        "vertices": 168830,
+        "triangles": 155112,
+        "placedTriangles": 286100,
+        "bufferBytes": 9964800,
+        "sha256": "5b582306a5d269259f0cc94c90639c0ec72b51803d2118af8ab934efa6320bc5"
+      },
+      "frontDoor": {
+        "meshes": 2,
+        "placements": 4,
+        "vertices": 1929,
+        "triangles": 2904,
+        "placedTriangles": 5808,
+        "bufferBytes": 127440,
+        "sha256": "c0df4be5e478527db741173f6379513d99c097b05b39723defd7057443047dd4"
+      },
+      "wiper": {
+        "meshes": 3,
+        "placements": 3,
+        "vertices": 884,
+        "triangles": 1312,
+        "placedTriangles": 1312,
+        "bufferBytes": 58176,
+        "sha256": "dcbb29c5b4d8a72fff59fb2eb215135627f6207c8f61553f0250466c096473fa"
+      },
+      "wheel": {
+        "meshes": 8,
+        "placements": 32,
+        "vertices": 30448,
+        "triangles": 19848,
+        "placedTriangles": 79392,
+        "bufferBytes": 1699680,
+        "sha256": "e3048bb10b91d825f32c8f486abc421319f826684050c3982d0b43f36bbb70d7"
+      }
+    },
+    {
+      "name": "롱베드",
+      "preview": false,
+      "all": {
+        "meshes": 107,
+        "placements": 198,
+        "vertices": 168830,
+        "triangles": 155112,
+        "placedTriangles": 286100,
+        "bufferBytes": 9964800,
+        "sha256": "0d6621d2893409839aa41217b3a65f744cbd337c519c9d08aabe6f673da089b9"
+      },
+      "frontDoor": {
+        "meshes": 2,
+        "placements": 4,
+        "vertices": 1929,
+        "triangles": 2904,
+        "placedTriangles": 5808,
+        "bufferBytes": 127440,
+        "sha256": "a997bc057e4a1c23815606385bcea7d76193cf4f9cfda3dc865a9bfc320016e2"
+      },
+      "wiper": {
+        "meshes": 3,
+        "placements": 3,
+        "vertices": 884,
+        "triangles": 1312,
+        "placedTriangles": 1312,
+        "bufferBytes": 58176,
+        "sha256": "84960f850f3500184f2066276abe5809c42c7429852ea6082b9433bd63cf2936"
+      },
+      "wheel": {
+        "meshes": 8,
+        "placements": 32,
+        "vertices": 30448,
+        "triangles": 19848,
+        "placedTriangles": 79392,
+        "bufferBytes": 1699680,
+        "sha256": "c09a827693dc309487072af0e94eaf412bd2085d5a761c5a2750c8cc7b2e467a"
+      }
+    },
+    {
+      "name": "오프로드",
+      "preview": false,
+      "all": {
+        "meshes": 107,
+        "placements": 198,
+        "vertices": 168830,
+        "triangles": 155112,
+        "placedTriangles": 286100,
+        "bufferBytes": 9964800,
+        "sha256": "4bae58054e4078ea6b16d03af52d7376913c2f7d4d6518f84c186b65ae2d79b8"
+      },
+      "frontDoor": {
+        "meshes": 2,
+        "placements": 4,
+        "vertices": 1929,
+        "triangles": 2904,
+        "placedTriangles": 5808,
+        "bufferBytes": 127440,
+        "sha256": "a865977041b6c23fc86175731e06b66ee5a9c7df1e65ebd52af80f6762713f62"
+      },
+      "wiper": {
+        "meshes": 3,
+        "placements": 3,
+        "vertices": 884,
+        "triangles": 1312,
+        "placedTriangles": 1312,
+        "bufferBytes": 58176,
+        "sha256": "5cfec10eb6f779dc052b5c3b41990fe3e5c34d68574a4b645b79959a93ddea8b"
+      },
+      "wheel": {
+        "meshes": 8,
+        "placements": 32,
+        "vertices": 30448,
+        "triangles": 19848,
+        "placedTriangles": 79392,
+        "bufferBytes": 1699680,
+        "sha256": "0a5ab0f9536284c8aad84edc3fcc4089d1af73e62d12810c20951d885f27d953"
+      }
+    }
+  ]
+}

@@ -11,17 +11,21 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
+| [카메라와 시네마틱](#카메라와-시네마틱) | 기존 워크트리에서 [카메라 워킹과 샷 연출](../features/cinematic-engine/v2/proposal.ko.md)을 후속 피처로 계획한다. [S U B L I M E](../features/cinematic-engine/demo.ko.md)는 이후 별도 제작한다. Passage는 제외한다. | 2026-12-27 |
 | [Widget과 UI Authoring](#후속-인터페이스-피처) | v3에서는 누구나 파운데이션을 만들 수 있는 엔진의 공개 기반과 같은 기반으로 만든 Everlight 기본 파운데이션을 함께 제공한다. | 2026-12-27 |
 | [모션·리깅·형상 변형](#모션리깅형상-변형) | 캐릭터 애니메이션에서 생물·기계·식물과 물리 변형까지 범위를 넓혀 패키지와 함수, 데모 사례를 설계한다. [기존 이력](#캐릭터와-애니메이션) | 2026-12-27 |
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
+| [Graphics v2 공용 렌더링 실행](#graphics-v2-공용-렌더링-실행) | [03 구현과 실기 자료](../features/graphics/v2/execution-implementation.ko.md)를 병합하고 [화질·계측·갤러리 과제](../features/graphics/v2/execution-implementation.ko.md#handoff)를 남긴다. FHD와 4K 원본 해상도를 유지한다. | 2026-12-28 |
 | [Graphics v2와 Procedural Modeling v4](#선언형-절차적-모델링) | [배치별 공통 계약](../features/graphics/v2/contract.ko.md)에 맞춰 Rally 07을 제작하고 [같은 촬영표](../features/graphics/v2/acceptance.ko.md)로 형상·광학·사진 적합성을 구분해 검증한다. | 2026-12-27 |
 | [인터페이스와 의도](#인터페이스와-의도) | 게임 UI에서 출발해 사람·AI·게임 시스템이 함께 쓰는 인터페이스로 설계 범위를 넓힌다. | 2026-12-26 |
 | [Graphics v1](#graphics-v1) | 1~4순위 구현과 실기 평가를 먼저 `main`에 합친다. 후속 데모는 통합된 `main`에서 새 브랜치를 만들어 제작하고 평가한다. | 2026-12-27 |
 | 지속 평가 벤치마크 | 제안서 원문을 보존하고 기존 평가 도구를 최대한 활용해 설계안과 단계별 개발 계획을 작성한다. | 2026-12-26 |
 | [Networking과 전용 서버](#networking과-전용-서버) | 월드 호스팅과 전용 서버 설계를 먼저 검토하고 단계별 개발 계획과 모드별 프롬프트를 작성한다. | 2026-12-26 |
 | [멀티 월드 시뮬레이션과 강화학습](#멀티-월드-시뮬레이션과-강화학습) | Python과의 첫 연결에 gRPC를 사용한다. ML-Agents 참고 내용을 제안서와 P0~P5 개발 계획·프롬프트에 반영한다. | 2026-12-26 |
+| [월드 렌더링과 뷰포트](#멀티-월드-시뮬레이션과-강화학습) | `main`에서 01 전체 시스템 분석을 진행했다. 월드 선택, 관전 권한, 게임 화면과 재생의 차이를 02 통합 설계에서 다룬다. | 2026-12-28 |
+| [강화학습 도구와 기본 배치](#멀티-월드-시뮬레이션과-강화학습) | 강화학습 기능은 개별 캔버스 오브젝트로 제공한다. 새 탭은 캔버스만 추가한다. 빈 곳을 우클릭해 도구나 기본 배치 템플릿을 넣는다. 범용 모니터링과 Spellimals 예제를 분리한다. | 2026-12-27 |
 | 렌더링 제안서 | 새 렌더링의 큰 그림이다. 엔진의 핵심이 될 수 있다. | 2026-12-25 |
 | 렌더링 개발 범위 | 제안서의 P0부터 P4까지 끝까지 구현한다. 모호한 부분은 묻지 않고 언리얼, 유니티, 후디니, 엔비디아처럼 잘 알려진 방식을 찾아 따른다. | 2026-12-25 |
 | 렌더링 개발 재개 | 기존 중단 범위에서 Execution E0~E4와 함께 렌더링 v2 0~D만 재개한다. | 2026-12-26 |
@@ -39,8 +43,31 @@
 | 연산과 실행 계획 | 선언·계획·실행을 나누고 `rows`를 범용 `collection`으로 발전시킨다. 문서를 그대로 옮기기보다 기존 엔진의 단순성을 우선한다. | 2026-12-26 |
 | [작업 방식](#작업-방식) | 저장소 공통 작업 규칙은 `rules/` 아래에 주제별 폴더로 관리한다. | 2026-12-26 |
 | [창작 콘셉트 제한](#창작-콘셉트-제한) | 천문대, 등대, 관측소를 게임·예제·데모·장면의 콘셉트로 사용하지 않는다. | 2026-12-27 |
+| [기술 데모 기획과 제작](#기술-데모-기획과-제작) | 모든 기술 데모에서 대표 장면의 설득력과 엔진 선언의 재현·재사용 가능성을 실행 시험과 구분해 검증한다. | 2026-12-27 |
 | [Git 작업](../../rules/git/README.md) | `main`에서 커밋한다. 요청 없이 브랜치를 만들거나 바꾸지 않는다. | 2026-12-25 |
 | [개발 모드 선택](../../rules/development-mode/README.md) | 피처 전체를 설계한 뒤 한 번의 Ultra 요청으로 모든 페이즈를 구현한다. 통합 후 Persistent 개선과 Ultra 최종 검증을 진행한다. | 2026-12-26 |
+
+## 카메라와 시네마틱
+
+**범위 결정(2026-12-27).** 카메라를 만들고 움직이는 일과 그 카메라로 연출하는 일을 나눈다. 처음에는 카메라 워킹에 집중하기로 했다. 게임 엔진과 시네마틱 엔진에 필요한 내용을 함께 검토하기 위해 이번 [피처 제안서](../features/cinematic-engine/proposal.ko.md)의 범위를 카메라, 월드 가상화, 시네마틱과 시퀀서로 넓힌다.
+
+**개발 단위 결정(2026-12-27).** 카메라·월드 가상화·시네마틱·시퀀서 전체를 하나의 피처로 보고 [통합 개발 계획](../features/cinematic-engine/development.ko.md)과 [01 Ultra부터 05 Ultra까지 모드별 프롬프트](../features/cinematic-engine/prompt.ko.md)를 작성한다.
+
+**예제 변경 결정(2026-12-27).** 02 Max에서 사용자가 발전한 부분을 한눈에 볼 수 있도록 이번 피처의 예제를 새 작품으로 만들기로 했다. Passage는 건드리지 않는다. 이미 보관한 01 분석은 당시의 근거로 남긴다. 사용자가 제공한 [MISSION — AMAZE US](../features/cinematic-engine/mission.ko.md)를 원문 그대로 보존하고 새 예제의 창작 메타프롬프트로 쓴다.
+
+**제작 순서와 표기 결정(2026-12-27).** 사용자 최종안에 따라 시네마틱 관련 엔진 구현을 먼저 마친다. 기능은 [시험 전용 장면](../features/cinematic-engine/test-scene.ko.md)으로 검증한다. 데모는 구현한 기능을 토대로 별도로 제작한다. [최종 네 줄](../features/cinematic-engine/demo.ko.md)은 `E V E R L I G H T`, 제목 `S U B L I M E`, `Beyond the limits of perception.`, `A CINEMATIC TECHNOLOGY SHOWCASE` 순이다. 띄어쓰기와 대소문자·마침표를 유지한다. 창작 메타프롬프트에는 제목을 덧붙이지 않는다.
+
+**통합 경계 결정(2026-12-27).** 02 설계에서 제안한 단일 독립 패키지를 변경한다. 카메라, 월드 관측, 시네마틱, 시퀀서는 `packages/engine/src`에서 구현하고 기본 엔진의 공개 경로로 제공한다. 편집·테이크·교환·오프라인 출력 등 제작 전용 기능만 `@everlight/cinematic-production`으로 분리한다. 게임에서 기본 기능을 쓰기 위해 제작 의존성을 설치할 필요가 없도록 한다. 기존 워크트리에서 리뷰 결함과 함께 03 통합 구현을 재검증한다.
+
+**측정 범위 결정(2026-12-27).** 기존 워크트리에서 [04 Persistent 측정과 개선](../features/cinematic-engine/measurements.ko.md)을 진행한다. P4-B의 실물 장비 동기 검증은 보류한다. 브라우저 내부 시차와 파일 동기는 따로 확인한다. 데모 제작과 기존 작품은 이번 측정에서 제외한다.
+
+**측정 중단과 후속 피처 요청(2026-12-27).** 사용자는 위 04의 반복 측정을 멈추고 카메라 워킹이 단순했던 원인을 실제 코드로 확인하도록 했다. 기존 `cinematic-03` 워크트리에서 Dolly·Truck·Crane·Arc·Orbit, Rack Focus와 Dolly Zoom을 포함한 렌즈 연출, 독립 앵커와 화면 구도, 시퀀서의 곡선·샷 연결·합성을 하나의 [후속 피처](../features/cinematic-engine/v2/proposal.ko.md)로 정리하고 [개발 계획](../features/cinematic-engine/v2/development.ko.md)과 [01 Ultra~05 Ultra 프롬프트](../features/cinematic-engine/v2/prompt.ko.md)를 작성한다. 데모는 이후에 별도로 제작하고 Passage는 건드리지 않는다.
+
+**후속 검증 제안.** v2의 [수치 인수 시험 14개](../features/cinematic-engine/v2/acceptance.ko.md)와 [04의 입력 수·변경안 한도](../features/cinematic-engine/v2/development.ko.md#measure)는 02에서 검산할 계획값이다. 선행 측정의 미완료 항목과 P4-B 실물 장비 보류는 그대로 둔다.
+
+**병합 요청(2026-12-27).** 후속 01 분석을 시작하기 전에 기존 워크트리의 시네마틱 엔진 구현·시험과 후속 제안 문서를 커밋하고 `main`에 병합해 푸시한다. [04 중단 기록](../features/cinematic-engine/progress.ko.md#measure)과 실물 장비 검증 보류는 유지한다.
+
+**제안.** 카메라와 시퀀서를 독립적으로 사용하는 방식, 월드 관측과 자원 준비의 경계, 연출 권한과 출력 절차, P0~P5의 순서와 인수 시험·측정 수치는 검토안이다. 기존 월드 가상화 제안(`docs/features/world-virtualization/proposal.ko.md`)은 원래 위치에 보존한다.
 
 ## 모션·리깅·형상 변형
 
@@ -55,6 +82,10 @@
 **04 성능 개선 요청(2026-12-27).** 03 결과를 기준으로 CPU 계산 비용과 GPU 전송량을 개선하고 WebGL 2 시간값의 원인을 계속 추적하며 두 API를 실기 검증한다. [04 성능 기록](../features/motion-deformation/performance.ko.md)에서 CPU 채택과 GPU 경로 선택, 장치 쿼리의 유효성, 실제 시도 횟수를 각각 판정한다.
 
 **04 작업 종료 요청(2026-12-27).** 현재까지 검증한 변경을 `main`에 반영하고 이번 작업을 마친다. 실기 72회 중 54회에서 멈춘 [04 성능 기록](../features/motion-deformation/performance.ko.md)은 미완료로 유지한다. 남은 측정과 05 최종 검증은 수행하지 않았다.
+
+**〈한 박자 먼저〉 예제 제거(2026-12-27).** 공연을 충분히 설명하고 보여 주기 전에 완성도를 낙관했다. 안무와 시퀀스, 인체와 손발 모델링, 음향의 선택과 사용이 기대에 미치지 못했고 동작 검사를 에디터 샘플에서 할 수 없었다. 사용자 요청으로 예제와 기획안, 도면, 실행·배포 자료와 캡처를 제거하고 [회고와 다음 모션 데모의 검토 항목](../features/motion-deformation/one-beat-ahead-retrospective.ko.md)을 남겼다. 엔진 패키지와 Passage의 범위는 유지한다.
+
+**에디터 예제 월드 결정(2026-12-27).** 사용자가 직접 조건을 바꾸고 같은 장면의 원본을 편집할 수 있도록 `examples/` 아래에 일반 에디터 프로젝트 폴더를 둔다. 프로젝트를 실행하면 에디터에서 열리고, ▶ 플레이 시작을 누르면 기존 월드와 씬으로 구성한 공간을 자유롭게 돌아다니며 장치를 조작한다. 별도 플레이그라운드 유형이나 검사 페이지, 정해진 공연 순서는 두지 않는다. [기술 데모 상세 기획](../features/motion-deformation/demo-world.ko.md)의 폴더명과 일곱 구역, 구체적인 수치와 조작 방식은 제작 제안이다.
 
 ## 캐릭터와 애니메이션
 
@@ -147,6 +178,24 @@
 **자동차의 사진적 사실감과 피처 배치(2026-12-27).** 사용자는 모델링을 병합한 `main`에서 기존 기능을 우선 활용하고 포토리얼리스틱한 자동차를 두 피처의 공동 검증 대상으로 삼도록 요청했다. [Graphics v2](../features/graphics/v2/proposal.ko.md)에 환경과 조명·물리 기반 소재·미세 표면 생성·사진적 출력을, [Procedural Modeling v4](../features/procedural-modeling/proposal-v4.ko.md)에 외판 곡률·패널 조립·부품 단면을 둔다. [Rally 07 공동 검증안](../features/graphics/v2/verification/rally-07.ko.md)에서 같은 차량과 카메라로 형상과 광학의 영향을 분리한다. 이번 범위는 01 Ultra 분석과 기술 제안이다. 새 허용치와 측정 한도는 설계에서 확정한다.
 
 **Graphics v2와 Procedural Modeling v4의 통합 설계(2026-12-27).** 사용자는 `main`에서 기존 엔진 기능을 우선 활용해 두 제안의 공통 계약과 핵심 아키텍처를 02 Max로 확정하도록 요청했다. [모델링](../features/procedural-modeling/architecture-v4.ko.md)이 곡면과 단면·배치·편집 원본을, [Graphics](../features/graphics/v2/architecture.ko.md)가 환경과 표면 응답·촬영을 맡는다. [배치별 연결표](../features/graphics/v2/contract.ko.md)로 같은 형상에 적용한 마감을 화면·선택·정적 배포까지 추적한다. [03 통합 구현](../features/graphics/v2/README.md)에서 두 피처를 함께 연결한다. [실사와 비용의 인수 조건](../features/graphics/v2/acceptance.ko.md)은 설계 목표다. 실차 적합성과 장치 성능은 아직 검증하지 않았다.
+
+**자동차 통합 구현(2026-12-27).** 사용자는 새 워크트리에서 Graphics v2와 Procedural Modeling v4를 03 Ultra로 P0부터 P4까지 연결하고 작업 단위마다 커밋하도록 요청했다. [구현 기록](../features/graphics/v2/progress.ko.md)에 기준과 변경 후 실제 장치 화면 및 미검증 항목을 남긴다.
+
+**차량 전체 형상의 우선순위(2026-12-27).** 사용자는 03 실기에서 보닛과 전면은 비교적 괜찮지만 창문을 받치는 필러가 단순한 기둥처럼 보이고 후면 구조가 빈약하다고 평가했다. 세부 마감보다 차 전체의 기본 형태와 부품 구성을 먼저 개선한다. [모델링 검토](../features/procedural-modeling/architecture-v4.ko.md#차량-전체-형상-검토)에 형상 과제와 검증할 시점을 구분했다.
+
+**조명과 반사의 기본 품질(2026-12-27).** 사용자는 모델을 바꾸거나 시점을 옮길 때마다 수치를 다듬어야 하는 상황을 엔진의 개선 과제로 지적했다. 기본 설정에서도 조명과 반사가 자연스러워야 한다. [개선 사항](../improvements/lighting-and-reflections/defaults.ko.md)에 기본 경로에서의 품질과 예제 조정 결과를 분리해 기록한다.
+
+**차량 형상 개선의 종료 기준(2026-12-27).** 사용자는 조명과 반사를 유지하고 필러와 후면의 기본 형상을 다듬기 전에 종료 조건을 정하도록 요청했다. [기본 형상 개선의 종료 조건](../features/procedural-modeling/architecture-v4.ko.md#기본-형상-개선의-종료-조건)에 완료 판정과 미완료 중단을 구분했다. 통합안 최대 2회·60분은 제안값이다.
+
+**픽업트럭 편집 결정(2026-12-27).** Rally 07을 보존하고 현대식 픽업트럭을 새 제작 대상으로 한다. 조명과 반사는 유지한다. 기존 워크트리에서 04 Persistent로 동일한 모델을 에디터와 예제 앱에서 실시간으로 변형한다. 앞선 2회·60분 제안은 적용하지 않는다. [판정표](../features/procedural-modeling/pickup.ko.md)에 따라 원인별 개선 가설은 최대 세 개, 두 번 연속 개선이 없으면 해당 항목을 중단한다.
+
+**선언형 형상 연산(2026-12-28).** 사용자는 픽업트럭 타이어의 반복 배치를 검토한 뒤 P0 수학·벡터·변환·형상 생성, P1 곡선·곡면·형상 편집, P2 공간 분석과 자동 검증을 바로 구현하기로 했다. [형상 연산과 타이어 예제](../features/procedural-modeling/geometry-operations.ko.md)는 기존 Operation의 실행 계획과 Collection을 사용하고 렌더러와 CPU 메시 생성 코드를 공유한다.
+
+**픽업트럭 타이어 전환(2026-12-28).** 사용자는 새 형상 연산을 기존 픽업트럭 타이어에 적용하도록 요청했다. 앱과 에디터에서 같은 [타이어 선언](../../examples/procedural-modeling/pickup/tyre-operation.ts)을 실행한다. 금속 휠과 네 바퀴의 배치, 기존 정점과 면 식별자를 유지했다. [검증 기록](../features/procedural-modeling/geometry-operations.ko.md#재현과-측정)에 교체 전후 결과를 남겼다.
+
+**픽업트럭 전체의 선언형 파일화(2026-12-28).** 사용자는 Graphics v2와 Procedural Modeling v4 작업을 `main`에 병합한 뒤 기존 엔진을 최대한 활용해 트럭 전체를 선언형 파일로 구조화하는 01 Ultra 기술 제안을 요청했다. 병합 기준은 `6493ad43`이다. [Procedural Modeling v5 제안서](../features/procedural-modeling/proposal-v5.ko.md)에 현행 저장 범위와 검증 결과를 기록했다. 모듈 형식과 단일 전달본, 구현·검증 단계는 제안이며 02에서 확정한다.
+
+**픽업트럭 선언형 파일의 통합 설계(2026-12-28).** 사용자는 `main`에서 기존 엔진을 최대한 활용하는 Procedural Modeling v5의 02 Max 설계를 요청했다. [공통 계약](../features/procedural-modeling/contract-v5.ko.md)은 기존 원본 형식을 유지하고 프로젝트·부품 모듈·단일 전달본을 구분한다. [아키텍처](../features/procedural-modeling/architecture-v5.ko.md)는 함수와 반복을 기존 Operation으로 컴파일하고 공용 CPU 분할기와 Execution을 사용한다. 문서·조립·캐시는 함께 확정하고 화면 확인과 파일 저장은 따로 추적한다. [인수 시험](../features/procedural-modeling/acceptance-v5.ko.md)에서 차량 예제 코드 없이 형상 함수를 편집해 다시 여는 것을 요구한다. 제품 구현과 실기는 03 이후의 검증 대상이다.
 
 ## 인터페이스와 의도
 
@@ -250,7 +299,33 @@
 
 **공개 API로 새 패널을 제작하는 기준 확정(2026-12-27).** 사용자는 기존 패널에 의존하지 않는 AI 제작 경로와 엔진·에디터·Foundation의 책임을 정하고 세 가지 신규 도구로 검증하도록 요청했다. [02 Max 통합 설계](../features/semantic-spatial-interface/v3/panel-contract.ko.md)는 엔진의 v3 도구 선언과 효과 요청을 재사용하고, 에디터에 내장 등록 목록을 불러오지 않는 제작 진입점과 권한을 검사하는 실행 연결을 둔다. Everlight와 사용자 Foundation은 같은 관측·출력으로 각자 표현을 구성한다. 선택 엔티티의 입력과 변화, 구조물과 환경 편집·초점, 독립 플레이 사본 비교를 기존 캔버스에서 검증한다. 기존 26종의 파생 성공은 독립 제작의 합격 근거에서 제외한다. 이 결정은 구현에 앞선 설계다.
 
+## Graphics v2 공용 렌더링 실행
+
+**03 병합 결정(2026-12-28).** 현재 구현과 실기 자료를 커밋해 main에 병합한다. [남은 작업](../features/graphics/v2/execution-implementation.ko.md#handoff)에 D01 색차와 WebGL 2 계측 문제를 기록한다. 갤러리 두 번째·세 번째 줄에서 일부 예제의 목적이 잘 드러나지 않는다는 피드백은 후속 데모 개선에 반영한다.
+
+**03 구현 순서 결정(2026-12-27).** 데모 병합 직후의 main에서 새 워크트리를 만들어 전체 구현과 통합을 먼저 진행한다. 그 뒤 D01과 D20을 원본 해상도에서 대조한다. 더 깊은 최적화는 04 Persistent에서 이어간다.
+
+**결정(2026-12-27).** 데모 전반에서 확인한 [렌더링 문제 열 가지와 공용 기술 일곱 가지](../features/graphics/v2/execution-proposal.ko.md)를 이번 Graphics v2의 전체 구현 범위에 포함한다. 기존 함수 합성과 선언형 아키텍처를 활용하고 그래픽 품질을 유지한다. FHD(1920×1080)와 4K UHD(3840×2160)를 기본 실시간 대상으로 삼는다. 내부 해상도를 낮추는 방법은 성능 개선 수단에서 제외한다. 이번 요청은 제안서 작성까지다.
+
+**후속 결정(2026-12-27).** [01 Ultra 전체 시스템 분석](../features/graphics/v2/execution-analysis.ko.md)에서 열 가지 문제와 일곱 기술 전부를 기존 선언·함수 합성에 연결하고 원본 해상도에서의 제약을 분석한다. 구현과 실기 개선은 별도 단계로 유지한다.
+
+**통합 설계 결정(2026-12-27).** [02 Max](../features/graphics/v2/execution-contract.ko.md)에서 열 가지 문제와 일곱 공용 기술을 함께 설계하고 기존 함수 합성과 선언형 아키텍처를 활용해 [구현 방향과 인터페이스](../features/graphics/v2/execution-api.ko.md)를 구체화한다. 두 해상도에서 원본 격자와 그래픽 품질을 유지한다. 이번 작업은 설계와 문서 검증까지 진행한다.
+
+**적용 범위.** 이전 Graphics v1의 비교 결과와 Graphics v2 자동차 공동 설계는 보존한다. 공용 실행의 [장치·화질·비용·중단 기준](../features/graphics/v2/execution-acceptance.ko.md)에 있는 시험 편성과 수치는 02의 설계 기준이다. 이후 구현과 실측에서 달성 여부를 판정한다.
+
 ## Graphics v1
+
+**데모 병합 결정(2026-12-27).** `feat/graphics-v1-demos`의 D01~D20, 가상화 지오메트리와 계측 작업을 `main`에 병합한다. [데모 제작과 평가 기록](../features/graphics/v1/demos/showcase.ko.md)을 함께 보존한다.
+
+**가상화 지오메트리 통합 결정(2026-12-27).** Studio는 레거시다. 그 안의 구현이나 별도 실험을 현행 엔진의 지원 범위에 포함하지 않는다. 먼저 공용 렌더러에 통합하고 실제 데모의 고밀도 에셋에 사용한다. [D01 적용 범위와 실측](../features/graphics/v1/demos/virtual-geometry.ko.md)에 CPU가 결정하는 부분과 GPU가 실행하는 부분, 남은 한계를 구분한다.
+
+**가상화 지오메트리 GPU 실행 결정(2026-12-27).** GPU 계층 순회, 페이지 피드백, 전용 래스터라이저를 공용 엔진에 구현하고 D01에서 실제 성능을 비교한다. [구현 범위와 실측](../features/graphics/v1/demos/gpu-geometry.ko.md)에 기존 CPU 선택, GPU 선택, 하이브리드 경로를 구분한다.
+
+**실시간 데모 프로파일링 결정(2026-12-27).** 프레임 저하를 장면 안에서 확인할 수 있게 한다. 기본 화면은 글자 없이 유지하고 맥박 아이콘이나 `G`로만 여는 프로파일 패널에서 프레임 간격, CPU·GPU와 대기 시간, 패스 비용을 구분한다. [측정 조건과 전후 비교](../features/graphics/v1/demos/profiling.ko.md)를 함께 보관한다.
+
+**데모 조작 결정(2026-12-27).** 실시간 데모는 화면 전체를 사용한다. 장면 전환은 화면 위의 이미지와 아이콘 HUD에 모으고 설명문과 수치 패널은 표시하지 않는다. 플레이어가 장면 안에서 움직이며 직접 체험할 수 있게 한다. [탐색과 장면 전환](../features/graphics/v1/demos/showcase.ko.md#탐색과-장면-전환)에 조작법과 장면별 범위를 기록한다.
+
+**데모 제작과 화면 품질 결정(2026-12-27).** 통합한 `main`에서 새 브랜치와 워크트리를 만들어 D06을 포함한 기존 계획의 20개 장면을 제작한다. 그래픽 데모는 포토리얼리즘을 목표로 외부 자료를 수집하고 지형·재질·셰이더를 실제 화면으로 평가한다. 운반 동작 등 그래픽과 직접 관계없는 기능 시험을 구분한다. [장면별 구현과 평가](../features/graphics/v1/demos/showcase.ko.md)에 근거와 한계를 남긴다.
 
 **통합과 데모 순서 결정(2026-12-27).** 먼저 Graphics v1을 `main`에 병합한다. 다음 작업에서는 통합된 `main`에서 새 브랜치를 만들고 지금까지 구현한 피처로 기존에 계획한 데모를 제작한다. 실제로 플레이하고 평가한 결과에 따라 다음 개선 대상을 정한다.
 
@@ -283,6 +358,24 @@
 **개발 프롬프트(2026-12-26).** [개발 모드 선택 기준](../../rules/development-mode/README.md)에 따라 [P0~P5 각 단계의 프롬프트](../features/multi-world-runtime/simulation-prompt.ko.md)를 분석·설계·구현·실험·교차 검증으로 나누고 다음 작업에 넘길 근거를 명시한다.
 
 **연동 방식 결정(2026-12-26).** [Unity ML-Agents 검토](../features/multi-world-runtime/multi-world-reinforcement-learning.md#ml-agents)를 제안서·개발 계획·개발 프롬프트에 반영한다. 첫 실험부터 실제 학습에 사용할 통신 경로를 검증하기 위해 Everlight와 Python은 [gRPC로 연결한다](../features/multi-world-runtime/multi-world-reinforcement-learning.md#grpc). 기존 표준 입출력 파이프 선행안은 폐기한다. 서버와 클라이언트의 역할, 메시지 형식과 학습기 선택은 설계 제안이다.
+
+**강화학습 에디터 구성 결정(2026-12-27).** 일반 월드 도구 옆에 필요한 기능만 배치하고 여러 실행을 비교할 수 있도록 강화학습 기능을 각각 캔버스 오브젝트로 제공한다. 전용 페이지 개념을 없애고 기존 화면 구성은 기본 레이아웃 템플릿으로 제공한다. 펼친 뒤에는 각 오브젝트와 연결을 독립적으로 편집할 수 있어야 한다. [캔버스 오브젝트 설계 제안](../features/reinforcement-learning-editor/v2/proposal.ko.md)의 도구 수, 연결 형식과 배치는 검토안이다.
+
+**탭과 레이아웃 분리 결정(2026-12-27).** 템플릿이 많아져도 탭 생성에 선택 단계가 늘어나지 않도록 새 탭은 새 캔버스를 바로 추가한다. 사용자는 그 캔버스에서 무엇을 어디에 배치할지 결정한다. 필요할 때만 레이아웃 템플릿을 가져온다. [새 캔버스의 동작](../features/reinforcement-learning-editor/v2/proposal.ko.md#canvas-first)을 따른다.
+
+**캔버스 우클릭 삽입 결정(2026-12-27).** 사용자가 먼저 배치할 위치를 정할 수 있도록 [캔버스 빈 곳을 우클릭해 삽입](../features/reinforcement-learning-editor/v2/proposal.ko.md#insert)하는 동작을 기본으로 한다. 같은 위치에 개별 오브젝트나 레이아웃 템플릿을 넣을 수 있다. 탭 제목의 우클릭은 기존 탭 관리에 사용한다. 사용자가 바로 구현하기로 결정해 [일반 에디터에 통합하고 기존 실행으로 검증했다](../features/reinforcement-learning-editor/v2/implementation.ko.md).
+
+**삽입 메뉴의 기본 탐색 방식(2026-12-27).** 오브젝트가 수백 개로 늘어도 찾아보기 쉽도록 캔버스를 우클릭하면 접힌 분류를 먼저 보여 준다. 분류를 펼치거나 이름으로 전체 항목을 검색해 삽입할 수 있다. 학습 중 필요한 정보와 예제 분석의 구분은 [현재 14개 도구의 역할 검토](../features/reinforcement-learning-editor/v2/implementation.ko.md#roles)에 기록했다. 당시 기본 배치 개편은 검토안이었다.
+
+**범용 강화학습과 예제 분리 결정(2026-12-27).** 사용자가 학습 중 보는 정보와 특정 게임을 분석할 때 필요한 정보를 구분하도록 요청했다. Live World와 기존 강화학습 에디터를 분석해 공통 모니터링은 일반 캔버스에서 제공하고, 손패·전투·게임별 정책 검사는 Spellimals 예제로 분리한다. 기존 화면 전체를 기본 배치로 제공하던 결정을 이 범위에서 변경한다. [구현과 검증](../features/reinforcement-learning-editor/v3/implementation.ko.md)에 정리한 기본 도구 6개와 예제 14개 구성은 이 결정을 반영한 구현 선택이다.
+
+**선택한 학습 월드 관전 결정(2026-12-27).** 사용자는 Live World처럼 선택한 월드에서 강화학습이 진행되는 실제 게임 화면을 요청했다. 기본 배치의 **환경 관전**은 화면을 제공하는 실행에서 선택한 워커의 게임 화면을 먼저 보여 준다. 월드 선택과 카메라는 관전자에게만 적용한다. 진행 중인 화면, 확정된 스텝의 재생, 관측값을 구분한다. [첫 적용 대상과 동작](../features/reinforcement-learning-editor/v3/implementation.ko.md#watch)은 관리자가 시작한 Spellimals 학습이다.
+
+**월드 렌더링과 뷰포트 설계 요청(2026-12-27).** 사용자는 게임마다 강화학습용 화면을 따로 만드는 문제를 지적하고, 월드를 선택하면 기존 게임 화면을 볼 수 있는 설계를 먼저 요청했다. [World Rendering & Viewport 제안](../features/world-rendering-viewport/proposal.ko.md)은 월드 런타임, 월드 관리자, 월드 뷰포트와 강화학습 에디터의 현재 경로를 대조한다. `live-world`는 월드 관리자 예제의 코드 위치다. 공통 선택 포트와 기본 시점 선언, 이행 방법은 검토할 제안이다.
+
+**월드 렌더링과 뷰포트 개발 계획 요청(2026-12-28).** 사용자는 `main`에서 제안서를 바탕으로 [단계별 개발 계획](../features/world-rendering-viewport/development.ko.md)과 [개발 모드별 프롬프트](../features/world-rendering-viewport/prompt.ko.md)를 작성하도록 했다. P0~P5의 구분, 인수 시험 18개와 관전 비용의 측정 조건은 계획에서 제안한 값이다. 전체 설계를 마치면 03 Ultra 한 번으로 모든 페이즈를 구현한다.
+
+**월드 렌더링과 뷰포트 01 분석 요청(2026-12-28).** 사용자는 `main`에서 공통 지침에 따라 전체 시스템을 분석하고 주요 작업마다 커밋하도록 했다. [분석 결과](../features/world-rendering-viewport/analysis.ko.md)에 선택 포트 누락, 세션별 같은 슬롯의 충돌, 관전자 없이 발행되는 표본과 게임·관전 화면의 차이를 기록했다. [진행 기록](../features/world-rendering-viewport/progress.ko.md)에 재현 방법과 미검증 범위를 남겼다. 새 계약은 02에서 결정한다.
 
 **제안.** [검토 실험](../features/multi-world-runtime/simulation-verification.ko.md)에서 GAS 월드의 실행과 저장 지원 범위가 달랐다. 기존 P3의 복원·분기 검증을 P1로 옮겨 지속형 월드 풀과 학습기 연결에 앞서 확인한다. 단계별 기술 선택과 인수 기준은 검토 대상이다.
 
@@ -485,6 +578,10 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 
 **결정(2026-12-27).** 모션 데모를 구상하면서 사용자가 천문대, 등대, 관측소를 앞으로도 제외하도록 요청했다. 다른 세션에서 같은 소재를 다시 제안하지 않도록 [창작 콘셉트 제한](../../rules/creative-concepts/README.md)을 별도 규칙으로 관리한다.
 
+### 기술 데모 기획과 제작
+
+**결정(2026-12-27).** [모션 데모 회고](../features/motion-deformation/one-beat-ahead-retrospective.ko.md)에서 장면의 설득력과 자산·음향 품질, 에디터에서의 재현을 확인하지 않고 실행 시험만으로 완성도를 과대평가한 문제를 정리했다. 사용자 요청에 따라 같은 실패가 다른 분야에서도 반복되지 않도록 [기술 데모 기획과 제작](../../rules/technical-demos/README.md)을 별도 공통 규칙으로 정했다. 아이디어 제안부터 대표 장면 검토, 선언별 비교와 재사용, 완료 보고까지 적용한다.
+
 ### Git 작업
 
 **결정(2026-12-25).** 여러 작업이 같은 폴더를 쓰므로 브랜치를 바꾸면 다른 작업도 함께 옮겨진다. 이에 따라 [Git 작업 규칙](../../rules/git/README.md)을 정했다.
@@ -508,6 +605,10 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 **Spellimals 강화학습 예제 개발 계획 요청(2026-12-27).** `main`에서 Spellimals 제안서를 바탕으로 [단계별 개발 계획](../features/reinforcement-learning-example/development.ko.md)과 [개발 모드별 프롬프트](../features/reinforcement-learning-example/prompt.ko.md)를 작성한다. 예제의 P0~P5 구분과 실험 예산·판정 기준은 계획에서 제안한 값이다.
 
 **Spellimals 강화학습 예제 통합 설계(2026-12-27).** `main`에서 [02 Max 통합 설계](../features/reinforcement-learning-example/contract.ko.md)를 마쳤다. 기존 아레나와 별도로 예제에서 공개 학습 세션과 방 워커를 조합한다. 정책 추천은 읽기 전용 gRPC로 조회하고 플레이어가 적용할 때만 여정을 진행한다. [03 Ultra 한 번](../features/reinforcement-learning-example/prompt.ko.md#implementation)으로 P0~P5를 구현하고, 성능과 사용성은 후속 시험에서 평가한다.
+
+**Reinforcement Learning Editor 개발 계획 요청(2026-12-27).** 기존 Live World와 Spellimals 학습을 분석한 [에디터 제안서](../features/reinforcement-learning-editor/proposal.ko.md)를 바탕으로 [단계별 개발 계획](../features/reinforcement-learning-editor/development.ko.md)과 [피처 전체의 모드별 프롬프트](../features/reinforcement-learning-editor/prompt.ko.md)를 작성한다. P0~P5 구분과 인수 시험·성능 목표는 계획에서 제안한 값이다.
+
+**Reinforcement Learning Editor 통합 설계(2026-12-27).** `feat/spellimals-rl`에서 [02 Max 설계](../features/reinforcement-learning-editor/contract.ko.md)를 마쳤다. 두 세션의 같은 슬롯이 관전 화면에서 겹치고 환경 확정과 버퍼 반영 시점이 달라 [조회 모델과 증거를 분리](../features/reinforcement-learning-editor/contract.ko.md#boundary)한다. Live World의 화면 구성을 공유하고 학습 계측·제어에는 별도 로컬 gRPC를 쓴다. [03 Ultra 한 번](../features/reinforcement-learning-editor/prompt.ko.md#implementation)으로 P0~P5를 구현한다. 전송 상한과 측정 조건은 이 피처의 시험 기준이다.
 
 ## 엔진 사용법 조회
 

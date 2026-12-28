@@ -51,19 +51,36 @@ export function textures() {
   table.push({ id: 'doorNumber', pixels, width, height: width, encoding: 'color' })
   return table
 }
-export function finish(i: ArtifactInstance) {
-  if (i.material === 'body') return { clearcoat: { factor: 0.8, roughness: 2 / 15 } }
+// The delivery path uses this same set to enumerate every procedural fallback.
+export const treatments: Readonly<Record<string, string | undefined>> = {
+  body: 'coat',
+  leather: 'hide',
+  saddle: 'hide',
+  tread: 'compound',
+  rubber: 'compound',
+  liner: 'compound',
+  rotor: 'machined',
+  alloy: 'machined',
+  steel: 'machined',
+}
+export const coatCode = (x: number) => Math.round(Math.min(1, Math.max(0, x)) * 15) / 15
+export const clear = Object.freeze({ factor: coatCode(0.8), roughness: coatCode(2 / 15) })
+type Bound = { finish: string; optics: { kind: 'opaque' } | { kind: 'sheet'; thicknessM: number } }
+export function finish(i: ArtifactInstance, row?: Bound) {
+  if (row && row.finish !== (i.material === 'body' ? 'bodyPaint' : i.material))
+    throw Error('Unexpected finish ' + i.id)
+  if (i.material === 'body') return { clearcoat: clear }
   if (i.material === 'glass') return { transmission: 0.92 }
   if (i.material === 'lens' || i.material === 'dialGlass') return { transmission: 0.96 }
   return {}
 }
-export function paint(i: ArtifactInstance, s: State): Omit<Surface, 'id'> {
+export function paint(i: ArtifactInstance, s: State, row?: Bound): Omit<Surface, 'id'> {
   const role = i.material!,
     entry = palette[role]
   if (!entry) throw Error('Missing finish ' + role + ' on ' + i.id)
   const [tint, metallic, roughness] = entry
   const baseColor = [...linearRGB('#' + (role === 'body' && s.red ? '742D26' : tint)), 1] as const
-  const { transmission, clearcoat } = finish(i)
+  const { transmission, clearcoat } = finish(i, row)
   const common = { baseColor, metallic, roughness }
   if (transmission) {
     const pane = role === 'glass'
@@ -73,11 +90,11 @@ export function paint(i: ArtifactInstance, s: State): Omit<Surface, 'id'> {
       extra: glassParameters({
         transmission,
         absorption: pane ? [14, 5, 3] : [2, 2, 2],
-        thickness: pane ? 0.004 : 0.003,
+        thickness: row?.optics.kind === 'sheet' ? row.optics.thicknessM : pane ? 0.004 : 0.003,
       }),
     }
   }
-  if (clearcoat) return { ...common, program: 'coat', extra: [0.8, 2 / 15] }
+  if (clearcoat) return { ...common, program: 'coat', extra: [clearcoat.factor, clearcoat.roughness] }
   if (role === 'bulb' || role === 'amber')
     return { ...common, program: 'lit', emissive: s.lit ? [30, 25, 16] : [0, 0, 0] }
   if (role === 'number') return { ...common, program: 'standard', textures: { baseColor: 'doorNumber' } }

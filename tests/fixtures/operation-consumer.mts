@@ -5,11 +5,18 @@ import {
   collection as c,
   compare,
   compile,
+  curve,
   execute,
   field,
   fields,
+  geometry,
   inputs,
   list,
+  math,
+  modifier,
+  surface,
+  transform,
+  vector,
   type Operation,
 } from 'everlight-engine/operation'
 
@@ -113,3 +120,24 @@ table.commit([{ insert: second }])
 assert.equal(events.length, 1)
 table.dispose()
 console.log('Verified installed incremental opening, updates and release')
+
+// Headless consumers get the same typed operations without a renderer.
+const profile = curve.line([1, 0, 0], [1, 2, 0])
+const shell = surface.revolve(profile, [0, 0, 0], [0, 1, 0])
+const panel = modifier.subdivide(surface.tessellate(shell, 2, 16))
+const offset = vector.vec3(math.sin(Math.PI / 2), 0, 0)
+const model = compile(
+  fields({
+    part: geometry.instance(panel, transform.translate(offset)),
+    volume: geometry.volume(geometry.box([2, 3, 4])),
+  }),
+)
+assert.ok(model.ok)
+const evaluated = execute(model.value, {})
+assert.ok(evaluated.ok)
+assert.equal(evaluated.value.volume, 24)
+const artifact = geometry.materialize(evaluated.value.part)
+assert.ok(artifact.ok)
+assert.equal(artifact.value.instances[0].matrix[9], 1)
+assert.equal(artifact.value.meshes[0].indices.length, 2 * 16 * 2 * 4 * 3)
+console.log('Verified installed curve, surface, modifier, placement and volume operations')

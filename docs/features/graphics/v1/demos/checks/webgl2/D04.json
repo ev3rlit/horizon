@@ -1,0 +1,347 @@
+{
+  "code": "D04",
+  "api": "webgl2",
+  "chrome": "159.0.8154.113",
+  "height": 360,
+  "errors": [],
+  "start": {
+    "frames": 13,
+    "state": "풍속\n13 m/s\n시각\n0.65 s\n제출\nA → B\n갱신 예산\n4\n복구\n0회",
+    "detail": {
+      "time": "0.500",
+      "eye": [
+        7,
+        4,
+        13
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "cloud.map",
+        "cloud.shadow",
+        "cloud.trace",
+        "cloud.through",
+        "cloud.dome",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow",
+        "volume.light",
+        "volume.through",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 8,
+      "retries": 0,
+      "plan": "2a35ug7mvm40v7np8w26zb",
+      "size": [
+        320,
+        360
+      ],
+      "passes": 24,
+      "cameras": [
+        8,
+        8
+      ]
+    }
+  },
+  "device": {
+    "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "actions": [
+    {
+      "label": "4\n두 번째 뷰 거절",
+      "frames": 26,
+      "state": "풍속\n13 m/s\n시각\n1.42 s\n제출\nA → B\n갱신 예산\n4\n복구\n1회",
+      "detail": {
+        "time": "1.367",
+        "eye": [
+          7,
+          4,
+          13
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "cloud.map",
+          "cloud.shadow",
+          "cloud.trace",
+          "cloud.through",
+          "cloud.dome",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow",
+          "volume.light",
+          "volume.through",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 24,
+        "retries": 1,
+        "plan": "2a35ug7mvm40v7np8w26zb",
+        "size": [
+          320,
+          360
+        ],
+        "passes": 35,
+        "cameras": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "label": "3\n제출 순서 교환",
+      "frames": 33,
+      "state": "풍속\n13 m/s\n시각\n1.78 s\n제출\nB → A\n갱신 예산\n4\n복구\n1회",
+      "detail": {
+        "time": "1.783",
+        "eye": [
+          7,
+          4,
+          13
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "cloud.map",
+          "cloud.shadow",
+          "cloud.trace",
+          "cloud.through",
+          "cloud.dome",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow",
+          "volume.light",
+          "volume.through",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 32,
+        "retries": 1,
+        "plan": "2a35ug7mvm40v7np8w26zb",
+        "size": [
+          320,
+          360
+        ],
+        "passes": 23,
+        "cameras": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "label": "2\n바람 반전",
+      "frames": 37,
+      "state": "풍속\n-13 m/s\n시각\n1.95 s\n제출\nB → A\n갱신 예산\n4\n복구\n1회",
+      "detail": {
+        "time": "1.883",
+        "eye": [
+          7,
+          4,
+          13
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "cloud.map",
+          "cloud.shadow",
+          "cloud.trace",
+          "cloud.through",
+          "cloud.dome",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow",
+          "volume.light",
+          "volume.through",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 34,
+        "retries": 1,
+        "plan": "2a35ug7mvm40v7np8w26zb",
+        "size": [
+          320,
+          360
+        ],
+        "passes": 22,
+        "cameras": [
+          34,
+          34
+        ]
+      }
+    },
+    {
+      "label": "1\n망원 전환",
+      "frames": 42,
+      "state": "풍속\n-13 m/s\n시각\n2.22 s\n제출\nB → A\n갱신 예산\n4\n복구\n1회",
+      "detail": {
+        "time": "2.183",
+        "eye": [
+          7,
+          4,
+          13
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "cloud.map",
+          "cloud.shadow",
+          "cloud.trace",
+          "cloud.through",
+          "cloud.dome",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow",
+          "volume.light",
+          "volume.through",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 40,
+        "retries": 1,
+        "plan": "2a35ug7mvm40v7np8w26zb",
+        "size": [
+          320,
+          360
+        ],
+        "passes": 22,
+        "cameras": [
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "label": "5\n갱신 예산 변경",
+      "frames": 47,
+      "state": "풍속\n-13 m/s\n시각\n2.45 s\n제출\nB → A\n갱신 예산\n1\n복구\n1회",
+      "detail": {
+        "time": "2.383",
+        "eye": [
+          7,
+          4,
+          13
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "cloud.map",
+          "cloud.shadow",
+          "cloud.trace",
+          "cloud.through",
+          "cloud.dome",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow",
+          "volume.light",
+          "volume.through",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 44,
+        "retries": 1,
+        "plan": "2a35ug7mvm40v7np8w26zb",
+        "size": [
+          320,
+          360
+        ],
+        "passes": 22,
+        "cameras": [
+          44,
+          44
+        ]
+      }
+    }
+  ]
+}

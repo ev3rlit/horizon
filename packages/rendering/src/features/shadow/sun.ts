@@ -1,4 +1,5 @@
 import type { HostContext } from '../../host/types'
+import { fault } from '../../ir/fault'
 import type { Plan } from '../../ir/types'
 import { rotate, subtract } from '../../scene/math'
 import type { Vec3 } from '../../scene/types'
@@ -62,6 +63,8 @@ export const createSun = (): SunState => ({
 /** Decides for one frame where the cascades lie and which are drawn. */
 export function advanceSun(context: HostContext, state: SunState, settings: SunSettings): void {
   const { camera, frame, plan, world, outputSize } = context
+  if (camera.projection === 'orthographic')
+    throw fault('projection', ['camera'], 'Sun cascades require a perspective camera.')
   // A rejected input must not mark this frame as already processed on a retry.
   const changes = context.input('shadow.casters.changes') as readonly number[]
   if (state.plan !== plan || state.world !== world.id) {

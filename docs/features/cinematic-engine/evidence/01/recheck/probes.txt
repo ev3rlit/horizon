@@ -1,0 +1,58 @@
+✔ C2 · lens type and angle units must survive the bridge (7.903834ms)
+ℹ {"core":["dist","core","index.js"],"fov":0.8028514559173915,"accidentalDegrees":57.29577951308232}
+✔ C3 · two observers reading one walker can share lift without advancing a tick (2.214083ms)
+ℹ {"baseY":9.629493032260699,"afterY":16.770000000000003,"initial":1.0818949951120156,"afterTick":0.9789390739631832}
+✔ C4 · a narrow ridge between boom samples can block the line of sight (0.872333ms)
+ℹ {"queries":33,"y":9.391125515152753,"ground":12}
+✔ C5 · delayed view A can read view B cast inputs from a shared production (4618.85175ms)
+ℹ [{"shared":true,"expected":[-32,8.780719548425044,149,-0.06612860336457302],"submitted":{"time":45,"bike":[3.05,8.49,-1.45,0.3]}},{"shared":false,"expected":[-32,8.780719548425044,149,-0.06612860336457302],"submitted":{"time":45,"bike":[-32,8.780719548425044,149,-0.06612860336457302]}}]
+✔ C6 · an edit boundary, advancing time and a seek have different histories (2744.236708ms)
+ℹ [{"kind":"continuous","last":107.98333333333333,"time":108,"cut":true,"policy":false},{"kind":"seek","last":108,"time":108.1,"cut":false,"policy":true},{"kind":"continuous","last":108,"time":108.1,"cut":false,"policy":false},{"kind":"continuous","last":108,"time":108.4,"cut":true,"policy":false}]
+✔ H1 · late spectator, lost reply, original lookup and a new sequence (67.80225ms)
+ℹ {"joinedAtUs":8333,"fields":[{"field":"Counter.stock","tick":8333,"value":6,"linear":false,"writable":false}],"lookup":"applied","oldEpoch":1,"newEpoch":2,"effects":[["supplied",2],["supplied",2]]}
+✔ E2 · scalar take and preview retain the original edit and report missing frames (1.039292ms)
+ℹ {"preview":[{"at":0.5,"channels":{"lens":47},"events":[]},{"at":0,"channels":{"lens":46},"events":[]},{"at":0.5,"channels":{"lens":47},"events":[]}],"missing":[108,109]}
+✔ E3 · editor checks the document revision and snaps shots to the 24 Hz world track (94.11075ms)
+ℹ {"requested":108.01666666666667,"stored":108,"count":3,"stale":"schema.invalid","path":["path",1]}
+✔ O1 · endpoint selection, world schema and the optional recording service (272.563875ms)
+ℹ {"draft":"schema.invalid","lastFrame":2880,"seekTimes":[119.95833333333333,120],"extra":"record.range","applied":false}
+✔ O2 · decode a real MP4 from a 48-frame section using a mock renderer (378.480875ms)
+ℹ {"start":2568,"end":2615,"duration":2,"video":{"codec_type":"video","width":16,"height":16,"avg_frame_rate":"24/1","nb_read_frames":"48"}}
+✔ T1 · 108 s at 60 Hz, 24 fps and 48 kHz (1.397125ms)
+ℹ {"held":{"at":2593,"clock":"view","sourceClock":"game","sourceAt":6482,"age":0.008333333333333333,"value":2},"replay":{"at":2593,"clock":"view","sourceClock":"game","sourceAt":6482,"age":0.008333333333333333,"nextAt":6483,"value":2.5},"fractional":{"at":2594592,"clock":"film","sourceClock":"game","sourceAt":6486,"age":0.008,"nextAt":6487,"value":6.48},"audioAfterFive":8008}
+✔ T2 · absolute 24000/1001 scheduler and half-microsecond error bound (37.630167ms)
+ℹ {"n":24000,"first":[41708,83417,125125]}
+✔ T3 · producer boundary, consumer clock and retry identity (2.767292ms)
+ℹ {"frameUs":108041667,"attempts":[[1,6482],[2,6482]],"permissiveCutUs":108050000}
+✔ T4 · two placements and both directions return indistinguishable local marker data (55.494291ms)
+ℹ {"parent":[12,24],"local":[{"id":"grip","at":0.5,"payload":{"action":"grip"}},{"id":"grip","at":0.5,"payload":{"action":"grip"}}],"duplicate":"motion.event"}
+✔ T5 · motion outbox acknowledgment is separate from command admission and finality (92.616834ms)
+ℹ {"attempts":2,"result":"applied","step":1,"originalEpoch":1,"lookupEpoch":2,"afterNewSequence":[4,4,4]}
+✔ W2 · two sessions can still compete for one save slot (34.679583ms)
+ℹ {"built":false,"slot":"stream.Road/east","revision":1,"liveSeated":1,"result":"save.conflict"}
+✔ W3 · isolated actions can be inspected but cannot mount a live view (12.951875ms)
+ℹ {"requests":["accepted"],"mounted":false,"deliveredAfterLiveInput":["accepted"]}
+✔ W4 · an unportable processor blocks the save before invoking its hook (13.088125ms)
+✔ W5 · one asset ID reuses the first value while leased, even if the host changed (9.845916ms)
+ℹ {"loaded":[1,2],"released":[1,2],"drawn":[[1,29],[1,29],[2,29]]}
+✔ W6 · recording device distinguishes storage lifetime from upload budget (1.597875ms)
+ℹ {"budget":1,"spent":4,"generation":1,"nextGeneration":2,"finished":[]}
+✔ W7 · an external buffer used by another glTF scene is fetched before scene selection (2.47ms)
+ℹ {"reads":["garage.bin","garage.bin"],"instances":[0,1]}
+✔ C1 · fixed lens, dolly, zoom and constant subject size at 1080 lines (6.127667ms)
+✔ W1 · selection is a query, focus changes the running cells (20.758917ms)
+✔ S1 · absolute frame conversion and an independently counted audio clock (3.981916ms)
+✔ S2 · sampling has no cursor, directed crossings and split seams preserve identity (1.91475ms)
+✔ D1 · Passage passes a cut flag to a recording view, tested separately from history policy (1639.112708ms)
+ℹ {"at":45,"observedCut":true,"declared":"cameraCut","history":"reset"}
+ℹ {"at":108,"observedCut":true,"declared":"continuous","history":"keep"}
+ℹ {"at":120,"observedCut":false,"declared":"handoff","history":"keep"}
+✔ E1 · the draft edit in the document matches the actual shot and audio boundaries (6.678208ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10168.97925

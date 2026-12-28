@@ -11,7 +11,8 @@ import {
   read,
   type Document,
 } from '../src/index'
-import { sceneData } from '../src/host'
+import { sceneData, boxMesh, createRenderer, lookAt, sceneHost } from '../src/host'
+import { terrainHost, terrainMaterial, terrain, createRaster, fieldHost } from '../src/features'
 import {
   checkFrame,
   opaqueHit,
@@ -233,3 +234,71 @@ for (const compute of [true, false])
       device.dispose()
     }
   })
+
+test('native depth is initialized once across occluders, terrain and analytic hits', async () => {
+  const bed = createRaster({ columns: 9, rows: 9, spacing: 1, origin: [-4, -4] })
+  for (const size of [
+    [1920, 1080],
+    [3840, 2160],
+  ] as const)
+    for (const compute of [true, false])
+      for (const occlusion of [true, false])
+        for (const prepass of [true, false])
+          for (const ground of [true, false])
+            for (const hit of [true, false]) {
+              const device = createRecordingDevice({ compute })
+              const renderer = createRenderer({
+                device,
+                modules: [
+                  sceneHost(),
+                  fieldHost({ rasters: { 'terrain.heights': bed } }),
+                  terrainHost({ material: 'soil' }),
+                ],
+              })
+              try {
+                const document = render.define(
+                  'test',
+                  base,
+                  geometry({ occlusion, prepass }),
+                  ...(ground
+                    ? [
+                        terrain({ filter: 'linear', size: [9, 9], quads: 8, refinement: 3 }),
+                        terrainMaterial(standardMaterial('soil')),
+                      ]
+                    : []),
+                  ...(hit ? [opaqueHit(analytic)] : []),
+                )
+                const view = await renderer.view({
+                  id: 'v',
+                  document,
+                  size,
+                  camera: {
+                    position: [0, 2, 4],
+                    rotation: lookAt([0, 2, 4], [0, 0, 0]),
+                    near: 0.04,
+                    fov: 1,
+                  },
+                  world: {
+                    id: 'w',
+                    revision: 1,
+                    environment: {},
+                    textures: [],
+                    lights: [],
+                    meshes: [boxMesh('cube')],
+                    surfaces: [{ id: 'rock', program: 'standard' }],
+                    instances: [{ id: 'i', mesh: 'cube', surface: 'rock', position: [0, 0, 0] }],
+                  },
+                })
+                view.render({ time: 0, delta: 0, cut: true })
+                const loads = device.commands.flatMap((c) =>
+                  c.kind === 'raster' && c.depth?.write ? [c.depth.load] : [],
+                )
+                assert.deepEqual(view.inspect().renderSize, size)
+                assert.equal(loads[0], 'clear')
+                assert.ok(loads.slice(1).every((value) => value === 'load'))
+                view.dispose()
+              } finally {
+                renderer.dispose()
+              }
+            }
+})

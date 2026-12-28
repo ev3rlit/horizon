@@ -49,3 +49,28 @@ test('Delivery refuses stale assembly mappings and losses independently of the b
   ])
     await assert.rejects(verifyCarGlb(car, base, { ...file, report }))
 })
+
+test('V4 approves each measured thickness and procedural fallback at its own placement', async () => {
+  const { buildV4 } = await import('./car')
+  const { verifyLosses } = await import('./export')
+  const car = buildV4()
+  const { report } = exportCar(car, base)
+  const effects = report.losses.filter((l) => l.item === 'program')
+  assert.deepEqual([...new Set(effects.map((l) => l.path.at(-1)))].sort(), [
+    'coat',
+    'compound',
+    'hide',
+    'machined',
+  ])
+  for (const loss of [effects[0], report.losses.find((l) => l.item === 'thickness')!]) {
+    assert.throws(
+      () =>
+        verifyLosses(
+          car,
+          base,
+          report.losses.map((l) => (l === loss ? { ...l, path: ['rally07', 'alien'] } : l)),
+        ),
+      /placement/,
+    )
+  }
+})

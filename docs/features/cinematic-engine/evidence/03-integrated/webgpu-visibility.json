@@ -1,0 +1,1087 @@
+{
+  "api": "webgpu",
+  "browser": "159.0.8154.113",
+  "size": [
+    232,
+    100
+  ],
+  "assets": {
+    "west": {
+      "bytes": 1160,
+      "digest": "fa7c90f35cd333185f72583b472ae495dca32fb5c43d4788f881eeadc77e01aa"
+    },
+    "arch": {
+      "bytes": 1496,
+      "digest": "b20ad6145619c10c2882e97595890215724f0f89fdc260a632887bc3d40d6ec8"
+    },
+    "bank": {
+      "bytes": 1520,
+      "digest": "26090782f8740a3182ab842e722f710c5da0a1696a085ef4d19cbcfac05367c0"
+    }
+  },
+  "reads": [
+    "west",
+    "west",
+    "meshFine",
+    "arch",
+    "bank",
+    "arch",
+    "bank"
+  ],
+  "late": {
+    "areas": [
+      0,
+      -10
+    ],
+    "latencyMs": [
+      318.06999999284744,
+      333.3949999958277
+    ],
+    "rejected": "cine.stale",
+    "requests": [
+      2,
+      5
+    ],
+    "displayed": [
+      {
+        "quality": "safeView",
+        "receipt": {
+          "cut": true,
+          "delta": 0,
+          "deviceGeneration": 1,
+          "frame": 0,
+          "owner": "view0",
+          "passes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54
+          ],
+          "planHash": "1q47x9c63x81mvnexi3j3r",
+          "scale": [
+            1,
+            1
+          ],
+          "sequence": 1,
+          "size": [
+            232,
+            100
+          ],
+          "submission": 1,
+          "time": 0,
+          "view": "view0"
+        },
+        "hash": "dff04236f58b813942a5c38a5855b339fd6a6c42d4adc0d92c19717df1bce41b"
+      },
+      {
+        "quality": "markedProxy",
+        "receipt": {
+          "cut": true,
+          "delta": 0,
+          "deviceGeneration": 1,
+          "frame": 0,
+          "owner": "view1",
+          "passes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54
+          ],
+          "planHash": "1q47x9c63x81mvnexi3j3r",
+          "scale": [
+            1,
+            1
+          ],
+          "sequence": 1,
+          "size": [
+            232,
+            100
+          ],
+          "submission": 3,
+          "time": 0,
+          "view": "view1"
+        },
+        "hash": "dff04236f58b813942a5c38a5855b339fd6a6c42d4adc0d92c19717df1bce41b"
+      },
+      {
+        "quality": "exact",
+        "receipt": {
+          "cut": true,
+          "delta": 0,
+          "deviceGeneration": 1,
+          "frame": 1,
+          "owner": "view0",
+          "passes": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54
+          ],
+          "planHash": "1q47x9c63x81mvnexi3j3r",
+          "scale": [
+            1,
+            1
+          ],
+          "sequence": 2,
+          "size": [
+            232,
+            100
+          ],
+          "submission": 5,
+          "time": 0.041666666666666664,
+          "view": "view0"
+        },
+        "hash": "e1ca106afdba1017e4ad7c7a079b4c72431b4b5d5c5a1aca050305cc99c609f1"
+      },
+      {
+        "quality": "exact",
+        "receipt": {
+          "cut": true,
+          "delta": 0,
+          "deviceGeneration": 1,
+          "frame": 1,
+          "owner": "view1",
+          "passes": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54
+          ],
+          "planHash": "1q47x9c63x81mvnexi3j3r",
+          "scale": [
+            1,
+            1
+          ],
+          "sequence": 2,
+          "size": [
+            232,
+            100
+          ],
+          "submission": 7,
+          "time": 0.041666666666666664,
+          "view": "view1"
+        },
+        "hash": "7941f2d7aacf6214090ec48e01671b9c88d801aff375a6f30a66e58700eb6004"
+      }
+    ],
+    "active": [
+      "east"
+    ],
+    "writes": 0
+  },
+  "master": {
+    "elapsedMs": 5013.54999999702,
+    "code": "cine.missing",
+    "submissions": 0,
+    "files": [],
+    "metadata": [
+      "job.sha256"
+    ]
+  },
+  "public": {
+    "hiddenX": [
+      -200,
+      200
+    ],
+    "requests": [
+      [
+        "arch",
+        "bank"
+      ],
+      [
+        "arch",
+        "bank"
+      ]
+    ],
+    "decisions": [
+      {
+        "tick": 0,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 1,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 2,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 3,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 4,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 5,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 6,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 7,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 8,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 9,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 10,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 11,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 12,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 13,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 14,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 15,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 16,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 17,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 18,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 19,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "score"
+      },
+      {
+        "tick": 20,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 21,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 22,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 23,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 24,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 25,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 26,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 27,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 28,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 29,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 30,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 31,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 32,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 33,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 34,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 35,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 36,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 37,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 38,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 39,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 40,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 41,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 42,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 43,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 44,
+        "id": "arch",
+        "score": 70,
+        "zoom": 1,
+        "pages": [
+          "arch"
+        ],
+        "reason": "hold"
+      },
+      {
+        "tick": 45,
+        "id": "bank",
+        "score": 82,
+        "zoom": 1.5,
+        "pages": [
+          "bank"
+        ],
+        "reason": "score"
+      }
+    ],
+    "compared": [
+      {
+        "id": "arch",
+        "input": "10091e8fc5b77c3e45cbcb7a6ebc5c3c0d3babb3c46e8d9f4598d37ab365b561",
+        "receipts": [
+          {
+            "cut": true,
+            "delta": 0,
+            "deviceGeneration": 1,
+            "frame": 0,
+            "owner": "view0",
+            "passes": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54
+            ],
+            "planHash": "1q47x9c63x81mvnexi3j3r",
+            "scale": [
+              1,
+              1
+            ],
+            "sequence": 1,
+            "size": [
+              232,
+              100
+            ],
+            "submission": 1,
+            "time": 0,
+            "view": "view0"
+          },
+          {
+            "cut": true,
+            "delta": 0,
+            "deviceGeneration": 1,
+            "frame": 0,
+            "owner": "view0",
+            "passes": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54
+            ],
+            "planHash": "1q47x9c63x81mvnexi3j3r",
+            "scale": [
+              1,
+              1
+            ],
+            "sequence": 1,
+            "size": [
+              232,
+              100
+            ],
+            "submission": 1,
+            "time": 0,
+            "view": "view0"
+          }
+        ],
+        "hashes": [
+          "cfa48d1b3634b291f9202f559a6de44425d078cd2036f40752dbff29cef31a9f",
+          "cfa48d1b3634b291f9202f559a6de44425d078cd2036f40752dbff29cef31a9f"
+        ],
+        "equalBytes": 69600
+      },
+      {
+        "id": "bank",
+        "input": "54e80e08a26f9608b1b46fb7a1fd92b2f83c1c8b58041bdd1abbfccfff3d08f3",
+        "receipts": [
+          {
+            "cut": false,
+            "delta": 0.75,
+            "deviceGeneration": 1,
+            "frame": 1,
+            "owner": "view0",
+            "passes": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54
+            ],
+            "planHash": "1q47x9c63x81mvnexi3j3r",
+            "scale": [
+              1,
+              1
+            ],
+            "sequence": 2,
+            "size": [
+              232,
+              100
+            ],
+            "submission": 3,
+            "time": 0.75,
+            "view": "view0"
+          },
+          {
+            "cut": false,
+            "delta": 0.75,
+            "deviceGeneration": 1,
+            "frame": 1,
+            "owner": "view0",
+            "passes": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54
+            ],
+            "planHash": "1q47x9c63x81mvnexi3j3r",
+            "scale": [
+              1,
+              1
+            ],
+            "sequence": 2,
+            "size": [
+              232,
+              100
+            ],
+            "submission": 3,
+            "time": 0.75,
+            "view": "view0"
+          }
+        ],
+        "hashes": [
+          "26935ece29d9532275be8bec810a55ab28ac771d705ab4818735f30efa904818",
+          "26935ece29d9532275be8bec810a55ab28ac771d705ab4818735f30efa904818"
+        ],
+        "equalBytes": 69600
+      }
+    ]
+  }
+}

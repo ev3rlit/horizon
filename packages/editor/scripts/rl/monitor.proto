@@ -1,0 +1,82 @@
+syntax = "proto3";
+package everlight.editor.monitor.v1;
+
+// These services are private to one runner and do not grant access to the environment.
+service TrainingMonitor {
+  rpc Observe(stream Observation) returns (stream Feedback);
+  rpc Control(stream Response) returns (stream Request);
+}
+message Hello {
+  string run_id = 1;
+  string attempt_id = 2;
+  string trainer_id = 3;
+  string host_id = 4;
+  string task = 5;
+  string space_sha = 6;
+  string spec_sha = 7;
+  uint32 major = 8;
+  uint32 min_minor = 9;
+  uint32 max_minor = 10;
+  repeated string features = 11;
+  string nonce = 12;
+  bytes proof = 13;
+}
+message Welcome {
+  uint32 major = 1;
+  uint32 minor = 2;
+  string feature = 3;
+  uint32 ack_through = 4;
+  bytes proof = 5;
+}
+// Exact UTF-8 journal bytes allow byte-for-byte duplicate detection on replay.
+message Event { uint32 seq = 1; bytes json = 2; }
+message Gap { uint32 first = 1; uint32 last = 2; string cause = 3; }
+message End { uint32 last_produced = 1; uint32 retained = 2; }
+message Observation {
+  oneof body {
+    Hello hello = 1;
+    Event event = 2;
+    Gap gap = 3;
+    End end = 4;
+  }
+}
+message Replay { uint32 first = 1; uint32 last = 2; }
+message Feedback {
+  oneof body {
+    Welcome welcome = 1;
+    uint32 ack = 2;
+    Replay replay = 3;
+  }
+}
+message State {
+  string phase = 1;
+  uint32 revision = 2;
+  int32 last_buffered_row = 3;
+  uint32 last_successful_update = 4;
+  string safe_point = 5;
+}
+message Receipt { string command_id = 1; string status = 2; State state = 3; }
+message Response {
+  oneof body {
+    Hello hello = 1;
+    State state = 2;
+    Receipt receipt = 3;
+    bool pong = 4;
+  }
+}
+message Command {
+  string command_id = 1;
+  string op = 2;
+  uint32 expected_revision = 3;
+  string run_id = 4;
+  string attempt_id = 5;
+  string trainer_id = 6;
+}
+message Request {
+  oneof body {
+    Welcome welcome = 1;
+    Command command = 2;
+    string query = 3;
+    bool ping = 4;
+  }
+}

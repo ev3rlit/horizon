@@ -8,6 +8,7 @@
 
 - [개발 모드 선택](development-mode/README.md) — 피처 전체의 설계·구현·개선·최종 검증 순서와 완료 조건, 페이즈별 시험과 재개 방법, Persistent의 중단 조건을 정한다.
 - [창작 콘셉트 제한](creative-concepts/README.md) — 게임, 예제, 데모, 장면을 기획할 때 제외할 소재를 정한다.
+- [기술 데모 기획과 제작](technical-demos/README.md) — 대표 장면을 설명하고 검토하는 방법, 에디터에서 엔진의 기여를 재현하는 방법과 완료 판정 기준을 정한다.
 - [Git 작업](git/README.md) — 여러 작업이 공유하는 폴더에서 브랜치, 커밋, 푸시를 관리한다.
 - [엔진 사용법 찾기](engine-usage/README.md) — 구현 전에 가이드와 공개 API를 조회하고, 새 API를 목록에 문서화한다.
 - [README 작성 규칙](readme/README.md) — 저장소 루트 README에 실을 헌법 문구와 순서를 정한다.

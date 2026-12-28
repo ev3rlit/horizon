@@ -32,7 +32,10 @@ for (const compute of [true, false]) {
       let last = -1
       for (const time of times) {
         device.clear()
-        await film.drawAt(view, last, time)
+        const shot = await film.drawAt(view, last, time)
+        assert.equal(shot.time, time)
+        assert.ok(shot.camera.position.every(Number.isFinite))
+        assert.equal(shot.cut ? 0 : time - last, shot.delta)
         const steps = device.commands.filter((c) => c.kind === 'compute' || c.kind === 'raster')
         assert.equal(steps.length, last < 0 ? 7 : 5, 'unexpected pass count at ' + time)
         assert.equal(device.commands.filter((c) => c.kind === 'present').length, 1)

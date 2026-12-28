@@ -3,7 +3,7 @@ import type { World } from '../../../engine/src/world'
 import { attempt } from '../../../engine/src/result'
 import { reject } from './edit'
 import { openPackage, validateNotes, type Desk } from './package'
-import { defineWorkspace, type Layout, type Workspace, type Canvas } from './workspace'
+import { defineWorkspace, layoutVersion, type Layout, type Workspace, type Canvas } from './workspace'
 import { allSheets, deckOf, composeDesk } from './canvases'
 import { registryFor, remapView } from './registry'
 import { withPublished } from '../panels/library'
@@ -217,8 +217,9 @@ export function importPlan(target: State, data: unknown, settings: ImportOptions
           foreign = plane(workspace.layout)
         const a = canvasBounds(local),
           b = canvasBounds(foreign)
-        const dx = a.left + a.width + 80 - b.left,
-          dy = a.top - b.top
+        const translate = local.children.length && foreign.children.length
+        const dx = translate ? a.left + a.width + 80 - b.left : 0,
+          dy = translate ? a.top - b.top : 0
         for (const tile of foreign.children) {
           tile.position[0] += dx
           tile.position[1] += dy
@@ -233,6 +234,7 @@ export function importPlan(target: State, data: unknown, settings: ImportOptions
         notes.tools.unshift(...target.notes.tools)
         workspace.layout = { kind: 'canvas', children: [...local.children, ...foreign.children] }
         workspace.objects.unshift(...target.workspace.objects)
+        workspace.version = layoutVersion(workspace.layout)
       }
       const next = defineWorkspace({
         ...workspace,

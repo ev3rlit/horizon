@@ -33,7 +33,8 @@ test('plain layouts remain byte-equivalent until creating or renaming canvas tab
   )
   assert.ok(e.tab({ kind: 'new', at: 'canvas-1' }).ok)
   assert.equal(e.activeTab.id, 'canvas-2')
-  assert.equal(e.workspace.objects.length, 4)
+  assert.deepEqual(e.workspace.objects, sample.objects)
+  assert.deepEqual(e.activeTab.layout, { kind: 'canvas', children: [] })
   assert.equal(e.layoutRevision, 1)
   assert.ok(e.tab({ kind: 'rename', id: 'canvas-2', title: '요새' }).ok)
   assert.ok(e.tab({ kind: 'new', at: 'canvas-2' }).ok)
@@ -163,7 +164,10 @@ test('a reviewed command targets a named canvas, and ambiguous steps cannot leak
   const second = scopeOf(e, 'canvas-2')
   assert.equal(e.kind('far'), 'terrain')
   assert.ok('kind' in second.layout && second.layout.kind === 'canvas')
-  assert.deepEqual(second.layout.children[1].position, [55, 28])
+  assert.deepEqual(
+    second.layout.children.map((t) => t.position),
+    [[55, 28]],
+  )
   assert.equal(visibleSheets(deckOf(e))[1].title, '서쪽')
   for (const step of [batch.steps[1], batch.steps[2]]) {
     const { canvas, requires, ...ambiguous } = step
@@ -244,7 +248,9 @@ test('a single-tool tab keeps its original ID, draft and placement history when 
   assert.ok(
     e.tab({ kind: 'transfer', tool: 'pinned', to: 'canvas-1', dock: { to: 'view', side: 'right' } }).ok,
   )
-  assert.equal(allSheets(deckOf(e)).length, 1)
+  assert.equal(allSheets(deckOf(e)).length, 2)
+  assert.deepEqual(scopeOf(e, 'canvas-2').layout, { kind: 'canvas', children: [] })
+  assert.equal(allSheets(deckOf(e))[1].title, '동쪽')
   assert.equal(e.drafts.get('pinned')?.text, '542')
   assert.deepEqual(e.workspace.objects, sample.objects)
   assert.ok(e.travelLayout('undo').ok)

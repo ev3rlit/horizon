@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { copyFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { copyFile, mkdir } from 'node:fs/promises'
 import { run, root, ready, settle, stats } from './launch.mjs'
 import { add, button, click, download, field, inputFile, loaded, shot, tool } from './actions.mjs'
 const tab = (page, name) => page.getByRole('tab', { name, exact: true })
@@ -32,6 +33,12 @@ await run(async ({ open, dir, save }) => {
   await rename(page, '캔버스 1', '환경')
   await click(page, '새 캔버스')
   await tab(page, '캔버스 2').waitFor()
+  const blank = await stats(page)
+  assert.deepEqual(blank.workspace.objects, base.workspace.objects)
+  assert.deepEqual(blank.workspace.layout.children[1], { kind: 'canvas', children: [] })
+  assert.equal(blank.created, base.created)
+  assert.equal(await page.getByRole('dialog').count(), 0)
+  await add(page, '월드 뷰포트')
   await page.waitForFunction(() => window.editorMetrics().views[1]?.draws > 0)
   assert.equal(await view.count(), 0)
   const another = await stats(page)
@@ -102,6 +109,7 @@ await run(async ({ open, dir, save }) => {
   await shot(page, dir, 'split')
   await click(page.getByRole('group', { name: '구조물 그룹', exact: true }), '새 캔버스')
   await tab(page, '캔버스 3').waitFor()
+  await add(page, '월드 뷰포트')
   await page.waitForFunction(() => window.editorMetrics().views.length === 3)
   const count = (await stats(page)).installations
   await tab(page, '캔버스 3').dragTo(tab(page, '환경'), { targetPosition: { x: 5, y: 13 } })
@@ -137,7 +145,7 @@ await run(async ({ open, dir, save }) => {
   )
   await click(page, '프로젝트 메뉴')
   const plain = await download(page, dir, button(page, 'CLI 배치 저장'), 'split.workspace.json')
-  // Expand the project-relative world beside the exported layout as in the CLI fixture.
+  // The workspace's relative world path is resolved against the CLI project.
   await mkdir(join(dir, 'worlds'))
   await copyFile(join(root, 'examples/studio/worlds/01-boreal.json'), join(dir, 'worlds/01-boreal.json'))
   const cli = JSON.parse(

@@ -14,7 +14,7 @@ import {
   type RowId,
 } from './change-set.js'
 import { orderedIndex, type Index } from './ordered-index.js'
-import { compileRecords, type RecordOptions } from './record-plan.js'
+import { compileRecords, type Ports, type RecordOptions } from './record-plan.js'
 import {
   fields,
   select,
@@ -148,6 +148,8 @@ function inspect(value: Value, as: string, dependencies: Set<string>) {
 export function compileIndex(
   ir: Pipeline,
   options: Pick<RecordOptions, 'algebra'> & {
+    /** Engine-owned pure arithmetic and geometry only. Never pass caller ports here. */
+    kernels?: Ports
     opening?: IndexOptions
     projectRow?: (node: Aggregate) => Value | undefined
   } = {},
@@ -235,7 +237,12 @@ export function compileIndex(
     throw Error('Expected a pure query')
   }
   const program = { views, data: ir.data ?? {}, commands: {} }
-  const run = compileRecords('Index', {}, program, {}, options).open(fail, {}, 0, fail)
+  const run = compileRecords('Index', {}, program, options.kernels ?? {}, options).open(
+    fail,
+    {},
+    0,
+    fail,
+  )
   function project(row: RowData, sequence: number): Contribution[] {
     observe?.('project')
     if (direct) {

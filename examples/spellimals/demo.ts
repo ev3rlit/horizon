@@ -1,4 +1,6 @@
 import './style.css'
+import { play } from './learning/play'
+import { spectate } from './learning/watch'
 import { cards, type Decision, type Side } from './cards'
 import { champion, type Fighter } from './battle'
 import { hz } from './gas'
@@ -20,7 +22,9 @@ const modal = byId<HTMLDialogElement>('panel')
 const draft = byId('rewards')
 const loading = byId('loading')
 const field = byId<HTMLCanvasElement>('world')
-const slot = 'spellimals.v1'
+const mode = new URLSearchParams(location.search).get('learning')
+const spectator = mode === 'watch'
+const slot = mode === 'play' ? 'spellimals.learning.v1' : 'spellimals.v1'
 function read(key: string) {
   try {
     return localStorage.getItem(slot + key)
@@ -49,8 +53,9 @@ async function boot() {
   develop(view.photograph)
   decorate()
   let current: Session
+  const experiment = mode === 'play' ? play(draft, () => current, replace, notify) : undefined
   try {
-    current = restore(read('.journey'))
+    current = spectator ? restore(null) : experiment ? experiment.load() : restore(read('.journey'))
   } catch {
     current = restore(null)
     notify('저장된 기록을 읽을 수 없어 첫 전투를 준비했습니다.')
@@ -123,7 +128,9 @@ async function boot() {
   })
 
   function save() {
-    if (!original) store('.journey', current.save())
+    if (original || spectator) return
+    if (experiment) experiment.save()
+    else store('.journey', current.save())
   }
   function audioState() {
     const button = byId('audio')
@@ -147,6 +154,7 @@ async function boot() {
   }
 
   function drawDraft() {
+    if (experiment) return experiment.draw()
     const left = draft.querySelector('.candidates')?.scrollLeft || 0
     const top = draft.querySelector('.deck')?.scrollTop || 0
     const scroll = draft.querySelector('.deck')?.scrollLeft || 0
@@ -179,7 +187,9 @@ async function boot() {
     byId('pause').title = paused ? '계속하기' : '일시정지'
     byId('pause').setAttribute('aria-label', byId('pause').title)
     byId('stopReplay').hidden = !original
-    byId('auto').hidden = !!original
+    byId('auto').hidden = !!original || !!experiment
+    if (experiment)
+      byId('transport').querySelector<HTMLButtonElement>('[data-action=finish]')!.hidden = !!original || paused
     byId('auto').setAttribute('aria-pressed', String(auto))
     for (const el of document.querySelectorAll<HTMLElement>('[data-rate]'))
       el.setAttribute('aria-pressed', String(rate === Number(el.dataset.rate)))
@@ -212,6 +222,7 @@ async function boot() {
     view.setPost(bloom)
   }
   function show(run: Session) {
+    experiment?.invalidate()
     current = run
     const previous = subject && run.fight.teams[subject.side][subject.id]
     highlight(previous ?? run.fight.teams.dawn[0])
@@ -383,6 +394,7 @@ async function boot() {
     const begin = () => {
       modal.close()
       auto = false
+      experiment?.reset()
       rate = 1
       view.reset()
       replace(session(start(seed)))
@@ -407,6 +419,7 @@ async function boot() {
       modal.close()
   })
   function pick(card: string) {
+    if (experiment) return experiment.card(card)
     if (current.choose(card)) {
       music.pick()
       drawDraft()
@@ -434,7 +447,14 @@ async function boot() {
         sync()
         save()
         break
+      case 'finish':
+        if (experiment && !original && current.phase === 'battle') {
+          while (current.tick()) { /* advance the real battle without rendering each tick */ }
+          afterResult()
+        }
+        break
       case 'auto':
+        if (experiment) return
         auto = !auto
         sync()
         notify(auto ? '매 라운드 카드를 자동으로 고릅니다.' : '직접 성장 카드를 선택합니다.')
@@ -479,6 +499,7 @@ async function boot() {
         exitReplay('리플레이 종료')
         break
       case 'reroll':
+        if (experiment) return
         if (current.reroll()) {
           music.pick()
           drawDraft()
@@ -486,6 +507,7 @@ async function boot() {
         }
         break
       case 'apply':
+        if (experiment) return experiment.submit()
         if (current.complete()) {
           music.pick()
           apply({ picks: current.picks, rerolls: current.rerolls })
@@ -495,7 +517,7 @@ async function boot() {
   }
   document.addEventListener('click', (event) => {
     const button = (event.target as Element).closest('button')
-    if (!button) return
+    if (!button || !button.isConnected || spectator) return
     const data = button.dataset
     if (data.action !== 'audio') music.unlock()
     if (data.mode) changeMode(data.mode as Mode)
@@ -543,6 +565,7 @@ async function boot() {
     else if (data.side) stats(undefined, data.side as Side)
     else if (data.card) pick(data.card)
     else if (data.target !== undefined) {
+      if (experiment) return experiment.target(Number(data.target))
       if (current.target(Number(data.target))) {
         if (modal.open) modal.close()
         music.pick()
@@ -552,7 +575,7 @@ async function boot() {
     } else act(data.action)
   })
   document.addEventListener('keydown', (e) => {
-    if (modal.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
+    if (spectator || modal.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
     if (e.code === 'KeyV' && current.phase !== 'draft') {
       observe()
       return
@@ -644,7 +667,7 @@ async function boot() {
           sync()
           save()
         }
-      } else if (current.phase === 'result') {
+      } else if (current.phase === 'result' && !spectator) {
         hold += dt
         if (hold >= (auto && !original ? 2 : 1.15)) afterResult()
       }
@@ -658,7 +681,11 @@ async function boot() {
     if (!document.hidden && (redraw || view.needsRender())) render(dt)
     requestAnimationFrame(frame)
   }
+  if (experiment) {
+    byId('transport').insertAdjacentHTML('beforeend', '<button class="sub" data-action="finish">결과 보기</button>')
+  }
   show(current)
+  if (spectator) spectate(game, copy => replace(session(copy, true)))
   render()
   game.inert = false
   loading.hidden = true

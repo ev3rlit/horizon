@@ -64,3 +64,21 @@ for (const compute of [false, true])
       }
     },
   )
+test('allocation wrapper preserves non-enumerable device methods and their receiver', async () => {
+  const backend = createRecordingDevice()
+  const proto = Object.create(backend)
+  const instance = Object.create(proto)
+  let idle = 0
+  Object.defineProperty(proto, 'idle', {
+    value: async function () {
+      assert.equal(this, instance)
+      idle++
+    },
+  })
+  const memory = allocations(instance)
+  assert.equal(typeof memory.wrapped.createPipeline, 'function')
+  await memory.wrapped.idle()
+  assert.equal(idle, 1)
+  assert.equal(memory.report().handles, 0)
+  memory.wrapped.dispose()
+})

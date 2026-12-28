@@ -58,53 +58,78 @@ async function projectRegistry(withWorkspace: boolean) {
 try {
   const argv = process.argv.slice(2)
   const player = typeof process.send === 'function'
-  const withWorkspace = argv.includes('--workspace')
-  const local = player ? undefined : await import('./node.js')
-  // An explicit bound channel has a different request schema. It never falls back
-  // to a workspace, an unbound resource or another owner's IPC protocol.
-  const bound = process.env.EVERLIGHT_INTERFACE_CHANNEL === '1'
-  const registry = bound
-    ? playerRegistry(
-        ...(player && process.connected
-          ? (await import('./live-interface.js')).interfaceResources()
-          : []),
+  if (argv[0] === 'cinematic' && !player && process.env.EVERLIGHT_INTERFACE_CHANNEL !== '1') {
+    const adapter = await import('./cinematic.js').catch((error: NodeJS.ErrnoException) => {
+      if (
+        error.code === 'ERR_MODULE_NOT_FOUND' &&
+        error.message.includes('@everlight/cinematic-production')
       )
-    : player
-      ? createInterfaceRegistry(exchange)
-      : await projectRegistry(withWorkspace)
-  if (!bound && !player && argv.some((token) => token === 'live-world' || token === 'live-worlds'))
-    registry.register((await import('./live-world.js')).liveWorldResource())
-  const result = await runCli(
-    argv,
-    registry,
-    randomUUID(),
-    ({ command, timeout }) => {
-      if (!local)
-        return {
-          project: '.',
-          permissions: ['read', 'control'],
-          signal: controller.signal,
-          read: async () => {
-            throw Error('Files are unavailable on player connections')
+        return undefined
+      throw error
+    })
+    const result = adapter
+      ? await adapter.cinematicCommand(argv.slice(1), controller.signal)
+      : {
+          ok: false,
+          error: {
+            kind: 'rejection',
+            code: 'cine.missing',
+            phase: 'runtime',
+            path: ['adapter'],
+            context: { package: '@everlight/cinematic-production' },
           },
         }
-      const maxInputBytes =
-        process.env.EVERLIGHT_MAX_INPUT_BYTES === undefined
-          ? undefined
-          : Number(process.env.EVERLIGHT_MAX_INPUT_BYTES)
-      const host = local.localEnvironment(command.context.project, {
-        maxInputBytes,
-        signal: controller.signal,
-        stdin: () => local.readStdin(timeout, controller.signal, maxInputBytes),
-        stdinBytes: local.readStdinBytes,
-      })
-      return withWorkspace ? { ...host, permissions: [...host.permissions, 'workspace'] } : host
-    },
-    writeLine,
-  )
-  if (result.stdout) process.stdout.write(result.stdout)
-  if (result.stderr) process.stderr.write(result.stderr)
-  process.exitCode = result.code
+    await writeLine(JSON.stringify(result) + '\n')
+    process.exitCode = result.ok ? 0 : 1
+  } else {
+    const withWorkspace = argv.includes('--workspace')
+    const local = player ? undefined : await import('./node.js')
+    // An explicit bound channel has a different request schema. It never falls back
+    // to a workspace, an unbound resource or another owner's IPC protocol.
+    const bound = process.env.EVERLIGHT_INTERFACE_CHANNEL === '1'
+    const registry = bound
+      ? playerRegistry(
+          ...(player && process.connected
+            ? (await import('./live-interface.js')).interfaceResources()
+            : []),
+        )
+      : player
+        ? createInterfaceRegistry(exchange)
+        : await projectRegistry(withWorkspace)
+    if (!bound && !player && argv.some((token) => token === 'live-world' || token === 'live-worlds'))
+      registry.register((await import('./live-world.js')).liveWorldResource())
+    const result = await runCli(
+      argv,
+      registry,
+      randomUUID(),
+      ({ command, timeout }) => {
+        if (!local)
+          return {
+            project: '.',
+            permissions: ['read', 'control'],
+            signal: controller.signal,
+            read: async () => {
+              throw Error('Files are unavailable on player connections')
+            },
+          }
+        const maxInputBytes =
+          process.env.EVERLIGHT_MAX_INPUT_BYTES === undefined
+            ? undefined
+            : Number(process.env.EVERLIGHT_MAX_INPUT_BYTES)
+        const host = local.localEnvironment(command.context.project, {
+          maxInputBytes,
+          signal: controller.signal,
+          stdin: () => local.readStdin(timeout, controller.signal, maxInputBytes),
+          stdinBytes: local.readStdinBytes,
+        })
+        return withWorkspace ? { ...host, permissions: [...host.permissions, 'workspace'] } : host
+      },
+      writeLine,
+    )
+    if (result.stdout) process.stdout.write(result.stdout)
+    if (result.stderr) process.stderr.write(result.stderr)
+    process.exitCode = result.code
+  }
 } finally {
   if (process.connected && process.env.EVERLIGHT_INTERFACE_CHANNEL === '1') process.disconnect?.()
   process.off('SIGINT', cancel)

@@ -1,0 +1,28 @@
+{
+  "kind": "everlight.canvas",
+  "id": "training-monitor",
+  "version": 1,
+  "title": "강화학습 기본 배치",
+  "document": "world",
+  "changes": [
+    {"kind":"add","member":{"id":"session","panel":{"id":"rl-session","version":1}}},
+    {"kind":"add","member":{"id":"environments","panel":{"id":"rl-environments","version":1}}},
+    {"kind":"add","member":{"id":"environment","panel":{"id":"rl-environment","version":1}}},
+    {"kind":"add","member":{"id":"returns","panel":{"id":"rl-returns","version":1}}},
+    {"kind":"add","member":{"id":"metrics","panel":{"id":"rl-metrics","version":1}}},
+    {"kind":"add","member":{"id":"checkpoints","panel":{"id":"rl-checkpoints","version":1}}},
+    {"kind":"arrange","layout":{"kind":"canvas","children":[
+      {"position":[0,0],"size":[1384,154],"content":{"ref":"session"}},
+      {"position":[0,168],"size":[302,460],"content":{"ref":"environments"}},
+      {"position":[316,168],"size":[606,460],"content":{"ref":"environment"}},
+      {"position":[936,168],"size":[448,460],"content":{"ref":"returns"}},
+      {"position":[0,642],"size":[922,260],"content":{"ref":"metrics"}},
+      {"position":[936,642],"size":[448,260],"content":{"ref":"checkpoints"}}
+    ]}},
+    {"kind":"bind","wire":{"from":{"tool":"session","port":"run"},"to":{"tool":"environments","port":"run"}}},
+    {"kind":"bind","wire":{"from":{"tool":"environments","port":"decision"},"to":{"tool":"environment","port":"decision"}}},
+    {"kind":"bind","wire":{"from":{"tool":"session","port":"run"},"to":{"tool":"returns","port":"run"}}},
+    {"kind":"bind","wire":{"from":{"tool":"session","port":"run"},"to":{"tool":"metrics","port":"run"}}},
+    {"kind":"bind","wire":{"from":{"tool":"session","port":"run"},"to":{"tool":"checkpoints","port":"run"}}}
+  ]
+}

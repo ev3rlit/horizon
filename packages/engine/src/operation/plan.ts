@@ -24,6 +24,7 @@ import {
 import { analyzeSequence } from './sequence.js'
 import { selectColumns } from './projection.js'
 import { openSession, type Context, type Session } from './session.js'
+import { kernels } from './kernels.js'
 
 export type Inputs = Readonly<Record<string, z.ZodType>>
 export type References<I extends Inputs> = { readonly [K in keyof I]: Operation<z.output<I[K]>> }
@@ -142,7 +143,12 @@ function link<T, I extends Inputs>(
   declaration: Declaration<T> | Operand,
   options: CompileOptions<I> & { [diagnostics]?: Inspection },
 ) {
-  const { ports = {}, algebra, optimize = {} } = options
+  const { algebra, optimize = {} } = options
+  const provided = options.ports ?? {}
+  for (const name of Object.keys(provided))
+    if (Object.hasOwn(kernels, name) && provided[name] !== kernels[name])
+      throw new EngineFault(issue('operation.duplicate', { phase: 'compile', path: ['ports', name] }))
+  const ports = options.ports ? { ...provided, ...kernels } : kernels
   const schemas: Inputs = { ...options.inputs }
   const names = Object.keys(schemas)
   for (const name of names)
@@ -162,7 +168,7 @@ function link<T, I extends Inputs>(
   // any row changing.
   const portIn = (node: Value): string | undefined => {
     if (!isNode(node)) return
-    let found = 'op' in node && Object.hasOwn(ports, node.op) ? node.op : undefined
+    let found = 'op' in node && Object.hasOwn(provided, node.op) ? node.op : undefined
     mapChildren(node, (child) => {
       found ??= portIn(child)
       return child
@@ -170,7 +176,7 @@ function link<T, I extends Inputs>(
     return found
   }
   let host: string | undefined
-  if (Object.keys(ports).length) {
+  if (Object.keys(provided).length) {
     host = portIn(ir.value)
     for (const view of Object.values(ir.views)) host ??= portIn(view)
   }
@@ -193,7 +199,7 @@ function link<T, I extends Inputs>(
     reference()
     throw error
   }
-  const measures = analyzeMeasures(normal, schemas, ports, options[diagnostics]?.multi)
+  const measures = analyzeMeasures(normal, schemas, provided, options[diagnostics]?.multi)
   options[diagnostics]?.report?.(freeze(measures.decision))
   // Validate the authored query first. Only the physical query loses the
   // shared view; diagnostics and error replay still have both source paths.
@@ -231,6 +237,7 @@ function link<T, I extends Inputs>(
     const value = rebase(physical, slot)
     const query = { value }
     const index = compileIndex(query, {
+      kernels,
       algebra,
       opening: inspect?.opening,
       projectRow: (node) => rowProjection(node, schemas[slot]),

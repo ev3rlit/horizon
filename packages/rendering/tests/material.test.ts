@@ -5,6 +5,7 @@ import { render } from '../src/index'
 import {
   color,
   defineMaterial,
+  defineMaterialOperation,
   field,
   layer,
   mapping,
@@ -18,7 +19,7 @@ import {
   type Surface,
 } from '../src/features/material'
 import { monotone } from '../src/features/material/field'
-import { print, steps } from '../src/features/material/node'
+import { partitionSurface, print, steps } from '../src/features/material/node'
 import { run, setup } from './host-kit'
 import scene from './gpu/material-surfaces.scene'
 
@@ -172,4 +173,44 @@ test('every operator becomes a valid shader, in both languages', async () => {
     assert.ok(drawn.length > 3)
     renderer.dispose()
   }
+})
+
+test('integer lattice preparation preserves corner values including wrapped coordinates', () => {
+  for (const base of [-2147483648, -1025, 0, 2147483647])
+    for (const offset of [-1, 0, 1])
+      for (const seed of [0, 1, 0xffffffff]) {
+        const affine = (x: number) =>
+          (Math.imul(x + Math.imul(seed, 0x9e3779b9), 1664525) + 1013904223) >>> 0
+        assert.equal((affine(base) + Math.imul(offset, 1664525)) >>> 0, affine(base + offset))
+      }
+  const n = () => field.fbm({ size: 2, octaves: 6, seed: 72 })
+  const graph = surface.of({ relief: n(), depth: 0.1, roughness: n() })
+  const plan = partitionSurface(graph)
+  assert.equal(plan.order.length, plan.perSample.length + plan.lattice.length)
+  assert.ok(plan.lattice.length > 0)
+  assert.ok(plan.common.length > 0)
+  assert.equal(count(code(graph), 'noise_fractal('), 1)
+})
+
+test('versioned operations expand into reusable nodes and survive document exchange without closures', async () => {
+  const { parseMaterial } = await import('../src')
+  const { z } = await import('zod')
+  const damp = defineMaterialOperation({
+    id: 'shore.damp@1',
+    inputs: ['field'],
+    output: 'field',
+    parameters: z.strictObject({ amount: z.number().min(0).max(1) }),
+    expand: ([mask], options) => field.multiply(mask, options.amount),
+  })
+  const grain = field.fbm({ at: point.world(), seed: 47, size: 1.5 })
+  const wet = damp([grain], { amount: 0.35 })
+  assert.throws(() => damp([grain], { amount: 4 }))
+  const m = defineMaterial('beach', surface.of({ roughness: field.add(wet, 0.14) }))
+  const from = parseMaterial(JSON.parse(JSON.stringify(m)))
+  assert.deepEqual(from.graph, m.graph)
+  assert.ok(from.graph!.steps.some((step) => step.op === 'shore.damp@1' && step.params.amount === 0.35))
+  assert.ok(from.graph!.steps.some((step) => step.op === 'field.fractal@1' && step.params.seed === 47))
+  const forged = JSON.parse(JSON.stringify(m))
+  forged.graph.steps[0].args = [1]
+  assert.throws(() => parseMaterial(forged), /precede/)
 })

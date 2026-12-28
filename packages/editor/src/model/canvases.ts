@@ -7,6 +7,8 @@ import { newId, registryFor, remapView } from './registry'
 import {
   changeWorkspace,
   defineWorkspace,
+  layoutVersion,
+  nextPosition,
   refs,
   type Workspace,
   type Tool,
@@ -120,7 +122,15 @@ function independentPages(workspace: Workspace, tree: Deck) {
 export function deckOf({ workspace, notes }: Desk): Deck {
   const { layout } = workspace
   const info = notes.tabs
-  if (!info && !rawGroups(layout)) return group({ ...label(1), layout })
+  // A v2 workspace with blank sheets always uses a sheet group (or a
+  // single canvas). This also preserves mixed raw layouts without notes.
+  const grouped =
+    !info &&
+    workspace.version === 2 &&
+    'kind' in layout &&
+    layout.kind !== 'canvas' &&
+    layoutVersion(layout) === 2
+  if (!info && !grouped && !rawGroups(layout)) return group({ ...label(1), layout })
   let i = 0
   const visit = (n: Layout): Deck => {
     if ('ref' in n || n.kind === 'canvas') return invalid('캔버스 그룹의 탭 구성을 확인하세요.')
@@ -136,7 +146,10 @@ export function deckOf({ workspace, notes }: Desk): Deck {
     }
   }
   const tree = visit(layout)
-  if (!info && !independentPages(workspace, tree)) return group({ ...label(1), layout })
+  if (!info && !independentPages(workspace, tree)) {
+    if (grouped) return invalid('빈 캔버스가 포함된 작업 공간에서 탭 사이 선택을 공유할 수 없습니다.')
+    return group({ ...label(1), layout })
+  }
   if (info && info.length !== i) invalid('캔버스 탭과 제목의 개수가 다릅니다.')
   return tree
 }
@@ -155,7 +168,12 @@ export function pageFor(desk: Desk, tool: string) {
 function subset(workspace: Workspace, sheet: Sheet): Workspace {
   if (sheet.layout === workspace.layout) return workspace
   const ids = new Set(refs(sheet.layout))
-  return { ...workspace, objects: workspace.objects.filter((t) => ids.has(t.id)), layout: sheet.layout }
+  return {
+    ...workspace,
+    version: ids.size ? 1 : 2,
+    objects: workspace.objects.filter((t) => ids.has(t.id)),
+    layout: sheet.layout,
+  }
 }
 export function scopeOf(desk: Desk, id: string) {
   return subset(desk.workspace, leaf(deckOf(desk), id).sheet)
@@ -268,6 +286,7 @@ export function freshScope(items: Tool[], n = 1, reserved: string[] = []) {
 }
 function createSheet(desk: Desk, source: Sheet, items: Tool[], notes: Notes, copy: boolean): Sheet {
   const info = nextInfo(desk)
+  if (!copy) return { ...info, layout: { kind: 'canvas', children: [] } }
   const scopes = new Map<string, string>()
   const scope = (name: string) => {
     const found = scopes.get(name)
@@ -275,17 +294,6 @@ function createSheet(desk: Desk, source: Sheet, items: Tool[], notes: Notes, cop
     const value = freshScope(items, Number(info.id.slice('canvas-'.length)), [...scopes.values()])
     scopes.set(name, value)
     return value
-  }
-  if (!copy) {
-    const id = newId({ ...desk.workspace, objects: items }, 'viewport')
-    items.push({ kind: 'viewport', document: 'world', selectionScope: scope('scene'), id })
-    return {
-      ...info,
-      layout: {
-        kind: 'canvas',
-        children: [{ position: [0, 0], size: [960, 640], content: { ref: id } }],
-      },
-    }
   }
   const page = structuredClone(subset(desk.workspace, source))
   const ids = new Map<string, string>()
@@ -383,24 +391,16 @@ function transfer(source: Desk, cmd: Transfer) {
     objects.push(tool)
   } else {
     objects[index] = tool
-    if (local.objects.length > 1)
-      from.sheet.layout = changeWorkspace(local, [{ kind: 'close', id: tool.id }]).layout
-    else if (dest) {
-      tree = remove(tree, from)
-      notes.bookmarks = notes.bookmarks.filter((b) => (b.canvas ?? label(1).id) !== from.sheet.id)
-    } else {
-      from.sheet.layout = { ref: tool.id }
-      if (cmd.title) from.sheet.title = cmd.title
-      return { desk: composeDesk(source.workspace, tree, objects, notes), focus: from.sheet.id }
-    }
+    from.sheet.layout = changeWorkspace(local, [{ kind: 'close', id: tool.id }]).layout
   }
   let focus: string
   if (dest && destination) {
     const layout = destination.layout
     let added: Workspace
     if ('kind' in layout && layout.kind === 'canvas') {
-      const x = Math.max(...layout.children.map((t) => t.position[0] + t.size[0])) + 24
-      added = changeWorkspace(destination, [{ kind: 'add', tool, position: [x, 0], size: spec.size }])
+      added = changeWorkspace(destination, [
+        { kind: 'add', tool, position: nextPosition(layout), size: spec.size },
+      ])
     } else {
       added = changeWorkspace(destination, [
         {

@@ -172,3 +172,82 @@ test('WebGPU observations survive reverse map order, aborted maps, unsupported a
     ],
   )
 })
+
+test('one elapsed query covers shared work and both views without nesting', async () => {
+  const q = queries()
+  const { query } = q.timer.group(() => {
+    q.draw(30)
+    q.draw(31)
+    q.draw(32)
+  })
+  assert.equal(q.started(), 1)
+  q.ready.add(1)
+  q.timer.result(true)
+  await Promise.resolve()
+  assert.deepEqual(
+    q.events.map((e) => [e.frame, e.elapsed?.passCount]),
+    [[query, 6]],
+  )
+  assert.equal(q.timer.result(true), null)
+})
+test('display timings merge by accepted order and clock origin', async () => {
+  const { displayTrace } = await import('../src/device/display')
+  const trace = displayTrace()
+  const cost = trace.accept(7, [
+    { submission: 12, view: null },
+    { submission: 13, view: 'B' },
+    { submission: 15, view: 'A' },
+  ])
+  const reply = (frame: number, ns: number) =>
+    trace.observe({
+      frame,
+      originNs: String(ns),
+      gpu: 2,
+      passes: [{ label: 'shade', begin: 0, end: 2, milliseconds: 2 }],
+    })
+  reply(15, 4000000)
+  reply(13, 2000000)
+  reply(13, 3000000)
+  assert.equal(cost.gpu, null)
+  reply(12, 1000000)
+  assert.equal(cost.gpu, 5)
+  assert.deepEqual(Object.keys(cost.passes), ['shared/shade', 'B/shade', 'A/shade'])
+  const lost = trace.accept(8, [{ submission: 18, view: 'A' }])
+  trace.observe({ frame: 18, gpu: null, missing: 'lost', passes: [] })
+  assert.equal(lost.missing, 'lost')
+  assert.equal(lost.gpu, null)
+})
+
+test('live display expires complete groups and keeps late or orphan replies out of later samples', async () => {
+  const { displayTrace } = await import('../src/device/display')
+  let t = 0
+  const trace = displayTrace(() => t)
+  const costs = Array.from({ length: 129 }, (_, i) =>
+    trace.accept(i, [
+      { submission: 2 * i, view: null },
+      { submission: 2 * i + 1, view: 'A' },
+    ]),
+  )
+  assert.equal(costs[0].missing, 'expired')
+  assert.equal(costs[1].missing, 'pending')
+  const reply = (frame: number) => trace.observe({ frame, passes: [], gpu: 1 })
+  reply(0)
+  reply(800)
+  t = 5000
+  reply(2)
+  assert.equal(costs.at(-1)!.missing, 'expired')
+  assert.deepEqual(trace.anomalies, { duplicate: 0, late: 2, orphan: 1 })
+  const group = trace.accept(
+    130,
+    [
+      { submission: 900, view: null },
+      { submission: 901, view: 'A' },
+    ],
+    -1,
+  )
+  reply(-1)
+  reply(-1)
+  assert.equal(group.gpu, 1)
+  assert.equal(trace.anomalies.duplicate, 1)
+  trace.close()
+})

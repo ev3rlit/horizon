@@ -13,6 +13,7 @@ export interface SceneEvents {
 // A single scheduler per simulation. Reparenting a tool changes neither the
 // runtime nor the number of subscriptions. Paused scenes do not spin a RAF.
 export class Scene {
+  presentation?: import('./presentation').Presentation
   private group = new StageGroup()
   private readonly warm = new Set<View>()
   private readonly warmLimit = 2
@@ -140,6 +141,14 @@ export class Scene {
     }).catch(this.events.error)
   }
   install(world: World, reset = false, valid?: () => boolean) {
+    if (this.presentation) {
+      const view = this.presentation
+      return this.queue(async () => {
+        if (this.closing || valid?.() === false) throw new Error('panel.stale')
+        view.validate(world)
+        this.installations++
+      })
+    }
     return this.queue(async () => {
       if (this.closing || !(await this.runtime.load(world, reset ? { frame: 0 } : true, valid)))
         throw new Error('월드 적용이 취소되었습니다.')
@@ -217,6 +226,7 @@ export class Scene {
   async dispose() {
     if (this.closing) return this.chain
     this.closing = true
+    this.presentation?.dispose()
     this.stop()
     cancelAnimationFrame(this.raf)
     this.raf = 0

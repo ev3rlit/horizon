@@ -34,7 +34,7 @@ export const gradientKernel = (sample: string) => wgsl`
 
 /** Noise that repeats, for the shapes of clouds: `size` texels wide for shapes, half of that for
  * details, in two textures with mips that are made once. */
-export const cloudNoise = (size: number): readonly FeaturePart[] => {
+export const cloudNoise = (size: number, shared = false): readonly FeaturePart[] => {
   const textures = { shape: { edge: size }, detail: { edge: size / 2 } }
   return [
     cycle('cloud.noise', { update: update.once() }),
@@ -82,7 +82,7 @@ export const cloudNoise = (size: number): readonly FeaturePart[] => {
       shape: '3d',
       size: extent.fixed(size, size, size),
       mips: mipCount,
-      lifetime: lifetime.persistent(),
+      lifetime: lifetime.persistent(shared ? 'world' : 'view'),
       meaning: 'noise from 0 to 1 whose values are spread evenly',
     }),
     texture('cloud.detail', {
@@ -91,7 +91,7 @@ export const cloudNoise = (size: number): readonly FeaturePart[] => {
       shape: '3d',
       size: extent.fixed(size / 2, size / 2, size / 2),
       mips: mipCount,
-      lifetime: lifetime.persistent(),
+      lifetime: lifetime.persistent(shared ? 'world' : 'view'),
       meaning: 'r gaps between round puffs, g holes that leave thin wisps, from 0 to 1',
     }),
     pass.image('cloud.shape', {

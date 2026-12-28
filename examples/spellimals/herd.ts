@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { MeshoptSimplifier } from 'meshoptimizer/simplifier'
+import type { MeshoptSimplifier } from 'meshoptimizer/simplifier'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import animals from './art/animals.glb?url'
 import { chargeRatio, type Combat as Battle, type Fighter } from './battle'
@@ -27,6 +27,31 @@ export const position = (p: { x: number; z: number }, height = 0) =>
 export const kindOf = (u: Fighter) => speciesOf(u.animal, u.side)
 export const sizeFor = (u: Fighter) => (u.radius / 27) * 1.02 * species[kindOf(u)].size
 
+/** The battle renderer and value-only spectators use the same facing and cast timing. */
+export function combatPose(
+  u: Pick<Fighter, 'side' | 'hp' | 'heading' | 'wave' | 'lastCast' | 'lastHit'>,
+  frame: number,
+  charge: number,
+  after = 0,
+  over = 0,
+  close = false,
+) {
+  const now = frame + after
+  const dir = u.side === 'dawn' ? 1 : -1
+  const release = clamp(1 - (now - u.lastCast) / 20, 0, 1)
+  const hurt = clamp(1 - (now - u.lastHit) / 14, 0, 1)
+  const peace = u.hp ? Math.max(1 - clamp(frame / 40, 0, 1), over) : 0
+  const aim = Math.max(charge, release)
+  // A little towards the camera, so that the face stays readable.
+  const guard = dir * (dir > 0 ? 1.12 : 0.92) - 0.4 * Math.sin(u.heading)
+  const shoot = Math.PI / 2 - u.heading
+  const stroll = guard + Math.sin(u.wave * 5.3) * (close ? 0.2 : 1.25)
+  const turnTo = (a: number, b: number, t: number) =>
+    a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t
+  const yaw = turnTo(turnTo(guard, stroll, peace), shoot, aim * 0.72 * (1 - peace))
+  return { yaw, release, hurt, peace }
+}
+
 const FUR = 0.32
 const width = joints.length * 3 + 3
 type Socket = { joint: number; at: T.Vector3 }
@@ -48,7 +73,9 @@ export async function loadHerd(): Promise<Herd> {
     const mesh = scene.getObjectByName(id) as T.SkinnedMesh | undefined
     if (!mesh?.isSkinnedMesh) throw Error('Missing animal ' + id)
     const { skeleton, geometry: g } = mesh
-    const order = skeleton.bones.map((b) => joints.findIndex((j) => b.name === j || b.name.startsWith(j + '_')))
+    const order = skeleton.bones.map((b) =>
+      joints.findIndex((j) => b.name === j || b.name.startsWith(j + '_')),
+    )
     const pivots = joints.map((_, i) => {
       const bone = skeleton.bones[order.indexOf(i)]
       if (!bone) throw Error(id + ' has no joint ' + joints[i])
@@ -148,16 +175,31 @@ const cell = `
       return s;
     }`
 /** Shared by the visible shells and by the one hull that casts a shadow. */
-function dress(material: T.Material, shared: Record<string, T.IUniform>, strands: number, spots: boolean, depth = false) {
+function dress(
+  material: T.Material,
+  shared: Record<string, T.IUniform>,
+  strands: number,
+  spots: boolean,
+  depth = false,
+) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared)
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>' + vertex.head)
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <common>',
+      '#include <common>' + vertex.head,
+    )
     if (depth) {
-      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'bones(); vec3 transformed = combed();')
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        'bones(); vec3 transformed = combed();',
+      )
       return
     }
     shader.vertexShader = shader.vertexShader
-      .replace('#include <beginnormal_vertex>', 'bones(); vec3 objectNormal = normalize(skinned(normal, 0.));')
+      .replace(
+        '#include <beginnormal_vertex>',
+        'bones(); vec3 objectNormal = normalize(skinned(normal, 0.));',
+      )
       .replace(
         '#include <begin_vertex>',
         `vec3 transformed = combed();
@@ -165,7 +207,10 @@ function dress(material: T.Material, shared: Record<string, T.IUniform>, strands
         vHair = vec4(strand.y, surface, kin.a);
         vFrost = mood.y; vPhase = mood.z; vSoak = mood.w;`,
       )
-      .replace('#include <common>', '#include <common>\nvarying float vFrost; varying float vPhase; varying float vSoak;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying float vFrost; varying float vPhase; varying float vSoak;',
+      )
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -220,7 +265,10 @@ function dress(material: T.Material, shared: Record<string, T.IUniform>, strands
         hair *= 1. - .38 * vSoak;
         diffuseColor.rgb = hair * root;`,
       )
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vHair.y - vSoak * .35, .06, 1.);')
+      .replace(
+        '#include <roughnessmap_fragment>',
+        'float roughnessFactor = clamp(vHair.y - vSoak * .35, .06, 1.);',
+      )
       .replace(
         '#include <normal_fragment_maps>',
         strands
@@ -240,13 +288,15 @@ function dress(material: T.Material, shared: Record<string, T.IUniform>, strands
 
 // Meshopt keeps silhouettes while a crowd grows; geometry data is shared.
 const levels = new WeakMap<T.BufferGeometry, Map<number, T.BufferAttribute>>()
-function detail(g: T.BufferGeometry, ratio: number) {
+function detail(g: T.BufferGeometry, ratio: number, simplify?: typeof MeshoptSimplifier) {
+  // In renderers without the optional WASM optimizer use the original authored mesh.
+  if (!simplify) return g.index!
   let variants = levels.get(g)
   if (!variants) levels.set(g, (variants = new Map([[1, g.index!]])))
   let index = variants.get(ratio)
   if (!index) {
     const original = variants.get(1)!
-    const [reduced] = MeshoptSimplifier.simplifyWithAttributes(
+    const [reduced] = simplify.simplifyWithAttributes(
       Uint32Array.from(original.array),
       g.attributes.position.array as Float32Array,
       3,
@@ -277,7 +327,7 @@ type Rank = {
 }
 export type Troupe = ReturnType<typeof troupe>
 /** Draws every animal of a species in one call, whatever its pose. */
-export function troupe(parent: T.Object3D, herd: Herd) {
+export function troupe(parent: T.Object3D, herd: Herd, simplify?: typeof MeshoptSimplifier) {
   const clock = { time: { value: 0 }, wind: { value: 1 }, fine: { value: 40 } }
   const ranks = new Map<SpeciesId, Rank>()
   function rank(id: SpeciesId): Rank {
@@ -303,7 +353,12 @@ export function troupe(parent: T.Object3D, herd: Herd) {
     shape.setAttribute('strand', seat)
     const fur = new T.Mesh(
       coat,
-      dress(new T.MeshStandardMaterial({ roughness: 1, envMapIntensity: 1 }), uniforms, kind.strands, !!kind.spots),
+      dress(
+        new T.MeshStandardMaterial({ roughness: 1, envMapIntensity: 1 }),
+        uniforms,
+        kind.strands,
+        !!kind.spots,
+      ),
     )
     const hull = new T.Mesh(shape, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))
     dress(hull.material as T.Material, uniforms, kind.strands, false, true)
@@ -336,7 +391,10 @@ export function troupe(parent: T.Object3D, herd: Herd) {
   const turn = new T.Matrix4()
   const euler = new T.Euler()
   const world = joints.map(() => new T.Matrix4())
-  const places = new Map<Fighter, { sockets: Record<'muzzle' | 'crown' | 'chest', T.Vector3>; top: number }>()
+  const places = new Map<
+    Fighter,
+    { sockets: Record<'muzzle' | 'crown' | 'chest', T.Vector3>; top: number }
+  >()
   /** One animal into the next free row of its species. */
   function seatAnimal(
     r: Rank,
@@ -374,12 +432,29 @@ export function troupe(parent: T.Object3D, herd: Herd) {
     }
     const tint = species[kind].coats[look.coat]
     const o = (row * width + width - 3) * 4
-    r.data.set([at.x, at.y, at.z, size, ...tint, look.flash, look.fluff * species[kind].nap, look.frost, moment.wave * 9, look.soak], o)
+    r.data.set(
+      [
+        at.x,
+        at.y,
+        at.z,
+        size,
+        ...tint,
+        look.flash,
+        look.fluff * species[kind].nap,
+        look.frost,
+        moment.wave * 9,
+        look.soak,
+      ],
+      o,
+    )
     const reach = (name: 'muzzle' | 'crown' | 'chest') => {
       const s = r.build.sockets[name]
       return s.at.clone().applyMatrix4(world[s.joint])
     }
-    return { sockets: { muzzle: reach('muzzle'), crown: reach('crown'), chest: reach('chest') }, top: r.build.height * size - drop * size }
+    return {
+      sockets: { muzzle: reach('muzzle'), crown: reach('crown'), chest: reach('chest') },
+      top: r.build.height * size - drop * size,
+    }
   }
   function begin(seconds: number, wind: number) {
     places.clear()
@@ -398,18 +473,28 @@ export function troupe(parent: T.Object3D, herd: Herd) {
       r.rig.needsUpdate = true
       let n = 0
       for (let s = 0; s < layers; s++)
-        for (let row = 0; row < r.rows; row++) r.strand.setXY(n++, row, layers > 1 ? s / (layers - 1) : 0)
+        for (let row = 0; row < r.rows; row++)
+          r.strand.setXY(n++, row, layers > 1 ? s / (layers - 1) : 0)
       for (let row = 0; row < r.rows; row++) r.seat.setXY(row, row, bare ? 0 : 0.5)
       r.strand.needsUpdate = r.seat.needsUpdate = true
       r.fur.geometry.instanceCount = n
       r.hull.geometry.instanceCount = r.rows
-      const index = detail(r.build.geometry, ratio)
+      const index = detail(r.build.geometry, ratio, simplify)
       if (r.fur.geometry.index !== index) r.fur.geometry.setIndex(index)
-      const low = detail(r.build.geometry, Math.min(ratio, 0.35))
+      const low = detail(r.build.geometry, Math.min(ratio, 0.35), simplify)
       if (r.hull.geometry.index !== low) r.hull.geometry.setIndex(low)
     }
   }
-  function draw(fight: Battle, seconds: number, calm: boolean, compact: boolean, after: number, wind: number, close?: Fighter, stamp?: (actor: Fighter) => number) {
+  function draw(
+    fight: Battle,
+    seconds: number,
+    calm: boolean,
+    compact: boolean,
+    after: number,
+    wind: number,
+    close?: Fighter,
+    stamp?: (actor: Fighter) => number,
+  ) {
     const count = fight.fighters.length
     const now = fight.frame + after
     begin(calm ? 0 : seconds, calm ? 0.2 : wind)
@@ -418,20 +503,13 @@ export function troupe(parent: T.Object3D, herd: Herd) {
       const gone = u.fallen === -1 ? -1 : now - u.fallen
       if (count > 14 && gone > 70) continue
       const id = kindOf(u)
-      const dir = u.side === 'dawn' ? 1 : -1
-      const release = clamp(1 - (now - u.lastCast) / 20, 0, 1)
       const charge = u.hp ? chargeRatio(u, fight.frame) : 0
-      const hurt = clamp(1 - (now - u.lastHit) / 14, 0, 1)
-      const peace = u.hp ? Math.max(1 - clamp(fight.frame / 40, 0, 1), over) : 0
-      const aim = Math.max(charge, release)
-      // A little towards the camera, so that the face stays readable.
-      const guard = dir * (dir > 0 ? 1.12 : 0.92) - 0.4 * Math.sin(u.heading)
-      const shoot = Math.PI / 2 - u.heading
-      const stroll = guard + Math.sin(u.wave * 5.3) * (close === u ? 0.2 : 1.25)
-      const turnTo = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t
-      const yaw = turnTo(turnTo(guard, stroll, peace), shoot, aim * 0.72 * (1 - peace))
+      const { yaw, release, hurt, peace } = combatPose(u, fight.frame, charge, after, over, close === u)
       const fluff = u.morphed > fight.frame ? 1.75 : 1
-      const size = sizeFor(u) * (u.morphed > fight.frame ? 1.16 : 1) * (gone > 40 && count > 14 ? 1 - (gone - 40) / 30 : 1)
+      const size =
+        sizeFor(u) *
+        (u.morphed > fight.frame ? 1.16 : 1) *
+        (gone > 40 && count > 14 ? 1 - (gone - 40) / 30 : 1)
       const r = rank(id)
       if (r.rows >= seats) continue
       places.set(
@@ -466,7 +544,11 @@ export function troupe(parent: T.Object3D, herd: Herd) {
     }
     const shells = close ? 34 : count > 50 ? 7 : count > 24 ? 11 : count > 12 ? 16 : 26
     const ratio = close ? 1 : count > 50 ? 0.22 : count > 24 ? 0.4 : count > 12 ? 0.62 : 1
-    end(compact ? Math.ceil(shells * 0.55) : shells, compact ? ratio * 0.6 : ratio, !compact || count <= 30)
+    end(
+      compact ? Math.ceil(shells * 0.55) : shells,
+      compact ? ratio * 0.6 : ratio,
+      !compact || count <= 30,
+    )
   }
   return {
     step,
@@ -477,19 +559,39 @@ export function troupe(parent: T.Object3D, herd: Herd) {
     },
     begin,
     end,
-    seat(kind: SpeciesId, moment: Moment, at: T.Vector3, yaw: number, size: number, coat: number, outfit?: T.Group) {
-      const seated = seatAnimal(rank(kind), kind, moment, at, yaw, size, { coat, flash: 0, fluff: 1, frost: 0, soak: 0 })
+    seat(
+      kind: SpeciesId,
+      moment: Moment,
+      at: T.Vector3,
+      yaw: number,
+      size: number,
+      coat: number,
+      outfit?: T.Group,
+    ) {
+      const seated = seatAnimal(rank(kind), kind, moment, at, yaw, size, {
+        coat,
+        flash: 0,
+        fluff: 1,
+        frost: 0,
+        soak: 0,
+      })
       if (outfit) {
         outfit.matrix.copy(world[joints.indexOf('body')])
         outfit.matrixWorldNeedsUpdate = true
       }
       return seated
     },
-    spot: (u: Fighter, name: 'muzzle' | 'crown' | 'chest') => places.get(u)?.sockets[name] ?? position(u, 1.1 * sizeFor(u)),
+    spot: (u: Fighter, name: 'muzzle' | 'crown' | 'chest') =>
+      places.get(u)?.sockets[name] ?? position(u, 1.1 * sizeFor(u)),
     top: (u: Fighter) => places.get(u)?.top ?? herd[kindOf(u)].height * sizeFor(u),
     dispose() {
       for (const r of ranks.values()) {
         r.rig.dispose()
+        for (const mesh of [r.fur, r.hull]) {
+          mesh.geometry.dispose()
+          for (const material of [mesh.material].flat()) material.dispose()
+          mesh.customDepthMaterial?.dispose()
+        }
         parent.remove(r.fur, r.hull)
       }
     },

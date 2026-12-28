@@ -3,6 +3,8 @@
  */
 import { defineFeature } from '../../ir/feature'
 import { contractModules, contractSlots, normalModule, standardModule } from './contract'
+import { latticeSlot } from './shaders/noise'
+export { materialLattice, latticePages } from './lattice'
 import { libraryModules } from './library'
 
 export { materialSets, shadingModel, type MaterialSet } from './contract'
@@ -19,6 +21,8 @@ export {
 export { color, layer, mapping, shading, slope, surface, texture } from './surface'
 export type { Layer, Shading, SurfaceProperties } from './surface'
 export { point } from './point'
+export { defineMaterialOperation, recordSurface } from './operation'
+export { partitionSurface } from './node'
 export type * from './node'
 
 /** Declares what a material is: the slots that materials fill, the types they share, the
@@ -29,5 +33,12 @@ export const surfaces = defineFeature({
   category: 'material',
   description: 'The contract between materials and the passes that draw them.',
   parameters: {},
-  build: () => [...contractModules, normalModule, standardModule, ...libraryModules, ...contractSlots],
+  build: () => [
+    ...contractModules,
+    normalModule,
+    standardModule,
+    ...libraryModules,
+    latticeSlot,
+    ...contractSlots,
+  ],
 })

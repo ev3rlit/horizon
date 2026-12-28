@@ -1,0 +1,8 @@
+webgpu [
+  { id: 'take7', renderCalls: 15, audioCalls: 6 },
+  { id: 'stage1', renderCalls: 15, audioCalls: 6 }
+]
+webgl2 [
+  { id: 'take7', renderCalls: 15, audioCalls: 6 },
+  { id: 'stage1', renderCalls: 15, audioCalls: 6 }
+]

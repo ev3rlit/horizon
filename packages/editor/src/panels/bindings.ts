@@ -23,6 +23,15 @@ export function transmit(value: number, source: Port, to: string) {
 export function checkConnection(output: Port, input: Port, convert?: string, path: SourcePath = []) {
   if (output.type !== input.type)
     reject('binding.type', path, '서로 다른 타입입니다. ' + output.type + ' → ' + input.type)
+  if (
+    output.type === 'reference' &&
+    (!output.contract || output.contract !== input.contract || convert !== undefined)
+  )
+    reject(
+      'binding.contract',
+      path,
+      '같은 종류의 참조만 연결할 수 있습니다. ' + output.contract + ' → ' + input.contract,
+    )
   if (output.clock !== input.clock)
     reject('binding.clock', path, '시간 기준이 다릅니다. ' + output.clock + ' → ' + input.clock)
   if ((convert ?? output.unit) !== input.unit)

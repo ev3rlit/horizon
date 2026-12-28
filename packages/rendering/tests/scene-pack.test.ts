@@ -197,6 +197,40 @@ test('a mirrored instance draws reversed triangles', () => {
   assert.ok(pack.table('instances').read(1, 'flags')[0] & instanceFlag.mirrored)
 })
 
+test('packs share bounds by mesh identity while keeping instance transforms local', () => {
+  let reads = 0
+  const positions = new Proxy(box.positions, {
+    get(target, key) {
+      if (typeof key === 'string' && /^\d+$/.test(key)) reads++
+      return Reflect.get(target, key, target)
+    },
+  })
+  const mesh = { ...box, positions }
+  const first = createScenePack()
+  const second = createScenePack()
+  const view = {}
+  const instances = [place('a', 10, { scale: [2, 1, 1] })]
+  // Only sync computes bounds. Uploading vertices would also read the coordinates.
+  first.sync({ ...empty, meshes: [mesh], instances: [place('a', 5)] }, {}, 0)
+  const initialReads = reads
+  assert.ok(initialReads > 0)
+  second.sync({ ...empty, meshes: [mesh], instances }, view, 0)
+  assert.equal(reads, initialReads)
+  const a = first.table('instances')
+  const b = second.table('instances')
+  assert.deepEqual(b.read(0, 'center'), [10, 0, 0])
+  assert.deepEqual(b.read(0, 'extent'), [2, 1, 1])
+
+  // Replace the geometry under the same id without changing the instance or its transform.
+  const replacement = { ...box, positions: box.positions.map((v, i) => (i % 3 === 0 ? 2 * v + 3 : v)) }
+  second.sync({ ...empty, revision: 2, meshes: [replacement], instances }, view, 1)
+  assert.deepEqual(b.read(0, 'center'), [16, 0, 0])
+  assert.deepEqual(b.read(0, 'extent'), [4, 1, 1])
+  assert.equal(second.table('meshes').read(b.read(0, 'mesh')[0], 'radius')[0], Math.fround(Math.sqrt(6)))
+  assert.deepEqual(a.read(0, 'center'), [5, 0, 0])
+  assert.deepEqual(a.read(0, 'extent'), [1, 1, 1])
+})
+
 test('bounds follow rotation and uneven scale', () => {
   const pack = createScenePack()
   const quarter = Math.SQRT1_2
@@ -512,4 +546,143 @@ test('a new cutout counts as a change of its casters', () => {
   assert.equal(at(2, { ...stone, roughness: 0.1 }), 0)
   assert.equal(at(3, leaf), 1)
   assert.equal(at(4, { ...leaf, alphaCutoff: 0.7 }), 1)
+})
+
+import { instancePublisher, instanceChanges, prepareDelta } from '../src/host'
+import { validateWorld as validateSnapshot } from '../src/scene/validate'
+
+test('a changed transform touches one row, settles once and never visits the frozen segment again', () => {
+  const publish = instancePublisher()
+  let reads = 0
+  const fixed = Object.freeze(
+    Array.from({ length: 9999 }, (_, i) => {
+      const instance = place(String(i), i)
+      return {
+        ...instance,
+        get position() {
+          reads++
+          return instance.position
+        },
+      }
+    }),
+  )
+  const pack = createScenePack(),
+    view = {},
+    writes = sink()
+  function step(x: number, frame: number) {
+    const instances = publish(fixed, [place('last', x)])
+    const world = validateSnapshot({ ...empty, revision: frame + 1, instances })
+    pack.sync(world, view, frame)
+    pack.flush(writes.out)
+    return {
+      instances,
+      writes: writes
+        .take()
+        .filter((w) => w.id === 'scene.instances')
+        .map((w) => [w.offset, w.bytes]),
+    }
+  }
+  step(0, 0)
+  reads = 0
+  const moved = step(4, 1)
+  assert.deepEqual(instanceChanges(moved.instances), { total: 10000, touched: 1, incremental: true })
+  assert.deepEqual(moved.writes, [[9999 * 192, 192]])
+  assert.deepEqual(step(4, 2).writes, [[9999 * 192, 192]])
+  assert.deepEqual(step(4, 3).writes, [])
+  assert.equal(reads, 0)
+  assert.throws(() =>
+    validateSnapshot({
+      ...empty,
+      instances: publish(fixed, [place('last', 0, { surface: 'missing' })]),
+    }),
+  )
+})
+
+test('a scene delta is bound to its immutable parent and preserves order on replacement', () => {
+  const base = { ...empty, instances: [place('i', 0), place('j', 1)] }
+  const version = (n: number) => ({
+    world: base.id,
+    base: n,
+    lineage: 'a',
+    snapshot: 's' + n,
+    publication: null,
+  })
+  const a = prepareDelta(empty, { kind: 'snapshot', world: base, version: version(1) })
+  const b = prepareDelta(a, {
+    kind: 'delta',
+    parent: version(1),
+    version: version(2),
+    rows: [{ table: 'instances', op: 'put', row: place('i', 2) }],
+  })
+  assert.equal(b.instances[0].position[0], 2)
+  assert.equal(a.instances[0].position[0], 0)
+  const c = prepareDelta(b, {
+    kind: 'delta',
+    parent: version(2),
+    version: version(3),
+    rows: [
+      { table: 'instances', op: 'remove', id: 'i' },
+      { table: 'instances', op: 'put', row: place('i', 3) },
+    ],
+  })
+  assert.deepEqual(
+    c.instances.map((i) => i.id),
+    ['j', 'i'],
+  )
+  const orphan = { kind: 'delta', parent: version(2), version: version(4), rows: [] } as const
+  assert.throws(() => prepareDelta(c, orphan))
+  const restored = prepareDelta(c, {
+    ...orphan,
+    fallback: { world: { ...base, revision: 4 }, version: version(4) },
+  })
+  assert.equal(restored.instances[0].position[0], 0)
+})
+
+test('resizing a reused source container does not leave removed instances behind', async () => {
+  const { instancePublisher } = await import('../src/scene/changes')
+  const publish = instancePublisher()
+  const rows = [{ id: 'old', surface: 's', mesh: 'm', position: [0, 0, 0] as const }]
+  assert.equal(publish(rows).length, 1)
+  rows.pop()
+  assert.equal(publish(rows).length, 0)
+})
+
+test('publication identity survives key reordering and later mutation of caller-owned stamps', () => {
+  const original = {
+    scope: { id: 'scene', generation: 2 },
+    clock: 'scene',
+    source: ['s'],
+    revision: 1,
+    at: 10,
+  }
+  const stamp = {
+    world: empty.id,
+    base: empty.revision,
+    lineage: 'restore',
+    snapshot: 'a',
+    publication: original,
+  }
+  const a = prepareDelta(empty, { kind: 'snapshot', world: empty, version: stamp })
+  original.at = 123
+  const copy = {
+    ...stamp,
+    publication: {
+      at: 10,
+      revision: 1,
+      clock: 'scene',
+      source: ['s'],
+      scope: { generation: 2, id: 'scene' },
+    },
+  }
+  const delta = { kind: 'delta', version: { ...copy, snapshot: 'b' }, parent: copy, rows: [] } as const
+  assert.throws(() => prepareDelta(a, { ...delta, parent: stamp }), /parent/)
+  assert.throws(
+    () =>
+      prepareDelta(a, {
+        ...delta,
+        version: { ...delta.version, publication: { ...original, revision: NaN } },
+      }),
+    /publication/,
+  )
+  assert.equal(prepareDelta(a, delta).revision, empty.revision)
 })

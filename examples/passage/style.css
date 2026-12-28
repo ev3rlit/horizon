@@ -210,7 +210,7 @@ main.quiet nav {
   text-shadow: 0 1px 4px #000;
   white-space: nowrap;
 }
-#walk span {
+#walk .caption span {
   margin-left: 6px;
   opacity: 0.6;
 }
@@ -318,7 +318,7 @@ main.exploring canvas:active {
     display: inline;
   }
   .keys,
-  #walk span {
+  #walk .caption span {
     display: none;
   }
   #rest.idle {
@@ -456,5 +456,96 @@ kbd {
   }
   #action {
     padding-inline: 16px;
+  }
+}
+
+/* The gallery owns fullscreen and navigation. Keep the upper right and bottom clear. */
+html:not(.embedded) .icon,
+.embedded :is(#status, #hint, #dial, #camp p, output, input, #backend, kbd),
+.embedded #camp :is(#home, #volume),
+.embedded :is(button, a) span {
+  display: none;
+}
+.embedded canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.embedded #message:has(#retry[hidden]) {
+  pointer-events: none;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #fff3;
+  border-top-color: white;
+  animation: loading 1s linear infinite;
+}
+@keyframes loading {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.embedded :is(nav, #rest) {
+  inset: max(16px, env(safe-area-inset-top)) auto auto max(16px, env(safe-area-inset-left));
+  padding: 0;
+  gap: 6px;
+  background: none;
+}
+.embedded :is(#welcome, #camp, #retry) {
+  display: flex;
+  gap: 10px;
+  flex-direction: row;
+  bottom: auto;
+}
+.embedded #camp {
+  inset: 0;
+}
+.embedded #rideBar {
+  inset: 50% max(16px, env(safe-area-inset-right)) auto auto;
+  height: auto;
+  transform: translateY(-50%);
+}
+.embedded #vehicleButtons {
+  flex-direction: column;
+  gap: 6px;
+}
+.embedded :is(#welcome, #retry, #camp, nav, #vehicleButtons) :is(button, a),
+.embedded #vehicleButtons #brake,
+.embedded #rest {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(8 13 17 / 54%);
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffffff42;
+}
+.embedded main :is(#rest, button, a):is(:hover, :focus-visible, [aria-pressed='true']) {
+  border-color: #fff9;
+  background: rgb(8 13 17 / 76%);
+}
+.embedded #action :is(.dismount, .cancel),
+.embedded #action:is([data-mode='ride'], [data-mode='brake'], [data-mode='approach']) .mount {
+  display: none;
+}
+.embedded #action[data-mode='ride'] .dismount,
+.embedded #action:is([data-mode='brake'], [data-mode='approach']) .cancel {
+  display: inline;
+}
+@media (pointer: fine) {
+  .embedded #vehicleButtons #brake {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .embedded #message:has(#retry[hidden]) {
+    animation: none;
   }
 }

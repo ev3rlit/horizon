@@ -13,8 +13,9 @@ type World = {
   solved: SolvedWaves | null
   version: number
   solvedRevision?: number
+  uploaded?: { device: HostContext['device']; generation: number; version: number }
 }
-type View = { grid: number | null; starts: string }
+type View = { grid: number | null }
 const wavesState = (context: HostContext) =>
   context.state('world', (): World => ({ text: '', winds: [], solved: null, version: 0 }))
 
@@ -125,7 +126,7 @@ const baseOf = (context: HostContext, spacing: number) =>
 function choosePatches(context: HostContext): void {
   const mesh = meshOf(context)!
   const { spacing, quads, range, area } = mesh
-  const state = context.state('view', (): View => ({ grid: null, starts: '' }))
+  const state = context.state('view', (): View => ({ grid: null }))
   writeGrid(context, state, 'water.grid', quads)
   const [x, y, z] = context.camera.position
   const base = baseOf(context, spacing)
@@ -185,6 +186,15 @@ function writeWaves(context: HostContext): void {
   const waves = hostWaves(context)!
   const { declaration, cascades, spectrum } = waves
   if (declaration.kind !== 'spectral') return
+  // Only the initial spectrum is shared. Time evolution and camera-dependent
+  // displacement still run for each frame. A rejected write must be retried.
+  const state = wavesState(context)
+  const { uploaded, version } = state
+  const { device } = context
+  const generation = context.generation('waves.start')
+  if (uploaded?.device === device && uploaded.generation === generation && uploaded.version === version)
+    return
+  state.uploaded = undefined
   const { resolution, seed } = declaration
   cascades.forEach((cascade, layer) => {
     context.writeTexture(
@@ -193,6 +203,10 @@ function writeWaves(context: HostContext): void {
       cascadeWaves(spectrum, cascade, resolution, seed + layer * 7919),
     )
   })
+  if (generation !== null)
+    context.afterSubmit(() => {
+      state.uploaded = { device, generation, version }
+    })
 }
 
 /** Supplies the waves that the document declares, and the patches of the surface that a view sees.

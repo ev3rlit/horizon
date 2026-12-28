@@ -1,3 +1,5 @@
+import { wheelCentre } from './dimensions'
+import type { Pressings } from './pressings'
 import {
   Matrix4,
   Vector3,
@@ -159,7 +161,8 @@ export function joints(s: State) {
       if (!pose.ok) throw Error(pose.error.code)
       for (const key of ['Hub', 'Knuckle'] as const) {
         const j = pose.value.joints[key]
-        const placement = transform([770 * side, 326, 1210 * end]).multiply(
+        const [track, radius, axleOffset] = wheelCentre
+        const placement = transform([track * side, radius, axleOffset * end]).multiply(
           new Matrix4().compose(
             new Vector3(...j.position),
             new Quaternion(...j.rotation),
@@ -177,7 +180,10 @@ export class Car {
   readonly parts: Piece[] = []
   private shapes = new Map<string, ArtifactMesh>()
   private names = new Set<string>()
-  constructor(readonly state: State) {
+  constructor(
+    readonly state: State,
+    readonly kit?: Pressings,
+  ) {
     checked(state)
   }
   artifact(s: State = this.state): ModelArtifact {

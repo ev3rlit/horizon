@@ -1,0 +1,24 @@
+webgpu 1392 600 {
+  interruption: 2592,
+  reused: 24,
+  written: 24,
+  samplesPerChannel: 96000
+} 48 {
+  frame: 2592,
+  samples: 1,
+  take7: 'e618cbc5a832dd26112028cb6b66984b82d3bfd0078764dc711ff989c7e416e9',
+  stage1: '8949353c9de8834efb6486360f096851c108ae26f8807baefa65ca967a07483a',
+  distinctPixels: 432386
+}
+webgl2 1392 600 {
+  interruption: 2592,
+  reused: 24,
+  written: 24,
+  samplesPerChannel: 96000
+} 48 {
+  frame: 2592,
+  samples: 1,
+  take7: 'e618cbc5a832dd26112028cb6b66984b82d3bfd0078764dc711ff989c7e416e9',
+  stage1: 'c9140c3b1447c11a2deeaf02442a74abe5d243b6f7bc732f7e729e0b658b5ee7',
+  distinctPixels: 432385
+}

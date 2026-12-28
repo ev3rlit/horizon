@@ -918,6 +918,7 @@ class Frame {
       ...write,
       earlier: write.earlier.some((i) => this.hasRun(i)) || this.isFilled(write),
       sibling: write.siblings.some((i) => this.hasRun(i)),
+      chain: write.depthPrior?.some((i) => this.hasRun(i)),
     })
     if (continues) load = 'load'
     if (load !== 'clear') return { resource: facts.id, copy, load }

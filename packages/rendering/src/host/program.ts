@@ -51,8 +51,9 @@ export async function preparePlan(
   pipelines: PipelineCache,
   modules: HostModules,
   progress: (state: CompileProgress) => void = () => {},
+  execution?: import('../ir/types').ExecutionPolicy,
 ): Promise<ReadyPlan> {
-  const plan = compilePlan(document, device.capabilities)
+  const plan = compilePlan(document, device.capabilities, execution)
   const resources = new Map(plan.resources.map((item) => [item.resource.id, item]))
   for (const { pass } of plan.passes) if (pass.type === 'host') modules.operation(pass.operation)
   const jobs: Job[] = []

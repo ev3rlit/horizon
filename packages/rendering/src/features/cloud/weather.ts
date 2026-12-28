@@ -1,3 +1,4 @@
+import { implementation } from '../../ir/compose'
 import { extent, lifetime, module, pass, read, texture, wgsl, write } from '../../ir/build'
 import { gradientKernel } from './noise'
 
@@ -14,21 +15,25 @@ export const weatherBands = periods.map((period, i) => {
 })
 const last = weatherBands.at(-1)!
 
-export function weatherGradients() {
+export function weatherGradients(shared = false) {
   return [
-    texture('cloud.gradients', {
-      description: 'The lattice values at the corners of the default weather slices.',
-      meaning: 'rgb unfiltered 24-bit unit fractions before remapping to signed gradients',
-      format: 'rgba32float',
-      size: extent.fixed(width, last.first + last.rows),
-      lifetime: lifetime.persistent(),
-    }),
-    pass.image('cloud.gradients', {
-      cycle: 'cloud.noise',
-      writes: [write('cloud.gradients', { as: 'gradient' })],
-      program: {
-        uses: ['cloud.lattice'],
-        code: wgsl`
+    implementation(
+      'cached',
+      { route: 'cache' },
+      texture('cloud.gradients', {
+        budget: 'cache',
+        description: 'The lattice values at the corners of the default weather slices.',
+        meaning: 'rgb unfiltered 24-bit unit fractions before remapping to signed gradients',
+        format: 'rgba32float',
+        size: extent.fixed(width, last.first + last.rows),
+        lifetime: lifetime.persistent(shared ? 'world' : 'view'),
+      }),
+      pass.image('cloud.gradients', {
+        cycle: 'cloud.noise',
+        writes: [write('cloud.gradients', { as: 'gradient' })],
+        program: {
+          uses: ['cloud.lattice'],
+          code: wgsl`
           fn kernel(id: vec3u) -> Out {
             let point = vec2i(id.xy);
             var period = 64;
@@ -46,13 +51,13 @@ export function weatherGradients() {
             return Out(vec4f(lattice_hash(cell, period), 1.0));
           }
         `,
-      },
-    }),
-    module('cloud.cachedGradient', {
-      description: 'Samples the exact lattice at a weather octave, including periodic neighbours.',
-      uses: ['cloud.lattice'],
-      reads: [read('cloud.gradients', { as: 'weather_gradients' })],
-      code: wgsl`
+        },
+      }),
+      module('cloud.cachedGradient', {
+        description: 'Samples the exact lattice at a weather octave, including periodic neighbours.',
+        uses: ['cloud.lattice'],
+        reads: [read('cloud.gradients', { as: 'weather_gradients' })],
+        code: wgsl`
         fn weather_gradient(at: vec3f, period: i32, layer: f32) -> f32 {
           var slice = -1;
           ${planes.map((v, i) => `if (layer == ${v}.0) { slice = ${i}; }`).join('\n')}
@@ -65,7 +70,21 @@ export function weatherGradients() {
             + ((vec2i(base.xy) + c.xy) & vec2i(period - 1)), 0).rgb`).trimEnd()}
         }
       `,
-    }),
+      }),
+    ),
+    implementation(
+      'direct',
+      { route: 'direct' },
+      module('cloud.cachedGradient', {
+        description: 'Evaluate the same gradient when no residency is requested.',
+        uses: ['cloud.lattice'],
+        code: wgsl`
+       fn weather_gradient(at:vec3f,period:i32,layer:f32)->f32 {
+         return lattice_gradient(at,period);
+       }
+      `,
+      }),
+    ),
   ]
 }
 

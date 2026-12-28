@@ -8,6 +8,7 @@ import {
   module,
   pass,
   read,
+  slot,
   u32,
   uniformArray,
   wgsl,
@@ -50,6 +51,11 @@ const groups = (name: string) => input(`scene.${name}.workgroups`)
 /** The WGSL that both culling and drawing need to know about levels. */
 export const cullingModules: readonly ListPart[] = [
   ...temporalSlots,
+  slot('culling.page', {
+    description: 'Include ordinary instances and the active virtual cut even in finest-level views.',
+    signature: 'fn culling_page(i: u32) -> bool',
+    fallback: 'return true;',
+  }),
   module('culling.levels', {
     description: 'Decodes geometry.lod: which levels of a mesh an instance shows.',
     code: wgsl`
@@ -67,6 +73,7 @@ export const cullingModules: readonly ListPart[] = [
       }
       /** The selection for a view without impostors, which show the coarsest of levels instead. */
       fn culling_solid(selection: u32, levels: u32) -> u32 {
+        if ((selection & 255u) == 255u) { return selection; }
         let coarsest = min(levels - 1u, LEVEL_COARSEST);
         let level = select(selection & 15u, coarsest, (selection & 15u) == LEVEL_IMPOSTOR);
         let before = (selection >> 4u) & 15u;
@@ -387,6 +394,8 @@ export type CullingOptions = Readonly<{
    * it is the same as `finest`, the default. `shown` leaves impostors out, for whoever draws them
    * in another way. */
   levels?: 'finest' | 'camera' | 'shown'
+  /** Main camera only: ownership transfers to the compute visibility pass. */
+  virtualRaster?: boolean
   /** Metres that the planes move outward per metre of distance from the camera. Default 0. */
   margin?: number | Input
   /** Metres that the bounds grow, for vertices that a material moves. Default 0. */
@@ -425,14 +434,20 @@ export function cullInstances(options: CullingOptions): InstanceList {
     compute: [
       pass.compute(`${id}.cull`, {
         ...common,
-        reads: [...lod, ...meshes],
+        reads: [
+          ...lod,
+          ...meshes,
+          ...(options.virtualRaster ? [read('geometry.virtual.route', { as: 'raster_routes' })] : []),
+        ],
         writes: [write(`${id}.selection`, { as: 'selection' })],
         uniforms: { ...uniforms, count: u32(count('instances')) },
         workgroups: [groups('instances'), 1, 1],
         program: {
-          uses: ['culling.bounds', 'culling.levels'],
+          uses: ['culling.bounds', 'culling.levels', ...(!camera ? ['culling.page'] : [])],
           code: wgsl`
             fn passes(i: u32) -> bool {
+              ${options.virtualRaster ? 'if (raster_routes[i].soft != 0u) { return false; }' : ''}
+              ${!camera ? 'if (!culling_page(i)) { return false; }' : ''}
               let flags = culling_instances[i].flags;
               let needed = u.flags | ${instanceFlag.alive | instanceFlag.resident}u;
               if ((flags & needed) != needed || (flags & u.without) != 0u) { return false; }

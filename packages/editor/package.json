@@ -11,6 +11,7 @@
   },
   "type": "module",
   "exports": {
+    "./cinematic": "./src/cinematic.tsx",
     "./panels": {
       "types": "./authoring/dist/panels.d.ts",
       "import": "./authoring/dist/panels.js"
@@ -22,8 +23,25 @@
   "engines": {
     "node": ">=24"
   },
+  "dependencies": {
+    "@everlight/cinematic-production": "file:../cinematic-production"
+  },
   "scripts": {
     "dev": "vite",
+    "rl": "node --import tsx scripts/rl/server.mjs",
+    "test:rl": "node --import tsx --test tests/rl/*.test.ts tests/rl/*.test.mjs",
+    "test:rl:platform": "node tests/rl/platform.mjs",
+    "test:rl:monitor": "node --import tsx tests/rl/monitor-live.mjs",
+    "test:rl:workspace": "node tests/rl/workspace.mjs",
+    "test:rl:advice": "node --import tsx tests/rl/advice.mjs",
+    "test:rl:attach": "node --import tsx tests/rl/attach.mjs",
+    "test:rl:managed": "node --import tsx tests/rl/managed.mjs",
+    "test:rl:reopen": "node --import tsx tests/rl/reopen.mjs",
+    "test:rl:equivalence": "node tests/rl/records-equivalence.mjs",
+    "test:rl:throughput": "node --import tsx tests/rl/throughput.mjs",
+    "test:rl:detail": "node --import tsx tests/rl/detail.mjs",
+    "test:rl:live": "node --import tsx tests/rl/live.mjs",
+    "test:rl:desktop": "node --import tsx tests/rl/live.mjs --desktop",
     "build:panels": "tsc -p tsconfig.panels.json",
     "sample:authoring": "node --import tsx scripts/authoring-sample.mjs",
     "sample:project": "node scripts/forest-lab.mjs",
@@ -41,6 +59,7 @@
     "test:project-recovery": "node tests/project/recovery.mjs",
     "test:project-acceptance": "node tests/project/acceptance.mjs",
     "test:project-launcher": "node tests/project/launcher.mjs",
+    "test:insert": "node tests/insert.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:responsive": "node tests/responsive.mjs",
     "test:foundation-catalog": "node --import tsx tests/foundation-catalog.mjs",

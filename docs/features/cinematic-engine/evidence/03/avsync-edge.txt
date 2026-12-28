@@ -1,0 +1,252 @@
+{
+  "scope": "Pre-gain stereo PCM in a real-time AudioWorklet and decoded canvas-stream pixels on the browser performance clock.",
+  "limits": "Audio output time is estimated by AudioContext.getOutputTimestamp. Pixel time is receipt of a VideoFrame. Physical output, compositor presentation, display latency and loudspeaker delay are unmeasured.",
+  "frameMs": 41.666666666666664,
+  "timings": [
+    {
+      "id": "start",
+      "offset": 0,
+      "sourceSample": 5136800,
+      "audioMs": 923.4590000071526,
+      "capturedMs": 928.3950000107288,
+      "videoUs": 597712,
+      "skewMs": 4.936000003576282,
+      "anchorAgeMs": 1.9650000035762787
+    },
+    {
+      "id": "mouth",
+      "offset": 24000,
+      "sourceSample": 5160800,
+      "audioMs": 1423.4473333464462,
+      "capturedMs": 1433.3050000071526,
+      "videoUs": 1101588,
+      "skewMs": 9.8576666607064,
+      "anchorAgeMs": 0.22499999403953552
+    },
+    {
+      "id": "contact",
+      "offset": 48000,
+      "sourceSample": 5184800,
+      "audioMs": 1923.4476666666667,
+      "capturedMs": 1928.515000000596,
+      "videoUs": 1597710,
+      "skewMs": 5.067333333929355,
+      "anchorAgeMs": 4.7650000005960464
+    },
+    {
+      "id": "end",
+      "offset": 96000,
+      "sourceSample": 5232800,
+      "audioMs": 2923.4350000107283,
+      "capturedMs": 2928.5750000029802,
+      "videoUs": 2597730,
+      "skewMs": 5.139999992251887,
+      "anchorAgeMs": 2.179999992251396
+    }
+  ],
+  "first": 30000,
+  "delivery": {
+    "scheduled": 1,
+    "accepted": true,
+    "overlap": false,
+    "retry": false,
+    "linear": [
+      0.30000000000000004,
+      0.5,
+      0.49999999999999994
+    ],
+    "views": 2
+  },
+  "origin": 5136800,
+  "rate": 48000,
+  "frames": 149,
+  "edges": [
+    {
+      "name": "start",
+      "on": true,
+      "receivedMs": 928.3950000107288,
+      "videoUs": 597712,
+      "anchor": {
+        "contextTime": 0.6279710000000001,
+        "performanceTime": 926.4300000071526
+      }
+    },
+    {
+      "name": "start",
+      "on": false,
+      "receivedMs": 1063.5900000035763,
+      "videoUs": 732758,
+      "anchor": {
+        "contextTime": 0.7613163333333334,
+        "performanceTime": 1059.7700000107288
+      }
+    },
+    {
+      "name": "mouth",
+      "on": true,
+      "receivedMs": 1433.3050000071526,
+      "videoUs": 1101588,
+      "anchor": {
+        "contextTime": 1.1346326666666668,
+        "performanceTime": 1433.080000013113
+      }
+    },
+    {
+      "name": "subtitle",
+      "on": true,
+      "receivedMs": 1433.3050000071526,
+      "videoUs": 1101588,
+      "anchor": {
+        "contextTime": 1.1346326666666668,
+        "performanceTime": 1433.080000013113
+      }
+    },
+    {
+      "name": "gaze",
+      "on": true,
+      "receivedMs": 1433.3050000071526,
+      "videoUs": 1101588,
+      "anchor": {
+        "contextTime": 1.1346326666666668,
+        "performanceTime": 1433.080000013113
+      }
+    },
+    {
+      "name": "mouth",
+      "on": false,
+      "receivedMs": 1566.9750000089407,
+      "videoUs": 1233509,
+      "anchor": {
+        "contextTime": 1.267952,
+        "performanceTime": 1566.4000000059605
+      }
+    },
+    {
+      "name": "contact",
+      "on": true,
+      "receivedMs": 1928.515000000596,
+      "videoUs": 1597710,
+      "anchor": {
+        "contextTime": 1.6253023333333334,
+        "performanceTime": 1923.75
+      }
+    },
+    {
+      "name": "prop",
+      "on": true,
+      "receivedMs": 1928.515000000596,
+      "videoUs": 1597710,
+      "anchor": {
+        "contextTime": 1.6253023333333334,
+        "performanceTime": 1923.75
+      }
+    },
+    {
+      "name": "contact",
+      "on": false,
+      "receivedMs": 2428.2900000065565,
+      "videoUs": 2097512,
+      "anchor": {
+        "contextTime": 2.1266176666666663,
+        "performanceTime": 2425.060000002384
+      }
+    },
+    {
+      "name": "subtitle",
+      "on": false,
+      "receivedMs": 2428.2900000065565,
+      "videoUs": 2097512,
+      "anchor": {
+        "contextTime": 2.1266176666666663,
+        "performanceTime": 2425.060000002384
+      }
+    },
+    {
+      "name": "gaze",
+      "on": false,
+      "receivedMs": 2428.2900000065565,
+      "videoUs": 2097512,
+      "anchor": {
+        "contextTime": 2.1266176666666663,
+        "performanceTime": 2425.060000002384
+      }
+    },
+    {
+      "name": "prop",
+      "on": false,
+      "receivedMs": 2428.2900000065565,
+      "videoUs": 2097512,
+      "anchor": {
+        "contextTime": 2.1266176666666663,
+        "performanceTime": 2425.060000002384
+      }
+    },
+    {
+      "name": "end",
+      "on": true,
+      "receivedMs": 2928.5750000029802,
+      "videoUs": 2597730,
+      "anchor": {
+        "contextTime": 2.6279600000000003,
+        "performanceTime": 2926.395000010729
+      }
+    },
+    {
+      "name": "end",
+      "on": false,
+      "receivedMs": 3063.925000011921,
+      "videoUs": 2732672,
+      "anchor": {
+        "contextTime": 2.7612933333333336,
+        "performanceTime": 3059.7300000041723
+      }
+    }
+  ],
+  "pulses": [
+    {
+      "frame": 30000,
+      "left": 0.125,
+      "right": -0.25
+    },
+    {
+      "frame": 54000,
+      "left": 0.375,
+      "right": 0.0625
+    },
+    {
+      "frame": 78000,
+      "left": -0.3125,
+      "right": 0.4375
+    },
+    {
+      "frame": 126000,
+      "left": 0.5,
+      "right": -0.1875
+    }
+  ],
+  "swatch": [
+    88,
+    126,
+    126
+  ],
+  "gain": 0,
+  "baseLatency": 0.005333333333333333,
+  "outputLatency": 0.032,
+  "browser": "159.0.8154.113"
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Dissolve pixels differ
+    at <anonymous> (/Users/danghamo/Documents/gituhb/horizon/.worktrees/cinematic-03/packages/cinematic/tests/avsync.ts:76:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.18.0

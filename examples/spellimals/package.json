@@ -5,6 +5,12 @@
   "type": "module",
   "scripts": {
     "prepare-engine": "node ../../scripts/web-game.mjs",
+    "prelearning": "npm run prepare-engine",
+    "learning": "node --import tsx learning/run.mjs learn",
+    "prelearning:play": "npm run build",
+    "learning:play": "node --import tsx learning/run.mjs play",
+    "prelearning:test": "npm run prepare-engine",
+    "learning:test": "node --import tsx --test learning/*.test.ts learning/participants.test.mjs learning/proxy.test.mjs learning/server.test.mjs",
     "predev": "npm run prepare-engine",
     "dev": "vite --host 127.0.0.1 --port 5191 --strictPort",
     "build": "node ../../scripts/web-game.mjs build && node edition.mjs",

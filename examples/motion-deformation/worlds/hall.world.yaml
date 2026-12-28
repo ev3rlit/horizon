@@ -1,0 +1,317 @@
+version: 1
+name: 모션·리깅·형상 변형
+seed: 741
+terrain:
+  profile: alpine
+  relief: 2100
+  frequency: 2650
+  valley: 1850
+  rock: "#26333c"
+  high: "#b7d2de"
+  snowLine: 825
+water:
+  level: 38
+  color: "#063644"
+environment:
+  zenith: "#103456"
+  horizon: "#c0dcdc"
+  sun: "#fff3de"
+  azimuth: -20
+  elevation: 10
+  haze: 1
+  clouds: 0.47
+  wind: 17
+architecture:
+  alloy: "#25313d"
+  trim: "#52616b"
+  signal: "#ffab53"
+  features: []
+camera:
+  - at: 0
+    eye:
+      - -5.8
+      - 2.05
+      - 13.1
+    target:
+      - -6.26
+      - 1.42
+      - 7
+    fov: 53
+  - at: 30
+    eye:
+      - -5.8
+      - 2.05
+      - 13.1
+    target:
+      - -6.26
+      - 1.42
+      - 7
+    fov: 53
+render:
+  terrainCells: 384
+  bloom: 0.18
+  exposure: 0.91
+  resolution: 1
+simulation:
+  game:
+    version: 1
+    entities:
+      - kind: entity
+        id: step
+        components:
+          - kind: component
+            id: slide
+            initial: 0
+          - kind: component
+            id: support
+            initial: 1
+          - kind: component
+            id: spare
+            initial: 0.55
+          - kind: component
+            id: drop
+            initial: 0
+          - kind: component
+            id: speed
+            initial: 0
+          - kind: component
+            id: terrain
+            initial: 0
+          - kind: component
+            id: legs
+            initial: 4
+          - kind: component
+            id: length
+            initial: 1
+          - kind: component
+            id: tail
+            initial: 7
+          - kind: component
+            id: spine
+            initial: 1
+          - kind: component
+            id: muscle
+            initial: 1
+        rules: []
+      - kind: entity
+        id: reach
+        components:
+          - kind: component
+            id: wall
+            initial: 0
+          - kind: component
+            id: grip
+            initial: 0
+          - kind: component
+            id: arm
+            initial: 0.65
+          - kind: component
+            id: x
+            initial: 0.4
+          - kind: component
+            id: depth
+            initial: 0
+          - kind: component
+            id: pole
+            initial: 18
+          - kind: component
+            id: thumb
+            initial: 1
+          - kind: component
+            id: fk
+            initial: 0
+          - kind: component
+            id: shoulder
+            initial: 70
+          - kind: component
+            id: elbow
+            initial: 88
+        rules: []
+      - kind: entity
+        id: twist
+        components:
+          - kind: component
+            id: angle
+            initial: 90
+          - kind: component
+            id: mix
+            initial: 0.5
+          - kind: component
+            id: spread
+            initial: 0
+          - kind: component
+            id: sleeve
+            initial: 0
+          - kind: component
+            id: mode
+            initial: 0
+        rules: []
+      - kind: entity
+        id: press
+        components:
+          - kind: component
+            id: force
+            initial: 0
+          - kind: component
+            id: offset
+            initial: 0
+          - kind: component
+            id: stiffness
+            initial: 260
+          - kind: component
+            id: damping
+            initial: 12
+          - kind: component
+            id: active
+            initial: 0.75
+          - kind: component
+            id: muscle
+            initial: 1
+          - kind: component
+            id: tissue
+            initial: 1
+          - kind: component
+            id: thigh
+            initial: 0
+        rules: []
+      - kind: entity
+        id: drop
+        components:
+          - kind: component
+            id: gravity
+            initial: 9.81
+          - kind: component
+            id: membrane
+            initial: 1
+          - kind: component
+            id: tension
+            initial: 100
+          - kind: component
+            id: damping
+            initial: 20
+          - kind: component
+            id: angle
+            initial: 0
+          - kind: component
+            id: load
+            initial: 0
+          - kind: component
+            id: legs
+            initial: 4
+          - kind: component
+            id: length
+            initial: 1
+          - kind: component
+            id: tail
+            initial: 7
+          - kind: component
+            id: spine
+            initial: 1
+        rules: []
+      - kind: entity
+        id: wind
+        components:
+          - kind: component
+            id: direction
+            initial: 28
+          - kind: component
+            id: speed
+            initial: 0
+          - kind: component
+            id: pin
+            initial: 1
+          - kind: component
+            id: legs
+            initial: 4
+          - kind: component
+            id: length
+            initial: 1
+          - kind: component
+            id: tail
+            initial: 7
+          - kind: component
+            id: spine
+            initial: 1
+        rules: []
+      - kind: entity
+        id: body
+        components:
+          - kind: component
+            id: legs
+            initial: 4
+          - kind: component
+            id: length
+            initial: 1
+          - kind: component
+            id: tail
+            initial: 7
+          - kind: component
+            id: spine
+            initial: 1
+          - kind: component
+            id: speed
+            initial: 0.45
+          - kind: component
+            id: terrain
+            initial: 0
+          - kind: component
+            id: muscle
+            initial: 1
+        rules: []
+      - kind: entity
+        id: bench
+        components:
+          - kind: component
+            id: kit
+            initial: 0
+          - kind: component
+            id: socket
+            initial: 1
+          - kind: component
+            id: stop
+            initial: 0.1
+          - kind: component
+            id: wind
+            initial: 0
+          - kind: component
+            id: legs
+            initial: 6
+          - kind: component
+            id: length
+            initial: 1
+          - kind: component
+            id: tail
+            initial: 7
+          - kind: component
+            id: spine
+            initial: 1
+          - kind: component
+            id: wall
+            initial: 0
+          - kind: component
+            id: arm
+            initial: 0.75
+          - kind: component
+            id: grip
+            initial: 0
+          - kind: component
+            id: gravity
+            initial: 9.81
+          - kind: component
+            id: tension
+            initial: 100
+          - kind: component
+            id: angle
+            initial: 65
+          - kind: component
+            id: active
+            initial: 0.85
+          - kind: component
+            id: muscle
+            initial: 1
+          - kind: component
+            id: mode
+            initial: 1
+        rules: []
+    systems: []
+  bindings: []

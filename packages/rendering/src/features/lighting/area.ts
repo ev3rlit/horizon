@@ -103,8 +103,19 @@ export const areaLights: readonly FeaturePart[] = [
         let t = lobe.transform;
         return vec3f(t.x * q.x + t.y * q.z, q.y, t.z * q.x + t.w * q.z);
       }
-      fn area_specular(s: Shaded, roughness: f32, corners: array<vec3f, ${corners}>, count: u32) -> f32 {
-        let lobe = area_lobe(s, roughness);
+      struct PreparedArea {
+        base: AreaLobe,
+        coat: AreaLobe,
+      }
+      fn area_prepare(s: Shaded) -> PreparedArea {
+        let base = area_lobe(s, s.roughness);
+        var coat = base;
+        if (s.model == MODEL_CLEAR_COAT && s.coat.y != s.roughness) {
+          coat.transform = shading_lobe_transform(s.nv, s.coat.y);
+        }
+        return PreparedArea(base, coat);
+      }
+      fn area_specular(s: Shaded, lobe: AreaLobe, corners: array<vec3f, ${corners}>, count: u32) -> f32 {
         var points = corners;
         var clipped: array<vec3f, ${corners + 1}>;
         var used = 0u;
@@ -128,14 +139,14 @@ export const areaLights: readonly FeaturePart[] = [
       }
       /** Joins the layers. \`front\` and \`back\` are the shares of the cosine lobes on both sides. */
       fn area_layers(
-        s: Shaded, front: f32, back: f32, wrapped: f32, corners: array<vec3f, ${corners}>, count: u32,
+        s: Shaded, prepared: PreparedArea, front: f32, back: f32, wrapped: f32, corners: array<vec3f, ${corners}>, count: u32,
       ) -> vec3f {
         var share = front;
         if (s.model == MODEL_THIN) { share = mix(front, back, s.transmission); }
         if (s.model == MODEL_SUBSURFACE) { share = mix(front, wrapped, s.transmission); }
-        var color = s.diffuse * share + s.specular * area_specular(s, s.roughness, corners, count);
+        var color = s.diffuse * share + s.specular * area_specular(s, prepared.base, corners, count);
         if (s.model == MODEL_CLEAR_COAT) {
-          color = color * (1.0 - s.coat.x) + s.coat.x * area_specular(s, s.coat.y, corners, count);
+          color = color * (1.0 - s.coat.x) + s.coat.x * area_specular(s, prepared.coat, corners, count);
         }
         return color;
       }
@@ -147,12 +158,15 @@ export const areaLights: readonly FeaturePart[] = [
       /** Light reflected to the eye from a rectangle of luminance 1. \`center\` is relative to the
        * surface, and \`x\` and \`y\` are half its edges, m. The caller checks that its front faces here. */
       fn area_rectangle(s: Shaded, center: vec3f, x: vec3f, y: vec3f) -> vec3f {
+        return area_rect_prepared(s, area_prepare(s), center, x, y);
+      }
+      fn area_rect_prepared(s: Shaded, prepared: PreparedArea, center: vec3f, x: vec3f, y: vec3f) -> vec3f {
         var corners: array<vec3f, ${corners}>;
         corners[0] = center - x - y;
         corners[1] = center + x - y;
         corners[2] = center + x + y;
         corners[3] = center - x + y;
-        let lobe = area_lobe(s, s.roughness);
+        let lobe = prepared.base;
         var above: array<vec3f, ${corners + 1}>;
         var below: array<vec3f, ${corners + 1}>;
         for (var i = 0u; i < 4u; i++) {
@@ -167,10 +181,13 @@ export const areaLights: readonly FeaturePart[] = [
         let toward = center * inverseSqrt(squared);
         let facing = 4.0 * abs(dot(cross(x, y), toward)) / (3.14159265 * squared);
         let wrapped = area_wrapped(dot(s.normal, toward), min(facing, 1.0));
-        return area_layers(s, front, back, wrapped, corners, 4u);
+        return area_layers(s, prepared, front, back, wrapped, corners, 4u);
       }
       /** The same for a sphere of luminance 1. */
       fn area_ball(s: Shaded, center: vec3f, radius: f32) -> vec3f {
+        return area_ball_prepared(s, area_prepare(s), center, radius);
+      }
+      fn area_ball_prepared(s: Shaded, prepared: PreparedArea, center: vec3f, radius: f32) -> vec3f {
         let squared = max(dot(center, center), 1e-8);
         let toward = center * inverseSqrt(squared);
         // From inside of the sphere all directions glow.
@@ -186,7 +203,7 @@ export const areaLights: readonly FeaturePart[] = [
           corners[i] = toward + x * cos(angle) + y * sin(angle);
         }
         return area_layers(
-          s, area_sphere(c, sine), area_sphere(-c, sine), area_wrapped(c, sine), corners, ${corners}u);
+          s, prepared, area_sphere(c, sine), area_sphere(-c, sine), area_wrapped(c, sine), corners, ${corners}u);
       }
     `,
   }),

@@ -1,7 +1,7 @@
 import type { Editor } from '../model/editor'
 
 // One clock per document. Views are observers and never own simulation steps.
-export function playClock(editor: Editor) {
+export function playClock(editor: Editor, interactive = false) {
   let frame = 0,
     last = 0
   const run = editor.playback
@@ -21,10 +21,10 @@ export function playClock(editor: Editor) {
       return
     }
     // Cap host refreshes. The engine advances on its own tick grid.
-    if (now - last >= 80) {
+    if (now - last >= (interactive ? 0 : 80)) {
       const dt = (now - last) / 1000
       last = now
-      run.tick(dt)
+      run.tick(interactive ? Math.min(dt, 0.1) : dt)
     }
     if (run.playing) frame = requestAnimationFrame(tick)
   }

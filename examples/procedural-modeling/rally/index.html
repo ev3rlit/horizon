@@ -69,6 +69,24 @@
           <button data-config="edited" aria-pressed="false">변경형</button>
         </div>
         <div class="row">
+          <label for="variant">모델과 렌더링</label>
+          <select id="variant">
+            <option value="M1R1">v4 · HDR</option>
+            <option value="M1R0">v4 · 기존 조명</option>
+            <option value="M0R1">v3 · HDR</option>
+            <option value="M0R0">v3 · 기존 조명</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="stage">비교 단계</label>
+          <select id="stage">
+            <option value="photo">사진 출력</option>
+            <option value="grain">미세 표면까지</option>
+            <option value="material">소재까지</option>
+            <option value="light">조명만</option>
+          </select>
+        </div>
+        <div class="row">
           <label for="style">조명과 표면</label>
           <select id="style">
             <option value="studio">스튜디오</option>
