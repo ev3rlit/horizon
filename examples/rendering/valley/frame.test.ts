@@ -17,8 +17,12 @@ for (const compute of [true, false])
         assert.deepEqual(inspection.renderSize, size)
         assert.deepEqual(inspection.outputSize, size)
         assert.equal(inspection.far?.selection.draws.length, 5)
-        assert.equal(inspection.metrics['render.far.instances'], 385)
-        assert.equal(scene.table().size, 385)
+        assert.equal(inspection.metrics['render.far.instances'], 385 + Number(compute))
+        assert.equal(scene.table().size, 385 + Number(compute))
+        assert.equal(
+          view.plan.passes.some((row) => row.pass.id === 'far.select'),
+          compute,
+        )
         assert.equal(view.plan.passes.filter((row) => row.pass.type === 'present').length, 1)
         assert.equal(
           view.plan.passes.filter((row) => row.pass.id === 'far.compact').length,

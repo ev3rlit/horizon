@@ -1,6 +1,7 @@
 import { far } from '@everlight/rendering/features'
 import {
   farSpace,
+  mergeMeshes,
   rotate,
   sphereMesh,
   type Camera,
@@ -128,12 +129,42 @@ export function comparison(
       ],
     }
   })
+  // Keep a complete original cover alongside the coalesced first outcrop.
+  // The GPU chooses one side of this cut. The other ledges exercise the
+  // representation-specific hit paths at the same time.
+  const ledge = roots[0]
+  const constituents = blocks.get(ledge.id)!
+  const compact = mergeMeshes(
+    'basaltGroup',
+    constituents.map((row) => ({
+      mesh: rock,
+      scale: row.scale,
+      position: row.position.map((v, k) => v - ledge.center[k]) as unknown as Vec3,
+    })),
+  )
+  const parent = 'basaltGroup'
+  blocks.set(parent, [
+    { ...constituents[0], key: parent, position: ledge.center, asset: compact, scale: 1 },
+  ])
+  const merged = {
+    ...ledge,
+    id: parent,
+    children: [ledge],
+    candidates: [{ form: 'proxy' as const, pages: [], errorM: 0.08, areaDelta: 0, lightDelta: 0 }],
+  }
   const source = (key: string) => ({ key, revision: 1, manifest: key + '.' + region })
   return {
     features,
     execution: { resolution: 'native', mode: 'auto', trace: 'counters' },
     directories: [
-      { owner: group.id, source: source(group.source), policy: group, roots, pages: new Map() },
+      {
+        owner: group.id,
+        source: source(group.source),
+        policy: group,
+        gpuFrontier: true,
+        roots: [merged, ...roots.slice(1)],
+        pages: new Map(),
+      },
       {
         owner: terrain.id,
         source: source(terrain.source),
