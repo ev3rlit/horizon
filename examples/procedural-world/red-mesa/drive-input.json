@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "rateHz": 120,
+  "steps": 1440,
+  "initialMps": 15,
+  "commands": [
+    { "step": 1, "seq": 1, "steerRad": 0, "throttle": 0, "brake": 0, "gear": "forward" },
+    { "step": 241, "seq": 2, "steerRad": 0.028325755193012715, "throttle": 0, "brake": 0, "gear": "forward" },
+    { "step": 349, "seq": 3, "steerRad": -0.028325755193012715, "throttle": 0, "brake": 0, "gear": "forward" },
+    { "step": 457, "seq": 4, "steerRad": 0, "throttle": 0, "brake": 0, "gear": "forward" },
+    { "step": 601, "seq": 5, "steerRad": -0.028325755193012715, "throttle": 0, "brake": 0, "gear": "forward" },
+    { "step": 709, "seq": 6, "steerRad": 0.028325755193012715, "throttle": 0, "brake": 0, "gear": "forward" },
+    { "step": 817, "seq": 7, "steerRad": 0, "throttle": 0, "brake": 0, "gear": "forward" },
+    { "step": 1081, "seq": 8, "steerRad": 0, "throttle": 0, "brake": 0.5, "gear": "forward" },
+    { "step": 1201, "seq": 9, "steerRad": 0, "throttle": 0, "brake": 0, "gear": "forward" }
+  ]
+}
