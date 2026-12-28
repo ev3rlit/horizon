@@ -1,0 +1,353 @@
+[
+  {
+    "id": "P0-A",
+    "input": {
+      "withoutDisplay": "room",
+      "withDisplay": "battle",
+      "open": ["default", "inset", "unlisted"]
+    },
+    "expected": {
+      "room": {
+        "steps": 60,
+        "devices": 0
+      },
+      "battle": ["duel", "watchtower"],
+      "reject": "display.camera"
+    },
+    "after": "기존 두 출력·시계 유지, 새 대여 0개",
+    "verify": "화면 없는 room을 60틱 진행한다. battle의 기본·추가 시점을 열고 목록 밖의 카메라만 바꿔 재시도한다. 런타임 통계와 열린 시점 이름을 대조한다."
+  },
+  {
+    "id": "P0-B",
+    "input": {
+      "base": "contract.ko.md 2.1",
+      "eachMutation": [
+        "views[1].id=arena",
+        "defaultView=missing",
+        "views[0].camera=missing",
+        "views[0].scene=missing",
+        "views[0].assets[0]=other",
+        "views[0].input=knight-v2"
+      ]
+    },
+    "expected": {
+      "codes": [
+        "display.duplicate",
+        "display.default",
+        "display.camera",
+        "display.scene",
+        "world.asset",
+        "display.input"
+      ],
+      "paths": [
+        "views.1.id",
+        "defaultView",
+        "views.0.camera",
+        "views.0.scene",
+        "views.0.assets.0",
+        "views.0.input"
+      ]
+    },
+    "after": "각 변형마다 새 출력·대여·승인 0건",
+    "verify": "2.1의 정상 선언을 매번 원복하고 한 필드씩 바꾼다. 순서대로 오류 및 첫 경로를 검사한다."
+  },
+  {
+    "id": "P0-C",
+    "input": {
+      "installs": ["builtin", "external"],
+      "mutations": ["record.module", "sample.url", "taskOnly", "sceneDigest", "assetDigest", "abi"]
+    },
+    "expected": {
+      "validRegistrations": 2,
+      "untrustedLoads": 0,
+      "mismatchedOpens": 0
+    },
+    "after": "기존 설치 유지, 실패한 후보 실행·대여 0건",
+    "verify": "별도 설치 저장소를 사용한다. 판본 불일치와 경로·과제명 입력을 하나씩 보내고 로더 호출 전후와 편집기 지문을 대조한다."
+  },
+  {
+    "id": "P1-A",
+    "input": {
+      "ports": ["manager.world", "environments.world", "environments.decision", "environments.unknown"],
+      "to": "viewport.world",
+      "beforeDecision": true
+    },
+    "expected": {
+      "result": ["ok", "ok", "binding.contract", "binding.port"],
+      "clock": "selection",
+      "type": "reference",
+      "contract": "world-selection-v1"
+    },
+    "after": "실패한 선 0개, 기존 선 유지",
+    "verify": "독립된 입력에 한 선씩 연결한다. 중복 선은 binding.duplicate, 참조 변환은 binding.contract도 확인한다."
+  },
+  {
+    "id": "P1-B",
+    "input": {
+      "locals": [
+        ["L1", "A", 1],
+        ["L2", "A", 1]
+      ],
+      "run": "R",
+      "attempt": "T",
+      "slots": [
+        ["S1", "A", 1, 47341],
+        ["S2", "A", 1, 102]
+      ],
+      "replace": [
+        [3, 1],
+        [4, 2]
+      ],
+      "restart": "T2"
+    },
+    "expected": {
+      "runtimeHandles": 2,
+      "files": 2,
+      "seeds": [47341, 102],
+      "ambiguous": "display.ambiguous",
+      "follow": [4, 2],
+      "pinned": "gone",
+      "afterRestart": "waiting"
+    },
+    "after": "이전 임기·시도·다른 세션의 제출 0건",
+    "verify": "두 세션은 한 호스트 안에서 동시에 유지한다. 배정 임기·세대를 바꾸고 같은 이름으로 실행을 재시작한다. 선택 해석과 화면 시드를 검사한다."
+  },
+  {
+    "id": "P1-C",
+    "input": {
+      "requests": ["A", "B", "A"],
+      "completed": [2, 3, 1],
+      "assets": [1, 3],
+      "revoke": "after-pin-before-submit"
+    },
+    "expected": {
+      "shownBeforeRevoke": [3],
+      "shownAfterRevoke": [],
+      "staleSubmissions": 0
+    },
+    "after": "표면·고정값·이전 카메라 이력 0개",
+    "verify": "세 선택을 먼저 끝내고 응답과 자산을 지정 순서로 푼다. 3번 프레임 표시 후 다음 프레임을 고정하고 공개 직전에 철회한다."
+  },
+  {
+    "id": "P2-A",
+    "input": {
+      "actions": [
+        "new",
+        "right-click",
+        "insert-manager",
+        "insert-viewport",
+        "connect",
+        "select",
+        "unlink"
+      ],
+      "activeDocument": "Boreal Reach"
+    },
+    "expected": {
+      "childrenInitially": 0,
+      "modes": ["document", "waiting", "watch", "document"],
+      "documentUndoDelta": 0
+    },
+    "after": "관전 중 편집·명령은 거절하고 원래 문서의 미저장 값과 독립 플레이를 보존",
+    "verify": "우클릭의 접힌 분류와 검색을 모두 사용한다. 관전에서 편집 단축키도 시도한다. 배치 이력과 문서 이력은 별도로 센다."
+  },
+  {
+    "id": "P2-B",
+    "input": {
+      "target": ["A", 1],
+      "viewCounts": [0, 1, 2],
+      "targets": ["display", "texture"],
+      "initialHp": 5,
+      "ticks": 600
+    },
+    "expected": {
+      "firstRead": [0, 5],
+      "shared": [2, 2, 1],
+      "tickMismatch": 0,
+      "commandCount": 0
+    },
+    "after": "한쪽 종료 후 나머지만 유지, 전체 종료 시 대여 0개",
+    "verify": "초기 Target.hp 시험과 기사 600틱을 분리한다. 시점 회전·숨김·중복 닫기를 넣고 틱별 상태·난수·사건·입력·배치 수, 출력·참조·실체 수를 비교한다."
+  },
+  {
+    "id": "P2-C",
+    "input": {
+      "modes": ["standalone", "connected"],
+      "panels": ["game@1", "preview@2"],
+      "equipAfter": 60,
+      "helm": 2,
+      "views": ["arena", "map"]
+    },
+    "expected": {
+      "tick61": [2, 1],
+      "threeD": true,
+      "mapOnlyWhenSelected": true,
+      "autoStartsOnDisconnect": 0
+    },
+    "after": "분리한 연결은 끊김 표시, 로컬 대체 실행 0개",
+    "verify": "두 칸을 각각 고정·전환한다. 선언상의 3D 장비와 전술 지도를 대조하고 연결을 강제로 끊어 활성 실행 수를 센다."
+  },
+  {
+    "id": "P3-A",
+    "input": {
+      "public": ["hero"],
+      "privileged": ["hero", "enemy"],
+      "hiddenChannels": ["values", "shadow", "effect", "autofocus", "label", "pick"],
+      "revoke": "privileged"
+    },
+    "expected": {
+      "visibleCounts": [1, 2],
+      "leaks": 0,
+      "clonedGrant": "cine.authority",
+      "afterRevoke": 0
+    },
+    "after": "철회된 연결의 공개본·표면·선택·그림자 캐시 폐기, 다른 연결 유지",
+    "verify": "같은 방의 두 좌석을 동시에 열고 적 위치만 옮긴다. 제한된 출력의 목록·픽셀·카메라·선택 결과가 변하지 않아야 한다. 범위 변경 뒤 과거 JSON을 다시 보낸다."
+  },
+  {
+    "id": "P3-B",
+    "input": {
+      "packets": [
+        "full:1",
+        "delta:1>2",
+        "drop:2>3",
+        "delta:3>4",
+        "full:5",
+        "term+1",
+        "late:5",
+        "new-full:1"
+      ]
+    },
+    "expected": {
+      "applied": [1, 2, 5, 1],
+      "resyncAfterGap": 1,
+      "oldTermApplied": 0,
+      "commandRetries": 0
+    },
+    "after": "미확인 상태로 실시간 제출 0건, 새 허가와 전체 표본 이후만 재개",
+    "verify": "수신자가 적용한 cursor를 기록한다. 3번을 누락시키고 4번 도착, 임기 교체, 재연결을 차례로 넣는다. 새 연결은 별도 순번 공간이다."
+  },
+  {
+    "id": "P3-C",
+    "input": {
+      "sampleBytes": [524287, 524288, 524289],
+      "holdFirstWhile": [2, 3, 4],
+      "activeCameras": [0, 1, 2, 1, 0]
+    },
+    "expected": {
+      "fileAccepted": [true, true, false],
+      "shown": [1, 4],
+      "maxInFlight": 1,
+      "maxPending": 1,
+      "producerCount": [0, 1, 1, 1, 0],
+      "durableDrops": 0
+    },
+    "after": "초과분은 게시하지 않고 직전 유효 표본 유지. 최종 해제 확인 후 신규 생성·전송 0건",
+    "verify": "허용된 가변 길이 텍스트 필드를 포함하는 시험 스키마로 UTF-8 바이트를 맞춘다. 작성과 조회를 따로 시험한다. 첫 제출을 막고 2~4를 보낸 뒤 푼다. 종료와 만료를 각각 시험한다."
+  },
+  {
+    "id": "P4-A",
+    "input": {
+      "slots": ["B", "C"],
+      "seeds": [101001, 101002],
+      "frames": [
+        [1, 1, 120],
+        [1, 1, 121],
+        [1, 2, 119],
+        [1, 3, 121],
+        [2, 4, 1],
+        [1, 5, 122]
+      ]
+    },
+    "expected": {
+      "firstBeforeTransition": true,
+      "accepted": [0, 3, 4],
+      "staleOrWrongSlot": 0
+    },
+    "after": "미선택 슬롯의 화면은 즉시 숨김, 거절한 순번은 기준을 바꾸지 않음",
+    "verify": "실제 학습의 첫 전이 전 첫 완료 틱을 제시하고 B와 C를 전환한다. 별도 고정 입력의 [구간,순번,틱]에서 2구간은 다섯 번째 표본 직전 공표한다. 수락 인덱스는 0부터 센다."
+  },
+  {
+    "id": "P4-B",
+    "input": {
+      "seed": 47341,
+      "action": 8,
+      "round": 2,
+      "join": 121,
+      "extraMorphUntil": 101
+    },
+    "expected": {
+      "missiles": [2, 3, 4, 6, 7, 9],
+      "fields": ["venom"],
+      "chilled": [5],
+      "morphSize": 1.16,
+      "fluff": 1.75,
+      "additionalEffects": 0
+    },
+    "after": "철회 후 소리·진동·저장·입력·보상·게임 재실행 0회",
+    "verify": "121틱 최초 접속과 1틱 변신 사본을 분리한다. 원본 리그·피격·지속 효과와 비교하고 전이 카운터와 학습 gRPC에 표시 데이터가 들어가지 않는지 대조한다."
+  },
+  {
+    "id": "P4-C",
+    "input": {
+      "flow": ["worker", "record", "pause", "follow", "end"],
+      "mutate": "turns[0].damage[0]+1",
+      "cart": [4, 3, 4]
+    },
+    "expected": {
+      "verdict": ["dusk", 1413, 370, 449],
+      "lastValidRound": 0,
+      "tilt": [0.0625, -0.125, 0.0625],
+      "cartDraws": 0
+    },
+    "after": "손상된 첫 라운드는 검증된 위치 없음, 기록·관측값 조회 유지, 원본 진행 명령 0개",
+    "verify": "기록 사본만 일시정지하고 최신 복귀 후 종료한다. 분기·에피소드를 바꿔 보간을 검사한다. 이전 결과를 손상시키고 별도로 cart-2를 왕복한다."
+  },
+  {
+    "id": "P5-A",
+    "input": {
+      "files": ["legacy-6.json", "legacy-14.json"],
+      "projects": ["Boreal Reach", "motion-deformation"]
+    },
+    "expected": {
+      "tools": [6, 14],
+      "wires": [5, 15],
+      "copiedEndpoints": 20,
+      "secrets": 0
+    },
+    "after": "이행 실패 시 저장 원본 불변. 복원 직후 허가 없는 제출 0건",
+    "verify": "원본과 복제본의 ID·위치·선·재저장을 비교한다. 두 레시피를 한 탭에 넣은 복제도 시험한다. 모션 선언 placements[0].position[0]을 -8에서 -7로 바꿔 취소·재적용·저장·재열람·해제한다."
+  },
+  {
+    "id": "P5-B",
+    "input": {
+      "hostOrder": ["expedition", "cart-2", "spellimals", "expedition"],
+      "knightMapping": ["helm2", "helm3", "helm2"],
+      "frost": [0.55, 0.95, 0.55],
+      "ticks": [1, 600]
+    },
+    "expected": {
+      "editorDigestChanges": 0,
+      "sceneChangePixelsMin": 16,
+      "frames": 600,
+      "pairs": 599,
+      "commonGameImports": 0
+    },
+    "after": "판본 불일치 시 제출 금지, 원복 시 원본과 동일한 의미·화질",
+    "verify": "7~8절의 필수 조합마다 장면을 단독·동시 비교한다. 선언 한 곳씩만 수정하고 양쪽 결과와 별개인 게임 원본을 검사한다. 배포물 목록과 공개 소비 빌드도 대조한다."
+  },
+  {
+    "id": "P5-C",
+    "input": {
+      "cycles": 100,
+      "interruptions": ["loading", "offscreen", "hidden", "device-lost", "restored", "close"],
+      "counters": ["subscriptions", "reads", "pins", "leases", "surfaces", "listeners", "pending"]
+    },
+    "expected": {
+      "finalMinusBaseline": [0, 0, 0, 0, 0, 0, 0],
+      "oldFrames": 0,
+      "executionPauses": 0
+    },
+    "after": "장치 복구 실패 시 빈 표면과 오류, 다른 출력과 실행 유지",
+    "verify": "실제 장치에서 100회마다 위 경합을 넣고 중간과 종료 후 계수를 읽는다. 마지막 회수 확인은 2초 안에 끝내고 지연된 옛 완료를 풀어 재노출을 검사한다."
+  }
+]
