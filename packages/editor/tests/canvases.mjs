@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { copyFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { copyFile, mkdir } from 'node:fs/promises'
 import { run, root, ready, settle, stats } from './launch.mjs'
