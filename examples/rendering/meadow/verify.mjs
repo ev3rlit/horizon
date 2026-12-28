@@ -112,15 +112,22 @@ try {
     const at = await state()
     await page.keyboard.down('Shift')
     await page.keyboard.down('w')
-    await advance(12)
+    // Driver round trips before keydown and after keyup can include idle
+    // animation frames. Measure twelve complete intervals with both keys down.
+    await advance(14)
+    report.strides = await page.evaluate(() =>
+      window.framesForTest.slice(-13).map(({ pose: { x, z }, time }) => ({ x, z, time })),
+    )
     await page.keyboard.up('w')
     await page.keyboard.up('Shift')
-    const moved = await state()
-    assert.notEqual(moved.eye, at.eye)
-    const [x1, , z1] = at.eye.split(',').map(Number),
-      [x2, , z2] = moved.eye.split(',').map(Number)
-    report.speed = Math.hypot(x2 - x1, z2 - z1) / (Number(moved.time) - Number(at.time))
-    assert.ok(Math.abs(report.speed - 42) < 0.3)
+    assert.equal(report.strides.length, 13)
+    const from = report.strides[0],
+      to = report.strides.at(-1)
+    const speed = (a, b) => Math.hypot(b.x - a.x, b.z - a.z) / (b.time - a.time)
+    report.speed = speed(from, to)
+    for (let k = 1; k < report.strides.length; k++)
+      assert.ok(Math.abs(speed(report.strides[k - 1], report.strides[k]) - 42) < 0.001)
+    assert.ok(Math.abs(report.speed - 42) < 0.001)
     const x = height * 0.8,
       y = height * 0.49
     await page.mouse.move(x, y)
