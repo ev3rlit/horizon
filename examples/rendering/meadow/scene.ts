@@ -1,3 +1,4 @@
+import type { LensState } from './optics'
 import { jointCapacity } from './boughs'
 import { clumpTemplate, clumpCapacity } from './tillers'
 import {
@@ -12,13 +13,14 @@ import {
   extent,
   lifetime,
   vec4f,
+  f32,
   input,
   buffer,
   sampler,
 } from '@everlight/rendering'
 import type { HostModule, RenderWorld } from '@everlight/rendering/host'
 import { extent as size, type Land } from './land'
-import { common, sky, develop, occluder, hills, landFunctions } from './air'
+import { common, sky, composeSky, develop, occluder, hills, landFunctions } from './air'
 import { tissueSide, tissueLevels } from './tissue'
 import { grass } from './growth'
 import { surface, layerView } from './surfaces'
@@ -63,12 +65,15 @@ export type Assets = {
   stems: Float32Array
   patterns: Float32Array
 } & Record<keyof typeof atlasSizes, Uint8Array[]>
-export type Weather = { eye: number[]; facing: number[]; heights: number[] }
+export type Weather = { optics: LensState; eye: number[]; facing: number[]; heights: number[] }
 export function habitat(assets: Assets, state: Weather): HostModule {
   return {
     id: 'wilderness',
     inputs: {
       'meadow.heights': () => state.heights,
+      'meadow.skyRevision': () => state.optics.generation,
+      'meadow.sampleSky': () => state.optics.cache,
+      'meadow.stationary': () => state.optics.fixed,
       'meadow.eye': () => state.eye,
       'meadow.facing': () => state.facing,
     },
@@ -496,12 +501,27 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
         draw: { kind: 'indexed', count: topology.reliefIndices.length },
         program: surface('relief') + common + landFunctions + sunlight + hills,
       }),
+      cycle('sky.direction', { update: update.onChange('meadow.skyRevision') }),
+      texture('daylight', {
+        format: 'rgba8unorm',
+        size: extent.output(),
+        lifetime: lifetime.persistent('view'),
+      }),
+      pass.raster('illumination', {
+        cycle: 'sky.direction',
+        writes: [write('daylight')],
+        draw: { kind: 'vertices', count: 3 },
+        cull: 'none',
+        program: surface('sky') + common + sky,
+      }),
       pass.raster('atmosphere', {
+        reads: [read('daylight')],
+        uniforms: { cached: f32(input('meadow.sampleSky')) },
         writes: [write('exposure', { stage: 'sky', mode: 'modify' })],
         depth: { resource: 'depth', stage: 'sky' },
         draw: { kind: 'vertices', count: 3 },
         cull: 'none',
-        program: surface('sky') + common + sky,
+        program: surface('sky') + common + composeSky,
       }),
     ),
     feature(
@@ -509,7 +529,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       { category: 'post', description: 'Native pixel integration and present.' },
       texture('film', { format: 'rgba8unorm', size: extent.output(), lifetime: lifetime.history(1) }),
       pass.image('develop', {
-        uniforms: { facing: vec4f(input('meadow.facing')) },
+        uniforms: { facing: vec4f(input('meadow.facing')), stationary: f32(input('meadow.stationary')) },
         reads: [
           read('exposure'),
           read('depth', { as: 'zBuffer' }),

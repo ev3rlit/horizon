@@ -46,13 +46,12 @@ fn aerial(rgb:vec3f,rel:vec3f)->vec3f {
 `
 // Reversed Z places the sky exactly at clear depth. Solid land and
 // vegetation can reject the full cloud shader before it evaluates fBm.
-export const sky = wgsl`
+const daylight = wgsl`
 @vertex
 fn vertex(@builtin(vertex_index) index:u32)->@builtin(position) vec4f {
   return vec4f(f32(index%2u)*4.-1.,f32(index/2u)*4.-1.,0.,1.);
 }
-@fragment
-fn fragment(@builtin(position) coords:vec4f)->Out {
+fn illuminate(coords:vec4f)->Out{
   let uv=coords.xy/view.outputSize;
   let along=view.inverseViewProjection*vec4f(uv*vec2f(2,-2)+vec2f(-1,1),1.,1.);
   let ray=normalize(along.xyz)*vec3f(1,1,-1);
@@ -77,6 +76,20 @@ fn fragment(@builtin(position) coords:vec4f)->Out {
   }
   let disc=1.-smoothstep(.000006,.000016,1.-forward);
   return Out(vec4f(mix(color,vec3f(1.),disc),surfaceId()));
+}
+`
+export const sky =
+  daylight +
+  wgsl`
+@fragment fn fragment(@builtin(position) coords:vec4f)->Out {return illuminate(coords);}
+`
+export const composeSky =
+  daylight +
+  wgsl`
+@fragment
+fn fragment(@builtin(position) coords:vec4f)->Out {
+  if(u.cached>.5){return Out(textureLoad(daylight,vec2i(coords.xy),0));}
+  return illuminate(coords);
 }
 `
 export const landFunctions = wgsl`
@@ -226,12 +239,26 @@ fn kernel(id:vec3u)->Out {
   let stored=encodedDistance(z);
   var rgb=fresh;
   if(valid_history&&view.historyValid!=0u) {
-    let here=view.inverseViewProjection*vec4f(uv*vec2f(2,-2)+vec2f(-1,1),max(depth,.000001),1.);
-    let then=view.previousViewProjection*vec4f(here.xyz/max(here.w,.000001),1.);
-    let before=(then.xy/max(.00001,then.w))*vec2f(.5,-.5)+.5;
-    if(then.w>.0&&all(before>=vec2f(0.))&&all(before<=vec2f(1.))){
-      let last=textureSampleLevel(history,glass,before,0.);
-      let gap=abs(last.a-encodedDistance(then.w));
+    // An identical projection maps the pixel to itself exactly. In
+    // particular, never blend two sky/leaf samples due to matrix roundoff.
+    var before=uv;
+    var expected=stored;
+    var front=true;
+    var last=vec4f(0.);
+    if(u.stationary>.5){
+      last=textureLoad(history,vec2i(id.xy),0);
+    }else{
+      let here=view.inverseViewProjection*vec4f(uv*vec2f(2,-2)+vec2f(-1,1),max(depth,.000001),1.);
+      let then=view.previousViewProjection*vec4f(here.xyz/max(here.w,.000001),1.);
+      before=(then.xy/max(.00001,then.w))*vec2f(.5,-.5)+.5;
+      front=then.w>.0&&all(before>=vec2f(0.))&&all(before<=vec2f(1.));
+      if(front){
+        last=textureSampleLevel(history,glass,before,0.);
+        expected=encodedDistance(then.w);
+      }
+    }
+    if(front){
+      let gap=abs(last.a-expected);
       let prior=clamp(last.rgb,low-.012,high+.012);
       let motion=length((uv-before)*size);
       let blend=(.72-.48*smoothstep(1.,18.,motion))*(1.-smoothstep(.004,.025,gap));

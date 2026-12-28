@@ -181,6 +181,9 @@ const mock: HostModule = {
   id: 'loaded',
   inputs: {
     'meadow.heights': () => [0.69, 0.76, 0.87, 0.55],
+    'meadow.sampleSky': () => 1,
+    'meadow.skyRevision': () => 0,
+    'meadow.stationary': () => 0,
     'meadow.eye': () => [0, 1.63, 0, 0],
     'meadow.facing': () => [1, 0, 1, 0],
   },
@@ -199,12 +202,16 @@ for (const compute of [true, false])
       async () => {
         const device = createRecordingDevice({ compute })
         const layout = extended(2)
+        let revision = 0
         const cells = patchSet(tiny, layout)
         const pose = vantage(1)
         cells.update(pose)
         const renderer = createRenderer({
           device,
-          modules: [cells.module, mock],
+          modules: [
+            cells.module,
+            { ...mock, inputs: { ...mock.inputs, 'meadow.skyRevision': () => revision } },
+          ],
           execution: { mode: 'auto', resolution: 'native', trace: 'counters' },
         })
         try {
@@ -234,6 +241,7 @@ for (const compute of [true, false])
             'detail',
             'mulch',
             'atmosphere',
+            'illumination',
             'landform',
             'trunks',
             'leafage',
@@ -250,12 +258,15 @@ for (const compute of [true, false])
           assert.ok(first.indexOf('atmosphere') < first.indexOf('develop'))
           assert.ok(device.commands.some((c) => c.kind === 'writeBuffer'))
           cells.update({ ...pose })
-          assert.ok(!render(1 / 60).includes('sow'))
+          const second = render(1 / 60)
+          assert.ok(!second.includes('sow') && !second.includes('illumination'))
+          revision++
           assert.equal(device.commands.filter((c) => c.kind === 'writeBuffer').length, 0)
           const high = vantage(5)
           cells.update(high)
           await view.update({ camera: lens(high, tiny) })
           const aerial = render(2 / 60)
+          assert.ok(aerial.includes('illumination'))
           assert.ok(!aerial.includes('blades') && aerial.includes('prairie'))
         } finally {
           renderer.dispose()

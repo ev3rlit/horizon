@@ -3,6 +3,7 @@ import { createWebGPUDevice } from '@everlight/rendering/webgpu'
 import { createWebGL2Device } from '@everlight/rendering/webgl2'
 import { grassland, habitat, world } from './scene'
 import { survey } from './land'
+import { optics } from './optics'
 import { flight } from './flight'
 import { lens } from './camera'
 import { leafTissue } from './tissue'
@@ -52,7 +53,13 @@ async function start() {
   }
   const land = survey(meadow.seed)
   const count = land.trees.length / 4
-  const state = { heights: ui.heights, eye: [0, 0, 0, 0], facing: [1, 0, 1, 0] }
+  const focus = optics()
+  const state = {
+    optics: { generation: 0, cache: 0, fixed: 0 },
+    heights: ui.heights,
+    eye: [0, 0, 0, 0],
+    facing: [1, 0, 1, 0],
+  }
   const cover = extended(readReach(query))
   const cells = patchSet(land, cover, wood.skeleton)
   status.reach = String(readReach(query))
@@ -126,6 +133,7 @@ async function start() {
     status.leaves = String(cells.leaves())
     status.visibleLeaves = String(cells.visibleLeaves())
     const camera = lens(ui.pose, land)
+    state.optics = focus(ui.pose)
     state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]
     state.facing = [
       Math.cos(ui.pose.yaw),
@@ -137,7 +145,7 @@ async function start() {
     // playback and pause. Motion still reprojects into the previous view.
     await view.update({ camera, jitter: false })
     if (stopped) return
-    const cut = ui.revision !== previousRevision || delta > 0.09
+    const cut = ui.revision !== previousRevision || (delta > 0.09 && (!ui.paused || !state.optics.fixed))
     view.render({ time: ui.time, delta, cut })
     meter.measure({
       now,
