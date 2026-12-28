@@ -1,4 +1,4 @@
-import { horizon, stride } from './horizon'
+import { forwardGrid, horizon, stride } from './horizon'
 import { reachesShadowMap } from './sun'
 import { treeIndex } from './canopy'
 import { farSpace, type HostContext, type HostModule } from '@everlight/rendering/host'
@@ -27,8 +27,11 @@ export function selectCells(b: Band, pose: Pose, land: Land) {
   const radius = 0.72 * w + b.width + 0.48
   const casters: number[] = []
   const list: number[] = []
-  for (let j = cz - r; j <= cz + r; j++)
-    for (let i = cx - r; i <= cx + r; i++) {
+  const { rowX, rowZ, colX, colZ } = forwardGrid(sa, ca)
+  for (let row = -r; row <= r; row++)
+    for (let col = -r; col <= r; col++) {
+      const i = cx + row * rowX + col * colX
+      const j = cz + row * rowZ + col * colZ
       const x = (i + 0.5) * w,
         z = (j + 0.5) * w
       const dx = x - pose.x,

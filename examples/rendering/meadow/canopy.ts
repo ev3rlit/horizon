@@ -69,7 +69,7 @@ export function treeIndex(land: Land, skeleton?: Float32Array) {
   for (let i = 0; i < trees.length; i += 4)
     bins[group(Math.floor(trees[i] / tile), Math.floor(trees[i + 1] / tile))].push(i)
   return (p: Pose) => {
-    const out: number[] = [],
+    const frontOrder: { distance: number; offset: number }[] = [],
       shade: number[] = []
     const ca = Math.cos(p.yaw),
       sa = Math.sin(p.yaw),
@@ -106,10 +106,18 @@ export function treeIndex(land: Land, skeleton?: Float32Array) {
             Math.abs(cp * center - sp * along) > front * ty + bounds * fy
           )
             continue
-          out.push(x, z, h, trees[k + 3])
+          frontOrder.push({ distance: dx * dx + dz * dz + center * center, offset: k })
         }
       }
-    return { color: new Float32Array(out), cast: new Float32Array(shade) }
+    // Near branches go first for early depth rejection, independent of
+    // camera yaw. Leave the sun's order alone when only the eye turns.
+    frontOrder.sort((a, b) => a.distance - b.distance)
+    const color = new Float32Array(4 * frontOrder.length)
+    for (let i = 0; i < frontOrder.length; i++) {
+      const k = frontOrder[i].offset
+      for (let j = 0; j < 4; j++) color[4 * i + j] = trees[k + j]
+    }
+    return { color, cast: new Float32Array(shade) }
   }
 }
 

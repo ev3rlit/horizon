@@ -8,6 +8,17 @@ export const stride = 16
 export const radius = 2050
 export const horizonCapacity = (2 * Math.ceil(radius / tile) + 5) ** 2 * 5
 
+// Sweep near rows before distant rows on the dominant axis, for both
+// understory and crowns. An orthogonal signed pair visits every cell exactly
+// once. No per-cell sorting, new random seeds or change in sampling density.
+export function forwardGrid(sinYaw: number, cosYaw: number) {
+  const x = sinYaw < 0 ? -1 : 1
+  const z = cosYaw < 0 ? -1 : 1
+  return Math.abs(cosYaw) >= Math.abs(sinYaw)
+    ? { rowX: 0, rowZ: z, colX: x, colZ: 0 }
+    : { rowX: x, rowZ: 0, colX: 0, colZ: z }
+}
+
 // Spatially contiguous tree records let a view submit short ranges instead of
 // re-uploading every visible tree when the eye changes cells. Each range also
 // records the translation of the surrounding survey repeat.
@@ -58,8 +69,11 @@ export function horizon(land: Land) {
     const reach = Math.ceil(radius / tile) + 1
     const cells: number[] = []
     candidates = 0
-    for (let j = pz - reach; j <= pz + reach; j++)
-      for (let i = px - reach; i <= px + reach; i++) {
+    const { rowX, rowZ, colX, colZ } = forwardGrid(sa, ca)
+    for (let row = -reach; row <= reach; row++)
+      for (let col = -reach; col <= reach; col++) {
+        const i = px + row * rowX + col * colX
+        const j = pz + row * rowZ + col * colZ
         const dx = (i + 0.5) * tile - x,
           dz = (j + 0.5) * tile - z
         if (dx * dx + dz * dz > (radius + 30) ** 2) continue

@@ -278,6 +278,33 @@ test('each tree has matching geometry, eight sun directions and eight crown view
   }
 })
 
+test('near crowns and ground cells precede distant ones across turns and world seams', () => {
+  const forest = treeIndex({
+    ...tiny,
+    trees: new Float32Array([0, 18, 8, 1, 0, 6, 8, 1, 0, 11, 8, 1]),
+  })
+  const eye = { ...vantage(1), pitch: 0 }
+  const order = forest(eye).color
+  assert.deepEqual([...order.filter((_, i) => i % 4 === 1)], [6, 11, 18])
+  assert.deepEqual(order, forest({ ...eye, z: -extent }).color)
+  const band = bands.find((b) => b.id === 'bank')!
+  const sizes = new Set<number>()
+  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const coords = visible(band, { ...eye, yaw }, tiny)
+    const axis = Math.abs(Math.cos(yaw)) > Math.abs(Math.sin(yaw)) ? 1 : 0
+    const sign = Math.sign(axis ? Math.cos(yaw) : Math.sin(yaw))
+    const cells = new Set<string>()
+    assert.ok(coords.length > 40)
+    for (let i = 0; i < coords.length; i += 4) {
+      cells.add([coords[i], coords[i + 1]].join(','))
+      if (i) assert.ok((coords[i + axis] - coords[i + axis - 4]) * sign >= 0)
+    }
+    assert.equal(cells.size, coords.length / 4)
+    sizes.add(cells.size)
+  }
+  assert.equal(sizes.size, 1)
+})
+
 test('rotating the eye never removes a hidden tree shadow from the sun projection', () => {
   // A tree to the west shades the field, while the eye looks east.
   const forest = treeIndex({ ...tiny, trees: new Float32Array([-15, 0, 10, 1, 0, 28, 10, 2]) })
