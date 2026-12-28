@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { sampleRaster } from '@everlight/rendering/features'
 import { readFileSync } from 'node:fs'
 import type { Recipe } from '../src/authoring.js'
 import { generateTerrain } from '../src/terrain.js'
@@ -48,7 +49,10 @@ test('sites have one owner, keep off paving and never move to fill holes left by
   assert.ok(a.sites.length > 1000)
   assert.equal(new Set(a.sites.map((s) => JSON.stringify(s.key))).size, a.sites.length)
   assert.ok(a.distribution.decisions.length <= 1024)
-  for (const p of a.sites) assert.equal(a.ground(p.x, p.z).surface, 'soil')
+  for (const p of a.sites) {
+    assert.equal(a.ground(p.x, p.z).surface, 'soil')
+    assert.equal(p.y, Math.min(sampleRaster(a.raster, p.x, p.z), a.visible(p.x, p.z)))
+  }
   const armed = read()
   armed.nodes[2].args.anchors[5].offsetM = 12
   const b = generateTerrain(armed, a, true)

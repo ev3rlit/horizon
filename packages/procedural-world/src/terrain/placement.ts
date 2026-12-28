@@ -109,6 +109,9 @@ export function distribute(g: Graded, land: Basin, args: Alignment, rule: Rule, 
       budget: 1024,
     }),
   )
+  // The visible bed is recessed beneath the road mesh. Seat small props in
+  // both the coarse ground and the fine window so they never hover as it moves.
+  const support = (x: number, z: number) => Math.min(g.visible(x, z), sampleRaster(g.raster, x, z))
   const occupied = new Map<string, Site[]>()
   const tile = (x: number, z: number) => Math.floor(x / 8) + ',' + Math.floor(z / 8)
   for (const d of decisions) {
@@ -118,7 +121,7 @@ export function distribute(g: Graded, land: Basin, args: Alignment, rule: Rule, 
     const family = key[1] as Site['family']
     const [size, yaw] = latticeRandom(i, 0, j, variation)
     const scale = family === 'boulder' ? 0.8 + 2.8 * size : 0.62 + size * 0.9
-    const y = g.height(x, z),
+    const y = support(x, z),
       site = { key, family, x, z, y, scale, yaw: yaw * Math.PI * 2 }
     sites.push(site)
     const bucket = tile(x, z)
@@ -183,7 +186,7 @@ export function distribute(g: Graded, land: Basin, args: Alignment, rule: Rule, 
       const [cover] = latticeRandom(Math.floor(x / 11), 1, Math.floor(z / 11), variation)
       return cover > 0.22 && sampleRaster(land.area, x, z) < 150000
     }
-    const ground = { height: g.height, normal: (x: number, z: number) => g.ground(x, z).normal }
+    const ground = { height: support, normal: (x: number, z: number) => g.ground(x, z).normal }
     for (const [row, [minX, maxX]] of bounds) {
       const area = { minX, maxX, minZ: row * 64, maxZ: (row + 1) * 64 }
       const placements = read(plan.place(area, { ground, eligible }))
