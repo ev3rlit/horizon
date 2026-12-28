@@ -1,4 +1,5 @@
 import { linkOperation } from './project-operation.js'
+import { createsPoint, sampleProfile, type SampleRun } from './project-sampling.js'
 import { projectLookup, projectMath as operations } from './project-math.js'
 import { roundOutline } from '../geometry/tessellation/shapes.js'
 import { EngineFault, issue, type Result, type SourcePath } from '../result.js'
@@ -20,7 +21,7 @@ export function rejectProject(code: string, path: SourcePath, detail = ''): neve
   )
 }
 type Dict = Record<string, any>
-type Run = { out: ProjectOutput; reserve: (n: { rows: number }) => void; depth: number; steps: number }
+type Run = SampleRun & { out: ProjectOutput; reserve: (n: { rows: number }) => void }
 type Closure = (...args: any[]) => any
 type Read = (r: Run, slots: any[]) => any
 type Method = (r: Run, args: any[]) => any
@@ -174,6 +175,12 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
           const steps = array(a[0]).map(([n, v]) => {
             const get = term(v, local),
               set = bind(local, n)
+            if (createsPoint(v)) {
+              return (r: Run, s: any[]) => {
+                const fn = get(r, s)
+                set(s, r.grid ? fn : sampleProfile(r, fn, limits.totalNodes * 12))
+              }
+            }
             return (r: Run, s: any[]) => set(s, get(r, s))
           })
           const result = term(a[1], local)
@@ -269,8 +276,16 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
             )
               rejectProject('limit', path, 'axis')
             const emit = r.out[tag as 'panel'] as Closure
-            emit.apply(r.out, values)
-            r.out.key = prefix
+            const parent = r.grid
+            if (parent) parent.effects++
+            if (tag === 'sheet' || tag === 'sheetRaw')
+              r.grid = { profiles: new Map(), remaining: Math.min(2048, limits.samples), effects: 0 }
+            try {
+              emit.apply(r.out, values)
+            } finally {
+              r.grid = parent
+              r.out.key = prefix
+            }
           }
         }
         const args = a.map(read),
@@ -357,10 +372,20 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
     const def = source.modules[file].functions![key]
     const input = Object.keys(def.inputs)
     const order = ((def.result as Dict).parameters ?? input).map((name: string) => input.indexOf(name))
-    return (out: ProjectOutput, args: any[], reserve: Run['reserve']) =>
-      method(
-        { out, reserve, steps: 0, depth: 0 },
+    return (out: ProjectOutput, args: any[], reserve: Run['reserve']) => {
+      const run: Run = {
+        out,
+        steps: 0,
+        depth: 0,
+        reserve(charge) {
+          if (run.grid) run.grid.effects++
+          reserve(charge)
+        },
+      }
+      return method(
+        run,
         order.map((i: number) => args[i]),
       )
+    }
   }
 }

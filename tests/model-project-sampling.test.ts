@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { compileModelProject } from '../packages/engine/src/modeling/project-plan'
+import { sampleProfile, type SampleRun } from '../packages/engine/src/modeling/project-sampling'
 import {
   projectDigest,
   readModelProjectSync,
@@ -114,4 +115,34 @@ test('the logical call budget includes repeated tuples and nested calls at diffe
   const deeper = rail(profile, sheet(['+', head(1), ['call', ['fn', [], head(1)]]]))
   assert.equal(value(patch(deeper, { callDepth: 4 })).artifact.meshes.length, 1)
   assert.equal(problem(patch(deeper, { callDepth: 3 })).code, 'model.project.limit')
+})
+
+test('local profile reuse stops at each sheet boundary and retains logical steps at capacity', () => {
+  const run: SampleRun = { depth: 2, steps: 0 }
+  const grid = () => ({ remaining: 1, effects: 0, profiles: new Map() })
+  let executed = 0
+  const f = sampleProfile(
+    run,
+    (u: number, strip: number) => {
+      executed++
+      run.steps += 3
+      return [u, strip, 1]
+    },
+    60,
+  )
+  run.grid = grid()
+  const a = f(1, 2),
+    b = f(1, 2)
+  assert.notEqual(a, b)
+  assert.deepEqual(a, b)
+  assert.deepEqual([executed, run.steps], [1, 6])
+  f(1, 3)
+  f(1, 3)
+  assert.equal(executed, 3)
+  run.grid = grid()
+  f(1, 2)
+  assert.equal(executed, 4)
+  run.grid = undefined
+  f(1, 2)
+  assert.deepEqual([executed, run.steps], [5, 18])
 })
