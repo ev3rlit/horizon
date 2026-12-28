@@ -40,11 +40,13 @@ export function describe(rows) {
 const [mode = 'full', singleApi, singleHeight, reachArg] = process.argv.slice(2)
 const canopy = mode === 'canopy'
 const forest = mode === 'forest'
-const soak = mode === 'soak'
+const soak = mode === 'soak' || mode === 'soak-repeat'
 if (reachArg) assert.ok(['1', '2', '4', '8'].includes(reachArg) && mode !== 'stress')
 const quick = mode === 'probe'
 const stress = mode === 'stress'
-assert.ok(['probe', 'stress', 'full', 'repeat', 'soak', 'forest', 'canopy'].includes(mode))
+assert.ok(
+  ['probe', 'stress', 'full', 'repeat', 'soak', 'soak-repeat', 'forest', 'canopy'].includes(mode),
+)
 if (singleApi) assert.ok(['webgpu', 'webgl2'].includes(singleApi))
 if (singleHeight) assert.ok(['1080', '2160'].includes(singleHeight))
 const browser = await startBrowser()
