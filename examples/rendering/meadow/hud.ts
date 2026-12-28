@@ -9,6 +9,7 @@ const icons = {
   wind: 'M3 8h11c4 0 4-6 0-6-1.8 0-2.7 1.1-2.7 2.5M2 12h17c4.4 0 4.4-6 1-6M4 16h10c4 0 4 6 0 6-1.6 0-2.6-.9-2.6-2.2',
   sunlight:
     'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+  ambience: 'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
   pause: 'M8 5v14M16 5v14',
   play: 'M6 4l13 8-13 8z',
   reset: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
@@ -97,6 +98,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
   select(views[n - 1] ? n : 1)
   icon('gallery', 'gallery', '그래픽 데모')
   icon('sunlight', 'sunlight', '햇살과 산란광 · L')
+  icon('ambience', 'ambience', '바람 소리 · M')
   icon('wind', 'wind', '바람 · G')
   icon('view', 'view', '시점 · 1–9')
   icon('profile', 'profile', '프로파일 · P')
@@ -184,6 +186,7 @@ export function controls(query: URLSearchParams, backend: string, height: number
     KeyR: 'reset',
     KeyP: 'profile',
     KeyG: 'wind',
+    KeyM: 'ambience',
     KeyL: 'sunlight',
   }
   addEventListener('keydown', (e) => {

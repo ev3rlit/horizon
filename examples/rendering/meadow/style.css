@@ -41,6 +41,12 @@
   padding: 16px;
   border-radius: 16px;
 }
+@media (max-width: 380px) {
+  #stage #dock {
+    gap: 1px;
+    --hit: min(40px, (100vw - 38px) / 7);
+  }
+}
 @media (max-width: 410px) {
   #profiler {
     top: calc(60px + var(--edge-y));

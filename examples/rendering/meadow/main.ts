@@ -15,6 +15,7 @@ import { cutout, herbarium } from './herbarium'
 import { profile } from './profile'
 import { walking } from './trunks'
 import { controls } from './hud'
+import { windBed } from './ambience'
 const el = (id: string) => document.getElementById(id)!
 const status = document.body.dataset
 const canvas = el('field') as HTMLCanvasElement
@@ -32,6 +33,7 @@ function fail(e: unknown) {
   console.error(e)
 }
 const jobs = new AbortController()
+const syncWind = windBed(el('ambience'), ui, jobs.signal)
 export function shutdown() {
   jobs.abort()
 }
@@ -124,6 +126,7 @@ async function start() {
       height: previousPose === ui.pose ? previousHeight : ui.pose.height,
     }
     advance(delta)
+    syncWind()
     if (ui.fast) ui.pose = fly(ui.time)
     else {
       const moved = walk(before, ui.pose)
