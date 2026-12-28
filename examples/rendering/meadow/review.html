@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>VAST WILDERNESS · 실측 기록</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #101410;
+        --ink: #edf1e7;
+        --muted: #a0ac9c;
+        --line: #313b32;
+        --gold: #e6c583;
+        --green: #bed89d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        margin: 0;
+        font:
+          14px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          'Apple SD Gothic Neo',
+          sans-serif;
+        word-break: keep-all;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1540px;
+        margin: auto;
+        padding: 0 4vw 64px;
+      }
+      header,
+      .head,
+      .line,
+      .controls,
+      nav,
+      footer,
+      .buttons {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      header {
+        padding: 24px 0 20px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font:
+          500 clamp(23px, 2.3vw, 36px)/1.15 Georgia,
+          serif;
+        letter-spacing: 0.035em;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.025em;
+        font-weight: 600;
+      }
+      .small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .eyebrow {
+        color: var(--gold);
+        font:
+          600 10px/1.7 ui-monospace,
+          monospace;
+        letter-spacing: 0.2em;
+        margin-bottom: 6px;
+      }
+      a {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        text-decoration-color: #73816b;
+      }
+      a:hover {
+        color: var(--green);
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #1c231c;
+        padding: 7px 12px;
+      }
+      select {
+        min-height: 38px;
+      }
+      .controls {
+        gap: 8px;
+      }
+      #launch {
+        font-weight: 600;
+        background: var(--green);
+        border-radius: 6px;
+        text-decoration: none;
+        padding: 8px 14px;
+        color: #132110;
+      }
+      .top {
+        display: grid;
+        grid-template-columns: minmax(0, 2.65fr) minmax(257px, 1fr);
+        gap: 26px;
+        align-items: start;
+      }
+      #plate {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 16/9;
+        background: #1f2a21;
+        border-radius: 8px;
+        --cut: 76%;
+      }
+      #plate img {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #map {
+        clip-path: inset(0 0 0 var(--cut));
+      }
+      #split {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+        touch-action: pan-y;
+      }
+      #plate:focus-within {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+      #bar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--cut);
+        width: 2px;
+        background: #fffc;
+        pointer-events: none;
+        transform: translateX(-50%);
+      }
+      #bar:after {
+        content: '‹  ›';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: #f4f4ee;
+        border-radius: 50%;
+        text-align: center;
+        white-space: pre;
+        font: 600 17px/35px sans-serif;
+        width: 35px;
+        color: #182317;
+        box-shadow: 0 2px 12px #0006;
+      }
+      #plate[data-edge='true'] #bar {
+        visibility: hidden;
+      }
+      .buttons {
+        gap: 10px;
+        justify-content: start;
+        padding: 9px 0;
+      }
+      .buttons button {
+        background: transparent;
+        color: var(--muted);
+        padding: 0;
+        border: 0;
+        font-size: 12px;
+      }
+      .buttons button:hover {
+        color: var(--ink);
+      }
+      .buttons a {
+        margin-left: auto;
+        font-size: 12px;
+      }
+      nav {
+        gap: 6px;
+      }
+      nav button {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: none;
+        padding: 0 0 5px;
+        color: var(--muted);
+        border-radius: 3px;
+        font-size: 12px;
+      }
+      nav button[aria-pressed='true'] {
+        color: var(--ink);
+        border-color: var(--gold);
+      }
+      nav img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        opacity: 0.67;
+        border-radius: 4px;
+        margin-bottom: 5px;
+      }
+      nav button:hover img,
+      nav button[aria-pressed='true'] img {
+        opacity: 1;
+      }
+      #sample {
+        color: var(--gold);
+        font-size: 12px;
+      }
+      aside .head {
+        margin-bottom: 3px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        padding: 13px 0;
+        margin: 10px 0;
+        border-block: 1px solid var(--line);
+      }
+      .metrics b {
+        display: block;
+        font-size: clamp(19px, 2vw, 30px);
+        font-weight: 500;
+        line-height: 1.22;
+        color: var(--green);
+      }
+      .line {
+        font-size: 13px;
+        padding: 3px 0;
+      }
+      .line span {
+        color: var(--muted);
+      }
+      strong {
+        font-weight: 550;
+      }
+      .coverage {
+        margin-top: 19px;
+        border-top: 1px solid var(--line);
+        padding-top: 15px;
+      }
+      .coverage select {
+        min-height: 30px;
+        font-size: 12px;
+        padding: 4px;
+      }
+      #stack {
+        margin: 15px 0 8px;
+        display: flex;
+        height: 9px;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      #legend {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px 14px;
+      }
+      #legend .line {
+        font-size: 12px;
+        gap: 4px;
+      }
+      i {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        margin-right: 6px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(316px, 1fr);
+        gap: 32px;
+      }
+      section {
+        border-top: 1px solid var(--line);
+        margin-top: 30px;
+        padding-top: 18px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 13px 0 9px;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      tr.default {
+        color: var(--green);
+      }
+      .chart {
+        display: block;
+        width: 100%;
+        height: 146px;
+        touch-action: pan-y;
+        cursor: crosshair;
+      }
+      #point {
+        font-size: 13px;
+        color: var(--green);
+        display: block;
+        min-height: 24px;
+      }
+      footer {
+        margin-top: 24px;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 970px) {
+        .top,
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        header {
+          align-items: start;
+          flex-direction: column;
+        }
+        .controls {
+          width: 100%;
+          flex-wrap: wrap;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+        }
+        #launch {
+          margin-left: auto;
+        }
+        aside {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 18px;
+        }
+        .coverage {
+          margin-top: 0;
+          border: 0;
+          padding: 0;
+        }
+      }
+      @media (max-width: 650px) {
+        main {
+          padding-inline: 16px;
+        }
+        nav {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+        }
+        aside {
+          display: block;
+        }
+        .coverage {
+          margin-top: 14px;
+        }
+        header {
+          padding-top: 18px;
+        }
+        button,
+        select,
+        #launch {
+          font-size: 13px;
+          padding: 7px 9px;
+        }
+        .buttons {
+          gap: 12px;
+        }
+        footer {
+          align-items: start;
+          flex-direction: column;
+        }
+        .head {
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        #run {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="eyebrow">EVERLIGHT &nbsp; / &nbsp; D21 &nbsp; · &nbsp; 실측 기록</div>
+          <h1>VAST WILDERNESS</h1>
+        </div>
+        <div class="controls">
+          <select aria-label="그래픽 API" id="api">
+            <option value="webgpu">WebGPU</option>
+            <option value="webgl2">WebGL 2</option>
+          </select>
+          <select aria-label="해상도" id="height">
+            <option value="1080">FHD</option>
+            <option value="2160">4K</option>
+          </select>
+          <a href="#" id="launch">실시간 탐색 ↗</a>
+        </div>
+      </header>
+      <div class="top">
+        <div>
+          <div id="plate">
+            <img id="photo" alt="실제 렌더링" /><img id="map" alt="깊이 검사 후 표면별 색상" />
+            <div id="bar"></div>
+            <input
+              type="range"
+              id="split"
+              min="0"
+              max="100"
+              value="76"
+              aria-label="실제 화면과 표면 분류 비교"
+            />
+          </div>
+          <div class="buttons">
+            <button data-pos="100">렌더링</button><button data-pos="50">나란히 비교</button
+            ><button data-pos="0">표면 분류</button> <a href="#" id="original">원본 열기 ↗</a>
+          </div>
+          <nav aria-label="시점 선택" id="views"></nav>
+        </div>
+        <aside>
+          <div>
+            <div class="head">
+              <h2 id="title">초원</h2>
+              <span id="sample"></span>
+            </div>
+            <p class="small" id="format"></p>
+            <div class="metrics">
+              <div><b id="fps"></b><span class="small">평균 FPS</span></div>
+              <div><b id="p95"></b><span class="small">P95 간격 · ms</span></div>
+            </div>
+            <div id="rows"></div>
+          </div>
+          <div class="coverage">
+            <div class="head">
+              <strong>표면별 픽셀 비율</strong>
+              <select id="region" aria-label="픽셀 집계 범위">
+                <option value="lower">아래 절반</option>
+                <option value="pixels">전체 화면</option>
+              </select>
+            </div>
+            <div id="stack"></div>
+            <div id="legend"></div>
+            <p class="small" id="cover"></p>
+          </div>
+        </aside>
+      </div>
+      <div class="grid">
+        <section>
+          <div class="head">
+            <h2>75초 연속 비행</h2>
+            <span id="flight"></span>
+          </div>
+          <p class="small">
+            1초마다 프레임 간격의 <span style="color: var(--green)">P95</span>와
+            <span style="color: var(--gold)">최댓값</span>을 표시합니다. 점선은 16.7 ms입니다.
+          </p>
+          <svg
+            id="chart"
+            viewBox="0 0 750 130"
+            class="chart"
+            preserveAspectRatio="none"
+            tabindex="0"
+            role="slider"
+            aria-label="비행 시각"
+            aria-valuemin="0"
+            aria-valuemax="74"
+          ></svg>
+          <output id="point"></output>
+          <p id="forest" class="small"></p>
+        </section>
+        <section>
+          <div class="head">
+            <h2>개별 풀잎·이삭 거리</h2>
+            <span class="small">1번 초원 · 밀도 고정</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>배율</th>
+                <th>제출 후보</th>
+                <th>FPS</th>
+                <th>P95 · ms</th>
+              </tr>
+            </thead>
+            <tbody id="stress"></tbody>
+          </table>
+          <p class="small">
+            기본 2배는 풀잎 15.72 m, 이삭 25.30 m입니다. 후보에는 깊이 검사로 가려질 항목도 들어갑니다.
+          </p>
+        </section>
+      </div>
+      <section>
+        <div class="head">
+          <h2>두 번의 시점 순회</h2>
+          <span class="small" id="run"></span>
+        </div>
+        <p class="small">
+          정지 카메라 7곳에서 바람을 켜고 각 3.2초, 이동 카메라에서 15초씩 따로 측정했습니다. 위 화면은
+          시각 1.875초에 멈춘 비교용 캡처입니다. 프레임 간격은 브라우저 콜백 사이의 시간입니다.
+        </p>
+      </section>
+      <footer>
+        <div class="small" id="env"></div>
+        <div class="controls">
+          <a href="walk.mp4">초원 영상 ↗</a><a href="forest.mp4">숲길 영상 ↗</a
+          ><a href="flight.mp4">비행 영상 ↗</a>
+        </div>
+      </footer>
+    </main>
+    <script id="data" type="application/json">
+      <!--evidence-->
+    </script>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const { artifacts, layers, hardwareLabel } = JSON.parse($('data').textContent)
+      const names = ['초원', '풀잎', '숲길', '구릉', '상공', '비행', '야생초', '숲 경계']
+      const labels = {
+        detail: '근접 잎',
+        blades: '풀잎',
+        ears: '이삭',
+        forbs: '꽃·하부 식생',
+        tufts: '풀 포기',
+        bank: '10–42 m',
+        sward: '30–112 m',
+        prairie: '66–416 m',
+        trunks: '줄기',
+        leafage: '수관 잎',
+        wood: '원경 수목',
+        mulch: '낙엽·줄기',
+        relief: '지형',
+        sky: '하늘',
+      }
+      const format = (n) => n.toLocaleString('ko-KR')
+      const fixed = (n) => (n == null ? '—' : n.toFixed(1))
+      let current = 1,
+        source,
+        second = 0
+      function line(title, value) {
+        return '<div class="line"><span>' + title + '</span><strong>' + value + '</strong></div>'
+      }
+      function pair(a, b) {
+        return (
+          fixed(a.fps) +
+          ' FPS · ' +
+          fixed(a.p95) +
+          ' ms &nbsp; / &nbsp; ' +
+          fixed(b.fps) +
+          ' FPS · ' +
+          fixed(b.p95) +
+          ' ms'
+        )
+      }
+      function change() {
+        const suffix = $('api').value + '-' + $('height').value
+        source = artifacts.find((v) => v.suffix === suffix)
+        const h = source.hardware
+        $('env').textContent =
+          hardwareLabel + ' · Chrome ' + source.chrome + ' · ' + format(h.trees) + '그루 / 4.194 km²'
+        $('format').textContent = h.size.join(' × ') + ' · 거리 ×2 · 바람 켬'
+        $('forest').textContent =
+          '숲길 도보 12초는 평균 ' +
+          fixed(source.forest.fps) +
+          ' FPS, P95 ' +
+          fixed(source.forest.p95) +
+          ' ms입니다.'
+        $('flight').textContent =
+          fixed(source.flight.fps) + ' FPS · P95 ' + fixed(source.flight.p95) + ' ms'
+        $('stress').innerHTML = source.stress
+          .map(
+            (v, i) =>
+              '<tr class="' +
+              (i === 1 ? 'default' : '') +
+              '"><td>×' +
+              [1, 2, 4, 8][i] +
+              '</td><td>' +
+              format(v.candidates[0]) +
+              '</td><td>' +
+              fixed(v.fps) +
+              '</td><td>' +
+              fixed(v.p95) +
+              '</td></tr>',
+          )
+          .join('')
+        $('run').innerHTML = '평균 · P95 &nbsp; ' + pair(source.a, source.b)
+        for (const [i, b] of Array.from($('views').children).entries())
+          b.querySelector('img').src = suffix + '-' + (i + 1) + '.jpg'
+        chart()
+        show()
+      }
+      function show() {
+        const { suffix, records } = source
+        const v = records[current - 1]
+        const { a, b } = v
+        const key = suffix + '-' + current
+        $('photo').src = $('original').href = key + '.jpg'
+        $('map').src = 'layers-' + key + '.png'
+        $('launch').href =
+          'http://127.0.0.1:5198/rendering/meadow/?view=' +
+          current +
+          '&h=' +
+          $('height').value +
+          '&api=' +
+          $('api').value
+        $('title').textContent = '0' + current + '   ' + names[current - 1]
+        $('sample').textContent = format(a.frames) + ' 프레임'
+        $('fps').textContent = fixed(a.fps)
+        $('p95').textContent = fixed(a.p95)
+        $('rows').innerHTML =
+          line('재측정', fixed(b.fps) + ' FPS · P95 ' + fixed(b.p95)) +
+          line('GPU 중앙값', fixed(a.gpuP50) + ' ms') +
+          line('GPU 표본', a.gpuSamples + ' / ' + a.frames) +
+          line('CPU P95', fixed(a.cpuP95) + ' ms') +
+          line('제출 후보', [...new Set(a.candidates)].map(format).join('–'))
+        for (const [i, button] of Array.from($('views').children).entries())
+          button.setAttribute('aria-pressed', String(i + 1 === current))
+        proportions()
+      }
+      function proportions() {
+        const data = source.records[current - 1][$('region').value]
+        const n = Object.values(data).reduce((a, b) => a + b, 0)
+        let parts = '',
+          legend = ''
+        const percent = (v) => ((100 * v) / n).toFixed(2) + '%'
+        for (const [key, label] of Object.entries(labels)) {
+          const rgb = '#' + layers[key].toString(16).padStart(6, '0')
+          const p = percent(data[key])
+          parts +=
+            '<span style="background:' +
+            rgb +
+            ';width:' +
+            p +
+            '" title="' +
+            label +
+            ' ' +
+            p +
+            '"></span>'
+          legend += line('<i style="background:' + rgb + '"></i>' + label, p)
+        }
+        $('legend').innerHTML = legend
+        $('stack').innerHTML = parts
+        $('cover').textContent =
+          format(n) +
+          ' px · 풀·수목 ' +
+          percent(n - data.sky - data.relief - data.mulch) +
+          ' (낙엽 제외)'
+      }
+      function point(t) {
+        second = Math.min(74, Math.max(0, t))
+        const [q, peak, count, frames] = source.bins[second]
+        $('cursor').setAttribute('transform', 'translate(' + (second * 10 + 5) + ',0)')
+        $('chart').setAttribute('aria-valuenow', second)
+        $('point').textContent =
+          second +
+          '–' +
+          (second + 1) +
+          '초  ·  P95 ' +
+          fixed(q) +
+          ' ms  ·  최대 ' +
+          fixed(peak) +
+          ' ms  ·  최대 후보 ' +
+          format(count) +
+          '  ·  ' +
+          frames +
+          '프레임'
+      }
+      function chart() {
+        const bins = source.bins
+        const ratio = 116 / Math.max(35, ...bins.map((v) => v[1]))
+        let bars =
+          '<path stroke="#617464" stroke-dasharray="3 4" d="M0 ' + (124 - 16.667 * ratio) + 'h750"/>'
+        for (const [i, [q, peak]] of bins.entries()) {
+          bars +=
+            '<rect x="' +
+            (i * 10 + 1) +
+            '" y="' +
+            (124 - q * ratio) +
+            '" width="8" height="' +
+            q * ratio +
+            '" fill="#87ac78"/><rect x="' +
+            (i * 10 + 1) +
+            '" y="' +
+            (122 - peak * ratio) +
+            '" width="8" height="2" fill="#efc87c"/>'
+        }
+        $('chart').innerHTML = bars + '<path id="cursor" d="M0 2V126" stroke="#fff" stroke-width="1.8"/>'
+        point(second)
+      }
+      for (const [i, name] of names.entries()) {
+        const b = document.createElement('button')
+        const img = document.createElement('img')
+        img.alt = ''
+        b.append(img, name)
+        b.onclick = () => {
+          current = i + 1
+          show()
+        }
+        $('views').appendChild(b)
+      }
+      function cut(value) {
+        $('split').value = value
+        $('plate').style.setProperty('--cut', value + '%')
+        $('plate').dataset.edge = String(+value === 0 || +value === 100)
+      }
+      $('split').oninput = (e) => cut(e.target.value)
+      for (const b of document.querySelectorAll('[data-pos]')) b.onclick = () => cut(b.dataset.pos)
+      $('api').onchange = change
+      $('height').onchange = change
+      $('region').onchange = proportions
+      $('chart').onpointermove = $('chart').onpointerdown = (e) => {
+        const { left, width } = $('chart').getBoundingClientRect()
+        point(Math.floor(((e.clientX - left) * 75) / width))
+      }
+      $('chart').onkeydown = (e) => {
+        const delta = { ArrowLeft: -1, ArrowRight: 1, Home: -75, End: 75 }[e.key]
+        if (delta) {
+          e.preventDefault()
+          point(second + delta)
+        }
+      }
+      change()
+    </script>
+  </body>
+</html>
