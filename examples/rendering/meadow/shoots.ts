@@ -139,6 +139,7 @@ struct BudVertex {
   @location(2) rel:vec3f,
   @location(3) hue:vec3f,
   @location(4) data:vec3f,
+  @location(5) axis:vec3f,
 }
 @vertex
 fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location(1) bud:vec4f)->BudVertex {
@@ -179,11 +180,12 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
   var tint=vec3f(0.);
   var uv=vec2f(0.);
   var variant=-1.;
+  var textureAxis=side;
   if(stem){
     let along=f32((index/3u)%2u);
     let theta=f32(index%3u)*2.094395;
     normal=side*cos(theta)+up*sin(theta);
-    let width=radius*select(.0038,.0071,fan==0u)*(1.-.63*along);
+    let width=radius*select(.00335,.0068,fan==0u)*(1.-.84*along);
     pos=mix(origin,tip,along)+width*normal;
     tint=vec3f(.287,.218,.126)*(.64+.54*phase);
   }else{
@@ -198,6 +200,7 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
     let perpendicular=normalize(cross(up,a));
     let angle=lean*1.26+.37*roll;
     let across=perpendicular*cos(angle)+cross(a,perpendicular)*sin(angle);
+    textureAxis=across;
     let n=cross(a,across);
     let len=radius*(.111+.112*gene);
     let width=len*select(.54+.28*phase,.18+.15*phase,pine);
@@ -221,12 +224,15 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f,@location
   let offset=u32(floor(seed*8.+.5))%8u;
   let open=f32((u32(part.high.w)>>(offset*3u))&7u)/7.;
   let light=(.73+.27*ground.y)*part.low.w*(.79+.32*end.y);
-  return BudVertex(project(rel),uv,axisN,rel,tint*light,vec3f(variant,budWeight(root,end,sc,h,spread),open));
+  let at=vec3f(textureAxis.x*sc.x-textureAxis.z*sc.y,textureAxis.y,textureAxis.z*sc.x+textureAxis.x*sc.y);
+  return BudVertex(project(rel),uv,axisN,rel,tint*light,vec3f(variant,budWeight(root,end,sc,h,spread),open),at);
 }
 // Match the same UV island in both light and colour projections. The
 // alpha is a measured silhouette on a folded mesh with 15 vertices.
 fn leafMipmap(uv:vec2f)->f32 {
-  let footprint=fwidth(uv)*vec2f(256.,1024.);
+  // The long axis is oversampled relative to the blade width. Keep
+  // around half a mip more of the cross veins on long, steep leaves.
+  let footprint=fwidth(uv)*vec2f(256.,545.);
   return clamp(log2(max(1.,max(footprint.x,footprint.y)))-.39,0.,6.);
 }
 fn specimenUV(uv:vec2f,id:f32,mip:f32)->vec2f {
@@ -239,7 +245,9 @@ fn leafColour(uv:vec2f,id:f32,mip:f32)->vec4f{
   return textureSampleLevel(cuticle,veinFilter,specimenUV(uv,id,mip),mip);
 }
 fn outOfLeaf(uv:vec2f,alpha:f32,mip:f32)->bool{
-  return abs(uv.x-.5)>.5||alpha<.45-.17*smoothstep(1.,6.,mip);
+  // Keep a narrow petiole between the node and the scanned lamina.
+  let stalk=uv.y<.173&&abs(uv.x-.5)<.019+.04*(.173-uv.y);
+  return !stalk&&(abs(uv.x-.5)>.5||alpha<.45-.17*smoothstep(1.,6.,mip));
 }
 @fragment
 fn fragment(in:BudVertex)->Out {
@@ -251,7 +259,7 @@ fn fragment(in:BudVertex)->Out {
   let normal=normalize(in.normal);
   let n=select(normal,-normal,dot(normal,in.rel)>.0);
   let gaps=lightGap(in.rel,.019);
-  let direct=.22*in.data.z+.78*gaps;
+  let direct=.16*in.data.z+.84*gaps;
   let eye=normalize(-in.rel);
   let rim=max(.0,dot(-eye,sun));
   var tone=in.hue;
@@ -267,17 +275,31 @@ fn fragment(in:BudVertex)->Out {
     let bounds=vec2f(256.,512.);
     let at=tile*bounds+clamp(in.uv*bounds,vec2f(pad),bounds-pad);
     let m=textureSampleLevel(tissue,veinFilter,at/1024.,mip);
-    let yellow=mix(vec3f(1.),vec3f(1.19,.91,.69),m.g);
-    cosine=clamp(cosine+.42*groove.x-.28*groove.y+.17*(m.b-.5),-1.,1.);
-    let through=.21+.81*max(0.,-cosine)+.57*rim*rim*rim;
+    let yellow=mix(vec3f(1.),vec3f(1.3,.934,.61),m.g);
+    // Rotate the relief with the folded lamina. Keep the midrib more
+    // opaque than the paper between veins when the sun is behind it.
+    let tangent=normalize(in.axis-normal*dot(in.axis,normal));
+    let longitudinal=cross(tangent,normal);
+    let corrugation=groove*.89+vec3f((m.b-.5)*.33,.11*(m.r-.47),.0);
+    let facing=select(-1.,1.,dot(normal,eye)>.0);
+    let tissueN=normalize(n+facing*(corrugation.x*tangent-corrugation.y*longitudinal));
+    let ridge=1.-smoothstep(.0,.027+exp2(mip)*.0019,abs(in.uv.x-.5));
+    let mass=clamp(.5+.36*ridge+.56*(m.r-.42),.27,.95);
+    cosine=dot(tissueN,sun);
+    let through=.18+.8*max(0.,-cosine)+.61*rim*rim*rim;
+    let margin=1.-smoothstep(.43,.985,co.a);
     let mineral=clamp(in.hue*vec3f(2.45,2.52,4.75),vec3f(.57),vec3f(1.54));
-    tone=paper*mineral*yellow*(.88+.35*m.r+.16*(m.b-.5));
-    tone*=1.+.4*groove.x-.26*groove.y;
-    tone+=vec3f(1.,.924,.436)*through*m.a*direct*.7;
-    let wet=max(.0,dot(n,normalize(eye+sun))+.023*groove.x);
-    gloss=vec3f(.224,.224,.17)*pow(wet,26.)*direct;
+    tone=paper*mineral*yellow*(.56+.87*m.r+.36*(m.b-.5));
+    tone*=.95+.52*groove.x-.31*groove.y;
+    let scatter=through*(.11+.89*direct)*(.38+.84*m.a)*(1.46-1.12*mass+.61*margin);
+    tone+=vec3f(1.19,1.12,.41)*scatter;
+    tone+=vec3f(.34,.27,.13)*ridge*(.54+.46*direct);
+    if(co.a<.31){tone=vec3f(.426,.389,.141);}
+    let wet=max(.0,dot(tissueN,normalize(eye+sun)));
+    let sheen=pow(1.-abs(dot(eye,tissueN)),3.4)*(.12+.09*min(1.,direct));
+    gloss=vec3f(.294,.274,.19)*pow(wet,33.)*direct+vec3f(.53,.62,.67)*sheen;
   }
-  let sky=vec3f(.577,.637,.773)+vec3f(.123,.165,.135)*n.y;
+  let sky=vec3f(.565,.652,.797)+vec3f(.142,.175,.164)*n.y;
   let color=tone*(sky+vec3f(1.41,1.236,.93)*direct*max(.0,cosine))+gloss+vec3f(.014,.019,.041);
   return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
