@@ -1,3 +1,4 @@
+import { series, neighbor, thumbnail, demoId } from '../demos/navigation'
 import { readReach } from './planting'
 import { views, vantage } from './camera'
 const el = (id: string) => document.getElementById(id)!
@@ -43,12 +44,18 @@ export function controls(query: URLSearchParams, backend: string, height: number
     stage.classList.remove('idle')
     clearTimeout(timer)
     timer = window.setTimeout(() => {
-      if (el('options').hidden && el('shots').hidden && !stage.querySelector(':focus-visible'))
+      if (
+        el('options').hidden &&
+        el('catalogue').hidden &&
+        el('shots').hidden &&
+        !stage.querySelector(':focus-visible')
+      )
         stage.classList.add('idle')
     }, 2400)
   }
   function panel(id = '') {
-    for (const key of ['options', 'shots']) el(key).hidden = key !== id || !el(key).hidden
+    for (const key of ['options', 'catalogue', 'shots']) el(key).hidden = key !== id || !el(key).hidden
+    el('gallery').ariaExpanded = String(!el('catalogue').hidden)
     el('tools').ariaExpanded = String(!el('options').hidden)
     el('view').ariaExpanded = String(!el('shots').hidden)
     show()
@@ -89,10 +96,40 @@ export function controls(query: URLSearchParams, backend: string, height: number
   icon('tools', 'tools', '렌더링 설정')
   icon('reset', 'reset', '시점 초기화 · R')
   icon('full', 'full', '전체 화면 · F')
-  el('gallery').setAttribute('href', '../demos/?d=D08&api=' + backend + '&h=' + height)
+  const editor = query.get('sample') === 'wilderness'
+  const galleryLink = (id: number) => '../demos/?d=' + demoId(id) + '&api=' + backend + '&h=' + height
+  if (editor) icon('gallery', 'gallery', '에디터 예제')
+  el('gallery').onclick = () => {
+    if (editor) {
+      location.assign('./?project=open')
+      return
+    }
+    if (!el('catalogue').children.length) {
+      for (const group of series) {
+        const row = document.createElement('section')
+        row.ariaLabel = group.title
+        for (const id of group.ids) {
+          const tile = thumbnail(id)
+          tile.ariaLabel = demoId(id)
+          if (id === 21) {
+            tile.href = location.href
+            tile.ariaCurrent = 'page'
+            tile.onclick = (e) => {
+              e.preventDefault()
+              panel()
+            }
+          } else tile.href = galleryLink(id)
+          row.append(tile)
+        }
+        el('catalogue').append(row)
+      }
+    }
+    panel('catalogue')
+  }
   el('profiler').hidden = query.get('profile') !== '1'
   el('pause').onclick = () => {
     ui.paused = !ui.paused
+    ui.revision++
     update()
   }
   el('wind').onclick = () => {
@@ -140,6 +177,10 @@ export function controls(query: URLSearchParams, backend: string, height: number
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
     keys.add(e.code)
     if (e.repeat) return
+    if (!editor && ['BracketRight', 'BracketLeft', 'PageDown', 'PageUp'].includes(e.code))
+      location.assign(
+        galleryLink(neighbor(21, e.code === 'BracketRight' || e.code === 'PageDown' ? 1 : -1)),
+      )
     if (shortcuts[e.code]) el(shortcuts[e.code]).click()
     if (e.code === 'KeyV') select((ui.number % views.length) + 1)
     if (/^Digit[1-8]$/.test(e.code)) select(Number(e.code.slice(5)))

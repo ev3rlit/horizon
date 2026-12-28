@@ -70,6 +70,8 @@ async function start() {
     size: [canvas.width, canvas.height],
   })
   let previousRevision = 0
+  let held = '',
+    repeats = 0
   let frame = 0,
     previous = 0,
     stopped = false
@@ -82,13 +84,26 @@ async function start() {
     previous = now
     advance(delta)
     if (ui.fast) ui.pose = fly(ui.time)
+    // A stationary paused frame stops submitting after the colour history
+    // converges. Inspecting it, editing or moving resumes immediately.
+    if (ui.paused) {
+      const key = [ui.revision, ui.pose.x, ui.pose.z, ui.pose.yaw, ui.pose.pitch, ui.pose.height].join()
+      repeats = key === held ? repeats + 1 : 0
+      held = key
+      if (repeats >= 24) {
+        if (repeats === 24) status.settled = '1'
+        requestAnimationFrame(tick)
+        return
+      }
+    } else held = ''
+    status.settled = '0'
     const total = cells.update(ui.pose)
     status.instances = String(total)
     status.crowns = String(cells.forest())
     const camera = lens(ui.pose, land)
     state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]
     state.facing = [Math.cos(ui.pose.yaw), -Math.sin(ui.pose.yaw), ui.wind ? meadow.wind : 0, 0]
-    await view.update({ camera })
+    await view.update({ camera, jitter: !ui.paused })
     if (stopped) return
     const cut = ui.revision !== previousRevision || delta > 0.09
     view.render({ time: ui.time, delta, cut })

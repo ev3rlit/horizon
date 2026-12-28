@@ -1,3 +1,5 @@
+import { series, neighbor, thumbnail } from './navigation'
+export { series, neighbor }
 import { catalogue, code } from './gallery'
 import { actionIcon } from './action-icons'
 import { hasScans } from './scanned'
@@ -110,16 +112,6 @@ export function setupHud() {
   })
 }
 
-export const series = [
-  { title: '풍경과 빛', ids: [8, 6, 1, 21, 13, 19, 20] },
-  { title: '렌더링 비교', ids: [4, 7, 2, 5, 10, 16] },
-  { title: '엔진 기능 시험', ids: [3, 11, 12, 14, 15, 17, 18] },
-]
-export function neighbor(id: number, by: number) {
-  const { ids } = series.find((s) => s.ids.includes(id))!
-  return ids[(ids.indexOf(id) + by + ids.length) % ids.length]
-}
-
 export function showHud(
   item: (typeof catalogue)[number],
   link: (id: number) => string,
@@ -147,20 +139,10 @@ export function showHud(
   )
   const thumb = (id: number) => {
     const entry = catalogue.find((d) => d.id === id)!
-    const a = document.createElement('a')
+    const a = thumbnail(id)
     a.ariaLabel = code(id) + ' ' + entry.title
     a.href = link(id)
     if (id === item.id) a.ariaCurrent = 'page'
-    // Omit the old captions baked into the bottom of the original captures.
-    if ([13, 19, 20].includes(id)) a.className = 'crop'
-    const img = document.createElement('img')
-    img.src =
-      id === 21
-        ? new URL('../meadow/preview.jpg', import.meta.url).href
-        : new URL(`../../../docs/features/graphics/v1/demos/frames/${code(id)}.jpg`, import.meta.url)
-            .href
-    img.alt = ''
-    a.append(img)
     a.onclick = (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
       e.preventDefault()
