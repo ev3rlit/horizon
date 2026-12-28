@@ -90,6 +90,20 @@ export class Press {
       this.add(role, boxMesh('block', mm([w, h, l])), at, turn)
     else this.panel(role, at, rect(w, h), l, radius, bevel, turn)
   }
+  /** Reuse identical unrounded blanks within this batch. Emit in declaration
+   * order so a repeated size never changes a selectable face address. */
+  pads(role: Finish, placements: readonly { at: V; size: V; turn: V }[]) {
+    const blanks = new Map<string, Mesh>()
+    for (const { at, size, turn } of placements) {
+      const key = size.join(',')
+      let mesh = blanks.get(key)
+      if (!mesh) {
+        mesh = boxMesh('block', mm(size))
+        blanks.set(key, mesh)
+      }
+      this.add(role, mesh, at, turn)
+    }
+  }
   sheet(role: Finish, columns: number, rows: number, at: (u: number, v: number) => V, flip = false) {
     if (this.preview) {
       if (columns > 8) columns = Math.max(8, Math.round(columns * 0.4))

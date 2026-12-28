@@ -139,6 +139,6 @@ export function formTyre(g: Press, d: Dimensions) {
   const shape = describeTyre(d)
   g.spin('rubber', origin, shape.carcass, 96)
   for (const ring of shape.ribs) g.spin('tread', origin, ring, 80)
-  for (const p of shape.blocks) g.pad('tread', p.at, p.size, 0, 0, p.turn)
-  for (const p of shape.marks) g.pad('rubber', p.at, p.size, 0, 0, p.turn)
+  g.pads('tread', shape.blocks)
+  g.pads('rubber', shape.marks)
 }

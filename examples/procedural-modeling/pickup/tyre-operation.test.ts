@@ -7,7 +7,7 @@ import { assemble, type Pickup } from './assembly'
 import { Press } from './forming'
 import { controls as sliders, defaults, edit, layout, presets, read } from './parameters'
 import { wheels } from './running-gear'
-import { describeTyre, tyrePlan, tyreInputs } from './tyre-operation'
+import { describeTyre, formTyre, tyrePlan, tyreInputs } from './tyre-operation'
 
 // assemble() also emits the load bed. Everything else here belongs to the wheel.
 const wheelParts = (p: Pickup) => p.artifact.instances.filter((part) => part.id !== 'deck')
@@ -128,6 +128,25 @@ test('the casing and the four raised rings each revolve into a closed, oriented 
       assert.ok(report.valid && report.closed && report.manifold, JSON.stringify(report))
       assert.equal(report.selfIntersection, false)
     }
+  }
+})
+
+test('452 rectangular placements reuse six blanks before baking two tyre layers', () => {
+  class Trace extends Press {
+    readonly parts: Parameters<Press['add']>[1][] = []
+    override add(...args: Parameters<Press['add']>) {
+      this.parts.push(args[1])
+      super.add(...args)
+    }
+  }
+  for (const preview of [false, true]) {
+    const press = new Trace(preview)
+    formTyre(press, layout(defaults))
+    const blocks = press.parts.filter((m) => m.id === 'block')
+    assert.equal(blocks.length, 392 + 60)
+    assert.equal(new Set(blocks).size, 6)
+    assert.equal(new Set(press.parts).size, 11)
+    assert.deepEqual([...press.bake('wheel').keys()], ['rubber', 'tread'])
   }
 })
 
