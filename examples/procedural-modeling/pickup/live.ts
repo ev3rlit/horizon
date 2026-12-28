@@ -13,7 +13,7 @@ import { type Binding, type Pickup } from './assembly'
 import { type Key } from './parameters'
 import type { Shot } from './studio'
 import { Orbit, navigation } from './orbit'
-import { frameQueue } from './queue'
+import { continuesPreview, frameQueue } from './queue'
 import type { Request } from './edits'
 
 const environment = new URL('../rally/lighting/studio.rgba16f.gz', import.meta.url).href
@@ -114,7 +114,17 @@ export function live(canvas: HTMLCanvasElement, api: Api, edits: ProjectEdits, h
           return { value: candidate.artifact, confirmed, release() {} }
         },
       })
-      if (closed || !current()) return false
+      if (closed) return false
+      // studio.frame checks current() before submitting. A newer drag value
+      // can arrive during device.idle(), while this is still the confirmed
+      // document frame. Keep its picking table and UI in sync with the GPU.
+      if (
+        !current() &&
+        (!result.ok ||
+          edits.model.document !== doc ||
+          !continuesPreview(task, { input, camera, size, matte }))
+      )
+        return false
       token = read(result)
     } else if ((await render()) === undefined || closed || !current()) return false
     const done = performance.now()

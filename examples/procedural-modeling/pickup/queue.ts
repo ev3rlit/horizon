@@ -53,3 +53,22 @@ export function frameQueue<T>(
     },
   }
 }
+
+type View = {
+  input: { preview: boolean }
+  camera: object
+  size: readonly [number, number]
+  matte: boolean
+}
+
+// Only for a frame already submitted and confirmed by the active document.
+// A subsequent value waiting in this queue has not replaced that frame yet.
+export function continuesPreview(submitted: View, pending: View) {
+  return (
+    submitted.input.preview &&
+    pending.input.preview &&
+    submitted.camera === pending.camera &&
+    submitted.size === pending.size &&
+    submitted.matte === pending.matte
+  )
+}

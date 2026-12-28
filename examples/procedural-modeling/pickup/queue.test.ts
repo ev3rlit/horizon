@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { frameQueue } from './queue'
+import { continuesPreview, frameQueue } from './queue'
 import { Orbit } from './orbit'
 import { shots } from './studio'
 
@@ -79,4 +79,41 @@ test('pan, orbit and zoom respect the pivot and reset to the declared camera', (
   assert.deepEqual(orbit.camera(size), before)
   orbit.preset('head')
   assert.deepEqual(orbit.camera(size).position, shots.head.eye)
+})
+
+test('a queued drag preserves the confirmed frame until its successor submits', async () => {
+  const view = { input: { preview: true }, camera: {}, size: [1198, 854] as const, matte: true }
+  const next = { ...view, input: { preview: true } }
+  const raf: (() => void)[] = []
+  const seen: (typeof view)[] = []
+  const confirmation = Promise.withResolvers<void>()
+  let pending = view
+  const queue = frameQueue<typeof view>(
+    async (submitted, _, current) => {
+      if (!current()) return false
+      await confirmation.promise
+      if (current() || continuesPreview(submitted, pending)) seen.push(submitted)
+      return false
+    },
+    (error) => assert.fail(String(error)),
+    (run) => raf.push(run),
+  )
+  queue.set(pending)
+  raf.shift()!()
+  queue.set((pending = next))
+  assert.equal(seen.length, 0)
+  confirmation.resolve()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0], view)
+  raf.shift()!()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(seen[1], next)
+  await queue.stop()
+  const full = { ...view, input: { preview: false } }
+  assert.ok(!continuesPreview(view, full))
+  assert.ok(!continuesPreview(full, next))
+  assert.ok(!continuesPreview(view, { ...next, camera: {} }))
+  assert.ok(!continuesPreview(view, { ...next, size: [960, 540] }))
+  assert.ok(!continuesPreview(view, { ...next, matte: false }))
 })
