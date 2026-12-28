@@ -85,8 +85,44 @@
 
 ## 재현
 
-저장소 루트에서 다음 명령으로 6개 시험 파일의 CPU 비교와 WGSL·GLSL 프로그램 연결을 검사한다. 23건이 통과했다. GPU 캡처와 시간 계측은 이 시험에 포함되지 않는다.
+저장소 루트에서 다음 명령으로 7개 시험 파일의 CPU 비교와 WGSL·GLSL 프로그램 연결을 검사한다. 26건이 통과했다. GPU 캡처와 시간 계측은 이 시험에 포함되지 않는다.
 
 ```sh
 node --import tsx --test --test-concurrency=2 packages/rendering/tests/far-surface*.test.ts
+```
+
+## T9 · 카메라 밖 캐스터와 반사 포착
+
+[보조 소비자 어댑터](../../../../packages/rendering/src/far/surface/consumers.ts)는 같은 원본 디렉터리에서 태양을 향한 수광 영역과 반사 프로브의 여섯 면을 독립적으로 선택한다. `prepare`에는 전체 월드의 메시·재질 목록, 판을 고정한 표시 요청, 페이지 조회 함수와 선택한 노드를 인스턴스로 변환하는 순수 함수를 전달한다. 발행판의 `revision`에는 표시 순번을 사용한다. 같은 순번은 같은 입력에서만 다시 사용한다. 실제로 수락한 소비자만 `accept`해 이전 선택을 갱신한다.
+
+- 기존 `extend → within → override`로 그림자와 프로브의 패스에 별도 재질 집합을 연결한다. 원래 물체는 해당 집합에도 참여한다. 새 보조 인스턴스는 보조 집합 하나에만 속하므로 주 화면에서 다시 그려지지 않는다. 프로브 전용 인스턴스의 그림자는 끈다.
+- [T9 시험](../../../../packages/rendering/tests/far-surface-consumers.test.ts)에서 주 화면 뒤에 있는 노드를 그림자 쪽에서 선택했다. 같은 두 번째 노드도 그림자에서는 원본, 반사 포착에서는 허용 오차 안의 대표를 선택했다. 재질의 프로그램 목록과 제출한 두 간접 드로 범위가 분리됐는지 모두 검사한다.
+- [Valley의 추가 입력](../../../../examples/rendering/valley/consumers.ts)은 절차 월드의 중앙 셀에서 카메라 뒤쪽의 원본만 꺼내 일반 인스턴스로 투영한다. 아래 네 조합 모두 그림자 27개 노드와 프로브 2개 노드를 선택했다. 두 캐스케이드와 여섯 반사 면이 기존 물체와 보조 물체를 서로 다른 간접 범위로 제출했다. 해제 뒤 기록 장치의 잔여 자원은 0개였다.
+- 한 번에 소비자 종류당 하나의 보수적인 관측 범위를 사용한다. 삼각형 원본·페이지·대표·지형을 기존 장면의 메시로 변환할 수 있어야 한다. 복셀과 임포스터만 있고 대체 가능한 메시가 없으면 해당 소비자를 위해 먼저 메시를 준비해야 한다. 각 보조 패스에서 복셀 광선을 직접 추적하지 않는다. 실제 GPU에서의 그림자 선명도·반사 기여와 여러 프로브를 별도 세부 단계로 유지하는 비용은 미검증이다.
+
+```sh
+TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx --input-type=module - <<'JS'
+import assert from 'node:assert/strict'
+import {createRecordingDevice} from './packages/rendering/src/backend.ts'
+import {openValleyConsumers} from './examples/rendering/valley/consumers.ts'
+for (const compute of [true,false]) for(const size of [[1920,1080],[3840,2160]]){
+  const device=createRecordingDevice({compute})
+  try {
+    const scene=await openValleyConsumers(device,size)
+    try {
+      const counts=scene.choices.map(c=>c.draws.length)
+      const passes=device.commands.filter(c=>c.kind==='raster' && c.batches.length===2 &&
+        /^(shadow\.cascade[01]\.still\.solid|probes\.face[0-5])$/.test(c.label))
+      assert.deepEqual(counts,[27,2])
+      assert.equal(passes.length,8)
+      for(const pass of passes){
+        const [a,b]=pass.batches.map(b=>b.draw)
+        assert.ok(a.kind==='indirect'&&b.kind==='indirect'&&a.first!==b.first&&a.count&&b.count)
+      }
+      console.log(device.language,size,counts,passes.length)
+    } finally {scene.dispose()}
+    assert.equal(device.live.length,0)
+  } finally {device.dispose()}
+}
+JS
 ```
