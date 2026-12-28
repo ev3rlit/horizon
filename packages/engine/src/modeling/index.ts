@@ -102,3 +102,23 @@ export function evaluateModel(
 ) {
   return 'ribbons' in input ? evaluateSurface(input) : evaluatePlan(input, assets, options)
 }
+
+export { compileModelProject, type ProjectPlan, type ProjectEvaluation } from './project-plan.js'
+export {
+  openModelProject,
+  type ProjectDocument,
+  type ProjectOpen,
+  type ProjectIntent,
+  type ProjectChange,
+  type ProjectJob,
+  type ProjectChangeSet,
+  type ProjectState,
+  type ProjectFrame,
+  type ProjectPresentation,
+  type ProjectArgument,
+  type ProjectLocation,
+  type ProjectSelection,
+  type ProjectReselection,
+} from './project-document.js'
+export type { ProjectSource, ProjectControl, ProjectLimits } from './project-source.js'
+export { projectElement } from './project-output.js'
