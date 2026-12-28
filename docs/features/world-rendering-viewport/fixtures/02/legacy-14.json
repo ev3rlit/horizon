@@ -1,0 +1,577 @@
+{
+  "kind": "everlight.editor",
+  "version": 2,
+  "workspace": {
+    "version": 1,
+    "id": "boreal-comparison",
+    "documents": {
+      "world": "worlds/01-boreal.json"
+    },
+    "objects": [
+      {
+        "id": "view",
+        "kind": "viewport",
+        "document": "world",
+        "selectionScope": "scene"
+      },
+      {
+        "id": "pinned",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "east-guard"
+        }
+      },
+      {
+        "id": "following",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "selection",
+          "scope": "scene"
+        }
+      },
+      {
+        "id": "rl-source-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-control-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-decisions-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-hand-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-replay-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-mask-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-observation-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-seats-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-fork-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-rewards-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-trainer-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-compare-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-evaluation-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      },
+      {
+        "id": "rl-checks-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "unselected"
+        }
+      }
+    ],
+    "layout": {
+      "kind": "tabs",
+      "active": 1,
+      "children": [
+        {
+          "kind": "canvas",
+          "children": [
+            {
+              "position": [
+                0,
+                0
+              ],
+              "size": [
+                960,
+                640
+              ],
+              "content": {
+                "ref": "view"
+              }
+            },
+            {
+              "position": [
+                984,
+                0
+              ],
+              "size": [
+                360,
+                640
+              ],
+              "content": {
+                "kind": "split",
+                "axis": "vertical",
+                "ratio": 0.5,
+                "children": [
+                  {
+                    "ref": "pinned"
+                  },
+                  {
+                    "ref": "following"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "canvas",
+          "children": [
+            {
+              "position": [
+                0,
+                0
+              ],
+              "size": [
+                830,
+                148
+              ],
+              "content": {
+                "ref": "rl-source-1"
+              }
+            },
+            {
+              "position": [
+                846,
+                0
+              ],
+              "size": [
+                538,
+                148
+              ],
+              "content": {
+                "ref": "rl-control-1"
+              }
+            },
+            {
+              "position": [
+                0,
+                162
+              ],
+              "size": [
+                270,
+                768
+              ],
+              "content": {
+                "ref": "rl-decisions-1"
+              }
+            },
+            {
+              "position": [
+                286,
+                162
+              ],
+              "size": [
+                536,
+                446
+              ],
+              "content": {
+                "ref": "rl-hand-1"
+              }
+            },
+            {
+              "position": [
+                838,
+                162
+              ],
+              "size": [
+                546,
+                446
+              ],
+              "content": {
+                "ref": "rl-replay-1"
+              }
+            },
+            {
+              "position": [
+                286,
+                622
+              ],
+              "size": [
+                536,
+                308
+              ],
+              "content": {
+                "kind": "tabs",
+                "active": 0,
+                "children": [
+                  {
+                    "ref": "rl-mask-1"
+                  },
+                  {
+                    "ref": "rl-observation-1"
+                  },
+                  {
+                    "ref": "rl-seats-1"
+                  },
+                  {
+                    "ref": "rl-fork-1"
+                  }
+                ]
+              }
+            },
+            {
+              "position": [
+                838,
+                622
+              ],
+              "size": [
+                546,
+                308
+              ],
+              "content": {
+                "kind": "tabs",
+                "active": 0,
+                "children": [
+                  {
+                    "ref": "rl-rewards-1"
+                  },
+                  {
+                    "ref": "rl-trainer-1"
+                  },
+                  {
+                    "ref": "rl-compare-1"
+                  },
+                  {
+                    "ref": "rl-evaluation-1"
+                  },
+                  {
+                    "ref": "rl-checks-1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "notes": {
+    "tabs": [
+      {
+        "id": "canvas-1",
+        "title": "캔버스 1"
+      },
+      {
+        "id": "canvas-2",
+        "title": "캔버스 2"
+      }
+    ],
+    "tools": [
+      {
+        "id": "rl-source-1",
+        "kind": "rl-source",
+        "version": 1
+      },
+      {
+        "id": "rl-control-1",
+        "kind": "rl-control",
+        "version": 1
+      },
+      {
+        "id": "rl-decisions-1",
+        "kind": "rl-decisions",
+        "version": 1
+      },
+      {
+        "id": "rl-hand-1",
+        "kind": "rl-hand",
+        "version": 1
+      },
+      {
+        "id": "rl-replay-1",
+        "kind": "rl-replay",
+        "version": 1
+      },
+      {
+        "id": "rl-mask-1",
+        "kind": "rl-mask",
+        "version": 1
+      },
+      {
+        "id": "rl-observation-1",
+        "kind": "rl-observation",
+        "version": 1
+      },
+      {
+        "id": "rl-seats-1",
+        "kind": "rl-seats",
+        "version": 1
+      },
+      {
+        "id": "rl-fork-1",
+        "kind": "rl-fork",
+        "version": 1
+      },
+      {
+        "id": "rl-rewards-1",
+        "kind": "rl-rewards",
+        "version": 1
+      },
+      {
+        "id": "rl-trainer-1",
+        "kind": "rl-trainer",
+        "version": 1
+      },
+      {
+        "id": "rl-compare-1",
+        "kind": "rl-compare",
+        "version": 1
+      },
+      {
+        "id": "rl-evaluation-1",
+        "kind": "rl-evaluation",
+        "version": 1
+      },
+      {
+        "id": "rl-checks-1",
+        "kind": "rl-checks",
+        "version": 1
+      }
+    ],
+    "bookmarks": [],
+    "links": [],
+    "bindings": [
+      {
+        "from": {
+          "tool": "rl-source-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-control-1",
+          "port": "run"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-source-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-decisions-1",
+          "port": "run"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-source-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-rewards-1",
+          "port": "run"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-source-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-trainer-1",
+          "port": "run"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-source-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-compare-1",
+          "port": "run"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-source-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-evaluation-1",
+          "port": "run"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-source-1",
+          "port": "run"
+        },
+        "to": {
+          "tool": "rl-checks-1",
+          "port": "run"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-decisions-1",
+          "port": "decision"
+        },
+        "to": {
+          "tool": "rl-hand-1",
+          "port": "decision"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-decisions-1",
+          "port": "decision"
+        },
+        "to": {
+          "tool": "rl-replay-1",
+          "port": "decision"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-decisions-1",
+          "port": "decision"
+        },
+        "to": {
+          "tool": "rl-mask-1",
+          "port": "decision"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-decisions-1",
+          "port": "decision"
+        },
+        "to": {
+          "tool": "rl-observation-1",
+          "port": "decision"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-decisions-1",
+          "port": "decision"
+        },
+        "to": {
+          "tool": "rl-seats-1",
+          "port": "decision"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-decisions-1",
+          "port": "decision"
+        },
+        "to": {
+          "tool": "rl-fork-1",
+          "port": "decision"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-decisions-1",
+          "port": "decision"
+        },
+        "to": {
+          "tool": "rl-rewards-1",
+          "port": "decision"
+        }
+      },
+      {
+        "from": {
+          "tool": "rl-decisions-1",
+          "port": "decision"
+        },
+        "to": {
+          "tool": "rl-trainer-1",
+          "port": "decision"
+        }
+      }
+    ]
+  }
+}
