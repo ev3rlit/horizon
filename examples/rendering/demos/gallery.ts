@@ -20,5 +20,10 @@ export const wilderness = {
   title: 'VAST WILDERNESS',
   actions: ['초원', '풀잎', '숲길', '구릉', '상공', '고속 횡단', '야생초', '숲 가장자리'],
 }
-export const catalogue = [...demos, passage, wilderness].sort((a, b) => a.id - b.id)
+export const basalt = {
+  id: 22,
+  title: 'BASALT REACH',
+  actions: ['능선길', '억새 이삭', '해안 전경', '고개 너머'],
+}
+export const catalogue = [...demos, passage, wilderness, basalt].sort((a, b) => a.id - b.id)
 export const code = (n: number) => 'D' + String(n).padStart(2, '0')

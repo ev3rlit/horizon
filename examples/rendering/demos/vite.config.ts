@@ -50,6 +50,7 @@ export default defineConfig({
         url('../../passage/index.html'),
         url('../valley/index.html'),
         url('../meadow/index.html'),
+        url('../basalt/index.html'),
       ],
     },
   },

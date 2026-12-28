@@ -6,7 +6,7 @@ import { join } from 'node:path'
 const [api = 'webgpu', ids = '', height = '360'] = process.argv.slice(2)
 const wanted = ids
   ? ids.split(',').map(Number)
-  : Array.from({ length: 21 }, (_, i) => i + 1).filter((id) => id !== 9)
+  : Array.from({ length: 22 }, (_, i) => i + 1).filter((id) => id !== 9)
 const out = process.env.DEMO_OUT || 'artifacts/demo-qa/' + api
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({
@@ -36,24 +36,25 @@ try {
           '&h=' +
           height,
       )
-      const stage = page.locator(id === 21 ? '#field' : '#screen')
+      const stage = page.locator(id === 21 || id === 22 ? '#field' : '#screen')
       async function snapshot(suffix = '') {
         await stage.scrollIntoViewIfNeeded()
         const clip = await stage.boundingBox()
         if (!clip) throw Error('No stage')
         await page.screenshot({ clip, path: join(out, code + suffix + '.jpg'), quality: 91 })
       }
-      if (id === 21) {
-        await page.waitForFunction(
-          () => document.body.dataset.demo === 'D21' && Number(document.body.dataset.frames) > 10,
-        )
+      if (id === 21 || id === 22) {
+        await page.waitForFunction((name) => {
+          const state = document.body.dataset
+          return state.demo === name && Number(state.frames ?? state.frame) > 10
+        }, code)
         report.start = await stage.getAttribute('height')
         if (Number(report.start) !== (Number(height) === 2160 ? 2160 : 1080))
           throw Error('Native height mismatch')
         await snapshot()
         await page.keyboard.press('3')
         await page.waitForFunction(() => document.body.dataset.view === '3')
-        await snapshot('-forest')
+        await snapshot(id === 22 ? '-coast' : '-forest')
       } else if (id === 13) {
         const sub = page.frameLocator('iframe')
         await sub.locator('canvas[data-mode="walk"][data-api="' + api + '"]').waitFor()

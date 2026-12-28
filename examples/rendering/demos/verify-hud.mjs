@@ -83,7 +83,7 @@ async function select(page, id) {
   await click(page, '#list')
   await page.locator('#catalogue').waitFor()
   const thumbs = page.locator('#catalogue a img')
-  assert.equal(await thumbs.count(), 20)
+  assert.equal(await thumbs.count(), 21)
   await thumbs.evaluateAll((items) => Promise.all(items.map((img) => img.decode())))
   if (id === 'D04') await screen(page, 'catalogue')
   await click(page, '#catalogue a[aria-label^="' + id + ' "]')

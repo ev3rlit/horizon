@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createRecordingDevice } from '@everlight/rendering/device'
 import { catalogue, code, demos, passage } from './gallery'
 import { player } from './player'
+import { series, neighbor, standalone } from './navigation'
 import { publication } from './scene'
 import { sky, wheel, samples } from './light'
 import { coast } from './coast'
@@ -24,7 +25,7 @@ function sequence(demo: Demo) {
 test('The active gallery entries are unique, including the original Passage entry', () => {
   assert.deepEqual(
     catalogue.map((d) => d.id),
-    Array.from({ length: 21 }, (_, i) => i + 1).filter((id) => id !== 9),
+    Array.from({ length: 22 }, (_, i) => i + 1).filter((id) => id !== 9),
   )
   assert.equal(
     catalogue.find((demo) => demo.id === 13),
@@ -34,6 +35,21 @@ test('The active gallery entries are unique, including the original Passage entr
     assert.equal(new Set(d.actions).size, d.actions.length)
     assert.ok(d.actions.length > 0 && d.actions.length <= 9)
   }
+})
+
+test('HUD order and standalone links preserve the camera, size, profiling and rendering API', () => {
+  assert.deepEqual(
+    series.flatMap((s) => s.ids).sort((a, b) => a - b),
+    catalogue.map((d) => d.id),
+  )
+  assert.equal(neighbor(21, 1), 22)
+  assert.equal(neighbor(22, -1), 21)
+  assert.equal(neighbor(22, 1), 13)
+  const params = new URLSearchParams('d=D22&api=webgl2&h=2160&profile=1&view=4')
+  assert.equal(standalone(22, params), '../basalt/?api=webgl2&h=2160&profile=1&view=4')
+  assert.equal(params.get('d'), 'D22')
+  assert.equal(standalone(21, params), standalone(9, params))
+  assert.equal(standalone(13, params), undefined)
 })
 
 for (const demo of demos) {

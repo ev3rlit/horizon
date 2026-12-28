@@ -100,7 +100,7 @@ try {
     await page.locator('#shots button').nth(2).click()
     await page.waitForFunction(() => document.body.dataset.view === '3')
     await page.locator('#gallery').click()
-    assert.equal(await page.locator('#catalogue a').count(), 20)
+    assert.equal(await page.locator('#catalogue a').count(), 21)
     assert.equal(await page.locator('#catalogue [aria-label=D09]').count(), 0)
     await page.waitForFunction(() =>
       [...document.querySelectorAll('#catalogue img')].every((img) => img.complete && img.naturalWidth),

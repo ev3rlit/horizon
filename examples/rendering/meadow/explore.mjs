@@ -60,7 +60,7 @@ try {
   await check()
   await page.mouse.move(90, 99)
   await page.locator('#list').click()
-  assert.equal(await page.locator('#catalogue a').count(), 20)
+  assert.equal(await page.locator('#catalogue a').count(), 21)
   assert.equal(await page.locator('#catalogue a[aria-label^="D09"]').count(), 0)
   await page.locator('#catalogue a[aria-label^="D21"]').click()
   await ready()

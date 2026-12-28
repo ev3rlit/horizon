@@ -91,7 +91,7 @@
     "build:world-runtime:tools": "npm run build:world-runtime && npm --prefix packages/cli run build && npm --prefix packages/editor run build",
     "demo:graphics": "vite --config examples/rendering/demos/vite.config.ts",
     "build:graphics": "vite build --config examples/rendering/demos/vite.config.ts",
-    "test:graphics": "TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx --test --test-concurrency=2 examples/rendering/demos/*.test.ts examples/rendering/demos/*/*.test.ts examples/rendering/meadow/*.test.ts",
+    "test:graphics": "TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx --test --test-concurrency=2 examples/rendering/demos/*.test.ts examples/rendering/demos/*/*.test.ts examples/rendering/meadow/*.test.ts examples/rendering/basalt/*.test.ts",
     "bench:wilderness": "node examples/rendering/meadow/benchmark.mjs",
     "demo:rendering": "vite examples/rendering/viewer",
     "demo:world-runtime": "npm run build:world-runtime:tools && npm run play:world-runtime",

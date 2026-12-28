@@ -235,7 +235,7 @@ a[aria-current] img {
   gap: 10px;
 }
 #catalogue a {
-  width: calc((100% - 60px) / 7);
+  width: calc((100% - 70px) / 8);
   height: auto;
   aspect-ratio: 1.55;
 }
@@ -315,7 +315,7 @@ a[aria-current] img {
 }
 @media (max-height: 480px) and (min-width: 585px) {
   #catalogue a {
-    width: calc((100% - 60px) / 7);
+    width: calc((100% - 70px) / 8);
   }
   #controls {
     max-width: calc(100vw - 280px);

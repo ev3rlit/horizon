@@ -1,5 +1,11 @@
 # 실시간 데모에 사용한 외부 자료
 
+## D22 · BASALT REACH
+
+[섭지코지 해안 사진](https://access.visitkorea.or.kr/ms/detail.do?cotId=c2125cd6-ed53-430f-b6be-4f04a8b4a032)에서 절벽에서 떨어져 나온 바위와 끊어지는 포말을, [가을 억새 사진](https://v.daum.net/v/F4KNuE7v15?f=p)에서 역광을 받은 이삭과 그늘진 줄기의 색 차이를 관찰했다. 두 사진은 비교에만 썼다.
+
+절벽과 돌에는 [Rock Face와 Rock Ground 02의 색상·법선 맵](sources.json)을, 초지와 잎에는 [D21에서 사용한 지표와 잎 표면](../meadow/NOTICE.txt)을 썼다. [이삭과 원경 군락](../basalt/materials.ts)은 시드로 생성한다. [미리보기](../basalt/preview.jpg)는 1번 카메라에서 렌더링한 화면이다.
+
 ## D21 · VAST WILDERNESS
 
 [사용한 표면 사진과 출처](../meadow/NOTICE.txt)에 수피, 지표, 낙엽과 항공 시점용 원본의 주소와 해시를 기록했다. [수목의 모양과 가지 배치](../meadow/bake-woodland.mjs)는 시드로 재생성한다. 사용자가 제시한 기준 사진은 구도와 색을 대조할 때만 보았다.

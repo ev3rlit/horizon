@@ -76,6 +76,9 @@ function ChooseWorld({
           <a className="button" href="./?sample=wilderness">
             <Trees /> VAST WILDERNESS
           </a>
+          <a className="button" href="./?sample=basalt">
+            <Globe /> BASALT REACH
+          </a>
           <a className="button" href="./?sample=pickup">
             <Truck />
             TALUS 픽업트럭
@@ -142,6 +145,11 @@ async function launch(file?: File) {
     if (sample === 'wilderness') {
       const { openMeadow } = await import('../../../examples/rendering/meadow/editor')
       if (!closed) dispose = await openMeadow(document.getElementById('root')!)
+      return
+    }
+    if (sample === 'basalt') {
+      const { openBasalt } = await import('../../../examples/rendering/basalt/editor')
+      if (!closed) dispose = await openBasalt(document.getElementById('root')!)
       return
     }
     if (sample === 'pickup') {

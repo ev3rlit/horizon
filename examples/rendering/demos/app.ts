@@ -1,4 +1,5 @@
 import { farComparison } from './far'
+import { standalone } from './navigation'
 import { catalogue, code, demos, passage } from './gallery'
 import {
   api,
@@ -44,9 +45,9 @@ function openScene(url?: string, replace = false) {
   const { signal } = current
   const query = new URLSearchParams(location.search)
   const id = Number(query.get('d')?.replace(/^D/i, '') || 8)
-  if (id === 9 || id === 21) {
-    query.delete('d')
-    location.replace('../meadow/?' + query.toString())
+  const destination = standalone(id, query)
+  if (destination) {
+    location.replace(destination)
     return
   }
   const item = catalogue.find((d) => d.id === id) ?? catalogue.find((d) => d.id === 8)!

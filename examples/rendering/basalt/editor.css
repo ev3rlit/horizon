@@ -1,0 +1,74 @@
+#basalt-inspector {
+  --reed-gold: #ffdfa2;
+  position: absolute;
+  z-index: 30;
+  right: max(18px, env(safe-area-inset-right));
+  top: calc(82px + env(safe-area-inset-top));
+  width: min(288px, 100vw - 36px);
+  max-height: calc(100dvh - 176px);
+  overflow: auto;
+  color: #fffcf5;
+  background: #141819d9;
+  border: 1px solid #ffffff30;
+  backdrop-filter: blur(12px);
+  border-radius: 17px;
+  padding: 0 16px;
+  font:
+    500 13px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  user-select: none;
+}
+#basalt-inspector > summary {
+  padding: 13px 0;
+  cursor: pointer;
+}
+#basalt-inspector output {
+  float: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--reed-gold);
+}
+#basalt-inspector > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+}
+#basalt-inspector input {
+  min-width: 50px;
+  flex: 1;
+  accent-color: var(--reed-gold);
+}
+#basalt-inspector button {
+  font: inherit;
+  line-height: 28px;
+  height: 30px;
+  border-radius: 10px;
+  color: var(--reed-gold);
+  width: 52px;
+  background: #ffffff14;
+  border: 1px solid #ffffff24;
+  cursor: pointer;
+}
+#basalt-inspector button:disabled {
+  cursor: default;
+  color: #ffffff80;
+}
+#basalt-inspector details {
+  border-top: 1px solid #ffffff28;
+  padding: 10px 0;
+  color: #dcded9;
+  font:
+    12px/1.55 ui-monospace,
+    monospace;
+}
+#basalt-inspector details summary {
+  cursor: pointer;
+}
+#basalt-inspector pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  color: var(--reed-gold);
+  margin: 10px 0 0;
+}

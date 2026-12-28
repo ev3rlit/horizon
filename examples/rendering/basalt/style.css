@@ -1,0 +1,196 @@
+#basalt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #161718;
+  color: white;
+  --glass: #111819bf;
+  --line: #fffcf335;
+  --reed: #ffe4ac;
+  font:
+    500 13px/1.5 system-ui,
+    sans-serif;
+}
+#basalt #field {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+#basalt [role='alert'] {
+  position: absolute;
+  inset: 5%;
+  color: #fdb;
+  white-space: pre-wrap;
+}
+#basalt .spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff4;
+  border-top-color: white;
+  animation: basalt-turn 0.8s infinite linear;
+}
+@keyframes basalt-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+#basalt .basalt-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+  user-select: none;
+  z-index: 10;
+}
+#basalt .basalt-hud.idle:not(:focus-within) {
+  opacity: 0;
+}
+#basalt .basalt-hud :is(.group, .menu),
+#basalt .basalt-meter {
+  position: absolute;
+  pointer-events: auto;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 3px 20px #0002;
+  color: #fffcf3;
+}
+#basalt .basalt-hud :is(.top, .bottom) {
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 40px;
+}
+#basalt .basalt-hud .top {
+  top: max(20px, env(safe-area-inset-top));
+  right: 20px;
+}
+#basalt .basalt-hud .bottom {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+#basalt .basalt-hud button {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 38px;
+  appearance: none;
+  border: 0;
+  border-radius: 40px;
+  font: inherit;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+#basalt .basalt-hud button[aria-pressed='true'] {
+  color: var(--reed);
+  background: #ffe3ad1c;
+}
+#basalt .basalt-hud button:hover {
+  background: #fff3;
+}
+#basalt .basalt-hud button:focus-visible {
+  outline: 2px solid var(--reed);
+  outline-offset: 1px;
+}
+#basalt .basalt-hud svg {
+  width: 20px;
+  height: 20px;
+}
+#basalt .basalt-hud .menu:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  top: 80px;
+  right: 20px;
+  max-height: calc(100% - 180px);
+  overflow: auto;
+}
+#basalt .basalt-hud .shortcuts {
+  grid-template-columns: auto auto;
+  column-gap: 22px !important;
+}
+#basalt .basalt-hud kbd {
+  font: inherit;
+  text-align: right;
+  color: var(--reed);
+}
+#basalt .basalt-hud .settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+}
+#basalt .basalt-hud .settings select {
+  font: inherit;
+  color: inherit;
+  background: #292f30;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px;
+}
+#basalt .basalt-hud .shots:not([hidden]) {
+  grid-template-columns: repeat(2, 1fr);
+  top: auto;
+  bottom: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  right: auto;
+  width: 242px;
+  padding: 9px;
+  gap: 4px;
+}
+#basalt .basalt-hud .catalogue:not([hidden]) {
+  width: min(730px, calc(100% - 70px));
+}
+#basalt .basalt-hud .catalogue nav {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+#basalt .basalt-hud .catalogue a {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+  border-radius: 7px;
+}
+#basalt .basalt-hud .catalogue a:is(:hover, [aria-current='page']) {
+  outline: 2px solid var(--reed);
+}
+#basalt .basalt-hud .catalogue img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+#basalt .basalt-hud .catalogue .crop img {
+  transform: scale(1.2);
+  transform-origin: top;
+}
+#basalt .basalt-meter {
+  white-space: pre;
+  top: 20px;
+  left: 20px;
+  pointer-events: none;
+  padding: 14px 17px;
+  font:
+    500 12px/1.7 ui-monospace,
+    monospace;
+}
+@media (max-width: 670px) {
+  #basalt .basalt-meter {
+    top: 80px;
+  }
+  #basalt .basalt-hud .catalogue nav {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
