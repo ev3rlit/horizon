@@ -27,12 +27,17 @@ test('global watershed, connected sections, detail crop, altered earthwork and o
   assert.deepEqual(field.origin, [-15.125, 905])
   assert.equal(field.columns, 241)
   for (let t = -3; t <= 3; t += 0.5) {
-    const x = field.origin[0] + 15 + t,
+    const x: number = field.origin[0] + 15 + t,
       z = 920
     assert.ok(
       Math.abs(sampleRaster(a.raster, x, z) + sampleRaster(field, x, z) - a.visible(x, z)) < 1e-4,
     )
   }
+  const first = a.detail(0.51, 919.57, 2)
+  assert.equal(first, a.detail(0.52, 919.58, 3))
+  a.detail(63, 852, 4)
+  const cold = a.detail(0.51, 919.57, 5)
+  assert.deepEqual(first.data, cold.data)
   for (const road of [a.main, a.side]) {
     for (let s = 0; s < road.length; s += 0.27)
       for (const t of [0, -3, 3, 3.49, -3.49]) {
