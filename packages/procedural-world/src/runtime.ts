@@ -90,6 +90,7 @@ export type DriveSession = {
   state(): DriveState
   commit(): WorldCommit<DriveState>
   submit(input: DriveInput & { scope?: Scope; publication?: number }): Result<void>
+  /** Take over the next driving step. Valid live input cancels the remaining prerecorded commands. */
   control(input: DriveControl): Result<void>
   tick(count?: number): Result<DriveState>
   advance(request: ExecutionRequest): Result<{ state: DriveState; through: number; remaining: boolean }>
@@ -207,6 +208,7 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
       let lastSeq = 0,
         seq = saved?.seq ?? 0,
         closed = false,
+        advancing = false,
         changing: DriveState | undefined
       const check = () => {
         if (closed) reject('stale', 'session')
@@ -235,7 +237,7 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
         ),
       )
       const state = () => world.read().state
-      function store(input: DriveInput) {
+      function store(input: DriveInput, live = false) {
         const prior = commands.get(input.seq)
         if (prior) {
           if (
@@ -250,7 +252,16 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
         }
         if (input.seq <= lastSeq) reject('stale', 'seq')
         const p = commands.get(lastSeq)
-        if (p && input.step < p.step) reject('stale', 'step')
+        if (p && input.step < p.step) {
+          if (!live) reject('stale', 'step')
+          // A valid live control starts a new branch. Preserve the sequence watermark so that
+          // a delayed command from the discarded tape cannot be mistaken for a new event.
+          for (const [seq, command] of commands) {
+            if (command.step <= input.step) continue
+            commands.delete(seq)
+            byStep.delete(command.step)
+          }
+        }
         commands.set(input.seq, input)
         byStep.set(input.step, input)
         lastSeq = input.seq
@@ -268,10 +279,11 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
         throw error
       }
       const recording = () => Array.from(commands.values(), (e) => ({ ...e }))
-      function submit(input: DriveInput & { scope?: Scope; publication?: number }) {
+      function submit(input: DriveInput & { scope?: Scope; publication?: number }, live = false) {
         return attempt(
           () => {
             check()
+            if (pending || changing || advancing) reject('conflict', 'pending')
             const { scope: owner, publication: expected, ...candidate } = input
             if (
               (owner && (owner.id !== scope.id || owner.generation !== scope.generation)) ||
@@ -284,7 +296,7 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
               if (e.gear !== state().command.gear && state().vMps !== 0 && e.step === state().step + 1)
                 reject('contact', 'gear')
             }
-            store(e)
+            store(e, live)
           },
           'validation',
           'pw.schema',
@@ -293,6 +305,7 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
       let pending: { through: number; seq: number; inputs: Stamp[] } | undefined
       function run(through: number, n: number, budget: number) {
         check()
+        if (advancing) reject('conflict', 'pending')
         if (
           !Number.isSafeInteger(through) ||
           through < world.read().at ||
@@ -329,24 +342,31 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
           } else for (const e of byStep.values()) if (e.step >= first && e.step <= last) add(e)
         }
         const req = pending ?? { through, seq: n, inputs }
-        const report = checked(world.advance({ ...req, clock: 'sim', maxTurns: budget }))
-        seq = n
-        pending = report.waiting.some((w) => w.reason === 'budget') ? req : undefined
-        for (const notice of report.notices)
-          if (notice.receipt.status === 'failed') checked({ ok: false, error: notice.receipt.error })
-        return state()
+        advancing = true
+        try {
+          const report = checked(world.advance({ ...req, clock: 'sim', maxTurns: budget }))
+          seq = n
+          pending = report.waiting.some((w) => w.reason === 'budget') ? req : undefined
+          for (const notice of report.notices)
+            if (notice.receipt.status === 'failed') checked({ ok: false, error: notice.receipt.error })
+          return state()
+        } finally {
+          advancing = false
+        }
       }
       const api: DriveSession = {
         state,
         commit: world.read,
-        submit,
+        submit: (input) => submit(input),
         recording,
         subscribe: world.subscribe,
         cells: pages.read,
         control: (c) =>
           attempt(
             () =>
-              checked(submit({ ...controlSchema.parse(c), step: state().step + 1, seq: lastSeq + 1 })),
+              checked(
+                submit({ ...controlSchema.parse(c), step: state().step + 1, seq: lastSeq + 1 }, true),
+              ),
             'validation',
             'pw.schema',
           ),
@@ -369,6 +389,8 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
             const p = state()
             if (
               p.vMps !== 0 ||
+              advancing ||
+              (commands.get(lastSeq)?.step ?? 0) > p.step ||
               pending ||
               changing ||
               !o.cutId ||
@@ -395,12 +417,18 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
               lastInputSeq: p.lastInputSeq,
               wheelPhase: p.wheelPhase,
             }
+            // Commit listeners can query the newly published support immediately.
+            const previous = terrain,
+              previousChassis = d
+            terrain = next
+            d = nextChassis
             try {
-              const updated = run(deadline(world.read().tick + 1), seq + 1, 1)
-              terrain = next
-              d = nextChassis
-              return updated
+              return run(deadline(world.read().tick + 1), seq + 1, 1)
             } finally {
+              if (state().publication === p.publication) {
+                terrain = previous
+                d = previousChassis
+              }
               changing = undefined
             }
           }),
@@ -432,7 +460,7 @@ export function openDrive(initial: DriveWorld, options: DriveOptions = {}): Resu
         snapshot: () =>
           attempt(() => {
             check()
-            if (pending || changing) reject('conflict', 'pending')
+            if (pending || changing || advancing) reject('conflict', 'pending')
             const clock = checked(world.snapshot())
             pages.select(...state().rearXZ)
             return {

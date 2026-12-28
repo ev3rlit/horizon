@@ -207,3 +207,79 @@ test('one-sided ramp compresses the front right first, settles on the flat, and 
   assert.equal(Math.abs(stopped.vMps), 0)
   w.dispose()
 })
+
+test('manual braking replaces the queued tape with a reproducible control history', () => {
+  const w = value(openDrive(flat))
+  for (const input of tape.commands) value(w.submit(input))
+  ticks(w, 100)
+  assert.ok(!w.control({ ...neutral, gear: 'reverse' }).ok)
+  assert.deepEqual(w.recording(), tape.commands)
+  value(w.control({ ...neutral, brake: 1 }))
+  assert.deepEqual(
+    w.recording().map((e) => [e.seq, e.step]),
+    [
+      [1, 1],
+      [10, 101],
+    ],
+  )
+  assert.ok(!w.submit(tape.commands[1]).ok)
+  const saved = JSON.parse(JSON.stringify(value(w.snapshot())))
+  const clone = value(openDrive(flat, { saved }))
+  const replay = value(openDrive(flat))
+  for (const input of w.recording()) value(replay.submit(input))
+  const stopped = ticks(w, 400)
+  assert.equal(stopped.vMps, 0)
+  assert.deepEqual(ticks(clone, 400), stopped)
+  assert.deepEqual(ticks(replay, 500), stopped)
+  w.dispose()
+  clone.dispose()
+  replay.dispose()
+})
+
+test('partially consumed requests keep exclusive ownership of their input window', () => {
+  const w = value(openDrive(flat))
+  for (const input of tape.commands) value(w.submit(input))
+  const request = {
+    clock: 'sim',
+    scope: w.commit().scope,
+    seq: 1,
+    through: 166667,
+    inputs: [],
+    cuts: {},
+  }
+  assert.equal(value(w.advance(request)).remaining, true)
+  assert.ok(!w.control({ ...neutral, brake: 1 }).ok)
+  assert.ok(!w.submit({ ...neutral, step: 1500, seq: 10 }).ok)
+  assert.deepEqual(w.recording(), tape.commands)
+  assert.equal(value(w.advance(request)).remaining, true)
+  assert.equal(value(w.advance(request)).remaining, false)
+  value(w.control({ ...neutral, brake: 1 }))
+  assert.equal(value(w.tick()).lastInputSeq, 10)
+  w.dispose()
+})
+
+test('a publication listener reads support from the new cut and cannot reenter the control tick', () => {
+  const w = value(openDrive(flat, { initialMps: 0 }))
+  const lifted: DriveWorld = { ...flat, ground: () => ({ ...road, height: 0.05 }) }
+  const seen: number[] = []
+  const release = w.subscribe(({ state }) => {
+    const ground = value(
+      w.ground({ cut: state.cutId, xz: state.rearXZ, minY: -1, maxY: 1, purpose: 'wheel' }),
+    )
+    assert.equal(ground.kind, 'hit')
+    assert.ok(!w.tick().ok)
+    assert.ok(!w.control(neutral).ok)
+    assert.ok(!w.snapshot().ok)
+    seen.push(ground.heightM)
+  })
+  value(w.change(lifted, { cutId: 'lifted', publication: 2 }))
+  assert.deepEqual(seen, [0.05])
+  assert.equal(w.state().step, 0)
+  assert.equal(w.commit().tick, 1)
+  release()
+  value(w.control(neutral))
+  assert.ok(!w.change(flat, { cutId: 'flat', publication: 3 }).ok)
+  value(w.tick())
+  value(w.change(flat, { cutId: 'flat', publication: 3 }))
+  w.dispose()
+})
