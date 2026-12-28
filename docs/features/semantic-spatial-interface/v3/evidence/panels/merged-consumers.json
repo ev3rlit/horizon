@@ -1,0 +1,253 @@
+{
+  "base": "3bb6497d",
+  "changes": "",
+  "untracked": "",
+  "entries": [
+    {
+      "name": "a-everlight",
+      "id": "trace-everlight",
+      "plan": {
+        "reads": {
+          "entity": {
+            "op": "selection.entity",
+            "scope": "canvas"
+          },
+          "strength": {
+            "op": "run.number",
+            "entity": "entity",
+            "component": "strength"
+          },
+          "opening": {
+            "op": "run.number",
+            "entity": "entity",
+            "component": "opening"
+          },
+          "strength-cause": {
+            "op": "run.cause",
+            "field": "strength"
+          },
+          "opening-cause": {
+            "op": "run.cause",
+            "field": "opening"
+          },
+          "events": {
+            "op": "run.events",
+            "entity": "entity",
+            "limit": 5
+          },
+          "metrics": {
+            "op": "run.metrics"
+          }
+        }
+      },
+      "packageHash": "c303767462235170b68ede1dfd26094d15e844d07973f858ea741c1569423879",
+      "modules": 425,
+      "esm": 346,
+      "contributed": 326,
+      "sourceHashes": {
+        "a-everlight.ts": "c9de07bd4d1faf85ccccb1782439909dbcb13e82a2fdd96b89a10a5ef8723de1",
+        "trace.ts": "774e4521277054a6dfdc5d8aaf245e0a2e20ba06c6d891fc486a1bedde09d6ff",
+        "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+        "everlight.ts": "534973eeb8b45850e28ebed33b2f2769e2be3df51fc59384986d3dbc0e2e6c48"
+      }
+    },
+    {
+      "name": "a-user",
+      "id": "trace-user",
+      "plan": {
+        "reads": {
+          "entity": {
+            "op": "selection.entity",
+            "scope": "canvas"
+          },
+          "strength": {
+            "op": "run.number",
+            "entity": "entity",
+            "component": "strength"
+          },
+          "opening": {
+            "op": "run.number",
+            "entity": "entity",
+            "component": "opening"
+          },
+          "strength-cause": {
+            "op": "run.cause",
+            "field": "strength"
+          },
+          "opening-cause": {
+            "op": "run.cause",
+            "field": "opening"
+          },
+          "events": {
+            "op": "run.events",
+            "entity": "entity",
+            "limit": 5
+          },
+          "metrics": {
+            "op": "run.metrics"
+          }
+        }
+      },
+      "packageHash": "d290ad3b259e8f5d4bfa12e37eabb293384a94369c0e3392b6930fd0db784dfb",
+      "modules": 423,
+      "esm": 344,
+      "contributed": 324,
+      "sourceHashes": {
+        "a-user.ts": "a4fa33a5d0d860c5b9fe6fa7f19f7d45a4dd2f6f43f3a6217bcb5cb1767327ef",
+        "trace.ts": "774e4521277054a6dfdc5d8aaf245e0a2e20ba06c6d891fc486a1bedde09d6ff",
+        "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+        "user.ts": "8b7d0d7a36442b4f443d0adc5bd456d34112049ffcd9c0f0bf369bc2259903e2"
+      }
+    },
+    {
+      "name": "b-everlight",
+      "id": "site-everlight",
+      "plan": {
+        "reads": {
+          "feature": {
+            "op": "selection.feature"
+          },
+          "height": {
+            "op": "feature.number",
+            "feature": "feature",
+            "field": "height"
+          },
+          "haze": {
+            "op": "world.parameter",
+            "path": "environment.haze"
+          },
+          "clouds": {
+            "op": "world.parameter",
+            "path": "environment.clouds"
+          },
+          "view": {
+            "op": "view.target"
+          }
+        },
+        "edit": {
+          "fields": [
+            "height",
+            "haze"
+          ]
+        },
+        "focus": {
+          "feature": "feature",
+          "view": "view"
+        }
+      },
+      "packageHash": "20cc1f30c5e4144e22f395f16a7ba8942f074ae9cf0764fa226aa54ef8ba1fce",
+      "modules": 425,
+      "esm": 346,
+      "contributed": 326,
+      "sourceHashes": {
+        "b-everlight.ts": "048b8231cc58ad0eeb4b1d228f2ac03c0cc18e9aa3f228e8a96cd57adece302e",
+        "site.ts": "dfd3a340a0f92f52ba2ca3c1728bee16e079552b8247262ab7981494515a46ce",
+        "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+        "everlight.ts": "534973eeb8b45850e28ebed33b2f2769e2be3df51fc59384986d3dbc0e2e6c48"
+      }
+    },
+    {
+      "name": "b-user",
+      "id": "site-user",
+      "plan": {
+        "reads": {
+          "feature": {
+            "op": "selection.feature"
+          },
+          "height": {
+            "op": "feature.number",
+            "feature": "feature",
+            "field": "height"
+          },
+          "haze": {
+            "op": "world.parameter",
+            "path": "environment.haze"
+          },
+          "clouds": {
+            "op": "world.parameter",
+            "path": "environment.clouds"
+          },
+          "view": {
+            "op": "view.target"
+          }
+        },
+        "edit": {
+          "fields": [
+            "height",
+            "haze"
+          ]
+        },
+        "focus": {
+          "feature": "feature",
+          "view": "view"
+        }
+      },
+      "packageHash": "5cb07beb4a10cbbabc3bbbc7b1404f70fa53a736ca37a63ac88cc7a06f6fd959",
+      "modules": 423,
+      "esm": 344,
+      "contributed": 324,
+      "sourceHashes": {
+        "b-user.ts": "5b4ac7b3c52c240d8546da4ef15ec1682808cbfea62b609e46c566d1e42afcb4",
+        "site.ts": "dfd3a340a0f92f52ba2ca3c1728bee16e079552b8247262ab7981494515a46ce",
+        "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+        "user.ts": "8b7d0d7a36442b4f443d0adc5bd456d34112049ffcd9c0f0bf369bc2259903e2"
+      }
+    },
+    {
+      "name": "c-everlight",
+      "id": "copies-everlight",
+      "plan": {
+        "reads": {
+          "document": {
+            "op": "document.revision"
+          },
+          "instances": {
+            "op": "play.instances",
+            "document": "document"
+          }
+        },
+        "restartLatest": {
+          "instances": "instances"
+        }
+      },
+      "packageHash": "6ead2041969aac68b368498f9484be8d79f0b3ccbe7cfe322aa4308100273194",
+      "modules": 425,
+      "esm": 346,
+      "contributed": 326,
+      "sourceHashes": {
+        "c-everlight.ts": "5d8ebd50e06b545a609fb3824a842d3eed70bfa6ed814a82e5b6309c2b87773b",
+        "copies.ts": "2024027e34c4e4a43d5f60a49a0821918235cf99a0aafdf6daf3079421c357cd",
+        "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+        "everlight.ts": "534973eeb8b45850e28ebed33b2f2769e2be3df51fc59384986d3dbc0e2e6c48"
+      }
+    },
+    {
+      "name": "c-user",
+      "id": "copies-user",
+      "plan": {
+        "reads": {
+          "document": {
+            "op": "document.revision"
+          },
+          "instances": {
+            "op": "play.instances",
+            "document": "document"
+          }
+        },
+        "restartLatest": {
+          "instances": "instances"
+        }
+      },
+      "packageHash": "c03ef6c5844ce3be0a1e5991cfb1fcc4a31ab3d745f7c9a5a7e4267ad208393f",
+      "modules": 423,
+      "esm": 344,
+      "contributed": 324,
+      "sourceHashes": {
+        "c-user.ts": "4881d3ed21b93cf655f4cf34660442bd61a0bb917e2ce806965be0ec44891544",
+        "copies.ts": "2024027e34c4e4a43d5f60a49a0821918235cf99a0aafdf6daf3079421c357cd",
+        "kit.ts": "71409b8820f4044a1a11f053801c51f25ef3a1bdc7092cf10f8905d600f6e771",
+        "user.ts": "8b7d0d7a36442b4f443d0adc5bd456d34112049ffcd9c0f0bf369bc2259903e2"
+      }
+    }
+  ]
+}

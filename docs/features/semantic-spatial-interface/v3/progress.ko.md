@@ -26,11 +26,11 @@
 
 ## 후속 03 Ultra · 독립 패널 제작과 검증
 
-2026-12-28 · [사용법과 18개 결과](panel-results.ko.md) · [실행 기록](evidence/panels/h3-results.json) · [04 계측](evidence/panels/h3-meter.json)
+2026-12-28 · [사용법과 18개 결과](panel-results.ko.md) · [실행 기록](evidence/panels/h3-results.json) · [통합 후 단회 계측](evidence/panels/merged-meter.json)
 
 제품 기준 `607014ac`에서 H0~H3의 공통 6개와 과제별 12개가 모두 통과했다. [공유 파일 6종](../../../../examples/interface-v3/panels/kits/)을 기존 캔버스에 등록할 수 있다. 에디터 206건, 프로젝트 68건, v3 146건, 런타임 29건과 지정 브라우저·Electron 및 배포물 회귀가 통과했다. 기존 W01~W13의 미실행 판정은 유지한다.
 
-다음 단계는 [04 Persistent](panel-development.ko.md#04-persistent의-고정-입력)다. 03에서 위치 변경 48회에 관측 발행 0회, 실제 변화 6회에 발행 6회로 K=0과 누락 0건을 확인했다. 04 정식 기준 측정과 개선 시도는 0회다.
+[메인 통합 검증](panel-results.ko.md#메인-통합-검증)에서 저장 호환성, 학습 도구의 실행 권한, 6종의 독립 설치와 재개를 다시 확인했다. 성능 개선은 보류했다. 이후 필요할 때 재개할 단계는 [04 Persistent](panel-development.ko.md#04-persistent의-고정-입력)다. 03에서 위치 변경 48회에 관측 발행 0회, 실제 변화 6회에 발행 6회로 K=0과 누락 0건을 확인했다. 04 정식 기준 측정과 개선 시도는 0회다.
 
 ## 직접 확인하기
 

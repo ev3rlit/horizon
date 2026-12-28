@@ -6,6 +6,18 @@
 
 **18개 조건을 통과했다.** 새 패널 세 종류를 두 Foundation으로 각각 제작했다. 기존 26종의 제작 방식을 모두 바꿨다는 의미는 아니다. 기존 캔버스와 도구 목록을 사용한다.
 
+## 메인 통합 검증
+
+2026-12-28 · 통합 제품 기준 `3bb6497d` · [배포물 해시](evidence/panels/merged-releases.json) · [6종별 소비자 검사](evidence/panels/merged-consumers.json) · [단회 계측](evidence/panels/merged-meter.json)
+
+- [저장과 복원](../../../../packages/editor/src/model/package.ts)은 빈 캔버스 또는 공개 패널 정의가 있을 때 배치 v3를 사용한다. [개인 배치](../../../../packages/editor/src/model/personal.ts)는 기존 v2를 먼저 검증한 뒤 공개 패널을 복원한다. 형식을 낮춰 정보를 잃는 저장 요청은 거부한다. 같은 배치를 다시 열어도 이전 초안과 실행 결과를 재사용할 수 없다.
+- [내장 도구 목록](../../../../packages/editor/tests/foundation-inventory.ts)에서 Foundation 26종과 실행 호스트가 관리하는 학습 도구 20종을 구분했다. 학습 도구가 Foundation 슬롯으로 실행 권한을 얻을 수 없도록 검증했다. 신규 6종은 별도로 설치하는 공유 파일이다.
+- 동일 제품에서 6종을 각각 새 디렉터리에 설치해 타입·의존성·실행 결과와 공유 파일을 대조했다. 사용자 3종에는 Everlight Foundation을 설치하지 않았다. Chrome에서 두 판본의 배치와 구독 정리를, Electron의 새 프로세스 6개에서 프로젝트 2개의 재개와 분리를 확인했다.
+- 에디터 224건, 프로젝트 69건, 학습 64건, v3 146건, 런타임 29건, 패널 통합 5건이 통과했다. 아래의 화면 회귀 7종 외에 캔버스, 학습 모니터와 학습 기록 가져오기도 확인했다. 학습 시험에는 원본 03 실행과 계측이 포함된 관리 실행을 별도로 사용하고 연결 중단과 훈련 종료를 활성화했다.
+- Vite 설정이 달라져 이전 계측은 당시 버전의 자료로 보관했다. 병합본에서도 위치 변경 48회에 발행 0회, 실제 변화 6회에 발행 6회로 K와 누락은 모두 0이었다. 04의 반복 측정과 성능 개선은 보류했다.
+
+이하 03 기록의 수치와 제품 기준은 최초 검증 당시 값이다. 재실행 명령은 병합본 기준이다.
+
 ## 사용하기
 
 기존 에디터의 캔버스 라이브러리에서 **패널 공유 → 패널 공유 파일**로 아래 JSON 하나를 연다. **공유 선언 등록**을 누르고 라이브러리를 닫은 다음 **도구 추가**에서 표의 이름을 찾는다. 각 파일에 독립된 도구 하나가 들어 있다.
@@ -98,7 +110,7 @@ done
 
 ```sh
 M=packages/editor/tests/bound-meter.mjs
-node "$M" --check docs/features/semantic-spatial-interface/v3/evidence/panels/h3-meter.json
+node "$M" --check docs/features/semantic-spatial-interface/v3/evidence/panels/merged-meter.json
 # 04에서 새 파일로 실행
 R=$(mktemp -d)
 node "$M" --baseline "$R/base.json"

@@ -2,7 +2,7 @@
 
 [02 통합 설계](panel-contract.ko.md) · [공개 타입](panel-contract.ts) · [인수표](panel-acceptance.ko.md) · [고정 입력](panel-contract-cases.json) · [진행 기록](progress.ko.md)
 
-[03 완료 기록과 04 재현 명령](panel-results.ko.md) · [03 계측 자료](evidence/panels/h3-meter.json)
+[03 완료 기록과 04 재현 명령](panel-results.ko.md) · [03 계측 자료](evidence/panels/h3-meter.json) · [메인 통합 후 단회 계측](evidence/panels/merged-meter.json)
 
 ## 03 Ultra 통합 구현
 

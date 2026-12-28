@@ -1,0 +1,15 @@
+{
+  "frozen": "3bb6497d",
+  "hashes": {
+    "everlight-engine-0.2.0.tgz": "c79579ac20531548d297f6c22731370735c7662201bb83684f364b6696379018",
+    "everlight-editor-0.1.0.tgz": "3344bb5b8302bfef028f676448a769d8f3cc85f3157f6a1de8f030a261a75159",
+    "noble-hashes-2.5.1.tgz": "18479df876992847d34781934b9a516afe86288718e34b7b320fbb02a01254ce",
+    "zod-4.6.7.tgz": "84efd155bed93270286e793fc951be270b536cbd5b0eeb111f0fa3967201d698",
+    "yaml-2.9.1.tgz": "5648e80d3e8969770b61c1e3a48b701dea49cf6b690b039221bfd3df91a2a0c1",
+    "jsonc-parser-3.3.1.tgz": "4a0315b8671e7463bae7af7c142cdf19e9aa7ba39eb36dc2df383b8648e3cbc9",
+    "temporal-polyfill-1.0.8.tgz": "d8487b7222eec7b7ca73161ef320dfb03370d227b745b50c1548282e6942fcc8",
+    "temporal-spec-1.0.1.tgz": "550e08d6a7b1ae9588708b1e9673c776026953f192f0d86c6ca97348607defe0",
+    "temporal-utils-1.0.4.tgz": "42a05e3dcfe59163ec3b4dc3f4c286f56d8e05ed3a67d15e698a9eabc7e6ef32",
+    "everlight-foundation-0.1.0.tgz": "928fb3315edb4303320d5f9de95709b21ca1240ffbb0f0db525043a020bc5dd2"
+  }
+}
