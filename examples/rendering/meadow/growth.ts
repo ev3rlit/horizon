@@ -50,9 +50,10 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   let gust=breeze(p);
   let lit=clamp(.48+.66*noise(p*vec2f(.355,.75)+13.7)+.15*gust,.34,1.2);
   let ambient=mix(vec3f(.39,.45,.53),vec3f(1.03,.98,.92),data.y);
-  let lowView=${b.id === 'detail' ? 'smoothstep(.066,.37,length(xz))' : 'smoothstep(.12,.55,length(xz))'};
-  let reach=mix(lowView,1.,smoothstep(.83,1.52,abs(root.y)));
-  let scale=(.76+.48*rand.x)*(.79+vigor*.42)*near*far*reach;
+  // A root never changes stature when the observer approaches. Fade the
+  // projected width at each representation boundary, not its centre line.
+  let reach=near*far;
+  let scale=(.76+.48*rand.x)*(.79+vigor*.42);
   let e=f32(index%2u);
   let f=f32(index/2u)/${b.vertices / 2 - 1}.;
   let gustAxis=vec2f(gust,crossWind(p,gust));
@@ -116,7 +117,7 @@ fn fragment(in:Cutting)->Out {
     b.id === 'detail'
       ? wgsl`
   // Match the coarse piecewise-linear curve before the cell changes hands.
-  let young=1.-smoothstep(.95,2.42,dist);
+  let young=1.-smoothstep(.72,2.42,dist);
   let q=floor(f*3.)/3.;
   let next=q+1./3.;
   let k=fract(f*3.);
@@ -213,12 +214,12 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   if(sapling){kind=12.+floor(variation*2.);}
   let fern=kind==14.;
   let shrub=kind>=12.&&kind<14.;
-  let h=${b.id === 'tufts' ? 'u.heights.w' : b.height}*scale*smoothstep(.22,.75,dist)*select(1.,.76+.59*rand.y+.37*variation,sapling)*select(select(select(1.,1.37,kind==10.||kind==11.),1.86,shrub),1.12+.52*variation,fern);
+  let h=${b.id === 'tufts' ? 'u.heights.w' : b.height}*scale*select(1.,.76+.59*rand.y+.37*variation,sapling)*select(select(select(1.,1.37,kind==10.||kind==11.),1.86,shrub),1.12+.52*variation,fern);
   let w=${b.width}*reach*(.83+rand.y*.38)*select(select(1.,1.42,fern),1.19+.73*thicket,shrub);
   let turn=(rand.y-.5)*2.19;
   let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
-  let overhead=smoothstep(.084,.72,-root.y/dist);
-  let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead*near*far+h*(sway*select(1.,.51,shrub)*f*f+vec2f((.27+.42*thicket)*(variation-.5)*f,(.14+.48*thicket)*f*(rand.y-.5)));
+  let overhead=${b.from === 0 ? '.14+.29*variation' : 'smoothstep(.084,.72,-root.y/dist)'};
+  let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead+h*(sway*select(1.,.51,shrub)*f*f+vec2f((.27+.42*thicket)*(variation-.5)*f,(.14+.48*thicket)*f*(rand.y-.5)));
   let rise=(field(p+delta).x-data.x);
   let crownRipple=(noise((p+delta)*3.93)-.5)*.5;
   let rel=root+vec3f(delta.x,f*h*(1.+crownRipple)-.036+rise,delta.y);

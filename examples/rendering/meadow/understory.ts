@@ -26,7 +26,7 @@ export const understory = wgsl`
     let tip=root+vec3f(bend.x*(s*.58+.84*arc),lift*s-.021,bend.y*(s*.58+.84*arc));
     let mint=mix(vec3f(.217,.306,.112),vec3f(.492,.517,.169),saturate(.65*dry+.49*rand.x));
     if(stem){
-      let wide=u.facing.xy*w*(.006-.004*s)*size;
+      let wide=u.facing.xy*w*(.006-.004*s)*size*reach;
       let rel=tip+vec3f(wide.x,.0,wide.y);
       let twig=vec3f(.31,.21,.095)*(.63+.65*s);
       return Cutting(project(rel),vec2f(u0,v0),vec4f(twig*ambient,0.),rel);
@@ -37,7 +37,7 @@ export const understory = wgsl`
     let span=(.092+.156*form)*size*(1.28-.52*s);
     let flutter=sin(2.61*u.eye.w+17.*form+angle)*.09*u.facing.z;
     let across=vec2f(-dir.y,dir.x);
-    let edge=dir*v0+across*(.38+.18*gene)*w;
+    let edge=dir*v0+across*(.38+.18*gene)*w*reach;
     let tilt=v0*(.12+.63*gene-.42*form+flutter)+w*(.41*gene-.17);
     let rel=tip+vec3f(edge.x,tilt,edge.y)*span;
     let tone=mint*(.54+.38*s+.37*v0)*(.74+.42*gene+.27*dir.x-.25*w);

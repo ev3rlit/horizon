@@ -31,7 +31,7 @@ export const flower = wgsl`
   var tag=0.;
   if(j<5u) {
     node=(f32(j)+v0)*.2;
-    offset=vec3f(u.facing.x,0.,u.facing.y)*w*(.0048-.002*node);
+    offset=vec3f(u.facing.x,0.,u.facing.y)*w*(.0048-.002*node)*reach;
     tint=mix(stem,verdant,dry)*(.32+.65*node);
   } else if(j<21u) {
     let id=f32((j-5u)/2u);
@@ -41,7 +41,7 @@ export const flower = wgsl`
     let width=(.002+.033*sin(t*3.05))*(1.3-node);
     let span=.153*(1.23-node)*(.8+.51*variation);
     let rise=span*t*(1.16-.93*t)+.008*abs(w);
-    offset=axis*(span*t)+vec3f(-axis.z,0.,axis.x)*w*width+vec3f(.0,rise,.0);
+    offset=axis*(span*t)+vec3f(-axis.z,0.,axis.x)*w*width*reach+vec3f(.0,rise,.0);
     tint=verdant*(.57+.31*t+.36*(w+.5))*(.72+.35*abs(axis.x));
     tex=vec2f(u0,t);
     tag=1.;
@@ -51,7 +51,7 @@ export const flower = wgsl`
     let tilt=.27+.97*rand.y;
     let normal=vec3f(-across.z*sin(tilt),cos(tilt),across.x*sin(tilt));
     let axis=cross(normal,across);
-    let span=(.017+.019*rand.x)*(.64+.53*opening);
+    let span=(.017+.019*rand.x)*(.64+.53*opening)*reach;
     if(j<49u) {
       let id=f32((j-21u)/2u);
       let angle=seed+id*(6.2831853/14.)+sin(id*17.+seed)*.042;
