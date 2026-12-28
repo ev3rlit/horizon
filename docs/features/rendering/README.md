@@ -4,6 +4,7 @@
 
 | 문서 | 읽을 때 |
 | --- | --- |
+| [공간 스캔 · 거대 구조물과 검은 사막](../examples/spatial-fui/scans/plan.ko.md) | [두 영상과 실행 방법](../examples/spatial-fui/scans/results.ko.md) · [고화질 정지 화면과 조명 비교](../examples/spatial-fui/scans/film.ko.md) · [Spatial FUI 표면 표현 실험](../examples/spatial-fui/results.ko.md) |
 | [v1 · 기존 설계와 구현 기록](v1/README.md) | [제안서 원문](v1/proposal.ko.md), [기술 설계](v1/design.ko.md), [개발 중단 시점의 진행 상황](v1/progress.ko.md)을 확인한다. |
 | [v2 · 개선 설계](v2/README.md) | 선언을 편집하고 검증하는 방법과 게임 규칙·렌더링이 같은 공간 값을 읽는 방법을 검토한다. |
 | [v2 · Execution 연동](v2/execution.ko.md) | 월드와 프레임의 주기가 다를 때 입력을 고정하고 분할 결과를 게시하는 방법과 [공동 개발 계획](../execution/development.ko.md)을 검토한다. |

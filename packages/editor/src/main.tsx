@@ -77,6 +77,12 @@ function ChooseWorld({
             <Truck />
             TALUS 픽업트럭
           </a>
+          <a className="button" href="./?sample=spatial-fui">
+            <Layers /> Spatial FUI
+          </a>
+          <a className="button" href="./?sample=spatial-scan">
+            <Layers /> 공간 스캔 · 구조물과 사막
+          </a>
         </nav>
         {error && <Failure error={error} />}
         {fault && (
@@ -111,6 +117,22 @@ async function launch(file?: File) {
       if (!closed) {
         document.title = 'TALUS · 붉은 고원 · Everlight 에디터'
         root.render(<Project editor />)
+      }
+      return
+    }
+    if (sample === 'spatial-scan') {
+      const { SpatialScan } = await import('../../../examples/rendering/spatial-scan/project')
+      if (!closed) {
+        document.title = 'Spatial Scan · Everlight'
+        root.render(<SpatialScan editor />)
+      }
+      return
+    }
+    if (sample === 'spatial-fui') {
+      const { SpatialFui } = await import('../../../examples/rendering/spatial-fui/project')
+      if (!closed) {
+        document.title = 'Spatial FUI · Everlight'
+        root.render(<SpatialFui editor />)
       }
       return
     }

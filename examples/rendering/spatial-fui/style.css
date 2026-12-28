@@ -1,0 +1,120 @@
+.spatial-fui {
+  position: fixed;
+  inset: 0;
+  background: #0c100b;
+  color: #eff9e6;
+  font: 13px monospace;
+  isolation: isolate;
+}
+.spatial-fui canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.spatial-fui canvas:active {
+  cursor: grabbing;
+}
+.spatial-fui .register {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #dcfc55;
+  opacity: 0.79;
+  font: clamp(12px, 1.55vmin, 23px)/1.15 monospace;
+  text-shadow: 0 0 3px #142100;
+}
+.spatial-fui .register > span {
+  position: absolute;
+}
+.spatial-fui .cross {
+  left: 50%;
+  top: 12%;
+  color: white;
+  font-size: 1.7em;
+}
+.spatial-fui .stamp {
+  bottom: 5%;
+  right: 4%;
+  font:
+    2.25em/1.05 Arial,
+    sans-serif;
+  color: #ff4053;
+  text-align: center;
+}
+.spatial-fui .repeat {
+  right: 3%;
+  top: 51%;
+  font-size: 1.25em;
+}
+.spatial-fui .telemetry {
+  top: 4%;
+  right: 4%;
+}
+.spatial-fui .ticks {
+  left: 43%;
+  top: 4%;
+  font-size: 1.5em;
+}
+.spatial-fui .index {
+  bottom: 3%;
+  right: 4%;
+}
+.spatial-fui .boot,
+.spatial-fui pre {
+  position: absolute;
+  top: 48%;
+  left: 8%;
+  white-space: pre-wrap;
+  max-width: 85%;
+}
+.spatial-fui .tools {
+  position: absolute;
+  left: 3%;
+  bottom: 3%;
+  z-index: 1;
+}
+.spatial-fui nav,
+.spatial-fui section {
+  background: #090f0ede;
+  border: 1px solid #e4ffb642;
+  padding: 4px;
+  display: flex;
+  gap: 3px;
+}
+.spatial-fui section {
+  position: absolute;
+  bottom: 110%;
+  width: 265px;
+  padding: 13px;
+  display: grid;
+  gap: 12px;
+}
+.spatial-fui label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.spatial-fui input {
+  accent-color: #daf843;
+  width: 112px;
+}
+.spatial-fui button,
+.spatial-fui a {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 7px 10px;
+  min-width: 34px;
+}
+.spatial-fui button:hover,
+.spatial-fui button[aria-pressed='true'] {
+  background: #dafa5b;
+  color: #0a120c;
+}
+.spatial-fui small {
+  color: #b9cd8b;
+}
