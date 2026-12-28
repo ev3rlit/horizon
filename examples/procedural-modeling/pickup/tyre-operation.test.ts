@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
-import { compile, execute } from '../../../packages/engine/src/operation'
+import { compile, execute, geometry } from '../../../packages/engine/src/operation'
 import { EngineFault } from '../../../packages/engine/src/result'
 import { assemble, type Pickup } from './assembly'
 import { Press } from './forming'
-import { defaults, edit, layout, presets, read } from './parameters'
+import { controls as sliders, defaults, edit, layout, presets, read } from './parameters'
 import { wheels } from './running-gear'
 import { describeTyre, tyrePlan, tyreInputs } from './tyre-operation'
 
@@ -95,6 +95,40 @@ test('the production wheel enforces the tyre plan input contract before emitting
   const press = new Press()
   assert.throws(() => wheels.build(press, invalid), error)
   assert.equal(press.bake('wheel').size, 0)
+})
+
+test('both shoulders reach the rolling radius at every diameter and width step', () => {
+  const { tire, tread } = sliders
+  const { rimRadius } = layout(defaults)
+  for (let diameter = tire.min; diameter <= tire.max; diameter += tire.step) {
+    for (let width = tread.min; width <= tread.max; width += tread.step) {
+      const radius = diameter / 2
+      const { blocks } = describeTyre({ radius, tread: width, rimRadius })
+      // Project the two tilted shoulders at the top of each wheel independently
+      // of the plan's bounding-box query. The yaw rotates around the radial axis.
+      for (const block of [blocks[0], blocks[3]]) {
+        const [w, h] = block.size
+        const roll = block.turn[2]
+        const reach = (w * Math.abs(Math.sin(roll)) + h * Math.cos(roll)) / 2
+        assert.ok(Math.abs(block.at[1] + reach - radius) < 1e-9, diameter + ' × ' + width)
+      }
+    }
+  }
+})
+
+test('the casing and the four raised rings each revolve into a closed, oriented solid', () => {
+  // Run the expensive topology check off the interactive edit path. Use the
+  // same metre units, segment counts and sharp-edge threshold as Press.spin.
+  for (const { values } of presets) {
+    const { carcass, ribs } = describeTyre(layout(values))
+    for (const [i, profile] of [carcass, ...ribs].entries()) {
+      const metres = profile.map(([r, x]) => [r / 1000, x / 1000])
+      const shape = geometry.revolve(metres, i === 0 ? 96 : 80, true, 0.8)
+      const report = read(execute(read(compile(geometry.validate(shape))), {}))
+      assert.ok(report.valid && report.closed && report.manifold, JSON.stringify(report))
+      assert.equal(report.selfIntersection, false)
+    }
+  }
 })
 
 test('production tyres and rims match the original wheel buffers and placements across 20 cases', (t) => {
