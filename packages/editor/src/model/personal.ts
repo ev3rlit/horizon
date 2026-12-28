@@ -68,7 +68,10 @@ export function resumeDesk(
   const data = state.parse(input)
   const layout = data.layout
   const inventory = library && forDocument(library, path)
-  const desk =
+  // Only v3 profiles can have omitted bound declarations. A project upgrade
+  // must not silently promote a damaged legacy envelope before validation.
+  let saved = layout
+  if (
     inventory &&
     layout &&
     typeof layout === 'object' &&
@@ -77,12 +80,12 @@ export function resumeDesk(
     'notes' in layout &&
     layout.notes &&
     typeof layout.notes === 'object'
-      ? openPackage({
-          ...layout,
-          ...(inventory.boundPanels && { version: 3 }),
-          notes: { ...inventory, ...layout.notes },
-        })
-      : openPackage(layout)
+  ) {
+    const inherited = { ...inventory }
+    if (layout.version === 2) delete inherited.boundPanels
+    saved = { ...layout, notes: { ...inherited, ...layout.notes } }
+  }
+  const desk = openPackage(saved)
   if (inventory) desk.notes = validateNotes(desk.workspace, withPublished(desk.notes, inventory))
   const { documents, objects } = desk.workspace
   if (data.path !== path || documents.world !== path || Object.keys(documents).length !== 1)
