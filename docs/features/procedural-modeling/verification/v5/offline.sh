@@ -11,11 +11,18 @@ cp "$v/baseline.json" "$tmp/"
 if test -n "${1:-}"; then cp "$1" "$tmp/sweep.jsonl"; fi
 cd "$tmp"
 echo "$tmp"
-node player.cjs talus.model.json baseline.json
-node player.cjs talus.model.json - edit.model.json > first.txt
-node player.cjs edit.model.json > second.txt
+# Limit filesystem access to just the replay directory. Folder source is added
+# only after independent single-file and restart cases have finished.
+run() {
+  node --permission --allow-fs-read="$(pwd -P)" --allow-fs-write="$(pwd -P)" player.cjs "$@"
+}
+run talus.model.json baseline.json
+run talus.model.json - edit.model.json > first.txt
+run edit.model.json > second.txt
 cmp first.txt second.txt
-node player.cjs talus.model.json modules modules.model.json > function-edit.txt
-node player.cjs modules.model.json > reopened.txt
+run talus.model.json modules modules.model.json > function-edit.txt
+run modules.model.json > reopened.txt
 cmp function-edit.txt reopened.txt
-if test -f sweep.jsonl; then node player.cjs talus.model.json sweep.jsonl; fi
+if test -f sweep.jsonl; then run talus.model.json sweep.jsonl; fi
+cp -R "$OLDPWD/examples/procedural-modeling/pickup/talus" ./sources
+run sources baseline.json

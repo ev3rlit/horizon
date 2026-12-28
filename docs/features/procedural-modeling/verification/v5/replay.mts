@@ -1,5 +1,6 @@
 // Separate entry point. No sample or authoring application is linked into the player.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import {
   readModelProjectSync,
@@ -18,9 +19,20 @@ function read<T>(value: Result<T>): T {
   return value.value
 }
 const [file, evidence, output] = process.argv.slice(2)
-const text = readFileSync(file, 'utf8')
-const source = read(readModelProjectSync({ packageText: text }))
-assert.equal(read(packModelProject(source)), text)
+const original = statSync(file).isDirectory()
+const source = read(
+  readModelProjectSync(
+    original
+      ? {
+          entry: 'project.yaml',
+          files: readdirSync(file)
+            .reverse()
+            .map((path) => ({ path, text: readFileSync(join(file, path), 'utf8') })),
+        }
+      : { packageText: readFileSync(file, 'utf8') },
+  ),
+)
+assert.equal(read(packModelProject(source)), readFileSync(original ? 'talus.model.json' : file, 'utf8'))
 const plan = read(compileModelProject(source))
 if (evidence === 'modules') {
   const root = source.files.find((f) => f.path === source.entry)!
@@ -87,9 +99,31 @@ if (evidence === 'modules') {
   for (const { name, preview, all, frontDoor, wiper, wheel } of frames) {
     const preset = Object.values(plan.presets).find((p) => p.label === name)!
     const p = read(plan.evaluate(preset.values, preview))
+    assert.equal(new Set([...p.parts.values()].map((b) => b.id)).size, 26)
+    assert.equal(new Set(p.artifact.instances.map((i) => i.material)).size, 21)
+    assert.equal(
+      p.artifact.meshes.filter((m) => p.artifact.instances.filter((i) => i.mesh === m).length > 1)
+        .length,
+      59,
+    )
     assert.deepEqual(receipt(p), all)
     for (const [id, ref] of Object.entries({ frontDoor, wiper, wheel }))
       assert.deepEqual(receipt(p, id), ref)
     console.log(name, preview ? 'preview' : 'detail', all.sha256)
+    if (original && !preview && name === '더블캡') {
+      // Deliberately corrupt three attributes without changing array sizes or draw order.
+      const mesh = p.artifact.meshes.find((m) => m.id === 'wheel_tread')!
+      for (const data of [mesh.normals, mesh.uvs!, mesh.indices]) {
+        const first = data[0]
+        const i = data.findIndex((n) => n !== first)
+        assert.ok(i > 0)
+        data[0] = data[i]
+        data[i] = first
+        assert.notEqual(receipt(p, 'wheel').sha256, wheel.sha256)
+        data[i] = data[0]
+        data[0] = first
+      }
+      assert.deepEqual(receipt(p), all)
+    }
   }
 } else console.log(receipt(read(plan.evaluate(source.root.values, false))).sha256)
