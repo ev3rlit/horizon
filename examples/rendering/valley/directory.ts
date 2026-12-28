@@ -191,7 +191,7 @@ const importance = (eye: Eye) => {
   }
 }
 
-function models() {
+export function models() {
   // All vertices lie inside the declared source sphere centred at the placement.
   const pine = latheMesh('pine', {
     points: [
@@ -284,6 +284,7 @@ export function valleyInputs(program: string, options: Options = {}): FarSceneIn
   const directories: FarDirectory[] = [
     {
       owner: group.id,
+      gpuFrontier: true,
       source: { key: sourceId, revision, manifest: 'valley.4083.' + (removed ?? 'all') },
       roots,
       pages: new Map(),
