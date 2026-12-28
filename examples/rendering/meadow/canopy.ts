@@ -275,7 +275,7 @@ fn fragment(in:WoodOut)->Out {
   let crack=smoothstep(.28,.91,noise(knots*vec2f(17.,4.))+.18*detail.x);
   let barkTone=mix(base*(.72+.4*crack),vec3f(.43,.452,.26)*(.82+.52*detail.y),moss*.77);
   let color=barkTone*(.49+.17*detail.z+1.37*facing*gaps)*in.light+vec3f(.012,.018,.025);
-  return Out(vec4f(aerial(color,in.rel),1.));
+  return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
 `
 export const leaves =
@@ -316,6 +316,6 @@ fn fragment(in:WoodOut)->Out {
   let reflected=tex.rgb*(in.light*trans/tex.a);
   let blue=vec3f(.018,.031,.052)*(1.-opening);
   let color=reflected/(1.+.29*max(0.,reflected.g-.45))+blue;
-  return Out(vec4f(aerial(color,in.rel),1.));
+  return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
 `

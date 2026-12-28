@@ -75,6 +75,6 @@ fn fragment(in:Crown)->Out {
   }
   if(base.a<.34){discard;}
   let color=base.rgb*(in.coloring.rgb/base.a);
-  return Out(vec4f(aerial(color,in.rel),1.));
+  return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
 `

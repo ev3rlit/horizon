@@ -71,7 +71,7 @@ fn kernel(id:vec3u)->Out {
     color=mix(color,vec3f(1.,.913,.824),cloud+lowBank);
   }
   let disc=1.-smoothstep(.000006,.000016,1.-forward);
-  return Out(vec4f(mix(color,vec3f(1.),disc),1.));
+  return Out(vec4f(mix(color,vec3f(1.),disc),surfaceId()));
 }
 `
 export const landFunctions = wgsl`
@@ -172,7 +172,7 @@ fn fragment(in:LandOut)->Out {
   grass=mix(grass,forest*light*mottled,saturate(data.w*1.6)*smoothstep(1.,6.,d));
   grass+=vec3f((hash2(floor(in.position.xy))-.5)*.047*smoothstep(32.,150.,d));
   if(d<35.){grass*=mix(.47+.71*lightGap(in.rel,.05),1.,smoothstep(12.,34.,d));}
-  return Out(vec4f(aerial(grass,in.rel),1.));
+  return Out(vec4f(aerial(grass,in.rel),surfaceId()));
 }
 `
 

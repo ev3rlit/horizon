@@ -84,7 +84,7 @@ fn fragment(in:Cutting)->Out {
     if(outsideLeaf(in.uv,gene)){discard;}
     let veins=venation(in.uv,gene);
     let color=in.coloring.xyz*transmitted(in.rel)*veins;
-    return Out(vec4f(aerial(color,in.rel),1.));
+    return Out(vec4f(aerial(color,in.rel),surfaceId()));
   }
   if(in.coloring.w==1.){
     if(x>.93+.066*sin(t*74.)){discard;}
@@ -97,6 +97,6 @@ fn fragment(in:Cutting)->Out {
     if(r>.496){discard;}
     light=.63+.44*hash2(floor(in.uv*24.))+.21*(1.-r)+.18*in.uv.x;
   }
-  return Out(vec4f(aerial(in.coloring.xyz*transmitted(in.rel)*light,in.rel),1.));
+  return Out(vec4f(aerial(in.coloring.xyz*transmitted(in.rel)*light,in.rel),surfaceId()));
 }
 `

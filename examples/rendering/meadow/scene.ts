@@ -18,6 +18,7 @@ import type { HostModule, RenderWorld } from '@everlight/rendering/host'
 import { extent as size, type Land } from './land'
 import { common, sky, develop, hills, landFunctions } from './air'
 import { grass } from './growth'
+import { surface, layerView } from './surfaces'
 import { grove } from './crowns'
 import { structureSize, branchCount, foliageCount, timber, leaves } from './canopy'
 import { horizonCapacity } from './horizon'
@@ -75,7 +76,7 @@ export function habitat(assets: Assets, state: Weather): HostModule {
     },
   }
 }
-export function grassland(count: number, coverage: readonly Band[] = base) {
+export function grassland(count: number, coverage: readonly Band[] = base, showLayers = false) {
   const bands = drawBands(coverage)
   const once = lifetime.external()
   const geometry = ['relief', 'trunks', 'leafage', 'wood', ...bands.map((b) => b.id)]
@@ -244,11 +245,14 @@ export function grassland(count: number, coverage: readonly Band[] = base) {
         stages: geometry,
         depthChain: { stages: geometry, initial: 0 },
       }),
-      pass.image('atmosphere', { writes: [write('exposure', { stage: 'sky' })], program: common + sky }),
+      pass.image('atmosphere', {
+        writes: [write('exposure', { stage: 'sky' })],
+        program: surface('sky') + common + sky,
+      }),
       pass.raster('landform', {
         ...drawing('relief'),
         draw: { kind: 'vertices', count: 384 * 384 * 6 },
-        program: common + landFunctions + sunlight + hills,
+        program: surface('relief') + common + landFunctions + sunlight + hills,
       }),
       ...(
         [
@@ -267,7 +271,7 @@ export function grassland(count: number, coverage: readonly Band[] = base) {
             },
           ],
           draw: { kind: 'vertices', count: n, instances: input('meadow.stands') },
-          program: common + landFunctions + sunlight + code,
+          program: surface(id) + common + landFunctions + sunlight + code,
         }),
       ),
       pass.raster('crowns', {
@@ -275,7 +279,7 @@ export function grassland(count: number, coverage: readonly Band[] = base) {
         when: input('meadow.hasHorizon'),
         topology: 'triangle-strip',
         draw: { kind: 'vertices', count: 4, instances: input('meadow.horizon') },
-        program: common + landFunctions + grove,
+        program: surface('wood') + common + landFunctions + grove,
       }),
       ...bands.map((b) =>
         pass.raster(b.id, {
@@ -283,7 +287,13 @@ export function grassland(count: number, coverage: readonly Band[] = base) {
           ...drawing(b.id, cover(b.id)),
           topology: b.id === 'forbs' ? 'triangles' : 'triangle-strip',
           draw: { kind: 'vertices', count: b.vertices, instances: input('meadow.' + b.id) },
-          program: farSurface.farSurfaceShader('wgsl') + common + landFunctions + sunlight + grass(b),
+          program:
+            surface(b.id) +
+            farSurface.farSurfaceShader('wgsl') +
+            common +
+            landFunctions +
+            sunlight +
+            grass(b),
         }),
       ),
     ),
@@ -300,7 +310,7 @@ export function grassland(count: number, coverage: readonly Band[] = base) {
         ],
         writes: [write('film')],
         samplers: { glass: sampler({ filter: 'linear' }) },
-        program: common + develop,
+        program: showLayers ? layerView : common + develop,
       }),
       pass.present('screen', { from: 'film' }),
     ),

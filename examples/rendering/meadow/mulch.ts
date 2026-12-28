@@ -59,6 +59,6 @@ fn fragment(in:Cutting)->Out {
     pattern=vec3f(.95-.28*x+.19*sin(23.*in.uv.x)+.46*(peel-.5));
   }
   let fill=transmitted(in.rel)+vec3f(.145,.13,.111);
-  return Out(vec4f(in.coloring.xyz*fill*pattern,1.));
+  return Out(vec4f(in.coloring.xyz*fill*pattern,surfaceId()));
 }
 `

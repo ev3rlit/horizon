@@ -350,3 +350,14 @@ test('fine curves and ordinary blades partition the root lattice without overlap
   // Test directly ahead, crossing the boundary between the two allocations.
   for (let z = 4; z < 24; z++) assert.ok(seen.has('0,' + z))
 })
+
+test('every level pass has a unique pixel label for pre-history coverage checks', async () => {
+  const { layers, surface } = await import('./surfaces')
+  assert.equal(new Set(Object.values(layers)).size, Object.keys(layers).length)
+  const layout = drawBands(extended(2))
+  const tags = ['sky', 'relief', 'trunks', 'leafage', 'wood', ...layout.map((b) => b.id)]
+  assert.deepEqual(Object.keys(layers).sort(), tags.sort())
+  const channel = Object.keys(layers) as (keyof typeof layers)[]
+  assert.ok(channel.length <= 256)
+  assert.equal(new Set(channel.map(surface)).size, channel.length)
+})

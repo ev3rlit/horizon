@@ -22,7 +22,7 @@ fn fragment(in:Cutting)->Out {
   let rgba=textureSample(foliage,linearAtlas,in.uv);
   if(rgba.w<in.coloring.w){discard;}
   let color=rgba.xyz*(in.coloring.xyz/max(.05,rgba.w));
-  return Out(vec4f(aerial(color,in.rel),1.));
+  return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
 `
 function roots(b: Band) {
@@ -98,7 +98,7 @@ fn fragment(in:Cutting)->Out {
   let grain=smoothstep(.0,.12,in.uv.y);
   if(abs(x)>.413+awns*.084+(1.-grain)*.21){discard;}
   let furrow=1.+(.21*awns-.35*abs(x)+.24*(hairs-.5))*grain;
-  return Out(vec4f(in.coloring.xyz*transmitted(in.rel)*furrow,1.));
+  return Out(vec4f(in.coloring.xyz*transmitted(in.rel)*furrow,surfaceId()));
 }
 `
     )
@@ -156,7 +156,7 @@ fn fragment(in:Cutting)->Out {
   }
 
   let gold=vec3f(1.,.81,.49)*smoothstep(.957,1.,edge)*.064*in.uv.y;
-  return Out(vec4f(in.coloring.xyz*transmitted(in.rel)*streak*tint+gold,1.));
+  return Out(vec4f(in.coloring.xyz*transmitted(in.rel)*streak*tint+gold,surfaceId()));
 }
 `
     )
