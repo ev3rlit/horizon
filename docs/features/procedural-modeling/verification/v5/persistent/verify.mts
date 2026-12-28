@@ -21,6 +21,7 @@ const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest(
 const read = (name: string) => JSON.parse(readFileSync(name, 'utf8'))
 const unpack = (name: string) => JSON.parse(gunzipSync(readFileSync(file(name + '.json.gz'))).toString())
 const [action, label, directory, ...versions] = process.argv.slice(2)
+const log = action === '--check' ? console.error : console.log
 const names = ['example-webgl2', 'editor-webgl2', 'example-webgpu', 'editor-webgpu']
 const initial = {
   v4: '6493ad430d8f03e27d0adde7c145d78fe14283d5',
@@ -105,7 +106,7 @@ function verify(batch: Version[], base: Version) {
       assert.equal(r.value, request.value)
       assert.ok(Array.isArray(r.rebuilt))
     }
-    console.log(
+    log(
       version,
       cpu.revision.slice(0, 8),
       cpu.bytes,
@@ -183,7 +184,7 @@ function verify(batch: Version[], base: Version) {
             .join(','),
         )
       }
-      console.log(
+      log(
         ' ',
         names[j],
         passed ? 'PASS' : 'FAIL',
@@ -195,12 +196,18 @@ function verify(batch: Version[], base: Version) {
   return [header, ...rows.sort(), ''].join('\n')
 }
 if (action) {
-  assert.ok(action === '--record' && /^[a-z0-9-]+$/.test(label))
+  assert.ok(['--record', '--check'].includes(action) && /^[a-z0-9-]+$/.test(label))
   assert.deepEqual(versions, label === 'initial' ? ['v4', 'v5'] : [label])
   const batch = versions.map(collect)
   const csv = verify(batch, label === 'initial' ? batch[0] : unpack('initial')[0])
-  writeFileSync(file(label + '.json.gz'), gzipSync(JSON.stringify(batch), { level: 9 }), { flag: 'wx' })
-  writeFileSync(file(label + '.csv'), csv, { flag: 'wx' })
+  if (action === '--check') {
+    process.stdout.write(csv)
+  } else {
+    writeFileSync(file(label + '.json.gz'), gzipSync(JSON.stringify(batch), { level: 9 }), {
+      flag: 'wx',
+    })
+    writeFileSync(file(label + '.csv'), csv, { flag: 'wx' })
+  }
 } else {
   const base = unpack('initial')[0]
   for (const f of readdirSync(file('')).filter(
