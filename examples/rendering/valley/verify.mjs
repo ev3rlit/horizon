@@ -2,8 +2,12 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { build } from 'esbuild'
-const route = process.argv[4]
-const step = Number(process.argv[5] ?? 0)
+const args = process.argv.slice(2).filter((x) => x !== '--original')
+const [backend, height, route] = args
+const step = Number(args[3] ?? 0)
+const localUnits = process.argv.includes('--original') ? 1 : 2 ** -17
+if (backend && !['webgpu', 'webgl2'].includes(backend)) throw Error('unknown backend')
+if (height && !['1080', '2160'].includes(height)) throw Error('only native FHD and UHD are supported')
 if (route && !['A', 'B', 'C', 'D'].includes(route)) throw Error('unknown route')
 const { outputFiles } = await build({
   stdin: {
@@ -58,7 +62,8 @@ const { outputFiles } = await build({
   function fixture(){
     const input=comparison(camera,'standard',0,true)
     let tiny
-    const unit=2**-17
+    const unit=${localUnits}
+    if(unit===1)return input
     return {...input,payload(draw,ctx,lookup){
       const rows=input.payload(draw,ctx,lookup)
       if(draw.form!=='voxel')return rows
@@ -122,7 +127,7 @@ const { outputFiles } = await build({
         difference={owners,depths,worst,mismatch}
       }finally{other.dispose()}
     }
-    return {api,size,actual:report.renderSize,owned,background,unknown,invalid,unique:ids.size,seen,difference,voxelLocalScale:2**-17,metrics:Object.fromEntries(Object.entries(report.metrics).filter(([k])=>k.startsWith('render.far')))}
+    return {api,size,actual:report.renderSize,owned,background,unknown,invalid,unique:ids.size,seen,difference,voxelLocalScale:${localUnits},metrics:Object.fromEntries(Object.entries(report.metrics).filter(([k])=>k.startsWith('render.far')))}
   } finally{scene.dispose();device.dispose()}
  }`,
   },
@@ -138,8 +143,8 @@ const browser = await chromium.launch({
   ignoreDefaultArgs: ['--enable-unsafe-swiftshader'],
 })
 try {
-  for (const api of process.argv[2] ? [process.argv[2]] : ['webgpu', 'webgl2'])
-    for (const h of process.argv[3] ? [Number(process.argv[3])] : [1080, 2160]) {
+  for (const api of backend ? [backend] : ['webgpu', 'webgl2'])
+    for (const h of height ? [Number(height)] : [1080, 2160]) {
       const page = await browser.newPage()
       try {
         await page.route('http://localhost/**', (route) =>
