@@ -2,6 +2,8 @@
 
 **아키텍처 설계 제안 · 2026-12-27 · 12-28 병합 대상 대조** · [피처 목록](../README.md) · [현재 월드 API](../multi-world-runtime/api.ko.md) · [에디터의 캔버스 도구](../../../packages/editor/PANELS.ko.md) · [현재 학습 관전 사용법](../reinforcement-learning-editor/v3/implementation.ko.md#watch)
 
+[P0~P5 개발 계획](development.ko.md) · [인수 시험 18개](development.ko.md#acceptance) · [01~05 모드별 프롬프트](prompt.ko.md)
+
 **목표는 게임이 평소 쓰는 장면을 한 번 정의하고, 사용자가 월드를 고르면 같은 장면을 어느 월드 뷰포트에서나 볼 수 있게 하는 것이다.** 게임을 추가할 때 강화학습 에디터와 월드 관리자의 소스 코드를 고치는 일을 없앤다. 캐릭터, 배경, 모션과 효과를 어떻게 그리는지는 게임이 결정한다. 에디터는 어느 월드를 어느 카메라로 볼지 결정한다.
 
 이 문서의 1~2절은 현행 동작과 재현 결과다. 3절부터는 제안이다. 새 포트, 선언과 예시는 아직 제공하는 API가 아니다. 이번 변경은 설계 제안까지이며 현재 Spellimals 관전은 계속 사용할 수 있다.
@@ -234,7 +236,7 @@ const src = { tool: 'rl-environments', port: 'decision' }
 console.log(catalog[src.tool].outputs, catalog.viewport.inputs)
 try {
   validateWires([{ from: src, to: { tool: 'viewport', port: 'world' } }], id => catalog[id])
-} catch (e) { console.log(e.code ?? e.message) }
+} catch (e) { console.log(e.data?.code ?? e.code, e.message) }
 const runtime = compileWorlds({ version: 1, definitions: [
   { id: 'room', game: game(entity('Target', component('hp', 5))) }
 ]}).create()
