@@ -71,7 +71,15 @@ export type Draw = Readonly<{
   status: 'exact' | 'bounded' | 'overLimit'
 }>
 export type Demand = Readonly<{ page: Page; users: readonly Id[]; rank: number }>
+export type HierarchyMetrics = Readonly<{
+  original: number
+  visited: number
+  represented: number
+  aggregate: number
+  occluded: number
+}>
 export type Choice = Readonly<{
+  hierarchy?: HierarchyMetrics
   view: Id
   draws: readonly Draw[]
   needs: readonly Demand[]
@@ -148,13 +156,14 @@ export type FarReport = Readonly<{
   deviceGeneration: number
   submission: number
   selection: Choice
-  counts: Readonly<{
-    draws: number
-    pages: number
-    requests: number
-    omitted: number
-    directVisible: null
-  }>
+  counts: Partial<HierarchyMetrics> &
+    Readonly<{
+      draws: number
+      pages: number
+      requests: number
+      omitted: number
+      directVisible: null
+    }>
   bytes: CacheStats
   fallback: readonly string[]
   violations: readonly string[]

@@ -22,6 +22,7 @@ import type {
 } from './types'
 
 export type * from './types'
+export { farDepthProof } from './depth'
 export { farHierarchy, type FarDirectory } from './hierarchy'
 export { farLimits, farPageDigest } from './pages'
 
@@ -167,8 +168,15 @@ export function createFarSession(
               submission: r.submission,
               selection,
               counts: {
+                ...selection.hierarchy,
                 draws: selection.draws.length,
-                pages: new Set(selection.draws.flatMap((d) => d.pages)).size,
+                pages: new Set(
+                  selection.draws.flatMap((d) =>
+                    d.pages.map((p) =>
+                      JSON.stringify([p.source.key, p.source.revision, p.part, p.address, p.bake]),
+                    ),
+                  ),
+                ).size,
                 requests: selection.needs.length,
                 omitted: selection.omitted.length,
                 directVisible: null,

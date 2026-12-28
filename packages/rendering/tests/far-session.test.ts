@@ -1,3 +1,4 @@
+import { farOcclusion } from '../src/far/session/occlusion'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { far } from '../src/features'
@@ -22,7 +23,7 @@ function take<T>(r: Result<T>) {
   if (!r.ok) throw Error(JSON.stringify(r.error))
   return r.value
 }
-const document = render.define(
+const base = render.define(
   'farSample',
   lit.document,
   far.sampling({ id: 'field', seed: 128, spatial: 'blue', temporal: 'fixed', sequence: 'stbn' }),
@@ -39,8 +40,8 @@ const world = { ...lit.world, instances: lit.world.instances.slice(0, 20) }
 const source = { key: 'stbn', revision: 1, manifest: 'stbn.1' }
 const empty: Provider = { source, roots: [], read: async () => new Uint8Array() }
 const size = [96, 48] as const
-function start(opts: SessionOptions = {}, provider = empty) {
-  const device = createRecordingDevice()
+function start(opts: SessionOptions = {}, provider = empty, document = base, compute = true) {
+  const device = createRecordingDevice({ compute })
   const plan = render.compile(document, device.capabilities)
   assert(plan.far)
   const session = take(createFarSession({ ...plan, far: plan.far }, [provider], farLimits, opts))
@@ -219,3 +220,40 @@ test('T8: roots cannot become visible mid-frame, stale generation and budget +1 
   }
   assert.equal(session.stats().cacheBytes, 0)
 })
+for (const compute of [true, false])
+  test(
+    'T9: optional far visibility binds the current pyramid or falls back to normal depth, compute ' +
+      compute,
+    async () => {
+      const scene = render.define('farVisibility', base, farOcclusion())
+      const { session, renderer, request, open, device } = start({}, empty, scene, compute)
+      try {
+        const views = await open()
+        const lease = take(session.prepare(request(), world))
+        const group = createDisplayGroup(session.hooks)
+        group.render({ views, seq: 1, time: 1, delta: 0, lease: lease.id })
+        const compact = views[0].plan.passes.find((p) => p.pass.id === 'far.compact')
+        assert.equal(!!compact, compute)
+        if (compact)
+          assert(compact.reads.some((x) => x.read.resource === 'geometry.pyramid' && !x.read.previous))
+        assert(views[0].inspect().far)
+        const end = session.complete()
+        group.render({
+          views,
+          seq: 2,
+          time: 2,
+          delta: 0,
+          lease: take(session.prepare(request(2), world)).id,
+        })
+        take(await end)
+        assert.equal(session.stats().held, 1)
+        device.lose('test')
+        await Promise.resolve()
+        assert.equal(session.stats().held, 0)
+        group.dispose()
+      } finally {
+        session.dispose()
+        renderer.dispose()
+      }
+    },
+  )

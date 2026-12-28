@@ -15,7 +15,7 @@ export type FarDirectory = Readonly<{
   roots: readonly SpaceNode[]
   pages: ReadonlyMap<string, Page>
   /** Optional visibility proof and implementation restrictions for one consumer. */
-  visibility?(request: Request, eye: Eye): Pick<SpaceOptions, 'allowed' | 'occluded'>
+  visibility?(request: Request, eye: Eye): Pick<SpaceOptions, 'allowed' | 'occluded' | 'refine'>
 }>
 
 /** Bind an immutable ownership directory once, without visiting hidden children during display.
@@ -68,6 +68,7 @@ export function farHierarchy(
           needs: Demand[] = [],
           omitted: Choice['omitted'][number][] = [],
           history: SpaceHistory[] = []
+        const hierarchy = { original: 0, visited: 0, represented: 0, aggregate: 0, occluded: 0 }
         const lineage = JSON.stringify([
           request.publication.world,
           request.publication.lineage,
@@ -83,11 +84,19 @@ export function farHierarchy(
           const cut = choose(d.roots, eye, d.policy, {
             ...d.visibility?.(request, eye),
             resident: (id) => !!lookup(page(id)),
-            previous: !eye.cut && last?.lineage === lineage ? last.history[i] : undefined,
+            previous:
+              eye.previous !== null && !eye.cut && last?.lineage === lineage
+                ? last.history[i]
+                : undefined,
           })
+          hierarchy.original += d.roots.reduce((sum, node) => sum + node.count, 0)
+          hierarchy.visited += cut.visited
+          hierarchy.occluded += cut.omitted.filter((o) => o.reason === 'occluded').length
           history.push(cut.history)
           for (const item of cut.draws) {
             const { candidate, node, error, status } = item
+            hierarchy.represented += node.count
+            if (!['original', 'trianglePage'].includes(candidate.form)) hierarchy.aggregate++
             draws.push({
               owner: d.owner,
               node: node.id,
@@ -106,7 +115,7 @@ export function farHierarchy(
           for (const item of cut.omitted) omitted.push(item)
         }
         staged.set(eye.id, { lineage, history })
-        return { view: eye.id, draws, needs, omitted }
+        return { view: eye.id, draws, needs, omitted, hierarchy }
       })
     },
     accepted(request, view) {
