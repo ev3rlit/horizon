@@ -1,18 +1,23 @@
 # Everlight Engine
 
-# **Declarative by Design.**
+**Declarative by Design.** **Composable by Nature.** **Data-Driven by Definition.**<br>
+**Data-Oriented by Execution.** **AI-Native by Architecture.**
 
-# **Composable by Nature.**
+## Expressiveness through Composition
 
-# **Data-Driven by Definition.**
+<img src="docs/stills/everlight-spatial.gif" width="100%" alt="Everlight의 원형 투영대에서 황록색 스캔이 퍼지며 홀로그램 지형과 세 지점의 고도가 차례로 나타난다.">
 
-# **Data-Oriented by Execution.**
+*One [signal](docs/guides/language/signals.ko.md) drives the dial, terrain scan, and elevation markers. Rendered in [Everlight](docs/guides/presentation/scene.ko.md) with WebGL 2.*
 
-# **AI-Native by Architecture.**
+## Engine Architecture
 
-**An engine that turns imagination into game worlds.**
+[![Everlight 전체 아키텍처. 제작 도구에서 합성한 선언을 게임과 월드, 연산과 실행, 장면과 렌더링 계획으로 컴파일한다. 각 영역은 호스팅과 학습, 모델링과 모션, 그래픽 출력으로 이어진다.](docs/stills/everlight-architecture.svg)](docs/stills/everlight-architecture.svg)
+
+Everlight는 [함수로 합성한 선언](docs/guides/language/composition.ko.md)을 영역별 실행 계획으로 컴파일합니다. 게임과 미리 보기, 자동 검사는 같은 계획을 공유하면서 상태와 시간을 독립적으로 관리합니다.
 
 ## Engine Philosophy
+
+**An engine that turns imagination into game worlds.**
 
 > We are rethinking how we express games.
 >
