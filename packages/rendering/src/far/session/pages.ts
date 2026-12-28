@@ -114,9 +114,17 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
       activeReads--
       e.controller.abort()
     }
-    if (e.offset) pipeline.release?.(e.page)
     cacheBytes -= e.page.decodedBytes
     evicted++
+    if (e.offset) {
+      // A faulty external release must not leave later pins or reservations stranded.
+      try {
+        pipeline.release?.(e.page)
+      } catch (error) {
+        lastError = asFault(error, 'farPage').data
+        failed++
+      }
+    }
   }
   const add = (provider: Provider, replace = false) => {
     const { source, roots: list } = provider
@@ -141,7 +149,14 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
     const bytes = pages.reduce((n, p) => n + p.decodedBytes, 0)
     budget('cacheBytes', bytes, limits.cacheBytes)
     budget('totalBytes', bytes, limits.totalBytes)
-    budget('hostBytes', bytes, limits.hostBytes)
+    // The final outstanding root must coexist with its encoded input. Check
+    // the worst completion order before retiring the previous publication.
+    const largest = pages.reduce((n, p) => Math.max(n, p.bytes), 0)
+    budget('hostBytes', bytes + largest, limits.hostBytes)
+    for (const p of pages) {
+      budget('flightBytes', p.bytes + p.decodedBytes, limits.flightBytes)
+      budget('encodedBytes', p.bytes, limits.encodedBytes)
+    }
     sources.set(source.key, changed)
     roots = new Set(pages.map(keyOf))
     for (const e of entries.values()) if (e.page.source.key === source.key) drop(e)

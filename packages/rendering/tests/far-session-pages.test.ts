@@ -77,3 +77,31 @@ test('stale asynchronous completions, mismatches and single byte overruns cannot
   assert.equal(store.stats().lastError?.code, 'render.farPage')
   assert.equal(store.stats().flightBytes + store.stats().cacheBytes + store.stats().hostBytes, 0)
 })
+test('invalid replacement or release callback cannot break an admitted root or strand accounting', async () => {
+  const a = await make('root')
+  const store = pageStore(
+    { ...farLimits, hostBytes: 8 },
+    {
+      release() {
+        throw Error('external disposal')
+      },
+    },
+  )
+  store.add({ source, roots: [a], read: async () => bytes })
+  store.schedule([])
+  await store.flush()
+  store.begin()
+  const next = { ...source, revision: 2 }
+  assert.throws(
+    () =>
+      store.add(
+        { source: next, roots: [{ ...a, source: next, bytes: 5 }], read: async () => bytes },
+        true,
+      ),
+    codeOf('render.executionBudget'),
+  )
+  assert.equal(store.lookup(a), bytes)
+  store.close()
+  assert.equal(store.stats().failed, 1)
+  assert.equal(store.stats().hostBytes, 0)
+})

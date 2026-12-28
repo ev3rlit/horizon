@@ -648,6 +648,13 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       if (stuck !== null) throw stuck
       return
     }
+    // Reject missing identity before entering the recovery block that drops live storage.
+    if (instance.ready.plan.far)
+      throw fault(
+        'farReceipt',
+        ['display', id],
+        'A far view requires a prepared display group and session.',
+      )
     try {
       const prepared = prepareFrame(instance, input)
       const ticket = core.retention?.reserve([prepared.candidate])

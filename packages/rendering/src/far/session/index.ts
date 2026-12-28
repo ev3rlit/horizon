@@ -93,6 +93,8 @@ export function createFarSession(
 ) {
   return attempt<Session>(() => {
     if (plan.far?.version !== 1) fail('farLink', ['plan'], 'A linked v3 plan is required.')
+    if (!options.select && plan.far.requiredSources.some((s) => s.kind !== 'samples'))
+      fail('farOwnership', ['select'], 'A spatial source needs a selection policy.')
     const pages = pageStore(Object.freeze({ ...limits }), options)
     for (const p of providers) pages.add(p)
     for (const source of plan.far.requiredSources)
@@ -218,7 +220,6 @@ export function createFarSession(
           validate(ctx, g, cut) {
             const { lease } = read(ctx)
             if (device && device !== ctx.device) wrong('device')
-            device = ctx.device
             const id = ctx.display!
             const group = stagedBy.get(id)
             const a = active()
@@ -231,6 +232,7 @@ export function createFarSession(
               a.colors.find((e) => e.id === id.view)?.cut !== cut
             )
               wrong('participants')
+            device = ctx.device
           },
           lost() {
             dispose()
@@ -371,7 +373,14 @@ export function createFarSession(
       async complete() {
         const last = lastSubmission,
           held = quarantined
-        if (!device) return attempt(() => wrong('device'))
+        // A failed first preflight cannot have reached the device.
+        if (!device)
+          return attempt(() => {
+            if (held && quarantined === held) {
+              quarantined = undefined
+              release(held)
+            }
+          })
         try {
           await device.idle()
         } catch (error) {
