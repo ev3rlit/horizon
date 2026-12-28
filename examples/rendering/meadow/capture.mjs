@@ -3,10 +3,11 @@ import { join } from 'node:path'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { startBrowser, renderPage, output } from './test-browser.mjs'
+import { trail } from './trail.mjs'
 
 const browser = await startBrowser()
 try {
-  const paths = { walk: [1, 12], flight: [6, 15] }
+  const paths = { walk: [1, 12], flight: [6, 15], forest: [3, 12] }
   const selected = process.argv[2]
   if (selected) assert.ok(Object.hasOwn(paths, selected))
   for (const [name, [view, seconds]] of Object.entries(paths)) {
@@ -19,6 +20,7 @@ try {
       'meadow/?view=' + view,
     )
     await page.waitForFunction(() => document.body.dataset.settled === '1')
+    if (name === 'forest') await page.evaluate(trail, 0)
     const saved = page.waitForEvent('download')
     const info = await page.evaluate(
       async ({ seconds, name }) => {

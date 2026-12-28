@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import { startBrowser, renderPage, output } from './test-browser.mjs'
+import { trail } from './trail.mjs'
 
 export function describe(rows) {
   const pick = (list, p) => list.sort((a, b) => a - b)[Math.ceil(p * list.length) - 1] ?? null
@@ -36,10 +37,14 @@ export function describe(rows) {
     candidates: [Math.min(...values('candidates')), Math.max(...values('candidates'))],
   }
 }
-const [mode = 'full', singleApi, singleHeight] = process.argv.slice(2)
+const [mode = 'full', singleApi, singleHeight, reachArg] = process.argv.slice(2)
+const canopy = mode === 'canopy'
+const forest = mode === 'forest'
+const soak = mode === 'soak'
+if (reachArg) assert.ok(['1', '2', '4', '8'].includes(reachArg) && mode !== 'stress')
 const quick = mode === 'probe'
 const stress = mode === 'stress'
-assert.ok(['probe', 'stress', 'full'].includes(mode))
+assert.ok(['probe', 'stress', 'full', 'repeat', 'soak', 'forest', 'canopy'].includes(mode))
 if (singleApi) assert.ok(['webgpu', 'webgl2'].includes(singleApi))
 if (singleHeight) assert.ok(['1080', '2160'].includes(singleHeight))
 const browser = await startBrowser()
@@ -47,7 +52,7 @@ const summary = []
 try {
   for (const api of singleApi ? [singleApi] : ['webgpu', 'webgl2']) {
     for (const height of singleHeight ? [Number(singleHeight)] : [1080, 2160]) {
-      for (const reach of stress ? [1, 2, 4, 8] : [2]) {
+      for (const reach of stress ? [1, 2, 4, 8] : [Number(reachArg ?? 2)]) {
         const { page, hardware, startup, check, advance } = await renderPage(
           browser,
           api,
@@ -59,9 +64,29 @@ try {
         console.log(JSON.stringify(facts))
         await advance(quick ? 24 : 90)
         const runs = []
-        for (const id of stress ? [1] : quick ? [1, 3, 6] : [1, 2, 3, 4, 5, 7, 8, 6]) {
+        if (soak) page.setDefaultTimeout(130000)
+        for (const id of canopy || forest
+          ? [3]
+          : soak
+            ? [6]
+            : stress
+              ? [1]
+              : quick
+                ? [1, 3, 6]
+                : [1, 2, 3, 4, 5, 7, 8, 6]) {
           const warmup = quick ? 16 : 48
-          const duration = quick ? 1100 : id === 6 ? 15000 : 3200
+          if (forest) await page.evaluate(trail, warmup)
+          const duration = canopy
+            ? 8000
+            : forest
+              ? 12000
+              : soak
+                ? 75000
+                : quick
+                  ? 1100
+                  : id === 6
+                    ? 15000
+                    : 3200
           await page.evaluate((view) => {
             window.framesForTest.length = 0
             window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit' + view }))
@@ -102,13 +127,18 @@ try {
             assert.ok(!ids.has(row.submission))
             ids.add(row.submission)
           }
+          if (forest) {
+            const a = rows[0].pose,
+              b = rows.at(-1).pose
+            assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 25)
+          }
           const totals = describe(rows)
           console.log(JSON.stringify({ view: id, ...totals }))
           runs.push({ view: id, warmup, duration, totals, rows })
           await check()
         }
         const aggregate = describe(runs.flatMap((s) => s.rows))
-        const stem = mode + '-' + api + '-' + height + (stress ? '-' + reach : '')
+        const stem = mode + '-' + api + '-' + height + (stress || reachArg ? '-' + reach : '')
         writeFileSync(
           join(output, stem + '.json.gz'),
           gzipSync(JSON.stringify({ facts, runs, aggregate }), { level: 9 }),
@@ -119,7 +149,10 @@ try {
     }
   }
   writeFileSync(
-    join(output, [mode, singleApi, singleHeight, 'summary'].filter(Boolean).join('-') + '.json'),
+    join(
+      output,
+      [mode, singleApi, singleHeight, reachArg, 'summary'].filter(Boolean).join('-') + '.json',
+    ),
     JSON.stringify(summary, null, 2) + '\n',
   )
 } finally {

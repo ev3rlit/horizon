@@ -15,7 +15,9 @@ export const startBrowser = () =>
 // No dev server, hot reload or third-party page can influence the capture.
 export async function renderPage(browser, api, height, extra = '', path = 'meadow/?view=1') {
   const editor = path === 'editor'
-  const root = resolve(editor ? 'packages/editor/dist' : (process.env.WILDERNESS_BUILD ?? 'artifacts/demos'))
+  const root = resolve(
+    editor ? 'packages/editor/dist' : (process.env.WILDERNESS_BUILD ?? 'artifacts/demos'),
+  )
   const width = (height * 16) / 9
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
   page.setDefaultTimeout(60000)
