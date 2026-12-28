@@ -69,6 +69,10 @@ function ChooseWorld({
             <Columns2 />
             시네마틱 편집
           </a>
+          <a className="button" href="./?sample=red-mesa">
+            <Globe />
+            TALUS · 붉은 고원
+          </a>
           <a className="button" href="./?sample=pickup">
             <Truck />
             TALUS 픽업트럭
@@ -102,6 +106,14 @@ async function launch(file?: File) {
       return
     }
     const sample = query?.get('sample')
+    if (sample === 'red-mesa') {
+      const { Project } = await import('../../../examples/procedural-world/red-mesa/project')
+      if (!closed) {
+        document.title = 'TALUS · 붉은 고원 · Everlight 에디터'
+        root.render(<Project editor />)
+      }
+      return
+    }
     if (sample === 'pickup') {
       const { Project } = await import('../../../examples/procedural-modeling/pickup/project')
       if (!closed) {

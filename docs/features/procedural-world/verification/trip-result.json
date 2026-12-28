@@ -1,0 +1,361 @@
+{
+  "courses": [
+    {
+      "id": "A",
+      "driver": "test-controls",
+      "rateHz": 120,
+      "initialMps": 15,
+      "seed": 731,
+      "shelf": -52,
+      "bedLength": 1580,
+      "chassis": {
+        "halfTrack": 0.8337,
+        "radius": 0.405,
+        "frontZ": -1.65,
+        "rearZ": 1.75,
+        "halfWidth": 1.1979293823242188,
+        "nose": 2.6070001125335693,
+        "tail": 2.8330000020861625
+      },
+      "recipe": "76f26e90159d422ecdda21866ce0e853cfb30f1b57aadf9c9a7fb124f15c2d66",
+      "input": "dbdad43f9e35da94853ddbddb7e2d3119e16d75ef35a2d90add8357509ddcfe8",
+      "trace": "af62f8da8a48916990727a893e2d226ad42c8468831d621fb1a162bc09f0dd99",
+      "stages": {
+        "approach": 0,
+        "exit": 5200,
+        "access": 5536,
+        "yard": 7208,
+        "return-access": 9056,
+        "merge": 10728,
+        "outbound": 11448,
+        "south-turn": 19064,
+        "inbound": 20496,
+        "north-turn": 35216,
+        "finish": 36664
+      },
+      "steps": 38960,
+      "entered": 265,
+      "reentered": 135,
+      "offset": 0.4389192920267533,
+      "commandCount": 4870
+    },
+    {
+      "id": "A",
+      "driver": "test-controls",
+      "rateHz": 120,
+      "initialMps": 15,
+      "seed": 731,
+      "shelf": -52,
+      "bedLength": 2080,
+      "chassis": {
+        "halfTrack": 0.8337,
+        "radius": 0.405,
+        "frontZ": -1.65,
+        "rearZ": 2.25,
+        "halfWidth": 1.1979293823242188,
+        "nose": 2.6070001125335693,
+        "tail": 3.3330000020861625
+      },
+      "recipe": "76f26e90159d422ecdda21866ce0e853cfb30f1b57aadf9c9a7fb124f15c2d66",
+      "input": "c9753016062ab08a415c8c5f506025fbb32c3f7d7bc16d0ef0b6dcd4886e29db",
+      "trace": "770f1e7f9968257ee4355b8bcc600b108209bf83eeb9cb500041cc6993949906",
+      "stages": {
+        "approach": 0,
+        "exit": 5200,
+        "access": 5536,
+        "yard": 7208,
+        "return-access": 9056,
+        "merge": 10728,
+        "outbound": 11448,
+        "south-turn": 19064,
+        "inbound": 20496,
+        "north-turn": 35216,
+        "finish": 36664
+      },
+      "steps": 38960,
+      "entered": 265,
+      "reentered": 135,
+      "offset": 0.43539667929815096,
+      "commandCount": 4870
+    },
+    {
+      "id": "B",
+      "driver": "test-controls",
+      "rateHz": 120,
+      "initialMps": 15,
+      "seed": 941,
+      "shelf": -52,
+      "bedLength": 1580,
+      "chassis": {
+        "halfTrack": 0.8337,
+        "radius": 0.405,
+        "frontZ": -1.65,
+        "rearZ": 1.75,
+        "halfWidth": 1.1979293823242188,
+        "nose": 2.6070001125335693,
+        "tail": 2.8330000020861625
+      },
+      "recipe": "687cbd1677d7105d85c39ab7cb30ee1f04c03e43e518f8ab6cc3c9719043ad33",
+      "input": "dbdad43f9e35da94853ddbddb7e2d3119e16d75ef35a2d90add8357509ddcfe8",
+      "trace": "af62f8da8a48916990727a893e2d226ad42c8468831d621fb1a162bc09f0dd99",
+      "stages": {
+        "approach": 0,
+        "exit": 5200,
+        "access": 5536,
+        "yard": 7208,
+        "return-access": 9056,
+        "merge": 10728,
+        "outbound": 11448,
+        "south-turn": 19064,
+        "inbound": 20496,
+        "north-turn": 35216,
+        "finish": 36664
+      },
+      "steps": 38960,
+      "entered": 265,
+      "reentered": 135,
+      "offset": 0.4389192920267533,
+      "commandCount": 4870
+    },
+    {
+      "id": "B",
+      "driver": "test-controls",
+      "rateHz": 120,
+      "initialMps": 15,
+      "seed": 941,
+      "shelf": -52,
+      "bedLength": 2080,
+      "chassis": {
+        "halfTrack": 0.8337,
+        "radius": 0.405,
+        "frontZ": -1.65,
+        "rearZ": 2.25,
+        "halfWidth": 1.1979293823242188,
+        "nose": 2.6070001125335693,
+        "tail": 3.3330000020861625
+      },
+      "recipe": "687cbd1677d7105d85c39ab7cb30ee1f04c03e43e518f8ab6cc3c9719043ad33",
+      "input": "c9753016062ab08a415c8c5f506025fbb32c3f7d7bc16d0ef0b6dcd4886e29db",
+      "trace": "770f1e7f9968257ee4355b8bcc600b108209bf83eeb9cb500041cc6993949906",
+      "stages": {
+        "approach": 0,
+        "exit": 5200,
+        "access": 5536,
+        "yard": 7208,
+        "return-access": 9056,
+        "merge": 10728,
+        "outbound": 11448,
+        "south-turn": 19064,
+        "inbound": 20496,
+        "north-turn": 35216,
+        "finish": 36664
+      },
+      "steps": 38960,
+      "entered": 265,
+      "reentered": 135,
+      "offset": 0.43539667929815096,
+      "commandCount": 4870
+    },
+    {
+      "id": "C",
+      "driver": "test-controls",
+      "rateHz": 120,
+      "initialMps": 15,
+      "seed": 731,
+      "shelf": -60,
+      "bedLength": 1580,
+      "chassis": {
+        "halfTrack": 0.8337,
+        "radius": 0.405,
+        "frontZ": -1.65,
+        "rearZ": 1.75,
+        "halfWidth": 1.1979293823242188,
+        "nose": 2.6070001125335693,
+        "tail": 2.8330000020861625
+      },
+      "recipe": "2186b53420abae9f9e9be2dc5f4d56bfc7dd4b8f2bf1e2650657ba1453cd3039",
+      "input": "40120a62994846795d7e9b6eba2ca53d8f85a1cb0a85d2aa9f2f8bb034975bde",
+      "trace": "dc5034d0c3c39e396ffab267eabc94fdf49913fb5ee3f49b35af9df04af9aefa",
+      "stages": {
+        "approach": 0,
+        "exit": 5200,
+        "access": 5536,
+        "yard": 7208,
+        "return-access": 9056,
+        "merge": 10728,
+        "outbound": 11448,
+        "south-turn": 19104,
+        "inbound": 20544,
+        "north-turn": 35304,
+        "finish": 36752
+      },
+      "steps": 39048,
+      "entered": 265,
+      "reentered": 135,
+      "offset": 0.3595800450276556,
+      "commandCount": 4881
+    },
+    {
+      "id": "C",
+      "driver": "test-controls",
+      "rateHz": 120,
+      "initialMps": 15,
+      "seed": 731,
+      "shelf": -60,
+      "bedLength": 2080,
+      "chassis": {
+        "halfTrack": 0.8337,
+        "radius": 0.405,
+        "frontZ": -1.65,
+        "rearZ": 2.25,
+        "halfWidth": 1.1979293823242188,
+        "nose": 2.6070001125335693,
+        "tail": 3.3330000020861625
+      },
+      "recipe": "2186b53420abae9f9e9be2dc5f4d56bfc7dd4b8f2bf1e2650657ba1453cd3039",
+      "input": "ff97a9752e0268e661a0d9fd9a908d68d91c1899aa144193e50e3fe7160ae1b4",
+      "trace": "97cd249292b929f50fa6e2379486c9ef610d6f51f93ec448af8caae031c93463",
+      "stages": {
+        "approach": 0,
+        "exit": 5200,
+        "access": 5536,
+        "yard": 7208,
+        "return-access": 9056,
+        "merge": 10728,
+        "outbound": 11448,
+        "south-turn": 19104,
+        "inbound": 20544,
+        "north-turn": 35304,
+        "finish": 36752
+      },
+      "steps": 39048,
+      "entered": 265,
+      "reentered": 135,
+      "offset": 0.3548562954656518,
+      "commandCount": 4881
+    },
+    {
+      "id": "D",
+      "driver": "test-controls",
+      "rateHz": 120,
+      "initialMps": 15,
+      "seed": 941,
+      "shelf": -60,
+      "bedLength": 1580,
+      "chassis": {
+        "halfTrack": 0.8337,
+        "radius": 0.405,
+        "frontZ": -1.65,
+        "rearZ": 1.75,
+        "halfWidth": 1.1979293823242188,
+        "nose": 2.6070001125335693,
+        "tail": 2.8330000020861625
+      },
+      "recipe": "24bd1130f16c567d1b2a54e9d5706ab312e95721a4bbde4b7bf1cd54e910de45",
+      "input": "40120a62994846795d7e9b6eba2ca53d8f85a1cb0a85d2aa9f2f8bb034975bde",
+      "trace": "dc5034d0c3c39e396ffab267eabc94fdf49913fb5ee3f49b35af9df04af9aefa",
+      "stages": {
+        "approach": 0,
+        "exit": 5200,
+        "access": 5536,
+        "yard": 7208,
+        "return-access": 9056,
+        "merge": 10728,
+        "outbound": 11448,
+        "south-turn": 19104,
+        "inbound": 20544,
+        "north-turn": 35304,
+        "finish": 36752
+      },
+      "steps": 39048,
+      "entered": 265,
+      "reentered": 135,
+      "offset": 0.3595800450276556,
+      "commandCount": 4881
+    },
+    {
+      "id": "D",
+      "driver": "test-controls",
+      "rateHz": 120,
+      "initialMps": 15,
+      "seed": 941,
+      "shelf": -60,
+      "bedLength": 2080,
+      "chassis": {
+        "halfTrack": 0.8337,
+        "radius": 0.405,
+        "frontZ": -1.65,
+        "rearZ": 2.25,
+        "halfWidth": 1.1979293823242188,
+        "nose": 2.6070001125335693,
+        "tail": 3.3330000020861625
+      },
+      "recipe": "24bd1130f16c567d1b2a54e9d5706ab312e95721a4bbde4b7bf1cd54e910de45",
+      "input": "ff97a9752e0268e661a0d9fd9a908d68d91c1899aa144193e50e3fe7160ae1b4",
+      "trace": "97cd249292b929f50fa6e2379486c9ef610d6f51f93ec448af8caae031c93463",
+      "stages": {
+        "approach": 0,
+        "exit": 5200,
+        "access": 5536,
+        "yard": 7208,
+        "return-access": 9056,
+        "merge": 10728,
+        "outbound": 11448,
+        "south-turn": 19104,
+        "inbound": 20544,
+        "north-turn": 35304,
+        "finish": 36752
+      },
+      "steps": 39048,
+      "entered": 265,
+      "reentered": 135,
+      "offset": 0.3548562954656518,
+      "commandCount": 4881
+    }
+  ],
+  "edit": {
+    "driver": "test-controls",
+    "precision": "detail",
+    "editM": 12,
+    "before": {
+      "step": 7200,
+      "trace": "34699d029a53d11138fa23dc5a822479764ad3d1323df7d71e5f68be0e80cd43",
+      "reached": 1276.780955219023,
+      "contacts": [
+        "asphalt"
+      ]
+    },
+    "oldControls": {
+      "edge": {
+        "step": 4310,
+        "wheel": "FL",
+        "surface": "gravel",
+        "x": 90.66256608320637,
+        "z": 350.2671811750466
+      },
+      "step": 4312,
+      "trace": "f2a94371dedd2f92a5feb9e5c2513642539c05fee6f9f31d8bceae21d121afd6",
+      "reached": 865.5171220584265,
+      "contacts": [
+        "asphalt",
+        "gravel"
+      ]
+    },
+    "newControls": {
+      "step": 7200,
+      "trace": "b0548e43e9bd24b336372ffd5106ea14a1891bd016aa3ea61f69e6eb5f6cec3c",
+      "reached": 1276.6966227210837,
+      "contacts": [
+        "asphalt"
+      ]
+    },
+    "after": {
+      "step": 7200,
+      "trace": "34699d029a53d11138fa23dc5a822479764ad3d1323df7d71e5f68be0e80cd43",
+      "reached": 1276.780955219023,
+      "contacts": [
+        "asphalt"
+      ]
+    }
+  }
+}

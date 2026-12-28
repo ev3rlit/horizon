@@ -46,6 +46,7 @@ export const scatterRuleSchema = z.strictObject({
   height: band(z.number()).optional(),
   slope: band(z.number().nonnegative()).optional(),
   moisture: band(ratio).optional(),
+  eligibility: idSchema.optional(),
 })
 export type ScatterRule = Readonly<z.input<typeof scatterRuleSchema>>
 export type ScatterArea = Area
@@ -53,6 +54,8 @@ export type ScatterArea = Area
 export type ScatterSources = Readonly<{
   ground: Pick<Ground, 'height' | 'normal'>
   moisture?: (x: number, z: number) => number
+  /** A declared mask must also cover the minimum-distance halo. */
+  eligible?: (id: string, x: number, z: number) => boolean
 }>
 export type ScatterPlan = Readonly<{
   rule: Readonly<z.output<typeof scatterRuleSchema>>
@@ -154,6 +157,8 @@ export function compileScatter(input: ScatterRule): Result<ScatterPlan> {
             const bounds = read.data
             if (rule.moisture && !moisture)
               throw fault('scatterInput', ['moisture'], 'This rule needs a moisture sampler.')
+            if (rule.eligibility && !sources.eligible)
+              throw fault('scatterInput', ['eligibility'], 'The rule requires an eligibility mask.')
             if (density === 0) return []
             const { halo, left, bottom, right, top, radius, index } = gridOf(
               bounds,
@@ -165,6 +170,15 @@ export function compileScatter(input: ScatterRule): Result<ScatterPlan> {
             const eligible = new Map<number, Candidate>()
             for (const { i, j, x, z, rank } of sites.value) {
               if (rank >= density) continue
+              if (rule.eligibility) {
+                const include = sources.eligible!(rule.eligibility, x, z)
+                if (typeof include !== 'boolean')
+                  throw fault('scatterInput', ['eligibility'], 'Expected a boolean mask sample.', {
+                    i,
+                    j,
+                  })
+                if (!include) continue
+              }
               const y = ground.height(x, z)
               if (!Number.isFinite(y))
                 throw fault('scatterInput', ['height'], 'Expected a finite ground height.', { i, j })

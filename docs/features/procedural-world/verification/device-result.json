@@ -1,0 +1,263 @@
+{
+  "platform": "Apple M1 Max, 32 GiB, macOS 26.2, Metal 4, AC power, headless Chrome, scale 1",
+  "buildDigest": "SHA-256 of ordered JSON of built asset digests (report.build)",
+  "screenshots": "SHA-256 of original PNGs",
+  "recording": "VP9 WebM, canvas.captureStream(60), FFprobe decoded frame count and last packet PTS. Observations are Playwright checks during recording, not benchmark samples.",
+  "runs": [
+    {
+      "name": "gl8",
+      "revision": "ae7c0d1e289318b5ef9f62511827c6e2a6b917a2",
+      "host": "example",
+      "api": "webgl2",
+      "run": "check",
+      "width": 1920,
+      "height": 1080,
+      "chrome": "159.0.8154.113",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "build": "b79b157c1e756d70b6e7ae6c754d91e40d046b59a56b6afcde634f9cdd8fda92",
+      "screenshots": {
+        "controls": "22f4b8b556defca37abde1461bde9248061f33872b9593f900c765d0f415f256",
+        "follow": "7ea643d973c970f629ec663c573ae7fe958d616fdb20beab47121e918cd210aa",
+        "vista": "d2cb76b8d4737e9aa28eefe32e9c0c817b98d8da2c9bb5879d203c70348329d6",
+        "yard": "594b3c0c5184fc79af40e014394e0e409053521fb4c6d9b96d4c3f0be653d6d0",
+        "before": "cd6d0528d2a1ac86831ed03a06fc5171507ec71abfd32c3b3d753b26d3d8e8e2",
+        "after": "8140d061cf1bde8582f30c5a35f280f40e895fc68fb49bcdbab3f6eaf60cf85c",
+        "door": "c0d71c6837e4c9b2ab3ef3c87cfe068e3685f34cd9d7b07c9e4849d4f5996ca5",
+        "long": "972f68eb188e01d34853400232f0dbcc9451bf916d9732a809760b57873da76b",
+        "matte": "6a2ddc8a24dd29f86f8ce49762ab921c289cc6cf8be048dafdcedfb7e622b41d",
+        "sunset": "37f9cd1496a6df4192f707e1620d14803eab8f6b26498a4a495784182c96842e",
+        "gravel": "f99c284afd60857729fb17949029166fd5e9540bdbe3044d793f2af08359d433"
+      },
+      "gravelFrame": 410,
+      "returnedFrame": 1440,
+      "memory": {
+        "cpuBytes": 68801684,
+        "deviceBytes": 71327508,
+        "sharedBytes": 386404478,
+        "peakCpuBytes": 90238864,
+        "peakDeviceBytes": 71327508,
+        "peakSharedBytes": 386404478,
+        "handles": 172,
+        "owners": 3
+      },
+      "save": "eeffaeca8ea191cb1e825624d20aa77fe6352f697f2e2a36afeea0ba073a089e",
+      "reopened": false
+    },
+    {
+      "name": "editGPU8",
+      "revision": "ae7c0d1e289318b5ef9f62511827c6e2a6b917a2",
+      "host": "editor",
+      "api": "webgpu",
+      "run": "check",
+      "width": 1920,
+      "height": 1080,
+      "chrome": "159.0.8154.113",
+      "adapter": "apple metal-3",
+      "build": "14e7cffd4b50ec552a486525d0ba9cd2524322d2a8cb785311fac7ea92959d8a",
+      "screenshots": {
+        "controls": "97832d8fbc5ff9a0b8171a16de5fc6975d132e5b4a19dde5ad298cddd5bfc7bb",
+        "follow": "f6854e8e0e3393a9594b6815bea531b931631fa18219490d91108f894aaf7ef5",
+        "vista": "9e5a283ab1752c8dfabd380dc5c33d416325ad083fca489be59de46d7d8a79b5",
+        "yard": "fc610d9dd9fdc24049bd8f38ecc56f6a4957631605f5abc2053b836909a03457",
+        "before": "31a7543ccb9592331e0fdeb95f10c8d07de35d599847340f49edf7d01287d0f2",
+        "after": "4e15cdbb1e157ccb1cf007ef33b0292ee86617bed11633d3181a0a7cbd23f790",
+        "door": "2449be159733c1a915d133cc795756daaf51799a8b932b662442b365ed06592e",
+        "long": "b1edda9198927be9329cfa0648e9732be791e7d691c6b8fd6787225595de8f88",
+        "matte": "a6725c78992f739587c5f16193012dd75c427e6f349906fb133c4c0fa9449875",
+        "sunset": "9b079c1c183d7b91fc517d569e4ed7841103fc78f308c6f86998d99dbc5f05ad",
+        "gravel": "537afc4f794384fc0659f1b1a596aa0f7db0f66802c6d2b14fd1f9a747476031"
+      },
+      "gravelFrame": 409,
+      "returnedFrame": 1440,
+      "memory": {
+        "cpuBytes": 68801684,
+        "deviceBytes": 71327508,
+        "sharedBytes": 386453886,
+        "peakCpuBytes": 125160316,
+        "peakDeviceBytes": 71327508,
+        "peakSharedBytes": 386453886,
+        "handles": 184,
+        "owners": 3
+      },
+      "save": "eeffaeca8ea191cb1e825624d20aa77fe6352f697f2e2a36afeea0ba073a089e",
+      "reopened": true
+    },
+    {
+      "name": "editGL8",
+      "revision": "ae7c0d1e289318b5ef9f62511827c6e2a6b917a2",
+      "host": "editor",
+      "api": "webgl2",
+      "run": "check",
+      "width": 1920,
+      "height": 1080,
+      "chrome": "159.0.8154.113",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "build": "14e7cffd4b50ec552a486525d0ba9cd2524322d2a8cb785311fac7ea92959d8a",
+      "screenshots": {
+        "controls": "c957a876ab61e90a7a5d3d2ac6fe3f0c4a23e5ad907a00175967156249b1d2dd",
+        "follow": "fb3d8015954da92942ee5fa2ea07550bf29ba0818622eb622bf871370bdb927b",
+        "vista": "fc8b16662afafb3390d61f80515a19a0bd52d5d74920200630d09fb1d6e20684",
+        "yard": "fe2861453ca6c0768a189597ff33a7142c3d72530d0cff65f38fa7299b756cb1",
+        "before": "e171f21408678652bebf0d13f2906a51c7538bf2b47ce8d917ea861f58254bd4",
+        "after": "0d1384b291d24c81443ccd899717b58062a61e0231fe8d496d837538c71c88da",
+        "door": "84753bb2cd39933d8788686c2763a49d475b84a63203ab428a48bcb3b5a63136",
+        "long": "e342d89e48f520eb42477f93e1224ca6d2a2291fb250949240468e888ea20e44",
+        "matte": "5cf5a8984583d316a185e79f7363be3d6c6dc5f2201563e57dc748becde07206",
+        "sunset": "ffdef133497f93abe98080b77c54140fc8e36cac696e5c304ab8333db2ba5567",
+        "gravel": "40ad44878341a666b7e1eb34f5f517bbbedf4917fb1dd9fd6054b0ec7d69901e"
+      },
+      "gravelFrame": 418,
+      "returnedFrame": 1440,
+      "memory": {
+        "cpuBytes": 68801684,
+        "deviceBytes": 71327508,
+        "sharedBytes": 386404478,
+        "peakCpuBytes": 125160316,
+        "peakDeviceBytes": 71327508,
+        "peakSharedBytes": 386404478,
+        "handles": 172,
+        "owners": 3
+      },
+      "save": "eeffaeca8ea191cb1e825624d20aa77fe6352f697f2e2a36afeea0ba073a089e",
+      "reopened": true
+    },
+    {
+      "name": "film8",
+      "revision": "7610e860a5c8586d57feced6fcb0356c37c8d5f9",
+      "host": "example",
+      "api": "webgpu",
+      "run": "drive",
+      "width": 1920,
+      "height": 1080,
+      "chrome": "159.0.8154.113",
+      "adapter": "apple metal-3",
+      "build": "b79b157c1e756d70b6e7ae6c754d91e40d046b59a56b6afcde634f9cdd8fda92",
+      "screenshots": {
+        "controls": "0f09ec0c43cd91ff54111459e8c0363f7e903cede72a16c35366f2b0e9b41171",
+        "follow": "864a854dbc3bf6c1ad30da8c7d67b49e7d19160251ad78319c3f024844b44b8c",
+        "pass1": "f0022fffc24b02b2b5d2ec9d74d6b6ad1d514bcc2cb0276134ff90db0dd2d838",
+        "pass2": "ecad55cd208ea3bf989497e5247445a36e55bb19613d46c73d142186181c8450",
+        "pass3": "c42539909bec4ccc9954a601d0d6de0103cda8a7ad29d1fa4796220c9e1a8529"
+      },
+      "video": {
+        "sha256": "4889301ccdbf50e70d700a0022212b57f8ed90c85e58db89c9f98a1ae3ae15be",
+        "bytes": 2290956,
+        "observations": 33,
+        "first": 2,
+        "last": 1440,
+        "observedMs": 12266,
+        "p95ObservedMs": 973,
+        "decodedFrames": 40,
+        "lastPtsSeconds": 12.683
+      }
+    },
+    {
+      "name": "uhd8",
+      "revision": "7610e860a5c8586d57feced6fcb0356c37c8d5f9",
+      "host": "example",
+      "api": "webgpu",
+      "run": "uhd",
+      "width": 3840,
+      "height": 2160,
+      "chrome": "159.0.8154.113",
+      "adapter": "apple metal-3",
+      "build": "b79b157c1e756d70b6e7ae6c754d91e40d046b59a56b6afcde634f9cdd8fda92",
+      "screenshots": {
+        "controls": "0f4ca1bddce5b731cc6e0ed749ebb47723a23fb5c3c918eae5ef2c140cff0f33",
+        "follow": "c08121c4a4d2c18549983f29124d34c2574591ffb8a20434d67055c73a630dd1",
+        "pass1": "ba2265d2683c0098401684680ef194fe5c94b8bc032b0b393b6d1b508a35b4cf",
+        "pass2": "bd51325d9f32759a33e2d9c5041655466dd887012d45658d75de83e4b2277bdb"
+      },
+      "video": {
+        "sha256": "1ddb506c23cd70605312c2de68c2905ff40f20f3378c660fd0ce49499dc0dad9",
+        "bytes": 3042268,
+        "observations": 11,
+        "first": 1,
+        "last": 773,
+        "observedMs": 6468,
+        "p95ObservedMs": 3083,
+        "decodedFrames": 27,
+        "lastPtsSeconds": 9.956
+      }
+    },
+    {
+      "name": "gpu8",
+      "revision": "7610e860a5c8586d57feced6fcb0356c37c8d5f9",
+      "host": "example",
+      "api": "webgpu",
+      "run": "check",
+      "width": 1920,
+      "height": 1080,
+      "chrome": "159.0.8154.113",
+      "adapter": "apple metal-3",
+      "build": "b79b157c1e756d70b6e7ae6c754d91e40d046b59a56b6afcde634f9cdd8fda92",
+      "screenshots": {
+        "controls": "daeb72f76b6d2053e99e6be097246557d398b00bab8d2bba38f00e93c63b5b37",
+        "follow": "5eeaabe59d68547ccdf74297ddc0913633b40acee844e1641a08ed4489dd922a",
+        "vista": "9e5a283ab1752c8dfabd380dc5c33d416325ad083fca489be59de46d7d8a79b5",
+        "yard": "fc610d9dd9fdc24049bd8f38ecc56f6a4957631605f5abc2053b836909a03457",
+        "before": "31a7543ccb9592331e0fdeb95f10c8d07de35d599847340f49edf7d01287d0f2",
+        "after": "4e15cdbb1e157ccb1cf007ef33b0292ee86617bed11633d3181a0a7cbd23f790",
+        "door": "2449be159733c1a915d133cc795756daaf51799a8b932b662442b365ed06592e",
+        "long": "b1edda9198927be9329cfa0648e9732be791e7d691c6b8fd6787225595de8f88",
+        "matte": "a6725c78992f739587c5f16193012dd75c427e6f349906fb133c4c0fa9449875",
+        "sunset": "9b079c1c183d7b91fc517d569e4ed7841103fc78f308c6f86998d99dbc5f05ad",
+        "gravel": "50b29a512a51033b03219fe08b3e008c203994b939e723d6b9fb8b577cb72198"
+      },
+      "gravelFrame": 422,
+      "returnedFrame": 1440,
+      "memory": {
+        "cpuBytes": 68801684,
+        "deviceBytes": 71327508,
+        "sharedBytes": 386453886,
+        "peakCpuBytes": 125160316,
+        "peakDeviceBytes": 71327508,
+        "peakSharedBytes": 386453886,
+        "handles": 184,
+        "owners": 3
+      },
+      "save": "eeffaeca8ea191cb1e825624d20aa77fe6352f697f2e2a36afeea0ba073a089e",
+      "reopened": true
+    },
+    {
+      "name": "varAppGPU",
+      "revision": "7610e860a5c8586d57feced6fcb0356c37c8d5f9",
+      "host": "example",
+      "api": "webgpu",
+      "run": "variants",
+      "width": 1920,
+      "height": 1080,
+      "chrome": "159.0.8154.113",
+      "adapter": "apple metal-3",
+      "build": "b79b157c1e756d70b6e7ae6c754d91e40d046b59a56b6afcde634f9cdd8fda92",
+      "screenshots": {
+        "B-start": "8a74907d38a9ceec1dc9946890d47c06f961c772cd87da213a6435aa3b75bf5e",
+        "B-pass-420": "af4308e52ada12d8f709c277d6bb37ad4125d7092efcc99b7fd567a4a062e30e",
+        "C-start": "e7aa15e53ee1793774dfecda9751317c948af1c81cc45ce79742dbeb2c1bd963",
+        "C-pass-420": "871e8e62d877d651288734217b0e71265109a98cbfaf41d3af6b6e088816278f",
+        "D-start": "083883f431de5c4bca7ec6b3f2e11bec8c5d9b5df5ec120f6f8d97d8499623cf",
+        "D-pass-420": "b4113a4002455ccc67fef36a9c2a7eefd17048a7e327a68b0e61b1358608bb27"
+      },
+      "results": [
+        {
+          "phase": "B-finish",
+          "steps": 1440,
+          "entered": true,
+          "returned": true
+        },
+        {
+          "phase": "C-finish",
+          "steps": 1440,
+          "entered": true,
+          "returned": true
+        },
+        {
+          "phase": "D-finish",
+          "steps": 1440,
+          "entered": true,
+          "returned": true
+        }
+      ]
+    }
+  ]
+}

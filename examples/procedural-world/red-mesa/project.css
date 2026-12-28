@@ -1,0 +1,233 @@
+.red-mesa {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #151918;
+  color: #f6f5ed;
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  --panel: #151b1bf2;
+  --tint: #efab67;
+  --muted: #bdc4bd;
+}
+.red-mesa * {
+  box-sizing: border-box;
+}
+.red-mesa canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+.red-mesa :is(header, nav, aside, footer, .rm-message) {
+  position: absolute;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.red-mesa :is(header, nav, aside, .rm-message, .rm-speed, .rm-drive) {
+  background: var(--panel);
+  box-shadow: 0 2px 13px #0002;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+  padding: 6px;
+}
+.red-mesa header {
+  left: 22px;
+  top: 22px;
+  padding-left: 15px;
+}
+.red-mesa strong {
+  letter-spacing: 0.17em;
+  font-size: 15px;
+}
+.red-mesa header span {
+  color: var(--muted);
+  padding: 0 11px 0 4px;
+  font: 13px monospace;
+}
+.red-mesa :is(button, a) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  background: #ffffff0b;
+  color: inherit;
+  font: inherit;
+  font-weight: 540;
+  font-size: 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 8px 11px;
+  height: 36px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.red-mesa button:disabled,
+.red-mesa fieldset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.red-mesa :is(button, a):hover {
+  background: #ffffff18;
+}
+.red-mesa button[aria-pressed='true'] {
+  background: #ffe7ca1a;
+  color: #ffcca0;
+  border-color: #ffd3a138;
+}
+.red-mesa button.rm-accent {
+  background: var(--tint);
+  color: #211c18;
+  font-weight: 700;
+}
+.red-mesa button.rm-accent:hover {
+  background: #ffbf85;
+}
+.red-mesa svg {
+  width: 16px;
+  height: 16px;
+}
+.red-mesa nav {
+  top: 22px;
+  right: 22px;
+  gap: 2px;
+}
+.red-mesa aside {
+  top: 88px;
+  right: 22px;
+  width: 282px;
+  max-height: calc(100% - 208px);
+  overflow: auto;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 17px;
+  gap: 14px;
+}
+.red-mesa b {
+  margin-right: auto;
+  font-size: 17px;
+}
+.red-mesa .rm-row,
+.red-mesa fieldset {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.red-mesa fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.red-mesa label {
+  width: 100%;
+  display: block;
+  margin: 5px 0 9px;
+}
+.red-mesa output {
+  float: right;
+  color: #ffc088;
+  font-family: monospace;
+}
+.red-mesa input[type='range'] {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 11px 0 0;
+  accent-color: var(--tint);
+  cursor: pointer;
+}
+.red-mesa small,
+.red-mesa code {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.red-mesa footer {
+  bottom: 22px;
+  left: 22px;
+  right: 22px;
+  justify-content: space-between;
+  align-items: end;
+  pointer-events: none;
+}
+.red-mesa .rm-speed {
+  font:
+    500 34px/1.2 'IBM Plex Mono',
+    monospace;
+  padding: 10px 18px;
+  min-width: 145px;
+}
+.red-mesa em {
+  display: block;
+  color: var(--tint);
+  font: 13px/1.5 system-ui;
+}
+.red-mesa .rm-drive {
+  padding: 9px 12px;
+  pointer-events: auto;
+}
+.red-mesa .rm-drive small {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  margin-top: 6px;
+}
+.red-mesa .rm-message {
+  top: 50%;
+  left: 50%;
+  max-width: 90%;
+  transform: translate(-50%, -50%);
+  padding: 14px 20px;
+}
+.red-mesa [role='alert'] {
+  z-index: 3;
+  color: #ffc194;
+}
+@media (max-width: 840px) {
+  .red-mesa header {
+    left: 10px;
+    top: 10px;
+  }
+  .red-mesa nav {
+    top: 66px;
+    left: 10px;
+    right: auto;
+    max-width: calc(100% - 20px);
+    overflow: auto;
+  }
+  .red-mesa aside {
+    top: 123px;
+    right: 10px;
+    max-height: calc(100% - 216px);
+  }
+  .red-mesa footer {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+  .red-mesa .rm-drive {
+    max-width: 100%;
+    overflow: auto;
+  }
+  .red-mesa .rm-speed {
+    position: absolute;
+    bottom: 83px;
+    min-width: 90px;
+    font-size: 21px;
+  }
+  .red-mesa header span,
+  .red-mesa .rm-drive small {
+    display: none;
+  }
+  .red-mesa button {
+    padding: 6px 8px;
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@everlight/procedural-world",
+  "version": "0.1.0",
+  "description": "Compile, edit, and drive a procedural landscape in Everlight",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./authoring": "./src/authoring.ts",
+    "./terrain": "./src/terrain.ts",
+    "./runtime": "./src/runtime.ts",
+    "./host": "./src/host.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "node --import tsx --test tests/*.test.ts"
+  }
+}

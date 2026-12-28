@@ -171,3 +171,28 @@ for (const compute of [true, false])
     assert.equal(device.live.length, 0)
     device.dispose()
   })
+
+test('an eligibility mask removes competitors before thinning across the complete halo', () => {
+  const standard = take(compileScatter(rule))
+  const masked = take(compileScatter({ ...rule, eligibility: 'dry' }))
+  const unmasked = take(standard.place(bounds, soil))
+  const allow = (id: string, x: number, z: number) => {
+    assert.equal(id, 'dry')
+    return !unmasked.some(({ position }) => position[0] === x && position[2] === z)
+  }
+  const sources = { ...soil, eligible: allow }
+  const all = take(masked.place(bounds, sources))
+  assert.ok(all.length > 0)
+  assert.ok(all.every(({ position: [x, , z] }) => allow('dry', x, z)))
+  const split = [
+    { ...bounds, minX: 0 },
+    { ...bounds, maxX: 0 },
+  ].flatMap((area) => take(masked.place(area, sources)))
+  assert.deepEqual(split.map((x) => x.id).sort(), all.map((x) => x.id).sort())
+  assert.deepEqual(take(standard.place(bounds, sources)), unmasked)
+  rejects(masked.place(bounds, soil), 'render.scatterInput')
+  rejects(
+    masked.place(bounds, { ...soil, eligible: () => undefined as unknown as boolean }),
+    'render.scatterInput',
+  )
+})

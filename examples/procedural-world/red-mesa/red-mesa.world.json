@@ -1,0 +1,125 @@
+{
+  "kind": "procedural-world",
+  "version": 1,
+  "id": "red-mesa",
+  "space": { "id": "basin", "unit": "m", "up": "+Y" },
+  "seed": 731,
+  "assets": {
+    "truck": {
+      "type": "model-project",
+      "path": "talus.model.json",
+      "digest": "sha256:e56d1c6b9f7007cc4d3d5eb1fb4d44faf704bd4cd7fb5da505e5d18b6d91b3d7"
+    }
+  },
+  "nodes": [
+    {
+      "id": "basin",
+      "op": "relief@1",
+      "read": {},
+      "args": {
+        "centerXZ": [0, 0],
+        "spanM": 8192,
+        "layersM": [115, 185, 285],
+        "ridgeM": 740,
+        "mesaXZ": [-1050, -90],
+        "farRidgeXZ": [220, -3300],
+        "outletXZ": [160, -4096]
+      }
+    },
+    {
+      "id": "watershed",
+      "op": "erode@1",
+      "read": { "relief": "basin" },
+      "args": { "cells": [128, 256, 512, 1024], "steps": [8, 8, 4, 2] }
+    },
+    {
+      "id": "main",
+      "op": "align@1",
+      "read": { "land": "watershed" },
+      "args": {
+        "anchors": [
+          { "id": "start", "xyz": [0, 60, 1200] },
+          { "id": "crest", "xyz": [0, 70, 900] },
+          { "id": "edge", "xyz": [0, 65, 750] },
+          { "id": "wash", "xyz": [0, 58, 580] },
+          { "id": "rise", "xyz": [72, 53, 410] },
+          { "id": "bend-01", "xyz": [100, 47, 260], "offsetM": 0 },
+          { "id": "rock", "xyz": [45, 42, 95] },
+          { "id": "step-a", "xyz": [-80, 34, -85] },
+          { "id": "step-b", "xyz": [-80, 30, -190] },
+          { "id": "turn-a", "xyz": [5, 23, -335] },
+          { "id": "turn-b", "xyz": [14, 21, -455] },
+          { "id": "shelf", "xyz": [-52, 17, -580] },
+          { "id": "end", "xyz": [-20, 15, -739] }
+        ],
+        "laneM": 3.6,
+        "shoulderM": 1.5,
+        "crown": 0.02,
+        "access": { "at": "bend-01", "to": [230, 46, 260], "widthM": 7 },
+        "culvertAt": "wash",
+        "reserve": { "from": "crest", "towardXZ": [220, -3300], "halfAngleDeg": 18 }
+      }
+    },
+    {
+      "id": "yard",
+      "op": "parcel@1",
+      "read": { "land": "watershed", "road": "main" },
+      "args": {
+        "minXZ": [230, 224],
+        "maxXZ": [310, 296],
+        "padY": 46,
+        "setbackM": 4,
+        "court": { "centerXZ": [254, 260], "radiusM": 17 }
+      }
+    },
+    {
+      "id": "finished",
+      "op": "grade@1",
+      "read": { "land": "watershed", "road": "main", "parcel": "yard" },
+      "args": { "cutRun": 1.5, "fillRun": 2, "tieLimitM": 48, "culvertDiameterM": 1.2 }
+    },
+    {
+      "id": "facades",
+      "op": "build@1",
+      "read": { "parcel": "yard", "ground": "finished" },
+      "args": {
+        "buildings": [
+          { "id": "garage", "minXZ": [278, 234], "sizeXZ": [20, 24], "heightM": 7, "bayM": 6, "entry": "west" },
+          { "id": "shed", "minXZ": [278, 266], "sizeXZ": [14, 20], "heightM": 5, "bayM": 5, "entry": "west" }
+        ],
+        "overrides": [{ "key": ["garage", "west", "bay-1", "door"], "finish": "oxide" }]
+      }
+    },
+    {
+      "id": "sites",
+      "op": "distribute@1",
+      "read": { "ground": "finished", "parcel": "yard", "road": "main" },
+      "args": { "spacingM": 3, "families": ["boulder", "scrub", "grass", "gravel"] }
+    },
+    {
+      "id": "landscape",
+      "op": "tiles@1",
+      "read": { "ground": "finished", "buildings": "facades", "sites": "sites" },
+      "args": { "sizeM": 128, "baseStepM": 4, "detailStepM": 0.125, "cells": 240, "edgeCells": 8, "protectedM": 13 }
+    },
+    {
+      "id": "pickup",
+      "op": "rig@1",
+      "read": {},
+      "args": { "asset": "truck", "binding": "talus-v5@1", "values": { "bedLength": 1580 } }
+    },
+    {
+      "id": "light",
+      "op": "daylight@1",
+      "read": {},
+      "args": { "preset": "day" }
+    },
+    {
+      "id": "drive",
+      "op": "drive@1",
+      "read": { "terrain": "landscape", "vehicle": "pickup", "sky": "light" },
+      "args": { "spawn": { "edge": ["start", "crest"], "sM": 250, "tM": 1.8 }, "initialMps": 15 }
+    }
+  ],
+  "emit": "drive"
+}
