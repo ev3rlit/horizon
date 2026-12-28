@@ -5,6 +5,8 @@ import { geometry } from 'everlight-engine/geometry'
 import type { Result } from 'everlight-engine/result'
 import {
   openDrive,
+  talusChassis,
+  vehicle,
   meshLayers,
   brakingDistance,
   type DriveWorld,
@@ -149,6 +151,55 @@ test('stopped publication switches supports and chassis on a separate control ti
   value(w.control({ ...neutral, gear: 'reverse', throttle: 1 }))
   assert.ok(value(w.tick(8)).vMps < 0)
   assert.equal(w.state().step, 8)
+  w.dispose()
+})
+
+test('hard steering loads the outside suspension without blocking travel on level asphalt', () => {
+  const { halfTrack, radius } = talusChassis()
+  for (const sign of [-1, 1]) {
+    const w = value(openDrive(flat, { initialMps: 25 }))
+    value(w.control({ ...neutral, steerRad: sign * 0.08 }))
+    let peak = 0,
+      blocked = false
+    w.subscribe(({ state }) => {
+      blocked ||= state.mode !== 'drive'
+      const { body, wheelbase } = state
+      for (const [i, c] of state.contacts.entries()) {
+        if (!c.supported) continue
+        const longitudinal = wheelbase * (Number(i < 2) - vehicle.front)
+        const lateral = i % 2 ? halfTrack : -halfTrack
+        const rest = body.y - vehicle.height + longitudinal * body.pitch + lateral * body.roll
+        peak = Math.max(peak, c.hubY - radius - rest)
+      }
+    })
+    const turn = ticks(w, 120)
+    assert.equal(blocked, false)
+    close(peak, vehicle.travel)
+    assert.ok(sign * turn.yawRad > 0.25)
+    assert.ok(sign * turn.body.roll > 0)
+    close(turn.vMps, 25)
+    value(w.control(neutral))
+    const straight = ticks(w, 240)
+    assert.equal(blocked, false)
+    assert.ok(Math.abs(straight.body.roll) < 0.001)
+    assert.ok(straight.contacts.every((c) => c.supported && c.load > 0))
+    close(straight.yawRad, turn.yawRad)
+    w.dispose()
+  }
+})
+
+test('a vertical ledge beyond suspension travel still blocks the wheels', () => {
+  const ledge = { ...road, key: ['ledge'], height: vehicle.travel + 0.01 }
+  const w = value(openDrive({ ...flat, ground: (_, z) => (z < -5 ? ledge : road) }))
+  const after = ticks(w, 24)
+  assert.equal(after.mode, 'collision')
+  assert.deepEqual(after.barrier, ['ledge'])
+  assert.equal(after.vMps, 0)
+  value(w.control({ ...neutral, gear: 'reverse', throttle: 1 }))
+  const away = ticks(w, 30)
+  assert.equal(away.mode, 'drive')
+  assert.deepEqual(away.barrier, [])
+  assert.ok(away.rearXZ[1] > after.rearXZ[1])
   w.dispose()
 })
 
