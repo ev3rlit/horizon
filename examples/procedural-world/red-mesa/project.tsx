@@ -51,7 +51,7 @@ const label = {
   tour: '왕복 시승',
   braking: '제동 중',
   park: '대기',
-  replay: '12초 재생',
+  replay: '기록 재생',
 }
 const info = (c: Course) => ({
   ...c.status(),
@@ -296,6 +296,18 @@ export function Project({ editor = false }: { editor?: boolean }) {
           setError('빈 파일입니다.')
           return
         }
+        if (text.trimStart().startsWith('{')) {
+          let payload
+          try {
+            payload = JSON.parse(text)
+          } catch {
+            /* The world loader reports the source location. */
+          }
+          if (payload?.kind === 'red-mesa-drive') {
+            queue((c) => c.play(payload), '주행 기록을 여는 중입니다')
+            return
+          }
+        }
         nextFile = text
         queue(undefined, '월드 파일을 여는 중입니다')
       },
@@ -458,24 +470,14 @@ export function Project({ editor = false }: { editor?: boolean }) {
                   저장
                 </button>
                 <button
-                  onClick={() =>
-                    run((c) =>
-                      download(
-                        JSON.stringify({
-                          seed: c.doc.recipe.seed,
-                          cut: c.doc.source.content,
-                          inputs: c.drive().recording(),
-                          state: c.drive().state(),
-                        }),
-                        'talus-drive.json',
-                      ),
-                    )
-                  }
+                  onClick={() => run((c) => download(JSON.stringify(c.take()), 'talus-drive.json'))}
                 >
-                  기록
+                  기록 저장
                 </button>
               </div>
               <small>
+                열기에서 같은 월드의 주행 기록을 다시 재생할 수 있습니다.
+                <br />
                 시드 {ui.seed} · {api === 'webgpu' ? 'WebGPU' : 'WebGL 2'}
               </small>
             </aside>

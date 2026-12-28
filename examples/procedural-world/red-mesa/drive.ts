@@ -100,13 +100,25 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
   let closed = false,
     verified = false
   const held = new Set<string>()
-  let start = 0
-  function reset(next: Mode = 'park', at?: number, inputs?: DriveInput[]) {
+  let start = 0,
+    lastStep = tape.steps,
+    sourceCut = '',
+    startSpeed = 0
+  type SavedRun = {
+    kind: 'red-mesa-drive'
+    version: 1
+    rateHz: 120
+    cut: string
+    steps: number
+    initialMps: number
+    commands: DriveInput[]
+  }
+  function reset(next: Mode = 'park', record?: SavedRun) {
     const { spawn, initialMps } = args(active.recipe, 'drive')
-    const speed = next === 'replay' || next === 'tour' ? initialMps : 0
+    const speed = record?.initialMps ?? (next === 'replay' || next === 'tour' ? initialMps : 0)
     const session = get(
       openDrive(active.land, {
-        sM: at ?? spawn.sM,
+        sM: spawn.sM,
         tM: spawn.tM,
         initialMps: speed,
         cutId: doc.source.content,
@@ -115,9 +127,22 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
         chassis: active.vehicle.chassis,
       }),
     )
-    if (next === 'replay')
-      for (const input of inputs ?? (tape.commands as DriveInput[])) get(session.submit(input))
-    const renderer = stage(device, session)
+    let renderer: Display
+    try {
+      if (next === 'replay') {
+        for (const input of record?.commands ?? (tape.commands as DriveInput[])) {
+          if (record && input.step > record.steps) throw Error('주행 기록의 마지막 틱을 벗어났습니다.')
+          get(session.submit(input))
+        }
+      }
+      renderer = stage(device, session)
+    } catch (error) {
+      session.dispose()
+      throw error
+    }
+    lastStep = record?.steps ?? tape.steps
+    sourceCut = doc.source.content
+    startSpeed = speed
     display?.dispose()
     drive?.dispose()
     drive = session
@@ -199,6 +224,8 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
       get(drive.change(next.land, opts))
       get(doc.publish(candidate, { supported, stationary: true }))
       verified = false
+      // A take must describe one source cut from spawn through the final input.
+      sourceCut = drive.state().step === 0 ? doc.source.content : ''
       return (active = next)
     } catch (e) {
       doc.cancel()
@@ -211,7 +238,7 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
     seconds += elapsed
     let turns = Math.min(8, Math.floor(seconds * 120))
     if (!turns) return false
-    if (mode === 'replay') turns = Math.min(turns, tape.steps - drive.state().step)
+    if (mode === 'replay') turns = Math.min(turns, lastStep - drive.state().step)
     if (mode === 'manual' || mode === 'braking') {
       const input = Number(held.has('right')) - Number(held.has('left'))
       const target = input * Math.max(0.065, 0.47 / (1 + Math.abs(drive.state().vMps) * 0.19))
@@ -226,9 +253,10 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
       )
     } else if (mode === 'tour' && trip) get(drive.control(trip.control(drive.state())))
     const state = get(drive.tick(turns))
+    if (mode === 'replay' || mode === 'tour') gear = state.command.gear
     seconds -= turns / 120
     if (
-      (mode === 'replay' && state.step >= tape.steps) ||
+      (mode === 'replay' && state.step >= lastStep) ||
       trip?.progress().done ||
       state.mode !== 'drive' ||
       (mode === 'braking' && state.vMps === 0)
@@ -334,6 +362,35 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
       held.clear()
       trip = undefined
       mode = 'braking'
+    },
+    take(): SavedRun {
+      const steps = drive.state().step
+      if (!verified || !steps || sourceCut !== doc.source.content)
+        throw Error('출발점부터 같은 월드에서 주행한 뒤 기록을 저장하세요.')
+      return {
+        kind: 'red-mesa-drive',
+        version: 1,
+        rateHz: 120,
+        cut: sourceCut,
+        steps,
+        initialMps: startSpeed,
+        commands: drive.recording().filter((c) => c.step <= steps),
+      }
+    },
+    play(record: SavedRun) {
+      if (
+        !record ||
+        record.kind !== 'red-mesa-drive' ||
+        record.version !== 1 ||
+        record.rateHz !== 120 ||
+        record.cut !== doc.source.content ||
+        !Number.isSafeInteger(record.steps) ||
+        record.steps < 1 ||
+        ![0, args(active.recipe, 'drive').initialMps].includes(record.initialMps) ||
+        !Array.isArray(record.commands)
+      )
+        throw Error('월드 또는 입력 기록을 확인하세요.')
+      reset('replay', record)
     },
     pack() {
       if (!verified) throw Error('화면 확인 후 저장할 수 있습니다.')
