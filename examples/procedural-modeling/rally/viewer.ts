@@ -1,12 +1,19 @@
-import { Box3, Quaternion, Ray, Vector3 } from 'three'
-import type { ArtifactMesh, ModelArtifact } from '../../../packages/engine/src/modeling'
+import { Quaternion, Vector3 } from 'three'
+import type { ModelArtifact } from '../../../packages/engine/src/modeling'
 import { lookAt, type Camera } from '../../../packages/rendering/src/host'
 import { device, open } from '../verify-device'
-import { buildCar, changeWing } from './car'
+import { loadEnvironment } from './environment'
+import { replacement, requests } from './light-switch'
+import { photoWorld, photoRenderer, photoDocument, type Stage } from './photography'
+import { wingEditor } from './wing-editor'
+import { buildCar, buildV4, changeWing } from './car'
 import { camera, type Shot, type Studio } from './camera'
 import { showroom, studio, documentFor } from './scene'
-import { base, checked, edited, matrix, type State } from './parts'
+import { base, checked, edited, type State } from './parts'
 import datum from '../../../docs/features/procedural-modeling/verification/v3/design/datum.json'
+
+import { pickPart } from './picking'
+export { pickPart }
 
 const ranges = [
   ['flare', '왼쪽 펜더', 0, 12, 1, 'mm'],
@@ -25,7 +32,7 @@ export function updateAssembly(
   wasPreview: boolean,
   preview: boolean,
 ) {
-  if (car.state.wideRim !== state.wideRim) return buildCar(state)
+  if (car.state.wideRim !== state.wideRim) return buildCar(state, car.kit)
   if (car.state.flare !== state.flare || wasPreview !== preview) return changeWing(car, state, preview)
   return car
 }
@@ -39,60 +46,6 @@ export function parseSettings(value: unknown): State {
   )
     throw Error('차량 설정 파일의 항목을 확인하세요.')
   return { ...checked(value as State) }
-}
-
-// A hit always uses the full mesh, camera and pose from the last submitted frame.
-const bounds = new WeakMap<ArtifactMesh, Box3>()
-export function pickPart(
-  artifact: ModelArtifact,
-  cam: Camera,
-  aspect: number,
-  x: number,
-  y: number,
-  through = false,
-) {
-  const tangent = Math.tan(cam.fov / 2)
-  const direction = new Vector3((2 * x - 1) * tangent * aspect, (1 - 2 * y) * tangent, -1)
-    .normalize()
-    .applyQuaternion(new Quaternion(...cam.rotation))
-  const world = new Ray(new Vector3(...cam.position), direction)
-  const a = new Vector3(),
-    b = new Vector3(),
-    c = new Vector3(),
-    point = new Vector3()
-  let selected: string | undefined,
-    closest = Infinity
-  for (const draw of artifact.instances) {
-    if (through && ['glass', 'lens', 'dialGlass'].includes(draw.material ?? '')) continue
-    const mesh = draw.mesh,
-      m = matrix(draw.matrix)
-    const local = world.clone().applyMatrix4(m.clone().invert())
-    let box = bounds.get(mesh)
-    if (!box) {
-      box = new Box3().setFromArray(mesh.positions)
-      bounds.set(mesh, box)
-    }
-    if (!local.intersectsBox(box)) continue
-    const { indices, positions } = mesh
-    for (let i = 0; i < indices.length; i += 3) {
-      if (
-        !local.intersectTriangle(
-          a.fromArray(positions, indices[i] * 3),
-          b.fromArray(positions, indices[i + 1] * 3),
-          c.fromArray(positions, indices[i + 2] * 3),
-          false,
-          point,
-        )
-      )
-        continue
-      const d = point.applyMatrix4(m).distanceTo(world.origin)
-      if (d >= cam.near && d < closest) {
-        closest = d
-        selected = draw.part
-      }
-    }
-  }
-  return selected
 }
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -118,9 +71,11 @@ async function launch() {
     marker = get('marker'),
     selected = get('selected')
   const api = get<HTMLSelectElement>('api'),
-    style = get<HTMLSelectElement>('style')
+    style = get<HTMLSelectElement>('style'),
+    variant = get<HTMLSelectElement>('variant'),
+    stage = get<HTMLSelectElement>('stage')
   const url = new URL(location.href)
-  for (const field of [api, style]) {
+  for (const field of [api, style, variant, stage]) {
     const stored = url.searchParams.get(field.id)
     if (Array.from(field.options).some((o) => o.value === stored)) field.value = stored!
     field.onchange = () => {
@@ -129,7 +84,15 @@ async function launch() {
       location.replace(url.href)
     }
   }
-  const light = style.value as Studio
+  let light = style.value as Studio
+  const level = stage.value as Stage
+  const lighting = requests()
+  stage.disabled = variant.value.endsWith('R0')
+  const accumulate = !stage.disabled && level === 'photo'
+  let remaining = 0,
+    clock = 0
+  let owner: ReturnType<typeof wingEditor> | undefined
+  let token: Awaited<ReturnType<ReturnType<typeof wingEditor>['present']>> | undefined
   let state = { ...base },
     shot: Shot = 'Bfront'
   const prior = sessionStorage.getItem('Rally07')
@@ -156,8 +119,8 @@ async function launch() {
     const scale = Math.min(devicePixelRatio, 1920 / Math.max(w, h, 1))
     return [Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))]
   }
-  function lens([w, h]: [number, number]): Camera {
-    const c = camera(shot, light)
+  function lens([w, h]: [number, number], lighting = light): Camera {
+    const c = camera(shot, lighting)
     // Keep the horizontal framing on narrow monitors without stretching the canvas.
     const fov = 2 * Math.atan(Math.tan(c.fov / 2) * Math.max(1, ((16 / 9) * h) / w))
     return { ...c, position: eye.toArray(), rotation: lookAt(eye.toArray(), target.toArray()), fov }
@@ -175,6 +138,7 @@ async function launch() {
   function stop(reason?: unknown) {
     if (stopped) return
     stopped = true
+    lighting.cancel()
     session.close()
     if (reason) {
       status.hidden = false
@@ -217,20 +181,31 @@ async function launch() {
     throw Error('하드웨어 가속을 확인하세요.')
   }
   void device.lost.then((reason) => stop(reason))
-  const renderer = showroom(device)
-  const make = studio()
+  const env = stage.disabled
+    ? null
+    : await timed(25000, () => loadEnvironment(light === 'outdoor' ? 'outdoor' : 'studio')).catch(
+        (error) => {
+          session.close()
+          device.dispose()
+          throw error
+        },
+      )
+  let renderer = env ? photoRenderer(device, env) : showroom(device)
+  const plain = studio()
+  let photo = env && photoWorld(env, level)
+  const make = (a: ModelArtifact, s: State, l: Studio) => (photo ? photo(car, a, s, l) : plain(a, s, l))
   status.textContent = '차체와 실내를 조립하고 있습니다'
   await new Promise<number>((resolve) => requestAnimationFrame(resolve))
-  let car = buildCar(state),
+  let car = variant.value.startsWith('M1') ? buildV4(state) : buildCar(state),
     artifact = car.artifact(state)
-  const view = await timed(55000, () =>
+  let view = await timed(55000, () =>
     renderer.view({
       id: 'showroom',
       world: make(artifact, state, light),
-      document: documentFor(light),
+      document: env ? photoDocument(light, env, level) : documentFor(light),
       camera: lens(size()),
       size: size(),
-      jitter: false,
+      jitter: accumulate,
       progress: ({ done, total }) => {
         status.textContent = '재질 준비 중 · ' + done + ' / ' + total
       },
@@ -242,19 +217,89 @@ async function launch() {
     throw e
   })
 
+  let pending: { style: Studio; current: () => boolean } | undefined
+  if (env)
+    style.onchange = () => {
+      const current = lighting.next()
+      pending = { style: style.value as Studio, current }
+      repaint()
+    }
+  async function applyLight(request: NonNullable<typeof pending>) {
+    const { style: target, current } = request
+    if (target === light) return
+    const valid = () => !stopped && current()
+    const notice = get('notice')
+    notice.textContent = '조명을 준비하고 있습니다'
+    try {
+      const next = await timed(25000, () => loadEnvironment(target === 'outdoor' ? 'outdoor' : 'studio'))
+      if (!valid()) return
+      const nextPhoto = photoWorld(next, level)
+      const world = nextPhoto(car, artifact, drawn?.state ?? car.state, target)
+      const ready = await replacement(
+        device,
+        next,
+        target,
+        level,
+        world,
+        lens(size(), target),
+        size(),
+        valid,
+        timed,
+      )
+      if (!ready) return
+      if (!valid()) {
+        ready.view.dispose()
+        ready.renderer.dispose()
+        return
+      }
+      const old = { view, renderer }
+      view = ready.view
+      renderer = ready.renderer
+      photo = nextPhoto
+      light = target
+      old.view.dispose()
+      old.renderer.dispose()
+      url.searchParams.set('style', light)
+      history.replaceState(null, '', url.href)
+      notice.textContent = ''
+    } catch (e) {
+      if (!valid()) return
+      style.value = light
+      notice.textContent = '기존 조명을 유지합니다 · ' + String(e)
+      if (String(e).includes('시간 초과')) throw e
+    }
+  }
   async function draw() {
     if (stopped || running || !dirty) return
     running = true
     dirty = false
-    const snapshot = state,
-      preview = requestedPreview,
-      dim = size(),
-      cam = lens(dim)
     try {
+      if (pending) {
+        const request = pending
+        pending = undefined
+        await applyLight(request)
+        if (stopped || pending) return
+      }
+      const cut = remaining === 0,
+        snapshot = state,
+        preview = requestedPreview,
+        dim = size(),
+        cam = lens(dim)
       await timed(15000, async () => {
         const update = drawn?.state !== snapshot
         if (update) {
-          car = updateAssembly(car, snapshot, wingPreview, preview)
+          const next = updateAssembly(car, snapshot, wingPreview, preview)
+          if (next.kit) {
+            owner ??= wingEditor(next.kit.front, snapshot.flare)
+            const { detail } = owner.edit(snapshot.flare)
+            if (!preview && next !== car) {
+              const wing = next.parts.findIndex((p) => p.id === 'LeftFrontFender')
+              const approved = detail.instances.find((i) => i.part === 'left')!
+              const part = next.parts[wing]
+              next.parts[wing] = { ...part, mesh: { ...approved.mesh, id: part.mesh.id } }
+            }
+          }
+          car = next
           wingPreview = preview
           artifact = car.artifact(snapshot)
         }
@@ -264,9 +309,21 @@ async function launch() {
           ...(update && { world: make(artifact, snapshot, light) }),
         })
         if (stopped) return
-        view.render({ time: 0, delta: 1 / 60 })
-        await device.idle()
-        if (!view.inspect().execution.submitted) throw Error('프레임 제출 실패')
+        const submit = async () => {
+          view.render({ time: clock++ / 60, delta: 1 / 60, cut })
+          await device.idle()
+          const report = view.inspect()
+          if (!report.execution.submitted) throw Error('프레임 제출 실패')
+          return report.frame
+        }
+        if (owner) {
+          const full = preview ? changeWing(car, snapshot, false).artifact(snapshot) : artifact
+          token = await owner.present(car, full, artifact, preview ? 'preview' : 'detail', 1, submit)
+        } else await submit()
+        if (accumulate && !preview && !dirty) {
+          remaining = cut ? 31 : remaining - 1
+          dirty = remaining > 0
+        }
         drawn = { camera: cam, state: snapshot, artifact, aspect: dim[0] / dim[1] }
         status.hidden = true
       })
@@ -278,6 +335,7 @@ async function launch() {
     }
   }
   function repaint() {
+    remaining = 0
     marker.hidden = true
     selected.textContent = requestedPreview ? '펜더 미리보기' : '부품을 클릭해 선택'
     dirty = true
@@ -436,12 +494,44 @@ async function launch() {
     drag = undefined
   }
   canvas.onpointerup = (e) => {
-    if (drag && !drag.moved && !drag.pan && drawn && !requestedPreview && !running && !dirty) {
+    if (
+      drag &&
+      !drag.moved &&
+      !drag.pan &&
+      drawn &&
+      !requestedPreview &&
+      (!dirty || remaining > 0) &&
+      drawn.state === state
+    ) {
       const rect = canvas.getBoundingClientRect(),
         x = (e.clientX - rect.left) / rect.width,
         y = (e.clientY - rect.top) / rect.height
       const part = pickPart(drawn.artifact, drawn.camera, drawn.aspect, x, y, e.altKey)
       selected.textContent = part ?? '선택된 부품 없음'
+      if (owner && token && part) {
+        const cam = drawn.camera,
+          tangent = Math.tan(cam.fov / 2)
+        const direction = new Vector3((2 * x - 1) * tangent * drawn.aspect, (1 - 2 * y) * tangent, -1)
+          .normalize()
+          .applyQuaternion(new Quaternion(...cam.rotation))
+        try {
+          const instance = drawn.artifact.instances.find((i) => i.part === part)!.id
+          const picked = owner.pick(token, {
+            instance,
+            revision: drawn.artifact.revision,
+            origin: cam.position,
+            direction: direction.toArray(),
+          })
+          if (picked.address)
+            selected.textContent = [
+              part,
+              picked.address.patch,
+              picked.address.parameter.map((v) => v.toFixed(3)).join(', '),
+            ].join(' · ')
+        } catch {
+          selected.textContent = '선택이 모호합니다. 표면 안쪽을 다시 선택하세요.'
+        }
+      }
       marker.hidden = !part
       marker.style.left = x * 100 + '%'
       marker.style.top = y * 100 + '%'
@@ -477,6 +567,7 @@ async function launch() {
   repaint()
   await lifetime
   observer.disconnect()
+  owner?.dispose()
   view.dispose()
   renderer.dispose()
   device.dispose()

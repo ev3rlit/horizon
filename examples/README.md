@@ -19,6 +19,8 @@
 
 [두 월드와 8 Hz 하늘](rendering/execution/compare.ts)은 `npm run sample:execution`으로 실행합니다. 같은 전투를 화면 없이 진행한 뒤 여러 프레임 속도와 카메라 순서로 재생해 결과를 대조합니다. [실행 가이드](../docs/guides/language/execution.ko.md)에 조건별 명령이 있습니다.
 
+[TALUS 픽업트럭](../docs/features/procedural-modeling/pickup.ko.md)은 `npm run play:pickup` 후 [4178](http://127.0.0.1:4178/)에서 엽니다. 후방 ¾ 시점에서 **적재함 길이**를 늘리고, 바퀴와 테일게이트가 어떻게 따라가는지 살펴보세요. `npm run pack:pickup`은 서버 없이 열 수 있는 `artifacts/pickup/standalone/Pickup.html`을 만듭니다.
+
 [렌더링 예제](rendering/viewer/index.html)는 `npm run demo:rendering`으로 실행하고 [5192](http://127.0.0.1:5192/)에서 엽니다. 장면과 WebGPU·WebGL 2, 카메라, 디버그 뷰를 골라 패스별 GPU 시간을 볼 수 있습니다.
 
 > **주의:** 렌더링 예제는 개발 중이며 뷰어를 브라우저에서 열어 확인한 적이 없습니다. 개발 중 GPU가 멈춰 컴퓨터를 재부팅한 일이 있었고, 원인은 아직 모릅니다. 저장하지 않은 작업을 먼저 저장하고, 유력한 원인인 `physical/night` 장면은 열지 마세요. [자세한 기록](../docs/features/rendering/v1/progress.ko.md#gpu-멈춤)

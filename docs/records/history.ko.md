@@ -177,6 +177,20 @@
 
 **Graphics v2와 Procedural Modeling v4의 통합 설계(2026-12-27).** 사용자는 `main`에서 기존 엔진 기능을 우선 활용해 두 제안의 공통 계약과 핵심 아키텍처를 02 Max로 확정하도록 요청했다. [모델링](../features/procedural-modeling/architecture-v4.ko.md)이 곡면과 단면·배치·편집 원본을, [Graphics](../features/graphics/v2/architecture.ko.md)가 환경과 표면 응답·촬영을 맡는다. [배치별 연결표](../features/graphics/v2/contract.ko.md)로 같은 형상에 적용한 마감을 화면·선택·정적 배포까지 추적한다. [03 통합 구현](../features/graphics/v2/README.md)에서 두 피처를 함께 연결한다. [실사와 비용의 인수 조건](../features/graphics/v2/acceptance.ko.md)은 설계 목표다. 실차 적합성과 장치 성능은 아직 검증하지 않았다.
 
+**자동차 통합 구현(2026-12-27).** 사용자는 새 워크트리에서 Graphics v2와 Procedural Modeling v4를 03 Ultra로 P0부터 P4까지 연결하고 작업 단위마다 커밋하도록 요청했다. [구현 기록](../features/graphics/v2/progress.ko.md)에 기준과 변경 후 실제 장치 화면 및 미검증 항목을 남긴다.
+
+**차량 전체 형상의 우선순위(2026-12-27).** 사용자는 03 실기에서 보닛과 전면은 비교적 괜찮지만 창문을 받치는 필러가 단순한 기둥처럼 보이고 후면 구조가 빈약하다고 평가했다. 세부 마감보다 차 전체의 기본 형태와 부품 구성을 먼저 개선한다. [모델링 검토](../features/procedural-modeling/architecture-v4.ko.md#차량-전체-형상-검토)에 형상 과제와 검증할 시점을 구분했다.
+
+**조명과 반사의 기본 품질(2026-12-27).** 사용자는 모델을 바꾸거나 시점을 옮길 때마다 수치를 다듬어야 하는 상황을 엔진의 개선 과제로 지적했다. 기본 설정에서도 조명과 반사가 자연스러워야 한다. [개선 사항](../improvements/lighting-and-reflections/defaults.ko.md)에 기본 경로에서의 품질과 예제 조정 결과를 분리해 기록한다.
+
+**차량 형상 개선의 종료 기준(2026-12-27).** 사용자는 조명과 반사를 유지하고 필러와 후면의 기본 형상을 다듬기 전에 종료 조건을 정하도록 요청했다. [기본 형상 개선의 종료 조건](../features/procedural-modeling/architecture-v4.ko.md#기본-형상-개선의-종료-조건)에 완료 판정과 미완료 중단을 구분했다. 통합안 최대 2회·60분은 제안값이다.
+
+**픽업트럭 편집 결정(2026-12-27).** Rally 07을 보존하고 현대식 픽업트럭을 새 제작 대상으로 한다. 조명과 반사는 유지한다. 기존 워크트리에서 04 Persistent로 동일한 모델을 에디터와 예제 앱에서 실시간으로 변형한다. 앞선 2회·60분 제안은 적용하지 않는다. [판정표](../features/procedural-modeling/pickup.ko.md)에 따라 원인별 개선 가설은 최대 세 개, 두 번 연속 개선이 없으면 해당 항목을 중단한다.
+
+**선언형 형상 연산(2026-12-28).** 사용자는 픽업트럭 타이어의 반복 배치를 검토한 뒤 P0 수학·벡터·변환·형상 생성, P1 곡선·곡면·형상 편집, P2 공간 분석과 자동 검증을 바로 구현하기로 했다. [형상 연산과 타이어 예제](../features/procedural-modeling/geometry-operations.ko.md)는 기존 Operation의 실행 계획과 Collection을 사용하고 렌더러와 CPU 메시 생성 코드를 공유한다.
+
+**픽업트럭 타이어 전환(2026-12-28).** 사용자는 새 형상 연산을 기존 픽업트럭 타이어에 적용하도록 요청했다. 앱과 에디터에서 같은 [타이어 선언](../../examples/procedural-modeling/pickup/tyre-operation.ts)을 실행한다. 금속 휠과 네 바퀴의 배치, 기존 정점과 면 식별자를 유지했다. [검증 기록](../features/procedural-modeling/geometry-operations.ko.md#재현과-측정)에 교체 전후 결과를 남겼다.
+
 ## 인터페이스와 의도
 
 **계획과 관측의 경계(2026-12-27).** [P4·P5 통합 구현](../features/interface-intent/integrated-03.ko.md#통합-결정)에서 예측과 원본 적용을 분리했다. 같은 시각과 대기열 길이에도 입력이 달라질 수 있어 실행 직전에 앞선 입력과 승인 범위를 대조한다. 위젯에는 현재 허용한 값만 넘기고 배치에는 권한과 관측값을 저장하지 않는다. 관전 전환이 정산 도중이면 이전 응답을 차단하고 확정한 지출을 보존한 채 회수를 마친다.

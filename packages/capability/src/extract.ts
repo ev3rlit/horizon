@@ -368,7 +368,35 @@ export function extractPackage(
     // were declared with.
     const declared = signature.getTarget() ? undefined : source
     const symbols = signature.getParameters()
-    const parameters = symbols.map((symbol, index) => {
+
+    function expandRest(type: Type): SignatureEntry['parameters'] | undefined {
+      if (!type.isTypeReference()) return
+      const target = type.getTarget()
+      if (!target.isTupleType()) return
+      const items = checker.getTypeArguments(type)
+      if (target.fixedLength !== items.length) return
+      if (!items.length) return []
+      // Ask the compiler for labels and optionality after mapping, including
+      // generated names for unlabelled elements. Skip any leading parameters.
+      const expanded = checker.signatureToSignatureDeclaration(signature, SyntaxKind.FunctionType)
+      if (!expanded) return
+      const tail: Fields[] = fields(expanded).parameters.slice(-items.length)
+      if (tail.length !== items.length || tail.some((p) => !p.name?.text || p.dotDotDotToken)) return
+      return items.map((item, i) => {
+        const name = tail[i].name.text as string
+        const optional = !!tail[i].questionToken
+        const note = documented.get(name)
+        mentionType(item, mentioned)
+        return {
+          name,
+          type: spell(item, optional),
+          ...(optional && { optional: true as const }),
+          ...(note && { description: note }),
+        }
+      })
+    }
+
+    const parameters = symbols.flatMap((symbol, index): SignatureEntry['parameters'] => {
       const written: Fields | undefined = source?.parameters?.filter(
         (item: Fields) => item.name?.text !== 'this',
       )[index]
@@ -378,20 +406,27 @@ export function extractPackage(
         ? !!written.dotDotDotToken
         : signature.hasRestParameter && index === symbols.length - 1
       const label = written ? compact(written.name.getText()) : symbol.name
-      const actual = typed ? undefined : checker.getParameterType(signature, index)!
+      // getParameterType returns the single argument accepted at this position.
+      // For an instantiated rest the symbol holds the entire array or tuple.
+      const restType = !typed && rest ? checker.getTypeOfSymbol(symbol) : undefined
+      const expanded = restType && expandRest(restType)
+      if (expanded) return expanded
+      const actual = typed ? undefined : (restType ?? checker.getParameterType(signature, index)!)
       if (actual) mentionType(actual, mentioned)
       const initial = written?.initializer && compact(written.initializer.getText())
       const optional = !!(written?.questionToken || written?.initializer)
       const type = actual ? spell(actual, optional) : compact(typed!.getText())
       const note = documented.get(label)
-      return {
-        name: label,
-        type,
-        ...(optional && { optional: true as const }),
-        ...(rest && { rest: true as const }),
-        ...(initial && { default: initial }),
-        ...(note && { description: note }),
-      }
+      return [
+        {
+          name: label,
+          type,
+          ...(optional && { optional: true as const }),
+          ...(rest && { rest: true as const }),
+          ...(initial && { default: initial }),
+          ...(note && { description: note }),
+        },
+      ]
     })
     const written = declared && !constructed ? (declared.type as Node | undefined) : undefined
     if (written) mention(written, mentioned)

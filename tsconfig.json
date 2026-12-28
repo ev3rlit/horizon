@@ -44,6 +44,7 @@
       "everlight-engine/gameplay": ["./packages/engine/src/gameplay/index.ts"],
       "everlight-engine/geometry": ["./packages/engine/src/geometry/index.ts"],
       "everlight-engine/modeling": ["./packages/engine/src/modeling/index.ts"],
+      "everlight-engine/operation": ["./packages/engine/src/operation/index.ts"],
       "everlight-engine/result": ["./packages/engine/src/result.ts"],
       "everlight-engine/signals": ["./packages/engine/src/signals/index.ts"],
       "everlight-engine/solver": ["./packages/engine/src/solver/index.ts"],

@@ -56,3 +56,37 @@ export const apply =
   <O, A extends Expression[]>(primitive: (options: O, ...args: A) => Expression) =>
   (options: O, ...args: { [K in keyof A]: Numeric }): Operation<number> =>
     lower(primitive(options, ...(args as unknown as A))) as Operation<number>
+
+/** Sine of a radian angle. */
+export const sin = (x: Numeric) => apply(algebra.numeric.sin)(null, x)
+/** Cosine of a radian angle. */
+export const cos = (x: Numeric) => apply(algebra.numeric.cos)(null, x)
+/** Tangent of a radian angle. */
+export const tan = (x: Numeric) => apply(algebra.numeric.tan)(null, x)
+/** Inverse sine in radians, for inputs in [-1, 1]. */
+export const asin = (x: Numeric) => apply(algebra.numeric.asin)(null, x)
+/** Inverse cosine in radians, for inputs in [-1, 1]. */
+export const acos = (x: Numeric) => apply(algebra.numeric.acos)(null, x)
+/** Principal arctangent in radians. */
+export const atan = (x: Numeric) => apply(algebra.numeric.atan)(null, x)
+/** Signed angle in radians from the positive X axis, Y first. */
+export const atan2 = (y: Numeric, x: Numeric) => apply(algebra.numeric.atan2)(null, y, x)
+/** Raise a base to a power. Non-finite results fail. */
+export const pow = (base: Numeric, exponent: Numeric) => apply(algebra.numeric.pow)(null, base, exponent)
+/** Natural exponential. */
+export const exp = (x: Numeric) => apply(algebra.numeric.exp)(null, x)
+/** Natural logarithm of a positive value. */
+export const log = (x: Numeric) => apply(algebra.numeric.log)(null, x)
+/** Round toward positive infinity. */
+export const ceil = (x: Numeric) => apply(algebra.numeric.ceil)(null, x)
+/** Return minus one, zero or one. */
+export const sign = (x: Numeric) => apply(algebra.numeric.sign)(null, x)
+/** Fraction above the floor, including for negative inputs. */
+export const fract = (x: Numeric) => apply(algebra.numeric.fract)(null, x)
+/** Cubic interpolation clamped to [0, 1] across strictly increasing edges. */
+export const smoothstep = (lo: Numeric, hi: Numeric, x: Numeric) =>
+  apply(algebra.numeric.smoothstep)(null, lo, hi, x)
+/** Convert degrees to radians. */
+export const radians = (degrees: Numeric) => multiply(degrees, Math.PI / 180)
+/** Convert radians to degrees. */
+export const degrees = (radians: Numeric) => multiply(radians, 180 / Math.PI)

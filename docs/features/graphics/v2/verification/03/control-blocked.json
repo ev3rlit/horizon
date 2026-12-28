@@ -1,0 +1,16 @@
+{
+  "build": "a04f2f119f195e3703313d7f0d4e5f3dd84f0f6e",
+  "api": "webgl2",
+  "variant": "M1R0",
+  "lightingStage": "photo",
+  "compare": true,
+  "width": 3840,
+  "height": 2160,
+  "stage": "failed: lock Error: GPU process already running: 4840",
+  "browser": "",
+  "adapter": "",
+  "preparations": [],
+  "frames": [],
+  "resources": [],
+  "optics": null
+}

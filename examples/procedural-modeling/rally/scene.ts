@@ -35,6 +35,7 @@ import {
 } from '../../../packages/rendering/src/host'
 import type { Device } from '../../../packages/rendering/src/device/types'
 import type { ArtifactMesh, ModelArtifact } from '../../../packages/engine/src/modeling'
+import type { ArtifactInstance } from '../../../packages/engine/src/modeling'
 import { paint, textures } from './paint'
 import type { State } from './parts'
 import type { Studio } from './camera'
@@ -105,13 +106,18 @@ export function documentFor(style: Studio) {
 const floor = planeMesh('slab', { width: 160, depth: 160 })
 export function studio() {
   const reuse = new WeakMap<ArtifactMesh, Mesh>()
-  const make = (artifact: ModelArtifact, state: State, style: Studio): RenderWorld => {
+  const make = (
+    artifact: ModelArtifact,
+    state: State,
+    style: Studio,
+    resolve: (i: ArtifactInstance, s: State) => ReturnType<typeof paint> = paint,
+  ): RenderWorld => {
     const w = modelWorld(artifact, {
       id: 'rally07',
       reuse,
       textures: textures(),
       paint: (i) => {
-        const p = paint(i, state)
+        const p = resolve(i, state)
         if (p.program === 'glass') return { ...p, program: 'pane' }
         if (style === 'studio' || style === 'outdoor') return p
         return {

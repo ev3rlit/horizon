@@ -4,7 +4,9 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildCar } from './car'
+import { buildCar, buildV4 } from './car'
+import { saveV4, readV4 } from './project-v4'
+import { stripe } from './reflection'
 import { bakeDoorAtlas, verifyDoorMips } from './atlas'
 import { motion as trajectory } from './camera'
 import { rallyLod } from './lod'
@@ -62,7 +64,7 @@ export function summarize(pairs: ReturnType<typeof compareMotion>) {
       pairs.every((p) => p.openings),
   }
 }
-async function evaluate(root: string, replay: boolean) {
+async function evaluate(root: string, replay: boolean, joint = false) {
   const raw = (name: string, data: string) => {
     const path = join(root, name)
     if (replay) assert.equal(file(path), digest(data), 'Changed data ' + name)
@@ -79,21 +81,29 @@ async function evaluate(root: string, replay: boolean) {
     const project = join(root, label)
     const destination = join(root, label + '-static')
     if (!replay) {
-      if (label === 'base') await saveProject(project, base)
+      if (joint) {
+        const rev = await saveV4(project, base)
+        if (label === 'edited') {
+          const revision = await saveV4(project, expected, rev)
+          put(join(root, 'edits.json'), { revision, state: expected, from: rev })
+        }
+      } else if (label === 'base') await saveProject(project, base)
       else put(join(root, 'edits.json'), await replayEdits(project))
     }
-    const { revision, state } = readProject(project)
+    const opened = joint ? await readV4(project) : undefined
+    const { revision, state } = opened ?? readProject(project)
     if (label === 'edited') {
       const edits = JSON.parse(readFileSync(join(root, 'edits.json'), 'utf8'))
       assert.deepEqual(edits.state, state)
       assert.equal(edits.revision, revision)
-      assert.deepEqual(
-        edits.steps.map((step: { operation: string }) => step.operation),
-        ['mirror', 'flare', 'finish', 'rim', 'redo'],
-      )
+      if (!joint)
+        assert.deepEqual(
+          edits.steps.map((step: { operation: string }) => step.operation),
+          ['mirror', 'flare', 'finish', 'rim', 'redo'],
+        )
     }
     assert.deepEqual(state, expected, 'Different reopened assembly')
-    const car = buildCar(state)
+    const car = opened?.car ?? buildCar(state)
     const clearance = checkClearance(car)
     const seams = checkSeams(car)
     const seamsHash = raw(label + '-seams.json', json(seams))
@@ -113,6 +123,14 @@ async function evaluate(root: string, replay: boolean) {
       label,
       state,
       revision,
+      ...(opened
+        ? {
+            source: opened.table.sourceDigest,
+            assembly: opened.table.assemblyDigest,
+            photo: opened.photo,
+            losses: delivered.report.losses.length,
+          }
+        : {}),
       prototypes: a.meshes.length,
       instances: a.instances.length,
       triangles: a.instances.reduce((n, i) => n + i.mesh.indices.length / 3, 0),
@@ -126,7 +144,8 @@ async function evaluate(root: string, replay: boolean) {
       glb: { bytes: bytes.length, sha256: digest(bytes) },
     })
   }
-  const car = buildCar()
+  const car = joint ? buildV4() : buildCar()
+  const corner = joint ? stripe(car.artifact()) : null
   const overlays: Record<string, string> = {}
   const masks = compareMasks(car, (view, svg) => {
     overlays[view] = raw(view + '.svg', svg)
@@ -141,6 +160,7 @@ async function evaluate(root: string, replay: boolean) {
   const evidence = {
     ...inputs,
     transfer,
+    ...(corner ? { series: 'rally07-v4', corner } : {}),
     edits: file(join(root, 'edits.json')),
     outputs,
     overlays,
@@ -149,9 +169,22 @@ async function evaluate(root: string, replay: boolean) {
     motion,
     trace,
   }
-  const cpu = clear && motion.pass && targets.length === 12 && targets.every((t) => t.pass)
+  const cpu =
+    clear &&
+    (!corner || corner.max <= 1.1112955 * 0.9) &&
+    motion.pass &&
+    targets.length === 12 &&
+    targets.every((t) => t.pass)
   return { ...evidence, cpu, complete: cpu && Object.values(masks).every((m) => m.pass) }
 }
+export async function prepareV4(root: string, replay = false) {
+  const result = await evaluate(root, replay, true)
+  const path = join(root, 'rally07-v4-prepared.json')
+  if (replay) assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')), JSON.parse(json(result)))
+  else put(path, result)
+  return result
+}
+
 export async function prepare(root: string) {
   mkdirSync(root)
   const log = execFileSync(

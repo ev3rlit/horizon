@@ -1,0 +1,5 @@
+Studio Small 09 by Sergej Majboroda
+https://polyhaven.com/a/studio_small_09
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+The offline viewer includes Everlight's converted linear RGBA16F studio_small_09 environment.

@@ -73,7 +73,21 @@ export function allocations(device: Device) {
     return handle
   }
   const wrapped: Device = {
-    ...device,
+    // Hardware backends own handles by receiver. Their prototype methods are
+    // not enumerable and must run against the original device.
+    capabilities: device.capabilities,
+    language: device.language,
+    lost: device.lost,
+    begin: device.begin.bind(device),
+    resize: device.resize.bind(device),
+    timing: device.timing.bind(device),
+    idle: device.idle.bind(device),
+    writeTexture: device.writeTexture.bind(device),
+    writeBuffer: device.writeBuffer.bind(device),
+    dispose: device.dispose.bind(device),
+    async createPipeline(d) {
+      return track(await device.createPipeline(d), 'pipelines', 0)
+    },
     createTexture(d) {
       if (
         (d.label === 'scene.colorTextures' || d.label === 'scene.dataTextures') &&
@@ -98,6 +112,7 @@ export function allocations(device: Device) {
   return {
     wrapped,
     report: () => ({
+      handles: live.size,
       peakVehicleBytes: peak.vehicle,
       sharedBytes: peak.shared,
       live: Object.fromEntries(labels),
