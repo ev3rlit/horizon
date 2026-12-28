@@ -1,3 +1,4 @@
+import { stride, radius } from './horizon'
 import { wgsl } from '@everlight/rendering'
 import type { Band } from './planting'
 
@@ -26,15 +27,20 @@ export const grove =
   sprite +
   wgsl`
 @vertex
-fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->Cutting {
-  let local=fract((specimen.xy-u.eye.xz)/2048.+.5)*2048.-1024.;
-  let p=u.eye.xz+local;
+fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) instance:u32)->Cutting {
+  let record=woodCells[instance/${stride}u].span;
+  let id=instance%${stride}u;
+  if(id>=u32(record.y)){return absent();}
+  let specimen=stems[u32(record.x)+id].placement;
+  let p=specimen.xy+record.zw;
+  let local=p-u.eye.xz;
   let data=field(p);
   let r=vec3f(local.x,data.x-u.eye.y,local.y);
   let distance=length(r);
   let h=specimen.z;
+  if(distance>${radius}.){return absent();}
   let limit=min(46.,12.+2.24*h);
-  let blend=1.-smoothstep(limit*.64,limit,distance);
+  let blend=1.-smoothstep(limit*.64,limit,distance)+smoothstep(1600.,${radius}.,distance);
   if(blend>=1.){return absent();}
   let s=fract(specimen.w);
   let along=u.facing.xy;

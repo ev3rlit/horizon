@@ -1,3 +1,4 @@
+import { horizon, stride } from './horizon'
 import { treeIndex } from './canopy'
 import { farSpace, type HostContext, type HostModule } from '@everlight/rendering/host'
 import { bands, meadow, type Band } from './planting'
@@ -44,7 +45,8 @@ export function visible(b: Band, pose: Pose, land: Land) {
 }
 
 export function patchSet(land: Land) {
-  const trees = treeIndex(land)
+  const trees = treeIndex(land),
+    range = horizon(land)
   let key = ''
   let selected: Float32Array[] = [],
     count = 0
@@ -54,8 +56,8 @@ export function patchSet(land: Land) {
     key = next
     selected = bands.map((b) => visible(b, pose, land))
     count = selected.reduce((n, a) => n + (a.length * area) / 4, 0)
-    selected.push(trees(pose))
-    count += selected[bands.length].length / 2
+    selected.push(trees(pose), range.update(pose))
+    count += selected[bands.length].length / 2 + range.candidates()
     return count
   }
   function submit(ctx: HostContext) {
@@ -63,7 +65,7 @@ export function patchSet(land: Land) {
       previous: new Map<string, Float32Array>(),
       generation: new Map<string, number | null>(),
     }))
-    for (const [i, id] of [...bands.map((b) => b.id + 'Cells'), 'treesClose'].entries()) {
+    for (const [i, id] of [...bands.map((b) => b.id + 'Cells'), 'treesClose', 'woodCells'].entries()) {
       const data = selected[i],
         generation = ctx.generation(id)
       const old = cache.generation.get(id) === generation ? cache.previous.get(id) : undefined
@@ -82,6 +84,8 @@ export function patchSet(land: Land) {
     operations: { 'meadow.select': submit },
     inputs: {
       'meadow.stands': () => selected[bands.length].length / 4,
+      'meadow.horizon': () => (selected[bands.length + 1].length * stride) / 4,
+      'meadow.hasHorizon': () => Number(selected[bands.length + 1].length > 0),
       'meadow.hasTrees': () => Number(selected[bands.length].length > 0),
       ...Object.fromEntries(
         bands.flatMap((b, i) => [
@@ -91,5 +95,11 @@ export function patchSet(land: Land) {
       ),
     },
   }
-  return { update, module }
+  return {
+    update,
+    module,
+    stems: range.sorted,
+    forest: range.candidates,
+    breakdown: () => Object.fromEntries(bands.map((b, i) => [b.id, (selected[i].length * area) / 4])),
+  }
 }

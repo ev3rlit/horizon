@@ -19,6 +19,7 @@ import { extent as size, type Land } from './land'
 import { common, sky, develop, hills, landFunctions } from './air'
 import { grove, grass } from './growth'
 import { structureSize, branchCount, foliageCount, timber, leaves } from './canopy'
+import { horizonCapacity } from './horizon'
 import { capacity } from './patches'
 import { farSurface } from '@everlight/rendering/features'
 import { cast, sunlight, reliefCaster } from './sun'
@@ -45,7 +46,7 @@ export const atlasSizes = {
   litter: 1024,
   aerialScan: 2048,
 }
-export type Assets = { land: Land; skeleton: Float32Array } & Record<
+export type Assets = { land: Land; skeleton: Float32Array; stems: Float32Array } & Record<
   keyof typeof atlasSizes,
   Uint8Array[]
 >
@@ -57,7 +58,7 @@ export function habitat(assets: Assets, state: Weather): HostModule {
     operations: {
       'meadow.preload'(ctx) {
         ctx.writeBuffer('skeleton', 0, assets.skeleton)
-        ctx.writeBuffer('stems', 0, assets.land.trees)
+        ctx.writeBuffer('stems', 0, assets.stems)
         ctx.writeTexture('surveyMap', { x: 0, y: 0, width: size, height: size }, assets.land.data)
         for (const atlas of Object.keys(atlasSizes) as (keyof typeof atlasSizes)[]) {
           assets[atlas].forEach((data, mip) => {
@@ -77,6 +78,7 @@ export function grassland(count: number) {
     uniforms: { eye: vec4f(input('meadow.eye')), facing: vec4f(input('meadow.facing')) },
     reads: [
       read('surveyMap'),
+      ...(stage === 'wood' ? [read('stems'), read('woodCells')] : []),
       ...(stage === 'relief' ? [read('ground'), read('litter'), read('aerialScan')] : []),
       ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),
       ...(stage === 'trunks' ? [read('skeleton'), read('bark'), read('barkNormal')] : []),
@@ -110,6 +112,13 @@ export function grassland(count: number) {
           lifetime: once,
         }),
       ),
+      buffer('woodCells', {
+        struct: 'Woods',
+        fields: { span: 'vec4f' },
+        usage: ['storage'],
+        count: horizonCapacity,
+        lifetime: once,
+      }),
       buffer('treesClose', {
         struct: 'NearbyTree',
         fields: { placement: 'vec4f' },
@@ -127,6 +136,7 @@ export function grassland(count: number) {
       pass.host('clipCells', {
         operation: 'meadow.select',
         writes: [
+          write('woodCells', { mode: 'modify' }),
           write('treesClose', { mode: 'modify' }),
           ...bands.map((b) => write(b.id + 'Cells', { mode: 'modify' })),
         ],
@@ -144,7 +154,7 @@ export function grassland(count: number) {
       buffer('stems', {
         struct: 'Specimen',
         fields: { placement: 'vec4f' },
-        usage: ['vertex'],
+        usage: ['storage'],
         count,
         lifetime: once,
       }),
@@ -240,11 +250,9 @@ export function grassland(count: number) {
       ),
       pass.raster('crowns', {
         ...drawing('wood', 'trees'),
-        vertices: [
-          { buffer: 'stems', step: 'instance', attributes: [{ field: 'placement', location: 0 }] },
-        ],
+        when: input('meadow.hasHorizon'),
         topology: 'triangle-strip',
-        draw: { kind: 'vertices', count: 4, instances: count },
+        draw: { kind: 'vertices', count: 4, instances: input('meadow.horizon') },
         program: common + landFunctions + grove,
       }),
       ...bands.map((b) =>

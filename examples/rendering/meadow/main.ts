@@ -34,9 +34,11 @@ async function start() {
   const land = survey(meadow.seed)
   const count = land.trees.length / 4
   const state = { eye: [0, 0, 0, 0], facing: [1, 0, 1, 0] }
+  const cells = patchSet(land)
   const assets = {
     land,
     skeleton: wood.skeleton,
+    stems: cells.stems,
     trees: cutout(wood.wood, 7),
     ground: cutout(wood.ground, 7),
     litter: cutout(wood.litter, 7),
@@ -46,7 +48,6 @@ async function start() {
     twigs: cutout(sprigs(meadow.seed), 7),
     herbs: cutout(herbarium(meadow.seed), 7),
   }
-  const cells = patchSet(land)
   cells.update(ui.pose)
   const renderer = createRenderer({
     device,
@@ -73,8 +74,9 @@ async function start() {
     if (!previous) begin = now
     previous = now
     advance(delta)
-    const total = cells.update(ui.pose) + count
+    const total = cells.update(ui.pose)
     status.instances = String(total)
+    status.crowns = String(cells.forest())
     if (frame % 15 === 0) el('instances').innerText = total.toLocaleString('en-US')
     const camera = lens(ui.pose, land)
     state.eye = [ui.pose.x, camera.position[1], ui.pose.z, ui.time]

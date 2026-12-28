@@ -1,5 +1,4 @@
 import { views, vantage } from './camera'
-import { wrap } from './land'
 const el = (id: string) => document.getElementById(id)!
 const opt = (id: string) => el(id) as HTMLSelectElement
 const icons = {
@@ -204,8 +203,8 @@ export function controls(query: URLSearchParams, backend: string, height: number
       walk = axis('KeyW', 'KeyS') + sz
     const m = (dt * speed) / Math.max(1, Math.hypot(side, walk))
     const march = walk * m + (ui.fast && !ui.paused ? dt * 33 : 0)
-    p.x = wrap(p.x + Math.sin(p.yaw) * march + Math.cos(p.yaw) * side * m)
-    p.z = wrap(p.z + Math.cos(p.yaw) * march - Math.sin(p.yaw) * side * m)
+    p.x += Math.sin(p.yaw) * march + Math.cos(p.yaw) * side * m
+    p.z += Math.cos(p.yaw) * march - Math.sin(p.yaw) * side * m
   }
   update()
   show()
