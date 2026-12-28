@@ -1,0 +1,207 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRecordingDevice } from '@everlight/rendering/device'
+import { createRenderer, type HostModule } from '@everlight/rendering/host'
+import { vantage, lens, views } from './camera'
+import { survey, extent, wrap, type Land } from './land'
+import { flight } from './flight'
+import { bands, extended, meadow, readReach } from './planting'
+import { visible, capacity, patchSet } from './patches'
+import { directory, horizon, horizonCapacity, stride } from './horizon'
+import { structureSize, treeIndex } from './canopy'
+import { grassland, world } from './scene'
+
+const land = survey(meadow.seed)
+
+test('a survey is continuous at each edge, with mixed tall and young stands and open ground', () => {
+  const records = land.trees
+  assert.ok(records.length / 4 > 100000)
+  assert.equal(land.data.length, extent * extent * 4)
+  for (const x of [-3072, -1024, -123.25, 0, 56.75, 1024, 2106]) {
+    const z = 82.25
+    assert.equal(land.height(x, z), land.height(x + extent, z - extent))
+    assert.equal(wrap(x), wrap(x + extent))
+    assert.ok(Math.abs(land.height(x - 0.001, z) - land.height(x + 0.001, z)) < 0.015)
+  }
+  const kinds = new Set<number>()
+  let tall = 0,
+    young = 0
+  for (let at = 0; at < records.length; at += 4) {
+    kinds.add(Math.floor(records[at + 3]))
+    const h = records[at + 2]
+    if (h < 6) young++
+    if (h >= 14) tall++
+  }
+  assert.equal(kinds.size, 8)
+  assert.ok(tall > 10000 && young > 3500)
+  const nearby = treeIndex(land)
+  assert.ok(nearby(vantage(3)).length > nearby(vantage(1)).length + 60)
+  const binary = readFileSync(new URL('./skeleton.bin', import.meta.url))
+  assert.equal(binary.length, structureSize * 8 * 4)
+})
+
+test('extending individual geometry preserves all lattice steps, cover layers and resolutions', () => {
+  assert.equal(readReach(new URLSearchParams('reach=-2')), 2)
+  assert.equal(readReach(new URLSearchParams('reach=8')), 8)
+  let count = 0
+  for (const reach of [1, 2, 4, 8] as const) {
+    const layout = extended(reach)
+    const actual = visible(layout[0], vantage(1), land)
+    assert.ok(actual.length > count)
+    count = actual.length
+    for (const [i, b] of layout.entries()) {
+      assert.equal(b.step, bands[i].step)
+      if (i > 1) assert.equal(b, bands[i])
+      assert.equal(b.to, bands[i].to * (i < 2 ? reach : 1))
+      assert.ok(visible(b, vantage(1), land).length / 4 <= capacity(b))
+    }
+  }
+})
+
+test('overlapping distance bands include ground directly below an elevated camera', () => {
+  const pose = { ...vantage(1), height: 160, pitch: -1.53 }
+  const prairie = bands.find((b) => b.id === 'prairie')!
+  const cells = visible(prairie, pose, land)
+  assert.ok(cells.some((x, i) => i % 4 === 0 && x === 0 && cells[i + 1] === 0))
+  assert.equal(visible(bands[0], pose, land).length, 0)
+  assert.ok(visible(bands[0], vantage(1), land).length > 0)
+  assert.equal(views.length, 8)
+})
+
+test('compact far ranges keep roots at signed tile boundaries, retain cached ranges and skip hidden cells', () => {
+  const ranges = horizon(land)
+  const { first } = directory(land.trees)
+  assert.equal(first.at(-1), land.trees.length / 4)
+  for (const dir of [-1, 1]) {
+    const p = { ...vantage(1), x: dir * (extent / 2 - 0.25), yaw: 0.7 * dir }
+    const data = ranges.update(p)
+    assert.equal(ranges.update({ ...p }), data)
+    assert.ok(data.length > 0 && data.length / 4 < horizonCapacity)
+    let counted = 0
+    for (let i = 0; i < data.length; i += 4) {
+      const [start, n, x, z] = data.subarray(i, i + 4)
+      assert.ok(n > 0 && n <= stride)
+      assert.ok((start + n) * 4 <= land.trees.length)
+      assert.ok(x % extent === 0 && z % extent === 0)
+      counted += n
+    }
+    assert.equal(ranges.candidates(), counted)
+    assert.ok(counted < (land.trees.length / 4) * 1.5)
+    assert.notEqual(ranges.update({ ...p, yaw: p.yaw + Math.PI }), data)
+  }
+  const close = treeIndex(land)
+  assert.deepEqual(
+    close(vantage(3)),
+    close({ ...vantage(3), x: vantage(3).x + extent, z: vantage(3).z - extent }),
+  )
+})
+
+test('automatic flight holds speed, clears the entire survey and crosses the seam without teleporting', () => {
+  const glide = flight(land)
+  let prior = glide(0)
+  const heights: number[] = []
+  for (let i = 1; i <= 4500; i++) {
+    const p = glide(i / 60)
+    assert.ok(Math.abs(Math.hypot(p.x - prior.x, p.z - prior.z) * 60 - 33) < 0.1)
+    assert.ok(p.height >= 1.63 && p.height <= 500)
+    heights.push(p.height)
+    prior = p
+  }
+  assert.ok(prior.z > extent)
+  assert.ok(Math.min(...heights) < 4 && Math.max(...heights) > 22)
+  // No camera intersection with a trunk along the flight. Compare the
+  // sampled height to each tree whose crown reaches the guide.
+  const nearby = treeIndex(land)
+  for (let sample = 0; sample < 70 * 20; sample++) {
+    const p = glide(sample / 20),
+      records = nearby(p)
+    for (let i = 0; i < records.length; i += 4) {
+      const [x, z, h] = records.subarray(i, i + 3)
+      if (Math.hypot(wrap(x - p.x), wrap(z - p.z)) < h * 0.42)
+        assert.ok(land.height(p.x, p.z) + p.height > land.height(x, z) + h)
+    }
+  }
+})
+
+// The real image upload and shader results are checked separately in Chrome.
+const tiny: Land = {
+  height: () => 0,
+  data: new Uint16Array(0),
+  trees: new Float32Array([0, 15, 7, 2, 90, 90, 11, 1]),
+}
+const mock: HostModule = {
+  id: 'loaded',
+  inputs: { 'meadow.eye': () => [0, 1.63, 0, 0], 'meadow.facing': () => [1, 0, 1, 0] },
+  operations: { 'meadow.preload': () => {} },
+}
+for (const compute of [true, false])
+  for (const size of [
+    [1920, 1080],
+    [3840, 2160],
+  ] as const) {
+    test(
+      'D21 submits the declared passes once per frame and reuses static buffers ' +
+        compute +
+        ' ' +
+        size.join('x'),
+      async () => {
+        const device = createRecordingDevice({ compute })
+        const layout = extended(2)
+        const cells = patchSet(tiny, layout)
+        const pose = vantage(1)
+        cells.update(pose)
+        const renderer = createRenderer({
+          device,
+          modules: [cells.module, mock],
+          execution: { mode: 'auto', resolution: 'native', trace: 'counters' },
+        })
+        try {
+          const view = await renderer.view({
+            id: 'range',
+            world,
+            document: grassland(2, layout),
+            camera: lens(pose, tiny),
+            size,
+          })
+          const render = (time: number) => {
+            device.clear()
+            view.render({ time, delta: 1 / 60 })
+            const report = view.inspect()
+            assert.deepEqual(report.renderSize, size)
+            assert.equal(device.commands.filter((c) => c.kind === 'present').length, 1)
+            return report.passes.filter((p) => p.state === 'ran').map((p) => p.pass)
+          }
+          const first = render(0)
+          for (const pass of [
+            'sow',
+            'occludeTerrain',
+            'cast.leafage',
+            'cast.blades',
+            'atmosphere',
+            'landform',
+            'trunks',
+            'leafage',
+            'crowns',
+            ...bands.map((b) => b.id),
+            'develop',
+          ])
+            assert.ok(first.includes(pass), pass)
+          assert.ok(device.commands.some((c) => c.kind === 'writeBuffer'))
+          cells.update({ ...pose })
+          assert.ok(!render(1 / 60).includes('sow'))
+          assert.equal(device.commands.filter((c) => c.kind === 'writeBuffer').length, 0)
+          const high = vantage(5)
+          cells.update(high)
+          await view.update({ camera: lens(high, tiny) })
+          const aerial = render(2 / 60)
+          assert.ok(!aerial.includes('blades') && aerial.includes('prairie'))
+        } finally {
+          renderer.dispose()
+          const unreleased = device.live
+          device.dispose()
+          assert.deepEqual(unreleased, [])
+        }
+      },
+    )
+  }
