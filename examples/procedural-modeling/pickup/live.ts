@@ -1,9 +1,11 @@
-import { pickPart } from '../rally/picking'
+import { pickTriangle } from '../rally/picking'
 import type { Camera } from '../../../packages/rendering/src/host'
-import { truck } from './truck'
+import type { ProjectEdits } from './project-edits'
+import type { ProjectFrame } from '../../../packages/engine/src/modeling/project-document'
+import { read } from './parameters'
 import { connect, studioView, type Connection, type Api, type Size } from './viewport'
 import { type Binding, type Pickup } from './assembly'
-import { type Key, type Values } from './parameters'
+import { type Key } from './parameters'
 import type { Shot } from './studio'
 import { Orbit, navigation } from './orbit'
 import { frameQueue } from './queue'
@@ -16,6 +18,7 @@ type Hooks = {
   fault: (message: string) => void
   select: (p?: Picked) => void
   camera: (shot?: Shot) => void
+  displayed: () => void
 }
 type Task = { input: Request; camera: Camera; size: Size; matte: boolean }
 type Studio = Awaited<ReturnType<typeof studioView>>
@@ -41,11 +44,12 @@ export async function deadline<T>(ms: number, phase: string, job: () => Promise<
   }
 }
 
-export function live(canvas: HTMLCanvasElement, api: Api, initial: Values, hooks: Hooks) {
+export function live(canvas: HTMLCanvasElement, api: Api, edits: ProjectEdits, hooks: Hooks) {
   const measure = new URL(location.href).searchParams.get('measure') === '1'
-  const model = truck(initial)
+  const initial = edits.current
   const orbit = new Orbit()
   let input: Request = { values: initial, preview: false, at: performance.now() }
+  let display = 0
   let last = input
   let size = dimensions(canvas),
     camera = orbit.camera(size)
@@ -54,7 +58,7 @@ export function live(canvas: HTMLCanvasElement, api: Api, initial: Values, hooks
     matte = true
   let device: Connection | undefined, view: Studio | undefined
   let body: Pickup
-  let shown: { camera: Camera; body: Pickup; aspect: number } | undefined
+  let shown: { camera: Camera; body: Pickup; aspect: number; frame: ProjectFrame } | undefined
   const note = (name: string, detail: unknown) => {
     if (measure) canvas.dispatchEvent(new CustomEvent('pickup:' + name, { detail }))
   }
@@ -68,21 +72,46 @@ export function live(canvas: HTMLCanvasElement, api: Api, initial: Values, hooks
   const queue = frameQueue<Task>(async (task, sample, current) => {
     const studio = view!
     const started = performance.now()
+    const doc = edits.model.document
     if (last !== task.input) {
-      body = model.evaluate(task.input.values, task.input.preview)
-      last = task.input
+      try {
+        if (task.input.preview) edits.model.evaluate(task.input.values, true)
+        body = (edits.state.preview ?? edits.state.model) as unknown as Pickup
+        last = task.input
+      } catch {
+        edits.reject('미리보기를 만들지 못했습니다. 마지막 편집을 복원했습니다.')
+        return false
+      }
     }
     const built = performance.now()
-    const frame = await deadline(15000, '프레임', () =>
-      studio.frame(body, task.matte, task.camera, task.size, sample === 0, current),
-    )
-    if (closed || frame === undefined) return false
+    const render = () =>
+      deadline(15000, '프레임', () =>
+        studio.frame(body, task.matte, task.camera, task.size, sample === 0, current),
+      )
+    let token: ProjectFrame | undefined
+    if (sample === 0) {
+      const result = await doc.present({
+        view: 'pickup',
+        device: 1,
+        displayRevision: ++display,
+        submit: async (candidate) => {
+          // A render resolves after the device acknowledged the actual frame.
+          // The studio owns the GPU buffers and disposes them with the view.
+          const confirmed = render().then((frame) => frame ?? -1)
+          return { value: candidate.artifact, confirmed, release() {} }
+        },
+      })
+      if (closed || !current()) return false
+      token = read(result)
+    } else if ((await render()) === undefined || closed || !current()) return false
     const done = performance.now()
     const revision = studio.revision()
     const rendered = body
-    if (sample === 0) {
-      shown = { camera: task.camera, body: rendered, aspect: task.size[0] / task.size[1] }
+    if (token) {
+      const frame = token.frame
+      shown = { frame: token, camera: task.camera, body: rendered, aspect: task.size[0] / task.size[1] }
       const detail = !rendered.preview
+      if (!detail) hooks.displayed()
       canvas.dataset.phase = detail ? 'detail' : 'preview'
       canvas.dataset.bed = String(rendered.dimensions.bedLength)
       canvas.dataset.revision = String(revision)
@@ -145,12 +174,25 @@ export function live(canvas: HTMLCanvasElement, api: Api, initial: Values, hooks
     hooks.select({
       ...binding,
       instance,
-      paths: Object.fromEntries(binding.inputs.map((k) => [k, model.path(k).join('.')])),
+      paths: Object.fromEntries(
+        binding.inputs.map((k) => {
+          const source = edits.state.source
+          const span = read(source.span(source.entry, ['values', k]))
+          return [k, source.entry + ' · ' + span.start.line + ':' + span.start.column + ' · values.' + k]
+        }),
+      ),
     })
   }
   function pick(x: number, y: number, through: boolean) {
     if (!shown) return
-    select(pickPart(shown.body.artifact, shown.camera, shown.aspect, x, y, through))
+    const hit = pickTriangle(shown.body.artifact, shown.camera, shown.aspect, x, y, through)
+    if (!hit) return select()
+    const picked = edits.model.document.pick(shown.frame, {
+      revision: shown.frame.displayRevision,
+      instance: hit.instance,
+      triangle: hit.triangle,
+    })
+    if (picked.ok) select(hit.instance)
   }
   const off = navigation(
     canvas,
@@ -174,10 +216,13 @@ export function live(canvas: HTMLCanvasElement, api: Api, initial: Values, hooks
       device.device.dispose()
       return
     }
-    void device.device.lost.then((reason) => fail(Error('장치 연결 종료 · ' + reason)))
+    void device.device.lost.then((reason) => {
+      if (closed) return
+      edits.model.document.invalidate('pickup', 1)
+      fail(Error('장치 연결 종료 · ' + reason))
+    })
     canvas.dataset.phase = 'open'
-    model.evaluate(initial, true)
-    body = model.evaluate(initial)
+    body = edits.state.model as unknown as Pickup
     const studio = await deadline(55000, '스튜디오', () =>
       studioView(device!, environment, body, camera, size, matte, measure),
     )
@@ -197,7 +242,7 @@ export function live(canvas: HTMLCanvasElement, api: Api, initial: Values, hooks
     off()
     stopping = Promise.all([queue.stop(), opening]).then(() => {
       const released = view?.dispose()
-      model.dispose()
+      edits.model.dispose()
       device?.device.dispose()
       shown = undefined
       note('close', released)

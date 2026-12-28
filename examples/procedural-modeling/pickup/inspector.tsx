@@ -1,13 +1,11 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { Braces, ChevronDown, RotateCcw, SlidersHorizontal, X } from 'lucide-react'
-import { bounds, controls, keys, presets, type Key, type Values } from './parameters'
+import { type Key, type Values } from './parameters'
 import type { Picked } from './live'
-import { same, type Edits } from './edits'
+import { same, type ProjectEdits as Edits } from './project-edits'
 
-const groups = Array.from(new Set(keys.map((k) => controls[k].group)))
 function Control({ name, p, edits }: { name: Key; p: Values; edits: Edits }) {
-  const { min, max } = bounds(name, p)
-  const { label, description, unit, step, initial } = controls[name],
+  const { min, max, label, description, unit, step, initial } = edits.control(name),
     value = p[name]
   const [typed, setTyped] = useState<string>()
   const escaped = useRef(false)
@@ -23,7 +21,7 @@ function Control({ name, p, edits }: { name: Key; p: Values; edits: Edits }) {
           <button
             aria-label={label + ' 기본값 복원'}
             title={initial + ' ' + unit + '로 복원'}
-            onClick={() => edits.number(name, initial)}
+            onClick={() => edits.restore(name)}
           >
             <RotateCcw />
           </button>
@@ -66,7 +64,7 @@ function Control({ name, p, edits }: { name: Key; p: Values; edits: Edits }) {
         max={max}
         step={step}
         value={value}
-        style={{ '--fill': (100 * (value - min)) / (max - min) + '%' } as CSSProperties}
+        style={{ '--fill': (100 * (value - min)) / Math.max(1, max - min) + '%' } as CSSProperties}
         title={description + ' (' + min + '–' + max + ' ' + unit + ')'}
         aria-description={description}
         aria-valuetext={value + ' ' + unit}
@@ -116,6 +114,9 @@ function Profile({ p }: { p: Values }) {
 type PanelProps = { edits: Edits; selected?: Picked; editor: boolean; clear: () => void }
 export function Inspector({ edits, selected, editor, clear }: PanelProps) {
   const p = edits.current
+  const { order: keys, presets } = edits
+  const { controls } = edits.plan
+  const groups = Array.from(new Set(keys.map((k) => controls[k].group)))
   return (
     <div className="tp-inspector" aria-label="인스펙터" role="region">
       <div className="tp-heading">
@@ -147,7 +148,7 @@ export function Inspector({ edits, selected, editor, clear }: PanelProps) {
             <details>
               <summary>
                 <Braces />
-                talus.pickup@1
+                {edits.state.source.entry}
                 <ChevronDown />
               </summary>
               <code>{selected.instance}</code>

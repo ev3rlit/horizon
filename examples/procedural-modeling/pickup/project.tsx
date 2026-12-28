@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Box,
   Boxes,
+  Braces,
   ChevronRight,
   Download,
   FileInput,
@@ -21,11 +22,14 @@ import {
   X,
 } from 'lucide-react'
 import mark from '../../../packages/editor/mark.svg'
-import { Edits, save, reopen, parse, serialize, same } from './edits'
-import { defaults, layout, type Values } from './parameters'
+import { ProjectEdits, slot, same, type Vehicle } from './project-edits'
+import { loadPickup, projectTruck } from './declarative'
+import { importLegacyPickup } from './migration'
+import { packModelProject, projectLimits } from '../../../packages/engine/src/modeling/project-source'
+import { keys, read as checked, type Values } from './parameters'
 import { live, type Picked } from './live'
 import { shots, type Shot } from './studio'
-import { sections } from './truck'
+import { ModuleEditor } from './module-editor'
 import { Inspector } from './inspector'
 import './project.css'
 
@@ -54,21 +58,36 @@ const groups = [
   ['섀시와 휠', ['frame', 'suspension', 'axle', 'wheel']],
 ] as const
 const views: Shot[] = ['head', 'front', 'side', 'rear', 'tail', 'box']
-const names = new Map([...sections.map((s) => [s.id, s.title] as const), ['deck', '적재함 바닥']])
-function openSaved() {
-  try {
-    return { saved: reopen(localStorage) }
-  } catch {
-    return { message: '저장된 프로젝트를 열지 못했습니다. 기본 차량을 표시합니다.' }
-  }
-}
-function download(p: Values) {
-  const url = URL.createObjectURL(new Blob([serialize(p)], { type: 'application/json' }))
+function download(content: string, name: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = 'talus-' + p.bedLength + '.json'
+  a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1500)
+}
+async function vehicle(text?: string) {
+  const plan = await loadPickup(text)
+  if (
+    plan.source.root.id !== 'talus' ||
+    Object.keys(plan.controls).length !== keys.length ||
+    keys.some((k) => !Object.hasOwn(plan.controls, k))
+  )
+    throw Error('TALUS 차량 프로젝트를 선택하세요.')
+  return projectTruck(plan, plan.source.root.values as Values)
+}
+type Opened = { model: Vehicle; saved?: string; message?: string }
+async function openSaved(): Promise<Opened> {
+  try {
+    const saved = localStorage.getItem(slot)
+    if (saved !== null) return { model: await vehicle(saved), saved }
+  } catch {
+    return {
+      model: await vehicle(),
+      message: '저장된 프로젝트를 열지 못했습니다. 기본 차량을 표시합니다.',
+    }
+  }
+  return { model: await vehicle() }
 }
 function Tool({
   icon,
@@ -92,7 +111,15 @@ function Tool({
     </button>
   )
 }
-function Outline({ selection, select }: { selection?: Picked; select: (key?: string) => void }) {
+function Outline({
+  names,
+  selection,
+  select,
+}: {
+  names: Map<string, string>
+  selection?: Picked
+  select: (key?: string) => void
+}) {
   return (
     <div className="tp-outline" role="tree" aria-label="모델 구성">
       <div className="tp-heading">
@@ -131,11 +158,46 @@ function Outline({ selection, select }: { selection?: Picked; select: (key?: str
 const api = new URLSearchParams(location.search).get('api') === 'webgpu' ? 'webgpu' : 'webgl2'
 
 export function Project({ editor = false }: { editor?: boolean }) {
+  const [initial, setInitial] = useState<Opened>()
+  const [failure, setFailure] = useState('')
+  useEffect(() => {
+    let alive = true
+    void openSaved().then(
+      (next) => {
+        if (alive) setInitial(next)
+        else next.model.dispose()
+      },
+      (cause: unknown) => {
+        if (alive) setFailure(cause instanceof Error ? cause.message : '프로젝트를 열 수 없습니다.')
+      },
+    )
+    return () => {
+      alive = false
+    }
+  }, [])
+  if (!initial)
+    return (
+      <div className="tp-project">
+        <div className="tp-loading" role={failure ? 'alert' : 'status'}>
+          {failure || '차량 원본을 읽고 있습니다…'}
+        </div>
+      </div>
+    )
+  return <Workspace initial={initial} editor={editor} />
+}
+function Workspace({ initial, editor }: { initial: Opened; editor: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null),
     file = useRef<HTMLInputElement>(null)
   const scene = useRef<ReturnType<typeof live> | null>(null)
-  const [initial] = useState(openSaved)
-  const [saved, setSaved] = useState(initial.saved)
+  const stored = useRef(initial.saved ?? null)
+  const [saved, setSaved] = useState(
+    initial.saved ? (initial.model.document.read().values as Values) : undefined,
+  )
+  const [migration, setMigration] = useState('')
+  const [showSource, setShowSource] = useState(false)
+  const [savedDefinitions, setSavedDefinitions] = useState(
+    initial.model.document.read().source.contentId,
+  )
   const [message, say] = useState(initial.message ?? '')
   const [error, fault] = useState('')
   const [adapter, setAdapter] = useState('')
@@ -146,22 +208,29 @@ export function Project({ editor = false }: { editor?: boolean }) {
   const [tree, setTree] = useState(editor && window.innerWidth >= 1140)
   const [help, setHelp] = useState(false)
   const [, refresh] = useState(0)
+  const [imported, setImported] = useState(false)
   const [edits] = useState(
     () =>
-      new Edits((request) => {
-        scene.current?.set(request)
-        refresh((n) => n + 1)
-      }, initial.saved),
+      new ProjectEdits(
+        initial.model,
+        (request) => {
+          scene.current?.set(request)
+          refresh((n) => n + 1)
+        },
+        say,
+      ),
   )
   useEffect(() => {
-    const control = live(canvas.current!, api, edits.current, {
+    const control = live(canvas.current!, api, edits, {
       ready: setAdapter,
       fault,
       select,
       camera: setShot,
+      displayed: () => refresh((n) => n + 1),
     })
     scene.current = control
     const key = (e: KeyboardEvent) => {
+      if (e.target instanceof Element && e.target.closest('dialog')) return
       if (e.key === 'Escape') {
         edits.cancel()
         setHelp(false)
@@ -196,43 +265,96 @@ export function Project({ editor = false }: { editor?: boolean }) {
     const token = setTimeout(() => say(''), 3200)
     return () => clearTimeout(token)
   }, [message])
+  const defaults = edits.defaults
   const p = edits.current,
-    d = layout(p),
-    dirty = !same(p, saved ?? defaults)
+    d = edits.state.preview?.dimensions ?? edits.state.model.dimensions,
+    dirty = imported || edits.state.source.contentId !== savedDefinitions || !same(p, saved ?? defaults)
+  const names = new Map<string, string>(
+    edits.state.source.root.groups.map((group) => [group.id, group.title]),
+  )
   function store() {
     try {
-      edits.finish()
-      save(localStorage, edits.current)
+      const data = edits.serialize()
+      if (localStorage.getItem(slot) !== stored.current) {
+        say('다른 창에서 저장본을 변경했습니다. 새 파일로 내려받거나 저장본을 다시 여세요.')
+        return
+      }
+      localStorage.setItem(slot, data)
+      stored.current = data
       setSaved(edits.current)
+      setSavedDefinitions(edits.state.source.contentId)
+      setImported(false)
       say('이 브라우저에 저장했습니다. 다시 열 때 자동으로 불러옵니다.')
     } catch {
       say('브라우저에 저장하지 못했습니다. JSON 파일로 저장하세요.')
     }
   }
-  function load() {
+  function exportFile() {
     try {
-      const values = reopen(localStorage)
-      if (values) {
-        edits.apply(values)
-        setSaved(values)
-        say('저장한 치수를 불러왔습니다.')
-      }
+      download(edits.serialize(), 'talus-' + edits.current.bedLength + '.model.json')
     } catch {
-      say('저장한 파일을 읽을 수 없습니다.')
+      say('확정된 프로젝트만 내려받을 수 있습니다. 치수를 확인하세요.')
     }
   }
   const token = useRef(0)
-  async function read(f: File) {
-    const id = ++token.current
-    const before = edits.current
+  async function replace(bytes: () => Promise<string>, name: string, fromStorage: boolean) {
+    const id = ++token.current,
+      before = edits.current
+    const current = () => !!scene.current && id === token.current && edits.current === before
     try {
-      const incoming = parse(await f.text())
-      if (!scene.current || id !== token.current || edits.current !== before) return
-      edits.apply(incoming)
-      say(f.name + ' 파일을 열었습니다.')
+      let content = await bytes(),
+        report = ''
+      if (!current()) return
+      if (!fromStorage && JSON.parse(content)?.kind === 'modeling.source') {
+        if (
+          !window.confirm(
+            '구형 TALUS 치수를 6493ad43 템플릿에 적용할까요? 기존 파일은 그대로 유지됩니다.',
+          )
+        )
+          return
+        const template = await loadPickup()
+        const result = checked(importLegacyPickup(content, template.source, '6493ad43'))
+        report = JSON.stringify(result.report, null, 2)
+        content = checked(packModelProject(result.source))
+      }
+      const next = await vehicle(content)
+      if (!current()) {
+        next.dispose()
+        return
+      }
+      edits.replace(next)
+      if (fromStorage) {
+        stored.current = content
+        setSaved(edits.current)
+        setSavedDefinitions(edits.state.source.contentId)
+      }
+      setMigration(report)
+      setImported(!fromStorage)
+      select(undefined)
+      say(report ? '17개 치수를 이관했습니다. 새 파일로 저장하세요.' : name + ' 파일을 열었습니다.')
     } catch {
-      say('TALUS 프로젝트 파일을 확인하세요. 기존 치수를 유지합니다.')
+      if (current()) say('TALUS 프로젝트 파일을 확인하세요. 기존 차량을 유지합니다.')
     }
+  }
+  function load() {
+    void replace(
+      async () => {
+        const data = localStorage.getItem(slot)
+        if (!data) throw Error()
+        return data
+      },
+      '저장한 프로젝트',
+      true,
+    )
+  }
+  function read(f: File) {
+    if (f.size > projectLimits.packageBytes) return say('프로젝트 파일은 최대 4 MiB입니다.')
+    void replace(
+      async () =>
+        new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await f.arrayBuffer()),
+      f.name,
+      false,
+    )
   }
   function finish(clay: boolean) {
     setMatte(clay)
@@ -290,6 +412,15 @@ export function Project({ editor = false }: { editor?: boolean }) {
             }}
           />
           <span className="tp-divider" />
+          <Tool
+            icon={<Braces />}
+            label="모듈 원본 편집"
+            text="원본"
+            run={() => {
+              edits.finish()
+              setShowSource(true)
+            }}
+          />
           <Tool icon={<FolderOpen />} label="저장본 다시 열기" disabled={!saved} run={load} />
           <Tool icon={<FileInput />} label="JSON 파일 열기" run={() => file.current?.click()} />
           <input
@@ -304,15 +435,35 @@ export function Project({ editor = false }: { editor?: boolean }) {
               e.target.value = ''
             }}
           />
-          <Tool icon={<Download />} label="JSON 파일 저장" run={() => download(p)} />
+          <Tool icon={<Download />} label="JSON 파일 저장" run={exportFile} />
+          {migration && (
+            <Tool
+              icon={<Download />}
+              label="이관 보고서 저장"
+              text="이관 기록"
+              run={() => download(migration, 'talus-migration.json')}
+            />
+          )}
           <button className="tp-save" onClick={store} aria-label="저장" title="이 브라우저에 저장">
             <Save />
             <span>저장</span>
           </button>
         </div>
       </div>
+      {showSource && (
+        <ModuleEditor
+          edits={edits}
+          selected={selected?.id}
+          close={() => setShowSource(false)}
+          applied={() => {
+            setShowSource(false)
+            select(undefined)
+            say('모듈과 잠금표를 함께 적용했습니다.')
+          }}
+        />
+      )}
       <div className="tp-work">
-        {tree && !wide && <Outline selection={selected} select={choose} />}
+        {tree && !wide && <Outline names={names} selection={selected} select={choose} />}
         <div className="tp-stage">
           <canvas ref={canvas} tabIndex={0} aria-label="TALUS 실시간 3D 뷰포트" />
           <div className="tp-view-tools">

@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict'
 import { session } from './browser'
 import { controls, defaults } from './parameters'
-import { parse } from './edits'
+import { readModelProjectSync } from '../../../packages/engine/src/modeling/project-source'
+import { read } from './parameters'
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
 
@@ -28,7 +29,7 @@ await session(process.argv.slice(2), async ({ page, folder, click, step, waitPha
   assert.match((await inspect()).selected ?? '', /테일게이트/)
   if (host === 'editor') {
     await page.locator('.tp-source summary').click()
-    assert.match(await page.locator('.tp-source').innerText(), /program\.compose\.0\.options\.bedLength/)
+    assert.match(await page.locator('.tp-source').innerText(), /values\.bedLength/)
     await snap('declaration')
     await page.locator('.tp-source summary').click()
   }
@@ -72,7 +73,10 @@ await session(process.argv.slice(2), async ({ page, folder, click, step, waitPha
   await click('JSON 파일 저장')
   const path = join(folder, 'talus.json')
   await (await download).saveAs(path)
-  assert.deepEqual(parse(readFileSync(path, 'utf8')), { ...defaults, bedLength: 1820 })
+  assert.deepEqual(read(readModelProjectSync({ packageText: readFileSync(path, 'utf8') })).root.values, {
+    ...defaults,
+    bedLength: 1820,
+  })
   await click('기본값 복원')
   await waitPhase('drawn', 1580)
   await click('저장본 다시 열기')

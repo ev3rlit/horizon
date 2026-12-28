@@ -5,7 +5,7 @@ import { matrix } from './parts'
 
 // A hit always uses the full mesh, camera and pose from the last submitted frame.
 const bounds = new WeakMap<ArtifactMesh, Box3>()
-export function pickPart(
+export function pickTriangle(
   artifact: ModelArtifact,
   cam: Camera,
   aspect: number,
@@ -22,7 +22,7 @@ export function pickPart(
     b = new Vector3(),
     c = new Vector3(),
     point = new Vector3()
-  let selected: string | undefined,
+  let selected: { part: string; instance: string; triangle: number } | undefined,
     closest = Infinity
   for (const draw of artifact.instances) {
     if (through && ['glass', 'lens', 'dialGlass'].includes(draw.material ?? '')) continue
@@ -50,9 +50,13 @@ export function pickPart(
       const d = point.applyMatrix4(m).distanceTo(world.origin)
       if (d >= cam.near && d < closest) {
         closest = d
-        selected = draw.part
+        selected = { part: draw.part, instance: draw.id, triangle: i / 3 }
       }
     }
   }
   return selected
+}
+
+export function pickPart(...args: Parameters<typeof pickTriangle>) {
+  return pickTriangle(...args)?.part
 }
