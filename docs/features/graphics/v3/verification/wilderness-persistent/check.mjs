@@ -36,12 +36,20 @@ function union(passes) {
   return ms
 }
 const seen = new Set()
+const builds = new Set()
+const inventory = new Map()
 let frames = 0
 for (const [index, batch] of reservations.entries()) {
   assert.equal(batch.id, index + 1)
   const { api, height, trial, edition, key } = batch
   assert.equal(edition, editions[Math.floor(index / 12)])
   const manifest = JSON.parse(bytes('manifest-' + edition + '.json'))
+  assert.deepEqual(
+    [manifest.edition, manifest.warmup, manifest.count, manifest.wind, manifest.clock],
+    [edition, 120, 600, 1, 'requestAnimationFrame ms'],
+  )
+  assert.deepEqual(manifest.schedule[index % 12], { api, height, trial, segments: batch.segments })
+  assert.equal(manifest.schedule.length, 12)
   assert.equal(manifest.fingerprint, batch.fingerprint)
   assert.equal(manifest.bundle, batch.bundle)
   assert.deepEqual([manifest.seed, manifest.timers, manifest.view], [15807, 16, 'range'])
@@ -63,6 +71,11 @@ for (const [index, batch] of reservations.entries()) {
     assert.equal(createHash('sha256').update(file).digest('hex'), entry.sha256)
     const run = JSON.parse(gunzipSync(file))
     const { facts, hardware, rows, receipts, totals } = run
+    builds.add(facts.chrome)
+    for (const [name, value] of Object.entries(batch)) {
+      if (name !== 'at' && name !== 'state') assert.equal(facts[name], value)
+    }
+    assert.ok(Number.isFinite(run.startup) && run.startup > 0)
     assert.equal(facts.generation, key + '-' + s)
     assert.ok(!seen.has(facts.generation))
     seen.add(facts.generation)
@@ -153,6 +166,29 @@ for (const [index, batch] of reservations.entries()) {
       [rounded(fps), over25, p95, p99, rounded(gpu95), rounded(percentile(cpu)), Math.max(...intervals)],
     )
     const group = [api, height, s].join('-')
+    const invKey = edition + '-' + api + '-' + height
+    if (!inventory.has(invKey))
+      inventory.set(invKey, {
+        startup: [],
+        bytes: 0,
+        upload: 0,
+        candidates: 0,
+        distant: 0,
+        selected: 0,
+        fallbacks: 0,
+      })
+    const inv = inventory.get(invKey)
+    inv.startup.push(run.startup)
+    for (const row of rows) {
+      inv.bytes = Math.max(inv.bytes, row.allocatedBytes)
+      inv.upload = Math.max(inv.upload, row.uploadedBytes)
+      inv.candidates = Math.max(inv.candidates, row.candidates)
+      if (row.tips) {
+        inv.distant += row.tips.candidates
+        inv.selected += row.tips.triangles
+        inv.fallbacks += Number(row.tips.survivors > 2 ** 21)
+      }
+    }
     if (!groups.has(group)) groups.set(group, {})
     const report = groups.get(group)
     const runs = (report[edition] ??= [])
@@ -164,12 +200,13 @@ for (const [index, batch] of reservations.entries()) {
       max: totals.max,
       cpu: percentile(cpu),
       gpu: gpu95,
-      startup: run.startup,
-      bytes: rows[0].allocatedBytes,
     })
   }
 }
 assert.equal(groups.size, 16)
+assert.equal(builds.size, 1)
+assert.equal(frames, reservations.length * 4 * 600)
+const issues = []
 console.log('groups', reservations.length, 'intervals', frames, 'valid GPU receipts', frames)
 console.log(
   'api-height-scene edition minFPS p95median p99max >25 max cpu95 gpu95 gpuDelta% strict cadence',
@@ -187,6 +224,14 @@ for (const group of [...groups.keys()].sort()) {
     const peak = (k) => Math.max(...runs.map((r) => r[k]))
     const gpu = median(edition, 'gpu')
     const p95 = median(edition, 'p95')
+    if (edition !== 'initial') {
+      const target = group.endsWith('-D') || group.endsWith('-2160-B')
+      const baseline = median('initial', 'gpu')
+      if (target && gpu > baseline * 0.9)
+        issues.push([edition, group, 'GPU p95 reduction below 10%', rounded(100 * (1 - gpu / baseline))])
+      if (!target && p95 > Math.max(...report.initial.map((x) => x.p95)))
+        issues.push([edition, group, 'p95 above baseline maximum', p95])
+    }
     console.log(
       group,
       edition,
@@ -203,3 +248,21 @@ for (const group of [...groups.keys()].sort()) {
     )
   }
 }
+console.log('Chrome', ...builds)
+console.log(
+  'edition-api-height startupMedianMs startupMaxMs peakDeclaredBytes peakUploadBytes peakCandidates farSubmittedPct fallbackFrames',
+)
+for (const [key, inv] of inventory) {
+  assert.equal(inv.startup.length, 12)
+  console.log(
+    key,
+    percentile(inv.startup, 0.5),
+    Math.max(...inv.startup),
+    inv.bytes,
+    inv.upload,
+    inv.candidates,
+    inv.distant ? rounded((100 * inv.selected) / inv.distant) : '-',
+    inv.fallbacks,
+  )
+}
+for (const [edition, group, reason, value] of issues) console.log(edition + '/' + group, reason, value)
