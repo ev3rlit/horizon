@@ -45,7 +45,7 @@ fn vertex(@builtin(vertex_index) raw:u32,@builtin(instance_index) cellId:u32)->C
   let inst=cellId;
   let index=raw;
   let grid=${loose ? 'clusters[inst].origin.xy' : `vec2f(f32(inst%${batch}u),f32((inst/${batch}u)%${batch}u))+clusters[inst/${area}u].origin.xy`};
-  let rand=vec2f(far_white(grid,419u),far_white(grid,1897u));
+  let rand=${b.id === 'forbs' ? 'clusters[inst].origin.zw' : 'vec2f(far_white(grid,419u),far_white(grid,1897u))'};
   let p=(grid+rand)*${b.step};
   let xz=p-u.eye.xz;
   let d2=dot(xz,xz);
@@ -79,7 +79,7 @@ fn vertex(@builtin(vertex_index) raw:u32,@builtin(instance_index) cellId:u32)->C
 export function grass(b: Band, shadow = false, loose = false) {
   if (b.id === 'filaments') return filaments(b)
   if (b.id === 'mulch') return sprite + lamina + roots(b) + mulch
-  if (b.id === 'forbs') return sprite + lamina + shootOutline + roots(b) + flower
+  if (b.id === 'forbs') return sprite + lamina + shootOutline + roots(b, true) + flower
   if (b.id === 'ears' || b.id === 'spikes')
     return (
       sprite +

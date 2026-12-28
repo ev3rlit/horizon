@@ -1,3 +1,4 @@
+import { seedbed } from './germination'
 import { boughIndex } from './boughs'
 import { nearClumps } from './tillers'
 import { selectShoots, leavesPerShoot } from './shoots'
@@ -78,6 +79,9 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
   const tufts = bands.findIndex((b) => b.id === 'tufts')
   const trees = treeIndex(land, skeleton),
     range = horizon(land)
+  const compact = bands.map((b) => (b.id === 'forbs' ? seedbed(land, b.step) : null))
+  const candidates = new Uint32Array(bands.length)
+  const instances = new Uint32Array(bands.length)
   const shadow = new Uint32Array(bands.length)
   const detailedWood = boughIndex(skeleton)
   let visibleJoints = 0
@@ -90,11 +94,14 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     if (next === key) return count
     key = next
     selected = bands.map((b, i) => {
-      const { data, cast } = selectCells(b, pose, land)
+      const source = selectCells(b, pose, land)
+      candidates[i] = (source.data.length * area) / 4
+      const { data, cast } = compact[i]?.(source.data, source.cast) ?? source
+      instances[i] = compact[i] ? data.length / 4 : candidates[i] / rootsPerDraw(b)
       shadow[i] = cast
       return data
     })
-    count = selected.reduce((n, a) => n + (a.length * area) / 4, 0)
+    count = candidates.reduce((n, a) => n + a, 0)
     const nearby = trees(pose)
     const buds = selectShoots(land, skeleton, nearby.cast, pose)
     visibleShoots = buds.visible
@@ -160,7 +167,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
       'meadow.hasTrees': () => Number(selected[bands.length].length > 0),
       ...Object.fromEntries(
         bands.flatMap((b, i) => [
-          ['meadow.' + b.id, () => (selected[i].length * (area / rootsPerDraw(b))) / 4],
+          ['meadow.' + b.id, () => instances[i]],
           ['meadow.' + b.id + '.casters', () => shadow[i] / rootsPerDraw(b)],
           ['meadow.' + b.id + '.casts', () => Number(shadow[i] > 0)],
           ['meadow.' + b.id + '.active', () => Number(selected[i].length > 0)],
@@ -181,7 +188,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
       const counts: Record<string, number> = {}
       for (const [i, b] of bands.entries()) {
         const name = sourceLayer(b.id)
-        counts[name] = (counts[name] ?? 0) + (selected[i].length * area) / 4
+        counts[name] = (counts[name] ?? 0) + candidates[i]
       }
       return counts
     },

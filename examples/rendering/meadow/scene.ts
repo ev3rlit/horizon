@@ -261,7 +261,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
           struct: 'Root' + b.id,
           fields: { origin: 'vec4f' },
           usage: ['storage'],
-          count: capacity(b),
+          count: capacity(b) * (b.id === 'forbs' ? area : 1),
           lifetime: once,
         }),
       ),
