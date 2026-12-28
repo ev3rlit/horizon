@@ -12,6 +12,7 @@ import {
   rootsPerDraw,
   type RibbonBand,
 } from './ribbons'
+import { apexHeight, tipRatio } from './filaments'
 import { capacity, selectCells } from './patches'
 
 const terrain = {
@@ -46,14 +47,14 @@ test('packed and curved roots exactly partition the original colour and caster c
     }
   }
 })
-test('a whole distant cell uses one isolated quad per blade with unique root indices', () => {
+test('a whole distant cell uses one isolated tapered triangle per blade with unique root indices', () => {
   const layout = ribbons(extended(8))
   const tips = layout.find((b) => b.id === 'filaments')!
   assert.equal('after' in tips && tips.after, bladeJoin)
   assert.equal(layout.find((b) => b.id === 'ears')!.until, earJoin)
   const packed = rootsPerDraw(tips)
   assert.equal(packed, area)
-  assert.equal(tips.vertices, 4)
+  assert.equal(tips.vertices, 3)
   const seen = new Uint32Array(3 * area)
   for (let cell = 0; cell < 3; cell++) {
     for (let index = 0; index < packed * tips.vertices; index++) {
@@ -61,7 +62,7 @@ test('a whole distant cell uses one isolated quad per blade with unique root ind
       seen[root] |= 1 << (index % tips.vertices)
     }
   }
-  assert.ok(seen.every((mask) => mask === 15))
+  assert.ok(seen.every((mask) => mask === 7))
 })
 
 test('the far taper preserves the area of the bent ribbon over its full range of curvature', () => {
@@ -76,5 +77,27 @@ test('the far taper preserves the area of the bent ribbon over its full range of
       total += (y(next) - y(t)) * (w(t) + w(next)) * 0.5
     }
     assert.ok(Math.abs(total - 0.5 * bladeTaper(curl) * (1 - 0.51 * curl)) < 1e-12)
+  }
+})
+
+test('the clipped triangle matches both sides of the trapezoid and its original colour interpolation', () => {
+  for (let f = 0; f <= 1; f += 1 / 128) {
+    const width = 1 - f / apexHeight
+    assert.ok(Math.abs(width - (1 - f + tipRatio * f)) < 1e-12)
+    for (let i = 0; i <= 64; i++) {
+      const e = i / 64
+      const upper = Math.max(0, e + f - 1)
+      const left = 1 - e - f + upper,
+        right = e - upper,
+        first = f - upper
+      const u = right + (1 - tipRatio) * 0.5 * first + (1 + tipRatio) * 0.5 * upper
+      const shoulder = f * (1 - tipRatio) * 0.5
+      const low = u - shoulder
+      const actual = low + f > 1 ? 1 - (1 - u - shoulder) / tipRatio : low
+      assert.ok(Math.abs(actual - e) < 1e-12)
+      const light = (x: number, y: number) => (0.56 + 0.25 * x) * (0.23 + 0.74 * y)
+      const value = left * light(0, 0) + right * light(1, 0) + first * light(0, 1) + upper * light(1, 1)
+      assert.ok(Math.abs(value - light(e, f) - 0.25 * 0.74 * (upper - e * f)) < 1e-12)
+    }
   }
 })

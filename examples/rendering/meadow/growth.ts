@@ -1,3 +1,4 @@
+import { filaments } from './filaments'
 import { clumpBlend, tillers } from './tillers'
 import { bladeMaterial } from './tissue'
 import { flower } from './forbs'
@@ -41,8 +42,8 @@ function roots(b: Band, loose = false) {
   return wgsl`
 @vertex
 fn vertex(@builtin(vertex_index) raw:u32,@builtin(instance_index) cellId:u32)->Cutting {
-  let inst=${b.id === 'filaments' ? 'cellId*' + area + 'u+raw/4u' : 'cellId'};
-  let index=${b.id === 'filaments' ? 'raw%4u' : 'raw'};
+  let inst=cellId;
+  let index=raw;
   let grid=${loose ? 'clusters[inst].origin.xy' : `vec2f(f32(inst%${batch}u),f32((inst/${batch}u)%${batch}u))+clusters[inst/${area}u].origin.xy`};
   let rand=vec2f(far_white(grid,419u),far_white(grid,1897u));
   let p=(grid+rand)*${b.step};
@@ -76,6 +77,7 @@ fn vertex(@builtin(vertex_index) raw:u32,@builtin(instance_index) cellId:u32)->C
   `
 }
 export function grass(b: Band, shadow = false, loose = false) {
+  if (b.id === 'filaments') return filaments(b)
   if (b.id === 'mulch') return sprite + lamina + roots(b) + mulch
   if (b.id === 'forbs') return sprite + lamina + shootOutline + roots(b) + flower
   if (b.id === 'ears' || b.id === 'spikes')
@@ -129,7 +131,7 @@ fn fragment(in:Cutting)->Out {
 }
 `
     )
-  if (b.id === 'blades' || b.id === 'detail' || b.id === 'filaments')
+  if (b.id === 'blades' || b.id === 'detail')
     return (
       sprite +
       roots(b) +
@@ -154,7 +156,7 @@ fn fragment(in:Cutting)->Out {
   let taper=1.-.963*square;
   `
       : wgsl`
-  let coarse=${b.id === 'filaments' ? '1.' : b.until ? 'smoothstep(' + (bladeJoin - 7) + '.,' + (bladeJoin - 0.4) + ',dist)' : '0.'};
+  let coarse=${b.until ? 'smoothstep(' + (bladeJoin - 7) + '.,' + (bladeJoin - 0.4) + ',dist)' : '0.'};
   let square=mix(f*f,f,coarse);
   let cube=mix(f*f*f,f,coarse);
   let taper=mix(1.-.963*f*f,${taperShader}*mix(${1 - tipFraction},${tipFraction},f),coarse);

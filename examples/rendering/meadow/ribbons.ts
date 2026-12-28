@@ -54,7 +54,7 @@ export function ribbons(source: readonly Band[]): RibbonBand[] {
       ? [b]
       : [
           { ...b, until: limit },
-          { ...b, id: blade ? 'filaments' : 'spikes', vertices: blade ? 4 : 8, after: limit },
+          { ...b, id: blade ? 'filaments' : 'spikes', vertices: blade ? 3 : 8, after: limit },
         ]
   })
 }

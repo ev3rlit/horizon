@@ -30,7 +30,7 @@ import { capacity } from './patches'
 import { farSurface } from '@everlight/rendering/features'
 import { cast, sunlight, reliefCaster } from './sun'
 import { bands as base, type Band } from './planting'
-import { ribbons, sourceLayer, type RibbonBand } from './ribbons'
+import { area, ribbons, sourceLayer, type RibbonBand } from './ribbons'
 
 export const world: RenderWorld = {
   id: 'wilderness',
@@ -89,9 +89,13 @@ export function habitat(assets: Assets, state: Weather): HostModule {
   }
 }
 function patchDraw(b: RibbonBand, shadow = false) {
-  const indices =
-    b.id === 'forbs' ? 'forbsIndices' : b.id === 'filaments' ? 'filamentIndices' : undefined
+  const indices = b.id === 'forbs' ? 'forbsIndices' : undefined
   const instances = input('meadow.' + b.id + (shadow ? '.casters' : ''))
+  if (b.id === 'filaments')
+    return {
+      topology: 'triangles' as const,
+      draw: { kind: 'vertices' as const, count: b.vertices * area, instances },
+    }
   return indices
     ? {
         topology: 'triangles' as const,
@@ -104,7 +108,10 @@ function patchDraw(b: RibbonBand, shadow = false) {
       }
 }
 export function grassland(count: number, coverage: readonly Band[] = base, showLayers = false) {
-  const bands = ribbons(coverage)
+  // Draw the opaque and cutout foreground before testing millions of far tips.
+  const bands = ribbons(coverage).sort(
+    (a, b) => Number(a.id === 'filaments') - Number(b.id === 'filaments'),
+  )
   const once = lifetime.external()
   const geometry = [
     'solid',
@@ -374,7 +381,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
                   farSurface.farSurfaceShader('wgsl') +
                   common +
                   landFunctions +
-                  cast(grass(b, true), sourceLayer(b.id)),
+                  cast(grass(b, true), b.id === 'filaments' ? b.id : sourceLayer(b.id)),
               }),
             ]
           : [],
