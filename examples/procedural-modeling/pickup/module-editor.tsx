@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
+import type { Picked } from './live'
 import type { ProjectEdits } from './project-edits'
 import type { ProjectSource } from '../../../packages/engine/src/modeling/project-source'
 
 type Target = { file: string; path: (string | number)[] }
-function target(source: ProjectSource, selected?: string): Target {
-  const group = source.root.groups.find((g) => g.id === selected)
+function target(source: ProjectSource, selected?: Picked): Target {
+  const location = selected?.location
+  // Nested output functions can live in a different module from the prototype.
+  for (const span of [location?.output, location?.definition, location?.call]) {
+    if (span?.file && source.span(span.file, span.source).ok)
+      return { file: span.file, path: span.source }
+  }
+  const group = source.root.groups.find((g) => g.id === selected?.id)
   const p = group?.prototype
   if (p && typeof p === 'object' && 'call' in p && typeof p.call === 'string') {
     const [alias, name] = p.call.split('.')
@@ -24,12 +31,12 @@ export function ModuleEditor({
   applied,
 }: {
   edits: ProjectEdits
-  selected?: string
+  selected?: Picked
   close: () => void
   applied: () => void
 }) {
   const [{ source, revision }] = useState(() => edits.state)
-  const [origin] = useState(() => target(source, selected))
+  const [origin] = useState(() => target(source, selected?.revision === revision ? selected : undefined))
   const [location, go] = useState(origin)
   const file = source.files.find((f) => f.path === location.file)!
   const [draft, setDraft] = useState(file.text)

@@ -551,7 +551,20 @@
 .tp-source code {
   font: 11px/1.8 var(--tp-num);
 }
+.tp-location {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 10px;
+  margin: 7px 0;
+  color: #b2c7c3;
+  font-size: 11px;
+  line-height: 1.8;
+}
+.tp-location dd {
+  margin: 0;
+}
 .tp-source code {
+  overflow-wrap: anywhere;
   user-select: text;
   display: block;
 }

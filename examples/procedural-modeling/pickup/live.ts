@@ -1,7 +1,12 @@
 import { pickTriangle } from '../rally/picking'
 import type { Camera } from '../../../packages/rendering/src/host'
 import type { ProjectEdits } from './project-edits'
-import type { ProjectFrame } from '../../../packages/engine/src/modeling/project-document'
+import type {
+  ProjectDocument,
+  ProjectFrame,
+  ProjectLocation,
+  ProjectSelection,
+} from '../../../packages/engine/src/modeling/project-document'
 import { read } from './parameters'
 import { connect, studioView, type Connection, type Api, type Size } from './viewport'
 import { type Binding, type Pickup } from './assembly'
@@ -12,7 +17,13 @@ import { frameQueue } from './queue'
 import type { Request } from './edits'
 
 const environment = new URL('../rally/lighting/studio.rgba16f.gz', import.meta.url).href
-export type Picked = Binding & { instance: string; paths: Partial<Record<Key, string>> }
+export type Picked = Binding & {
+  instance: string
+  paths: Partial<Record<Key, string>>
+  location?: ProjectLocation
+  element?: ProjectSelection['element']
+  revision: number
+}
 type Hooks = {
   ready: (adapter: string) => void
   fault: (message: string) => void
@@ -58,6 +69,8 @@ export function live(canvas: HTMLCanvasElement, api: Api, edits: ProjectEdits, h
     matte = true
   let device: Connection | undefined, view: Studio | undefined
   let body: Pickup
+  let focus:
+    { doc: ProjectDocument; instance: string; hit?: ProjectSelection; pending?: boolean } | undefined
   let shown: { camera: Camera; body: Pickup; aspect: number; frame: ProjectFrame } | undefined
   const note = (name: string, detail: unknown) => {
     if (measure) canvas.dispatchEvent(new CustomEvent('pickup:' + name, { detail }))
@@ -111,6 +124,14 @@ export function live(canvas: HTMLCanvasElement, api: Api, edits: ProjectEdits, h
       const frame = token.frame
       shown = { frame: token, camera: task.camera, body: rendered, aspect: task.size[0] / task.size[1] }
       const detail = !rendered.preview
+      if (detail && focus?.pending && focus.hit && focus.doc === doc) {
+        // Only a confirmed detailed frame may carry a face across an edit.
+        // A topology change or a preview pick keeps at most the part.
+        const next = doc.reselect(token, focus.hit)
+        if (!next.ok) select()
+        else if (next.value.kind === 'face') select(next.value.selection.instance, next.value.selection)
+        else select(next.value.instance)
+      }
       if (!detail) hooks.displayed()
       canvas.dataset.phase = detail ? 'detail' : 'preview'
       canvas.dataset.bed = String(rendered.dimensions.bedLength)
@@ -160,23 +181,33 @@ export function live(canvas: HTMLCanvasElement, api: Api, edits: ProjectEdits, h
     camera = orbit.camera(size)
     request()
   }
-  function select(instance?: string) {
-    const parts = shown?.body.parts
-    if (instance && parts && !parts.has(instance)) {
+  function select(instance?: string, hit?: ProjectSelection) {
+    const parts = (edits.state.preview ?? edits.state.model).parts
+    if (instance && !parts.has(instance)) {
       const id = instance
       instance = [...parts].find(([, part]) => part.id === id)?.[0]
     }
-    const binding = instance && shown?.body.parts.get(instance)
-    if (!binding || !instance) {
+    focus = instance ? { instance, doc: edits.model.document, hit } : undefined
+    publishSelection(hit)
+  }
+  function publishSelection(hit?: ProjectSelection) {
+    const { model, preview, source, revision } = edits.state
+    const binding = focus && ((preview ?? model).parts.get(focus.instance) as Binding | undefined)
+    if (!focus || focus.doc !== edits.model.document || !binding) {
+      focus = undefined
       hooks.select()
       return
     }
+    const { instance, doc } = focus
+    const located = hit ? undefined : doc.locate(instance)
     hooks.select({
       ...binding,
       instance,
+      revision,
+      location: hit?.location ?? (located?.ok ? located.value : undefined),
+      element: hit?.element,
       paths: Object.fromEntries(
         binding.inputs.map((k) => {
-          const source = edits.state.source
           const span = read(source.span(source.entry, ['values', k]))
           return [k, source.entry + ' · ' + span.start.line + ':' + span.start.column + ' · values.' + k]
         }),
@@ -192,7 +223,8 @@ export function live(canvas: HTMLCanvasElement, api: Api, edits: ProjectEdits, h
       instance: hit.instance,
       triangle: hit.triangle,
     })
-    if (picked.ok) select(hit.instance)
+    if (picked.ok) select(hit.instance, picked.value)
+    else select()
   }
   const off = navigation(
     canvas,
@@ -286,6 +318,12 @@ export function live(canvas: HTMLCanvasElement, api: Api, edits: ProjectEdits, h
   }
   return {
     set(next: Request) {
+      // Re-read the current source immediately. An old triangle is private until
+      // reselect confirms its ownership; the inspector only shows the part.
+      if (focus && (!next.preview || !input.preview || focus.hit?.preview)) {
+        focus.pending = true
+        publishSelection()
+      }
       input = next
       request()
     },

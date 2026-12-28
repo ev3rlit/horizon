@@ -332,7 +332,7 @@ function Workspace({ initial, editor }: { initial: Opened; editor: boolean }) {
       }
       setMigration(report)
       setImported(!fromStorage)
-      select(undefined)
+      choose()
       say(report ? '17개 치수를 이관했습니다. 새 파일로 저장하세요.' : name + ' 파일을 열었습니다.')
     } catch {
       if (current()) say('프로젝트 원본과 잠금표를 확인하세요. 기존 차량을 유지합니다.')
@@ -468,11 +468,11 @@ function Workspace({ initial, editor }: { initial: Opened; editor: boolean }) {
       {showSource && (
         <ModuleEditor
           edits={edits}
-          selected={selected?.id}
+          selected={selected}
           close={() => setShowSource(false)}
           applied={() => {
             setShowSource(false)
-            select(undefined)
+            choose()
             say('모듈과 잠금표를 함께 적용했습니다.')
           }}
         />

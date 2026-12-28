@@ -1,8 +1,25 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { Braces, ChevronDown, RotateCcw, SlidersHorizontal, X } from 'lucide-react'
 import { type Key, type Values } from './parameters'
+import type { SourceSpan } from '../../../packages/engine/src/diagnostics'
 import type { Picked } from './live'
 import { same, type ProjectEdits as Edits } from './project-edits'
+
+function Origin({ label, span }: { label: string; span?: SourceSpan }) {
+  if (!span) return null
+  const { source, file, start } = span
+  return (
+    <>
+      <dt>{label}</dt>
+      <dd>
+        <code>
+          {file} · {start.line}:{start.column}
+        </code>
+        <code>{source.join('.')}</code>
+      </dd>
+    </>
+  )
+}
 
 function Control({ name, p, edits }: { name: Key; p: Values; edits: Edits }) {
   const { min, max, label, description, unit, step, initial } = edits.control(name),
@@ -114,6 +131,8 @@ function Profile({ p }: { p: Values }) {
 type PanelProps = { edits: Edits; selected?: Picked; editor: boolean; clear: () => void }
 export function Inspector({ edits, selected, editor, clear }: PanelProps) {
   const p = edits.current
+  const current = selected?.revision === edits.state.revision
+  const origin = current ? selected?.location : undefined
   const { order: keys, presets } = edits
   const { controls } = edits.plan
   const groups = Array.from(new Set(keys.map((k) => controls[k].group)))
@@ -148,13 +167,29 @@ export function Inspector({ edits, selected, editor, clear }: PanelProps) {
             <details>
               <summary>
                 <Braces />
-                {edits.state.source.entry}
+                {origin?.output?.file ?? origin?.definition?.file ?? edits.state.source.entry}
                 <ChevronDown />
               </summary>
               <code>{selected.instance}</code>
+              {origin && (
+                <dl className="tp-location">
+                  <Origin label="출력" span={origin.output} />
+                  {!!selected.element?.key.length && (
+                    <>
+                      <dt>반복 키</dt>
+                      <dd>
+                        <code>{JSON.stringify(selected.element.key)}</code>
+                      </dd>
+                    </>
+                  )}
+                  <Origin label="호출" span={origin.call} />
+                  <Origin label="함수" span={origin.definition} />
+                </dl>
+              )}
               {selected.inputs.map((k) => (
                 <div key={k} className="tp-arg">
-                  <a href={'#talus-' + k}>{controls[k].label}</a> <code>{selected.paths[k]}</code>
+                  <a href={'#talus-' + k}>{controls[k].label}</a>{' '}
+                  <code>{current ? selected.paths[k] : 'values.' + k}</code>
                 </div>
               ))}
             </details>
