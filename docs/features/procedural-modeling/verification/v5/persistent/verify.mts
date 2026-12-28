@@ -241,5 +241,14 @@ if (action) {
       key === 'initial' ? ['v4', 'v5'] : [key],
     )
     assert.equal(verify(batch, base), readFileSync(file(key + '.csv'), 'utf8'))
+    if (key === 'b3') {
+      for (const [host, frame] of [
+        ['editor-webgl2', 'extended'],
+        ['example-webgpu', 'restored'],
+      ]) {
+        const png = readFileSync(file(key + '-' + host + '-' + frame + '.png'))
+        assert.equal(digest(png), batch[0].runs[names.indexOf(host)].report[frame].sha256)
+      }
+    }
   }
 }
