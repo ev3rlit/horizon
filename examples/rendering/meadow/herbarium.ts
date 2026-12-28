@@ -1,8 +1,10 @@
+import { bladesIn, clumpTemplate, grassyIslands, perClump } from './tillers'
 import { sequence } from './planting'
 
 // Bake the silhouettes once. Each cell contains one clump, never the field.
 // The shader bends the top independently and derives moisture and exposure at the root.
 export function herbarium(seed: number) {
+  const patterns = new Float32Array(clumpTemplate * 12)
   const size = 512
   const c = document.createElement('canvas')
   c.width = c.height = 4 * size
@@ -155,7 +157,7 @@ export function herbarium(seed: number) {
     const hay = id >= 4 && id < 8
     const wide = id >= 8 && id < 10
     const forbs = id >= 10
-    const stems = forbs ? 57 : wide ? 136 : 236
+    const stems = bladesIn(id)
     for (let i = 0; i < stems; i++) {
       const x = 256 + vary(116),
         y = 501 + vary(13)
@@ -171,6 +173,26 @@ export function herbarium(seed: number) {
       const pale = ripe ? [180, 151, 89] : wide ? [132, 145, 55] : [115, 124, 62]
       const v = (0.38 + random() * 0.84) * (0.75 + Math.min(1, h / 410) * 0.33)
       const w = head ? 2.14 + random() * 0.97 : (wide ? 5 : 1.5) + random() * (wide ? 8 : 4)
+      if (id < grassyIslands) {
+        const tile = ripe ? 5 + ((i + id) % 3) : (3 * i + id) % 5
+        patterns.set(
+          [
+            x / size,
+            1 - y / size,
+            midX / size,
+            1 - midY / size,
+            tipX / size,
+            1 - tipY / size,
+            w / size,
+            tile,
+            (pale[0] * v) / 255,
+            (pale[1] * v) / 255,
+            (pale[2] * v) / 255,
+            0, // Normalised seed head length, filled from the painted specimen below.
+          ],
+          12 * (id * perClump + i),
+        )
+      }
       const shade = ctx.createLinearGradient(x, y, tipX, tipY)
       shade.addColorStop(0, '#221f13')
       shade.addColorStop(0.47, rgb(pale, 0.42 * v))
@@ -188,6 +210,7 @@ export function herbarium(seed: number) {
         ctx.translate(tipX, tipY)
         ctx.rotate(theta)
         const length = 12 + random() * 33
+        if (id < grassyIslands) patterns[12 * (id * perClump + i) + 11] = length / size
         const tint = ripe ? [231, 186, 113] : [182, 164, 91]
         stroke(0, 3, 0, -length, 1.08, rgb(tint, v))
         for (let k = 0; k < 16; k++) {
@@ -221,7 +244,7 @@ export function herbarium(seed: number) {
       }
     ctx.restore()
   }
-  return c
+  return { canvas: c, patterns }
 }
 
 // Premultiply *after* canvas filtering. Otherwise transparent texels introduce

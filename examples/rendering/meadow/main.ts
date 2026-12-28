@@ -58,6 +58,7 @@ async function start() {
   status.reach = String(readReach(query))
   const fly = flight(land)
   if (ui.fast) ui.pose = fly(ui.time)
+  const herbs = herbarium(meadow.seed)
   const assets = {
     land,
     skeleton: wood.skeleton,
@@ -72,7 +73,8 @@ async function start() {
     cuticle: cutout(wood.cuticle, 7),
     veins: cutout(wood.veins, 7),
     twigs: cutout(sprigs(meadow.seed), 7),
-    herbs: cutout(herbarium(meadow.seed), 7),
+    herbs: cutout(herbs.canvas, 7),
+    patterns: herbs.patterns,
   }
   cells.update(ui.pose)
   const renderer = createRenderer({
@@ -120,6 +122,7 @@ async function start() {
     const selectionMs = performance.now() - selectionStart
     status.instances = String(total)
     status.crowns = String(cells.forest())
+    status.tillers = String(cells.tillers())
     status.leaves = String(cells.leaves())
     status.visibleLeaves = String(cells.visibleLeaves())
     const camera = lens(ui.pose, land)

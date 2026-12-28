@@ -51,7 +51,17 @@ fn transmitted(rel:vec3f)->vec3f {
 // Opaque wood and grass write depth. A twig has to survive its cutout.
 export function cast(
   program: string,
-  kind: 'shoots' | 'trunks' | 'leafage' | 'mulch' | 'detail' | 'blades' | 'ears' | 'tufts' | 'forbs',
+  kind:
+    | 'shoots'
+    | 'trunks'
+    | 'leafage'
+    | 'mulch'
+    | 'detail'
+    | 'blades'
+    | 'ears'
+    | 'tufts'
+    | 'tillers'
+    | 'forbs',
 ) {
   const split = program.indexOf('@fragment')
   if (split < 0) throw new Error('A casting surface requires a fragment stage')
@@ -62,13 +72,15 @@ export function cast(
       ? 'let mip=leafMipmap(in.uv); if(1.-in.data.y>threshold(in.position.xy)){discard;} let kind=round(in.data.x); if(kind>=0. && outOfLeaf(in.uv,leafColour(in.uv,kind,mip).a,mip)){discard;}'
       : kind === 'leafage'
         ? 'if(textureSample(twigs,tiled,in.uv).a<.4||in.blend<=threshold(in.position.xy)){discard;}'
-        : kind === 'tufts'
-          ? 'if(textureSample(foliage,linearAtlas,in.uv).a<.36){discard;}'
-          : kind === 'mulch'
-            ? 'if(in.coloring.w>=0.&&abs(in.uv.x*2.-1.)>leafWidth(in.uv,in.coloring.w)){discard;}'
-            : kind === 'forbs'
-              ? 'if(in.coloring.w>=4.&&outsideLeaf(in.uv,in.coloring.w-4.)){discard;}'
-              : ''
+        : kind === 'tillers'
+          ? 'if(in.flatness>threshold(in.position.xy)){discard;}'
+          : kind === 'tufts'
+            ? 'if(textureSample(foliage,linearAtlas,in.uv).a<.36||in.flatness<=threshold(in.position.xy)){discard;}'
+            : kind === 'mulch'
+              ? 'if(in.coloring.w>=0.&&abs(in.uv.x*2.-1.)>leafWidth(in.uv,in.coloring.w)){discard;}'
+              : kind === 'forbs'
+                ? 'if(in.coloring.w>=4.&&outsideLeaf(in.uv,in.coloring.w-4.)){discard;}'
+                : ''
   return (
     projection +
     wgsl`

@@ -1,3 +1,4 @@
+import { clumpBlend, tillers } from './tillers'
 import { bladeMaterial } from './tissue'
 import { flower } from './forbs'
 import { mulch } from './mulch'
@@ -13,34 +14,36 @@ import {
   type RibbonBand as Band,
 } from './ribbons'
 
-const sprite = wgsl`
+const cutting = (pair = false) => wgsl`
 struct Cutting {
   @builtin(position) position:vec4f,
   @location(0) uv:vec2f,
   @location(1) coloring:vec4f,
   @location(2) rel:vec3f,
+  ${pair ? '@location(3) flatness:f32,' : ''}
 }
-fn absent()->Cutting {return Cutting(vec4f(-2,-2,-2,1),vec2f(0),vec4f(0),vec3f(0));}
+fn absent()->Cutting {return Cutting(vec4f(-2,-2,-2,1),vec2f(0),vec4f(0),vec3f(0)${pair ? ',0.' : ''});}
 fn cell(index:f32,uv:vec2f)->vec2f {
   return (vec2f(index%4.,floor(index*.25))+clamp(uv,vec2f(.005),vec2f(.995)))*.25;
 }
 `
-const cutout = wgsl`
+const sprite = cutting()
+const cutout = (pair: boolean) => wgsl`
 @fragment
 fn fragment(in:Cutting)->Out {
   let rgba=textureSample(foliage,linearAtlas,in.uv);
-  if(rgba.w<in.coloring.w){discard;}
+  if(rgba.w<in.coloring.w${pair ? '||in.flatness<=threshold(in.position.xy)' : ''}){discard;}
   let color=rgba.xyz*(in.coloring.xyz/max(.05,rgba.w));
   return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
 `
-function roots(b: Band) {
+function roots(b: Band, loose = false) {
   return wgsl`
 @vertex
 fn vertex(@builtin(vertex_index) raw:u32,@builtin(instance_index) cellId:u32)->Cutting {
   let inst=${b.id === 'filaments' ? 'cellId*' + area + 'u+raw/4u' : 'cellId'};
   let index=${b.id === 'filaments' ? 'raw%4u' : 'raw'};
-  let grid=vec2f(f32(inst%${batch}u),f32((inst/${batch}u)%${batch}u))+clusters[inst/${area}u].origin.xy;
+  let grid=${loose ? 'clusters[inst].origin.xy' : `vec2f(f32(inst%${batch}u),f32((inst/${batch}u)%${batch}u))+clusters[inst/${area}u].origin.xy`};
   let rand=vec2f(far_white(grid,419u),far_white(grid,1897u));
   let p=(grid+rand)*${b.step};
   let xz=p-u.eye.xz;
@@ -72,7 +75,7 @@ fn vertex(@builtin(vertex_index) raw:u32,@builtin(instance_index) cellId:u32)->C
   let sway=.16*gustAxis+vec2f(flutter,.31*flutter);
   `
 }
-export function grass(b: Band, shadow = false) {
+export function grass(b: Band, shadow = false, loose = false) {
   if (b.id === 'mulch') return sprite + lamina + roots(b) + mulch
   if (b.id === 'forbs') return sprite + lamina + shootOutline + roots(b) + flower
   if (b.id === 'ears' || b.id === 'spikes')
@@ -220,10 +223,12 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
 }
 `
       : ''
-  return (
-    sprite +
+  const tuft = b.id === 'tufts'
+  const colony =
+    (tuft ? cutting(true) + clumpBlend : sprite) +
     aggregate +
-    roots(b) +
+    (loose && !shadow ? bladeMaterial : '') +
+    roots(b, loose) +
     wgsl`
   let colony=noise(p*.28+vec2f(18,6))+.2*(vigor-.5);
   let draw=fract(rand.x*22.34+rand.y);
@@ -245,6 +250,11 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   let turn=(rand.y-.5)*2.19;
   let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
   let overhead=${b.from === 0 ? '.14+.29*variation' : 'smoothstep(.084,.72,-root.y/dist)'};
+`
+  if (loose) return colony + tillers
+  return (
+    colony +
+    wgsl`
   let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead+h*(sway*select(1.,.51,shrub)*f*f+vec2f((.27+.42*thicket)*(variation-.5)*f,(.14+.48*thicket)*f*(rand.y-.5)));
   let rise=(field(p+delta).x-data.x);
   let crownRipple=(noise((p+delta)*3.93)-.5)*.5;
@@ -253,10 +263,10 @@ fn aggregate(color:vec3f,rel:vec3f)->vec3f {
   let warm=mix(vec3f(.77,.84,.79),vec3f(1.09,1.01,.93),dry);
   let baseTint=warm*ambient*select(vec3f(1.),vec3f(.853,.786,.794)*(.64+.34*data.y+.34*variation),sapling)*select(lit,.67+.51*lit,fern)*(.74+.55*fract(variation*11.))*(.76+.44*f);
   let exposure=mix(baseTint,mix(vec3f(.92,.99,.93),vec3f(1.09,1.05,1.),data.z)*(.69+.43*data.y),smoothstep(38.,213.,dist));
-  return Cutting(project(rel),uv,vec4f(exposure,.365-.153*smoothstep(5.,28.,dist)+.12*smoothstep(68.,270.,dist)),rel);
+  return Cutting(project(rel),uv,vec4f(exposure,.365-.153*smoothstep(5.,28.,dist)+.12*smoothstep(68.,270.,dist)),rel${tuft ? ',flatCover(kind,dist)' : ''});
 }
 ` +
-    cutout.replace(
+    cutout(tuft).replace(
       'aerial(color,',
       b.from > 0 ? 'aerial(aggregate(color,in.rel),' : 'aerial(color*transmitted(in.rel),',
     )

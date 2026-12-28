@@ -1,3 +1,4 @@
+import { clumpTemplate, clumpCapacity } from './tillers'
 import {
   render,
   feature,
@@ -55,10 +56,12 @@ export const atlasSizes = {
   litter: 1024,
   aerialScan: 2048,
 }
-export type Assets = { land: Land; skeleton: Float32Array; stems: Float32Array } & Record<
-  keyof typeof atlasSizes,
-  Uint8Array[]
->
+export type Assets = {
+  land: Land
+  skeleton: Float32Array
+  stems: Float32Array
+  patterns: Float32Array
+} & Record<keyof typeof atlasSizes, Uint8Array[]>
 export type Weather = { eye: number[]; facing: number[]; heights: number[] }
 export function habitat(assets: Assets, state: Weather): HostModule {
   return {
@@ -71,6 +74,7 @@ export function habitat(assets: Assets, state: Weather): HostModule {
     operations: {
       'meadow.preload'(ctx) {
         for (const [id, data] of Object.entries(topology)) ctx.writeBuffer(id, 0, data)
+        ctx.writeBuffer('patterns', 0, assets.patterns)
         ctx.writeBuffer('skeleton', 0, assets.skeleton)
         ctx.writeBuffer('stems', 0, assets.stems)
         ctx.writeTexture('surveyMap', { x: 0, y: 0, width: size, height: size }, assets.land.data)
@@ -108,6 +112,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     'shoots',
     'leafage',
     'wood',
+    'tillers',
     ...bands.map((b) => b.id),
     'relief',
     'sky',
@@ -117,6 +122,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     'trunks',
     'shoots',
     'leafage',
+    'tillers',
     ...bands.filter((b) => b.from === 0).map((b) => b.id),
   ]
   const cover = (id: string) =>
@@ -142,9 +148,14 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       ...(stage === 'relief' ? [read('ground'), read('litter'), read('aerialScan')] : []),
       ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),
       ...(stage === 'shoots' ? [read('skeleton')] : []),
+      ...(stage === 'tillers' ? [read('patterns'), read('nearClumps', { as: 'clusters' })] : []),
       ...(stage === 'trunks' ? [read('skeleton'), read('bark'), read('barkNormal')] : []),
-      ...(!shadow && (stage === 'shoots' || stage === 'detail') ? [read('tissue'), read('veins')] : []),
-      ...(stage === 'shoots' || (!shadow && stage === 'detail') ? [read('cuticle')] : []),
+      ...(!shadow && (stage === 'shoots' || stage === 'detail' || stage === 'tillers')
+        ? [read('tissue'), read('veins')]
+        : []),
+      ...(stage === 'shoots' || (!shadow && (stage === 'detail' || stage === 'tillers'))
+        ? [read('cuticle')]
+        : []),
       ...(stage === 'leafage' ? [read('skeleton'), read('twigs')] : []),
       ...(bands.some((b) => b.id === stage) ? [read(stage + 'Cells', { as: 'clusters' })] : []),
       ...(atlas ? [read(atlas, { as: 'foliage' })] : []),
@@ -153,7 +164,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     samplers: {
       ...(!shadow && stage !== 'wood' ? { pcf: sampler({ compare: 'greater-equal' }) } : {}),
       tiled: sampler({ address: 'repeat', filter: 'linear' }),
-      ...(stage === 'shoots' || (!shadow && stage === 'detail')
+      ...(stage === 'shoots' || (!shadow && (stage === 'detail' || stage === 'tillers'))
         ? { veinFilter: sampler({ filter: 'linear', mip: 'linear' }) }
         : {}),
       ...(atlas ? { linearAtlas: sampler({ filter: 'linear', mip: 'linear' }) } : {}),
@@ -161,6 +172,20 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     depth: { resource: shadow ? 'sunMap' : 'depth', stage },
     cull: 'none' as const,
   })
+  const sheaf = (shadow: boolean) =>
+    pass.raster(shadow ? 'cast.tillers' : 'tillers', {
+      ...drawing('tillers', undefined, shadow),
+      when: input('meadow.hasClumps'),
+      indices: 'tillerIndices',
+      draw: { kind: 'indexed', count: topology.tillerIndices.length, instances: input('meadow.clumps') },
+      program:
+        farSurface.farSurfaceShader('wgsl') +
+        common +
+        landFunctions +
+        (shadow
+          ? cast(grass(base[3], true, true), 'tillers')
+          : surface('tufts') + sunlight + grass(base[3], false, true)),
+    })
   const buds = (shadow: boolean) =>
     pass.raster(shadow ? 'cast.shoots' : 'shoots', {
       ...drawing('shoots', undefined, shadow),
@@ -235,6 +260,20 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
           lifetime: once,
         }),
       ),
+      buffer('patterns', {
+        struct: 'Tiller',
+        fields: { start: 'vec4f', end: 'vec4f', hue: 'vec4f' },
+        usage: ['storage'],
+        count: clumpTemplate,
+        lifetime: once,
+      }),
+      buffer('nearClumps', {
+        struct: 'TuftRoot',
+        fields: { origin: 'vec4f' },
+        usage: ['storage'],
+        count: clumpCapacity,
+        lifetime: once,
+      }),
       buffer('skeleton', {
         struct: 'Branch',
         fields: { low: 'vec4f', high: 'vec4f' },
@@ -245,6 +284,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       pass.host('clipCells', {
         operation: 'meadow.select',
         writes: [
+          write('nearClumps', { mode: 'modify' }),
           write('woodCells', { mode: 'modify' }),
           write('treesClose', { mode: 'modify' }),
           write('nearShoots', { mode: 'modify' }),
@@ -275,6 +315,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
         writes: [
           'surveyMap',
           ...Object.keys(atlasSizes),
+          'patterns',
           'stems',
           'skeleton',
           ...Object.keys(topology),
@@ -321,6 +362,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
         }),
       ),
       buds(true),
+      sheaf(true),
       ...bands.flatMap((b) =>
         b.from === 0
           ? [
@@ -379,6 +421,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
         }),
       ),
       buds(false),
+      sheaf(false),
       pass.raster('crowns', {
         ...drawing('wood', 'trees'),
         when: input('meadow.hasHorizon'),

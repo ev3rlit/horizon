@@ -1,3 +1,4 @@
+import { nearClumps } from './tillers'
 import { selectShoots, leavesPerShoot } from './shoots'
 import { forwardGrid, horizon, stride } from './horizon'
 import { reachesShadowMap } from './sun'
@@ -73,6 +74,7 @@ export function visible(b: Band, pose: Pose, land: Land) {
 
 export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?: Float32Array) {
   const bands = ribbons(coverage)
+  const tufts = bands.findIndex((b) => b.id === 'tufts')
   const trees = treeIndex(land, skeleton),
     range = horizon(land)
   const shadow = new Uint32Array(bands.length)
@@ -93,7 +95,13 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     const nearby = trees(pose)
     const buds = selectShoots(land, skeleton, nearby.cast, pose)
     visibleShoots = buds.visible
-    selected.push(nearby.color, range.update(pose), nearby.cast, buds.all)
+    selected.push(
+      nearby.color,
+      range.update(pose),
+      nearby.cast,
+      buds.all,
+      tufts >= 0 ? nearClumps(selected[tufts], pose, land) : new Float32Array(),
+    )
     count += selected[bands.length].length / 2 + range.candidates()
     return count
   }
@@ -108,6 +116,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
       'woodCells',
       'treesSun',
       'nearShoots',
+      'nearClumps',
     ].entries()) {
       const data = selected[i],
         generation = ctx.generation(id)
@@ -128,6 +137,8 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     inputs: {
       'meadow.hasCasters': () => Number(selected[bands.length + 2].length > 0),
       'meadow.castingTrees': () => selected[bands.length + 2].length / 4,
+      'meadow.clumps': () => selected[bands.length + 4].length / 4,
+      'meadow.hasClumps': () => Number(selected[bands.length + 4].length > 0),
       'meadow.visibleBuds': () => visibleShoots,
       'meadow.hasVisibleBuds': () => Number(visibleShoots > 0),
       'meadow.buds': () => selected[bands.length + 3].length / 8,
@@ -151,6 +162,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     module,
     stems: range.sorted,
     forest: range.candidates,
+    tillers: () => selected[bands.length + 4].length / 4,
     visibleLeaves: () => visibleShoots * leavesPerShoot,
     leaves: () => (selected[bands.length + 3].length / 8) * leavesPerShoot,
     casters: () => shadow.reduce((n, s) => n + s, 0),

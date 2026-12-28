@@ -31,7 +31,7 @@ export const mulchLayer = {
 type CloseBlades = Omit<(typeof bands)[0], 'id' | 'to' | 'vertices'> & {
   readonly id: 'detail'
   readonly to: number
-  readonly vertices: 26
+  readonly vertices: 50
 }
 export type Band =
   | CloseBlades
@@ -44,7 +44,7 @@ export function drawBands(source: readonly Band[]): readonly Band[] {
   if (source.some((b) => b.id === 'detail')) return source
   const blades = source.find((b) => b.id === 'blades')
   if (!blades || blades.id !== 'blades') return source
-  const detail: CloseBlades = { ...bands[0], id: 'detail', to: blades.to, vertices: 26 }
+  const detail: CloseBlades = { ...bands[0], id: 'detail', to: blades.to, vertices: 50 }
   return [detail, ...source, mulchLayer]
 }
 export type Reach = 1 | 2 | 4 | 8
