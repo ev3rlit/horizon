@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { createRecordingDevice } from '../src/device/recording'
 import { EngineFault } from '../src/engine'
 import { cloudHost } from '../src/features/cloud/host'
+import { createRaster, fieldHost, hostRaster } from '../src/features/field'
 import { sceneHost } from '../src/host/scene'
 import {
   render,
@@ -136,6 +137,40 @@ test('scene probes reuse only geometry facts, never live state, lights or custom
   assert.deepEqual(blue, [1, 1, 1, 0, 1, 0, 0])
   renderer.dispose()
   assert.deepEqual(device.live, [])
+})
+
+test('group capture preserves field provenance but still snapshots ordinary inputs aliasing its data', async () => {
+  const bed = createRaster({ columns: 2, rows: 2, spacing: 1, origin: [0, 0] })
+  const scene = sceneHost()
+  let ordinary: unknown
+  const { view, renderer, device } = setup({
+    modules: [
+      fieldHost({ rasters: { height: bed } }),
+      {
+        ...scene,
+        inputs: {
+          ...scene.inputs,
+          'ordinary.samples': () => bed.data,
+          'camera.exposure': (context) => {
+            assert.equal(hostRaster(context, 'height'), bed)
+            ordinary = context.input('ordinary.samples')
+            return 1
+          },
+        },
+      },
+    ],
+  })
+  const group = createDisplayGroup()
+  try {
+    const v = await view()
+    group.render({ views: [v], seq: 1, time: 0, delta: 0 })
+    assert.notEqual(ordinary, bed.data)
+    assert.deepEqual(ordinary, bed.data)
+  } finally {
+    group.dispose()
+    renderer.dispose()
+    device.dispose()
+  }
 })
 
 test('wind integrates monotonically or takes its committed world displacement', async () => {

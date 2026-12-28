@@ -15,6 +15,17 @@ export type ModuleStates = Map<HostModule, unknown>
 /** Only present while checking inputs. Live host states never enter this cache. */
 export const probeValues = Symbol('probeValues')
 export type ProbeValues = Map<Id, InputValue>
+// Only the producer of an immutable input may opt it into sharing, for this
+// particular id and frame. Ordinary typed arrays still need a snapshot.
+const immutableInputs = Symbol('immutableInputs')
+export function immutableInput<T extends InputValue>(
+  context: HostContext & { [immutableInputs]?: Map<Id, InputValue> },
+  id: Id,
+  value: T,
+): T {
+  context[immutableInputs]?.set(id, value)
+  return value
+}
 /** View-local work prepared with the inputs, adopted only after queue acceptance. */
 const shadowFrame = Symbol('shadowFrame')
 export type ShadowFrame = {
@@ -75,6 +86,7 @@ const uniformsOf = ({ planned, step }: Readonly<{ planned: PlannedPass; step: Pa
 export function createFrameContext(source: ContextSource): FrameContext {
   const { uploads, states } = source
   const known = new Map<Id, InputValue | undefined>()
+  const immutable = source.capture ? new Map<Id, InputValue>() : undefined
   const asking = new Set<Id>()
   const ask = (id: Id): InputValue | undefined => {
     if (known.has(id)) return known.get(id)
@@ -85,7 +97,10 @@ export function createFrameContext(source: ContextSource): FrameContext {
     asking.add(id)
     try {
       const supplied = source.modules.input(id, (module) => of(module))
-      const value = source.capture && typeof supplied === 'object' ? supplied.slice() : supplied
+      const value =
+        immutable && typeof supplied === 'object' && immutable.get(id) !== supplied
+          ? supplied.slice()
+          : supplied
       known.set(id, value)
       return value
     } finally {
@@ -119,6 +134,7 @@ export function createFrameContext(source: ContextSource): FrameContext {
       return { storage, copy: running.step.writes[at].copy }
     }
     return {
+      ...(immutable && { [immutableInputs]: immutable }),
       ...(source.probe && { [probeValues]: source.probe }),
       ...(source.shadow && { [shadowFrame]: source.shadow }),
       ...(source.display && { display: source.display }),
