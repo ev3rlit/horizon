@@ -1,0 +1,846 @@
+{
+  "kind": "everlight.library",
+  "version": 2,
+  "panels": [],
+  "canvases": [],
+  "requires": {
+    "panels": [],
+    "canvases": []
+  },
+  "inputs": [],
+  "boundPanels": [
+    {
+      "kind": "everlight.panel",
+      "schema": 1,
+      "id": "copies-everlight",
+      "version": 1,
+      "title": "플레이 사본 비교",
+      "size": [
+        420,
+        480
+      ],
+      "plan": {
+        "reads": {
+          "document": {
+            "op": "document.revision"
+          },
+          "instances": {
+            "op": "play.instances",
+            "document": "document"
+          }
+        },
+        "restartLatest": {
+          "instances": "instances"
+        }
+      },
+      "bundle": {
+        "schema": 1,
+        "roots": [
+          {
+            "pkg": "fieldwork",
+            "id": "copies-everlight",
+            "version": 1
+          }
+        ],
+        "manifest": {
+          "fieldwork": {
+            "version": "1",
+            "exports": [
+              "fieldwork/copies-everlight@1"
+            ],
+            "requires": []
+          }
+        },
+        "catalog": {
+          "fieldwork": [
+            {
+              "body": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "key": "document",
+                        "kind": "when",
+                        "no": {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "문서 판본"
+                            },
+                            {
+                              "key": "amount",
+                              "kind": "text",
+                              "name": "문서 판본",
+                              "style": {
+                                "numeric": true
+                              },
+                              "text": {
+                                "args": {
+                                  "code": {
+                                    "input": "document",
+                                    "path": [
+                                      "state"
+                                    ]
+                                  }
+                                },
+                                "compute": {
+                                  "kind": "operation",
+                                  "value": {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "unsupported"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "지원 안 함",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unavailable"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "사용 불가",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "stopped"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "중지됨",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "empty"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "없음",
+                                                  {
+                                                    "read": "input.code"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  },
+                                  "version": 1,
+                                  "views": {}
+                                }
+                              }
+                            }
+                          ],
+                          "key": "state",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        "test": {
+                          "input": "document",
+                          "path": [
+                            "ready"
+                          ]
+                        },
+                        "yes": {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "문서 판본"
+                            },
+                            {
+                              "key": "amount",
+                              "kind": "text",
+                              "name": "문서 판본",
+                              "style": {
+                                "numeric": true
+                              },
+                              "text": {
+                                "input": "document",
+                                "path": [
+                                  "value"
+                                ]
+                              }
+                            }
+                          ],
+                          "key": "reading",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        }
+                      },
+                      {
+                        "disabled": false,
+                        "key": "refresh",
+                        "kind": "control",
+                        "name": "새로고침",
+                        "outputs": {
+                          "activate": {
+                            "emit": {
+                              "args": {},
+                              "port": "refresh"
+                            }
+                          }
+                        },
+                        "role": "button",
+                        "text": "새로고침"
+                      }
+                    ],
+                    "key": "header",
+                    "kind": "group",
+                    "layout": {
+                      "axis": "block",
+                      "gap": 8,
+                      "kind": "distribute"
+                    }
+                  },
+                  {
+                    "key": "instances",
+                    "kind": "when",
+                    "no": {
+                      "children": [
+                        {
+                          "key": "label",
+                          "kind": "text",
+                          "text": "플레이 사본"
+                        },
+                        {
+                          "key": "amount",
+                          "kind": "text",
+                          "name": "플레이 사본",
+                          "style": {
+                            "numeric": true
+                          },
+                          "text": {
+                            "args": {
+                              "code": {
+                                "input": "instances",
+                                "path": [
+                                  "state"
+                                ]
+                              }
+                            },
+                            "compute": {
+                              "kind": "operation",
+                              "value": {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "read": "input.code"
+                                      },
+                                      "unsupported"
+                                    ],
+                                    "op": "eq"
+                                  },
+                                  "지원 안 함",
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "unavailable"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "사용 불가",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "stopped"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "중지됨",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "empty"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "없음",
+                                              {
+                                                "read": "input.code"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  }
+                                ],
+                                "op": "choose"
+                              },
+                              "version": 1,
+                              "views": {}
+                            }
+                          }
+                        }
+                      ],
+                      "key": "state",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "inline",
+                        "gap": 8,
+                        "kind": "distribute"
+                      }
+                    },
+                    "test": {
+                      "input": "instances",
+                      "path": [
+                        "ready"
+                      ]
+                    },
+                    "yes": {
+                      "children": [
+                        {
+                          "key": "title",
+                          "kind": "text",
+                          "text": "판본이 다른 사본"
+                        },
+                        {
+                          "child": {
+                            "key": "different",
+                            "kind": "when",
+                            "test": {
+                              "item": [
+                                "different"
+                              ]
+                            },
+                            "yes": {
+                              "children": [
+                                {
+                                  "key": "label",
+                                  "kind": "text",
+                                  "style": {
+                                    "fontWeight": 700
+                                  },
+                                  "text": {
+                                    "item": [
+                                      "label"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "key": "label",
+                                          "kind": "text",
+                                          "text": "시작 판본"
+                                        },
+                                        {
+                                          "key": "amount",
+                                          "kind": "text",
+                                          "name": "시작 판본",
+                                          "style": {
+                                            "numeric": true
+                                          },
+                                          "text": {
+                                            "item": [
+                                              "baseline"
+                                            ]
+                                          }
+                                        }
+                                      ],
+                                      "key": "baseline",
+                                      "kind": "group",
+                                      "layout": {
+                                        "axis": "inline",
+                                        "gap": 8,
+                                        "kind": "distribute"
+                                      }
+                                    },
+                                    {
+                                      "children": [
+                                        {
+                                          "key": "label",
+                                          "kind": "text",
+                                          "text": "시각"
+                                        },
+                                        {
+                                          "key": "amount",
+                                          "kind": "text",
+                                          "name": "시각",
+                                          "style": {
+                                            "numeric": true
+                                          },
+                                          "text": {
+                                            "item": [
+                                              "tick"
+                                            ]
+                                          }
+                                        },
+                                        {
+                                          "key": "unit",
+                                          "kind": "text",
+                                          "text": "µs"
+                                        }
+                                      ],
+                                      "key": "time",
+                                      "kind": "group",
+                                      "layout": {
+                                        "axis": "inline",
+                                        "gap": 8,
+                                        "kind": "distribute"
+                                      }
+                                    },
+                                    {
+                                      "children": [
+                                        {
+                                          "key": "label",
+                                          "kind": "text",
+                                          "text": "입력"
+                                        },
+                                        {
+                                          "key": "amount",
+                                          "kind": "text",
+                                          "name": "입력",
+                                          "style": {
+                                            "numeric": true
+                                          },
+                                          "text": {
+                                            "item": [
+                                              "inputs"
+                                            ]
+                                          }
+                                        }
+                                      ],
+                                      "key": "inputs",
+                                      "kind": "group",
+                                      "layout": {
+                                        "axis": "inline",
+                                        "gap": 8,
+                                        "kind": "distribute"
+                                      }
+                                    }
+                                  ],
+                                  "key": "stats",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "block",
+                                    "gap": 8,
+                                    "kind": "distribute"
+                                  }
+                                },
+                                {
+                                  "key": "loading",
+                                  "kind": "when",
+                                  "test": {
+                                    "item": [
+                                      "loading"
+                                    ]
+                                  },
+                                  "yes": {
+                                    "key": "waiting",
+                                    "kind": "text",
+                                    "role": "status",
+                                    "text": "불러오는 중"
+                                  }
+                                },
+                                {
+                                  "disabled": {
+                                    "args": {
+                                      "allowed": {
+                                        "item": [
+                                          "canRestart"
+                                        ]
+                                      }
+                                    },
+                                    "compute": {
+                                      "kind": "operation",
+                                      "value": {
+                                        "args": [
+                                          {
+                                            "read": "input.allowed"
+                                          }
+                                        ],
+                                        "op": "not"
+                                      },
+                                      "version": 1,
+                                      "views": {}
+                                    }
+                                  },
+                                  "key": "restart",
+                                  "kind": "control",
+                                  "name": "최신판으로 재시작",
+                                  "outputs": {
+                                    "activate": {
+                                      "request": {
+                                        "args": {
+                                          "key": {
+                                            "item": [
+                                              "key"
+                                            ]
+                                          }
+                                        },
+                                        "port": "restartLatest"
+                                      }
+                                    }
+                                  },
+                                  "role": "button",
+                                  "text": "최신판으로 재시작"
+                                }
+                              ],
+                              "key": "copy",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 8,
+                                "kind": "distribute"
+                              }
+                            }
+                          },
+                          "items": {
+                            "input": "instances",
+                            "path": [
+                              "value"
+                            ]
+                          },
+                          "key": "rows",
+                          "keyBy": {
+                            "item": [
+                              "key"
+                            ]
+                          },
+                          "kind": "repeat",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 6,
+                            "kind": "distribute"
+                          }
+                        }
+                      ],
+                      "key": "copies",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 6,
+                        "kind": "distribute"
+                      }
+                    }
+                  },
+                  {
+                    "children": [
+                      {
+                        "key": "busy",
+                        "kind": "when",
+                        "no": {
+                          "key": "last",
+                          "kind": "text",
+                          "role": "status",
+                          "text": {
+                            "args": {
+                              "code": {
+                                "input": "status",
+                                "path": [
+                                  "last"
+                                ]
+                              }
+                            },
+                            "compute": {
+                              "kind": "operation",
+                              "value": {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "read": "input.code"
+                                      },
+                                      "failed"
+                                    ],
+                                    "op": "eq"
+                                  },
+                                  "처리 실패",
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "rejected"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "요청 거부됨",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "applied"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "적용됨",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "pending"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "처리 중",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "idle"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "",
+                                                  {
+                                                    "read": "input.code"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  }
+                                ],
+                                "op": "choose"
+                              },
+                              "version": 1,
+                              "views": {}
+                            }
+                          }
+                        },
+                        "test": {
+                          "input": "status",
+                          "path": [
+                            "busy"
+                          ]
+                        },
+                        "yes": {
+                          "key": "pending",
+                          "kind": "text",
+                          "role": "status",
+                          "text": "처리 중"
+                        }
+                      },
+                      {
+                        "key": "code",
+                        "kind": "text",
+                        "role": "status",
+                        "text": {
+                          "input": "status",
+                          "path": [
+                            "code"
+                          ]
+                        }
+                      }
+                    ],
+                    "key": "feedback",
+                    "kind": "group",
+                    "layout": {
+                      "axis": "block",
+                      "gap": 8,
+                      "kind": "distribute"
+                    }
+                  }
+                ],
+                "key": "copies",
+                "kind": "group",
+                "layout": {
+                  "axis": "block",
+                  "gap": 8,
+                  "kind": "distribute"
+                }
+              },
+              "effects": {
+                "restartLatest": {
+                  "id": "restartLatest",
+                  "pkg": "editor",
+                  "version": 1
+                }
+              },
+              "id": "copies-everlight",
+              "inputs": {
+                "document": {
+                  "clock": "document",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "optional": true,
+                      "range": [
+                        0,
+                        9007199254740991
+                      ],
+                      "type": "integer"
+                    }
+                  },
+                  "type": "record"
+                },
+                "instances": {
+                  "clock": "simulation",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "item": {
+                        "fields": {
+                          "baseline": {
+                            "range": [
+                              0,
+                              9007199254740991
+                            ],
+                            "type": "integer"
+                          },
+                          "canRestart": {
+                            "type": "boolean"
+                          },
+                          "different": {
+                            "type": "boolean"
+                          },
+                          "inputs": {
+                            "range": [
+                              0,
+                              9007199254740991
+                            ],
+                            "type": "integer"
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "loading": {
+                            "type": "boolean"
+                          },
+                          "tick": {
+                            "range": [
+                              0,
+                              9007199254740991
+                            ],
+                            "type": "integer",
+                            "unit": "us"
+                          }
+                        },
+                        "type": "record"
+                      },
+                      "optional": true,
+                      "type": "list"
+                    }
+                  },
+                  "type": "record"
+                },
+                "status": {
+                  "fields": {
+                    "busy": {
+                      "type": "boolean"
+                    },
+                    "canApply": {
+                      "type": "boolean"
+                    },
+                    "canFocus": {
+                      "type": "boolean"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "last": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "record"
+                }
+              },
+              "kind": "tool",
+              "outputs": {
+                "refresh": {
+                  "fields": {},
+                  "type": "record"
+                }
+              },
+              "schema": 1,
+              "version": 1
+            }
+          ]
+        },
+        "providers": [
+          {
+            "pkg": "editor",
+            "id": "restartLatest",
+            "version": 1,
+            "build": "1",
+            "target": "editor"
+          }
+        ]
+      }
+    }
+  ]
+}

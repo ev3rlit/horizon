@@ -1,0 +1,1677 @@
+{
+  "kind": "everlight.library",
+  "version": 2,
+  "panels": [],
+  "canvases": [],
+  "requires": {
+    "panels": [],
+    "canvases": []
+  },
+  "inputs": [],
+  "boundPanels": [
+    {
+      "kind": "everlight.panel",
+      "schema": 1,
+      "id": "site-everlight",
+      "version": 1,
+      "title": "구조물과 대기",
+      "size": [
+        380,
+        540
+      ],
+      "plan": {
+        "reads": {
+          "feature": {
+            "op": "selection.feature"
+          },
+          "height": {
+            "op": "feature.number",
+            "feature": "feature",
+            "field": "height"
+          },
+          "haze": {
+            "op": "world.parameter",
+            "path": "environment.haze"
+          },
+          "clouds": {
+            "op": "world.parameter",
+            "path": "environment.clouds"
+          },
+          "view": {
+            "op": "view.target"
+          }
+        },
+        "edit": {
+          "fields": [
+            "height",
+            "haze"
+          ]
+        },
+        "focus": {
+          "feature": "feature",
+          "view": "view"
+        }
+      },
+      "bundle": {
+        "schema": 1,
+        "roots": [
+          {
+            "pkg": "fieldwork",
+            "id": "site-everlight",
+            "version": 1
+          }
+        ],
+        "manifest": {
+          "fieldwork": {
+            "version": "1",
+            "exports": [
+              "fieldwork/site-everlight@1"
+            ],
+            "requires": []
+          }
+        },
+        "catalog": {
+          "fieldwork": [
+            {
+              "body": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "key": "feature",
+                        "kind": "when",
+                        "no": {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "구조물"
+                            },
+                            {
+                              "key": "amount",
+                              "kind": "text",
+                              "name": "구조물",
+                              "style": {
+                                "numeric": true
+                              },
+                              "text": {
+                                "args": {
+                                  "code": {
+                                    "input": "feature",
+                                    "path": [
+                                      "state"
+                                    ]
+                                  }
+                                },
+                                "compute": {
+                                  "kind": "operation",
+                                  "value": {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "unsupported"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "지원 안 함",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unavailable"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "사용 불가",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "stopped"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "중지됨",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "empty"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "없음",
+                                                  {
+                                                    "read": "input.code"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  },
+                                  "version": 1,
+                                  "views": {}
+                                }
+                              }
+                            }
+                          ],
+                          "key": "state",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        "test": {
+                          "input": "feature",
+                          "path": [
+                            "ready"
+                          ]
+                        },
+                        "yes": {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "구조물"
+                            },
+                            {
+                              "key": "amount",
+                              "kind": "text",
+                              "name": "구조물",
+                              "style": {
+                                "numeric": true
+                              },
+                              "text": {
+                                "input": "feature",
+                                "path": [
+                                  "value"
+                                ]
+                              }
+                            }
+                          ],
+                          "key": "reading",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        }
+                      },
+                      {
+                        "key": "view",
+                        "kind": "when",
+                        "no": {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "대상 뷰"
+                            },
+                            {
+                              "key": "amount",
+                              "kind": "text",
+                              "name": "대상 뷰",
+                              "style": {
+                                "numeric": true
+                              },
+                              "text": {
+                                "args": {
+                                  "code": {
+                                    "input": "view",
+                                    "path": [
+                                      "state"
+                                    ]
+                                  }
+                                },
+                                "compute": {
+                                  "kind": "operation",
+                                  "value": {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "unsupported"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "지원 안 함",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unavailable"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "사용 불가",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "stopped"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "중지됨",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "empty"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "없음",
+                                                  {
+                                                    "read": "input.code"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  },
+                                  "version": 1,
+                                  "views": {}
+                                }
+                              }
+                            }
+                          ],
+                          "key": "state",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        "test": {
+                          "input": "view",
+                          "path": [
+                            "ready"
+                          ]
+                        },
+                        "yes": {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "대상 뷰"
+                            },
+                            {
+                              "key": "amount",
+                              "kind": "text",
+                              "name": "대상 뷰",
+                              "style": {
+                                "numeric": true
+                              },
+                              "text": {
+                                "input": "view",
+                                "path": [
+                                  "value"
+                                ]
+                              }
+                            }
+                          ],
+                          "key": "reading",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        }
+                      }
+                    ],
+                    "key": "target",
+                    "kind": "group",
+                    "layout": {
+                      "axis": "block",
+                      "gap": 8,
+                      "kind": "distribute"
+                    }
+                  },
+                  {
+                    "disabled": {
+                      "args": {
+                        "allowed": {
+                          "input": "status",
+                          "path": [
+                            "canFocus"
+                          ]
+                        }
+                      },
+                      "compute": {
+                        "kind": "operation",
+                        "value": {
+                          "args": [
+                            {
+                              "read": "input.allowed"
+                            }
+                          ],
+                          "op": "not"
+                        },
+                        "version": 1,
+                        "views": {}
+                      }
+                    },
+                    "key": "focus",
+                    "kind": "control",
+                    "name": "초점 맞추기",
+                    "outputs": {
+                      "activate": {
+                        "request": {
+                          "args": {},
+                          "port": "focus"
+                        }
+                      }
+                    },
+                    "role": "button",
+                    "text": "초점 맞추기"
+                  },
+                  {
+                    "key": "height",
+                    "kind": "when",
+                    "no": {
+                      "children": [
+                        {
+                          "key": "label",
+                          "kind": "text",
+                          "text": "현재 높이"
+                        },
+                        {
+                          "key": "amount",
+                          "kind": "text",
+                          "name": "현재 높이",
+                          "style": {
+                            "numeric": true
+                          },
+                          "text": {
+                            "args": {
+                              "code": {
+                                "input": "height",
+                                "path": [
+                                  "state"
+                                ]
+                              }
+                            },
+                            "compute": {
+                              "kind": "operation",
+                              "value": {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "read": "input.code"
+                                      },
+                                      "unsupported"
+                                    ],
+                                    "op": "eq"
+                                  },
+                                  "지원 안 함",
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "unavailable"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "사용 불가",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "stopped"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "중지됨",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "empty"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "없음",
+                                              {
+                                                "read": "input.code"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  }
+                                ],
+                                "op": "choose"
+                              },
+                              "version": 1,
+                              "views": {}
+                            }
+                          }
+                        }
+                      ],
+                      "key": "state",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "inline",
+                        "gap": 8,
+                        "kind": "distribute"
+                      }
+                    },
+                    "test": {
+                      "input": "height",
+                      "path": [
+                        "ready"
+                      ]
+                    },
+                    "yes": {
+                      "children": [
+                        {
+                          "key": "label",
+                          "kind": "text",
+                          "text": "현재 높이"
+                        },
+                        {
+                          "key": "amount",
+                          "kind": "text",
+                          "name": "현재 높이",
+                          "style": {
+                            "numeric": true
+                          },
+                          "text": {
+                            "input": "height",
+                            "path": [
+                              "value",
+                              "current"
+                            ]
+                          }
+                        },
+                        {
+                          "key": "unit",
+                          "kind": "text",
+                          "text": "m"
+                        }
+                      ],
+                      "key": "reading",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "inline",
+                        "gap": 8,
+                        "kind": "distribute"
+                      }
+                    }
+                  },
+                  {
+                    "children": [
+                      {
+                        "key": "haze",
+                        "kind": "when",
+                        "no": {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "현재 연무"
+                            },
+                            {
+                              "key": "amount",
+                              "kind": "text",
+                              "name": "현재 연무",
+                              "style": {
+                                "numeric": true
+                              },
+                              "text": {
+                                "args": {
+                                  "code": {
+                                    "input": "haze",
+                                    "path": [
+                                      "state"
+                                    ]
+                                  }
+                                },
+                                "compute": {
+                                  "kind": "operation",
+                                  "value": {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "unsupported"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "지원 안 함",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unavailable"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "사용 불가",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "stopped"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "중지됨",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "empty"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "없음",
+                                                  {
+                                                    "read": "input.code"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  },
+                                  "version": 1,
+                                  "views": {}
+                                }
+                              }
+                            }
+                          ],
+                          "key": "state",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        "test": {
+                          "input": "haze",
+                          "path": [
+                            "ready"
+                          ]
+                        },
+                        "yes": {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "현재 연무"
+                            },
+                            {
+                              "key": "amount",
+                              "kind": "text",
+                              "name": "현재 연무",
+                              "style": {
+                                "numeric": true
+                              },
+                              "text": {
+                                "input": "haze",
+                                "path": [
+                                  "value",
+                                  "current"
+                                ]
+                              }
+                            }
+                          ],
+                          "key": "reading",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        }
+                      },
+                      {
+                        "key": "clouds",
+                        "kind": "when",
+                        "no": {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "구름"
+                            },
+                            {
+                              "key": "amount",
+                              "kind": "text",
+                              "name": "구름",
+                              "style": {
+                                "numeric": true
+                              },
+                              "text": {
+                                "args": {
+                                  "code": {
+                                    "input": "clouds",
+                                    "path": [
+                                      "state"
+                                    ]
+                                  }
+                                },
+                                "compute": {
+                                  "kind": "operation",
+                                  "value": {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "unsupported"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "지원 안 함",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unavailable"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "사용 불가",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "stopped"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "중지됨",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "empty"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "없음",
+                                                  {
+                                                    "read": "input.code"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  },
+                                  "version": 1,
+                                  "views": {}
+                                }
+                              }
+                            }
+                          ],
+                          "key": "state",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        "test": {
+                          "input": "clouds",
+                          "path": [
+                            "ready"
+                          ]
+                        },
+                        "yes": {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "구름"
+                            },
+                            {
+                              "key": "amount",
+                              "kind": "text",
+                              "name": "구름",
+                              "style": {
+                                "numeric": true
+                              },
+                              "text": {
+                                "input": "clouds",
+                                "path": [
+                                  "value",
+                                  "current"
+                                ]
+                              }
+                            }
+                          ],
+                          "key": "reading",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        }
+                      }
+                    ],
+                    "key": "atmosphere",
+                    "kind": "group",
+                    "layout": {
+                      "axis": "block",
+                      "gap": 8,
+                      "kind": "distribute"
+                    }
+                  },
+                  {
+                    "key": "edit-height",
+                    "kind": "when",
+                    "no": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "높이 (m)"
+                            },
+                            {
+                              "description": {
+                                "input": "draft",
+                                "path": [
+                                  "fields",
+                                  "height",
+                                  "error"
+                                ]
+                              },
+                              "disabled": true,
+                              "key": "input",
+                              "kind": "control",
+                              "name": "높이 (m)",
+                              "outputs": {
+                                "edit": {
+                                  "emit": {
+                                    "args": {
+                                      "field": {
+                                        "constant": "height"
+                                      },
+                                      "raw": {
+                                        "event": [
+                                          "raw"
+                                        ]
+                                      }
+                                    },
+                                    "port": "edit"
+                                  }
+                                }
+                              },
+                              "role": "textbox",
+                              "value": {
+                                "input": "draft",
+                                "path": [
+                                  "fields",
+                                  "height",
+                                  "raw"
+                                ]
+                              }
+                            }
+                          ],
+                          "key": "line",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        {
+                          "key": "error",
+                          "kind": "text",
+                          "role": "status",
+                          "text": {
+                            "input": "draft",
+                            "path": [
+                              "fields",
+                              "height",
+                              "error"
+                            ]
+                          }
+                        }
+                      ],
+                      "key": "editor",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 2,
+                        "kind": "distribute"
+                      }
+                    },
+                    "test": {
+                      "input": "draft",
+                      "path": [
+                        "fields",
+                        "height",
+                        "canEdit"
+                      ]
+                    },
+                    "yes": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "높이 (m)"
+                            },
+                            {
+                              "description": {
+                                "input": "draft",
+                                "path": [
+                                  "fields",
+                                  "height",
+                                  "error"
+                                ]
+                              },
+                              "disabled": false,
+                              "key": "input",
+                              "kind": "control",
+                              "name": "높이 (m)",
+                              "outputs": {
+                                "edit": {
+                                  "emit": {
+                                    "args": {
+                                      "field": {
+                                        "constant": "height"
+                                      },
+                                      "raw": {
+                                        "event": [
+                                          "raw"
+                                        ]
+                                      }
+                                    },
+                                    "port": "edit"
+                                  }
+                                }
+                              },
+                              "role": "textbox",
+                              "value": {
+                                "input": "draft",
+                                "path": [
+                                  "fields",
+                                  "height",
+                                  "raw"
+                                ]
+                              }
+                            }
+                          ],
+                          "key": "line",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        {
+                          "key": "error",
+                          "kind": "text",
+                          "role": "status",
+                          "text": {
+                            "input": "draft",
+                            "path": [
+                              "fields",
+                              "height",
+                              "error"
+                            ]
+                          }
+                        }
+                      ],
+                      "key": "editor",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 2,
+                        "kind": "distribute"
+                      }
+                    }
+                  },
+                  {
+                    "key": "edit-haze",
+                    "kind": "when",
+                    "no": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "연무"
+                            },
+                            {
+                              "description": {
+                                "input": "draft",
+                                "path": [
+                                  "fields",
+                                  "haze",
+                                  "error"
+                                ]
+                              },
+                              "disabled": true,
+                              "key": "input",
+                              "kind": "control",
+                              "name": "연무",
+                              "outputs": {
+                                "edit": {
+                                  "emit": {
+                                    "args": {
+                                      "field": {
+                                        "constant": "haze"
+                                      },
+                                      "raw": {
+                                        "event": [
+                                          "raw"
+                                        ]
+                                      }
+                                    },
+                                    "port": "edit"
+                                  }
+                                }
+                              },
+                              "role": "textbox",
+                              "value": {
+                                "input": "draft",
+                                "path": [
+                                  "fields",
+                                  "haze",
+                                  "raw"
+                                ]
+                              }
+                            }
+                          ],
+                          "key": "line",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        {
+                          "key": "error",
+                          "kind": "text",
+                          "role": "status",
+                          "text": {
+                            "input": "draft",
+                            "path": [
+                              "fields",
+                              "haze",
+                              "error"
+                            ]
+                          }
+                        }
+                      ],
+                      "key": "editor",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 2,
+                        "kind": "distribute"
+                      }
+                    },
+                    "test": {
+                      "input": "draft",
+                      "path": [
+                        "fields",
+                        "haze",
+                        "canEdit"
+                      ]
+                    },
+                    "yes": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "key": "label",
+                              "kind": "text",
+                              "text": "연무"
+                            },
+                            {
+                              "description": {
+                                "input": "draft",
+                                "path": [
+                                  "fields",
+                                  "haze",
+                                  "error"
+                                ]
+                              },
+                              "disabled": false,
+                              "key": "input",
+                              "kind": "control",
+                              "name": "연무",
+                              "outputs": {
+                                "edit": {
+                                  "emit": {
+                                    "args": {
+                                      "field": {
+                                        "constant": "haze"
+                                      },
+                                      "raw": {
+                                        "event": [
+                                          "raw"
+                                        ]
+                                      }
+                                    },
+                                    "port": "edit"
+                                  }
+                                }
+                              },
+                              "role": "textbox",
+                              "value": {
+                                "input": "draft",
+                                "path": [
+                                  "fields",
+                                  "haze",
+                                  "raw"
+                                ]
+                              }
+                            }
+                          ],
+                          "key": "line",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        {
+                          "key": "error",
+                          "kind": "text",
+                          "role": "status",
+                          "text": {
+                            "input": "draft",
+                            "path": [
+                              "fields",
+                              "haze",
+                              "error"
+                            ]
+                          }
+                        }
+                      ],
+                      "key": "editor",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 2,
+                        "kind": "distribute"
+                      }
+                    }
+                  },
+                  {
+                    "key": "conflict",
+                    "kind": "when",
+                    "test": {
+                      "input": "draft",
+                      "path": [
+                        "conflict"
+                      ]
+                    },
+                    "yes": {
+                      "key": "warning",
+                      "kind": "text",
+                      "role": "status",
+                      "text": "원본과 충돌했습니다. 취소 후 다시 입력하세요."
+                    }
+                  },
+                  {
+                    "children": [
+                      {
+                        "disabled": {
+                          "args": {
+                            "allowed": {
+                              "input": "status",
+                              "path": [
+                                "canApply"
+                              ]
+                            }
+                          },
+                          "compute": {
+                            "kind": "operation",
+                            "value": {
+                              "args": [
+                                {
+                                  "read": "input.allowed"
+                                }
+                              ],
+                              "op": "not"
+                            },
+                            "version": 1,
+                            "views": {}
+                          }
+                        },
+                        "key": "apply",
+                        "kind": "control",
+                        "name": "적용",
+                        "outputs": {
+                          "activate": {
+                            "request": {
+                              "args": {},
+                              "port": "apply"
+                            }
+                          }
+                        },
+                        "role": "button",
+                        "text": "적용"
+                      },
+                      {
+                        "disabled": {
+                          "input": "status",
+                          "path": [
+                            "busy"
+                          ]
+                        },
+                        "key": "cancel",
+                        "kind": "control",
+                        "name": "취소",
+                        "outputs": {
+                          "activate": {
+                            "emit": {
+                              "args": {},
+                              "port": "cancel"
+                            }
+                          }
+                        },
+                        "role": "button",
+                        "text": "취소"
+                      }
+                    ],
+                    "key": "actions",
+                    "kind": "group",
+                    "layout": {
+                      "axis": "inline",
+                      "gap": 10,
+                      "kind": "distribute"
+                    }
+                  },
+                  {
+                    "children": [
+                      {
+                        "key": "busy",
+                        "kind": "when",
+                        "no": {
+                          "key": "last",
+                          "kind": "text",
+                          "role": "status",
+                          "text": {
+                            "args": {
+                              "code": {
+                                "input": "status",
+                                "path": [
+                                  "last"
+                                ]
+                              }
+                            },
+                            "compute": {
+                              "kind": "operation",
+                              "value": {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "read": "input.code"
+                                      },
+                                      "failed"
+                                    ],
+                                    "op": "eq"
+                                  },
+                                  "처리 실패",
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "rejected"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "요청 거부됨",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "applied"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "적용됨",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "pending"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "처리 중",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "idle"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "",
+                                                  {
+                                                    "read": "input.code"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  }
+                                ],
+                                "op": "choose"
+                              },
+                              "version": 1,
+                              "views": {}
+                            }
+                          }
+                        },
+                        "test": {
+                          "input": "status",
+                          "path": [
+                            "busy"
+                          ]
+                        },
+                        "yes": {
+                          "key": "pending",
+                          "kind": "text",
+                          "role": "status",
+                          "text": "처리 중"
+                        }
+                      },
+                      {
+                        "key": "code",
+                        "kind": "text",
+                        "role": "status",
+                        "text": {
+                          "input": "status",
+                          "path": [
+                            "code"
+                          ]
+                        }
+                      }
+                    ],
+                    "key": "feedback",
+                    "kind": "group",
+                    "layout": {
+                      "axis": "block",
+                      "gap": 8,
+                      "kind": "distribute"
+                    }
+                  }
+                ],
+                "key": "site",
+                "kind": "group",
+                "layout": {
+                  "axis": "block",
+                  "gap": 8,
+                  "kind": "distribute"
+                }
+              },
+              "effects": {
+                "apply": {
+                  "id": "apply",
+                  "pkg": "editor",
+                  "version": 1
+                },
+                "focus": {
+                  "id": "focus",
+                  "pkg": "editor",
+                  "version": 1
+                }
+              },
+              "id": "site-everlight",
+              "inputs": {
+                "clouds": {
+                  "clock": "document",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "fields": {
+                        "current": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number"
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "unit": {
+                          "type": "string"
+                        }
+                      },
+                      "optional": true,
+                      "type": "record"
+                    }
+                  },
+                  "type": "record"
+                },
+                "draft": {
+                  "fields": {
+                    "conflict": {
+                      "type": "boolean"
+                    },
+                    "dirty": {
+                      "type": "boolean"
+                    },
+                    "fields": {
+                      "fields": {
+                        "haze": {
+                          "fields": {
+                            "canEdit": {
+                              "type": "boolean"
+                            },
+                            "error": {
+                              "type": "string"
+                            },
+                            "raw": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "record"
+                        },
+                        "height": {
+                          "fields": {
+                            "canEdit": {
+                              "type": "boolean"
+                            },
+                            "error": {
+                              "type": "string"
+                            },
+                            "raw": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "record"
+                        }
+                      },
+                      "type": "record"
+                    },
+                    "valid": {
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "record"
+                },
+                "feature": {
+                  "clock": "selection",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "optional": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "record"
+                },
+                "haze": {
+                  "clock": "document",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "fields": {
+                        "current": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number"
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "unit": {
+                          "type": "string"
+                        }
+                      },
+                      "optional": true,
+                      "type": "record"
+                    }
+                  },
+                  "type": "record"
+                },
+                "height": {
+                  "clock": "document",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "fields": {
+                        "current": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number"
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "unit": {
+                          "type": "string"
+                        }
+                      },
+                      "optional": true,
+                      "type": "record"
+                    }
+                  },
+                  "type": "record"
+                },
+                "status": {
+                  "fields": {
+                    "busy": {
+                      "type": "boolean"
+                    },
+                    "canApply": {
+                      "type": "boolean"
+                    },
+                    "canFocus": {
+                      "type": "boolean"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "last": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "record"
+                },
+                "view": {
+                  "clock": "view",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "optional": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "record"
+                }
+              },
+              "kind": "tool",
+              "outputs": {
+                "cancel": {
+                  "fields": {},
+                  "type": "record"
+                },
+                "edit": {
+                  "fields": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "raw": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "record"
+                }
+              },
+              "schema": 1,
+              "version": 1
+            }
+          ]
+        },
+        "providers": [
+          {
+            "pkg": "editor",
+            "id": "apply",
+            "version": 1,
+            "build": "1",
+            "target": "editor"
+          },
+          {
+            "pkg": "editor",
+            "id": "focus",
+            "version": 1,
+            "build": "1",
+            "target": "editor"
+          }
+        ]
+      }
+    }
+  ]
+}

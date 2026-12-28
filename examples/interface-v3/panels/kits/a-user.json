@@ -1,0 +1,2915 @@
+{
+  "kind": "everlight.library",
+  "version": 2,
+  "panels": [],
+  "canvases": [],
+  "requires": {
+    "panels": [],
+    "canvases": []
+  },
+  "inputs": [],
+  "boundPanels": [
+    {
+      "kind": "everlight.panel",
+      "schema": 1,
+      "id": "trace-user",
+      "version": 1,
+      "title": "엔티티 변화 일지",
+      "size": [
+        440,
+        640
+      ],
+      "plan": {
+        "reads": {
+          "entity": {
+            "op": "selection.entity",
+            "scope": "canvas"
+          },
+          "strength": {
+            "op": "run.number",
+            "entity": "entity",
+            "component": "strength"
+          },
+          "opening": {
+            "op": "run.number",
+            "entity": "entity",
+            "component": "opening"
+          },
+          "strength-cause": {
+            "op": "run.cause",
+            "field": "strength"
+          },
+          "opening-cause": {
+            "op": "run.cause",
+            "field": "opening"
+          },
+          "events": {
+            "op": "run.events",
+            "entity": "entity",
+            "limit": 5
+          },
+          "metrics": {
+            "op": "run.metrics"
+          }
+        }
+      },
+      "bundle": {
+        "schema": 1,
+        "roots": [
+          {
+            "pkg": "fieldwork",
+            "id": "trace-user",
+            "version": 1
+          }
+        ],
+        "manifest": {
+          "fieldwork": {
+            "version": "1",
+            "exports": [
+              "fieldwork/trace-user@1"
+            ],
+            "requires": []
+          }
+        },
+        "catalog": {
+          "fieldwork": [
+            {
+              "body": {
+                "children": [
+                  {
+                    "key": "entity",
+                    "kind": "when",
+                    "no": {
+                      "children": [
+                        {
+                          "key": "caption",
+                          "kind": "text",
+                          "style": {
+                            "color": "#8CDCD4",
+                            "fontWeight": 600
+                          },
+                          "text": "엔티티"
+                        },
+                        {
+                          "children": [
+                            {
+                              "key": "value",
+                              "kind": "text",
+                              "name": "엔티티",
+                              "style": {
+                                "fontWeight": 700,
+                                "numeric": true
+                              },
+                              "text": {
+                                "args": {
+                                  "code": {
+                                    "input": "entity",
+                                    "path": [
+                                      "state"
+                                    ]
+                                  }
+                                },
+                                "compute": {
+                                  "kind": "operation",
+                                  "value": {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "unsupported"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "지원 안 함",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unavailable"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "사용 불가",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "stopped"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "중지됨",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "empty"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "없음",
+                                                  {
+                                                    "read": "input.code"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  },
+                                  "version": 1,
+                                  "views": {}
+                                }
+                              }
+                            }
+                          ],
+                          "key": "measure",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 4,
+                            "kind": "distribute"
+                          }
+                        }
+                      ],
+                      "key": "state",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 3,
+                        "kind": "distribute"
+                      }
+                    },
+                    "test": {
+                      "input": "entity",
+                      "path": [
+                        "ready"
+                      ]
+                    },
+                    "yes": {
+                      "children": [
+                        {
+                          "key": "caption",
+                          "kind": "text",
+                          "style": {
+                            "color": "#8CDCD4",
+                            "fontWeight": 600
+                          },
+                          "text": "엔티티"
+                        },
+                        {
+                          "children": [
+                            {
+                              "key": "value",
+                              "kind": "text",
+                              "name": "엔티티",
+                              "style": {
+                                "fontWeight": 700,
+                                "numeric": true
+                              },
+                              "text": {
+                                "input": "entity",
+                                "path": [
+                                  "value"
+                                ]
+                              }
+                            }
+                          ],
+                          "key": "measure",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 4,
+                            "kind": "distribute"
+                          }
+                        }
+                      ],
+                      "key": "reading",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 3,
+                        "kind": "distribute"
+                      }
+                    }
+                  },
+                  {
+                    "children": [
+                      {
+                        "key": "strength",
+                        "kind": "when",
+                        "no": {
+                          "children": [
+                            {
+                              "key": "caption",
+                              "kind": "text",
+                              "style": {
+                                "color": "#8CDCD4",
+                                "fontWeight": 600
+                              },
+                              "text": "강도"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "value",
+                                  "kind": "text",
+                                  "name": "강도",
+                                  "style": {
+                                    "fontWeight": 700,
+                                    "numeric": true
+                                  },
+                                  "text": {
+                                    "args": {
+                                      "code": {
+                                        "input": "strength",
+                                        "path": [
+                                          "state"
+                                        ]
+                                      }
+                                    },
+                                    "compute": {
+                                      "kind": "operation",
+                                      "value": {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unsupported"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "지원 안 함",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "unavailable"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "사용 불가",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "stopped"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "중지됨",
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "read": "input.code"
+                                                          },
+                                                          "empty"
+                                                        ],
+                                                        "op": "eq"
+                                                      },
+                                                      "없음",
+                                                      {
+                                                        "read": "input.code"
+                                                      }
+                                                    ],
+                                                    "op": "choose"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      },
+                                      "version": 1,
+                                      "views": {}
+                                    }
+                                  }
+                                }
+                              ],
+                              "key": "measure",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "inline",
+                                "gap": 4,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "state",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 3,
+                            "kind": "distribute"
+                          }
+                        },
+                        "test": {
+                          "input": "strength",
+                          "path": [
+                            "ready"
+                          ]
+                        },
+                        "yes": {
+                          "children": [
+                            {
+                              "key": "caption",
+                              "kind": "text",
+                              "style": {
+                                "color": "#8CDCD4",
+                                "fontWeight": 600
+                              },
+                              "text": "강도"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "value",
+                                  "kind": "text",
+                                  "name": "강도",
+                                  "style": {
+                                    "fontWeight": 700,
+                                    "numeric": true
+                                  },
+                                  "text": {
+                                    "input": "strength",
+                                    "path": [
+                                      "value"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "key": "measure",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "inline",
+                                "gap": 4,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "reading",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 3,
+                            "kind": "distribute"
+                          }
+                        }
+                      },
+                      {
+                        "key": "strength-cause",
+                        "kind": "when",
+                        "no": {
+                          "children": [
+                            {
+                              "key": "caption",
+                              "kind": "text",
+                              "style": {
+                                "color": "#8CDCD4",
+                                "fontWeight": 600
+                              },
+                              "text": "강도 변화"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "value",
+                                  "kind": "text",
+                                  "name": "강도 변화",
+                                  "style": {
+                                    "fontWeight": 700,
+                                    "numeric": true
+                                  },
+                                  "text": {
+                                    "args": {
+                                      "code": {
+                                        "input": "strength-cause",
+                                        "path": [
+                                          "state"
+                                        ]
+                                      }
+                                    },
+                                    "compute": {
+                                      "kind": "operation",
+                                      "value": {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unsupported"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "지원 안 함",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "unavailable"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "사용 불가",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "stopped"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "중지됨",
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "read": "input.code"
+                                                          },
+                                                          "empty"
+                                                        ],
+                                                        "op": "eq"
+                                                      },
+                                                      "없음",
+                                                      {
+                                                        "read": "input.code"
+                                                      }
+                                                    ],
+                                                    "op": "choose"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      },
+                                      "version": 1,
+                                      "views": {}
+                                    }
+                                  }
+                                }
+                              ],
+                              "key": "measure",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "inline",
+                                "gap": 4,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "state",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 3,
+                            "kind": "distribute"
+                          }
+                        },
+                        "test": {
+                          "input": "strength-cause",
+                          "path": [
+                            "ready"
+                          ]
+                        },
+                        "yes": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "key": "caption",
+                                      "kind": "text",
+                                      "style": {
+                                        "color": "#8CDCD4",
+                                        "fontWeight": 600
+                                      },
+                                      "text": "기록 범위"
+                                    },
+                                    {
+                                      "children": [
+                                        {
+                                          "key": "value",
+                                          "kind": "text",
+                                          "name": "기록 범위",
+                                          "style": {
+                                            "fontWeight": 700,
+                                            "numeric": true
+                                          },
+                                          "text": {
+                                            "args": {
+                                              "code": {
+                                                "input": "strength-cause",
+                                                "path": [
+                                                  "value",
+                                                  "coverage"
+                                                ]
+                                              }
+                                            },
+                                            "compute": {
+                                              "kind": "operation",
+                                              "value": {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "initial"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "초기값",
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "read": "input.code"
+                                                          },
+                                                          "recorded"
+                                                        ],
+                                                        "op": "eq"
+                                                      },
+                                                      "기록됨",
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "read": "input.code"
+                                                              },
+                                                              "partial"
+                                                            ],
+                                                            "op": "eq"
+                                                          },
+                                                          "일부 기록",
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "read": "input.code"
+                                                                  },
+                                                                  "summary"
+                                                                ],
+                                                                "op": "eq"
+                                                              },
+                                                              "요약",
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      {
+                                                                        "read": "input.code"
+                                                                      },
+                                                                      "disabled"
+                                                                    ],
+                                                                    "op": "eq"
+                                                                  },
+                                                                  "꺼짐",
+                                                                  {
+                                                                    "read": "input.code"
+                                                                  }
+                                                                ],
+                                                                "op": "choose"
+                                                              }
+                                                            ],
+                                                            "op": "choose"
+                                                          }
+                                                        ],
+                                                        "op": "choose"
+                                                      }
+                                                    ],
+                                                    "op": "choose"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              },
+                                              "version": 1,
+                                              "views": {}
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "key": "measure",
+                                      "kind": "group",
+                                      "layout": {
+                                        "axis": "inline",
+                                        "gap": 4,
+                                        "kind": "distribute"
+                                      }
+                                    }
+                                  ],
+                                  "key": "coverage",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "block",
+                                    "gap": 3,
+                                    "kind": "distribute"
+                                  }
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "caption",
+                                      "kind": "text",
+                                      "style": {
+                                        "color": "#8CDCD4",
+                                        "fontWeight": 600
+                                      },
+                                      "text": "생략"
+                                    },
+                                    {
+                                      "children": [
+                                        {
+                                          "key": "value",
+                                          "kind": "text",
+                                          "name": "생략",
+                                          "style": {
+                                            "fontWeight": 700,
+                                            "numeric": true
+                                          },
+                                          "text": {
+                                            "input": "strength-cause",
+                                            "path": [
+                                              "value",
+                                              "omitted"
+                                            ]
+                                          }
+                                        }
+                                      ],
+                                      "key": "measure",
+                                      "kind": "group",
+                                      "layout": {
+                                        "axis": "inline",
+                                        "gap": 4,
+                                        "kind": "distribute"
+                                      }
+                                    }
+                                  ],
+                                  "key": "omitted",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "block",
+                                    "gap": 3,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "coverage",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 8,
+                                "kind": "distribute"
+                              }
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "강도 변화"
+                                },
+                                {
+                                  "child": {
+                                    "children": [
+                                      {
+                                        "children": [
+                                          {
+                                            "key": "caption",
+                                            "kind": "text",
+                                            "style": {
+                                              "color": "#8CDCD4",
+                                              "fontWeight": 600
+                                            },
+                                            "text": "시각"
+                                          },
+                                          {
+                                            "children": [
+                                              {
+                                                "key": "value",
+                                                "kind": "text",
+                                                "name": "시각",
+                                                "style": {
+                                                  "fontWeight": 700,
+                                                  "numeric": true
+                                                },
+                                                "text": {
+                                                  "item": [
+                                                    "tick"
+                                                  ]
+                                                }
+                                              },
+                                              {
+                                                "key": "unit",
+                                                "kind": "text",
+                                                "text": "µs"
+                                              }
+                                            ],
+                                            "key": "measure",
+                                            "kind": "group",
+                                            "layout": {
+                                              "axis": "inline",
+                                              "gap": 4,
+                                              "kind": "distribute"
+                                            }
+                                          }
+                                        ],
+                                        "key": "time",
+                                        "kind": "group",
+                                        "layout": {
+                                          "axis": "block",
+                                          "gap": 3,
+                                          "kind": "distribute"
+                                        }
+                                      },
+                                      {
+                                        "children": [
+                                          {
+                                            "key": "caption",
+                                            "kind": "text",
+                                            "style": {
+                                              "color": "#8CDCD4",
+                                              "fontWeight": 600
+                                            },
+                                            "text": "이전"
+                                          },
+                                          {
+                                            "children": [
+                                              {
+                                                "key": "value",
+                                                "kind": "text",
+                                                "name": "이전",
+                                                "style": {
+                                                  "fontWeight": 700,
+                                                  "numeric": true
+                                                },
+                                                "text": {
+                                                  "item": [
+                                                    "before"
+                                                  ]
+                                                }
+                                              }
+                                            ],
+                                            "key": "measure",
+                                            "kind": "group",
+                                            "layout": {
+                                              "axis": "inline",
+                                              "gap": 4,
+                                              "kind": "distribute"
+                                            }
+                                          }
+                                        ],
+                                        "key": "before",
+                                        "kind": "group",
+                                        "layout": {
+                                          "axis": "block",
+                                          "gap": 3,
+                                          "kind": "distribute"
+                                        }
+                                      },
+                                      {
+                                        "children": [
+                                          {
+                                            "key": "caption",
+                                            "kind": "text",
+                                            "style": {
+                                              "color": "#8CDCD4",
+                                              "fontWeight": 600
+                                            },
+                                            "text": "이후"
+                                          },
+                                          {
+                                            "children": [
+                                              {
+                                                "key": "value",
+                                                "kind": "text",
+                                                "name": "이후",
+                                                "style": {
+                                                  "fontWeight": 700,
+                                                  "numeric": true
+                                                },
+                                                "text": {
+                                                  "item": [
+                                                    "after"
+                                                  ]
+                                                }
+                                              }
+                                            ],
+                                            "key": "measure",
+                                            "kind": "group",
+                                            "layout": {
+                                              "axis": "inline",
+                                              "gap": 4,
+                                              "kind": "distribute"
+                                            }
+                                          }
+                                        ],
+                                        "key": "after",
+                                        "kind": "group",
+                                        "layout": {
+                                          "axis": "block",
+                                          "gap": 3,
+                                          "kind": "distribute"
+                                        }
+                                      }
+                                    ],
+                                    "key": "change",
+                                    "kind": "group",
+                                    "layout": {
+                                      "axis": "block",
+                                      "gap": 8,
+                                      "kind": "distribute"
+                                    }
+                                  },
+                                  "items": {
+                                    "input": "strength-cause",
+                                    "path": [
+                                      "value",
+                                      "changes"
+                                    ]
+                                  },
+                                  "key": "entries",
+                                  "keyBy": {
+                                    "item": [
+                                      "key"
+                                    ]
+                                  },
+                                  "kind": "repeat",
+                                  "layout": {
+                                    "axis": "block",
+                                    "gap": 10,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "changes",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "history",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        }
+                      }
+                    ],
+                    "key": "strength-history",
+                    "kind": "group",
+                    "layout": {
+                      "axis": "block",
+                      "gap": 8,
+                      "kind": "distribute"
+                    }
+                  },
+                  {
+                    "children": [
+                      {
+                        "key": "opening",
+                        "kind": "when",
+                        "no": {
+                          "children": [
+                            {
+                              "key": "caption",
+                              "kind": "text",
+                              "style": {
+                                "color": "#8CDCD4",
+                                "fontWeight": 600
+                              },
+                              "text": "개방도"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "value",
+                                  "kind": "text",
+                                  "name": "개방도",
+                                  "style": {
+                                    "fontWeight": 700,
+                                    "numeric": true
+                                  },
+                                  "text": {
+                                    "args": {
+                                      "code": {
+                                        "input": "opening",
+                                        "path": [
+                                          "state"
+                                        ]
+                                      }
+                                    },
+                                    "compute": {
+                                      "kind": "operation",
+                                      "value": {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unsupported"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "지원 안 함",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "unavailable"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "사용 불가",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "stopped"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "중지됨",
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "read": "input.code"
+                                                          },
+                                                          "empty"
+                                                        ],
+                                                        "op": "eq"
+                                                      },
+                                                      "없음",
+                                                      {
+                                                        "read": "input.code"
+                                                      }
+                                                    ],
+                                                    "op": "choose"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      },
+                                      "version": 1,
+                                      "views": {}
+                                    }
+                                  }
+                                }
+                              ],
+                              "key": "measure",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "inline",
+                                "gap": 4,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "state",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 3,
+                            "kind": "distribute"
+                          }
+                        },
+                        "test": {
+                          "input": "opening",
+                          "path": [
+                            "ready"
+                          ]
+                        },
+                        "yes": {
+                          "children": [
+                            {
+                              "key": "caption",
+                              "kind": "text",
+                              "style": {
+                                "color": "#8CDCD4",
+                                "fontWeight": 600
+                              },
+                              "text": "개방도"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "value",
+                                  "kind": "text",
+                                  "name": "개방도",
+                                  "style": {
+                                    "fontWeight": 700,
+                                    "numeric": true
+                                  },
+                                  "text": {
+                                    "input": "opening",
+                                    "path": [
+                                      "value"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "key": "measure",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "inline",
+                                "gap": 4,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "reading",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 3,
+                            "kind": "distribute"
+                          }
+                        }
+                      },
+                      {
+                        "key": "opening-cause",
+                        "kind": "when",
+                        "no": {
+                          "children": [
+                            {
+                              "key": "caption",
+                              "kind": "text",
+                              "style": {
+                                "color": "#8CDCD4",
+                                "fontWeight": 600
+                              },
+                              "text": "개방도 변화"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "value",
+                                  "kind": "text",
+                                  "name": "개방도 변화",
+                                  "style": {
+                                    "fontWeight": 700,
+                                    "numeric": true
+                                  },
+                                  "text": {
+                                    "args": {
+                                      "code": {
+                                        "input": "opening-cause",
+                                        "path": [
+                                          "state"
+                                        ]
+                                      }
+                                    },
+                                    "compute": {
+                                      "kind": "operation",
+                                      "value": {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unsupported"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "지원 안 함",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "unavailable"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "사용 불가",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "stopped"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "중지됨",
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "read": "input.code"
+                                                          },
+                                                          "empty"
+                                                        ],
+                                                        "op": "eq"
+                                                      },
+                                                      "없음",
+                                                      {
+                                                        "read": "input.code"
+                                                      }
+                                                    ],
+                                                    "op": "choose"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      },
+                                      "version": 1,
+                                      "views": {}
+                                    }
+                                  }
+                                }
+                              ],
+                              "key": "measure",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "inline",
+                                "gap": 4,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "state",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 3,
+                            "kind": "distribute"
+                          }
+                        },
+                        "test": {
+                          "input": "opening-cause",
+                          "path": [
+                            "ready"
+                          ]
+                        },
+                        "yes": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "key": "caption",
+                                      "kind": "text",
+                                      "style": {
+                                        "color": "#8CDCD4",
+                                        "fontWeight": 600
+                                      },
+                                      "text": "기록 범위"
+                                    },
+                                    {
+                                      "children": [
+                                        {
+                                          "key": "value",
+                                          "kind": "text",
+                                          "name": "기록 범위",
+                                          "style": {
+                                            "fontWeight": 700,
+                                            "numeric": true
+                                          },
+                                          "text": {
+                                            "args": {
+                                              "code": {
+                                                "input": "opening-cause",
+                                                "path": [
+                                                  "value",
+                                                  "coverage"
+                                                ]
+                                              }
+                                            },
+                                            "compute": {
+                                              "kind": "operation",
+                                              "value": {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "initial"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "초기값",
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "read": "input.code"
+                                                          },
+                                                          "recorded"
+                                                        ],
+                                                        "op": "eq"
+                                                      },
+                                                      "기록됨",
+                                                      {
+                                                        "args": [
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "read": "input.code"
+                                                              },
+                                                              "partial"
+                                                            ],
+                                                            "op": "eq"
+                                                          },
+                                                          "일부 기록",
+                                                          {
+                                                            "args": [
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "read": "input.code"
+                                                                  },
+                                                                  "summary"
+                                                                ],
+                                                                "op": "eq"
+                                                              },
+                                                              "요약",
+                                                              {
+                                                                "args": [
+                                                                  {
+                                                                    "args": [
+                                                                      {
+                                                                        "read": "input.code"
+                                                                      },
+                                                                      "disabled"
+                                                                    ],
+                                                                    "op": "eq"
+                                                                  },
+                                                                  "꺼짐",
+                                                                  {
+                                                                    "read": "input.code"
+                                                                  }
+                                                                ],
+                                                                "op": "choose"
+                                                              }
+                                                            ],
+                                                            "op": "choose"
+                                                          }
+                                                        ],
+                                                        "op": "choose"
+                                                      }
+                                                    ],
+                                                    "op": "choose"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              },
+                                              "version": 1,
+                                              "views": {}
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "key": "measure",
+                                      "kind": "group",
+                                      "layout": {
+                                        "axis": "inline",
+                                        "gap": 4,
+                                        "kind": "distribute"
+                                      }
+                                    }
+                                  ],
+                                  "key": "coverage",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "block",
+                                    "gap": 3,
+                                    "kind": "distribute"
+                                  }
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "caption",
+                                      "kind": "text",
+                                      "style": {
+                                        "color": "#8CDCD4",
+                                        "fontWeight": 600
+                                      },
+                                      "text": "생략"
+                                    },
+                                    {
+                                      "children": [
+                                        {
+                                          "key": "value",
+                                          "kind": "text",
+                                          "name": "생략",
+                                          "style": {
+                                            "fontWeight": 700,
+                                            "numeric": true
+                                          },
+                                          "text": {
+                                            "input": "opening-cause",
+                                            "path": [
+                                              "value",
+                                              "omitted"
+                                            ]
+                                          }
+                                        }
+                                      ],
+                                      "key": "measure",
+                                      "kind": "group",
+                                      "layout": {
+                                        "axis": "inline",
+                                        "gap": 4,
+                                        "kind": "distribute"
+                                      }
+                                    }
+                                  ],
+                                  "key": "omitted",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "block",
+                                    "gap": 3,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "coverage",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 8,
+                                "kind": "distribute"
+                              }
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "개방도 변화"
+                                },
+                                {
+                                  "child": {
+                                    "children": [
+                                      {
+                                        "children": [
+                                          {
+                                            "key": "caption",
+                                            "kind": "text",
+                                            "style": {
+                                              "color": "#8CDCD4",
+                                              "fontWeight": 600
+                                            },
+                                            "text": "시각"
+                                          },
+                                          {
+                                            "children": [
+                                              {
+                                                "key": "value",
+                                                "kind": "text",
+                                                "name": "시각",
+                                                "style": {
+                                                  "fontWeight": 700,
+                                                  "numeric": true
+                                                },
+                                                "text": {
+                                                  "item": [
+                                                    "tick"
+                                                  ]
+                                                }
+                                              },
+                                              {
+                                                "key": "unit",
+                                                "kind": "text",
+                                                "text": "µs"
+                                              }
+                                            ],
+                                            "key": "measure",
+                                            "kind": "group",
+                                            "layout": {
+                                              "axis": "inline",
+                                              "gap": 4,
+                                              "kind": "distribute"
+                                            }
+                                          }
+                                        ],
+                                        "key": "time",
+                                        "kind": "group",
+                                        "layout": {
+                                          "axis": "block",
+                                          "gap": 3,
+                                          "kind": "distribute"
+                                        }
+                                      },
+                                      {
+                                        "children": [
+                                          {
+                                            "key": "caption",
+                                            "kind": "text",
+                                            "style": {
+                                              "color": "#8CDCD4",
+                                              "fontWeight": 600
+                                            },
+                                            "text": "이전"
+                                          },
+                                          {
+                                            "children": [
+                                              {
+                                                "key": "value",
+                                                "kind": "text",
+                                                "name": "이전",
+                                                "style": {
+                                                  "fontWeight": 700,
+                                                  "numeric": true
+                                                },
+                                                "text": {
+                                                  "item": [
+                                                    "before"
+                                                  ]
+                                                }
+                                              }
+                                            ],
+                                            "key": "measure",
+                                            "kind": "group",
+                                            "layout": {
+                                              "axis": "inline",
+                                              "gap": 4,
+                                              "kind": "distribute"
+                                            }
+                                          }
+                                        ],
+                                        "key": "before",
+                                        "kind": "group",
+                                        "layout": {
+                                          "axis": "block",
+                                          "gap": 3,
+                                          "kind": "distribute"
+                                        }
+                                      },
+                                      {
+                                        "children": [
+                                          {
+                                            "key": "caption",
+                                            "kind": "text",
+                                            "style": {
+                                              "color": "#8CDCD4",
+                                              "fontWeight": 600
+                                            },
+                                            "text": "이후"
+                                          },
+                                          {
+                                            "children": [
+                                              {
+                                                "key": "value",
+                                                "kind": "text",
+                                                "name": "이후",
+                                                "style": {
+                                                  "fontWeight": 700,
+                                                  "numeric": true
+                                                },
+                                                "text": {
+                                                  "item": [
+                                                    "after"
+                                                  ]
+                                                }
+                                              }
+                                            ],
+                                            "key": "measure",
+                                            "kind": "group",
+                                            "layout": {
+                                              "axis": "inline",
+                                              "gap": 4,
+                                              "kind": "distribute"
+                                            }
+                                          }
+                                        ],
+                                        "key": "after",
+                                        "kind": "group",
+                                        "layout": {
+                                          "axis": "block",
+                                          "gap": 3,
+                                          "kind": "distribute"
+                                        }
+                                      }
+                                    ],
+                                    "key": "change",
+                                    "kind": "group",
+                                    "layout": {
+                                      "axis": "block",
+                                      "gap": 8,
+                                      "kind": "distribute"
+                                    }
+                                  },
+                                  "items": {
+                                    "input": "opening-cause",
+                                    "path": [
+                                      "value",
+                                      "changes"
+                                    ]
+                                  },
+                                  "key": "entries",
+                                  "keyBy": {
+                                    "item": [
+                                      "key"
+                                    ]
+                                  },
+                                  "kind": "repeat",
+                                  "layout": {
+                                    "axis": "block",
+                                    "gap": 10,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "changes",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "history",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        }
+                      }
+                    ],
+                    "key": "opening-history",
+                    "kind": "group",
+                    "layout": {
+                      "axis": "block",
+                      "gap": 8,
+                      "kind": "distribute"
+                    }
+                  },
+                  {
+                    "key": "events",
+                    "kind": "when",
+                    "no": {
+                      "children": [
+                        {
+                          "key": "caption",
+                          "kind": "text",
+                          "style": {
+                            "color": "#8CDCD4",
+                            "fontWeight": 600
+                          },
+                          "text": "입출력"
+                        },
+                        {
+                          "children": [
+                            {
+                              "key": "value",
+                              "kind": "text",
+                              "name": "입출력",
+                              "style": {
+                                "fontWeight": 700,
+                                "numeric": true
+                              },
+                              "text": {
+                                "args": {
+                                  "code": {
+                                    "input": "events",
+                                    "path": [
+                                      "state"
+                                    ]
+                                  }
+                                },
+                                "compute": {
+                                  "kind": "operation",
+                                  "value": {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "unsupported"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "지원 안 함",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unavailable"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "사용 불가",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "stopped"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "중지됨",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "empty"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "없음",
+                                                  {
+                                                    "read": "input.code"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  },
+                                  "version": 1,
+                                  "views": {}
+                                }
+                              }
+                            }
+                          ],
+                          "key": "measure",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 4,
+                            "kind": "distribute"
+                          }
+                        }
+                      ],
+                      "key": "state",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 3,
+                        "kind": "distribute"
+                      }
+                    },
+                    "test": {
+                      "input": "events",
+                      "path": [
+                        "ready"
+                      ]
+                    },
+                    "yes": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "보관"
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "value",
+                                      "kind": "text",
+                                      "name": "보관",
+                                      "style": {
+                                        "fontWeight": 700,
+                                        "numeric": true
+                                      },
+                                      "text": {
+                                        "input": "events",
+                                        "path": [
+                                          "value",
+                                          "retained"
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "key": "measure",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "inline",
+                                    "gap": 4,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "retained",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "일치"
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "value",
+                                      "kind": "text",
+                                      "name": "일치",
+                                      "style": {
+                                        "fontWeight": 700,
+                                        "numeric": true
+                                      },
+                                      "text": {
+                                        "input": "events",
+                                        "path": [
+                                          "value",
+                                          "matching"
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "key": "measure",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "inline",
+                                    "gap": 4,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "matching",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "생략"
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "value",
+                                      "kind": "text",
+                                      "name": "생략",
+                                      "style": {
+                                        "fontWeight": 700,
+                                        "numeric": true
+                                      },
+                                      "text": {
+                                        "input": "events",
+                                        "path": [
+                                          "value",
+                                          "omitted"
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "key": "measure",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "inline",
+                                    "gap": 4,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "omitted",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "counts",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        {
+                          "children": [
+                            {
+                              "key": "caption",
+                              "kind": "text",
+                              "style": {
+                                "color": "#8CDCD4",
+                                "fontWeight": 600
+                              },
+                              "text": "최근 입출력 5건"
+                            },
+                            {
+                              "child": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "children": [
+                                          {
+                                            "key": "caption",
+                                            "kind": "text",
+                                            "style": {
+                                              "color": "#8CDCD4",
+                                              "fontWeight": 600
+                                            },
+                                            "text": "시각"
+                                          },
+                                          {
+                                            "children": [
+                                              {
+                                                "key": "value",
+                                                "kind": "text",
+                                                "name": "시각",
+                                                "style": {
+                                                  "fontWeight": 700,
+                                                  "numeric": true
+                                                },
+                                                "text": {
+                                                  "item": [
+                                                    "tick"
+                                                  ]
+                                                }
+                                              },
+                                              {
+                                                "key": "unit",
+                                                "kind": "text",
+                                                "text": "µs"
+                                              }
+                                            ],
+                                            "key": "measure",
+                                            "kind": "group",
+                                            "layout": {
+                                              "axis": "inline",
+                                              "gap": 4,
+                                              "kind": "distribute"
+                                            }
+                                          }
+                                        ],
+                                        "key": "time",
+                                        "kind": "group",
+                                        "layout": {
+                                          "axis": "block",
+                                          "gap": 3,
+                                          "kind": "distribute"
+                                        }
+                                      },
+                                      {
+                                        "key": "kind",
+                                        "kind": "text",
+                                        "text": {
+                                          "args": {
+                                            "code": {
+                                              "item": [
+                                                "kind"
+                                              ]
+                                            }
+                                          },
+                                          "compute": {
+                                            "kind": "operation",
+                                            "value": {
+                                              "args": [
+                                                {
+                                                  "args": [
+                                                    {
+                                                      "read": "input.code"
+                                                    },
+                                                    "output"
+                                                  ],
+                                                  "op": "eq"
+                                                },
+                                                "출력",
+                                                {
+                                                  "args": [
+                                                    {
+                                                      "args": [
+                                                        {
+                                                          "read": "input.code"
+                                                        },
+                                                        "input"
+                                                      ],
+                                                      "op": "eq"
+                                                    },
+                                                    "입력",
+                                                    {
+                                                      "read": "input.code"
+                                                    }
+                                                  ],
+                                                  "op": "choose"
+                                                }
+                                              ],
+                                              "op": "choose"
+                                            },
+                                            "version": 1,
+                                            "views": {}
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "key": "name",
+                                        "kind": "text",
+                                        "text": {
+                                          "item": [
+                                            "name"
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "key": "header",
+                                    "kind": "group",
+                                    "layout": {
+                                      "axis": "block",
+                                      "gap": 8,
+                                      "kind": "distribute"
+                                    }
+                                  },
+                                  {
+                                    "key": "payload",
+                                    "kind": "text",
+                                    "text": {
+                                      "item": [
+                                        "value"
+                                      ]
+                                    }
+                                  }
+                                ],
+                                "key": "event",
+                                "kind": "group",
+                                "layout": {
+                                  "axis": "block",
+                                  "gap": 8,
+                                  "kind": "distribute"
+                                }
+                              },
+                              "items": {
+                                "input": "events",
+                                "path": [
+                                  "value",
+                                  "rows"
+                                ]
+                              },
+                              "key": "entries",
+                              "keyBy": {
+                                "item": [
+                                  "key"
+                                ]
+                              },
+                              "kind": "repeat",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 10,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "recent",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 3,
+                            "kind": "distribute"
+                          }
+                        }
+                      ],
+                      "key": "window",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 8,
+                        "kind": "distribute"
+                      }
+                    }
+                  },
+                  {
+                    "key": "metrics",
+                    "kind": "when",
+                    "no": {
+                      "children": [
+                        {
+                          "key": "caption",
+                          "kind": "text",
+                          "style": {
+                            "color": "#8CDCD4",
+                            "fontWeight": 600
+                          },
+                          "text": "실행 합계"
+                        },
+                        {
+                          "children": [
+                            {
+                              "key": "value",
+                              "kind": "text",
+                              "name": "실행 합계",
+                              "style": {
+                                "fontWeight": 700,
+                                "numeric": true
+                              },
+                              "text": {
+                                "args": {
+                                  "code": {
+                                    "input": "metrics",
+                                    "path": [
+                                      "state"
+                                    ]
+                                  }
+                                },
+                                "compute": {
+                                  "kind": "operation",
+                                  "value": {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "read": "input.code"
+                                          },
+                                          "unsupported"
+                                        ],
+                                        "op": "eq"
+                                      },
+                                      "지원 안 함",
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [
+                                              {
+                                                "read": "input.code"
+                                              },
+                                              "unavailable"
+                                            ],
+                                            "op": "eq"
+                                          },
+                                          "사용 불가",
+                                          {
+                                            "args": [
+                                              {
+                                                "args": [
+                                                  {
+                                                    "read": "input.code"
+                                                  },
+                                                  "stopped"
+                                                ],
+                                                "op": "eq"
+                                              },
+                                              "중지됨",
+                                              {
+                                                "args": [
+                                                  {
+                                                    "args": [
+                                                      {
+                                                        "read": "input.code"
+                                                      },
+                                                      "empty"
+                                                    ],
+                                                    "op": "eq"
+                                                  },
+                                                  "없음",
+                                                  {
+                                                    "read": "input.code"
+                                                  }
+                                                ],
+                                                "op": "choose"
+                                              }
+                                            ],
+                                            "op": "choose"
+                                          }
+                                        ],
+                                        "op": "choose"
+                                      }
+                                    ],
+                                    "op": "choose"
+                                  },
+                                  "version": 1,
+                                  "views": {}
+                                }
+                              }
+                            }
+                          ],
+                          "key": "measure",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "inline",
+                            "gap": 4,
+                            "kind": "distribute"
+                          }
+                        }
+                      ],
+                      "key": "state",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 3,
+                        "kind": "distribute"
+                      }
+                    },
+                    "test": {
+                      "input": "metrics",
+                      "path": [
+                        "ready"
+                      ]
+                    },
+                    "yes": {
+                      "children": [
+                        {
+                          "key": "title",
+                          "kind": "text",
+                          "text": "실행 합계"
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "단계"
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "value",
+                                      "kind": "text",
+                                      "name": "단계",
+                                      "style": {
+                                        "fontWeight": 700,
+                                        "numeric": true
+                                      },
+                                      "text": {
+                                        "input": "metrics",
+                                        "path": [
+                                          "value",
+                                          "stages"
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "key": "measure",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "inline",
+                                    "gap": 4,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "stages",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "평가"
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "value",
+                                      "kind": "text",
+                                      "name": "평가",
+                                      "style": {
+                                        "fontWeight": 700,
+                                        "numeric": true
+                                      },
+                                      "text": {
+                                        "input": "metrics",
+                                        "path": [
+                                          "value",
+                                          "evaluations"
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "key": "measure",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "inline",
+                                    "gap": 4,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "evaluations",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "변경"
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "value",
+                                      "kind": "text",
+                                      "name": "변경",
+                                      "style": {
+                                        "fontWeight": 700,
+                                        "numeric": true
+                                      },
+                                      "text": {
+                                        "input": "metrics",
+                                        "path": [
+                                          "value",
+                                          "changes"
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "key": "measure",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "inline",
+                                    "gap": 4,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "changes",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "work",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "출력"
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "value",
+                                      "kind": "text",
+                                      "name": "출력",
+                                      "style": {
+                                        "fontWeight": 700,
+                                        "numeric": true
+                                      },
+                                      "text": {
+                                        "input": "metrics",
+                                        "path": [
+                                          "value",
+                                          "outputs"
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "key": "measure",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "inline",
+                                    "gap": 4,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "outputs",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "실패"
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "value",
+                                      "kind": "text",
+                                      "name": "실패",
+                                      "style": {
+                                        "fontWeight": 700,
+                                        "numeric": true
+                                      },
+                                      "text": {
+                                        "input": "metrics",
+                                        "path": [
+                                          "value",
+                                          "failures"
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "key": "measure",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "inline",
+                                    "gap": 4,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "failures",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            },
+                            {
+                              "children": [
+                                {
+                                  "key": "caption",
+                                  "kind": "text",
+                                  "style": {
+                                    "color": "#8CDCD4",
+                                    "fontWeight": 600
+                                  },
+                                  "text": "생략"
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "key": "value",
+                                      "kind": "text",
+                                      "name": "생략",
+                                      "style": {
+                                        "fontWeight": 700,
+                                        "numeric": true
+                                      },
+                                      "text": {
+                                        "input": "metrics",
+                                        "path": [
+                                          "value",
+                                          "omitted"
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "key": "measure",
+                                  "kind": "group",
+                                  "layout": {
+                                    "axis": "inline",
+                                    "gap": 4,
+                                    "kind": "distribute"
+                                  }
+                                }
+                              ],
+                              "key": "omitted",
+                              "kind": "group",
+                              "layout": {
+                                "axis": "block",
+                                "gap": 3,
+                                "kind": "distribute"
+                              }
+                            }
+                          ],
+                          "key": "result",
+                          "kind": "group",
+                          "layout": {
+                            "axis": "block",
+                            "gap": 8,
+                            "kind": "distribute"
+                          }
+                        }
+                      ],
+                      "key": "totals",
+                      "kind": "group",
+                      "layout": {
+                        "axis": "block",
+                        "gap": 8,
+                        "kind": "distribute"
+                      }
+                    }
+                  }
+                ],
+                "key": "trace",
+                "kind": "group",
+                "layout": {
+                  "axis": "block",
+                  "gap": 8,
+                  "kind": "distribute"
+                }
+              },
+              "effects": {},
+              "id": "trace-user",
+              "inputs": {
+                "entity": {
+                  "clock": "selection",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "optional": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "record"
+                },
+                "events": {
+                  "clock": "simulation",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "fields": {
+                        "matching": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        },
+                        "omitted": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        },
+                        "retained": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        },
+                        "rows": {
+                          "item": {
+                            "fields": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "tick": {
+                                "range": [
+                                  0,
+                                  9007199254740991
+                                ],
+                                "type": "integer",
+                                "unit": "us"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "record"
+                          },
+                          "type": "list"
+                        }
+                      },
+                      "optional": true,
+                      "type": "record"
+                    }
+                  },
+                  "type": "record"
+                },
+                "metrics": {
+                  "clock": "simulation",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "fields": {
+                        "changes": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        },
+                        "evaluations": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        },
+                        "failures": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        },
+                        "omitted": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        },
+                        "outputs": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        },
+                        "stages": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        }
+                      },
+                      "optional": true,
+                      "type": "record"
+                    }
+                  },
+                  "type": "record"
+                },
+                "opening": {
+                  "clock": "simulation",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "optional": true,
+                      "type": "number"
+                    }
+                  },
+                  "type": "record"
+                },
+                "opening-cause": {
+                  "clock": "simulation",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "fields": {
+                        "changes": {
+                          "item": {
+                            "fields": {
+                              "after": {
+                                "type": "number"
+                              },
+                              "before": {
+                                "type": "number"
+                              },
+                              "key": {
+                                "type": "string"
+                              },
+                              "tick": {
+                                "range": [
+                                  0,
+                                  9007199254740991
+                                ],
+                                "type": "integer",
+                                "unit": "us"
+                              }
+                            },
+                            "type": "record"
+                          },
+                          "type": "list"
+                        },
+                        "coverage": {
+                          "type": "string"
+                        },
+                        "omitted": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        }
+                      },
+                      "optional": true,
+                      "type": "record"
+                    }
+                  },
+                  "type": "record"
+                },
+                "status": {
+                  "fields": {
+                    "busy": {
+                      "type": "boolean"
+                    },
+                    "canApply": {
+                      "type": "boolean"
+                    },
+                    "canFocus": {
+                      "type": "boolean"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "last": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "record"
+                },
+                "strength": {
+                  "clock": "simulation",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "optional": true,
+                      "type": "number"
+                    }
+                  },
+                  "type": "record"
+                },
+                "strength-cause": {
+                  "clock": "simulation",
+                  "fields": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "fields": {
+                        "changes": {
+                          "item": {
+                            "fields": {
+                              "after": {
+                                "type": "number"
+                              },
+                              "before": {
+                                "type": "number"
+                              },
+                              "key": {
+                                "type": "string"
+                              },
+                              "tick": {
+                                "range": [
+                                  0,
+                                  9007199254740991
+                                ],
+                                "type": "integer",
+                                "unit": "us"
+                              }
+                            },
+                            "type": "record"
+                          },
+                          "type": "list"
+                        },
+                        "coverage": {
+                          "type": "string"
+                        },
+                        "omitted": {
+                          "range": [
+                            0,
+                            9007199254740991
+                          ],
+                          "type": "integer"
+                        }
+                      },
+                      "optional": true,
+                      "type": "record"
+                    }
+                  },
+                  "type": "record"
+                }
+              },
+              "kind": "tool",
+              "outputs": {},
+              "schema": 1,
+              "version": 1
+            }
+          ]
+        },
+        "providers": []
+      }
+    }
+  ]
+}
