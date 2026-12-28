@@ -11,6 +11,7 @@ import {
   layoutOf,
   rangesOf,
   updateRelief,
+  type Layout,
   type Patch,
   type Protection,
   type Ranges,
@@ -51,6 +52,27 @@ const settingsOf = (context: HostContext) => {
     fail('missingTerrain', ['features'], 'terrainHost needs the feature terrain', {}, 'validation')
   return found
 }
+
+// A probe has isolated module states. Share only the measured, immutable bed,
+// never protection, caster changes, or a view's progress. Keep one result per
+// lineage; planReuse checks the actual ancestry, including forks and undo.
+const measured = new WeakMap<object, { raster: Raster; settings: string; relief: Relief }>()
+function measureBed(raster: Raster, settings: string, layout: Layout): Relief {
+  const last = measured.get(raster.lineage)
+  const prior = last?.settings === settings && sameShape(last.raster, raster) ? last : undefined
+  if (prior?.raster === raster) return prior.relief
+  const { missing, fresh } = planReuse(raster, prior?.raster ?? null)
+  const relief = createRelief(layout)
+  if (prior && fresh.length) {
+    // Other worlds or a rejected update may still reference the old levels.
+    for (const key of ['low', 'high', 'error'] as const)
+      relief[key].forEach((values, level) => values.set(prior.relief[key][level]))
+  }
+  for (const region of missing) updateRelief(relief, raster, region)
+  measured.set(raster.lineage, { raster, settings, relief })
+  return relief
+}
+
 function groundOf(context: HostContext): Ground & { raster: Raster; relief: Relief } {
   const ground = context.state('world', (): Ground => ({
     raster: null,
@@ -105,17 +127,16 @@ function groundOf(context: HostContext): Ground & { raster: Raster; relief: Reli
       'validation',
     )
   const known = ground.relief && ground.settings === settings && sameShape(ground.raster!, raster)
-  const relief = known ? ground.relief! : createRelief(layout)
+  const relief =
+    known && ground.raster === raster ? ground.relief! : measureBed(raster, settings, layout)
   const { missing } = planReuse(raster, known ? ground.raster : null)
   const change: number[] = []
   for (const region of missing) {
-    // Include the previous heights before mutating the shared relief. A translated bed
-    // invalidates the old terrain at its former position as well as the new one.
+    // Invalidate both the old and new footprints, even on a measurement cache hit.
     if (ground.raster && ground.relief)
       change.push(
         ...casterChange(ground.raster, ground.relief, known ? region : whole(ground.raster), ground.pad),
       )
-    updateRelief(relief, raster, region)
     change.push(...casterChange(raster, relief, region, pad))
   }
   if (known && detail !== ground.detail) {
