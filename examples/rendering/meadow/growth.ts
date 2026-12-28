@@ -73,10 +73,11 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   let p=(grid+rand)*${b.step};
   let xz=p-u.eye.xz;
   let d2=dot(xz,xz);
-  if(d2>${b.to * b.to} || d2<${b.from * b.from}){return absent();}
+  if(d2>${b.to * b.to}){return absent();}
   let data=field(p);
   let root=vec3f(xz.x,data.x-u.eye.y,xz.y);
   let dist=length(root);
+  if(dist<${b.from}.){return absent();}
   let base=clip(root+vec3f(0,.33,0));
   if(base.w< -1.25||abs(base.x)>base.w+2.8||abs(base.y)>base.w+3.5){return absent();}
   let far=1.-smoothstep(${b.to * 0.73},f32(${b.to}),dist);
@@ -88,7 +89,8 @@ fn vertex(@builtin(vertex_index) index:u32,@builtin(instance_index) inst:u32)->C
   let gust=breeze(p);
   let lit=clamp(.48+.66*noise(p*vec2f(.355,.75)+13.7)+.15*gust,.34,1.2);
   let ambient=mix(vec3f(.39,.45,.53),vec3f(1.03,.98,.92),data.y);
-  let scale=(.76+.48*rand.x)*(.79+vigor*.42)*near*far*smoothstep(.025,.42,dist);
+  let reach=smoothstep(.12,.55,length(xz))+(1.-smoothstep(.12,.55,length(xz)))*smoothstep(.83,1.52,abs(root.y));
+  let scale=(.76+.48*rand.x)*(.79+vigor*.42)*near*far*reach;
   let e=f32(index%2u);
   let f=f32(index/2u)/${b.vertices / 2 - 1}.;
   let sway=vec2f(.16*gust+.035*sin(p.x*13.+u.eye.w*3.1)*u.facing.z,.063*gust);
@@ -125,10 +127,11 @@ export function grass(b: Band) {
 @fragment
 fn fragment(in:Cutting)->Out {
   let x=in.uv.x-.5;
-  let awns=sin((in.uv.y*10.-abs(x)*1.7+x*.5)*6.28);
+  let awns=sin((in.uv.y*13.-abs(x)*1.47+x*.65+.31*sin(in.uv.y*17.))*6.28);
+  let hairs=hash2(floor(in.uv*vec2f(25.,156.)));
   let grain=smoothstep(.0,.12,in.uv.y);
   if(abs(x)>.413+awns*.084+(1.-grain)*.21){discard;}
-  let furrow=1.+(.31*awns-.22*abs(x))*grain;
+  let furrow=1.+(.21*awns-.35*abs(x)+.24*(hairs-.5))*grain;
   return Out(vec4f(in.coloring.xyz*transmitted(in.rel)*furrow,1.));
 }
 `
@@ -179,14 +182,15 @@ fn fragment(in:Cutting)->Out {
   let h=${b.height}*scale*smoothstep(.22,.75,dist)*select(1.,1.95,shrub);
   let w=${b.width}*(.83+rand.y*.38)*select(1.,1.20,shrub);
   let turn=(rand.y-.5)*2.19;
-  let side=u.facing.xy;
   let axis=vec2f(cos(turn*2.86),sin(turn*2.86));
-  let delta=axis*w*(e-.5)+h*(sway*f*f+vec2f(.27*(variation-.5)*f,.14*f*(rand.y-.5)));
+  let overhead=smoothstep(.18,.86,-root.y/dist);
+  let delta=axis*w*(e-.5)+vec2f(-axis.y,axis.x)*w*(f-.44)*overhead+h*(sway*f*f+vec2f(.27*(variation-.5)*f,.14*f*(rand.y-.5)));
   let rel=root+vec3f(delta.x,f*h-.036,delta.y);
   let uv=cell(kind,vec2f(select(e,1.-e,rand.x<.5),1.-f));
   let warm=mix(vec3f(.77,.84,.79),vec3f(1.09,1.01,.93),dry);
-  let exposure=warm*ambient*lit*(.74+.55*fract(variation*11.))*(.76+.44*f);
-  return Cutting(project(rel),uv,vec4f(exposure,.365-.13*smoothstep(5.,28.,dist)),rel);
+  let baseTint=warm*ambient*lit*(.74+.55*fract(variation*11.))*(.76+.44*f);
+  let exposure=mix(baseTint,mix(vec3f(.92,.99,.93),vec3f(1.09,1.05,1.),data.z)*(.69+.43*data.y),smoothstep(38.,213.,dist));
+  return Cutting(project(rel),uv,vec4f(exposure,.365-.153*smoothstep(5.,28.,dist)+.12*smoothstep(68.,270.,dist)),rel);
 }
 ` +
     cutout.replace('aerial(color,', 'aerial(color*transmitted(in.rel),')

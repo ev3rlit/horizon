@@ -31,9 +31,11 @@ export function visible(b: Band, pose: Pose, land: Land) {
       const dx = x - pose.x,
         dz = z - pose.z
       const d2 = dx * dx + dz * dz
-      if (d2 > (b.to + radius) ** 2 || d2 < Math.max(0, b.from - radius) ** 2) continue
+      if (d2 > (b.to + radius) ** 2) continue
       const dy = land.height(x, z) - y
-      if (d2 + dy * dy > (b.to + radius + 1) ** 2) continue
+      const distance2 = d2 + dy * dy
+      if (distance2 > (b.to + radius + 1) ** 2 || distance2 < Math.max(0, b.from - radius - 1) ** 2)
+        continue
       const along = sa * dx + ca * dz
       const ahead = along * cp + (dy + b.height * 0.63) * sp
       if (Math.abs(ca * dx - sa * dz) > (ahead * tan * 16) / 9 + radius * 1.56) continue

@@ -122,18 +122,41 @@ fn fragment(in:LandOut)->Out {
 }
 `
 
+// History is stored at the delivered size. Logarithmic depth in the spare
+// channel detects disocclusion, while neighbourhood bounds reject moving tips.
 export const develop = wgsl`
+fn encodedDistance(z:f32)->f32 {return saturate(.22+log2(max(.03,z))*.059);}
 fn kernel(id:vec3u)->Out {
-  let uv=(vec2f(id.xy)+.5)/view.outputSize;
-  let center=textureSampleLevel(exposure,glass,uv,0.).rgb;
-  let d=.52/view.outputSize;
-  let edges=textureSampleLevel(exposure,glass,uv+d,0.).rgb+
-    textureSampleLevel(exposure,glass,uv-d,0.).rgb+
-    textureSampleLevel(exposure,glass,uv+d*vec2f(1,-1),0.).rgb+
-    textureSampleLevel(exposure,glass,uv+d*vec2f(-1,1),0.).rgb;
-  let rgb=mix(center,edges*.25,.62);
-  let grain=(hash2(vec2f(id.xy))-.5)*.016;
-  let lens=1.-.31*dot(uv-.5,uv-.5);
-  return Out(vec4f(rgb*lens+grain,1.));
+  let size=view.outputSize;
+  let uv=(vec2f(id.xy)+.5)/size;
+  let center=textureLoad(exposure,vec2i(id.xy),0).rgb;
+  let depth=textureLoad(zBuffer,vec2i(id.xy),0);
+  let d=.67/size;
+  let a=textureSampleLevel(exposure,glass,uv+d,0.).rgb;
+  let b=textureSampleLevel(exposure,glass,uv-d,0.).rgb;
+  let c=textureSampleLevel(exposure,glass,uv+d*vec2f(1,-1),0.).rgb;
+  let e=textureSampleLevel(exposure,glass,uv+d*vec2f(-1,1),0.).rgb;
+  let lens=1.-.246*dot(uv-.5,uv-.5);
+  let low=min(center,min(min(a,b),min(c,e)))*lens;
+  let high=max(center,max(max(a,b),max(c,e)))*lens;
+  let grain=(hash2(vec2f(id.xy))-.5)*.009;
+  let fresh=mix(center,(a+b+c+e)*.25,.28)*lens+grain;
+  let z=view.near/max(.000001,depth);
+  let stored=encodedDistance(z);
+  var rgb=fresh;
+  if(valid_history&&view.historyValid!=0u) {
+    let here=view.inverseViewProjection*vec4f((uv+view.jitter)*vec2f(2,-2)+vec2f(-1,1),max(depth,.000001),1.);
+    let then=view.previousViewProjection*vec4f(here.xyz/max(here.w,.000001),1.);
+    let before=(then.xy/max(.00001,then.w))*vec2f(.5,-.5)+.5;
+    if(then.w>.0&&all(before>=vec2f(0.))&&all(before<=vec2f(1.))){
+      let last=textureSampleLevel(history,glass,before,0.);
+      let gap=abs(last.a-encodedDistance(then.w));
+      let prior=clamp(last.rgb,low-.012,high+.012);
+      let motion=length((uv-before)*size);
+      let blend=(.72-.48*smoothstep(1.,18.,motion))*(1.-smoothstep(.004,.025,gap));
+      rgb=mix(fresh,prior,blend*(1.-.72*smoothstep(.06,.35,length(last.rgb-prior))));
+    }
+  }
+  return Out(vec4f(rgb,stored));
 }
 `

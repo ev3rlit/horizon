@@ -61,6 +61,7 @@ async function start() {
     camera: lens(ui.pose, land),
     size: [canvas.width, canvas.height],
   })
+  let previousView = 0
   let frame = 0,
     previous = 0,
     begin = 0,
@@ -83,7 +84,8 @@ async function start() {
     state.facing = [Math.cos(ui.pose.yaw), -Math.sin(ui.pose.yaw), ui.wind ? meadow.wind : 0, 0]
     await view.update({ camera })
     if (stopped) return
-    view.render({ time: ui.time, delta })
+    view.render({ time: ui.time, delta, cut: ui.number !== previousView || delta > 0.09 })
+    previousView = ui.number
     if (!frame) {
       el('busy').hidden = true
       status.demo = 'D21'

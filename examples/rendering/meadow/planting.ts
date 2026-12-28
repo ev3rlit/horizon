@@ -14,6 +14,7 @@ export const bands = [
   { id: 'tufts', step: 0.205, from: 0, to: 15.8, width: 0.63, height: 0.55, vertices: 6 },
   { id: 'bank', step: 0.46, from: 10, to: 42, width: 1.32, height: 0.65, vertices: 4 },
   { id: 'sward', step: 1.18, from: 30, to: 112, width: 3.2, height: 0.76, vertices: 4 },
+  { id: 'prairie', step: 2.03, from: 66, to: 416, width: 4.58, height: 0.92, vertices: 4 },
 ] as const
 export type Band = (typeof bands)[number]
 export const meadow = { seed: 15807, wind: 1, eye: 1.63, pitch: 0.057, fov: 0.89 }

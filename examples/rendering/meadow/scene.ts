@@ -72,7 +72,18 @@ export function habitat(assets: Assets, state: Weather): HostModule {
 }
 export function grassland(count: number) {
   const once = lifetime.external()
-  const geometry = ['relief', 'trunks', 'leafage', 'wood', 'blades', 'ears', 'tufts', 'bank', 'sward']
+  const geometry = [
+    'relief',
+    'trunks',
+    'leafage',
+    'wood',
+    'blades',
+    'ears',
+    'tufts',
+    'bank',
+    'sward',
+    'prairie',
+  ]
   const stages = ['floor', 'trunks', 'leafage', 'blades', 'ears', 'tufts']
   const drawing = (stage: string, atlas?: string, shadow = false) => ({
     uniforms: { eye: vec4f(input('meadow.eye')), facing: vec4f(input('meadow.facing')) },
@@ -268,9 +279,13 @@ export function grassland(count: number) {
     feature(
       'lens',
       { category: 'post', description: 'Native pixel integration and present.' },
-      texture('film', { format: 'rgba8unorm', size: extent.output() }),
+      texture('film', { format: 'rgba8unorm', size: extent.output(), lifetime: lifetime.history(1) }),
       pass.image('develop', {
-        reads: [read('exposure')],
+        reads: [
+          read('exposure'),
+          read('depth', { as: 'zBuffer' }),
+          read('film', { as: 'history', previous: 1 }),
+        ],
         writes: [write('film')],
         samplers: { glass: sampler({ filter: 'linear' }) },
         program: common + develop,
