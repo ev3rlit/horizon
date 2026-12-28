@@ -191,9 +191,25 @@ async function canvas() {
     assert.doesNotMatch(JSON.stringify(saved), /analysis-manager|analysis-run|attempt-1/)
     assert(reopened.openLayout(saved).ok)
     assert.deepEqual(clone(reopened.exportLayout()), saved)
+    const original = new Set(ids.flatMap((members) => [...members.values()]))
+    assert.equal(original.size, 20)
+    const source = reopened.activeTab.id
+    assert(reopened.tab({ kind: 'new', at: source, copy: true }).ok)
+    assert.notEqual(reopened.activeTab.id, source)
+    const copied = reopened.notes.bindings.filter((wire) => !original.has(wire.from.tool))
+    assert.equal(reopened.notes.bindings.length, 40)
+    assert.equal(copied.length, 20)
+    assert(copied.every((wire) => !original.has(wire.to.tool)))
+    const endpoints = new Set(copied.flatMap((wire) => [wire.from.tool, wire.to.tool]))
+    assert.equal(endpoints.size, 20)
+    const both = clone(reopened.exportLayout())
+    assert.doesNotMatch(JSON.stringify(both), /analysis-manager|analysis-run|attempt-1/)
+    assert(reopened.openLayout(both).ok)
+    assert.deepEqual(clone(reopened.exportLayout()), both)
     console.log('canvas', {
       members: ids.map((m) => m.size),
       wires: editor.notes.bindings.length,
+      copied: { tools: endpoints.size, wires: copied.length },
       incoming: lookup('viewport').inputs,
       slotBeforeStep: show('environment').slot,
       replies,
