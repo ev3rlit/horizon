@@ -410,7 +410,7 @@ export function setProjectValues(
       limit(limits, 'sourceBytes', bytes, entry)
       const origins = new Map(state.origins)
       const root = parse(next, modelProjectSchema, limits, origins)
-      return source(
+      const edited = source(
         entry,
         files.map((f) => (f === old ? next : f)),
         root,
@@ -419,6 +419,40 @@ export function setProjectValues(
         limits,
         { ...state, origins, bytes },
       )
+      checked(packModelProject(edited))
+      return edited
+    },
+    'validation',
+    'declaration.invalid',
+  )
+}
+
+/** Only the reader can associate an immutable source with verified text, hashes and locations. */
+export function isProjectSource(value: unknown): value is ProjectSource {
+  return typeof value === 'object' && value !== null && checkedSources.has(value as ProjectSource)
+}
+/** A compile-time policy can tighten a host's existing limits, never replace or raise them. */
+export function limitProjectSource(
+  value: ProjectSource,
+  limits: Partial<ProjectLimits> = {},
+): Result<ProjectSource> {
+  return attempt(
+    () => {
+      if (!isProjectSource(value)) return fail('model.project.lock', '', [], { reason: 'unverified' })
+      checkTree(limits)
+      const { entry, files } = value
+      const options = policy({ ...value.limits, ...limits })
+      let changed = false
+      for (const key of Object.keys(options) as (keyof ProjectLimits)[]) {
+        if (options[key] > value.limits[key])
+          fail('model.project.limit', entry, [], {
+            budget: key,
+            count: options[key],
+            limit: value.limits[key],
+          })
+        if (options[key] !== value.limits[key]) changed = true
+      }
+      return changed ? read({ entry, files }, options) : value
     },
     'validation',
     'declaration.invalid',

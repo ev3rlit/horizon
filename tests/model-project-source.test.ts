@@ -129,3 +129,20 @@ test('language services resolve local authoring names and share the length catal
   assert.equal(conversion('mm', 'm', []).apply(2130), 2.13)
   assert.equal(conversion('in', 'mm', []).apply(19), 482.59999999999997)
 })
+
+test('a plan can tighten the host policy only on verified immutable snapshots', async () => {
+  const { isProjectSource, limitProjectSource } =
+    await import('../packages/engine/src/modeling/project-source.js')
+  const src = value(readModelProjectSync({ packageText }, { rows: 10 }))
+  assert.ok(isProjectSource(src))
+  assert.equal(isProjectSource({ ...src }), false)
+  assert.equal(problem(limitProjectSource({ ...src }, {})).code, 'model.project.lock')
+  assert.equal(problem(limitProjectSource(src, { rows: 11 })).code, 'model.project.limit')
+  assert.equal(problem(limitProjectSource(src, { files: 1 })).code, 'model.project.limit')
+  const next = value(limitProjectSource(src, { rows: 9 }))
+  assert.equal(next.limits.rows, 9)
+  assert.equal(next.digest, src.digest)
+  assert.equal(value(limitProjectSource(next, {})), next)
+  const bounded = value(limitProjectSource(src, { packageBytes: Buffer.byteLength(packageText) }))
+  assert.equal(problem(setProjectValues(bounded, { bedLength: 10000 })).code, 'schema.invalid')
+})
