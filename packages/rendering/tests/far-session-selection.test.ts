@@ -4,7 +4,8 @@ import test from 'node:test'
 import { createRecordingDevice } from '../src/backend'
 import { createRenderer, bindFarScene, withFarScene, boxMesh, type FarSceneInputs } from '../src/host'
 import { far } from '../src/features'
-import { readFrontier } from '../src/far/session/selection'
+import { choose, type SpaceNode, type SpaceOptions } from '../src/far/space/hierarchy'
+import { frontier, readFrontier } from '../src/far/session/selection'
 import lit from './gpu/geometry-lit.scene'
 import { camera } from './host-kit'
 const group = {
@@ -177,4 +178,67 @@ test('incomplete GPU siblings retain their proxy, a confirmed page swaps the who
     renderer.dispose()
     device.dispose()
   }
+})
+
+test('deep GPU cuts follow accepted history and respect each eligible leaf form', () => {
+  const leaf = (id: string, form: 'trianglePage' | 'original'): SpaceNode => ({
+    id,
+    ...bounds,
+    candidates: [
+      { ...item, form },
+      { ...item, form: 'voxel' },
+      { ...item, form: 'impostor' },
+    ],
+  })
+  const hidden: SpaceNode = {
+    ...bounds,
+    id: 'hidden',
+    candidates: [],
+    get children(): SpaceNode[] {
+      throw new Error('occluded descendants must stay untouched')
+    },
+  }
+  const proxy = { ...item, form: 'proxy' as const, errorM: 1 }
+  let top: SpaceNode = {
+    ...bounds,
+    id: 'stand',
+    count: 3,
+    children: [leaf('a', 'original'), hidden, leaf('b', 'trianglePage')],
+    candidates: [proxy],
+  }
+  for (let i = 0; i < 12; i++)
+    top = { ...bounds, id: 'region.' + i, count: 3, children: [top], candidates: i % 2 ? [proxy] : [] }
+  const directory = { ...inputs.directories[0], roots: [top] }
+  const eye = {
+    camera,
+    size: [3840, 2160],
+    id: 'east',
+    kind: 'main',
+    cut: true,
+    previous: null,
+  } as const
+  const run = (allowed?: SpaceOptions['allowed']) => {
+    const options: SpaceOptions = {
+      allowed,
+      occluded: (node) => node.id === 'hidden',
+      resident: () => true,
+    }
+    const cut = choose(directory.roots, eye, directory.policy, options)
+    return frontier(directory, eye, options, cut, () => assert.fail('no pages'), 0)
+  }
+  const result = run((_, c) => c.form !== 'voxel' && c.form !== 'impostor')
+  assert.equal(result.length, 1)
+  assert.equal(result[0].parent.node, 'stand')
+  assert.deepEqual(
+    result[0].children.map((d) => [d.node, d.form]),
+    [
+      ['a', 'original'],
+      ['b', 'trianglePage'],
+    ],
+  )
+  assert.deepEqual(run(), [])
+  assert.deepEqual(
+    run((_, c) => c.form === 'proxy' || c.form === 'voxel'),
+    [],
+  )
 })

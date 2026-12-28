@@ -1,7 +1,7 @@
 import { buffer, input, module, pass, read, slot, u32, wgsl, write } from '../../ir/build'
 import { feature, implementation } from '../../ir/compose'
 import { fail } from '../../ir/fault'
-import { choose, type SpaceOptions, type SpaceDraw } from '../space/hierarchy'
+import { choose, spaceProjection, type SpaceOptions, type SpaceDraw } from '../space/hierarchy'
 import type { Vec3 } from '../../scene/types'
 import type { FarDirectory } from './hierarchy'
 import type { Choice, Eye, Page, Draw } from './types'
@@ -17,8 +17,8 @@ export type Frontier = Readonly<{
   missing: readonly Page[]
 }>
 
-/** Preflight only immediate resident siblings. This bounds extra upload independently of
- * the full tree. A deeper cut and every unsupported configuration stay on the CPU path. */
+/** Follow committed CPU branches to any depth. Each GPU decision owns one disjoint
+ * parent and its visible leaf siblings, never a speculative or culled subtree. */
 export function frontier(
   d: FarDirectory,
   eye: Eye,
@@ -48,16 +48,27 @@ export function frontier(
       ref: { batch: Math.floor(id / 65535), slot: id % 65535, generation: d.source.revision },
     }
   }
-  for (const root of d.roots) {
-    const children = root.children
-    if (
-      !children?.length ||
-      !cut.history.has(root.id) ||
-      options.refine?.(root) === false ||
-      children.some((c) => c.children?.length || !c.candidates.length) ||
-      root.candidates.length !== 1
+  const pending = [...d.roots].reverse()
+  const project = spaceProjection(eye)
+  while (pending.length) {
+    const root = pending.pop()!
+    const history = cut.history.get(root.id)
+    if (!history || !root.children?.length) continue
+    const expanded = history.form === 'children'
+    if (!expanded && options.refine?.(root) === false) continue
+    // A retained parent can still need leaf feedback after an incomplete CPU cut.
+    // Check only its immediate bounds. Never probe a hidden child's descendants.
+    const children = root.children.filter((c) =>
+      expanded ? cut.history.has(c.id) : project(c).visible && !options.occluded?.(c),
     )
+    if (!children.length) continue
+    if (children.some((c) => c.children?.length)) {
+      if (expanded)
+        for (let i = children.length - 1; i >= 0; i--)
+          if (children[i].children?.length) pending.push(children[i])
       continue
+    }
+    if (root.candidates.length !== 1 || (expanded && options.refine?.(root) === false)) continue
     if (!selected.has(root.id) && !children.some((c) => selected.has(c.id))) continue
     const parent = root.candidates[0]
     if (
@@ -71,17 +82,19 @@ export function frontier(
     )
       continue
     if (parent.minDepth !== undefined || parent.maxDepth !== undefined) continue
-    // For GPU cuts, the finer side must be complete original or triangle pages.
+    // Reject ambiguous alternatives, even if one of them is a triangle page.
     if (
-      children.some(
-        (c) =>
-          c.candidates.length !== 1 ||
-          !['original', 'trianglePage'].includes(c.candidates[0].form) ||
-          c.candidates[0].ordered === false ||
-          c.candidates[0].minDepth !== undefined ||
-          c.candidates[0].maxDepth !== undefined ||
-          options.allowed?.(c, c.candidates[0]) === false,
-      )
+      children.some((c) => {
+        const allowed = c.candidates.filter((candidate) => options.allowed?.(c, candidate) !== false)
+        if (allowed.length !== 1) return true
+        const [candidate] = allowed
+        return (
+          !['original', 'trianglePage'].includes(candidate.form) ||
+          candidate.ordered === false ||
+          candidate.minDepth !== undefined ||
+          candidate.maxDepth !== undefined
+        )
+      })
     )
       continue
     const a = choose([{ ...root, children: [] }], eye, d.policy, options).draws[0]
@@ -92,7 +105,7 @@ export function frontier(
       ...new Set(fine.flatMap((c) => c.candidate.pages).filter((id) => !options.resident!(id))),
     ]
     if (missing.length && !selected.has(root.id)) continue
-    const hold = cut.history.get(root.id)?.form === 'children' && a.status !== 'overLimit'
+    const hold = expanded && a.status !== 'overLimit'
     rows.push({
       center: root.center,
       radius: root.radius,
