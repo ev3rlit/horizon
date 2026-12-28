@@ -45,7 +45,27 @@ for (const radius of [0.4, 0.5]) {
 
 두 실행 모두 메시 하나와 인스턴스 네 개를 만든다. `plan.value.document`를 JSON으로 저장해 두고 같은 입력 스키마로 다시 컴파일할 수 있다. `geometry.materialize`는 실행 결과를 렌더러의 `ModelArtifact`로 변환하는 함수다. 장면에 넘길 때는 `modelWorld`를 쓴다. 원형의 동일성으로 버퍼를 공유하므로 인스턴스 목록을 JSON으로 복제하기 전에 변환한다.
 
-실제 픽업트럭의 [타이어 선언](../../../examples/procedural-modeling/pickup/tyre-operation.ts)은 밀리미터 단위로 **단면 14점, 리브 4개, 트레드 블록 392개, 측면 표시 60개**를 계산한다. 기존 `Press`의 `spin`과 `pad`가 이를 메시로 만든다. [비교 시험](../../../examples/procedural-modeling/pickup/tyre-operation.test.ts)은 프리셋 3개, 입력 3개의 양쪽 경계, 원복을 미리보기와 상세에서 각각 실행한다. 고무와 트레드의 배치, 정점, 법선, 인덱스, UV 등 버퍼를 비교한다. 앱과 에디터의 기본 바퀴 조립은 기존 `running-gear.ts`를 유지한다.
+## 픽업트럭의 실제 타이어
+
+[앱과 에디터의 바퀴 조립](../../../examples/procedural-modeling/pickup/running-gear.ts)은 [타이어 선언](../../../examples/procedural-modeling/pickup/tyre-operation.ts)의 `formTyre`와 기존 금속 휠 조립 `cast`를 차례로 호출한다. 타이어 직경, 폭, 림 직경이 달라지면 `tyrePlan`을 새 치수로 실행한다. 적재함 길이만 바꾸면 [조립 세션](../../../examples/procedural-modeling/pickup/assembly.ts)이 기존 메시를 재사용하고 뒤 차축 위치만 바꾼다.
+
+1. 입력은 밀리미터 단위의 반지름, 전체 폭, 림 반지름이다. 타이어와 림의 반지름 차이가 110 mm 미만이면 조립을 시작하기 전에 거부한다.
+2. `geometry.box`로 바깥쪽 트레드 블록을 만들고 기울인 뒤 `geometry.bounds`로 Y 방향 돌출량을 구한다. `rows.letIn`으로 이 값을 반지름에서 뺀 결과를 한 번만 계산해 양쪽에 쓴다.
+3. `collection.flatMap`은 56개 회전 위치마다 블록 7개를 배치한다. `collection.map`은 측면 표시 60개를 만든다. [Press.pads](../../../examples/procedural-modeling/pickup/forming.ts)는 한 번의 조립에서 같은 치수의 직육면체를 재사용한다. 트레드 5종과 표시 1종을 원래 면 순서대로 넣는다.
+4. 몸체 단면 14점과 리브 4개는 `Press.spin`에서 미터로 변환하고 회전시킨다. 이 경로와 `geometry.revolve`는 같은 CPU 메시 생성기를 사용한다. 기존 정점 순서와 UV를 보존하기 위해 편집 도중에는 원래 표시용 버퍼를 그대로 조립한다. 완성된 고무와 트레드 메시 2개를 네 바퀴에 공유한다.
+
+### 재현과 측정
+
+[회귀 시험](../../../examples/procedural-modeling/pickup/tyre-operation.test.ts)은 교체 전 커밋 `4e65668e`의 휠을 기준으로 삼는다. 프리셋 3개, 치수 3개의 양쪽 경계, 원복을 미리보기와 상세에서 각각 비교한다. 20개 조건에서 휠 메시 8개와 배치 32개의 버퍼, 재질, 위치, 정점·면 식별자가 일치했다. 직경 15단계와 폭 17단계의 255개 조합에서 양쪽 어깨가 명목 반지름에 닿았다. 세 프리셋의 몸체와 리브는 `geometry.revolve`와 `geometry.validate`로 각각 검사했다. 15개 회전체 모두 닫혀 있고 자기 교차가 없었다. 이 검사는 슬라이더를 움직일 때 실행하지 않는다.
+
+Node.js 24.18.0에서 `4e65668e`와 `e293a41e`를 같은 방법으로 비교했다. 각 상세 수준에서 기본값의 폭을 235~315 mm로 5 mm씩 바꾸며 한 바퀴 예열 후 네 바퀴 측정했다. `layout` 계산은 측정 전에 마치고, 새 `Press` 생성부터 `wheels.build`, 직전 결과를 넘긴 `bake('wheel', previous)`까지 68회 측정한 값 중 오름차순 65번째를 p95로 사용했다.
+
+| 휠 조립 CPU 시간 | 이전 p95 | 변경 후 p95 |
+| --- | ---: | ---: |
+| 미리보기 | 22.8 ms | 18.6 ms |
+| 상세 | 42.6 ms | 29.5 ms |
+
+이 수치는 로컬 단일 실행에서 얻었다. 차량 전체의 입력부터 화면 표시까지 걸리는 시간과 GPU 성능은 측정하지 않았다.
 
 ## 구현 범위
 
