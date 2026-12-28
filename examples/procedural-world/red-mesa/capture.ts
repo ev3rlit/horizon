@@ -14,7 +14,7 @@ import { views, type Shot } from './camera'
 const [host, api, folder, run = 'check', transfer] = process.argv.slice(2)
 assert.ok(host === 'example' || host === 'editor')
 assert.ok(api === 'webgl2' || api === 'webgpu')
-assert.ok(folder && ['check', 'scout', 'drive', 'uhd'].includes(run))
+assert.ok(folder && ['check', 'scout', 'drive', 'uhd', 'variants', 'route'].includes(run))
 const root = resolve(host === 'example' ? 'artifacts/red-mesa/example' : 'packages/editor/dist')
 const digest = (f: string) =>
   createHash('sha256')
@@ -138,6 +138,87 @@ try {
         const old = await match()
         await page.locator('input[type=file]').setInputFiles(transfer)
         record('reopened', await match({}, old.frame, 55000))
+      }
+      if (run === 'variants' || run === 'route') {
+        const file = page.locator('input[type=file]')
+        const original = readFileSync(new URL('./red-mesa.world.json', import.meta.url), 'utf8')
+        // Open the unbundled source through the same file input as an author.
+        for (const variant of run === 'route' ? ['A'] : ['B', 'C', 'D']) {
+          if (run === 'variants') {
+            const recipe = JSON.parse(original)
+            if (variant !== 'C') recipe.seed = 941
+            if (variant !== 'B') {
+              const road = recipe.nodes.find((n: { id: string }) => n.id === 'main')
+              const shelf = road.args.anchors.find((a: { id: string }) => a.id === 'shelf')
+              assert.equal(shelf.xyz[0], -52)
+              shelf.xyz[0] = -60
+            }
+            const buffer = Buffer.from(JSON.stringify(recipe))
+            const prev = await match()
+            await file.setInputFiles({
+              name: variant + '.world.json',
+              mimeType: 'application/json',
+              buffer,
+            })
+            const loaded = await match({ seed: String(recipe.seed), step: '0' }, prev.frame, 55000)
+            record(variant + '-open', {
+              frame: loaded.frame,
+              source: createHash('sha256').update(buffer).digest('hex'),
+            })
+            await clean(variant + '-start')
+            await page.keyboard.down('ArrowUp')
+            let frame = await match({ mode: 'manual' })
+            while (Number(frame.speed) < 1) frame = await match({}, frame.frame)
+            await page.keyboard.up('ArrowUp')
+            await page.keyboard.press('Space')
+            record(variant + '-stopped', await match({ mode: 'park', speed: '0' }))
+          }
+          const tour: boolean = run === 'route'
+          await click(tour ? '왕복 시승' : '12초 재생')
+          let current = await match({ mode: tour ? 'tour' : 'replay' })
+          const start = performance.now()
+          await hide(true)
+          let entered = false,
+            returned = false
+          const cells = new Set<string>()
+          const surfaces = new Set<string>()
+          const milestones = tour ? [5100, 8500, 18000, 32000] : [420]
+          while (current.mode !== 'park') {
+            current = await match({}, current.frame)
+            const step = Number(current.step)
+            assert.ok(
+              step < 60000 && performance.now() - start < (tour ? 720000 : 90000),
+              'unfinished drive',
+            )
+            cells.add(JSON.parse(current.visits).cell)
+            surfaces.add(current.contacts)
+            if (current.contacts === 'asphalt,gravel,asphalt,gravel') entered = true
+            if (entered && current.contacts === 'asphalt,asphalt,asphalt,asphalt') returned = true
+            if (milestones.length && step >= milestones[0])
+              await shot(variant + '-pass-' + milestones.shift())
+          }
+          await hide(false)
+          record(variant + '-finish', {
+            step: current.step,
+            visits: JSON.parse(current.visits),
+            cells: [...cells],
+            surfaces: [...surfaces],
+            entered,
+            returned,
+          })
+          if (tour) {
+            assert.ok(
+              Number(current.step) > 35000 &&
+                cells.size >= 16 &&
+                current.speed === '0' &&
+                JSON.parse(current.visits).resumed > 0,
+            )
+          } else {
+            assert.ok(entered && returned)
+            assert.equal(current.step, '1440')
+          }
+        }
+        return
       }
       await shot('controls')
       await clean('follow')
