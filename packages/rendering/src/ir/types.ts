@@ -578,6 +578,7 @@ export type WorkOp = Readonly<{
 }>
 export type WorkPlan = Readonly<{ hash: string; policy: ExecutionPolicy; ops: readonly WorkOp[] }>
 export type Plan = Readonly<{
+  far?: import('../far/types').FarPlan
   work?: WorkPlan
   document: Document
   capabilities: Capabilities

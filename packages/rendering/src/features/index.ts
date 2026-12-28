@@ -70,3 +70,17 @@ export { accumulateOverTime } from './common/accumulate'
 export { temporalModules, temporalSlots } from './common/temporal'
 
 export { characterGeometry } from './geometry/character'
+export {
+  far,
+  farFrame,
+  farGroup,
+  farCoverage,
+  farSampling,
+  farAppearance,
+  farVoxel,
+  farImpostor,
+  farClipmap,
+  farCalls,
+  farOptions,
+} from '../far/declarations'
+export type { Roles as FarRoles, FarPlan, Linked as FarLinkedPlan } from '../far/types'

@@ -1,0 +1,93 @@
+import type { Document, Plan } from '../ir/types'
+import { fail } from '../ir/fault'
+import { farId, farOptions, type Role } from './declarations'
+import type { FarPlan, Form } from './types'
+
+export function hasFar(d: Document) {
+  return d.features.some((f) => f.category === 'far' || f.id.startsWith('far.'))
+}
+
+/** Relink after source expansion (including hand-edited serialized documents). The
+ * reverse group index is not a dependency edge. */
+export function linkFar(plan: Plan): FarPlan {
+  const document = plan.document
+  const rows = document.features
+    .flatMap((f, i) =>
+      f.category === 'far' || f.id.startsWith('far.')
+        ? [{ id: f.id, role: f.id.split('.')[1] as Role, featureIndex: i, dependencies: [] as number[] }]
+        : [],
+    )
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  const indices = new Map(rows.map((r, i) => [r.id, i]))
+  const temporal = document.features.some((f) => f.id === 'resolve.temporal')
+  const slots = new Set<string>()
+  const sources = new Map<string, FarPlan['requiredSources'][number]>()
+  const uses: FarPlan['uses'][number][] = []
+  const frame = document.features.find((f) => f.id === 'far.frame')
+  if (!frame) fail('farFrame', ['features'], 'Require far.frame.', { feature: rows[0].id })
+  const settings = farOptions(frame, 'frame')
+  const passes = plan.passes.filter((p) => p.feature === 'far.frame').map((p) => p.pass.id)
+  const resources = plan.resources.filter((p) => p.feature === 'far.frame').map((p) => p.resource.id)
+  for (const [owner, row] of rows.entries()) {
+    const f = document.features[row.featureIndex]
+    const value = farOptions(f, row.role)
+    const reject = (key: string, reason: string): never =>
+      fail('farBinding', ['features', row.featureIndex, 'parameters', key], reason, { feature: f.id })
+    function ref(kind: Role, token: string, key = kind as string) {
+      const n = indices.get(farId(kind, token)) ?? reject(key, 'Missing ' + kind + ' ' + token)
+      row.dependencies.push(n)
+      return document.features[rows[n].featureIndex]
+    }
+    function source(key: string, kind: FarPlan['requiredSources'][number]['kind']) {
+      const previous = sources.get(key)
+      if (previous && (previous.kind !== kind || kind !== 'samples'))
+        reject('source', 'Ambiguous ownership of ' + key)
+      sources.set(key, { key, kind })
+    }
+    function draw(form: Form) {
+      uses.push({ owner, form, consumer: 'main', route: 'hardware', passes, resources })
+    }
+    if ('samples' in value) ref('sampling', value.samples, 'samples')
+    if ('appearance' in value) ref('appearance', value.appearance)
+    if ('material' in value && !document.materials.some((m) => m.id === value.material))
+      reject('material', 'Unknown material ' + value.material)
+    if ('history' in value && value.history === 'local' && !temporal)
+      reject('history', 'Local history requires temporal reconstruction.')
+    if ('sequence' in value) {
+      if (value.temporal === 'stbn' && (!temporal || settings.history !== 'local'))
+        reject('temporal', 'STBN requires local history.')
+      if (value.spatial === 'blue') source(value.sequence, 'samples')
+    }
+    if ('coverage' in value) {
+      ref('coverage', value.coverage)
+      source(value.source, 'placements')
+      draw('original')
+      if (value.proxy && value.protect !== 'individual') draw('proxy')
+    }
+    if ('group' in value) {
+      const group = farOptions(ref('group', value.group), 'group')
+      const slot = row.role + '.' + value.group
+      if (slots.has(slot) || group.protect === 'individual')
+        reject('group', 'Duplicate or forbidden representation.')
+      slots.add(slot)
+      draw('brick' in value ? 'voxel' : 'impostor')
+    }
+    if ('stepM' in value) {
+      if (!Number.isSafeInteger(settings.cellM / value.stepM))
+        reject('stepM', 'The cell must align to the ground grid.')
+      source(value.source, 'ground')
+      draw('ring')
+    }
+  }
+  return {
+    version: 1,
+    roles: rows,
+    uses,
+    requiredSources: [...sources.values()],
+    rejected: plan.selected.flatMap((s) =>
+      s.feature === 'far.frame'
+        ? s.rejected.map((r) => ({ id: r.implementation, reason: r.missing.join(',') }))
+        : [],
+    ),
+  }
+}
