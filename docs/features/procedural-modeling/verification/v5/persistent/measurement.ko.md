@@ -52,3 +52,15 @@ node --import tsx "$W/verify.mts" --check initial "$X/runs" v4 v5 > "$X/initial.
 - 실제 범위 입력의 `input`과 `pointerup` 시각을 쓰고 호스트의 `pickup:display`에서 제출 번호와 GPU 작업 완료 후 첫 애니메이션 콜백을 받는다. 드래그가 진행되는 동안 캡처·파일 저장·형상 검사를 하지 않는다. 시각을 주입하지 않고 포인터 명령마다 실제 발송 오차도 기록한다.
 - [기존 판정기](../../../../../../examples/procedural-modeling/pickup/results.ts)의 최근접 순위 p95를 드래그별로 적용한다. 미리보기가 0개인 경우 해당 지연은 비워 두며 전체 입력은 마지막 상세 확인까지 기다린 것으로 센다. 조작 중 중간 값의 이벤트 수와 브라우저가 보여 준 프레임 수는 다를 수 있다.
 - [픽셀 비교](pixels.mts)는 `node --import tsx "$W/pixels.mts" "$X/runs/v4" "$X/runs/v5"`로 실행한다. 1,198 × 854 캔버스에서 계측 띠 144 × 8만 제외한다. 시간 누적 표본의 차이를 포함해 RGB 채널의 평균 절대 차이, 99백분위와 최대를 출력한다. PNG 원본은 측정 경로에 남고 보관한 개별 해시는 보고서에서 확인할 수 있다.
+
+## 표본으로 계산 병목 좁히기
+
+별도 Node 프로세스에서만 CPU 표본을 수집한다. 이때의 속도는 위 지연 측정에서 제외한다.
+
+```sh
+node --cpu-prof --cpu-prof-dir="$X" --cpu-prof-name=initial.cpuprofile \
+  --import tsx "$W/profile.mts" "$X/build/v5" > "$X/diagnostic.json"
+node --import tsx "$W/hotspots.mts" "$X/initial.cpuprofile"
+```
+
+[최초 표본 분포](data/sampling-v5.json)에서 전체 16,356개 중 12,523개(76.6%)의 호출 스택에 `sheetMesh`가 있었다. 직접 실행 지점이 `project-functions.ts`의 익명 함수인 표본은 9,723개(59.4%)였다. 전자는 내부 수식 실행을 포함하므로 두 수치를 더하지 않는다. [집계기](hotspots.mts)는 같은 스택에서 같은 파일명·함수명이 여러 번 나타나도 포함 건수를 한 번만 센다. 경로와 사용자 식별자가 담길 수 있는 원본 프로필은 로컬에 남긴다.
