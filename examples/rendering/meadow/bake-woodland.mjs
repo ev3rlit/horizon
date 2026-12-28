@@ -68,6 +68,7 @@ function grow([seed, reach, base, radius], pine) {
   const add = ([x, y, z], a, w, h) => [x + Math.cos(a) * w, y + h, z + Math.sin(a) * w]
   const parts = [],
     trunk = [],
+    fibres = [],
     branches = [],
     sprigs = []
   const length = 700
@@ -86,6 +87,7 @@ function grow([seed, reach, base, radius], pine) {
       points.push(end)
       p = end
     }
+    if (!bole) fibres.push({ points, width })
     if (bole) trunk.push([start, p, width])
     else if (width >= 0.67) {
       // Keep the knots of the large forks; a straight line from end to end
@@ -160,7 +162,7 @@ function grow([seed, reach, base, radius], pine) {
     const rise = pine ? between(-0.25, 0.22) * span + t * 44 : between(0.16, 0.66) * span + 14
     limb(p, a, span, rise, Math.max(1, thickness * (pine ? 0.38 : 0.73)), pine ? 1 : 2)
   }
-  return { parts, trunk, branches, sprigs }
+  return { parts, trunk, branches, sprigs, fibres }
 }
 
 // Orthographic z and sun maps, both derived from the same varied branch skeleton.
@@ -194,7 +196,42 @@ function resolve(cell, sector) {
       sheet.data[out + 3] = Math.min(255, Math.round(a * 0.287))
     }
 }
-function paint({ parts, trunk, branches, sprigs }, cell, tint) {
+// Follow the exact parent objects chosen by each sprig. Width sorting of
+// the distant mesh alone would omit thin links and kinked lateral forks.
+const paths = []
+function supports(fibres, buds) {
+  const source = new Map()
+  for (const { points, width } of fibres) {
+    const n = points.length - 1
+    const gauge = (k) => Math.max(0.19, width * (1.08 - 0.96 * Math.pow(k / n, 1.29)))
+    // Two adjacent rings share their centre, tangent, radius and bark
+    // coordinate exactly. Use one pole throughout a limb, including bends.
+    const delta = (a, b) => b.map((v, k) => v - a[k])
+    const normals = points.map((_, i) => {
+      const d = delta(points[Math.max(0, i - 1)], points[Math.min(n, i + 1)])
+      const length = Math.hypot(...d)
+      return d.map((x) => x / length)
+    })
+    const pole = Math.max(...normals.map((v) => Math.abs(v[2]))) > 0.94 ? -1 : 1
+    let length = 0.01
+    const frames = normals.map((normal, i) => {
+      if (i) length += Math.hypot(...delta(points[i - 1], points[i]))
+      return [...normal, length * pole]
+    })
+    for (let j = 1; j <= n; j++)
+      source.set(points[j], [points[j - 1], points[j], gauge(j - 1), gauge(j), frames[j - 1], frames[j]])
+  }
+  const used = new Set()
+  for (const [start] of buds) {
+    let curr = start
+    while (source.has(curr) && !used.has(curr)) {
+      used.add(curr)
+      curr = source.get(curr)[0]
+    }
+  }
+  return [...used].map((id) => source.get(id))
+}
+function paint({ parts, trunk, branches, sprigs, fibres }, cell, tint) {
   let scale = 0
   for (const [p, q, w] of parts)
     for (const [x, y, z] of [p, q])
@@ -229,6 +266,18 @@ function paint({ parts, trunk, branches, sprigs }, cell, tint) {
     const t = 0.36 + 0.75 * ((k * 0.61803398875) % 1)
     return [p, q.map((a, i) => p[i] + (a - p[i]) * t), v]
   })
+  // Keep adjacent segments in one group for the spatial selection.
+  const limbsAtEye = supports(fibres, [...buds, ...limbs.slice(0, 320).map((segment) => [segment[1]])])
+  const projected = (frame) => [frame[0], frame[1], frame[2], frame[3] * norm]
+  const pathsForSpecies = limbsAtEye.map(([p, q, w, end, a, b]) => [
+    ...pt(p),
+    w * norm,
+    ...pt(q),
+    end * norm,
+    ...projected(a),
+    ...projected(b),
+  ])
+  paths.push(pathsForSpecies)
   const openings = shelter(parts, buds, norm)
   for (const [k, [p, q, v]] of buds.entries()) records.push(...pt(p), v, ...pt(q), openings[k])
   const sun = new Float32Array(size * size).fill(-1e4)
@@ -313,5 +362,20 @@ for (const [cell, preset] of species.entries()) {
   console.log(cell, tree.parts.length, tree.trunk.length, tree.branches.length, tree.sprigs.length)
   paint(tree, cell, preset[4])
 }
+// The leading records still describe the same 8 distant variants. Then
+// one range per species addresses the complete paths in blocks of 16.
+const group = 16,
+  first = records.length / 8
+const header = new Array(8 * 8).fill(0)
+records.push(...header)
+for (const [i, limbs] of paths.entries()) {
+  const offset = records.length / 8
+  records[(first + i) * 8] = offset
+  records[(first + i) * 8 + 1] = limbs.length
+  for (const segment of limbs) records.push(...segment)
+  while ((records.length / 8 - offset) % (2 * group))
+    records.push(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0.001, 0, 1, 0, 0.001)
+}
+console.log('Woodland records:', records.length / 8)
 writeFileSync(new URL('./skeleton.bin', import.meta.url), Buffer.from(new Float32Array(records).buffer))
 writeFileSync(new URL('./woodland.png', import.meta.url), PNG.sync.write(sheet))

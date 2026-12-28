@@ -1,3 +1,4 @@
+import { sectionSize } from './boughs'
 import { perClump, tillerIntervals } from './tillers'
 import { shoots } from './canopy'
 import { shootTopology } from './shoots'
@@ -33,6 +34,7 @@ function tubes() {
 }
 
 export const topology = {
+  jointIndices: gridIndices(6, 1, sectionSize),
   tillerIndices: gridIndices(1, tillerIntervals, perClump),
   reliefIndices: gridIndices(384, 384),
   shadowIndices: gridIndices(72, 72),

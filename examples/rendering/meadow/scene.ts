@@ -1,3 +1,4 @@
+import { jointCapacity } from './boughs'
 import { clumpTemplate, clumpCapacity } from './tillers'
 import {
   render,
@@ -24,7 +25,7 @@ import { surface, layerView } from './surfaces'
 import { topology } from './topology'
 import { closeLeaves, shootCapacity, shootTopology } from './shoots'
 import { grove } from './crowns'
-import { structureSize, branchCount, foliageCount, timber, leaves, leafCasters } from './canopy'
+import { structureSize, branchCount, foliageCount, timber, jointed, leaves, leafCasters } from './canopy'
 import { horizonCapacity } from './horizon'
 import { capacity } from './patches'
 import { farSurface } from '@everlight/rendering/features'
@@ -116,6 +117,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
   const geometry = [
     'solid',
     'trunks',
+    'joints',
     'shoots',
     'leafage',
     'wood',
@@ -127,6 +129,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
   const stages = [
     'floor',
     'trunks',
+    'joints',
     'shoots',
     'leafage',
     'tillers',
@@ -156,7 +159,9 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
       ...(!shadow && stage !== 'wood' ? [read('sunMap', { compare: true })] : []),
       ...(stage === 'shoots' ? [read('skeleton')] : []),
       ...(stage === 'tillers' ? [read('patterns'), read('nearClumps', { as: 'clusters' })] : []),
-      ...(stage === 'trunks' ? [read('skeleton'), read('bark'), read('barkNormal')] : []),
+      ...(stage === 'trunks' || stage === 'joints'
+        ? [read('skeleton'), read('bark'), read('barkNormal')]
+        : []),
       ...(!shadow && (stage === 'shoots' || stage === 'detail' || stage === 'tillers')
         ? [read('tissue'), read('veins')]
         : []),
@@ -179,6 +184,31 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
     depth: { resource: shadow ? 'sunMap' : 'depth', stage },
     cull: 'none' as const,
   })
+  const boughs = (shadow: boolean) =>
+    pass.raster(shadow ? 'cast.joints' : 'joints', {
+      ...drawing('joints', undefined, shadow),
+      when: input(shadow ? 'meadow.hasBoughs' : 'meadow.hasVisibleBoughs'),
+      vertices: [
+        {
+          buffer: 'nearBoughs',
+          step: 'instance',
+          attributes: [
+            { field: 'placement', location: 0 },
+            { field: 'joints', location: 1 },
+          ],
+        },
+      ],
+      indices: 'jointIndices',
+      draw: {
+        kind: 'indexed',
+        count: topology.jointIndices.length,
+        instances: input(shadow ? 'meadow.boughs' : 'meadow.visibleBoughs'),
+      },
+      program:
+        common +
+        landFunctions +
+        (shadow ? cast(jointed, 'trunks') : surface('trunks') + sunlight + jointed),
+    })
   const sheaf = (shadow: boolean) =>
     pass.raster(shadow ? 'cast.tillers' : 'tillers', {
       ...drawing('tillers', undefined, shadow),
@@ -251,6 +281,13 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
           lifetime: once,
         }),
       ),
+      buffer('nearBoughs', {
+        struct: 'Bough',
+        fields: { placement: 'vec4f', joints: 'vec4f' },
+        usage: ['vertex'],
+        count: jointCapacity,
+        lifetime: once,
+      }),
       buffer('nearShoots', {
         struct: 'Shoot',
         fields: { placement: 'vec4f', bud: 'vec4f' },
@@ -294,6 +331,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
           write('nearClumps', { mode: 'modify' }),
           write('woodCells', { mode: 'modify' }),
           write('treesClose', { mode: 'modify' }),
+          write('nearBoughs', { mode: 'modify' }),
           write('nearShoots', { mode: 'modify' }),
           write('treesSun', { mode: 'modify' }),
           ...bands.map((b) => write(b.id + 'Cells', { mode: 'modify' })),
@@ -368,6 +406,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
           program: common + landFunctions + cast(code, id),
         }),
       ),
+      boughs(true),
       buds(true),
       sheaf(true),
       ...bands.flatMap((b) =>
@@ -427,6 +466,7 @@ export function grassland(count: number, coverage: readonly Band[] = base, showL
           program: surface(id) + common + landFunctions + sunlight + code,
         }),
       ),
+      boughs(false),
       buds(false),
       sheaf(false),
       pass.raster('crowns', {

@@ -4,10 +4,9 @@ import { sun } from './sun'
 import { extent, wrap, type Land } from './land'
 import type { Pose } from './camera'
 import { wgsl } from '@everlight/rendering'
+import { shoots, recordCount, structureSize, fullyBranched, lastBough } from './boughs'
 
-export const shoots = 1280
-export const recordCount = shoots + 384
-export const structureSize = 8 * recordCount
+export { shoots, recordCount, structureSize }
 export const branchCount = 64 * 12 * 6 + 320 * 5 * 6
 export const foliageCount = shoots * 6
 const tile = 32
@@ -23,7 +22,9 @@ export function shadowProfiles(skeleton: Float32Array) {
     for (let i = 0; i < recordCount; i++) {
       const at = 8 * (species * recordCount + i)
       const leaf = i >= 384
-      const w = leaf ? 0.081 : Math.max(skeleton[at + 3], skeleton[at + 7]) * 1.07 + 0.005
+      const w = leaf
+        ? 0.081
+        : Math.max(skeleton[at + 3], skeleton[at + 7]) * (i < 64 ? 1.55 : 1.07) + 0.005
       const top = skeleton[at + 5],
         base = leaf ? top : skeleton[at + 1]
       const a = leaf ? 0 : Math.hypot(skeleton[at], skeleton[at + 2])
@@ -206,7 +207,7 @@ export function sprigs(seed: number) {
   return canvas
 }
 
-const structure = wgsl`
+const treeFrame = (joints = false) => wgsl`
 struct WoodOut {
   @builtin(position) position:vec4f,
   @location(0) uv:vec2f,
@@ -214,9 +215,10 @@ struct WoodOut {
   @location(2) rel:vec3f,
   @location(3) light:vec3f,
   @location(4) blend:f32,
+  @location(5) section:f32,
 }
 @vertex
-fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->WoodOut {
+fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f${joints ? ',@location(1) knot:vec4f' : ''})->WoodOut {
   // Remove the integer repeat before the subtraction. Folding relative
   // coordinates through fract() loses fractional motion near the camera.
   let p=specimen.xy+round((u.eye.xz-specimen.xy)/2048.)*2048.;
@@ -234,45 +236,81 @@ fn vertex(@builtin(vertex_index) index:u32,@location(0) specimen:vec4f)->WoodOut
   let woodTint=mix(vec3f(.78,.9,.78),vec3f(1.1,1.,.88),s);
   let lightLevel=.71+.29*data.y;
 `
-const finish = (coverage = 'blend') => wgsl`
+const structure = treeFrame()
+const finish = (coverage = 'blend', section = '0.') => wgsl`
   let rotated=vec2f(pos.x*sc.x-pos.z*sc.y,pos.z*sc.x+pos.x*sc.y);
   let sway=branchWind(p)*pos.y*pos.y*h;
   let rel=root+vec3f(rotated.x*hscale+sway.x,pos.y*h-.02*h,rotated.y*hscale+sway.y);
   let normal=vec3f(axis.x*sc.x-axis.z*sc.y,axis.y,axis.z*sc.x+axis.x*sc.y);
-  return WoodOut(project(rel),uv,normal,rel,rgb,${coverage});
+  return WoodOut(project(rel),uv,normal,rel,rgb,${coverage},${section});
 }
 `
-export const timber =
-  structure +
-  wgsl`
+function timberShader(joints: boolean) {
+  return (
+    treeFrame(joints) +
+    wgsl`
+${
+  joints
+    ? wgsl`
+  let trunk=false;
+  let sides=6u;
+  let ix=index;
+  let segment=skeleton[u32(knot.x)+(ix/14u)*2u];
+  let pair=skeleton[u32(knot.x)+(ix/14u)*2u+1u];
+`
+    : wgsl`
   let trunk=index<1664u;
   let sides=select(5u,12u,trunk);
   let ix=select(index-1664u,index,trunk);
   let ring=select(ix/12u+64u,ix/26u,trunk);
-  let t=vec2f(f32(ix%(sides+1u)),f32((ix/(sides+1u))%2u));
   let segment=skeleton[species*${recordCount}u+ring];
+`
+}
+  let t=vec2f(f32(ix%(sides+1u)),f32((ix/(sides+1u))%2u));
+  ${
+    joints
+      ? wgsl`
+  let frame=select(pair.low,pair.high,t.y>.5);
+  let along=frame.xyz;
+  let pole=select(vec3f(0.,0.,1.),vec3f(1.,0.,0.),frame.w<0.);
+  let tangent=normalize(cross(along,pole));
+  let bitangent=cross(tangent,along);
+  `
+      : wgsl`
   let line=segment.high.xyz-segment.low.xyz;
   let along=normalize(line+vec3f(0,.00001,0));
   let tangent=select(normalize(cross(along,vec3f(0,0,1))),vec3f(1,0,0),trunk);
   let bitangent=select(cross(tangent,along),vec3f(0,0,1),trunk);
+  `
+  }
   let angle=t.x/f32(sides);
   let axis=tangent*cos(angle*6.2831853)+bitangent*sin(angle*6.2831853);
   let r=mix(segment.low.w,segment.high.w,t.y)*(1.+.061*sin(31.416*angle+spin));
   let stem=mix(segment.low.xyz,segment.high.xyz,t.y);
-  let pos=stem+axis*r+select((t.y-.5)*.008*along,vec3f(0),trunk);
+  let corrugation=.058*sin(18.85*angle+stem.y*9.+spin*.53)+.045*sin(50.265*angle+stem.y*49.+spin);
+  let flare=(1.-smoothstep(.0,.112,stem.y))*(.12+.22*pow(.5+.5*cos(31.416*angle+spin),3.));
+  let girth=r*select(1.,1.+corrugation+flare,trunk);
+  let join=${joints ? '0.' : '.008'};
+  let pos=stem+axis*girth+select((t.y-.5)*join*along,vec3f(0),trunk);
   // A branch growing sideways still needs a longitudinal texture coordinate.
   // The radial term follows the bough away from the stem at its fork.
-  let alongBark=select(.58*stem.y+length(stem.xz),stem.y+stem.z*.12,trunk);
+  let alongBark=${joints ? 'abs(frame.w)' : 'select(.58*stem.y+length(stem.xz),stem.y+stem.z*.12,trunk)'};
   let uv=vec2f(angle*select(.31,1.,trunk)+s,-alongBark*h*1.26+s);
   let rgb=woodTint*(.81+.42*s)*lightLevel*mix(.55,1.,smoothstep(.0,.13,pos.y));
 ` +
-  finish() +
-  wgsl`
+    finish('blend', joints ? '1.' : 'select(-1.,0.,trunk)') +
+    wgsl`
+fn retired(in:WoodOut)->bool{
+  if(in.section==0.){return false;}
+  let weight=smoothstep(${fullyBranched},${lastBough},length(in.rel));
+  let keepOld=weight>threshold(in.position.xy);
+  return keepOld==(in.section>.0);
+}
 @fragment
 fn fragment(in:WoodOut)->Out {
   let base=textureSample(bark,tiled,in.uv).rgb;
   let detail=textureSample(barkNormal,tiled,in.uv).rgb*2.-1.;
-  if(in.blend<threshold(in.position.xy)){discard;}
+  if(in.blend<threshold(in.position.xy)||retired(in)){discard;}
   let n=normalize(in.normal);
   let bump=normalize(n+vec3f(n.z*detail.x,detail.y,-n.x*detail.x)*.84);
   let sunlight=normalize(vec3f(-1,.39,.225));
@@ -286,6 +324,10 @@ fn fragment(in:WoodOut)->Out {
   return Out(vec4f(aerial(color,in.rel),surfaceId()));
 }
 `
+  )
+}
+export const timber = timberShader(false)
+export const jointed = timberShader(true)
 function sprays(shadow: boolean) {
   return (
     budShape +

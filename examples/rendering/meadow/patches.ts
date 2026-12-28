@@ -1,3 +1,4 @@
+import { boughIndex } from './boughs'
 import { nearClumps } from './tillers'
 import { selectShoots, leavesPerShoot } from './shoots'
 import { forwardGrid, horizon, stride } from './horizon'
@@ -78,6 +79,8 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
   const trees = treeIndex(land, skeleton),
     range = horizon(land)
   const shadow = new Uint32Array(bands.length)
+  const detailedWood = boughIndex(skeleton)
+  let visibleJoints = 0
   let visibleShoots = 0
   let key = ''
   let selected: Float32Array[] = [],
@@ -95,12 +98,15 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     const nearby = trees(pose)
     const buds = selectShoots(land, skeleton, nearby.cast, pose)
     visibleShoots = buds.visible
+    const limbs = detailedWood(land, nearby.cast, pose)
+    visibleJoints = limbs.visible
     selected.push(
       nearby.color,
       range.update(pose),
       nearby.cast,
       buds.all,
       tufts >= 0 ? nearClumps(selected[tufts], pose, land) : new Float32Array(),
+      limbs.all,
     )
     count += selected[bands.length].length / 2 + range.candidates()
     return count
@@ -117,6 +123,7 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
       'treesSun',
       'nearShoots',
       'nearClumps',
+      'nearBoughs',
     ].entries()) {
       const data = selected[i],
         generation = ctx.generation(id)
@@ -137,6 +144,10 @@ export function patchSet(land: Land, coverage: readonly Band[] = base, skeleton?
     inputs: {
       'meadow.hasCasters': () => Number(selected[bands.length + 2].length > 0),
       'meadow.castingTrees': () => selected[bands.length + 2].length / 4,
+      'meadow.boughs': () => selected[bands.length + 5].length / 8,
+      'meadow.visibleBoughs': () => visibleJoints,
+      'meadow.hasBoughs': () => Number(selected[bands.length + 5].length > 0),
+      'meadow.hasVisibleBoughs': () => Number(visibleJoints > 0),
       'meadow.clumps': () => selected[bands.length + 4].length / 4,
       'meadow.hasClumps': () => Number(selected[bands.length + 4].length > 0),
       'meadow.visibleBuds': () => visibleShoots,
