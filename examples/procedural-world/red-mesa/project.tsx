@@ -18,6 +18,7 @@ import {
   ArrowLeft,
 } from 'lucide-react'
 import { connect, type Connection } from '../../procedural-modeling/pickup/viewport'
+import { worldAllocations, type WorldAllocations } from '@everlight/procedural-world/host'
 import { fields, openCourse, type Course, type Control } from './drive'
 import { views, type Shot } from './camera'
 import './project.css'
@@ -76,7 +77,9 @@ export function Project({ editor = false }: { editor?: boolean }) {
   const [selected, select] = useState(''),
     [draft, mark] = useState<{ key: Control; value: number }>()
   function start(el: HTMLCanvasElement) {
-    let course: Course | undefined, connection: Connection | undefined
+    let course: Course | undefined,
+      connection: Connection | undefined,
+      budget: WorldAllocations | undefined
     let done = false,
       inFlight = false,
       id = 0,
@@ -91,7 +94,9 @@ export function Project({ editor = false }: { editor?: boolean }) {
     let pointer = -1
     function dispose() {
       course?.dispose()
-      connection?.device.dispose()
+      if (budget) budget.device.dispose()
+      else connection?.device.dispose()
+      budget = undefined
       course = undefined
       connection = undefined
     }
@@ -148,6 +153,7 @@ export function Project({ editor = false }: { editor?: boolean }) {
         if (!connection) {
           connection = await connect(el, api)
           if (done) return
+          budget = worldAllocations(connection.device)
           el.dataset.adapter = connection.adapter
           void connection.device.lost.then((reason) => {
             if (!done) {
@@ -160,7 +166,7 @@ export function Project({ editor = false }: { editor?: boolean }) {
         if (!course || nextFile) {
           const original = course
           try {
-            course = openCourse(connection.device, nextFile ?? root, truck, params.has('matte'))
+            course = openCourse(connection.device, nextFile ?? root, truck, params.has('matte'), budget)
             original?.dispose()
             select('')
             if (params.has('shot') && Object.hasOwn(views, params.get('shot')!))
@@ -241,6 +247,7 @@ export function Project({ editor = false }: { editor?: boolean }) {
           camera: JSON.stringify(seen.camera),
           cells: c.drive().cells().join(','),
           visits: JSON.stringify(c.visits()),
+          memory: JSON.stringify(c.usage()),
           seed: String(stats.seed),
         })
         draw(stats)

@@ -83,7 +83,14 @@ test('production driving controller publishes only confirmed frames, round trips
     while (c.mode() === 'replay') c.tick(0.025)
     assert.deepEqual(c.drive().state(), before)
   } finally {
-    c.dispose()
+    await c.dispose()
+    const usage = c.usage()
+    assert.ok(usage.peakCpuBytes > 16777216 && usage.peakDeviceBytes > 0)
+    assert.equal(
+      usage.owners + usage.cpuBytes + usage.deviceBytes + usage.handles + usage.sharedBytes,
+      0,
+    )
+    console.log({ usage })
     assert.equal(dev.live.length, 0)
     dev.dispose()
   }

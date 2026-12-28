@@ -1,8 +1,7 @@
 import { instancePublisher, type RenderWorld, type Instance } from '@everlight/rendering/host'
-import { worldHost } from '@everlight/procedural-world/host'
+import { worldHost, type WorldAllocations } from '@everlight/procedural-world/host'
 import type { DriveSession, DriveState } from '@everlight/procedural-world/runtime'
 import type { Landscape } from '@everlight/procedural-world/terrain'
-import type { Device } from '@everlight/rendering/device'
 import { camera, type Shot } from './camera'
 import { sky, modules, sunlight } from './sky'
 import { cliffs } from './cliffs'
@@ -10,8 +9,8 @@ import { pavement } from './paving'
 import { planting, structures } from './objects'
 
 type Truck = { world: RenderWorld; pose: (state: DriveState) => readonly Instance[] }
-export function stage(device: Device, session: DriveSession) {
-  const host = worldHost(device, sky, modules(), session.commit(), () => [4, 0, 1])
+export function stage(budget: WorldAllocations, session: DriveSession) {
+  const host = worldHost(budget.device, sky, modules(), session.commit(), () => [4, 0, 1])
   const publish = instancePublisher()
   const roads = new WeakMap<Landscape['main'], ReturnType<typeof pavement>>()
   const placements = new WeakMap<Landscape, ReturnType<typeof planting>>()
@@ -21,6 +20,7 @@ export function stage(device: Device, session: DriveSession) {
     weather: boolean | undefined
   let fixed: readonly Instance[] = []
   let rev = 0
+  let tableLease: (() => void) | undefined, detailLease: (() => void) | undefined
   let presented: RenderWorld | undefined
   function assemble(next: Landscape, rig: Truck | undefined, sunset: boolean) {
     let paving = roads.get(next.main)
@@ -50,7 +50,12 @@ export function stage(device: Device, session: DriveSession) {
   return {
     dispose() {
       presented = undefined
-      host.dispose()
+      try {
+        host.dispose()
+      } finally {
+        tableLease?.()
+        detailLease?.()
+      }
     },
     presented: () => presented,
     seen: host.seen,
@@ -65,8 +70,13 @@ export function stage(device: Device, session: DriveSession) {
       authorize = () => true,
       preview = false,
     ) {
-      if (!table || next !== land || vehicle !== rig || sunset !== weather)
-        table = assemble(next, rig, sunset)
+      if (!table || next !== land || vehicle !== rig || sunset !== weather) {
+        const candidate = assemble(next, rig, sunset)
+        const lease = budget.retain(candidate, next)
+        tableLease?.()
+        tableLease = lease
+        table = candidate
+      }
       const commit = session.commit(),
         state = commit.state
       const [x, z] = state.rearXZ
@@ -77,6 +87,9 @@ export function stage(device: Device, session: DriveSession) {
         instances: publish(fixed, placements.get(next)!.around(x, z), rig?.pose(state) ?? []),
       }
       const grids = { bed: next.raster, detail: next.detail(x, z, rev) }
+      const detail = budget.retain(grids.detail.data)
+      detailLease?.()
+      detailLease = detail
       const result = await host.draw(
         { world, camera: view, commit, grids, size, publication },
         cut,

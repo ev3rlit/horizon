@@ -15,6 +15,7 @@ import {
 } from '@everlight/procedural-world/runtime'
 import { EngineFault, type Result } from 'everlight-engine/result'
 import type { ProjectEvaluation } from 'everlight-engine/modeling'
+import { worldAllocations } from '@everlight/procedural-world/host'
 import type { Device } from '@everlight/rendering/device'
 import { rotate, type Camera } from '@everlight/rendering/host'
 import tape from './drive-input.json'
@@ -81,15 +82,24 @@ type SetUp = {
 }
 type Display = ReturnType<typeof stage>
 let scopeId = 0
-export function openCourse(device: Device, text: string, truck: string, matte = false) {
+export function openCourse(
+  device: Device,
+  text: string,
+  truck: string,
+  matte = false,
+  budget = worldAllocations(device),
+) {
   const doc = get(openRecipe(text, truck))
   let active = build(doc.source, matte)
+  const retain = (setup: SetUp) =>
+    budget.retain(setup.land, setup.vehicle.world, setup.evaluation.artifact)
   const visits = get(
     openVisits('RedMesa', [
       ...active.land.buildings,
       ...active.land.main.anchors.filter((a) => a.id !== 'bend-01'),
     ]),
   )
+  let activeLease = retain(active)
   let shot: Shot = 'follow',
     mode: Mode = 'park',
     gear: DriveControl['gear'] = 'forward'
@@ -136,7 +146,7 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
           get(session.submit(input))
         }
       }
-      renderer = stage(device, session)
+      renderer = stage(budget, session)
     } catch (error) {
       session.dispose()
       throw error
@@ -158,7 +168,13 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
     trip = next === 'tour' ? createTrip(active.land, { visitYard: true, start: spawn.sM }) : undefined
     held.clear()
   }
-  reset()
+  try {
+    reset()
+  } catch (error) {
+    activeLease()
+    doc.dispose()
+    throw error
+  }
   const current = () => !closed
   async function draw(
     size: readonly [number, number],
@@ -222,8 +238,16 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
         trial.state().contacts.every((c) => c.supported) && trial.state().mode === 'drive'
       trial.dispose()
       if (!supported) throw Error('새 지면에서 네 바퀴가 모두 지지되지 않습니다.')
-      get(drive.change(next.land, opts))
-      get(doc.publish(candidate, { supported, stationary: true }))
+      const lease = retain(next)
+      try {
+        get(drive.change(next.land, opts))
+        get(doc.publish(candidate, { supported, stationary: true }))
+      } catch (error) {
+        lease()
+        throw error
+      }
+      activeLease()
+      activeLease = lease
       verified = false
       // A take must describe one source cut from spawn through the final input.
       sourceCut = drive.state().step === 0 ? doc.source.content : ''
@@ -325,6 +349,7 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
     held,
     stationary,
     visits: visits.read,
+    usage: budget.report,
     mode: () => mode,
     shot: () => shot,
     drive: () => drive,
@@ -341,7 +366,11 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
       shot = s
     },
     toggleFinish() {
-      active = build(doc.source, !active.matte, active)
+      const next = build(doc.source, !active.matte, active)
+      const lease = retain(next)
+      activeLease()
+      activeLease = lease
+      active = next
     },
     reverse() {
       if (stationary()) gear = gear === 'forward' ? 'reverse' : 'forward'
@@ -395,6 +424,7 @@ export function openCourse(device: Device, text: string, truck: string, matte = 
       display.dispose()
       drive.dispose()
       doc.dispose()
+      activeLease()
       return visits.suspend()
     },
   }
