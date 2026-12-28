@@ -261,7 +261,7 @@ export function openCourse(
     if (mode === 'park') return false
     if (!Number.isFinite(elapsed) || elapsed < 0) throw RangeError('elapsed')
     seconds += elapsed
-    let turns = Math.min(8, Math.floor(seconds * 120))
+    let turns = Math.min(8, Math.floor(seconds * 120 + 1e-9))
     if (!turns) return false
     if (mode === 'replay') turns = Math.min(turns, lastStep - drive.state().step)
     if (mode === 'manual' || mode === 'braking') {
@@ -279,7 +279,7 @@ export function openCourse(
     } else if (mode === 'tour' && trip) get(drive.control(trip.control(drive.state())))
     const state = get(drive.tick(turns))
     if (mode === 'replay' || mode === 'tour') gear = state.command.gear
-    seconds -= turns / 120
+    seconds = Math.max(0, seconds - turns / 120)
     if (
       (mode === 'replay' && state.step >= lastStep) ||
       trip?.progress().done ||
@@ -289,6 +289,16 @@ export function openCourse(
       mode = 'park'
       seconds = 0
       held.clear()
+    }
+    return true
+  }
+  /** Consume elapsed time through separate host turns before the next presentation.
+   * A slow device can drain the queue without dropping input or extrapolating the body. */
+  async function advance(elapsed: number, live: () => boolean, yieldTurn: () => Promise<void>) {
+    if (!tick(elapsed)) return false
+    for (let i = 1; i < 15 && seconds * 120 + 1e-9 >= 1; i++) {
+      await yieldTurn()
+      if (!live() || !tick(0)) break
     }
     return true
   }
@@ -344,6 +354,7 @@ export function openCourse(
     draw,
     edit,
     tick,
+    advance,
     pick,
     reset,
     held,

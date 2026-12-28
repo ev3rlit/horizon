@@ -60,6 +60,20 @@ test('production driving controller publishes only confirmed frames, round trips
       if (j === 44 || j === 100) assert.ok(await c.draw(size))
     }
     assert.equal(c.drive().state().step, 1440)
+    const end = c.drive().state()
+    c.reset('replay')
+    await c.draw(size, true)
+    let yields = 0
+    const next = async () => {
+      yields++
+    }
+    await c.advance(1.5, () => true, next)
+    assert.equal(yields, 14)
+    assert.equal(c.drive().state().step, 120)
+    await c.advance(0, () => true, next)
+    assert.equal(c.drive().state().step, 180)
+    for (let i = 0; i < 30; i++) await c.advance(0.35, () => true, next)
+    assert.deepEqual(c.drive().state(), end)
     assert.equal(c.mode(), 'park')
     assert.ok(await c.draw(size))
     assert.throws(() => c.edit('bed', 2080))

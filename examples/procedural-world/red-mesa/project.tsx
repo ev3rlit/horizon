@@ -146,6 +146,7 @@ export function Project({ editor = false }: { editor?: boolean }) {
           c.view(list[(list.indexOf(c.shot()) + 1) % list.length])
         })
     }
+    const yieldTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
     async function animate(now: number) {
       if (done || failed) return
       inFlight = true
@@ -211,13 +212,10 @@ export function Project({ editor = false }: { editor?: boolean }) {
         }
         const delta = last ? Math.max(0, now - last) * 0.001 : 0
         last = now
-        if (!changed && !c.tick(delta)) return
-        const seen = await c.draw(
-          [width, height],
-          changed,
-          setup,
-          () => !done && !failed && stamp === token,
-        )
+        const live = () => !done && !paused && !failed && stamp === token
+        if (!changed && !(await c.advance(delta, live, yieldTurn))) return
+        if (!live()) return
+        const seen = await c.draw([width, height], changed, setup, live)
         if (!seen || done) return
         if (changed) last = performance.now()
         const stats = info(c)
