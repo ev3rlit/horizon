@@ -19,6 +19,10 @@ test('global watershed, connected sections, detail crop, altered earthwork and o
   const recipe = read()
   const a = generateTerrain(recipe)
   assert.equal(a.land.raster.columns, 1025)
+  // A distant pass opens on both sides of the outfall. Its banks must
+  // not rise several hundred metres within one or two coarse cells.
+  for (const x of [96, 224]) assert.ok(a.original(x, -4096) - a.original(160, -4096) < 64)
+  assert.ok(a.original(160, -3152) > a.original(920, -3152))
   assert.equal(a.raster.columns, 2049)
   assert.equal(a.culvert.down, a.land.outletIndex)
   assert.ok(a.culvert.inlet.y > a.culvert.outlet.y)

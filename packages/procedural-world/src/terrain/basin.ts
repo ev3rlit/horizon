@@ -129,17 +129,30 @@ export function basin(args: Relief, erosion: Erosion, seed: number, preview: boo
     centerXZ[1] + (north ? 1 : -1) * Math.round((0.071 * spanM) / target.spacing) * target.spacing
   const channelX = outletXZ[0]
   const headX = centerXZ[0] - Math.round((0.045 * spanM) / target.spacing) * target.spacing
-  for (let k = 0; k < channelFloor.length; k++) {
-    const x = target.origin[0] + (k % target.columns) * target.spacing,
-      z = target.origin[1] + Math.floor(k / target.columns) * target.spacing
-    const dist = Math.min(
-      Math.hypot(Math.max(0, x - channelX, headX - x), z - headZ),
-      Math.hypot(x - channelX, Math.max(0, (z - headZ) * (north ? 1 : -1))),
-    )
-    if (dist < 43) {
-      const bed =
-        55 - 0.013 * (x - centerXZ[0]) - 0.034 * Math.max(0, (headZ - z) * (north ? 1 : -1)) + 0.3 * dist
-      channelFloor[k] = mix(bed, channelFloor[k], smooth(2, 43, dist))
+  // Downstream the wash turns around a spur before it leaves the basin.
+  // Sculpt a broad pass through the mountain mass, keeping the thalweg
+  // monotone even where the surveyed centre is between two grid samples.
+  const sign = north ? 1 : -1
+  const length = Math.abs(headZ - outletXZ[1])
+  for (let j = 0; j < target.rows; j++) {
+    const z = target.origin[1] + j * target.spacing
+    const distance = Math.max(0, (headZ - z) * sign)
+    const t = Math.max(0, (distance / length - 0.3) / 0.7)
+    const shift =
+      Math.round((spanM * 0.095 * Math.sin(t * Math.PI) ** 2) / target.spacing) * target.spacing
+    const bend = channelX + shift
+    const radius = 43 + spanM * 0.143 * smooth(0, 0.5, t)
+    for (let i = 0; i < target.columns; i++) {
+      const k = i + j * target.columns
+      const x = target.origin[0] + i * target.spacing
+      const dist = Math.min(
+        Math.hypot(Math.max(0, x - channelX, headX - x), z - headZ),
+        Math.hypot(x - bend, Math.max(0, (z - headZ) * sign)),
+      )
+      if (dist < radius) {
+        const bed = 55 - 0.013 * (x - shift - centerXZ[0]) - 0.034 * distance + 0.3 * dist
+        channelFloor[k] = mix(bed, channelFloor[k], smooth(2, radius, dist))
+      }
     }
   }
   const raster = createRaster(target, channelFloor),
@@ -152,6 +165,7 @@ export function basin(args: Relief, erosion: Erosion, seed: number, preview: boo
     (headX - target.origin[0]) / target.spacing
   return {
     raster,
+    strata: { seed, layersM, mesaXZ, centerXZ },
     area,
     flow,
     original,
