@@ -1,0 +1,15 @@
+kind: modeling.module
+version: 1
+id: layout
+functions:
+  stations:
+    inputs:
+      start: length.mm
+      bedLength: length.mm
+    returns: { record: { rear: length.mm, tail: length.mm } }
+    let:
+      end: { op: math.add, args: [{ input: start }, { input: bedLength }] }
+    result:
+      fields:
+        rear: { op: math.subtract, args: [{ ref: end }, { value: 870, unit: mm }] }
+        tail: { op: math.add, args: [{ ref: end }, { value: 98, unit: mm }] }
