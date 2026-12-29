@@ -1,0 +1,87 @@
+.ca-drawing-mode {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  margin-inline-end: 5px;
+  border-radius: 11px;
+  background: var(--ca-canvas);
+  box-shadow: inset 0 0 0 1px #ffffff12;
+}
+
+.ca .ca-tools .ca-drawing-mode button {
+  width: auto;
+  height: 33px;
+  padding-inline: 10px;
+  gap: 6px;
+  border-radius: 8px;
+  color: var(--ca-muted);
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.ca .ca-tools .ca-drawing-mode button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ca .ca-tools .ca-drawing-mode button[aria-pressed='true'] {
+  background: #263d36;
+  color: var(--ca-accent);
+  box-shadow: inset 0 0 0 1px #87e6bd40;
+}
+
+.ca-focus .ca-drawing-mode {
+  flex-shrink: 0;
+}
+
+.ca-focus .ca-tools:has(.ca-drawing-mode) + .ca-walk {
+  max-width: calc(50% - 364px);
+  bottom: 36px;
+  translate: 0 50%;
+  word-break: keep-all;
+}
+
+/* The split workspace can be narrower than a phone even on a desktop. */
+.ca section.ca-play:has(.ca-drawing-mode) {
+  container: ca-play / inline-size;
+}
+
+@container ca-play (max-width: 660px) {
+  .ca .ca-tools:has(.ca-drawing-mode) {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) 9px repeat(2, minmax(0, 1fr));
+    gap: 5px 0;
+    width: min(100%, 409px);
+    height: auto;
+    padding: 5px;
+  }
+
+  .ca-drawing-mode {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 0;
+  }
+
+  .ca .ca-tools:has(.ca-drawing-mode) > button,
+  .ca .ca-tools:has(.ca-drawing-mode) > .ca-palette > button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 684px) {
+  .ca-focus section.ca-play:has(.ca-drawing-mode) {
+    grid-template-rows: minmax(0, 1fr) 114px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ca-focus .ca-play:has(.ca-drawing-mode) .ca-view {
+    width: min(100%, calc((100dvh - 168px) * 16 / 9));
+  }
+}
+
+@media (max-width: 560px) and (orientation: portrait) {
+  .ca-focus section.ca-play:has(.ca-drawing-mode) {
+    grid-template-rows: auto 114px;
+  }
+}

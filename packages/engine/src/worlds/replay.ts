@@ -4,7 +4,7 @@ import type { Output } from '../composition/simulation.js'
 import { freeze, walkData } from '../declarations.js'
 import { id } from '../identifier.js'
 import { EngineFault, issue } from '../result.js'
-import type { WorldInspection, WorldRuntime } from './runtime.js'
+import type { WorldHandle, WorldInspection, WorldRuntime } from './runtime.js'
 import { atSaveField, type WorldInput, type WorldSnapshot } from './snapshot.js'
 
 const maxEvents = 65536
@@ -95,13 +95,28 @@ export function readWorldReplay(data: unknown) {
     return replay
   })
 }
-export function play<T>(runtime: WorldRuntime<T>, data: unknown, source: unknown): ReplayResult {
+export function play<T>(
+  runtime: WorldRuntime<T>,
+  data: unknown,
+  source: unknown,
+  observed?: (world: WorldHandle, step: number) => void,
+): ReplayResult {
   const replay = readWorldReplay(source)
   const h = runtime.fork(data, 'prediction')
   let step = 0
+  function advance(to: number) {
+    if (observed) {
+      while (step < to) {
+        runtime.step(h)
+        observed(h, ++step)
+      }
+    } else if (step < to) {
+      runtime.step(h, to - step)
+      step = to
+    }
+  }
   for (const [index, row] of replay.inputs.entries()) {
-    if (row.step > step) runtime.step(h, row.step - step)
-    step = row.step
+    advance(row.step)
     atSaveField(['inputs', index], () => {
       if (row.scene) {
         const place = runtime.scenes(h).find((item) => item.id === row.scene)
@@ -111,7 +126,7 @@ export function play<T>(runtime: WorldRuntime<T>, data: unknown, source: unknown
         runtime.post(h, row.event, row.value, row.target ? runtime.entity(h, row.target) : undefined)
     })
   }
-  if (step < replay.steps) runtime.step(h, replay.steps - step)
+  advance(replay.steps)
   return freeze({
     snapshot: runtime.snapshot(h),
     inspection: runtime.inspect(h),

@@ -6,7 +6,7 @@ import { progressCommand, progressQuery } from './progress-schema.js'
 const name = z.string().regex(/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,127}$/)
 const counter = z.int().nonnegative()
 const address = z.strictObject({
-  kind: z.enum(['game', 'worlds', 'model', 'ui']),
+  kind: z.enum(['game', 'worlds', 'model', 'ui', 'authoring']),
   id: name,
   generation: z.int().positive(),
 })
@@ -52,6 +52,7 @@ const edit = z
     if (p.progress)
       return p.target.kind === 'model' || (p.target.kind === 'ui' && p.baseRevision !== null)
     const allowed = {
+      authoring: ['values', 'proposal', 'history'],
       model: ['open', 'values', 'source', 'history'],
       ui: ['proposal', 'history'],
       worlds: ['configure', 'patch'],
@@ -68,6 +69,8 @@ export type LiveParams = Record<string, any>
 export interface LiveOwner {
   kind: LiveTarget['kind']
   id: string
+  /** The owner retains prior field values and revalidates disjoint branch writes. */
+  rebaseValues?: boolean
   capabilities?: unknown
   observe(): { revision: number | null; [key: string]: unknown }
   query?(params: LiveParams, writer?: string): unknown

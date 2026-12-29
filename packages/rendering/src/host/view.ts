@@ -948,7 +948,14 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const { sizes } = scheduled
       for (const room of at.rooms) {
         if (protectedResources && protectedResources.has(room.ids[0]) !== shared) continue
-        pool.ensure(room.key, room.shape(sizes[room.ids[0]]), encoder, room.shared, room.budget)
+        pool.ensure(
+          room.key,
+          room.shape(sizes[room.ids[0]]),
+          encoder,
+          room.shared,
+          room.budget,
+          room.sceneVertices,
+        )
       }
       // Storage that had to be made anew has lost what the schedule relies on.
       const gone = lostSince().filter((item) => !lost.includes(item))

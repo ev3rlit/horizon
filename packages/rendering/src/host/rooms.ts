@@ -11,6 +11,7 @@ export type Room = Readonly<{
   key: string
   ids: readonly Id[]
   shared: boolean
+  sceneVertices: boolean
   budget?: Buffer['budget']
   shape(size: ResourceSize): StorageShape
 }>
@@ -37,6 +38,17 @@ export function planRooms(
       key,
       ids,
       shared: shared.resources.has(ids[0]),
+      sceneVertices:
+        ids.length === 1 &&
+        ids[0] === 'scene.vertices' &&
+        storage.copies === 1 &&
+        resource.lifetime.kind === 'external' &&
+        resource.lifetime.scope === 'world' &&
+        all[0].writers.length === 1 &&
+        all[0].writers.every((i) => {
+          const writer = plan.passes[i].pass
+          return writer.type === 'host' && writer.operation === 'scene.upload'
+        }),
       budget: all.find((item) => item.resource.budget)?.resource.budget,
       shape:
         resource.kind === 'texture'

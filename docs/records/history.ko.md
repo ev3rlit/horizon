@@ -11,6 +11,7 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
+| [Continuous & Composable Authoring System](#continuous-authoring) | 연속적인 월드 저작 환경의 초안을 현재 엔진과 대조하고 피처 제안서로 정리한다. | 2026-12-29 |
 | [범용 함수 합성 캔버스](#범용-함수-합성-캔버스) | 합성 가능한 엔진 함수를 에디터의 공간 캔버스에 직접 놓고 연결하는 방법을 [독립 피처 제안](../features/function-composition-canvas/proposal.ko.md)으로 남긴다. | 2026-12-27 |
 | [선언형 절차적 머티리얼](#선언형-절차적-머티리얼) | [기존 구현](../features/procedural-material/progress.ko.md)과 [01 분석](../features/procedural-material/catalog/analysis.ko.md)을 바탕으로 Poly Haven 878개와 추가 재료군의 [03 통합 구현과 검증 범위](../features/procedural-material/catalog/progress.ko.md), [04B 추가 개선](../features/procedural-material/catalog/development.ko.md#micro)을 기록한다. | 2026-12-29 |
 | [카메라와 시네마틱](#카메라와-시네마틱) | 기존 워크트리에서 [카메라 워킹과 샷 연출](../features/cinematic-engine/v2/proposal.ko.md)을 후속 피처로 계획한다. [S U B L I M E](../features/cinematic-engine/demo.ko.md)는 이후 별도 제작한다. Passage는 제외한다. | 2026-12-27 |
@@ -52,6 +53,28 @@
 | [기술 데모 기획과 제작](#기술-데모-기획과-제작) | 모든 기술 데모에서 대표 장면의 설득력과 엔진 선언의 재현·재사용 가능성을 실행 시험과 구분해 검증한다. | 2026-12-27 |
 | [Git 작업](../../rules/git/README.md) | `main`에서 커밋한다. 요청 없이 브랜치를 만들거나 바꾸지 않는다. | 2026-12-25 |
 | [개발 모드 선택](../../rules/development-mode/README.md) | 피처 전체를 설계한 뒤 한 번의 Ultra 요청으로 모든 페이즈를 구현한다. 통합 후 Persistent 개선과 Ultra 최종 검증을 진행한다. | 2026-12-26 |
+
+<a id="continuous-authoring"></a>
+
+## Continuous & Composable Authoring System
+
+**피처 제안서 작성·검토 요청(2026-12-29).** 사용자는 플레이를 이어 가며 독립적으로 편집하고 피드백을 남긴 뒤 원하는 변경을 직접 비교해 반영하는 [연속 월드 저작 제안서](../features/continuous-authoring/proposal.ko.md)를 현재 코드베이스와 대조해 저장하도록 요청했다.
+
+**예시 장면과 피드백 조작(2026-12-29).** 사용자는 3D 레벨을 직접 둘러보며 화면 위에 표시할 수 있도록, 넓은 계단이 있는 인물 없는 실내를 예시로 요청했다. [계단 홀](../../packages/editor/src/continuous/atrium.ts)을 첫 화면으로 열고 그림·영역·번호별 의견을 표시한다. 입구의 생성 인자와 충돌체를 비교하는 [운반대 시험](../features/continuous-authoring/progress.ko.md)은 같은 화면에서 전환할 수 있도록 유지했다.
+
+**계단 홀의 물체 선택(2026-12-29).** 사용자는 계단 홀에서도 물체를 직접 선택하고 카메라를 옮겨도 표시가 해당 위치에 남도록 요청했다. [면 선택으로 남긴 의견](../../packages/editor/src/continuous/surfaces.ts)은 물체 ID와 표면의 로컬 좌표를 보존한다. 화면에 그린 도형과 화면 댓글은 기존 좌표계를 유지한다.
+
+**드로잉의 고정 방식 선택(2026-12-29).** 사용자는 화살표·원·영역도 물체나 3D 공간에 붙이고 화면 고정과 공간 고정을 선택할 수 있도록 요청했다. [고정 방식 선택](../../packages/editor/src/continuous/DrawingMode.tsx)을 펜에도 적용했다. 처음에는 화면에 고정한다. 공간에 고정하면 [선의 각 지점](../../packages/editor/src/continuous/spatialInk.ts)을 카메라가 움직일 때마다 다시 투영한다. 저장한 의견은 이후 도구 설정과 독립적으로 고정 방식을 유지한다.
+
+**피드백과 드로잉 저장(2026-12-29).** 사용자는 새로고침하거나 프로젝트를 다시 열어도 고정 방식과 위치가 유지되도록 요청했다. 연구 시설 예제의 [개인 의견 저장소](../../packages/editor/src/continuous/notebook.ts)는 같은 브라우저 프로필과 사이트에서 저장한 의견·도형·원래 시점을 복원한다. 새로 저장한 의견에는 24시간 자동 만료를 두지 않는다. 마지막으로 보던 장면·시점과 고정 방식 설정도 기억한다. 배치 공유에는 개인 의견을 넣지 않는다.
+
+**다른 기기와 사용자를 위한 프로젝트 저장(2026-12-30, 철회).** 사용자는 처음에 프로젝트를 전달해도 의견과 드로잉 위치가 유지되도록 요청했다. 아래 결정으로 파일 전달 기능을 철회했다.
+
+**개인 피드백 유지(2026-12-30).** 사용자는 다른 사람과 피드백을 공유하는 기능이 과하다고 판단했다. 연구 시설의 공유 메뉴와 전용 파일 저장·열기를 제거한다. [의견과 드로잉](../features/continuous-authoring/progress.ko.md)은 같은 사이트와 브라우저 프로필에서 고정 방식과 위치를 복원한다. 이미 브라우저에 저장된 이전 작업 사본은 원래 주소로 열 수 있고 개인 기록과 분리한다.
+
+**계단 홀 2번 피드백(2026-12-30).** 사용자가 표시한 [아래층 로비 출입문](../../packages/editor/src/continuous/atrium.ts)의 여섯 칸에 중정이 비치고 계단 홀이 반사되는 유리 재질을 적용한다. 저장한 영역을 같은 자리에 복원하도록 유리문과 입구 벽의 물체 ID와 로컬 좌표계를 유지한다. 위층 문과 서측 창은 이번 변경 범위에서 제외했다.
+
+**검토 제안.** [기존 기능 시험과 재현 실험](../features/continuous-authoring/review.ko.md)에 따라 예측용 분기와 플레이 가능한 실행 사본을 구분하고, 원본의 현재 상태를 보존하면서 선택한 저작 변경을 적용하는 방안을 제시했다. [P0~P2와 인수 조건, 성능 목표, The Living Workshop](../features/continuous-authoring/acceptance.ko.md)은 검토안이다. 헌법과 기존 Live Canvas의 관람 방식은 유지한다.
 
 ## 선언형 절차적 머티리얼
 

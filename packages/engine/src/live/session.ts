@@ -315,7 +315,13 @@ export function openSession(options: LiveOptions) {
           if (grants.get(token) !== g) fail('denied')
           access(verb, g, scope, params)
           const { revision, progress } = owner.observe()
-          if (verb !== 'execute' && params.baseRevision !== revision) fail('stale', { revision })
+          const branchEdit =
+            verb === 'apply' &&
+            owner.kind === 'authoring' &&
+            owner.rebaseValues === true &&
+            params.values !== undefined
+          if (verb !== 'execute' && !branchEdit && params.baseRevision !== revision)
+            fail('stale', { revision })
           if (params.progress) priorProgress ??= progress as LiveParams | undefined
         }
         canCommit()
@@ -335,7 +341,10 @@ export function openSession(options: LiveOptions) {
       } catch (e) {
         // A failed "next" can block a run without a document write. A throwing
         // commit may even have published its source before losing its receipt.
-        let unknown = scope.closed || committed
+        let unknown =
+          scope.closed ||
+          committed ||
+          (owner.kind === 'authoring' && e instanceof Error && e.message === 'authoring.uncertain')
         if (!unknown && priorProgress && grants.get(token) === g) {
           try {
             const state = owner.observe().progress as LiveParams | undefined

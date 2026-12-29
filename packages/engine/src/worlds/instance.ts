@@ -310,8 +310,20 @@ export class Instance {
       simulation: this.simulation.snapshot(),
       scenes: this.placements.state(),
       clock: this.clock.save(),
-      inbox: this.inbox.map((input) => {
-        if (!('event' in input)) reject('unsupported', this.handle, 'snapshot')
+      inbox: this.inbox.map((input, index) => {
+        if (!('event' in input))
+          throw new EngineFault(
+            issue('world.unsupported', {
+              kind: 'rejection',
+              path: ['inbox', index],
+              context: {
+                committed: false,
+                id: this.handle.id,
+                generation: this.handle.generation,
+                operation: 'snapshot',
+              },
+            }),
+          )
         return { ...input }
       }),
       status: this.status,

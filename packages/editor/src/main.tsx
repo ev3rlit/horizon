@@ -69,6 +69,12 @@ function ChooseWorld({
             <Layers />
             멀티 월드
           </a>
+          <a className="button" href="./continuous.html">
+            <Columns2 /> 연속 월드 저작
+          </a>
+          <a className="button" href="./?sample=continuous-widget">
+            <Columns2 /> 위젯 변경 검토
+          </a>
           <a className="button" href="./?sample=material-walk">
             <Globe />
             비의 공방 · 재질 산책
@@ -144,6 +150,23 @@ async function launch(file?: File) {
       return
     }
     const sample = query?.get('sample')
+    if (sample === 'continuous-widget') {
+      const { WidgetReview } = await import('./continuous/WidgetReview')
+      if (!closed) root.render(<WidgetReview />)
+      return
+    }
+    if (sample === 'continuous' && !location.pathname.endsWith('/continuous.html')) {
+      location.replace('./continuous.html' + location.search)
+      return
+    }
+    if (location.pathname.endsWith('/continuous.html')) {
+      const { Authoring } = await import('./continuous/Authoring')
+      if (!closed) {
+        document.title = '연속 월드 저작 · Everlight'
+        root.render(<Authoring />)
+      }
+      return
+    }
     if (sample === 'live-canvas' || sample === 'live-editor') {
       if (!liveProfile || (sample === 'live-editor' && liveProfile !== 'editor-game')) {
         const command = sample === 'live-canvas' ? 'live:canvas' : 'live:editor'

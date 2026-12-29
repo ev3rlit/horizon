@@ -57,6 +57,12 @@ export function createUploads(device: Device): Uploads {
   let queue: Waiting[] = []
   let written = 0
   const write = (storage: Storage, copy: number, place: Place, data: Uint8Array) => {
+    if (storage.vertices && place.kind === 'buffer') {
+      storage.vertices.write(place.offset, data, (bytes) => {
+        written += bytes
+      })
+      return
+    }
     const handle = storage.handles[copy]
     if (place.kind === 'buffer') {
       device.writeBuffer(handle as DeviceBuffer, place.offset, data)
