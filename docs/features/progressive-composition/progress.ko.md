@@ -2,6 +2,72 @@
 
 [기획](proposal.ko.md) · [전체 분석](analysis.ko.md) · [인수 시험](development.ko.md#cases) · [설계 피드백](feedback.ko.md) · [사용법](usage.ko.md) · [03 인수 기록](#implementation)
 
+<a id="castella-limbs"></a>
+
+## 2026-12-30 · 카스테라의 다리와 몸통
+
+네 다리가 몸통 안으로 겹치던 부분을 걷어내고 [어깨와 엉덩이의 둘레](../../../examples/procedural-modeling/castella/limbs.ts)를 다리와 연결했다. `legs`부터 하나의 닫힌 피부가 되며 `neck`이 들어오면 목까지 이어진다. [기존 발걸음](../../../examples/procedural-modeling/castella/stride.ts)을 몸통 기준으로 옮겨 피부에 적용하고 배 가운데로 갈수록 다리의 영향을 줄인다. 목·몸통과 네 다리의 잔털 22,400가닥은 같은 피부에서 자란다.
+
+**보행과 표면 검증.** `npm run test:progressive`의 [연결 시험](../../../tests/progressive-castella-limbs.test.ts)은 다리·목·마감 단계 각각의 미리보기와 완성 메시에서 닫힌 표면, 면 방향, 무늬 좌표를 검사한다. 보행 다섯 시점에서 정강이와 발굽을 기존 좌표와 대조해 오차가 0.01mm 이내임을 확인했다. [잔털 시험](../../../tests/progressive-castella-groom.test.ts)은 네 다리의 잔털 밀도와 발목 움직임을 따른 뿌리의 위치를 검사한다.
+
+**관람 확인.** WebGPU에서 측면과 앞쪽 사선으로 각 여덟 시점을 확대해 확인했다. 사용자가 Live Canvas에서 보고 이 정도면 충분하다고 답해 해당 모양과 보행을 유지했다.
+
+<a id="castella-coat"></a>
+
+## 2026-12-29 · 카스테라의 잔털과 어깨
+
+사용자가 첨부한 확대 화면에서 목 아래쪽의 둥근 경계가 가슴의 얼룩을 가로질렀다. 걸을 때 두 표면이 따로 움직여 목을 끼워 넣은 것처럼 보였다. 몸통과 목을 차례대로 조립할 수 있도록 원본 선언은 유지했다. 목까지 도착하면 [어깨 단면을 보간](../../../examples/procedural-modeling/castella/mantle.ts)해 엉덩이부터 목 끝까지 닫힌 표면 하나를 만든다. 어깨에서 목으로 올라갈수록 목 회전의 영향을 키운다. [얼룩](../../../examples/procedural-modeling/castella/coat.ts)은 움직이기 전 위치를 따르고 갈기는 목과 함께 휜다.
+
+[몸과 얼굴, 다리](../../../examples/procedural-modeling/castella/down.ts)에 짧은 잔털 27,000가닥을 심었다. [두 귀에 3,200가닥, 두 뿔 끝에 2,400가닥](../../../examples/procedural-modeling/castella/fringe.ts)을 두 구간으로 휘어지게 만들었다. 귓바퀴 가장자리는 크림색, 귀 안쪽은 살구색, 뿔 끝은 밤색이다. 각 가닥은 피부의 움직임을 따르며 별도의 털 물리 계산은 없다.
+
+기본 목 길이 565mm의 완성 메시에서 몸통과 목의 잔털 16,000가닥을 분류했다. 몸통에 고정된 10,125가닥과 목 위쪽의 2,643가닥은 같은 메시를 재사용하고, 어깨 주변 3,232가닥만 보행 자세에 맞춰 다시 휜다. 이는 변형하는 가닥 수의 비교다.
+
+`npm run test:progressive`에서 [연결 시험](../../../tests/progressive-castella-mantle.test.ts)은 목 길이 345·565·765mm의 미리보기와 완성 메시가 하나로 닫히는지, 걸을 때 표면과 무늬가 유지되는지 확인한다. [귀와 뿔 시험](../../../tests/progressive-castella-fringe.test.ts)과 [잔털 시험](../../../tests/progressive-castella-groom.test.ts)은 털의 뿌리가 실제 피부에 닿는지 표본을 검사하고, 다리와 귀의 움직임을 따라가는지 확인한다.
+
+**작동과 화면 검증 통과.** 머리와 다리까지 완성한 상태에서 [보행·대기 동작](../../../tests/live-runtime/castella-motion.mjs)과 [카메라·얼룩 편집·되돌리기](../../../tests/live-runtime/castella-camera.mjs)를 Apple M1 Max의 Chrome에서 WebGPU와 WebGL 2로 각각 확인했다. 여섯 조립 구간마다 미리보기의 표시 데이터를 검사했다. WebGPU에서 시각을 지정해 촬영한 8초 영상에서 걸을 때 목 아래의 둥근 경계가 사라지고 귓바퀴와 뿔의 외곽에 가는 털이 보였다. 사용자 관람 의견은 아직 기록하지 않았다.
+
+<a id="castella-walk"></a>
+
+## 2026-12-29 · 카스테라의 걸음
+
+[기린 보행 연구](https://doi.org/10.1242/jeb.159277)에서 한 주기 중 발이 땅에 닿는 비율 70%, 같은 쪽 뒷발과 앞발의 착지 간격 14%, 한 주기에 두 번 움직이는 목을 참고했다. 카스테라의 한 주기 1.3초와 이동 거리 56cm는 캐릭터에 맞춘 연출값이다.
+
+[네 다리](../../../examples/procedural-modeling/castella/stride.ts)는 `gait`로 발굽의 경로를 정하고 `solveRigidChain`으로 관절을 굽힌다. [관람 창의 보행](../../../examples/procedural-modeling/castella/walk.ts)은 바닥과 디딘 발을 같은 거리만큼 움직여 카스테라를 따라가는 시점을 만든다. 스페이스바로 걸음을 멈춰도 눈·귀·꼬리의 시간은 흐른다. 이 동작은 게임 월드의 위치를 바꾸지 않는다.
+
+`npm run test:progressive`의 [보행 시험](../../../tests/progressive-castella-stride.test.ts)은 한 주기의 400개 시점에서 두 발 이상이 닿는지, 관절 사이 길이가 일정한지 확인한다. 미리보기와 완성 메시에서 디딘 발의 위치 오차는 1µm 이내였다. 100개 시점에서 각각 정지를 요청해 네 발이 닿은 뒤 정지하고 같은 자세에서 출발하는지 검사한다. [무늬 시험](../../../tests/progressive-castella-walk-coat.test.ts)은 다리가 굽혀질 때도 털 무늬가 원래 표면 좌표를 따르는지 확인한다.
+
+**사용자 관찰과 원자료.** 사용자는 앞다리와 뒷다리가 함께 움직이는지 물었다. [슬로모션 22~31초](https://www.youtube.com/watch?v=Li0HaHnH7Mg&t=22s)와 [샌디에이고 동물원 새끼 기린 22~24초](https://www.youtube.com/watch?v=fxRckWZDla4&t=22s)에서 같은 쪽 뒷발이 앞발보다 먼저 움직이고, 두 발이 함께 떠 있다가 뒷발이 먼저 닿는 모습을 확인했다. 보행 순서 비교는 통과했다. 별도 첫 관람자 평가는 미실행이다.
+
+**실사와 비교한 뒤 바꾼 점.** [연구의 그림 2와 4](https://rvc-repository.worktribe.com/preview/1384470/11864.pdf#page=10)에서는 앞발이 조금 더 오래 닿고 앞발을 디딘 직후 목이 가장 곧게 선다. 카스테라의 앞발과 뒷발은 처음에 모두 한 주기의 70%를 디뎠다. 지금은 앞발 72%, 뒷발 68%로 나눴다. 같은 쪽 두 발이 함께 떠 있는 시간은 0.208초에서 0.182초로 줄었고 착지 간격은 0.182초를 유지한다. 이 수치는 카스테라의 설정으로 계산했다.
+
+**표현 검토 통과.** 같은 시각의 측면 영상을 절반 속도로 나란히 비교했다. 앞발은 공중에 있는 시간의 40% 지점에서 발목 높이가 최대가 되고 발끝을 펴며 착지한다. 뒷발은 54% 지점에서 가장 높다. 한 주기 2,000개 시점에서 어깨·앞다리 중간 관절·발굽이 이루는 각도는 접지 중 좌우 평균 약 149°에서 167°로 늘었다. 골반에 이어 어깨로 체중을 옮기고, 앞발이 닿은 뒤 목을 세우며 머리는 약 0.06초 늦게 작게 움직인다. 각도와 지연은 이 캐릭터의 연출값이다. 생후 2주 개체의 관절각과 접지 시간을 정량적으로 재현하는 시험은 미실행이다.
+
+**수정 후 사용자 관람 통과.** 같은 Live Canvas 창에 세 가지 변경을 반영하고 이전 걸음과 비교한 영상을 제공했다. 사용자는 새 걸음에 “괜찮넹”이라고 답했다. 그대로 유지했다.
+
+**합성과 작동 검증 통과.** [합성 시험](../../../tests/progressive-castella-motion.test.ts)에서 목 길이 345mm와 765mm를 비교했다. 같은 시각에 눈의 높이가 410mm 넘게 달라져도 발굽 위치와 눈 깜빡임이 유지됐다. Apple M1 Max의 Chrome에서 WebGPU와 WebGL 2 각각 [보행·정지·재개와 대기 동작](../../../tests/live-runtime/castella-motion.mjs), [카메라·모델 편집·복원](../../../tests/live-runtime/castella-camera.mjs)을 통과했다. WebGPU 측면 영상은 1280×720, 24fps로 시각을 지정해 촬영했다. 실시간 프레임 성능 비교는 미실행이다.
+
+## 2026-12-29 · 카스테라의 대기 동작
+
+사용자는 눈을 깜빡이고 귀와 꼬리를 움직이는 모습을 요청했다. [제스처 선언](../../../examples/procedural-modeling/castella/idle.ts)에서 `curve.hermite`와 `time.loop`로 동작별 리듬을 정한다. [눈꺼풀](../../../examples/procedural-modeling/castella/eyelids.ts)은 눈 주변의 곡면을 따라 닫히며 속눈썹이 내려온다. 귀는 두 축으로 움직이고 꼬리는 몸통 쪽에서 끝털까지 세 관절이 0초, 0.12초, 0.25초의 지연을 두고 반응한다. 동작의 길이와 각도는 이 캐릭터를 위한 연출값이다.
+
+[관람 창](../../../packages/editor/src/live/canvas.ts)은 브라우저 시각을 [스튜디오](../../../examples/procedural-modeling/studio.ts)에 넘긴다. 자세는 기본 형상에서 매번 계산한다. 모델을 수정하면 새 형상에 연결하고 같은 시계를 이어 쓴다. 움직이는 부위만 새 메시를 받는다. 가만히 있는 동안 화면 누적이 끝나면 GPU 제출을 쉰다. 외부 편집 없이 눈을 깜빡이거나 귀를 움직여도 모델 원본과 되돌리기 이력은 유지된다.
+
+첫 전신 촬영본에서 꼬리가 휠 때 밝은 줄이 표면을 지나가는 문제가 보였다. [꼬리 재질](../../../examples/procedural-modeling/castella/coat.ts)이 기본 자세의 좌표로 무늬를 계산하도록 바꿨다. [CPU 시험](../../../tests/progressive-castella-motion.test.ts)은 조절 범위 양 끝의 눈, 미리보기 단계의 귀, 꼬리 연결과 좌표 보존, 원본 메시 재사용을 검사한다.
+
+`node --import tsx tests/live-runtime/castella-motion.mjs`는 [같은 시각의 렌더링](../../../tests/live-runtime/castella-motion.mjs)을 Chrome의 WebGPU와 WebGL 2에서 각각 검사한다. 1280×720 얼굴 근접 화면에서 0초, 0.563초, 1.24초, 1.58초의 귀와 눈 영역을 비교한다. 전신에서는 꼬리의 양방향 움직임을 확인하고 카메라 회전 후 목·눈·귀를 함께 편집하고 취소한다. 실제 첫 관람자의 동작 평가는 아직 없다.
+
+**실행 결과.** Apple M1 Max에서 두 API 모두 동작 시험을 통과했다. 시작 화면과 비교해 녹색 채널이 32단계 넘게 바뀐 픽셀은 눈을 감았을 때 WebGPU 7,643개, WebGL 2 7,586개였고 다시 뜬 후에는 261개와 298개였다. 한쪽 귀의 측정 영역은 두 API 모두 1,827개가 바뀌었다. 10초 전신 영상은 WebGPU로 각 시각을 1/24초 간격으로 지정해 240장으로 만들었다. 이 영상의 재생률은 실시간 처리 속도를 측정한 값이 아니다.
+
+## 2026-12-29 · 카스테라와 관람 카메라
+
+**실제 관람과 수정.** 사용자는 아기 기린을 보면서 카메라를 직접 돌리고 싶다고 했고, 얼굴과 몸의 얼룩이 서로 다르며 귀만 따로 붙인 듯하다고 지적했다. 같은 Live Canvas 세션에서 [여섯 구간](usage.ko.md#castella)을 조립하는 중에 두 차례 함수를 교체했다. 마지막 갈기와 꼬리까지 받은 7판은 12그룹, 27배치로 다음 입력을 기다린다. [아기 기린 사진](https://www.jutarnji.hr/vaumijau/aktualno/novo-mladunce-zirafe-zooloski-vrt-rodenje-15632343)은 비례와 귀의 방향을 관찰하는 데 썼다. 기하와 재질은 Everlight 선언으로 작성했다.
+
+**수정한 결과.** [몸과 머리](../../../examples/procedural-modeling/castella/coat.ts)가 같은 공간에서 얼룩 함수를 평가하고 귀 뿌리에도 같은 색을 쓴다. [귀](../../../examples/procedural-modeling/castella/design.ts)는 머리 안쪽에서 시작해 바깥으로 벌어지는 단면을 접었다. 안쪽의 분홍빛은 이 표면의 좌표를 따른다. 털은 고정 자세에서 짧은 결을 표현한 재질이다. 움직이는 털과 동물의 골격 애니메이션은 검증하지 않았다.
+
+**재현.** `npm run test:progressive`의 [카스테라 시험](../../../tests/progressive-castella.test.ts)은 발굽 접지, 목과 머리의 관계, 귀와 눈의 독립적인 조절, 무늬 수정, 조립 이력과 패키지 복원을 검사한다. 실제 7판의 패키지도 `--open`으로 다른 서버에서 열었다. 원본 다이제스트와 조절값을 대조했고 새로 합성한 완성본과 메시·배치를 비교했다.
+
+`node --import tsx tests/live-runtime/castella-camera.mjs`로 Chrome에서 WebGPU와 WebGL 2를 각각 검사한다. [카메라 시험](../../../tests/live-runtime/castella-camera.mjs)은 회전, 휠, Shift 드래그, 두 손가락 입력, 편집과 시점 유지, 기본 구도 복귀, 편집 취소를 확인한다. 같은 측면에서 얼룩 크기를 166에서 230 mm로 바꿔 볼과 몸통의 픽셀 변화와 발목의 유지를 비교했다. 매 프레임 휠 입력을 보내는 중에도 새 판이 표시됐다. 터치는 Chrome의 모의 입력을 사용했다. 제작에 참여하지 않은 별도 관람자의 첫인상과 수정 후 사용자의 만족도는 확인하지 않았다.
+
 <a id="implementation"></a>
 
 ## 2026-12-29 · 03 Ultra 통합 구현
@@ -227,7 +293,7 @@ node --import tsx packages/cli/src/main.ts describe api openSession --module eve
 
 ## 보조 코드까지 포함한 작성량
 
-아래로 [비교 표](analysis.ko.md#model)의 파일별 수치를 확인한다. 같은 파일을 여러 변형이 참조해도 한 번만 센다. 새 작성 도구를 도입할 경우 작성자 전용 코드를 별도 공용 경로로 옮겨도 비교에 포함한다.
+[이전 비교 표](analysis.ko.md#model)와 같은 방식으로 현재 파일별 작성량을 확인한다. 공통 작성 함수는 엔진으로 옮겼으므로 현재 수치는 이전 측정값과 다를 수 있다. 같은 파일을 여러 변형이 참조해도 한 번만 센다. 새 작성 도구를 도입할 경우 작성자 전용 코드를 별도 공용 경로로 옮겨도 비교에 포함한다.
 
 ```sh
 node --input-type=module <<'JS'
@@ -240,7 +306,7 @@ for (const file of ['examples/procedural-modeling/author.mts',
  'examples/procedural-modeling/motorcycle/power.ts',
  'examples/procedural-modeling/motorcycle/body.ts',
  'examples/procedural-modeling/motorcycle/fixtures.ts',
- 'examples/procedural-modeling/motorcycle/workshop.ts',
+ 'packages/engine/src/modeling/parts.ts',
  'examples/procedural-modeling/motorcycle/author.mts',
                     'docs/features/live-authoring/ember/parts.mts']) {
   const code = await format(readFileSync(file, 'utf8'), { ...await resolveConfig(file), filepath: file })

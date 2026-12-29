@@ -5,10 +5,10 @@
   background: #15181b;
   overflow: hidden;
 }
-.live-only {
-  cursor: none;
-}
 .live-stage {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
   min-width: 0;
   min-height: 0;
 }

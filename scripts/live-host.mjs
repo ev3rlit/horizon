@@ -4,10 +4,21 @@ import { pathToFileURL } from 'node:url'
 import { openSession, createLiveGame, createLiveWorlds } from 'everlight-engine/live'
 import { bindLive } from './live/index.mjs'
 import { exportSlots } from './live/export.mjs'
+import { liveModels } from '../packages/editor/src/live/models.ts'
 
 const token = () => randomBytes(32).toString('hex')
 const editor = ['read', 'edit', 'play', 'configure', 'input', 'state']
 const profiles = ['headless', 'canvas', 'editor-game']
+
+const editorProjects = {
+  talus: async () =>
+    (await import('../examples/procedural-modeling/pickup/authoring.ts')).talusProject('finish', 2080),
+  ember: async () =>
+    (await import('../examples/procedural-modeling/motorcycle/design.ts')).motorcycleProject('finish'),
+  castella: async () =>
+    (await import('../examples/procedural-modeling/castella/design.ts')).castellaProject(),
+}
+
 /** Opt-in development host. The application can register its own executing owners. */
 export async function startLiveHost({
   profile = 'headless',
@@ -24,7 +35,7 @@ export async function startLiveHost({
 } = {}) {
   if (
     !profiles.includes(profile) ||
-    !['talus', 'ember'].includes(model) ||
+    !liveModels.includes(model) ||
     !/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)
   )
     throw Error('live.profile')
@@ -67,18 +78,7 @@ export async function startLiveHost({
       if (profile !== 'headless') {
         const { createLiveModel, createLiveUI } =
           await import('../packages/editor/src/live/documents.ts')
-        const open =
-          project ??
-          (profile === 'canvas'
-            ? undefined
-            : model === 'ember'
-              ? (await import('../examples/procedural-modeling/motorcycle/design.ts')).motorcycleProject(
-                  'finish',
-                )
-              : (await import('../examples/procedural-modeling/pickup/authoring.ts')).talusProject(
-                  'finish',
-                  2080,
-                ))
+        const open = project ?? (profile === 'canvas' ? undefined : await editorProjects[model]())
         session.register(createLiveModel({ id: model, open }))
         if (profile === 'editor-game') session.register(createLiveUI())
       }

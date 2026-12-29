@@ -3,5 +3,13 @@
   "compilerOptions": {
     "lib": ["ESNext", "DOM", "DOM.Iterable"]
   },
-  "include": ["*.ts", "gallery/*.ts", "rally/*.ts", "pickup/*.ts", "pickup/*.tsx"]
+  "include": [
+    "*.ts",
+    "gallery/*.ts",
+    "rally/*.ts",
+    "pickup/*.ts",
+    "pickup/*.tsx",
+    "castella/*.ts",
+    "motorcycle/*.ts"
+  ]
 }

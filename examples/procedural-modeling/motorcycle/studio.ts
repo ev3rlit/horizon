@@ -9,12 +9,8 @@ import {
   localShadows,
 } from '@everlight/rendering/features'
 import { rectangle } from '../rally/ground'
-import { studio } from '../rally/scene'
-import { base } from '../rally/parts'
 import { paint, treatments } from '../rally/paint'
-import { photoDocument, photoSet } from '../rally/photography'
-import { studioFor } from '../pickup/viewport'
-import { lens, type Exhibit, type Shot } from '../pickup/studio'
+import { lens, photoStage, studioFor, type Exhibit } from '../studio'
 
 const x = f.coordinate('x')
 const z = f.coordinate('z')
@@ -65,12 +61,11 @@ const trim: Readonly<Record<string, Partial<ReturnType<typeof paint>> | undefine
   steel: { metallic: 0.9 },
 }
 export const motorcycleStudio = studioFor<Exhibit>((env) => {
-  const make = studio(),
-    place = photoSet(env)
+  const stage = photoStage(env, 'ember', contact)
   return {
     document: render.define(
       'EmberPhoto',
-      photoDocument('studio', env, 'photo', false, contact),
+      stage.document,
       // Match the sampling neighbourhood to the 15 mm fin spacing.
       render.remove('lighting.occlusion', 'feature'),
       ambientOcclusion({ radiusM: 0.075, biasM: 0.0015, samples: 24 }),
@@ -83,19 +78,19 @@ export const motorcycleStudio = studioFor<Exhibit>((env) => {
       ...finishMaterials,
     ),
     world({ artifact, dimensions }, _, revision) {
-      const assembled = make(artifact, base, 'studio', (i, state) => {
-        const role = i.material!
-        const material = { ...paint(i, state), ...trim[role] }
-        if (role === 'saddle' || role === 'thread' || role === 'leather')
-          return { ...material, program: upholstery[role] }
-        const treatment = finishProgram(i.mesh.id, role) ?? treatments[role]
-        if (treatment === 'emberLens')
-          return { ...material, program: treatment, extra: [dimensions.lampHeight / 1000] }
-        return treatment ? { ...material, program: treatment } : material
-      })
-      return place(
-        { ...assembled, id: 'ember', revision },
-        'studio',
+      return stage.world(
+        artifact,
+        revision,
+        (i) => {
+          const role = i.material!
+          const material = { ...paint(i, { red: false, lit: false }), ...trim[role] }
+          if (role === 'saddle' || role === 'thread' || role === 'leather')
+            return { ...material, program: upholstery[role] }
+          const treatment = finishProgram(i.mesh.id, role) ?? treatments[role]
+          if (treatment === 'emberLens')
+            return { ...material, program: treatment, extra: [dimensions.lampHeight / 1000] }
+          return treatment ? { ...material, program: treatment } : material
+        },
         {
           'bike.present': Number(!!artifact.instances.length),
         },
@@ -118,7 +113,10 @@ export type DetailShot = keyof typeof details
 export const isDetailShot = (shot: string | null): shot is DetailShot =>
   !!shot && Object.hasOwn(details, shot)
 
-export function motorcycleLens(shot: Shot | DetailShot, aspect: number) {
+export const motorcyclePivot = (shot: string) =>
+  isDetailShot(shot) ? details[shot].target : ([0, 0.52, 0] as const)
+
+export function motorcycleLens(shot: string, aspect: number) {
   if (isDetailShot(shot)) {
     const { eye, target } = details[shot]
     return { ...lens(eye, target, aspect), iso: 164 }
@@ -129,5 +127,5 @@ export function motorcycleLens(shot: Shot | DetailShot, aspect: number) {
       : shot === 'box'
         ? ([2.85, 1.6, 2.2] as const)
         : ([3.68, 1, -0.72] as const)
-  return { ...lens(eye, [0, 0.52, 0], aspect), iso: 164 }
+  return { ...lens(eye, motorcyclePivot(shot), aspect), iso: 164 }
 }

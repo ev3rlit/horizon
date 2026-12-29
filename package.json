@@ -15,6 +15,8 @@
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx tests/*.test.mjs tests/gameplay/*.test.ts",
     "live:canvas": "node --import tsx scripts/live-editor.mjs",
     "live:moto": "node --import tsx scripts/live-editor.mjs --model ember",
+    "live:giraffe": "node --import tsx scripts/live-editor.mjs --model castella",
+    "live:castella": "node --import tsx scripts/live-editor.mjs --model castella",
     "live:editor": "node --import tsx scripts/live-editor.mjs --profile editor-game",
     "test:progressive": "node --import tsx --test --test-concurrency=2 tests/progressive*.test.ts tests/live-runtime/progressive*.test.ts",
     "test:progressive:integration": "node --import tsx --test --test-concurrency=1 tests/live-runtime/progressive-transports.mjs tests/live-runtime/progressive-author.mjs",

@@ -4,6 +4,57 @@
 
 [설계](contract.ko.md) · [인수 기준](development.ko.md#cases) · [실행 결과](progress.ko.md#implementation)
 
+<a id="castella"></a>
+
+<a id="giraffe"></a>
+
+## 기린
+
+[한 파일에 모은 기린 선언](../../../examples/procedural-modeling/castella/design.ts)은 몸통, 네 다리, 목, 머리, 표정, 갈기와 꼬리를 여섯 구간으로 합성한다. 구간별로 멈췄다가 [외부 작성기](../../../examples/procedural-modeling/castella/author.mts)로 수정하거나 계속 조립할 수 있다.
+
+저장소 루트에서 `npm run live:giraffe`를 실행한다. 출력된 주소를 브라우저에서 열면 처음에는 조명과 바닥만 보인다. 주소 끝에 `&shot=front`를 붙이면 앞에서 비스듬히 보고, `&shot=face`를 붙이면 얼굴을 가까이서 본다. WebGL 2로 시작하려면 `npm run live:giraffe -- --api webgl2`를 쓴다.
+
+**카메라는 각 창에서 따로 움직인다.** 드래그로 회전하고 휠이나 두 손가락 핀치로 확대·축소한다. Shift를 누른 채 끌거나 오른쪽 버튼으로 끌면 화면을 평행 이동한다. 더블클릭으로 처음 구도로 돌아간다. 조립, 수정, 되돌리기를 진행해도 현재 구도가 유지된다.
+
+**기린은 조립하는 도중에도 움직인다.** Live Canvas에서 `legs`가 들어오면 걷기 시작한다. `head`에서 귀가 쫑긋하고 `face`에서 눈을 깜빡이며 `finish`에서 꼬리가 움직인다. [동작 곡선](../../../examples/procedural-modeling/castella/idle.ts)의 `idleAt`에서 `blink`의 시작 시점을 추가하면 [두 눈과 속눈썹](../../../examples/procedural-modeling/castella/eyelids.ts)이 함께 반응한다. 자세는 관람 창에서 계산하며 모델 패키지에는 편집한 기본 형상이 남는다.
+
+**어깨와 잔털을 가까이서 본다.** `legs`를 추가하면 [네 다리와 몸통](../../../examples/procedural-modeling/castella/limbs.ts)이 한 표면으로 이어진다. `&shot=side&motion=walk`에서 어깨와 엉덩이가 걸음에 따라 부드럽게 휘는 모습을 볼 수 있다. `neck`을 추가하면 [목까지](../../../examples/procedural-modeling/castella/mantle.ts) 이어진다. `head`를 추가한 뒤 `&shot=face&motion=play`에서 [귀와 뿔 끝의 털](../../../examples/procedural-modeling/castella/fringe.ts)을 볼 수 있다. 잔털은 몸의 움직임을 따라간다.
+
+**스페이스바로 멈추고 다시 걷는다.** 네 발을 모두 디딘 뒤 멈추며 눈, 귀, 꼬리는 계속 움직인다. 주소 끝에 `&shot=side&motion=walk`를 붙이면 기린을 화면 중앙에 두고 옆에서 따라간다. 발굽이 땅에 닿은 동안 바닥 선과 발굽 사이 간격을 살펴볼 수 있다.
+
+옆에서는 앞다리가 먼저 접혔다가 착지 전에 펴지는 모습이 잘 보인다. 정면에서는 골반에 이어 어깨가 움직이고 목과 머리가 따라간다. [보행 선언](../../../examples/procedural-modeling/castella/stride.ts)의 `fore`와 `hind`에서 각각 `duty`로 접지 비율을 정하고 `crest`로 발을 들어 올리는 구간에서 최고점에 도달할 시점을 정한다. [실제 기린 영상과 비교한 기록](progress.ko.md#castella-walk)에 설정값과 검증 방법을 남겼다.
+
+시스템에서 동작 줄이기를 사용 중이면 정지 상태로 열린다. `&motion=walk`는 보행과 대기 동작을 함께 재생하고 `&motion=play`는 대기 동작만 재생한다. `&motion=still`은 기본 형상에서 정지한다. 어느 경우에도 카메라를 돌릴 수 있다.
+
+두 번째 터미널에서 서버가 출력한 `SESSION=...` 한 줄을 실행한다. 연결 파일은 공유하지 않는다. 아래 명령은 한 줄씩 실행하며 어느 구간에서도 기다릴 수 있다.
+
+```sh
+giraffe() {
+  node --import tsx examples/procedural-modeling/castella/author.mts "$SESSION" "$@"
+}
+giraffe body
+giraffe legs
+giraffe neck
+giraffe head
+giraffe earSpan 166
+giraffe face
+giraffe finish
+giraffe spotSize 145
+giraffe undo
+giraffe status
+```
+
+처음부터 완성본을 보고 싶으면 빈 세션에서 `giraffe finish`만 실행한다. `finish`는 마지막 부품까지 추가하고 다음 지시를 기다린다. `end`는 이번 조립을 종료한다. `refresh`는 현재까지 보낸 그룹에 수정된 모델 함수를 반영하며 조절값을 유지한다.
+
+| 조절값 | 기본값과 허용 범위(mm) | 관찰할 변화 |
+| --- | --- | --- |
+| `neckLength` | 565 · 345~765 | 어깨는 그대로 두고 머리와 갈기가 목을 따라간다. |
+| `earSpan` | 148 · 90~210 | 양쪽 귓바퀴의 폭이 함께 바뀐다. |
+| `eyeSize` | 42 · 26~55 | 두 눈의 반지름이 바뀐다. |
+| `spotSize` | 166 · 75~275 | 몸부터 볼과 귀 뿌리까지 무늬가 함께 바뀐다. |
+
+`giraffe export`는 `.everlight-exports/castella.model.package`를 처음 한 번 만든다. 기존 파일은 덮어쓰지 않는다. 같은 저장소에서 `npm run live:giraffe -- --port 5858 --open .everlight-exports/castella.model.package`로 저장된 선언을 다른 창에서 확인할 수 있다. 패키지에는 몸통·다리·목의 선언이 각각 남는다. 이 저장소의 실행기가 열 때마다 [피부와 잔털](../../../examples/procedural-modeling/castella/groom.ts)을 합성하고 [털 재질](../../../examples/procedural-modeling/castella/coat.ts)과 [조명](../../../examples/procedural-modeling/castella/studio.ts)을 적용한다.
+
 ## 순수 계산으로 시작하기
 
 [설치 소비자](../../../tests/fixtures/progressive-consumer.mts)는 아래 일곱 주문을 3개씩 합산한다. 누적값은 16 → 31 → 38이다. 중간값은 다음 계산의 초기값이 된다.
@@ -42,9 +93,9 @@ try {
 
 ## 같은 부품에서 분할식 바꾸기
 
-[EMBER 선언](../../../examples/procedural-modeling/motorcycle/design.ts)을 [화면 없는 실행](../../../examples/procedural-modeling/motorcycle/standalone.ts)과 두 CLI가 함께 읽는다. `c`는 Operation의 `collection`이다. `ids`와 `sections`는 `everlight-engine/progressive`에서 가져온다.
+[모터사이클 선언](../../../examples/procedural-modeling/motorcycle/design.ts)을 [화면 없는 실행](../../../examples/procedural-modeling/motorcycle/standalone.ts)과 두 CLI가 함께 읽는다. `c`는 Operation의 `collection`이다. `ids`와 `sections`는 `everlight-engine/progressive`에서 가져온다.
 
-| 분할식 | EMBER 확정 횟수 | 열린 입력에서의 조건 |
+| 분할식 | 모터사이클 확정 횟수 | 열린 입력에서의 조건 |
 | --- | ---: | --- |
 | `list(ids)` | 1 | `cut` 또는 `end` |
 | `sections` | 5 | 해당 단계 닫기 |
@@ -54,7 +105,7 @@ try {
 
 자식 선언의 한 묶음은 부모가 더 쪼개지 않는다. `cutAfter: true`는 상위에서도 유지한다. 직접 작성한 그 밖의 식은 입력이 닫힌 뒤 계산한다. 분할식이 원래 키를 빠뜨리거나 두 번 쓰거나 순서를 바꾸면 거절한다. 여러 제안을 동시에 확정할 수 없는 위젯은 `uiProposals`와 `bindUIProposals`로 한 건씩 처리한다. 실행 중인 게임의 임의 효과를 자동으로 분할하지 않는다.
 
-## 뷰포트 밖에서 EMBER 조립하기
+## 뷰포트 밖에서 모터사이클 조립하기
 
 `npm run live:moto`로 호스트를 연다. 터미널에 출력된 주소로 접속하고 다른 터미널에 출력된 `SESSION=…` 줄을 입력한다. 주소 끝에 `&shot=saddle`을 붙이면 안장을 확대한다. 뷰포트는 읽기 전용이다.
 
@@ -75,7 +126,7 @@ ember end
 
 차체는 90배치다. 두 번의 미리보기에서는 99개와 108개를 보여 주고 저장은 90개만 한다. 머드가드가 도착하면 112개가 확정된다. `upholster`는 이미 확정된 안장 함수를 교체해 113배치로 만든다. 시트 높이와 마감 부품을 그대로 둔다. `undo`·`redo` 후에는 `resume`으로 대기 중인 진행을 다시 열어야 한다. `end`는 입력을 닫는다. `ready`가 남으면 `next`를 한 번에 하나씩 호출한다. 대기 중에는 폴링할 필요가 없다.
 
-[절차적 가죽·테두리·실](../../../examples/procedural-modeling/motorcycle/materials.ts)은 EMBER 스튜디오가 재질 역할을 해석할 때 적용한다. 모델 패키지에는 편집 가능한 형상과 재질 참조를 저장한다. 셰이더와 실행 중인 세션은 포함하지 않는다. `npm run test:progressive:saddle` 실행 후 다음 명령으로 다시 열 수 있다.
+[절차적 가죽·테두리·실](../../../examples/procedural-modeling/motorcycle/materials.ts)은 모터사이클 스튜디오가 재질 역할을 해석할 때 적용한다. 모델 패키지에는 편집 가능한 형상과 재질 참조를 저장한다. 셰이더와 실행 중인 세션은 포함하지 않는다. `npm run test:progressive:saddle` 실행 후 다음 명령으로 다시 열 수 있다.
 
 ```sh
 npm run live:moto -- --open artifacts/live-runtime/ember-saddle-webgpu/ember-saddle.model.package
@@ -98,7 +149,7 @@ npm run live:moto -- --open artifacts/live-runtime/ember-saddle-webgpu/ember-sad
 
 [부품별 재질](../../../examples/procedural-modeling/motorcycle/finishes.ts)은 물체 좌표를 미터 단위로 읽는다. 등간격으로 원을 접는 함수를 타이어 홈과 계기판 눈금에 함께 사용한다. 홈은 색·거칠기·법선으로 보인다. 충돌 형상과 타이어의 외곽선은 유지된다. 배기관의 색과 바늘은 고정된 연출이다.
 
-[EMBER 스튜디오](../../../examples/procedural-modeling/motorcycle/studio.ts)는 모터사이클 옆에 그림자를 드리우는 보조광을 둔다. 냉각핀 간격 15 mm를 고려해 주변광 차폐 반경은 75 mm로 설정했다. 탱크 줄무늬 위로 도장의 반사광이 이어지고, 엔진에 가까운 배기관 굴곡에만 열변색이 보인다. [렌즈 표면](../../../examples/procedural-modeling/motorcycle/optics.ts)은 발광과 표면 기울기로 표현하며 유리 내부의 굴절은 계산하지 않는다.
+[모터사이클 스튜디오](../../../examples/procedural-modeling/motorcycle/studio.ts)는 모터사이클 옆에 그림자를 드리우는 보조광을 둔다. 냉각핀 간격 15 mm를 고려해 주변광 차폐 반경은 75 mm로 설정했다. 탱크 줄무늬 위로 도장의 반사광이 이어지고, 엔진에 가까운 배기관 굴곡에만 열변색이 보인다. [렌즈 표면](../../../examples/procedural-modeling/motorcycle/optics.ts)은 발광과 표면 기울기로 표현하며 유리 내부의 굴절은 계산하지 않는다.
 
 `npm run test:progressive:finishes`로 WebGPU와 WebGL 2에서 같은 구도를 캡처한다. `artifacts/live-runtime/ember-studio-{webgpu,webgl2}/` 아래에 전체 모습 `bike.png`, 전방 사선 `front.png`와 위의 여섯 확대 화면이 저장된다. 전조등을 815 mm에서 865 mm로 올린 화면은 `raised.png`, 되돌린 직후의 안정된 화면은 `restored.png`, 같은 세션을 다시 연 화면은 `reopened.png`다.
 

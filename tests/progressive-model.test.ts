@@ -6,44 +6,36 @@ import {
   projectDigest,
   type ProjectSource,
 } from 'everlight-engine/authoring'
-import {
-  bindModelParts,
-  compileModelProject,
-  extendModelAssembly,
-  modelAssemblySource,
-  modelParts,
-  openModelProject,
-  type ModelAssembly,
-  type ModelGroupPart,
-  type ProjectDocument,
-  type ProjectEvaluation,
-  type ProjectOpen,
-} from 'everlight-engine/modeling'
+import * as modeling from 'everlight-engine/modeling'
 import { compileProgressive, progressive, sections, type Report } from 'everlight-engine/progressive'
 import { err, issue, ok, type Result } from 'everlight-engine/result'
 import { motorcycleProject } from '../examples/procedural-modeling/motorcycle/design.ts'
 import { fixtures } from '../examples/procedural-modeling/motorcycle/fixtures.ts'
-import { group, pad, parts } from '../examples/procedural-modeling/motorcycle/workshop.ts'
 
 function read<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))
   return result.value
 }
 const scope = { id: 'ember', generation: 1 }
-const pack = (doc: ProjectDocument) => read(packModelProject(doc.read().source))
-const plan = read(compileProgressive(progressive<ModelGroupPart>([], sections), modelParts))
-const runOn = (doc: ProjectDocument) => read(plan.open(bindModelParts(doc), { input: 'open' }))
-function open(source: ProjectSource, validateCandidate?: ProjectOpen['validateCandidate']) {
-  return read(openModelProject(read(compileModelProject(source)), { scope, validateCandidate }))
+const pack = (doc: modeling.ProjectDocument) => read(packModelProject(doc.read().source))
+const plan = read(
+  compileProgressive(progressive<modeling.ModelGroupPart>([], sections), modeling.modelParts),
+)
+const runOn = (doc: modeling.ProjectDocument) =>
+  read(plan.open(modeling.bindModelParts(doc), { input: 'open' }))
+function open(source: ProjectSource, validateCandidate?: modeling.ProjectOpen['validateCandidate']) {
+  return read(
+    modeling.openModelProject(read(modeling.compileModelProject(source)), { scope, validateCandidate }),
+  )
 }
 const body = () => read(readModelProjectSync(motorcycleProject('body')))
-const append = (items: readonly ModelGroupPart[], more = false) => ({
+const append = (items: readonly modeling.ModelGroupPart[], more = false) => ({
   kind: 'append' as const,
   section: 'finish',
   items,
   ...(more && { more: true as const }),
 })
-function revise(state: Report, ...items: ModelGroupPart[]) {
+function revise(state: Report, ...items: modeling.ModelGroupPart[]) {
   return {
     kind: 'revise' as const,
     edits: items.map((item) => {
@@ -52,10 +44,10 @@ function revise(state: Report, ...items: ModelGroupPart[]) {
     }),
   }
 }
-const lamp = (model: ProjectEvaluation) =>
+const lamp = (model: modeling.ProjectEvaluation) =>
   model.artifact.instances.find((p) => p.mesh.id === 'lamp_grille')!.mesh.positions
-const [light, bars, guard] = fixtures.map((part) => modelParts.schema.parse(part))
-const wider: ModelGroupPart = JSON.parse(
+const [light, bars, guard] = fixtures.map((part) => modeling.modelParts.schema.parse(part))
+const wider: modeling.ModelGroupPart = JSON.parse(
   JSON.stringify(light).replace('["list",103,6]', '["list",110,6]'),
 )
 
@@ -101,7 +93,7 @@ test('PC08b/c | isolated structural previews, one final publication, separate la
   const after = doc.read().model
   assert.equal(after.artifact.instances.length, 112)
   const originalDetail = read(
-    read(compileModelProject(original.source)).evaluate(original.model.values, false),
+    read(modeling.compileModelProject(original.source)).evaluate(original.model.values, false),
   )
   assert.notDeepEqual(lamp(after), lamp(originalDetail))
   const final = pack(doc)
@@ -126,7 +118,7 @@ test('PC08b/c | isolated structural previews, one final publication, separate la
   assert.equal(doc.read().canRedo, false)
 })
 
-const assembly: ModelAssembly = {
+const assembly: modeling.ModelAssembly = {
   entry: 'scene.json',
   alias: 'parts',
   module: 'parts.json',
@@ -143,10 +135,12 @@ const assembly: ModelAssembly = {
   },
 }
 const make = (name: string, n = 10) =>
-  modelParts.schema.parse(group(name, name, parts(pad('steel', [0, 0, 0], [n, 10, 10]))))
+  modeling.modelParts.schema.parse(
+    modeling.group(name, name, modeling.parts(modeling.pad('steel', [0, 0, 0], [n, 10, 10]))),
+  )
 const tray = make('tray')
 const rear = make('rack')
-const baseSource = () => read(readModelProjectSync(modelAssemblySource(assembly, [tray])))
+const baseSource = () => read(readModelProjectSync(modeling.modelAssemblySource(assembly, [tray])))
 
 test('PC08a/09 | hand-formatted source and existing controls survive a single reversible assembly', async (t) => {
   const original = motorcycleProject('body')
@@ -170,7 +164,7 @@ test('PC08a/09 | hand-formatted source and existing controls survive a single re
       .source.files.find((f) => f.path === root.path)!
       .text.includes('"seed"  :    42'),
   )
-  assert.throws(() => extendModelAssembly(doc.read().source, [light]))
+  assert.throws(() => modeling.extendModelAssembly(doc.read().source, [light]))
   read(doc.undo(2))
   assert.ok(pack(doc) === before)
   read(doc.undo(3))
@@ -221,9 +215,9 @@ test('PC08c | invalid intermediate version preserves source, history, redo and p
 })
 
 test('PC08c | the first publication with two affected parts preserves one correction and no empty project', async (t) => {
-  let current: ProjectDocument | undefined
+  let current: modeling.ProjectDocument | undefined
   const get = () => current
-  const binding = bindModelParts({
+  const binding = modeling.bindModelParts({
     scope,
     assembly,
     get,
@@ -257,8 +251,8 @@ test('PC08c | the first publication with two affected parts preserves one correc
 test('PC07 | discarded work, foreign tokens and stale documents cannot publish', async (t) => {
   const doc = open(baseSource())
   t.after(() => doc.dispose())
-  const binding = bindModelParts(doc)
-  const other = bindModelParts(doc)
+  const binding = modeling.bindModelParts(doc)
+  const other = modeling.bindModelParts(doc)
   const before = pack(doc)
   const batch = { initial: [{ key: 'r', item: rear }], revisions: [] }
   const first = read(await binding.prepare(binding.read(), batch))
@@ -277,7 +271,7 @@ for (const existing of [true, false]) {
   const limit = existing ? 63 : 64
   test(`PC08c | ${limit} corrections fill the 64-step history exactly`, async (t) => {
     let doc = existing ? open(baseSource()) : undefined
-    const binding = bindModelParts({
+    const binding = modeling.bindModelParts({
       scope,
       assembly,
       get: () => doc,
@@ -292,7 +286,9 @@ for (const existing of [true, false]) {
     })
     const before = doc
       ? pack(doc)
-      : read(packModelProject(read(readModelProjectSync(modelAssemblySource(assembly, [rear])))))
+      : read(
+          packModelProject(read(readModelProjectSync(modeling.modelAssemblySource(assembly, [rear])))),
+        )
     let state = read(await run.send(append([rear], true)))
     for (let i = 1; i <= limit; ++i) state = read(await run.send(revise(state, make('rack', 10 + i))))
     const overflow = await run.send(revise(state, make('rack', 100)))
@@ -312,7 +308,7 @@ for (const existing of [true, false]) {
 
 test('PC09 | compact source spanning the first boundary preserves order and empty function maps', () => {
   for (const functions of [undefined, {}]) {
-    const snapshot = modelAssemblySource(assembly, [tray])
+    const snapshot = modeling.modelAssemblySource(assembly, [tray])
     const [root, mod] = snapshot.files
     const project = JSON.parse(root.text)
     const shared = { path: 'shared.json', text: mod.text }
@@ -324,13 +320,13 @@ test('PC09 | compact source spanning the first boundary preserves order and empt
     project.lock.modules[mod.path] = projectDigest(mod.text)
     root.text = JSON.stringify(project)
     const source = read(readModelProjectSync(snapshot))
-    read(compileModelProject(source))
-    const { changes } = extendModelAssembly(source, [rear, make('bar')], {
+    read(modeling.compileModelProject(source))
+    const { changes } = modeling.extendModelAssembly(source, [rear, make('bar')], {
       firstSectionSize: 2,
       alias: 'parts',
     })
     read(
-      compileModelProject(
+      modeling.compileModelProject(
         read(
           readModelProjectSync({
             entry: source.entry,
@@ -340,13 +336,15 @@ test('PC09 | compact source spanning the first boundary preserves order and empt
       ),
     )
     assert.deepEqual(
-      JSON.parse(changes[0].text).groups.map((g: ModelGroupPart) => g.id),
+      JSON.parse(changes[0].text).groups.map((g: modeling.ModelGroupPart) => g.id),
       ['tray', 'rack', 'bar'],
     )
     assert.deepEqual(Object.keys(JSON.parse(changes[1].text).functions), ['rack', 'bar'])
     assert.equal(JSON.parse(changes[0].text).lock.modules[mod.path], projectDigest(changes[1].text))
     assert.throws(() =>
-      extendModelAssembly(source, [{ ...rear, prototype: { call: 'wrong.rack' } }], { alias: 'parts' }),
+      modeling.extendModelAssembly(source, [{ ...rear, prototype: { call: 'wrong.rack' } }], {
+        alias: 'parts',
+      }),
     )
   }
 })
@@ -355,10 +353,10 @@ test('PC08c | detailed validation rejects the final version before a first or su
   for (const existing of [true, false]) {
     let reject = false,
       checked = 0
-    const validateCandidate = (model: ProjectEvaluation) =>
+    const validateCandidate = (model: modeling.ProjectEvaluation) =>
       reject && !model.preview && ++checked === 2 ? err(issue('fixture.invalidFinal')) : ok(undefined)
     const doc = existing ? open(baseSource(), validateCandidate) : undefined
-    const binding = bindModelParts({
+    const binding = modeling.bindModelParts({
       scope,
       assembly,
       validateCandidate,
@@ -391,7 +389,9 @@ test('PC08b | only missing module functions defer a structural preview', async (
     run.dispose()
     doc.dispose()
   })
-  const carrier = modelParts.schema.parse(group('carrier', 'Carrier', ['call', '$rack']))
+  const carrier = modeling.modelParts.schema.parse(
+    modeling.group('carrier', 'Carrier', ['call', '$rack']),
+  )
   const pending = read(await run.send(append([carrier], true)))
   assert.equal(pending.problem?.code, 'model.project.reference')
   assert.deepEqual(pending.problem?.path, ['parts.json', 'rack'])

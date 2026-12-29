@@ -267,6 +267,20 @@
 
 **EMBER 조명과 반사(2026-12-29).** 사용자는 일부 부품의 광택과 명암이 서로 어울리지 않는다고 지적했다. [EMBER 스튜디오](../../examples/procedural-modeling/motorcycle/studio.ts)에서 카메라 노출과 환경을 유지한 채 보조광에 그림자를 적용하고 좁은 틈의 차폐와 재질별 광택을 함께 조정한다. [탱크의 줄무늬와 도장](../../examples/procedural-modeling/motorcycle/finishes.ts)은 코팅을 공유하고 [전조등의 발광 무늬](../../examples/procedural-modeling/motorcycle/optics.ts)는 편집한 높이를 따른다.
 
+**아기 기린 카스테라(2026-12-29).** 사용자는 Blender 없이 Everlight 선언과 함수 합성으로 아기 기린을 만들고 전체 화면에서 보며 피드백하기로 했다. [카스테라](../features/progressive-composition/usage.ko.md#castella)는 몸과 얼굴의 얼룩이 다르고 귀가 따로 붙은 듯 보인다는 의견에 따라 하나의 얼룩 함수를 몸·목·머리·귀 뿌리에 공유한다. 귓바퀴를 접어 귀 안쪽을 같은 표면에 그린다.
+
+**카스테라의 대기 동작(2026-12-29).** 사용자는 가만히 선 카스테라가 눈을 깜빡이고 귀와 꼬리를 움직이길 요청했다. [동작 선언](../../examples/procedural-modeling/castella/idle.ts)은 좌우 귀와 눈, 꼬리의 주기를 따로 정한다. Live Canvas에서 형상을 표시할 때만 적용한다. 모델 수정과 되돌리기를 이어 갈 수 있도록 시간에 따른 동작은 모델 원본과 저작 이력에 기록하지 않는다.
+
+**카스테라의 걸음(2026-12-29).** 사용자는 카스테라가 걷는 모습도 보고 싶다고 했다. [보행](../../examples/procedural-modeling/castella/stride.ts)과 [대기 동작](../../examples/procedural-modeling/castella/walk.ts)을 합성한다. Live Canvas에서 스페이스바로 걸음을 멈추면 네 발이 모두 닿은 자세에서 눈과 귀, 꼬리만 계속 움직인다. 관람 창마다 재생 상태를 따로 둔다.
+
+**카스테라의 보행 조정(2026-12-29).** 사용자는 실사 기린의 보행을 참고해 앞다리의 굽힘과 펴짐, 앞발과 뒷발의 접지 시간과 궤적, 골반에서 어깨·목·머리로 이어지는 움직임을 함께 개선하기로 했다. [보행 선언](../../examples/procedural-modeling/castella/stride.ts)에서 앞뒤 발의 움직임을 따로 정하고 같은 보행 주기로 몸통의 자세와 시선을 계산한다. [원자료와 비교 결과](../features/progressive-composition/progress.ko.md#castella-walk)를 함께 남긴다.
+
+**카스테라의 잔털과 어깨(2026-12-29).** 사용자는 귀와 뿔 끝까지 보송한 잔털을 더하고, 걸을 때 목과 몸통이 한 덩어리의 점토처럼 이어지길 요청했다. 조립 순서와 편집 이력을 유지하기 위해 몸통과 목의 선언은 따로 둔다. 두 부품이 모이면 Live Canvas에서 [한 장의 피부](../../examples/procedural-modeling/castella/mantle.ts)를 만들고 [잔털](../../examples/procedural-modeling/castella/groom.ts)을 심는다. 피부와 털은 같은 자세를 따르며 얼룩은 원래 피부 좌표에 고정한다.
+
+**카스테라의 다리와 몸통(2026-12-30).** 사용자는 걸을 때도 다리와 몸통이 목처럼 한 덩어리로 이어지길 요청했다. 네 다리와 몸통의 조립 단위는 유지하고 [표시할 때 피부를 연결](../../examples/procedural-modeling/castella/limbs.ts)한다. 정강이와 발굽은 종전 걸음을 따르고 어깨와 엉덩이에서 다리의 움직임을 몸통과 섞는다. [사용자가 확인한 걸음](../features/progressive-composition/progress.ko.md#castella-limbs)을 유지한다.
+
+**기린과 모터사이클의 공통 모델링 연산(2026-12-30).** 사용자는 가이드에서 대상을 기린으로 부르고 두 예제의 재사용 가치가 높은 연산을 엔진과 스킬에 반영하도록 요청했다. [공개 모델링 함수](../guides/presentation/modeling.ko.md#parts)로 부품·반복·단면과 곡면을 선언하고 표시 단계에서는 경계를 연결하고 표면을 샘플링한다. 기린의 형상과 입력은 [한 파일](../../examples/procedural-modeling/castella/design.ts)에 둔다. 예제별 체형·보행·재질은 각 예제에 남긴다. 가이드에는 `npm run live:giraffe`를 쓰고 기존 실행 명령과 저장한 프로젝트의 식별자는 유지한다.
+
 <a id="실시간-공동-제작"></a>
 
 ## Everlight Live Runtime
@@ -294,6 +308,8 @@
 **이름과 범위 결정(2026-12-29).** 사용자는 Live Authoring으로 검토하던 기술을 **Everlight Live Canvas**로 명명했다. 선언이 만들어지고 바뀌는 과정을 여러 도메인에서 보여 주기 위해 기존 엔진의 함수 합성과 선언형 아키텍처를 최대한 활용한다. 모델링은 첫 데모다.
 
 **관람과 대화 결정(2026-12-29).** 사용자는 뷰포트를 전체 화면으로 보기만 한다. 실시간으로 모델이 만들어지는 도중에도 지금처럼 Codex 등 외부 대화에서 피드백한다. 초안에서 제안한 뷰포트 내 입력과 직접 조작은 데모에서 제외한다. 기존 작업을 이어 가는 흐름이므로 새 메시지가 와도 진행 중인 결과가 화면을 덮어도 된다. 메시지마다 앞선 작업을 취소하거나 화면을 고정하지 않는다.
+
+**관람 카메라 변경(2026-12-29).** 카스테라를 보면서 직접 돌려 보고 싶다는 요청에 따라 위 결정에서 시점 조작 제한을 풀었다. [Live Canvas](../features/live-authoring/contract.ko.md#canvas)는 각 창에서 회전·확대·이동과 기본 구도 복귀를 지원한다. 다른 창의 시점, 모델 원본과 편집 이력은 유지한다. 사용자는 조작 없이 계속 관람할 수 있고, 모델 수정은 외부 대화에서 요청한다.
 
 **제안.** [기획안](../features/live-authoring/proposal.ko.md), [단계별 개발 계획](../features/live-authoring/development.ko.md)과 [모드별 프롬프트](../features/live-authoring/prompt.ko.md)에 TALUS 조립과 UI 비교 계기판 검증을 담았다. 구체적인 예제와 P0~P4 구분, 연결 방식과 측정 한도는 검토안이다. [CPU 재현](../features/live-authoring/talus.probe.mts)은 기존 엔진에서 가능한 범위를 보여 준다.
 

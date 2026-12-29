@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { collection as c, compile, inputs, execute, list, partial } from 'everlight-engine/operation'
 import { readModelProjectSync, projectDigest, packModelProject } from 'everlight-engine/authoring'
-import { compileModelProject, openModelProject } from 'everlight-engine/modeling'
+import * as modeling from 'everlight-engine/modeling'
 import { createLiveModel } from '../../../packages/editor/src/live/documents.ts'
 import {
   motorcycleProject,
@@ -16,7 +16,6 @@ import { frame } from '../../../examples/procedural-modeling/motorcycle/frame.ts
 import { power } from '../../../examples/procedural-modeling/motorcycle/power.ts'
 import { body } from '../../../examples/procedural-modeling/motorcycle/body.ts'
 import { fixtures } from '../../../examples/procedural-modeling/motorcycle/fixtures.ts'
-import { group, parts, pad } from '../../../examples/procedural-modeling/motorcycle/workshop.ts'
 
 function read(r) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))
@@ -25,7 +24,7 @@ function read(r) {
 function openBody() {
   const source = read(readModelProjectSync(motorcycleProject('body')))
   return read(
-    openModelProject(read(compileModelProject(source)), { scope: { id: 'ember', generation: 1 } }),
+    modeling.openModelProject(read(modeling.compileModelProject(source)), { scope: { id: 'ember', generation: 1 } }),
   )
 }
 
@@ -75,7 +74,7 @@ test('PC05 and PC08b | isolated candidate evaluations leave the committed packag
     read(doc.edit({ saddleHeight: 840 }))
     const base = doc.read()
     const before = read(packModelProject(base.source))
-    const rack = group('rack', '짐받이', parts(pad('steel', [0, 820, 880], [240, 18, 195])))
+    const rack = modeling.group('rack', '짐받이', modeling.parts(modeling.pad('steel', [0, 820, 880], [240, 18, 195])))
     assert.ok(!Object.hasOwn(base.source.modules['parts.json'].functions, 'rack'))
     // Construct independent test snapshots only. A reserialized file is not an edit proposal.
     const samples = [[rack], fixtures.slice(0, 1), fixtures.slice(0, 2), fixtures]
@@ -97,7 +96,7 @@ test('PC05 and PC08b | isolated candidate evaluations leave the committed packag
           ],
         }),
       )
-      const model = read(read(compileModelProject(candidate)).evaluate(candidate.root.values, true))
+      const model = read(read(modeling.compileModelProject(candidate)).evaluate(candidate.root.values, true))
       const count = model.artifact.instances.length
       assert.equal(count, [91, 99, 108, 112][i])
       assert.equal(model.values.saddleHeight, 840)

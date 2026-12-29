@@ -58,8 +58,9 @@ read(job.complete())
 ```ts
 import { collection as c, list, partial, pipe } from 'everlight-engine/operation'
 import { assembly, progressive, sections, ids } from 'everlight-engine/progressive'
+import * as modeling from 'everlight-engine/modeling'
 
-type ModelPart = ReturnType<typeof group>
+type ModelPart = ReturnType<typeof modeling.group>
 const ember = assembly({ wheels, frame, engine: power, body, finish: fixtures })
 const build = partial(progressive<ModelPart>, ember)
 const pairs = (xs: typeof ids) => c.chunk(xs, 2)
@@ -71,7 +72,7 @@ const across = pipe(ids, pairs, build)           // 9회
 const inside = build(c.flatMap(sections, pairs)) // 11회
 ```
 
-`group`은 [기존 모델링 예제의 작성 함수](../../../examples/procedural-modeling/motorcycle/workshop.ts)다. 기존 `partial`은 제네릭 함수의 남은 매개변수 타입을 추론하지 못하는 경우가 있어 이 예시는 `progressive<ModelPart>`로 먼저 타입을 정한다. [타입 검사 범위](progress.ko.md#author-types)를 참고한다.
+`modeling.group`은 [엔진 모델링 공개 함수](../../../packages/engine/src/modeling/parts.ts)다. 기존 `partial`은 제네릭 함수의 남은 매개변수 타입을 추론하지 못하는 경우가 있어 이 예시는 `progressive<ModelPart>`로 먼저 타입을 정한다. [타입 검사 범위](progress.ko.md#author-types)를 참고한다.
 
 `sections`는 기존 `inputs({ sections: z.array(z.array(z.string())) })`의 입력 참조다. `ids`는 `c.flatMap(sections, xs => xs)`다. 이 두 식은 어떤 도메인의 실제 상태도 읽지 않는다. 입력에 쓰는 값은 실행기가 만든 불투명한 변경 키다. 본문과 편집 권한은 분할식으로 보내지 않는다. [검사 01](analysis.probe.mjs#L41)에서 `partial`, `curry`, 직렬화한 `lambda`를 `invoke`한 식, 직접 작성한 식이 같은 문서로 내려가는 것을 확인했다. 크기는 `chunk`를 작성할 때 정하며, 크기를 바꾸면 미제출분에 적용할 식을 다시 만든다.
 
@@ -276,7 +277,7 @@ UI의 [독립 대조](../../../tests/live-runtime/documents.test.ts)는 세 번�
 
 ### 원본 변경을 한 번 만드는 방법
 
-1. [작성 함수](../../../examples/procedural-modeling/motorcycle/workshop.ts)의 `group`에는 `id/title/sites/definition/prototype`이 이미 함께 있다. 이 항목을 그대로 받아 모델용 연결부에서 함수 사전과 그룹 참조를 각각 추출한다. 부품 목록은 한 번만 작성한다. 문서 ID, 모듈 경로와 별칭, 입력·재질·시드 등은 도메인의 프로젝트 선언에서 받는다.
+1. [작성 함수](../../../packages/engine/src/modeling/parts.ts)의 `modeling.group`에는 `id/title/sites/definition/prototype`이 이미 함께 있다. 이 항목을 그대로 받아 모델용 연결부에서 함수 사전과 그룹 참조를 각각 추출한다. 부품 목록은 한 번만 작성한다. 문서 ID, 모듈 경로와 별칭, 입력·재질·시드 등은 도메인의 프로젝트 선언에서 받는다.
 2. 비어 있던 대상은 첫 유효한 묶음에서 열어 `null → 0`이 된다. 첫 열기 자체는 되돌릴 수 없다. 열린 문서에서는 **현재** [ProjectSource](../../../packages/engine/src/modeling/project-source.ts)의 경로·범위·다이제스트를 사용한다. 함수 ID 충돌, 그룹 중복, 잘못된 참조와 단위, 겹치는 편집, 앞선 파일 변경을 검사한다. 기존 항목 덮어쓰기는 별도의 명시적 편집이다.
 3. 모듈의 `functions`에 새 정의를 순서대로 넣고, 루트 `groups`에 같은 순서의 그룹들을 넣는다. 비어 있는 사전·배열에는 첫 쉼표를 쓰지 않는다. 새 모듈 문자열의 `projectDigest`로 루트 잠금의 정확한 값 구간만 바꾼다. 닫는 기호·기존 다이제스트를 확인한 뒤 겹치지 않는 구간을 뒤에서부터 적용한다. 각 변경에 `beforeDigest`를 붙인다. 기존 시트값이나 사용자가 고친 함수·공백을 재출력하지 않는다.
 4. [현재 문서](../../../packages/engine/src/modeling/project-document.ts#L461)의 `scope/revision/expectedFileRevision` 검사를 거쳐 루트와 모듈을 하나의 `stageSource` 작업으로 준비한다. 재파싱·잠금·모델 컴파일·`validateCandidate`·자원 상한을 통과하고 확정 직전에도 유효하면 `complete()` 한 번으로 공개한다. 실패하거나 권한이 바뀌면 준비 자원을 폐기한다. 이력 이동과 새 편집에 따른 다시 하기 분기 삭제는 기존 문서에 둔다.

@@ -4,6 +4,7 @@ import { Columns2, FolderOpen, Globe, Layers, Orbit, Trees, Truck } from 'lucide
 import type { EngineIssue } from '../../engine/src/result'
 import { Button } from './ui/controls'
 import { Failure } from './ui/Failure'
+import { liveModelId } from './live/models'
 import mark from '../mark.svg'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
@@ -16,7 +17,7 @@ import './library.css'
 
 const liveMeta = document.querySelector<HTMLMetaElement>('meta[name="everlight-live"]')
 const liveProfile = liveMeta?.content
-const liveModel = liveMeta?.dataset.model === 'ember' ? 'ember' : 'talus'
+const liveModel = liveModelId(liveMeta?.dataset.model)
 
 function ChooseWorld({
   error,

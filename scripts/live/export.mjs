@@ -2,12 +2,13 @@ import { randomUUID, createHash } from 'node:crypto'
 import { lstat, mkdir, link, readFile, unlink, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { encodeLiveSource } from 'everlight-engine/live'
+import { liveModels } from '../../packages/editor/src/live/models.ts'
 const digest = (text) => createHash('sha256').update(text).digest('hex')
 
 /** Named, create-only outputs. Never weaken compare-and-swap to an unchecked rename. */
 export function exportSlots(
   directory = '.everlight-exports',
-  names = ['training-rule', 'arena', 'training', 'talus', 'ember', 'paired', 'save'],
+  names = ['training-rule', 'arena', 'training', ...liveModels, 'paired', 'save'],
 ) {
   const root = resolve(directory)
   return {

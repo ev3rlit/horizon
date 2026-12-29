@@ -1,6 +1,6 @@
 ---
 name: everlight
-description: Everlight 엔진으로 게임·데모·실시간 장면을 만들거나 수정할 때 사용한다. 이 저장소에서 기존 기능을 찾아 합성하고, 렌더 패스 충돌이나 게임플레이 규칙의 오작동을 진단하고, 공개 API·예제·입력별 실행 근거를 확인한다. Use for Everlight scene composition, large-scale instancing, vegetation, LOD, GPU performance, gameplay, and API discovery.
+description: Everlight 엔진으로 게임·데모·실시간 장면을 만들거나 수정할 때 사용한다. 이 저장소에서 부품과 곡면을 합성하고 사용자가 실시간으로 보면서 제안하는 수정을 반영한다. 기존 기능을 찾아 합성하고, 렌더 패스 충돌이나 게임플레이 규칙의 오작동을 진단하고, 공개 API·예제·입력별 실행 근거를 확인한다. Use for Everlight procedural modeling, Progressive Composition, Live Canvas, scene composition, large-scale instancing, vegetation, LOD, GPU performance, gameplay, and API discovery.
 ---
 
 # Everlight
@@ -32,6 +32,8 @@ node --import tsx packages/cli/src/main.ts describe example shore@base,shore@def
 ```
 
 셸 없이 행동 JSON만 받는 호스트에서는 제공된 도구 규약을 따른다. 예를 들어 `{"op":"cli","args":["find","guide","vegetation placement","--limit","3"]}`을 보내고, 결과의 ID로 다음 조회를 정한다. 셸 파이프는 CLI 인자가 아니다.
+
+- **기린·모터사이클처럼 모델을 만들거나 조립을 보여 달라고 한다.** [부품과 곡면 합성](references/patterns/parametric-modeling.md)에서 공개 연산을 고른다. 다른 예제의 작성 도구를 가져오기 전에 `get api --module modeling`을 확인한다. 실시간 피드백을 원하면 [Live Canvas](references/guides/live-canvas.md)에서 관람 창과 외부 대화를 이어 가고 [모델 검증](references/verification/modeling.md)에서 저장한 선언과 화면을 각각 확인한다.
 
 - **대규모 자연환경, 도시, 군집 또는 프레임 저하.** [VAST WILDERNESS](references/guides/vast-wilderness.md)에서 필요한 결정 하나를 고른다. `find guide 'large scale instancing'`으로 시작하거나 `node skills/everlight/scripts/references.mjs find 'vegetation placement'`로 메모를 찾는다. 기존 월드 배치와 피복을 고정하고 선별·전송·그리기 중 바뀌는 비용을 구분한다.
 

@@ -1,3 +1,4 @@
+import { walkingClock } from '../../../../examples/procedural-modeling/castella/walk'
 import type { ProjectDocument } from 'everlight-engine/modeling'
 import { defaults, layout, read } from '../../../../examples/procedural-modeling/pickup/parameters'
 import {
@@ -18,11 +19,19 @@ import {
 import { previewProjection, projection } from './projection'
 import {
   motorcycleStudio,
+  motorcyclePivot,
   isDetailShot,
   type DetailShot,
   motorcycleLens,
 } from '../../../../examples/procedural-modeling/motorcycle/studio'
 import { follow, sameDisplay, type Snapshot } from './client'
+import { localOrbit } from './orbit'
+import {
+  castellaLens,
+  castellaStudio,
+  castellaPivot,
+} from '../../../../examples/procedural-modeling/castella/studio'
+import type { LiveModel } from './models'
 
 const lighting = new URL(
   '../../../../examples/procedural-modeling/rally/lighting/studio.rgba16f.gz',
@@ -33,27 +42,77 @@ const blank: Exhibit = {
   dimensions: layout(defaults),
 }
 type Studio = Awaited<ReturnType<typeof studioView>>
-type Task = { snapshot: Snapshot; size: Size; device: number; camera: ReturnType<typeof lens> }
+type Task = {
+  free: boolean
+  snapshot: Snapshot
+  size: Size
+  device: number
+  camera: ReturnType<typeof lens>
+}
 type Hooks = {
   read?: (s: Snapshot) => void
   present?: (doc: ProjectDocument, state: Snapshot) => void
   fault?: (e: unknown) => void
 }
 
-export function liveShot(model: 'ember' | 'talus', shot: string | null) {
+type LiveShot = Shot | DetailShot | 'face'
+const exhibits = {
+  talus: {
+    studio: studioView,
+    center: (shot: LiveShot) => pivot(shot === 'face' || isDetailShot(shot) ? 'side' : shot),
+    camera(shot: LiveShot, aspect: number) {
+      const view = shot === 'face' || isDetailShot(shot) ? 'side' : shot
+      return lens(shots[view].eye, pivot(view), aspect)
+    },
+  },
+  ember: {
+    studio: motorcycleStudio,
+    center: (shot: LiveShot) => motorcyclePivot(shot === 'face' ? 'side' : shot),
+    camera: (shot: LiveShot, aspect: number) => motorcycleLens(shot === 'face' ? 'side' : shot, aspect),
+  },
+  castella: { studio: castellaStudio, center: castellaPivot, camera: castellaLens },
+}
+
+export function liveShot(model: LiveModel, shot: string | null) {
   if (model === 'ember' && isDetailShot(shot)) return shot
+  if (model === 'castella' && shot === 'face') return shot
   return shot === 'front' || shot === 'box' ? shot : 'side'
 }
 
-/** A read-only viewport. No tool, pointer, camera or keyboard listeners are mounted. */
+/** Viewing gestures are local to each viewport and never edit the model. */
 export function viewCanvas(
   container: HTMLElement,
   api: Api,
-  shot: Shot | DetailShot,
+  shot: LiveShot,
   hooks: Hooks = {},
-  model: 'talus' | 'ember' = 'talus',
+  model: LiveModel = 'talus',
+  play = true,
+  walk = false,
 ) {
-  const createStudio = model === 'ember' ? motorcycleStudio : studioView
+  const { studio: createStudio, camera, center } = exhibits[model]
+  let motionStart: number | undefined
+  const stride = play && walk && model === 'castella' ? walkingClock() : undefined
+  const elapsed = () => {
+    const now = Number(document.timeline.currentTime ?? performance.now())
+    return (now - (motionStart ??= now)) / 1000
+  }
+  function toggleWalk(event: KeyboardEvent) {
+    if (
+      !stride ||
+      event.code !== 'Space' ||
+      event.repeat ||
+      event.metaKey ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.shiftKey
+    )
+      return
+    if (event.target !== document.body && event.target !== container) return
+    event.preventDefault()
+    stride.toggle(elapsed())
+  }
+  if (stride) document.addEventListener('keydown', toggleWalk)
+  const orbit = localOrbit(container, camera(shot, 1), center(shot), request)
   let canvas: HTMLCanvasElement
   let latest: Snapshot | undefined
   let generation = 0,
@@ -114,15 +173,15 @@ export function viewCanvas(
       h = Math.max(2, container.clientHeight)
     const factor = Math.min(devicePixelRatio, 1920 / w, 1200 / h)
     const size: Size = [Math.round(w * factor), Math.round(h * factor)]
-    const truckShot = isDetailShot(shot) ? 'side' : shot
+    const aspect = size[0] / size[1],
+      home = camera(shot, aspect)
+    const pose = orbit.camera(home, aspect)
     active.set({
+      free: pose !== home,
       snapshot: latest,
       size,
       device: generation,
-      camera:
-        model === 'ember'
-          ? motorcycleLens(shot, size[0] / size[1])
-          : lens(shots[truckShot].eye, pivot(truckShot), size[0] / size[1]),
+      camera: pose,
     })
   }
   function create(device: number) {
@@ -135,6 +194,7 @@ export function viewCanvas(
     let body: Exhibit = blank,
       doc: ProjectDocument | undefined,
       groups = 0
+    let displayedSnapshot: Snapshot | undefined
     let rendering: Snapshot | undefined
     const valid = () => !stopped && generation === device
     const trace = (phase: string, data: object) =>
@@ -153,11 +213,15 @@ export function viewCanvas(
     const queue = frameQueue<Task>(async (task, sample, current) => {
       const { snapshot, size, camera } = task
       rendering = snapshot
-      const visible = () => valid() && current() && latest === snapshot && !document.hidden
+      const local = snapshot === displayedSnapshot
+      // Finish the first presentation of a revision even during a continuous
+      // drag. Only a newer model or a lost view can supersede that submission.
+      const sameModel = () => valid() && latest === snapshot && !document.hidden
+      const visible = () => sameModel() && ((!local && !sample) || current())
       if (!visible()) return false
       const previewId = snapshot.progress?.previewId
       const identity = { revision: snapshot.revision, inputVersion: snapshot.inputVersion, previewId }
-      if (!sample) trace('prepare', identity)
+      if (!sample && !local) trace('prepare', identity)
       if (!hardware) {
         hardware = await connect(surface, api)
         if (!valid()) return false
@@ -166,7 +230,7 @@ export function viewCanvas(
           if (valid()) void restart()
         })
       }
-      if (!sample) {
+      if (!sample && !local) {
         try {
           if (!visible()) return false
           // The editor controls always refer to the committed document, even on first connect.
@@ -202,7 +266,41 @@ export function viewCanvas(
       }
       studio ??= await createStudio(hardware, lighting, body, camera, size, false)
       if (!visible()) return false
-      const sequence = ++frame
+      // A viewer's clock survives camera gestures and document revisions.
+      // Use elapsed time, independent of frame rate and GPU completion.
+      const seconds = play ? elapsed() : undefined
+      const travel = seconds === undefined ? undefined : stride?.read(seconds)
+      if (stride && seconds !== undefined) {
+        const action = stride.standing(seconds) ? 'stand' : 'walk'
+        if (surface.dataset.action !== action) surface.dataset.action = action
+      }
+      const pose = () => {
+        surface.dataset.camera = task.free ? 'free' : 'home'
+        surface.dataset.pose = JSON.stringify([...camera.position, ...camera.rotation])
+      }
+      // Camera-only frames reuse the confirmed geometry, including a structural preview.
+      // A newer gesture can queue behind this frame. A new document still supersedes it.
+      if (!sample && local) {
+        if (
+          (await studio.frame(
+            body,
+            false,
+            camera,
+            size,
+            true,
+            sameModel,
+            undefined,
+            seconds,
+            travel,
+          )) === undefined
+        )
+          return false
+        if (!visible()) return false
+        pose()
+        surface.dataset.phase = 'moving'
+        return true
+      }
+      const sequence = sample ? frame : ++frame
       if (!sample) trace('prepared', { ...identity, frame: sequence })
       const paint = () =>
         studio!.frame(
@@ -213,6 +311,8 @@ export function viewCanvas(
           sample === 0,
           visible,
           sample ? undefined : () => trace('submitted', { ...identity, frame: sequence }),
+          seconds,
+          travel,
         )
       if (!sample && doc && !previewId) {
         const displayed = await doc.present({
@@ -235,6 +335,8 @@ export function viewCanvas(
         // Acknowledge only after the device and a visible display opportunity.
         requestAnimationFrame(() => {
           if (!visible()) return
+          displayedSnapshot = snapshot
+          pose()
           surface.style.visibility = ''
           surface.dataset.revision = String(snapshot.revision)
           surface.dataset.device = String(device)
@@ -252,7 +354,7 @@ export function viewCanvas(
         })
       }
       if (sample === 31) surface.dataset.phase = 'settled'
-      return current() && sample < 31
+      return current() && (sample < 31 || (play && studio.animated()))
     }, fault)
     return {
       set: queue.set,
@@ -286,6 +388,8 @@ export function viewCanvas(
     async close() {
       if (stopped) return
       stopped = true
+      document.removeEventListener('keydown', toggleWalk)
+      orbit.dispose()
       resize.disconnect()
       document.removeEventListener('visibilitychange', request)
       try {

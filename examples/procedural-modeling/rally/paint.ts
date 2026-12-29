@@ -1,7 +1,7 @@
 import { glassParameters } from '../../../packages/rendering/src/features'
 import type { ArtifactInstance } from '../../../packages/engine/src/modeling'
 import type { Surface, TextureData } from '../../../packages/rendering/src/host'
-import { linearRGB } from '../../../packages/engine/src/modeling/rgb'
+import * as modeling from 'everlight-engine/modeling'
 import type { State } from './parts'
 const palette: Record<string, [string, number, number]> = {
   body: ['10505A', 0.45, 0.31],
@@ -74,12 +74,19 @@ export function finish(i: ArtifactInstance, row?: Bound) {
   if (i.material === 'lens' || i.material === 'dialGlass') return { transmission: 0.96 }
   return {}
 }
-export function paint(i: ArtifactInstance, s: State, row?: Bound): Omit<Surface, 'id'> {
+export function paint(
+  i: ArtifactInstance,
+  s: Pick<State, 'red' | 'lit'>,
+  row?: Bound,
+): Omit<Surface, 'id'> {
   const role = i.material!,
     entry = palette[role]
   if (!entry) throw Error('Missing finish ' + role + ' on ' + i.id)
   const [tint, metallic, roughness] = entry
-  const baseColor = [...linearRGB('#' + (role === 'body' && s.red ? '742D26' : tint)), 1] as const
+  const baseColor = [
+    ...modeling.linearRGB('#' + (role === 'body' && s.red ? '742D26' : tint)),
+    1,
+  ] as const
   const { transmission, clearcoat } = finish(i, row)
   const common = { baseColor, metallic, roughness }
   if (transmission) {

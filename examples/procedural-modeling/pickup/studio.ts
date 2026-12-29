@@ -1,6 +1,5 @@
 import { declareField, fields as f } from '../../../packages/rendering/src/features'
-import { lookAt, type Camera, type RenderWorld } from '../../../packages/rendering/src/host'
-import { camera } from '../rally/camera'
+import type { RenderWorld } from '@everlight/rendering/host'
 import { type Environment } from '../rally/environment'
 import { studio } from '../rally/scene'
 import { rectangle } from '../rally/ground'
@@ -8,7 +7,7 @@ import { paint, treatments } from '../rally/paint'
 import { base } from '../rally/parts'
 import { photoDocument, photoSet } from '../rally/photography'
 import { front, nose } from './parameters'
-import type { ProjectEvaluation } from 'everlight-engine/modeling'
+import type { Exhibit } from '../studio'
 import type { V } from './forming'
 
 // The existing diffuse ground term follows the actual two undertrays and four
@@ -39,7 +38,7 @@ export const contactSlot = declareField('rally.ground', contact, {
   unit: 'normalized',
   range: [0, 1],
 })
-export type Exhibit = Pick<ProjectEvaluation, 'artifact' | 'dimensions'>
+export { lens, type Exhibit } from '../studio'
 export function ground(d: Exhibit['dimensions']) {
   if (![d.tire, d.end, d.clearance, d.track, d.rear, d.tread].every(Number.isFinite))
     throw Error('TALUS 바닥에 필요한 차체 치수를 확인하세요.')
@@ -72,11 +71,6 @@ export function pivot(shot: Shot): V {
   if (shot === 'rear') return [0, 0.85, 0.62]
   if (shot === 'box') return [0, 0.77, 1.11]
   return center
-}
-export function lens(eye: V, target: V, aspect: number): Camera {
-  const c = camera('Bfront')
-  const fov = 2 * Math.atan(Math.max(0.19, 0.364 / aspect))
-  return { ...c, position: eye, rotation: lookAt(eye, target), fov }
 }
 export function stage(env: Environment) {
   const make = studio(),

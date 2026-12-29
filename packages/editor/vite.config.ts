@@ -4,6 +4,7 @@ import tsconfig from '../../tsconfig.json' with { type: 'json' }
 import { fileURLToPath } from 'node:url'
 import { relative, resolve } from 'node:path'
 import { readLive } from '../../scripts/live/client.mjs'
+import { liveModelId } from './src/live/models'
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url))
 // Inspect the resolved graph, including worker builds and Vite's browser
@@ -53,7 +54,7 @@ export default defineConfig({
             attrs: {
               name: 'everlight-live',
               content: process.env.LIVE_PROFILE === 'canvas' ? 'canvas' : 'editor-game',
-              'data-model': process.env.LIVE_MODEL === 'ember' ? 'ember' : 'talus',
+              'data-model': liveModelId(process.env.LIVE_MODEL),
             },
           },
         ]

@@ -134,7 +134,7 @@ const probes: ReflectionProbe[] = [
   { id: 'studio', position: [3, 1.4, 2.8], minimum: [-5, 0, -5], maximum: [5, 4, 5], fade: 5 },
 ]
 // A seamless floor and return. Normals follow the inside of the cyclorama.
-const cove = latheMesh('slab', {
+export const cove = latheMesh('slab', {
   segments: 128,
   points: [
     // Highest top-edge ray of the 600-frame drive reaches 8.85 m on this cylinder.

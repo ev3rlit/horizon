@@ -1,6 +1,10 @@
 {
   "version": 1,
   "projects": [
+    {"project":"examples/procedural-modeling/tsconfig.json","entries":[
+      {"file":"castella/design.ts","id":"modeling/giraffe","export":"castellaProject"},
+      {"file":"motorcycle/design.ts","id":"modeling/motorcycle","export":"motorcycleProject"}
+    ]},
     {
       "project": "examples/rendering/tsconfig.json",
       "entries": [

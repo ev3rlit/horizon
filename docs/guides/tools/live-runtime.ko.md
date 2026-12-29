@@ -1,9 +1,34 @@
 # 실행 중인 게임과 열린 문서를 편집하기
 
-Everlight Live Runtime은 한 번 연 세션에 여러 도구가 연결되어 같은 게임과 문서를 읽고 변경하게 한다. Live Canvas에서는 사용자가 모터사이클의 조립 과정을 전체 화면으로 지켜본다. 의견은 진행 중인 Codex 대화에서 받는다. 작업마다 조립·수정 명령 하나를 보낸다. 제어판, 채팅, 확인 버튼은 관람 화면에 없다.
+Everlight Live Runtime은 한 번 연 세션에 여러 도구가 연결되어 같은 게임과 문서를 읽고 변경하게 한다. Live Canvas에서는 사용자가 기린이나 모터사이클의 조립 과정을 전체 화면으로 지켜본다. 의견은 진행 중인 Codex 대화에서 받는다. 작업마다 조립·수정 명령 하나를 보낸다. 제어판, 채팅, 확인 버튼은 관람 화면에 없다.
+
+<a id="giraffe"></a>
+## 기린 만들기
+<!-- everlight {"key":"giraffe","keywords":["giraffe","기린","Live Canvas","organic modeling","progressive composition","잔털","보행"],"apiRefs":["everlight-engine/modeling#sweep","everlight-engine/modeling#ellipsoid","everlight-engine/modeling#group","everlight-engine/modeling#modelAssemblySource","everlight-engine/progressive#assembly"],"exampleRefs":["modeling/giraffe"]} -->
+
+저장소 루트에서 `npm run live:giraffe`를 실행한다. 출력된 주소를 전체 화면으로 열고, 별도 터미널에서 실행기가 출력한 `SESSION=...`을 설정한다. 접속 파일과 값은 외부로 보내지 않는다. 드래그로 시점을 바꾸고 휠로 확대한다. 더블클릭하면 처음 구도로 돌아간다.
+
+아래 명령을 한 줄씩 실행한다. 머리까지 보일 때 귀를 넓히고 나머지를 조립한다. `undo`로 마지막 조립을 취소하면 귀 너비는 166 mm로 남는다.
+
+```sh
+giraffe() { node --import tsx examples/procedural-modeling/castella/author.mts "$SESSION" "$@"; }
+giraffe body
+giraffe legs
+giraffe neck
+giraffe head
+giraffe earSpan 166
+giraffe face
+giraffe finish
+giraffe undo
+giraffe status
+```
+
+[기린 모델 선언](../../../examples/procedural-modeling/castella/design.ts) 한 파일에 몸통부터 꼬리까지 들어 있다. [단면과 곡면](../presentation/modeling.ko.md#parts)을 바꾼 뒤 `giraffe refresh`로 현재까지 보이는 부분과 입력값을 유지해 갱신한다. [걸음과 잔털](../../features/progressive-composition/usage.ko.md#giraffe)은 관람 창이 재생한다. 원본을 내보내면 조립한 부품과 치수가 남는다.
 
 <a id="ember"></a>
-## EMBER 모터사이클 조립하기
+<a id="motorcycle"></a>
+## 모터사이클 조립하기
+<!-- everlight {"key":"motorcycle","keywords":["motorcycle","모터사이클","오토바이","Live Canvas","mechanical modeling","progressive assembly","시트"],"apiRefs":["everlight-engine/modeling#ring","everlight-engine/modeling#repeatRadial","everlight-engine/modeling#tube","everlight-engine/modeling#modelAssemblySource","everlight-engine/progressive#assembly"],"exampleRefs":["modeling/motorcycle"]} -->
 
 [전체 조립 영상 · 62초](../../features/live-authoring/ember/assembly.mp4)에서 왼쪽 명령과 오른쪽 모델 변화를 함께 볼 수 있다. 영상처럼 부품을 한 그룹씩 추가하려면 [촬영용 명령 23개](../../features/live-authoring/ember/commands.ko.md)를 쓴다. 아래 기본 예제는 여러 그룹을 다섯 단계로 조립한다.
 
@@ -30,7 +55,7 @@ ember export
 
 호스트를 종료한 뒤 `npm run live:editor -- --open .everlight-exports/ember.model.package`로 저장한 결과를 연다. 별도 세션의 새 이력이 시작된다. `npm run live:moto -- --open .everlight-exports/ember.model.package`는 관람 화면을 연다. 기본 완성본으로 편집기를 열려면 `npm run live:editor -- --model ember`를 쓴다.
 
-[부품 함수](../../../examples/procedural-modeling/motorcycle/workshop.ts)가 엔진의 회전·곡면·관·배치 연산을 합성한다. [조립 함수](../../../examples/procedural-modeling/motorcycle/design.ts)는 기존 모듈과 루트 선언의 위치를 찾아 추가 부분과 잠금표를 한 번에 갱신한다. 출력은 엔진이 다시 읽는 선언이다. [재편집 시험](../../../tests/live-runtime/motorcycle.test.ts)은 전조등을 바꿀 때 탱크와 시트를 보존하는지 확인한다.
+[바퀴 선언](../../../examples/procedural-modeling/motorcycle/wheels.ts)은 엔진의 회전·반복·관·배치 연산을 합성한다. [조립 함수](../../../examples/procedural-modeling/motorcycle/design.ts)는 기존 모듈과 루트 선언의 위치를 찾아 추가 부분과 잠금표를 한 번에 갱신한다. 출력은 엔진이 다시 읽는 선언이다. [재편집 시험](../../../tests/live-runtime/motorcycle.test.ts)은 전조등을 바꿀 때 탱크와 시트를 보존하는지 확인한다.
 
 ## TALUS 기준 예제 열기
 

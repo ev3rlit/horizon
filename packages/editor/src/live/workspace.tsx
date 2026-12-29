@@ -3,6 +3,7 @@ import { ui } from 'everlight-engine/ui'
 import type { ProjectDocument } from 'everlight-engine/modeling'
 import { follow, type Snapshot, type Connection } from './client'
 import { liveShot, viewCanvas } from './canvas'
+import type { LiveModel } from './models'
 import './workspace.css'
 
 function RuntimePanel({ kind, id }: { kind: 'game' | 'worlds'; id: string }) {
@@ -179,8 +180,8 @@ function Controls({
   )
 }
 
-/** The editor route owns all controls. The spectator route mounts only the scene. */
-export function LiveWorkspace({ spectator, model }: { spectator: boolean; model: 'talus' | 'ember' }) {
+/** The editor owns the authoring controls. Both routes allow local camera movement. */
+export function LiveWorkspace({ spectator, model }: { spectator: boolean; model: LiveModel }) {
   const host = useRef<HTMLDivElement>(null),
     active = useRef<ReturnType<typeof viewCanvas> | null>(null)
   const [scene, set] = useState<{ state: Snapshot; doc: ProjectDocument }>()
@@ -189,6 +190,11 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
     const query = new URLSearchParams(location.search)
     const api = query.get('api') === 'webgpu' ? 'webgpu' : 'webgl2'
     const shot = liveShot(model, query.get('shot'))
+    const motion = query.get('motion')
+    const play =
+      motion === 'play' ||
+      motion === 'walk' ||
+      (motion !== 'still' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     const view = viewCanvas(
       host.current!,
       api,
@@ -205,6 +211,8 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
             },
           },
       model,
+      play,
+      motion === 'walk' || (motion === null && spectator),
     )
     active.current = view
     return () => {

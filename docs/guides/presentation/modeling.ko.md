@@ -2,6 +2,39 @@
 
 `everlight-engine/modeling`에서 도형과 배치를 합성합니다. TypeScript로 만든 모델과 [JSON 스키마](../../schemas/model.schema.json)를 따르는 파일이 같은 컴파일러를 거칩니다. 모델 데이터에는 렌더러나 그래픽 장치가 필요 없습니다.
 
+<a id="parts"></a>
+## 부품과 곡면 합성하기
+<!-- everlight {"key":"parts","keywords":["parametric modeling","procedural modeling","부품 합성","모델링","sweep","ellipsoid","surface sampling","bridge loops"],"apiRefs":["everlight-engine/modeling#group","everlight-engine/modeling#parts","everlight-engine/modeling#site","everlight-engine/modeling#millimetres","everlight-engine/modeling#mirrors","everlight-engine/modeling#sweep","everlight-engine/modeling#sheet","everlight-engine/modeling#repeatRadial","everlight-engine/modeling#curvePath","everlight-engine/modeling#bridgeLoops","everlight-engine/modeling#surfaceSampler"],"exampleRefs":["modeling/giraffe","modeling/motorcycle"]} -->
+
+`workshop@4` 프로젝트에서 길이는 mm, 회전은 라디안으로 씁니다. 왼쪽과 오른쪽 귀가 하나의 입력을 읽도록 묶어 봅니다. `earSpan`을 바꾸면 양쪽의 위치가 함께 변합니다.
+
+```ts
+import * as modeling from 'everlight-engine/modeling'
+
+const earSpan = modeling.millimetres('귀 너비', 90, 148, 210)
+const ears = modeling.group(
+  'ears',
+  '두 귀',
+  modeling.mirrors(side => modeling.ellipsoid(
+    'coat', [modeling.multiply(side, '$earSpan'), 0, 0], [60, 24, 16], side * 0.3,
+  )),
+  [modeling.site('head', [0, 1760, -520])],
+  { earSpan: earSpan.type },
+)
+```
+
+프로젝트의 `root.inputs`에 `earSpan`을, `root.values`에 기본값을, `root.finishes`에 `coat`를 선언합니다. `modeling.modelAssemblySource(assembly, [ears])`가 프로젝트와 함수 모듈을 만듭니다. 기본 모듈 별칭은 `parts`이며 다르게 정했다면 `modeling.group`의 여섯 번째 인수에도 같은 별칭을 줍니다. 콜백은 작성할 때 실행되고 저장된 식의 `$earSpan`은 평가할 때 입력을 읽습니다.
+
+| 만들 부분 | 연산과 입력 | 확인할 예제 |
+| --- | --- | --- |
+| 몸통과 목 | `modeling.sweep`에 축과 단면별 중심 좌표 세 개, 반지름 두 개를 건넵니다. `modeling.sheet`는 좌표를 `$u`, `$v`로 직접 정합니다. | [기린](../../../examples/procedural-modeling/castella/design.ts) |
+| 바퀴와 브레이크 | `modeling.spin`으로 단면을 회전하고 `modeling.repeatRadial`과 `modeling.radial`로 원 둘레에 배치합니다. | [모터사이클 바퀴](../../../examples/procedural-modeling/motorcycle/wheels.ts) |
+| 배기구 | `modeling.curvePath`가 중심선을 보간하고 `modeling.tube`가 관을 만듭니다. | [모터사이클 배기구](../../../examples/procedural-modeling/motorcycle/power.ts) |
+
+**이미 계산한 메시를 다룰 때** `modeling.bridgeLoops`는 시작점과 진행 방향을 맞춘 두 경계의 정점 번호를 삼각형으로 잇습니다. 첫 점은 반복하지 않습니다. `modeling.surfaceSampler`는 면적과 선택한 밀도에 따라 면을 뽑고 위치와 법선을 보간합니다. [기린 잔털](../../../examples/procedural-modeling/castella/down.ts)은 같은 입력에서 같은 위치가 나오도록 세 개의 표본을 직접 공급합니다. 이 두 함수가 만든 표시용 데이터는 프로젝트에 자동 저장되지 않습니다.
+
+[Live Canvas](../tools/live-runtime.ko.md#giraffe)에서 조립한 뒤 치수를 바꾸고 마지막 조립만 취소해 보세요.
+
 ## 편집할 모델 원본
 
 치수와 편집 순서를 보존할 때는 [`modeling.source` v1](../../schemas/modelSource.schema.json)을 씁니다. [장갑판 원본](../../features/procedural-modeling/armor.source.json)은 `plate`를 왼쪽 `port`와 오른쪽 `starboard`에 배치합니다. 왼쪽만 모따기하고 윗면을 좁힌 뒤 안쪽을 올립니다. 기존 `model3d` 파일은 아래의 `compileModel`로 계속 읽을 수 있습니다.

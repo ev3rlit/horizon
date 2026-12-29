@@ -1,6 +1,6 @@
 import type { ProjectSource } from 'everlight-engine/authoring'
-import { modelAssemblySource, extendModelAssembly, type ModelAssembly } from 'everlight-engine/modeling'
-import { assembly } from 'everlight-engine/progressive'
+import * as modeling from 'everlight-engine/modeling'
+import * as progressive from 'everlight-engine/progressive'
 import { wheels } from './wheels'
 import { frame } from './frame'
 import { power } from './power'
@@ -9,16 +9,16 @@ import { fixtures } from './fixtures'
 
 const stages = { wheels, frame, engine: power, body, finish: fixtures }
 export type Stage = keyof typeof stages
-export const ember = assembly(stages)
+export const ember = progressive.assembly(stages)
 const finishes =
   'body dark grille ink steel alloy chrome flute rubber tread rotor brass bulb amber gold red leather saddle thread ivory caliper liner instrument'.split(
     ' ',
   )
 const controls = {
-  saddleHeight: { label: '시트 높이', type: 'length.mm', min: 760, max: 850, step: 5, default: 790 },
-  lampHeight: { label: '전조등 높이', type: 'length.mm', min: 750, max: 890, step: 5, default: 815 },
+  saddleHeight: modeling.millimetres('시트 높이', 760, 790, 850, 5),
+  lampHeight: modeling.millimetres('전조등 높이', 750, 815, 890, 5),
 } as const
-export const motorcycle: ModelAssembly = {
+export const motorcycle: modeling.ModelAssembly = {
   entry: 'ember.json',
   module: 'parts.json',
   alias: 'parts',
@@ -41,11 +41,11 @@ function through(stage: Stage) {
   return ember.slice(0, index + 1).flatMap((s) => ('items' in s ? s.items : []))
 }
 export function motorcycleProject(stage: Stage = 'wheels') {
-  return modelAssemblySource(motorcycle, through(stage))
+  return modeling.modelAssemblySource(motorcycle, through(stage))
 }
 export function extendMotorcycle(source: ProjectSource, stage: Stage) {
   if (source.root.id !== motorcycle.root.id) throw Error('live.target')
   const added = through(stage).filter((g) => !source.root.groups.some((old) => old.id === g.id))
   if (!added.length) throw Error('live.noChange')
-  return extendModelAssembly(source, added, motorcycle)
+  return modeling.extendModelAssembly(source, added, motorcycle)
 }

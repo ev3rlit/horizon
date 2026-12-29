@@ -1,4 +1,4 @@
-import { replaceModelFunction } from 'everlight-engine/modeling'
+import * as modeling from 'everlight-engine/modeling'
 import { upholsteredSaddle } from './upholstery.ts'
 import { author, millimetres } from '../author.mts'
 import { ember, motorcycle, extendMotorcycle, motorcycleProject, type Stage } from './design.ts'
@@ -12,7 +12,7 @@ export function assemble(partition: 'sections' | 'each') {
     extend: extendMotorcycle,
     edits: {
       upholster: (source) =>
-        replaceModelFunction(source, motorcycle.alias, 'saddle', upholsteredSaddle()),
+        modeling.replaceModelFunction(source, motorcycle.alias, 'saddle', upholsteredSaddle()),
     },
     adjustments: {
       saddle: (amount) => ({ saddleHeight: millimetres(amount) }),

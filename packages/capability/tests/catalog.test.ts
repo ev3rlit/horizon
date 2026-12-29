@@ -16,12 +16,15 @@ const calls = ({ entries, sites }: Catalog, example: string, id: string) =>
         : []
     })
 
-test('I1 · Three compiler projects retain complete calls independently of display snippets', () => {
+test('I1 · Compiler projects retain complete calls independently of display snippets', () => {
   const root = resolve(import.meta.dirname, '../../..')
   const index = compileIndex(root)
   const { catalog } = index
   const { sites, entries } = catalog
-  assert.equal(entries.length, 12)
+  assert.equal(entries.length, 14)
+  for (const id of ['modeling/giraffe', 'modeling/motorcycle']) {
+    assert.ok(calls(catalog, id, 'everlight-engine/modeling#modelAssemblySource').length, id)
+  }
   assert.ok(
     calls(catalog, 'rendering/materials/sphere', '@everlight/rendering/material#createMaterialGraph')
       .length,
@@ -31,7 +34,7 @@ test('I1 · Three compiler projects retain complete calls independently of displ
       calls(catalog, 'rendering/materials/finish', '@everlight/rendering/material#' + api).length,
     )
   }
-  assert.equal(new Set(entries.map((e) => e.project)).size, 3)
+  assert.equal(new Set(entries.map((e) => e.project)).size, 4)
   assert.equal(JSON.stringify(index).includes(root), false)
   assert(sites.every((s, i) => !i || compareAt(sites[i - 1].at, s.at) < 0))
   const terrain = '@everlight/rendering/features#terrain'

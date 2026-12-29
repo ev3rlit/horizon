@@ -1,5 +1,6 @@
-/** Decode an already validated sRGB #RRGGBB tint once per placement. */
+/** Decode an sRGB #RRGGBB tint to three linear colour channels. */
 export function linearRGB(tint: string): readonly [number, number, number] {
+  if (!/^#[\da-f]{6}$/i.test(tint)) throw new RangeError('Expected an sRGB #RRGGBB tint')
   const bits = parseInt(tint.slice(1), 16)
   const linear = (channel: number) => {
     const v = channel / 255

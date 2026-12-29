@@ -75,6 +75,7 @@ test('one repo skill exposes the four entry points, each note and all referenced
     'patterns/distance-representation',
     'patterns/ecological-distribution',
     'patterns/large-scale-instancing',
+    'patterns/parametric-modeling',
     'patterns/periodic-effect',
     'patterns/stable-instance-slots',
     'patterns/visibility-culling',
@@ -199,6 +200,14 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
       'vast-wilderness',
     ]),
     ...basaltNotes.map(([term, key, id]) => [term, 'rendering/basalt#' + key, id, 'basalt-reach']),
+    ['기린', 'tools/live-runtime#giraffe', 'guides/live-canvas', 'modeling/giraffe'],
+    ['motorcycle', 'tools/live-runtime#motorcycle', 'guides/live-canvas', 'modeling/motorcycle'],
+    [
+      'parametric modeling',
+      'presentation/modeling#parts',
+      'patterns/parametric-modeling',
+      'modeling/giraffe',
+    ],
   ]) {
     assert.ok(ids(lookup(notes, 'find', term)).includes(note), term)
     assert.ok(notes.get(note).guideRefs.includes(ref), note)
@@ -228,6 +237,8 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
     }
   }
   for (const [ref, api, id] of [
+    ['tools/live-runtime#giraffe', 'everlight-engine/modeling#sweep', 'modeling/giraffe'],
+    ['tools/live-runtime#motorcycle', 'everlight-engine/modeling#repeatRadial', 'modeling/motorcycle'],
     ['rendering/basalt#composition', '@everlight/rendering/host#createRenderer', 'basalt-reach'],
     ['rendering/basalt#slots', '@everlight/rendering/host#farSpace.changedWords', 'basalt-reach'],
     [
