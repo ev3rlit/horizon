@@ -1,3 +1,4 @@
+import { printImageGrid } from './image-grid'
 import { hashText } from '../../shader/hash'
 import { compact, freeze } from '../../ir/data'
 import { fail } from '../../ir/fault'
@@ -13,6 +14,10 @@ export type Node<K extends NodeKind = NodeKind> = Readonly<{
   kind: 'materialNode'
   gives: K
   code: string
+  /** Typed execution identity recorded before shader lowering. */
+  op?: string
+  literals?: readonly number[]
+  input?: string
   args: readonly Node[]
   /** Modules and slots that the expression calls. */
   uses?: readonly Id[]
@@ -37,7 +42,7 @@ export function node<K extends NodeKind>(
   gives: K,
   code: string,
   args: readonly Node[] = [],
-  more: Partial<Pick<Node, 'uses' | 'uniforms' | 'derives' | 'role'>> = {},
+  more: Partial<Pick<Node, 'uses' | 'uniforms' | 'derives' | 'role' | 'op' | 'literals' | 'input'>> = {},
 ): Node<K> {
   return freeze(compact({ kind: 'materialNode' as const, gives, code, args, ...more }))
 }
@@ -72,9 +77,13 @@ export const vector = (values: readonly number[], name: string): string =>
 export const fieldNode = (code: string, args: readonly Node[] = [], more?: Parameters<typeof node>[3]) =>
   node('field', code, args, more)
 export const toField = (value: FieldLike, name?: string): Field =>
-  typeof value === 'number' ? fieldNode(`field_constant(${literal(value, name)})`) : value
+  typeof value === 'number'
+    ? fieldNode(`field_constant(${literal(value, name)})`, [], { op: 'constant', literals: [value] })
+    : value
 export const toColor = (value: ColorLike): Color =>
-  Array.isArray(value) ? node('color', vector(value, 'color')) : (value as Color)
+  Array.isArray(value)
+    ? node('color', vector(value, 'color'), [], { op: 'rgb', literals: [...value] })
+    : (value as Color)
 
 /** Puts `replacement` where a graph refers to the surface below. Shared steps stay shared. */
 export function lay<K extends NodeKind>(graph: Node<K>, replacement: Surface): Node<K> {
@@ -113,6 +122,8 @@ export const coverCall = /^matter_cover\(input, \$0, \$1, \$2, (.*)\)$/
 export function print(
   graph: Surface,
   output: 'surface' | 'matter' = 'surface',
+  pixel = 'field_pixel(input)',
+  plane = false,
 ): Readonly<{ body: string; uses: Id[]; uniforms: Record<string, Uniform> }> {
   const lines: string[] = []
   const all = steps(graph)
@@ -142,7 +153,12 @@ export function print(
   const emit = (item: Node, scope: Scope, indent: string): string => {
     const known = find(scope, 'known', item)
     if (known) return known
-    const cover = item.gives === 'surface' ? coverCall.exec(item.code) : null
+    const cover =
+      item.op === 'cover'
+        ? ['', item.literals!.map((v) => literal(v)).join(', ') + ', pixel']
+        : item.gives === 'surface'
+          ? coverCall.exec(item.code)
+          : null
     const arg = (value: Node) => emit(value, scope, indent)
     let name: string
     if (cover) {
@@ -158,13 +174,24 @@ export function print(
       lines.push(`${indent}}`)
     } else {
       const names = item.args.map(arg)
-      const text = item.code.replace(/\$(\d+)/g, (_, i: string) => names[Number(i)])
+      const expression =
+        plane && (item.op === 'world' || item.op === 'object')
+          ? 'bake_point(input.position,pixel)'
+          : plane && item.op === 'uv'
+            ? 'bake_uv(input.uv,pixel)'
+            : item.code
+      const text = expression.replace(/\$(\d+)/g, (_, i: string) => names[Number(i)])
       // The same expression over the same values is the same value.
-      const same = find(scope, 'texts', text)
+      const key = item.op === 'imageMask' ? [item.op, names[0], ...item.literals!].join(',') : text
+      const same = find(scope, 'texts', key)
       if (same) return same
       name = `v${count++}`
-      lines.push(`${indent}let ${name} = ${text};`)
-      scope.texts.set(text, name)
+      if (item.op === 'imageMask')
+        lines.push(
+          ...printImageGrid(name, names[0], text, item.literals!, literal).map((line) => indent + line),
+        )
+      else lines.push(`${indent}let ${name} = ${text};`)
+      scope.texts.set(key, name)
     }
     scope.known.set(item, name)
     return name
@@ -174,7 +201,7 @@ export function print(
   const result = emit(graph, root, '  ')
   return {
     body: [
-      '  let pixel = field_pixel(input);',
+      `  let pixel = ${pixel};`,
       ...lines,
       output === 'matter' ? `  return ${result};` : `  return matter_finish(input, ${result});`,
     ].join('\n'),

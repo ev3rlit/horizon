@@ -41,4 +41,4 @@ export {
   type Region,
 } from './raster'
 
-export { sourceField } from './source'
+export { sourceField, sourceFieldWith, type FieldSourceOperator } from './source'

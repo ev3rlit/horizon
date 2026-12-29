@@ -1,0 +1,119 @@
+{
+  "kind": "rendering.source",
+  "version": 1,
+  "id": "mossWall",
+  "program": {
+    "version": 1,
+    "compose": [
+      { "use": "room@1", "options": {} },
+      {
+        "use": "finish@1",
+        "options": {
+          "id": "wall",
+          "body": {
+            "version": 1,
+            "compose": [
+              {
+                "use": "brickPattern@1",
+                "options": {
+                  "as": "blocks",
+                  "seed": 7,
+                  "widthM": 0.23,
+                  "heightM": 0.075,
+                  "mortarM": 0.006,
+                  "bevelM": 0.004,
+                  "chipM": 0.0015,
+                  "shift": 0.5
+                }
+              },
+              {
+                "use": "pigment@1",
+                "options": {
+                  "as": "clay",
+                  "mask": { "ref": "blocks", "port": "cellId" },
+                  "dark": [0.16, 0.04, 0.019],
+                  "light": [0.48, 0.13, 0.048]
+                }
+              },
+              {
+                "use": "mixColor@1",
+                "options": {
+                  "as": "joints",
+                  "dark": { "ref": "clay" },
+                  "light": [0.39, 0.32, 0.24],
+                  "mask": { "ref": "blocks", "port": "mortar" }
+                }
+              },
+              {
+                "use": "remap@1",
+                "options": {
+                  "as": "shadows",
+                  "from": { "ref": "blocks", "port": "brick" },
+                  "source": [0, 1],
+                  "target": [0.52, 1]
+                }
+              },
+              {
+                "use": "surface@1",
+                "options": {
+                  "as": "wall",
+                  "color": { "ref": "joints" },
+                  "roughness": 0.84,
+                  "relief": { "ref": "blocks", "port": "brick" },
+                  "occlusion": { "ref": "shadows" },
+                  "depthM": 0.006
+                }
+              },
+              {
+                "use": "crack@1",
+                "options": {
+                  "as": "cracks",
+                  "from": { "ref": "wall" },
+                  "seed": 13,
+                  "amount": 0.85,
+                  "sizeM": 0.16,
+                  "widthM": 0.0025,
+                  "depthM": 0.002
+                }
+              },
+              {
+                "use": "combine@1",
+                "options": {
+                  "as": "grooves",
+                  "op": "maximum",
+                  "left": { "ref": "blocks", "port": "mortar" },
+                  "right": { "ref": "cracks", "port": "mask" }
+                }
+              },
+              {
+                "use": "moss@1",
+                "options": {
+                  "as": "growth",
+                  "from": { "ref": "cracks", "port": "value" },
+                  "mask": { "ref": "grooves" },
+                  "seed": 42,
+                  "amount": 0.9,
+                  "sizeM": 0.11,
+                  "depthM": 0.003,
+                  "color": "#617238"
+                }
+              },
+              {
+                "use": "wet@1",
+                "options": {
+                  "as": "rain",
+                  "from": { "ref": "growth", "port": "value" },
+                  "input": "weather.rain",
+                  "amount": 0.95,
+                  "residual": 0.37,
+                  "porosity": 0.74
+                }
+              }
+            ]
+          },
+          "out": { "ref": "rain" }
+        }
+      }
+    ]
+  }
+}

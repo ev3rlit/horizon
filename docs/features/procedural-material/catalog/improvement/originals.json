@@ -1,0 +1,13 @@
+{
+  "split": "development",
+  "originals": 878,
+  "files": 4409,
+  "bound": {
+    "height": 861,
+    "ao": 873,
+    "metallic": 38,
+    "alpha": 3
+  },
+  "missing": 112,
+  "negative": 63
+}

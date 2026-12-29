@@ -1,0 +1,19 @@
+{
+  "node": "v24.18.0",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "mode": "development",
+  "headless": true,
+  "softwareRequested": false,
+  "pages": [
+    {
+      "profile": 1,
+      "version": "159.0.8154.113",
+      "width": 1360,
+      "height": 820,
+      "dpr": 1,
+      "forcedGL": false,
+      "query": "&sample=material-walk&stop=handle"
+    }
+  ]
+}

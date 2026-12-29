@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import {
   PencilLine,
   Languages,
@@ -90,7 +90,13 @@ const icons: Record<Kind, LucideIcon> = {
   profiler: Activity,
 }
 type RenderProps = Pick<Props, 'editor' | 'scene' | 'sessions' | 'tool' | 'reveal'> & { id: string }
+const MaterialPanel = lazy(() => import('../material'))
 const panels: Record<string, React.ComponentType<RenderProps>> = {
+  'material-author': (props) => (
+    <Suspense fallback={<span>함수 불러오는 중…</span>}>
+      <MaterialPanel {...props} />
+    </Suspense>
+  ),
   'plan-review': PlanReview,
   'reactive-context': ContextPanel,
   inspector: ({ editor, id, scene }) => (

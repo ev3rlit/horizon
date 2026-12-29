@@ -266,3 +266,22 @@ dialog:has(.external-review) {
     max-width: 125px;
   }
 }
+.explorer-materials {
+  max-height: 34%;
+  overflow: auto;
+  padding: 4px 14px;
+  font-size: 12px;
+  flex: none;
+}
+.explorer-materials summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.explorer-materials .button {
+  display: block;
+  margin-block: 3px;
+  width: 100%;
+  text-align: left;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}

@@ -1,0 +1,13 @@
+id	layout	absent	glTF.color	Blender.color	colorFile	extentM	heightScaleM	heightZero	normalStrength	metallic	AO.median	arm.R.min,median,max	evidence
+book_pattern	C08	Diffuse	col1	col1	book_pattern_col1_1k.jpg	0.2999999523162842x0.30000001192092896	0.001	0.569999993	1	0	0.8235294	0.7137255,0.8235294,0.8941177	91db16c6ae2b8d5ab823f1d3970fdc9f6ef3cea5
+church_bricks_02	C11	Diffuse	diff_png	diff_png	church_bricks_02_diff_png_1k.jpg	2x2	0.150000006	0.850000024	1	0	0.4392157	0.09019608,0.4392157,0.6352941	35b5f13b0d69f4efea5845b6a80c60f5e2e17dab
+cobblestone_01	C12	AO	Diffuse	Diffuse	cobblestone_01_diff_1k.jpg	2.4000000953674316x2.4000000953674316	0.059999999	0.5	1	0	unbound	0,0,0.1568628	b38b64aeccd1acb8b06d33f82b03e4f9862766fe
+cobblestone_floor_001	C13	AO	Diffuse	Diffuse	cobblestone_floor_001_diff_1k.jpg	2.4000000953674316x2.4000000953674316	0.050000001	0.400000006	1	0	unbound	0,0,0.07843138	41439589d13c50ea939f76751b9a9c1664e96d60
+cobblestone_floor_13	C12	AO	Diffuse	Diffuse	cobblestone_floor_13_diff_1k.jpg	2x2	0.090000004	0.560000002	1	0	unbound	0,0,0.06666667	52c5e426a08c8564a0bdb0d62530a6a08e5a13d9
+fabric_pattern_05	C16	Diffuse,Displacement	col_01	col_01	fabric_pattern_05_col_01_1k.jpg	0.5x0.4999999403953552	no-image	-	1	0	0.8235294	0.7607843,0.8235294,0.8901961	be7f619f251a6ba2f829e658c6a20948cdc18a4f
+fabric_pattern_07	C17	Diffuse,Displacement	col_1	col_1	fabric_pattern_07_col_1_1k.jpg	0.4000000059604645x0.40000003576278687	no-image	-	1	0	0.8627451	0.7490196,0.8627451,0.9372549	af042f95980f6ccc87285c3bc23e11671a5fecde
+faux_fur_geometric	C19	AO	Diffuse	Diffuse	faux_fur_geometric_diff_1k.jpg	0.3019999563694x0.3019766083948956	0.0015	0.5	1	faux_fur_geometric_metal_1k.exr	unbound	0,0,0.1333333	af81173163b5623e138cfb51cde90a57958ef946
+fine_grained_wood	C20	Displacement	Diffuse	Diffuse	fine_grained_wood_col_1k.jpg	0.6000000238418579x0.6000000238418579	no-image	-	1	0	0.8196079	0.5647059,0.8196079,0.9215686	955d8311658fa7b5a5e5d081f3b6c7e73b876087
+leather_red_02	C25	Diffuse	coll1	coll1	leather_red_02_coll1_1k.jpg	0.6000000238418579x0.6000000238418579	disabled-or-zero	-	1	0	0.8901961	0.8392157,0.8901961,0.9411765	2651d8269cad06cc0407f69d572632d16493aa6e
+leather_red_03	C25	Diffuse	coll1	coll1	leather_red_03_coll1_1k.jpg	0.30000001192092896x0.30000001192092896	disabled-or-zero	-	1	0	0.9294118	0.8784314,0.9294118,0.9529412	a42dfb9773cb49059e95f50a49e383d48a9db5a8
+quatrefoil_jacquard_fabric	C33	AO	Diffuse	Diffuse	quatrefoil_jacquard_fabric_diff_1k.jpg	0.28011855714681566x0.28380000591278076	0.0005	0.5	1	quatrefoil_jacquard_fabric_metal_1k.exr	unbound	0.9529412,1,1	289ec1d471e918d27f469f0247b40cc6894f7204

@@ -1,0 +1,19 @@
+{
+  "catalogRevision": "1660619a01e65afb283b7a0ae3ffd22a7bc2208529aebe72d6dfa9a523688bdd",
+  "packageBytes": 12840719,
+  "hostCopiesBytes": 599400,
+  "sharedDefinitions": 12,
+  "sharedBytes": 27595,
+  "keys": 903,
+  "files": 972,
+  "maximum": {
+    "id": "skin",
+    "documents": 8,
+    "definitions": 8,
+    "bytes": 39458,
+    "raw": 94384,
+    "largest": 11888
+  },
+  "largestPackage": 19066,
+  "over": []
+}

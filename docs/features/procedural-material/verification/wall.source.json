@@ -1,0 +1,34 @@
+{
+  "kind": "rendering.source",
+  "version": 1,
+  "id": "study",
+  "program": {
+    "version": 1,
+    "compose": [
+      { "use": "room@1", "options": {} },
+      {
+        "use": "finish@1",
+        "options": {
+          "id": "concrete",
+          "body": {
+            "version": 1,
+            "compose": [
+              { "use": "cast@1", "options": { "as": "base", "seed": 7 } },
+              { "use": "cast@1", "options": { "as": "top", "seed": 27 } },
+              { "use": "tone@1", "options": { "as": "paint", "from": { "ref": "base" }, "gain": 0.9 } },
+              {
+                "use": "cover@1",
+                "options": { "as": "skin", "below": { "ref": "paint" }, "top": { "ref": "top" } }
+              },
+              {
+                "use": "wet@1",
+                "options": { "as": "rain", "from": { "ref": "skin" }, "input": "weather.rain" }
+              }
+            ]
+          },
+          "out": { "ref": "rain" }
+        }
+      }
+    ]
+  }
+}

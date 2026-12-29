@@ -1,0 +1,491 @@
+{
+  "node": "v24.18.0",
+  "inventory": {
+    "assets": 878,
+    "idListSHA256": "cd98d821725f0529cdc835e1885333984f8fd7bd00fa71cf1c1d19acc9359491",
+    "tsvSHA256": "d9150b07bcb55b88db55faeee71f40ac8d7c93c4301e017fb614c095fd96bb23",
+    "families": 47,
+    "explicitThirdLevelPaths": 137,
+    "assignedAtThirdLevel": 831,
+    "assignedAtSecondLevel": 47,
+    "uniqueFileListRevisions": 878,
+    "categories": {
+      "Asphalt & Bitumen": 22,
+      "Brick & Block": 158,
+      "Ceramic": 26,
+      "Concrete": 127,
+      "Ground & Terrain": 150,
+      "Metal": 26,
+      "Organic": 6,
+      "Paper & Card": 1,
+      "Plastic & Rubber": 8,
+      "Stone": 160,
+      "Textiles & Leather": 45,
+      "Wood": 149
+    },
+    "conditions": {
+      "clean": 188,
+      "cracked": 120,
+      "damaged": 211,
+      "dirty": 25,
+      "mossy": 100,
+      "painted": 50,
+      "rusted": 19,
+      "weathered": 548,
+      "worn": 337
+    },
+    "noCondition": [
+      "ganges_river_pebbles",
+      "leafy_grass",
+      "pebble_embedded_concrete",
+      "rock_wall_06"
+    ],
+    "use": {
+      "-": 19,
+      "ceiling": 1,
+      "floor": 143,
+      "ground": 163,
+      "object": 140,
+      "paving": 120,
+      "roof": 26,
+      "wall": 266
+    },
+    "aerial": 30,
+    "extentOutsideBake": [
+      "byzantine_stone_wall"
+    ],
+    "nonSquarePixels": 44,
+    "maxAbove8192": 216,
+    "aspectDifferenceAboveOnePercent": [
+      "beige_wall_002",
+      "byzantine_stone_wall",
+      "chinese_hackberry_bark",
+      "faux_fur_geometric",
+      "moon_footprints_01",
+      "moon_track_01",
+      "moon_track_02",
+      "moon_track_03",
+      "moon_track_04",
+      "palm_tree_bark",
+      "preconcrete_wall_001_long",
+      "rough_block_wall"
+    ],
+    "fewerThanThreeAssets": {
+      "F02": 2,
+      "F24": 2,
+      "F26": 1,
+      "F27": 1,
+      "F28": 1,
+      "F30": 2,
+      "F39": 2,
+      "F41": 2,
+      "F42": 1
+    },
+    "thirdLevelBelowThree": 49,
+    "thirdLevelSingletons": 29
+  },
+  "engineFunctions": 93,
+  "projectFunctions": 110,
+  "projectDefinitions": [
+    "rust@1"
+  ],
+  "sampled": 877,
+  "failed": [
+    [
+      "byzantine_stone_wall",
+      "render.parameter",
+      "extentM must lie between 0.000001 and 1000000"
+    ]
+  ],
+  "byFamily": {
+    "F01": [
+      16,
+      16
+    ],
+    "F02": [
+      2,
+      2
+    ],
+    "F03": [
+      4,
+      4
+    ],
+    "F04": [
+      84,
+      84
+    ],
+    "F05": [
+      51,
+      51
+    ],
+    "F06": [
+      23,
+      23
+    ],
+    "F07": [
+      6,
+      6
+    ],
+    "F08": [
+      3,
+      3
+    ],
+    "F09": [
+      14,
+      14
+    ],
+    "F10": [
+      3,
+      3
+    ],
+    "F11": [
+      66,
+      66
+    ],
+    "F12": [
+      61,
+      61
+    ],
+    "F13": [
+      21,
+      21
+    ],
+    "F14": [
+      4,
+      4
+    ],
+    "F15": [
+      31,
+      31
+    ],
+    "F16": [
+      20,
+      20
+    ],
+    "F17": [
+      23,
+      23
+    ],
+    "F18": [
+      20,
+      20
+    ],
+    "F19": [
+      7,
+      7
+    ],
+    "F20": [
+      24,
+      24
+    ],
+    "F21": [
+      6,
+      6
+    ],
+    "F22": [
+      3,
+      3
+    ],
+    "F23": [
+      17,
+      17
+    ],
+    "F24": [
+      2,
+      2
+    ],
+    "F25": [
+      4,
+      4
+    ],
+    "F26": [
+      1,
+      1
+    ],
+    "F27": [
+      1,
+      1
+    ],
+    "F28": [
+      1,
+      1
+    ],
+    "F29": [
+      4,
+      4
+    ],
+    "F30": [
+      2,
+      2
+    ],
+    "F31": [
+      37,
+      37
+    ],
+    "F32": [
+      40,
+      40
+    ],
+    "F33": [
+      42,
+      42
+    ],
+    "F34": [
+      40,
+      41
+    ],
+    "F35": [
+      3,
+      3
+    ],
+    "F36": [
+      6,
+      6
+    ],
+    "F37": [
+      7,
+      7
+    ],
+    "F38": [
+      6,
+      6
+    ],
+    "F39": [
+      2,
+      2
+    ],
+    "F40": [
+      6,
+      6
+    ],
+    "F41": [
+      2,
+      2
+    ],
+    "F42": [
+      1,
+      1
+    ],
+    "F43": [
+      12,
+      12
+    ],
+    "F44": [
+      24,
+      24
+    ],
+    "F45": [
+      78,
+      78
+    ],
+    "F46": [
+      6,
+      6
+    ],
+    "F47": [
+      41,
+      41
+    ]
+  },
+  "serializedGraphs": 47,
+  "libraryCheck": {
+    "oneDefinitionBytes": 665,
+    "allStandInsBytes": 236479,
+    "identicalSample": true,
+    "acceptedChain": 15,
+    "rejectedChain": 16,
+    "rejectedCount": 1025,
+    "missingDefaults": "schema.invalid"
+  },
+  "distinctFieldPorts": 21,
+  "distinctFieldFunctions": 12,
+  "distinctEffects": 34,
+  "roundTripsAndUndos": 47,
+  "varyingRedInControlCrop": 42,
+  "redLevelsOnFullGridForFlatCrops": {
+    "F04": 69,
+    "F07": 4,
+    "F08": 4,
+    "F22": 528,
+    "F29": 31
+  },
+  "used": [
+    "aggregate@1",
+    "annualRing@1",
+    "bark@1",
+    "brickPattern@1",
+    "brushing@1",
+    "cells@1",
+    "checker@1",
+    "chipping@1",
+    "corrosion@1",
+    "crack@1",
+    "dust@1",
+    "erosion@1",
+    "fading@1",
+    "fiber@1",
+    "fractal@1",
+    "fracture@1",
+    "frost@1",
+    "fuzz@1",
+    "gabor@1",
+    "grain@1",
+    "knot@1",
+    "microScratch@1",
+    "mineralVein@1",
+    "moss@1",
+    "mud@1",
+    "noise@1",
+    "organicGrowth@1",
+    "oxidation@1",
+    "paint@1",
+    "path@1",
+    "peeling@1",
+    "pigment@1",
+    "pore@1",
+    "remap@1",
+    "sandDeposition@1",
+    "scatter@1",
+    "sediment@1",
+    "shape@1",
+    "snow@1",
+    "stain@1",
+    "stitch@1",
+    "strata@1",
+    "stripes@1",
+    "surface@1",
+    "thread@1",
+    "tilePattern@1",
+    "tint@1",
+    "weathering@1",
+    "weavePattern@1",
+    "woodFiber@1"
+  ],
+  "planOps": [
+    "absolute",
+    "cells",
+    "clamp",
+    "color",
+    "colorMix",
+    "constant",
+    "coordinate",
+    "cover",
+    "distance",
+    "edge",
+    "facet",
+    "field_add",
+    "field_divide",
+    "field_maximum",
+    "field_minimum",
+    "field_multiply",
+    "field_subtract",
+    "fractal",
+    "invert",
+    "line",
+    "linear",
+    "metal",
+    "metallic",
+    "mix",
+    "occlude",
+    "paint",
+    "piece",
+    "polish",
+    "power",
+    "random",
+    "relief",
+    "rgb",
+    "roughness",
+    "scale",
+    "sine",
+    "smooth",
+    "stretch",
+    "stripes",
+    "surface",
+    "tiles",
+    "warp",
+    "waves",
+    "wetness",
+    "world",
+    "zero"
+  ],
+  "statusEffects": {
+    "weathered": "weathering",
+    "cracked": "crack",
+    "worn": "microScratch",
+    "clean": null,
+    "damaged": "chipping",
+    "mossy": "moss",
+    "painted": "paint",
+    "dirty": "dirt",
+    "rusted": "corrosion"
+  },
+  "coverageAcrossSubstrates": true,
+  "inlineWetDry": 14,
+  "perCandidate": {
+    "representative": 1800,
+    "full": 21600
+  },
+  "page": {
+    "coarsest": 6,
+    "interior": 128,
+    "border": 4,
+    "edge": "clamp",
+    "width": 8192,
+    "block": 128,
+    "pageBytes": 1183744,
+    "scratchBytes": 1310720
+  },
+  "negatives": {
+    "unit": "render.material.port",
+    "resolution": "render.parameter",
+    "memory": "render.material.budget",
+    "unsupported": [
+      "render.material.unsupported",
+      "render.material.unsupported",
+      "render.material.unsupported"
+    ]
+  },
+  "optics": {
+    "threeMm": {
+      "reflected": 0.04983040000000001,
+      "transmitted": 0.7779330721598047,
+      "scattered": 0,
+      "absorbed": 0.17223652784019527
+    },
+    "tenMm": {
+      "reflected": 0.04983040000000001,
+      "transmitted": 0.4878333386243503,
+      "scattered": 0,
+      "absorbed": 0.46233626137564965
+    },
+    "gem": {
+      "reflected": 0.17805397923875432,
+      "transmitted": 0.6729524845673052,
+      "scattered": 0,
+      "absorbed": 0.1489935361939405
+    },
+    "liquid": {
+      "reflected": 0.03040456639846963,
+      "transmitted": 0.7938375995335533,
+      "scattered": 0,
+      "absorbed": 0.17575783406797707
+    },
+    "coatScatter": {
+      "reflected": 0.09042642741492463,
+      "transmitted": 0,
+      "scattered": 0.8314880434626885,
+      "absorbed": 0.07808552912238687
+    },
+    "scatterCoat": {
+      "reflected": 0.05724975411422578,
+      "transmitted": 0,
+      "scattered": 0.8646647167633873,
+      "absorbed": 0.07808552912238687
+    },
+    "weights": [
+      0.5465493872661796,
+      0.3314989604240915,
+      0.12195165230972885
+    ]
+  }
+}

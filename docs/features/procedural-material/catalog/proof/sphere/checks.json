@@ -1,0 +1,122 @@
+[
+  {
+    "api": "WebGL 2",
+    "bake": "webgl2",
+    "offline": false,
+    "light": 0.9482770016523959,
+    "lightReset": 0,
+    "roughness": 0.7221571278353612,
+    "compare": 0,
+    "undo": 0,
+    "turn": 0.8456301637374193,
+    "cameraReset": 0,
+    "lightDrag": 0.9778218416704221,
+    "concrete": {
+      "zoom": 2.5,
+      "changed": 0.7476761303890641,
+      "detail256": 3.4369144110648424,
+      "detail2048": 14.549225101626016,
+      "restored": 0
+    },
+    "environment": {
+      "node": "v24.18.0",
+      "platform": "darwin",
+      "architecture": "arm64",
+      "mode": "production",
+      "headless": true,
+      "softwareRequested": false,
+      "pages": [
+        {
+          "profile": 1,
+          "version": "159.0.8154.113",
+          "width": 1440,
+          "height": 900,
+          "dpr": 1,
+          "forcedGL": true,
+          "query": "&sample=material-sphere"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "api": "WebGPU",
+    "bake": "webgpu",
+    "offline": false,
+    "light": 0.9482649842271293,
+    "lightReset": 0,
+    "roughness": 0.7222112062490611,
+    "compare": 0,
+    "undo": 0,
+    "turn": 0.8456481898753192,
+    "cameraReset": 0,
+    "lightDrag": 0.9779360072104551,
+    "concrete": {
+      "zoom": 2.5,
+      "changed": 0.7477422262280307,
+      "detail256": 3.4366448542534207,
+      "detail2048": 14.548067866349395,
+      "restored": 0
+    },
+    "environment": {
+      "node": "v24.18.0",
+      "platform": "darwin",
+      "architecture": "arm64",
+      "mode": "production",
+      "headless": true,
+      "softwareRequested": false,
+      "pages": [
+        {
+          "profile": 1,
+          "version": "159.0.8154.113",
+          "width": 1440,
+          "height": 900,
+          "dpr": 1,
+          "forcedGL": false,
+          "query": "&sample=material-sphere"
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "api": "WebGPU",
+    "bake": "webgpu",
+    "offline": true,
+    "light": 0.9482649842271293,
+    "lightReset": 0,
+    "roughness": 0.7222112062490611,
+    "compare": 0,
+    "undo": 0,
+    "turn": 0.8456481898753192,
+    "cameraReset": 0,
+    "lightDrag": 0.9779360072104551,
+    "concrete": {
+      "zoom": 2.5,
+      "changed": 0.7477422262280307,
+      "detail256": 3.4366448542534207,
+      "detail2048": 14.548067866349395,
+      "restored": 0
+    },
+    "environment": {
+      "node": "v24.18.0",
+      "platform": "darwin",
+      "architecture": "arm64",
+      "mode": "production",
+      "headless": true,
+      "softwareRequested": false,
+      "pages": [
+        {
+          "profile": 1,
+          "version": "159.0.8154.113",
+          "width": 1440,
+          "height": 900,
+          "dpr": 1,
+          "forcedGL": false,
+          "query": "&project=open"
+        }
+      ]
+    },
+    "errors": []
+  }
+]

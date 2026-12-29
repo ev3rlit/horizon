@@ -5,7 +5,7 @@ import { fail } from '../../ir/fault'
 import { idSchema } from '../../ir/schema'
 import { declareField } from './declare'
 import { fields } from './fields'
-import { fieldNode, toField, type SpatialField } from './node'
+import { fieldNode, toField, operatorOf, type Operator, type SpatialField } from './node'
 
 const width = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
 const space = z.enum(['world', 'world-xz'])
@@ -36,10 +36,14 @@ const options = z.strictObject({
 
 // Reuse the public constructors to check widths, positions, operator arguments and derived
 // lattice data. No operator is looked up by an unchecked property name from the document.
-function readNode(input: unknown, path: (string | number)[]): SpatialField {
+function readNode(
+  input: unknown,
+  path: (string | number)[],
+  extensions: ReadonlyMap<string, FieldSourceOperator>,
+): SpatialField {
   const data = node.parse(input)
   const { op, values } = data
-  const args = data.args.map((arg, i) => readNode(arg, [...path, 'args', i]))
+  const args = data.args.map((arg, i) => readNode(arg, [...path, 'args', i], extensions))
   const [x, y, t] = args
   function requireArity(count: number) {
     if (args.length !== count)
@@ -107,6 +111,20 @@ function readNode(input: unknown, path: (string | number)[]): SpatialField {
         if (op === 'shift' ? y.width !== 3 : y.width !== 1 || y.space !== 'ground')
           fail('field', path, 'Invalid displacement or drape height', { op }, 'validation')
         return fieldNode(op, x.width, args, undefined, op === 'drape' ? 'ground' : undefined)
+    }
+    const extension = extensions.get(op)
+    if (extension) {
+      z.object({ version: z.literal(extension.version) }).parse(values)
+      const restored = extension.restore(args, values)
+      if (!same(restored.args, args))
+        fail(
+          'field',
+          [...path, 'args'],
+          'Restored operands disagree with the source',
+          { op },
+          'validation',
+        )
+      return restored
     }
     requireArity(0)
     switch (op) {
@@ -181,10 +199,40 @@ function readNode(input: unknown, path: (string | number)[]): SpatialField {
   return restored
 }
 
-/** Registers a versioned procedural field call. Both CPU sampling and shader code use the same lowered program. */
-export const sourceField = defineCall(options, ({ id, field, contract }) => {
-  checkTree(field)
-  const expression =
-    typeof field === 'number' || Array.isArray(field) ? toField(field) : readNode(field, ['field'])
-  return declareField(id, expression, contract)
-})
+/** Trusted constructor for an explicitly enabled, namespaced field operator. The
+ * constructor must check arity, widths and the complete payload including values.version. */
+export type FieldSourceOperator = Readonly<{
+  operator: Operator
+  version: number
+  restore: (args: readonly SpatialField[], values: unknown) => SpatialField
+}>
+
+/** Builds an isolated field reader. Registering a CPU/shader implementation alone never
+ * grants source documents permission to invoke it. */
+export function sourceFieldWith(allowed: readonly FieldSourceOperator[]) {
+  const extensions = new Map<string, FieldSourceOperator>()
+  for (const entry of allowed) {
+    const id = idSchema.parse(entry.operator.id)
+    if (!id.includes('.') || extensions.has(id) || operatorOf(id) !== entry.operator)
+      fail(
+        'field',
+        ['operators', id],
+        'Expected a unique registered extension operator',
+        { id },
+        'validation',
+      )
+    z.int().positive().parse(entry.version)
+    extensions.set(id, { ...entry })
+  }
+  return defineCall(options, ({ id, field, contract }) => {
+    checkTree(field)
+    const expression =
+      typeof field === 'number' || Array.isArray(field)
+        ? toField(field)
+        : readNode(field, ['field'], extensions)
+    return declareField(id, expression, contract)
+  })
+}
+
+/** Registers the built-in procedural field call for both CPU sampling and shader generation. */
+export const sourceField = sourceFieldWith([])

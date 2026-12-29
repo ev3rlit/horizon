@@ -1,0 +1,1169 @@
+{
+  "date": "2026-12-29",
+  "status": "candidate-review-only",
+  "revision": "be629909f3655a6a39550113323c6aca7ec9b880e40208baea48a113640f08d9",
+  "certificates": {
+    "submissions-at-stop.jsonl.gz": {
+      "sha256": "6cd838d0b894ad815144cb12d762527d319ed3a30ec4712db7f2b96ca85c5ddb",
+      "bytes": 17303221
+    },
+    "observations-at-stop.jsonl.gz": {
+      "sha256": "61976cd56356a4679b99aa514a6c7f32807956e38e096324c84faf690258d0bf",
+      "bytes": 2477162
+    },
+    "selection.jsonl": {
+      "sha256": "05bbab708c83b9db55e4b4cb6c0e366d4d705793d33a38544abdb95bcef42149",
+      "bytes": 365005
+    },
+    "screen.jsonl.gz": {
+      "sha256": "556e7e5227fa009c8a0618c5577c90f1f8f08a9b2ee64f0d5f70cbd8d05fbe30",
+      "bytes": 19434863
+    }
+  },
+  "candidates": {
+    "action": "check",
+    "seen": 608,
+    "strategy": {
+      "p5/paired": 22,
+      "r6/paired": 97,
+      "n6/contour": 10,
+      "j6/paired": 112,
+      "n5/paired": 61,
+      "n5/pigment": 49,
+      "p4/paired": 19,
+      "r6/pigment": 22,
+      "p6/paired": 18,
+      "p7/pigment": 18,
+      "r6/contour": 29,
+      "n5/contour": 4,
+      "p4/neutral": 13,
+      "n4/pigment": 12,
+      "p6/pigment": 7,
+      "t7/contour": 5,
+      "n4/paired": 32,
+      "n6/paired": 9,
+      "n6/pigment": 15,
+      "p4/pigment": 15,
+      "n4/contour": 4,
+      "p7/paired": 19,
+      "p5/pigment": 6,
+      "p6/contour": 3,
+      "t7/paired": 3,
+      "t7/pigment": 2,
+      "p7/contour": 1,
+      "p5/contour": 1
+    },
+    "native": [
+      {
+        "fail": 542,
+        "incomplete": 39,
+        "pass": 27
+      },
+      {
+        "pass": 373,
+        "fail": 196,
+        "incomplete": 39
+      }
+    ],
+    "coarse": [
+      {
+        "fail": 405,
+        "pass": 201,
+        "incomplete": 2
+      },
+      {
+        "pass": 329,
+        "fail": 277,
+        "incomplete": 2
+      }
+    ],
+    "gained": {
+      "frequency": 390,
+      "pass": 346,
+      "emss": 315,
+      "relief": 101,
+      "roughness": 4,
+      "color": 45,
+      "structure": 111
+    },
+    "lower": 122,
+    "rejections": {
+      "finish": 1104,
+      "lower.128": 2192,
+      "lower.1k": 1279,
+      "tradeoff": 1456,
+      "lower.normal": 2291,
+      "noGain": 1397,
+      "lower.luma": 1633,
+      "coupling": 174,
+      "amplitude.luma": 1444,
+      "128.color": 310,
+      "128.structure": 895,
+      "1k.structure": 529,
+      "128.emss": 1120,
+      "128.sphere": 1089,
+      "amplitude.normal": 793,
+      "1k.emss": 190,
+      "1k.frequency": 178,
+      "1k.color": 460,
+      "128.pass": 916,
+      "partial": 347,
+      "128.relief": 663,
+      "1k.relief": 403,
+      "1k.roughness": 344,
+      "128.roughness": 452,
+      "128.frequency": 617,
+      "1k.pass": 100,
+      "128.lighting": 4,
+      "1k.lighting": 2
+    },
+    "audit": {
+      "ceiling": 19456,
+      "changedProposals": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "submitted": 18776,
+      "remaining": 680,
+      "distinctObserved": 18723,
+      "rejectedBeforeCapture": 53,
+      "charges": {
+        "4/structure/paired": 614,
+        "4/structure/pigment": 577,
+        "4/structure/contour": 612,
+        "4/structure/neutral": 575,
+        "5/structure/paired": 608,
+        "5/structure/pigment": 571,
+        "5/structure/contour": 576,
+        "5/structure/neutral": 542,
+        "6/structure/paired": 608,
+        "6/structure/pigment": 571,
+        "6/structure/contour": 576,
+        "6/structure/neutral": 542,
+        "7/structure/registered": 274,
+        "7/numeric/paired": 608,
+        "7/numeric/pigment": 571,
+        "7/numeric/contour": 598,
+        "7/numeric/neutral": 562,
+        "7/structure/paired": 330,
+        "7/structure/pigment": 313,
+        "7/structure/contour": 313,
+        "6/numeric/paired": 1187,
+        "6/numeric/pigment": 1124,
+        "6/numeric/contour": 1129,
+        "5/numeric/paired": 607,
+        "5/numeric/contour": 606,
+        "5/numeric/pigment": 529,
+        "5/numeric/neutral": 528,
+        "4/numeric/paired": 606,
+        "4/numeric/contour": 596,
+        "4/numeric/pigment": 510,
+        "4/numeric/neutral": 502,
+        "6/numeric/combined": 311
+      },
+      "last": "97181da6d1ba3efcbb50f5e797318924372893d532e2d3414d1d2217ae94ddf7",
+      "versions": 6,
+      "observationStatus": {
+        "rejected/projection": 20,
+        "start/p4/128": 608,
+        "checked/p4/128": 608,
+        "start/p4/1k": 4,
+        "start/p4/cpu": 4,
+        "checked/p4/cpu": 4,
+        "failed/p4/1k": 1,
+        "checked/p4/1k": 3,
+        "start/p5/128": 608,
+        "checked/p5/128": 608,
+        "start/p5/1k": 2,
+        "checked/p5/1k": 2,
+        "start/p6/128": 608,
+        "start/p6/1k": 2,
+        "checked/p6/128": 608,
+        "checked/p6/1k": 2,
+        "start/s7/cpu": 4,
+        "start/s7/128": 274,
+        "checked/s7/128": 274,
+        "failed/s7/128": 1,
+        "checked/s7/cpu": 4,
+        "start/p7/128": 608,
+        "checked/p7/128": 608,
+        "start/s7/1k": 1,
+        "checked/s7/1k": 1,
+        "start/t7/128": 330,
+        "checked/t7/128": 330,
+        "start/t7/cpu": 4,
+        "checked/t7/cpu": 4,
+        "start/response": 607,
+        "checked/response": 606,
+        "failed/response": 1,
+        "start/n6/128": 618,
+        "checked/n6/128": 618,
+        "start/n6/cpu": 8,
+        "checked/n6/cpu": 8,
+        "start/n5/128": 614,
+        "checked/n5/128": 614,
+        "start/n4/128": 614,
+        "checked/n4/128": 614,
+        "rejected/ramp": 2,
+        "rejected/covariance": 13,
+        "rejected/swatches": 18,
+        "start/repeat": 569,
+        "checked/repeat": 569,
+        "start/swatch": 2127,
+        "checked/swatch": 2127,
+        "start/p7/1k": 1,
+        "checked/p7/1k": 1,
+        "start/t7/1k": 1,
+        "checked/t7/1k": 1,
+        "start/n6/1k": 1,
+        "checked/n6/1k": 1,
+        "start/n5/1k": 1,
+        "start/r6/128": 569,
+        "checked/r6/128": 569,
+        "checked/n5/1k": 1,
+        "start/n4/1k": 1,
+        "checked/n4/1k": 1,
+        "start/r6/1k": 1,
+        "start/j6/128": 311,
+        "checked/j6/128": 311,
+        "checked/r6/1k": 1,
+        "start/j6/1k": 1,
+        "checked/j6/1k": 1
+      },
+      "strategies": {
+        "p4": {
+          "n": 608,
+          "coupling": 0,
+          "drift": 156,
+          "controls": {
+            "paired": {
+              "native": {
+                "pass": 205,
+                "fail": 364,
+                "incomplete": 39
+              },
+              "coarse": {
+                "pass": 148,
+                "fail": 458,
+                "incomplete": 2
+              },
+              "both": 113
+            },
+            "pigment": {
+              "native": {
+                "fail": 441,
+                "pass": 128,
+                "incomplete": 39
+              },
+              "coarse": {
+                "fail": 388,
+                "pass": 218,
+                "incomplete": 2
+              },
+              "both": 86
+            },
+            "contour": {
+              "native": {
+                "fail": 497,
+                "pass": 72,
+                "incomplete": 39
+              },
+              "coarse": {
+                "pass": 137,
+                "fail": 469,
+                "incomplete": 2
+              },
+              "both": 41
+            },
+            "neutral": {
+              "native": {
+                "fail": 542,
+                "incomplete": 39,
+                "pass": 27
+              },
+              "coarse": {
+                "fail": 405,
+                "pass": 201,
+                "incomplete": 2
+              },
+              "both": 19
+            }
+          },
+          "passingArms": {
+            "paired": 35,
+            "paired+pigment": 42,
+            "none": 458,
+            "paired+contour": 22,
+            "pigment+neutral": 6,
+            "paired+pigment+contour+neutral": 11,
+            "neutral": 1,
+            "pigment": 25,
+            "contour": 5,
+            "paired+pigment+contour": 2,
+            "paired+contour+neutral": 1
+          },
+          "observers": [
+            "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653"
+          ]
+        },
+        "p5": {
+          "n": 608,
+          "coupling": 0,
+          "drift": 0,
+          "controls": {
+            "paired": {
+              "native": {
+                "pass": 255,
+                "fail": 314,
+                "incomplete": 39
+              },
+              "coarse": {
+                "pass": 188,
+                "fail": 418,
+                "incomplete": 2
+              },
+              "both": 132
+            },
+            "pigment": {
+              "native": {
+                "pass": 129,
+                "fail": 440,
+                "incomplete": 39
+              },
+              "coarse": {
+                "fail": 405,
+                "pass": 201,
+                "incomplete": 2
+              },
+              "both": 70
+            },
+            "contour": {
+              "native": {
+                "fail": 491,
+                "pass": 78,
+                "incomplete": 39
+              },
+              "coarse": {
+                "pass": 188,
+                "fail": 418,
+                "incomplete": 2
+              },
+              "both": 52
+            },
+            "neutral": {
+              "native": {
+                "fail": 542,
+                "incomplete": 39,
+                "pass": 27
+              },
+              "coarse": {
+                "fail": 405,
+                "pass": 201,
+                "incomplete": 2
+              },
+              "both": 19
+            }
+          },
+          "passingArms": {
+            "paired": 44,
+            "none": 463,
+            "paired+contour": 31,
+            "paired+pigment": 35,
+            "paired+pigment+contour+neutral": 15,
+            "pigment+neutral": 3,
+            "paired+pigment+contour": 6,
+            "pigment": 10,
+            "paired+pigment+neutral": 1
+          },
+          "observers": [
+            "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653"
+          ]
+        },
+        "p6": {
+          "n": 608,
+          "coupling": 0,
+          "drift": 0,
+          "controls": {
+            "paired": {
+              "native": {
+                "fail": 305,
+                "pass": 264,
+                "incomplete": 39
+              },
+              "coarse": {
+                "fail": 400,
+                "pass": 206,
+                "incomplete": 2
+              },
+              "both": 129
+            },
+            "pigment": {
+              "native": {
+                "fail": 433,
+                "pass": 136,
+                "incomplete": 39
+              },
+              "coarse": {
+                "fail": 405,
+                "pass": 201,
+                "incomplete": 2
+              },
+              "both": 73
+            },
+            "contour": {
+              "native": {
+                "fail": 509,
+                "pass": 60,
+                "incomplete": 39
+              },
+              "coarse": {
+                "fail": 400,
+                "pass": 206,
+                "incomplete": 2
+              },
+              "both": 41
+            },
+            "neutral": {
+              "native": {
+                "fail": 542,
+                "incomplete": 39,
+                "pass": 27
+              },
+              "coarse": {
+                "fail": 405,
+                "pass": 201,
+                "incomplete": 2
+              },
+              "both": 19
+            }
+          },
+          "passingArms": {
+            "none": 467,
+            "paired+pigment": 43,
+            "paired+contour": 24,
+            "paired": 44,
+            "paired+pigment+contour+neutral": 15,
+            "pigment+neutral": 3,
+            "pigment": 9,
+            "paired+pigment+contour": 2,
+            "paired+pigment+neutral": 1
+          },
+          "observers": [
+            "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653"
+          ]
+        },
+        "p7": {
+          "n": 608,
+          "coupling": 0,
+          "drift": 0,
+          "controls": {
+            "paired": {
+              "native": {
+                "fail": 326,
+                "pass": 243,
+                "incomplete": 39
+              },
+              "coarse": {
+                "fail": 381,
+                "pass": 225,
+                "incomplete": 2
+              },
+              "both": 132
+            },
+            "pigment": {
+              "native": {
+                "fail": 453,
+                "pass": 116,
+                "incomplete": 39
+              },
+              "coarse": {
+                "fail": 425,
+                "pass": 181,
+                "incomplete": 2
+              },
+              "both": 60
+            },
+            "contour": {
+              "native": {
+                "fail": 505,
+                "pass": 64,
+                "incomplete": 39
+              },
+              "coarse": {
+                "fail": 389,
+                "pass": 217,
+                "incomplete": 2
+              },
+              "both": 48
+            },
+            "neutral": {
+              "native": {
+                "fail": 537,
+                "incomplete": 39,
+                "pass": 32
+              },
+              "coarse": {
+                "fail": 436,
+                "pass": 170,
+                "incomplete": 2
+              },
+              "both": 23
+            }
+          },
+          "passingArms": {
+            "none": 456,
+            "paired+pigment": 43,
+            "contour": 10,
+            "paired": 56,
+            "paired+pigment+contour+neutral": 13,
+            "contour+neutral": 5,
+            "paired+contour": 17,
+            "paired+pigment+contour": 2,
+            "neutral": 3,
+            "pigment": 1,
+            "paired+contour+neutral": 1,
+            "pigment+neutral": 1
+          },
+          "observers": [
+            "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653"
+          ]
+        },
+        "n6": {
+          "n": 606,
+          "coupling": 0,
+          "drift": 0,
+          "controls": {
+            "paired": {
+              "native": {
+                "pass": 323,
+                "fail": 246,
+                "incomplete": 37
+              },
+              "coarse": {
+                "fail": 357,
+                "pass": 247,
+                "incomplete": 2
+              },
+              "both": 180
+            },
+            "pigment": {
+              "native": {
+                "pass": 296,
+                "fail": 273,
+                "incomplete": 37
+              },
+              "coarse": {
+                "fail": 366,
+                "pass": 238,
+                "incomplete": 2
+              },
+              "both": 167
+            },
+            "contour": {
+              "native": {
+                "fail": 273,
+                "pass": 296,
+                "incomplete": 37
+              },
+              "coarse": {
+                "fail": 359,
+                "pass": 245,
+                "incomplete": 2
+              },
+              "both": 161
+            },
+            "neutral": {
+              "native": {
+                "fail": 294,
+                "pass": 275,
+                "incomplete": 37
+              },
+              "coarse": {
+                "fail": 366,
+                "pass": 238,
+                "incomplete": 2
+              },
+              "both": 147
+            }
+          },
+          "passingArms": {
+            "none": 390,
+            "paired+pigment+contour+neutral": 115,
+            "paired+contour": 30,
+            "pigment+neutral": 18,
+            "paired+pigment+contour": 6,
+            "paired+pigment+neutral": 1,
+            "neutral": 5,
+            "pigment": 5,
+            "paired": 7,
+            "paired+pigment": 19,
+            "contour+neutral": 3,
+            "contour": 2,
+            "pigment+contour+neutral": 3,
+            "paired+contour+neutral": 2
+          },
+          "observers": [
+            "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653"
+          ]
+        },
+        "n5": {
+          "n": 606,
+          "coupling": 0,
+          "drift": 0,
+          "controls": {
+            "paired": {
+              "native": {
+                "pass": 264,
+                "fail": 305,
+                "incomplete": 37
+              },
+              "coarse": {
+                "fail": 424,
+                "pass": 180,
+                "incomplete": 2
+              },
+              "both": 122
+            },
+            "pigment": {
+              "native": {
+                "pass": 170,
+                "fail": 399,
+                "incomplete": 37
+              },
+              "coarse": {
+                "fail": 403,
+                "pass": 201,
+                "incomplete": 2
+              },
+              "both": 95
+            },
+            "contour": {
+              "native": {
+                "fail": 517,
+                "incomplete": 37,
+                "pass": 52
+              },
+              "coarse": {
+                "fail": 424,
+                "pass": 180,
+                "incomplete": 2
+              },
+              "both": 32
+            },
+            "neutral": {
+              "native": {
+                "fail": 542,
+                "incomplete": 37,
+                "pass": 27
+              },
+              "coarse": {
+                "fail": 403,
+                "pass": 201,
+                "incomplete": 2
+              },
+              "both": 19
+            }
+          },
+          "passingArms": {
+            "none": 469,
+            "paired+pigment": 62,
+            "pigment": 12,
+            "paired": 27,
+            "paired+pigment+contour+neutral": 15,
+            "pigment+neutral": 3,
+            "paired+contour": 15,
+            "paired+pigment+contour": 2,
+            "paired+pigment+neutral": 1
+          },
+          "observers": [
+            "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653"
+          ]
+        },
+        "n4": {
+          "n": 606,
+          "coupling": 0,
+          "drift": 154,
+          "controls": {
+            "paired": {
+              "native": {
+                "pass": 269,
+                "fail": 300,
+                "incomplete": 37
+              },
+              "coarse": {
+                "fail": 314,
+                "pass": 290,
+                "incomplete": 2
+              },
+              "both": 207
+            },
+            "pigment": {
+              "native": {
+                "pass": 165,
+                "fail": 404,
+                "incomplete": 37
+              },
+              "coarse": {
+                "fail": 315,
+                "pass": 289,
+                "incomplete": 2
+              },
+              "both": 134
+            },
+            "contour": {
+              "native": {
+                "fail": 503,
+                "incomplete": 37,
+                "pass": 66
+              },
+              "coarse": {
+                "fail": 399,
+                "pass": 205,
+                "incomplete": 2
+              },
+              "both": 49
+            },
+            "neutral": {
+              "native": {
+                "fail": 542,
+                "incomplete": 37,
+                "pass": 27
+              },
+              "coarse": {
+                "fail": 403,
+                "pass": 201,
+                "incomplete": 2
+              },
+              "both": 19
+            }
+          },
+          "passingArms": {
+            "none": 381,
+            "paired+pigment": 91,
+            "paired": 66,
+            "paired+pigment+contour+neutral": 17,
+            "pigment+neutral": 1,
+            "paired+contour": 25,
+            "pigment": 17,
+            "paired+pigment+contour": 7,
+            "paired+pigment+neutral": 1
+          },
+          "observers": [
+            "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653"
+          ]
+        },
+        "r6": {
+          "n": 569,
+          "coupling": 0,
+          "drift": 0,
+          "controls": {
+            "paired": {
+              "native": {
+                "pass": 341,
+                "fail": 228
+              },
+              "coarse": {
+                "fail": 313,
+                "pass": 256
+              },
+              "both": 201
+            },
+            "pigment": {
+              "native": {
+                "pass": 335,
+                "fail": 234
+              },
+              "coarse": {
+                "fail": 328,
+                "pass": 241
+              },
+              "both": 190
+            },
+            "contour": {
+              "native": {
+                "pass": 325,
+                "fail": 244
+              },
+              "coarse": {
+                "fail": 318,
+                "pass": 251
+              },
+              "both": 189
+            },
+            "neutral": {
+              "native": {
+                "pass": 323,
+                "fail": 246
+              },
+              "coarse": {
+                "fail": 333,
+                "pass": 236
+              },
+              "both": 180
+            }
+          },
+          "passingArms": {
+            "none": 361,
+            "paired+pigment+contour+neutral": 172,
+            "paired+contour": 12,
+            "paired": 3,
+            "pigment+neutral": 5,
+            "paired+pigment+contour": 2,
+            "paired+pigment": 11,
+            "paired+contour+neutral": 1,
+            "contour+neutral": 2
+          },
+          "observers": [
+            "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653"
+          ]
+        },
+        "j6": {
+          "n": 311,
+          "coupling": 58,
+          "drift": 58,
+          "controls": {
+            "paired": {
+              "native": {
+                "pass": 223,
+                "fail": 88
+              },
+              "coarse": {
+                "pass": 179,
+                "fail": 132
+              },
+              "both": 164
+            },
+            "pigment": {
+              "native": {
+                "pass": 102,
+                "fail": 209
+              },
+              "coarse": {
+                "fail": 164,
+                "pass": 147
+              },
+              "both": 84
+            },
+            "contour": {
+              "native": {
+                "fail": 248,
+                "pass": 63
+              },
+              "coarse": {
+                "pass": 148,
+                "fail": 163
+              },
+              "both": 47
+            },
+            "neutral": {
+              "native": {
+                "fail": 297,
+                "pass": 14
+              },
+              "coarse": {
+                "fail": 196,
+                "pass": 115
+              },
+              "both": 10
+            }
+          },
+          "passingArms": {
+            "paired": 50,
+            "paired+pigment": 67,
+            "none": 146,
+            "paired+contour": 31,
+            "paired+pigment+contour+neutral": 10,
+            "paired+pigment+contour": 6,
+            "pigment": 1
+          },
+          "observers": [
+            "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653"
+          ]
+        },
+        "t7": {
+          "n": 330,
+          "coupling": 0,
+          "drift": 0,
+          "controls": {
+            "paired": {
+              "native": {
+                "fail": 205,
+                "pass": 109,
+                "incomplete": 16
+              },
+              "coarse": {
+                "fail": 206,
+                "pass": 123,
+                "incomplete": 1
+              },
+              "both": 70
+            },
+            "pigment": {
+              "native": {
+                "fail": 215,
+                "pass": 99,
+                "incomplete": 16
+              },
+              "coarse": {
+                "fail": 221,
+                "pass": 108,
+                "incomplete": 1
+              },
+              "both": 58
+            },
+            "contour": {
+              "native": {
+                "fail": 205,
+                "pass": 109,
+                "incomplete": 16
+              },
+              "coarse": {
+                "fail": 225,
+                "pass": 104,
+                "incomplete": 1
+              },
+              "both": 60
+            },
+            "neutral": {
+              "native": {
+                "fail": 211,
+                "pass": 103,
+                "incomplete": 16
+              },
+              "coarse": {
+                "fail": 229,
+                "pass": 100,
+                "incomplete": 1
+              },
+              "both": 57
+            }
+          },
+          "passingArms": {
+            "none": 243,
+            "paired+pigment+contour+neutral": 41,
+            "paired": 10,
+            "paired+contour": 6,
+            "pigment": 3,
+            "paired+pigment": 9,
+            "contour+neutral": 10,
+            "neutral": 1,
+            "paired+contour+neutral": 1,
+            "contour": 1,
+            "pigment+neutral": 2,
+            "paired+pigment+contour": 1,
+            "paired+pigment+neutral": 2
+          },
+          "observers": [
+            "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653"
+          ]
+        }
+      },
+      "selected": {
+        "p5/paired": 22,
+        "r6/paired": 97,
+        "n6/contour": 10,
+        "j6/paired": 112,
+        "n5/paired": 61,
+        "n5/pigment": 49,
+        "p4/paired": 19,
+        "r6/pigment": 22,
+        "p6/paired": 18,
+        "p7/pigment": 18,
+        "r6/contour": 29,
+        "n5/contour": 4,
+        "p4/neutral": 13,
+        "n4/pigment": 12,
+        "p6/pigment": 7,
+        "t7/contour": 5,
+        "n4/paired": 32,
+        "n6/paired": 9,
+        "n6/pigment": 15,
+        "p4/pigment": 15,
+        "n4/contour": 4,
+        "p7/paired": 19,
+        "p5/pigment": 6,
+        "p6/contour": 3,
+        "t7/paired": 3,
+        "t7/pigment": 2,
+        "p7/contour": 1,
+        "p5/contour": 1
+      },
+      "reasons": {
+        "finish": 1080,
+        "lower.128": 2544,
+        "lower.1k": 1565,
+        "tradeoff": 1822,
+        "noGain": 1924,
+        "lower.normal": 2682,
+        "lower.luma": 2248,
+        "coupling": 174,
+        "amplitude.luma": 1726,
+        "128.color": 364,
+        "128.structure": 1018,
+        "1k.structure": 614,
+        "128.emss": 1304,
+        "128.sphere": 1269,
+        "amplitude.normal": 978,
+        "1k.emss": 232,
+        "1k.frequency": 219,
+        "1k.color": 528,
+        "128.pass": 1058,
+        "partial": 406,
+        "128.relief": 766,
+        "1k.relief": 468,
+        "1k.roughness": 404,
+        "128.roughness": 528,
+        "128.frequency": 765,
+        "1k.pass": 121,
+        "128.lighting": 4,
+        "1k.lighting": 2
+      },
+      "matrices": 5460,
+      "samples": 21840,
+      "neutral": 13
+    },
+    "pins": {
+      "grid": "9f6ce9ec953fb73d7d7e051bb35c2a634a9ae8c3ae0bb51816fb03bf013484fe",
+      "bands": "77e128f456e5eab9a6faa7eeae0eb160a8df2f21c173e6cc109d7a04b89ef893",
+      "basis": "782f09c4c683adb0b905c127d99e32c864d9d12b310c19ac139ba7bd7576c7b7",
+      "anchor": "56d131c5a12237130cfb2986a7cee64ee19ec890dea0e093dca16183d0e394a1",
+      "trial": "5fa5522ce027910f1f4f2ef5ddbf5e906b79765a1311c180513a4713cd6b4653",
+      "geometry": "9a90417e5156e63d3064a65b8645460d108fa7b0425e89d19b5b4fc402a5a909",
+      "script": "617bffc48101992f336e6e4e30f06b11a7e0076b9f59822ea420d4ddd607b6f2"
+    }
+  },
+  "groups": {
+    "all": {
+      "size": 608,
+      "pass1": [
+        27,
+        373
+      ],
+      "pass2": [
+        201,
+        329
+      ],
+      "both": [
+        19,
+        273
+      ],
+      "luma": [
+        0.3199009,
+        0.09648979
+      ],
+      "normal": [
+        0.2346742,
+        0.1274486
+      ],
+      "freq": [
+        70.3535,
+        88.08666
+      ],
+      "emss": [
+        87.84135,
+        92.87014
+      ]
+    },
+    "joint": {
+      "size": 293,
+      "pass1": [
+        12,
+        162
+      ],
+      "pass2": [
+        102,
+        168
+      ],
+      "both": [
+        9,
+        135
+      ],
+      "luma": [
+        0.229129,
+        0.09176328
+      ],
+      "normal": [
+        0.2798597,
+        0.1554194
+      ],
+      "freq": [
+        73.02983,
+        86.5637
+      ],
+      "emss": [
+        87.95074,
+        92.11829
+      ]
+    },
+    "patch": {
+      "size": 410,
+      "pass1": [
+        19,
+        267
+      ],
+      "pass2": [
+        144,
+        222
+      ],
+      "both": [
+        13,
+        184
+      ],
+      "luma": [
+        0.3921542,
+        0.09952308
+      ],
+      "normal": [
+        0.1987808,
+        0.1110079
+      ],
+      "freq": [
+        68.87561,
+        88.61444
+      ],
+      "emss": [
+        87.73665,
+        93.09384
+      ]
+    },
+    "both": {
+      "size": 95,
+      "pass1": [
+        4,
+        56
+      ],
+      "pass2": [
+        45,
+        61
+      ],
+      "both": [
+        3,
+        46
+      ],
+      "luma": [
+        0.2685926,
+        0.09635033
+      ],
+      "normal": [
+        0.2239536,
+        0.1493193
+      ],
+      "freq": [
+        73.31118,
+        86.29136
+      ],
+      "emss": [
+        88.23384,
+        92.15735
+      ]
+    }
+  },
+  "interrupted": {
+    "cpuCaptures": 473,
+    "cpuIds": 466,
+    "dualBackendChecked": 112,
+    "fullAssessment": false
+  }
+}

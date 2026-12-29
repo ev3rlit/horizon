@@ -1,0 +1,10 @@
+{
+  "mounted": 11,
+  "first": "catalog.ph.black_oak_veneer@1",
+  "second": "catalog.x.brass@1",
+  "variant": "handle",
+  "pair": [
+    "catalog.x.pane@1",
+    "catalog.ph.concrete_wall_005@1"
+  ]
+}

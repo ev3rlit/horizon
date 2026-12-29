@@ -1,0 +1,58 @@
+[
+  {
+    "key": "Au",
+    "license": "CC0-1.0",
+    "source": "https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/Au/nk/Johnson.yml",
+    "blob": "cf2f1b2c490d60bea818096920e323da94bbb540",
+    "sha256": "9f4bdab6bd49f7c6a1c48b5fb5482c7448caf4b6de39594a34ecd66dcf592774"
+  },
+  {
+    "key": "Ag",
+    "license": "CC0-1.0",
+    "source": "https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/Ag/nk/Johnson.yml",
+    "blob": "fcace717cd05616f344cf732784253260d5c3769",
+    "sha256": "8c79d5e2529e4d3a51e1502b42f2e96e63b3cb49e1036c66b86eb9dbdd0c65a5"
+  },
+  {
+    "key": "Cu",
+    "license": "CC0-1.0",
+    "source": "https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/Cu/nk/Johnson.yml",
+    "blob": "209fcb1cb6c07a817639c5effad9dc7598a857ba",
+    "sha256": "265ef243207866361daff0544b5d11fe7142bb2ec79681913546d4334f81a009"
+  },
+  {
+    "key": "Ti",
+    "license": "CC0-1.0",
+    "source": "https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/Ti/nk/Johnson.yml",
+    "blob": "31ba0bebc6eb7ebfdddc3314e4dcfcedbac6af2d",
+    "sha256": "99f8599b60e1dcd056ac6c18cd0c7fb401fd8218bfeaeba2be8c250580305328"
+  },
+  {
+    "key": "brass",
+    "license": "CC0-1.0",
+    "source": "https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/other/alloys/Cu-Zn/nk/Querry-Cu70Zn30.yml",
+    "blob": "181ccf3620590134a723fba21fdca9b6dbbd825a",
+    "sha256": "43d00547dd1d9b1bbbf21e7dd887f59fec7325d8d7cbdd4ccc27d0668ae8b60b"
+  },
+  {
+    "key": "Water",
+    "license": "CC0-1.0",
+    "source": "https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/H2O/nk/Hale.yml",
+    "blob": "114173ed00461bc5b4910ffd6711aa6759ec86c5",
+    "sha256": "df1af6b4352c3378cf81b149ac2280de30d80e2941d147786d5e7cd5044a8847"
+  },
+  {
+    "key": "Diamond",
+    "license": "CC0-1.0",
+    "source": "https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/C/nk/Peter.yml",
+    "blob": "b26f86bdb97ee41860cdb992ff588f19eb6c74c0",
+    "sha256": "89d282d9fc464dd9c25874d59777c515ac1d469b1a7d0fa391a0442c7c347997"
+  },
+  {
+    "key": "Crown",
+    "license": "CC0-1.0",
+    "source": "https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/specs/schott/optical/N-BK7.yml",
+    "blob": "4371c2ba608706ca3ae1b74856504a49d9be87cd",
+    "sha256": "87da400af68251beaeb605a85fb949483fa082c609a5b1d78b4823cb9f4f65b8"
+  }
+]

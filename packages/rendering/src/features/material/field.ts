@@ -21,13 +21,14 @@ const values = { uses: ['field.values'] }
 const noise = { uses: ['field.noise'] }
 const readings = { uses: ['field.readings'] }
 
-const unary = (code: string) => (x: FieldLike) => fieldNode(code, [toField(x)], values)
+const unary = (op: string, code: string) => (x: FieldLike) =>
+  fieldNode(code, [toField(x)], { ...values, op })
 /** Applies a function of two fields from left to right. */
 const folded =
   (name: string) =>
   (first: FieldLike, ...others: readonly FieldLike[]): Field =>
     others.reduce<Field>(
-      (sum, item) => fieldNode(`${name}($0, $1)`, [sum, toField(item)], values),
+      (sum, item) => fieldNode(`${name}($0, $1)`, [sum, toField(item)], { ...values, op: name }),
       toField(first),
     )
 
@@ -61,7 +62,19 @@ function fractal(form: keyof typeof forms, options: NoiseOptions, octaves: numbe
     literal(within(lacunarity, 'lacunarity', 1.1, 8)),
     `${whole(seed, 'seed', 0, 1e6)}u`,
   ]
-  return fieldNode(`noise_fractal($0, ${numbers.join(', ')})`, [at], noise)
+  return fieldNode(`noise_fractal($0, ${numbers.join(', ')})`, [at], {
+    ...noise,
+    op: 'fractal',
+    literals: [
+      bases[basis],
+      forms[form],
+      options.size,
+      options.octaves ?? octaves,
+      gain,
+      lacunarity,
+      seed,
+    ],
+  })
 }
 
 /** Random points, one per lattice cell, and what they say about a place. */
@@ -111,19 +124,26 @@ export const field = {
   cells(options: Readonly<{ size: number; at?: Point; jitter?: number; seed?: number }>): Cells {
     const { at = point.world(), jitter = 1, seed = 0 } = options
     const numbers = `${size(options.size)}, ${literal(within(jitter, 'jitter', 0, 1))}`
-    const cells = node(
-      'cells',
-      `cells_find($0, ${numbers}, ${whole(seed, 'seed', 0, 1e6)}u)`,
-      [at],
-      noise,
-    )
+    const cells = node('cells', `cells_find($0, ${numbers}, ${whole(seed, 'seed', 0, 1e6)}u)`, [at], {
+      ...noise,
+      op: 'cells',
+      literals: [options.size, jitter, seed],
+    })
     return {
-      distance: fieldNode('cells_distance($0)', [cells], noise),
-      edge: fieldNode('cells_edge($0)', [cells], noise),
+      distance: fieldNode('cells_distance($0)', [cells], { ...noise, op: 'distance' }),
+      edge: fieldNode('cells_edge($0)', [cells], { ...noise, op: 'edge' }),
       random: (salt = 0) =>
-        fieldNode(`cells_random($0, ${whole(salt, 'salt', 0, 1000)}u)`, [cells], noise),
+        fieldNode(`cells_random($0, ${whole(salt, 'salt', 0, 1000)}u)`, [cells], {
+          ...noise,
+          op: 'random',
+          literals: [salt],
+        }),
       facet: (salt = 0) =>
-        fieldNode(`cells_facet($0, ${whole(salt, 'salt', 0, 1000)}u)`, [cells], noise),
+        fieldNode(`cells_facet($0, ${whole(salt, 'salt', 0, 1000)}u)`, [cells], {
+          ...noise,
+          op: 'facet',
+          literals: [salt],
+        }),
     }
   },
   /** Rows of rectangles in a plane of the point. `shift` moves each row
@@ -144,12 +164,20 @@ export const field = {
       'tiles',
       `tiles_find($0, ${axes}, vec2f(${width}, ${height}), ${literal(within(shift, 'shift', 0, 1))}, ${whole(seed, 'seed', 0, 1e6)}u)`,
       [at],
-      noise,
+      {
+        ...noise,
+        op: 'tiles',
+        literals: [...{ xy: [0, 1], xz: [0, 2], zy: [2, 1] }[plane], ...options.size, shift, seed],
+      },
     )
     return {
-      edge: fieldNode('($0).edge', [tiles], noise),
+      edge: fieldNode('($0).edge', [tiles], { ...noise, op: 'edge' }),
       random: (salt = 0) =>
-        fieldNode(`tiles_random($0, ${whole(salt, 'salt', 0, 1000)}u)`, [tiles], noise),
+        fieldNode(`tiles_random($0, ${whole(salt, 'salt', 0, 1000)}u)`, [tiles], {
+          ...noise,
+          op: 'random',
+          literals: [salt],
+        }),
     }
   },
   /** Parallel waves from -1 to 1. `shift` moves them along by a number of waves, so a field
@@ -165,7 +193,11 @@ export const field = {
   ): Field {
     const { direction, at = point.world(), shift = 0 } = options
     const along = wavevector(direction, options.length)
-    return fieldNode(`noise_waves($0, ${along}, $1, pixel)`, [at, toField(shift)], noise)
+    return fieldNode(`noise_waves($0, ${along}, $1, pixel)`, [at, toField(shift)], {
+      ...noise,
+      op: 'waves',
+      literals: [...direction, options.length],
+    })
   },
   /** Lines across a direction, `spacing` metres apart. `shift` moves them by a number of spacings.
    * If it does not depend on the direction itself, the lines wander but never turn back, meet or
@@ -185,17 +217,25 @@ export const field = {
       'stripes',
       `stripes_find($0, ${along}, ${size(options.spacing)}, $1, ${whole(seed, 'seed', 0, 1e6)}u)`,
       [at, toField(shift)],
-      noise,
+      { ...noise, op: 'stripes', literals: [...options.direction, options.spacing, seed] },
     )
     return {
-      distance: fieldNode('($0).distance', [stripes], noise),
+      distance: fieldNode('($0).distance', [stripes], { ...noise, op: 'distance' }),
       random: (salt = 0) =>
-        fieldNode(`stripes_random($0, ${whole(salt, 'salt', 0, 1000)}u)`, [stripes], noise),
+        fieldNode(`stripes_random($0, ${whole(salt, 'salt', 0, 1000)}u)`, [stripes], {
+          ...noise,
+          op: 'random',
+          literals: [salt],
+        }),
     }
   },
   /** One coordinate of a point, m. In world space it loses digits far from the origin. */
   coordinate: (axis: 'x' | 'y' | 'z', at: Point = point.world()): Field =>
-    fieldNode(`point_coordinate($0, ${'xyz'.indexOf(axis)})`, [at], { uses: ['field.points'] }),
+    fieldNode(`point_coordinate($0, ${'xyz'.indexOf(axis)})`, [at], {
+      uses: ['field.points'],
+      op: 'coordinate',
+      literals: ['xyz'.indexOf(axis)],
+    }),
 
   // ---------------------------------------------------------- readings
 
@@ -221,6 +261,8 @@ export const field = {
     const name = inputName(id)
     return fieldNode(`field_constant(u.${name})`, [], {
       ...values,
+      op: 'input',
+      input: id,
       uniforms: { [name]: f32(hostInput(id)) },
     })
   },
@@ -242,51 +284,71 @@ export const field = {
     fieldNode(
       `field_smooth_minimum($0, $1, ${literal(within(width, 'width', 1e-6, 1e6))})`,
       [toField(a), toField(b)],
-      values,
+      { ...values, op: 'smoothMinimum', literals: [width] },
     ),
-  absolute: unary('field_absolute($0)'),
+  absolute: unary('absolute', 'field_absolute($0)'),
   /** Distance to the place where a field is 0, m. It holds near that place, and turns any contour
    * into a line of even width. */
-  distanceToZero: unary('field_to_zero($0)'),
+  distanceToZero: unary('distanceToZero', 'field_to_zero($0)'),
   /** A line along the contour where a field is 0: 1 on it, 0 beside it. `width` may be a field, and
    * the line ends where it falls to 0. Lines thinner than a pixel fade instead of flickering. */
   line: (x: Field, width: FieldLike, softness = 0): Field =>
     fieldNode(
       `field_line($0, max(($1).value, 0.0), ${literal(within(softness, 'softness', 0, 1e5))}, pixel)`,
       [x, toField(width)],
-      values,
+      { ...values, op: 'line', literals: [softness] },
     ),
   /** 1 - x. */
-  invert: unary('field_subtract(field_constant(1.0), $0)'),
+  invert: unary('invert', 'field_subtract(field_constant(1.0), $0)'),
   /** Sine of a full turn per unit. */
-  sine: unary('field_sine($0)'),
+  sine: unary('sine', 'field_sine($0)'),
   power: (x: FieldLike, exponent: number): Field =>
-    fieldNode(`field_power($0, ${literal(exponent, 'exponent')})`, [toField(x)], values),
+    fieldNode(`field_power($0, ${literal(exponent, 'exponent')})`, [toField(x)], {
+      ...values,
+      op: 'power',
+      literals: [exponent],
+    }),
   clamp: (x: FieldLike, low = 0, high = 1): Field =>
-    fieldNode(`field_clamp($0, ${literal(low)}, ${literal(high)})`, [toField(x)], values),
+    fieldNode(`field_clamp($0, ${literal(low)}, ${literal(high)})`, [toField(x)], {
+      ...values,
+      op: 'clamp',
+      literals: [low, high],
+    }),
   /** a where t is 0, b where it is 1. */
   mix: (a: FieldLike, b: FieldLike, t: FieldLike): Field =>
-    fieldNode('field_mix($0, $1, $2)', [toField(a), toField(b), toField(t)], values),
+    fieldNode('field_mix($0, $1, $2)', [toField(a), toField(b), toField(t)], {
+      ...values,
+      op: 'mix',
+      literals: [],
+    }),
   /** Maps the range `from` to the range `to` with a straight line and holds the ends. */
   remap(x: FieldLike, from: readonly [number, number], to: readonly [number, number] = [0, 1]): Field {
-    const line = fieldNode(`field_linear($0, ${range(from)})`, [toField(x)], values)
+    const line = fieldNode(`field_linear($0, ${range(from)})`, [toField(x)], {
+      ...values,
+      op: 'linear',
+      literals: [...from],
+    })
     return to[0] === 0 && to[1] === 1 ? line : field.add(field.multiply(line, to[1] - to[0]), to[0])
   },
   /** A soft threshold: 0 at `from`, 1 at `to`, which may also be smaller. It never gets sharper
    * than a pixel, so close limits give a clean edge. */
   smooth: (x: FieldLike, from: number, to: number): Field =>
-    fieldNode(`field_smooth($0, ${range([from, to])}, pixel)`, [toField(x)], values),
+    fieldNode(`field_smooth($0, ${range([from, to])}, pixel)`, [toField(x)], {
+      ...values,
+      op: 'smooth',
+      literals: [from, to],
+    }),
   /** A smooth curve through points with rising x. It never overshoots between two of them. */
   curve(x: FieldLike, points: readonly (readonly [x: number, y: number])[]): Field {
     const pieces = monotone(points)
     const source = toField(x)
     return pieces.reduce<Field>(
       (before, { from, c }) =>
-        fieldNode(
-          `field_piece($0, $1, ${literal(from)}, ${vector(c, 'curve')})`,
-          [before, source],
-          values,
-        ),
+        fieldNode(`field_piece($0, $1, ${literal(from)}, ${vector(c, 'curve')})`, [before, source], {
+          ...values,
+          op: 'piece',
+          literals: [from, ...c],
+        }),
       toField(points[0][1]),
     )
   },

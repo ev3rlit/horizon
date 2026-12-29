@@ -21,6 +21,7 @@ import { CanvasLibrary, recipeSchema, originSchema } from '../panels/recipes'
 import { scopeOf, tabInfo, validateTabs, inSheet } from './canvases'
 import { minScale } from './spatial'
 import { reject } from './edit'
+import { migrateMaterialPanels } from './material-migration'
 
 const label = z.string().trim().min(1).max(96)
 const bookmark = z.strictObject({
@@ -42,6 +43,16 @@ const v1Notes = z.strictObject({
   links: z.array(explanation).max(512),
 })
 const notes = v1Notes.extend({
+  materials: z
+    .array(
+      z.strictObject({
+        path: z.string().trim().min(1).max(160),
+        data: z.string().max(8_388_608),
+        thumbnail: z.string().max(32768).optional(),
+      }),
+    )
+    .max(256)
+    .optional(),
   assignments: z.array(assignmentSchema).max(128).optional(),
   mappings: z.array(mappingSchema).max(256).optional(),
   recipes: z.array(recipeSchema).max(128).optional(),
@@ -194,6 +205,7 @@ export function openPackage(input: unknown): Desk {
     const { workspace, notes, version } = manifest.parse(input)
     if (version === 1) v1Notes.parse(notes)
     const validated = defineWorkspace(workspace)
+    if (version === 2) migrateMaterialPanels(validated, notes)
     const result = { workspace: validated, notes: validateNotes(validated, notes) }
     if (version === 1) saveV1(result)
     return result
@@ -206,6 +218,7 @@ export function withTool(source: Notes, tool: Presentation): Notes {
 }
 export function additions(notes: Notes) {
   const fields: string[] = []
+  if (notes.materials) fields.push('materials')
   if (notes.origins) fields.push('origins')
   if (notes.assignments) fields.push('assignments')
   if (notes.mappings) fields.push('mappings')

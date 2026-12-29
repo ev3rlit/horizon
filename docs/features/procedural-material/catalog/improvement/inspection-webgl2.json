@@ -1,0 +1,36 @@
+{
+  "api": "WebGL 2",
+  "bake": "webgl2",
+  "offline": false,
+  "light": 0.9476881478143308,
+  "lightReset": 0,
+  "roughness": 0.7340603875619649,
+  "compare": 0,
+  "undo": 0,
+  "turn": 0.8346822893195133,
+  "cameraReset": 0,
+  "lightDrag": 0.9777797806819889,
+  "concrete": {
+    "zoom": 2.5,
+    "changed": 0.582574733363377,
+    "detail256": 1.3164984260360897,
+    "detail2048": 6.711169876561571,
+    "restored": 0
+  },
+  "spectrum": {
+    "green": [
+      72.56,
+      0,
+      0,
+      27.44,
+      0
+    ],
+    "violet": [
+      39.98,
+      0,
+      0,
+      60.02,
+      0
+    ]
+  }
+}

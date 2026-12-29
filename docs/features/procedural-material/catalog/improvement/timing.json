@@ -1,0 +1,1798 @@
+{
+  "stage": "ab1642c15d15ccfa7c187620678c51c5f481de02bb3bc6dc08af4fca8e928aae",
+  "targets": {
+    "interval": 20,
+    "gpu": 16.67,
+    "first": 100,
+    "complete": 1000,
+    "atlas": 67108864
+  },
+  "environment": {
+    "os": "26.2",
+    "build": "25C56",
+    "chip": "Apple M1 Max",
+    "power": "Now drawing from 'AC Power'",
+    "node": "v24.18.0",
+    "chrome": "159.0.8154.113",
+    "driverVersion": "26.2",
+    "driverVendor": "Apple",
+    "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+    "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))"
+  },
+  "workloads": {
+    "before": {
+      "legacy/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 16.1265,
+          "cpu": 1.19,
+          "peakMs": 16.67,
+          "peakCpu": 1.385,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 17.97
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          584,
+          600
+        ],
+        "peak": [
+          [
+            1,
+            16.67
+          ],
+          [
+            317,
+            33.335
+          ],
+          [
+            357,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 14.7684,
+            "cpu": 1.21,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": null,
+            "cpu": 1.195,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 15.8764,
+            "cpu": 1.125,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 15.0794,
+            "cpu": 1.12,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 2.365,
+          "build": 19.365,
+          "submit": 31.17
+        },
+        "atlasBytes": 0
+      },
+      "oak/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 12.1187,
+          "cpu": 1.435,
+          "peakMs": 16.67,
+          "peakCpu": 19.985,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.355
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            16,
+            16.67
+          ],
+          [
+            0,
+            16.67
+          ],
+          [
+            112,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 10.2719,
+            "cpu": 1.185,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 12.5906,
+            "cpu": 1.22,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 6.0217,
+            "cpu": 16.69,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 10.7917,
+            "cpu": 1.175,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 2.265,
+          "build": 48.65,
+          "submit": 21.425
+        },
+        "atlasBytes": 0
+      },
+      "wear/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 16.177,
+          "cpu": 1.25,
+          "peakMs": 899.96,
+          "peakCpu": 912.65,
+          "over20": 4,
+          "maxGenerated": 11,
+          "generated": 30,
+          "deferred": 53,
+          "evicted": 30,
+          "editTick": 18.24
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            480,
+            899.965
+          ],
+          [
+            480,
+            899.96
+          ],
+          [
+            480,
+            899.96
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 15.3968,
+            "cpu": 1.285,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 16.9527,
+            "cpu": 1.24,
+            "peakMs": 116.665
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 16.0255,
+            "cpu": 1.235,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 14.61,
+            "cpu": 1.25,
+            "peakMs": 899.96
+          }
+        },
+        "first": {
+          "device": 1.93,
+          "build": 15.055,
+          "submit": 1063.395
+        },
+        "atlasBytes": 5832192
+      },
+      "pane/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 5.976,
+          "cpu": 0.605,
+          "peakMs": 16.67,
+          "peakCpu": 0.9,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.3
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            8,
+            16.67
+          ],
+          [
+            4,
+            16.67
+          ],
+          [
+            7,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 2.4604,
+            "cpu": 0.6,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 6.9115,
+            "cpu": 0.585,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 5.4729,
+            "cpu": 0.575,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 4.7563,
+            "cpu": 0.665,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 2.195,
+          "build": 2954.27,
+          "submit": 12.06
+        },
+        "atlasBytes": 0
+      },
+      "bottle/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 5.9895,
+          "cpu": 0.57,
+          "peakMs": 16.67,
+          "peakCpu": 0.655,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 17.83
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            2,
+            16.67
+          ],
+          [
+            0,
+            16.67
+          ],
+          [
+            3,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 4.2892,
+            "cpu": 0.56,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 7.2643,
+            "cpu": 0.57,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 5.7525,
+            "cpu": 0.565,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 3.9088,
+            "cpu": 0.555,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 2.135,
+          "build": 6277.305,
+          "submit": 12.14
+        },
+        "atlasBytes": 0
+      },
+      "skin/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 3.6227,
+          "cpu": 0.545,
+          "peakMs": 16.67,
+          "peakCpu": 0.67,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.44
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            2,
+            16.67
+          ],
+          [
+            16,
+            16.67
+          ],
+          [
+            8,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 3.187,
+            "cpu": 0.555,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 3.6227,
+            "cpu": 0.54,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 2.7479,
+            "cpu": 0.545,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 3.8611,
+            "cpu": 0.545,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 1.84,
+          "build": 870.5,
+          "submit": 10.075
+        },
+        "atlasBytes": 0
+      },
+      "legacy/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 30.479,
+          "cpu": 0.825,
+          "peakMs": 16.67,
+          "peakCpu": 1.005,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.185
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "fail",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          598
+        ],
+        "peak": [
+          [
+            218,
+            16.67
+          ],
+          [
+            5,
+            16.67
+          ],
+          [
+            16,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 28.3549,
+            "cpu": 0.815,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 31.4927,
+            "cpu": 0.84,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 26.8982,
+            "cpu": 0.81,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 26.7172,
+            "cpu": 0.775,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 6.905,
+          "build": 52.52,
+          "submit": 37.555
+        },
+        "atlasBytes": 0
+      },
+      "oak/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 8.8816,
+          "cpu": 1.175,
+          "peakMs": 16.67,
+          "peakCpu": 18.075,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.42
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            43,
+            16.67
+          ],
+          [
+            6,
+            16.67
+          ],
+          [
+            0,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 9.6035,
+            "cpu": 0.825,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 10.1812,
+            "cpu": 0.825,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 7.8007,
+            "cpu": 16.37,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 7.3407,
+            "cpu": 0.8,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 6.95,
+          "build": 84.44,
+          "submit": 46
+        },
+        "atlasBytes": 0
+      },
+      "wear/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 24.9674,
+          "cpu": 0.895,
+          "peakMs": 999.96,
+          "peakCpu": 1010.59,
+          "over20": 4,
+          "maxGenerated": 11,
+          "generated": 30,
+          "deferred": 53,
+          "evicted": 30,
+          "editTick": 17.955
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "fail",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          599
+        ],
+        "peak": [
+          [
+            480,
+            983.29
+          ],
+          [
+            480,
+            999.96
+          ],
+          [
+            480,
+            1016.625
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 19.081,
+            "cpu": 0.875,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 28.0181,
+            "cpu": 0.9,
+            "peakMs": 133.33
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 21.4425,
+            "cpu": 0.85,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 25.2162,
+            "cpu": 0.87,
+            "peakMs": 999.96
+          }
+        },
+        "first": {
+          "device": 6.16,
+          "build": 68.085,
+          "submit": 1203.04
+        },
+        "atlasBytes": 5832192
+      },
+      "pane/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 6.1142,
+          "cpu": 0.53,
+          "peakMs": 16.67,
+          "peakCpu": 0.625,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.39
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            28,
+            16.67
+          ],
+          [
+            2,
+            16.67
+          ],
+          [
+            8,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 9.5199,
+            "cpu": 0.53,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 6.2355,
+            "cpu": 0.52,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 4.7085,
+            "cpu": 0.49,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 4.6803,
+            "cpu": 0.525,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 7.04,
+          "build": 2960.57,
+          "submit": 16.075
+        },
+        "atlasBytes": 0
+      },
+      "bottle/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 6.0484,
+          "cpu": 0.525,
+          "peakMs": 16.67,
+          "peakCpu": 0.59,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.49
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            8,
+            16.67
+          ],
+          [
+            12,
+            16.67
+          ],
+          [
+            13,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 6.9224,
+            "cpu": 0.535,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 8.1945,
+            "cpu": 0.525,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 6.7417,
+            "cpu": 0.5,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 3.6091,
+            "cpu": 0.485,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 6.925,
+          "build": 6288.665,
+          "submit": 13.505
+        },
+        "atlasBytes": 0
+      },
+      "skin/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 5.2827,
+          "cpu": 0.52,
+          "peakMs": 16.67,
+          "peakCpu": 0.605,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.255
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            22,
+            16.67
+          ],
+          [
+            3,
+            16.67
+          ],
+          [
+            1,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 5.2827,
+            "cpu": 0.52,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 3.0169,
+            "cpu": 0.52,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 5.109,
+            "cpu": 0.51,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 2.4481,
+            "cpu": 0.515,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 6.31,
+          "build": 756.61,
+          "submit": 10.29
+        },
+        "atlasBytes": 0
+      }
+    },
+    "after": {
+      "legacy/webgpu": {
+        "values": {
+          "interval": 33.325,
+          "gpu": null,
+          "cpu": 1.275,
+          "peakMs": 49.995,
+          "peakCpu": 3.84,
+          "over20": 31,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.56
+        },
+        "gate": {
+          "interval": "fail",
+          "gpu": "unmeasured",
+          "atlas": "pass"
+        },
+        "valid": [
+          526,
+          589,
+          484
+        ],
+        "peak": [
+          [
+            187,
+            49.995
+          ],
+          [
+            401,
+            83.325
+          ],
+          [
+            141,
+            49.995
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 24.8966,
+            "cpu": 1.08,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 33.33,
+            "gpu": null,
+            "cpu": 1.365,
+            "peakMs": 49.995
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": null,
+            "cpu": 1.225,
+            "peakMs": 33.335
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 18.719,
+            "cpu": 1.09,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 1.71,
+          "build": 14.305,
+          "submit": 29.725
+        },
+        "atlasBytes": 0
+      },
+      "oak/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 15.5816,
+          "cpu": 5.105,
+          "peakMs": 16.67,
+          "peakCpu": 21.725,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 20.285
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            2,
+            16.67
+          ],
+          [
+            3,
+            16.67
+          ],
+          [
+            51,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 19.2031,
+            "cpu": 3.19,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 18.4287,
+            "cpu": 3.83,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 6.1322,
+            "cpu": 18.985,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 9.245,
+            "cpu": 3.99,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 5.4,
+          "build": 54.54,
+          "submit": 23.635
+        },
+        "atlasBytes": 0
+      },
+      "wear/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 14.9166,
+          "cpu": 5.18,
+          "peakMs": 33.335,
+          "peakCpu": 30.1,
+          "over20": 3,
+          "maxGenerated": 1,
+          "generated": 30,
+          "deferred": 63,
+          "evicted": 30,
+          "editTick": 18.17
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          599,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            482,
+            33.335
+          ],
+          [
+            481,
+            33.33
+          ],
+          [
+            482,
+            33.335
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 12.8617,
+            "cpu": 3.475,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 14.8347,
+            "cpu": 12.16,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 19.0288,
+            "cpu": 4.145,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 16.1823,
+            "cpu": 12.08,
+            "peakMs": 33.335
+          }
+        },
+        "first": {
+          "device": 9.23,
+          "build": 14.25,
+          "submit": 61.965
+        },
+        "atlasBytes": 5832192
+      },
+      "pane/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 1.5649,
+          "cpu": 2.475,
+          "peakMs": 16.67,
+          "peakCpu": 3.33,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.32
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            9,
+            16.67
+          ],
+          [
+            2,
+            16.67
+          ],
+          [
+            11,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 4.8415,
+            "cpu": 2.545,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 3.3269,
+            "cpu": 2.665,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 1.9745,
+            "cpu": 2.205,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 1.3525,
+            "cpu": 0.535,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 1.835,
+          "build": 2985.74,
+          "submit": 11.87
+        },
+        "atlasBytes": 0
+      },
+      "bottle/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 6.8124,
+          "cpu": 0.53,
+          "peakMs": 16.67,
+          "peakCpu": 1.3,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.56
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            6,
+            16.67
+          ],
+          [
+            3,
+            16.67
+          ],
+          [
+            0,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 6.607,
+            "cpu": 0.535,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 5.6727,
+            "cpu": 0.515,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 9.7071,
+            "cpu": 0.515,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 7.4009,
+            "cpu": 0.55,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 1.855,
+          "build": 6466.33,
+          "submit": 19.155
+        },
+        "atlasBytes": 0
+      },
+      "skin/webgpu": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 4.5988,
+          "cpu": 2.11,
+          "peakMs": 16.67,
+          "peakCpu": 2.83,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.415
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            3,
+            16.67
+          ],
+          [
+            7,
+            16.67
+          ],
+          [
+            4,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 7.1113,
+            "cpu": 2.425,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 2.0544,
+            "cpu": 2.155,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 1.5174,
+            "cpu": 2.01,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 5.0282,
+            "cpu": 2.285,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 1.895,
+          "build": 913.15,
+          "submit": 10.03
+        },
+        "atlasBytes": 0
+      },
+      "legacy/webgl2": {
+        "values": {
+          "interval": 33.33,
+          "gpu": null,
+          "cpu": 0.855,
+          "peakMs": 33.335,
+          "peakCpu": 2.995,
+          "over20": 32,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 22.095
+        },
+        "gate": {
+          "interval": "fail",
+          "gpu": "unmeasured",
+          "atlas": "pass"
+        },
+        "valid": [
+          547,
+          529,
+          511
+        ],
+        "peak": [
+          [
+            330,
+            49.995
+          ],
+          [
+            54,
+            33.335
+          ],
+          [
+            191,
+            33.335
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": null,
+            "cpu": 0.75,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 33.33,
+            "gpu": null,
+            "cpu": 0.89,
+            "peakMs": 33.335
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": null,
+            "cpu": 0.745,
+            "peakMs": 33.335
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": null,
+            "cpu": 0.79,
+            "peakMs": 33.335
+          }
+        },
+        "first": {
+          "device": 9.825,
+          "build": 62.24,
+          "submit": 52.455
+        },
+        "atlasBytes": 0
+      },
+      "oak/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 10.45,
+          "cpu": 2.005,
+          "peakMs": 16.67,
+          "peakCpu": 18.19,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.675
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            10,
+            16.67
+          ],
+          [
+            33,
+            16.67
+          ],
+          [
+            5,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 4.9456,
+            "cpu": 0.715,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 11.6744,
+            "cpu": 0.795,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 9.1927,
+            "cpu": 17.035,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 10.3161,
+            "cpu": 0.69,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 6.585,
+          "build": 101.745,
+          "submit": 30.405
+        },
+        "atlasBytes": 0
+      },
+      "wear/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": null,
+          "cpu": 2.42,
+          "peakMs": 33.335,
+          "peakCpu": 29.825,
+          "over20": 16,
+          "maxGenerated": 1,
+          "generated": 30,
+          "deferred": 63,
+          "evicted": 30,
+          "editTick": 17.795
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "unmeasured",
+          "atlas": "pass"
+        },
+        "valid": [
+          534,
+          505,
+          550
+        ],
+        "peak": [
+          [
+            59,
+            33.335
+          ],
+          [
+            130,
+            33.335
+          ],
+          [
+            148,
+            66.665
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": null,
+            "cpu": 0.825,
+            "peakMs": 33.335
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": null,
+            "cpu": 11.61,
+            "peakMs": 33.335
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": null,
+            "cpu": 0.855,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 32.956,
+            "cpu": 12.59,
+            "peakMs": 33.335
+          }
+        },
+        "first": {
+          "device": 6.435,
+          "build": 60.25,
+          "submit": 92.285
+        },
+        "atlasBytes": 5832192
+      },
+      "pane/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 9.7573,
+          "cpu": 1.8,
+          "peakMs": 16.67,
+          "peakCpu": 3.525,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 17.84
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            15,
+            16.67
+          ],
+          [
+            16,
+            16.67
+          ],
+          [
+            17,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 4.6047,
+            "cpu": 0.54,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 11.0271,
+            "cpu": 1.33,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 5.0374,
+            "cpu": 2.065,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 2.4385,
+            "cpu": 2.02,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 6.845,
+          "build": 3076.5,
+          "submit": 16.695
+        },
+        "atlasBytes": 0
+      },
+      "bottle/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 4.8686,
+          "cpu": 2.85,
+          "peakMs": 16.67,
+          "peakCpu": 3.795,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 17.815
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            0,
+            16.67
+          ],
+          [
+            1,
+            16.67
+          ],
+          [
+            3,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 3.4838,
+            "cpu": 2.725,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 6.189,
+            "cpu": 2.775,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 2.2582,
+            "cpu": 2.9,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 6.2357,
+            "cpu": 2.755,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 7.545,
+          "build": 6549.925,
+          "submit": 18.135
+        },
+        "atlasBytes": 0
+      },
+      "skin/webgl2": {
+        "values": {
+          "interval": 16.67,
+          "gpu": 7.681,
+          "cpu": 2.68,
+          "peakMs": 16.67,
+          "peakCpu": 3.59,
+          "over20": 0,
+          "maxGenerated": 0,
+          "generated": 0,
+          "deferred": 0,
+          "evicted": 0,
+          "editTick": 18.235
+        },
+        "gate": {
+          "interval": "pass",
+          "gpu": "pass",
+          "atlas": "pass"
+        },
+        "valid": [
+          600,
+          600,
+          600
+        ],
+        "peak": [
+          [
+            11,
+            16.67
+          ],
+          [
+            12,
+            16.67
+          ],
+          [
+            13,
+            16.67
+          ]
+        ],
+        "phases": {
+          "still": {
+            "interval": 16.67,
+            "gpu": 3.402,
+            "cpu": 2.76,
+            "peakMs": 16.67
+          },
+          "movement": {
+            "interval": 16.67,
+            "gpu": 8.1566,
+            "cpu": 2.575,
+            "peakMs": 16.67
+          },
+          "inputs": {
+            "interval": 16.67,
+            "gpu": 8.3383,
+            "cpu": 2.58,
+            "peakMs": 16.67
+          },
+          "return": {
+            "interval": 16.67,
+            "gpu": 7.0472,
+            "cpu": 2.705,
+            "peakMs": 16.67
+          }
+        },
+        "first": {
+          "device": 5.72,
+          "build": 756.855,
+          "submit": 19.57
+        },
+        "atlasBytes": 0
+      }
+    }
+  },
+  "preview": {
+    "before": {
+      "webgpu": {
+        "values": {
+          "first": 399.5,
+          "complete": 1905.3,
+          "interval": 16.7
+        },
+        "gate": {
+          "first": "fail",
+          "complete": "fail",
+          "interval": "pass"
+        },
+        "scope": "concrete_wall_005/sphere/1920x1080/roughness"
+      },
+      "webgl2": {
+        "values": {
+          "first": 454.3,
+          "complete": 2295.6,
+          "interval": 16.7
+        },
+        "gate": {
+          "first": "fail",
+          "complete": "fail",
+          "interval": "pass"
+        },
+        "scope": "concrete_wall_005/sphere/1920x1080/roughness"
+      }
+    },
+    "after": {
+      "webgpu": {
+        "values": {
+          "first": 67.6,
+          "complete": 499.9,
+          "interval": 16.7
+        },
+        "gate": {
+          "first": "pass",
+          "complete": "pass",
+          "interval": "pass"
+        },
+        "scope": "concrete_wall_005/sphere/1920x1080/roughness"
+      },
+      "webgl2": {
+        "values": {
+          "first": 67.8,
+          "complete": 610.3,
+          "interval": 16.7
+        },
+        "gate": {
+          "first": "pass",
+          "complete": "pass",
+          "interval": "pass"
+        },
+        "scope": "concrete_wall_005/sphere/1920x1080/roughness"
+      }
+    }
+  },
+  "counts": {
+    "runs": 72,
+    "frames": 43200,
+    "edits": 2160,
+    "valid": 42555
+  },
+  "beforeBuild": "f0622223cdd9a1663784d3e34eab87a56bd180119209594755d5d8267ed4f1ee",
+  "afterBuild": "05c6bf1644594c37b53fd05f1cc9d248cb3e4e83562a2132bc96535b0744a704"
+}

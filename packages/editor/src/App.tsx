@@ -1,7 +1,16 @@
 import type { Projects } from './host/projects'
 import { ProjectActions, ProjectFeedback } from './ui/ProjectActions'
 import { Explorer, ExplorerToggle } from './ui/Explorer'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { createPortal } from 'react-dom'
 import {
   Search,
@@ -58,11 +67,14 @@ import {
 } from './model/canvases'
 import { Slots } from './ui/slots'
 import { LayoutNode } from './ui/Layout'
-import { centerOn, fit, fitGroup, zoom, type Navigation } from './model/spatial'
+import { centerOn, fit, fitGroup, zoom, type Navigation, type PlaneItem } from './model/spatial'
 import { MiniMap, Navigator } from './ui/Navigator'
 import type { Kind } from './model/registry'
 import { AddTool, ToolPanel, ToolMenu, toolTitle } from './ui/Tools'
+import { showsMaterialNodes } from './model/material-plane'
 import mark from '../mark.svg'
+
+const MaterialPlane = lazy(() => import('./MaterialPlane'))
 
 const modes = [
   ['canvas', '캔버스', LayoutGrid],
@@ -160,7 +172,19 @@ export function App({
     [editor, groupCount, small],
   )
   const grouped = groupView === 'all' && groupCount > 1
-  const fitArea = grouped ? fitGroup : fit
+  const [items, setItems] = useState<Record<string, PlaneItem[]>>({})
+  const reportItems = useCallback((id: string, markers?: PlaneItem[]) => {
+    setItems((previous) => {
+      const next = { ...previous }
+      if (markers) next[id] = markers
+      else delete next[id]
+      return next
+    })
+  }, [])
+  const fitArea = (page: Sheet, canvas: Canvas, size: Pair) =>
+    showsMaterialNodes(editor, page)
+      ? fit({ kind: 'canvas', children: [...canvas.children, ...(items[page.id] ?? [])] }, size)
+      : (grouped ? fitGroup : fit)(canvas, size)
   const positionKey = (id: string) => (grouped ? 'split/' + id : id)
   const [positions, setPositions] = useState<Record<string, Navigation | undefined>>({})
   const at = (id: string, next?: Navigation) => {
@@ -211,7 +235,7 @@ export function App({
     })
   }, [])
   const area: Pair = mini && board && !single ? [size[0], Math.max(180, size[1] - 118)] : size
-  const transform = nav ?? (board ? fitArea(board, area) : { x: 0, y: 0, scale: 1 })
+  const transform = nav ?? (board ? fitArea(sheet, board, area) : { x: 0, y: 0, scale: 1 })
   const backend = [...scene.views.values()].find((v) => !!v.renderer)?.renderer?.device.api
   const choose = (kind: Mode) => {
     if (board) previous.current.set(sheet.id, board)
@@ -484,8 +508,9 @@ export function App({
     const size = sizeOf(page.id)
     const area: Pair = mini ? [size[0], Math.max(180, size[1] - 118)] : size
     const nav =
-      positions[positionKey(page.id)] ?? (board ? fitArea(board, area) : { x: 0, y: 0, scale: 1 })
+      positions[positionKey(page.id)] ?? (board ? fitArea(page, board, area) : { x: 0, y: 0, scale: 1 })
     const only = single && page.id === sheet.id ? single : undefined
+    const authoring = !only && board && showsMaterialNodes(editor, page)
     return (
       <>
         {small && !current && (
@@ -510,6 +535,21 @@ export function App({
         <div className="page-layout">
           <LayoutNode
             key={page.id}
+            plane={
+              authoring
+                ? (props) => (
+                    <Suspense fallback={null}>
+                      <MaterialPlane
+                        {...props}
+                        editor={editor}
+                        sheet={page.id}
+                        report={reportItems}
+                        tiles={board.children}
+                      />
+                    </Suspense>
+                  )
+                : undefined
+            }
             editor={editor}
             grouped={grouped}
             sheet={page}
@@ -523,7 +563,14 @@ export function App({
             snap={snap}
           />
           {board && !only && mini && (
-            <MiniMap board={board} {...navigation} nav={nav} navigate={move} size={size} />
+            <MiniMap
+              board={board}
+              items={authoring ? items[page.id] : undefined}
+              {...navigation}
+              nav={nav}
+              navigate={move}
+              size={size}
+            />
           )}
         </div>
       </>
@@ -885,6 +932,10 @@ export function App({
               ['경로 카메라 · 재생', 'F · Space'],
               ['빈 공간 이동 · 확대', '드래그 · 휠'],
               ['영역 선택', 'Shift + 빈 공간 드래그'],
+              ['재질 함수 추가', '빈 곳 두 번 클릭 · Space'],
+              ['호환 함수 추가', '출력에서 빈 곳으로 드래그'],
+              ['노드 찾기 · 자동 배치', '재질 캔버스에서 ⌘ / Ctrl + F'],
+              ['함수 연결 해제', '연결선 두 번 클릭'],
               ['도킹 · 분리', 'Shift + 제목 드래그'],
               ['도구 찾기', '⌘ / Ctrl + K'],
               ['캔버스 이동 · 맞춤', '방향키 · 0'],

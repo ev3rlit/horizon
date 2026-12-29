@@ -1,0 +1,76 @@
+.mt-file-tools {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.mt-file-tools > select {
+  width: 100%;
+}
+.mt .mt-file-tools button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+.mt-library-panel > .mt-list {
+  flex: 1 1 9rem;
+  min-height: 9rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mt-library-panel .mt-entry {
+  flex-shrink: 0;
+}
+.mt .mt-call-tools {
+  flex-wrap: wrap;
+}
+.mt .mt-call-tools .mt-remove:hover {
+  color: var(--danger);
+  border-color: currentColor;
+  background: #402927;
+}
+.mt .mt-window {
+  flex: 1 1 9rem;
+  min-height: 9rem;
+  gap: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+.mt .mt-window .mt-entry {
+  flex: none;
+  height: 55px;
+  box-sizing: border-box;
+}
+.mt .mt-window .mt-entry :is(b, small) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mt .mt-card .mt-row strong {
+  overflow-wrap: anywhere;
+}
+.mt .mt-specimen {
+  container-type: size;
+  flex-basis: 124px;
+}
+.mt-optics {
+  overflow: auto;
+}
+.mt-optics summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.mt-optics table {
+  width: 100%;
+  margin-block: 5px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.mt-optics pre {
+  max-height: 11rem;
+  overflow-y: auto;
+}

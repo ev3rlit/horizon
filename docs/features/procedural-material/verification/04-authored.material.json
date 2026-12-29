@@ -1,0 +1,104 @@
+{
+  "kind": "material.graph",
+  "version": 1,
+  "source": {
+    "kind": "rendering.source",
+    "version": 1,
+    "id": "material",
+    "program": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "room@1",
+          "options": {}
+        },
+        {
+          "use": "finish@1",
+          "options": {
+            "id": "material",
+            "body": {
+              "version": 1,
+              "compose": [
+                {
+                  "use": "brick@1",
+                  "options": {
+                    "seed": 7,
+                    "widthM": 0.32,
+                    "heightM": 0.075,
+                    "mortarM": 0.006,
+                    "bevelM": 0.004,
+                    "chipM": 0.0015,
+                    "shift": 0.5,
+                    "depthM": 0.006,
+                    "roughness": 0.84,
+                    "clayDark": "#763929",
+                    "clayLight": "#c9794a",
+                    "mortarColor": "#baa789",
+                    "as": "brick"
+                  }
+                },
+                {
+                  "use": "crack@1",
+                  "options": {
+                    "seed": 7,
+                    "amount": 0.85,
+                    "sizeM": 0.16,
+                    "widthM": 0.0025,
+                    "color": "#281913",
+                    "roughness": 0.98,
+                    "depthM": 0.002,
+                    "from": {
+                      "ref": "brick"
+                    },
+                    "as": "crack"
+                  }
+                },
+                {
+                  "use": "moss@1",
+                  "options": {
+                    "seed": 7,
+                    "amount": 0.9,
+                    "sizeM": 0.11,
+                    "color": "#617238",
+                    "roughness": 0.94,
+                    "depthM": 0.003,
+                    "from": {
+                      "ref": "crack",
+                      "port": "value"
+                    },
+                    "as": "moss",
+                    "mask": {
+                      "ref": "crack",
+                      "port": "mask"
+                    }
+                  }
+                },
+                {
+                  "use": "wet@1",
+                  "options": {
+                    "input": "weather.rain",
+                    "amount": 1,
+                    "residual": 0.2,
+                    "porosity": 0.7,
+                    "from": {
+                      "ref": "moss",
+                      "port": "value"
+                    },
+                    "as": "wet"
+                  }
+                }
+              ]
+            },
+            "out": {
+              "ref": "wet",
+              "port": "value"
+            }
+          }
+        }
+      ]
+    },
+    "bindings": []
+  },
+  "finish": "material",
+  "definitions": []
+}

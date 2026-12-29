@@ -41,6 +41,15 @@ export const matterModule: Module = module('field.matter', {
       return Field(m.relief, m.slope.vector * k, m.slope.lost * k * k);
     }
 
+    fn matter_displace(m: Matter, amount: Field, gain: f32, amplitude: f32, datum: f32) -> Matter {
+      var r = m;
+      let original = m.depth * gain;
+      r.depth = original + 2.0 * (amplitude + abs(datum));
+      let h = original * (m.relief - 0.5) + amplitude * (2.0 * amount.value - 1.0) + datum;
+      r.relief = saturate(0.5 + h / max(1e-20, r.depth));
+      r.slope = slope_add(slope_scale(m.slope, field_constant(gain)), slope_of(amount, 2.0 * amplitude));
+      return r;
+    }
     fn matter_paint(m: Matter, color: vec3f) -> Matter {
       var r = m;
       r.color = color;

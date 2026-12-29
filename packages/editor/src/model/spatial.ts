@@ -3,14 +3,16 @@ import { reject } from './edit'
 export const minScale = 1e-6
 export type Navigation = { x: number; y: number; scale: number; scaleY?: number }
 export const verticalScale = (nav: Navigation) => nav.scaleY ?? nav.scale
-export function canvasBounds(layout: Canvas) {
+export type PlaneItem = { id: string; label: string; position: Pair; size: Pair }
+type Bounds = { kind: 'canvas'; children: Pick<PlaneItem, 'position' | 'size'>[] }
+export function canvasBounds(layout: Bounds) {
   const left = Math.min(...layout.children.map((t) => t.position[0]))
   const top = Math.min(...layout.children.map((t) => t.position[1]))
   const width = Math.max(...layout.children.map((t) => t.position[0] + t.size[0])) - left
   const height = Math.max(...layout.children.map((t) => t.position[1] + t.size[1])) - top
   return { left, top, width, height }
 }
-export function fit(layout: Canvas, [w, h]: Pair): Navigation {
+export function fit(layout: Bounds, [w, h]: Pair): Navigation {
   const { left, top, width, height } = canvasBounds(layout)
   const scale = Math.min(
     1.4,
@@ -55,7 +57,7 @@ type Tile = Canvas['children'][number]
 export function screenToWorld({ x, y, scale, scaleY }: Navigation, sx: number, sy: number): Pair {
   return [(sx - x) / scale, (sy - y) / (scaleY ?? scale)]
 }
-export function centerOn(tile: Tile, [w, h]: Pair): Navigation {
+export function centerOn(tile: Pick<Tile, 'position' | 'size'>, [w, h]: Pair): Navigation {
   const scale = Math.max(0.5, Math.min(1.2, (w - 64) / tile.size[0], (h - 64) / tile.size[1]))
   return {
     scale,

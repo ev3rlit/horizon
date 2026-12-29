@@ -152,6 +152,12 @@ export function parseArgv(
       const raw = split < 0 ? rest[++i] : token.slice(split + 1)
       if (!raw || (split < 0 && /^--|^-[a-zA-Z]/.test(raw)))
         reject('option.value', ['arguments', key], '옵션 값이 필요합니다.', { flag })
+      if (field.schema.meta()?.['x-everlight-repeat']) {
+        const sequence = (values.get(key) ?? []) as string[]
+        sequence.push(raw)
+        values.set(key, sequence)
+        continue
+      }
       if (type === 'integer' || type === 'number') {
         if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(raw) || !Number.isFinite(Number(raw)))
           reject('option.number', ['arguments', key], '유한한 십진수를 입력하세요.', { flag })

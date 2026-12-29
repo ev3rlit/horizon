@@ -1,6 +1,7 @@
 import { changeWorkspace, type Pair, type Workspace, type Tool, type Layout } from './workspace'
 import { sameData } from '../../../engine/src/declarations'
 import { reject } from './edit'
+import { materialPanels } from '../panels/material'
 import { authorTools } from '../panels/game-tools'
 import { contextPanel } from '../panels/context'
 import { planPanel } from '../panels/plan-review'
@@ -73,6 +74,7 @@ export const builtins = [
   ...Object.values(catalog),
   propertyPanel,
   ...authorTools,
+  ...materialPanels,
   contextPanel,
   planPanel,
 ]

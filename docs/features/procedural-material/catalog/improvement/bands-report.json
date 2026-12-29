@@ -1,0 +1,4274 @@
+{
+  "scope": "WebGPU, seed 7. Same 1K raw before and after buffers as the published grades. Relative energy at 2 and 4 texel support, compared with all observed levels. +/-10 percentage points is descriptive, not an acceptance criterion. RMS only covers measured levels.",
+  "revision": "1660619a01e65afb283b7a0ae3ffd22a7bc2208529aebe72d6dfa9a523688bdd",
+  "observer": "77e128f456e5eab9a6faa7eeae0eb160a8df2f21c173e6cc109d7a04b89ef893",
+  "inputs": {
+    "impact.tsv": "21f5643fa7a202d0f2391340ff255c748110f380937ece7ed8bbdd81b7fe7856",
+    "grid-observations.jsonl": "c892a9c96b4fa4315387bf9f4ab1ad52bb9f4f285b439be5614f40523c376249"
+  },
+  "all": {
+    "n": 878,
+    "fineLumaByNormal": [
+      [
+        117,
+        205,
+        240
+      ],
+      [
+        6,
+        51,
+        109
+      ],
+      [
+        0,
+        15,
+        72
+      ]
+    ],
+    "unavailable": 63,
+    "luma": {
+      "n": 878,
+      "nonFlat": 878,
+      "source": 0.3994724,
+      "before": 0.201827,
+      "after": 0.1718378,
+      "delta": -0.2085952,
+      "undershoot10pp": 600,
+      "overshoot10pp": 95,
+      "closer": 541,
+      "farther": 337,
+      "missing": {
+        "2": 527,
+        "4": 89,
+        "8": 54,
+        "16": 57,
+        "32": 55,
+        "64": 47,
+        "128": 49
+      },
+      "excess": {
+        "2": 54,
+        "4": 77,
+        "8": 101,
+        "16": 145,
+        "32": 149,
+        "64": 189,
+        "128": 163
+      }
+    },
+    "normal": {
+      "n": 815,
+      "nonFlat": 815,
+      "source": 0.5592649,
+      "before": 0.7376599,
+      "after": 0.7343277,
+      "delta": 0.1147971,
+      "undershoot10pp": 123,
+      "overshoot10pp": 421,
+      "closer": 503,
+      "farther": 312,
+      "missing": {
+        "2": 236,
+        "4": 62,
+        "8": 94,
+        "16": 185,
+        "32": 125,
+        "64": 67,
+        "128": 46
+      },
+      "excess": {
+        "2": 464,
+        "4": 116,
+        "8": 169,
+        "16": 43,
+        "32": 19,
+        "64": 4
+      }
+    }
+  },
+  "complete": {
+    "n": 796,
+    "fineLumaByNormal": [
+      [
+        114,
+        201,
+        238
+      ],
+      [
+        6,
+        47,
+        109
+      ],
+      [
+        0,
+        14,
+        67
+      ]
+    ],
+    "unavailable": 0,
+    "luma": {
+      "n": 796,
+      "nonFlat": 796,
+      "source": 0.4044387,
+      "before": 0.2008472,
+      "after": 0.1732143,
+      "delta": -0.211853,
+      "undershoot10pp": 553,
+      "overshoot10pp": 81,
+      "closer": 496,
+      "farther": 300,
+      "missing": {
+        "2": 494,
+        "4": 74,
+        "8": 48,
+        "16": 51,
+        "32": 44,
+        "64": 42,
+        "128": 43
+      },
+      "excess": {
+        "2": 46,
+        "4": 68,
+        "8": 94,
+        "16": 130,
+        "32": 133,
+        "64": 176,
+        "128": 149
+      }
+    },
+    "normal": {
+      "n": 796,
+      "nonFlat": 796,
+      "source": 0.5553529,
+      "before": 0.7372286,
+      "after": 0.7326257,
+      "delta": 0.1198709,
+      "undershoot10pp": 120,
+      "overshoot10pp": 414,
+      "closer": 496,
+      "farther": 300,
+      "missing": {
+        "2": 231,
+        "4": 54,
+        "8": 91,
+        "16": 182,
+        "32": 125,
+        "64": 67,
+        "128": 46
+      },
+      "excess": {
+        "2": 453,
+        "4": 114,
+        "8": 165,
+        "16": 41,
+        "32": 19,
+        "64": 4
+      }
+    }
+  },
+  "failed": {
+    "n": 641,
+    "fineLumaByNormal": [
+      [
+        110,
+        140,
+        222
+      ],
+      [
+        4,
+        10,
+        85
+      ],
+      [
+        0,
+        6,
+        64
+      ]
+    ],
+    "unavailable": 0,
+    "luma": {
+      "n": 641,
+      "nonFlat": 641,
+      "source": 0.4021196,
+      "before": 0.1625058,
+      "after": 0.1413246,
+      "delta": -0.2561734,
+      "undershoot10pp": 472,
+      "overshoot10pp": 70,
+      "closer": 395,
+      "farther": 246,
+      "missing": {
+        "2": 403,
+        "4": 62,
+        "8": 39,
+        "16": 39,
+        "32": 34,
+        "64": 31,
+        "128": 33
+      },
+      "excess": {
+        "2": 35,
+        "4": 46,
+        "8": 55,
+        "16": 97,
+        "32": 123,
+        "64": 158,
+        "128": 127
+      }
+    },
+    "normal": {
+      "n": 641,
+      "nonFlat": 641,
+      "source": 0.5286354,
+      "before": 0.7375055,
+      "after": 0.7318075,
+      "delta": 0.1643742,
+      "undershoot10pp": 114,
+      "overshoot10pp": 371,
+      "closer": 403,
+      "farther": 238,
+      "missing": {
+        "2": 191,
+        "4": 34,
+        "8": 69,
+        "16": 144,
+        "32": 104,
+        "64": 62,
+        "128": 37
+      },
+      "excess": {
+        "2": 376,
+        "4": 77,
+        "8": 131,
+        "16": 36,
+        "32": 17,
+        "64": 4
+      }
+    }
+  },
+  "byCause": {
+    "both": {
+      "n": 31,
+      "fineLumaByNormal": [
+        [
+          12,
+          0,
+          12
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          6
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 31,
+        "nonFlat": 31,
+        "source": 0.545292,
+        "before": 0.1038918,
+        "after": 0.1018136,
+        "delta": -0.4101718,
+        "undershoot10pp": 24,
+        "overshoot10pp": 6,
+        "closer": 19,
+        "farther": 12,
+        "missing": {
+          "2": 16,
+          "4": 4,
+          "8": 4,
+          "32": 2,
+          "64": 4,
+          "128": 1
+        },
+        "excess": {
+          "2": 4,
+          "4": 2,
+          "16": 3,
+          "32": 7,
+          "64": 9,
+          "128": 6
+        }
+      },
+      "normal": {
+        "n": 31,
+        "nonFlat": 31,
+        "source": 0.3837341,
+        "before": 0.7278387,
+        "after": 0.7258945,
+        "delta": 0.4335911,
+        "undershoot10pp": 12,
+        "overshoot10pp": 19,
+        "closer": 19,
+        "farther": 12,
+        "missing": {
+          "2": 12,
+          "8": 1,
+          "16": 9,
+          "32": 2,
+          "64": 4,
+          "128": 3
+        },
+        "excess": {
+          "2": 19,
+          "8": 5,
+          "16": 7
+        }
+      }
+    },
+    "joint": {
+      "n": 257,
+      "fineLumaByNormal": [
+        [
+          23,
+          41,
+          102
+        ],
+        [
+          4,
+          9,
+          49
+        ],
+        [
+          0,
+          3,
+          26
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 257,
+        "nonFlat": 257,
+        "source": 0.3550105,
+        "before": 0.2534981,
+        "after": 0.213281,
+        "delta": -0.1621784,
+        "undershoot10pp": 166,
+        "overshoot10pp": 29,
+        "closer": 148,
+        "farther": 109,
+        "missing": {
+          "2": 150,
+          "4": 17,
+          "8": 20,
+          "16": 24,
+          "32": 16,
+          "64": 13,
+          "128": 17
+        },
+        "excess": {
+          "2": 15,
+          "4": 21,
+          "8": 32,
+          "16": 52,
+          "32": 45,
+          "64": 60,
+          "128": 32
+        }
+      },
+      "normal": {
+        "n": 257,
+        "nonFlat": 257,
+        "source": 0.5139568,
+        "before": 0.7375055,
+        "after": 0.7343277,
+        "delta": 0.2044036,
+        "undershoot10pp": 27,
+        "overshoot10pp": 177,
+        "closer": 163,
+        "farther": 94,
+        "missing": {
+          "2": 58,
+          "4": 11,
+          "8": 40,
+          "16": 64,
+          "32": 47,
+          "64": 29,
+          "128": 8
+        },
+        "excess": {
+          "2": 169,
+          "4": 36,
+          "8": 39,
+          "16": 7,
+          "32": 6
+        }
+      }
+    },
+    "luminance": {
+      "n": 261,
+      "fineLumaByNormal": [
+        [
+          75,
+          99,
+          70
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          3,
+          13
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 261,
+        "nonFlat": 261,
+        "source": 0.5236704,
+        "before": 0.05080488,
+        "after": 0.06693282,
+        "delta": -0.4260545,
+        "undershoot10pp": 244,
+        "overshoot10pp": 16,
+        "closer": 171,
+        "farther": 90,
+        "missing": {
+          "2": 201,
+          "4": 30,
+          "8": 9,
+          "16": 3,
+          "32": 6,
+          "64": 6,
+          "128": 6
+        },
+        "excess": {
+          "2": 5,
+          "4": 14,
+          "8": 11,
+          "16": 35,
+          "32": 60,
+          "64": 63,
+          "128": 73
+        }
+      },
+      "normal": {
+        "n": 261,
+        "nonFlat": 261,
+        "source": 0.6210948,
+        "before": 0.6632532,
+        "after": 0.6427552,
+        "delta": -0.005349918,
+        "undershoot10pp": 75,
+        "overshoot10pp": 83,
+        "closer": 165,
+        "farther": 96,
+        "missing": {
+          "2": 121,
+          "4": 23,
+          "8": 22,
+          "16": 33,
+          "32": 24,
+          "64": 17,
+          "128": 21
+        },
+        "excess": {
+          "2": 98,
+          "4": 39,
+          "8": 87,
+          "16": 22,
+          "32": 11,
+          "64": 4
+        }
+      }
+    },
+    "normal": {
+      "n": 92,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          38
+        ],
+        [
+          0,
+          0,
+          35
+        ],
+        [
+          0,
+          0,
+          19
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 92,
+        "nonFlat": 92,
+        "source": 0.2685271,
+        "before": 0.2284875,
+        "after": 0.1923299,
+        "delta": -0.07583993,
+        "undershoot10pp": 38,
+        "overshoot10pp": 19,
+        "closer": 57,
+        "farther": 35,
+        "missing": {
+          "2": 36,
+          "4": 11,
+          "8": 6,
+          "16": 12,
+          "32": 10,
+          "64": 8,
+          "128": 9
+        },
+        "excess": {
+          "2": 11,
+          "4": 9,
+          "8": 12,
+          "16": 7,
+          "32": 11,
+          "64": 26,
+          "128": 16
+        }
+      },
+      "normal": {
+        "n": 92,
+        "nonFlat": 92,
+        "source": 0.3041795,
+        "before": 0.8119265,
+        "after": 0.7896526,
+        "delta": 0.4652431,
+        "undershoot10pp": 0,
+        "overshoot10pp": 92,
+        "closer": 56,
+        "farther": 36,
+        "missing": {
+          "8": 6,
+          "16": 38,
+          "32": 31,
+          "64": 12,
+          "128": 5
+        },
+        "excess": {
+          "2": 90,
+          "4": 2
+        }
+      }
+    },
+    "within": {
+      "n": 155,
+      "fineLumaByNormal": [
+        [
+          4,
+          61,
+          16
+        ],
+        [
+          2,
+          37,
+          24
+        ],
+        [
+          0,
+          8,
+          3
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 155,
+        "nonFlat": 155,
+        "source": 0.4285086,
+        "before": 0.3407061,
+        "after": 0.308652,
+        "delta": -0.1133414,
+        "undershoot10pp": 81,
+        "overshoot10pp": 11,
+        "closer": 101,
+        "farther": 54,
+        "missing": {
+          "2": 91,
+          "4": 12,
+          "8": 9,
+          "16": 12,
+          "32": 10,
+          "64": 11,
+          "128": 10
+        },
+        "excess": {
+          "2": 11,
+          "4": 22,
+          "8": 39,
+          "16": 33,
+          "32": 10,
+          "64": 18,
+          "128": 22
+        }
+      },
+      "normal": {
+        "n": 155,
+        "nonFlat": 155,
+        "source": 0.6550265,
+        "before": 0.7371708,
+        "after": 0.7447201,
+        "delta": 0.04823243,
+        "undershoot10pp": 6,
+        "overshoot10pp": 43,
+        "closer": 93,
+        "farther": 62,
+        "missing": {
+          "2": 40,
+          "4": 20,
+          "8": 22,
+          "16": 38,
+          "32": 21,
+          "64": 5,
+          "128": 9
+        },
+        "excess": {
+          "2": 77,
+          "4": 37,
+          "8": 34,
+          "16": 5,
+          "32": 2
+        }
+      }
+    }
+  },
+  "byPattern": {
+    "band": {
+      "n": 62,
+      "fineLumaByNormal": [
+        [
+          11,
+          15,
+          27
+        ],
+        [
+          0,
+          0,
+          9
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 62,
+        "nonFlat": 62,
+        "source": 0.3727138,
+        "before": 0.0650966,
+        "after": 0.07805346,
+        "delta": -0.2614511,
+        "undershoot10pp": 53,
+        "overshoot10pp": 0,
+        "closer": 52,
+        "farther": 10,
+        "missing": {
+          "2": 33,
+          "4": 10,
+          "8": 10,
+          "16": 2,
+          "64": 3,
+          "128": 4
+        },
+        "excess": {
+          "8": 3,
+          "16": 9,
+          "32": 26,
+          "64": 16,
+          "128": 8
+        }
+      },
+      "normal": {
+        "n": 62,
+        "nonFlat": 62,
+        "source": 0.4126224,
+        "before": 0.6711284,
+        "after": 0.5599469,
+        "delta": 0.1938101,
+        "undershoot10pp": 11,
+        "overshoot10pp": 36,
+        "closer": 40,
+        "farther": 22,
+        "missing": {
+          "2": 15,
+          "4": 3,
+          "8": 8,
+          "16": 10,
+          "32": 7,
+          "64": 10,
+          "128": 9
+        },
+        "excess": {
+          "2": 37,
+          "4": 4,
+          "8": 11,
+          "16": 9,
+          "32": 1
+        }
+      }
+    },
+    "basket": {
+      "n": 2,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.2511171,
+        "before": 0.4138481,
+        "after": 0.2247764,
+        "delta": -0.4772331,
+        "undershoot10pp": 1,
+        "overshoot10pp": 0,
+        "closer": 1,
+        "farther": 1,
+        "missing": {
+          "2": 1,
+          "64": 1
+        },
+        "excess": {
+          "8": 1,
+          "32": 1
+        }
+      },
+      "normal": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.3504833,
+        "before": 0.8070226,
+        "after": 0.7318011,
+        "delta": 0.3149615,
+        "undershoot10pp": 0,
+        "overshoot10pp": 2,
+        "closer": 2,
+        "farther": 0,
+        "missing": {
+          "16": 2
+        },
+        "excess": {
+          "2": 2
+        }
+      }
+    },
+    "fissure": {
+      "n": 2,
+      "fineLumaByNormal": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.6915025,
+        "before": 0.3540795,
+        "after": 0.3718531,
+        "delta": -0.3469448,
+        "undershoot10pp": 2,
+        "overshoot10pp": 0,
+        "closer": 1,
+        "farther": 1,
+        "missing": {
+          "2": 2
+        },
+        "excess": {
+          "16": 2
+        }
+      },
+      "normal": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.4822645,
+        "before": 0.7825771,
+        "after": 0.7219539,
+        "delta": -0.07650862,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 1,
+        "missing": {
+          "2": 1,
+          "16": 1
+        },
+        "excess": {
+          "2": 1,
+          "8": 1
+        }
+      }
+    },
+    "grain": {
+      "n": 89,
+      "fineLumaByNormal": [
+        [
+          31,
+          24,
+          17
+        ],
+        [
+          1,
+          1,
+          5
+        ],
+        [
+          0,
+          1,
+          9
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 89,
+        "nonFlat": 89,
+        "source": 0.5873525,
+        "before": 0.2453678,
+        "after": 0.254927,
+        "delta": -0.3523119,
+        "undershoot10pp": 72,
+        "overshoot10pp": 10,
+        "closer": 50,
+        "farther": 39,
+        "missing": {
+          "2": 72,
+          "4": 1,
+          "8": 1,
+          "16": 3,
+          "32": 4,
+          "64": 4,
+          "128": 4
+        },
+        "excess": {
+          "2": 8,
+          "4": 2,
+          "8": 8,
+          "16": 48,
+          "32": 17,
+          "64": 4,
+          "128": 2
+        }
+      },
+      "normal": {
+        "n": 89,
+        "nonFlat": 89,
+        "source": 0.7009923,
+        "before": 0.7301355,
+        "after": 0.6886635,
+        "delta": -0.02483937,
+        "undershoot10pp": 32,
+        "overshoot10pp": 31,
+        "closer": 63,
+        "farther": 26,
+        "missing": {
+          "2": 51,
+          "8": 2,
+          "16": 13,
+          "32": 12,
+          "64": 7,
+          "128": 4
+        },
+        "excess": {
+          "2": 31,
+          "4": 14,
+          "8": 40,
+          "16": 2,
+          "32": 2
+        }
+      }
+    },
+    "growth": {
+      "n": 52,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          11
+        ],
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          0,
+          2,
+          34
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 52,
+        "nonFlat": 52,
+        "source": 0.3005999,
+        "before": 0.534003,
+        "after": 0.5464135,
+        "delta": 0.2133244,
+        "undershoot10pp": 11,
+        "overshoot10pp": 36,
+        "closer": 12,
+        "farther": 40,
+        "missing": {
+          "2": 10,
+          "4": 3,
+          "8": 1,
+          "16": 8,
+          "32": 11,
+          "64": 11,
+          "128": 8
+        },
+        "excess": {
+          "2": 15,
+          "4": 21,
+          "8": 5,
+          "16": 1,
+          "32": 2,
+          "64": 6,
+          "128": 2
+        }
+      },
+      "normal": {
+        "n": 52,
+        "nonFlat": 52,
+        "source": 0.4880678,
+        "before": 0.7644694,
+        "after": 0.7644816,
+        "delta": 0.2787427,
+        "undershoot10pp": 0,
+        "overshoot10pp": 49,
+        "closer": 14,
+        "farther": 38,
+        "missing": {
+          "4": 1,
+          "8": 11,
+          "16": 27,
+          "32": 10,
+          "64": 3
+        },
+        "excess": {
+          "2": 49,
+          "4": 3
+        }
+      }
+    },
+    "herringbone": {
+      "n": 14,
+      "fineLumaByNormal": [
+        [
+          1,
+          2,
+          6
+        ],
+        [
+          0,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 14,
+        "nonFlat": 14,
+        "source": 0.462021,
+        "before": 0.4101028,
+        "after": 0.1979906,
+        "delta": -0.25028,
+        "undershoot10pp": 9,
+        "overshoot10pp": 1,
+        "closer": 5,
+        "farther": 9,
+        "missing": {
+          "2": 10,
+          "4": 1,
+          "16": 1,
+          "32": 1,
+          "128": 1
+        },
+        "excess": {
+          "8": 1,
+          "32": 10,
+          "64": 3
+        }
+      },
+      "normal": {
+        "n": 14,
+        "nonFlat": 14,
+        "source": 0.4263405,
+        "before": 0.7913287,
+        "after": 0.7328983,
+        "delta": 0.3056602,
+        "undershoot10pp": 1,
+        "overshoot10pp": 11,
+        "closer": 12,
+        "farther": 2,
+        "missing": {
+          "2": 3,
+          "8": 2,
+          "16": 4,
+          "32": 3,
+          "64": 2
+        },
+        "excess": {
+          "2": 8,
+          "4": 4,
+          "8": 2
+        }
+      }
+    },
+    "joint": {
+      "n": 198,
+      "fineLumaByNormal": [
+        [
+          17,
+          16,
+          88
+        ],
+        [
+          1,
+          2,
+          58
+        ],
+        [
+          0,
+          3,
+          13
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 198,
+        "nonFlat": 198,
+        "source": 0.3283812,
+        "before": 0.2454561,
+        "after": 0.183807,
+        "delta": -0.1369285,
+        "undershoot10pp": 121,
+        "overshoot10pp": 16,
+        "closer": 112,
+        "farther": 86,
+        "missing": {
+          "2": 113,
+          "4": 16,
+          "8": 17,
+          "16": 17,
+          "32": 16,
+          "64": 10,
+          "128": 9
+        },
+        "excess": {
+          "2": 7,
+          "4": 14,
+          "8": 26,
+          "16": 33,
+          "32": 27,
+          "64": 50,
+          "128": 41
+        }
+      },
+      "normal": {
+        "n": 198,
+        "nonFlat": 198,
+        "source": 0.4529022,
+        "before": 0.7504587,
+        "after": 0.7434489,
+        "delta": 0.2916728,
+        "undershoot10pp": 18,
+        "overshoot10pp": 159,
+        "closer": 126,
+        "farther": 72,
+        "missing": {
+          "2": 27,
+          "4": 10,
+          "8": 32,
+          "16": 59,
+          "32": 47,
+          "64": 20,
+          "128": 3
+        },
+        "excess": {
+          "2": 154,
+          "4": 20,
+          "8": 14,
+          "16": 8,
+          "32": 2
+        }
+      }
+    },
+    "patch": {
+      "n": 195,
+      "fineLumaByNormal": [
+        [
+          47,
+          70,
+          69
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 195,
+        "nonFlat": 195,
+        "source": 0.4292482,
+        "before": 0.03107925,
+        "after": 0.04062474,
+        "delta": -0.3634094,
+        "undershoot10pp": 186,
+        "overshoot10pp": 1,
+        "closer": 144,
+        "farther": 51,
+        "missing": {
+          "2": 143,
+          "4": 29,
+          "8": 10,
+          "16": 5,
+          "32": 1,
+          "64": 1,
+          "128": 6
+        },
+        "excess": {
+          "2": 1,
+          "8": 1,
+          "16": 1,
+          "32": 39,
+          "64": 79,
+          "128": 74
+        }
+      },
+      "normal": {
+        "n": 195,
+        "nonFlat": 195,
+        "source": 0.5785504,
+        "before": 0.6362541,
+        "after": 0.6041324,
+        "delta": 0.03142306,
+        "undershoot10pp": 49,
+        "overshoot10pp": 73,
+        "closer": 129,
+        "farther": 66,
+        "missing": {
+          "2": 82,
+          "4": 15,
+          "8": 10,
+          "16": 26,
+          "32": 24,
+          "64": 19,
+          "128": 19
+        },
+        "excess": {
+          "2": 82,
+          "4": 22,
+          "8": 58,
+          "16": 17,
+          "32": 12,
+          "64": 4
+        }
+      }
+    },
+    "strand": {
+      "n": 3,
+      "fineLumaByNormal": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 3,
+        "nonFlat": 3,
+        "source": 0.2592983,
+        "before": 0.5742922,
+        "after": 0.5740969,
+        "delta": 0.3147986,
+        "undershoot10pp": 1,
+        "overshoot10pp": 2,
+        "closer": 1,
+        "farther": 2,
+        "missing": {
+          "2": 1,
+          "16": 1,
+          "128": 1
+        },
+        "excess": {
+          "2": 2,
+          "32": 1
+        }
+      },
+      "normal": {
+        "n": 3,
+        "nonFlat": 3,
+        "source": 0.5795235,
+        "before": 0.7729932,
+        "after": 0.7550739,
+        "delta": 0.1928461,
+        "undershoot10pp": 1,
+        "overshoot10pp": 2,
+        "closer": 1,
+        "farther": 2,
+        "missing": {
+          "2": 1,
+          "8": 1,
+          "16": 1
+        },
+        "excess": {
+          "2": 2,
+          "8": 1
+        }
+      }
+    },
+    "weave": {
+      "n": 24,
+      "fineLumaByNormal": [
+        [
+          2,
+          12,
+          2
+        ],
+        [
+          0,
+          3,
+          1
+        ],
+        [
+          0,
+          0,
+          4
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 24,
+        "nonFlat": 24,
+        "source": 0.8314559,
+        "before": 0.6342079,
+        "after": 0.616419,
+        "delta": -0.2178506,
+        "undershoot10pp": 16,
+        "overshoot10pp": 4,
+        "closer": 17,
+        "farther": 7,
+        "missing": {
+          "2": 18,
+          "4": 2,
+          "16": 2,
+          "32": 1,
+          "64": 1
+        },
+        "excess": {
+          "2": 2,
+          "4": 9,
+          "8": 10,
+          "16": 3
+        }
+      },
+      "normal": {
+        "n": 24,
+        "nonFlat": 24,
+        "source": 0.8573985,
+        "before": 0.8885335,
+        "after": 0.8762435,
+        "delta": -0.00433045,
+        "undershoot10pp": 2,
+        "overshoot10pp": 7,
+        "closer": 15,
+        "farther": 9,
+        "missing": {
+          "2": 11,
+          "4": 5,
+          "8": 3,
+          "16": 1,
+          "32": 1,
+          "64": 1,
+          "128": 2
+        },
+        "excess": {
+          "2": 10,
+          "4": 10,
+          "8": 4
+        }
+      }
+    }
+  },
+  "byFamily": {
+    "F01": {
+      "n": 10,
+      "fineLumaByNormal": [
+        [
+          4,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 10,
+        "nonFlat": 10,
+        "source": 0.7457824,
+        "before": 0.4365717,
+        "after": 0.3279155,
+        "delta": -0.4145955,
+        "undershoot10pp": 9,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 9,
+        "missing": {
+          "2": 9,
+          "128": 1
+        },
+        "excess": {
+          "2": 1,
+          "8": 3,
+          "16": 6
+        }
+      },
+      "normal": {
+        "n": 10,
+        "nonFlat": 10,
+        "source": 0.7595251,
+        "before": 0.7482932,
+        "after": 0.7102938,
+        "delta": -0.07505665,
+        "undershoot10pp": 4,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 9,
+        "missing": {
+          "2": 8,
+          "8": 1,
+          "64": 1
+        },
+        "excess": {
+          "2": 2,
+          "4": 2,
+          "8": 5,
+          "16": 1
+        }
+      }
+    },
+    "F02": {
+      "n": 2,
+      "fineLumaByNormal": [
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.6221173,
+        "before": 0.02167671,
+        "after": 0.02385902,
+        "delta": -0.6146816,
+        "undershoot10pp": 2,
+        "overshoot10pp": 0,
+        "closer": 2,
+        "farther": 0,
+        "missing": {
+          "2": 2
+        },
+        "excess": {
+          "64": 1,
+          "128": 1
+        }
+      },
+      "normal": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.5526095,
+        "before": 0.5407684,
+        "after": 0.5869928,
+        "delta": -0.02693857,
+        "undershoot10pp": 0,
+        "overshoot10pp": 0,
+        "closer": 2,
+        "farther": 0,
+        "missing": {
+          "2": 1,
+          "128": 1
+        },
+        "excess": {
+          "4": 1,
+          "8": 1
+        }
+      }
+    },
+    "F03": {
+      "n": 4,
+      "fineLumaByNormal": [
+        [
+          2,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 4,
+        "nonFlat": 4,
+        "source": 0.6202427,
+        "before": 0.004816623,
+        "after": 0.01680863,
+        "delta": -0.7687026,
+        "undershoot10pp": 4,
+        "overshoot10pp": 0,
+        "closer": 2,
+        "farther": 2,
+        "missing": {
+          "2": 4
+        },
+        "excess": {
+          "16": 2,
+          "128": 2
+        }
+      },
+      "normal": {
+        "n": 4,
+        "nonFlat": 4,
+        "source": 0.5485493,
+        "before": 0.3841094,
+        "after": 0.4634052,
+        "delta": -0.2846074,
+        "undershoot10pp": 2,
+        "overshoot10pp": 2,
+        "closer": 4,
+        "farther": 0,
+        "missing": {
+          "2": 2,
+          "16": 2
+        },
+        "excess": {
+          "2": 2,
+          "8": 2
+        }
+      }
+    },
+    "F04": {
+      "n": 67,
+      "fineLumaByNormal": [
+        [
+          1,
+          1,
+          19
+        ],
+        [
+          0,
+          0,
+          35
+        ],
+        [
+          0,
+          2,
+          9
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 67,
+        "nonFlat": 67,
+        "source": 0.3028736,
+        "before": 0.4333543,
+        "after": 0.2799322,
+        "delta": -0.03562734,
+        "undershoot10pp": 21,
+        "overshoot10pp": 11,
+        "closer": 38,
+        "farther": 29,
+        "missing": {
+          "2": 26,
+          "4": 1,
+          "8": 12,
+          "16": 14,
+          "32": 6,
+          "64": 6,
+          "128": 2
+        },
+        "excess": {
+          "2": 5,
+          "4": 11,
+          "8": 6,
+          "16": 2,
+          "32": 13,
+          "64": 24,
+          "128": 6
+        }
+      },
+      "normal": {
+        "n": 67,
+        "nonFlat": 67,
+        "source": 0.4497836,
+        "before": 0.8034301,
+        "after": 0.7702878,
+        "delta": 0.3211261,
+        "undershoot10pp": 1,
+        "overshoot10pp": 63,
+        "closer": 54,
+        "farther": 13,
+        "missing": {
+          "2": 2,
+          "4": 4,
+          "8": 12,
+          "16": 20,
+          "32": 27,
+          "64": 2
+        },
+        "excess": {
+          "2": 64,
+          "4": 1,
+          "8": 2
+        }
+      }
+    },
+    "F05": {
+      "n": 44,
+      "fineLumaByNormal": [
+        [
+          4,
+          7,
+          22
+        ],
+        [
+          0,
+          1,
+          8
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 44,
+        "nonFlat": 44,
+        "source": 0.4183712,
+        "before": 0.2510372,
+        "after": 0.1827922,
+        "delta": -0.2554495,
+        "undershoot10pp": 33,
+        "overshoot10pp": 2,
+        "closer": 21,
+        "farther": 23,
+        "missing": {
+          "2": 32,
+          "4": 3,
+          "32": 5,
+          "64": 3,
+          "128": 1
+        },
+        "excess": {
+          "4": 1,
+          "8": 11,
+          "16": 11,
+          "32": 8,
+          "64": 8,
+          "128": 5
+        }
+      },
+      "normal": {
+        "n": 44,
+        "nonFlat": 44,
+        "source": 0.4551653,
+        "before": 0.7409107,
+        "after": 0.7258945,
+        "delta": 0.2495497,
+        "undershoot10pp": 4,
+        "overshoot10pp": 31,
+        "closer": 28,
+        "farther": 16,
+        "missing": {
+          "2": 8,
+          "4": 2,
+          "8": 7,
+          "16": 12,
+          "32": 8,
+          "64": 6,
+          "128": 1
+        },
+        "excess": {
+          "2": 27,
+          "4": 12,
+          "8": 2,
+          "16": 2,
+          "32": 1
+        }
+      }
+    },
+    "F06": {
+      "n": 16,
+      "fineLumaByNormal": [
+        [
+          0,
+          1,
+          10
+        ],
+        [
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 16,
+        "nonFlat": 16,
+        "source": 0.3137352,
+        "before": 0.1961082,
+        "after": 0.1804272,
+        "delta": -0.1369285,
+        "undershoot10pp": 11,
+        "overshoot10pp": 0,
+        "closer": 12,
+        "farther": 4,
+        "missing": {
+          "2": 12,
+          "4": 3,
+          "32": 1
+        },
+        "excess": {
+          "8": 5,
+          "16": 3,
+          "64": 3,
+          "128": 5
+        }
+      },
+      "normal": {
+        "n": 16,
+        "nonFlat": 16,
+        "source": 0.4026169,
+        "before": 0.8828275,
+        "after": 0.8886514,
+        "delta": 0.443267,
+        "undershoot10pp": 0,
+        "overshoot10pp": 15,
+        "closer": 7,
+        "farther": 9,
+        "missing": {
+          "2": 1,
+          "8": 4,
+          "16": 9,
+          "32": 2
+        },
+        "excess": {
+          "2": 15,
+          "32": 1
+        }
+      }
+    },
+    "F07": {
+      "n": 5,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 5,
+        "nonFlat": 5,
+        "source": 0.2368784,
+        "before": 0.1876314,
+        "after": 0.1180105,
+        "delta": -0.1204305,
+        "undershoot10pp": 3,
+        "overshoot10pp": 1,
+        "closer": 4,
+        "farther": 1,
+        "missing": {
+          "2": 2,
+          "8": 1,
+          "32": 1,
+          "128": 1
+        },
+        "excess": {
+          "2": 1,
+          "8": 1,
+          "64": 2,
+          "128": 1
+        }
+      },
+      "normal": {
+        "n": 5,
+        "nonFlat": 5,
+        "source": 0.4279189,
+        "before": 0.7213801,
+        "after": 0.7109362,
+        "delta": 0.2830173,
+        "undershoot10pp": 0,
+        "overshoot10pp": 5,
+        "closer": 3,
+        "farther": 2,
+        "missing": {
+          "8": 1,
+          "16": 4
+        },
+        "excess": {
+          "2": 5
+        }
+      }
+    },
+    "F08": {
+      "n": 2,
+      "fineLumaByNormal": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.3217721,
+        "before": 0.1447277,
+        "after": 0.128548,
+        "delta": -0.3775794,
+        "undershoot10pp": 2,
+        "overshoot10pp": 0,
+        "closer": 2,
+        "farther": 0,
+        "missing": {
+          "2": 2
+        },
+        "excess": {
+          "16": 2
+        }
+      },
+      "normal": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.4721019,
+        "before": 0.6305138,
+        "after": 0.810383,
+        "delta": 0.04674049,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 1,
+        "missing": {
+          "4": 1,
+          "16": 1
+        },
+        "excess": {
+          "2": 2
+        }
+      }
+    },
+    "F09": {
+      "n": 10,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          7
+        ],
+        [
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 10,
+        "nonFlat": 10,
+        "source": 0.2204833,
+        "before": 0.0337178,
+        "after": 0.05225431,
+        "delta": -0.2562842,
+        "undershoot10pp": 7,
+        "overshoot10pp": 0,
+        "closer": 9,
+        "farther": 1,
+        "missing": {
+          "2": 3,
+          "4": 3,
+          "8": 2,
+          "64": 1,
+          "128": 1
+        },
+        "excess": {
+          "32": 3,
+          "64": 7
+        }
+      },
+      "normal": {
+        "n": 10,
+        "nonFlat": 10,
+        "source": 0.3698338,
+        "before": 0.8360393,
+        "after": 0.756264,
+        "delta": 0.3922631,
+        "undershoot10pp": 0,
+        "overshoot10pp": 10,
+        "closer": 9,
+        "farther": 1,
+        "missing": {
+          "8": 2,
+          "16": 6,
+          "32": 2
+        },
+        "excess": {
+          "2": 10
+        }
+      }
+    },
+    "F10": {
+      "n": 1,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.2423394,
+        "before": 0.6644503,
+        "after": 0.6149113,
+        "delta": 0.3725719,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 0,
+        "missing": {
+          "32": 1
+        },
+        "excess": {
+          "2": 1
+        }
+      },
+      "normal": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.5865246,
+        "before": 0.7208494,
+        "after": 0.7262314,
+        "delta": 0.1397068,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 0,
+        "farther": 1,
+        "missing": {
+          "32": 1
+        },
+        "excess": {
+          "2": 1
+        }
+      }
+    },
+    "F11": {
+      "n": 52,
+      "fineLumaByNormal": [
+        [
+          0,
+          10,
+          35
+        ],
+        [
+          0,
+          0,
+          7
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 52,
+        "nonFlat": 52,
+        "source": 0.4149436,
+        "before": 0.05566097,
+        "after": 0.06924195,
+        "delta": -0.3549168,
+        "undershoot10pp": 45,
+        "overshoot10pp": 0,
+        "closer": 41,
+        "farther": 11,
+        "missing": {
+          "2": 39,
+          "4": 4,
+          "8": 4,
+          "32": 1,
+          "64": 1,
+          "128": 3
+        },
+        "excess": {
+          "8": 2,
+          "16": 8,
+          "32": 8,
+          "64": 24,
+          "128": 10
+        }
+      },
+      "normal": {
+        "n": 52,
+        "nonFlat": 52,
+        "source": 0.5621975,
+        "before": 0.8254978,
+        "after": 0.8247991,
+        "delta": 0.2372199,
+        "undershoot10pp": 0,
+        "overshoot10pp": 42,
+        "closer": 34,
+        "farther": 18,
+        "missing": {
+          "2": 4,
+          "4": 4,
+          "8": 9,
+          "16": 12,
+          "32": 9,
+          "64": 6,
+          "128": 8
+        },
+        "excess": {
+          "2": 46,
+          "4": 3,
+          "8": 2,
+          "16": 1
+        }
+      }
+    },
+    "F12": {
+      "n": 51,
+      "fineLumaByNormal": [
+        [
+          0,
+          14,
+          32
+        ],
+        [
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          2
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 51,
+        "nonFlat": 51,
+        "source": 0.4155758,
+        "before": 0.04732547,
+        "after": 0.05512519,
+        "delta": -0.3389611,
+        "undershoot10pp": 46,
+        "overshoot10pp": 2,
+        "closer": 37,
+        "farther": 14,
+        "missing": {
+          "2": 38,
+          "4": 6,
+          "8": 1,
+          "16": 1,
+          "32": 2,
+          "128": 3
+        },
+        "excess": {
+          "2": 3,
+          "8": 2,
+          "32": 13,
+          "64": 23,
+          "128": 10
+        }
+      },
+      "normal": {
+        "n": 51,
+        "nonFlat": 51,
+        "source": 0.5649223,
+        "before": 0.8329397,
+        "after": 0.7877144,
+        "delta": 0.2124066,
+        "undershoot10pp": 0,
+        "overshoot10pp": 37,
+        "closer": 41,
+        "farther": 10,
+        "missing": {
+          "4": 7,
+          "8": 4,
+          "16": 17,
+          "32": 11,
+          "64": 9,
+          "128": 3
+        },
+        "excess": {
+          "2": 44,
+          "4": 4,
+          "8": 2,
+          "16": 1
+        }
+      }
+    },
+    "F13": {
+      "n": 10,
+      "fineLumaByNormal": [
+        [
+          2,
+          8,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 10,
+        "nonFlat": 10,
+        "source": 0.5851478,
+        "before": 0.2673287,
+        "after": 0.1794441,
+        "delta": -0.403649,
+        "undershoot10pp": 10,
+        "overshoot10pp": 0,
+        "closer": 3,
+        "farther": 7,
+        "missing": {
+          "2": 10
+        },
+        "excess": {
+          "16": 5,
+          "32": 4,
+          "128": 1
+        }
+      },
+      "normal": {
+        "n": 10,
+        "nonFlat": 10,
+        "source": 0.7115225,
+        "before": 0.6623449,
+        "after": 0.6817236,
+        "delta": -0.01756381,
+        "undershoot10pp": 2,
+        "overshoot10pp": 0,
+        "closer": 8,
+        "farther": 2,
+        "missing": {
+          "2": 8,
+          "4": 1,
+          "128": 1
+        },
+        "excess": {
+          "2": 1,
+          "4": 4,
+          "8": 4,
+          "16": 1
+        }
+      }
+    },
+    "F14": {
+      "n": 4,
+      "fineLumaByNormal": [
+        [
+          1,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 4,
+        "nonFlat": 4,
+        "source": 0.6135007,
+        "before": 0.4389378,
+        "after": 0.3967606,
+        "delta": -0.2438471,
+        "undershoot10pp": 4,
+        "overshoot10pp": 0,
+        "closer": 1,
+        "farther": 3,
+        "missing": {
+          "2": 1,
+          "4": 3
+        },
+        "excess": {
+          "32": 1,
+          "64": 3
+        }
+      },
+      "normal": {
+        "n": 4,
+        "nonFlat": 4,
+        "source": 0.7868601,
+        "before": 0.7961165,
+        "after": 0.7725686,
+        "delta": -0.04634779,
+        "undershoot10pp": 1,
+        "overshoot10pp": 0,
+        "closer": 1,
+        "farther": 3,
+        "missing": {
+          "2": 3,
+          "32": 1
+        },
+        "excess": {
+          "4": 2,
+          "8": 2
+        }
+      }
+    },
+    "F15": {
+      "n": 21,
+      "fineLumaByNormal": [
+        [
+          16,
+          2,
+          2
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 21,
+        "nonFlat": 21,
+        "source": 0.6253445,
+        "before": 0.1966984,
+        "after": 0.2214214,
+        "delta": -0.3768166,
+        "undershoot10pp": 20,
+        "overshoot10pp": 0,
+        "closer": 16,
+        "farther": 5,
+        "missing": {
+          "2": 20,
+          "128": 1
+        },
+        "excess": {
+          "16": 19,
+          "32": 2
+        }
+      },
+      "normal": {
+        "n": 21,
+        "nonFlat": 21,
+        "source": 0.7964085,
+        "before": 0.5157496,
+        "after": 0.6047822,
+        "delta": -0.2015787,
+        "undershoot10pp": 16,
+        "overshoot10pp": 3,
+        "closer": 17,
+        "farther": 4,
+        "missing": {
+          "2": 18,
+          "16": 1,
+          "32": 2
+        },
+        "excess": {
+          "2": 2,
+          "4": 2,
+          "8": 16,
+          "32": 1
+        }
+      }
+    },
+    "F16": {
+      "n": 18,
+      "fineLumaByNormal": [
+        [
+          15,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 18,
+        "nonFlat": 18,
+        "source": 0.6515265,
+        "before": 0.02523069,
+        "after": 0.03549531,
+        "delta": -0.6126322,
+        "undershoot10pp": 18,
+        "overshoot10pp": 0,
+        "closer": 17,
+        "farther": 1,
+        "missing": {
+          "2": 18
+        },
+        "excess": {
+          "32": 8,
+          "64": 4,
+          "128": 6
+        }
+      },
+      "normal": {
+        "n": 18,
+        "nonFlat": 18,
+        "source": 0.7276658,
+        "before": 0.324722,
+        "after": 0.4578695,
+        "delta": -0.254475,
+        "undershoot10pp": 15,
+        "overshoot10pp": 0,
+        "closer": 15,
+        "farther": 3,
+        "missing": {
+          "2": 18
+        },
+        "excess": {
+          "4": 1,
+          "8": 16,
+          "16": 1
+        }
+      }
+    },
+    "F17": {
+      "n": 19,
+      "fineLumaByNormal": [
+        [
+          9,
+          6,
+          4
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 19,
+        "nonFlat": 19,
+        "source": 0.4875506,
+        "before": 0.04600739,
+        "after": 0.05475115,
+        "delta": -0.3994869,
+        "undershoot10pp": 19,
+        "overshoot10pp": 0,
+        "closer": 18,
+        "farther": 1,
+        "missing": {
+          "2": 12,
+          "4": 5,
+          "8": 2
+        },
+        "excess": {
+          "16": 2,
+          "32": 4,
+          "64": 8,
+          "128": 5
+        }
+      },
+      "normal": {
+        "n": 19,
+        "nonFlat": 19,
+        "source": 0.6111657,
+        "before": 0.3136305,
+        "after": 0.4800747,
+        "delta": -0.0873657,
+        "undershoot10pp": 9,
+        "overshoot10pp": 4,
+        "closer": 16,
+        "farther": 3,
+        "missing": {
+          "2": 15,
+          "32": 2,
+          "128": 2
+        },
+        "excess": {
+          "2": 4,
+          "8": 11,
+          "16": 4
+        }
+      }
+    },
+    "F18": {
+      "n": 16,
+      "fineLumaByNormal": [
+        [
+          6,
+          3,
+          5
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 16,
+        "nonFlat": 16,
+        "source": 0.5975795,
+        "before": 0.05105793,
+        "after": 0.1018136,
+        "delta": -0.3404452,
+        "undershoot10pp": 14,
+        "overshoot10pp": 1,
+        "closer": 14,
+        "farther": 2,
+        "missing": {
+          "2": 13,
+          "4": 1,
+          "16": 2
+        },
+        "excess": {
+          "2": 1,
+          "8": 3,
+          "16": 2,
+          "32": 7,
+          "64": 1,
+          "128": 2
+        }
+      },
+      "normal": {
+        "n": 16,
+        "nonFlat": 16,
+        "source": 0.5756415,
+        "before": 0.6739756,
+        "after": 0.5053628,
+        "delta": -0.04210652,
+        "undershoot10pp": 6,
+        "overshoot10pp": 7,
+        "closer": 8,
+        "farther": 8,
+        "missing": {
+          "2": 9,
+          "8": 1,
+          "16": 1,
+          "32": 4,
+          "128": 1
+        },
+        "excess": {
+          "2": 6,
+          "4": 1,
+          "8": 5,
+          "16": 4
+        }
+      }
+    },
+    "F19": {
+      "n": 4,
+      "fineLumaByNormal": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 4,
+        "nonFlat": 4,
+        "source": 0.2874356,
+        "before": 0.103301,
+        "after": 0.09944734,
+        "delta": -0.107592,
+        "undershoot10pp": 2,
+        "overshoot10pp": 1,
+        "closer": 2,
+        "farther": 2,
+        "missing": {
+          "4": 1,
+          "64": 1,
+          "128": 2
+        },
+        "excess": {
+          "8": 2,
+          "32": 1,
+          "64": 1
+        }
+      },
+      "normal": {
+        "n": 4,
+        "nonFlat": 4,
+        "source": 0.6017322,
+        "before": 0.6792608,
+        "after": 0.7049543,
+        "delta": 0.0187131,
+        "undershoot10pp": 1,
+        "overshoot10pp": 2,
+        "closer": 2,
+        "farther": 2,
+        "missing": {
+          "2": 1,
+          "16": 1,
+          "64": 1,
+          "128": 1
+        },
+        "excess": {
+          "2": 2,
+          "4": 1,
+          "8": 1
+        }
+      }
+    },
+    "F20": {
+      "n": 16,
+      "fineLumaByNormal": [
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          3
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 16,
+        "nonFlat": 16,
+        "source": 0.4168882,
+        "before": 0.2396276,
+        "after": 0.1970872,
+        "delta": -0.3152971,
+        "undershoot10pp": 11,
+        "overshoot10pp": 3,
+        "closer": 7,
+        "farther": 9,
+        "missing": {
+          "2": 11,
+          "4": 1,
+          "64": 2,
+          "128": 2
+        },
+        "excess": {
+          "2": 2,
+          "4": 1,
+          "8": 1,
+          "16": 5,
+          "32": 3,
+          "64": 4
+        }
+      },
+      "normal": {
+        "n": 16,
+        "nonFlat": 16,
+        "source": 0.5777526,
+        "before": 0.7009872,
+        "after": 0.5915599,
+        "delta": 0.01378593,
+        "undershoot10pp": 6,
+        "overshoot10pp": 6,
+        "closer": 7,
+        "farther": 9,
+        "missing": {
+          "2": 9,
+          "16": 2,
+          "32": 2,
+          "64": 3
+        },
+        "excess": {
+          "2": 5,
+          "4": 3,
+          "8": 8
+        }
+      }
+    },
+    "F21": {
+      "n": 6,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          6
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 6,
+        "nonFlat": 6,
+        "source": 0.2793078,
+        "before": 0.1038918,
+        "after": 0.1044351,
+        "delta": -0.2545883,
+        "undershoot10pp": 6,
+        "overshoot10pp": 0,
+        "closer": 4,
+        "farther": 2,
+        "missing": {
+          "2": 2,
+          "4": 2,
+          "8": 2
+        },
+        "excess": {
+          "32": 2,
+          "64": 3,
+          "128": 1
+        }
+      },
+      "normal": {
+        "n": 6,
+        "nonFlat": 6,
+        "source": 0.3295989,
+        "before": 0.850958,
+        "after": 0.8272298,
+        "delta": 0.4434958,
+        "undershoot10pp": 0,
+        "overshoot10pp": 6,
+        "closer": 5,
+        "farther": 1,
+        "missing": {
+          "8": 1,
+          "16": 1,
+          "32": 2,
+          "64": 2
+        },
+        "excess": {
+          "2": 6
+        }
+      }
+    },
+    "F22": {
+      "n": 1,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.1818983,
+        "before": 0.0560099,
+        "after": 0.03326125,
+        "delta": -0.1486371,
+        "undershoot10pp": 1,
+        "overshoot10pp": 0,
+        "closer": 0,
+        "farther": 1,
+        "missing": {
+          "8": 1
+        },
+        "excess": {
+          "64": 1
+        }
+      },
+      "normal": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.2591079,
+        "before": 0.6999645,
+        "after": 0.6790471,
+        "delta": 0.4199393,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 0,
+        "missing": {
+          "16": 1
+        },
+        "excess": {
+          "2": 1
+        }
+      }
+    },
+    "F23": {
+      "n": 14,
+      "fineLumaByNormal": [
+        [
+          2,
+          4,
+          5
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 14,
+        "nonFlat": 14,
+        "source": 0.3054224,
+        "before": 0.05242791,
+        "after": 0.04594635,
+        "delta": -0.2436798,
+        "undershoot10pp": 11,
+        "overshoot10pp": 0,
+        "closer": 8,
+        "farther": 6,
+        "missing": {
+          "2": 8,
+          "4": 2,
+          "8": 2,
+          "64": 1,
+          "128": 1
+        },
+        "excess": {
+          "16": 4,
+          "32": 3,
+          "64": 5,
+          "128": 2
+        }
+      },
+      "normal": {
+        "n": 14,
+        "nonFlat": 14,
+        "source": 0.2894247,
+        "before": 0.5270753,
+        "after": 0.5001129,
+        "delta": 0.08664842,
+        "undershoot10pp": 3,
+        "overshoot10pp": 7,
+        "closer": 9,
+        "farther": 5,
+        "missing": {
+          "2": 3,
+          "8": 3,
+          "16": 1,
+          "32": 3,
+          "64": 3,
+          "128": 1
+        },
+        "excess": {
+          "2": 6,
+          "4": 3,
+          "8": 1,
+          "16": 3,
+          "32": 1
+        }
+      }
+    },
+    "F24": {
+      "n": 1,
+      "fineLumaByNormal": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.6743733,
+        "before": 0.5144132,
+        "after": 0.294115,
+        "delta": -0.3802583,
+        "undershoot10pp": 1,
+        "overshoot10pp": 0,
+        "closer": 0,
+        "farther": 1,
+        "missing": {
+          "2": 1
+        },
+        "excess": {
+          "16": 1
+        }
+      },
+      "normal": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.779454,
+        "before": 0.7442173,
+        "after": 0.7099099,
+        "delta": -0.06954406,
+        "undershoot10pp": 0,
+        "overshoot10pp": 0,
+        "closer": 0,
+        "farther": 1,
+        "missing": {
+          "2": 1
+        },
+        "excess": {
+          "4": 1
+        }
+      }
+    },
+    "F25": {
+      "n": 3,
+      "fineLumaByNormal": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 3,
+        "nonFlat": 3,
+        "source": 0.4741351,
+        "before": 0.2629982,
+        "after": 0.3995531,
+        "delta": -0.1263564,
+        "undershoot10pp": 2,
+        "overshoot10pp": 0,
+        "closer": 2,
+        "farther": 1,
+        "missing": {
+          "4": 1,
+          "8": 2
+        },
+        "excess": {
+          "32": 1,
+          "64": 1,
+          "128": 1
+        }
+      },
+      "normal": {
+        "n": 3,
+        "nonFlat": 3,
+        "source": 0.7211126,
+        "before": 0.764331,
+        "after": 0.8301111,
+        "delta": 0.1347879,
+        "undershoot10pp": 1,
+        "overshoot10pp": 2,
+        "closer": 1,
+        "farther": 2,
+        "missing": {
+          "4": 2,
+          "16": 1
+        },
+        "excess": {
+          "2": 2,
+          "16": 1
+        }
+      }
+    },
+    "F26": {
+      "n": 1,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.5613952,
+        "before": 0.08535428,
+        "after": 0.08746146,
+        "delta": -0.4739337,
+        "undershoot10pp": 1,
+        "overshoot10pp": 0,
+        "closer": 1,
+        "farther": 0,
+        "missing": {
+          "2": 1
+        },
+        "excess": {
+          "32": 1
+        }
+      },
+      "normal": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.5457518,
+        "before": 0.7310818,
+        "after": 0.6495243,
+        "delta": 0.1037725,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 0,
+        "missing": {
+          "128": 1
+        },
+        "excess": {
+          "4": 1
+        }
+      }
+    },
+    "F28": {
+      "n": 1,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.2911781,
+        "before": 0.467105,
+        "after": 0.5067389,
+        "delta": 0.2155607,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 0,
+        "farther": 1,
+        "missing": {
+          "16": 1
+        },
+        "excess": {
+          "2": 1
+        }
+      },
+      "normal": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.1487096,
+        "before": 0.8867704,
+        "after": 0.829846,
+        "delta": 0.6811364,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 0,
+        "missing": {
+          "16": 1
+        },
+        "excess": {
+          "2": 1
+        }
+      }
+    },
+    "F29": {
+      "n": 4,
+      "fineLumaByNormal": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 4,
+        "nonFlat": 4,
+        "source": 0.585082,
+        "before": 0.0786088,
+        "after": 0.1749102,
+        "delta": -0.4101718,
+        "undershoot10pp": 3,
+        "overshoot10pp": 1,
+        "closer": 3,
+        "farther": 1,
+        "missing": {
+          "2": 1,
+          "4": 2,
+          "32": 1
+        },
+        "excess": {
+          "4": 1,
+          "8": 1,
+          "32": 1,
+          "128": 1
+        }
+      },
+      "normal": {
+        "n": 4,
+        "nonFlat": 4,
+        "source": 0.7590552,
+        "before": 0.5301638,
+        "after": 0.6746137,
+        "delta": -0.08444152,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 3,
+        "missing": {
+          "2": 2,
+          "4": 1,
+          "16": 1
+        },
+        "excess": {
+          "2": 2,
+          "8": 2
+        }
+      }
+    },
+    "F30": {
+      "n": 1,
+      "fineLumaByNormal": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.6863644,
+        "before": 0.07602783,
+        "after": 0.07765303,
+        "delta": -0.6087114,
+        "undershoot10pp": 1,
+        "overshoot10pp": 0,
+        "closer": 1,
+        "farther": 0,
+        "missing": {
+          "2": 1
+        },
+        "excess": {
+          "32": 1
+        }
+      },
+      "normal": {
+        "n": 1,
+        "nonFlat": 1,
+        "source": 0.7331187,
+        "before": 0.6636022,
+        "after": 0.4941179,
+        "delta": -0.2390009,
+        "undershoot10pp": 1,
+        "overshoot10pp": 0,
+        "closer": 0,
+        "farther": 1,
+        "missing": {
+          "2": 1
+        },
+        "excess": {
+          "8": 1
+        }
+      }
+    },
+    "F31": {
+      "n": 27,
+      "fineLumaByNormal": [
+        [
+          0,
+          5,
+          16
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 27,
+        "nonFlat": 27,
+        "source": 0.3071482,
+        "before": 0.2703046,
+        "after": 0.1314711,
+        "delta": -0.1640153,
+        "undershoot10pp": 21,
+        "overshoot10pp": 1,
+        "closer": 13,
+        "farther": 14,
+        "missing": {
+          "2": 20,
+          "4": 3,
+          "16": 3,
+          "64": 1
+        },
+        "excess": {
+          "4": 1,
+          "8": 2,
+          "16": 7,
+          "32": 3,
+          "64": 7,
+          "128": 7
+        }
+      },
+      "normal": {
+        "n": 27,
+        "nonFlat": 27,
+        "source": 0.3855293,
+        "before": 0.6941683,
+        "after": 0.6574479,
+        "delta": 0.2687873,
+        "undershoot10pp": 0,
+        "overshoot10pp": 20,
+        "closer": 16,
+        "farther": 11,
+        "missing": {
+          "2": 2,
+          "8": 4,
+          "16": 4,
+          "32": 6,
+          "64": 11
+        },
+        "excess": {
+          "2": 17,
+          "4": 5,
+          "8": 2,
+          "16": 2,
+          "32": 1
+        }
+      }
+    },
+    "F32": {
+      "n": 32,
+      "fineLumaByNormal": [
+        [
+          13,
+          13,
+          4
+        ],
+        [
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 32,
+        "nonFlat": 32,
+        "source": 0.3968885,
+        "before": 0.02553541,
+        "after": 0.02394949,
+        "delta": -0.3415184,
+        "undershoot10pp": 30,
+        "overshoot10pp": 0,
+        "closer": 23,
+        "farther": 9,
+        "missing": {
+          "2": 22,
+          "4": 4,
+          "8": 2,
+          "16": 1,
+          "64": 1,
+          "128": 2
+        },
+        "excess": {
+          "16": 2,
+          "32": 9,
+          "64": 3,
+          "128": 18
+        }
+      },
+      "normal": {
+        "n": 32,
+        "nonFlat": 32,
+        "source": 0.4417334,
+        "before": 0.3284901,
+        "after": 0.3914675,
+        "delta": -0.08687369,
+        "undershoot10pp": 13,
+        "overshoot10pp": 6,
+        "closer": 23,
+        "farther": 9,
+        "missing": {
+          "2": 18,
+          "4": 3,
+          "64": 3,
+          "128": 8
+        },
+        "excess": {
+          "2": 7,
+          "8": 10,
+          "16": 6,
+          "32": 6,
+          "64": 3
+        }
+      }
+    },
+    "F33": {
+      "n": 38,
+      "fineLumaByNormal": [
+        [
+          15,
+          6,
+          9
+        ],
+        [
+          1,
+          1,
+          6
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 38,
+        "nonFlat": 38,
+        "source": 0.332795,
+        "before": 0.09971679,
+        "after": 0.1119421,
+        "delta": -0.2155117,
+        "undershoot10pp": 30,
+        "overshoot10pp": 0,
+        "closer": 22,
+        "farther": 16,
+        "missing": {
+          "2": 21,
+          "4": 7,
+          "8": 2,
+          "16": 2,
+          "32": 2,
+          "128": 4
+        },
+        "excess": {
+          "8": 1,
+          "16": 2,
+          "32": 13,
+          "64": 8,
+          "128": 14
+        }
+      },
+      "normal": {
+        "n": 38,
+        "nonFlat": 38,
+        "source": 0.5110197,
+        "before": 0.445283,
+        "after": 0.4903185,
+        "delta": -0.04451079,
+        "undershoot10pp": 16,
+        "overshoot10pp": 15,
+        "closer": 26,
+        "farther": 12,
+        "missing": {
+          "2": 20,
+          "4": 1,
+          "8": 3,
+          "16": 8,
+          "32": 3,
+          "64": 3
+        },
+        "excess": {
+          "2": 13,
+          "4": 6,
+          "8": 11,
+          "16": 5,
+          "32": 2,
+          "64": 1
+        }
+      }
+    },
+    "F34": {
+      "n": 25,
+      "fineLumaByNormal": [
+        [
+          6,
+          10,
+          8
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 25,
+        "nonFlat": 25,
+        "source": 0.3082739,
+        "before": 0.009812906,
+        "after": 0.01574999,
+        "delta": -0.2520182,
+        "undershoot10pp": 24,
+        "overshoot10pp": 0,
+        "closer": 19,
+        "farther": 6,
+        "missing": {
+          "2": 16,
+          "4": 2,
+          "8": 4,
+          "16": 2,
+          "32": 1
+        },
+        "excess": {
+          "16": 2,
+          "32": 1,
+          "64": 2,
+          "128": 20
+        }
+      },
+      "normal": {
+        "n": 25,
+        "nonFlat": 25,
+        "source": 0.460139,
+        "before": 0.3311754,
+        "after": 0.4748483,
+        "delta": 0.01649274,
+        "undershoot10pp": 6,
+        "overshoot10pp": 8,
+        "closer": 18,
+        "farther": 7,
+        "missing": {
+          "2": 13,
+          "4": 1,
+          "32": 5,
+          "64": 3,
+          "128": 3
+        },
+        "excess": {
+          "2": 3,
+          "4": 5,
+          "8": 15,
+          "16": 2
+        }
+      }
+    },
+    "F35": {
+      "n": 3,
+      "fineLumaByNormal": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 3,
+        "nonFlat": 3,
+        "source": 0.5865301,
+        "before": 0.734381,
+        "after": 0.7501597,
+        "delta": 0.1740604,
+        "undershoot10pp": 1,
+        "overshoot10pp": 2,
+        "closer": 0,
+        "farther": 3,
+        "missing": {
+          "2": 1,
+          "16": 1,
+          "32": 1
+        },
+        "excess": {
+          "2": 1,
+          "4": 1,
+          "8": 1
+        }
+      },
+      "normal": {
+        "n": 3,
+        "nonFlat": 3,
+        "source": 0.6793405,
+        "before": 0.9012678,
+        "after": 0.8844948,
+        "delta": 0.212443,
+        "undershoot10pp": 0,
+        "overshoot10pp": 2,
+        "closer": 1,
+        "farther": 2,
+        "missing": {
+          "4": 1,
+          "8": 1,
+          "128": 1
+        },
+        "excess": {
+          "2": 3
+        }
+      }
+    },
+    "F36": {
+      "n": 5,
+      "fineLumaByNormal": [
+        [
+          0,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 5,
+        "nonFlat": 5,
+        "source": 0.8915135,
+        "before": 0.6323491,
+        "after": 0.642065,
+        "delta": -0.2750944,
+        "undershoot10pp": 5,
+        "overshoot10pp": 0,
+        "closer": 5,
+        "farther": 0,
+        "missing": {
+          "2": 5
+        },
+        "excess": {
+          "4": 1,
+          "8": 3,
+          "16": 1
+        }
+      },
+      "normal": {
+        "n": 5,
+        "nonFlat": 5,
+        "source": 0.9270427,
+        "before": 0.9121808,
+        "after": 0.8786026,
+        "delta": -0.06578313,
+        "undershoot10pp": 0,
+        "overshoot10pp": 0,
+        "closer": 1,
+        "farther": 4,
+        "missing": {
+          "2": 4,
+          "128": 1
+        },
+        "excess": {
+          "4": 4,
+          "8": 1
+        }
+      }
+    },
+    "F37": {
+      "n": 4,
+      "fineLumaByNormal": [
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 4,
+        "nonFlat": 4,
+        "source": 0.6097,
+        "before": 0.3328868,
+        "after": 0.3439301,
+        "delta": -0.2793201,
+        "undershoot10pp": 2,
+        "overshoot10pp": 1,
+        "closer": 2,
+        "farther": 2,
+        "missing": {
+          "2": 3,
+          "16": 1
+        },
+        "excess": {
+          "2": 1,
+          "4": 1,
+          "8": 2
+        }
+      },
+      "normal": {
+        "n": 4,
+        "nonFlat": 4,
+        "source": 0.8573985,
+        "before": 0.8302224,
+        "after": 0.8495005,
+        "delta": -0.007897938,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 3,
+        "farther": 1,
+        "missing": {
+          "2": 1,
+          "4": 2,
+          "8": 1
+        },
+        "excess": {
+          "2": 3,
+          "4": 1
+        }
+      }
+    },
+    "F38": {
+      "n": 2,
+      "fineLumaByNormal": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.6915025,
+        "before": 0.3540795,
+        "after": 0.3718531,
+        "delta": -0.3469448,
+        "undershoot10pp": 2,
+        "overshoot10pp": 0,
+        "closer": 1,
+        "farther": 1,
+        "missing": {
+          "2": 2
+        },
+        "excess": {
+          "16": 2
+        }
+      },
+      "normal": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.4822645,
+        "before": 0.7825771,
+        "after": 0.7219539,
+        "delta": -0.07650862,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 1,
+        "missing": {
+          "2": 1,
+          "16": 1
+        },
+        "excess": {
+          "2": 1,
+          "8": 1
+        }
+      }
+    },
+    "F39": {
+      "n": 2,
+      "fineLumaByNormal": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.6951905,
+        "before": 0.4492365,
+        "after": 0.510114,
+        "delta": -0.2773387,
+        "undershoot10pp": 2,
+        "overshoot10pp": 0,
+        "closer": 2,
+        "farther": 0,
+        "missing": {
+          "2": 2
+        },
+        "excess": {
+          "8": 2
+        }
+      },
+      "normal": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.664536,
+        "before": 0.8496163,
+        "after": 0.8188712,
+        "delta": -0.00433045,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 1,
+        "farther": 1,
+        "missing": {
+          "2": 1,
+          "16": 1
+        },
+        "excess": {
+          "4": 2
+        }
+      }
+    },
+    "F40": {
+      "n": 6,
+      "fineLumaByNormal": [
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 6,
+        "nonFlat": 6,
+        "source": 0.2685271,
+        "before": 0.4546789,
+        "after": 0.4359533,
+        "delta": -0.4246035,
+        "undershoot10pp": 3,
+        "overshoot10pp": 3,
+        "closer": 3,
+        "farther": 3,
+        "missing": {
+          "2": 3,
+          "16": 1,
+          "64": 1,
+          "128": 1
+        },
+        "excess": {
+          "2": 3,
+          "8": 1,
+          "16": 1,
+          "32": 1
+        }
+      },
+      "normal": {
+        "n": 6,
+        "nonFlat": 6,
+        "source": 0.5795235,
+        "before": 0.7827254,
+        "after": 0.7723695,
+        "delta": 0.006182948,
+        "undershoot10pp": 1,
+        "overshoot10pp": 3,
+        "closer": 3,
+        "farther": 3,
+        "missing": {
+          "2": 1,
+          "4": 2,
+          "8": 1,
+          "16": 1,
+          "32": 1
+        },
+        "excess": {
+          "2": 5,
+          "8": 1
+        }
+      }
+    },
+    "F41": {
+      "n": 2,
+      "fineLumaByNormal": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.4866142,
+        "before": 0.5382755,
+        "after": 0.2687636,
+        "delta": -0.4888651,
+        "undershoot10pp": 2,
+        "overshoot10pp": 0,
+        "closer": 0,
+        "farther": 2,
+        "missing": {
+          "4": 2
+        },
+        "excess": {
+          "16": 2
+        }
+      },
+      "normal": {
+        "n": 2,
+        "nonFlat": 2,
+        "source": 0.7224207,
+        "before": 0.531332,
+        "after": 0.5333915,
+        "delta": -0.3307277,
+        "undershoot10pp": 2,
+        "overshoot10pp": 0,
+        "closer": 2,
+        "farther": 0,
+        "missing": {
+          "2": 2
+        },
+        "excess": {
+          "8": 2
+        }
+      }
+    },
+    "F43": {
+      "n": 7,
+      "fineLumaByNormal": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 7,
+        "nonFlat": 7,
+        "source": 0.9608144,
+        "before": 0.7909147,
+        "after": 0.8339606,
+        "delta": -0.08769743,
+        "undershoot10pp": 3,
+        "overshoot10pp": 1,
+        "closer": 7,
+        "farther": 0,
+        "missing": {
+          "2": 6,
+          "64": 1
+        },
+        "excess": {
+          "4": 6,
+          "8": 1
+        }
+      },
+      "normal": {
+        "n": 7,
+        "nonFlat": 7,
+        "source": 0.9123468,
+        "before": 0.90457,
+        "after": 0.9052262,
+        "delta": 0.01823119,
+        "undershoot10pp": 0,
+        "overshoot10pp": 3,
+        "closer": 7,
+        "farther": 0,
+        "missing": {
+          "2": 3,
+          "4": 1,
+          "8": 1,
+          "32": 1,
+          "64": 1
+        },
+        "excess": {
+          "2": 3,
+          "4": 3,
+          "8": 1
+        }
+      }
+    },
+    "F44": {
+      "n": 20,
+      "fineLumaByNormal": [
+        [
+          4,
+          12,
+          4
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 20,
+        "nonFlat": 20,
+        "source": 0.4298428,
+        "before": 0.0648444,
+        "after": 0.06334493,
+        "delta": -0.3162796,
+        "undershoot10pp": 20,
+        "overshoot10pp": 0,
+        "closer": 11,
+        "farther": 9,
+        "missing": {
+          "2": 17,
+          "4": 3
+        },
+        "excess": {
+          "16": 1,
+          "32": 9,
+          "64": 8,
+          "128": 2
+        }
+      },
+      "normal": {
+        "n": 20,
+        "nonFlat": 20,
+        "source": 0.6036005,
+        "before": 0.624339,
+        "after": 0.5727174,
+        "delta": -0.01156694,
+        "undershoot10pp": 4,
+        "overshoot10pp": 4,
+        "closer": 6,
+        "farther": 14,
+        "missing": {
+          "2": 10,
+          "8": 1,
+          "16": 1,
+          "32": 1,
+          "64": 5,
+          "128": 2
+        },
+        "excess": {
+          "2": 6,
+          "4": 4,
+          "8": 4,
+          "16": 2,
+          "32": 4
+        }
+      }
+    },
+    "F45": {
+      "n": 54,
+      "fineLumaByNormal": [
+        [
+          0,
+          0,
+          17
+        ],
+        [
+          0,
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          32
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 54,
+        "nonFlat": 54,
+        "source": 0.2744847,
+        "before": 0.4751964,
+        "after": 0.4689397,
+        "delta": 0.1640252,
+        "undershoot10pp": 17,
+        "overshoot10pp": 33,
+        "closer": 16,
+        "farther": 38,
+        "missing": {
+          "2": 13,
+          "4": 3,
+          "8": 2,
+          "16": 8,
+          "32": 12,
+          "64": 10,
+          "128": 6
+        },
+        "excess": {
+          "2": 12,
+          "4": 20,
+          "8": 4,
+          "16": 3,
+          "32": 2,
+          "64": 6,
+          "128": 7
+        }
+      },
+      "normal": {
+        "n": 54,
+        "nonFlat": 54,
+        "source": 0.4458833,
+        "before": 0.7644694,
+        "after": 0.7693027,
+        "delta": 0.3206829,
+        "undershoot10pp": 0,
+        "overshoot10pp": 53,
+        "closer": 16,
+        "farther": 38,
+        "missing": {
+          "8": 11,
+          "16": 27,
+          "32": 11,
+          "64": 3,
+          "128": 2
+        },
+        "excess": {
+          "2": 52,
+          "4": 2
+        }
+      }
+    },
+    "F46": {
+      "n": 3,
+      "fineLumaByNormal": [
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 3,
+        "nonFlat": 3,
+        "source": 0.4292482,
+        "before": 0.2060341,
+        "after": 0.2103469,
+        "delta": -0.3511094,
+        "undershoot10pp": 2,
+        "overshoot10pp": 0,
+        "closer": 1,
+        "farther": 2,
+        "missing": {
+          "2": 2,
+          "16": 1
+        },
+        "excess": {
+          "16": 1,
+          "32": 1,
+          "64": 1
+        }
+      },
+      "normal": {
+        "n": 3,
+        "nonFlat": 3,
+        "source": 0.6217643,
+        "before": 0.6411136,
+        "after": 0.7326257,
+        "delta": 0.05330933,
+        "undershoot10pp": 0,
+        "overshoot10pp": 1,
+        "closer": 0,
+        "farther": 3,
+        "missing": {
+          "8": 1,
+          "16": 2
+        },
+        "excess": {
+          "2": 3
+        }
+      }
+    },
+    "F47": {
+      "n": 7,
+      "fineLumaByNormal": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          3
+        ]
+      ],
+      "unavailable": 0,
+      "luma": {
+        "n": 7,
+        "nonFlat": 7,
+        "source": 0.455337,
+        "before": 0.6245941,
+        "after": 0.6446011,
+        "delta": 0.2363549,
+        "undershoot10pp": 1,
+        "overshoot10pp": 4,
+        "closer": 3,
+        "farther": 4,
+        "missing": {
+          "2": 2,
+          "16": 1,
+          "64": 2,
+          "128": 2
+        },
+        "excess": {
+          "2": 3,
+          "4": 2,
+          "8": 1,
+          "16": 1
+        }
+      },
+      "normal": {
+        "n": 7,
+        "nonFlat": 7,
+        "source": 0.6364899,
+        "before": 0.7404679,
+        "after": 0.7507838,
+        "delta": 0.1629973,
+        "undershoot10pp": 0,
+        "overshoot10pp": 4,
+        "closer": 2,
+        "farther": 5,
+        "missing": {
+          "2": 1,
+          "4": 1,
+          "16": 5
+        },
+        "excess": {
+          "2": 4,
+          "4": 3
+        }
+      }
+    }
+  },
+  "observationHash": "903cffa03907f011d051bad7299004de4087e97c812bb11b688d0d47b59b187f"
+}

@@ -1,0 +1,68 @@
+{
+  "keys": 903,
+  "live": 972,
+  "profiles": 903,
+  "firstCloser": 874,
+  "otherCloser": 0,
+  "missing": 4,
+  "allPairs": 166,
+  "pairedBothCloser": 166,
+  "removedZero": 347,
+  "closerLook": {
+    "total": 347,
+    "regions": 344,
+    "coupon": 347,
+    "neither": []
+  },
+  "distances": [
+    {
+      "count": 877,
+      "median": 0.549437,
+      "max": 1.434352
+    },
+    {
+      "count": 877,
+      "median": 0.010177,
+      "max": 0.57831
+    },
+    {
+      "count": 878,
+      "median": 0,
+      "max": 0.091228
+    },
+    {
+      "count": 878,
+      "median": 0,
+      "max": 0.132021
+    }
+  ],
+  "deltaAngle90Deg": {
+    "count": 878,
+    "median": 0.0000029999999995311555,
+    "max": 0.6702629999999985
+  },
+  "stats": {
+    "webgpu": {
+      "pass": 903,
+      "failed": [],
+      "full": 285,
+      "max": [
+        0.000288167,
+        0.000573045,
+        0.000612511,
+        0.00000963984
+      ]
+    },
+    "webgl2": {
+      "pass": 903,
+      "failed": [],
+      "full": 285,
+      "max": [
+        0.000288167,
+        0.000573045,
+        0.000612511,
+        0.00000963984
+      ]
+    }
+  }
+}

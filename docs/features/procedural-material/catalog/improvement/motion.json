@@ -1,0 +1,355 @@
+{
+  "script": "5abf2512880827e1f4951523b722e8c99869d911c6d2daee080ff02ce5171589",
+  "scope": "Two coplanar panels. Central 480x270 crop. Matched exposed linear luminance before display mapping. P95 over adjacent visible pairs.",
+  "limit": 0.02,
+  "reports": [
+    {
+      "variant": "before",
+      "backend": "webgpu",
+      "work": "legacy",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0115289,
+        "reference": 0.0143917,
+        "excess": -0.0028628,
+        "absoluteP95": 0.0113614,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.0104228,
+        "reference": 0.0136847,
+        "excess": -0.0032619,
+        "absoluteP95": 0.0112929,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0159266,
+        "reference": 0.0174361,
+        "excess": -0.0015095,
+        "absoluteP95": 0.0124868,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "before",
+      "backend": "webgpu",
+      "work": "oak",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0015967,
+        "reference": 0.0008812,
+        "excess": 0.0007155,
+        "absoluteP95": 0.0008386,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.001436,
+        "reference": 0.0008015,
+        "excess": 0.0006345,
+        "absoluteP95": 0.0006673,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0016806,
+        "reference": 0.0009881,
+        "excess": 0.0006925,
+        "absoluteP95": 0.0009266,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "before",
+      "backend": "webgpu",
+      "work": "wear",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0114747,
+        "reference": 0.0148453,
+        "excess": -0.0033706,
+        "absoluteP95": 0.0120405,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.0104228,
+        "reference": 0.0136847,
+        "excess": -0.0032619,
+        "absoluteP95": 0.0112929,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0158989,
+        "reference": 0.0198054,
+        "excess": -0.0039065,
+        "absoluteP95": 0.0195543,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "before",
+      "backend": "webgl2",
+      "work": "legacy",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0115289,
+        "reference": 0.0143925,
+        "excess": -0.0028636,
+        "absoluteP95": 0.0113614,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.0104228,
+        "reference": 0.0136847,
+        "excess": -0.0032619,
+        "absoluteP95": 0.0112929,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0159266,
+        "reference": 0.0174361,
+        "excess": -0.0015095,
+        "absoluteP95": 0.0124916,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "before",
+      "backend": "webgl2",
+      "work": "oak",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0015967,
+        "reference": 0.0008812,
+        "excess": 0.0007155,
+        "absoluteP95": 0.0008386,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.001436,
+        "reference": 0.0008015,
+        "excess": 0.0006345,
+        "absoluteP95": 0.0006673,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0016806,
+        "reference": 0.0009881,
+        "excess": 0.0006925,
+        "absoluteP95": 0.0009266,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "before",
+      "backend": "webgl2",
+      "work": "wear",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0114747,
+        "reference": 0.0148453,
+        "excess": -0.0033706,
+        "absoluteP95": 0.0120405,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.0104228,
+        "reference": 0.0136847,
+        "excess": -0.0032619,
+        "absoluteP95": 0.0112929,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0158989,
+        "reference": 0.0198017,
+        "excess": -0.0039028,
+        "absoluteP95": 0.0195543,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "after",
+      "backend": "webgpu",
+      "work": "legacy",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0115289,
+        "reference": 0.0143917,
+        "excess": -0.0028628,
+        "absoluteP95": 0.0113614,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.0104228,
+        "reference": 0.0136847,
+        "excess": -0.0032619,
+        "absoluteP95": 0.0112929,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0159266,
+        "reference": 0.0174361,
+        "excess": -0.0015095,
+        "absoluteP95": 0.0124868,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "after",
+      "backend": "webgpu",
+      "work": "oak",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0028179,
+        "reference": 0.001877,
+        "excess": 0.0009409,
+        "absoluteP95": 0.0015217,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.0029221,
+        "reference": 0.0018842,
+        "excess": 0.0010379,
+        "absoluteP95": 0.0014603,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0027076,
+        "reference": 0.00187,
+        "excess": 0.0008376,
+        "absoluteP95": 0.0015664,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "after",
+      "backend": "webgpu",
+      "work": "wear",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0114747,
+        "reference": 0.0148453,
+        "excess": -0.0033706,
+        "absoluteP95": 0.0120405,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.0104228,
+        "reference": 0.0136847,
+        "excess": -0.0032619,
+        "absoluteP95": 0.0112929,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0158989,
+        "reference": 0.0198054,
+        "excess": -0.0039065,
+        "absoluteP95": 0.0195543,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "after",
+      "backend": "webgl2",
+      "work": "legacy",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0115289,
+        "reference": 0.0143925,
+        "excess": -0.0028636,
+        "absoluteP95": 0.0113614,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.0104228,
+        "reference": 0.0136847,
+        "excess": -0.0032619,
+        "absoluteP95": 0.0112929,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0159266,
+        "reference": 0.0174361,
+        "excess": -0.0015095,
+        "absoluteP95": 0.0124916,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "after",
+      "backend": "webgl2",
+      "work": "oak",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0028179,
+        "reference": 0.001877,
+        "excess": 0.0009409,
+        "absoluteP95": 0.0015217,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.0029221,
+        "reference": 0.0018842,
+        "excess": 0.0010379,
+        "absoluteP95": 0.0014603,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0027076,
+        "reference": 0.00187,
+        "excess": 0.0008376,
+        "absoluteP95": 0.0015664,
+        "status": "pass"
+      }
+    },
+    {
+      "variant": "after",
+      "backend": "webgl2",
+      "work": "wear",
+      "all": {
+        "pairs": 14002,
+        "native": 0.0114747,
+        "reference": 0.0148453,
+        "excess": -0.0033706,
+        "absoluteP95": 0.0120405,
+        "status": "pass"
+      },
+      "left": {
+        "pairs": 7170,
+        "native": 0.0104228,
+        "reference": 0.0136847,
+        "excess": -0.0032619,
+        "absoluteP95": 0.0112929,
+        "status": "pass"
+      },
+      "right": {
+        "pairs": 6832,
+        "native": 0.0158989,
+        "reference": 0.0198017,
+        "excess": -0.0039028,
+        "absoluteP95": 0.0195543,
+        "status": "pass"
+      }
+    }
+  ]
+}

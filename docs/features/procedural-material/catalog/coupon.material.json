@@ -1,0 +1,237 @@
+{
+  "kind": "material.graph",
+  "version": 1,
+  "finish": "coupon",
+  "source": {
+    "kind": "rendering.source",
+    "version": 1,
+    "id": "coupon",
+    "program": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "room@1",
+          "options": {}
+        },
+        {
+          "use": "finish@1",
+          "options": {
+            "id": "coupon",
+            "body": {
+              "version": 1,
+              "compose": [
+                {
+                  "use": "surface@1",
+                  "options": {
+                    "as": "back",
+                    "color": [0.39, 0.2, 0.08],
+                    "roughness": 0.38,
+                    "metallic": 1,
+                    "occlusion": 1,
+                    "relief": 0.5,
+                    "depthM": 0.001
+                  }
+                },
+                {
+                  "use": "study.grain@1",
+                  "options": {
+                    "as": "chips",
+                    "cellM": 0.017,
+                    "seed": 23
+                  }
+                },
+                {
+                  "use": "study.facing@1",
+                  "options": {
+                    "as": "layer",
+                    "base": {
+                      "ref": "back",
+                      "port": "value"
+                    },
+                    "cover": {
+                      "ref": "chips",
+                      "port": "fill"
+                    },
+                    "relief": {
+                      "ref": "chips",
+                      "port": "profile"
+                    },
+                    "roughness": 0.64
+                  }
+                },
+                {
+                  "use": "tint@1",
+                  "options": {
+                    "as": "finish",
+                    "from": {
+                      "ref": "layer",
+                      "port": "value"
+                    },
+                    "gain": 0.95
+                  }
+                }
+              ]
+            },
+            "out": {
+              "ref": "finish",
+              "port": "value"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "definitions": [
+    {
+      "use": "study.grain@1",
+      "inputs": {
+        "cellM": {
+          "kind": "number",
+          "unit": "m",
+          "min": 0.001,
+          "max": 0.1
+        },
+        "seed": {
+          "kind": "number",
+          "unit": "seed",
+          "min": 0,
+          "max": 1000000
+        }
+      },
+      "body": {
+        "version": 1,
+        "compose": [
+          {
+            "use": "cells@1",
+            "options": {
+              "as": "piece",
+              "sizeM": {
+                "arg": "cellM"
+              },
+              "seed": {
+                "arg": "seed"
+              },
+              "salt": 3,
+              "jitter": 1
+            }
+          },
+          {
+            "use": "smooth@1",
+            "options": {
+              "as": "exposed",
+              "from": {
+                "ref": "piece",
+                "port": "random"
+              },
+              "low": 0.25,
+              "high": 0.6
+            }
+          },
+          {
+            "use": "remap@1",
+            "options": {
+              "as": "topography",
+              "from": {
+                "ref": "piece",
+                "port": "distance"
+              },
+              "source": [0, 1],
+              "target": [0.35, 0.7]
+            }
+          }
+        ]
+      },
+      "outputs": {
+        "fill": {
+          "ref": "exposed",
+          "port": "value"
+        },
+        "profile": {
+          "ref": "topography",
+          "port": "value"
+        }
+      }
+    },
+    {
+      "use": "study.facing@1",
+      "inputs": {
+        "base": {
+          "kind": "surface"
+        },
+        "cover": {
+          "kind": "field",
+          "unit": "ratio"
+        },
+        "relief": {
+          "kind": "field",
+          "unit": "ratio"
+        },
+        "roughness": {
+          "kind": "number",
+          "unit": "ratio",
+          "min": 0.05,
+          "max": 1
+        }
+      },
+      "body": {
+        "version": 1,
+        "compose": [
+          {
+            "use": "pigment@1",
+            "options": {
+              "as": "pigment",
+              "dark": [0.06, 0.14, 0.15],
+              "light": [0.21, 0.37, 0.38],
+              "mask": {
+                "arg": "relief"
+              }
+            }
+          },
+          {
+            "use": "surface@1",
+            "options": {
+              "as": "paint",
+              "color": {
+                "ref": "pigment",
+                "port": "value"
+              },
+              "roughness": {
+                "arg": "roughness"
+              },
+              "metallic": 0,
+              "occlusion": 1,
+              "relief": {
+                "arg": "relief"
+              },
+              "depthM": 0.0003
+            }
+          },
+          {
+            "use": "coat@1",
+            "options": {
+              "as": "shell",
+              "base": {
+                "arg": "base"
+              },
+              "top": {
+                "ref": "paint",
+                "port": "value"
+              },
+              "share": {
+                "arg": "cover"
+              },
+              "follow": 0.8,
+              "riseM": 0.00015
+            }
+          }
+        ]
+      },
+      "outputs": {
+        "value": {
+          "ref": "shell",
+          "port": "value"
+        }
+      }
+    }
+  ]
+}

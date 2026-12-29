@@ -1,0 +1,456 @@
+{
+  "scope": "Recording profiles, estimates only. Overlap is two views sharing a live rain layer. 48x48 CPU controls verify edits against an empty cache.",
+  "budgetBytes": 67108864,
+  "cases": [
+    {
+      "key": "edit",
+      "uv": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "pixels": [
+        96,
+        96
+      ],
+      "frames": 1,
+      "resolution": 128
+    },
+    {
+      "key": "stable",
+      "uv": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "pixels": [
+        480,
+        450
+      ],
+      "frames": 120,
+      "resolution": 512
+    },
+    {
+      "key": "overlap",
+      "uv": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+      ],
+      "pixels": [
+        456,
+        400
+      ],
+      "frames": 120,
+      "resolution": 1024
+    },
+    {
+      "key": "macro",
+      "uv": [
+        0.375,
+        0.375,
+        0.4375,
+        0.4375
+      ],
+      "pixels": [
+        437,
+        401
+      ],
+      "frames": 120,
+      "resolution": 8192
+    }
+  ],
+  "profiles": [
+    "compute",
+    "raster"
+  ],
+  "tally": {
+    "compute/edit": {
+      "n": 903,
+      "direct": 903,
+      "baked": 0,
+      "hybrid": 0,
+      "peakBytes": 0,
+      "maxSharedPages": 0
+    },
+    "compute/stable": {
+      "n": 903,
+      "direct": 0,
+      "baked": 903,
+      "hybrid": 0,
+      "peakBytes": 8388608,
+      "maxSharedPages": 16
+    },
+    "compute/overlap": {
+      "n": 903,
+      "direct": 0,
+      "baked": 0,
+      "hybrid": 903,
+      "peakBytes": 33554432,
+      "maxSharedPages": 16
+    },
+    "compute/macro": {
+      "n": 903,
+      "direct": 903,
+      "baked": 0,
+      "hybrid": 0,
+      "peakBytes": 0,
+      "maxSharedPages": 16
+    },
+    "raster/edit": {
+      "n": 903,
+      "direct": 903,
+      "baked": 0,
+      "hybrid": 0,
+      "peakBytes": 0,
+      "maxSharedPages": 0
+    },
+    "raster/stable": {
+      "n": 903,
+      "direct": 0,
+      "baked": 903,
+      "hybrid": 0,
+      "peakBytes": 8388608,
+      "maxSharedPages": 16
+    },
+    "raster/overlap": {
+      "n": 903,
+      "direct": 0,
+      "baked": 0,
+      "hybrid": 903,
+      "peakBytes": 33554432,
+      "maxSharedPages": 16
+    },
+    "raster/macro": {
+      "n": 903,
+      "direct": 903,
+      "baked": 0,
+      "hybrid": 0,
+      "peakBytes": 0,
+      "maxSharedPages": 16
+    }
+  },
+  "controls": [
+    {
+      "id": "concrete_wall_005",
+      "cold": {
+        "executed": 260,
+        "reused": 0,
+        "common": 32,
+        "pruned": 4,
+        "registers": 64512,
+        "planes": 28
+      },
+      "edits": [
+        {
+          "roughness": 0.38,
+          "executed": 58,
+          "reused": 9,
+          "common": 7,
+          "pruned": 222,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "6ea82925f2d4150d0a25da9ab0b67bce123f86840914234d9ec4b557763f501a"
+        },
+        {
+          "roughness": 0.46,
+          "executed": 58,
+          "reused": 9,
+          "common": 8,
+          "pruned": 221,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "127c356d12f92acd6379150312eecdd606f3d4e8b831cb7732a5e079eb561938"
+        },
+        {
+          "roughness": 0.42,
+          "executed": 58,
+          "reused": 9,
+          "common": 7,
+          "pruned": 222,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "9f121c93aeb48909cc568e30f083e3d9c8c38b3de9d29b28b303058fd254266e"
+        },
+        {
+          "roughness": 0.83,
+          "executed": 58,
+          "reused": 9,
+          "common": 7,
+          "pruned": 222,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "529c4df6028ee7d373de75eba9627a05f82a7a9574e1a3a76d746e23133e5ecd"
+        }
+      ]
+    },
+    {
+      "id": "bark_willow_02",
+      "cold": {
+        "executed": 228,
+        "reused": 0,
+        "common": 30,
+        "pruned": 4,
+        "registers": 64512,
+        "planes": 28
+      },
+      "edits": [
+        {
+          "roughness": 0.38,
+          "executed": 73,
+          "reused": 9,
+          "common": 8,
+          "pruned": 172,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "8c6d817d464a8b459bcef0510be042623e53bcdfe55a9f8b831e01bf1649e139"
+        },
+        {
+          "roughness": 0.46,
+          "executed": 73,
+          "reused": 9,
+          "common": 9,
+          "pruned": 171,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "41514adbaba0860bbf98f3dfcf8a1d6ba939296fd58eda940bb225e075d84265"
+        },
+        {
+          "roughness": 0.42,
+          "executed": 73,
+          "reused": 9,
+          "common": 8,
+          "pruned": 172,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "74374ef827e887c18673e47ff0f79a22458c7ca66c86b43e369878b0a1c3c951"
+        },
+        {
+          "roughness": 0.83,
+          "executed": 73,
+          "reused": 9,
+          "common": 8,
+          "pruned": 172,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "7e3e8498089d95af82f85574051fdf0b2ca45f0015b9e8e716374e0cf1907ff0"
+        }
+      ]
+    },
+    {
+      "id": "moon_track_02",
+      "cold": {
+        "executed": 213,
+        "reused": 0,
+        "common": 23,
+        "pruned": 19,
+        "registers": 64512,
+        "planes": 28
+      },
+      "edits": [
+        {
+          "roughness": 0.38,
+          "executed": 69,
+          "reused": 10,
+          "common": 6,
+          "pruned": 170,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "fdde80122321819d929af5df7c43e9213cc3420a0604b90c15bd1f33d297835f"
+        },
+        {
+          "roughness": 0.46,
+          "executed": 69,
+          "reused": 10,
+          "common": 7,
+          "pruned": 169,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "22e347e5d2a29b2e8ee4886afc885b722c0361465ea08977fe992ab3e8a3ee40"
+        },
+        {
+          "roughness": 0.42,
+          "executed": 69,
+          "reused": 10,
+          "common": 6,
+          "pruned": 170,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "ab1a2a9cc8b3ee8135c49771dde5f6a81055ee2cf5e02b43a4f8994febbaa837"
+        },
+        {
+          "roughness": 0.83,
+          "executed": 69,
+          "reused": 10,
+          "common": 6,
+          "pruned": 170,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "826e81dfd1a35d749f833deb460f8435f588f7c332815d0ae7013e314335e626"
+        }
+      ]
+    },
+    {
+      "id": "hessian_230",
+      "cold": {
+        "executed": 238,
+        "reused": 0,
+        "common": 38,
+        "pruned": 26,
+        "registers": 64512,
+        "planes": 28
+      },
+      "edits": [
+        {
+          "roughness": 0.38,
+          "executed": 74,
+          "reused": 9,
+          "common": 4,
+          "pruned": 215,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "4d010fe6e4b50e6c37bf8d36ea175dfd53e833091f2c7c5fa7913bda906e056a"
+        },
+        {
+          "roughness": 0.46,
+          "executed": 74,
+          "reused": 9,
+          "common": 4,
+          "pruned": 215,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "8ce5267c85d52d445e3c9904d7e5e78a6d8fdd2e4eab254c0d2c2a3af72f52a1"
+        },
+        {
+          "roughness": 0.42,
+          "executed": 74,
+          "reused": 9,
+          "common": 4,
+          "pruned": 215,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "e92fc32c7d3e20494128dee545266d6308edd70ea8df8ddf063fb8d102cf787a"
+        },
+        {
+          "roughness": 0.83,
+          "executed": 74,
+          "reused": 9,
+          "common": 4,
+          "pruned": 215,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "d13463c9f15c2f6de5cebb4e77943eba73a7225a714ad3d46162025f02de0f27"
+        }
+      ]
+    },
+    {
+      "id": "aerial_rocks_02",
+      "cold": {
+        "executed": 235,
+        "reused": 0,
+        "common": 27,
+        "pruned": 19,
+        "registers": 64512,
+        "planes": 28
+      },
+      "edits": [
+        {
+          "roughness": 0.38,
+          "executed": 122,
+          "reused": 11,
+          "common": 10,
+          "pruned": 138,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "24c51e35bbd357ddbdfd9e26ae4968bb1a117e26ce657ba22673c8bacfb8e0dc"
+        },
+        {
+          "roughness": 0.46,
+          "executed": 122,
+          "reused": 11,
+          "common": 11,
+          "pruned": 137,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "94549032065b84ba6a01279f3960d66453243c2ebacf50d33438137e70783225"
+        },
+        {
+          "roughness": 0.42,
+          "executed": 122,
+          "reused": 11,
+          "common": 10,
+          "pruned": 138,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "697e930fc020c9438302c3b5088251bc290af34ac3c0ba0ee2203ccb906248bb"
+        },
+        {
+          "roughness": 0.83,
+          "executed": 122,
+          "reused": 11,
+          "common": 10,
+          "pruned": 138,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "ef19d529b107f5a05d0e333f79e681555b2fa7a2c08fa3fa5b1bb372b15c4df1"
+        }
+      ]
+    },
+    {
+      "id": "concrete_debris",
+      "cold": {
+        "executed": 259,
+        "reused": 0,
+        "common": 28,
+        "pruned": 25,
+        "registers": 64512,
+        "planes": 28
+      },
+      "edits": [
+        {
+          "roughness": 0.38,
+          "executed": 73,
+          "reused": 9,
+          "common": 8,
+          "pruned": 222,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "e0c11605440398da8f8176891f5470ce4fa3bb2a6daf4f8a2dbde61d0fbd6572"
+        },
+        {
+          "roughness": 0.46,
+          "executed": 73,
+          "reused": 9,
+          "common": 9,
+          "pruned": 221,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "b8b257b81b6a5ffcb306452e03192f898417932653963e469f162be7a65b3179"
+        },
+        {
+          "roughness": 0.42,
+          "executed": 73,
+          "reused": 9,
+          "common": 8,
+          "pruned": 222,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "ec1b20df93e97abf30a354678b44df6de5d3a3ec40b14e0f309a7651e64eea5a"
+        },
+        {
+          "roughness": 0.83,
+          "executed": 73,
+          "reused": 9,
+          "common": 8,
+          "pruned": 222,
+          "registers": 64512,
+          "planes": 28,
+          "bytes": "e4defeffec8ded664eebc1b8a4d4047b07883c587584514bb26c8c38cedf7d78"
+        }
+      ]
+    }
+  ]
+}

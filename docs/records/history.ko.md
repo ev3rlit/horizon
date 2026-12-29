@@ -11,6 +11,8 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
+| [범용 함수 합성 캔버스](#범용-함수-합성-캔버스) | 합성 가능한 엔진 함수를 에디터의 공간 캔버스에 직접 놓고 연결하는 방법을 [독립 피처 제안](../features/function-composition-canvas/proposal.ko.md)으로 남긴다. | 2026-12-27 |
+| [선언형 절차적 머티리얼](#선언형-절차적-머티리얼) | [기존 구현](../features/procedural-material/progress.ko.md)과 [01 분석](../features/procedural-material/catalog/analysis.ko.md)을 바탕으로 Poly Haven 878개와 추가 재료군의 [03 통합 구현과 검증 범위](../features/procedural-material/catalog/progress.ko.md), [04B 추가 개선](../features/procedural-material/catalog/development.ko.md#micro)을 기록한다. | 2026-12-29 |
 | [모션·리깅·형상 변형](#모션리깅형상-변형) | 캐릭터 애니메이션에서 생물·기계·식물과 물리 변형까지 범위를 넓혀 패키지와 함수, 데모 사례를 설계한다. [기존 이력](#캐릭터와-애니메이션) | 2026-12-27 |
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
@@ -40,6 +42,50 @@
 | [창작 콘셉트 제한](#창작-콘셉트-제한) | 천문대, 등대, 관측소를 게임·예제·데모·장면의 콘셉트로 사용하지 않는다. | 2026-12-27 |
 | [Git 작업](../../rules/git/README.md) | `main`에서 커밋한다. 요청 없이 브랜치를 만들거나 바꾸지 않는다. | 2026-12-25 |
 | [개발 모드 선택](../../rules/development-mode/README.md) | 피처 전체를 설계한 뒤 한 번의 Ultra 요청으로 모든 페이즈를 구현한다. 통합 후 Persistent 개선과 Ultra 최종 검증을 진행한다. | 2026-12-26 |
+
+## 선언형 절차적 머티리얼
+
+**결정(2026-12-27).** [Declarative Procedural Material System 제안서 원문](../features/procedural-material/proposal.ko.md)을 독립된 개발 피처로 등록한다.
+
+**제안.** 첫 검증 대상은 Poly Haven 콘크리트 한 종이다. 외부 텍스처 없이 생성한 재질을 참조 재질과 같은 조건에서 렌더링하고 품질과 GPU 비용을 비교한다. API와 구현 순서, 종합 유사도(EMSS) 90점 이상과 항목별 80점 이상은 검증할 제안이다.
+
+**보강 요청(2026-12-27).** Poly Haven 스캔을 활용하는 Rust 프로젝트 [MapSynth의 구현과 실험 결과](../features/procedural-material/mapsynth.ko.md)를 피처 문서에 추가한다. 콘크리트의 색 보정과 표면 형상을 나눠 평가하는 방법은 검토안이다.
+
+**분석 요청(2026-12-27).** MapSynth 실험을 참고해 [01 Ultra 전체 시스템 분석](../features/procedural-material/analysis.ko.md)을 피처 폴더에 남긴다. 기존 엔진의 선언과 함수 합성을 최대한 활용할 수 있도록 콘크리트의 원본 호출부터 렌더 명령까지 재현하고, 저장·굽기·평가에서 추가 설계가 필요한 사례를 구분한다.
+
+**통합 설계 요청(2026-12-27).** 01과 MapSynth 분석을 바탕으로 기존 엔진의 함수 합성과 선언형 구조를 최대한 활용하는 [02 Max 전체 설계](../features/procedural-material/contract.ko.md)를 피처 폴더에 남긴다. 기존 호출 원본과 표면을 재사용하는 방법, 색 보정과 형상 변경의 비교, [P0~P4 인수 시험과 측정 한도](../features/procedural-material/development.ko.md)는 후속 구현을 위한 설계안이다. 제품 구현과 실기 평가는 아직 남아 있다.
+
+**통합 구현 요청(2026-12-27).** 새 워크트리에서 02 Max 설계를 바탕으로 기존 엔진의 함수 합성과 선언형 구조를 최대한 활용해 03 Ultra 한 번으로 P0~P4를 구현한다. [통합 기록과 검증 범위](../features/procedural-material/progress.ko.md)를 함께 남긴다.
+
+**제작 기능 확장 요청(2026-12-27).** 고정 예제의 인자만 편집하는 전용 화면은 일반 에디터의 합성 방식과 맞지 않는다. 빈 선언부터 새 재질을 만들 수 있도록 제시한 패널, 오브젝트, 엔진 기능과 제작 과정을 [별도 TODO](../features/procedural-material/authoring-todo.ko.md)로 추적하고 모두 구현한다.
+
+**캔버스 직접 합성 결정(2026-12-27).** 함수 노드와 포트 연결선을 일반 공간 캔버스에 직접 배치한다. 중첩된 함수 그래프 패널과 별도 확대·이동·미니맵은 제거한다. 노드 수가 늘어도 같은 좌표계에서 탐색하고 여러 함수를 함께 옮길 수 있게 한다. 함수 라이브러리와 속성, 관찰 도구는 독립 패널로 유지한다. 노드 위치는 편집 배치에, 포트 연결은 타입을 검사한 재질 선언에 저장한다. [조작과 검증](../features/procedural-material/authoring-todo.ko.md#canvas)
+
+**직접 체험 요청(2026-12-27).** 새 머티리얼을 데모 레벨에서 직접 플레이하며 확인할 수 있게 한다. [비의 공방](../features/procedural-material/courtyard.ko.md)은 이 요청에 맞춰 제작한 예제다.
+
+**재질 통일 요청(2026-12-27).** 지면과 흙, 화분, 나무, 상자 등 소품에도 같은 머티리얼 시스템을 적용한다. 한 장면에서 색조와 질감이 어울려야 한다. [비의 공방의 표면과 편집 범위](../features/procedural-material/courtyard.ko.md#소품의-원본-편집하기)에서 적용 결과를 확인한다.
+
+**부품별 흔적 합성 요청(2026-12-27).** 비의 공방의 모든 물체에 기존 재질을 바탕으로 사용과 환경에 따른 흔적을 더한다. 문고리의 손이 닿는 부분은 닳고 랜턴의 철제 이음부에는 녹이 슬도록 위치와 강도를 부품마다 정한다. 장면 전체의 색조는 유지한다. [부품별 흔적 합성](../features/procedural-material/courtyard.ko.md#부품별-흔적-합성)에 개별 조절과 공통 함수 편집의 범위를 기록했다.
+
+**재질 카탈로그 확장 목표(2026-12-27).** Poly Haven의 [원본 ID 878개](../features/procedural-material/catalog/polyhaven-878.tsv)에 각각 대응하는 재질을 적은 수의 공통 기능과 편집 가능한 선언의 합성으로 제공한다. [금속·유리·보석·액체·고분자·피부](../features/procedural-material/catalog/extensions.ko.md)도 함께 다룬다. 먼저 기존 엔진이 표현할 수 있는 범위와 품질을 확인할 방법을 [01 Ultra 분석](../features/procedural-material/catalog/analysis.ko.md)으로 남긴다. 필요한 추가 연산과 구현 계약은 후속 설계에서 판단한다.
+
+**카탈로그 통합 설계 요청(2026-12-28).** 헌법에 따라 기존 함수와 선언의 합성을 최대한 활용하고, Poly Haven 원본 878개와 기존에 제시한 추가 재료군을 빠짐없이 다루는 [02 Max 설계](../features/procedural-material/catalog/contract.ko.md)를 피처 폴더에 남긴다. [원본별 배정](../features/procedural-material/catalog/targets-878.tsv), [추가 여섯 군을 나눈 제작 대상 25개](../features/procedural-material/catalog/optics.ko.md), [단계별 인수 기준과 실험 한도](../features/procedural-material/catalog/development.ko.md)는 이번 설계안이다. 실제 카탈로그 제작과 화질 판정은 후속 단계다.
+
+**카탈로그 구현 요청(2026-12-28).** [02 Max](../features/procedural-material/catalog/contract.ko.md)를 바탕으로 P0~P4를 03 Ultra 한 작업으로 구현한다. 고정한 Poly Haven 878개와 추가 재료 25개를 모두 대상으로 하며 기존 함수와 다시 합성할 수 있는 선언을 우선한다. [제작·실행·미검증 항목](../features/procedural-material/catalog/progress.ko.md)은 구분해 집계한다.
+
+**미리보기 품질 결정(2026-12-28).** 구체 예제를 열면 최고 품질로 표면을 계산하고, 필요하면 화면에서 낮출 수 있게 한다. 이 선택은 관찰 조건이다. 재질 선언과 실제 레벨의 해상도·비용은 별도로 결정한다. [구현과 확대 비교](../features/procedural-material/catalog/progress.ko.md#sphere)에 현재 상한과 검증 범위를 기록한다.
+
+**재질 인수 보완 요청(2026-12-28).** 원본 해석과 자동 평가, 공통 함수, 개별 재질 적합, 광학, 실행 성능과 적응형 해상도를 함께 개선한다. [측정 결과](../features/procedural-material/catalog/improvement.ko.md)에는 개발 시편에서 확인한 개선과 퇴보, 독립 검증에 필요한 자료를 구분해 남긴다. [기존 인수 기준과 중단 조건](../features/procedural-material/catalog/development.ko.md#measure)을 적용한다.
+
+**구체 미리보기 요청(2026-12-28).** 903개 후보를 검색하고 재질의 입력과 조명을 바꿔 가며 [구체에서 관찰하는 예제](../features/procedural-material/catalog/progress.ko.md#sphere)를 추가한다. 같은 선언을 표면 합성 캔버스로 가져가 수정할 수 있다. 기본 제공에 관한 이번 논의는 용량 검토와 제안까지다. [완성 재질의 위치](#엔진과-예제의-경계)는 유지한다.
+
+**04B 한도 확대 요청(2026-12-29).** 이전 사용량을 보존하고 `joint`와 `patch`가 쓰이는 공통 합성부터 개선한다. 밝기와 법선의 미세 구조를 분리해 같은 선언에서 독립적으로 수정할 수 있게 한다. Poly Haven 878개를 같은 조건에서 다시 비교한다. 이번 [추가 실험 한도와 채택 기준](../features/procedural-material/catalog/development.ko.md#micro)은 이 범위에 적용한다. 수치와 실험 배분은 구현자가 정했다.
+
+**절차적 재질 마감 결정(2026-12-29).** 사용자가 현재 작업을 마무리하고 잔여 작업을 후속으로 넘기도록 결정했다. 공통 합성과 후보 608개 검산까지 메인에 통합한다. [마감 내역과 후속 순서](../features/procedural-material/catalog/microstructure.ko.md)에 전수 재측정 중단 지점과 남은 인수 조건을 기록한다.
+
+## 범용 함수 합성 캔버스
+
+**결정(2026-12-27).** 코드로 표현해 온 함수 합성을 일반 에디터에서도 표현한다. 머티리얼에서 시작한 직접 배치와 포트 연결을 엔진의 합성 가능한 함수 전반으로 확장하는 방향을 [별도 피처 제안서](../features/function-composition-canvas/proposal.ko.md)에 남긴다. 이번 범위는 제안까지다. 지원할 함수의 판별 기준, 실행·관찰 방식과 단계별 구현안은 검토 대상이다.
 
 ## 모션·리깅·형상 변형
 

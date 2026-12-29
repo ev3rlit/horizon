@@ -1,0 +1,51 @@
+{
+  "version": "material-acceptance-v1",
+  "candidate": "cddf3e478fd391a3a8c6190951a85cb442acd9f51086bfa0923bb2cb506e33b6",
+  "provenance": {
+    "developmentReferences": 878,
+    "developmentFiles": 9707
+  },
+  "work": {
+    "validation": {
+      "id": "ef59924533b2befb999b1c443106902c5cfb9a4dc6b30fdd2ceb63cccebe9655",
+      "expected": 51840,
+      "subjects": 72,
+      "conditions": 720,
+      "received": 0,
+      "status": "incomplete"
+    },
+    "representative": {
+      "id": "d44d057c076892cf7d3008d270975b9c428a481eb430fa0860b4794ee479ed6d",
+      "expected": 129600,
+      "subjects": 72,
+      "conditions": 1800,
+      "received": 0,
+      "status": "incomplete"
+    },
+    "holdout": {
+      "id": "6565a2fe76948b856308449aff48308eed8be112163c9a54eb31724a130f8b74",
+      "expected": 129600,
+      "subjects": 72,
+      "conditions": 1800,
+      "received": 0,
+      "status": "incomplete"
+    },
+    "individual": {
+      "id": "037e98766b91f6cf26548c46d7021ee093eb9569471772c9406dcf7b26fbde20",
+      "expected": 1625400,
+      "subjects": 903,
+      "conditions": 1800,
+      "received": 0,
+      "status": "incomplete"
+    }
+  },
+  "blind": {
+    "families": 53,
+    "minimumPerFamily": 24,
+    "minimumVotes": 1272,
+    "minimumMean": 0.45,
+    "received": 0,
+    "status": "incomplete"
+  },
+  "status": "incomplete"
+}

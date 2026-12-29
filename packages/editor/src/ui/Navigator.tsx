@@ -3,7 +3,7 @@ import { Bookmark, BookmarkPlus, Crosshair, Link2, Trash2, ScanSearch } from 'lu
 import type { Editor } from '../model/editor'
 import { allSheets, deckOf } from '../model/canvases'
 import { refs, type Canvas, type Pair } from '../model/workspace'
-import { canvasBounds, centerOn, verticalScale, type Navigation } from '../model/spatial'
+import { canvasBounds, centerOn, verticalScale, type Navigation, type PlaneItem } from '../model/spatial'
 import type { Navigate } from './Layout'
 import { Button, Modal } from './controls'
 
@@ -173,14 +173,22 @@ export function Navigator({
   )
 }
 
-export function MiniMap({ nav, size, title, navigate, reveal, board }: Props & { board: Canvas }) {
+export function MiniMap({
+  nav,
+  size,
+  title,
+  navigate,
+  reveal,
+  board,
+  items = [],
+}: Props & { board: Canvas; items?: readonly PlaneItem[] }) {
   const current = {
     position: [-nav.x / nav.scale, -nav.y / verticalScale(nav)] as Pair,
     size: [size[0] / nav.scale, size[1] / verticalScale(nav)] as Pair,
   }
   const area = canvasBounds({
     kind: 'canvas',
-    children: [...board.children, { ...current, content: { ref: '' } }],
+    children: [...board.children, ...items, current],
   })
   const k = Math.min(172 / area.width, 100 / area.height)
   const rect = ({ position, size }: { position: Pair; size: Pair }) => ({
@@ -230,6 +238,17 @@ export function MiniMap({ nav, size, title, navigate, reveal, board }: Props & {
           </rect>
         )
       })}
+      {items.map((t) => (
+        <rect
+          key={'item/' + t.id}
+          className="mini-object"
+          rx={2}
+          {...rect(t)}
+          onClick={() => navigate(centerOn(t, size))}
+        >
+          <title>{t.label}</title>
+        </rect>
+      ))}
       <rect className="extent" rx="1" {...rect(current)} />
     </svg>
   )

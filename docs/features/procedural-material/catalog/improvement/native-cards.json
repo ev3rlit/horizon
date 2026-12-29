@@ -1,0 +1,527 @@
+[
+  {
+    "id": "bark_willow_02",
+    "width": 1024,
+    "height": 1024,
+    "extentM": [
+      2.1500000953674316,
+      2.1500000953674316
+    ],
+    "channelRows": {
+      "color": 1024,
+      "normal": 1024,
+      "height": 1024,
+      "roughness": 1024
+    },
+    "negativeZ": 0,
+    "original": {
+      "statistics": {
+        "roughness": 0.6938993,
+        "metallic": 0,
+        "angleDeg": [
+          8.806481,
+          26.32224,
+          50.7189
+        ],
+        "heightM": [
+          -0.008866712,
+          0.004046082,
+          0.01545617
+        ],
+        "coverage": null,
+        "ao": null
+      },
+      "maps": {
+        "diffuse": "cc57fb459cc4e3f2b0e6ac7d17133458d239b689b5de944cddec8bb8be321e65",
+        "directional": "0c0c77d7fc57e710da8f547088997712e5d92479cd1c496bc7e03ba8ce99aa4f",
+        "hdri": "0ed8cffc63a010eae57b239d6fdae691bc7c5b8034f174b8dd0e74e10d485b23"
+      }
+    },
+    "samples": [
+      {
+        "side": "before",
+        "key": "8dc271d409969282fb80c34b66366a7bb863822fe651c5012d24ffea50f6cf3e",
+        "raw": "5e7578b69e2d50c07c0f90d52ca48187816b826c11e524663354646731bd92c2",
+        "statistics": {
+          "roughness": 0.7346915,
+          "metallic": 0,
+          "angleDeg": [
+            6.527554,
+            22.85761,
+            57.30681
+          ],
+          "heightM": [
+            -0.007700054,
+            -0.001988205,
+            0.003077758
+          ],
+          "coverage": null,
+          "ao": null
+        },
+        "maps": {
+          "diffuse": "cfdfbe964e223d1657993f43423f572b3a31c53e4a33a335f04fd986f7312131",
+          "directional": "79621a47dbdba8c951f3d1f8f88bfa7b5e6a20609e2ba0fc6d5703b617ca48c7",
+          "hdri": "26c016870ebf95d5ce4f6fe31f2577bacd25ecfe14c3b4836d892a41512975c9"
+        },
+        "grade": {
+          "status": "fail",
+          "emss": 83.93328,
+          "scores": [
+            95.95155,
+            78.66889,
+            68.78221,
+            80.69647,
+            83.01416,
+            67.37881,
+            99.72364
+          ],
+          "reasons": [
+            "frequency.below80",
+            "color.below80",
+            "roughness.below80",
+            "emss.below90"
+          ]
+        }
+      },
+      {
+        "side": "after",
+        "key": "1102f399d5d6d7e97db1c05e667f7893cde7996126efba8538741a1d620a0b3e",
+        "raw": "db7cbb051eba2accc29460f6a5e4979ebbbef35967f05adc06504856f0984877",
+        "statistics": {
+          "roughness": 0.7036569,
+          "metallic": 0,
+          "angleDeg": [
+            3.406235,
+            11.76421,
+            38.86663
+          ],
+          "heightM": [
+            -0.006040491,
+            0.00351062,
+            0.0145837
+          ],
+          "coverage": null,
+          "ao": null
+        },
+        "maps": {
+          "diffuse": "9b6d2de51924df7ea5647cf8754ab801bd70c2865f77d969b0510dea143e46d5",
+          "directional": "64d1f1b4d41f47637bb0c25ef1bff32f48926d5f99a7c331c5437f542ad786e2",
+          "hdri": "e23799df93316693f357e17f4d6342ea0bd5710f2c84f24652cf0f1a42451cea"
+        },
+        "grade": {
+          "status": "fail",
+          "emss": 86.89087,
+          "scores": [
+            94.45874,
+            77.50385,
+            89.88179,
+            79.20281,
+            76.07162,
+            94.76193,
+            98.95071
+          ],
+          "reasons": [
+            "frequency.below80",
+            "structure.below80",
+            "relief.below80",
+            "emss.below90"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "concrete_debris",
+    "width": 1024,
+    "height": 1024,
+    "extentM": [
+      2,
+      2
+    ],
+    "channelRows": {
+      "color": 1024,
+      "normal": 1024,
+      "height": 1024,
+      "roughness": 1024
+    },
+    "negativeZ": 0,
+    "original": {
+      "statistics": {
+        "roughness": 0.8572608,
+        "metallic": 0,
+        "angleDeg": [
+          11.9624,
+          32.53117,
+          55.83055
+        ],
+        "heightM": [
+          -0.02041199,
+          -0.00151339,
+          0.01808652
+        ],
+        "coverage": null,
+        "ao": null
+      },
+      "maps": {
+        "diffuse": "3412f845b5ec96e58c2403cf103613afdf767cb0ac5b09fc19c77226a9dbd30f",
+        "directional": "20bdef7d3382eab6d3e58b00553b19fe52f56d1d59427cf0061f1ae8f6530a1a",
+        "hdri": "ff4e21e8ef3ca4ff244dd518c2e9f0d786a44ac91b7e59bfaa36a1a187aac637"
+      }
+    },
+    "samples": [
+      {
+        "side": "before",
+        "key": "dae1bbd0c0d9a783cdd4ef0d61310ef71053f7614d95fc7296f7734743462664",
+        "raw": "a57ac1c02c5992839de11f6583dd2b41b40c2fefd7fa80ef5f5fea69524520d3",
+        "statistics": {
+          "roughness": 0.858586,
+          "metallic": 0,
+          "angleDeg": [
+            9.169771,
+            42.94699,
+            74.05746
+          ],
+          "heightM": [
+            -0.01762403,
+            -0.002807029,
+            0.01197739
+          ],
+          "coverage": null,
+          "ao": null
+        },
+        "maps": {
+          "diffuse": "7d262ee11c2b7e9740a26acd87702b213678b5a0aa4f30e0d260b4222f1e48e5",
+          "directional": "93f07d85f61ba0ea51e313f9015e1cc96fb72435ff394de62d3778fbd4c4d300",
+          "hdri": "7dca79dae8fe451bee444eb6f28fd3e254f88accd6496fac85578cc2452813a9"
+        },
+        "grade": {
+          "status": "fail",
+          "emss": 86.75105,
+          "scores": [
+            98.18425,
+            62.05019,
+            84.83374,
+            95.3979,
+            80.92841,
+            81.10552,
+            98.54583
+          ],
+          "reasons": [
+            "frequency.below80",
+            "emss.below90"
+          ]
+        }
+      },
+      {
+        "side": "after",
+        "key": "3221faf95803e328ab2369b2841c92d44f46c45508ec85a9c6249d2bbbee9226",
+        "raw": "e7e850d22b307db3ae83ac2a99cd2acb28ae5f67039f6dd4f60c555aff03037f",
+        "statistics": {
+          "roughness": 0.8523573,
+          "metallic": 0,
+          "angleDeg": [
+            5.040918,
+            16.21305,
+            46.62883
+          ],
+          "heightM": [
+            -0.01900587,
+            -0.001518365,
+            0.01673934
+          ],
+          "coverage": null,
+          "ao": null
+        },
+        "maps": {
+          "diffuse": "e0768656b4631baf545195879d52682b60004d45a32e6ca5d14ec866dba1d2f6",
+          "directional": "5c15172709aa2a7504e5d6fe2c6355cecabadaee700b1719e5d5532383737dbf",
+          "hdri": "44a38b0a1f574e707f0f543456bf23a46ccd65d0aee3eadad87650f5671cb8dc"
+        },
+        "grade": {
+          "status": "fail",
+          "emss": 86.72692,
+          "scores": [
+            94.96434,
+            64.36971,
+            90.75289,
+            88.55779,
+            75.4525,
+            97.89996,
+            98.63551
+          ],
+          "reasons": [
+            "frequency.below80",
+            "relief.below80",
+            "emss.below90"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "moon_track_02",
+    "width": 1024,
+    "height": 1766,
+    "extentM": [
+      0.19999998807907104,
+      0.3999999761581421
+    ],
+    "channelRows": {
+      "color": 1766,
+      "normal": 1766,
+      "height": 1767,
+      "roughness": 1767
+    },
+    "negativeZ": 0,
+    "original": {
+      "statistics": {
+        "roughness": 0.9703776,
+        "metallic": 0,
+        "angleDeg": [
+          1.944261,
+          6.7612,
+          17.90324
+        ],
+        "heightM": [
+          -0.002428152,
+          -0.001805744,
+          -0.0008594005
+        ],
+        "coverage": null,
+        "ao": null
+      },
+      "maps": {
+        "diffuse": "cabd4d40fb55dcb348993030a311af4e7742518164f8a42d3e631decc4554c10",
+        "directional": "a5b01e0977449116fe292d18374027e12c10e33e3cef13aa4ae869c520f2b87a",
+        "hdri": "a0d39947208bf342c9a7f3060a0db4a505e603cede63f12d780351f0bbb12317"
+      }
+    },
+    "samples": [
+      {
+        "side": "before",
+        "key": "20050f7fc6abcea54b9a27f8e1cc6533821108f19f0ec83eb03683b6900d7b24",
+        "raw": "0d129d80109faa2452b598e4cf8c70b65d353b807bed3b7111930c6988b37ebb",
+        "statistics": {
+          "roughness": 0.9928653,
+          "metallic": 0,
+          "angleDeg": [
+            5.980639,
+            18.23475,
+            66.80156
+          ],
+          "heightM": [
+            -0.008177272,
+            -0.004033673,
+            0.002097478
+          ],
+          "coverage": null,
+          "ao": null
+        },
+        "maps": {
+          "diffuse": "0e48d3748b2f81dd7ae6a8e2c2f29463de1c3f286ae60d526ebaadaa1f66b40f",
+          "directional": "b391da8bdfaf2580d8a66bf1b2e0b47b6520e2ca22bc6aa092cf29bcaeb3312d",
+          "hdri": "b2d3eb39f6a317b654da8a7bbc1a1f81c12778b78020e5379267132192890746"
+        },
+        "grade": {
+          "status": "fail",
+          "emss": 62.27979,
+          "scores": [
+            96.21702,
+            47.70474,
+            82.54524,
+            36.34138,
+            0,
+            75.62581,
+            98.01517
+          ],
+          "reasons": [
+            "frequency.below80",
+            "structure.below80",
+            "relief.below80",
+            "roughness.below80",
+            "emss.below90"
+          ]
+        }
+      },
+      {
+        "side": "after",
+        "key": "730b6d3dfb8d90e6bce2341d26ee7e249e6d2afe6a211d0ac52724522d6ded13",
+        "raw": "ea62f5cd8932719c3fb3698ef59ca555ddebf6fb3ac07d1f7b0aa41a07cac6ff",
+        "statistics": {
+          "roughness": 0.969899,
+          "metallic": 0,
+          "angleDeg": [
+            0.6390403,
+            1.742255,
+            10.82134
+          ],
+          "heightM": [
+            -0.002574648,
+            -0.001796153,
+            -0.000973786
+          ],
+          "coverage": null,
+          "ao": null
+        },
+        "maps": {
+          "diffuse": "4bf9eaab9338dab61ca609ede71d7f3a90d9be718b7c2e7cc59a35a1452126e2",
+          "directional": "9443f9a571c72ce5c9a5be457268c7e721b9cf0b9fb0f114c9fc20726a01275a",
+          "hdri": "edc3f39d64bb6e5bfb40b898b6cc3eda787cb9f7464f058e462c26e92d20c042"
+        },
+        "grade": {
+          "status": "fail",
+          "emss": 86.74546,
+          "scores": [
+            96.7004,
+            58.9928,
+            90.95085,
+            79.65604,
+            86.4621,
+            97.1702,
+            99.91614
+          ],
+          "reasons": [
+            "frequency.below80",
+            "structure.below80",
+            "emss.below90"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "aerial_rocks_02",
+    "width": 1024,
+    "height": 1024,
+    "extentM": [
+      50,
+      50
+    ],
+    "channelRows": {
+      "color": 1024,
+      "normal": 1024,
+      "height": 1024,
+      "roughness": 1024
+    },
+    "negativeZ": 1,
+    "original": {
+      "statistics": {
+        "roughness": 0.8164108,
+        "metallic": 0,
+        "angleDeg": [
+          5.603788,
+          18.04958,
+          40.78326
+        ],
+        "heightM": [
+          -1.504383,
+          0.02159537,
+          1.21302
+        ],
+        "coverage": null,
+        "ao": null
+      },
+      "maps": {
+        "diffuse": "b94cfc9b2208a5fb10ee10ca47676d3417729591bfacc9cee3558a0c53fdcfa5",
+        "directional": "db255641d047a69e362d000310f7a726498121f332fbf8bd32879f0dc14cae7d",
+        "hdri": "be0edc3f1fd005e77d75281c66de5b26c22b95559b9cb77bc1305526d28f1368"
+      }
+    },
+    "samples": [
+      {
+        "side": "before",
+        "key": "7e562ee0077c0bd2f544ee1facf396e6ba6484f6e72becc117634eb7ec37e4c3",
+        "raw": "b82ac50f8f5d3b9e32207aad58a81116f70634ec88c36af4c93cbe1fde22237a",
+        "statistics": {
+          "roughness": 0.8556524,
+          "metallic": 0,
+          "angleDeg": [
+            3.092555,
+            18.61938,
+            43.20351
+          ],
+          "heightM": [
+            -0.04596135,
+            -0.01069599,
+            0.01908825
+          ],
+          "coverage": null,
+          "ao": null
+        },
+        "maps": {
+          "diffuse": "04d602275f5b2b4d817ab8d92ebd76de1328a7afe0b9937bb48e5a1e002a1dbd",
+          "directional": "ecb3750805e20d4619d1c0362b57ad58472aed79ddc1ba8f91a7b173892a5fb9",
+          "hdri": "476650e5c2ec9e2fe459b6d65c01cc05b9d0e6e6adc371d4ed90ef4a4b7274ca"
+        },
+        "grade": {
+          "status": "incomplete",
+          "emss": null,
+          "scores": [
+            null,
+            null,
+            78.29822,
+            41.93487,
+            null,
+            74.95394,
+            null
+          ],
+          "reasons": [
+            "normal.missing",
+            "capture.missing",
+            "appearance.missing",
+            "frequency.missing",
+            "relief.missing",
+            "lighting.missing"
+          ]
+        }
+      },
+      {
+        "side": "after",
+        "key": "d8104c7dc3a3ab8bb1b573ab58811c3d88c59390f19568242506de7ff954d67c",
+        "raw": "2ec82b6f45d3fe90c57f4e3c76e30a817a7b71654bf8b7c6c3eb319286bd0788",
+        "statistics": {
+          "roughness": 0.8509709,
+          "metallic": 0,
+          "angleDeg": [
+            17.98605,
+            65.13009,
+            82.49757
+          ],
+          "heightM": [
+            -1.701726,
+            -0.09960151,
+            1.007902
+          ],
+          "coverage": null,
+          "ao": null
+        },
+        "maps": {
+          "diffuse": "359aa59c4e739adc5b1c394e8d6fc4165eb5b2b22cc4cf0be1d292252e73b52e",
+          "directional": "e630a3154052ee5a7a02469dc6f08b97e82fbf90b6fb86f52a9792213fb4ae59",
+          "hdri": "1f20f3a25cc6a532ca0c7ce7fc34d20e0017e31948328472679f5cd976d5c920"
+        },
+        "grade": {
+          "status": "incomplete",
+          "emss": null,
+          "scores": [
+            null,
+            null,
+            90.18274,
+            82.52859,
+            null,
+            92.87738,
+            null
+          ],
+          "reasons": [
+            "normal.missing",
+            "capture.missing",
+            "appearance.missing",
+            "frequency.missing",
+            "relief.missing",
+            "lighting.missing"
+          ]
+        }
+      }
+    ]
+  }
+]

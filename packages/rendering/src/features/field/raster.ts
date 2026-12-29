@@ -46,6 +46,18 @@ export function squareSpacing({ x, z }: FieldPlan['ir']['lattice']): number | nu
 
 const mostEdits = 64
 
+// Version numbers are local to a branch. Keep only opaque identity tokens for the
+// previous edits so an active raster never retains the pixel buffers of its parents.
+const ancestry = new WeakMap<Raster, readonly object[]>()
+function revisions(raster: Raster): readonly object[] {
+  let tokens = ancestry.get(raster)
+  if (!tokens) {
+    tokens = [{}]
+    ancestry.set(raster, tokens)
+  }
+  return tokens
+}
+
 /** Declares a lattice of a given size around a place. The size is rounded up to whole steps. */
 export function gridOf(
   options: Readonly<{
@@ -128,12 +140,14 @@ export function editRaster(
         const at = (j * columns + i) * channels + c
         data[at] = change(data[at], i, j, c)
       }
-  return Object.freeze({
+  const next = Object.freeze({
     ...raster,
     data,
     version: raster.version + 1,
     edits: [...raster.edits, { x, y, width, height }].slice(-mostEdits),
   })
+  ancestry.set(next, [{}, ...revisions(raster).slice(0, mostEdits)])
+  return next
 }
 
 /** Returns what differs from an earlier version: null for nothing, the smallest region around all
@@ -141,9 +155,14 @@ export function editRaster(
 export function changedRegion(raster: Raster, known: Raster | null): Region | null {
   if (known === raster) return null
   const steps = known ? raster.version - known.version : -1
-  if (known?.lineage !== raster.lineage || steps < 0 || steps > raster.edits.length)
+  if (
+    !known ||
+    known.lineage !== raster.lineage ||
+    steps <= 0 ||
+    steps > raster.edits.length ||
+    revisions(raster)[steps] !== revisions(known)[0]
+  )
     return { x: 0, y: 0, width: raster.columns, height: raster.rows }
-  if (steps === 0) return null
   const parts = raster.edits.slice(-steps)
   const x = Math.min(...parts.map((item) => item.x))
   const y = Math.min(...parts.map((item) => item.y))

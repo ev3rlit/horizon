@@ -1,0 +1,108 @@
+{
+  "kind": "rendering.source",
+  "version": 1,
+  "id": "peeling",
+  "program": {
+    "version": 1,
+    "compose": [
+      {
+        "use": "room@1",
+        "options": {}
+      },
+      {
+        "use": "finish@1",
+        "options": {
+          "id": "concrete",
+          "body": {
+            "version": 1,
+            "compose": [
+              {
+                "use": "cast@1",
+                "options": {
+                  "as": "stone",
+                  "seed": 7
+                }
+              },
+              {
+                "use": "spall@1",
+                "options": {
+                  "as": "damage",
+                  "seed": 7,
+                  "amount": 1
+                }
+              },
+              {
+                "use": "expose@1",
+                "options": {
+                  "as": "finish",
+                  "seed": 7,
+                  "mask": {
+                    "ref": "damage"
+                  },
+                  "from": {
+                    "ref": "stone"
+                  }
+                }
+              }
+            ]
+          },
+          "out": {
+            "ref": "finish"
+          }
+        }
+      },
+      {
+        "use": "finish@1",
+        "options": {
+          "id": "steel",
+          "body": {
+            "version": 1,
+            "compose": [
+              {
+                "use": "surface@1",
+                "options": {
+                  "as": "paint",
+                  "color": [0.3, 0.1, 0.06],
+                  "roughness": 0.64
+                }
+              },
+              {
+                "use": "brushed@1",
+                "options": {
+                  "as": "metal",
+                  "seed": 7
+                }
+              },
+              {
+                "use": "spall@1",
+                "options": {
+                  "as": "damage",
+                  "seed": 7,
+                  "amount": 1
+                }
+              },
+              {
+                "use": "coat@1",
+                "options": {
+                  "as": "finish",
+                  "base": {
+                    "ref": "paint"
+                  },
+                  "top": {
+                    "ref": "metal"
+                  },
+                  "share": {
+                    "ref": "damage"
+                  }
+                }
+              }
+            ]
+          },
+          "out": {
+            "ref": "finish"
+          }
+        }
+      }
+    ]
+  }
+}

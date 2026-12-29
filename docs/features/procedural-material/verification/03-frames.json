@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "Front-lit chart display comparison",
+  "size": [
+    1024,
+    1024
+  ],
+  "encoding": "RGB8 / 255",
+  "emss": null,
+  "rows": [
+    {
+      "name": "reference",
+      "webgpu": {
+        "file": "webgpu-reference.png",
+        "sha256": "0aaa193f8d842a4dadaae9c83ef91f4664dcbca2dd315d07eaa47b53b0a09975",
+        "meanRGB": [
+          0.3625490375593597,
+          0.3407900567148246,
+          0.3112309549369064
+        ]
+      },
+      "webgl2": {
+        "file": "webgl2-reference.png",
+        "sha256": "011833d4ffa9973ea39f75d221f220147d1a98f0e1f5cf81091dea208ea14c4a",
+        "meanRGB": [
+          0.3625490338194604,
+          0.3407900567148246,
+          0.3112309549369064
+        ]
+      },
+      "backendDelta": {
+        "meanAbsoluteRGB": 1.2466330933415032e-9,
+        "maxAbsoluteRGB": 0.00392156862745098
+      }
+    },
+    {
+      "name": "A",
+      "webgpu": {
+        "file": "webgpu-A.png",
+        "sha256": "fb36e692409ea458c46f5af54ac5b7cf3b54d17036ef72bb30b239bde78ea89a",
+        "meanRGB": [
+          0.4740189533607633,
+          0.4675765467625038,
+          0.45148394715552237
+        ]
+      },
+      "webgl2": {
+        "file": "webgl2-A.png",
+        "sha256": "fb36e692409ea458c46f5af54ac5b7cf3b54d17036ef72bb30b239bde78ea89a",
+        "meanRGB": [
+          0.4740189533607633,
+          0.4675765467625038,
+          0.45148394715552237
+        ]
+      },
+      "backendDelta": {
+        "meanAbsoluteRGB": 0,
+        "maxAbsoluteRGB": 0
+      }
+    },
+    {
+      "name": "B",
+      "webgpu": {
+        "file": "webgpu-B.png",
+        "sha256": "f5e43d88af2d730a9e4730eb06beb64f20b48a299419afc644ecd84e91926b8c",
+        "meanRGB": [
+          0.36136801102582145,
+          0.3400184369554707,
+          0.31127381792255476
+        ]
+      },
+      "webgl2": {
+        "file": "webgl2-B.png",
+        "sha256": "69fb14e0bb9eec601507e113a54a84157dc313de0e1af27d7f519c24b0d5a0a2",
+        "meanRGB": [
+          0.36136801102582145,
+          0.3400184369554707,
+          0.3112738141826555
+        ]
+      },
+      "backendDelta": {
+        "meanAbsoluteRGB": 1.2466330933415032e-9,
+        "maxAbsoluteRGB": 0.00392156862745098
+      }
+    },
+    {
+      "name": "C0",
+      "webgpu": {
+        "file": "webgpu-C0.png",
+        "sha256": "f4ac8f7d9c78b32e4c40513fd886bd3f835f5f7a3bb9a0d780368e66afda1d44",
+        "meanRGB": [
+          0.36144218818814144,
+          0.33953115051867916,
+          0.3088595334221335
+        ]
+      },
+      "webgl2": {
+        "file": "webgl2-C0.png",
+        "sha256": "8e89e399c3507bbc29cce7843709635e02c15f28a0d1392103b7a7a96da7bd1d",
+        "meanRGB": [
+          0.36144218818814144,
+          0.33953115051867916,
+          0.30885952968223424
+        ]
+      },
+      "backendDelta": {
+        "meanAbsoluteRGB": 1.2466330933415032e-9,
+        "maxAbsoluteRGB": 0.00392156862745098
+      }
+    },
+    {
+      "name": "C1",
+      "webgpu": {
+        "file": "webgpu-C1.png",
+        "sha256": "f0222a507632ba93508074dca5db84a4aff271c7a424c68a2edd361f35e031bb",
+        "meanRGB": [
+          0.36059921489042396,
+          0.3392778209611481,
+          0.31053641824161304
+        ]
+      },
+      "webgl2": {
+        "file": "webgl2-C1.png",
+        "sha256": "4e84fa222079c9d0d68b6f7e157e3fd57cf092f88afec8e2edf3df72eab04e69",
+        "meanRGB": [
+          0.36059921489042396,
+          0.3392778209611481,
+          0.31053641450171376
+        ]
+      },
+      "backendDelta": {
+        "meanAbsoluteRGB": 3.73989928002451e-9,
+        "maxAbsoluteRGB": 0.00392156862745098
+      }
+    }
+  ]
+}

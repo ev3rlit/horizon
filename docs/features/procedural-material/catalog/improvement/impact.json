@@ -1,0 +1,4936 @@
+{
+  "scope": "Native-grid frequency diagnosis on complete WebGPU comparisons. Fixed seed 7. Same candidate. A bound on a single grade, not a prediction or a new observation. A group membership does not establish causation.",
+  "revision": "1660619a01e65afb283b7a0ae3ffd22a7bc2208529aebe72d6dfa9a523688bdd",
+  "inputs": {
+    "grid-observations.jsonl": "c892a9c96b4fa4315387bf9f4ab1ad52bb9f4f285b439be5614f40523c376249",
+    "after.jsonl": "22de37f755c0607bc7efef2a3f1e4451ce8cb5382c998d12be55bca657dccfa2",
+    "negative-observations.jsonl": "c6596d0232287eae823ce6580c85c94a2ea4f7a64b8139c2337b0625215e31a1",
+    "before/development-observations.jsonl": "6fabf7b47df915453df4e0f6697587cb223a93616d9be650e7a1f561bae1a29e",
+    "../targets-878.tsv": "cef4c5d025c04a12332250fd83fd450f4169cc9b93786abf2e09eba4e59b493d"
+  },
+  "all": {
+    "n": 878,
+    "complete": 796,
+    "before": 74.85683,
+    "after": 87.58254,
+    "pass": 39,
+    "decreased": 28,
+    "pass128": 301,
+    "lostFrom128": 249,
+    "incompleteFrom128": 22,
+    "failedFrequency": 641,
+    "blockers": {
+      "luminance": 261,
+      "normal": 92,
+      "both": 31,
+      "joint": 257,
+      "boundary": 0
+    },
+    "onlyFrequency": 101,
+    "frequencyDespiteRelief": 439,
+    "medianLuma": 0.3202614,
+    "medianNormal": 0.2240372,
+    "control128": {
+      "higherWithLayout": 754,
+      "lowerWithLayout": 105
+    }
+  },
+  "deviceDisagreements": [],
+  "previousMisses": {
+    "n": 61,
+    "complete": 56,
+    "before": 73.00914,
+    "after": 87.38324,
+    "pass": 2,
+    "decreased": 0,
+    "pass128": 20,
+    "lostFrom128": 17,
+    "incompleteFrom128": 1,
+    "failedFrequency": 44,
+    "blockers": {
+      "luminance": 11,
+      "normal": 9,
+      "both": 0,
+      "joint": 24,
+      "boundary": 0
+    },
+    "onlyFrequency": 10,
+    "frequencyDespiteRelief": 29,
+    "medianLuma": 0.2554494,
+    "medianNormal": 0.2247202,
+    "control128": {
+      "higherWithLayout": 58,
+      "lowerWithLayout": 2
+    }
+  },
+  "closeDescriptions": {
+    "n": 80,
+    "complete": 65,
+    "before": 69.71161,
+    "after": 86.58685,
+    "pass": 5,
+    "decreased": 2,
+    "pass128": 38,
+    "lostFrom128": 27,
+    "incompleteFrom128": 6,
+    "failedFrequency": 38,
+    "blockers": {
+      "luminance": 22,
+      "normal": 3,
+      "both": 4,
+      "joint": 9,
+      "boundary": 0
+    },
+    "onlyFrequency": 4,
+    "frequencyDespiteRelief": 20,
+    "medianLuma": 0.3058501,
+    "medianNormal": 0.1737004,
+    "control128": {
+      "higherWithLayout": 67,
+      "lowerWithLayout": 7
+    }
+  },
+  "lowerWithLayout": {
+    "n": 105,
+    "complete": 100,
+    "before": 72.40721,
+    "after": 87.26137,
+    "pass": 2,
+    "decreased": 2,
+    "pass128": 18,
+    "lostFrom128": 14,
+    "incompleteFrom128": 2,
+    "failedFrequency": 92,
+    "blockers": {
+      "luminance": 62,
+      "normal": 7,
+      "both": 7,
+      "joint": 16,
+      "boundary": 0
+    },
+    "onlyFrequency": 14,
+    "frequencyDespiteRelief": 64,
+    "medianLuma": 0.4733346,
+    "medianNormal": 0.2240372,
+    "control128": {
+      "higherWithLayout": 0,
+      "lowerWithLayout": 105
+    }
+  },
+  "byPrimary": {
+    "band": {
+      "n": 74,
+      "complete": 63,
+      "before": 70.72231,
+      "after": 85.53072,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 7,
+      "lostFrom128": 5,
+      "incompleteFrom128": 2,
+      "failedFrequency": 62,
+      "blockers": {
+        "luminance": 23,
+        "normal": 11,
+        "both": 9,
+        "joint": 19,
+        "boundary": 0
+      },
+      "onlyFrequency": 7,
+      "frequencyDespiteRelief": 40,
+      "medianLuma": 0.4089686,
+      "medianNormal": 0.3460584,
+      "control128": {
+        "higherWithLayout": 52,
+        "lowerWithLayout": 20
+      }
+    },
+    "basket": {
+      "n": 2,
+      "complete": 2,
+      "before": 63.72823,
+      "after": 86.18591,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.09647252,
+      "medianNormal": 0.3149615,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "fissure": {
+      "n": 6,
+      "complete": 3,
+      "before": 81.07498,
+      "after": 87.07303,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.3196495,
+      "medianNormal": 0.1094479,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 1
+      }
+    },
+    "grain": {
+      "n": 150,
+      "complete": 137,
+      "before": 76.19114,
+      "after": 87.55155,
+      "pass": 11,
+      "decreased": 6,
+      "pass128": 81,
+      "lostFrom128": 65,
+      "incompleteFrom128": 8,
+      "failedFrequency": 89,
+      "blockers": {
+        "luminance": 37,
+        "normal": 3,
+        "both": 2,
+        "joint": 47,
+        "boundary": 0
+      },
+      "onlyFrequency": 13,
+      "frequencyDespiteRelief": 36,
+      "medianLuma": 0.3066807,
+      "medianNormal": 0.1715727,
+      "control128": {
+        "higherWithLayout": 147,
+        "lowerWithLayout": 2
+      }
+    },
+    "growth": {
+      "n": 104,
+      "complete": 87,
+      "before": 68.78862,
+      "after": 87.26137,
+      "pass": 8,
+      "decreased": 4,
+      "pass128": 28,
+      "lostFrom128": 22,
+      "incompleteFrom128": 0,
+      "failedFrequency": 52,
+      "blockers": {
+        "luminance": 15,
+        "normal": 12,
+        "both": 7,
+        "joint": 18,
+        "boundary": 0
+      },
+      "onlyFrequency": 7,
+      "frequencyDespiteRelief": 35,
+      "medianLuma": 0.2633572,
+      "medianNormal": 0.2028036,
+      "control128": {
+        "higherWithLayout": 85,
+        "lowerWithLayout": 9
+      }
+    },
+    "herringbone": {
+      "n": 15,
+      "complete": 15,
+      "before": 77.06077,
+      "after": 87.99917,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 10,
+      "lostFrom128": 10,
+      "incompleteFrom128": 0,
+      "failedFrequency": 14,
+      "blockers": {
+        "luminance": 5,
+        "normal": 4,
+        "both": 0,
+        "joint": 5,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 9,
+      "medianLuma": 0.2778386,
+      "medianNormal": 0.3366956,
+      "control128": {
+        "higherWithLayout": 15,
+        "lowerWithLayout": 0
+      }
+    },
+    "joint": {
+      "n": 264,
+      "complete": 246,
+      "before": 76.45971,
+      "after": 88.09386,
+      "pass": 12,
+      "decreased": 7,
+      "pass128": 86,
+      "lostFrom128": 72,
+      "incompleteFrom128": 5,
+      "failedFrequency": 198,
+      "blockers": {
+        "luminance": 31,
+        "normal": 51,
+        "both": 3,
+        "joint": 113,
+        "boundary": 0
+      },
+      "onlyFrequency": 34,
+      "frequencyDespiteRelief": 161,
+      "medianLuma": 0.2223403,
+      "medianNormal": 0.2687873,
+      "control128": {
+        "higherWithLayout": 259,
+        "lowerWithLayout": 5
+      }
+    },
+    "patch": {
+      "n": 225,
+      "complete": 209,
+      "before": 75.24573,
+      "after": 87.87477,
+      "pass": 7,
+      "decreased": 7,
+      "pass128": 77,
+      "lostFrom128": 63,
+      "incompleteFrom128": 7,
+      "failedFrequency": 195,
+      "blockers": {
+        "luminance": 135,
+        "normal": 10,
+        "both": 9,
+        "joint": 41,
+        "boundary": 0
+      },
+      "onlyFrequency": 37,
+      "frequencyDespiteRelief": 139,
+      "medianLuma": 0.4976062,
+      "medianNormal": 0.1858748,
+      "control128": {
+        "higherWithLayout": 163,
+        "lowerWithLayout": 62
+      }
+    },
+    "strand": {
+      "n": 5,
+      "complete": 4,
+      "before": 68.49481,
+      "after": 68.28723,
+      "pass": 0,
+      "decreased": 2,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 2,
+        "normal": 1,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.3213699,
+      "medianNormal": 0.123464,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "weave": {
+      "n": 33,
+      "complete": 30,
+      "before": 74.39764,
+      "after": 84.44911,
+      "pass": 1,
+      "decreased": 2,
+      "pass128": 9,
+      "lostFrom128": 9,
+      "incompleteFrom128": 0,
+      "failedFrequency": 24,
+      "blockers": {
+        "luminance": 12,
+        "normal": 0,
+        "both": 1,
+        "joint": 11,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 15,
+      "medianLuma": 0.3857442,
+      "medianNormal": 0.1616375,
+      "control128": {
+        "higherWithLayout": 24,
+        "lowerWithLayout": 6
+      }
+    }
+  },
+  "bySecondary": {
+    "band": {
+      "n": 116,
+      "complete": 103,
+      "before": 74.02358,
+      "after": 86.23815,
+      "pass": 2,
+      "decreased": 5,
+      "pass128": 36,
+      "lostFrom128": 29,
+      "incompleteFrom128": 5,
+      "failedFrequency": 88,
+      "blockers": {
+        "luminance": 35,
+        "normal": 24,
+        "both": 4,
+        "joint": 25,
+        "boundary": 0
+      },
+      "onlyFrequency": 6,
+      "frequencyDespiteRelief": 53,
+      "medianLuma": 0.3158714,
+      "medianNormal": 0.2771415,
+      "control128": {
+        "higherWithLayout": 101,
+        "lowerWithLayout": 11
+      }
+    },
+    "fissure": {
+      "n": 100,
+      "complete": 83,
+      "before": 77.29785,
+      "after": 88.51825,
+      "pass": 5,
+      "decreased": 0,
+      "pass128": 34,
+      "lostFrom128": 25,
+      "incompleteFrom128": 4,
+      "failedFrequency": 70,
+      "blockers": {
+        "luminance": 36,
+        "normal": 6,
+        "both": 1,
+        "joint": 27,
+        "boundary": 0
+      },
+      "onlyFrequency": 19,
+      "frequencyDespiteRelief": 56,
+      "medianLuma": 0.369435,
+      "medianNormal": 0.1892824,
+      "control128": {
+        "higherWithLayout": 77,
+        "lowerWithLayout": 22
+      }
+    },
+    "grain": {
+      "n": 301,
+      "complete": 277,
+      "before": 73.21937,
+      "after": 87.71864,
+      "pass": 8,
+      "decreased": 7,
+      "pass128": 95,
+      "lostFrom128": 84,
+      "incompleteFrom128": 4,
+      "failedFrequency": 231,
+      "blockers": {
+        "luminance": 106,
+        "normal": 26,
+        "both": 13,
+        "joint": 86,
+        "boundary": 0
+      },
+      "onlyFrequency": 36,
+      "frequencyDespiteRelief": 172,
+      "medianLuma": 0.3447116,
+      "medianNormal": 0.2418116,
+      "control128": {
+        "higherWithLayout": 249,
+        "lowerWithLayout": 47
+      }
+    },
+    "growth": {
+      "n": 23,
+      "complete": 20,
+      "before": 71.12738,
+      "after": 86.62117,
+      "pass": 2,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 15,
+      "blockers": {
+        "luminance": 3,
+        "normal": 7,
+        "both": 1,
+        "joint": 4,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 10,
+      "medianLuma": 0.2314617,
+      "medianNormal": 0.2798054,
+      "control128": {
+        "higherWithLayout": 21,
+        "lowerWithLayout": 1
+      }
+    },
+    "joint": {
+      "n": 29,
+      "complete": 28,
+      "before": 74.92474,
+      "after": 87.10487,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 16,
+      "lostFrom128": 16,
+      "incompleteFrom128": 0,
+      "failedFrequency": 27,
+      "blockers": {
+        "luminance": 7,
+        "normal": 8,
+        "both": 3,
+        "joint": 9,
+        "boundary": 0
+      },
+      "onlyFrequency": 4,
+      "frequencyDespiteRelief": 16,
+      "medianLuma": 0.3078592,
+      "medianNormal": 0.3685239,
+      "control128": {
+        "higherWithLayout": 27,
+        "lowerWithLayout": 2
+      }
+    },
+    "patch": {
+      "n": 192,
+      "complete": 181,
+      "before": 77.46534,
+      "after": 87.7058,
+      "pass": 13,
+      "decreased": 11,
+      "pass128": 70,
+      "lostFrom128": 58,
+      "incompleteFrom128": 5,
+      "failedFrequency": 136,
+      "blockers": {
+        "luminance": 40,
+        "normal": 19,
+        "both": 7,
+        "joint": 70,
+        "boundary": 0
+      },
+      "onlyFrequency": 28,
+      "frequencyDespiteRelief": 94,
+      "medianLuma": 0.2908695,
+      "medianNormal": 0.2092554,
+      "control128": {
+        "higherWithLayout": 181,
+        "lowerWithLayout": 9
+      }
+    },
+    "pool": {
+      "n": 41,
+      "complete": 35,
+      "before": 75.86343,
+      "after": 87.24464,
+      "pass": 4,
+      "decreased": 1,
+      "pass128": 21,
+      "lostFrom128": 13,
+      "incompleteFrom128": 4,
+      "failedFrequency": 27,
+      "blockers": {
+        "luminance": 12,
+        "normal": 0,
+        "both": 1,
+        "joint": 14,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 11,
+      "medianLuma": 0.3510143,
+      "medianNormal": 0.2165557,
+      "control128": {
+        "higherWithLayout": 34,
+        "lowerWithLayout": 6
+      }
+    },
+    "strand": {
+      "n": 49,
+      "complete": 45,
+      "before": 73.73733,
+      "after": 86.30573,
+      "pass": 4,
+      "decreased": 3,
+      "pass128": 16,
+      "lostFrom128": 13,
+      "incompleteFrom128": 0,
+      "failedFrequency": 32,
+      "blockers": {
+        "luminance": 14,
+        "normal": 2,
+        "both": 1,
+        "joint": 15,
+        "boundary": 0
+      },
+      "onlyFrequency": 3,
+      "frequencyDespiteRelief": 14,
+      "medianLuma": 0.3358969,
+      "medianNormal": 0.1177993,
+      "control128": {
+        "higherWithLayout": 39,
+        "lowerWithLayout": 6
+      }
+    },
+    "vein": {
+      "n": 26,
+      "complete": 23,
+      "before": 73.08465,
+      "after": 87.84066,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 12,
+      "lostFrom128": 11,
+      "incompleteFrom128": 0,
+      "failedFrequency": 15,
+      "blockers": {
+        "luminance": 8,
+        "normal": 0,
+        "both": 0,
+        "joint": 7,
+        "boundary": 0
+      },
+      "onlyFrequency": 4,
+      "frequencyDespiteRelief": 13,
+      "medianLuma": 0.3467485,
+      "medianNormal": 0.1414283,
+      "control128": {
+        "higherWithLayout": 24,
+        "lowerWithLayout": 1
+      }
+    },
+    "weave": {
+      "n": 1,
+      "complete": 1,
+      "before": 66.45497,
+      "after": 84.76047,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.3136445,
+      "medianNormal": 0.07455992,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    }
+  },
+  "byJoin": {
+    "cover": {
+      "n": 109,
+      "complete": 100,
+      "before": 77.00166,
+      "after": 87.58607,
+      "pass": 7,
+      "decreased": 5,
+      "pass128": 43,
+      "lostFrom128": 34,
+      "incompleteFrom128": 5,
+      "failedFrequency": 72,
+      "blockers": {
+        "luminance": 20,
+        "normal": 8,
+        "both": 4,
+        "joint": 40,
+        "boundary": 0
+      },
+      "onlyFrequency": 8,
+      "frequencyDespiteRelief": 33,
+      "medianLuma": 0.2903593,
+      "medianNormal": 0.184514,
+      "control128": {
+        "higherWithLayout": 97,
+        "lowerWithLayout": 11
+      }
+    },
+    "cut": {
+      "n": 351,
+      "complete": 312,
+      "before": 74.85683,
+      "after": 87.92893,
+      "pass": 14,
+      "decreased": 4,
+      "pass128": 119,
+      "lostFrom128": 95,
+      "incompleteFrom128": 11,
+      "failedFrequency": 266,
+      "blockers": {
+        "luminance": 112,
+        "normal": 39,
+        "both": 7,
+        "joint": 108,
+        "boundary": 0
+      },
+      "onlyFrequency": 52,
+      "frequencyDespiteRelief": 202,
+      "medianLuma": 0.3196495,
+      "medianNormal": 0.2439352,
+      "control128": {
+        "higherWithLayout": 289,
+        "lowerWithLayout": 56
+      }
+    },
+    "inlay": {
+      "n": 92,
+      "complete": 81,
+      "before": 72.54805,
+      "after": 87.21332,
+      "pass": 8,
+      "decreased": 6,
+      "pass128": 36,
+      "lostFrom128": 29,
+      "incompleteFrom128": 0,
+      "failedFrequency": 51,
+      "blockers": {
+        "luminance": 29,
+        "normal": 1,
+        "both": 1,
+        "joint": 20,
+        "boundary": 0
+      },
+      "onlyFrequency": 5,
+      "frequencyDespiteRelief": 38,
+      "medianLuma": 0.3205968,
+      "medianNormal": 0.1589695,
+      "control128": {
+        "higherWithLayout": 81,
+        "lowerWithLayout": 2
+      }
+    },
+    "inside": {
+      "n": 99,
+      "complete": 92,
+      "before": 76.6125,
+      "after": 87.16752,
+      "pass": 3,
+      "decreased": 2,
+      "pass128": 32,
+      "lostFrom128": 30,
+      "incompleteFrom128": 0,
+      "failedFrequency": 81,
+      "blockers": {
+        "luminance": 19,
+        "normal": 26,
+        "both": 1,
+        "joint": 35,
+        "boundary": 0
+      },
+      "onlyFrequency": 15,
+      "frequencyDespiteRelief": 62,
+      "medianLuma": 0.2458005,
+      "medianNormal": 0.3056602,
+      "control128": {
+        "higherWithLayout": 97,
+        "lowerWithLayout": 1
+      }
+    },
+    "open": {
+      "n": 4,
+      "complete": 2,
+      "before": 77.30434,
+      "after": 77.6241,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 1,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2538517,
+      "medianNormal": 0.2426594,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 0
+      }
+    },
+    "polish": {
+      "n": 69,
+      "complete": 65,
+      "before": 72.97678,
+      "after": 86.83584,
+      "pass": 3,
+      "decreased": 4,
+      "pass128": 18,
+      "lostFrom128": 15,
+      "incompleteFrom128": 2,
+      "failedFrequency": 52,
+      "blockers": {
+        "luminance": 19,
+        "normal": 5,
+        "both": 6,
+        "joint": 22,
+        "boundary": 0
+      },
+      "onlyFrequency": 5,
+      "frequencyDespiteRelief": 32,
+      "medianLuma": 0.3213699,
+      "medianNormal": 0.2254545,
+      "control128": {
+        "higherWithLayout": 56,
+        "lowerWithLayout": 11
+      }
+    },
+    "raise": {
+      "n": 154,
+      "complete": 144,
+      "before": 74.71307,
+      "after": 86.71191,
+      "pass": 4,
+      "decreased": 7,
+      "pass128": 52,
+      "lostFrom128": 45,
+      "incompleteFrom128": 4,
+      "failedFrequency": 117,
+      "blockers": {
+        "luminance": 62,
+        "normal": 13,
+        "both": 11,
+        "joint": 31,
+        "boundary": 0
+      },
+      "onlyFrequency": 16,
+      "frequencyDespiteRelief": 72,
+      "medianLuma": 0.4050871,
+      "medianNormal": 0.1963167,
+      "control128": {
+        "higherWithLayout": 130,
+        "lowerWithLayout": 24
+      }
+    }
+  },
+  "byRoute": {
+    "D001": {
+      "n": 1,
+      "complete": 1,
+      "before": 79.67853,
+      "after": 89.5217,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2021584,
+      "medianNormal": 0.07716443,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D002": {
+      "n": 2,
+      "complete": 2,
+      "before": 81.70909,
+      "after": 89.73815,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2285118,
+      "medianNormal": 0.04412123,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D003": {
+      "n": 2,
+      "complete": 2,
+      "before": 65.99814,
+      "after": 86.20768,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.304142,
+      "medianNormal": 0.09232285,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D004": {
+      "n": 10,
+      "complete": 10,
+      "before": 80.36448,
+      "after": 89.08499,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 7,
+      "lostFrom128": 7,
+      "incompleteFrom128": 0,
+      "failedFrequency": 8,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 0,
+        "joint": 4,
+        "boundary": 0
+      },
+      "onlyFrequency": 2,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.3952525,
+      "medianNormal": 0.1092649,
+      "control128": {
+        "higherWithLayout": 10,
+        "lowerWithLayout": 0
+      }
+    },
+    "D005": {
+      "n": 1,
+      "complete": 1,
+      "before": 63.60003,
+      "after": 76.25023,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.3393994,
+      "medianNormal": 0.1992747,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D006": {
+      "n": 2,
+      "complete": 2,
+      "before": 78.70608,
+      "after": 87.71864,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.7059876,
+      "medianNormal": 0.1767926,
+      "control128": {
+        "higherWithLayout": 0,
+        "lowerWithLayout": 2
+      }
+    },
+    "D007": {
+      "n": 2,
+      "complete": 2,
+      "before": 58.55016,
+      "after": 82.91504,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.8784804,
+      "medianNormal": 0.3289632,
+      "control128": {
+        "higherWithLayout": 0,
+        "lowerWithLayout": 2
+      }
+    },
+    "D008": {
+      "n": 2,
+      "complete": 2,
+      "before": 79.29221,
+      "after": 89.74004,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.356717,
+      "medianNormal": 0.209718,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D009": {
+      "n": 2,
+      "complete": 2,
+      "before": 63.72823,
+      "after": 86.18591,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.09647252,
+      "medianNormal": 0.3149615,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D010": {
+      "n": 5,
+      "complete": 5,
+      "before": 81.17722,
+      "after": 87.20385,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 0,
+        "normal": 1,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.229129,
+      "medianNormal": 0.1863424,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "D011": {
+      "n": 10,
+      "complete": 10,
+      "before": 72.21782,
+      "after": 88.29043,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 7,
+      "lostFrom128": 7,
+      "incompleteFrom128": 0,
+      "failedFrequency": 9,
+      "blockers": {
+        "luminance": 4,
+        "normal": 1,
+        "both": 0,
+        "joint": 4,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 8,
+      "medianLuma": 0.2624609,
+      "medianNormal": 0.2798597,
+      "control128": {
+        "higherWithLayout": 10,
+        "lowerWithLayout": 0
+      }
+    },
+    "D012": {
+      "n": 64,
+      "complete": 59,
+      "before": 75.31001,
+      "after": 88.10545,
+      "pass": 3,
+      "decreased": 1,
+      "pass128": 12,
+      "lostFrom128": 10,
+      "incompleteFrom128": 0,
+      "failedFrequency": 51,
+      "blockers": {
+        "luminance": 0,
+        "normal": 12,
+        "both": 0,
+        "joint": 39,
+        "boundary": 0
+      },
+      "onlyFrequency": 7,
+      "frequencyDespiteRelief": 43,
+      "medianLuma": 0.1731489,
+      "medianNormal": 0.3144764,
+      "control128": {
+        "higherWithLayout": 61,
+        "lowerWithLayout": 3
+      }
+    },
+    "D013": {
+      "n": 3,
+      "complete": 2,
+      "before": 77.46534,
+      "after": 86.97958,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.1495072,
+      "medianNormal": 0.363859,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D014": {
+      "n": 5,
+      "complete": 5,
+      "before": 77.27375,
+      "after": 87.74509,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 3,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 2,
+        "normal": 1,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.2940655,
+      "medianNormal": 0.2426599,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "D015": {
+      "n": 5,
+      "complete": 5,
+      "before": 77.61623,
+      "after": 88.60413,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 5,
+      "blockers": {
+        "luminance": 1,
+        "normal": 1,
+        "both": 1,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 5,
+      "medianLuma": 0.3224079,
+      "medianNormal": 0.314216,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "D016": {
+      "n": 4,
+      "complete": 3,
+      "before": 68.28942,
+      "after": 90.42444,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 2,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.1822088,
+      "medianNormal": 0.2593419,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 0
+      }
+    },
+    "D017": {
+      "n": 4,
+      "complete": 4,
+      "before": 63.34976,
+      "after": 83.86304,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.3790535,
+      "medianNormal": 0.147743,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 0
+      }
+    },
+    "D018": {
+      "n": 5,
+      "complete": 5,
+      "before": 77.36205,
+      "after": 85.74084,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 3,
+      "lostFrom128": 3,
+      "incompleteFrom128": 0,
+      "failedFrequency": 5,
+      "blockers": {
+        "luminance": 1,
+        "normal": 3,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.2778386,
+      "medianNormal": 0.4423122,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "D019": {
+      "n": 22,
+      "complete": 22,
+      "before": 80.63902,
+      "after": 88.23469,
+      "pass": 1,
+      "decreased": 2,
+      "pass128": 8,
+      "lostFrom128": 8,
+      "incompleteFrom128": 0,
+      "failedFrequency": 18,
+      "blockers": {
+        "luminance": 3,
+        "normal": 2,
+        "both": 0,
+        "joint": 13,
+        "boundary": 0
+      },
+      "onlyFrequency": 6,
+      "frequencyDespiteRelief": 16,
+      "medianLuma": 0.2490304,
+      "medianNormal": 0.2408629,
+      "control128": {
+        "higherWithLayout": 22,
+        "lowerWithLayout": 0
+      }
+    },
+    "D020": {
+      "n": 6,
+      "complete": 6,
+      "before": 73.00914,
+      "after": 86.13964,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 6,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 1,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.510705,
+      "medianNormal": 0.255125,
+      "control128": {
+        "higherWithLayout": 6,
+        "lowerWithLayout": 0
+      }
+    },
+    "D021": {
+      "n": 7,
+      "complete": 6,
+      "before": 77.0467,
+      "after": 89.12039,
+      "pass": 2,
+      "decreased": 0,
+      "pass128": 6,
+      "lostFrom128": 3,
+      "incompleteFrom128": 1,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.1730465,
+      "medianNormal": 0.1137927,
+      "control128": {
+        "higherWithLayout": 7,
+        "lowerWithLayout": 0
+      }
+    },
+    "D022": {
+      "n": 16,
+      "complete": 15,
+      "before": 73.03619,
+      "after": 86.24154,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 4,
+      "incompleteFrom128": 0,
+      "failedFrequency": 15,
+      "blockers": {
+        "luminance": 0,
+        "normal": 11,
+        "both": 0,
+        "joint": 4,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 10,
+      "medianLuma": 0.197248,
+      "medianNormal": 0.4461034,
+      "control128": {
+        "higherWithLayout": 16,
+        "lowerWithLayout": 0
+      }
+    },
+    "D023": {
+      "n": 6,
+      "complete": 6,
+      "before": 71.20403,
+      "after": 85.97358,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 5,
+      "blockers": {
+        "luminance": 0,
+        "normal": 1,
+        "both": 0,
+        "joint": 4,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 5,
+      "medianLuma": 0.2147221,
+      "medianNormal": 0.2396803,
+      "control128": {
+        "higherWithLayout": 6,
+        "lowerWithLayout": 0
+      }
+    },
+    "D024": {
+      "n": 3,
+      "complete": 3,
+      "before": 68.34063,
+      "after": 90.64848,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.1940034,
+      "medianNormal": 0.2622419,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D025": {
+      "n": 14,
+      "complete": 10,
+      "before": 71.1626,
+      "after": 84.75768,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 1,
+      "incompleteFrom128": 1,
+      "failedFrequency": 10,
+      "blockers": {
+        "luminance": 4,
+        "normal": 5,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 7,
+      "medianLuma": 0.3434247,
+      "medianNormal": 0.3922631,
+      "control128": {
+        "higherWithLayout": 11,
+        "lowerWithLayout": 2
+      }
+    },
+    "D026": {
+      "n": 1,
+      "complete": 1,
+      "before": 67.52473,
+      "after": 86.31876,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.3725719,
+      "medianNormal": 0.1397068,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D027": {
+      "n": 2,
+      "complete": 2,
+      "before": 67.37697,
+      "after": 87.06169,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.1341098,
+      "medianNormal": 0.1087706,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D028": {
+      "n": 25,
+      "complete": 25,
+      "before": 69.27961,
+      "after": 89.03736,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 8,
+      "lostFrom128": 8,
+      "incompleteFrom128": 0,
+      "failedFrequency": 25,
+      "blockers": {
+        "luminance": 16,
+        "normal": 4,
+        "both": 1,
+        "joint": 4,
+        "boundary": 0
+      },
+      "onlyFrequency": 6,
+      "frequencyDespiteRelief": 20,
+      "medianLuma": 0.4976062,
+      "medianNormal": 0.1915676,
+      "control128": {
+        "higherWithLayout": 18,
+        "lowerWithLayout": 7
+      }
+    },
+    "D029": {
+      "n": 6,
+      "complete": 6,
+      "before": 70.31629,
+      "after": 80.42415,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 6,
+      "blockers": {
+        "luminance": 0,
+        "normal": 5,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.2591767,
+      "medianNormal": 0.4805804,
+      "control128": {
+        "higherWithLayout": 6,
+        "lowerWithLayout": 0
+      }
+    },
+    "D030": {
+      "n": 18,
+      "complete": 18,
+      "before": 73.61738,
+      "after": 87.32728,
+      "pass": 1,
+      "decreased": 1,
+      "pass128": 12,
+      "lostFrom128": 11,
+      "incompleteFrom128": 0,
+      "failedFrequency": 7,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 5,
+        "boundary": 0
+      },
+      "onlyFrequency": 3,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.2788175,
+      "medianNormal": 0.05924697,
+      "control128": {
+        "higherWithLayout": 18,
+        "lowerWithLayout": 0
+      }
+    },
+    "D031": {
+      "n": 4,
+      "complete": 4,
+      "before": 72.42514,
+      "after": 87.58607,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.256276,
+      "medianNormal": 0.1865932,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 1
+      }
+    },
+    "D032": {
+      "n": 2,
+      "complete": 2,
+      "before": 82.07387,
+      "after": 86.72695,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.4050871,
+      "medianNormal": 0.08882676,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D033": {
+      "n": 4,
+      "complete": 3,
+      "before": 74.92474,
+      "after": 89.72172,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 1,
+        "normal": 1,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.3423284,
+      "medianNormal": 0.3396166,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 1
+      }
+    },
+    "D034": {
+      "n": 7,
+      "complete": 7,
+      "before": 75.08822,
+      "after": 84.51675,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 7,
+      "blockers": {
+        "luminance": 6,
+        "normal": 0,
+        "both": 1,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 5,
+      "medianLuma": 0.6497484,
+      "medianNormal": 0.3238682,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 4
+      }
+    },
+    "D035": {
+      "n": 34,
+      "complete": 33,
+      "before": 73.62919,
+      "after": 87.64948,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 18,
+      "lostFrom128": 17,
+      "incompleteFrom128": 0,
+      "failedFrequency": 32,
+      "blockers": {
+        "luminance": 24,
+        "normal": 2,
+        "both": 0,
+        "joint": 6,
+        "boundary": 0
+      },
+      "onlyFrequency": 5,
+      "frequencyDespiteRelief": 24,
+      "medianLuma": 0.5182798,
+      "medianNormal": 0.1599958,
+      "control128": {
+        "higherWithLayout": 27,
+        "lowerWithLayout": 7
+      }
+    },
+    "D036": {
+      "n": 4,
+      "complete": 4,
+      "before": 82.00742,
+      "after": 88.59465,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 2,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.3626065,
+      "medianNormal": 0.2743155,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 1
+      }
+    },
+    "D037": {
+      "n": 1,
+      "complete": 1,
+      "before": 75.73935,
+      "after": 87.10487,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 1,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.3921542,
+      "medianNormal": 0.43439,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D038": {
+      "n": 10,
+      "complete": 10,
+      "before": 73.19381,
+      "after": 88.47106,
+      "pass": 2,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 8,
+      "blockers": {
+        "luminance": 2,
+        "normal": 2,
+        "both": 0,
+        "joint": 4,
+        "boundary": 0
+      },
+      "onlyFrequency": 2,
+      "frequencyDespiteRelief": 5,
+      "medianLuma": 0.2007539,
+      "medianNormal": 0.201875,
+      "control128": {
+        "higherWithLayout": 10,
+        "lowerWithLayout": 0
+      }
+    },
+    "D039": {
+      "n": 12,
+      "complete": 11,
+      "before": 81.01242,
+      "after": 88.38481,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 7,
+      "lostFrom128": 7,
+      "incompleteFrom128": 0,
+      "failedFrequency": 6,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 5,
+        "boundary": 0
+      },
+      "onlyFrequency": 2,
+      "frequencyDespiteRelief": 6,
+      "medianLuma": 0.2794621,
+      "medianNormal": 0.1844871,
+      "control128": {
+        "higherWithLayout": 12,
+        "lowerWithLayout": 0
+      }
+    },
+    "D040": {
+      "n": 1,
+      "complete": 1,
+      "before": 73.30896,
+      "after": 85.00005,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.6822953,
+      "medianNormal": 0.03737021,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D041": {
+      "n": 5,
+      "complete": 4,
+      "before": 82.99337,
+      "after": 89.22968,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 3,
+      "incompleteFrom128": 1,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 3,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.3446951,
+      "medianNormal": 0.09841615,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 1
+      }
+    },
+    "D042": {
+      "n": 9,
+      "complete": 9,
+      "before": 79.93202,
+      "after": 89.35504,
+      "pass": 2,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 4,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.1702111,
+      "medianNormal": 0.0825501,
+      "control128": {
+        "higherWithLayout": 9,
+        "lowerWithLayout": 0
+      }
+    },
+    "D043": {
+      "n": 1,
+      "complete": 0,
+      "before": null,
+      "after": null,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 0,
+      "incompleteFrom128": 1,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": null,
+      "medianNormal": null,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D044": {
+      "n": 4,
+      "complete": 4,
+      "before": 77.08163,
+      "after": 84.73377,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 3,
+      "lostFrom128": 3,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.3519298,
+      "medianNormal": 0.1377441,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 0
+      }
+    },
+    "D045": {
+      "n": 1,
+      "complete": 1,
+      "before": 73.71699,
+      "after": 78.93551,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.4277743,
+      "medianNormal": 0.05491178,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D046": {
+      "n": 3,
+      "complete": 3,
+      "before": 75.30708,
+      "after": 87.05742,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 3,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.3477707,
+      "medianNormal": 0.1132427,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D047": {
+      "n": 1,
+      "complete": 1,
+      "before": 65.36567,
+      "after": 81.49141,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.6326453,
+      "medianNormal": 0.1112147,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D048": {
+      "n": 5,
+      "complete": 4,
+      "before": 72.81941,
+      "after": 86.00321,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 3,
+      "lostFrom128": 3,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 3,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2456475,
+      "medianNormal": 0.2124122,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 0
+      }
+    },
+    "D049": {
+      "n": 7,
+      "complete": 6,
+      "before": 72.77707,
+      "after": 82.97669,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.3659713,
+      "medianNormal": 0.1892824,
+      "control128": {
+        "higherWithLayout": 7,
+        "lowerWithLayout": 0
+      }
+    },
+    "D050": {
+      "n": 9,
+      "complete": 9,
+      "before": 74.03614,
+      "after": 83.06827,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 4,
+      "incompleteFrom128": 0,
+      "failedFrequency": 6,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2968778,
+      "medianNormal": 0.2370461,
+      "control128": {
+        "higherWithLayout": 9,
+        "lowerWithLayout": 0
+      }
+    },
+    "D051": {
+      "n": 5,
+      "complete": 3,
+      "before": 77.55544,
+      "after": 86.26786,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 3,
+      "lostFrom128": 2,
+      "incompleteFrom128": 1,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.3368484,
+      "medianNormal": 0.08440719,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "D052": {
+      "n": 4,
+      "complete": 4,
+      "before": 78.41626,
+      "after": 84.95894,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 4,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.4709159,
+      "medianNormal": 0.2691534,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 0
+      }
+    },
+    "D053": {
+      "n": 1,
+      "complete": 1,
+      "before": 75.01758,
+      "after": 89.52987,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.363007,
+      "medianNormal": 0.1588542,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D054": {
+      "n": 2,
+      "complete": 2,
+      "before": 69.56278,
+      "after": 71.64814,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2866626,
+      "medianNormal": 0.2886924,
+      "control128": {
+        "higherWithLayout": 0,
+        "lowerWithLayout": 2
+      }
+    },
+    "D055": {
+      "n": 12,
+      "complete": 12,
+      "before": 66.58412,
+      "after": 83.41875,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 4,
+      "incompleteFrom128": 0,
+      "failedFrequency": 12,
+      "blockers": {
+        "luminance": 8,
+        "normal": 0,
+        "both": 4,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 7,
+      "medianLuma": 0.7541483,
+      "medianNormal": 0.2957529,
+      "control128": {
+        "higherWithLayout": 8,
+        "lowerWithLayout": 4
+      }
+    },
+    "D056": {
+      "n": 6,
+      "complete": 6,
+      "before": 62.27979,
+      "after": 74.30111,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.5691149,
+      "medianNormal": 0.1579578,
+      "control128": {
+        "higherWithLayout": 6,
+        "lowerWithLayout": 0
+      }
+    },
+    "D057": {
+      "n": 3,
+      "complete": 3,
+      "before": 79.69589,
+      "after": 84.36841,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.3023199,
+      "medianNormal": 0.2729328,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 1
+      }
+    },
+    "D058": {
+      "n": 7,
+      "complete": 4,
+      "before": 78.05819,
+      "after": 84.79154,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 6,
+      "lostFrom128": 3,
+      "incompleteFrom128": 3,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.4226231,
+      "medianNormal": 0.2278462,
+      "control128": {
+        "higherWithLayout": 7,
+        "lowerWithLayout": 0
+      }
+    },
+    "D059": {
+      "n": 5,
+      "complete": 5,
+      "before": 77.41025,
+      "after": 86.26558,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 5,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 1,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 5,
+      "medianLuma": 0.6413095,
+      "medianNormal": 0.2120073,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "D060": {
+      "n": 8,
+      "complete": 7,
+      "before": 72.73506,
+      "after": 83.53158,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 3,
+      "lostFrom128": 3,
+      "incompleteFrom128": 0,
+      "failedFrequency": 7,
+      "blockers": {
+        "luminance": 5,
+        "normal": 0,
+        "both": 1,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.5431587,
+      "medianNormal": 0.2916646,
+      "control128": {
+        "higherWithLayout": 8,
+        "lowerWithLayout": 0
+      }
+    },
+    "D061": {
+      "n": 12,
+      "complete": 12,
+      "before": 70.15031,
+      "after": 83.84197,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 11,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 4,
+        "joint": 3,
+        "boundary": 0
+      },
+      "onlyFrequency": 2,
+      "frequencyDespiteRelief": 9,
+      "medianLuma": 0.4658406,
+      "medianNormal": 0.2638642,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 7
+      }
+    },
+    "D062": {
+      "n": 8,
+      "complete": 7,
+      "before": 74.85683,
+      "after": 89.15753,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 2,
+      "incompleteFrom128": 1,
+      "failedFrequency": 5,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 4,
+        "boundary": 0
+      },
+      "onlyFrequency": 2,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.1995636,
+      "medianNormal": 0.2806714,
+      "control128": {
+        "higherWithLayout": 8,
+        "lowerWithLayout": 0
+      }
+    },
+    "D063": {
+      "n": 5,
+      "complete": 5,
+      "before": 77.23974,
+      "after": 86.64689,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.2576776,
+      "medianNormal": 0.1487637,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "D064": {
+      "n": 1,
+      "complete": 1,
+      "before": 74.96791,
+      "after": 72.96292,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2104851,
+      "medianNormal": 0.1906437,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D065": {
+      "n": 1,
+      "complete": 1,
+      "before": 75.57046,
+      "after": 86.80043,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.1652517,
+      "medianNormal": 0.06702073,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D066": {
+      "n": 6,
+      "complete": 5,
+      "before": 78.77313,
+      "after": 89.79159,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 5,
+      "blockers": {
+        "luminance": 3,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 2,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.4584086,
+      "medianNormal": 0.1530012,
+      "control128": {
+        "higherWithLayout": 6,
+        "lowerWithLayout": 0
+      }
+    },
+    "D067": {
+      "n": 7,
+      "complete": 5,
+      "before": 75.72525,
+      "after": 82.4006,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 3,
+      "lostFrom128": 1,
+      "incompleteFrom128": 2,
+      "failedFrequency": 5,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 2,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.5155544,
+      "medianNormal": 0.2741825,
+      "control128": {
+        "higherWithLayout": 7,
+        "lowerWithLayout": 0
+      }
+    },
+    "D068": {
+      "n": 5,
+      "complete": 4,
+      "before": 77.37989,
+      "after": 88.03094,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 3,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 3,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.2094737,
+      "medianNormal": 0.2198515,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "D069": {
+      "n": 2,
+      "complete": 2,
+      "before": 75.34523,
+      "after": 74.01499,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.1996681,
+      "medianNormal": 0.1744371,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D070": {
+      "n": 4,
+      "complete": 1,
+      "before": 72.71961,
+      "after": 85.96163,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 1,
+      "incompleteFrom128": 3,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.4417271,
+      "medianNormal": 0.2347346,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 2
+      }
+    },
+    "D071": {
+      "n": 1,
+      "complete": 1,
+      "before": 64.90414,
+      "after": 78.35601,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 1,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2676825,
+      "medianNormal": 0.7128513,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D072": {
+      "n": 5,
+      "complete": 5,
+      "before": 64.23981,
+      "after": 75.30763,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 5,
+      "blockers": {
+        "luminance": 0,
+        "normal": 2,
+        "both": 3,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.4695705,
+      "medianNormal": 0.5574041,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 1
+      }
+    },
+    "D073": {
+      "n": 1,
+      "complete": 1,
+      "before": 76.04864,
+      "after": 86.29681,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 1,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.3100354,
+      "medianNormal": 0.4203722,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D074": {
+      "n": 2,
+      "complete": 0,
+      "before": null,
+      "after": null,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": null,
+      "medianNormal": null,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D075": {
+      "n": 8,
+      "complete": 8,
+      "before": 65.80092,
+      "after": 83.15092,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 8,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 1,
+        "joint": 6,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.3510143,
+      "medianNormal": 0.3686144,
+      "control128": {
+        "higherWithLayout": 7,
+        "lowerWithLayout": 1
+      }
+    },
+    "D076": {
+      "n": 9,
+      "complete": 9,
+      "before": 72.61078,
+      "after": 88.51022,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 6,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 1,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 6,
+      "medianLuma": 0.4250175,
+      "medianNormal": 0.1813282,
+      "control128": {
+        "higherWithLayout": 6,
+        "lowerWithLayout": 3
+      }
+    },
+    "D077": {
+      "n": 2,
+      "complete": 2,
+      "before": 73.63939,
+      "after": 75.18449,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.1183432,
+      "medianNormal": 0.07072027,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D078": {
+      "n": 1,
+      "complete": 0,
+      "before": null,
+      "after": null,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": null,
+      "medianNormal": null,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D079": {
+      "n": 3,
+      "complete": 3,
+      "before": 76.58276,
+      "after": 86.40763,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.3358969,
+      "medianNormal": 0.1396505,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D080": {
+      "n": 1,
+      "complete": 1,
+      "before": 64.98462,
+      "after": 86.78047,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.5256583,
+      "medianNormal": 0.1549265,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D081": {
+      "n": 1,
+      "complete": 1,
+      "before": 61.14202,
+      "after": 85.19826,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.1441488,
+      "medianNormal": 0.2288203,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D082": {
+      "n": 1,
+      "complete": 1,
+      "before": 78.1977,
+      "after": 74.9222,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 1,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2512304,
+      "medianNormal": 0.6811364,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D083": {
+      "n": 2,
+      "complete": 2,
+      "before": 77.67574,
+      "after": 71.87145,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.4403598,
+      "medianNormal": 0.08675125,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D084": {
+      "n": 2,
+      "complete": 2,
+      "before": 61.47328,
+      "after": 80.69863,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 1,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.5570058,
+      "medianNormal": 0.2104623,
+      "control128": {
+        "higherWithLayout": 0,
+        "lowerWithLayout": 2
+      }
+    },
+    "D085": {
+      "n": 2,
+      "complete": 2,
+      "before": 68.67784,
+      "after": 79.73763,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.1605938,
+      "medianNormal": 0.1591618,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D086": {
+      "n": 23,
+      "complete": 20,
+      "before": 82.31072,
+      "after": 89.95748,
+      "pass": 1,
+      "decreased": 1,
+      "pass128": 17,
+      "lostFrom128": 14,
+      "incompleteFrom128": 2,
+      "failedFrequency": 18,
+      "blockers": {
+        "luminance": 1,
+        "normal": 5,
+        "both": 0,
+        "joint": 12,
+        "boundary": 0
+      },
+      "onlyFrequency": 9,
+      "frequencyDespiteRelief": 17,
+      "medianLuma": 0.1722945,
+      "medianNormal": 0.2916728,
+      "control128": {
+        "higherWithLayout": 23,
+        "lowerWithLayout": 0
+      }
+    },
+    "D087": {
+      "n": 9,
+      "complete": 9,
+      "before": 82.05322,
+      "after": 91.51641,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 7,
+      "lostFrom128": 6,
+      "incompleteFrom128": 0,
+      "failedFrequency": 7,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 5,
+        "boundary": 0
+      },
+      "onlyFrequency": 6,
+      "frequencyDespiteRelief": 7,
+      "medianLuma": 0.3206306,
+      "medianNormal": 0.1036959,
+      "control128": {
+        "higherWithLayout": 6,
+        "lowerWithLayout": 3
+      }
+    },
+    "D088": {
+      "n": 5,
+      "complete": 4,
+      "before": 84.10629,
+      "after": 89.20772,
+      "pass": 2,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2339838,
+      "medianNormal": 0.1316175,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "D089": {
+      "n": 5,
+      "complete": 4,
+      "before": 78.68498,
+      "after": 87.25901,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.4623802,
+      "medianNormal": 0.0981879,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 2
+      }
+    },
+    "D090": {
+      "n": 4,
+      "complete": 4,
+      "before": 77.74759,
+      "after": 88.45464,
+      "pass": 2,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.2392788,
+      "medianNormal": 0.102744,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 2
+      }
+    },
+    "D091": {
+      "n": 9,
+      "complete": 7,
+      "before": 73.08465,
+      "after": 89.50624,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 7,
+      "blockers": {
+        "luminance": 3,
+        "normal": 0,
+        "both": 0,
+        "joint": 4,
+        "boundary": 0
+      },
+      "onlyFrequency": 3,
+      "frequencyDespiteRelief": 7,
+      "medianLuma": 0.3960512,
+      "medianNormal": 0.1414283,
+      "control128": {
+        "higherWithLayout": 9,
+        "lowerWithLayout": 0
+      }
+    },
+    "D092": {
+      "n": 5,
+      "complete": 5,
+      "before": 75.86343,
+      "after": 88.97894,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 3,
+      "lostFrom128": 3,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 3,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.5338265,
+      "medianNormal": 0.1386218,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 1
+      }
+    },
+    "D093": {
+      "n": 12,
+      "complete": 11,
+      "before": 70.52563,
+      "after": 86.73614,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 1,
+      "incompleteFrom128": 1,
+      "failedFrequency": 11,
+      "blockers": {
+        "luminance": 11,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 4,
+      "frequencyDespiteRelief": 10,
+      "medianLuma": 0.6465335,
+      "medianNormal": 0.2104641,
+      "control128": {
+        "higherWithLayout": 6,
+        "lowerWithLayout": 6
+      }
+    },
+    "D094": {
+      "n": 5,
+      "complete": 4,
+      "before": 70.59597,
+      "after": 88.89594,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.372491,
+      "medianNormal": 0.1923159,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 2
+      }
+    },
+    "D095": {
+      "n": 7,
+      "complete": 6,
+      "before": 78.84239,
+      "after": 88.04619,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 6,
+      "blockers": {
+        "luminance": 5,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 6,
+      "medianLuma": 0.498867,
+      "medianNormal": 0.2538147,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 3
+      }
+    },
+    "D096": {
+      "n": 4,
+      "complete": 4,
+      "before": 59.98878,
+      "after": 88.71224,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 3,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.4904592,
+      "medianNormal": 0.2034449,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 0
+      }
+    },
+    "D097": {
+      "n": 5,
+      "complete": 5,
+      "before": 77.96303,
+      "after": 86.06837,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.3902207,
+      "medianNormal": 0.2532815,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 0
+      }
+    },
+    "D098": {
+      "n": 10,
+      "complete": 10,
+      "before": 74.26311,
+      "after": 84.0372,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 4,
+      "lostFrom128": 4,
+      "incompleteFrom128": 0,
+      "failedFrequency": 8,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 0,
+        "joint": 4,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 6,
+      "medianLuma": 0.31113,
+      "medianNormal": 0.1813152,
+      "control128": {
+        "higherWithLayout": 10,
+        "lowerWithLayout": 0
+      }
+    },
+    "D099": {
+      "n": 3,
+      "complete": 3,
+      "before": 67.82016,
+      "after": 89.01076,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 3,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.2765842,
+      "medianNormal": 0.2357492,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D100": {
+      "n": 1,
+      "complete": 1,
+      "before": 81.94549,
+      "after": 88.45358,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.5471444,
+      "medianNormal": 0.1144813,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D101": {
+      "n": 12,
+      "complete": 12,
+      "before": 73.61125,
+      "after": 88.14041,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 12,
+      "blockers": {
+        "luminance": 0,
+        "normal": 10,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 10,
+      "medianLuma": 0.1734065,
+      "medianNormal": 0.41044,
+      "control128": {
+        "higherWithLayout": 12,
+        "lowerWithLayout": 0
+      }
+    },
+    "D102": {
+      "n": 3,
+      "complete": 2,
+      "before": 59.98472,
+      "after": 87.73665,
+      "pass": 1,
+      "decreased": 1,
+      "pass128": 2,
+      "lostFrom128": 0,
+      "incompleteFrom128": 1,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.2532532,
+      "medianNormal": 0.1376872,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D103": {
+      "n": 14,
+      "complete": 13,
+      "before": 76.63483,
+      "after": 88.55044,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 7,
+      "lostFrom128": 6,
+      "incompleteFrom128": 1,
+      "failedFrequency": 5,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 3,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.202325,
+      "medianNormal": 0.1722586,
+      "control128": {
+        "higherWithLayout": 14,
+        "lowerWithLayout": 0
+      }
+    },
+    "D104": {
+      "n": 24,
+      "complete": 20,
+      "before": 75.13371,
+      "after": 89.52209,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 0,
+      "incompleteFrom128": 1,
+      "failedFrequency": 19,
+      "blockers": {
+        "luminance": 16,
+        "normal": 0,
+        "both": 0,
+        "joint": 3,
+        "boundary": 0
+      },
+      "onlyFrequency": 5,
+      "frequencyDespiteRelief": 15,
+      "medianLuma": 0.4524679,
+      "medianNormal": 0.1940661,
+      "control128": {
+        "higherWithLayout": 16,
+        "lowerWithLayout": 8
+      }
+    },
+    "D105": {
+      "n": 1,
+      "complete": 1,
+      "before": 85.40646,
+      "after": 78.80669,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2311443,
+      "medianNormal": 0.3136938,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D106": {
+      "n": 2,
+      "complete": 2,
+      "before": 59.61388,
+      "after": 81.53698,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.3495561,
+      "medianNormal": 0.2164394,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D107": {
+      "n": 6,
+      "complete": 5,
+      "before": 76.0612,
+      "after": 82.72203,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 4,
+      "lostFrom128": 4,
+      "incompleteFrom128": 0,
+      "failedFrequency": 5,
+      "blockers": {
+        "luminance": 4,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.43939,
+      "medianNormal": 0.3021158,
+      "control128": {
+        "higherWithLayout": 4,
+        "lowerWithLayout": 1
+      }
+    },
+    "D108": {
+      "n": 4,
+      "complete": 4,
+      "before": 69.8251,
+      "after": 86.4687,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.1299108,
+      "medianNormal": 0.1052623,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 3
+      }
+    },
+    "D109": {
+      "n": 2,
+      "complete": 2,
+      "before": 66.97842,
+      "after": 84.44911,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.3466215,
+      "medianNormal": 0.04962323,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D110": {
+      "n": 1,
+      "complete": 1,
+      "before": 66.45497,
+      "after": 84.76047,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.3136445,
+      "medianNormal": 0.07455992,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D111": {
+      "n": 6,
+      "complete": 3,
+      "before": 81.07498,
+      "after": 87.07303,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.3196495,
+      "medianNormal": 0.1094479,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 1
+      }
+    },
+    "D112": {
+      "n": 1,
+      "complete": 1,
+      "before": 79.12629,
+      "after": 86.1443,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.4793267,
+      "medianNormal": 0.2262751,
+      "control128": {
+        "higherWithLayout": 0,
+        "lowerWithLayout": 1
+      }
+    },
+    "D113": {
+      "n": 1,
+      "complete": 1,
+      "before": 70.9837,
+      "after": 86.2977,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.3201083,
+      "medianNormal": 0.1880258,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D114": {
+      "n": 1,
+      "complete": 1,
+      "before": 64.62236,
+      "after": 72.62641,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.6439761,
+      "medianNormal": 0.1918985,
+      "control128": {
+        "higherWithLayout": 0,
+        "lowerWithLayout": 1
+      }
+    },
+    "D115": {
+      "n": 1,
+      "complete": 1,
+      "before": 70.57017,
+      "after": 80.95414,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 1,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2004912,
+      "medianNormal": 0.5562731,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D116": {
+      "n": 2,
+      "complete": 2,
+      "before": 68.49481,
+      "after": 66.09004,
+      "pass": 0,
+      "decreased": 2,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 1,
+        "normal": 1,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.3213699,
+      "medianNormal": 0.2129734,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D117": {
+      "n": 1,
+      "complete": 1,
+      "before": 66.03644,
+      "after": 86.15405,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.4246035,
+      "medianNormal": 0.06176272,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D118": {
+      "n": 1,
+      "complete": 1,
+      "before": 75.42956,
+      "after": 90.88309,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.4452287,
+      "medianNormal": 0.123464,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D119": {
+      "n": 2,
+      "complete": 2,
+      "before": 77.30434,
+      "after": 77.6241,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 1,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2538517,
+      "medianNormal": 0.2426594,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D120": {
+      "n": 1,
+      "complete": 1,
+      "before": 64.87614,
+      "after": 85.0271,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.3101939,
+      "medianNormal": 0.05257484,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D121": {
+      "n": 1,
+      "complete": 1,
+      "before": 73.73733,
+      "after": 83.16706,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.5764434,
+      "medianNormal": 0.1413342,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D122": {
+      "n": 3,
+      "complete": 1,
+      "before": 75.071,
+      "after": 70.10413,
+      "pass": 0,
+      "decreased": 1,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.4755197,
+      "medianNormal": 0.1308886,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D123": {
+      "n": 3,
+      "complete": 3,
+      "before": 78.71452,
+      "after": 90.7261,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.1719403,
+      "medianNormal": 0.07798915,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D124": {
+      "n": 2,
+      "complete": 2,
+      "before": 75.16148,
+      "after": 83.3561,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.2790556,
+      "medianNormal": 0.01791573,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 1
+      }
+    },
+    "D125": {
+      "n": 3,
+      "complete": 3,
+      "before": 78.63204,
+      "after": 83.85525,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.5668808,
+      "medianNormal": 0.1610906,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D126": {
+      "n": 2,
+      "complete": 2,
+      "before": 65.81264,
+      "after": 89.36608,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 2,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.3651705,
+      "medianNormal": 0.06955097,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D127": {
+      "n": 7,
+      "complete": 6,
+      "before": 82.49954,
+      "after": 86.74801,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 3,
+      "lostFrom128": 2,
+      "incompleteFrom128": 1,
+      "failedFrequency": 6,
+      "blockers": {
+        "luminance": 5,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.5211359,
+      "medianNormal": 0.07345898,
+      "control128": {
+        "higherWithLayout": 5,
+        "lowerWithLayout": 2
+      }
+    },
+    "D128": {
+      "n": 5,
+      "complete": 3,
+      "before": 75.92945,
+      "after": 89.72808,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 0,
+      "incompleteFrom128": 1,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.4420139,
+      "medianNormal": 0.07822953,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 2
+      }
+    },
+    "D129": {
+      "n": 7,
+      "complete": 7,
+      "before": 78.79606,
+      "after": 87.9704,
+      "pass": 1,
+      "decreased": 1,
+      "pass128": 3,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 6,
+      "blockers": {
+        "luminance": 2,
+        "normal": 1,
+        "both": 0,
+        "joint": 3,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 3,
+      "medianLuma": 0.349506,
+      "medianNormal": 0.1410914,
+      "control128": {
+        "higherWithLayout": 6,
+        "lowerWithLayout": 1
+      }
+    },
+    "D130": {
+      "n": 3,
+      "complete": 3,
+      "before": 72.4297,
+      "after": 85.75622,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 2,
+        "normal": 1,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.5806438,
+      "medianNormal": 0.1700908,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 1
+      }
+    },
+    "D131": {
+      "n": 3,
+      "complete": 3,
+      "before": 73.39782,
+      "after": 84.66164,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 1,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.2616762,
+      "medianNormal": 0.2345927,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D132": {
+      "n": 3,
+      "complete": 2,
+      "before": 71.6269,
+      "after": 80.0894,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 1,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.1555385,
+      "medianNormal": 0.2798054,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D133": {
+      "n": 26,
+      "complete": 24,
+      "before": 71.38265,
+      "after": 86.69661,
+      "pass": 2,
+      "decreased": 0,
+      "pass128": 3,
+      "lostFrom128": 3,
+      "incompleteFrom128": 0,
+      "failedFrequency": 18,
+      "blockers": {
+        "luminance": 6,
+        "normal": 2,
+        "both": 3,
+        "joint": 7,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 10,
+      "medianLuma": 0.3057668,
+      "medianNormal": 0.2467867,
+      "control128": {
+        "higherWithLayout": 19,
+        "lowerWithLayout": 5
+      }
+    },
+    "D134": {
+      "n": 3,
+      "complete": 2,
+      "before": 75.94911,
+      "after": 82.50076,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 0,
+        "normal": 1,
+        "both": 1,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.2670238,
+      "medianNormal": 0.5516277,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D135": {
+      "n": 10,
+      "complete": 9,
+      "before": 70.1,
+      "after": 84.80337,
+      "pass": 0,
+      "decreased": 2,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 8,
+      "blockers": {
+        "luminance": 2,
+        "normal": 3,
+        "both": 3,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.439551,
+      "medianNormal": 0.4527386,
+      "control128": {
+        "higherWithLayout": 9,
+        "lowerWithLayout": 1
+      }
+    },
+    "D136": {
+      "n": 3,
+      "complete": 3,
+      "before": 59.91359,
+      "after": 87.86468,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.07839975,
+      "medianNormal": 0.1443036,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D137": {
+      "n": 4,
+      "complete": 4,
+      "before": 60.27337,
+      "after": 83.72094,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 4,
+      "blockers": {
+        "luminance": 2,
+        "normal": 1,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 4,
+      "medianLuma": 0.3914467,
+      "medianNormal": 0.301149,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 2
+      }
+    },
+    "D138": {
+      "n": 24,
+      "complete": 17,
+      "before": 66.95537,
+      "after": 88.02519,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 2,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 16,
+      "blockers": {
+        "luminance": 2,
+        "normal": 6,
+        "both": 1,
+        "joint": 7,
+        "boundary": 0
+      },
+      "onlyFrequency": 4,
+      "frequencyDespiteRelief": 14,
+      "medianLuma": 0.2654049,
+      "medianNormal": 0.2667589,
+      "control128": {
+        "higherWithLayout": 22,
+        "lowerWithLayout": 1
+      }
+    },
+    "D139": {
+      "n": 2,
+      "complete": 2,
+      "before": 80.03971,
+      "after": 87.85291,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.2188959,
+      "medianNormal": 0.2291774,
+      "control128": {
+        "higherWithLayout": 2,
+        "lowerWithLayout": 0
+      }
+    },
+    "D140": {
+      "n": 3,
+      "complete": 3,
+      "before": 71.12738,
+      "after": 91.658,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.2314617,
+      "medianNormal": 0.1029362,
+      "control128": {
+        "higherWithLayout": 3,
+        "lowerWithLayout": 0
+      }
+    },
+    "D141": {
+      "n": 1,
+      "complete": 1,
+      "before": 58.3685,
+      "after": 90.02921,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 1,
+      "lostFrom128": 1,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.4311392,
+      "medianNormal": 0.05330933,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D142": {
+      "n": 1,
+      "complete": 0,
+      "before": null,
+      "after": null,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": null,
+      "medianNormal": null,
+      "control128": {
+        "higherWithLayout": 0,
+        "lowerWithLayout": 0
+      }
+    },
+    "D143": {
+      "n": 1,
+      "complete": 1,
+      "before": 65.11282,
+      "after": 86.62117,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.1919735,
+      "medianNormal": 0.2693127,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    },
+    "D144": {
+      "n": 1,
+      "complete": 1,
+      "before": 60.83984,
+      "after": 84.91004,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.4596662,
+      "medianNormal": 0.07680363,
+      "control128": {
+        "higherWithLayout": 0,
+        "lowerWithLayout": 1
+      }
+    },
+    "D145": {
+      "n": 8,
+      "complete": 7,
+      "before": 64.60901,
+      "after": 86.58685,
+      "pass": 1,
+      "decreased": 1,
+      "pass128": 3,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 3,
+      "blockers": {
+        "luminance": 2,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.2758346,
+      "medianNormal": 0.03635296,
+      "control128": {
+        "higherWithLayout": 7,
+        "lowerWithLayout": 0
+      }
+    },
+    "D146": {
+      "n": 8,
+      "complete": 7,
+      "before": 63.20313,
+      "after": 89.00904,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 3,
+      "lostFrom128": 2,
+      "incompleteFrom128": 0,
+      "failedFrequency": 0,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 0,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 0,
+      "medianLuma": 0.1525794,
+      "medianNormal": 0.1403533,
+      "control128": {
+        "higherWithLayout": 7,
+        "lowerWithLayout": 0
+      }
+    },
+    "D147": {
+      "n": 14,
+      "complete": 10,
+      "before": 64.25593,
+      "after": 89.41934,
+      "pass": 3,
+      "decreased": 1,
+      "pass128": 8,
+      "lostFrom128": 5,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.1548752,
+      "medianNormal": 0.08261977,
+      "control128": {
+        "higherWithLayout": 10,
+        "lowerWithLayout": 0
+      }
+    },
+    "D148": {
+      "n": 10,
+      "complete": 9,
+      "before": 65.34582,
+      "after": 87.29733,
+      "pass": 1,
+      "decreased": 0,
+      "pass128": 9,
+      "lostFrom128": 8,
+      "incompleteFrom128": 0,
+      "failedFrequency": 2,
+      "blockers": {
+        "luminance": 1,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 1,
+      "frequencyDespiteRelief": 2,
+      "medianLuma": 0.2013857,
+      "medianNormal": 0.1007921,
+      "control128": {
+        "higherWithLayout": 9,
+        "lowerWithLayout": 0
+      }
+    }
+  },
+  "byStage": {
+    "C1": {
+      "n": 786,
+      "complete": 708,
+      "before": 75.16135,
+      "after": 87.62838,
+      "pass": 37,
+      "decreased": 24,
+      "pass128": 278,
+      "lostFrom128": 228,
+      "incompleteFrom128": 21,
+      "failedFrequency": 575,
+      "blockers": {
+        "luminance": 234,
+        "normal": 81,
+        "both": 27,
+        "joint": 233,
+        "boundary": 0
+      },
+      "onlyFrequency": 91,
+      "frequencyDespiteRelief": 397,
+      "medianLuma": 0.3205968,
+      "medianNormal": 0.2254545,
+      "control128": {
+        "higherWithLayout": 670,
+        "lowerWithLayout": 97
+      }
+    },
+    "D": {
+      "n": 91,
+      "complete": 87,
+      "before": 72.67021,
+      "after": 86.2977,
+      "pass": 2,
+      "decreased": 4,
+      "pass128": 23,
+      "lostFrom128": 21,
+      "incompleteFrom128": 1,
+      "failedFrequency": 65,
+      "blockers": {
+        "luminance": 27,
+        "normal": 11,
+        "both": 4,
+        "joint": 23,
+        "boundary": 0
+      },
+      "onlyFrequency": 10,
+      "frequencyDespiteRelief": 41,
+      "medianLuma": 0.3201083,
+      "medianNormal": 0.1992747,
+      "control128": {
+        "higherWithLayout": 83,
+        "lowerWithLayout": 8
+      }
+    },
+    "retained": {
+      "n": 1,
+      "complete": 1,
+      "before": 71.38265,
+      "after": 86.86907,
+      "pass": 0,
+      "decreased": 0,
+      "pass128": 0,
+      "lostFrom128": 0,
+      "incompleteFrom128": 0,
+      "failedFrequency": 1,
+      "blockers": {
+        "luminance": 0,
+        "normal": 0,
+        "both": 0,
+        "joint": 1,
+        "boundary": 0
+      },
+      "onlyFrequency": 0,
+      "frequencyDespiteRelief": 1,
+      "medianLuma": 0.2633572,
+      "medianNormal": 0.356944,
+      "control128": {
+        "higherWithLayout": 1,
+        "lowerWithLayout": 0
+      }
+    }
+  }
+}

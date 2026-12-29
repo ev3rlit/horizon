@@ -1,0 +1,14 @@
+{
+  "revision": "1660619a01e65afb283b7a0ae3ffd22a7bc2208529aebe72d6dfa9a523688bdd",
+  "library": {
+    "files": 973,
+    "bytes": 2910613,
+    "sha256": "b64150f80b09009ece31eddbadd0da393caefa4d9541b0380a70b0cdacaad516"
+  },
+  "preview": {
+    "files": 905,
+    "bytes": 25414887,
+    "sha256": "3cd5a40d2f333336d0be3e4337ad285c68c819de0181916950b04d7f54b5520e"
+  },
+  "sphere": "d2cb95e72f52cab8893df11e425608834cd8cc2998e4e91309385c48f6b63dca"
+}

@@ -1,0 +1,42 @@
+{
+  "kind": "material.proposal",
+  "version": 1,
+  "baseDigest": "0dna043bqwn126c6zsrc61",
+  "title": "홈의 수분이 얼어붙은 벽과 강설에 따라 두꺼워지는 눈",
+  "commands": [
+    {
+      "op": "add",
+      "use": "frost@1",
+      "as": "frozenJoints",
+      "options": {
+        "from": { "ref": "rain" },
+        "mask": { "ref": "grooves" },
+        "seed": 17,
+        "sizeM": 0.018,
+        "amount": 0.78,
+        "color": "#bdd5e3",
+        "depthM": 0.0012
+      }
+    },
+    {
+      "op": "add",
+      "use": "input@1",
+      "as": "snowfall",
+      "options": { "input": "weather.snow" }
+    },
+    {
+      "op": "add",
+      "use": "snow@1",
+      "as": "snowCap",
+      "options": {
+        "from": { "ref": "frozenJoints", "port": "value" },
+        "mask": { "ref": "blocks", "port": "brick" },
+        "amount": { "ref": "snowfall" },
+        "seed": 53,
+        "sizeM": 0.14,
+        "depthM": 0.009
+      }
+    },
+    { "op": "output", "as": "snowCap", "port": "value" }
+  ]
+}

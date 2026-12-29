@@ -1,0 +1,372 @@
+{
+  "scope": "Stage replay against the original observations. Preserve both the first replay and the fresh single-material checks. A retry never overrides a failed comparison.",
+  "stages": {
+    "A": {
+      "planes": 997,
+      "opticalDefinitionChanged": []
+    },
+    "structure": {
+      "planes": 997,
+      "opticalDefinitionChanged": [
+        "brass",
+        "brass~crossGrain",
+        "brass~handle",
+        "brass~recess",
+        "brass~satin",
+        "copper",
+        "copper~oxidized",
+        "copper~patinated",
+        "copper~raw",
+        "copper~worn",
+        "cut_gem",
+        "cut_gem~brilliant",
+        "cut_gem~shallow",
+        "gold",
+        "gold~cast",
+        "gold~mirror",
+        "gold~scratched",
+        "oil_layer",
+        "oil_layer~bare",
+        "oil_layer~slick",
+        "oil_layer~thin",
+        "pane",
+        "pane~clear",
+        "pane~crossed",
+        "pane~handled",
+        "ripples",
+        "ripples~calm",
+        "ripples~deep",
+        "ripples~shallow",
+        "silver",
+        "silver~brushed",
+        "silver~polished",
+        "silver~rotated",
+        "silver~tarnished",
+        "titanium",
+        "titanium~anodized",
+        "titanium~bare",
+        "titanium~rotated",
+        "titanium~thick",
+        "turbid_water",
+        "turbid_water~clear",
+        "turbid_water~deep",
+        "turbid_water~opaqueSilt",
+        "turbid_water~silt",
+        "water_layer",
+        "water_layer~draining",
+        "water_layer~wet"
+      ]
+    },
+    "C1": {
+      "planes": 997,
+      "opticalDefinitionChanged": [
+        "brass",
+        "brass~crossGrain",
+        "brass~handle",
+        "brass~recess",
+        "brass~satin",
+        "copper",
+        "copper~oxidized",
+        "copper~patinated",
+        "copper~raw",
+        "copper~worn",
+        "cut_gem",
+        "cut_gem~brilliant",
+        "cut_gem~shallow",
+        "gold",
+        "gold~cast",
+        "gold~mirror",
+        "gold~scratched",
+        "oil_layer",
+        "oil_layer~bare",
+        "oil_layer~slick",
+        "oil_layer~thin",
+        "pane",
+        "pane~clear",
+        "pane~crossed",
+        "pane~handled",
+        "ripples",
+        "ripples~calm",
+        "ripples~deep",
+        "ripples~shallow",
+        "silver",
+        "silver~brushed",
+        "silver~polished",
+        "silver~rotated",
+        "silver~tarnished",
+        "titanium",
+        "titanium~anodized",
+        "titanium~bare",
+        "titanium~rotated",
+        "titanium~thick",
+        "turbid_water",
+        "turbid_water~clear",
+        "turbid_water~deep",
+        "turbid_water~opaqueSilt",
+        "turbid_water~silt",
+        "water_layer",
+        "water_layer~draining",
+        "water_layer~wet"
+      ]
+    },
+    "D": {
+      "planes": 91,
+      "opticalDefinitionChanged": []
+    },
+    "retained": {
+      "planes": 1,
+      "opticalDefinitionChanged": []
+    },
+    "optics": {
+      "planes": 112,
+      "opticalDefinitionChanged": []
+    }
+  },
+  "scores": {
+    "files": 3704,
+    "digestOnly": [
+      [
+        "C1",
+        "brass"
+      ],
+      [
+        "C1",
+        "copper"
+      ],
+      [
+        "C1",
+        "cut_gem"
+      ],
+      [
+        "C1",
+        "gold"
+      ],
+      [
+        "C1",
+        "oil_layer"
+      ],
+      [
+        "C1",
+        "pane"
+      ],
+      [
+        "C1",
+        "ripples"
+      ],
+      [
+        "C1",
+        "silver"
+      ],
+      [
+        "C1",
+        "titanium"
+      ],
+      [
+        "C1",
+        "turbid_water"
+      ],
+      [
+        "C1",
+        "water_layer"
+      ],
+      [
+        "structure",
+        "brass"
+      ],
+      [
+        "structure",
+        "copper"
+      ],
+      [
+        "structure",
+        "cut_gem"
+      ],
+      [
+        "structure",
+        "gold"
+      ],
+      [
+        "structure",
+        "oil_layer"
+      ],
+      [
+        "structure",
+        "pane"
+      ],
+      [
+        "structure",
+        "ripples"
+      ],
+      [
+        "structure",
+        "silver"
+      ],
+      [
+        "structure",
+        "titanium"
+      ],
+      [
+        "structure",
+        "turbid_water"
+      ],
+      [
+        "structure",
+        "water_layer"
+      ]
+    ]
+  },
+  "solved": 878,
+  "seeds": 4390,
+  "exceptions": [
+    {
+      "id": "patio_tiles",
+      "key": "d8b79956876c0ecdd54f7ac30aa7e2bf89bcf9948c3a32efbbe19dfccd77f230",
+      "seed": 23,
+      "emss": 88.53223,
+      "scores": [
+        99.13591,
+        69.48292,
+        97.12978,
+        69.2392,
+        93.12422,
+        92.62796,
+        99.9553
+      ],
+      "reasons": [
+        "frequency.below80",
+        "structure.below80",
+        "emss.below90"
+      ],
+      "status": "fail",
+      "sha256": [
+        "9a00d3ab087544eb9b94d4e4eb8a30a9e4a6fc662ffa22803c799c59f6a704f4",
+        "1ea0781c20d470025d1dd18b40a69c0a2a500d395687941a35650a5d6ea0df66",
+        "9a00d3ab087544eb9b94d4e4eb8a30a9e4a6fc662ffa22803c799c59f6a704f4",
+        "9a00d3ab087544eb9b94d4e4eb8a30a9e4a6fc662ffa22803c799c59f6a704f4",
+        "9a00d3ab087544eb9b94d4e4eb8a30a9e4a6fc662ffa22803c799c59f6a704f4",
+        "9a00d3ab087544eb9b94d4e4eb8a30a9e4a6fc662ffa22803c799c59f6a704f4",
+        "9a00d3ab087544eb9b94d4e4eb8a30a9e4a6fc662ffa22803c799c59f6a704f4",
+        "9a00d3ab087544eb9b94d4e4eb8a30a9e4a6fc662ffa22803c799c59f6a704f4",
+        "9a00d3ab087544eb9b94d4e4eb8a30a9e4a6fc662ffa22803c799c59f6a704f4"
+      ],
+      "primary": [
+        {
+          "ratios": {
+            "step": 0.1108751
+          },
+          "max": 0.1108751,
+          "result": "incomplete",
+          "gaps": [
+            "step.sign"
+          ]
+        },
+        {
+          "ratios": {
+            "step": 0.02206868
+          },
+          "max": 0.02206868,
+          "result": "incomplete",
+          "gaps": [
+            "step.sign"
+          ]
+        },
+        {
+          "ratios": {
+            "step": 0.1108751
+          },
+          "max": 0.1108751,
+          "result": "incomplete",
+          "gaps": [
+            "step.sign"
+          ]
+        }
+      ],
+      "delta": {
+        "span": [
+          0.00077682,
+          0.000787343
+        ],
+        "area": [
+          0.02130127,
+          0.02160645
+        ],
+        "finishDelta": [
+          0.0111405,
+          0.01052826
+        ]
+      }
+    }
+  ],
+  "ledgers": {
+    "source.jsonl": {
+      "first": "6119ba8efa0beed8971a736f4c9351d062f92d24659cd131322bc5368e362fc1",
+      "replay": "6119ba8efa0beed8971a736f4c9351d062f92d24659cd131322bc5368e362fc1",
+      "retry": "6119ba8efa0beed8971a736f4c9351d062f92d24659cd131322bc5368e362fc1"
+    },
+    "parameters.jsonl": {
+      "first": "e59ccd894414672d3f585fdd9b244398fb4145ee5d29f0b97848c629a2a1976f",
+      "replay": "e59ccd894414672d3f585fdd9b244398fb4145ee5d29f0b97848c629a2a1976f",
+      "retry": "e59ccd894414672d3f585fdd9b244398fb4145ee5d29f0b97848c629a2a1976f"
+    },
+    "before/bands.jsonl": {
+      "first": "0702b1a5c85aaa3b0c9c9282ba34217cc23eb6c36f70b7c50629efcf338f6501",
+      "replay": "0702b1a5c85aaa3b0c9c9282ba34217cc23eb6c36f70b7c50629efcf338f6501",
+      "retry": "0702b1a5c85aaa3b0c9c9282ba34217cc23eb6c36f70b7c50629efcf338f6501"
+    },
+    "adjustments.jsonl": {
+      "first": "5fb9f3672c91cbc930769e926a3c290fb87a064c4adfa230d34337a9f85b5320",
+      "replay": "5fb9f3672c91cbc930769e926a3c290fb87a064c4adfa230d34337a9f85b5320",
+      "retry": "5fb9f3672c91cbc930769e926a3c290fb87a064c4adfa230d34337a9f85b5320"
+    },
+    "ablation.jsonl": {
+      "first": "f932d9bf01777609d716f1ea1044b39beef86825b80b1cd86d91ed1e9b755cc8",
+      "replay": "f932d9bf01777609d716f1ea1044b39beef86825b80b1cd86d91ed1e9b755cc8",
+      "retry": "f932d9bf01777609d716f1ea1044b39beef86825b80b1cd86d91ed1e9b755cc8"
+    },
+    "response.jsonl": {
+      "first": "ba0f15af31d52f6882aac5704b6b509fccbb302bbc1e373d669ef337729f1e35",
+      "replay": "ba0f15af31d52f6882aac5704b6b509fccbb302bbc1e373d669ef337729f1e35",
+      "retry": "ba0f15af31d52f6882aac5704b6b509fccbb302bbc1e373d669ef337729f1e35"
+    },
+    "after.jsonl": {
+      "first": "22de37f755c0607bc7efef2a3f1e4451ce8cb5382c998d12be55bca657dccfa2",
+      "replay": "22de37f755c0607bc7efef2a3f1e4451ce8cb5382c998d12be55bca657dccfa2",
+      "retry": "22de37f755c0607bc7efef2a3f1e4451ce8cb5382c998d12be55bca657dccfa2"
+    },
+    "seeds.jsonl": {
+      "first": "b6121382bda51fa2c249951b573985f5e57f0faa0f2bda2d85055c3063c1a13c",
+      "replay": "4228beba903a0bf230e3a5933b0228a3c8a20854eb26a21c67f6153c380667b8",
+      "retry": "b6121382bda51fa2c249951b573985f5e57f0faa0f2bda2d85055c3063c1a13c"
+    },
+    "report.json": {
+      "first": "c88fbded51a55748fffda0566a6dc113eb0fb4f12cc40b472dd29f49f5f58784",
+      "replay": "c88fbded51a55748fffda0566a6dc113eb0fb4f12cc40b472dd29f49f5f58784",
+      "retry": "c88fbded51a55748fffda0566a6dc113eb0fb4f12cc40b472dd29f49f5f58784"
+    },
+    "seed-report.json": {
+      "first": "20de3cf155e2cbdb5f6eda15e6c3e23dd38a9b487b21a44251c4fe8b0dc31a9d",
+      "replay": "20de3cf155e2cbdb5f6eda15e6c3e23dd38a9b487b21a44251c4fe8b0dc31a9d",
+      "retry": "20de3cf155e2cbdb5f6eda15e6c3e23dd38a9b487b21a44251c4fe8b0dc31a9d"
+    },
+    "scorecard.tsv": {
+      "first": "25db57bf3c9b473ffbae00bb3c738d0f06ba094be5081d501cfcaa0d29f1b70c",
+      "replay": "25db57bf3c9b473ffbae00bb3c738d0f06ba094be5081d501cfcaa0d29f1b70c",
+      "retry": "25db57bf3c9b473ffbae00bb3c738d0f06ba094be5081d501cfcaa0d29f1b70c"
+    },
+    "peer.jsonl": {
+      "first": "47ef26321825937ca35867a8d4255101507efc0f642b27b80f2a1c1ac0b17fe4",
+      "replay": "47ef26321825937ca35867a8d4255101507efc0f642b27b80f2a1c1ac0b17fe4",
+      "retry": "47ef26321825937ca35867a8d4255101507efc0f642b27b80f2a1c1ac0b17fe4"
+    },
+    "optics.json": {
+      "first": "db4a06d0f549541784b56e5fadad09c485eaea1af4347496a075cedf30df134a",
+      "replay": "db4a06d0f549541784b56e5fadad09c485eaea1af4347496a075cedf30df134a",
+      "retry": "db4a06d0f549541784b56e5fadad09c485eaea1af4347496a075cedf30df134a"
+    },
+    "optical-observations.jsonl": {
+      "first": "64574deed52a04915cdb8fcb78263082687e617276bc2a3350842e287dc2958c",
+      "replay": "64574deed52a04915cdb8fcb78263082687e617276bc2a3350842e287dc2958c",
+      "retry": "64574deed52a04915cdb8fcb78263082687e617276bc2a3350842e287dc2958c"
+    }
+  }
+}

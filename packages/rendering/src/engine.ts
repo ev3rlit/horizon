@@ -22,3 +22,10 @@ export type { Affine } from '../../engine/src/modeling/compile'
 export type { WorldCommit } from '../../engine/src/worlds/execution'
 export type { Scope, Stamp, ExecutionRequest, ExecutionSession } from '../../engine/src/execution/types'
 export { compileExecution, type Report, type Ticket } from '../../engine/src/execution/index'
+export {
+  pickModelFace,
+  repickModelFace,
+  modelSurfaceAddress,
+  resolveModelSurface,
+  type ModelHit,
+} from '../../engine/src/modeling/index'

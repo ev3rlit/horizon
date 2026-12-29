@@ -54,6 +54,7 @@ async function rejected(args: string[], code?: string) {
 test('I3: module and API pages use the same order and evidence in text and JSON', async () => {
   const list = await query(['get', 'example', '--module', features], true)
   assert.deepEqual(ids(list), [
+    'rendering/materials/finish',
     'rendering/sky/alien',
     'rendering/sky/storm',
     'rendering/sky/sunset',
@@ -61,8 +62,17 @@ test('I3: module and API pages use the same order and evidence in text and JSON'
     calm,
     shore,
   ])
-  assert.equal(list.total, 6)
-  assert.equal((await query(['get', 'examples'])).total, 8)
+  assert.equal(list.total, 7)
+  assert.equal((await query(['get', 'examples'])).total, 10)
+  assert.ok(
+    ids(
+      await query(['find', 'example', '--api', '@everlight/rendering/material#createMaterialGraph']),
+    ).includes('rendering/materials/sphere'),
+  )
+  assert.deepEqual(
+    ids(await query(['find', 'example', '--api', '@everlight/rendering/material#bakeMaterial'])),
+    ['rendering/materials/finish'],
+  )
   const page = (offset: number) =>
     query(['find', 'example', '--api', water, '--limit', '1', '--offset', String(offset)], true)
   const first = await page(0),

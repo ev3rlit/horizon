@@ -5,6 +5,8 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
+  type RefObject,
   type PointerEvent as Point,
 } from 'react'
 import type { Sheet } from '../model/canvases'
@@ -43,7 +45,17 @@ import {
   type Navigation,
 } from '../model/spatial'
 export type Navigate = (state: Navigation | undefined) => void
+/** Content projected into the existing world plane. The board owns its only camera. */
+export type PlaneProps = {
+  host: RefObject<HTMLDivElement | null>
+  nav: Navigation
+  navigate: Navigate
+  size: Pair
+  snap: boolean
+  marquee?: { a: Pair; b: Pair }
+}
 export type LayoutProps = {
+  plane?: (props: PlaneProps) => ReactNode
   editor: {
     notes: { links: { from: string; to: string; label: string }[] }
     layout(changes: readonly WorkspaceChange[], page: string): void
@@ -390,6 +402,7 @@ function Board(props: NodeProps & { node: Canvas }) {
               </svg>
             )
           })}
+        {!path.length && props.plane?.({ host: element, nav, navigate, size, snap, marquee })}
         {displayed.children.map((tile, i) => {
           const level = props.keepMounted ? 'active' : detail(tile, nav, size)
           if (level === 'hidden') return null
