@@ -17,6 +17,7 @@
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
+| [Everlight Live Runtime](#everlight-live-runtime) | 에디터와 실행 중인 게임에서 선언·함수와 허용된 상태 변경을 다루는 공통 기술이다. [Live Canvas](#everlight-live-canvas)는 첫 활용 사례다. | 2026-12-29 |
 | [Graphics v3 대규모 월드와 원경](#graphics-v3-대규모-월드와-원경) | 원본 FHD·4K에서 대규모 메시를 표현할 일곱 기술과 추가 자료 83종의 [02 설계](../features/graphics/v3/architecture.ko.md)를 기준으로 [03 구현·통합](../features/graphics/v3/delivery.ko.md)을 진행한다. | 2026-12-28 |
 | [Graphics v2 공용 렌더링 실행](#graphics-v2-공용-렌더링-실행) | [03 구현과 실기 자료](../features/graphics/v2/execution-implementation.ko.md)를 병합하고 [화질·계측·갤러리 과제](../features/graphics/v2/execution-implementation.ko.md#handoff)를 남긴다. FHD와 4K 원본 해상도를 유지한다. | 2026-12-28 |
 | [Graphics v2와 Procedural Modeling v4](#선언형-절차적-모델링) | [배치별 공통 계약](../features/graphics/v2/contract.ko.md)에 맞춰 Rally 07을 제작하고 [같은 촬영표](../features/graphics/v2/acceptance.ko.md)로 형상·광학·사진 적합성을 구분해 검증한다. | 2026-12-27 |
@@ -202,6 +203,36 @@
 **픽업트럭 선언형 파일 03 통합 구현(2026-12-28).** 사용자는 새 워크트리에서 P0부터 P4까지 기존 엔진을 활용해 구현하고 작업 단위별 커밋과 실제 화면 공유를 요청했다. [구현 기록](../features/procedural-modeling/execution-v5.ko.md)에 TALUS 26개 그룹의 원본, Operation·Collection과 곡면 함수의 연결 범위, Execution 편집, 에디터·예제 앱·CLI 간 전달과 실기 결과를 남겼다. 폴더 전체의 조건부 교체를 지원하지 않는 호스트는 단일 파일로 내보낸다. 04 성능 비교와 05 교차 검증은 별도 단계다.
 
 **픽업트럭 선언형 파일의 실기 개선 범위(2026-12-28).** 사용자는 기존 모델링 워크트리에서 04 Persistent 실기 검증과 최적화를 진행하되 불필요한 최적화와 과도한 개선을 피하도록 요청했다. [04 측정 기록](../features/procedural-modeling/performance-v5.ko.md)에 실제 편집 중의 표시 누락, 첫 조립과 곡면 수식 중복을 구분한다. 이미 구현한 세 변경안의 효과와 회귀를 확인하고 이번 작업을 마친다. 기존 100 ms 판정선과 미달 결과는 그대로 남긴다. 수치를 맞추기 위한 후속 변경안과 05 교차 검증은 이번 범위에 포함하지 않는다.
+
+<a id="실시간-공동-제작"></a>
+
+## Everlight Live Runtime
+
+**상위 기술과 활용 사례 결정(2026-12-29).** 사용자는 실행을 유지한 채 CLI를 여러 번 호출해 JSON 변경을 전달하고, 에디터와 실행 중인 게임 모두에서 그 결과를 활용할 상위 기술을 **Everlight Live Runtime**으로 정했다. **Everlight Live Canvas**는 이를 활용해 작업 중인 선언의 결과를 전체 화면으로 보여 준다. 기존 엔진의 함수 합성과 선언형 아키텍처를 최대한 활용한다. 진행 중에는 현재 작업에 이어서 편집하고, 남기려는 결과를 코드로 내보내는 방향을 검토한다.
+
+**개발 제안(2026-12-29).** [기획안](../features/live-authoring/proposal.ko.md), [P0~P5 개발 계획](../features/live-authoring/development.ko.md), [모드별 프롬프트](../features/live-authoring/prompt.ko.md)를 상위 기술 기준으로 개정했다. [런타임 보충 확인](../features/live-authoring/analysis.ko.md#runtime)과 기존 Canvas 근거를 함께 사용한다. JSON-RPC 채택 여부, 지원할 상태·함수 변경과 코드 출력 형식, 구체적인 수치와 시험 범위는 02에서 정할 제안이다.
+
+**02 Max 통합 설계(2026-12-29).** [P0~P5 계약](../features/live-authoring/contract.ko.md)을 정했다. 기존 월드 호스트의 로컬 HTTP와 WebSocket을 재사용하고 CLI가 같은 대상에 JSON을 반복 전달한다. JSON-RPC와 MCP는 후속 연결 선택지로 남겼다. 변경의 의미와 확정은 각 게임·문서가 소유한다. 기존 구조 편집에 순수 함수 교체를 합성하고 현재 상태를 유지한다. 게임 선언과 호출 관계는 JSON·YAML·TypeScript로, 모델과 UI는 각 전달본으로 내보낸다. 플레이 체크포인트는 별도로 취급한다. 이는 03의 구현 기준이며 [02에서 확인한 기존 동작](../features/live-authoring/progress.ko.md#design)과 제품 인수 결과를 구별한다. 다음 작업은 [03 Ultra 통합 구현 한 번](../features/live-authoring/prompt.ko.md#implementation)이다.
+
+**메시지 규격 결정(2026-12-29).** 사용자가 Live Runtime의 공통 메시지 형식으로 JSON-RPC를, 전송 수단으로 HTTP와 WebSocket을 지정했다. 이에 따라 02의 자체 요청 형식을 [JSON-RPC 2.0](../features/live-authoring/contract.ko.md#rpc)으로 변경한다. 게임과 문서의 선언은 `params`에 유지한다. 양쪽 전송에서 [독립 요청 배치](../features/live-authoring/contract.ko.md#batch)를 지원하도록 설계하고 원자적 편집은 한 `live.apply`가 담당한다. 요청과 응답을 잇는 `id`와 중복 실행을 막는 `changeId`를 구분한다. 기존 `live-world` 호환성은 유지하고 MCP 연결은 후속 범위로 둔다.
+
+**전송 어댑터 확장 결정(2026-12-29).** 사용자는 JSON-RPC 2.0을 공통 프로토콜로 유지하고 HTTP, WebSocket, Unix Socket, stdio를 교체할 수 있게 하기로 했다. 독립 CLI·브라우저·로컬 도구가 같은 실행과 열린 작업을 이어 가도록 [네 어댑터](../features/live-authoring/contract.ko.md#adapters)가 세션 소유자와 변경 장부를 공유한다. 새 Live stdio와 기존 MCP는 별도 명령 경로로 유지한다. [전송 전환 16조합](../features/live-authoring/contract.ko.md#transport-tests)을 [P0~P5 계획](../features/live-authoring/development.ko.md#phases)과 [모드별 요청](../features/live-authoring/prompt.ko.md)에 반영했다. [03 통합 구현](../features/live-authoring/prompt.ko.md#implementation)에서 실제 경로를 검증한다.
+
+**03 Ultra 구현 요청(2026-12-29).** 사용자는 새 워크트리에서 기존 엔진의 함수 합성과 선언형 구조를 최대한 활용해 전체 통합 구현을 요청했다. [구현과 검증 기록](../features/live-authoring/implementation.ko.md)에 작업 범위와 미완료 항목을 구분한다.
+
+**실기 검증과 예제 결정(2026-12-29).** 사용자는 같은 워크트리에서 03의 남은 검증과 04 Persistent 측정·개선을 진행하고, 채팅으로 실제 화면을 주기적으로 보길 원했다. 새 에셋으로 모터사이클을 선택했다. [EMBER 조립과 재편집](../guides/tools/live-runtime.ko.md#ember)은 외부 제작자가 기존 함수를 합성해 변경하는 관람 예제다. 측정의 비교 가능성을 위해 02에서 정한 TALUS 입력은 유지했다. 자동 조립·스크린샷과 실제 사람이 개입한 관찰은 따로 판정한다.
+
+### Everlight Live Canvas
+
+**기획 요청(2026-12-29).** 사용자는 선언과 합성으로 구조화한 모델이 만들어지는 과정을 에디터에서 실시간으로 보고, 도중에 직접 피드백을 주어 다음 작업의 방향을 바꾸고 싶다고 했다.
+
+**이름과 범위 결정(2026-12-29).** 사용자는 Live Authoring으로 검토하던 기술을 **Everlight Live Canvas**로 명명했다. 선언이 만들어지고 바뀌는 과정을 여러 도메인에서 보여 주기 위해 기존 엔진의 함수 합성과 선언형 아키텍처를 최대한 활용한다. 모델링은 첫 데모다.
+
+**관람과 대화 결정(2026-12-29).** 사용자는 뷰포트를 전체 화면으로 보기만 한다. 실시간으로 모델이 만들어지는 도중에도 지금처럼 Codex 등 외부 대화에서 피드백한다. 초안에서 제안한 뷰포트 내 입력과 직접 조작은 데모에서 제외한다. 기존 작업을 이어 가는 흐름이므로 새 메시지가 와도 진행 중인 결과가 화면을 덮어도 된다. 메시지마다 앞선 작업을 취소하거나 화면을 고정하지 않는다.
+
+**제안.** [기획안](../features/live-authoring/proposal.ko.md), [단계별 개발 계획](../features/live-authoring/development.ko.md)과 [모드별 프롬프트](../features/live-authoring/prompt.ko.md)에 TALUS 조립과 UI 비교 계기판 검증을 담았다. 구체적인 예제와 P0~P4 구분, 연결 방식과 측정 한도는 검토안이다. [CPU 재현](../features/live-authoring/talus.probe.mts)은 기존 엔진에서 가능한 범위를 보여 준다.
+
+**01 Ultra 분석 요청과 결과(2026-12-29).** 사용자는 최근 main에 병합된 기능과 기존 함수 합성을 활용할 경로를 조사하도록 요청했다. [전체 시스템 분석](../features/live-authoring/analysis.ko.md)에서 모델과 UI의 선언·편집·출력·복원을 재현했다. 파일 변경을 열린 문서로 전달하는 지점과 문서 변경을 편집기와 출력에 함께 반영하는 지점에서 차이를 확인했다. [검증 현황](../features/live-authoring/progress.ko.md)에 미실행 범위를 기록했다. 접속 방식과 공통 계약은 02 설계에서 정한다.
 
 ## 절차적 월드 생성과 주행
 

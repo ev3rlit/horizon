@@ -1,0 +1,620 @@
+[
+  {
+    "input": "talus",
+    "source": "sha256:48d561f8451aa2d105276d142ce464a07ac48592f08ce433df0a70b77bdeabba",
+    "geometry": "d0fbf75ec93f3c09480ec8415ca1e85aa4207db74497c981568de2bac6931fe9",
+    "placement": "c19fcd3b7ab54d41559b786dbb35833494b92b19b8b80266cb5d177e403e0df7",
+    "design": "bef91d8a2db6496a3f0c328efed320a2de77ee5e1f6af0bdaec1ec2ceb6c470f",
+    "rebuilt": [
+      "frame",
+      "axle",
+      "suspension",
+      "wheel"
+    ]
+  },
+  {
+    "input": "cab",
+    "source": "sha256:49040c75a955526d98f81c6f017220b18a42201fed717f6d16fac875b0d71771",
+    "geometry": "df604abb7c21e16fe666f197333cfc5dbb3b58969c2d44b75fafca1d249dda3a",
+    "placement": "252633d52bfdd43f166c98f421cea52ab502ac5b5e2af59559bafae93806fa3a",
+    "design": "4b85c34678c34cd0073946b0b06620a14d4d2c50c75086cf3ecb2f34ce0e93cf",
+    "rebuilt": [
+      "side",
+      "frontDoor",
+      "rearDoor",
+      "bonnet",
+      "cab",
+      "canopy"
+    ]
+  },
+  {
+    "input": "body",
+    "source": "sha256:185c85010cf7cac7ea32ed5ba73614835e58971e9556ccd953dfbdcaf7564fbd",
+    "geometry": "8adc12dc9171da8e3cd81bc6211d87a157a0114282006a7d3eef9f34f12943c2",
+    "placement": "a7bdf49be40cac36272cfe0ed0d53e2706c7a45f012ad0fdb48302e50144a05f",
+    "design": "8e1c0011b887af853fce0216551d851cbe4d2666af0e0ffd4066d1f9370c2ede",
+    "rebuilt": [
+      "inside",
+      "bulkhead",
+      "tub",
+      "gate",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 2070
+    },
+    "source": "sha256:dfe2a0ba0589d5a769dc58c15c222dc22cc0bd4d3f1c52f347db497d91bced61",
+    "geometry": "3ba595ea8c42c1a80f0e3ac7d812a1664081ceb143cb7e1dfb0b0a227c694e48",
+    "placement": "c1e40e21840bf9298dd3ba3f039f444583369532850aed96140b57fb4957e6eb",
+    "design": "6f101ac85b3b030f95cbfd035c97ad35d2102908da334c5e4336432ea34e5225",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 2060
+    },
+    "source": "sha256:f697b696ecb90859beeef9f5b66204f0ff0ebfc3d47e5b7e15e04d3ebb53c864",
+    "geometry": "2d72fd72389a58dcc63d7c59538676f2cf773bbc870ca3095de560633abc4dfd",
+    "placement": "b5d55098d9dd4655b94cd9085ff30a6e9e13ec12fb7097297c077b56aee0c929",
+    "design": "42dde6f61acba7995a1633e1db1199c0785ffb668ee348fcbe437dd4a01219aa",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 2050
+    },
+    "source": "sha256:c4de68cb9ea8945c2edb887bf10596ce2423f3d77909981ef4727c4fd0725453",
+    "geometry": "b87e1ba89b18bfdb066aa38c1942aae2d4d30f44e18cdc4c8ebc81a45f61f45c",
+    "placement": "ecff7490f6c45d00b2c33c377b1ca203a30b56c545921204d07a672706dc0568",
+    "design": "8179b6335604851f578e0e669848292539c77347041f0eaf5343679a5e51854f",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 2040
+    },
+    "source": "sha256:20f1aeec5ba890f8a32ce417bf38343df817bf74fd0b359b4cf9dc7576cc312e",
+    "geometry": "58fdc61f11563e8e699994b5ee4098ecda777da887670fb2a3a3407e4a27f89a",
+    "placement": "62564cf0173bf94e85955be8fbcc1ed844719d41ccb7530cde7e7c578445f7d6",
+    "design": "f2e266671a803c18bb2f4f8d041d2c32d4de14ee9c87f2d29022ea17f8a9854a",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 2030
+    },
+    "source": "sha256:e7138f8409219202be893231d6446385dfd71ca834467be6b15384d7cf161df7",
+    "geometry": "237290e7c3e9a676950304b811bae408a72f6c19ac74f1472af05c6a99768945",
+    "placement": "8492c143d324fc1afd3a2dd166b9bb8fe1760a0e572c51d55ca24e9583a4ca0f",
+    "design": "000ae7c84349a4a730410ba87e37367fd98c7b51c473c8f5c8d915a9cd6918ed",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 2020
+    },
+    "source": "sha256:a091d8539f7bfccc3d7f95f06d1d0ce90498efe11682969616f9b8a6a272c35c",
+    "geometry": "af4c6a7fae4a832179554397833262da571fc0a2ad96158f1733b23ef07aebcf",
+    "placement": "a8614fbb6d45190991a3354947f9dd6d13772f2a3d011cdb8f9f809434a8fcee",
+    "design": "66b8052451436eab3219e545eb99dd68125bca236dd2256abdd084d22f27ead0",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 2010
+    },
+    "source": "sha256:2f54fbf72fc5da054c544153aa8fa96a0392df8c9366fbdb9a32954c1816693d",
+    "geometry": "d8469b890cdbde25401260b30966c8834cae1195fd350ca8b1f99416a6676ea8",
+    "placement": "3a2a504a51090858d355372c7360101bf45e3552b368e3714f10c1e0b42271a9",
+    "design": "6e3da42d61a38f89b2bedb99db1eb73ea3793d20ba7b528c020a38f07d843b2b",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 2000
+    },
+    "source": "sha256:62101de8403700a5702c6ac8f1be0a47214ee1d1b7a6fe2537516c84c69d16db",
+    "geometry": "04295c5b34a491d70ef3564a94fdd0993f3f8810ce97ba9076a3b1805b8393e1",
+    "placement": "cf53ff7a0999126dbdc9839c6a4636b0209d4c1a0d3ba12031c740e50d4796a2",
+    "design": "b90f083cc797543e9b43d4b8541cb1c58d404e59d1992910c25dc031c84f7dd6",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1990
+    },
+    "source": "sha256:199b7434ee87a0d614c0158d016f31f12a851c7f80db51d846704d7a57ad0a56",
+    "geometry": "8c67c06ddf415abcdd5bcaf857012c74d6bf3afc71db8a65af55d37e941189c4",
+    "placement": "30f4dd887003e7354be327ce3c956e98e7c3aa483bc4b1e55b115d31956bf095",
+    "design": "af4cc5b8e1e7c361240645ecf63660d17dca93bb05b5cd60a298231f9b7e4b14",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1980
+    },
+    "source": "sha256:de73caaf7d4d28c0400655eb5fc835de7a3e08d4bec3dd71371025c175457d2a",
+    "geometry": "00e143cd6c55a6e0b689a186a3210d9a80248897ce45544436375688daef569b",
+    "placement": "81eea2345601b1ebf54e26be82ec746e039b5c95d8e08c3c56cff9591b1c202d",
+    "design": "6d45fcf0f1ce95189e7312a8d4b5e552147b052782a9c63c49852fae663601af",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1970
+    },
+    "source": "sha256:795d4fe13010fdb7260eef8b1f9b7deeb47819d036ebfa3ba1022a09df8821d3",
+    "geometry": "e3cc7f8b1969d549528e0f2c23615a0f0d3d3d6c640cc5878f9259670b1eb5e9",
+    "placement": "a78960a43d49cdd8869e282f41b18bcb80b6b5f561fec5ec475eb2194468c595",
+    "design": "529cd38935a2463ed9865330cc60c7ae500ef6138b57ee406abea82cd87da78d",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1960
+    },
+    "source": "sha256:7fd453bcf42b23a842052090689cd57bdcc9a183eff909a0577fba5ac9f24844",
+    "geometry": "a167c35edc961944365b11a8b8b4bcf337bbf1994c132fef848f364b9fb28193",
+    "placement": "680eadcb5b2ab14e239a7593e056e2db50c970b9a5da47d03d661785b7d72279",
+    "design": "4e9ebdd018aeec14b6add66265d6893cfcb75e9b72a9f6cc85db6fc8c997941c",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1950
+    },
+    "source": "sha256:2c187f48b4766c434ed8b7645650a49b333048641aa36f494f5189d38ee68f90",
+    "geometry": "dba59f2986d71d32bfa4efa81e2f3ce7b3999511a71e377f58b14ac1482f0b8c",
+    "placement": "e4a6bda01715b479c4f0442d9990ed167b5818721a4329306a2457436d576b1d",
+    "design": "74a437da9d7931a41ef4d698d3f8ad6b17bccc419eb62bd0f0ba089f3b06d83e",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1940
+    },
+    "source": "sha256:d4005ec4ce612fa61933a4899d8e07b974ec573c536015f0309015c1f81d473f",
+    "geometry": "6387fff2e00a1cb4ef8d2d01520cfc632cdb02aef55aafff9d094e4b3bbd03f4",
+    "placement": "e03e2a3d341d3969e3dc820879834526e12da4ae8561c0b26bcefa4ebbbd054b",
+    "design": "7230348f2a51f97bda48dc39751750550360b6fe762e4ee6270f743dd63a077e",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1930
+    },
+    "source": "sha256:3488140e7dc3358dea0abc5c2a396881e2c697956998e3c81d0cab85899fdb50",
+    "geometry": "27cf944f5c21b68e7c36cfab64e7c78b5f12c82234b4a9059829e856241312f4",
+    "placement": "ea840bc72169a5c1daf84a8a6d3a7a03aa93660cef3a6d315c848c1cf0d2ef54",
+    "design": "77dfa873814c00c61c58aa72bc4b5347197381fb43af6484efb5df6e26826685",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1920
+    },
+    "source": "sha256:6ce011f7c2934486f9bc283d06e93cd2cf0e7699c899c3f0a48182b1bed7c5b4",
+    "geometry": "63136e644d3ca19e8643f97477387e6b3fb07eaa675a3e212bf33675d22392e9",
+    "placement": "51aa7ff27ff1d37015b944766987da633602adff3021704b80593073b225dc5a",
+    "design": "b4d91343995039f41c7fc6c495f7de462d440e5b7529ecdd901dcf17fb55564e",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1910
+    },
+    "source": "sha256:d6e0c04e858881afe5fc6d993df9db4a1c8ba872f2a5b8c14f1a215d1f190c67",
+    "geometry": "a8a24c35354ca92c360c945455666032c0c53bab7444c9d8580c96e239e24146",
+    "placement": "c129b04039b3c21d28a6199ea9e3924d0631b578ede5bd302508ea76ff7a1bb3",
+    "design": "daabcd974a1cc46b260d15caee89664eeed855252971026093001408f5b259c9",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1900
+    },
+    "source": "sha256:76ddaabf0d5b5a78aefaab90dc98142f524723d28266d958bce3c02a582ed732",
+    "geometry": "31629b545c542fefbf8ccb2a3f67a7662bd2308a376c11505f4a372eb48e8a80",
+    "placement": "0cab4051a697f3c2925ba011668a961504cee5e36a8212d0a0278e9b06573e4e",
+    "design": "13592de7ebea1235c22b45971f5aead273a6e8bf1295d664f85f54eacfdebd09",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1890
+    },
+    "source": "sha256:b7f5230f3adec7beb72d3aec147a05fc0484adec2e9e3907f219494b9f523430",
+    "geometry": "04ccead3c9164df55da21296f426609c32b97a9c21aba0405c6e37ff6f1d4c80",
+    "placement": "0f5e62e78175f338cece051232fa0e25e0477ca5dba698c53c282b046656f642",
+    "design": "7d2778097cc0ee1f613f1d5affc5c766212e93a3fa0c55b96138c461f2939451",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1880
+    },
+    "source": "sha256:8dea20f7c14c50a8ea5eb7b5daa7ba78f50257a32e0bdbf9180117273e66a62d",
+    "geometry": "312dad026ddd6c2ecc446802de3e858ce9ea24fc1a23bdadc230c0b9387681fc",
+    "placement": "8ef1de0899bcd2cb7701027dd919bebe38e4c2d6be49beaf5b30bb61ac272ed6",
+    "design": "69100a2109357ed000fab9d93a1085469c0d33f2e83c1322df6a420df8d5366b",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1870
+    },
+    "source": "sha256:ac998b11892fb3367849dd961be525650cf24a6256656f87b3d6c409fda5c1a2",
+    "geometry": "7d9980fa036dd9f4ad3dd17bbd380d530fcb9f73d01dc12de83acf8b887b92d1",
+    "placement": "3916408219552861c7b669dc003c2fc4261164ca6101d4e0dab5c27143bcdadc",
+    "design": "9e5ca2652b6000b0e6df8eba6822112f40e5fac7e5cbcea5f66a3988abcee8c1",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1860
+    },
+    "source": "sha256:ba61401ab3773fe6f35a22ce586b5b1e199533e3de68f42ae3fca447e1f1dfed",
+    "geometry": "7e37cb7c128a6241fe5d21f16a8ade48d89dcabd504e8be6156861af7a8c27b2",
+    "placement": "3866199e49fa76b2b25d1872be7704fda7fcac51ac56026ffa8442dd353c5492",
+    "design": "7a2d8d4e33d24b8b7ed6f3f2d703a1d6cd643c9f28b4828c25f2d18820950473",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1850
+    },
+    "source": "sha256:94f1d5fcd5f87127a45c57904c3b385c7b2bcb606aabfa7015e27679c5999cc9",
+    "geometry": "7546cfaf10c95d445e5649660eee196086b3204b2245dcc883904596893ff569",
+    "placement": "1a12e660e3d36048dcabfcdc7859968dccd23a702f3e3f6b65521bcde4941214",
+    "design": "a2272f31e4ea4db18a2ea96958e5d5a6a02c7b0aa0c1156dd03369d06ad2c3b9",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1840
+    },
+    "source": "sha256:ed5d0089618cc327977a1e4f485b02e82f0784f0024f440f8ecdae5b900e1c96",
+    "geometry": "e989190f99a933f195441729976f404380622194925d7e69eaf25af67f748e84",
+    "placement": "5126d462102feab97191005abec0c1f22cfa9454a625b4bd08e22a47ef054a91",
+    "design": "fdba69c34caf1340467531aae838d75637029b38ef862d8aac6ce6c418a19b58",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1830
+    },
+    "source": "sha256:c5c76e50cd8983b528dbb9e079b1beaa11c8aaea65ab46e1e1b4387580a5e2ec",
+    "geometry": "03af20f0a788450748bde5afd79c023171ffee645992092e15842d00fcdb9d6b",
+    "placement": "3030b49c94d5b73f875b3a259304f27add53485d6bd4ad1a35de7cbdf79b7c2f",
+    "design": "c7779da1621f703ed1df77b6eba3508c364c8d9fa0c3af935db25714ca14329d",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1820
+    },
+    "source": "sha256:0813d1cabf3c457b3975d5f2670f1431affa82690b4689c6171835a18bd98acb",
+    "geometry": "4d452e20e531fb4db67363571fb01b7c5ff462c1c305457077b5784dbdb9ed55",
+    "placement": "8a51c4b55643e136e1e1539562cd766cf1847ab22e2047fa37eda8ee27a8f7cf",
+    "design": "ad182260e80f76041ba40f0aac96ff8ebc7a596e2d8247f2f129ef490087aa7c",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1810
+    },
+    "source": "sha256:0bc94c87cbf15d1bf9cf351a7bdd37217c326b57591a8e512082cbe82a601c6a",
+    "geometry": "b11cd306151548a0ee3d742c1b4438e388df3bceff95cb994e021f32406606de",
+    "placement": "5bf2a4881304a03a236b4265ab79ab84d433793203315dfbdb2a205b72aca479",
+    "design": "d3aa739ea73923ee47750dd6a4771e202a0767945e36de36abdbd9bb36212dce",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1800
+    },
+    "source": "sha256:6fbf81009341a2ffd2ebfbba1f1af6a40fdcb9bbe4780996cd09441c854a3434",
+    "geometry": "0b043773cdb7a46b4dee3c1d190df7a052a345a96c00d68451582977d64ba18a",
+    "placement": "6c8bc8fe78fdda102f5ed3f1fee53aa06083e11d0516435a7f76d6cd4b73d33a",
+    "design": "2f125afef56b7ed295fee0613a02359937d27023a0cda82ebd884c01bf97c956",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1790
+    },
+    "source": "sha256:ef0d87179b96fc470bcf7236d0948c462cac59ed45e5ac1d34d3fb29300108d2",
+    "geometry": "bc37bd392d8948941f9c83ebc948071d5e51d4d182978660b3386a3802e1d999",
+    "placement": "728df31904cba94d6d6a1117ddbfd40aeb1027187ad57a06913ee7fe70debe50",
+    "design": "baca9c1b6fe3caf7246b9363f35133f60e671d4240c1c784994e1fa34501096a",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": {
+      "bedLength": 1780
+    },
+    "source": "sha256:d5becb29f66abe81e87831844ecaffeb1cf8de86d08705856c7cc389c2ccfcca",
+    "geometry": "20c6fb053ae5da06afda60cac782e632b4eea3ed6109576b5652bc4f1b06742e",
+    "placement": "b68febaf3037a8e6d5806687f544a746deb6f2a553feeb44284ca6d91c3c3e98",
+    "design": "03b83a4986a3568ee7afe6f44339619e3277b29aded819ad0f1607aeffcd9bef",
+    "rebuilt": [
+      "frame",
+      "inside",
+      "quarter"
+    ]
+  },
+  {
+    "input": "finish",
+    "source": "sha256:d8ea029131c9c28ccde72c147f4db324255bbdc705bbda0e9ae740f21378ca42",
+    "geometry": "e7193be5626e2ed39f8005151a92237bdd6a7a68032d94f51293fcf361d3418c",
+    "placement": "3eb1428b869a1bf5e6614bd9b43e59cbf6ba5b4a481c4b57fcce9861ff0d18aa",
+    "design": "400b9858c682ffacd87e056ee75a773f19141ba478d19231359d6d6bc97fe8ea",
+    "rebuilt": [
+      "step",
+      "nose",
+      "lights",
+      "corner",
+      "liner",
+      "cabin",
+      "mirror",
+      "cockpit",
+      "wiper",
+      "hoop"
+    ]
+  },
+  {
+    "input": "bars",
+    "source": "sha256:b9179f2015e1168ace3006de0d848f24c66a91d1b1f588c0adbca334cae1d3d2",
+    "geometry": "26a264171cd932cbcc0a1f45f3bc8a6382f476bbb9238fcd7746643891610f92",
+    "placement": "9e5fc7a550439210ca21efd7434800b508080d64da8d88c319cca7e6a4f1c607",
+    "design": "e4eb82aec1b05d94ffec11b297e02fb82a4e33de106118282f05a1e3dc40514b",
+    "rebuilt": [
+      "bedBars"
+    ]
+  },
+  {
+    "input": "ember",
+    "source": "sha256:50a1bfcc8627e8738e180617040a09b058d89dc3cd0ec730c4f2a464b2fbebf5",
+    "geometry": "265e4f4be9f7fef1b080e9c1539af550e92b82abeae103833571ff62a0703f18",
+    "placement": "4ef65cdad1c0bc4ea8a7746a1c61e58599a2fbabd59b29c83aadb3a6bd21da9e",
+    "design": "7e609e6f3e740829a0e4bdab3c5633ba74cb0fb68e82f67733b11ef9c09fd136",
+    "rebuilt": [
+      "frontTyre",
+      "rearTyre",
+      "wheel",
+      "frontBrake",
+      "rearBrake"
+    ]
+  },
+  {
+    "input": "frame",
+    "source": "sha256:25fcd1100d9e72a7ca4f2f9a0eec608a9f8e9a6b9b6361b1270a60ee892ce3c1",
+    "geometry": "78589a82a762315e0995ffbf36372032337a6d9c4683c06fed8cf7429ea0c4f8",
+    "placement": "4c29b76b16feb9baf3e6023eefc82e647933ef55e1d1119cd7334deb7f830ba1",
+    "design": "22981832c92102e97dd2d3c31641a095fd2bc31274cf8a96c476f82a8fbf7f42",
+    "rebuilt": [
+      "frame",
+      "fork",
+      "shocks"
+    ]
+  },
+  {
+    "input": "engine",
+    "source": "sha256:a4a48d22a3a95af3f4e714179000c509e9526e909eb59ce0ceffd4d5d49091c3",
+    "geometry": "62cc3389f4dc88ecb7451a0c78dc12f8f985be62784415bbd1e5d8c36ff96763",
+    "placement": "e760e438b42796b490aacf76f2bfc99fc53b93a4f75f21319300f84715c11206",
+    "design": "4eec242d3a631eb6ce43a8e0248b002f369822d384dce9e0525701eeab33480e",
+    "rebuilt": [
+      "motor",
+      "cylinders",
+      "exhaust",
+      "drive"
+    ]
+  },
+  {
+    "input": "body",
+    "source": "sha256:585c6f01dfd4116b5e1aacd03dc79c9b9167743067891f91f4efab28ac8313ce",
+    "geometry": "db6a4621555181b18cc1e902aef882f6e1f33c9a7e3829b3821c343652448022",
+    "placement": "0a6ee712ef7fed6c93bf5107a0544053995bcb4e9be3a49ebe53c1b3f2487ba8",
+    "design": "3d1abb79c379d490d3d0c5b03a57c1f027acc8d1fbacbb74c66a5ed1cd958dd3",
+    "rebuilt": [
+      "tank",
+      "saddle",
+      "sideCovers"
+    ]
+  },
+  {
+    "input": "finish",
+    "source": "sha256:43c80f8ecd9265515039d0ef1789ccc02adf3d28d15fdeefb3bd9151b12afde1",
+    "geometry": "3369879402e8b9d7f445e2e054ecf58d84ccb7dd2a2d572ecdc504e81a247519",
+    "placement": "26553501f7dd1b40166f426240ec83697416e37cb1a4e2800450106b9e0fa8c3",
+    "design": "353fdcddd7e24f9daca3119c96841ffb613fd431d190072c6d5e996b348c0e15",
+    "rebuilt": [
+      "lamp",
+      "handlebar",
+      "mudguards"
+    ]
+  },
+  {
+    "input": {
+      "lampHeight": 880
+    },
+    "source": "sha256:b6f4bd02279752bf83bfe3534e76c9923ba3e0ba72e68a1ad45d7992c75ed487",
+    "geometry": "be255e3f09b9a19c7423ef7b3359a227ebd5c257285d8e065583aab018decc38",
+    "placement": "26553501f7dd1b40166f426240ec83697416e37cb1a4e2800450106b9e0fa8c3",
+    "design": "03372cc5445b2aa489fcec383a17a48d00bc30f1f882dc5563383879460b4847",
+    "rebuilt": [
+      "lamp"
+    ]
+  },
+  {
+    "input": {
+      "saddleHeight": 815
+    },
+    "source": "sha256:7e453cfe254d7bc852cfce4d682b64cd8d1d6150238b1b5de80f4d574b3896f8",
+    "geometry": "693eedea7dd6b9bc00e896e3cc65b215c7cdc8ee28e365ae8c16ea264de12c20",
+    "placement": "26553501f7dd1b40166f426240ec83697416e37cb1a4e2800450106b9e0fa8c3",
+    "design": "68e0663a5dc657a6e90b640005f3c10e5205268bb48f712931659940b144e2f1",
+    "rebuilt": [
+      "saddle"
+    ]
+  },
+  {
+    "input": "undo",
+    "source": "sha256:b6f4bd02279752bf83bfe3534e76c9923ba3e0ba72e68a1ad45d7992c75ed487",
+    "geometry": "be255e3f09b9a19c7423ef7b3359a227ebd5c257285d8e065583aab018decc38",
+    "placement": "26553501f7dd1b40166f426240ec83697416e37cb1a4e2800450106b9e0fa8c3",
+    "design": "03372cc5445b2aa489fcec383a17a48d00bc30f1f882dc5563383879460b4847",
+    "rebuilt": [
+      "saddle"
+    ]
+  },
+  {
+    "input": "undo",
+    "source": "sha256:43c80f8ecd9265515039d0ef1789ccc02adf3d28d15fdeefb3bd9151b12afde1",
+    "geometry": "3369879402e8b9d7f445e2e054ecf58d84ccb7dd2a2d572ecdc504e81a247519",
+    "placement": "26553501f7dd1b40166f426240ec83697416e37cb1a4e2800450106b9e0fa8c3",
+    "design": "353fdcddd7e24f9daca3119c96841ffb613fd431d190072c6d5e996b348c0e15",
+    "rebuilt": [
+      "lamp"
+    ]
+  },
+  {
+    "input": "redo",
+    "source": "sha256:b6f4bd02279752bf83bfe3534e76c9923ba3e0ba72e68a1ad45d7992c75ed487",
+    "geometry": "be255e3f09b9a19c7423ef7b3359a227ebd5c257285d8e065583aab018decc38",
+    "placement": "26553501f7dd1b40166f426240ec83697416e37cb1a4e2800450106b9e0fa8c3",
+    "design": "03372cc5445b2aa489fcec383a17a48d00bc30f1f882dc5563383879460b4847",
+    "rebuilt": [
+      "lamp"
+    ]
+  },
+  {
+    "input": "redo",
+    "source": "sha256:7e453cfe254d7bc852cfce4d682b64cd8d1d6150238b1b5de80f4d574b3896f8",
+    "geometry": "693eedea7dd6b9bc00e896e3cc65b215c7cdc8ee28e365ae8c16ea264de12c20",
+    "placement": "26553501f7dd1b40166f426240ec83697416e37cb1a4e2800450106b9e0fa8c3",
+    "design": "68e0663a5dc657a6e90b640005f3c10e5205268bb48f712931659940b144e2f1",
+    "rebuilt": [
+      "saddle"
+    ]
+  }
+]

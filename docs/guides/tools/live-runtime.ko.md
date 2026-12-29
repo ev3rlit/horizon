@@ -1,0 +1,137 @@
+# 실행 중인 게임과 열린 문서를 편집하기
+
+Everlight Live Runtime은 한 번 연 세션에 여러 도구가 연결되어 같은 게임과 문서를 읽고 변경하게 한다. Live Canvas에서는 사용자가 모터사이클의 조립 과정을 전체 화면으로 지켜본다. 의견은 진행 중인 Codex 대화에서 받는다. 작업마다 조립·수정 명령 하나를 보낸다. 제어판, 채팅, 확인 버튼은 관람 화면에 없다.
+
+<a id="ember"></a>
+## EMBER 모터사이클 조립하기
+
+Node.js 24와 저장소 의존성이 있는 루트에서 `npm run live:moto`를 실행한다. 출력된 로컬 주소를 Chrome에서 열고 브라우저를 전체 화면으로 전환한다. 빈 스튜디오가 준비된다. WebGL 2로 보려면 `npm run live:moto -- --api webgl2`를 쓴다. 앞이나 뒤에서 보려면 주소 끝에 `&shot=front` 또는 `&shot=box`를 붙인다.
+
+제작자는 실행기가 출력한 `SESSION=...` 한 줄을 같은 작업 폴더의 별도 터미널에 입력한다. 접속 파일과 그 내용은 공유하지 않는다. 아래 함수는 한 번에 하나의 편집을 요청한다. 예를 들어 차체를 만든 다음 시트를 바꾸고 마감을 추가해 앞서 바꾼 시트가 유지되는지 본다. 작업을 멈출 때는 명령을 보내지 않는다. 이어 갈 때는 `ember status`로 현재 판을 읽는다.
+
+```sh
+ember() { node --import tsx examples/procedural-modeling/motorcycle/author.mts "$SESSION" "$@"; }
+ember wheels
+ember frame
+ember engine
+ember body
+ember saddle 815 --transport ws
+ember finish
+ember lamp 880
+ember undo
+ember redo
+ember status
+ember export
+```
+
+시트는 760~850 mm, 전조등은 750~890 mm에서 5 mm씩 조정한다. 조립은 5 → 8 → 12 → 15 → 18그룹으로 진행된다. 마감 후 배치는 112개다. 한 단계를 건너뛰어도 현재 원본에 없는 그룹만 더한다. `export`는 마지막 원본과 모듈을 `.everlight-exports/ember.model.package`로 내보낸다. 같은 파일이 있으면 덮어쓰기를 거절한다.
+
+호스트를 종료한 뒤 `npm run live:editor -- --open .everlight-exports/ember.model.package`로 저장한 결과를 연다. 별도 세션의 새 이력이 시작된다. `npm run live:moto -- --open .everlight-exports/ember.model.package`는 관람 화면을 연다. 기본 완성본으로 편집기를 열려면 `npm run live:editor -- --model ember`를 쓴다.
+
+[부품 함수](../../../examples/procedural-modeling/motorcycle/workshop.ts)가 엔진의 회전·곡면·관·배치 연산을 합성한다. [조립 함수](../../../examples/procedural-modeling/motorcycle/design.ts)는 기존 모듈과 루트 선언의 위치를 찾아 추가 부분과 잠금표를 한 번에 갱신한다. 출력은 엔진이 다시 읽는 선언이다. [재편집 시험](../../../tests/live-runtime/motorcycle.test.ts)은 전조등을 바꿀 때 탱크와 시트를 보존하는지 확인한다.
+
+## TALUS 기준 예제 열기
+
+Node.js 24와 저장소 의존성이 있는 루트에서 실행한다. 아래 두 실행 방법은 각각 별도의 세션이다. 먼저 하나만 실행한다.
+
+```sh
+npm run live:canvas
+# WebGL 2를 쓰려면 아래처럼 시작한다.
+npm run live:canvas -- --api webgl2 --port 5744
+```
+
+기본값은 WebGPU와 5743번 포트다. 출력된 로컬 주소를 브라우저에서 열면 빈 스튜디오가 나온다. 관람자는 이 창만 본다. 제작자는 같은 작업 폴더의 다른 터미널에서 실행기가 출력한 `SESSION=...` 한 줄을 복사해 넣는다. 파일 안의 토큰은 공유하지 않는다.
+
+아래에서 한 줄이 한 번의 제작 지시다. 일괄 실행하면 중간 결과를 건너뛸 수 있다. 피드백을 받을 때는 다음 호출을 멈춘다. 다시 작업할 때 `status`로 현재 길이와 판을 읽는다.
+
+```sh
+node --import tsx examples/procedural-modeling/pickup/author.mts "$SESSION" chassis
+node --import tsx examples/procedural-modeling/pickup/author.mts "$SESSION" cab --transport ws
+node --import tsx examples/procedural-modeling/pickup/author.mts "$SESSION" body
+node --import tsx examples/procedural-modeling/pickup/author.mts "$SESSION" finish
+```
+
+“뒤를 30cm 줄이고 가로대를 추가해 주세요”라는 의견이 오면 다음 두 명령을 차례로 보낸다. 단위는 mm다. 앞선 마감의 표시가 늦어도 현재 문서에서 길이를 읽는다. 2,080에서 1,780으로 줄인 경우 뒤 차축은 1,950, 뒤 가로대는 2,580이 된다.
+
+```sh
+node --import tsx examples/procedural-modeling/pickup/author.mts "$SESSION" shorten 300
+node --import tsx examples/procedural-modeling/pickup/author.mts "$SESSION" bars --transport unix
+node --import tsx examples/procedural-modeling/pickup/author.mts "$SESSION" status
+node --import tsx examples/procedural-modeling/pickup/author.mts "$SESSION" undo
+node --import tsx examples/procedural-modeling/pickup/author.mts "$SESSION" redo
+```
+
+가로대는 원형 하나와 배치 둘이다. 취소하면 26그룹, 재적용하면 27그룹이다. 길이 1,780은 유지된다. 원본과 가로대 모듈은 [제작 함수](../../../examples/procedural-modeling/pickup/authoring.ts)에서 확인한다. 특정 길이로 재편집하려면 `length 1580`을 쓴다. Unix Socket을 사용할 수 없는 환경에서는 `--transport http`를 고른다.
+
+## 일반 에디터와 게임 열기
+
+`npm run live:editor`는 TALUS 필드, 비교 위젯, 게임 및 월드 상태를 함께 보인다. `live:canvas`와 동시에 열려면 다른 포트를 지정한다. 각 실행기가 독립된 세션을 만든다. 창을 닫아도 호스트는 계속 동작한다. 호스트를 Ctrl+C로 닫기 전에 필요한 작업본을 내보낸다.
+
+화면이 필요 없는 경우에는 호스트만 실행한다. `--profile headless`는 월드와 두 게임을 등록한다. `--listen`에 적은 경로만 열린다. 부팅 시 인쇄한 프로젝트 상대 경로를 `SESSION`으로 지정한다. `--legacy`를 추가하면 같은 월드에 [기존 명령](../../../packages/cli/guides/live-world.ko.md)으로 연결하는 독립 접속권을 발급한다.
+
+```sh
+node --import tsx scripts/live-host.mjs --profile headless --listen http,ws,unix
+```
+
+## CLI로 게임 규칙 바꾸기
+
+별도 터미널에서 실행한다. 설치한 CLI가 있으면 `node --import tsx packages/cli/src/main.ts` 자리에 `everlight`를 쓴다. 배포용 CLI는 `npm run build:core`와 `npm --prefix packages/cli run build` 뒤 `node artifacts/cli/dist/everlight.mjs`로도 실행할 수 있다.
+
+```sh
+node --import tsx packages/cli/src/main.ts list live --live "$SESSION" --read-only --json
+node --import tsx packages/cli/src/main.ts observe live --live "$SESSION" --file - --json <<'JSON'
+{"target":{"kind":"game","id":"arena","generation":1}}
+JSON
+```
+
+새 세션에서 `arena`의 세대가 1이고 `writer`가 rule, `nextSequence`가 1, `revision`이 0일 때 다음 명령을 쓸 수 있다. 기존 세션에서는 관측한 값을 쓴다. `test`와 `replace`는 한 편집이다. 기존 부분 적용 인수 하나를 바꾸면 피격과 파생값 계산 두 곳에 적용된다.
+
+```sh
+node --import tsx packages/cli/src/main.ts apply live --live "$SESSION" --file - --json <<'JSON'
+{"target":{"kind":"game","id":"arena","generation":1},"changeId":{"writer":"rule","sequence":1},"baseRevision":0,"patch":[{"op":"test","path":"/functions/critical/bound/rate","value":2},{"op":"replace","path":"/functions/critical/bound/rate","value":3}]}
+JSON
+node --import tsx packages/cli/src/main.ts execute live --live "$SESSION" --transport ws --file - --json <<'JSON'
+{"target":{"kind":"game","id":"arena","generation":1},"changeId":{"writer":"rule","sequence":2},"operation":{"kind":"event","id":"hit","value":10}}
+JSON
+```
+
+결과는 체력 70과 파생값 210이다. 응답을 잃었을 때는 원래 변경 번호로 영수증부터 조회한다.
+
+```sh
+node --import tsx packages/cli/src/main.ts query live --live "$SESSION" --file - --json <<'JSON'
+{"target":{"kind":"game","id":"arena","generation":1},"receipt":{"writer":"rule","sequence":2}}
+JSON
+```
+
+`accepted`는 대기 상태다. `applied`와 `rejected`는 확정 결과다. `notAccepted`이면 같은 번호와 본문으로 다시 보낼 수 있다. `unknown`이나 `expired`이면 상태를 대조한다. `shorten`이나 피해를 새 번호로 반복하면 두 번 적용될 수 있다. 오래된 판으로 거절된 편집은 현행 원본을 읽고 새 번호로 제안한다.
+
+## 전송과 배치
+
+| 선택 | 메시지와 구독 |
+| --- | --- |
+| `http` | 기본 단발 호출은 루프백 POST다. 구독만 별도 SSE 응답으로 연다. |
+| `ws` | 에디터와 도구가 같은 WebSocket에 요청과 알림을 주고받는다. 브라우저는 일회 등록권을 쓴다. |
+| `unix` | 발급된 전용 디렉터리의 로컬 소켓에 UTF-8 JSON 한 줄을 보낸다. |
+| `stdio` | 부모가 연 자식 호스트와 파이프로 연결한다. stdout은 RPC 전용이다. 독립 CLI에는 부모가 fd 3과 4를 전달해야 한다. [실제 연결 예제](../../../tests/live-runtime/stdio-cli.mjs)를 참고한다. |
+
+`--transport`를 생략하면 접속 파일의 기본값을 따른다. 접속 실패 시 다른 경로로 자동 재전송하지 않는다. [공통 클라이언트](../../../scripts/live/client.mjs)의 `connectLive`, `call`, `batch`, `subscribe`, `close`를 이용하면 연결을 유지할 수 있다. 구독을 바꿀 때 새 경로에 마지막 커서를 보내고 최초 요약을 받은 뒤 이전 구독을 닫는다.
+
+```sh
+node --import tsx packages/cli/src/main.ts batch live --live "$SESSION" --file - --read-only --json <<'JSON'
+[{"jsonrpc":"2.0","id":"a","method":"live.observe","params":{"target":{"kind":"game","id":"arena","generation":1}}},{"jsonrpc":"2.0","id":"b","method":"live.observe","params":{"target":{"kind":"game","id":"training","generation":1}}}]
+JSON
+```
+
+각 호출은 독립적이며 응답은 `id`로 찾는다. 하나의 편집에 속하는 조건과 교체는 `live.apply`의 `patch`로 묶는다. 쓰기에는 RPC `id`와 별도로 재시도에 쓰는 `changeId`가 필요하다. 기존 MCP 연결과 Live stdio는 서로 다른 명령을 사용한다.
+
+## 저장과 재개
+
+앞선 게임 예제에서 1판까지 편집한 경우 다음 명령으로 TypeScript를 내보낸다. 새 출력은 전용 디렉터리 `.everlight-exports/`에 생긴다. 기본 호스트에서는 기존 파일의 원자적 조건부 덮어쓰기를 보장할 수 없어 거절한다. 다른 슬롯을 선택하거나 [호스트](../../../scripts/live-host.mjs)를 구성할 때 별도의 저장 함수를 전달한다.
+
+```sh
+node --import tsx packages/cli/src/main.ts export live --live "$SESSION" --file - --json <<'JSON'
+{"target":{"kind":"game","id":"arena","generation":1},"changeId":{"writer":"rule","sequence":3},"baseRevision":1,"roots":["Hero"],"format":"game.ts","slot":"training-rule","expected":null}
+JSON
+```
+
+원본은 `game.json`, `game.yaml`, `game.ts` 중 하나로 내보낸다. 생성한 모듈의 `plan()`은 다시 편집할 선언을, `create()`는 초기 상태의 새 실행을 준다. 현재 체력까지 이어 갈 때는 같은 계획의 `checkpoint`를 별도로 저장한다. 모델과 UI는 각각 `model.package`, `ui.package`를 쓴다. [설치한 엔진으로 재개방하는 예](../../../tests/live-runtime/installed.mjs)에서 재편집과 잠금 검사를 확인할 수 있다.
