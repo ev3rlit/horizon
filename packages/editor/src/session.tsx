@@ -2,6 +2,7 @@
  * Open a project file and mount the editor for it.
  * @module
  */
+import type { MaterialGraphFile } from '@everlight/rendering/material'
 import type { ProjectTools } from './panels/project'
 import { panelMounts } from './host/panel-mount'
 import { playClock } from './host/play-clock'
@@ -23,7 +24,13 @@ import { App } from './App'
 import { Room } from './host/room'
 import { Sessions } from './host/sessions'
 import { Projects } from './host/projects'
+import { changeTabs } from './model/canvases'
+import { launchSheet } from './panels/sheets'
+import { materialCanvas } from './panels/recipes'
 import { starter } from './model/personal'
+import { registerMaterialLibrary, type MaterialLibrary } from './material-library'
+export { createMaterialLibrary, type MaterialLibrary } from './material-library'
+
 import { presentation, type Presentation } from './host/presentation'
 import { openWorld } from './model/project'
 
@@ -40,8 +47,13 @@ function viewDesk(path: string): Desk {
   }
 }
 
-type Project = Desk & { world: World; original?: SourceFile; display?: Presentation }
-export async function prepare(file?: File): Promise<Result<Project>> {
+type Project = Desk & {
+  world: World
+  original?: SourceFile
+  display?: Presentation
+  specimen?: MaterialGraphFile
+}
+export async function prepare(file?: File, specimen?: MaterialGraphFile): Promise<Result<Project>> {
   try {
     if (!file && new URLSearchParams(location.search).get('sample') === 'motion-deformation') {
       const { default: manifest } =
@@ -59,6 +71,20 @@ export async function prepare(file?: File): Promise<Result<Project>> {
     if (!file) {
       const desk = { workspace: defineWorkspace(initial), notes: emptyNotes() }
       const world = defineWorld(source)
+      const sample = new URLSearchParams(location.search).get('sample')
+      if (specimen || sample === 'materials' || sample === 'material-walk') {
+        const opened = launchSheet(desk, 'canvas-1', materialCanvas, {}, world)
+        if (sample === 'material-walk') {
+          const walk = changeTabs(opened.desk, {
+            kind: 'open',
+            at: opened.sheet,
+            tool: 'material-walk',
+            as: 'material-walk-1',
+          })
+          return ok({ ...walk.desk, world })
+        }
+        return ok({ ...opened.desk, world, specimen })
+      }
       // A fixed, local workspace recipe is resolved before any live session
       // exists. Never accept commands or document references from the URL.
       if (new URLSearchParams(location.search).get('sample') === 'two-canvases') {
@@ -85,7 +111,11 @@ export async function prepare(file?: File): Promise<Result<Project>> {
   }
 }
 
-function session({ workspace, notes, world, original, display }: Project, tools?: ProjectTools) {
+function session(
+  { workspace, notes, world, original, display }: Project,
+  tools?: ProjectTools,
+  materials?: MaterialLibrary,
+) {
   const scene: Scene = new Scene({
     update: () => editor.notify(),
     error: (error) => editor.report(error),
@@ -103,6 +133,7 @@ function session({ workspace, notes, world, original, display }: Project, tools?
     notes,
     tools,
   )
+  if (materials) registerMaterialLibrary(editor, materials)
   const sessions = new Sessions(editor, scene)
   const stopPlayClock = playClock(editor, !!display)
   const room = new Room(editor)
@@ -148,8 +179,19 @@ export function mount(
   initialProject: Project,
   tools?: ProjectTools,
   toolsForProject?: (projectId: string, path: string) => ProjectTools | undefined,
+  materials?: MaterialLibrary,
 ) {
-  let current = session(initialProject, tools)
+  let current = session(initialProject, tools, materials)
+  const specimen = initialProject.specimen
+  if (specimen) {
+    const target = current.editor
+    void import('./material-desk').then(({ deskFor }) => {
+      if (disposed || current.editor !== target) return
+      const desk = deskFor(target)
+      desk.spherePreview = true
+      desk.load(specimen)
+    })
+  }
   let serial = 0
   const show = () =>
     root.render(<App key={serial} {...current} projects={projects} prepared={serial > 0} />)
@@ -161,7 +203,7 @@ export function mount(
       const desk =
         restored?.desk ?? (display && path ? viewDesk(path) : starter(world, original.name, path))
       const registered = projectId && path ? toolsForProject?.(projectId, path) : undefined
-      const next = session({ ...desk, world, original, display }, registered)
+      const next = session({ ...desk, world, original, display }, registered, materials)
       if (restored) {
         Object.assign(next.editor.selections, restored.selections)
         next.editor.focusTab(restored.activeTab)

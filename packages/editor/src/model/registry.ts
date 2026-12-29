@@ -12,6 +12,7 @@ import { sameData } from '../../../engine/src/declarations'
 import { reject } from './edit'
 import { trainingPanels } from '../panels/training'
 import { composeSurface, validateSurface } from '../panels/foundation'
+import { materialPanels } from '../panels/material'
 import { authorTools } from '../panels/game-tools'
 import { inspectorPanel } from '../panels/inspector'
 import { worldTemplates } from '../panels/authoring'
@@ -91,6 +92,7 @@ const templates = [
   ...Object.values(worldTemplates),
   propertyPanel,
   ...authorTools,
+  ...materialPanels,
   contextPanel,
   planPanel,
   ...trainingPanels,

@@ -27,3 +27,10 @@ export * from '../../engine/src/geometry/tessellation/math'
 export * from '../../engine/src/geometry/tessellation/meshes'
 export * from '../../engine/src/geometry/tessellation/shapes'
 export { fault as meshFault } from '../../engine/src/geometry/tessellation/fault'
+export {
+  pickModelFace,
+  repickModelFace,
+  modelSurfaceAddress,
+  resolveModelSurface,
+  type ModelHit,
+} from '../../engine/src/modeling/index'

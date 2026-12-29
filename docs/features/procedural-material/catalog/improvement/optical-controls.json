@@ -1,0 +1,1326 @@
+{
+  "wavelengthsNm": [
+    430,
+    440,
+    450,
+    460,
+    470,
+    480,
+    490,
+    500,
+    510,
+    520,
+    530,
+    540,
+    550,
+    560,
+    570,
+    580,
+    590,
+    600,
+    610,
+    620,
+    630,
+    640,
+    650
+  ],
+  "angles": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+  ],
+  "crossedAngles": [
+    -60,
+    -45,
+    -15,
+    0,
+    15,
+    30,
+    45,
+    60
+  ],
+  "targets": 37,
+  "observations": 16386,
+  "failed": 0,
+  "gem": [
+    {
+      "state": "brilliant",
+      "tir": 92,
+      "transmit": 46,
+      "minCriticalDistanceDegrees": 0.9420959936963738,
+      "maxEntrySpreadDegrees": 0.42356589281141055,
+      "thresholdCrossings": 46
+    },
+    {
+      "state": "shallow",
+      "tir": 23,
+      "transmit": 115,
+      "minCriticalDistanceDegrees": 2.05502357604975,
+      "maxEntrySpreadDegrees": 0.42356589281141055,
+      "thresholdCrossings": 46
+    },
+    {
+      "state": "fixedIndex",
+      "tir": 92,
+      "transmit": 46,
+      "minCriticalDistanceDegrees": 1.1136916221305089,
+      "maxEntrySpreadDegrees": 0,
+      "thresholdCrossings": 46
+    }
+  ],
+  "results": [
+    {
+      "target": "gold~mirror",
+      "metric": "interface",
+      "n": 138,
+      "p95": 6.661338147750939e-16,
+      "max": 9.992007221626409e-16,
+      "limit": 1e-10,
+      "worst": "75°/620",
+      "failed": 0
+    },
+    {
+      "target": "silver~polished",
+      "metric": "interface",
+      "n": 138,
+      "p95": 2.4424906541753444e-15,
+      "max": 3.774758283725532e-15,
+      "limit": 1e-10,
+      "worst": "75°/580",
+      "failed": 0
+    },
+    {
+      "target": "copper~raw",
+      "metric": "interface",
+      "n": 138,
+      "p95": 4.440892098500626e-16,
+      "max": 5.551115123125783e-16,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "brass~satin",
+      "metric": "interface",
+      "n": 138,
+      "p95": 3.3306690738754696e-16,
+      "max": 6.661338147750939e-16,
+      "limit": 1e-10,
+      "worst": "75°/590",
+      "failed": 0
+    },
+    {
+      "target": "titanium~bare",
+      "metric": "interface",
+      "n": 138,
+      "p95": 2.220446049250313e-16,
+      "max": 2.220446049250313e-16,
+      "limit": 1e-10,
+      "worst": "75°/620",
+      "failed": 0
+    },
+    {
+      "target": "titanium~anodized",
+      "metric": "film",
+      "n": 23,
+      "p95": 3.3306690738754696e-16,
+      "max": 3.3306690738754696e-16,
+      "limit": 1e-10,
+      "worst": "440",
+      "failed": 0
+    },
+    {
+      "target": "titanium~thick",
+      "metric": "film",
+      "n": 23,
+      "p95": 3.3306690738754696e-16,
+      "max": 3.3306690738754696e-16,
+      "limit": 1e-10,
+      "worst": "540",
+      "failed": 0
+    },
+    {
+      "target": "oil_layer~slick",
+      "metric": "film",
+      "n": 23,
+      "p95": 2.636779683484747e-16,
+      "max": 2.983724378680108e-16,
+      "limit": 1e-10,
+      "worst": "530",
+      "failed": 0
+    },
+    {
+      "target": "oil_layer~thin",
+      "metric": "film",
+      "n": 23,
+      "p95": 2.983724378680108e-16,
+      "max": 3.608224830031759e-16,
+      "limit": 1e-10,
+      "worst": "530",
+      "failed": 0
+    },
+    {
+      "target": "oil_layer~bare",
+      "metric": "film",
+      "n": 23,
+      "p95": 2.636779683484747e-16,
+      "max": 2.8449465006019636e-16,
+      "limit": 1e-10,
+      "worst": "480",
+      "failed": 0
+    },
+    {
+      "target": "pane~clear",
+      "metric": "energy",
+      "n": 138,
+      "p95": 6.977248334649744e-9,
+      "max": 7.626711928665486e-9,
+      "limit": 0.03,
+      "worst": "30°/430",
+      "failed": 0
+    },
+    {
+      "target": "pane~clear",
+      "metric": "residual",
+      "n": 138,
+      "p95": 7.2949382628733675e-9,
+      "max": 7.98112504915385e-9,
+      "limit": 0.005,
+      "worst": "30°/430",
+      "failed": 0
+    },
+    {
+      "target": "pane~clear",
+      "metric": "unexplained",
+      "n": 138,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "pane~clear",
+      "metric": "direct",
+      "n": 138,
+      "p95": 4.440892098500626e-16,
+      "max": 9.992007221626409e-16,
+      "limit": 1e-8,
+      "worst": "75°/520",
+      "failed": 0
+    },
+    {
+      "target": "pane~clear",
+      "metric": "exitM",
+      "n": 138,
+      "p95": 4.2674197509029455e-16,
+      "max": 4.2760933682828295e-16,
+      "limit": 1e-10,
+      "worst": "75°/640",
+      "failed": 0
+    },
+    {
+      "target": "pane~clear",
+      "metric": "degrees",
+      "n": 138,
+      "p95": 3.555968236953806e-14,
+      "max": 5.733826494216873e-14,
+      "limit": 1e-10,
+      "worst": "75°/520",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thin",
+      "metric": "energy",
+      "n": 138,
+      "p95": 8.6738299320821e-9,
+      "max": 1.024996421072899e-8,
+      "limit": 0.03,
+      "worst": "75°/430",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thin",
+      "metric": "residual",
+      "n": 138,
+      "p95": 9.788116390667818e-9,
+      "max": 1.3212991494542057e-8,
+      "limit": 0.005,
+      "worst": "75°/430",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thin",
+      "metric": "unexplained",
+      "n": 138,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thin",
+      "metric": "direct",
+      "n": 138,
+      "p95": 3.774758283725532e-15,
+      "max": 3.9968028886505635e-15,
+      "limit": 1e-8,
+      "worst": "45°/650",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thin",
+      "metric": "exitM",
+      "n": 138,
+      "p95": 1.704365815147213e-16,
+      "max": 1.704365815147213e-16,
+      "limit": 1e-10,
+      "worst": "60°/650",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thin",
+      "metric": "degrees",
+      "n": 138,
+      "p95": 5.554599954040565e-14,
+      "max": 5.554599954040565e-14,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thick",
+      "metric": "energy",
+      "n": 138,
+      "p95": 8.958862610097817e-9,
+      "max": 9.773660547551799e-9,
+      "limit": 0.03,
+      "worst": "75°/620",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thick",
+      "metric": "residual",
+      "n": 138,
+      "p95": 9.853083471204762e-9,
+      "max": 1.3026032329004343e-8,
+      "limit": 0.005,
+      "worst": "75°/620",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thick",
+      "metric": "unexplained",
+      "n": 138,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thick",
+      "metric": "direct",
+      "n": 138,
+      "p95": 3.552713678800501e-15,
+      "max": 3.83026943495679e-15,
+      "limit": 1e-8,
+      "worst": "30°/650",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thick",
+      "metric": "exitM",
+      "n": 138,
+      "p95": 1.7867862326014566e-16,
+      "max": 1.7867862326014566e-16,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "tinted_glass~thick",
+      "metric": "degrees",
+      "n": 138,
+      "p95": 5.554599954040565e-14,
+      "max": 5.554599954040565e-14,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~wet",
+      "metric": "energy",
+      "n": 138,
+      "p95": 5.69578528786252e-9,
+      "max": 5.929567281626191e-9,
+      "limit": 0.03,
+      "worst": "75°/430",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~wet",
+      "metric": "residual",
+      "n": 138,
+      "p95": 6.910007923514997e-9,
+      "max": 7.198188625486509e-9,
+      "limit": 0.005,
+      "worst": "75°/430",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~wet",
+      "metric": "unexplained",
+      "n": 138,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~wet",
+      "metric": "direct",
+      "n": 138,
+      "p95": 7.771561172376096e-16,
+      "max": 1.3322676295501878e-15,
+      "limit": 1e-8,
+      "worst": "75°/550",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~wet",
+      "metric": "exitM",
+      "n": 138,
+      "p95": 2.710505431213761e-16,
+      "max": 2.714842239903703e-16,
+      "limit": 1e-10,
+      "worst": "75°/440",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~wet",
+      "metric": "degrees",
+      "n": 138,
+      "p95": 4.553861281116055e-14,
+      "max": 8.052521282443564e-14,
+      "limit": 1e-10,
+      "worst": "75°/570",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~draining",
+      "metric": "energy",
+      "n": 138,
+      "p95": 5.698079119653698e-9,
+      "max": 5.9330363955112375e-9,
+      "limit": 0.03,
+      "worst": "75°/430",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~draining",
+      "metric": "residual",
+      "n": 138,
+      "p95": 6.9125580507911405e-9,
+      "max": 7.202047666195604e-9,
+      "limit": 0.005,
+      "worst": "75°/430",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~draining",
+      "metric": "unexplained",
+      "n": 138,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~draining",
+      "metric": "direct",
+      "n": 138,
+      "p95": 7.771561172376096e-16,
+      "max": 1.2212453270876722e-15,
+      "limit": 1e-8,
+      "worst": "75°/570",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~draining",
+      "metric": "exitM",
+      "n": 138,
+      "p95": 1.25469297142821e-16,
+      "max": 1.2549640219697506e-16,
+      "limit": 1e-10,
+      "worst": "30°/450",
+      "failed": 0
+    },
+    {
+      "target": "water_layer~draining",
+      "metric": "degrees",
+      "n": 138,
+      "p95": 4.553861281116055e-14,
+      "max": 8.052521282443564e-14,
+      "limit": 1e-10,
+      "worst": "75°/570",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~clear",
+      "metric": "energy",
+      "n": 138,
+      "p95": 6.466107205227445e-9,
+      "max": 9.815377455257845e-9,
+      "limit": 0.03,
+      "worst": "75°/580",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~clear",
+      "metric": "residual",
+      "n": 138,
+      "p95": 7.960662789837096e-9,
+      "max": 1.1981950619722099e-8,
+      "limit": 0.005,
+      "worst": "75°/580",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~clear",
+      "metric": "unexplained",
+      "n": 138,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~clear",
+      "metric": "direct",
+      "n": 138,
+      "p95": 6.661338147750939e-16,
+      "max": 1.3322676295501878e-15,
+      "limit": 1e-8,
+      "worst": "75°/550",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~clear",
+      "metric": "exitM",
+      "n": 138,
+      "p95": 4.440892098500626e-16,
+      "max": 6.661338147750939e-16,
+      "limit": 1e-10,
+      "worst": "75°/440",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~clear",
+      "metric": "degrees",
+      "n": 138,
+      "p95": 4.553861281116055e-14,
+      "max": 8.052521282443564e-14,
+      "limit": 1e-10,
+      "worst": "75°/570",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~silt",
+      "metric": "energy",
+      "n": 138,
+      "p95": 9.47938347262145e-9,
+      "max": 9.995333234702475e-9,
+      "limit": 0.03,
+      "worst": "75°/540",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~silt",
+      "metric": "residual",
+      "n": 138,
+      "p95": 9.769984340622728e-9,
+      "max": 1.2687328851184294e-8,
+      "limit": 0.005,
+      "worst": "75°/540",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~silt",
+      "metric": "unexplained",
+      "n": 138,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~silt",
+      "metric": "direct",
+      "n": 138,
+      "p95": 1.3877787807814457e-16,
+      "max": 2.0816681711721685e-16,
+      "limit": 1e-8,
+      "worst": "75°/560",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~silt",
+      "metric": "exitM",
+      "n": 138,
+      "p95": 4.440892098500626e-16,
+      "max": 6.661338147750939e-16,
+      "limit": 1e-10,
+      "worst": "75°/440",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~silt",
+      "metric": "degrees",
+      "n": 138,
+      "p95": 4.553861281116055e-14,
+      "max": 8.052521282443564e-14,
+      "limit": 1e-10,
+      "worst": "75°/570",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~opaqueSilt",
+      "metric": "energy",
+      "n": 138,
+      "p95": 7.3216157442379526e-9,
+      "max": 7.420669988211781e-9,
+      "limit": 0.03,
+      "worst": "60°/450",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~opaqueSilt",
+      "metric": "residual",
+      "n": 138,
+      "p95": 7.790131569413708e-9,
+      "max": 7.89804875862989e-9,
+      "limit": 0.005,
+      "worst": "60°/450",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~opaqueSilt",
+      "metric": "unexplained",
+      "n": 138,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~opaqueSilt",
+      "metric": "direct",
+      "n": 138,
+      "p95": 8.716985466783456e-17,
+      "max": 1.0234868508263162e-16,
+      "limit": 1e-8,
+      "worst": "0°/540",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~opaqueSilt",
+      "metric": "exitM",
+      "n": 138,
+      "p95": 4.440892098500626e-16,
+      "max": 6.661338147750939e-16,
+      "limit": 1e-10,
+      "worst": "75°/440",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~opaqueSilt",
+      "metric": "degrees",
+      "n": 138,
+      "p95": 4.553861281116055e-14,
+      "max": 8.052521282443564e-14,
+      "limit": 1e-10,
+      "worst": "75°/570",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~deep",
+      "metric": "energy",
+      "n": 138,
+      "p95": 7.015184100289673e-9,
+      "max": 8.58340265530444e-9,
+      "limit": 0.03,
+      "worst": "60°/620",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~deep",
+      "metric": "residual",
+      "n": 138,
+      "p95": 7.721351169056276e-9,
+      "max": 9.321139389863207e-9,
+      "limit": 0.005,
+      "worst": "60°/620",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~deep",
+      "metric": "unexplained",
+      "n": 138,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~deep",
+      "metric": "direct",
+      "n": 138,
+      "p95": 7.979727989493313e-17,
+      "max": 1.0061396160665481e-16,
+      "limit": 1e-8,
+      "worst": "45°/430",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~deep",
+      "metric": "exitM",
+      "n": 138,
+      "p95": 6.661338147750939e-16,
+      "max": 1.1322097734007353e-15,
+      "limit": 1e-10,
+      "worst": "75°/570",
+      "failed": 0
+    },
+    {
+      "target": "turbid_water~deep",
+      "metric": "degrees",
+      "n": 138,
+      "p95": 4.553861281116055e-14,
+      "max": 8.052521282443564e-14,
+      "limit": 1e-10,
+      "worst": "75°/570",
+      "failed": 0
+    },
+    {
+      "target": "bottle~empty",
+      "metric": "energy",
+      "n": 23,
+      "p95": 6.406030964578591e-7,
+      "max": 6.409938966278617e-7,
+      "limit": 0.03,
+      "worst": "550",
+      "failed": 0
+    },
+    {
+      "target": "bottle~empty",
+      "metric": "residual",
+      "n": 23,
+      "p95": 7.01610431220881e-7,
+      "max": 7.019627521632208e-7,
+      "limit": 0.005,
+      "worst": "550",
+      "failed": 0
+    },
+    {
+      "target": "bottle~empty",
+      "metric": "unexplained",
+      "n": 23,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "650",
+      "failed": 0
+    },
+    {
+      "target": "bottle~thick",
+      "metric": "energy",
+      "n": 23,
+      "p95": 6.245432768725578e-7,
+      "max": 6.255581459502224e-7,
+      "limit": 0.03,
+      "worst": "550",
+      "failed": 0
+    },
+    {
+      "target": "bottle~thick",
+      "metric": "residual",
+      "n": 23,
+      "p95": 6.87099325930295e-7,
+      "max": 6.88018229725452e-7,
+      "limit": 0.005,
+      "worst": "550",
+      "failed": 0
+    },
+    {
+      "target": "bottle~thick",
+      "metric": "unexplained",
+      "n": 23,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "650",
+      "failed": 0
+    },
+    {
+      "target": "bottle~filled",
+      "metric": "energy",
+      "n": 23,
+      "p95": 7.631337917146652e-8,
+      "max": 9.836946612828967e-8,
+      "limit": 0.03,
+      "worst": "650",
+      "failed": 0
+    },
+    {
+      "target": "bottle~filled",
+      "metric": "residual",
+      "n": 23,
+      "p95": 1.290742645027088e-7,
+      "max": 1.6251863295849093e-7,
+      "limit": 0.005,
+      "worst": "650",
+      "failed": 0
+    },
+    {
+      "target": "bottle~filled",
+      "metric": "unexplained",
+      "n": 23,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "650",
+      "failed": 0
+    },
+    {
+      "target": "liquid_in_glass~filled",
+      "metric": "energy",
+      "n": 23,
+      "p95": 7.631337917146652e-8,
+      "max": 9.836946612828967e-8,
+      "limit": 0.03,
+      "worst": "650",
+      "failed": 0
+    },
+    {
+      "target": "liquid_in_glass~filled",
+      "metric": "residual",
+      "n": 23,
+      "p95": 1.290742645027088e-7,
+      "max": 1.6251863295849093e-7,
+      "limit": 0.005,
+      "worst": "650",
+      "failed": 0
+    },
+    {
+      "target": "liquid_in_glass~filled",
+      "metric": "unexplained",
+      "n": 23,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "650",
+      "failed": 0
+    },
+    {
+      "target": "liquid_in_glass~low",
+      "metric": "energy",
+      "n": 23,
+      "p95": 6.406030964578591e-7,
+      "max": 6.409938966278617e-7,
+      "limit": 0.03,
+      "worst": "550",
+      "failed": 0
+    },
+    {
+      "target": "liquid_in_glass~low",
+      "metric": "residual",
+      "n": 23,
+      "p95": 7.01610431220881e-7,
+      "max": 7.019627521632208e-7,
+      "limit": 0.005,
+      "worst": "550",
+      "failed": 0
+    },
+    {
+      "target": "liquid_in_glass~low",
+      "metric": "unexplained",
+      "n": 23,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "650",
+      "failed": 0
+    },
+    {
+      "target": "liquid_in_glass~empty",
+      "metric": "energy",
+      "n": 23,
+      "p95": 6.406030964578591e-7,
+      "max": 6.409938966278617e-7,
+      "limit": 0.03,
+      "worst": "550",
+      "failed": 0
+    },
+    {
+      "target": "liquid_in_glass~empty",
+      "metric": "residual",
+      "n": 23,
+      "p95": 7.01610431220881e-7,
+      "max": 7.019627521632208e-7,
+      "limit": 0.005,
+      "worst": "550",
+      "failed": 0
+    },
+    {
+      "target": "liquid_in_glass~empty",
+      "metric": "unexplained",
+      "n": 23,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "650",
+      "failed": 0
+    },
+    {
+      "target": "pane~crossed",
+      "metric": "exitM",
+      "n": 184,
+      "p95": 1.801441632774288e-16,
+      "max": 2.874829886071822e-16,
+      "limit": 1e-10,
+      "worst": "60°/570",
+      "failed": 0
+    },
+    {
+      "target": "pane~crossed",
+      "metric": "degrees",
+      "n": 184,
+      "p95": 3.829895000986354e-14,
+      "max": 7.686157687531021e-14,
+      "limit": 1e-10,
+      "worst": "60°/580",
+      "failed": 0
+    },
+    {
+      "target": "cut_gem~brilliant",
+      "metric": "entryDegrees",
+      "n": 138,
+      "p95": 1.3113762899726813e-14,
+      "max": 1.9346558841970864e-14,
+      "limit": 1e-10,
+      "worst": "30°/510",
+      "failed": 0
+    },
+    {
+      "target": "cut_gem~brilliant",
+      "metric": "segmentM",
+      "n": 138,
+      "p95": 1.5785983631388945e-16,
+      "max": 1.5785983631388945e-16,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "cut_gem~brilliant",
+      "metric": "exitDegrees",
+      "n": 46,
+      "p95": 9.68895312192776e-14,
+      "max": 1.110919990808113e-13,
+      "limit": 1e-10,
+      "worst": "60°/560",
+      "failed": 0
+    },
+    {
+      "target": "cut_gem~shallow",
+      "metric": "entryDegrees",
+      "n": 138,
+      "p95": 1.3113762899726813e-14,
+      "max": 1.9346558841970864e-14,
+      "limit": 1e-10,
+      "worst": "30°/510",
+      "failed": 0
+    },
+    {
+      "target": "cut_gem~shallow",
+      "metric": "segmentM",
+      "n": 138,
+      "p95": 9.8879238130678e-17,
+      "max": 1.0061396160665481e-16,
+      "limit": 1e-10,
+      "worst": "75°/640",
+      "failed": 0
+    },
+    {
+      "target": "cut_gem~shallow",
+      "metric": "exitDegrees",
+      "n": 115,
+      "p95": 4.587061195373498e-14,
+      "max": 7.418264538615513e-14,
+      "limit": 1e-10,
+      "worst": "15°/480",
+      "failed": 0
+    },
+    {
+      "target": "cut_gem~fixedIndex",
+      "metric": "entryDegrees",
+      "n": 138,
+      "p95": 1.3113762899726813e-14,
+      "max": 1.3113762899726813e-14,
+      "limit": 1e-10,
+      "worst": "15°/650",
+      "failed": 0
+    },
+    {
+      "target": "cut_gem~fixedIndex",
+      "metric": "segmentM",
+      "n": 138,
+      "p95": 1.5959455978986625e-16,
+      "max": 1.5959455978986625e-16,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "cut_gem~fixedIndex",
+      "metric": "exitDegrees",
+      "n": 46,
+      "p95": 5.4349342221222985e-14,
+      "max": 5.4349342221222985e-14,
+      "limit": 1e-10,
+      "worst": "75°/650",
+      "failed": 0
+    },
+    {
+      "target": "skin~balanced",
+      "metric": "unlit",
+      "n": 6,
+      "p95": 0,
+      "max": 0,
+      "limit": 0.001,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~balanced",
+      "metric": "total",
+      "n": 6,
+      "p95": 3.3306690738754696e-16,
+      "max": 3.3306690738754696e-16,
+      "limit": 1e-10,
+      "worst": "0/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~balanced",
+      "metric": "opposite",
+      "n": 6,
+      "p95": 5.551115123125783e-17,
+      "max": 5.551115123125783e-17,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~balanced",
+      "metric": "radial",
+      "n": 771,
+      "p95": 0.00002952635767372591,
+      "max": 0.00003005732250099813,
+      "limit": 0.05,
+      "worst": "0/430/32",
+      "failed": 0
+    },
+    {
+      "target": "skin~dark",
+      "metric": "unlit",
+      "n": 6,
+      "p95": 0,
+      "max": 0,
+      "limit": 0.001,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~dark",
+      "metric": "total",
+      "n": 6,
+      "p95": 3.3306690738754696e-16,
+      "max": 3.3306690738754696e-16,
+      "limit": 1e-10,
+      "worst": "0/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~dark",
+      "metric": "opposite",
+      "n": 6,
+      "p95": 5.551115123125783e-17,
+      "max": 5.551115123125783e-17,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~dark",
+      "metric": "radial",
+      "n": 771,
+      "p95": 0.00002952635767372591,
+      "max": 0.00003005732250099813,
+      "limit": 0.05,
+      "worst": "0/430/32",
+      "failed": 0
+    },
+    {
+      "target": "skin~fair",
+      "metric": "unlit",
+      "n": 6,
+      "p95": 0,
+      "max": 0,
+      "limit": 0.001,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~fair",
+      "metric": "total",
+      "n": 6,
+      "p95": 2.7755575615628914e-16,
+      "max": 2.7755575615628914e-16,
+      "limit": 1e-10,
+      "worst": "0/650",
+      "failed": 0
+    },
+    {
+      "target": "skin~fair",
+      "metric": "opposite",
+      "n": 6,
+      "p95": 5.551115123125783e-17,
+      "max": 5.551115123125783e-17,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~fair",
+      "metric": "radial",
+      "n": 771,
+      "p95": 0.00002952635767372591,
+      "max": 0.00003005732250099813,
+      "limit": 0.05,
+      "worst": "0/430/32",
+      "failed": 0
+    },
+    {
+      "target": "skin~wet",
+      "metric": "unlit",
+      "n": 6,
+      "p95": 0,
+      "max": 0,
+      "limit": 0.001,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~wet",
+      "metric": "total",
+      "n": 6,
+      "p95": 1.1102230246251565e-16,
+      "max": 1.1102230246251565e-16,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~wet",
+      "metric": "opposite",
+      "n": 6,
+      "p95": 2.7755575615628914e-17,
+      "max": 2.7755575615628914e-17,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~wet",
+      "metric": "radial",
+      "n": 771,
+      "p95": 0.000029526357673781423,
+      "max": 0.00003005732250105364,
+      "limit": 0.05,
+      "worst": "0/430/32",
+      "failed": 0
+    },
+    {
+      "target": "skin~dry",
+      "metric": "unlit",
+      "n": 6,
+      "p95": 0,
+      "max": 0,
+      "limit": 0.001,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~dry",
+      "metric": "total",
+      "n": 6,
+      "p95": 2.220446049250313e-16,
+      "max": 2.220446049250313e-16,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~dry",
+      "metric": "opposite",
+      "n": 6,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~dry",
+      "metric": "radial",
+      "n": 771,
+      "p95": 0.000029526357674003467,
+      "max": 0.000030057322501220174,
+      "limit": 0.05,
+      "worst": "0/430/32",
+      "failed": 0
+    },
+    {
+      "target": "skin~edge",
+      "metric": "unlit",
+      "n": 6,
+      "p95": 0,
+      "max": 0,
+      "limit": 0.001,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~edge",
+      "metric": "total",
+      "n": 6,
+      "p95": 2.220446049250313e-16,
+      "max": 2.220446049250313e-16,
+      "limit": 1e-10,
+      "worst": "0/550",
+      "failed": 0
+    },
+    {
+      "target": "skin~edge",
+      "metric": "opposite",
+      "n": 6,
+      "p95": 1.1102230246251565e-16,
+      "max": 1.1102230246251565e-16,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "skin~edge",
+      "metric": "radial",
+      "n": 771,
+      "p95": 0.00002952635767372591,
+      "max": 0.000030057322500942618,
+      "limit": 0.05,
+      "worst": "0/430/32",
+      "failed": 0
+    },
+    {
+      "target": "silicone~sealed",
+      "metric": "unlit",
+      "n": 6,
+      "p95": 0,
+      "max": 0,
+      "limit": 0.001,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "silicone~sealed",
+      "metric": "total",
+      "n": 6,
+      "p95": 7.771561172376096e-16,
+      "max": 7.771561172376096e-16,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "silicone~sealed",
+      "metric": "opposite",
+      "n": 6,
+      "p95": 1.3877787807814457e-17,
+      "max": 1.3877787807814457e-17,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "silicone~sealed",
+      "metric": "radial",
+      "n": 771,
+      "p95": 0.0000295263576736704,
+      "max": 0.000030057322500887107,
+      "limit": 0.05,
+      "worst": "0/430/32",
+      "failed": 0
+    },
+    {
+      "target": "wax~sheet",
+      "metric": "unlit",
+      "n": 6,
+      "p95": 0,
+      "max": 0,
+      "limit": 0.001,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "wax~sheet",
+      "metric": "total",
+      "n": 6,
+      "p95": 3.3306690738754696e-16,
+      "max": 3.3306690738754696e-16,
+      "limit": 1e-10,
+      "worst": "0/430",
+      "failed": 0
+    },
+    {
+      "target": "wax~sheet",
+      "metric": "opposite",
+      "n": 6,
+      "p95": 0,
+      "max": 0,
+      "limit": 1e-10,
+      "worst": "1/430",
+      "failed": 0
+    },
+    {
+      "target": "wax~sheet",
+      "metric": "radial",
+      "n": 771,
+      "p95": 0.00002952635767405898,
+      "max": 0.000030057322501220174,
+      "limit": 0.05,
+      "worst": "0/430/32",
+      "failed": 0
+    }
+  ]
+}

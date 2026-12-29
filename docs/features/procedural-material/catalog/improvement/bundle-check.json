@@ -1,0 +1,13 @@
+{
+  "revision": "1660619a01e65afb283b7a0ae3ffd22a7bc2208529aebe72d6dfa9a523688bdd",
+  "keys": 903,
+  "graphSamples": 972,
+  "verifiedBundledSamples": 972,
+  "extent": "full UV",
+  "grid": [
+    12,
+    12
+  ],
+  "replay": "a908f2aab38ea27b4fac03e4ab2fb24cb110197d4ad276e530113ded0c371794",
+  "graphs": "634f72d033fa59bd2521c6e6486d70a73f842998e6be80c510bfd1a2e18d68cd"
+}

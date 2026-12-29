@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>표면 대조 평가</title>
+<style>
+:root{color-scheme:dark;background:#191919;color:#f0f0f0;font:15px/1.5 system-ui,sans-serif;word-break:keep-all}body{display:grid;align-content:center;gap:18px;margin:0 auto;min-height:100dvh;width:min(96vw,1800px)}button,.input{font:inherit;color:inherit;border:1px solid #525252;border-radius:6px;background:#2a2a2a;padding:8px 18px;cursor:pointer}button:disabled{opacity:.38;cursor:default}button:enabled:hover,.input:hover{border-color:#ccc}button[aria-pressed=true]{background:#eee;color:#111}h1{font-size:23px;font-weight:550;margin:0}.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}header.row{justify-content:space-between}small,#message{color:#bfbfbf;text-align:center}#message{min-height:1.6em}#pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}figure{margin:0;min-width:0}figcaption{text-align:center;font-size:13px;color:#cacaca;margin-top:7px}img,video{display:block;width:100%;height:min(51vh,34vw);object-fit:contain}aside{display:grid;gap:12px;justify-content:center}#tabs button[data-seen=true]::after{content:' ✓'}[hidden]{display:none!important}.choices button{min-width:140px}#count{font-variant-numeric:tabular-nums;min-width:76px}input{width:1px;position:absolute;opacity:0}.input:focus-within{outline:2px solid white}
+@media(max-width:690px){:root{font-size:13px}body{gap:12px}.choices button{min-width:90px}button,.input{padding:6px 9px}h1{font-size:18px}}
+</style>
+<header class="row"><h1>표면 대조 평가</h1><nav class="row"><small id="count"></small><button id="save" disabled>응답 저장</button><label class="input" id="pick">이어하기<input type="file" accept=".jsonl" id="resume"></label></nav></header>
+<section id="tabs" class="row"></section>
+<section id="pair"></section>
+<div id="message" role="status"></div>
+<aside>
+<div class="row"><button id="again" hidden>두 영상 처음부터 재생</button><button id="more" disabled>다음 자료</button></div>
+<div class="row" id="question">두 가지 정지 화면과 두 가지 움직임을 비교했을 때 어느 쪽 표면이 더 자연스럽습니까?</div>
+<div class="row choices"><button data-choice="left" disabled>왼쪽</button><button data-choice="equal" disabled>동등함</button><button data-choice="right" disabled>오른쪽</button></div>
+</aside>
+<small>한 장면의 선택은 한 번만 기록합니다. 이어서 평가하려면 응답 파일을 저장하세요. 응답은 이 기기에서만 처리됩니다.</small>
+<script>
+'use strict'
+const packet=/*PACKET*/null
+const $=id=>document.getElementById(id)
+const media=['webgpuStill','webgpuMotion','webgl2Still','webgl2Motion']
+const titles=['정지 1','움직임 1','정지 2','움직임 2']
+const names=['왼쪽','오른쪽']
+const choices=Array.from(document.querySelectorAll('[data-choice]'))
+const answers=[]
+const seen=new Set()
+let generation=0,active=0,videos=[],playing=false
+const visible=()=>document.visibilityState==='visible'
+const status=text=>$('message').textContent=text
+const tabs=titles.map((title,i)=>{
+ const b=document.createElement('button')
+ b.textContent=title
+ b.onclick=()=>present(i)
+ $('tabs').append(b)
+ return b
+})
+function sync(){
+ const done=answers.length===packet.trials.length
+ $('count').textContent=done?'평가 완료':(answers.length+1)+' / '+packet.trials.length
+ $('save').disabled=!answers.length
+ $('pick').hidden=answers.length>0
+ for(const [index,b] of tabs.entries()){
+  b.dataset.seen=String(seen.has(media[index]))
+  b.setAttribute('aria-pressed',String(index===active))
+  b.disabled=playing
+ }
+ $('more').disabled=playing||!seen.has(media[active])||seen.size===4
+ for(const b of choices)b.disabled=playing||seen.size!==media.length||done
+ for(const id of ['tabs','pair','more','question'])$(id).hidden=done
+ document.querySelector('.choices').hidden=done
+}
+function seenHere(g){
+ if(g!==generation||!visible())return
+ seen.add(media[active]);playing=false;sync()
+ status(seen.size===media.length?'네 자료를 확인했습니다. 가장 자연스러운 쪽을 선택하세요.':'확인한 자료 '+seen.size+' / 4')
+}
+function halt(){
+ for(const v of videos)v.pause()
+ videos=[];playing=false
+}
+function problem(g,text){
+ if(g!==generation)return
+ generation++
+ halt()
+ status(text)
+ $('again').hidden=true
+ sync()
+}
+async function present(index){
+ const g=++generation
+ halt();active=index
+ const item=packet.trials[answers.length]
+ $('pair').replaceChildren();$('again').hidden=true
+ sync()
+ if(!item){status('모든 평가를 마쳤습니다. 응답 저장을 눌러 파일을 내려받으세요.');return}
+ const key=media[index],motion=key.endsWith('Motion')
+ status('자료를 준비하고 있습니다.')
+ const sides=[item.left,item.right].map((side,i)=>{
+   const el=document.createElement('figure'),caption=document.createElement('figcaption')
+   const field=document.createElement(motion?'video':'img')
+   if(motion){field.playsInline=true;field.muted=true;field.preload='auto'}
+   field.onerror=()=>problem(g,'자료를 읽지 못했습니다. 같은 항목을 다시 누르세요.')
+   field.src=side[key]
+   caption.textContent=names[i]
+   el.append(field,caption);$('pair').append(el)
+   return field
+ })
+ try{
+  if(!motion){
+    await Promise.all(sides.map(s=>s.decode()))
+    if(sides[0].naturalWidth!==sides[1].naturalWidth||sides[0].naturalHeight!==sides[1].naturalHeight)throw Error()
+    requestAnimationFrame(()=>requestAnimationFrame(()=>seenHere(g)))
+    return
+  }
+  videos=sides
+  await Promise.all(sides.map(v=>v.readyState>=2?null:new Promise((ok,bad)=>{
+   v.addEventListener('loadeddata',ok,{once:true})
+   v.addEventListener('error',bad,{once:true})
+  })))
+  if(g!==generation)return
+  const [a,b]=sides
+  if(!(a.duration>0&&b.duration>0&&isFinite(a.duration+b.duration))||Math.abs(a.duration-b.duration)>.03||a.videoWidth!==b.videoWidth||a.videoHeight!==b.videoHeight)throw Error()
+  status('두 영상을 처음부터 끝까지 확인하세요.')
+  $('again').hidden=false
+  $('again').disabled=false
+  $('again').onclick=async()=>{
+    if(g!==generation||!visible()||playing)return
+    playing=true;sync()
+    $('again').disabled=true
+    status('재생 중입니다.')
+    let drift=false
+    const tick=()=>{
+      if(g!==generation||!playing)return
+      if(Math.abs(a.currentTime-b.currentTime)>.12)drift=true
+      requestAnimationFrame(tick)
+    }
+    try{
+     for(const v of sides)v.currentTime=0
+     const ended=Promise.all(sides.map(v=>new Promise(ok=>v.onended=ok)))
+     await Promise.all(sides.map(v=>v.play()))
+     requestAnimationFrame(tick)
+     await ended
+     if(g!==generation)return
+     playing=false
+     $('again').disabled=false
+     if(drift||!visible()||!sides.every(v=>v.ended)){
+       status('두 영상의 재생이 일치하지 않았습니다. 다시 재생하세요.');sync()
+     }else seenHere(g)
+    }catch{problem(g,'재생이 중단됐습니다. 자료를 다시 선택하세요.')}
+  }
+ }catch{problem(g,'짝을 이룬 자료의 형식이나 크기를 확인할 수 없습니다.')}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!visible()&&playing){generation++;halt();sync();$('again').hidden=true;status('같은 자료를 다시 선택해 처음부터 확인하세요.')}
+ if(visible()&&!playing&&!seen.has(media[active]))present(active)
+})
+$('more').onclick=()=>{const index=media.findIndex(key=>!seen.has(key));if(index!==-1)present(index)}
+for(const button of choices)button.onclick=()=>{
+ const trial=packet.trials[answers.length]
+ if(playing||!trial||seen.size!==media.length||!visible())return
+ answers.push({id:trial.id,reviewer:packet.reviewer,choice:button.dataset.choice,seen:[...seen]})
+ seen.clear();present(0)
+}
+$('save').onclick=()=>{
+ if(!answers.length)return
+ const blob=new Blob(answers.map(r=>JSON.stringify(r)+'\n'),{type:'application/x-ndjson'})
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob)
+ a.download='responses-'+packet.reviewer+'.jsonl'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('resume').onchange=async event=>{
+ try{
+  const input=event.currentTarget,file=input.files[0]
+  if(!file||answers.length||playing)return
+  const text=await file.text()
+  const saved=text.trim().split(/\r?\n/).map(line=>JSON.parse(line))
+  if(!saved.length||saved.length>packet.trials.length||answers.length||playing)throw Error()
+  for(const [i,row]of saved.entries()){
+   if(Object.keys(row).length!==4||row.id!==packet.trials[i].id||row.reviewer!==packet.reviewer||!choices.some(b=>b.dataset.choice===row.choice)||!Array.isArray(row.seen)||row.seen.length!==4||!media.every(key=>row.seen.includes(key)))throw Error()
+  }
+  answers.push(...saved);seen.clear();present(0)
+ }catch{status('이 평가에 해당하는 응답 파일을 선택하세요.')}
+ finally{$('resume').value=''}
+}
+present(0)
+</script>
+</html>

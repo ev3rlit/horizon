@@ -1,0 +1,15 @@
+{
+  "file": "index.html",
+  "bytes": 2487099,
+  "sha256": "67923a76628697988372aaab579c7814968e2132a595d6dc0d73f8eb0f1977f3",
+  "browser": "159.0.8154.113",
+  "subjects": 878,
+  "lights": 3,
+  "scales": true,
+  "widths": [
+    1440,
+    390
+  ],
+  "networkReads": 0,
+  "errors": []
+}

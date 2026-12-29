@@ -1,0 +1,20 @@
+{
+  "x": 4088,
+  "y": 3320,
+  "size": 16,
+  "overlap": 8,
+  "shiftedPixels": 62208,
+  "keys": 972,
+  "compared": 248832,
+  "maxMip": 4.587385e-7,
+  "maxHeightErrorM": 0.0006430874,
+  "vs2k": {
+    "any": 533,
+    "pixels": 61501
+  },
+  "vs4k": {
+    "any": 453,
+    "pixels": 35331
+  },
+  "sha256": "0874a45f169c9219253eb4771a3bec9af59d00bdf03f9d538ead537ad610e624"
+}

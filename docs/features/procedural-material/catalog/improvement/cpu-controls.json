@@ -1,0 +1,2301 @@
+{
+  "scope": "1K plane seed 7, angles in degrees, CPU then device. Developer references only. Postselected by the 15 worst increases in absolute P90 error on the compact path.",
+  "comparisons": 96,
+  "decisionsChanged": [],
+  "emssGap": {
+    "n": 76,
+    "median": 0.00002,
+    "max": 0.00016
+  },
+  "componentGap": {
+    "n": 96,
+    "median": 0.00019,
+    "max": 0.00112
+  },
+  "slopeGap": {
+    "n": 96,
+    "median": 0,
+    "max": 0.001
+  },
+  "apertureGap": {
+    "n": 20,
+    "median": 0,
+    "max": 0.00001
+  },
+  "cohorts": {
+    "question": {
+      "comparisons": 16,
+      "decisionsChanged": [],
+      "emssGap": {
+        "n": 12,
+        "median": 0.00002,
+        "max": 0.00009
+      },
+      "componentGap": {
+        "n": 16,
+        "median": 0.00013,
+        "max": 0.00057
+      },
+      "slopeGap": {
+        "n": 16,
+        "median": 0,
+        "max": 0.001
+      },
+      "apertureGap": null
+    },
+    "aperture": {
+      "comparisons": 20,
+      "decisionsChanged": [],
+      "emssGap": {
+        "n": 12,
+        "median": 0.00002,
+        "max": 0.00016
+      },
+      "componentGap": {
+        "n": 20,
+        "median": 0.00046,
+        "max": 0.00112
+      },
+      "slopeGap": {
+        "n": 20,
+        "median": 0,
+        "max": 0.001
+      },
+      "apertureGap": {
+        "n": 20,
+        "median": 0,
+        "max": 0.00001
+      }
+    },
+    "postselected": {
+      "comparisons": 60,
+      "decisionsChanged": [],
+      "emssGap": {
+        "n": 52,
+        "median": 0.00002,
+        "max": 0.00013
+      },
+      "componentGap": {
+        "n": 60,
+        "median": 0.00015,
+        "max": 0.00092
+      },
+      "slopeGap": {
+        "n": 60,
+        "median": 0,
+        "max": 0.001
+      },
+      "apertureGap": null
+    }
+  },
+  "pairs": [
+    {
+      "id": "bark_willow_02",
+      "cohort": "question",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        83.93328,
+        83.93331
+      ],
+      "difference": 0.00003,
+      "maxComponentGap": 0.00026,
+      "p90": [
+        57.307,
+        57.307
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "bark_willow_02",
+      "cohort": "question",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        83.93328,
+        83.93331
+      ],
+      "difference": 0.00003,
+      "maxComponentGap": 0.00028,
+      "p90": [
+        57.307,
+        57.307
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "bark_willow_02",
+      "cohort": "question",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        86.89087,
+        86.89089
+      ],
+      "difference": 0.00002,
+      "maxComponentGap": 0.0001,
+      "p90": [
+        38.867,
+        38.866
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "bark_willow_02",
+      "cohort": "question",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        86.89087,
+        86.89088
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.0001,
+      "p90": [
+        38.867,
+        38.866
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_debris",
+      "cohort": "question",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        86.75105,
+        86.75105
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00023,
+      "p90": [
+        74.057,
+        74.057
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_debris",
+      "cohort": "question",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        86.75105,
+        86.75105
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00022,
+      "p90": [
+        74.057,
+        74.057
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_debris",
+      "cohort": "question",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        86.72692,
+        86.72695
+      ],
+      "difference": 0.00003,
+      "maxComponentGap": 0.00016,
+      "p90": [
+        46.629,
+        46.629
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_debris",
+      "cohort": "question",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        86.72692,
+        86.72695
+      ],
+      "difference": 0.00003,
+      "maxComponentGap": 0.00016,
+      "p90": [
+        46.629,
+        46.629
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "moon_track_02",
+      "cohort": "question",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        62.27979,
+        62.27979
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00002,
+      "p90": [
+        66.802,
+        66.802
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "moon_track_02",
+      "cohort": "question",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        62.27979,
+        62.27978
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00007,
+      "p90": [
+        66.802,
+        66.802
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "moon_track_02",
+      "cohort": "question",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        86.74546,
+        86.74554
+      ],
+      "difference": 0.00008,
+      "maxComponentGap": 0.00052,
+      "p90": [
+        10.821,
+        10.821
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "moon_track_02",
+      "cohort": "question",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        86.74546,
+        86.74555
+      ],
+      "difference": 0.00009,
+      "maxComponentGap": 0.00057,
+      "p90": [
+        10.821,
+        10.821
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "aerial_rocks_02",
+      "cohort": "question",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00013,
+      "p90": [
+        43.204,
+        43.204
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "aerial_rocks_02",
+      "cohort": "question",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00001,
+      "p90": [
+        43.204,
+        43.203
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "aerial_rocks_02",
+      "cohort": "question",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00002,
+      "p90": [
+        82.498,
+        82.498
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "aerial_rocks_02",
+      "cohort": "question",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00004,
+      "p90": [
+        82.498,
+        82.498
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "hessian_230",
+      "cohort": "aperture",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        78.75887,
+        78.75876
+      ],
+      "difference": 0.00011,
+      "maxComponentGap": 0.00091,
+      "p90": [
+        17.987,
+        17.987
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": 1
+    },
+    {
+      "id": "hessian_230",
+      "cohort": "aperture",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        78.75887,
+        78.75875
+      ],
+      "difference": 0.00012,
+      "maxComponentGap": 0.00091,
+      "p90": [
+        17.987,
+        17.987
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": 1
+    },
+    {
+      "id": "hessian_230",
+      "cohort": "aperture",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        83.40144,
+        83.40144
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00022,
+      "p90": [
+        29.169,
+        29.169
+      ],
+      "slopeGap": 0,
+      "openingGap": 0.00001,
+      "visibleDifference": 0
+    },
+    {
+      "id": "hessian_230",
+      "cohort": "aperture",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        83.40144,
+        83.40145
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00022,
+      "p90": [
+        29.169,
+        29.169
+      ],
+      "slopeGap": 0,
+      "openingGap": 0.00001,
+      "visibleDifference": 0
+    },
+    {
+      "id": "hessian_380",
+      "cohort": "aperture",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        77.3045,
+        77.30434
+      ],
+      "difference": 0.00016,
+      "maxComponentGap": 0.00112,
+      "p90": [
+        18.145,
+        18.145
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": -1
+    },
+    {
+      "id": "hessian_380",
+      "cohort": "aperture",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        77.3045,
+        77.30435
+      ],
+      "difference": 0.00015,
+      "maxComponentGap": 0.00109,
+      "p90": [
+        18.145,
+        18.145
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": -1
+    },
+    {
+      "id": "hessian_380",
+      "cohort": "aperture",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        77.6241,
+        77.6241
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00017,
+      "p90": [
+        20.742,
+        20.742
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": 1
+    },
+    {
+      "id": "hessian_380",
+      "cohort": "aperture",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        77.6241,
+        77.62412
+      ],
+      "difference": 0.00002,
+      "maxComponentGap": 0.00019,
+      "p90": [
+        20.742,
+        20.742
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": 0
+    },
+    {
+      "id": "rough_linen",
+      "cohort": "aperture",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        73.73725,
+        73.73733
+      ],
+      "difference": 0.00008,
+      "maxComponentGap": 0.00056,
+      "p90": [
+        30.993,
+        30.993
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": 0
+    },
+    {
+      "id": "rough_linen",
+      "cohort": "aperture",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        73.73725,
+        73.73733
+      ],
+      "difference": 0.00008,
+      "maxComponentGap": 0.00053,
+      "p90": [
+        30.993,
+        30.993
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": 0
+    },
+    {
+      "id": "rough_linen",
+      "cohort": "aperture",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        83.16706,
+        83.16706
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00003,
+      "p90": [
+        17.259,
+        17.259
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": 0
+    },
+    {
+      "id": "rough_linen",
+      "cohort": "aperture",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        83.16706,
+        83.16706
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00003,
+      "p90": [
+        17.259,
+        17.259
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": 0
+    },
+    {
+      "id": "metal_grate_rusty",
+      "cohort": "aperture",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00046,
+      "p90": [
+        48.075,
+        48.076
+      ],
+      "slopeGap": 0.001,
+      "openingGap": 0,
+      "visibleDifference": -6
+    },
+    {
+      "id": "metal_grate_rusty",
+      "cohort": "aperture",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00046,
+      "p90": [
+        48.075,
+        48.076
+      ],
+      "slopeGap": 0.001,
+      "openingGap": 0,
+      "visibleDifference": -6
+    },
+    {
+      "id": "metal_grate_rusty",
+      "cohort": "aperture",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.0006,
+      "p90": [
+        42.623,
+        42.623
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": -6
+    },
+    {
+      "id": "metal_grate_rusty",
+      "cohort": "aperture",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00059,
+      "p90": [
+        42.623,
+        42.623
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": -6
+    },
+    {
+      "id": "rusty_metal_grid",
+      "cohort": "aperture",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00034,
+      "p90": [
+        37.851,
+        37.851
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": -14
+    },
+    {
+      "id": "rusty_metal_grid",
+      "cohort": "aperture",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00038,
+      "p90": [
+        37.851,
+        37.851
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": -14
+    },
+    {
+      "id": "rusty_metal_grid",
+      "cohort": "aperture",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00049,
+      "p90": [
+        27.317,
+        27.317
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": -15
+    },
+    {
+      "id": "rusty_metal_grid",
+      "cohort": "aperture",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00049,
+      "p90": [
+        27.317,
+        27.317
+      ],
+      "slopeGap": 0,
+      "openingGap": 0,
+      "visibleDifference": -15
+    },
+    {
+      "id": "dirt_aerial_03",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        74.61285,
+        74.61276
+      ],
+      "difference": 0.00009,
+      "maxComponentGap": 0.00033,
+      "p90": [
+        7.129,
+        7.129
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "dirt_aerial_03",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        74.61285,
+        74.61278
+      ],
+      "difference": 0.00007,
+      "maxComponentGap": 0.00019,
+      "p90": [
+        7.129,
+        7.129
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "dirt_aerial_03",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        70.11091,
+        70.11087
+      ],
+      "difference": 0.00004,
+      "maxComponentGap": 0.00034,
+      "p90": [
+        87.322,
+        87.322
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "dirt_aerial_03",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        70.11091,
+        70.1109
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00011,
+      "p90": [
+        87.322,
+        87.322
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "snow_02",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        74.96792,
+        74.96791
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00015,
+      "p90": [
+        27.361,
+        27.361
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "snow_02",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        74.96792,
+        74.96791
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00009,
+      "p90": [
+        27.361,
+        27.361
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "snow_02",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        72.96297,
+        72.96292
+      ],
+      "difference": 0.00005,
+      "maxComponentGap": 0.0002,
+      "p90": [
+        87.666,
+        87.666
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "snow_02",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        72.96297,
+        72.96294
+      ],
+      "difference": 0.00003,
+      "maxComponentGap": 0.00031,
+      "p90": [
+        87.666,
+        87.666
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "weathered_pvc_tank",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        78.19764,
+        78.1977
+      ],
+      "difference": 0.00006,
+      "maxComponentGap": 0.00022,
+      "p90": [
+        6.464,
+        6.464
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "weathered_pvc_tank",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        78.19764,
+        78.19771
+      ],
+      "difference": 0.00007,
+      "maxComponentGap": 0.00029,
+      "p90": [
+        6.464,
+        6.464
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "weathered_pvc_tank",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        74.92207,
+        74.9222
+      ],
+      "difference": 0.00013,
+      "maxComponentGap": 0.00041,
+      "p90": [
+        66.333,
+        66.333
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "weathered_pvc_tank",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        74.92207,
+        74.9222
+      ],
+      "difference": 0.00013,
+      "maxComponentGap": 0.00041,
+      "p90": [
+        66.333,
+        66.333
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "fabric_pattern_05",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.0001,
+      "p90": [
+        11.092,
+        11.092
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "fabric_pattern_05",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00012,
+      "p90": [
+        11.092,
+        11.092
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "fabric_pattern_05",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00006,
+      "p90": [
+        78.08,
+        78.08
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "fabric_pattern_05",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.0001,
+      "p90": [
+        78.08,
+        78.08
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "brick_wall_11",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        62.98661,
+        62.98661
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00003,
+      "p90": [
+        34.615,
+        34.615
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "brick_wall_11",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        62.98661,
+        62.98662
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00004,
+      "p90": [
+        34.615,
+        34.615
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "brick_wall_11",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        68.95861,
+        68.95867
+      ],
+      "difference": 0.00006,
+      "maxComponentGap": 0.00092,
+      "p90": [
+        88.331,
+        88.331
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "brick_wall_11",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        68.95861,
+        68.95865
+      ],
+      "difference": 0.00004,
+      "maxComponentGap": 0.0009,
+      "p90": [
+        88.331,
+        88.331
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "exterior_wall_cladding_03",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        83.10536,
+        83.10535
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00011,
+      "p90": [
+        15.053,
+        15.053
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "exterior_wall_cladding_03",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        83.10536,
+        83.10535
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00008,
+      "p90": [
+        15.053,
+        15.053
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "exterior_wall_cladding_03",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        83.71589,
+        83.71587
+      ],
+      "difference": 0.00002,
+      "maxComponentGap": 0.00009,
+      "p90": [
+        68.643,
+        68.643
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "exterior_wall_cladding_03",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        83.71589,
+        83.71586
+      ],
+      "difference": 0.00003,
+      "maxComponentGap": 0.00008,
+      "p90": [
+        68.643,
+        68.643
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "japanese_sycamore",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        75.24573,
+        75.24573
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00003,
+      "p90": [
+        7.106,
+        7.106
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "japanese_sycamore",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        75.24573,
+        75.24573
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00003,
+      "p90": [
+        7.106,
+        7.106
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "japanese_sycamore",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        70.37321,
+        70.37322
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00004,
+      "p90": [
+        82.421,
+        82.421
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "japanese_sycamore",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        70.37321,
+        70.3732
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.0001,
+      "p90": [
+        82.421,
+        82.421
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "fabric_pattern_07",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.0001,
+      "p90": [
+        12.177,
+        12.177
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "fabric_pattern_07",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00011,
+      "p90": [
+        12.177,
+        12.177
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "fabric_pattern_07",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00003,
+      "p90": [
+        76.07,
+        76.07
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "fabric_pattern_07",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "incomplete",
+        "incomplete"
+      ],
+      "emss": [
+        null,
+        null
+      ],
+      "difference": null,
+      "maxComponentGap": 0.00011,
+      "p90": [
+        76.07,
+        76.07
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_wall_004",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        71.60646,
+        71.60645
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.0001,
+      "p90": [
+        14.205,
+        14.205
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_wall_004",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        71.60646,
+        71.60645
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00008,
+      "p90": [
+        14.205,
+        14.205
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_wall_004",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        84.40195,
+        84.40197
+      ],
+      "difference": 0.00002,
+      "maxComponentGap": 0.00029,
+      "p90": [
+        66.105,
+        66.104
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_wall_004",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        84.40195,
+        84.40196
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00029,
+      "p90": [
+        66.105,
+        66.104
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_floor_painted",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        82.00112,
+        82.00113
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00005,
+      "p90": [
+        11.788,
+        11.789
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_floor_painted",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        82.00112,
+        82.00113
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00005,
+      "p90": [
+        11.788,
+        11.789
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_floor_painted",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        87.58607,
+        87.58607
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00012,
+      "p90": [
+        64.575,
+        64.575
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_floor_painted",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        87.58607,
+        87.58605
+      ],
+      "difference": 0.00002,
+      "maxComponentGap": 0.00023,
+      "p90": [
+        64.575,
+        64.575
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_floor_03",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        77.07137,
+        77.07144
+      ],
+      "difference": 0.00007,
+      "maxComponentGap": 0.00058,
+      "p90": [
+        18.419,
+        18.418
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_floor_03",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        77.07137,
+        77.07134
+      ],
+      "difference": 0.00003,
+      "maxComponentGap": 0.00013,
+      "p90": [
+        18.419,
+        18.418
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_floor_03",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        85.58461,
+        85.58462
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00014,
+      "p90": [
+        66.582,
+        66.582
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "concrete_floor_03",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        85.58461,
+        85.58461
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00015,
+      "p90": [
+        66.582,
+        66.582
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "aerial_wood_snips",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        77.08169,
+        77.08163
+      ],
+      "difference": 0.00006,
+      "maxComponentGap": 0.00033,
+      "p90": [
+        11.976,
+        11.977
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "aerial_wood_snips",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        77.08169,
+        77.08162
+      ],
+      "difference": 0.00007,
+      "maxComponentGap": 0.00032,
+      "p90": [
+        11.976,
+        11.976
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "aerial_wood_snips",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        79.2558,
+        79.25576
+      ],
+      "difference": 0.00004,
+      "maxComponentGap": 0.00023,
+      "p90": [
+        84.472,
+        84.471
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "aerial_wood_snips",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        79.2558,
+        79.25577
+      ],
+      "difference": 0.00003,
+      "maxComponentGap": 0.00023,
+      "p90": [
+        84.472,
+        84.471
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "dirt_aerial_02",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        75.72521,
+        75.72525
+      ],
+      "difference": 0.00004,
+      "maxComponentGap": 0.00024,
+      "p90": [
+        10.131,
+        10.131
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "dirt_aerial_02",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        75.72521,
+        75.72525
+      ],
+      "difference": 0.00004,
+      "maxComponentGap": 0.00028,
+      "p90": [
+        10.131,
+        10.131
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "dirt_aerial_02",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        78.82048,
+        78.82047
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00022,
+      "p90": [
+        61.745,
+        61.745
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "dirt_aerial_02",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        78.82048,
+        78.82046
+      ],
+      "difference": 0.00002,
+      "maxComponentGap": 0.00017,
+      "p90": [
+        61.745,
+        61.745
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "polystyrene",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        61.14203,
+        61.14202
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00025,
+      "p90": [
+        17.648,
+        17.648
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "polystyrene",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        61.14203,
+        61.14202
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00025,
+      "p90": [
+        17.648,
+        17.648
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "polystyrene",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        85.19817,
+        85.19826
+      ],
+      "difference": 0.00009,
+      "maxComponentGap": 0.00027,
+      "p90": [
+        60.46,
+        60.46
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "polystyrene",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        85.19817,
+        85.19827
+      ],
+      "difference": 0.0001,
+      "maxComponentGap": 0.00031,
+      "p90": [
+        60.46,
+        60.46
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "brown_planks_05",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        84.11908,
+        84.11909
+      ],
+      "difference": 0.00001,
+      "maxComponentGap": 0.00002,
+      "p90": [
+        20.376,
+        20.376
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "brown_planks_05",
+      "cohort": "postselected",
+      "side": "before",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        84.11908,
+        84.11908
+      ],
+      "difference": 0,
+      "maxComponentGap": 0.00005,
+      "p90": [
+        20.376,
+        20.376
+      ],
+      "slopeGap": 0,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "brown_planks_05",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgpu",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        73.36683,
+        73.36687
+      ],
+      "difference": 0.00004,
+      "maxComponentGap": 0.00017,
+      "p90": [
+        65.304,
+        65.303
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    },
+    {
+      "id": "brown_planks_05",
+      "cohort": "postselected",
+      "side": "after",
+      "backend": "webgl2",
+      "grade": [
+        "fail",
+        "fail"
+      ],
+      "emss": [
+        73.36683,
+        73.3669
+      ],
+      "difference": 0.00007,
+      "maxComponentGap": 0.00028,
+      "p90": [
+        65.304,
+        65.303
+      ],
+      "slopeGap": 0.001,
+      "openingGap": null,
+      "visibleDifference": 0
+    }
+  ]
+}

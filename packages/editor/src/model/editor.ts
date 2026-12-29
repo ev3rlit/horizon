@@ -340,6 +340,15 @@ export class Editor {
     }
     return result
   }
+  saveMaterials(materials: NonNullable<Desk['notes']['materials']>) {
+    return this.replaceLayout(
+      () => ({
+        workspace: this.workspace,
+        notes: { ...this.notes, materials },
+      }),
+      'material.save',
+    )
+  }
   configurePanel(id: string, properties: Values) {
     return this.replaceLayout(() => {
       const def = this.definition(id)

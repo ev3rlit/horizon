@@ -1,0 +1,192 @@
+{
+  "count": 4390,
+  "allPass": 207,
+  "worst": {
+    "count": 878,
+    "complete": 859,
+    "emss": [
+      60.70041,
+      84.14944,
+      90.46464,
+      93.88578,
+      96.48677
+    ],
+    "sphere": [
+      60.88509,
+      84.4804,
+      90.53976,
+      93.93636,
+      96.50333
+    ],
+    "component": {
+      "appearance": [
+        84.43263,
+        95.93573,
+        98.60263,
+        99.62958,
+        99.92378
+      ],
+      "frequency": [
+        34.04513,
+        69.08608,
+        81.45919,
+        90.12051,
+        96.12099
+      ],
+      "color": [
+        30.68549,
+        84.27043,
+        94.45851,
+        99.27223,
+        99.94834
+      ],
+      "structure": [
+        0,
+        58.75386,
+        79.67816,
+        89.45356,
+        96.07652
+      ],
+      "relief": [
+        0,
+        79.59267,
+        92.72212,
+        97.3673,
+        99.00379
+      ],
+      "roughness": [
+        46.39936,
+        82.74748,
+        93.23308,
+        98.53431,
+        99.84544
+      ],
+      "lighting": [
+        81.20968,
+        99.26511,
+        99.85112,
+        99.96435,
+        99.99606
+      ]
+    },
+    "status": {
+      "fail": 643,
+      "incomplete": 19,
+      "pass": 216
+    },
+    "failure": {
+      "appearance.missing": 2,
+      "capture.missing": 2,
+      "color.below80": 49,
+      "emss.below90": 380,
+      "frequency.below80": 374,
+      "frequency.missing": 2,
+      "height.missing": 17,
+      "lighting.missing": 2,
+      "normal.missing": 2,
+      "relief.below80": 93,
+      "relief.missing": 19,
+      "roughness.below80": 28,
+      "roughness.missing": 17,
+      "structure.below80": 441,
+      "structure.missing": 17
+    }
+  },
+  "each": {
+    "count": 4390,
+    "complete": 4295,
+    "emss": [
+      60.70041,
+      85.56869,
+      91.20166,
+      94.2093,
+      97.41121
+    ],
+    "sphere": [
+      60.88509,
+      85.79422,
+      91.2917,
+      94.24304,
+      97.42664
+    ],
+    "component": {
+      "appearance": [
+        83.03344,
+        96.02195,
+        98.6262,
+        99.62803,
+        99.9335
+      ],
+      "frequency": [
+        34.01499,
+        69.0191,
+        81.77886,
+        90.45435,
+        96.91713
+      ],
+      "color": [
+        30.68549,
+        84.88461,
+        94.61086,
+        99.29995,
+        99.95225
+      ],
+      "structure": [
+        0,
+        62.95826,
+        82.26952,
+        90.65615,
+        97.10078
+      ],
+      "relief": [
+        0,
+        80.51058,
+        93.59563,
+        97.73588,
+        99.21638
+      ],
+      "roughness": [
+        46.39936,
+        83.0151,
+        93.38539,
+        98.6999,
+        100
+      ],
+      "lighting": [
+        81.20968,
+        99.26896,
+        99.85214,
+        99.96503,
+        99.99685
+      ]
+    },
+    "status": {
+      "fail": 2928,
+      "incomplete": 95,
+      "pass": 1367
+    },
+    "failure": {
+      "appearance.missing": 10,
+      "capture.missing": 10,
+      "color.below80": 203,
+      "emss.below90": 1485,
+      "frequency.below80": 1816,
+      "frequency.missing": 10,
+      "height.missing": 85,
+      "lighting.missing": 10,
+      "normal.missing": 10,
+      "relief.below80": 403,
+      "relief.missing": 95,
+      "roughness.below80": 99,
+      "roughness.missing": 85,
+      "structure.below80": 1744,
+      "structure.missing": 85
+    }
+  },
+  "p90AbsoluteErrorDeg": [
+    0.07999,
+    0.461384,
+    1.24497,
+    4.36622
+  ]
+}

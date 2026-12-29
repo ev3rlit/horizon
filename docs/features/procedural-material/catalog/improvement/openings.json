@@ -1,0 +1,366 @@
+{
+  "cutoff": 0.5,
+  "tolerance": 0.03,
+  "note": "The ray check is against the generated silhouette. Reference area alone cannot establish edge correspondence.",
+  "rows": [
+    {
+      "id": "hessian_230",
+      "width": 1024,
+      "height": 1018,
+      "extentM": [
+        0.2687538661074732,
+        0.2671999931335449
+      ],
+      "reference": {
+        "open": 0.2660279,
+        "mean": 0.29695263
+      },
+      "trials": [
+        {
+          "side": "before",
+          "key": "e36b40a8d572b402eddfccadc4cd61839122c8c065a41885847adf5cf39752ef",
+          "raw": "41317e7e105af9705f72946aa0b12e60fd9fe0915b3a8a4c5d3ddaff6740c0f8",
+          "open": 0.17307892,
+          "mean": 0.18562799,
+          "delta": 0.09294898,
+          "areaStatus": "fail",
+          "rays": [
+            {
+              "dx": 0,
+              "samples": 1042432,
+              "open": 0.17307892,
+              "leak": 0
+            },
+            {
+              "dx": 0.7,
+              "samples": 1042432,
+              "open": 0.17307892,
+              "leak": 0
+            },
+            {
+              "dx": -0.37,
+              "samples": 1042432,
+              "open": 0.17307892,
+              "leak": 0
+            }
+          ]
+        },
+        {
+          "side": "after",
+          "key": "111bc411278e0bc9085fd0b3598a3f30f967f6db43608ccded098b861373b557",
+          "raw": "988b7d56f33c5c14d684842f77871e26f65c33cd20154681cc3fd718991d4342",
+          "open": 0.1738828,
+          "mean": 0.18608425,
+          "delta": 0.0921451,
+          "areaStatus": "fail",
+          "rays": [
+            {
+              "dx": 0,
+              "samples": 1042432,
+              "open": 0.1738828,
+              "leak": 0
+            },
+            {
+              "dx": 0.7,
+              "samples": 1042432,
+              "open": 0.1738828,
+              "leak": 0
+            },
+            {
+              "dx": -0.37,
+              "samples": 1042432,
+              "open": 0.1738828,
+              "leak": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hessian_380",
+      "width": 1024,
+      "height": 1024,
+      "extentM": [
+        0.2738657700451184,
+        0.27379998564720154
+      ],
+      "reference": {
+        "open": 0.00546741,
+        "mean": 0.03271077
+      },
+      "trials": [
+        {
+          "side": "before",
+          "key": "dd5d52a271ff120feae661b1dde21242c2b5e561f7a2021a52290f38c6849979",
+          "raw": "cb12c1bd1b40cac6a87e1de3c32deb0da6321bd8f3853bdf86ab3203256bec84",
+          "open": 0.17200756,
+          "mean": 0.18456132,
+          "delta": 0.16654015,
+          "areaStatus": "fail",
+          "rays": [
+            {
+              "dx": 0,
+              "samples": 1048576,
+              "open": 0.17200756,
+              "leak": 0
+            },
+            {
+              "dx": 0.7,
+              "samples": 1048576,
+              "open": 0.17200756,
+              "leak": 0
+            },
+            {
+              "dx": -0.37,
+              "samples": 1048576,
+              "open": 0.17200756,
+              "leak": 0
+            }
+          ]
+        },
+        {
+          "side": "after",
+          "key": "c2d3b83bd223105647b31a7ad63690e0763759991cddb9960e0c8a6678818c8b",
+          "raw": "3212dc9d050d9d80ef45d49393fd88f44b966ce6e1f27f582f15b15201402fe3",
+          "open": 0.17239285,
+          "mean": 0.1847951,
+          "delta": 0.16692544,
+          "areaStatus": "fail",
+          "rays": [
+            {
+              "dx": 0,
+              "samples": 1048576,
+              "open": 0.17239285,
+              "leak": 0
+            },
+            {
+              "dx": 0.7,
+              "samples": 1048576,
+              "open": 0.17239285,
+              "leak": 0
+            },
+            {
+              "dx": -0.37,
+              "samples": 1048576,
+              "open": 0.17239285,
+              "leak": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rough_linen",
+      "width": 1024,
+      "height": 1026,
+      "extentM": [
+        0.2707081392676629,
+        0.27129998803138733
+      ],
+      "reference": {
+        "open": 0.00881191,
+        "mean": 0.05287527
+      },
+      "trials": [
+        {
+          "side": "before",
+          "key": "6520ff286ac144677164f04acd4438fb35fc9089b50e77211e6488ecac2eb7f7",
+          "raw": "d63863a0df5a5282a62b91bc9ca48a1bb34d27f18a1ab4cfac5b2760021650a1",
+          "open": 0,
+          "mean": 0,
+          "delta": 0.00881191,
+          "areaStatus": "pass",
+          "rays": [
+            {
+              "dx": 0,
+              "samples": 1050624,
+              "open": 0,
+              "leak": 0
+            },
+            {
+              "dx": 0.7,
+              "samples": 1050624,
+              "open": 0,
+              "leak": 0
+            },
+            {
+              "dx": -0.37,
+              "samples": 1050624,
+              "open": 0,
+              "leak": 0
+            }
+          ]
+        },
+        {
+          "side": "after",
+          "key": "18b5f215b82e90769199e976d1d0a9a3c2ae4b02dbce943a491cc6c916d4a565",
+          "raw": "c38ea840f990e54200e0e0b23f986c5b3569a77bca8982abc5471773277e7551",
+          "open": 0,
+          "mean": 0,
+          "delta": 0.00881191,
+          "areaStatus": "pass",
+          "rays": [
+            {
+              "dx": 0,
+              "samples": 1050624,
+              "open": 0,
+              "leak": 0
+            },
+            {
+              "dx": 0.7,
+              "samples": 1050624,
+              "open": 0,
+              "leak": 0
+            },
+            {
+              "dx": -0.37,
+              "samples": 1050624,
+              "open": 0,
+              "leak": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metal_grate_rusty",
+      "width": 1024,
+      "height": 1024,
+      "extentM": [
+        0.5,
+        0.5
+      ],
+      "reference": null,
+      "trials": [
+        {
+          "side": "before",
+          "key": "54f14cabf2a449a3e9a112c30e24444cc1aad2cfc2832453678e69f9cdd240b6",
+          "raw": "7bb5c277667026cda36b48575279b7fddb50eaa7efadc24b913d30ea023f9660",
+          "open": 0.48516083,
+          "mean": 0.4854135,
+          "delta": null,
+          "areaStatus": "incomplete",
+          "rays": [
+            {
+              "dx": 0,
+              "samples": 1048576,
+              "open": 0.48516083,
+              "leak": 0
+            },
+            {
+              "dx": 0.7,
+              "samples": 1048576,
+              "open": 0.48516083,
+              "leak": 0
+            },
+            {
+              "dx": -0.37,
+              "samples": 1048576,
+              "open": 0.48516083,
+              "leak": 0
+            }
+          ]
+        },
+        {
+          "side": "after",
+          "key": "91485a99ea59f9fa3bf88b16e70dbad5837d40e02d070896af8f8e8deb237e73",
+          "raw": "d5a07de3a52a6a78b3e6f96b7ce297d64b9ede5b4ab6f10a95fc857d4e8303ec",
+          "open": 0.48782921,
+          "mean": 0.4881055,
+          "delta": null,
+          "areaStatus": "incomplete",
+          "rays": [
+            {
+              "dx": 0,
+              "samples": 1048576,
+              "open": 0.48782921,
+              "leak": 0
+            },
+            {
+              "dx": 0.7,
+              "samples": 1048576,
+              "open": 0.48782921,
+              "leak": 0
+            },
+            {
+              "dx": -0.37,
+              "samples": 1048576,
+              "open": 0.48782921,
+              "leak": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rusty_metal_grid",
+      "width": 1024,
+      "height": 1024,
+      "extentM": [
+        1.8000000715255737,
+        1.8000000715255737
+      ],
+      "reference": null,
+      "trials": [
+        {
+          "side": "before",
+          "key": "c55447f1d55091112ecc17be85bc94a23f3a60e97effa635d49c5b635f6379cf",
+          "raw": "4ed0a17e29a57f81f5ad09cb06d81cc2c7f6c5b7fba6d506e77662b3a9cf0e44",
+          "open": 0.48869324,
+          "mean": 0.48941303,
+          "delta": null,
+          "areaStatus": "incomplete",
+          "rays": [
+            {
+              "dx": 0,
+              "samples": 1048576,
+              "open": 0.48869324,
+              "leak": 0
+            },
+            {
+              "dx": 0.7,
+              "samples": 1048576,
+              "open": 0.48869324,
+              "leak": 0
+            },
+            {
+              "dx": -0.37,
+              "samples": 1048576,
+              "open": 0.48869324,
+              "leak": 0
+            }
+          ]
+        },
+        {
+          "side": "after",
+          "key": "cfcfab434eeefbd2f0347e79d46a8e531d07f47cca2a46e12578010b7aa50f9b",
+          "raw": "c50364932085d3f65d58bb5d91592dadc5cfa6cb192c88010d293aa7a5352991",
+          "open": 0.48986149,
+          "mean": 0.49071647,
+          "delta": null,
+          "areaStatus": "incomplete",
+          "rays": [
+            {
+              "dx": 0,
+              "samples": 1048576,
+              "open": 0.48986149,
+              "leak": 0
+            },
+            {
+              "dx": 0.7,
+              "samples": 1048576,
+              "open": 0.48986149,
+              "leak": 0
+            },
+            {
+              "dx": -0.37,
+              "samples": 1048576,
+              "open": 0.48986149,
+              "leak": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

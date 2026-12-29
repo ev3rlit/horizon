@@ -1,0 +1,11 @@
+{
+  "browser": "159.0.8154.113",
+  "kind": "synthetic",
+  "stillPairs": 2,
+  "motionPairs": 2,
+  "lockedUntilComplete": true,
+  "resume": true,
+  "rejectDifferentPanel": true,
+  "networkReads": 0,
+  "humanVotes": 0
+}

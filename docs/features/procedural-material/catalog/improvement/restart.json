@@ -1,0 +1,41 @@
+{
+  "revision": "1660619a01e65afb283b7a0ae3ffd22a7bc2208529aebe72d6dfa9a523688bdd",
+  "compiler": "v24.18.0",
+  "sources": [
+    "examples/rendering/materials/catalog/installed.ts"
+  ],
+  "imports": [
+    "process",
+    "buffer",
+    "process",
+    "process",
+    "node:crypto",
+    "node:fs",
+    "node:path",
+    "node:assert/strict"
+  ],
+  "processes": [
+    {
+      "action": "edit",
+      "count": 972,
+      "reads": 973,
+      "fetches": 0
+    },
+    {
+      "action": "open",
+      "count": 972,
+      "reads": 0,
+      "fetches": 0
+    },
+    {
+      "action": "check",
+      "count": 972,
+      "reads": 973,
+      "fetches": 0
+    }
+  ],
+  "keys": 903,
+  "bodies": 972,
+  "changedSamples": 943,
+  "observationHash": "f6e3f0d5b242f819b9bd97661c54e57d393b9a93935a8f98f983211a8f4b4ba0"
+}

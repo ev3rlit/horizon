@@ -1,0 +1,31 @@
+{
+  "api": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "rainDiff": 20.138487864658057,
+  "resetDiff": 0,
+  "compareDiff": 0,
+  "before": {
+    "x": 2.65,
+    "z": 4.85,
+    "yaw": -0.302,
+    "pitch": 0.025
+  },
+  "moved": {
+    "x": 2.5235668463122,
+    "z": 4.444152842964794,
+    "yaw": -0.302,
+    "pitch": 0.025
+  },
+  "turned": {
+    "x": 2.5235668463122,
+    "z": 4.444152842964794,
+    "yaw": 0.21300000000000002,
+    "pitch": 0.23500000000000001
+  },
+  "previewMs": 882,
+  "fullMs": 55469,
+  "editDiff": 2.7974545671927307,
+  "undoDiff": 0
+}

@@ -1,0 +1,123 @@
+{
+  "scope": "Development only. 24x24 linear mean RGB and roughness. Both editions against all pinned current targets in the same family, then all 878. These four signals are fitted. No structural or independent grade.",
+  "uncertainty": 0.000002,
+  "sources": {
+    "source.jsonl": "6119ba8efa0beed8971a736f4c9351d062f92d24659cd131322bc5368e362fc1",
+    "../measurements.jsonl": "5963b1f7a15f2f6704c032e846253b3c8955e452c08423964f1e24e9fe49c6a4",
+    "../targets-878.tsv": "cef4c5d025c04a12332250fd83fd450f4169cc9b93786abf2e09eba4e59b493d",
+    "before/development-observations.jsonl": "6fabf7b47df915453df4e0f6697587cb223a93616d9be650e7a1f561bae1a29e",
+    "../development-observations.jsonl": "fa7afdcfeaea8f93f86e469b7d7e3f64f4800b224a30831a425e102d619aaeff"
+  },
+  "firstOpponentCorrections": 61,
+  "all": {
+    "count": 878,
+    "beforeGroup": {
+      "own": 532,
+      "other": 341,
+      "ambiguous": 0,
+      "external": 4,
+      "missing": 1
+    },
+    "afterGroup": {
+      "own": 873,
+      "other": 1,
+      "ambiguous": 0,
+      "external": 4,
+      "missing": 0
+    },
+    "beforeAll": {
+      "own": 318,
+      "other": 559,
+      "ambiguous": 0,
+      "external": 0,
+      "missing": 1
+    },
+    "afterAll": {
+      "own": 877,
+      "other": 1,
+      "ambiguous": 0,
+      "external": 0,
+      "missing": 0
+    },
+    "lost": [],
+    "recovered": 340
+  },
+  "previouslyMissed": {
+    "count": 61,
+    "beforeGroup": {
+      "own": 0,
+      "other": 61,
+      "ambiguous": 0,
+      "external": 0,
+      "missing": 0
+    },
+    "afterGroup": {
+      "own": 61,
+      "other": 0,
+      "ambiguous": 0,
+      "external": 0,
+      "missing": 0
+    },
+    "beforeAll": {
+      "own": 0,
+      "other": 61,
+      "ambiguous": 0,
+      "external": 0,
+      "missing": 0
+    },
+    "afterAll": {
+      "own": 61,
+      "other": 0,
+      "ambiguous": 0,
+      "external": 0,
+      "missing": 0
+    },
+    "lost": [],
+    "recovered": 61
+  },
+  "peer": {
+    "count": 80,
+    "beforeGroup": {
+      "own": 63,
+      "other": 17,
+      "ambiguous": 0,
+      "external": 0,
+      "missing": 0
+    },
+    "afterGroup": {
+      "own": 80,
+      "other": 0,
+      "ambiguous": 0,
+      "external": 0,
+      "missing": 0
+    },
+    "beforeAll": {
+      "own": 48,
+      "other": 32,
+      "ambiguous": 0,
+      "external": 0,
+      "missing": 0
+    },
+    "afterAll": {
+      "own": 80,
+      "other": 0,
+      "ambiguous": 0,
+      "external": 0,
+      "missing": 0
+    },
+    "lost": [],
+    "recovered": 17
+  },
+  "errors": [
+    {
+      "id": "stained_pine",
+      "status": "other",
+      "closest": "weathered_plank_siding",
+      "distance": 0.091228,
+      "margin": -0.044971455,
+      "closer": 5,
+      "tied": 0
+    }
+  ],
+  "results": "e14d0e2e847e34e894cb36a4acbb06d8062de9d78835c1fc9d17702b253e2069"
+}

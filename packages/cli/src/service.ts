@@ -22,7 +22,12 @@ export function readOnlyPermissions(env: Environment) {
 
 /** A handler receives the host's granted capabilities. A read or preview can
  * use document hashes and checks but can never publish through the command port. */
-function scopedEnvironment(host: Environment, op: Operation, preview: boolean): Environment {
+function scopedEnvironment(
+  host: Environment,
+  op: Operation,
+  preview: boolean,
+  output?: string,
+): Environment {
   const bound = bindEnvironment(host)
   const env =
     op.effect === 'execute' && !preview && host.permissions.includes('execute')
@@ -65,7 +70,15 @@ function scopedEnvironment(host: Environment, op: Operation, preview: boolean): 
             ...readOnly(host.documents)!,
             snapshot: host.documents.snapshot?.bind(host.documents),
           },
-    binaryFiles: edit ? host.binaryFiles : readOnly(host.binaryFiles),
+    binaryFiles: edit
+      ? host.binaryFiles
+      : !preview && output && host.binaryFiles
+        ? {
+            ...readOnly(host.binaryFiles)!,
+            commit: (path, ...args) =>
+              path === output ? host.binaryFiles!.commit(path, ...args) : denied('edit'),
+          }
+        : readOnly(host.binaryFiles),
   }
 }
 
@@ -118,7 +131,14 @@ export async function preflight(raw: unknown, env: Environment, registry: Regist
 // original text can attach ranges before an exception becomes a wire result.
 export async function dispatch(raw: unknown, env: Environment, registry: Registry): Promise<Response> {
   const { command, op } = await resolve(raw, env, registry)
-  const scoped = scopedEnvironment(env, op, command.arguments.dryRun === true)
+  // Execution gets a single binary target only when an explicit option required edit permission.
+  const output =
+    op.effect === 'execute' &&
+    op.argumentPermissions?.output?.includes('edit') &&
+    typeof command.arguments.output === 'string'
+      ? command.arguments.output
+      : undefined
+  const scoped = scopedEnvironment(env, op, command.arguments.dryRun === true, output)
   const value = await op.invoke({ command, env: scoped, registry })
   return { protocolVersion: '1', requestId: command.requestId, ok: true, value }
 }

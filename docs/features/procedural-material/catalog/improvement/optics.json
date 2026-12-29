@@ -1,0 +1,67 @@
+{
+  "oracle": {
+    "inputTriangles": 128,
+    "compared": 4096,
+    "misses": 1181,
+    "max": 3.3306690738754696e-16
+  },
+  "cutouts": [
+    {
+      "id": "hessian_230",
+      "checks": 49152,
+      "open": 5247,
+      "closed": 11137,
+      "leak": 0
+    },
+    {
+      "id": "hessian_380",
+      "checks": 49152,
+      "open": 5542,
+      "closed": 10842,
+      "leak": 0
+    },
+    {
+      "id": "metal_grate_rusty",
+      "checks": 49152,
+      "open": 8009,
+      "closed": 8375,
+      "leak": 0
+    },
+    {
+      "id": "rusty_metal_grid",
+      "checks": 49152,
+      "open": 7988,
+      "closed": 8396,
+      "leak": 0
+    }
+  ],
+  "states": 87,
+  "wavelengthsNm": [
+    430,
+    440,
+    450,
+    460,
+    470,
+    480,
+    490,
+    500,
+    510,
+    520,
+    530,
+    540,
+    550,
+    560,
+    570,
+    580,
+    590,
+    600,
+    610,
+    620,
+    630,
+    640,
+    650
+  ],
+  "channels": 10005,
+  "maximumEnergyError": 1.1102230246251565e-15,
+  "residual": []
+}

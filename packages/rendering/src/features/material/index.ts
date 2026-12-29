@@ -42,3 +42,18 @@ export const surfaces = defineFeature({
     ...contractSlots,
   ],
 })
+
+export * from './source'
+export * from './runtime'
+export * from './exchange'
+export * from './research'
+export * from './bake'
+export * from './device-bake'
+export * from './variants'
+export * from './calibration'
+export * from './planning'
+export * from './primitives'
+export * from './patterns'
+export * from './graph'
+export { createGraphEvaluator } from './graph-evaluation'
+export * from './bundle'

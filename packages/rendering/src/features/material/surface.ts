@@ -55,16 +55,20 @@ export const color = {
         'color',
         `mix($0, $1, saturate((($2).value - ${literal(from)}) / ${literal(part)}))`,
         [before, toColor(next), source],
-        values,
+        { ...values, op: 'ramp', literals: [from, part] },
       )
     }, toColor(stops[0][1]))
   },
   mix: (a: ColorLike, b: ColorLike, t: FieldLike): Color =>
-    node('color', 'mix($0, $1, saturate(($2).value))', [toColor(a), toColor(b), toField(t)], values),
-  multiply: (a: ColorLike, b: ColorLike): Color => node('color', '($0 * $1)', [toColor(a), toColor(b)]),
+    node('color', 'mix($0, $1, saturate(($2).value))', [toColor(a), toColor(b), toField(t)], {
+      ...values,
+      op: 'colorMix',
+    }),
+  multiply: (a: ColorLike, b: ColorLike): Color =>
+    node('color', '($0 * $1)', [toColor(a), toColor(b)], { op: 'colorMultiply' }),
   /** Makes a colour darker or brighter by a factor. */
   scale: (a: ColorLike, k: FieldLike): Color =>
-    node('color', '($0 * max(($1).value, 0.0))', [toColor(a), toField(k)], values),
+    node('color', '($0 * max(($1).value, 0.0))', [toColor(a), toField(k)], { ...values, op: 'scale' }),
   /** The base colour that the world gives this surface. */
   surface: (): Color => node('color', 'field_tint(input)', [], { uses: ['field.readings'] }),
   vertex: (): Color => node('color', 'input.color.rgb'),
@@ -76,14 +80,21 @@ export const color = {
 export const slope = {
   /** The tilt of a relief that is `depth` metres high per unit of the field. */
   of: (relief: Field, depth: number): Slope =>
-    node('slope', `slope_of($0, ${literal(depth, 'depth')})`, [relief], values),
+    node('slope', `slope_of($0, ${literal(depth, 'depth')})`, [relief], {
+      ...values,
+      op: 'slope',
+      literals: [depth],
+    }),
   add: (first: Slope, ...others: readonly Slope[]): Slope =>
-    others.reduce((sum, item) => node('slope', 'slope_add($0, $1)', [sum, item], values), first),
+    others.reduce(
+      (sum, item) => node('slope', 'slope_add($0, $1)', [sum, item], { ...values, op: 'field_add' }),
+      first,
+    ),
   scale: (a: Slope, k: FieldLike): Slope =>
-    node('slope', 'slope_scale($0, $1)', [a, toField(k)], values),
+    node('slope', 'slope_scale($0, $1)', [a, toField(k)], { ...values, op: 'slopeScale' }),
   /** Lays a detail over a relief, so that it turns with it (reoriented normal mapping). */
   over: (below: Slope, detail: Slope): Slope =>
-    node('slope', 'slope_over(input.normal, $0, $1)', [below, detail], values),
+    node('slope', 'slope_over(input.normal, $0, $1)', [below, detail], { ...values, op: 'over' }),
 } as const
 
 /** Ways to lay the textures of a surface over it. */
@@ -249,8 +260,13 @@ export type SurfaceProperties = Readonly<{
 }>
 
 function apply(from: Surface, properties: SurfaceProperties): Surface {
-  const step = (made: Surface, code: string, args: readonly Node[], role?: Node['role']) =>
-    node('surface', code, [made, ...args], { ...matter, ...(role && { role }) })
+  const step = (made: Surface, op: string, code: string, args: readonly Node[], role?: Node['role']) =>
+    node('surface', code, [made, ...args], {
+      ...matter,
+      op,
+      ...(role && { role }),
+      ...(op === 'shade' && model && { literals: [shadingModel[model.model]] }),
+    })
   const {
     color: paint,
     roughness,
@@ -262,19 +278,25 @@ function apply(from: Surface, properties: SurfaceProperties): Surface {
     shading: model,
   } = properties
   let made = from
-  if (paint) made = step(made, 'matter_paint($0, $1)', [toColor(paint)])
-  if (roughness !== undefined) made = step(made, 'matter_polish($0, ($1).value)', [toField(roughness)])
-  if (metallic !== undefined) made = step(made, 'matter_metal($0, ($1).value)', [toField(metallic)])
-  if (occlusion !== undefined) made = step(made, 'matter_occlude($0, ($1).value)', [toField(occlusion)])
-  if (emissive) made = step(made, 'matter_emit($0, $1)', [toColor(emissive)], 'emits')
-  if (alpha !== undefined) made = step(made, 'matter_cut($0, ($1).value)', [toField(alpha)], 'cuts')
-  if (reactive !== undefined) made = step(made, 'matter_react($0, ($1).value)', [toField(reactive)])
+  if (paint) made = step(made, 'paint', 'matter_paint($0, $1)', [toColor(paint)])
+  if (roughness !== undefined)
+    made = step(made, 'polish', 'matter_polish($0, ($1).value)', [toField(roughness)])
+  if (metallic !== undefined)
+    made = step(made, 'metal', 'matter_metal($0, ($1).value)', [toField(metallic)])
+  if (occlusion !== undefined)
+    made = step(made, 'occlude', 'matter_occlude($0, ($1).value)', [toField(occlusion)])
+  if (emissive) made = step(made, 'emit', 'matter_emit($0, $1)', [toColor(emissive)], 'emits')
+  if (alpha !== undefined)
+    made = step(made, 'cut', 'matter_cut($0, ($1).value)', [toField(alpha)], 'cuts')
+  if (reactive !== undefined)
+    made = step(made, 'react', 'matter_react($0, ($1).value)', [toField(reactive)])
   if (model)
-    made = step(made, `matter_shade($0, ${shadingModel[model.model]}u, ($1).value, ($2).value, $3)`, [
-      toField(model.amount),
-      toField(model.second ?? 0),
-      model.grain ?? toColor([0, 0, 0]),
-    ])
+    made = step(
+      made,
+      'shade',
+      `matter_shade($0, ${shadingModel[model.model]}u, ($1).value, ($2).value, $3)`,
+      [toField(model.amount), toField(model.second ?? 0), model.grain ?? toColor([0, 0, 0])],
+    )
   return made
 }
 
@@ -310,7 +332,8 @@ export function layer(
   }
 }
 
-const reading = (code: string, of: Surface, uses = matter): Field => fieldNode(code, [of], uses)
+const reading = (op: string, code: string, of: Surface): Field =>
+  fieldNode(code, [of], { ...matter, op })
 
 /** Surfaces: everything that light needs to know, plus the relief by which layers meet. The
  * result of each of these can be used wherever a surface is expected. */
@@ -338,9 +361,9 @@ export const surface = {
         toField(roughness),
         toField(metallic),
         toField(relief),
-        tilt ?? node('slope', 'Slope(vec3f(0.0), 0.0)', [], values),
+        tilt ?? node('slope', 'Slope(vec3f(0.0), 0.0)', [], { ...values, op: 'zero' }),
       ],
-      matter,
+      { ...matter, op: 'surface', literals: [depth] },
     )
     return apply(base, more)
   },
@@ -382,23 +405,51 @@ export const surface = {
         'surface',
         `matter_cover(input, $0, $1, $2, ${numbers}, pixel)`,
         [below, lay(top, below), lay(share, below)],
-        matter,
+        { ...matter, op: 'cover', literals: [softness, follow, rise] },
       )
     }, base),
+  /** Rescale the complete stack about its neutral plane, then add a signed height field.
+   * A mask of 0.5 is neutral. Derivatives and unresolved slope variance follow the same
+   * transform. Extra headroom preserves the absolute datum without clipping thin deposits. */
+  displace(
+    from: Surface,
+    amount: FieldLike,
+    options: Readonly<{
+      amplitudeM: number
+      gain?: number
+      datumM?: number
+    }>,
+  ): Surface {
+    const amplitude = within(options.amplitudeM, 'amplitudeM', 0, 1000)
+    const gain = within(options.gain ?? 1, 'gain', 0, 1000)
+    const datum = within(options.datumM ?? 0, 'datumM', -1000, 1000)
+    const coefficients = [gain, amplitude, datum]
+    return node(
+      'surface',
+      `matter_displace($0, $1, ${coefficients.map((v) => literal(v)).join(', ')})`,
+      [from, field.clamp(amount)],
+      { ...matter, op: 'displace', literals: coefficients },
+    )
+  },
   /** Adds fine tilt that turns with the relief below it. */
   detail: (from: Surface, fine: Slope): Surface =>
-    node('surface', 'matter_detail(input, $0, $1)', [from, fine], matter),
+    node('surface', 'matter_detail(input, $0, $1)', [from, fine], { ...matter, op: 'detail' }),
   /** Soaks a surface. Up to an amount of 0.5 water fills the pores, which darkens and smooths it;
    * beyond that it stands in the low places of level ground. `porosity` follows the roughness
    * when it is not given. */
   wet(from: Surface, amount: FieldLike, options: Readonly<{ porosity?: FieldLike }> = {}): Surface {
     const porosity =
-      options.porosity ?? fieldNode('field_linear($0, 0.3, 0.8)', [surface.roughness(from)], values)
+      options.porosity ??
+      fieldNode('field_linear($0, 0.3, 0.8)', [surface.roughness(from)], {
+        ...values,
+        op: 'linear',
+        literals: [0.3, 0.8],
+      })
     return node(
       'surface',
       'matter_wet(input, $0, ($1).value, ($2).value, vec3f(0.0, 1.0, 0.0), pixel)',
       [from, toField(amount), toField(porosity)],
-      matter,
+      { ...matter, op: 'wet' },
     )
   },
   /** Lets something settle from above. `amount` 0 is nothing; as it grows it fills the low places
@@ -431,13 +482,13 @@ export const surface = {
     return surface.layers(from, layer(top, share, { rise, follow }))
   },
 
-  color: (of: Surface): Color => node('color', '($0).color', [of], matter),
-  roughness: (of: Surface): Field => reading('field_constant(($0).roughness)', of),
-  metallic: (of: Surface): Field => reading('field_constant(($0).metallic)', of),
-  occlusion: (of: Surface): Field => reading('field_constant(($0).occlusion)', of),
-  wetness: (of: Surface): Field => reading('field_constant(($0).wetness)', of),
+  color: (of: Surface): Color => node('color', '($0).color', [of], { ...matter, op: 'color' }),
+  roughness: (of: Surface): Field => reading('roughness', 'field_constant(($0).roughness)', of),
+  metallic: (of: Surface): Field => reading('metallic', 'field_constant(($0).metallic)', of),
+  occlusion: (of: Surface): Field => reading('occlusion', 'field_constant(($0).occlusion)', of),
+  wetness: (of: Surface): Field => reading('wetness', 'field_constant(($0).wetness)', of),
   /** Height from 0 to 1 within the relief of a surface, with its gradient. */
-  relief: (of: Surface): Field => reading('matter_relief($0)', of),
+  relief: (of: Surface): Field => reading('relief', 'matter_relief($0)', of),
   /** Cosine between the normal of a surface with its relief and a direction. */
   facing: (of: Surface, direction: readonly [number, number, number] = [0, 1, 0]): Field =>
     fieldNode(

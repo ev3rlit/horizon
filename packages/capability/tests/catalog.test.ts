@@ -21,7 +21,16 @@ test('I1 · Three compiler projects retain complete calls independently of displ
   const index = compileIndex(root)
   const { catalog } = index
   const { sites, entries } = catalog
-  assert.equal(entries.length, 10)
+  assert.equal(entries.length, 12)
+  assert.ok(
+    calls(catalog, 'rendering/materials/sphere', '@everlight/rendering/material#createMaterialGraph')
+      .length,
+  )
+  for (const api of ['bakeMaterial', 'materialSource']) {
+    assert.ok(
+      calls(catalog, 'rendering/materials/finish', '@everlight/rendering/material#' + api).length,
+    )
+  }
   assert.equal(new Set(entries.map((e) => e.project)).size, 3)
   assert.equal(JSON.stringify(index).includes(root), false)
   assert(sites.every((s, i) => !i || compareAt(sites[i - 1].at, s.at) < 0))

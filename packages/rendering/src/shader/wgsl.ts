@@ -1,4 +1,5 @@
 import type { Capability } from '../ir/types'
+import { tokenize } from './lexer'
 import type { Linked } from './link'
 import { writer } from './source'
 import type { LinkedProgram } from './types'
@@ -50,7 +51,14 @@ export function extensionsOf(linked: Linked): { name: string; needs: Capability 
 }
 
 const usesHalf = ({ checked }: Linked): boolean =>
-  checked.order.some(({ unit, code, declaration: { at } }) => {
-    const half = /\bf16\b|\bvec[234]h\b|\bmat[234]x[234]h\b|\dh\b/
-    return unit !== null && half.test(code.slice(at.start, at.end))
+  checked.order.some(({ unit, code, origin, declaration: { at } }) => {
+    if (unit === null) return false
+    const source = code.slice(at.start, at.end)
+    if (!/f16|h\b/.test(source)) return false
+    // A generated identifier may end in "5h". Only a numeric token can have a half suffix.
+    return tokenize(source, origin).some(
+      (t) =>
+        t.number?.type === 'f16' ||
+        (t.kind === 'name' && /^(?:f16|vec[234]h|mat[234]x[234]h)$/.test(t.text)),
+    )
   })

@@ -1,0 +1,1 @@
+{"id":"stained_pine","stage":"retained","source":"C1","channel":"roughness","retained":"authored-polish","reason":"The measured ramp is constant on the complete polish range and disables the existing strength control.","test":"examples/rendering/materials/catalog/art.test.ts"}

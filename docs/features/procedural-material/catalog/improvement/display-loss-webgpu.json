@@ -1,0 +1,22 @@
+{
+  "api": "WebGPU",
+  "backend": "webgpu",
+  "loss": "destroyed",
+  "beforeDevices": 1,
+  "afterDevices": 1,
+  "checkAfterMs": 5000,
+  "before": "bd4781059b1662e787be576d7ea95ab71cce6bd347315f7404adf42764d2a618",
+  "after": "bd4781059b1662e787be576d7ea95ab71cce6bd347315f7404adf42764d2a618",
+  "calibration": 0.980519753642782,
+  "post": 0,
+  "refError": 0,
+  "lightError": 0.980519753642782,
+  "graphPreserved": true,
+  "recovered": false,
+  "consoleErrors": 0,
+  "handoff": {
+    "samples": 206,
+    "source": "084467704f920cd574698bae757fafedfb24fec2edaa1b82b9fe849da46a2553",
+    "catalog": "546f2894d2e60c61fa27776ed4d7ce20be0f50f0ae2d16c68a71e56d49382b5c"
+  }
+}

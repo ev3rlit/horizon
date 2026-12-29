@@ -1,0 +1,1293 @@
+{
+  "coverage": {
+    "partTypes": 79,
+    "targets": 7643,
+    "applications": 8961,
+    "coatings": 16,
+    "maskPlanes": 75,
+    "meshGroups": 17,
+    "triangles": 347026
+  },
+  "browser": {
+    "environment": {
+      "node": "v24.18.0",
+      "platform": "darwin",
+      "architecture": "arm64",
+      "mode": "production",
+      "headless": true,
+      "softwareRequested": false,
+      "pages": [
+        {
+          "profile": 1,
+          "version": "159.0.8154.113",
+          "width": 1360,
+          "height": 820,
+          "dpr": 1,
+          "forcedGL": false,
+          "query": "&project=open"
+        }
+      ]
+    },
+    "api": {
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "rainDiff": 19.06187918460067,
+    "resetDiff": 0,
+    "compareDiff": 0,
+    "before": {
+      "x": 2.65,
+      "z": 4.85,
+      "yaw": -0.302,
+      "pitch": 0.025
+    },
+    "moved": {
+      "x": 2.5235668463122014,
+      "z": 4.444152842964798,
+      "yaw": -0.302,
+      "pitch": 0.025
+    },
+    "turned": {
+      "x": 2.5235668463122014,
+      "z": 4.444152842964798,
+      "yaw": 0.21300000000000002,
+      "pitch": 0.23500000000000001
+    },
+    "previewMs": 1292,
+    "fullMs": 51120,
+    "editDiff": 2.6545250478240074,
+    "undoDiff": 0,
+    "errors": [],
+    "handle": {
+      "baseVsLayers": {
+        "changedPixels": 320786,
+        "meanAbsoluteChannelDelta": 4.3024,
+        "meanSignedRGBDelta": [
+          1.5443,
+          -0.2112,
+          -0.3611
+        ],
+        "maxChannelDelta": 118,
+        "boundsXYXY": [
+          0,
+          0,
+          1359,
+          819
+        ],
+        "pngByteEqual": false
+      },
+      "toggleBack": {
+        "changedPixels": 0,
+        "meanAbsoluteChannelDelta": 0,
+        "meanSignedRGBDelta": [
+          0,
+          0,
+          0
+        ],
+        "maxChannelDelta": 0,
+        "boundsXYXY": null,
+        "pngByteEqual": true
+      },
+      "addOxide": {
+        "changedPixels": 20539,
+        "meanAbsoluteChannelDelta": 0.5114,
+        "meanSignedRGBDelta": [
+          0.5425,
+          -0.3137,
+          -0.1741
+        ],
+        "maxChannelDelta": 197,
+        "boundsXYXY": [
+          576,
+          210,
+          792,
+          424
+        ],
+        "pngByteEqual": false
+      },
+      "reset": {
+        "changedPixels": 0,
+        "meanAbsoluteChannelDelta": 0,
+        "meanSignedRGBDelta": [
+          0,
+          0,
+          0
+        ],
+        "maxChannelDelta": 0,
+        "boundsXYXY": null,
+        "pngByteEqual": true
+      }
+    },
+    "lampFoot": {
+      "baseVsLayers": {
+        "changedPixels": 349489,
+        "meanAbsoluteChannelDelta": 3.3169,
+        "meanSignedRGBDelta": [
+          2.6297,
+          0.1611,
+          -0.6746
+        ],
+        "maxChannelDelta": 151,
+        "boundsXYXY": [
+          0,
+          0,
+          1359,
+          819
+        ],
+        "pngByteEqual": false
+      },
+      "toggleBack": {
+        "changedPixels": 0,
+        "meanAbsoluteChannelDelta": 0,
+        "meanSignedRGBDelta": [
+          0,
+          0,
+          0
+        ],
+        "maxChannelDelta": 0,
+        "boundsXYXY": null,
+        "pngByteEqual": true
+      },
+      "addOxide": {
+        "changedPixels": 12287,
+        "meanAbsoluteChannelDelta": 0.2103,
+        "meanSignedRGBDelta": [
+          0.4283,
+          0.1254,
+          0.0206
+        ],
+        "maxChannelDelta": 103,
+        "boundsXYXY": [
+          546,
+          398,
+          750,
+          475
+        ],
+        "pngByteEqual": false
+      },
+      "reset": {
+        "changedPixels": 0,
+        "meanAbsoluteChannelDelta": 0,
+        "meanSignedRGBDelta": [
+          0,
+          0,
+          0
+        ],
+        "maxChannelDelta": 0,
+        "boundsXYXY": null,
+        "pngByteEqual": true
+      }
+    },
+    "burnish": {
+      "local": {
+        "leftRing": 0,
+        "rightRing": 11430,
+        "elsewhere": 0
+      },
+      "shared": {
+        "leftRing": 11689,
+        "rightRing": 14775,
+        "elsewhere": 195
+      },
+      "from": "#e8b562",
+      "to": "#81432b",
+      "restoredByteForByte": true,
+      "errors": [],
+      "amount98to0": {
+        "changedPixels": 11430,
+        "meanAbsoluteChannelDelta": 0.2575,
+        "meanSignedRGBDelta": [
+          -0.1962,
+          -0.3034,
+          -0.2652
+        ],
+        "maxChannelDelta": 135,
+        "boundsXYXY": [
+          576,
+          280,
+          792,
+          424
+        ],
+        "pngByteEqual": false
+      },
+      "reset": {
+        "changedPixels": 0,
+        "meanAbsoluteChannelDelta": 0,
+        "meanSignedRGBDelta": [
+          0,
+          0,
+          0
+        ],
+        "maxChannelDelta": 0,
+        "boundsXYXY": null,
+        "pngByteEqual": true
+      },
+      "editSharedGraph": {
+        "changedPixels": 26659,
+        "meanAbsoluteChannelDelta": 0.2451,
+        "meanSignedRGBDelta": [
+          -0.34,
+          -0.2831,
+          -0.1121
+        ],
+        "maxChannelDelta": 41,
+        "boundsXYXY": [
+          0,
+          177,
+          792,
+          819
+        ],
+        "pngByteEqual": false
+      },
+      "resetSharedGraph": {
+        "changedPixels": 0,
+        "meanAbsoluteChannelDelta": 0,
+        "meanSignedRGBDelta": [
+          0,
+          0,
+          0
+        ],
+        "maxChannelDelta": 0,
+        "boundsXYXY": null,
+        "pngByteEqual": true
+      }
+    }
+  },
+  "software": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+    "width": 1080,
+    "height": 652,
+    "seconds": 2.2,
+    "omitted": [
+      "editor UI",
+      "rain streaks",
+      "bulb halos"
+    ],
+    "baseVsLayers": {
+      "handle": {
+        "changedPixels": 203016,
+        "meanAbsoluteChannelDelta": 4.3142,
+        "meanSignedRGBDelta": [
+          1.5148,
+          -0.2245,
+          -0.3668
+        ],
+        "maxChannelDelta": 118,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "lantern": {
+        "changedPixels": 221418,
+        "meanAbsoluteChannelDelta": 3.3258,
+        "meanSignedRGBDelta": [
+          2.6464,
+          0.1573,
+          -0.6837
+        ],
+        "maxChannelDelta": 149,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "overview": {
+        "changedPixels": 392877,
+        "meanAbsoluteChannelDelta": 3.6003,
+        "meanSignedRGBDelta": [
+          1.5397,
+          -0.237,
+          -1.3716
+        ],
+        "maxChannelDelta": 122,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "crate": {
+        "changedPixels": 350853,
+        "meanAbsoluteChannelDelta": 3.9444,
+        "meanSignedRGBDelta": [
+          0.6354,
+          0.0631,
+          -1.4139
+        ],
+        "maxChannelDelta": 147,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "pot": {
+        "changedPixels": 393161,
+        "meanAbsoluteChannelDelta": 3.326,
+        "meanSignedRGBDelta": [
+          -1.412,
+          -1.7667,
+          -2.9666
+        ],
+        "maxChannelDelta": 107,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "awning": {
+        "changedPixels": 282240,
+        "meanAbsoluteChannelDelta": 4.4081,
+        "meanSignedRGBDelta": [
+          2.818,
+          0.4103,
+          -0.4477
+        ],
+        "maxChannelDelta": 145,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "soil": {
+        "changedPixels": 373677,
+        "meanAbsoluteChannelDelta": 4.4949,
+        "meanSignedRGBDelta": [
+          -3.4998,
+          -3.7847,
+          -5.3204
+        ],
+        "maxChannelDelta": 63,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "citrus": {
+        "changedPixels": 324650,
+        "meanAbsoluteChannelDelta": 3.8136,
+        "meanSignedRGBDelta": [
+          1.0383,
+          -0.6791,
+          -1.5901
+        ],
+        "maxChannelDelta": 115,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "leafAndFruit": {
+        "changedPixels": 207755,
+        "meanAbsoluteChannelDelta": 3.0516,
+        "meanSignedRGBDelta": [
+          1.6852,
+          0.1118,
+          -0.4761
+        ],
+        "maxChannelDelta": 122,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "brick": {
+        "changedPixels": 237992,
+        "meanAbsoluteChannelDelta": 3.6308,
+        "meanSignedRGBDelta": [
+          1.737,
+          -1.7972,
+          -2.0654
+        ],
+        "maxChannelDelta": 112,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "gate": {
+        "changedPixels": 263853,
+        "meanAbsoluteChannelDelta": 4.3855,
+        "meanSignedRGBDelta": [
+          2.5156,
+          -1.9458,
+          -2.744
+        ],
+        "maxChannelDelta": 121,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "paving": {
+        "changedPixels": 467948,
+        "meanAbsoluteChannelDelta": 3.3669,
+        "meanSignedRGBDelta": [
+          -1.0066,
+          -1.2822,
+          -3.5975
+        ],
+        "maxChannelDelta": 60,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "handleRain": {
+        "changedPixels": 200495,
+        "meanAbsoluteChannelDelta": 3.5902,
+        "meanSignedRGBDelta": [
+          0.014,
+          -0.9062,
+          -0.4452
+        ],
+        "maxChannelDelta": 103,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "lanternRainNight": {
+        "changedPixels": 200031,
+        "meanAbsoluteChannelDelta": 1.0565,
+        "meanSignedRGBDelta": [
+          0.0537,
+          -0.6051,
+          -0.6581
+        ],
+        "maxChannelDelta": 53,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "approach1": {
+        "changedPixels": 193460,
+        "meanAbsoluteChannelDelta": 3.9112,
+        "meanSignedRGBDelta": [
+          1.4487,
+          -0.4759,
+          -0.6434
+        ],
+        "maxChannelDelta": 117,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "approach2": {
+        "changedPixels": 198014,
+        "meanAbsoluteChannelDelta": 3.9066,
+        "meanSignedRGBDelta": [
+          1.4555,
+          -0.7656,
+          -0.994
+        ],
+        "maxChannelDelta": 118,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "approach3": {
+        "changedPixels": 204300,
+        "meanAbsoluteChannelDelta": 3.8326,
+        "meanSignedRGBDelta": [
+          1.3534,
+          -0.9961,
+          -1.2492
+        ],
+        "maxChannelDelta": 117,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "approach4": {
+        "changedPixels": 209610,
+        "meanAbsoluteChannelDelta": 3.8252,
+        "meanSignedRGBDelta": [
+          1.337,
+          -1.1898,
+          -1.488
+        ],
+        "maxChannelDelta": 117,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      },
+      "approach5": {
+        "changedPixels": 220278,
+        "meanAbsoluteChannelDelta": 4.0282,
+        "meanSignedRGBDelta": [
+          1.7375,
+          -1.2378,
+          -1.6651
+        ],
+        "maxChannelDelta": 121,
+        "boundsXYXY": [
+          0,
+          0,
+          1079,
+          651
+        ],
+        "pngByteEqual": false
+      }
+    },
+    "rightHandleOnly": {
+      "changedPixels": 7074,
+      "meanAbsoluteChannelDelta": 0.2554,
+      "meanSignedRGBDelta": [
+        -0.1913,
+        -0.3019,
+        -0.2651
+      ],
+      "maxChannelDelta": 134,
+      "boundsXYXY": [
+        458,
+        223,
+        629,
+        336
+      ],
+      "pngByteEqual": false
+    },
+    "restored": {
+      "changedPixels": 0,
+      "meanAbsoluteChannelDelta": 0,
+      "meanSignedRGBDelta": [
+        0,
+        0,
+        0
+      ],
+      "maxChannelDelta": 0,
+      "boundsXYXY": null,
+      "pngByteEqual": true
+    }
+  },
+  "byPart": {
+    "handle": {
+      "title": "문고리",
+      "base": "brass",
+      "count": 4,
+      "layers": [
+        "patina",
+        "burnish"
+      ]
+    },
+    "backplate": {
+      "title": "문고리 받침",
+      "base": "brass",
+      "count": 4,
+      "layers": [
+        "patina",
+        "burnish"
+      ]
+    },
+    "gatePanel": {
+      "title": "철문 문짝",
+      "base": "steel",
+      "count": 4,
+      "layers": [
+        "oxide",
+        "rub"
+      ]
+    },
+    "gateBacking": {
+      "title": "문 안쪽 철판",
+      "base": "iron",
+      "count": 2,
+      "layers": [
+        "silt",
+        "oxide"
+      ]
+    },
+    "gatePost": {
+      "title": "문 세로대",
+      "base": "steel",
+      "count": 8,
+      "layers": [
+        "oxide",
+        "rub"
+      ]
+    },
+    "gateRail": {
+      "title": "문 가로대",
+      "base": "steel",
+      "count": 12,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "inlay": {
+      "title": "황동 장식선",
+      "base": "brass",
+      "count": 32,
+      "layers": [
+        "patina"
+      ]
+    },
+    "rivet": {
+      "title": "문 리벳",
+      "base": "brass",
+      "count": 48,
+      "layers": [
+        "patina",
+        "burnish"
+      ]
+    },
+    "kickplate": {
+      "title": "문 하단 보호판",
+      "base": "brass",
+      "count": 4,
+      "layers": [
+        "patina",
+        "burnish"
+      ]
+    },
+    "lintel": {
+      "title": "문 인방",
+      "base": "steel",
+      "count": 2,
+      "layers": [
+        "oxide",
+        "haze"
+      ]
+    },
+    "threshold": {
+      "title": "문턱",
+      "base": "marble",
+      "count": 2,
+      "layers": [
+        "silt",
+        "scuff"
+      ]
+    },
+    "lampBase": {
+      "title": "랜턴 벽판",
+      "base": "iron",
+      "count": 12,
+      "layers": [
+        "oxide",
+        "oxide"
+      ]
+    },
+    "lampArm": {
+      "title": "랜턴 지지봉",
+      "base": "iron",
+      "count": 12,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "lampBrace": {
+      "title": "랜턴 버팀쇠",
+      "base": "brass",
+      "count": 12,
+      "layers": [
+        "patina"
+      ]
+    },
+    "lampHook": {
+      "title": "랜턴 연결봉",
+      "base": "iron",
+      "count": 12,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "lampRoof": {
+      "title": "랜턴 지붕",
+      "base": "iron",
+      "count": 12,
+      "layers": [
+        "oxide",
+        "haze"
+      ]
+    },
+    "lampShade": {
+      "title": "랜턴 등갓",
+      "base": "light",
+      "count": 12,
+      "layers": [
+        "soot",
+        "haze"
+      ]
+    },
+    "lampFoot": {
+      "title": "랜턴 받침",
+      "base": "iron",
+      "count": 12,
+      "layers": [
+        "soot",
+        "oxide"
+      ]
+    },
+    "lampGuard": {
+      "title": "랜턴 보호 살대",
+      "base": "iron",
+      "count": 72,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "cable": {
+      "title": "전등 줄",
+      "base": "iron",
+      "count": 76,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "socket": {
+      "title": "전구 소켓",
+      "base": "iron",
+      "count": 38,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "bulb": {
+      "title": "전구",
+      "base": "light",
+      "count": 38,
+      "layers": [
+        "soot"
+      ]
+    },
+    "brickwork": {
+      "title": "적벽돌 외벽",
+      "base": "brick",
+      "count": 2,
+      "layers": [
+        "silt",
+        "haze"
+      ]
+    },
+    "plaster": {
+      "title": "회반죽 외벽",
+      "base": "stucco",
+      "count": 2,
+      "layers": [
+        "silt",
+        "haze"
+      ]
+    },
+    "plinth": {
+      "title": "기단",
+      "base": "stone",
+      "count": 4,
+      "layers": [
+        "moss",
+        "silt"
+      ]
+    },
+    "cornice": {
+      "title": "몰딩",
+      "base": "marble",
+      "count": 16,
+      "layers": [
+        "silt"
+      ]
+    },
+    "brickBand": {
+      "title": "장식 벽돌",
+      "base": "brick",
+      "count": 12,
+      "layers": [
+        "moss"
+      ]
+    },
+    "coping": {
+      "title": "지붕 덮개",
+      "base": "clay",
+      "count": 4,
+      "layers": [
+        "chalk"
+      ]
+    },
+    "chimney": {
+      "title": "굴뚝",
+      "base": "stucco",
+      "count": 8,
+      "layers": [
+        "soot"
+      ]
+    },
+    "chimneyCap": {
+      "title": "굴뚝 덮개",
+      "base": "clay",
+      "count": 8,
+      "layers": [
+        "soot"
+      ]
+    },
+    "pipe": {
+      "title": "배수관",
+      "base": "brass",
+      "count": 8,
+      "layers": [
+        "patina",
+        "patina"
+      ]
+    },
+    "collar": {
+      "title": "배수관 이음쇠",
+      "base": "brass",
+      "count": 52,
+      "layers": [
+        "patina"
+      ]
+    },
+    "pipeAnchor": {
+      "title": "배수관 고정대",
+      "base": "iron",
+      "count": 52,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "arch": {
+      "title": "아치 쐐기돌",
+      "base": "marble",
+      "count": 152,
+      "layers": [
+        "silt",
+        "haze"
+      ]
+    },
+    "keystone": {
+      "title": "아치 종석",
+      "base": "marble",
+      "count": 12,
+      "layers": [
+        "chalk",
+        "haze"
+      ]
+    },
+    "pillar": {
+      "title": "아치 기둥",
+      "base": "marble",
+      "count": 192,
+      "layers": [
+        "silt"
+      ]
+    },
+    "capital": {
+      "title": "기둥 머리",
+      "base": "marble",
+      "count": 24,
+      "layers": [
+        "silt"
+      ]
+    },
+    "footing": {
+      "title": "기둥 받침",
+      "base": "marble",
+      "count": 24,
+      "layers": [
+        "silt",
+        "moss"
+      ]
+    },
+    "fanPane": {
+      "title": "부채꼴 유리",
+      "base": "glass",
+      "count": 12,
+      "layers": [
+        "haze"
+      ]
+    },
+    "spoke": {
+      "title": "방사형 창살",
+      "base": "iron",
+      "count": 108,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "fanRing": {
+      "title": "부채창 장식 고리",
+      "base": "brass",
+      "count": 12,
+      "layers": [
+        "patina"
+      ]
+    },
+    "boss": {
+      "title": "부채창 중앙 장식",
+      "base": "brass",
+      "count": 12,
+      "layers": [
+        "patina"
+      ]
+    },
+    "pane": {
+      "title": "창유리",
+      "base": "glass",
+      "count": 19,
+      "layers": [
+        "haze"
+      ]
+    },
+    "mullion": {
+      "title": "세로 창살",
+      "base": "iron",
+      "count": 95,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "transom": {
+      "title": "가로 창살",
+      "base": "iron",
+      "count": 95,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "sill": {
+      "title": "창턱",
+      "base": "marble",
+      "count": 19,
+      "layers": [
+        "silt",
+        "haze"
+      ]
+    },
+    "head": {
+      "title": "창 인방",
+      "base": "marble",
+      "count": 9,
+      "layers": [
+        "chalk",
+        "haze"
+      ]
+    },
+    "shutter": {
+      "title": "덧문",
+      "base": "steel",
+      "count": 18,
+      "layers": [
+        "oxide",
+        "haze"
+      ]
+    },
+    "louver": {
+      "title": "덧문 살",
+      "base": "steel",
+      "count": 270,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "canopy": {
+      "title": "차양 원단",
+      "base": "fabric",
+      "count": 39,
+      "layers": [
+        "sun"
+      ]
+    },
+    "valance": {
+      "title": "차양 앞단",
+      "base": "fabric",
+      "count": 39,
+      "layers": [
+        "haze"
+      ]
+    },
+    "scallop": {
+      "title": "차양 물결 장식",
+      "base": "fabric",
+      "count": 39,
+      "layers": [
+        "sun"
+      ]
+    },
+    "awningBrace": {
+      "title": "차양 지지대",
+      "base": "iron",
+      "count": 6,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "crateCore": {
+      "title": "상자 속판",
+      "base": "wood",
+      "count": 6,
+      "layers": [
+        "silt"
+      ]
+    },
+    "board": {
+      "title": "상자 앞뒤 판재",
+      "base": "wood",
+      "count": 60,
+      "layers": [
+        "silt",
+        "fiber"
+      ]
+    },
+    "side": {
+      "title": "상자 옆판",
+      "base": "wood",
+      "count": 60,
+      "layers": [
+        "silt",
+        "fiber"
+      ]
+    },
+    "brace": {
+      "title": "상자 대각선 보강목",
+      "base": "wood",
+      "count": 12,
+      "layers": [
+        "fiber",
+        "oil"
+      ]
+    },
+    "post": {
+      "title": "상자 세로 기둥",
+      "base": "wood",
+      "count": 24,
+      "layers": [
+        "fiber",
+        "oxide"
+      ]
+    },
+    "rail": {
+      "title": "상자 가로 보강목",
+      "base": "wood",
+      "count": 24,
+      "layers": [
+        "fiber"
+      ]
+    },
+    "corner": {
+      "title": "상자 모서리",
+      "base": "wood",
+      "count": 24,
+      "layers": [
+        "silt",
+        "fiber"
+      ]
+    },
+    "lid": {
+      "title": "상자 뚜껑",
+      "base": "wood",
+      "count": 42,
+      "layers": [
+        "fiber",
+        "oil"
+      ]
+    },
+    "nail": {
+      "title": "상자 못",
+      "base": "iron",
+      "count": 72,
+      "layers": [
+        "oxide",
+        "rub"
+      ]
+    },
+    "braceNail": {
+      "title": "보강목 못",
+      "base": "iron",
+      "count": 24,
+      "layers": [
+        "oxide"
+      ]
+    },
+    "benchSlat": {
+      "title": "벤치 좌판",
+      "base": "wood",
+      "count": 15,
+      "layers": [
+        "fiber",
+        "oil"
+      ]
+    },
+    "leg": {
+      "title": "벤치 다리",
+      "base": "iron",
+      "count": 6,
+      "layers": [
+        "silt",
+        "oxide"
+      ]
+    },
+    "strap": {
+      "title": "벤치 연결 금구",
+      "base": "brass",
+      "count": 6,
+      "layers": [
+        "patina",
+        "burnish"
+      ]
+    },
+    "pot": {
+      "title": "토분",
+      "base": "clay",
+      "count": 10,
+      "layers": [
+        "silt",
+        "chalk"
+      ]
+    },
+    "potSoil": {
+      "title": "화분 흙",
+      "base": "soil",
+      "count": 10,
+      "layers": [
+        "loam"
+      ]
+    },
+    "curb": {
+      "title": "화단 경계석",
+      "base": "stone",
+      "count": 10,
+      "layers": [
+        "silt",
+        "moss"
+      ]
+    },
+    "bed": {
+      "title": "화단 흙",
+      "base": "soil",
+      "count": 1,
+      "layers": [
+        "loam"
+      ]
+    },
+    "trunk": {
+      "title": "귤나무 줄기",
+      "base": "bark",
+      "count": 5,
+      "layers": [
+        "moss",
+        "fiber"
+      ]
+    },
+    "citrusLeaf": {
+      "title": "귤나무 잎",
+      "base": "leaf",
+      "count": 1365,
+      "layers": [
+        "tip"
+      ]
+    },
+    "orange": {
+      "title": "귤 열매",
+      "base": "fruit",
+      "count": 50,
+      "layers": [
+        "blush",
+        "moss"
+      ]
+    },
+    "vine": {
+      "title": "담쟁이 줄기",
+      "base": "bark",
+      "count": 20,
+      "layers": [
+        "moss"
+      ]
+    },
+    "ivyLeaf": {
+      "title": "담쟁이 잎",
+      "base": "leaf",
+      "count": 2884,
+      "layers": [
+        "tip"
+      ]
+    },
+    "stem": {
+      "title": "풀 줄기",
+      "base": "bark",
+      "count": 11,
+      "layers": [
+        "loam"
+      ]
+    },
+    "rosette": {
+      "title": "화초 잎",
+      "base": "leaf",
+      "count": 561,
+      "layers": [
+        "tip"
+      ]
+    },
+    "underlay": {
+      "title": "판석 틈",
+      "base": "floor",
+      "count": 1,
+      "layers": [
+        "loam"
+      ]
+    },
+    "paving": {
+      "title": "바닥 판석",
+      "base": "floor",
+      "count": 546,
+      "layers": [
+        "moss",
+        "scuff"
+      ]
+    }
+  }
+}

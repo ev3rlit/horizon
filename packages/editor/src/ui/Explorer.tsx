@@ -27,6 +27,10 @@ import {
   parents,
   type TreeRow,
 } from '../model/explorer'
+import { launchSheet } from '../panels/sheets'
+import { materialCanvas } from '../panels/recipes'
+import { savePackage } from '../model/package'
+import { asIssue } from '../../../engine/src/result'
 import { Button } from './controls'
 import '../explorer.css'
 
@@ -174,6 +178,21 @@ export function Explorer({ projects, folder }: { projects: Projects; folder: Pro
     }
     return true
   }
+  function openMaterials(path?: string) {
+    const editor = projects.editor
+    try {
+      const value = launchSheet(editor, editor.activeTab.id, materialCanvas, {}, editor.game.world)
+      const result = editor.openLayout(savePackage(value.desk))
+      if (!result.ok) return
+      editor.focusTab(value.sheet)
+      if (path)
+        void import('../material-desk').then(({ deskFor }) => {
+          if (projects.editor === editor) deskFor(editor).loadAsset(path)
+        })
+    } catch (error) {
+      editor.report(asIssue(error, 'validation', 'canvas.open'))
+    }
+  }
   function onKey(e: KeyboardEvent, index: number) {
     if (e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey) return
     if (e.key === 'Escape' && query) clear()
@@ -187,6 +206,17 @@ export function Explorer({ projects, folder }: { projects: Projects; folder: Pro
         <strong>탐색기</strong>
         <Button icon={RefreshCw} label="파일 목록 새로 고침" onClick={() => void projects.refresh()} />
       </div>
+      <details className="explorer-materials">
+        <summary>머티리얼 · {projects.editor.notes.materials?.length ?? 0}</summary>
+        <button className="button" onClick={() => openMaterials()}>
+          표면 합성 캔버스 열기
+        </button>
+        {projects.editor.notes.materials?.map((item) => (
+          <button className="button" key={item.path} onClick={() => openMaterials(item.path)}>
+            {item.path}
+          </button>
+        ))}
+      </details>
       <div className="explorer-filter">
         <Search />
         <input

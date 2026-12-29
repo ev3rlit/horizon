@@ -1,0 +1,220 @@
+[
+  {
+    "backend": "webgpu",
+    "work": "legacy",
+    "first": [
+      {
+        "work": "legacy",
+        "backend": "webgpu",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "2ef0ff438f39e4e31741264620111fd019f8cd93416667ef87a6585e2b05490c",
+        "valid": 600,
+        "reasons": {},
+        "p95": 16.161006000000004
+      },
+      {
+        "work": "legacy",
+        "backend": "webgpu",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "9e15cdd715aa2655b53749c4b5bc941a3b7d467ead166b671b03d8cfdd76df7a",
+        "valid": 534,
+        "reasons": {
+          "saturated": 66
+        },
+        "p95": null
+      },
+      {
+        "work": "legacy",
+        "backend": "webgpu",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "9025115ba5800a14410efd20e8a7db85ccedbde9fefb404465d5a8f47cfa687f",
+        "valid": 600,
+        "reasons": {},
+        "p95": 14.541902999999996
+      }
+    ],
+    "repeat": [
+      {
+        "work": "legacy",
+        "backend": "webgpu",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "f3cacd35c02359cdde44e2159c70bb20cf1285e14051bf0f39d59c9eb7682e27",
+        "valid": 526,
+        "reasons": {
+          "saturated": 74
+        },
+        "p95": null
+      },
+      {
+        "work": "legacy",
+        "backend": "webgpu",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "a5e2997d37a1ed0d9b3ae7bfa92d866ace36c62a65045a1c15375f1cd381915d",
+        "valid": 589,
+        "reasons": {
+          "saturated": 11
+        },
+        "p95": 16.196339000000002
+      },
+      {
+        "work": "legacy",
+        "backend": "webgpu",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "1c30fac575a8ad9c50826f6787a04fb379f5f2aa3f0ea78cd276c0284a1cdf47",
+        "valid": 484,
+        "reasons": {
+          "saturated": 116
+        },
+        "p95": null
+      }
+    ]
+  },
+  {
+    "backend": "webgl2",
+    "work": "legacy",
+    "first": [
+      {
+        "work": "legacy",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "ec68343469e73e4609faf80c426e9a90bb65543b17459ce65ccacbc570e5f4e8",
+        "valid": 563,
+        "reasons": {
+          "saturated": 37
+        },
+        "p95": null
+      },
+      {
+        "work": "legacy",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "94a9a493dbba4ddbf235450b99a8786237f9334a689d22bbdd7f887112e320c1",
+        "valid": 553,
+        "reasons": {
+          "saturated": 47
+        },
+        "p95": null
+      },
+      {
+        "work": "legacy",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "de1facb5f68e4274a6d06e646e772737efb562196b7cd8b9a138523f01788e85",
+        "valid": 542,
+        "reasons": {
+          "saturated": 58
+        },
+        "p95": null
+      }
+    ],
+    "repeat": [
+      {
+        "work": "legacy",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "c12011f86dc68566e61ad0557640d40a74bb651c4ed34211a961f0952c59d918",
+        "valid": 547,
+        "reasons": {
+          "saturated": 53
+        },
+        "p95": null
+      },
+      {
+        "work": "legacy",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "8929fefbfd2095dcbe1ab5d3cae7967b61b32ee882c2c04943334750319e2997",
+        "valid": 529,
+        "reasons": {
+          "saturated": 71
+        },
+        "p95": null
+      },
+      {
+        "work": "legacy",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "99aecbe77ee703581ce1b67edebffa9a1f37693162d39cd98604c9f0ba73576b",
+        "valid": 511,
+        "reasons": {
+          "saturated": 89
+        },
+        "p95": null
+      }
+    ]
+  },
+  {
+    "backend": "webgl2",
+    "work": "wear",
+    "first": [
+      {
+        "work": "wear",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "2de7e1742084999acd22b2d9d7c5179718fa6edeaed76a40d0f7fff4ea968dc9",
+        "valid": 530,
+        "reasons": {
+          "saturated": 70
+        },
+        "p95": null
+      },
+      {
+        "work": "wear",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "32bfa165ed7aa99766b42395b05af033146b9a53812590edad189e1797b069a2",
+        "valid": 594,
+        "reasons": {
+          "saturated": 6
+        },
+        "p95": 32.591708
+      },
+      {
+        "work": "wear",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "29af8fe3ba05a258a298bc02a7a97d164f6199dd205c305c409e5b32089d8a44",
+        "valid": 512,
+        "reasons": {
+          "saturated": 88
+        },
+        "p95": null
+      }
+    ],
+    "repeat": [
+      {
+        "work": "wear",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "c691a521e821fd625ef623d29d3f00aee06e3601fe37ed858514fbb1a575d74b",
+        "valid": 534,
+        "reasons": {
+          "saturated": 66
+        },
+        "p95": null
+      },
+      {
+        "work": "wear",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "ac29f6529b663d08171284d73ed16ed43f965fc3646346b49acd9235c73da014",
+        "valid": 505,
+        "reasons": {
+          "saturated": 95
+        },
+        "p95": null
+      },
+      {
+        "work": "wear",
+        "backend": "webgl2",
+        "env": "62a1e2e1efdc64d64b84a5de17068d6ec666110eab9dfd5dc7e0a99856f6e5db",
+        "raw": "509233ee0596701f8d3c6a3714aa7c1682f9a5367b9a8e91ca0011de28d3b7f2",
+        "valid": 550,
+        "reasons": {
+          "saturated": 50
+        },
+        "p95": null
+      }
+    ]
+  }
+]

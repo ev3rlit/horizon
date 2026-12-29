@@ -1,0 +1,33 @@
+{
+  "browser": "159.0.8154.113",
+  "cards": 903,
+  "native": 878,
+  "cpuChecks": 4,
+  "sets": {
+    "regressed": 8,
+    "fail": 558,
+    "pass": 301,
+    "incomplete": 44,
+    "feature": 418,
+    "fixed": 61,
+    "without": 105,
+    "X": 25
+  },
+  "offline": true,
+  "panels": 3,
+  "states": [
+    "plane",
+    "sphere",
+    "directional",
+    "studio",
+    "normal",
+    "missing AO",
+    "no independent reference"
+  ],
+  "widths": [
+    1440,
+    820,
+    390
+  ],
+  "failures": []
+}

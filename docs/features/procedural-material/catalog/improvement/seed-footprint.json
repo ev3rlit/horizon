@@ -1,0 +1,2199 @@
+{
+  "scope": "Seed 7 -> 31 on all states unchanged at 12x12. Full 128; six 16x16 windows at 1024 and 8192. One sample per pixel. Any different float on a stored plane counts. No optical rendering.",
+  "windows": [
+    [
+      0.15,
+      0.2
+    ],
+    [
+      0.3,
+      0.77
+    ],
+    [
+      0.45,
+      0.4
+    ],
+    [
+      0.54,
+      0.6
+    ],
+    [
+      0.69,
+      0.24
+    ],
+    [
+      0.87,
+      0.71
+    ]
+  ],
+  "counts": [
+    {
+      "size": 12,
+      "sensitive": 0,
+      "total": 29
+    },
+    {
+      "size": 128,
+      "sensitive": 23,
+      "total": 29
+    },
+    {
+      "size": 1024,
+      "sensitive": 29,
+      "total": 29
+    },
+    {
+      "size": 8192,
+      "sensitive": 29,
+      "total": 29
+    }
+  ],
+  "rows": [
+    {
+      "id": "bottle",
+      "variant": "empty",
+      "extentM": [
+        0.3,
+        0.3
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "8b15b5853032539f5895826f01d17ccd0e6100b4ff87e3bc46c6dad76bc7f32f",
+            "8b15b5853032539f5895826f01d17ccd0e6100b4ff87e3bc46c6dad76bc7f32f"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.0625220537185669,
+            0,
+            0.0022582493256777525,
+            0
+          ],
+          "raw": [
+            "1c0266412ed0f1ef3596a0a796d0e3a9a3b1985328e1beedcc2da1bc572c4571",
+            "60506e21adf0dac5867dafa1a7ffa02806e2cf1555d103d14130df61f88ad824"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1494935154914856,
+            0,
+            0.005901351891225204,
+            0
+          ],
+          "raw": [
+            "471222fd4f3576ab438706b89ed7b05fcdab2281bdfae19a1b3291daa240f77e",
+            "a6c146a3e8d4d7d811a8f3ac7a6c218300a26d0fda4be664f3449aff88de71c9"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1494935154914856,
+            0,
+            0.04465849668486044,
+            0
+          ],
+          "raw": [
+            "afb6312173ac0f3043727ae5316aa669a85bd5eb11b2067419b22d1e4b8c0d6d",
+            "619df3be80f2e10355ccca1d9e4c8b1d6ce5dab5bc4474775037416051e7f825"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bottle",
+      "variant": "thick",
+      "extentM": [
+        0.3,
+        0.3
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "8b15b5853032539f5895826f01d17ccd0e6100b4ff87e3bc46c6dad76bc7f32f",
+            "8b15b5853032539f5895826f01d17ccd0e6100b4ff87e3bc46c6dad76bc7f32f"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.0625220537185669,
+            0,
+            0.0022582493256777525,
+            0
+          ],
+          "raw": [
+            "1c0266412ed0f1ef3596a0a796d0e3a9a3b1985328e1beedcc2da1bc572c4571",
+            "60506e21adf0dac5867dafa1a7ffa02806e2cf1555d103d14130df61f88ad824"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1494935154914856,
+            0,
+            0.005901351891225204,
+            0
+          ],
+          "raw": [
+            "471222fd4f3576ab438706b89ed7b05fcdab2281bdfae19a1b3291daa240f77e",
+            "a6c146a3e8d4d7d811a8f3ac7a6c218300a26d0fda4be664f3449aff88de71c9"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1494935154914856,
+            0,
+            0.04465849668486044,
+            0
+          ],
+          "raw": [
+            "afb6312173ac0f3043727ae5316aa669a85bd5eb11b2067419b22d1e4b8c0d6d",
+            "619df3be80f2e10355ccca1d9e4c8b1d6ce5dab5bc4474775037416051e7f825"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bottle",
+      "variant": "filled",
+      "extentM": [
+        0.3,
+        0.3
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "8b15b5853032539f5895826f01d17ccd0e6100b4ff87e3bc46c6dad76bc7f32f",
+            "8b15b5853032539f5895826f01d17ccd0e6100b4ff87e3bc46c6dad76bc7f32f"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.0625220537185669,
+            0,
+            0.0022582493256777525,
+            0
+          ],
+          "raw": [
+            "1c0266412ed0f1ef3596a0a796d0e3a9a3b1985328e1beedcc2da1bc572c4571",
+            "60506e21adf0dac5867dafa1a7ffa02806e2cf1555d103d14130df61f88ad824"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1494935154914856,
+            0,
+            0.005901351891225204,
+            0
+          ],
+          "raw": [
+            "471222fd4f3576ab438706b89ed7b05fcdab2281bdfae19a1b3291daa240f77e",
+            "a6c146a3e8d4d7d811a8f3ac7a6c218300a26d0fda4be664f3449aff88de71c9"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1494935154914856,
+            0,
+            0.04465849668486044,
+            0
+          ],
+          "raw": [
+            "afb6312173ac0f3043727ae5316aa669a85bd5eb11b2067419b22d1e4b8c0d6d",
+            "619df3be80f2e10355ccca1d9e4c8b1d6ce5dab5bc4474775037416051e7f825"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elastomer",
+      "variant": "compressed",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "e9e9ea75bf545028681e3e656accef59d91a2a5a49ccb7d9786a856a131249e6",
+            "e9e9ea75bf545028681e3e656accef59d91a2a5a49ccb7d9786a856a131249e6"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0,
+            0,
+            0.2089371606707573,
+            0
+          ],
+          "raw": [
+            "1884ff5f6aecf768bbecb068edcce068b1e00cf6f43e30ec7ae8308839ef4402",
+            "5cb29105570ef6a23465b0db15a4063174a0fb070a06925fa7e9d3691d050fee"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.02510239277034998,
+            0,
+            1.639855204964988,
+            0
+          ],
+          "raw": [
+            "80a9d8995d000fca01f9dcabc97ebe8e9d6bf94c4d803d3f2bf4ad02151a2a3a",
+            "00c1f8585329ad9bbd2e3740ee335d75af25c8463bbda4b25f3c0fea614f13e4"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.02510239277034998,
+            0,
+            9.454079056624323,
+            0
+          ],
+          "raw": [
+            "70b4227916101f219fad6d9d72b88960a87313a26a7eb4863869da8b61194915",
+            "14d3f4389a9d7976b8d910b4968ed42d1db92e1ba2fb473847c37931f2c3a620"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frosted_glass",
+      "variant": "etched",
+      "extentM": [
+        0.3,
+        0.3
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "5bdd5f67c67ed115dbbdfdd53ef7023a1e00c852edefbf0aa2d9cee8f71ece0c",
+            "5bdd5f67c67ed115dbbdfdd53ef7023a1e00c852edefbf0aa2d9cee8f71ece0c"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "14d54366cedd434cda3d2c735cec38b930c96e92b3f80ee5e4cef0636e34530f",
+            "14d54366cedd434cda3d2c735cec38b930c96e92b3f80ee5e4cef0636e34530f"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0,
+            0,
+            0.04073456674814224,
+            0
+          ],
+          "raw": [
+            "40cfb79d0fcb2487ecf5ef9be727ed4cb22eb1cc92e9dddce92135d99e29014d",
+            "207ed37be429cca8354af1399ff9d8a2731f0214e86a3f96c3eb5f6a47340ff9"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2965020537376404,
+            0.07446157932281494,
+            0.5236150175333023,
+            8.281658665509894e-7
+          ],
+          "raw": [
+            "89142bd40535457da17c71e519f74d8fe11dbc95099ad7174f4b2dc69b2359a1",
+            "6f656d59b57243d76b66729c2f7123ddf2aa19fac08215a745094dcfd625c34e"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frosted_glass",
+      "variant": "smooth",
+      "extentM": [
+        0.3,
+        0.3
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "e05f47834c3438a3898d7557f6ee6a37bf605a8c5d6c5bfd1f254e1817f593d5",
+            "e05f47834c3438a3898d7557f6ee6a37bf605a8c5d6c5bfd1f254e1817f593d5"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "01e01dcd9c14b64071b5f16b048d8f29f6b9ae8e66d10c3c8d36c0519b26b5e9",
+            "01e01dcd9c14b64071b5f16b048d8f29f6b9ae8e66d10c3c8d36c0519b26b5e9"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0,
+            0,
+            0.04073456674814224,
+            0
+          ],
+          "raw": [
+            "c8944f9165adda503d038f92636e05e562262ddf3f8a98a0cae5beb594958cfe",
+            "5dd3fa82c43e1013d63305be893fa1e0fa555ef630d1d1e0990e086027a54465"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2965020537376404,
+            0.08487461062236434,
+            0.5236150175333023,
+            8.281658665509894e-7
+          ],
+          "raw": [
+            "18280784fd0a566c28d50c0ffe96d6006be1245f78ca1a35b962f1d9f593c3eb",
+            "97e8f1845d3e910b8292bcb8a0547990dde48689d990cd29e1df327a3c515a08"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frosted_glass",
+      "variant": "handled",
+      "extentM": [
+        0.3,
+        0.3
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "918999de8ddc58b6d4b1b145c056e802afa42422ab6194fee691309d83600c18",
+            "918999de8ddc58b6d4b1b145c056e802afa42422ab6194fee691309d83600c18"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 228,
+          "peak": [
+            0.03396773338317871,
+            0.04761052876710892,
+            0,
+            0
+          ],
+          "raw": [
+            "4acd9a2cc6a14266a9449f8316b1471c7e2e74f57ef72b31faee0b0c5ab7079e",
+            "cd16c734a9fa7eb93d7c54fc640044f1c483e2843ef5d0b99843b308aeacb84a"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0,
+            0,
+            0.04073456674814224,
+            0
+          ],
+          "raw": [
+            "40cfb79d0fcb2487ecf5ef9be727ed4cb22eb1cc92e9dddce92135d99e29014d",
+            "207ed37be429cca8354af1399ff9d8a2731f0214e86a3f96c3eb5f6a47340ff9"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2965020537376404,
+            0.07446157932281494,
+            0.5236150175333023,
+            8.281658665509894e-7
+          ],
+          "raw": [
+            "89142bd40535457da17c71e519f74d8fe11dbc95099ad7174f4b2dc69b2359a1",
+            "6f656d59b57243d76b66729c2f7123ddf2aa19fac08215a745094dcfd625c34e"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold",
+      "variant": "cast",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "becd3e0b1d24937091cb4dc3f9f8263595a5a8e31bcb3524ea6f6b5692eb6ba2",
+            "becd3e0b1d24937091cb4dc3f9f8263595a5a8e31bcb3524ea6f6b5692eb6ba2"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.00014573335647583008,
+            0,
+            0.0006588920950889587,
+            0
+          ],
+          "raw": [
+            "be8bc476ed33c1f4fa428955bfc7346d1b108bb09a9cd3f5b41b17644b1ce523",
+            "868aef207b89269e27d954f498b0789025f054ca842b412cf8abb2308e1e29b9"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.15537744760513306,
+            0,
+            0.15962477028369904,
+            0
+          ],
+          "raw": [
+            "ad8e53b8942553f2f8789a184da3aaa9cd8e1ea56b5aa845cba8a37dc41f79f2",
+            "b5997b2dca7a5dba0d180fd67bbfa04a8fd392dffdd49ceb05c33ee31d33d3be"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.10094791650772095,
+            0,
+            0.5067923665046692,
+            0
+          ],
+          "raw": [
+            "ec7260b8806e05b9c964f5e20d21fc9ea0db572530cf36e9e830eb81fa706737",
+            "2b744a458517071a3ef1c292483f1e1c66daf6577909a92a874b4257b6d9d887"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold",
+      "variant": "mirror",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "f0ae7f263642d32e3985e68881454ba9460a1be19694c53546f2ad13b94d636d",
+            "f0ae7f263642d32e3985e68881454ba9460a1be19694c53546f2ad13b94d636d"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.00014573335647583008,
+            0,
+            0.000018302584066987038,
+            0
+          ],
+          "raw": [
+            "17acc7347dcb0c14ccd246aa846ded72978589e19b16fe3fa9b8ceea112d9870",
+            "68d357418d3b9f9ae3497a65473f1316f5c1d1757de7f6729302d0baeec00491"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.15537744760513306,
+            0,
+            0.004434021306224167,
+            0
+          ],
+          "raw": [
+            "dd02896fbb26ceef9c3a64dbc0beaae3b827874fb8c14191ad6a610c5e8837ad",
+            "5f087c64ce496b1556a112902f4d3e8fa3f8b7ae0537ad250555ad1df87fb131"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.10094791650772095,
+            0,
+            0.014077565167099237,
+            0
+          ],
+          "raw": [
+            "21dd71c7040e7f36fa60e8e7cd6dcbf2a01ff7eadfb84581c7f12f20191a811f",
+            "796f56d9c87596f13e7df46033607e45ae71b300e644439043154934cbb086e6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold",
+      "variant": "scratched",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "becd3e0b1d24937091cb4dc3f9f8263595a5a8e31bcb3524ea6f6b5692eb6ba2",
+            "becd3e0b1d24937091cb4dc3f9f8263595a5a8e31bcb3524ea6f6b5692eb6ba2"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.00014573335647583008,
+            0,
+            0.0006588920950889587,
+            0
+          ],
+          "raw": [
+            "be8bc476ed33c1f4fa428955bfc7346d1b108bb09a9cd3f5b41b17644b1ce523",
+            "868aef207b89269e27d954f498b0789025f054ca842b412cf8abb2308e1e29b9"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.3683620095252991,
+            0.35199999809265137,
+            0.16789942234754562,
+            0.000029000001177337253
+          ],
+          "raw": [
+            "7d046f7ebdcfc9993ec1a4f9637edc1fb8c05cc374f8adff956b6ad4212b27a8",
+            "b9d4e5b491ec49b4ff462a382ddf80758b4b40ce8b7a260f02e99db747eda011"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.38625597953796387,
+            0.3516731858253479,
+            0.5067923665046692,
+            0.000028973076496185968
+          ],
+          "raw": [
+            "1f80e9b173ef7a10c7220d5d14dae30b7c5e50953a8c59dd750f8e230380378a",
+            "2b744a458517071a3ef1c292483f1e1c66daf6577909a92a874b4257b6d9d887"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold",
+      "variant": "yellowPaint",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "a7aed30fdf86b8e485802e57004afd1e41cd221e09edef021d3f433913db2f71",
+            "a7aed30fdf86b8e485802e57004afd1e41cd221e09edef021d3f433913db2f71"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.00014573335647583008,
+            0,
+            0.0006588920950889587,
+            0
+          ],
+          "raw": [
+            "1a75b5ba49676486985ce7027ce2085d19e436211aeacb78c6754c88779b8426",
+            "335e863c96be282481c71586e1fef13544e650697d8bbcc51e2693748f9ff1fe"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.15537744760513306,
+            0,
+            0.15962477028369904,
+            0
+          ],
+          "raw": [
+            "43b10b8443d4a95249d444679a230efdd0be56d5bfdd277ab89573f5608959d3",
+            "9ed916209c9e2067c867d047590a28f3b1a3341079da0bbee53b6a93f7816e19"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.10094791650772095,
+            0,
+            0.5067923665046692,
+            0
+          ],
+          "raw": [
+            "78464f97855beb15d673f479342f992970aabb268a559f2704cfd808a17eae9d",
+            "e7738fc176870d3e4732ef1ed359371e8a363ae13a56a5e4cbb85f6b999110fb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "molded",
+      "variant": "injected",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "17ae6b4846d2a705f40e9650a47a6dcf28d59e977d7799e9e818b8df6939bef8",
+            "17ae6b4846d2a705f40e9650a47a6dcf28d59e977d7799e9e818b8df6939bef8"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0,
+            0,
+            0.03799419291317463,
+            0
+          ],
+          "raw": [
+            "ab25f2d2f3b4f91f30cf98dc7f850a9ea8d4bf8f548e2f942819e47e6182b3b0",
+            "263be8cc3609c30449e235feca01c12f0d47ba0d38103f097c1a6224f4230752"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1082610934972763,
+            0.16163363866508007,
+            0.4360935240983963,
+            0.000004917550540994853
+          ],
+          "raw": [
+            "16cdec0c272b44093ec6e133b8c8c1be36637905eb37368715954a82307a9c2e",
+            "fbf06299fb4055f756db7b597dd0e2b7871752a70caa958eeaaac208dd7fc4ff"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1082610934972763,
+            0.05729351006448269,
+            1.7696158461039886,
+            0.0000017431011656299233
+          ],
+          "raw": [
+            "0d2ca2329d91b08673dab518fa18d0c689098ca98fc3a1d38e05b1b513b1f3d1",
+            "5b37c795d07b182fb62e45973c088fe20a077c75dce98c694fa2b3214b126197"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "molded",
+      "variant": "pigmented",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "47eb17277407b7316bc56ea69bacb0d8a2ee7dede9694a85dcbbbc469cfb5a6c",
+            "47eb17277407b7316bc56ea69bacb0d8a2ee7dede9694a85dcbbbc469cfb5a6c"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0,
+            0,
+            0.03799419291317463,
+            0
+          ],
+          "raw": [
+            "77a4dfb830d0ee9935088d761645f3d9b8c0be7b9903cf9fe38286eac5a7201f",
+            "519b9bb140e4c35dc17475ce4ac54e4acd386996e434c2efddb517b3901c748a"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.23352056741714478,
+            0.16163363866508007,
+            0.4360935240983963,
+            0.000004917550540994853
+          ],
+          "raw": [
+            "c279b3c21d98a3bed362fb97e6782a788bb459ada53081de12925033789a62c1",
+            "fabf21a7b4ef4a63a5b9fc378075457d1aa1ecd1ae5b48b60bceff91743ddba1"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.23352056741714478,
+            0.05729351006448269,
+            1.7696158461039886,
+            0.0000017431011656299233
+          ],
+          "raw": [
+            "bf0f6a35c73028af5ae79873beff9a26a27bd01f11e24aa6d44853bc83149ac3",
+            "fe8c1ccf6941cb2c62cf204193572df34cd05eef3379875e8c306ea7bd023fc2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "molded",
+      "variant": "worn",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "17ae6b4846d2a705f40e9650a47a6dcf28d59e977d7799e9e818b8df6939bef8",
+            "17ae6b4846d2a705f40e9650a47a6dcf28d59e977d7799e9e818b8df6939bef8"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0,
+            0,
+            0.03799419291317463,
+            0
+          ],
+          "raw": [
+            "ab25f2d2f3b4f91f30cf98dc7f850a9ea8d4bf8f548e2f942819e47e6182b3b0",
+            "263be8cc3609c30449e235feca01c12f0d47ba0d38103f097c1a6224f4230752"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2569126933813095,
+            0.21344668976962566,
+            0.4360935240983963,
+            0.000009948125807568431
+          ],
+          "raw": [
+            "f313cc75c11254e9b3d9d023343b1a8a5c6bfc88645a8894d7f8524c42a7eb12",
+            "49f91111cb7b8108c1247e6d7cebc498ed5854db2dd9676928328168b3a08f32"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.35687823593616486,
+            0.25301927141845226,
+            1.7696158461039886,
+            0.000011792486475314945
+          ],
+          "raw": [
+            "77c6c20af3426e02a9fcbf47fe281a2e6950d9425e98c6c60297b2920a7344e8",
+            "d4b056a494b6bde9dd6bdfeb5f45d4d5f66724d89f6f7c4a27923cba8d22b13c"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oil_layer",
+      "variant": "slick",
+      "extentM": [
+        1,
+        1
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "0b60a5cc7e2416cc1e936b7eda3ba7659531950e6bbc6f74fddaabaed966d5c5",
+            "0b60a5cc7e2416cc1e936b7eda3ba7659531950e6bbc6f74fddaabaed966d5c5"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16383,
+          "peak": [
+            0.1293802708387375,
+            0,
+            0.001216729375300929,
+            0
+          ],
+          "raw": [
+            "74d8aa657fac4b85aa9332b839ce26daaf091e9701d97f92ea693e42b240a0d5",
+            "0bac3b3bb070ee4f25b038c62c737dc3abc6da4a4b9d258ead073b1d82532fd4"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1293802708387375,
+            0,
+            0.0011564771848497912,
+            0
+          ],
+          "raw": [
+            "cc7f655ee39f78489dbd201fafa72f6e86d4df75d43a295fec38d471d75d73c1",
+            "d2ec232fe11e4884314090efc1d5d9abb4c20e894b9f255b9cd85e4402e600d1"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1293802708387375,
+            0,
+            0.0005391230661189184,
+            0
+          ],
+          "raw": [
+            "664330a083c49bbd918c3e25f18af99b83a2a22bd5a4da1c1dc6f0980e112935",
+            "27c5059571140e8294fef75de3e77bf9d0eb654a2444f5caff2e26824179330b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oil_layer",
+      "variant": "thin",
+      "extentM": [
+        1,
+        1
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "0b60a5cc7e2416cc1e936b7eda3ba7659531950e6bbc6f74fddaabaed966d5c5",
+            "0b60a5cc7e2416cc1e936b7eda3ba7659531950e6bbc6f74fddaabaed966d5c5"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16383,
+          "peak": [
+            0.1293802708387375,
+            0,
+            0.001216729375300929,
+            0
+          ],
+          "raw": [
+            "74d8aa657fac4b85aa9332b839ce26daaf091e9701d97f92ea693e42b240a0d5",
+            "0bac3b3bb070ee4f25b038c62c737dc3abc6da4a4b9d258ead073b1d82532fd4"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1293802708387375,
+            0,
+            0.0011564771848497912,
+            0
+          ],
+          "raw": [
+            "cc7f655ee39f78489dbd201fafa72f6e86d4df75d43a295fec38d471d75d73c1",
+            "d2ec232fe11e4884314090efc1d5d9abb4c20e894b9f255b9cd85e4402e600d1"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1293802708387375,
+            0,
+            0.0005391230661189184,
+            0
+          ],
+          "raw": [
+            "664330a083c49bbd918c3e25f18af99b83a2a22bd5a4da1c1dc6f0980e112935",
+            "27c5059571140e8294fef75de3e77bf9d0eb654a2444f5caff2e26824179330b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oil_layer",
+      "variant": "bare",
+      "extentM": [
+        1,
+        1
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "0b60a5cc7e2416cc1e936b7eda3ba7659531950e6bbc6f74fddaabaed966d5c5",
+            "0b60a5cc7e2416cc1e936b7eda3ba7659531950e6bbc6f74fddaabaed966d5c5"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16383,
+          "peak": [
+            0.1293802708387375,
+            0,
+            0.001216729375300929,
+            0
+          ],
+          "raw": [
+            "74d8aa657fac4b85aa9332b839ce26daaf091e9701d97f92ea693e42b240a0d5",
+            "0bac3b3bb070ee4f25b038c62c737dc3abc6da4a4b9d258ead073b1d82532fd4"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1293802708387375,
+            0,
+            0.0011564771848497912,
+            0
+          ],
+          "raw": [
+            "cc7f655ee39f78489dbd201fafa72f6e86d4df75d43a295fec38d471d75d73c1",
+            "d2ec232fe11e4884314090efc1d5d9abb4c20e894b9f255b9cd85e4402e600d1"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.1293802708387375,
+            0,
+            0.0005391230661189184,
+            0
+          ],
+          "raw": [
+            "664330a083c49bbd918c3e25f18af99b83a2a22bd5a4da1c1dc6f0980e112935",
+            "27c5059571140e8294fef75de3e77bf9d0eb654a2444f5caff2e26824179330b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "variant": "balanced",
+      "extentM": [
+        0.04,
+        0.04
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "0c4ab710f325baf62aca691186c2c05ebfaf2c21cd27129d45866609f5eff3d7",
+            "0c4ab710f325baf62aca691186c2c05ebfaf2c21cd27129d45866609f5eff3d7"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.2162349969148636,
+            0.0019308924674987793,
+            0.5507058501243591,
+            7.609269232489169e-7
+          ],
+          "raw": [
+            "ccbb3436bb1f5842f92083ae16b6a64429966d910f4f29c1b4ea3f321b6e14a1",
+            "261e1453e96afb0e81925c6a40331389f531a0180c90a8e3a11c57949c79bdb0"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.27742402255535126,
+            0.19566375017166138,
+            2.63522220402956,
+            0.000028599686629604548
+          ],
+          "raw": [
+            "1d30a5bb3684e628ef6145b64c23f884a385bdd119074f27f58708815e801696",
+            "46d766270fb0f8c766a9fe7adeee10958385bb390380c2844ae6e0df6b25a4c4"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2162352055311203,
+            0.1658700704574585,
+            12.785777915269136,
+            0.000024249522539321333
+          ],
+          "raw": [
+            "1a6e39ce5550e537ffdfa1c6833b5327486f040293e785adf5d1bdb7b89f9707",
+            "76d4dc58eafac245914869546bfa05c9348d176cc6e50ff19261fbf4c1de5f2f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "variant": "dark",
+      "extentM": [
+        0.04,
+        0.04
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "d8be66c9fc3fc34219b2eb6c406e5a4182ff6fd35788a788bf4facb852842791",
+            "d8be66c9fc3fc34219b2eb6c406e5a4182ff6fd35788a788bf4facb852842791"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.039781879633665085,
+            0.0019308924674987793,
+            0.5507058501243591,
+            7.609269232489169e-7
+          ],
+          "raw": [
+            "ba75f8bc15abb743b10482fc8aebe164de483901dfdcb85902052891925220f7",
+            "d7dcd56ee059b71176265c3c06db66bad77d042f3fefb232bf05df20e1adc91b"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.05503188818693161,
+            0.19566375017166138,
+            2.63522220402956,
+            0.000028599686629604548
+          ],
+          "raw": [
+            "1b093c778b0483bb2577ff8ec42f0aae470f178fb04631963c95a223803bbc19",
+            "537abeb35da5faa51a17ccc201d735fefefbe0dff00cf6e0fed8f3b9f6a00d0d"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.03978191688656807,
+            0.1658700704574585,
+            12.785777915269136,
+            0.000024249522539321333
+          ],
+          "raw": [
+            "94c176f992eb7eb6febc3d43cb51f09116d6de29190d544c8f3b1309380b06b8",
+            "42cd3075532bc617a25d39f46f6046266c6afa69b1226fd4e6ffc9bf02f82b7b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "variant": "fair",
+      "extentM": [
+        0.04,
+        0.04
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "4b20cefa619eb0b5f88c112c59bf0f41e5800f95c459952aa5a324732865722a",
+            "4b20cefa619eb0b5f88c112c59bf0f41e5800f95c459952aa5a324732865722a"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.3060738742351532,
+            0.0019308924674987793,
+            0.5507058501243591,
+            7.609269232489169e-7
+          ],
+          "raw": [
+            "3b94ba51751cf78762e107fa963410cf61ff6dcfd8270ecdd78eb1512cabd91d",
+            "cbc7865232f0c42b995cc5d2f2389b561a9543d56933da35d05cbe31ca3050fa"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.5110192894935608,
+            0.19566375017166138,
+            2.63522220402956,
+            0.000028599686629604548
+          ],
+          "raw": [
+            "d2fde16bcdffb6466213fcd6452d3d1df3081a7ddd7e619185711fc2c8bdca36",
+            "708d3924118a9cd0738c29219416a8d6ac2c43266894e1a9e5fd8d148f3ebffe"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.33821937441825867,
+            0.1658700704574585,
+            12.785777915269136,
+            0.000024249522539321333
+          ],
+          "raw": [
+            "fe6579885e92587ec2d2b1c6d0c3576b37c0c84bb74c248b22a31b9580e05245",
+            "7b024fbc480db4357a7ec7ff25f2c02d7b7f4d756644545ae6f85dcc9e8b89cb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "variant": "dry",
+      "extentM": [
+        0.04,
+        0.04
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "3551aca0923afadee944ddc5ad7ac8ba31b14e4680ae4eb1bf7805efdaf00550",
+            "3551aca0923afadee944ddc5ad7ac8ba31b14e4680ae4eb1bf7805efdaf00550"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.2162349969148636,
+            0.002171248197555542,
+            0.5507058501243591,
+            7.609269232489169e-7
+          ],
+          "raw": [
+            "dc29af34e8318570137f2e6062066379d7ba28ace88b05f4a9f28bf5c4d9c2bf",
+            "f19d24f595182935d7eafba90fe3068d9ed49e80491dc183a0296e2aa5f18bce"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.27742402255535126,
+            0.19566375017166138,
+            2.63522220402956,
+            0.000028599686629604548
+          ],
+          "raw": [
+            "865f9c5e9fd5edf410ace4b0afaa9db04571a2e34d2ed4ad8e47baeef5405e91",
+            "1118ad003508281f4508583d632ff70524aa189ae6f3b57fa1cc5fb7b889f145"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2162352055311203,
+            0.1658700704574585,
+            12.785777915269136,
+            0.000024249522539321333
+          ],
+          "raw": [
+            "8b6bebe0dd5ef5a3393064cd1508f2df45fae5bbfdf2a1ab5d86e4442500057d",
+            "7dafcf46a43b43338a82f2abc38aca2fd9da8891fe02d38e3d1b017af896233f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "variant": "wet",
+      "extentM": [
+        0.04,
+        0.04
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "c28cadc1d842445c41565292adfc1921eaa66518f8ec5f6b3e74a8e90b3d30fe",
+            "c28cadc1d842445c41565292adfc1921eaa66518f8ec5f6b3e74a8e90b3d30fe"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.2162349969148636,
+            0.001997648272663355,
+            0.5507058501243591,
+            7.609269232489169e-7
+          ],
+          "raw": [
+            "919c585bf21155974684c645a95889d4189854e0baec2d3a49d28178785fb26c",
+            "fc2c00a08541e3d26e92b09a152c57c41b0ce9876523810491ac3aa654ec15bd"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.27742402255535126,
+            0.19566375017166138,
+            2.63522220402956,
+            0.000028599686629604548
+          ],
+          "raw": [
+            "c94e3a505f11ba10853e44e28d375887a89fbb4ea487e87313823f4c226dbc60",
+            "690450507071509548a3bf85945e74ff5e958f04fbd086332f9c83ac7076c9af"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2162352055311203,
+            0.1658700704574585,
+            12.785777915269136,
+            0.000024249522539321333
+          ],
+          "raw": [
+            "3cc106063de5e28fbdb384818212521cd30af38ee1291141d35ff48615b5fb47",
+            "7f176eaa4f8eadf24d42d2c7ea5ca19d57701c4b46e847bc2de0ae7e731e18a3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "variant": "edge",
+      "extentM": [
+        0.04,
+        0.04
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "0c4ab710f325baf62aca691186c2c05ebfaf2c21cd27129d45866609f5eff3d7",
+            "0c4ab710f325baf62aca691186c2c05ebfaf2c21cd27129d45866609f5eff3d7"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.2162349969148636,
+            0.0019308924674987793,
+            0.5507058501243591,
+            7.609269232489169e-7
+          ],
+          "raw": [
+            "ccbb3436bb1f5842f92083ae16b6a64429966d910f4f29c1b4ea3f321b6e14a1",
+            "261e1453e96afb0e81925c6a40331389f531a0180c90a8e3a11c57949c79bdb0"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.27742402255535126,
+            0.19566375017166138,
+            2.63522220402956,
+            0.000028599686629604548
+          ],
+          "raw": [
+            "1d30a5bb3684e628ef6145b64c23f884a385bdd119074f27f58708815e801696",
+            "46d766270fb0f8c766a9fe7adeee10958385bb390380c2844ae6e0df6b25a4c4"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2162352055311203,
+            0.1658700704574585,
+            12.785777915269136,
+            0.000024249522539321333
+          ],
+          "raw": [
+            "1a6e39ce5550e537ffdfa1c6833b5327486f040293e785adf5d1bdb7b89f9707",
+            "76d4dc58eafac245914869546bfa05c9348d176cc6e50ff19261fbf4c1de5f2f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "variant": "smooth",
+      "extentM": [
+        0.04,
+        0.04
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "0c4ab710f325baf62aca691186c2c05ebfaf2c21cd27129d45866609f5eff3d7",
+            "0c4ab710f325baf62aca691186c2c05ebfaf2c21cd27129d45866609f5eff3d7"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.2162349969148636,
+            0,
+            0.5507058501243591,
+            0
+          ],
+          "raw": [
+            "bab1b63a74b29053f3e4d619977efcec088c6b43be3f20e2693b92fdba7d2e13",
+            "3169baf0b86bb939e76d3e1947562ce45c840dc0db9c30370dd00e512bb04733"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.27742402255535126,
+            0.19566375017166138,
+            2.63522220402956,
+            0.000028599686629604548
+          ],
+          "raw": [
+            "1d30a5bb3684e628ef6145b64c23f884a385bdd119074f27f58708815e801696",
+            "46d766270fb0f8c766a9fe7adeee10958385bb390380c2844ae6e0df6b25a4c4"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2162352055311203,
+            0.1658700704574585,
+            12.785777915269136,
+            0.000024249522539321333
+          ],
+          "raw": [
+            "1a6e39ce5550e537ffdfa1c6833b5327486f040293e785adf5d1bdb7b89f9707",
+            "76d4dc58eafac245914869546bfa05c9348d176cc6e50ff19261fbf4c1de5f2f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "variant": "wrinkled",
+      "extentM": [
+        0.04,
+        0.04
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "0c4ab710f325baf62aca691186c2c05ebfaf2c21cd27129d45866609f5eff3d7",
+            "0c4ab710f325baf62aca691186c2c05ebfaf2c21cd27129d45866609f5eff3d7"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 16384,
+          "peak": [
+            0.2162349969148636,
+            0.0019308924674987793,
+            0.5507058501243591,
+            7.609269232489169e-7
+          ],
+          "raw": [
+            "ccbb3436bb1f5842f92083ae16b6a64429966d910f4f29c1b4ea3f321b6e14a1",
+            "261e1453e96afb0e81925c6a40331389f531a0180c90a8e3a11c57949c79bdb0"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2162339836359024,
+            0,
+            2.63522220402956,
+            0
+          ],
+          "raw": [
+            "204d33625c11c8fd6fc2432ba102124dad4568866721fa3422b19799dda12e94",
+            "71fe5a5f2d00dd0c5b9941404c7049e9cf29df80385c2ecd51fbdf71b461012e"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.2162352055311203,
+            0,
+            12.785777915269136,
+            0
+          ],
+          "raw": [
+            "48ec3329a37495001d3da2b0081c68a9415ca132612283e95bd1e69c36a70b10",
+            "76d4dc58eafac245914869546bfa05c9348d176cc6e50ff19261fbf4c1de5f2f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "titanium",
+      "variant": "anodized",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "4ba83617b4f3c3a9c880c989fb85e370090f2f0f7928801e01e3f560962b9b4b",
+            "4ba83617b4f3c3a9c880c989fb85e370090f2f0f7928801e01e3f560962b9b4b"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "c716c8d0131cdc444429e9d4d0ff6cdfd68ade9fd408a4e45c04f989859cfdaf",
+            "c716c8d0131cdc444429e9d4d0ff6cdfd68ade9fd408a4e45c04f989859cfdaf"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.19104355573654175,
+            0,
+            0.021597819169983268,
+            0
+          ],
+          "raw": [
+            "e937d8fea09b3f34ce8f2484b6ae241988a8ab3a8f6f50d3d00a187048571796",
+            "b9d9031eb56c8d7d7d9fe66ea3a26d853a09f13b20051d186821de979a637541"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.23967427015304565,
+            0,
+            0.3023838698863983,
+            0
+          ],
+          "raw": [
+            "461f01f3bd6717f5f216cfa70ecc18eef6772a858345c49f10ec492ebe47faa4",
+            "9521614f4409e55b64413c5e3ba12071cf5c589d2f9ab92270bc3f1dcf9fec78"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "titanium",
+      "variant": "bare",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "4ba83617b4f3c3a9c880c989fb85e370090f2f0f7928801e01e3f560962b9b4b",
+            "4ba83617b4f3c3a9c880c989fb85e370090f2f0f7928801e01e3f560962b9b4b"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "c716c8d0131cdc444429e9d4d0ff6cdfd68ade9fd408a4e45c04f989859cfdaf",
+            "c716c8d0131cdc444429e9d4d0ff6cdfd68ade9fd408a4e45c04f989859cfdaf"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.19104355573654175,
+            0,
+            0.021597819169983268,
+            0
+          ],
+          "raw": [
+            "e937d8fea09b3f34ce8f2484b6ae241988a8ab3a8f6f50d3d00a187048571796",
+            "b9d9031eb56c8d7d7d9fe66ea3a26d853a09f13b20051d186821de979a637541"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.23967427015304565,
+            0,
+            0.3023838698863983,
+            0
+          ],
+          "raw": [
+            "461f01f3bd6717f5f216cfa70ecc18eef6772a858345c49f10ec492ebe47faa4",
+            "9521614f4409e55b64413c5e3ba12071cf5c589d2f9ab92270bc3f1dcf9fec78"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "titanium",
+      "variant": "thick",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "4ba83617b4f3c3a9c880c989fb85e370090f2f0f7928801e01e3f560962b9b4b",
+            "4ba83617b4f3c3a9c880c989fb85e370090f2f0f7928801e01e3f560962b9b4b"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "c716c8d0131cdc444429e9d4d0ff6cdfd68ade9fd408a4e45c04f989859cfdaf",
+            "c716c8d0131cdc444429e9d4d0ff6cdfd68ade9fd408a4e45c04f989859cfdaf"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.19104355573654175,
+            0,
+            0.021597819169983268,
+            0
+          ],
+          "raw": [
+            "e937d8fea09b3f34ce8f2484b6ae241988a8ab3a8f6f50d3d00a187048571796",
+            "b9d9031eb56c8d7d7d9fe66ea3a26d853a09f13b20051d186821de979a637541"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.23967427015304565,
+            0,
+            0.3023838698863983,
+            0
+          ],
+          "raw": [
+            "461f01f3bd6717f5f216cfa70ecc18eef6772a858345c49f10ec492ebe47faa4",
+            "9521614f4409e55b64413c5e3ba12071cf5c589d2f9ab92270bc3f1dcf9fec78"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "titanium",
+      "variant": "rotated",
+      "extentM": [
+        0.12,
+        0.12
+      ],
+      "checks": [
+        {
+          "size": 12,
+          "side": 12,
+          "total": 144,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "75f390a218eccef7b47d158eaaad3edd6a302731fb7a7d8bb9b7fd2d4f3ddbe9",
+            "75f390a218eccef7b47d158eaaad3edd6a302731fb7a7d8bb9b7fd2d4f3ddbe9"
+          ]
+        },
+        {
+          "size": 128,
+          "side": 128,
+          "total": 16384,
+          "changed": 0,
+          "peak": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            "e1fa0fa3ee7eb596a10314756fb1b86f4ebf6edae3bf4719e5f0dd7350307d92",
+            "e1fa0fa3ee7eb596a10314756fb1b86f4ebf6edae3bf4719e5f0dd7350307d92"
+          ]
+        },
+        {
+          "size": 1024,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.17804354429244995,
+            0,
+            0.020019774965476245,
+            0
+          ],
+          "raw": [
+            "e16e487637d3641b9ac519aa7ab158cc8237505eb51bb7cb3dc8cac39f82899f",
+            "deb57e2cc7cafaee8c33f838f9cdb66b018e157b68fa8867782915eca693492e"
+          ]
+        },
+        {
+          "size": 8192,
+          "side": 16,
+          "total": 1536,
+          "changed": 1536,
+          "peak": [
+            0.23967427015304565,
+            0,
+            0.30507349967956543,
+            0
+          ],
+          "raw": [
+            "f6f0426292aeb0a41fadbb06602da40d93e88cb30213f6037c20dac30bd25e1b",
+            "1f7ceaaff9b7dbfd5439b002d1f37aaeb89021192b881b9ec4127d348e554291"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "version": "0.28.2",
+  "node": "v24.18.0",
+  "engine": {
+    "bytes": 873078,
+    "gzip": 234015
+  },
+  "catalog": {
+    "bytes": 1980207,
+    "gzip": 560879
+  },
+  "browsing": {
+    "bytes": 1981176,
+    "gzip": 561311
+  },
+  "addCatalog": {
+    "bytes": 1107129,
+    "gzip": 326864
+  },
+  "addBrowsing": {
+    "bytes": 1108098,
+    "gzip": 327296
+  }
+}

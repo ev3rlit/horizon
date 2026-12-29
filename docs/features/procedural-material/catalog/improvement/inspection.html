@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>재질 대조표 · Everlight</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#141718;--panel:#1a1e20;--line:#353b3c;--faint:#a4aeb0;--white:#f4f7f5;--green:#96e4c2;--amber:#ffcb85;--red:#ff9a88}
+body{margin:0;background:var(--bg);color:var(--white);font:14px/1.5 system-ui,-apple-system,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+a{color:var(--green);text-underline-offset:.3em}
+button,select,input{font:inherit;background:var(--panel);color:var(--white);padding:8px 12px;border:1px solid var(--line);border-radius:6px;min-width:0}
+button,select{cursor:pointer}button:hover,select:hover,button:focus-visible{border-color:var(--green)}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+header{padding:17px 26px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:20px}
+header strong{font-weight:600;font-size:15px;letter-spacing:.01em}
+header b{letter-spacing:.16em;color:var(--green);margin-right:1.2rem;font-size:12px}small,.muted{font-size:12px;color:var(--faint)}
+.layout{display:grid;grid-template-columns:clamp(232px,20vw,312px) 1fr}
+aside{height:calc(100dvh - 58px);position:sticky;top:0;padding:21px 14px 12px;display:flex;flex-direction:column;gap:11px;border-right:1px solid var(--line)}
+aside input,aside select{width:100%}
+#list{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+#list a{padding:9px 10px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:inherit;text-decoration:none}
+#list a:hover{background:#202526}
+#list a[aria-current=true]{background:#273e39;color:var(--green)}#list span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{width:100%;min-width:0;max-width:1580px;margin:auto;padding:26px clamp(18px,3vw,54px) 30px;align-self:start;margin-top:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#title{font-weight:600;margin:2px 0 4px;font-size:clamp(21px,2vw,33px);line-height:1.2;overflow-wrap:anywhere;letter-spacing:-.025em}
+#status{font-size:13px;font-weight:600} .pass{color:var(--green)}.fail{color:var(--amber)}.incomplete{color:var(--faint)}
+.controls{margin:18px 0 16px}
+.chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.chips button{font-size:13px;background:transparent;color:var(--faint);border-color:transparent}
+.chips button[aria-pressed=true]{color:var(--white);background:#2b3033;border-color:var(--line)}
+#shape{display:flex;border-right:1px solid var(--line);padding-right:8px;margin-right:2px;gap:4px}
+#shape[hidden], [hidden]{display:none!important}
+.trio{display:grid;gap:clamp(10px,1.35vw,24px);grid-template-columns:repeat(3,minmax(0,1fr))}
+figure{margin:0;min-width:0}
+figure h2{font-size:14px;font-weight:600;margin:0 0 9px;display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap}
+figure h2 span{font-size:12px;color:var(--faint);font-weight:450}
+.tile{display:grid;place-items:center;position:relative;overflow:hidden;aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:#202425;isolation:isolate}
+.tile canvas{position:absolute;width:100%;height:100%}
+.tile em{font-size:13px;font-style:normal;color:var(--faint)}
+figcaption{font-size:13px;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 8px}
+figcaption b{font-size:17px;letter-spacing:-.03em;margin-left:.35em;font-weight:550}
+#note{min-height:2em;margin:14px 0 10px}
+article{border-block:1px solid var(--line);padding:18px 0}
+#metrics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:18px;font-size:12px;letter-spacing:-.015em}
+#metrics strong{display:block;font-size:22px;font-weight:500}
+#metrics .bar{margin-top:7px;background:#303738;height:4px;position:relative}
+.bar i{display:block;background:currentColor;height:100%}
+.bar:after{content:"";position:absolute;inset:-2px auto -2px 80%;width:1px;background:#d7dedd}
+#summary{margin-top:14px}
+#layoutControl,#bandNote{margin:10px 0 0;line-height:1.65;overflow-wrap:anywhere}
+#bandNote{max-width:98ch;color:#c8d4d1;font-size:13px}
+#bandNote[hidden],#layoutControl[hidden]{display:none}
+footer{margin-top:17px;line-height:1.8}
+#empty{padding:50px 0}
+@media(max-width:1030px){#metrics{grid-template-columns:repeat(4,1fr)}.chips button{padding:7px 9px}}
+@media(max-width:820px){aside{position:static;display:grid;height:auto;grid-template-columns:1fr 1fr;padding-bottom:0;border:0}aside #list{grid-column:1/-1;height:98px;display:grid;grid-template-columns:1fr 1fr}#list a{min-width:0;font-size:12px}header{padding:12px 15px}.layout{display:block}main{padding-top:16px}header small{display:none}.tile em{font-size:11px}figcaption{font-size:11px}figcaption b{font-size:14px}#metrics{gap:12px}#metrics strong{font-size:18px}}
+
+#native{color:var(--white);border-radius:12px;border:1px solid #555e5f;background:var(--bg);width:min(95vw,1650px);max-width:100%;max-height:95dvh;padding:clamp(14px,2vw,32px)}
+#native::backdrop{background:#030607cc}
+#native nav{flex-wrap:wrap}#subject{max-width:min(63vw,320px)}
+#nativeTitle{font-size:23px;font-weight:550;margin:0}
+#nativeLink{border-color:#528476;color:var(--green)}
+.nativeTile{aspect-ratio:1;background:#202425;position:relative;overflow:hidden;border-radius:5px;display:grid;place-items:center}
+.nativeTile img{position:absolute;max-width:none;pointer-events:none;user-select:none}
+#registered.active .nativeTile{cursor:crosshair;touch-action:none}
+#detailInfo{margin:18px 0 13px}
+#observed{padding-top:13px;border-top:1px solid var(--line)}
+#scales{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#scales summary{cursor:pointer;color:var(--green);line-height:1.8}
+#fine{color:var(--white);margin-left:14px;font-size:13px}
+#levels{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+#levels table{table-layout:fixed;width:100%;border-spacing:0 3px;font-size:13px}
+#levels caption{text-align:left;font-weight:600;margin:14px 0 5px}
+#levels th{font-weight:400;color:var(--faint)}
+#levels td,#levels th{text-align:right;padding:2px 8px;height:25px;border-right:3px solid var(--bg)}
+#levels th:first-child{text-align:left;padding-left:0;width:29%}
+#levels td{background:linear-gradient(to right, var(--bar,#415358) var(--amount),var(--panel) var(--amount))}
+#levels td:nth-child(3){--bar:#674d30}
+#levels td:last-child{--bar:#235745;border-right:none}
+#levels small{display:block;font-size:11px;letter-spacing:0;text-transform:none;color:var(--faint)}
+#scales[open]{padding-bottom:8px}
+@media(max-width:850px){#levels{grid-template-columns:1fr;gap:8px}#fine{display:block;margin:6px 0 0}#levels td,#levels th{padding:1px 4px;font-size:12px}}
+@media(max-width:640px){#registered{grid-template-columns:1fr}#registered .nativeTile{aspect-ratio:2.15}#registered figcaption b{font-size:15px}#nativeTitle{font-size:17px}}
+
+</style>
+<header><strong><b>EVERLIGHT</b>재질 대조표</strong><small>개발용 측정　·　128 × 128　·　시드 7　·　독립 평가 전</small></header>
+<div class="layout">
+<aside>
+<input type="search" id="search" placeholder="이름 또는 계열 검색" aria-label="이름 또는 계열 검색">
+<select id="filter" aria-label="상태 필터">
+<option value="all">전체 재질</option><option value="fullDown">1K 종합 점수 하락</option><option value="fullFail">1K 기준 미달</option><option value="differs">128² 통과 · 1K 미달</option><option value="fullPass">1K 기준 통과</option><option value="fullMissing">1K 근거 부족</option><option value="fullFrequency">1K 공간 주파수 미달</option><option value="fullLuma">밝기 무늬 보정 필요</option><option value="fullNormal">법선 무늬 보정 필요</option><option value="without">주 무늬를 빼면 점수 상승</option><option value="regressed">종합 점수 하락</option><option value="fail">개발 기준 미달</option><option value="pass">개발 기준 통과</option><option value="incomplete">근거 부족</option><option value="feature">개별 특징 오차 초과</option><option value="fixed">기존 오인 61개</option><option value="X">추가 재료</option>
+</select>
+<select id="sort" aria-label="정렬"><option value="name">이름순</option><option value="low">낮은 점수부터</option><option value="high">높은 점수부터</option><option value="loss">점수 하락폭 순</option></select>
+<div class="muted" id="count" aria-live="polite"></div>
+<div id="list" aria-label="재질 목록"></div>
+</aside>
+<main>
+<p id="empty" hidden>검색 결과가 없습니다. 다른 이름이나 필터를 선택하세요.</p>
+<div id="content">
+<div class="row">
+<div><small id="category"></small><h1 id="title"></h1><span id="status"></span></div>
+<nav><button id="nativeLink">1K 대조 4종</button><a href="#" target="_blank" rel="noopener noreferrer" id="source">원본 자료 ↗</a><button id="back" aria-label="이전 재질">←</button><button id="next" aria-label="다음 재질">→</button></nav>
+</div>
+<div class="row controls">
+<div class="chips"><div id="shape"><button data-shape="0">평면</button><button data-shape="3">구체</button></div><span id="light"><button data-light="0">확산광</button><button data-light="1">사광</button><button data-light="2">스튜디오</button></span></div>
+<select id="mode" aria-label="표시 채널"><option value="lit">조명 적용</option><option value="base">기본색</option><option value="normal">법선</option><option value="roughness">거칠기</option><option value="heightM">높이</option><option value="ao">환경 가림</option><option value="metallic">금속도</option><option value="alpha">개구부</option></select>
+</div>
+<div id="figures" class="trio"></div>
+<div class="muted" id="note"></div>
+<article>
+<div id="metrics"></div>
+<div class="row" id="summary"></div>
+<p class="muted" id="layoutControl" hidden></p>
+</article>
+<footer class="muted">같은 격자와 광원에서 측정한 개발용 대조입니다. 기준은 종합 90점, 각 항목 80점입니다. 개별 특징은 별도로 판정합니다. <br>원본 자료는 Poly Haven에서 제공합니다. 방향키 ← → 로 재질을 바꿀 수 있습니다.</footer>
+</div>
+</main>
+</div>
+<dialog id="native" aria-label="원본 크기 비교">
+<div class="row"><div><small>원본 크기 비교　·　평면　·　시드 7　·　<span id="renderer"></span></small><h2 id="nativeTitle"></h2></div>
+<nav><select id="method" aria-label="비교 계산 경로"><option value="gpu">WebGPU</option><option value="cpu">CPU</option></select><select id="subject" aria-label="원본 크기 대조 대상"></select><button id="closeNative">닫기</button></nav></div>
+<div class="row controls">
+<div class="chips" id="lamp"><button data-source="diffuse">확산광</button><button data-source="directional">사광</button><button data-source="hdri">스튜디오</button></div>
+<div class="chips" id="zoom"><button data-zoom="0">전체</button><button data-zoom="1">원본 픽셀</button><button data-zoom="2">2배</button></div>
+</div>
+<div class="trio" id="registered"></div>
+<div class="muted" id="detailInfo"></div>
+<div class="row" id="observed"></div>
+<p id="bandNote" hidden></p>
+<details id="scales" hidden>
+<summary>미세 무늬 비중<span id="fine"></span></summary>
+<p class="muted">원본과 개선 후의 2 px, 4 px 영역을 합친 비율입니다. 아래 표는 각 크기에서 이웃한 네 표본이 평균과 얼마나 다른지 보여줍니다. 막대는 열마다 합계 100%이며 전체 대비가 같아도 분포는 다를 수 있습니다.</p>
+<div id="levels"></div>
+</details>
+</dialog>
+<script>
+'use strict'
+const cards=/*CARDS*/[]
+const details=/*DETAILS*/[]
+const $=id=>document.getElementById(id)
+const full=id=>cards.find(c=>c.id===id)
+const valid=x=>x!==undefined&&x!=='-'&&x!==null&&Number.isFinite(+x)
+const fmt=(x,digits=1)=>valid(x)?(+x).toFixed(digits):'—'
+const name=x=>x.replaceAll('_',' ').replace(/\b[a-z]/g,c=>c.toUpperCase())
+const columns=['Poly Haven 원본','개선 전','개선 후']
+const panels=columns.map((label,i)=>{
+ const el=document.createElement('figure')
+ el.innerHTML='<h2>'+label+'<span></span></h2><div class="tile"><canvas width="128" height="128" hidden></canvas><em></em></div><figcaption></figcaption>'
+ $('figures').append(el)
+ return {canvas:el.querySelector('canvas'),msg:el.querySelector('em'),score:el.querySelector('figcaption'),extra:el.querySelector('span')}
+})
+let shape=0, light=1, picture=null,rows=cards,selected=full(location.hash.slice(1))||full('bark_willow_02')
+const material=c=>!c.family.startsWith('X')
+const delta=c=>valid(c.final)&&valid(c.A)?c.final-c.A:null
+const slope=x=>valid(x)?fmt(x,2)+'°':'—'
+const keys=['base','normal','roughness','heightM','ao','metallic','alpha']
+function show(){
+ const c=selected
+ const channel=$('mode').value,lit=channel==='lit'
+ $('shape').hidden=!lit;$('light').hidden=!lit
+ document.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.shape===shape)))
+ document.querySelectorAll('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.light===light)))
+ const band=lit?shape+light:6+keys.indexOf(channel)
+ for(const [i,p]of panels.entries()){
+   const absent=!i&&(!material(c)||c.absent.includes(lit?'diffuse':channel))
+   p.canvas.hidden=absent||!picture
+   p.msg.hidden=!p.canvas.hidden
+   p.msg.textContent=absent?material(c)?'원본 근거 부족':'독립 원본 대기':picture===false?'자료 읽기 실패':'불러오는 중'
+   if(!p.canvas.hidden){
+    const ctx=p.canvas.getContext('2d')
+    ctx.clearRect(0,0,128,128)
+    ctx.drawImage(picture,i*128,band*128,128,128,0,0,128,128)
+   }
+ }
+ const explanation=lit?'같은 물리 범위를 정사각형 격자에 표시합니다.':'모든 열에서 같은 값 범위를 사용합니다.'
+ $('note').textContent=(!material(c)?'추가 재료는 기본 표면만 표시합니다. 분광 투과·산란은 구체 예제의 광학 응답에서 확인하세요. ': '')+(channel==='heightM'?'중간 회색은 높이 0입니다. 세 열의 최대 절대 높이를 공통 눈금으로 사용합니다.':channel==='alpha'?'흰색은 표면, 검은색은 열린 부분입니다.':explanation)+' 128 × 128 픽셀을 확대했습니다.'
+}
+function select(c,preserve=false){
+ if(!c)return
+ selected=c
+ const index=rows.indexOf(c), data=material(c)
+ if(location.hash.slice(1)!==c.id)location.hash=c.id
+ $('category').textContent=c.family+'　·　'+c.extent.map(m=>+m.toPrecision(4)).join(' × ')+' m　·　'+(data?'Poly Haven':'추가 재료')
+ $('title').textContent=name(c.id)
+ $('status').textContent={pass:'개발 기준 통과',fail:'개발 기준 미달',incomplete:'근거 부족'}[c.status]
+ $('status').className=c.status
+ $('nativeLink').hidden=!data
+ $('nativeLink').textContent=c.full?'1K 비교 열기':'1K 대조 4종'
+ $('source').hidden=!data
+ $('source').href=data?'https://polyhaven.com/a/'+c.id:'#'
+ $('back').disabled=$('next').disabled=rows.length<2
+ for(const a of $('list').children){
+  a.setAttribute('aria-current',String(a.dataset.id===c.id))
+  if(!preserve&&a.dataset.id===c.id){
+    const list=$('list'),y=a.offsetTop-list.offsetTop
+    if(y<list.scrollTop||y+a.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=y-list.clientHeight/2+a.offsetHeight/2
+  }
+ }
+ $('count').textContent='총 '+cards.length.toLocaleString('ko')+'개　·　선택 '+(index+1)+' / '+rows.length
+ const angles=[c.originalP90,c.beforeP90,c.afterP90]
+ for(const [i,p]of panels.entries()){
+  p.extra.textContent=i?i===1?'A':c.stage==='retained'?'광택 복원':c.stage==='optics'?'추가군':c.stage:''
+  p.canvas.setAttribute('aria-label',name(c.id)+' '+columns[i])
+  p.score.innerHTML='<span>법선 P90 <b>'+slope(angles[i])+'</b></span>'+(i?'<span>EMSS <b>'+fmt(i===1?c.A:c.final,2)+'</b></span>':'')
+ }
+ const labels={appearance:'외관',frequency:'공간 주파수',color:'색상',structure:'구조',relief:'요철',roughness:'거칠기',lighting:'조명 반응'}
+ $('metrics').innerHTML=Object.entries(labels).map(([key,title])=>{
+   const v=c[key],cls=valid(v)?+v>=80?'pass':'fail':'incomplete'
+   return '<div><span class="muted">'+title+'</span><strong class="'+cls+'">'+fmt(v)+'</strong><div class="bar '+cls+'"><i style="width:'+(valid(v)?+v:0)+'%"></i></div></div>'
+ }).join('')
+ const diff=delta(c),detail={inside:'허용 범위 안',outside:'허용 오차 초과',incomplete:'측정 근거 부족'}
+ const kinds={pitch:'반복 간격',axis:'방향',network:'균열망',step:'단차',lobe:'반사 분포',size:'입자 크기',opening:'개구부',optical:'광학 물성'}
+ $('summary').innerHTML='<span>'+(kinds[c.metric]||c.metric)+'　'+(detail[c.feature]||'독립 대조 전')+'</span><span class="'+(!valid(diff)?'incomplete':diff<0?'fail':'pass')+'">종합 변화　'+(diff>0?'+':'')+fmt(diff,2)+'</span>'
+ const ctl=$('layoutControl')
+ ctl.hidden=!c.check
+ if(c.check){
+  const {primary,without}=c.check
+  ctl.textContent='주 무늬 '+primary+'　·　'+(valid(without)&&valid(c.final)?'무늬를 빼면 128² 종합 점수가 '+fmt(c.final,2)+'점에서 '+fmt(without,2)+'점으로 바뀝니다. 다른 설정은 그대로입니다.':'무늬를 제거한 대조의 종합 점수를 판정할 근거가 부족합니다.')
+ }
+ const image=new Image()
+ const ready=value=>{if(selected===c){picture=value;show()}}
+ picture=null;show()
+ image.onload=()=>ready(image);image.onerror=()=>ready(false)
+ image.src=c.image||c.id+'.png'
+}
+function filter(){
+ const query=$('search').value.trim().toLowerCase().split(/\s+/),filter=$('filter').value
+ const matches={
+ fullFrequency:c=>['luminance','normal','both','joint','boundary'].includes(c.full?.band),
+ fullLuma:c=>['luminance','both'].includes(c.full?.band),
+ fullNormal:c=>['normal','both'].includes(c.full?.band),
+ without:c=>valid(c.check?.without)&&valid(c.final)&&c.check.without>+c.final,
+ all:()=>true,fullFail:c=>c.full?.status==='fail',fullMissing:c=>c.full?.status==='incomplete',fullPass:c=>c.full?.status==='pass',
+ differs:c=>c.status==='pass'&&c.full?.status==='fail',fullDown:c=>valid(c.full?.score)&&valid(c.full?.before)&&c.full.score<c.full.before,regressed:c=>delta(c)<0,feature:c=>c.feature==='outside',fixed:c=>valid(c.oldMargin)&&+c.oldMargin<0,X:c=>!material(c)}
+ const match=matches[filter]||(c=>c.status===filter)
+ rows=cards.filter(c=>match(c)&&query.every(q=>(c.id+' '+c.family.toLowerCase()+' '+c.metric+' '+(c.check?.primary||'')).includes(q)))
+ const key=$('sort').value
+ const isNative=filter.startsWith('full')||filter==='differs'
+ const scoreOf=c=>isNative?c.full.score:c.final
+ const order=c=>key==='name'?0:!valid(scoreOf(c))?Infinity:key==='low'?+scoreOf(c):key==='loss'?isNative?c.full.score-c.full.before:delta(c):-scoreOf(c)
+ rows.sort((a,b)=>order(a)-order(b)||a.id.localeCompare(b.id))
+ $('empty').hidden=!!rows.length;$('content').hidden=!rows.length
+ $('count').textContent='일치하는 재질 없음'
+ const nodes=rows.map(c=>{
+  const a=document.createElement('a'),label=document.createElement('span'),score=document.createElement('small')
+  a.href='#'+c.id;a.dataset.id=c.id;label.textContent=name(c.id);a.title=label.textContent
+  score.className=isNative?c.full.status:c.status;score.textContent=(isNative?'1K ':'')+fmt(scoreOf(c))
+  a.append(label,score)
+  a.onclick=e=>{e.preventDefault();select(c,true)}
+  return a
+ })
+ $('list').replaceChildren(...nodes)
+ $('list').scrollTop=0
+ select(rows.includes(selected)?selected:rows[0])
+}
+function step(d){
+ if(rows.length)select(rows[(rows.indexOf(selected)+rows.length+d)%rows.length])
+}
+$('filter').onchange=$('sort').onchange=$('search').oninput=filter
+$('back').onclick=()=>step(-1)
+$('next').onclick=()=>step(1)
+$('mode').onchange=show
+document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{shape=+b.dataset.shape;show()})
+document.querySelectorAll('[data-light]').forEach(b=>b.onclick=()=>{light=+b.dataset.light;show()})
+addEventListener('keydown',e=>{
+ if($('native').open||e.target.matches('input,select')||e.metaKey||e.altKey||e.ctrlKey)return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+})
+addEventListener('hashchange',()=>{
+ const c=full(location.hash.slice(1))
+ if(!c||selected===c)return
+ if(!rows.includes(c)){$('filter').value='all';$('search').value='';selected=c;filter()}
+ else select(c)
+})
+filter()
+const sides=['original','before','after']
+const dialog=$('native')
+let detail,original,scale=0,u=.5,v=.5,lamp='directional'
+const nativePanels=columns.map((label,j)=>{
+ const el=document.createElement('figure')
+ el.innerHTML='<h2>'+label+'</h2><div class="nativeTile"><img alt="" draggable="false"></div><figcaption></figcaption>'
+ $('registered').append(el)
+ const tile=el.querySelector('.nativeTile'),img=el.querySelector('img')
+ const move=e=>{
+  if(!scale)return
+  const bounds=tile.getBoundingClientRect()
+  u=Math.max(0,Math.min(1,(e.clientX-bounds.left)/bounds.width))
+  v=Math.max(0,Math.min(1,(e.clientY-bounds.top)/bounds.height))
+  position()
+ }
+ tile.onpointermove=move;tile.onpointerdown=move
+ return {tile,img,score:el.querySelector('figcaption')}
+})
+for(const c of details)$('subject').append(new Option(name(c.id),c.id))
+function position(){
+ if(!detail||!dialog.open)return
+ $('registered').classList.toggle('active',scale>0)
+ for(const b of document.querySelectorAll('[data-zoom]'))b.setAttribute('aria-pressed',String(+b.dataset.zoom===scale))
+ for(const p of nativePanels){
+  const {clientWidth:w,clientHeight:h}=p.tile
+  const s=scale||Math.min(w/detail.width,h/detail.height)
+  const x=detail.width*s,y=detail.height*s
+  p.img.style.width=x+'px'
+  const stack=detail.stacked,index=['diffuse','directional','hdri'].indexOf(lamp)
+  p.img.style.height=y*(stack?3:1)+'px'
+  p.img.style.clipPath=stack?'inset('+(index*y)+'px 0 '+((2-index)*y)+'px 0)':'none'
+  p.img.style.left=((w-x)*(x>w?u:.5))+'px'
+  p.img.style.top=((h-y)*(y>h?v:.5)-(stack?index*y:0))+'px'
+ }
+}
+function showScales(c){
+ const section=$('scales'),plots=$('levels'),totals=$('fine')
+ plots.replaceChildren()
+ totals.textContent=''
+ section.hidden=!c.scales
+ if(section.hidden)return
+ const {luma,normal,pitch}=c.scales
+ const norm=arr=>{
+   const total=arr.reduce((a,b)=>a+b,0)
+   return total>0?arr.map(value=>100*value/total):null
+ }
+ const labels=[]
+ for(const [key,label,raw] of [['luma','밝기',luma],['normal','법선 기울기',normal]]){
+   if(!raw){
+     const msg=document.createElement('p')
+     msg.className='muted'
+     msg.textContent=label+'는 원본 법선 방향을 확인할 수 없어 제외했습니다.'
+     plots.append(msg)
+     continue
+   }
+   const data=raw.map(norm)
+   const fine=v=>v?fmt(v[0]+v[1])+'%':'균일'
+   labels.push(label+'　'+fine(data[0])+' → '+fine(data[2]))
+   const table=document.createElement('table')
+   table.dataset.field=key
+   const caption=document.createElement('caption')
+   caption.textContent=label+' 변화의 크기별 비중'
+   table.append(caption)
+   const head=table.createTHead().insertRow()
+   for(const name of ['영역 크기','원본','개선 전','개선 후']){
+     const th=document.createElement('th')
+     th.scope='col';th.textContent=name;head.append(th)
+   }
+   const body=table.createTBody()
+   for(let i=0;i<raw[0].length;i++){
+     const row=body.insertRow(),n=2**(1+i)
+     const size=document.createElement('th')
+     size.scope='row'
+     size.textContent=n+' px'
+     const sub=document.createElement('small')
+     const values=pitch.map(p=>Number((p*n).toPrecision(3)))
+     sub.textContent=(values[0]===values[1]?values[0]:values.join(' × '))+' mm'
+     size.append(sub);row.append(size)
+     for(const shares of data){
+       const cell=row.insertCell()
+       const share=shares?.[i]
+       cell.textContent=share===undefined?'—':fmt(share)+'%'
+       cell.style.setProperty('--amount',(share??0)+'%')
+     }
+   }
+   plots.append(table)
+ }
+ totals.textContent=labels.join('　·　')
+}
+function loadDetail(){
+ const c=detail
+ showScales(c)
+ const packets=[c.original,...c.samples]
+ const names=['외관','공간 주파수','색상','구조','요철','거칠기','조명 반응']
+ $('nativeTitle').textContent=name(c.id)+'　'+c.width+' × '+c.height
+ $('subject').value=c.id
+ $('renderer').textContent=c.method||'CPU'
+ $('method').hidden=!original.control
+ $('method').value=c.method==='WebGPU'?'gpu':'cpu'
+ const failed=c.samples[1].grade.scores.flatMap((s,i)=>s!=null&&s<80?[names[i]+' '+fmt(s)]:[])
+ let summary=c.negativeZ?'원본 법선 '+c.negativeZ+'픽셀이 표면 안쪽을 향해 종합 판정 보류':'개선 후 80점 미만　'+(failed.join('　')||'없음')
+ if(c.missingHeight)summary+='　·　높이 근거 부족'
+ if(c.missingMask)summary+='　·　원본 개구부 근거 부족'
+ if(c.gl)summary+='　·　WebGL 2 EMSS　'+fmt(c.gl.before,2)+' → '+fmt(c.gl.after,2)
+ const status={fail:'종합 기준 미달',pass:'종합 기준 통과',incomplete:'근거 부족'}
+ $('observed').textContent=(status[c.samples[1].grade.status]||'')+'　·　'+summary
+ const band=$('bandNote'),f=c.band
+ const limit=value=>value>79.995?'80점 미만':'최대 '+fmt(value,2)+'점'
+ band.hidden=!f||f.cause==='incomplete'||f.cause==='within'
+ if(!band.hidden){
+   band.textContent={
+     luminance:'밝기 무늬의 크기별 분포가 다릅니다. 현재 밝기를 유지하면 법선 무늬가 원본과 일치해도 공간 주파수 점수는 '+limit(f.luminanceCeiling)+'입니다.',
+     normal:'법선 무늬의 크기별 분포가 다릅니다. 현재 법선을 유지하면 밝기 무늬가 원본과 일치해도 공간 주파수 점수는 '+limit(f.normalCeiling)+'입니다.',
+     both:'밝기와 법선 모두 무늬의 크기별 분포를 조정해야 합니다. 어느 한쪽만 바꾸면 공간 주파수 점수가 80점에 도달할 수 없습니다.',
+     joint:'밝기와 법선 무늬의 크기별 분포 차이가 합쳐져 공간 주파수 점수가 80점 아래로 떨어집니다.',
+     boundary:'밝기나 법선 중 한 항목의 오차가 기준 경계에 있어 원인을 분리하기 어렵습니다.'
+   }[f.cause]
+ }
+ $('detailInfo').textContent='각 열은 같은 범위와 조명을 사용합니다. 원본 픽셀 또는 2배를 선택하고 표면을 가리키면 세 열이 함께 움직입니다.'+(c.channelRows.height!==c.height?' 한 줄 차이가 나는 맵은 면적 가중 평균으로 맞췄습니다.':'')+(c.rawNormalStrength&&c.rawNormalStrength!==1?' 원본 법선은 제작 파일의 강도 조정 전입니다.':'')+(c.stacked?' 점수는 압축 전 자료로 계산했습니다.':'')
+ for(const b of document.querySelectorAll('[data-source]'))b.setAttribute('aria-pressed',String(b.dataset.source===lamp))
+ for(const [i,p]of nativePanels.entries()){
+  p.img.alt=name(c.id)+' '+columns[i]
+  const src=c.imgs?.[i]||(c.stacked?'gpu/'+c.id+'-'+sides[i]+'.webp':'detail/'+c.id+'-'+sides[i]+'-'+lamp+'.png')
+  if(p.img.getAttribute('src')!==src)p.img.src=src
+  p.score.innerHTML='<span>법선 P90 <b>'+slope(packets[i].statistics.angleDeg[2])+'</b></span>'+(i?'<span>EMSS <b>'+fmt(packets[i].grade.emss,2)+'</b></span>':'')
+ }
+ position()
+}
+function openDetail(c){
+ original=c
+ const useControl=c.control&&($('method').value==='cpu'&&dialog.open||!dialog.open&&new URLSearchParams(location.search).get('resolution')==='native')
+ detail=useControl?{...c.control,method:'CPU'}:c
+ if(!dialog.open) dialog.showModal()
+ loadDetail()
+}
+$('method').onchange=()=>openDetail(original)
+$('nativeLink').onclick=()=>openDetail(details.find(d=>d.id===selected.id)||details[0])
+$('closeNative').onclick=()=>dialog.close()
+$('subject').onchange=()=>openDetail(details.find(d=>d.id===$('subject').value))
+for(const b of document.querySelectorAll('[data-source]'))b.onclick=()=>{lamp=b.dataset.source;loadDetail()}
+for(const b of document.querySelectorAll('[data-zoom]'))b.onclick=()=>{scale=+b.dataset.zoom;u=v=.5;position()}
+new ResizeObserver(position).observe($('registered'))
+if(['native','grid'].includes(new URLSearchParams(location.search).get('resolution')))$('nativeLink').click()
+</script>
+</html>

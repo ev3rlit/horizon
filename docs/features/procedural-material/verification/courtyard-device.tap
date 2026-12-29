@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: wall bake and restoration on webgpu
+ok 1 - wall bake and restoration on webgpu
+  ---
+  duration_ms: 3069.85025
+  type: 'test'
+  ...
+# {"samples":1,"color":0.00010823056315227141,"rough":0.00007002625285412983,"height":0.0000038133002817630768,"p95":0.002762378926371144,"restore":0}
+# {"samples":4,"color":0.00010832188733426587,"rough":0.00006924934791194853,"height":0.0000038123689591884613,"p95":0.002768629970585645,"restore":null}
+# Subtest: wall bake and restoration on webgl2
+ok 2 - wall bake and restoration on webgl2
+  ---
+  duration_ms: 2690.775291
+  type: 'test'
+  ...
+# {"samples":1,"color":0.00010823056315227141,"rough":0.00007002625285412983,"height":0.0000038133002817630768,"p95":0.002762378926371144,"restore":0}
+# {"samples":4,"color":0.00010832188733426587,"rough":0.00006924934791194853,"height":0.0000038123689591884613,"p95":0.002768629970585645,"restore":null}
+# Subtest: Virtual page restoration, raster branches and layered optics on webgpu
+ok 3 - Virtual page restoration, raster branches and layered optics on webgpu
+  ---
+  duration_ms: 1163.010083
+  type: 'test'
+  ...
+# {"channels":0.0004882877659450058,"normal":0.0003699784187297661,"height":0,"optics":0.00048680951187174415}
+# Subtest: Virtual page restoration, raster branches and layered optics on webgl2
+ok 4 - Virtual page restoration, raster branches and layered optics on webgl2
+  ---
+  duration_ms: 1516.166166
+  type: 'test'
+  ...
+# {"channels":0.0004882877659450058,"normal":0.0003699784187297661,"height":0,"optics":0.00048680951187174415}
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10074.10675

@@ -1,0 +1,20 @@
+{
+  "local": {
+    "leftRing": 0,
+    "rightRing": 11430,
+    "elsewhere": 0
+  },
+  "assigned": {
+    "leftRing": 0,
+    "rightRing": 17844,
+    "elsewhere": 0
+  },
+  "shared": {
+    "leftRing": 11689,
+    "rightRing": 14775,
+    "elsewhere": 195
+  },
+  "from": "#e8b562",
+  "to": "#81432b",
+  "restoredByteForByte": true
+}

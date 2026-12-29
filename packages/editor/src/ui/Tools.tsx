@@ -43,10 +43,16 @@ const TrainingTool = lazy(() =>
   import('../rl/workspace').then(({ TrainingTool }) => ({ default: TrainingTool })),
 )
 type RenderProps = Pick<Props, 'editor' | 'scene' | 'sessions' | 'tool' | 'reveal'> & { id: string }
+const MaterialPanel = lazy(() => import('../material'))
 const panels: Record<string, React.ComponentType<RenderProps>> = {
   training: ({ editor, id }) => (
     <Suspense fallback={<p role="status">학습 도구를 불러오는 중…</p>}>
       <TrainingTool key={editor.layoutLoad} editor={editor} id={id} />
+    </Suspense>
+  ),
+  'material-author': (props) => (
+    <Suspense fallback={<span>함수 불러오는 중…</span>}>
+      <MaterialPanel {...props} />
     </Suspense>
   ),
   'plan-review': PlanReview,

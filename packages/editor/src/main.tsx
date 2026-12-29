@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { useRef } from 'react'
-import { Columns2, FolderOpen, Globe, Layers, Trees, Truck } from 'lucide-react'
+import { Columns2, FolderOpen, Globe, Layers, Orbit, Trees, Truck } from 'lucide-react'
 import type { EngineIssue } from '../../engine/src/result'
 import { Button } from './ui/controls'
 import { Failure } from './ui/Failure'
@@ -64,6 +64,18 @@ function ChooseWorld({
           <a className="button" href="./?sample=worlds">
             <Layers />
             멀티 월드
+          </a>
+          <a className="button" href="./?sample=material-walk">
+            <Globe />
+            비의 공방 · 재질 산책
+          </a>
+          <a className="button" href="./?sample=material-sphere">
+            <Orbit />
+            재질 미리보기
+          </a>
+          <a className="button" href="./?sample=materials">
+            <Layers />
+            머티리얼
           </a>
           <a className="button" href="./?project=cinematic">
             <Columns2 />
@@ -163,6 +175,33 @@ async function launch(file?: File) {
     if (sample === 'worlds') {
       const worlds = await import('./live-world')
       if (!closed) dispose = worlds.mount(root)
+      return
+    }
+    if (sample === 'material-sphere') {
+      const { default: Example } = await import('./MaterialSphere')
+      document.title = '재질 미리보기 · Everlight'
+      if (!closed)
+        root.render(
+          <Example
+            edit={async (graph) => {
+              if (opening || closed) return
+              opening = true
+              try {
+                const session = await import('./session')
+                const project = await session.prepare(undefined, graph)
+                if (closed) return
+                if (!project.ok) throw Error(project.error.message ?? project.error.code)
+                history.replaceState(null, '', '?sample=materials')
+                document.title = 'Everlight · 공간 에디터'
+                dispose = session.mount(root, project.value)
+              } catch (e) {
+                root.render(<ChooseWorld fault={String(e)} />)
+              } finally {
+                opening = false
+              }
+            }}
+          />,
+        )
       return
     }
     const session = await import('./session')

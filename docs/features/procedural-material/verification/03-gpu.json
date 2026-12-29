@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "dimensions": {
+    "wall": [
+      64,
+      64
+    ],
+    "runtime": [
+      16,
+      16
+    ]
+  },
+  "units": {
+    "color": "MAE",
+    "rough": "MAE",
+    "height": "max absolute metres",
+    "p95": "degrees",
+    "restore": "displayed RGB MAE, null when only planes captured",
+    "channels": "max absolute",
+    "normal": "max component error",
+    "optics": "max absolute energy fraction"
+  },
+  "cases": {
+    "wall bake and restoration on webgpu": [
+      {
+        "samples": 1,
+        "color": 0.00010823056315227141,
+        "rough": 7.002625285412983e-05,
+        "height": 3.8133002817630768e-06,
+        "p95": 0.002762378926371144,
+        "restore": 0
+      },
+      {
+        "samples": 4,
+        "color": 0.00010832188733426587,
+        "rough": 6.924934791194853e-05,
+        "height": 3.8123689591884613e-06,
+        "p95": 0.002768629970585645,
+        "restore": null
+      }
+    ],
+    "wall bake and restoration on webgl2": [
+      {
+        "samples": 1,
+        "color": 0.00010823056315227141,
+        "rough": 7.002625285412983e-05,
+        "height": 3.8133002817630768e-06,
+        "p95": 0.002762378926371144,
+        "restore": 0
+      },
+      {
+        "samples": 4,
+        "color": 0.00010832188733426587,
+        "rough": 6.924934791194853e-05,
+        "height": 3.8123689591884613e-06,
+        "p95": 0.002768629970585645,
+        "restore": null
+      }
+    ],
+    "Virtual page restoration, raster branches and layered optics on webgpu": [
+      {
+        "channels": 0.0004882877659450058,
+        "normal": 0.0003699784187297661,
+        "height": 0,
+        "optics": 0.00048680951187174415
+      }
+    ],
+    "Virtual page restoration, raster branches and layered optics on webgl2": [
+      {
+        "channels": 0.0004882877659450058,
+        "normal": 0.0003699784187297661,
+        "height": 0,
+        "optics": 0.00048680951187174415
+      }
+    ]
+  }
+}

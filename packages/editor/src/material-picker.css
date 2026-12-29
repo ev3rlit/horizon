@@ -1,0 +1,142 @@
+.mt-picker {
+  position: fixed;
+  z-index: 50;
+  width: min(332px, calc(100vw - 16px));
+  max-height: min(404px, calc(100dvh - 16px));
+  display: flex;
+  flex-direction: column;
+  color: #e6ebf1;
+  background: var(--paper);
+  border: 1px solid #474f59;
+  border-radius: 10px;
+  box-shadow:
+    0 14px 50px #0008,
+    0 3px 8px #0005;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.mt-picker-query,
+.mt-picker-source,
+.mt-picker footer,
+.mt-picker footer button,
+.mt-picker-items span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mt-picker-query,
+.mt-picker-source,
+.mt-picker footer {
+  padding: 8px 12px;
+  flex-shrink: 0;
+  color: var(--muted);
+  border-bottom: 1px solid var(--edge);
+}
+.mt-picker-query {
+  background: #15181c;
+}
+.mt-picker-query input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 4px 0;
+  background: transparent;
+  color: #eff3f9;
+  font-size: 13px;
+}
+.mt-picker-query input::-webkit-search-cancel-button {
+  display: none;
+}
+.mt-picker-query:focus-within > svg,
+.mt-picker-source b {
+  color: var(--accent);
+}
+.mt-picker-query button {
+  padding: 3px;
+}
+.mt-picker-source,
+.mt-picker footer {
+  font-size: 11px;
+}
+.mt-picker-source b {
+  flex: 1;
+  font: 12px var(--mono);
+}
+.mt-picker-items {
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mt-picker-items button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: left;
+  width: 100%;
+  padding: 6px 9px;
+}
+.mt-picker-items button[aria-current='true'] {
+  background: #233d36;
+  color: var(--accent);
+}
+.mt-picker-items b,
+.mt-picker-items small,
+.mt-picker-source b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mt-picker-items b {
+  font-weight: 500;
+}
+.mt-picker-items small {
+  font: 11px/1.45 var(--mono);
+  color: var(--muted);
+}
+.mt-picker-items span {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  color: var(--muted);
+  font-size: 11px;
+  padding-left: 8px;
+}
+.mt-picker-items button[aria-current='true'] span {
+  color: inherit;
+}
+.mt-picker p {
+  padding: 12px;
+  margin: 0;
+  color: var(--muted);
+}
+.mt-picker p[role='alert'] {
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.mt-picker footer {
+  justify-content: space-between;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding-block: 6px;
+}
+.mt-picker footer button {
+  padding: 3px 6px;
+}
+.mt-picker footer svg,
+.mt-picker-items svg,
+.mt-picker-source svg {
+  width: 13px;
+  height: 13px;
+}
+.mt-picker-items button {
+  box-sizing: border-box;
+  height: 46px;
+}
+.mt-picker-items {
+  overflow-anchor: none;
+}
+.mt-picker-source button {
+  margin-left: auto;
+  color: var(--accent);
+  padding: 4px;
+}

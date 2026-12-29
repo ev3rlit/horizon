@@ -1,0 +1,879 @@
+asset_id	family	field	modifiers	condition_probes	inspect_ko	layout	missing_keys	common_8k	same_description_first_id	review	extent_probe
+aerial_asphalt_01	F01	cells.random	aggregate grain	crack,weathering,microScratch	주행 띠 안팎의 노출률과 광택 차이	C01	-	1	-	-	sampled
+aerial_beach_01	F18	gabor	grain sandDeposition	control	잔물결 파장과 젖은 경계의 기울기	C01	-	1	-	-	sampled
+aerial_beach_02	F18	gabor	grain sandDeposition	control	잔물결 파장과 젖은 경계의 기울기	C01	-	1	-	-	sampled
+aerial_beach_03	F18	gabor	grain sandDeposition	microScratch	눌린 윤곽·깊이와 주변 밀려난 모래의 양	C02	-	1	-	-	sampled
+aerial_grass_rock	F32	fractal	strata fracture	moss,weathering	지의류와 두꺼운 이끼의 면적·단차 분리	C01	-	1	-	-	sampled
+aerial_ground_rock	F17	fractal	fracture sediment	crack,weathering	흙 바탕에서 돌이 드러난 면적·높이	C01	-	1	-	-	sampled
+aerial_mud_1	F20	cells.edge	mud crack	weathering,microScratch	바퀴 폭·무늬 피치와 옆으로 밀린 점토	C03	-	1	-	few-detail	sampled
+aerial_rocks_01	F32	fractal	strata fracture	moss,weathering	지의류와 두꺼운 이끼의 면적·단차 분리	C01	-	1	-	-	sampled
+aerial_rocks_02	F32	fractal	strata fracture	moss,weathering	절리의 교차각과 파단면 거칠기 대역	C01	-	1	-	-	sampled
+aerial_rocks_04	F32	fractal	strata fracture	moss,weathering	지의류와 두꺼운 이끼의 면적·단차 분리	C01	-	1	-	-	sampled
+aerial_sand	F18	gabor	grain sandDeposition	microScratch	눌린 윤곽·깊이와 주변 밀려난 모래의 양	C01	-	1	-	-	sampled
+aerial_wood_snips	F13	scatter.mask	organicGrowth sediment	microScratch	나뭇조각의 종횡비와 쌓인 방향	C01	-	1	-	-	sampled
+american_walnut_veneer	F47	gabor	annualRing woodFiber	control	물결 결의 곡률과 도관·색 대역의 상관	C02	-	1	american_walnut_veneer	-	sampled
+angli_veneer	F47	gabor	annualRing woodFiber	control	낮은 명암에서도 드러나는 도관 밀도와 결 방향	C02	-	1	angli_veneer	-	sampled
+anti_skid_tiles	F08	tilePattern.tile	pore dust	microScratch	무유약 면의 기공 밀도와 모서리 닳음	C04	-	1	-	resolution,level2	sampled
+anti_slip_concrete	F11	noise	aggregate pore	chipping,weathering,microScratch	흙손 자국이나 빗질의 방향·고랑 간격	C02	-	1	-	-	sampled
+asbestos_sheet	F11	noise	aggregate pore	weathering,microScratch	판재 이음과 결의 전사 방향·반복 간격	C04	-	1	-	resolution	sampled
+asbestos_sheet_02	F11	noise	aggregate pore	chipping,corrosion,weathering	판재 이음과 결의 전사 방향·반복 간격	C04	-	1	-	resolution	sampled
+ash_veneer	F47	gabor	annualRing woodFiber	control	낮은 명암에서도 드러나는 도관 밀도와 결 방향	C02	-	1	angli_veneer	-	sampled
+asphalt_01	F01	cells.random	aggregate grain	weathering,microScratch	주행 띠 안팎의 노출률과 광택 차이	C02	-	1	-	-	sampled
+asphalt_02	F01	cells.random	aggregate grain	crack,weathering	균열의 분기 수·폭과 패인 깊이	C01	-	1	-	few-detail	sampled
+asphalt_03	F01	cells.random	aggregate grain	weathering,microScratch	주행 띠 안팎의 노출률과 광택 차이	C02	-	1	-	-	sampled
+asphalt_04	F01	cells.random	aggregate grain	crack,weathering	균열의 분기 수·폭과 패인 깊이	C04	-	1	-	resolution,few-detail	sampled
+asphalt_05	F01	cells.random	aggregate grain	weathering	주행 띠 안팎의 노출률과 광택 차이	C02	-	1	-	-	sampled
+asphalt_06	F01	cells.random	aggregate grain	weathering,microScratch	주행 띠 안팎의 노출률과 광택 차이	C02	-	1	-	-	sampled
+asphalt_07	F01	cells.random	aggregate grain	chipping,weathering	주행 띠 안팎의 노출률과 광택 차이	C04	-	1	-	resolution	sampled
+asphalt_floor	F01	cells.random	aggregate grain	control	결합재가 메운 면적과 잔기공 간격	C02	-	1	-	few-detail	sampled
+asphalt_pit_lane	F03	stripes.mask	aggregate microScratch	microScratch	진행선에 따른 마찰 흔적과 차선 경계	C02	-	1	-	few-detail	sampled
+asphalt_snow	F01	cells.random	aggregate grain	weathering	주행 띠 안팎의 노출률과 광택 차이	C02	-	1	-	-	sampled
+asphalt_track	F03	stripes.mask	aggregate microScratch	weathering	진행선에 따른 마찰 흔적과 차선 경계	C02	-	1	-	few-detail	sampled
+bamboo_veneer	F47	gabor	annualRing woodFiber	control	마디 간격과 얇게 켠 방향의 반복	C02	-	1	-	few-detail	sampled
+bamboo_wall	F45	tilePattern.cellId	annualRing knot	weathering	대나무 마디와 이어 붙인 폭의 관계	C02	-	1	-	-	sampled
+bamboo_wall_02	F45	tilePattern.cellId	annualRing knot	weathering	대나무 마디와 이어 붙인 폭의 관계	C04	-	1	-	resolution	sampled
+bamboo_wall_03	F45	tilePattern.cellId	annualRing knot	weathering	대나무 마디와 이어 붙인 폭의 관계	C04	-	1	-	resolution	sampled
+bark_bluegum	F44	gabor	bark peeling	weathering	얇게 벗겨지는 말림과 매끈한 기저의 차	C02	-	1	-	-	sampled
+bark_brown_01	F44	gabor	bark peeling	moss,weathering	세로 홈 간격과 능선 단면 변화	C05	-	1	bark_brown_01	-	sampled
+bark_brown_02	F44	gabor	bark peeling	moss,weathering	세로 홈 간격과 능선 단면 변화	C05	-	1	bark_brown_01	-	sampled
+bark_platanus	F44	gabor	bark peeling	weathering	얇게 벗겨지는 말림과 매끈한 기저의 차	C02	-	1	-	-	sampled
+bark_willow	F44	gabor	bark peeling	weathering	깊은 틈의 분기·폭과 외피 두께	C02	-	1	-	-	sampled
+bark_willow_02	F44	gabor	bark peeling	weathering	깊은 틈의 분기·폭과 외피 두께	C02	-	1	-	-	sampled
+baseball_playground	F18	gabor	grain sandDeposition	microScratch	눌린 윤곽·깊이와 주변 밀려난 모래의 양	C02	-	1	-	-	sampled
+beam_wall_01	F45	tilePattern.cellId	annualRing knot	moss,weathering	통나무 곡률과 이음부의 접촉 음영	C01	-	1	-	-	sampled
+beige_wall_001	F12	fractal	pore peeling	paint	도장 경계 안팎의 색과 거칠기 변화	C04	-	1	-	resolution	sampled
+beige_wall_002	F12	fractal	pore peeling	paint	도장 경계 안팎의 색과 거칠기 변화	C06	-	1	-	aspect,resolution	sampled
+bi_stretch	F43	weavePattern.relief	thread stitch	control	늘어남에 따른 간격과 합성섬유의 방향 반사	C07	-	1	-	-	sampled
+bicolour_gravel	F15	cells.distance	aggregate sediment	control	바퀴 띠 안팎의 다짐과 입자 간격	C02	-	1	-	-	sampled
+bitumen	F01	cells.random	aggregate grain	crack,weathering	길 가장자리·골재·보수 흔적 중 주된 원인부터 판별	C02	-	1	-	level2	sampled
+black_oak_veneer	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+black_painted_planks	F45	tilePattern.cellId	annualRing knot	paint,weathering,microScratch	벗겨진 도막과 드러난 결·못 위치의 관계	C02	-	1	-	-	sampled
+black_walnut_veneer_01	F47	gabor	annualRing woodFiber	control	물결 결의 곡률과 도관·색 대역의 상관	C02	-	1	american_walnut_veneer	-	sampled
+black_walnut_veneer_02	F47	gabor	annualRing woodFiber	control	물결 결의 곡률과 도관·색 대역의 상관	C02	-	1	american_walnut_veneer	-	sampled
+black_walnut_veneer_03	F47	gabor	annualRing woodFiber	control	물결 결의 곡률과 도관·색 대역의 상관	C02	-	1	american_walnut_veneer	-	sampled
+blue_floor_tiles_01	F04	brickPattern.brick	chipping pore	chipping,moss,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C01	-	1	-	-	sampled
+blue_metal_plate	F23	stripes.mask	brushing corrosion	paint,microScratch	판의 큰 휨과 연마 흠집의 방향 분리	C04	-	1	-	resolution,metal	sampled
+blue_painted_planks	F45	tilePattern.cellId	annualRing knot	chipping,paint,weathering	벗겨진 도막과 드러난 결·못 위치의 관계	C05	-	1	-	-	sampled
+blue_plaster_wall	F12	fractal	pore peeling	paint,weathering	도장 경계 안팎의 색과 거칠기 변화	C02	-	1	-	-	sampled
+blue_plaster_weathered	F12	fractal	pore peeling	chipping,paint,weathering	기공과 흙손 자국의 길이 대역	C04	-	1	-	resolution	sampled
+book_pattern	F43	weavePattern.relief	thread stitch	control	한 올씩 번갈아 교차하는 단면과 꼬임	C08	Diffuse	0	-	-	sampled
+box_profile_metal_sheet	F23	stripes.mask	brushing corrosion	paint,weathering	파형 단면의 진폭과 골 안쪽 부식률	C09	-	1	-	resolution	sampled
+brick_4	F04	brickPattern.brick	chipping pore	moss,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C05	-	1	-	-	sampled
+brick_crosswalk	F04	brickPattern.brick	chipping pore	moss,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_floor	F04	brickPattern.brick	chipping pore	chipping,weathering,microScratch	두 방향의 접합각과 꺾이는 줄눈의 연속성	C05	-	1	-	-	sampled
+brick_floor_003	F31	cells.edge	chipping moss	microScratch	자른 돌의 정렬 오차와 모따기 폭	C02	-	1	-	-	sampled
+brick_floor_02	F04	brickPattern.brick	chipping pore	weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_floor_04	F04	brickPattern.brick	chipping pore	dirt,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_gravel	F15	cells.distance	aggregate sediment	chipping	파쇄 입자의 모서리 각도·입경 분포	C02	-	1	-	-	sampled
+brick_moss_001	F04	brickPattern.brick	chipping pore	moss,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_pavement	F05	tilePattern.tile	aggregate chipping	weathering	요철의 대응과 이웃 조각의 빈틈·겹침	C02	-	1	-	-	sampled
+brick_pavement_02	F04	brickPattern.brick	chipping pore	weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_pavement_03	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C04	-	1	-	resolution	sampled
+brick_pavement_04	F04	brickPattern.brick	chipping pore	control	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+brick_villa_floor	F04	brickPattern.brick	chipping pore	weathering,microScratch	두 방향의 접합각과 꺾이는 줄눈의 연속성	C02	-	1	-	-	sampled
+brick_wall_001	F04	brickPattern.brick	chipping pore	chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_wall_003	F04	brickPattern.brick	chipping pore	control	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_wall_005	F04	brickPattern.brick	chipping pore	chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_wall_006	F04	brickPattern.brick	chipping pore	crack,chipping,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_wall_02	F04	brickPattern.brick	chipping pore	crack,chipping,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_wall_04	F04	brickPattern.brick	chipping pore	crack,chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_wall_07	F04	brickPattern.brick	chipping pore	weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_wall_08	F04	brickPattern.brick	chipping pore	weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+brick_wall_09	F04	brickPattern.brick	chipping pore	weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+brick_wall_10	F04	brickPattern.brick	chipping pore	chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_wall_11	F04	brickPattern.brick	chipping pore	weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_wall_12	F04	brickPattern.brick	chipping pore	weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+brick_wall_13	F04	brickPattern.brick	chipping pore	weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+broken_brick_wall	F04	brickPattern.brick	chipping pore	crack,chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+broken_wall	F34	cells.random	fracture erosion	chipping,moss,weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C10	-	1	-	-	sampled
+brown_brick_02	F04	brickPattern.brick	chipping pore	weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C05	-	1	-	-	sampled
+brown_floor_tiles	F09	stripes.mask	pore erosion	microScratch	구운 흙의 색 편차와 성형·겹침의 실제 단면	C02	-	1	-	level2	sampled
+brown_leather	F38	cells.facet	pore microScratch	microScratch	모공과 접힘 주름의 길이 대역·광택 차	C02	-	1	-	-	sampled
+brown_mud	F20	cells.edge	mud crack	weathering	작은 흙덩이의 크기와 바닥 노출률	C05	-	1	-	-	sampled
+brown_mud_02	F20	cells.edge	mud crack	weathering	고인 물의 경계와 지면 높이의 일관성	C05	-	1	brown_mud_02	-	sampled
+brown_mud_03	F20	cells.edge	mud crack	weathering	고인 물의 경계와 지면 높이의 일관성	C05	-	1	brown_mud_02	-	sampled
+brown_mud_dry	F20	cells.edge	mud crack	control	누른 띠의 높이 분산과 주변 입경	C05	-	1	-	-	sampled
+brown_mud_leaves_01	F13	scatter.mask	organicGrowth sediment	moss,weathering	잎 크기·방향·겹침과 바탕의 노출률	C02	-	1	-	-	sampled
+brown_mud_rocks_01	F20	cells.edge	mud crack	moss,weathering	고인 물의 경계와 지면 높이의 일관성	C05	-	1	-	-	sampled
+brown_planks_03	F45	tilePattern.cellId	annualRing knot	weathering	결을 따라 깎인 깊이와 탈색 폭	C05	-	1	-	-	sampled
+brown_planks_04	F45	tilePattern.cellId	annualRing knot	weathering	겹친 판의 경사와 아랫단 가림	C02	-	1	-	-	sampled
+brown_planks_05	F45	tilePattern.cellId	annualRing knot	paint,weathering	벗겨진 도막과 드러난 결·못 위치의 관계	C01	-	1	-	-	sampled
+brown_planks_07	F45	tilePattern.cellId	annualRing knot	moss,weathering	겹친 판의 경사와 아랫단 가림	C01	-	1	-	-	sampled
+brown_planks_08	F45	tilePattern.cellId	annualRing knot	weathering	결을 따라 깎인 깊이와 탈색 폭	C01	-	1	brown_planks_08	-	sampled
+brown_planks_09	F45	tilePattern.cellId	annualRing knot	weathering	결을 따라 깎인 깊이와 탈색 폭	C01	-	1	brown_planks_08	-	sampled
+brushed_concrete	F11	noise	aggregate pore	chipping,weathering	흙손 자국이나 빗질의 방향·고랑 간격	C02	-	1	brushed_concrete	-	sampled
+brushed_concrete_03	F11	noise	aggregate pore	chipping,weathering,microScratch	흙손 자국이나 빗질의 방향·고랑 간격	C02	-	1	-	-	sampled
+brushed_concrete_04	F11	noise	aggregate pore	chipping,weathering,microScratch	흙손 자국이나 빗질의 방향·고랑 간격	C02	-	1	-	-	sampled
+brushed_concrete_2	F11	noise	aggregate pore	chipping,weathering	흙손 자국이나 빗질의 방향·고랑 간격	C02	-	1	brushed_concrete	-	sampled
+burned_ground_01	F17	fractal	fracture sediment	chipping,weathering	흙 바탕에서 돌이 드러난 면적·높이	C05	-	1	-	-	sampled
+byzantine_stone_wall	F34	cells.random	fracture erosion	weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	aspect	render.parameter
+caban	F37	path.mask	thread fuzz	control	기모 길이와 뭉침으로 가려지는 실 비율	C07	-	1	-	resolution	sampled
+castle_brick_01	F04	brickPattern.brick	chipping pore	chipping,moss,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C01	-	1	-	-	sampled
+castle_brick_02_red	F04	brickPattern.brick	chipping pore	chipping,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C01	-	1	-	-	sampled
+castle_brick_02_white	F04	brickPattern.brick	chipping pore	chipping,paint,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C01	-	1	-	-	sampled
+castle_brick_07	F04	brickPattern.brick	chipping pore	chipping,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C01	-	1	-	-	sampled
+castle_brick_broken_06	F04	brickPattern.brick	chipping pore	crack,chipping,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C01	-	1	-	-	sampled
+castle_wall_slates	F06	brickPattern.cellId	strata erosion	weathering	돌 높이의 단별 편차와 수평 맞춤	C01	-	1	-	-	sampled
+castle_wall_varriation	F34	cells.random	fracture erosion	weathering	큰 석재의 높이 순서와 메움돌·모르타르 비율	C01	-	1	-	-	sampled
+ceiling_interior	F12	fractal	pore peeling	chipping,paint,weathering	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+ceramic_roof_01	F09	stripes.mask	pore erosion	chipping,moss,weathering	구운 흙의 색 편차와 성형·겹침의 실제 단면	C01	-	1	-	level2	sampled
+checkered_pavement_tiles	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C04	-	1	checkered_pavement_tiles	resolution	sampled
+cherry_veneer	F47	gabor	annualRing woodFiber	control	낮은 명암에서도 드러나는 도관 밀도와 결 방향	C02	-	1	angli_veneer	-	sampled
+chinese_cedar_bark	F44	gabor	bark peeling	weathering	깊은 틈의 분기·폭과 외피 두께	C02	-	1	-	-	sampled
+chinese_hackberry_bark	F44	gabor	bark peeling	weathering	얇게 벗겨지는 말림과 매끈한 기저의 차	C02	-	1	-	aspect,resolution	sampled
+chipped_concrete	F11	noise	aggregate pore	chipping,weathering	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+church_bricks_02	F04	brickPattern.brick	chipping pore	chipping,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C11	Diffuse	0	-	-	sampled
+church_bricks_03	F04	brickPattern.brick	chipping pore	crack,chipping,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C01	-	1	-	-	sampled
+clay_block_wall	F04	brickPattern.brick	chipping pore	crack,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+clay_floor_001	F12	fractal	pore peeling	crack,paint,microScratch	흙 입자·섬유와 수축 균열 간격	C04	-	1	-	resolution	sampled
+clay_plaster	F12	fractal	pore peeling	crack,weathering	흙 입자·섬유와 수축 균열 간격	C04	-	1	-	resolution	sampled
+clay_roof_tiles	F09	stripes.mask	pore erosion	chipping,weathering,microScratch	구운 흙의 색 편차와 성형·겹침의 실제 단면	C02	-	1	-	level2	sampled
+clay_roof_tiles_02	F09	stripes.mask	pore erosion	moss,weathering,microScratch	구운 흙의 색 편차와 성형·겹침의 실제 단면	C02	-	1	-	level2	sampled
+clay_roof_tiles_03	F09	stripes.mask	pore erosion	chipping,weathering,microScratch	구운 흙의 색 편차와 성형·겹침의 실제 단면	C02	-	1	-	level2	sampled
+clean_asphalt	F01	cells.random	aggregate grain	control	결합재가 메운 면적과 잔기공 간격	C02	-	1	-	few-detail	sampled
+clean_pebbles	F15	cells.distance	aggregate sediment	control	수마된 돌의 둥근 단면과 크기별 분포	C02	-	1	-	-	sampled
+cliff_side	F32	fractal	strata fracture	weathering	층별 두께와 경계를 따라 깎인 깊이	C04	-	1	-	resolution	sampled
+climbing_wall	F12	fractal	pore peeling	microScratch	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+climbing_wall_02	F11	noise	aggregate pore	microScratch	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+climbing_wall_base	F11	noise	aggregate pore	microScratch	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+coast_land_rocks_01	F32	fractal	strata fracture	crack,moss,weathering	파식 흔적과 물때 경계의 높이 분포	C02	-	1	-	-	sampled
+coast_sand_01	F18	gabor	grain sandDeposition	weathering	잔물결 파장과 젖은 경계의 기울기	C02	-	1	-	-	sampled
+coast_sand_02	F18	gabor	grain sandDeposition	control	잔물결 파장과 젖은 경계의 기울기	C02	-	1	-	-	sampled
+coast_sand_03	F18	gabor	grain sandDeposition	control	잔물결 파장과 젖은 경계의 기울기	C04	-	1	-	resolution	sampled
+coast_sand_04	F18	gabor	grain sandDeposition	control	잔물결 파장과 젖은 경계의 기울기	C02	-	1	-	-	sampled
+coast_sand_05	F18	gabor	grain sandDeposition	weathering,microScratch	잔물결 파장과 젖은 경계의 기울기	C02	-	1	-	-	sampled
+coast_sand_rocks_02	F32	fractal	strata fracture	moss,weathering	파식 흔적과 물때 경계의 높이 분포	C02	-	1	-	-	sampled
+coated_pine	F45	tilePattern.cellId	annualRing knot	microScratch	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+coated_pine_02	F45	tilePattern.cellId	annualRing knot	microScratch	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+cobblestone_01	F31	cells.edge	chipping moss	moss,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C12	AO	0	-	-	sampled
+cobblestone_02	F31	cells.edge	chipping moss	weathering,microScratch	둥근 윗면의 곡률과 돌 사이 접점 깊이	C04	-	1	-	resolution	sampled
+cobblestone_03	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C02	-	1	-	-	sampled
+cobblestone_04	F31	cells.edge	chipping moss	weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C04	-	1	-	resolution	sampled
+cobblestone_05	F31	cells.edge	chipping moss	moss,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C05	-	1	-	-	sampled
+cobblestone_color	F31	cells.edge	chipping moss	moss,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C02	-	1	-	-	sampled
+cobblestone_embedded_asphalt	F01	cells.random	aggregate grain	weathering,microScratch	골재 입경별 노출률과 돌출 높이	C04	-	1	-	resolution,few-detail	sampled
+cobblestone_floor_001	F31	cells.edge	chipping moss	moss,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C13	AO	0	-	-	sampled
+cobblestone_floor_01	F31	cells.edge	chipping moss	chipping,weathering,microScratch	불규칙한 윤곽에 따른 줄눈 폭과 채움	C01	-	1	-	-	sampled
+cobblestone_floor_02	F31	cells.edge	chipping moss	crack,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C05	-	1	-	-	sampled
+cobblestone_floor_03	F31	cells.edge	chipping moss	chipping,moss,weathering	자른 돌의 정렬 오차와 모따기 폭	C05	-	1	-	-	sampled
+cobblestone_floor_04	F31	cells.edge	chipping moss	moss,weathering,microScratch	불규칙한 윤곽에 따른 줄눈 폭과 채움	C01	-	1	-	-	sampled
+cobblestone_floor_05	F31	cells.edge	chipping moss	weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C05	-	1	-	-	sampled
+cobblestone_floor_06	F31	cells.edge	chipping moss	chipping,weathering,microScratch	불규칙한 윤곽에 따른 줄눈 폭과 채움	C04	-	1	-	resolution	sampled
+cobblestone_floor_07	F31	cells.edge	chipping moss	moss,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C05	-	1	-	-	sampled
+cobblestone_floor_08	F31	cells.edge	chipping moss	moss,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C01	-	1	-	-	sampled
+cobblestone_floor_09	F31	cells.edge	chipping moss	weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C04	-	1	-	resolution	sampled
+cobblestone_floor_13	F31	cells.edge	chipping moss	moss,weathering,microScratch	둥근 윗면의 곡률과 돌 사이 접점 깊이	C12	AO	0	-	-	sampled
+cobblestone_large_01	F31	cells.edge	chipping moss	weathering,microScratch	불규칙한 윤곽에 따른 줄눈 폭과 채움	C01	-	1	-	-	sampled
+cobblestone_pavement	F31	cells.edge	chipping moss	weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C04	-	1	-	resolution	sampled
+cobblestone_square	F31	cells.edge	chipping moss	moss,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C05	-	1	-	-	sampled
+concrete	F11	noise	aggregate pore	weathering,microScratch	판재 이음과 결의 전사 방향·반복 간격	C05	-	1	-	-	sampled
+concrete_block_wall	F05	tilePattern.tile	aggregate chipping	weathering	블록 길이 대비 깊은 기공·줄눈 폭	C02	-	1	-	-	sampled
+concrete_block_wall_02	F05	tilePattern.tile	aggregate chipping	weathering	블록 길이 대비 깊은 기공·줄눈 폭	C02	-	1	-	-	sampled
+concrete_block_wall_03	F05	tilePattern.tile	aggregate chipping	chipping,weathering,microScratch	블록 길이 대비 깊은 기공·줄눈 폭	C04	-	1	-	resolution	sampled
+concrete_brick_wall_001	F05	tilePattern.tile	aggregate chipping	weathering	벽돌 단수와 성형면의 입자 균일성	C02	-	1	-	-	sampled
+concrete_debris	F11	noise	aggregate pore	crack,chipping,microScratch	깨진 모서리의 각도와 파편 크기 분포	C02	-	1	-	few-detail	sampled
+concrete_floor	F11	noise	aggregate pore	weathering,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+concrete_floor_01	F11	noise	aggregate pore	weathering,microScratch	노출 골재 크기와 바인더 침식 깊이	C05	-	1	-	-	sampled
+concrete_floor_02	F11	noise	aggregate pore	moss,weathering,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C05	-	1	-	-	sampled
+concrete_floor_03	F11	noise	aggregate pore	chipping,weathering,microScratch	노출 골재 크기와 바인더 침식 깊이	C04	-	1	-	resolution	sampled
+concrete_floor_damaged_01	F11	noise	aggregate pore	crack,chipping,weathering,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C04	-	1	-	resolution	sampled
+concrete_floor_painted	F11	noise	aggregate pore	chipping,paint,weathering,microScratch	도막 두께·벗겨짐과 바탕 요철의 잔존율	C01	-	1	-	-	sampled
+concrete_floor_worn_001	F11	noise	aggregate pore	chipping,weathering,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C04	-	1	-	resolution	sampled
+concrete_floor_worn_02	F11	noise	aggregate pore	crack,chipping,weathering,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+concrete_layers	F11	noise	aggregate pore	crack,chipping,weathering,microScratch	판재 이음과 결의 전사 방향·반복 간격	C04	-	1	-	resolution	sampled
+concrete_layers_02	F12	fractal	pore peeling	crack,chipping,weathering,microScratch	기공과 흙손 자국의 길이 대역	C04	-	1	-	resolution	sampled
+concrete_moss	F11	noise	aggregate pore	chipping,moss,weathering,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+concrete_panels	F05	tilePattern.tile	aggregate chipping	chipping,weathering	패널 경계와 고정 구멍의 상대 위치	C02	-	1	-	-	sampled
+concrete_pavement	F05	tilePattern.tile	aggregate chipping	microScratch	포장·벽·패널 중 실제 조각의 방향과 치수부터 판별	C02	-	1	concrete_pavement	level2	sampled
+concrete_pavement_02	F05	tilePattern.tile	aggregate chipping	microScratch	포장·벽·패널 중 실제 조각의 방향과 치수부터 판별	C02	-	1	concrete_pavement	level2	sampled
+concrete_pavement_03	F05	tilePattern.tile	aggregate chipping	microScratch	포장·벽·패널 중 실제 조각의 방향과 치수부터 판별	C02	-	1	-	level2	sampled
+concrete_pavers	F05	tilePattern.tile	aggregate chipping	microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C04	-	1	-	resolution	sampled
+concrete_pavers_02	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C04	-	1	checkered_pavement_tiles	resolution	sampled
+concrete_pavers_03	F05	tilePattern.tile	aggregate chipping	moss,weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C02	-	1	-	-	sampled
+concrete_rock_path	F17	fractal	fracture sediment	weathering,microScratch	통행 폭 안팎의 암편 크기·흙 노출 차이	C02	-	1	-	-	sampled
+concrete_slab_wall	F11	noise	aggregate pore	crack,chipping,weathering	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+concrete_slab_wall_02	F11	noise	aggregate pore	weathering,microScratch	판재 이음과 결의 전사 방향·반복 간격	C02	-	1	-	-	sampled
+concrete_tile_facade	F05	tilePattern.tile	aggregate chipping	control	패널 경계와 고정 구멍의 상대 위치	C02	-	1	-	-	sampled
+concrete_tiles	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	포장·벽·패널 중 실제 조각의 방향과 치수부터 판별	C02	-	1	-	level2	sampled
+concrete_tiles_02	F05	tilePattern.tile	aggregate chipping	weathering	포장·벽·패널 중 실제 조각의 방향과 치수부터 판별	C02	-	1	-	level2	sampled
+concrete_wall_001	F12	fractal	pore peeling	crack,chipping,paint	도장 경계 안팎의 색과 거칠기 변화	C02	-	1	-	-	sampled
+concrete_wall_003	F12	fractal	pore peeling	crack,chipping,paint,weathering,microScratch	도장 경계 안팎의 색과 거칠기 변화	C04	-	1	-	resolution	sampled
+concrete_wall_004	F12	fractal	pore peeling	paint,weathering,microScratch	도장 경계 안팎의 색과 거칠기 변화	C02	-	1	-	-	sampled
+concrete_wall_005	F12	fractal	pore peeling	crack,chipping,weathering	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+concrete_wall_006	F12	fractal	pore peeling	crack,chipping,weathering,microScratch	기공과 흙손 자국의 길이 대역	C02	-	1	concrete_wall_006	-	sampled
+concrete_wall_007	F11	noise	aggregate pore	crack,chipping,weathering,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+concrete_wall_008	F12	fractal	pore peeling	crack,chipping,weathering	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+concrete_wall_009	F11	noise	aggregate pore	weathering	거푸집 자국·기포의 지름과 깊이 분포	C04	-	1	-	resolution	sampled
+container_side	F21	stripes.mask	paint corrosion	chipping,weathering,microScratch	골 간격·접힌 단면과 도막 손상 위치	C02	-	1	-	few-detail,metal	sampled
+coral_fort_wall_01	F12	fractal	pore peeling	crack,chipping,weathering	기공과 흙손 자국의 길이 대역	C04	-	1	-	resolution	sampled
+coral_fort_wall_02	F12	fractal	pore peeling	chipping,weathering	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C02	-	1	-	-	sampled
+coral_fort_wall_03	F34	cells.random	fracture erosion	chipping,weathering,microScratch	크기가 다른 돌의 맞춤과 빈틈의 연결	C04	-	1	-	resolution	sampled
+coral_gravel	F15	cells.distance	aggregate sediment	weathering	물가의 자갈 원형도와 젖음 경계	C01	-	1	coral_gravel	-	sampled
+coral_ground_02	F15	cells.distance	aggregate sediment	weathering	물가의 자갈 원형도와 젖음 경계	C01	-	1	coral_gravel	-	sampled
+coral_mud_01	F15	cells.distance	aggregate sediment	weathering	물가의 자갈 원형도와 젖음 경계	C05	-	1	-	-	sampled
+coral_stone_wall	F34	cells.random	fracture erosion	weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+corrugated_iron	F23	stripes.mask	brushing corrosion	corrosion,weathering	파형 단면의 진폭과 골 안쪽 부식률	C09	-	1	-	resolution	sampled
+corrugated_iron_02	F23	stripes.mask	brushing corrosion	weathering	파형 단면의 진폭과 골 안쪽 부식률	C09	-	1	-	resolution	sampled
+corrugated_iron_03	F23	stripes.mask	brushing corrosion	corrosion,weathering	파형 단면의 진폭과 골 안쪽 부식률	C02	-	1	-	metal	sampled
+cotton_jersey	F37	path.mask	thread fuzz	control	늘어나는 축에 따른 코의 종횡비	C07	-	1	-	few-detail	sampled
+cracked_concrete	F11	noise	aggregate pore	crack,chipping,weathering	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+cracked_concrete_02	F11	noise	aggregate pore	crack,weathering	거푸집 자국·기포의 지름과 깊이 분포	C04	-	1	-	resolution	sampled
+cracked_concrete_wall	F12	fractal	pore peeling	crack,chipping,paint,weathering	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+cracked_red_ground	F20	cells.edge	mud crack	crack,weathering	갈라진 조각의 지름과 말려 올라간 가장자리	C02	-	1	-	-	sampled
+crepe_georgette	F43	weavePattern.relief	thread stitch	control	뜬실 길이와 꼬인 실의 반사 띠 변화	C07	-	1	-	few-detail	sampled
+crepe_satin	F43	weavePattern.relief	thread stitch	control	뜬실 길이와 꼬인 실의 반사 띠 변화	C07	-	1	-	few-detail	sampled
+curly_teddy_checkered	F40	gabor	fuzz fiber	control	섬유 다발의 높이와 눌린 면적	C14	-	1	-	resolution,few-detail	sampled
+curly_teddy_natural	F40	gabor	fuzz fiber	control	섬유 다발의 높이와 눌린 면적	C15	-	1	-	resolution,few-detail	sampled
+damaged_concrete_floor	F11	noise	aggregate pore	crack,chipping,weathering	거푸집 자국·기포의 지름과 깊이 분포	C04	-	1	-	resolution	sampled
+damaged_concrete_floor_02	F11	noise	aggregate pore	crack,chipping,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+damaged_concrete_floor_03	F11	noise	aggregate pore	crack,chipping,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C04	-	1	-	resolution	sampled
+damaged_plaster	F12	fractal	pore peeling	crack,chipping,weathering	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C04	-	1	-	resolution	sampled
+damp_beach_sand	F18	gabor	grain sandDeposition	dirt	잔물결 파장과 젖은 경계의 기울기	C02	-	1	-	-	sampled
+damp_beach_sand_02	F18	gabor	grain sandDeposition	control	잔물결 파장과 젖은 경계의 기울기	C02	-	1	-	-	sampled
+damp_sand	F18	gabor	grain sandDeposition	control	잔물결 파장과 젖은 경계의 기울기	C02	-	1	-	-	sampled
+dark_brick_wall	F04	brickPattern.brick	chipping pore	weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+dark_paneled_wood	F45	tilePattern.cellId	annualRing knot	control	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+dark_planks	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C05	-	1	-	-	sampled
+dark_rock	F32	fractal	strata fracture	weathering	층별 두께와 경계를 따라 깎인 깊이	C02	-	1	-	use	sampled
+dark_rock_02	F32	fractal	strata fracture	weathering	층별 두께와 경계를 따라 깎인 깊이	C02	-	1	-	use	sampled
+dark_wood	F47	gabor	annualRing woodFiber	control	짙은 결 띠의 간격과 도관 분포	C02	-	1	-	-	sampled
+dark_wooden_planks	F45	tilePattern.cellId	annualRing knot	crack,chipping,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+dashed_anti_skid_tiles	F29	scatter.cellId	grain microScratch	dirt,weathering	시트 이음과 눌린 엠보싱의 광택 변화	C02	-	1	-	few-detail	sampled
+decrepit_wallpaper	F26	shape.mask	peeling stain	chipping,weathering,microScratch	인쇄 반복과 벗겨진 종이 뒷면의 높이 차	C02	-	1	-	few-family,few-detail	sampled
+defense_wall	F34	cells.random	fracture erosion	moss,weathering	큰 석재의 높이 순서와 메움돌·모르타르 비율	C01	-	1	-	-	sampled
+defense_wall_02	F34	cells.random	fracture erosion	moss,weathering	큰 석재의 높이 순서와 메움돌·모르타르 비율	C01	-	1	-	-	sampled
+denim_fabric	F36	weavePattern.warp	thread fading	microScratch	능직 대각선의 방향·주기와 탈색 위치	C01	-	1	-	level2	sampled
+denim_fabric_03	F36	weavePattern.warp	thread fading	control	능직 대각선의 방향·주기와 탈색 위치	C07	-	1	-	resolution,level2	sampled
+denim_fabric_04	F36	weavePattern.warp	thread fading	control	능직 대각선의 방향·주기와 탈색 위치	C07	-	1	-	resolution,level2	sampled
+denim_fabric_05	F36	weavePattern.warp	thread fading	control	능직 대각선의 방향·주기와 탈색 위치	C07	-	1	-	resolution,level2	sampled
+denim_fabric_06	F36	weavePattern.warp	thread fading	microScratch	능직 대각선의 방향·주기와 탈색 위치	C02	-	1	-	level2	sampled
+denmin_fabric_02	F36	weavePattern.warp	thread fading	microScratch	능직 대각선의 방향·주기와 탈색 위치	C02	-	1	-	level2	sampled
+dense_sand	F18	gabor	grain sandDeposition	microScratch	눌린 윤곽·깊이와 주변 밀려난 모래의 양	C02	-	1	-	-	sampled
+diagonal_parquet	F45	tilePattern.cellId	annualRing knot	control	조각별 결 회전과 이음의 교차 규칙	C04	-	1	-	resolution	sampled
+diamond_concrete_pavers	F05	tilePattern.tile	aggregate chipping	microScratch	포장·벽·패널 중 실제 조각의 방향과 치수부터 판별	C02	-	1	-	level2	sampled
+dirt	F20	cells.edge	mud crack	control	작은 흙덩이의 크기와 바닥 노출률	C02	-	1	-	-	sampled
+dirt_aerial_02	F20	cells.edge	mud crack	crack,weathering	누른 띠의 높이 분산과 주변 입경	C01	-	1	-	-	sampled
+dirt_aerial_03	F20	cells.edge	mud crack	weathering	누른 띠의 높이 분산과 주변 입경	C01	-	1	-	-	sampled
+dirt_floor	F13	scatter.mask	organicGrowth sediment	control	유기물 입경과 흙의 작은 함몰 분포	C02	-	1	-	-	sampled
+dirty_carpet	F35	weavePattern.over	thread fuzz	weathering,microScratch	보풀 길이와 눌림 방향별 반사 변화	C02	-	1	-	few-detail	sampled
+dirty_concrete	F11	noise	aggregate pore	chipping,weathering	거푸집 자국·기포의 지름과 깊이 분포	C01	-	1	-	-	sampled
+dirty_tiles	F08	tilePattern.tile	pore dust	chipping,microScratch	무유약 면의 기공 밀도와 모서리 닳음	C04	-	1	-	resolution,level2	sampled
+distressed_painted_planks	F45	tilePattern.cellId	annualRing knot	chipping,paint,weathering,microScratch	벗겨진 도막과 드러난 결·못 위치의 관계	C04	-	1	-	resolution	sampled
+double_brick_floor	F04	brickPattern.brick	chipping pore	crack,chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+dry_decay_leaves	F13	scatter.mask	organicGrowth sediment	weathering	잎 크기·방향·겹침과 바탕의 노출률	C04	-	1	-	resolution	sampled
+dry_ground_01	F20	cells.edge	mud crack	crack	갈라진 조각의 지름과 말려 올라간 가장자리	C01	-	1	-	-	sampled
+dry_ground_rocks	F17	fractal	fracture sediment	crack	흙 바탕에서 돌이 드러난 면적·높이	C01	-	1	-	-	sampled
+dry_mud_field_001	F20	cells.edge	mud crack	control	누른 띠의 높이 분산과 주변 입경	C04	-	1	-	resolution	sampled
+dry_river_pebbles	F15	cells.distance	aggregate sediment	weathering	수마된 돌의 둥근 단면과 크기별 분포	C02	-	1	-	-	sampled
+dry_riverbed_rock	F32	fractal	strata fracture	crack,weathering	절리의 교차각과 파단면 거칠기 대역	C04	-	1	-	resolution	sampled
+embedded_plank_flooring	F45	tilePattern.cellId	annualRing knot	microScratch	판재와 띠쇠·조립 경계 등 복합 부위부터 확인	C02	-	1	-	level2	sampled
+embedded_rock_floor	F11	noise	aggregate pore	chipping,weathering	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+eucalyptus_bark	F44	gabor	bark peeling	moss,weathering	얇게 벗겨지는 말림과 매끈한 기저의 차	C02	-	1	-	-	sampled
+european_walnut_veneer_04	F47	gabor	annualRing woodFiber	control	물결 결의 곡률과 도관·색 대역의 상관	C02	-	1	american_walnut_veneer	-	sampled
+european_walnut_veneer_05	F47	gabor	annualRing woodFiber	control	물결 결의 곡률과 도관·색 대역의 상관	C02	-	1	american_walnut_veneer	-	sampled
+excavated_soil_wall	F20	cells.edge	mud crack	control	작은 흙덩이의 크기와 바닥 노출률	C04	-	1	-	resolution	sampled
+exterior_wall_cladding	F04	brickPattern.brick	chipping pore	weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+exterior_wall_cladding_02	F04	brickPattern.brick	chipping pore	control	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+exterior_wall_cladding_03	F12	fractal	pore peeling	paint	도장 경계 안팎의 색과 거칠기 변화	C02	-	1	-	-	sampled
+fabric_leather_01	F38	cells.facet	pore microScratch	weathering,microScratch	모공과 접힘 주름의 길이 대역·광택 차	C01	-	1	-	-	sampled
+fabric_leather_02	F38	cells.facet	pore microScratch	weathering,microScratch	모공과 접힘 주름의 길이 대역·광택 차	C01	-	1	-	-	sampled
+fabric_pattern_05	F43	weavePattern.relief	thread stitch	control	격자 색 반복과 실제 직조 주기의 분리	C16	Diffuse,Displacement	0	-	-	sampled
+fabric_pattern_07	F43	weavePattern.relief	thread stitch	control	격자 색 반복과 실제 직조 주기의 분리	C17	Diffuse,Displacement	0	-	-	sampled
+factory_brick	F04	brickPattern.brick	chipping pore	chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C01	-	1	-	-	sampled
+factory_wall	F23	stripes.mask	brushing corrosion	weathering,microScratch	파형 단면의 진폭과 골 안쪽 부식률	C18	-	1	-	metal	sampled
+farm_furrows	F20	cells.edge	mud crack	dirt	작은 흙덩이의 크기와 바닥 노출률	C02	-	1	-	-	sampled
+farm_soil	F20	cells.edge	mud crack	dirt	작은 흙덩이의 크기와 바닥 노출률	C02	-	1	-	-	sampled
+faux_fur_geometric	F40	gabor	fuzz fiber	control	털의 방향장과 외곽 잔털의 실제 가림	C19	AO	0	-	aspect,resolution,few-detail	sampled
+fever_tree_bark	F44	gabor	bark peeling	weathering	표피 흉터·마디의 간격과 섬유 방향	C02	-	1	-	-	sampled
+fine_grained_wood	F45	tilePattern.cellId	annualRing knot	chipping,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C20	Displacement	0	-	-	sampled
+flamed_black_veneer	F47	gabor	annualRing woodFiber	control	짙은 결 띠의 간격과 도관 분포	C02	-	1	flamed_black_veneer	-	sampled
+floor_bricks_02	F04	brickPattern.brick	chipping pore	crack,chipping,moss,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C21	-	1	-	resolution	sampled
+floor_klinkers_01	F04	brickPattern.brick	chipping pore	chipping,moss,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C05	-	1	-	-	sampled
+floor_klinkers_04	F04	brickPattern.brick	chipping pore	moss,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C05	-	1	-	-	sampled
+floor_pattern_01	F31	cells.edge	chipping moss	moss,weathering	자른 돌의 정렬 오차와 모따기 폭	C05	-	1	-	-	sampled
+floor_pattern_02	F31	cells.edge	chipping moss	moss,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C01	-	1	-	-	sampled
+floor_pavement	F05	tilePattern.tile	aggregate chipping	crack,chipping,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C02	-	1	-	-	sampled
+floor_pebbles_01	F15	cells.distance	aggregate sediment	control	수마된 돌의 둥근 단면과 크기별 분포	C05	-	1	-	-	sampled
+floor_tiles_02	F33	tilePattern.tile	mineralVein microScratch	microScratch	맥의 분기·굵기와 판 경계에서의 연결	C01	-	1	-	-	sampled
+floor_tiles_04	F33	tilePattern.tile	mineralVein microScratch	crack,microScratch	맥의 분기·굵기와 판 경계에서의 연결	C05	-	1	-	-	sampled
+floor_tiles_06	F33	tilePattern.tile	mineralVein microScratch	microScratch	맥의 분기·굵기와 판 경계에서의 연결	C18	-	1	-	-	sampled
+floor_tiles_08	F08	tilePattern.tile	pore dust	microScratch	무유약 면의 기공 밀도와 모서리 닳음	C18	-	1	-	level2	sampled
+floor_tiles_09	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C18	-	1	-	-	sampled
+floral_jacquard	F39	weavePattern.over	thread stitch	control	꽃무늬 윤곽과 실 방향의 상대적 반복	C07	-	1	-	resolution,few-family,few-detail	sampled
+flour	F24	noise	grain dust	control	입경·뭉침 크기와 가장자리의 미세 음영	C04	-	1	-	resolution,few-family,few-detail	sampled
+flower_scattered_asphalt	F01	cells.random	aggregate grain	crack,weathering,microScratch	주행 띠 안팎의 노출률과 광택 차이	C02	-	1	-	-	sampled
+flower_scattered_dirt	F20	cells.edge	mud crack	control	작은 흙덩이의 크기와 바닥 노출률	C02	-	1	-	-	sampled
+flower_scattered_gravel	F15	cells.distance	aggregate sediment	control	바퀴 띠 안팎의 다짐과 입자 간격	C02	-	1	-	-	sampled
+forest_floor	F13	scatter.mask	organicGrowth sediment	dirt	잎 크기·방향·겹침과 바탕의 노출률	C02	-	1	-	-	sampled
+forest_ground_04	F13	scatter.mask	organicGrowth sediment	dirt	유기물 입경과 흙의 작은 함몰 분포	C02	-	1	-	-	sampled
+forest_ground_05	F13	scatter.mask	organicGrowth sediment	dirt	유기물 입경과 흙의 작은 함몰 분포	C04	-	1	-	resolution	sampled
+forest_ground_06	F13	scatter.mask	organicGrowth sediment	dirt	유기물 입경과 흙의 작은 함몰 분포	C02	-	1	-	-	sampled
+forest_leaves_02	F13	scatter.mask	organicGrowth sediment	moss	이끼 군집 폭과 습한 저지대의 상관	C02	-	1	-	few-detail	sampled
+forest_leaves_03	F13	scatter.mask	organicGrowth sediment	dirt	잎 크기·방향·겹침과 바탕의 노출률	C02	-	1	-	-	sampled
+forest_leaves_04	F13	scatter.mask	organicGrowth sediment	dirt	잎 크기·방향·겹침과 바탕의 노출률	C02	-	1	-	-	sampled
+forrest_ground_01	F13	scatter.mask	organicGrowth sediment	dirt,moss	잎 크기·방향·겹침과 바탕의 노출률	C01	-	1	-	-	sampled
+forrest_ground_03	F13	scatter.mask	organicGrowth sediment	weathering	침엽 길이와 다발 밀도·교차 순서	C05	-	1	-	few-detail	sampled
+forrest_sand_01	F13	scatter.mask	organicGrowth sediment	dirt	유기물 입경과 흙의 작은 함몰 분포	C05	-	1	-	-	sampled
+ganges_river_pebbles	F15	cells.distance	aggregate sediment	-	수마된 돌의 둥근 단면과 크기별 분포	C04	-	1	-	resolution,condition	sampled
+garage_floor	F11	noise	aggregate pore	crack,chipping,weathering	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+gingham_check	F43	weavePattern.relief	thread stitch	control	격자 색 반복과 실제 직조 주기의 분리	C07	-	1	-	resolution	sampled
+granite_tile	F33	tilePattern.tile	mineralVein microScratch	control	결정 입경·반사 입자의 면적 비율	C02	-	1	-	-	sampled
+granite_tile_02	F33	tilePattern.tile	mineralVein microScratch	control	결정 입경·반사 입자의 면적 비율	C02	-	1	-	-	sampled
+granite_tile_03	F33	tilePattern.tile	mineralVein microScratch	control	결정 입경·반사 입자의 면적 비율	C02	-	1	-	-	sampled
+granite_tile_04	F33	tilePattern.tile	mineralVein microScratch	weathering,microScratch	결정 입경·반사 입자의 면적 비율	C02	-	1	-	-	sampled
+granite_wall	F34	cells.random	fracture erosion	weathering	큰 석재의 높이 순서와 메움돌·모르타르 비율	C02	-	1	-	-	sampled
+granular_concrete	F11	noise	aggregate pore	control	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+grass_concrete_pavement	F05	tilePattern.tile	aggregate chipping	moss,weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C22	-	1	-	-	sampled
+grass_ground	F14	gabor	fiber fading	dirt	맨땅 노출률과 마른 잎의 방향 편차	C04	-	1	-	resolution	sampled
+grass_path_2	F17	fractal	fracture sediment	microScratch	통행 폭 안팎의 암편 크기·흙 노출 차이	C05	-	1	grass_path_2	-	sampled
+grass_path_3	F17	fractal	fracture sediment	microScratch	통행 폭 안팎의 암편 크기·흙 노출 차이	C05	-	1	grass_path_2	-	sampled
+grassy_cobblestone	F31	cells.edge	chipping moss	moss,weathering	불규칙한 윤곽에 따른 줄눈 폭과 채움	C22	-	1	-	-	sampled
+gravel	F15	cells.distance	aggregate sediment	control	바퀴 띠 안팎의 다짐과 입자 간격	C02	-	1	gravel	-	sampled
+gravel_concrete	F11	noise	aggregate pore	control	노출 골재 크기와 바인더 침식 깊이	C23	-	1	-	-	sampled
+gravel_concrete_02	F11	noise	aggregate pore	chipping	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+gravel_concrete_03	F11	noise	aggregate pore	weathering	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+gravel_concrete_04	F11	noise	aggregate pore	weathering	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+gravel_embedded_concrete	F11	noise	aggregate pore	control	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+gravel_embedded_concrete_02	F11	noise	aggregate pore	control	노출 골재 크기와 바인더 침식 깊이	C04	-	1	-	resolution	sampled
+gravel_floor	F15	cells.distance	aggregate sediment	control	바퀴 띠 안팎의 다짐과 입자 간격	C02	-	1	-	-	sampled
+gravel_floor_02	F15	cells.distance	aggregate sediment	control	바퀴 띠 안팎의 다짐과 입자 간격	C02	-	1	gravel	-	sampled
+gravel_floor_03	F15	cells.distance	aggregate sediment	control	바퀴 띠 안팎의 다짐과 입자 간격	C04	-	1	-	resolution	sampled
+gravel_floor_04	F15	cells.distance	aggregate sediment	weathering	모래에 묻힌 깊이와 자갈 사이의 미세결	C04	-	1	-	resolution	sampled
+gravel_ground_01	F15	cells.distance	aggregate sediment	control	파쇄 입자의 모서리 각도·입경 분포	C01	-	1	gravel_ground_01	-	sampled
+gravel_road	F03	stripes.mask	aggregate microScratch	weathering,microScratch	자갈 사이 역청의 연결 비율과 돌출량	C04	-	1	-	resolution,few-detail	sampled
+gravel_stones	F15	cells.distance	aggregate sediment	control	바퀴 띠 안팎의 다짐과 입자 간격	C04	-	1	-	resolution	sampled
+gravelly_sand	F15	cells.distance	aggregate sediment	control	모래에 묻힌 깊이와 자갈 사이의 미세결	C04	-	1	-	resolution	sampled
+gray_rocks	F17	fractal	fracture sediment	weathering	지형 기복과 독립 돌의 비중을 길이 대역별로 판별	C02	-	1	-	level2	sampled
+green_metal_rust	F23	stripes.mask	brushing corrosion	paint,corrosion,weathering,microScratch	판의 큰 휨과 연마 흠집의 방향 분리	C05	-	1	-	metal	sampled
+green_rough_planks	F45	tilePattern.cellId	annualRing knot	chipping,paint,weathering,microScratch	벗겨진 도막과 드러난 결·못 위치의 관계	C05	-	1	-	-	sampled
+grey_cartago_01	F33	tilePattern.tile	mineralVein microScratch	control	반사 띠 폭과 잔여 미세 긁힘의 방향	C04	-	1	-	resolution	sampled
+grey_cartago_02	F33	tilePattern.tile	mineralVein microScratch	control	반사 띠 폭과 잔여 미세 긁힘의 방향	C04	-	1	-	resolution	sampled
+grey_cartago_03	F33	tilePattern.tile	mineralVein microScratch	control	반사 띠 폭과 잔여 미세 긁힘의 방향	C04	-	1	-	resolution	sampled
+grey_lati_veneer	F47	gabor	annualRing woodFiber	control	낮은 명암에서도 드러나는 도관 밀도와 결 방향	C02	-	1	angli_veneer	-	sampled
+grey_oak_veneer_01	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+grey_oak_veneer_02	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+grey_plaster	F12	fractal	pore peeling	moss,weathering	기공과 흙손 자국의 길이 대역	C05	-	1	-	-	sampled
+grey_plaster_02	F12	fractal	pore peeling	crack,chipping,weathering,microScratch	기공과 흙손 자국의 길이 대역	C05	-	1	-	-	sampled
+grey_plaster_03	F12	fractal	pore peeling	weathering,microScratch	기공과 흙손 자국의 길이 대역	C01	-	1	-	-	sampled
+grey_roof_01	F07	tilePattern.tile	microScratch	weathering	유약 반사 띠의 폭과 줄눈에서 끊기는 위치	C05	-	1	-	-	sampled
+grey_roof_tiles	F09	stripes.mask	pore erosion	chipping,moss,weathering	구운 흙의 색 편차와 성형·겹침의 실제 단면	C05	-	1	-	level2	sampled
+grey_roof_tiles_02	F33	tilePattern.tile	mineralVein microScratch	chipping,moss,weathering	쪼개짐 방향과 얇은 단차의 면적 분포	C01	-	1	-	-	sampled
+grey_stone_path	F31	cells.edge	chipping moss	moss,weathering,microScratch	불규칙한 윤곽에 따른 줄눈 폭과 채움	C04	-	1	-	resolution	sampled
+grey_tiles	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	성형 모서리의 반경과 면 안의 골재 크기	C04	-	1	-	resolution	sampled
+grooved_concrete_driveway	F11	noise	aggregate pore	weathering	흙손 자국이나 빗질의 방향·고랑 간격	C02	-	1	-	-	sampled
+ground_grey	F15	cells.distance	aggregate sediment	weathering	파쇄 입자의 모서리 각도·입경 분포	C01	-	1	-	-	sampled
+hacked_concrete	F11	noise	aggregate pore	chipping	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+hangar_concrete_floor	F11	noise	aggregate pore	crack,chipping,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+herringbone_brick	F04	brickPattern.brick	chipping pore	weathering,microScratch	두 방향의 접합각과 꺾이는 줄눈의 연속성	C04	-	1	-	resolution	sampled
+herringbone_brick_02	F04	brickPattern.brick	chipping pore	weathering,microScratch	두 방향의 접합각과 꺾이는 줄눈의 연속성	C02	-	1	-	-	sampled
+herringbone_brick_03	F04	brickPattern.brick	chipping pore	weathering,microScratch	두 방향의 접합각과 꺾이는 줄눈의 연속성	C04	-	1	-	resolution	sampled
+herringbone_concrete_tile	F05	tilePattern.tile	aggregate chipping	chipping,weathering,microScratch	지그재그 방향에 따른 포장재 끝의 맞물림	C02	-	1	herringbone_concrete_tile	-	sampled
+herringbone_concrete_tile_02	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	지그재그 방향에 따른 포장재 끝의 맞물림	C04	-	1	-	resolution	sampled
+herringbone_concrete_tile_03	F05	tilePattern.tile	aggregate chipping	dirt,microScratch	지그재그 방향에 따른 포장재 끝의 맞물림	C02	-	1	-	-	sampled
+herringbone_parquet	F45	tilePattern.cellId	annualRing knot	control	조각별 결 회전과 이음의 교차 규칙	C04	-	1	-	resolution	sampled
+herringbone_pavement	F04	brickPattern.brick	chipping pore	weathering,microScratch	두 방향의 접합각과 꺾이는 줄눈의 연속성	C02	-	1	-	-	sampled
+herringbone_pavement_02	F05	tilePattern.tile	aggregate chipping	chipping,weathering,microScratch	지그재그 방향에 따른 포장재 끝의 맞물림	C04	-	1	-	resolution	sampled
+herringbone_pavement_03	F04	brickPattern.brick	chipping pore	chipping,moss,weathering,microScratch	두 방향의 접합각과 꺾이는 줄눈의 연속성	C04	-	1	-	resolution	sampled
+herringbone_pavement_04	F05	tilePattern.tile	aggregate chipping	chipping,weathering,microScratch	지그재그 방향에 따른 포장재 끝의 맞물림	C02	-	1	herringbone_concrete_tile	-	sampled
+hessian_230	F41	weavePattern.weft	fiber thread	control	굵은 실의 간격과 배경이 보이는 구멍 분포	C24	-	1	-	level2,few-family	sampled
+hessian_380	F41	weavePattern.weft	fiber thread	control	굵은 실의 간격과 배경이 보이는 구멍 분포	C24	-	1	-	resolution,level2,few-family	sampled
+hexagonal_concrete_paving	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C02	-	1	-	-	sampled
+hinoki_planks	F45	tilePattern.cellId	annualRing knot	control	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+interior_tiles	F07	tilePattern.tile	microScratch	microScratch	유약 반사 띠의 폭과 줄눈에서 끊기는 위치	C04	-	1	-	resolution	sampled
+interlocking_concrete_pavers	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C04	-	1	-	resolution	sampled
+japanese_camphor_bark	F44	gabor	bark peeling	weathering	깊은 틈의 분기·폭과 외피 두께	C02	-	1	-	-	sampled
+japanese_cedar_bark	F44	gabor	bark peeling	weathering	깊은 틈의 분기·폭과 외피 두께	C02	-	1	-	resolution	sampled
+japanese_cedar_planks	F45	tilePattern.cellId	annualRing knot	microScratch	톱질 주기와 수종 고유 결 방향의 분리	C02	-	1	-	-	sampled
+japanese_hackberry_bark	F44	gabor	bark peeling	moss	세로 홈 간격과 능선 단면 변화	C02	-	1	-	-	sampled
+japanese_stone_wall	F06	brickPattern.cellId	strata erosion	weathering,microScratch	돌 높이의 단별 편차와 수평 맞춤	C02	-	1	-	-	sampled
+japanese_sycamore	F44	gabor	bark peeling	weathering	얇게 벗겨지는 말림과 매끈한 기저의 차	C02	-	1	-	resolution	sampled
+japanese_wooden_wall	F45	tilePattern.cellId	annualRing knot	weathering	벗겨진 도막과 드러난 결·못 위치의 관계	C04	-	1	-	resolution	sampled
+japanese_zelkova_bark	F44	gabor	bark peeling	weathering	얇게 벗겨지는 말림과 매끈한 기저의 차	C02	-	1	-	-	sampled
+jersey_melange	F37	path.mask	thread fuzz	control	늘어나는 축에 따른 코의 종횡비	C07	-	1	-	resolution,few-detail	sampled
+jogging_melange	F37	path.mask	thread fuzz	control	기모 길이와 뭉침으로 가려지는 실 비율	C07	-	1	-	resolution	sampled
+jolcham_oak_bark_01	F44	gabor	bark peeling	moss,weathering	깊은 틈의 분기·폭과 외피 두께	C02	-	1	-	resolution	sampled
+kitchen_wood	F45	tilePattern.cellId	annualRing knot	control	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+knitted_fleece	F37	path.mask	thread fuzz	control	기모 길이와 뭉침으로 가려지는 실 비율	C07	-	1	-	resolution	sampled
+knotted_pine_bark	F44	gabor	bark peeling	moss	비늘 조각의 크기와 줄기 축 정렬	C02	-	1	-	few-detail	sampled
+lacquered_cherry_wood	F45	tilePattern.cellId	annualRing knot	microScratch	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+laminate_floor	F46	scatter.mask	woodFiber fiber	chipping,microScratch	인쇄 결의 반복과 실제 요철의 정렬 여부	C02	-	1	-	-	sampled
+laminate_floor_02	F46	scatter.mask	woodFiber fiber	control	인쇄 결의 반복과 실제 요철의 정렬 여부	C02	-	1	-	-	sampled
+laminate_floor_03	F46	scatter.mask	woodFiber fiber	control	인쇄 결의 반복과 실제 요철의 정렬 여부	C02	-	1	-	-	sampled
+large_floor_tiles_02	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C01	-	1	-	-	sampled
+large_grey_tiles	F33	tilePattern.tile	mineralVein microScratch	crack,chipping,moss,weathering	판석 두께 편차와 모서리 불규칙성	C01	-	1	-	-	sampled
+large_pebbles	F31	cells.edge	chipping moss	weathering,microScratch	둥근 윗면의 곡률과 돌 사이 접점 깊이	C02	-	1	-	-	sampled
+large_red_bricks	F04	brickPattern.brick	chipping pore	weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C01	-	1	-	-	sampled
+large_sandstone_blocks	F06	brickPattern.cellId	strata erosion	weathering,microScratch	잘린 면에서 사암 결의 방향과 침식 깊이	C02	-	1	-	-	sampled
+large_sandstone_blocks_01	F06	brickPattern.cellId	strata erosion	moss,weathering	잘린 면에서 사암 결의 방향과 침식 깊이	C01	-	1	-	-	sampled
+large_square_pattern_01	F05	tilePattern.tile	aggregate chipping	moss	요철의 대응과 이웃 조각의 빈틈·겹침	C01	-	1	-	-	sampled
+leaf_scattered_gravel	F13	scatter.mask	organicGrowth sediment	dirt	잎 크기·방향·겹침과 바탕의 노출률	C02	-	1	-	-	sampled
+leafy_grass	F14	gabor	fiber fading	-	잎 길이별 피복과 사광에서의 자가 가림	C22	-	1	-	few-detail,condition	sampled
+leather_red_02	F38	cells.facet	pore microScratch	control	모공과 접힘 주름의 길이 대역·광택 차	C25	Diffuse	0	-	-	sampled
+leather_red_03	F38	cells.facet	pore microScratch	control	모공과 접힘 주름의 길이 대역·광택 차	C25	Diffuse	0	-	-	sampled
+leather_white	F38	cells.facet	pore microScratch	control	모공과 접힘 주름의 길이 대역·광택 차	C02	-	1	-	-	sampled
+leaves_forest_ground	F13	scatter.mask	organicGrowth sediment	weathering	잎 크기·방향·겹침과 바탕의 노출률	C02	-	1	-	-	sampled
+lichen_rock	F32	fractal	strata fracture	moss,weathering	지의류와 두꺼운 이끼의 면적·단차 분리	C02	-	1	-	use	sampled
+linoleum_brown	F30	tilePattern.cellId	stain microScratch	weathering	인쇄 얼룩과 표면 코팅 닳음의 공간 상관	C02	-	1	-	few-family,few-detail	sampled
+long_white_tiles	F07	tilePattern.tile	microScratch	chipping,weathering,microScratch	유약 반사 띠의 폭과 줄눈에서 끊기는 위치	C04	-	1	-	resolution	sampled
+low_tide_rocks	F15	cells.distance	aggregate sediment	control	물가의 자갈 원형도와 젖음 경계	C02	-	1	-	-	sampled
+macro_flour	F24	noise	grain dust	control	입경·뭉침 크기와 가장자리의 미세 음영	C04	-	1	-	resolution,few-family,few-detail	sampled
+marble_01	F33	tilePattern.tile	mineralVein microScratch	control	맥의 분기·굵기와 판 경계에서의 연결	C18	-	1	-	-	sampled
+marble_cliff_01	F32	fractal	strata fracture	crack,weathering	결정 띠의 휘어짐과 암체 내부의 연속성	C02	-	1	-	use	sampled
+marble_cliff_02	F32	fractal	strata fracture	crack,weathering	결정 띠의 휘어짐과 암체 내부의 연속성	C02	-	1	-	use	sampled
+marble_cliff_03	F32	fractal	strata fracture	crack,weathering	결정 띠의 휘어짐과 암체 내부의 연속성	C02	-	1	-	use	sampled
+marble_cliff_04	F32	fractal	strata fracture	crack,weathering	결정 띠의 휘어짐과 암체 내부의 연속성	C02	-	1	-	use	sampled
+marble_cliff_05	F32	fractal	strata fracture	crack,chipping,weathering	결정 띠의 휘어짐과 암체 내부의 연속성	C02	-	1	-	use	sampled
+marble_cliff_06	F32	fractal	strata fracture	crack,weathering	결정 띠의 휘어짐과 암체 내부의 연속성	C02	-	1	-	use	sampled
+marble_mosaic_tiles	F10	cells.facet	aggregate microScratch	control	낱조각 크기·색 군집과 줄눈의 연결	C04	-	1	-	resolution,few-detail	sampled
+marble_rock_01	F32	fractal	strata fracture	crack,weathering	결정 띠의 휘어짐과 암체 내부의 연속성	C02	-	1	-	use	sampled
+marble_rock_02	F32	fractal	strata fracture	crack,chipping,weathering	결정 띠의 휘어짐과 암체 내부의 연속성	C02	-	1	-	use	sampled
+marble_rock_03	F32	fractal	strata fracture	crack,chipping,weathering	결정 띠의 휘어짐과 암체 내부의 연속성	C02	-	1	-	use	sampled
+marble_tiles	F33	tilePattern.tile	mineralVein microScratch	chipping,weathering	맥의 분기·굵기와 판 경계에서의 연결	C02	-	1	-	-	sampled
+medieval_blocks_02	F06	brickPattern.cellId	strata erosion	chipping,weathering	잘린 면에서 사암 결의 방향과 침식 깊이	C05	-	1	-	-	sampled
+medieval_blocks_03	F06	brickPattern.cellId	strata erosion	weathering,microScratch	돌 높이의 단별 편차와 수평 맞춤	C02	-	1	-	-	sampled
+medieval_blocks_05	F31	cells.edge	chipping moss	chipping,weathering,microScratch	불규칙한 윤곽에 따른 줄눈 폭과 채움	C05	-	1	-	-	sampled
+medieval_blocks_06	F06	brickPattern.cellId	strata erosion	chipping,weathering	돌 높이의 단별 편차와 수평 맞춤	C01	-	1	-	-	sampled
+medieval_red_brick	F04	brickPattern.brick	chipping pore	chipping,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+medieval_wall_01	F12	fractal	pore peeling	crack,chipping,weathering	기공과 흙손 자국의 길이 대역	C05	-	1	-	-	sampled
+medieval_wall_02	F34	cells.random	fracture erosion	crack,chipping,weathering,microScratch	크기가 다른 돌의 맞춤과 빈틈의 연결	C04	-	1	-	resolution	sampled
+medieval_wood	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C05	-	1	-	-	sampled
+metal_grate_rusty	F22	checker	brushing oxidation	chipping,corrosion,weathering,microScratch	개구 면적과 사선 시점의 실제 투과·가림	C26	-	1	-	few-detail	sampled
+metal_plate	F22	checker	brushing oxidation	chipping,paint,corrosion,microScratch	돌기 길이와 교차 방향·눌린 반사 띠	C27	-	1	-	few-detail	sampled
+metal_plate_02	F23	stripes.mask	brushing corrosion	chipping,corrosion,microScratch	판의 큰 휨과 연마 흠집의 방향 분리	C26	-	1	-	-	sampled
+metasequoia_bark	F44	gabor	bark peeling	moss,weathering	세로 홈 간격과 능선 단면 변화	C02	-	1	-	-	sampled
+mixed_brick_wall	F04	brickPattern.brick	chipping pore	chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+mixed_rock_tiles	F33	tilePattern.tile	mineralVein microScratch	weathering,microScratch	돌 종류별 군집과 같은 줄눈의 연속성	C02	-	1	-	-	sampled
+mixed_stone_tiles	F33	tilePattern.tile	mineralVein microScratch	control	돌 종류별 군집과 같은 줄눈의 연속성	C02	-	1	-	-	sampled
+mocha_oak_veneer	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+monastery_stone_floor	F33	tilePattern.tile	mineralVein microScratch	chipping,weathering,microScratch	쪼개짐 방향과 얇은 단차의 면적 분포	C02	-	1	-	-	sampled
+moon_01	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	moon_01	resolution	sampled
+moon_02	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	moon_01	resolution	sampled
+moon_03	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	moon_03	resolution	sampled
+moon_04	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	moon_03	resolution	sampled
+moon_dusted_01	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	moon_dusted_01	resolution	sampled
+moon_dusted_02	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	moon_dusted_02	resolution	sampled
+moon_dusted_03	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	moon_dusted_02	resolution	sampled
+moon_dusted_04	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	-	resolution	sampled
+moon_dusted_05	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	-	resolution	sampled
+moon_flat_macro_01	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	moon_dusted_01	resolution	sampled
+moon_flat_macro_02	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C28	-	1	-	resolution	sampled
+moon_footprints_01	F16	cells.edge	grain erosion	microScratch	발자국·주행 궤적의 반복과 눌린 테두리	C28	-	1	-	aspect,resolution	sampled
+moon_footprints_02	F16	cells.edge	grain erosion	microScratch	발자국·주행 궤적의 반복과 눌린 테두리	C02	-	1	-	resolution	sampled
+moon_macro_01	F16	cells.edge	grain erosion	control	촬영 폭에 따른 큰 기복과 미세 표토의 분리	C04	-	1	moon_dusted_02	resolution	sampled
+moon_meteor_01	F16	cells.edge	grain erosion	chipping	분화구 지름 대비 테두리 높이와 함몰 깊이	C04	-	1	moon_meteor_01	resolution,few-detail	sampled
+moon_meteor_02	F16	cells.edge	grain erosion	chipping	분화구 지름 대비 테두리 높이와 함몰 깊이	C04	-	1	moon_meteor_01	resolution,few-detail	sampled
+moon_track_01	F16	cells.edge	grain erosion	microScratch	발자국·주행 궤적의 반복과 눌린 테두리	C28	-	1	-	aspect,resolution	sampled
+moon_track_02	F16	cells.edge	grain erosion	microScratch	발자국·주행 궤적의 반복과 눌린 테두리	C29	-	1	-	aspect,resolution	sampled
+moon_track_03	F16	cells.edge	grain erosion	microScratch	발자국·주행 궤적의 반복과 눌린 테두리	C02	-	1	-	aspect,resolution	sampled
+moon_track_04	F16	cells.edge	grain erosion	microScratch	발자국·주행 궤적의 반복과 눌린 테두리	C30	-	1	-	aspect,resolution	sampled
+moss_wood	F45	tilePattern.cellId	annualRing knot	moss,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C05	-	1	-	-	sampled
+mossy_brick	F04	brickPattern.brick	chipping pore	moss,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+mossy_brick_floor	F04	brickPattern.brick	chipping pore	moss,weathering,microScratch	두 방향의 접합각과 꺾이는 줄눈의 연속성	C02	-	1	-	-	sampled
+mossy_cobblestone	F31	cells.edge	chipping moss	moss,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C02	-	1	-	-	sampled
+mossy_rock	F32	fractal	strata fracture	crack,moss,weathering	지의류와 두꺼운 이끼의 면적·단차 분리	C02	-	1	-	-	sampled
+mossy_sandstone	F06	brickPattern.cellId	strata erosion	moss,weathering,microScratch	잘린 면에서 사암 결의 방향과 침식 깊이	C02	-	1	-	-	sampled
+mossy_stone_wall	F34	cells.random	fracture erosion	chipping,moss,weathering,microScratch	크기가 다른 돌의 맞춤과 빈틈의 연결	C04	-	1	-	resolution	sampled
+mud_cracked_dry_03	F20	cells.edge	mud crack	crack,chipping	갈라진 조각의 지름과 말려 올라간 가장자리	C02	-	1	-	-	sampled
+mud_cracked_dry_riverbed_002	F20	cells.edge	mud crack	crack,chipping,weathering	갈라진 조각의 지름과 말려 올라간 가장자리	C02	-	1	-	-	sampled
+mud_forest	F20	cells.edge	mud crack	weathering	고인 물의 경계와 지면 높이의 일관성	C02	-	1	-	-	sampled
+muddy_tracks	F20	cells.edge	mud crack	chipping,weathering	바퀴 폭·무늬 피치와 옆으로 밀린 점토	C02	-	1	-	few-detail	sampled
+multicolored_pebble_floor	F31	cells.edge	chipping moss	control	둥근 윗면의 곡률과 돌 사이 접점 깊이	C02	-	1	-	-	sampled
+natural_walnut_veneer	F47	gabor	annualRing woodFiber	control	물결 결의 곡률과 도관·색 대역의 상관	C02	-	1	american_walnut_veneer	-	sampled
+oak_veneer_01	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C04	-	1	-	resolution	sampled
+oak_veneer_02	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+oak_veneer_03	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+oak_veneer_04	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+oak_veneer_05	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+oak_wood_planks	F45	tilePattern.cellId	annualRing knot	control	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+okoume_veneer	F47	gabor	annualRing woodFiber	control	낮은 명암에서도 드러나는 도관 밀도와 결 방향	C02	-	1	angli_veneer	-	sampled
+old_linoleum_flooring_01	F30	tilePattern.cellId	stain microScratch	microScratch	인쇄 얼룩과 표면 코팅 닳음의 공간 상관	C04	-	1	-	resolution,few-family,few-detail	sampled
+old_mosaic_floor	F10	cells.facet	aggregate microScratch	weathering,microScratch	연마면의 칩 면적과 높이 단차의 독립성	C02	-	1	-	few-detail	sampled
+old_planks_02	F45	tilePattern.cellId	annualRing knot	chipping,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C18	-	1	-	-	sampled
+old_sandstone_02	F06	brickPattern.cellId	strata erosion	chipping,weathering,microScratch	잘린 면에서 사암 결의 방향과 침식 깊이	C02	-	1	-	-	sampled
+old_stone_wall	F34	cells.random	fracture erosion	weathering,microScratch	크기가 다른 돌의 맞춤과 빈틈의 연결	C04	-	1	-	resolution	sampled
+old_stone_wall_02	F34	cells.random	fracture erosion	crack,chipping,weathering,microScratch	크기가 다른 돌의 맞춤과 빈틈의 연결	C04	-	1	-	resolution	sampled
+old_wood_floor	F45	tilePattern.cellId	annualRing knot	crack,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+old_wooden_floor_01	F45	tilePattern.cellId	annualRing knot	microScratch	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+old_wooden_floor_02	F45	tilePattern.cellId	annualRing knot	microScratch	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+old_wooden_floor_03	F45	tilePattern.cellId	annualRing knot	microScratch	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+olive_veneer	F47	gabor	annualRing woodFiber	control	낮은 명암에서도 드러나는 도관 밀도와 결 방향	C02	-	1	angli_veneer	-	sampled
+oriented_strand_board	F46	scatter.mask	woodFiber fiber	control	칩 종횡비·방향별 겹침과 수지 노출률	C02	-	1	-	few-detail	sampled
+overgrown_concrete_pavers	F05	tilePattern.tile	aggregate chipping	crack,moss,weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C02	-	1	-	-	sampled
+painted_brick	F04	brickPattern.brick	chipping pore	paint,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+painted_concrete	F11	noise	aggregate pore	crack,chipping,paint,weathering,microScratch	도막 두께·벗겨짐과 바탕 요철의 잔존율	C02	-	1	-	-	sampled
+painted_concrete_02	F11	noise	aggregate pore	paint,weathering,microScratch	도막 두께·벗겨짐과 바탕 요철의 잔존율	C04	-	1	-	resolution	sampled
+painted_metal_shutter	F21	stripes.mask	paint corrosion	chipping,paint,weathering,microScratch	셔터 단 사이의 틈과 레일·접촉부의 마모	C02	-	1	-	metal	sampled
+painted_plaster_wall	F12	fractal	pore peeling	chipping,paint,weathering,microScratch	도장 경계 안팎의 색과 거칠기 변화	C04	-	1	-	resolution	sampled
+painted_worn_brick	F04	brickPattern.brick	chipping pore	chipping,paint,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+palm_bark	F44	gabor	bark peeling	moss,weathering	표피 흉터·마디의 간격과 섬유 방향	C02	-	1	-	-	sampled
+palm_tree_bark	F44	gabor	bark peeling	chipping,weathering,microScratch	표피 흉터·마디의 간격과 섬유 방향	C02	-	1	-	aspect,resolution	sampled
+park_dirt	F20	cells.edge	mud crack	weathering	누른 띠의 높이 분산과 주변 입경	C02	-	1	-	-	sampled
+park_sand	F18	gabor	grain sandDeposition	microScratch	눌린 윤곽·깊이와 주변 밀려난 모래의 양	C02	-	1	-	-	sampled
+patio_tiles	F09	stripes.mask	pore erosion	microScratch	구운 흙의 색 편차와 성형·겹침의 실제 단면	C02	-	1	-	level2	sampled
+patterned_brick_floor	F05	tilePattern.tile	aggregate chipping	weathering	벽돌 단수와 성형면의 입자 균일성	C02	-	1	-	-	sampled
+patterned_brick_floor_02	F04	brickPattern.brick	chipping pore	microScratch	묶음 안 조각 수와 묶음별 방향 교대	C02	-	1	-	few-detail	sampled
+patterned_brick_floor_03	F04	brickPattern.brick	chipping pore	microScratch	묶음 안 조각 수와 묶음별 방향 교대	C02	-	1	-	few-detail	sampled
+patterned_brick_wall	F04	brickPattern.brick	chipping pore	chipping,weathering	장식 단위의 반복·대칭과 채움 벽돌 차이	C02	-	1	-	-	sampled
+patterned_brick_wall_02	F04	brickPattern.brick	chipping pore	chipping,weathering	장식 단위의 반복·대칭과 채움 벽돌 차이	C02	-	1	-	-	sampled
+patterned_brick_wall_03	F04	brickPattern.brick	chipping pore	microScratch	장식 단위의 반복·대칭과 채움 벽돌 차이	C02	-	1	-	-	sampled
+patterned_clay_plaster	F12	fractal	pore peeling	weathering	흙 입자·섬유와 수축 균열 간격	C04	-	1	-	resolution	sampled
+patterned_clay_wall	F12	fractal	pore peeling	crack,chipping,weathering,microScratch	흙 입자·섬유와 수축 균열 간격	C02	-	1	-	-	sampled
+patterned_cobblestone	F31	cells.edge	chipping moss	moss,weathering	자른 돌의 정렬 오차와 모따기 폭	C02	-	1	-	-	sampled
+patterned_cobblestone_02	F31	cells.edge	chipping moss	moss,weathering	둥근 윗면의 곡률과 돌 사이 접점 깊이	C04	-	1	-	resolution	sampled
+patterned_concrete_pavers	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C04	-	1	-	resolution	sampled
+patterned_concrete_pavers_02	F05	tilePattern.tile	aggregate chipping	crack,moss,weathering	요철의 대응과 이웃 조각의 빈틈·겹침	C31	-	1	-	resolution	sampled
+patterned_concrete_pavers_03	F11	noise	aggregate pore	weathering	찍힌 문양 피치와 표면 미세결의 분리	C04	-	1	-	resolution	sampled
+patterned_concrete_wall	F05	tilePattern.tile	aggregate chipping	microScratch	블록 길이 대비 깊은 기공·줄눈 폭	C02	-	1	-	-	sampled
+patterned_paving	F31	cells.edge	chipping moss	microScratch	자른 돌의 정렬 오차와 모따기 폭	C02	-	1	-	-	sampled
+patterned_paving_02	F33	tilePattern.tile	mineralVein microScratch	weathering,microScratch	돌 종류별 군집과 같은 줄눈의 연속성	C02	-	1	-	-	sampled
+patterned_plaster_wall	F12	fractal	pore peeling	weathering	의도한 양각 반복과 불규칙한 마감결의 분리	C02	-	1	-	few-detail	sampled
+patterned_slate_tiles	F33	tilePattern.tile	mineralVein microScratch	weathering,microScratch	쪼개짐 방향과 얇은 단차의 면적 분포	C02	-	1	-	-	sampled
+patterned_terracotta_tiling	F09	stripes.mask	pore erosion	microScratch	구운 흙의 색 편차와 성형·겹침의 실제 단면	C02	-	1	-	level2	sampled
+pavement_01	F33	tilePattern.tile	mineralVein microScratch	weathering,microScratch	판석 두께 편차와 모서리 불규칙성	C01	-	1	-	-	sampled
+pavement_02	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	성형 모서리의 반경과 면 안의 골재 크기	C02	-	1	-	-	sampled
+pavement_03	F04	brickPattern.brick	chipping pore	weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+pavement_04	F05	tilePattern.tile	aggregate chipping	control	벽돌 단수와 성형면의 입자 균일성	C02	-	1	-	-	sampled
+pavement_05	F31	cells.edge	chipping moss	control	자른 돌의 정렬 오차와 모따기 폭	C02	-	1	-	-	sampled
+pavement_06	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C02	-	1	-	-	sampled
+pebble_bricks	F04	brickPattern.brick	chipping pore	weathering	두 방향의 접합각과 꺾이는 줄눈의 연속성	C02	-	1	-	-	sampled
+pebble_cemented_floor	F11	noise	aggregate pore	control	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+pebble_embedded_concrete	F11	noise	aggregate pore	-	노출 골재 크기와 바인더 침식 깊이	C04	-	1	-	resolution,condition	sampled
+pebble_embedded_concrete_02	F05	tilePattern.tile	aggregate chipping	control	성형 모서리의 반경과 면 안의 골재 크기	C02	-	1	-	-	sampled
+pebble_embedded_pavement	F11	noise	aggregate pore	weathering	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+pebble_ground_01	F17	fractal	fracture sediment	control	흙 바탕에서 돌이 드러난 면적·높이	C01	-	1	-	-	sampled
+pebbles	F15	cells.distance	aggregate sediment	control	바퀴 띠 안팎의 다짐과 입자 간격	C02	-	1	-	-	sampled
+peeling_painted_wall	F11	noise	aggregate pore	crack,chipping,paint,microScratch	도막 두께·벗겨짐과 바탕 요철의 잔존율	C02	-	1	-	-	sampled
+pine_bark	F44	gabor	bark peeling	weathering	비늘 조각의 크기와 줄기 축 정렬	C02	-	1	-	few-detail	sampled
+plank_flooring	F45	tilePattern.cellId	annualRing knot	chipping,microScratch	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+plank_flooring_02	F45	tilePattern.cellId	annualRing knot	microScratch	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+plank_flooring_03	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C04	-	1	-	resolution	sampled
+plank_flooring_04	F45	tilePattern.cellId	annualRing knot	control	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+planks_brown_10	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C05	-	1	-	-	sampled
+plaster_brick_01	F12	fractal	pore peeling	chipping,moss,weathering	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C05	-	1	-	-	sampled
+plaster_brick_pattern	F12	fractal	pore peeling	weathering,microScratch	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C04	-	1	-	resolution	sampled
+plaster_grey_04	F12	fractal	pore peeling	weathering	기공과 흙손 자국의 길이 대역	C01	-	1	-	-	sampled
+plaster_stone_wall_01	F12	fractal	pore peeling	chipping,weathering,microScratch	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C04	-	1	-	resolution	sampled
+plaster_stone_wall_02	F12	fractal	pore peeling	weathering,microScratch	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C02	-	1	-	-	sampled
+plastered_stone_wall	F12	fractal	pore peeling	crack,chipping,weathering,microScratch	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C04	-	1	-	resolution	sampled
+plastered_wall	F12	fractal	pore peeling	chipping,weathering,microScratch	기공과 흙손 자국의 길이 대역	C04	-	1	-	resolution	sampled
+plastered_wall_02	F12	fractal	pore peeling	weathering	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+plastered_wall_03	F12	fractal	pore peeling	weathering,microScratch	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+plastered_wall_04	F12	fractal	pore peeling	weathering,microScratch	기공과 흙손 자국의 길이 대역	C04	-	1	-	resolution	sampled
+plastered_wall_05	F12	fractal	pore peeling	weathering,microScratch	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+playground_sand	F18	gabor	grain sandDeposition	microScratch	눌린 윤곽·깊이와 주변 밀려난 모래의 양	C02	-	1	-	-	sampled
+plywood	F46	scatter.mask	woodFiber fiber	control	단판 두께·결 교차와 단면 노출 구분	C02	-	1	-	few-detail	sampled
+polar_fleece	F37	path.mask	thread fuzz	control	기모 길이와 뭉침으로 가려지는 실 비율	C07	-	1	-	resolution	sampled
+poly_wool_herringbone	F43	weavePattern.relief	thread stitch	control	한 올씩 번갈아 교차하는 단면과 꼬임	C07	-	1	-	resolution	sampled
+polystyrene	F27	cells.edge	pore grain	chipping,microScratch	발포 입자 크기와 기포 벽의 연결·파열	C02	-	1	-	level2,few-family	sampled
+precast_concrete_wall	F11	noise	aggregate pore	chipping,weathering	찍힌 문양 피치와 표면 미세결의 분리	C02	-	1	-	-	sampled
+precast_stone_paving	F05	tilePattern.tile	aggregate chipping	crack,moss,weathering	요철의 대응과 이웃 조각의 빈틈·겹침	C02	-	1	-	-	sampled
+preconcrete_wall_001	F12	fractal	pore peeling	crack,chipping,paint,weathering	도장 경계 안팎의 색과 거칠기 변화	C04	-	1	-	resolution	sampled
+preconcrete_wall_001_long	F12	fractal	pore peeling	crack,chipping,paint,weathering	도장 경계 안팎의 색과 거칠기 변화	C32	-	1	-	aspect,resolution	sampled
+quarry_wall	F32	fractal	strata fracture	weathering	절리의 교차각과 파단면 거칠기 대역	C02	-	1	-	-	sampled
+quarry_wall_02	F32	fractal	strata fracture	weathering	층별 두께와 경계를 따라 깎인 깊이	C02	-	1	-	-	sampled
+quatrefoil_jacquard_fabric	F39	weavePattern.over	thread stitch	control	장식 무늬 안에서 뜬실 길이와 반사 방향의 변화	C33	AO	0	-	resolution,few-family,few-detail	sampled
+rabdentse_ruins_wall	F34	cells.random	fracture erosion	chipping,weathering,microScratch	큰 석재의 높이 순서와 메움돌·모르타르 비율	C04	-	1	-	resolution	sampled
+raked_dirt	F20	cells.edge	mud crack	control	누른 띠의 높이 분산과 주변 입경	C02	-	1	-	-	sampled
+random_bricks_thick	F04	brickPattern.brick	chipping pore	chipping,moss,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C05	-	1	-	-	sampled
+raw_plank_wall	F45	tilePattern.cellId	annualRing knot	chipping,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+raw_wooden_floor_01	F45	tilePattern.cellId	annualRing knot	dirt,microScratch	톱질 주기와 수종 고유 결 방향의 분리	C04	-	1	-	resolution	sampled
+rebar_reinforced_concrete	F11	noise	aggregate pore	crack,chipping,paint,weathering	거푸집 자국·기포의 지름과 깊이 분포	C22	-	1	-	-	sampled
+rectangular_facade_tiles	F05	tilePattern.tile	aggregate chipping	control	패널 경계와 고정 구멍의 상대 위치	C02	-	1	-	-	sampled
+rectangular_facade_tiles_02	F05	tilePattern.tile	aggregate chipping	control	패널 경계와 고정 구멍의 상대 위치	C02	-	1	-	-	sampled
+rectangular_parquet	F45	tilePattern.cellId	annualRing knot	control	조각별 결 회전과 이음의 교차 규칙	C04	-	1	-	resolution	sampled
+rectangular_paving	F33	tilePattern.tile	mineralVein microScratch	weathering,microScratch	판석 두께 편차와 모서리 불규칙성	C02	-	1	-	-	sampled
+recycled_brick_floor	F04	brickPattern.brick	chipping pore	chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+red_brick	F04	brickPattern.brick	chipping pore	weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+red_brick_03	F04	brickPattern.brick	chipping pore	weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C05	-	1	-	-	sampled
+red_brick_floor	F04	brickPattern.brick	chipping pore	control	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+red_brick_pavers	F04	brickPattern.brick	chipping pore	microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+red_brick_plaster_patch_02	F12	fractal	pore peeling	chipping,weathering,microScratch	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C05	-	1	red_brick_plaster_patch_02	-	sampled
+red_bricks_02	F04	brickPattern.brick	chipping pore	chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C01	-	1	-	-	sampled
+red_bricks_04	F04	brickPattern.brick	chipping pore	weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+red_dirt_mud_01	F20	cells.edge	mud crack	control	누른 띠의 높이 분산과 주변 입경	C05	-	1	-	-	sampled
+red_laterite_soil_stones	F15	cells.distance	aggregate sediment	control	파쇄 입자의 모서리 각도·입경 분포	C02	-	1	-	-	sampled
+red_mud_stones	F20	cells.edge	mud crack	crack	갈라진 조각의 지름과 말려 올라간 가장자리	C18	-	1	-	-	sampled
+red_oak_veneer	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+red_plaster_weathered	F12	fractal	pore peeling	crack,chipping,weathering,microScratch	기공과 흙손 자국의 길이 대역	C02	-	1	concrete_wall_006	-	sampled
+red_sand	F18	gabor	grain sandDeposition	microScratch	눌린 윤곽·깊이와 주변 밀려난 모래의 양	C02	-	1	-	-	sampled
+red_sandstone_pavement	F06	brickPattern.cellId	strata erosion	chipping,weathering	잘린 면에서 사암 결의 방향과 침식 깊이	C02	-	1	-	-	sampled
+red_sandstone_tiles	F06	brickPattern.cellId	strata erosion	weathering,microScratch	잘린 면에서 사암 결의 방향과 침식 깊이	C02	-	1	-	-	sampled
+red_sandstone_wall	F06	brickPattern.cellId	strata erosion	crack,chipping,weathering,microScratch	잘린 면에서 사암 결의 방향과 침식 깊이	C02	-	1	-	-	sampled
+red_slate_roof_tiles_01	F33	tilePattern.tile	mineralVein microScratch	moss,weathering	쪼개짐 방향과 얇은 단차의 면적 분포	C34	-	1	-	-	sampled
+reed_roof_03	F25	gabor	fiber weathering	moss,weathering	단별 겹침 길이와 끝단에서 보이는 섬유 밀도	C01	-	1	-	-	sampled
+reed_roof_04	F25	gabor	fiber weathering	weathering	단별 겹침 길이와 끝단에서 보이는 섬유 밀도	C01	-	1	-	-	sampled
+ribbed_block_wall	F05	tilePattern.tile	aggregate chipping	dirt,weathering	블록 길이 대비 깊은 기공·줄눈 폭	C02	-	1	-	-	sampled
+ribbed_concrete_wall	F11	noise	aggregate pore	weathering	판재 이음과 결의 전사 방향·반복 간격	C02	-	1	-	-	sampled
+ribbed_corduroy	F40	gabor	fuzz fiber	control	골 간격과 골 사이 파일 길이	C07	-	1	-	few-detail	sampled
+riet_01	F25	gabor	fiber weathering	weathering,microScratch	줄기 굵기·마디 간격과 다발 방향	C05	-	1	-	few-detail	sampled
+river_small_rocks	F15	cells.distance	aggregate sediment	weathering	수마된 돌의 둥근 단면과 크기별 분포	C04	-	1	-	resolution	sampled
+road_damaged	F02	path.mask	fracture aggregate	crack,chipping,microScratch	포트홀의 꺼짐과 가장자리 파편의 높이 차	C02	-	1	-	few-family,few-detail	sampled
+road_damaged_2	F02	path.mask	fracture aggregate	crack,chipping,weathering,microScratch	포트홀의 꺼짐과 가장자리 파편의 높이 차	C02	-	1	-	few-family,few-detail	sampled
+road_damaged_clean	F01	cells.random	aggregate grain	chipping,weathering,microScratch	주행 띠 안팎의 노출률과 광택 차이	C02	-	1	-	-	sampled
+rock_01	F32	fractal	strata fracture	weathering	절리의 교차각과 파단면 거칠기 대역	C05	-	1	rock_01	-	sampled
+rock_04	F32	fractal	strata fracture	moss,weathering	절리의 교차각과 파단면 거칠기 대역	C05	-	1	-	-	sampled
+rock_05	F32	fractal	strata fracture	weathering	절리의 교차각과 파단면 거칠기 대역	C05	-	1	rock_01	-	sampled
+rock_06	F32	fractal	strata fracture	weathering	층별 두께와 경계를 따라 깎인 깊이	C05	-	1	-	-	sampled
+rock_08	F32	fractal	strata fracture	weathering	큰 곡면 위 파단면의 크기·방향	C05	-	1	-	-	sampled
+rock_2	F32	fractal	strata fracture	weathering	절리의 교차각과 파단면 거칠기 대역	C05	-	1	rock_01	-	sampled
+rock_3	F32	fractal	strata fracture	moss,weathering	파식 흔적과 물때 경계의 높이 분포	C05	-	1	-	-	sampled
+rock_boulder_cracked	F32	fractal	strata fracture	crack,weathering	큰 곡면 위 파단면의 크기·방향	C02	-	1	-	-	sampled
+rock_boulder_dry	F32	fractal	strata fracture	crack,chipping,weathering	큰 곡면 위 파단면의 크기·방향	C04	-	1	-	resolution	sampled
+rock_embedded_concrete	F11	noise	aggregate pore	weathering	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+rock_embedded_concrete_wall	F11	noise	aggregate pore	crack,chipping,weathering,microScratch	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+rock_embedded_floor	F11	noise	aggregate pore	weathering	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+rock_embedded_tiles	F11	noise	aggregate pore	weathering	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+rock_face	F32	fractal	strata fracture	crack,weathering	절리의 교차각과 파단면 거칠기 대역	C04	-	1	-	resolution	sampled
+rock_face_03	F32	fractal	strata fracture	crack,weathering	절리의 교차각과 파단면 거칠기 대역	C04	-	1	-	resolution	sampled
+rock_face_04	F32	fractal	strata fracture	crack,dirt,weathering	절리의 교차각과 파단면 거칠기 대역	C02	-	1	-	-	sampled
+rock_ground	F17	fractal	fracture sediment	weathering	지형 기복과 독립 돌의 비중을 길이 대역별로 판별	C01	-	1	-	level2	sampled
+rock_ground_02	F17	fractal	fracture sediment	moss,weathering	지형 기복과 독립 돌의 비중을 길이 대역별로 판별	C01	-	1	-	level2	sampled
+rock_path	F17	fractal	fracture sediment	weathering	통행 폭 안팎의 암편 크기·흙 노출 차이	C31	-	1	-	resolution	sampled
+rock_pitted_mossy	F32	fractal	strata fracture	moss,weathering	큰 곡면 위 파단면의 크기·방향	C02	-	1	-	-	sampled
+rock_surface	F32	fractal	strata fracture	weathering	큰 곡면 위 파단면의 크기·방향	C04	-	1	-	resolution	sampled
+rock_tile_floor	F33	tilePattern.tile	mineralVein microScratch	moss,weathering	판석 두께 편차와 모서리 불규칙성	C02	-	1	-	-	sampled
+rock_tile_floor_02	F33	tilePattern.tile	mineralVein microScratch	weathering,microScratch	판석 두께 편차와 모서리 불규칙성	C02	-	1	-	-	sampled
+rock_wall	F34	cells.random	fracture erosion	weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	rock_wall	-	sampled
+rock_wall_02	F34	cells.random	fracture erosion	moss,weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C01	-	1	-	-	sampled
+rock_wall_03	F34	cells.random	fracture erosion	chipping,weathering,microScratch	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+rock_wall_04	F34	cells.random	fracture erosion	weathering,microScratch	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+rock_wall_05	F34	cells.random	fracture erosion	moss,weathering,microScratch	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+rock_wall_06	F34	cells.random	fracture erosion	-	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	condition	sampled
+rock_wall_07	F34	cells.random	fracture erosion	weathering,microScratch	큰 석재의 높이 순서와 메움돌·모르타르 비율	C02	-	1	-	-	sampled
+rock_wall_08	F34	cells.random	fracture erosion	moss,weathering,microScratch	큰 석재의 높이 순서와 메움돌·모르타르 비율	C04	-	1	-	resolution	sampled
+rock_wall_09	F34	cells.random	fracture erosion	weathering	큰 석재의 높이 순서와 메움돌·모르타르 비율	C02	-	1	-	-	sampled
+rock_wall_10	F34	cells.random	fracture erosion	crack,weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+rock_wall_11	F34	cells.random	fracture erosion	weathering,microScratch	큰 석재의 높이 순서와 메움돌·모르타르 비율	C02	-	1	-	-	sampled
+rock_wall_12	F34	cells.random	fracture erosion	weathering	큰 석재의 높이 순서와 메움돌·모르타르 비율	C04	-	1	-	resolution	sampled
+rock_wall_13	F34	cells.random	fracture erosion	weathering,microScratch	큰 석재의 높이 순서와 메움돌·모르타르 비율	C04	-	1	-	resolution	sampled
+rock_wall_14	F34	cells.random	fracture erosion	control	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+rock_wall_15	F34	cells.random	fracture erosion	weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+rock_wall_16	F34	cells.random	fracture erosion	weathering,microScratch	큰 석재의 높이 순서와 메움돌·모르타르 비율	C02	-	1	-	-	sampled
+rock_wall_17	F34	cells.random	fracture erosion	weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+rocks_ground_01	F17	fractal	fracture sediment	crack	지형 기복과 독립 돌의 비중을 길이 대역별로 판별	C01	-	1	-	level2	sampled
+rocks_ground_02	F17	fractal	fracture sediment	weathering	지형 기복과 독립 돌의 비중을 길이 대역별로 판별	C02	-	1	-	level2	sampled
+rocks_ground_03	F15	cells.distance	aggregate sediment	control	입도와 공극률로 쇄석·둥근 돌·혼합 여부 판별	C01	-	1	-	level2	sampled
+rocks_ground_04	F17	fractal	fracture sediment	crack,weathering	지형 기복과 독립 돌의 비중을 길이 대역별로 판별	C01	-	1	-	level2	sampled
+rocks_ground_05	F17	fractal	fracture sediment	weathering	지형 기복과 독립 돌의 비중을 길이 대역별로 판별	C35	-	1	-	level2	sampled
+rocks_ground_06	F17	fractal	fracture sediment	weathering	지형 기복과 독립 돌의 비중을 길이 대역별로 판별	C01	-	1	-	level2	sampled
+rocks_ground_08	F17	fractal	fracture sediment	chipping,weathering	흙 바탕에서 돌이 드러난 면적·높이	C01	-	1	-	-	sampled
+rocks_ground_09	F15	cells.distance	aggregate sediment	control	파쇄 입자의 모서리 각도·입경 분포	C01	-	1	gravel_ground_01	-	sampled
+rocky_gravel	F15	cells.distance	aggregate sediment	control	바퀴 띠 안팎의 다짐과 입자 간격	C02	-	1	-	-	sampled
+rocky_terrain	F17	fractal	fracture sediment	weathering	노두 크기와 지형 경사에 따른 퇴적	C02	-	1	-	-	sampled
+rocky_terrain_02	F17	fractal	fracture sediment	control	노두 크기와 지형 경사에 따른 퇴적	C36	-	1	-	-	sampled
+rocky_terrain_03	F17	fractal	fracture sediment	moss,weathering	노두 크기와 지형 경사에 따른 퇴적	C36	-	1	-	-	sampled
+rocky_trail	F17	fractal	fracture sediment	weathering	통행 폭 안팎의 암편 크기·흙 노출 차이	C02	-	1	-	-	sampled
+rocky_trail_02	F17	fractal	fracture sediment	weathering	통행 폭 안팎의 암편 크기·흙 노출 차이	C04	-	1	-	resolution	sampled
+romantic_veneer	F47	gabor	annualRing woodFiber	control	낮은 명암에서도 드러나는 도관 밀도와 결 방향	C02	-	1	angli_veneer	-	sampled
+roof_07	F09	stripes.mask	pore erosion	chipping,moss,weathering	구운 흙의 색 편차와 성형·겹침의 실제 단면	C05	-	1	roof_07	level2	sampled
+roof_09	F09	stripes.mask	pore erosion	chipping,weathering	구운 흙의 색 편차와 성형·겹침의 실제 단면	C05	-	1	-	level2	sampled
+roof_3	F09	stripes.mask	pore erosion	chipping,moss,weathering	구운 흙의 색 편차와 성형·겹침의 실제 단면	C05	-	1	roof_07	level2	sampled
+roof_planks	F45	tilePattern.cellId	annualRing knot	weathering	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+roof_slates_02	F33	tilePattern.tile	mineralVein microScratch	moss,weathering	쪼개짐 방향과 얇은 단차의 면적 분포	C01	-	1	-	-	sampled
+roof_slates_03	F33	tilePattern.tile	mineralVein microScratch	weathering	쪼개짐 방향과 얇은 단차의 면적 분포	C02	-	1	-	-	sampled
+roof_tiles	F09	stripes.mask	pore erosion	moss,weathering	구운 흙의 색 편차와 성형·겹침의 실제 단면	C37	-	1	-	resolution,level2	sampled
+roof_tiles_14	F09	stripes.mask	pore erosion	chipping,moss,weathering	구운 흙의 색 편차와 성형·겹침의 실제 단면	C05	-	1	-	level2	sampled
+roots	F13	scatter.mask	organicGrowth sediment	weathering	뿌리 분기·굵기와 흙에 파묻히는 경계	C02	-	1	-	few-detail	sampled
+rosewood_veneer1	F47	gabor	annualRing woodFiber	control	짙은 결 띠의 간격과 도관 분포	C04	-	1	-	resolution	sampled
+rosewood_veneer_02	F47	gabor	annualRing woodFiber	control	짙은 결 띠의 간격과 도관 분포	C02	-	1	flamed_black_veneer	-	sampled
+rough_block_wall	F05	tilePattern.tile	aggregate chipping	weathering	성형 모서리의 반경과 면 안의 골재 크기	C01	-	1	-	aspect	sampled
+rough_concrete	F11	noise	aggregate pore	control	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+rough_linen	F43	weavePattern.relief	thread stitch	control	올 굵기의 편차와 틈의 불균일성	C24	-	1	-	resolution,few-detail	sampled
+rough_pine_door	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	톱질 주기와 수종 고유 결 방향의 분리	C02	-	1	-	-	sampled
+rough_plaster_03	F12	fractal	pore peeling	chipping,weathering	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C01	-	1	-	-	sampled
+rough_plaster_brick	F12	fractal	pore peeling	chipping,moss,weathering	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C05	-	1	-	-	sampled
+rough_plaster_brick_02	F12	fractal	pore peeling	chipping,weathering,microScratch	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C05	-	1	red_brick_plaster_patch_02	-	sampled
+rough_plaster_brick_04	F12	fractal	pore peeling	chipping,weathering	기공과 흙손 자국의 길이 대역	C01	-	1	-	-	sampled
+rough_plaster_broken	F12	fractal	pore peeling	chipping,weathering	기공과 흙손 자국의 길이 대역	C05	-	1	-	-	sampled
+rough_plasterbrick_05	F12	fractal	pore peeling	chipping,weathering	기공과 흙손 자국의 길이 대역	C01	-	1	-	-	sampled
+rough_wood	F45	tilePattern.cellId	annualRing knot	crack,weathering	결을 따라 깎인 깊이와 탈색 폭	C05	-	1	-	-	sampled
+rounded_square_tiled_wall	F07	tilePattern.tile	microScratch	microScratch	유약 반사 띠의 폭과 줄눈에서 끊기는 위치	C02	-	1	-	-	sampled
+rubber_tiles	F29	scatter.cellId	grain microScratch	microScratch	시트 이음과 눌린 엠보싱의 광택 변화	C04	-	1	-	resolution,few-detail	sampled
+rubberized_track	F29	scatter.cellId	grain microScratch	control	고무칩·바인더 경계와 주행 띠의 마찰	C02	-	1	-	few-detail	sampled
+rubble	F11	noise	aggregate pore	crack,chipping	깨진 모서리의 각도와 파편 크기 분포	C04	-	1	-	resolution,few-detail	sampled
+running_track	F29	scatter.cellId	grain microScratch	microScratch	고무칩·바인더 경계와 주행 띠의 마찰	C02	-	1	-	few-detail	sampled
+rust_coarse_01	F23	stripes.mask	brushing corrosion	corrosion,weathering	판의 큰 휨과 연마 흠집의 방향 분리	C04	-	1	-	resolution,metal,use	sampled
+rusted_shutter	F21	stripes.mask	paint corrosion	chipping,corrosion,weathering	셔터 단 사이의 틈과 레일·접촉부의 마모	C02	-	1	-	metal	sampled
+rustic_stone_wall	F34	cells.random	fracture erosion	weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+rustic_stone_wall_02	F34	cells.random	fracture erosion	crack,chipping,weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C04	-	1	-	resolution	sampled
+rusty_corrugated_iron	F23	stripes.mask	brushing corrosion	corrosion,weathering	파형 단면의 진폭과 골 안쪽 부식률	C04	-	1	-	resolution,metal	sampled
+rusty_metal	F21	stripes.mask	paint corrosion	chipping,corrosion,weathering	셔터 단 사이의 틈과 레일·접촉부의 마모	C18	-	1	-	metal	sampled
+rusty_metal_02	F23	stripes.mask	brushing corrosion	paint,corrosion,weathering	판의 큰 휨과 연마 흠집의 방향 분리	C18	-	1	-	metal	sampled
+rusty_metal_03	F23	stripes.mask	brushing corrosion	chipping,paint,corrosion,weathering	판의 큰 휨과 연마 흠집의 방향 분리	C04	-	1	-	resolution,metal,use	sampled
+rusty_metal_04	F23	stripes.mask	brushing corrosion	chipping,paint,corrosion	판의 큰 휨과 연마 흠집의 방향 분리	C09	-	1	-	resolution,use	sampled
+rusty_metal_05	F23	stripes.mask	brushing corrosion	chipping,corrosion	판의 큰 휨과 연마 흠집의 방향 분리	C04	-	1	-	resolution,metal,use	sampled
+rusty_metal_grid	F22	checker	brushing oxidation	chipping,paint,corrosion	개구 면적과 사선 시점의 실제 투과·가림	C04	-	1	-	resolution,few-detail,metal	sampled
+rusty_metal_sheet	F23	stripes.mask	brushing corrosion	chipping,paint,corrosion	판의 큰 휨과 연마 흠집의 방향 분리	C04	-	1	-	resolution,metal,use	sampled
+rusty_metal_shutter	F21	stripes.mask	paint corrosion	chipping,paint,corrosion,weathering	셔터 단 사이의 틈과 레일·접촉부의 마모	C04	-	1	-	resolution,metal	sampled
+rusty_painted_metal	F23	stripes.mask	brushing corrosion	chipping,paint,corrosion,weathering	파형 단면의 진폭과 골 안쪽 부식률	C04	-	1	-	resolution,metal,use	sampled
+sakura_bark	F44	gabor	bark peeling	weathering	얇게 벗겨지는 말림과 매끈한 기저의 차	C02	-	1	-	-	sampled
+sand_01	F18	gabor	grain sandDeposition	crack	눌린 윤곽·깊이와 주변 밀려난 모래의 양	C05	-	1	-	-	sampled
+sand_02	F18	gabor	grain sandDeposition	weathering	잔물결 파장과 젖은 경계의 기울기	C02	-	1	-	-	sampled
+sand_03	F18	gabor	grain sandDeposition	control	잔물결 파장과 젖은 경계의 기울기	C02	-	1	-	-	sampled
+sandstone_blocks_04	F06	brickPattern.cellId	strata erosion	weathering	잘린 면에서 사암 결의 방향과 침식 깊이	C05	-	1	sandstone_blocks_04	-	sampled
+sandstone_blocks_05	F06	brickPattern.cellId	strata erosion	weathering	잘린 면에서 사암 결의 방향과 침식 깊이	C05	-	1	sandstone_blocks_04	-	sampled
+sandstone_blocks_08	F06	brickPattern.cellId	strata erosion	control	잘린 면에서 사암 결의 방향과 침식 깊이	C18	-	1	-	-	sampled
+sandstone_brick_wall_01	F06	brickPattern.cellId	strata erosion	chipping,weathering	잘린 면에서 사암 결의 방향과 침식 깊이	C02	-	1	-	-	sampled
+sandstone_cracks	F33	tilePattern.tile	mineralVein microScratch	crack	사립의 정렬·층 두께와 마모 방향	C18	-	1	-	few-detail	sampled
+sandy_gravel	F15	cells.distance	aggregate sediment	weathering	모래에 묻힌 깊이와 자갈 사이의 미세결	C02	-	1	-	-	sampled
+sandy_gravel_02	F15	cells.distance	aggregate sediment	weathering	모래에 묻힌 깊이와 자갈 사이의 미세결	C04	-	1	-	resolution	sampled
+sapele_veneer	F47	gabor	annualRing woodFiber	control	짙은 결 띠의 간격과 도관 분포	C02	-	1	-	-	sampled
+sapele_veneer_02	F47	gabor	annualRing woodFiber	control	짙은 결 띠의 간격과 도관 분포	C02	-	1	flamed_black_veneer	-	sampled
+scuba_suede	F42	weavePattern.relief	pore fuzz	control	표피 직조 주기와 발포층 기공의 분리	C07	-	1	-	resolution,few-family,few-detail	sampled
+scuffed_cement	F11	noise	aggregate pore	crack,chipping,weathering,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+seaside_rock	F32	fractal	strata fracture	weathering	파식 흔적과 물때 경계의 높이 분포	C02	-	1	-	-	sampled
+seaworn_sandstone_brick	F06	brickPattern.cellId	strata erosion	weathering,microScratch	잘린 면에서 사암 결의 방향과 침식 깊이	C02	-	1	-	-	sampled
+seaworn_stone_tiles	F05	tilePattern.tile	aggregate chipping	weathering,microScratch	성형 모서리의 반경과 면 안의 골재 크기	C02	-	1	-	-	sampled
+shell_floor_01	F15	cells.distance	aggregate sediment	control	물가의 자갈 원형도와 젖음 경계	C01	-	1	-	-	sampled
+short_bricks_floor	F04	brickPattern.brick	chipping pore	weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+silver_oak_veneer_01	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+silver_oak_veneer_02	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+slab_tiles	F33	tilePattern.tile	mineralVein microScratch	microScratch	쪼개짐 방향과 얇은 단차의 면적 분포	C02	-	1	-	-	sampled
+slate_driveway	F33	tilePattern.tile	mineralVein microScratch	crack,weathering,microScratch	쪼개짐 방향과 얇은 단차의 면적 분포	C02	-	1	-	-	sampled
+slate_floor	F33	tilePattern.tile	mineralVein microScratch	microScratch	쪼개짐 방향과 얇은 단차의 면적 분포	C02	-	1	-	-	sampled
+slate_floor_02	F33	tilePattern.tile	mineralVein microScratch	weathering,microScratch	쪼개짐 방향과 얇은 단차의 면적 분포	C02	-	1	-	-	sampled
+slate_floor_03	F33	tilePattern.tile	mineralVein microScratch	microScratch	쪼개짐 방향과 얇은 단차의 면적 분포	C02	-	1	-	-	sampled
+slumped_mortar_brick	F04	brickPattern.brick	chipping pore	crack,chipping,paint,weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+smoke_speckled_veneer	F47	gabor	annualRing woodFiber	control	짙은 결 띠의 간격과 도관 분포	C02	-	1	flamed_black_veneer	-	sampled
+smoked_walnut_veneer	F47	gabor	annualRing woodFiber	control	물결 결의 곡률과 도관·색 대역의 상관	C02	-	1	american_walnut_veneer	-	sampled
+smooth_concrete_floor	F11	noise	aggregate pore	crack,chipping,microScratch	흙손 자국이나 빗질의 방향·고랑 간격	C02	-	1	-	-	sampled
+snow_01	F19	noise	snow frost	microScratch	발자국의 압밀 깊이와 주변 뭉침	C38	-	1	-	few-detail	sampled
+snow_02	F19	noise	snow frost	control	미세결이 원경에서 사라질 때의 반사 폭	C38	-	1	-	few-detail	sampled
+snow_03	F19	noise	snow frost	chipping	눈·진흙 경계와 오염의 깊이 의존성	C38	-	1	-	-	sampled
+snow_04	F19	noise	snow frost	dirt	눈·진흙 경계와 오염의 깊이 의존성	C38	-	1	-	-	sampled
+snow_05	F19	noise	snow frost	chipping	눈·진흙 경계와 오염의 깊이 의존성	C38	-	1	-	-	sampled
+snow_field_aerial	F19	noise	snow frost	dirt	눈·진흙 경계와 오염의 깊이 의존성	C02	-	1	-	-	sampled
+snow_floor	F19	noise	snow frost	chipping	눈·진흙 경계와 오염의 깊이 의존성	C02	-	1	-	-	sampled
+sparse_grass	F14	gabor	fiber fading	control	맨땅 노출률과 마른 잎의 방향 편차	C22	-	1	-	-	sampled
+square_brick_floor	F04	brickPattern.brick	chipping pore	chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+square_brick_paving	F04	brickPattern.brick	chipping pore	weathering,microScratch	방향 히스토그램과 단의 정렬 여부부터 판별	C02	-	1	-	level2	sampled
+square_cobblestone	F31	cells.edge	chipping moss	weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C02	-	1	-	-	sampled
+square_concrete_pavers	F05	tilePattern.tile	aggregate chipping	weathering	요철의 대응과 이웃 조각의 빈틈·겹침	C02	-	1	-	-	sampled
+square_floor	F33	tilePattern.tile	mineralVein microScratch	microScratch	돌 종류별 군집과 같은 줄눈의 연속성	C02	-	1	-	-	sampled
+square_floor_patern_01	F33	tilePattern.tile	mineralVein microScratch	microScratch	돌 종류별 군집과 같은 줄눈의 연속성	C02	-	1	-	-	sampled
+square_pavers	F04	brickPattern.brick	chipping pore	weathering	방향 히스토그램과 단의 정렬 여부부터 판별	C02	-	1	-	level2	sampled
+square_tiled_wall	F04	brickPattern.brick	chipping pore	weathering	장식 단위의 반복·대칭과 채움 벽돌 차이	C02	-	1	-	-	sampled
+square_tiles	F05	tilePattern.tile	aggregate chipping	microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C02	-	1	-	-	sampled
+square_tiles_02	F33	tilePattern.tile	mineralVein microScratch	microScratch	돌 종류별 군집과 같은 줄눈의 연속성	C02	-	1	-	-	sampled
+square_tiles_03	F33	tilePattern.tile	mineralVein microScratch	weathering	돌 종류별 군집과 같은 줄눈의 연속성	C02	-	1	-	-	sampled
+stacked_brick_wall	F04	brickPattern.brick	chipping pore	chipping,dirt,weathering,microScratch	방향 히스토그램과 단의 정렬 여부부터 판별	C02	-	1	-	level2	sampled
+stacked_stone_wall	F34	cells.random	fracture erosion	weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	rock_wall	-	sampled
+stadium_limestone_gravel_floor	F15	cells.distance	aggregate sediment	dirt	파쇄 입자의 모서리 각도·입경 분포	C02	-	1	-	-	sampled
+stained_pine	F45	tilePattern.cellId	annualRing knot	paint,microScratch	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+stair_planks	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+stenciled_brick_floor	F04	brickPattern.brick	chipping pore	chipping,microScratch	장식 단위의 반복·대칭과 채움 벽돌 차이	C04	-	1	-	resolution	sampled
+stone_block_wall	F34	cells.random	fracture erosion	weathering	큰 석재의 높이 순서와 메움돌·모르타르 비율	C04	-	1	-	resolution	sampled
+stone_brick_wall_001	F06	brickPattern.cellId	strata erosion	weathering	돌 높이의 단별 편차와 수평 맞춤	C04	-	1	-	resolution	sampled
+stone_embedded_concrete	F11	noise	aggregate pore	weathering,microScratch	노출 골재 크기와 바인더 침식 깊이	C02	-	1	-	-	sampled
+stone_embedded_tiles	F33	tilePattern.tile	mineralVein microScratch	control	돌 종류별 군집과 같은 줄눈의 연속성	C02	-	1	-	-	sampled
+stone_floor	F31	cells.edge	chipping moss	microScratch	자른 돌의 정렬 오차와 모따기 폭	C02	-	1	-	-	sampled
+stone_pathway	F33	tilePattern.tile	mineralVein microScratch	crack,weathering,microScratch	판석 두께 편차와 모서리 불규칙성	C02	-	1	-	-	sampled
+stone_pathway_02	F31	cells.edge	chipping moss	weathering,microScratch	불규칙한 윤곽에 따른 줄눈 폭과 채움	C02	-	1	-	-	sampled
+stone_pavers	F33	tilePattern.tile	mineralVein microScratch	crack,weathering	판석 두께 편차와 모서리 불규칙성	C04	-	1	-	resolution	sampled
+stone_tile_wall	F33	tilePattern.tile	mineralVein microScratch	weathering	돌 종류별 군집과 같은 줄눈의 연속성	C02	-	1	-	-	sampled
+stone_tiles	F33	tilePattern.tile	mineralVein microScratch	microScratch	돌 종류별 군집과 같은 줄눈의 연속성	C02	-	1	-	-	sampled
+stone_tiles_02	F33	tilePattern.tile	mineralVein microScratch	weathering	쪼개짐 방향과 얇은 단차의 면적 분포	C02	-	1	-	-	sampled
+stone_tiles_03	F31	cells.edge	chipping moss	moss,weathering,microScratch	자른 돌의 정렬 오차와 모따기 폭	C02	-	1	-	-	sampled
+stone_wall	F34	cells.random	fracture erosion	crack,weathering,microScratch	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+stone_wall_02	F34	cells.random	fracture erosion	crack,chipping,weathering	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+stone_wall_03	F34	cells.random	fracture erosion	crack,weathering,microScratch	크기가 다른 돌의 맞춤과 빈틈의 연결	C02	-	1	-	-	sampled
+stone_wall_04	F34	cells.random	fracture erosion	weathering,microScratch	큰 석재의 높이 순서와 메움돌·모르타르 비율	C02	-	1	-	-	sampled
+stone_wall_05	F06	brickPattern.cellId	strata erosion	moss,weathering	돌 높이의 단별 편차와 수평 맞춤	C02	-	1	-	-	sampled
+stony_dirt_path	F17	fractal	fracture sediment	dirt,weathering	통행 폭 안팎의 암편 크기·흙 노출 차이	C02	-	1	-	-	sampled
+stretch_poplin	F43	weavePattern.relief	thread stitch	control	늘어남에 따른 간격과 합성섬유의 방향 반사	C07	-	1	-	resolution	sampled
+synthetic_wood	F46	scatter.mask	woodFiber fiber	control	외장판 조립 주기와 인쇄된 나뭇결의 독립성	C02	-	1	-	few-detail	sampled
+t_brick_floor_002	F04	brickPattern.brick	chipping pore	control	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+t_concrete_wall_002	F05	tilePattern.tile	aggregate chipping	weathering	벽돌 단수와 성형면의 입자 균일성	C02	-	1	-	-	sampled
+tarred_gravel	F03	stripes.mask	aggregate microScratch	crack,weathering,microScratch	자갈 사이 역청의 연결 비율과 돌출량	C02	-	1	-	few-detail	sampled
+tatami_mat	F35	weavePattern.over	thread fuzz	control	왕골 다발의 폭과 날실이 교차하는 주기	C09	-	1	-	resolution,few-detail	sampled
+tatami_mat_borderless	F35	weavePattern.over	thread fuzz	control	왕골 다발의 폭과 날실이 교차하는 주기	C02	-	1	-	few-detail	sampled
+teak_veneer	F47	gabor	annualRing woodFiber	control	짙은 결 띠의 간격과 도관 분포	C02	-	1	flamed_black_veneer	-	sampled
+terlenka	F43	weavePattern.relief	thread stitch	control	늘어남에 따른 간격과 합성섬유의 방향 반사	C07	-	1	-	-	sampled
+terracotta_floor_tiles	F09	stripes.mask	pore erosion	weathering,microScratch	구운 흙의 색 편차와 성형·겹침의 실제 단면	C02	-	1	-	level2	sampled
+terrain_red_01	F15	cells.distance	aggregate sediment	control	파쇄 입자의 모서리 각도·입경 분포	C05	-	1	-	-	sampled
+terrazzo_tiles	F10	cells.facet	aggregate microScratch	control	연마면의 칩 면적과 높이 단차의 독립성	C04	-	1	-	resolution,few-detail	sampled
+terry_cloth	F40	gabor	fuzz fiber	control	세운 고리의 밀도와 고리 사이의 음영	C39	-	1	-	resolution,few-detail	sampled
+thatch_roof_angled	F25	gabor	fiber weathering	weathering	단별 겹침 길이와 끝단에서 보이는 섬유 밀도	C02	-	1	-	-	sampled
+tiger_rock	F32	fractal	strata fracture	weathering	절리의 교차각과 파단면 거칠기 대역	C04	-	1	-	resolution	sampled
+tiled_floor_001	F07	tilePattern.tile	microScratch	microScratch	유약 반사 띠의 폭과 줄눈에서 끊기는 위치	C02	-	1	-	-	sampled
+tree_bark_03	F44	gabor	bark peeling	moss	깊은 틈의 분기·폭과 외피 두께	C02	-	1	-	-	sampled
+trident_maple_bark	F44	gabor	bark peeling	weathering	세로 홈 간격과 능선 단면 변화	C02	-	1	-	-	sampled
+velour_velvet	F40	gabor	fuzz fiber	control	결을 따라 달라지는 사광과 정면 반사 비율	C07	-	1	-	resolution,few-detail	sampled
+volcanic_herringbone_01	F31	cells.edge	chipping moss	chipping,weathering,microScratch	불규칙한 윤곽에 따른 줄눈 폭과 채움	C02	-	1	-	-	sampled
+volcanic_rock_tiles	F34	cells.random	fracture erosion	control	장식 조각의 대칭과 줄눈 반복 길이	C02	-	1	-	-	sampled
+waffle_pique_cotton	F43	weavePattern.relief	thread stitch	control	한 올씩 번갈아 교차하는 단면과 꼬임	C07	-	1	-	resolution	sampled
+wall_bricks_plaster	F12	fractal	pore peeling	chipping,weathering	박리 단차와 드러난 벽돌·돌 줄눈의 정렬	C05	-	1	-	-	sampled
+walnut_veneer	F47	gabor	annualRing woodFiber	control	물결 결의 곡률과 도관·색 대역의 상관	C04	-	1	-	resolution	sampled
+walnut_veneer_02	F47	gabor	annualRing woodFiber	control	물결 결의 곡률과 도관·색 대역의 상관	C02	-	1	american_walnut_veneer	-	sampled
+washed_grey_oak_veneer	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	black_oak_veneer	-	sampled
+weathered_brown_planks	F45	tilePattern.cellId	annualRing knot	chipping,paint,weathering,microScratch	벗겨진 도막과 드러난 결·못 위치의 관계	C04	-	1	-	resolution	sampled
+weathered_peeling_timber	F45	tilePattern.cellId	annualRing knot	chipping,paint,weathering,microScratch	벗겨진 도막과 드러난 결·못 위치의 관계	C02	-	1	-	-	sampled
+weathered_plank_siding	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	겹친 판의 경사와 아랫단 가림	C02	-	1	-	-	sampled
+weathered_planks	F45	tilePattern.cellId	annualRing knot	crack,chipping,weathering	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+weathered_pvc_tank	F28	fractal	fading microScratch	dirt,weathering	성형 요철의 반복과 사용 흠집의 방향 차이	C02	-	1	-	few-family,few-detail	sampled
+white_bricks	F04	brickPattern.brick	chipping pore	chipping,paint,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C05	-	1	-	-	sampled
+white_maple_veneer	F47	gabor	annualRing woodFiber	control	낮은 명암에서도 드러나는 도관 밀도와 결 방향	C02	-	1	angli_veneer	-	sampled
+white_oak_veneer	F47	gabor	annualRing woodFiber	control	조재·만재 경계와 방사 조직 무늬의 길이	C02	-	1	-	-	sampled
+white_planks_clean	F45	tilePattern.cellId	annualRing knot	paint,microScratch	벗겨진 도막과 드러난 결·못 위치의 관계	C02	-	1	-	-	sampled
+white_plaster_02	F12	fractal	pore peeling	control	기공과 흙손 자국의 길이 대역	C40	-	1	-	-	sampled
+white_plaster_rough_01	F12	fractal	pore peeling	moss,weathering	기공과 흙손 자국의 길이 대역	C05	-	1	-	-	sampled
+white_plaster_rough_02	F12	fractal	pore peeling	crack,chipping,moss,weathering	기공과 흙손 자국의 길이 대역	C05	-	1	-	-	sampled
+white_rough_plaster	F12	fractal	pore peeling	chipping,weathering	기공과 흙손 자국의 길이 대역	C05	-	1	-	-	sampled
+white_sandstone_blocks_02	F06	brickPattern.cellId	strata erosion	chipping,weathering	잘린 면에서 사암 결의 방향과 침식 깊이	C05	-	1	-	-	sampled
+white_sandstone_bricks	F06	brickPattern.cellId	strata erosion	chipping,weathering,microScratch	잘린 면에서 사암 결의 방향과 침식 깊이	C05	-	1	-	-	sampled
+white_sandstone_bricks_03	F06	brickPattern.cellId	strata erosion	weathering	잘린 면에서 사암 결의 방향과 침식 깊이	C05	-	1	-	-	sampled
+white_stucco	F12	fractal	pore peeling	control	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+white_stucco_02	F12	fractal	pore peeling	control	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+whitewashed_brick	F04	brickPattern.brick	chipping pore	paint,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+winter_leaves	F13	scatter.mask	organicGrowth sediment	weathering	잎 크기·방향·겹침과 바탕의 노출률	C02	-	1	-	-	sampled
+withered_grass	F14	gabor	fiber fading	weathering	맨땅 노출률과 마른 잎의 방향 편차	C02	-	1	-	-	sampled
+wood_cabinet_worn_long	F45	tilePattern.cellId	annualRing knot	chipping,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C04	-	1	-	resolution	sampled
+wood_chip_path	F13	scatter.mask	organicGrowth sediment	control	나뭇조각의 종횡비와 쌓인 방향	C02	-	1	-	-	sampled
+wood_chips	F13	scatter.mask	organicGrowth sediment	weathering	나뭇조각의 종횡비와 쌓인 방향	C02	-	1	-	-	sampled
+wood_floor	F45	tilePattern.cellId	annualRing knot	control	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+wood_floor_deck	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+wood_floor_worn	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+wood_inlaid_concrete_wall	F11	noise	aggregate pore	weathering	찍힌 문양 피치와 표면 미세결의 분리	C04	-	1	-	resolution	sampled
+wood_inlaid_stone_wall	F34	cells.random	fracture erosion	weathering	장식 조각의 대칭과 줄눈 반복 길이	C04	-	1	-	resolution	sampled
+wood_peeling_paint_weathered	F45	tilePattern.cellId	annualRing knot	crack,chipping,paint,weathering,microScratch	벗겨진 도막과 드러난 결·못 위치의 관계	C22	-	1	-	-	sampled
+wood_plank_wall	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+wood_planks	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+wood_planks_dirt	F45	tilePattern.cellId	annualRing knot	paint,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+wood_planks_grey	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+wood_shutter	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	톱질 주기와 수종 고유 결 방향의 분리	C02	-	1	-	-	sampled
+wood_stone_pathway	F34	cells.random	fracture erosion	weathering,microScratch	장식 조각의 대칭과 줄눈 반복 길이	C02	-	1	-	-	sampled
+wood_table	F45	tilePattern.cellId	annualRing knot	weathering	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+wood_table_001	F45	tilePattern.cellId	annualRing knot	control	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+wood_table_large	F45	tilePattern.cellId	annualRing knot	chipping,weathering,microScratch	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+wood_table_worn	F45	tilePattern.cellId	annualRing knot	crack,chipping,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+wood_textured_concrete	F11	noise	aggregate pore	chipping,weathering	찍힌 문양 피치와 표면 미세결의 분리	C02	-	1	-	-	sampled
+wood_trunk_wall	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	통나무 곡률과 이음부의 접촉 음영	C02	-	1	-	-	sampled
+wooden_barrel	F45	tilePattern.cellId	annualRing knot	weathering,microScratch	판재와 띠쇠·조립 경계 등 복합 부위부터 확인	C02	-	1	-	level2	sampled
+wooden_floor_01	F45	tilePattern.cellId	annualRing knot	weathering	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+wooden_floor_02	F45	tilePattern.cellId	annualRing knot	control	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+wooden_garage_door	F45	tilePattern.cellId	annualRing knot	chipping,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+wooden_gate	F45	tilePattern.cellId	annualRing knot	microScratch	칠막 반사와 나뭇결 요철의 잔존율	C04	-	1	-	resolution	sampled
+wooden_panels	F45	tilePattern.cellId	annualRing knot	microScratch	칠막 반사와 나뭇결 요철의 잔존율	C02	-	1	-	-	sampled
+wooden_planks	F45	tilePattern.cellId	annualRing knot	crack,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+wooden_rough_planks	F45	tilePattern.cellId	annualRing knot	moss,weathering,microScratch	통나무 곡률과 이음부의 접촉 음영	C05	-	1	-	-	sampled
+wool_boucle	F37	path.mask	thread fuzz	control	고리 크기·연결 순서와 실 사이 틈	C41	-	1	-	resolution,few-detail	sampled
+worn_asphalt	F01	cells.random	aggregate grain	crack,weathering,microScratch	주행 띠 안팎의 노출률과 광택 차이	C04	-	1	-	resolution	sampled
+worn_brick_floor	F04	brickPattern.brick	chipping pore	crack,chipping,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+worn_brick_path	F04	brickPattern.brick	chipping pore	chipping,moss,weathering,microScratch	두 방향의 접합각과 꺾이는 줄눈의 연속성	C02	-	1	-	-	sampled
+worn_brick_wall	F04	brickPattern.brick	chipping pore	chipping,moss,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C04	-	1	-	resolution	sampled
+worn_concrete_floor	F11	noise	aggregate pore	crack,chipping,weathering,microScratch	거푸집 자국·기포의 지름과 깊이 분포	C02	-	1	-	-	sampled
+worn_corrugated_iron	F23	stripes.mask	brushing corrosion	chipping,paint,weathering,microScratch	파형 단면의 진폭과 골 안쪽 부식률	C04	-	1	-	resolution,metal	sampled
+worn_cracked_plaster	F12	fractal	pore peeling	crack,chipping,weathering,microScratch	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+worn_mossy_plasterwall	F12	fractal	pore peeling	crack,chipping,moss,weathering,microScratch	기공과 흙손 자국의 길이 대역	C04	-	1	-	resolution	sampled
+worn_patterned_pavers	F05	tilePattern.tile	aggregate chipping	chipping,weathering,microScratch	요철의 대응과 이웃 조각의 빈틈·겹침	C04	-	1	-	resolution	sampled
+worn_planks	F45	tilePattern.cellId	annualRing knot	crack,paint,weathering,microScratch	결을 따라 깎인 깊이와 탈색 폭	C02	-	1	-	-	sampled
+worn_plaster_wall	F12	fractal	pore peeling	crack,chipping,weathering,microScratch	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+worn_rock_natural_01	F32	fractal	strata fracture	chipping,weathering	절리의 교차각과 파단면 거칠기 대역	C02	-	1	-	use	sampled
+worn_shutter	F21	stripes.mask	paint corrosion	weathering,microScratch	셔터 단 사이의 틈과 레일·접촉부의 마모	C02	-	1	-	metal	sampled
+worn_tile_floor	F07	tilePattern.tile	microScratch	chipping,weathering,microScratch	유약 반사 띠의 폭과 줄눈에서 끊기는 위치	C02	-	1	-	-	sampled
+yellow_brick	F04	brickPattern.brick	chipping pore	weathering	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C05	-	1	-	-	sampled
+yellow_bricks	F04	brickPattern.brick	chipping pore	moss,weathering,microScratch	단별 엇갈림 비율과 세로 줄눈의 반복 거리	C02	-	1	-	-	sampled
+yellow_flower_mulch	F13	scatter.mask	organicGrowth sediment	control	나뭇조각의 종횡비와 쌓인 방향	C02	-	1	-	-	sampled
+yellow_plaster	F12	fractal	pore peeling	chipping,weathering,microScratch	기공과 흙손 자국의 길이 대역	C05	-	1	-	-	sampled
+yellow_plaster_02	F12	fractal	pore peeling	crack,weathering,microScratch	기공과 흙손 자국의 길이 대역	C02	-	1	-	-	sampled
+yellow_stone_wall	F06	brickPattern.cellId	strata erosion	crack,chipping,weathering,microScratch	돌 높이의 단별 편차와 수평 맞춤	C02	-	1	-	-	sampled

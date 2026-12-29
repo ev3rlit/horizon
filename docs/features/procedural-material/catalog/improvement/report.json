@@ -1,0 +1,709 @@
+{
+  "scope": "development, 128x128, seed 7, analytic lights. No independent acceptance.",
+  "percentiles": [
+    0,
+    10,
+    50,
+    90,
+    100
+  ],
+  "A": {
+    "count": 878,
+    "complete": 859,
+    "emss": [
+      50.11717,
+      63.55864,
+      77.20584,
+      86.41933,
+      93.2218
+    ],
+    "sphere": [
+      55.39233,
+      63.96033,
+      77.53521,
+      86.72508,
+      93.46499
+    ],
+    "component": {
+      "appearance": [
+        73.34312,
+        92.53989,
+        97.52197,
+        99.19949,
+        99.86965
+      ],
+      "frequency": [
+        27.29077,
+        67.16301,
+        79.65756,
+        89.87629,
+        98.29386
+      ],
+      "color": [
+        42.39359,
+        70.8493,
+        86.76581,
+        99.16103,
+        99.9391
+      ],
+      "structure": [
+        0,
+        0,
+        47.15055,
+        78.43899,
+        95.93207
+      ],
+      "relief": [
+        0,
+        0,
+        65.38787,
+        86.68079,
+        96.94822
+      ],
+      "roughness": [
+        0,
+        56.31971,
+        73.61635,
+        89.81727,
+        98.72041
+      ],
+      "lighting": [
+        52.84616,
+        98.32869,
+        99.67386,
+        99.92112,
+        99.99162
+      ]
+    },
+    "status": {
+      "fail": 857,
+      "incomplete": 19,
+      "pass": 2
+    },
+    "failure": {
+      "appearance.below80": 3,
+      "appearance.missing": 2,
+      "capture.missing": 2,
+      "color.below80": 255,
+      "emss.below90": 840,
+      "frequency.below80": 446,
+      "frequency.missing": 2,
+      "height.missing": 17,
+      "lighting.below80": 8,
+      "lighting.missing": 2,
+      "normal.missing": 2,
+      "relief.below80": 649,
+      "relief.missing": 19,
+      "roughness.below80": 593,
+      "roughness.missing": 17,
+      "structure.below80": 788,
+      "structure.missing": 17
+    }
+  },
+  "B": {
+    "count": 878,
+    "complete": 859,
+    "emss": [
+      54.28672,
+      64.72943,
+      78.844,
+      87.83897,
+      93.76014
+    ],
+    "sphere": [
+      55.69662,
+      64.80846,
+      79.10978,
+      87.89068,
+      93.76651
+    ],
+    "component": {
+      "appearance": [
+        75.73024,
+        94.3521,
+        98.23141,
+        99.46239,
+        99.93033
+      ],
+      "frequency": [
+        27.47187,
+        68.52287,
+        81.20692,
+        89.99413,
+        98.56818
+      ],
+      "color": [
+        33.54825,
+        84.79265,
+        94.84128,
+        99.3739,
+        99.95385
+      ],
+      "structure": [
+        0,
+        0,
+        47.15055,
+        78.43899,
+        95.93207
+      ],
+      "relief": [
+        0,
+        0,
+        65.38787,
+        86.68079,
+        96.94822
+      ],
+      "roughness": [
+        0,
+        61.85037,
+        78.03161,
+        92.86371,
+        100
+      ],
+      "lighting": [
+        68.6382,
+        98.86787,
+        99.79827,
+        99.9556,
+        99.99234
+      ]
+    },
+    "status": {},
+    "failure": {}
+  },
+  "C0": {
+    "count": 878,
+    "complete": 859,
+    "emss": [
+      55.03438,
+      65.65249,
+      80.55881,
+      88.74166,
+      93.82653
+    ],
+    "sphere": [
+      58.93599,
+      65.82844,
+      80.65852,
+      88.81177,
+      93.83636
+    ],
+    "component": {
+      "appearance": [
+        75.93678,
+        94.40271,
+        98.26755,
+        99.45571,
+        99.92813
+      ],
+      "frequency": [
+        35.00234,
+        68.80818,
+        81.96533,
+        90.31739,
+        96.89045
+      ],
+      "color": [
+        12.94874,
+        84.62834,
+        94.38199,
+        99.25648,
+        99.94956
+      ],
+      "structure": [
+        0,
+        0,
+        49.83518,
+        80.73715,
+        96.96262
+      ],
+      "relief": [
+        0,
+        0,
+        66.16737,
+        86.66475,
+        96.69216
+      ],
+      "roughness": [
+        3.959983,
+        71.98011,
+        85.97239,
+        96.61892,
+        100
+      ],
+      "lighting": [
+        68.84934,
+        98.85384,
+        99.7813,
+        99.9551,
+        99.99699
+      ]
+    },
+    "status": {},
+    "failure": {}
+  },
+  "C1": {
+    "count": 878,
+    "complete": 859,
+    "emss": [
+      60.93986,
+      85.26435,
+      91.25239,
+      94.17033,
+      97.08036
+    ],
+    "sphere": [
+      61.09515,
+      85.31105,
+      91.29386,
+      94.18817,
+      97.10866
+    ],
+    "component": {
+      "appearance": [
+        84.02084,
+        96.10595,
+        98.62161,
+        99.6376,
+        99.92702
+      ],
+      "frequency": [
+        35.16573,
+        69.15872,
+        81.79542,
+        90.29113,
+        97.0429
+      ],
+      "color": [
+        33.5873,
+        85.01038,
+        94.94012,
+        99.36086,
+        99.95298
+      ],
+      "structure": [
+        0,
+        62.30268,
+        82.70259,
+        90.8584,
+        96.1678
+      ],
+      "relief": [
+        0,
+        81.10068,
+        94.31484,
+        98.1353,
+        99.17584
+      ],
+      "roughness": [
+        15.26107,
+        79.25461,
+        91.78481,
+        98.10193,
+        99.7023
+      ],
+      "lighting": [
+        81.37385,
+        99.27725,
+        99.85264,
+        99.9658,
+        99.99632
+      ]
+    },
+    "status": {
+      "fail": 581,
+      "incomplete": 19,
+      "pass": 278
+    },
+    "failure": {
+      "appearance.missing": 2,
+      "capture.missing": 2,
+      "color.below80": 35,
+      "emss.below90": 292,
+      "frequency.below80": 358,
+      "frequency.missing": 2,
+      "height.missing": 17,
+      "lighting.missing": 2,
+      "normal.missing": 2,
+      "relief.below80": 77,
+      "relief.missing": 19,
+      "roughness.below80": 99,
+      "roughness.missing": 17,
+      "structure.below80": 322,
+      "structure.missing": 17
+    }
+  },
+  "chosen": {
+    "count": 878,
+    "complete": 859,
+    "emss": [
+      60.93986,
+      85.57211,
+      91.40243,
+      94.37272,
+      97.08036
+    ],
+    "sphere": [
+      61.09515,
+      85.73805,
+      91.44182,
+      94.41887,
+      97.10866
+    ],
+    "component": {
+      "appearance": [
+        84.02084,
+        96.10595,
+        98.61402,
+        99.63858,
+        99.92586
+      ],
+      "frequency": [
+        35.16573,
+        69.15872,
+        81.79542,
+        90.29113,
+        97.0429
+      ],
+      "color": [
+        33.5873,
+        85.01038,
+        94.94012,
+        99.36086,
+        99.95298
+      ],
+      "structure": [
+        0,
+        62.30268,
+        82.70259,
+        90.8584,
+        96.1678
+      ],
+      "relief": [
+        0,
+        81.10068,
+        94.31484,
+        98.1353,
+        99.17584
+      ],
+      "roughness": [
+        49.47626,
+        83.07148,
+        93.48344,
+        99.05953,
+        99.92922
+      ],
+      "lighting": [
+        81.37385,
+        99.27725,
+        99.85161,
+        99.96576,
+        99.99632
+      ]
+    },
+    "status": {
+      "fail": 558,
+      "incomplete": 19,
+      "pass": 301
+    },
+    "failure": {
+      "appearance.missing": 2,
+      "capture.missing": 2,
+      "color.below80": 35,
+      "emss.below90": 274,
+      "frequency.below80": 358,
+      "frequency.missing": 2,
+      "height.missing": 17,
+      "lighting.missing": 2,
+      "normal.missing": 2,
+      "relief.below80": 77,
+      "relief.missing": 19,
+      "roughness.below80": 11,
+      "roughness.missing": 17,
+      "structure.below80": 322,
+      "structure.missing": 17
+    }
+  },
+  "decreases": [
+    "asphalt_02",
+    "burned_ground_01",
+    "cracked_concrete",
+    "fabric_leather_02",
+    "linoleum_brown",
+    "moon_03",
+    "stone_tiles_03",
+    "volcanic_rock_tiles"
+  ],
+  "lostPass": [],
+  "scoreLost": {
+    "appearance": 0,
+    "frequency": 38,
+    "color": 2,
+    "structure": 6,
+    "relief": 3,
+    "roughness": 1,
+    "lighting": 0
+  },
+  "colorRecovery": {
+    "previous": 61,
+    "restored": 61
+  },
+  "primary": {
+    "incomplete": 361,
+    "inside": 99,
+    "outside": 418
+  },
+  "first": {
+    "ambiguous": 225,
+    "closer": 626,
+    "incomplete": 27
+  },
+  "nearest": {
+    "ambiguous": 404,
+    "closer": 467,
+    "incomplete": 7
+  },
+  "peer": {
+    "ambiguous": 82,
+    "closer": 37,
+    "incomplete": 47
+  },
+  "peerSingleSignal": {
+    "ambiguous": 95,
+    "closer": 21,
+    "incomplete": 50
+  },
+  "families": {
+    "F01": {
+      "median": 94.24873,
+      "fail": 6,
+      "pass": 10
+    },
+    "F18": {
+      "median": 91.31338,
+      "fail": 16,
+      "pass": 4
+    },
+    "F32": {
+      "median": 91.34627,
+      "fail": 29,
+      "pass": 11
+    },
+    "F17": {
+      "median": 91.57234,
+      "fail": 11,
+      "pass": 12
+    },
+    "F20": {
+      "median": 92.8781,
+      "fail": 11,
+      "pass": 13
+    },
+    "F13": {
+      "median": 92.72304,
+      "fail": 9,
+      "pass": 12
+    },
+    "F47": {
+      "median": 92.0078,
+      "fail": 11,
+      "incomplete": 7,
+      "pass": 23
+    },
+    "F08": {
+      "median": 86.68576,
+      "fail": 2,
+      "pass": 1
+    },
+    "F11": {
+      "median": 92.74535,
+      "fail": 42,
+      "pass": 24
+    },
+    "F03": {
+      "median": 94.8011,
+      "fail": 2,
+      "pass": 2
+    },
+    "F45": {
+      "median": 87.83655,
+      "fail": 69,
+      "incomplete": 3,
+      "pass": 6
+    },
+    "F44": {
+      "median": 91.96375,
+      "fail": 15,
+      "pass": 9
+    },
+    "F12": {
+      "median": 92.13459,
+      "fail": 33,
+      "pass": 28
+    },
+    "F43": {
+      "median": 93.04457,
+      "fail": 10,
+      "incomplete": 2
+    },
+    "F15": {
+      "median": 93.22504,
+      "fail": 13,
+      "incomplete": 1,
+      "pass": 17
+    },
+    "F04": {
+      "median": 90.56899,
+      "fail": 61,
+      "pass": 23
+    },
+    "F23": {
+      "median": 88.2731,
+      "fail": 15,
+      "pass": 2
+    },
+    "F31": {
+      "median": 92.75,
+      "fail": 9,
+      "pass": 28
+    },
+    "F05": {
+      "median": 91.80957,
+      "fail": 32,
+      "pass": 19
+    },
+    "F34": {
+      "median": 91.18189,
+      "fail": 30,
+      "pass": 11
+    },
+    "F09": {
+      "median": 90.76728,
+      "fail": 11,
+      "incomplete": 1,
+      "pass": 2
+    },
+    "F38": {
+      "median": 84.82044,
+      "fail": 3,
+      "incomplete": 3
+    },
+    "F37": {
+      "median": 91.73468,
+      "fail": 5,
+      "pass": 2
+    },
+    "F06": {
+      "median": 91.23117,
+      "fail": 13,
+      "pass": 10
+    },
+    "F21": {
+      "median": 87.94535,
+      "fail": 6
+    },
+    "F40": {
+      "median": 92.7337,
+      "fail": 3,
+      "pass": 3
+    },
+    "F29": {
+      "median": 89.73071,
+      "fail": 4
+    },
+    "F26": {
+      "median": 89.78474,
+      "fail": 1
+    },
+    "F36": {
+      "median": 93.93029,
+      "fail": 1,
+      "incomplete": 1,
+      "pass": 4
+    },
+    "F35": {
+      "median": 90.8679,
+      "fail": 3
+    },
+    "F33": {
+      "median": 90.63533,
+      "fail": 31,
+      "pass": 11
+    },
+    "F39": {
+      "median": 93.31159,
+      "fail": 1,
+      "pass": 1
+    },
+    "F24": {
+      "median": 93.42181,
+      "fail": 2
+    },
+    "F14": {
+      "median": 92.85082,
+      "fail": 3,
+      "pass": 1
+    },
+    "F07": {
+      "median": 90.91008,
+      "fail": 4,
+      "pass": 2
+    },
+    "F41": {
+      "median": 93.20218,
+      "fail": 1,
+      "pass": 1
+    },
+    "F46": {
+      "median": 92.22304,
+      "fail": 4,
+      "incomplete": 1,
+      "pass": 1
+    },
+    "F30": {
+      "median": 92.02203,
+      "fail": 2
+    },
+    "F10": {
+      "median": 90.80778,
+      "fail": 2,
+      "pass": 1
+    },
+    "F22": {
+      "median": 87.52003,
+      "fail": 3
+    },
+    "F16": {
+      "median": 91.33822,
+      "fail": 15,
+      "pass": 5
+    },
+    "F27": {
+      "median": 93.1062,
+      "pass": 1
+    },
+    "F25": {
+      "median": 91.37717,
+      "fail": 4
+    },
+    "F02": {
+      "median": 92.06261,
+      "fail": 2
+    },
+    "F42": {
+      "median": 85.28926,
+      "fail": 1
+    },
+    "F19": {
+      "median": 89.14528,
+      "fail": 6,
+      "pass": 1
+    },
+    "F28": {
+      "median": 89.59181,
+      "fail": 1
+    }
+  },
+  "extra": 25,
+  "changedGroups": 30
+}

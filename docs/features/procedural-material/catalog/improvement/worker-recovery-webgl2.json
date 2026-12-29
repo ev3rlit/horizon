@@ -1,0 +1,100 @@
+{
+  "backend": "webgl2",
+  "workerBuild": "c92b8937aaad1245c88bc440786fe51b077ad10babe37807556590d52cd0ad0e",
+  "scope": "Idle 2048 baking worker. Active unsaved edit, device loss, two uncached changes, two undos. Viewport not destroyed.",
+  "material": "catalog.ph.concrete_wall_009@1",
+  "coefficient": 0.24,
+  "graph": "fe95704edd7f121b97026ff36d4068d91549358806658ca516457b521b37c28e",
+  "devices": [
+    "webgl2",
+    "webgl2"
+  ],
+  "lost": 1,
+  "frames": [
+    {
+      "backend": "webgl2",
+      "extent": [
+        0.7958363108344774,
+        0.7958363108344774
+      ],
+      "range": [
+        0.00019529988639988005,
+        0.0013345289044082165
+      ],
+      "planes": [
+        "121eeeb919d9b82385ceaa51e95db60ebb0d514dc47aedad3ebef400bacdc6fc",
+        "89a34e2de80b45adfe9b2dac0363473474c0486cae95d50dbc2a6fa250e09be2",
+        "eccda6784718f510b194d81c1b1628b53f2d712d88c12e80b27bfcf19b1524a5",
+        "a65b52b5bc0dff9f0633e45428a0bf425a51084bb54fb781dca7e00c7373ce3d"
+      ]
+    },
+    {
+      "backend": "webgl2",
+      "extent": [
+        0.7958363108344774,
+        0.7958363108344774
+      ],
+      "range": [
+        0.00019529988639988005,
+        0.0013345289044082165
+      ],
+      "planes": [
+        "121eeeb919d9b82385ceaa51e95db60ebb0d514dc47aedad3ebef400bacdc6fc",
+        "89a34e2de80b45adfe9b2dac0363473474c0486cae95d50dbc2a6fa250e09be2",
+        "1e822f36f12621819b7fc4ddb66e7e80062f1b09d0d44600908d098332c1e55a",
+        "a65b52b5bc0dff9f0633e45428a0bf425a51084bb54fb781dca7e00c7373ce3d"
+      ]
+    },
+    {
+      "backend": "webgl2",
+      "extent": [
+        0.7958363108344774,
+        0.7958363108344774
+      ],
+      "range": [
+        0.00019529988639988005,
+        0.0013345289044082165
+      ],
+      "planes": [
+        "121eeeb919d9b82385ceaa51e95db60ebb0d514dc47aedad3ebef400bacdc6fc",
+        "89a34e2de80b45adfe9b2dac0363473474c0486cae95d50dbc2a6fa250e09be2",
+        "c31e4b075ef16a70ab31d0e0755c8f55281c544297b101d56f269f3d1d89f4f9",
+        "a65b52b5bc0dff9f0633e45428a0bf425a51084bb54fb781dca7e00c7373ce3d"
+      ]
+    },
+    {
+      "backend": "webgl2",
+      "extent": [
+        0.7958363108344774,
+        0.7958363108344774
+      ],
+      "range": [
+        0.00019529988639988005,
+        0.0013345289044082165
+      ],
+      "planes": [
+        "121eeeb919d9b82385ceaa51e95db60ebb0d514dc47aedad3ebef400bacdc6fc",
+        "89a34e2de80b45adfe9b2dac0363473474c0486cae95d50dbc2a6fa250e09be2",
+        "1e35a9be8b1cdfb4a961e27b45b5de3559f941b41ce3ee68c61258f26d36feea",
+        "a65b52b5bc0dff9f0633e45428a0bf425a51084bb54fb781dca7e00c7373ce3d"
+      ]
+    },
+    {
+      "backend": "webgl2",
+      "extent": [
+        0.7958363108344774,
+        0.7958363108344774
+      ],
+      "range": [
+        0.00019529988639988005,
+        0.0013345289044082165
+      ],
+      "planes": [
+        "121eeeb919d9b82385ceaa51e95db60ebb0d514dc47aedad3ebef400bacdc6fc",
+        "89a34e2de80b45adfe9b2dac0363473474c0486cae95d50dbc2a6fa250e09be2",
+        "1e822f36f12621819b7fc4ddb66e7e80062f1b09d0d44600908d098332c1e55a",
+        "a65b52b5bc0dff9f0633e45428a0bf425a51084bb54fb781dca7e00c7373ce3d"
+      ]
+    }
+  ]
+}

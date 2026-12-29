@@ -685,6 +685,17 @@ const lamps = array(lamp, Lamp(vec2f(4, 5)));`
     assert.doesNotMatch(list('mat2x2f', 'turn[0].x'), /const Pose/)
   })
 
+  it('distinguishes half literals from generated bake identifiers and comments', () => {
+    const shader = image(kernel('let bake_1uxdzg5h = 1.0; // f16\nreturn Out(vec4f(bake_1uxdzg5h));'))
+    assert.doesNotMatch(wgsl({ pass: shader }), /^enable f16;/)
+    fails(
+      { pass: image(kernel('let x = 1.5h; return Out(vec4f(f32(x)));')) },
+      'capability',
+      /f16/,
+      'glsl',
+    )
+  })
+
   it('needs a device with the extensions that the text uses', () => {
     const half = image(kernel('let x: f16 = 1.5h;\nreturn Out(vec4f(f32(x)));'))
     const grouped = image(kernel('return Out(vec4f(f32(subgroupAdd(id.x))));'))

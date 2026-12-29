@@ -206,6 +206,46 @@ export const analysisCanvas = compose(
     },
   }),
 )(derive(gameplay, 'execution', '실행 분석'))
+export const materialCanvas = declareCanvas({
+  kind: 'everlight.canvas',
+  document: 'world',
+  id: 'materials',
+  version: 1,
+  title: '표면 합성',
+  changes: [
+    ...[
+      'library',
+      'assets',
+      'declaration',
+      'preview',
+      'stage',
+      'node',
+      'inspector',
+      'stack',
+      'extract',
+      'export',
+      'issues',
+    ].map((id) => add(id, 'material-' + id)),
+    {
+      kind: 'arrange',
+      layout: {
+        kind: 'canvas',
+        children: [
+          tile(0, 0, 280, 746, tabs('library', 'assets', 'declaration')),
+          tile(1160, 0, 376, 746, {
+            kind: 'split',
+            axis: 'vertical',
+            ratio: 0.46,
+            children: [
+              tabs('preview', 'node', 'stage'),
+              tabs('inspector', 'stack', 'extract', 'export', 'issues'),
+            ],
+          }),
+        ],
+      },
+    },
+  ],
+})
 export const trainingCanvas = declareCanvas(recipeSchema.parse(trainingLayout))
 export const spellimalsCanvas = declareCanvas(recipeSchema.parse(spellimalsLayout))
 export const factory = freeze([
@@ -213,6 +253,7 @@ export const factory = freeze([
   gameplay,
   towers,
   analysisCanvas,
+  materialCanvas,
   trainingCanvas,
   spellimalsCanvas,
 ])

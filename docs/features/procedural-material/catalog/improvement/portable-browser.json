@@ -1,0 +1,15 @@
+{
+  "file": "comparison.html",
+  "bytes": 26087232,
+  "sha256": "ad71bb2dd069da9b0284880187db6e202f90c3ec9aa756e3094d0772060d07c9",
+  "browser": "159.0.8154.113",
+  "subjects": 4,
+  "lights": 3,
+  "scales": false,
+  "widths": [
+    1440,
+    390
+  ],
+  "networkReads": 0,
+  "errors": []
+}
