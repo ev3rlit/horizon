@@ -668,6 +668,7 @@
       "replayFrames",
       "replaySchema",
       "reported",
+      "replaceFunction",
       "requireLink",
       "restoreGame",
       "restoreGameResult",
@@ -1424,6 +1425,7 @@
       "replayFrames",
       "replaySchema",
       "reported",
+      "replaceFunction",
       "requireLink",
       "restoreGame",
       "restoreGameResult",
@@ -2145,6 +2147,7 @@
       "rendering",
       "replace",
       "reported",
+      "replaceFunction",
       "requireLink",
       "rockField",
       "rockFields",
@@ -2439,6 +2442,51 @@
       "SimulationPool.step",
       "SimulationPool.terminate",
       "simulationPool"
+    ]
+  },
+  "everlight-engine/live": {
+    "type": [
+      "LiveGamePolicy",
+      "LiveGrant",
+      "LiveOptions",
+      "LiveOwner",
+      "LiveParams",
+      "LivePeer",
+      "LiveTarget",
+      "LiveVerb"
+    ],
+    "host": [
+      "LiveGamePolicy.observe",
+      "LiveOptions.exportSource",
+      "LiveOptions.ticket",
+      "LiveOwner.checkpoint",
+      "LiveOwner.close",
+      "LiveOwner.disconnect",
+      "LiveOwner.observe",
+      "LiveOwner.query",
+      "LiveOwner.source",
+      "LivePeer.mark",
+      "LivePeer.onClose",
+      "LivePeer.release",
+      "LivePeer.send",
+      "bindLiveGame",
+      "bindLiveWorlds",
+      "createLiveGame",
+      "createLiveWorlds",
+      "openSession"
+    ],
+    "execute": [
+      "LiveOwner.apply",
+      "LiveOwner.execute"
+    ],
+    "compile": [
+      "encodeLiveSource"
+    ],
+    "schema": [
+      "liveMethods"
+    ],
+    "analyze": [
+      "parseLiveJSON"
     ]
   },
   "everlight-engine/hosting": {

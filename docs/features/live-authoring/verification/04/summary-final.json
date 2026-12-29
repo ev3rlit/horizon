@@ -1,0 +1,986 @@
+{
+  "cli": {
+    "tag": "final",
+    "passed": 6,
+    "host": {
+      "min": 17.348,
+      "median": 18.265,
+      "max": 18.311
+    },
+    "caller": {
+      "min": 450.317,
+      "median": 451.665,
+      "max": 466.503
+    },
+    "worst": {
+      "run": 3,
+      "input": 79,
+      "ms": 485.483,
+      "host": 15.29
+    },
+    "slowHost": {
+      "run": 6,
+      "input": 83,
+      "ms": 451.411,
+      "host": 18.672
+    },
+    "resources": {
+      "hostSetup": {
+        "min": 0.647,
+        "median": 0.736,
+        "max": 5.364
+      },
+      "connect": {
+        "min": 1.545,
+        "median": 1.732,
+        "max": 11.557
+      },
+      "authenticated": {
+        "min": 1.545,
+        "median": 1.732,
+        "max": 11.557
+      },
+      "subscribe": {
+        "min": 0.225,
+        "median": 0.319,
+        "max": 1.645
+      },
+      "unsubscribe": {
+        "min": 0.359,
+        "median": 0.404,
+        "max": 0.817
+      },
+      "close": {
+        "min": 0.049,
+        "median": 0.052,
+        "max": 0.255
+      },
+      "clientExit": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "hostRelease": {
+        "min": 0.452,
+        "median": 0.494,
+        "max": 1.293
+      }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "hostP95": 18.257,
+        "callerP95": 450.317,
+        "connections": 30,
+        "passed": true
+      },
+      {
+        "n": 2,
+        "hostP95": 18.272,
+        "callerP95": 452.383,
+        "connections": 30,
+        "passed": true
+      },
+      {
+        "n": 3,
+        "hostP95": 17.348,
+        "callerP95": 451.497,
+        "connections": 30,
+        "passed": true
+      },
+      {
+        "n": 4,
+        "hostP95": 18.311,
+        "callerP95": 466.503,
+        "connections": 30,
+        "passed": true
+      },
+      {
+        "n": 5,
+        "hostP95": 18.252,
+        "callerP95": 451.085,
+        "connections": 30,
+        "passed": true
+      },
+      {
+        "n": 6,
+        "hostP95": 18.307,
+        "callerP95": 451.832,
+        "connections": 30,
+        "passed": true
+      }
+    ]
+  },
+  "http": {
+    "tag": "final",
+    "passed": 6,
+    "host": {
+      "min": 15.719,
+      "median": 16.195,
+      "max": 16.323
+    },
+    "caller": {
+      "min": 18.2,
+      "median": 18.716,
+      "max": 23.86
+    },
+    "worst": {
+      "run": 4,
+      "input": 76,
+      "ms": 33.333,
+      "host": 30.043
+    },
+    "slowHost": {
+      "run": 4,
+      "input": 76,
+      "ms": 33.333,
+      "host": 30.043
+    },
+    "resources": {
+      "hostSetup": {
+        "min": 1.182,
+        "median": 1.686,
+        "max": 2.914
+      },
+      "connect": {
+        "min": 0.926,
+        "median": 0.984,
+        "max": 1.087
+      },
+      "authenticated": {
+        "min": 22.384,
+        "median": 23.951,
+        "max": 24.301
+      },
+      "subscribe": {
+        "min": 4.422,
+        "median": 4.595,
+        "max": 4.73
+      },
+      "unsubscribe": {
+        "min": 2.342,
+        "median": 5.05,
+        "max": 7.335
+      },
+      "close": {
+        "min": 0.447,
+        "median": 0.575,
+        "max": 1.195
+      },
+      "clientExit": {
+        "min": 3.216,
+        "median": 4.757,
+        "max": 8.968
+      },
+      "hostRelease": {
+        "min": 0.322,
+        "median": 0.341,
+        "max": 1.259
+      }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "hostP95": 16.196,
+        "callerP95": 18.323,
+        "connections": 2,
+        "passed": true
+      },
+      {
+        "n": 2,
+        "hostP95": 15.719,
+        "callerP95": 18.258,
+        "connections": 2,
+        "passed": true
+      },
+      {
+        "n": 3,
+        "hostP95": 16.323,
+        "callerP95": 19.108,
+        "connections": 2,
+        "passed": true
+      },
+      {
+        "n": 4,
+        "hostP95": 16.193,
+        "callerP95": 23.86,
+        "connections": 2,
+        "passed": true
+      },
+      {
+        "n": 5,
+        "hostP95": 16.216,
+        "callerP95": 20.569,
+        "connections": 2,
+        "passed": true
+      },
+      {
+        "n": 6,
+        "hostP95": 16.162,
+        "callerP95": 18.2,
+        "connections": 2,
+        "passed": true
+      }
+    ]
+  },
+  "ws": {
+    "tag": "final",
+    "passed": 6,
+    "host": {
+      "min": 17.091,
+      "median": 17.21,
+      "max": 17.618
+    },
+    "caller": {
+      "min": 17.549,
+      "median": 17.939,
+      "max": 19.319
+    },
+    "worst": {
+      "run": 4,
+      "input": 80,
+      "ms": 25.203,
+      "host": 14.189
+    },
+    "slowHost": {
+      "run": 2,
+      "input": 85,
+      "ms": 22.799,
+      "host": 22.087
+    },
+    "resources": {
+      "hostSetup": {
+        "min": 1.147,
+        "median": 1.186,
+        "max": 2.725
+      },
+      "connect": {
+        "min": 19.89,
+        "median": 22.188,
+        "max": 23.501
+      },
+      "authenticated": {
+        "min": 20.302,
+        "median": 22.572,
+        "max": 23.931
+      },
+      "subscribe": {
+        "min": 0.401,
+        "median": 0.424,
+        "max": 0.505
+      },
+      "unsubscribe": {
+        "min": 0.383,
+        "median": 0.879,
+        "max": 1.756
+      },
+      "close": {
+        "min": 0.233,
+        "median": 0.606,
+        "max": 0.741
+      },
+      "clientExit": {
+        "min": 3.516,
+        "median": 4.41,
+        "max": 9.007
+      },
+      "hostRelease": {
+        "min": 0.331,
+        "median": 0.408,
+        "max": 0.804
+      }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "hostP95": 17.091,
+        "callerP95": 17.937,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 2,
+        "hostP95": 17.618,
+        "callerP95": 19.319,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 3,
+        "hostP95": 17.226,
+        "callerP95": 17.891,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 4,
+        "hostP95": 17.125,
+        "callerP95": 18.464,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 5,
+        "hostP95": 17.3,
+        "callerP95": 17.94,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 6,
+        "hostP95": 17.193,
+        "callerP95": 17.549,
+        "connections": 1,
+        "passed": true
+      }
+    ]
+  },
+  "unix": {
+    "tag": "final",
+    "passed": 6,
+    "host": {
+      "min": 16.962,
+      "median": 17.257,
+      "max": 17.464
+    },
+    "caller": {
+      "min": 17.742,
+      "median": 18,
+      "max": 18.669
+    },
+    "worst": {
+      "run": 6,
+      "input": 74,
+      "ms": 19.847,
+      "host": 16.628
+    },
+    "slowHost": {
+      "run": 1,
+      "input": 89,
+      "ms": 19.099,
+      "host": 17.666
+    },
+    "resources": {
+      "hostSetup": {
+        "min": 1.574,
+        "median": 1.881,
+        "max": 4.04
+      },
+      "connect": {
+        "min": 3.762,
+        "median": 4.122,
+        "max": 8.157
+      },
+      "authenticated": {
+        "min": 4.047,
+        "median": 4.451,
+        "max": 8.637
+      },
+      "subscribe": {
+        "min": 0.295,
+        "median": 0.571,
+        "max": 0.625
+      },
+      "unsubscribe": {
+        "min": 0.309,
+        "median": 1.481,
+        "max": 2.099
+      },
+      "close": {
+        "min": 0.23,
+        "median": 0.639,
+        "max": 1.514
+      },
+      "clientExit": {
+        "min": 2.078,
+        "median": 3.139,
+        "max": 5.772
+      },
+      "hostRelease": {
+        "min": 0.478,
+        "median": 0.568,
+        "max": 1.331
+      }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "hostP95": 17.464,
+        "callerP95": 18.06,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 2,
+        "hostP95": 17.248,
+        "callerP95": 17.742,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 3,
+        "hostP95": 16.962,
+        "callerP95": 17.94,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 4,
+        "hostP95": 17.385,
+        "callerP95": 18.168,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 5,
+        "hostP95": 17.265,
+        "callerP95": 18.669,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 6,
+        "hostP95": 17.133,
+        "callerP95": 17.852,
+        "connections": 1,
+        "passed": true
+      }
+    ]
+  },
+  "stdio": {
+    "tag": "final",
+    "passed": 6,
+    "host": {
+      "min": 16.623,
+      "median": 17.206,
+      "max": 17.318
+    },
+    "caller": {
+      "min": 17.564,
+      "median": 17.81,
+      "max": 18.301
+    },
+    "worst": {
+      "run": 5,
+      "input": 74,
+      "ms": 20.282,
+      "host": 18.787
+    },
+    "slowHost": {
+      "run": 5,
+      "input": 74,
+      "ms": 20.282,
+      "host": 18.787
+    },
+    "resources": {
+      "hostSetup": {
+        "min": 1.07,
+        "median": 1.444,
+        "max": 2.524
+      },
+      "connect": {
+        "min": 1.963,
+        "median": 2.017,
+        "max": 2.289
+      },
+      "authenticated": {
+        "min": 3.099,
+        "median": 3.274,
+        "max": 3.558
+      },
+      "subscribe": {
+        "min": 0.296,
+        "median": 0.33,
+        "max": 0.585
+      },
+      "unsubscribe": {
+        "min": 0.362,
+        "median": 0.751,
+        "max": 1.82
+      },
+      "close": {
+        "min": 0.357,
+        "median": 0.835,
+        "max": 1.7
+      },
+      "clientExit": {
+        "min": 2.131,
+        "median": 2.596,
+        "max": 5.348
+      },
+      "hostRelease": {
+        "min": 0.3,
+        "median": 0.337,
+        "max": 0.634
+      }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "hostP95": 17.172,
+        "callerP95": 17.661,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 2,
+        "hostP95": 17.293,
+        "callerP95": 18.151,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 3,
+        "hostP95": 17.318,
+        "callerP95": 17.845,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 4,
+        "hostP95": 17.115,
+        "callerP95": 17.564,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 5,
+        "hostP95": 17.239,
+        "callerP95": 18.301,
+        "connections": 1,
+        "passed": true
+      },
+      {
+        "n": 6,
+        "hostP95": 16.623,
+        "callerP95": 17.776,
+        "connections": 1,
+        "passed": true
+      }
+    ]
+  },
+  "A": {
+    "tag": "final",
+    "passed": 6,
+    "host": {
+      "min": 3.505,
+      "median": 8.491,
+      "max": 20.548
+    },
+    "runs": [
+      {
+        "n": 1,
+        "ms": 20.548,
+        "passed": true
+      },
+      {
+        "n": 2,
+        "ms": 3.656,
+        "passed": true
+      },
+      {
+        "n": 3,
+        "ms": 4.959,
+        "passed": true
+      },
+      {
+        "n": 4,
+        "ms": 3.505,
+        "passed": true
+      },
+      {
+        "n": 5,
+        "ms": 17.995,
+        "passed": true
+      },
+      {
+        "n": 6,
+        "ms": 12.022,
+        "passed": true
+      }
+    ]
+  },
+  "B": {
+    "tag": "final",
+    "passed": 6,
+    "host": {
+      "min": 8.355,
+      "median": 14.444,
+      "max": 17.936
+    },
+    "runs": [
+      {
+        "n": 1,
+        "ms": 14.836,
+        "passed": true
+      },
+      {
+        "n": 2,
+        "ms": 17.936,
+        "passed": true
+      },
+      {
+        "n": 3,
+        "ms": 9.609,
+        "passed": true
+      },
+      {
+        "n": 4,
+        "ms": 14.052,
+        "passed": true
+      },
+      {
+        "n": 5,
+        "ms": 8.355,
+        "passed": true
+      },
+      {
+        "n": 6,
+        "ms": 15.924,
+        "passed": true
+      }
+    ]
+  },
+  "webgpu": {
+    "tag": "final",
+    "passed": 6,
+    "p95": {
+      "min": 196.629,
+      "median": 205.053,
+      "max": 208.159
+    },
+    "launchToDisplay": {
+      "min": 629.338,
+      "median": 644.103,
+      "max": 645.419
+    },
+    "launchToReceipt": {
+      "min": 442.962,
+      "median": 445.911,
+      "max": 446.756
+    },
+    "deviceReady": {
+      "min": 2799.609,
+      "median": 2855.851,
+      "max": 6970.1
+    },
+    "worst": {
+      "run": 6,
+      "input": 1840,
+      "ms": 233.744,
+      "host": 68.353,
+      "mirror": 60.2,
+      "render": 38.3
+    },
+    "structureMax": {
+      "min": 666.494,
+      "median": 688.534,
+      "max": 716.783
+    },
+    "slowStructure": {
+      "run": 1,
+      "input": "cab",
+      "ms": 716.783,
+      "host": 352.238,
+      "mirror": 320.7,
+      "render": 38.4
+    },
+    "over": 0,
+    "stages": {
+      "chassis": {
+        "min": 271.774,
+        "median": 288.211,
+        "max": 361.599
+      },
+      "cab": {
+        "min": 666.494,
+        "median": 688.534,
+        "max": 716.783
+      },
+      "body": {
+        "min": 290.946,
+        "median": 296.173,
+        "max": 314.644
+      },
+      "finish": {
+        "min": 544.44,
+        "median": 563.002,
+        "max": 576.989
+      },
+      "bars": {
+        "min": 166.696,
+        "median": 179.118,
+        "max": 187.983
+      }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "p95": 205.779,
+        "launchToDisplay": 644.112,
+        "launchToReceipt": 444.373,
+        "deviceReady": 6970.1,
+        "costs": [
+          361.599,
+          716.783,
+          314.644,
+          576.989,
+          177.529
+        ],
+        "frames": 882,
+        "passed": true
+      },
+      {
+        "n": 2,
+        "p95": 204.327,
+        "launchToDisplay": 644.777,
+        "launchToReceipt": 446.756,
+        "deviceReady": 2863.658,
+        "costs": [
+          294.782,
+          683.128,
+          297.657,
+          570.01,
+          187.983
+        ],
+        "frames": 1010,
+        "passed": true
+      },
+      {
+        "n": 3,
+        "p95": 196.629,
+        "launchToDisplay": 629.338,
+        "launchToReceipt": 442.962,
+        "deviceReady": 2848.044,
+        "costs": [
+          276.737,
+          684.161,
+          301.825,
+          565.362,
+          175.095
+        ],
+        "frames": 999,
+        "passed": true
+      },
+      {
+        "n": 4,
+        "p95": 208.159,
+        "launchToDisplay": 645.419,
+        "launchToReceipt": 446.004,
+        "deviceReady": 2819.286,
+        "costs": [
+          271.774,
+          666.494,
+          293.863,
+          557.561,
+          180.708
+        ],
+        "frames": 1001,
+        "passed": true
+      },
+      {
+        "n": 5,
+        "p95": 199.233,
+        "launchToDisplay": 643.559,
+        "launchToReceipt": 446.004,
+        "deviceReady": 2799.609,
+        "costs": [
+          281.64,
+          692.907,
+          290.946,
+          544.44,
+          187.778
+        ],
+        "frames": 1002,
+        "passed": true
+      },
+      {
+        "n": 6,
+        "p95": 206.505,
+        "launchToDisplay": 644.093,
+        "launchToReceipt": 445.818,
+        "deviceReady": 2875.296,
+        "costs": [
+          298.653,
+          703.369,
+          294.689,
+          560.641,
+          166.696
+        ],
+        "frames": 1000,
+        "passed": true
+      }
+    ]
+  },
+  "webgl2": {
+    "tag": "final",
+    "passed": 6,
+    "p95": {
+      "min": 199.718,
+      "median": 203.901,
+      "max": 210.482
+    },
+    "launchToDisplay": {
+      "min": 645.335,
+      "median": 646.138,
+      "max": 659.631
+    },
+    "launchToReceipt": {
+      "min": 448.833,
+      "median": 449.868,
+      "max": 453.341
+    },
+    "deviceReady": {
+      "min": 2548.267,
+      "median": 2595.729,
+      "max": 5225.049
+    },
+    "worst": {
+      "run": 1,
+      "input": 1850,
+      "ms": 222.279,
+      "host": 86.78,
+      "mirror": 54.6,
+      "render": 46.9
+    },
+    "structureMax": {
+      "min": 654.555,
+      "median": 682.303,
+      "max": 715.621
+    },
+    "slowStructure": {
+      "run": 2,
+      "input": "cab",
+      "ms": 715.621,
+      "host": 335.017,
+      "mirror": 324.3,
+      "render": 51.1
+    },
+    "over": 0,
+    "stages": {
+      "chassis": {
+        "min": 266.747,
+        "median": 269.697,
+        "max": 287.196
+      },
+      "cab": {
+        "min": 654.555,
+        "median": 682.303,
+        "max": 715.621
+      },
+      "body": {
+        "min": 268.645,
+        "median": 310.768,
+        "max": 337.88
+      },
+      "finish": {
+        "min": 556.399,
+        "median": 589.992,
+        "max": 630.087
+      },
+      "bars": {
+        "min": 146.887,
+        "median": 194.219,
+        "max": 207.813
+      }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "p95": 203.368,
+        "launchToDisplay": 645.879,
+        "launchToReceipt": 448.833,
+        "deviceReady": 5225.049,
+        "costs": [
+          266.923,
+          668.179,
+          268.645,
+          574.716,
+          146.887
+        ],
+        "frames": 748,
+        "passed": true
+      },
+      {
+        "n": 2,
+        "p95": 199.718,
+        "launchToDisplay": 645.335,
+        "launchToReceipt": 452.743,
+        "deviceReady": 2603.912,
+        "costs": [
+          266.747,
+          715.621,
+          337.88,
+          630.087,
+          206.348
+        ],
+        "frames": 838,
+        "passed": true
+      },
+      {
+        "n": 3,
+        "p95": 203.564,
+        "launchToDisplay": 646.222,
+        "launchToReceipt": 449.48,
+        "deviceReady": 2587.546,
+        "costs": [
+          267.421,
+          664.947,
+          307.757,
+          605.268,
+          207.813
+        ],
+        "frames": 853,
+        "passed": true
+      },
+      {
+        "n": 4,
+        "p95": 204.238,
+        "launchToDisplay": 646.535,
+        "launchToReceipt": 453.341,
+        "deviceReady": 2562.049,
+        "costs": [
+          287.196,
+          707.283,
+          310.187,
+          609.336,
+          194.441
+        ],
+        "frames": 849,
+        "passed": true
+      },
+      {
+        "n": 5,
+        "p95": 206.063,
+        "launchToDisplay": 646.054,
+        "launchToReceipt": 449.205,
+        "deviceReady": 2680.063,
+        "costs": [
+          271.972,
+          654.555,
+          314.432,
+          571.238,
+          188.198
+        ],
+        "frames": 857,
+        "passed": true
+      },
+      {
+        "n": 6,
+        "p95": 210.482,
+        "launchToDisplay": 659.631,
+        "launchToReceipt": 450.256,
+        "deviceReady": 2548.267,
+        "costs": [
+          283.233,
+          696.426,
+          311.349,
+          556.399,
+          193.997
+        ],
+        "frames": 850,
+        "passed": true
+      }
+    ]
+  }
+}

@@ -6,3 +6,8 @@ artifacts/
 
 # Locally transformed, licensed Quixel sources (npm run build:coast).
 /examples/studio/assets/coast/generated/
+
+# Session capability descriptors and local export slots.
+/.everlight-live-*/
+/.everlight-exports/
+/node_modules

@@ -88,6 +88,7 @@
 
 선언을 편집하고 검사하며 여러 조건에서 반복 실행합니다.
 
+- [Live Runtime으로 실행 중인 게임과 열린 문서 편집하기](tools/live-runtime.ko.md)
 - [JSON과 YAML 언어 서버](tools/language-server.ko.md)
 - [검사 도구를 선언하고 공유하기](tools/inspection.ko.md)
 - [여러 입력과 시드로 게임 규칙 검증하기](tools/trials.ko.md)

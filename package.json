@@ -13,6 +13,12 @@
   },
   "scripts": {
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx tests/*.test.mjs tests/gameplay/*.test.ts",
+    "live:canvas": "node --import tsx scripts/live-editor.mjs",
+    "live:moto": "node --import tsx scripts/live-editor.mjs --model ember",
+    "live:editor": "node --import tsx scripts/live-editor.mjs --profile editor-game",
+    "test:live": "node --import tsx --test --test-concurrency=2 tests/live-runtime/*.test.ts",
+    "test:live:integration": "node --import tsx --test --test-concurrency=1 tests/live-runtime/transports.mjs tests/live-runtime/legacy.mjs tests/live-runtime/game-transports.mjs tests/live-runtime/process.mjs tests/live-runtime/stdio-cli.mjs tests/live-runtime/launcher.mjs tests/live-runtime/documents.mjs",
+    "test:live:browser": "node --import tsx tests/live-runtime/editor.mjs && node --import tsx tests/live-runtime/canvas.mjs && node --import tsx tests/live-runtime/reopen.mjs && node --import tsx tests/live-runtime/motorcycle.mjs webgpu && node --import tsx tests/live-runtime/motorcycle.mjs webgl2",
     "test:interface": "node --import tsx --test --test-concurrency=4 tests/interface-*.test.ts tests/interface-*.test.mjs packages/cli/tests/interface.test.ts packages/editor/tests/plan-review.test.ts",
     "sample:interface": "node --import tsx examples/interface-intent/headless.ts",
     "sample:interface:live": "node --import tsx examples/interface-intent/handoff.ts",
@@ -308,6 +314,10 @@
     "./simulation/pool": {
       "types": "./dist/core/simulation/pool.d.ts",
       "import": "./dist/core/simulation/pool.js"
+    },
+    "./live": {
+      "types": "./dist/core/live/index.d.ts",
+      "import": "./dist/core/live/index.js"
     },
     "./hosting": {
       "types": "./dist/core/hosting/index.d.ts",

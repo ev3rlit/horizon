@@ -297,9 +297,21 @@ export async function runCli(
     : format === 'yaml'
       ? stringify(response, { aliasDuplicateObjects: false }).trimEnd()
       : await textOutput(response, invocation)
+  // Keep an accepted Live receipt intact, even when the owner ultimately rejected it.
+  const liveFailure =
+    response.ok &&
+    invocation?.command.resource.kind === 'live' &&
+    (Array.isArray(response.value)
+      ? response.value.some(
+          (item) => item?.error || ['rejected', 'unknown'].includes(item?.result?.status),
+        )
+      : !!response.value &&
+        typeof response.value === 'object' &&
+        'status' in response.value &&
+        ['rejected', 'unknown'].includes(String(response.value.status)))
   const errorText = !response.ok && !isJson && format !== 'yaml'
   return {
-    code: response.ok ? 0 : 1,
+    code: response.ok && !liveFailure ? 0 : 1,
     stdout: errorText ? '' : out + '\n',
     stderr: errorText ? out + '\n' : '',
   }

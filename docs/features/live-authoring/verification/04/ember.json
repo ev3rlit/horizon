@@ -1,0 +1,101 @@
+{
+  "frame": {
+    "revision": 1,
+    "digest": "sha256:25fcd1100d9e72a7ca4f2f9a0eec608a9f8e9a6b9b6361b1270a60ee892ce3c1",
+    "placements": 52,
+    "values": {
+      "saddleHeight": 790,
+      "lampHeight": 815
+    }
+  },
+  "engine": {
+    "revision": 2,
+    "digest": "sha256:a4a48d22a3a95af3f4e714179000c509e9526e909eb59ce0ceffd4d5d49091c3",
+    "placements": 75,
+    "values": {
+      "saddleHeight": 790,
+      "lampHeight": 815
+    }
+  },
+  "body": {
+    "revision": 3,
+    "digest": "sha256:585c6f01dfd4116b5e1aacd03dc79c9b9167743067891f91f4efab28ac8313ce",
+    "placements": 90,
+    "values": {
+      "saddleHeight": 790,
+      "lampHeight": 815
+    }
+  },
+  "saddle": {
+    "revision": 4,
+    "digest": "sha256:24657c61ddb69bab3c87749d3897963e95cab8a2da0e4390add128ebd3082ba9",
+    "placements": 90,
+    "values": {
+      "saddleHeight": 840,
+      "lampHeight": 815
+    }
+  },
+  "finish": {
+    "revision": 5,
+    "digest": "sha256:e9a3db5783e2fc2c7eacbeae3abf2fb2e23f5a5f9f048384b3ec15ee908c2a81",
+    "placements": 112,
+    "values": {
+      "saddleHeight": 840,
+      "lampHeight": 815
+    }
+  },
+  "lamp": {
+    "revision": 6,
+    "digest": "sha256:2afbbc87887c450c2e406bb580a77560345f6df53de020bcb65ac503d9351b06",
+    "placements": 112,
+    "values": {
+      "saddleHeight": 840,
+      "lampHeight": 865
+    }
+  },
+  "undo": {
+    "revision": 7,
+    "digest": "sha256:e9a3db5783e2fc2c7eacbeae3abf2fb2e23f5a5f9f048384b3ec15ee908c2a81",
+    "placements": 112,
+    "values": {
+      "saddleHeight": 840,
+      "lampHeight": 815
+    }
+  },
+  "redo": {
+    "revision": 8,
+    "digest": "sha256:2afbbc87887c450c2e406bb580a77560345f6df53de020bcb65ac503d9351b06",
+    "placements": 112,
+    "values": {
+      "saddleHeight": 840,
+      "lampHeight": 865
+    }
+  },
+  "front": {
+    "revision": 8,
+    "digest": "sha256:2afbbc87887c450c2e406bb580a77560345f6df53de020bcb65ac503d9351b06",
+    "placements": 112,
+    "values": {
+      "saddleHeight": 840,
+      "lampHeight": 865
+    }
+  },
+  "box": {
+    "revision": 8,
+    "digest": "sha256:2afbbc87887c450c2e406bb580a77560345f6df53de020bcb65ac503d9351b06",
+    "placements": 112,
+    "values": {
+      "saddleHeight": 840,
+      "lampHeight": 865
+    }
+  },
+  "side": {
+    "revision": 8,
+    "digest": "sha256:2afbbc87887c450c2e406bb580a77560345f6df53de020bcb65ac503d9351b06",
+    "placements": 112,
+    "values": {
+      "saddleHeight": 840,
+      "lampHeight": 865
+    }
+  }
+}

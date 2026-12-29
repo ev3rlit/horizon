@@ -1,0 +1,229 @@
+{
+  "base": "fd76a00240bfd7db7e6ba6d39df12fdb8804a7d3",
+  "node": "24.18.0",
+  "started": "2026-12-29T00:49:10Z",
+  "candidates": 3,
+  "archives": {
+    "before": "bb1257e188d1a5f2097fd1b42b52892470d625d7906e0cfe55f61c379db06c21",
+    "final": "bfe70b326c9d76663c5e77b4682d722954b8272db73543202d987f6d52dde837"
+  },
+  "measurements": {
+    "baseline": {
+      "files": 54,
+      "cli": "f5db3d7248a34111ba4d138d66fb3fb5744bfce2ae8ec19922f57f4f4340ce5c",
+      "sessions": 12,
+      "frames": 12444,
+      "revisions": 420
+    },
+    "cli-only": {
+      "files": 30,
+      "cli": "19a8b66d6c172efd0150a591d2f3bcec2e943b5aa05bc64c139ec7b5b15824a6",
+      "sessions": 12,
+      "frames": 10992,
+      "revisions": 420
+    },
+    "structural": {
+      "files": 12,
+      "cli": "19a8b66d6c172efd0150a591d2f3bcec2e943b5aa05bc64c139ec7b5b15824a6",
+      "sessions": 12,
+      "frames": 11019,
+      "revisions": 420
+    },
+    "final": {
+      "files": 54,
+      "cli": "19a8b66d6c172efd0150a591d2f3bcec2e943b5aa05bc64c139ec7b5b15824a6",
+      "sessions": 12,
+      "frames": 10889,
+      "revisions": 420
+    }
+  },
+  "tests": {
+    "regression-final": {
+      "tests": 179,
+      "suites": 0,
+      "pass": 179,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "model-final": {
+      "tests": 38,
+      "suites": 0,
+      "pass": 38,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "integration-retained": {
+      "tests": 16,
+      "suites": 0,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "verification": {
+      "tests": 43,
+      "suites": 0,
+      "pass": 43,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "publicApi": {
+    "exit": 1,
+    "previousFindings": 411,
+    "identical": true,
+    "sha256": "4ec5521f6cbfe82a71471a1131f87f8303274c46fd490539d95cd98af8fa77c9"
+  },
+  "browser": [
+    {
+      "file": "canvas-webgl2/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgl2",
+      "events": 35,
+      "pageErrors": 0,
+      "sha256": "2f3a8f57902673d8fb6553c539d1ef08e2456e63d724b19fd230a26fe31587a8"
+    },
+    {
+      "file": "canvas-webgpu/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgpu",
+      "events": 35,
+      "pageErrors": 0,
+      "sha256": "ee6142467b368a5ea6f67aa42d0125cd87ca5e27c6dccabd0812dfdb51bc95c6"
+    },
+    {
+      "file": "editor-game-webgl2/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgl2",
+      "events": 11,
+      "pageErrors": 0,
+      "sha256": "f63292f7b953b6c088864b6fda6795fa67ba4c48dd5a8e38fa7adb2ab5aa9c39"
+    },
+    {
+      "file": "motorcycle-continuation-webgl2/editor/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgl2",
+      "events": 8,
+      "pageErrors": 0,
+      "sha256": "fd4028f0efe36914a00c278b9fd70e2e74316278b41e89b05176271017027e3e"
+    },
+    {
+      "file": "motorcycle-continuation-webgl2/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgl2",
+      "events": 14,
+      "pageErrors": 0,
+      "sha256": "6238a690fa1631a6ca14309553bb104f5c7a77bd31b56c10dbce15d97f1ae7a7"
+    },
+    {
+      "file": "motorcycle-continuation-webgpu/editor/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgpu",
+      "events": 8,
+      "pageErrors": 0,
+      "sha256": "634ce3fc201449311a53b5a5dc21bdf4f917bd20bf8c9d5386dfa999e2b229f2"
+    },
+    {
+      "file": "motorcycle-continuation-webgpu/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgpu",
+      "events": 14,
+      "pageErrors": 0,
+      "sha256": "112e8549a269337ea462b7467a2378768b519271b02327138c36a2c85fbbd23d"
+    },
+    {
+      "file": "motorcycle-webgl2/editor/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgl2",
+      "events": 8,
+      "pageErrors": 0,
+      "sha256": "e7788522bbc5d4a5d307714c3ab4b3ed80dff52c59f8951601456e9b070fdfbd"
+    },
+    {
+      "file": "motorcycle-webgl2/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgl2",
+      "events": 13,
+      "pageErrors": 0,
+      "sha256": "d86f2a8cc57db0e7ee5b276c0a9e00c02deb04d24ba0b8083212e93495a6878f"
+    },
+    {
+      "file": "motorcycle-webgpu/editor/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgpu",
+      "events": 8,
+      "pageErrors": 0,
+      "sha256": "1bf69a123fa4c1cb4cde0b0beae0adf1325307b5ade9dea7155409bb9c6f336f"
+    },
+    {
+      "file": "motorcycle-webgpu/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgpu",
+      "events": 13,
+      "pageErrors": 0,
+      "sha256": "4b47a7a29d3371e2b457b8b3123faf9805328f979cc5a98a28b50f57c2d01cf4"
+    },
+    {
+      "file": "reopen-webgpu/after/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgpu",
+      "events": 5,
+      "pageErrors": 0,
+      "sha256": "ac2f0c7ac4cebdd7732ee1f7bb5a30344cacc6bcc8c706828959dca15fff8f9a"
+    },
+    {
+      "file": "reopen-webgpu/before/result.json",
+      "chrome": "159.0.8154.113",
+      "api": "webgpu",
+      "events": 5,
+      "pageErrors": 0,
+      "sha256": "033fbcb785cc184e4f7056ecbe6dfed1d54d019a756a9dcd2a07fe78078112ee"
+    }
+  ],
+  "live": [
+    {
+      "api": "webgpu",
+      "source": "2afbbc87887c450c2e406bb580a77560345f6df53de020bcb65ac503d9351b06",
+      "stream": {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "duration": "17.142000",
+        "nb_frames": "317"
+      },
+      "viewport": "1f3853b5330e6f48010391df5a6d6692720dac0aeffd07bedac110eb848625b1",
+      "front": "890d04f29bd2ed2a753ab2c8add3b071ac4abc3a75781e9b7043ca0acdd3de99",
+      "side": "c6653284e0934bd06098ea27ad80183268cb674dadea2c6502fc734e3f8b5c4a",
+      "rear": "a094da72e3f0fd855790dafa88f7535ac87a6ef7425cc6926d60aa4b1da60749"
+    },
+    {
+      "api": "webgl2",
+      "source": "2afbbc87887c450c2e406bb580a77560345f6df53de020bcb65ac503d9351b06",
+      "stream": {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "duration": "17.214000",
+        "nb_frames": "317"
+      },
+      "viewport": "9b49e403cddaf082b56f27772dc42b12d9e9e18395e3bdecf2dbfb3d6b7bff01",
+      "front": "83ee8cc49e1792bc026d6f07b325277e2323e47f1e54737a1d601dfb44c0f1be",
+      "side": "1ceae1fac7bc6aef9a5aae8ed5b3602aeb4774ca816ff2127a58561a580a327f",
+      "rear": "81e3df150682294ec45d101c77aaf58023c559affa40020781c5259ec1f48627"
+    }
+  ],
+  "remaining": [
+    "LC05",
+    "LC07",
+    "LC08",
+    "LC10",
+    "LC15"
+  ]
+}

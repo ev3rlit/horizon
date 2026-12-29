@@ -14,6 +14,10 @@ import './position.css'
 import './authoring.css'
 import './library.css'
 
+const liveMeta = document.querySelector<HTMLMetaElement>('meta[name="everlight-live"]')
+const liveProfile = liveMeta?.content
+const liveModel = liveMeta?.dataset.model === 'ember' ? 'ember' : 'talus'
+
 function ChooseWorld({
   error,
   loading,
@@ -91,6 +95,16 @@ function ChooseWorld({
           <a className="button" href="./?sample=basalt">
             <Globe /> BASALT REACH
           </a>
+          {liveProfile && (
+            <a className="button" href="./?sample=live-canvas">
+              <Truck /> {liveModel.toUpperCase()} · Live Canvas
+            </a>
+          )}
+          {liveProfile === 'editor-game' && (
+            <a className="button" href="./?sample=live-editor">
+              <Layers /> Live Runtime
+            </a>
+          )}
           <a className="button" href="./?sample=pickup">
             <Truck />
             TALUS 픽업트럭
@@ -130,6 +144,22 @@ async function launch(file?: File) {
       return
     }
     const sample = query?.get('sample')
+    if (sample === 'live-canvas' || sample === 'live-editor') {
+      if (!liveProfile || (sample === 'live-editor' && liveProfile !== 'editor-game')) {
+        const command = sample === 'live-canvas' ? 'live:canvas' : 'live:editor'
+        root.render(
+          <ChooseWorld
+            fault={'저장소에서 npm run ' + command + ' 명령을 실행하고 출력된 주소를 여세요.'}
+          />,
+        )
+        return
+      }
+      document.title =
+        sample === 'live-canvas' ? liveModel.toUpperCase() + ' · Live Canvas' : 'Everlight Live Runtime'
+      const { LiveWorkspace } = await import('./live/workspace')
+      if (!closed) root.render(<LiveWorkspace spectator={sample === 'live-canvas'} model={liveModel} />)
+      return
+    }
     if (sample === 'red-mesa') {
       const { Project } = await import('../../../examples/procedural-world/red-mesa/project')
       if (!closed) {

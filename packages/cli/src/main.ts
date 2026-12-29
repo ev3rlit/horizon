@@ -1,6 +1,8 @@
+import { connectLive } from '../../../scripts/live/client.mjs'
 import { randomUUID } from 'node:crypto'
 import { playerRegistry } from './interface.js'
 import { runCli } from './cli.js'
+import { Registry } from './registry.js'
 import { createInterfaceRegistry, type InterfaceExchange } from './interface.js'
 
 const controller = new AbortController()
@@ -87,6 +89,15 @@ try {
     // An explicit bound channel has a different request schema. It never falls back
     // to a workspace, an unbound resource or another owner's IPC protocol.
     const bound = process.env.EVERLIGHT_INTERFACE_CHANNEL === '1'
+    // An explicit verb + live invocation has one resource. Discovery, request
+    // envelopes and workspace extensions still resolve against the full registry.
+    const directLive =
+      argv[1] === 'live' &&
+      !withWorkspace &&
+      argv[0] !== 'help' &&
+      !argv[0].startsWith('-') &&
+      !argv.includes('--help') &&
+      !argv.includes('-h')
     const registry = bound
       ? playerRegistry(
           ...(player && process.connected
@@ -95,9 +106,13 @@ try {
         )
       : player
         ? createInterfaceRegistry(exchange)
-        : await projectRegistry(withWorkspace)
+        : directLive
+          ? new Registry()
+          : await projectRegistry(withWorkspace)
     if (!bound && !player && argv.some((token) => token === 'live-world' || token === 'live-worlds'))
       registry.register((await import('./live-world.js')).liveWorldResource())
+    if (!bound && !player && argv.includes('live'))
+      registry.register((await import('./live.js')).liveResource(connectLive))
     const result = await runCli(
       argv,
       registry,

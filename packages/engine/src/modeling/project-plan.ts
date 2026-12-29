@@ -42,6 +42,74 @@ export type ProjectPlan = {
   evaluate: (values: Values, preview: boolean, previous?: ProjectEvaluation) => Result<ProjectEvaluation>
   explain: () => unknown
 }
+/**
+ * A longer project may retain already linked prototypes. Compare the checked declarations in
+ * their original key order (including positional inputs), never just IDs or mesh signatures.
+ * In a module only new named functions are permitted, so old transitive calls keep their bodies.
+ */
+function identical(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (
+    !a ||
+    !b ||
+    typeof a !== 'object' ||
+    typeof b !== 'object' ||
+    Array.isArray(a) !== Array.isArray(b)
+  )
+    return false
+  const keys = Object.keys(a),
+    other = Object.keys(b)
+  return (
+    keys.length === other.length &&
+    keys.every((key, i) => key === other[i] && identical(Reflect.get(a, key), Reflect.get(b, key)))
+  )
+}
+function retains(old: Dict = {}, next: Dict = {}) {
+  return Object.keys(old).every((k) => Object.hasOwn(next, k) && identical(old[k], next[k]))
+}
+function extendsProject(base: ProjectSource, next: ProjectSource) {
+  if (base.entry !== next.entry || !identical(base.limits, next.limits)) return false
+  const { groups, imports, lock, ...root } = base.root
+  const { groups: more, imports: aliases, lock: pinned, ...candidate } = next.root
+  if (more.length <= groups.length || !groups.every((g, i) => identical(g, more[i]))) return false
+  if (
+    !identical(root, candidate) ||
+    !retains(imports, aliases) ||
+    lock.definitions !== pinned.definitions ||
+    lock.vocabulary !== pinned.vocabulary
+  )
+    return false
+  for (const [file, mod] of Object.entries(base.modules)) {
+    if (!Object.hasOwn(next.modules, file)) return false
+    if (base.digests[file] === next.digests[file]) continue
+    const { functions, ...old } = mod,
+      { functions: added, ...changed } = next.modules[file]
+    if (!identical(old, changed) || !retains(functions, added)) return false
+  }
+  return true
+}
+
+// Rebind only the current document's committed cache after a successful recompile. Neither
+// public evaluate() nor another open document can transfer caches between unrelated plans.
+const owners = new WeakMap<ProjectPlan, object>()
+export function previousProjectModel(
+  base: { plan: ProjectPlan; source: ProjectSource; model: ProjectEvaluation },
+  plan: ProjectPlan,
+): ProjectEvaluation | undefined {
+  if (base.plan === plan) return base.model
+  const prior = base.model[cache],
+    owner = owners.get(plan)
+  if (
+    !owner ||
+    !prior ||
+    prior.owner !== owners.get(base.plan) ||
+    base.model.preview ||
+    !extendsProject(base.source, plan.source)
+  )
+    return
+  return { ...base.model, [cache]: { owner, batches: prior.batches } }
+}
+
 type Input = (d: Dict) => any
 function exact(actual: string[], expected: string[], path: SourcePath) {
   if (
@@ -566,7 +634,7 @@ function link(source: ProjectSource): ProjectPlan {
       'model.project.evaluate',
     )
   }
-  return {
+  const plan: ProjectPlan = {
     source,
     contentId: source.contentId,
     controls,
@@ -583,6 +651,8 @@ function link(source: ProjectSource): ProjectPlan {
         limits,
       })),
   }
+  owners.set(plan, owner)
+  return plan
 }
 export function compileModelProject(
   source: ProjectSource,

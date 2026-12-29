@@ -1,0 +1,87 @@
+{
+  "times": [
+    {
+      "stage": "chassis",
+      "read": 22.217,
+      "compile": 20.631,
+      "evaluate": 85.911,
+      "instances": 67
+    },
+    {
+      "stage": "cab",
+      "read": 24.555,
+      "compile": 12.673,
+      "evaluate": 317.918,
+      "instances": 104
+    },
+    {
+      "stage": "body",
+      "read": 35.357,
+      "compile": 14.71,
+      "evaluate": 385.267,
+      "instances": 122
+    },
+    {
+      "stage": "finish",
+      "read": 29.289,
+      "compile": 17.284,
+      "evaluate": 565.042,
+      "instances": 198
+    },
+    {
+      "stage": "body",
+      "read": 24.234,
+      "compile": 11.953,
+      "evaluate": 408.07,
+      "instances": 122
+    }
+  ],
+  "mean": [
+    11.752,
+    3.133,
+    50.324
+  ],
+  "result": {
+    "samples": 2687,
+    "self": {
+      "project-functions.ts  1": 970,
+      "project-math.ts  1": 211,
+      "record-plan.ts  1": 156,
+      "meshes.ts deriveTangents 1": 134,
+      "parser.js next 176": 98,
+      "shapes.ts  1": 90,
+      " (garbage collector) 0": 71,
+      "project-source.ts  1": 69,
+      "project-math.ts owner 1": 65,
+      "shapes.ts mergeMeshes 1": 58,
+      "encoding encode 355": 51,
+      " encodeUtf8String 0": 43,
+      "sha2.js sha256Compress 41": 36,
+      "math.ts  1": 31,
+      "lexer.js parseNext 225": 27,
+      "shapes.ts sheetMesh 1": 26,
+      "lexer.js parseDocument 319": 25,
+      "project-sampling.ts  1": 23
+    },
+    "files": {
+      "project-functions.ts": 970,
+      "project-math.ts": 276,
+      "shapes.ts": 231,
+      "record-plan.ts": 161,
+      "meshes.ts": 154,
+      "parser.js": 150,
+      "": 144,
+      "lexer.js": 118,
+      "project-source.ts": 78,
+      "math.ts": 58,
+      "encoding": 51,
+      "project-output.ts": 44,
+      "sha2.js": 36,
+      "declarations.ts": 25,
+      "project-plan.ts": 23,
+      "project-sampling.ts": 23,
+      "schemas.js": 16,
+      "Node.js": 13
+    }
+  }
+}

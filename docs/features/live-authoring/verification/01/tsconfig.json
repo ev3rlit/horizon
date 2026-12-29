@@ -1,0 +1,8 @@
+{
+  "extends": "../../../../../packages/editor/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["*.mts", "fixtures.ts", "../../talus.probe.mts", "../../../../../src/**/*.d.ts"]
+}

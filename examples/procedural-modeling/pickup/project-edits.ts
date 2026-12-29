@@ -13,14 +13,17 @@ export const same = (a: Values, b: Values) => a === b || keys.every((k) => a[k] 
 export class ProjectEdits {
   private before?: Values
   private active?: Key
-  private p: Values
+  private draft?: Values
+  private get p() {
+    return this.active && this.draft
+      ? ({ ...this.state.values, [this.active]: this.draft[this.active] } as Values)
+      : (this.state.values as Values)
+  }
   constructor(
     private vehicle: Vehicle,
     private send: (e: Request) => void,
     private report: (msg: string) => void,
-  ) {
-    this.p = this.state.values as Values
-  }
+  ) {}
   get model() {
     return this.vehicle
   }
@@ -74,13 +77,12 @@ export class ProjectEdits {
     if (this.p[k] === value) return
     this.before ??= this.p
     this.active = k
-    this.p = Object.freeze({ ...this.p, [k]: value })
+    this.draft = Object.freeze({ ...this.p, [k]: value })
     this.notify(true, at)
   }
   private accept(p: Values, at: number) {
     try {
       this.model.evaluate(p, false)
-      this.p = this.state.values as Values
       this.notify(false, at)
       return true
     } catch {
@@ -90,22 +92,21 @@ export class ProjectEdits {
   }
   reject(message: string) {
     this.model.document.cancel()
-    this.before = this.active = undefined
-    this.p = this.state.values as Values
+    this.before = this.active = this.draft = undefined
     this.notify(false, performance.now())
     this.report(message)
   }
   finish(at = performance.now(), cancel = false) {
     const before = this.before
     if (!before) return false
-    this.before = this.active = undefined
-    if (cancel || same(this.p, before)) {
+    const next = this.p
+    this.before = this.active = this.draft = undefined
+    if (cancel || same(next, before)) {
       this.model.document.cancel()
-      this.p = before
       this.notify(false, at)
       return true
     }
-    return this.accept(this.p, at)
+    return this.accept(next, at)
   }
   cancel() {
     this.finish(performance.now(), true)
@@ -126,14 +127,12 @@ export class ProjectEdits {
     if (!this.can(direction)) return
     const result = this.model.document[direction](this.state.revision)
     if (!result.ok) return this.report('이전 편집을 복원하지 못했습니다.')
-    this.p = this.state.values as Values
     this.notify(false, at)
   }
   replace(vehicle: Vehicle) {
     const old = this.vehicle
     this.vehicle = vehicle
-    this.before = this.active = undefined
-    this.p = this.state.values as Values
+    this.before = this.active = this.draft = undefined
     this.notify(false, performance.now())
     old.dispose()
   }
@@ -164,7 +163,6 @@ export class ProjectEdits {
       }),
     )
     read(job.complete())
-    this.p = this.state.values as Values
     this.notify(false, performance.now())
   }
   serialize() {
