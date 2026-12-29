@@ -25,6 +25,8 @@
 
 ## EMBER 관람 예제
 
+[전체 조립 영상](ember/assembly.mp4)과 [명령별 시각 및 재현 방법](ember/commands.ko.md)을 함께 보관한다. 18개 그룹을 순서대로 추가한 [최종 선언](ember/ember.model.package)은 아래 다섯 조립 단계로 만든 결과와 바이트까지 같다. 영상의 명령 패널은 실행 시각과 표시 결과를 바탕으로 편집했다.
+
 사용자는 브라우저에 작품만 띄우고 Codex 대화에서 수정 방향을 정한다. [각 명령](../../../examples/procedural-modeling/author.mts)은 현재 판과 다음 변경 번호를 조회하고 변경 하나를 요청한다. 제작 순서나 재생 시계를 런타임에 심지 않았다. 사용법과 실제 저장 명령은 [가이드](../../guides/tools/live-runtime.ko.md#ember)를 따른다.
 
 | 검토 항목 | 근거와 판정 |

@@ -5,6 +5,8 @@ Everlight Live Runtime은 한 번 연 세션에 여러 도구가 연결되어 �
 <a id="ember"></a>
 ## EMBER 모터사이클 조립하기
 
+[전체 조립 영상 · 62초](../../features/live-authoring/ember/assembly.mp4)에서 왼쪽 명령과 오른쪽 모델 변화를 함께 볼 수 있다. 영상처럼 부품을 한 그룹씩 추가하려면 [촬영용 명령 23개](../../features/live-authoring/ember/commands.ko.md)를 쓴다. 아래 기본 예제는 여러 그룹을 다섯 단계로 조립한다.
+
 Node.js 24와 저장소 의존성이 있는 루트에서 `npm run live:moto`를 실행한다. 출력된 로컬 주소를 Chrome에서 열고 브라우저를 전체 화면으로 전환한다. 빈 스튜디오가 준비된다. WebGL 2로 보려면 `npm run live:moto -- --api webgl2`를 쓴다. 앞이나 뒤에서 보려면 주소 끝에 `&shot=front` 또는 `&shot=box`를 붙인다.
 
 제작자는 실행기가 출력한 `SESSION=...` 한 줄을 같은 작업 폴더의 별도 터미널에 입력한다. 접속 파일과 그 내용은 공유하지 않는다. 아래 함수는 한 번에 하나의 편집을 요청한다. 예를 들어 차체를 만든 다음 시트를 바꾸고 마감을 추가해 앞서 바꾼 시트가 유지되는지 본다. 작업을 멈출 때는 명령을 보내지 않는다. 이어 갈 때는 `ember status`로 현재 판을 읽는다.
