@@ -54,7 +54,7 @@ async function start(
     frame++
     return view.inspect().metrics['render.probes.faces'] ?? 0
   }
-  return { step, view }
+  return { step, view, device, renderer }
 }
 /** Faces of probes that each of some frames draws. */
 const facesOf = async (step: () => Promise<number>, frames: number) => {
@@ -82,6 +82,34 @@ test('the whole chain runs with and without compute shaders', async () => {
     for (const id of own) {
       await view.show(id)
       await step()
+    }
+  }
+})
+
+test('probe capture shares one instance buffer between transforms and surface lookup', async () => {
+  const document = lit('probe', testSky, glowing, reflectionProbes({ faces: 6, bounces: 1 }))
+  for (const compute of [true, false]) {
+    const { step, view, device, renderer } = await start(document, room, { compute })
+    try {
+      assert.equal(await step(), 6)
+      const faces = device.commands.filter(
+        (c) => c.kind === 'raster' && c.label.startsWith('probes.face'),
+      )
+      assert.equal(faces.length, 6)
+      for (const face of faces) {
+        assert.ok(face.kind === 'raster' && face.batches.length)
+        for (const batch of face.batches) {
+          const instances = batch.bindings.filter(
+            (b) => b.kind === 'buffer' && b.buffer.startsWith('scene.instances#'),
+          )
+          assert.equal(instances.length, 1, face.label)
+        }
+      }
+    } finally {
+      view.dispose()
+      renderer.dispose()
+      assert.deepEqual(device.live, [])
+      device.dispose()
     }
   }
 })

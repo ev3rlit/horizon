@@ -270,7 +270,6 @@ const drawFace = (i: number, list: ReturnType<typeof cullInstances>) =>
     ],
     indices: 'scene.indices',
     draw: { kind: 'indirect', args: list.draws, count: input('scene.draws.count') },
-    reads: [read('scene.instances', { as: 'captured_instances' })],
     uniforms: {
       probe_matrix: mat4x4f(input(`probes.matrix${i}`)),
       probe_center: vec3f(input('probes.center'), 'm'),
@@ -309,7 +308,7 @@ const drawFace = (i: number, list: ReturnType<typeof cullInstances>) =>
         fn fragment(in: Vertex, @builtin(front_facing) front: bool) -> Out {
           let surface = material_surface(surface_input(
             in.place, in.normal, in.tangent, in.uv, in.color,
-            captured_instances[in.instance].surface, in.instance, !front));
+            scene_instances[in.instance].surface, in.instance, !front));
           if (surface.alpha < 0.5) { discard; }
           let toward = normalize(u.probe_center - in.place);
           let light = capture_light(GBuffer(
