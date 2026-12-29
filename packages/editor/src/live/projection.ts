@@ -86,3 +86,24 @@ export function projection() {
     },
   }
 }
+
+/** A preview is evaluated independently. It never enters the committed document's history or cache. */
+export async function previewProjection(
+  snapshot: Snapshot,
+  client: Pick<Connection, 'preview'>,
+  current: () => boolean,
+) {
+  const progress = snapshot.progress
+  if (!progress?.previewId || !current()) return
+  const { run, previewId } = progress
+  const reply = await client.preview(run, previewId)
+  if (!current()) return
+  if (reply.previewId !== previewId || reply.revision !== snapshot.revision) throw Error('live.stale')
+  const source = get(readModelProjectSync({ entry: reply.entry, files: reply.files }))
+  if (source.root.id !== snapshot.target.id || source.digest !== reply.digest) throw Error('live.source')
+  const plan = get(compileModelProject(source))
+  return {
+    model: get(plan.evaluate(source.root.values, true)),
+    groups: source.root.groups.length,
+  }
+}

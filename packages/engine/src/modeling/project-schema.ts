@@ -44,6 +44,9 @@ const group = z.strictObject({
     })
     .optional(),
 })
+// The author supplies a definition together with the group that uses it.
+export const modelPartSchema = group.extend({ id: name, definition })
+export const projectAlias = name
 const file = z.strictObject({ path: text, text: z.string() })
 export const projectFilesSchema = z.strictObject({ entry: text, files: z.array(file).min(1).max(128) })
 /** The envelope preserves original text. Only the package itself is canonical JSON. */

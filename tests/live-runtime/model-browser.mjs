@@ -62,6 +62,7 @@ export async function withWorkspace(profile, api, test, options = {}) {
         channel: 'chrome',
         headless: !(options.headed ?? process.env.LIVE_HEADED === '1'),
         chromiumSandbox: true,
+        ...(options.watch && { handleSIGINT: false, args: ['--start-fullscreen'] }),
       })
       const context = await browser.newContext({
         viewport: { width: 1920, height: 1080 },
@@ -121,6 +122,7 @@ export async function withWorkspace(profile, api, test, options = {}) {
         return data
       }
       await test({ browser, host, client, page, url, dir, targets, target, read, apply, source, shown })
+      if (options.watch && page.isClosed()) return
       await page.screenshot({ path: dir + '/last.png' })
       const lastDevice = await page.evaluate(() => {
         const device = Number(document.querySelector('.live-stage canvas').dataset.device)

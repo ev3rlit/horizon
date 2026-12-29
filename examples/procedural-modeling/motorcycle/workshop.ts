@@ -75,8 +75,8 @@ export function definition(compose: Term, inputs: Record<string, string> = {}) {
 export const site = (name: string, position: Point = origin, scale: Point = [1, 1, 1]) => ({
   site: [name],
   unit: 'mm',
-  position,
-  scale,
+  position: [...position],
+  scale: [...scale],
 })
 export function group(
   id: string,

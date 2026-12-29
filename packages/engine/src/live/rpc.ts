@@ -18,12 +18,50 @@ type Id = string | number | null
 function error(id: Id, code: number, message: string, data?: unknown) {
   return { jsonrpc: '2.0', id, error: { code, message, ...(data === undefined ? {} : { data }) } }
 }
+// Modeling uses a literal "prototype" member for an existing function reference.
+// Accept it only in a model group item, never in property paths or arbitrary data.
+function modelReference(root: unknown, path: readonly (string | number)[], ref: unknown) {
+  let offset = 0
+  if (Array.isArray(root)) root = root[Number(path[offset++])]
+  if (!root || typeof root !== 'object' || !ref || typeof ref !== 'object') return false
+  let params = root as LiveParams
+  if (path[offset] === 'params') {
+    if (params.method !== 'live.apply') return false
+    params = params.params
+    offset++
+  }
+  if (params.target?.kind !== 'model' || path[offset++] !== 'progress') return false
+  if (
+    typeof (ref as LiveParams).call !== 'string' ||
+    Object.keys(ref).some((k) => k !== 'call' && k !== 'with')
+  )
+    return false
+  const [field, index, child, row, end] = path.slice(offset)
+  if (typeof index !== 'number') return false
+  switch (params.progress?.kind) {
+    case 'append':
+      return field === 'items' && child === 'prototype' && path.length === offset + 3
+    case 'start':
+      return (
+        field === 'sections' &&
+        child === 'items' &&
+        typeof row === 'number' &&
+        end === 'prototype' &&
+        path.length === offset + 5
+      )
+    case 'revise':
+      return field === 'edits' && child === 'item' && row === 'prototype' && path.length === offset + 4
+    default:
+      return false
+  }
+}
 /** Enforce strict JSON including duplicate decoded keys, bounded depth and finite numeric data. */
 export function parseLiveJSON(text: string): unknown {
   if (byteSize(text) > 8 * 1024 * 1024) throw Error('live.size')
   const value: unknown = JSON.parse(text)
   walkData(value, {
     checked(v, path) {
+      if (path.at(-1) === 'prototype' && !modelReference(value, path, v)) throw Error('live.key')
       if (typeof v === 'string' && path.at(-1) === 'path' && v.split('/').some(unsafe))
         throw Error('live.path')
     },
@@ -35,7 +73,7 @@ export function parseLiveJSON(text: string): unknown {
     },
     onObjectProperty(key) {
       const current = keys.at(-1)!
-      if (current.has(key) || unsafe(key)) throw Error('live.key')
+      if (current.has(key) || (key !== 'prototype' && unsafe(key))) throw Error('live.key')
       current.add(key)
     },
     onObjectEnd() {

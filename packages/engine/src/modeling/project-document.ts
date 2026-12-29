@@ -5,6 +5,7 @@ import type { SourceSpan } from '../diagnostics.js'
 import { scopeSchema } from '../execution/schema.js'
 import type { Scope, Ticket } from '../execution/types.js'
 import {
+  EngineFault,
   asIssue,
   attempt,
   err,
@@ -24,7 +25,12 @@ import {
 import { projectElement } from './project-output.js'
 import { controlSpan, locateProjectOutput, type ProjectLocation } from './project-document-location.js'
 export type { ProjectLocation } from './project-document-location.js'
-import { readModelProject, setProjectValues, type ProjectSource } from './project-source.js'
+import {
+  readModelProject,
+  readModelProjectSync,
+  setProjectValues,
+  type ProjectSource,
+} from './project-source.js'
 import type { ModelDisplay, ModelFrame } from './publication.js'
 import { modelFrames, modelWrites, scheduleModelJob } from './publication-channel.js'
 import { modelRequestSchema, type ModelRequest } from './request.js'
@@ -178,8 +184,37 @@ function stamp(model: ProjectEvaluation, revision: number): ProjectEvaluation {
   return Object.freeze({ ...model, artifact: Object.freeze({ ...model.artifact, revision }) })
 }
 
+// Internal authoring access, never exported by the public modeling barrel. Only
+// the document can reserve a write, run its own validator or replace its history.
+export const projectAuthoring = new WeakMap<
+  ProjectDocument,
+  {
+    stage(changes: readonly ProjectChangeSet[]): Promise<Result<ProjectJob>>
+    preview(change: ProjectChangeSet): { source: ProjectSource; model: ProjectEvaluation }
+  }
+>()
+
+function historyIssue(error: unknown, index: number, length: number) {
+  const reason = asIssue(error, 'validation', 'model.project.invalid')
+  return length === 1
+    ? reason
+    : issue(reason.code, {
+        ...reason,
+        path: ['history', index, ...reason.path],
+        context: { ...reason.context, historyIndex: index },
+      })
+}
+
 /** Open an independent project editor. Preview changes remain transient until a detailed edit commits. */
 export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Result<ProjectDocument> {
+  return openProjectHistory([initial], options)
+}
+
+export function openProjectHistory(
+  plans: readonly ProjectPlan[],
+  options: ProjectOpen,
+): Result<ProjectDocument> {
+  const initial = plans[plans.length - 1]
   return attempt(() => {
     const scope = freeze(scopeSchema.parse(options.scope))
     const validate = options.validateCandidate
@@ -194,15 +229,26 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
       if (validate) checked(validate(candidate))
       return candidate
     }
+    if (!plans.length || plans.length > 65) fail('project.limit', ['history'])
+    const entries = plans.map((plan) => ({ plan, source: plan.source }))
+    function initialModel(i: number) {
+      const { plan, source } = entries[i]
+      try {
+        return evaluate(plan, source.root.values, 0)
+      } catch (error) {
+        throw new EngineFault(historyIssue(error, i, entries.length))
+      }
+    }
+    for (let i = 0; i < entries.length - 1; ++i) initialModel(i)
     const source = initial.source
     let state: Accepted = Object.freeze({
       plan: initial,
       source,
       revision: 0,
       evaluation: 0,
-      model: evaluate(initial, source.root.values, 0),
+      model: initialModel(entries.length - 1),
     })
-    let history = { entries: [{ plan: initial, source }] as Snapshot[], cursor: 0 }
+    let history = { entries, cursor: entries.length - 1 }
     let latest = 0,
       closed = false
     let draft: Draft | undefined
@@ -281,7 +327,12 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
         },
       })
     }
-    function commitCandidate(token: Reserved, snapshot: Snapshot, cursor?: number): Transition {
+    function commitCandidate(
+      token: Reserved,
+      snapshot: Snapshot,
+      cursor?: number,
+      prior: Snapshot[] = [],
+    ): Transition {
       const { plan, source } = snapshot
       const { base, request } = token
       const model = evaluate(plan, source.root.values, request, false, previousProjectModel(base, plan))
@@ -293,7 +344,14 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
       })
       const entries =
         cursor === undefined
-          ? [...history.entries.slice(Math.max(0, history.cursor - 63), history.cursor + 1), snapshot]
+          ? [
+              ...history.entries.slice(
+                Math.max(0, history.cursor - 63 + prior.length),
+                history.cursor + 1,
+              ),
+              ...prior,
+              snapshot,
+            ]
           : history.entries
       return { kind: 'committed', next, history: { entries, cursor: cursor ?? entries.length - 1 } }
     }
@@ -398,6 +456,77 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
       return ok(stageCandidate(token, candidate))
     }
 
+    function sourceFiles(input: ProjectChangeSet) {
+      ensureOpen()
+      checkTree(input)
+      const change = sourceChange.parse(input)
+      if (
+        !sameData(change.scope, scope) ||
+        change.revision !== state.revision ||
+        change.expectedFileRevision !== file?.revision
+      )
+        fail('stale', ['revision'])
+      const candidate = new Map(state.source.files.map((f) => [f.path, f]))
+      const seen = new Set<string>()
+      for (const edit of change.changes) {
+        const { path } = edit
+        const normalized = path.toLowerCase().normalize('NFC')
+        if (seen.has(normalized)) fail('duplicateKey', ['changes', path])
+        seen.add(normalized)
+        const exists = Object.hasOwn(state.source.digests, path)
+        if (edit.op === 'add' ? exists : !exists || state.source.digests[path] !== edit.beforeDigest)
+          fail('project.conflict', ['changes', path], { file: path })
+        if (edit.op === 'remove') {
+          if (path === state.source.entry) fail('project.conflict', ['changes', path], { file: path })
+          candidate.delete(path)
+        } else candidate.set(path, { path, text: edit.text })
+      }
+      return { entry: state.source.entry, files: [...candidate.values()] }
+    }
+    // All versions are based on the same accepted document. No intermediate version
+    // gets a ticket or a publication. Validate in order, retaining only plans and text.
+    async function stageSources(
+      inputs: readonly ProjectChangeSet[],
+      eager = true,
+    ): Promise<Result<ProjectJob>> {
+      const start = attempt(() => {
+        if (!inputs.length || inputs.length > 64) fail('project.limit', ['history'])
+        const first = sourceFiles(inputs[0])
+        return { token: reserve(), first }
+      })
+      if (!start.ok) return start
+      const { token, first } = start.value
+      const { base } = token
+      const prior: Snapshot[] = []
+      try {
+        for (let i = 0; i < inputs.length; ++i) {
+          const input = i === 0 ? first : sourceFiles(inputs[i])
+          const source = checked(await readModelProject(input, base.source.limits))
+          if (!current(token)) fail('stale', ['revision'])
+          if (source.root.id !== base.source.root.id) fail('stale', ['id'])
+          if (i === inputs.length - 1) {
+            const candidate = attempt((): Transition => {
+              if (source.digest === base.source.digest && !prior.length)
+                return { kind: 'unchanged', next: base }
+              const plan = checked(compileModelProject(source))
+              return commitCandidate(token, { plan, source }, undefined, prior)
+            })
+            // Legacy stageSource reports candidate failures at complete(). A progressive
+            // owner must reject invalid work before handing out a prepared job.
+            if (eager && !candidate.ok) throw new EngineFault(candidate.error)
+            return ok(stageCandidate(token, candidate))
+          }
+          const plan = checked(compileModelProject(source))
+          evaluate(plan, source.root.values, token.request, false, previousProjectModel(base, plan))
+          if (!current(token)) fail('stale', ['revision'])
+          prior.push({ source, plan })
+        }
+        return fail('project.invalid', ['changes'])
+      } catch (error) {
+        return rejected(token, historyIssue(error, prior.length, inputs.length))
+      }
+    }
+
     const doc: ProjectDocument = {
       read: () =>
         Object.freeze({
@@ -453,55 +582,7 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
           checked(prepare(Array.isArray(batch) ? batch : [batch as ModelRequest], intent)),
         )
       },
-      async stageSource(input) {
-        // An invalid or delayed request must not invalidate an already staged edit.
-        const start = attempt(() => {
-          ensureOpen()
-          checkTree(input)
-          const change = sourceChange.parse(input)
-          if (
-            !sameData(change.scope, scope) ||
-            change.revision !== state.revision ||
-            change.expectedFileRevision !== file?.revision
-          )
-            fail('stale', ['revision'])
-          const candidate = new Map(state.source.files.map((f) => [f.path, f]))
-          const seen = new Set<string>()
-          for (const edit of change.changes) {
-            const { path } = edit
-            const normalized = path.toLowerCase().normalize('NFC')
-            if (seen.has(normalized)) fail('duplicateKey', ['changes', path])
-            seen.add(normalized)
-            const exists = Object.hasOwn(state.source.digests, path)
-            if (edit.op === 'add' ? exists : !exists || state.source.digests[path] !== edit.beforeDigest)
-              fail('project.conflict', ['changes', path], { file: path })
-            if (edit.op === 'remove') {
-              if (path === state.source.entry)
-                fail('project.conflict', ['changes', path], { file: path })
-              candidate.delete(path)
-            } else candidate.set(path, { path, text: edit.text })
-          }
-          return { token: reserve(), files: [...candidate.values()] }
-        })
-        if (!start.ok) return start
-        const { token, files } = start.value
-        const { base } = token
-        try {
-          const source = checked(
-            await readModelProject({ entry: base.source.entry, files }, base.source.limits),
-          )
-          if (!current(token)) fail('stale', ['revision'])
-          if (source.root.id !== base.source.root.id) fail('stale', ['id'])
-          const candidate = attempt((): Transition => {
-            if (source.digest === base.source.digest) return { kind: 'unchanged', next: base }
-            const plan = checked(compileModelProject(source))
-            return commitCandidate(token, { plan, source })
-          })
-          return ok(stageCandidate(token, candidate))
-        } catch (error) {
-          return rejected(token, asIssue(error, 'validation', 'model.project.invalid'))
-        }
-      },
+      stageSource: (input) => stageSources([input], false),
       edit(changes, intent = detail) {
         return attempt(() => {
           ensureOpen()
@@ -673,6 +754,15 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
         frames.dispose()
       },
     }
+    projectAuthoring.set(doc, {
+      stage: stageSources,
+      preview(change) {
+        const source = checked(readModelProjectSync(sourceFiles(change), state.source.limits))
+        if (source.root.id !== state.source.root.id) fail('stale', ['id'])
+        const plan = checked(compileModelProject(source))
+        return { source, model: evaluate(plan, source.root.values, latest, true) }
+      },
+    })
     return Object.freeze(doc)
   })
 }

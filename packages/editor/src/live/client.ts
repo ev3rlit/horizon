@@ -7,6 +7,20 @@ export type Snapshot = LiveParams & {
   cursor: number
   nextSequence: number
   writer: string
+  progress?: { run: number; previewId?: string; [key: string]: unknown }
+}
+/** A structural preview can change without a new source revision or input value. */
+export function sameDisplay(a: Snapshot | undefined, b: Snapshot) {
+  return (
+    a !== undefined &&
+    a.writer === b.writer &&
+    a.target.kind === b.target.kind &&
+    a.target.id === b.target.id &&
+    a.target.generation === b.target.generation &&
+    a.inputVersion === b.inputVersion &&
+    a.revision === b.revision &&
+    a.progress?.previewId === b.progress?.previewId
+  )
 }
 type Event = { subscriptionId: string; cursor: number; snapshot: Snapshot }
 type Listener = (value: Snapshot) => void
@@ -181,6 +195,8 @@ export function follow(
   }
   return {
     source: () => request('query', { source: true }),
+    preview: (run: number, previewId: string) =>
+      request('query', { query: { progress: { run, previewId } } }),
     apply: (edit: LiveParams) => change('apply', { baseRevision: latest?.revision, ...edit }),
     execute: (operation: LiveParams) => change('execute', { operation }),
     close() {

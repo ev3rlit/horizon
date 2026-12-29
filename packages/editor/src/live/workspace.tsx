@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ui } from 'everlight-engine/ui'
 import type { ProjectDocument } from 'everlight-engine/modeling'
 import { follow, type Snapshot, type Connection } from './client'
-import { viewCanvas } from './canvas'
+import { liveShot, viewCanvas } from './canvas'
 import './workspace.css'
 
 function RuntimePanel({ kind, id }: { kind: 'game' | 'worlds'; id: string }) {
@@ -188,7 +188,7 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
   useEffect(() => {
     const query = new URLSearchParams(location.search)
     const api = query.get('api') === 'webgpu' ? 'webgpu' : 'webgl2'
-    const shot = query.get('shot') === 'box' ? 'box' : query.get('shot') === 'front' ? 'front' : 'side'
+    const shot = liveShot(model, query.get('shot'))
     const view = viewCanvas(
       host.current!,
       api,

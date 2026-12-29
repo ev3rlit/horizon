@@ -3,11 +3,16 @@ import { z } from 'zod'
 import { EngineFault, err, issue, ok, type Result } from 'everlight-engine/result'
 import { ui, presentation } from 'everlight-engine/ui'
 import {
+  bindUIProposals,
   editDocument,
+  uiProposals,
   type Bundle,
   type Proposal,
   type ViewPreparation,
 } from 'everlight-engine/ui/authoring'
+import { progressHost } from '../../../engine/src/live/progress'
+import { bindModelParts, modelParts } from '../../../engine/src/modeling/assembly-binding'
+import { modelAssemblySchema } from '../../../engine/src/modeling/assembly-source'
 import { catalog, segmented } from '../../../../examples/interface-v3/fleet'
 import { publish } from '../../../../examples/interface-v3/publish'
 import { restoreWidgetDocument, widgetDocument } from '../panels/widget-document'
@@ -31,6 +36,7 @@ const report = z.strictObject({
   view: z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/),
   revision: version.nullable(),
   inputVersion: version,
+  previewId: z.string().min(1).optional(),
   device: version,
   frame: version,
   phase: z.enum(['confirmed', 'failed', 'closed']),
@@ -54,11 +60,26 @@ function outputs() {
       }
       return removed
     },
-    report(raw: unknown, revision: number | null, inputVersion: number, writer: string) {
+    report(
+      raw: unknown,
+      revision: number | null,
+      inputVersion: number,
+      writer: string,
+      previewId?: string,
+    ) {
       const next = report.parse(raw)
       const prior = views.get(next.view)
       if (prior && writers.get(next.view) !== writer) fail('denied')
       if (next.inputVersion > inputVersion || (next.revision ?? -1) > (revision ?? -1)) fail('stale')
+      if (
+        next.previewId !== undefined &&
+        (next.previewId !== previewId ||
+          next.inputVersion !== inputVersion ||
+          next.revision !== revision)
+      )
+        return { changed: [] }
+      if (previewId && prior?.previewId === previewId && !next.previewId && next.phase !== 'closed')
+        return { changed: [] }
       if (
         prior &&
         (next.device < prior.device ||
@@ -115,13 +136,43 @@ export function createLiveModel(options: ModelOptions = {}) {
     view = outputs()
   let document: ProjectDocument | undefined
   let closed = false
+  const validateCandidate = options.validateCandidate ?? (id === 'talus' ? preserveCab : undefined)
+  const progress = progressHost(
+    modelParts,
+    (start, generation) => {
+      if ((start.assembly === undefined) !== !!document) fail('conflict')
+      const assembly =
+        start.assembly === undefined ? undefined : modelAssemblySchema.parse(start.assembly)
+      if (assembly && assembly.root.id !== id) fail('target')
+      if (assembly && start.alias !== undefined && assembly.alias !== start.alias) fail('conflict')
+      return bindModelParts(
+        {
+          scope: { id, generation },
+          validateCandidate,
+          assembly,
+          get: () => document,
+          install(doc) {
+            document = doc
+          },
+        },
+        { alias: start.alias, firstSectionSize: start.firstSectionSize },
+      )
+    },
+    ({ source, model }) => ({
+      entry: source.entry,
+      files: source.files,
+      digest: source.digest,
+      digests: source.digests,
+      placements: model.artifact.instances.length,
+    }),
+  )
   function open(input: unknown, generation: number) {
     const source = unwrap(readModelProjectSync(opened.parse(input)))
     if (source.root.id !== id) fail('target')
     document = unwrap(
       openModelProject(unwrap(compileModelProject(source)), {
         scope: { id, generation },
-        validateCandidate: options.validateCandidate ?? (id === 'talus' ? preserveCab : undefined),
+        validateCandidate,
       }),
     )
   }
@@ -130,7 +181,7 @@ export function createLiveModel(options: ModelOptions = {}) {
     if (closed || !document) fail('closed')
     return document
   }
-  function observe() {
+  function snapshot() {
     if (closed) fail('closed')
     if (!document) return { revision: null, inputVersion: 0, views: view.read() }
     const { revision, values, source, model, canUndo, canRedo } = document.read()
@@ -159,9 +210,18 @@ export function createLiveModel(options: ModelOptions = {}) {
   return {
     kind: 'model',
     id,
-    capabilities: { apply: ['open', 'values', 'source', 'history'], format: 'model.package' },
-    observe,
-    query({ source, query }: LiveParams) {
+    capabilities: {
+      apply: ['open', 'values', 'source', 'history', 'progress'],
+      progressive: progress.capabilities,
+      format: 'model.package',
+    },
+    observe() {
+      const state = progress.observe()
+      return { ...snapshot(), ...(state && { progress: state }) }
+    },
+    query({ source, query }: LiveParams, writer?: string) {
+      if (closed) fail('closed')
+      if (query?.progress) return { ...progress.query(query, writer) }
       const doc = get(),
         { source: src, revision } = doc.read()
       if (source === true) return { revision, entry: src.entry, files: src.files, digests: src.digests }
@@ -182,8 +242,9 @@ export function createLiveModel(options: ModelOptions = {}) {
       if (closed) fail('closed')
       const before = document?.read().revision ?? null
       if (params.baseRevision !== before) fail('stale')
+      if ('progress' in params) return progress.apply(params, canCommit)
       if ('open' in params) {
-        if (document) fail('conflict')
+        if (document || progress.active()) fail('conflict')
         open(params.open, params.target.generation)
         return { changed: ['/'] }
       }
@@ -224,12 +285,25 @@ export function createLiveModel(options: ModelOptions = {}) {
         changed = ['/source']
       } else fail('operation')
       const { model, revision } = doc.read()
+      if (revision !== before) {
+        progress.invalidate(params.history ? 'history' : 'edit')
+        if (!params.history) await progress.refresh()
+      }
       return { changed: revision === before ? [] : changed, rebuilt: model.rebuilt.length }
     },
-    disconnect: view.disconnect,
+    disconnect(writer: string) {
+      const removed = progress.disconnect(writer)
+      return view.disconnect(writer) || removed
+    },
     execute({ operation, changeId }: LiveParams) {
-      const state = observe()
-      return view.report(operation, state.revision, state.inputVersion, changeId.writer)
+      const state = snapshot()
+      return view.report(
+        operation,
+        state.revision,
+        state.inputVersion,
+        changeId.writer,
+        progress.observe()?.previewId,
+      )
     },
     source() {
       return unwrap(packModelProject(get().read().source))
@@ -237,6 +311,7 @@ export function createLiveModel(options: ModelOptions = {}) {
     close() {
       if (!closed) {
         closed = true
+        progress.close()
         document?.dispose()
       }
     },
@@ -293,69 +368,105 @@ export function createLiveUI(
     : widgetDocument(draft.read().source, { lock, allowed })
   const detach = Object.entries(views).map(([name, prepare]) => doc.follow(name, prepare))
   let selected = 40,
-    inputVersion = 0,
+    sampleVersion = 0,
     closed = false
+  const progress = progressHost(uiProposals, (start, _generation, guard) => {
+    if (
+      start.assembly !== undefined ||
+      start.alias !== undefined ||
+      start.firstSectionSize !== undefined
+    )
+      fail('invalid')
+    return bindUIProposals(doc, guard)
+  })
   const sample = presentation(inputs(selected))
   const widget = doc.open(sample, 400, 200),
     view = outputs()
   function check() {
     if (closed) fail('closed')
   }
+  function apply(
+    params: LiveParams & { progress: unknown },
+    canCommit?: () => void,
+  ): ReturnType<typeof progress.apply>
+  function apply(
+    params: LiveParams,
+    canCommit?: () => void,
+  ): { changed: string[]; failedViews: string[] }
+  function apply(params: LiveParams, canCommit: () => void = () => {}) {
+    check()
+    const { revision, source } = doc.read()
+    if (revision !== params.baseRevision) fail('stale')
+    if ('progress' in params) return progress.apply(params, canCommit)
+    const commandId = JSON.stringify([
+      params.target.generation,
+      params.changeId.writer,
+      params.changeId.sequence,
+    ])
+    const receipt = unwrap(
+      params.history === 'undo'
+        ? doc.undo(commandId)
+        : params.history === 'redo'
+          ? doc.redo(commandId)
+          : doc.apply({
+              ...binding.parse(params.proposal),
+              commandId,
+              document: source.id,
+              baseRevision: revision,
+            }),
+    )
+    progress.invalidate(params.history ? 'history' : 'edit')
+    return { changed: ['/' + comparisonPath.join('/')], failedViews: receipt.failedViews }
+  }
   return {
     kind: 'ui',
     id,
-    capabilities: { apply: ['proposal', 'history'], input: ['selected'], format: 'ui.package' },
+    capabilities: {
+      apply: ['proposal', 'history', 'progress'],
+      progressive: progress.capabilities,
+      input: ['selected'],
+      format: 'ui.package',
+    },
     observe() {
       check()
       const { frame } = widget.read()
+      const state = progress.observe()
       return {
+        ...(state && { progress: state }),
         revision: doc.read().revision,
         selected,
-        inputVersion,
+        inputVersion: doc.read().revision + sampleVersion,
         views: view.read(),
         meters: frame.items.filter((i) => i.role === 'meter').map((i) => i.value),
       }
     },
-    query({ source }: LiveParams) {
+    query({ source, query }: LiveParams, writer?: string) {
       check()
+      if (query?.progress) return { ...progress.query(query, writer) }
       if (source !== true) fail('query')
       const { revision, source: definition } = doc.read()
       return { revision, definition }
     },
-    apply(params: LiveParams) {
-      check()
-      const { revision, source } = doc.read()
-      if (revision !== params.baseRevision) fail('stale')
-      const commandId = JSON.stringify([
-        params.target.generation,
-        params.changeId.writer,
-        params.changeId.sequence,
-      ])
-      const receipt = unwrap(
-        params.history === 'undo'
-          ? doc.undo(commandId)
-          : params.history === 'redo'
-            ? doc.redo(commandId)
-            : doc.apply({
-                ...binding.parse(params.proposal),
-                commandId,
-                document: source.id,
-                baseRevision: revision,
-              }),
-      )
-      inputVersion++
-      return { changed: ['/' + comparisonPath.join('/')], failedViews: receipt.failedViews }
+    apply,
+    disconnect(writer: string) {
+      const removed = progress.disconnect(writer)
+      return view.disconnect(writer) || removed
     },
-    disconnect: view.disconnect,
     execute({ operation, changeId }: LiveParams) {
       check()
       if (operation.kind === 'display')
-        return view.report(operation, doc.read().revision, inputVersion, changeId.writer)
+        return view.report(
+          operation,
+          doc.read().revision,
+          doc.read().revision + sampleVersion,
+          changeId.writer,
+        )
       const { value } = input.parse(operation)
       if (selected === value) return { changed: [] }
       sample.publish(inputs(value))
       selected = value
-      inputVersion++
+      sampleVersion++
+      progress.invalidate('edit')
       return { changed: ['/inputs/selected'] }
     },
     source() {
@@ -365,6 +476,7 @@ export function createLiveUI(
     close() {
       if (!closed) {
         closed = true
+        progress.close()
         for (const release of detach) release()
         widget.dispose()
       }

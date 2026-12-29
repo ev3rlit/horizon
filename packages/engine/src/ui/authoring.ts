@@ -6,6 +6,7 @@ import { checkTree, freeze, sameData } from '../declarations.js'
 import { attempt, EngineFault, issue, type Result } from '../result.js'
 import { declarations } from './definition.js'
 import type { Catalog, Definition, Fields, Profile, Ref, Compiled } from './definition-types.js'
+export { uiProposals, bindUIProposals, type UIProposalPart } from './progressive.js'
 
 export type Provider = Ref & { build: string; target: string }
 export type PackageLock = {

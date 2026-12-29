@@ -60,6 +60,12 @@ function requireOperation(p: LiveParams, names: readonly string[]) {
 function access(verb: LiveVerb, grant: LiveGrant, scope: Scope, p: LiveParams) {
   const can = (permission: LiveGrant['permissions'][number]) => grant.permissions.includes(permission)
   if (!authorized(grant, scope.target) || !can('read')) fail('denied')
+  if (
+    verb === 'query' &&
+    p.query?.progress &&
+    !(scope.owner.capabilities as LiveParams | undefined)?.progressive
+  )
+    fail('unsupported')
   if (liveMethods[verb].mode !== 'write') return
   if (!grant.writer) fail('denied')
   if (grant.writer !== p.changeId.writer) fail('writer')
@@ -68,6 +74,12 @@ function access(verb: LiveVerb, grant: LiveGrant, scope: Scope, p: LiveParams) {
     (!scope.owner.apply || !can(scope.target.kind === 'worlds' ? 'configure' : 'edit'))
   )
     fail('denied')
+  if (
+    verb === 'apply' &&
+    p.progress &&
+    !(scope.owner.capabilities as LiveParams | undefined)?.progressive
+  )
+    fail('unsupported')
   if (verb === 'execute') {
     const kind = p.operation.kind
     if (
@@ -294,14 +306,17 @@ export function openSession(options: LiveOptions) {
     const run = async () => {
       const owner = scope.owner
       let receipt: LiveParams,
+        changed = false,
         committed = false
+      let priorProgress: LiveParams | undefined
       try {
         function canCommit() {
           if (scope.closed) fail('generation')
           if (grants.get(token) !== g) fail('denied')
           access(verb, g, scope, params)
-          const { revision } = owner.observe()
+          const { revision, progress } = owner.observe()
           if (verb !== 'execute' && params.baseRevision !== revision) fail('stale', { revision })
+          if (params.progress) priorProgress ??= progress as LiveParams | undefined
         }
         canCommit()
         const detail = await (verb === 'apply'
@@ -318,9 +333,21 @@ export function openSession(options: LiveOptions) {
         if (byteSize(JSON.stringify(receipt)) > reserved)
           receipt = copy({ ...accepted, status: 'applied', revision, tick, stateVersion })
       } catch (e) {
+        // A failed "next" can block a run without a document write. A throwing
+        // commit may even have published its source before losing its receipt.
+        let unknown = scope.closed || committed
+        if (!unknown && priorProgress && grants.get(token) === g) {
+          try {
+            const state = owner.observe().progress as LiveParams | undefined
+            changed = state?.version !== priorProgress.version
+            unknown = priorProgress.state !== 'uncertain' && state?.state === 'uncertain'
+          } catch {
+            unknown = true
+          }
+        }
         receipt = {
           ...accepted,
-          status: scope.closed || committed ? 'unknown' : 'rejected',
+          status: unknown ? 'unknown' : 'rejected',
           error: problem(e),
         }
         if (byteSize(JSON.stringify(receipt)) > reserved) receipt.error = issue(receipt.error.code)
@@ -331,7 +358,7 @@ export function openSession(options: LiveOptions) {
       if (scope.closed || grants.get(token) !== g) forget(entry)
       else retained.set(entry, scope)
       scope.pending.delete(entry)
-      if (committed) publish(scope)
+      if (committed || changed) publish(scope)
       return receipt
     }
     const final = scope.tail.then(run)
@@ -388,7 +415,7 @@ export function openSession(options: LiveOptions) {
       }
       if (!scope.owner.query) fail('unsupported')
       try {
-        return scope.owner.query(p)
+        return scope.owner.query(p, g.writer)
       } catch (error) {
         throw new EngineFault(problem(error))
       }

@@ -1,6 +1,7 @@
 /** Shared declarations for addressing a running game or document. @module */
 import { z } from 'zod'
 import { EngineFault, issue } from '../result.js'
+import { progressCommand, progressQuery } from './progress-schema.js'
 
 const name = z.string().regex(/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,127}$/)
 const counter = z.int().nonnegative()
@@ -12,7 +13,16 @@ const address = z.strictObject({
 const change = z.strictObject({ writer: name, sequence: z.int().positive() })
 const write = { target: address, changeId: change }
 const payload = z.unknown().refine((value) => value !== undefined)
-const editKeys = ['patch', 'history', 'values', 'proposal', 'source', 'open', 'configure'] as const
+const editKeys = [
+  'patch',
+  'history',
+  'values',
+  'proposal',
+  'source',
+  'open',
+  'configure',
+  'progress',
+] as const
 const edit = z
   .strictObject({
     ...write,
@@ -34,10 +44,13 @@ const edit = z
     source: payload.optional(),
     open: payload.optional(),
     configure: payload.optional(),
+    progress: progressCommand.optional(),
   })
   .refine((p) => {
     const keys = editKeys.filter((key) => Object.hasOwn(p, key))
     if (keys.length !== 1 || (p.pins !== undefined && p.target.kind !== 'worlds')) return false
+    if (p.progress)
+      return p.target.kind === 'model' || (p.target.kind === 'ui' && p.baseRevision !== null)
     const allowed = {
       model: ['open', 'values', 'source', 'history'],
       ui: ['proposal', 'history'],
@@ -57,7 +70,7 @@ export interface LiveOwner {
   id: string
   capabilities?: unknown
   observe(): { revision: number | null; [key: string]: unknown }
-  query?(params: LiveParams): unknown
+  query?(params: LiveParams, writer?: string): unknown
   apply?(params: LiveParams, canCommit?: () => void): unknown
   execute?(params: LiveParams): unknown
   source?(): unknown
@@ -96,7 +109,15 @@ export const liveMethods = {
         source: z.union([z.literal(true), z.strictObject({ path: z.string() })]).optional(),
         query: payload.optional(),
       })
-      .refine((p) => Object.keys(p).length === 2),
+      .refine(
+        (p) =>
+          Object.keys(p).length === 2 &&
+          (!p.query ||
+            typeof p.query !== 'object' ||
+            !Object.hasOwn(p.query, 'progress') ||
+            ((p.target.kind === 'model' || p.target.kind === 'ui') &&
+              progressQuery.safeParse(p.query).success)),
+      ),
     mode: 'read',
     summary: 'Look up a receipt, source or domain query',
   },

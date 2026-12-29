@@ -19,6 +19,7 @@
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
+| [Progressive Composition](#progressive-composition) | 한 합성에 새 선언을 더하고 유효한 중간 결과를 미리 본다. 한 번에 확정한 작업에서도 대화로 요청한 수정은 따로 되돌린다. | 2026-12-29 |
 | [Everlight Live Runtime](#everlight-live-runtime) | 에디터와 실행 중인 게임에서 선언·함수와 허용된 상태 변경을 다루는 공통 기술이다. [Live Canvas](#everlight-live-canvas)는 첫 활용 사례다. | 2026-12-29 |
 | [Graphics v3 대규모 월드와 원경](#graphics-v3-대규모-월드와-원경) | 원본 FHD·4K에서 대규모 메시를 표현할 일곱 기술과 추가 자료 83종의 [02 설계](../features/graphics/v3/architecture.ko.md)를 기준으로 [03 구현·통합](../features/graphics/v3/delivery.ko.md)을 진행한다. | 2026-12-28 |
 | [Graphics v2 공용 렌더링 실행](#graphics-v2-공용-렌더링-실행) | [03 구현과 실기 자료](../features/graphics/v2/execution-implementation.ko.md)를 병합하고 [화질·계측·갤러리 과제](../features/graphics/v2/execution-implementation.ko.md#handoff)를 남긴다. FHD와 4K 원본 해상도를 유지한다. | 2026-12-28 |
@@ -249,6 +250,22 @@
 **픽업트럭 선언형 파일 03 통합 구현(2026-12-28).** 사용자는 새 워크트리에서 P0부터 P4까지 기존 엔진을 활용해 구현하고 작업 단위별 커밋과 실제 화면 공유를 요청했다. [구현 기록](../features/procedural-modeling/execution-v5.ko.md)에 TALUS 26개 그룹의 원본, Operation·Collection과 곡면 함수의 연결 범위, Execution 편집, 에디터·예제 앱·CLI 간 전달과 실기 결과를 남겼다. 폴더 전체의 조건부 교체를 지원하지 않는 호스트는 단일 파일로 내보낸다. 04 성능 비교와 05 교차 검증은 별도 단계다.
 
 **픽업트럭 선언형 파일의 실기 개선 범위(2026-12-28).** 사용자는 기존 모델링 워크트리에서 04 Persistent 실기 검증과 최적화를 진행하되 불필요한 최적화와 과도한 개선을 피하도록 요청했다. [04 측정 기록](../features/procedural-modeling/performance-v5.ko.md)에 실제 편집 중의 표시 누락, 첫 조립과 곡면 수식 중복을 구분한다. 이미 구현한 세 변경안의 효과와 회귀를 확인하고 이번 작업을 마친다. 기존 100 ms 판정선과 미달 결과는 그대로 남긴다. 수치를 맞추기 위한 후속 변경안과 05 교차 검증은 이번 범위에 포함하지 않는다.
+
+## Progressive Composition
+
+**독립 기술 기획과 설계 피드백(2026-12-29).** 사용자는 EMBER 조립에서 경험한 점진적 합성을 [Progressive Composition](../features/progressive-composition/proposal.ko.md)이라는 독립적인 엔진 기술로 기획하기로 했다. 기존 함수 합성과 선언형 아키텍처를 최대한 활용해 더 적은 코드로 다양한 연산을 표현하고, [설계 피드백](../features/progressive-composition/feedback.ko.md)을 여러 차례 주고받는다. [기존 엔진 실험](../features/progressive-composition/baseline.ko.md)과 [단계별 개발 계획](../features/progressive-composition/development.ko.md)을 바탕으로 [02 Max](../features/progressive-composition/prompt.ko.md#design)에서 설계를 다듬기로 했다. 당시 공개 API와 첫 버전의 입력 범위, 성능 목표는 검토 대상이었다.
+
+**Progressive Composition 02의 편집 이력 결정(2026-12-29).** 사용자는 외부 대화로 요청한 시트 수정을 뒤의 마감 조립과 별도 이력으로 남기기로 했다. 차체 15개 그룹에서 시트를 790 mm에서 840 mm로 올리고 전조등·핸들바·머드가드를 한 묶음으로 더한 뒤 한 번 되돌리면 마감만 빠지고 시트는 840 mm로 남는다. [동일한 완성본에서 달라졌던 되돌리기](../features/progressive-composition/analysis.ko.md#result)를 [02 인수 조건](../features/progressive-composition/contract.ko.md#undo)에 반영한다.
+
+**Progressive Composition 02의 열린 입력과 미리보기 결정(2026-12-29).** 사용자는 [같은 실행에 새 함수와 부품을 추가](../features/progressive-composition/contract.ko.md#feed)하기로 했다. 입력이 없을 때는 기다리고 끝을 알리면 남은 작업을 처리한 뒤 완료한다. 마감 세 부품 중 전조등만 도착해도 [유효한 중간 결과를 먼저 표시](../features/progressive-composition/contract.ko.md#preview)한다. 전조등·핸들바·머드가드가 모이면 한 번에 확정한다. 미리보기와 확정은 별도로 검증한다.
+
+**Progressive Composition 02의 미리보기 수정 이력과 설계 완료(2026-12-29).** 사용자는 네 번째 피드백에서 [A안](../features/progressive-composition/feedback.ko.md#draft)을 선택했다. 미리보기에서 대화로 요청한 수정도 하나씩 되돌릴 수 있어야 한다. 전조등 모양을 바꾼 경우 마감 세 부품을 한 번에 확정하고, 첫 되돌리기로 전조등 모양만 복원한다. 두 번째에는 마감 전체가 빠지고 시트는 840 mm로 남는다. [02 Max 통합 설계](../features/progressive-composition/contract.ko.md#draft)는 기존 문서 이력에 마감 원형과 수정본을 함께 넣고 최종본만 공개하는 방법을 정했다. [03 Ultra](../features/progressive-composition/prompt.ko.md#implementation)에서 P0~P5를 통합 구현하고 검증한다.
+
+**Progressive Composition 03 통합 구현과 안장 피드백(2026-12-29).** 사용자는 전체 통합 구현을 요청하고 실제 조립을 본 뒤 안장 디테일과 새 텍스처·머티리얼을 사용한 개선을 요청했다. [공통 진행 경로](../features/progressive-composition/usage.ko.md)는 기존 Operation으로 묶는 기준을 선언하고 모델과 위젯은 각 문서에서 확정한다. 진행 중 받은 안장 수정은 별도의 함수 교체 한 건으로 처리했다. 기존 112배치 촬영본을 비교 기준으로 보존하고, 가죽과 봉제선을 더한 113배치 결과는 [별도 사례](../features/progressive-composition/progress.ko.md#implementation)로 검증했다.
+
+**EMBER 부품별 재질(2026-12-29).** 사용자는 안장에 이어 오토바이의 다른 부품에도 텍스처와 머티리얼을 적용해 달라고 요청했다. [부품별 재질](../../examples/procedural-modeling/motorcycle/finishes.ts)은 기존 모델의 부품과 재질 역할을 함께 참조한다. [확대 화면](../features/progressive-composition/usage.ko.md#finishes)은 같은 조립 상태와 조명으로 확인한다.
+
+**EMBER 조명과 반사(2026-12-29).** 사용자는 일부 부품의 광택과 명암이 서로 어울리지 않는다고 지적했다. [EMBER 스튜디오](../../examples/procedural-modeling/motorcycle/studio.ts)에서 카메라 노출과 환경을 유지한 채 보조광에 그림자를 적용하고 좁은 틈의 차폐와 재질별 광택을 함께 조정한다. [탱크의 줄무늬와 도장](../../examples/procedural-modeling/motorcycle/finishes.ts)은 코팅을 공유하고 [전조등의 발광 무늬](../../examples/procedural-modeling/motorcycle/optics.ts)는 편집한 높이를 따른다.
 
 <a id="실시간-공동-제작"></a>
 

@@ -16,6 +16,12 @@
     "live:canvas": "node --import tsx scripts/live-editor.mjs",
     "live:moto": "node --import tsx scripts/live-editor.mjs --model ember",
     "live:editor": "node --import tsx scripts/live-editor.mjs --profile editor-game",
+    "test:progressive": "node --import tsx --test --test-concurrency=2 tests/progressive*.test.ts tests/live-runtime/progressive*.test.ts",
+    "test:progressive:integration": "node --import tsx --test --test-concurrency=1 tests/live-runtime/progressive-transports.mjs tests/live-runtime/progressive-author.mjs",
+    "test:progressive:browser": "node --import tsx tests/live-runtime/progressive-view.mjs",
+    "test:progressive:saddle": "node --import tsx tests/live-runtime/progressive-saddle.mjs",
+    "test:progressive:finishes": "node --import tsx tests/live-runtime/progressive-finishes.mjs",
+    "test:progressive:consumer": "npm run package:core && node tests/progressive-installed.mjs",
     "test:live": "node --import tsx --test --test-concurrency=2 tests/live-runtime/*.test.ts",
     "test:live:integration": "node --import tsx --test --test-concurrency=1 tests/live-runtime/transports.mjs tests/live-runtime/legacy.mjs tests/live-runtime/game-transports.mjs tests/live-runtime/process.mjs tests/live-runtime/stdio-cli.mjs tests/live-runtime/launcher.mjs tests/live-runtime/documents.mjs",
     "test:live:browser": "node --import tsx tests/live-runtime/editor.mjs && node --import tsx tests/live-runtime/canvas.mjs && node --import tsx tests/live-runtime/reopen.mjs && node --import tsx tests/live-runtime/motorcycle.mjs webgpu && node --import tsx tests/live-runtime/motorcycle.mjs webgl2",
@@ -286,6 +292,10 @@
     "./execution": {
       "types": "./dist/core/execution/index.d.ts",
       "import": "./dist/core/execution/index.js"
+    },
+    "./progressive": {
+      "types": "./dist/core/progressive/index.d.ts",
+      "import": "./dist/core/progressive/index.js"
     },
     "./operation": {
       "types": "./dist/core/operation/index.d.ts",

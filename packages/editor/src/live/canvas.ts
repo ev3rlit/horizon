@@ -15,12 +15,14 @@ import {
   type Connection as Device,
   type Size,
 } from '../../../../examples/procedural-modeling/pickup/viewport'
-import { projection } from './projection'
+import { previewProjection, projection } from './projection'
 import {
   motorcycleStudio,
+  isDetailShot,
+  type DetailShot,
   motorcycleLens,
 } from '../../../../examples/procedural-modeling/motorcycle/studio'
-import { follow, type Snapshot } from './client'
+import { follow, sameDisplay, type Snapshot } from './client'
 
 const lighting = new URL(
   '../../../../examples/procedural-modeling/rally/lighting/studio.rgba16f.gz',
@@ -38,11 +40,16 @@ type Hooks = {
   fault?: (e: unknown) => void
 }
 
+export function liveShot(model: 'ember' | 'talus', shot: string | null) {
+  if (model === 'ember' && isDetailShot(shot)) return shot
+  return shot === 'front' || shot === 'box' ? shot : 'side'
+}
+
 /** A read-only viewport. No tool, pointer, camera or keyboard listeners are mounted. */
 export function viewCanvas(
   container: HTMLElement,
   api: Api,
-  shot: Shot,
+  shot: Shot | DetailShot,
   hooks: Hooks = {},
   model: 'talus' | 'ember' = 'talus',
 ) {
@@ -61,7 +68,7 @@ export function viewCanvas(
     device: number,
     detail: object = {},
   ) => {
-    if (stopped || generation !== device) return
+    if (stopped || generation !== device || latest !== snapshot) return
     void client
       .execute({
         kind: 'display',
@@ -71,12 +78,19 @@ export function viewCanvas(
         frame: sequence,
         inputVersion: snapshot.inputVersion,
         revision: snapshot.revision,
+        previewId: snapshot.progress?.previewId,
         ...detail,
       })
       .catch(problem)
   }
   function problem(e: unknown) {
     if (stopped) return
+    if (e instanceof Error && ['live.disconnected', 'live.denied', 'live.target'].includes(e.message)) {
+      // An old ticket cannot authorize continued presentation of an unpublished candidate.
+      if (canvas && (latest?.progress?.previewId || canvas.dataset.previewId))
+        canvas.style.visibility = 'hidden'
+      latest = undefined
+    }
     hooks.fault?.(e)
     if (canvas) canvas.dataset.fault = String(e).slice(0, 240)
     console.error('Live Canvas', e)
@@ -85,7 +99,7 @@ export function viewCanvas(
     'model',
     model,
     (snapshot) => {
-      if (latest?.inputVersion === snapshot.inputVersion && latest?.writer === snapshot.writer) return
+      if (sameDisplay(latest, snapshot)) return
       latest = snapshot
       hooks.read?.(snapshot)
       request()
@@ -100,6 +114,7 @@ export function viewCanvas(
       h = Math.max(2, container.clientHeight)
     const factor = Math.min(devicePixelRatio, 1920 / w, 1200 / h)
     const size: Size = [Math.round(w * factor), Math.round(h * factor)]
+    const truckShot = isDetailShot(shot) ? 'side' : shot
     active.set({
       snapshot: latest,
       size,
@@ -107,7 +122,7 @@ export function viewCanvas(
       camera:
         model === 'ember'
           ? motorcycleLens(shot, size[0] / size[1])
-          : lens(shots[shot].eye, pivot(shot), size[0] / size[1]),
+          : lens(shots[truckShot].eye, pivot(truckShot), size[0] / size[1]),
     })
   }
   function create(device: number) {
@@ -118,7 +133,8 @@ export function viewCanvas(
     container.replaceChildren(surface)
     let hardware: Device | undefined, studio: Studio | undefined
     let body: Exhibit = blank,
-      doc: ProjectDocument | undefined
+      doc: ProjectDocument | undefined,
+      groups = 0
     let rendering: Snapshot | undefined
     const valid = () => !stopped && generation === device
     const trace = (phase: string, data: object) =>
@@ -137,8 +153,10 @@ export function viewCanvas(
     const queue = frameQueue<Task>(async (task, sample, current) => {
       const { snapshot, size, camera } = task
       rendering = snapshot
-      if (!valid() || document.hidden) return false
-      const identity = { revision: snapshot.revision, inputVersion: snapshot.inputVersion }
+      const visible = () => valid() && current() && latest === snapshot && !document.hidden
+      if (!visible()) return false
+      const previewId = snapshot.progress?.previewId
+      const identity = { revision: snapshot.revision, inputVersion: snapshot.inputVersion, previewId }
       if (!sample) trace('prepare', identity)
       if (!hardware) {
         hardware = await connect(surface, api)
@@ -148,21 +166,42 @@ export function viewCanvas(
           if (valid()) void restart()
         })
       }
-      if (!sample && snapshot.revision !== null) {
+      if (!sample) {
         try {
-          doc = await mirror.update(snapshot, client)
+          if (!visible()) return false
+          // The editor controls always refer to the committed document, even on first connect.
+          if (snapshot.revision !== null && (!previewId || hooks.present)) {
+            const confirmed = await mirror.update(snapshot, client)
+            if (!confirmed || !visible()) return false
+            doc = confirmed
+            hooks.present?.(doc, snapshot)
+          }
+          if (previewId) {
+            const candidate = await previewProjection(snapshot, client, visible)
+            if (!candidate || !visible()) return false
+            body = candidate.model
+            groups = candidate.groups
+          } else {
+            body = snapshot.revision === null ? blank : doc!.read().model
+            groups = snapshot.groups?.length ?? 0
+          }
         } catch (error) {
+          if (!visible()) return false
           // An interrupted read has no mutation to retry. The next subscribe supplies the latest snapshot.
-          if (error instanceof Error && ['live.closed', 'live.disconnected'].includes(error.message))
+          if (
+            error instanceof Error &&
+            ['live.closed', 'live.disconnected', 'live.stale'].includes(error.message)
+          )
             return false
+          if (previewId) {
+            fault(error)
+            return false
+          }
           throw error
         }
-        if (!doc || !valid()) return false
-        body = doc.read().model
-        hooks.present?.(doc, snapshot)
       }
       studio ??= await createStudio(hardware, lighting, body, camera, size, false)
-      if (!valid() || document.hidden) return false
+      if (!visible()) return false
       const sequence = ++frame
       if (!sample) trace('prepared', { ...identity, frame: sequence })
       const paint = () =>
@@ -172,10 +211,10 @@ export function viewCanvas(
           camera,
           size,
           sample === 0,
-          () => valid() && !document.hidden,
+          visible,
           sample ? undefined : () => trace('submitted', { ...identity, frame: sequence }),
         )
-      if (!sample && doc) {
+      if (!sample && doc && !previewId) {
         const displayed = await doc.present({
           view,
           device,
@@ -187,22 +226,26 @@ export function viewCanvas(
             release() {},
           }),
         })
-        if (!valid() || document.hidden) return false
+        if (!visible()) return false
         read(displayed)
       } else if ((await paint()) === undefined) return false
-      if (!valid()) return false
+      if (!visible()) return false
       if (!sample) {
         trace('device', { ...identity, frame: sequence })
         // Acknowledge only after the device and a visible display opportunity.
         requestAnimationFrame(() => {
-          if (!valid() || document.hidden) return
+          if (!visible()) return
+          surface.style.visibility = ''
           surface.dataset.revision = String(snapshot.revision)
           surface.dataset.device = String(device)
           surface.dataset.frame = String(sequence)
-          surface.dataset.groups = String(snapshot.groups?.length ?? 0)
+          surface.dataset.groups = String(groups)
+          surface.dataset.placements = String(body.artifact.instances.length)
+          if (previewId) surface.dataset.previewId = previewId
+          else delete surface.dataset.previewId
           surface.dataset.bed = String(snapshot.values?.bedLength ?? 0)
           surface.dataset.depth = String(snapshot.values?.bedDepth ?? 0)
-          surface.dataset.phase = 'detail'
+          surface.dataset.phase = previewId ? 'preview' : 'detail'
           delete surface.dataset.fault
           trace('visible', { ...identity, frame: sequence })
           report(snapshot, 'confirmed', sequence, device, { adapter: hardware!.adapter.slice(0, 160) })

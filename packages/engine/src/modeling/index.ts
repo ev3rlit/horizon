@@ -105,6 +105,21 @@ export function evaluateModel(
 
 export { compileModelProject, type ProjectPlan, type ProjectEvaluation } from './project-plan.js'
 export {
+  modelAssemblySchema,
+  modelAssemblySource,
+  extendModelAssembly,
+  replaceModelFunction,
+  type ModelAssembly,
+  type ModelGroupPart,
+  type ModelInsertion,
+} from './assembly-source.js'
+export {
+  modelParts,
+  bindModelParts,
+  type ModelPartsPreview,
+  type ModelPartsHost,
+} from './assembly-binding.js'
+export {
   openModelProject,
   type ProjectDocument,
   type ProjectOpen,
