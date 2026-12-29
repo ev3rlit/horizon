@@ -7,8 +7,8 @@ import { rectangle } from '../rally/ground'
 import { paint, treatments } from '../rally/paint'
 import { base } from '../rally/parts'
 import { photoDocument, photoSet } from '../rally/photography'
-import { front, nose, type Layout } from './parameters'
-import type { Pickup } from './assembly'
+import { front, nose } from './parameters'
+import type { ProjectEvaluation } from 'everlight-engine/modeling'
 import type { V } from './forming'
 
 // The existing diffuse ground term follows the actual two undertrays and four
@@ -39,7 +39,10 @@ export const contactSlot = declareField('rally.ground', contact, {
   unit: 'normalized',
   range: [0, 1],
 })
-export function ground(d: Layout) {
+export type Exhibit = Pick<ProjectEvaluation, 'artifact' | 'dimensions'>
+export function ground(d: Exhibit['dimensions']) {
+  if (![d.tire, d.end, d.clearance, d.track, d.rear, d.tread].every(Number.isFinite))
+    throw Error('TALUS 바닥에 필요한 차체 치수를 확인하세요.')
   const chord = (rise: number) => Math.sqrt(rise * (d.tire / 1000 - rise))
   return {
     'pickup.center': (d.end + nose + 115) / 2000,
@@ -80,7 +83,7 @@ export function stage(env: Environment) {
     place = photoSet(env)
   const document = photoDocument('studio', env, 'photo', false, contactSlot)
   function world(
-    { artifact, dimensions }: Pickup,
+    { artifact, dimensions }: Exhibit,
     matte = true,
     revision = artifact.revision,
   ): RenderWorld {
@@ -91,7 +94,13 @@ export function stage(env: Environment) {
         treatment = treatments[i.material!]
       return treatment ? { ...p, program: treatment } : p
     })
-    return place({ ...assembled, id: 'talus', revision }, 'studio', ground(dimensions))
+    const contact = ground(dimensions)
+    // Keep the lit floor before the first source exists, without phantom tyre shadows.
+    if (!artifact.instances.length) {
+      contact['pickup.center'] = 1000
+      contact['pickup.track'] = 1000
+    }
+    return place({ ...assembled, id: 'talus', revision }, 'studio', contact)
   }
   return { document, world }
 }

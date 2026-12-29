@@ -28,6 +28,7 @@
       "@everlight/cinematic-production": ["./packages/cinematic-production/src/index.ts"],
       "@everlight/cinematic-production/node": ["./packages/cinematic-production/src/node.ts"],
       "everlight-engine/gameplay/spells": ["./packages/engine/src/gameplay/spells/index.ts"],
+      "everlight-engine/live": ["./packages/engine/src/live/index.ts"],
       "everlight-engine/hosting": ["./packages/engine/src/hosting/index.ts"],
       "@everlight/rendering": ["./packages/rendering/src/index.ts"],
       "@everlight/rendering/device": ["./packages/rendering/src/backend.ts"],

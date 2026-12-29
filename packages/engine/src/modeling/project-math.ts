@@ -18,13 +18,28 @@ const xyz = (p: number[]) =>
 const index = (i: number) => (Number.isSafeInteger(i) ? i : reject('type'))
 const unary = (fn: (x: number) => number) => (x: number) => finite(fn(finite(x)))
 const binary = (fn: (...args: any[]) => unknown) => (x: number, y: number) => finite(fn(x, y) as number)
-export const projectLookup = (source: unknown, key: string | number) => {
+export function projectName(key: unknown): key is string {
+  return (
+    typeof key === 'string' &&
+    /^[A-Za-z_]\w{0,63}$/.test(key) &&
+    !['constructor', 'prototype', '__proto__'].includes(key)
+  )
+}
+function owner(source: unknown, key: string | number) {
   if (!source || typeof source !== 'object' || !Object.hasOwn(source, key)) return reject('reference')
+  return source
+}
+export const projectLookup = (source: unknown, key: string | number) => {
+  const obj = owner(source, key)
   if (typeof key === 'string') {
-    if (!/^[A-Za-z_]\w{0,63}$/.test(key) || ['__proto__', 'constructor', 'prototype'].includes(key))
-      return reject('reference')
+    if (!projectName(key)) return reject('reference')
   } else index(key)
-  return Reflect.get(source, key)
+  return Reflect.get(obj, key)
+}
+
+/** Only the declaration is static. Check the receiver and own-property constraint every time. */
+export function projectField(key: unknown) {
+  if (projectName(key)) return (source: unknown) => Reflect.get(owner(source, key), key)
 }
 
 /** Prebind the pure operators that occur in high-frequency prototype samples. Use the

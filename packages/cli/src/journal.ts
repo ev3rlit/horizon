@@ -71,6 +71,10 @@ export function journal(generation: number, previous?: History, domain?: DomainP
         // are already observed by the simulation above.
         if (change.kind === 'atRevision' || change.kind === 'requireLink' || change.kind === 'batch')
           continue
+        if (change.kind === 'replaceFunction') {
+          append('function.replace', { name: change.name, time, index, count: batch.length })
+          continue
+        }
         const entity =
           change.kind === 'spawn'
             ? change.entity.id

@@ -4,10 +4,13 @@ import { placementOf } from './model.js'
 import { definitionsOf } from './assembly.js'
 import { z } from 'zod'
 import { checkGameTree } from './game-tree.js'
-import { checkTree, freeze } from '../declarations.js'
+import { checkTree, freeze, sameData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
 import {
   id,
+  functionSchema,
+  type FunctionDefinition,
+  type Game,
   operationOptions,
   storedChangeSchema,
   type StoredChange,
@@ -22,9 +25,11 @@ import {
 import { Relink } from './revision.js'
 import { linkGame, type Layout, type RuleInfo } from './plan.js'
 import type { Part } from './dsl.js'
+import type { Lambda } from './functional.js'
 
 const command = z.discriminatedUnion('kind', [
   eventBatchSchema,
+  z.strictObject({ kind: z.literal('replaceFunction'), name: id, value: functionSchema }),
   storedChangeSchema.extend({ kind: z.literal('store') }),
   z.strictObject({ kind: z.literal('atRevision'), revision: z.uint32().positive() }),
   z.strictObject({ kind: z.literal('requireLink'), id, relation: id, to: id }),
@@ -58,6 +63,13 @@ export type EditReport = Readonly<{
   despawned: string[]
   cancelledWaits: number
 }>
+/** Replace an existing pure numerical definition without resetting the running game.
+ * Only revision checks and other compatible replacements can share this edit. */
+export const replaceFunction = (name: string, value: FunctionDefinition | Lambda): StructuralChange => ({
+  kind: 'replaceFunction',
+  name,
+  value: value as FunctionDefinition,
+})
 /** Reject the whole edit when the structure has changed since this revision. */
 export const atRevision = (revision: number): StructuralChange => ({ kind: 'atRevision', revision })
 /** Reject the whole edit unless this relation link already exists. */
@@ -162,7 +174,7 @@ function collect(
     despawned = new Set<string>(),
     reset = new Set<string>()
   for (const [i, op] of batch.entries()) {
-    if (op.kind === 'store') continue
+    if (op.kind === 'store' || op.kind === 'replaceFunction') continue
     if (op.kind === 'batch') {
       events.push(...op.items)
       continue
@@ -339,6 +351,7 @@ class Draft implements Members {
 
 /** Describe an edit by the entities it touches. */
 export function draftEdit(old: Layout, batch: readonly StructuralChange[], revision: number) {
+  if (batch.some((op) => op.kind === 'replaceFunction')) throw new Relink('definitions')
   const definitions = definitionsOf(old.header)
   const count = () => Object.keys(definitions.types).length + Object.keys(definitions.templates).length
   const known = count()
@@ -359,9 +372,85 @@ export function draftEdit(old: Layout, batch: readonly StructuralChange[], revis
   return { events, spawned, despawned, delta: { removed: despawned, added, changed, reset } }
 }
 
+function incompatible(path: SourcePath, reason: string): never {
+  throw new EngineFault(
+    issue('live.incompatible', {
+      kind: 'rejection',
+      phase: 'compile',
+      path,
+      context: { reason, restart: true },
+    }),
+  )
+}
+
+// The linker checks references, scope, arity, units, expansion limits and recursion.
+// Restrict both sides of the replacement, including transitively called functions.
+function checkArithmetic(source: Game, names: Set<string>) {
+  const pending = new Set(names)
+  function visit(value: FunctionDefinition['body'], path: SourcePath) {
+    if (typeof value === 'number') return
+    if (!Array.isArray(value)) {
+      switch (value.kind) {
+        case 'local':
+          return
+        case 'invoke':
+          pending.add(value.function)
+          value.args.forEach((v, i) => visit(v, [...path, 'args', i]))
+          return
+        case 'add':
+        case 'multiply':
+        case 'divide':
+        case 'min':
+        case 'max':
+          visit(value.left, [...path, 'left'])
+          visit(value.right, [...path, 'right'])
+          return
+      }
+    }
+    incompatible(path, 'pureNumber')
+  }
+  for (const name of pending) {
+    const fn = source.functions![name]
+    visit(fn.body, ['functions', name, 'body'])
+    for (const [key, value] of Object.entries(fn.bound ?? {}))
+      visit(value, ['functions', name, 'bound', key])
+  }
+}
+
+function rebind(source: Game, batch: readonly StructuralChange[], names: Set<string>): Game {
+  const functions = { ...source.functions }
+  for (const [i, op] of batch.entries()) {
+    if (op.kind === 'atRevision') continue
+    if (op.kind !== 'replaceFunction') incompatible(['changes', i], 'mixedEdit')
+    const { name, value } = op
+    if (!Object.hasOwn(functions, name))
+      throw new EngineFault(
+        issue('function.missing', {
+          kind: 'rejection',
+          phase: 'compile',
+          path: ['changes', i, 'name'],
+          context: { id: name },
+        }),
+      )
+    if (names.has(name)) incompatible(['changes', i, 'name'], 'duplicate')
+    const previous = functions[name]
+    if (!sameData(previous.parameters, value.parameters))
+      incompatible(['functions', name, 'parameters'], 'signature')
+    if (!sameData(Object.keys(previous.bound ?? {}).sort(), Object.keys(value.bound ?? {}).sort()))
+      incompatible(['functions', name, 'bound'], 'signature')
+    names.add(name)
+    functions[name] = value
+  }
+  return { ...source, functions }
+}
+
 /** Assemble a candidate without editing any objects referenced by the live plan.
  * Link once after all changes so both forward references and swaps are possible. */
 export function restructure(old: Layout, batch: readonly StructuralChange[], revision: number) {
+  const replacements = new Set<string>()
+  const changed = batch.some((op) => op.kind === 'replaceFunction')
+    ? rebind(old.ir, batch, replacements)
+    : undefined
   const definitions = definitionsOf(old.ir)
   const table = new Map<string, Entity>()
   for (const entity of old.ir.entities) table.set(entity.id, entity)
@@ -371,7 +460,7 @@ export function restructure(old: Layout, batch: readonly StructuralChange[], rev
     set: (id, entity) => table.set(id, entity),
     remove: (id, path) => removeEntities(table, old.relationships.types, id, path),
   })
-  const ir = definitions.build([...table.values()])
+  const ir = changed ?? definitions.build([...table.values()])
   checkGameTree(ir)
   if (ir.entities.some(tooManyParts))
     throw new EngineFault(issue('ecs.capacity', { phase: 'compile', path: ['changes'] }))
@@ -409,6 +498,24 @@ export function restructure(old: Layout, batch: readonly StructuralChange[], rev
       keys.length === oldKeys.length &&
       keys.every((key, i) => oldKeys[i] === key && (key === '$time' || retained(key)))
     if (same(rule.reads, before.reads) && same(rule.writes, before.writes)) rules.add(rule.id)
+  }
+  if (changed) {
+    checkArithmetic(old.ir, replacements)
+    checkArithmetic(changed, replacements)
+    if (rules.size !== previous.size || layout.description.rules.length !== previous.size)
+      incompatible(['rules'], 'dependencies')
+    for (const rule of layout.description.rules) {
+      const before = previous.get(rule.id)!
+      if (!sameData(before.emits, rule.emits) || !sameData(before.watches, rule.watches))
+        incompatible(rule.path, 'effects')
+    }
+    // An unused argument can remove a read even though the function is pure.
+    if (!sameData(layout.description.nodes, old.description.nodes))
+      incompatible(['entities'], 'dependencies')
+    if (layout.canonical.length !== old.canonical.length) incompatible(['entities'], 'layout')
+    for (const row of old.entities) {
+      for (const key of [...row.cells, ...row.stored]) if (!retained(key)) incompatible([key], 'layout')
+    }
   }
   return { layout, spawned, despawned, retained, rules, events }
 }

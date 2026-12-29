@@ -15,7 +15,12 @@ import {
   type SourcePath,
 } from '../result.js'
 import { pickModelFace, type ModelArtifact, type ModelHit } from './artifact.js'
-import { compileModelProject, type ProjectPlan, type ProjectEvaluation } from './project-plan.js'
+import {
+  compileModelProject,
+  previousProjectModel,
+  type ProjectPlan,
+  type ProjectEvaluation,
+} from './project-plan.js'
 import { projectElement } from './project-output.js'
 import { controlSpan, locateProjectOutput, type ProjectLocation } from './project-document-location.js'
 export type { ProjectLocation } from './project-document-location.js'
@@ -51,7 +56,11 @@ export type ProjectChangeSet = Readonly<{
   scope: Scope
   revision: number
   expectedFileRevision?: string
-  changes: readonly { path: string; beforeDigest: string; text: string }[]
+  changes: readonly (
+    | { op?: 'replace'; path: string; beforeDigest: string; text: string }
+    | { op: 'add'; path: string; text: string }
+    | { op: 'remove'; path: string; beforeDigest: string }
+  )[]
 }>
 export type ProjectArgument = Readonly<{
   id: string
@@ -140,7 +149,18 @@ const sourceChange = z.strictObject({
   revision: z.int().nonnegative(),
   expectedFileRevision: z.string().min(1).optional(),
   changes: z
-    .array(z.strictObject({ path: z.string().min(1), beforeDigest: z.string(), text: z.string() }))
+    .array(
+      z.union([
+        z.strictObject({
+          op: z.literal('replace').optional(),
+          path: z.string().min(1),
+          beforeDigest: z.string(),
+          text: z.string(),
+        }),
+        z.strictObject({ op: z.literal('add'), path: z.string().min(1), text: z.string() }),
+        z.strictObject({ op: z.literal('remove'), path: z.string().min(1), beforeDigest: z.string() }),
+      ]),
+    )
     .min(1),
 })
 const detail = { kind: 'detail' } as const
@@ -264,13 +284,7 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
     function commitCandidate(token: Reserved, snapshot: Snapshot, cursor?: number): Transition {
       const { plan, source } = snapshot
       const { base, request } = token
-      const model = evaluate(
-        plan,
-        source.root.values,
-        request,
-        false,
-        base.plan === plan ? base.model : undefined,
-      )
+      const model = evaluate(plan, source.root.values, request, false, previousProjectModel(base, plan))
       const next = Object.freeze({
         ...snapshot,
         revision: base.revision + 1,
@@ -440,30 +454,39 @@ export function openModelProject(initial: ProjectPlan, options: ProjectOpen): Re
         )
       },
       async stageSource(input) {
-        const start = attempt(reserve)
-        if (!start.ok) return start
-        const token = start.value
-        const { base } = token
-        try {
+        // An invalid or delayed request must not invalidate an already staged edit.
+        const start = attempt(() => {
+          ensureOpen()
           checkTree(input)
           const change = sourceChange.parse(input)
           if (
             !sameData(change.scope, scope) ||
-            change.revision !== base.revision ||
-            change.expectedFileRevision !== token.expected
+            change.revision !== state.revision ||
+            change.expectedFileRevision !== file?.revision
           )
             fail('stale', ['revision'])
-          const replacements = new Map<string, string>()
-          for (const { path, beforeDigest, text } of change.changes) {
-            if (replacements.has(path)) fail('duplicateKey', ['changes', path])
-            if (!Object.hasOwn(base.source.digests, path) || beforeDigest !== base.source.digests[path])
+          const candidate = new Map(state.source.files.map((f) => [f.path, f]))
+          const seen = new Set<string>()
+          for (const edit of change.changes) {
+            const { path } = edit
+            const normalized = path.toLowerCase().normalize('NFC')
+            if (seen.has(normalized)) fail('duplicateKey', ['changes', path])
+            seen.add(normalized)
+            const exists = Object.hasOwn(state.source.digests, path)
+            if (edit.op === 'add' ? exists : !exists || state.source.digests[path] !== edit.beforeDigest)
               fail('project.conflict', ['changes', path], { file: path })
-            replacements.set(path, text)
+            if (edit.op === 'remove') {
+              if (path === state.source.entry)
+                fail('project.conflict', ['changes', path], { file: path })
+              candidate.delete(path)
+            } else candidate.set(path, { path, text: edit.text })
           }
-          const files = base.source.files.map((file) => ({
-            path: file.path,
-            text: replacements.get(file.path) ?? file.text,
-          }))
+          return { token: reserve(), files: [...candidate.values()] }
+        })
+        if (!start.ok) return start
+        const { token, files } = start.value
+        const { base } = token
+        try {
           const source = checked(
             await readModelProject({ entry: base.source.entry, files }, base.source.limits),
           )

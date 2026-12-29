@@ -1,0 +1,10 @@
+/** Connect authorized tools to already-running owners through transport-neutral JSON-RPC. @module */
+export { openSession } from './session.js'
+export type { LiveOptions } from './session.js'
+export { liveMethods } from './schema.js'
+export type { LiveGrant, LiveOwner, LiveParams, LiveTarget, LiveVerb } from './schema.js'
+export { parseLiveJSON } from './rpc.js'
+export type { LivePeer } from './rpc.js'
+export { createLiveGame, bindLiveGame, type LiveGamePolicy } from './game.js'
+export { createLiveWorlds, bindLiveWorlds } from './worlds.js'
+export { encodeLiveSource } from './export.js'

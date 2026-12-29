@@ -69,7 +69,7 @@ import {
   type Branch,
 } from './continuation.js'
 import { checkGameTree } from './game-tree.js'
-import { checkTree, freeze } from '../declarations.js'
+import { checkTree, descend, freeze, sameData } from '../declarations.js'
 import {
   gameSchema,
   initialChangeSchema,
@@ -1298,6 +1298,15 @@ class Simulation {
         let committed = false
         try {
           const batch = changes(...parts)
+          const rebind = batch.some((op) => op.kind === 'replaceFunction')
+          if (rebind && this.processors.length)
+            throw new EngineFault(
+              issue('live.incompatible', {
+                kind: 'rejection',
+                path: ['processors'],
+                context: { restart: true },
+              }),
+            )
           const revised = this.revise(batch)
           if (revised) {
             committed = true
@@ -1331,11 +1340,11 @@ class Simulation {
             {
               seed: this.seed,
               onEffect:
-                this.options.onEffect || this.publishTo || this.ctx.recorder
+                rebind || this.options.onEffect || this.publishTo || this.ctx.recorder
                   ? (e) => lives.push(e)
                   : undefined,
               onEmit: (o) => outputs.push(o),
-              onDecision: this.options.onDecision ? (d) => decisions.push(d) : undefined,
+              onDecision: rebind || this.options.onDecision ? (d) => decisions.push(d) : undefined,
               onError: this.options.onError ? (e) => errors.push(e) : undefined,
             },
             this.inputs,
@@ -1386,16 +1395,58 @@ class Simulation {
           )
           const flow = saveFlow(this.schedule.waits(), (id) => rules.has(id))
           const cancelledWaits = this.schedule.waiting - flow.waits.length
+          if (rebind) {
+            // A suspended rule has already begun. Its continuation must still
+            // refer to the same expanded instructions, including call bodies.
+            for (const owner of new Set(flow.waits.map((wait) => wait.owner))) {
+              const before = this.layout.actions.get(owner)
+              const after = layout.actions.get(owner)
+              const oldPath = before && this.layout.place(before.path)
+              const newPath = after && layout.place(after.path)
+              const prior = oldPath && descend(this.layout.program, oldPath)
+              if (!prior || !newPath || !sameData(prior, descend(layout.program, newPath)))
+                throw new EngineFault(
+                  issue('live.incompatible', {
+                    kind: 'rejection',
+                    path: oldPath ?? ['flow'],
+                    context: { reason: 'activeWait', restart: true },
+                  }),
+                )
+            }
+          }
           for (const entry of restoreFlow(layout, flow, this.tick))
             next.schedule.defer(entry.due, entry.resume)
           // The candidate owns its scheduler, tentative events and state.
           // Check combined invariants only after applying its ordinary game inputs.
           next.atomicDepth++
-          next.initializeFields(retained)
+          if (!rebind) next.initializeFields(retained)
           next.initialize()
           next.findNext()
-          next.advanceToTick(this.tick)
-          for (const input of events) next.send(input.event, input.value, input.entity)
+          if (rebind) {
+            // Only settle derived values and edge baselines. In particular, do not
+            // consume even an input scheduled at the current tick.
+            const after = next.schedule.timers()
+            if (
+              cancelledWaits ||
+              next.modifierCount !== this.modifierCount ||
+              next.streams.size !== this.streams.size ||
+              timers.size !== after.size ||
+              [...timers].some(([key, position]) => !sameData(position, after.get(key))) ||
+              outputs.length ||
+              lives.length ||
+              decisions.length
+            )
+              throw new EngineFault(
+                issue('live.incompatible', {
+                  kind: 'rejection',
+                  path: ['schedule'],
+                  context: { restart: true },
+                }),
+              )
+          } else {
+            next.advanceToTick(this.tick)
+            for (const input of events) next.send(input.event, input.value, input.entity)
+          }
           next.atomicDepth--
           layout.validate(next.ctx)
           if (outputs.length) this.partitions?.project(this.tick, outputs)

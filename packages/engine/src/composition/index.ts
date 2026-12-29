@@ -98,6 +98,7 @@ export { parallelReport, type ParallelReport } from './parallel.js'
 export {
   changes,
   atRevision,
+  replaceFunction,
   requireLink,
   changeSchema,
   spawn,

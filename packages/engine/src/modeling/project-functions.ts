@@ -1,6 +1,11 @@
 import { linkOperation } from './project-operation.js'
 import { createsPoint, sampleProfile, type SampleRun } from './project-sampling.js'
-import { projectLookup, projectMath as operations } from './project-math.js'
+import {
+  projectLookup,
+  projectField,
+  projectName as safe,
+  projectMath as operations,
+} from './project-math.js'
 import { roundOutline } from '../geometry/tessellation/shapes.js'
 import { EngineFault, issue, type Result, type SourcePath } from '../result.js'
 import type { ProjectOutput } from './project-output.js'
@@ -23,13 +28,25 @@ export function rejectProject(code: string, path: SourcePath, detail = ''): neve
 type Dict = Record<string, any>
 type Run = SampleRun & { out: ProjectOutput; reserve: (n: { rows: number }) => void }
 type Closure = (...args: any[]) => any
-type Read = (r: Run, slots: any[]) => any
+type Read = { (r: Run, slots: any[]): any; direct?: Method }
 type Method = (r: Run, args: any[]) => any
 type Names = Map<string, number>
-const safe = (s: string) =>
-  typeof s === 'string' &&
-  /^[A-Za-z_]\w{0,63}$/.test(s) &&
-  !['constructor', 'prototype', '__proto__'].includes(s)
+/** Every result is a new array. Inputs are evaluated left to right, including effects. */
+function collect(readers: Read[]): Read {
+  const [a, b, c] = readers
+  switch (readers.length) {
+    case 0:
+      return () => []
+    case 1:
+      return (r, s) => [a(r, s)]
+    case 2:
+      return (r, s) => [a(r, s), b(r, s)]
+    case 3:
+      return (r, s) => [a(r, s), b(r, s), c(r, s)]
+    default:
+      return (r, s) => readers.map((get) => get(r, s))
+  }
+}
 function array(x: unknown) {
   return Array.isArray(x) ? x : rejectProject('type', [], 'list required')
 }
@@ -98,6 +115,7 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
       !params.every((k) => safe(k) && Object.hasOwn(definition.inputs, k))
     )
       rejectProject('type', [...site, 'parameters'], 'Expected a permutation of input names')
+    const required = params.findLastIndex((k) => !(definition.inputs[k] as Dict)?.optional) + 1
     let method: Method
     if (result?.operation) {
       const evaluate = linkOperation(result.operation, definition.inputs, limits)
@@ -149,9 +167,12 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
           if (split.length > 2 || !split.every(safe)) fail(name)
           const target = split.length === 1 ? file : source.resolve(file, split[0])
           const f = link(target, split.at(-1)!)
-          return (r) =>
+          const read: Read =
+            (r) =>
             (...a: any[]) =>
               f(r, a)
+          read.direct = f
+          return read
         }
         if (!Array.isArray(x)) {
           if (x === undefined || (x !== null && typeof x === 'object')) fail(x)
@@ -227,6 +248,7 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
               ? { spread: true, get: read(v[1]) }
               : { spread: false, get: read(v) },
           )
+          if (entries.every((e) => !e.spread)) return collect(entries.map((e) => e.get))
           return (r, s) => {
             const result = []
             for (const { get, spread } of entries) {
@@ -319,12 +341,18 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
           return (r, s) => {
             for (const get of args) get(r, s)
           }
+        if (op === 'get') {
+          const field = projectField(a[1])
+          if (field) return (r, s) => field(left(r, s))
+        }
         if (op === 'call') {
-          const rest = args.slice(1)
+          const rest = collect(args.slice(1))
+          const invoke = left.direct
+          if (invoke) return (r, s) => invoke(r, rest(r, s))
           return (r, s) => {
             const f = left(r, s)
             if (typeof f !== 'function') fail(op)
-            return f(...rest.map((get) => get(r, s)))
+            return f(...rest(r, s))
           }
         }
         const f = (operators ??= operations()).get(op)
@@ -338,29 +366,41 @@ export function projectFunctions(source: ProjectSource, limits: ProjectLimits) {
         const value = term(v, names)
         return [bind(names, k), value] as const
       })
-      const f = term(
-        [
-          'fn',
-          params.map((k) => {
-            const spec = definition.inputs[k] as any
-            return spec?.optional ? { name: k, fallback: spec.fallback } : k
-          }),
-          result.compose,
-        ],
-        names,
-      )
-      method = (r, a) => {
-        const slots: any[] = []
-        for (const [put, v] of constants) put(slots, v(r, slots))
-        return f(r, slots)(...a)
+      // For required positional parameters the argument array already is a private lexical
+      // frame. Keep the general binder for defaults and definitions with outer constants.
+      if (!constants.length && params.every((k) => !(definition.inputs[k] as Dict)?.optional)) {
+        for (const key of params) bind(names, key)
+        const run = term(result.compose, names)
+        method = (r, slots) => {
+          guard(r)
+          // A null argument with no fallback has the same meaning as in fn.
+          for (let i = 0; i < params.length; i++) if (slots[i] === null) slots[i] = undefined
+          const value = run(r, slots)
+          r.depth--
+          return value
+        }
+      } else {
+        const f = term(
+          [
+            'fn',
+            params.map((k) => {
+              const spec = definition.inputs[k] as any
+              return spec?.optional ? { name: k, fallback: spec.fallback } : k
+            }),
+            result.compose,
+          ],
+          names,
+        )
+        method = (r, a) => {
+          const slots: any[] = []
+          for (const [put, v] of constants) put(slots, v(r, slots))
+          return f(r, slots)(...a)
+        }
       }
     }
     active.delete(addr)
     const invoke: Method = (r, args) => {
-      if (
-        args.length > params.length ||
-        params.slice(args.length).some((k) => !(definition.inputs[k] as Dict)?.optional)
-      )
+      if (args.length > params.length || args.length < required)
         rejectProject('type', site, 'Wrong argument count')
       return method(r, args)
     }

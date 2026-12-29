@@ -122,6 +122,11 @@ function Outline({
   selection?: Picked
   select: (key?: string) => void
 }) {
+  const known = new Set<string>(groups.flatMap(([, ids]) => [...ids]))
+  const other = [...names.keys()].filter((id) => !known.has(id))
+  const sections: ReadonlyArray<readonly [string, readonly string[]]> = other.length
+    ? [...groups, ['추가 부품', other]]
+    : groups
   return (
     <div className="tp-outline" role="tree" aria-label="모델 구성">
       <div className="tp-heading">
@@ -133,26 +138,30 @@ function Outline({
           <Boxes />
           TALUS
         </button>
-        {groups.map(([label, ids]) => (
-          <details key={label} open>
-            <summary>
-              <ChevronRight />
-              {label}
-            </summary>
-            {ids.map((id) => (
-              <button
-                role="treeitem"
-                key={id}
-                aria-selected={selection?.id === id}
-                onClick={() => select(id)}
-                title={names.get(id)}
-              >
-                <Box />
-                <span>{names.get(id)}</span>
-              </button>
-            ))}
-          </details>
-        ))}
+        {sections
+          .filter(([, ids]) => ids.some((id) => names.has(id)))
+          .map(([label, ids]) => (
+            <details key={label} open>
+              <summary>
+                <ChevronRight />
+                {label}
+              </summary>
+              {ids
+                .filter((id) => names.has(id))
+                .map((id) => (
+                  <button
+                    role="treeitem"
+                    key={id}
+                    aria-selected={selection?.id === id}
+                    onClick={() => select(id)}
+                    title={names.get(id)}
+                  >
+                    <Box />
+                    <span>{names.get(id)}</span>
+                  </button>
+                ))}
+            </details>
+          ))}
       </div>
     </div>
   )
