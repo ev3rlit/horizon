@@ -155,6 +155,7 @@ export default defineConfig({
     // The renderer imports this static archive as a data URL. Cache it
     // separately from the engine code, keeping their import contract intact.
     rolldownOptions: {
+      input: { index: path('index.html'), continuous: path('continuous.html') },
       output: {
         codeSplitting: {
           groups: [

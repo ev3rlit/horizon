@@ -9,6 +9,7 @@ import type {
 } from '../device/types'
 import type { Id, Resource, ExecutionPolicy } from '../ir/types'
 import { fault } from '../ir/fault'
+import { vertexBinding, type VertexSharing } from './vertices'
 
 type Handle = DeviceTexture | DeviceBuffer
 export type StorageShape =
@@ -27,6 +28,7 @@ export type Storage = {
   /** What the host wrote into a buffer of draw records, so that the CPU can count them.
    * Missing when a shader may have changed them. */
   records?: Uint32Array
+  vertices?: ReturnType<typeof vertexBinding>
 }
 type Entry = { storage: Storage | null; owners: Set<object> }
 
@@ -45,6 +47,7 @@ export type StoragePool = Readonly<{
     encoder: Encoder,
     grow: boolean,
     budget?: Resource['budget'],
+    sceneVertices?: boolean,
   ): Storage
   admit(requests: readonly StorageRequest[], limits: NonNullable<ExecutionPolicy['limits']>): void
   /** Everything that is allocated now. */
@@ -68,7 +71,7 @@ type StorageRequest = Readonly<{
 // keep both the source and its replacement alive for the copy.
 const deviceStorage = new WeakMap<Device, Set<Storage>>()
 /** Creates the pool for one device. */
-export function createStoragePool(device: Device): StoragePool {
+export function createStoragePool(device: Device, policy?: VertexSharing, epoch = 1): StoragePool {
   const entries = new Map<string, Entry>()
   const live = deviceStorage.get(device) ?? new Set<Storage>()
   deviceStorage.set(device, live)
@@ -91,6 +94,7 @@ export function createStoragePool(device: Device): StoragePool {
   const free = (storage: Storage) => {
     live.delete(storage)
     storage.alive = false
+    if (storage.vertices) return storage.vertices.release()
     for (const handle of storage.handles) device.release(handle)
     storage.handles = []
   }
@@ -136,10 +140,32 @@ export function createStoragePool(device: Device): StoragePool {
           peak,
         )
     },
-    ensure(key, wanted, encoder, grow, budget) {
+    ensure(key, wanted, encoder, grow, budget, sceneVertices) {
       const entry = entries.get(key)
       if (!entry) throw fault('storage', [key], 'Storage must be claimed before it is allocated.')
       const old = entry.storage
+      if (policy && sceneVertices && wanted.kind === 'buffer') {
+        const shape = grow && old ? grown(old.shape, wanted) : wanted
+        if (shape.kind !== 'buffer') throw fault('storage', [key], 'Expected a vertex buffer.')
+        if (old?.vertices && same(old.shape, shape)) return old
+        const vertices = vertexBinding(device, epoch, policy, shape.description)
+        if (old) free(old)
+        // A new generation causes the scene pack to upload every live range.
+        entry.storage = {
+          key,
+          shape,
+          budget,
+          generation: ++generation,
+          alive: true,
+          vertices,
+          get handles() {
+            return vertices.flush()
+          },
+        }
+        live.add(entry.storage)
+        return entry.storage
+      }
+      if (old?.vertices) throw fault('storage', [key], 'An immutable stream cannot have another writer.')
       if (!old) {
         entry.storage = {
           key,

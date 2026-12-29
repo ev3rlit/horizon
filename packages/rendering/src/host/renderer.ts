@@ -20,12 +20,13 @@ const deviceFrames = new WeakMap<Device, number>()
 const createCore = (
   device: Device,
   limits?: RendererOptions['deformationRetention'],
+  vertices?: RendererOptions['sharedVertices'],
   generation = 1,
 ): Core => ({
   retention: limits && createRetention(device, limits),
   device,
   generation,
-  pool: createStoragePool(device),
+  pool: createStoragePool(device, vertices, generation),
   pipelines: createPipelineCache(device),
   uploads: createUploads(device),
   placeholders: createPlaceholders(device),
@@ -47,7 +48,21 @@ export function createRenderer(options: RendererOptions): Renderer {
   /** Device frames that no measurement has arrived for. */
   const unmeasured = new Map<number, Readonly<{ view: View; frame: number }>>()
   const retention = options.deformationRetention && { ...options.deformationRetention }
-  let core = createCore(options.device, retention)
+  const vertices = options.sharedVertices && { ...options.sharedVertices }
+  if (
+    vertices &&
+    (typeof vertices.scope !== 'string' ||
+      !vertices.scope ||
+      typeof vertices.quality !== 'string' ||
+      !vertices.quality)
+  )
+    throw fault('sharedVertices', [], 'A shared vertex stream needs a scope and quality.')
+  if (
+    vertices?.maxBytes !== undefined &&
+    (!Number.isSafeInteger(vertices.maxBytes) || vertices.maxBytes < 0)
+  )
+    throw fault('outOfRange', ['sharedVertices', 'maxBytes'], 'Invalid vertex budget.')
+  let core = createCore(options.device, retention, vertices)
   let disposed = false
   /** Set while the device is gone. */
   let gone: { recovery: Promise<void>; failure: unknown } | null = null
@@ -76,7 +91,7 @@ export function createRenderer(options: RendererOptions): Renderer {
       try {
         const device = await recover(reason)
         if (disposed) return
-        core = createCore(device, retention, core.generation + 1)
+        core = createCore(device, retention, vertices, core.generation + 1)
         gone = null
         watch(core)
         for (const view of views.values()) view.revive()

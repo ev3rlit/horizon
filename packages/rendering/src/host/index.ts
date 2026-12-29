@@ -3,6 +3,7 @@
  * @module
  */
 export { createRenderer, createRendererResult } from './renderer'
+export { vertexUsage, type VertexSharing } from './vertices'
 export { inspectPixels } from './pixel'
 export { deformationUsage, type DeformationRetention } from './deformation-retention'
 export * from './temporal'

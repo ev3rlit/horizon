@@ -4,6 +4,7 @@
 
 | 피처 | 문서의 범위 |
 | --- | --- |
+| [Continuous & Composable Authoring System · 제안](continuous-authoring/proposal.ko.md) | 원본을 계속 플레이하며 다른 분기에서 편집하고, 직접 비교한 변경만 반영한다. [코드 검토와 재현 실험](continuous-authoring/review.ko.md) · [인수 시험과 The Living Workshop](continuous-authoring/acceptance.ko.md) |
 | [범용 함수 합성 캔버스 · 제안](function-composition-canvas/proposal.ko.md) | 코드로 만든 선언을 공간 캔버스에 펼쳐 편집하고 중간 결과를 관찰한다. 도메인 간 연결과 사용자 함수 재사용까지 제안한다. |
 | [선언형 절차적 머티리얼 · 03 Ultra 구현](procedural-material/progress.ko.md) | 기존 함수로 재질을 선언하고 같은 표면을 직접 그리거나 구워 쓴다. [제안](procedural-material/proposal.ko.md) · [MapSynth 비교](procedural-material/mapsynth.ko.md) · [엔진 분석](procedural-material/analysis.ko.md) · [02 통합 설계](procedural-material/contract.ko.md) · [인수 시험](procedural-material/development.ko.md) |
 | [재질 카탈로그 확장 · 03 구현](procedural-material/catalog/progress.ko.md) | Poly Haven 878개와 추가 재료 25개를 캔버스에서 조립하고 [구체에 조명을 비춰 본다](procedural-material/catalog/progress.ko.md#sphere). [줄눈과 얼룩의 미세 구조 608개 검산](procedural-material/catalog/microstructure.ko.md)을 마쳤다. 전체 재측정과 최종 인수는 후속으로 남겼다. [02 설계](procedural-material/catalog/contract.ko.md) · [01 분석](procedural-material/catalog/analysis.ko.md) · [원본별 배정](procedural-material/catalog/targets-878.tsv) · [개발 계획](procedural-material/catalog/development.ko.md) |

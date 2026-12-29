@@ -2446,6 +2446,16 @@
   },
   "everlight-engine/live": {
     "type": [
+      "Approval",
+      "AssetRevision",
+      "AuthoringAsset",
+      "AuthoringAssetsOptions",
+      "AuthoringBranch",
+      "AuthoringObservation",
+      "AuthoringOptions",
+      "AuthoringRecording",
+      "EffectClock",
+      "EffectMigration",
       "LiveGamePolicy",
       "LiveGrant",
       "LiveOptions",
@@ -2453,9 +2463,28 @@
       "LiveParams",
       "LivePeer",
       "LiveTarget",
-      "LiveVerb"
+      "LiveVerb",
+      "Participant",
+      "Patch",
+      "Publication",
+      "ReplayVariation",
+      "Review",
+      "Scalar",
+      "TimedEffectSource",
+      "Values",
+      "Version"
     ],
     "host": [
+      "AuthoringAsset.bytes",
+      "AuthoringAssetsOptions.authorize",
+      "AuthoringAssetsOptions.load",
+      "AuthoringBranch.close",
+      "AuthoringOptions.allowCycle",
+      "AuthoringOptions.authorized",
+      "AuthoringOptions.now",
+      "AuthoringOptions.pins",
+      "AuthoringOptions.validate",
+      "AuthoringOptions.writable",
       "LiveGamePolicy.observe",
       "LiveOptions.exportSource",
       "LiveOptions.ticket",
@@ -2469,24 +2498,42 @@
       "LivePeer.onClose",
       "LivePeer.release",
       "LivePeer.send",
+      "Participant.prepare",
+      "authoringConnection",
+      "bindAuthoringBranch",
+      "bindAuthoringTarget",
       "bindLiveGame",
       "bindLiveWorlds",
+      "createAuthoringAssets",
+      "createAuthoringSchedule",
       "createLiveGame",
       "createLiveWorlds",
-      "openSession"
+      "openAuthoring",
+      "openAuthoringWorld",
+      "openSession",
+      "openTimedEffects",
+      "recordAuthoringReplay"
     ],
     "execute": [
+      "AuthoringBranch.batch",
+      "AuthoringBranch.cancel",
+      "AuthoringBranch.edit",
+      "AuthoringBranch.preview",
+      "AuthoringBranch.redo",
+      "AuthoringBranch.undo",
       "LiveOwner.apply",
-      "LiveOwner.execute"
+      "LiveOwner.execute",
+      "replayAuthoring"
     ],
-    "compile": [
-      "encodeLiveSource"
-    ],
-    "schema": [
-      "liveMethods"
-    ],
+    "compile": ["encodeLiveSource"],
+    "schema": ["assetRevision", "liveMethods"],
     "analyze": [
-      "parseLiveJSON"
+      "AuthoringBranch.read",
+      "captureMembers",
+      "compareEdits",
+      "parseLiveJSON",
+      "resolveBindings",
+      "traceAuthoringCause"
     ]
   },
   "everlight-engine/hosting": {
@@ -6697,6 +6744,7 @@
       "TextureData",
       "TextureSize",
       "Vec3",
+      "VertexSharing",
       "ViewCamera",
       "ViewOptions",
       "ViewReport",
@@ -6743,7 +6791,8 @@
       "projectionMatrix",
       "rotate",
       "sphereInFrustum",
-      "textureMips"
+      "textureMips",
+      "vertexUsage"
     ],
     "execute": ["selectLevels"],
     "host": [

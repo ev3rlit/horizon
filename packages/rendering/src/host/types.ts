@@ -93,6 +93,8 @@ export type HostModule = Readonly<{
 }>
 
 export type RendererOptions = Readonly<{
+  /** Share identical packed scene vertices inside this permission and quality domain. */
+  sharedVertices?: import('./vertices').VertexSharing
   execution?: import('../ir/types').ExecutionPolicy
   /** Opt in to device-wide deformation retention limits and completion tracking. */
   deformationRetention?: import('./deformation-retention').DeformationRetention
