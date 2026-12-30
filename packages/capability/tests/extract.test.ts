@@ -225,6 +225,26 @@ test('Examples are resolved calls, not matching names', () => {
   assert.deepEqual(by.unused, [])
 })
 
+test('Inline examples follow shorthand and renamed object exports to the same function', () => {
+  using space = workspace({
+    'tsconfig.json': JSON.stringify({
+      compilerOptions: { target: 'ES2023', module: 'NodeNext', types: [], noEmit: true },
+      include: ['src', 'examples'],
+    }),
+    'src/bed.ts': 'export function plant(count: number) { return count }',
+    'src/index.ts': "import { plant } from './bed.js'\nexport const bed = { plant, sow: plant }",
+    'examples/seed.ts': `
+      import { bed } from '../src/index.js'
+      import { other } from './other.js'
+      bed.plant(2)
+      bed.sow(3)
+      other.plant(99)`,
+    'examples/other.ts': 'export const other = { plant(count: number) { return count } }',
+  })
+  const [fn] = compileIndex(space.root).functions
+  assert.deepEqual(fn.examples.map((e) => e.code).sort(), ['bed.plant(2)', 'bed.sow(3)'])
+})
+
 test('A source change alone updates the index', () => {
   const base = `export type Unit = string
     export function first(unit: Unit): string { return unit }`

@@ -14,7 +14,7 @@ export { version } from 'typescript'
 export { SyntaxKind, NodeFlags } from 'typescript/unstable/ast'
 export type { Node, SourceFile } from 'typescript/unstable/ast'
 
-import type { Node, SourceFile } from 'typescript/unstable/ast'
+import { SyntaxKind, type Node, type SourceFile } from 'typescript/unstable/ast'
 import { SymbolFlags, type Checker, type Symbol } from 'typescript/unstable/sync'
 
 export function originalSymbol(checker: Checker, symbol: Symbol) {
@@ -23,6 +23,18 @@ export function originalSymbol(checker: Checker, symbol: Symbol) {
 /** Fields differ per node kind. Extraction only reads the ones it checks for. */
 export type Fields = Node & Record<string, any>
 export const fields = (node: Node) => node as Fields
+
+/** Resolve an object export such as { offset } or { resize: offset } at its declaration. */
+export function assignedSymbol(checker: Checker, node: Node) {
+  const initializer = fields(node).initializer as Node | undefined
+  const value =
+    node.kind === SyntaxKind.ShorthandPropertyAssignment
+      ? checker.getShorthandAssignmentValueSymbol(node)
+      : node.kind === SyntaxKind.PropertyAssignment && initializer?.kind === SyntaxKind.Identifier
+        ? checker.getSymbolAtLocation(initializer)
+        : undefined
+  return value && originalSymbol(checker, value)
+}
 
 export function lineOf(file: SourceFile, position: number) {
   let line = 1

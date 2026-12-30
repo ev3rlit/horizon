@@ -9,6 +9,7 @@ import type {
   TypeEntry,
 } from './schema.js'
 import {
+  assignedSymbol,
   compact,
   fields,
   lineOf,
@@ -195,17 +196,7 @@ export function extractPackage(
   }
   /** `{ where }` and `{ where: filter }` expose an existing function. */
   function memberTarget(member: Symbol, node: Node) {
-    const shorthand =
-      node.kind === SyntaxKind.ShorthandPropertyAssignment
-        ? checker.getShorthandAssignmentValueSymbol(node)
-        : undefined
-    const initializer = fields(node).initializer as Node | undefined
-    const value =
-      shorthand ??
-      (node.kind === SyntaxKind.PropertyAssignment && initializer?.kind === SyntaxKind.Identifier
-        ? checker.getSymbolAtLocation(initializer)
-        : undefined)
-    const target = value && originalSymbol(checker, value)
+    const target = assignedSymbol(checker, node)
     return target && !checker.isUnknownSymbol(target) && declarationsOf(target).length ? target : member
   }
 
