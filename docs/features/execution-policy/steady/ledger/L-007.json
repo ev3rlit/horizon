@@ -1,0 +1,13 @@
+{
+  "manifest": "b59696d0461767e3a29e72ada6e16f6c60cd66f826c9ac55a0e47ffa5db4385b",
+  "key": "L-007",
+  "stamp": {
+    "at": "2026-12-30T12:11:22.486Z",
+    "load": [
+      3.98095703125,
+      4.73828125,
+      4.62841796875
+    ]
+  },
+  "power": "Now drawing from 'AC Power'\n -InternalBattery-0 \t80%; AC attached; not charging present: true"
+}

@@ -33,6 +33,10 @@ export class ResidentLaboratory {
       ...options,
       driver: villageDriver,
     })
+    return this.attach(session, splitTick, !!options.resume)
+  }
+  /** Apply the same display and controller logic to an externally opened session. */
+  static async attach(session: AsyncWorldSession, splitTick = 30 * hz, restoring = false) {
     const lab = new ResidentLaboratory(session, splitTick)
     try {
       lab.worlds = session.execution().owners.map(({ world: handle }) => ({
@@ -43,7 +47,7 @@ export class ResidentLaboratory {
         paused: false,
       }))
       if (lab.worlds[0].handle.id !== original.id) lab.saved = { clock: { steps: splitTick } }
-      if (options.resume) {
+      if (restoring) {
         // Reload each owner's history once. Normal map projections omit it.
         lab.interest = lab.worlds.map((_, i) => i)
         await lab.round(false, true, true)

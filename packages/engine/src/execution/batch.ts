@@ -1,16 +1,18 @@
+import { releaseLease } from '../cpu/cleanup.js'
 import { claimCpu, isCpuPool, type CpuLease } from '../cpu/internal.js'
 import { encode, MiB } from '../cpu/wire.js'
 import { checkTree, freeze } from '../declarations.js'
-import { asIssue, attempt, err, issue, ok, type Result } from '../result.js'
+import { EngineFault, asIssue, attempt, err, issue, ok, type Result } from '../result.js'
 import { batchPlan, detach, identical, preparePair, register, type BatchPlan } from './batch-plan.js'
 import { openOwners } from './batch-owner.js'
 import { nextCursor, validateRequests, type Cursor } from './batch-protocol.js'
-import { remoteBatch } from './batch-remote.js'
+import { installation, remoteBatch } from './batch-remote.js'
 import { reject } from './schema.js'
 import type {
   ExecutionAdapter,
   ExecutionBatch,
   ExecutionBatchOptions,
+  ExecutionBatchSnapshot,
   ExecutionBatchSelection,
   ExecutionBatchSource,
   ExecutionHost,
@@ -98,17 +100,100 @@ function choose(plan: BatchPlan, options: ExecutionBatchOptions, installed?: Dep
   }
 }
 
+// Validate the complete graph and its write set before the group claims any slots.
+// Keeping these owners through admission avoids calling application authorization twice.
+export function preparePolicyBatch(
+  find: ReturnType<typeof register>,
+  source: ExecutionBatchSource,
+  resume?: ExecutionBatchSnapshot,
+) {
+  const plan = batchPlan(find, source, resume)
+  const writes = new Map<string, number>()
+  const setup = encode(plan.source).size + (plan.resume ? encode(plan.resume).size : 0)
+  const scratch = plan.budgets.reduce((n, b) => n + b.workBytes + b.replyBytes, 0)
+  const owners = openOwners(plan, [...plan.ids.values()], false, writes)
+  return {
+    groups: plan.ids.size,
+    writes,
+    cost: (width: number) => setup * (width + 1) + scratch,
+    transient(width: number, assignment: readonly number[]) {
+      if (plan.budgets.some((b) => b.replyBytes > 8 * MiB)) return Infinity
+      const { packets } = installation(plan, width, 'sessions', assignment)
+      let total = 0
+      for (const packet of packets) {
+        const bytes = encode(packet).size
+        if (bytes > 16 * MiB) return Infinity
+        total += 2 * bytes
+      }
+      return total
+    },
+    dispose() {
+      for (const owner of owners.values()) owner.dispose()
+      owners.clear()
+    },
+    async install(lease: CpuLease | undefined, assignment: readonly number[]) {
+      // On automatic serial fallback, a new owner must have exactly the
+      // write authority checked against the other members of this group.
+      let active = owners
+      if (!owners.size) {
+        const fresh = new Map<string, number>()
+        active = openOwners(plan, [...plan.ids.values()], false, fresh)
+        if (fresh.size !== writes.size || [...fresh].some(([key, index]) => writes.get(key) !== index)) {
+          for (const owner of active.values()) owner.dispose()
+          reject('writeConflict', ['sessions'])
+        }
+      }
+      const input = {
+        plan,
+        owners: active,
+        lease,
+        assignment,
+        confirm: () => {},
+        retire: () => {},
+      }
+      const result = await open(find, source, { mode: 'serial', resume }, undefined, input)
+      if (!result.ok) throw new EngineFault(result.error)
+      return {
+        session: result.value,
+        publish: input.confirm,
+        onRetired(listener: () => void) {
+          input.retire = listener
+        },
+        close: result.value.close,
+        async start() {},
+        placement: assignment,
+      }
+    },
+  }
+}
+
 async function open(
   find: ReturnType<typeof register>,
   source: ExecutionBatchSource,
   options: ExecutionBatchOptions,
   installed?: Deployment,
+  policy?: {
+    plan: BatchPlan
+    owners: ReturnType<typeof openOwners>
+    lease?: CpuLease
+    assignment: readonly number[]
+    confirm?: () => void
+    retire: () => void
+  },
 ): Promise<Result<ExecutionBatch>> {
-  const plan = batchPlan(find, source, options.resume)
-  let selection = choose(plan, options, installed)
+  const plan = policy?.plan ?? batchPlan(find, source, options.resume)
+  let selection: Selection = policy?.lease
+    ? {
+        selected: 'sessions',
+        requested: 'parallel',
+        workers: policy.lease.slots.length,
+        sourcePath: ['policy'],
+        reason: 'requested',
+      }
+    : choose(plan, options, installed)
   const { selected, workers } = selection
   const indices = [...plan.ids.values()]
-  const owners = openOwners(plan, indices, selected === 'prepare')
+  const owners = policy?.owners ?? openOwners(plan, indices, selected === 'prepare')
   const cursors: Cursor[] = indices.map((i) => ({
     seq: plan.resume?.sessions[i].lastSeq ?? 0,
     attempt: 1,
@@ -131,8 +216,9 @@ async function open(
       )
       if (plan.budgets.some((b) => b.replyBytes > 8 * MiB)) reject('workerCapacity', ['sessions'])
       bytes = setup * (workers + 1) + scratch * (selected === 'prepare' ? workers : 1)
-      lease = claimCpu(pool, workers, bytes)
-      remote = await remoteBatch(plan, lease, selected)
+      lease = policy?.lease ?? claimCpu(pool, workers, bytes)
+      remote = await remoteBatch(plan, lease, selected, policy?.assignment)
+      if (policy) lease.installComplete()
       if (!lease.active) reject('closed')
       // Only the workers retain the sessions after preflight succeeds.
       if (selected === 'sessions') dispose()
@@ -173,14 +259,31 @@ async function open(
   const remove = lease?.onClose(() => {
     void close().catch(() => {})
   })
+  let published = !policy
+  if (policy)
+    policy.confirm = () => {
+      published = true
+    }
   async function cleanup(graceful: boolean) {
     remove?.()
     dispose()
+    const interrupted = !graceful || (lease && !lease.active)
+    let reusable = false
+    let receipt: EngineFault | undefined
     try {
-      if (graceful && lease?.active) await remote?.release()
+      if (graceful && lease?.active) {
+        await remote?.release(policy ? publication : undefined)
+        reusable = !!policy && published && !cursors.some((c) => c.retry || c.attempt > 1)
+      }
+    } catch (error) {
+      if (!(error instanceof EngineFault && error.data.code === 'policy.cleanup')) throw error
+      receipt = error
     } finally {
-      await lease?.release()
+      await releaseLease(lease, reusable, receipt)
       bytes = 0
+      // Faults can retire a session before its caller closes the handle.
+      // An unconfirmed physical termination must keep the scope charged.
+      if (interrupted) policy?.retire()
     }
   }
   // Fault handling awaits resource retirement. Closing also waits for the

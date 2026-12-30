@@ -1,0 +1,1 @@
+{"arms": 336, "decisions": 3552, "hosts": {"chrome": {"pairs": 84}, "node": {"pairs": 84}}, "integer_rows": 230400, "pairs": 168, "partial": false, "phase": "A", "requests": 257048, "restore_comparisons": 32, "rounds": 81216, "terrain_rows": 121344, "tickets": 1055232, "updates": 1744, "workers": 1216, "world_rows": 380160}

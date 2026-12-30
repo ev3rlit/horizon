@@ -1,0 +1,216 @@
+{
+  "created": {
+    "at": "2026-12-30T08:02:55.362Z",
+    "load": [
+      8.0009765625,
+      5.197265625,
+      4.19580078125
+    ]
+  },
+  "commit": "038106814c132d158ab532af6d482ecc95880ab7",
+  "node": "v24.18.0",
+  "system": [
+    "darwin",
+    "arm64",
+    "25.2.0"
+  ],
+  "cpu": "Apple M1 Max",
+  "threads": 10,
+  "limits": {
+    "pairs": 10
+  },
+  "build": {
+    "node": {
+      "source": "3e2c5cddadce5d09e8621f472523c518a28bc4bf4e47c3aecf38099ca8d7f098",
+      "main": "aa916fd0e307a222d28872c14e22a00998c08a9f0014fc82f80c0410a849c3c0",
+      "worker": "4d8791fdc3ea1023c0a22df91d52e19acf62fda4717a723f95a92774c872c58d"
+    },
+    "web": {
+      "source": "3e2c5cddadce5d09e8621f472523c518a28bc4bf4e47c3aecf38099ca8d7f098",
+      "main": "16231abb74f26059b5e12348a367d8caef2ab3db9956badda845a22a1c2870fb",
+      "worker": "ba367939d1d827d7050ce1bc0b2b04125cd77302319f48f1084240ededa7bd91"
+    }
+  },
+  "jobs": [
+    {
+      "host": "node",
+      "id": "E2",
+      "side": "A",
+      "policy": "S",
+      "opens": 1,
+      "count": 120,
+      "order": "AB"
+    },
+    {
+      "host": "node",
+      "id": "E2",
+      "side": "B",
+      "policy": "D",
+      "opens": 1,
+      "count": 120,
+      "order": "AB"
+    },
+    {
+      "host": "node",
+      "id": "E3",
+      "side": "B",
+      "policy": "D",
+      "opens": 16,
+      "count": 16,
+      "order": "BA"
+    },
+    {
+      "host": "node",
+      "id": "E3",
+      "side": "A",
+      "policy": "F2",
+      "opens": 16,
+      "count": 16,
+      "order": "BA"
+    },
+    {
+      "host": "node",
+      "id": "E4",
+      "side": "A",
+      "policy": "D",
+      "opens": 36,
+      "count": 20,
+      "order": "AB"
+    },
+    {
+      "host": "node",
+      "id": "E4",
+      "side": "B",
+      "policy": "T",
+      "opens": 36,
+      "count": 20,
+      "order": "AB"
+    },
+    {
+      "host": "node",
+      "id": "E5",
+      "side": "B",
+      "policy": "B",
+      "opens": 1,
+      "count": 120,
+      "order": "BA"
+    },
+    {
+      "host": "node",
+      "id": "E5",
+      "side": "A",
+      "policy": "R",
+      "opens": 1,
+      "count": 120,
+      "order": "BA"
+    },
+    {
+      "host": "node",
+      "id": "E6",
+      "side": "A",
+      "policy": "F2",
+      "opens": 1,
+      "count": 100,
+      "order": "AB"
+    },
+    {
+      "host": "node",
+      "id": "E6",
+      "side": "B",
+      "policy": "D",
+      "opens": 1,
+      "count": 100,
+      "order": "AB"
+    },
+    {
+      "host": "web",
+      "id": "E2",
+      "side": "B",
+      "policy": "D",
+      "opens": 1,
+      "count": 120,
+      "order": "BA"
+    },
+    {
+      "host": "web",
+      "id": "E2",
+      "side": "A",
+      "policy": "S",
+      "opens": 1,
+      "count": 120,
+      "order": "BA"
+    },
+    {
+      "host": "web",
+      "id": "E3",
+      "side": "A",
+      "policy": "F2",
+      "opens": 16,
+      "count": 16,
+      "order": "AB"
+    },
+    {
+      "host": "web",
+      "id": "E3",
+      "side": "B",
+      "policy": "D",
+      "opens": 16,
+      "count": 16,
+      "order": "AB"
+    },
+    {
+      "host": "web",
+      "id": "E4",
+      "side": "B",
+      "policy": "T",
+      "opens": 36,
+      "count": 20,
+      "order": "BA"
+    },
+    {
+      "host": "web",
+      "id": "E4",
+      "side": "A",
+      "policy": "D",
+      "opens": 36,
+      "count": 20,
+      "order": "BA"
+    },
+    {
+      "host": "web",
+      "id": "E5",
+      "side": "A",
+      "policy": "R",
+      "opens": 1,
+      "count": 120,
+      "order": "AB"
+    },
+    {
+      "host": "web",
+      "id": "E5",
+      "side": "B",
+      "policy": "B",
+      "opens": 1,
+      "count": 120,
+      "order": "AB"
+    },
+    {
+      "host": "web",
+      "id": "E6",
+      "side": "B",
+      "policy": "D",
+      "opens": 1,
+      "count": 100,
+      "order": "BA"
+    },
+    {
+      "host": "web",
+      "id": "E6",
+      "side": "A",
+      "policy": "F2",
+      "opens": 1,
+      "count": 100,
+      "order": "BA"
+    }
+  ]
+}

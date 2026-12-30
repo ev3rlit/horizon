@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { id } from '../identifier.js'
 import { freeze, sameData } from '../declarations.js'
 import { decode, encodeCheckpoint } from '../cpu/wire.js'
+import type { CpuLease } from '../cpu/internal.js'
 import { asIssue, EngineFault, err, issue, ok, type EngineIssue } from '../result.js'
 import { linked, planFor, type IR, type Plan } from '../declaration/compiler.js'
 import { check } from '../declaration/data.js'
@@ -90,11 +91,10 @@ function write(
 
 function read(saved: WorldCheckpoint, source: Installation, initial: IR | undefined) {
   const invalid = () => fail('snapshot', ['resume', 'data'])
-  if (saved.version !== 1 || !(saved.data instanceof Uint8Array) || saved.data.length < 5)
-    return invalid()
-  const body = saved.data.slice(4)
-  if (checksum(body) !== new DataView(saved.data.buffer, saved.data.byteOffset).getUint32(0))
-    return invalid()
+  const data = saved.data
+  if (saved.version !== 1 || !(data instanceof Uint8Array) || data.length < 5) return invalid()
+  const body = data.subarray(4)
+  if (checksum(body) !== new DataView(data.buffer, data.byteOffset).getUint32(0)) return invalid()
   const value = decode([body]) as Resume
   if (
     !sameData(value.source, identity(source)) ||
@@ -107,11 +107,11 @@ function read(saved: WorldCheckpoint, source: Installation, initial: IR | undefi
     return invalid()
   return value
 }
-async function restore(state: State, owners: Owners, saved: Resume) {
+async function restore(state: State, owners: Owners, saved: Resume, placed = false) {
   const invalid = () => fail('snapshot', ['resume'])
   const locations = new Map(saved.locations)
-  if (saved.images.length === state.width) state.location = locations
-  else {
+  if (!placed && saved.images.length === state.width) state.location = locations
+  else if (!placed) {
     const joined = groups(
       saved.worlds.map((h) => h.id),
       [
@@ -232,6 +232,15 @@ type PublicationGuard = (batch: {
   steps: number
 }) => void
 const controls = new WeakMap<AsyncWorldSession, Session>()
+// A policy wrapper delegates all commands to the same publication boundary.
+export function aliasPolicySession(
+  original: AsyncWorldSession,
+  wrapped: AsyncWorldSession,
+): Pick<Session, 'drive' | 'dispatch'> {
+  const live = controls.get(original) ?? fail('stale')
+  controls.set(wrapped, live)
+  return live
+}
 // The room controller, never the guest declaration, owns the publication fence.
 export function setPublicationGuard(
   session: AsyncWorldSession,
@@ -277,6 +286,7 @@ class Session {
     private readonly source: Installation,
     private readonly selection: Decision,
     private readonly initial?: IR,
+    private readonly policy = false,
   ) {
     try {
       portable(state.library)
@@ -287,6 +297,12 @@ class Session {
     this.detach = owners.lease?.onClose(() => {
       void this.close().catch(() => {})
     })
+  }
+  async startPlan(plan: Plan) {
+    const command = new Commands(this.state, this.owners)
+    await command.start(plan)
+    if (command.changed) await this.owners.publish(undefined, metadataBytes(this.state))
+    return command.outputs
   }
   publish(outputs: WorldOutput[]) {
     this.owners.lastPublished = this.owners.commit
@@ -370,9 +386,13 @@ class Session {
     write: boolean,
     execute: (commands: Commands) => Promise<T>,
     signal?: AbortSignal,
+    progressed?: () => void,
   ) {
     return this.enqueue(size, async () => {
-      if (signal?.aborted) throw cancelled()
+      if (signal?.aborted) {
+        this.owners.preventReuse()
+        throw cancelled()
+      }
       const next = this.state.copy()
       const command = new Commands(next, this.owners, signal, this.stepLimit)
       const canSave =
@@ -411,6 +431,9 @@ class Session {
         throw error
       }
       if (failure) throw new EngineFault(failure)
+      // Measure each admitted call separately, including nested operation
+      // groups. Paused worlds and observations do not advance the clock.
+      if (command.steps > 0) progressed?.()
       return freeze(value as T)
     })
   }
@@ -484,17 +507,25 @@ class Session {
       throw new EngineFault(asIssue(error, 'runtime', 'world.invalid'))
     }
   }
-  async dispatch(input: Request, control?: Control) {
+  async dispatch(input: Request, control?: Control, progressed?: () => void) {
     try {
       check(input)
       const request = requestSchema.parse(input)
       const write = request.verb === 'execute' || request.verb === 'apply'
-      return ok(await this.command(bytes(request), write, (c) => c.dispatch(request), control?.signal))
+      return ok(
+        await this.command(
+          bytes(request),
+          write,
+          (c) => c.dispatch(request),
+          control?.signal,
+          progressed,
+        ),
+      )
     } catch (error) {
       return err(asIssue(error, 'runtime', 'runtime.request'))
     }
   }
-  async drive(input: WorldDrive, control?: Control) {
+  async drive(input: WorldDrive, control?: Control, progressed?: () => void) {
     try {
       if (!this.options.driver) fail('unsupported', ['driver'])
       check(input)
@@ -518,6 +549,7 @@ class Session {
             return c.drive({ ...data, targets, projection: { ...data.projection, targets: shown } })
           },
           control?.signal,
+          progressed,
         ),
       )
     } catch (error) {
@@ -540,11 +572,12 @@ class Session {
   close() {
     if (!this.closing) {
       this.detach?.()
+      if (this.running || this.queue.length) this.owners.preventReuse()
       for (const job of this.queue.splice(0)) job.reject(new EngineFault(issue('world.closed')))
       this.owners.adjustQueue(-this.pendingBytes)
       this.pendingBytes = 0
       this.closing = Promise.resolve(this.running)
-        .then(() => this.owners.close())
+        .then(() => this.owners.close(this.policy))
         .finally(() => {
           this.stopped = true
           this.state = new State(this.state.library, this.state.width)
@@ -553,8 +586,8 @@ class Session {
     return this.closing
   }
 }
-async function open(library: WorldPlan, options: WorldSessionOptions, plan?: Plan) {
-  const { mode = 'auto', pool, driver } = options
+function describeWorld(library: WorldPlan, options: WorldSessionOptions, plan?: Plan) {
+  const { mode = 'auto', driver } = options
   const allowed = new Set([
     'mode',
     'pool',
@@ -585,6 +618,11 @@ async function open(library: WorldPlan, options: WorldSessionOptions, plan?: Pla
     ...(driver && { driver: worldDriverSchema.parse(driver) }),
   }
   const saved = options.resume && read(options.resume, source, plan?.ir)
+  return { limits, coLocate, source, saved }
+}
+async function open(library: WorldPlan, options: WorldSessionOptions, plan?: Plan) {
+  const { mode = 'auto', pool } = options
+  const { limits, coLocate, source, saved } = describeWorld(library, options, plan)
   const sets = groups(Object.keys(plan?.ir.instances ?? {}), [
     ...(plan?.ir.routes ?? []).map((r) => [r.from.world.id, r.to.world.id]),
     ...coLocate,
@@ -644,6 +682,14 @@ function common(s: Session): Common {
     close: () => s.close(),
   }
 }
+function declarationSession(session: Session): AsyncWorldSession {
+  const api = Object.freeze({
+    ...common(session),
+    dispatch: (request: Request, control?: Control) => session.dispatch(request, control),
+  })
+  controls.set(api, session)
+  return api
+}
 /** Open a declaration session with explicit placement and ordered publication. */
 export async function runAsync(
   input: Plan | Declaration,
@@ -652,12 +698,7 @@ export async function runAsync(
   try {
     const plan = planFor(input)
     const session = await open(linked(plan), options, plan)
-    const api = Object.freeze({
-      ...common(session),
-      dispatch: (request: Request, control?: Control) => session.dispatch(request, control),
-    }) as AsyncWorldSession
-    controls.set(api, session)
-    return api
+    return declarationSession(session)
   } catch (error) {
     throw new EngineFault(asIssue(error, 'runtime', 'world.invalid'))
   }
@@ -674,5 +715,205 @@ export async function openWorlds(
     return Object.freeze({ ...common(session), ...api }) as AsyncWorldRuntime
   } catch (error) {
     throw new EngineFault(asIssue(error, 'runtime', 'world.invalid'))
+  }
+}
+
+export type PolicyWorldOptions = Pick<
+  WorldSessionOptions,
+  'driver' | 'coLocate' | 'limits' | 'onPublished' | 'resume'
+>
+
+function checkPlacement(saved: Resume) {
+  const invalid = () => fail('snapshot', ['resume'])
+  if (!saved.images.length || saved.images.length > 16) invalid()
+  const locations = new Map(saved.locations)
+  if (locations.size !== saved.locations.length) invalid()
+  const remaining = new Map(saved.worlds.map((world) => [world.id, world]))
+  if (remaining.size !== saved.worlds.length) invalid()
+  for (const [name, slot] of locations)
+    if (
+      !id.safeParse(name).success ||
+      !Number.isInteger(slot) ||
+      slot < 0 ||
+      slot >= saved.images.length
+    )
+      invalid()
+  for (const edge of saved.edges) {
+    if (
+      !sameData(remaining.get(edge.from.id), edge.from) ||
+      !sameData(remaining.get(edge.to.id), edge.to) ||
+      locations.get(edge.from.id) !== locations.get(edge.to.id)
+    )
+      invalid()
+  }
+  for (const [slot, image] of saved.images.entries()) {
+    if (
+      !sameData(image.roots, saved.images[0].roots) ||
+      !sameData(
+        image.connections,
+        saved.edges.filter((edge) => locations.get(edge.from.id) === slot),
+      )
+    )
+      invalid()
+    for (const { handle } of image.worlds) {
+      if (locations.get(handle.id) !== slot || !sameData(remaining.get(handle.id), handle)) invalid()
+      remaining.delete(handle.id)
+    }
+  }
+  if (remaining.size) invalid()
+  return locations
+}
+
+// The policy host owns admission. Preparing a world reads the linked project
+// and the checkpoint, but consumes neither a CPU lane nor a game command.
+export function preparePolicyWorld(
+  plan: Plan,
+  options: PolicyWorldOptions = {},
+  nextIds: readonly string[] = [],
+) {
+  try {
+    const library = linked(plan)
+    const permitted = ['driver', 'coLocate', 'limits', 'onPublished', 'resume']
+    for (const key of Object.keys(options)) if (!permitted.includes(key)) fail('unsupported', [key])
+    const { limits, coLocate, source, saved } = describeWorld(library, options, plan)
+    const picked: PolicyWorldOptions = { driver: source.driver, onPublished: options.onPublished }
+    const savedLocations = saved && checkPlacement(saved)
+    const current = new Set(
+      saved ? saved.worlds.map((world) => world.id) : Object.keys(plan.ir.instances),
+    )
+    const planned = new Set(z.array(id).parse(nextIds))
+    if (planned.size !== nextIds.length) fail('duplicate', ['nextIds'])
+    const routes = saved
+      ? saved.edges.map((e) => [e.from.id, e.to.id])
+      : plan.ir.routes.map((r) => [r.from.world.id, r.to.world.id])
+    const components = groups([...current, ...planned], [...routes, ...coLocate])
+    const active = components.filter((group) => group.some((key) => current.has(key)))
+    const future = components.filter((group) => group.some((key) => planned.has(key)))
+    const order = [...new Set([...active, ...future])]
+    const count = Math.max(active.length, future.length)
+    let unsupported: EngineIssue | undefined
+    try {
+      portable(library)
+    } catch (error) {
+      unsupported = asIssue(error)
+    }
+
+    const size = bytes(source)
+    const commit = saved?.commit ?? 0
+    const packet = bytes({ phase: 'install', baseCommit: commit, source })
+    // Repartitioning duplicates only the common roots, array envelopes
+    // and delimiters. Charge payloads once, and bound the new delimiters.
+    const empty = saved
+      ? encodeCheckpoint({ worlds: [], connections: [], roots: saved.images[0].roots }).size
+      : 0
+    const body = saved?.images.reduce((n, image) => n + encodeCheckpoint(image).size - empty + 2, 0) ?? 0
+    const extra = saved ? bytes({ phase: 'attach', baseCommit: commit, image: null }) - bytes(null) : 0
+    const knownHost =
+      bytes([
+        saved?.edges ?? [],
+        saved?.diagnostics ?? [],
+        order.flatMap((group) => group.map((key) => [key, 15])),
+        saved?.drivers ?? [],
+      ]) + (saved?.slots.reduce((n, [key, value]) => n + bytes(key) + bytes(value), 0) ?? 0)
+    function cost(width: number) {
+      if (!width) return 0
+      const total = size * (width + 1) + knownHost + body + width * empty
+      return packet > limits.installBytes || total + packet > limits.managedBytes ? Infinity : total
+    }
+    function transient(width: number) {
+      return width ? 2 * (width * Math.max(packet, extra + empty) + body) : 0
+    }
+
+    async function install(
+      lease?: CpuLease,
+      placement: readonly number[] = [],
+      weights?: readonly number[],
+    ) {
+      let owners: Owners | undefined
+      try {
+        const width = lease?.slots.length ?? 0
+        if (lease && unsupported) throw new EngineFault(unsupported)
+        if (
+          lease &&
+          (width > count ||
+            placement.length !== order.length ||
+            !placement.every((n) => Number.isSafeInteger(n) && n >= 0 && n < width))
+        )
+          fail('unsupported', ['placement'])
+        const state = new State(library, width || 1, plan)
+        const map = order.map((group, i) => {
+          if (savedLocations && saved?.images.length === state.width) {
+            const pinned = new Set(group.flatMap((key) => savedLocations.get(key) ?? []))
+            if (pinned.size > 1) fail('snapshot', ['resume', 'locations'])
+            if (pinned.size) return [...pinned][0]
+          }
+          return lease ? placement[i] : 0
+        })
+        state.place(components, order, map, weights)
+        owners = new Owners(library, source, { ...limits }, lease, cost(width))
+        if (saved) await restore(state, owners, saved, true)
+        else await owners.install()
+        owners.saveHost(metadataBytes(state))
+        owners.installed()
+        return stageWorld(state, owners, source, plan, picked, !!saved, map)
+      } catch (error) {
+        if (owners && !lease) await owners.close()
+        await lease?.release()
+        throw new EngineFault(asIssue(error, 'runtime', 'world.invalid'))
+      }
+    }
+    return { groups: count, order: freeze(order), unsupported, cost, transient, install }
+  } catch (error) {
+    throw new EngineFault(asIssue(error, 'runtime', 'world.invalid'))
+  }
+}
+
+// A group may fail after installation or after another world has started.
+// Commands are never replayed and observers see nothing until the final fence.
+function stageWorld(
+  state: State,
+  owners: Owners,
+  source: Installation,
+  plan: Plan,
+  options: PolicyWorldOptions,
+  resumed: boolean,
+  placement: number[],
+) {
+  const live = new Session(
+    owners,
+    state,
+    options,
+    source,
+    {
+      requested: owners.lease ? 'parallel' : 'serial',
+      reason: 'requested',
+      sourcePath: [],
+    },
+    plan.ir,
+    true,
+  )
+  let deferred: WorldOutput[] = []
+  let phase: 'installed' | 'starting' | 'ready' | 'published' | 'closed' = 'installed'
+  return {
+    session: declarationSession(live),
+    placement: Object.freeze(owners.lease ? placement : []),
+    async start() {
+      if (phase !== 'installed') fail('closed')
+      phase = 'starting'
+      if (!resumed) deferred = await live.startPlan(plan)
+      phase = 'ready'
+    },
+    publish() {
+      if (phase !== 'ready') fail('closed')
+      phase = 'published'
+      live.publish(deferred)
+      deferred = []
+    },
+    close() {
+      if (phase !== 'closed' && phase !== 'published') owners.preventReuse()
+      phase = 'closed'
+      deferred = []
+      return live.close()
+    },
   }
 }

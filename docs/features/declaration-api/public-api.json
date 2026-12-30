@@ -3896,10 +3896,12 @@
   },
   "everlight-engine/execution": {
     "type": [
+      "AdapterBinding",
       "Bindings",
       "Committed",
       "Completion",
       "Cut",
+      "Decision",
       "Dispatch",
       "ExecutionAdapter",
       "ExecutionBatch",
@@ -3922,9 +3924,13 @@
       "ExecutionStep",
       "ExecutionValue",
       "Group",
+      "Job",
       "Names",
       "Notice",
+      "OpenGroup",
+      "Opened",
       "Path",
+      "PolicyHost",
       "Prepared",
       "Read",
       "Ready",
@@ -3933,6 +3939,8 @@
       "Refusal",
       "Registry",
       "Report",
+      "RequestOptions",
+      "Requested",
       "Scope",
       "Selection",
       "Stamp",
@@ -3940,9 +3948,11 @@
       "Trigger",
       "Turn",
       "Unit",
-      "Work"
+      "Work",
+      "Workload"
     ],
     "compile": ["compileExecution"],
+    "declare": ["batch", "policy", "request", "withPolicy"],
     "host": [
       "Bindings.authorize",
       "Bindings.commit",
@@ -3953,8 +3963,10 @@
       "ExecutionAdapter.prepare",
       "ExecutionAdapter.validate",
       "ExecutionAdapter.validateResult",
+      "adapters",
       "createExecutionHost",
-      "executionWorker"
+      "executionWorker",
+      "host"
     ],
     "execute": [
       "ExecutionBatch.advance",
@@ -3964,13 +3976,21 @@
       "ExecutionSession.advance",
       "ExecutionSession.complete",
       "ExecutionSession.dispose",
-      "ExecutionSession.setPaused"
+      "ExecutionSession.setPaused",
+      "Opened.close",
+      "PolicyHost.close",
+      "PolicyHost.open",
+      "PolicyHost.openTogether"
     ],
     "analyze": [
       "ExecutionBatch.checkpoint",
       "ExecutionBatch.execution",
       "ExecutionSession.nextDue",
-      "ExecutionSession.snapshot"
+      "ExecutionSession.snapshot",
+      "Opened.checkpoint",
+      "Opened.decision",
+      "Opened.execution",
+      "PolicyHost.inspect"
     ],
     "schema": [
       "executionBatchRequestSchema",
@@ -7270,18 +7290,34 @@
     ]
   },
   "everlight-engine/cpu": {
-    "type": ["CpuPool", "CpuUsage"],
+    "type": ["AlgorithmBinding", "CpuPool", "CpuUsage", "Facts", "Lifetime", "Part", "Policy", "Rule"],
     "analyze": ["CpuPool.inspect"],
-    "host": ["CpuPool.close"],
-    "schema": ["cpuUsageSchema"]
+    "declare": [
+      "adaptive",
+      "algorithm",
+      "available",
+      "balance",
+      "compose",
+      "fixed",
+      "limit",
+      "lowLatency",
+      "parallel",
+      "reserve",
+      "roundRobin",
+      "scale",
+      "serial",
+      "throughput"
+    ],
+    "host": ["CpuPool.close", "fresh", "register", "reuse"],
+    "schema": ["cpuUsageSchema", "policySchema"]
   },
   "everlight-engine/cpu/node": {
     "type": [],
-    "host": ["nodeCpuPool", "serveNodeCpuWorker"]
+    "host": ["borrow", "nodeCpuPool", "serveNodeCpuWorker", "workers"]
   },
   "everlight-engine/cpu/web": {
     "type": [],
-    "host": ["serveWebCpuWorker", "webCpuPool"]
+    "host": ["borrow", "serveWebCpuWorker", "webCpuPool", "workers"]
   },
   "everlight-engine/cpu/worker": {
     "type": ["CpuHandler", "CpuHandlers"],

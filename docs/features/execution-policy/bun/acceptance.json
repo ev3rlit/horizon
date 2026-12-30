@@ -1,0 +1,209 @@
+{
+  "environment": {
+    "node": "v24.18.0",
+    "bun": "1.3.6+d530ed993",
+    "logical": 10,
+    "cpu": "Apple M1 Max",
+    "system": [
+      "darwin",
+      "25.2.0",
+      "arm64"
+    ]
+  },
+  "acceptance": {
+    "node": {
+      "reportedNodeVersion": "v24.18.0",
+      "reuse": {
+        "launched": 2,
+        "reused": 30,
+        "rounds": 256
+      },
+      "fresh": {
+        "launched": 32,
+        "reused": 0,
+        "rounds": 256
+      },
+      "integration": {
+        "sequential": [
+          4,
+          0
+        ],
+        "together": [
+          2,
+          2
+        ],
+        "terrain": 4,
+        "adaptive": [
+          4,
+          0,
+          2
+        ],
+        "custom": 3,
+        "rollback": "execution.adapter",
+        "fallback": "installation",
+        "afterCancel": 2,
+        "recovery": {
+          "fault": "execution.workerLost",
+          "lastPublished": 1,
+          "resumedSeq": 2,
+          "matchingRows": 2
+        }
+      },
+      "createdAndExited": 48
+    },
+    "bun": {
+      "reportedNodeVersion": "v24.3.0",
+      "reuse": {
+        "launched": 2,
+        "reused": 30,
+        "rounds": 256
+      },
+      "fresh": {
+        "launched": 32,
+        "reused": 0,
+        "rounds": 256
+      },
+      "integration": {
+        "sequential": [
+          4,
+          0
+        ],
+        "together": [
+          2,
+          2
+        ],
+        "terrain": 4,
+        "adaptive": [
+          4,
+          0,
+          2
+        ],
+        "custom": 3,
+        "rollback": "execution.adapter",
+        "fallback": "installation",
+        "afterCancel": 2,
+        "recovery": {
+          "fault": "execution.workerLost",
+          "lastPublished": 1,
+          "resumedSeq": 2,
+          "matchingRows": 2
+        }
+      },
+      "createdAndExited": 48
+    }
+  },
+  "checks": [
+    {
+      "runtime": "node",
+      "id": "E2",
+      "policy": "S",
+      "workers": 0,
+      "hash": "188eb17d8e3e5b1e22941a40518b0a05fdb8e8b1f895220951d81cf2c674bb37"
+    },
+    {
+      "runtime": "node",
+      "id": "E2",
+      "policy": "D",
+      "workers": 9,
+      "hash": "188eb17d8e3e5b1e22941a40518b0a05fdb8e8b1f895220951d81cf2c674bb37"
+    },
+    {
+      "runtime": "node",
+      "id": "E3",
+      "policy": "S",
+      "workers": 0,
+      "hash": "c6d50fffa4982d2b264c81541e990a8f02108cf711bc7c01466d83b51af19b7f"
+    },
+    {
+      "runtime": "node",
+      "id": "E3",
+      "policy": "G",
+      "workers": 4,
+      "hash": "c6d50fffa4982d2b264c81541e990a8f02108cf711bc7c01466d83b51af19b7f"
+    },
+    {
+      "runtime": "node",
+      "id": "E3",
+      "policy": "D",
+      "workers": 4,
+      "hash": "c6d50fffa4982d2b264c81541e990a8f02108cf711bc7c01466d83b51af19b7f"
+    },
+    {
+      "runtime": "node",
+      "id": "E5",
+      "policy": "S",
+      "workers": 0,
+      "hash": "e641b8f871861e7ea812481e3c3262a056663307e8362011dcdf65134d6669c6"
+    },
+    {
+      "runtime": "node",
+      "id": "E5",
+      "policy": "R",
+      "workers": 2,
+      "hash": "e641b8f871861e7ea812481e3c3262a056663307e8362011dcdf65134d6669c6"
+    },
+    {
+      "runtime": "node",
+      "id": "E5",
+      "policy": "B",
+      "workers": 2,
+      "hash": "e641b8f871861e7ea812481e3c3262a056663307e8362011dcdf65134d6669c6"
+    },
+    {
+      "runtime": "bun",
+      "id": "E2",
+      "policy": "S",
+      "workers": 0,
+      "hash": "188eb17d8e3e5b1e22941a40518b0a05fdb8e8b1f895220951d81cf2c674bb37"
+    },
+    {
+      "runtime": "bun",
+      "id": "E2",
+      "policy": "D",
+      "workers": 9,
+      "hash": "188eb17d8e3e5b1e22941a40518b0a05fdb8e8b1f895220951d81cf2c674bb37"
+    },
+    {
+      "runtime": "bun",
+      "id": "E3",
+      "policy": "S",
+      "workers": 0,
+      "hash": "c6d50fffa4982d2b264c81541e990a8f02108cf711bc7c01466d83b51af19b7f"
+    },
+    {
+      "runtime": "bun",
+      "id": "E3",
+      "policy": "G",
+      "workers": 4,
+      "hash": "c6d50fffa4982d2b264c81541e990a8f02108cf711bc7c01466d83b51af19b7f"
+    },
+    {
+      "runtime": "bun",
+      "id": "E3",
+      "policy": "D",
+      "workers": 4,
+      "hash": "c6d50fffa4982d2b264c81541e990a8f02108cf711bc7c01466d83b51af19b7f"
+    },
+    {
+      "runtime": "bun",
+      "id": "E5",
+      "policy": "S",
+      "workers": 0,
+      "hash": "e641b8f871861e7ea812481e3c3262a056663307e8362011dcdf65134d6669c6"
+    },
+    {
+      "runtime": "bun",
+      "id": "E5",
+      "policy": "R",
+      "workers": 2,
+      "hash": "e641b8f871861e7ea812481e3c3262a056663307e8362011dcdf65134d6669c6"
+    },
+    {
+      "runtime": "bun",
+      "id": "E5",
+      "policy": "B",
+      "workers": 2,
+      "hash": "e641b8f871861e7ea812481e3c3262a056663307e8362011dcdf65134d6669c6"
+    }
+  ]
+}

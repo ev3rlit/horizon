@@ -1,0 +1,10 @@
+87a588d9305cb05602a318563b597f793d7adacb
+v24.18.0
+Darwin arm64
+3e705311a056671a110d2d74cfbdc66646c0088c4eb83316f5ca8378caa12bad  package-lock.json
+161aa51e4e99bba0ffe44857f5268f75fff73e9392f90fb3c04a275d910048b3  package.json
+87bbbaa38c3b73edba925c5a4cbffb5bd8b9be5f962fe25074a7ff898515d61f  tsconfig.core.json
+9c3b93dce2e93a339bb0fcb98526f0645fff88d68bf0db0be93e9c0c97e8d95d  dist/policy-03/everlight-engine-0.2.0.tgz
+97b2b35e3442c5c91a99a7d090c2e5d1a2c8d58f04f3df2ffbfa4080e225a074  dist/core/api.json
+packages/engine/src
+7fe0c6ef322e5c15b8a1b9b190ae5695cae46db14a5ffa010b0ddc2f3d5880ba  -

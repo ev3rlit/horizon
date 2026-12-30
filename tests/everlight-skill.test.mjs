@@ -288,6 +288,52 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
   }
 })
 
+test('multicore skill leads to a working automatic host and a serial override', () => {
+  const notes = readNotes()
+  const id = 'guides/multicore'
+  for (const term of ['멀티 코어', '멀티코어', '워커 재사용', 'execution policy', 'CPU budget']) {
+    assert.equal(lookup(notes, 'find', term)[0]?.id, id, term)
+  }
+  assert.ok(notes.get(id).guideRefs.includes('architecture/multicore#policy'))
+  const md = read(join(root, 'docs/guides/architecture/multicore.ko.md'))
+  const section = md.split('<a id="policy"></a>')[1].split('###')[0]
+  const blocks = [...section.matchAll(/^```ts\n([\s\S]*?)^```$/gm)]
+  assert.equal(blocks.length, 2)
+  // Keep the example in package scope so both Node threads resolve the public imports.
+  const temp = mkdtempSync(join(root, '.everlight-multicore-'))
+  try {
+    writeFileSync(join(temp, 'village-worker.mjs'), blocks[0][1])
+    writeFileSync(join(temp, 'main.mjs'), blocks[1][1])
+    writeFileSync(
+      join(temp, 'check.mjs'),
+      `const rows = []
+console.log = (decision, execution) => rows.push({ decision, execution })
+await import('./main.mjs')
+process.stdout.write(JSON.stringify(rows))
+`,
+    )
+    const run = spawnSync(process.execPath, ['--import', 'tsx', join(temp, 'check.mjs')], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 30000,
+    })
+    assert.equal(run.status, 0, run.error?.message ?? run.stderr)
+    const [auto, serial] = JSON.parse(run.stdout)
+    assert.equal(auto.decision.origin.width[0], 'project')
+    if (auto.decision.available >= 2) {
+      assert.ok(auto.decision.actual >= 2)
+      assert.equal(auto.decision.activeSlots, auto.decision.actual)
+      assert.equal(auto.execution.selected, 'resident')
+    }
+    assert.equal(serial.decision.origin.width[0], 'request')
+    assert.equal(serial.decision.actual, 0)
+    assert.equal(serial.execution.selected, 'serial')
+    assert.equal(auto.execution.lastPublished, serial.execution.lastPublished)
+  } finally {
+    rmSync(temp, { recursive: true, force: true })
+  }
+})
+
 test('wilderness guide CPU examples run with public imports and unchanged documentation', () => {
   const md = read(join(root, 'docs/guides/rendering/wilderness.ko.md'))
   const snippets = [...md.matchAll(/^node --import tsx --input-type=module <<'JS'\n([\s\S]*?)^JS$/gm)]

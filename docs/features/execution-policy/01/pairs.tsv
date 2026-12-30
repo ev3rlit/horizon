@@ -1,0 +1,11 @@
+case	A	B	totalA/B	roundsA/B	p95B/A	firstCrossover	heldFrom
+node-E2	S	D	0.703	1.567	0.905	-	-
+node-E3	F2	D	1.612	0.707	0.63	2	2
+node-E4	D	T	0.794	0.946	0.999	-	-
+node-E5	R	B	0.985	0.957	1.817	-	-
+node-E6	F2	D	0.89	0.702	1.591	-	-
+web-E2	S	D	0.782	1.577	0.771	-	-
+web-E3	F2	D	1.504	0.706	0.76	1	1
+web-E4	D	T	1.014	1.016	1	1	12
+web-E5	R	B	0.984	0.961	0.9	-	-
+web-E6	F2	D	0.737	0.507	1.655	-	-

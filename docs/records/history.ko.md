@@ -688,6 +688,20 @@ examples/        엔진으로 만든 작품
 
 **멀티코어 05 Ultra 최종 검토와 통합(2026-12-30).** 사용자가 최종 리뷰에서 확인한 결함을 고치고 같은 피처 폴더에 [결과 보고서](../features/multicore-execution/final.ko.md)를 남긴 뒤 커밋을 정리해 메인에 통합하도록 요청했다. 상주 월드의 확정·저장과 Execution 배치 복구를 수정하고, 기존 입력과 새 입력으로 Node와 Chrome에서 확인했다. 체크포인트를 포함한 두 라운드는 최종 비교 10쌍에서 모두 짧아졌다. 전체 시간의 변동과 직렬 대체 비용도 함께 기록했다. 자동 선택과 배포 설정은 유지한다.
 
+**Execution Policy와 CPU 자원 관리 방향(2026-12-30).** 사용자는 CPU 가용량에 맞춰 멀티코어를 활용하는 기본값과 프로젝트·컴파일된 플랜·개별 Execution에서 실행 방식을 선택하는 방향을 정했다. 컴파일 옵션에 `maxWorkers`를 추가하지 않고 선언을 합성하고 함수를 주입해 배분 알고리즘을 교체한다. 초기 후보에 적응형을 포함한다. [제안서](../features/execution-policy/proposal.ko.md)와 [실험 설계서](../features/execution-policy/experiments.ko.md)에 기존 호출의 이행과 검증 방법을 기록했다. 구체적인 API, 학습 규칙과 기본 계수는 실험할 제안이며 현재 제품 설정은 유지한다.
+
+**Execution Policy 01 Ultra 실험(2026-12-30).** 사용자가 실제 워커를 연결해 알고리즘별 비교를 요청했다. [Node·Chrome 실험 결과](../features/execution-policy/analysis.ko.md)에 10쌍의 전체 시간과 라운드 지연, 선택 이력을 남겼다. 반복 지형 계산에서는 적응형이 워커 생성을 줄였고, 공동 실행에서는 먼저 연 월드에 네 자리를 모두 주는 방식보다 두 자리씩 나눌 때 전체 시간이 짧았다. 02 설계에서 검토할 근거이며 제품의 기본 선택은 유지했다.
+
+**Execution Policy 02 Max 통합 설계(2026-12-30).** 사용자가 01 실측에 이은 통합 설계를 요청했다. [통합 설계](../features/execution-policy/contract.ko.md)는 가용 CPU에 맞춘 적응형을 표준 호스트 기본값으로 두고 프로젝트·플랜·개별 호출에서 정책을 합성한다. 먼저 연 작업이 모든 자리를 차지하는 문제와 반복 생성 비용을 따로 검증하도록 [공동 열기와 정리가 확인된 워커 재사용](../features/execution-policy/resources.ko.md)을 설계했다. [04 비교](../features/execution-policy/verification.ko.md#measure)는 누적 184쌍 안에서 두 효과를 각각 확인한다. 제품 적용과 실제 동작 검사는 [03 Ultra 통합 구현](../features/execution-policy/development.ko.md#implementation)에서 진행한다.
+
+**Execution Policy 03 Ultra 구현(2026-12-30).** 사용자가 P0~P4 통합과 실제 워커 검증을 요청했다. 표준 호스트에 적응형 기본 정책, 프로젝트·플랜·실행별 합성, 공동 배분과 양쪽이 동의한 워커 재사용을 적용했다. 기존 동기 호출과 마을의 기본 실행은 유지하고 마을에서 `?policy=auto`로 새 경로를 연다. [구현·검증 보고서](../features/execution-policy/implementation.ko.md)에 Node 및 일반·격리 Chrome의 설치 패키지 결과와 남은 전체 API 분류 문제를 기록했다. 성능 비교는 04에서 진행하며 05 독립 입력은 아직 생성하지 않았다.
+
+**Execution Policy 04 Persistent 측정과 개선(2026-12-30).** 사용자가 성능 측정과 개선을 요청했다. [설치본 176쌍과 검산 결과](../features/execution-policy/04/results.ko.md)를 남겼다. 반복 지형에서 최대 폭의 첫 생성 비용이 재사용 시점의 선택에 오래 남았다. [처리량 우선 단독 실행](../features/execution-policy/resources.ko.md#adaptive)은 최초 탐색에서 작은 폭이 재사용으로 앞서고 최대 폭 전부를 재사용할 수 있을 때 한 번 일찍 다시 확인한다. 두 환경에서 후속 누적 시간은 줄고 라운드 p95는 늘었다. 지연 우선과 공동 배분, 재사용 동의 조건은 유지했다. 05 독립 입력은 생성하지 않았다.
+
+**Execution Policy 05 Ultra 최종 독립 검증(2026-12-30).** 사용자가 04 개선판의 독립 검증을 요청했다. 기존 입력에서 복구 후 학습, 최초 협상 시 자동 대체, 상위 한도 및 해제 오류 진단을 수정하고 설치본 F1을 고정했다. [새 입력 24쌍과 복원 결과](../features/execution-policy/final.ko.md)에서 논리 결과와 자원 회수를 확인했다. 이번 마을과 지형은 각각 직렬과 가용 폭의 전체 시간이 짧았다. 적응형 기본값과 사용자의 개별 정책 선택은 유지했다. 같은 입력을 재실행해 독립 표본을 늘리지 않는다.
+
+**Execution Policy의 기준 런타임과 사용 안내(2026-12-30).** 사용자는 [짧은 실행](../features/execution-policy/bun/results.ko.md)과 [워커를 미리 준비한 동일 세션 10,000틱](../features/execution-policy/steady/results.ko.md) 비교를 검토하고 Node.js를 기준 런타임으로 유지하기로 했다. Bun 결과는 참고 자료로만 남긴다. [Everlight 스킬](../../skills/everlight/references/guides/multicore.md)에 월드와 독립 Execution의 정책 선택, 공동 CPU 배분, 워커 재사용과 실제 참여 확인 방법을 추가했다.
+
 ### Execution v2와 렌더링 v3
 
 **결정(2026-12-26).** 후속 과제를 [Execution v2](../features/execution/v2/README.md)와 [렌더링 v3](../features/rendering/v3/README.md)에 각각 우선순위별로 정리한다. 두 피처를 병렬로 개발한 뒤 실제 게임에서 함께 검증할 수 있도록 [모드별 공동 프롬프트](../features/execution/v2/integration-prompt.ko.md)를 작성한다. 기존 소금등대는 2D 게임이어서 3D 렌더링을 검증하기에 모호하다. 실시간 통합 검증용으로 완전히 새로운 3D 게임 레벨을 만든다.

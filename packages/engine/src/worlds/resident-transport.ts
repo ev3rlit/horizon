@@ -1,3 +1,4 @@
+import { badReceipt, releaseLease } from '../cpu/cleanup.js'
 import type { CpuLease } from '../cpu/internal.js'
 import { encode, encodeCheckpoint } from '../cpu/wire.js'
 import { sameData } from '../declarations.js'
@@ -95,12 +96,16 @@ export class Owners {
   lastPublished = 0
   private lastImage = 0
   private checkpointDue?: State
+  private tainted = false
+  private initialCharge = 0
   constructor(
     library: LinkedProject,
     private readonly source: Installation,
     readonly limits: WorldLimits,
     readonly lease?: CpuLease,
+    reserved = 0,
   ) {
+    this.initialCharge = reserved
     this.slots = Array.from({ length: lease?.slots.length ?? 1 }, (_, i) => i)
     this.lanes = this.slots.map(() => ({ log: [], staged: [], dirty: false, bytes: 0, imageBytes: 0 }))
     this.local = lease ? undefined : ownerHandler(library)
@@ -121,7 +126,15 @@ export class Owners {
   private reserve(delta = 0) {
     const amount = this.managed + delta
     checkSize(this.limits.managedBytes, amount)
-    if (this.lease?.active) this.lease.resize(amount)
+    if (this.lease?.active) this.lease.resize(Math.max(this.initialCharge, amount))
+  }
+  installed() {
+    this.initialCharge = 0
+    this.reserve()
+    this.lease?.installComplete()
+  }
+  preventReuse() {
+    this.tainted = true
   }
   adjustQueue(delta: number) {
     this.reserve(delta)
@@ -145,6 +158,7 @@ export class Owners {
       raw = this.lease
         ? await this.lease.call(slot, 'resident', data, {
             phase,
+            computation: data.phase === 'run' && data.rows.length > 0,
             signal,
             timeoutMs: this.limits.timeoutMs,
             maxChunkBytes: this.limits.maxChunkBytes,
@@ -300,6 +314,7 @@ export class Owners {
     return result
   }
   private async rebuild(slot: number, replace: boolean) {
+    this.preventReuse()
     const lane = this.lanes[slot]
     try {
       if (replace) await this.lease?.replace(slot)
@@ -452,6 +467,7 @@ export class Owners {
     this.touched.clear()
   }
   async discard() {
+    this.preventReuse()
     this.checkpointDue = undefined
     this.provisional = 0
     this.reserve()
@@ -513,20 +529,48 @@ export class Owners {
       throw error
     }
   }
-  async close() {
+  async close(policy = false) {
+    const eligible =
+      policy &&
+      this.lease?.active &&
+      !this.tainted &&
+      !this.checkpointDue &&
+      !this.isolated.size &&
+      !this.touched.size &&
+      !this.lost.size &&
+      this.commit === this.lastPublished &&
+      !this.queueBytes &&
+      !this.provisional &&
+      this.lanes.every((lane) => !lane.dirty && !lane.staged.length)
     this.checkpointDue = undefined
+    let acknowledged = false
+    let receipt: EngineFault | undefined
     try {
-      if (!this.lease || this.lease.active)
-        await Promise.allSettled(
+      if (!this.lease || this.lease.active) {
+        const replies = await Promise.allSettled(
           this.slots.map((slot) => this.call(slot, { phase: 'release', baseCommit: this.commit })),
         )
+        // call() checks phase and baseCommit; true proves that the remote
+        // owner was disposed. One bad receipt retires the entire lease.
+        const failed = replies.findIndex((reply) => reply.status !== 'fulfilled' || reply.value !== true)
+        acknowledged = failed < 0
+        if (policy && !acknowledged) {
+          const reply = replies[failed]
+          receipt = badReceipt(
+            this.lease,
+            failed,
+            this.lastPublished,
+            reply.status === 'rejected' ? asIssue(reply.reason) : issue('world.workerProtocol'),
+          )
+        }
+      }
     } finally {
       for (const lane of this.lanes) {
         lane.log = []
         lane.staged = []
         lane.image = undefined
       }
-      await this.lease?.release()
+      await releaseLease(this.lease, !!eligible && acknowledged, receipt)
     }
   }
 }

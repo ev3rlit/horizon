@@ -1,6 +1,11 @@
+import { runtime } from 'everlight-engine'
+import * as cpu from 'everlight-engine/cpu'
+import * as web from 'everlight-engine/cpu/web'
+import * as execution from 'everlight-engine/execution'
+import { villageDriver } from './driver'
 import { webWorldPool } from 'everlight-engine/worlds/web'
 import { ResidentLaboratory } from './resident'
-import { Laboratory, firstDifference } from './laboratory'
+import { Laboratory, firstDifference, project } from './laboratory'
 import { cargo, complete, destination, hz, jobs, names, reason, roads, X, Z } from './settlement'
 import { villageView } from './view'
 import { maps, number } from './maps'
@@ -44,9 +49,48 @@ const counters = icons.map(([label, svg]) => {
   return value
 })
 names.forEach((name, i) => who.add(new Option(name, String(i))))
-const workers = Number(new URL(location.href).searchParams.get('workers'))
-const pool = workers ? webWorldPool(workers, new URL('./lab-worker.js', import.meta.url)) : undefined
-const open = async () => (pool ? ResidentLaboratory.open({ mode: 'parallel', pool }) : new Laboratory())
+const config = new URL(location.href).searchParams
+const workers = Number(config.get('workers'))
+const entry = new URL('./lab-worker.js', import.meta.url)
+const pool = workers ? webWorldPool(workers, entry) : undefined
+const automatic =
+  config.get('policy') === 'auto'
+    ? {
+        host: execution.host(project, web.workers(entry, cpu.reuse())),
+        plan: runtime.compile(project),
+        nextIds: Array.from({ length: 100 }, (_, i) => 'Village' + (i + 1)),
+      }
+    : undefined
+
+async function open() {
+  if (!automatic) return pool ? ResidentLaboratory.open({ mode: 'parallel', pool }) : new Laboratory()
+  const { host, plan, nextIds } = automatic
+  try {
+    const result = await host.open(
+      execution.request(plan, { nextIds, world: { driver: villageDriver } }),
+    )
+    if (!result.ok) throw Error(JSON.stringify(result.error))
+    const current = await ResidentLaboratory.attach(result.value)
+    const decision = result.value.decision()
+    const status = el('policy')
+    const reason = decision.fallback ?? decision.reason
+    status.textContent =
+      'CPU 자동 · ' + (decision.actual ? '워커 ' + decision.actual + '개' : '로컬 실행')
+    status.title = '선택 사유 ' + reason + ' · 재사용 ' + decision.reused + '개'
+    status.hidden = false
+    Object.assign(document.body.dataset, {
+      policy: 'auto',
+      execution: result.value.execution().selected,
+      workers: String(decision.actual),
+      reason,
+      reused: String(decision.reused),
+    })
+    return current
+  } catch (error) {
+    await host.close()
+    throw error
+  }
+}
 let lab = await open(),
   selected = [0],
   person = -1,
@@ -338,7 +382,7 @@ window.addEventListener('pagehide', (e) => {
   ++screen
   cancelAnimationFrame(frameId)
   view.dispose()
-  void Promise.resolve(lab.close()).finally(() => pool?.close())
+  void Promise.resolve(lab.close()).finally(() => (automatic ? automatic.host.close() : pool?.close()))
 })
 update()
 let closed = false

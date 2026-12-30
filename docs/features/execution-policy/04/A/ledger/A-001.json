@@ -1,0 +1,14 @@
+{
+  "key": "A-001",
+  "manifest": "64f400040ec274f001ebda18419c260a65acc44b0a2f7bfd111ebfab1f6ffb88",
+  "stamp": {
+    "at": "2026-12-30T10:35:59.559Z",
+    "load": [
+      3.2099609375,
+      3.9287109375,
+      3.587890625
+    ]
+  },
+  "power": "Now drawing from 'AC Power'\n -InternalBattery-0 \t80%; AC attached; not charging present: true",
+  "number": 1
+}

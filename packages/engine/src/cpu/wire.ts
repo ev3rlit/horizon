@@ -18,6 +18,15 @@ export const headerSchema = z.strictObject({
   phase: z.enum(['hello', 'install', 'run', 'checkpoint', 'release']),
 })
 export type Header = z.infer<typeof headerSchema>
+// A slot can be installed under a new lease only after both counters advance.
+// Classify identity before a chunk reaches any current request's receiver.
+export function ownership(header: Header, active: Header) {
+  if (header.session !== header.leaseId || header.kind !== active.kind || header.slot !== active.slot)
+    return 'invalid'
+  const lease = Math.sign(header.leaseId - active.leaseId)
+  if (lease !== Math.sign(header.ownerGeneration - active.ownerGeneration)) return 'invalid'
+  return lease < 0 ? 'past' : lease > 0 ? 'next' : 'current'
+}
 export type Kind = Header['kind'] | 'prediction'
 export const MiB = 1024 * 1024
 export function fault(domain: 'world' | 'execution', key: string, context: Record<string, number> = {}) {

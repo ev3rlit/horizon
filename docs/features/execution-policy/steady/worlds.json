@@ -1,0 +1,77 @@
+{
+  "villages": 11,
+  "worldRows": 115632,
+  "tick": 10598,
+  "decisions": 11526,
+  "first120": "f90107dead13e6010de72a288eda4977abf4217dd62588a1f8b58bed071eebab",
+  "periods": [
+    {
+      "end": 0,
+      "emitted": 1228,
+      "retained": 1228
+    },
+    {
+      "end": 1000,
+      "emitted": 1199,
+      "retained": 2427
+    },
+    {
+      "end": 2000,
+      "emitted": 995,
+      "retained": 3422
+    },
+    {
+      "end": 3000,
+      "emitted": 1023,
+      "retained": 4445
+    },
+    {
+      "end": 4000,
+      "emitted": 979,
+      "retained": 5424
+    },
+    {
+      "end": 5000,
+      "emitted": 1038,
+      "retained": 5635
+    },
+    {
+      "end": 6000,
+      "emitted": 1020,
+      "retained": 5635
+    },
+    {
+      "end": 7000,
+      "emitted": 989,
+      "retained": 5635
+    },
+    {
+      "end": 8000,
+      "emitted": 1002,
+      "retained": 5635
+    },
+    {
+      "end": 9000,
+      "emitted": 990,
+      "retained": 5635
+    },
+    {
+      "end": 10000,
+      "emitted": 1063,
+      "retained": 5635
+    }
+  ],
+  "retained": [
+    512,
+    512,
+    512,
+    514,
+    512,
+    512,
+    512,
+    512,
+    512,
+    513,
+    512
+  ]
+}

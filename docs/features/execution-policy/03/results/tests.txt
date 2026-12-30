@@ -1,0 +1,181 @@
+✔ X2 • reject uncovered effects, malformed declarations and colliding addresses before claiming a worker
+✔ X3 • a producer depending on the first is read locally or by an owner, never prepared ahead
+✔ X3/X4 • reverse candidate delivery, real ticket order, retry and generation-safe restore
+✔ X3/X5 • the lane rejects forged B and stale A completions, including after disposal
+✔ X5 • stop publishes A only and a blocked owner cannot retry or save
+✔ X6 • validate the last row before any computation, publish C/B/A and retry just B
+✔ X7 • preflight cancellation keeps the batch usable and a racing call cannot queue
+✔ X7 • abort at the last owner callback wins, abort after publication cannot retract results
+✔ X7 • duplicate rows, foreign turns, wrong sizes, forged headers and worker loss never publish
+✔ X8 • explicit placements agree for every terrain sample, turn, published aggregate and checkpoint
+✔ X8 • auto stays serial for unspecified deployments and unapproved profiles
+✔ C2/X8 • only an approved deployment can use all four free slots, and failed installation is atomic
+✔ Execution registrations, ownership and snapshots are detached, including the sign of zero
+✔ Malformed requests and controls cannot poison the active boundary
+✔ Only finite declarative configuration is admitted and getters never run
+✔ A stopped clock checkpoints exactly its committed prefix and stays stopped on resume
+✔ Equal rational grids need not be written with the same count and window
+✔ clock deadlines agree across split requests, pause, and a portable funded boundary
+✔ refilling a budget rechecks caller data, preserves the accepted batch and rejects bad budgets
+✔ two consumer windows see every event, even when an attempt fails
+✔ a budget checkpoint keeps the slowest window, a strict predecessor and future inputs
+✔ same-time jobs follow dependencies, see uncommitted contacts, and stop together
+✔ nested instances expose only public ports and reject aliasing before execution
+✔ pinned frame query, asynchronous completion and duplicate delivery
+✔ events remain distinct, changes coalesce, clock and request identity survive JSON round trips
+✔ group pause, external frame pulses and the manual clock have separate lifetimes
+✔ restoring cannot pause only part of a shared clock
+✔ a failed preparation discards the entire turn without losing earlier commitments
+✔ pending and completed turns freeze owned records and leave host data detached
+✔ new input cannot alter previously issued reads; pending or stale completions have no authority
+✔ cut pins both producer time and revision across retries
+✔ a missing frame input preserves other deadlines (request first)
+✔ a missing frame input preserves other deadlines (request last)
+✔ strict predecessor survives a new pulse at the same time
+✔ a read-only forecast matches the legacy timer on fractional intervals without executing twice
+✔ validation is detached; invalid aliases and state do not enter an open session
+✔ retries may not replace a downstream job’s previous selection
+✔ a failed same-time producer emits no committed record and never invokes its dependent
+✔ disposal while preparing or observing a commit prevents all later effects
+✔ restoring an owner cannot retain an earlier generation of its local inputs
+✔ feedback requires a seed and no immediate cycle; no implicit conversion of event or timer ports
+✔ wrong output generation, revision, or source fails before commit
+✔ internal events run in emission order and terminal work suppresses same-time successors
+✔ a reusable ability compiles to a guarded Game rule, consumes mana once and routes its amount
+✔ scene inputs are local, generations survive stale edits and a failed suffix cannot unload a scene
+✔ preflight releases only the inputs consumed by funded ticks and unloaded scenes
+✔ diagnostics identify a bad field in the nested operation before posting its valid prefix
+✔ place scenes, link by instance before time zero, and keep one queue per generation
+✔ operation preflight checks the entire program and detects parallel conflicts before any write
+✔ branch seeds restart future streams only, while an unseeded copy is identical
+✔ portable operations restore a changed clock in a new owner and reject damaged saves before a prefix
+✔ manager pins remote references, shares slots, and never retargets a recycled managed ID
+✔ differential, legacy WorldProject versus JSON declaration, project.yaml
+✔ differential, legacy WorldProject versus JSON declaration, portals/project.yaml
+✔ 144 independently clocked worlds retain their ticks and seeds across DSL, JSON and YAML
+✔ mixed invalid and stale edits leave the entire revision and all actual states untouched
+✔ reconciliation owns only state and clock, never replaying operations or resetting game values
+✔ a clock rate change preserves elapsed time, queued input and the new epoch across a restore
+✔ changing rates and time sources preserves the next frame over 512 checkpoint restores
+✔ multi-address patches match an independent model through 500 accepted and rejected edits
+✔ YAML and DSL runtime tests reuse the same immutable report and isolated game state
+✔ a wrong expectation reports the original condition while a broken operation fails at compile
+✔ static analysis resolves snapshot dependencies and rejects either ordering of conflicting siblings
+✔ host implementations stay out of the IR and unknown effects cannot claim parallel independence
+✔ a portable metric declaration follows the snapshot, then measures each branch independently
+✔ pure, reusable component groups, explicit override, and shared vector schema
+✔ component groups support explicit placement overrides on a derived entity without rewriting its base
+✔ JSON shorthand, YAML and typed declarations produce the same versioned IR, hash and simulation
+✔ reject getters, cycles, non-finite numbers, functions and invalid refs without creating a world
+✔ validation preserves machine-readable declaration paths
+✔ typed fragments stay detached, respect option shapes and never invoke getters
+✔ stable ID order gives equal clocks, generations, fingerprints and diagnostics through round trips
+✔ nested record insertion order cannot change the declaration text or fingerprint
+✔ R1 a damaged periodic image preserves the confirmed journal and a retry publishes once
+✔ R1 reversed replies, cancellation, physical owner loss and lost finish ack publish once
+✔ R1 a diverging replacement is fenced and a healthy slot can still answer
+✔ R2 all declared maxima and one additional byte, request, attempt, interval or millisecond
+✔ R2 measured resident packets at the allowance and one byte over, with real owner rollback
+✔ R2 checkpoints charge only the image as commit and tick numbers grow
+✔ R2 4096 attempts, a split 4097th attempt, automatic checkpoint at 64, and packet expiry
+✔ R2 the owner honors the exact broadcast working set and falls back one byte below
+✔ W1/W2 preflight, ordered partial failure and replay on 0 workers
+✔ W1/W2 preflight, ordered partial failure and replay on 1 workers
+✔ W1/W2 preflight, ordered partial failure and replay on 3 workers
+✔ W3 shared budget, stable handles and independent checkpoint
+✔ W4 delivering after catch-up versus separate manual steps
+✔ W5 mixed automatic and manual clocks, time zero, revision, scene replacement and root context
+✔ W6 restoring common slots in parallel preserves random streams and a failed replace retains ownership
+✔ R2 automatic selection uses the full idle root, bounds pending calls and releases exactly once
+✔ W4/W6 transitive co-location and ordered delivery through a cycle, including a split manual step
+✔ W6 outputs already emitted survive a later failure and route limits preserve diagnostic order
+✔ R2 exact queued byte allowance, cancellation of queued work and bounded chunk reassembly
+✔ C1 • atomic reservations, exact budget, generation fencing and termination barriers
+✔ C1/C2 • partial failure, physical placement and isolated replacement on real Node ports
+✔ C3 • stale prediction release cannot free either the next view or a resident
+✔ C4 • incompatible roots and in-flight close reject without hanging the caller
+✔ chunked binary transfer preserves sign bits, reserved keys and typed ownership
+✔ X4 · only a committed prefix can stop a closed owner and an untouched sibling can resume
+✔ X5 · invalid adapter stop flags cannot commit a partial turn
+✔ X6 · an invalid second worker counter cannot escape as a restorable checkpoint
+✔ R1 • failed finish recovery fences unpublished writes and preserves unrelated owners
+✔ R1 • a reply cannot omit a stepped world, change its tick or mutate a different owner
+✔ R1 • explicit and periodic checkpoints reject inconsistent images before truncating the journal
+✔ W7 • 100 real villages from tick 86
+✔ W7 • 100 real villages from tick 120
+✔ W7 • pause village one through its first choice
+✔ W7 • restore a paused control branch before consuming its first choice
+✔ C1 • partial installation and delayed release on real Node ports at widths 1–16
+✔ C1/R2 • byte ceilings for messages and replies
+✔ R2 • checkpoint bytes, reserved fields and transferred UTF-8 chunk boundaries
+✔ J01 product reservation
+✔ J02 product reservation
+✔ J03 product reservation
+✔ J04 product reservation
+✔ J05 product reservation
+✔ J06 product reservation
+✔ J07 product reservation
+✔ J08 product reservation
+✔ J09 product reservation
+✔ J10 product reservation
+✔ J11 product reservation
+✔ J12 product reservation
+✔ J13 product reservation
+✔ J14 product reservation
+✔ J15 product reservation
+✔ J16 product reservation
+✔ J17 product reservation
+✔ J18 product reservation
+✔ J19 product reservation
+✔ J20 product reservation
+✔ 4913 small automatic budgets never exceed an ancestor, memory or available slots
+✔ A1 adaptive sequence
+✔ A2 adaptive sequence
+✔ bounded observations exclude idle gaps and overlapping durations
+✔ replay the 220 original decisions using the product allocator without timing any work
+✔ P1.1 CPU fragments close over ordered composition and normalize policy numbers only
+✔ P1.1 YAML, runtime and compiled game identity survive nested policies
+✔ P1.2 policy errors include conflicting paths and reject hidden or executable data without reading accessors
+✔ P1.2 registrations are local, synchronous and preserve exact parameters
+✔ P1.3 plan links preserve the identity of shared ancestors, not the hash of a game
+✔ P1.3 independently compiled clocks carry detached registration, inputs and private graph links
+✔ platform tokens cannot be serialized as registered policy parameters
+✔ a fault refunds the scope and ends the writer before explicit close, exactly once
+✔ a published failure never trains adaptive selection, retry=false
+✔ a published failure never trains adaptive selection, retry=true
+✔ an unconfirmed shutdown keeps the project charged even when other slots are free
+✔ policy host shares four slots in both orders: world-first
+✔ policy host shares four slots in both orders: batch-first
+✔ failed installation rolls a strict group back and automatic fallback publishes once
+✔ startup failure holds sibling world outputs until the entire group is ready
+✔ adaptive observations count actual grouped clock progress and ignore queries
+✔ pre-cancelled work and host shutdown do not leak owners or feed adaptive learning
+✔ six weighted owners preserve tickets and submissions through a 60/120 restart: round robin
+✔ six weighted owners preserve tickets and submissions through a 60/120 restart: balanced
+✔ one invalid resume vetoes automatic fallback regardless of the failing installation order
+✔ P2.1 CPU hints, absent entries and hard requirements
+✔ two derived plans share their parent cap and inherited limits cannot be raised
+✔ host rejects mismatching project and reentrant algorithm without opening ports
+✔ borrowing shares real root usage, rechecks strategy races and never closes the lender
+✔ host closure during initial installation never returns a partial session
+✔ automatic retry refuses changed authority on fallback to local owners
+✔ a lender revoking a live world does not publish an adaptive score
+✔ P2.3 • count physical Node threads through 16 sessions with independent stores and publication histories
+✔ P2.2 • installation copy credits are exclusive to a lease and never double charged
+✔ P2.4 • negotiated idle deadlines, old timer, kind transitions and reserved prediction cache
+✔ P2.4 • legacy endpoints, omitted release evidence, cancellation and failed partial installation retire all lanes
+✔ P2.4 • an unconfirmed physical shutdown stays fenced
+✔ P2.5 • stale old packets do not enter the new partial receiver and duplicate work is never run twice
+✔ P2.5 • host distinguishes old replies, inconsistent headers, downgraded negotiation and late exits
+✔ P2.4 • placement prefers compatible idle before empty and expired ports, without extending old receipts
+✔ world policy preflight joins current and future components without creating predicted worlds
+✔ admitted real world leases use one map for install, branches, checkpoint and recovery
+✔ world release must prove owner disposal on every lane before reuse
+✔ the policy session retains the hosted publication guard
+ℹ tests 174
+ℹ suites 0
+ℹ pass 174
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0

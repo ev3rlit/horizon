@@ -1,0 +1,12 @@
+{
+  "villages": 11,
+  "rows": 1320,
+  "decisions": 315,
+  "result": "f90107dead13e6010de72a288eda4977abf4217dd62588a1f8b58bed071eebab",
+  "matchingArms": 16,
+  "checkpoints": {
+    "S": "b7db340f56f6bdfbcef89106a6a6e186184f14b1e3b7263d3c48c9abc532d945",
+    "D": "454a46baf72cc4f7dd6b9ab4da59612113a6f9535cd5840c692de2c2798e7c89"
+  },
+  "resumed": "7ce14a49b3fccf6e0b029cb0c57da5c9564b57ba227be8ce11b84154c8df92af"
+}

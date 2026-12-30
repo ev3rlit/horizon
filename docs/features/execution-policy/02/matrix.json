@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "hosts": ["node", "chrome"],
+  "orders": ["AB", "BA", "BA", "AB"],
+  "jointFirst": ["world", "batch", "world", "batch"],
+  "matrix": {
+    "E2": [
+      ["17", "S", "D"],
+      ["17", "L", "D"],
+      ["100", "S", "D"]
+    ],
+    "E3": [
+      ["field", "S", "D"],
+      ["field", "F2", "D"],
+      ["field", "G", "D"],
+      ["field", "U", "D"],
+      ["field", "F2-fresh", "F2"],
+      ["control", "S", "S"]
+    ],
+    "E4": [
+      ["vary", "S", "D"],
+      ["vary", "G", "D"],
+      ["vary", "D", "T"]
+    ],
+    "E5": [
+      ["equal", "R", "B"],
+      ["skew", "R", "B"]
+    ],
+    "E6": [
+      ["shared", "F2+F2", "D+D"],
+      ["shared", "D+D", "limit2+limit2"],
+      ["shared", "D+D", "together"]
+    ],
+    "E7": [
+      ["single", "D", "prepare1"],
+      ["single", "D", "prepare2"]
+    ],
+    "E8": [
+      ["resume", "stay4", "4to4"],
+      ["resume", "4to4", "4to2"]
+    ]
+  },
+  "inputs": {
+    "E2": {
+      "opens": 1,
+      "rounds": 120,
+      "byInput": {
+        "17": { "villages": 17 },
+        "100": { "villages": 100, "limit": 4 }
+      }
+    },
+    "E3": {
+      "opens": 16,
+      "rounds": 16,
+      "grid": 32,
+      "owners": 4,
+      "limit": 4,
+      "units": 4096,
+      "grain": 1536
+    },
+    "E4": {
+      "opens": 36,
+      "rounds": 20,
+      "owners": 6,
+      "phases": ["equal", "skew", "equal"],
+      "limit": 4,
+      "phase": 12
+    },
+    "E5": {
+      "opens": 1,
+      "rounds": 120,
+      "owners": 6,
+      "limit": 2,
+      "checkpoint": 60
+    },
+    "E6": {
+      "opens": 1,
+      "rounds": 100,
+      "villages": 12,
+      "owners": 4,
+      "grid": 32,
+      "limit": 4
+    },
+    "E7": {
+      "opens": 1,
+      "rounds": 120,
+      "owners": 1,
+      "grid": 64,
+      "limit": 2
+    },
+    "E8": {
+      "rounds": 120,
+      "villages": 17,
+      "checkpoint": 60,
+      "limit": 4
+    }
+  },
+  "weights": {
+    "equal": [4, 4, 4, 4, 4, 4],
+    "skew": [9, 1, 7, 1, 5, 1]
+  },
+  "persistent": {
+    "baseline": 168,
+    "variants": 2,
+    "contrastsPerVariant": 1,
+    "extra": 16,
+    "total": 184
+  },
+  "verify": {
+    "worldRange": [11, 25],
+    "fieldRange": [21, 39],
+    "ownersRange": [3, 7],
+    "excludeWorld": [12, 17],
+    "excludeField": [
+      [32, 4],
+      [64, 1]
+    ],
+    "experiments": ["E2", "E3", "E5"],
+    "pairs": 24
+  }
+}

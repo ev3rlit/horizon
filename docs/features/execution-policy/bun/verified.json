@@ -1,0 +1,23 @@
+{
+    "pairs": 32,
+    "runtimes": {
+        "bun": {
+            "activations": 516,
+            "arms": 32,
+            "ended": 84,
+            "reused": 432,
+            "rounds": 5472,
+            "sessions": 212,
+            "workers": 84
+        },
+        "node": {
+            "activations": 516,
+            "arms": 32,
+            "ended": 84,
+            "reused": 432,
+            "rounds": 5472,
+            "sessions": 212,
+            "workers": 84
+        }
+    }
+}

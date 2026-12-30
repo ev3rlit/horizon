@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 894" role="img" aria-labelledby="title desc">
+<title id="title">Node와 Bun의 1,000틱 구간별 평균 응답 시간</title>
+<desc id="desc">마을, 지형, 편향 배치 순서로 왼쪽은 Node, 오른쪽은 Bun이다. 각 구간은 네 번의 평균 중 중앙값이다. 같은 행은 세로축이 같다. 원자료는 windows.tsv에 있다.</desc>
+<rect width="1160" height="894" fill="#fbfcfe" rx="16"/>
+<style>text{font-family:system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}</style>
+<text x="36.00" y="47.00" fill="#172c3d" font-size="27" font-weight="700" text-anchor="start">1,000틱 구간별 평균 응답 시간</text>
+<text x="36.00" y="79.00" fill="#526476" font-size="16" font-weight="400" text-anchor="start">세션당 512틱 예열 후 10,000틱 측정   ·   네 번의 중앙값   ·   같은 행은 세로축이 같습니다</text>
+<line x1="836.00" y1="41.00" x2="874.00" y2="41.00" stroke="#764ba0" stroke-width="3" />
+<circle cx="855.00" cy="41.00" r="4.5" fill="#764ba0"><title>싱글 스레드</title></circle>
+<text x="883.00" y="47.00" fill="#172c3d" font-size="16" font-weight="550" text-anchor="start">싱글 스레드</text>
+<line x1="997.00" y1="41.00" x2="1035.00" y2="41.00" stroke="#00796b" stroke-width="3" />
+<rect x="1012.00" y="37.00" width="8" height="8" fill="#00796b"><title>멀티코어</title></rect>
+<text x="1044.00" y="47.00" fill="#172c3d" font-size="16" font-weight="550" text-anchor="start">멀티코어</text>
+<line x1="36.00" y1="108.00" x2="1124.00" y2="108.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="36.00" y="142.00" fill="#172c3d" font-size="19" font-weight="650" text-anchor="start">Node    /    마을 11개    ·    워커 9개</text>
+<text x="555.00" y="142.00" fill="#526476" font-size="15" font-weight="500" text-anchor="end">ms/틱</text>
+<line x1="85.00" y1="311.00" x2="497.00" y2="311.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="316.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0</text>
+<line x1="85.00" y1="274.75" x2="497.00" y2="274.75" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="279.75" fill="#526476" font-size="15" font-weight="400" text-anchor="end">3</text>
+<line x1="85.00" y1="238.50" x2="497.00" y2="238.50" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="243.50" fill="#526476" font-size="15" font-weight="400" text-anchor="end">6</text>
+<line x1="85.00" y1="202.25" x2="497.00" y2="202.25" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="207.25" fill="#526476" font-size="15" font-weight="400" text-anchor="end">9</text>
+<line x1="85.00" y1="166.00" x2="497.00" y2="166.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="171.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">12</text>
+<text x="85.00" y="336.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">1,000</text>
+<text x="176.56" y="336.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">3,000</text>
+<text x="268.11" y="336.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">5,000</text>
+<text x="359.67" y="336.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">7,000</text>
+<text x="497.00" y="336.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">10,000</text>
+<polyline points="85.00,264.80 130.78,249.86 176.56,236.53 222.33,223.10 268.11,215.57 313.89,217.05 359.67,217.20 405.44,217.92 451.22,217.66 497.00,217.64" fill="none" stroke="#764ba0" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="85.00" cy="264.80" r="4.5" fill="#764ba0"><title>1~1,000틱 · 3.824 ms</title></circle>
+<circle cx="130.78" cy="249.86" r="4.5" fill="#764ba0"><title>1,001~2,000틱 · 5.060 ms</title></circle>
+<circle cx="176.56" cy="236.53" r="4.5" fill="#764ba0"><title>2,001~3,000틱 · 6.163 ms</title></circle>
+<circle cx="222.33" cy="223.10" r="4.5" fill="#764ba0"><title>3,001~4,000틱 · 7.274 ms</title></circle>
+<circle cx="268.11" cy="215.57" r="4.5" fill="#764ba0"><title>4,001~5,000틱 · 7.898 ms</title></circle>
+<circle cx="313.89" cy="217.05" r="4.5" fill="#764ba0"><title>5,001~6,000틱 · 7.775 ms</title></circle>
+<circle cx="359.67" cy="217.20" r="4.5" fill="#764ba0"><title>6,001~7,000틱 · 7.763 ms</title></circle>
+<circle cx="405.44" cy="217.92" r="4.5" fill="#764ba0"><title>7,001~8,000틱 · 7.704 ms</title></circle>
+<circle cx="451.22" cy="217.66" r="4.5" fill="#764ba0"><title>8,001~9,000틱 · 7.725 ms</title></circle>
+<circle cx="497.00" cy="217.64" r="4.5" fill="#764ba0"><title>9,001~10,000틱 · 7.726 ms</title></circle>
+<text x="512.00" y="222.64" fill="#764ba0" font-size="16" font-weight="650" text-anchor="start">7.73</text>
+<polyline points="85.00,293.21 130.78,289.83 176.56,287.38 222.33,285.02 268.11,282.45 313.89,282.32 359.67,282.97 405.44,282.55 451.22,282.52 497.00,282.32" fill="none" stroke="#00796b" stroke-width="3" stroke-linejoin="round"/>
+<rect x="81.00" y="289.21" width="8" height="8" fill="#00796b"><title>1~1,000틱 · 1.472 ms</title></rect>
+<rect x="126.78" y="285.83" width="8" height="8" fill="#00796b"><title>1,001~2,000틱 · 1.752 ms</title></rect>
+<rect x="172.56" y="283.38" width="8" height="8" fill="#00796b"><title>2,001~3,000틱 · 1.955 ms</title></rect>
+<rect x="218.33" y="281.02" width="8" height="8" fill="#00796b"><title>3,001~4,000틱 · 2.150 ms</title></rect>
+<rect x="264.11" y="278.45" width="8" height="8" fill="#00796b"><title>4,001~5,000틱 · 2.363 ms</title></rect>
+<rect x="309.89" y="278.32" width="8" height="8" fill="#00796b"><title>5,001~6,000틱 · 2.373 ms</title></rect>
+<rect x="355.67" y="278.97" width="8" height="8" fill="#00796b"><title>6,001~7,000틱 · 2.320 ms</title></rect>
+<rect x="401.44" y="278.55" width="8" height="8" fill="#00796b"><title>7,001~8,000틱 · 2.354 ms</title></rect>
+<rect x="447.22" y="278.52" width="8" height="8" fill="#00796b"><title>8,001~9,000틱 · 2.357 ms</title></rect>
+<rect x="493.00" y="278.32" width="8" height="8" fill="#00796b"><title>9,001~10,000틱 · 2.374 ms</title></rect>
+<text x="512.00" y="287.32" fill="#00796b" font-size="16" font-weight="650" text-anchor="start">2.37</text>
+<text x="594.00" y="142.00" fill="#172c3d" font-size="19" font-weight="650" text-anchor="start">Bun    /    마을 11개    ·    워커 9개</text>
+<text x="1113.00" y="142.00" fill="#526476" font-size="15" font-weight="500" text-anchor="end">ms/틱</text>
+<line x1="643.00" y1="311.00" x2="1055.00" y2="311.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="316.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0</text>
+<line x1="643.00" y1="274.75" x2="1055.00" y2="274.75" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="279.75" fill="#526476" font-size="15" font-weight="400" text-anchor="end">3</text>
+<line x1="643.00" y1="238.50" x2="1055.00" y2="238.50" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="243.50" fill="#526476" font-size="15" font-weight="400" text-anchor="end">6</text>
+<line x1="643.00" y1="202.25" x2="1055.00" y2="202.25" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="207.25" fill="#526476" font-size="15" font-weight="400" text-anchor="end">9</text>
+<line x1="643.00" y1="166.00" x2="1055.00" y2="166.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="171.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">12</text>
+<text x="643.00" y="336.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">1,000</text>
+<text x="734.56" y="336.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">3,000</text>
+<text x="826.11" y="336.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">5,000</text>
+<text x="917.67" y="336.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">7,000</text>
+<text x="1055.00" y="336.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">10,000</text>
+<polyline points="643.00,253.35 688.78,232.04 734.56,212.04 780.33,191.71 826.11,198.60 871.89,202.14 917.67,202.48 963.44,202.42 1009.22,201.92 1055.00,201.84" fill="none" stroke="#764ba0" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="643.00" cy="253.35" r="4.5" fill="#764ba0"><title>1~1,000틱 · 4.771 ms</title></circle>
+<circle cx="688.78" cy="232.04" r="4.5" fill="#764ba0"><title>1,001~2,000틱 · 6.534 ms</title></circle>
+<circle cx="734.56" cy="212.04" r="4.5" fill="#764ba0"><title>2,001~3,000틱 · 8.189 ms</title></circle>
+<circle cx="780.33" cy="191.71" r="4.5" fill="#764ba0"><title>3,001~4,000틱 · 9.872 ms</title></circle>
+<circle cx="826.11" cy="198.60" r="4.5" fill="#764ba0"><title>4,001~5,000틱 · 9.302 ms</title></circle>
+<circle cx="871.89" cy="202.14" r="4.5" fill="#764ba0"><title>5,001~6,000틱 · 9.009 ms</title></circle>
+<circle cx="917.67" cy="202.48" r="4.5" fill="#764ba0"><title>6,001~7,000틱 · 8.981 ms</title></circle>
+<circle cx="963.44" cy="202.42" r="4.5" fill="#764ba0"><title>7,001~8,000틱 · 8.986 ms</title></circle>
+<circle cx="1009.22" cy="201.92" r="4.5" fill="#764ba0"><title>8,001~9,000틱 · 9.027 ms</title></circle>
+<circle cx="1055.00" cy="201.84" r="4.5" fill="#764ba0"><title>9,001~10,000틱 · 9.034 ms</title></circle>
+<text x="1070.00" y="206.84" fill="#764ba0" font-size="16" font-weight="650" text-anchor="start">9.03</text>
+<polyline points="643.00,280.35 688.78,272.30 734.56,270.01 780.33,265.52 826.11,271.20 871.89,269.88 917.67,272.79 963.44,270.50 1009.22,272.56 1055.00,273.27" fill="none" stroke="#00796b" stroke-width="3" stroke-linejoin="round"/>
+<rect x="639.00" y="276.35" width="8" height="8" fill="#00796b"><title>1~1,000틱 · 2.537 ms</title></rect>
+<rect x="684.78" y="268.30" width="8" height="8" fill="#00796b"><title>1,001~2,000틱 · 3.202 ms</title></rect>
+<rect x="730.56" y="266.01" width="8" height="8" fill="#00796b"><title>2,001~3,000틱 · 3.392 ms</title></rect>
+<rect x="776.33" y="261.52" width="8" height="8" fill="#00796b"><title>3,001~4,000틱 · 3.764 ms</title></rect>
+<rect x="822.11" y="267.20" width="8" height="8" fill="#00796b"><title>4,001~5,000틱 · 3.294 ms</title></rect>
+<rect x="867.89" y="265.88" width="8" height="8" fill="#00796b"><title>5,001~6,000틱 · 3.403 ms</title></rect>
+<rect x="913.67" y="268.79" width="8" height="8" fill="#00796b"><title>6,001~7,000틱 · 3.162 ms</title></rect>
+<rect x="959.44" y="266.50" width="8" height="8" fill="#00796b"><title>7,001~8,000틱 · 3.352 ms</title></rect>
+<rect x="1005.22" y="268.56" width="8" height="8" fill="#00796b"><title>8,001~9,000틱 · 3.182 ms</title></rect>
+<rect x="1051.00" y="269.27" width="8" height="8" fill="#00796b"><title>9,001~10,000틱 · 3.122 ms</title></rect>
+<text x="1070.00" y="278.27" fill="#00796b" font-size="16" font-weight="650" text-anchor="start">3.12</text>
+<line x1="36.00" y1="357.00" x2="1124.00" y2="357.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="36.00" y="391.00" fill="#172c3d" font-size="19" font-weight="650" text-anchor="start">Node    /    지형 22×22 · 소유자 4명    ·    워커 4개</text>
+<text x="555.00" y="391.00" fill="#526476" font-size="15" font-weight="500" text-anchor="end">ms/틱</text>
+<line x1="85.00" y1="560.00" x2="497.00" y2="560.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="565.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0</text>
+<line x1="85.00" y1="523.75" x2="497.00" y2="523.75" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="528.75" fill="#526476" font-size="15" font-weight="400" text-anchor="end">1.5</text>
+<line x1="85.00" y1="487.50" x2="497.00" y2="487.50" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="492.50" fill="#526476" font-size="15" font-weight="400" text-anchor="end">3</text>
+<line x1="85.00" y1="451.25" x2="497.00" y2="451.25" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="456.25" fill="#526476" font-size="15" font-weight="400" text-anchor="end">4.5</text>
+<line x1="85.00" y1="415.00" x2="497.00" y2="415.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="420.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">6</text>
+<text x="85.00" y="585.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">1,000</text>
+<text x="176.56" y="585.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">3,000</text>
+<text x="268.11" y="585.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">5,000</text>
+<text x="359.67" y="585.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">7,000</text>
+<text x="497.00" y="585.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">10,000</text>
+<polyline points="85.00,472.94 130.78,473.70 176.56,473.32 222.33,473.80 268.11,473.79 313.89,474.17 359.67,474.22 405.44,474.33 451.22,474.26 497.00,474.40" fill="none" stroke="#764ba0" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="85.00" cy="472.94" r="4.5" fill="#764ba0"><title>1~1,000틱 · 3.602 ms</title></circle>
+<circle cx="130.78" cy="473.70" r="4.5" fill="#764ba0"><title>1,001~2,000틱 · 3.571 ms</title></circle>
+<circle cx="176.56" cy="473.32" r="4.5" fill="#764ba0"><title>2,001~3,000틱 · 3.587 ms</title></circle>
+<circle cx="222.33" cy="473.80" r="4.5" fill="#764ba0"><title>3,001~4,000틱 · 3.567 ms</title></circle>
+<circle cx="268.11" cy="473.79" r="4.5" fill="#764ba0"><title>4,001~5,000틱 · 3.567 ms</title></circle>
+<circle cx="313.89" cy="474.17" r="4.5" fill="#764ba0"><title>5,001~6,000틱 · 3.552 ms</title></circle>
+<circle cx="359.67" cy="474.22" r="4.5" fill="#764ba0"><title>6,001~7,000틱 · 3.550 ms</title></circle>
+<circle cx="405.44" cy="474.33" r="4.5" fill="#764ba0"><title>7,001~8,000틱 · 3.545 ms</title></circle>
+<circle cx="451.22" cy="474.26" r="4.5" fill="#764ba0"><title>8,001~9,000틱 · 3.548 ms</title></circle>
+<circle cx="497.00" cy="474.40" r="4.5" fill="#764ba0"><title>9,001~10,000틱 · 3.542 ms</title></circle>
+<text x="512.00" y="479.40" fill="#764ba0" font-size="16" font-weight="650" text-anchor="start">3.54</text>
+<polyline points="85.00,518.00 130.78,518.32 176.56,518.67 222.33,518.76 268.11,518.92 313.89,518.94 359.67,519.27 405.44,519.06 451.22,519.21 497.00,519.00" fill="none" stroke="#00796b" stroke-width="3" stroke-linejoin="round"/>
+<rect x="81.00" y="514.00" width="8" height="8" fill="#00796b"><title>1~1,000틱 · 1.738 ms</title></rect>
+<rect x="126.78" y="514.32" width="8" height="8" fill="#00796b"><title>1,001~2,000틱 · 1.725 ms</title></rect>
+<rect x="172.56" y="514.67" width="8" height="8" fill="#00796b"><title>2,001~3,000틱 · 1.710 ms</title></rect>
+<rect x="218.33" y="514.76" width="8" height="8" fill="#00796b"><title>3,001~4,000틱 · 1.706 ms</title></rect>
+<rect x="264.11" y="514.92" width="8" height="8" fill="#00796b"><title>4,001~5,000틱 · 1.700 ms</title></rect>
+<rect x="309.89" y="514.94" width="8" height="8" fill="#00796b"><title>5,001~6,000틱 · 1.699 ms</title></rect>
+<rect x="355.67" y="515.27" width="8" height="8" fill="#00796b"><title>6,001~7,000틱 · 1.686 ms</title></rect>
+<rect x="401.44" y="515.06" width="8" height="8" fill="#00796b"><title>7,001~8,000틱 · 1.694 ms</title></rect>
+<rect x="447.22" y="515.21" width="8" height="8" fill="#00796b"><title>8,001~9,000틱 · 1.688 ms</title></rect>
+<rect x="493.00" y="515.00" width="8" height="8" fill="#00796b"><title>9,001~10,000틱 · 1.696 ms</title></rect>
+<text x="512.00" y="524.00" fill="#00796b" font-size="16" font-weight="650" text-anchor="start">1.70</text>
+<text x="594.00" y="391.00" fill="#172c3d" font-size="19" font-weight="650" text-anchor="start">Bun    /    지형 22×22 · 소유자 4명    ·    워커 4개</text>
+<text x="1113.00" y="391.00" fill="#526476" font-size="15" font-weight="500" text-anchor="end">ms/틱</text>
+<line x1="643.00" y1="560.00" x2="1055.00" y2="560.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="565.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0</text>
+<line x1="643.00" y1="523.75" x2="1055.00" y2="523.75" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="528.75" fill="#526476" font-size="15" font-weight="400" text-anchor="end">1.5</text>
+<line x1="643.00" y1="487.50" x2="1055.00" y2="487.50" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="492.50" fill="#526476" font-size="15" font-weight="400" text-anchor="end">3</text>
+<line x1="643.00" y1="451.25" x2="1055.00" y2="451.25" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="456.25" fill="#526476" font-size="15" font-weight="400" text-anchor="end">4.5</text>
+<line x1="643.00" y1="415.00" x2="1055.00" y2="415.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="420.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">6</text>
+<text x="643.00" y="585.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">1,000</text>
+<text x="734.56" y="585.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">3,000</text>
+<text x="826.11" y="585.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">5,000</text>
+<text x="917.67" y="585.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">7,000</text>
+<text x="1055.00" y="585.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">10,000</text>
+<polyline points="643.00,438.51 688.78,439.40 734.56,438.70 780.33,438.87 826.11,440.26 871.89,438.65 917.67,437.52 963.44,440.73 1009.22,438.87 1055.00,437.41" fill="none" stroke="#764ba0" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="643.00" cy="438.51" r="4.5" fill="#764ba0"><title>1~1,000틱 · 5.027 ms</title></circle>
+<circle cx="688.78" cy="439.40" r="4.5" fill="#764ba0"><title>1,001~2,000틱 · 4.990 ms</title></circle>
+<circle cx="734.56" cy="438.70" r="4.5" fill="#764ba0"><title>2,001~3,000틱 · 5.019 ms</title></circle>
+<circle cx="780.33" cy="438.87" r="4.5" fill="#764ba0"><title>3,001~4,000틱 · 5.012 ms</title></circle>
+<circle cx="826.11" cy="440.26" r="4.5" fill="#764ba0"><title>4,001~5,000틱 · 4.955 ms</title></circle>
+<circle cx="871.89" cy="438.65" r="4.5" fill="#764ba0"><title>5,001~6,000틱 · 5.022 ms</title></circle>
+<circle cx="917.67" cy="437.52" r="4.5" fill="#764ba0"><title>6,001~7,000틱 · 5.068 ms</title></circle>
+<circle cx="963.44" cy="440.73" r="4.5" fill="#764ba0"><title>7,001~8,000틱 · 4.935 ms</title></circle>
+<circle cx="1009.22" cy="438.87" r="4.5" fill="#764ba0"><title>8,001~9,000틱 · 5.012 ms</title></circle>
+<circle cx="1055.00" cy="437.41" r="4.5" fill="#764ba0"><title>9,001~10,000틱 · 5.072 ms</title></circle>
+<text x="1070.00" y="442.41" fill="#764ba0" font-size="16" font-weight="650" text-anchor="start">5.07</text>
+<polyline points="643.00,514.01 688.78,513.30 734.56,512.31 780.33,512.85 826.11,513.06 871.89,512.89 917.67,513.12 963.44,512.85 1009.22,514.04 1055.00,514.02" fill="none" stroke="#00796b" stroke-width="3" stroke-linejoin="round"/>
+<rect x="639.00" y="510.01" width="8" height="8" fill="#00796b"><title>1~1,000틱 · 1.903 ms</title></rect>
+<rect x="684.78" y="509.30" width="8" height="8" fill="#00796b"><title>1,001~2,000틱 · 1.932 ms</title></rect>
+<rect x="730.56" y="508.31" width="8" height="8" fill="#00796b"><title>2,001~3,000틱 · 1.973 ms</title></rect>
+<rect x="776.33" y="508.85" width="8" height="8" fill="#00796b"><title>3,001~4,000틱 · 1.951 ms</title></rect>
+<rect x="822.11" y="509.06" width="8" height="8" fill="#00796b"><title>4,001~5,000틱 · 1.942 ms</title></rect>
+<rect x="867.89" y="508.89" width="8" height="8" fill="#00796b"><title>5,001~6,000틱 · 1.949 ms</title></rect>
+<rect x="913.67" y="509.12" width="8" height="8" fill="#00796b"><title>6,001~7,000틱 · 1.940 ms</title></rect>
+<rect x="959.44" y="508.85" width="8" height="8" fill="#00796b"><title>7,001~8,000틱 · 1.951 ms</title></rect>
+<rect x="1005.22" y="510.04" width="8" height="8" fill="#00796b"><title>8,001~9,000틱 · 1.902 ms</title></rect>
+<rect x="1051.00" y="510.02" width="8" height="8" fill="#00796b"><title>9,001~10,000틱 · 1.903 ms</title></rect>
+<text x="1070.00" y="519.02" fill="#00796b" font-size="16" font-weight="650" text-anchor="start">1.90</text>
+<line x1="36.00" y1="606.00" x2="1124.00" y2="606.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="36.00" y="640.00" fill="#172c3d" font-size="19" font-weight="650" text-anchor="start">Node    /    편향 배치 6개    ·    워커 2개</text>
+<text x="555.00" y="640.00" fill="#526476" font-size="15" font-weight="500" text-anchor="end">ms/틱</text>
+<line x1="85.00" y1="809.00" x2="497.00" y2="809.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="814.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0</text>
+<line x1="85.00" y1="772.75" x2="497.00" y2="772.75" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="777.75" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0.25</text>
+<line x1="85.00" y1="736.50" x2="497.00" y2="736.50" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="741.50" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0.5</text>
+<line x1="85.00" y1="700.25" x2="497.00" y2="700.25" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="705.25" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0.75</text>
+<line x1="85.00" y1="664.00" x2="497.00" y2="664.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="72.00" y="669.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">1</text>
+<text x="85.00" y="834.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">1,000</text>
+<text x="176.56" y="834.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">3,000</text>
+<text x="268.11" y="834.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">5,000</text>
+<text x="359.67" y="834.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">7,000</text>
+<text x="497.00" y="834.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">10,000</text>
+<polyline points="85.00,754.12 130.78,754.42 176.56,755.90 222.33,757.03 268.11,755.54 313.89,754.13 359.67,754.29 405.44,754.22 451.22,754.04 497.00,754.10" fill="none" stroke="#764ba0" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="85.00" cy="754.12" r="4.5" fill="#764ba0"><title>1~1,000틱 · 0.378 ms</title></circle>
+<circle cx="130.78" cy="754.42" r="4.5" fill="#764ba0"><title>1,001~2,000틱 · 0.376 ms</title></circle>
+<circle cx="176.56" cy="755.90" r="4.5" fill="#764ba0"><title>2,001~3,000틱 · 0.366 ms</title></circle>
+<circle cx="222.33" cy="757.03" r="4.5" fill="#764ba0"><title>3,001~4,000틱 · 0.358 ms</title></circle>
+<circle cx="268.11" cy="755.54" r="4.5" fill="#764ba0"><title>4,001~5,000틱 · 0.369 ms</title></circle>
+<circle cx="313.89" cy="754.13" r="4.5" fill="#764ba0"><title>5,001~6,000틱 · 0.378 ms</title></circle>
+<circle cx="359.67" cy="754.29" r="4.5" fill="#764ba0"><title>6,001~7,000틱 · 0.377 ms</title></circle>
+<circle cx="405.44" cy="754.22" r="4.5" fill="#764ba0"><title>7,001~8,000틱 · 0.378 ms</title></circle>
+<circle cx="451.22" cy="754.04" r="4.5" fill="#764ba0"><title>8,001~9,000틱 · 0.379 ms</title></circle>
+<circle cx="497.00" cy="754.10" r="4.5" fill="#764ba0"><title>9,001~10,000틱 · 0.379 ms</title></circle>
+<text x="512.00" y="759.10" fill="#764ba0" font-size="16" font-weight="650" text-anchor="start">0.38</text>
+<polyline points="85.00,723.88 130.78,724.99 176.56,724.60 222.33,725.31 268.11,725.60 313.89,726.41 359.67,729.23 405.44,727.45 451.22,725.85 497.00,726.64" fill="none" stroke="#00796b" stroke-width="3" stroke-linejoin="round"/>
+<rect x="81.00" y="719.88" width="8" height="8" fill="#00796b"><title>1~1,000틱 · 0.587 ms</title></rect>
+<rect x="126.78" y="720.99" width="8" height="8" fill="#00796b"><title>1,001~2,000틱 · 0.579 ms</title></rect>
+<rect x="172.56" y="720.60" width="8" height="8" fill="#00796b"><title>2,001~3,000틱 · 0.582 ms</title></rect>
+<rect x="218.33" y="721.31" width="8" height="8" fill="#00796b"><title>3,001~4,000틱 · 0.577 ms</title></rect>
+<rect x="264.11" y="721.60" width="8" height="8" fill="#00796b"><title>4,001~5,000틱 · 0.575 ms</title></rect>
+<rect x="309.89" y="722.41" width="8" height="8" fill="#00796b"><title>5,001~6,000틱 · 0.570 ms</title></rect>
+<rect x="355.67" y="725.23" width="8" height="8" fill="#00796b"><title>6,001~7,000틱 · 0.550 ms</title></rect>
+<rect x="401.44" y="723.45" width="8" height="8" fill="#00796b"><title>7,001~8,000틱 · 0.562 ms</title></rect>
+<rect x="447.22" y="721.85" width="8" height="8" fill="#00796b"><title>8,001~9,000틱 · 0.573 ms</title></rect>
+<rect x="493.00" y="722.64" width="8" height="8" fill="#00796b"><title>9,001~10,000틱 · 0.568 ms</title></rect>
+<text x="512.00" y="731.64" fill="#00796b" font-size="16" font-weight="650" text-anchor="start">0.57</text>
+<text x="594.00" y="640.00" fill="#172c3d" font-size="19" font-weight="650" text-anchor="start">Bun    /    편향 배치 6개    ·    워커 2개</text>
+<text x="1113.00" y="640.00" fill="#526476" font-size="15" font-weight="500" text-anchor="end">ms/틱</text>
+<line x1="643.00" y1="809.00" x2="1055.00" y2="809.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="814.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0</text>
+<line x1="643.00" y1="772.75" x2="1055.00" y2="772.75" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="777.75" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0.25</text>
+<line x1="643.00" y1="736.50" x2="1055.00" y2="736.50" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="741.50" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0.5</text>
+<line x1="643.00" y1="700.25" x2="1055.00" y2="700.25" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="705.25" fill="#526476" font-size="15" font-weight="400" text-anchor="end">0.75</text>
+<line x1="643.00" y1="664.00" x2="1055.00" y2="664.00" stroke="#d8e1e8" stroke-width="1" />
+<text x="630.00" y="669.00" fill="#526476" font-size="15" font-weight="400" text-anchor="end">1</text>
+<text x="643.00" y="834.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">1,000</text>
+<text x="734.56" y="834.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">3,000</text>
+<text x="826.11" y="834.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">5,000</text>
+<text x="917.67" y="834.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">7,000</text>
+<text x="1055.00" y="834.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">10,000</text>
+<polyline points="643.00,726.86 688.78,729.19 734.56,731.00 780.33,730.42 826.11,729.18 871.89,728.07 917.67,729.86 963.44,727.38 1009.22,727.09 1055.00,726.04" fill="none" stroke="#764ba0" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="643.00" cy="726.86" r="4.5" fill="#764ba0"><title>1~1,000틱 · 0.566 ms</title></circle>
+<circle cx="688.78" cy="729.19" r="4.5" fill="#764ba0"><title>1,001~2,000틱 · 0.550 ms</title></circle>
+<circle cx="734.56" cy="731.00" r="4.5" fill="#764ba0"><title>2,001~3,000틱 · 0.538 ms</title></circle>
+<circle cx="780.33" cy="730.42" r="4.5" fill="#764ba0"><title>3,001~4,000틱 · 0.542 ms</title></circle>
+<circle cx="826.11" cy="729.18" r="4.5" fill="#764ba0"><title>4,001~5,000틱 · 0.550 ms</title></circle>
+<circle cx="871.89" cy="728.07" r="4.5" fill="#764ba0"><title>5,001~6,000틱 · 0.558 ms</title></circle>
+<circle cx="917.67" cy="729.86" r="4.5" fill="#764ba0"><title>6,001~7,000틱 · 0.546 ms</title></circle>
+<circle cx="963.44" cy="727.38" r="4.5" fill="#764ba0"><title>7,001~8,000틱 · 0.563 ms</title></circle>
+<circle cx="1009.22" cy="727.09" r="4.5" fill="#764ba0"><title>8,001~9,000틱 · 0.565 ms</title></circle>
+<circle cx="1055.00" cy="726.04" r="4.5" fill="#764ba0"><title>9,001~10,000틱 · 0.572 ms</title></circle>
+<text x="1070.00" y="731.04" fill="#764ba0" font-size="16" font-weight="650" text-anchor="start">0.57</text>
+<polyline points="643.00,695.16 688.78,692.60 734.56,693.76 780.33,694.54 826.11,696.58 871.89,695.49 917.67,697.42 963.44,693.60 1009.22,695.59 1055.00,699.25" fill="none" stroke="#00796b" stroke-width="3" stroke-linejoin="round"/>
+<rect x="639.00" y="691.16" width="8" height="8" fill="#00796b"><title>1~1,000틱 · 0.785 ms</title></rect>
+<rect x="684.78" y="688.60" width="8" height="8" fill="#00796b"><title>1,001~2,000틱 · 0.803 ms</title></rect>
+<rect x="730.56" y="689.76" width="8" height="8" fill="#00796b"><title>2,001~3,000틱 · 0.795 ms</title></rect>
+<rect x="776.33" y="690.54" width="8" height="8" fill="#00796b"><title>3,001~4,000틱 · 0.789 ms</title></rect>
+<rect x="822.11" y="692.58" width="8" height="8" fill="#00796b"><title>4,001~5,000틱 · 0.775 ms</title></rect>
+<rect x="867.89" y="691.49" width="8" height="8" fill="#00796b"><title>5,001~6,000틱 · 0.783 ms</title></rect>
+<rect x="913.67" y="693.42" width="8" height="8" fill="#00796b"><title>6,001~7,000틱 · 0.769 ms</title></rect>
+<rect x="959.44" y="689.60" width="8" height="8" fill="#00796b"><title>7,001~8,000틱 · 0.796 ms</title></rect>
+<rect x="1005.22" y="691.59" width="8" height="8" fill="#00796b"><title>8,001~9,000틱 · 0.782 ms</title></rect>
+<rect x="1051.00" y="695.25" width="8" height="8" fill="#00796b"><title>9,001~10,000틱 · 0.757 ms</title></rect>
+<text x="1070.00" y="704.25" fill="#00796b" font-size="16" font-weight="650" text-anchor="start">0.76</text>
+<text x="580.00" y="870.00" fill="#526476" font-size="14" font-weight="400" text-anchor="middle">가로축은 각 구간의 마지막 틱입니다</text>
+</svg>

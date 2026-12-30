@@ -1,0 +1,2 @@
+{"runtime":"node","version":"24.18.0","own":false,"replaced":true,"value":123}
+{"runtime":"bun","version":"1.3.6","own":true,"writable":false,"configurable":false,"replaced":false,"error":"Attempted to assign to readonly property.","value":123}

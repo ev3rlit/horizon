@@ -1,0 +1,1328 @@
+[
+  {
+    "key": "L-001",
+    "id": "E2",
+    "runtime": "node",
+    "side": "S",
+    "receipt": "2e08de64ff8b2b7d5a46d3ba8aa647d7045245ccfd7ac90a9189832f72aadbe5",
+    "decision": {
+      "width": 0,
+      "reason": "serial",
+      "logical": 10,
+      "groups": 11,
+      "maximum": 0,
+      "available": 0,
+      "actual": 0,
+      "slots": [],
+      "placement": [],
+      "origin": {
+        "width": [
+          "request",
+          "policy",
+          "rules",
+          0
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "engine",
+          "rules",
+          2
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        }
+      ],
+      "goal": "throughput",
+      "scores": {},
+      "learning": "serial",
+      "activeSlots": 0,
+      "reused": 0,
+      "launched": 0
+    },
+    "life": {
+      "created": 0,
+      "ended": 0,
+      "high": 0,
+      "events": []
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 671476459,
+      "rss": 188350464,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-001",
+    "id": "E2",
+    "runtime": "node",
+    "side": "M",
+    "receipt": "2e08de64ff8b2b7d5a46d3ba8aa647d7045245ccfd7ac90a9189832f72aadbe5",
+    "decision": {
+      "width": 9,
+      "reason": "sample",
+      "logical": 10,
+      "groups": 11,
+      "maximum": 9,
+      "available": 9,
+      "actual": 9,
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "placement": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        0,
+        1,
+        2
+      ],
+      "origin": {
+        "width": [
+          "engine",
+          "rules",
+          1
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "engine",
+          "rules",
+          2
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        }
+      ],
+      "goal": "throughput",
+      "scores": {
+        "9": 2372
+      },
+      "winner": 9,
+      "learning": "observed",
+      "activeSlots": 9,
+      "reused": 9,
+      "launched": 0
+    },
+    "life": {
+      "created": 9,
+      "ended": 9,
+      "high": 2143189,
+      "events": [
+        [
+          1,
+          "spawn",
+          195.334583
+        ],
+        [
+          2,
+          "spawn",
+          195.360333
+        ],
+        [
+          3,
+          "spawn",
+          195.388333
+        ],
+        [
+          4,
+          "spawn",
+          195.426333
+        ],
+        [
+          5,
+          "spawn",
+          195.442708
+        ],
+        [
+          6,
+          "spawn",
+          195.452708
+        ],
+        [
+          7,
+          "spawn",
+          195.4605
+        ],
+        [
+          8,
+          "spawn",
+          195.467625
+        ],
+        [
+          9,
+          "spawn",
+          195.474333
+        ],
+        [
+          3,
+          "exit",
+          1138.552958
+        ],
+        [
+          5,
+          "exit",
+          1138.92775
+        ],
+        [
+          6,
+          "exit",
+          1138.959166
+        ],
+        [
+          9,
+          "exit",
+          1143.478583
+        ],
+        [
+          8,
+          "exit",
+          1143.557916
+        ],
+        [
+          7,
+          "exit",
+          1143.627
+        ],
+        [
+          2,
+          "exit",
+          1143.783375
+        ],
+        [
+          4,
+          "exit",
+          1143.829666
+        ],
+        [
+          1,
+          "exit",
+          1143.868833
+        ]
+      ]
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 1143970041,
+      "rss": 958939136,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-002",
+    "id": "E2",
+    "runtime": "bun",
+    "side": "S",
+    "receipt": "2e08de64ff8b2b7d5a46d3ba8aa647d7045245ccfd7ac90a9189832f72aadbe5",
+    "decision": {
+      "width": 0,
+      "reason": "serial",
+      "logical": 10,
+      "groups": 11,
+      "maximum": 0,
+      "available": 0,
+      "actual": 0,
+      "slots": [],
+      "placement": [],
+      "origin": {
+        "width": [
+          "request",
+          "policy",
+          "rules",
+          0
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "engine",
+          "rules",
+          2
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        }
+      ],
+      "goal": "throughput",
+      "scores": {},
+      "learning": "serial",
+      "activeSlots": 0,
+      "reused": 0,
+      "launched": 0
+    },
+    "life": {
+      "created": 0,
+      "ended": 0,
+      "high": 0,
+      "events": []
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 855318667,
+      "rss": 285032448,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-002",
+    "id": "E2",
+    "runtime": "bun",
+    "side": "M",
+    "receipt": "2e08de64ff8b2b7d5a46d3ba8aa647d7045245ccfd7ac90a9189832f72aadbe5",
+    "decision": {
+      "width": 9,
+      "reason": "sample",
+      "logical": 10,
+      "groups": 11,
+      "maximum": 9,
+      "available": 9,
+      "actual": 9,
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "placement": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        0,
+        1,
+        2
+      ],
+      "origin": {
+        "width": [
+          "engine",
+          "rules",
+          1
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "engine",
+          "rules",
+          2
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        }
+      ],
+      "goal": "throughput",
+      "scores": {
+        "9": 4273
+      },
+      "winner": 9,
+      "learning": "observed",
+      "activeSlots": 9,
+      "reused": 9,
+      "launched": 0
+    },
+    "life": {
+      "created": 9,
+      "ended": 9,
+      "high": 2143189,
+      "events": [
+        [
+          1,
+          "spawn",
+          302.795208
+        ],
+        [
+          2,
+          "spawn",
+          302.816125
+        ],
+        [
+          3,
+          "spawn",
+          302.826541
+        ],
+        [
+          4,
+          "spawn",
+          302.82825
+        ],
+        [
+          5,
+          "spawn",
+          302.829333
+        ],
+        [
+          6,
+          "spawn",
+          302.830416
+        ],
+        [
+          7,
+          "spawn",
+          302.831708
+        ],
+        [
+          8,
+          "spawn",
+          302.832791
+        ],
+        [
+          9,
+          "spawn",
+          302.833916
+        ],
+        [
+          1,
+          "exit",
+          1958.788125
+        ],
+        [
+          2,
+          "exit",
+          1958.823125
+        ],
+        [
+          3,
+          "exit",
+          1958.830333
+        ],
+        [
+          7,
+          "exit",
+          1958.83725
+        ],
+        [
+          4,
+          "exit",
+          1958.842291
+        ],
+        [
+          6,
+          "exit",
+          1958.847875
+        ],
+        [
+          5,
+          "exit",
+          1958.852625
+        ],
+        [
+          9,
+          "exit",
+          1958.858875
+        ],
+        [
+          8,
+          "exit",
+          1958.864333
+        ]
+      ]
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 1958903916,
+      "rss": 1790918656,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-003",
+    "id": "E3",
+    "runtime": "bun",
+    "side": "S",
+    "receipt": "0ad48a3416d111c1416d8b751653166573a4a2c9790ae732c6ac62640e42bfb2",
+    "decision": {
+      "width": 0,
+      "reason": "serial",
+      "logical": 10,
+      "groups": 4,
+      "maximum": 0,
+      "available": 0,
+      "actual": 0,
+      "slots": [],
+      "placement": [],
+      "origin": {
+        "width": [
+          "request",
+          "policy",
+          "rules",
+          0
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "engine",
+          "rules",
+          2
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        },
+        {
+          "path": [
+            "project",
+            "executionPolicy",
+            "rules",
+            0
+          ],
+          "limit": 4
+        }
+      ],
+      "goal": "throughput",
+      "scores": {},
+      "learning": "serial",
+      "activeSlots": 0,
+      "reused": 0,
+      "launched": 0
+    },
+    "life": {
+      "created": 0,
+      "ended": 0,
+      "high": 0,
+      "events": []
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 1032376333,
+      "rss": 251576320,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-003",
+    "id": "E3",
+    "runtime": "bun",
+    "side": "M",
+    "receipt": "0ad48a3416d111c1416d8b751653166573a4a2c9790ae732c6ac62640e42bfb2",
+    "decision": {
+      "width": 4,
+      "reason": "sample",
+      "logical": 10,
+      "groups": 4,
+      "maximum": 4,
+      "available": 4,
+      "actual": 4,
+      "slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "placement": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "origin": {
+        "width": [
+          "engine",
+          "rules",
+          1
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "engine",
+          "rules",
+          2
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        },
+        {
+          "path": [
+            "project",
+            "executionPolicy",
+            "rules",
+            0
+          ],
+          "limit": 4
+        }
+      ],
+      "goal": "throughput",
+      "scores": {
+        "4": 2405
+      },
+      "winner": 4,
+      "learning": "observed",
+      "activeSlots": 4,
+      "reused": 4,
+      "launched": 0
+    },
+    "life": {
+      "created": 4,
+      "ended": 4,
+      "high": 54195,
+      "events": [
+        [
+          1,
+          "spawn",
+          277.759458
+        ],
+        [
+          2,
+          "spawn",
+          277.773583
+        ],
+        [
+          3,
+          "spawn",
+          277.776458
+        ],
+        [
+          4,
+          "spawn",
+          277.778208
+        ],
+        [
+          1,
+          "exit",
+          963.243208
+        ],
+        [
+          2,
+          "exit",
+          963.308542
+        ],
+        [
+          3,
+          "exit",
+          963.320375
+        ],
+        [
+          4,
+          "exit",
+          963.327125
+        ]
+      ]
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 963388042,
+      "rss": 887521280,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-004",
+    "id": "E3",
+    "runtime": "node",
+    "side": "S",
+    "receipt": "0ad48a3416d111c1416d8b751653166573a4a2c9790ae732c6ac62640e42bfb2",
+    "decision": {
+      "width": 0,
+      "reason": "serial",
+      "logical": 10,
+      "groups": 4,
+      "maximum": 0,
+      "available": 0,
+      "actual": 0,
+      "slots": [],
+      "placement": [],
+      "origin": {
+        "width": [
+          "request",
+          "policy",
+          "rules",
+          0
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "engine",
+          "rules",
+          2
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        },
+        {
+          "path": [
+            "project",
+            "executionPolicy",
+            "rules",
+            0
+          ],
+          "limit": 4
+        }
+      ],
+      "goal": "throughput",
+      "scores": {},
+      "learning": "serial",
+      "activeSlots": 0,
+      "reused": 0,
+      "launched": 0
+    },
+    "life": {
+      "created": 0,
+      "ended": 0,
+      "high": 0,
+      "events": []
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 728733541,
+      "rss": 140591104,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-004",
+    "id": "E3",
+    "runtime": "node",
+    "side": "M",
+    "receipt": "0ad48a3416d111c1416d8b751653166573a4a2c9790ae732c6ac62640e42bfb2",
+    "decision": {
+      "width": 4,
+      "reason": "sample",
+      "logical": 10,
+      "groups": 4,
+      "maximum": 4,
+      "available": 4,
+      "actual": 4,
+      "slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "placement": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "origin": {
+        "width": [
+          "engine",
+          "rules",
+          1
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "engine",
+          "rules",
+          2
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        },
+        {
+          "path": [
+            "project",
+            "executionPolicy",
+            "rules",
+            0
+          ],
+          "limit": 4
+        }
+      ],
+      "goal": "throughput",
+      "scores": {
+        "4": 2069
+      },
+      "winner": 4,
+      "learning": "observed",
+      "activeSlots": 4,
+      "reused": 4,
+      "launched": 0
+    },
+    "life": {
+      "created": 4,
+      "ended": 4,
+      "high": 54195,
+      "events": [
+        [
+          1,
+          "spawn",
+          169.482875
+        ],
+        [
+          2,
+          "spawn",
+          169.5005
+        ],
+        [
+          3,
+          "spawn",
+          169.526833
+        ],
+        [
+          4,
+          "spawn",
+          169.586792
+        ],
+        [
+          1,
+          "exit",
+          671.909083
+        ],
+        [
+          3,
+          "exit",
+          671.959042
+        ],
+        [
+          4,
+          "exit",
+          672.296
+        ],
+        [
+          2,
+          "exit",
+          672.316792
+        ]
+      ]
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 672405958,
+      "rss": 456540160,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-005",
+    "id": "E5",
+    "runtime": "node",
+    "side": "S",
+    "receipt": "f8bccd04f374dcbd20eccf59f6c3466fe726d664443e37e44ffe85111f61a774",
+    "decision": {
+      "width": 0,
+      "reason": "serial",
+      "logical": 10,
+      "groups": 6,
+      "maximum": 0,
+      "available": 0,
+      "actual": 0,
+      "slots": [],
+      "placement": [],
+      "origin": {
+        "width": [
+          "request",
+          "policy",
+          "rules",
+          0
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "engine",
+          "rules",
+          2
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        },
+        {
+          "path": [
+            "project",
+            "executionPolicy",
+            "rules",
+            0
+          ],
+          "limit": 2
+        }
+      ],
+      "goal": "throughput",
+      "scores": {},
+      "learning": "serial",
+      "activeSlots": 0,
+      "reused": 0,
+      "launched": 0
+    },
+    "life": {
+      "created": 0,
+      "ended": 0,
+      "high": 0,
+      "events": []
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 244193166,
+      "rss": 140279808,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-005",
+    "id": "E5",
+    "runtime": "node",
+    "side": "M",
+    "receipt": "f8bccd04f374dcbd20eccf59f6c3466fe726d664443e37e44ffe85111f61a774",
+    "decision": {
+      "width": 2,
+      "reason": "fixed",
+      "logical": 10,
+      "groups": 6,
+      "maximum": 2,
+      "available": 2,
+      "actual": 2,
+      "slots": [
+        0,
+        1
+      ],
+      "placement": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": {
+        "width": [
+          "request",
+          "policy",
+          "rules",
+          0
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "request",
+          "policy",
+          "rules",
+          1
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        },
+        {
+          "path": [
+            "project",
+            "executionPolicy",
+            "rules",
+            0
+          ],
+          "limit": 2
+        }
+      ],
+      "goal": "throughput",
+      "scores": {},
+      "learning": "fixed",
+      "activeSlots": 2,
+      "reused": 2,
+      "launched": 0
+    },
+    "life": {
+      "created": 2,
+      "ended": 2,
+      "high": 8463,
+      "events": [
+        [
+          1,
+          "spawn",
+          171.442584
+        ],
+        [
+          2,
+          "spawn",
+          171.459084
+        ],
+        [
+          2,
+          "exit",
+          473.408709
+        ],
+        [
+          1,
+          "exit",
+          473.8055
+        ]
+      ]
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 473916959,
+      "rss": 290275328,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-006",
+    "id": "E5",
+    "runtime": "bun",
+    "side": "S",
+    "receipt": "f8bccd04f374dcbd20eccf59f6c3466fe726d664443e37e44ffe85111f61a774",
+    "decision": {
+      "width": 0,
+      "reason": "serial",
+      "logical": 10,
+      "groups": 6,
+      "maximum": 0,
+      "available": 0,
+      "actual": 0,
+      "slots": [],
+      "placement": [],
+      "origin": {
+        "width": [
+          "request",
+          "policy",
+          "rules",
+          0
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "engine",
+          "rules",
+          2
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        },
+        {
+          "path": [
+            "project",
+            "executionPolicy",
+            "rules",
+            0
+          ],
+          "limit": 2
+        }
+      ],
+      "goal": "throughput",
+      "scores": {},
+      "learning": "serial",
+      "activeSlots": 0,
+      "reused": 0,
+      "launched": 0
+    },
+    "life": {
+      "created": 0,
+      "ended": 0,
+      "high": 0,
+      "events": []
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 388311042,
+      "rss": 242073600,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  },
+  {
+    "key": "L-006",
+    "id": "E5",
+    "runtime": "bun",
+    "side": "M",
+    "receipt": "f8bccd04f374dcbd20eccf59f6c3466fe726d664443e37e44ffe85111f61a774",
+    "decision": {
+      "width": 2,
+      "reason": "fixed",
+      "logical": 10,
+      "groups": 6,
+      "maximum": 2,
+      "available": 2,
+      "actual": 2,
+      "slots": [
+        0,
+        1
+      ],
+      "placement": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "origin": {
+        "width": [
+          "request",
+          "policy",
+          "rules",
+          0
+        ],
+        "goal": [
+          "engine",
+          "rules",
+          3
+        ],
+        "placement": [
+          "request",
+          "policy",
+          "rules",
+          1
+        ]
+      },
+      "constraints": [
+        {
+          "path": [
+            "engine",
+            "rules",
+            0
+          ],
+          "limit": 9
+        },
+        {
+          "path": [
+            "project",
+            "executionPolicy",
+            "rules",
+            0
+          ],
+          "limit": 2
+        }
+      ],
+      "goal": "throughput",
+      "scores": {},
+      "learning": "fixed",
+      "activeSlots": 2,
+      "reused": 2,
+      "launched": 0
+    },
+    "life": {
+      "created": 2,
+      "ended": 2,
+      "high": 8463,
+      "events": [
+        [
+          1,
+          "spawn",
+          277.269667
+        ],
+        [
+          2,
+          "spawn",
+          277.282292
+        ],
+        [
+          1,
+          "exit",
+          724.340125
+        ],
+        [
+          2,
+          "exit",
+          724.397
+        ]
+      ]
+    },
+    "final": {
+      "phase": "end",
+      "seq": 0,
+      "ns": 724440334,
+      "rss": 525533184,
+      "used": 0,
+      "retiring": 0,
+      "pending": 0,
+      "bytes": 0,
+      "idle": 0,
+      "limit": 9,
+      "live": 0
+    }
+  }
+]

@@ -1,0 +1,427 @@
+entry points · everlight-engine/spatial is not classified
+entry points · everlight-engine/weights is not classified
+entry points · everlight-engine/constraints is not classified
+entry points · everlight-engine/solver is not classified
+entry points · everlight-engine/curves is not classified
+entry points · everlight-engine/ui/jsx-runtime is not classified
+entry points · everlight-engine/ui/jsx-dev-runtime is not classified
+entry points · @everlight/articulation is not classified
+entry points · @everlight/cloth is not classified
+entry points · @everlight/contact is not classified
+entry points · @everlight/deformation is not classified
+entry points · @everlight/dynamics is not classified
+entry points · @everlight/editor/panels is not classified
+entry points · @everlight/face is not classified
+entry points · @everlight/foundation is not classified
+entry points · @everlight/foundation/tools is not classified
+entry points · @everlight/foundation/examples is not classified
+entry points · @everlight/game-ui/dom is not classified
+entry points · @everlight/game-ui/react-dom is not classified
+entry points · @everlight/game-ui/canvas is not classified
+entry points · @everlight/game-ui/gpu is not classified
+entry points · @everlight/game-ui/preview is not classified
+entry points · @everlight/game-ui/portable is not classified
+entry points · @everlight/game-ui/virtual is not classified
+entry points · @everlight/kinematics is not classified
+entry points · @everlight/locomotion is not classified
+entry points · @everlight/motion is not classified
+entry points · @everlight/motion-authoring is not classified
+entry points · @everlight/motion-capture is not classified
+entry points · @everlight/motion-exchange is not classified
+entry points · @everlight/motion-inspect is not classified
+entry points · @everlight/motion-interaction is not classified
+entry points · @everlight/motion-policy is not classified
+entry points · @everlight/motion-runtime is not classified
+entry points · @everlight/motion-search is not classified
+entry points · @everlight/motion-synthesis is not classified
+entry points · @everlight/physical-control is not classified
+entry points · @everlight/physics-rapier is not classified
+entry points · @everlight/pose is not classified
+entry points · @everlight/procedural-motion is not classified
+entry points · @everlight/procedural-world is not classified
+entry points · @everlight/procedural-world/authoring is not classified
+entry points · @everlight/procedural-world/terrain is not classified
+entry points · @everlight/procedural-world/runtime is not classified
+entry points · @everlight/procedural-world/host is not classified
+entry points · @everlight/rendering/geometry-build is not classified
+entry points · @everlight/rendering/offline is not classified
+entry points · @everlight/rendering/tracing is not classified
+entry points · @everlight/rendering/offline/node is not classified
+entry points · @everlight/retarget is not classified
+entry points · @everlight/rigging is not classified
+entry points · @everlight/secondary is not classified
+entry points · @everlight/skinning is not classified
+entry points · @everlight/strands is not classified
+entry points · @everlight/tissue is not classified
+entry points · @everlight/trajectory is not classified
+everlight-engine/authoring · ProjectControl is not classified
+everlight-engine/authoring · ProjectFile is not classified
+everlight-engine/authoring · ProjectLimits is not classified
+everlight-engine/authoring · ProjectModule is not classified
+everlight-engine/authoring · ProjectRoot is not classified
+everlight-engine/authoring · ProjectSnapshot is not classified
+everlight-engine/authoring · ProjectSource is not classified
+everlight-engine/authoring · ProjectSource.resolve is not classified
+everlight-engine/authoring · ProjectSource.span is not classified
+everlight-engine/authoring · packModelProject is not classified
+everlight-engine/authoring · projectDigest is not classified
+everlight-engine/authoring · projectLimits is not classified
+everlight-engine/authoring · readModelProject is not classified
+everlight-engine/authoring · readModelProjectSync is not classified
+everlight-engine/authoring · readProjectImports is not classified
+everlight-engine/authoring · setProjectValues is not classified
+everlight-engine/execution · Boundary is not classified
+everlight-engine/execution · Bundle is not classified
+everlight-engine/execution · Candidate is not classified
+everlight-engine/execution · Contributor is not classified
+everlight-engine/execution · Receiver is not classified
+everlight-engine/execution · Candidate.discard is not classified
+everlight-engine/execution · Candidate.install is not classified
+everlight-engine/execution · Contributor.read is not classified
+everlight-engine/execution · Receiver.prepare is not classified
+everlight-engine/execution · bundleSchema is not classified
+everlight-engine/execution · capture is not classified
+everlight-engine/execution · restore is not classified
+everlight-engine/signals · FilterMemory is not classified
+everlight-engine/signals · waveform is not classified
+everlight-engine/animation · AnimationAsset is not classified
+everlight-engine/animation · AnimationNodeTrace is not classified
+everlight-engine/animation · AnimationOperation is not classified
+everlight-engine/animation · AnimationPlan is not classified
+everlight-engine/animation · AnimationPort is not classified
+everlight-engine/animation · AnimationProvider is not classified
+everlight-engine/animation · AnimationRef is not classified
+everlight-engine/animation · AnimationSample is not classified
+everlight-engine/animation · AnimationSource is not classified
+everlight-engine/animation · BoundAnimation is not classified
+everlight-engine/animation · AnimationPlan.bind is not classified
+everlight-engine/animation · BoundAnimation.evaluate is not classified
+everlight-engine/animation · animationCall is not classified
+everlight-engine/animation · animationOperation is not classified
+everlight-engine/animation · animationRecipe is not classified
+everlight-engine/animation · animationRefSchema is not classified
+everlight-engine/animation · animationRevisionScope is not classified
+everlight-engine/animation · animationSourceSchema is not classified
+everlight-engine/animation · animationSubgraph is not classified
+everlight-engine/animation · compileAnimationSource is not classified
+everlight-engine/physics · Body is not classified
+everlight-engine/physics · Capacity is not classified
+everlight-engine/physics · CastHit is not classified
+everlight-engine/physics · Contact3 is not classified
+everlight-engine/physics · Device is not classified
+everlight-engine/physics · Foot is not classified
+everlight-engine/physics · Geometry is not classified
+everlight-engine/physics · Interval is not classified
+everlight-engine/physics · Leg3 is not classified
+everlight-engine/physics · Member is not classified
+everlight-engine/physics · Motion is not classified
+everlight-engine/physics · Part is not classified
+everlight-engine/physics · Plan is not classified
+everlight-engine/physics · Position is not classified
+everlight-engine/physics · Scene is not classified
+everlight-engine/physics · Session is not classified
+everlight-engine/physics · Shape is not classified
+everlight-engine/physics · SolveInput is not classified
+everlight-engine/physics · Solved is not classified
+everlight-engine/physics · SpaceBox is not classified
+everlight-engine/physics · SpaceRead is not classified
+everlight-engine/physics · SpaceRound is not classified
+everlight-engine/physics · SpaceShape is not classified
+everlight-engine/physics · Step is not classified
+everlight-engine/physics · Subject is not classified
+everlight-engine/physics · Sweep is not classified
+everlight-engine/physics · TraceHit is not classified
+everlight-engine/physics · Travel is not classified
+everlight-engine/physics · TravelOptions is not classified
+everlight-engine/physics · Device.solve is not classified
+everlight-engine/physics · Plan.open is not classified
+everlight-engine/physics · Session.close is not classified
+everlight-engine/physics · Session.current is not classified
+everlight-engine/physics · Session.prepare is not classified
+everlight-engine/physics · Step.discard is not classified
+everlight-engine/physics · Step.install is not classified
+everlight-engine/physics · Step.move is not classified
+everlight-engine/physics · Step.seal is not classified
+everlight-engine/physics · allows is not classified
+everlight-engine/physics · body is not classified
+everlight-engine/physics · bodySchema is not classified
+everlight-engine/physics · box is not classified
+everlight-engine/physics · capsuleY is not classified
+everlight-engine/physics · cast is not classified
+everlight-engine/physics · compileScene is not classified
+everlight-engine/physics · fits is not classified
+everlight-engine/physics · mesh is not classified
+everlight-engine/physics · overlaps is not classified
+everlight-engine/physics · scene is not classified
+everlight-engine/physics · sceneSchema is not classified
+everlight-engine/physics · shapeSchema is not classified
+everlight-engine/physics · sphere is not classified
+everlight-engine/physics · subjectSchema is not classified
+everlight-engine/physics · trace is not classified
+everlight-engine/physics · traceShapes is not classified
+everlight-engine/physics · travel is not classified
+everlight-engine/field · DistanceSurface is not classified
+everlight-engine/field · Flow is not classified
+everlight-engine/field · InsideSign is not classified
+everlight-engine/field · MappedFlow is not classified
+everlight-engine/field · MappedScalar is not classified
+everlight-engine/field · TriangleSurface is not classified
+everlight-engine/field · ValueRole is not classified
+everlight-engine/field · VolumeField is not classified
+everlight-engine/field · field is not classified
+everlight-engine/ui · Action is not classified
+everlight-engine/ui · Catalog is not classified
+everlight-engine/ui · Compiled is not classified
+everlight-engine/ui · Definition is not classified
+everlight-engine/ui · Edit is not classified
+everlight-engine/ui · Effect is not classified
+everlight-engine/ui · Fields is not classified
+everlight-engine/ui · Identity is not classified
+everlight-engine/ui · Link is not classified
+everlight-engine/ui · Origin is not classified
+everlight-engine/ui · Part is not classified
+everlight-engine/ui · Placement is not classified
+everlight-engine/ui · Port is not classified
+everlight-engine/ui · Ports is not classified
+everlight-engine/ui · Profile is not classified
+everlight-engine/ui · Ref is not classified
+everlight-engine/ui · Rule is not classified
+everlight-engine/ui · SlotContract is not classified
+everlight-engine/ui · UIHost is not classified
+everlight-engine/ui · UIScope is not classified
+everlight-engine/ui · UISession is not classified
+everlight-engine/ui · ViewNode is not classified
+everlight-engine/ui · Screen.invalidatePress is not classified
+everlight-engine/ui · UIHost.allowed is not classified
+everlight-engine/ui · UIHost.emit is not classified
+everlight-engine/ui · UIHost.request is not classified
+everlight-engine/ui · UISession.begin is not classified
+everlight-engine/ui · UISession.cancel is not classified
+everlight-engine/ui · UISession.dispatch is not classified
+everlight-engine/ui · UISession.dispose is not classified
+everlight-engine/ui · UISession.inspect is not classified
+everlight-engine/ui · UISession.invalidate is not classified
+everlight-engine/ui · UISession.read is not classified
+everlight-engine/ui · UISession.release is not classified
+everlight-engine/ui · UISession.revoke is not classified
+everlight-engine/ui · UISession.subscribe is not classified
+everlight-engine/ui · UISession.update is not classified
+everlight-engine/ui · migrateUI is not classified
+everlight-engine/ui · observeInterface is not classified
+everlight-engine/ui · sampledRatio is not classified
+everlight-engine/ui · ui is not classified
+everlight-engine/time · ClockAnchors is not classified
+everlight-engine/time · ClockRate is not classified
+everlight-engine/time · ClockReading is not classified
+everlight-engine/time · ClockSamples is not classified
+everlight-engine/time · DelayBuffer is not classified
+everlight-engine/time · Resampled is not classified
+everlight-engine/time · SamplingClock is not classified
+everlight-engine/time · TimedSample is not classified
+everlight-engine/time · time is not classified
+@everlight/cinematic-production/node · png is not classified
+@everlight/cli · DocumentStamp is not classified
+@everlight/cli · Documents.commitFrom is not classified
+@everlight/cli · Documents.snapshot is not classified
+@everlight/cli/workspace · layoutVersion is not classified
+@everlight/editor/project · Binding is not classified
+@everlight/editor/project · BoundPanel is not classified
+@everlight/editor/project · Control is not classified
+@everlight/editor/project · ControlStep is not classified
+@everlight/editor/project · Kit is not classified
+@everlight/editor/project · PanelDefinition is not classified
+@everlight/editor/project · PanelOptions is not classified
+@everlight/editor/project · PanelPorts is not classified
+@everlight/editor/project · Plan is not classified
+@everlight/editor/project · PreviewSnapshot is not classified
+@everlight/editor/project · WidgetDocument is not classified
+@everlight/editor/project · WidgetField is not classified
+@everlight/editor/project · WidgetOriginFile is not classified
+@everlight/editor/project · WidgetProjectOptions is not classified
+@everlight/editor/project · WidgetSample is not classified
+@everlight/editor/project · WidgetToolOptions is not classified
+@everlight/editor/project · WidgetDocument.apply is not classified
+@everlight/editor/project · WidgetDocument.follow is not classified
+@everlight/editor/project · WidgetDocument.open is not classified
+@everlight/editor/project · WidgetDocument.preview is not classified
+@everlight/editor/project · WidgetDocument.read is not classified
+@everlight/editor/project · WidgetDocument.redo is not classified
+@everlight/editor/project · WidgetDocument.reviewer is not classified
+@everlight/editor/project · WidgetDocument.save is not classified
+@everlight/editor/project · WidgetDocument.undo is not classified
+@everlight/editor/project · WidgetProjectOptions.allowed is not classified
+@everlight/editor/project · WidgetSample.read is not classified
+@everlight/editor/project · WidgetSample.subscribe is not classified
+@everlight/editor/project · WidgetToolOptions.sample is not classified
+@everlight/editor/project · defineBoundPanel is not classified
+@everlight/editor/project · definePanel is not classified
+@everlight/editor/project · defineWidgetTool is not classified
+@everlight/editor/project · deriveInspector is not classified
+@everlight/editor/project · derivePanel is not classified
+@everlight/editor/project · editorPanels is not classified
+@everlight/editor/project · exportKit is not classified
+@everlight/editor/project · panelPorts is not classified
+@everlight/editor/project · panelSlot is not classified
+@everlight/editor/project · panelView is not classified
+@everlight/editor/project · propertyPanel is not classified
+@everlight/editor/project · readBoundPanel is not classified
+@everlight/editor/project · readKit is not classified
+@everlight/editor/project · requiredSlots is not classified
+@everlight/editor/project · restoreWidgetDocument is not classified
+@everlight/editor/project · rowsOf is not classified
+@everlight/editor/project · structureInspector is not classified
+@everlight/editor/project · traceWidgetOrigin is not classified
+@everlight/editor/project · widgetDocument is not classified
+@everlight/editor/project · writePanelKit is not classified
+@everlight/rendering · Evaluation is not classified
+@everlight/rendering · ExecutionPolicy is not classified
+@everlight/rendering · SurfaceGraph is not classified
+@everlight/rendering · WorkOp is not classified
+@everlight/rendering · WorkPlan is not classified
+@everlight/rendering/features · FarLinkedPlan is not classified
+@everlight/rendering/features · FarPlan is not classified
+@everlight/rendering/features · FarRoles is not classified
+@everlight/rendering/features · Footprint is not classified
+@everlight/rendering/features · ScatterSources.eligible is not classified
+@everlight/rendering/features · boundedHit is not classified
+@everlight/rendering/features · far is not classified
+@everlight/rendering/features · farAppearance is not classified
+@everlight/rendering/features · farCalls is not classified
+@everlight/rendering/features · farClipmap is not classified
+@everlight/rendering/features · farCoverage is not classified
+@everlight/rendering/features · farFrame is not classified
+@everlight/rendering/features · farGroup is not classified
+@everlight/rendering/features · farImpostor is not classified
+@everlight/rendering/features · farOcclusion is not classified
+@everlight/rendering/features · farOptions is not classified
+@everlight/rendering/features · farSampling is not classified
+@everlight/rendering/features · farSurface is not classified
+@everlight/rendering/features · farTemporalResolve is not classified
+@everlight/rendering/features · farVoxel is not classified
+@everlight/rendering/features · opaqueLimit is not classified
+@everlight/rendering/features · planReuse is not classified
+@everlight/rendering/features · propagate is not classified
+@everlight/rendering/features · surfaceObservation is not classified
+@everlight/rendering/material · defineMaterialOperation is not classified
+@everlight/rendering/material · latticePages is not classified
+@everlight/rendering/material · materialLattice is not classified
+@everlight/rendering/material · partitionSurface is not classified
+@everlight/rendering/material · recordSurface is not classified
+@everlight/rendering/host · CacheStats is not classified
+@everlight/rendering/host · Cell is not classified
+@everlight/rendering/host · Choice is not classified
+@everlight/rendering/host · Demand is not classified
+@everlight/rendering/host · Deposit is not classified
+@everlight/rendering/host · DepthDisplay is not classified
+@everlight/rendering/host · DepthLease is not classified
+@everlight/rendering/host · DisplayIdentity is not classified
+@everlight/rendering/host · Draw is not classified
+@everlight/rendering/host · Eye is not classified
+@everlight/rendering/host · FarAsset is not classified
+@everlight/rendering/host · FarDirectory is not classified
+@everlight/rendering/host · FarInstance is not classified
+@everlight/rendering/host · FarLimits is not classified
+@everlight/rendering/host · FarPayload is not classified
+@everlight/rendering/host · FarRead is not classified
+@everlight/rendering/host · FarReport is not classified
+@everlight/rendering/host · FarSceneInputs is not classified
+@everlight/rendering/host · GeometryBudget is not classified
+@everlight/rendering/host · GeometryPage is not classified
+@everlight/rendering/host · GeometryPolicy is not classified
+@everlight/rendering/host · GeometrySource is not classified
+@everlight/rendering/host · GeometryStats is not classified
+@everlight/rendering/host · GeometryView is not classified
+@everlight/rendering/host · HierarchyMetrics is not classified
+@everlight/rendering/host · Lease is not classified
+@everlight/rendering/host · Lookup is not classified
+@everlight/rendering/host · OwnerTable is not classified
+@everlight/rendering/host · Page is not classified
+@everlight/rendering/host · PagePipeline is not classified
+@everlight/rendering/host · Part is not classified
+@everlight/rendering/host · Provider is not classified
+@everlight/rendering/host · Publication is not classified
+@everlight/rendering/host · Ref is not classified
+@everlight/rendering/host · Request is not classified
+@everlight/rendering/host · SceneUpdate is not classified
+@everlight/rendering/host · SceneVersion is not classified
+@everlight/rendering/host · Session is not classified
+@everlight/rendering/host · SessionOptions is not classified
+@everlight/rendering/host · SessionStats is not classified
+@everlight/rendering/host · SourceVersion is not classified
+@everlight/rendering/host · VirtualGeometry is not classified
+@everlight/rendering/host · VirtualMesh is not classified
+@everlight/rendering/host · DepthLease.active is not classified
+@everlight/rendering/host · DepthLease.read is not classified
+@everlight/rendering/host · DepthLease.release is not classified
+@everlight/rendering/host · FarDirectory.visibility is not classified
+@everlight/rendering/host · FarSceneInputs.observe is not classified
+@everlight/rendering/host · FarSceneInputs.payload is not classified
+@everlight/rendering/host · GeometrySource.load is not classified
+@everlight/rendering/host · PagePipeline.decode is not classified
+@everlight/rendering/host · PagePipeline.release is not classified
+@everlight/rendering/host · PagePipeline.stage is not classified
+@everlight/rendering/host · Provider.read is not classified
+@everlight/rendering/host · Session.abort is not classified
+@everlight/rendering/host · Session.adopt is not classified
+@everlight/rendering/host · Session.complete is not classified
+@everlight/rendering/host · Session.dispose is not classified
+@everlight/rendering/host · Session.flush is not classified
+@everlight/rendering/host · Session.prepare is not classified
+@everlight/rendering/host · Session.previous is not classified
+@everlight/rendering/host · Session.read is not classified
+@everlight/rendering/host · Session.replace is not classified
+@everlight/rendering/host · Session.retire is not classified
+@everlight/rendering/host · Session.stats is not classified
+@everlight/rendering/host · SessionOptions.accepted is not classified
+@everlight/rendering/host · SessionOptions.decode is not classified
+@everlight/rendering/host · SessionOptions.module is not classified
+@everlight/rendering/host · SessionOptions.release is not classified
+@everlight/rendering/host · SessionOptions.reserve is not classified
+@everlight/rendering/host · SessionOptions.select is not classified
+@everlight/rendering/host · SessionOptions.stage is not classified
+@everlight/rendering/host · ViewOptions.onReadback is not classified
+@everlight/rendering/host · VirtualGeometry.clear is not classified
+@everlight/rendering/host · VirtualGeometry.dispose is not classified
+@everlight/rendering/host · VirtualGeometry.feedback is not classified
+@everlight/rendering/host · VirtualGeometry.resolve is not classified
+@everlight/rendering/host · bindFarScene is not classified
+@everlight/rendering/host · createFarSession is not classified
+@everlight/rendering/host · createVirtualGeometry is not classified
+@everlight/rendering/host · decodeGeometryPage is not classified
+@everlight/rendering/host · depth is not classified
+@everlight/rendering/host · farDepthProof is not classified
+@everlight/rendering/host · farDrawHost is not classified
+@everlight/rendering/host · farHierarchy is not classified
+@everlight/rendering/host · farLimits is not classified
+@everlight/rendering/host · farPageDigest is not classified
+@everlight/rendering/host · farSpace is not classified
+@everlight/rendering/host · inspectPixels is not classified
+@everlight/rendering/host · instanceChanges is not classified
+@everlight/rendering/host · instancePublisher is not classified
+@everlight/rendering/host · openGeometrySource is not classified
+@everlight/rendering/host · packFarAsset is not classified
+@everlight/rendering/host · prepareDelta is not classified
+@everlight/rendering/host · withFarScene is not classified
+@everlight/rendering/integration · GroupHooks is not classified
+@everlight/rendering/integration · CharacterViewOptions.onReadback is not classified
+@everlight/rendering/integration · GroupHooks.onAccepted is not classified
+@everlight/rendering/device · DisplayCost is not classified
+@everlight/rendering/device · DisplayTrace is not classified
+@everlight/rendering/device · TimingBook is not classified
+@everlight/rendering/device · Device.measureGroup is not classified
+@everlight/rendering/device · DisplayTrace.accept is not classified
+@everlight/rendering/device · DisplayTrace.close is not classified
+@everlight/rendering/device · DisplayTrace.expire is not classified
+@everlight/rendering/device · DisplayTrace.observe is not classified
+@everlight/rendering/device · RecordingDevice.measureGroup is not classified
+@everlight/rendering/device · TimingBook.bind is not classified
+@everlight/rendering/device · TimingBook.drain is not classified
+@everlight/rendering/device · TimingBook.finish is not classified
+@everlight/rendering/device · TimingBook.frame is not classified
+@everlight/rendering/device · TimingBook.observe is not classified
+@everlight/rendering/device · TimingBook.owns is not classified
+@everlight/rendering/device · TimingBook.submit is not classified
+@everlight/rendering/device · displayTrace is not classified
+@everlight/rendering/device · timingBook is not classified
+@everlight/rendering/webgpu · WebGPUDevice.measureGroup is not classified
+@everlight/rendering/webgl2 · WebGL2Device.measureGroup is not classified

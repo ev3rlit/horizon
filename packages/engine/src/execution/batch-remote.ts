@@ -1,3 +1,4 @@
+import { badReceipt } from '../cpu/cleanup.js'
 import type { CpuLease } from '../cpu/internal.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { asIssue, EngineFault } from '../result.js'
@@ -26,13 +27,40 @@ async function together<T>(calls: Promise<T>[]) {
   return results.map((r) => (r as PromiseFulfilledResult<T>).value)
 }
 
-export async function remoteBatch(plan: BatchPlan, lease: CpuLease, placement: 'sessions' | 'prepare') {
+// Planning and installation use the identical ordered subset, including resume data.
+export function installation(
+  plan: BatchPlan,
+  width: number,
+  placement: 'sessions' | 'prepare',
+  assignment?: readonly number[],
+) {
+  const { source, resume } = plan
+  const lane = (index: number) => assignment?.[index] ?? index % width
+  const groups = Array.from({ length: width }, (_, slot) =>
+    [...plan.ids.values()].filter((i) => placement === 'prepare' || lane(i) === slot),
+  )
+  const packets = groups.map((indices, slot) => ({
+    phase: 'install',
+    placement,
+    slot,
+    width,
+    source: { ...source, sessions: indices.map((i) => source.sessions[i]) },
+    ...(resume && { resume: { ...resume, sessions: indices.map((i) => resume.sessions[i]) } }),
+  }))
+  return { lane, groups, packets }
+}
+
+export async function remoteBatch(
+  plan: BatchPlan,
+  lease: CpuLease,
+  placement: 'sessions' | 'prepare',
+  assignment?: readonly number[],
+) {
   const width = lease.slots.length
   const slots = lease.slots.map((_, i) => i)
   const last = slots.map(() => 0)
-  const split = placement === 'prepare'
-  const groups = slots.map((slot) => [...plan.ids.values()].filter((i) => split || i % width === slot))
-  const { source, resume } = plan
+  const { groups, lane, packets } = installation(plan, width, placement, assignment)
+  const { source } = plan
   async function send<T>(slot: number, packet: unknown, signal?: AbortSignal): Promise<T> {
     try {
       return (await lease.call(slot, 'execution', packet, { signal })) as T
@@ -47,16 +75,8 @@ export async function remoteBatch(plan: BatchPlan, lease: CpuLease, placement: '
   }
   await together(
     slots.map(async (slot) => {
-      const indices = groups[slot]
-      const subset = { ...source, sessions: indices.map((i) => source.sessions[i]) }
-      const request = {
-        phase: 'install',
-        placement,
-        slot,
-        width,
-        source: subset,
-        ...(resume && { resume: { ...resume, sessions: indices.map((i) => resume.sessions[i]) } }),
-      }
+      const request = packets[slot]
+      const subset = request.source
       const reply = await send(slot, request)
       if (
         !sameData(reply, {
@@ -78,7 +98,7 @@ export async function remoteBatch(plan: BatchPlan, lease: CpuLease, placement: '
       await together(
         slots.map(async (slot) => {
           const subset = items
-            .filter((i) => i.index % width === slot)
+            .filter((i) => lane(i.index) === slot)
             .map(({ request, ordinal }) => ({ request, ordinal }))
           if (!subset.length) return
           const reply = await send<{
@@ -186,11 +206,16 @@ export async function remoteBatch(plan: BatchPlan, lease: CpuLease, placement: '
       )
       return sessions
     },
-    async release() {
+    async release(lastPublished?: number) {
       await together(
         slots.map(async (slot) => {
           const packet = { phase: 'release', previous: last[slot] }
-          if (!sameData(await send(slot, packet), packet)) reject('workerProtocol')
+          try {
+            if (!sameData(await send(slot, packet), packet)) reject('workerProtocol')
+          } catch (error) {
+            if (lastPublished === undefined) throw error
+            throw badReceipt(lease, slot, lastPublished, asIssue(error))
+          }
         }),
       )
     },

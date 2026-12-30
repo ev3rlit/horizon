@@ -1,0 +1,1 @@
+{"arms": 16, "decisions": 256, "hosts": {"chrome": {"pairs": 4}, "node": {"pairs": 4}}, "pairs": 8, "partial": false, "phase": "B1", "requests": 13760, "rounds": 4096, "terrain_rows": 16384, "tickets": 49152, "updates": 256, "warm_rechecks": 8, "workers": 64}

@@ -1,0 +1,86 @@
+[
+  {
+    "input": "equal",
+    "id": "R",
+    "boundary": "0f74e03992fa528bd7a7379fe66acf3b00cc48d0af86fec3a570b801f70aa17d",
+    "matchingArms": 16,
+    "from": 61,
+    "to": 120,
+    "placement": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "learning": "resumed",
+    "launched": 2,
+    "reused": 0,
+    "activeSlots": 2,
+    "restored": "6fab4e940d8b45a1143279fd46b80542623afd9fc69376bc0468176a9b4e7d3b"
+  },
+  {
+    "input": "equal",
+    "id": "B",
+    "boundary": "0f74e03992fa528bd7a7379fe66acf3b00cc48d0af86fec3a570b801f70aa17d",
+    "matchingArms": 16,
+    "from": 61,
+    "to": 120,
+    "placement": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "learning": "resumed",
+    "launched": 0,
+    "reused": 2,
+    "activeSlots": 2,
+    "restored": "6fab4e940d8b45a1143279fd46b80542623afd9fc69376bc0468176a9b4e7d3b"
+  },
+  {
+    "input": "skew",
+    "id": "R",
+    "boundary": "9825f33406302f848e8899ff2f065786db198f944c08b225f82bd10fa6340540",
+    "matchingArms": 16,
+    "from": 61,
+    "to": 120,
+    "placement": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "learning": "resumed",
+    "launched": 2,
+    "reused": 0,
+    "activeSlots": 2,
+    "restored": "3d64891af30727e4b770e540064a8a7fca0c56746188e013930eec0f3d6af395"
+  },
+  {
+    "input": "skew",
+    "id": "B",
+    "boundary": "9825f33406302f848e8899ff2f065786db198f944c08b225f82bd10fa6340540",
+    "matchingArms": 16,
+    "from": 61,
+    "to": 120,
+    "placement": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "learning": "resumed",
+    "launched": 0,
+    "reused": 2,
+    "activeSlots": 2,
+    "restored": "3d64891af30727e4b770e540064a8a7fca0c56746188e013930eec0f3d6af395"
+  }
+]
