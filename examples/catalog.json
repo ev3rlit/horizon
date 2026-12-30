@@ -1,6 +1,9 @@
 {
   "version": 1,
   "projects": [
+    {"project":"examples/procedural-morphing/tsconfig.json","entries":[
+      {"file":"hose.ts","id":"modeling/morph-hose","export":"hoseSource"}
+    ]},
     {"project":"examples/procedural-modeling/tsconfig.json","entries":[
       {"file":"castella/design.ts","id":"modeling/giraffe","export":"castellaProject"},
       {"file":"motorcycle/design.ts","id":"modeling/motorcycle","export":"motorcycleProject"}

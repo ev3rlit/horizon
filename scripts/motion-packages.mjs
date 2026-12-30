@@ -44,7 +44,9 @@ try {
     ids.push(pkg.name)
     peers.set(
       pkg.name,
-      Object.keys(pkg.peerDependencies).filter((id) => id !== engine.name),
+      Object.keys(pkg.peerDependencies).filter(
+        (id) => id !== engine.name && !Object.hasOwn(engine.dependencies, id),
+      ),
     )
     mkdirSync(dir, { recursive: true })
     const src = 'dist/motion/' + name + '/src'
@@ -73,6 +75,11 @@ try {
     const local = join(role, 'node_modules')
     mkdirSync(local, { recursive: true })
     symlinkSync(core, join(local, engine.name), 'dir')
+    for (const dep of graph[id])
+      for (const name of Object.keys(json(join(installed(dep), 'package.json')).peerDependencies)) {
+        if (Object.hasOwn(engine.dependencies, name) && !readdirSync(local).includes(name))
+          symlinkSync(installed(name), join(local, name), 'dir')
+      }
     for (const dep of graph[id]) copy(installed(dep), join(local, dep))
     const file = join(role, 'consumer.mts')
     writeFileSync(file, 'export * from ' + JSON.stringify(id) + '\n')
@@ -81,6 +88,16 @@ try {
   writeFileSync('dist/motion/install.json', JSON.stringify(graph, null, 2) + '\n')
   const smoke = join(temp, 'consumer.mts')
   const exercise = join(temp, 'reed.mts')
+  // Typecheck the real example against only the installed package exports.
+  const hose = join(temp, 'hose.mts')
+  copy('examples/procedural-morphing/span.ts', join(temp, 'span.mts'))
+  writeFileSync(
+    hose,
+    readFileSync('examples/procedural-morphing/hose.ts', 'utf8').replace(
+      "from './span'",
+      "from './span.mjs'",
+    ),
+  )
   copy('examples/motion/reed.ts', exercise)
   writeFileSync(smoke, ids.map((id) => 'import ' + JSON.stringify(id)).join('\n') + '\n')
   const types = spawnSync(
@@ -98,6 +115,7 @@ try {
       'false',
       smoke,
       exercise,
+      hose,
       ...consumers,
     ],
     { cwd: temp, encoding: 'utf8' },
@@ -122,6 +140,18 @@ try {
     if (!r.ok) throw Error(JSON.stringify(r.error))
     return r.value
   }
+  const { morph } = await load('@everlight/deformation')
+  const sample = await import(pathToFileURL(join(temp, 'hose.mjs')))
+  const saved = json('docs/features/procedural-morphing/span.source.json')
+  assert.deepEqual(sample.hoseSource(), saved)
+  const plan = value(morph.compile(saved))
+  for (const axis of [0, 2]) {
+    const demo = sample.hose(axis, 8)
+    const output = demo.frame(0.4, 0.9)
+    assert.ok(Math.abs(output.positions.at(-1)[axis] - demo.surface.positions.at(-1)[axis] - 0.4) < 1e-9)
+    assert.equal(plan.source.id, demo.plan.source.id)
+    demo.session.dispose()
+  }
   const plant = geometry.create({ key: 'stem', revision: 7, positions: [[1, 0, 0]] })
   for (const linked of [
     reader.json(JSON.stringify(source)),
@@ -135,6 +165,16 @@ try {
   }
   const catalog = json('dist/core/api.json')
   const api = new Map(catalog.functions.flatMap((f) => [f.id, ...f.aliases].map((id) => [id, f])))
+  for (const name of [
+    'morph.offset',
+    'morph.sites',
+    'morph.bridge',
+    'morph.compile',
+    'morph.capture',
+    'deform.mapVertices',
+    'deform.bindBridge',
+  ])
+    assert.ok(api.has('@everlight/deformation#' + name), name)
   const rows = []
   for (const file of readdirSync(docs)
     .filter((x) => /^api-\d+.ko.md$/.test(x))
