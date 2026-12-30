@@ -98,6 +98,16 @@ try {
       "from './span.mjs'",
     ),
   )
+  // Run the same field, custom query and session checks with package exports only.
+  const morphTest = join(temp, 'motion-procedural.test.mts')
+  const fixture = 'docs/features/procedural-morphing/span.source.json'
+  copy(fixture, join(temp, fixture))
+  writeFileSync(
+    morphTest,
+    readFileSync('tests/motion-procedural.test.ts', 'utf8')
+      .replace('../examples/procedural-morphing/span.ts', './span.mjs')
+      .replace('../examples/procedural-morphing/hose.ts', './hose.mjs'),
+  )
   copy('examples/motion/reed.ts', exercise)
   writeFileSync(smoke, ids.map((id) => 'import ' + JSON.stringify(id)).join('\n') + '\n')
   const types = spawnSync(
@@ -111,16 +121,25 @@ try {
       '--moduleResolution',
       'NodeNext',
       '--strict',
+      '--types',
+      'node',
       '--skipLibCheck',
       'false',
       smoke,
       exercise,
       hose,
+      morphTest,
       ...consumers,
     ],
     { cwd: temp, encoding: 'utf8' },
   )
   if (types.status !== 0) throw Error(types.stdout + types.stderr)
+  const checks = spawnSync(process.execPath, ['--test', 'motion-procedural.test.mjs'], {
+    cwd: temp,
+    encoding: 'utf8',
+  })
+  if (checks.status !== 0) throw Error(checks.stdout + checks.stderr)
+  process.stdout.write(checks.stdout)
   for (const file of consumers) {
     const surface = await import(pathToFileURL(file.replace(/\.mts$/, '.mjs')))
     assert.ok(Object.keys(surface).length, file)
@@ -142,7 +161,7 @@ try {
   }
   const { morph } = await load('@everlight/deformation')
   const sample = await import(pathToFileURL(join(temp, 'hose.mjs')))
-  const saved = json('docs/features/procedural-morphing/span.source.json')
+  const saved = json(fixture)
   assert.deepEqual(sample.hoseSource(), saved)
   const plan = value(morph.compile(saved))
   for (const axis of [0, 2]) {
