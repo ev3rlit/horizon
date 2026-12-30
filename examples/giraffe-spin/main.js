@@ -12,6 +12,7 @@ const status = $('loading'),
   evolution = $('evolve'),
   sprint = $('sprint'),
   eat = $('eat'),
+  jump = $('jump'),
   pad = $('pad')
 async function start() {
   const animal = await giraffe(MODEL)
@@ -55,6 +56,9 @@ async function start() {
   }
   $('pause').onclick = pause
   evolution.onclick = change
+  jump.onclick = () => {
+    if (!paused) play.jump()
+  }
   eat.onclick = () => {
     if (!paused) play.eat()
   }
@@ -82,7 +86,7 @@ async function start() {
   function key(e) {
     if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return
     const code = e.code.replace(/^Key/, '').replace(/^Shift(Left|Right)/, 'Shift')
-    if (!['W', 'A', 'S', 'D', 'F', 'Shift', 'P', 'Space'].includes(code)) return
+    if (!['W', 'A', 'S', 'D', 'F', 'Shift', 'P', 'Space', 'E'].includes(code)) return
     e.preventDefault()
     if (e.repeat) return
     const down = e.type === 'keydown'
@@ -91,7 +95,8 @@ async function start() {
       return
     }
     if (paused) return
-    if (down && code === 'Space') play.eat()
+    if (down && code === 'Space') play.jump()
+    if (down && code === 'E') play.eat()
     if (down && ['W', 'A', 'S', 'D'].includes(code)) play.cancel()
     if (down && code === 'F') change()
     if (down) keys.add(code)
@@ -186,8 +191,9 @@ async function start() {
     if (evolveLabel.textContent !== next) evolveLabel.textContent = next
     if (eatLabel.textContent !== state.eatLabel) eatLabel.textContent = state.eatLabel
     eat.classList.toggle('active', !!state.feeding)
+    jump.classList.toggle('active', !!state.jump)
     render(state)
-    overlay(state.progress, state.growing, state.feet, state.running, state.time)
+    overlay(state.progress, state.growing, state.feet, state.jump?.rise ? 0 : state.running, state.time)
     status.hidden = true
     requestAnimationFrame(tick)
   }

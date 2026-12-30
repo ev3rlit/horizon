@@ -297,6 +297,8 @@
 
 **기린 대회전의 먹기와 성장(2026-12-30).** 사용자는 Space로 근처 풀이나 나뭇잎을 먹고, 성장 수치를 표시하지 않은 채 한입씩 먹을수록 기린이 서서히 커지도록 요청했다. [먹기 동작](../../examples/giraffe-spin/feeding.js)은 입이 닿는 식물을 찾는다. [기존 성장 모핑과 회전](../../examples/giraffe-spin/motion.js)을 함께 사용해 먹으며 자라다가 F로 진화하거나 성체에서 아기로 돌아갈 수 있다.
 
+**기린 대회전의 질주와 점프(2026-12-30).** 사용자는 지면에 붙어 보이는 달리기를 실제 영상에 맞춰 다듬고 Space로 매번 다른 자세로 점프하기를 요청했다. 먹기는 E로 옮겼다. [달리기와 점프](../../examples/giraffe-spin/athletics.js)는 기존 기린의 관절과 체형을 사용한다. [참고 영상과 조작 안내](../../examples/giraffe-spin/play.ko.md)에 실제 접지 순서와 게임에서 강조한 공중 동작을 구분해 기록했다.
+
 ## Progressive Composition
 
 **독립 기술 기획과 설계 피드백(2026-12-29).** 사용자는 EMBER 조립에서 경험한 점진적 합성을 [Progressive Composition](../features/progressive-composition/proposal.ko.md)이라는 독립적인 엔진 기술로 기획하기로 했다. 기존 함수 합성과 선언형 아키텍처를 최대한 활용해 더 적은 코드로 다양한 연산을 표현하고, [설계 피드백](../features/progressive-composition/feedback.ko.md)을 여러 차례 주고받는다. [기존 엔진 실험](../features/progressive-composition/baseline.ko.md)과 [단계별 개발 계획](../features/progressive-composition/development.ko.md)을 바탕으로 [02 Max](../features/progressive-composition/prompt.ko.md#design)에서 설계를 다듬기로 했다. 당시 공개 API와 첫 버전의 입력 범위, 성능 목표는 검토 대상이었다.

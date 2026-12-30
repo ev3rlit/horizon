@@ -1,3 +1,4 @@
+import { articulate } from './athletics.js'
 import { bendToEat } from './feeding.js'
 import { mix, height, smooth } from './savanna.js'
 
@@ -8,6 +9,7 @@ export async function giraffe({
   bodyCount,
   rig,
   lipIndex,
+  athletics,
   vertices: n,
   indices: m,
   steps,
@@ -40,6 +42,9 @@ export async function giraffe({
   cursor += 4 * n
   const headWeights = bytes.subarray(cursor, cursor + n)
   cursor += n
+  const groups = bytes.subarray(cursor, cursor + n)
+  cursor += n
+  const neutral = new Float32Array(n * 3)
   const pose = () => [read(n), read(n), read(n)]
   const [baby, adult] = [0, 1].map(() => {
     const base = pose()
@@ -65,12 +70,17 @@ export async function giraffe({
   const rest = new Float32Array(n * 3)
   for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) rest[i * 3 + j] = baby.base[j][i] / 4096
   const mouth = new Float32Array(3)
-  function animate({ time, age, phase, walking: walk, running: run, position, angle, feeding }) {
+  function animate(state) {
+    const { time, age, phase, walking: walk, running: run, position, angle, feeding, jump } = state
+    const drive = walk * run
+    const action = drive > 0.001 || jump
     const f = phase * steps,
       k = Math.floor(f),
       t = f - k
     const blink = smooth(1.45 - Math.abs((time % 3.48) - 2.25) * 10)
-    const ear = Math.pow(0.5 + 0.5 * Math.sin(time * 4.5), 9) * Math.cos(time * 7)
+    const ear =
+      Math.pow(0.5 + 0.5 * Math.sin(time * 4.5), 9) * Math.cos(time * 7) +
+      0.65 * (jump?.kick ?? 0) * Math.sin(8 * (jump?.progress ?? 0))
     const tail = 0.77 * Math.sin(time * 3.15) + 0.16 * Math.sin(time * 6.3)
     for (let j = 0; j < 3; j++) {
       const a = baby.walk[k][j],
@@ -79,23 +89,25 @@ export async function giraffe({
         d = adult.walk[(k + 1) % steps][j]
       for (let i = 0; i < n; i++) {
         const y = rest[i * 3 + 1]
-        const cycle = walk * (j === 2 ? 1 + (0.75 + run * 0.84) * smooth((0.86 - y) * 1.7) : 1)
+        const cycle = walk * (j === 2 ? 1 + 0.75 * smooth((0.86 - y) * 1.7) : 1)
         const v =
           baby.base[j][i] * 0.25 +
-          cycle * mix(a[i], b[i], t) +
           blink * baby.blink[j][i] +
           ear * baby.ear[j][i] +
           tail * baby.tail[j][i]
         const w =
           adult.base[j][i] * 0.25 +
-          cycle * mix(c[i], d[i], t) +
           blink * adult.blink[j][i] +
           ear * adult.ear[j][i] +
           tail * adult.tail[j][i]
-        vertices[i * 12 + j] = mix(v, w, age) / 1024
+        const restPose = mix(v, w, age) / 1024
+        if (action) neutral[3 * i + j] = restPose
+        vertices[i * 12 + j] =
+          restPose + (cycle * mix(mix(a[i], b[i], t), mix(c[i], d[i], t), age)) / 1024
         vertices[i * 12 + 3 + j] = 0
       }
     }
+    if (action) articulate(vertices, neutral, rest, groups, headWeights, athletics, rig, state, drive)
     if (feeding) bendToEat(vertices, rest, headWeights, feeding)
     // Conform the planted part of the legs to the same surface used by
     // the camera. Fade this offset through the upper legs, below the torso.
@@ -109,7 +121,7 @@ export async function giraffe({
       const a = vertices[v],
         b = vertices[v + 2]
       const slope = height(x + c * a + s * b, z - s * a + c * b) - ground
-      vertices[v + 1] += slope * smooth((0.83 - rest[i * 3 + 1]) / 0.68)
+      vertices[v + 1] += slope * smooth((0.83 - rest[i * 3 + 1]) / 0.68) * (1 - (jump?.air ?? 0))
     }
     const lip = lipIndex * 12
     mouth[0] = x + c * vertices[lip] + s * vertices[lip + 2]
@@ -136,5 +148,5 @@ export async function giraffe({
       }
     }
   }
-  return { animate, vertices, rest, ix, stride, scale, heights, mouth, rig }
+  return { animate, vertices, rest, ix, stride, scale, heights, mouth, rig, athletics }
 }

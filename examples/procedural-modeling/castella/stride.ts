@@ -77,11 +77,15 @@ const legs = walk.limbs.map((limb) => {
     x,
     z,
     frames,
+    rest,
     inverse: frames.map(transform.inverse),
     reach,
     root: rest[0],
   }
 })
+
+// The offline game can solve new foot targets against the same joint centres.
+export const legJoints = legs.map(({ limb, rest }) => ({ key: limb.key, rest }))
 
 // The pelvis transfers load first. Use the two ends of one rigid trunk
 // to derive yaw and pitch, so the shoulders, neck and hips share anchors.

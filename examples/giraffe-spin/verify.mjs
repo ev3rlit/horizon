@@ -116,7 +116,7 @@ try {
   async function eat(page, touch = false) {
     const control = page.locator('#eat')
     if (touch) await control.tap()
-    else await page.keyboard.press('Space')
+    else await page.keyboard.press('e')
     await control.getByText('풀 뜯기').waitFor({ timeout: 3500 })
     if (!touch) {
       await page.keyboard.press('p')
@@ -133,6 +133,18 @@ try {
     assert.equal(await page.locator('meter,progress,[role="progressbar"],[role="meter"]').count(), 0)
     assert.doesNotMatch(await page.locator('body').innerText(), /[0-9%]/)
   }
+  async function jump(page, touch = false) {
+    const active = page.locator('#jump.active')
+    if (touch) await page.locator('#jump').tap()
+    else await page.keyboard.press('Space')
+    await active.waitFor({ timeout: 3000 })
+    await page.waitForTimeout(440)
+    assert.equal(await page.locator('#eat span').innerText(), '먹기')
+    assert.equal(await active.count(), 1)
+    await capture(page, touch ? 'mobile-jump' : 'jump')
+    await active.waitFor({ state: 'hidden', timeout: 5000 })
+  }
+  await jump(pc)
   await eat(pc)
   await kb.down('w')
   await pc.waitForTimeout(1000)
@@ -183,6 +195,7 @@ try {
   await pc.close()
   const mobile = await open({ width: 390, height: 844 }, true)
   await capture(mobile, 'mobile')
+  await jump(mobile, true)
   await eat(mobile, true)
   const stick = await mobile.locator('#pad').boundingBox()
   assert.ok(stick && stick.width > 0)
