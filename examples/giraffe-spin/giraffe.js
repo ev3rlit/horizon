@@ -1,0 +1,129 @@
+import { mix, height, smooth } from './savanna.js'
+
+// Decode the shared index buffer, then two shape keys with matching stride
+// and gesture deltas. Only positions and normals change in the vertex buffer.
+export async function giraffe({
+  data,
+  bodyCount,
+  vertices: n,
+  indices: m,
+  steps,
+  heights,
+  stride,
+  scale,
+}) {
+  const binary = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+  const bytes = new Uint8Array(
+    await new Response(
+      new Blob([binary]).stream().pipeThrough(new DecompressionStream('gzip')),
+    ).arrayBuffer(),
+  )
+  let cursor = 0
+  function read(count) {
+    const start = cursor
+    cursor += 2 * count
+    let sum = 0
+    return Int16Array.from(
+      { length: count },
+      (_, i) => (sum += bytes[start + i] | (bytes[start + i + count] << 8)),
+    )
+  }
+  const ix = new Uint16Array(read(m).buffer)
+  const vertices = new Float32Array(n * 12)
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < 3; j++) vertices[i * 12 + 6 + j] = bytes[cursor + i * 3 + j] / 255
+    vertices[i * 12 + 9] = bytes[cursor + 3 * n + i]
+  }
+  cursor += 4 * n
+  const pose = () => [read(n), read(n), read(n)]
+  const [baby, adult] = [0, 1].map(() => {
+    const base = pose()
+    const walk = Array.from({ length: steps }, () => {
+      const m = read(16)
+      return base.map((axis, j) => {
+        const body = read(bodyCount)
+        const deltas = new Float32Array(n)
+        for (let i = 0; i < bodyCount; i++) deltas[i] = body[i] * 2
+        for (let i = bodyCount; i < n; i++) {
+          const x = base[0][i],
+            y = base[1][i],
+            z = base[2][i]
+          const p = (m[j] * x + m[j + 4] * y + m[j + 8] * z + m[j + 12] * 4096) / 16384
+          deltas[i] = (p - axis[i]) * 0.25
+        }
+        return deltas
+      })
+    })
+    return { base, walk, blink: pose(), ear: pose(), tail: pose() }
+  })
+  if (cursor !== bytes.length) throw Error('Pose data length')
+  const rest = new Float32Array(n * 3)
+  for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) rest[i * 3 + j] = baby.base[j][i] / 4096
+  function animate({ time, age, phase, walking: walk, running: run, position, angle }) {
+    const f = phase * steps,
+      k = Math.floor(f),
+      t = f - k
+    const blink = smooth(1.45 - Math.abs((time % 3.48) - 2.25) * 10)
+    const ear = Math.pow(0.5 + 0.5 * Math.sin(time * 4.5), 9) * Math.cos(time * 7)
+    const tail = 0.77 * Math.sin(time * 3.15) + 0.16 * Math.sin(time * 6.3)
+    for (let j = 0; j < 3; j++) {
+      const a = baby.walk[k][j],
+        b = baby.walk[(k + 1) % steps][j]
+      const c = adult.walk[k][j],
+        d = adult.walk[(k + 1) % steps][j]
+      for (let i = 0; i < n; i++) {
+        const y = rest[i * 3 + 1]
+        const cycle = walk * (j === 2 ? 1 + (0.75 + run * 0.84) * smooth((0.86 - y) * 1.7) : 1)
+        const v =
+          baby.base[j][i] * 0.25 +
+          cycle * mix(a[i], b[i], t) +
+          blink * baby.blink[j][i] +
+          ear * baby.ear[j][i] +
+          tail * baby.tail[j][i]
+        const w =
+          adult.base[j][i] * 0.25 +
+          cycle * mix(c[i], d[i], t) +
+          blink * adult.blink[j][i] +
+          ear * adult.ear[j][i] +
+          tail * adult.tail[j][i]
+        vertices[i * 12 + j] = mix(v, w, age) / 1024
+        vertices[i * 12 + 3 + j] = 0
+      }
+    }
+    // Conform the planted part of the legs to the same surface used by
+    // the camera. Fade this offset through the upper legs, below the torso.
+    const [x, , z] = position,
+      ground = height(x, z),
+      c = Math.cos(angle),
+      s = Math.sin(angle)
+    for (let i = 0; i < n; i++) {
+      const v = i * 12
+      if (rest[i * 3 + 1] > 0.83) continue
+      const a = vertices[v],
+        b = vertices[v + 2]
+      const slope = height(x + c * a + s * b, z - s * a + c * b) - ground
+      vertices[v + 1] += slope * smooth((0.83 - rest[i * 3 + 1]) / 0.68)
+    }
+    for (let i = 0; i < m; i += 3) {
+      const a = ix[i] * 12,
+        b = ix[i + 1] * 12,
+        c = ix[i + 2] * 12
+      const x = vertices[b] - vertices[a],
+        y = vertices[b + 1] - vertices[a + 1],
+        z = vertices[b + 2] - vertices[a + 2]
+      const u = vertices[c] - vertices[a],
+        v = vertices[c + 1] - vertices[a + 1],
+        w = vertices[c + 2] - vertices[a + 2]
+      const nx = y * w - z * v,
+        ny = z * u - x * w,
+        nz = x * v - y * u
+      for (let j = i; j < i + 3; j++) {
+        const p = ix[j] * 12
+        vertices[p + 3] += nx
+        vertices[p + 4] += ny
+        vertices[p + 5] += nz
+      }
+    }
+  }
+  return { animate, vertices, rest, ix, stride, scale, heights }
+}

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#65c6ed" />
+  <title>기린 대회전 · Everlight</title>
+  <link rel="icon" href="data:," />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #61bde7;
+      color: #fff;
+      font:
+        800 15px/1.1 system-ui,
+        -apple-system,
+        'Apple SD Gothic Neo',
+        sans-serif;
+    }
+    canvas {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      inset: 0;
+    }
+    #scene {
+      outline: none;
+      cursor: grab;
+    }
+    #scene:active {
+      cursor: grabbing;
+    }
+    #fx {
+      pointer-events: none;
+    }
+    nav,
+    #bar,
+    button,
+    .keygroup,
+    kbd,
+    #pad,
+    #nub,
+    #loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    nav {
+      position: fixed;
+      top: max(25px, env(safe-area-inset-top));
+    }
+    nav {
+      right: 2.5vw;
+      gap: 10px;
+    }
+    button {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
+      border: 0;
+    }
+    nav button {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #18302bbd;
+      border: 2px solid #fff6d8;
+      color: #fff9e8;
+      box-shadow: 0 3px 0 #1b2b2545;
+      transition:
+        background 0.16s,
+        transform 0.16s;
+    }
+    nav button:hover {
+      background: #223531;
+      transform: scale(1.07);
+    }
+    button:active {
+      transform: translateY(2px);
+    }
+    nav svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2.3;
+    }
+    #bar {
+      position: fixed;
+      bottom: max(27px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      gap: 20px;
+      background: #21291ee0;
+      padding: 12px 20px;
+      border: 1px solid #fff4be75;
+      box-shadow: 0 4px 12px #26140024;
+      border-radius: 22px;
+      white-space: nowrap;
+      color: #fffbe8;
+      letter-spacing: -0.04em;
+    }
+    .keygroup {
+      background: none;
+      gap: 5px;
+    }
+    .keygroup span {
+      margin-left: 5px;
+    }
+    kbd {
+      min-width: 29px;
+      height: 28px;
+      border-radius: 7px;
+      padding: 0 6px;
+      background: #fffbea;
+      box-shadow: 0 3px 0 #bab69f;
+      color: #263328;
+      font: 900 15px system-ui;
+    }
+    #evolve kbd {
+      background: #ffdc42;
+      box-shadow: 0 3px 0 #ca8623;
+    }
+    kbd.down,
+    button:active kbd {
+      transform: translateY(2px);
+      box-shadow: none;
+      background: #ffc531;
+    }
+    i {
+      width: 1px;
+      height: 20px;
+      background: #ffffff45;
+    }
+    #pad {
+      display: none;
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(#39a7e3, #fce7bc);
+      font-size: 21px;
+      text-shadow: 0 2px 1px #1a4655;
+      text-align: center;
+      padding: 30px;
+      z-index: 2;
+    }
+    #pause .play,
+    body.paused #pause .stop,
+    [hidden] {
+      display: none !important;
+    }
+    body.paused #pause .play {
+      display: block !important;
+    }
+    @media (pointer: coarse), (max-width: 730px) {
+      nav {
+        top: max(18px, env(safe-area-inset-top));
+      }
+      nav {
+        gap: 6px;
+        right: 4vw;
+      }
+      nav button {
+        width: 38px;
+        height: 38px;
+      }
+      #bar {
+        right: 5vw;
+        left: auto;
+        transform: none;
+        bottom: max(6vh, env(safe-area-inset-bottom));
+        gap: 12px;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        align-items: flex-end;
+      }
+      #bar kbd,
+      #walk,
+      #bar i {
+        display: none;
+      }
+      #bar button {
+        width: 63px;
+        height: 63px;
+        background: #203329bf;
+        border-radius: 50%;
+        box-shadow: 0 3px #31241499;
+        border: 2px solid #fff4cd;
+      }
+      #bar #evolve {
+        width: 76px;
+        height: 76px;
+        background: #ffd437;
+        color: #482719;
+        font-size: 18px;
+        border: 3px solid #fff1aa;
+      }
+      #bar span {
+        margin: 0;
+      }
+      #pad {
+        display: flex;
+        position: fixed;
+        bottom: max(5vh, env(safe-area-inset-bottom));
+        left: 6vw;
+        border-radius: 50%;
+        width: 118px;
+        height: 118px;
+        border: 2px solid #fff9dcad;
+        background: #182d254f;
+      }
+      #nub {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #fffbe1dc;
+        box-shadow: 0 3px 0 #6c643884;
+        pointer-events: none;
+      }
+      #bar button.down {
+        background: #ffb725;
+      }
+    }
+  </style>
+  <canvas
+    id="scene"
+    tabindex="0"
+    aria-label="기린 대회전. WASD 이동, Shift 달리기, F 진화와 회귀, 드래그로 카메라 회전"
+  ></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <nav>
+    <button id="reset" title="시점 초기화" aria-label="시점 초기화">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" />
+        <circle cx="12" cy="12" r="2" stroke="none" fill="currentColor" />
+      </svg>
+    </button>
+    <button id="pause" title="일시 정지" aria-label="일시 정지">
+      <svg viewBox="0 0 24 24" style="stroke-width: 3.8" class="stop"><path d="M8 6v12M16 6v12" /></svg
+      ><svg viewBox="0 0 24 24" class="play"><path d="m7 4 12 8-12 8z" fill="currentColor" /></svg>
+    </button>
+    <button id="full" title="전체 화면" aria-label="전체 화면">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+    </button>
+  </nav>
+  <div id="pad" role="group" aria-label="이동 스틱"><div id="nub"></div></div>
+  <div id="bar">
+    <div class="keygroup" id="walk">
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>이동</span>
+    </div>
+    <i></i><button class="keygroup" id="sprint"><kbd>Shift</kbd><span>달리기</span></button> <i></i
+    ><button class="keygroup" id="evolve"><kbd>F</kbd><span aria-live="polite">진화</span></button>
+  </div>
+  <div id="loading" role="status">초원을 깨우는 중…</div>
+  <script>
+    /*GAME*/
+  </script>
+</html>
