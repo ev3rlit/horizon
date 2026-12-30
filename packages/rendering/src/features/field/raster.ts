@@ -1,4 +1,4 @@
-import type { FieldPlan } from '../../engine'
+import type { FieldPlan } from 'everlight-engine/field'
 import { fail } from '../../ir/fault'
 
 /** Samples on a square lattice over the ground. Sample (i, j) lies at `origin + (i, j) * spacing`

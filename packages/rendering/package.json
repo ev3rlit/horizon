@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./features": "./src/features/index.ts",
+    "./execution": "./src/features/field/execution.ts",
     "./material": "./src/features/material/index.ts",
     "./geometry-build": "./src/virtual/builder.ts",
     "./host": "./src/host/index.ts",

@@ -141,10 +141,20 @@ export function linkValidated(ir: z.output<typeof projectSchema>, options?: Comp
     scene,
     contextPlan,
     customAlgebra: Boolean(options?.algebra),
+    // Physical options stay out of the portable declaration and semantic hash.
+    executionOptions: freeze(
+      structuredClone({
+        ...(options?.optimizations && { optimizations: options.optimizations }),
+        ...(options?.telemetry && { telemetry: options.telemetry }),
+      }),
+    ),
     route: (name: string) => routes.get(name),
   })
 }
-export type LinkedProject = ReturnType<typeof linkWorlds>
+export type LinkedProject = ReturnType<typeof linkWorlds> & {
+  /** The session-specific temporary allowance never enters the project IR. */
+  readonly broadcastBytes?: number
+}
 
 /** Derive a serializable definition. The source need not travel with its
  * variant, but tools can still point to the sections that were changed. */

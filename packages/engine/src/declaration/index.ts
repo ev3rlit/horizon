@@ -46,3 +46,5 @@ export const advance = (seconds: number, source: 'virtual' | 'realtime' = 'virtu
 export { diff, explain, simulate, dispatch } from './tools.js'
 export { requestSchema, type Request } from './schema.js'
 export { manage } from './manage.js'
+export { runAsync } from '../worlds/resident-session.js'
+export type { AsyncWorldSession, WorldSessionOptions } from '../worlds/resident.js'

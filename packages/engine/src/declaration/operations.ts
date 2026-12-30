@@ -12,7 +12,7 @@ import { linked, planFor } from './compiler.js'
 import { operationSchema, type Action, type Operation } from './schema.js'
 import { current, type Live, type Session } from './state.js'
 
-type Metadata = Omit<ReturnType<Live['metadata']>, 'handle' | 'placements'> & {
+export type Metadata = Omit<ReturnType<Live['metadata']>, 'handle' | 'placements'> & {
   handle?: WorldHandle
   placements: readonly { id: string; scene: string; generation?: number }[]
 }
@@ -26,7 +26,7 @@ type Environment = Pick<Live, 'library' | 'ir' | 'list' | 'slots' | 'verify' | '
 /** Preflight the entire program, including references created by earlier
  * operations. A rejected suffix cannot publish a valid prefix. Simulation
  * faults during execution are reported separately with the committed count. */
-function prepare(live: Environment, operation: Operation) {
+export function prepare(live: Environment, operation: Operation) {
   const handles = new Map(live.list().map((h) => [h.id, h]))
   const worlds = new Map<string, Metadata>()
   const slots = new Map<string, WorldSnapshot | Metadata>(live.slots)
@@ -320,7 +320,7 @@ export function analyze(input: unknown, operation: unknown) {
 
 // Omitting a seed preserves all consumed random streams. An explicit seed
 // restarts only future random draws, in the root and every placed scene.
-function branch(saved: WorldSnapshot, seed: number | undefined) {
+export function branch(saved: WorldSnapshot, seed: number | undefined) {
   if (seed === undefined) return saved
   const reseed = (s: WorldSnapshot['simulation']) => ({ ...s, seed, streams: [] })
   return {

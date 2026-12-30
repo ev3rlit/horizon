@@ -51,12 +51,27 @@ export class Placements {
       },
     })
   }
+  checkpoint() {
+    return { sequence: this.sequence, generations: this.list().map((h) => h.generation) }
+  }
+  restoreGenerations(saved: ReturnType<Placements['checkpoint']>) {
+    if (saved.generations.length !== this.entries.size) fail('snapshot')
+    this.sequence = saved.sequence
+    let index = 0
+    for (const entry of this.entries.values()) {
+      const generation = saved.generations[index++]
+      if (!Number.isSafeInteger(generation) || generation < 1 || generation > this.sequence)
+        fail('snapshot')
+      entry.handle = Object.freeze({ ...entry.handle, generation })
+    }
+  }
   restore(scenes: WorldSnapshot['scenes']) {
     for (const [index, { id, scene, origin, simulation: saved }] of scenes.entries()) {
       const handle = Object.freeze({ world: this.owner, id, scene, generation: ++this.sequence })
       const simulation = atSaveField(['scenes', index, 'simulation'], () =>
         this.project.scene(scene).restore(saved, {
-          onEmit: (output) => this.emit(output, handle),
+          broadcastBytes: this.project.broadcastBytes,
+          onEmit: (output) => this.emit(output, this.entries.get(id)?.handle ?? handle),
         }),
       )
       this.entries.set(id, { simulation, handle, origin })
@@ -77,6 +92,7 @@ export class Placements {
     let simulation: Simulation | undefined
     try {
       simulation = plan.prepare({
+        broadcastBytes: this.project.broadcastBytes,
         seed: this.seed,
         onEmit: (output) => {
           if (pending) pending.push(output)

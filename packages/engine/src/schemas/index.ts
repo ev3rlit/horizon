@@ -4,6 +4,11 @@
  */
 import type { z } from 'zod'
 import { attempt, errorSchema, errorKind, type Result } from '../result.js'
+import {
+  executionBatchSchema,
+  executionBatchRequestSchema,
+  executionBatchSnapshotSchema,
+} from '../execution/batch-schema.js'
 import { worldSchema } from '../world.js'
 import { connectionSchema } from '../composition/ports.js'
 import { expansionHistorySchema } from '../composition/library.js'
@@ -85,6 +90,10 @@ import {
 import { definitionSchema as runtimeAbilitySchema } from '../declaration/ability.js'
 import { worldSnapshotSchema } from '../worlds/snapshot.js'
 import { worldCommandSchema } from '../worlds/manager.js'
+import { worldDriverSchema, worldDriveSchema, worldLimitsSchema } from '../worlds/resident.js'
+import { broadcastStatsSchema } from '../composition/broadcast.js'
+import { cpuUsageSchema } from '../cpu/index.js'
+import { worldControlSchema } from '../hosting/world-control.js'
 import { worldReplaySchema } from '../worlds/replay.js'
 import { schemaSetSchema, schemaSet, useSchema } from './schema.js'
 import { link, type SchemaBindings, type SchemaPlan } from './compile.js'
@@ -99,6 +108,9 @@ const type = (schema: z.ZodType, ...tags: string[]) => ({ schema, tags })
 const shared = (...args: Parameters<typeof type>) => ({ ...type(...args), references: true })
 const declarations = {
   world: type(worldSchema),
+  executionBatch: shared(executionBatchSchema),
+  executionBatchRequest: shared(executionBatchRequestSchema),
+  executionBatchSnapshot: shared(executionBatchSnapshotSchema),
   game: type(gameSchema),
   connection: type(connectionSchema),
   expansion: type(expansionHistorySchema, 'game.expansion'),
@@ -193,6 +205,12 @@ const declarations = {
   worldSnapshot: shared(worldSnapshotSchema, 'everlight.world'),
   worldCommand: shared(worldCommandSchema),
   worldReplay: type(worldReplaySchema),
+  worldDriver: type(worldDriverSchema),
+  worldDrive: shared(worldDriveSchema),
+  worldLimits: type(worldLimitsSchema),
+  worldControl: shared(worldControlSchema),
+  cpuUsage: type(cpuUsageSchema),
+  broadcastStats: type(broadcastStatsSchema),
   schemaSet: type(schemaSetSchema, 'schemaSet'),
 }
 const installed = Object.entries(declarations)

@@ -127,6 +127,7 @@ try {
   })
   for (const doc of [
     ...standardSchemas.entries.map((entry) => 'schemas/' + entry.id + '.schema.json'),
+    'guides/architecture/multicore.ko.md',
     'guides/language/schemas.ko.md',
     'guides/language/domains.ko.md',
     'guides/language/intent.ko.md',

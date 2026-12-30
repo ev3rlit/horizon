@@ -65,6 +65,7 @@ export {
   type CauseReport,
   type TraceEntry,
 } from './telemetry.js'
+export { broadcastStatsSchema, type BroadcastStats } from './broadcast.js'
 export { optimizationSchema, type Optimizations } from './optimization.js'
 export { compilationReportSchema, type CompilationReport } from './incremental.js'
 export {

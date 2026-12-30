@@ -204,6 +204,19 @@ export type RuleInfo = {
   failures: { code: string; path: Path }[]
   handlers: (ErrorSelector & { path: Path })[]
 }
+/** Check linked reads and writes, including implicit reads made by increment. */
+export function rowLocal(rule: RuleInfo) {
+  const own = (key: string) => key.startsWith(rule.entity + '.')
+  return (
+    rule.trigger.kind === 'event' &&
+    !rule.emits.length &&
+    !rule.handlers.length &&
+    rule.failures.every((f) => f.code === 'math.nonFinite') &&
+    rule.writes.every(own) &&
+    rule.reads.every(own)
+  )
+}
+
 export type GameGraph = {
   folded: Readonly<FoldCounts>
   archetypes: { components: string[]; relations: string[]; entities: string[] }[]

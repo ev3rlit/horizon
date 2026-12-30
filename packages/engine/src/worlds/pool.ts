@@ -29,12 +29,12 @@ function fault(reason: string) {
 
 /** One runtime can borrow several workers. A lane keeps at most one plan
  * and one initial snapshot, and receives fresh mutable state on every run. */
-export function worldPool(size: number, start: Start) {
+export function worldPool(size: number, start: Start, warm?: (index: number) => boolean) {
   if (!Number.isSafeInteger(size) || size < 1 || size > 16) throw fault('Size')
   const lanes = new Map<number, Lane>()
   const closing = new Set<Promise<void>>()
   let closed = false,
-    reserved = false
+    reserved: object | undefined
   function retire(index: number, lane: Lane, error: unknown) {
     if (lanes.get(index) !== lane) return
     lanes.delete(index)
@@ -44,7 +44,8 @@ export function worldPool(size: number, start: Start) {
       () => closing.delete(stopped),
       () => closing.delete(stopped),
     )
-    lane.current?.reject(error)
+    const pending = lane.current
+    if (pending) void stopped.then(() => pending.reject(error), pending.reject)
     lane.current = undefined
   }
   function open(index: number): Lane {
@@ -61,10 +62,12 @@ export function worldPool(size: number, start: Start) {
     size,
     reserve() {
       if (closed) throw fault('Closed')
-      if (reserved) throw fault('Busy')
-      reserved = true
+      if (reserved || closing.size || [...lanes.values()].some((lane) => lane.current))
+        throw fault('Busy')
+      const reservation = {}
+      reserved = reservation
       return () => {
-        reserved = false
+        if (reserved === reservation) reserved = undefined
       }
     },
     async run(
@@ -80,7 +83,7 @@ export function worldPool(size: number, start: Start) {
       const started = performance.now()
       const lane = lanes.get(slot) ?? open(slot)
       if (lane.current) throw fault('Busy')
-      const reused = lane.ir === ir
+      const reused = lane.ir === ir && (!warm || warm(slot))
       // Validation detaches a fresh, frozen copy for every evaluation. Compare
       // content across batches and keep the identity fast path within one batch.
       const reusedSnapshot = reused && sameData(lane.saved, saved)

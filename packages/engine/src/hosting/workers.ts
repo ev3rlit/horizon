@@ -432,3 +432,11 @@ export function roomWorkers(options: RoomWorkerOptions): RoomWorkers {
     },
   }
 }
+
+export {
+  openWorldRoom,
+  publishWorldControl,
+  worldControlSchema,
+  type WorldControl,
+  type WorldPublication,
+} from './world-control.js'

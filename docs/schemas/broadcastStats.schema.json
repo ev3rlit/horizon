@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "scalar": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "batch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "peakBytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "last": {
+      "type": "string",
+      "enum": [
+        "scalar",
+        "batch"
+      ]
+    },
+    "excluded": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "disabled",
+            "size",
+            "dependency",
+            "effects",
+            "target",
+            "observer",
+            "revision",
+            "numeric",
+            "capacity"
+          ]
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "reason",
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "scalar",
+    "batch",
+    "rows",
+    "peakBytes"
+  ],
+  "additionalProperties": false
+}

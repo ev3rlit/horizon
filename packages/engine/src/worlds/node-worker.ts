@@ -1,6 +1,8 @@
-import { parentPort, threadId } from 'node:worker_threads'
+import { threadId } from 'node:worker_threads'
+import { serveNodeCpuWorker } from '../cpu/node.js'
+import { residentWorker } from './resident-worker.js'
 import { evaluator } from './worker.js'
+import type { JobMessage } from './pool.js'
 
-const port = parentPort
 const run = evaluator(threadId)
-port?.on('message', (input) => port.postMessage(run(input)))
+serveNodeCpuWorker({ resident: residentWorker(), prediction: (input) => run(input as JobMessage) })

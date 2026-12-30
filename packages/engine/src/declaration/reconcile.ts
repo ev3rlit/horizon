@@ -4,14 +4,19 @@ import { EngineFault, issue, schemaIssue, type SourcePath } from '../result.js'
 import { check, invalid } from './data.js'
 import { changeSchema, stateSchema, type Change } from './schema.js'
 import type { Desired } from './compiler.js'
-import { current, type Session } from './state.js'
+import { current, type Live, type Session } from './state.js'
 
 /** Managed edits have no game, system or scene dependencies. Parse just the
  * touched policies and reuse all linked plans and unedited declaration nodes. */
 export function apply(session: Session, source: Change) {
+  const live = current(session)
+  const { next, edits } = planChanges(live, source)
+  return live.commit(next, edits)
+}
+
+export function planChanges(live: Pick<Live, 'ir' | 'revision' | 'initial'>, source: Change) {
   check(source)
   const change = changeSchema.parse(source)
-  const live = current(session)
   const before = live.ir.instances
   const candidates = new Map<string, Desired>()
   const touched = new Set<string>()
@@ -76,8 +81,5 @@ export function apply(session: Session, source: Change) {
   // Explicitly requesting the current desired state also repairs drift caused
   // by a one-shot pause. A test-only patch never triggers reconciliation.
   const next = instances ?? before
-  return live.commit(
-    next,
-    [...touched].map((id) => next[id]),
-  )
+  return { next, edits: [...touched].map((id) => next[id]) }
 }

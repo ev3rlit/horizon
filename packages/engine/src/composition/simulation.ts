@@ -18,6 +18,7 @@ import {
   type TelemetryReport,
   type CauseReport,
 } from './telemetry.js'
+import { BroadcastRun, broadcastFor, recordingSimulations, type BroadcastStats } from './broadcast.js'
 import { optimizationSettings, type OptimizationSettings } from './optimization.js'
 import { collectDefinitions } from './assembly.js'
 import { storedValues } from './data.js'
@@ -136,6 +137,8 @@ export type Trace = {
   after: number
 }
 export type SimulationOptions = {
+  /** Maximum candidate bytes for a single numeric broadcast. Smaller budgets use scalar dispatch. */
+  broadcastBytes?: number
   seed?: number
   inputs?: readonly GameInput[]
   /** Explicit host receivers for committed output and modifier lifecycles. */
@@ -161,6 +164,7 @@ type Listener = (value: number, previous: number) => void
 type Subscriptions = Map<Listener, () => void>
 
 type Action = Layout['timers'][number]['action']
+type Assignment = Extract<Instruction, { kind: 'set' | 'increment' }>
 type Before = {
   slot: number
   base: number
@@ -331,6 +335,9 @@ export function createGameCompiler() {
 function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
   const { ir } = layout
   const processors = linkProcessors(layout, options.processors)
+  if (layout.settings.batchBroadcast)
+    for (const { broadcast } of layout.link.store.events.values())
+      if (broadcast?.length) broadcastFor(layout, broadcast)
   const compileOptions = {
     processors: options.processors?.slice(),
     algebra: options.algebra,
@@ -436,6 +443,7 @@ type Played = {
 type Undo = { slot: number; base: number; value: number; cause: string; previous: boolean }
 /** One private state store per run. Compiled code and the graph are shareable. */
 class Simulation {
+  private broadcasts?: BroadcastRun
   private partitions?: Partitions
   processor<T>(key: Processor<T>) {
     this.usable()
@@ -690,6 +698,7 @@ class Simulation {
     this.options = {}
     this.publishTo = undefined
     this.ctx.recorder = undefined
+    this.broadcasts = undefined
     this.data.clear()
     this.inputs = []
     this.schedule = new Scheduler<Resume>([])
@@ -809,6 +818,19 @@ class Simulation {
   }
   get time() {
     return this.ctx.tick / 1e6
+  }
+  /** Read dispatch counts without attaching an observer or changing the selected path. */
+  broadcastStats(): Readonly<BroadcastStats> {
+    this.usable()
+    const stats = this.broadcasts?.stats
+    if (!stats) return Object.freeze({ scalar: 0, batch: 0, rows: 0, peakBytes: 0 })
+    const { excluded, ...counts } = stats
+    return freeze({
+      ...counts,
+      ...(excluded && {
+        excluded: { reason: excluded.reason, path: this.layout.place([...excluded.path]) },
+      }),
+    })
   }
   telemetry(): TelemetryReport {
     this.usable()
@@ -1868,20 +1890,20 @@ class Simulation {
         }),
       )
   }
-  private assign(
-    action: Action,
-    op: Extract<Instruction, { kind: 'set' | 'increment' }>,
-    value: number,
-  ) {
-    const slot = action.links[op.operand]
+  private assigned(slot: number, op: Assignment, value: number) {
     const next = op.kind === 'increment' ? this.base[slot] + value : value
     if (!Number.isFinite(next))
       throw new EngineFault(
         issue('math.nonFinite', { path: op.path, context: { target: this.layout.names[slot] } }),
       )
+    return constrain(this.layout, slot, next)
+  }
+  private assign(action: Action, op: Assignment, value: number) {
+    const slot = action.links[op.operand]
+    const next = this.assigned(slot, op, value)
     this.remember(slot)
-    this.base[slot] = constrain(this.layout, slot, next)
-    this.publish(slot, this.base[slot], action.id)
+    this.base[slot] = next
+    this.publish(slot, next, action.id)
   }
   private commit(action: Action) {
     if (!this.writes.length) return
@@ -1931,6 +1953,26 @@ class Simulation {
     row.effects = effects
     if (effects) row.list = this.modifiers.get(slot)
   }
+  private actionFailure(action: Action, error: unknown): never {
+    const problem = this.layout.place(asIssue(error))
+    throw new EngineFault({
+      ...problem,
+      path: problem.path.length ? problem.path : this.layout.place(action.path),
+      context: { ...problem.context, entity: action.entity, rule: action.id, tick: this.tick },
+    })
+  }
+  private stageFailure(error: unknown, at: number, action?: Action): never {
+    const problem = this.layout.place(asIssue(error))
+    if (problem.context.tick !== undefined) throw error
+    throw new EngineFault({
+      ...problem,
+      context: {
+        ...problem.context,
+        tick: at,
+        ...(action && { rule: action.id, entity: action.entity }),
+      },
+    })
+  }
   private run(action: Action, body = action.instructions, done?: Done, recovery?: Recovery) {
     this.ctx.recorder?.enter(action.id, action.path)
     this.ctx.links = action.links
@@ -1951,12 +1993,7 @@ class Simulation {
       if (this.schedule.waiting + this.deferrals.length > maxWaits) tooManyWaits()
       this.commit(action)
     } catch (error) {
-      const problem = this.layout.place(asIssue(error))
-      throw new EngineFault({
-        ...problem,
-        path: problem.path.length ? problem.path : this.layout.place(action.path),
-        context: { ...problem.context, entity: action.entity, rule: action.id, tick: this.tick },
-      })
+      this.actionFailure(action, error)
     } finally {
       if (this.writes.length) this.writes.length = 0
     }
@@ -2055,16 +2092,7 @@ class Simulation {
       this.latest = -1
       this.ctx.tick = now
       this.findNext()
-      const problem = this.layout.place(asIssue(error))
-      if (problem.context.tick !== undefined) throw error
-      throw new EngineFault({
-        ...problem,
-        context: {
-          ...problem.context,
-          tick: at,
-          ...(action && { rule: action.id, entity: action.entity }),
-        },
-      })
+      this.stageFailure(error, at, action)
     } finally {
       for (let i = 0; i < this.touched; i++) {
         const entry = this.journal[i]
@@ -2433,7 +2461,109 @@ class Simulation {
     if (this.previous.size) this.previous.clear()
     this.entityChanges?.reset()
   }
-  private dispatch(name: string, value: EventValue = 1, entity?: string, prepared?: Sent) {
+  /** In declaration order, settle a single scalar write and at most one
+   * terminal derivation. The next rule can read this result immediately.
+   * General stages take over at the first handler that could change the
+   * preconditions (for example by installing a modifier or a continuation). */
+  private scalarAssignment(action: Action): boolean {
+    const { instructions, links } = action
+    const op = instructions[0]
+    if (instructions.length !== 1 || (op.kind !== 'set' && op.kind !== 'increment')) return false
+    const slot = links[op.operand]
+    const next = this.dependents[slot]
+    if (next.length > 1) return false
+    const derived = next.length ? this.steps[next[0]] : undefined
+    if (derived && (derived.kind !== 'derive' || this.dependents[derived.slot].length)) return false
+    const ctx = this.ctx
+    ctx.links = links
+    let base: number
+    try {
+      base = this.assigned(slot, op, finite(op.value(ctx), action.id))
+    } catch (error) {
+      this.actionFailure(action, error)
+    }
+    const before = ctx.values[slot]
+    if (before !== base) {
+      // A pure derivation reads ctx.values. Only this one cell has to
+      // change before it succeeds. Defer the base and both causes.
+      try {
+        ctx.values[slot] = finite(base, this.names[slot])
+        if (derived) {
+          const value = derived.compute(ctx)
+          const column = derived.slot
+          if (value !== ctx.values[column]) {
+            ctx.values[column] = finite(value, this.names[column])
+            this.causes[column] = this.names[column]
+          }
+        }
+      } catch (error) {
+        ctx.values[slot] = before
+        this.stageFailure(error, this.tick, action)
+      }
+      this.causes[slot] = action.id
+    }
+    this.base[slot] = base
+    this.committed = true
+    return true
+  }
+
+  private tryBroadcast(
+    actions: readonly Action[],
+    value: EventValue,
+    entity?: string,
+    prepared?: Sent,
+    sampled?: boolean,
+  ) {
+    const run = (this.broadcasts ??= new BroadcastRun())
+    const path = actions[0].path
+    if (!this.layout.settings.batchBroadcast) return run.scalar('disabled', path)
+    if (entity !== undefined || actions[0].fields) return run.scalar('target', path)
+    if (typeof value !== 'number' || !Number.isFinite(value)) return run.scalar('numeric', path)
+    if (prepared && prepared.revision !== this.revision) return run.scalar('revision', path)
+    const o = this.options
+    if (
+      sampled ||
+      recordingSimulations.has(this) ||
+      this.ctx.recorder ||
+      this.listeners.size ||
+      this.entityChanges?.active ||
+      this.edited ||
+      this.publishTo ||
+      o.onChange ||
+      o.onDecision ||
+      o.onError ||
+      o.onEffect ||
+      o.onNotice
+    )
+      return run.scalar('observer', path)
+    if (
+      this.partitions ||
+      this.atomicDepth ||
+      this.savepoint ||
+      this.modifierCount ||
+      this.ready.length ||
+      this.earliest !== noStep ||
+      this.staging
+    )
+      return run.scalar('effects', path)
+    return run.apply(
+      this.layout,
+      actions,
+      value,
+      this.base,
+      this.ctx.values,
+      this.causes,
+      o.broadcastBytes,
+    )
+  }
+
+  private dispatch(
+    name: string,
+    value: EventValue = 1,
+    entity?: string,
+    prepared?: Sent,
+    sampled?: boolean,
+  ) {
     this.committed = false
     const actions = this.layout.actionsFor(name, entity)
     if (!actions) unknownEvent(this.layout, name, entity)
@@ -2444,10 +2574,34 @@ class Simulation {
       (actions[0].fields || !Number.isFinite(value))
     )
       value = captureValue(actions[0].fields, value, name, entity)
+    if (actions.length && this.tryBroadcast(actions, value, entity, prepared, sampled)) {
+      this.committed = true
+      return
+    }
     // The linked handler list is immutable during dispatch. Use its slots
     // directly so a broadcast does not allocate an iterator result per rule.
+    const { store } = this.layout.link
+    let plain =
+      !this.staging &&
+      !this.atomicDepth &&
+      !this.savepoint &&
+      !this.edited &&
+      !this.waveStart &&
+      !this.pendingDeadlines &&
+      !this.ctx.recorder &&
+      !this.listeners.size &&
+      !this.entityChanges?.active &&
+      !this.options.onChange &&
+      !this.partitions &&
+      !this.modifierCount &&
+      !this.ready.length &&
+      this.earliest === noStep &&
+      !store.ranges.length &&
+      !store.limits.length
     for (let index = 0; index < actions.length; index++) {
       this.ctx.payload = value
+      if (plain && this.scalarAssignment(actions[index])) continue
+      plain = false
       this.stage(actions[index])
       if (this.ready.length) this.drain()
       this.commitDeadlines()
@@ -2608,7 +2762,7 @@ class Simulation {
           else {
             const before = capture.read()
             try {
-              this.dispatch(input.event, input.value, input.entity)
+              this.dispatch(input.event, input.value, input.entity, undefined, true)
             } finally {
               capture.samples.push({ tick: t, cursor: this.cursor, before, values: capture.read() })
             }

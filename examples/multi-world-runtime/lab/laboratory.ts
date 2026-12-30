@@ -20,15 +20,15 @@ import { decide, hz, initial, type Decision, type Village } from './settlement'
 // The AI is a host input producer. Everything needed to make its next decision
 // is reconstructed from the ordinary world snapshot, including reservations.
 type Row = Record<string, number>
-function rows(v: Village): Row[] {
+export function rows(v: Village): Row[] {
   return [v.store, ...v.people, ...v.patches, ...v.plots, ...v.traffic]
 }
-const schema = rows(initial()).map((row, i) => {
+export const schema = rows(initial()).map((row, i) => {
   const entity = 'Part' + i
   const fields = Object.keys(row)
   return { entity, event: 'write' + i, fields, row }
 })
-const settlement = world.define(
+export const settlement = world.define(
   'Settlement',
   clock.manual(hz),
   schema.map(({ entity: id, event: name, fields, row }) =>
@@ -45,9 +45,9 @@ const settlement = world.define(
     ),
   ),
 )
-const original = world.ref('Original')
-const baseline = snapshot.ref('baseline')
-const project = runtime.define(
+export const original = world.ref('Original')
+export const baseline = snapshot.ref('baseline')
+export const project = runtime.define(
   settlement,
   world.instance(original.id, settlement.id, random.seed(initial().store.seed), world.running()),
 )

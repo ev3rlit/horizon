@@ -45,6 +45,34 @@ export function schedule(
   cursor?: Map<number, string>,
   rotation?: Rotation,
 ) {
+  const rounds = scheduleRounds(worlds, seconds, source, limits, now, cursor, rotation)
+  let result = rounds.next()
+  while (!result.done) {
+    for (const { world, failed } of result.value) {
+      try {
+        world.tick(false)
+      } catch (error) {
+        failed(error)
+      }
+    }
+    result = rounds.next()
+  }
+  return result.value
+}
+
+type Attempt = { world: Scheduled; failed(error: unknown): void }
+
+/** Yield independent attempts at a common barrier. Wall-clock scheduling
+ * uses a barrier per attempt so the next cutoff observes actual elapsed time. */
+export function* scheduleRounds(
+  worlds: Iterable<Scheduled>,
+  seconds: number,
+  source: 'virtual' | 'realtime',
+  limits: FrameBudget,
+  now: () => number,
+  cursor?: Map<number, string>,
+  rotation?: Rotation,
+): Generator<Attempt[], EngineIssue[]> {
   if (source !== 'virtual' && source !== 'realtime') throw new EngineFault(issue('world.source'))
   const delta = interval(seconds)
   const { maxSteps = Number.MAX_SAFE_INTEGER, budgetMs } = budgetSchema.parse(limits)
@@ -100,10 +128,13 @@ export function schedule(
       compareIds(a.world.handle.id, b.world.handle.id, cursor?.get(a.policy.priority)),
   )
   if (rotation) for (const job of jobs) if (job.limit) rotation.eligible.push(job.world.handle.id)
+  const immediate =
+    frameNs !== undefined || cursor || rotation || jobs.some((job) => job.localNs !== undefined)
   let remaining = maxSteps
   let active = true
   rounds: while (active && remaining > 0) {
     active = false
+    const round: Attempt[] = []
     for (const job of jobs) {
       const { world, policy, limit, attempts, localNs } = job
       if (
@@ -114,34 +145,45 @@ export function schedule(
         (localNs !== undefined && job.spentNs >= localNs)
       )
         continue
-      if (!remaining || (frameNs !== undefined && millionths(now()) - startNs >= frameNs)) break rounds
+      if (!remaining) break
+      if (frameNs !== undefined && millionths(now()) - startNs >= frameNs) break rounds
       const start = localNs === undefined ? 0 : millionths(now())
       remaining--
       job.count++
       cursor?.set(policy.priority, world.handle.id)
       rotation?.attempts.push(world.handle.id)
-      try {
-        world.tick(false)
-      } catch (error) {
-        const problem = asIssue(error)
-        failures.push(
-          rotation
-            ? issue(problem.code, {
-                ...problem,
-                path: [...world.def.source, ...problem.path],
-                context: {
-                  ...problem.context,
-                  ...world.handle,
-                  operation: 'advance',
-                  tick: world.clock.position,
-                  committed: false,
-                },
-              })
-            : problem,
-        )
+      const attempt: Attempt = {
+        world,
+        failed(error) {
+          const problem = asIssue(error)
+          failures.push(
+            rotation
+              ? issue(problem.code, {
+                  ...problem,
+                  path: [...world.def.source, ...problem.path],
+                  context: {
+                    ...problem.context,
+                    ...world.handle,
+                    operation: 'advance',
+                    tick: world.clock.position,
+                    committed: false,
+                  },
+                })
+              : problem,
+          )
+        },
       }
-      if (localNs !== undefined) job.spentNs += millionths(now()) - start
-      active ||= world.clock.due && job.count < limit
+      if (immediate) {
+        yield [attempt]
+        if (localNs !== undefined) job.spentNs += millionths(now()) - start
+        active ||= world.clock.due && job.count < limit
+      } else {
+        round.push(attempt)
+      }
+    }
+    if (round.length) {
+      yield round
+      active = true
     }
   }
   for (const { world, policy, count, limit, spentNs, localNs } of jobs) {

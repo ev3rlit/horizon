@@ -56,6 +56,16 @@ export class Profile {
     })
     this.cursor = (this.cursor + 1) % 128
   }
+  save() {
+    return { accepted: this.accepted, outputs: this.outputs, errors: this.errors, trace: this.trace() }
+  }
+  restore(saved: ReturnType<Profile['save']>) {
+    this.log.length = this.cursor = this.accepted = this.outputs = this.errors = 0
+    for (const item of saved.trace) this.record(item.tick, item.kind, item.name, item.scene)
+    this.accepted = saved.accepted
+    this.outputs = saved.outputs
+    this.errors = saved.errors
+  }
   trace() {
     return [...this.log.slice(this.cursor), ...this.log.slice(0, this.cursor)]
   }

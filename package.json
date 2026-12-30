@@ -292,6 +292,22 @@
       "types": "./dist/core/composition/index.d.ts",
       "import": "./dist/core/composition/index.js"
     },
+    "./cpu": {
+      "types": "./dist/core/cpu/index.d.ts",
+      "import": "./dist/core/cpu/index.js"
+    },
+    "./cpu/node": {
+      "types": "./dist/core/cpu/node.d.ts",
+      "import": "./dist/core/cpu/node.js"
+    },
+    "./cpu/web": {
+      "types": "./dist/core/cpu/web.d.ts",
+      "import": "./dist/core/cpu/web.js"
+    },
+    "./cpu/worker": {
+      "types": "./dist/core/cpu/worker.d.ts",
+      "import": "./dist/core/cpu/worker.js"
+    },
     "./execution": {
       "types": "./dist/core/execution/index.d.ts",
       "import": "./dist/core/execution/index.js"

@@ -1,4 +1,4 @@
-import { canonical, compact, freeze } from '../../ir/data'
+import { canonical, freeze } from '../../ir/data'
 import { fail } from '../../ir/fault'
 import type { Id, Uniform } from '../../ir/types'
 
@@ -94,7 +94,11 @@ export const fieldNode = <W extends FieldWidth>(
   values?: Data,
   space: FieldSpace = args.some((item) => item.space === 'volume') ? 'volume' : 'ground',
 ): SpatialField<W> =>
-  freeze(compact({ kind: 'spatialField' as const, op, width, space, args, values })) as SpatialField<W>
+  freeze(
+    values === undefined
+      ? { kind: 'spatialField' as const, op, width, space, args }
+      : { kind: 'spatialField' as const, op, width, space, args, values },
+  )
 
 /** A number as a field, or the field itself. */
 export function toField(value: FieldLike): SpatialField {
@@ -135,7 +139,15 @@ export function lowerField(field: SpatialField): FieldProgram {
   const known = new Map<string, number>()
   const done = new Map<SpatialField, Map<number, number>>()
   const emit = (step: FieldStep): number => {
-    const key = canonical(step)
+    // The step has a fixed shape. Only operator data has unordered keys.
+    // Absent data uses null, whereas a present null becomes the string "null".
+    const key = JSON.stringify([
+      step.op,
+      step.width,
+      step.args,
+      step.at,
+      step.values === undefined ? null : canonical(step.values),
+    ])
     const found = known.get(key)
     if (found !== undefined) return found
     steps.push(step)
@@ -154,8 +166,9 @@ export function lowerField(field: SpatialField): FieldProgram {
       made = visit(body, moved)
     } else {
       const args = item.args.map((arg) => visit(arg, place))
+      const { op, width, values } = item
       made = emit(
-        compact({ op: item.op, width: item.width, args, at: place, values: item.values }) as FieldStep,
+        values === undefined ? { op, width, args, at: place } : { op, width, args, at: place, values },
       )
     }
     if (!done.has(item)) done.set(item, new Map())

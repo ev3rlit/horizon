@@ -1,4 +1,5 @@
-import { EngineFault, meshFault as fault, type EngineIssue } from '../engine'
+import { EngineFault, type EngineIssue } from 'everlight-engine/result'
+import { meshFault as fault } from 'everlight-engine/geometry'
 export { fault }
 export type FaultPath = readonly (string | number)[]
 type Context = Readonly<Record<string, unknown>>

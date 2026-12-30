@@ -1,4 +1,5 @@
 import type { EventValue, Ref } from '../composition/schema.js'
+import { recordingSimulations } from '../composition/broadcast.js'
 import { id } from '../identifier.js'
 import { asIssue, EngineFault, type EngineIssue } from '../result.js'
 import type { ContextRuntime, ContextScope, ContextChange } from '../context/index.js'
@@ -185,6 +186,25 @@ export class WorldRuntime<T = unknown> {
   protected definitionFor(definition: string, _name: string, _saved?: ClockPolicy) {
     return this.project.definition(definition)
   }
+  // The coordinator assigns generations across all owners. Only an isolated
+  // owner can advance this counter or run a scheduled attempt before flush.
+  protected get contextRevision() {
+    return this.#contexts.version
+  }
+  protected get generation() {
+    return this.#generation
+  }
+  protected set generation(value: number) {
+    if (!Number.isSafeInteger(value) || value < this.#generation) reject('workerProtocol')
+    this.#generation = value
+  }
+  protected owned(handle: WorldHandle) {
+    return this.#get(handle)
+  }
+  protected finishFrame(failures: EngineIssue[]) {
+    for (const failure of failures) this.#report(failure)
+    this.#router.flush()
+  }
   protected describeInstance(handle: WorldHandle) {
     const world = this.#get(handle)
     return {
@@ -337,6 +357,7 @@ export class WorldRuntime<T = unknown> {
       storage.bytes += item.bytes
     }
     return {
+      broadcasts: simulation.broadcastStats(),
       ticks: profile.ticks.inspect(),
       frames: profile.frames.inspect(),
       lagUs: clock.due ? clock.elapsed - clock.position : 0,
@@ -383,17 +404,25 @@ export class WorldRuntime<T = unknown> {
     world.require('record', 'paused', 'running')
     if (world.recording || world.clock.policy.mode !== 'fixed') reject('recording', handle)
     const journal = (world.recording = new Journal(world.snapshot()))
+    const observed = [
+      world.simulation,
+      ...world.placements.list().map((scene) => world.placements.get(scene).simulation),
+    ]
+    for (const simulation of observed) recordingSimulations.add(simulation)
+    const release = () => {
+      if (world.recording !== journal) return
+      world.recording = undefined
+      for (const simulation of observed) recordingSimulations.delete(simulation)
+    }
     return Object.freeze({
       finish: (): WorldRecording => {
         this.#idle()
         if (world.recording !== journal) reject('recording', handle)
-        world.recording = undefined
+        release()
         if (world.status === 'failed') reject('recording', handle)
         return journal.finish(world.clock.steps)
       },
-      cancel: () => {
-        if (world.recording === journal) world.recording = undefined
-      },
+      cancel: release,
     })
   }
   subscribe(handle: WorldHandle, listener: (message: WorldOutput) => void) {
@@ -447,13 +476,17 @@ export class WorldRuntime<T = unknown> {
     world.require('stop', 'running', 'paused')
     world.transition('stopped')
   }
+  protected validateStep(handle: WorldHandle, count: number) {
+    const world = this.#get(handle)
+    if (world.clock.policy.source === 'manual') world.require('step', 'running', 'paused')
+    else world.require('step', 'paused')
+    if (!Number.isSafeInteger(count) || count < 1 || count > 1_000_000) reject('steps', handle)
+    if (!world.clock.canStep(count)) reject('time', handle, 'step')
+    return world
+  }
   step(handle: WorldHandle, count = 1) {
     this.#mutate(() => {
-      const world = this.#get(handle)
-      if (world.clock.policy.source === 'manual') world.require('step', 'running', 'paused')
-      else world.require('step', 'paused')
-      if (!Number.isSafeInteger(count) || count < 1 || count > 1_000_000) reject('steps', handle)
-      if (!world.clock.canStep(count)) reject('time', handle, 'step')
+      const world = this.validateStep(handle, count)
       for (let i = 0; i < count; i++) world.tick(true)
     })
   }

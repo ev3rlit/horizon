@@ -430,6 +430,61 @@
         ],
         "additionalProperties": false
       }
+    },
+    "broadcasts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "disabled",
+              "size",
+              "dependency",
+              "effects",
+              "target",
+              "observer",
+              "revision",
+              "numeric",
+              "capacity"
+            ]
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "event",
+          "rows",
+          "eligible",
+          "path"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

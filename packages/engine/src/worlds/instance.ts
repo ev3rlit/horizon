@@ -99,8 +99,10 @@ export class Instance {
       this.deliver(message)
     }
     this.simulation = saved
-      ? atSaveField(['simulation'], () => def.plan.restore(saved.simulation, { onEmit }))
-      : def.plan.prepare({ seed, onEmit })
+      ? atSaveField(['simulation'], () =>
+          def.plan.restore(saved.simulation, { onEmit, broadcastBytes: project.broadcastBytes }),
+        )
+      : def.plan.prepare({ seed, onEmit, broadcastBytes: project.broadcastBytes })
     this.placements = new Placements(handle, seed, project, onEmit, (simulation) =>
       this.release(simulation),
     )

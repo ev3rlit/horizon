@@ -19,7 +19,7 @@ export type Session<T = unknown> = Readonly<{ [sessionType]: T }>
 
 // A declaration can specialize a definition clock per instance. A detached
 // fork inherits the checkpoint clock, including a mid-run frequency change.
-class Replica<T = unknown> extends WorldRuntime<T> {
+export class Replica<T = unknown> extends WorldRuntime<T> {
   protected override definitionFor(definition: string, name: string, clock?: ClockPolicy) {
     const base = super.definitionFor(definition, name)
     return clock

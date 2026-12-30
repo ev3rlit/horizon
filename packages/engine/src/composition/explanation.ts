@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { attempt, EngineFault, issue, type SourcePath } from '../result.js'
+import { broadcastPlanSchema, broadcastPlans } from './broadcast.js'
 import { standardAlgebra } from './algebra.js'
 import { draws, instructionsIn, type GameGraph, type Instruction, type Layout } from './plan.js'
 
@@ -83,6 +84,7 @@ export const planExplanationSchema = z.strictObject({
   units: z.array(unit),
   resources: z.array(resource).optional(),
   optimizations: z.array(decision).optional(),
+  broadcasts: z.array(broadcastPlanSchema).optional(),
 })
 export type PlanExplanation = z.infer<typeof planExplanationSchema>
 
@@ -320,6 +322,7 @@ function analyze(
     ...((topic === 'dependencies' || topic === 'plan') && { resources: resources(layout, rows) }),
     ...((topic === 'optimization' || topic === 'plan') && {
       optimizations: decisions(layout, unknownAccess),
+      broadcasts: broadcastPlans(layout, limit),
     }),
   })
 }

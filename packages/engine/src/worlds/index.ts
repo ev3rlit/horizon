@@ -72,3 +72,20 @@ export {
   type WorldClient,
   type WorldFrame,
 } from './manager.js'
+export { asWorldPool } from './view.js'
+export { residentWorker } from './resident-worker.js'
+export {
+  registerWorldDriver,
+  worldDriverSchema,
+  worldDriveSchema,
+  worldLimitsSchema,
+  worldBuild,
+  type WorldData,
+  type WorldDriver,
+  type WorldDrive,
+  type WorldSelection,
+  type WorldSessionOptions,
+  type WorldCheckpoint,
+  type AsyncWorldRuntime,
+  type AsyncWorldSession,
+} from './resident.js'

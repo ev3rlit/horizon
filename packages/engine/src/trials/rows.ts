@@ -1,5 +1,5 @@
 import { samplingCursor, type ReplayPlan } from '../composition/recording.js'
-import { keyOf, ticks, type GameGraph } from '../composition/plan.js'
+import { keyOf, rowLocal, ticks, type GameGraph } from '../composition/plan.js'
 import { type Expression, type Rule } from '../composition/schema.js'
 import { freeze } from '../declarations.js'
 import { captureNodes } from './capture.js'
@@ -56,18 +56,7 @@ function independent(ir: Trials, graph: GameGraph) {
     return false
   // Check linked keys, including implicit reads made by increment. Local
   // source syntax alone would miss explicit targets or an expanded system.
-  for (const rule of graph.rules) {
-    const own = (key: string) => key.startsWith(rule.entity + '.')
-    if (
-      rule.trigger.kind !== 'event' ||
-      rule.emits.length ||
-      rule.handlers.length ||
-      rule.failures.some((f) => f.code !== 'math.nonFinite') ||
-      !rule.writes.every(own) ||
-      !rule.reads.every(own)
-    )
-      return false
-  }
+  if (!graph.rules.every(rowLocal)) return false
   for (const node of graph.nodes) {
     const prefix = node.id.slice(0, node.id.indexOf('.') + 1)
     if (!node.inputs.every((key) => key.startsWith(prefix))) return false

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { occurrences, phaseAt } from '../chrono/frequency.js'
+import { occurrences, phaseAt, type Frequency } from '../chrono/frequency.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import type { Graph } from './link.js'
 import type { ClockState, Lane } from './lane.js'
@@ -8,7 +8,7 @@ import type { Bindings, ExecutionSnapshot, Scope, Stamp } from './types.js'
 
 const natural = z.int().nonnegative()
 const tick = z.int().min(-1)
-const stateSchema = z.strictObject({
+export const stateSchema = z.strictObject({
   stopped: z.boolean(),
   paused: z.array(z.string()),
   sources: sourcesSchema,
@@ -53,6 +53,33 @@ function rebased(saved: Scope, current: Scope, source: boolean) {
     (!source && saved.generation === current.generation)
   )
     reject('generation')
+}
+
+/** Worker checkpoints must meet the same grid invariants before publication as on restore. */
+export function checkCounter(
+  lane: ClockState,
+  index: number,
+  rate: Frequency | undefined,
+  stopped: boolean,
+) {
+  const { run, last, due, phase } = lane.counters[index]
+  if (last > lane.position || (run === 0) !== (last === -1)) reject('snapshot')
+  if (!rate) {
+    if (due !== 0 || phase !== 0) reject('snapshot')
+    return
+  }
+  // For stopped turns, later nodes at the terminal instant may not have run.
+  const count = occurrences(rate, lane.position)
+  if (
+    (!stopped && run !== count) ||
+    run > count ||
+    occurrences(rate, last) !== run ||
+    (run > 0 && occurrences(rate, last - 1) !== run - 1) ||
+    occurrences(rate, due) !== run + 1 ||
+    occurrences(rate, due - 1) !== run ||
+    phaseAt(rate, due) !== phase
+  )
+    reject('snapshot')
 }
 
 /** Restore only committed counters and input history. The owner restores its values separately. */
@@ -114,26 +141,7 @@ export function restore(graph: Graph, bindings: Bindings, saved: ExecutionSnapsh
       }
       freeze(q)
     } else if (lane.position !== -1 || !lane.done) reject('snapshot')
-    nodes.forEach(({ rate }, i) => {
-      const { run, last, due, phase } = lane.counters[i]
-      if (last > lane.position || (run === 0) !== (last === -1)) reject('snapshot')
-      if (!rate) {
-        if (due !== 0 || phase !== 0) reject('snapshot')
-        return
-      }
-      // For stopped turns, later nodes at the terminal instant may not have run.
-      const count = occurrences(rate, lane.position)
-      if (
-        (!data.stopped && run !== count) ||
-        run > count ||
-        occurrences(rate, last) !== run ||
-        (run > 0 && occurrences(rate, last - 1) !== run - 1) ||
-        occurrences(rate, due) !== run + 1 ||
-        occurrences(rate, due - 1) !== run ||
-        phaseAt(rate, due) !== phase
-      )
-        reject('snapshot')
-    })
+    nodes.forEach(({ rate }, i) => checkCounter(lane, i, rate, data.stopped))
     lane.history.forEach((entries, slot) => {
       const port = graph.ports[slot]
       let at = -1,

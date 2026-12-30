@@ -1,3 +1,5 @@
+import { webWorldPool } from 'everlight-engine/worlds/web'
+import { ResidentLaboratory } from './resident'
 import { Laboratory, firstDifference } from './laboratory'
 import { cargo, complete, destination, hz, jobs, names, reason, roads, X, Z } from './settlement'
 import { villageView } from './view'
@@ -42,7 +44,10 @@ const counters = icons.map(([label, svg]) => {
   return value
 })
 names.forEach((name, i) => who.add(new Option(name, String(i))))
-let lab = new Laboratory(),
+const workers = Number(new URL(location.href).searchParams.get('workers'))
+const pool = workers ? webWorldPool(workers, new URL('./lab-worker.js', import.meta.url)) : undefined
+const open = async () => (pool ? ResidentLaboratory.open({ mode: 'parallel', pool }) : new Laboratory())
+let lab = await open(),
   selected = [0],
   person = -1,
   pending = -1,
@@ -52,6 +57,8 @@ let lab = new Laboratory(),
   fraction = 0,
   last = performance.now(),
   busy = false
+document.body.dataset.execution =
+  lab instanceof ResidentLaboratory ? lab.session.execution().selected : 'serial'
 const view = villageView(el<HTMLCanvasElement>('village'), inspect)
 const overview = () => selected.length === 0
 const drawMaps = maps(el('maps'), (i) => {
@@ -68,7 +75,13 @@ function inspect(i: number) {
   el('inspector').hidden = i < 0
   update()
 }
-function show(indices: number[]) {
+let screen = 0
+async function show(indices: number[]) {
+  const request = ++screen
+  if (lab instanceof ResidentLaboratory) {
+    await lab.select(indices)
+    if (request !== screen) return
+  }
   selected = indices
   pending = -1
   pairing = false
@@ -192,12 +205,12 @@ function prepare(immediate: boolean) {
   busy = true
   el('busy').hidden = false
   requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
+    requestAnimationFrame(async () => {
       try {
-        if (immediate) lab.split()
-        else lab.advance()
+        if (immediate) await lab.split()
+        else await lab.advance()
         fraction = 0
-        show([])
+        await show([])
         el('busy').hidden = true
         busy = false
         last = performance.now()
@@ -208,12 +221,18 @@ function prepare(immediate: boolean) {
     }),
   )
 }
-function advance() {
+async function advance() {
+  if (busy) return
   if (!lab.saved && lab.tick + 1 >= lab.splitTick) {
     prepare(false)
     return
   }
-  lab.advance()
+  busy = true
+  try {
+    await lab.advance()
+  } finally {
+    busy = false
+  }
 }
 function playback() {
   const button = el('pause')
@@ -247,20 +266,23 @@ el('pause').onclick = () => {
   paused = !paused
   playback()
 }
-el('step').onclick = () => {
+el('step').onclick = async () => {
   fraction = 0
-  advance()
+  await advance()
   update()
 }
-el('reset').onclick = () => {
+el('reset').onclick = async () => {
   if (busy) return
-  lab.close()
-  lab = new Laboratory()
+  busy = true
+  ++screen
+  await lab.close()
+  lab = await open()
+  busy = false
   setTime()
   paused = false
   speed = 1
   fraction = 0
-  show([0])
+  await show([0])
   playback()
 }
 el('home').onclick = () => {
@@ -287,7 +309,7 @@ window.addEventListener('keydown', (e) => {
     el('pause').click()
   }
 })
-function frame(now: number) {
+async function frame(now: number) {
   const elapsed = Math.min(0.25, Math.max(0, (now - last) / 1000))
   last = now
   if (!busy) {
@@ -295,7 +317,7 @@ function frame(now: number) {
     if (fraction >= 1) {
       while (fraction >= 1 && !busy) {
         fraction--
-        advance()
+        await advance()
       }
       if (!busy) update()
     }
@@ -308,13 +330,16 @@ function frame(now: number) {
       if (person >= 0 && el('track').getAttribute('aria-pressed') !== String(view.following)) update()
     }
   }
-  frameId = requestAnimationFrame(frame)
+  if (!closed) frameId = requestAnimationFrame(frame)
 }
 window.addEventListener('pagehide', (e) => {
   if (e.persisted) return
+  closed = true
+  ++screen
   cancelAnimationFrame(frameId)
   view.dispose()
-  lab.close()
+  void Promise.resolve(lab.close()).finally(() => pool?.close())
 })
 update()
+let closed = false
 let frameId = requestAnimationFrame(frame)

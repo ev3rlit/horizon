@@ -13,6 +13,7 @@ import {
   type Vectors,
 } from './affine.js'
 export * from './affine.js'
+export { fault as meshFault } from './tessellation/fault.js'
 import { remesh, transferCorners } from './remesh.js'
 export type { Remesh, TriangleRecipe } from './remesh.js'
 

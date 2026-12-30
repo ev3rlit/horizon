@@ -1,0 +1,458 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "adapter": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "schema"
+      ],
+      "additionalProperties": false
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "root": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "sources": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/__schema2"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "clock": {
+                "$ref": "#/$defs/__schema2"
+              },
+              "contract": {
+                "$ref": "#/$defs/__schema4"
+              }
+            },
+            "required": [
+              "clock",
+              "contract"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "maps": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/__schema2"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/__schema2"
+              },
+              "to": {
+                "$ref": "#/$defs/__schema2"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "root",
+        "sources",
+        "maps"
+      ],
+      "additionalProperties": false
+    },
+    "registry": {
+      "type": "object",
+      "properties": {
+        "contracts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/__schema4"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "event",
+              "value"
+            ]
+          }
+        },
+        "work": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/__schema4"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "executor": {
+                "$ref": "#/$defs/__schema4"
+              },
+              "inputs": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema4"
+                }
+              },
+              "outputs": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "#/$defs/__schema2"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema4"
+                }
+              },
+              "writes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema2"
+                }
+              },
+              "effects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema2"
+                }
+              }
+            },
+            "required": [
+              "executor",
+              "inputs",
+              "outputs",
+              "writes",
+              "effects"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "contracts",
+        "work"
+      ],
+      "additionalProperties": false
+    },
+    "sessions": {
+      "minItems": 1,
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema5"
+      }
+    }
+  },
+  "required": [
+    "adapter",
+    "document",
+    "registry",
+    "sessions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "group"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "pause": {
+          "type": "string",
+          "enum": [
+            "inherit",
+            "independent"
+          ]
+        },
+        "inputs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/__schema2"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema3"
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/__schema2"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema3"
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "unit"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "clock": {
+                    "$ref": "#/$defs/__schema2"
+                  },
+                  "work": {
+                    "$ref": "#/$defs/__schema4"
+                  },
+                  "reads": {
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "#/$defs/__schema2"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "$ref": "#/$defs/__schema3"
+                        },
+                        "map": {
+                          "$ref": "#/$defs/__schema2"
+                        },
+                        "initial": {
+                          "$ref": "#/$defs/__schema2"
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "hold",
+                            "same",
+                            "before",
+                            "windowOf"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "mode"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "when": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "frequency"
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 86400000
+                          },
+                          "window": {
+                            "type": "number",
+                            "minimum": 0.001,
+                            "maximum": 86400
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "count",
+                          "window"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "event",
+                              "change"
+                            ]
+                          },
+                          "from": {
+                            "$ref": "#/$defs/__schema3"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "from"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "request"
+                          },
+                          "channel": {
+                            "$ref": "#/$defs/__schema2"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "channel"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "clock",
+                  "work",
+                  "reads",
+                  "when"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "$ref": "#/$defs/__schema0"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "pause",
+        "inputs",
+        "outputs",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "__schema1": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+    },
+    "__schema2": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}$"
+    },
+    "__schema3": {
+      "type": "object",
+      "properties": {
+        "child": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "port": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "port"
+      ],
+      "additionalProperties": false
+    },
+    "__schema4": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema5": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "id",
+            "generation"
+          ],
+          "additionalProperties": false
+        },
+        "config": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "scope",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "__schema6": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema6"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema6"
+          }
+        }
+      ]
+    }
+  }
+}
