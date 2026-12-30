@@ -23,3 +23,28 @@ export type CpuPool = Readonly<{
   inspect(): CpuUsage
   close(): Promise<void>
 }>
+
+export {
+  policySchema,
+  compose,
+  reserve,
+  limit,
+  scale,
+  fixed,
+  serial,
+  parallel,
+  available,
+  adaptive,
+  roundRobin,
+  balance,
+  throughput,
+  lowLatency,
+  algorithm,
+  register,
+  type Rule,
+  type Policy,
+  type Part,
+  type AlgorithmBinding,
+  type Facts,
+} from './policy.js'
+export { fresh, reuse, type Lifetime } from './platform.js'

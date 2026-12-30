@@ -1,4 +1,6 @@
 import type { z } from 'zod'
+import { linkPolicy } from '../cpu/plan.js'
+import { normalizePolicy, rejectPolicy, policy, type Policy } from '../cpu/policy.js'
 import type { CompileOptions } from '../composition/algebra.js'
 import type { Part } from '../composition/dsl.js'
 import { freeze, member } from '../declarations.js'
@@ -32,10 +34,13 @@ export type Desired = Readonly<
   }
 >
 export type IR = Readonly<Library & { instances: Readonly<Record<string, Desired>> }>
-export type RuntimePart = World | Scene | Instance | Binding | Project
+export type RuntimePart = World | Scene | Instance | Binding | Project | Policy
 
 function read(input: unknown): Project {
   check(input)
+  const declaration = member(input, 'executionPolicy')
+  const executionPolicy =
+    declaration === undefined ? undefined : normalizePolicy(declaration, ['executionPolicy'])
   const parsed = declarationSchema.safeParse(input)
   if (!parsed.success) {
     // Both authoring forms have kind "world". When only one body is
@@ -70,7 +75,7 @@ function read(input: unknown): Project {
         if (item.id !== id) invalid('key', ['instances', id, 'id'], item.id)
         return item
       })
-  return freeze({ ...source, definitions, instances })
+  return freeze({ ...source, definitions, instances, ...(executionPolicy && { executionPolicy }) })
 }
 
 export function define(...parts: Part<RuntimePart>[]): Project {
@@ -79,9 +84,13 @@ export function define(...parts: Part<RuntimePart>[]): Project {
     scenes: Scene[] = [],
     routes: Binding[] = [],
     instances: Instance[] = []
+  const policies: Policy[] = []
   let contexts: Project['contexts'] | undefined
   for (const [i, part] of parts.flat().entries()) {
     switch (part.kind) {
+      case 'execution.policy':
+        policies.push(normalizePolicy(part, ['parts', i]))
+        break
       case 'world':
         definitions.push(part)
         break
@@ -96,6 +105,7 @@ export function define(...parts: Part<RuntimePart>[]): Project {
         break
       case 'runtime': {
         const nested = read(part)
+        if (nested.executionPolicy) policies.push(nested.executionPolicy)
         definitions.push(...nested.definitions)
         scenes.push(...nested.scenes)
         instances.push(...nested.instances)
@@ -118,6 +128,7 @@ export function define(...parts: Part<RuntimePart>[]): Project {
     routes,
     instances,
     ...(contexts && { contexts }),
+    ...(policies.length && { executionPolicy: policy(...policies.map((item) => item.rules)) }),
   })
 }
 
@@ -216,8 +227,25 @@ function fingerprint(ir: IR) {
   return (value >>> 0).toString(16).padStart(8, '0')
 }
 
-export function compile(input: unknown, options?: CompileOptions): Plan {
-  const ir = normalize(input)
+/** Compile game semantics independently of host capabilities and physical CPU selection. */
+export function compile(input: unknown, policy: Policy): Plan
+export function compile(input: unknown, options?: CompileOptions, policy?: Policy): Plan
+export function compile(
+  input: unknown,
+  optionsOrPolicy?: CompileOptions | Policy,
+  given?: Policy,
+): Plan {
+  const isPolicy =
+    !!optionsOrPolicy &&
+    (Object.hasOwn(optionsOrPolicy, 'kind') || Object.hasOwn(optionsOrPolicy, 'rules'))
+  if (isPolicy && given !== undefined) rejectPolicy('conflict', ['plans', 0, 'policy'])
+  if (optionsOrPolicy && Object.hasOwn(optionsOrPolicy, 'maxWorkers'))
+    rejectPolicy('invalid', ['options', 'maxWorkers'])
+  const options = isPolicy ? undefined : (optionsOrPolicy as CompileOptions | undefined)
+  const value = isPolicy ? optionsOrPolicy : given
+  const planPolicy = value === undefined ? undefined : normalizePolicy(value, ['plans', 0, 'policy'])
+  const { executionPolicy, ...game } = normalize(input)
+  const ir = freeze(game)
   const dependencies: Edge[] = []
   for (const [i, definition] of ir.definitions.entries()) {
     for (const [j, item] of definition.scenes.entries()) {
@@ -268,9 +296,13 @@ export function compile(input: unknown, options?: CompileOptions): Plan {
     }
     throw error
   }
-  const plan = freeze({ ir, dependencies, hash: fingerprint(ir) })
-  links.set(plan, core)
-  return plan
+  const hash = fingerprint(ir)
+  function fork(): Plan {
+    const plan = freeze({ ir, dependencies, hash })
+    links.set(plan, core)
+    return plan
+  }
+  return linkPolicy(fork(), fork, executionPolicy, planPolicy)
 }
 export function planFor(input: unknown): Plan {
   return links.has(input as Plan) ? (input as Plan) : compile(input)
@@ -279,4 +311,7 @@ export const validate = (source: unknown, options?: CompileOptions) =>
   attempt(() => compile(source, options).ir, 'validation', 'runtime.invalid')
 export const serialize = (source: unknown) => encode(normalize(source))
 export const parse = (text: string) => normalize(readJSON(text))
-export const hash = (input: unknown) => fingerprint(normalize(input))
+export function hash(input: unknown) {
+  const { executionPolicy: _, ...game } = normalize(input)
+  return fingerprint(game)
+}

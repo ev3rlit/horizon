@@ -184,6 +184,24 @@ reject('modelProject', giraffe, 'reserved input binding', (p) => {
 })
 contextExamples(accept, reject)
 metricExamples(accept, reject)
+{
+  const { project, inputs } = JSON.parse(
+    await readFile('docs/features/execution-policy/03/baseline/serial.json', 'utf8'),
+  )
+  project.executionPolicy = {
+    kind: 'execution.policy',
+    version: 1,
+    rules: [{ op: 'reserve', count: 1 }, { op: 'adaptive' }, { op: 'balance' }],
+  }
+  accept('runtime', project, 'CPU policy data')
+  reject('runtime', project, 'unrecognized worker field', (value) => {
+    value.executionPolicy.maxWorkers = 3
+  })
+  accept('executionBatchRequest', inputs, 'closed batch')
+  reject('executionBatchRequest', inputs, 'external input', (rows) => {
+    rows[0].inputs.push(1)
+  })
+}
 await worldExamples(accept, reject)
 
 // The second axis is itself a lookup. Each exported schema has a different

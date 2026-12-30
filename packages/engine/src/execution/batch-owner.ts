@@ -301,8 +301,12 @@ export function openOwner(plan: BatchPlan, index: number, targets: Map<string, n
 }
 export type Outcome = ReturnType<LocalOwner['run']>
 
-export function openOwners(plan: BatchPlan, indices: number[], split: boolean) {
-  const targets = new Map<string, number>()
+export function openOwners(
+  plan: BatchPlan,
+  indices: number[],
+  split: boolean,
+  targets = new Map<string, number>(),
+) {
   const owners = new Map<number, LocalOwner>()
   try {
     for (const index of indices) owners.set(index, openOwner(plan, index, targets, split))

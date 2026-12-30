@@ -20,7 +20,8 @@ export const executionBatchSchema = z.strictObject({
 
 export const batchRequestRowSchema = requestSchema.omit({ channel: true }).extend({
   seq: z.int().positive(),
-  inputs: z.tuple([]),
+  // Empty tuples emit prefixItems: [] which is invalid under JSON Schema 2020-12.
+  inputs: z.array(z.never()).length(0),
   cuts: z.strictObject({}),
   maxTurns: z.literal(1).optional(),
 })

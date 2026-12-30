@@ -134,6 +134,12 @@ header > * {
   gap: 12px;
   text-shadow: 0 2px 7px #07170fbb;
 }
+#policy {
+  display: block;
+  color: var(--gold);
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
 .crest {
   width: 45px;
   filter: drop-shadow(0 2px 5px #07170f80);

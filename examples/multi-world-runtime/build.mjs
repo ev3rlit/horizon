@@ -21,7 +21,7 @@ await build({
   entryPoints: {
     game: 'main.ts',
     portals: 'portals/main.ts',
-    lab: 'lab/main.ts',
+    lab: 'lab/entry.ts',
     'lab-worker': 'lab/worker.ts',
     'world-worker': fileURLToPath(import.meta.resolve('everlight-engine/worlds/web-worker')),
   },

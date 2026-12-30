@@ -43,6 +43,12 @@ export class State {
   generation = 0
   revision = 0
   location = new Map<string, number>()
+  // Frozen for the lifetime of a policy session. Missing IDs are unplanned
+  // singletons. A connected component charges its weight exactly once.
+  private policy?: {
+    peers: ReadonlyMap<string, string[]>
+    weights: ReadonlyMap<string, number>
+  }
   worlds = new Map<string, Meta>()
   slots = new Map<string, WorldSnapshot>()
   drivers = new Map<string, WorldData>()
@@ -67,15 +73,39 @@ export class State {
       diagnostics: this.diagnostics.slice(),
     })
   }
+  place(
+    components: string[][],
+    order: string[][],
+    placement: readonly number[],
+    weights?: readonly number[],
+  ) {
+    const peers = new Map<string, string[]>()
+    const units = new Map<string, number>()
+    for (const group of components) {
+      for (const key of group) {
+        peers.set(key, group)
+        units.set(key, 0)
+      }
+      units.set(group[0], 1)
+    }
+    for (const [i, group] of order.entries()) {
+      units.set(group[0], weights?.[i] ?? 1)
+      for (const key of group) this.location.set(key, placement[i])
+    }
+    this.policy = { peers, weights: units }
+  }
   assign(group: string[]) {
     const weights = Array<number>(this.width).fill(0)
-    for (const n of this.location.values()) weights[n]++
+    for (const [key, n] of this.location) weights[n] += this.policy?.weights.get(key) ?? 1
     const slot = weights.indexOf(Math.min(...weights))
     for (const id of group) this.location.set(id, slot)
     return slot
   }
   slot(id: string) {
-    return this.location.get(id) ?? this.assign([id])
+    return this.location.get(id) ?? this.assign(this.policy?.peers.get(id) ?? [id])
+  }
+  forget(id: string) {
+    if (this.policy && !this.policy.peers.has(id)) this.location.delete(id)
   }
   list() {
     return [...this.worlds.values()].map((m) => m.handle)
@@ -265,6 +295,7 @@ export class Commands {
           const h = this.state.resolve(reply.worldId!)
           this.state.detach(h)
           this.state.worlds.delete(h.id)
+          this.state.forget(h.id)
           break
         }
         case 'instantiate':

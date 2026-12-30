@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { id } from '../identifier.js'
+import { policySchema } from '../cpu/policy.js'
 import { eventValueSchema } from '../composition/schema.js'
 import { clockSchema, definitionSchema, projectSchema } from '../worlds/definition.js'
 import { worldSnapshotSchema, type WorldSnapshot } from '../worlds/snapshot.js'
@@ -115,6 +116,7 @@ export const compact = z.strictObject({
 export const declarationSchema = z.strictObject({
   kind: z.literal('runtime'),
   version: z.literal(1),
+  executionPolicy: policySchema.optional(),
   contexts: projectSchema.shape.contexts,
   definitions: z.array(z.union([worldSchema, compact])).min(1),
   scenes: z.array(sceneSchema).default([]),
