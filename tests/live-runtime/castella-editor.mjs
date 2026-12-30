@@ -7,7 +7,7 @@ await withWorkspace(
   'editor-game',
   api,
   async ({ page, url, shown, source, read, dir }) => {
-    await page.goto(url + '&motion=grow')
+    await page.goto(url + '&motion=grow&time=11.9')
     await shown(0)
     const pane = page.locator('[data-live-owner="castella"]')
     await pane.locator('select').selectOption('throat_coat')
@@ -23,6 +23,21 @@ await withWorkspace(
     )
     const point = () => stage.getAttribute('data-throat')
     const before = await point()
+    await pane.locator('select').blur()
+    await page.keyboard.press('Space')
+    await page.evaluate(() => {
+      window.now = 12200
+    })
+    await page.waitForFunction(
+      () => document.querySelector('.live-stage canvas')?.dataset.seconds === '12.2',
+    )
+    await page.evaluate(() => {
+      window.now = 11900
+    })
+    await page.waitForFunction(
+      () => document.querySelector('.live-stage canvas')?.dataset.seconds === '11.9',
+    )
+    await page.keyboard.press('Space')
     assert.ok(before)
     await field.fill('100')
     await field.press('Enter')

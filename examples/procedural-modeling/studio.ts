@@ -149,6 +149,7 @@ export function studioFor<Model>(
       },
       digest: env.digest,
       revision: () => revision,
+      samples: () => stillFrames,
       memory: memory.report,
       dispose() {
         view.dispose()

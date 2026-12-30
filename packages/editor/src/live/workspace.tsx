@@ -205,6 +205,8 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
     const shot = liveShot(model, query.get('shot'))
     const motion = query.get('motion')
     const grow = model === 'castella' && motion === 'grow'
+    const seconds = Number(query.get('time') ?? NaN)
+    const hold = grow && Number.isFinite(seconds) && seconds >= 0 ? seconds : undefined
     const play =
       grow ||
       motion === 'play' ||
@@ -215,9 +217,10 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
       api,
       shot,
       spectator
-        ? { grow }
+        ? { grow, hold }
         : {
             grow,
+            hold,
             present(doc, state) {
               set({ doc, state })
               setError('')

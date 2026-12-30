@@ -51,6 +51,7 @@ type Task = {
 }
 type Hooks = {
   grow?: boolean
+  hold?: number
   read?: (s: Snapshot) => void
   present?: (doc: ProjectDocument, state: Snapshot) => void
   fault?: (e: unknown) => void
@@ -97,13 +98,15 @@ export function viewCanvas(
       : undefined
   let motionStart: number | undefined
   const stride = play && walk && model === 'castella' ? walkingClock() : undefined
+  let hold = growth ? hooks.hold : undefined
   const elapsed = () => {
+    if (hold !== undefined) return hold
     const now = Number(document.timeline.currentTime ?? performance.now())
     return (now - (motionStart ??= now)) / 1000
   }
   function toggleWalk(event: KeyboardEvent) {
     if (
-      !stride ||
+      (!stride && !growth) ||
       event.code !== 'Space' ||
       event.repeat ||
       event.metaKey ||
@@ -114,9 +117,14 @@ export function viewCanvas(
       return
     if (event.target !== document.body && event.target !== container) return
     event.preventDefault()
-    stride.toggle(elapsed())
+    if (stride) stride.toggle(elapsed())
+    else if (hold === undefined) hold = elapsed()
+    else {
+      motionStart = Number(document.timeline.currentTime ?? performance.now()) - 1000 * hold
+      hold = undefined
+    }
   }
-  if (stride) document.addEventListener('keydown', toggleWalk)
+  if (stride || growth) document.addEventListener('keydown', toggleWalk)
   const orbit = localOrbit(container, camera(shot, 1), center(shot), request)
   let canvas: HTMLCanvasElement
   let latest: Snapshot | undefined
@@ -199,6 +207,7 @@ export function viewCanvas(
     let body: Exhibit = blank,
       doc: ProjectDocument | undefined,
       groups = 0
+    let lensFrame: { time: number; aspect: number; neck: number; camera: Task['camera'] } | undefined
     let displayedSnapshot: Snapshot | undefined
     let rendering: Snapshot | undefined
     const valid = () => !stopped && generation === device
@@ -283,14 +292,26 @@ export function viewCanvas(
       // A viewer's clock survives camera gestures and document revisions.
       // Use elapsed time, independent of frame rate and GPU completion.
       const seconds = play ? elapsed() : undefined
-      const camera =
-        film && !task.free
-          ? (shot === 'face' ? film.portraitLens : film.growthLens)(
-              seconds ?? 0,
-              size[0] / size[1],
-              body.dimensions.neckLength,
-            )
-          : task.camera
+      let camera = task.camera
+      if (film && !task.free) {
+        const time = seconds ?? 0,
+          aspect = size[0] / size[1],
+          neck = body.dimensions.neckLength
+        // A held exposure must keep the camera identity so jitter can settle and the GPU can idle.
+        if (
+          !lensFrame ||
+          time !== lensFrame.time ||
+          aspect !== lensFrame.aspect ||
+          neck !== lensFrame.neck
+        )
+          lensFrame = {
+            time,
+            aspect,
+            neck,
+            camera: (shot === 'face' ? film.portraitLens : film.growthLens)(time, aspect, neck),
+          }
+        camera = lensFrame.camera
+      }
       const travel = seconds === undefined ? undefined : stride?.read(seconds)
       if (stride && seconds !== undefined) {
         const action = stride.standing(seconds) ? 'stand' : 'walk'
@@ -301,6 +322,9 @@ export function viewCanvas(
         surface.dataset.pose = JSON.stringify([...camera.position, ...camera.rotation])
         if (film && seconds !== undefined) {
           surface.dataset.seconds = String(seconds)
+          surface.dataset.samples = String(studio?.samples())
+          surface.dataset.surfaceRevision = String(studio?.revision())
+          surface.dataset.digest = snapshot.digest ?? ''
           const point = studio?.point('throat_coat', 0)
           if (point) surface.dataset.throat = JSON.stringify(point)
           else delete surface.dataset.throat

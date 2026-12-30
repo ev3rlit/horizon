@@ -70,7 +70,9 @@ await record(async () => {
   const server = await createServer({
     root,
     configFile: false,
-    cacheDir: resolve('node_modules/.vite-giraffe'),
+    cacheDir: resolve('artifacts/giraffe-growth/.vite-film'),
+    // The HTML is supplied by Playwright, so discovery must start at the actual viewer.
+    optimizeDeps: { entries: ['film.ts'], include: ['zod'] },
     resolve: {
       tsconfigPaths: true,
       alias: Object.entries(paths)

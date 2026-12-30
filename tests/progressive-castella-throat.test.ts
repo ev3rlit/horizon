@@ -155,6 +155,33 @@ test('PM08 | width edits update both boundaries and all 1,250 anchored roots at 
       const motion = bindGrowth({ ...model, values: { ...model.values, widthPct } })
       const shape = { ...body, ...motion(body.age) }
       const scene = present(growPose(pose, shape, 565, glance, travel, rest))
+      for (const { mesh: id } of scene.instances) {
+        const { positions: p, indices, normals: n, tangents: tangent } = mesh(scene, id)
+        let min = Infinity,
+          error = 0
+        for (let j = 0; j < indices.length; j += 3) {
+          const i = 3 * indices[j],
+            b = 3 * indices[j + 1],
+            c = 3 * indices[j + 2]
+          const x = p[b] - p[i],
+            y = p[b + 1] - p[i + 1],
+            z = p[b + 2] - p[i + 2],
+            u = p[c] - p[i],
+            v = p[c + 1] - p[i + 1],
+            w = p[c + 2] - p[i + 2]
+          min = Math.min(min, Math.hypot(y * w - z * v, z * u - x * w, x * v - y * u))
+        }
+        for (let i = 0, k = 0; i < n.length; i += 3, k += 4) {
+          error = Math.max(error, Math.abs(Math.hypot(n[i], n[i + 1], n[i + 2]) - 1))
+          if (tangent)
+            error = Math.max(
+              error,
+              Math.abs(Math.hypot(tangent[k], tangent[k + 1], tangent[k + 2]) - 1),
+              Math.abs(n[i] * tangent[k] + n[i + 1] * tangent[k + 1] + n[i + 2] * tangent[k + 2]),
+            )
+        }
+        assert.ok(min > 1e-12 && error <= 1e-5, id + ' t=' + t + ' min=' + min + ' error=' + error)
+      }
       const skin = mesh(scene, 'throat_coat'),
         hair = mesh(scene, 'throat_down_coat')
       checkBoundary(scene, 'barrel_coat', base, 0)

@@ -17,8 +17,18 @@ await withWorkspace(
       await page.waitForFunction((ms) => {
         const canvas = document.querySelector('.live-stage canvas')
         if (canvas?.dataset.fault) throw Error(canvas.dataset.fault)
-        return Number(canvas?.dataset.seconds) === ms / 1000
+        return Number(canvas?.dataset.seconds) === ms / 1000 && Number(canvas?.dataset.samples) >= 12
       }, ms)
+      const displayed = await page.locator('.live-stage canvas').evaluate((c) => ({ ...c.dataset }))
+      assert.equal(displayed.digest, (await read()).digest)
+      console.log(
+        'exposure',
+        name,
+        displayed.surfaceRevision,
+        displayed.samples,
+        displayed.digest,
+        displayed.throat,
+      )
       await page.screenshot({ path: dir + '/' + name + '.png' })
       return page.locator('.live-stage canvas').getAttribute('data-pose')
     }
