@@ -87,8 +87,41 @@ test('PM04 | ambiguous stations and zero axes refuse to bind', () => {
   assert.equal(morph.sites(g, { address: { kind: 'axis', start: [0, 0, 0], end: [0, 0, 0] } }).ok, false)
 })
 
-import { hose as fixture, hoseSource, unwrap } from '../examples/procedural-morphing/hose.ts'
+import { hose as fixture, hosePreset, hoseSource, unwrap } from '../examples/procedural-morphing/hose.ts'
+import { sleeve } from '../examples/procedural-morphing/sleeve.ts'
 import type { Geometry } from 'everlight-engine/geometry'
+
+test('PM12 | the catalog hose preset replays the recorded pose from the original tube', () => {
+  const model = fixture()
+  try {
+    const held = model.frame(0.4, 0.9)
+    assert.deepEqual(hosePreset(0).positions, model.surface.positions)
+    assert.deepEqual(hosePreset(1).positions, held.positions)
+    const half = hosePreset(0.5)
+    const outlet = model.surface.positions.length - 1
+    assert.ok(Math.abs(half.positions[outlet][0] - model.surface.positions[outlet][0] - 0.2) < 1e-9)
+  } finally {
+    model.session.dispose()
+  }
+})
+
+test('PM12 | declared and packed sleeves share topology and bend only between the two rims', () => {
+  const { joint, straight, bent, indices, contributors } = sleeve(0.15)
+  assert.equal(joint.positions.length, 40)
+  assert.equal(joint.faceKeys.length, 64)
+  assert.deepEqual(joint.corners, [...indices])
+  assert.deepEqual(joint.positions.flat(), [...straight.positions])
+  for (const [i, [x, y, z]] of joint.positions.entries()) {
+    const dx = [0, 0.084375, 0.15, 0.084375, 0][Math.floor(i / 8)]
+    assert.ok(Math.abs(bent.positions[3 * i] - x - dx) < 1e-6)
+    assert.equal(bent.positions[3 * i + 1], y)
+    assert.equal(bent.positions[3 * i + 2], z)
+  }
+  assert.deepEqual(
+    contributors(16).map((c) => c.weight),
+    [0.5, 0.5],
+  )
+})
 
 test('PM06 | verify every station in two orientations, 432 keyed points', () => {
   assert.deepEqual(hoseSource(), hose)

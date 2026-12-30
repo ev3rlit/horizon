@@ -191,6 +191,7 @@ function stretch(
   return { ...points, upload: 'immediate' }
 }
 
+/** Grow the walking giraffe while preserving planted feet and the pose of each moving part. */
 export function growPose(
   pose: RenderWorld,
   p: Proportions,

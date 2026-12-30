@@ -103,7 +103,12 @@ function validate(source: Geometry) {
   if (source.winding.length !== source.faceKeys.length || source.winding.some((w) => Math.abs(w) !== 1))
     fail('morph.correspondence')
 }
-/** Bind moving positions by original keys. Never reclassify a moving point by proximity. */
+/**
+ * Bind points to sections by stable keys before the surface moves.
+ * @param model - The original geometry, optionally with named part, role and site memberships.
+ * @param layout - Use a nonzero axis, a unique station within the radius or an explicit index per selected key. Weights are in [0, 1].
+ * @returns A Result containing reusable correspondence or a diagnostic. Replace current centers without reordering the keys.
+ */
 export function sites(model: SiteSource, layout: Layout): Result<SiteMap> {
   return attempt(
     () => {

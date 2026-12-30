@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import * as operation from 'everlight-engine/operation'
 import * as animation from 'everlight-engine/animation'
-import { morph } from '@everlight/deformation'
+import { deform, morph, type Layout } from '@everlight/deformation'
 import type { Geometry } from 'everlight-engine/geometry'
 import { EngineFault, type Result } from 'everlight-engine/result'
 import { span } from './span'
@@ -11,7 +11,7 @@ export function unwrap<T>(r: Result<T>): T {
   return r.value
 }
 
-const section = {
+export const hoseSection = {
   id: 'span',
   sites: { input: 'section' },
   params: { travel: { input: 'travel' }, width: { input: 'width' } },
@@ -20,8 +20,7 @@ const section = {
 
 /** The same recipe can be saved as JSON, then linked for either orientation. */
 export function hoseSource(): animation.AnimationSource {
-  const resize = operation.partial(morph.offset, section, span)
-  const result = operation.pipe({ input: 'surface' }, resize)
+  const result = morph.offset(hoseSection, span, { input: 'surface' })
   return {
     kind: 'animation.source',
     version: 1,
@@ -52,15 +51,14 @@ export function hose(axis: 0 | 2 = 0, segments = 16, radius = 0.05) {
   const { smoothstep, absolute, subtract } = operation.math
   const column = (expr: operation.Operation<number>) =>
     unwrap(operation.compile(expr, { inputs })).document
-  const sites = unwrap(
-    morph.sites(surface, {
-      address: { kind: 'stations', centers, radius: radius * 1.2 },
-      fields: {
-        carry: column(smoothstep(1, 7, k)),
-        wall: column(smoothstep(0, 3, subtract(3, absolute(subtract(k, 4))))),
-      },
-    }),
-  )
+  const layout: Layout = {
+    address: { kind: 'stations', centers, radius: radius * 1.2 },
+    fields: {
+      carry: column(smoothstep(1, 7, k)),
+      wall: column(smoothstep(0, 3, subtract(3, absolute(subtract(k, 4))))),
+    },
+  }
+  const sites = unwrap(morph.sites(surface, layout))
   const plan = unwrap(morph.compile(hoseSource()))
   const session = unwrap(plan.open({}, { surface, section: sites }))
   return {
@@ -73,6 +71,18 @@ export function hose(axis: 0 | 2 = 0, segments = 16, radius = 0.05) {
       const sample = unwrap(session.evaluate({ width, travel }))
       return sample.values.result as Geometry
     },
+  }
+}
+
+/** Capture one extended hose pose and replay it as a weighted target on the original tube. */
+export function hosePreset(weight = 1) {
+  const model = hose()
+  try {
+    const extended = model.frame(0.4, 0.9)
+    const target = unwrap(morph.capture('extended', model.surface, extended))
+    return deform.morph([target], [weight], model.surface)
+  } finally {
+    model.session.dispose()
   }
 }
 

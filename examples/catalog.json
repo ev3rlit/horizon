@@ -2,10 +2,13 @@
   "version": 1,
   "projects": [
     {"project":"examples/procedural-morphing/tsconfig.json","entries":[
-      {"file":"hose.ts","id":"modeling/morph-hose","export":"hoseSource"}
+      {"file":"hose.ts","id":"modeling/morph-hose","export":"hosePreset"},
+      {"file":"sleeve.ts","id":"modeling/morph-sleeve","export":"sleeve"}
     ]},
     {"project":"examples/procedural-modeling/tsconfig.json","entries":[
       {"file":"castella/design.ts","id":"modeling/giraffe","export":"castellaProject"},
+      {"file":"castella/growth.ts","id":"modeling/giraffe-growth","export":"growPose"},
+      {"file":"castella/throat.ts","id":"modeling/giraffe-throat","export":"bindThroat"},
       {"file":"motorcycle/design.ts","id":"modeling/motorcycle","export":"motorcycleProject"}
     ]},
     {

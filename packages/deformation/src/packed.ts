@@ -4,8 +4,12 @@ import type { Vector } from 'everlight-engine/geometry'
 type Packed = { positions: Float32Array; normals: Float32Array; tangents?: Float32Array }
 export type PositionField = (x: number, y: number, z: number, index: number) => Vector
 
-/** Evaluate a local point mapping and its three directional differences on separate output buffers.
- * The point index does not change for any of the samples, so discrete roles stay fixed.
+/**
+ * Map packed positions and transform their normals and optional tangent frames.
+ * @param source - Float32 XYZ positions and normals, optionally with one XYZW tangent per vertex.
+ * @param field - Return the new position. The same index is sampled four times, so keep the mapping pure and orientation preserving.
+ * @param step - Finite positive distance for forward differences, default 1e-5 in local units.
+ * @returns The original attributes with new position and direction buffers. Singular or reflected mappings throw.
  */
 export function mapVertices<T extends Packed>(source: T, field: PositionField, step = 1e-5): T {
   const positions = source.positions.slice(),

@@ -111,6 +111,7 @@ function frame(pose: RenderWorld, id: string) {
   return { mesh, point, normal, scale: s[0] }
 }
 
+/** Join the moving neck and jaw of the giraffe and trace each sample back to its two rims. */
 export function bindThroat(rest: RenderWorld, model: Exhibit) {
   const cut = throatCuts(rest, model.dimensions.neckLength)
   if (!cut) return (pose: RenderWorld) => pose

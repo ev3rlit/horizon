@@ -293,7 +293,12 @@ function session(bound: animation.BoundAnimation, bindings: Inputs): MorphSessio
     },
   }
 }
-/** Link every branch and field once. Independent sessions retain only their own last success. */
+/**
+ * Link an Animation Source once and open independent evaluation sessions.
+ * @param document - A version 1 source with matching surface stages, clocks and parameter units.
+ * @param provider - Supply custom inputs, operations and pure queries here. The built-in provider accepts morph@1.
+ * @returns A plan or a link diagnostic. Each open session retains its last successful frame until disposed.
+ */
 export function compile(document: unknown, provider?: MorphProvider): Result<MorphPlan> {
   return attempt(
     () => {

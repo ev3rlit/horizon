@@ -73,7 +73,13 @@ export const paramsSchema = (keys: string[]) =>
       k === 'width' ? z.number().positive() : k === 'travel' ? vec : z.union([z.number(), vec]),
     ]),
   )
-/** Expand a point displacement once into a reusable, ordered Animation Source fragment. */
+/**
+ * Declare one displacement per selected point and return a composable surface.
+ * @param options - Unique call id, bound sites, named parameters, direction policy and optional pure query ports.
+ * @param field - Build an Operation returning an XYZ delta per point. The site mask scales this delta once.
+ * @param surface - A surface input or the fragment produced by an earlier step.
+ * @returns An ordered fragment for another offset, a bridge or animation.animationRecipe.
+ */
 export function offset(options: OffsetOptions, field: Field, surface: SurfaceRef): Fragment {
   const { sites, params, id, directions } = options
   const slots = { ...paramsSchema(Object.keys(params)), points: z.array(rowSchema) }

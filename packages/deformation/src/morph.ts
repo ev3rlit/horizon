@@ -245,7 +245,13 @@ function corrective(driver: string, t: Target) {
   if (!driver) reject('morph.driver')
   return { driver, target: t }
 }
-/** Capture only a representable bind sample. Winding and tangent sign are not target deltas. */
+/**
+ * Capture one bind-space pose for weighted replay with deform.morph.
+ * @param key - Nonempty target name, unique among targets replayed together.
+ * @param base - Original bind geometry with stable point, face and corner keys.
+ * @param result - Matching bind sample with unchanged UVs, winding, channel presence and tangent handedness.
+ * @returns A target or a diagnostic if the sample cannot be represented by point and direction deltas.
+ */
 function capture(key: string, base: Geometry, result: Geometry) {
   return attempt(() => {
     if (base.stage !== 'bind' || result.stage !== 'bind') fail('animation.stage')

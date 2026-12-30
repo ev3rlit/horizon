@@ -88,25 +88,24 @@ try {
   writeFileSync('dist/motion/install.json', JSON.stringify(graph, null, 2) + '\n')
   const smoke = join(temp, 'consumer.mts')
   const exercise = join(temp, 'reed.mts')
-  // Typecheck the real example against only the installed package exports.
-  const hose = join(temp, 'hose.mts')
-  copy('examples/procedural-morphing/span.ts', join(temp, 'span.mts'))
-  writeFileSync(
-    hose,
-    readFileSync('examples/procedural-morphing/hose.ts', 'utf8').replace(
-      "from './span'",
-      "from './span.mjs'",
-    ),
-  )
+  // Typecheck and run both modeling examples against installed package exports.
+  for (const name of ['span', 'hose', 'sleeve']) {
+    const example = readFileSync('examples/procedural-morphing/' + name + '.ts', 'utf8')
+    writeFileSync(
+      join(temp, name + '.mts'),
+      example.replace(/from '\.\/(span|hose)'/g, "from './$1.mjs'"),
+    )
+  }
   // Run the same field, custom query and session checks with package exports only.
   const morphTest = join(temp, 'motion-procedural.test.mts')
   const fixture = 'docs/features/procedural-morphing/span.source.json'
   copy(fixture, join(temp, fixture))
   writeFileSync(
     morphTest,
-    readFileSync('tests/motion-procedural.test.ts', 'utf8')
-      .replace('../examples/procedural-morphing/span.ts', './span.mjs')
-      .replace('../examples/procedural-morphing/hose.ts', './hose.mjs'),
+    readFileSync('tests/motion-procedural.test.ts', 'utf8').replace(
+      /\.\.\/examples\/procedural-morphing\/(span|hose|sleeve)\.ts/g,
+      './$1.mjs',
+    ),
   )
   copy('examples/motion/reed.ts', exercise)
   writeFileSync(smoke, ids.map((id) => 'import ' + JSON.stringify(id)).join('\n') + '\n')
@@ -127,7 +126,6 @@ try {
       'false',
       smoke,
       exercise,
-      hose,
       morphTest,
       ...consumers,
     ],

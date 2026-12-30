@@ -42,7 +42,13 @@ function check(o: BridgeOptions) {
     if (Math.abs(entry.reduce((a, p) => a + p.factor, 0) - 1) > 1e-9)
       fail('morph.correspondence', ['inset', i])
 }
-/** Compose two final boundaries as a surface with a fresh topology. */
+/**
+ * Join two ordered boundaries into a new surface in the animation graph.
+ * @param options - Unique point keys per loop, 1 to 1024 steps, nonnegative handles and optional normalized inset weights.
+ * @param lower - Lower surface input or fragment in the same space, stage and clock as the upper surface.
+ * @param upper - Upper surface with corresponding keys in loop order or an explicit inset per lower point.
+ * @returns A fragment selecting the joint surface. The node also exposes the trimmed lower and upper surfaces.
+ */
 export function bridge(options: BridgeOptions, lower: SurfaceRef, upper: SurfaceRef): Fragment {
   const data = bridgeSchema.parse({ ...options, lower: ref(lower), upper: ref(upper) })
   check(data)
@@ -50,7 +56,15 @@ export function bridge(options: BridgeOptions, lower: SurfaceRef, upper: Surface
 }
 
 const at = (a: Float32Array, i: number) => [a[3 * i], a[3 * i + 1], a[3 * i + 2]]
-/** Prepare a fixed topology once. End normals constrain a cubic curve at each station. */
+/**
+ * Prepare a fixed index buffer for a cubic bridge between moving rings.
+ * @param count - Number of corresponding samples on each ring, at least three.
+ * @param rimCount - Number of additional rim samples, or zero to omit the rim.
+ * @param steps - Integer subdivision count from 1 to 1024.
+ * @param handles - Two nonnegative tangent lengths relative to the distance between each pair of endpoints.
+ * @param flip - Reverse the winding and tangent orientation for the opposite loop order.
+ * @returns Indices, an evaluator for ordered point and normal samples, and a contributor lookup by vertex index.
+ */
 export function bindBridge(
   count: number,
   rimCount: number,
