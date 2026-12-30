@@ -36,7 +36,7 @@ export function presentationFields(doc: ProjectDocument, selected?: string) {
   const span = source.span(source.entry, path)
   const cause = {
     node: presentation.outputs.width.from,
-    path: path.join('.'),
+    path: `presentation.program.compose[${i}].options.formula`,
     value: 'values.widthPct',
     parents: generated ? ['barrel_coat', 'head_honey'] : [],
     ...(span.ok && { source: span.value }),

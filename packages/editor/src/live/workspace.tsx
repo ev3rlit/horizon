@@ -110,11 +110,68 @@ function Comparison() {
   )
 }
 
+type Inspect = ReturnType<typeof viewCanvas>['inspect']
+function SurfaceOrigin({ inspect, source }: { inspect: Inspect; source: string }) {
+  const [triangle, setTriangle] = useState(0),
+    [corner, setCorner] = useState(0)
+  const [point, setPoint] = useState<ReturnType<Inspect> | null>(null)
+  return (
+    <div>
+      <label>
+        삼각형 번호
+        <input
+          aria-label="삼각형 번호"
+          type="number"
+          min={0}
+          step={1}
+          defaultValue="0"
+          onChange={(e) => {
+            setTriangle(e.target.valueAsNumber)
+            setPoint(null)
+          }}
+        />
+      </label>
+      <label>
+        코너 번호
+        <input
+          aria-label="코너 번호"
+          type="number"
+          min={0}
+          max={2}
+          step={1}
+          defaultValue="0"
+          onChange={(e) => {
+            setCorner(e.target.valueAsNumber)
+            setPoint(null)
+          }}
+        />
+      </label>
+      <button onClick={() => setPoint(inspect(source, 'throat_coat', triangle, corner))}>
+        원본 점 확인
+      </button>
+      {point === undefined && <small>표시 중인 판과 삼각형·코너 번호를 확인하세요.</small>}
+      {point && (
+        <small data-vertex={point.vertex}>
+          표면 {point.revision} · 점 {point.vertex}
+          {point.parents.map((p) => (
+            <div key={p.mesh + p.point}>
+              {p.mesh} [{p.point}] · {(100 * p.weight).toFixed(2)}%
+              {Math.abs(p.handle) >= 0.00005 && ' · 접선 ' + p.handle.toFixed(4)}
+            </div>
+          ))}
+        </small>
+      )}
+    </div>
+  )
+}
+
 function Controls({
   state,
   doc,
+  inspect,
   commit,
 }: {
+  inspect: Inspect
   state: Snapshot
   doc: ProjectDocument
   commit: (data: object) => void
@@ -162,7 +219,16 @@ function Controls({
         <small data-presentation={cause.node}>
           {cause.parents.length > 0 && cause.parents.join(' + ') + ' → '}
           {cause.node} · {cause.path} → {cause.value}
+          {cause.source && (
+            <>
+              {' '}
+              · {cause.source.file} ({cause.source.start.line}, {cause.source.start.column})
+            </>
+          )}
         </small>
+      )}
+      {selected === 'throat_coat' && (
+        <SurfaceOrigin key={model.source.digest} inspect={inspect} source={model.source.digest} />
       )}
       {fields.map((f) => (
         <label key={f.field}>
@@ -186,7 +252,7 @@ function Controls({
               }
             }}
           />
-          <small>{f.unit}</small>
+          <small>{f.field === 'widthPct' && cause ? '%' : f.unit}</small>
         </label>
       ))}
     </section>
@@ -253,7 +319,9 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
             <button onClick={() => void active.current?.restart()}>화면 다시 열기</button>
           </div>
         )}
-        {scene && <Controls {...scene} commit={commit} />}
+        {scene && (
+          <Controls {...scene} commit={commit} inspect={(...args) => active.current?.inspect(...args)} />
+        )}
         <Comparison />
         <RuntimePanel kind="game" id="arena" />
         <RuntimePanel kind="worlds" id="worlds" />

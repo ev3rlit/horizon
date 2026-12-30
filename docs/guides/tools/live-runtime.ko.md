@@ -58,7 +58,8 @@ try {
 
 - Node.js 24에서 `node --import tsx examples/procedural-morphing/film.mjs --proof`로 세 시점의 PNG를 만든다. FFmpeg에 libx264가 있으면 `--proof`를 빼고 실행해 `artifacts/procedural-morphing/hose.mp4`에 10초 반복 영상을 저장한다. CPU로 모핑 표면의 주름과 금속을 그린다.
 - `npm run live:giraffe -- --assembled`를 실행하고 출력 주소에 `&motion=grow&time=5.6`을 붙여 같은 순간을 비교한다. `&shot=face`는 얼굴을 따라간다. 스페이스바로 성장 재생을 멈추거나 이어 간다. 시점과 재생 상태는 그 창에만 적용된다.
-- 위의 `giraffe` 명령으로 `giraffe widthPct 100`, `giraffe undo`, `giraffe redo`를 실행한다. `widthPct`는 성체 때의 굵기 백분율로 1~150의 정수이며 기본값은 76이다. 기준 목 길이는 `neckLength`로 mm 단위로 설정한다. [기린 원본](../../../examples/procedural-modeling/castella/design.ts)의 `extensionMetres`는 성장으로 더해지는 길이다. 에디터에서는 모델 구성에서 **목과 턱 연결면**을 선택해 두 부모 메시, 표시 식과 `values.widthPct`를 확인한다.
+- 위의 `giraffe` 명령으로 `giraffe widthPct 100`, `giraffe undo`, `giraffe redo`를 실행한다. `widthPct`는 성체 때의 굵기 백분율로 1~150의 정수이며 기본값은 76이다. 기준 목 길이는 `neckLength`로 mm 단위로 설정한다. [기린 원본](../../../examples/procedural-modeling/castella/design.ts)의 `extensionMetres`는 성장으로 더해지는 길이다.
+- `npm run live:editor -- --model castella`의 주소에 `&motion=grow&time=11.9`를 붙인다. 모델 구성에서 **목과 턱 연결면**을 선택하면 두 부모 메시, 표시 식과 `values.widthPct`를 확인할 수 있다. 삼각형 번호 200, 코너 번호 0을 입력하고 **원본 점 확인**을 누르면 표시된 표면에서 각 점의 위치 기여도와 접선 계수를 추적한다. 코너 번호는 0부터 2까지다.
 - [연산 검증](../../../tests/motion-procedural.test.ts)과 [저장·복원 검증](../../../tests/progressive-castella-morph.test.ts)은 `node --import tsx --test tests/motion-procedural.test.ts tests/progressive-castella-morph.test.ts`로 실행한다.
 
 <a id="ember"></a>

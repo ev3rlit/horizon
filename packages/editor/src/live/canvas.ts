@@ -208,6 +208,7 @@ export function viewCanvas(
       doc: ProjectDocument | undefined,
       groups = 0
     let lensFrame: { time: number; aspect: number; neck: number; camera: Task['camera'] } | undefined
+    let digest: string | undefined
     let displayedSnapshot: Snapshot | undefined
     let rendering: Snapshot | undefined
     const valid = () => !stopped && generation === device
@@ -257,9 +258,11 @@ export function viewCanvas(
           if (previewId) {
             const candidate = await previewProjection(snapshot, client, visible)
             if (!candidate || !visible()) return false
+            digest = candidate.source.digest
             body = candidate.model
             groups = candidate.groups
           } else {
+            digest = snapshot.digest
             body = snapshot.revision === null ? blank : doc!.read().model
             groups = snapshot.groups?.length ?? 0
           }
@@ -320,11 +323,13 @@ export function viewCanvas(
       const pose = () => {
         surface.dataset.camera = task.free ? 'free' : 'home'
         surface.dataset.pose = JSON.stringify([...camera.position, ...camera.rotation])
+        if (model === 'castella') {
+          surface.dataset.surfaceRevision = String(studio?.revision())
+          surface.dataset.digest = digest ?? ''
+        }
         if (film && seconds !== undefined) {
           surface.dataset.seconds = String(seconds)
           surface.dataset.samples = String(studio?.samples())
-          surface.dataset.surfaceRevision = String(studio?.revision())
-          surface.dataset.digest = snapshot.digest ?? ''
           const point = studio?.point('throat_coat', 0)
           if (point) surface.dataset.throat = JSON.stringify(point)
           else delete surface.dataset.throat
@@ -405,12 +410,25 @@ export function viewCanvas(
           report(snapshot, 'confirmed', sequence, device, { adapter: hardware!.adapter.slice(0, 160) })
         })
       }
-      if (sample && film) pose()
+      if (sample && model === 'castella') pose()
       if (sample === 31) surface.dataset.phase = 'settled'
       return current() && (sample < 31 || (play && studio.animated()))
     }, fault)
     return {
       set: queue.set,
+      inspect(source: string, mesh: string, triangle: number, corner: number) {
+        if (
+          !valid() ||
+          !studio ||
+          !displayedSnapshot ||
+          displayedSnapshot !== latest ||
+          digest !== source ||
+          surface.dataset.digest !== source ||
+          Number(surface.dataset.surfaceRevision) !== studio.revision()
+        )
+          return
+        return studio.corner(mesh, triangle, corner)
+      },
       async dispose() {
         doc?.invalidate(view, device)
         await queue.stop()
@@ -438,6 +456,8 @@ export function viewCanvas(
   return {
     client,
     restart,
+    inspect: (source: string, mesh: string, triangle: number, corner: number) =>
+      active?.inspect(source, mesh, triangle, corner),
     async close() {
       if (stopped) return
       stopped = true

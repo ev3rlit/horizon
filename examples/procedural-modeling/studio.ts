@@ -41,7 +41,15 @@ export function studioFor<Model>(
       rest: RenderWorld,
       body: Model,
     ) => ((seconds: number, actionTime?: number) => RenderWorld) | undefined
-    present?: (rest: RenderWorld, body: Model) => (pose: RenderWorld) => RenderWorld
+    present?: (
+      rest: RenderWorld,
+      body: Model,
+    ) => ((pose: RenderWorld) => RenderWorld) & {
+      sources?: (
+        mesh: string,
+        vertex: number,
+      ) => { mesh: string; point: number; weight: number; handle: number }[]
+    }
   },
 ) {
   return async function viewModel(
@@ -142,6 +150,26 @@ export function studioFor<Model>(
     return {
       frame,
       animated: () => !!sample,
+      corner(mesh: string, triangle: number, corner: number) {
+        const surface = submittedWorld?.meshes.find((m) => m.id === mesh)
+        if (
+          !surface ||
+          !Number.isSafeInteger(triangle) ||
+          triangle < 0 ||
+          triangle * 3 >= surface.indices.length ||
+          ![0, 1, 2].includes(corner)
+        )
+          return
+        const vertex = surface.indices[triangle * 3 + corner]
+        return {
+          mesh,
+          triangle,
+          corner,
+          vertex,
+          revision,
+          parents: present?.sources?.(mesh, vertex) ?? [],
+        }
+      },
       point(mesh: string, index: number) {
         const positions = submittedWorld?.meshes.find((m) => m.id === mesh)?.positions
         if (positions && index >= 0 && index * 3 + 2 < positions.length)

@@ -127,7 +127,31 @@ export function bindBridge(
       }
     return { positions, normals }
   }
-  return { indices, evaluate }
+  // Direct endpoint coefficients and the additional signed tangent terms.
+  // Handle lengths are relative to the current distance between the endpoints.
+  function contributors(index: number) {
+    if (!Number.isSafeInteger(index) || index < 0 || index >= cap + rimCount)
+      fail('morph.correspondence', ['index'])
+    if (index >= cap) return [{ side: 'rim' as const, index: index - cap, weight: 1, handle: 0 }]
+    const t = Math.floor(index / count) / steps,
+      s = 1 - t,
+      station = index % count
+    return [
+      {
+        side: 'lower' as const,
+        index: station,
+        weight: s * s * (1 + 2 * t),
+        handle: 3 * s * s * t * handles[0],
+      },
+      {
+        side: 'upper' as const,
+        index: station,
+        weight: t * t * (1 + 2 * s),
+        handle: -3 * s * t * t * handles[1],
+      },
+    ].filter((c) => c.weight > 0)
+  }
+  return { indices, evaluate, contributors }
 }
 function boundary(g: Geometry) {
   const keys = new Map(g.pointKeys.map((k, i) => [k, i]))

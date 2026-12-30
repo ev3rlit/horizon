@@ -385,3 +385,21 @@ test('PM03 | a custom point query round-trips by name and requires an explicit p
   assert.equal((frame.values.result as Geometry).positions[1][0], 1.5)
   session.dispose()
 })
+
+test('PM12 | bridge provenance separates endpoint and signed tangent contributions from rim copies', () => {
+  const { contributors } = deform.bindBridge(4, 3, 2, [0.4, 0.2])
+  assert.deepEqual(contributors(1), [{ side: 'lower', index: 1, weight: 1, handle: 0 }])
+  const middle = contributors(5)
+  assert.deepEqual(
+    middle.map((c) => [c.side, c.index, c.weight]),
+    [
+      ['lower', 1, 0.5],
+      ['upper', 1, 0.5],
+    ],
+  )
+  assert.ok(Math.abs(middle[0].handle - 0.15) < 1e-12)
+  assert.ok(Math.abs(middle[1].handle + 0.075) < 1e-12)
+  assert.equal(contributors(10)[0].side, 'upper')
+  assert.deepEqual(contributors(13), [{ side: 'rim', index: 1, weight: 1, handle: 0 }])
+  for (const i of [-1, 1.3, 15]) assert.throws(() => contributors(i))
+})

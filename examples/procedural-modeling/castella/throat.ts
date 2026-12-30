@@ -84,10 +84,16 @@ export function throatCuts(world: RenderWorld, neckLength: number) {
       v = (n / 64) * (16 - 10 * Math.cos(theta))
     const r = Math.floor(u),
       c = Math.floor(v)
-    return (p: Float32Array) => {
+    const read = (p: Float32Array) => {
       const line = (j: number) => mix(at(p, id(j, c)), at(p, id(j, c + 1)), v - c)
       return mix(line(r), line(r + 1), u - r)
     }
+    const a = u - r,
+      b = v - c
+    return Object.assign(read, {
+      points: [id(r, c), id(r, c + 1), id(r + 1, c), id(r + 1, c + 1)],
+      weights: [(1 - a) * (1 - b), (1 - a) * b, a * (1 - b), a * b],
+    })
   })
   return { base, rim, cuts, inset }
 }
@@ -111,7 +117,7 @@ export function bindThroat(rest: RenderWorld, model: Exhibit) {
   const { rim, base, inset, cuts } = cut
   const n = base.length,
     steps = n > 32 ? 12 : 6
-  const { indices, evaluate } = deform.bindBridge(n, rim.length, steps, [0.44, 0.34])
+  const { indices, evaluate, contributors } = deform.bindBridge(n, rim.length, steps, [0.44, 0.34])
   function shape(pose: RenderWorld) {
     const neck = frame(pose, 'barrel_coat'),
       head = frame(pose, 'head_honey')
@@ -143,7 +149,7 @@ export function bindThroat(rest: RenderWorld, model: Exhibit) {
     position: [0, 0, 0],
     castShadow: i === 0,
   }))
-  return (pose: RenderWorld): RenderWorld => {
+  const show = (pose: RenderWorld): RenderWorld => {
     const { positions, normals, scale } = pose === rest ? seed : shape(pose)
     const skin: Mesh = {
       ...surface,
@@ -160,4 +166,18 @@ export function bindThroat(rest: RenderWorld, model: Exhibit) {
       surfaces: [...pose.surfaces, coat],
     }
   }
+  return Object.assign(show, {
+    sources(mesh: string, vertex: number) {
+      if (mesh !== 'throat_coat') return []
+      return contributors(vertex).flatMap(({ side, index, weight, handle }) => {
+        const mesh = side === 'lower' ? 'barrel_coat' : 'head_honey'
+        if (side === 'upper')
+          return inset[index].points.flatMap((point, j) => {
+            const k = inset[index].weights[j]
+            return k > 1e-12 ? [{ mesh, point, weight: k * weight, handle: k * handle }] : []
+          })
+        return [{ mesh, point: side === 'lower' ? base[index] : rim[index], weight, handle }]
+      })
+    },
+  })
 }
