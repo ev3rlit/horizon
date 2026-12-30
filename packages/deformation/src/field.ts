@@ -46,6 +46,8 @@ export interface OffsetOptions {
   sites: SurfaceRef
   params: Record<string, SurfaceRef>
   directions: Directions
+  /** Bind pure authoring queries. Supply the same ports when reopening the saved recipe. */
+  ports?: FieldPorts
 }
 const name = z
   .string()
@@ -83,7 +85,7 @@ export function offset(options: OffsetOptions, field: Field, surface: SurfaceRef
     const u = Object.fromEntries(Object.keys(params).map((k) => [k, inputs[k as keyof typeof inputs]]))
     return field(terms, u)
   })
-  const document = take(operation.compile(expr, { inputs: slots })).document
+  const document = take(operation.compile(expr, { inputs: slots, ports: options.ports })).document
   const json = optionsSchema.parse({
     id,
     surface: ref(surface),

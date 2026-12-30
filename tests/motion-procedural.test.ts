@@ -4,6 +4,8 @@ import test from 'node:test'
 import * as operation from 'everlight-engine/operation'
 import * as animation from 'everlight-engine/animation'
 import { geometry } from 'everlight-engine/geometry'
+import { rows } from 'everlight-engine/composition'
+import type { Field, SurfaceRef } from '@everlight/deformation'
 import { morph, deform } from '@everlight/deformation'
 import { span } from '../examples/procedural-morphing/span.ts'
 
@@ -275,4 +277,111 @@ test('packed point mappings keep the source and refuse singular or reflected fix
   for (const ratio of [-1, 0, Infinity])
     assert.throws(() => deform.mapVertices(source, (x, y, z) => [x * ratio, y, z]))
   assert.deepEqual(source, before)
+})
+
+const triangle = geometry.create({
+  key: 'sail',
+  positions: [
+    [0, 0, 0],
+    [1, 1, 0],
+    [0, 1, 0],
+  ],
+  corners: [0, 1, 2],
+})
+const anchors = unwrap(
+  morph.sites(triangle, { address: { kind: 'axis', start: [0, 0, 0], end: [0, 1, 0] } }),
+)
+const stage = (id: string, field: Field) => (source: SurfaceRef) =>
+  morph.offset({ ...section, id, directions: { kind: 'difference', step: 1e-5 } }, field, source)
+function runStages(...steps: ReturnType<typeof stage>[]) {
+  const result = steps.reduce<SurfaceRef>((s, f) => f(s), tube)
+  assert.ok('ref' in result)
+  const recipe = animation.animationRecipe({ result })
+  const session = unwrap(unwrap(morph.compile({ ...hose, ...recipe })).open())
+  try {
+    const shot = unwrap(
+      session.evaluate({ ...sample, surface: triangle, section: anchors }, ['result', 'result']),
+    )
+    assert.equal(shot.executed.length, recipe.program.compose.length)
+    return (shot.values.result as Geometry).positions[1]
+  } finally {
+    session.dispose()
+  }
+}
+test('PM01 | grouped pipelines preserve order, summing two offsets differs from applying both', () => {
+  const { vector: v, math: m } = operation
+  const lift = stage('lift', (p) => v.vec3(0, m.multiply(0.5, v.y(p.position)), 0))
+  const lean = stage('lean', (p) => v.vec3(m.multiply(-0.1, v.y(p.position)), 0, 0))
+  const group = (s: SurfaceRef) => operation.pipe(s, lift, lean)
+  assert.deepEqual(runStages(group), runStages(lift, lean))
+  assert.deepEqual(runStages(lift, lean), [0.85, 1.5, 0])
+  assert.deepEqual(runStages(lean, lift), [0.9, 1.5, 0])
+  const x =
+    (k: number): Field =>
+    (p) =>
+      v.vec3(m.multiply(k, v.x(p.position)), 0, 0)
+  const combine =
+    (a: Field, b: Field): Field =>
+    (p, u) =>
+      v.add(a(p, u), b(p, u))
+  assert.equal(runStages(stage('total', combine(x(1), x(2))))[0], 4)
+  assert.equal(runStages(stage('double', x(1)), stage('triple', x(2)))[0], 6)
+})
+test('PM02 | local mask and strength apply to displacement, a half angle preserves the radius', () => {
+  const { vector: v, math: m } = operation
+  const mask = stage('mask', () => v.scale(v.vec3(-0.15, 0.5, 0), m.multiply(0.5, 0.5)))
+  assert.deepEqual(runStages(mask), [0.9625, 1.125, 0])
+  const turn = (radians: number) =>
+    stage('twist', (p) =>
+      v.subtract(
+        v.vec3(
+          m.subtract(
+            m.multiply(v.x(p.position), m.cos(radians)),
+            m.multiply(v.z(p.position), m.sin(radians)),
+          ),
+          v.y(p.position),
+          m.add(
+            m.multiply(v.x(p.position), m.sin(radians)),
+            m.multiply(v.z(p.position), m.cos(radians)),
+          ),
+        ),
+        p.position,
+      ),
+    )
+  const mid = runStages(turn(Math.PI / 2)),
+    end = runStages(turn(Math.PI))
+  assert.ok(Math.abs(Math.hypot(mid[0], mid[2]) - 1) < 1e-12)
+  assert.ok(Math.hypot((1 + end[0]) / 2, end[2] / 2) < 1e-12)
+})
+test('PM03 | a custom point query round-trips by name and requires an explicit provider', () => {
+  const ports = { soften: rows.port('query', {}, 1, () => (x: unknown) => Number(x) * 0.5) }
+  const offset = morph.offset(
+    { ...section, ports },
+    (p) => operation.vector.vec3(rows.op<number>('soften', operation.vector.x(p.position)), 0, 0),
+    tube,
+  )
+  const source = JSON.parse(
+    JSON.stringify({ ...hoseSource(), ...animation.animationRecipe({ result: offset }) }),
+  )
+  assert.equal(morph.compile(source).ok, false)
+  const inputs = {
+    surface: {
+      declaration: source.inputs.surface,
+      port: { kind: 'geometry', contract: 'surface.bind@1', clock: 'pose' },
+    },
+    section: {
+      declaration: source.inputs.section,
+      port: { kind: 'sites', contract: 'section@1', clock: 'pose' },
+    },
+    travel: {
+      declaration: source.inputs.travel,
+      port: { kind: 'vector', contract: 'displacement@1', clock: 'pose' },
+    },
+    width: { declaration: source.inputs.width, port: { kind: 'scalar', unit: 'ratio', clock: 'pose' } },
+  }
+  const provider = { library: source.library, operations: {}, inputs, ports }
+  const session = unwrap(unwrap(morph.compile(source, provider)).open())
+  const frame = unwrap(session.evaluate(sample))
+  assert.equal((frame.values.result as Geometry).positions[1][0], 1.5)
+  session.dispose()
 })
