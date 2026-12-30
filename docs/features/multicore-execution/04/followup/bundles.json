@@ -1,0 +1,55 @@
+{
+  "reference-execution-node": {
+    "inputs": 1038,
+    "hashes": {
+      "main": "74486fb6b9da02c01a03b058a1c4af312bcebe00d54662980297114d02a66c9f",
+      "worker": "2b721540ab590f703e32c051e8f8b8d56a878b42742b0aadc5f5e7933504b02c"
+    }
+  },
+  "meter-web": {
+    "inputs": 407,
+    "hashes": {
+      "main": "b1d65b5e24d812f55fb5f9a8eefd9b3cb53a997d95db55422bf61aad681bc9ac"
+    }
+  },
+  "meter-node": {
+    "inputs": 407,
+    "hashes": {
+      "main": "685e91199dd4e91d02a5829fed72f825c186ead02820e0d5e0b3b0b4f9bf121a"
+    }
+  },
+  "aa-meter-node": {
+    "inputs": 407,
+    "hashes": {
+      "main": "835fed62fc434d5694f46fcc6d43a1fb3e86d3a030f3639c17bbc5d2fa2b9542"
+    }
+  },
+  "world-node": {
+    "inputs": 1437,
+    "hashes": {
+      "main": "01e6278f5823ef67d70a43da42ff327834d5ee069e381becb2207e6f4b8d3530",
+      "worker": "a2b8785421f8eafacd39bbdbc2ebdbc360940fc022d466ad9ac00e3c41b00cab"
+    }
+  },
+  "aa-world-node": {
+    "inputs": 1437,
+    "hashes": {
+      "main": "efcf20b48866ffd0d0deb028efcb34a6e95ad6f2b5e887b00a5d9e61d4ee94cd",
+      "worker": "a2b8785421f8eafacd39bbdbc2ebdbc360940fc022d466ad9ac00e3c41b00cab"
+    }
+  },
+  "execution-node": {
+    "inputs": 1038,
+    "hashes": {
+      "main": "e1dd400572a21f23334d0dfd576879790c6a226a4aa1232b6dbfa0e20663dc7c",
+      "worker": "a2b8785421f8eafacd39bbdbc2ebdbc360940fc022d466ad9ac00e3c41b00cab"
+    }
+  },
+  "aa-execution-node": {
+    "inputs": 1038,
+    "hashes": {
+      "main": "85549c76fb15923a807cddbb17479fb9245e256823fb1ab29c7a756b71f8a99d",
+      "worker": "a2b8785421f8eafacd39bbdbc2ebdbc360940fc022d466ad9ac00e3c41b00cab"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "start": 1798559555000,
+  "opened": 1798560224897,
+  "halted": 1798560225092,
+  "checked": 1798560625581,
+  "elapsedMs": 1070581,
+  "artifacts": {
+    "tables/receipts.sha256": "c90b057a2dc17fc404d58378a029130aba87b6593ae00ba883400b6359250323",
+    "report.mjs": "a1cad500ebb91f8efe3a3bdec8cd392d39454a593f0a316996ad1834b1002ba0",
+    "crosscheck.py": "f043e9fbb8eb84965e194ebd67f6957f18456a80bf6f81bb63789237c33ce000"
+  }
+}

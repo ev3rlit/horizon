@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "pairs": ["AB", "BA", "AB", "BA", "AB"],
+  "measure": {
+    "broadcast": { "warmup": 50, "samples": 500, "rows": [32, 1025, 8192], "adds": [1, 8, 32] },
+    "worlds": { "warmup": 20, "samples": 100, "counts": [1, 10, 100], "workers": [1, 2, 4] }
+  },
+  "gates": {
+    "largeP95": 0.8,
+    "wins": 4,
+    "p99": 1.05,
+    "regression": 1.05,
+    "consecutiveSizesForRowWorkers": 2,
+    "nodeThroughput": 1.5,
+    "browserRoundMs": 250,
+    "browserHostP95": 0.7,
+    "browserSubmitP95": 1.05
+  },
+  "capacity": {
+    "batchBytes": 1048576,
+    "pendingRequests": 64,
+    "pendingBytes": 8388608,
+    "maxChunkBytes": 1048576,
+    "requestBytes": 8388608,
+    "replyBytes": 8388608,
+    "installBytes": 16777216,
+    "checkpointBytes": 33554432,
+    "checkpointInterval": 64,
+    "journalBytes": 8388608,
+    "attemptsPerPacket": 4096,
+    "managedBytes": { "node": 268435456, "browser": 134217728 },
+    "timeoutMs": 30000
+  },
+  "improvement": { "maxChanges": 3, "maxPairsPerCondition": 20 },
+  "holdout": {
+    "broadcast": {
+      "inputs": [1, 0, -1, 2],
+      "restoreAfter": 37,
+      "ticks": 100,
+      "adds": 1,
+      "cases": [
+        { "rows": 257, "selected": "batch" },
+        { "rows": 4097, "selected": "batch" },
+        { "rows": 12289, "selected": "scalar" }
+      ]
+    },
+    "worlds": {
+      "count": 17,
+      "workers": 3,
+      "auto": "serial",
+      "parallel": "resident",
+      "distribution": [6, 6, 5],
+      "splitTick": 86,
+      "restoreAfter": 37,
+      "rounds": 100
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "tree": "fbbc8ee391ae39b566220e8dd96858056284edef765afbb05587397061bd9481",
+  "engines": [
+    "node",
+    "web"
+  ],
+  "orders": [
+    "AB",
+    "BA",
+    "AB",
+    "BA",
+    "AB"
+  ],
+  "performance": {
+    "broadcast": [
+      50,
+      500
+    ],
+    "worlds": [
+      20,
+      100
+    ],
+    "sessions": [
+      20,
+      100
+    ],
+    "prepare": [
+      20,
+      100
+    ]
+  },
+  "paths": [
+    "broadcast opt-in",
+    "unmeasured auto",
+    "forced parallel"
+  ],
+  "chrome": [
+    [
+      "sessions",
+      32,
+      4
+    ],
+    [
+      "executionProfile",
+      32,
+      4
+    ],
+    [
+      "sessions",
+      32,
+      1
+    ],
+    [
+      "prepare",
+      64,
+      2
+    ],
+    [
+      "prepare",
+      64,
+      1
+    ]
+  ],
+  "drawnAt": "2026-12-30T02:57:43.494Z",
+  "fresh": {
+    "broadcast": {
+      "inputs": [
+        3,
+        0,
+        -2,
+        3,
+        -1
+      ],
+      "restoreAfter": 53,
+      "ticks": 100,
+      "adds": 1,
+      "cases": [
+        {
+          "rows": 153,
+          "selected": "batch"
+        },
+        {
+          "rows": 8255,
+          "selected": "scalar"
+        }
+      ]
+    },
+    "worlds": {
+      "count": 28,
+      "workers": 3,
+      "auto": "serial",
+      "parallel": "resident",
+      "distribution": [
+        10,
+        9,
+        9
+      ],
+      "splitTick": 86,
+      "restoreAfter": 57,
+      "rounds": 100
+    },
+    "sessions": {
+      "grid": 18,
+      "owners": 7,
+      "slots": 4,
+      "assignment": [
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2
+      ],
+      "generation": 25,
+      "checkpointAfter": 47,
+      "through": 81,
+      "auto": "serial",
+      "parallel": "sessions"
+    },
+    "prepare": {
+      "grid": 42,
+      "slots": 2,
+      "reverseAt": 11,
+      "retryAt": 50,
+      "through": 72,
+      "auto": "serial",
+      "parallel": "prepare"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "worldAcceptanceSha256": "1c4c98ef0ebc0a3a7ad4ac109da367da4eb5889ab2e93c29666c40a8e2ed3e26",
+  "evidence": ["measurements", "measurements/repeat"],
+  "candidates": ["web/E5/32/4", "web/E6/64/2"],
+  "limits": {
+    "maxWorkers": 16,
+    "maxSessions": 64,
+    "maxActiveRequests": 1,
+    "maxQueuedRequests": 0,
+    "maxOutstandingPerClock": 1
+  },
+  "measure": {
+    "warmup": 20,
+    "samples": 100,
+    "pairs": ["ab", "ba", "ab", "ba", "ab"],
+    "sessions": { "count": 4, "sizes": [8, 32], "workers": [1, 2, 4] },
+    "prepare": { "count": 1, "sizes": [4, 16, 32, 64], "workers": [1, 2] },
+    "mixed": { "worlds": 12, "sessions": 4, "sizes": [16, 32], "workers": 4 }
+  },
+  "gates": {
+    "wins": 4,
+    "throughput": 1.5,
+    "p95": 0.8,
+    "p99": 1.05,
+    "regression": 1.05,
+    "mixedP95": 0.9,
+    "adjacentSizes": 2
+  },
+  "holdout": {
+    "sessions": {
+      "grid": 23,
+      "owners": 5,
+      "slots": 2,
+      "assignment": [0, 1, 0, 1, 0],
+      "generation": 7,
+      "checkpointAfter": 31,
+      "through": 93,
+      "auto": "serial",
+      "parallel": "sessions"
+    },
+    "prepare": {
+      "grid": 53,
+      "slots": 2,
+      "reverseAt": 13,
+      "retryAt": 29,
+      "through": 71,
+      "auto": "serial",
+      "parallel": "prepare"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "stage": "P0",
+  "date": "2026-12-29",
+  "revision": "6518917731b632ec4e29db64cd9634a078f5e3ab",
+  "engineSourceTree": "c605869ab0eb388a876526d206fa6dc45fed6d4c",
+  "workingTree": "Detached HEAD. No engine edits before capture. The scoped 01 and 02 study was copied from the main checkout. Dependencies were shared.",
+  "lockfile": {
+    "blob": "4f642d6e7a5875c8635e422f10887c7fb145c7be",
+    "sha256": "55d92f893053101666b30279c7691c8c0f475c4df9f6ad952c0ea84dafe241be"
+  },
+  "packages": {
+    "typescript": "7.0.2",
+    "tsx": "4.23.15",
+    "esbuild": "0.28.2",
+    "zod": "4.6.7",
+    "playwright": "1.66.0"
+  },
+  "machine": {
+    "node": "v24.18.0",
+    "chrome": "159.0.8154.113",
+    "os": "darwin",
+    "release": "25.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M1 Max",
+    "threads": 10,
+    "memory": 34359738368
+  },
+  "build": {
+    "command": "node_modules/.bin/tsc -p tsconfig.core.json --outDir dist/multicore-03/baseline/core",
+    "jsFiles": 651,
+    "sha256": "9edc27b8e64484ccf5854a742d4922d1a96613324b3c1daa78d6f3f2734ca41b",
+    "encoding": "Sorted relative JS paths in UTF-8, each followed by NUL, contents and NUL."
+  },
+  "tape": {
+    "path": "serial.json",
+    "sha256": "e9201f9d0f23518fa1a06db57aad9ea343a284b86a9e87ae6aca7c3cce36b244",
+    "observations": 21,
+    "clocks": [
+      "manual 1 Hz",
+      "build 1 Hz, maxTurns 1"
+    ],
+    "scope": "Values, causes, command results, owner handles, steps, pending inputs, execution prepare, commit and snapshot. No wall time."
+  },
+  "village": {
+    "hz": 4,
+    "seed": 731,
+    "splitTicks": [
+      86,
+      120
+    ],
+    "branches": 100
+  },
+  "verified": {
+    "designAndRegression": 284,
+    "broadcastAndWorldSamples": 740000,
+    "executionRounds": 64000,
+    "detectionControls": 5,
+    "reservationProbe": "AssertionError: Missing expected exception (busy): the stale release of A must leave B reserved"
+  },
+  "sealedEvidence": {
+    "path": "evidence.json",
+    "sha256": "38dcca523a02b8c391281223f6b7953caba581f83b0fe6069298c3ba07764a79"
+  }
+}

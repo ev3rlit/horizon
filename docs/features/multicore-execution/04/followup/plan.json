@@ -1,0 +1,22 @@
+{
+  "stage": "B3",
+  "order": ["AB", "BA", "AB", "BA", "AB"],
+  "node": [
+    { "id": "auto-32-2-prepare", "same": "A", "control": "explicit serial, one terrain session" },
+    { "id": "worldAuto-10-4-unsupported", "same": "A", "control": "explicit serial, 10 villages" },
+    { "id": "sync-10-0", "same": "B", "control": "B3 synchronous laboratory" },
+    { "id": "fallback-1025-0-1-division", "same": "A", "control": "B3 default scalar, division" }
+  ],
+  "profile": "worldProfile-100-4",
+  "web": ["batch-32-0-1", "batch-32-0-8", "batch-32-0-32", "fallback-1025-0-1-target"],
+  "minStable": 4,
+  "tolerance": 1.05,
+  "speed": 1.5,
+  "clockUs": 0.25,
+  "clockCount": 8192,
+  "cap": 20,
+  "total": 65,
+  "archive": "814ebbaec2844de77b2889495e64d18741ce066a97ee27e2f79e717a210c2d75",
+  "decisions": "5eccf5abe070715cf5b855c737ced9589699763ae6c26adebd20619b2eb168fb",
+  "builds": "7a6beb91d77ee30113fb4db3a5f1acf5281bb69d05bc68f4ca505b7d0fe5e509"
+}

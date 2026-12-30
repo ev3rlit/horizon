@@ -1,0 +1,2 @@
+host	opened	closed	elapsed_ms	planned	observed	warmups	samples	control	product	diagnostic	reason
+node	1798561174412	1798564395563	3221151	300	300	15480	106400	60	230	10	planned

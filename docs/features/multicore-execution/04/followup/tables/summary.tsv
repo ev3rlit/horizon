@@ -1,0 +1,14 @@
+phase	host	case	status	mode	p50	p95_min	p95	p95_max	p99	speed_min	speed	speed_max	within	wins_latency	wins_speed	because
+P0	node	auto-32-2-prepare	unstable	AA	1.0125682	0.9393314	1.010318	1.0599061	1.0115845	0.9616687	0.9870515	1.021343	3	2	2	-
+P0	node	worldAuto-10-4-unsupported	unstable	AA	0.9781756	0.8777465	0.991573	1.0661922	0.991378	0.9511614	0.9985168	1.0876275	3	3	2	-
+P0	node	sync-10-0	unstable	AA	0.977994	0.6043618	0.9203759	1.1115187	0.953288	0.9595166	1.0247252	1.2808036	0	4	3	-
+P0	node	fallback-1025-0-1-division	unstable	AA	0.9921669	0.8493742	0.9818844	1.0699663	0.9806608	0.9792635	1.0081158	1.0558355	2	3	3	-
+P0	web	batch-32-0-1	withheld	-	-	-	-	-	-	-	-	-	-	-	-	clock
+P0	web	batch-32-0-8	withheld	-	-	-	-	-	-	-	-	-	-	-	-	clock
+P0	web	batch-32-0-32	withheld	-	-	-	-	-	-	-	-	-	-	-	-	clock
+P0	web	fallback-1025-0-1-target	withheld	-	-	-	-	-	-	-	-	-	-	-	-	clock
+P1	node	worldProfile-100-4	withheld	-	-	-	-	-	-	-	-	-	-	-	-	worldAuto-10-4-unsupported,sync-10-0
+P2	node	auto-32-2-prepare	withheld	-	-	-	-	-	-	-	-	-	-	-	-	auto-32-2-prepare
+P2	node	worldAuto-10-4-unsupported	withheld	-	-	-	-	-	-	-	-	-	-	-	-	worldAuto-10-4-unsupported
+P2	node	sync-10-0	withheld	-	-	-	-	-	-	-	-	-	-	-	-	sync-10-0
+P2	node	fallback-1025-0-1-division	withheld	-	-	-	-	-	-	-	-	-	-	-	-	fallback-1025-0-1-division

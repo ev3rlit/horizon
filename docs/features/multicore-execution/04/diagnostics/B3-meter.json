@@ -1,0 +1,151 @@
+{
+  "stage": "B3",
+  "source": "75f731058d5756389a07e22ba0f47661ead6f221b4f24d163d16f72e43506a87",
+  "evidence": [
+    {
+      "ids": [
+        "stock-8192-0-1",
+        "batch-8192-0-1"
+      ],
+      "hash": "44ec2f651a7e8ae0d691a5438a6bdc16f00e8b9d2aca60c1cb8626dcabeac043",
+      "steps": 550,
+      "rows": 4505600,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "stock-8192-0-8",
+        "batch-8192-0-8"
+      ],
+      "hash": "bd038b61656865f12c574ff63901232c6e52a40d6cd2dd9cce4168be0409a193",
+      "steps": 550,
+      "rows": 4505600,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "stock-8192-0-32",
+        "batch-8192-0-32"
+      ],
+      "hash": "6a88e3c38a560fc6e29848ee85b511864215a42bc3df89f203833da1ac271e0b",
+      "steps": 550,
+      "rows": 4505600,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "stock-1025-0-1",
+        "batch-1025-0-1"
+      ],
+      "hash": "9897394763030f1244bfc308cf71bfdc1822a08ee3ec49ab06b48f525c9b975e",
+      "steps": 550,
+      "rows": 563750,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "stock-1025-0-8",
+        "batch-1025-0-8"
+      ],
+      "hash": "6324c8195032715d3c7efc1d6987992226510a9ba799e8f870e9192b00826eb1",
+      "steps": 550,
+      "rows": 563750,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "stock-1025-0-32",
+        "batch-1025-0-32"
+      ],
+      "hash": "88b10910b14b8df71346698cac677238a8c42d1671e6d7c39cf24ea3a47486a4",
+      "steps": 550,
+      "rows": 563750,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "stock-32-0-1",
+        "batch-32-0-1"
+      ],
+      "hash": "7a22bc1c8f728bd548fabf7accda3c89475b66e123872d8bf61fc21fd7ceb285",
+      "steps": 550,
+      "rows": 17600,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "stock-32-0-8",
+        "batch-32-0-8"
+      ],
+      "hash": "9df9f1443155c66b0109002f0222339e82fba7f489980e486b0188a12cafce42",
+      "steps": 550,
+      "rows": 17600,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "stock-32-0-32",
+        "batch-32-0-32"
+      ],
+      "hash": "bc0045fbe7bdf37e1bfa069f8b02082a8d249a2ad9142622638dd5f816f218a9",
+      "steps": 550,
+      "rows": 17600,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "stock-8192-0-0"
+      ],
+      "hash": "ebfc3f8ea1af3493a342aca031b6aee906db175546b515e85762574eda6da7c3",
+      "steps": 550,
+      "rows": 4505600,
+      "lanes": 2
+    },
+    {
+      "ids": [
+        "fallback-1025-0-1-record"
+      ],
+      "hash": "9897394763030f1244bfc308cf71bfdc1822a08ee3ec49ab06b48f525c9b975e",
+      "steps": 550,
+      "rows": 563750,
+      "lanes": 3,
+      "recorded": 550
+    },
+    {
+      "ids": [
+        "fallback-1025-0-1-target"
+      ],
+      "hash": "eef6498819cb4300f564f97457449718bbaa6a4e7340581eb5cfd20a9b5d4fa5",
+      "steps": 550,
+      "rows": 563750,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "fallback-1025-0-1-dependency"
+      ],
+      "hash": "6f9ed4206d54c4478c0b3255ce5a37b0832b188d9adf90f778c042910d669e0b",
+      "steps": 550,
+      "rows": 563750,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "fallback-1025-0-1-effects"
+      ],
+      "hash": "46a1c217ce59438050bb814e98177e2691869fe1eceea4fd0e0bc960537e54c5",
+      "steps": 550,
+      "rows": 563750,
+      "lanes": 3
+    },
+    {
+      "ids": [
+        "fallback-1025-0-1-division"
+      ],
+      "hash": "7e354cd5f3f15d53d341183f97f11392e996bfcc2b9591cbccaa61c62ee87eef",
+      "steps": 550,
+      "rows": 563750,
+      "lanes": 3
+    }
+  ]
+}

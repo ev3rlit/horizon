@@ -1,0 +1,220 @@
+--- a/packages/engine/src/cpu/endpoint.ts
++++ b/packages/engine/src/cpu/endpoint.ts
+@@ -1,5 +1,5 @@
+ import { asIssue, EngineFault, issue } from '../result.js'
+-import { encode, receiver, transmit, type Send, type Kind } from './wire.js'
++import { encode, encodeCheckpoint, receiver, transmit, type Send, type Kind } from './wire.js'
+
+ /** A trusted handler installed locally. Only its input and result cross the port. */
+ export type CpuHandler = (data: unknown, slot: number) => unknown | Promise<unknown>
+@@ -36,7 +36,9 @@
+       const reply = { ok: true, value: result }
+       const transfer = result && typeof result === 'object' ? transfers.get(result) : undefined
+       if (transfer) transfers.delete(result as object)
+-      transmit(send, h, reply, encode(reply), transfer)
++      const encoded =
++        h.kind === 'resident' && h.phase === 'checkpoint' ? encodeCheckpoint(reply) : encode(reply)
++      transmit(send, h, reply, encoded, transfer)
+     } catch (error) {
+       const reply = { ok: false, error: asIssue(error, 'effect', domain + '.workerProtocol') }
+       transmit(send, h, reply, encode(reply))
+--- a/packages/engine/src/cpu/internal.ts
++++ b/packages/engine/src/cpu/internal.ts
+@@ -33,7 +33,7 @@
+   transfer?: ArrayBuffer[]
+   timeoutMs?: number
+   // Size of the successful result, excluding the CPU response envelope.
+-  onReplyBytes?: (size: number) => void
++  receipt?: { bytes?: number }
+ }
+ const replyOverhead = encode({ ok: true, value: null }).size - encode(null).size
+ export type CpuLease = Readonly<{
+@@ -259,7 +259,7 @@
+               } else if (result.ok !== true || !Object.hasOwn(result, 'value'))
+                 throw problem('workerProtocol')
+               else {
+-                options.onReplyBytes?.(message.size - replyOverhead)
++                if (options.receipt) options.receipt.bytes = message.size - replyOverhead
+                 if (finish()) resolve(result.value)
+               }
+             } catch (error) {
+--- a/packages/engine/src/cpu/wire.ts
++++ b/packages/engine/src/cpu/wire.ts
+@@ -59,6 +59,26 @@
+   return { size: buffers.reduce((n, b) => n + b.byteLength, body.byteLength), parts: [body, ...buffers] }
+ }
+ type Encoded = ReturnType<typeof encode>
++// Only for inert checkpoint records built by the engine. A replacer callback
++// per scalar is expensive on full images. If any value needs a wire marker,
++// use the ordinary codec for the entire record, including attachment indices.
++function plain(value: unknown): boolean {
++  if (typeof value === 'number') return Number.isFinite(value) && !Object.is(value, -0)
++  if (value === null || typeof value === 'string' || typeof value === 'boolean') return true
++  if (typeof value !== 'object' || Object.hasOwn(value, '$cpu') || 'toJSON' in value) return false
++  if (Array.isArray(value)) {
++    for (let i = 0; i < value.length; i++) if (!plain(value[i])) return false
++    return true
++  }
++  if (Object.getPrototypeOf(value) !== Object.prototype) return false
++  for (const key in value) if (!plain((value as Record<string, unknown>)[key])) return false
++  return true
++}
++export function encodeCheckpoint(value: unknown): Encoded {
++  if (!plain(value)) return encode(value)
++  const body = encoder.encode(JSON.stringify([value]))
++  return { size: body.byteLength, parts: [body] }
++}
+ // A transfer only replaces a copy for whole, unique payload buffers.
+ // Splitting into packets creates fresh storage even for a transferred source.
+ export function movedBytes(encoded: Encoded, transfer: ArrayBuffer[] = []) {
+--- a/packages/engine/src/worlds/resident-session.ts
++++ b/packages/engine/src/worlds/resident-session.ts
+@@ -1,7 +1,7 @@
+ import { z } from 'zod'
+ import { id } from '../identifier.js'
+ import { freeze, sameData } from '../declarations.js'
+-import { decode, encode } from '../cpu/wire.js'
++import { decode, encodeCheckpoint } from '../cpu/wire.js'
+ import { asIssue, EngineFault, err, issue, ok, type EngineIssue } from '../result.js'
+ import { linked, planFor, type IR, type Plan } from '../declaration/compiler.js'
+ import { check } from '../declaration/data.js'
+@@ -81,7 +81,7 @@
+     drivers: [...state.drivers],
+     images,
+   }
+-  const [body] = encode(record).parts
++  const [body] = encodeCheckpoint(record).parts
+   const data = new Uint8Array(body.length + 4)
+   data.set(body, 4)
+   new DataView(data.buffer).setUint32(0, checksum(body))
+--- a/packages/engine/src/worlds/resident-transport.ts
++++ b/packages/engine/src/worlds/resident-transport.ts
+@@ -1,5 +1,5 @@
+ import type { CpuLease } from '../cpu/internal.js'
+-import { encode } from '../cpu/wire.js'
++import { encode, encodeCheckpoint } from '../cpu/wire.js'
+ import { sameData } from '../declarations.js'
+ import { asIssue, EngineFault, issue } from '../result.js'
+ import type { LinkedProject } from './definition.js'
+@@ -34,7 +34,7 @@
+ }
+ export function checksum(buffer: Uint8Array) {
+   let hash = 2166136261
+-  for (const n of buffer) hash = Math.imul(hash ^ n, 16777619)
++  for (let i = 0; i < buffer.length; i++) hash = Math.imul(hash ^ buffer[i], 16777619)
+   return hash >>> 0
+ }
+ function pack(rows: Command[]): Rows {
+@@ -125,11 +125,11 @@
+     this.reserve(delta)
+     this.queueBytes += delta
+   }
+-  private async call(slot: number, data: Packet, signal?: AbortSignal) {
++  private async call(slot: number, data: Packet, signal?: AbortSignal, receipt?: { bytes?: number }) {
+     if (this.isolated.has(slot)) fail('workerRecovery', [], { slot, lastPublished: this.commit })
+     if (signal?.aborted) throw cancelled()
+     const phase = data.phase === 'attach' ? 'checkpoint' : data.phase === 'finish' ? 'run' : data.phase
+-    const payload = bytes(data)
++    const payload = data.phase === 'attach' ? encodeCheckpoint(data).size : bytes(data)
+     const limit =
+       phase === 'checkpoint'
+         ? this.limits.checkpointBytes
+@@ -139,7 +139,6 @@
+     if (this.lease) checkSize(limit, payload)
+     checkSize(this.limits.managedBytes, this.managed + payload)
+     let raw: unknown
+-    let replyBytes: number | undefined
+     try {
+       raw = this.lease
+         ? await this.lease.call(slot, 'resident', data, {
+@@ -147,12 +146,7 @@
+             signal,
+             timeoutMs: this.limits.timeoutMs,
+             maxChunkBytes: this.limits.maxChunkBytes,
+-            onReplyBytes:
+-              data.phase === 'checkpoint'
+-                ? (size) => {
+-                    replyBytes = size
+-                  }
+-                : undefined,
++            receipt,
+           })
+         : await this.local!(data, slot)
+     } catch (error) {
+@@ -176,27 +170,8 @@
+     if (this.lease)
+       checkSize(
+         phase === 'checkpoint' ? this.limits.checkpointBytes : this.limits.replyBytes,
+-        replyBytes ?? bytes(result),
++        receipt?.bytes ?? bytes(result),
+       )
+-    if (data.phase === 'checkpoint') {
+-      const image = result.value as Image
+-      if (
+-        !image ||
+-        !Array.isArray(image.worlds) ||
+-        !Array.isArray(image.roots) ||
+-        !Array.isArray(image.connections)
+-      )
+-        fail('workerProtocol')
+-      // The verified packet already accounts for every byte of the image.
+-      // Subtract only the small, variable-width resident envelope.
+-      const size =
+-        replyBytes === undefined
+-          ? bytes(image)
+-          : replyBytes - (bytes({ ...data, value: null }) - bytes(null))
+-      if (size <= 0) fail('workerProtocol')
+-      checkSize(this.limits.checkpointBytes, size)
+-      return { image, size }
+-    }
+     return result.value
+   }
+   private async start(slot: number) {
+@@ -225,7 +200,7 @@
+       if (images.length !== this.slots.length) fail('snapshot', ['resume'])
+       for (const [slot, image] of images.entries()) {
+         this.lanes[slot].image = image
+-        this.lanes[slot].imageBytes = bytes(image)
++        this.lanes[slot].imageBytes = encodeCheckpoint(image).size
+         checkSize(this.limits.checkpointBytes, this.lanes[slot].imageBytes)
+       }
+     }
+@@ -396,16 +371,29 @@
+       )
+     return first === undefined ? ordered : ordered.filter((r) => r.ordinal <= first)
+   }
++  private async capture(slot: number) {
++    const request = { phase: 'checkpoint', baseCommit: this.commit } as const
++    const receipt: { bytes?: number } = {}
++    const image = (await this.call(slot, request, undefined, receipt)) as Image
++    if (
++      !image ||
++      !Array.isArray(image.worlds) ||
++      !Array.isArray(image.roots) ||
++      !Array.isArray(image.connections)
++    )
++      fail('workerProtocol')
++    // The verified packet accounts for every image byte. Only the small
++    // envelope varies with the commit number. Local calls have no receipt.
++    const size =
++      receipt.bytes === undefined
++        ? encodeCheckpoint(image).size
++        : receipt.bytes - (bytes({ ...request, value: null }) - bytes(null))
++    if (size <= 0) fail('workerProtocol')
++    checkSize(this.limits.checkpointBytes, size)
++    return { image, size }
++  }
+   async checkpoint() {
+-    const images = await settle(
+-      this.slots.map(
+-        (slot) =>
+-          this.call(slot, { phase: 'checkpoint', baseCommit: this.commit }) as Promise<{
+-            image: Image
+-            size: number
+-          }>,
+-      ),
+-    )
++    const images = await settle(this.slots.map((slot) => this.capture(slot)))
+     this.reserve(images.reduce((n, i) => n + i.size, 0))
+     for (const [slot, { image, size }] of images.entries()) {
+       const lane = this.lanes[slot]

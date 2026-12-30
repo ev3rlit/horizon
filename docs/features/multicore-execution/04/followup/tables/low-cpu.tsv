@@ -1,0 +1,3 @@
+case	pair	side	sample	wall_us	cpu_us	gc_us
+sync-10-0	1	A	36	10791.416	2028	0.000
+sync-10-0	1	A	61	6132.209	2948	1589.792

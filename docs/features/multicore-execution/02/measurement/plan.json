@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "scope": "design-only",
+  "build": "B3",
+  "pinned": {
+    "tables/observations.sha256": "814ebbaec2844de77b2889495e64d18741ce066a97ee27e2f79e717a210c2d75",
+    "tables/decisions.tsv": "5eccf5abe070715cf5b855c737ced9589699763ae6c26adebd20619b2eb168fb",
+    "followup/tables/receipts.sha256": "34c3baf65d0acc594bda83a5bb8d04348bf87ca2cd01a7e8a348612c8cfca3d3",
+    "followup/tables/ledger.tsv": "ff79ed31467de8416e20cf9ba301c7555fe615271f7868a50d01de66fa836acc",
+    "campaigns.json": "7a6beb91d77ee30113fb4db3a5f1acf5281bb69d05bc68f4ca505b7d0fe5e509"
+  },
+  "conditions": [
+    { "host": "node", "id": "auto-32-2-prepare", "metric": "p95", "controls": ["A"] },
+    { "host": "node", "id": "worldAuto-10-4-unsupported", "metric": "p95", "controls": ["A"] },
+    { "host": "node", "id": "sync-10-0", "metric": "p95", "controls": ["B"] },
+    { "host": "node", "id": "fallback-1025-0-1-division", "metric": "p95", "controls": ["A"] },
+    {
+      "host": "node",
+      "id": "worldProfile-100-4",
+      "metric": "speed",
+      "controls": ["A", "B"],
+      "requires": ["worldAuto-10-4-unsupported", "sync-10-0"]
+    },
+    { "host": "web", "id": "batch-32-0-1", "metric": "p95", "controls": ["A"] },
+    { "host": "web", "id": "batch-32-0-8", "metric": "p95", "controls": ["A"] },
+    { "host": "web", "id": "batch-32-0-32", "metric": "p95", "controls": ["A"] },
+    { "host": "web", "id": "fallback-1025-0-1-target", "metric": "p95", "controls": ["A"] }
+  ],
+  "environment": {
+    "windowSeconds": 5,
+    "consecutive": 2,
+    "maxWindowsPerCheck": 12,
+    "minIdle": 0.7,
+    "competingCorePercent": 20,
+    "maxOther": 0.3,
+    "minArmWindowMs": 1000,
+    "capacityTolerance": 0.05,
+    "clockSamples": 8192,
+    "minPositiveSamples": 128,
+    "maxClockNs": 250
+  },
+  "statistics": {
+    "orders": ["AB", "BA"],
+    "controlsPerOrder": 5,
+    "controlsNeeded": 4,
+    "comparisonPerOrder": 23,
+    "allowedOutside": 4,
+    "latencyLimit": [21, 20],
+    "speedLimit": [3, 2],
+    "maxDurationGuardNs": 250,
+    "familyAlpha": 0.05,
+    "designProbability": 0.9,
+    "minJointPower": 0.8
+  },
+  "limits": {
+    "historical": 810,
+    "oldChangesUsed": 3,
+    "newChanges": 0,
+    "node": { "tracePairs": 2, "maxNew": 300, "maxSeconds": 10800 },
+    "web": { "tracePairs": 0, "maxNew": 224, "maxSeconds": 5400 },
+    "verificationReserveSeconds": 600,
+    "maxNew": 524,
+    "maxCumulative": 1334
+  }
+}

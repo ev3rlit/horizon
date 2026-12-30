@@ -1,0 +1,10 @@
+host	id	metric	evidence	previous	stage	admission	control	product	trace	added	total	unused	cap	retained
+node	auto-32-2-prepare	p95	B1	miss	P2	clock	not-run	not-run	not-run	0	15	58	73	miss
+node	worldAuto-10-4-unsupported	p95	B3	miss	P2	clock	not-run	not-run	not-run	0	15	58	73	miss
+node	sync-10-0	p95	B3	miss	P2	clock	not-run	not-run	not-run	0	15	58	73	miss
+node	fallback-1025-0-1-division	p95	B3	miss	P2	clock	not-run	not-run	not-run	0	15	58	73	miss
+node	worldProfile-100-4	speed	B3	miss	P1	clock	not-run	not-run	not-run	0	15	68	83	miss
+web	batch-32-0-1	p95	A	unresolved	P2	clock	not-run	not-run	not-run	0	5	56	61	unresolved
+web	batch-32-0-8	p95	A	unresolved	P2	clock	not-run	not-run	not-run	0	5	56	61	unresolved
+web	batch-32-0-32	p95	A	unresolved	P2	clock	not-run	not-run	not-run	0	5	56	61	unresolved
+web	fallback-1025-0-1-target	p95	A	unresolved	P2	clock	not-run	not-run	not-run	0	5	56	61	unresolved

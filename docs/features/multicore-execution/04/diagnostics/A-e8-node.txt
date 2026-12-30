@@ -1,0 +1,32 @@
+✔ X2 • reject uncovered effects, malformed declarations and colliding addresses before claiming a worker (14.947875ms)
+✔ X3 • a producer depending on the first is read locally or by an owner, never prepared ahead (146.617708ms)
+✔ X3/X4 • reverse candidate delivery, real ticket order, retry and generation-safe restore (415.299584ms)
+✔ X3/X5 • the lane rejects forged B and stale A completions, including after disposal (0.571667ms)
+✔ X5 • stop publishes A only and a blocked owner cannot retry or save (498.68ms)
+✔ X6 • validate the last row before any computation, publish C/B/A and retry just B (466.634042ms)
+✔ X7 • preflight cancellation keeps the batch usable and a racing call cannot queue (468.43ms)
+✔ X7 • abort at the last owner callback wins, abort after publication cannot retract results (207.99075ms)
+✔ X7 • duplicate rows, foreign turns, wrong sizes, forged headers and worker loss never publish (946.438959ms)
+✔ X8 • explicit placements agree for every terrain sample, turn, published aggregate and checkpoint (2095.50625ms)
+✔ X8 • auto stays serial for unspecified deployments and unapproved profiles (2.474042ms)
+✔ C2/X8 • only an approved deployment can use all four free slots, and failed installation is atomic (674.225041ms)
+✔ Execution registrations, ownership and snapshots are detached, including the sign of zero (13.905459ms)
+✔ Malformed requests and controls cannot poison the active boundary (2.057084ms)
+✔ Only finite declarative configuration is admitted and getters never run (0.571625ms)
+✔ A stopped clock checkpoints exactly its committed prefix and stays stopped on resume (38.123583ms)
+✔ Equal rational grids need not be written with the same count and window (19.650792ms)
+✔ C1 • atomic reservations, exact budget, generation fencing and termination barriers (69.070125ms)
+✔ C1/C2 • partial failure, physical placement and isolated replacement on real Node ports (914.246125ms)
+✔ C3 • stale prediction release cannot free either the next view or a resident (0.528208ms)
+✔ C4 • incompatible roots and in-flight close reject without hanging the caller (253.503875ms)
+✔ chunked binary transfer preserves sign bits, reserved keys and typed ownership (260.82625ms)
+✔ C1 • partial installation and delayed release on real Node ports at widths 1–16 (917.230583ms)
+✔ C1/R2 • byte ceilings for messages and replies (198.202792ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6934.825084

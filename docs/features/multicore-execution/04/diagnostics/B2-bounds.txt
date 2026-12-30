@@ -1,0 +1,31 @@
+✔ R1 reversed replies, cancellation, physical owner loss and lost finish ack publish once (5269.01825ms)
+✔ R1 a diverging replacement is fenced and a healthy slot can still answer (1269.859625ms)
+✔ R2 all declared maxima and one additional byte, request, attempt, interval or millisecond (161.993958ms)
+✔ R2 measured resident packets at the allowance and one byte over, with real owner rollback (6460.425375ms)
+✔ R2 4096 attempts, a split 4097th attempt, automatic checkpoint at 64, and packet expiry (139.394416ms)
+✔ R2 the owner honors the exact broadcast working set and falls back one byte below (1317.772375ms)
+✔ W1/W2 preflight, ordered partial failure and replay on 0 workers (16.047083ms)
+✔ W1/W2 preflight, ordered partial failure and replay on 1 workers (583.525875ms)
+✔ W1/W2 preflight, ordered partial failure and replay on 3 workers (748.700292ms)
+✔ W3 shared budget, stable handles and independent checkpoint (793.968291ms)
+✔ W4 delivering after catch-up versus separate manual steps (1063.608209ms)
+✔ W5 mixed automatic and manual clocks, time zero, revision, scene replacement and root context (1516.247709ms)
+✔ W6 restoring common slots in parallel preserves random streams and a failed replace retains ownership (1022.250459ms)
+✔ R2 automatic selection uses the full idle root, bounds pending calls and releases exactly once (773.861625ms)
+✔ W4/W6 transitive co-location and ordered delivery through a cycle, including a split manual step (1027.163292ms)
+✔ W6 outputs already emitted survive a later failure and route limits preserve diagnostic order (723.946625ms)
+✔ R2 exact queued byte allowance, cancellation of queued work and bounded chunk reassembly (682.824666ms)
+✔ only a locally verified direct success bounds the result, not a chunk or a nonstandard envelope (5.587042ms)
+✔ resident reply and checkpoint limits apply to the inner result including its phase and commit (13.168542ms)
+✔ W7 • 100 real villages from tick 86 (6355.421833ms)
+✔ W7 • 100 real villages from tick 120 (5304.917375ms)
+✔ W7 • pause village one through its first choice (2661.892292ms)
+✔ W7 • restore a paused control branch before consuming its first choice (151.382375ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18855.196458

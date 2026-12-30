@@ -528,6 +528,8 @@
 
 ## 멀티 월드 시뮬레이션과 강화학습
 
+**범용 월드 멀티코어 실행 제안 요청(2026-12-29).** 사용자는 마을 100개가 진행되는 예제를 확인한 뒤 기존 워커 풀을 최대한 활용해 범용 `WorldRuntime`의 월드들을 여러 코어에서 실행하는 방안을 요청했다. [기술 제안서](../features/multi-world-runtime/multicore-proposal.ko.md)에 기존 풀의 재사용 범위와 [Node 비교 실험](../features/multi-world-runtime/multicore.probe.mjs)을 기록했다. 비동기 API, 배치 정책과 성능 목표는 검토안이다.
+
 **설계 요청(2026-12-26).** 공동 행동, 종료 시 채점, 저장과 병렬 실행을 검토한 결과를 [기존 제안서](../features/multi-world-runtime/multi-world-reinforcement-learning.md)에 반영하고 [P0~P5 개발 계획](../features/multi-world-runtime/simulation-development.ko.md)을 작성한다.
 
 **개발 프롬프트(2026-12-26).** [개발 모드 선택 기준](../../rules/development-mode/README.md)에 따라 [P0~P5 각 단계의 프롬프트](../features/multi-world-runtime/simulation-prompt.ko.md)를 분석·설계·구현·실험·교차 검증으로 나누고 다음 작업에 넘길 근거를 명시한다.
@@ -621,6 +623,34 @@ examples/        엔진으로 만든 작품
 > 복합 실행 구조는 원시 실행 단위의 합성으로 구성한다.
 
 [Execution](../features/execution/README.md)과 [렌더링 v2](../features/rendering/v2/execution.ko.md)에 각각 구현 방안을 문서화했다. 03에서 [공동 개발 순서](../features/execution/development.ko.md)에 따라 두 피처를 함께 구현한다.
+
+**엔진 코어의 멀티코어 실행 검토(2026-12-29).** 사용자가 여러 월드의 처리량에 더해 엔진 코어에서 멀티코어를 활용할 방법과 측정·실험을 통한 선택 절차를 논의했다. [제안서](../features/multicore-execution/proposal.ko.md)와 [실험 설계서](../features/multicore-execution/experiments.ko.md)에 라이브 월드 한 틱의 직렬 기준과 실행 방식별 비교 절차를 기록했다. 분할 단위, 메모리 공유 방식과 성능 기준은 검토안이다. 기존 개발 모드 규칙은 유지한다.
+
+**엔진 코어 멀티코어 실행의 01 분석(2026-12-29).** 사용자가 다음 단계 진행을 요청해 [Node와 Chrome 비교 실험](../features/multicore-execution/analysis.ko.md)을 수행하고 [재현 절차와 원자료](../features/multicore-execution/01/README.md)를 남겼다. 독립 월드의 상주 실행과 단일 월드의 직렬 일괄 처리를 02 설계 후보로 남겼다. 행 분할은 연속한 두 크기에서 기준을 충족하지 못해 자동 전환을 보류했다. 제품의 실행 계약과 기본값은 변경하지 않았다.
+
+**엔진 코어 멀티코어 실행의 02 통합 설계(2026-12-29).** 사용자가 01 분석 뒤 다음 단계 진행을 요청했다. [통합 설계](../features/multicore-execution/contract.ko.md)에서 수치 방송의 일괄 처리와 [월드 상주 실행](../features/multicore-execution/resident.ko.md)을 구분하고 기존 동기 호출의 순서와 실패 동작을 보존하도록 했다. 공개 API 이름, 선택 조건, 자원 한도와 [인수 시험](../features/multicore-execution/verification.ko.md)은 02에서 정한 구현 기준이다. [03 Ultra 한 번](../features/multicore-execution/development.ko.md#implementation)으로 P0~P4를 이어서 구현한다. 제품 코드와 공개 기본값은 아직 바뀌지 않았다.
+
+**멀티코어 연구를 Execution으로 확대(2026-12-29).** 사용자가 월드 밖의 실행 단위까지 [제안서](../features/multicore-execution/proposal.ko.md)와 [실험 설계](../features/multicore-execution/experiments.ko.md#execution)를 확장하고 측정하도록 결정했다. [E5~E8](../features/multicore-execution/execution.ko.md)에서 독립 세션, 같은 시각의 준비, 실제 절차적 필드 계산, 월드와 공유하는 워커 예산, 실패·취소의 의미를 비교한다. 월드가 소유한 상태와 Execution의 확정 규칙은 분리한다. 실험용 배치와 수치는 제품 기본값으로 확정하지 않았다.
+
+**멀티코어 02 설계 보완(2026-12-29).** 사용자가 Execution 추가 실험 뒤 통합 설계 보완을 요청했다. [공통 CPU 예산](../features/multicore-execution/cpu.ko.md)과 [Execution의 독립 세션·준비 계약](../features/multicore-execution/execution-contract.ko.md)을 월드 설계와 [하나의 구현 순서](../features/multicore-execution/development.ko.md#implementation)에 연결했다. 측정한 두 환경에서 고정 배분의 이득이 재현되지 않아 호스트가 폭을 지정한 경우만 분리한다. [중복 반납 반례](../features/multicore-execution/02/reservation.probe.mjs)는 현행 풀에서 실패한다. 03의 P2에서 수정할 항목이다. 제품 코드와 공개 기본값은 그대로다.
+
+**멀티코어 실행 03 Ultra 구현(2026-12-29).** 사용자는 별도 워크트리에서 [P0부터 P4까지 한 번에 구현](../features/multicore-execution/development.ko.md#phase03)하도록 요청했다. 기존 동기 호출을 유지하고 월드와 Execution의 실행 위치를 호스트가 정하게 했다. [사용 가이드](../guides/architecture/multicore.ko.md)에 명시적 배치, 자원 반납과 마을 실험실 실행 방법을 기록한다. 04 성능 판정과 05 독립 검증은 뒤에 진행한다.
+
+**멀티코어 04 Persistent 측정과 개선(2026-12-29).** 사용자가 별도 워크트리의 통합 구현에서 [04 측정과 개선](../features/multicore-execution/development.ko.md#phase04)을 진행하도록 결정했다. [고정한 판정 기준](../features/multicore-execution/verification.ko.md#measure)에 따라 P0와 03을 보존하고, 조건마다 독립된 대조군으로 다섯 쌍을 측정한다. 04B는 피처 전체 변경안 세 개, 조건별 누적 스무 쌍 이내다. 보류 입력과 배포 프로필 승인은 05에 남겨 둔다. [04 결과](../features/multicore-execution/04/results.ko.md)에는 세 변경안의 채택·복귀 근거와 남은 미달을 기록했다.
+
+**멀티코어 04 이후 원인 분석(2026-12-29).** 사용자가 [미달·미확인 원인 분석](../features/multicore-execution/followup.ko.md)을 진행하기로 했다. 04에서 변경안 세 개를 모두 사용해 측정 자료와 소스 경로를 대조하고 [후속 실험안](../features/multicore-execution/experiments.ko.md#followup)을 정리했다. 추가 측정과 한도 확대는 제안 단계다. B3를 유지하고 05는 계속 보류한다.
+
+**멀티코어 04 Persistent 후속 실험(2026-12-29).** 사용자가 [P0부터 P3까지의 후속 실험](../features/multicore-execution/experiments.ko.md#followup)을 진행하기로 했다. 기존 04에서 쓴 횟수를 포함해 조건별 20쌍 이내를 지킨다. 같은 경로의 반복성과 Chrome 시계부터 확인하고 선행 조건을 충족한 경우만 재측정한다. 기존 세 변경안에 새 제품 변경을 더하지 않는다. 별도 워크트리에 [검산 절차](../features/multicore-execution/04/followup/reproduce.ko.md)를 보존한다. [후속 결과](../features/multicore-execution/04/followup/results.ko.md)에서 Node 대조 20쌍과 Chrome 시계 점검이 선행 기준을 충족하지 못했다. P1·P2는 보류하고 P3에서 변경 후보 없이 B3를 유지했다. 04는 미완료이며 05와 배포용 자동 선택은 계속 보류한다.
+
+**멀티코어 02 Max 재측정 설계(2026-12-30).** 사용자가 [환경과 통계적 판정 방식](../features/multicore-execution/measurement.ko.md)을 보완하고 [실험 한도](../features/multicore-execution/measurement.ko.md#limits)를 재설계하도록 요청했다. 시작 전 점검을 통과한 뒤에도 부하가 바뀌고 전체 틱을 합치면 일부 미달이 가려졌다. 기존 810쌍과 변경안 3개를 보존한다. 다음 04의 남은 아홉 조건은 순서별로 판정하며 Node 추가 최대 300쌍·180분, Chrome은 시계가 통과할 때만 최대 224쌍·90분으로 설계했다. 이번 02는 보관 자료와 산식을 검산한 단계다. 추가 실측·제품 변경·배포 승인과 05 검증은 하지 않았다.
+
+**멀티코어 04 Persistent 재측정(2026-12-30).** 사용자가 [새 기준](../features/multicore-execution/measurement.ko.md)에 따라 P0부터 P3까지 재측정을 요청했다. Node 호스트의 연속 시각 차이 양수 p95가 417 ns로 상한 250 ns를 넘었다. Chrome은 기존 격리 시계의 중단 결과를 적용했다. P1·P2 실행을 보류하고 P3에서 원자료와 한도를 [독립 검산](../features/multicore-execution/04/retest/reproduce.ko.md)했다. [추가 0쌍, 누적 810쌍](../features/multicore-execution/04/retest/results.ko.md)으로 종료했다. 기존 B3, 04 미완료와 05 보류를 유지한다.
+
+**멀티코어 04 측정치 해석과 나머지 실험(2026-12-30).** 사용자는 고정 수치로 실험을 막는 방식이 지나치게 엄격하다고 지적하고 나머지 조건도 모두 측정한 뒤 관측값을 그대로 받아들이도록 결정했다. 250 ns는 Chrome의 5 µs짜리 호출에서 5% 차이를 구분하기 위한 점검선이었다. Node를 포함한 모든 호스트에 적용한 공통 중단선을 철회한다. [후속 관측](../features/multicore-execution/experiments.ko.md#observed)에서는 시계, 부하, 동일 경로 편차, 5% 지연과 1.5배 처리량을 참고값으로만 보고한다. 속도 때문에 표본을 지우거나 제품 비교를 중단하지 않는다. 기존 중단 기록은 보존하고 출력·실행 경로·회복·자원 검증은 유지한다. B3에서 [아홉 조건을 524쌍 더 관측](../features/multicore-execution/04/observed/results.ko.md)하고 두 언어로 검산했다.
+
+**멀티코어 04 Persistent 체크포인트 개선(2026-12-30).** 사용자가 [상주 월드 체크포인트 처리 개선과 전후 비교](../features/multicore-execution/development.ko.md#checkpoint)를 요청했다. 직전 마을 100개 관측에서 두 저장 라운드가 지연에 미치는 영향이 컸다. 같은 4워커 배치에서 저장 주기와 복구 범위를 고정하고 B3와 변경본을 비교한다. 이전 1,334쌍과 제품 변경안 3개는 보존한다. [측정 결과](../features/multicore-execution/04/checkpoint/results.ko.md)에서 Node 46쌍과 Chrome 8쌍 모두 주기 저장 라운드가 단축됐다. 저장본 호환성과 손실 복구를 확인하고 C2를 적용했다. 대조·탐색을 포함한 추가 62쌍과 변경안 2개를 합쳐 누적 1,396쌍과 변경안 5개다.
+
+**멀티코어 05 Ultra 최종 검토와 통합(2026-12-30).** 사용자가 최종 리뷰에서 확인한 결함을 고치고 같은 피처 폴더에 [결과 보고서](../features/multicore-execution/final.ko.md)를 남긴 뒤 커밋을 정리해 메인에 통합하도록 요청했다. 상주 월드의 확정·저장과 Execution 배치 복구를 수정하고, 기존 입력과 새 입력으로 Node와 Chrome에서 확인했다. 체크포인트를 포함한 두 라운드는 최종 비교 10쌍에서 모두 짧아졌다. 전체 시간의 변동과 직렬 대체 비용도 함께 기록했다. 자동 선택과 배포 설정은 유지한다.
 
 ### Execution v2와 렌더링 v3
 

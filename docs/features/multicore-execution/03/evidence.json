@@ -1,0 +1,18 @@
+{
+  "01/execution/measurements/execution-node.json.gz": "c4a1ffba78beca4a38fec31e435e6d60dbbe944a49b5e8f427cc6a2cb312babd",
+  "01/execution/measurements/execution-web.json.gz": "c6198d2442c63ecade460d0ac590c1f3d700f07f63c1414112843e6383db60ff",
+  "01/execution/measurements/repeat/execution-node.json.gz": "79ddb2e3cdffd04642940f96e371326d573206b57388c07431a60dba06060d7d",
+  "01/execution/measurements/repeat/execution-web.json.gz": "b22cc1dd24f995c0e47dea58856f784ffef55ec5d3bec9e5a2c05db97d1bc8f0",
+  "01/measurements/audit-node.json.gz": "a104fe551263e4e2c5113077153f512edf332a70b687c02f26ebb2af2e639023",
+  "01/measurements/audit-web.json.gz": "3f4686fa64f3e8e4c9f84b2c4891dfcfb4a43d3ea683a43d1f431e5796541c24",
+  "01/measurements/compute-node.json.gz": "1cd745f561d33114309569c1fe05fa2e7b71772f3774da9ad8cd3eeff7500406",
+  "01/measurements/compute-plain.json.gz": "14908fd1d6c41e2a23939489ae29df86904911024dd55d22255ec0febc0c5dc9",
+  "01/measurements/compute-web.json.gz": "eb6f1dbacf8832691388ab4c827924759a27f10ceafdbd08f918386acb80dd3b",
+  "01/measurements/mixed-web.json.gz": "b95c796163dc5aef116f3e31af12e296a9845f50814370f53e82278cd0b92a5a",
+  "01/measurements/replay-node.json.gz": "4f5b73a1e9bdfdea6cd96106e8bf72e5286d333b8c04eb371c1c0e78d4aa9f2a",
+  "01/measurements/screen-web.json.gz": "1c4cec571bc4f263d05429d0458041f206dec6e8fd8b294ea69a1ec4b8c66855",
+  "01/measurements/world-node.json.gz": "241816844ac803ee6249bd9b98d786298cfb3c659753323b6dfdae0f98642b0b",
+  "01/measurements/world-web.json.gz": "f0b464b9c3178335ae6fda68c4c3a1ce7d9dd98918c1609dcdaff474b7b51849",
+  "02/acceptance.json": "1c4c98ef0ebc0a3a7ad4ac109da367da4eb5889ab2e93c29666c40a8e2ed3e26",
+  "02/execution-acceptance.json": "599f5cc81b7fe68bd11cc0491b7538c1e20aa778e6c2c9be2381744349ca4d0b"
+}

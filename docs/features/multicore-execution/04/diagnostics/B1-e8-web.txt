@@ -1,0 +1,71 @@
+Chrome 159.0.8154.113
+PASS R2 all declared maxima and one additional byte, request, attempt, interval or millisecond
+PASS R2 measured resident packets at the allowance and one byte over, with real owner rollback
+PASS R2 4096 attempts, a split 4097th attempt, automatic checkpoint at 64, and packet expiry
+PASS R2 the owner honors the exact broadcast working set and falls back one byte below
+PASS W1/W2 preflight, ordered partial failure and replay on 0 workers
+PASS W1/W2 preflight, ordered partial failure and replay on 1 workers
+PASS W1/W2 preflight, ordered partial failure and replay on 3 workers
+PASS W3 shared budget, stable handles and independent checkpoint
+PASS W4 delivering after catch-up versus separate manual steps
+PASS W5 mixed automatic and manual clocks, time zero, revision, scene replacement and root context
+PASS W6 restoring common slots in parallel preserves random streams and a failed replace retains ownership
+PASS R2 automatic selection uses the full idle root, bounds pending calls and releases exactly once
+PASS W4/W6 transitive co-location and ordered delivery through a cycle, including a split manual step
+PASS W6 outputs already emitted survive a later failure and route limits preserve diagnostic order
+PASS R2 exact queued byte allowance, cancellation of queued work and bounded chunk reassembly
+PASS R1 reversed replies, cancellation, physical owner loss and lost finish ack publish once
+PASS R1 a diverging replacement is fenced and a healthy slot can still answer
+PASS X2 • reject uncovered effects, malformed declarations and colliding addresses before claiming a worker
+PASS X3 • a producer depending on the first is read locally or by an owner, never prepared ahead
+PASS X3/X4 • reverse candidate delivery, real ticket order, retry and generation-safe restore
+PASS X3/X5 • the lane rejects forged B and stale A completions, including after disposal
+PASS X5 • stop publishes A only and a blocked owner cannot retry or save
+PASS X6 • validate the last row before any computation, publish C/B/A and retry just B
+PASS X7 • preflight cancellation keeps the batch usable and a racing call cannot queue
+PASS X7 • abort at the last owner callback wins, abort after publication cannot retract results
+PASS X7 • duplicate rows, foreign turns, wrong sizes, forged headers and worker loss never publish
+PASS X8 • explicit placements agree for every terrain sample, turn, published aggregate and checkpoint
+PASS X8 • auto stays serial for unspecified deployments and unapproved profiles
+PASS C2/X8 • only an approved deployment can use all four free slots, and failed installation is atomic
+PASS C1 • partial installation and delayed release at widths 1–16
+PASS C1/R2 • byte ceilings for messages and replies
+PASS B1–B4 / W3–W4 • broadcast, clocks and routing
+PASS C1/C3/C4 • exact limits, stale releases, protocol mismatch and close during startup
+PASS C2/W8 • shared root, partial views, stale and omitted displays
+W8 true 3 틱 4 workers
+PASS R2 all declared maxima and one additional byte, request, attempt, interval or millisecond
+PASS R2 measured resident packets at the allowance and one byte over, with real owner rollback
+PASS R2 4096 attempts, a split 4097th attempt, automatic checkpoint at 64, and packet expiry
+PASS R2 the owner honors the exact broadcast working set and falls back one byte below
+PASS W1/W2 preflight, ordered partial failure and replay on 0 workers
+PASS W1/W2 preflight, ordered partial failure and replay on 1 workers
+PASS W1/W2 preflight, ordered partial failure and replay on 3 workers
+PASS W3 shared budget, stable handles and independent checkpoint
+PASS W4 delivering after catch-up versus separate manual steps
+PASS W5 mixed automatic and manual clocks, time zero, revision, scene replacement and root context
+PASS W6 restoring common slots in parallel preserves random streams and a failed replace retains ownership
+PASS R2 automatic selection uses the full idle root, bounds pending calls and releases exactly once
+PASS W4/W6 transitive co-location and ordered delivery through a cycle, including a split manual step
+PASS W6 outputs already emitted survive a later failure and route limits preserve diagnostic order
+PASS R2 exact queued byte allowance, cancellation of queued work and bounded chunk reassembly
+PASS R1 reversed replies, cancellation, physical owner loss and lost finish ack publish once
+PASS R1 a diverging replacement is fenced and a healthy slot can still answer
+PASS X2 • reject uncovered effects, malformed declarations and colliding addresses before claiming a worker
+PASS X3 • a producer depending on the first is read locally or by an owner, never prepared ahead
+PASS X3/X4 • reverse candidate delivery, real ticket order, retry and generation-safe restore
+PASS X3/X5 • the lane rejects forged B and stale A completions, including after disposal
+PASS X5 • stop publishes A only and a blocked owner cannot retry or save
+PASS X6 • validate the last row before any computation, publish C/B/A and retry just B
+PASS X7 • preflight cancellation keeps the batch usable and a racing call cannot queue
+PASS X7 • abort at the last owner callback wins, abort after publication cannot retract results
+PASS X7 • duplicate rows, foreign turns, wrong sizes, forged headers and worker loss never publish
+PASS X8 • explicit placements agree for every terrain sample, turn, published aggregate and checkpoint
+PASS X8 • auto stays serial for unspecified deployments and unapproved profiles
+PASS C2/X8 • only an approved deployment can use all four free slots, and failed installation is atomic
+PASS C1 • partial installation and delayed release at widths 1–16
+PASS C1/R2 • byte ceilings for messages and replies
+PASS B1–B4 / W3–W4 • broadcast, clocks and routing
+PASS C1/C3/C4 • exact limits, stale releases, protocol mismatch and close during startup
+PASS C2/W8 • shared root, partial views, stale and omitted displays
+W8 false 3 틱 4 workers

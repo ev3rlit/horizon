@@ -6,6 +6,10 @@
 
 세 데모 모두 Node.js 24와 저장소 의존성이 필요하다. 처음 체크아웃했으면 루트에서 `npm ci`를 실행한다.
 
+## 여러 CPU 코어에서 월드 실행하기
+
+[공통 CPU 풀 사용 가이드](../../guides/architecture/multicore.ko.md)에서 월드를 워커에 유지하고 Execution과 자리를 나누는 방법을 설명한다. 실험실의 `lab.html?workers=4`는 워커 네 개에 마을을 배정한다. `lab.html`은 기존 동기 실행을 유지한다. [초기 제안](multicore-proposal.ko.md) · [예측 비교](multicore.probe.mjs) · [구현과 검증](../multicore-execution/development.ko.md#phase03)
+
 ## 멀티 월드 강화학습
 
 [아레나 실행과 검증](simulation-03.ko.md)에서 같은 시드의 경기를 직접 실행하고 워커와 Python에서 재현할 수 있다. `npm run sample:simulation -- --out study.json`으로 규칙 변경 전후를 비교하고 [CLI와 로컬 에디터](../../../examples/training/inspect.mjs)로 첫 차이를 확인한다.

@@ -1,0 +1,266 @@
+run	test	variant	rows_or_bytes	ops	workers	metric	A_us	B_us	median_ratio	min_ratio	max_ratio	pairs_B_faster	p99_B_over_A	overlap_ticks
+replay-node	replay	trials	1025	1	4	replay_p95	377	1632	4.3289	2.0183	6	0	-	-
+replay-node	replay	trials	1025	8	4	replay_p95	1986	2564	1.0856	0.3673	1.7407	2	-	-
+replay-node	replay	trials	1025	32	4	replay_p95	6081	1441	0.2958	0.2325	0.9877	5	-	-
+replay-node	replay	trials	1025	128	4	replay_p95	18304	6113	0.3346	0.3304	0.3412	5	-	-
+compute-node	E1	copy	0		1	roundtrip_p95	-	86	-	-	-	-	-	-
+compute-node	E1	transfer	0		1	roundtrip_p95	-	110	-	-	-	-	-	-
+compute-node	E1	shared	0		1	roundtrip_p95	-	96	-	-	-	-	-	-
+compute-node	E1	copy	4096		1	roundtrip_p95	-	96	-	-	-	-	-	-
+compute-node	E1	transfer	4096		1	roundtrip_p95	-	84	-	-	-	-	-	-
+compute-node	E1	shared	4096		1	roundtrip_p95	-	74	-	-	-	-	-	-
+compute-node	E1	copy	65536		1	roundtrip_p95	-	131	-	-	-	-	-	-
+compute-node	E1	transfer	65536		1	roundtrip_p95	-	70	-	-	-	-	-	-
+compute-node	E1	shared	65536		1	roundtrip_p95	-	70	-	-	-	-	-	-
+compute-node	E1	copy	1048576		1	roundtrip_p95	-	2208	-	-	-	-	-	-
+compute-node	E1	transfer	1048576		1	roundtrip_p95	-	184	-	-	-	-	-	-
+compute-node	E1	shared	1048576		1	roundtrip_p95	-	419	-	-	-	-	-	-
+compute-node	E1	copy	0		2	roundtrip_p95	-	108	-	-	-	-	-	-
+compute-node	E1	transfer	0		2	roundtrip_p95	-	106	-	-	-	-	-	-
+compute-node	E1	shared	0		2	roundtrip_p95	-	91	-	-	-	-	-	-
+compute-node	E1	copy	4096		2	roundtrip_p95	-	119	-	-	-	-	-	-
+compute-node	E1	transfer	4096		2	roundtrip_p95	-	119	-	-	-	-	-	-
+compute-node	E1	shared	4096		2	roundtrip_p95	-	44	-	-	-	-	-	-
+compute-node	E1	copy	65536		2	roundtrip_p95	-	172	-	-	-	-	-	-
+compute-node	E1	transfer	65536		2	roundtrip_p95	-	128	-	-	-	-	-	-
+compute-node	E1	shared	65536		2	roundtrip_p95	-	104	-	-	-	-	-	-
+compute-node	E1	copy	1048576		2	roundtrip_p95	-	1625	-	-	-	-	-	-
+compute-node	E1	transfer	1048576		2	roundtrip_p95	-	195	-	-	-	-	-	-
+compute-node	E1	shared	1048576		2	roundtrip_p95	-	435	-	-	-	-	-	-
+compute-node	E1	copy	0		4	roundtrip_p95	-	158	-	-	-	-	-	-
+compute-node	E1	transfer	0		4	roundtrip_p95	-	199	-	-	-	-	-	-
+compute-node	E1	shared	0		4	roundtrip_p95	-	206	-	-	-	-	-	-
+compute-node	E1	copy	4096		4	roundtrip_p95	-	189	-	-	-	-	-	-
+compute-node	E1	transfer	4096		4	roundtrip_p95	-	201	-	-	-	-	-	-
+compute-node	E1	shared	4096		4	roundtrip_p95	-	224	-	-	-	-	-	-
+compute-node	E1	copy	65536		4	roundtrip_p95	-	292	-	-	-	-	-	-
+compute-node	E1	transfer	65536		4	roundtrip_p95	-	243	-	-	-	-	-	-
+compute-node	E1	shared	65536		4	roundtrip_p95	-	193	-	-	-	-	-	-
+compute-node	E1	copy	1048576		4	roundtrip_p95	-	1627	-	-	-	-	-	-
+compute-node	E1	transfer	1048576		4	roundtrip_p95	-	247	-	-	-	-	-	-
+compute-node	E1	shared	1048576		4	roundtrip_p95	-	424	-	-	-	-	-	-
+compute-node	E0	batch	8192	1	0	tick_p95	3159	140	0.0421	0.0229	0.0453	5	0.0375	-
+compute-node	E2	copy	8192	1	4	tick_p95	168	474	2.9702	1.9946	7.0282	0	12.679	7
+compute-node	E2	transfer	8192	1	4	tick_p95	74	453	5.9296	1.4429	7.5405	0	11.9884	6
+compute-node	E2	shared	8192	1	4	tick_p95	76	292	3.5526	1.6348	4.6081	0	2.9189	4
+compute-node	E2	shared	8192	1	2	tick_p95	151	350	2.3179	1.8953	6.0303	0	2.5888	6
+compute-node	E2	transfer	8192	1	2	tick_p95	168	535	4.1824	2.619	26.3538	0	8.1494	4
+compute-node	E2	shared	8192	1	1	tick_p95	65	302	4.6462	4.3538	5.5846	0	6.5303	0
+compute-node	E2	transfer	8192	1	1	tick_p95	127	365	2.6387	2.0857	4.4507	0	8.094	0
+compute-node	E0	batch	1025	1	0	tick_p95	181	9	0.0497	0.0197	0.1379	5	0.0142	-
+compute-node	E0	batch	1025	1	0	mean_per_tick_in_blocks_of_100	142.55	9.05	0.0622	0.0471	0.0639	5	-	-
+compute-node	E2	shared	1025	1	4	tick_p95	9	218	22.8889	12	25.3333	0	32.1	11
+compute-node	E2	shared	1025	1	4	mean_per_tick_in_blocks_of_100	9.06	98.84	10.9095	9.3711	11.3079	0	-	11
+compute-node	E2	transfer	1025	1	4	tick_p95	9	208	23.1111	20.5556	45.4444	0	30.7778	8
+compute-node	E2	transfer	1025	1	4	mean_per_tick_in_blocks_of_100	8.74	123.12	14.1031	13.4108	20.3522	0	-	8
+compute-node	E2	shared	1025	1	2	tick_p95	9	192	12.1111	10.0909	28.7778	0	33	4
+compute-node	E2	shared	1025	1	2	mean_per_tick_in_blocks_of_100	8.68	87.41	10.0703	9.4009	13.3771	0	-	4
+compute-node	E2	transfer	1025	1	2	tick_p95	23	174	10.4783	3.9111	18.7778	0	17.3478	5
+compute-node	E2	transfer	1025	1	2	mean_per_tick_in_blocks_of_100	9	75.78	6.5933	4.8764	14.6819	0	-	5
+compute-node	E2	shared	1025	1	1	tick_p95	9	110	9.7692	4	15.8889	0	12.7857	0
+compute-node	E2	shared	1025	1	1	mean_per_tick_in_blocks_of_100	8.84	61.19	7.0253	3.2906	8.9033	0	-	0
+compute-node	E2	transfer	1025	1	1	tick_p95	27	165	6.2083	5.2069	9.8235	0	5.6667	0
+compute-node	E2	transfer	1025	1	1	mean_per_tick_in_blocks_of_100	11.23	95.55	8.3448	8.2168	9.6246	0	-	0
+compute-node	E0	batch	32	1	0	tick_p95	10	2	0.2	0.2	0.4	5	0.4571	-
+compute-node	E0	batch	32	1	0	mean_per_tick_in_blocks_of_100	5.43	1.4	0.3091	0.2323	0.6757	5	-	-
+compute-node	E2	shared	32	1	4	tick_p95	1	175	175	114	222	0	247	9
+compute-node	E2	shared	32	1	4	mean_per_tick_in_blocks_of_100	0.87	103.96	119.4943	59.0575	143.6163	0	-	9
+compute-node	E2	transfer	32	1	4	tick_p95	1	199	199	168	234	0	264	7
+compute-node	E2	transfer	32	1	4	mean_per_tick_in_blocks_of_100	0.8	114.28	136.0476	126.1392	165.6329	0	-	7
+compute-node	E2	shared	32	1	2	tick_p95	1	128	128	112	150	0	197	4
+compute-node	E2	shared	32	1	2	mean_per_tick_in_blocks_of_100	0.78	68.41	87.7051	83.0125	98.5256	0	-	4
+compute-node	E2	transfer	32	1	2	tick_p95	2	133	69.5	56	138	0	97	4
+compute-node	E2	transfer	32	1	2	mean_per_tick_in_blocks_of_100	0.79	77.26	91.5063	34.1858	116.2025	0	-	4
+compute-node	E2	shared	32	1	1	tick_p95	1	104	98	67	122	0	126	0
+compute-node	E2	shared	32	1	1	mean_per_tick_in_blocks_of_100	0.79	53.46	56.9873	26.9869	69.9114	0	-	0
+compute-node	E2	transfer	32	1	1	tick_p95	1	123	112	63	123	0	173	0
+compute-node	E2	transfer	32	1	1	mean_per_tick_in_blocks_of_100	0.79	60.73	76.8734	68.3671	83.2593	0	-	0
+compute-node	E0	batch	8192	8	0	tick_p95	6891	86	0.013	0.011	0.0347	5	0.0147	-
+compute-node	E2	shared	8192	8	4	tick_p95	114	364	3.3407	1.6598	4.7222	0	2.1054	6
+compute-node	E2	transfer	8192	8	4	tick_p95	117	517	3.9145	2.7262	6.7907	0	5.1009	9
+compute-node	E2	shared	8192	8	2	tick_p95	107	369	3.6075	1.382	4.4651	0	2.4059	7
+compute-node	E2	transfer	8192	8	2	tick_p95	169	448	2.4852	2.0785	5.3077	0	16.7579	7
+compute-node	E2	shared	8192	8	1	tick_p95	165	351	2.1223	1.5395	5.314	0	2.125	0
+compute-node	E2	transfer	8192	8	1	tick_p95	173	406	2.3353	1.7885	5.3269	0	7.7269	0
+compute-node	E0	batch	8192	32	0	tick_p95	10750	315	0.0293	0.0237	0.0381	5	0.0352	-
+compute-node	E2	shared	8192	32	4	tick_p95	447	1124	2.7647	0.7117	7.3889	1	4.974	10
+compute-node	E2	transfer	8192	32	4	tick_p95	453	935	2.468	0.954	6.4157	1	9.8614	12
+compute-node	E2	shared	8192	32	2	tick_p95	300	630	2.8464	1.1174	4.8667	0	1.8858	4
+compute-node	E2	transfer	8192	32	2	tick_p95	492	888	2.4873	1.7976	5.065	0	4.3611	7
+compute-node	E2	shared	8192	32	1	tick_p95	179	692	3.7486	1.2815	3.9605	0	3.341	0
+compute-node	E2	transfer	8192	32	1	tick_p95	495	841	2.2121	1.2967	5.0442	0	2.754	0
+compute-node	E0	batch	8192	0	0	tick_p95	18039	215	0.0139	0.0055	0.016	5	0.015	-
+compute-node	E3	shared	8192	0	2	tick_p95	267	407	1.5843	1.4081	2.5376	0	1.7466	5
+compute-node	E3	transfer	8192	0	2	tick_p95	203	541	2.9754	1.9015	5.0093	0	7.2444	5
+compute-node	E3	shared	8192	0	1	tick_p95	239	571	2.1877	1.6345	2.5613	0	2.8494	0
+compute-node	E3	transfer	8192	0	1	tick_p95	105	634	5.7333	2.4198	10.181	0	17.9465	0
+compute-web	E1	copy	0		1	roundtrip_p95	-	25	-	-	-	-	-	-
+compute-web	E1	transfer	0		1	roundtrip_p95	-	30	-	-	-	-	-	-
+compute-web	E1	shared	0		1	roundtrip_p95	-	25	-	-	-	-	-	-
+compute-web	E1	copy	4096		1	roundtrip_p95	-	30	-	-	-	-	-	-
+compute-web	E1	transfer	4096		1	roundtrip_p95	-	30	-	-	-	-	-	-
+compute-web	E1	shared	4096		1	roundtrip_p95	-	25	-	-	-	-	-	-
+compute-web	E1	copy	65536		1	roundtrip_p95	-	65	-	-	-	-	-	-
+compute-web	E1	transfer	65536		1	roundtrip_p95	-	35	-	-	-	-	-	-
+compute-web	E1	shared	65536		1	roundtrip_p95	-	30	-	-	-	-	-	-
+compute-web	E1	copy	1048576		1	roundtrip_p95	-	735	-	-	-	-	-	-
+compute-web	E1	transfer	1048576		1	roundtrip_p95	-	90	-	-	-	-	-	-
+compute-web	E1	shared	1048576		1	roundtrip_p95	-	105	-	-	-	-	-	-
+compute-web	E1	copy	0		2	roundtrip_p95	-	30	-	-	-	-	-	-
+compute-web	E1	transfer	0		2	roundtrip_p95	-	30	-	-	-	-	-	-
+compute-web	E1	shared	0		2	roundtrip_p95	-	30	-	-	-	-	-	-
+compute-web	E1	copy	4096		2	roundtrip_p95	-	35	-	-	-	-	-	-
+compute-web	E1	transfer	4096		2	roundtrip_p95	-	30	-	-	-	-	-	-
+compute-web	E1	shared	4096		2	roundtrip_p95	-	30	-	-	-	-	-	-
+compute-web	E1	copy	65536		2	roundtrip_p95	-	70	-	-	-	-	-	-
+compute-web	E1	transfer	65536		2	roundtrip_p95	-	35	-	-	-	-	-	-
+compute-web	E1	shared	65536		2	roundtrip_p95	-	30	-	-	-	-	-	-
+compute-web	E1	copy	1048576		2	roundtrip_p95	-	660	-	-	-	-	-	-
+compute-web	E1	transfer	1048576		2	roundtrip_p95	-	90	-	-	-	-	-	-
+compute-web	E1	shared	1048576		2	roundtrip_p95	-	95	-	-	-	-	-	-
+compute-web	E1	copy	0		4	roundtrip_p95	-	55	-	-	-	-	-	-
+compute-web	E1	transfer	0		4	roundtrip_p95	-	60	-	-	-	-	-	-
+compute-web	E1	shared	0		4	roundtrip_p95	-	50	-	-	-	-	-	-
+compute-web	E1	copy	4096		4	roundtrip_p95	-	55	-	-	-	-	-	-
+compute-web	E1	transfer	4096		4	roundtrip_p95	-	55	-	-	-	-	-	-
+compute-web	E1	shared	4096		4	roundtrip_p95	-	50	-	-	-	-	-	-
+compute-web	E1	copy	65536		4	roundtrip_p95	-	90	-	-	-	-	-	-
+compute-web	E1	transfer	65536		4	roundtrip_p95	-	55	-	-	-	-	-	-
+compute-web	E1	shared	65536		4	roundtrip_p95	-	55	-	-	-	-	-	-
+compute-web	E1	copy	1048576		4	roundtrip_p95	-	590	-	-	-	-	-	-
+compute-web	E1	transfer	1048576		4	roundtrip_p95	-	95	-	-	-	-	-	-
+compute-web	E1	shared	1048576		4	roundtrip_p95	-	100	-	-	-	-	-	-
+compute-web	E0	batch	8192	1	0	tick_p95	1315	75	0.057	0.0558	0.0608	5	0.0586	-
+compute-web	E2	copy	8192	1	4	tick_p95	75	180	2.4	2.0667	2.7333	0	4.6875	12
+compute-web	E2	transfer	8192	1	4	tick_p95	75	150	2	1.6	2.2667	0	2.75	12
+compute-web	E2	shared	8192	1	4	tick_p95	75	110	1.4667	1.4	1.6	0	1.6	12
+compute-web	E2	shared	8192	1	2	tick_p95	75	95	1.2667	1.2	2.6	0	1.5625	11
+compute-web	E2	transfer	8192	1	2	tick_p95	75	115	1.5333	1.4	1.8	0	3	12
+compute-web	E2	shared	8192	1	1	tick_p95	75	100	1.3333	1.3333	1.4	0	1.4	0
+compute-web	E2	transfer	8192	1	1	tick_p95	75	120	1.6	1.6	2.6667	0	2.0667	0
+compute-web	E0	batch	1025	1	0	tick_p95	115	15	0.1304	0.1304	0.2174	5	0.1304	-
+compute-web	E0	batch	1025	1	0	mean_per_tick_in_blocks_of_100	110.3	9.7	0.088	0.0873	0.0882	5	-	-
+compute-web	E2	shared	1025	1	4	tick_p95	15	60	4	3.6667	4.3333	0	5	9
+compute-web	E2	shared	1025	1	4	mean_per_tick_in_blocks_of_100	9.7	50.65	5.2216	5.1289	5.5309	0	-	9
+compute-web	E2	transfer	1025	1	4	tick_p95	15	70	4.6667	4.6667	5.3333	0	5.6667	12
+compute-web	E2	transfer	1025	1	4	mean_per_tick_in_blocks_of_100	9.75	57.3	5.9378	5.7846	6.0459	0	-	12
+compute-web	E2	shared	1025	1	2	tick_p95	15	35	2.3333	2.3333	3	0	3	9
+compute-web	E2	shared	1025	1	2	mean_per_tick_in_blocks_of_100	9.6	30	3.125	3.099	3.886	0	-	9
+compute-web	E2	transfer	1025	1	2	tick_p95	15	55	3.6667	3	5.6667	0	6.3333	12
+compute-web	E2	transfer	1025	1	2	mean_per_tick_in_blocks_of_100	9.6	43.3	4.487	4.2228	4.8542	0	-	12
+compute-web	E2	shared	1025	1	1	tick_p95	15	35	2.3333	2.3333	2.6667	0	2.6667	0
+compute-web	E2	shared	1025	1	1	mean_per_tick_in_blocks_of_100	9.6	30.9	3.2188	3.1667	3.3802	0	-	0
+compute-web	E2	transfer	1025	1	1	tick_p95	15	45	3	3	3.3333	0	3.6667	0
+compute-web	E2	transfer	1025	1	1	mean_per_tick_in_blocks_of_100	9.7	36.85	3.7602	3.6237	3.8653	0	-	0
+compute-web	E0	batch	32	1	0	tick_p95	10	5	0.5	0.5	0.5	5	0.5	-
+compute-web	E0	batch	32	1	0	mean_per_tick_in_blocks_of_100	4.15	1.25	0.3012	0.2155	0.3049	5	-	-
+compute-web	E2	shared	32	1	4	tick_p95	5	55	11	11	12	0	13	6
+compute-web	E2	shared	32	1	4	mean_per_tick_in_blocks_of_100	1.25	44.05	35.24	33.8846	37.44	0	-	6
+compute-web	E2	transfer	32	1	4	tick_p95	5	65	13	12	13	0	15	5
+compute-web	E2	transfer	32	1	4	mean_per_tick_in_blocks_of_100	1.2	49.35	41.125	39.36	42.2083	0	-	5
+compute-web	E2	shared	32	1	2	tick_p95	5	30	6	6	6	0	7	5
+compute-web	E2	shared	32	1	2	mean_per_tick_in_blocks_of_100	1.1	22.95	20.8636	19	23.8636	0	-	5
+compute-web	E2	transfer	32	1	2	tick_p95	5	35	7	7	7	0	9	1
+compute-web	E2	transfer	32	1	2	mean_per_tick_in_blocks_of_100	1.1	29.15	26.5	24.913	27.2273	0	-	1
+compute-web	E2	shared	32	1	1	tick_p95	5	30	6	5	6	0	6	0
+compute-web	E2	shared	32	1	1	mean_per_tick_in_blocks_of_100	1.1	21.55	19.3182	15.8696	20.1364	0	-	0
+compute-web	E2	transfer	32	1	1	tick_p95	5	30	6	6	7	0	7	0
+compute-web	E2	transfer	32	1	1	mean_per_tick_in_blocks_of_100	1.15	25	21.4583	20.8696	21.9565	0	-	0
+compute-web	E0	batch	8192	8	0	tick_p95	2175	95	0.0437	0.0434	0.0438	5	0.0433	-
+compute-web	E2	shared	8192	8	4	tick_p95	95	115	1.2105	1.1579	1.4737	0	1.4737	12
+compute-web	E2	transfer	8192	8	4	tick_p95	95	130	1.3684	1.3684	2.3684	0	1.7368	12
+compute-web	E2	shared	8192	8	2	tick_p95	95	105	1.1053	1.0526	1.2105	0	1.5263	12
+compute-web	E2	transfer	8192	8	2	tick_p95	95	120	1.2632	1.1579	2.1579	0	3.3158	11
+compute-web	E2	shared	8192	8	1	tick_p95	95	120	1.2632	1.2632	1.3158	0	1.3158	0
+compute-web	E2	transfer	8192	8	1	tick_p95	95	140	1.4737	1.4737	1.5263	0	1.5263	0
+compute-web	E0	batch	8192	32	0	tick_p95	5120	185	0.0362	0.0357	0.0371	5	0.0365	-
+compute-web	E2	shared	8192	32	4	tick_p95	185	170	0.9	0.7297	0.973	5	0.9459	12
+compute-web	E2	transfer	8192	32	4	tick_p95	185	180	0.973	0.9211	1.1316	4	1.2895	12
+compute-web	E2	shared	8192	32	2	tick_p95	190	150	0.7895	0.7632	0.8108	5	0.8974	12
+compute-web	E2	transfer	8192	32	2	tick_p95	185	165	0.8684	0.8421	0.973	5	1.2162	12
+compute-web	E2	shared	8192	32	1	tick_p95	190	210	1.1316	1.1053	1.1351	0	1.1026	0
+compute-web	E2	transfer	8192	32	1	tick_p95	185	235	1.2368	1.2105	1.2973	0	1.3243	0
+compute-web	E0	batch	8192	0	0	tick_p95	2625	155	0.061	0.0541	0.0647	5	0.0607	-
+compute-web	E3	shared	8192	0	2	tick_p95	155	180	1.1613	0.871	1.1613	2	1.3548	10
+compute-web	E3	transfer	8192	0	2	tick_p95	155	195	1.2581	1.2581	1.6452	0	1.7097	12
+compute-web	E3	shared	8192	0	1	tick_p95	155	185	1.1935	1.1935	1.2258	0	1.2581	0
+compute-web	E3	transfer	8192	0	1	tick_p95	155	210	1.3548	1.3226	1.4839	0	1.3871	0
+compute-web	E0	batch	4096	32	0	tick_p95	2810	95	0.0338	0.0335	0.0339	5	0.0335	-
+compute-web	E2	shared	4096	32	4	tick_p95	95	115	1.1429	1	1.3158	0	1.3684	12
+compute-web	E2	transfer	4096	32	4	tick_p95	95	120	1.2632	1.1579	1.6842	0	1.4737	12
+compute-web	E2	shared	4096	32	2	tick_p95	95	90	0.9474	0.8947	0.9474	5	1.0526	12
+compute-web	E2	transfer	4096	32	2	tick_p95	95	100	1.0526	1	1.0526	0	1.5789	12
+compute-web	E2	shared	4096	32	1	tick_p95	95	120	1.2632	1.2632	1.2632	0	1.3158	0
+compute-web	E2	transfer	4096	32	1	tick_p95	95	135	1.4211	1.4211	1.4737	0	1.4211	0
+compute-web	E0	batch	2048	32	0	tick_p95	1370	50	0.0365	0.0362	0.0373	5	0.0361	-
+compute-web	E2	shared	2048	32	4	tick_p95	50	80	1.6	1.5	1.6	0	1.9	12
+compute-web	E2	transfer	2048	32	4	tick_p95	50	95	1.9	1.9	2.2	0	2.6	12
+compute-web	E2	shared	2048	32	2	tick_p95	50	60	1.2	1.2	1.3	0	1.4545	11
+compute-web	E2	transfer	2048	32	2	tick_p95	50	70	1.4	1.4	2.1	0	1.6364	12
+compute-web	E2	shared	2048	32	1	tick_p95	50	75	1.5	1.4	1.6	0	1.5455	0
+compute-web	E2	transfer	2048	32	1	tick_p95	50	80	1.6	1.6	1.9	0	1.7	0
+compute-web	E0	batch	1025	32	0	tick_p95	665	30	0.0451	0.037	0.0455	5	0.0438	-
+compute-web	E0	batch	1025	32	0	mean_per_tick_in_blocks_of_100	656	23.5	0.0358	0.0356	0.0362	5	-	-
+compute-web	E2	shared	1025	32	4	tick_p95	25	65	2.6	2.1667	2.8	0	2.6667	11
+compute-web	E2	shared	1025	32	4	mean_per_tick_in_blocks_of_100	23.4	51.5	2.1944	2.0919	2.2222	0	-	11
+compute-web	E2	transfer	1025	32	4	tick_p95	25	80	3	2.6667	3.2	0	3.1667	12
+compute-web	E2	transfer	1025	32	4	mean_per_tick_in_blocks_of_100	23.4	60.9	2.6004	2.5667	2.6802	0	-	12
+compute-web	E2	shared	1025	32	2	tick_p95	25	45	1.6667	1.5	2	0	1.6667	12
+compute-web	E2	shared	1025	32	2	mean_per_tick_in_blocks_of_100	23.4	39.4	1.6874	1.5867	1.7745	0	-	12
+compute-web	E2	transfer	1025	32	2	tick_p95	30	55	1.8333	1.8333	2.2	0	2.1667	11
+compute-web	E2	transfer	1025	32	2	mean_per_tick_in_blocks_of_100	23.4	47.4	2.0193	1.9807	2.0457	0	-	11
+compute-web	E2	shared	1025	32	1	tick_p95	30	50	1.8333	1.6667	2	0	1.8333	0
+compute-web	E2	shared	1025	32	1	mean_per_tick_in_blocks_of_100	23.35	45.15	1.9356	1.9274	1.955	0	-	0
+compute-web	E2	transfer	1025	32	1	tick_p95	30	60	2	2	2.6	0	2.3333	0
+compute-web	E2	transfer	1025	32	1	mean_per_tick_in_blocks_of_100	23.9	52.5	2.2199	2.1677	2.3718	0	-	0
+compute-plain	E2	transfer	1025	1	2	tick_p95	100	100	1	1	1	0	2	2
+compute-plain	E2	transfer	1025	1	2	mean_per_tick_in_blocks_of_100	6	38	6.1667	4.7778	6.5	0	-	2
+world-node	E4	resident	1		1	tick_p95	267	771	2.8876	1.6674	4.1777	0	3.141	0
+world-node	E4	resident	1		1	throughput	17211	36551	0.4804	0.3191	0.5767	0	-	0
+world-node	E4	resident	10		1	tick_p95	3045	3651	1.1606	0.9348	2.0537	1	1.1266	0
+world-node	E4	resident	10		1	throughput	172988	223910	0.7714	0.7014	0.9158	0	-	0
+world-node	E4	resident	10		2	tick_p95	2524	3297	1.2503	1.0402	1.9845	0	1.3486	464
+world-node	E4	resident	10		2	throughput	162670	173985	0.8823	0.6871	1.0278	1	-	464
+world-node	E4	resident	10		4	tick_p95	3102	2760	1.0794	0.5984	1.9448	2	1.2032	485
+world-node	E4	resident	10		4	throughput	158803	190900	0.8279	0.5235	1.291	2	-	485
+world-node	E4	resident	100		1	tick_p95	21945	23620	1.1006	0.841	1.2684	2	1.1963	0
+world-node	E4	resident	100		1	throughput	1745420	1858474	0.9506	0.9105	1.0201	1	-	0
+world-node	E4	resident	100		2	tick_p95	23138	16587	0.7299	0.3885	0.8283	5	0.875	500
+world-node	E4	resident	100		2	throughput	1716926	1265705	1.3548	1.2936	2.1995	5	-	500
+world-node	E4	resident	100		4	tick_p95	22864	12866	0.5784	0.5085	0.6201	5	0.5935	500
+world-node	E4	resident	100		4	throughput	1779325	805328	2.1338	1.8092	2.3775	5	-	500
+world-node	E4	skew	100		4	tick_p95	31609	17688	0.5596	0.4809	0.6484	5	0.562	500
+world-node	E4	skew	100		4	throughput	2314308	1230278	1.8631	1.8034	1.9389	5	-	500
+world-web	E4	resident	1		1	tick_p95	145	200	1.2647	1.2121	1.3793	0	1.4242	0
+world-web	E4	resident	1		1	throughput	11550	14940	0.7593	0.7312	0.8098	0	-	0
+world-web	E4	resident	10		1	tick_p95	1375	1425	1.033	0.9577	1.0871	1	1.1149	0
+world-web	E4	resident	10		1	throughput	105760	116370	0.9062	0.8975	0.9298	0	-	0
+world-web	E4	resident	10		2	tick_p95	1310	1000	0.7782	0.6416	0.8301	5	1.3677	496
+world-web	E4	resident	10		2	throughput	104800	70255	1.4917	1.4614	1.5428	5	-	496
+world-web	E4	resident	10		4	tick_p95	1305	1040	0.8062	0.5231	0.9861	5	0.8837	500
+world-web	E4	resident	10		4	throughput	101720	50980	1.9839	1.6419	2.2168	5	-	500
+world-web	E4	resident	100		1	tick_p95	12060	12265	1.0366	1.0112	1.0567	0	1.019	0
+world-web	E4	resident	100		1	throughput	1040750	1078160	0.9643	0.9574	0.9842	0	-	0
+world-web	E4	resident	100		2	tick_p95	11925	8285	0.7115	0.5719	0.7455	5	0.6364	500
+world-web	E4	resident	100		2	throughput	1055105	611970	1.6854	1.6829	1.88	5	-	500
+world-web	E4	resident	100		4	tick_p95	11860	5555	0.4635	0.4195	0.6672	5	0.5323	500
+world-web	E4	resident	100		4	throughput	1035425	347700	2.9724	2.238	3.1207	5	-	500
+world-web	E4	skew	100		4	tick_p95	14990	8335	0.556	0.5378	0.5676	5	0.5756	500
+world-web	E4	skew	100		4	throughput	1353125	629415	2.1499	2.0887	2.1641	5	-	500
+screen-web	E4	display	100		4	tick_p95	12690	7545	0.6078	0.5792	0.6421	5	0.6863	500
+screen-web	E4	display	100		4	throughput	1095885	566480	1.9187	1.8898	1.9582	5	-	500
+screen-web	E4	display	100		4	host_all_p95	12690	3620	0.2857	0.2783	0.3004	5	-	500
+screen-web	E4	display	100		4	host_grid_p95	13075	3890	0.2989	0.2714	0.3063	5	-	500
+screen-web	E4	display	100		4	host_pair_p95	12385	180	0.0145	0.0141	0.015	5	-	500
+screen-web	E4	display	100		4	submitted_all_p95	14400	9660	0.6869	0.6594	0.7337	5	-	500
+screen-web	E4	display	100		4	submitted_grid_p95	14900	10190	0.7064	0.6432	0.7558	5	-	500
+screen-web	E4	display	100		4	submitted_pair_p95	13335	7000	0.5374	0.5182	0.5721	5	-	500
+screen-web	E4	display	100		4	elapsed_all_p95	12690	7545	0.6078	0.5792	0.6421	5	-	500
+screen-web	E4	display	100		4	elapsed_grid_p95	13075	7735	0.6007	0.5809	0.7308	5	-	500
+screen-web	E4	display	100		4	elapsed_pair_p95	12385	6050	0.5025	0.4744	0.5327	5	-	500
+screen-web	E4	display	100		4	late_all_p95	16450	11930	0.7158	0.7122	0.7744	5	-	500
+screen-web	E4	display	100		4	late_grid_p95	16925	12680	0.7577	0.7169	0.8019	5	-	500
+screen-web	E4	display	100		4	late_pair_p95	15360	9405	0.6075	0.5865	0.6237	5	-	500
+mixed-web	mixed	0-to-1	8192	32	4	tick_p95	635	320	0.5079	0.4961	0.5317	5	0.5984	-
+mixed-web	mixed	1-to-2	8192	32	4	tick_p95	325	385	1.197	1.1385	1.2031	0	1.2206	-
+mixed-web	mixed	0-to-2	8192	32	4	tick_p95	640	390	0.6047	0.5969	0.6349	5	0.6457	-

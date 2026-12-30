@@ -1,0 +1,139 @@
+host	case	A	B1	B2	B3	evidence_build	status	miss	pairs_used	pairs_left
+node	stock-32-0-1	pass				A	pass		5	15
+node	batch-32-0-1	pass				A	pass		5	15
+node	stock-32-0-8	pass				A	pass		5	15
+node	batch-32-0-8	pass				A	pass		5	15
+node	stock-32-0-32	miss			pass	B3	pass		10	10
+node	batch-32-0-32	pass				A	pass		5	15
+node	stock-1025-0-1	miss			pass	B3	pass		10	10
+node	batch-1025-0-1	pass				A	pass		5	15
+node	stock-1025-0-8	miss			pass	B3	pass		10	10
+node	batch-1025-0-8	pass				A	pass		5	15
+node	stock-1025-0-32	pass				A	pass		5	15
+node	batch-1025-0-32	pass				A	pass		5	15
+node	stock-8192-0-1	pass				A	pass		5	15
+node	batch-8192-0-1	pass				A	pass		5	15
+node	stock-8192-0-8	miss			pass	B3	pass		10	10
+node	batch-8192-0-8	pass				A	pass		5	15
+node	stock-8192-0-32	pass				A	pass		5	15
+node	batch-8192-0-32	pass				A	pass		5	15
+node	stock-8192-0-0	miss			pass	B3	pass		10	10
+node	fallback-1025-0-1-dependency	miss			pass	B3	pass		10	10
+node	fallback-1025-0-1-record	pass				A	pass		5	15
+node	fallback-1025-0-1-effects	pass				A	pass		5	15
+node	fallback-1025-0-1-target	pass				A	pass		5	15
+node	fallback-1025-0-1-division	miss			miss	B3	miss	p95	10	10
+node	sync-1-0	miss			pass	B3	pass		10	10
+node	resident-1-1	record				A	record		5	15
+node	sync-10-0	miss			miss	B3	miss	p95	10	10
+node	resident-10-1	record				A	record		5	15
+node	resident-10-2	record				A	record		5	15
+node	resident-10-4	record				A	record		5	15
+node	sync-100-0	pass				A	pass		5	15
+node	resident-100-1	record				A	record		5	15
+node	resident-100-2	record				A	record		5	15
+node	resident-100-4	pass				A	pass		5	15
+node	skew-100-4	record				A	record		5	15
+node	worldProfile-100-4	miss		miss	miss	B3	miss	throughput	15	5
+node	worldAuto-10-4-build	pass				A	pass		5	15
+node	worldAuto-10-4-observation	pass				A	pass		5	15
+node	worldAuto-10-4-unsupported	miss			miss	B3	miss	p95	10	10
+node	worldAuto-10-4-unmeasured	miss			pass	B3	pass		10	10
+node	auto-4-2-prepare	pass				A	pass		5	15
+node	prior-4-0-prepare	pass				A	pass		5	15
+node	prepare-4-1	record				A	record		5	15
+node	prepare-4-2	record				A	record		5	15
+node	auto-16-2-prepare	pass				A	pass		5	15
+node	prior-16-0-prepare	miss	pass			B1	pass		10	10
+node	prepare-16-1	record				A	record		5	15
+node	prepare-16-2	record				A	record		5	15
+node	auto-32-2-prepare	miss	miss			B1	miss	p95	10	10
+node	prior-32-0-prepare	pass				A	pass		5	15
+node	prepare-32-1	record				A	record		5	15
+node	prepare-32-2	record				A	record		5	15
+node	auto-64-2-prepare	pass				A	pass		5	15
+node	prior-64-0-prepare	pass				A	pass		5	15
+node	prepare-64-1	record				A	record		5	15
+node	prepare-64-2	record				A	record		5	15
+node	auto-8-4-sessions	pass				A	pass		5	15
+node	prior-8-0-sessions	pass				A	pass		5	15
+node	sessions-8-1	record				A	record		5	15
+node	sessions-8-2	record				A	record		5	15
+node	sessions-8-4	record				A	record		5	15
+node	auto-32-4-sessions	pass				A	pass		5	15
+node	prior-32-0-sessions	pass				A	pass		5	15
+node	sessions-32-1	record				A	record		5	15
+node	sessions-32-2	record				A	record		5	15
+node	sessions-32-4	record				A	record		5	15
+node	joint-16-4	record				A	record		5	15
+node	joint-32-4	record				A	record		5	15
+web	stock-32-0-1	pass				A	pass		5	15
+web	batch-32-0-1	unresolved				A	unresolved	resolution	5	15
+web	stock-32-0-8	pass				A	pass		5	15
+web	batch-32-0-8	unresolved				A	unresolved	resolution	5	15
+web	stock-32-0-32	pass				A	pass		5	15
+web	batch-32-0-32	unresolved				A	unresolved	resolution	5	15
+web	stock-1025-0-1	pass				A	pass		5	15
+web	batch-1025-0-1	pass				A	pass		5	15
+web	stock-1025-0-8	pass				A	pass		5	15
+web	batch-1025-0-8	pass				A	pass		5	15
+web	stock-1025-0-32	pass				A	pass		5	15
+web	batch-1025-0-32	pass				A	pass		5	15
+web	stock-8192-0-1	pass				A	pass		5	15
+web	batch-8192-0-1	pass				A	pass		5	15
+web	stock-8192-0-8	pass				A	pass		5	15
+web	batch-8192-0-8	pass				A	pass		5	15
+web	stock-8192-0-32	pass				A	pass		5	15
+web	batch-8192-0-32	pass				A	pass		5	15
+web	stock-8192-0-0	pass				A	pass		5	15
+web	fallback-1025-0-1-dependency	pass				A	pass		5	15
+web	fallback-1025-0-1-record	miss			pass	B3	pass		10	10
+web	fallback-1025-0-1-effects	pass				A	pass		5	15
+web	fallback-1025-0-1-target	unresolved				A	unresolved	resolution	5	15
+web	fallback-1025-0-1-division	pass				A	pass		5	15
+web	sync-1-0	pass				A	pass		5	15
+web	resident-1-1	record				A	record		5	15
+web	sync-10-0	pass				A	pass		5	15
+web	resident-10-1	record				A	record		5	15
+web	resident-10-2	record				A	record		5	15
+web	resident-10-4	record				A	record		5	15
+web	sync-100-0	pass				A	pass		5	15
+web	resident-100-1	record				A	record		5	15
+web	resident-100-2	record				A	record		5	15
+web	resident-100-4	record				A	record		5	15
+web	skew-100-4	record				A	record		5	15
+web	worldProfile-100-4	record				A	record		5	15
+web	worldAuto-10-4-build	pass				A	pass		5	15
+web	worldAuto-10-4-observation	pass				A	pass		5	15
+web	worldAuto-10-4-unsupported	pass				A	pass		5	15
+web	worldAuto-10-4-unmeasured	pass				A	pass		5	15
+web	screen-100-4	pass				A	pass		5	15
+web	executionProfile-32-4	pass				A	pass		5	15
+web	auto-4-2-prepare	pass				A	pass		5	15
+web	prior-4-0-prepare	miss	pass			B1	pass		10	10
+web	prepare-4-1	record				A	record		5	15
+web	prepare-4-2	record				A	record		5	15
+web	auto-16-2-prepare	pass				A	pass		5	15
+web	prior-16-0-prepare	miss	pass			B1	pass		10	10
+web	prepare-16-1	record				A	record		5	15
+web	prepare-16-2	record				A	record		5	15
+web	auto-32-2-prepare	pass				A	pass		5	15
+web	prior-32-0-prepare	miss	pass			B1	pass		10	10
+web	prepare-32-1	record				A	record		5	15
+web	prepare-32-2	record				A	record		5	15
+web	auto-64-2-prepare	pass				A	pass		5	15
+web	prior-64-0-prepare	pass				A	pass		5	15
+web	prepare-64-1	record				A	record		5	15
+web	prepare-64-2	pass				A	pass		5	15
+web	auto-8-4-sessions	pass				A	pass		5	15
+web	prior-8-0-sessions	miss	pass			B1	pass		10	10
+web	sessions-8-1	record				A	record		5	15
+web	sessions-8-2	record				A	record		5	15
+web	sessions-8-4	record				A	record		5	15
+web	auto-32-4-sessions	pass				A	pass		5	15
+web	prior-32-0-sessions	pass				A	pass		5	15
+web	sessions-32-1	record				A	record		5	15
+web	sessions-32-2	record				A	record		5	15
+web	sessions-32-4	pass				A	pass		5	15
+web	joint-16-4	record				A	record		5	15
+web	joint-32-4	record				A	record		5	15

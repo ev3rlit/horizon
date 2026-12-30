@@ -1,0 +1,10 @@
+host	id	reference	metric	prior	controls	product	trace	added	cap	samples	setup_ms	pair_ms	example_s
+node	auto-32-2-prepare	B1	p95	15	10	46	2	58	73	11600	2812	1179	927.478
+node	worldAuto-10-4-unsupported	B3	p95	15	10	46	2	58	73	11600	2250	3151	1009.258
+node	sync-10-0	B3	p95	15	10	46	2	58	73	11600	2033	1517	901.9
+node	fallback-1025-0-1-division	B3	p95	15	10	46	2	58	73	58000	96	354	722.1
+node	worldProfile-100-4	B3	speed	15	20	46	2	68	83	13600	25028	15058	3541.848
+web	batch-32-0-1	A	p95	5	10	46	0	56	61	56000	507	118	707
+web	batch-32-0-8	A	p95	5	10	46	0	56	61	56000	389	90	698.824
+web	batch-32-0-32	A	p95	5	10	46	0	56	61	56000	225	44	687.064
+web	fallback-1025-0-1-target	A	p95	5	10	46	0	56	61	56000	524	115	707.784

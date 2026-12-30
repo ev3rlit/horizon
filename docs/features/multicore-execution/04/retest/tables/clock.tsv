@@ -1,0 +1,5 @@
+host	probe	first	last	samples	zeros	ranked	min_ns	p50_ns	p90_ns	rank95	p95_ns	p99_ns	max_ns	over_ns_limit	allowed_over
+node	consecutive	1	8192	8192	0	8192	41	166	292	7783	417	542	8946000	880	409
+node	empty	1	8192	8192	2	8192	0	42	125	7783	167	209	104375	29	409
+web	consecutive	1	8192	8192	7939	253	5000	5000	5000	241	5000	10000	10000	253	12
+web	empty	1	8192	8192	7981	8192	0	0	0	7783	0	5000	5000	211	409

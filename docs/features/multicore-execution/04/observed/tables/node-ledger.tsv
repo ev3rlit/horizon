@@ -1,0 +1,6 @@
+host	id	prior	aa	bb	product	diagnostic	added	total	remaining	samples
+node	auto-32-2-prepare	15	10	0	46	2	58	73	0	11600
+node	worldAuto-10-4-unsupported	15	10	0	46	2	58	73	0	11600
+node	sync-10-0	15	0	10	46	2	58	73	0	11600
+node	fallback-1025-0-1-division	15	10	0	46	2	58	73	0	58000
+node	worldProfile-100-4	15	10	10	46	2	68	83	0	13600

@@ -1,0 +1,94 @@
+--- a/packages/engine/src/cpu/internal.ts
++++ b/packages/engine/src/cpu/internal.ts
+@@ -25,13 +25,27 @@
+     reject = no
+   })
+   return { promise, resolve, reject }
++}
++function plainReply(result: object) {
++  if (
++    Object.getPrototypeOf(result) !== Object.prototype ||
++    Object.getOwnPropertyNames(result).length !== 2
++  )
++    return false
++  const ok = Object.getOwnPropertyDescriptor(result, 'ok')
++  const value = Object.getOwnPropertyDescriptor(result, 'value')
++  return ok?.enumerable && 'value' in ok && value?.enumerable && 'value' in value
+ }
++
+ type Options = {
+   phase?: 'install' | 'checkpoint' | 'run' | 'release'
+   maxChunkBytes?: number
+   signal?: AbortSignal
+   transfer?: ArrayBuffer[]
+   timeoutMs?: number
++  /** An upper bound on the result including its verified success envelope.
++   * Omitted for chunks or a nonstandard envelope. */
++  onReplyBound?: (bytes: number) => void
+ }
+ export type CpuLease = Readonly<{
+   slots: readonly number[]
+@@ -255,7 +269,11 @@
+                 if (finish()) reject(error)
+               } else if (result.ok !== true || !Object.hasOwn(result, 'value'))
+                 throw problem('workerProtocol')
+-              else if (finish()) resolve(result.value)
++              else {
++                if (options.onReplyBound && message.directBytes !== undefined && plainReply(result))
++                  options.onReplyBound(message.directBytes)
++                if (finish()) resolve(result.value)
++              }
+             } catch (error) {
+               fail(
+                 error instanceof EngineFault && error.data.code === domain + '.workerCapacity'
+--- a/packages/engine/src/cpu/wire.ts
++++ b/packages/engine/src/cpu/wire.ts
+@@ -184,7 +184,9 @@
+       )
+         throw invalid()
+       reserve?.(size * 2 - moved)
+-      return { header: h, value }
++      // Only this path checked the encoded size of the locally received value.
++      // Decoded chunks may have a different canonical representation.
++      return { header: h, value, directBytes: payload.size }
+     }
+     if (!(chunk instanceof Uint8Array) || chunk.byteLength > h.chunkBytes || !chunk.byteLength)
+       throw invalid()
+--- a/packages/engine/src/worlds/resident-transport.ts
++++ b/packages/engine/src/worlds/resident-transport.ts
+@@ -139,6 +139,7 @@
+     if (this.lease) checkSize(limit, payload)
+     checkSize(this.limits.managedBytes, this.managed + payload)
+     let raw: unknown
++    let replyBound: number | undefined
+     try {
+       raw = this.lease
+         ? await this.lease.call(slot, 'resident', data, {
+@@ -146,6 +147,9 @@
+             signal,
+             timeoutMs: this.limits.timeoutMs,
+             maxChunkBytes: this.limits.maxChunkBytes,
++            onReplyBound(bytes) {
++              replyBound = bytes
++            },
+           })
+         : await this.local!(data, slot)
+     } catch (error) {
+@@ -166,11 +170,12 @@
+     const result = raw as { phase: string; baseCommit: number; value: unknown }
+     if (!result || result.phase !== data.phase || result.baseCommit !== data.baseCommit)
+       fail('workerProtocol')
+-    if (this.lease)
+-      checkSize(
+-        phase === 'checkpoint' ? this.limits.checkpointBytes : this.limits.replyBytes,
+-        bytes(result),
+-      )
++    if (this.lease) {
++      const budget = phase === 'checkpoint' ? this.limits.checkpointBytes : this.limits.replyBytes
++      // The full verified frame includes this result. At the boundary the
++      // envelope alone might exceed our budget, so preserve the exact test.
++      if (replyBound === undefined || replyBound > budget) checkSize(budget, bytes(result))
++    }
+     return result.value
+   }
+   private async start(slot: number) {

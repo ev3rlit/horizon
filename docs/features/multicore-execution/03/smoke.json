@@ -1,0 +1,58 @@
+{
+  "stage": "03",
+  "purpose": "instrumentation smoke only",
+  "pairs04": 0,
+  "host": {
+    "node": "v24.18.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1 Max"
+  },
+  "seed": 731,
+  "hz": 4,
+  "split": 86,
+  "villages": 100,
+  "workers": 4,
+  "samples": [
+    {
+      "tick": 99,
+      "elapsedMs": 48.97120799999993,
+      "lastPublished": 101,
+      "managedBytes": 1699846,
+      "root": {
+        "used": 4,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 1699846
+      }
+    },
+    {
+      "tick": 100,
+      "elapsedMs": 102.99045800000022,
+      "lastPublished": 102,
+      "managedBytes": 1717400,
+      "root": {
+        "used": 4,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 1717400
+      }
+    }
+  ],
+  "openMs": 2177.691875,
+  "toSplitMs": 1137.1747080000005,
+  "distribution": [
+    25,
+    25,
+    25,
+    25
+  ],
+  "checkpointBytes": 1573965,
+  "matchedThrough": 101,
+  "closed": {
+    "used": 0,
+    "retiring": 0,
+    "pending": 0,
+    "bytes": 0
+  }
+}

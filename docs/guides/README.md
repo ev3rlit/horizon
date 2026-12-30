@@ -14,6 +14,7 @@
 
 - [한 월드가 한 프레임이 되기까지](architecture/architecture.ko.md)
 - [Everlight Engine Core · v0.2.0](architecture/core.ko.md)
+- [여러 CPU 코어로 월드와 Execution 실행하기](architecture/multicore.ko.md)
 - [규칙 계획과 엔티티 행의 분리](architecture/entity-rows.ko.md)
 - [오류 데이터와 복구 연산](architecture/error-model.ko.md)
 - [Everlight Engine의 개발 범위](architecture/scope.ko.md)
