@@ -1,6 +1,6 @@
 # Everlight Procedural Morphing · 02 Max 전체 통합 설계
 
-**2026-12-30 · P0~P5 설계 완료 · 다음 작업은 [03 Ultra 전체 통합 구현 한 번](prompt.ko.md#implementation)이다.**
+**2026-12-30 · P0~P5 설계 기준 · [03의 구현·시험 결과와 차이](progress.ko.md)를 함께 읽는다.**
 
 [기획](proposal.ko.md) · [01 분석](analysis.ko.md) · [저장 예](span.source.json) · [설계 검산](#witness) · [PM01~PM12](development.ko.md#acceptance) · [04 측정](development.ko.md#measure) · [결정 이력](../../records/history.ko.md#procedural-morphing)
 
@@ -10,7 +10,7 @@
 
 이번에는 굵기를 그대로 두고 **성체 목 연장량을 418 mm에서 318 mm로** 줄인다. 전체 배율 1.89가 적용되므로 머리와 뿔 끝이 189 mm 내려온다. 목과 머리 사이에 틈이 없어야 하고 발자국은 제자리에 남는다. 걸음과 성장 중인 5.6초에도 두 수정을 따로 해 본다. 같은 시각의 전신과 목 근접 화면을 비교한다.
 
-이것은 03에서 구현할 경험이다. [현재 엔진에서 실행한 범위](#witness)는 분리해 기록했다.
+아래는 02에서 정한 기준이다. [설계 당시의 검산](#witness)과 [실제 소비자용 예제](../../../examples/procedural-morphing/hose.ts)를 구분해 기록했다.
 
 <a id="decision"></a>
 

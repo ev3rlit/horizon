@@ -2,7 +2,7 @@
 
 [02 통합 설계](contract.ko.md) · [기획안](proposal.ko.md) · [01 분석](analysis.ko.md) · [현행 검산](baseline.ko.md) · [P0~P5](development.ko.md#phases) · [PM01~PM12](development.ko.md#acceptance) · [04 종료 기준](development.ko.md#measure)
 
-**[03 Ultra 전체 통합 구현](#implementation) 한 번으로 P0부터 P5까지 진행한다.** 01 분석과 02 설계를 마쳤다. 03 구현 전이며 04B 시도는 0/3이다. 아래 각 블록은 새 대화에서 단독으로 쓸 수 있다.
+**현재 [03 통합 기록](progress.ko.md)에서 재개한다.** P0~P5의 코드와 자동 검증 결과를 보존한다. PM12의 독립 관람 답변은 아직 없으며 [04 측정](#measure)과 04B 변경안은 시작하지 않았다. 아래 각 블록은 새 대화에서 단독으로 쓸 수 있다.
 
 <a id="implementation"></a>
 

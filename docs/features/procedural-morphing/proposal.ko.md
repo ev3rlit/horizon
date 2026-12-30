@@ -1,6 +1,6 @@
 # Everlight Procedural Morphing
 
-**기획안 · 2026-12-30 · [01 분석](analysis.ko.md)과 [02 통합 설계](contract.ko.md) 완료 · 다음 단계 [03 Ultra 전체 통합 구현](prompt.ko.md#implementation)**
+**기획안 · 2026-12-30 · [01 분석](analysis.ko.md)과 [02 통합 설계](contract.ko.md) 완료 · [03 통합 결과와 남은 관람](progress.ko.md) · [실행 방법](../../guides/tools/live-runtime.ko.md#morph)**
 
 [기존 엔진 검산](baseline.ko.md) · [단계별 개발 계획](development.ko.md) · [모드별 프롬프트](prompt.ko.md) · [결정 이력](../../records/history.ko.md#procedural-morphing) · [피처 목록](../README.md)
 

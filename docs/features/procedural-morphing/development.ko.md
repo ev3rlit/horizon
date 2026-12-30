@@ -2,7 +2,7 @@
 
 [02 통합 설계](contract.ko.md) · [기획안](proposal.ko.md) · [01 분석](analysis.ko.md) · [검산](baseline.ko.md) · [개발 모드 규칙](../../../rules/development-mode/README.md)
 
-**현재 02 Max 설계 완료 · [03 Ultra 전체 통합 구현 요청](prompt.ko.md#implementation)으로 P0부터 P5까지 진행한다.** 페이즈는 작업 의존성과 검증·재개 지점이다. 구현과 제품 인수는 아직 시작하지 않았다. 04B의 누적 변경안은 0/3이다.
+**[03 Ultra 구현 결과](progress.ko.md)** · P0~P5를 연결했다. PM12의 독립 관람과 [04 측정](#measure)을 남겨 두었다. 04B의 누적 변경안은 0/3이다.
 
 <a id="modes"></a>
 
