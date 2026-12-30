@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { game, spin } from './motion.js'
-import { height, grassland, tile, patch, tau } from './savanna.js'
+import { height, grassland, groundCover, grove, grassGrid, tile, patch, tau } from './savanna.js'
+import { trees } from './grove.js'
+import { leafSpray } from './foliage.js'
 import { giraffe } from './giraffe.js'
 
 const specimen = { heights: [1.96, 4.81], stride: 0.56, scale: 1.89 }
@@ -60,12 +62,44 @@ test('Reversing mid-air keeps the current age, position, and heading', () => {
 test('Every patch is finite, repeatable and joins the same height field', () => {
   for (let x = -tile / 2; x < tile / 2; x += patch)
     for (let z = -tile / 2; z < tile / 2; z += patch) {
-      const data = grassland(x, z)
-      assert.equal(data.length % 36, 0)
-      assert.ok(data.every(Number.isFinite))
+      const { geometry, shoots } = grassland(x, z)
+      assert.equal(geometry.length % 36, 0)
+      assert.equal(shoots.length % 9, 0)
+      assert.ok(geometry.every(Number.isFinite))
+      assert.ok(shoots.every(Number.isFinite))
       close(height(x - 0.3, z + 0.4), height(x - 0.3 + tile, z + 0.4 - tile))
     }
   assert.deepEqual(grassland(0, 0), grassland(0, 0))
+})
+test('Root density can change independently of the path and tree seeds', () => {
+  let count = 0
+  for (let x = -tile / 2; x < tile / 2; x += patch)
+    for (let z = -tile / 2; z < tile / 2; z += patch) {
+      const roots = groundCover(x, z)
+      assert.equal(roots.length % 9, 0)
+      count += roots.length / 9
+      assert.ok(roots.every(Number.isFinite))
+      for (let i = 0; i < roots.length; i += 9) {
+        assert.ok(roots[i] > x && roots[i] < x + patch && roots[i + 2] > z && roots[i + 2] < z + patch)
+        close(roots[i + 1], height(roots[i], roots[i + 2]) - 0.026, 0.00001)
+      }
+    }
+  assert.ok(count > tile * tile * 40)
+  const original = groundCover(0, 0)
+  assert.ok(groundCover(0, 0, Math.floor(grassGrid / 2)).length < original.length / 3)
+  assert.deepEqual(groundCover(0, 0), original)
+})
+test('All tree families grow in the repeating area, with paired leaves on a folded stem', () => {
+  assert.deepEqual(new Set(grove.map((p) => p[3])), new Set(Object.keys(trees)))
+  for (const [x, z, size] of grove) assert.ok(Math.max(Math.abs(x), Math.abs(z)) < tile / 2 && size > 0)
+  const spray = leafSpray()
+  assert.equal(spray.length % 15, 0)
+  assert.ok(spray.every(Number.isFinite))
+  assert.ok(spray.some((v, i) => i % 5 === 4 && v < 0))
+  assert.ok(spray.some((v, i) => i % 5 === 4 && v > 0))
+  const { shoots } = grassland(-10, -10)
+  assert.ok(shoots.length > 300 * 9)
+  assert.deepEqual(grassland(-10, -10).shoots, shoots)
 })
 test('Offline file uses the baked indexed mesh at both ages and between', async () => {
   const html = await readFile(new URL('index.html', import.meta.url), 'utf8')

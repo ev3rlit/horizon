@@ -293,6 +293,8 @@
 
 **기린 대회전(2026-12-30).** 사용자는 기린의 성장과 보행을 [단일 HTML 탐색 예제](../../examples/giraffe-spin/play.ko.md)에 재사용하고 GPT Sites에도 배포하도록 요청했다. WASD와 Shift로 이동하고 F로 두 체형을 오간다. 첫 화면 피드백에 따라 화면 제목은 제거하고 조작 안내는 유지했다. 풀과 나뭇잎의 세부 무늬는 실행할 때 생성한다.
 
+**기린 대회전의 식생과 하늘(2026-12-30).** 사용자는 풀밭을 더 촘촘하게 채우고 여러 종류의 나무와 잎을 절차적으로 생성하며 하늘은 스카이박스로 표시하도록 요청했다. [수종별 가지와 잎](../../examples/giraffe-spin/grove.js), 지형과 그늘에 따른 분포, [큐브맵](../../examples/giraffe-spin/skybox.js)을 단일 HTML에서 생성한다.
+
 ## Progressive Composition
 
 **독립 기술 기획과 설계 피드백(2026-12-29).** 사용자는 EMBER 조립에서 경험한 점진적 합성을 [Progressive Composition](../features/progressive-composition/proposal.ko.md)이라는 독립적인 엔진 기술로 기획하기로 했다. 기존 함수 합성과 선언형 아키텍처를 최대한 활용해 더 적은 코드로 다양한 연산을 표현하고, [설계 피드백](../features/progressive-composition/feedback.ko.md)을 여러 차례 주고받는다. [기존 엔진 실험](../features/progressive-composition/baseline.ko.md)과 [단계별 개발 계획](../features/progressive-composition/development.ko.md)을 바탕으로 [02 Max](../features/progressive-composition/prompt.ko.md#design)에서 설계를 다듬기로 했다. 당시 공개 API와 첫 버전의 입력 범위, 성능 목표는 검토 대상이었다.

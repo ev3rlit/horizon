@@ -1,6 +1,7 @@
-import { foliage } from './foliage.js'
-import { shadowFragment, skyVertex, skyFragment, vertex, fragment } from './shaders.js'
-import { grassland, horizon, tile, patch } from './savanna.js'
+import { makeSkybox, skyFragment } from './skybox.js'
+import { foliage, leafSpray } from './foliage.js'
+import { shadowFragment, skyVertex, vertex, fragment } from './shaders.js'
+import { groundCover, grassland, horizon, tile, patch } from './savanna.js'
 const { cos, sin, hypot, round } = Math
 export function display(canvas, animal) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true })
@@ -16,6 +17,7 @@ export function display(canvas, animal) {
       gl.compileShader(s)
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s))
       gl.attachShader(p, s)
+      gl.deleteShader(s)
     }
     gl.linkProgram(p)
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p))
@@ -26,6 +28,7 @@ export function display(canvas, animal) {
     }
     return { p, loc }
   }
+  makeSkybox(gl, program)
   const sky = program(skyVertex, skyFragment),
     scene = program(vertex, fragment)
   const depth = program(vertex, shadowFragment)
@@ -51,12 +54,50 @@ export function display(canvas, animal) {
     }
     return { buffer, vao, count: data.length / 12 }
   }
+  // Share one small mesh between every root. The extra 4 curved grass
+  // blades use the same instance buffer and are drawn only for near patches.
+  const corners = [0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]
+  for (let i = 0; i < 4; i++)
+    corners.push(-1, 0, 1, 0, -1, 0.57, -1, 0.57, 1, 0, 1, 0.57, -1, 0.57, 1, 0.57, 0, 1)
+  const card = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, card)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(corners), gl.STATIC_DRAW)
+  const sprig = leafSpray()
+  const twig = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, twig)
+  gl.bufferData(gl.ARRAY_BUFFER, sprig, gl.STATIC_DRAW)
+  function instances(data, leaves = false) {
+    const vao = gl.createVertexArray()
+    gl.bindVertexArray(vao)
+    gl.bindBuffer(gl.ARRAY_BUFFER, leaves ? twig : card)
+    if (leaves) {
+      gl.enableVertexAttribArray(4)
+      gl.vertexAttribPointer(4, 3, gl.FLOAT, false, 20, 0)
+    }
+    gl.enableVertexAttribArray(5)
+    gl.vertexAttribPointer(5, 2, gl.FLOAT, false, leaves ? 20 : 0, leaves ? 12 : 0)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+    for (let i = 0; i < 3; i++) {
+      gl.enableVertexAttribArray(i)
+      gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12)
+      gl.vertexAttribDivisor(i, 1)
+    }
+    return { vao, count: data.length / 9 }
+  }
   const player = mesh(animal.vertices, true),
     ridge = mesh(horizon()),
     land = []
   for (let x = -tile / 2; x < tile / 2; x += patch)
     for (let z = -tile / 2; z < tile / 2; z += patch) {
-      land.push({ ...mesh(grassland(x, z)), x: x + patch * 0.5, z: z + patch * 0.5 })
+      const { geometry, shoots } = grassland(x, z)
+      land.push({
+        ...mesh(geometry),
+        leaves: shoots.length ? instances(shoots, true) : null,
+        grass: instances(groundCover(x, z)),
+        x: x + patch * 0.5,
+        z: z + patch * 0.5,
+      })
     }
   const resolution = 1536
   const map = gl.createTexture(),
@@ -104,7 +145,7 @@ export function display(canvas, animal) {
       gl.viewport(0, 0, shadow ? resolution : canvas.width, shadow ? resolution : canvas.height)
       gl.clear(gl.DEPTH_BUFFER_BIT)
       if (!shadow) {
-        use(sky)
+        gl.uniform1i(use(sky).skybox, 2)
         gl.bindVertexArray(null)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
       }
@@ -113,7 +154,7 @@ export function display(canvas, animal) {
       gl.uniform1i(u.pass, shadow ? 1 : 0)
       if (!shadow) {
         gl.uniform1i(u.kind, 2)
-        gl.uniform3f(u.move, center[0], -0.5, center[2])
+        gl.uniform3f(u.move, center[0], -1.55, center[2])
         gl.bindVertexArray(ridge.vao)
         gl.drawArrays(gl.TRIANGLES, 0, ridge.count)
       }
@@ -136,6 +177,20 @@ export function display(canvas, animal) {
         gl.uniform3f(u.move, x, 0, z)
         gl.bindVertexArray(batch.vao)
         gl.drawArrays(gl.TRIANGLES, 0, batch.count)
+        const radius = hypot(dx, dz)
+        if (batch.leaves && radius < 34) {
+          gl.uniform1i(u.kind, 4)
+          gl.bindVertexArray(batch.leaves.vao)
+          gl.drawArraysInstanced(gl.TRIANGLES, 0, sprig.length / 5, batch.leaves.count)
+          gl.uniform1i(u.kind, 0)
+        }
+        if (radius < (shadow ? 20 : 37)) {
+          gl.uniform1i(u.kind, 3)
+          gl.bindVertexArray(batch.grass.vao)
+          gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, batch.grass.count)
+          if (!shadow && radius < 15) gl.drawArraysInstanced(gl.TRIANGLES, 6, 36, batch.grass.count)
+          gl.uniform1i(u.kind, 0)
+        }
       }
       gl.uniform1i(u.kind, 1)
       gl.uniform3fv(u.move, position)

@@ -29,21 +29,21 @@ export function foliage() {
   for (let type = 0; type < 2; type++) {
     c.save()
     c.translate(n * type + n / 2, n / 2)
-    const groups = Array.from({ length: 88 }, (_, i) => {
+    const groups = Array.from({ length: 45 }, (_, i) => {
       const a = i * 2.4,
         q = Math.sqrt(r()) * (0.85 + 0.15 * sin(5 * a) + 0.075 * cos(a * 9))
-      return [cos(a) * q * 184, sin(a) * q * 155, 22 + r() * 37, r()]
+      return [cos(a) * q * 184, sin(a) * q * 155, 19 + r() * 42, r()]
     }).sort((a, b) => b[1] - a[1])
     for (const [x, y, size, v] of groups) {
       const light = 0.76 - 0.00128 * y + 0.21 * v
       leaf(x, y, size * 0.87, size * 0.6, 0, light * 0.75)
-      for (let j = 0; j < 118; j++) {
+      for (let j = 0; j < 30; j++) {
         const a = j * 2.4,
           d = size * Math.sqrt(r()),
           dx = d * cos(a),
           dy = d * sin(a) * 0.84
         const brightness = light * (0.75 + 0.47 * r() - (0.22 * dy) / size)
-        leaf(x + dx, y + dy, 3 + 7 * r(), 1.4 + 3.6 * r(), r() * PI - 1.6, brightness)
+        leaf(x + dx, y + dy, 6 + 15 * r(), 2.8 + 5.8 * r(), r() * PI - 1.6, brightness)
       }
     }
     c.restore()
@@ -51,11 +51,11 @@ export function foliage() {
   for (let type = 0; type < 2; type++) {
     c.save()
     c.translate(type * n + n / 2, n)
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 56; i++) {
       const x = (r() - 0.5) * 335,
         dx = x * 0.42 + (r() - 0.5) * 134,
         h = (145 + 315 * r()) * (1 - 0.002 * Math.abs(x))
-      const w = 3 + r() * 9,
+      const w = 2 + r() * 6,
         top = 500 - h
       const g = c.createLinearGradient(0, top, 0, 499)
       g.addColorStop(0, '#fffcdc')
@@ -99,4 +99,47 @@ export function foliage() {
     c.restore()
   }
   return sheet
+}
+
+// One curved stem, five pairs of leaves and a terminal leaf. Each side of
+// the midrib has its own slope and brightness. X runs from base to tip.
+export function leafSpray() {
+  const points = []
+  function stem(t, offset = 0) {
+    return [0.61 * t, 0.12 * t - 0.2 * t * t, offset, 0.44, 0]
+  }
+  for (let i = 0; i < 6; i++) {
+    const t = i / 6,
+      u = t + 1 / 6
+    const a = stem(t, -0.006),
+      b = stem(t, 0.006),
+      c = stem(u, -0.005),
+      d = stem(u, 0.005)
+    points.push(...a, ...b, ...c, ...c, ...b, ...d)
+  }
+  for (let i = 0; i <= 10; i++) {
+    const side = i % 2 === 0 ? 1 : -1
+    const base = stem(Math.min(0.18 + i * 0.083, 1))
+    const angle = i === 10 ? 0 : side * (1.31 - 0.046 * i)
+    const L = 0.255 - 0.006 * i
+    function blade(t, w, light) {
+      const x = t * L,
+        z = w * 0.23 * L
+      return [
+        base[0] + x * Math.cos(angle) - z * Math.sin(angle),
+        base[1] + 0.078 * Math.sin(2.98 * t) + 0.029 * w * w + t * (0.057 * Math.sin(i * 2.4) - 0.048),
+        base[2] + x * Math.sin(angle) + z * Math.cos(angle),
+        light,
+        w,
+      ]
+    }
+    const a = blade(0, 0, 0.52),
+      ridge = blade(0.47, 0, 1.07),
+      tip = blade(1, 0, 1.31)
+    for (const sign of [-1, 1]) {
+      const edge = blade(0.44, sign, 0.88 + sign * 0.15)
+      points.push(...a, ...edge, ...ridge, ...ridge, ...edge, ...tip)
+    }
+  }
+  return new Float32Array(points)
 }
