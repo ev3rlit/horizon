@@ -1,8 +1,8 @@
+/** Compose surface morphs, bridge boundaries and apply shape corrections and affine warps. @module */
 import { mapVertices } from './packed.js'
 import { bindBridge } from './bridge.js'
 export type { SiteMap, SiteSource, Layout } from './sites.js'
 export type { EdgeSample, BridgeOptions } from './bridge.js'
-/** Shape corrections, affine changes and topology-preserving warps. @module */
 import {
   add,
   applyCorrections,

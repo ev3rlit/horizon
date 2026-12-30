@@ -723,6 +723,8 @@ export function extractPackage(
 function moduleSummary(text: string) {
   const comment = /^\s*\/\*\*([\s\S]*?)\*\//.exec(text)?.[1].replace(/^\s*\* ?/gm, '')
   if (!comment) return undefined
+  const leading = /^\s*@module\b([\s\S]*)/.exec(comment)
+  if (leading) return prose(leading[1].split(/^\s*@/m)[0]) || undefined
   // A standalone trailing tag is also common in single-line entry comments.
   const tagged = comment.replace(/[ \t]+@module\s*$/, '\n@module')
   return /^\s*@module\b/m.test(tagged) ? prose(tagged.split(/^\s*@/m)[0]) : undefined

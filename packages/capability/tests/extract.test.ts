@@ -16,13 +16,17 @@ const failure = (root: string) => {
   assert.fail('The index compiled')
 }
 
-test('A trailing @module tag describes the entry without documenting its first function', () => {
+test('A leading or trailing @module tag describes the entry without documenting its first function', () => {
   using space = workspace({
     'src/index.ts': '/** Grow a garden. @module */\nexport function seed() {}',
   })
   const index = compileIndex(space.root)
   assert.equal(index.modules[0].summary, 'Grow a garden.')
   assert.equal(index.functions[0].summary, undefined)
+  space.write({ 'src/index.ts': '/** @module Grow a garden. */\nexport function seed() {}' })
+  const leading = compileIndex(space.root)
+  assert.equal(leading.modules[0].summary, 'Grow a garden.')
+  assert.equal(leading.functions[0].summary, undefined)
   space.write({ 'src/index.ts': '/** Inspect the @module tag. */\nexport function seed() {}' })
   assert.equal(compileIndex(space.root).modules[0].summary, undefined)
 })
