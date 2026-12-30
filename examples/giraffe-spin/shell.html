@@ -129,6 +129,13 @@
       color: #263328;
       font: 900 15px system-ui;
     }
+    #jump kbd {
+      background: #8eeafb;
+      box-shadow: 0 3px 0 #4494ad;
+    }
+    #jump.active span {
+      color: #99f5ff;
+    }
     #eat kbd {
       background: #c4f27e;
       box-shadow: 0 3px 0 #679146;
@@ -175,7 +182,7 @@
     body.paused #pause .play {
       display: block !important;
     }
-    @media (pointer: coarse), (max-width: 730px) {
+    @media (pointer: coarse), (max-width: 775px) {
       nav {
         top: max(18px, env(safe-area-inset-top));
       }
@@ -211,6 +218,15 @@
         border-radius: 50%;
         box-shadow: 0 3px #31241499;
         border: 2px solid #fff4cd;
+      }
+      #bar #jump {
+        position: absolute;
+        right: 2px;
+        bottom: 88px;
+        width: 70px;
+        height: 70px;
+        background: #225968e8;
+        border-color: #acf4ff;
       }
       #bar #eat {
         position: absolute;
@@ -257,7 +273,7 @@
   <canvas
     id="scene"
     tabindex="0"
-    aria-label="기린 대회전. WASD 이동, Shift 달리기, Space 먹기, F 진화와 회귀, 드래그로 카메라 회전"
+    aria-label="기린 대회전. WASD 이동, Shift 달리기, Space 점프, E 먹기, F 진화와 회귀, 드래그로 카메라 회전"
   ></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
   <nav>
@@ -281,8 +297,12 @@
       <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>이동</span>
     </div>
     <i></i><button class="keygroup" id="sprint"><kbd>Shift</kbd><span>달리기</span></button> <i></i
-    ><button class="keygroup" id="eat" aria-keyshortcuts="Space">
-      <kbd>Space</kbd><span aria-live="polite">먹기</span>
+    ><button class="keygroup" id="jump" aria-keyshortcuts="Space">
+      <kbd>Space</kbd><span>점프</span>
+    </button>
+    <i></i
+    ><button class="keygroup" id="eat" aria-keyshortcuts="E">
+      <kbd>E</kbd><span aria-live="polite">먹기</span>
     </button>
     <i></i><button class="keygroup" id="evolve"><kbd>F</kbd><span aria-live="polite">진화</span></button>
   </div>

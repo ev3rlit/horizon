@@ -13,6 +13,7 @@ export function feedingRig([calf, adult], age) {
     poll: between('poll'),
     lip: between('lip'),
     size: mix(calf.size, adult.size, age),
+    leg: mix(calf.leg, adult.leg, age),
   }
 }
 

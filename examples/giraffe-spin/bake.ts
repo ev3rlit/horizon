@@ -11,13 +11,30 @@ import { shoulders } from '../procedural-modeling/castella/mantle.ts'
 import { castellaProject, pollZ } from '../procedural-modeling/castella/design.ts'
 import { groom } from '../procedural-modeling/castella/groom.ts'
 import { growPose, growth } from '../procedural-modeling/castella/growth.ts'
-import { period, strideAt } from '../procedural-modeling/castella/stride.ts'
+import { gait, locomotion } from '@everlight/locomotion'
+import { period, strideAt, legJoints } from '../procedural-modeling/castella/stride.ts'
 import { animateCastella } from '../procedural-modeling/castella/walk.ts'
 
 function read<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))
   return r.value
 }
+// HL → HR → FR → FL. Store phase offsets and the coefficient of the
+// engine's ballistic trajectory without shipping a second set of mesh frames.
+const gallop = gait.define(1, [
+  gait.limb('HL', 0, 0.31),
+  gait.limb('HR', 0.83, 0.31),
+  gait.limb('FR', 0.655, 0.33),
+  gait.limb('FL', 0.39, 0.325),
+])
+const athletics = {
+  gravity: -2 * locomotion.jump([0, 0, 0], [0, 0, 0], 1)[1],
+  legs: legJoints.map(({ key, rest }) => ({
+    ...gallop.limbs.find((l) => l.key === key)!,
+    joints: rest.map(([, y, z]) => [-z, y]),
+  })),
+}
+
 const source = read(readModelProjectSync(castellaProject()))
 const model = read(read(compileModelProject(source)).evaluate(source.root.values, true))
 const rest = groom(modelWorld(model.artifact))
@@ -38,7 +55,8 @@ export async function bake() {
   const indices: number[] = [],
     pigment: number[] = [],
     masks: number[] = [],
-    headWeights: number[] = []
+    headWeights: number[] = [],
+    groups: number[] = []
   const neck = (model.dimensions.neckLength - 565) / 1000
   let lipIndex = -1,
     nearest = Infinity
@@ -104,6 +122,7 @@ export async function bake() {
             if (source.mesh === 'head_honey') weight += source.weight
         }
         headWeights.push(Math.round(weight * 255))
+        groups.push(id.startsWith('tail_') ? 2 : /^(barrel_coat|forelegs_|hindlegs_)/.test(id) ? 1 : 0)
         pigment.push(rgb >> 16, (rgb >> 8) & 255, rgb & 255)
         masks.push(
           id === 'head_honey'
@@ -137,6 +156,7 @@ export async function bake() {
   add(masks)
   assert.ok(lipIndex >= bodyCount && nearest < 0.015, 'Cannot bind the mouth')
   add(headWeights)
+  add(groups)
   function frame(w: RenderWorld, id: string) {
     const { position, rotation = [0, 0, 0, 1], scale = 1 } = w.instances.find((row) => row.mesh === id)!
     const size: Vec3 = typeof scale === 'number' ? [scale, scale, scale] : scale
@@ -169,6 +189,7 @@ export async function bake() {
       ],
       lip: [base[0][lipIndex], base[1][lipIndex], -base[2][lipIndex]],
       size: p.stature,
+      leg: p.legExtension * p.stature,
     })
     const headInverse = transform.inverse(frame(neutral, 'head_honey'))
     heights.push(Math.max(...base[1]))
@@ -200,6 +221,7 @@ export async function bake() {
   console.log({ vertices: masks.length, triangles: indices.length / 3, heights, bytes: bytes.length })
   return {
     bodyCount,
+    athletics,
     rig,
     lipIndex,
     vertices: masks.length,

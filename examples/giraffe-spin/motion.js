@@ -1,8 +1,9 @@
+import { strideSpan, takeoff } from './athletics.js'
 import { biteTime, feedingRig, nourishment } from './feeding.js'
 import { tau, smooth, mix, height } from './savanna.js'
 const { sin, cos, exp, min, max, hypot, atan2 } = Math
 export const spin = { seconds: 1.65, turns: 6 }
-export function game({ stride, scale, heights, rig }, settings = spin, food) {
+export function game({ stride, scale, heights, rig, athletics }, settings = spin, food) {
   let x = 0,
     z = 0,
     direction = 2.81,
@@ -26,8 +27,15 @@ export function game({ stride, scale, heights, rig }, settings = spin, food) {
   function ageAt(at) {
     return growth ? mix(growth.from, growth.to, smooth((at - growth.start) / nourishment.duration)) : age
   }
+  let leap,
+    jumpCount = 0
+  function jump() {
+    if (leap || progress < 1) return
+    cancel()
+    leap = { start: time, sample: takeoff(jumpCount++, mix(1, scale, age), athletics.gravity) }
+  }
   function eat() {
-    if (meal || progress < 1 || !food) return
+    if (meal || leap || progress < 1 || !food) return
     // The previous swallow can still be changing the reach at the next bite.
     const aim = food.find(feedingRig(rig, ageAt(time + biteTime)), x, z, direction, time)
     if (!aim) {
@@ -65,7 +73,7 @@ export function game({ stride, scale, heights, rig }, settings = spin, food) {
     food?.grow(time)
     if (!meal) return
     const t = (meal.stop ?? time) - meal.start
-    const fade = meal.stop === null ? 1 : 1 - smooth((time - meal.stop) / 0.28)
+    const fade = meal.stop === null ? 1 : 1 - smooth((time - meal.stop) / (leap ? 0.13 : 0.28))
     if (t >= 3.08 || !fade) {
       meal = undefined
       return
@@ -80,6 +88,7 @@ export function game({ stride, scale, heights, rig }, settings = spin, food) {
     return { leaves, pose, rig: feedingRig(rig, age), target, weight, chew, sprig, bitten }
   }
   function evolve() {
+    if (leap) return
     cancel()
     growth = undefined
     from = age
@@ -112,19 +121,25 @@ export function game({ stride, scale, heights, rig }, settings = spin, food) {
     const feeding = advanceMeal()
     const stopped = feeding && meal.stop === null
     const amount = stopped ? 0 : min(1, hypot(horizontal, vertical))
+    const airborne = leap?.airborne
     if (amount > 0.02) {
       const target = yaw + atan2(-horizontal, -vertical)
-      direction += atan2(sin(target - direction), cos(target - direction)) * (1 - exp(-dt * 15))
+      direction +=
+        atan2(sin(target - direction), cos(target - direction)) * (1 - exp(-dt * (airborne ? 2.8 : 15)))
     }
-    walking += (amount - walking) * (1 - exp(-dt * 15))
-    running += (Number(sprint && amount > 0.02) - running) * (1 - exp(-dt * 8))
-    const frequency = 1.64 + running * 1.14
-    const speed = stopped ? 0 : walking * frequency * stride * size * (1.75 + 0.84 * running)
+    walking += (amount - walking) * (1 - exp(-dt * (airborne ? 0.55 : 15)))
+    running += (Number(sprint && amount > 0.02) - running) * (1 - exp(-dt * (airborne ? 0.7 : 8)))
+    const frequency = mix(1.64, 1.87 - 0.37 * age, running)
+    const distancePerCycle = mix(stride * 1.75, strideSpan(age), running)
+    const speed = stopped ? 0 : walking * frequency * distancePerCycle * size
     phase = (phase + frequency * dt * min(1, walking * 3)) % 1
     x -= sin(direction) * speed * dt
     z -= cos(direction) * speed * dt
-    const rise = power * size * 0.31 + running * size * 0.045 * (1 - cos(phase * tau * 2))
     const ground = height(x, z)
+    const jump = leap?.sample(time - leap.start, ground)
+    if (!jump) leap = undefined
+    else leap.airborne = jump.rise > 0
+    const rise = power * size * 0.31 + (jump?.rise ?? 0)
     // Keep the horizon and hooves still as the neck rises. Reframe on
     // the next step or reach so the same tree stays a visual yardstick.
     if (!spinning && (amount > 0.02 || (stopped && !meal.bitten))) {
@@ -133,14 +148,17 @@ export function game({ stride, scale, heights, rig }, settings = spin, food) {
     const h = mix(heights[0], heights[1], framedAge),
       focal = 2.26
     const distance =
-      focal * h * (0.925 - 0.128 * framedAge + 0.085 * power) * zoom * max(1, 0.57 / aspect)
+      focal *
+      (h * (0.925 - 0.128 * framedAge + 0.085 * power) + 0.38 * (jump?.rise ?? 0)) *
+      zoom *
+      max(1, 0.57 / aspect)
     // Look over a crest between the camera and the hooves.
     for (const f of [0.4, 0.7, 1]) {
       const d = f * distance
       const crest = height(x + d * sin(yaw), z + d * cos(yaw)) - ground
       pitch = max(pitch, Math.atan((crest + h * 0.08) / d) - 0.065)
     }
-    const center = [x, ground + 0.5 * h + rise * 0.44, z]
+    const center = [x, ground + 0.5 * h + rise * (jump ? 0.49 : 0.44), z]
     if (feeding) {
       const { weight, target, leaves } = feeding
       center[0] = mix(x, target[0], 0.22 * weight)
@@ -153,6 +171,7 @@ export function game({ stride, scale, heights, rig }, settings = spin, food) {
     const feet = ((center[1] - ground) * cos(pitch) * focal) / (2 * distance)
     return {
       age,
+      jump,
       feeding,
       eatLabel:
         time < missedUntil
@@ -181,5 +200,5 @@ export function game({ stride, scale, heights, rig }, settings = spin, food) {
       speed,
     }
   }
-  return { evolve, update, eat, cancel, bite }
+  return { evolve, update, eat, cancel, bite, jump }
 }
