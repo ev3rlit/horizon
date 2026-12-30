@@ -1,3 +1,4 @@
+import { mapVertices } from './packed.js'
 import { bindBridge } from './bridge.js'
 export type { SiteMap, Layout } from './sites.js'
 export type { EdgeSample, BridgeOptions } from './bridge.js'
@@ -181,6 +182,7 @@ function project(target: { origin: Vector; normal: Vector }, direction: Vector, 
 }
 /** Apply topology-preserving changes to source surfaces. */
 export const deform = {
+  mapVertices,
   bindBridge,
   /** Apply target weights to a bind-space surface before skinning. */
   morph: applyMorph,

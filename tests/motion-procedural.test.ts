@@ -259,3 +259,20 @@ test('PM08 | nested bridge reads both rims and publishes a distinct topology', (
   assert.equal(view.evaluate({ low: a, high: a }).ok, false)
   assert.equal(view.read(), frame)
 })
+
+test('packed point mappings keep the source and refuse singular or reflected fixed winding', async () => {
+  const { deform } = await import('@everlight/deformation')
+  const source = {
+    positions: Float32Array.of(1, 2, 3),
+    normals: Float32Array.of(0, 1, 0),
+    tangents: Float32Array.of(1, 0, 0, -1),
+  }
+  const before = structuredClone(source)
+  const result = deform.mapVertices(source, (x, y, z) => [x, y + 2 * x, z])
+  assert.deepEqual([...result.positions], [1, 4, 3])
+  assert.ok(Math.abs(result.normals[0] + 2 / Math.sqrt(5)) < 1e-6)
+  assert.equal(result.tangents[3], -1)
+  for (const ratio of [-1, 0, Infinity])
+    assert.throws(() => deform.mapVertices(source, (x, y, z) => [x * ratio, y, z]))
+  assert.deepEqual(source, before)
+})

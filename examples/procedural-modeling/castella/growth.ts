@@ -1,3 +1,5 @@
+import { deform } from '@everlight/deformation'
+import { spanAt } from '../../procedural-morphing/span'
 import * as operation from 'everlight-engine/operation'
 import { time } from 'everlight-engine/time'
 import {
@@ -130,9 +132,7 @@ function joint(row: Instance | undefined, local: Vec3): Vec3 {
   return [x + row.position[0], y + row.position[1], z + row.position[2]]
 }
 
-// One field for skin, down and mane. Shrink both radii around the moving
-// centreline. In world axes J has columns (w,0,0), (dx,1+dy,dz), (0,0,w).
-// Use J for tangents and its inverse transpose for normals in each local frame.
+// Read the span in the unscaled frame of the current step.
 function stretch(
   mesh: Mesh,
   row: Instance,
@@ -148,100 +148,47 @@ function stretch(
   const up: Vec3 = inv ? rotate(inv, [0, 1, 0]) : [0, 1, 0]
   const z: Vec3 = inv ? rotate(inv, [0, 0, 1]) : [0, 0, 1]
   const side: Vec3 = inv ? rotate(inv, [1, 0, 0]) : [1, 0, 0]
-  const positions = mesh.positions.slice(),
-    normals = mesh.normals.slice(),
-    tangents = mesh.tangents?.slice()
-  const adjust = (
-    a: Float32Array,
-    i: number,
-    width: number,
-    dx: number,
-    dy: number,
-    dz: number,
-    normal: boolean,
-  ) => {
-    const x = a[i],
-      y = a[i + 1],
-      h = a[i + 2]
-    const dot = x * up[0] + y * up[1] + h * up[2]
-    const t = normal ? 0 : dot / width
-    const u = normal
-      ? (dot * (width - 1 - dy) -
-          (x * side[0] + y * side[1] + h * side[2]) * dx -
-          (x * z[0] + y * z[1] + h * z[2]) * dz) /
-        (1 + dy)
-      : t * (1 + dy - width)
-    const l = x + u * up[0] + t * (dx * side[0] + dz * z[0]),
-      m = y + u * up[1] + t * (dx * side[1] + dz * z[1]),
-      n = h + u * up[2] + t * (dx * side[2] + dz * z[2])
-    const r = 1 / (Math.sqrt(l * l + m * m + n * n) || 1)
-    a[i] = l * r
-    a[i + 1] = m * r
-    a[i + 2] = n * r
-  }
-  const span = neckEnd - 1.11
   const length = tip[1] - base[1]
-  const taper = length * 0.48
-  for (let i = 0; i < positions.length; i += 3) {
-    const y =
-      row.position[1] + up[0] * positions[i] + up[1] * positions[i + 1] + up[2] * positions[i + 2]
+  const params = { travel: [0, p.neckExtension, -p.reach], width: p.neckWidth }
+  const points = deform.mapVertices(mesh, (a, b, c, i) => {
+    const point = (v: Vec3, j: number) => row.position[j] + v[0] * a + v[1] * b + v[2] * c
+    const y = point(up, 1),
+      x = point(side, 0),
+      depth = point(z, 2)
+    let dx = 0,
+      dz = 0,
+      dy = p.legExtension * ease(y, 0.164, 0.66)
     if (anchors && rest && y < 0.55) {
       const v = rest.positions
-      const foot = anchors[Number(v[i] > 0) + 2 * Number(v[i + 2] > 0)]
+      const foot = anchors[Number(v[3 * i] > 0) + 2 * Number(v[3 * i + 2] > 0)]
       const w = 1 - ease(y, 0.25, 0.55)
-      const dx =
-        w *
-        foot.k *
-        (row.position[0] +
-          side[0] * positions[i] +
-          side[1] * positions[i + 1] +
-          side[2] * positions[i + 2])
-      const dz =
-        w *
-        (foot.dz +
-          foot.k *
-            (row.position[2] + z[0] * positions[i] + z[1] * positions[i + 1] + z[2] * positions[i + 2]))
-      for (let j = 0; j < 3; j++) positions[i + j] += dx * side[j] + dz * z[j]
+      dx = w * foot.k * x
+      dz = w * (foot.dz + foot.k * depth)
     }
-    const leg = unit((y - 0.164) / 0.496),
-      neck = unit((y - 1.11) / span)
-    const rise = p.legExtension * smooth(leg) + p.neckExtension * smooth(neck)
-    const slope = (6 * neck * (1 - neck)) / span
-    const dy = (p.legExtension * 6 * leg * (1 - leg)) / 0.496 + p.neckExtension * slope
-    let forward = -p.reach * smooth(neck),
-      sideways = 0
-    let dz = -p.reach * slope,
-      dx = 0,
-      width = 1
-    if (y > base[1] + 0.11 && p.neckWidth !== 1) {
-      const t = unit((y - base[1] - 0.11) / taper)
-      const change = (p.neckWidth - 1) * smooth(t)
-      const rate = ((p.neckWidth - 1) * 6 * t * (1 - t)) / taper
-      const s = (y - base[1]) / length
-      // The authored profile curves slightly forward between the shoulders and poll.
-      const bend = s + 0.35 * s * (1 - s)
-      const gradient = (1.35 - 0.7 * s) / length
-      const x =
-        row.position[0] +
-        side[0] * positions[i] +
-        side[1] * positions[i + 1] +
-        side[2] * positions[i + 2]
-      const depth =
-        row.position[2] + z[0] * positions[i] + z[1] * positions[i + 1] + z[2] * positions[i + 2]
-      const rx = x - base[0] - (tip[0] - base[0]) * s
-      const rz = depth - base[2] - (tip[2] - base[2]) * bend
-      width += change
-      sideways = change * rx
-      forward += change * rz
-      dx = rate * rx - (change * (tip[0] - base[0])) / length
-      dz += rate * rz - change * (tip[2] - base[2]) * gradient
+    if (y > 1.11 || y > base[1] + 0.11) {
+      const s = (y - base[1]) / length,
+        bend = s + 0.35 * s * (1 - s)
+      const radial = [
+        x - base[0] - (tip[0] - base[0]) * s,
+        0,
+        depth - base[2] - (tip[2] - base[2]) * bend,
+      ]
+      const delta = spanAt(
+        {
+          carry: ease(y, 1.11, neckEnd),
+          wall: ease(y, base[1] + 0.11, base[1] + 0.11 + 0.48 * length),
+          radial,
+        },
+        params,
+      )
+      dx += delta[0]
+      dy += delta[1]
+      dz += delta[2]
     }
-    for (let j = 0; j < 3; j++) positions[i + j] += rise * up[j] + forward * z[j] + sideways * side[j]
-    if (!dy && !dz && width === 1) continue
-    adjust(normals, i, width, dx, dy, dz, true)
-    if (tangents) adjust(tangents, (i / 3) * 4, width, dx, dy, dz, false)
-  }
-  return { ...mesh, positions, normals, tangents, upload: 'immediate' }
+    const delta = (j: number) => dx * side[j] + dy * up[j] + dz * z[j]
+    return [a + delta(0), b + delta(1), c + delta(2)]
+  })
+  return { ...points, upload: 'immediate' }
 }
 
 export function growPose(

@@ -283,8 +283,8 @@ function eye(side: number) {
     lens('iris', 0, 0, -0.01, 1, 0.95, 0.52),
     lens('eye', -0.065, 0.04, 0.158, 0.88, 0.88, 0.407),
     lens('pupil', -0.08, 0.07, 0.26, 0.71, 0.79, 0.32),
-    modeling.ellipsoid('glint', at(side * 0.26 - 0.08, 0.355, 0.545), [7.4, 8.25, 7.4], 0, 18),
-    modeling.ellipsoid('glint', at(side * -0.29 - 0.08, -0.25, 0.55), [3.4, 3.4, 3.4], 0, 14),
+    modeling.ellipsoid('glint', at(side * 0.26 - 0.08, 0.355, 0.545), [7.4, 8.25, 7.4], 0, 18, 0.00045),
+    modeling.ellipsoid('glint', at(side * -0.29 - 0.08, -0.25, 0.55), [3.4, 3.4, 3.4], 0, 14, 0.00065),
     ...[0, 1, 2].map((i) =>
       modeling.tube(
         'line',
