@@ -1,3 +1,4 @@
+import { compile } from './program.js'
 import { sites } from './sites.js'
 import { bridge } from './bridge.js'
 import { offset, fail } from './field.js'
@@ -262,6 +263,7 @@ function capture(key: string, base: Geometry, result: Geometry) {
 }
 /** Create and combine shape deltas with source identity checks. */
 export const morph = {
+  compile,
   sites,
   bridge,
   offset,

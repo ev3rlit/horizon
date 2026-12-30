@@ -84,3 +84,178 @@ test('PM04 | ambiguous stations and zero axes refuse to bind', () => {
   assert.equal(morph.sites(g, { ...layout, address: { ...layout.address, radius: 1.1 } }).ok, false)
   assert.equal(morph.sites(g, { address: { kind: 'axis', start: [0, 0, 0], end: [0, 0, 0] } }).ok, false)
 })
+
+import { hose as fixture, hoseSource, unwrap } from '../examples/procedural-morphing/hose.ts'
+import type { Geometry } from 'everlight-engine/geometry'
+
+test('PM06 | verify every station in two orientations, 432 keyed points', () => {
+  assert.deepEqual(hoseSource(), hose)
+  const translation = [0, 0, 2 / 27, 7 / 27, 0.5, 20 / 27, 25 / 27, 1, 1]
+  const squeeze = [0, 0, 7 / 27, 20 / 27, 1, 20 / 27, 7 / 27, 0, 0]
+  let checked = 0
+  for (const axis of [0, 2] as const)
+    for (const n of [8, 16]) {
+      const demo = fixture(axis, n)
+      const result = demo.frame()
+      for (const [i, p] of demo.surface.positions.entries()) {
+        const k = demo.centers.findIndex((c) => Math.hypot(...c.map((x, j) => x - p[j])) < 0.06)
+        assert.notEqual(k, -1)
+        for (const [j, x] of p.entries()) {
+          const center = demo.centers[k][j]
+          const want =
+            center + (axis === j ? 0.4 : 0) * translation[k] + (x - center) * (1 - 0.1 * squeeze[k])
+          assert.ok(Math.abs(result.positions[i][j] - want) < 1e-9)
+        }
+        checked++
+      }
+      demo.session.dispose()
+    }
+  assert.equal(checked, 432)
+})
+const plane = geometry.create({
+  key: 'plane',
+  positions: [
+    [0, 0, 0],
+    [1, 0, 0],
+    [0, 1, 0],
+  ],
+  corners: [0, 1, 2],
+  normals: [
+    [0, 0, 1],
+    [0, 0, 1],
+    [0, 0, 1],
+  ],
+  tangents: [
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+  ],
+  uv: [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+  ],
+})
+const axisSites = unwrap(
+  morph.sites(plane, { address: { kind: 'axis', start: [0, 0, 0], end: [0, 1, 0] } }),
+)
+const sample = { surface: plane, section: axisSites, travel: [0, 0.2, 0], width: 0.76 }
+test('PM10 | identical evaluations, failed edits, independent sessions and lifetime', () => {
+  const plan = unwrap(morph.compile(JSON.parse(JSON.stringify(hose))))
+  const a = unwrap(plan.open()),
+    b = unwrap(plan.open())
+  const first = unwrap(a.evaluate(sample))
+  const other = unwrap(b.evaluate({ ...sample, width: 0.5 }))
+  assert.notDeepEqual(first.values, other.values)
+  let changes = 0
+  a.subscribe(() => changes++)
+  assert.equal(a.evaluate({ ...sample, width: 0 }).ok, false)
+  assert.equal(a.read(), first)
+  assert.equal(unwrap(a.evaluate(sample)), first)
+  unwrap(a.evaluate({ ...sample, width: 1 }))
+  assert.deepEqual(unwrap(a.evaluate(sample)), first)
+  assert.equal(changes, 2)
+  assert.equal(b.read(), other)
+  const x = a.sample(sample),
+    y = a.sample(sample)
+  assert.equal(a.evaluate({ ...y, surface: x.surface }).ok, false)
+  assert.equal(b.evaluate(y).ok, false)
+  assert.ok(a.evaluate(y).ok)
+  assert.equal(a.evaluate({ ...sample, surface: other.values.result }).ok, false)
+  a.dispose()
+  a.dispose()
+  assert.throws(() => a.read())
+  assert.equal(a.evaluate(sample).ok, false)
+  assert.equal(unwrap(b.evaluate(sample, ['result', 'result'])).executed.length, 1)
+  b.dispose()
+})
+test('PM03/04 | invalid unrequested sockets, duplicate ID, version, missing column and wrong clock', () => {
+  for (const mutate of [
+    (d: typeof hose) => (d.inputs.width.clock = 'other'),
+    (d: typeof hose) => (d.inputs.width.unit = 'normalized'),
+    (d: typeof hose) => (d.program.compose[0].use = 'morph.offset@9'),
+    (d: typeof hose) => d.program.compose.push(d.program.compose[0]),
+    (d: typeof hose) =>
+      (d.program.compose[0].options.field.value.by.args[0].args[1].args[1] = 'missing'),
+  ]) {
+    const doc = structuredClone(hose)
+    mutate(doc)
+    const result = morph.compile(doc)
+    assert.ok(!result.ok)
+    assert.ok(result.error.path.length > 0)
+  }
+  const session = unwrap(unwrap(morph.compile(hose)).open())
+  assert.equal(
+    session.evaluate({ ...sample, section: { ...axisSites, rows: [...axisSites.rows].reverse() } }).ok,
+    false,
+  )
+  assert.equal(session.evaluate({ ...sample, surface: { ...plane, corners: [1, 2, 0] } }).ok, false)
+})
+test('PM05 | directional derivative preserves mirrored tangent and winding, singular update retained', () => {
+  const expr = morph.offset(
+    { ...section, directions: { kind: 'difference', step: 1e-5 } },
+    (p, u) =>
+      operation.vector.vec3(
+        operation.math.multiply(operation.vector.x(p.position), operation.math.subtract(u.width, 2)),
+        operation.math.multiply(operation.vector.y(p.position), 2),
+        0,
+      ),
+    tube,
+  )
+  const graph = { ...hose, ...animation.animationRecipe({ result: expr }) }
+  const a = unwrap(unwrap(morph.compile(graph)).open())
+  const before = unwrap(a.evaluate({ ...sample, width: 0.5 }))
+  const mirrored = before.values.result as Geometry
+  assert.deepEqual(mirrored.winding, [-1])
+  assert.equal(mirrored.tangents?.[1][3], -1)
+  assert.deepEqual(mirrored.bounds, { min: [-0.5, 0, 0], max: [0, 3, 0] })
+  assert.equal(a.evaluate({ ...sample, width: 1 }).ok, false)
+  assert.equal(a.read(), before)
+  assert.equal(morph.capture('flip', plane, mirrored).ok, false)
+})
+test('PM08 | nested bridge reads both rims and publishes a distinct topology', () => {
+  const input = { source: 'low', contract: 'surface.bind@1', clock: 'pose' }
+  const declaration = (id: string, y: number) => {
+    const positions = Array.from({ length: 8 }, (_, j) => [
+      Math.cos((j * Math.PI) / 4),
+      y,
+      Math.sin((j * Math.PI) / 4),
+    ])
+    const corners = Array.from({ length: 6 }, (_, j) => [0, j + 1, j + 2]).flat()
+    return geometry.create({
+      key: id,
+      positions,
+      corners,
+      normals: corners.map((i) => [positions[i][0], 0, positions[i][2]]),
+    })
+  }
+  const a = declaration('bottom', 0),
+    b = declaration('top', 1)
+  const loop = { points: [...a.pointKeys], cutFaces: [...a.faceKeys] }
+  const args = {
+    id: 'join',
+    lowerLoop: loop,
+    upperLoop: loop,
+    inset: [],
+    steps: 3,
+    handles: [0.33, 0.33] as [number, number],
+    flip: false,
+  }
+  const join = morph.bridge(args, { input: 'low' }, { input: 'high' })
+  const plan = unwrap(
+    morph.compile({
+      ...hose,
+      inputs: { low: input, high: { ...input, source: 'high' } },
+      ...animation.animationRecipe({ joint: join }),
+    }),
+  )
+  const view = unwrap(plan.open())
+  const frame = unwrap(view.evaluate({ low: a, high: b }))
+  const g = frame.values.joint as Geometry
+  assert.equal(g.positions.length, 32)
+  assert.equal(g.faceKeys.length, 48)
+  assert.equal(g.bounds.max[1], 1)
+  assert.equal(plan.nodes[0].children?.length, 1)
+  assert.equal(view.evaluate({ low: a, high: a }).ok, false)
+  assert.equal(view.read(), frame)
+})

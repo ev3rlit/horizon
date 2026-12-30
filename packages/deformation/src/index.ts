@@ -209,3 +209,4 @@ export const deform = {
 }
 
 export type { Field, Directions, OffsetOptions, SurfaceRef, Fragment, Row } from './field.js'
+export type { MorphProvider, MorphPlan, MorphSession } from './program.js'
