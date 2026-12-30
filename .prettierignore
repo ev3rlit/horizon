@@ -11,3 +11,6 @@ examples/foxglove/Foxglove.html
 examples/saltwake/Saltwake.html
 examples/inkfold/Inkfold.html
 examples/mossmarch/Mossmarch.html
+
+# The single-file giraffe example embeds the compressed animation and shaders.
+examples/giraffe-spin/index.html
