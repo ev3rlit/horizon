@@ -17,7 +17,7 @@
 | 771 | `trajectory.define(samples,space,clock) → Path` | P | 궤적 선언 | 시각 엄격 증가 |
 | 772 | `trajectory.fromPath(path,speed) → Trajectory` | C | 경로에서 궤적 생성 | 호 길이와 시간 대응 |
 | 773 | `trajectory.fromVelocity(origin,v,horizon) → Trajectory` | C | 속도에서 궤적 생성 | 속도 m/s와 예측 길이 |
-| 774 | `trajectory.predict(state,input,horizon) → Trajectory` | K | 미래 이동 궤적 예측 | 예측 판 구분, 확정 이동 없음 |
+| 774 | `trajectory.predict(p,v,s,a?) → Vec3` | K | 위치·속도와 일정한 가속도로 s초 뒤의 위치 예측 | 예측 판 구분, 확정 이동 없음 |
 | 775 | `trajectory.sample(t,path) → Frame` | C | 특정 시점의 위치·방향 조회 | 위치·방향·표본 시점 |
 | 776 | `trajectory.velocity(t,path) → Velocity` | C | 이동 속도 조회 | 초당 거리 |
 | 777 | `trajectory.acceleration(t,path) → Acceleration` | C | 가속도 조회 | 속도 미분 |
@@ -54,8 +54,20 @@
 | 812 | `locomotion.turn(yawRate,intent) → Intent` | C | 방향 전환 | 각속도 상한 |
 | 813 | `locomotion.stop(decel,state) → Intent` | C | 정지 동작 | 정지 거리와 마지막 지지점 |
 | 814 | `locomotion.step(foot,goal,plan) → StepPlan` | C! | 발 디딤 동작 | 디딤 키 한 개 |
-| 815 | `locomotion.jump(impulse,takeoff) → Intent` | C | 도약 동작 | 접지 해제는 승인 후 |
+| 815 | `trajectory.predict(p,v,s,a) → Vec3` | C | 게임이 정한 가속도로 도약 위치 예측 | 접지와 이륙은 게임 규칙이 결정 |
 | 816 | `locomotion.land(impact,support) → Landing` | C! | 착지 동작 | 같은 접촉의 중복 착지 차단 |
+
+### 도약을 게임에서 조립하기
+
+`locomotion.jump`를 제거했다. 이전 호출을 옮길 때는 [궤적 예측](../../../packages/trajectory/src/predict.ts)에 가속도를 직접 넘긴다. 아래 예제는 기존 중력값을 유지한다. 시간이 음수이면 `trajectory.horizon`이 발생한다. 가속도를 생략하면 등속 운동을 예측한다.
+
+```ts
+import * as trajectory from '@everlight/trajectory/predict'
+
+const position = trajectory.predict([0, 0, 0], [0, 4, 0], 0.25, [0, -9.80665, 0])
+```
+
+`@everlight/trajectory`의 `trajectory.predict`와 같은 함수다. [기린의 점프](../../../examples/giraffe-spin/athletics.js)는 게임이 정한 최고점에서 초기 속도를 구하고, 하강 중에 발밑 지형에 닿으면 착지한다. 점프를 허용할지 여부는 [게임의 행동 선언](../../../examples/giraffe-spin/abilities.ts)이 결정한다.
 
 <a id="d27"></a>
 

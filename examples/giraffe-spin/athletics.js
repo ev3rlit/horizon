@@ -1,3 +1,4 @@
+import * as trajectory from '@everlight/trajectory/predict'
 import { clamp, mix, smooth, tau } from './savanna.js'
 import { feedingRig } from './feeding.js'
 
@@ -57,16 +58,20 @@ const jumps = [
   },
 ]
 
-export function takeoff(serial, size, gravity) {
+// The game owns gravity, anticipation, poses, and when to land.
+export const gravity = 9.80665
+export function takeoff(serial, size) {
   const pose = jumps[serial % jumps.length],
     side = serial % 3 === 1 ? -1 : 1
   const peak = (0.69 + 0.078 * sin(serial * 2.4)) * size
   const velocity = sqrt(2 * gravity * peak)
+  const launch = [0, velocity, 0],
+    acceleration = [0, -gravity, 0]
   let origin, landed
   return (elapsed, ground) => {
     const t = elapsed - 0.13
     if (t <= 0 || origin === undefined) origin = ground
-    const y = origin - ground + t * (velocity - 0.5 * gravity * t)
+    const y = trajectory.predict([0, origin, 0], launch, max(0, t), acceleration)[1] - ground
     if (t > velocity / gravity && y <= 0) landed ??= elapsed
     const after = landed === undefined ? 0 : elapsed - landed
     if (after >= 0.255) return

@@ -1,9 +1,18 @@
 import { strideSpan, takeoff } from './athletics.js'
-import { biteTime, feedingRig, nourishment } from './feeding.js'
+import { biteTime, feedingRig, mouthAtContact, nourishment, stature } from './feeding.js'
 import { tau, smooth, mix, height } from './savanna.js'
 const { sin, cos, exp, min, max, hypot, atan2 } = Math
 export const spin = { seconds: 1.65, turns: 6 }
-export function game({ stride, scale, heights, rig, athletics }, settings = spin, food) {
+export function game({ stride, scale, heights, rig, abilities }, settings = spin, food) {
+  // A row is a reachable state of the compiled ability rules.
+  let row = 0
+  const sizeAt = (t) => stature(rig, t)
+  const can = (name) => abilities.edges[name][row] >= 0
+  function use(name) {
+    if (!can(name)) return false
+    row = abilities.edges[name][row]
+    return true
+  }
   let x = 0,
     z = 0,
     direction = 2.81,
@@ -17,8 +26,7 @@ export function game({ stride, scale, heights, rig, athletics }, settings = spin
     from = 0,
     base = 0,
     rotation = 0,
-    progress = 1,
-    growing = false
+    progress = 1
   let meal,
     missedUntil = 0,
     growth,
@@ -30,43 +38,41 @@ export function game({ stride, scale, heights, rig, athletics }, settings = spin
   let leap,
     jumpCount = 0
   function jump() {
-    if (leap || progress < 1) return
-    cancel()
-    leap = { start: time, sample: takeoff(jumpCount++, mix(1, scale, age), athletics.gravity) }
+    if (!use('jump')) return
+    fadeMeal()
+    leap = { start: time, sample: takeoff(jumpCount++, sizeAt(age)) }
   }
   function eat() {
-    if (meal || leap || progress < 1 || !food) return
+    if (!can('graze') || !food) return
     // The previous swallow can still be changing the reach at the next bite.
     const aim = food.find(feedingRig(rig, ageAt(time + biteTime)), x, z, direction, time)
     if (!aim) {
       missedUntil = time + 1
       return
     }
+    use('graze')
     missedUntil = 0
     meal = { ...aim, start: time, bitten: false, stop: null }
   }
   function cancel() {
+    if (use('interrupt')) fadeMeal()
+  }
+  function fadeMeal() {
     if (meal && meal.stop === null) meal.stop = time
   }
-  function bite(mouth) {
-    if (
-      !meal ||
-      meal.bitten ||
-      meal.stop !== null ||
-      time < meal.start + biteTime ||
-      time > meal.start + biteTime + 0.19
-    )
-      return
-    meal.bitten = food.bite(meal, mouth, time)
+  function bite(at) {
+    meal.bitten = food.bite(meal, mouthAtContact(meal), at)
     if (!meal.bitten) {
       cancel()
       missedUntil = time + 1
-    } else if (age < 1) {
-      growth = {
-        from: age,
-        to: min(1, (growth?.to ?? age) + nourishment.gain),
-        start: time + nourishment.delay,
-      }
+    } else {
+      use('bite')
+      if (age < 1)
+        growth = {
+          from: ageAt(at),
+          to: abilities.targets[row],
+          start: at + nourishment.delay,
+        }
     }
   }
   function advanceMeal() {
@@ -75,6 +81,7 @@ export function game({ stride, scale, heights, rig, athletics }, settings = spin
     const t = (meal.stop ?? time) - meal.start
     const fade = meal.stop === null ? 1 : 1 - smooth((time - meal.stop) / (leap ? 0.13 : 0.28))
     if (t >= 3.08 || !fade) {
+      use('release')
       meal = undefined
       return
     }
@@ -88,36 +95,39 @@ export function game({ stride, scale, heights, rig, athletics }, settings = spin
     return { leaves, pose, rig: feedingRig(rig, age), target, weight, chew, sprig, bitten }
   }
   function evolve() {
-    if (leap) return
-    cancel()
+    if (!use('evolve')) return
+    fadeMeal()
     growth = undefined
     from = age
     frameFrom = framedAge
-    growing = !growing
     base = rotation % tau
     lastLift = lift
     progress = 0
   }
   function update(dt, { horizontal, vertical, sprint, yaw, pitch, zoom, aspect }) {
     time += dt
+    if (meal && can('bite') && time >= meal.start + biteTime) bite(meal.start + biteTime)
     const spinning = progress < 1
     progress = min(1, progress + dt / settings.seconds)
     const k = smooth(progress)
     lift = lastLift * (1 - k) + (1 - lastLift * (1 - k)) * sin(progress * Math.PI)
     const power = lift
     if (spinning) {
-      age = mix(from, Number(growing), k)
-      framedAge = mix(frameFrom, Number(growing), k)
+      age = mix(from, abilities.targets[row], k)
+      framedAge = mix(frameFrom, abilities.targets[row], k)
+      if (progress === 1) use('settle')
     } else if (growth) {
       age = ageAt(time)
-      if (age === growth.to) {
+      if (time >= growth.start + nourishment.duration) {
+        age = growth.to
         growth = undefined
-        growing = age === 1
+        if (age === 1) use('mature')
       }
     }
+    const growing = Boolean(abilities.adults[row])
     rotation = base * (1 - k) + (growing ? 1 : -1) * settings.turns * tau * k
     if (progress === 1) rotation = 0
-    const size = mix(1, scale, age)
+    const size = sizeAt(age)
     const feeding = advanceMeal()
     const stopped = feeding && meal.stop === null
     const amount = stopped ? 0 : min(1, hypot(horizontal, vertical))
@@ -137,15 +147,17 @@ export function game({ stride, scale, heights, rig, athletics }, settings = spin
     z -= cos(direction) * speed * dt
     const ground = height(x, z)
     const jump = leap?.sample(time - leap.start, ground)
-    if (!jump) leap = undefined
-    else leap.airborne = jump.rise > 0
+    if (leap && !jump) {
+      use('land')
+      leap = undefined
+    } else if (jump) leap.airborne = jump.rise > 0
     const rise = power * size * 0.31 + (jump?.rise ?? 0)
     // Keep the horizon and hooves still as the neck rises. Reframe on
     // the next step or reach so the same tree stays a visual yardstick.
     if (!spinning && (amount > 0.02 || (stopped && !meal.bitten))) {
       framedAge = mix(framedAge, age, 1 - exp(-dt * 4.6))
     }
-    const h = mix(heights[0], heights[1], framedAge),
+    const h = mix(heights[0], heights[1], (sizeAt(framedAge) - 1) / (scale - 1)),
       focal = 2.26
     const distance =
       focal *
@@ -200,5 +212,5 @@ export function game({ stride, scale, heights, rig, athletics }, settings = spin
       speed,
     }
   }
-  return { evolve, update, eat, cancel, bite, jump }
+  return { evolve, update, eat, cancel, jump }
 }

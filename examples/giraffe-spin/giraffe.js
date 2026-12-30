@@ -1,5 +1,5 @@
 import { articulate } from './athletics.js'
-import { bendToEat } from './feeding.js'
+import { bendToEat, feedingRig } from './feeding.js'
 import { mix, height, smooth } from './savanna.js'
 
 // Decode the shared index buffer, then two shape keys with matching stride
@@ -10,6 +10,7 @@ export async function giraffe({
   rig,
   lipIndex,
   athletics,
+  abilities,
   vertices: n,
   indices: m,
   steps,
@@ -28,10 +29,10 @@ export async function giraffe({
     const start = cursor
     cursor += 2 * count
     let sum = 0
-    return Int16Array.from(
-      { length: count },
-      (_, i) => (sum += bytes[start + i] | (bytes[start + i + count] << 8)),
-    )
+    return Int16Array.from({ length: count }, (_, i) => {
+      const code = bytes[start + i] | (bytes[start + i + count] << 8)
+      return (sum += (code >>> 1) ^ -(code & 1))
+    })
   }
   const ix = new Uint16Array(read(m).buffer)
   const vertices = new Float32Array(n * 12)
@@ -69,9 +70,23 @@ export async function giraffe({
   if (cursor !== bytes.length) throw Error('Pose data length')
   const rest = new Float32Array(n * 3)
   for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) rest[i * 3 + j] = baby.base[j][i] / 4096
+  const neckWeights = new Float32Array(n),
+    legWeights = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const y = rest[i * 3 + 1]
+    neckWeights[i] = Math.max(headWeights[i] / 255, smooth((y - 1.11) / 0.43))
+    legWeights[i] = smooth((y - 0.164) / 0.496)
+  }
   const mouth = new Float32Array(3)
   function animate(state) {
     const { time, age, phase, walking: walk, running: run, position, angle, feeding, jump } = state
+    const landmarks = feedingRig(rig, age)
+    const fraction = (landmarks.size - 1) / (scale - 1)
+    const full = rig[rig.length - 1]
+    const leg = landmarks.leg - full.leg * fraction
+    const head = landmarks.lip.map((v, j) => v - mix(rig[0].lip[j], full.lip[j], fraction))
+    head[1] -= leg
+    head[2] *= -1
     const drive = walk * run
     const action = drive > 0.001 || jump
     const f = phase * steps,
@@ -100,10 +115,13 @@ export async function giraffe({
           blink * adult.blink[j][i] +
           ear * adult.ear[j][i] +
           tail * adult.tail[j][i]
-        const restPose = mix(v, w, age) / 1024
+        // Preserve the shoulder and lip from the original growth curve.
+        // Spread the correction over the legs and neck, keeping hooves fixed.
+        const restPose =
+          mix(v, w, fraction) / 1024 + neckWeights[i] * head[j] + (j === 1 ? leg * legWeights[i] : 0)
         if (action) neutral[3 * i + j] = restPose
         vertices[i * 12 + j] =
-          restPose + (cycle * mix(mix(a[i], b[i], t), mix(c[i], d[i], t), age)) / 1024
+          restPose + (cycle * mix(mix(a[i], b[i], t), mix(c[i], d[i], t), fraction)) / 1024
         vertices[i * 12 + 3 + j] = 0
       }
     }
@@ -148,5 +166,5 @@ export async function giraffe({
       }
     }
   }
-  return { animate, vertices, rest, ix, stride, scale, heights, mouth, rig, athletics }
+  return { animate, vertices, rest, ix, stride, scale, heights, mouth, rig, athletics, abilities }
 }

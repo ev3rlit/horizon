@@ -119,6 +119,7 @@
       "@everlight/skinning": ["./packages/skinning/src/index.ts"],
       "@everlight/strands": ["./packages/strands/src/index.ts"],
       "@everlight/tissue": ["./packages/tissue/src/index.ts"],
+      "@everlight/trajectory/predict": ["./packages/trajectory/src/predict.ts"],
       "@everlight/trajectory": ["./packages/trajectory/src/index.ts"]
     },
     "lib": ["ES2023", "DOM", "DOM.Iterable"],

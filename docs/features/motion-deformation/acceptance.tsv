@@ -466,7 +466,7 @@ B	candidate	entry	canonical	condition	tests (source + installed)	rejection or to
 812	locomotion.turn	@everlight/locomotion#locomotion.turn	@everlight/locomotion#locomotion.turn	각속도 상한	normal+boundary+rejection	gait.turn	tests/motion-acceptance/control-travel.ts#L190
 813	locomotion.stop	@everlight/locomotion#locomotion.stop	@everlight/locomotion#locomotion.stop	정지 거리와 마지막 지지점	normal+boundary+rejection	trajectory.limit	tests/motion-acceptance/control-travel.ts#L196
 814	locomotion.step	@everlight/locomotion#locomotion.step	@everlight/locomotion#locomotion.step	디딤 키 한 개	normal+boundary+rejection	gait.missingFoot	tests/motion-acceptance/control-travel.ts#L202
-815	locomotion.jump	@everlight/locomotion#locomotion.jump	@everlight/locomotion#locomotion.jump	접지 해제는 승인 후	normal+boundary+rejection	trajectory.horizon	tests/motion-acceptance/control-travel.ts#L208
+815	trajectory.predict	@everlight/trajectory#trajectory.predict	@everlight/trajectory#trajectory.predict	접지와 이륙은 게임 규칙이 결정	normal+boundary+rejection	trajectory.horizon	tests/motion-acceptance/control-travel.ts#L208
 816	locomotion.land	@everlight/locomotion#locomotion.land	@everlight/locomotion#locomotion.land	같은 접촉의 중복 착지 차단	normal+boundary+rejection	contact.surface	tests/motion-acceptance/control-travel.ts#L214
 822	contact.detect	@everlight/contact#contact.detect	@everlight/contact#contact.detect	실제·예측 접촉 구분	normal+boundary+rejection	contact.tolerance	tests/motion-acceptance/control-travel.ts#L228
 823	contact.project	@everlight/contact#contact.project	@everlight/contact#contact.project	점·법선·표면 판 보존	normal+boundary+rejection	contact.stale	tests/motion-acceptance/control-travel.ts#L234

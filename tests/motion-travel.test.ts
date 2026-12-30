@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { quat, transform, type Vec3 } from 'everlight-engine/spatial'
 import { trajectory } from '@everlight/trajectory'
+import * as prediction from '@everlight/trajectory/predict'
 import { gait, locomotion } from '@everlight/locomotion'
 import { balance, contact } from '@everlight/contact'
 import { motionDatabase, motionFeature, motionSearch } from '@everlight/motion-search'
@@ -47,7 +48,10 @@ test('M | arc length, locked samples and inward endpoint velocities retain the c
   assert.throws(() => trajectory.limitAcceleration([1, 0, 0], [0, 0, 0], -1, -1))
   assert.throws(() => trajectory.limitSpeed([NaN, 0, 0], 1))
   assert.throws(() => trajectory.limitSpeed([1, 0, 0], Infinity))
-  assert.throws(() => locomotion.jump([0, 0, 0], [1, 1, 0], -1))
+  assert.equal('jump' in locomotion, false)
+  assert.equal(prediction.predict, trajectory.predict)
+  assert.deepEqual(prediction.predict([0, 0, 0], [0, 4, 0], 1, [0, -6, 0]), [0, 1, 0])
+  assert.throws(() => prediction.predict([0, 0, 0], [1, 1, 0], -1), /trajectory.horizon/)
 })
 test('M | a projected deck point distinguishes tangential slip from normal lift', () => {
   const initial = { id: 'deck', generation: 2, world: transform.identity() }

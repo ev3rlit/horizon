@@ -122,7 +122,4 @@ export const locomotion = {
   /** Decelerate toward zero without overshooting. */
   stop: (velocity: Vec3, max: number, dt: number) =>
     trajectory.limitAcceleration(velocity, [0, 0, 0], max, dt),
-  /** Predict a ballistic position under standard gravity. */
-  jump: (position: Vec3, velocity: Vec3, t: number) =>
-    trajectory.predict(position, velocity, t, [0, -9.80665, 0]),
 }

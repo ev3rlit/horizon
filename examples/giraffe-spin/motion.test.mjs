@@ -1,13 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { bakeAbilities } from './abilities.ts'
 import { game, spin } from './motion.js'
 import { height, grassland, groundCover, grove, grassGrid, tile, patch, tau } from './savanna.js'
 import { trees } from './grove.js'
 import { leafSpray } from './foliage.js'
 import { giraffe } from './giraffe.js'
 
-const specimen = { heights: [1.96, 4.81], stride: 0.56, scale: 1.89 }
+const specimen = {
+  abilities: bakeAbilities(),
+  rig: [{ size: 1 }, { size: 1.89 }],
+  heights: [1.96, 4.81],
+  stride: 0.56,
+  scale: 1.89,
+}
 const neutral = { horizontal: 0, vertical: 0, sprint: false, yaw: 0, pitch: 0.105, zoom: 1, aspect: 1.6 }
 const close = (a, b, tolerance = 1e-6) => assert.ok(Math.abs(a - b) < tolerance, a + ' vs ' + b)
 function step(play, frames, input = {}) {

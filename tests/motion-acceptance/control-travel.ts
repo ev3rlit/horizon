@@ -207,9 +207,9 @@ check(
 )
 check(
   815,
-  () => assert.equal(locomotion.jump(z, y, 1)[1], 1 - 9.80665 / 2),
-  () => assert.deepEqual(locomotion.jump(x, y, 0), x),
-  () => locomotion.jump(x, y, -1),
+  () => assert.equal(trajectory.predict(z, y, 1, [0, -3, 0])[1], 1 - 3 / 2),
+  () => assert.deepEqual(trajectory.predict(x, y, 0, [0, -3, 0]), x),
+  () => trajectory.predict(x, y, -1, [0, -3, 0]),
 )
 check(
   816,

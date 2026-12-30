@@ -3,7 +3,8 @@ import { before, test } from 'node:test'
 import { bake } from './bake.ts'
 import { giraffe } from './giraffe.js'
 import { game, spin } from './motion.js'
-import { biteTime, pasture } from './feeding.js'
+import { growth } from '../procedural-modeling/castella/growth.ts'
+import { biteTime, feedingRig, pasture } from './feeding.js'
 import { grassland, groundCover, patch, tile } from './savanna.js'
 
 let animal
@@ -27,11 +28,48 @@ function simulation() {
   function tick(dt, input = still) {
     const state = play.update(dt, input)
     animal.animate(state)
-    play.bite(animal.mouth)
     return state
   }
   return { food, play, tick, writes }
 }
+test('Contact is counted once without a renderer, including a full skipped swallow', () => {
+  for (const hz of [10, 30, 60, 0]) {
+    const { play, food, writes } = simulation()
+    const attempt = food.bite
+    let calls = 0
+    food.bite = (...args) => {
+      calls++
+      return attempt(...args)
+    }
+    play.eat()
+    play.eat()
+    play.update(0, still)
+    assert.equal(calls, 0)
+    const steps = hz ? 4.2 * hz : 1
+    let state
+    for (let i = 0; i < steps; i++) state = play.update(4.2 / steps, still)
+    assert.equal(calls, 1)
+    assert.equal(state.age, 1 / 8)
+    assert.equal(state.feeding, undefined)
+    assert.ok(writes.size > 0)
+  }
+})
+
+test('A jump on either side of contact preserves only a completed bite without drawing a frame', () => {
+  for (const before of [true, false]) {
+    const { play, writes } = simulation()
+    play.eat()
+    play.update(biteTime + (before ? -0.001 : 0.001), still)
+    play.jump()
+    play.evolve()
+    play.eat()
+    assert.ok(play.update(0.3, still).jump)
+    const end = play.update(4, still)
+    assert.equal(end.age, before ? 0 : 1 / 8)
+    assert.equal(writes.size > 0, !before)
+  }
+})
+
 function verifyContact(state) {
   assert.equal(state.feeding.weight, 1)
   const [x, y, z] = state.feeding.target
@@ -106,14 +144,15 @@ test('A cut blade is unavailable in every copy of the same tile until it regrows
 
 test('Moving, evolving and missing the plant cancel an unfinished bite', () => {
   for (const interrupt of ['walk', 'evolve', 'miss']) {
-    const { play, tick, writes } = simulation()
+    const { play, food, tick, writes } = simulation()
     play.eat()
     tick(0.92)
     if (interrupt === 'walk') play.cancel()
     if (interrupt === 'evolve') play.evolve()
     if (interrupt === 'miss') {
+      // A competing consumer just removed the reserved plant.
+      food.bite = () => false
       play.update(0.37, still)
-      play.bite([10, 10, 10])
     }
     const after = tick(0.12, interrupt === 'walk' ? { ...still, horizontal: 1 } : still)
     assert.ok(after.feeding.weight > 0 && after.feeding.weight < 1)
@@ -160,7 +199,12 @@ test('Each successful mouthful grows the standing mesh smoothly without a spin o
     assert.equal(taller.distance, swallow.distance)
     assert.deepEqual(taller.center, growing.center)
     assert.equal(taller.angle, contact.angle)
-    assert.ok(crown() > top + 0.25)
+    assert.equal(taller.age, (n + 1) / 8)
+    const original = growth(taller.age)
+    const pose = feedingRig(animal.rig, taller.age)
+    assert.ok(Math.abs(pose.size - original.stature) < 1e-9)
+    assert.ok(Math.abs(pose.leg - original.legExtension * original.stature) < 1e-9)
+    assert.ok(crown() > top + 0.04)
     top = crown()
     standing = taller
   }
@@ -195,7 +239,7 @@ test('Only a confirmed bite survives a movement interrupt. Spin resumes at the c
   assert.equal(tick(5).age, 0)
 })
 
-// Replay the browser walk to the first acacia, then only press Space.
+// Replay the browser walk to the first acacia, then only press E.
 // The target changes because the same giraffe can now reach the canopy.
 test('Grazing unlocks leaves at the same position without using F', () => {
   const { play, tick } = simulation()
