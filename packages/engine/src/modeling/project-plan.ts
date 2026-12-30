@@ -22,6 +22,7 @@ type Costs = Partial<Record<keyof ProjectLimits, number>>
 type Batch = { signature: string; layers: Layers; solid?: ArtifactInstance; cost: Costs }
 const cache = Symbol('project batches')
 export type ProjectEvaluation = {
+  presentation?: ProjectRoot['presentation']
   values: Values
   dimensions: Dict
   artifact: ModelArtifact
@@ -615,6 +616,7 @@ function link(source: ProjectSource): ProjectPlan {
           place(0)
         }
         return {
+          ...(root.presentation && { presentation: root.presentation }),
           values: { ...values },
           dimensions: d,
           preview,

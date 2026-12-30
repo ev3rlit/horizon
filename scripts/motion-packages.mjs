@@ -44,7 +44,9 @@ try {
     ids.push(pkg.name)
     peers.set(
       pkg.name,
-      Object.keys(pkg.peerDependencies).filter((id) => id !== engine.name),
+      Object.keys(pkg.peerDependencies).filter(
+        (id) => id !== engine.name && !Object.hasOwn(engine.dependencies, id),
+      ),
     )
     mkdirSync(dir, { recursive: true })
     const src = 'dist/motion/' + name + '/src'
@@ -73,6 +75,11 @@ try {
     const local = join(role, 'node_modules')
     mkdirSync(local, { recursive: true })
     symlinkSync(core, join(local, engine.name), 'dir')
+    for (const dep of graph[id])
+      for (const name of Object.keys(json(join(installed(dep), 'package.json')).peerDependencies)) {
+        if (Object.hasOwn(engine.dependencies, name) && !readdirSync(local).includes(name))
+          symlinkSync(installed(name), join(local, name), 'dir')
+      }
     for (const dep of graph[id]) copy(installed(dep), join(local, dep))
     const file = join(role, 'consumer.mts')
     writeFileSync(file, 'export * from ' + JSON.stringify(id) + '\n')
@@ -81,6 +88,25 @@ try {
   writeFileSync('dist/motion/install.json', JSON.stringify(graph, null, 2) + '\n')
   const smoke = join(temp, 'consumer.mts')
   const exercise = join(temp, 'reed.mts')
+  // Typecheck and run both modeling examples against installed package exports.
+  for (const name of ['span', 'hose', 'sleeve']) {
+    const example = readFileSync('examples/procedural-morphing/' + name + '.ts', 'utf8')
+    writeFileSync(
+      join(temp, name + '.mts'),
+      example.replace(/from '\.\/(span|hose)'/g, "from './$1.mjs'"),
+    )
+  }
+  // Run the same field, custom query and session checks with package exports only.
+  const morphTest = join(temp, 'motion-procedural.test.mts')
+  const fixture = 'docs/features/procedural-morphing/span.source.json'
+  copy(fixture, join(temp, fixture))
+  writeFileSync(
+    morphTest,
+    readFileSync('tests/motion-procedural.test.ts', 'utf8').replace(
+      /\.\.\/examples\/procedural-morphing\/(span|hose|sleeve)\.ts/g,
+      './$1.mjs',
+    ),
+  )
   copy('examples/motion/reed.ts', exercise)
   writeFileSync(smoke, ids.map((id) => 'import ' + JSON.stringify(id)).join('\n') + '\n')
   const types = spawnSync(
@@ -94,15 +120,24 @@ try {
       '--moduleResolution',
       'NodeNext',
       '--strict',
+      '--types',
+      'node',
       '--skipLibCheck',
       'false',
       smoke,
       exercise,
+      morphTest,
       ...consumers,
     ],
     { cwd: temp, encoding: 'utf8' },
   )
   if (types.status !== 0) throw Error(types.stdout + types.stderr)
+  const checks = spawnSync(process.execPath, ['--test', 'motion-procedural.test.mjs'], {
+    cwd: temp,
+    encoding: 'utf8',
+  })
+  if (checks.status !== 0) throw Error(checks.stdout + checks.stderr)
+  process.stdout.write(checks.stdout)
   for (const file of consumers) {
     const surface = await import(pathToFileURL(file.replace(/\.mts$/, '.mjs')))
     assert.ok(Object.keys(surface).length, file)
@@ -122,6 +157,18 @@ try {
     if (!r.ok) throw Error(JSON.stringify(r.error))
     return r.value
   }
+  const { morph } = await load('@everlight/deformation')
+  const sample = await import(pathToFileURL(join(temp, 'hose.mjs')))
+  const saved = json(fixture)
+  assert.deepEqual(sample.hoseSource(), saved)
+  const plan = value(morph.compile(saved))
+  for (const axis of [0, 2]) {
+    const demo = sample.hose(axis, 8)
+    const output = demo.frame(0.4, 0.9)
+    assert.ok(Math.abs(output.positions.at(-1)[axis] - demo.surface.positions.at(-1)[axis] - 0.4) < 1e-9)
+    assert.equal(plan.source.id, demo.plan.source.id)
+    demo.session.dispose()
+  }
   const plant = geometry.create({ key: 'stem', revision: 7, positions: [[1, 0, 0]] })
   for (const linked of [
     reader.json(JSON.stringify(source)),
@@ -135,6 +182,16 @@ try {
   }
   const catalog = json('dist/core/api.json')
   const api = new Map(catalog.functions.flatMap((f) => [f.id, ...f.aliases].map((id) => [id, f])))
+  for (const name of [
+    'morph.offset',
+    'morph.sites',
+    'morph.bridge',
+    'morph.compile',
+    'morph.capture',
+    'deform.mapVertices',
+    'deform.bindBridge',
+  ])
+    assert.ok(api.has('@everlight/deformation#' + name), name)
   const rows = []
   for (const file of readdirSync(docs)
     .filter((x) => /^api-\d+.ko.md$/.test(x))

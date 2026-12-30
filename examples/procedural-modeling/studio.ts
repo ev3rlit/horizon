@@ -41,7 +41,15 @@ export function studioFor<Model>(
       rest: RenderWorld,
       body: Model,
     ) => ((seconds: number, actionTime?: number) => RenderWorld) | undefined
-    present?: (rest: RenderWorld, body: Model) => (pose: RenderWorld) => RenderWorld
+    present?: (
+      rest: RenderWorld,
+      body: Model,
+    ) => ((pose: RenderWorld) => RenderWorld) & {
+      sources?: (
+        mesh: string,
+        vertex: number,
+      ) => { mesh: string; point: number; weight: number; handle: number }[]
+    }
   },
 ) {
   return async function viewModel(
@@ -89,6 +97,7 @@ export function studioFor<Model>(
     let displayed = model
     let clay = matte
     let shown = rest
+    let submittedWorld: RenderWorld | undefined
     let stillFrames = 0
     async function frame(
       next: Model,
@@ -116,6 +125,7 @@ export function studioFor<Model>(
       if (changed || moved || cam !== camera || dim !== size) {
         const world = changed || moved ? { ...(present ? present(pose) : pose), revision } : undefined
         await view.update({ camera: cam, size: dim, ...(world && { world }) })
+        if (world) submittedWorld = world
         shown = pose
         stillFrames = 0
         camera = cam
@@ -140,8 +150,34 @@ export function studioFor<Model>(
     return {
       frame,
       animated: () => !!sample,
+      corner(mesh: string, triangle: number, corner: number) {
+        const surface = submittedWorld?.meshes.find((m) => m.id === mesh)
+        if (
+          !surface ||
+          !Number.isSafeInteger(triangle) ||
+          triangle < 0 ||
+          triangle * 3 >= surface.indices.length ||
+          ![0, 1, 2].includes(corner)
+        )
+          return
+        const vertex = surface.indices[triangle * 3 + corner]
+        return {
+          mesh,
+          triangle,
+          corner,
+          vertex,
+          revision,
+          parents: present?.sources?.(mesh, vertex) ?? [],
+        }
+      },
+      point(mesh: string, index: number) {
+        const positions = submittedWorld?.meshes.find((m) => m.id === mesh)?.positions
+        if (positions && index >= 0 && index * 3 + 2 < positions.length)
+          return Array.from(positions.subarray(index * 3, index * 3 + 3))
+      },
       digest: env.digest,
       revision: () => revision,
+      samples: () => stillFrames,
       memory: memory.report,
       dispose() {
         view.dispose()
@@ -152,7 +188,8 @@ export function studioFor<Model>(
   }
 }
 
-export type Exhibit = Pick<modeling.ProjectEvaluation, 'artifact' | 'dimensions'>
+export type Exhibit = Pick<modeling.ProjectEvaluation, 'artifact' | 'dimensions'> &
+  Partial<Pick<modeling.ProjectEvaluation, 'values' | 'presentation'>>
 
 /** Fixed exposure and framing shared by the live exhibits. */
 export function lens(eye: Vec3, target: Vec3, aspect: number): Camera {

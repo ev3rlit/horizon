@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
+import { apiDescribe } from '../src/api.js'
 import { compileIndex } from '../src/compile.js'
+import { exampleFind } from '../src/example-query.js'
 import { compareAt } from '../src/references.js'
 import type { Catalog } from '../src/schema.js'
 import { workspace } from './fixture.js'
@@ -21,7 +23,43 @@ test('I1 · Compiler projects retain complete calls independently of display sni
   const index = compileIndex(root)
   const { catalog } = index
   const { sites, entries } = catalog
-  assert.equal(entries.length, 14)
+  assert.equal(entries.length, 18)
+  const guide = index.guides.find((g) => g.id === 'presentation/morphing')!
+  for (const [name, key, example] of [
+    ['morph.sites', 'sites', 'modeling/morph-hose'],
+    ['morph.offset', 'offset', 'modeling/morph-hose'],
+    ['morph.compile', 'compile', 'modeling/morph-hose'],
+    ['morph.capture', 'capture', 'modeling/morph-hose'],
+    ['morph.bridge', 'bridge', 'modeling/morph-sleeve'],
+    ['deform.bindBridge', 'bind-bridge', 'modeling/morph-sleeve'],
+    ['deform.mapVertices', 'map-vertices', 'modeling/morph-sleeve'],
+  ]) {
+    const api = '@everlight/deformation#' + name
+    const [detail] = apiDescribe(index, [api]).items
+    assert.ok(detail?.exampleRefs?.includes(example), api)
+    assert.ok(detail.guideRefs?.includes(guide.id + '#' + key), api)
+    assert.ok(guide.sections.find((s) => s.links.key === key)?.links.exampleRefs.includes(example), api)
+    assert.ok(
+      detail.examples?.some((e) => e.file.startsWith('examples/procedural-morphing/')),
+      api,
+    )
+    assert.ok(detail.returns && 'parameters' in detail, api)
+    const [signature] = index.functions.find((f) => f.id === api)!.signatures
+    assert.deepEqual(
+      Object.keys(detail.parameters ?? {}),
+      signature.parameters.map((p) => p.name),
+      api,
+    )
+    const found = exampleFind(index, { api, offset: 0, limit: 10 })
+    assert.ok('items' in found, api)
+    const call = found.items.find((row) => row.id === example)?.call
+    assert.equal(call?.api, api)
+    assert.equal(call?.state, 'candidate', api)
+  }
+  assert.ok(
+    calls(catalog, 'modeling/giraffe-growth', '@everlight/deformation#deform.mapVertices').length,
+  )
+  assert.ok(calls(catalog, 'modeling/giraffe-throat', '@everlight/deformation#deform.bindBridge').length)
   for (const id of ['modeling/giraffe', 'modeling/motorcycle']) {
     assert.ok(calls(catalog, id, 'everlight-engine/modeling#modelAssemblySource').length, id)
   }
@@ -34,7 +72,7 @@ test('I1 · Compiler projects retain complete calls independently of display sni
       calls(catalog, 'rendering/materials/finish', '@everlight/rendering/material#' + api).length,
     )
   }
-  assert.equal(new Set(entries.map((e) => e.project)).size, 4)
+  assert.equal(new Set(entries.map((e) => e.project)).size, 5)
   assert.equal(JSON.stringify(index).includes(root), false)
   assert(sites.every((s, i) => !i || compareAt(sites[i - 1].at, s.at) < 0))
   const terrain = '@everlight/rendering/features#terrain'

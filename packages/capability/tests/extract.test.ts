@@ -16,13 +16,17 @@ const failure = (root: string) => {
   assert.fail('The index compiled')
 }
 
-test('A trailing @module tag describes the entry without documenting its first function', () => {
+test('A leading or trailing @module tag describes the entry without documenting its first function', () => {
   using space = workspace({
     'src/index.ts': '/** Grow a garden. @module */\nexport function seed() {}',
   })
   const index = compileIndex(space.root)
   assert.equal(index.modules[0].summary, 'Grow a garden.')
   assert.equal(index.functions[0].summary, undefined)
+  space.write({ 'src/index.ts': '/** @module Grow a garden. */\nexport function seed() {}' })
+  const leading = compileIndex(space.root)
+  assert.equal(leading.modules[0].summary, 'Grow a garden.')
+  assert.equal(leading.functions[0].summary, undefined)
   space.write({ 'src/index.ts': '/** Inspect the @module tag. */\nexport function seed() {}' })
   assert.equal(compileIndex(space.root).modules[0].summary, undefined)
 })
@@ -223,6 +227,26 @@ test('Examples are resolved calls, not matching names', () => {
     { code: "garden.plant('oak')", file: 'tests/b.test.ts', line: 5 },
   ])
   assert.deepEqual(by.unused, [])
+})
+
+test('Inline examples follow shorthand and renamed object exports to the same function', () => {
+  using space = workspace({
+    'tsconfig.json': JSON.stringify({
+      compilerOptions: { target: 'ES2023', module: 'NodeNext', types: [], noEmit: true },
+      include: ['src', 'examples'],
+    }),
+    'src/bed.ts': 'export function plant(count: number) { return count }',
+    'src/index.ts': "import { plant } from './bed.js'\nexport const bed = { plant, sow: plant }",
+    'examples/seed.ts': `
+      import { bed } from '../src/index.js'
+      import { other } from './other.js'
+      bed.plant(2)
+      bed.sow(3)
+      other.plant(99)`,
+    'examples/other.ts': 'export const other = { plant(count: number) { return count } }',
+  })
+  const [fn] = compileIndex(space.root).functions
+  assert.deepEqual(fn.examples.map((e) => e.code).sort(), ['bed.plant(2)', 'bed.sow(3)'])
 })
 
 test('A source change alone updates the index', () => {

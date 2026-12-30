@@ -9,6 +9,7 @@ import type {
   TypeEntry,
 } from './schema.js'
 import {
+  assignedSymbol,
   compact,
   fields,
   lineOf,
@@ -195,17 +196,7 @@ export function extractPackage(
   }
   /** `{ where }` and `{ where: filter }` expose an existing function. */
   function memberTarget(member: Symbol, node: Node) {
-    const shorthand =
-      node.kind === SyntaxKind.ShorthandPropertyAssignment
-        ? checker.getShorthandAssignmentValueSymbol(node)
-        : undefined
-    const initializer = fields(node).initializer as Node | undefined
-    const value =
-      shorthand ??
-      (node.kind === SyntaxKind.PropertyAssignment && initializer?.kind === SyntaxKind.Identifier
-        ? checker.getSymbolAtLocation(initializer)
-        : undefined)
-    const target = value && originalSymbol(checker, value)
+    const target = assignedSymbol(checker, node)
     return target && !checker.isUnknownSymbol(target) && declarationsOf(target).length ? target : member
   }
 
@@ -732,6 +723,8 @@ export function extractPackage(
 function moduleSummary(text: string) {
   const comment = /^\s*\/\*\*([\s\S]*?)\*\//.exec(text)?.[1].replace(/^\s*\* ?/gm, '')
   if (!comment) return undefined
+  const leading = /^\s*@module\b([\s\S]*)/.exec(comment)
+  if (leading) return prose(leading[1].split(/^\s*@/m)[0]) || undefined
   // A standalone trailing tag is also common in single-line entry comments.
   const tagged = comment.replace(/[ \t]+@module\s*$/, '\n@module')
   return /^\s*@module\b/m.test(tagged) ? prose(tagged.split(/^\s*@/m)[0]) : undefined

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ui } from 'everlight-engine/ui'
 import type { ProjectDocument } from 'everlight-engine/modeling'
+import { presentationFields } from './presentation'
 import { follow, type Snapshot, type Connection } from './client'
 import { liveShot, viewCanvas } from './canvas'
 import type { LiveModel } from './models'
@@ -109,20 +110,82 @@ function Comparison() {
   )
 }
 
+type Inspect = ReturnType<typeof viewCanvas>['inspect']
+function SurfaceOrigin({ inspect, source }: { inspect: Inspect; source: string }) {
+  const [triangle, setTriangle] = useState(0),
+    [corner, setCorner] = useState(0)
+  const [point, setPoint] = useState<ReturnType<Inspect> | null>(null)
+  return (
+    <div>
+      <label>
+        삼각형 번호
+        <input
+          aria-label="삼각형 번호"
+          type="number"
+          min={0}
+          step={1}
+          defaultValue="0"
+          onChange={(e) => {
+            setTriangle(e.target.valueAsNumber)
+            setPoint(null)
+          }}
+        />
+      </label>
+      <label>
+        코너 번호
+        <input
+          aria-label="코너 번호"
+          type="number"
+          min={0}
+          max={2}
+          step={1}
+          defaultValue="0"
+          onChange={(e) => {
+            setCorner(e.target.valueAsNumber)
+            setPoint(null)
+          }}
+        />
+      </label>
+      <button onClick={() => setPoint(inspect(source, 'throat_coat', triangle, corner))}>
+        원본 점 확인
+      </button>
+      {point === undefined && <small>표시 중인 판과 삼각형·코너 번호를 확인하세요.</small>}
+      {point && (
+        <small data-vertex={point.vertex}>
+          표면 {point.revision} · 점 {point.vertex}
+          {point.parents.map((p) => (
+            <div key={p.mesh + p.point}>
+              {p.mesh} [{p.point}] · {(100 * p.weight).toFixed(2)}%
+              {Math.abs(p.handle) >= 0.00005 && ' · 접선 ' + p.handle.toFixed(4)}
+            </div>
+          ))}
+        </small>
+      )}
+    </div>
+  )
+}
+
 function Controls({
   state,
   doc,
+  inspect,
   commit,
 }: {
+  inspect: Inspect
   state: Snapshot
   doc: ProjectDocument
   commit: (data: object) => void
 }) {
   const [selection, select] = useState('')
   const model = doc.read()
-  const selected = model.model.parts.has(selection) ? selection : undefined
+  const throat =
+    model.source.root.id === 'castella' &&
+    [...model.model.parts.values()].some((part) => part.id === 'head') &&
+    !!model.source.root.presentation
+  const selected =
+    model.model.parts.has(selection) || (throat && selection === 'throat_coat') ? selection : undefined
   const location = selected ? doc.locate(selected) : undefined
-  const fields = doc.inspect(selected)
+  const { fields, cause } = presentationFields(doc, selected)
   return (
     <section data-live-owner={state.target.id}>
       <h3>
@@ -136,6 +199,7 @@ function Controls({
       </button>
       <select aria-label="모델 구성" value={selected ?? ''} onChange={(e) => select(e.target.value)}>
         <option value="">전체 부품</option>
+        {throat && <option value="throat_coat">목과 턱 연결면 · throat_coat</option>}
         {[...model.model.parts].map(([id, part]) => (
           <option key={id} value={id}>
             {part.title} · {id}
@@ -151,6 +215,21 @@ function Controls({
               </small>
             ),
         )}
+      {cause && (
+        <small data-presentation={cause.node}>
+          {cause.parents.length > 0 && cause.parents.join(' + ') + ' → '}
+          {cause.node} · {cause.path} → {cause.value}
+          {cause.source && (
+            <>
+              {' '}
+              · {cause.source.file} ({cause.source.start.line}, {cause.source.start.column})
+            </>
+          )}
+        </small>
+      )}
+      {selected === 'throat_coat' && (
+        <SurfaceOrigin key={model.source.digest} inspect={inspect} source={model.source.digest} />
+      )}
       {fields.map((f) => (
         <label key={f.field}>
           {f.label}
@@ -173,7 +252,7 @@ function Controls({
               }
             }}
           />
-          <small>{f.unit}</small>
+          <small>{f.field === 'widthPct' && cause ? '%' : f.unit}</small>
         </label>
       ))}
     </section>
@@ -192,6 +271,8 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
     const shot = liveShot(model, query.get('shot'))
     const motion = query.get('motion')
     const grow = model === 'castella' && motion === 'grow'
+    const seconds = Number(query.get('time') ?? NaN)
+    const hold = grow && Number.isFinite(seconds) && seconds >= 0 ? seconds : undefined
     const play =
       grow ||
       motion === 'play' ||
@@ -202,9 +283,10 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
       api,
       shot,
       spectator
-        ? { grow }
+        ? { grow, hold }
         : {
             grow,
+            hold,
             present(doc, state) {
               set({ doc, state })
               setError('')
@@ -237,7 +319,9 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
             <button onClick={() => void active.current?.restart()}>화면 다시 열기</button>
           </div>
         )}
-        {scene && <Controls {...scene} commit={commit} />}
+        {scene && (
+          <Controls {...scene} commit={commit} inspect={(...args) => active.current?.inspect(...args)} />
+        )}
         <Comparison />
         <RuntimePanel kind="game" id="arena" />
         <RuntimePanel kind="worlds" id="worlds" />

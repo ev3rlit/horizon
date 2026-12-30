@@ -1,6 +1,10 @@
 import * as modeling from 'everlight-engine/modeling'
 import * as progressive from 'everlight-engine/progressive'
 
+import * as animation from 'everlight-engine/animation'
+import * as operation from 'everlight-engine/operation'
+import { z } from 'zod'
+
 // Rest placement of the head, shared by its procedural shape and coat.
 export const headYaw = -0.53
 export const pollZ = -0.53
@@ -283,8 +287,8 @@ function eye(side: number) {
     lens('iris', 0, 0, -0.01, 1, 0.95, 0.52),
     lens('eye', -0.065, 0.04, 0.158, 0.88, 0.88, 0.407),
     lens('pupil', -0.08, 0.07, 0.26, 0.71, 0.79, 0.32),
-    modeling.ellipsoid('glint', at(side * 0.26 - 0.08, 0.355, 0.545), [7.4, 8.25, 7.4], 0, 18),
-    modeling.ellipsoid('glint', at(side * -0.29 - 0.08, -0.25, 0.55), [3.4, 3.4, 3.4], 0, 14),
+    modeling.ellipsoid('glint', at(side * 0.26 - 0.08, 0.355, 0.545), [7.4, 8.25, 7.4], 0, 18, 0.00045),
+    modeling.ellipsoid('glint', at(side * -0.29 - 0.08, -0.25, 0.55), [3.4, 3.4, 3.4], 0, 14, 0.00065),
     ...[0, 1, 2].map((i) =>
       modeling.tube(
         'line',
@@ -401,11 +405,61 @@ export const finish = [
   modeling.group('tail', '휘어진 꼬리와 끝털', tail),
 ]
 
+export const widthControl = {
+  type: 'number',
+  label: '성체 목 굵기 (%)',
+  min: 1,
+  max: 150,
+  step: 1,
+  default: 76,
+} as const
+export const extensionMetres = 0.418
+const clock = 'growth',
+  library = 'giraffe@1',
+  use = 'giraffe.proportions@1'
+const schemas = {
+  age: z.number().min(0).max(1),
+  widthPct: z.int().min(widthControl.min).max(widthControl.max),
+}
+const age = { source: 'age', unit: 'normalized', clock } as const
+const pct = { source: 'widthPct', contract: 'percent@1', clock }
+export const growthContract = { clock, library, use, schemas, age, pct }
+export function growthSource(): animation.AnimationSource {
+  const { widthPct, age: t } = operation.inputs(schemas)
+  const curve = operation.math.smoothstep(0.08, 0.95, t)
+  const width = operation.math.interpolate(1, operation.math.divide(widthPct, 100), curve)
+  const result = operation.compile(width, { inputs: schemas })
+  if (!result.ok) throw Error(result.error.code)
+  const formula = result.value.document
+  const node = animation.animationCall(
+    use,
+    {
+      id: 'proportions',
+      pct: { input: 'widthPct' },
+      age: { input: 'age' },
+      formula: z.json().parse(formula),
+      extensionMetres,
+    },
+    'ratio',
+  )
+  const recipe = animation.animationRecipe({ width: node })
+  return {
+    kind: 'animation.source',
+    version: 1,
+    id: 'giraffe',
+    library,
+    inputs: { age, widthPct: pct },
+    program: recipe.program,
+    outputs: { ...recipe.outputs, extension: { from: node.ref.from, output: 'extension' } },
+  }
+}
+
 // Assembly order and editable dimensions
 const stages = { body, legs, neck, head, face, finish }
 export type Stage = keyof typeof stages
 export const castella = progressive.assembly(stages)
 const controls = {
+  widthPct: widthControl,
   neckLength: modeling.millimetres('목 길이', 345, 565, 765),
   earSpan: modeling.millimetres('귀 너비', 90, 148, 210),
   eyeSize: modeling.millimetres('눈 반지름', 26, 42, 55),
@@ -427,6 +481,7 @@ export const castellaModel: modeling.ModelAssembly = {
     seed: 27,
     library: 'workshop@4',
     inputs: controls,
+    presentation: growthSource(),
     values: Object.fromEntries(Object.entries(controls).map(([k, c]) => [k, c.default])),
     finishes: Object.fromEntries(roles.map((binding) => [binding, { binding, version: 1 }])),
   },

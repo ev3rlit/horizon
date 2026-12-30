@@ -42,7 +42,6 @@
         },
         "inputs": {
           "type": "array",
-          "prefixItems": [],
           "items": false,
           "maxItems": 0
         },

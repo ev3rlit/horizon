@@ -1,3 +1,4 @@
+import { deform } from '@everlight/deformation'
 import type { Mesh, Vec3 } from '@everlight/rendering/host'
 import { earFlex } from './temples'
 
@@ -91,55 +92,10 @@ export function matureFace(mesh: Mesh, maturity: number, pollY: number, hornLeng
   if (!maturity && (!horns || hornLength === 1)) return mesh
   const weight = horns ? 1 : maturity
   const shape = adultShape(mesh.id, maturity, hornLength)
-  const positions = mesh.positions.slice(),
-    normals = mesh.normals.slice(),
-    tangents = mesh.tangents?.slice()
-  const write = (v: Float32Array, i: number, x: number, y: number, z: number) => {
-    const length = Math.sqrt(x * x + y * y + z * z) || 1
-    v[i] = x / length
-    v[i + 1] = y / length
-    v[i + 2] = z / length
-  }
-  const h = 0.00001,
-    k = weight / h,
-    rest = 1 - weight
-  for (let i = 0, j = 0; i < positions.length; i += 3, j += 4) {
-    const x = positions[i],
-      y = positions[i + 1] - pollY,
-      z = positions[i + 2]
-    const flex = earFlex(mesh, i / 3)
-    const p = shape(x, y, z, flex)
-    positions[i] += weight * (p[0] - x)
-    positions[i + 1] += weight * (p[1] - y)
-    positions[i + 2] += weight * (p[2] - z)
-    const u = shape(x + h, y, z, flex),
-      v = shape(x, y + h, z, flex),
-      w = shape(x, y, z + h, flex)
-    const a = rest + k * (u[0] - p[0]),
-      b = k * (u[1] - p[1]),
-      c = k * (u[2] - p[2])
-    const d = k * (v[0] - p[0]),
-      e = rest + k * (v[1] - p[1]),
-      f = k * (v[2] - p[2])
-    const g = k * (w[0] - p[0]),
-      l = k * (w[1] - p[1]),
-      m = rest + k * (w[2] - p[2])
-    const nx = normals[i],
-      ny = normals[i + 1],
-      nz = normals[i + 2]
-    write(
-      normals,
-      i,
-      (e * m - f * l) * nx + (l * c - m * b) * ny + (b * f - c * e) * nz,
-      (f * g - d * m) * nx + (m * a - g * c) * ny + (c * d - a * f) * nz,
-      (d * l - e * g) * nx + (g * b - l * a) * ny + (a * e - b * d) * nz,
-    )
-    if (tangents) {
-      const tx = tangents[j],
-        ty = tangents[j + 1],
-        tz = tangents[j + 2]
-      write(tangents, j, a * tx + d * ty + g * tz, b * tx + e * ty + l * tz, c * tx + f * ty + m * tz)
-    }
-  }
-  return { ...mesh, positions, normals, tangents, upload: 'immediate' }
+  const points = deform.mapVertices(mesh, (x, height, z, i) => {
+    const y = height - pollY
+    const p = shape(x, y, z, earFlex(mesh, i))
+    return [x + weight * (p[0] - x), height + weight * (p[1] - y), z + weight * (p[2] - z)]
+  })
+  return { ...points, upload: 'immediate' }
 }

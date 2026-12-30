@@ -18,7 +18,13 @@ function refresh(source: ProjectSource, through?: Stage) {
   const values = Object.fromEntries(
     Object.entries(root.values).map(([key, initial]) => [key, source.root.values[key] ?? initial]),
   )
-  const { files } = modeling.modelAssemblySource({ ...castellaModel, root: { ...root, values } }, items)
+  const { files } = modeling.modelAssemblySource(
+    {
+      ...castellaModel,
+      root: { ...root, presentation: source.root.presentation ?? root.presentation, values },
+    },
+    items,
+  )
   return { changes: files.map((file) => ({ ...file, beforeDigest: source.digests[file.path] })) }
 }
 
@@ -30,6 +36,13 @@ await author<Stage>({
   extend: refresh,
   edits: { refresh, refreshAll: (source) => refresh(source, 'finish') },
   adjustments: Object.fromEntries(
-    Object.keys(root.values).map((key) => [key, (n?: number) => ({ [key]: millimetres(n) })]),
+    Object.keys(root.values).map((key) => [
+      key,
+      (n?: number) => {
+        if (key !== 'widthPct') return { [key]: millimetres(n) }
+        if (n === undefined) throw Error('live.percent')
+        return { widthPct: n }
+      },
+    ]),
   ),
 })

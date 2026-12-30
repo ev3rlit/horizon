@@ -147,6 +147,7 @@
     "examples/interface-intent/*.ts",
     "examples/metrics/*.ts",
     "examples/motion/*.ts",
+    "examples/procedural-morphing/*.ts",
     "examples/reactive-context/*.ts",
     "scripts/compose-catalog.ts",
     "scripts/inspect-game.ts",

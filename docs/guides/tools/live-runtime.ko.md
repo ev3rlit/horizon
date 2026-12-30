@@ -35,6 +35,37 @@ giraffe status
 
 같은 장면을 MP4로 저장하려면 Chrome과 FFmpeg가 있는 환경에서 `node --import tsx examples/procedural-modeling/castella/film.mjs`를 실행한다. WebGPU로 촬영한 결과는 `artifacts/giraffe-growth/giraffe-growth.mp4`에 남는다. `--portrait`를 붙이면 얼굴을 따라가는 영상을 `artifacts/giraffe-portrait/giraffe-portrait.mp4`에 저장한다. 두 구도 모두 `--proof`를 붙이면 다섯 시점만 렌더링한다.
 
+<a id="morph"></a>
+## 호스와 기린에 같은 모핑 연산 쓰기
+<!-- everlight {"key":"morph","keywords":["procedural morphing","프로시저럴 모핑","모핑","span","hose","호스","widthPct","성체 목 굵기"],"apiRefs":["@everlight/deformation#morph.offset","@everlight/deformation#morph.sites","@everlight/deformation#morph.bridge","@everlight/deformation#morph.capture","@everlight/deformation#morph.compile","@everlight/deformation#deform.mapVertices","@everlight/deformation#deform.bindBridge"],"exampleRefs":["modeling/morph-hose","modeling/morph-sleeve","modeling/giraffe","modeling/giraffe-growth","modeling/giraffe-throat"]} -->
+
+[모핑 API 가이드](../presentation/morphing.ko.md)에는 일곱 함수의 실행 예제와 입력 제약, 잘못된 입력을 고쳐 다시 실행하는 절차가 있다. [파이프 연결부](../presentation/morphing.ko.md#bridge)에서는 선언으로 조립한 표면과 정점 버퍼로 만든 표면을 비교한다.
+
+[호스 예제](../../../examples/procedural-morphing/hose.ts)에서 입구를 고정하고 출구를 0.4 m 움직인다. 중앙 반지름은 원래의 90%다. 양쪽 금속 이음쇠는 단면이 유지된다. [단면 식](../../../examples/procedural-morphing/span.ts)은 이동 벡터에 전달률을 곱하고, 반경 벡터에 굵기 변화량과 영향도를 곱해 두 변위를 더한다. 굵기와 이동량을 독립적으로 바꿀 수 있다.
+
+```ts
+import { hose } from './examples/procedural-morphing/hose.ts'
+
+const model = hose()
+try {
+  const extended = model.frame(0.4, 0.9)
+  const compressed = model.frame(-0.2, 1.35)
+  console.log(extended.bounds, compressed.bounds)
+} finally {
+  model.session.dispose()
+}
+```
+
+호스는 `morph.sites`로 원본 점을 단면에 연결한다. `morph.offset(hoseSection, span, { input: 'surface' })`로 변위를 선언하고 `animation.animationRecipe`로 묶는다. 다른 변형을 이어 붙이려면 [부분 적용과 파이프 합성](../presentation/morphing.ko.md#offset)을 사용한다. [저장된 JSON](../../features/procedural-morphing/span.source.json)을 `morph.compile`로 한 번 연결한다. `open`으로 연 실행마다 기준 표면과 단면을 묶고 프레임마다 `travel`과 `width`만 갱신한다. 한 점의 변위 둘을 더한 결과와 변형을 순서대로 적용한 결과는 다를 수 있다.
+
+단면별 `fields`에 값 목록 또는 `carry`와 `wall`의 Operation 문서를 준다. 식은 준비할 때 단면 번호 `k`와 0~1 사이의 단면 위치 `t`를 받는다. `axis`는 양 끝 값을 계산하고 그 사이를 보간한다. 움직이는 기준은 `{ ...sites, current: centers }`로 넘긴다. 선택할 때는 점 키 목록 또는 `{surface, groups}`의 `part`·`role`·`site` 조건과 점별 `mask`를 쓴다. 여러 역할에 속하는 한 점에도 변위를 한 번만 적용한다.
+
+- Node.js 24에서 `node --import tsx examples/procedural-morphing/film.mjs --proof`로 세 시점의 PNG를 만든다. FFmpeg에 libx264가 있으면 `--proof`를 빼고 실행해 `artifacts/procedural-morphing/hose.mp4`에 10초 반복 영상을 저장한다. CPU로 모핑 표면의 주름과 금속을 그린다.
+- `npm run live:giraffe -- --assembled`를 실행하고 출력 주소에 `&motion=grow&time=5.6`을 붙여 같은 순간을 비교한다. `&shot=face`는 얼굴을 따라간다. 스페이스바로 성장 재생을 멈추거나 이어 간다. 시점과 재생 상태는 그 창에만 적용된다.
+- 위의 `giraffe` 명령으로 `giraffe widthPct 100`, `giraffe undo`, `giraffe redo`를 실행한다. `widthPct`는 성체 때의 굵기 백분율로 1~150의 정수이며 기본값은 76이다. 기준 목 길이는 `neckLength`로 mm 단위로 설정한다. [기린 원본](../../../examples/procedural-modeling/castella/design.ts)의 `extensionMetres`는 성장으로 더해지는 길이다.
+- `npm run live:editor -- --model castella`의 주소에 `&motion=grow&time=11.9`를 붙인다. 모델 구성에서 **목과 턱 연결면**을 선택하면 두 부모 메시, 표시 식과 `values.widthPct`를 확인할 수 있다. 삼각형 번호 200, 코너 번호 0을 입력하고 **원본 점 확인**을 누르면 표시된 표면에서 각 점의 위치 기여도와 접선 계수를 추적한다. 코너 번호는 0부터 2까지다.
+- [연산 검증](../../../tests/motion-procedural.test.ts)과 [저장·복원 검증](../../../tests/progressive-castella-morph.test.ts)은 `node --import tsx --test tests/motion-procedural.test.ts tests/progressive-castella-morph.test.ts`로 실행한다.
+
 <a id="ember"></a>
 <a id="motorcycle"></a>
 ## 모터사이클 조립하기

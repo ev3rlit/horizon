@@ -141,12 +141,17 @@ test('Castella | a live correction survives the next section, its undo and a pac
     prior = groups()
     await send({ kind: 'append', section: section.id, items: section.items })
     assert.deepEqual(groups(), [...prior, ...section.items.map((item) => item.id)])
-    if (section.id === 'neck') await apply({ values: { neckLength } })
+    if (section.id === 'neck') {
+      await apply({ values: { neckLength } })
+      await apply({ values: { widthPct: 100 } })
+    }
   }
   await send({ kind: 'end' })
   const packageText = owner.source()
   const reopened = read(authoring.readModelProjectSync({ packageText }))
   assert.equal(reopened.root.values.neckLength, neckLength)
+  assert.equal(reopened.root.values.widthPct, 100)
+  assert.deepEqual(reopened.root.presentation, source.root.presentation)
   assert.deepEqual(reopened.root.groups, source.root.groups)
   await apply({ history: 'undo' })
   assert.equal(owner.observe().values?.neckLength, neckLength)

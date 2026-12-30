@@ -173,10 +173,18 @@ export function sheet(role: string, columns: number, rows: number, point: ModelT
 
 // Meridian and latitude stay in the module. Offset from the poles to retain a well-defined normal.
 /** Build an ellipsoid with three editable radii and a Z-axis tilt. */
-export function ellipsoid(role: string, at: ModelPoint, r: ModelPoint, tilt = 0, n = 28) {
+export function ellipsoid(
+  role: string,
+  at: ModelPoint,
+  r: ModelPoint,
+  tilt = 0,
+  n = 28,
+  poleGap = 0.0001,
+) {
+  if (!(poleGap > 0 && poleGap < pi)) throw RangeError('Invalid pole gap')
   subdivisions(n, 3)
   const a = multiply(tau, '$u'),
-    b = multiply(pi - 0.0001, add('$v', -0.5))
+    b = multiply(pi - poleGap, add('$v', -0.5))
   const x = multiply(r[0], multiply(['cos', a], ['cos', b])),
     y = multiply(r[1], ['sin', b]),
     z = multiply(r[2], multiply(['sin', a], ['cos', b]))

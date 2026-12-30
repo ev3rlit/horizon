@@ -157,6 +157,7 @@ import { contextExamples } from './context-schemas.mjs'
 import { metricExamples } from './metrics-schemas.mjs'
 import { worldExamples } from './multi-world-schemas.mjs'
 
+import { castellaProject } from '../examples/procedural-modeling/castella/design.ts'
 const cases = []
 function accept(schema, input, label = 'portable') {
   cases.push({ schema, input, label, valid: true })
@@ -167,6 +168,20 @@ function reject(schema, input, label, mutate) {
   cases.push({ schema, input: invalid, label, valid: false })
 }
 
+const sampleProject = castellaProject()
+const giraffe = JSON.parse(sampleProject.files.find((f) => f.path === sampleProject.entry).text)
+accept('modelProject', giraffe, 'morph inputs and animation in a single project')
+const { presentation: display, ...staticProject } = giraffe
+accept('modelProject', staticProject, 'original v1 model without presentation')
+reject('modelProject', giraffe, 'unknown animation schema version', (p) => {
+  p.presentation.version = 2
+})
+reject('modelProject', giraffe, 'invalid reference', (p) => {
+  p.presentation.outputs.width = { from: 'broken' }
+})
+reject('modelProject', giraffe, 'reserved input binding', (p) => {
+  p.inputs.tick = p.inputs.widthPct
+})
 contextExamples(accept, reject)
 metricExamples(accept, reject)
 await worldExamples(accept, reject)

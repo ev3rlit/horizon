@@ -20,6 +20,7 @@
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
+| [Everlight Procedural Morphing](#procedural-morphing) | 기린의 성장에서 출발해 변형 결과를 다시 합성할 수 있는 독립 기술을 기획한다. 기존 선언과 함수 합성을 활용해 더 적은 코드로 다양한 변형을 표현한다. | 2026-12-30 |
 | [Progressive Composition](#progressive-composition) | 한 합성에 새 선언을 더하고 유효한 중간 결과를 미리 본다. 한 번에 확정한 작업에서도 대화로 요청한 수정은 따로 되돌린다. | 2026-12-29 |
 | [Everlight Live Runtime](#everlight-live-runtime) | 에디터와 실행 중인 게임에서 선언·함수와 허용된 상태 변경을 다루는 공통 기술이다. [Live Canvas](#everlight-live-canvas)는 첫 활용 사례다. | 2026-12-29 |
 | [Graphics v3 대규모 월드와 원경](#graphics-v3-대규모-월드와-원경) | 원본 FHD·4K에서 대규모 메시를 표현할 일곱 기술과 추가 자료 83종의 [02 설계](../features/graphics/v3/architecture.ko.md)를 기준으로 [03 구현·통합](../features/graphics/v3/delivery.ko.md)을 진행한다. | 2026-12-28 |
@@ -273,6 +274,22 @@
 **픽업트럭 선언형 파일 03 통합 구현(2026-12-28).** 사용자는 새 워크트리에서 P0부터 P4까지 기존 엔진을 활용해 구현하고 작업 단위별 커밋과 실제 화면 공유를 요청했다. [구현 기록](../features/procedural-modeling/execution-v5.ko.md)에 TALUS 26개 그룹의 원본, Operation·Collection과 곡면 함수의 연결 범위, Execution 편집, 에디터·예제 앱·CLI 간 전달과 실기 결과를 남겼다. 폴더 전체의 조건부 교체를 지원하지 않는 호스트는 단일 파일로 내보낸다. 04 성능 비교와 05 교차 검증은 별도 단계다.
 
 **픽업트럭 선언형 파일의 실기 개선 범위(2026-12-28).** 사용자는 기존 모델링 워크트리에서 04 Persistent 실기 검증과 최적화를 진행하되 불필요한 최적화와 과도한 개선을 피하도록 요청했다. [04 측정 기록](../features/procedural-modeling/performance-v5.ko.md)에 실제 편집 중의 표시 누락, 첫 조립과 곡면 수식 중복을 구분한다. 이미 구현한 세 변경안의 효과와 회귀를 확인하고 이번 작업을 마친다. 기존 100 ms 판정선과 미달 결과는 그대로 남긴다. 수치를 맞추기 위한 후속 변경안과 05 교차 검증은 이번 범위에 포함하지 않는다.
+
+<a id="procedural-morphing"></a>
+
+## Everlight Procedural Morphing
+
+**독립 기술 기획 요청(2026-12-30).** 사용자는 기린의 성장과 전신 연결을 구현한 경험을 바탕으로 모핑을 자유롭게 조합하고 다시 합성할 수 있는 독립적인 엔진 기술로 기획하기로 했다. 기존 함수 합성과 선언형 아키텍처를 최대한 활용해 작성량을 줄이고 유연하게 변형할 수 있도록 [기획안](../features/procedural-morphing/proposal.ko.md), [단계별 개발 계획](../features/procedural-morphing/development.ko.md), [개발 모드별 프롬프트](../features/procedural-morphing/prompt.ko.md)를 작성한다.
+
+**기획 당시의 제안.** [현행 연산으로 확인한 동작](../features/procedural-morphing/baseline.ko.md)을 출발점으로 삼았다. 함수 이름과 구현 경계, 기린 외의 호스 사례, 작성량·성능 목표와 반복 한도는 02 설계에서 검토하기로 했다.
+
+**01 전체 시스템 분석 요청(2026-12-30).** 사용자는 기존 함수 합성과 선언형 아키텍처를 최대한 활용하는 방향으로 전체 시스템 분석을 요청했다. [01 분석](../features/procedural-morphing/analysis.ko.md)에서 기린의 목과 호스에 같은 Operation 식을 적용했다. 점의 순서, 자세가 다른 표본, 반사 방향, 같은 시각의 편집을 대조했다. [후보 함수의 분류와 추가로 필요한 관계](../features/procedural-morphing/analysis.ko.md#functions)는 분석 결과이며 공개 API와 실행 방식은 02 설계로 넘겼다.
+
+**02 전체 통합 설계 요청(2026-12-30).** 사용자는 기존 엔진의 함수 합성과 선언형 아키텍처를 최대한 활용해 전체 통합을 설계하도록 요청했다. [02 설계](../features/procedural-morphing/contract.ko.md)는 기존 Operation과 Animation Source를 사용하고 표면에 점별 변위를 적용하는 `morph.offset`을 도메인 연산으로 추가하는 방향을 잡았다. API와 편집 형식, 호스 대조군, [측정 기준과 반복 한도](../features/procedural-morphing/development.ko.md#measure)는 설계에서 정한 구현 기준이다. [03 Ultra](../features/procedural-morphing/prompt.ko.md#implementation)에서 P0~P5를 한 번에 구현하고 검증한다.
+
+**03 통합 구현 요청(2026-12-30).** 사용자는 새 워크트리에서 큰 작업 단위마다 커밋하고, `examples`에 간단한 활용 예제를 추가해 코드와 영상을 함께 확인하기로 했다. [구현 기록](../features/procedural-morphing/progress.ko.md)에 적용 범위와 검증 결과를 남긴다.
+
+**모핑 API 문서 보강 요청(2026-12-30).** 사용자는 공개 함수에서 실행 예제로 바로 이동하고, 함수마다 매개변수의 제약과 합성 방법, 실패한 입력을 복구하는 방법을 확인할 수 있게 해 달라고 요청했다. [모핑 가이드](../guides/presentation/morphing.ko.md)는 일곱 예제를 독립적으로 실행할 수 있게 구성한다. [호출 경로](../../packages/capability/tests/catalog.test.ts)와 [문서의 코드](../../tests/api-guide-morphing.test.ts)를 각각 검증한다.
 
 ## Progressive Composition
 

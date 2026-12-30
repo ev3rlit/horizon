@@ -1,5 +1,5 @@
-import * as modeling from 'everlight-engine/modeling'
-import { add, sub, unit, cross, mul, type Vector } from 'everlight-engine/geometry'
+import { deform } from '@everlight/deformation'
+import { add, unit, mul, type Vector } from 'everlight-engine/geometry'
 import {
   deriveTangents,
   rotate,
@@ -84,10 +84,16 @@ export function throatCuts(world: RenderWorld, neckLength: number) {
       v = (n / 64) * (16 - 10 * Math.cos(theta))
     const r = Math.floor(u),
       c = Math.floor(v)
-    return (p: Float32Array) => {
+    const read = (p: Float32Array) => {
       const line = (j: number) => mix(at(p, id(j, c)), at(p, id(j, c + 1)), v - c)
       return mix(line(r), line(r + 1), u - r)
     }
+    const a = u - r,
+      b = v - c
+    return Object.assign(read, {
+      points: [id(r, c), id(r, c + 1), id(r + 1, c), id(r + 1, c + 1)],
+      weights: [(1 - a) * (1 - b), (1 - a) * b, a * (1 - b), a * b],
+    })
   })
   return { base, rim, cuts, inset }
 }
@@ -105,66 +111,26 @@ function frame(pose: RenderWorld, id: string) {
   return { mesh, point, normal, scale: s[0] }
 }
 
+/** Join the moving neck and jaw of the giraffe and trace each sample back to its two rims. */
 export function bindThroat(rest: RenderWorld, model: Exhibit) {
   const cut = throatCuts(rest, model.dimensions.neckLength)
   if (!cut) return (pose: RenderWorld) => pose
   const { rim, base, inset, cuts } = cut
   const n = base.length,
     steps = n > 32 ? 12 : 6
-  const cap = (steps + 1) * n
-  const ring = (j: number) => base.map((_, i) => j * n + i)
-  const triangles: number[] = []
-  for (let j = 0; j < steps; j++) triangles.push(...modeling.bridgeLoops(ring(j), ring(j + 1)))
-  triangles.push(
-    ...modeling.bridgeLoops(
-      ring(steps),
-      rim.map((_, i) => cap + i),
-    ),
-  )
-  const indices = Uint32Array.from(triangles)
+  const { indices, evaluate, contributors } = deform.bindBridge(n, rim.length, steps, [0.44, 0.34])
   function shape(pose: RenderWorld) {
     const neck = frame(pose, 'barrel_coat'),
       head = frame(pose, 'head_honey')
-    const positions = new Float32Array((cap + rim.length) * 3),
-      normals = new Float32Array(positions.length)
-    for (let i = 0; i < n; i++) {
-      positions.set(neck.point(at(neck.mesh.positions, base[i])), i * 3)
-      normals.set(neck.normal(at(neck.mesh.normals, base[i])), i * 3)
-      positions.set(head.point(inset[i](head.mesh.positions)), 3 * (steps * n + i))
-      normals.set(head.normal(inset[i](head.mesh.normals)), 3 * (steps * n + i))
-    }
-    rim.forEach((v, i) => {
-      positions.set(head.point(at(head.mesh.positions, v)), (cap + i) * 3)
-      normals.set(head.normal(at(head.mesh.normals, v)), (cap + i) * 3)
+    const edge = (side: typeof neck) => (i: number) => ({
+      point: side.point(at(side.mesh.positions, i)),
+      normal: side.normal(at(side.mesh.normals, i)),
     })
-    const along = (j: number, i: number) =>
-      sub(at(positions, j * n + ((i + 1) % n)), at(positions, j * n + ((i + n - 1) % n)))
-    const tangent = (j: number, i: number) => unit(cross(along(j, i), at(normals, j * n + i)))
-    for (let i = 0; i < n; i++) {
-      const a = at(positions, i),
-        d = at(positions, steps * n + i)
-      const length = Math.hypot(...sub(d, a))
-      const b = add(a, mul(tangent(0, i), length * 0.44)),
-        c = sub(d, mul(tangent(steps, i), length * 0.34))
-      for (let j = 1; j < steps; j++) {
-        const t = j / steps,
-          s = 1 - t
-        positions.set(
-          add(
-            add(mul(a, s * s * s), mul(b, 3 * s * s * t)),
-            add(mul(c, 3 * s * t * t), mul(d, t * t * t)),
-          ),
-          3 * (j * n + i),
-        )
-      }
-    }
-    for (let j = 1; j < steps; j++)
-      for (let i = 0; i < n; i++) {
-        const v = j * n + i,
-          long = sub(at(positions, v + n), at(positions, v - n))
-        normals.set(unit(cross(long, along(j, i))), 3 * v)
-      }
-    return { positions, normals, scale: neck.scale }
+    const inside = inset.map((read) => ({
+      point: head.point(read(head.mesh.positions)),
+      normal: head.normal(read(head.mesh.normals)),
+    }))
+    return { ...evaluate(base.map(edge(neck)), inside, rim.map(edge(head))), scale: neck.scale }
   }
   const seed = shape(rest)
   const surface = bindThroatCoat({
@@ -184,7 +150,7 @@ export function bindThroat(rest: RenderWorld, model: Exhibit) {
     position: [0, 0, 0],
     castShadow: i === 0,
   }))
-  return (pose: RenderWorld): RenderWorld => {
+  const show = (pose: RenderWorld): RenderWorld => {
     const { positions, normals, scale } = pose === rest ? seed : shape(pose)
     const skin: Mesh = {
       ...surface,
@@ -201,4 +167,18 @@ export function bindThroat(rest: RenderWorld, model: Exhibit) {
       surfaces: [...pose.surfaces, coat],
     }
   }
+  return Object.assign(show, {
+    sources(mesh: string, vertex: number) {
+      if (mesh !== 'throat_coat') return []
+      return contributors(vertex).flatMap(({ side, index, weight, handle }) => {
+        const mesh = side === 'lower' ? 'barrel_coat' : 'head_honey'
+        if (side === 'upper')
+          return inset[index].points.flatMap((point, j) => {
+            const k = inset[index].weights[j]
+            return k > 1e-12 ? [{ mesh, point, weight: k * weight, handle: k * handle }] : []
+          })
+        return [{ mesh, point: side === 'lower' ? base[index] : rim[index], weight, handle }]
+      })
+    },
+  })
 }

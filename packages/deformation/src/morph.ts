@@ -1,3 +1,8 @@
+import { compile } from './program.js'
+import { sites } from './sites.js'
+import { bridge } from './bridge.js'
+import { offset, fail } from './field.js'
+import { attempt } from 'everlight-engine/result'
 import {
   add,
   domain,
@@ -240,8 +245,35 @@ function corrective(driver: string, t: Target) {
   if (!driver) reject('morph.driver')
   return { driver, target: t }
 }
+/**
+ * Capture one bind-space pose for weighted replay with deform.morph.
+ * @param key - Nonempty target name, unique among targets replayed together.
+ * @param base - Original bind geometry with stable point, face and corner keys.
+ * @param result - Matching bind sample with unchanged UVs, winding, channel presence and tangent handedness.
+ * @returns A target or a diagnostic if the sample cannot be represented by point and direction deltas.
+ */
+function capture(key: string, base: Geometry, result: Geometry) {
+  return attempt(() => {
+    if (base.stage !== 'bind' || result.stage !== 'bind') fail('animation.stage')
+    sameSource(base, result)
+    if (
+      base.winding.some((v, i) => v !== result.winding[i]) ||
+      base.tangents?.some((v, i) => v[3] !== result.tangents?.[i]?.[3]) ||
+      !!base.normals !== !!result.normals ||
+      !!base.tangents !== !!result.tangents ||
+      JSON.stringify(base.uv) !== JSON.stringify(result.uv)
+    )
+      fail('morph.captureUnsupported')
+    return target(key, base, delta(base, result))
+  })
+}
 /** Create and combine shape deltas with source identity checks. */
 export const morph = {
+  compile,
+  sites,
+  bridge,
+  offset,
+  capture,
   target,
   validate,
   delta,

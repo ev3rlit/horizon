@@ -1,4 +1,8 @@
-/** Shape corrections, affine changes and topology-preserving warps. @module */
+/** Compose surface morphs, bridge boundaries and apply shape corrections and affine warps. @module */
+import { mapVertices } from './packed.js'
+import { bindBridge } from './bridge.js'
+export type { SiteMap, SiteSource, Layout } from './sites.js'
+export type { EdgeSample, BridgeOptions } from './bridge.js'
 import {
   add,
   applyCorrections,
@@ -178,6 +182,8 @@ function project(target: { origin: Vector; normal: Vector }, direction: Vector, 
 }
 /** Apply topology-preserving changes to source surfaces. */
 export const deform = {
+  mapVertices,
+  bindBridge,
   /** Apply target weights to a bind-space surface before skinning. */
   morph: applyMorph,
   predictResidual,
@@ -203,3 +209,6 @@ export const deform = {
   ...surface,
   project,
 }
+
+export type { Field, Directions, OffsetOptions, SurfaceRef, Fragment, Row } from './field.js'
+export type { MorphProvider, MorphPlan, MorphSession } from './program.js'

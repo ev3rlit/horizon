@@ -4,6 +4,7 @@ import { compare } from './extract.js'
 import type { Example } from './schema.js'
 import {
   API,
+  assignedSymbol,
   compact,
   fields,
   lineOf,
@@ -77,8 +78,12 @@ export function collectUsage(
   }
 
   function identify(symbol: Symbol, checker: Checker) {
-    const original = originalSymbol(checker, symbol)
-    const node = (original.valueDeclaration ?? original.declarations[0])?.resolve()
+    const member = originalSymbol(checker, symbol)
+    const property = (member.valueDeclaration ?? member.declarations[0])?.resolve()
+    if (!property) return []
+    const original = assignedSymbol(checker, property) ?? member
+    const node =
+      original === member ? property : (original.valueDeclaration ?? original.declarations[0])?.resolve()
     if (!node) return []
     const file = node.getSourceFile()
     const path = portable(relative(root, file.fileName))

@@ -1,3 +1,4 @@
+/** Present a committed procedural world with matching wind inputs and terrain rasters. @module */
 import type { WorldCommit } from 'everlight-engine/worlds'
 import { cadence } from 'everlight-engine/signals'
 import { range } from 'everlight-engine/units'

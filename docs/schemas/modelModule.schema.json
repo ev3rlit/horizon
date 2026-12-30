@@ -201,7 +201,17 @@
   "$defs": {
     "__schema0": {
       "type": "string",
-      "pattern": "^(?!(?:input|tick|seed|result|constructor|prototype)$)[A-Za-z][A-Za-z0-9_]{0,63}$"
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+      "not": {
+        "enum": [
+          "input",
+          "tick",
+          "seed",
+          "result",
+          "constructor",
+          "prototype"
+        ]
+      }
     },
     "__schema1": {
       "type": "string",

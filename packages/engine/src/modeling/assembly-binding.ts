@@ -154,7 +154,7 @@ export function bindModelParts(
         }
         const plan = start(base, items)
         const model = checked(plan.evaluate(plan.source.root.values, true))
-        if (host?.validateCandidate) checked(host.validateCandidate(model))
+        if (host?.validateCandidate) checked(host.validateCandidate(model, plan.source))
         return { source: plan.source, model }
       })
     },

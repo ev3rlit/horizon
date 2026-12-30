@@ -41,7 +41,7 @@ import { checked, fail } from './source.js'
 export type ProjectOpen = Readonly<{
   scope: Scope
   fileRevision?: string
-  validateCandidate?: (candidate: ProjectEvaluation) => Result<void>
+  validateCandidate?: (candidate: ProjectEvaluation, source: ProjectSource) => Result<void>
 }>
 export type ProjectIntent = Readonly<
   { kind: 'preview'; drag: number } | { kind: 'detail'; drag?: number }
@@ -224,9 +224,10 @@ export function openProjectHistory(
       request: number,
       preview = false,
       previous?: ProjectEvaluation,
+      source = plan.source,
     ) {
       const candidate = stamp(checked(plan.evaluate(values, preview, previous)), request)
-      if (validate) checked(validate(candidate))
+      if (validate) checked(validate(candidate, source))
       return candidate
     }
     if (!plans.length || plans.length > 65) fail('project.limit', ['history'])
@@ -335,7 +336,14 @@ export function openProjectHistory(
     ): Transition {
       const { plan, source } = snapshot
       const { base, request } = token
-      const model = evaluate(plan, source.root.values, request, false, previousProjectModel(base, plan))
+      const model = evaluate(
+        plan,
+        source.root.values,
+        request,
+        false,
+        previousProjectModel(base, plan),
+        source,
+      )
       const next = Object.freeze({
         ...snapshot,
         revision: base.revision + 1,
@@ -447,7 +455,14 @@ export function openProjectHistory(
           // The plan still verifies ownership, quality, input signatures
           // and logical costs for every batch, including a cache hit.
           const previous = draft ? (draft.drag === intent.drag ? draft.model : undefined) : warmPreview
-          const model = evaluate(base.plan, values, request, true, previous)
+          const model = evaluate(
+            base.plan,
+            values,
+            request,
+            true,
+            previous,
+            validate ? checked(setProjectValues(base.source, changes)) : base.source,
+          )
           return { kind: 'preview', next: base, preview: { request, drag: intent.drag, model } }
         }
         const source = checked(setProjectValues(base.source, changes))

@@ -131,3 +131,30 @@ test('Giraffe | each planted sole keeps the same footprint through growth and br
   assert.equal(locked.size, 4)
   assert.equal(moment(duration).distance, moment(duration - 0.5).distance)
 })
+
+test('Giraffe | growth preserves unit normals, perpendicular tangents and the tiny glint caps', () => {
+  for (const seconds of [5.6, 11.9]) {
+    const world = frame(seconds)
+    for (const { id, mesh } of world.instances) {
+      if (id === 'floor') continue
+      const { normals: n, tangents: t, positions: p, indices } = world.meshes.find((m) => m.id === mesh)!
+      let error = 0
+      for (let i = 0, j = 0; i < n.length; i += 3, j += 4) {
+        error = Math.max(error, Math.abs(Math.hypot(n[i], n[i + 1], n[i + 2]) - 1))
+        if (t) error = Math.max(error, Math.abs(n[i] * t[j] + n[i + 1] * t[j + 1] + n[i + 2] * t[j + 2]))
+      }
+      assert.ok(error <= 1e-5, mesh + ' ' + error)
+      if (mesh !== 'eyes_glint') continue
+      for (let i = 0; i < indices.length; i += 3) {
+        const edge = (k: number) =>
+          [0, 1, 2].map((c) => p[3 * indices[i + k] + c] - p[3 * indices[i] + c])
+        const [x, y, z] = edge(1),
+          [a, b, c] = edge(2)
+        assert.ok(
+          Math.hypot(y * c - z * b, z * a - x * c, x * b - y * a) > 1e-12,
+          seconds + ' triangle ' + i / 3,
+        )
+      }
+    }
+  }
+})
