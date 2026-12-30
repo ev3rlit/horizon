@@ -291,6 +291,8 @@
 
 **모핑 API 문서 보강 요청(2026-12-30).** 사용자는 공개 함수에서 실행 예제로 바로 이동하고, 함수마다 매개변수의 제약과 합성 방법, 실패한 입력을 복구하는 방법을 확인할 수 있게 해 달라고 요청했다. [모핑 가이드](../guides/presentation/morphing.ko.md)는 일곱 예제를 독립적으로 실행할 수 있게 구성한다. [호출 경로](../../packages/capability/tests/catalog.test.ts)와 [문서의 코드](../../tests/api-guide-morphing.test.ts)를 각각 검증한다.
 
+**기린 대회전(2026-12-30).** 사용자는 기린의 성장과 보행을 [단일 HTML 탐색 예제](../../examples/giraffe-spin/play.ko.md)에 재사용하고 GPT Sites에도 배포하도록 요청했다. WASD와 Shift로 이동하고 F로 두 체형을 오간다. 첫 화면 피드백에 따라 화면 제목은 제거하고 조작 안내는 유지했다. 풀과 나뭇잎의 세부 무늬는 실행할 때 생성한다.
+
 ## Progressive Composition
 
 **독립 기술 기획과 설계 피드백(2026-12-29).** 사용자는 EMBER 조립에서 경험한 점진적 합성을 [Progressive Composition](../features/progressive-composition/proposal.ko.md)이라는 독립적인 엔진 기술로 기획하기로 했다. 기존 함수 합성과 선언형 아키텍처를 최대한 활용해 더 적은 코드로 다양한 연산을 표현하고, [설계 피드백](../features/progressive-composition/feedback.ko.md)을 여러 차례 주고받는다. [기존 엔진 실험](../features/progressive-composition/baseline.ko.md)과 [단계별 개발 계획](../features/progressive-composition/development.ko.md)을 바탕으로 [02 Max](../features/progressive-composition/prompt.ko.md#design)에서 설계를 다듬기로 했다. 당시 공개 API와 첫 버전의 입력 범위, 성능 목표는 검토 대상이었다.

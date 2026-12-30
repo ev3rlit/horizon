@@ -2,9 +2,9 @@
 
 **3D RTS · [DESK WAR](deskwar/README.md)** — `npm --prefix examples/deskwar run dev` 후 [5192](http://127.0.0.1:5192/)에서 실행합니다. 아군을 드래그하고 적색 본부를 우클릭하세요. 단일 HTML은 `npm --prefix examples/deskwar run build`로 `artifacts/deskwar/DeskWar.html`에 만듭니다.
 
-**바로 플레이** · [Everlight UI Demo](uidemo/UIDemo.html) · [여우숲 수호전](foxglove/Foxglove.html) · [소금등대](saltwake/Saltwake.html) · [접힌 달](inkfold/Inkfold.html) · [도토리 원정대](mossmarch/Mossmarch.html) · [Spellimals](spellimals/Spellimals.html)
+**바로 플레이** · [기린 대회전](giraffe-spin/index.html) · [Everlight UI Demo](uidemo/UIDemo.html) · [여우숲 수호전](foxglove/Foxglove.html) · [소금등대](saltwake/Saltwake.html) · [접힌 달](inkfold/Inkfold.html) · [도토리 원정대](mossmarch/Mossmarch.html) · [Spellimals](spellimals/Spellimals.html)
 
-원하는 HTML 파일을 내려받아 브라우저에서 여세요. 그림과 소리, 필요한 글꼴과 이용 허락문을 담아 네트워크 연결 없이 실행됩니다. 각 폴더의 `index.html`은 개발용 진입점입니다.
+원하는 HTML 파일을 내려받아 브라우저에서 여세요. 그림과 소리, 필요한 글꼴과 이용 허락문을 담아 네트워크 연결 없이 실행됩니다. [기린 대회전](giraffe-spin/play.ko.md)은 `index.html` 자체가 배포본입니다. 다른 예제의 `index.html`은 개발용 진입점입니다.
 
 소스에서 실행하려면 저장소 루트에서 Node.js 24와 `npm ci`로 준비합니다. 게임에 따라 아래 명령 하나를 골라 실행한 뒤 제목 옆의 주소를 여세요.
 
