@@ -21,6 +21,7 @@
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
 | [Everlight Procedural Morphing](#procedural-morphing) | 기린의 성장에서 출발해 변형 결과를 다시 합성할 수 있는 독립 기술을 기획한다. 기존 선언과 함수 합성을 활용해 더 적은 코드로 다양한 변형을 표현한다. | 2026-12-30 |
+| [Everlight IR-driven Tree Shaking](#ir-driven-tree-shaking) | 선언에서 필요한 실행 구현을 분석하는 독립 기술을 기획한다. 패키지별 Subpath Exports와 기존 함수 합성을 함께 고려한다. | 2026-12-30 |
 | [Progressive Composition](#progressive-composition) | 한 합성에 새 선언을 더하고 유효한 중간 결과를 미리 본다. 한 번에 확정한 작업에서도 대화로 요청한 수정은 따로 되돌린다. | 2026-12-29 |
 | [Everlight Live Runtime](#everlight-live-runtime) | 에디터와 실행 중인 게임에서 선언·함수와 허용된 상태 변경을 다루는 공통 기술이다. [Live Canvas](#everlight-live-canvas)는 첫 활용 사례다. | 2026-12-29 |
 | [Graphics v3 대규모 월드와 원경](#graphics-v3-대규모-월드와-원경) | 원본 FHD·4K에서 대규모 메시를 표현할 일곱 기술과 추가 자료 83종의 [02 설계](../features/graphics/v3/architecture.ko.md)를 기준으로 [03 구현·통합](../features/graphics/v3/delivery.ko.md)을 진행한다. | 2026-12-28 |
@@ -300,6 +301,12 @@
 **기린 대회전의 질주와 점프(2026-12-30).** 사용자는 지면에 붙어 보이는 달리기를 실제 영상에 맞춰 다듬고 Space로 매번 다른 자세로 점프하기를 요청했다. 먹기는 E로 옮겼다. [달리기와 점프](../../examples/giraffe-spin/athletics.js)는 기존 기린의 관절과 체형을 사용한다. [참고 영상과 조작 안내](../../examples/giraffe-spin/play.ko.md)에 실제 접지 순서와 게임에서 강조한 공중 동작을 구분해 기록했다.
 
 **기린 대회전의 행동과 궤적(2026-12-30).** 사용자는 점프 규칙을 게임에 두고 기린의 행동에 기존 Ability를 활용하기로 했다. [행동 선언](../../examples/giraffe-spin/abilities.ts)은 동기 `ability`로 먹기, 점프, 진화와 중단 조건을 합성한다. 게임이 중력과 이륙·착지를 정하고 [궤적 예측](../../packages/trajectory/src/predict.ts)은 `@everlight/trajectory/predict`에서도 독립적으로 가져온다. 선언형 입력 장치와 매핑은 사용자가 별도로 기획한다. IR 분석을 통한 범용 트리 셰이킹과 다른 패키지로의 적용 범위는 추후 논의한다.
+
+<a id="ir-driven-tree-shaking"></a>
+
+## Everlight IR-driven Tree Shaking
+
+**독립 기술 기획 요청(2026-12-30).** 사용자는 기린 예제에서 시험한 IR 분석을 독립적인 엔진 기술로 기획하고 패키지별 Subpath Exports를 함께 고려하도록 요청했다. 기존 함수 합성과 선언형 아키텍처를 최대한 활용한다. [기획안](../features/ir-driven-tree-shaking/proposal.ko.md) · [단계별 개발 계획](../features/ir-driven-tree-shaking/development.ko.md) · [모드별 프롬프트](../features/ir-driven-tree-shaking/prompt.ko.md). 구체적인 공개 경로, 지원 범위와 측정 목표는 설계 전 제안이다.
 
 ## Progressive Composition
 
