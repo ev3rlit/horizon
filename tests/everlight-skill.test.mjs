@@ -72,6 +72,7 @@ test('one repo skill exposes the four entry points, each note and all referenced
   assert.deepEqual(ids(lookup(notes, 'get', 'patterns')), [
     'patterns/cache-invalidation',
     'patterns/conditional-grant',
+    'patterns/continuous-skin',
     'patterns/distance-representation',
     'patterns/ecological-distribution',
     'patterns/large-scale-instancing',
@@ -201,6 +202,9 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
     ]),
     ...basaltNotes.map(([term, key, id]) => [term, 'rendering/basalt#' + key, id, 'basalt-reach']),
     ['기린', 'tools/live-runtime#giraffe', 'guides/live-canvas', 'modeling/giraffe'],
+    ['피부 연결', 'tools/live-runtime#giraffe', 'patterns/continuous-skin', 'modeling/giraffe'],
+    ['continuous skin', 'tools/live-runtime#giraffe', 'patterns/continuous-skin', 'modeling/giraffe'],
+    ['growth animation', 'tools/live-runtime#giraffe', 'patterns/continuous-skin', 'modeling/giraffe'],
     ['motorcycle', 'tools/live-runtime#motorcycle', 'guides/live-canvas', 'modeling/motorcycle'],
     [
       'parametric modeling',

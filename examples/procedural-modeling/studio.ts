@@ -41,6 +41,7 @@ export function studioFor<Model>(
       rest: RenderWorld,
       body: Model,
     ) => ((seconds: number, actionTime?: number) => RenderWorld) | undefined
+    present?: (rest: RenderWorld, body: Model) => (pose: RenderWorld) => RenderWorld
   },
 ) {
   return async function viewModel(
@@ -68,13 +69,15 @@ export function studioFor<Model>(
     }
     let rest: RenderWorld
     let sample: ReturnType<NonNullable<typeof scene.motion>>
+    let present: ReturnType<NonNullable<typeof scene.present>> | undefined
     try {
       rest = worldFor(model, matte)
       sample = scene.motion?.(rest, model)
+      present = scene.present?.(rest, model)
       view = await renderer.view({
         id: 'pickup',
         document: measure ? render.define('PickupRevision', scene.document, editStamp) : scene.document,
-        world: rest,
+        world: present ? present(rest) : rest,
         camera,
         size,
         jitter: true,
@@ -103,6 +106,7 @@ export function studioFor<Model>(
         revision++
         rest = worldFor(next, finish)
         sample = scene.motion?.(rest, next)
+        present = scene.present?.(rest, next)
       }
       // Pose versions are local to this render view. Every pose starts from the
       // same authored meshes, including after a partial assembly or an undo.
@@ -110,7 +114,7 @@ export function studioFor<Model>(
       const moved = !changed && shown !== pose
       if (moved) revision++
       if (changed || moved || cam !== camera || dim !== size) {
-        const world = changed || moved ? { ...pose, revision } : undefined
+        const world = changed || moved ? { ...(present ? present(pose) : pose), revision } : undefined
         await view.update({ camera: cam, size: dim, ...(world && { world }) })
         shown = pose
         stillFrames = 0

@@ -1,5 +1,7 @@
 import { coatMaterials } from './coat'
+import type { Environment } from '../rally/environment'
 import { groom } from './groom'
+import { bindThroat } from './throat'
 import { animateCastella, walkingFloor } from './walk'
 import { render } from '@everlight/rendering'
 import {
@@ -68,10 +70,11 @@ const floor = declareField('rally.ground', f.clamp(f.add(1, f.multiply(0, f.coor
   unit: 'normalized',
   range: [0, 1],
 })
-export const castellaStudio = studioFor<Exhibit>((env) => {
+export function giraffeSet(env: Environment) {
   const stage = photoStage(env, 'castella', floor)
   return {
     motion: animateCastella,
+    present: bindThroat,
     document: render.define(
       'CastellaPortrait',
       stage.document,
@@ -82,7 +85,7 @@ export const castellaStudio = studioFor<Exhibit>((env) => {
       render.remove('shadow.contacts', 'feature'),
       contactShadows({ length: 0.085, thickness: 0.01, steps: 24 }),
     ),
-    world({ artifact, dimensions }, _, revision) {
+    world({ artifact, dimensions }: Exhibit, _: boolean, revision: number) {
       const room = stage.world(
         artifact,
         revision,
@@ -116,7 +119,8 @@ export const castellaStudio = studioFor<Exhibit>((env) => {
       )
     },
   }
-})
+}
+export const castellaStudio = studioFor<Exhibit>(giraffeSet)
 export const castellaPivot = (shot: string): Vec3 =>
   shot === 'face' ? [0.066, 1.694, -0.63] : [0, 0.988, -0.133]
 export function castellaLens(shot: string, aspect: number) {

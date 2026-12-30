@@ -162,6 +162,7 @@ export function strideAt(seconds: number) {
       front,
       side,
       phase: p,
+      duty: limb.duty,
       planted: p < limb.duty,
       hip,
       knee,

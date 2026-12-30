@@ -5,7 +5,7 @@ parent: patterns
 title: 공개 모델링 함수로 부품과 곡면 합성하기
 summary: 설계 치수와 조립 단위는 선언에 남기고 반복·단면·표면 연산을 기존 엔진에서 찾는다.
 keywords: [procedural modeling, parametric modeling, modeling, 부품 합성, 모델링, 함수 합성, 곡면, 단면, 잔털, 표면 연결, surface sampling, bridge loops, sweep, ellipsoid, tube, repeatRadial]
-related: [guides/live-canvas, verification/modeling]
+related: [patterns/continuous-skin, guides/live-canvas, verification/modeling]
 guideRefs: [presentation/modeling#parts]
 exampleRefs: [modeling/giraffe, modeling/motorcycle]
 tests: [tests/progressive-modeling-parts.test.ts, tests/progressive-castella-limbs.test.ts, tests/progressive-castella-groom.test.ts]
@@ -25,6 +25,6 @@ tests: [tests/progressive-modeling-parts.test.ts, tests/progressive-castella-lim
 | 호스·바퀴·덮개 | `modeling.curvePath`, `modeling.tube`, `modeling.spin`, `modeling.ring`, `modeling.pad` | 경로 양끝과 회전축, 안지름과 바깥지름의 관계를 확인한다. |
 | 피부 연결과 표면 분포 | `modeling.bridgeLoops`, `modeling.surfaceSampler` | 표시용 메시의 경계 순서, 면적과 밀도를 확인한다. 털의 방향과 길이는 대상이 정한다. |
 
-작성 함수가 만든 데이터는 `modeling.modelAssemblySource`로 조립하고 `progressive.assembly`로 보이는 순서를 정한다. 실제 이동, 카메라, 보행, 시간에 따른 표정은 표시 단계에서 다룬다. [확인할 경계](../verification/modeling.md)를 먼저 고른다.
+작성 함수가 만든 데이터는 `modeling.modelAssemblySource`로 조립하고 `progressive.assembly`로 보이는 순서를 정한다. 실제 이동, 카메라, 보행, 시간에 따른 표정은 표시 단계에서 다룬다. 생물은 [성장과 피부 연결](continuous-skin.md)에서 움직임에 맞는 연결 방식을 고른 뒤 [검증할 경계](../verification/modeling.md)를 정한다.
 
 새 공통 연산은 입력과 출력, 단위와 실패 조건을 예제 이름 없이 설명할 수 있을 때 추린다. 다른 대상에서도 사용할 수 있는지 확인하고, 기존 함수로 합성되면 그 식을 우선한다. 반복되는 계산만 공개하고 품종별 비율, 보행 주기, 부품별 재질 같은 선택은 예제에 둔다.

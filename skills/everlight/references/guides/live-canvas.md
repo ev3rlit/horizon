@@ -5,10 +5,10 @@ parent: guides
 title: 기린과 모터사이클을 Live Canvas에서 조립하기
 summary: 전체 화면을 유지하며 외부 대화의 수정을 별도 이력에 남기고 같은 실행에서 계속 조립한다.
 keywords: [Live Canvas, Live Runtime, Progressive Composition, live authoring, giraffe, motorcycle, 기린, 모터사이클, 오토바이, 라이브 캔버스, 실시간 모델링, 미리보기, 조립, 되돌리기]
-related: [patterns/parametric-modeling, verification/modeling]
+related: [patterns/parametric-modeling, patterns/continuous-skin, verification/modeling]
 guideRefs: [tools/live-runtime#giraffe, tools/live-runtime#motorcycle]
 exampleRefs: [modeling/giraffe, modeling/motorcycle]
-tests: [tests/live-runtime/progressive.test.ts, tests/live-runtime/castella-camera.mjs, tests/live-runtime/progressive-saddle.mjs]
+tests: [tests/live-runtime/progressive.test.ts, tests/live-runtime/castella-camera.mjs, tests/live-runtime/castella-growth.mjs, tests/live-runtime/progressive-saddle.mjs]
 ---
 
 먼저 사용자가 바꾸고 싶은 순간을 정한다. 기린은 머리까지 보이면 귀 너비를, 모터사이클은 차체가 잡히면 시트 높이를 바꿀 수 있다. 다른 대상을 만들 때도 사용자가 판단할 만한 변화에서 조립을 끊는다.
@@ -16,6 +16,7 @@ tests: [tests/live-runtime/progressive.test.ts, tests/live-runtime/castella-came
 | 대상 | 시작 | 자세한 명령과 입력 범위 |
 | --- | --- | --- |
 | 기린 | `npm run live:giraffe` | [몸통부터 꼬리까지](../../../../docs/guides/tools/live-runtime.ko.md#giraffe) |
+| 완성한 기린의 성장과 보행 | `npm run live:giraffe -- --assembled`로 시작하고 출력된 관람 주소에 `&motion=grow`를 붙인다. | [체형·시선·피부 연결](../patterns/continuous-skin.md) |
 | 모터사이클 | `npm run live:moto` | [바퀴부터 마감까지](../../../../docs/guides/tools/live-runtime.ko.md#motorcycle) |
 
 1. 사용자가 실시간 관람을 요청하면 같은 모델의 열린 세션부터 확인한다. 새로 열 때는 실행기가 출력한 주소를 쓰고 접속 파일과 토큰은 노출하지 않는다. 전체 화면에는 모델을 두고 대화는 기존 채팅에서 받는다. 사용자가 카메라를 직접 돌릴 수 있게 현재 시점과 확대율을 유지한다.

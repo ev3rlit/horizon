@@ -1,10 +1,12 @@
 import * as modeling from 'everlight-engine/modeling'
 import { halton, type Mesh } from '@everlight/rendering/host'
 import { add, cross, dot, mul, sub, unit } from 'everlight-engine/geometry'
+import { bindThroatCoat } from './coat'
 
 // A separate batch per moving surface. Millimetres at the tip, half width at
 // the root. Triangles are drawn from both sides and shaded like the skin.
 const growth = {
+  throat_coat: { count: 1250, lift: 3.9, length: 6.1, radius: 0.52, flow: [0, -0.55, 1] },
   barrel_coat: { count: 16000, lift: 5.2, length: 8.2, radius: 0.61, flow: [0, -0.8, 1] },
   head_honey: { count: 4600, lift: 3.2, length: 5, radius: 0.46, flow: [0, 0.4, 1] },
   forelegs_coat: { count: 3200, lift: 3.4, length: 5.6, radius: 0.46, flow: [0, -1, 0.13] },
@@ -13,7 +15,11 @@ const growth = {
 
 // Sample equal areas, including at the poles of the sheets. Sorted samples
 // retain the left/right halves used by bindStride without consulting x.
-export function down(source: Mesh, joined = false): Mesh | undefined {
+export function down(
+  source: Mesh,
+  joined = false,
+  record?: (face: number, r: number, v: number) => void,
+): Mesh | undefined {
   const profile = growth[source.id as keyof typeof growth]
   if (!profile) return
   const count = joined
@@ -44,7 +50,8 @@ export function down(source: Mesh, joined = false): Mesh | undefined {
     const noise = (base: number) => halton(i + 1, base)
     const t = ((i + noise(2)) / count) * sample.length
     const half = Math.floor(t)
-    const { point: o, normal } = sample[half](t - half, noise(3), noise(5))
+    const { point: o, normal, face } = sample[half](t - half, noise(3), noise(5))
+    record?.(face, noise(3), noise(5))
     const q = joined ? Math.min(1, Math.max(0, (0.82 - o[1]) / 0.26)) : 0
     const mix = (body: number, limb: number) => body + q * (limb - body)
     const flow = [0, mix(profile.flow[1], leg.flow[1]), mix(profile.flow[2], leg.flow[2])]
@@ -71,4 +78,40 @@ export function down(source: Mesh, joined = false): Mesh | undefined {
   }
   const id = source.id.replace('_coat', '_down_coat').replace('_honey', '_down_honey')
   return { id, positions, normals, tangents, indices }
+}
+
+// Keep each strand on one material point while the throat bends. Its comb
+// direction follows the change of the local normal, with no new sampling.
+export function bindDown(skin: Mesh) {
+  const roots: { sample: (p: Float32Array) => number[]; a: number[]; n: number[] }[] = []
+  const hair = bindThroatCoat(
+    down(skin, false, (face, r, v) => {
+      const u = Math.sqrt(r)
+      const weights = [1 - u, u * (1 - v), u * v]
+      const sample = (p: Float32Array) =>
+        [0, 1, 2].map((k) =>
+          weights.reduce((sum, w, j) => sum + w * p[skin.indices[3 * face + j] * 3 + k], 0),
+        )
+      roots.push({ sample, a: sample(skin.positions), n: unit(sample(skin.normals)) })
+    })!,
+  )
+  return (posed: Mesh, scale: number): Mesh => {
+    const positions = hair.positions.slice(),
+      normals = hair.normals.slice(),
+      tangents = hair.tangents!.slice()
+    roots.forEach(({ sample, a, n }, i) => {
+      const b = sample(posed.positions),
+        m = unit(sample(posed.normals))
+      const axis = cross(n, m),
+        k = 1 / Math.max(0.0001, 1 + dot(n, m))
+      const turn = (v: number[]) => add(add(v, cross(axis, v)), mul(cross(axis, cross(axis, v)), k))
+      for (let j = 3 * i; j < 3 * i + 3; j++) {
+        const read = (p: Float32Array, offset: number) => [p[offset], p[offset + 1], p[offset + 2]]
+        positions.set(add(b, mul(turn(sub(read(positions, 3 * j), a)), scale)), 3 * j)
+        normals.set(turn(read(normals, 3 * j)), 3 * j)
+        tangents.set(turn(read(tangents, 4 * j)), 4 * j)
+      }
+    })
+    return { ...hair, positions, normals, tangents, upload: 'immediate' }
+  }
 }

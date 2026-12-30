@@ -23,6 +23,7 @@ const editorProjects = {
 export async function startLiveHost({
   profile = 'headless',
   model = 'talus',
+  assembled = false,
   project,
   observeFrame,
   listen = ['http'],
@@ -78,7 +79,8 @@ export async function startLiveHost({
       if (profile !== 'headless') {
         const { createLiveModel, createLiveUI } =
           await import('../packages/editor/src/live/documents.ts')
-        const open = project ?? (profile === 'canvas' ? undefined : await editorProjects[model]())
+        const open =
+          project ?? (profile === 'canvas' && !assembled ? undefined : await editorProjects[model]())
         session.register(createLiveModel({ id: model, open }))
         if (profile === 'editor-game') session.register(createLiveUI())
       }

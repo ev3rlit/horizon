@@ -50,6 +50,7 @@ type Task = {
   camera: ReturnType<typeof lens>
 }
 type Hooks = {
+  grow?: boolean
   read?: (s: Snapshot) => void
   present?: (doc: ProjectDocument, state: Snapshot) => void
   fault?: (e: unknown) => void
@@ -90,6 +91,10 @@ export function viewCanvas(
   walk = false,
 ) {
   const { studio: createStudio, camera, center } = exhibits[model]
+  const growth =
+    hooks.grow && model === 'castella'
+      ? import('../../../../examples/procedural-modeling/castella/film')
+      : undefined
   let motionStart: number | undefined
   const stride = play && walk && model === 'castella' ? walkingClock() : undefined
   const elapsed = () => {
@@ -211,7 +216,7 @@ export function viewCanvas(
         report(rendering, 'failed', ++frame, device, { message: String(error).slice(0, 240) })
     }
     const queue = frameQueue<Task>(async (task, sample, current) => {
-      const { snapshot, size, camera } = task
+      const { snapshot, size } = task
       rendering = snapshot
       const local = snapshot === displayedSnapshot
       // Finish the first presentation of a revision even during a continuous
@@ -264,11 +269,24 @@ export function viewCanvas(
           throw error
         }
       }
-      studio ??= await createStudio(hardware, lighting, body, camera, size, false)
+      const film = growth && (await growth)
+      if (!visible()) return false
+      studio ??= await (film?.growthStudio ?? createStudio)(
+        hardware,
+        lighting,
+        body,
+        task.camera,
+        size,
+        false,
+      )
       if (!visible()) return false
       // A viewer's clock survives camera gestures and document revisions.
       // Use elapsed time, independent of frame rate and GPU completion.
       const seconds = play ? elapsed() : undefined
+      const camera =
+        film && !task.free
+          ? film.growthLens(seconds ?? 0, size[0] / size[1], body.dimensions.neckLength)
+          : task.camera
       const travel = seconds === undefined ? undefined : stride?.read(seconds)
       if (stride && seconds !== undefined) {
         const action = stride.standing(seconds) ? 'stand' : 'walk'

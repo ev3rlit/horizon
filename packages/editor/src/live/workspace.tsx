@@ -191,7 +191,9 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
     const api = query.get('api') === 'webgpu' ? 'webgpu' : 'webgl2'
     const shot = liveShot(model, query.get('shot'))
     const motion = query.get('motion')
+    const grow = model === 'castella' && motion === 'grow'
     const play =
+      grow ||
       motion === 'play' ||
       motion === 'walk' ||
       (motion !== 'still' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -200,8 +202,9 @@ export function LiveWorkspace({ spectator, model }: { spectator: boolean; model:
       api,
       shot,
       spectator
-        ? {}
+        ? { grow }
         : {
+            grow,
             present(doc, state) {
               set({ doc, state })
               setError('')

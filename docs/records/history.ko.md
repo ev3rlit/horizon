@@ -304,6 +304,8 @@
 
 **기린과 모터사이클의 공통 모델링 연산(2026-12-30).** 사용자는 가이드에서 대상을 기린으로 부르고 두 예제의 재사용 가치가 높은 연산을 엔진과 스킬에 반영하도록 요청했다. [공개 모델링 함수](../guides/presentation/modeling.ko.md#parts)로 부품·반복·단면과 곡면을 선언하고 표시 단계에서는 경계를 연결하고 표면을 샘플링한다. 기린의 형상과 입력은 [한 파일](../../examples/procedural-modeling/castella/design.ts)에 둔다. 예제별 체형·보행·재질은 각 예제에 남긴다. 가이드에는 `npm run live:giraffe`를 쓰고 기존 실행 명령과 저장한 프로젝트의 식별자는 유지한다.
 
+**기린의 성장과 전신 연결(2026-12-30).** 사용자는 기린이 자라면서 얼굴이 성숙하고 목이 상대적으로 가늘어지길 요청했다. [체형과 보행](../guides/tools/live-runtime.ko.md#giraffe)은 원본을 유지한 채 표시 단계에서 합성한다. 한 부위의 이음새를 지적하면 같은 피부로 이어져야 할 다른 부위까지 함께 살핀다. [Everlight 스킬](../../skills/everlight/references/patterns/continuous-skin.md)에 관절의 움직임에 따른 연결 방식과 전신·근접 화면의 비교 기준을 남긴다.
+
 <a id="실시간-공동-제작"></a>
 
 ## Everlight Live Runtime

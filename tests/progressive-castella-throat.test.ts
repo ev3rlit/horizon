@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { modelWorld, rotate, type Mesh, type RenderWorld, type Vec3 } from '@everlight/rendering/host'
+import { readModelProjectSync } from 'everlight-engine/authoring'
+import { cross, dot, sub, unit } from 'everlight-engine/geometry'
+import { compileModelProject } from 'everlight-engine/modeling'
+import type { Result } from 'everlight-engine/result'
+import { transform } from 'everlight-engine/spatial'
+import { bindPortrait } from '../examples/procedural-modeling/castella/coat.ts'
+import { castellaProject } from '../examples/procedural-modeling/castella/design.ts'
+import { groom } from '../examples/procedural-modeling/castella/groom.ts'
+import { growPose, moment } from '../examples/procedural-modeling/castella/growth.ts'
+import { bindThroat, throatCuts } from '../examples/procedural-modeling/castella/throat.ts'
+import { animateCastella } from '../examples/procedural-modeling/castella/walk.ts'
+
+function read<T>(r: Result<T>) {
+  if (!r.ok) assert.fail(JSON.stringify(r.error))
+  return r.value
+}
+const source = read(readModelProjectSync(castellaProject()))
+const plan = read(compileModelProject(source))
+const mesh = (world: RenderWorld, id: string) => world.meshes.find((m) => m.id === id)!
+const at = (p: Float32Array, i: number): Vec3 => [p[3 * i], p[3 * i + 1], p[3 * i + 2]]
+
+function edges({ indices, positions }: Mesh) {
+  const size = positions.length / 3
+  const keys = new Set<number>()
+  for (let i = 0; i < indices.length; i += 3)
+    for (let j = 0; j < 3; j++) keys.add(indices[i + j] * size + indices[i + ((j + 1) % 3)])
+  return (a: number, b: number) => keys.has(a * size + b)
+}
+
+// Matching coordinates alone would pass with the old hidden caps intact.
+// Every edge on each side must occur only once, with opposing windings.
+function checkBoundary(world: RenderWorld, id: string, ring: number[], offset: number) {
+  const part = mesh(world, id),
+    skin = mesh(world, 'throat_coat')
+  const contains = edges(part),
+    joined = edges(skin)
+  const row = world.instances.find((r) => r.mesh === id)!
+  const s = row.scale ?? 1
+  const scale: Vec3 = typeof s === 'number' ? [s, s, s] : s
+  const frame = transform.trs(row.position, row.rotation!, scale)
+  ring.forEach((i, k) => {
+    const next = (k + 1) % ring.length
+    const left = contains(i, ring[next]),
+      right = contains(ring[next], i)
+    assert.notEqual(left, right, id)
+    assert.equal(left, joined(offset + next, offset + k))
+    assert.equal(right, joined(offset + k, offset + next))
+    const p = transform.applyPoint(frame, at(part.positions, i))
+    const [x, y, z] = at(part.normals, i)
+    const normal = unit(rotate(row.rotation!, [x / scale[0], y / scale[1], z / scale[2]]))
+    assert.ok(Math.hypot(...sub(p, at(skin.positions, offset + k))) < 1e-6)
+    assert.ok(dot(normal, at(skin.normals, offset + k)) > 0.99999)
+  })
+}
+
+function checkSurface(skin: Mesh) {
+  const p = (i: number) => at(skin.positions, i)
+  for (let j = 0; j < skin.indices.length; j += 3) {
+    const a = skin.indices[j],
+      b = skin.indices[j + 1],
+      c = skin.indices[j + 2]
+    const n = unit(cross(sub(p(b), p(a)), sub(p(c), p(a))))
+    const facing = [a, b, c].reduce((sum, i) => sum + dot(n, at(skin.normals, i)), 0)
+    assert.ok(facing > 0, 'fold near face ' + j / 3)
+  }
+}
+
+// Simulate the renderer's two UNORM8 channels, then compare the actual
+// 3D pigment coordinates on either side of each material boundary.
+function checkCoat(rest: RenderWorld, base: number[], rim: number[]) {
+  const neck = mesh(rest, 'barrel_coat')
+  const head = bindPortrait(mesh(rest, 'head_honey'))
+  const throat = mesh(rest, 'throat_coat')
+  const pigment = (m: Mesh, i: number, start: number, span: number): Vec3 => {
+    const byte = (j: number) => Math.round(Math.min(1, Math.max(0, m.colors![4 * i + j])) * 255)
+    return [m.uvs![2 * i], m.uvs![2 * i + 1], start + (span * (byte(0) + byte(1) / 255)) / 255]
+  }
+  const throatAt = (i: number) => pigment(throat, i, -0.86, 0.66)
+  const row = rest.instances.find((r) => r.mesh === head.id)!
+  const frame = transform.trs(row.position, row.rotation!, [1, 1, 1])
+  base.forEach((i, k) => {
+    assert.ok(Math.hypot(...sub(pigment(neck, i, -0.7, 1.2), throatAt(k))) < 0.00002)
+  })
+  rim.forEach((i, k) => {
+    const headAt = transform.applyPoint(frame, pigment(head, i, -1, 0.75))
+    const v = throat.positions.length / 3 - rim.length + k
+    assert.ok(Math.hypot(...sub(headAt, throatAt(v))) < 0.00002)
+  })
+}
+
+for (const preview of [true, false])
+  test(
+    'Giraffe | continuous throat at each neck limit, through walking and turning · ' +
+      (preview ? 'preview' : 'full'),
+    () => {
+      for (const neckLength of [345, 565, 765]) {
+        const model = read(plan.evaluate({ ...source.root.values, neckLength }, preview))
+        const rest = groom(modelWorld(model.artifact), neckLength)
+        const { base, rim } = throatCuts(rest, neckLength)!
+        const moving = animateCastella(rest, model)!
+        const present = bindThroat(rest, model)
+        const reference = present(rest)
+        checkCoat(reference, base, rim)
+        for (const t of [0.7, 5.6, 9.6, 10.7, 11.9]) {
+          const { travel, glance, body } = moment(t)
+          const scene = present(growPose(moving(t, travel), body, neckLength, glance, travel, rest))
+          const skin = mesh(scene, 'throat_coat')
+          checkBoundary(scene, 'barrel_coat', base, 0)
+          checkBoundary(scene, 'head_honey', rim, skin.positions.length / 3 - rim.length)
+          checkSurface(skin)
+          for (const id of ['throat_coat', 'throat_down_coat']) {
+            const posed = mesh(scene, id),
+              bound = mesh(reference, id)
+            assert.equal(posed.indices, bound.indices)
+            assert.equal(posed.uvs, bound.uvs)
+            assert.equal(posed.colors, bound.colors)
+            assert.ok(posed.positions.every(Number.isFinite) && posed.normals.every(Number.isFinite))
+          }
+        }
+      }
+    },
+  )

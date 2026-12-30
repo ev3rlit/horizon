@@ -5,11 +5,12 @@ import { readModelProjectSync } from 'everlight-engine/authoring'
 import { startLiveHost } from './live-host.mjs'
 
 const {
-  values: { profile, port, api, model: requested, open },
+  values: { profile, port, api, model: requested, open, assembled },
 } = parseArgs({
   options: {
     profile: { type: 'string', default: 'canvas' },
     model: { type: 'string' },
+    assembled: { type: 'boolean', default: false },
     open: { type: 'string' },
     port: { type: 'string', default: '5743' },
     api: { type: 'string', default: 'webgpu' },
@@ -34,6 +35,7 @@ const model = requested ?? project?.root.id ?? 'talus'
 const host = await startLiveHost({
   profile,
   model,
+  assembled,
   project,
   origin,
   listen: process.platform === 'win32' ? ['http', 'ws'] : ['http', 'ws', 'unix'],

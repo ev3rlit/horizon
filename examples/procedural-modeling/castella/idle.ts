@@ -3,6 +3,7 @@ import { time } from 'everlight-engine/time'
 import { axisRotation, rotate, type Mesh, type Vec3 } from '@everlight/rendering/host'
 import type { Exhibit } from '../studio'
 import { bindEyelids } from './eyelids'
+import { earFlex } from './temples'
 
 // Each gesture has its own cadence. Keys are seconds and a signed fraction of travel.
 const gesture = (...keys: [number, number][]) => curve.hermite(keys.map(([x, y]) => ({ x, y })))
@@ -50,16 +51,16 @@ const tail: Joint[] = [
     axis: [-0.1, 0, 1],
   },
   {
-    pivot: [0, 0.965, 0.447],
-    weight: (_, y) => ramp((0.967 - y) / 0.095),
+    pivot: [0, 0.932, 0.478],
+    weight: (_, y) => ramp((0.932 - y) / 0.095),
     angle: (p) => p.base * 0.41,
     axis: [-0.1, 0, 1],
   },
 ]
 function ears(neckLength: number): Joint[] {
   return [-1, 1].flatMap((side) => {
-    const pivot: Vec3 = [side * 0.144, 1.743 + (neckLength - 565) / 1000, -0.55]
-    const weight = (x: number) => ramp((side * x - 0.139) / 0.049)
+    const pivot: Vec3 = [side * 0.168, 1.748 + (neckLength - 565) / 1000, -0.532]
+    const weight = (x: number) => ramp((side * x - 0.14) / 0.066)
     const signal = (p: Pose) => side * (side < 0 ? p.left : p.right)
     return [
       { pivot, weight, angle: (p) => 0.53 * signal(p), axis: [0, 0, 1] },
@@ -70,8 +71,9 @@ function ears(neckLength: number): Joint[] {
 
 function bindJoints(mesh: Mesh, joints: Joint[]) {
   const bindings = joints.map(({ pivot, weight, angle, axis }) => {
-    const influence = Float32Array.from({ length: mesh.positions.length / 3 }, (_, i) =>
-      weight(mesh.positions[3 * i], mesh.positions[3 * i + 1]),
+    const influence = Float32Array.from(
+      { length: mesh.positions.length / 3 },
+      (_, i) => weight(mesh.positions[3 * i], mesh.positions[3 * i + 1]) * earFlex(mesh, i),
     )
     return { pivot, influence, angle, axis }
   })

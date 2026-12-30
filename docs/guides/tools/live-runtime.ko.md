@@ -4,7 +4,7 @@ Everlight Live Runtime은 한 번 연 세션에 여러 도구가 연결되어 �
 
 <a id="giraffe"></a>
 ## 기린 만들기
-<!-- everlight {"key":"giraffe","keywords":["giraffe","기린","Live Canvas","organic modeling","progressive composition","잔털","보행"],"apiRefs":["everlight-engine/modeling#sweep","everlight-engine/modeling#ellipsoid","everlight-engine/modeling#group","everlight-engine/modeling#modelAssemblySource","everlight-engine/progressive#assembly"],"exampleRefs":["modeling/giraffe"]} -->
+<!-- everlight {"key":"giraffe","keywords":["giraffe","기린","Live Canvas","organic modeling","progressive composition","continuous skin","growth animation","피부 연결","성장 애니메이션","잔털","보행"],"apiRefs":["everlight-engine/modeling#sweep","everlight-engine/modeling#ellipsoid","everlight-engine/modeling#group","everlight-engine/modeling#modelAssemblySource","everlight-engine/progressive#assembly","everlight-engine/modeling#bridgeLoops","everlight-engine/modeling#surfaceSampler"],"exampleRefs":["modeling/giraffe"]} -->
 
 저장소 루트에서 `npm run live:giraffe`를 실행한다. 출력된 주소를 전체 화면으로 열고, 별도 터미널에서 실행기가 출력한 `SESSION=...`을 설정한다. 접속 파일과 값은 외부로 보내지 않는다. 드래그로 시점을 바꾸고 휠로 확대한다. 더블클릭하면 처음 구도로 돌아간다.
 
@@ -24,6 +24,16 @@ giraffe status
 ```
 
 [기린 모델 선언](../../../examples/procedural-modeling/castella/design.ts) 한 파일에 몸통부터 꼬리까지 들어 있다. [단면과 곡면](../presentation/modeling.ko.md#parts)을 바꾼 뒤 `giraffe refresh`로 현재까지 보이는 부분과 입력값을 유지해 갱신한다. [걸음과 잔털](../../features/progressive-composition/usage.ko.md#giraffe)은 관람 창이 재생한다. 원본을 내보내면 조립한 부품과 치수가 남는다.
+
+기린이 걸으며 자라는 모습을 보려면 `npm run live:giraffe -- --assembled`를 실행하고 출력 주소 끝에 `&motion=grow`를 붙인다. 12초 뒤 기린은 네 발을 디디고 관객을 바라본다. 새로고침하면 처음부터 재생한다. [성장 함수](../../../examples/procedural-modeling/castella/growth.ts)의 `adult.neckExtension`을 줄이면 다리 길이를 유지하면서 다 자란 목만 짧아진다. 성장과 보행은 표시 단계에서 합성하므로 원본 치수와 편집 이력은 유지된다.
+
+성장에 따라 [눈매, 볼, 주둥이와 뿔](../../../examples/procedural-modeling/castella/portrait.ts)도 달라진다. 같은 체형에서 얼굴 변화를 비교하려면 `growth(1, { ...adult, facialMaturity: 0.5 })`처럼 얼굴의 성숙도를 0에서 1 사이로 조절한다. 0은 아기 때의 이목구비를 유지하고 1은 변화를 모두 적용한다.
+
+목 길이를 그대로 두고 굵기만 바꾸려면 `adult.neckWidth`를 조절한다. 기본값 0.76은 몸통과 같은 비율로 키웠을 때보다 다 자란 윗목의 가로와 앞뒤 두께를 24% 줄인다. 1로 바꾸면 원래 두께를 비교할 수 있다. 갈기와 잔털도 목을 따라 움직인다. [귀 밑동](../../../examples/procedural-modeling/castella/temples.ts)은 머리 표면에 `modeling.bridgeLoops`로 연결한다. `earSpan`을 바꿔도 귀가 움직일 때 머리와 맞닿는 경계는 고정된다.
+
+[피부를 연결하는 함수](../../../examples/procedural-modeling/castella/groom.ts)는 걷기 전에 몸통과 다리, 꼬리 밑동, 귀와 뿔, 주둥이의 경계를 맞춘다. [턱 아래와 뒷목](../../../examples/procedural-modeling/castella/throat.ts)은 고개가 돌아간 뒤 목과 머리 양쪽의 위치와 표면 방향을 따라 휘어진다. 얼룩과 잔털은 처음 피부에 붙인 자리를 따라간다. 연결을 확인할 때는 옆모습과 고개를 돌리는 마지막 2초를 비교한다.
+
+같은 장면을 MP4로 저장하려면 Chrome과 FFmpeg가 있는 환경에서 `node --import tsx examples/procedural-modeling/castella/film.mjs`를 실행한다. WebGPU로 촬영한 결과는 `artifacts/giraffe-growth/giraffe-growth.mp4`에 남는다. `--portrait`를 붙이면 얼굴을 따라가는 영상을 `artifacts/giraffe-portrait/giraffe-portrait.mp4`에 저장한다. 두 구도 모두 `--proof`를 붙이면 다섯 시점만 렌더링한다.
 
 <a id="ember"></a>
 <a id="motorcycle"></a>

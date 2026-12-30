@@ -2,8 +2,14 @@ import type { Mesh, RenderWorld, Surface } from '@everlight/rendering/host'
 import { fringe } from './fringe'
 import { down } from './down'
 import { joinLimbs } from './limbs'
+import { joinEars } from './temples'
+import { joinMuzzle } from './muzzle'
+import { joinHorns } from './horns'
+import { throatCuts } from './throat'
+import { joinTail } from './tail'
+import * as operation from 'everlight-engine/operation'
 import { splitDown } from './mantle'
-import { bindBodyCoat, bindLegCoat, bindTailCoat } from './coat'
+import { bindBodyCoat, bindEar, bindLegCoat, bindTailCoat } from './coat'
 
 // Grooming belongs to the displayed rest pose. Reuse local meshes across
 // changes to the light, camera and spot scale, never rebuild on a gesture.
@@ -17,16 +23,18 @@ function hair(mesh: Mesh, joined: boolean) {
 }
 
 export function groom(world: RenderWorld, neckLength = 565): RenderWorld {
-  const skin = joinLimbs(world)
+  const skin = operation.pipe(world, joinLimbs, joinTail, joinEars, joinHorns, joinMuzzle)
+  const visible = throatCuts(skin, neckLength)?.cuts
   const joined =
     skin !== world &&
     world.meshes.some((m) => m.id === 'forelegs_coat') &&
     !skin.meshes.some((m) => m.id === 'forelegs_coat')
-  const meshes = skin.meshes.map((m) => bindBodyCoat(bindLegCoat(bindTailCoat(m))))
+  const meshes = skin.meshes.map((m) => bindEar(bindBodyCoat(bindLegCoat(bindTailCoat(m)))))
   const instances = skin.instances.slice()
   const surfaces: Surface[] = skin.surfaces.slice()
   for (const m of skin.meshes) {
-    const down = hair(m, joined && m.id === 'barrel_coat')
+    const indices = visible?.get(m.id)
+    const down = hair(indices ? { ...m, indices } : m, joined && m.id === 'barrel_coat')
     if (!down) continue
     const source = skin.instances.find((row) => row.mesh === m.id)!
     const parts = skin !== world && m.id === 'barrel_coat' ? splitDown(down, neckLength, joined) : [down]
