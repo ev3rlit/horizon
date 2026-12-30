@@ -1,0 +1,136 @@
+{
+  "kind": "animation.source",
+  "version": 1,
+  "id": "hose",
+  "library": "morph@1",
+  "inputs": {
+    "surface": {
+      "source": "hose",
+      "contract": "surface.bind@1",
+      "clock": "pose"
+    },
+    "section": {
+      "source": "sleeves",
+      "contract": "section@1",
+      "clock": "pose"
+    },
+    "travel": {
+      "source": "outlet",
+      "contract": "displacement@1",
+      "clock": "pose"
+    },
+    "width": {
+      "source": "profile",
+      "unit": "ratio",
+      "clock": "pose"
+    }
+  },
+  "program": {
+    "version": 1,
+    "compose": [
+      {
+        "use": "morph.offset@1",
+        "options": {
+          "id": "span",
+          "surface": {
+            "input": "surface"
+          },
+          "sites": {
+            "input": "section"
+          },
+          "params": {
+            "travel": {
+              "input": "travel"
+            },
+            "width": {
+              "input": "width"
+            }
+          },
+          "directions": {
+            "kind": "surface"
+          },
+          "field": {
+            "kind": "operation",
+            "version": 1,
+            "value": {
+              "select": "map",
+              "from": {
+                "read": "input.points"
+              },
+              "as": "row",
+              "by": {
+                "op": "model_vector_add",
+                "args": [
+                  {
+                    "op": "model_vector_scale",
+                    "args": [
+                      {
+                        "read": "input.travel"
+                      },
+                      {
+                        "op": "lookup",
+                        "args": [
+                          {
+                            "read": "row"
+                          },
+                          "carry"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "model_vector_scale",
+                    "args": [
+                      {
+                        "op": "lookup",
+                        "args": [
+                          {
+                            "read": "row"
+                          },
+                          "radial"
+                        ]
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "lookup",
+                            "args": [
+                              {
+                                "read": "row"
+                              },
+                              "wall"
+                            ]
+                          },
+                          {
+                            "op": "add",
+                            "args": [
+                              {
+                                "read": "input.width"
+                              },
+                              {
+                                "op": "mul",
+                                "args": [-1, 1]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "views": {}
+          }
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "result": {
+      "from": "span",
+      "output": "surface"
+    }
+  }
+}
