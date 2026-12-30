@@ -1,0 +1,399 @@
+{
+  "phase": "B1",
+  "created": {
+    "at": "2026-12-30T10:53:19.736Z",
+    "load": [
+      14.20556640625,
+      8.900390625,
+      6.9814453125
+    ]
+  },
+  "power": "Now drawing from 'AC Power'\n -InternalBattery-0 \t80%; AC attached; not charging present: true",
+  "head": "87a588d9305cb05602a318563b597f793d7adacb",
+  "environment": {
+    "system": [
+      "darwin",
+      "25.2.0",
+      "arm64"
+    ],
+    "model": "Apple M1 Max",
+    "logical": 10,
+    "node": "v24.18.0",
+    "chrome": "159.0.8154.113"
+  },
+  "builds": {
+    "v03": {
+      "source": "03c9e65302039c852c383bde7a3cd02ac1f48a9ffbe545d32cf384d3d4d99f97",
+      "archive": "9c3b93dce2e93a339bb0fcb98526f0645fff88d68bf0db0be93e9c0c97e8d95d",
+      "compiled": "eb37d8fb3a541a8dbc00067dd8938de95a51496886e98485127de7a97fe81877",
+      "hosts": {
+        "node": {
+          "main": "906db0c22518712959b2c1375c7cd30e16539f7fd734ced97da0ab9f23f89aef",
+          "worker": "a7ac5f087079676c68b4aa71ac305976c9607f6537c8f57b6eaf867351247101"
+        },
+        "chrome": {
+          "main": "ed748e09c8e0f83e2419281fa6d4b9341ed08d5232afdeced6d7324436129dd0",
+          "worker": "78195a1af32a02f02242238bfbd6ccfe95d2e1b1c636340a3563837cdc6fb20c"
+        }
+      },
+      "profile": "9df8ffce6fdf08ff66c950e6145f03c38896e773a72ff081f5e95cca12314e84"
+    },
+    "B1": {
+      "source": "03c9e65302039c852c383bde7a3cd02ac1f48a9ffbe545d32cf384d3d4d99f97",
+      "archive": "d7b6d9521ba8ba61758fbf8be0434b18abdf5ccfa7d7f78f4382c89ce26dc5bf",
+      "compiled": "1efb43b52e4ee2de1efc0317130ffb02c218093928df46147b622c18f57a59d0",
+      "hosts": {
+        "node": {
+          "main": "5e7392060f3044692fdf235b9c935102b5a1d4ee05104065d083e4f8e04a872f",
+          "worker": "d155b11e03b867e27a0b09c307c6c580ad4c845586d55aaff44af80a2e471ab3"
+        },
+        "chrome": {
+          "main": "bfe29e223c11a06e1e2be70bd69e074f4f97909687b64fbabe78f46924fe5f41",
+          "worker": "3171c24f78e9c56956dda2364dc71c530d109bf938c6e7cb994f2165537d4fe0"
+        }
+      },
+      "profile": "4a4b11908d8c9db4da750c9113f22e2e03c12f2efbfa2efca2368e51c3a46281"
+    }
+  },
+  "commands": [
+    "preflight",
+    "freeze",
+    "measure node",
+    "measure chrome"
+  ],
+  "limits": {
+    "baseline": 168,
+    "variants": 2,
+    "extra": 16,
+    "total": 184
+  },
+  "previous": 168,
+  "planned": 8,
+  "target": {
+    "created": "2026-12-30T10:49:00.120Z",
+    "previous": "v03",
+    "contrast": "E3/field/G/D",
+    "policy": "D",
+    "input": "02 원래 G/D 비교의 32×32 지형 4세션, 16회 × 16라운드, 양쪽 D. 환경별 AB BA BA AB 각 4쌍. 첫 생성·재탐색·호스트 종료 포함.",
+    "evidence": {
+      "summary": "6dfd9337d98503de197d955868b6f506d945cc471500582737e537033f5a2ecd",
+      "history": "aa56dbbe4a30e12b7c80aac78fef1d1126ce3b61faa27142472fd58216d9321f",
+      "record": "8867f7702ba28efa35caed75e6e14bdd0f2328e0e98ac7616d14b872e833596b"
+    },
+    "hypothesis": "04A E3의 D에서 12번째 열기의 4워커가 직전 폭보다 빨랐던 Node 15/16회, Chrome 16/16회 모두 다음 선택은 4가 아니었다. 폭 C를 처음에만 새로 띄운 비용이 재사용 관측 뒤에도 점수의 3/4로 남는다. 작은 폭은 이미 재사용 중이므로 두 폭을 같은 수명 조건에서 일찍 비교하면 이후 누적 시간이 줄 수 있다.",
+    "change": "단독 처리량 탐색에서 C를 전부 새로 띄웠고 더 작은 양의 폭이 전부 재사용해 우세하며 C개가 지금도 재사용 가능할 때만 최초 후보 직후 한 번 C를 다시 관측한다. 실제 전부 재사용한 표본으로만 C의 첫 재사용 점수를 세운다. 이후 3:1 갱신, 2회 연속 우세와 8회 유지 규칙은 그대로 둔다.",
+    "metric": "먼저 재사용한 C의 재관측 순번과 4~16번째 열기·명령·저장·닫기 합계의 환경별 중앙값을 비교한다. 조기 재관측과 두 환경의 후속 합계 감소를 확인한다. 최초 비용을 포함한 전체 시간, 순서별 쌍, 처리량과 꼬리 지연도 함께 보고한다. 손실을 제외하지 않는다.",
+    "preserve": "동일 설치 소비자와 입력, 첫 세 폭, 동일 논리 결과·저장·복원, 생성 수와 종료 정산, 포트 세대 및 재사용 적합성, 취소·경합·장애 복구. 강제·직렬·지연·공동·복원·재사용 불가 경로에 추가 탐색을 적용하지 않는다.",
+    "stop": "원인과 관측량이 개선되고 보존 조건을 충족하면 중단한다. 유효한 느린 쌍은 재시도하지 않는다. 누적 184쌍, 최대 두 변경안. 05 입력은 사용하지 않는다."
+  },
+  "seeds": {
+    "village": "Village(i+1) gets i+1 on first fork step after 86 ticks",
+    "terrain": "10000*i+2*seq+right",
+    "series": "2*i+right+seq"
+  },
+  "policy": {
+    "rules": {
+      "S": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "serial"
+          }
+        ]
+      },
+      "D": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "adaptive"
+          }
+        ]
+      },
+      "T": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "adaptive"
+          },
+          {
+            "op": "lowLatency"
+          }
+        ]
+      },
+      "F2": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          }
+        ]
+      },
+      "F2-fresh": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          }
+        ]
+      },
+      "F4": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 4,
+            "op": "fixed"
+          }
+        ]
+      },
+      "R": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          },
+          {
+            "op": "roundRobin"
+          }
+        ]
+      },
+      "B": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          },
+          {
+            "op": "balance"
+          }
+        ]
+      },
+      "G": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "available"
+          }
+        ]
+      },
+      "U": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "id": "studio.workload",
+            "op": "algorithm",
+            "params": {
+              "grain": 1536
+            },
+            "version": 1
+          }
+        ]
+      }
+    },
+    "algorithm": "studio.workload@1",
+    "adaptive": "03 3:1 / hold 8",
+    "shared": "limit 4; F2+F2 fixed 2, D+D sequential, limit2+limit2 plan caps, together openTogether",
+    "legacy": "L auto; prepareN parallel prepare",
+    "restart": "stay4, 4to4, 4to2 fixed; save at 60",
+    "lifetime": "reuse except F2-fresh and legacy"
+  },
+  "rows": [
+    {
+      "key": "B1-001",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "D",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "B1"
+      }
+    },
+    {
+      "key": "B1-002",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "D",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "B1"
+      }
+    },
+    {
+      "key": "B1-003",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "D",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "B1"
+      }
+    },
+    {
+      "key": "B1-004",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "D",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "B1"
+      }
+    },
+    {
+      "key": "B1-005",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "D",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "B1"
+      }
+    },
+    {
+      "key": "B1-006",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "D",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "B1"
+      }
+    },
+    {
+      "key": "B1-007",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "D",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "B1"
+      }
+    },
+    {
+      "key": "B1-008",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "D",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "B1"
+      }
+    }
+  ]
+}

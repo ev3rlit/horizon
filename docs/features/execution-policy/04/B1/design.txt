@@ -1,0 +1,46 @@
+✔ portable DSL shape, static duplicates and rejected capabilities (3.261958ms)
+✔ J01 joint allocation and charge (0.38875ms)
+✔ J02 joint allocation and charge (0.109292ms)
+✔ J03 joint allocation and charge (0.154042ms)
+✔ J04 joint allocation and charge (0.121083ms)
+✔ J05 joint allocation and charge (0.160625ms)
+✔ J06 joint allocation and charge (0.116917ms)
+✔ J07 joint allocation and charge (0.080458ms)
+✔ J08 joint allocation and charge (0.133833ms)
+✔ J09 joint allocation and charge (0.131125ms)
+✔ J10 joint allocation and charge (0.093709ms)
+✔ J11 joint allocation and charge (0.069375ms)
+✔ J12 joint allocation and charge (0.068667ms)
+✔ J13 joint allocation and charge (0.059791ms)
+✔ J14 joint allocation and charge (0.07975ms)
+✔ J15 joint allocation and charge (0.068625ms)
+✔ J16 joint allocation and charge (0.092666ms)
+✔ J17 joint allocation and charge (0.042834ms)
+✔ J18 joint allocation and charge (0.036292ms)
+✔ J19 joint allocation and charge (0.035583ms)
+✔ J20 joint allocation and charge (0.035458ms)
+✔ all two-job automatic partitions obey slot, byte, ancestor and minimum-width constraints (15.301958ms)
+✔ history transitions and ordinal maps stay compatible with 01 (0.416458ms)
+✔ all 220 opening intervals of 01 replay with the new single-open quota rule (3.956459ms)
+✔ handoff requires a clean acknowledged generation in the same host and deployment (0.196916ms)
+✔ a late higher request number of the old lease cannot satisfy a new hello (0.085791ms)
+✔ 04 exhausts the existing maximum only after both variants, 05 stays unselected (2.027291ms)
+✔ CPU hints bound capacity, including a zero-worker host (1.742417ms)
+✔ a child replaces a strategy and keeps every ancestor budget (0.32675ms)
+✔ an existing lease counts once per scope, including retirement and byte constraints (0.123ms)
+✔ one worker is different from local serial execution, strict requests can fail (0.3755ms)
+✔ a new versioned allocator consumes data, never a pool or a callback in the plan (0.367375ms)
+✔ the documented project, plan and execution scopes intersect without adding their usage (0.136083ms)
+✔ the same two traces can favour workers for throughput and local execution for p95 (0.323ms)
+✔ adaptive selection samples naturally, smooths cost and waits for two wins (0.132167ms)
+✔ serial can win, a probe follows eight stable choices, failures do not teach (0.161833ms)
+✔ all legal CPU widths terminate exploration and never exceed their envelope (1.645209ms)
+✔ weighted placement keeps groups intact and returns the map in input order (0.251625ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.062625

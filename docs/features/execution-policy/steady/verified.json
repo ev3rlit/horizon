@@ -1,0 +1,57 @@
+{
+  "manifest": "b59696d0461767e3a29e72ada6e16f6c60cd66f826c9ac55a0e47ffa5db4385b",
+  "tables": {
+    "arms": 48,
+    "windows": 480,
+    "pairs": 24,
+    "summary": 12,
+    "groups": 6,
+    "cadence": 16
+  },
+  "totals": {
+    "node": {
+      "created": 60,
+      "reused": 60,
+      "ended": 60,
+      "measured": 240000,
+      "warm": 12288,
+      "zeroBalances": 24
+    },
+    "bun": {
+      "created": 60,
+      "reused": 60,
+      "ended": 60,
+      "measured": 240000,
+      "warm": 12288,
+      "zeroBalances": 24
+    }
+  },
+  "receipts": {
+    "E2": "f7aa48d80416ef9f0b35f72a56f31f17cdb350c11aa801b1866ba146d00af761",
+    "E3": "1dcd194b966d78ca52879ed82b1af70bf7337e3d1da7dc9ec3c53004b9b70d88",
+    "E5": "9a95edc06d4cd9823e79f59660020dd8ee8eeb802db8c3e9264ec79268726901"
+  },
+  "worldCheckpoints": {
+    "S": {
+      "bytes": 1142230,
+      "sha": "ca4b865861a393b431f26770801d305cff9be8b3ecbf01d099d0d4c907723930"
+    },
+    "M": {
+      "bytes": 1142558,
+      "sha": "662e0bd0b436c87b45e0cca19c8bca1ab4647e5ff9f1da45826ef9a365e07c8f"
+    }
+  },
+  "reference": {
+    "events": 11526,
+    "matchedEarlyRounds": {
+      "E2": 120,
+      "E3": 16,
+      "E5": 120
+    },
+    "scalarTerrainProbes": 56,
+    "seriesTriples": 63072,
+    "snapshots": 2
+  },
+  "rejectedCorruptions": 7,
+  "finalProcessExit": "2026-12-30T12:29:59.281Z"
+}

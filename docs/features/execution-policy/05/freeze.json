@@ -1,0 +1,173 @@
+{
+  "phase": "05",
+  "created": {
+    "at": "2026-12-30T11:29:33.065Z",
+    "load": [
+      5.03857421875,
+      8.345703125,
+      6.7177734375
+    ]
+  },
+  "power": "Now drawing from 'AC Power'\n -InternalBattery-0 \t80%; AC attached; not charging present: true",
+  "head": "bc2cfd4f31cc56ad2ca5bf5a3882e65afcfe8255",
+  "environment": {
+    "system": [
+      "darwin",
+      "25.2.0",
+      "arm64"
+    ],
+    "model": "Apple M1 Max",
+    "logical": 10,
+    "node": "v24.18.0",
+    "chrome": "159.0.8154.113"
+  },
+  "inputs": "31035338eb8b546ca05c56e8356ea5994a4829b01261f9ec8fd7b47040e6a81f",
+  "files": {
+    "docs/features/execution-policy/05/run.mjs": "d7362735090bca6779b0662dcc81262fd415d8317d96be3be5abf56e7a2e3353",
+    "docs/features/execution-policy/05/build.mjs": "27542f72840cce83dcb421907f89c90916cbd071ded459b4a34cae13bdcb4858",
+    "docs/features/execution-policy/05/restore.mjs": "50809bca2788e993f32e3afc0781cabff5f3ef389b33799cfffa53da32a7b1d9",
+    "docs/features/execution-policy/05/node.json": "43ee17ce7501016299f15f229386aaeeb3365961ec15fcbb13e8748efdae56fa",
+    "docs/features/execution-policy/05/chrome.json": "f43309db08700a267706f8cde2a0404d419dc68e1658b34465d7038aada5b768",
+    "docs/features/execution-policy/05/regression.json": "8aba4b467fedc8d143bbfb79f6fa572ae8037951d75724048fc09429945e6521",
+    "docs/features/execution-policy/05/preflight-F1.json": "c76e37a722657c933d8ae7dc01a3b53ecf83d047174a8b0f6b9c91f6a054d58d",
+    "docs/features/execution-policy/02/matrix.json": "d27a9d9e9b5ec5f1270ac30a5a8042edfee7578e6c9703050ac9c9999d9640ac",
+    "docs/features/execution-policy/02/plan.mjs": "03476113b63c60ff9ea9751788d95952440488accffec0db526d465a594d92c9",
+    "docs/features/execution-policy/04/main.mjs": "98e2870296e570411373bf78974110a75b4441615d58a5a21b5065ff8bbc3753",
+    "docs/features/execution-policy/04/cases.mjs": "922ec2f0d67354ce20ea081f9db94125413b79a575b3ebc207ec53a96dec5023",
+    "docs/features/execution-policy/04/worker.mjs": "e1d6c2a6c0a5c36e0efdde962fe92254977c2c3b67ff0869d80d6a22fe85d88b",
+    "docs/features/execution-policy/04/oracle.mjs": "5e1ae99eb8269294bdcc7bebf7a61ae74892bc862ad0a141affa7f820a4477bb",
+    "docs/features/execution-policy/04/report.mjs": "469ad5495f0b81bbba651228f50731093a7001c7c8c02686eeb74e172a97fd15",
+    "docs/features/execution-policy/04/trace.mjs": "332832740de4a882edadcb4f8a8f560fa7de690368835b09d99d873833f1c59b"
+  },
+  "builds": {
+    "F1": {
+      "archive": "c67bff97a44438e54452de8c4b4f6415e2ddbd6051353c0cb8201530f2579a68",
+      "source": "fcf7ef291bf5c753df546d49a1292e58ba66ddc856255be0f7649b8a5173bf9b",
+      "compiled": "15269bc40d9eadfdd47b41df818ae6f2dde0a25afb8f2bf26b7a0ce550474376",
+      "hosts": {
+        "node": {
+          "main": "769c386c48c25574a0be63eb59a334df17fe3dfaca6801bd94e98f9f7fea3b18",
+          "worker": "571c6ab8babdc55496570057969e7376db35994912d6268bc01397ca6fdf42ad",
+          "restore": "ea1fcb723833372ce74dfecc6a393e97d1ee0820f773b9d432706e4d3e1551e7"
+        },
+        "chrome": {
+          "main": "dd731136392f8ef903b8bafee973e0137c24ba2b93961a4d56f59b0b98e9b858",
+          "worker": "930a7d45b4499b44fac6ee3f683500d23739d9de2646c26f0ddef7719b8b62ad",
+          "restore": "384ddb1e4160a087d061d5f732f2a37c98a7cdd791e0372dcda9ed6029eaaa0d"
+        }
+      },
+      "profile": "c76e37a722657c933d8ae7dc01a3b53ecf83d047174a8b0f6b9c91f6a054d58d"
+    }
+  },
+  "ir": {
+    "S": {
+      "kind": "execution.policy",
+      "version": 1,
+      "rules": [
+        {
+          "op": "serial"
+        }
+      ]
+    },
+    "D": {
+      "kind": "execution.policy",
+      "version": 1,
+      "rules": [
+        {
+          "op": "adaptive"
+        }
+      ]
+    },
+    "T": {
+      "kind": "execution.policy",
+      "version": 1,
+      "rules": [
+        {
+          "op": "adaptive"
+        },
+        {
+          "op": "lowLatency"
+        }
+      ]
+    },
+    "F2": {
+      "kind": "execution.policy",
+      "version": 1,
+      "rules": [
+        {
+          "count": 2,
+          "op": "fixed"
+        }
+      ]
+    },
+    "F2-fresh": {
+      "kind": "execution.policy",
+      "version": 1,
+      "rules": [
+        {
+          "count": 2,
+          "op": "fixed"
+        }
+      ]
+    },
+    "F4": {
+      "kind": "execution.policy",
+      "version": 1,
+      "rules": [
+        {
+          "count": 4,
+          "op": "fixed"
+        }
+      ]
+    },
+    "R": {
+      "kind": "execution.policy",
+      "version": 1,
+      "rules": [
+        {
+          "count": 2,
+          "op": "fixed"
+        },
+        {
+          "op": "roundRobin"
+        }
+      ]
+    },
+    "B": {
+      "kind": "execution.policy",
+      "version": 1,
+      "rules": [
+        {
+          "count": 2,
+          "op": "fixed"
+        },
+        {
+          "op": "balance"
+        }
+      ]
+    },
+    "G": {
+      "kind": "execution.policy",
+      "version": 1,
+      "rules": [
+        {
+          "op": "available"
+        }
+      ]
+    },
+    "U": {
+      "kind": "execution.policy",
+      "version": 1,
+      "rules": [
+        {
+          "id": "studio.workload",
+          "op": "algorithm",
+          "params": {
+            "grain": 1536
+          },
+          "version": 1
+        }
+      ]
+    }
+  }
+}

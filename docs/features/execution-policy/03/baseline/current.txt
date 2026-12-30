@@ -1,0 +1,7 @@
+v24.18.0 available 10
+world auto serial no-pool
+execution auto serial no-pool
+world auto serial unmeasured
+execution auto serial unmeasured
+{ used: 0, retiring: 0, pending: 0, bytes: 0 }
+P0: clean release, old v1 responder refuses request 1 of lease 2, new responder accepts it

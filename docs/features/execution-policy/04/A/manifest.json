@@ -1,0 +1,4670 @@
+{
+  "phase": "A",
+  "created": {
+    "at": "2026-12-30T10:35:56.275Z",
+    "load": [
+      3.2099609375,
+      3.9287109375,
+      3.587890625
+    ]
+  },
+  "power": "Now drawing from 'AC Power'\n -InternalBattery-0 \t80%; AC attached; not charging present: true",
+  "head": "87a588d9305cb05602a318563b597f793d7adacb",
+  "environment": {
+    "system": [
+      "darwin",
+      "25.2.0",
+      "arm64"
+    ],
+    "model": "Apple M1 Max",
+    "logical": 10,
+    "node": "v24.18.0",
+    "chrome": "159.0.8154.113"
+  },
+  "builds": {
+    "v03": {
+      "source": "03c9e65302039c852c383bde7a3cd02ac1f48a9ffbe545d32cf384d3d4d99f97",
+      "archive": "9c3b93dce2e93a339bb0fcb98526f0645fff88d68bf0db0be93e9c0c97e8d95d",
+      "compiled": "eb37d8fb3a541a8dbc00067dd8938de95a51496886e98485127de7a97fe81877",
+      "hosts": {
+        "node": {
+          "main": "906db0c22518712959b2c1375c7cd30e16539f7fd734ced97da0ab9f23f89aef",
+          "worker": "a7ac5f087079676c68b4aa71ac305976c9607f6537c8f57b6eaf867351247101"
+        },
+        "chrome": {
+          "main": "ed748e09c8e0f83e2419281fa6d4b9341ed08d5232afdeced6d7324436129dd0",
+          "worker": "78195a1af32a02f02242238bfbd6ccfe95d2e1b1c636340a3563837cdc6fb20c"
+        }
+      },
+      "profile": "9df8ffce6fdf08ff66c950e6145f03c38896e773a72ff081f5e95cca12314e84"
+    }
+  },
+  "commands": [
+    "preflight",
+    "freeze",
+    "measure node",
+    "measure chrome"
+  ],
+  "limits": {
+    "baseline": 168,
+    "variants": 2,
+    "extra": 16,
+    "total": 184
+  },
+  "previous": 0,
+  "planned": 168,
+  "seeds": {
+    "village": "Village(i+1) gets i+1 on first fork step after 86 ticks",
+    "terrain": "10000*i+2*seq+right",
+    "series": "2*i+right+seq"
+  },
+  "policy": {
+    "rules": {
+      "S": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "serial"
+          }
+        ]
+      },
+      "D": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "adaptive"
+          }
+        ]
+      },
+      "T": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "adaptive"
+          },
+          {
+            "op": "lowLatency"
+          }
+        ]
+      },
+      "F2": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          }
+        ]
+      },
+      "F2-fresh": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          }
+        ]
+      },
+      "F4": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 4,
+            "op": "fixed"
+          }
+        ]
+      },
+      "R": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          },
+          {
+            "op": "roundRobin"
+          }
+        ]
+      },
+      "B": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          },
+          {
+            "op": "balance"
+          }
+        ]
+      },
+      "G": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "available"
+          }
+        ]
+      },
+      "U": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "id": "studio.workload",
+            "op": "algorithm",
+            "params": {
+              "grain": 1536
+            },
+            "version": 1
+          }
+        ]
+      }
+    },
+    "algorithm": "studio.workload@1",
+    "adaptive": "03 3:1 / hold 8",
+    "shared": "limit 4; F2+F2 fixed 2, D+D sequential, limit2+limit2 plan caps, together openTogether",
+    "legacy": "L auto; prepareN parallel prepare",
+    "restart": "stay4, 4to4, 4to2 fixed; save at 60",
+    "lifetime": "reuse except F2-fresh and legacy"
+  },
+  "rows": [
+    {
+      "key": "A-001",
+      "host": "node",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-002",
+      "host": "node",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-003",
+      "host": "node",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-004",
+      "host": "node",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-005",
+      "host": "node",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "L",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-006",
+      "host": "node",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "L",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-007",
+      "host": "node",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "L",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-008",
+      "host": "node",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "L",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-009",
+      "host": "node",
+      "id": "E2",
+      "input": "100",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 100,
+        "limit": 4
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-010",
+      "host": "node",
+      "id": "E2",
+      "input": "100",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 100,
+        "limit": 4
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-011",
+      "host": "node",
+      "id": "E2",
+      "input": "100",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 100,
+        "limit": 4
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-012",
+      "host": "node",
+      "id": "E2",
+      "input": "100",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 100,
+        "limit": 4
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-013",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-014",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-015",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-016",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-017",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-018",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-019",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-020",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-021",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-022",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-023",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-024",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-025",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "U",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-026",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "U",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-027",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "U",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-028",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "U",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-029",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2-fresh",
+      "B": "F2",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-030",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2-fresh",
+      "B": "F2",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-031",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2-fresh",
+      "B": "F2",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-032",
+      "host": "node",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2-fresh",
+      "B": "F2",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-033",
+      "host": "node",
+      "id": "E3",
+      "input": "control",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "S",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-034",
+      "host": "node",
+      "id": "E3",
+      "input": "control",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "S",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-035",
+      "host": "node",
+      "id": "E3",
+      "input": "control",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "S",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-036",
+      "host": "node",
+      "id": "E3",
+      "input": "control",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "S",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-037",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-038",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-039",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-040",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-041",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-042",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-043",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-044",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-045",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "D",
+      "B": "T",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-046",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "D",
+      "B": "T",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-047",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "D",
+      "B": "T",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-048",
+      "host": "node",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "D",
+      "B": "T",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-049",
+      "host": "node",
+      "id": "E5",
+      "input": "equal",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-050",
+      "host": "node",
+      "id": "E5",
+      "input": "equal",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-051",
+      "host": "node",
+      "id": "E5",
+      "input": "equal",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-052",
+      "host": "node",
+      "id": "E5",
+      "input": "equal",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-053",
+      "host": "node",
+      "id": "E5",
+      "input": "skew",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          9,
+          1,
+          7,
+          1,
+          5,
+          1
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-054",
+      "host": "node",
+      "id": "E5",
+      "input": "skew",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          9,
+          1,
+          7,
+          1,
+          5,
+          1
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-055",
+      "host": "node",
+      "id": "E5",
+      "input": "skew",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          9,
+          1,
+          7,
+          1,
+          5,
+          1
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-056",
+      "host": "node",
+      "id": "E5",
+      "input": "skew",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          9,
+          1,
+          7,
+          1,
+          5,
+          1
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-057",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "F2+F2",
+      "B": "D+D",
+      "repeat": 1,
+      "order": "AB",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-058",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "F2+F2",
+      "B": "D+D",
+      "repeat": 2,
+      "order": "BA",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-059",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "F2+F2",
+      "B": "D+D",
+      "repeat": 3,
+      "order": "BA",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-060",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "F2+F2",
+      "B": "D+D",
+      "repeat": 4,
+      "order": "AB",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-061",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "limit2+limit2",
+      "repeat": 1,
+      "order": "AB",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-062",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "limit2+limit2",
+      "repeat": 2,
+      "order": "BA",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-063",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "limit2+limit2",
+      "repeat": 3,
+      "order": "BA",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-064",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "limit2+limit2",
+      "repeat": 4,
+      "order": "AB",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-065",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "together",
+      "repeat": 1,
+      "order": "AB",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-066",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "together",
+      "repeat": 2,
+      "order": "BA",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-067",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "together",
+      "repeat": 3,
+      "order": "BA",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-068",
+      "host": "node",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "together",
+      "repeat": 4,
+      "order": "AB",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-069",
+      "host": "node",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare1",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-070",
+      "host": "node",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare1",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-071",
+      "host": "node",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare1",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-072",
+      "host": "node",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare1",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-073",
+      "host": "node",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare2",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-074",
+      "host": "node",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare2",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-075",
+      "host": "node",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare2",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-076",
+      "host": "node",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare2",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-077",
+      "host": "node",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "stay4",
+      "B": "4to4",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-078",
+      "host": "node",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "stay4",
+      "B": "4to4",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-079",
+      "host": "node",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "stay4",
+      "B": "4to4",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-080",
+      "host": "node",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "stay4",
+      "B": "4to4",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-081",
+      "host": "node",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "4to4",
+      "B": "4to2",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-082",
+      "host": "node",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "4to4",
+      "B": "4to2",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-083",
+      "host": "node",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "4to4",
+      "B": "4to2",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-084",
+      "host": "node",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "4to4",
+      "B": "4to2",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-085",
+      "host": "chrome",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-086",
+      "host": "chrome",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-087",
+      "host": "chrome",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-088",
+      "host": "chrome",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-089",
+      "host": "chrome",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "L",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-090",
+      "host": "chrome",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "L",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-091",
+      "host": "chrome",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "L",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-092",
+      "host": "chrome",
+      "id": "E2",
+      "input": "17",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 17
+      },
+      "A": "L",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-093",
+      "host": "chrome",
+      "id": "E2",
+      "input": "100",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 100,
+        "limit": 4
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-094",
+      "host": "chrome",
+      "id": "E2",
+      "input": "100",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 100,
+        "limit": 4
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-095",
+      "host": "chrome",
+      "id": "E2",
+      "input": "100",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 100,
+        "limit": 4
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-096",
+      "host": "chrome",
+      "id": "E2",
+      "input": "100",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "villages": 100,
+        "limit": 4
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-097",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-098",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-099",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-100",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-101",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-102",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-103",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-104",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-105",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-106",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-107",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-108",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-109",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "U",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-110",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "U",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-111",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "U",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-112",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "U",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-113",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2-fresh",
+      "B": "F2",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-114",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2-fresh",
+      "B": "F2",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-115",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2-fresh",
+      "B": "F2",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-116",
+      "host": "chrome",
+      "id": "E3",
+      "input": "field",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "F2-fresh",
+      "B": "F2",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-117",
+      "host": "chrome",
+      "id": "E3",
+      "input": "control",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "S",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-118",
+      "host": "chrome",
+      "id": "E3",
+      "input": "control",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "S",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-119",
+      "host": "chrome",
+      "id": "E3",
+      "input": "control",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "S",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-120",
+      "host": "chrome",
+      "id": "E3",
+      "input": "control",
+      "settings": {
+        "opens": 16,
+        "rounds": 16,
+        "grid": 32,
+        "owners": 4,
+        "limit": 4,
+        "units": 4096,
+        "grain": 1536
+      },
+      "A": "S",
+      "B": "S",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-121",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-122",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-123",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-124",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "S",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-125",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-126",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-127",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-128",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "G",
+      "B": "D",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-129",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "D",
+      "B": "T",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-130",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "D",
+      "B": "T",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-131",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "D",
+      "B": "T",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-132",
+      "host": "chrome",
+      "id": "E4",
+      "input": "vary",
+      "settings": {
+        "opens": 36,
+        "rounds": 20,
+        "owners": 6,
+        "phases": [
+          "equal",
+          "skew",
+          "equal"
+        ],
+        "limit": 4,
+        "phase": 12,
+        "weights": [
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        ]
+      },
+      "A": "D",
+      "B": "T",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-133",
+      "host": "chrome",
+      "id": "E5",
+      "input": "equal",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-134",
+      "host": "chrome",
+      "id": "E5",
+      "input": "equal",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-135",
+      "host": "chrome",
+      "id": "E5",
+      "input": "equal",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-136",
+      "host": "chrome",
+      "id": "E5",
+      "input": "equal",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-137",
+      "host": "chrome",
+      "id": "E5",
+      "input": "skew",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          9,
+          1,
+          7,
+          1,
+          5,
+          1
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-138",
+      "host": "chrome",
+      "id": "E5",
+      "input": "skew",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          9,
+          1,
+          7,
+          1,
+          5,
+          1
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-139",
+      "host": "chrome",
+      "id": "E5",
+      "input": "skew",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          9,
+          1,
+          7,
+          1,
+          5,
+          1
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-140",
+      "host": "chrome",
+      "id": "E5",
+      "input": "skew",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 6,
+        "limit": 2,
+        "checkpoint": 60,
+        "weights": [
+          9,
+          1,
+          7,
+          1,
+          5,
+          1
+        ]
+      },
+      "A": "R",
+      "B": "B",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-141",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "F2+F2",
+      "B": "D+D",
+      "repeat": 1,
+      "order": "AB",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-142",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "F2+F2",
+      "B": "D+D",
+      "repeat": 2,
+      "order": "BA",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-143",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "F2+F2",
+      "B": "D+D",
+      "repeat": 3,
+      "order": "BA",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-144",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "F2+F2",
+      "B": "D+D",
+      "repeat": 4,
+      "order": "AB",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-145",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "limit2+limit2",
+      "repeat": 1,
+      "order": "AB",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-146",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "limit2+limit2",
+      "repeat": 2,
+      "order": "BA",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-147",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "limit2+limit2",
+      "repeat": 3,
+      "order": "BA",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-148",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "limit2+limit2",
+      "repeat": 4,
+      "order": "AB",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-149",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "together",
+      "repeat": 1,
+      "order": "AB",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-150",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "together",
+      "repeat": 2,
+      "order": "BA",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-151",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "together",
+      "repeat": 3,
+      "order": "BA",
+      "first": "world",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-152",
+      "host": "chrome",
+      "id": "E6",
+      "input": "shared",
+      "settings": {
+        "opens": 1,
+        "rounds": 100,
+        "villages": 12,
+        "owners": 4,
+        "grid": 32,
+        "limit": 4
+      },
+      "A": "D+D",
+      "B": "together",
+      "repeat": 4,
+      "order": "AB",
+      "first": "batch",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-153",
+      "host": "chrome",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare1",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-154",
+      "host": "chrome",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare1",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-155",
+      "host": "chrome",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare1",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-156",
+      "host": "chrome",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare1",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-157",
+      "host": "chrome",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare2",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-158",
+      "host": "chrome",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare2",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-159",
+      "host": "chrome",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare2",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-160",
+      "host": "chrome",
+      "id": "E7",
+      "input": "single",
+      "settings": {
+        "opens": 1,
+        "rounds": 120,
+        "owners": 1,
+        "grid": 64,
+        "limit": 2
+      },
+      "A": "D",
+      "B": "prepare2",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-161",
+      "host": "chrome",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "stay4",
+      "B": "4to4",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-162",
+      "host": "chrome",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "stay4",
+      "B": "4to4",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-163",
+      "host": "chrome",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "stay4",
+      "B": "4to4",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-164",
+      "host": "chrome",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "stay4",
+      "B": "4to4",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-165",
+      "host": "chrome",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "4to4",
+      "B": "4to2",
+      "repeat": 1,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-166",
+      "host": "chrome",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "4to4",
+      "B": "4to2",
+      "repeat": 2,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-167",
+      "host": "chrome",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "4to4",
+      "B": "4to2",
+      "repeat": 3,
+      "order": "BA",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    },
+    {
+      "key": "A-168",
+      "host": "chrome",
+      "id": "E8",
+      "input": "resume",
+      "settings": {
+        "rounds": 120,
+        "villages": 17,
+        "checkpoint": 60,
+        "limit": 4
+      },
+      "A": "4to4",
+      "B": "4to2",
+      "repeat": 4,
+      "order": "AB",
+      "versions": {
+        "A": "v03",
+        "B": "v03"
+      }
+    }
+  ]
+}

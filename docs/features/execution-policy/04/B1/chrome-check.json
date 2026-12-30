@@ -1,0 +1,131 @@
+{
+  "version": "159.0.8154.113",
+  "ordinary": {
+    "isolated": false,
+    "logical": 10,
+    "reuse": {
+      "launched": 2,
+      "reused": 30,
+      "rounds": 256,
+      "installs": 32,
+      "runAcknowledgements": 512,
+      "releases": 32
+    },
+    "fresh": {
+      "launched": 32,
+      "reused": 0,
+      "rounds": 256,
+      "installs": 32,
+      "runAcknowledgements": 512,
+      "releases": 32
+    },
+    "integration": {
+      "sequential": [
+        4,
+        0
+      ],
+      "together": [
+        2,
+        2
+      ],
+      "terrain": 4,
+      "adaptive": [
+        4,
+        0,
+        2
+      ],
+      "custom": 3,
+      "rollback": "execution.adapter",
+      "fallback": "installation",
+      "afterCancel": 2,
+      "recovery": {
+        "fault": "execution.workerLost",
+        "lastPublished": 1,
+        "resumedSeq": 2,
+        "matchingRows": 2
+      }
+    },
+    "withoutWorker": {
+      "actual": 0,
+      "publication": 1,
+      "fixed": "policy.capacity"
+    },
+    "created": 48,
+    "terminated": 48
+  },
+  "isolated": {
+    "isolated": true,
+    "logical": 10,
+    "reuse": {
+      "launched": 2,
+      "reused": 30,
+      "rounds": 256,
+      "installs": 32,
+      "runAcknowledgements": 512,
+      "releases": 32
+    },
+    "fresh": {
+      "launched": 32,
+      "reused": 0,
+      "rounds": 256,
+      "installs": 32,
+      "runAcknowledgements": 512,
+      "releases": 32
+    },
+    "integration": {
+      "sequential": [
+        4,
+        0
+      ],
+      "together": [
+        2,
+        2
+      ],
+      "terrain": 4,
+      "adaptive": [
+        4,
+        0,
+        2
+      ],
+      "custom": 3,
+      "rollback": "execution.adapter",
+      "fallback": "installation",
+      "afterCancel": 2,
+      "recovery": {
+        "fault": "execution.workerLost",
+        "lastPublished": 1,
+        "resumedSeq": 2,
+        "matchingRows": 2
+      }
+    },
+    "withoutWorker": {
+      "actual": 0,
+      "publication": 1,
+      "fixed": "policy.capacity"
+    },
+    "created": 48,
+    "terminated": 48
+  },
+  "lab": {
+    "default": {
+      "execution": "serial",
+      "created": 0
+    },
+    "?workers=4": {
+      "execution": "resident",
+      "created": 4
+    },
+    "?policy=auto": {
+      "policy": "auto",
+      "execution": "resident",
+      "workers": "9",
+      "reason": "sample",
+      "reused": "0",
+      "created": 9
+    },
+    "?policy=auto&workers=4": {
+      "execution": "invalid",
+      "created": 0
+    }
+  }
+}

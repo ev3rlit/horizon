@@ -1,0 +1,557 @@
+{
+  "version": 1,
+  "allocation": [
+    {
+      "id": "J01",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4
+        }
+      ],
+      "widths": [2, 2]
+    },
+    {
+      "id": "J02",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4
+        }
+      ],
+      "widths": [2, 2, 0]
+    },
+    {
+      "id": "J03",
+      "nominal": {
+        "slots": 9,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 9,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 17
+        },
+        {
+          "mode": "adaptive",
+          "limit": 12
+        }
+      ],
+      "widths": [5, 4]
+    },
+    {
+      "id": "J04",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4
+        },
+        {
+          "mode": "fixed",
+          "count": 3,
+          "limit": 4
+        }
+      ],
+      "widths": [0, 3]
+    },
+    {
+      "id": "J05",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "parallel",
+          "limit": 4
+        },
+        {
+          "mode": "fixed",
+          "count": 3,
+          "limit": 4
+        }
+      ],
+      "reject": "policy.capacity"
+    },
+    {
+      "id": "J06",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "fixed",
+          "count": 1,
+          "limit": 4
+        },
+        {
+          "mode": "parallel",
+          "limit": 4
+        }
+      ],
+      "widths": [1, 3]
+    },
+    {
+      "id": "J07",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "serial",
+          "limit": 4
+        },
+        {
+          "mode": "available",
+          "limit": 4
+        }
+      ],
+      "widths": [0, 4]
+    },
+    {
+      "id": "J08",
+      "nominal": {
+        "slots": 8,
+        "bytes": 1024,
+        "scopes": {
+          "parent": 5,
+          "derived": 4
+        }
+      },
+      "live": {
+        "slots": 8,
+        "bytes": 1024,
+        "scopes": {
+          "parent": 5,
+          "derived": 4
+        }
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4,
+          "path": ["parent", "derived"]
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4,
+          "path": ["parent"]
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4
+        }
+      ],
+      "widths": [3, 2, 3]
+    },
+    {
+      "id": "J09",
+      "nominal": {
+        "slots": 8,
+        "bytes": 1024,
+        "scopes": {
+          "parent": 4
+        }
+      },
+      "live": {
+        "slots": 6,
+        "bytes": 1024,
+        "scopes": {
+          "parent": 2
+        }
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4,
+          "path": ["parent"]
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4,
+          "path": ["parent"]
+        }
+      ],
+      "widths": [2, 0],
+      "maximum": [2, 2]
+    },
+    {
+      "id": "J10",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 2,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4
+        }
+      ],
+      "widths": [2],
+      "reasons": ["contended"]
+    },
+    {
+      "id": "J11",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 1,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4
+        }
+      ],
+      "widths": [0],
+      "reasons": ["insufficient"]
+    },
+    {
+      "id": "J12",
+      "nominal": {
+        "slots": 4,
+        "bytes": 12,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 12,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4,
+          "cost": [0, 3, 6, 9, 12]
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4,
+          "cost": [0, 3, 6, 9, 12]
+        }
+      ],
+      "widths": [2, 2]
+    },
+    {
+      "id": "J13",
+      "nominal": {
+        "slots": 4,
+        "bytes": 12,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 11,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4,
+          "cost": [0, 3, 6, 9, 12]
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4,
+          "cost": [0, 3, 6, 9, 12]
+        }
+      ],
+      "widths": [2, 0],
+      "maximum": [2, 2]
+    },
+    {
+      "id": "J14",
+      "nominal": {
+        "slots": 4,
+        "bytes": 12,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 11,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "fixed",
+          "count": 2,
+          "limit": 4,
+          "cost": [0, 3, 6, 9, 12]
+        },
+        {
+          "mode": "fixed",
+          "count": 2,
+          "limit": 4,
+          "cost": [0, 3, 6, 9, 12]
+        }
+      ],
+      "reject": "policy.capacity"
+    },
+    {
+      "id": "J15",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4,
+          "history": {
+            "scores": {
+              "0": 10,
+              "2": 50
+            },
+            "winner": 0,
+            "held": 0
+          }
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4
+        }
+      ],
+      "widths": [0, 2],
+      "available": [2, 2]
+    },
+    {
+      "id": "J16",
+      "nominal": {
+        "slots": 6,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 6,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "algorithm",
+          "limit": 4,
+          "rule": {
+            "op": "algorithm",
+            "id": "studio.workload",
+            "version": 1,
+            "params": {
+              "grain": 1024
+            }
+          },
+          "units": 2500
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4
+        }
+      ],
+      "widths": [3, 3]
+    },
+    {
+      "id": "J17",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "parallel",
+          "limit": 4
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4
+        }
+      ],
+      "widths": [2, 2]
+    },
+    {
+      "id": "J18",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 2,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 4
+        },
+        {
+          "mode": "fixed",
+          "count": 2,
+          "limit": 4
+        }
+      ],
+      "widths": [0, 2]
+    },
+    {
+      "id": "J19",
+      "nominal": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 4,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "adaptive",
+          "limit": 1
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4
+        }
+      ],
+      "widths": [0, 4]
+    },
+    {
+      "id": "J20",
+      "nominal": {
+        "slots": 5,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "live": {
+        "slots": 5,
+        "bytes": 1024,
+        "scopes": {}
+      },
+      "jobs": [
+        {
+          "mode": "available",
+          "limit": 4
+        },
+        {
+          "mode": "adaptive",
+          "limit": 4
+        }
+      ],
+      "widths": [3, 2]
+    }
+  ],
+  "history": [
+    {
+      "id": "A1",
+      "capacity": 4,
+      "costs": [100, 200, 130, 260, 260],
+      "widths": [4, 0, 2, 4, 4],
+      "next": 2
+    },
+    {
+      "id": "A2",
+      "capacity": 4,
+      "costs": [200, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+      "widths": [4, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+      "next": 4
+    }
+  ],
+  "placement": [
+    {
+      "weights": [9, 1, 7, 1, 5, 1],
+      "width": 2,
+      "roundRobin": [0, 1, 0, 1, 0, 1],
+      "balance": [0, 0, 1, 0, 1, 0]
+    }
+  ]
+}

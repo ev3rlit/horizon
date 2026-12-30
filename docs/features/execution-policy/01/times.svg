@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 745" role="img" aria-labelledby="t d">
+<title id="t">처음부터 종료까지의 시간과 그중 라운드에 쓴 시간</title>
+<desc id="d">Node와 Chrome에서 각 조건을 한 쌍씩 측정했다. 각 행은 두 환경에 같은 가로축을 쓴다. 마을 17개의 라운드 합은 9워커가 짧지만 전체 시간은 직렬이 짧다. 반복 지형 계산은 두 환경 모두 적응형의 전체 시간이 짧다.</desc>
+<rect width="1160" height="745" fill="#fafbfc"/>
+<g font-family="system-ui, sans-serif" fill="#142537" style="font-variant-numeric:tabular-nums">
+<text x="32" y="45" font-size="27" font-weight="720" fill="#142537" text-anchor="start">실행 정책별 전체 소요 시간</text>
+<text x="32" y="76" font-size="16" font-weight="450" fill="#3e576f" text-anchor="start">같은 행끼리 길이 비교   ·   숫자는 전체 시간(ms)   ·   환경별 한 쌍</text>
+<rect x="735" y="34" width="20.00" height="16" fill="#007467"/>
+<text x="763" y="48" font-size="16" font-weight="450" fill="#142537" text-anchor="start">계산 라운드</text>
+<rect x="881" y="34" width="20.00" height="16" fill="#c6d4e5"/>
+<text x="909" y="48" font-size="16" font-weight="450" fill="#142537" text-anchor="start">열기 · 저장 · 종료 등</text>
+<text x="250" y="114" font-size="20" font-weight="700" fill="#142537" text-anchor="start">Node.js</text>
+<text x="711" y="114" font-size="20" font-weight="700" fill="#142537" text-anchor="start">Chrome</text>
+<rect x="32" y="130" width="1094.00" height="1" fill="#d7dee4"/>
+<text x="32" y="157" font-size="17" font-weight="700" fill="#142537" text-anchor="start">E2   마을 17개</text>
+<text x="48" y="188" font-size="16" font-weight="450" fill="#142537" text-anchor="start">직렬</text>
+<rect x="250" y="172" width="239.63" height="20" fill="#c6d4e5"/>
+<rect x="250" y="172" width="160.30" height="20" fill="#007467"/>
+<text x="661" y="188" font-size="16" font-weight="600" fill="#142537" text-anchor="end">612.5</text>
+<rect x="711" y="172" width="192.17" height="20" fill="#c6d4e5"/>
+<rect x="711" y="172" width="131.14" height="20" fill="#007467"/>
+<text x="1122" y="188" font-size="16" font-weight="600" fill="#142537" text-anchor="end">491.2</text>
+<text x="48" y="224" font-size="16" font-weight="450" fill="#142537" text-anchor="start">적응형 · 9개</text>
+<rect x="250" y="208" width="341.00" height="20" fill="#c6d4e5"/>
+<rect x="250" y="208" width="102.28" height="20" fill="#007467"/>
+<text x="661" y="224" font-size="16" font-weight="600" fill="#142537" text-anchor="end">871.6</text>
+<rect x="711" y="208" width="245.65" height="20" fill="#c6d4e5"/>
+<rect x="711" y="208" width="83.14" height="20" fill="#007467"/>
+<text x="1122" y="224" font-size="16" font-weight="600" fill="#142537" text-anchor="end">627.9</text>
+<rect x="32" y="249" width="1094.00" height="1" fill="#d7dee4"/>
+<text x="32" y="276" font-size="17" font-weight="700" fill="#142537" text-anchor="start">E3   지형 16회 열기</text>
+<text x="48" y="307" font-size="16" font-weight="450" fill="#142537" text-anchor="start">고정 2개</text>
+<rect x="250" y="291" width="341.00" height="20" fill="#c6d4e5"/>
+<rect x="250" y="291" width="111.43" height="20" fill="#007467"/>
+<text x="661" y="307" font-size="16" font-weight="600" fill="#142537" text-anchor="end">3837.1</text>
+<rect x="711" y="291" width="269.05" height="20" fill="#c6d4e5"/>
+<rect x="711" y="291" width="100.60" height="20" fill="#007467"/>
+<text x="1122" y="307" font-size="16" font-weight="600" fill="#142537" text-anchor="end">3027.5</text>
+<text x="48" y="343" font-size="16" font-weight="450" fill="#142537" text-anchor="start">적응형</text>
+<rect x="250" y="327" width="211.49" height="20" fill="#c6d4e5"/>
+<rect x="250" y="327" width="157.54" height="20" fill="#007467"/>
+<text x="661" y="343" font-size="16" font-weight="600" fill="#142537" text-anchor="end">2379.8</text>
+<rect x="711" y="327" width="178.83" height="20" fill="#c6d4e5"/>
+<rect x="711" y="327" width="142.46" height="20" fill="#007467"/>
+<text x="1122" y="343" font-size="16" font-weight="600" fill="#142537" text-anchor="end">2012.3</text>
+<rect x="32" y="368" width="1094.00" height="1" fill="#d7dee4"/>
+<text x="32" y="395" font-size="17" font-weight="700" fill="#142537" text-anchor="start">E4   작업 편향 변화</text>
+<text x="48" y="426" font-size="16" font-weight="450" fill="#142537" text-anchor="start">처리량 우선</text>
+<rect x="250" y="410" width="270.64" height="20" fill="#c6d4e5"/>
+<rect x="250" y="410" width="76.57" height="20" fill="#007467"/>
+<text x="661" y="426" font-size="16" font-weight="600" fill="#142537" text-anchor="end">1332.5</text>
+<rect x="711" y="410" width="207.42" height="20" fill="#c6d4e5"/>
+<rect x="711" y="410" width="70.28" height="20" fill="#007467"/>
+<text x="1122" y="426" font-size="16" font-weight="600" fill="#142537" text-anchor="end">1021.2</text>
+<text x="48" y="462" font-size="16" font-weight="450" fill="#142537" text-anchor="start">지연 우선</text>
+<rect x="250" y="446" width="341.00" height="20" fill="#c6d4e5"/>
+<rect x="250" y="446" width="80.91" height="20" fill="#007467"/>
+<text x="661" y="462" font-size="16" font-weight="600" fill="#142537" text-anchor="end">1678.9</text>
+<rect x="711" y="446" width="204.53" height="20" fill="#c6d4e5"/>
+<rect x="711" y="446" width="69.20" height="20" fill="#007467"/>
+<text x="1122" y="462" font-size="16" font-weight="600" fill="#142537" text-anchor="end">1007.0</text>
+<rect x="32" y="487" width="1094.00" height="1" fill="#d7dee4"/>
+<text x="32" y="514" font-size="17" font-weight="700" fill="#142537" text-anchor="start">E5   가중치 배치</text>
+<text x="48" y="545" font-size="16" font-weight="450" fill="#142537" text-anchor="start">순환</text>
+<rect x="250" y="529" width="335.86" height="20" fill="#c6d4e5"/>
+<rect x="250" y="529" width="130.59" height="20" fill="#007467"/>
+<text x="661" y="545" font-size="16" font-weight="600" fill="#142537" text-anchor="end">278.0</text>
+<rect x="711" y="529" width="266.07" height="20" fill="#c6d4e5"/>
+<rect x="711" y="529" width="107.42" height="20" fill="#007467"/>
+<text x="1122" y="545" font-size="16" font-weight="600" fill="#142537" text-anchor="end">220.2</text>
+<text x="48" y="581" font-size="16" font-weight="450" fill="#142537" text-anchor="start">균형</text>
+<rect x="250" y="565" width="341.00" height="20" fill="#c6d4e5"/>
+<rect x="250" y="565" width="136.47" height="20" fill="#007467"/>
+<text x="661" y="581" font-size="16" font-weight="600" fill="#142537" text-anchor="end">282.2</text>
+<rect x="711" y="565" width="270.30" height="20" fill="#c6d4e5"/>
+<rect x="711" y="565" width="111.77" height="20" fill="#007467"/>
+<text x="1122" y="581" font-size="16" font-weight="600" fill="#142537" text-anchor="end">223.7</text>
+<rect x="32" y="606" width="1094.00" height="1" fill="#d7dee4"/>
+<text x="32" y="633" font-size="17" font-weight="700" fill="#142537" text-anchor="start">E6   공동 사용</text>
+<text x="48" y="664" font-size="16" font-weight="450" fill="#142537" text-anchor="start">2 + 2</text>
+<rect x="250" y="648" width="303.34" height="20" fill="#c6d4e5"/>
+<rect x="250" y="648" width="166.93" height="20" fill="#007467"/>
+<text x="661" y="664" font-size="16" font-weight="600" fill="#142537" text-anchor="end">1216.4</text>
+<rect x="711" y="648" width="209.10" height="20" fill="#c6d4e5"/>
+<rect x="711" y="648" width="106.56" height="20" fill="#007467"/>
+<text x="1122" y="664" font-size="16" font-weight="600" fill="#142537" text-anchor="end">838.5</text>
+<text x="48" y="700" font-size="16" font-weight="450" fill="#142537" text-anchor="start">4 + 직렬</text>
+<rect x="250" y="684" width="341.00" height="20" fill="#c6d4e5"/>
+<rect x="250" y="684" width="237.82" height="20" fill="#007467"/>
+<text x="661" y="700" font-size="16" font-weight="600" fill="#142537" text-anchor="end">1367.5</text>
+<rect x="711" y="684" width="283.53" height="20" fill="#c6d4e5"/>
+<rect x="711" y="684" width="210.32" height="20" fill="#007467"/>
+<text x="1122" y="700" font-size="16" font-weight="600" fill="#142537" text-anchor="end">1137.0</text>
+</g></svg>

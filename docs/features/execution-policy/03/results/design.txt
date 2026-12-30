@@ -1,0 +1,45 @@
+✔ portable DSL shape, static duplicates and rejected capabilities
+✔ J01 joint allocation and charge
+✔ J02 joint allocation and charge
+✔ J03 joint allocation and charge
+✔ J04 joint allocation and charge
+✔ J05 joint allocation and charge
+✔ J06 joint allocation and charge
+✔ J07 joint allocation and charge
+✔ J08 joint allocation and charge
+✔ J09 joint allocation and charge
+✔ J10 joint allocation and charge
+✔ J11 joint allocation and charge
+✔ J12 joint allocation and charge
+✔ J13 joint allocation and charge
+✔ J14 joint allocation and charge
+✔ J15 joint allocation and charge
+✔ J16 joint allocation and charge
+✔ J17 joint allocation and charge
+✔ J18 joint allocation and charge
+✔ J19 joint allocation and charge
+✔ J20 joint allocation and charge
+✔ all two-job automatic partitions obey slot, byte, ancestor and minimum-width constraints
+✔ history transitions and ordinal maps stay compatible with 01
+✔ all 220 opening intervals of 01 replay with the new single-open quota rule
+✔ handoff requires a clean acknowledged generation in the same host and deployment
+✔ a late higher request number of the old lease cannot satisfy a new hello
+✔ 04 exhausts the existing maximum only after both variants, 05 stays unselected
+✔ CPU hints bound capacity, including a zero-worker host
+✔ a child replaces a strategy and keeps every ancestor budget
+✔ an existing lease counts once per scope, including retirement and byte constraints
+✔ one worker is different from local serial execution, strict requests can fail
+✔ a new versioned allocator consumes data, never a pool or a callback in the plan
+✔ the documented project, plan and execution scopes intersect without adding their usage
+✔ the same two traces can favour workers for throughput and local execution for p95
+✔ adaptive selection samples naturally, smooths cost and waits for two wins
+✔ serial can win, a probe follows eight stable choices, failures do not teach
+✔ all legal CPU widths terminate exploration and never exceed their envelope
+✔ weighted placement keeps groups intact and returns the map in input order
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0

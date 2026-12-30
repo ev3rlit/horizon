@@ -1,0 +1,603 @@
+{
+  "name": "everlight-engine",
+  "version": "0.2.0",
+  "description": "Everlight Engine · Photorealistic environments and cinematic lighting",
+  "main": "desktop/main.cjs",
+  "bin": {
+    "everlight-data": "./scripts/game-data.mjs",
+    "everlight-mcp": "./scripts/runtime-mcp.mjs"
+  },
+  "imports": {
+    "#deformation": "./packages/terrain-deformation/src/index.ts",
+    "#deformation/webgpu": "./packages/terrain-deformation/src/webgpu.ts"
+  },
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts tests/*.test.tsx tests/*.test.mjs tests/gameplay/*.test.ts",
+    "live:canvas": "node --import tsx scripts/live-editor.mjs",
+    "live:moto": "node --import tsx scripts/live-editor.mjs --model ember",
+    "live:baekya": "node --import tsx scripts/live-editor.mjs --model baekya --assembled",
+    "play:baekya": "vite --config examples/procedural-modeling/baekya/vite.config.mts",
+    "pack:baekya": "node --import tsx examples/procedural-modeling/baekya/standalone.mjs",
+    "film:baekya": "node --import tsx examples/procedural-modeling/baekya/film.mjs",
+    "test:baekya": "node --import tsx --test --test-concurrency=1 examples/procedural-modeling/baekya/*.test.ts",
+    "test:baekya:author": "node --import tsx --test tests/live-runtime/baekya-author.mjs",
+    "test:baekya:browser": "npm run pack:baekya && node --import tsx tests/live-runtime/baekya.mjs webgpu && node --import tsx tests/live-runtime/baekya.mjs webgl2 && node --import tsx examples/procedural-modeling/baekya/verify.mjs webgpu && node --import tsx examples/procedural-modeling/baekya/verify.mjs webgl2",
+    "live:giraffe": "node --import tsx scripts/live-editor.mjs --model castella",
+    "live:castella": "node --import tsx scripts/live-editor.mjs --model castella",
+    "live:editor": "node --import tsx scripts/live-editor.mjs --profile editor-game",
+    "test:progressive": "node --import tsx --test --test-concurrency=2 tests/progressive*.test.ts tests/live-runtime/progressive*.test.ts",
+    "test:progressive:integration": "node --import tsx --test --test-concurrency=1 tests/live-runtime/progressive-transports.mjs tests/live-runtime/progressive-author.mjs",
+    "test:progressive:browser": "node --import tsx tests/live-runtime/progressive-view.mjs",
+    "test:progressive:saddle": "node --import tsx tests/live-runtime/progressive-saddle.mjs",
+    "test:progressive:finishes": "node --import tsx tests/live-runtime/progressive-finishes.mjs",
+    "test:progressive:consumer": "npm run package:core && node tests/progressive-installed.mjs",
+    "test:live": "node --import tsx --test --test-concurrency=2 tests/live-runtime/*.test.ts",
+    "test:live:integration": "node --import tsx --test --test-concurrency=1 tests/live-runtime/transports.mjs tests/live-runtime/legacy.mjs tests/live-runtime/game-transports.mjs tests/live-runtime/process.mjs tests/live-runtime/stdio-cli.mjs tests/live-runtime/launcher.mjs tests/live-runtime/documents.mjs",
+    "test:live:browser": "node --import tsx tests/live-runtime/editor.mjs && node --import tsx tests/live-runtime/canvas.mjs && node --import tsx tests/live-runtime/reopen.mjs && node --import tsx tests/live-runtime/motorcycle.mjs webgpu && node --import tsx tests/live-runtime/motorcycle.mjs webgl2",
+    "test:interface": "node --import tsx --test --test-concurrency=4 tests/interface-*.test.ts tests/interface-*.test.mjs packages/cli/tests/interface.test.ts packages/editor/tests/plan-review.test.ts",
+    "sample:interface": "node --import tsx examples/interface-intent/headless.ts",
+    "sample:interface:live": "node --import tsx examples/interface-intent/handoff.ts",
+    "sample:interface:discover": "node --import tsx examples/interface-intent/discover.ts",
+    "sample:interface:reads": "node --import tsx scripts/interface-bound/p2-sample.ts",
+    "test:gameplay": "node --import tsx --test tests/gameplay/*.test.ts",
+    "test:gameplay:browser": "npm run build:core && node --import tsx tests/gameplay-browser.mjs",
+    "build:deformation": "tsc -p packages/terrain-deformation",
+    "package:deformation": "node -e \"require('node:fs').mkdirSync('artifacts', {recursive:true})\" && npm pack ./packages/terrain-deformation --pack-destination ./artifacts",
+    "test:deformation": "node --import tsx --test tests/deformation.test.ts && npm run package:deformation && node tests/deformation-package.mjs",
+    "test:deformation:gpu": "npm run build:deformation && node tests/deformation-gpu.mjs",
+    "bench:deformation": "node --import tsx tests/deformation-bench.mjs",
+    "reference": "node --import tsx scripts/reference.ts",
+    "reference:sample": "node --import tsx scripts/reference/sweep.ts",
+    "reference:compare": "node --import tsx scripts/reference/compare.ts",
+    "test:reference-report": "node tests/reference-report.mjs",
+    "test:reference": "node --import tsx --test tests/reference-*.test.ts",
+    "dev": "node desktop/dev.mjs",
+    "play:red-mesa": "vite --config examples/procedural-world/red-mesa/vite.config.mts",
+    "build:red-mesa": "vite build --config examples/procedural-world/red-mesa/vite.config.mts",
+    "test:red-mesa": "node --import tsx --test --test-concurrency=2 packages/procedural-world/tests/*.test.ts examples/procedural-world/red-mesa/*.test.ts",
+    "play:pickup": "vite --config examples/procedural-modeling/pickup/vite.config.mts",
+    "build:pickup": "vite build --config examples/procedural-modeling/pickup/vite.config.mts",
+    "pack:pickup": "node examples/procedural-modeling/pickup/standalone.mjs",
+    "test:pickup": "node --import tsx --test --test-concurrency=2 examples/procedural-modeling/pickup/*.test.ts",
+    "start": "electron .",
+    "check": "tsc --noEmit",
+    "build": "npm run check && npm run build:core",
+    "format": "prettier --write src packages/engine packages/game-ui packages/reference tests desktop scripts examples tsconfig*.json",
+    "build:core": "tsc -p tsconfig.core.json && npm run build:functions",
+    "build:motion": "npm run build:core && tsc -p tsconfig.motion.json && node scripts/motion-packages.mjs",
+    "test:motion": "node --import tsx --test --test-reporter=spec --test-concurrency=3 tests/motion-*.test.ts",
+    "build:functions": "node --import tsx packages/capability/src/main.ts",
+    "sample": "npm run build:core && node examples/headless.mjs",
+    "sample:execution": "TSX_TSCONFIG_PATH=examples/rendering/tsconfig.joint.json node --import tsx examples/rendering/execution/compare.ts",
+    "bench:execution": "TSX_TSCONFIG_PATH=examples/rendering/tsconfig.joint.json node --expose-gc --import tsx examples/rendering/execution/measure/run.ts",
+    "schema": "npm run build:core && node scripts/schema.mjs",
+    "game-data": "node scripts/game-data.mjs",
+    "data:build": "node --import tsx scripts/compose-catalog.ts",
+    "data:go": "node scripts/game-data.mjs generate --target go --config works/data/game-data.yaml",
+    "data:check": "npm run data:build -- --check",
+    "test:game-data": "node scripts/game-data.mjs --test && node --import tsx --test tests/game-data/*.test.ts tests/game-data.test.ts && npm run data:check",
+    "game:inspect": "node --import tsx scripts/inspect-game.ts",
+    "language-server": "node --import tsx scripts/language-server.ts",
+    "test:language": "node --import tsx --test tests/composition-language.test.ts tests/composition-document-types.test.ts tests/composition-parts-language.test.ts tests/composition-schema-set.test.ts tests/composition-*review.test.ts tests/language-server.test.mjs",
+    "build:ui": "npm run build:core && tsc -p packages/game-ui/tsconfig.build.json && tsc -p packages/foundation/tsconfig.build.json",
+    "test:ui:consumer": "npm run build:ui && node scripts/core-package.mjs && node scripts/interface-v3/consumer.mjs",
+    "test:ui:v3": "node --import tsx --test --test-concurrency=3 tests/v3-*.test.ts tests/v3-*.test.tsx",
+    "test:ui": "node --import tsx --test tests/ui-*.test.tsx tests/runtime.test.ts",
+    "test:context": "node --import tsx --test tests/context-*.test.ts",
+    "test:metrics": "node --import tsx --test tests/metrics-*.test.ts",
+    "test:game-rules": "node --import tsx --test tests/game-rules-*.test.ts tests/the-anomaly.test.ts tests/the-anomaly-*.test.ts",
+    "demo:anomaly": "node examples/the-anomaly/build.mjs",
+    "demo:proving": "node examples/the-proving-ground/build.mjs",
+    "record:proving": "node tests/proving-film.mjs",
+    "test:proving:browser": "npm run demo:proving && node tests/proving-browser.mjs webgl2 && node tests/proving-browser.mjs webgpu && node tests/proving-tour.mjs",
+    "test:proving": "node --import tsx --test --test-concurrency=3 tests/proving-*.test.ts",
+    "record:anomaly": "npm run demo:anomaly && node examples/the-anomaly/record.mjs",
+    "record:journey": "npm run demo:anomaly && node examples/the-anomaly/journey.mjs && node examples/the-anomaly/chapters.mjs",
+    "bench:metrics": "node --import tsx tests/metrics-bench.mjs",
+    "sample:metrics": "npm run build:core && node examples/metrics/headless.mjs",
+    "demo:metrics": "node examples/metrics/build.mjs",
+    "test:metrics:browser": "npm run demo:metrics && node --test tests/metrics-browser.mjs",
+    "demo:context": "node examples/reactive-context/build.mjs",
+    "test:context:browser": "node --test tests/context-browser.mjs",
+    "bench:context": "node --expose-gc --import tsx tests/context-bench.mjs",
+    "test:network:browser": "node --import tsx tests/network-browser.mjs",
+    "test:persistence:browser": "node tests/persistence-browser.mjs",
+    "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",
+    "test:functions": "node --import tsx --test packages/capability/tests/*.test.ts",
+    "check:public-api": "node --import tsx scripts/check-public-api.mjs",
+    "bench:declaration": "npm run build:core && node --expose-gc tests/multi-world-declaration-bench.mjs",
+    "test:declaration": "npm run build:core && npm --prefix packages/cli run build && node --import tsx --test tests/multi-world-declaration*.test.ts && node --import tsx tests/multi-world-interfaces.mjs",
+    "test:world-runtime": "node --import tsx --test tests/multi-world*.test.ts",
+    "test:world-runtime:all": "node tests/multi-world-acceptance.mjs",
+    "sample:world-runtime": "npm run build:core && node examples/multi-world-runtime/headless.mjs",
+    "bench:world-runtime": "npm run build:core && node --expose-gc --import tsx tests/multi-world-bench.mjs",
+    "test:world-runtime:live": "npm run build:core && npm --prefix packages/cli run build && node tests/multi-world-live.mjs",
+    "test:world-runtime:browser": "npm run build:world-runtime && npm --prefix packages/cli run build && node tests/multi-world-browser.mjs",
+    "test:world-runtime:render": "npm run build:world-runtime && npm --prefix packages/cli run build && node tests/multi-world-render.mjs",
+    "test:world-runtime:editor": "npm run build:world-runtime:tools && node tests/multi-world-editor.mjs",
+    "test:world-runtime:consumer": "npm run package:core && npm --prefix packages/cli run build && node tests/multi-world-consumer.mjs --browser",
+    "build:world-runtime": "npm run build:core && tsc -p examples/multi-world-runtime && node examples/multi-world-runtime/build.mjs",
+    "build:world-runtime:tools": "npm run build:world-runtime && npm --prefix packages/cli run build && npm --prefix packages/editor run build",
+    "demo:graphics": "vite --config examples/rendering/demos/vite.config.ts",
+    "build:graphics": "vite build --config examples/rendering/demos/vite.config.ts",
+    "test:graphics": "TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx --test --test-concurrency=2 examples/rendering/demos/*.test.ts examples/rendering/demos/*/*.test.ts examples/rendering/meadow/*.test.ts examples/rendering/basalt/*.test.ts",
+    "bench:wilderness": "node examples/rendering/meadow/benchmark.mjs",
+    "demo:rendering": "vite examples/rendering/viewer",
+    "demo:world-runtime": "npm run build:world-runtime:tools && npm run play:world-runtime",
+    "demo:world-portals": "npm run build:world-runtime && node examples/multi-world-runtime/serve.mjs --portals",
+    "demo:world-lab": "npm run build:world-runtime && node examples/multi-world-runtime/serve.mjs --lab",
+    "test:world-lab": "npm run build:world-runtime && node --import tsx --test tests/multi-world-lab.mts && node tests/multi-world-lab.mjs",
+    "test:world-portals": "npm run build:world-runtime && node tests/multi-world-portals.mjs",
+    "play:world-runtime": "node examples/multi-world-runtime/serve.mjs",
+    "test:trials": "npm run build:core && node --import tsx --test tests/composition-trial*.test.ts && node tests/trials-node.mjs && node tests/trials-pool.mjs",
+    "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
+    "test:testing": "node --import tsx --test tests/testing-*.test.ts",
+    "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
+    "test:simulation": "node --import tsx --test tests/simulation/*.test.ts tests/simulation/*.test.mjs",
+    "test:simulation:grpc": "node --import tsx examples/training/verify.mjs",
+    "sample:simulation": "node --import tsx examples/training/experiment.mjs",
+    "bench:simulation": "node --import tsx examples/training/benchmark.mjs",
+    "test:hosting": "node --import tsx --test tests/world-hosting*.test.ts",
+    "test:hosting:lifetime": "node --expose-gc --import tsx tests/world-hosting/lifetime.mjs",
+    "test:hosting:consumer": "npm run package:core && node --import tsx tests/world-hosting/installed.mjs",
+    "bench:hosting": "tsc -p tsconfig.core.json && node --import tsx tests/world-hosting/bench.mjs",
+    "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",
+    "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
+    "test:buffer": "npm run build:core && node --import tsx --test tests/composition-buffer.test.ts tests/composition-fields.test.ts && node tests/event-buffer-mix.mjs && node --expose-gc tests/event-buffer-lifetime.mjs",
+    "test:composition": "node --import tsx --test tests/composition*.test.ts",
+    "test:entities": "npm run build:core && node --test docs/features/entity-modeling-language/examples/verify.test.ts",
+    "test:domains:audio": "node --import tsx tests/audio-motion.mjs",
+    "test:audio:mix": "node --import tsx tests/music-recordings.mjs",
+    "test:schemas": "node --import tsx tests/schema-contracts.mjs",
+    "test:field:survey": "node --import tsx tests/field-survey.mjs",
+    "bench:streaming": "npm run build:core && node tests/streaming-bench.mjs",
+    "bench:trials": "npm run build:core && node tests/trials-bench.mjs",
+    "bench:buffer": "npm run build:core && node tests/event-buffer-bench.mjs",
+    "bench:entities": "npm run build:core && node tests/entity-rows-bench.mjs",
+    "bench:composition": "npm run build:core && node tests/composition-bench.mjs",
+    "bench:animation": "npm run build:core && node tests/animation-blend-bench.mjs",
+    "bench:rig": "npm run build:core && node tests/animation-rig-bench.mjs",
+    "bench:vfx": "npm run build:core && node tests/vfx-bench.mjs",
+    "test:time": "npm run build:core && node --test tests/time/*.test.mjs && node --import tsx --test tests/chrono.test.ts",
+    "test:time:browser": "npm run build:core && node tests/chrono-browser.mjs",
+    "package": "npm run build && npm --prefix examples/studio run build && node scripts/package.mjs",
+    "package:core": "npm run build:core && node scripts/core-package.mjs",
+    "test:consumer": "npm run package:core && node tests/consumer.mjs",
+    "dev:software": "node desktop/dev.mjs --software",
+    "start:software": "electron . --software",
+    "player": "electron . --player",
+    "dev:player": "node desktop/dev.mjs --player",
+    "package:desktop": "npm run package && node scripts/standalone.mjs",
+    "dependencies": "node scripts/dependencies.mjs",
+    "world:check": "npm run build:core && node examples/check-world.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ev3rlit/horizon.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/ev3rlit/horizon/issues"
+  },
+  "homepage": "https://github.com/ev3rlit/horizon#readme",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@noble/hashes": "^2.0.1",
+    "jsonc-parser": "^3.3.1",
+    "lucide-react": "^1.91.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-reconciler": "0.34.0",
+    "temporal-polyfill": "1.0.8",
+    "three": "^0.187.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@dimforge/rapier3d-compat": "0.12.0",
+    "@electron/asar": "^4.3.4",
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/react-reconciler": "0.34.1",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "ajv": "8.17.1",
+    "electron": "^45.7.0",
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.1.1",
+    "playwright": "^1.66.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vscode-languageserver": "11.0.2",
+    "vscode-languageserver-textdocument": "1.0.16",
+    "ws": "^8.23.4"
+  },
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./dist/core/public.d.ts",
+      "import": "./dist/core/public.js"
+    },
+    "./runtime": {
+      "types": "./dist/core/declaration/index.d.ts",
+      "import": "./dist/core/declaration/index.js"
+    },
+    "./world": {
+      "types": "./dist/core/declaration/world.d.ts",
+      "import": "./dist/core/declaration/world.js"
+    },
+    "./entity": {
+      "types": "./dist/core/declaration/entity.d.ts",
+      "import": "./dist/core/declaration/entity.js"
+    },
+    "./component": {
+      "types": "./dist/core/declaration/component.d.ts",
+      "import": "./dist/core/declaration/component.js"
+    },
+    "./event": {
+      "types": "./dist/core/declaration/event.d.ts",
+      "import": "./dist/core/declaration/event.js"
+    },
+    "./clock": {
+      "types": "./dist/core/declaration/clock.d.ts",
+      "import": "./dist/core/declaration/clock.js"
+    },
+    "./random": {
+      "types": "./dist/core/declaration/random.d.ts",
+      "import": "./dist/core/declaration/random.js"
+    },
+    "./query": {
+      "types": "./dist/core/declaration/query.d.ts",
+      "import": "./dist/core/declaration/query.js"
+    },
+    "./system": {
+      "types": "./dist/core/declaration/system.d.ts",
+      "import": "./dist/core/declaration/system.js"
+    },
+    "./snapshot": {
+      "types": "./dist/core/declaration/snapshot.d.ts",
+      "import": "./dist/core/declaration/snapshot.js"
+    },
+    "./ability": {
+      "types": "./dist/core/declaration/ability.d.ts",
+      "import": "./dist/core/declaration/ability.js"
+    },
+    "./attribute": {
+      "types": "./dist/core/declaration/attribute.d.ts",
+      "import": "./dist/core/declaration/attribute.js"
+    },
+    "./tag": {
+      "types": "./dist/core/declaration/tag.d.ts",
+      "import": "./dist/core/declaration/tag.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./authoring": {
+      "types": "./dist/core/authoring.d.ts",
+      "import": "./dist/core/authoring.js"
+    },
+    "./review": {
+      "types": "./dist/core/review.d.ts",
+      "import": "./dist/core/review.js"
+    },
+    "./schemas": {
+      "types": "./dist/core/schemas/index.d.ts",
+      "import": "./dist/core/schemas/index.js"
+    },
+    "./language": {
+      "types": "./dist/core/language/index.d.ts",
+      "import": "./dist/core/language/index.js"
+    },
+    "./collections": {
+      "types": "./dist/core/collections.d.ts",
+      "import": "./dist/core/collections.js"
+    },
+    "./composition": {
+      "types": "./dist/core/composition/index.d.ts",
+      "import": "./dist/core/composition/index.js"
+    },
+    "./cpu": {
+      "types": "./dist/core/cpu/index.d.ts",
+      "import": "./dist/core/cpu/index.js"
+    },
+    "./cpu/node": {
+      "types": "./dist/core/cpu/node.d.ts",
+      "import": "./dist/core/cpu/node.js"
+    },
+    "./cpu/web": {
+      "types": "./dist/core/cpu/web.d.ts",
+      "import": "./dist/core/cpu/web.js"
+    },
+    "./cpu/worker": {
+      "types": "./dist/core/cpu/worker.d.ts",
+      "import": "./dist/core/cpu/worker.js"
+    },
+    "./execution": {
+      "types": "./dist/core/execution/index.d.ts",
+      "import": "./dist/core/execution/index.js"
+    },
+    "./progressive": {
+      "types": "./dist/core/progressive/index.d.ts",
+      "import": "./dist/core/progressive/index.js"
+    },
+    "./operation": {
+      "types": "./dist/core/operation/index.d.ts",
+      "import": "./dist/core/operation/index.js"
+    },
+    "./scenario": {
+      "types": "./dist/core/scenario.d.ts",
+      "import": "./dist/core/scenario.js"
+    },
+    "./domains": {
+      "types": "./dist/core/domains/index.d.ts",
+      "import": "./dist/core/domains/index.js"
+    },
+    "./interface": {
+      "types": "./dist/core/interface/index.d.ts",
+      "import": "./dist/core/interface/index.js"
+    },
+    "./intent": {
+      "types": "./dist/core/intent/index.d.ts",
+      "import": "./dist/core/intent/index.js"
+    },
+    "./simulation": {
+      "types": "./dist/core/simulation/index.d.ts",
+      "import": "./dist/core/simulation/index.js"
+    },
+    "./simulation/pool": {
+      "types": "./dist/core/simulation/pool.d.ts",
+      "import": "./dist/core/simulation/pool.js"
+    },
+    "./live": {
+      "types": "./dist/core/live/index.d.ts",
+      "import": "./dist/core/live/index.js"
+    },
+    "./hosting": {
+      "types": "./dist/core/hosting/index.d.ts",
+      "import": "./dist/core/hosting/index.js"
+    },
+    "./hosting/server": {
+      "types": "./dist/core/hosting/server.d.ts",
+      "import": "./dist/core/hosting/server.js"
+    },
+    "./hosting/workers": {
+      "types": "./dist/core/hosting/workers.d.ts",
+      "import": "./dist/core/hosting/workers.js"
+    },
+    "./network": {
+      "types": "./dist/core/network/index.d.ts",
+      "import": "./dist/core/network/index.js"
+    },
+    "./ai": {
+      "types": "./dist/core/ai/index.d.ts",
+      "import": "./dist/core/ai/index.js"
+    },
+    "./persistence": {
+      "types": "./dist/core/persistence/index.d.ts",
+      "import": "./dist/core/persistence/index.js"
+    },
+    "./persistence/sqlite": {
+      "types": "./dist/core/persistence/sqlite.d.ts",
+      "import": "./dist/core/persistence/sqlite.js"
+    },
+    "./persistence/indexeddb": {
+      "types": "./dist/core/persistence/indexeddb.d.ts",
+      "import": "./dist/core/persistence/indexeddb.js"
+    },
+    "./plugins": {
+      "types": "./dist/core/plugins/index.d.ts",
+      "import": "./dist/core/plugins/index.js"
+    },
+    "./gameplay": {
+      "types": "./dist/core/gameplay/index.d.ts",
+      "import": "./dist/core/gameplay/index.js"
+    },
+    "./gameplay/spells": {
+      "types": "./dist/core/gameplay/spells/index.d.ts",
+      "import": "./dist/core/gameplay/spells/index.js"
+    },
+    "./streaming": {
+      "types": "./dist/core/streaming/index.d.ts",
+      "import": "./dist/core/streaming/index.js"
+    },
+    "./game-rules": {
+      "types": "./dist/core/game-rules/index.d.ts",
+      "import": "./dist/core/game-rules/index.js"
+    },
+    "./metrics": {
+      "types": "./dist/core/metrics/index.d.ts",
+      "import": "./dist/core/metrics/index.js"
+    },
+    "./worlds": {
+      "types": "./dist/core/worlds/index.d.ts",
+      "import": "./dist/core/worlds/index.js"
+    },
+    "./worlds/node": {
+      "types": "./dist/core/worlds/node.d.ts",
+      "import": "./dist/core/worlds/node.js"
+    },
+    "./worlds/web": {
+      "types": "./dist/core/worlds/web.d.ts",
+      "import": "./dist/core/worlds/web.js"
+    },
+    "./worlds/web-worker": {
+      "types": "./dist/core/worlds/web-worker.d.ts",
+      "import": "./dist/core/worlds/web-worker.js"
+    },
+    "./trials": {
+      "types": "./dist/core/trials/index.d.ts",
+      "import": "./dist/core/trials/index.js"
+    },
+    "./trials/node": {
+      "types": "./dist/core/trials/node.d.ts",
+      "import": "./dist/core/trials/node.js"
+    },
+    "./trials/web": {
+      "types": "./dist/core/trials/web.d.ts",
+      "import": "./dist/core/trials/web.js"
+    },
+    "./testing": {
+      "types": "./dist/core/testing/index.d.ts",
+      "import": "./dist/core/testing/index.js"
+    },
+    "./units": {
+      "types": "./dist/core/units/index.d.ts",
+      "import": "./dist/core/units/index.js"
+    },
+    "./context-tools": {
+      "types": "./dist/core/context-tools/index.d.ts",
+      "import": "./dist/core/context-tools/index.js"
+    },
+    "./context": {
+      "types": "./dist/core/context/index.d.ts",
+      "import": "./dist/core/context/index.js"
+    },
+    "./localization": {
+      "types": "./dist/core/localization/index.d.ts",
+      "import": "./dist/core/localization/index.js"
+    },
+    "./signals": {
+      "types": "./dist/core/signals/index.d.ts",
+      "import": "./dist/core/signals/index.js"
+    },
+    "./spatial": {
+      "types": "./dist/core/spatial/index.d.ts",
+      "import": "./dist/core/spatial/index.js"
+    },
+    "./geometry": {
+      "types": "./dist/core/geometry/index.d.ts",
+      "import": "./dist/core/geometry/index.js"
+    },
+    "./weights": {
+      "types": "./dist/core/weights/index.d.ts",
+      "import": "./dist/core/weights/index.js"
+    },
+    "./constraints": {
+      "types": "./dist/core/constraints/index.d.ts",
+      "import": "./dist/core/constraints/index.js"
+    },
+    "./solver": {
+      "types": "./dist/core/solver/index.d.ts",
+      "import": "./dist/core/solver/index.js"
+    },
+    "./curves": {
+      "types": "./dist/core/curves/index.d.ts",
+      "import": "./dist/core/curves/index.js"
+    },
+    "./animation": {
+      "types": "./dist/core/animation/index.d.ts",
+      "import": "./dist/core/animation/index.js"
+    },
+    "./scene": {
+      "types": "./dist/core/scene/index.d.ts",
+      "import": "./dist/core/scene/index.js"
+    },
+    "./modeling": {
+      "types": "./dist/core/modeling/index.d.ts",
+      "import": "./dist/core/modeling/index.js"
+    },
+    "./physics": {
+      "types": "./dist/core/physics/index.d.ts",
+      "import": "./dist/core/physics/index.js"
+    },
+    "./audio": {
+      "types": "./dist/core/audio/index.d.ts",
+      "import": "./dist/core/audio/index.js"
+    },
+    "./vfx": {
+      "types": "./dist/core/vfx/index.d.ts",
+      "import": "./dist/core/vfx/index.js"
+    },
+    "./inspection": {
+      "types": "./dist/core/inspection/index.d.ts",
+      "import": "./dist/core/inspection/index.js"
+    },
+    "./field": {
+      "types": "./dist/core/field/index.d.ts",
+      "import": "./dist/core/field/index.js"
+    },
+    "./ui/jsx-runtime": {
+      "types": "./dist/core/ui/jsx-runtime.d.ts",
+      "import": "./dist/core/ui/jsx-runtime.js"
+    },
+    "./ui/jsx-dev-runtime": {
+      "types": "./dist/core/ui/jsx-dev-runtime.d.ts",
+      "import": "./dist/core/ui/jsx-dev-runtime.js"
+    },
+    "./ui/authoring": {
+      "types": "./dist/core/ui/authoring.d.ts",
+      "import": "./dist/core/ui/authoring.js"
+    },
+    "./ui": {
+      "types": "./dist/core/ui/index.d.ts",
+      "import": "./dist/core/ui/index.js"
+    },
+    "./tasks": {
+      "types": "./dist/core/tasks.d.ts",
+      "import": "./dist/core/tasks.js"
+    },
+    "./result": {
+      "types": "./dist/core/result.d.ts",
+      "import": "./dist/core/result.js"
+    },
+    "./time": {
+      "types": "./dist/core/chrono/index.d.ts",
+      "import": "./dist/core/chrono/index.js"
+    },
+    "./time/clock-driver": {
+      "types": "./dist/core/chrono/go/clock-driver.d.ts",
+      "import": "./dist/core/chrono/go/clock-driver.js"
+    },
+    "./game-data": {
+      "types": "./dist/core/game-data/index.d.ts",
+      "import": "./dist/core/game-data/index.js"
+    },
+    "./api.json": "./dist/core/api.json",
+    "./schemas/*.json": "./docs/schemas/*.schema.json",
+    "./schemas/declaration.json": "./tools/game-data/schemas/declaration.schema.json",
+    "./data/catalog.json": "./works/data/catalog.json",
+    "./camera": {
+      "types": "./dist/core/camera/index.d.ts",
+      "import": "./dist/core/camera/index.js"
+    },
+    "./observation": {
+      "types": "./dist/core/observation/index.d.ts",
+      "import": "./dist/core/observation/index.js"
+    },
+    "./sequence": {
+      "types": "./dist/core/sequence/index.d.ts",
+      "import": "./dist/core/sequence/index.js"
+    },
+    "./cinematic": {
+      "types": "./dist/core/cinematic/index.d.ts",
+      "import": "./dist/core/cinematic/index.js"
+    },
+    "./cinematic/director": {
+      "types": "./dist/core/cinematic/director.d.ts",
+      "import": "./dist/core/cinematic/director.js"
+    },
+    "./cinematic/host": {
+      "types": "./dist/core/cinematic/host.d.ts",
+      "import": "./dist/core/cinematic/host.js"
+    },
+    "./cinematic/render": {
+      "types": "./dist/core/cinematic/render.d.ts",
+      "import": "./dist/core/cinematic/render.js"
+    },
+    "./cinematic/data": {
+      "types": "./dist/core/cinematic/data.d.ts",
+      "import": "./dist/core/cinematic/data.js"
+    }
+  }
+}

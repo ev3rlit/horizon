@@ -1,0 +1,1221 @@
+{
+  "started": {
+    "at": "2026-12-30T11:28:41.170Z",
+    "load": [
+      7.0615234375,
+      9.19580078125,
+      6.88720703125
+    ]
+  },
+  "source": "fcf7ef291bf5c753df546d49a1292e58ba66ddc856255be0f7649b8a5173bf9b",
+  "hosts": {
+    "node": {
+      "main": "769c386c48c25574a0be63eb59a334df17fe3dfaca6801bd94e98f9f7fea3b18",
+      "worker": "571c6ab8babdc55496570057969e7376db35994912d6268bc01397ca6fdf42ad",
+      "restore": "ea1fcb723833372ce74dfecc6a393e97d1ee0820f773b9d432706e4d3e1551e7"
+    },
+    "chrome": {
+      "main": "dd731136392f8ef903b8bafee973e0137c24ba2b93961a4d56f59b0b98e9b858",
+      "worker": "930a7d45b4499b44fac6ee3f683500d23739d9de2646c26f0ddef7719b8b62ad",
+      "restore": "384ddb1e4160a087d061d5f732f2a37c98a7cdd791e0372dcda9ed6029eaaa0d"
+    }
+  },
+  "checks": [
+    {
+      "env": "node",
+      "id": "E2",
+      "policy": "D",
+      "input": "17",
+      "created": 9,
+      "ended": 9,
+      "actual": [
+        9
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "d9debf00873d570c2e074ab8ab5d65615fcdb855f28502ae4318c3787f60c65f",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E2",
+      "policy": "S",
+      "input": "100",
+      "created": 0,
+      "ended": 0,
+      "actual": [
+        0
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "c3e0cb0e499d2fa913dea55407f9498aee9a91a3a1adfaa231b76114ab49d13b",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E2",
+      "policy": "D",
+      "input": "100",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        4
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "c3e0cb0e499d2fa913dea55407f9498aee9a91a3a1adfaa231b76114ab49d13b",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E2",
+      "policy": "L",
+      "input": "17",
+      "created": 0,
+      "ended": 0,
+      "actual": [
+        0
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "d9debf00873d570c2e074ab8ab5d65615fcdb855f28502ae4318c3787f60c65f",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E3",
+      "policy": "F2",
+      "input": "field",
+      "created": 2,
+      "ended": 2,
+      "actual": [
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E3",
+      "policy": "F2-fresh",
+      "input": "field",
+      "created": 2,
+      "ended": 2,
+      "actual": [
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E3",
+      "policy": "U",
+      "input": "field",
+      "created": 3,
+      "ended": 3,
+      "actual": [
+        3
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E4",
+      "policy": "T",
+      "input": "vary",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        4
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "94ef924574d38a1900b0406feea77b299466c45d80d4c12878a7918b4aaebc1e"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E5",
+      "policy": "R",
+      "input": "skew",
+      "created": 2,
+      "ended": 2,
+      "actual": [
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "0be598e1955a398188bf6a89d1b5d2b3fe8faa12271bd8ede2e1617d4948a1a9"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E5",
+      "policy": "B",
+      "input": "skew",
+      "created": 2,
+      "ended": 2,
+      "actual": [
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "0be598e1955a398188bf6a89d1b5d2b3fe8faa12271bd8ede2e1617d4948a1a9"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E6",
+      "policy": "D+D",
+      "input": "shared",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        4,
+        0,
+        4
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "091007cf7d38e071d8015c814ac94ae80dee8c097b7dea123c53a1b42387dd51",
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E6",
+      "policy": "together",
+      "input": "shared",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        2,
+        2,
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "091007cf7d38e071d8015c814ac94ae80dee8c097b7dea123c53a1b42387dd51",
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E6",
+      "policy": "limit2+limit2",
+      "input": "shared",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        2,
+        2,
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "091007cf7d38e071d8015c814ac94ae80dee8c097b7dea123c53a1b42387dd51",
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E7",
+      "policy": "prepare1",
+      "input": "single",
+      "created": 1,
+      "ended": 1,
+      "actual": [
+        1
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 2,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "7430575049ff404aa4c8a13fc98bdb8ceee499dc72e8d73353fe19b6ff29338e"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E7",
+      "policy": "prepare2",
+      "input": "single",
+      "created": 2,
+      "ended": 2,
+      "actual": [
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 2,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "7430575049ff404aa4c8a13fc98bdb8ceee499dc72e8d73353fe19b6ff29338e"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E7",
+      "policy": "D",
+      "input": "single",
+      "created": 0,
+      "ended": 0,
+      "actual": [
+        0
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "7430575049ff404aa4c8a13fc98bdb8ceee499dc72e8d73353fe19b6ff29338e"
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E8",
+      "policy": "4to4",
+      "input": "resume",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        4,
+        4
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "cc1b63ec447471dd246ed0b30499b88e10441cdf6d4f7c68096f2dacf0a6a9f2",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "node",
+      "id": "E8",
+      "policy": "4to2",
+      "input": "resume",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        4,
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "cc1b63ec447471dd246ed0b30499b88e10441cdf6d4f7c68096f2dacf0a6a9f2",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E2",
+      "policy": "D",
+      "input": "17",
+      "created": 9,
+      "ended": 9,
+      "actual": [
+        9
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "d9debf00873d570c2e074ab8ab5d65615fcdb855f28502ae4318c3787f60c65f",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E2",
+      "policy": "S",
+      "input": "100",
+      "created": 0,
+      "ended": 0,
+      "actual": [
+        0
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "c3e0cb0e499d2fa913dea55407f9498aee9a91a3a1adfaa231b76114ab49d13b",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E2",
+      "policy": "D",
+      "input": "100",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        4
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "c3e0cb0e499d2fa913dea55407f9498aee9a91a3a1adfaa231b76114ab49d13b",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E2",
+      "policy": "L",
+      "input": "17",
+      "created": 0,
+      "ended": 0,
+      "actual": [
+        0
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "d9debf00873d570c2e074ab8ab5d65615fcdb855f28502ae4318c3787f60c65f",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E3",
+      "policy": "F2",
+      "input": "field",
+      "created": 2,
+      "ended": 2,
+      "actual": [
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E3",
+      "policy": "F2-fresh",
+      "input": "field",
+      "created": 2,
+      "ended": 2,
+      "actual": [
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E3",
+      "policy": "U",
+      "input": "field",
+      "created": 3,
+      "ended": 3,
+      "actual": [
+        3
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E4",
+      "policy": "T",
+      "input": "vary",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        4
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "94ef924574d38a1900b0406feea77b299466c45d80d4c12878a7918b4aaebc1e"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E5",
+      "policy": "R",
+      "input": "skew",
+      "created": 2,
+      "ended": 2,
+      "actual": [
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "0be598e1955a398188bf6a89d1b5d2b3fe8faa12271bd8ede2e1617d4948a1a9"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E5",
+      "policy": "B",
+      "input": "skew",
+      "created": 2,
+      "ended": 2,
+      "actual": [
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "0be598e1955a398188bf6a89d1b5d2b3fe8faa12271bd8ede2e1617d4948a1a9"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E6",
+      "policy": "D+D",
+      "input": "shared",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        4,
+        0,
+        4
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "091007cf7d38e071d8015c814ac94ae80dee8c097b7dea123c53a1b42387dd51",
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E6",
+      "policy": "together",
+      "input": "shared",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        2,
+        2,
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "091007cf7d38e071d8015c814ac94ae80dee8c097b7dea123c53a1b42387dd51",
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E6",
+      "policy": "limit2+limit2",
+      "input": "shared",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        2,
+        2,
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "091007cf7d38e071d8015c814ac94ae80dee8c097b7dea123c53a1b42387dd51",
+          "493ec2ed353ee7dc056fb3c70f3a2ec391290b5fe7930183cd1bb2d1f13fc0a7"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E7",
+      "policy": "prepare1",
+      "input": "single",
+      "created": 1,
+      "ended": 1,
+      "actual": [
+        1
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 2,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "7430575049ff404aa4c8a13fc98bdb8ceee499dc72e8d73353fe19b6ff29338e"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E7",
+      "policy": "prepare2",
+      "input": "single",
+      "created": 2,
+      "ended": 2,
+      "actual": [
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 2,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "7430575049ff404aa4c8a13fc98bdb8ceee499dc72e8d73353fe19b6ff29338e"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E7",
+      "policy": "D",
+      "input": "single",
+      "created": 0,
+      "ended": 0,
+      "actual": [
+        0
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          null,
+          "7430575049ff404aa4c8a13fc98bdb8ceee499dc72e8d73353fe19b6ff29338e"
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E8",
+      "policy": "4to4",
+      "input": "resume",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        4,
+        4
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "cc1b63ec447471dd246ed0b30499b88e10441cdf6d4f7c68096f2dacf0a6a9f2",
+          null
+        ]
+      ]
+    },
+    {
+      "env": "chrome",
+      "id": "E8",
+      "policy": "4to2",
+      "input": "resume",
+      "created": 4,
+      "ended": 4,
+      "actual": [
+        4,
+        2
+      ],
+      "final": {
+        "used": 0,
+        "retiring": 0,
+        "pending": 0,
+        "bytes": 0,
+        "idle": 0,
+        "limit": 9,
+        "live": 0
+      },
+      "outputs": [
+        [
+          "cc1b63ec447471dd246ed0b30499b88e10441cdf6d4f7c68096f2dacf0a6a9f2",
+          null
+        ]
+      ]
+    }
+  ],
+  "node": {
+    "ir": {
+      "S": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "serial"
+          }
+        ]
+      },
+      "D": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "adaptive"
+          }
+        ]
+      },
+      "T": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "adaptive"
+          },
+          {
+            "op": "lowLatency"
+          }
+        ]
+      },
+      "F2": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          }
+        ]
+      },
+      "F2-fresh": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          }
+        ]
+      },
+      "F4": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 4,
+            "op": "fixed"
+          }
+        ]
+      },
+      "R": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          },
+          {
+            "op": "roundRobin"
+          }
+        ]
+      },
+      "B": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          },
+          {
+            "op": "balance"
+          }
+        ]
+      },
+      "G": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "available"
+          }
+        ]
+      },
+      "U": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "id": "studio.workload",
+            "op": "algorithm",
+            "params": {
+              "grain": 1536
+            },
+            "version": 1
+          }
+        ]
+      }
+    },
+    "environment": {
+      "logical": 10,
+      "quantumUs": 0.041,
+      "origin": 1798630121185.505,
+      "node": "v24.18.0",
+      "pid": 85269
+    }
+  },
+  "chrome": {
+    "ir": {
+      "S": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "serial"
+          }
+        ]
+      },
+      "D": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "adaptive"
+          }
+        ]
+      },
+      "T": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "adaptive"
+          },
+          {
+            "op": "lowLatency"
+          }
+        ]
+      },
+      "F2": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          }
+        ]
+      },
+      "F2-fresh": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          }
+        ]
+      },
+      "F4": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 4,
+            "op": "fixed"
+          }
+        ]
+      },
+      "R": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          },
+          {
+            "op": "roundRobin"
+          }
+        ]
+      },
+      "B": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "count": 2,
+            "op": "fixed"
+          },
+          {
+            "op": "balance"
+          }
+        ]
+      },
+      "G": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "op": "available"
+          }
+        ]
+      },
+      "U": {
+        "kind": "execution.policy",
+        "version": 1,
+        "rules": [
+          {
+            "id": "studio.workload",
+            "op": "algorithm",
+            "params": {
+              "grain": 1536
+            },
+            "version": 1
+          }
+        ]
+      }
+    },
+    "environment": {
+      "logical": 10,
+      "quantumUs": 100,
+      "origin": 1798630136995.8,
+      "visible": true,
+      "isolated": false,
+      "secure": true
+    },
+    "hidden": 0,
+    "chrome": "159.0.8154.113",
+    "spawned": 0
+  }
+}

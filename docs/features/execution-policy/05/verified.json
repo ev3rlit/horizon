@@ -1,0 +1,28 @@
+{
+    "arms": 48,
+    "batch_snapshots": 272,
+    "decisions": 288,
+    "ended": 168,
+    "hosts": {
+        "chrome": {
+            "pairs": 12
+        },
+        "node": {
+            "pairs": 12
+        }
+    },
+    "integer_rows": 11520,
+    "matching_boundaries": 16,
+    "pairs": 24,
+    "phase": "05",
+    "requests": 47688,
+    "restores": 6,
+    "reused": 864,
+    "rounds": 7936,
+    "terrain_rows": 16384,
+    "tickets": 83712,
+    "updates": 136,
+    "warm_rechecks": 8,
+    "workers": 168,
+    "world_rows": 21120
+}

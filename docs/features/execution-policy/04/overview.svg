@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 897" role="img">
+<title>04A 전체 수명 처리량 비율과 네 쌍의 범위</title>
+<style>text{font-family:system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:#192e45;font-variant-numeric:tabular-nums}.n{font-weight:650}.hint{fill:#4a5d74}</style>
+<rect width="1050" height="897" rx="12" fill="#f7fafc"/>
+<text x="29.00" y="40.00" font-size="24" text-anchor="start" class="n">04A   전체 수명 기준 처리량</text>
+<text x="29.00" y="70.00" font-size="15" text-anchor="start" class="hint">점은 네 쌍의 중앙값이고 선은 최솟값부터 최댓값까지입니다.  1배보다 크면 오른쪽 정책이 빠릅니다.</text>
+<text x="369.00" y="111.00" font-size="18" text-anchor="start" class="n">Node 24</text>
+<line x1="369.00" y1="146.00" x2="369.00" y2="851.00" stroke="#dae1e9" stroke-width="1" stroke-linecap="round"/>
+<text x="369.00" y="135.00" font-size="13" text-anchor="middle" class="hint">0.5×</text>
+<line x1="463.00" y1="146.00" x2="463.00" y2="851.00" stroke="#74869b" stroke-width="1.7" stroke-linecap="round"/>
+<text x="463.00" y="135.00" font-size="13" text-anchor="middle" class="hint">1×</text>
+<line x1="557.00" y1="146.00" x2="557.00" y2="851.00" stroke="#dae1e9" stroke-width="1" stroke-linecap="round"/>
+<text x="557.00" y="135.00" font-size="13" text-anchor="middle" class="hint">2×</text>
+<text x="27.00" y="170.00" font-size="13" text-anchor="start" class="hint">E2</text>
+<text x="66.00" y="170.00" font-size="14" text-anchor="start" class="">마을 17개 · 직렬 → 적응형</text>
+<line x1="418.38" y1="165.00" x2="425.46" y2="165.00" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="423.26" cy="165.00" r="5" fill="#b55521"/>
+<text x="676.00" y="170.00" font-size="14" text-anchor="end" class="n">0.75×</text>
+<text x="27.00" y="203.60" font-size="13" text-anchor="start" class="hint">E2</text>
+<text x="66.00" y="203.60" font-size="14" text-anchor="start" class="">마을 17개 · 기존 자동 → 적응형</text>
+<line x1="397.06" y1="198.60" x2="422.46" y2="198.60" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="416.77" cy="198.60" r="5" fill="#b55521"/>
+<text x="676.00" y="203.60" font-size="14" text-anchor="end" class="n">0.71×</text>
+<text x="27.00" y="237.20" font-size="13" text-anchor="start" class="hint">E2</text>
+<text x="66.00" y="237.20" font-size="14" text-anchor="start" class="">마을 100개 · 직렬 → 적응형</text>
+<line x1="27.00" y1="249.20" x2="1023.00" y2="249.20" stroke="#d9e1ec" stroke-width="1" stroke-linecap="round"/>
+<line x1="536.43" y1="232.20" x2="543.04" y2="232.20" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="542.18" cy="232.20" r="5" fill="#03766b"/>
+<text x="676.00" y="237.20" font-size="14" text-anchor="end" class="n">1.79×</text>
+<text x="27.00" y="270.80" font-size="13" text-anchor="start" class="hint">E3</text>
+<text x="66.00" y="270.80" font-size="14" text-anchor="start" class="">반복 지형 · 직렬 → 적응형</text>
+<line x1="503.02" y1="265.80" x2="506.16" y2="265.80" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="503.60" cy="265.80" r="5" fill="#03766b"/>
+<text x="676.00" y="270.80" font-size="14" text-anchor="end" class="n">1.35×</text>
+<text x="27.00" y="304.40" font-size="13" text-anchor="start" class="hint">E3</text>
+<text x="66.00" y="304.40" font-size="14" text-anchor="start" class="">반복 지형 · 고정 2 → 적응형</text>
+<line x1="444.69" y1="299.40" x2="466.42" y2="299.40" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="458.89" cy="299.40" r="5" fill="#b55521"/>
+<text x="676.00" y="304.40" font-size="14" text-anchor="end" class="n">0.97×</text>
+<text x="27.00" y="338.00" font-size="13" text-anchor="start" class="hint">E3</text>
+<text x="66.00" y="338.00" font-size="14" text-anchor="start" class="">반복 지형 · 가용량 → 적응형</text>
+<line x1="403.12" y1="333.00" x2="453.70" y2="333.00" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="428.17" cy="333.00" r="5" fill="#b55521"/>
+<text x="676.00" y="338.00" font-size="14" text-anchor="end" class="n">0.77×</text>
+<text x="27.00" y="371.60" font-size="13" text-anchor="start" class="hint">E3</text>
+<text x="66.00" y="371.60" font-size="14" text-anchor="start" class="">반복 지형 · 사용자 함수 → 적응형</text>
+<line x1="454.54" y1="366.60" x2="464.16" y2="366.60" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="459.43" cy="366.60" r="5" fill="#b55521"/>
+<text x="676.00" y="371.60" font-size="14" text-anchor="end" class="n">0.97×</text>
+<text x="27.00" y="405.20" font-size="13" text-anchor="start" class="hint">E3</text>
+<text x="66.00" y="405.20" font-size="14" text-anchor="start" class="">고정 2 · 새로 생성 → 재사용</text>
+<line x1="606.95" y1="400.20" x2="610.38" y2="400.20" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="608.21" cy="400.20" r="5" fill="#03766b"/>
+<text x="676.00" y="405.20" font-size="14" text-anchor="end" class="n">2.92×</text>
+<text x="27.00" y="438.80" font-size="13" text-anchor="start" class="hint">E3</text>
+<text x="66.00" y="438.80" font-size="14" text-anchor="start" class="">동일 경로 · 직렬 → 직렬</text>
+<line x1="27.00" y1="450.80" x2="1023.00" y2="450.80" stroke="#d9e1ec" stroke-width="1" stroke-linecap="round"/>
+<line x1="460.95" y1="433.80" x2="462.57" y2="433.80" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="461.62" cy="433.80" r="5" fill="#b55521"/>
+<text x="676.00" y="438.80" font-size="14" text-anchor="end" class="n">0.99×</text>
+<text x="27.00" y="472.40" font-size="13" text-anchor="start" class="hint">E4</text>
+<text x="66.00" y="472.40" font-size="14" text-anchor="start" class="">가중치 변화 · 직렬 → 적응형</text>
+<line x1="378.13" y1="467.40" x2="393.78" y2="467.40" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="384.95" cy="467.40" r="5" fill="#b55521"/>
+<text x="676.00" y="472.40" font-size="14" text-anchor="end" class="n">0.56×</text>
+<text x="27.00" y="506.00" font-size="13" text-anchor="start" class="hint">E4</text>
+<text x="66.00" y="506.00" font-size="14" text-anchor="start" class="">가중치 변화 · 가용량 → 적응형</text>
+<line x1="490.49" y1="501.00" x2="497.64" y2="501.00" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="494.85" cy="501.00" r="5" fill="#03766b"/>
+<text x="676.00" y="506.00" font-size="14" text-anchor="end" class="n">1.26×</text>
+<text x="27.00" y="539.60" font-size="13" text-anchor="start" class="hint">E4</text>
+<text x="66.00" y="539.60" font-size="14" text-anchor="start" class="">가중치 변화 · 처리량 → 지연</text>
+<line x1="27.00" y1="551.60" x2="1023.00" y2="551.60" stroke="#d9e1ec" stroke-width="1" stroke-linecap="round"/>
+<line x1="426.01" y1="534.60" x2="467.54" y2="534.60" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="449.17" cy="534.60" r="5" fill="#b55521"/>
+<text x="676.00" y="539.60" font-size="14" text-anchor="end" class="n">0.90×</text>
+<text x="27.00" y="573.20" font-size="13" text-anchor="start" class="hint">E5</text>
+<text x="66.00" y="573.20" font-size="14" text-anchor="start" class="">균등 · 순환 → 균형</text>
+<line x1="462.06" y1="568.20" x2="466.30" y2="568.20" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="463.09" cy="568.20" r="5" fill="#03766b"/>
+<text x="676.00" y="573.20" font-size="14" text-anchor="end" class="n">1.00×</text>
+<text x="27.00" y="606.80" font-size="13" text-anchor="start" class="hint">E5</text>
+<text x="66.00" y="606.80" font-size="14" text-anchor="start" class="">편향 · 순환 → 균형</text>
+<line x1="27.00" y1="618.80" x2="1023.00" y2="618.80" stroke="#d9e1ec" stroke-width="1" stroke-linecap="round"/>
+<line x1="459.36" y1="601.80" x2="473.59" y2="601.80" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="463.50" cy="601.80" r="5" fill="#03766b"/>
+<text x="676.00" y="606.80" font-size="14" text-anchor="end" class="n">1.00×</text>
+<text x="27.00" y="640.40" font-size="13" text-anchor="start" class="hint">E6</text>
+<text x="66.00" y="640.40" font-size="14" text-anchor="start" class="">공유 · 고정 2+2 → 순차</text>
+<line x1="449.40" y1="635.40" x2="512.70" y2="635.40" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="473.80" cy="635.40" r="5" fill="#03766b"/>
+<text x="676.00" y="640.40" font-size="14" text-anchor="end" class="n">1.08×</text>
+<text x="27.00" y="674.00" font-size="13" text-anchor="start" class="hint">E6</text>
+<text x="66.00" y="674.00" font-size="14" text-anchor="start" class="">공유 · 순차 → 플랜 상한 2+2</text>
+<line x1="419.56" y1="669.00" x2="475.02" y2="669.00" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="447.24" cy="669.00" r="5" fill="#b55521"/>
+<text x="676.00" y="674.00" font-size="14" text-anchor="end" class="n">0.89×</text>
+<text x="27.00" y="707.60" font-size="13" text-anchor="start" class="hint">E6</text>
+<text x="66.00" y="707.60" font-size="14" text-anchor="start" class="">공유 · 순차 → 공동 배분</text>
+<line x1="27.00" y1="719.60" x2="1023.00" y2="719.60" stroke="#d9e1ec" stroke-width="1" stroke-linecap="round"/>
+<line x1="437.95" y1="702.60" x2="496.15" y2="702.60" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="472.15" cy="702.60" r="5" fill="#03766b"/>
+<text x="676.00" y="707.60" font-size="14" text-anchor="end" class="n">1.07×</text>
+<text x="27.00" y="741.20" font-size="13" text-anchor="start" class="hint">E7</text>
+<text x="66.00" y="741.20" font-size="14" text-anchor="start" class="">단일 지형 · 로컬 → 준비 1</text>
+<line x1="428.59" y1="736.20" x2="432.33" y2="736.20" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="430.49" cy="736.20" r="5" fill="#b55521"/>
+<text x="676.00" y="741.20" font-size="14" text-anchor="end" class="n">0.79×</text>
+<text x="27.00" y="774.80" font-size="13" text-anchor="start" class="hint">E7</text>
+<text x="66.00" y="774.80" font-size="14" text-anchor="start" class="">단일 지형 · 로컬 → 준비 2</text>
+<line x1="27.00" y1="786.80" x2="1023.00" y2="786.80" stroke="#d9e1ec" stroke-width="1" stroke-linecap="round"/>
+<line x1="484.37" y1="769.80" x2="495.32" y2="769.80" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="487.97" cy="769.80" r="5" fill="#03766b"/>
+<text x="676.00" y="774.80" font-size="14" text-anchor="end" class="n">1.20×</text>
+<text x="27.00" y="808.40" font-size="13" text-anchor="start" class="hint">E8</text>
+<text x="66.00" y="808.40" font-size="14" text-anchor="start" class="">마을 · 계속 실행 → 4개로 복원</text>
+<line x1="407.16" y1="803.40" x2="444.57" y2="803.40" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="433.64" cy="803.40" r="5" fill="#b55521"/>
+<text x="676.00" y="808.40" font-size="14" text-anchor="end" class="n">0.81×</text>
+<text x="27.00" y="842.00" font-size="13" text-anchor="start" class="hint">E8</text>
+<text x="66.00" y="842.00" font-size="14" text-anchor="start" class="">마을 · 4개로 복원 → 2개로 복원</text>
+<line x1="404.91" y1="837.00" x2="501.79" y2="837.00" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="459.21" cy="837.00" r="5" fill="#b55521"/>
+<text x="676.00" y="842.00" font-size="14" text-anchor="end" class="n">0.97×</text>
+<text x="708.00" y="111.00" font-size="18" text-anchor="start" class="n">Chrome 159</text>
+<line x1="708.00" y1="146.00" x2="708.00" y2="851.00" stroke="#dae1e9" stroke-width="1" stroke-linecap="round"/>
+<text x="708.00" y="135.00" font-size="13" text-anchor="middle" class="hint">0.5×</text>
+<line x1="802.00" y1="146.00" x2="802.00" y2="851.00" stroke="#74869b" stroke-width="1.7" stroke-linecap="round"/>
+<text x="802.00" y="135.00" font-size="13" text-anchor="middle" class="hint">1×</text>
+<line x1="896.00" y1="146.00" x2="896.00" y2="851.00" stroke="#dae1e9" stroke-width="1" stroke-linecap="round"/>
+<text x="896.00" y="135.00" font-size="13" text-anchor="middle" class="hint">2×</text>
+<line x1="723.72" y1="165.00" x2="766.13" y2="165.00" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="760.77" cy="165.00" r="5" fill="#b55521"/>
+<text x="1015.00" y="170.00" font-size="14" text-anchor="end" class="n">0.74×</text>
+<line x1="756.28" y1="198.60" x2="770.15" y2="198.60" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="761.92" cy="198.60" r="5" fill="#b55521"/>
+<text x="1015.00" y="203.60" font-size="14" text-anchor="end" class="n">0.74×</text>
+<line x1="873.03" y1="232.20" x2="885.43" y2="232.20" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="882.67" cy="232.20" r="5" fill="#03766b"/>
+<text x="1015.00" y="237.20" font-size="14" text-anchor="end" class="n">1.81×</text>
+<line x1="830.58" y1="265.80" x2="854.82" y2="265.80" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="845.45" cy="265.80" r="5" fill="#03766b"/>
+<text x="1015.00" y="270.80" font-size="14" text-anchor="end" class="n">1.38×</text>
+<line x1="796.13" y1="299.40" x2="800.94" y2="299.40" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="799.78" cy="299.40" r="5" fill="#b55521"/>
+<text x="1015.00" y="304.40" font-size="14" text-anchor="end" class="n">0.98×</text>
+<line x1="738.10" y1="333.00" x2="748.12" y2="333.00" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="743.77" cy="333.00" r="5" fill="#b55521"/>
+<text x="1015.00" y="338.00" font-size="14" text-anchor="end" class="n">0.65×</text>
+<line x1="791.71" y1="366.60" x2="799.20" y2="366.60" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="793.42" cy="366.60" r="5" fill="#b55521"/>
+<text x="1015.00" y="371.60" font-size="14" text-anchor="end" class="n">0.94×</text>
+<line x1="929.96" y1="400.20" x2="934.90" y2="400.20" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="930.94" cy="400.20" r="5" fill="#03766b"/>
+<text x="1015.00" y="405.20" font-size="14" text-anchor="end" class="n">2.59×</text>
+<line x1="798.60" y1="433.80" x2="807.39" y2="433.80" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="800.95" cy="433.80" r="5" fill="#b55521"/>
+<text x="1015.00" y="438.80" font-size="14" text-anchor="end" class="n">0.99×</text>
+<line x1="739.88" y1="467.40" x2="747.87" y2="467.40" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="745.80" cy="467.40" r="5" fill="#b55521"/>
+<text x="1015.00" y="472.40" font-size="14" text-anchor="end" class="n">0.66×</text>
+<line x1="821.41" y1="501.00" x2="834.02" y2="501.00" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="831.09" cy="501.00" r="5" fill="#03766b"/>
+<text x="1015.00" y="506.00" font-size="14" text-anchor="end" class="n">1.24×</text>
+<line x1="798.04" y1="534.60" x2="801.82" y2="534.60" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="799.79" cy="534.60" r="5" fill="#b55521"/>
+<text x="1015.00" y="539.60" font-size="14" text-anchor="end" class="n">0.98×</text>
+<line x1="799.29" y1="568.20" x2="803.28" y2="568.20" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="800.87" cy="568.20" r="5" fill="#b55521"/>
+<text x="1015.00" y="573.20" font-size="14" text-anchor="end" class="n">0.99×</text>
+<line x1="752.02" y1="601.80" x2="805.87" y2="601.80" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="776.59" cy="601.80" r="5" fill="#b55521"/>
+<text x="1015.00" y="606.80" font-size="14" text-anchor="end" class="n">0.83×</text>
+<line x1="754.79" y1="635.40" x2="858.55" y2="635.40" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="803.26" cy="635.40" r="5" fill="#03766b"/>
+<text x="1015.00" y="640.40" font-size="14" text-anchor="end" class="n">1.01×</text>
+<line x1="746.35" y1="669.00" x2="845.12" y2="669.00" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="803.25" cy="669.00" r="5" fill="#03766b"/>
+<text x="1015.00" y="674.00" font-size="14" text-anchor="end" class="n">1.01×</text>
+<line x1="766.46" y1="702.60" x2="874.86" y2="702.60" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="827.11" cy="702.60" r="5" fill="#03766b"/>
+<text x="1015.00" y="707.60" font-size="14" text-anchor="end" class="n">1.20×</text>
+<line x1="776.01" y1="736.20" x2="782.90" y2="736.20" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="780.06" cy="736.20" r="5" fill="#b55521"/>
+<text x="1015.00" y="741.20" font-size="14" text-anchor="end" class="n">0.85×</text>
+<line x1="844.33" y1="769.80" x2="852.57" y2="769.80" stroke="#03766b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="849.40" cy="769.80" r="5" fill="#03766b"/>
+<text x="1015.00" y="774.80" font-size="14" text-anchor="end" class="n">1.42×</text>
+<line x1="776.96" y1="803.40" x2="793.65" y2="803.40" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="784.12" cy="803.40" r="5" fill="#b55521"/>
+<text x="1015.00" y="808.40" font-size="14" text-anchor="end" class="n">0.88×</text>
+<line x1="783.26" y1="837.00" x2="793.70" y2="837.00" stroke="#b55521" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="790.24" cy="837.00" r="5" fill="#b55521"/>
+<text x="1015.00" y="842.00" font-size="14" text-anchor="end" class="n">0.92×</text>
+<text x="27.00" y="878.00" font-size="13" text-anchor="start" class="hint">Apple M1 Max  ·  실행마다 새 프로세스 또는 새 전경 페이지  ·  처리량 배수 = A 전체 시간 / B 전체 시간  ·  로그 눈금</text>
+</svg>

@@ -1,0 +1,93 @@
+{
+  "measuredCheckout": {
+    "head": "87a588d9305cb05602a318563b597f793d7adacb",
+    "types": [
+      "tsconfig.json",
+      "tsconfig.core.json",
+      "examples/multi-world-runtime/tsconfig.json"
+    ],
+    "tests": {
+      "tests": 182,
+      "pass": 182,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "schemas": "109 schemas compiled, 132 accepted, 213 rejected",
+    "api": "{ covered: 51, schemas: 9, cli: 8 }",
+    "repositoryPublicApi": {
+      "exit": 1,
+      "unclassified": 427,
+      "sha256": "784ef05db4971b3dab9b0686edb3f01efa8a39a44fbd10a7641271f5ae552f31"
+    }
+  },
+  "afterMerge": {
+    "head": "bab1c4674102451fb0e531b0609680bed72613a2",
+    "types": [
+      "tsconfig.json",
+      "tsconfig.core.json",
+      "examples/multi-world-runtime/tsconfig.json"
+    ],
+    "tests": {
+      "tests": 182,
+      "pass": 182,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "schemas": "109 schemas compiled, 134 accepted, 216 rejected",
+    "api": "{ covered: 51, schemas: 9, cli: 8 }",
+    "repositoryPublicApi": {
+      "exit": 1,
+      "unclassified": 427,
+      "sha256": "784ef05db4971b3dab9b0686edb3f01efa8a39a44fbd10a7641271f5ae552f31"
+    }
+  },
+  "design": {
+    "tests": 38,
+    "pass": 38,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "consumer": [
+    "installed API types and 9 negative cases passed",
+    "node installed modules 767",
+    "web installed modules 768"
+  ],
+  "byteEqualTo03": [
+    "node",
+    "chrome"
+  ],
+  "e5RestoreEqualAcrossBuilds": true,
+  "warnings": [
+    "Duplicate key \"@everlight/rendering\" in object literal [duplicate-object-key]",
+    "Duplicate key \"@everlight/rendering/device\" in object literal [duplicate-object-key]",
+    "Duplicate key \"@everlight/rendering/host\" in object literal [duplicate-object-key]",
+    "Duplicate key \"@everlight/rendering/webgpu\" in object literal [duplicate-object-key]",
+    "Duplicate key \"@everlight/rendering/webgl2\" in object literal [duplicate-object-key]",
+    "Duplicate key \"@everlight/rendering/features\" in object literal [duplicate-object-key]"
+  ],
+  "preserved01": 38,
+  "sources": {
+    "packages/engine/src/cpu/internal.ts": {
+      "v03": "3f7a765fb8c5a40ec44c8db498a43ecc5523a772ee54b58a760a98431aea1cdb",
+      "B1": "6b8e08a35f34a2a46f47bc3d217072af690079de1925e8ba3706201dbabbf45c"
+    },
+    "packages/engine/src/execution/policy-history.ts": {
+      "v03": "b11caf1834cbbecb7e622601ee4ed44f6d0529a5e658a4f2fd4bfbf4aaee5412",
+      "B1": "4ba6df8a14fbed9e29dda3a8433b352a3bc219adf26c34ca7542c61715e4bcae"
+    },
+    "packages/engine/src/execution/policy-host.ts": {
+      "v03": "120ad97a8eeb1a56c190d985178f4fa3ceac03e27008b159b38c16db8e1d7bb7",
+      "B1": "1c36684ef1a47cd5a4e49bc786e0b02955c6f0cf9cc34440a676159eb47a6bc2"
+    },
+    "packages/engine/src/execution/policy-session.ts": {
+      "v03": "ddbb5bc1e52708f7d084159e0d5e7117d516974a62437add19d086f54b5323ad",
+      "B1": "ac28b6014e9fe8289f64dda6f774db60e1ac1612d497a93e94dc605dad55043c"
+    }
+  }
+}

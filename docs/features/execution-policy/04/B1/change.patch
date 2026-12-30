@@ -1,0 +1,190 @@
+--- a/packages/engine/src/cpu/internal.ts
++++ b/packages/engine/src/cpu/internal.ts
+@@ -84,6 +84,7 @@
+     reuse?: boolean,
+     transient?: number,
+   ): CpuLease
++  tryReuse(width: number, bytes: number, domain: Domain, transient: number): CpuLease | undefined
+   warm(lease: CpuLease, slot: number, cache: object): boolean
+   forget(cache: object): Promise<void>
+   listen(listener: () => Promise<void>): () => void
+@@ -181,6 +182,8 @@
+     lane.port = port
+     lane.cache = cache
+   }
++  const reusable = (lane: Lane, domain: Domain, time: number) =>
++    lane.idle?.domain === domain && time < lane.idle.until
+   function reserve(
+     width: number,
+     charge: number,
+@@ -188,6 +191,7 @@
+     cache?: object,
+     reuse = false,
+     transient = 0,
++    time = reuse ? now() : 0,
+   ): CpuLease {
+     const problem = (key: string) => fault(domain, key)
+     if (closing) throw problem('workerClosed')
+@@ -201,8 +205,7 @@
+       charge + transient > capacity - bytes
+     )
+       throw problem('workerCapacity')
+-    const time = reuse ? now() : 0
+-    const compatible = (l: Lane) => reuse && l.idle?.domain === domain && time < l.idle.until
++    const compatible = (l: Lane) => reuse && reusable(l, domain, time)
+     const rank = (l: Lane) => (compatible(l) ? 0 : !l.port ? 1 : 2)
+     const free = lanes.filter((l) => !l.owner && !l.retiring)
+     if (reuse) free.sort((a, b) => rank(a) - rank(b))
+@@ -568,6 +571,14 @@
+       return lanes.filter((l) => l.idle).length
+     },
+     claim: reserve,
++    tryReuse(width, charge, domain, transient) {
++      // An optional probe must never start a worker or displace a different
++      // domain. Check and reserve synchronously at the same expiry boundary.
++      const time = now()
++      const eligible = lanes.filter((l) => !l.owner && !l.retiring && reusable(l, domain, time))
++      if (eligible.length < width) return
++      return reserve(width, charge, domain, undefined, true, transient, time)
++    },
+     warm(lease, slot, cache) {
+       const lane = lanes[lease.slots[slot]]
+       return !!lane.port && lane.cache === cache && !lane.invalid
+--- a/packages/engine/src/execution/policy-history.ts
++++ b/packages/engine/src/execution/policy-history.ts
+@@ -1,4 +1,7 @@
++import type { CpuLease } from '../cpu/internal.js'
++
+ export type Choice = { width: number; reason: string }
++type Usage = Pick<CpuLease, 'launched' | 'reused' | 'activeSlots'>
+ type History = {
+   step: number
+   held: number
+@@ -6,6 +9,8 @@
+   last: Record<number, number>
+   winner?: number
+   challenger?: number
++  coldStart?: boolean
++  reusedWinner?: boolean
+   writing: boolean
+ }
+ const blank = (): History => ({ step: 0, held: 0, scores: {}, last: {}, writing: false })
+@@ -24,14 +29,20 @@
+   return { width, reason: 'probe' }
+ }
+
+-function record(h: History, { width, reason }: Choice, cost: number) {
+-  const prior = h.scores[width]
++function record(h: History, { width, reason }: Choice, cost: number, usage?: Usage) {
++  const active = width > 0 && usage?.activeSlots === width
++  const reused = active && usage.reused === width && usage.launched === 0
++  // The first fully reused observation supersedes an all-new startup only
++  // on the explicit recheck. It still includes install, work, save and close.
++  const prior = reason === 'warm' && reused ? undefined : h.scores[width]
+   h.scores[width] = prior === undefined ? cost : Math.floor((3 * prior + cost + 2) / 4)
+   h.last[width] = ++h.step
+   const [best] = Object.keys(h.scores)
+     .map(Number)
+     .sort((a, b) => h.scores[a] - h.scores[b] || a - b)
+   const old = h.winner
++  if (h.step === 1) h.coldStart = active && usage.launched === width && usage.reused === 0
++  if (reason === 'sample' && best === width) h.reusedWinner = reused
+   if (reason === 'sample' || old === undefined) h.winner = best
+   else if (h.scores[best] < h.scores[old]) {
+     if (best === h.challenger) h.winner = best
+@@ -55,10 +66,23 @@
+   peek(key: string) {
+     return this.entries.get(key)
+   }
++  // Only the first hold after distinct initial samples can be replaced.
++  // A failed observation does not advance the sequence.
++  recheck(key: string, choice: Choice) {
++    const h = this.entries.get(key)
++    return !!(
++      choice.reason === 'hold' &&
++      h?.coldStart &&
++      h.reusedWinner &&
++      !h.writing &&
++      h.step === Object.keys(h.scores).length
++    )
++  }
+   begin(key: string, choice: Choice, exclude?: string) {
+     let h = this.entries.get(key)
+     let learning =
+-      exclude ?? (['sample', 'probe', 'hold'].includes(choice.reason) ? 'pending' : choice.reason)
++      exclude ??
++      (['sample', 'probe', 'warm', 'hold'].includes(choice.reason) ? 'pending' : choice.reason)
+     if (learning === 'pending') {
+       if (h?.writing) learning = 'concurrent'
+       else {
+@@ -83,13 +107,13 @@
+     let view = snapshot()
+     return {
+       view: () => view,
+-      finish(cost: number, skip?: string) {
++      finish(cost: number, skip?: string, usage?: Usage) {
+         if (learning !== 'pending' || !h) return
+         h.writing = false
+         learning =
+           skip ??
+           (Number.isSafeInteger(cost) && cost > 0 && cost <= 2 ** 48 ? 'observed' : 'invalid-time')
+-        if (learning === 'observed') record(h, choice, cost)
++        if (learning === 'observed') record(h, choice, cost, usage)
+         view = snapshot()
+       },
+     }
+--- a/packages/engine/src/execution/policy-host.ts
++++ b/packages/engine/src/execution/policy-host.ts
+@@ -185,20 +185,25 @@
+       }
+       if (decisions.some((d) => d.choice.width)) pool ??= platform!.create(size)
+       for (const [i, decision] of decisions.entries()) {
+-        const { width } = decision.choice
++        if (!decision.choice.width) continue
+         const item = items[i]
+-        if (width) {
+-          const { cost, extra } = item.amounts[width]
+-          leases[i] = rootOf(pool!, item.domain).claim(
+-            width,
+-            cost,
+-            item.domain,
+-            undefined,
+-            platform?.reuse,
+-            extra,
+-          )
+-          change(item.quota.path, width)
++        const root = rootOf(pool!, item.domain)
++        if (
++          platform?.reuse &&
++          items.length === 1 &&
++          !item.resumed &&
++          item.rules.goal.op === 'throughput' &&
++          history.recheck(decision.key, decision.choice)
++        ) {
++          const width = maximum[i]
++          const { cost, extra } = item.amounts[width]
++          leases[i] = root.tryReuse(width, cost, item.domain, extra)
++          if (leases[i]) decision.choice = { width, reason: 'warm' }
+         }
++        const { width } = decision.choice
++        const { cost, extra } = item.amounts[width]
++        leases[i] ??= root.claim(width, cost, item.domain, undefined, platform?.reuse, extra)
++        change(item.quota.path, width)
+       }
+       for (const [i, d] of decisions.entries()) {
+         writers.push(history.begin(d.key, d.choice, items[i].resumed ? 'resumed' : undefined))
+--- a/packages/engine/src/execution/policy-session.ts
++++ b/packages/engine/src/execution/policy-session.ts
+@@ -62,7 +62,11 @@
+       throw error
+     } finally {
+       end(false)
+-      learning.finish(observation.cost(), observation.skip ?? (observation.rounds ? undefined : 'empty'))
++      learning.finish(
++        observation.cost(),
++        observation.skip ?? (observation.rounds ? undefined : 'empty'),
++        lease,
++      )
+       sessions.delete(close)
+     }
+   }

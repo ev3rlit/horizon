@@ -1,0 +1,336 @@
+{
+  "logical": 10,
+  "probes": [
+    {
+      "policy": "G",
+      "d": {
+        "width": 4,
+        "reason": "available",
+        "kind": "terrain",
+        "units": 4096,
+        "used": 0,
+        "retiring": 0,
+        "maximum": 4,
+        "available": 4,
+        "goal": "throughput",
+        "weights": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "placement": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "installs": [
+        {
+          "slot": 0,
+          "local": 0,
+          "ids": [
+            "terrain0"
+          ]
+        },
+        {
+          "slot": 1,
+          "local": 1,
+          "ids": [
+            "terrain1"
+          ]
+        },
+        {
+          "slot": 2,
+          "local": 2,
+          "ids": [
+            "terrain2"
+          ]
+        },
+        {
+          "slot": 3,
+          "local": 3,
+          "ids": [
+            "terrain3"
+          ]
+        }
+      ],
+      "grids": 128,
+      "workers": 4
+    },
+    {
+      "policy": "U",
+      "d": {
+        "width": 3,
+        "reason": "algorithm",
+        "kind": "terrain",
+        "units": 4096,
+        "used": 0,
+        "retiring": 0,
+        "maximum": 4,
+        "available": 4,
+        "goal": "throughput",
+        "weights": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "placement": [
+          0,
+          1,
+          2,
+          0
+        ]
+      },
+      "installs": [
+        {
+          "slot": 0,
+          "local": 0,
+          "ids": [
+            "terrain0",
+            "terrain3"
+          ]
+        },
+        {
+          "slot": 2,
+          "local": 2,
+          "ids": [
+            "terrain2"
+          ]
+        },
+        {
+          "slot": 1,
+          "local": 1,
+          "ids": [
+            "terrain1"
+          ]
+        }
+      ],
+      "grids": 128,
+      "workers": 3
+    }
+  ],
+  "worlds": [
+    {
+      "n": 17,
+      "slots": 9,
+      "count": 120,
+      "owners": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "checked": 2040
+    },
+    {
+      "n": 12,
+      "slots": 2,
+      "count": 100,
+      "owners": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "checked": 1200
+    },
+    {
+      "n": 12,
+      "slots": 4,
+      "count": 100,
+      "owners": [
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0
+      ],
+      "checked": 1200
+    }
+  ],
+  "placement": [
+    {
+      "policy": "R",
+      "d": {
+        "width": 2,
+        "reason": "fixed",
+        "kind": "series",
+        "units": 24,
+        "used": 0,
+        "retiring": 0,
+        "maximum": 4,
+        "available": 4,
+        "goal": "throughput",
+        "weights": [
+          9,
+          1,
+          7,
+          1,
+          5,
+          1
+        ],
+        "placement": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "installs": [
+        {
+          "slot": 0,
+          "local": 0,
+          "ids": [
+            "series0",
+            "series2",
+            "series4"
+          ]
+        },
+        {
+          "slot": 1,
+          "local": 1,
+          "ids": [
+            "series1",
+            "series3",
+            "series5"
+          ]
+        }
+      ],
+      "checkpoint": 60,
+      "resumedThrough": 120
+    },
+    {
+      "policy": "B",
+      "d": {
+        "width": 2,
+        "reason": "fixed",
+        "kind": "series",
+        "units": 24,
+        "used": 0,
+        "retiring": 0,
+        "maximum": 4,
+        "available": 4,
+        "goal": "throughput",
+        "weights": [
+          9,
+          1,
+          7,
+          1,
+          5,
+          1
+        ],
+        "placement": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "installs": [
+        {
+          "slot": 0,
+          "local": 0,
+          "ids": [
+            "series0",
+            "series1",
+            "series3",
+            "series5"
+          ]
+        },
+        {
+          "slot": 1,
+          "local": 1,
+          "ids": [
+            "series2",
+            "series4"
+          ]
+        }
+      ],
+      "checkpoint": 60,
+      "resumedThrough": 120
+    }
+  ],
+  "reentry": [
+    {
+      "width": 2,
+      "refusal": "execution.workerBusy",
+      "second": 2,
+      "reclaimed": 2
+    },
+    {
+      "width": 4,
+      "refusal": "execution.workerBusy",
+      "second": 0,
+      "reclaimed": 4
+    }
+  ],
+  "final": {
+    "alive": 0,
+    "launched": 29,
+    "high": 1568725,
+    "verified": 128,
+    "pending": 0,
+    "used": 0,
+    "retiring": 0,
+    "bytes": 0
+  },
+  "isolated": true,
+  "visible": true,
+  "chrome": "159.0.8154.113",
+  "hashes": {
+    "source": "3e2c5cddadce5d09e8621f472523c518a28bc4bf4e47c3aecf38099ca8d7f098",
+    "main": "16231abb74f26059b5e12348a367d8caef2ab3db9956badda845a22a1c2870fb",
+    "worker": "ba367939d1d827d7050ce1bc0b2b04125cd77302319f48f1084240ededa7bd91"
+  },
+  "beforeRun": {
+    "at": "2026-12-30T08:02:48.409Z",
+    "load": [
+      6.78271484375,
+      4.9140625,
+      4.09130859375
+    ]
+  },
+  "afterRun": {
+    "at": "2026-12-30T08:02:55.269Z",
+    "load": [
+      8.0009765625,
+      5.197265625,
+      4.19580078125
+    ]
+  }
+}
