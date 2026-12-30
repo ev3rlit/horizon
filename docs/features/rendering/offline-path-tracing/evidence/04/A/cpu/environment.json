@@ -1,0 +1,13 @@
+{
+  "system": "ProductName:\t\tmacOS\nProductVersion:\t\t26.2\nBuildVersion:\t\t25C56",
+  "processor": "Apple M1 Max",
+  "logical": 10,
+  "memory": 34359738368,
+  "platform": "darwin",
+  "architecture": "arm64",
+  "node": "v22.16.0",
+  "v8": "12.4.254.21-node.26",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+  "precision": "f64",
+  "workers": 8
+}

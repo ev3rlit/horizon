@@ -1,0 +1,404 @@
+{
+  "guide": {
+    "args": [
+      "find",
+      "guide",
+      "path tracing",
+      "--limit",
+      "3"
+    ],
+    "status": 0,
+    "ok": true,
+    "value": {
+      "total": 49,
+      "offset": 0,
+      "items": [
+        {
+          "id": "rendering/basalt#6",
+          "guide": "BASALT REACH · D22에서 바위를 지나 뒤돌아봐도 같은 억새가 보이게 만들기",
+          "section": "Moving camera profiling · 두 프레임의 전송과 이동 구간의 시간 구분하기",
+          "excerpt": "everlight find guide 'stable instance slots' --limit 3"
+        },
+        {
+          "id": "architecture/core#1",
+          "guide": "Everlight Engine Core · v0.2.0",
+          "section": "Everlight Engine Core · v0.2.0",
+          "excerpt": "const path = import.meta.resolve('everlight-engine/worlds/01-boreal.json')"
+        },
+        {
+          "id": "architecture/core#5",
+          "guide": "Everlight Engine Core · v0.2.0",
+          "section": "긴 이동 경로에 맞춘 삼각형 분포",
+          "excerpt": "const path = new URL(import.meta.resolve('everlight-engine/worlds/03-krossa.json'))"
+        }
+      ]
+    }
+  },
+  "example": {
+    "args": [
+      "find",
+      "example",
+      "--api",
+      "@everlight/rendering/material#defineMaterial",
+      "--limit",
+      "2"
+    ],
+    "status": 0,
+    "ok": true,
+    "value": {
+      "index": {
+        "schemaVersion": 3,
+        "hash": "sha256:41b482a2e49a9ee680f5629efabb7ad41f4fdfcce78a82ecf78baed62e2b0e00",
+        "fileHash": "sha256:7942952023e316759c642e35feb90805ca6227c5c5ac5caed0e25ebf19a18524",
+        "origin": "project",
+        "path": "dist/core/api.json",
+        "attempts": [
+          {
+            "origin": "project",
+            "code": "ok"
+          }
+        ]
+      },
+      "total": 5,
+      "offset": 0,
+      "items": [
+        {
+          "id": "rendering/sky/alien",
+          "summary": "A small dry planet: thin air full of red dust that swallows blue, a smaller sun, and clouds of another make.",
+          "variants": [
+            "default"
+          ],
+          "matchedBy": [
+            "api"
+          ],
+          "callCount": 1,
+          "call": {
+            "api": "@everlight/rendering/material#defineMaterial",
+            "via": "@everlight/rendering/material#defineMaterial",
+            "at": {
+              "file": "examples/rendering/sky/stage.ts",
+              "line": 58,
+              "column": 3
+            },
+            "through": [],
+            "guards": [],
+            "state": "candidate"
+          }
+        },
+        {
+          "id": "rendering/sky/storm",
+          "summary": "A front of towers comes in from one side.",
+          "variants": [
+            "default"
+          ],
+          "matchedBy": [
+            "api"
+          ],
+          "callCount": 1,
+          "call": {
+            "api": "@everlight/rendering/material#defineMaterial",
+            "via": "@everlight/rendering/material#defineMaterial",
+            "at": {
+              "file": "examples/rendering/sky/stage.ts",
+              "line": 58,
+              "column": 3
+            },
+            "through": [],
+            "guards": [],
+            "state": "candidate"
+          }
+        }
+      ]
+    }
+  },
+  "detail": {
+    "args": [
+      "describe",
+      "api",
+      "@everlight/rendering/material#defineMaterial"
+    ],
+    "status": 0,
+    "ok": true,
+    "value": {
+      "index": {
+        "schemaVersion": 3,
+        "hash": "sha256:41b482a2e49a9ee680f5629efabb7ad41f4fdfcce78a82ecf78baed62e2b0e00",
+        "fileHash": "sha256:7942952023e316759c642e35feb90805ca6227c5c5ac5caed0e25ebf19a18524",
+        "origin": "project",
+        "path": "dist/core/api.json",
+        "attempts": [
+          {
+            "origin": "project",
+            "code": "ok"
+          }
+        ]
+      },
+      "items": [
+        {
+          "id": "@everlight/rendering/material#defineMaterial",
+          "kind": "function",
+          "guideRefs": [],
+          "exampleRefs": [
+            "rendering/sky/alien",
+            "rendering/sky/storm",
+            "rendering/sky/sunset",
+            "rendering/terrain/valley",
+            "rendering/water/shore"
+          ],
+          "summary": "Makes a material from a surface. A world shows it through `Surface.program`, and it joins the raster sets that its surface calls for.",
+          "signatures": [
+            "defineMaterial(id: Id, from: Surface, options: MaterialOptions = {}): Material"
+          ],
+          "examples": [
+            {
+              "code": "beachWithSoil(f.terrainMaterial(defineMaterial('soil', surface.of({ roughness: 0.8 }))))",
+              "file": "packages/rendering/tests/terrain-window.test.ts",
+              "line": 313
+            },
+            {
+              "code": "JSON.parse(JSON.stringify(defineMaterial('a', again)))",
+              "file": "packages/rendering/tests/material.test.ts",
+              "line": 42
+            }
+          ],
+          "aliases": [
+            "@everlight/rendering/features#defineMaterial"
+          ],
+          "source": "packages/rendering/src/features/material/define.ts:18"
+        }
+      ],
+      "types": [
+        {
+          "id": "@everlight/rendering/material#MaterialOptions",
+          "text": "type MaterialOptions = Readonly<{ description?: string; doubleSided?: boolean; transparent?: boolean }>",
+          "properties": [
+            "readonly description?: string",
+            "readonly doubleSided?: boolean",
+            "readonly transparent?: boolean"
+          ]
+        },
+        {
+          "id": "@everlight/rendering/material#Surface",
+          "text": "type Surface = Node<'surface'>",
+          "properties": [
+            "readonly operation?: Pick<Readonly<{ op: string; args: readonly number[]; gives: \"cells\" | \"color\" | \"field\" | \"mapping\" | \"point\" | \"slope\" | \"stripes\" | \"surface\" | \"tiles\"; params: Readonly<Record<string, string | number | boolean | readonly number[]>>; }>, \"op\" | \"params\">",
+            "readonly kind: \"materialNode\"",
+            "readonly gives: \"surface\"",
+            "readonly code: string",
+            "readonly args: readonly Readonly<{ operation?: Pick<Readonly<{ op: string; args: readonly number[]; gives: \"cells\" | \"color\" | \"field\" | \"mapping\" | \"point\" | \"slope\" | \"stripes\" | \"surface\" | \"tiles\"; params: Readonly<Record<string, string | number | boolean | readonly number[]>>; }>, \"op\" | \"param…",
+            "readonly uses?: readonly string[]",
+            "readonly uniforms?: Readonly<Record<string, Readonly<{ type: ValueType; value: Readonly<{ kind: \"input\"; id: string; }> | Value; unit?: string | undefined; }>>>",
+            "readonly derives?: boolean",
+            "readonly role?: \"below\" | \"cuts\" | \"emits\""
+          ]
+        },
+        {
+          "id": "@everlight/rendering#Id",
+          "text": "type Id = string",
+          "summary": "Dotted lower-camel name, e.g."
+        },
+        {
+          "id": "@everlight/rendering#Material",
+          "text": "type Material = Readonly<{ graph?: import('./execution-record').SurfaceGraph; kind: 'material'; id: Id; description?: string; sets: readonly Id[]; modules: readonly Module[]; surface: Id; doubleSided?: boolean }>",
+          "summary": "A surface shader: a module that fills `material.surface`, and the raster sets it joins.",
+          "properties": [
+            "readonly graph?: Readonly<{ version: 1; steps: readonly Readonly<{ op: string; args: readonly number[]; gives: \"cells\" | \"color\" | \"field\" | \"mapping\" | \"point\" | \"slope\" | \"stripes\" | \"surface\" | \"tiles\"; params: Readonly<Record<string, string | number | boolean | readonly number[]>>; }>[]; result:…",
+            "readonly kind: \"material\"",
+            "readonly id: string",
+            "readonly description?: string",
+            "readonly sets: readonly string[]",
+            "readonly modules: readonly Readonly<{ kind: \"module\"; id: string; description: string; code: string; uses?: readonly string[] | undefined; reads?: readonly Readonly<{ resource: string; as: string; stage?: string | undefined; previous?: number | undefined; mip?: number | undefined; layer?: number | u…",
+            "readonly surface: string",
+            "readonly doubleSided?: boolean"
+          ]
+        }
+      ]
+    }
+  },
+  "recent": {
+    "args": [
+      "describe",
+      "api",
+      "materialSource,createMaterialGraph,createGraphEvaluator",
+      "--module",
+      "@everlight/rendering/material"
+    ],
+    "status": 1,
+    "ok": false,
+    "error": {
+      "kind": "rejection",
+      "code": "api.missing",
+      "phase": "validation",
+      "path": [
+        "resource",
+        "id"
+      ],
+      "context": {
+        "names": [
+          "materialSource",
+          "createMaterialGraph",
+          "createGraphEvaluator"
+        ],
+        "similar": [
+          "everlight-engine/core#Frame.materialLayers",
+          "everlight-engine/core#MaterialStreaming",
+          "everlight-engine/core#materialBudget",
+          "everlight-engine/core#materialDemand",
+          "everlight-engine/core#materialWorld",
+          "@everlight/rendering/integration#createDisplayGroup",
+          "@everlight/rendering#Material.graph",
+          "@everlight/rendering/webgl2#createWebGL2Device",
+          "@everlight/rendering/webgl2#createWebGL2DeviceResult",
+          "@everlight/rendering/webgpu#createWebGPUDevice",
+          "@everlight/rendering/webgpu#createWebGPUDeviceResult"
+        ]
+      },
+      "message": "공개된 API를 찾을 수 없습니다. 비슷한 이름: everlight-engine/core#Frame.materialLayers, everlight-engine/core#MaterialStreaming, everlight-engine/core#materialBudget, everlight-engine/core#materialDemand, everlight-engine/core#materialWorld, @everlight/rendering/integration#createDisplayGroup, @everlight/rendering#Material.graph, @everlight/rendering/webgl2#createWebGL2Device, @everlight/rendering/webgl2#createWebGL2DeviceResult, @everlight/rendering/webgpu#createWebGPUDevice, @everlight/rendering/webgpu#createWebGPUDeviceResult"
+    }
+  },
+  "fields": {
+    "args": [
+      "find",
+      "example",
+      "--api",
+      "@everlight/rendering/features#declareField",
+      "--limit",
+      "2"
+    ],
+    "status": 0,
+    "ok": true,
+    "value": {
+      "index": {
+        "schemaVersion": 3,
+        "hash": "sha256:41b482a2e49a9ee680f5629efabb7ad41f4fdfcce78a82ecf78baed62e2b0e00",
+        "fileHash": "sha256:7942952023e316759c642e35feb90805ca6227c5c5ac5caed0e25ebf19a18524",
+        "origin": "project",
+        "path": "dist/core/api.json",
+        "attempts": [
+          {
+            "origin": "project",
+            "code": "ok"
+          }
+        ]
+      },
+      "total": 2,
+      "offset": 0,
+      "items": [
+        {
+          "id": "rendering/sky/storm",
+          "summary": "A front of towers comes in from one side.",
+          "variants": [
+            "default"
+          ],
+          "matchedBy": [
+            "api"
+          ],
+          "callCount": 2,
+          "call": {
+            "api": "@everlight/rendering/features#declareField",
+            "via": "@everlight/rendering/features#declareField",
+            "at": {
+              "file": "examples/rendering/sky/storm.scene.ts",
+              "line": 26,
+              "column": 5
+            },
+            "through": [],
+            "guards": [],
+            "state": "candidate"
+          }
+        },
+        {
+          "id": "rendering/terrain/valley",
+          "summary": "Across the main valley towards the peaks, on a clear morning.",
+          "variants": [
+            "default"
+          ],
+          "matchedBy": [
+            "api"
+          ],
+          "callCount": 3,
+          "call": {
+            "api": "@everlight/rendering/features#declareField",
+            "via": "@everlight/rendering/features#declareField",
+            "at": {
+              "file": "examples/rendering/terrain/cover.ts",
+              "line": 46,
+              "column": 3
+            },
+            "through": [
+              {
+                "id": "examples/rendering/terrain/cover.ts#channel",
+                "at": {
+                  "file": "examples/rendering/terrain/cover.ts",
+                  "line": 55,
+                  "column": 3
+                },
+                "declaration": {
+                  "file": "examples/rendering/terrain/cover.ts",
+                  "line": 45,
+                  "column": 7
+                }
+              }
+            ],
+            "guards": [],
+            "state": "candidate"
+          }
+        }
+      ]
+    }
+  },
+  "live": {
+    "render": {
+      "define": "function",
+      "compose": "function",
+      "extend": "function",
+      "override": "function",
+      "remove": "function",
+      "serialize": "function",
+      "parse": "function"
+    },
+    "material": {
+      "defineMaterial": "function",
+      "materialSource": "function",
+      "createMaterialGraph": "function",
+      "createGraphEvaluator": "function",
+      "materialRecipe": "function",
+      "sampleMaterial": "function",
+      "materialMeshAttributes": "function",
+      "projectMaterialChannel": "function",
+      "displaceMaterialMesh": "function"
+    },
+    "surface": {
+      "layers": "function",
+      "with": "function",
+      "settle": "function",
+      "displace": "function"
+    },
+    "host": {
+      "createRenderer": "function",
+      "cullInstances": "function",
+      "cameraPlanes": "function"
+    },
+    "features": {
+      "declareField": "function",
+      "evaluateField": "function",
+      "fields": "object"
+    },
+    "production": {
+      "render": "function",
+      "shutter": "function",
+      "outputInputs": "function"
+    }
+  },
+  "indexedIds": {
+    "defineMaterial": true,
+    "materialSource": false,
+    "createMaterialGraph": false,
+    "createGraphEvaluator": false,
+    "materialRecipe": false,
+    "sampleMaterial": false,
+    "materialMeshAttributes": false,
+    "projectMaterialChannel": false,
+    "displaceMaterialMesh": false
+  }
+}

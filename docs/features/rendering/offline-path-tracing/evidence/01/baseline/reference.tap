@@ -1,0 +1,142 @@
+
+> everlight-engine@0.2.0 test:reference
+> node --import tsx --test tests/reference-*.test.ts
+
+TAP version 13
+# Subtest: Direct lighting matches independent integration without double-counting BSDF hits
+ok 1 - Direct lighting matches independent integration without double-counting BSDF hits
+  ---
+  duration_ms: 167.238041
+  type: 'test'
+  ...
+# Subtest: Doubling radiance doubles illumination. Back faces, switch-off and full blockage are black
+ok 2 - Doubling radiance doubles illumination. Back faces, switch-off and full blockage are black
+  ---
+  duration_ms: 30.525042
+  type: 'test'
+  ...
+# Subtest: An emitter is opaque and visible at full radiance only from the front
+ok 3 - An emitter is opaque and visible at full radiance only from the front
+  ---
+  duration_ms: 0.515209
+  type: 'test'
+  ...
+# Subtest: Lambert black, 18% grey and white under a unit environment
+ok 4 - Lambert black, 18% grey and white under a unit environment
+  ---
+  duration_ms: 7.295875
+  type: 'test'
+  ...
+# Subtest: Splitting a rectangle does not change its radiance or the combined light-selection PDF
+ok 5 - Splitting a rectangle does not change its radiance or the combined light-selection PDF
+  ---
+  duration_ms: 74.621791
+  type: 'test'
+  ...
+# Subtest: Unequal emitters use the spatial selection probability in both MIS directions
+ok 6 - Unequal emitters use the spatial selection probability in both MIS directions
+  ---
+  duration_ms: 148.628
+  type: 'test'
+  ...
+# Subtest: The light cache retains positive probabilities across cells and falls back to uniform in darkness
+ok 7 - The light cache retains positive probabilities across cells and falls back to uniform in darkness
+  ---
+  duration_ms: 3.663916
+  type: 'test'
+  ...
+# Subtest: Scene owns immutable input and reports the offending field or face
+ok 8 - Scene owns immutable input and reports the offending field or face
+  ---
+  duration_ms: 8.726791
+  type: 'test'
+  ...
+# Subtest: Vertical FOV, raster Y, aspect ratio, centre and four corners agree
+ok 9 - Vertical FOV, raster Y, aspect ratio, centre and four corners agree
+  ---
+  duration_ms: 0.699375
+  type: 'test'
+  ...
+# Subtest: Uniform coordinates are deterministic and independently addressed
+ok 10 - Uniform coordinates are deterministic and independently addressed
+  ---
+  duration_ms: 0.113542
+  type: 'test'
+  ...
+# Subtest: Double accumulation, high dynamic range, PFM row order and display-only exposure
+ok 11 - Double accumulation, high dynamic range, PFM row order and display-only exposure
+  ---
+  duration_ms: 4.740208
+  type: 'test'
+  ...
+# Subtest: Shared diagonal hits, opposite windings and open shadow interval
+ok 12 - Shared diagonal hits, opposite windings and open shadow interval
+  ---
+  duration_ms: 1.429875
+  type: 'test'
+  ...
+# Subtest: BVH and exhaustive search agree for 100,000 reproducible rays and shadow intervals
+ok 13 - BVH and exhaustive search agree for 100,000 reproducible rays and shadow intervals
+  ---
+  duration_ms: 381.494959
+  type: 'test'
+  ...
+# Subtest: Progressive and reverse tile schedules have byte-identical layers and counters
+ok 14 - Progressive and reverse tile schedules have byte-identical layers and counters
+  ---
+  duration_ms: 131.109125
+  type: 'test'
+  ...
+# Subtest: Depth is measured along unit camera rays, with world normals and stable material IDs
+ok 15 - Depth is measured along unit camera rays, with world normals and stable material IDs
+  ---
+  duration_ms: 62.412667
+  type: 'test'
+  ...
+# Subtest: Emission, direct illumination and indirect illumination form a finite, additive image
+ok 16 - Emission, direct illumination and indirect illumination form a finite, additive image
+  ---
+  duration_ms: 40.348
+  type: 'test'
+  ...
+# Subtest: The shadowed lower wall is lit by bounce light and reacts to changing only the floor
+ok 17 - The shadowed lower wall is lit by bounce light and reacts to changing only the floor
+  ---
+  duration_ms: 198.817834
+  type: 'test'
+  ...
+# Subtest: Roulette preserves the unit environment inside a lossless open box
+ok 18 - Roulette preserves the unit environment inside a lossless open box
+  ---
+  duration_ms: 222.131667
+  type: 'test'
+  ...
+# <tmp>/everlight-reference-RJcTNF 2 spp 1 ms
+# <tmp>/everlight-reference-RJcTNF 4 spp 1 ms
+# Subtest: Only independent seeds count toward the two-sided confidence and relative error limits
+ok 19 - Only independent seeds count toward the two-sided confidence and relative error limits
+  ---
+  duration_ms: 0.754458
+  type: 'test'
+  ...
+# Subtest: Error metrics use all linear RGB components and patch coordinates are top-left
+ok 20 - Error metrics use all linear RGB components and patch coordinates are top-left
+  ---
+  duration_ms: 46.813792
+  type: 'test'
+  ...
+# Subtest: Empty-scene record is readable and every file matches its digest
+ok 21 - Empty-scene record is readable and every file matches its digest
+  ---
+  duration_ms: 76.295542
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 889.997792

@@ -1,0 +1,170 @@
+[
+  {
+    "name": "structure",
+    "method": "uniform",
+    "frame": {
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "bd82d80d870ddd9a74e9c26724f2e4c6e0e20fbbf0857b22bc55a5e77bd63d13",
+      "time": 7.68,
+      "size": [
+        320,
+        240
+      ]
+    },
+    "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+    "cut": {
+      "signature": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+      "vertices": 16219,
+      "triangles": 19230,
+      "instancedVertices": 1436742,
+      "instancedTriangles": 2220264
+    },
+    "points": "d8b865135a5c9b56b85ed040a1b5e6043ea62fab7b88d4ab09c637db5975aa98",
+    "samples": 2048,
+    "portable": "bbf73ff9bfe2f9ad17621e16f073a91e72d62217a3eae25ba01914fe7ab76fac",
+    "native": "2781b323836ef1fbbc271b567eba098a4294e869f75c561411a06ec79b45e367",
+    "relative": 4.4501735629864925e-11,
+    "absolute": 4.4501735629864925e-11,
+    "depth": 2.2737367544323206e-13
+  },
+  {
+    "name": "structure",
+    "method": "grouped",
+    "frame": {
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "bd82d80d870ddd9a74e9c26724f2e4c6e0e20fbbf0857b22bc55a5e77bd63d13",
+      "time": 7.68,
+      "size": [
+        320,
+        240
+      ]
+    },
+    "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+    "cut": {
+      "signature": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+      "vertices": 16219,
+      "triangles": 19230,
+      "instancedVertices": 1436742,
+      "instancedTriangles": 2220264
+    },
+    "points": "d8b865135a5c9b56b85ed040a1b5e6043ea62fab7b88d4ab09c637db5975aa98",
+    "samples": 2048,
+    "portable": "770ad7aba6bec30e2319745fd801c582acb8e50cbafe38373e6f6829f12b2f95",
+    "native": "5891f37aadbe27ba77653c280b173a3204dd117128144653112a07fc4bc1e970",
+    "relative": 4.4503511986704325e-11,
+    "absolute": 4.4503511986704325e-11,
+    "depth": 2.2737367544323206e-13
+  },
+  {
+    "name": "desert",
+    "method": "uniform",
+    "frame": {
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "viewKey": "d658e71dda147ea48186278ef30cbe28464299af0fec6dcb255eea9194d3d0a8",
+      "time": 7.68,
+      "size": [
+        320,
+        240
+      ]
+    },
+    "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+    "cut": {
+      "signature": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+      "vertices": 745696,
+      "triangles": 1456834,
+      "instancedVertices": 1190302,
+      "instancedTriangles": 2278970
+    },
+    "points": "d8b865135a5c9b56b85ed040a1b5e6043ea62fab7b88d4ab09c637db5975aa98",
+    "samples": 2048,
+    "portable": "71e30a5109f85a04539c5d94bfde302c7c775f44386f8161b05c5c20211515d9",
+    "native": "4de6474a93bbcadc689f067873b5660d375a8ce3e7452d017d70b69c56146baf",
+    "relative": 1.6070603543041297e-12,
+    "absolute": 2.2509993868879974e-11,
+    "depth": 1.1368683772161603e-13
+  },
+  {
+    "name": "desert",
+    "method": "grouped",
+    "frame": {
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "viewKey": "d658e71dda147ea48186278ef30cbe28464299af0fec6dcb255eea9194d3d0a8",
+      "time": 7.68,
+      "size": [
+        320,
+        240
+      ]
+    },
+    "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+    "cut": {
+      "signature": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+      "vertices": 745696,
+      "triangles": 1456834,
+      "instancedVertices": 1190302,
+      "instancedTriangles": 2278970
+    },
+    "points": "d8b865135a5c9b56b85ed040a1b5e6043ea62fab7b88d4ab09c637db5975aa98",
+    "samples": 2048,
+    "portable": "49f3eb5c8b0a10a76903ae278d1468d3e89a48c20460b67f33c2ad8d56a92ebb",
+    "native": "6f627d6dfba8df08242c84d06f798efd829c593ff21e2d5df59ca7c2962b4bbf",
+    "relative": 1.607180686573865e-12,
+    "absolute": 2.2438939595303964e-11,
+    "depth": 1.1368683772161603e-13
+  },
+  {
+    "name": "detail",
+    "method": "uniform",
+    "frame": {
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "viewKey": "9d95433fc91822bd7c661de7c0fcd12055dd27c6bd0ed4dc201a4bbff9a6cc2f",
+      "time": 7.68,
+      "size": [
+        320,
+        240
+      ]
+    },
+    "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+    "cut": {
+      "signature": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+      "vertices": 745696,
+      "triangles": 1456834,
+      "instancedVertices": 1190302,
+      "instancedTriangles": 2278970
+    },
+    "points": "d8b865135a5c9b56b85ed040a1b5e6043ea62fab7b88d4ab09c637db5975aa98",
+    "samples": 2048,
+    "portable": "72a65e6af78d85b62af959e7c9d94dc8dbc8d4d7328af47c8ea4fb0ead25dd29",
+    "native": "afcbd7244ed12f224015d2d91db40f8a53517af4d2d1395333649c87fb13c978",
+    "relative": 2.059614233520745e-12,
+    "absolute": 1.12066800284083e-10,
+    "depth": 1.1368683772161603e-13
+  },
+  {
+    "name": "detail",
+    "method": "grouped",
+    "frame": {
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "viewKey": "9d95433fc91822bd7c661de7c0fcd12055dd27c6bd0ed4dc201a4bbff9a6cc2f",
+      "time": 7.68,
+      "size": [
+        320,
+        240
+      ]
+    },
+    "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+    "cut": {
+      "signature": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+      "vertices": 745696,
+      "triangles": 1456834,
+      "instancedVertices": 1190302,
+      "instancedTriangles": 2278970
+    },
+    "points": "d8b865135a5c9b56b85ed040a1b5e6043ea62fab7b88d4ab09c637db5975aa98",
+    "samples": 2048,
+    "portable": "981867cc8e9ed715d278040222866d10ab15f9d4d6a93b0a89ac68689a2240d8",
+    "native": "e215648d10a81cc3523abbb2e5a125c1302589ba67cd07480aa101d93bf133a1",
+    "relative": 2.059614233520745e-12,
+    "absolute": 1.099067503673723e-10,
+    "depth": 1.1368683772161603e-13
+  }
+]

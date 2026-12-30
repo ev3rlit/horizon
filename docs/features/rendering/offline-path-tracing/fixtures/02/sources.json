@@ -1,0 +1,20 @@
+{
+  "examples/rendering/demos/reference/compare.ts": "fca211a16266820f6cd561b29b2c457f6998cd9d48912ba759c040406bea3a04",
+  "examples/rendering/demos/room.ts": "3a6dbd2800424981fffab7420f777ddd05e3921a81ca9f172131b10c92b782f6",
+  "examples/rendering/demos/kit.ts": "87f0a73ada3297aa2f388f4de7428ca8cd51304d92cfc05b3456872623f87b01",
+  "packages/engine/src/geometry/tessellation/meshes.ts": "f3e3527bd6fb0efbe56563870b9c54413350e85c28df03545b9b0ca2fafe2231",
+  "examples/rendering/demos/reference/reference.json": "f0f271cd710fc7bf297176cc668535f4f1b840b6b8a966219971b01be72e2cd2",
+  "examples/rendering/demos/reference/comparison.png": "4cfc291ff482502c0b0bc78892b97954f6e317f161068765737dae64ea6daeff",
+  "docs/features/rendering/offline-path-tracing/evidence/01/scene.json": "55e1d8a815c867af6b980ee4b538134913e96793a19576188d5a670cf051b1de",
+  "docs/features/rendering/offline-path-tracing/evidence/01/d06.json": "6550837ab2c86e9e5432507d5fd67e82213d5032965e1450060fae9e30b32d4e",
+  "docs/features/rendering/offline-path-tracing/evidence/01/signal.json": "a840ca38731de0a4228c01dcb774144c8f27fb64453d9b49579e2c29625801a8",
+  "docs/features/rendering/offline-path-tracing.ko.md": "3ff36d46fc1d2094ae9709d67f1b7312500f52c97f58b5feb785743755bfdc53",
+  "examples/rendering/spatial-scan/project.tsx": "7da4ce92d348bca071a18a3533d46baa6ea305a1ee4bee4452e7d4df204c4ef3",
+  "examples/rendering/spatial-scan/scans.ts": "f3dfec683e8d8ca459ab5e4d9070c4ce76403da75ae5741f1a8a48d14f8a0ca9",
+  "examples/rendering/spatial-scan/desert.ts": "28f6a5efda536479c3348c0e444195638cec8be55bcfafe845672e293311d948",
+  "examples/rendering/spatial-scan/structure.ts": "589f277a9fe784dc31070358ff938fb463d09938650944114cac33074e77d3ad",
+  "examples/rendering/spatial-scan/emitter.ts": "cf535a13f1efba941fabb2430a09107c68cce81f21bb54f9d2727459637069d0",
+  "examples/rendering/spatial-scan/render.ts": "60b39c0a2ebbe10a7d203ee0e34c536096e5ac28416156eaaef601fb1dc72a57",
+  "examples/rendering/spatial-scan/film.ts": "17b8808afcf7e882bf35e4bdfec2272f082a8282b4b5a8a2dbe612c6b38227c3",
+  "examples/rendering/spatial-scan/filmSurfaces.ts": "6d7ccd9ce99bedc054122ff5bfd6e6142b3a810c5590ce5e7851fa21e8600140"
+}

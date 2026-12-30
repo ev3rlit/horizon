@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "revision": "489a4c71a994b3eef74e823705cc6b2e11fe5e7e",
+  "node": "v22.16.0",
+  "still": {
+    "seconds": 7.68,
+    "travel": 0,
+    "dx": 0,
+    "dy": 0,
+    "zoom": 1,
+    "gain": 1,
+    "density": 1,
+    "sunSide": 1,
+    "dust": 0.18,
+    "seed": 1306,
+    "lens": "pinhole",
+    "shutterTimes": 1
+  },
+  "clip": {
+    "fps": 24,
+    "count": 288,
+    "periodSeconds": 12,
+    "first": 0
+  },
+  "worldBeforeMigration": [
+    {
+      "world": "structure",
+      "revision": 2,
+      "instances": 3947,
+      "instancedTrianglesBeforeCulling": 87168,
+      "meshDataSha256": "5ad99c24e30783ee0ab8a626c2c040a161b951e5d1db46d45761846ae65c0294",
+      "instanceSha256": "7b2063d8be65764af834abf81841f7f6875a31d0b445f6b2d56d04e183df502f"
+    },
+    {
+      "world": "desert",
+      "revision": 2,
+      "instances": 1594,
+      "instancedTrianglesBeforeCulling": 1980498,
+      "meshDataSha256": "1d27dfef58055777712707f4b4465569d29a6eafaf949cc99274063a7426f6dc",
+      "instanceSha256": "8bc54ac6944bf0009a12e496d90561774f156175ae112ad74b4a6140fab260f7"
+    }
+  ],
+  "structure": {
+    "originM": [0, 72, -60],
+    "reachM": 108,
+    "verticalWeights": [0.66, 1, 0.66],
+    "removeProxy": "atmosphere",
+    "sun": {
+      "travel": [0.039, -1, 0.155],
+      "color": [0.92, 0.975, 1],
+      "lux": 9000,
+      "radians": 0.048
+    },
+    "horizon": [360, 410, 460],
+    "zenith": [1100, 1250, 1410],
+    "sodium": 1800,
+    "filament": 5500
+  },
+  "desert": {
+    "originM": [0, 0, 0],
+    "radiiM": [64, 80, 64],
+    "marks": [
+      {
+        "id": "ash1590",
+        "surface": "mark0",
+        "position": [-16.55, 0.5845240158098093, 19.8]
+      },
+      {
+        "id": "ash1591",
+        "surface": "mark1",
+        "position": [9.9, 1.503324501502165, 5.9]
+      },
+      {
+        "id": "ash1592",
+        "surface": "mark2",
+        "position": [13.9, -0.014930944167219629, 30.5]
+      }
+    ],
+    "removeProxy": "sky",
+    "sun": {
+      "travel": [-0.76, -0.24, 0.65],
+      "color": [1, 0.78, 0.52],
+      "lux": 22000,
+      "radians": 0.038
+    },
+    "horizon": [1850, 1350, 900],
+    "zenith": [1160, 1020, 915],
+    "seam": 6500
+  },
+  "emission": {
+    "amber": [1, 0.57, 0.238],
+    "ice": [0.66, 0.97, 1]
+  },
+  "edits": {
+    "dust": [0.18, 0.6, 0.18],
+    "sunSide": [1, -1, 1],
+    "seam": [6500, 0, 6500],
+    "gain": [1, 0, 1]
+  },
+  "views": [
+    {
+      "scene": "structure",
+      "size": [1024, 1536],
+      "detail": false,
+      "camera": {
+        "position": [0, 0, 0],
+        "rotation": [0.3358250618835063, 0, 0, 0.9419243747833153],
+        "fov": 1.3065000000000002,
+        "near": 0.08,
+        "aperture": 2,
+        "iso": 120,
+        "shutter": 0.03125
+      },
+      "roi": {
+        "wall": [787, 415, 24, 24],
+        "ring": [190, 338, 32, 32],
+        "bridge": [317, 1074, 32, 32]
+      }
+    },
+    {
+      "scene": "desert",
+      "size": [1939, 811],
+      "detail": false,
+      "camera": {
+        "position": [0, 4.15, 62],
+        "rotation": [0.026986607235165015, 0, 0, 0.9996357951923965],
+        "near": 0.1,
+        "fov": 0.6,
+        "aperture": 2,
+        "iso": 120,
+        "shutter": 0.03125
+      },
+      "roi": {
+        "shoulder": [944, 220, 16, 20],
+        "sand": [740, 628, 32, 32],
+        "front": [900, 719, 32, 32]
+      }
+    },
+    {
+      "scene": "desert",
+      "size": [950, 1330],
+      "detail": true,
+      "camera": {
+        "position": [4.8159018219007645, 10.9, 25.041107995490393],
+        "rotation": [
+          0.08021455775672218, 0.09454872299489293, -0.007643390700457758, 0.9922538698753101
+        ],
+        "near": 0.1,
+        "fov": 0.94,
+        "aperture": 2,
+        "iso": 120,
+        "shutter": 0.03125
+      },
+      "roi": {
+        "left": [320, 637, 17, 33],
+        "right": [596, 622, 17, 33],
+        "seam": [441, 690, 24, 24]
+      }
+    }
+  ]
+}

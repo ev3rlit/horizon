@@ -1,0 +1,88 @@
+{
+  "transitions": [
+    "scan-webgpu-1",
+    "scan-webgl2-1",
+    "editor-webgpu-1",
+    "editor-webgl2-1",
+    "scan-webgpu-2",
+    "scan-webgl2-2",
+    "editor-webgpu-2",
+    "editor-webgl2-2"
+  ],
+  "waves": [
+    {
+      "radius": 64,
+      "weight": 0.66,
+      "marks": [
+        {
+          "arrival": 4.838599075726878,
+          "frame": 117
+        },
+        {
+          "arrival": 2.160891743007965,
+          "frame": 52
+        },
+        {
+          "arrival": 6.28463528178048,
+          "frame": 151
+        }
+      ],
+      "frames": 288
+    },
+    {
+      "radius": 80,
+      "weight": 1,
+      "marks": [
+        {
+          "arrival": 3.8708792605815026,
+          "frame": 93
+        },
+        {
+          "arrival": 1.728713394406372,
+          "frame": 42
+        },
+        {
+          "arrival": 5.027708225424384,
+          "frame": 121
+        }
+      ],
+      "frames": 288
+    },
+    {
+      "radius": 64,
+      "weight": 0.66,
+      "marks": [
+        {
+          "arrival": 4.838599075726878,
+          "frame": 117
+        },
+        {
+          "arrival": 2.160891743007965,
+          "frame": 52
+        },
+        {
+          "arrival": 6.28463528178048,
+          "frame": 151
+        }
+      ],
+      "frames": 288
+    }
+  ],
+  "stills": [
+    {
+      "name": "structure",
+      "residual": 7.275957614183426e-12,
+      "meetsTolerance": false
+    },
+    {
+      "name": "desert",
+      "residual": 2.9103830456733704e-11,
+      "meetsTolerance": false
+    },
+    {
+      "name": "detail",
+      "residual": 1.4551915228366852e-11,
+      "meetsTolerance": false
+    }
+  ]
+}

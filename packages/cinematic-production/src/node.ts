@@ -24,6 +24,7 @@ import {
   type OutputFrame,
 } from './render.js'
 import { png, validPng, littleEndian, auxData, validAux, waveHeader } from './codecs.js'
+export { png } from './codecs.js'
 export {
   outputInputs,
   type OutputInputs,

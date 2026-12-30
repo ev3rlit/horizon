@@ -1,0 +1,54 @@
+{
+  "structure": {
+    "screening": {
+      "A.mp4": "2ce23b7802094e434dad40aebb524783c2967145f41a369b0fdd4e8d2de208b9"
+    },
+    "key": "ceac0afd3eddbed47ceb2072dd6a2bc7dc771f659943024e0c506dce13743ac1",
+    "view": "structure",
+    "width": 1024,
+    "height": 1536,
+    "frames": 288,
+    "rulerComparisons": 0,
+    "distinctRulerFrames": 0,
+    "spp": 16,
+    "paths": 7247757312,
+    "pcmBytes": 2304000,
+    "maxPassError": 6.058451752097371e-28,
+    "maxRoundingError": 2.7284841053187847e-12,
+    "ffv1MatchingRgbFrames": 288,
+    "cameraErrorM": 4.440892098500626e-16,
+    "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+    "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+    "surface": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+    "video": "99258d4b2ca57d83360c6bb9b8fe184b4536ce6de489f7f014b6151baeeac8cc",
+    "audio": "96406d284f841ea0b131b2920232a8519d62ca49b0af870e0d9f17ec0bccb0cd",
+    "decoded": "00dc3e5ab1af3ca8aa40396ee16bb109eb56c1a2b7be80c3e81df39546c4831f"
+  },
+  "desert": {
+    "screening": {
+      "B.mp4": "5832b2a143c05507b6635e30ba2a935fa768d64c9e16502dd43bdefab42cb4f6",
+      "B-exposure.mp4": "2c21246b8d9140f338d8a59717fa667cee93ffa051089375648b3cb9aee23790",
+      "B-default.mp4": "14b2dabaa13acee8eedd26850bccb4a54d1e777407d82b4dd0f03446334524f1"
+    },
+    "key": "9ef1f18db49863cfec7d902d01b8ed4261df272566003b14f745c828c08b7cd5",
+    "view": "desert",
+    "width": 1939,
+    "height": 811,
+    "frames": 288,
+    "rulerComparisons": 36,
+    "distinctRulerFrames": 18,
+    "spp": 16,
+    "paths": 7246213632,
+    "pcmBytes": 2304000,
+    "maxPassError": 8.077935669463161e-28,
+    "maxRoundingError": 3.637978807091713e-12,
+    "ffv1MatchingRgbFrames": 288,
+    "cameraErrorM": 0,
+    "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+    "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+    "surface": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+    "video": "66e4b8570b109493e539999168627c629479fe5833f7afb5faca863852c06377",
+    "audio": "96406d284f841ea0b131b2920232a8519d62ca49b0af870e0d9f17ec0bccb0cd",
+    "decoded": "d7838001f1d46a9fe453d9c52c9ec1f429aba16759370876edfbef5394d1b51f"
+  }
+}

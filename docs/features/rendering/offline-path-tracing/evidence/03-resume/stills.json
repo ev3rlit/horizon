@@ -1,0 +1,299 @@
+{
+  "structure": {
+    "row": {
+      "mode": "still",
+      "view": "structure",
+      "width": 1024,
+      "height": 1536,
+      "spp": 16,
+      "paths": 25165824,
+      "maxPassError": 2.0194839173657902e-28,
+      "written": 1,
+      "reused": 0
+    },
+    "publication": {
+      "schema": "film.output.2",
+      "key": "69057b9e3389b00c36ddcee32fd73400d286cca52e79e2948dde63c52d1b59e9",
+      "delivery": "4f45b5eeb404bad8cc13272ca631f0bbb07b4f2dee792356944905a82f03b58a",
+      "width": 1024,
+      "height": 1536,
+      "maxPassError": 2.0194839173657902e-28,
+      "maxRoundingError": 1.8189894035458565e-12,
+      "files": [
+        {
+          "name": "emission",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 37748736,
+          "digest": "5f276f159c23b0e918b565afefc7eb7cd4fabf384a00996f1580cd2495faaa14"
+        },
+        {
+          "name": "direct",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 37748736,
+          "digest": "840f711409d6e60420cd07c53e64988a7daa31ab9674482591c9fd539d659513"
+        },
+        {
+          "name": "indirect",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 37748736,
+          "digest": "994f8b2367b6277a6d38bc16b245c9e8bb63eaaa2615506af45e17880061f312"
+        },
+        {
+          "name": "radiance",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 37748736,
+          "digest": "f76200ecc2b238bda11aa6ceee408761b7b2ac07037f999bf431693292fecac1"
+        },
+        {
+          "name": "depth",
+          "format": "Float64Array",
+          "components": 1,
+          "bytes": 12582912,
+          "digest": "c6be61315663954afdede3506d4ffb40592ed74e39bd9db2dd7c3dd485c6861c"
+        },
+        {
+          "name": "normal",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 37748736,
+          "digest": "a7d9142bc879bbf6c749ad06e131198f5f18ea283c377bef795004ef10e0c00e"
+        },
+        {
+          "name": "instance",
+          "format": "Int32Array",
+          "components": 1,
+          "bytes": 6291456,
+          "digest": "2bdc3f38490fc8b73747eb3e6b9a7fafb308261df916edd6c76762c3208da045"
+        },
+        {
+          "name": "counts",
+          "format": "Uint32Array",
+          "components": 1,
+          "bytes": 6291456,
+          "digest": "9e4971052be4e93249dd29f6d48064452d171bb7a4852436da92fa545e01a71d"
+        },
+        {
+          "name": "variance",
+          "format": "Float64Array",
+          "components": 1,
+          "bytes": 12582912,
+          "digest": "aab8dcce6531c684fb29b92aab17563c54e8555adae88acd5a3d4adb99fc6467"
+        },
+        {
+          "name": "rgb",
+          "format": "Uint8Array",
+          "components": 3,
+          "bytes": 4718592,
+          "digest": "9dc068cba2e08701fe024e953eb5f34f3bad54eebfc3e00166cf8052a4171848"
+        }
+      ],
+      "preview": "c1ca339e2aaad94c9e67cb883c62e10505900a9b30a6655779a0be6e9cde72da.png",
+      "publication": "5e972172baf6fd6fe75a1e7d4d65b38f188bad34bdee999fc8f6fd3522836466"
+    },
+    "subset": "structure.1306.16.f64",
+    "pixels": 2624,
+    "sha256": "5e5c17374558ec3b49620578f545d9fc22ece15f56fd5b22786693d796533e89"
+  },
+  "desert": {
+    "row": {
+      "mode": "still",
+      "view": "desert",
+      "width": 1939,
+      "height": 811,
+      "spp": 16,
+      "paths": 25160464,
+      "maxPassError": 2.0194839173657902e-28,
+      "written": 1,
+      "reused": 0
+    },
+    "publication": {
+      "schema": "film.output.2",
+      "key": "341d3422b0e8de71bf2197bcfbe15ac4ad675a792a6e06a22fbe99938e4a991e",
+      "delivery": "98faa25dacbd70ba8a527d1381249c5c2244de4516c85d52eead82eaa6240495",
+      "width": 1939,
+      "height": 811,
+      "maxPassError": 2.0194839173657902e-28,
+      "maxRoundingError": 2.7284841053187847e-12,
+      "files": [
+        {
+          "name": "emission",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 37740696,
+          "digest": "075a0f555a8af4422e0dc3344f0548f07e6e5e35eebab68f701aaea682854af2"
+        },
+        {
+          "name": "direct",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 37740696,
+          "digest": "08c2d80f498a7ffad866ec747089012efc70fded80a05e18ef7b3170b549b650"
+        },
+        {
+          "name": "indirect",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 37740696,
+          "digest": "86eb4ea45211178ffee4c4099ad61f8b5edad8746a3a631131bc6b754a97425b"
+        },
+        {
+          "name": "radiance",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 37740696,
+          "digest": "b671f1040703f5810742ca17bdf6e907df2b78178837b15284187a40de6d8d55"
+        },
+        {
+          "name": "depth",
+          "format": "Float64Array",
+          "components": 1,
+          "bytes": 12580232,
+          "digest": "38acd6b65b85bd90f3847fe9a2bc0bde6480ab23c296f49793e7fd0cfdeea589"
+        },
+        {
+          "name": "normal",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 37740696,
+          "digest": "0e0edb129d9ee5ae5729db8cc56d9dd3214bac07f549fbc531767833811c5e7e"
+        },
+        {
+          "name": "instance",
+          "format": "Int32Array",
+          "components": 1,
+          "bytes": 6290116,
+          "digest": "b73db3a3e7679be87ae1c92b36c7fd7a1058259a94fbb8962895f68d545d3ae0"
+        },
+        {
+          "name": "counts",
+          "format": "Uint32Array",
+          "components": 1,
+          "bytes": 6290116,
+          "digest": "f60349ff9ede35223ace86e4e7ed2d166016872096509904998edc8ede5c065b"
+        },
+        {
+          "name": "variance",
+          "format": "Float64Array",
+          "components": 1,
+          "bytes": 12580232,
+          "digest": "30f37441db32ac9655d79d548308b7f8b876a0044006c543b11b89219aac584f"
+        },
+        {
+          "name": "rgb",
+          "format": "Uint8Array",
+          "components": 3,
+          "bytes": 4717587,
+          "digest": "fa5b0208197903e08315632ae7b3f81f4d21626f853599ea0e1cec93aff8dde4"
+        }
+      ],
+      "preview": "586ada214ebe2999eb4f519c07190a5b5f2d5c6a9b9484cc1b0b45c6d424e01f.png",
+      "publication": "ad968e0834aef606c1342a27023f3088c770230dfbaadc17ab292dbbbd7d97f7"
+    },
+    "subset": "desert.1306.16.f64",
+    "pixels": 2368,
+    "sha256": "e5653a5b8420188e3282f47cc97139ed41216cfb4bba4dc28024fb690872d780"
+  },
+  "detail": {
+    "row": {
+      "mode": "still",
+      "view": "detail",
+      "width": 950,
+      "height": 1330,
+      "spp": 16,
+      "paths": 20216000,
+      "maxPassError": 6.058451752097371e-28,
+      "written": 1,
+      "reused": 0
+    },
+    "publication": {
+      "schema": "film.output.2",
+      "key": "1a72505f325baa79f2864a37170339cb1f08dfbd426fd17311501c1a29839c1c",
+      "delivery": "880c9ba327ee71b70d1b4e350e51120b26dd58a8a70d728afa4dd2d3c5681ac6",
+      "width": 950,
+      "height": 1330,
+      "maxPassError": 6.058451752097371e-28,
+      "maxRoundingError": 2.7284841053187847e-12,
+      "files": [
+        {
+          "name": "emission",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 30324000,
+          "digest": "86351a7a32014eb54fe78ba0754f7bb95fd16643a91e8b7a07816bb591b0b191"
+        },
+        {
+          "name": "direct",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 30324000,
+          "digest": "ad9e6e33289cf49759804563e1ce8167800ef5f534e6d00ece0e1d0ba61fe163"
+        },
+        {
+          "name": "indirect",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 30324000,
+          "digest": "6f39e1128327688ebff1732ad3d8c83ac8c3f4ead4c6030067ae3c5228c473d6"
+        },
+        {
+          "name": "radiance",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 30324000,
+          "digest": "6f9f7e9b92c4ca171f14c223588b10dc3082077c99063552d793f8b478bf4147"
+        },
+        {
+          "name": "depth",
+          "format": "Float64Array",
+          "components": 1,
+          "bytes": 10108000,
+          "digest": "5b1c5e6d537aee4e9ef660b7c9aa86b3bc40dc38bc4679cac2507413c684b3fc"
+        },
+        {
+          "name": "normal",
+          "format": "Float64Array",
+          "components": 3,
+          "bytes": 30324000,
+          "digest": "0151e4cbd5b98b345658689bf32d47c916efb940533b67d14319510dbd727816"
+        },
+        {
+          "name": "instance",
+          "format": "Int32Array",
+          "components": 1,
+          "bytes": 5054000,
+          "digest": "e77acad06c09bd18dd1dec177a95e0963159370c8681b73866e422347ea6543a"
+        },
+        {
+          "name": "counts",
+          "format": "Uint32Array",
+          "components": 1,
+          "bytes": 5054000,
+          "digest": "96da2dd861b85fdedef6f82b01e6ca21ba989aafe92f9cd7e0c352b25fd26818"
+        },
+        {
+          "name": "variance",
+          "format": "Float64Array",
+          "components": 1,
+          "bytes": 10108000,
+          "digest": "bdadc94362ee6727a7ca89864d1ef5f3319eeab3062e451bd764605b8cf863ff"
+        },
+        {
+          "name": "rgb",
+          "format": "Uint8Array",
+          "components": 3,
+          "bytes": 3790500,
+          "digest": "b4354f8aed00259eb9ef66f07bd440cf7adaecd0ce71253e897367519eb6aa23"
+        }
+      ],
+      "preview": "0bff4a063a060ec3e6c5104ba6cdafdbd4307cac16ef4ab97ebcdeaa9337e663.png",
+      "publication": "750edc026f201d23f32474a0122d99cb78cd6930ab4e999ba003c3ca5a7391d2"
+    },
+    "subset": "detail.1306.16.f64",
+    "pixels": 1698,
+    "sha256": "2ee1ab2ad4b2df3ffe3d773a3c6956589958923f0a1d4323ae6bb863f1cd42fe"
+  }
+}

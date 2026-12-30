@@ -256,8 +256,15 @@ export const field = {
   altitude: (): Field => field.coordinate('y'),
   /** Cosine between the normal of the mesh and a direction: 1 where it faces that way. For the
    * normal of a composed surface see `surface.facing`. */
-  facing: (direction: readonly [number, number, number] = [0, 1, 0]): Field =>
-    fieldNode(`field_facing(input.normal, normalize(${vector(direction, 'direction')}))`, [], readings),
+  facing: (direction: readonly [number, number, number] = [0, 1, 0]): Field => {
+    if (!Math.hypot(...direction))
+      fail('parameter', ['direction'], 'Expected a nonzero direction', {}, 'validation')
+    return fieldNode(`field_facing(input.normal, normalize(${vector(direction, 'direction')}))`, [], {
+      ...readings,
+      op: 'facing',
+      literals: direction,
+    })
+  },
   /** Mean curvature of the mesh, 1/m. Positive on edges, negative in hollows. */
   curvature: (): Field => fieldNode('field_curvature(input)', [], { ...readings, derives: true }),
   /** One channel of the vertex colour. */
@@ -282,7 +289,11 @@ export const field = {
   /** A field of the running world: a slot `a.b` with the signature `fn a_b(p: vec3f) -> f32`,
    * such as `environment.moisture`. */
   slot: (id: Id): Field =>
-    fieldNode(`field_constant(${slotFunction(id)}(input.position))`, [], { uses: ['field.values', id] }),
+    fieldNode(`field_constant(${slotFunction(id)}(input.position))`, [], {
+      uses: ['field.values', id],
+      op: 'slot',
+      input: id,
+    }),
 
   // ---------------------------------------------------------- arithmetic
 

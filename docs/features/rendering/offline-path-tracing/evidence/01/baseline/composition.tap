@@ -1,0 +1,292 @@
+TAP version 13
+# Subtest: Compositions nest and a document can be a part of another one
+ok 1 - Compositions nest and a document can be a part of another one
+  ---
+  duration_ms: 1.5445
+  type: 'test'
+  ...
+# Subtest: The same id twice is an error unless the author overrides it
+ok 2 - The same id twice is an error unless the author overrides it
+  ---
+  duration_ms: 2.234583
+  type: 'test'
+  ...
+# Subtest: Removing a part records it, and a missing part cannot be removed
+ok 3 - Removing a part records it, and a missing part cannot be removed
+  ---
+  duration_ms: 0.508042
+  type: 'test'
+  ...
+# Subtest: A feature shares loose parts among its implementations
+ok 4 - A feature shares loose parts among its implementations
+  ---
+  duration_ms: 0.560334
+  type: 'test'
+  ...
+# Subtest: Extending a feature keeps the original and says what changed
+ok 5 - Extending a feature keeps the original and says what changed
+  ---
+  duration_ms: 1.106709
+  type: 'test'
+  ...
+# Subtest: A feature is a function of its options and records the values it used
+ok 6 - A feature is a function of its options and records the values it used
+  ---
+  duration_ms: 0.737666
+  type: 'test'
+  ...
+# Subtest: Options are checked against the parameters
+ok 7 - Options are checked against the parameters
+  ---
+  duration_ms: 0.525208
+  type: 'test'
+  ...
+# Subtest: Parameters can be changed on a definition and on a feature it made
+ok 8 - Parameters can be changed on a definition and on a feature it made
+  ---
+  duration_ms: 0.5015
+  type: 'test'
+  ...
+# Subtest: The contract of a feature comes from its passes
+ok 9 - The contract of a feature comes from its passes
+  ---
+  duration_ms: 0.843
+  type: 'test'
+  ...
+# Subtest: A compute pass makes the implementation need compute, unless it names its own needs
+ok 10 - A compute pass makes the implementation need compute, unless it names its own needs
+  ---
+  duration_ms: 0.467125
+  type: 'test'
+  ...
+# Subtest: The namespace and the single functions are the same
+ok 11 - The namespace and the single functions are the same
+  ---
+  duration_ms: 0.149
+  type: 'test'
+  ...
+# Subtest: Noise keeps its statistics
+ok 12 - Noise keeps its statistics
+  ---
+  duration_ms: 496.475958
+  type: 'test'
+  ...
+# Subtest: Detail that is finer than a sample fades to the mean
+ok 13 - Detail that is finer than a sample fades to the mean
+  ---
+  duration_ms: 7.810333
+  type: 'test'
+  ...
+# Subtest: Seeds, sizes and places give other values, and equal ones the same
+ok 14 - Seeds, sizes and places give other values, and equal ones the same
+  ---
+  duration_ms: 0.339375
+  type: 'test'
+  ...
+# Subtest: Fields combine into fields, component by component
+ok 15 - Fields combine into fields, component by component
+  ---
+  duration_ms: 1.841917
+  type: 'test'
+  ...
+# Subtest: Weights of layers add up to one
+ok 16 - Weights of layers add up to one
+  ---
+  duration_ms: 2.431125
+  type: 'test'
+  ...
+# Subtest: Curl has no sources
+ok 17 - Curl has no sources
+  ---
+  duration_ms: 13.091917
+  type: 'test'
+  ...
+# Subtest: A field that makes no sense is refused where it is written
+ok 18 - A field that makes no sense is refused where it is written
+  ---
+  duration_ms: 2.25675
+  type: 'test'
+  ...
+# Subtest: A raster holds the field at its samples, and a cubic curve goes through them
+ok 19 - A raster holds the field at its samples, and a cubic curve goes through them
+  ---
+  duration_ms: 0.764166
+  type: 'test'
+  ...
+# Subtest: An edit makes a new raster that knows what is different
+ok 20 - An edit makes a new raster that knows what is different
+  ---
+  duration_ms: 1.222167
+  type: 'test'
+  ...
+# Subtest: A finer raster keeps the samples of the coarse one, and a coarser one the mean
+ok 21 - A finer raster keeps the samples of the coarse one, and a coarser one the mean
+  ---
+  duration_ms: 10.169833
+  type: 'test'
+  ...
+# Subtest: Rasters combine sample by sample and pack into channels
+ok 22 - Rasters combine sample by sample and pack into channels
+  ---
+  duration_ms: 0.782
+  type: 'test'
+  ...
+# Subtest: Text is a parameter that a document keeps
+ok 23 - Text is a parameter that a document keeps
+  ---
+  duration_ms: 5.470042
+  type: 'test'
+  ...
+# Subtest: A declared field survives as text and stays the same
+ok 24 - A declared field survives as text and stays the same
+  ---
+  duration_ms: 5.2175
+  type: 'test'
+  ...
+# Subtest: The host evaluates the field that fills a slot, and its fallback without one
+ok 25 - The host evaluates the field that fills a slot, and its fallback without one
+  ---
+  duration_ms: 31.410292
+  type: 'test'
+  ...
+# Subtest: Editing a procedural source regenerates the host program and the shader together
+ok 26 - Editing a procedural source regenerates the host program and the shader together
+  ---
+  duration_ms: 15.795833
+  type: 'test'
+  ...
+# Subtest: Temperature source requires the slot unit and an explicit conversion
+ok 27 - Temperature source requires the slot unit and an explicit conversion
+  ---
+  duration_ms: 9.540834
+  type: 'test'
+  ...
+# Subtest: An edited field rejects forged operators, arguments, lattices, locations and cycles before sampling
+ok 28 - An edited field rejects forged operators, arguments, lattices, locations and cycles before sampling
+  ---
+  duration_ms: 5.741083
+  type: 'test'
+  ...
+# Subtest: Seeded authored fields preserve precision, input revisions and clamping at large coordinates
+ok 29 - Seeded authored fields preserve precision, input revisions and clamping at large coordinates
+  ---
+  duration_ms: 7.220417
+  type: 'test'
+  ...
+# Subtest: disjoint dirty footprints, forked revisions and periodic borders
+ok 30 - disjoint dirty footprints, forked revisions and periodic borders
+  ---
+  duration_ms: 0.752042
+  type: 'test'
+  ...
+# Subtest: projected charts keep a fallback and merge matching addresses from several instances
+ok 31 - projected charts keep a fallback and merge matching addresses from several instances
+  ---
+  duration_ms: 3.040209
+  type: 'test'
+  ...
+# Subtest: a stable central detail window snaps only by a half-page, including at chart edges
+ok 32 - a stable central detail window snaps only by a half-page, including at chart edges
+  ---
+  duration_ms: 1.703667
+  type: 'test'
+  ...
+# Subtest: footprint and height precision respect the shared budget and live inputs on both profiles
+ok 33 - footprint and height precision respect the shared budget and live inputs on both profiles
+  ---
+  duration_ms: 4.632083
+  type: 'test'
+  ...
+# Subtest: projected relief reaches finish gloss and incremental previews match fresh bakes for every edit
+ok 34 - projected relief reaches finish gloss and incremental previews match fresh bakes for every edit
+  ---
+  duration_ms: 36.046417
+  type: 'test'
+  ...
+# Subtest: signed displacement composes in metres and transforms both derivatives with the same coefficients
+ok 35 - signed displacement composes in metres and transforms both derivatives with the same coefficients
+  ---
+  duration_ms: 56.038417
+  type: 'test'
+  ...
+# Subtest: subpixel variance survives rescaling and signed vertical offsets cannot introduce tilt
+ok 36 - subpixel variance survives rescaling and signed vertical offsets cannot introduce tilt
+  ---
+  duration_ms: 3.653958
+  type: 'test'
+  ...
+# Subtest: the editable calibration bridge matches frozen value transfers without changing surface geometry
+ok 37 - the editable calibration bridge matches frozen value transfers without changing surface geometry
+  ---
+  duration_ms: 54.081458
+  type: 'test'
+  ...
+# Subtest: a linear tint can target a second pigment without re-authoring the finish or coverage
+ok 38 - a linear tint can target a second pigment without re-authoring the finish or coverage
+  ---
+  duration_ms: 54.91325
+  type: 'test'
+  ...
+# Subtest: empty drafts round trip and the palette creates typed, ordered, composable calls
+ok 39 - empty drafts round trip and the palette creates typed, ordered, composable calls
+  ---
+  duration_ms: 77.712708
+  type: 'test'
+  ...
+# Subtest: detached edits use a single history entry, preserve the last valid plan and reject stale approvals
+ok 40 - detached edits use a single history entry, preserve the last valid plan and reject stale approvals
+  ---
+  duration_ms: 39.6435
+  type: 'test'
+  ...
+# Subtest: nested definitions expose parameters, survive serialization and inline without changing pixels
+ok 41 - nested definitions expose parameters, survive serialization and inline without changing pixels
+  ---
+  duration_ms: 135.455166
+  type: 'test'
+  ...
+# Subtest: inspect prunes incomplete unrelated calls, caches outputs and protects stored pixel data
+ok 42 - inspect prunes incomplete unrelated calls, caches outputs and protects stored pixel data
+  ---
+  duration_ms: 25.000792
+  type: 'test'
+  ...
+# Subtest: cycles, malformed batches and duplicate names leave the original graph untouched
+ok 43 - cycles, malformed batches and duplicate names leave the original graph untouched
+  ---
+  duration_ms: 18.162917
+  type: 'test'
+  ...
+# Subtest: incremental CPU previews prune cached branches and preserve the fresh output including CSE
+ok 44 - incremental CPU previews prune cached branches and preserve the fresh output including CSE
+  ---
+  duration_ms: 24.411375
+  type: 'test'
+  ...
+# Subtest: typed tuple components use metre fields and preserve the remaining vector
+ok 45 - typed tuple components use metre fields and preserve the remaining vector
+  ---
+  duration_ms: 20.662917
+  type: 'test'
+  ...
+# Subtest: reviewing a proposal is isolated from its caller and from later graph revisions
+ok 46 - reviewing a proposal is isolated from its caller and from later graph revisions
+  ---
+  duration_ms: 24.589125
+  type: 'test'
+  ...
+# Subtest: moving two adjacent unary layers rewires their shared application order without stealing a branch
+ok 47 - moving two adjacent unary layers rewires their shared application order without stealing a branch
+  ---
+  duration_ms: 26.552417
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 47
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1378.23225

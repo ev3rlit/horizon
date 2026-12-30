@@ -1,0 +1,48 @@
+{
+  "region": {
+    "left": [
+      320,
+      637
+    ],
+    "right": [
+      596,
+      622
+    ],
+    "width": 17,
+    "height": 33
+  },
+  "units": "8-bit sRGB weighted sum",
+  "images": [
+    {
+      "name": "01-structure",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "name": "02-desert",
+      "width": 1939,
+      "height": 811
+    },
+    {
+      "name": "02-detail-live",
+      "width": 950,
+      "height": 1330,
+      "left": 52.246502317290776,
+      "right": 113.53206024955432
+    },
+    {
+      "name": "02-detail",
+      "width": 950,
+      "height": 1330,
+      "left": 86.18670160427801,
+      "right": 128.47288770053484
+    },
+    {
+      "name": "02-detail-sun",
+      "width": 950,
+      "height": 1330,
+      "left": 194.36981247771803,
+      "right": 82.56203351158632
+    }
+  ]
+}

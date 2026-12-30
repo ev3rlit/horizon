@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>영상 두 편 보기</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0d0d0c;
+        color: #f8f7f4;
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        word-break: keep-all;
+      }
+      main {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+      }
+      section,
+      form {
+        width: min(38em, 100%);
+        padding: 1.5rem;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      video {
+        width: 100%;
+        height: 100dvh;
+        object-fit: contain;
+        background: #000;
+      }
+      h1 {
+        font-size: 1.35em;
+      }
+      p,
+      small {
+        color: #c7c7c4;
+      }
+      label {
+        display: block;
+        margin: 1.25em 0;
+      }
+      button,
+      textarea {
+        font: inherit;
+        border-radius: 0.38em;
+        padding: 0.65em 0.9em;
+        border: 1px solid #807f7b;
+      }
+      button {
+        cursor: pointer;
+        background: #edece7;
+        color: #121211;
+      }
+      button:disabled {
+        opacity: 0.48;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        margin-top: 0.45em;
+        color: inherit;
+        background: #21211f;
+      }
+      :focus-visible {
+        outline: solid 2px #d7b17b;
+        outline-offset: 3px;
+      }
+      a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="start">
+        <h1>12초 영상 두 편을 봐 주세요.</h1>
+        <p>
+          각 영상은 소리 없이 한 번 재생됩니다. 한 편을 본 뒤 두 가지 질문에 답해 주세요. 정답은
+          없습니다.
+        </p>
+        <p>
+          처음 보시는 분만 참여해 주세요. 이름은 적지 않아도 됩니다. 답변은 이 창에서만 보이고 자동으로
+          전송되지 않습니다.
+        </p>
+        <button id="play">첫 번째 영상 보기</button>
+        <p role="alert" id="error"></p>
+      </section>
+      <video hidden muted playsinline preload="none" aria-label="영상"></video>
+      <form hidden>
+        <label>무엇이 달라졌나요?<textarea id="change" rows="3" required></textarea></label>
+        <label
+          >어느 순간을 다시 보거나 직접 바꿔 보고 싶었나요?<textarea
+            id="moment"
+            rows="3"
+            required
+          ></textarea>
+        </label>
+        <button id="advance">두 번째 영상 보기</button>
+      </form>
+      <section hidden id="finish">
+        <h1>감사합니다.</h1>
+        <label
+          >답변을 복사하거나 파일로 저장할 수 있습니다.
+          <textarea id="answers" rows="11" readonly></textarea>
+        </label>
+        <a id="save" download="responses.json">답변 파일 저장</a>
+      </section>
+    </main>
+    <script>
+      const get = (id) => document.getElementById(id)
+      const film = document.querySelector('video')
+      const form = document.querySelector('form')
+      const names = ['A.mp4', 'B.mp4']
+      const responses = []
+      let index = 0
+      function show(node) {
+        for (const child of document.querySelector('main').children) child.hidden = child !== node
+      }
+      async function start() {
+        get('error').textContent = ''
+        film.src = names[index]
+        film.defaultPlaybackRate = film.playbackRate = 1
+        film.muted = true
+        show(film)
+        try {
+          await film.play()
+        } catch {
+          get('error').textContent =
+            '영상 파일을 열 수 없습니다. 이 페이지와 같은 폴더에 ' +
+            names[index] +
+            ' 파일이 있는지 확인해 주세요.'
+          get('play').textContent = '다시 열기'
+          show(get('start'))
+        }
+      }
+      get('play').onclick = start
+      film.onended = () => {
+        form.reset()
+        get('advance').textContent = index === 0 ? '두 번째 영상 보기' : '답변 확인'
+        show(form)
+        get('change').focus()
+      }
+      form.onsubmit = (e) => {
+        e.preventDefault()
+        if (!film.ended || index >= names.length) return
+        const answer = { video: names[index], change: get('change').value, moment: get('moment').value }
+        if (!answer.change.trim() || !answer.moment.trim()) return
+        responses.push(answer)
+        index++
+        if (index < names.length) return start()
+        const text = JSON.stringify(responses, null, 2)
+        get('save').href = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+        get('answers').value = text
+        show(get('finish'))
+      }
+    </script>
+  </body>
+</html>

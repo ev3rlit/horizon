@@ -1,0 +1,92 @@
+[
+  {
+    "view": "desert",
+    "file": "B.mp4",
+    "suffix": ".look",
+    "sourceSize": [
+      1939,
+      811
+    ],
+    "images": "edef87a6c981b014e6b747057405a62052e90b2bce8018fb99214a17a72f47f5",
+    "sha256": "5832b2a143c05507b6635e30ba2a935fa768d64c9e16502dd43bdefab42cb4f6",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1940,
+          "height": 812,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "24/1",
+          "duration": "12.000000",
+          "nb_read_frames": "288"
+        }
+      ],
+      "format": {
+        "size": "46973442"
+      }
+    }
+  },
+  {
+    "view": "desert",
+    "file": "B-exposure.mp4",
+    "suffix": ".proof",
+    "sourceSize": [
+      1939,
+      811
+    ],
+    "images": "8f29431e767e985bb78a8a4565f12ccf49963412dfbf0c0c168be9604d0e62d8",
+    "sha256": "2c21246b8d9140f338d8a59717fa667cee93ffa051089375648b3cb9aee23790",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1940,
+          "height": 812,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "24/1",
+          "duration": "12.000000",
+          "nb_read_frames": "288"
+        }
+      ],
+      "format": {
+        "size": "43414451"
+      }
+    }
+  },
+  {
+    "view": "desert",
+    "file": "B-default.mp4",
+    "suffix": "",
+    "sourceSize": [
+      1939,
+      811
+    ],
+    "images": "88761a45f4c0f0af64063a39033e23cc92675cc1ca10b430a0865782b3bfc4d7",
+    "sha256": "14b2dabaa13acee8eedd26850bccb4a54d1e777407d82b4dd0f03446334524f1",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1940,
+          "height": 812,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "24/1",
+          "duration": "12.000000",
+          "nb_read_frames": "288"
+        }
+      ],
+      "format": {
+        "size": "26179266"
+      }
+    }
+  }
+]

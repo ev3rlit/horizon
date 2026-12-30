@@ -1,0 +1,57 @@
+--- a/packages/rendering/src/tracing/packing/bvh.ts
++++ b/packages/rendering/src/tracing/packing/bvh.ts
+@@ -32,9 +32,12 @@
+ // leaf's first absolute row; the right word then gives its element count.
+ export function writeTree(out: Float32Array, root: number, tree: Tree, base: number, stride: number) {
+   const { nodes } = tree
+-  const visit = (i: number, depth: number) => {
++  // A traversal tests both children at once. Reserve the four consecutive
++  // rows for the pair before recursing, without padding or moving any leaf data.
++  let next = root + 2
++  const visit = (i: number, row: number, depth: number) => {
+     if (depth > 31) capacity('traversalDepth', depth, 31)
+-    const off = 4 * root + i
++    const off = 4 * row
+     for (let k = 0; k < 3; k++) {
+       const lo = nodes[i + k],
+         hi = nodes[i + k + 3]
+@@ -50,13 +53,15 @@
+       out[off + 3] = -1 - (base + stride * ~left)
+       out[off + 7] = right - ~left
+     } else {
+-      out[off + 3] = root + left / 4
+-      out[off + 7] = root + right / 4
+-      visit(left, depth + 1)
+-      visit(right, depth + 1)
++      const pair = next
++      next += 4
++      out[off + 3] = pair
++      out[off + 7] = pair + 2
++      visit(left, pair, depth + 1)
++      visit(right, pair + 2, depth + 1)
+     }
+   }
+-  if (tree.keys.length) visit(0, 1)
++  if (tree.keys.length) visit(0, root, 1)
+ }
+ function meshKey(mesh: Mesh) {
+   const cut = cuts.get(mesh)
+--- a/packages/rendering/src/tracing/kernel/geometry.ts
++++ b/packages/rendering/src/tracing/kernel/geometry.ts
+@@ -81,13 +81,14 @@
+     while(cursor.x>=0.0){
+       if(cursor.y>0.0){
+         var left:vec3f=${read('i32(cursor.x)')};
+-        var right:vec3f=${read('i32(cursor.y)')};
++        // writeTree packs both siblings into a single group of four rows.
++        var right:vec3f=${read('i32(cursor.x)+2')};
+         if(left.y>0.0 || right.y>0.0){
+           var leftFirst:bool=right.y==0.0 || (left.y>0.0 && left.z<=right.z);
+           if(left.y>0.0 && right.y>0.0){
+             if(top>=32){fault=1.0;return hit;}
+             var later:i32=i32(cursor.x);
+-            if(leftFirst){later=i32(cursor.y);}
++            if(leftFirst){later=later+2;}
+             todo[top]=later;
+             top++;
+           }

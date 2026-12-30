@@ -1,0 +1,195 @@
+{
+  "schema": 3,
+  "typescript": "7.0.2",
+  "index": "sha256:b266d77e89022fd412b6471e057ea648f50804629e87c141d1ceea876d8fe8ec",
+  "modules": [
+    {
+      "id": "@everlight/rendering/offline",
+      "source": "packages/rendering/src/offline/index.ts",
+      "summary": "Optional production entry point. No file system or device is opened at import."
+    },
+    {
+      "id": "@everlight/rendering/offline/node",
+      "source": "packages/rendering/src/offline/film/node.ts",
+      "summary": "Durable prefixes and frame publication. This entry point is only loaded by the file host."
+    }
+  ],
+  "functions": [
+    {
+      "id": "@everlight/rendering/features#surfaceObservation",
+      "summary": "Observe the nearest opaque triangle and its unlit material on the camera's hardware draw list. Use an unjittered view without LOD transitions, virtual rasterization or impostors. Capture the float targets before the next frame. Misses have a zero first component."
+    },
+    {
+      "id": "@everlight/rendering/offline#bindHeight",
+      "summary": "Bind a surface to its displacement bounds and subdivision limits in metres."
+    },
+    {
+      "id": "@everlight/rendering/offline#captureFrame",
+      "summary": "Copy only at the authoring boundary. Typed arrays are never returned by reference."
+    },
+    {
+      "id": "@everlight/rendering/offline#combineFilms",
+      "summary": "Apply a shutter once in linear space. Centre metadata must come from an unjittered observation at frame/24, even when the exposure window is shortened at a cut."
+    },
+    {
+      "id": "@everlight/rendering/offline#createIntegrator",
+      "summary": "The executable state belongs to this observation. Paths have no mutable random stream or progressive accumulation; the film owns both scheduling and publication."
+    },
+    {
+      "id": "@everlight/rendering/offline#deliver",
+      "summary": "Display changes consume only the already averaged linear data."
+    },
+    {
+      "id": "@everlight/rendering/offline#displaceWorld",
+      "summary": "Resolve the visible and offscreen mesh placements into a single immutable cut. Use this same world in the raster preview to compare central rays."
+    },
+    {
+      "id": "@everlight/rendering/offline#displayFilm",
+      "summary": "A pure display transform. Linear averages and every checkpoint stay untouched."
+    },
+    {
+      "id": "@everlight/rendering/offline#freezeFrame",
+      "summary": "Snapshot the world, camera, assets and inputs at one time in seconds. Discrete scenes also require a frame index."
+    },
+    {
+      "id": "@everlight/rendering/offline#lightGroups",
+      "summary": "Optional distribution over environment, analytic lights and mesh emitters. Omit the role for equal probability per individual source."
+    },
+    {
+      "id": "@everlight/rendering/offline#lightGroups.build",
+      "summary": "Build feature parts from fully resolved values. Call the definition itself to validate options and fill in defaults."
+    },
+    {
+      "id": "@everlight/rendering/offline#linearFilm",
+      "summary": "Accumulate linear emission and direct and indirect illumination in double precision before display."
+    },
+    {
+      "id": "@everlight/rendering/offline#linearFilm.build",
+      "summary": "Build feature parts from fully resolved values. Call the definition itself to validate options and fill in defaults."
+    },
+    {
+      "id": "@everlight/rendering/offline#memoryFilmStore",
+      "summary": "In-memory prefix storage, useful for a live preview or worker without a filesystem."
+    },
+    {
+      "id": "@everlight/rendering/offline#observeCenters",
+      "summary": "Attach an unjittered diagnostic to one prepared perspective view. Triangles retain their original coordinates. The GPU resolves the clipped boxes, centres, UV masks and depth. This inspection is for rigid opaque surfaces and UV cutouts only."
+    },
+    {
+      "id": "@everlight/rendering/offline#output",
+      "summary": "The realtime result is a RenderScene ready for renderer.view or view.update. The CPU result contains linear layers and a separately encoded image."
+    },
+    {
+      "id": "@everlight/rendering/offline#pathIntegral",
+      "summary": "Select light and BSDF sampling with a fixed upper limit on surface scattering events."
+    },
+    {
+      "id": "@everlight/rendering/offline#pathIntegral.build",
+      "summary": "Build feature parts from fully resolved values. Call the definition itself to validate options and fill in defaults."
+    },
+    {
+      "id": "@everlight/rendering/offline#pathSamples",
+      "summary": "Set the seed and total paths per pixel at each shutter instant. Increasing only spp extends a saved prefix."
+    },
+    {
+      "id": "@everlight/rendering/offline#pathSamples.build",
+      "summary": "Build feature parts from fully resolved values. Call the definition itself to validate options and fill in defaults."
+    },
+    {
+      "id": "@everlight/rendering/offline#pathTrace",
+      "summary": "Compose the four required CPU output roles into an editable render document."
+    },
+    {
+      "id": "@everlight/rendering/offline#physicalMaterial",
+      "summary": "Attach typed evaluator identities to the same topological graph used for GPU lowering. Reopening a document never evaluates its shader strings as JavaScript."
+    },
+    {
+      "id": "@everlight/rendering/offline#prepareGeometry",
+      "summary": "Build local mesh BVHs and one top-level placement BVH, including offscreen surfaces."
+    },
+    {
+      "id": "@everlight/rendering/offline#prepareTrace",
+      "summary": "Prepare the CPU integrator and accumulation identity without tracing or opening a film store."
+    },
+    {
+      "id": "@everlight/rendering/offline#rayVisibility",
+      "summary": "Include all resident triangles in camera and secondary ray queries. Offscreen culling is unsupported."
+    },
+    {
+      "id": "@everlight/rendering/offline#rayVisibility.build",
+      "summary": "Build feature parts from fully resolved values. Call the definition itself to validate options and fill in defaults."
+    },
+    {
+      "id": "@everlight/rendering/offline#readPolicy",
+      "summary": "Validate the output roles and resolve their sampling parameters before preparing a view."
+    },
+    {
+      "id": "@everlight/rendering/offline#realtime",
+      "summary": "Ask output to prepare the frozen scene for a realtime host. The host still owns device submission."
+    },
+    {
+      "id": "@everlight/rendering/offline#renderFilm",
+      "summary": "Each pixel visits the prefix [0, spp) in order. Checkpoint sums never contain divided values."
+    },
+    {
+      "id": "@everlight/rendering/offline#rest.edgeDistance",
+      "summary": "Read the pre-displacement distance to an edge in metres from the prepared surface."
+    },
+    {
+      "id": "@everlight/rendering/offline#restoreFrame",
+      "summary": "Validate a captured scene and recompute its immutable source and view identities."
+    },
+    {
+      "id": "@everlight/rendering/offline#sampleCenter",
+      "summary": "Unjittered depth and identity at frame centre, independent of shutter times and path counts."
+    },
+    {
+      "id": "@everlight/rendering/offline/node#diskFilmStore",
+      "summary": "Each view and shutter time needs its own directory. Only checkpoint.json is mutable."
+    },
+    {
+      "id": "@everlight/rendering/offline/node#nativeExecutor",
+      "summary": "Create an explicit Node-only CPU backend. Reuse it across camera and shutter observations. The compiler accepts only registered field and material operations. Call close after use."
+    },
+    {
+      "id": "@everlight/rendering/offline/node#publishFilm",
+      "summary": "Present all four linear layers, centre data and the display image as a single version. A reader pins result.json once, then reads its immutable content-addressed channels."
+    },
+    {
+      "id": "@everlight/rendering/offline/node#verifyFilm",
+      "summary": "Validate the separate raw layer bundle before reusing its cinematic frame receipt."
+    }
+  ],
+  "lookups": [
+    {
+      "id": "@everlight/rendering/offline#freezeFrame",
+      "signatures": [
+        "freezeFrame(source: RenderScene, request: FrameOptions): FixedFrame"
+      ]
+    },
+    {
+      "id": "@everlight/rendering/offline#observeCenters",
+      "signatures": [
+        "observeCenters(scene: RenderScene & { size: readonly [number, number] }): { document: Readonly<{ kind: \"rendering\"; version: 1; id: string; features: readonly Readonly<{ kind: \"feature\"; id: string; version: number; category: string; description: string; parameters: Readonly<Record<string, Readonly<{ type: \"boolean\" | ... 5 more ... | \"vector\"; ... 5 more ...; value: string | ... 2 more ...."
+      ]
+    },
+    {
+      "id": "@everlight/rendering/offline/node#nativeExecutor",
+      "signatures": [
+        "nativeExecutor(config: NativeOptions = {}): { prepare: (frame: Readonly<{ sourceKey: string; viewKey: string; time: number; size: UV; }>, policy: Readonly<{ kind: \"rendering\"; version: 1; id: string; features: readonly Readonly<{ kind: \"feature\"; id: string; ... 6 more ...; edits?: readonly Readonly<...>[] | undefined; }>[]; materials: readonly Readonly<...>[..."
+      ]
+    },
+    {
+      "id": "@everlight/rendering/offline#pathSamples",
+      "signatures": [
+        "pathSamples(options?: Partial<Readonly<{ readonly spp: number; readonly seed: number; }>>): Readonly<{ kind: \"feature\"; id: string; version: number; category: string; description: string; parameters: Readonly<Record<string, Readonly<{ type: \"boolean\" | \"choice\" | \"color\" | \"integer\" | \"number\" | \"text\" | \"vector\"; ... 5 more ...; value: string | ... 2 more ... | readonly number[]; }>>>; commonNeeds?: reado..."
+      ]
+    },
+    {
+      "id": "@everlight/rendering/offline#readPolicy",
+      "signatures": [
+        "readPolicy(doc: Document): { spp: number; seed: number; maxBounces: number; groups?: { sky: number; lights: number; emitters: number; } | undefined; }"
+      ]
+    }
+  ]
+}

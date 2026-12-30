@@ -1,0 +1,41 @@
+{
+  "api": "webgpu",
+  "name": "structure",
+  "mode": "center",
+  "id": "6",
+  "host": "v22.16.0",
+  "errors": [],
+  "warnings": [],
+  "buffers": {
+    "hit": {
+      "bytes": 25165824,
+      "sha256": "5d67fca69946a8fb01d7878a37d954da3da354ce5cb48c64a0c80cdca643756c"
+    }
+  },
+  "extra": "",
+  "bundle": "1cd8eecf7829f39da2fde3ff022772bd68414d7c8d3a2d29a22ecd269e4523c1",
+  "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "driver": [
+    {
+      "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driverVersion": "26.2"
+    }
+  ],
+  "chrome": "159.0.8154.113",
+  "frame": {
+    "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+    "viewKey": "d01a37af240573dccb0a669916b23bd141c7e80927298937e8b57ac8c86df3ad",
+    "time": 7.68,
+    "size": [
+      1024,
+      1536
+    ]
+  },
+  "ready": 5079,
+  "triangles": 693085,
+  "hit": {
+    "width": 1024,
+    "height": 1536
+  },
+  "elapsedMs": 9856.734416000001
+}

@@ -1,0 +1,84 @@
+{
+  "api": "metal",
+  "shot": "closed",
+  "scope": "Double-sided geometric intersections and bounded visibility. No material alpha, full-frame shading or device selection.",
+  "command": "node --import tsx packages/rendering/tools/offline/metal/probe.mjs closed",
+  "host": "v22.16.0",
+  "swift": "6ee0dba616641e761a1f74ac192d02873bf00ce050566ec13f964f6b8eae239c",
+  "shader": "7652d56befeeafe49c5852177f934db9a681e82815b61fdc89327b58b7e46fd1",
+  "oracle": {
+    "size": [
+      128,
+      72
+    ],
+    "time": 0,
+    "sourceKey": "91b33c4749e7b04491aec80f98446526314039e2b0920d19721b43929e9e058e",
+    "viewKey": "befb05a51b44ecd559a1ce4d61f087a49267ddd968abc64bbc6d7cfac278fd3d",
+    "triangles": 36298,
+    "skippedDegenerate": 0,
+    "centres": 78,
+    "queries": 234,
+    "blocked": 156,
+    "cpuBuildMs": 27.09791700000096,
+    "cpuQueriesMs": 90.30399999999827,
+    "flattenMs": 220.01937500000167,
+    "verticesSha256": "063e03b3118a4efe09a36dbb81876eeb09b993db493c29b9d20cb3fd862ac6fc",
+    "raysSha256": "86de5d294e756ca68d3133f59e5d7875981f1e09d02752b151b0a62243499778",
+    "referenceSha256": "b65ee1e8d8e9a7b166ad74012f54ccdfac82daca59c9a70ca90994bd1d66949d"
+  },
+  "native": {
+    "accelerationBytes": 3486208,
+    "adapter": "Apple M1 Max",
+    "commands": [
+      {
+        "command": "build",
+        "gpuMs": 4.6812500222586095,
+        "hostMs": 37.23974997410551,
+        "status": "completed"
+      },
+      {
+        "command": "closest+visibility.build",
+        "gpuMs": 0.3327499725855887,
+        "hostMs": 0.6317083025351167,
+        "status": "completed"
+      },
+      {
+        "command": "refit",
+        "gpuMs": 0.30937499832361937,
+        "hostMs": 0.9830000344663858,
+        "status": "completed"
+      },
+      {
+        "command": "closest+visibility.refit",
+        "gpuMs": 0.33020833507180214,
+        "hostMs": 0.647166685666889,
+        "status": "completed"
+      }
+    ],
+    "inputBytes": 1314216,
+    "outputBytes": 3744,
+    "queries": 234,
+    "registryID": "4294970005",
+    "released": true,
+    "scratchBytes": 3517696,
+    "supportsRaytracing": true,
+    "triangles": 36298
+  },
+  "build": {
+    "idErrors": 0,
+    "visibilityErrors": 0,
+    "triangleDifferences": 0,
+    "distanceErrors": 0,
+    "maxErrorM": 0.000001239780021755621,
+    "sha256": "b5c4c75fc5bf12155a8689edf1cc274ef33ad6753081f1946aff6993262dbf22"
+  },
+  "refit": {
+    "idErrors": 0,
+    "visibilityErrors": 0,
+    "triangleDifferences": 0,
+    "distanceErrors": 0,
+    "maxErrorM": 0.000001239780021755621,
+    "sha256": "b5c4c75fc5bf12155a8689edf1cc274ef33ad6753081f1946aff6993262dbf22"
+  },
+  "passed": true
+}

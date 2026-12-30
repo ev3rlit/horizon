@@ -1,0 +1,18 @@
+{
+  "start": "2026-12-29T11:41:39Z",
+  "recorded": "2026-12-29T12:35:21Z",
+  "elapsedSeconds": 3222,
+  "chargedMinutes": 54,
+  "remainingMinutes": 426,
+  "limitMinutes": 480,
+  "candidateLimit": 6,
+  "candidates": [],
+  "previousMinutes": 0,
+  "previousCandidates": 0,
+  "attemptedFrames": 6912,
+  "productionPaths": 4514706432,
+  "pending": [
+    "H.first-viewer"
+  ],
+  "next": "05.independent-session"
+}

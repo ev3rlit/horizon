@@ -93,7 +93,7 @@ export function viewCanvas(
   const { studio: createStudio, camera, center } = exhibits[model]
   const growth =
     hooks.grow && model === 'castella'
-      ? import('../../../../examples/procedural-modeling/castella/film')
+      ? import('../../../../examples/procedural-modeling/castella/film.ts')
       : undefined
   let motionStart: number | undefined
   const stride = play && walk && model === 'castella' ? walkingClock() : undefined

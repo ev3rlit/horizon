@@ -1,0 +1,1272 @@
+{
+  "environment": {
+    "system": "ProductName:\t\tmacOS\nProductVersion:\t\t26.2\nBuildVersion:\t\t25C56",
+    "processor": "Apple M1 Max",
+    "logical": 10,
+    "memory": 34359738368,
+    "platform": "darwin",
+    "architecture": "arm64",
+    "node": "v22.16.0",
+    "v8": "12.4.254.21-node.26",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+    "precision": "f64",
+    "workers": 8
+  },
+  "cpu": {
+    "structure": {
+      "limits": {
+        "prepareS": 45,
+        "firstTileS": 60,
+        "targetS": 480,
+        "publishS": 600
+      },
+      "missed": [],
+      "peakAllGiB": 0.7751312255859375,
+      "maxDurationS": 404.84679,
+      "values": {
+        "prepareS": {
+          "min": 3.831685292,
+          "median": 3.983051333,
+          "max": 4.183642875
+        },
+        "firstTileS": {
+          "min": 3.9014612090000003,
+          "median": 4.061964625000001,
+          "max": 4.261920208
+        },
+        "targetS": {
+          "min": 349.79731808400004,
+          "median": 364.28823600000004,
+          "max": 399.94881054200005
+        },
+        "publishS": {
+          "min": 353.02884400000005,
+          "median": 367.794455,
+          "max": 403.93182929200003
+        },
+        "verifiedS": {
+          "min": 353.170048875,
+          "median": 367.934999917,
+          "max": 404.074921833
+        },
+        "samples16S": {
+          "min": 25.293102334,
+          "median": 26.601264082999997,
+          "max": 34.180545458
+        },
+        "samples64S": {
+          "min": 89.543573959,
+          "median": 99.69943012499999,
+          "max": 116.15315945799999
+        },
+        "samples256S": {
+          "min": 349.79731808400004,
+          "median": 364.28823600000004,
+          "max": 399.94881054200005
+        },
+        "peakGiB": {
+          "min": 0.6746978759765625,
+          "median": 0.7673492431640625,
+          "max": 0.7751312255859375
+        },
+        "boundGiB": {
+          "min": 0.88311767578125,
+          "median": 0.960174560546875,
+          "max": 0.9677734375
+        },
+        "variance": {
+          "min": 4142.283511468965,
+          "median": 4142.283511468965,
+          "max": 4142.283511468965
+        },
+        "variance.wall": {
+          "min": 92.22335518277673,
+          "median": 92.22335518277673,
+          "max": 92.22335518277673
+        },
+        "variance.ring": {
+          "min": 4447.758951336695,
+          "median": 4447.758951336695,
+          "max": 4447.758951336695
+        },
+        "variance.bridge": {
+          "min": 1153.4757627584947,
+          "median": 1153.4757627584947,
+          "max": 1153.4757627584947
+        },
+        "before.vertices": {
+          "min": 14286,
+          "median": 14286,
+          "max": 14286
+        },
+        "after.vertices": {
+          "min": 16219,
+          "median": 16219,
+          "max": 16219
+        },
+        "before.triangles": {
+          "min": 16014,
+          "median": 16014,
+          "max": 16014
+        },
+        "after.triangles": {
+          "min": 19230,
+          "median": 19230,
+          "max": 19230
+        },
+        "before.instancedVertices": {
+          "min": 143172,
+          "median": 143172,
+          "max": 143172
+        },
+        "after.instancedVertices": {
+          "min": 1436742,
+          "median": 1436742,
+          "max": 1436742
+        },
+        "before.instancedTriangles": {
+          "min": 87156,
+          "median": 87156,
+          "max": 87156
+        },
+        "after.instancedTriangles": {
+          "min": 2220264,
+          "median": 2220264,
+          "max": 2220264
+        },
+        "paths": {
+          "min": 402653184,
+          "median": 402653184,
+          "max": 402653184
+        },
+        "rays": {
+          "min": 1780629923,
+          "median": 1780629923,
+          "max": 1780629923
+        },
+        "shadowRays": {
+          "min": 522288763,
+          "median": 522288763,
+          "max": 522288763
+        },
+        "centerRays": {
+          "min": 1572864,
+          "median": 1572864,
+          "max": 1572864
+        },
+        "vertexAndIndexBytes": {
+          "min": 1458312,
+          "median": 1458312,
+          "max": 1458312
+        },
+        "bvhBytes": {
+          "min": 1617592,
+          "median": 1617592,
+          "max": 1617592
+        },
+        "emitterBytes": {
+          "min": 17762016,
+          "median": 17762016,
+          "max": 17762016
+        },
+        "filmBytes": {
+          "min": 226492416,
+          "median": 226492416,
+          "max": 226492416
+        },
+        "accumulatorScratchBytes": {
+          "min": 163577856,
+          "median": 163577856,
+          "max": 163577856
+        },
+        "rgbBytes": {
+          "min": 4718592,
+          "median": 4718592,
+          "max": 4718592
+        },
+        "pngBytes": {
+          "min": 3923121,
+          "median": 3923121,
+          "max": 3923121
+        },
+        "channelBytes": {
+          "min": 231211008,
+          "median": 231211008,
+          "max": 231211008
+        },
+        "checkpointBytes": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "reachedSPP": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "publication": "b4c5a21da055d314239f231c4602de77d6418589fa67accbeb7f74916e46afed",
+      "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+      "surface": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+      "rss": [
+        {
+          "samples": 7742,
+          "peak": 795262976,
+          "peakAtUs": 387060024,
+          "peakChild": 247676928,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50001.25849373466,
+          "maxGapUs": 69634,
+          "spanS": 387.060024
+        },
+        {
+          "samples": 8095,
+          "peak": 724451328,
+          "peakAtUs": 404846790,
+          "peakChild": 243924992,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50018.09896219422,
+          "maxGapUs": 186496,
+          "spanS": 404.84679
+        },
+        {
+          "samples": 7374,
+          "peak": 832290816,
+          "peakAtUs": 368653445,
+          "peakChild": 244908032,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50000.42926895429,
+          "maxGapUs": 72145,
+          "spanS": 368.653445
+        },
+        {
+          "samples": 7079,
+          "peak": 823934976,
+          "peakAtUs": 353906274,
+          "peakChild": 247021568,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50000.858999717435,
+          "maxGapUs": 70553,
+          "spanS": 353.906274
+        }
+      ]
+    },
+    "desert": {
+      "limits": {
+        "prepareS": 45,
+        "firstTileS": 60,
+        "targetS": 480,
+        "publishS": 600
+      },
+      "missed": [],
+      "peakAllGiB": 1.3000946044921875,
+      "maxDurationS": 82.051652,
+      "values": {
+        "prepareS": {
+          "min": 15.986132291999999,
+          "median": 16.340062749999998,
+          "max": 18.391408792
+        },
+        "firstTileS": {
+          "min": 16.012334167000002,
+          "median": 16.366344958,
+          "max": 18.417654542
+        },
+        "targetS": {
+          "min": 29.426973375000003,
+          "median": 29.438801458,
+          "max": 31.261066707999998
+        },
+        "publishS": {
+          "min": 71.500616583,
+          "median": 72.787146,
+          "max": 80.595853583
+        },
+        "verifiedS": {
+          "min": 71.637690333,
+          "median": 72.92837391699999,
+          "max": 80.758816583
+        },
+        "samples16S": {
+          "min": 19.330994708,
+          "median": 19.623601666000003,
+          "max": 21.505628083
+        },
+        "samples64S": {
+          "min": 29.426973375000003,
+          "median": 29.438801458,
+          "max": 31.261066707999998
+        },
+        "samples256S": {
+          "min": 68.736562875,
+          "median": 69.90142129200001,
+          "max": 76.99109958300001
+        },
+        "peakGiB": {
+          "min": 1.07391357421875,
+          "median": 1.255645751953125,
+          "max": 1.3000946044921875
+        },
+        "boundGiB": {
+          "min": 1.2653961181640625,
+          "median": 1.4465484619140625,
+          "max": 1.492523193359375
+        },
+        "variance": {
+          "min": 21519.516084548082,
+          "median": 21519.516084548082,
+          "max": 21519.516084548082
+        },
+        "variance.shoulder": {
+          "min": 2388.3572703760033,
+          "median": 2388.3572703760033,
+          "max": 2388.3572703760033
+        },
+        "variance.sand": {
+          "min": 14144.140784743413,
+          "median": 14144.140784743413,
+          "max": 14144.140784743413
+        },
+        "variance.front": {
+          "min": 12664.57025306144,
+          "median": 12664.57025306144,
+          "max": 12664.57025306144
+        },
+        "before.vertices": {
+          "min": 583182,
+          "median": 583182,
+          "max": 583182
+        },
+        "after.vertices": {
+          "min": 745696,
+          "median": 745696,
+          "max": 745696
+        },
+        "before.triangles": {
+          "min": 1158350,
+          "median": 1158350,
+          "max": 1158350
+        },
+        "after.triangles": {
+          "min": 1456834,
+          "median": 1456834,
+          "max": 1456834
+        },
+        "before.instancedVertices": {
+          "min": 1027788,
+          "median": 1027788,
+          "max": 1027788
+        },
+        "after.instancedVertices": {
+          "min": 1190302,
+          "median": 1190302,
+          "max": 1190302
+        },
+        "before.instancedTriangles": {
+          "min": 1980486,
+          "median": 1980486,
+          "max": 1980486
+        },
+        "after.instancedTriangles": {
+          "min": 2278970,
+          "median": 2278970,
+          "max": 2278970
+        },
+        "paths": {
+          "min": 402567424,
+          "median": 402567424,
+          "max": 402567424
+        },
+        "rays": {
+          "min": 680734798,
+          "median": 680734798,
+          "max": 680734798
+        },
+        "shadowRays": {
+          "min": 142939094,
+          "median": 142939094,
+          "max": 142939094
+        },
+        "centerRays": {
+          "min": 1572529,
+          "median": 1572529,
+          "max": 1572529
+        },
+        "vertexAndIndexBytes": {
+          "min": 75251656,
+          "median": 75251656,
+          "max": 75251656
+        },
+        "bvhBytes": {
+          "min": 87663488,
+          "median": 87663488,
+          "max": 87663488
+        },
+        "emitterBytes": {
+          "min": 15833264,
+          "median": 15833264,
+          "max": 15833264
+        },
+        "filmBytes": {
+          "min": 226444176,
+          "median": 226444176,
+          "max": 226444176
+        },
+        "accumulatorScratchBytes": {
+          "min": 163543016,
+          "median": 163543016,
+          "max": 163543016
+        },
+        "rgbBytes": {
+          "min": 4717587,
+          "median": 4717587,
+          "max": 4717587
+        },
+        "pngBytes": {
+          "min": 812159,
+          "median": 812159,
+          "max": 812159
+        },
+        "channelBytes": {
+          "min": 231161763,
+          "median": 231161763,
+          "max": 231161763
+        },
+        "checkpointBytes": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "reachedSPP": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "publication": "c96029417e4863f2a2168222cd98637bfb767e2d3c06d240d5831fb673cc5ecd",
+      "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+      "surface": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+      "rss": [
+        {
+          "samples": 1599,
+          "peak": 1153712128,
+          "peakAtUs": 49310019,
+          "peakChild": 246218752,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50001.07133917397,
+          "maxGapUs": 64008,
+          "spanS": 79.901942
+        },
+        {
+          "samples": 1642,
+          "peak": 1348239360,
+          "peakAtUs": 81909193,
+          "peakChild": 226820096,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50000.83241925655,
+          "maxGapUs": 67657,
+          "spanS": 82.051652
+        },
+        {
+          "samples": 1450,
+          "peak": 1395965952,
+          "peakAtUs": 72310025,
+          "peakChild": 249970688,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 49999.87508626639,
+          "maxGapUs": 68136,
+          "spanS": 72.4501
+        },
+        {
+          "samples": 1476,
+          "peak": 1153105920,
+          "peakAtUs": 49161478,
+          "peakChild": 247365632,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50003.018983050846,
+          "maxGapUs": 63068,
+          "spanS": 73.754727
+        }
+      ]
+    },
+    "detail": {
+      "limits": {
+        "prepareS": 45,
+        "firstTileS": 60,
+        "targetS": 480,
+        "publishS": 600
+      },
+      "missed": [],
+      "peakAllGiB": 1.1986083984375,
+      "maxDurationS": 88.002003,
+      "values": {
+        "prepareS": {
+          "min": 15.493345625,
+          "median": 16.444065916,
+          "max": 16.733467792
+        },
+        "firstTileS": {
+          "min": 15.515815292000001,
+          "median": 16.470646249999998,
+          "max": 16.756995209
+        },
+        "targetS": {
+          "min": 28.410828291999998,
+          "median": 30.113837125000003,
+          "max": 33.209144166
+        },
+        "publishS": {
+          "min": 69.97919229200001,
+          "median": 72.501302959,
+          "max": 78.85371266599999
+        },
+        "verifiedS": {
+          "min": 70.090371375,
+          "median": 72.61587262500001,
+          "max": 78.98172366600001
+        },
+        "samples16S": {
+          "min": 18.739095292,
+          "median": 20.062717834,
+          "max": 21.104866749999996
+        },
+        "samples64S": {
+          "min": 28.410828291999998,
+          "median": 30.113837125000003,
+          "max": 33.209144166
+        },
+        "samples256S": {
+          "min": 67.55577783400001,
+          "median": 70.039731042,
+          "max": 75.74984937500001
+        },
+        "peakGiB": {
+          "min": 1.16424560546875,
+          "median": 1.1855621337890625,
+          "max": 1.1893463134765625
+        },
+        "boundGiB": {
+          "min": 1.356231689453125,
+          "median": 1.3767242431640625,
+          "max": 1.3809967041015625
+        },
+        "variance": {
+          "min": 10461.244278138001,
+          "median": 10461.244278138001,
+          "max": 10461.244278138001
+        },
+        "variance.left": {
+          "min": 4690.716095305528,
+          "median": 4690.716095305528,
+          "max": 4690.716095305528
+        },
+        "variance.right": {
+          "min": 10451.091976670348,
+          "median": 10451.091976670348,
+          "max": 10451.091976670348
+        },
+        "variance.seam": {
+          "min": 242591.7504712789,
+          "median": 242591.7504712789,
+          "max": 242591.7504712789
+        },
+        "before.vertices": {
+          "min": 583182,
+          "median": 583182,
+          "max": 583182
+        },
+        "after.vertices": {
+          "min": 745696,
+          "median": 745696,
+          "max": 745696
+        },
+        "before.triangles": {
+          "min": 1158350,
+          "median": 1158350,
+          "max": 1158350
+        },
+        "after.triangles": {
+          "min": 1456834,
+          "median": 1456834,
+          "max": 1456834
+        },
+        "before.instancedVertices": {
+          "min": 1027788,
+          "median": 1027788,
+          "max": 1027788
+        },
+        "after.instancedVertices": {
+          "min": 1190302,
+          "median": 1190302,
+          "max": 1190302
+        },
+        "before.instancedTriangles": {
+          "min": 1980486,
+          "median": 1980486,
+          "max": 1980486
+        },
+        "after.instancedTriangles": {
+          "min": 2278970,
+          "median": 2278970,
+          "max": 2278970
+        },
+        "paths": {
+          "min": 323456000,
+          "median": 323456000,
+          "max": 323456000
+        },
+        "rays": {
+          "min": 566379659,
+          "median": 566379659,
+          "max": 566379659
+        },
+        "shadowRays": {
+          "min": 113777724,
+          "median": 113777724,
+          "max": 113777724
+        },
+        "centerRays": {
+          "min": 1263500,
+          "median": 1263500,
+          "max": 1263500
+        },
+        "vertexAndIndexBytes": {
+          "min": 75251656,
+          "median": 75251656,
+          "max": 75251656
+        },
+        "bvhBytes": {
+          "min": 87663488,
+          "median": 87663488,
+          "max": 87663488
+        },
+        "emitterBytes": {
+          "min": 15833264,
+          "median": 15833264,
+          "max": 15833264
+        },
+        "filmBytes": {
+          "min": 181944000,
+          "median": 181944000,
+          "max": 181944000
+        },
+        "accumulatorScratchBytes": {
+          "min": 131404000,
+          "median": 131404000,
+          "max": 131404000
+        },
+        "rgbBytes": {
+          "min": 3790500,
+          "median": 3790500,
+          "max": 3790500
+        },
+        "pngBytes": {
+          "min": 751594,
+          "median": 751594,
+          "max": 751594
+        },
+        "channelBytes": {
+          "min": 185734500,
+          "median": 185734500,
+          "max": 185734500
+        },
+        "checkpointBytes": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "reachedSPP": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "publication": "c1424b714465aa7ffdfc1259533ecbc7fd31e8c33fb11ee2e4db6023e12c8fc9",
+      "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+      "surface": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+      "rss": [
+        {
+          "samples": 1761,
+          "peak": 1286995968,
+          "peakAtUs": 87855080,
+          "peakChild": 244514816,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50000.95738636364,
+          "maxGapUs": 74936,
+          "spanS": 88.002003
+        },
+        {
+          "samples": 1600,
+          "peak": 1250099200,
+          "peakAtUs": 79960028,
+          "peakChild": 243646464,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50006.09505941213,
+          "maxGapUs": 67478,
+          "spanS": 79.960028
+        },
+        {
+          "samples": 1418,
+          "peak": 1277050880,
+          "peakAtUs": 70760026,
+          "peakChild": 244465664,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50003.56880733945,
+          "maxGapUs": 60457,
+          "spanS": 70.855335
+        },
+        {
+          "samples": 1469,
+          "peak": 1272987648,
+          "peakAtUs": 73300122,
+          "peakChild": 246841344,
+          "childCount": 4,
+          "missing": 0,
+          "meanPeriodUs": 50001.01566757493,
+          "maxGapUs": 59976,
+          "spanS": 73.40179
+        }
+      ]
+    }
+  },
+  "preview": {
+    "webgpu.structure": {
+      "limits": {
+        "prepareS": 15,
+        "p95Ms": 100
+      },
+      "missed": [],
+      "peakAllGiB": 0.09371808916330338,
+      "maxDurationS": 5.959658417000001,
+      "values": {
+        "viewS": {
+          "min": 0.7548000000119209,
+          "median": 0.7565,
+          "max": 0.7794000000357628
+        },
+        "prepareS": {
+          "min": 0.8586999999880791,
+          "median": 0.8588999999761582,
+          "max": 0.8861999999880791
+        },
+        "p95Ms": {
+          "min": 11.699999988079071,
+          "median": 11.899999976158142,
+          "max": 12.300000011920929
+        },
+        "medianMs": {
+          "min": 10.699999988079071,
+          "median": 10.900000035762787,
+          "max": 11
+        },
+        "slowestMs": {
+          "min": 102.19999998807907,
+          "median": 104.09999996423721,
+          "max": 106.79999995231628
+        },
+        "peakGiB": {
+          "min": 0.09371808916330338,
+          "median": 0.09371808916330338,
+          "max": 0.09371808916330338
+        },
+        "durationS": {
+          "min": 5.577812625,
+          "median": 5.674071457999999,
+          "max": 5.959658417000001
+        }
+      },
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false
+      },
+      "chrome": "159.0.8154.113",
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driver": [
+        {
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+          "driverVersion": "26.2"
+        }
+      ],
+      "bundle": "d90b8b01686651d10c65b9eb0ca6b8a1a84ca2c74b385a0f8ddd3a0c1071be29",
+      "warnings": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinctReadbacks": [
+        1,
+        1
+      ],
+      "changingPairs": 4,
+      "over100": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "afterFirstMaxMs": 20.599999964237213
+    },
+    "webgpu.desert": {
+      "limits": {
+        "prepareS": 15,
+        "p95Ms": 100
+      },
+      "missed": [],
+      "peakAllGiB": 0.15453875064849854,
+      "maxDurationS": 12.889876791999999,
+      "values": {
+        "viewS": {
+          "min": 8.036699999988079,
+          "median": 8.0805,
+          "max": 8.21019999998808
+        },
+        "prepareS": {
+          "min": 8.349800000011921,
+          "median": 8.398399999976158,
+          "max": 8.535199999988079
+        },
+        "p95Ms": {
+          "min": 10.100000023841858,
+          "median": 10.800000011920929,
+          "max": 11.599999964237213
+        },
+        "medianMs": {
+          "min": 7.300000011920929,
+          "median": 8.5,
+          "max": 8.600000023841858
+        },
+        "slowestMs": {
+          "min": 313.10000002384186,
+          "median": 317.89999997615814,
+          "max": 325
+        },
+        "peakGiB": {
+          "min": 0.15453875064849854,
+          "median": 0.15453875064849854,
+          "max": 0.15453875064849854
+        },
+        "durationS": {
+          "min": 12.152904957999999,
+          "median": 12.167763583,
+          "max": 12.889876791999999
+        }
+      },
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false
+      },
+      "chrome": "159.0.8154.113",
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driver": [
+        {
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+          "driverVersion": "26.2"
+        }
+      ],
+      "bundle": "d90b8b01686651d10c65b9eb0ca6b8a1a84ca2c74b385a0f8ddd3a0c1071be29",
+      "warnings": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinctReadbacks": [
+        1,
+        1
+      ],
+      "changingPairs": 4,
+      "over100": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "afterFirstMaxMs": 15.5
+    },
+    "webgpu.detail": {
+      "limits": {
+        "prepareS": 15,
+        "p95Ms": 100
+      },
+      "missed": [],
+      "peakAllGiB": 0.1383967474102974,
+      "maxDurationS": 12.14342825,
+      "values": {
+        "viewS": {
+          "min": 7.534899999976158,
+          "median": 7.548800000011921,
+          "max": 7.707599999964237
+        },
+        "prepareS": {
+          "min": 7.859600000023842,
+          "median": 7.865300000011921,
+          "max": 8.023699999988079
+        },
+        "p95Ms": {
+          "min": 9.600000023841858,
+          "median": 10.100000023841858,
+          "max": 11.599999964237213
+        },
+        "medianMs": {
+          "min": 8.300000011920929,
+          "median": 8.5,
+          "max": 9.100000023841858
+        },
+        "slowestMs": {
+          "min": 316.10000002384186,
+          "median": 316.5,
+          "max": 324.7000000476837
+        },
+        "peakGiB": {
+          "min": 0.1383967474102974,
+          "median": 0.1383967474102974,
+          "max": 0.1383967474102974
+        },
+        "durationS": {
+          "min": 11.710902375000002,
+          "median": 11.879488583,
+          "max": 12.14342825
+        }
+      },
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false
+      },
+      "chrome": "159.0.8154.113",
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driver": [
+        {
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+          "driverVersion": "26.2"
+        }
+      ],
+      "bundle": "d90b8b01686651d10c65b9eb0ca6b8a1a84ca2c74b385a0f8ddd3a0c1071be29",
+      "warnings": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinctReadbacks": [
+        1,
+        1
+      ],
+      "changingPairs": 4,
+      "over100": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "afterFirstMaxMs": 16.099999964237213
+    },
+    "webgl2.structure": {
+      "limits": {
+        "prepareS": 15,
+        "p95Ms": 100
+      },
+      "missed": [],
+      "peakAllGiB": 0.08860089257359505,
+      "maxDurationS": 9.006122999999999,
+      "values": {
+        "viewS": {
+          "min": 0.7567000000476837,
+          "median": 0.8141000000238419,
+          "max": 0.922
+        },
+        "prepareS": {
+          "min": 1.162100000023842,
+          "median": 1.208,
+          "max": 1.3083999999761582
+        },
+        "p95Ms": {
+          "min": 20,
+          "median": 20,
+          "max": 20.5
+        },
+        "medianMs": {
+          "min": 15.699999988079071,
+          "median": 15.800000011920929,
+          "max": 15.900000035762787
+        },
+        "slowestMs": {
+          "min": 386.39999997615814,
+          "median": 393.89999997615814,
+          "max": 405.39999997615814
+        },
+        "peakGiB": {
+          "min": 0.08860089257359505,
+          "median": 0.08860089257359505,
+          "max": 0.08860089257359505
+        },
+        "durationS": {
+          "min": 7.1744815,
+          "median": 7.194696583000001,
+          "max": 7.564069750000001
+        }
+      },
+      "adapter": {
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+      },
+      "chrome": "159.0.8154.113",
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driver": [
+        {
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+          "driverVersion": "26.2"
+        }
+      ],
+      "bundle": "d90b8b01686651d10c65b9eb0ca6b8a1a84ca2c74b385a0f8ddd3a0c1071be29",
+      "warnings": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinctReadbacks": [
+        1,
+        1
+      ],
+      "changingPairs": 4,
+      "over100": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "afterFirstMaxMs": 34.40000003576279
+    },
+    "webgl2.desert": {
+      "limits": {
+        "prepareS": 15,
+        "p95Ms": 100
+      },
+      "missed": [],
+      "peakAllGiB": 0.21075021475553513,
+      "maxDurationS": 14.329662042,
+      "values": {
+        "viewS": {
+          "min": 7.768100000023842,
+          "median": 7.810899999976158,
+          "max": 7.955699999988079
+        },
+        "prepareS": {
+          "min": 8.3425,
+          "median": 8.38169999998808,
+          "max": 8.533400000035762
+        },
+        "p95Ms": {
+          "min": 16,
+          "median": 19,
+          "max": 19.30000001192093
+        },
+        "medianMs": {
+          "min": 15.100000023841858,
+          "median": 15.100000023841858,
+          "max": 15.199999988079071
+        },
+        "slowestMs": {
+          "min": 570.8000000119209,
+          "median": 574.3999999761581,
+          "max": 577.7000000476837
+        },
+        "peakGiB": {
+          "min": 0.21075021475553513,
+          "median": 0.21075021475553513,
+          "max": 0.21075021475553513
+        },
+        "durationS": {
+          "min": 13.918325708000001,
+          "median": 14.253609917,
+          "max": 14.258083749999999
+        }
+      },
+      "adapter": {
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+      },
+      "chrome": "159.0.8154.113",
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driver": [
+        {
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+          "driverVersion": "26.2"
+        }
+      ],
+      "bundle": "d90b8b01686651d10c65b9eb0ca6b8a1a84ca2c74b385a0f8ddd3a0c1071be29",
+      "warnings": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinctReadbacks": [
+        1,
+        1
+      ],
+      "changingPairs": 4,
+      "over100": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "afterFirstMaxMs": 29.19999998807907
+    },
+    "webgl2.detail": {
+      "limits": {
+        "prepareS": 15,
+        "p95Ms": 100
+      },
+      "missed": [],
+      "peakAllGiB": 0.1942323036491871,
+      "maxDurationS": 13.798124209,
+      "values": {
+        "viewS": {
+          "min": 7.4370999999642375,
+          "median": 7.617,
+          "max": 7.68
+        },
+        "prepareS": {
+          "min": 7.746399999976158,
+          "median": 7.946399999976158,
+          "max": 7.999800000011921
+        },
+        "p95Ms": {
+          "min": 15.699999988079071,
+          "median": 15.899999976158142,
+          "max": 19.5
+        },
+        "medianMs": {
+          "min": 14.899999976158142,
+          "median": 15,
+          "max": 15
+        },
+        "slowestMs": {
+          "min": 309.30000001192093,
+          "median": 319.80000001192093,
+          "max": 329.39999997615814
+        },
+        "peakGiB": {
+          "min": 0.1942323036491871,
+          "median": 0.1942323036491871,
+          "max": 0.1942323036491871
+        },
+        "durationS": {
+          "min": 13.342269333,
+          "median": 13.361108042,
+          "max": 13.798124209
+        }
+      },
+      "adapter": {
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+      },
+      "chrome": "159.0.8154.113",
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driver": [
+        {
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+          "driverVersion": "26.2"
+        }
+      ],
+      "bundle": "d90b8b01686651d10c65b9eb0ca6b8a1a84ca2c74b385a0f8ddd3a0c1071be29",
+      "warnings": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinctReadbacks": [
+        1,
+        1
+      ],
+      "changingPairs": 4,
+      "over100": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "afterFirstMaxMs": 24.100000023841858
+    }
+  },
+  "missed": [],
+  "totalPaths": 4514706432,
+  "previewFrames": 6912,
+  "trials": {
+    "cpu": 12,
+    "webgpu": 12,
+    "webgl2": 12
+  }
+}

@@ -1,0 +1,236 @@
+[
+  {
+    "name": "deck",
+    "api": "cpu",
+    "checked": 477360,
+    "holes": 53040,
+    "wrong": 0,
+    "report": {
+      "frame": {
+        "sourceKey": "a681d1cc7f629a19401d5ea79d7588e555fab198e1c44398fee68eee09f227fb",
+        "viewKey": "713bf68b9e4a285a68b760eef58a3f7c20572ac7a8ad49efba43232d731a14b4",
+        "time": 7.68,
+        "size": [
+          4680,
+          102
+        ]
+      }
+    },
+    "sha256": "fe94e17ec7982cfd56fa75488f1e170990f8f713c625016515c22e833b88d066"
+  },
+  {
+    "name": "deck",
+    "api": "webgpu",
+    "checked": 477360,
+    "holes": 53040,
+    "wrong": 0,
+    "report": {
+      "api": "webgpu",
+      "name": "structure",
+      "mode": "grate",
+      "id": "1",
+      "host": "v22.16.0",
+      "errors": [],
+      "warnings": [],
+      "buffers": {
+        "hit": {
+          "bytes": 7637760,
+          "sha256": "cec617253299ce936b41fae78315f75a085823b913353ad5fed63db6b6053d70"
+        }
+      },
+      "extra": "deck",
+      "bundle": "1cd8eecf7829f39da2fde3ff022772bd68414d7c8d3a2d29a22ecd269e4523c1",
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driver": [
+        {
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+          "driverVersion": "26.2"
+        }
+      ],
+      "chrome": "159.0.8154.113",
+      "frame": {
+        "sourceKey": "a681d1cc7f629a19401d5ea79d7588e555fab198e1c44398fee68eee09f227fb",
+        "viewKey": "713bf68b9e4a285a68b760eef58a3f7c20572ac7a8ad49efba43232d731a14b4",
+        "time": 7.68,
+        "size": [
+          4680,
+          102
+        ]
+      },
+      "ready": 2111.5,
+      "triangles": 2,
+      "hit": {
+        "width": 4680,
+        "height": 102
+      },
+      "elapsedMs": 4192.1767500000005
+    },
+    "sha256": "cec617253299ce936b41fae78315f75a085823b913353ad5fed63db6b6053d70"
+  },
+  {
+    "name": "deck",
+    "api": "webgl2",
+    "checked": 477360,
+    "holes": 53040,
+    "wrong": 0,
+    "report": {
+      "api": "webgl2",
+      "name": "structure",
+      "mode": "grate",
+      "id": "1",
+      "host": "v22.16.0",
+      "errors": [],
+      "warnings": [],
+      "buffers": {
+        "hit": {
+          "bytes": 7637760,
+          "sha256": "cec617253299ce936b41fae78315f75a085823b913353ad5fed63db6b6053d70"
+        }
+      },
+      "extra": "deck",
+      "bundle": "1cd8eecf7829f39da2fde3ff022772bd68414d7c8d3a2d29a22ecd269e4523c1",
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driver": [
+        {
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+          "driverVersion": "26.2"
+        }
+      ],
+      "chrome": "159.0.8154.113",
+      "frame": {
+        "sourceKey": "a681d1cc7f629a19401d5ea79d7588e555fab198e1c44398fee68eee09f227fb",
+        "viewKey": "713bf68b9e4a285a68b760eef58a3f7c20572ac7a8ad49efba43232d731a14b4",
+        "time": 7.68,
+        "size": [
+          4680,
+          102
+        ]
+      },
+      "ready": 2671.899999976158,
+      "triangles": 2,
+      "hit": {
+        "width": 4680,
+        "height": 102
+      },
+      "elapsedMs": 4897.232875000001
+    },
+    "sha256": "cec617253299ce936b41fae78315f75a085823b913353ad5fed63db6b6053d70"
+  },
+  {
+    "name": "railMesh",
+    "api": "cpu",
+    "checked": 100400,
+    "holes": 25100,
+    "wrong": 0,
+    "report": {
+      "frame": {
+        "sourceKey": "b114b51e67b52463c2355f71e427c896088b73b093fbac656b8824b5872f0187",
+        "viewKey": "94a1b5739ea2d445863ad8e47a2e0ad2cc8455c7938d6a58204c21079c392d40",
+        "time": 7.68,
+        "size": [
+          5020,
+          20
+        ]
+      }
+    },
+    "sha256": "f492133410219f1354e77093502385aff5729c8c2dd1dad2a1317d8c7c9aadbd"
+  },
+  {
+    "name": "railMesh",
+    "api": "webgpu",
+    "checked": 100400,
+    "holes": 25100,
+    "wrong": 0,
+    "report": {
+      "api": "webgpu",
+      "name": "structure",
+      "mode": "grate",
+      "id": "2",
+      "host": "v22.16.0",
+      "errors": [],
+      "warnings": [],
+      "buffers": {
+        "hit": {
+          "bytes": 1606400,
+          "sha256": "4b8d957ea96cc5a4e5018c322e10581e0024645595c1e5a8e750ad5be02ccfa3"
+        }
+      },
+      "extra": "railMesh",
+      "bundle": "1cd8eecf7829f39da2fde3ff022772bd68414d7c8d3a2d29a22ecd269e4523c1",
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driver": [
+        {
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+          "driverVersion": "26.2"
+        }
+      ],
+      "chrome": "159.0.8154.113",
+      "frame": {
+        "sourceKey": "b114b51e67b52463c2355f71e427c896088b73b093fbac656b8824b5872f0187",
+        "viewKey": "94a1b5739ea2d445863ad8e47a2e0ad2cc8455c7938d6a58204c21079c392d40",
+        "time": 7.68,
+        "size": [
+          5020,
+          20
+        ]
+      },
+      "ready": 844,
+      "triangles": 2,
+      "hit": {
+        "width": 5020,
+        "height": 20
+      },
+      "elapsedMs": 2586.822084
+    },
+    "sha256": "4b8d957ea96cc5a4e5018c322e10581e0024645595c1e5a8e750ad5be02ccfa3"
+  },
+  {
+    "name": "railMesh",
+    "api": "webgl2",
+    "checked": 100400,
+    "holes": 25100,
+    "wrong": 0,
+    "report": {
+      "api": "webgl2",
+      "name": "structure",
+      "mode": "grate",
+      "id": "2",
+      "host": "v22.16.0",
+      "errors": [],
+      "warnings": [],
+      "buffers": {
+        "hit": {
+          "bytes": 1606400,
+          "sha256": "4b8d957ea96cc5a4e5018c322e10581e0024645595c1e5a8e750ad5be02ccfa3"
+        }
+      },
+      "extra": "railMesh",
+      "bundle": "1cd8eecf7829f39da2fde3ff022772bd68414d7c8d3a2d29a22ecd269e4523c1",
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "driver": [
+        {
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+          "driverVersion": "26.2"
+        }
+      ],
+      "chrome": "159.0.8154.113",
+      "frame": {
+        "sourceKey": "b114b51e67b52463c2355f71e427c896088b73b093fbac656b8824b5872f0187",
+        "viewKey": "94a1b5739ea2d445863ad8e47a2e0ad2cc8455c7938d6a58204c21079c392d40",
+        "time": 7.68,
+        "size": [
+          5020,
+          20
+        ]
+      },
+      "ready": 713.5,
+      "triangles": 2,
+      "hit": {
+        "width": 5020,
+        "height": 20
+      },
+      "elapsedMs": 2704.0280419999995
+    },
+    "sha256": "4b8d957ea96cc5a4e5018c322e10581e0024645595c1e5a8e750ad5be02ccfa3"
+  }
+]

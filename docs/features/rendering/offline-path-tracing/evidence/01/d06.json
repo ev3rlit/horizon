@@ -1,0 +1,295 @@
+{
+  "revision": "489a4c71a994b3eef74e823705cc6b2e11fe5e7e",
+  "baseline": "32c5c6017c5150e78af9bd141b2597fb81fbc404",
+  "node": "v22.16.0",
+  "host": "darwin/arm64",
+  "sourceSHA256": "fca211a16266820f6cd561b29b2c457f6998cd9d48912ba759c040406bea3a04",
+  "pngSHA256": "4cfc291ff482502c0b0bc78892b97954f6e317f161068765737dae64ea6daeff",
+  "savedJsonSHA256": "f0f271cd710fc7bf297176cc668535f4f1b840b6b8a966219971b01be72e2cd2",
+  "reconstructedJsonSHA256": "aedf0e8957aacd620fe34826308e7481953befa5b58c3ba3857f319eba06af9e",
+  "onlySceneInReports": true,
+  "v8": "12.4.254.21-node.26",
+  "runs": [
+    {
+      "label": "red",
+      "vertices": 31308,
+      "floorBlue": 0.4341536361747489,
+      "linearB0": 0.4341536361747489,
+      "inputSpots": 4,
+      "inputSunLux": 109000,
+      "unchangedScene": {
+        "withoutSpots": true,
+        "withoutSun": true,
+        "alteredBisque": true,
+        "blackBisque": false
+      },
+      "distances": [
+        {
+          "name": "current",
+          "changed": 0,
+          "maxDeltaM": 0,
+          "scene": "aeb7aa120b01efde8529742faeb01bb944cb9dca5c8d45f7f500d1e21b451c5e",
+          "matchesSaved": false
+        },
+        {
+          "name": "oldSphere",
+          "changed": 43,
+          "maxDeltaM": 2.220446049250313e-16,
+          "scene": "9231cd9626308ca9fe01efb9989577d31fa3888d95c63f85536c818a7ccf2ec7",
+          "matchesSaved": false
+        },
+        {
+          "name": "oldCylinder",
+          "changed": 22,
+          "maxDeltaM": 2.220446049250313e-16,
+          "scene": "1ccf8bbe7d43b1e098b5acc5c3b48fd9506386831851eec238aada2c111cf228",
+          "matchesSaved": false
+        },
+        {
+          "name": "bothOld",
+          "changed": 65,
+          "maxDeltaM": 2.220446049250313e-16,
+          "scene": "8fab5fc7085fb227b10fa0cca61b635fe2b16dda3a3b3011889be490fb0175e8",
+          "matchesSaved": false
+        }
+      ]
+    },
+    {
+      "label": "white",
+      "vertices": 31308,
+      "floorBlue": 0.4341536361747489,
+      "linearB0": 0.4341536361747489,
+      "inputSpots": 4,
+      "inputSunLux": 109000,
+      "unchangedScene": {
+        "withoutSpots": true,
+        "withoutSun": true,
+        "alteredBisque": true,
+        "blackBisque": false
+      },
+      "distances": [
+        {
+          "name": "current",
+          "changed": 0,
+          "maxDeltaM": 0,
+          "scene": "ec65ff4c6477494107b1d14b424ad098874c7283a211128048e6253701d91df8",
+          "matchesSaved": false
+        },
+        {
+          "name": "oldSphere",
+          "changed": 43,
+          "maxDeltaM": 2.220446049250313e-16,
+          "scene": "7f1b5cbb868f9441490dee064d69b1d51c6f6283d51de291ced1d2ed300649b3",
+          "matchesSaved": false
+        },
+        {
+          "name": "oldCylinder",
+          "changed": 22,
+          "maxDeltaM": 2.220446049250313e-16,
+          "scene": "2c52bb60f40c7b3c3b51c739a9834140062351e9c731e25ac434cce5f060c8c1",
+          "matchesSaved": false
+        },
+        {
+          "name": "bothOld",
+          "changed": 65,
+          "maxDeltaM": 2.220446049250313e-16,
+          "scene": "46bf2dcf60031e66e4e5f2684fe6407bf2a95f98912bdcf63c8ff707b8bde2d6",
+          "matchesSaved": false
+        }
+      ]
+    },
+    {
+      "label": "closed",
+      "vertices": 31332,
+      "floorBlue": 0.4341536361747489,
+      "linearB0": 0.4341536361747489,
+      "inputSpots": 4,
+      "inputSunLux": 109000,
+      "unchangedScene": {
+        "withoutSpots": true,
+        "withoutSun": true,
+        "alteredBisque": true,
+        "blackBisque": false
+      },
+      "distances": [
+        {
+          "name": "current",
+          "changed": 0,
+          "maxDeltaM": 0,
+          "scene": "e0de941ed305a3bf3ad903c64d1e46e96a84967ae0d8ac66e72bb736372d2d83",
+          "matchesSaved": false
+        },
+        {
+          "name": "oldSphere",
+          "changed": 43,
+          "maxDeltaM": 2.220446049250313e-16,
+          "scene": "36764c32d01b38c849555cfce114017cb1c613290ab8617066f9cd468fe6a298",
+          "matchesSaved": false
+        },
+        {
+          "name": "oldCylinder",
+          "changed": 22,
+          "maxDeltaM": 2.220446049250313e-16,
+          "scene": "1b68886027e37ad23bd05c5899ab026cc02bf919f85ec15121e649faaced6894",
+          "matchesSaved": false
+        },
+        {
+          "name": "bothOld",
+          "changed": 65,
+          "maxDeltaM": 2.220446049250313e-16,
+          "scene": "7ed6fa4aea5ec777fafe40dc00efc093ec228f528b8e21c2f6372220e274cccd",
+          "matchesSaved": false
+        }
+      ]
+    }
+  ],
+  "secondRuntime": {
+    "node": "v24.18.0",
+    "v8": "13.6.233.17-node.50",
+    "runs": [
+      {
+        "label": "red",
+        "vertices": 31308,
+        "floorBlue": 0.43415363617474895,
+        "linearB0": 0.43415363617474895,
+        "inputSpots": 4,
+        "inputSunLux": 109000,
+        "unchangedScene": {
+          "withoutSpots": true,
+          "withoutSun": true,
+          "alteredBisque": true,
+          "blackBisque": false
+        },
+        "distances": [
+          {
+            "name": "current",
+            "changed": 0,
+            "maxDeltaM": 0,
+            "scene": "b59240edace5573b7a949581f9007ad6665b9ae6a9e044ae5bfdcf38122d77ce",
+            "matchesSaved": false
+          },
+          {
+            "name": "oldSphere",
+            "changed": 43,
+            "maxDeltaM": 2.220446049250313e-16,
+            "scene": "653edf144c64604c7b9a84e8b138031fea37690eee936deec5abf1463e673dfc",
+            "matchesSaved": false
+          },
+          {
+            "name": "oldCylinder",
+            "changed": 22,
+            "maxDeltaM": 2.220446049250313e-16,
+            "scene": "fe022bbafbd9a1162ba433ea783c2f8811763804e874cab07200c22f7fec51f3",
+            "matchesSaved": false
+          },
+          {
+            "name": "bothOld",
+            "changed": 65,
+            "maxDeltaM": 2.220446049250313e-16,
+            "scene": "8457f7b853b4bb20122f4b86efadb278456777eb3a5c49bfbe8374eebb53c035",
+            "matchesSaved": true
+          }
+        ]
+      },
+      {
+        "label": "white",
+        "vertices": 31308,
+        "floorBlue": 0.43415363617474895,
+        "linearB0": 0.43415363617474895,
+        "inputSpots": 4,
+        "inputSunLux": 109000,
+        "unchangedScene": {
+          "withoutSpots": true,
+          "withoutSun": true,
+          "alteredBisque": true,
+          "blackBisque": false
+        },
+        "distances": [
+          {
+            "name": "current",
+            "changed": 0,
+            "maxDeltaM": 0,
+            "scene": "be98a7a2dba702a08278a6a440d1f9d1f8c98535cd627c41b929d10dcf0e6769",
+            "matchesSaved": false
+          },
+          {
+            "name": "oldSphere",
+            "changed": 43,
+            "maxDeltaM": 2.220446049250313e-16,
+            "scene": "54db7961651ac9eeed2a4d2e10cf001ac80790db2c359a85d95ec81cdd31461a",
+            "matchesSaved": false
+          },
+          {
+            "name": "oldCylinder",
+            "changed": 22,
+            "maxDeltaM": 2.220446049250313e-16,
+            "scene": "8607f3e1a401f08032e90e6329609e8bcdd6060ec5c39207250e47c9a5142c56",
+            "matchesSaved": false
+          },
+          {
+            "name": "bothOld",
+            "changed": 65,
+            "maxDeltaM": 2.220446049250313e-16,
+            "scene": "7a4fc12624f6428b0a7124167e31aecd77be14182fd8ca2820d0f97ceb4a6095",
+            "matchesSaved": true
+          }
+        ]
+      },
+      {
+        "label": "closed",
+        "vertices": 31332,
+        "floorBlue": 0.43415363617474895,
+        "linearB0": 0.43415363617474895,
+        "inputSpots": 4,
+        "inputSunLux": 109000,
+        "unchangedScene": {
+          "withoutSpots": true,
+          "withoutSun": true,
+          "alteredBisque": true,
+          "blackBisque": false
+        },
+        "distances": [
+          {
+            "name": "current",
+            "changed": 0,
+            "maxDeltaM": 0,
+            "scene": "23e17f4e9fca0645997f309a717990e91dc10b9c07c7c68e5bb94e696d76e611",
+            "matchesSaved": false
+          },
+          {
+            "name": "oldSphere",
+            "changed": 43,
+            "maxDeltaM": 2.220446049250313e-16,
+            "scene": "a4e86ce8f582083fe85a2a9e83f2c8b58dd49093761aea2e370ddce227fac4b3",
+            "matchesSaved": false
+          },
+          {
+            "name": "oldCylinder",
+            "changed": 22,
+            "maxDeltaM": 2.220446049250313e-16,
+            "scene": "d9ed2dd2a79744ef1dd95d55e76056560bb47a775859734178c42616cadb0fba",
+            "matchesSaved": false
+          },
+          {
+            "name": "bothOld",
+            "changed": 65,
+            "maxDeltaM": 2.220446049250313e-16,
+            "scene": "5d8e32b5b7b832ae49ce7d08d399c298a45e686ff9723138ae39d7ec42322d6c",
+            "matchesSaved": true
+          }
+        ]
+      }
+    ],
+    "redDifferences": {
+      "materials": {
+        "changed": 131,
+        "largest": {
+          "path": "materials.76.2",
+          "left": 0.4341536361747489,
+          "right": 0.43415363617474895,
+          "delta": 5.551115123125783e-17
+        }
+      }
+    }
+  }
+}

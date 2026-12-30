@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRenderer, type RenderView } from '@everlight/rendering/host'
 import { createWebGPUDevice } from '@everlight/rendering/webgpu'
 import { createWebGL2Device } from '@everlight/rendering/webgl2'
@@ -15,7 +15,26 @@ const startInFilm = initial.get('quality') === 'film'
 const closeUp = initial.get('detail') === '1'
 const samples = clamp(Math.trunc(Number(initial.get('samples'))) || 32, 1, 128)
 
+const PrintView = lazy(() => import('./print-view'))
 export function SpatialScan({ editor = false }: { editor?: boolean }) {
+  const [printing, setPrinting] = useState(initial.get('quality') === 'path')
+  const [selection, setSelection] = useState<Shot>(initial.get('view') === '2' ? 1 : 0)
+  return printing ? (
+    <Suspense fallback={<div className="spatial-scan">촬영 문서를 여는 중…</div>}>
+      <PrintView shot={selection} onClose={() => setPrinting(false)} />
+    </Suspense>
+  ) : (
+    <LiveScan
+      editor={editor}
+      onPrint={(shot) => {
+        setSelection(shot)
+        setPrinting(true)
+      }}
+    />
+  )
+}
+
+function LiveScan({ editor, onPrint }: { editor: boolean; onPrint: (shot: Shot) => void }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const timeline = useRef<HTMLInputElement>(null)
   const meter = useRef<HTMLOutputElement>(null)
@@ -278,6 +297,7 @@ export function SpatialScan({ editor = false }: { editor?: boolean }) {
               <button aria-pressed={ui.film} onClick={toggleFilm}>
                 고화질 렌더 (F)
               </button>
+              <button onClick={() => onPrint(ui.shot)}>패스 트레이싱 비교</button>
               {ui.film && (
                 <>
                   <small>

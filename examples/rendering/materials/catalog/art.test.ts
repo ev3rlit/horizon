@@ -29,6 +29,18 @@ const channel = (tile: MaterialTile, k: number) =>
   tile.planes[Math.floor(k / 4)].filter((_, i) => i % 4 === k % 4)
 const grid = (side: number, n = 18) => ({ width: n, height: n, extentM: [side, side] as const })
 
+// A public MaterialDefinition can contain an unparsed authoring document.
+function composition(body: unknown) {
+  assert.ok(body && typeof body === 'object' && 'compose' in body && Array.isArray(body.compose))
+  return body.compose.map((step: unknown) => {
+    assert.ok(step && typeof step === 'object' && 'use' in step && typeof step.use === 'string')
+    assert.ok(
+      'options' in step && step.options && typeof step.options === 'object' && 'as' in step.options,
+    )
+    return { use: step.use, options: step.options }
+  })
+}
+
 test('all PH entries expose distinct executable bodies and share pinned motifs', () => {
   const signatures = new Set<string>()
   const motifs = new Map<string, MaterialDefinition>()
@@ -51,12 +63,13 @@ test('all PH entries expose distinct executable bodies and share pinned motifs',
       if (motifs.has(d.use)) assert.deepEqual(d, motifs.get(d.use))
       else motifs.set(d.use, d)
     }
-    const needsDetail = root.body.compose.some(
+    const steps = composition(root.body)
+    const needsDetail = steps.some(
       (step) =>
         (step.options.as === 'layout' || step.options.as === 'ornament') &&
         (step.use === 'motif.patch@2' || step.use === 'motif.joint@2'),
     )
-    const bands = root.body.compose.filter((step) => step.use === 'field.detailBand@1')
+    const bands = steps.filter((step) => step.use === 'field.detailBand@1')
     assert.equal(Boolean(e.microstructure), needsDetail, e.id)
     assert.equal(bands.length, needsDetail ? (e.microstructure?.foundation ? 3 : 2) : 0, e.id)
     for (const key of ['lumaDetail', 'lumaSizeM', 'normalDepthM', 'normalSizeM'])

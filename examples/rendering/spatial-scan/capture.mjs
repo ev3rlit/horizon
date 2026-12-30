@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
-import { withGpuLock } from '../../../packages/rendering/tools/gpu-guard.ts'
+import { withGpuLock, within } from '../../../packages/rendering/tools/gpu-guard.ts'
 
 const [
   api = 'webgpu',
@@ -23,11 +23,11 @@ const film = url.searchParams.get('quality') === 'film'
 const samples = film ? Number(url.searchParams.get('samples') ?? 32) : 1
 const scale = Number(process.env.FUI_SCALE || 1)
 assert(Number.isSafeInteger(samples) && samples >= 1 && samples <= 128)
-assert(scale >= 0.25 && scale <= (film ? 2 : 1))
+assert(scale >= 1 && scale <= (film ? 2 : 1))
 const size = (w, h) => ({ width: Math.round(w * scale), height: Math.round(h * scale) })
 const sizes = {
-  1: size(1024, 1536),
-  2: url.searchParams.get('detail') === '1' ? size(950, 1330) : size(1939, 811),
+  1: size(1280, 1920),
+  2: url.searchParams.get('detail') === '1' ? size(1400, 1960) : size(2582, 1080),
 }
 const phase = Number(process.env.FUI_PHASE || 0.64)
 assert(phase >= 0 && phase <= 1 && (phase === 0.64 || mode === 'quick'))
@@ -74,7 +74,7 @@ async function shot(browser, view) {
         )
       },
       { expected, before, samples },
-      { timeout: 180000 },
+      { timeout: 90000 },
     )
     await check()
   }
@@ -87,7 +87,10 @@ async function shot(browser, view) {
   async function pixels(suffix = '') {
     const path = suffix ? resolve(out, api + '-' + view + suffix + '.png') : undefined
     const bytes = await page.screenshot({ path })
-    return PNG.sync.read(bytes).data
+    const image = PNG.sync.read(bytes)
+    assert.equal(image.width, sizes[view].width)
+    assert.equal(image.height, sizes[view].height)
+    return image.data
   }
   try {
     url.searchParams.set('view', view)
@@ -127,9 +130,7 @@ async function shot(browser, view) {
     }
     if (mode === 'quick') return
 
-    const preview = view === '1' ? { width: 512, height: 768 } : { width: 970, height: 406 }
-    if (hero.width !== preview.width || hero.height !== preview.height)
-      await change(() => page.setViewportSize(preview), initial)
+    // Keep interaction and restoration captures on the original grid, including detail views.
     const reference = await pixels()
     if (film) {
       await key('f', { ...initial, quality: 'live' })
@@ -197,11 +198,11 @@ async function capture() {
     ignoreDefaultArgs: ['--enable-unsafe-swiftshader'],
   })
   try {
-    for (const view of only ? [only] : Object.keys(sizes)) await shot(browser, view)
+    for (const view of only ? [only] : Object.keys(sizes))
+      await within('scan-' + api + '-' + view, 90000, () => shot(browser, view))
     console.log(mode + ' OK')
   } finally {
     await browser.close()
   }
 }
-if (software) await capture()
-else await withGpuLock(capture)
+await withGpuLock(capture)

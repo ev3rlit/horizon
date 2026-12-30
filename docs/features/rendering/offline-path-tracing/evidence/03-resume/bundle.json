@@ -1,0 +1,80 @@
+{
+  "node": "v22.16.0",
+  "vite": "8.4.2",
+  "write": false,
+  "graphs": [
+    {
+      "entries": [
+        "."
+      ],
+      "complete": true,
+      "success": true,
+      "transformed": 446,
+      "rendered": 336,
+      "chunks": 1,
+      "cpuModules": [],
+      "violations": [],
+      "externalEdges": []
+    },
+    {
+      "entries": [
+        ".",
+        "./features",
+        "./material",
+        "./geometry-build",
+        "./host",
+        "./integration",
+        "./device",
+        "./webgpu",
+        "./webgl2"
+      ],
+      "complete": true,
+      "success": true,
+      "transformed": 741,
+      "rendered": 639,
+      "chunks": 32,
+      "cpuModules": [],
+      "violations": [],
+      "externalEdges": []
+    },
+    {
+      "entries": [
+        "./offline"
+      ],
+      "complete": true,
+      "success": true,
+      "transformed": 483,
+      "rendered": 376,
+      "chunks": 1,
+      "cpuModules": [
+        "packages/rendering/src/offline/film.ts",
+        "packages/rendering/src/offline/film/checkpoint.ts",
+        "packages/rendering/src/offline/film/display.ts",
+        "packages/rendering/src/offline/frame.ts",
+        "packages/rendering/src/offline/geometry.ts",
+        "packages/rendering/src/offline/geometry/displace.ts",
+        "packages/rendering/src/offline/geometry/identity.ts",
+        "packages/rendering/src/offline/geometry/observe.ts",
+        "packages/rendering/src/offline/geometry/project.ts",
+        "packages/rendering/src/offline/geometry/tree.ts",
+        "packages/rendering/src/offline/identity.ts",
+        "packages/rendering/src/offline/index.ts",
+        "packages/rendering/src/offline/material.ts",
+        "packages/rendering/src/offline/policy.ts",
+        "packages/rendering/src/offline/texture.ts",
+        "packages/rendering/src/offline/transport.ts",
+        "packages/rendering/src/offline/transport/camera.ts",
+        "packages/rendering/src/offline/transport/lights.ts",
+        "packages/rendering/src/offline/transport/scatter.ts"
+      ],
+      "violations": [],
+      "externalEdges": []
+    }
+  ],
+  "review": {
+    "scope": "packages/rendering/src/offline/",
+    "files": 24,
+    "findings": []
+  },
+  "success": true
+}

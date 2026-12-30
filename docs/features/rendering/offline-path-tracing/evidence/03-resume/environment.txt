@@ -1,0 +1,22 @@
+Tue Dec 29 08:05:44 UTC 2026
+6518917731b632ec4e29db64cd9634a078f5e3ab
+v22.16.0 V8 12.4.254.21-node.26 arm64 darwin
+ProductName:		macOS
+ProductVersion:		26.2
+BuildVersion:		25C56
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Target: arm64-apple-darwin25.2.0
+ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers
+ffprobe version 8.0.1 Copyright (c) 2007-2025 the FFmpeg developers
+Version 7.0.2
+vite/8.4.2 darwin-arm64 node-v22.16.0
+machdep.cpu.brand_string: Apple M1 Max
+hw.ncpu: 10
+hw.memsize: 34359738368
+
+Rebuilt and retested after concurrent source updates on main.
+a3d2543556f70e615b4970d01ea11cc16664450d
+The checkout also contains the offline changes recorded in sources.sha256.
+Chrome 159.0.8154.113, ANGLE Metal Apple M1 Max, 26.2 (Build 25C56)
+Device recheck and host comparison in rebuilt.json. Vite output directories matched recursively.
+build:core, four type checks, both Vite builds and the node tests completed. Vite emitted chunk-size warnings.

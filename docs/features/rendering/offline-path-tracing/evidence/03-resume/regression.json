@@ -1,0 +1,103 @@
+{
+  "native": [
+    "binding.cpp",
+    "bvh.hpp",
+    "material.hpp",
+    "math.hpp",
+    "transport.hpp"
+  ],
+  "node": "v22.16.0",
+  "typescript": [
+    "packages/rendering",
+    "examples/rendering",
+    "examples/rendering/spatial-scan",
+    "packages/cinematic-production/tsconfig.build.json"
+  ],
+  "builds": [
+    "scan",
+    "editor"
+  ],
+  "assembly": "survey.structure 3946 14 OK\nsurvey.desert 1593 7 OK",
+  "wear": "0 0\n0.5 -2\n1 -4",
+  "guide": "{\n  viewKey: 'd0e95fc30f05bf9376ec0789f2c3a9485567ad996283f0e750e01c5b16b70725',\n  newPaths: 46080,\n  bytes: 2880\n}\n{\n  signature: 'cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945',\n  vertices: 745696,\n  triangles: 1456834,\n  instancedVertices: 1190302,\n  instancedTriangles: 2278970\n} 8",
+  "suites": {
+    "base/reference": {
+      "tests": 21,
+      "suites": 0,
+      "pass": 21,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 2833.987291,
+      "sha256": "6998bc1c56b670726f6b15c3d516da915f8b05cfd314ac9dc4749f4027905120"
+    },
+    "base/scans": {
+      "tests": 22,
+      "suites": 0,
+      "pass": 22,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 65511.392875,
+      "sha256": "76cd0138494ccf5be554fcd24c3513559d87e9199cd032a62e36f107475997c4"
+    },
+    "base/composition": {
+      "tests": 47,
+      "suites": 0,
+      "pass": 47,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 5025.300583,
+      "sha256": "e5c437fa2930b49bd4f065c86daa1a10c3cb26c21e97255a5ac2b74a9ff6eaca"
+    },
+    "base/consumers": {
+      "tests": 73,
+      "suites": 0,
+      "pass": 73,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 39381.264333,
+      "sha256": "b05aaa1839758542a3079619a6eb9271ddb0940dde89a456e774ecd1224b2346"
+    },
+    "base2": {
+      "tests": 14,
+      "suites": 0,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 69812.95775,
+      "sha256": "de1c2f4898e631d9277cc57859f2d6e8e02ca750319ab629965c3a97512e2291"
+    },
+    "offline": {
+      "tests": 73,
+      "suites": 0,
+      "pass": 73,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 170502.927458,
+      "sha256": "cdd0799a18434192add77f961c530547ab80cb49de6ceb12f1e90d431b0c3279"
+    },
+    "rendering-all": {
+      "tests": 949,
+      "suites": 14,
+      "pass": 949,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 253352.98125,
+      "sha256": "a4bf2286f5f427a512e7912131b6702807011a98f4151a25ca871f7b4197461f"
+    }
+  },
+  "tap": "9a8f752a5a846ecf3e054aff64f5e5f5ef4949e2ac020a65a61f999c88612503"
+}

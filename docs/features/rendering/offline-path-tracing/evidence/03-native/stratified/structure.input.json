@@ -1,0 +1,22 @@
+{
+  "name": "structure",
+  "frame": {
+    "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+    "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+    "time": 7.68,
+    "size": [
+      1280,
+      1920
+    ]
+  },
+  "sha256": "6329b187794379187246ce1f277f80729065b941b1dff66deb448cd7bf95c10f",
+  "pixels": 4323,
+  "areas": {
+    "wall": 961,
+    "ring": 1681,
+    "bridge": 1681
+  },
+  "meshCount": 19,
+  "instances": 3946,
+  "ids": "1d1140249b0acd09b6a4ed627d830ad7727e6c91548f3e48a8805b9dc34f740f"
+}

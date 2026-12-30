@@ -68,7 +68,7 @@ export function duneHeight(x: number, z: number) {
   )
 }
 
-function terrain(film: boolean) {
+function terrain(film: boolean, sample: (n: number) => number) {
   const spread = (t: number) => t * 42 + pow(t, 7) * 305
   const height = film ? duneHeight : sandHeight
   return sheetMesh('sand', {
@@ -77,7 +77,8 @@ function terrain(film: boolean) {
     at: (u, v) => {
       const x = spread(2 * u - 1),
         z = 24 + spread((v - 0.56) * 1.8)
-      return [x, height(x, z), z]
+      // Commit the vertex precision before taking finite differences for normals.
+      return [sample(x), sample(height(x, z)), sample(z)]
     },
   })
 }
@@ -162,9 +163,9 @@ function outcrop(k: number, film: boolean) {
   })
 }
 
-export function desertWorld(film = false): RenderWorld {
+export function desertWorld(film = false, sample: (n: number) => number = (n) => n): RenderWorld {
   const meshes = [
-    terrain(film),
+    terrain(film, sample),
     boxMesh('box'),
     film ? emitterShell(-1) : blade(-1),
     film ? emitterShell(1) : blade(1),
@@ -178,13 +179,15 @@ export function desertWorld(film = false): RenderWorld {
     surfaces.push({ id, program: 'survey', extra: [kind, ...data] })
   }
   function put(mesh: string, surface: string, position: Vec3, scale: Vec3 | number = 1, angle = 0) {
+    const vector = ([x, y, z]: Vec3): Vec3 => [sample(x), sample(y), sample(z)]
+    const [x, y, z, w] = axisRotation([0, 1, 0], angle)
     instances.push({
       id: 'ash' + instances.length,
       mesh,
       surface,
-      position,
-      scale,
-      rotation: axisRotation([0, 1, 0], angle),
+      position: surface === 'stone' ? vector(position) : position,
+      scale: typeof scale === 'number' ? sample(scale) : vector(scale),
+      rotation: [sample(x), sample(y), sample(z), sample(w)],
     })
   }
   surface('sky', 0)

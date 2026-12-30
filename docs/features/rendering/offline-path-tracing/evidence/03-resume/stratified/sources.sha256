@@ -1,0 +1,5 @@
+6216039f1ba7688b2e31c1da22eaa92ccda19f92c1df9792dc11116fd8d3e9a6  packages/rendering/tools/offline/oracle/coats.hpp
+0d2c4cec0fa484d23d4ced8fb0ee03ea5b9232952936de63b029096fa8a6b2a1  packages/rendering/tools/offline/oracle/estimate.cpp
+171cf7a5ca42e560ece96b7376a7adf08701f51f3cd94dff112d5c6080c55a3a  packages/rendering/tools/offline/oracle/geometry.hpp
+069ff008d221c9e601661306203b41e9f3ad3e9d0c30af17e5566cbf430b290c  packages/rendering/tools/offline/oracle/seal.mjs
+389cd557ba78f1a8e715cb505bd8bde1d73c6436c522268cf433e0536a2505c5  packages/rendering/tools/offline/oracle/triangles.mjs

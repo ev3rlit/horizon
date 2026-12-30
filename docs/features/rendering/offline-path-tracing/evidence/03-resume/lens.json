@@ -1,0 +1,116 @@
+[
+  {
+    "name": "structure",
+    "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+    "centre": [
+      0,
+      72,
+      -60
+    ],
+    "focusM": 92.01692418628403,
+    "sensorHeightM": 0.024,
+    "diameterM": 0.007839598382180917,
+    "focalM": 0.015679196764361834,
+    "maxRadiusM": 0.003919687519320128,
+    "maxErrorM": 4.507888299247582e-14,
+    "records": [
+      {
+        "observation": "d01a37af240573dccb0a669916b23bd141c7e80927298937e8b57ac8c86df3ad",
+        "accumulation": "69057b9e3389b00c36ddcee32fd73400d286cca52e79e2948dde63c52d1b59e9",
+        "surface": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+        "hash": "ff4782b428c17bb9d57714120cd171b0725e2c1f149327b00d3a1e54eb5139f0",
+        "paths": 41984
+      },
+      {
+        "observation": "f6aa9be019fbd0e260097f78123f4bc39fac08d2954391129b7fd56773f8d60c",
+        "accumulation": "e9ca847d07c4b16b0e097c301bc7e4b664ab8c0945c04a1c7b810bdce826361c",
+        "surface": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+        "hash": "534828fec43fce225a09224cf1d29e22de673af55c7d76bc74c6fe87a7ca8c06",
+        "paths": 41984
+      },
+      {
+        "observation": "d01a37af240573dccb0a669916b23bd141c7e80927298937e8b57ac8c86df3ad",
+        "accumulation": "69057b9e3389b00c36ddcee32fd73400d286cca52e79e2948dde63c52d1b59e9",
+        "surface": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+        "hash": "ff4782b428c17bb9d57714120cd171b0725e2c1f149327b00d3a1e54eb5139f0",
+        "paths": 41984
+      }
+    ]
+  },
+  {
+    "name": "desert",
+    "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+    "centre": [
+      0,
+      13.65,
+      0
+    ],
+    "focusM": 62.422252448790246,
+    "sensorHeightM": 0.024,
+    "diameterM": 0.019396368862594965,
+    "focalM": 0.03879273772518993,
+    "maxRadiusM": 0.009697908138209012,
+    "maxErrorM": 2.9256009334234186e-14,
+    "records": [
+      {
+        "observation": "8b3bb749ee0451497429263528ad4235b1ae5b967609a34d43bb66e0b42e4c4a",
+        "accumulation": "341d3422b0e8de71bf2197bcfbe15ac4ad675a792a6e06a22fbe99938e4a991e",
+        "surface": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+        "hash": "3d6aa347207c885d5bb01d89ed8a1fcffdea2cde5eb1ee29e69079b92a7e9cb1",
+        "paths": 37888
+      },
+      {
+        "observation": "73d38940c5244c1c5499518616f53e2e0505d380b2b60b1289061bb9cd23a7e5",
+        "accumulation": "2e7cc33367e56c4055e28999cb5f363f822b4c8cd93e461b6f6331b611924f46",
+        "surface": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+        "hash": "cfab7136ea0cb68e7f1076283ea2043d6f9142903c798f60b3edc94934a3c512",
+        "paths": 37888
+      },
+      {
+        "observation": "8b3bb749ee0451497429263528ad4235b1ae5b967609a34d43bb66e0b42e4c4a",
+        "accumulation": "341d3422b0e8de71bf2197bcfbe15ac4ad675a792a6e06a22fbe99938e4a991e",
+        "surface": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+        "hash": "3d6aa347207c885d5bb01d89ed8a1fcffdea2cde5eb1ee29e69079b92a7e9cb1",
+        "paths": 37888
+      }
+    ]
+  },
+  {
+    "name": "detail",
+    "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+    "centre": [
+      0,
+      13.65,
+      0
+    ],
+    "focusM": 25.610604698442053,
+    "sensorHeightM": 0.024,
+    "diameterM": 0.01181181656824624,
+    "focalM": 0.02362363313649248,
+    "maxRadiusM": 0.005905740029781231,
+    "maxErrorM": 1.0658141036401503e-14,
+    "records": [
+      {
+        "observation": "78a95fcc704857d25aef9fc44b6c7e91c41e7f9792248f343d5ff97879e2ab8a",
+        "accumulation": "1a72505f325baa79f2864a37170339cb1f08dfbd426fd17311501c1a29839c1c",
+        "surface": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+        "hash": "989b98407a311688ba1ada7b910a9c726c004de7f6ed0fc8762bf68444e819b1",
+        "paths": 27168
+      },
+      {
+        "observation": "03fef6a0585162ccce1e8c9da53f42d5b0d849ccc9044d328352e6b70212c154",
+        "accumulation": "3b7a90155828265415993630dfd6f85ea84c7e02438aaae5a57e98378197384a",
+        "surface": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+        "hash": "5f087e77f3dc6f38367571bfc2557515949f0c671e210df349d7148fbc15daaf",
+        "paths": 27168
+      },
+      {
+        "observation": "78a95fcc704857d25aef9fc44b6c7e91c41e7f9792248f343d5ff97879e2ab8a",
+        "accumulation": "1a72505f325baa79f2864a37170339cb1f08dfbd426fd17311501c1a29839c1c",
+        "surface": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+        "hash": "989b98407a311688ba1ada7b910a9c726c004de7f6ed0fc8762bf68444e819b1",
+        "paths": 27168
+      }
+    ]
+  }
+]

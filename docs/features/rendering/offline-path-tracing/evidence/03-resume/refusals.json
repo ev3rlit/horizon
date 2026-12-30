@@ -1,0 +1,598 @@
+{
+  "source": {
+    "sourceKey": "ff392c5482cb6ba42c5d73b6613ebb283e02a4f866995baf4cfdd1fcf59dafcb",
+    "viewKey": "48ce8af217af7b63a592ca9afb0fe32fbc8fc6fc7e756ce3bd33691eae1f0d8a",
+    "time": 0,
+    "size": [
+      1,
+      1
+    ]
+  },
+  "triangles": 4,
+  "previous": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+  "sibling": {
+    "emission": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "direct": "51b12cc5646ab9ed42aeae75c9633b118749d73dd2956413b3c6c9f51a085ee9",
+    "indirect": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "radiance": "51b12cc5646ab9ed42aeae75c9633b118749d73dd2956413b3c6c9f51a085ee9",
+    "depth": "d37b83f3630a56c7cb4e0f39aed80f4aa68d7d3ef8ee676b597dcaf299086e61",
+    "instance": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "counts": "c31425b44a7ed682a3356bf6820141e1584a15c43b6d6793f552e5d4621586f7",
+    "normal": "04ae04134c8318578c932394683055fea108f3f586ff5b055613752c5f03e6f5",
+    "variance": "998410ee033bbc616df2a4b2cd1309ec25b0c96c520696c73d268f9271779fc3"
+  },
+  "alternate": {
+    "emission": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "direct": "88edabdbd47f30d93d803309c8c3ac72ec8abc6c64328c7337e3503798428533",
+    "indirect": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+    "radiance": "88edabdbd47f30d93d803309c8c3ac72ec8abc6c64328c7337e3503798428533",
+    "depth": "d37b83f3630a56c7cb4e0f39aed80f4aa68d7d3ef8ee676b597dcaf299086e61",
+    "instance": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+    "counts": "c31425b44a7ed682a3356bf6820141e1584a15c43b6d6793f552e5d4621586f7",
+    "normal": "04ae04134c8318578c932394683055fea108f3f586ff5b055613752c5f03e6f5",
+    "variance": "e30c4501c23a446f166cfc7bf9102c55dd3ebb468a93daa92e8e84bf189c7c33"
+  },
+  "dependencies": [
+    {
+      "name": "seed",
+      "path": [
+        "output",
+        "samples",
+        "seed"
+      ],
+      "value": 1306
+    },
+    {
+      "name": "asset",
+      "path": [
+        "assets",
+        "paint",
+        "bytes"
+      ],
+      "value": "196f56d0ef230365dc54df04b9aea9f3810a7558029f523e2ce0f44b4d4bfd53"
+    },
+    {
+      "name": "build",
+      "path": [
+        "runtime",
+        "precision"
+      ],
+      "value": "f64"
+    }
+  ],
+  "otherDependencies": [
+    {
+      "name": "seed",
+      "path": [
+        "output",
+        "samples",
+        "seed"
+      ],
+      "value": 1306
+    },
+    {
+      "name": "asset",
+      "path": [
+        "assets",
+        "paint",
+        "bytes"
+      ],
+      "value": "044d43d1a2f24d88885a3e1983c71f43efa2ebe0759d8c69f5c08e6399b9ae75"
+    },
+    {
+      "name": "build",
+      "path": [
+        "runtime",
+        "precision"
+      ],
+      "value": "f64"
+    }
+  ],
+  "checkpoint": {
+    "paths": 16,
+    "bytes": 544,
+    "sha256": "4863c71abb4839fff36435e830f45ca25a589680d426be9c3708285801bbdde8"
+  },
+  "mutations": [
+    {
+      "op": "remove",
+      "wanted": {
+        "code": "frame.input",
+        "path": "/inputs/survey.gain",
+        "needs": "input.number"
+      },
+      "got": {
+        "code": "frame.input",
+        "path": "/inputs/survey.gain",
+        "needs": "input.number"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "frame.input",
+        "path": [
+          "inputs",
+          "survey.gain"
+        ]
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "remove",
+      "wanted": {
+        "code": "field.missing",
+        "path": "/fields/survey.front",
+        "needs": "slot.world"
+      },
+      "got": {
+        "code": "field.missing",
+        "path": "/fields/survey.front",
+        "needs": "slot.world"
+      },
+      "pass": true,
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "type.unit",
+        "path": "/fields/survey.front/args/reach/unit",
+        "needs": "length.m"
+      },
+      "got": {
+        "code": "type.unit",
+        "path": "/fields/survey.front/args/reach/unit",
+        "needs": "length.m"
+      },
+      "pass": true,
+      "upstream": {
+        "expected": "m",
+        "received": "s"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "op.version",
+        "path": "/fields/survey.front/version",
+        "needs": "field@1"
+      },
+      "got": {
+        "code": "op.version",
+        "path": "/fields/survey.front/version",
+        "needs": "field@1"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "op.version",
+        "path": [
+          "fields",
+          "survey.front"
+        ]
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "op.unsupported",
+        "path": "/materials/steel/use",
+        "needs": "hit.surface"
+      },
+      "got": {
+        "code": "op.unsupported",
+        "path": "/materials/steel/use",
+        "needs": "hit.surface"
+      },
+      "pass": true,
+      "upstream": {
+        "code": "schema.invalid",
+        "path": [
+          "body",
+          "compose",
+          0,
+          "use"
+        ],
+        "use": "survey.extra@1"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "policy.unknown",
+        "path": "/output/transport/use",
+        "needs": "registered.transport"
+      },
+      "got": {
+        "code": "policy.unknown",
+        "path": "/output/transport/use",
+        "needs": "registered.transport"
+      },
+      "pass": true,
+      "upstream": {
+        "use": "unlisted@1"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "remove",
+      "wanted": {
+        "code": "policy.missing",
+        "path": "/output/samples",
+        "needs": "registered.samples"
+      },
+      "got": {
+        "code": "policy.missing",
+        "path": "/output/samples",
+        "needs": "registered.samples"
+      },
+      "pass": true,
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "filter.unsupported",
+        "path": "/materials/steel/roughness/use",
+        "needs": "hit.filter"
+      },
+      "got": {
+        "code": "filter.unsupported",
+        "path": "/materials/steel/roughness/use",
+        "needs": "hit.filter"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "filter.unsupported",
+        "path": [
+          "materials",
+          "steel",
+          "graph",
+          "steps",
+          6
+        ],
+        "needs": "hit.surface"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "remove",
+      "wanted": {
+        "code": "asset.missing",
+        "path": "/assets/paint/bytes",
+        "needs": "asset.bytes"
+      },
+      "got": {
+        "code": "asset.missing",
+        "path": "/assets/paint/bytes",
+        "needs": "asset.bytes"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "asset.missing",
+        "path": [
+          "surfaces",
+          "steel",
+          "textures",
+          "baseColor"
+        ]
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "type.unit",
+        "path": "/lights/sun/unit",
+        "needs": "illuminance.lx"
+      },
+      "got": {
+        "code": "type.unit",
+        "path": "/lights/sun/unit",
+        "needs": "illuminance.lx"
+      },
+      "pass": true,
+      "upstream": {
+        "expected": "lx",
+        "received": "cd"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "geometry.cycle",
+        "path": "/geometry/plate/height/ref",
+        "needs": "rest.position"
+      },
+      "got": {
+        "code": "geometry.cycle",
+        "path": "/geometry/plate/height/ref",
+        "needs": "rest.position"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "geometry.cycle",
+        "path": [
+          "surfaces",
+          "steel",
+          "steel"
+        ],
+        "needs": "rest.position"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "geometry.bounds",
+        "path": "/geometry/plate/height/rangeM",
+        "needs": "height.conservative"
+      },
+      "got": {
+        "code": "geometry.bounds",
+        "path": "/geometry/plate/height/rangeM",
+        "needs": "height.conservative"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "geometry.bounds",
+        "path": [
+          "surfaces",
+          "steel",
+          "steel"
+        ]
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "remove",
+      "wanted": {
+        "code": "geometry.page",
+        "path": "/geometry/plate/pages/1",
+        "needs": "page.resident"
+      },
+      "got": {
+        "code": "geometry.page",
+        "path": "/geometry/plate/pages/1",
+        "needs": "page.resident"
+      },
+      "pass": true,
+      "upstream": {
+        "page": "center"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "budget.triangles",
+        "path": "/budget/triangles",
+        "needs": "geometry.budget"
+      },
+      "got": {
+        "code": "budget.triangles",
+        "path": "/budget/triangles",
+        "needs": "geometry.budget"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "budget.triangles",
+        "path": [
+          "budget",
+          "triangles"
+        ],
+        "needs": "geometry.budget"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "cine.unsupported",
+        "path": "/job/samples",
+        "needs": "shutter"
+      },
+      "got": {
+        "code": "cine.unsupported",
+        "path": "/job/samples",
+        "needs": "shutter"
+      },
+      "pass": true,
+      "upstream": {
+        "code": "cine.unsupported",
+        "path": [
+          "shutter"
+        ]
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "truncate",
+      "wanted": {
+        "code": "resume.checksum",
+        "path": "/checkpoint/tile/0",
+        "needs": "tile.complete"
+      },
+      "got": {
+        "code": "resume.checksum",
+        "path": "/checkpoint/tile/0",
+        "needs": "tile.complete"
+      },
+      "pass": true,
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "duplicate",
+      "wanted": {
+        "code": "resume.duplicate",
+        "path": "/checkpoint/tile/0",
+        "needs": "tile.unique"
+      },
+      "got": {
+        "code": "resume.duplicate",
+        "path": "/checkpoint/tile/0",
+        "needs": "tile.unique"
+      },
+      "pass": true,
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "remove",
+      "wanted": {
+        "code": "resume.missing",
+        "path": "/checkpoint/tile/0",
+        "needs": "tile.present"
+      },
+      "got": {
+        "code": "resume.missing",
+        "path": "/checkpoint/tile/0",
+        "needs": "tile.present"
+      },
+      "pass": true,
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "resume.key",
+        "path": "/output/samples/seed",
+        "needs": "seed.same"
+      },
+      "got": {
+        "code": "resume.key",
+        "path": "/output/samples/seed",
+        "needs": "seed.same"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "resume.key",
+        "path": [
+          "checkpoint",
+          "frame"
+        ],
+        "needs": "frame.same"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "resume.key",
+        "path": "/assets/paint/bytes",
+        "needs": "asset.same"
+      },
+      "got": {
+        "code": "resume.key",
+        "path": "/assets/paint/bytes",
+        "needs": "asset.same"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "resume.key",
+        "path": [
+          "checkpoint",
+          "frame"
+        ],
+        "needs": "frame.same"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "resume.key",
+        "path": "/runtime/precision",
+        "needs": "build.same"
+      },
+      "got": {
+        "code": "resume.key",
+        "path": "/runtime/precision",
+        "needs": "build.same"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "resume.key",
+        "path": [
+          "checkpoint",
+          "frame"
+        ],
+        "needs": "frame.same"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "cancel",
+      "wanted": {
+        "code": "job.cancelled",
+        "path": "/views/left",
+        "needs": "view.live"
+      },
+      "got": {
+        "code": "job.cancelled",
+        "path": "/views/left",
+        "needs": "view.live"
+      },
+      "pass": true,
+      "upstream": {
+        "reason": "job.cancelled",
+        "path": [
+          "film"
+        ],
+        "needs": "view.live",
+        "commits": 1
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    },
+    {
+      "op": "set",
+      "wanted": {
+        "code": "source.unknown",
+        "path": "/bindings/steel/function",
+        "needs": "source.definition"
+      },
+      "got": {
+        "code": "source.unknown",
+        "path": "/bindings/steel/function",
+        "needs": "source.definition"
+      },
+      "pass": true,
+      "upstream": {
+        "code": "schema.invalid",
+        "path": [
+          "body",
+          "compose",
+          0,
+          "use"
+        ],
+        "use": "missing@1"
+      },
+      "manifest": "e388cdab2eabe1e9aeb9515ab1d8566215192bb1c172a77625f7f900bda51dc3",
+      "rightKey": "34751f9ef449c1129b77699f540c0c12f9a56d2082c4252bf98e58a49910dc1d"
+    }
+  ],
+  "pass": 23
+}

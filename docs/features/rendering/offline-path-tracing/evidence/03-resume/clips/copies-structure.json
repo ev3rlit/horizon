@@ -1,0 +1,32 @@
+[
+  {
+    "view": "structure",
+    "file": "A.mp4",
+    "suffix": "",
+    "sourceSize": [
+      1024,
+      1536
+    ],
+    "images": "7fe7cb833f01f026ff30db5e57bda3f459b28b42f2035091b00266a68b6650e3",
+    "sha256": "2ce23b7802094e434dad40aebb524783c2967145f41a369b0fdd4e8d2de208b9",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1024,
+          "height": 1536,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "24/1",
+          "duration": "12.000000",
+          "nb_read_frames": "288"
+        }
+      ],
+      "format": {
+        "size": "175351480"
+      }
+    }
+  }
+]

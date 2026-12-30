@@ -1,0 +1,43 @@
+03 Ultra • CPU production CLI smoke • 2026-12-29 KST
+Working tree, base 6518917731b632ec4e29db64cd9634a078f5e3ab
+Rerun with stabilized terrain normals and rock transforms (source SHA-256)
+  desert.ts  f1da9f0f25cc8f401815e0afed2cd34372b0943fe77703c79a4e9e1df60fa1ec
+  offline.ts 2c9d27d038d3fec55329fad8fe17665e18fe56056cc7ec3626414d25d75e4566
+Node v22.16.0, darwin/arm64, FFmpeg 8.0.1. <tmp> = $t below.
+Two 40×30 test frames per shot. No full sequence, GPU or image quality claim.
+
+Reproduce from repository root
+  t="$(mktemp -d)"
+  cli=examples/rendering/spatial-scan/offline-export.ts
+  node --import tsx "$cli" sequence both "$t/movie" --frames 2 --size 40x30 --samples 4 --spp 1 --mux
+  node --import tsx "$cli" sequence both "$t/movie" --frames 2 --size 40x30 --samples 4 --spp 1 --mux --resume
+  node --import tsx "$cli" still structure "$t/resumed" --size 40x30 --spp 1 --checkpoint
+  node --import tsx "$cli" still structure "$t/resumed" --size 40x30 --spp 2 --resume
+  node --import tsx "$cli" still structure "$t/plain" --size 40x30 --spp 2
+  for shot in structure desert; do
+    ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames -of csv=p=0 "$t/movie/sequence/$shot/review.mkv"
+  done
+  for f in "$t/plain/still/structure/"*; do cmp "$f" "$t/resumed/still/structure/${f##*/}" || exit 1; done
+
+CLI totals (paths, written frames, reused frames)
+  sequence structure   (7200, 2, 0)   resume (0, 0, 2)
+  sequence desert      (7200, 2, 0)   resume (0, 0, 2)
+  still structure      (1200, 1, 0)   resume (1200, 1, 0)   fresh 2 spp (2400, 1, 0)
+
+Checks after resume, paths relative to <tmp>, SHA-256
+  PASS verify(result.json) for both productions, verifyFilm for all six films.
+  PASS decoded MKV and PNG RGB24 equal the published RGB (7200 bytes per shot).
+  PASS decoded MKV PCM s16le equals the WAV payload (16000 bytes per shot).
+  PASS counts uniform over all 1200 pixels. Cut frame 0000 keeps two shutter samples.
+  PASS every stored radiance component is finite and equals (emission + direct) + indirect.
+  Residual is maxPassError before reconstructing the delivered radiance from the three passes.
+  PASS still 1→2 vs 2 byte comparison for 10 channels, PNG and result.json.
+  resumed/still/structure count=2 residual=5.684341886080802e-14 radiance=7f9d2054c133e5eccc0e7eb330b9be5ddf44c78c52fa91fcefba0ca24cd44355
+  plain/still/structure count=2 residual=5.684341886080802e-14 radiance=7f9d2054c133e5eccc0e7eb330b9be5ddf44c78c52fa91fcefba0ca24cd44355
+  equal 12/12 receipt=d4c0bbee9e25635355ebb20c901ff6112ce8b7ca10102ce9e885c2b6003d7839 png=7a6034711d47b475b2b102bafb8ca8abf729cc7a1e64749d7f4a857cdae4c0f8
+  movie/sequence/structure/linear/0000 count=2 residual=2.842170943040401e-14 radiance=539769fe2a95853747d612f17b956d9f47fd2a3dbc92669d58a7707ef8b4c911
+  movie/sequence/structure/linear/0001 count=4 residual=1.1368683772161603e-13 radiance=bf0db94711a72390e48b92e1a4b8049c6e4e4b4c7c5b6ecf7f60ecf43ecae037
+  structure ffv1,40,30,24/1,2 audio=4000/ch mkv=86211469717e541442b7eb66e7af83d2fff8e3478134f937ce00995a400a16fc
+  movie/sequence/desert/linear/0000 count=2 residual=5.684341886080802e-14 radiance=1bd950d0963379fd8965cae011bfa3e2e33a391f359fe70669eb01be43d2d880
+  movie/sequence/desert/linear/0001 count=4 residual=2.2737367544323206e-13 radiance=851749530509cd63bb0017c6e8eee23905f7be1f43491108f8c0608fc2db4502
+  desert ffv1,40,30,24/1,2 audio=4000/ch mkv=1699b31de54249af5a40a42ca157af19ac4104698311fc470c142dc7a57b1e3c

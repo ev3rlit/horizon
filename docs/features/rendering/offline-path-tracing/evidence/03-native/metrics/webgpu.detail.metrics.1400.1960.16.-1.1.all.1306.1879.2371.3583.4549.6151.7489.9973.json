@@ -1,0 +1,1927 @@
+{
+  "options": {
+    "api": "webgpu",
+    "shot": "detail",
+    "mode": "metrics",
+    "size": [
+      1400,
+      1960
+    ],
+    "start": -1,
+    "count": 1,
+    "spp": 16,
+    "zone": "all",
+    "regions": [
+      {
+        "name": "detail",
+        "zone": "left",
+        "size": [
+          1400,
+          1960
+        ],
+        "tile": {
+          "x": 457,
+          "y": 924,
+          "width": 54,
+          "height": 78
+        },
+        "roi": [
+          471,
+          938,
+          26,
+          50
+        ],
+        "offset": 0,
+        "seeds": [
+          1306,
+          1879,
+          2371,
+          3583,
+          4549,
+          6151,
+          7489,
+          9973
+        ]
+      },
+      {
+        "name": "detail",
+        "zone": "right",
+        "size": [
+          1400,
+          1960
+        ],
+        "tile": {
+          "x": 864,
+          "y": 902,
+          "width": 54,
+          "height": 78
+        },
+        "roi": [
+          878,
+          916,
+          26,
+          50
+        ],
+        "offset": 11700,
+        "seeds": [
+          1306,
+          1879,
+          2371,
+          3583,
+          4549,
+          6151,
+          7489,
+          9973
+        ]
+      },
+      {
+        "name": "detail",
+        "zone": "seam",
+        "size": [
+          1400,
+          1960
+        ],
+        "tile": {
+          "x": 635,
+          "y": 1002,
+          "width": 65,
+          "height": 65
+        },
+        "roi": [
+          649,
+          1016,
+          37,
+          37
+        ],
+        "offset": 23400,
+        "seeds": [
+          1306,
+          1879,
+          2371,
+          3583,
+          4549,
+          6151,
+          7489,
+          9973
+        ]
+      }
+    ],
+    "seeds": [
+      1306,
+      1879,
+      2371,
+      3583,
+      4549,
+      6151,
+      7489,
+      9973
+    ]
+  },
+  "results": [
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "cdcdd3aca6ea59449d5cf7c780325719d3a15ecd3d2e00d4a58a5a3c97ad3e43",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "51a848f5ec7584fefdb66691bfcef64a4ee8c2a66cb0b60f3f54a8a3fa312986",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "left",
+      "spp": 16,
+      "seed": 1306,
+      "width": 54,
+      "height": 78,
+      "key": "a6e9149b8e23e16c39df69d91ce4f11d1d1104ff09055558d512c7e80ea97a5c",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 3916,
+      "mean": [
+        91.9853239207375,
+        61.64757389252324,
+        4.190521955692918
+      ],
+      "rgb": "88342a2529e1c2d9c03dc44211cb0dbc3dd774dcf32addeaa0a746f88fd3315b",
+      "stats": {
+        "uploads": 1,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 10,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 652.1999999880791,
+        "traceMs": 73.80000001192093,
+        "restoreMs": 157.5999999642372,
+        "totalMs": 893.0999999642372
+      },
+      "elapsed": 8068.5,
+      "metrics": {
+        "name": "detail",
+        "zone": "left",
+        "seed": 1306,
+        "spp": 16,
+        "raw": {
+          "rmse": 17.120371613134047,
+          "nrmse": 0.22273181960919092,
+          "bias": 0.0020791940218987774,
+          "Y": 75.08751258253086,
+          "hash": "8ad54632cf9a5155cb8d30ca6c8e1e4113047d7d0d9419d9dfb87d900acf99d4"
+        },
+        "restored": {
+          "rmse": 9.307253947804561,
+          "nrmse": 0.12108508239207835,
+          "bias": -0.0004739210937548435,
+          "Y": 75.08751258253086,
+          "hash": "1cfa7c926c450233549651e601fbcf5a935e7bdfaedfcc85d6615a270ee27e1f"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "cdcdd3aca6ea59449d5cf7c780325719d3a15ecd3d2e00d4a58a5a3c97ad3e43",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "4927252f904627729dc4e32230156e8b620ad69f362422e4a1e0f92ec6105214",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "left",
+      "spp": 16,
+      "seed": 1879,
+      "width": 54,
+      "height": 78,
+      "key": "4b4563304db282c6efe982ed772cea313635fed578a270b8f828906161beb8b9",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 3916,
+      "mean": [
+        91.88797697186206,
+        61.73745893619605,
+        4.229029964544879
+      ],
+      "rgb": "2ae16e75b88e1599d09667c54d78fe5814812af76cff1652b6291a31068f6c38",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.19999998807907104,
+        "traceMs": 58.30000001192093,
+        "restoreMs": 2.599999964237213,
+        "totalMs": 63
+      },
+      "elapsed": 71.39999997615814,
+      "metrics": {
+        "name": "detail",
+        "zone": "left",
+        "seed": 1879,
+        "spp": 16,
+        "raw": {
+          "rmse": 17.23307295565469,
+          "nrmse": 0.22419803632803623,
+          "bias": 0.00819818091947416,
+          "Y": 75.08751258253086,
+          "hash": "89bead1b5acec7c5cd98128dbf8fdf294668cf1a5444b70d4024092a4658eaac"
+        },
+        "restored": {
+          "rmse": 8.902874177507837,
+          "nrmse": 0.11582420113981398,
+          "bias": 0.003709958328686776,
+          "Y": 75.08751258253086,
+          "hash": "cc57e3abda74e2848ca4a8efcf1a9f8d695a6cbd4c19ce21eecddf84f69f711c"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "cdcdd3aca6ea59449d5cf7c780325719d3a15ecd3d2e00d4a58a5a3c97ad3e43",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "8ebde3db299db14eb1b5a4353428c699a2df3c0aa43f26c22869c3eb34e9164c",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "left",
+      "spp": 16,
+      "seed": 2371,
+      "width": 54,
+      "height": 78,
+      "key": "629263bfdbf821718ff546aacc8e2bbec42343288963c5cb53f7ea7b60187ed7",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 3916,
+      "mean": [
+        91.84993129336559,
+        61.35911975635752,
+        4.191100225174464
+      ],
+      "rgb": "52ad5401e8e46085d01c65e25186c895a59ee8229fa46897e099b1d83d715d62",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.30000001192092896,
+        "traceMs": 54.69999998807907,
+        "restoreMs": 2.099999964237213,
+        "totalMs": 59.09999996423721
+      },
+      "elapsed": 66.69999998807907,
+      "metrics": {
+        "name": "detail",
+        "zone": "left",
+        "seed": 2371,
+        "spp": 16,
+        "raw": {
+          "rmse": 17.134448384385422,
+          "nrmse": 0.22291495493743552,
+          "bias": -0.012190208204171774,
+          "Y": 75.08751258253086,
+          "hash": "b4c92d9fc107e94027d1c6442b0058da20c08263a3d5e2be1e2eca7b7726acfe"
+        },
+        "restored": {
+          "rmse": 9.942649283956019,
+          "nrmse": 0.1293514192795112,
+          "bias": -0.013149121223649205,
+          "Y": 75.08751258253086,
+          "hash": "ef556131d7ddbc077a65445bb06fc60212ee9f3463141e5f510e48fa699e7b60"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "cdcdd3aca6ea59449d5cf7c780325719d3a15ecd3d2e00d4a58a5a3c97ad3e43",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "ffc73b490b4cade75fcd99e9c3c4039ef70dc27bf966df59eeb62e3180cb3313",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "left",
+      "spp": 16,
+      "seed": 3583,
+      "width": 54,
+      "height": 78,
+      "key": "7d53fc8f42ba85c7a3b9209876265c47c9403aed3f55e6eacd5030f071e0d873",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 3916,
+      "mean": [
+        91.69529621749786,
+        61.77674474940164,
+        4.148701338996081
+      ],
+      "rgb": "780a675ca1ea30e565e26333c8aa2c81fe8b3210149dd21a8eb2b58c3e2a366f",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.30000001192092896,
+        "traceMs": 55.19999998807907,
+        "restoreMs": 2.099999964237213,
+        "totalMs": 59.5
+      },
+      "elapsed": 65.89999997615814,
+      "metrics": {
+        "name": "detail",
+        "zone": "left",
+        "seed": 3583,
+        "spp": 16,
+        "raw": {
+          "rmse": 16.751415783392485,
+          "nrmse": 0.21793179510208774,
+          "bias": -0.001783166072437238,
+          "Y": 75.08751258253086,
+          "hash": "8879f20b832a73bf0dbdb6456a4d6f839e63128fd537f6c050f350f1726936d4"
+        },
+        "restored": {
+          "rmse": 9.116732692238225,
+          "nrmse": 0.11860644776396297,
+          "bias": -0.005114898063187344,
+          "Y": 75.08751258253086,
+          "hash": "7728e61b6ae16c66d2171c193e33a3082af0db20d4d0440dbe9711cd9f62862d"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "cdcdd3aca6ea59449d5cf7c780325719d3a15ecd3d2e00d4a58a5a3c97ad3e43",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "2e4e30be403e7eae8cf43255d990f83a360552ffd94eefcade6590fae70048cc",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "left",
+      "spp": 16,
+      "seed": 4549,
+      "width": 54,
+      "height": 78,
+      "key": "543c4bb7691e127a8e2371fd640bf762ac7361b30fb30da31a17fd63bca3b790",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 3916,
+      "mean": [
+        91.90829982045105,
+        61.72958875011836,
+        4.152696460800243
+      ],
+      "rgb": "2f0602e562ac599d587a3bb7f7fa918763a859100928b5b1d5b3228c748465e9",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 1.5,
+        "traceMs": 52.19999998807907,
+        "restoreMs": 1.899999976158142,
+        "totalMs": 57.5
+      },
+      "elapsed": 63.80000001192093,
+      "metrics": {
+        "name": "detail",
+        "zone": "left",
+        "seed": 4549,
+        "spp": 16,
+        "raw": {
+          "rmse": 16.762742753635912,
+          "nrmse": 0.21807915619622673,
+          "bias": -0.008323156763823912,
+          "Y": 75.08751258253086,
+          "hash": "1820bf2e4d449a7e84cd27f2270d691998f6411c625e78b3b6c181f3472d8ca5"
+        },
+        "restored": {
+          "rmse": 9.618841465867636,
+          "nrmse": 0.12513875928846413,
+          "bias": -0.009877154535577057,
+          "Y": 75.08751258253086,
+          "hash": "18a0f4677e4b391c607bcd1b472ceece03bcfff09fb1554a27ab8b33666bd02a"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "cdcdd3aca6ea59449d5cf7c780325719d3a15ecd3d2e00d4a58a5a3c97ad3e43",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "f1adc13e6dcadaf9efac294ed38db8806af9c7a8cde5c6dc1421171d2ad89202",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "left",
+      "spp": 16,
+      "seed": 6151,
+      "width": 54,
+      "height": 78,
+      "key": "fa53501c74fc8864e1810b7e1018514f61d3bd1d193bf45bc5d8ad90b1439b87",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 3916,
+      "mean": [
+        91.9465607005835,
+        61.75852464186556,
+        4.13428560385702
+      ],
+      "rgb": "115dd6492956ae6212ec2b8bea3fc604e482d5f5e46739a40236d0c3f95dd603",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.30000001192092896,
+        "traceMs": 53.89999997615814,
+        "restoreMs": 2,
+        "totalMs": 57.89999997615814
+      },
+      "elapsed": 64.60000002384186,
+      "metrics": {
+        "name": "detail",
+        "zone": "left",
+        "seed": 6151,
+        "spp": 16,
+        "raw": {
+          "rmse": 17.75181369106548,
+          "nrmse": 0.2309467255804831,
+          "bias": 0.0004962845023745769,
+          "Y": 75.08751258253086,
+          "hash": "c547b13743a5aad3ab36936ed1aa37c04cb4a99788c402e0f77aa235ed731e88"
+        },
+        "restored": {
+          "rmse": 9.412147765960526,
+          "nrmse": 0.12244972514117093,
+          "bias": -0.0062221513516963894,
+          "Y": 75.08751258253086,
+          "hash": "9e9985d2afa0c683d20b394e9181450c2cb45e245d16f1eefa91dcd499e7c6e2"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "cdcdd3aca6ea59449d5cf7c780325719d3a15ecd3d2e00d4a58a5a3c97ad3e43",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "e8417659eeb87c0e5b5e647aca7e737530d7f132190e9b9655e85cfd4b934e54",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "left",
+      "spp": 16,
+      "seed": 7489,
+      "width": 54,
+      "height": 78,
+      "key": "1dae664eb78149c2e7e2f6e5c0aa97c39f0fc24809899199d1136755c7206ab4",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 3916,
+      "mean": [
+        91.69486304437409,
+        62.02091977762344,
+        4.155210880932657
+      ],
+      "rgb": "77cbba79f53e00a42cfc3d493ebee6ef05fb1433d45848a4691cc717c5c345c8",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.30000001192092896,
+        "traceMs": 54.60000002384186,
+        "restoreMs": 1.899999976158142,
+        "totalMs": 58.5
+      },
+      "elapsed": 65.09999996423721,
+      "metrics": {
+        "name": "detail",
+        "zone": "left",
+        "seed": 7489,
+        "spp": 16,
+        "raw": {
+          "rmse": 17.604919718242236,
+          "nrmse": 0.22903567115971085,
+          "bias": -0.00566533565989562,
+          "Y": 75.08751258253086,
+          "hash": "f18b72e9490796d74477c69998f1960ffb45110832b08b4b4513087ad62706b9"
+        },
+        "restored": {
+          "rmse": 9.492560910029928,
+          "nrmse": 0.1234958803475996,
+          "bias": -0.007476979327929439,
+          "Y": 75.08751258253086,
+          "hash": "5747ee1d0bdc059878281ffc0a3e8783500aa78e01136c6dbaa2eb65200307f3"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "cdcdd3aca6ea59449d5cf7c780325719d3a15ecd3d2e00d4a58a5a3c97ad3e43",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "e39d227e6d921280d3b321eb15e7161215e1c17d3a1ca0f8a48fb05ca6f35c47",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "left",
+      "spp": 16,
+      "seed": 9973,
+      "width": 54,
+      "height": 78,
+      "key": "48bbacd282a32d554343b296bdc6b0d1002dfb8a997239c1e04feccf59624299",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 3916,
+      "mean": [
+        91.8694246511891,
+        61.49549897176108,
+        4.242618022676623
+      ],
+      "rgb": "1d8fdc2c861ec46ac05c990b937f960718423445a625d3c3a00cea971b94d4c6",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.19999998807907104,
+        "traceMs": 54,
+        "restoreMs": 1.9000000357627869,
+        "totalMs": 57.80000001192093
+      },
+      "elapsed": 64.5,
+      "metrics": {
+        "name": "detail",
+        "zone": "left",
+        "seed": 9973,
+        "spp": 16,
+        "raw": {
+          "rmse": 17.16149759879742,
+          "nrmse": 0.2232668585573524,
+          "bias": 0.004593780596767761,
+          "Y": 75.08751258253086,
+          "hash": "f33f6fab2075280d8dcb02e0596a32785b9998d60b0f8a33be94327a13543b79"
+        },
+        "restored": {
+          "rmse": 9.47653608348495,
+          "nrmse": 0.12328740129960122,
+          "bias": 0.00045843712393083225,
+          "Y": 75.08751258253086,
+          "hash": "44dc082787c35f6a16a77946ce5d3cc285b6c15c2a074ae31083b4e7c2d66eef"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "412ce5633bdd6ad4ef9bbdc0fb85a6b7a3f65e339b713f26900f5be3ad9f6d57",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "a388d71b495046d5985d0a98041c8f0b87d125676dee6a1c695eec099d9d5f61",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "right",
+      "spp": 16,
+      "seed": 1306,
+      "width": 54,
+      "height": 78,
+      "key": "3f31cdb13d8301be3783839cafb458f85daeeeb0631c1c6271b3f24c07d88c19",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 4061,
+      "mean": [
+        46.30757779673558,
+        191.99618221478545,
+        5.784046920077951
+      ],
+      "rgb": "26c52b288db082bea72fcbb932deb5c060363632e0956c7039fd1bdfbb9d40f9",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.2999999523162842,
+        "traceMs": 60.700000047683716,
+        "restoreMs": 1.899999976158142,
+        "totalMs": 64.69999998807907
+      },
+      "elapsed": 71.40000003576279,
+      "metrics": {
+        "name": "detail",
+        "zone": "right",
+        "seed": 1306,
+        "spp": 16,
+        "raw": {
+          "rmse": 26.187549171568715,
+          "nrmse": 0.12139497478653505,
+          "bias": 0.0031157832139342215,
+          "Y": 214.88261837835338,
+          "hash": "427bd76b6b149abf6e5a7e44f68e8d5d0a9cab093cddb67f59d2d7db289b5d59"
+        },
+        "restored": {
+          "rmse": 9.462774723505332,
+          "nrmse": 0.043865628335229896,
+          "bias": 0.0018340937486787656,
+          "Y": 214.88261837835338,
+          "hash": "3d5daca7aa17972d329ac0428de9bba170258d37cf6d8c12d90134a5e9e8ce76"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "412ce5633bdd6ad4ef9bbdc0fb85a6b7a3f65e339b713f26900f5be3ad9f6d57",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "54b6936cbb6d0cb2ad11baffa7a104925499c283571784ecc6bb9f76717bfb4f",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "right",
+      "spp": 16,
+      "seed": 1879,
+      "width": 54,
+      "height": 78,
+      "key": "14c570970d440913f6d92a3425a3147c8ca5a0989c39ef83bba3faaf8f5bf9b2",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 4061,
+      "mean": [
+        46.6554638765099,
+        191.68074758462024,
+        5.631219850502329
+      ],
+      "rgb": "a730dd37231b09aa0edbb95e31033b7ebe7443c620dec05be55d472016794662",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.30000001192092896,
+        "traceMs": 57.5,
+        "restoreMs": 2,
+        "totalMs": 61.5
+      },
+      "elapsed": 68.09999996423721,
+      "metrics": {
+        "name": "detail",
+        "zone": "right",
+        "seed": 1879,
+        "spp": 16,
+        "raw": {
+          "rmse": 25.32699908152871,
+          "nrmse": 0.11740580971428866,
+          "bias": -0.0011812058612349688,
+          "Y": 214.88261837835338,
+          "hash": "85a657e59cd062693c3677d6d746bab25a8ab230ae629a333b5c8cc092365c74"
+        },
+        "restored": {
+          "rmse": 9.00938444238954,
+          "nrmse": 0.04176389283551133,
+          "bias": -0.0028331615801629787,
+          "Y": 214.88261837835338,
+          "hash": "2b907f87ca198a116577261da13a53c0d62d6e38c948a230e29be0640573f9c5"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "412ce5633bdd6ad4ef9bbdc0fb85a6b7a3f65e339b713f26900f5be3ad9f6d57",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "d7aebaf6484691f3a1b86cd49695bf3b51ec2288daf807dc837b6ed367144777",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "right",
+      "spp": 16,
+      "seed": 2371,
+      "width": 54,
+      "height": 78,
+      "key": "184cbe70b916433c19d308fcbe26ef2114ba07a615a3d0461254341c6a017eb6",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 4061,
+      "mean": [
+        46.21100822224123,
+        191.58388405548436,
+        5.734765683793412
+      ],
+      "rgb": "9625b4eac8743eb0131a308c6541054d6f329776e91317a1d7e428f250d52c60",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.19999998807907104,
+        "traceMs": 55.90000003576279,
+        "restoreMs": 1.899999976158142,
+        "totalMs": 59.80000001192093
+      },
+      "elapsed": 66.19999998807907,
+      "metrics": {
+        "name": "detail",
+        "zone": "right",
+        "seed": 2371,
+        "spp": 16,
+        "raw": {
+          "rmse": 25.02641885172159,
+          "nrmse": 0.11601244032413657,
+          "bias": -0.003965605189889503,
+          "Y": 214.88261837835338,
+          "hash": "b6d1f3face03361d6ce258797e869f4522ddcfe504bbba330eabf40915cc6b8c"
+        },
+        "restored": {
+          "rmse": 9.464169222976219,
+          "nrmse": 0.043872092675477974,
+          "bias": -0.005067223755316739,
+          "Y": 214.88261837835338,
+          "hash": "32c8122e0293332ea74ea2037c0ee32d3278174a51ac10a2c061951591609b7d"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "412ce5633bdd6ad4ef9bbdc0fb85a6b7a3f65e339b713f26900f5be3ad9f6d57",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "e2457ad54921ced59019699dd11f809d2ee3fa7306d66bc9793680a7a852cde0",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "right",
+      "spp": 16,
+      "seed": 3583,
+      "width": 54,
+      "height": 78,
+      "key": "2a3d0bfacfac62a0cfc6e23666d2410b60ffc4e110183580cbe8a6ce6b1b227a",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 4061,
+      "mean": [
+        46.230487854883016,
+        191.78392635251436,
+        5.681246049865424
+      ],
+      "rgb": "264d2cc90dd177fc725284ac3f60106b155c76ec483db4c2ec6be75aad72f3e9",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 2.100000023841858,
+        "traceMs": 56.5,
+        "restoreMs": 1.7999999523162842,
+        "totalMs": 62.10000002384186
+      },
+      "elapsed": 68.5,
+      "metrics": {
+        "name": "detail",
+        "zone": "right",
+        "seed": 3583,
+        "spp": 16,
+        "raw": {
+          "rmse": 25.402692431982263,
+          "nrmse": 0.11775669372827624,
+          "bias": -0.002084793638556994,
+          "Y": 214.88261837835338,
+          "hash": "c17f90affb686bd83f8b9d7f64278002c51bbe0139fdcacc44ea8cd62115d017"
+        },
+        "restored": {
+          "rmse": 8.802338777062245,
+          "nrmse": 0.040804112171906645,
+          "bias": -0.0034434722720318063,
+          "Y": 214.88261837835338,
+          "hash": "81ab390a926bfac35c0e30e2e531dbf0a83435017a87123b190af841c5b0b9bc"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "412ce5633bdd6ad4ef9bbdc0fb85a6b7a3f65e339b713f26900f5be3ad9f6d57",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "2a502e3a7e02bcb97380139abf26705f075befa86a8cd1dc6d28b7490395d37d",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "right",
+      "spp": 16,
+      "seed": 4549,
+      "width": 54,
+      "height": 78,
+      "key": "caf86b67a5e73233336eda28b35d9c2b0ab224bcaf708f583321a4aba4cf2c4e",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 4061,
+      "mean": [
+        46.48157304961231,
+        191.81660759977783,
+        5.76152787957209
+      ],
+      "rgb": "b02d64246b0770b7c74a159d6adb5f447041a7b01fb43e86a0204a19e753bcf5",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.30000001192092896,
+        "traceMs": 57.40000003576279,
+        "restoreMs": 1.7999999523162842,
+        "totalMs": 61.200000047683716
+      },
+      "elapsed": 67.69999998807907,
+      "metrics": {
+        "name": "detail",
+        "zone": "right",
+        "seed": 4549,
+        "spp": 16,
+        "raw": {
+          "rmse": 24.937439124929572,
+          "nrmse": 0.11559996599827804,
+          "bias": -0.0032677405501116722,
+          "Y": 214.88261837835338,
+          "hash": "2e095304f5936579a53e7e522f5d1a2678a98ea08d8e21c5b9baf356a61722e5"
+        },
+        "restored": {
+          "rmse": 9.1523051033305,
+          "nrmse": 0.042426415697720946,
+          "bias": -0.004295374204802495,
+          "Y": 214.88261837835338,
+          "hash": "d39036773bd3fa7de1cd63723e8624ffd815692c0adfdfb6a0e39e1e1d64da53"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "412ce5633bdd6ad4ef9bbdc0fb85a6b7a3f65e339b713f26900f5be3ad9f6d57",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "a964c4424741a7c917c1d02f043998a31294f9ddf5caba00cb30cb4e45482a18",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "right",
+      "spp": 16,
+      "seed": 6151,
+      "width": 54,
+      "height": 78,
+      "key": "0204af13b3e792c0e4a11f7f176c1100ea2a0897a6372494eaceb4fa73390a38",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 4061,
+      "mean": [
+        46.442835274358536,
+        192.1972062440165,
+        5.68494798315687
+      ],
+      "rgb": "94213558c60baf59bf611d0bc7e53b8ad5cb6db174cf68cabdb5812618882eea",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.30000001192092896,
+        "traceMs": 58,
+        "restoreMs": 1.699999988079071,
+        "totalMs": 61.69999998807907
+      },
+      "elapsed": 68,
+      "metrics": {
+        "name": "detail",
+        "zone": "right",
+        "seed": 6151,
+        "spp": 16,
+        "raw": {
+          "rmse": 25.53284525527797,
+          "nrmse": 0.11836003001602372,
+          "bias": 0.0018505661565339463,
+          "Y": 214.88261837835338,
+          "hash": "e9ba30c69e9545a7864534d14b6fd6194af96254091381f3f835845ef566ffff"
+        },
+        "restored": {
+          "rmse": 10.22229933972897,
+          "nrmse": 0.04738647982966159,
+          "bias": -0.00041268710411592477,
+          "Y": 214.88261837835338,
+          "hash": "894409d3ace98bf37e8c1406606cb10d57b16629872bbbaaa8b48a0968502d8e"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "412ce5633bdd6ad4ef9bbdc0fb85a6b7a3f65e339b713f26900f5be3ad9f6d57",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "89838ccd9c909e1478574aa32fb7aa5f15539c07e00e17e2edccbb838a1c0a46",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "right",
+      "spp": 16,
+      "seed": 7489,
+      "width": 54,
+      "height": 78,
+      "key": "f403f4ef64a1a3afb57241a748f4e208c492a7583c828d16a880e3ed7067e535",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 4061,
+      "mean": [
+        46.59748953118586,
+        191.78774081504503,
+        5.716486492604344
+      ],
+      "rgb": "45f22b05f1da28f7a8bedfb2ea40fcecfb73dda154c75a097b97d483e34100f6",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.19999998807907104,
+        "traceMs": 56.10000002384186,
+        "restoreMs": 1.7999999523162842,
+        "totalMs": 59.80000001192093
+      },
+      "elapsed": 66.39999997615814,
+      "metrics": {
+        "name": "detail",
+        "zone": "right",
+        "seed": 7489,
+        "spp": 16,
+        "raw": {
+          "rmse": 24.627519157785848,
+          "nrmse": 0.11416330133176919,
+          "bias": 0.002798573557116169,
+          "Y": 214.88261837835338,
+          "hash": "f9e91f3843ccac645e3891af11ba31db8c0138093637b3aabbba9c23e933973e"
+        },
+        "restored": {
+          "rmse": 9.607543823630511,
+          "nrmse": 0.0445367198201347,
+          "bias": 0.0006474310232486688,
+          "Y": 214.88261837835338,
+          "hash": "2a1345e9889f28c857c7ac48fdd4e09ab33f71267522cee8f7643d35f9ca960c"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "412ce5633bdd6ad4ef9bbdc0fb85a6b7a3f65e339b713f26900f5be3ad9f6d57",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "511e43a3a3ae533ecc14ebd7f37e0387028a9956f9a09844a6ff06ef53891d43",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "right",
+      "spp": 16,
+      "seed": 9973,
+      "width": 54,
+      "height": 78,
+      "key": "b4e721007efba596b559f0706c28fcd63ab2ebafcb8540b574a09695b81e2830",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67392,
+      "hit": 4061,
+      "mean": [
+        46.44289276017989,
+        191.57744352667817,
+        5.7045887568511535
+      ],
+      "rgb": "436dcc7f7fab5258428c20259561f4156adebb7cfcd2e2c7ff044c883e1d8019",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111906432,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.40000003576278687,
+        "traceMs": 58.69999998807907,
+        "restoreMs": 1.800000011920929,
+        "totalMs": 62.5
+      },
+      "elapsed": 68.90000003576279,
+      "metrics": {
+        "name": "detail",
+        "zone": "right",
+        "seed": 9973,
+        "spp": 16,
+        "raw": {
+          "rmse": 25.178256629410846,
+          "nrmse": 0.11671629936315815,
+          "bias": 0.001224563122764995,
+          "Y": 214.88261837835338,
+          "hash": "da8839cfbdd159e02b42520c7fdffe3b2c0aeb887407655e59fdd04f53f4c99c"
+        },
+        "restored": {
+          "rmse": 8.307003847619784,
+          "nrmse": 0.03850793810549799,
+          "bias": -0.0006157075342224976,
+          "Y": 214.88261837835338,
+          "hash": "6562008748cacdb8c3215f32d57c9340eeb8ac199ddea9c14108a1a626a7d10d"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "5f6987062dfb478ae10dda590ded5c696555804eb0ded4cb785f2b438526743c",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "a2012005c0ea8fd594e61cc1098ab833c6ef4effe8428841bc60c8bf30a44acd",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "seam",
+      "spp": 16,
+      "seed": 1306,
+      "width": 65,
+      "height": 65,
+      "key": "3ed40b4977be0fae2bb05d1a1bf5792196b56aabdf36b4566d9c615d8bac2bde",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67600,
+      "hit": 4225,
+      "mean": [
+        208.32564102564103,
+        39.12488343997896,
+        7.072878843165589
+      ],
+      "rgb": "7608f64850528c6237e2b9d9e52856cb1e94496d4cad9221012dd6cb0f65ea66",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111914544,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.30000001192092896,
+        "traceMs": 87.5,
+        "restoreMs": 1.7999999523162842,
+        "totalMs": 91.30000001192093
+      },
+      "elapsed": 97.69999998807907,
+      "metrics": {
+        "name": "detail",
+        "zone": "seam",
+        "seed": 1306,
+        "spp": 16,
+        "raw": {
+          "rmse": 99.75660804971093,
+          "nrmse": 0.07599671516758313,
+          "bias": 0.01273433527542376,
+          "Y": 426.0240903702187,
+          "hash": "57ff717aabe0e8a032839d97d8e7f08d3dac0e10c47294a9d19be7422961d9c9"
+        },
+        "restored": {
+          "rmse": 95.45318210452665,
+          "nrmse": 0.07271827334608512,
+          "bias": 0.011029625853502043,
+          "Y": 426.0240903702187,
+          "hash": "62536e01b0c8b3e477503a3e797620bcaac6a0d47fdbb753fbea6f708b3aaa1b"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "5f6987062dfb478ae10dda590ded5c696555804eb0ded4cb785f2b438526743c",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "26931e69bcddd3d201e964217c7bc09e87ca02181cc5494d3ade8da987b14459",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "seam",
+      "spp": 16,
+      "seed": 1879,
+      "width": 65,
+      "height": 65,
+      "key": "2ac00964da4bd39de71a134d09fb1c87616b2765019aca2afcf2b8b580da139e",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67600,
+      "hit": 4225,
+      "mean": [
+        206.41333333333333,
+        38.76802901029048,
+        7.140200348235107
+      ],
+      "rgb": "34f31a6c59b8d38fcf4ee69aaee68f10aef9b317071ca5dbe2466ebeda6a2ef1",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111914544,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.19999998807907104,
+        "traceMs": 89.19999998807907,
+        "restoreMs": 1.699999988079071,
+        "totalMs": 92.69999998807907
+      },
+      "elapsed": 99.30000001192093,
+      "metrics": {
+        "name": "detail",
+        "zone": "seam",
+        "seed": 1879,
+        "spp": 16,
+        "raw": {
+          "rmse": 98.51970592328944,
+          "nrmse": 0.07505441670305445,
+          "bias": 0.0006290494714504697,
+          "Y": 426.0240903702187,
+          "hash": "9fc762180cd620c256fd515704f4336f43018f32f6a9d558208bcea6c4e8bdf3"
+        },
+        "restored": {
+          "rmse": 94.07664229687109,
+          "nrmse": 0.0716695959128357,
+          "bias": -0.001515593710507191,
+          "Y": 426.0240903702187,
+          "hash": "145acb0d1eab83f2e24d4a36b15110e3ea2851b00f9ae4a6b4bc165f9d9b18c9"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "5f6987062dfb478ae10dda590ded5c696555804eb0ded4cb785f2b438526743c",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "8777c63c64c1ca0227771c7accc268a5a45fcc56ca68b2a478f2f460ef2a5bd6",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "seam",
+      "spp": 16,
+      "seed": 2371,
+      "width": 65,
+      "height": 65,
+      "key": "69558844973aec323285bf65894ecc7855489bbd2c1c0bd682f63bf628931312",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67600,
+      "hit": 4225,
+      "mean": [
+        206.23948717948718,
+        38.76483493081152,
+        7.125116303785866
+      ],
+      "rgb": "a0b8574f8fd49fa4486d846e6a4e05745b72acfd0cba27ff1d07132ac10c35eb",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111914544,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 1.899999976158142,
+        "traceMs": 90.20000004768372,
+        "restoreMs": 1.899999976158142,
+        "totalMs": 95.60000002384186
+      },
+      "elapsed": 102.30000001192093,
+      "metrics": {
+        "name": "detail",
+        "zone": "seam",
+        "seed": 2371,
+        "spp": 16,
+        "raw": {
+          "rmse": 89.49595207151413,
+          "nrmse": 0.06817992823935276,
+          "bias": -0.002590002110399921,
+          "Y": 426.0240903702187,
+          "hash": "4d2decfa056185d6ea237cfbe412f1bea2ec1a7514ed2e041a419fe77979cc0d"
+        },
+        "restored": {
+          "rmse": 86.16011964550026,
+          "nrmse": 0.06563861983199158,
+          "bias": -0.003665128943093091,
+          "Y": 426.0240903702187,
+          "hash": "2e39e013aba0ce97346dbdfa5616bc88538ba571bb250403b932c766616fdae7"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "5f6987062dfb478ae10dda590ded5c696555804eb0ded4cb785f2b438526743c",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "43413f3a358d418fa013fc114afb73a494a17e068667f6a52550cdae72e9d36d",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "seam",
+      "spp": 16,
+      "seed": 3583,
+      "width": 65,
+      "height": 65,
+      "key": "a19ea134b859da60531e8d933fbfcb054ef45efd09df1cba39b99dba2b91fe43",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67600,
+      "hit": 4225,
+      "mean": [
+        206.52923076923076,
+        38.998713191550806,
+        7.072180291882129
+      ],
+      "rgb": "98112382c1dd115f3d0f406765e96fc5be7d735c3076b30ee9d752ee7aee4373",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111914544,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.40000003576278687,
+        "traceMs": 87.89999997615814,
+        "restoreMs": 1.800000011920929,
+        "totalMs": 91.80000001192093
+      },
+      "elapsed": 98.19999998807907,
+      "metrics": {
+        "name": "detail",
+        "zone": "seam",
+        "seed": 3583,
+        "spp": 16,
+        "raw": {
+          "rmse": 88.30383092153309,
+          "nrmse": 0.06727174487935705,
+          "bias": -0.010984976579491552,
+          "Y": 426.0240903702187,
+          "hash": "752747a210535e2972438326e3e06adc89e7cf08a04616ea4dbef4aa3af2c3e0"
+        },
+        "restored": {
+          "rmse": 83.38753659967315,
+          "nrmse": 0.06352640683546315,
+          "bias": -0.012723619502271423,
+          "Y": 426.0240903702187,
+          "hash": "c7dd0865a5f90d1a70d3cd104d437859cf2bf0cfd4e5ecb1c5a02d47ae82c4e1"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "5f6987062dfb478ae10dda590ded5c696555804eb0ded4cb785f2b438526743c",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "ee44cd1c4a37504a11752d423caf21f7b812aa9ab136684d1a990124cea8805f",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "seam",
+      "spp": 16,
+      "seed": 4549,
+      "width": 65,
+      "height": 65,
+      "key": "858b37b7c84d60022099c101c5bf7061fdb55a3bc726fd7de2ee920b947abada",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67600,
+      "hit": 4225,
+      "mean": [
+        206.0076923076923,
+        38.782718256610146,
+        7.123184086234927
+      ],
+      "rgb": "c42ccc9119d9a8c5ea6460702f7e891a9c11232f97f06c875d055eb807bd0f43",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111914544,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.3999999761581421,
+        "traceMs": 88.60000002384186,
+        "restoreMs": 2.099999964237213,
+        "totalMs": 92.79999995231628
+      },
+      "elapsed": 99.60000002384186,
+      "metrics": {
+        "name": "detail",
+        "zone": "seam",
+        "seed": 4549,
+        "spp": 16,
+        "raw": {
+          "rmse": 87.95940481675018,
+          "nrmse": 0.06700935371456902,
+          "bias": -0.004669847041637471,
+          "Y": 426.0240903702187,
+          "hash": "6a34c85c988b7c3dbf417972a3ffe297fb7e5ff5db6f3774102b19805a775906"
+        },
+        "restored": {
+          "rmse": 83.17411902143189,
+          "nrmse": 0.06336382076500179,
+          "bias": -0.006408129294103743,
+          "Y": 426.0240903702187,
+          "hash": "72a413126a07aac5f876b35a4a6a11c81a6e17e99abd36856b6d69824ef30aaf"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "5f6987062dfb478ae10dda590ded5c696555804eb0ded4cb785f2b438526743c",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "b40594bd570e9171550582b4a38ecad0fe2b4e01befbc628c8b485bce51d0037",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "seam",
+      "spp": 16,
+      "seed": 6151,
+      "width": 65,
+      "height": 65,
+      "key": "cb70a0f4a794dc1252ad80d425b185f59cedd04ab6bb51d788f763f051e699c6",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67600,
+      "hit": 4225,
+      "mean": [
+        206.87692307692308,
+        38.5904742642376,
+        7.145880225449956
+      ],
+      "rgb": "08a434a26d9c02e8736323dbea2659301660271115bae1863feecf5983af0fc7",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111914544,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.40000003576278687,
+        "traceMs": 88.19999998807907,
+        "restoreMs": 2,
+        "totalMs": 92.30000001192093
+      },
+      "elapsed": 98.39999997615814,
+      "metrics": {
+        "name": "detail",
+        "zone": "seam",
+        "seed": 6151,
+        "spp": 16,
+        "raw": {
+          "rmse": 92.97501569948646,
+          "nrmse": 0.07083035323629287,
+          "bias": -0.0035083994859760512,
+          "Y": 426.0240903702187,
+          "hash": "ed3080af24ee321d9c373b75e98c84632d7bc08ca80cd0db549598882d422135"
+        },
+        "restored": {
+          "rmse": 87.34579831913064,
+          "nrmse": 0.06654189517586918,
+          "bias": -0.0047990788470191476,
+          "Y": 426.0240903702187,
+          "hash": "a46e9f8e7d9bbdca71c63ba57d89ca70f44b78f44c004f4cf62a6866a60df0ab"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "5f6987062dfb478ae10dda590ded5c696555804eb0ded4cb785f2b438526743c",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "1a5bc3e9a82ade0b44655c2d2c0f039fc68cee73beea89306a8ac6156cf043c8",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "seam",
+      "spp": 16,
+      "seed": 7489,
+      "width": 65,
+      "height": 65,
+      "key": "0e904fad17a728dfe04c8c96e1f7e79587d5fc29b4dd724e41fabd4ddffb247d",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67600,
+      "hit": 4225,
+      "mean": [
+        206.065641025641,
+        38.45302876261486,
+        7.104464070900944
+      ],
+      "rgb": "2ef5580fd3002f0997638bf95a47344bf3be5d42395adbc2f1b389662dd9ddf7",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111914544,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.30000001192092896,
+        "traceMs": 90.09999996423721,
+        "restoreMs": 1.699999988079071,
+        "totalMs": 93.80000001192093
+      },
+      "elapsed": 99.89999997615814,
+      "metrics": {
+        "name": "detail",
+        "zone": "seam",
+        "seed": 7489,
+        "spp": 16,
+        "raw": {
+          "rmse": 90.85147221984133,
+          "nrmse": 0.06921259244707129,
+          "bias": -0.005751563373078798,
+          "Y": 426.0240903702187,
+          "hash": "c9230bd3d501f0b9594ae967682a1350a28b8da90040ff16151794321e24be9e"
+        },
+        "restored": {
+          "rmse": 87.43445392948806,
+          "nrmse": 0.06660943491383806,
+          "bias": -0.007113999425385625,
+          "Y": 426.0240903702187,
+          "hash": "cfda9257649ebafa39d8c5dcb32afb4d989c581f32b5d55a28df06be709369bc"
+        }
+      }
+    },
+    {
+      "api": "webgpu",
+      "shot": "detail",
+      "guideKey": "5f6987062dfb478ae10dda590ded5c696555804eb0ded4cb785f2b438526743c",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "868063b6c2990a745f5ec112371f1d1c4db2e97dfdc82778c60cd3d7bc0e233a",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "seam",
+      "spp": 16,
+      "seed": 9973,
+      "width": 65,
+      "height": 65,
+      "key": "04d8560dca09c07bd88b056b1167e967c1e66a99900f80d24ebbecdc90d12fe5",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 67600,
+      "hit": 4225,
+      "mean": [
+        207.97794871794872,
+        38.570911990918816,
+        7.1562853173303225
+      ],
+      "rgb": "e5dfc7a886577a1841f0779fc76ebc3ce2a9539b2e70a8e7e951bc1a89a19d00",
+      "stats": {
+        "uploads": 0,
+        "bytes": 111914544,
+        "submissions": 2,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 6,
+        "readbacks": 2,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.3999999761581421,
+        "traceMs": 91.20000004768372,
+        "restoreMs": 1.899999976158142,
+        "totalMs": 95
+      },
+      "elapsed": 101.10000002384186,
+      "metrics": {
+        "name": "detail",
+        "zone": "seam",
+        "seed": 9973,
+        "spp": 16,
+        "raw": {
+          "rmse": 96.00099442602937,
+          "nrmse": 0.07313560847582198,
+          "bias": -0.00008920175200362654,
+          "Y": 426.0240903702187,
+          "hash": "adfe9b150e7c9d1e5fedc80b0a5ab26302aefee0e73cdd10ca2cd00ad76de1e8"
+        },
+        "restored": {
+          "rmse": 91.91455864824879,
+          "nrmse": 0.07002247439953246,
+          "bias": -0.0015002208451490523,
+          "Y": 426.0240903702187,
+          "hash": "bde2630fedbf041edfeb704faeb84402d2e841e310997967b9bc75bc3727bea3"
+        }
+      }
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "bundle": "d9731aaa55a77db771b536c8745c898b15331e1ac8c58c95b9d18600f622ef12",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113"
+}

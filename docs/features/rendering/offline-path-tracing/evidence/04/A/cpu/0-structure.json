@@ -1,0 +1,310 @@
+{
+  "name": "structure",
+  "started": "2026-12-29T11:43:47.540Z",
+  "frame": {
+    "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+    "viewKey": "d01a37af240573dccb0a669916b23bd141c7e80927298937e8b57ac8c86df3ad",
+    "time": 7.68,
+    "size": [
+      1024,
+      1536
+    ]
+  },
+  "seed": 1306,
+  "reference": "3aca23cd3ff53c07565fd4826b70d6587deeae9245430b0c3d789a98ab33aa90",
+  "report": {
+    "cut": {
+      "signature": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+      "vertices": 16219,
+      "triangles": 19230,
+      "instancedVertices": 1436742,
+      "instancedTriangles": 2220264
+    },
+    "triangles": 2220264,
+    "vertexAndIndexBytes": 1458312,
+    "bvhBytes": 1617592,
+    "emitterBytes": 17762016,
+    "emitters": 3944,
+    "workers": 8,
+    "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+    "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+    "cachedGeometry": false,
+    "rays": 1780629923,
+    "visibility": 522288763,
+    "paths": 402653184,
+    "centerRays": 1572864
+  },
+  "before": {
+    "signature": "2f22c92213b51911862ced496045dfda299d67bf12acc85a0024d68fddf4a53c",
+    "vertices": 14286,
+    "triangles": 16014,
+    "instancedVertices": 143172,
+    "instancedTriangles": 87156
+  },
+  "storage": {
+    "filmBytes": 226492416,
+    "accumulatorScratchBytes": 163577856,
+    "rgbBytes": 4718592,
+    "pngBytes": 3923121,
+    "channelBytes": 231211008,
+    "checkpointBytes": 0
+  },
+  "variance": {
+    "mean": 4142.283511468965,
+    "roi": {
+      "wall": 92.22335518277673,
+      "ring": 4447.758951336695,
+      "bridge": 1153.4757627584947
+    }
+  },
+  "firstTile": {
+    "tile": 0,
+    "count": 4,
+    "paths": 4096,
+    "seconds": 5.520395125
+  },
+  "prefixes": [
+    {
+      "count": 16,
+      "seconds": 27.354765292,
+      "evaluatedS": 27.360368917,
+      "ok": false,
+      "errors": {
+        "wall": {
+          "rmse": 2.261216420601768,
+          "nrmse": 0.091719641494425,
+          "bias": -0.0006025030922227054,
+          "Y": 11.047389841613962
+        },
+        "ring": {
+          "rmse": 15.998467458958359,
+          "nrmse": 0.07405576418660564,
+          "bias": 0.0012007485077277589,
+          "Y": 146.51672215340767
+        },
+        "bridge": {
+          "rmse": 10.948045933579891,
+          "nrmse": 1.12736553371862,
+          "bias": 0.08583256302760744,
+          "Y": 4.6364530513898705
+        }
+      },
+      "sha256": "5e5c17374558ec3b49620578f545d9fc22ece15f56fd5b22786693d796533e89"
+    },
+    {
+      "count": 64,
+      "seconds": 96.534816958,
+      "evaluatedS": 96.5368895,
+      "ok": false,
+      "errors": {
+        "wall": {
+          "rmse": 1.1754784932771924,
+          "nrmse": 0.04767985275779076,
+          "bias": 0.00025422095522389406,
+          "Y": 11.047389841613962
+        },
+        "ring": {
+          "rmse": 7.960593409720917,
+          "nrmse": 0.03684901881058816,
+          "bias": 0.002112528638618628,
+          "Y": 146.51672215340767
+        },
+        "bridge": {
+          "rmse": 6.742606809082313,
+          "nrmse": 0.6943140876547558,
+          "bias": 0.03359834951229763,
+          "Y": 4.6364530513898705
+        }
+      },
+      "sha256": "197374b8f642d3b868cf4e8378684306f148ac5bec248ec08022a32ce381d21b"
+    },
+    {
+      "count": 256,
+      "seconds": 381.25695587499996,
+      "evaluatedS": 381.259245917,
+      "ok": true,
+      "errors": {
+        "wall": {
+          "rmse": 0.6603180120679516,
+          "nrmse": 0.02678387207318539,
+          "bias": -0.0034179455905062293,
+          "Y": 11.047389841613962
+        },
+        "ring": {
+          "rmse": 3.972543022389363,
+          "nrmse": 0.018388618162452835,
+          "bias": -0.0008324984987187049,
+          "Y": 146.51672215340767
+        },
+        "bridge": {
+          "rmse": 1.8416213495981775,
+          "nrmse": 0.1896393610597929,
+          "bias": 0.011252319472220872,
+          "Y": 4.6364530513898705
+        }
+      },
+      "sha256": "081ba5bcc0176a4d583da15eed666d456e2fa0b1e6bacb33104db508ba8c0b72"
+    }
+  ],
+  "prepareS": 5.448343042,
+  "targetS": 381.25695587499996,
+  "publishS": 386.11623175000005,
+  "verifiedS": 386.25808070799997,
+  "rss": [
+    {
+      "stage": "call",
+      "seconds": 0.00006616700000006404,
+      "bytes": 234061824,
+      "highWaterBytes": 234061824
+    },
+    {
+      "stage": "frozen",
+      "seconds": 0.11952137500000004,
+      "bytes": 247562240,
+      "highWaterBytes": 247562240
+    },
+    {
+      "stage": "prepared",
+      "seconds": 5.448349375,
+      "bytes": 272596992,
+      "highWaterBytes": 272596992
+    },
+    {
+      "stage": "first-tile",
+      "seconds": 5.5204055830000005,
+      "bytes": 288882688,
+      "highWaterBytes": 289030144
+    },
+    {
+      "stage": "spp-16",
+      "seconds": 27.354782000000004,
+      "bytes": 530644992,
+      "highWaterBytes": 585285632
+    },
+    {
+      "stage": "spp-64",
+      "seconds": 96.534832375,
+      "bytes": 532103168,
+      "highWaterBytes": 585285632
+    },
+    {
+      "stage": "spp-256",
+      "seconds": 381.256973917,
+      "bytes": 533757952,
+      "highWaterBytes": 585285632
+    },
+    {
+      "stage": "developed",
+      "seconds": 383.61392041700003,
+      "bytes": 678756352,
+      "highWaterBytes": 678756352
+    },
+    {
+      "stage": "encoded",
+      "seconds": 383.700157375,
+      "bytes": 694501376,
+      "highWaterBytes": 694501376
+    },
+    {
+      "stage": "published",
+      "seconds": 386.116243875,
+      "bytes": 694616064,
+      "highWaterBytes": 694616064
+    },
+    {
+      "stage": "readback",
+      "seconds": 386.258089417,
+      "bytes": 756023296,
+      "highWaterBytes": 756023296
+    },
+    {
+      "stage": "checked",
+      "seconds": 386.303071458,
+      "bytes": 756056064,
+      "highWaterBytes": 756056064
+    }
+  ],
+  "publication": {
+    "schema": "film.output.2",
+    "key": "69057b9e3389b00c36ddcee32fd73400d286cca52e79e2948dde63c52d1b59e9",
+    "delivery": "2c8a0290f553ed921e2d302224b8e9eb634914a5a713403894e57945922fde8e",
+    "width": 1024,
+    "height": 1536,
+    "maxPassError": 2.4233807008389483e-27,
+    "maxRoundingError": 8.185452315956354e-12,
+    "files": [
+      {
+        "name": "emission",
+        "format": "Float64Array",
+        "components": 3,
+        "bytes": 37748736,
+        "digest": "e5bafcc3b3ed62170c874d463e2f940c5368ddf65aa17f1af61c678894930027"
+      },
+      {
+        "name": "direct",
+        "format": "Float64Array",
+        "components": 3,
+        "bytes": 37748736,
+        "digest": "6c799b83ba0c69d26567e4042ef33aa1615da8814e2efbc56a7cecfbbbc90e4d"
+      },
+      {
+        "name": "indirect",
+        "format": "Float64Array",
+        "components": 3,
+        "bytes": 37748736,
+        "digest": "72d21a77d97dcd452098f30e0088f79c3364839da05412a3a9e34528c299bf55"
+      },
+      {
+        "name": "radiance",
+        "format": "Float64Array",
+        "components": 3,
+        "bytes": 37748736,
+        "digest": "8720d05fe7b964219ff927a1b4acbeaeeca4e1b1b7d3a2bd5a6e648e73db7fc9"
+      },
+      {
+        "name": "depth",
+        "format": "Float64Array",
+        "components": 1,
+        "bytes": 12582912,
+        "digest": "c6be61315663954afdede3506d4ffb40592ed74e39bd9db2dd7c3dd485c6861c"
+      },
+      {
+        "name": "normal",
+        "format": "Float64Array",
+        "components": 3,
+        "bytes": 37748736,
+        "digest": "a7d9142bc879bbf6c749ad06e131198f5f18ea283c377bef795004ef10e0c00e"
+      },
+      {
+        "name": "instance",
+        "format": "Int32Array",
+        "components": 1,
+        "bytes": 6291456,
+        "digest": "2bdc3f38490fc8b73747eb3e6b9a7fafb308261df916edd6c76762c3208da045"
+      },
+      {
+        "name": "counts",
+        "format": "Uint32Array",
+        "components": 1,
+        "bytes": 6291456,
+        "digest": "70b96f7e6cf55412ed04407c1c63d1566c35eaca170642751dd00a16cfe7a837"
+      },
+      {
+        "name": "variance",
+        "format": "Float64Array",
+        "components": 1,
+        "bytes": 12582912,
+        "digest": "cb59b405817951bca8454ecaee17548fd6961846db1a455bf7b2261153a8835a"
+      },
+      {
+        "name": "rgb",
+        "format": "Uint8Array",
+        "components": 3,
+        "bytes": 4718592,
+        "digest": "96885fe88508090e13f25ede38b27928e3abf806268c61d9f788eae0f594c595"
+      }
+    ],
+    "preview": "1df8f8e065794905606e6bfc00748a6e5427430f0bbf450c303bcbe4f9f0ae7c.png",
+    "publication": "b4c5a21da055d314239f231c4602de77d6418589fa67accbeb7f74916e46afed"
+  }
+}

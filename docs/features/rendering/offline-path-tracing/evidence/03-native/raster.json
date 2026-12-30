@@ -1,0 +1,62 @@
+[
+  {
+    "api": "webgpu",
+    "view": 1,
+    "size": [
+      1280,
+      1920
+    ],
+    "step": 451757,
+    "gain": 551556,
+    "sha256": [
+      "fcba0f873ffa9792c11b3e19237a0824ff50598875c48daaf5784d26f2a2b471",
+      "cc067a51d6a27b3831dfb1b87ce0a0a79af831f1411909d0be3994230a442065",
+      "1f32cd5333b430ea914efafcf54d9f2202a3e92cec80187b5a9fb5547ef191fe"
+    ]
+  },
+  {
+    "api": "webgpu",
+    "view": 2,
+    "size": [
+      2582,
+      1080
+    ],
+    "step": 397318,
+    "gain": 428652,
+    "sha256": [
+      "2227da8036060b9e538e4bc37bae2db805f9d98463c87cfa1ad2ad1bb5a836d5",
+      "0084528bbc2fba15fd7fd1bdcdc1bb285463af51760cad1775421c278c929773",
+      "0fafccf5acd038a955f2755f54522a4529284449611928da6bbf6318794b04a9"
+    ]
+  },
+  {
+    "api": "webgl2",
+    "view": 1,
+    "size": [
+      1280,
+      1920
+    ],
+    "step": 451757,
+    "gain": 551556,
+    "sha256": [
+      "38ba6d01de30ff84d67b4725abb2dda9e395a3a3967ab47c26aa7393902e5966",
+      "50febb9df1510e54b2cee2db01abd35b67ea3d62f0c7cca0e30515f3a6e8b37a",
+      "3f96db5144c94a545a2599da5215913114a154c863d807d77e0361e824ab1acc"
+    ]
+  },
+  {
+    "api": "webgl2",
+    "view": 2,
+    "size": [
+      2582,
+      1080
+    ],
+    "step": 397331,
+    "gain": 428648,
+    "sha256": [
+      "4159bee20a4a1b47372f34a125496416c6a6c3b24c4b323ce34c100a71d48a33",
+      "7240cb18f9da65b1ec234c7d544c77844012cb9732131a407e82a662740d3458",
+      "3d5d182541650504cb4e321da81bf7fe64a9be6fc7dd214384774bf54cae62ec"
+    ]
+  }
+]

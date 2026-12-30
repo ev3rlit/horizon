@@ -53,6 +53,7 @@ export type FeatureDefinition<P extends Parameters = Parameters> = ((options?: O
     description: string
     parameters: P
     needs?: readonly Capability[]
+    /** Build feature parts from fully resolved values. Call the definition itself to validate options and fill in defaults. */
     build: (options: Resolved<P>) => Change<FeaturePart>
   }>
 

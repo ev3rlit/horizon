@@ -1,0 +1,122 @@
+{
+  "start": "2026-12-29T11:41:39Z",
+  "recorded": "2026-12-30T08:07:40Z",
+  "elapsedSeconds": 28405,
+  "chargedMinutes": 474,
+  "remainingMinutes": 6,
+  "limitMinutes": 480,
+  "candidateLimit": 6,
+  "candidates": [
+    {
+      "id": "B1",
+      "cause": "BVH child visitation order",
+      "base": "A",
+      "status": "accepted",
+      "source": "B1.patch",
+      "trials": 40,
+      "intervals": 7598,
+      "exactLayers": 390,
+      "exactCanvases": 6,
+      "reason": "All ten paired p95 intervals fell, with no differences in the independent film and resident samples."
+    },
+    {
+      "id": "B2",
+      "cause": "instance hierarchy cost for disparate bounds",
+      "status": "accepted",
+      "base": "B1",
+      "source": "B2.patch",
+      "reason": "Trade-off. Lowest moving throughput on each API improves by ~20%, WebGPU moving desert improves modestly. GL moving desert loses 1.5% on paired p95. Fixed desert and detail p95 rise 6-19% vs B1. Keep for the worst shot and recheck after the next candidate.",
+      "trials": 40,
+      "intervals": 7727,
+      "exactLayers": 390,
+      "exactCanvases": 6
+    },
+    {
+      "id": "B3",
+      "status": "accepted",
+      "cause": "Converge on a live leaf before entering the inner traversal",
+      "base": "B2",
+      "source": "B3.patch",
+      "validation": "naga 5 WGSL variants passed",
+      "dependencies": "dependencies.json",
+      "trials": 40,
+      "intervals": 8216,
+      "exactLayers": 390,
+      "exactCanvases": 6,
+      "reason": "All five WebGL 2 p95 observations fell by 22.7–27.8% at unchanged node and triangle counts. The wide desert shot completed 288 observations on both APIs with both camera policies. WebGPU moving desert p95 rose 4.2% while moving structure was nearly unchanged."
+    },
+    {
+      "id": "B4",
+      "status": "rejected",
+      "base": "B3",
+      "source": "B4.patch",
+      "cause": "Place the two children tested together in adjacent rows of a single GPU table",
+      "validation": "5 WGSL variants and exact host tree equivalence on 5,539 placements, 1,476,064 distinct packed faces",
+      "exactLayers": 390,
+      "exactCanvases": 6,
+      "trials": 40,
+      "intervals": 8209,
+      "reason": "WebGPU changes within 0.6%. A 2.9% lower GL moving structure p95 overlaps the previous run range; GL fixed structure and moving desert p95 rose 1.5% and 1.6%. Keep independent child addresses."
+    },
+    {
+      "id": "B5",
+      "status": "rejected",
+      "cause": "Remove dynamic component indexing from the shared dominant-axis triangle projection",
+      "base": "B3",
+      "source": "B5.patch",
+      "validation": "5 WGSL variants passed on B3+projection",
+      "exactLayers": 76,
+      "exactCanvases": 0,
+      "reason": "Rejected on output. Independent films differ in depth, surface identity and lighting, as well as all six history-bearing canvas hashes. Retain the same timing protocol as diagnostics only.",
+      "trials": 40,
+      "intervals": 8184
+    },
+    {
+      "id": "B6",
+      "status": "accepted",
+      "base": "B3",
+      "cause": "Compile the actual WebGL 2 packed table row stride into its texel lookup, including a one-row and a non-power-of-two case",
+      "source": "B6.patch",
+      "validation": "Five WebGPU shaders identical to B3 and Naga-valid; address tests 2048, 3072, 4096, 16384; 26 focused tests and rendering tsc passed",
+      "trials": 40,
+      "intervals": 8601,
+      "exactLayers": 390,
+      "exactCanvases": 6,
+      "reason": "WebGL 2 only. Across the five paired conditions, interval p95 fell by 27.1% to 36.1% vs B3, and all three GL detail runs reached 288 frames. The five WGSL variants are byte-identical to B3; no WebGPU gains attributed to B6."
+    }
+  ],
+  "previousMinutes": 54,
+  "previousCandidates": 0,
+  "attemptedFrames": 6912,
+  "productionPaths": 4514706432,
+  "pending": [
+    "04B.live.30fps",
+    "04A.production",
+    "A-O.R0-R7",
+    "H.first-viewer",
+    "05.independent-session"
+  ],
+  "next": "04.incomplete.candidate-limit",
+  "resumed": "2026-12-30T01:07:57Z",
+  "sessionSeconds": 25183,
+  "prior": "live/previous.json",
+  "live": {
+    "baseline": {
+      "trials": 40,
+      "intervals": 6637,
+      "flag": "30fps missed"
+    },
+    "measured": {
+      "last": "B6",
+      "trials": 280,
+      "intervals": 55172,
+      "conditions": 70,
+      "complete": 29,
+      "policies": 84
+    },
+    "currentWebGPU": {
+      "trials": 8,
+      "intervals": 1596
+    }
+  }
+}

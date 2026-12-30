@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: Mesh attributes measure inward thickness and exact contact inside a large triangle
+ok 1 - Mesh attributes measure inward thickness and exact contact inside a large triangle
+  ---
+  duration_ms: 12.316583
+  type: 'test'
+  ...
+# Subtest: Mesh-space strokes project through UVs into real fields and displace only reached vertices
+ok 2 - Mesh-space strokes project through UVs into real fields and displace only reached vertices
+  ---
+  duration_ms: 5.995334
+  type: 'test'
+  ...
+# Subtest: Weather, GAS and spatial events replay deterministically with optical wetting, drying and deposition
+ok 3 - Weather, GAS and spatial events replay deterministically with optical wetting, drying and deposition
+  ---
+  duration_ms: 6.430375
+  type: 'test'
+  ...
+# Subtest: Inter-object transfers respect capacity, cell metric and ledger restoration
+ok 4 - Inter-object transfers respect capacity, cell metric and ledger restoration
+  ---
+  duration_ms: 0.454708
+  type: 'test'
+  ...
+# Subtest: UV brush replay evaluates the interior of a coarse face even when all vertices miss
+ok 5 - UV brush replay evaluates the interior of a coarse face even when all vertices miss
+  ---
+  duration_ms: 2.700583
+  type: 'test'
+  ...
+# Subtest: Erosion and subsequent settling preserve the combined mass of both sediment phases
+ok 6 - Erosion and subsequent settling preserve the combined mass of both sediment phases
+  ---
+  duration_ms: 0.801917
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 505.194625

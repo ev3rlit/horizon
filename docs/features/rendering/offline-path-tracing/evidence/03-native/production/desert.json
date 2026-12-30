@@ -1,0 +1,91 @@
+{
+  "options": {
+    "api": "webgpu",
+    "shot": "desert",
+    "mode": "export",
+    "size": [
+      2582,
+      1080
+    ],
+    "start": 184,
+    "count": 1,
+    "spp": 256,
+    "zone": "all",
+    "regions": [
+      null
+    ],
+    "seeds": [
+      1306
+    ]
+  },
+  "results": [
+    {
+      "api": "webgpu",
+      "shot": "desert",
+      "guideKey": "382b8c110d5ad6b17d4880fc3a8ded9b53b5837c83b81b4164fcfb590d51c93a",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "5db9296a0abd95382194aed33e639b844677c4ed6676ff51b50e8a708474eadd",
+      "look": "amber -4 EV",
+      "frame": 184,
+      "spp": 256,
+      "seed": 1306,
+      "width": 2582,
+      "height": 1080,
+      "key": "e3d4008530c144ed806fd853115d63710b2423ecff3c4aff37ac605f065ac6c1",
+      "viewKey": "a54ab6f642683025d278fc869f075604b4b0c39ec3768eec689dfc95fb77dcca",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.666666666666667,
+      "checkpoint": {
+        "key": "e3d4008530c144ed806fd853115d63710b2423ecff3c4aff37ac605f065ac6c1",
+        "spp": 256,
+        "reusedPaths": 655163392,
+        "committedPaths": 713871360,
+        "committedTiles": 189,
+        "totalTiles": 189,
+        "paused": false
+      },
+      "paths": 713871360,
+      "hit": 1161281,
+      "mean": [
+        772.8339670507269,
+        137.50354695897474,
+        0.43658206264235705
+      ],
+      "rgb": "4d99e2c12179f4185d2de209152c142a683574bc2e6ea87d6888e3a15122149d",
+      "stats": {
+        "uploads": 1,
+        "bytes": 513173184,
+        "submissions": 405,
+        "builds": 10,
+        "triangles": 2278970,
+        "dispatches": 1134,
+        "readbacks": 405,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 753.6000000238419,
+        "traceMs": 18962.19999998808,
+        "restoreMs": 411.19999998807907,
+        "totalMs": 21007.100000023842
+      },
+      "elapsed": 29318.5
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "bundle": "5fdda57000dbaf06e233c8e7fc28a292ce6546877abf63d69a040887c58f8a6f",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113"
+}

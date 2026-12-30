@@ -1,0 +1,20 @@
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -68,6 +68,8 @@
+       "everlight-engine/animation": ["./packages/engine/src/animation/index.ts"],
+       "everlight-engine/authoring": ["./packages/engine/src/authoring.ts"],
+       "everlight-engine/composition": ["./packages/engine/src/composition/index.ts"],
++      "everlight-engine/game-rules": ["./packages/engine/src/game-rules/index.ts"],
++      "everlight-engine/metrics": ["./packages/engine/src/metrics/index.ts"],
+       "everlight-engine/constraints": ["./packages/engine/src/constraints/index.ts"],
+       "everlight-engine/curves": ["./packages/engine/src/curves/index.ts"],
+       "everlight-engine/field": ["./packages/engine/src/field/index.ts"],
+@@ -137,6 +139,8 @@
+     "evals",
+     "examples/interface-intent/*.ts",
+     "examples/metrics/*.ts",
++    "examples/the-anomaly/*.ts",
++    "examples/first-adventure/*.ts",
+     "examples/motion/*.ts",
+     "examples/reactive-context/*.ts",
+     "scripts/compose-catalog.ts",

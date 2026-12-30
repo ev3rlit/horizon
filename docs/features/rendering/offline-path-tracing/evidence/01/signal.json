@@ -1,0 +1,82 @@
+[
+  {
+    "name": "ground64",
+    "frames": 288,
+    "reverseIdentical": true,
+    "maxAbs": 0,
+    "frame184m": 40.888888888888886,
+    "stillCentreM": 40.96,
+    "atCentre": [
+      1,
+      0.034293552812071325,
+      1
+    ],
+    "atOffset": [
+      0.4877060194465608,
+      0,
+      0.881614846783416
+    ],
+    "viaScalar": 0.4877060194465608,
+    "digest": "3b2fc83984f461a3a222dd4137b6d2e4b5199e1576d726d012f14b136432ea97"
+  },
+  {
+    "name": "ground80",
+    "frames": 288,
+    "reverseIdentical": true,
+    "maxAbs": 5.46229728115577e-14,
+    "frame184m": 51.11111111111111,
+    "stillCentreM": 51.2,
+    "atCentre": [
+      1,
+      0.034293552812071325,
+      1
+    ],
+    "atOffset": [
+      0.4877060194465608,
+      0,
+      0.881614846783416
+    ],
+    "viaScalar": 0.4877060194465608,
+    "digest": "2e98d4cda415bbaf0f934c1314f27a9814626c933a8f25ed56a2cdd1f2b16aef"
+  },
+  {
+    "name": "shaft066",
+    "frames": 288,
+    "reverseIdentical": true,
+    "maxAbs": 1.092459456231154e-13,
+    "frame184m": 104.54545454545453,
+    "stillCentreM": 104.72727272727272,
+    "atCentre": [
+      1,
+      0.034293552812071325,
+      1
+    ],
+    "atOffset": [
+      0.48770601944650616,
+      0,
+      0.8816148467834097
+    ],
+    "viaScalar": 0.48770601944650616,
+    "digest": "8684a80469500acf2f15936a753421b5f21cb985eb8765f67985775876c124bc"
+  },
+  {
+    "name": "shaft1",
+    "frames": 288,
+    "reverseIdentical": true,
+    "maxAbs": 5.46229728115577e-14,
+    "frame184m": 69,
+    "stillCentreM": 69.12,
+    "atCentre": [
+      1,
+      0.034293552812071325,
+      1
+    ],
+    "atOffset": [
+      0.48770601944650616,
+      0,
+      0.8816148467834097
+    ],
+    "viaScalar": 0.48770601944650616,
+    "digest": "002eec21029313f02164b44fd67a32683715145b16295074b4ad4cd8bc28e30a"
+  }
+]

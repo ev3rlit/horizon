@@ -1,0 +1,270 @@
+{
+  "chrome": "159.0.8154.113",
+  "checks": [
+    {
+      "width": 1360,
+      "dimensions": [
+        [
+          950,
+          1330
+        ],
+        [
+          950,
+          1330
+        ]
+      ],
+      "layout": [
+        540,
+        756
+      ],
+      "name": "해 반전",
+      "position": 38,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 1360,
+      "dimensions": [
+        [
+          950,
+          1330
+        ],
+        [
+          950,
+          1330
+        ]
+      ],
+      "layout": [
+        540,
+        756
+      ],
+      "name": "틈 소등",
+      "position": 62,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 1360,
+      "dimensions": [
+        [
+          950,
+          1330
+        ],
+        [
+          950,
+          1330
+        ]
+      ],
+      "layout": [
+        540,
+        756
+      ],
+      "name": "먼지",
+      "position": 62,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 1360,
+      "dimensions": [
+        [
+          950,
+          1330
+        ],
+        [
+          950,
+          1330
+        ]
+      ],
+      "layout": [
+        540,
+        756
+      ],
+      "name": "마모 깊이",
+      "position": 62,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 1360,
+      "dimensions": [
+        [
+          1024,
+          1536
+        ],
+        [
+          1024,
+          1536
+        ]
+      ],
+      "layout": [
+        503.984375,
+        755.96875
+      ],
+      "name": "구조물 스캔",
+      "position": 50,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 1360,
+      "dimensions": [
+        [
+          1939,
+          811
+        ],
+        [
+          1939,
+          811
+        ]
+      ],
+      "layout": [
+        683.40625,
+        285.828125
+      ],
+      "name": "사막 스캔",
+      "position": 50,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 390,
+      "dimensions": [
+        [
+          950,
+          1330
+        ],
+        [
+          950,
+          1330
+        ]
+      ],
+      "layout": [
+        358,
+        501.1875
+      ],
+      "name": "해 반전",
+      "position": 38,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 390,
+      "dimensions": [
+        [
+          950,
+          1330
+        ],
+        [
+          950,
+          1330
+        ]
+      ],
+      "layout": [
+        358,
+        501.1875
+      ],
+      "name": "틈 소등",
+      "position": 62,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 390,
+      "dimensions": [
+        [
+          950,
+          1330
+        ],
+        [
+          950,
+          1330
+        ]
+      ],
+      "layout": [
+        358,
+        501.1875
+      ],
+      "name": "먼지",
+      "position": 62,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 390,
+      "dimensions": [
+        [
+          950,
+          1330
+        ],
+        [
+          950,
+          1330
+        ]
+      ],
+      "layout": [
+        358,
+        501.1875
+      ],
+      "name": "마모 깊이",
+      "position": 62,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 390,
+      "dimensions": [
+        [
+          1024,
+          1536
+        ],
+        [
+          1024,
+          1536
+        ]
+      ],
+      "layout": [
+        337.59375,
+        506.390625
+      ],
+      "name": "구조물 스캔",
+      "position": 50,
+      "active": true,
+      "overflow": false,
+      "link": true
+    },
+    {
+      "width": 390,
+      "dimensions": [
+        [
+          1939,
+          811
+        ],
+        [
+          1939,
+          811
+        ]
+      ],
+      "layout": [
+        358,
+        149.734375
+      ],
+      "name": "사막 스캔",
+      "position": 50,
+      "active": true,
+      "overflow": false,
+      "link": true
+    }
+  ],
+  "errors": []
+}

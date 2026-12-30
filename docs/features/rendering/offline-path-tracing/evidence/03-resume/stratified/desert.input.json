@@ -1,0 +1,22 @@
+{
+  "name": "desert",
+  "frame": {
+    "sourceKey": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+    "viewKey": "ad53a71143de23f7a4ce1722dad92c9edb443700e28baeebf563cc784a905fa5",
+    "time": 7.68,
+    "size": [
+      1939,
+      811
+    ]
+  },
+  "sha256": "b5069e1d7a19b81b5075e540af9af3eeea27acfd993a710ddc2aa825f71241bc",
+  "pixels": 2368,
+  "areas": {
+    "shoulder": 320,
+    "sand": 1024,
+    "front": 1024
+  },
+  "meshCount": 10,
+  "instances": 1593,
+  "ids": "56b29ecc18817505d24f1e5ac6a7f33a00311b73d9fa99faeb443af85ab4d253"
+}

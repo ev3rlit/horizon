@@ -1,0 +1,2312 @@
+--- a/examples/rendering/spatial-scan/offline-export.ts
++++ b/examples/rendering/spatial-scan/offline-export.ts
+@@ -18,7 +18,6 @@
+   type FixedFrame,
+ } from '@everlight/rendering/offline'
+ import { scanPolicy } from './sampling'
+-import { amberPrint } from './print-look'
+ import { checkReview, reviewReceipt } from './review'
+ import {
+   nativeExecutor,
+@@ -26,7 +25,7 @@
+   publishFilm,
+   verifyFilm,
+ } from '@everlight/rendering/offline/node'
+-import { render, shutter, type OutputJob } from '@everlight/cinematic-production'
++import { render, type OutputJob } from '@everlight/cinematic-production'
+ import { capture, resume, verify, outputInputs, png } from '@everlight/cinematic-production/node'
+ import { digest } from 'everlight-engine/cinematic/data'
+ 
+@@ -43,7 +42,6 @@
+   size?: readonly [number, number]
+   detail: boolean
+   travel: number
+-  focusM?: number
+ }
+ type Source = (shot: 0 | 1, observation: Observation) => FixedFrame
+ export type ScanExport = {
+@@ -53,12 +51,7 @@
+   size?: readonly [number, number]
+   spp?: number
+   seed?: number
+-  /** Physical 24 mm sensor height. In the absence of a focus distance use a pinhole. */
+-  focusM?: number
+-  /** Absolute start at 24 fps. A partial render preserves the original sample counter. */
+-  start?: number
+   frames?: number
+-  cuts?: readonly number[]
+   samples?: 1 | 4
+   checkpoint?: boolean
+   resume?: boolean
+@@ -69,7 +62,7 @@
+   review?: boolean
+   /** Display exposure compensation in stops. No effect on transport. */
+   ev?: number
+-  /** Write both an exposure proof and a warm-accent print from the same linear film. */
++  /** Also expose a second print from the same linear film without retracing. */
+   proofEv?: number
+   onFrame?: (n: number, film: Pick<Film, 'paths' | 'maxPassError'>) => void
+   signal?: AbortSignal
+@@ -90,23 +83,10 @@
+   source?: Source,
+   backend?: ReturnType<typeof nativeExecutor>,
+ ) {
+-  const {
+-    mode,
+-    view,
+-    size,
+-    spp = 16,
+-    seed = 1306,
+-    samples = 1,
+-    start = 0,
+-    frames = 288 - start,
+-    signal,
+-  } = request
++  const { mode, view, size, spp = 16, seed = 1306, samples = 1, frames = 288, signal } = request
+   const sequence = mode === 'sequence'
+-  const cuts = [...(request.cuts ?? [])]
+-  const end = start + frames
+   if (
+     !Object.hasOwn(views, view) ||
+-    (request.focusM !== undefined && !(Number.isFinite(request.focusM) && request.focusM > 0)) ||
+     (request.proofEv !== undefined &&
+       (!request.review || !Number.isFinite(request.proofEv) || Math.abs(request.proofEv) > 24)) ||
+     (request.review && (!sequence || request.checkpoint)) ||
+@@ -115,17 +95,9 @@
+     !['sequence', 'still'].includes(mode) ||
+     !Number.isInteger(frames) ||
+     frames < 1 ||
+-    !Number.isSafeInteger(start) ||
+-    start < 0 ||
+-    end > 288 ||
+-    cuts.some((n, i) => !Number.isSafeInteger(n) || n < 0 || n >= 288 || (i > 0 && n <= cuts[i - 1])) ||
++    frames > 288 ||
+     (samples !== 1 && samples !== 4) ||
+-    (!sequence &&
+-      (request.start !== undefined ||
+-        request.cuts !== undefined ||
+-        request.frames !== undefined ||
+-        samples !== 1 ||
+-        request.mux))
++    (!sequence && (request.frames !== undefined || samples !== 1 || request.mux))
+   )
+     throw Error('Expected one still or 1–288 sequence frames with 1 or 4 shutter samples')
+   const { shot, detail } = views[view]
+@@ -135,32 +107,22 @@
+   const exposure = 2 ** (request.ev ?? 0) / 128
+   const observe = (time: number, frame?: number, shutter?: number) => {
+     signal?.throwIfAborted()
+-    const current = freeze(shot, {
++    return freeze(shot, {
+       time,
+       frame,
+       shutter,
+       size,
+       detail,
+       travel: frame === undefined ? 0 : Math.sin((Math.PI * time) / 12),
+-      focusM: request.focusM,
+     })
+-    if (current.time !== time) throw Error('The frame source changed the observation time')
+-    return current
+-  }
+-  const first = observe(
+-    sequence ? start / 24 : 7.68,
+-    sequence ? start : undefined,
+-    sequence ? 0 : undefined,
+-  )
++  }
++  const first = observe(sequence ? 0 : 7.68, sequence ? 0 : undefined, sequence ? 0 : undefined)
+   const [width, height] = first.size
+   let paths = 0
+   let maxPassError = 0
+-  function checkSource(frozen: FixedFrame) {
++  async function trace(frozen: FixedFrame, folder: string, shutter: number) {
+     if (frozen.sourceKey !== first.sourceKey || frozen.size[0] !== width || frozen.size[1] !== height)
+       throw Error('A source or resolution changed while the scan was in progress')
+-  }
+-  async function trace(frozen: FixedFrame, folder: string, shutter: number) {
+-    checkSource(frozen)
+     const prefix = join(folder, 'prefix', String(shutter))
+     const reopen = !!request.resume && (!sequence || existsSync(join(prefix, 'checkpoint.json')))
+     const checkpoint = request.checkpoint || reopen ? diskFilmStore(prefix) : undefined
+@@ -215,14 +177,12 @@
+     plan: {
+       view: first.viewKey,
+       frames,
+-      ...(start ? { start } : {}),
+-      ...(cuts.length ? { cuts } : {}),
+       samples,
+       spp,
+       seed,
+       exposure,
+       policy,
+-      ...(request.proofEv !== undefined && { proofEv: request.proofEv, look: amberPrint }),
++      ...(request.proofEv !== undefined && { proofEv: request.proofEv }),
+       trajectory: 'sine.12s@1',
+       audio: 'silent',
+     },
+@@ -237,11 +197,11 @@
+     api: 'cpu',
+     revision: 'offline.1',
+     inputs,
+-    frameRange: [start, end],
++    frameRange: [0, frames],
+     width,
+     height,
+     samples,
+-    cuts,
++    cuts: [],
+     auxiliary: !request.review,
+     mux: !!request.mux,
+   }
+@@ -251,14 +211,11 @@
+   const identity = (frame: number, key: string, image: string, linear: string) =>
+     digest({ inputs, frame, key, spp, exposure, image, linear })
+   if (request.resume) {
+-    for (let n = start; n < end; n++) {
++    for (let n = 0; n < frames; n++) {
+       signal?.throwIfAborted()
+       if (!existsSync(join(destination, 'frames', String(n).padStart(4, '0') + '.json'))) continue
+       if (request.review) {
+-        maxPassError = Math.max(
+-          maxPassError,
+-          checkReview(destination, reviewKey, n, request.proofEv, shutter(n, samples, cuts)),
+-        )
++        maxPassError = Math.max(maxPassError, checkReview(destination, reviewKey, n))
+         continue
+       }
+       const raw = verifyFilm(rawFolder(n))
+@@ -288,7 +245,7 @@
+         authorize,
+         async sample(time, index) {
+           try {
+-            const current = n === start && time === start / 24 ? first : observe(time, n, index)
++            const current = n === 0 && time === 0 ? first : observe(time, n, index)
+             const film = await trace(current, folder, index)
+             weighted.push({ film, weight: exposures[index].weight })
+             return film.radiance
+@@ -298,31 +255,29 @@
+           }
+         },
+         async display(linear) {
+-          try {
+-            if (weighted.length === 1) completed = weighted[0].film
+-            else {
+-              const mid = n === start ? first : observe(n / 24, n, 0)
+-              checkSource(mid)
+-              const native = backend?.prepare(mid, policy)
+-              try {
+-                const center = native
+-                  ? await native.center()
+-                  : await sampleCenter(prepareTrace(mid, policy).integrator, width, height, () =>
+-                      signal?.throwIfAborted(),
+-                    )
+-                completed = combineFilms(weighted, center, linear)
+-              } finally {
+-                native?.release()
+-              }
++          if (weighted.length === 1) completed = weighted[0].film
++          else {
++            const mid = n === 0 ? first : observe(n / 24, n, 0)
++            const native = backend?.prepare(mid, policy)
++            try {
++              const center = native
++                ? await native.center()
++                : await sampleCenter(prepareTrace(mid, policy).integrator, width, height, () =>
++                    signal?.throwIfAborted(),
++                  )
++              completed = combineFilms(weighted, center)
++            } finally {
++              native?.release()
+             }
+-            // One sample carries unit weight, so this path should copy the input exactly.
+-            if (weighted.length === 1 && linear.some((x, i) => completed!.radiance[i] !== x))
+-              throw Error('Single-exposure output mismatch')
+-            return displayFilm(completed, exposure)
+-          } catch (error) {
+-            cause = error
+-            throw error
+           }
++          // Production integrates radiance. The layered film integrates the three AOVs
++          // separately. Preserve their numerical difference before encoding once.
++          for (let i = 0; i < linear.length; i++)
++            completed.maxPassError = Math.max(
++              completed.maxPassError,
++              Math.abs(completed.radiance[i] - linear[i]),
++            )
++          return displayFilm(completed, exposure)
+         },
+         center() {
+           if (!completed) throw Error('Missing centre observation')
+@@ -338,31 +293,11 @@
+       const film = completed
+       const rgb = result.value.rgb
+       maxPassError = Math.max(maxPassError, film.maxPassError)
+-      try {
+-        if (request.review)
+-          reviewReceipt(
+-            destination,
+-            reviewKey,
+-            n,
+-            film,
+-            rgb,
+-            exposures,
+-            pcmCalls,
+-            signal,
+-            request.proofEv,
+-          )
+-        else {
+-          const delivery = identity(
+-            n,
+-            film.key,
+-            digest(rgb),
+-            digest(new Uint8Array(film.radiance.buffer)),
+-          )
+-          publishFilm(folder, film, { delivery, rgb, signal })
+-        }
+-      } catch (error) {
+-        cause = error
+-        throw error
++      if (request.review)
++        reviewReceipt(destination, reviewKey, n, film, rgb, exposures, pcmCalls, signal, request.proofEv)
++      else {
++        const delivery = identity(n, film.key, digest(rgb), digest(new Uint8Array(film.radiance.buffer)))
++        publishFilm(folder, film, { delivery, rgb, signal })
+       }
+       request.onFrame?.(n, { paths: film.paths, maxPassError: film.maxPassError })
+       return result.value
+@@ -371,9 +306,7 @@
+   if (!result.ok) throw cause ?? Error(JSON.stringify(result.error))
+   const checked = await verify(result.value.manifest)
+   if (!checked.ok) throw Error(JSON.stringify(checked.error))
+-  if (request.review)
+-    for (let n = start; n < end; n++)
+-      checkReview(destination, reviewKey, n, request.proofEv, shutter(n, samples, cuts))
++  if (request.review) for (let n = 0; n < frames; n++) checkReview(destination, reviewKey, n)
+   const { written, reused, manifest } = result.value
+   return {
+     mode,
+@@ -398,8 +331,6 @@
+       spp: { type: 'string' },
+       seed: { type: 'string' },
+       size: { type: 'string' },
+-      start: { type: 'string' },
+-      cuts: { type: 'string', multiple: true },
+       frames: { type: 'string' },
+       samples: { type: 'string' },
+       resume: { type: 'boolean' },
+@@ -408,7 +339,6 @@
+       review: { type: 'boolean' },
+       ev: { type: 'string' },
+       proof: { type: 'string' },
+-      focus: { type: 'string' },
+       checkpoint: { type: 'boolean' },
+     },
+   })
+@@ -419,7 +349,7 @@
+     (!['both', 'all'].includes(view) && !Object.hasOwn(views, view))
+   )
+     throw Error(
+-      'Expected still|sequence structure|desert|detail|both|all DESTINATION [--size WxH] [--spp N] [--seed N] [--checkpoint] [--resume] [--start N] [--frames N] [--cuts N ...] [--samples 1|4] [--mux] [--native] [--review] [--ev STOPS] [--proof STOPS] [--focus METRES]',
++      'Expected still|sequence structure|desert|detail|both|all DESTINATION [--size WxH] [--spp N] [--seed N] [--checkpoint] [--resume] [--frames N] [--samples 1|4] [--mux] [--native] [--review] [--ev STOPS] [--proof STOPS]',
+     )
+   if (values.size && !/^[1-9]\d*x[1-9]\d*$/.test(values.size))
+     throw Error('Expected --size WIDTHxHEIGHT')
+@@ -439,15 +369,12 @@
+       size: values.size?.split('x').map(Number) as [number, number] | undefined,
+       spp: Number(values.spp ?? 16),
+       seed: Number(values.seed ?? 1306),
+-      start: values.start === undefined ? undefined : Number(values.start),
+-      cuts: values.cuts?.map(Number),
+       frames: values.frames === undefined ? undefined : Number(values.frames),
+       samples: Number(values.samples ?? 1) as 1 | 4,
+       mux: values.mux,
+       native: values.native,
+       review: values.review,
+       ev: Number(values.ev ?? 0),
+-      focusM: values.focus === undefined ? undefined : Number(values.focus),
+       proofEv: values.proof === undefined ? undefined : Number(values.proof),
+       onFrame: (n, film) =>
+         console.log(JSON.stringify({ view: current, n, ...film, at: new Date().toISOString() })),
+--- a/examples/rendering/spatial-scan/offline.ts
++++ b/examples/rendering/spatial-scan/offline.ts
+@@ -23,8 +23,6 @@
+   shutter?: number
+   size?: UV
+   detail?: boolean
+-  /** Camera-axis distance to focus, in metres. Omit for the reference pinhole. */
+-  focusM?: number
+   travel?: number
+   dx?: number
+   dy?: number
+@@ -278,7 +276,6 @@
+     time,
+     frame,
+     shutter: options.shutter,
+-    ...(options.focusM !== undefined && { lens: { sensorHeightM: 0.024, focusM: options.focusM } }),
+     heights,
+     sky,
+     maxTriangles: options.maxTriangles,
+--- a/examples/rendering/spatial-scan/review.ts
++++ b/examples/rendering/spatial-scan/review.ts
+@@ -4,7 +4,6 @@
+ import { existsSync, linkSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+ import { join } from 'node:path'
+ import { displayFilm, type Film } from '@everlight/rendering/offline'
+-import { printLook } from './print-look'
+ import { png } from '@everlight/cinematic-production/node'
+ import { digest } from 'everlight-engine/cinematic/data'
+ 
+@@ -43,9 +42,7 @@
+   if (proofEv !== undefined) {
+     const image = png(displayFilm(film, 2 ** proofEv / 128), film.width, film.height)
+     publish(prefix(folder, frame) + '.proof.png', image, signal)
+-    const look = png(printLook(film, 2 ** proofEv / 128), film.width, film.height)
+-    publish(prefix(folder, frame) + '.look.png', look, signal)
+-    proof = { ev: proofEv, sha256: bytes(image), look: bytes(look) }
++    proof = { ev: proofEv, sha256: bytes(image) }
+   }
+   const data = {
+     ...(proof && { proof }),
+@@ -78,13 +75,7 @@
+   }
+ }
+ 
+-export function checkReview(
+-  folder: string,
+-  job: string,
+-  frame: number,
+-  proofEv?: number,
+-  expected?: readonly { time: number; weight: number }[],
+-): number {
++export function checkReview(folder: string, job: string, frame: number): number {
+   const stem = prefix(folder, frame),
+     path = stem + '.linear.json'
+   if (!existsSync(path)) throw Error('Missing review receipt')
+@@ -96,18 +87,10 @@
+     data.frame !== frame ||
+     data.job !== job ||
+     data.pcmCalls !== 1 ||
+-    !/^[0-9a-f]{64}$/.test(data.key) ||
+-    !Array.isArray(data.samples) ||
+-    (expected !== undefined && digest(expected) !== digest(data.samples)) ||
+-    !Number.isFinite(data.maxRoundingError) ||
+-    data.maxRoundingError < 0 ||
+     !Number.isFinite(data.maxPassError) ||
+     data.maxPassError < 0 ||
+     data.png !== receipt.png ||
+-    data.proof?.ev !== proofEv ||
+-    (data.proof &&
+-      (data.proof.sha256 !== bytes(readFileSync(stem + '.proof.png')) ||
+-        data.proof.look !== bytes(readFileSync(stem + '.look.png')))) ||
++    (data.proof && data.proof.sha256 !== bytes(readFileSync(stem + '.proof.png'))) ||
+     !channels.every((k) => /^[0-9a-f]{64}$/.test(data.hashes?.[k]))
+   )
+     throw Error('Incompatible review receipt')
+--- a/packages/rendering/src/offline/film.ts
++++ b/packages/rendering/src/offline/film.ts
+@@ -1,6 +1,5 @@
+ /** Path accumulation, explicitly owned by one output view. @module */
+ import { fail } from '../ir/fault'
+-import { binaryKey } from './identity'
+ import type { Integrator } from './types'
+ import { checkpoints, layers, tileLayout, type FilmStore, type Sums, type Rect } from './film/checkpoint'
+ export { memoryFilmStore, type FilmStore, type FilmWriter } from './film/checkpoint'
+@@ -78,37 +77,30 @@
+ // Knuth TwoSum. The high word follows the original order, and the low
+ // word preserves the bits lost in each addition. In particular a very bright
+ // source cannot erase a small indirect term in the independent path sum.
+-function lost(a: number, b: number, s: number) {
+-  const z = s - a
+-  return a - (s - z) + (b - z)
+-}
+-function increment(hi: Float64Array, i: number, lo: Float64Array, j: number, value: number) {
+-  const a = hi[i],
+-    sum = a + value
+-  lo[j] += lost(a, value, sum)
+-  hi[i] = sum
+-}
+-function finishChannel(f: Film, lo: Float64Array, i: number, c: number, n: number) {
+-  const j = i * 3 + c,
+-    k = i * 12 + c
+-  const a = f.emission[j],
+-    b = f.direct[j],
+-    d = f.indirect[j],
+-    r = f.radiance[j]
+-  const ab = a + b,
+-    sum = ab + d,
+-    diff = sum - r
+-  const residual =
+-    lost(a, b, ab) + lost(ab, d, sum) + lost(sum, -r, diff) + lo[k] + lo[k + 3] + lo[k + 6] - lo[k + 9]
+-  const error = Math.abs(diff + residual) / n
+-  f.maxPassError = Math.max(f.maxPassError, error)
+-  f.maxRoundingError = Math.max(f.maxRoundingError ?? 0, Math.abs(a / n + b / n + d / n - r / n))
+-  f.emission[j] = (a + lo[k]) / n
+-  f.direct[j] = (b + lo[k + 3]) / n
+-  f.indirect[j] = (d + lo[k + 6]) / n
+-  f.radiance[j] = f.emission[j] + f.direct[j] + f.indirect[j]
+-  if (!Number.isFinite(error) || !Number.isFinite(f.radiance[j]))
+-    fail('film.invalid', ['radiance', j], 'Nonfinite linear decomposition')
++function lost(a:number,b:number,s:number) {
++  const z=s-a
++  return (a-(s-z))+(b-z)
++}
++function increment(hi:Float64Array,i:number,lo:Float64Array,j:number,value:number) {
++  const a=hi[i], sum=a+value
++  lo[j]+=lost(a,value,sum)
++  hi[i]=sum
++}
++function finishChannel(f:Film,lo:Float64Array,i:number,c:number,n:number){
++  const j=i*3+c,k=i*12+c
++  const a=f.emission[j],b=f.direct[j],d=f.indirect[j],r=f.radiance[j]
++  const ab=a+b, sum=ab+d, diff=sum-r
++  const residual=lost(a,b,ab)+lost(ab,d,sum)+lost(sum,-r,diff)
++    +lo[k]+lo[k+3]+lo[k+6]-lo[k+9]
++  const error=Math.abs(diff+residual)/n
++  f.maxPassError=Math.max(f.maxPassError,error)
++  f.maxRoundingError=Math.max(f.maxRoundingError??0,Math.abs(a/n+b/n+d/n-r/n))
++  f.emission[j]=(a+lo[k])/n
++  f.direct[j]=(b+lo[k+3])/n
++  f.indirect[j]=(d+lo[k+6])/n
++  f.radiance[j]=f.emission[j]+f.direct[j]+f.indirect[j]
++  if(!Number.isFinite(error)||!Number.isFinite(f.radiance[j]))
++    fail('film.invalid',['radiance',j],'Nonfinite linear decomposition')
+ }
+ 
+ /** Unjittered depth and identity at frame centre, independent of shutter times and path counts. */
+@@ -158,53 +150,49 @@
+ /** Each pixel visits the prefix [0, spp) in order. Checkpoint sums never contain divided values. */
+ export function renderFilm(integrator: Integrator, options: FilmOptions): Promise<Film> {
+   return runFilm(options, {
+-    batchSize: 1,
+-    centers: (film, check) => sampleCenter(integrator, options.width, options.height, check, film),
+-    trace(tiles, from, end, sums) {
+-      const { mean, counts, emission, direct, indirect, radiance, variance, correction } = sums
+-      for (const tile of tiles)
+-        for (let y = tile.y; y < tile.y + tile.height; y++)
+-          for (let x = tile.x; x < tile.x + tile.width; x++) {
+-            const i = y * options.width + x
+-            for (let index = from; index < end; index++) {
+-              const layer = integrator.sample(x, y, index)
+-              let luminance = 0
+-              for (let c = 0; c < 3; c++) {
+-                const e = layer.emission[c],
+-                  d = layer.direct[c],
+-                  b = layer.indirect[c]
+-                const a = e + d,
+-                  value = a + b
+-                if (!Number.isFinite(value)) invalid(x, y)
+-                const p = i * 3 + c,
+-                  q = i * 12 + c
+-                increment(emission, p, correction, q, e)
+-                increment(direct, p, correction, q + 3, d)
+-                increment(indirect, p, correction, q + 6, b)
+-                increment(radiance, p, correction, q + 9, value)
+-                correction[q + 9] += lost(e, d, a) + lost(a, b, value)
+-                luminance += value * (c === 0 ? 0.2126 : c === 1 ? 0.7152 : 0.0722)
++    batchSize:1,
++    centers:(film,check)=>sampleCenter(integrator,options.width,options.height,check,film),
++    trace(tiles,from,end,sums){
++      const {mean,counts,emission,direct,indirect,radiance,variance,correction}=sums
++      for(const tile of tiles)
++        for(let y=tile.y;y<tile.y+tile.height;y++)
++          for(let x=tile.x;x<tile.x+tile.width;x++){
++            const i=y*options.width+x
++            for(let index=from;index<end;index++){
++              const layer=integrator.sample(x,y,index)
++              let luminance=0
++              for(let c=0;c<3;c++){
++                const e=layer.emission[c],d=layer.direct[c],b=layer.indirect[c]
++                const a=e+d,value=a+b
++                if(!Number.isFinite(value)) invalid(x,y)
++                const p=i*3+c,q=i*12+c
++                increment(emission,p,correction,q,e)
++                increment(direct,p,correction,q+3,d)
++                increment(indirect,p,correction,q+6,b)
++                increment(radiance,p,correction,q+9,value)
++                correction[q+9]+=lost(e,d,a)+lost(a,b,value)
++                luminance+=value*(c===0?.2126:c===1?.7152:.0722)
+               }
+-              const delta = luminance - mean[i]
+-              mean[i] += delta / (index + 1)
+-              variance[i] += delta * (luminance - mean[i])
++              const delta=luminance-mean[i]
++              mean[i]+=delta/(index+1)
++              variance[i]+=delta*(luminance-mean[i])
+             }
+-            counts[i] = end
++            counts[i]=end
+           }
+-    },
++    }
+   })
+ }
+ 
+-export type FilmKernel = {
+-  batchSize: number
+-  centers: (film: FilmCenter, check: () => void) => Promise<unknown>
+-  trace: (tiles: Rect[], from: number, end: number, sums: Sums) => void
+-  prefix?: (count: number, sums: Sums) => void
++export type FilmKernel={
++  batchSize:number
++  centers:(film:FilmCenter,check:()=>void)=>Promise<unknown>
++  trace:(tiles:Rect[],from:number,end:number,sums:Sums)=>void
++  prefix?:(count:number,sums:Sums)=>void
+ }
+ 
+ /** The scheduler alone owns checkpoints, cancellation, progress and publication.
+  * A batch kernel may work on disjoint tiles, never on overlapping pixel prefixes. */
+-export async function runFilm(options: FilmOptions, kernel: FilmKernel): Promise<Film> {
++export async function runFilm(options:FilmOptions,kernel:FilmKernel):Promise<Film>{
+   const {
+     width,
+     height,
+@@ -244,58 +232,66 @@
+   check()
+   const film = allocate(width, height, key)
+   const mean = new Float64Array(width * height)
+-  const { counts, variance } = film
+-  const correction = new Float64Array(width * height * 12)
+-  const sums = { ...film, mean, correction }
++  const { counts,variance }=film
++  const correction=new Float64Array(width*height*12)
++  const sums={...film,mean,correction}
+   const tiles = tileLayout(width, height)
+   const writer = checkpoint?.open()
+   try {
+     const save =
+       writer &&
+-      (await checkpoints(writer, { key, width, height, shutter }, tiles, sums, spp, resume, check))
++      (await checkpoints(
++        writer,
++        { key, width, height, shutter },
++        tiles,
++        sums,
++        spp,
++        resume,
++        check,
++      ))
+     let nextYield = performance.now() + 24
+-    if (order === 'reverse') tiles.reverse()
++    if(order==='reverse')tiles.reverse()
+     // A restored tile may end anywhere, even in the middle of a four-path batch.
+     // Advance the lagging tiles to the next common boundary first.
+-    let from = counts.reduce((a, b) => Math.min(a, b), spp)
+-    while (from < spp) {
+-      const end = Math.min(spp, from + 4)
+-      const buckets = new Map<number, Rect[]>()
+-      for (const tile of tiles) {
+-        const prefix = counts[tile.y * width + tile.x]
+-        if (prefix >= end) continue
+-        const group = buckets.get(prefix) ?? []
++    let from=counts.reduce((a,b)=>Math.min(a,b),spp)
++    while(from<spp){
++      const end=Math.min(spp,from+4)
++      const buckets=new Map<number,Rect[]>()
++      for(const tile of tiles){
++        const prefix=counts[tile.y*width+tile.x]
++        if(prefix>=end)continue
++        const group=buckets.get(prefix)??[]
+         group.push(tile)
+-        buckets.set(prefix, group)
++        buckets.set(prefix,group)
+       }
+-      for (const [start, group] of buckets)
+-        for (let i = 0; i < group.length; i += kernel.batchSize) {
++      for(const [start,group] of buckets)
++        for(let i=0;i<group.length;i+=kernel.batchSize){
+           check()
+-          const batch = group.slice(i, i + kernel.batchSize)
+-          kernel.trace(batch, start, end, sums)
+-          for (const tile of batch) {
++          const batch=group.slice(i,i+kernel.batchSize)
++          kernel.trace(batch,start,end,sums)
++          for(const tile of batch){
+             check()
+-            if (save) await save(tile, end)
+-            film.paths += (end - start) * tile.width * tile.height
+-            onProgress?.({ tile: tile.id, count: end, paths: film.paths })
++            if(save)await save(tile,end)
++            film.paths+=(end-start)*tile.width*tile.height
++            onProgress?.({tile:tile.id,count:end,paths:film.paths})
+           }
+-          if (performance.now() >= nextYield) {
+-            await new Promise<void>((resolve) => setTimeout(resolve, 0))
+-            nextYield = performance.now() + 24
++          if(performance.now()>=nextYield){
++            await new Promise<void>(resolve=>setTimeout(resolve,0))
++            nextYield=performance.now()+24
+           }
+         }
+       check()
+-      if (!resume) kernel.prefix?.(end, sums)
+-      from = end
+-    }
+-    await kernel.centers(film, check)
++      if(!resume)kernel.prefix?.(end,sums)
++      from=end
++    }
++    await kernel.centers(film,check)
+     for (let y = 0; y < height; y++) {
+       for (let x = 0; x < width; x++) {
+         const i = y * width + x
+         if (counts[i] !== spp) invalid(x, y)
+         variance[i] = spp > 1 ? variance[i] / (spp - 1) : 0
+         if (!Number.isFinite(variance[i])) invalid(x, y)
+-        for (let c = 0; c < 3; c++) finishChannel(film, correction, i, c, spp)
++        for(let c=0;c<3;c++)finishChannel(film,correction,i,c,spp)
+       }
+       if (performance.now() >= nextYield) {
+         await new Promise<void>((resolve) => setTimeout(resolve, 0))
+@@ -315,8 +311,6 @@
+ export function combineFilms(
+   samples: readonly { film: Film; weight: number }[],
+   center?: FilmCenter,
+-  /** Independent Float64 sum from the production shutter, in sample order. */
+-  production?: Float64Array,
+ ): Film {
+   if (!samples.length || (samples.length > 1 && !center))
+     fail('film.center', ['center'], 'Shutter integration requires centre metadata')
+@@ -332,14 +326,9 @@
+   const out = allocate(
+     width,
+     height,
+-    binaryKey(
+-      'shutter',
+-      samples.map(({ film, weight }) => [film.key, weight]),
+-    ),
++    JSON.stringify(samples.map(({ film, weight }) => [film.key, weight])),
+   )
+-  if (production && production.length !== n * 3)
+-    fail('film.shutter', ['shutter'], 'Incorrect production sum dimensions')
+-  const correction = new Float64Array(12 * n)
++  const correction=new Float64Array(12*n)
+   out.depth.set(aux.depth)
+   out.instance.set(aux.instance)
+   out.normal.set(aux.normal)
+@@ -355,40 +344,19 @@
+       out.counts[i] += count
+       out.variance[i] += (weight * weight * film.variance[i]) / count
+     }
+-    for (let i = 0; i < n; i++)
+-      for (let c = 0; c < 3; c++) {
+-        const p = i * 3 + c,
+-          q = i * 12 + c
+-        for (let k = 0; k < 3; k++) {
+-          const name = layers[k]
+-          const value = weight * film[name][p]
+-          increment(out[name], p, correction, q + 3 * k, value)
+-        }
+-        // The second sum consumes the actual radiance sent to the producer.
+-        // Preserve both addition errors from the RGB assembly of that exposure.
+-        const a = film.emission[p],
+-          b = film.direct[p],
+-          d = film.indirect[p]
+-        const ab = a + b
+-        increment(out.radiance, p, correction, q + 9, weight * film.radiance[p])
+-        correction[q + 9] += weight * (lost(a, b, ab) + lost(ab, d, ab + d))
++    for(let i=0;i<n;i++)for(let c=0;c<3;c++){
++      const p=i*3+c,q=i*12+c
++      for(let k=0;k<3;k++){
++        const name=layers[k]
++        const value=weight*film[name][p]
++        increment(out[name],p,correction,q+3*k,value)
++        increment(out.radiance,p,correction,q+9,value)
+       }
+-    out.maxRoundingError = Math.max(out.maxRoundingError ?? 0, film.maxRoundingError ?? 0)
++    }
++    out.maxRoundingError=Math.max(out.maxRoundingError??0,film.maxRoundingError??0)
+   }
+   // Convert variance of the weighted mean back into the equivalent per-path scale.
+   for (let i = 0; i < n; i++) out.variance[i] *= out.counts[i]
+-  for (let i = 0; i < n; i++)
+-    for (let c = 0; c < 3; c++) {
+-      const p = 3 * i + c
+-      const sum = out.radiance[p]
+-      if (production && production[p] !== sum)
+-        fail(
+-          'film.shutter',
+-          ['shutter', p],
+-          'The production shutter did not integrate the supplied radiance in order',
+-        )
+-      finishChannel(out, correction, i, c, 1)
+-      out.maxRoundingError = Math.max(out.maxRoundingError ?? 0, Math.abs(out.radiance[p] - sum))
+-    }
++  for(let i=0;i<n;i++)for(let c=0;c<3;c++)finishChannel(out,correction,i,c,1)
+   return out
+ }
+--- a/packages/rendering/src/offline/film/checkpoint.ts
++++ b/packages/rendering/src/offline/film/checkpoint.ts
+@@ -64,13 +64,6 @@
+   variance: Float64Array
+ }
+ export const layers = ['emission', 'direct', 'indirect', 'radiance'] as const
+-/** Changing the sample order, layer units or accumulation arithmetic invalidates K. */
+-export const filmArithmetic = {
+-  schema: 'film.tile.2',
+-  sums: 'binary64-two-sum@1',
+-  order: 'pixel-path-ascending@1',
+-  layers,
+-} as const
+ const encoder = new TextEncoder()
+ const bytesPerPixel = 2 * 4 * 3 * 8 + 4 + 2 * 8
+ const checksum = async (bytes: Uint8Array<ArrayBuffer>) => {
+--- a/packages/rendering/src/offline/film/display.ts
++++ b/packages/rendering/src/offline/film/display.ts
+@@ -5,19 +5,7 @@
+   bloom?: number
+   spread?: number
+   levels?: number
+-  /** Homogeneous depth composite in linear light. A sky miss (depth zero) stays untouched. */
+-  haze?: Readonly<{ extinctionPerM: number; radiance: readonly [number, number, number] }>
+ }>
+-
+-export function displaySettings({
+-  curve = 'agx',
+-  bloom = 0.105,
+-  spread = 0.81,
+-  levels = 6,
+-  haze,
+-}: FilmDisplay = {}) {
+-  return { curve, bloom, spread, levels, haze }
+-}
+ 
+ type RGB = Float32Array | Float64Array
+ type Image = { width: number; height: number; data: RGB }
+@@ -124,11 +112,10 @@
+ 
+ /** A pure display transform. Linear averages and every checkpoint stay untouched. */
+ export function displayFilm(
+-  film: { width: number; height: number; radiance: RGB; depth?: Float64Array },
++  film: { width: number; height: number; radiance: RGB },
+   exposure: number,
+-  display?: FilmDisplay,
++  { curve = 'agx', bloom = 0.105, spread = 0.81, levels = 6 }: FilmDisplay = {},
+ ): Uint8Array {
+-  const { curve, bloom, spread, levels, haze } = displaySettings(display)
+   const { width, height, radiance } = film
+   if (
+     !Number.isFinite(exposure) ||
+@@ -145,21 +132,6 @@
+     radiance.length !== width * height * 3
+   )
+     fail('film.display', ['display'], 'Invalid display transform or film dimensions')
+-  if (
+-    haze !== undefined &&
+-    (!haze ||
+-      !Number.isFinite(haze.extinctionPerM) ||
+-      haze.extinctionPerM < 0 ||
+-      !Array.isArray(haze.radiance) ||
+-      haze.radiance.length !== 3 ||
+-      !haze.radiance.every((x) => Number.isFinite(x) && x >= 0) ||
+-      film.depth?.length !== width * height)
+-  )
+-    fail(
+-      'film.display',
+-      ['display', 'haze'],
+-      'Expected one central depth per pixel, nonnegative radiance and extinction per metre',
+-    )
+   const rgb = new Uint8Array(radiance.length)
+   const exposed = new Float64Array(radiance.length)
+   for (let i = 0; i < exposed.length; i++) {
+@@ -167,23 +139,6 @@
+     if (!Number.isFinite(value)) fail('film.invalid', ['radiance', i], 'Invalid scene-linear radiance')
+     exposed[i] = Math.max(value, 0)
+   }
+-  if (haze) {
+-    const depths = film.depth!
+-    for (let i = 0; i < depths.length; i++) {
+-      const distance = depths[i]
+-      if (!(distance >= 0 && Number.isFinite(distance)))
+-        fail('film.invalid', ['depth', i], 'Expected a finite ray distance')
+-      if (!distance) continue
+-      const contribution = -Math.expm1(-haze.extinctionPerM * distance)
+-      for (let c = 0; c < 3; c++) {
+-        const pixel = 3 * i + c
+-        const value = exposed[pixel] * (1 - contribution) + exposure * haze.radiance[c] * contribution
+-        if (!Number.isFinite(value))
+-          fail('film.display', ['display', 'haze'], 'Invalid exposed luminance')
+-        exposed[pixel] = value
+-      }
+-    }
+-  }
+   const linear = bloom > 0 ? scatter({ width, height, data: exposed }, bloom, spread, levels) : exposed
+   if (curve === 'agx') {
+     for (let i = 0; i < linear.length; i += 3) agx(rgb, i, linear[i], linear[i + 1], linear[i + 2])
+--- a/packages/rendering/src/offline/film/node.ts
++++ b/packages/rendering/src/offline/film/node.ts
+@@ -15,7 +15,6 @@
+ import { endianness } from 'node:os'
+ import { fail } from '../../ir/fault'
+ import type { Film } from '../film'
+-import { binaryKey } from '../identity'
+ import { layers, type FilmStore } from './checkpoint'
+ export { nativeExecutor, type NativeOptions, type NativeReport, type NativeView } from '../native/index'
+ 
+@@ -149,19 +148,6 @@
+   authorize?: () => boolean
+ }
+ 
+-function formatOf(name: string) {
+-  const components = ['depth', 'instance', 'counts', 'variance'].includes(name) ? 1 : 3
+-  const Type =
+-    name === 'rgb'
+-      ? Uint8Array
+-      : name === 'instance'
+-        ? Int32Array
+-        : name === 'counts'
+-          ? Uint32Array
+-          : Float64Array
+-  return { components, Type }
+-}
+-
+ /** Validate the separate raw layer bundle before reusing its cinematic frame receipt. */
+ export function verifyFilm(directory: string) {
+   const folder = resolve(directory)
+@@ -177,15 +163,10 @@
+   const names = [...layers, 'depth', 'normal', 'instance', 'counts', 'variance', 'rgb']
+   if (
+     !manifest ||
+-    manifest.schema !== 'film.output.2' ||
+-    typeof manifest.key !== 'string' ||
++    manifest.schema !== 'film.output.1' ||
+     !manifest.key ||
+-    typeof manifest.delivery !== 'string' ||
+     !manifest.delivery ||
+     !Number.isFinite(manifest.maxPassError) ||
+-    manifest.maxPassError < 0 ||
+-    !Number.isFinite(manifest.maxRoundingError) ||
+-    manifest.maxRoundingError < 0 ||
+     !Number.isInteger(manifest.width) ||
+     manifest.width <= 0 ||
+     !Number.isInteger(manifest.height) ||
+@@ -194,17 +175,17 @@
+     manifest.files.length !== names.length
+   )
+     corrupt('result.json')
+-  const { publication, ...data } = manifest
+-  let expected: string
+-  try {
+-    expected = binaryKey('publication', data)
+-  } catch {
+-    corrupt('result.json')
+-  }
+-  if (expected !== publication) corrupt('result.json')
+   for (const [i, name] of names.entries()) {
+     const file = manifest.files[i]
+-    const { components, Type } = formatOf(name)
++    const components = ['depth', 'instance', 'counts', 'variance'].includes(name) ? 1 : 3
++    const Type =
++      name === 'rgb'
++        ? Uint8Array
++        : name === 'instance'
++          ? Int32Array
++          : name === 'counts'
++            ? Uint32Array
++            : Float64Array
+     if (
+       !file ||
+       file.name !== name ||
+@@ -238,20 +219,7 @@
+       fail('job.cancelled', ['publication'], 'Publication lease expired')
+   }
+   check()
+-  if (
+-    typeof film.key !== 'string' ||
+-    !film.key ||
+-    !Number.isSafeInteger(film.width) ||
+-    film.width <= 0 ||
+-    !Number.isSafeInteger(film.height) ||
+-    film.height <= 0 ||
+-    !Number.isFinite(film.maxPassError) ||
+-    film.maxPassError < 0 ||
+-    !Number.isFinite(film.maxRoundingError ?? 0) ||
+-    (film.maxRoundingError ?? 0) < 0
+-  )
+-    fail('film.invalid', ['publication'], 'Incomplete film metadata')
+-  if (typeof delivery !== 'string' || !delivery || endianness() !== 'LE')
++  if (!delivery || endianness() !== 'LE')
+     fail('film.publication', ['publication'], 'Expected a delivery key and little-endian numeric data')
+   const release = exclusive(folder)
+   try {
+@@ -269,9 +237,8 @@
+       rgb,
+     })
+     const files = channels.map(([name, channel]) => {
+-      const { components, Type } = formatOf(name)
++      const components = ['depth', 'instance', 'counts', 'variance'].includes(name) ? 1 : 3
+       if (
+-        !(channel instanceof Type) ||
+         channel.length !== components * size ||
+         channel.some((v) => !Number.isFinite(v)) ||
+         (name === 'counts' && channel.some((v) => v === 0))
+@@ -280,22 +247,20 @@
+       const bytes = new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength)
+       const digest = hash(bytes)
+       atomic(folder, digest + '.bin', bytes, check)
+-      return { name, format: Type.name, components, bytes: bytes.length, digest }
++      return { name, format: channel.constructor.name, components, bytes: bytes.length, digest }
+     })
+     const preview = png ? hash(png) + '.png' : undefined
+     if (png && preview) atomic(folder, preview, png, check)
+-    const data = {
+-      schema: 'film.output.2',
++    const manifest = {
++      schema: 'film.output.1',
+       key: film.key,
+       delivery,
+       width: film.width,
+       height: film.height,
+       maxPassError: film.maxPassError,
+-      maxRoundingError: film.maxRoundingError ?? 0,
+       files,
+       ...(preview ? { preview } : {}),
+     }
+-    const manifest = { ...data, publication: binaryKey('publication', data) }
+     atomic(folder, 'result.json', JSON.stringify(manifest), check)
+     return manifest
+   } finally {
+--- a/packages/rendering/src/offline/frame.ts
++++ b/packages/rendering/src/offline/frame.ts
+@@ -1,13 +1,12 @@
+-import { assetIdentity as binary, binaryKey as keyOf, byteOrder } from './identity'
+-export { binaryKey as keyOf } from './identity'
++import { digest } from 'everlight-engine/cinematic/data'
+ import { render } from '../render'
+-import { freeze } from '../ir/data'
++import { canonical, freeze } from '../ir/data'
+ import { fail } from '../ir/fault'
+ import { validateWorld, validateCamera } from '../scene/validate'
+ import type { RenderScene } from '../host/types'
+ import { linkMaterials, type HeightBinding } from './material'
+ import { displaceWorld } from './geometry'
+-import type { RenderWorld, GeometryOptions, Vec3, UV } from './types'
++import type { RenderWorld, Vec3, UV } from './types'
+ 
+ export type FrameOptions = Readonly<{
+   time: number
+@@ -19,8 +18,6 @@
+   diffuse?: boolean
+   lens?: { focusM: number; sensorHeightM: number }
+   heights?: readonly HeightBinding[]
+-  /** Also bound a curved cut for these adjacent frames and shutter observations. */
+-  refinementViews?: GeometryOptions['views']
+   maxTriangles?: number
+ }>
+ export type FixedFrame = Readonly<{ sourceKey: string; viewKey: string; time: number; size: UV }>
+@@ -30,6 +27,12 @@
+   options: FrameOptions
+ }>
+ 
++function binary(a: ArrayBufferView) {
++  return [a.constructor.name, a.byteLength, digest(new Uint8Array(a.buffer, a.byteOffset, a.byteLength))]
++}
++export function keyOf(domain: string, value: unknown) {
++  return digest(new TextEncoder().encode(canonical([domain, 1, value])))
++}
+ function unique<T extends { id: string }>(items: readonly T[], kind: string) {
+   const seen = new Set<string>()
+   for (const { id } of items) {
+@@ -91,12 +94,10 @@
+ export function captureFrame(frame: FixedFrame): CapturedScene {
+   return structuredClone(dataOf(frame))
+ }
+-/** Validate a captured scene and recompute its immutable source and view identities. */
+ export function restoreFrame(input: CapturedScene) {
+   if (input.schema !== 'render.frame.1') fail('frame.version', ['schema'], 'Unknown frame version')
+   return freezeFrame(input.scene, input.options)
+ }
+-/** Snapshot the world, camera, assets and inputs at one time in seconds. Discrete scenes also require a frame index. */
+ export function freezeFrame(source: RenderScene, request: FrameOptions): FixedFrame {
+   const options = structuredClone(request)
+   const { time, frame, heights = [], sky } = options
+@@ -131,11 +132,6 @@
+   )
+     fail('frame.camera', ['camera'], 'Expected a finite, normalized camera')
+   validateCamera(camera)
+-  for (const [i, view] of (options.refinementViews ?? []).entries()) {
+-    if (!view || view.size?.length !== 2 || !view.size.every((x) => Number.isSafeInteger(x) && x > 0))
+-      fail('geometry.view', ['refinementViews', i], 'Expected a positive pixel size')
+-    validateCamera(view.camera)
+-  }
+   if (
+     options.lens &&
+     (![options.lens.sensorHeightM, options.lens.focusM, camera.aperture].every(
+@@ -175,32 +171,15 @@
+     ))
+       fail('geometry.bounds', ['heights', h.surface], 'Invalid height interval or sampling width')
+   const sorted = <T extends { id: string }>(a: readonly T[]) =>
+-    [...a].sort((a, b) => byteOrder(a.id, b.id))
++    [...a].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+   const { aperture, iso, shutter, ...projection } = camera
+-  const programs = new Set(world.surfaces.map((s) => s.program))
+-  const meshes = new Set(world.instances.map((i) => i.mesh))
+-  const textures = new Set(world.surfaces.flatMap((s) => Object.values(s.textures ?? {})))
+-  // Keep provenance and unreferenced authoring assets in the snapshot, outside the transport key.
+-  const materials = sorted(document.materials.filter((m) => programs.has(m.id))).map(
+-    ({ description, graph, ...program }) => ({
+-      ...program,
+-      graph: graph && {
+-        ...graph,
+-        steps: graph.steps.map((step) => {
+-          if (!step.params || !Object.hasOwn(step.params, 'origin')) return step
+-          const { origin, ...params } = step.params
+-          return { ...step, params }
+-        }),
+-      },
+-    }),
+-  )
+   const sourceKey = keyOf('source', {
+     version: document.version,
+-    materials,
++    materials: sorted(document.materials),
+     fields: sorted(
+       document.features.filter((f) => f.implementations.some((i) => i.modules?.some((m) => m.field))),
+     ),
+-    meshes: sorted(world.meshes.filter((m) => meshes.has(m.id))).map((m) => ({
++    meshes: sorted(world.meshes).map((m) => ({
+       ...m,
+       positions: binary(m.positions),
+       indices: binary(m.indices),
+@@ -210,29 +189,24 @@
+       tangents: m.tangents && binary(m.tangents),
+       levels: m.levels?.map((l) => ({ ...l, indices: binary(l.indices) })),
+     })),
+-    textures: sorted(world.textures.filter((t) => textures.has(t.id))).map((t) => ({
+-      ...t,
+-      pixels: binary(t.pixels),
+-    })),
++    textures: sorted(world.textures).map((t) => ({ ...t, pixels: binary(t.pixels) })),
+     instances: world.instances,
+     surfaces: sorted(world.surfaces),
+     lights: world.lights,
+-    sky: sky ?? { horizon: [0, 0, 0], zenith: [0, 0, 0] },
+-    heights: heights
+-      .map((h) => ({ ...h, widthM: h.widthM ?? 0.0005 }))
+-      .sort((a, b) => byteOrder(a.surface, b.surface)),
++    sky,
++    heights,
+     diffuse: !!options.diffuse,
+   })
+   const viewKey = keyOf('observation', {
+     sourceKey,
+-    projection: { ...projection, projection: camera.projection ?? 'perspective' },
++    projection,
+     size,
+     frame,
+     time,
+     shutter: options.shutter,
+     lens: options.lens && { ...options.lens, aperture },
+     environment,
+-    scale: source.scale ?? [1, 1],
++    scale: source.scale,
+   })
+   const fixed = freeze({ sourceKey, viewKey, time, size: [size[0], size[1]] as UV })
+   const scene = {
+@@ -253,35 +227,15 @@
+     options.heights ?? [],
+     !!options.diffuse,
+   )
+-  // A camera window is a set of geometric constraints. Shutter weights and
+-  // playback order do not influence the cut. Display controls stay out of K.
+-  const views = [{ camera: scene.camera, size: frame.size }, ...(options.refinementViews ?? [])]
+-  const refinement =
+-    views.length > 1 && options.heights?.some((h) => h.curvatureBound)
+-      ? {
+-          window: [
+-            ...new Set(
+-              views.map(({ camera, size }) => {
+-                const { aperture, iso, shutter, ...projection } = camera
+-                return keyOf('refinement', {
+-                  projection: { ...projection, projection: camera.projection ?? 'perspective' },
+-                  size,
+-                })
+-              }),
+-            ),
+-          ].sort(),
+-        }
+-      : {}
+   return {
+     shade,
+-    refinement,
+     heightInputs,
+     emits,
+     field,
+     geometry: {
+       heights,
+       maxTriangles: options.maxTriangles ?? 8000000,
+-      views,
++      views: [{ camera: scene.camera, size: frame.size }],
+     },
+   }
+ }
+--- a/packages/rendering/src/offline/geometry.ts
++++ b/packages/rendering/src/offline/geometry.ts
+@@ -378,19 +378,15 @@
+         if (!(distance >= min && distance < limit)) return limit
+         // Coplanar faces can be reached through different transforms. Keep
+         // the first authored instance within the intersection roundoff bound.
+-        const pad = 128 * Number.EPSILON * Math.max(1, Math.abs(distance))
+-        if (
+-          nearest &&
+-          distance >= closest - pad &&
+-          (nearest.index < index || (nearest.index === index && id <= face))
+-        )
+-          return limit
++        const pad=128*Number.EPSILON*Math.max(1,Math.abs(distance))
++        if(nearest&&distance>=closest-pad&&
++          (nearest.index<index||(nearest.index===index&&id<=face)))return limit
+         nearest = p
+-        closest = distance
++        closest=distance
+         id = face
+         u = B / det
+         v = C / det
+-        return Math.min(max, distance + pad)
++        return Math.min(max,distance+pad)
+       })
+     })
+     return nearest ? attributes(nearest, id, u, v, closest) : null
+--- a/packages/rendering/src/offline/geometry/observe.ts
++++ b/packages/rendering/src/offline/geometry/observe.ts
+@@ -1,93 +1,42 @@
+-import { buffer, input, pass, read, texture, wgsl, write } from '../../ir/build'
++import { buffer,input,pass,read,texture,wgsl,write } from '../../ir/build'
+ import { defineFeature } from '../../ir/feature'
+ import { fail } from '../../ir/fault'
+ import { same } from '../../ir/data'
+ import { render } from '../../render'
+-import type { HostModule, RenderScene } from '../../host/types'
++import type {HostModule,RenderScene} from '../../host/types'
+ import { projectTriangles } from './project'
+ 
+-const records = 'observation.planes'
+-const ranges = 'observation.ranges'
+-const commands = 'observation.draws'
+-const quad = 'observation.corners'
+-const z = 'observation.depth'
+-const upload = 'observation.upload'
+-const feature = defineFeature({
+-  id: 'observation.center',
+-  category: 'geometry',
+-  description: 'Analytic pixel-centre coverage, source index and ray distance for a rigid triangle cut.',
+-  parameters: {},
+-  build: () => [
+-    buffer(records, {
+-      description: 'Candidate box, homogeneous edges and texture coordinates.',
+-      struct: 'ObservationPlane',
+-      fields: { bounds: 'vec4f', a: 'vec4f', b: 'vec4f', c: 'vec4f', u: 'vec4f', v: 'vec4f' },
+-      count: input('observation.count'),
+-    }),
+-    buffer(ranges, {
+-      description: 'First candidate per draw record.',
+-      struct: 'ObservationBase',
+-      fields: { first: 'u32' },
+-      count: input('scene.draws.count'),
+-    }),
+-    buffer(quad, {
+-      description: 'Two triangles covering the candidate box.',
+-      struct: 'ObservationIndex',
+-      fields: { corner: 'u32' },
+-      usage: ['index', 'storage'],
+-      count: 6,
+-    }),
+-    buffer(commands, {
+-      description: 'Procedural draw records, grouped by the original material program.',
+-      struct: 'ObservationDraw',
+-      fields: {
+-        indexCount: 'u32',
+-        instanceCount: 'u32',
+-        firstIndex: 'u32',
+-        baseVertex: 'u32',
+-        firstInstance: 'u32',
+-      },
+-      usage: ['indirect', 'storage'],
+-      count: input('scene.draws.count'),
+-    }),
+-    texture(z, { description: 'Analytic reversed depth of pixel centres.', format: 'depth32float' }),
+-    texture('observation.order', {
+-      description: 'Reverse source slot to break coplanar draw ties.',
+-      format: 'depth32float',
+-    }),
+-    texture('observation.front', {
+-      description: 'Maximum reversed depth before the coplanar tie break.',
+-      format: 'rgba32float',
+-    }),
+-    texture('observation.hit', {
+-      description: 'Instance plus one and distance along the camera ray.',
+-      format: 'rgba32float',
+-    }),
+-    pass.host(upload, {
+-      description: 'Load clipped triangle plane coefficients.',
+-      operation: upload,
+-      writes: [write(records), write(ranges), write(commands), write(quad)],
+-    }),
+-    // Material groups may be registered in either order. Compare exact projected depth
+-    // first, then resolve the lowest source index only among surfaces at that depth.
+-    ...[false, true].map((resolve) =>
+-      pass.raster(resolve ? 'observation.resolve' : 'observation.nearest', {
+-        description: 'Evaluate coverage, UV cutouts and visibility at unquantized camera rays.',
+-        effect: true,
+-        materials: 'opaque',
+-        cull: 'none',
+-        indices: quad,
+-        draw: { kind: 'indirect', args: commands, count: input('scene.draws.count') },
+-        reads: [
+-          read(records, { as: 'planes' }),
+-          read(ranges, { as: 'starts' }),
+-          ...(resolve ? [read('observation.front', { as: 'front_depth' })] : []),
+-        ],
+-        depth: { resource: resolve ? 'observation.order' : z, compare: 'greater', clear: 0 },
+-        writes: [write(resolve ? 'observation.hit' : 'observation.front', { clear: [0, 0, 0, 0] })],
+-        program: {
+-          uses: ['scene.transforms', 'surface.types', 'surface.input', 'material.surface'],
+-          code: wgsl`
++const records='observation.planes'
++const ranges='observation.ranges'
++const commands='observation.draws'
++const quad='observation.corners'
++const z='observation.depth'
++const upload='observation.upload'
++const feature=defineFeature({
++  id:'observation.center',category:'geometry',
++  description:'Analytic pixel-centre coverage, source index and ray distance for a rigid triangle cut.',
++  parameters:{},
++  build:()=>[
++    buffer(records,{description:'Candidate box, homogeneous edges and texture coordinates.',
++      struct:'ObservationPlane',fields:{bounds:'vec4f',a:'vec4f',b:'vec4f',c:'vec4f',u:'vec4f',v:'vec4f'},
++      count:input('observation.count')}),
++    buffer(ranges,{description:'First candidate per draw record.',struct:'ObservationBase',fields:{first:'u32'},count:input('scene.draws.count')}),
++    buffer(quad,{description:'Two triangles covering the candidate box.',struct:'ObservationIndex',fields:{corner:'u32'},usage:['index','storage'],count:6}),
++    buffer(commands,{description:'Procedural draw records, grouped by the original material program.',
++      struct:'ObservationDraw',fields:{indexCount:'u32',instanceCount:'u32',firstIndex:'u32',baseVertex:'u32',firstInstance:'u32'},
++      usage:['indirect','storage'],count:input('scene.draws.count')}),
++    texture(z,{description:'Analytic reversed depth of pixel centres.',format:'depth32float'}),
++    texture('observation.hit',{description:'Instance plus one and distance along the camera ray.',format:'rgba32float'}),
++    pass.host(upload,{description:'Load clipped triangle plane coefficients.',operation:upload,
++      writes:[write(records),write(ranges),write(commands),write(quad)]}),
++    pass.raster('observation.resolve',{
++      description:'Evaluate coverage, UV cutouts and visibility at unquantized camera rays.',
++      effect:true,materials:'opaque',cull:'none',indices:quad,
++      draw:{kind:'indirect',args:commands,count:input('scene.draws.count')},
++      reads:[read(records,{as:'planes'}),read(ranges,{as:'starts'})],
++      depth:{resource:z,compare:'greater',clear:0},
++      writes:[write('observation.hit',{clear:[0,0,0,0]})],
++      program:{uses:['scene.transforms','surface.types','surface.input','material.surface'],code:wgsl`
+         struct Candidate {
+           @builtin(position) position: vec4f,
+           @location(0) @interpolate(flat) index: u32,
+@@ -120,51 +69,34 @@
+             vec4f(normalize(across),1.0),uv,vec4f(1.0),scene_instances[slot].surface,slot,p.b.w > 0.0));
+           let depth = inverse_z * view.near;
+           if (min(w.x,min(w.y,w.z)) < 0.0 || depth > 1.0 || depth <= 0.0 || material.alpha < 0.5) { discard; }
+-          ${
+-            resolve
+-              ? wgsl`
+-            if (textureLoad(front_depth,vec2i(in.position.xy),0).x != depth) { discard; }
+-            return Observation(vec4f(p.a.w+1.0,distance,uv),1.0 - p.a.w * (1.0 / 16777216.0));
+-          `
+-              : wgsl`return Observation(vec4f(depth,0.0,0.0,1.0),depth);`
+-          }
++          return Observation(vec4f(p.a.w+1.0,distance,uv),depth);
+         }
+-      `,
+-        },
+-      }),
+-    ),
++      `}
++    }),
+   ],
+ })
+ 
+ /** Attach an unjittered diagnostic to one prepared perspective view. Triangles retain their
+  * original coordinates. The GPU resolves the clipped boxes, centres, UV masks and depth.
+  * This inspection is for rigid opaque surfaces and UV cutouts only. */
+-export function observeCenters(scene: RenderScene & { size: readonly [number, number] }) {
+-  if (scene.world.instances.length > 0x1000000)
+-    fail('op.unsupported', ['observation'], 'Source slots must fit exactly in an f32')
+-  const data = projectTriangles(scene)
+-  const { world } = scene
+-  const camera = structuredClone(scene.camera)
+-  const [width, height] = scene.size
+-  const module: HostModule = {
+-    id: 'observation',
+-    inputs: { 'observation.count': () => Math.max(1, data.count) },
+-    operations: {
+-      [upload]: (ctx) => {
+-        if (ctx.world !== world)
+-          fail('frame.world', ['observation'], 'Rebuild plane equations for the new world')
+-        if (ctx.renderSize[0] !== width || ctx.renderSize[1] !== height || !same(ctx.camera, camera))
+-          fail('frame.camera', ['observation'], 'Rebuild plane equations for the new camera')
+-        ctx.writeBuffer(quad, 0, Uint32Array.of(0, 1, 2, 2, 1, 3))
+-        if (data.planes.length) ctx.writeBuffer(records, 0, data.planes)
+-        if (data.ranges.length) ctx.writeBuffer(ranges, 0, data.ranges)
+-        if (data.draws.length) ctx.writeBuffer(commands, 0, data.draws)
+-      },
+-    },
++export function observeCenters(scene:RenderScene & {size:readonly [number,number]}){
++  const data=projectTriangles(scene)
++  const {world}=scene
++  const camera=structuredClone(scene.camera)
++  const [width,height]=scene.size
++  const module:HostModule={
++    id:'observation',
++    inputs:{'observation.count':()=>Math.max(1,data.count)},
++    operations:{[upload]:ctx=>{
++      if(ctx.world!==world)
++        fail('frame.world',['observation'],'Rebuild plane equations for the new world')
++      if(ctx.renderSize[0]!==width||ctx.renderSize[1]!==height||!same(ctx.camera,camera))
++        fail('frame.camera',['observation'],'Rebuild plane equations for the new camera')
++      ctx.writeBuffer(quad,0,Uint32Array.of(0,1,2,2,1,3))
++      if(data.planes.length)ctx.writeBuffer(records,0,data.planes)
++      if(data.ranges.length)ctx.writeBuffer(ranges,0,data.ranges)
++      if(data.draws.length)ctx.writeBuffer(commands,0,data.draws)
++    }}
+   }
+-  return {
+-    document: render.define('observation', scene.document, feature()),
+-    module,
+-    triangles: data.count,
+-  }
++  return {document:render.define('observation',scene.document,feature()),module,triangles:data.count}
+ }
+--- a/packages/rendering/src/offline/geometry/project.ts
++++ b/packages/rendering/src/offline/geometry/project.ts
+@@ -5,157 +5,108 @@
+ import { createScenePack } from '../../scene/pack'
+ import { factors, times, vertex } from './displace'
+ 
+-const stride = 24
++const stride=24
+ // A triangle setup record contains no per-pixel test, visibility or sampled depth.
+ // The host clips the candidate's bounding box using the original double transforms.
+-function collector(width: number, height: number, step: number, near: number) {
+-  let data = new Float32Array(1024 * stride),
+-    count = 0
+-  const scratch: number[] = []
+-  function triangle(
+-    a: Vec3,
+-    b: Vec3,
+-    c: Vec3,
+-    mesh: Mesh,
+-    offset: number,
+-    slot: number,
+-    both: boolean,
+-    sign: number,
+-  ) {
+-    if (Math.max(a[2], b[2], c[2]) < near) return
+-    const ab = subtract(b, a),
+-      ac = subtract(c, a)
+-    const normal = cross(ab, ac),
+-      det = dot(a, normal)
+-    if (!det || (!both && sign * det <= 0)) return
+-    const inv = 1 / det
++function collector(width:number,height:number,step:number,near:number){
++  let data=new Float32Array(1024*stride),count=0
++  const scratch:number[]=[]
++  function triangle(a:Vec3,b:Vec3,c:Vec3,mesh:Mesh,offset:number,slot:number,both:boolean,sign:number){
++    if(Math.max(a[2],b[2],c[2])<near)return
++    const ab=subtract(b,a),ac=subtract(c,a)
++    const normal=cross(ab,ac),det=dot(a,normal)
++    if(!det||(!both&&sign*det<=0))return
++    const inv=1/det
+     // Homogeneous edge functions yield barycentric weights divided by camera Z.
+-    let x0 = width,
+-      x1 = 0,
+-      y0 = height,
+-      y1 = 0
+-    function project(p: Vec3) {
+-      const x = width / 2 + p[0] / (step * p[2]),
+-        y = height / 2 - p[1] / (step * p[2])
+-      x0 = Math.min(x0, x)
+-      x1 = Math.max(x1, x)
+-      y0 = Math.min(y0, y)
+-      y1 = Math.max(y1, y)
++    let x0=width,x1=0,y0=height,y1=0
++    function project(p:Vec3){
++      const x=width/2+p[0]/(step*p[2]),y=height/2-p[1]/(step*p[2])
++      x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)
+     }
+-    function side(u: Vec3, v: Vec3) {
+-      if (u[2] >= near) project(u)
+-      if (u[2] >= near !== v[2] >= near)
+-        project(add(u, scaleVector(subtract(v, u), (near - u[2]) / (v[2] - u[2]))))
++    function side(u:Vec3,v:Vec3){
++      if(u[2]>=near)project(u)
++      if((u[2]>=near)!==(v[2]>=near))project(add(u,scaleVector(subtract(v,u),(near-u[2])/(v[2]-u[2]))))
+     }
+-    side(a, b)
+-    side(b, c)
+-    side(c, a)
+-    x0 = Math.max(0, Math.ceil(x0 - 0.5000001))
+-    y0 = Math.max(0, Math.ceil(y0 - 0.5000001))
+-    x1 = Math.min(width, Math.floor(x1 + 0.5000001))
+-    y1 = Math.min(height, Math.floor(y1 + 0.5000001))
+-    if (x1 <= x0 || y1 <= y0) return
+-    const dx = (x0 + x1 - width) * 0.5 * step,
+-      dy = (height - y0 - y1) * 0.5 * step
+-    const edges = [cross(b, c), cross(c, a), cross(a, b)]
++    side(a,b);side(b,c);side(c,a)
++    x0=Math.max(0,Math.ceil(x0-.5000001));y0=Math.max(0,Math.ceil(y0-.5000001))
++    x1=Math.min(width,Math.floor(x1+.5000001));y1=Math.min(height,Math.floor(y1+.5000001))
++    if(x1<=x0||y1<=y0)return
++    const dx=(x0+x1-width)*.5*step,dy=(height-y0-y1)*.5*step
++    const edges=[cross(b,c),cross(c,a),cross(a,b)]
+     // Coefficients are anchored at the rectangle centre, not the screen origin.
+-    for (let i = 0; i < 3; i++) {
+-      const p = edges[i]
+-      scratch[3 * i] = p[0] * step * inv
+-      scratch[3 * i + 1] = -p[1] * step * inv
+-      scratch[3 * i + 2] = (p[0] * dx + p[1] * dy + p[2]) * inv
++    for(let i=0;i<3;i++){
++      const p=edges[i]
++      scratch[3*i]=p[0]*step*inv
++      scratch[3*i+1]=-p[1]*step*inv
++      scratch[3*i+2]=(p[0]*dx+p[1]*dy+p[2])*inv
+     }
+-    if (count === data.length / stride) {
+-      if (count >= 1048576)
+-        fail('budget.triangles', ['observation'], 'Split the observation into smaller tiles')
+-      const next = new Float32Array(data.length * 2)
+-      next.set(data)
+-      data = next
++    if(count===data.length/stride){
++      if(count>=1048576)fail('budget.triangles',['observation'],'Split the observation into smaller tiles')
++      const next=new Float32Array(data.length*2);next.set(data);data=next
+     }
+-    const at = count++ * stride
+-    data[at] = x0
+-    data[at + 1] = y0
+-    data[at + 2] = x1
+-    data[at + 3] = y1
+-    for (let j = 0; j < 3; j++) {
+-      data[at + 4 + j] = scratch[j]
+-      data[at + 8 + j] = scratch[3 + j]
+-      data[at + 12 + j] = scratch[6 + j]
+-      const st = mesh.uvs
+-      if (st) {
+-        const p = mesh.indices[offset] * 2,
+-          q = mesh.indices[offset + 1] * 2,
+-          r = mesh.indices[offset + 2] * 2
+-        for (let k = 0; k < 2; k++)
+-          data[at + 16 + k * 4 + j] =
+-            st[p + k] * scratch[j] + st[q + k] * scratch[3 + j] + st[r + k] * scratch[6 + j]
++    const at=count++*stride
++    data[at]=x0;data[at+1]=y0;data[at+2]=x1;data[at+3]=y1
++    for(let j=0;j<3;j++){
++      data[at+4+j]=scratch[j];data[at+8+j]=scratch[3+j];data[at+12+j]=scratch[6+j]
++      const st=mesh.uvs
++      if(st){
++        const p=mesh.indices[offset]*2,q=mesh.indices[offset+1]*2,r=mesh.indices[offset+2]*2
++        for(let k=0;k<2;k++)data[at+16+k*4+j]=st[p+k]*scratch[j]+st[q+k]*scratch[3+j]+st[r+k]*scratch[6+j]
+       }
+     }
+-    data[at + 7] = slot
+-    data[at + 11] = sign * det > 0 ? 1 : 0
+-    data[at + 15] = normal[0] * step * inv
+-    data[at + 19] = -normal[1] * step * inv
+-    data[at + 23] = (normal[0] * dx + normal[1] * dy + normal[2]) * inv
++    data[at+7]=slot
++    data[at+11]=sign*det>0?1:0
++    data[at+15]=normal[0]*step*inv
++    data[at+19]=-normal[1]*step*inv
++    data[at+23]=(normal[0]*dx+normal[1]*dy+normal[2])*inv
+   }
+-  return { triangle, count: () => count, bytes: () => data.subarray(0, count * stride) }
++  return {triangle,count:()=>count,bytes:()=>data.subarray(0,count*stride)}
+ }
+ 
+-export function projectTriangles(scene: RenderScene & { size: readonly [number, number] }) {
+-  const {
+-    camera,
+-    world,
+-    size: [width, height],
+-  } = scene
+-  if (
+-    camera.projection === 'orthographic' ||
+-    scene.scale?.some((v) => v !== 1) ||
+-    world.deformations ||
+-    world.virtualGeometry
+-  )
+-    fail('op.unsupported', ['observation'], 'Expected a fixed perspective triangle cut at native size')
+-  const pack = createScenePack()
+-  pack.sync(world, {}, 0)
+-  const groups = new Map<string, RenderWorld['instances'][number][]>()
+-  const programs = new Map(scene.document.materials.map((m) => [m.id, m]))
+-  const surfaces = new Map(world.surfaces.map((s) => [s.id, s]))
+-  const meshes = new Map(world.meshes.map((m) => [m.id, m]))
+-  const [x, y, z, w] = camera.rotation
+-  const inverse = [-x, -y, -z, w] as const
+-  const sink = collector(width, height, (2 * Math.tan(camera.fov / 2)) / height, camera.near)
+-  for (const i of world.instances) {
+-    const s = surfaces.get(i.surface)!
+-    if (!programs.get(s.program)?.sets.includes('opaque')) continue
+-    let group = groups.get(s.program)
+-    if (!group) groups.set(s.program, (group = []))
++export function projectTriangles(scene:RenderScene & {size:readonly [number,number]}){
++  const {camera,world,size:[width,height]}=scene
++  if(camera.projection==='orthographic'||scene.scale?.some(v=>v!==1)||world.deformations||world.virtualGeometry)
++    fail('op.unsupported',['observation'],'Expected a fixed perspective triangle cut at native size')
++  const pack=createScenePack()
++  pack.sync(world,{},0)
++  const groups=new Map<string,RenderWorld['instances'][number][]>()
++  const programs=new Map(scene.document.materials.map(m=>[m.id,m]))
++  const surfaces=new Map(world.surfaces.map(s=>[s.id,s]))
++  const meshes=new Map(world.meshes.map(m=>[m.id,m]))
++  const [x,y,z,w]=camera.rotation
++  const inverse=[-x,-y,-z,w] as const
++  const sink=collector(width,height,2*Math.tan(camera.fov/2)/height,camera.near)
++  for(const i of world.instances){
++    const s=surfaces.get(i.surface)!
++    if(!programs.get(s.program)?.sets.includes('opaque'))continue
++    let group=groups.get(s.program)
++    if(!group)groups.set(s.program,group=[])
+     group.push(i)
+   }
+-  const draws = new Uint32Array(5 * pack.count('draws')),
+-    ranges = new Uint32Array(pack.count('draws'))
+-  for (const [program, objects] of groups) {
+-    const { first, count } = pack.records(program)
+-    if (!count) continue
+-    ranges[first] = sink.count()
+-    for (const o of objects) {
+-      const slot = pack.slotOf(o.id)!
+-      const mesh = meshes.get(o.mesh)!
+-      const q = normalizeQuaternion(o.rotation ?? [0, 0, 0, 1]),
+-        scale = factors(o)
+-      const positions: Vec3[] = []
+-      const origin = subtract(o.position, camera.position)
+-      for (let j = 0; j < mesh.positions.length / 3; j++) {
+-        const relative = add(origin, rotate(q, times(vertex(mesh.positions, j), scale)))
+-        const [a, b, c] = rotate(inverse, relative)
+-        positions.push([a, b, -c])
++  const draws=new Uint32Array(5*pack.count('draws')),ranges=new Uint32Array(pack.count('draws'))
++  for(const [program,objects]of groups){
++    const {first,count}=pack.records(program)
++    if(!count)continue
++    ranges[first]=sink.count()
++    for(const o of objects){
++      const slot=pack.slotOf(o.id)!
++      const mesh=meshes.get(o.mesh)!
++      const q=normalizeQuaternion(o.rotation??[0,0,0,1]),scale=factors(o)
++      const positions:Vec3[]=[]
++      const origin=subtract(o.position,camera.position)
++      for(let j=0;j<mesh.positions.length/3;j++){
++        const relative=add(origin,rotate(q,times(vertex(mesh.positions,j),scale)))
++        const [a,b,c]=rotate(inverse,relative)
++        positions.push([a,b,-c])
+       }
+-      const sign = Math.sign(scale[0] * scale[1] * scale[2])
+-      const both = !!programs.get(program)?.doubleSided
+-      for (let j = 0; j < mesh.indices.length; j += 3) {
+-        const [a, b, c] = [mesh.indices[j], mesh.indices[j + 1], mesh.indices[j + 2]]
+-        sink.triangle(positions[a], positions[b], positions[c], mesh, j, slot, both, sign)
++      const sign=Math.sign(scale[0]*scale[1]*scale[2])
++      const both=!!programs.get(program)?.doubleSided
++      for(let j=0;j<mesh.indices.length;j+=3){
++        const [a,b,c]=[mesh.indices[j],mesh.indices[j+1],mesh.indices[j+2]]
++        sink.triangle(positions[a],positions[b],positions[c],mesh,j,slot,both,sign)
+       }
+     }
+-    draws[5 * first] = 6
+-    draws[5 * first + 1] = sink.count() - ranges[first]
++    draws[5*first]=6;draws[5*first+1]=sink.count()-ranges[first]
+   }
+-  return { draws, ranges, planes: sink.bytes(), count: sink.count() }
++  return {draws,ranges,planes:sink.bytes(),count:sink.count()}
+ }
+--- a/packages/rendering/src/offline/index.ts
++++ b/packages/rendering/src/offline/index.ts
+@@ -1,13 +1,10 @@
+ /** Optional production entry point. No file system or device is opened at import. @module */
+-import { binaryKey, assetIdentity } from './identity'
+-import { filmArithmetic } from './film/checkpoint'
+-import { displaySettings } from './film/display'
++import { digest } from 'everlight-engine/cinematic/data'
+ import { fail } from '../ir/fault'
+ import { exposureOf } from '../scene/camera'
+ import type { Document } from '../ir/types'
+ import { dataOf, keyOf, linkFrame, type FixedFrame } from './frame'
+ import { readPolicy, realtime } from './policy'
+-import { inspectCut } from './geometry/identity'
+ import { displaceWorld, prepareGeometry } from './geometry'
+ import { createIntegrator } from './transport'
+ import { displayFilm, renderFilm, type Film, type FilmDisplay, type FilmOptions } from './film'
+@@ -47,23 +44,17 @@
+ const black: Vec3 = [0, 0, 0]
+ // Geometry has no sequence state. Only a fully prepared cut for the exact
+ // frozen observation can be reused across independent seeds or resumed jobs.
+-const geometryForFrame = new WeakMap<
+-  FixedFrame,
+-  { mesh: ReturnType<typeof prepareGeometry>; cut: ReturnType<typeof inspectCut> }
+->()
+-/** Prepare the CPU integrator and accumulation identity without tracing or opening a film store. */
++const geometryForFrame = new WeakMap<FixedFrame, ReturnType<typeof prepareGeometry>>()
+ export function prepareTrace(frame: FixedFrame, policy: Document) {
+   const { scene, options } = dataOf(frame),
+     { spp, seed, maxBounces, groups } = readPolicy(policy)
+-  const { geometry, shade, emits, field, refinement } = linkFrame(frame)
++  const { geometry, shade, emits, field } = linkFrame(frame)
+   const [width, height] = frame.size
+-  let prepared = geometryForFrame.get(frame)
+-  if (!prepared) {
+-    const mesh = prepareGeometry(scene.world, geometry)
+-    prepared = { mesh, cut: inspectCut(mesh.world) }
+-    geometryForFrame.set(frame, prepared)
++  let mesh = geometryForFrame.get(frame)
++  if (!mesh) {
++    mesh = prepareGeometry(scene.world, geometry)
++    geometryForFrame.set(frame, mesh)
+   }
+-  const { mesh, cut } = prepared
+   const { horizon, zenith } = options.sky ?? { horizon: black, zenith: black }
+   const integrator = createIntegrator(mesh, shade, {
+     width,
+@@ -97,13 +88,10 @@
+     maxBounces,
+     groups,
+     implementation: traceVersion,
+-    surface: cut.signature,
+-    film: filmArithmetic,
+-    ...refinement,
+     runtime,
+     triangles: mesh.triangles,
+   })
+-  return { integrator, key, width, height, spp, triangles: mesh.triangles, cut, field }
++  return { integrator, key, width, height, spp, triangles: mesh.triangles, field }
+ }
+ 
+ function preview(frame: FixedFrame) {
+@@ -128,27 +116,17 @@
+   const rgb = displayFilm(film, exposure, display)
+   return {
+     rgb,
+-    deliveryKey: binaryKey('delivery', {
++    deliveryKey: keyOf('delivery', {
+       accumulation: film.key,
+-      size: [film.width, film.height],
++      spp: film.counts[0],
+       exposure,
+-      display: displaySettings(display),
+-      encoding: 'srgb8@1',
+-      channels: {
+-        emission: assetIdentity(film.emission),
+-        direct: assetIdentity(film.direct),
+-        indirect: assetIdentity(film.indirect),
+-        radiance: assetIdentity(film.radiance),
+-        normal: assetIdentity(film.normal),
+-        depth: assetIdentity(film.depth),
+-        instance: assetIdentity(film.instance),
+-        counts: assetIdentity(film.counts),
+-        variance: assetIdentity(film.variance),
+-        rgb: assetIdentity(rgb),
+-      },
++      display,
++      linear: keyOfBytes(film.radiance),
++      image: keyOfBytes(rgb),
+     }),
+   }
+ }
++const keyOfBytes = (v: ArrayBufferView) => digest(new Uint8Array(v.buffer, v.byteOffset, v.byteLength))
+ 
+ async function trace(frame: FixedFrame, policy: Document, options: OutputOptions) {
+   const { integrator, key, width, height, spp, triangles } = prepareTrace(frame, policy)
+--- a/packages/rendering/src/offline/material.ts
++++ b/packages/rendering/src/offline/material.ts
+@@ -13,7 +13,6 @@
+ 
+ /** On the raster mesh the height preparation supplies this attribute in metres. */
+ export const rest = {
+-  /** Read the pre-displacement distance to an edge in metres from the prepared surface. */
+   edgeDistance: () =>
+     fieldNode('field_constant(input.color.r)', [], { uses: ['field.values'], op: 'restEdge' }),
+ }
+@@ -56,7 +55,6 @@
+   widthM?: number
+   curvatureBound?: number
+ }
+-/** Bind a surface to its displacement bounds and subdivision limits in metres. */
+ export function bindHeight(surface: string, options: Omit<HeightBinding, 'surface'>): HeightBinding {
+   return freeze({ ...options, surface })
+ }
+--- a/packages/rendering/src/offline/native/emit.ts
++++ b/packages/rendering/src/offline/native/emit.ts
+@@ -25,14 +25,7 @@
+   return v
+ }
+ const variable = (i: number) => 'v' + index(i)
+-function argumentsOf(args: readonly number[], at: number) {
+-  if (!Array.isArray(args) || args.some((n) => index(n) >= at)) unsupported('register order')
+-  return args.map(variable)
+-}
+-function resultOf(value: number, length: number) {
+-  if (index(value) >= length) unsupported('result register')
+-  return variable(value)
+-}
++const argumentsOf = (args: readonly number[]) => args.map(variable)
+ const sorted = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+ 
+ /** Lower the same field records, typed material graph and instance bindings as the portable plan. */
+@@ -54,9 +47,8 @@
+   }
+   const fields = slots.map(({ field }, i) => {
+     const { program, range } = field!
+-    if (range.length !== 2 || range[0] > range[1]) unsupported('field range')
+     const code = program.steps.map(({ op, args, values, at, width }, j) => {
+-      const [a, b, c] = argumentsOf(args, j)
++      const [a, b, c] = argumentsOf(args)
+       const data = Array.isArray(values) ? values : []
+       if (at !== -1 || (width !== 1 && !['join', 'offset'].includes(op))) return unsupported(op)
+       const expression = () => {
+@@ -96,8 +88,7 @@
+           case 'maximum':
+             return 'std::max(' + a + ',' + b + ')'
+           case 'clamp':
+-            // Match the portable field operator even when its bounds cross.
+-            return 'std::min(std::max(' + a + ',' + b + '),' + c + ')'
++            return 'std::clamp(' + a + ',' + b + ',' + c + ')'
+           case 'sine':
+             return 'std::sin(' + a + '*2*pi)'
+           default:
+@@ -112,7 +103,7 @@
+       '(Vec position,const double* inputs){\n' +
+       code.join('\n') +
+       '\nreturn std::clamp(' +
+-      resultOf(program.result, program.steps.length) +
++      variable(program.result) +
+       ',' +
+       range.map(literal).join(',') +
+       ');\n}'
+@@ -120,8 +111,7 @@
+   })
+   const surfaces = [...world.surfaces].sort(sorted)
+   const bindings = surfaces.map((s) => {
+-    const m = document.materials.find((m) => m.id === s.program)
+-    if (!m) return unsupported('material')
++    const m = document.materials.find((m) => m.id === s.program)!
+     if (s.textures && Object.keys(s.textures).length) unsupported('texture')
+     const masked =
+       m.graph?.steps.some((t) => t.params.evaluator === 'cut@1') ?? (s.baseColor?.[3] ?? 1) !== 1
+@@ -157,7 +147,7 @@
+       const op = params.evaluator
+       const source = params.sourceInput
+       const p = Array.isArray(params.operands) ? params.operands : []
+-      const [a, b, c] = argumentsOf(args, j)
++      const [a, b, c] = argumentsOf(args)
+       const expression = () => {
+         switch (op) {
+           case 'constant@1':
+@@ -191,7 +181,7 @@
+               Number(p[2]) <= 0 ||
+               Number(p[5]) <= 0 ||
+               index(p[6]) > 0xffffffff ||
+-              m.graph!.steps[args[0]]?.params.evaluator !== 'object@1'
++              m.graph!.steps[args[0]].params.evaluator !== 'object@1'
+             )
+               return unsupported(op)
+             return (
+@@ -260,15 +250,7 @@
+       }
+       return 'const auto ' + variable(j) + '=' + expression() + ';'
+     })
+-    return (
+-      'case ' +
+-      i +
+-      ':{\n' +
+-      lines.join('\n') +
+-      '\nreturn ' +
+-      resultOf(m.graph.result, m.graph.steps.length) +
+-      ';\n}'
+-    )
++    return 'case ' + i + ':{\n' + lines.join('\n') + '\nreturn ' + variable(m.graph.result) + ';\n}'
+   })
+   return {
+     bindings,
+--- a/packages/rendering/src/offline/native/index.ts
++++ b/packages/rendering/src/offline/native/index.ts
+@@ -9,8 +9,7 @@
+ import { readPolicy } from '../policy'
+ import { deliver, type OutputOptions, type RenderWorld } from '../index'
+ import { runFilm, type FilmCenter } from '../film'
+-import { inspectCut } from '../geometry/identity'
+-import { layers, filmArithmetic } from '../film/checkpoint'
++import { layers } from '../film/checkpoint'
+ import { directional, lightIntervals } from '../transport/lights'
+ import type { LightGroups } from '../types'
+ import { sequenceBase } from '../transport/camera'
+@@ -18,17 +17,10 @@
+ import { lower } from './emit'
+ 
+ type Program = ReturnType<typeof compile>
+-type Resident = {
+-  cut: ReturnType<typeof inspectCut>
+-  handle: Instance
+-  program: Program
+-  id: string
+-  users: number
+-}
++type Resident = { handle: Instance; program: Program; id: string; users: number }
+ type Source = ReturnType<typeof lower>
+ export type NativeOptions = Compiler & { workers?: number }
+ export type NativeReport = Readonly<{
+-  cut: ReturnType<typeof inspectCut>
+   compiler: string
+   build: string
+   triangles: number
+@@ -97,7 +89,22 @@
+   }
+   return program.binary.prepare(buffer, Float64Array.from(rows))
+ }
+-function lightData(world: RenderWorld) {
++function plan(
++  frame: FixedFrame,
++  source: Source,
++  seed: number,
++  maxBounces: number,
++  emitters: number,
++  groups?: LightGroups,
++) {
++  const {
++    scene: { camera: c, world },
++    options,
++  } = dataOf(frame)
++  const [w, h] = frame.size
++  const { lens, sky } = options
++  const ortho = c.projection === 'orthographic'
++  const span = ortho ? c.height : 2 * Math.tan(c.fov / 2)
+   const sources = [...world.lights]
+     .filter((light) => {
+       if (light.kind !== 'directional') return true
+@@ -123,29 +130,9 @@
+     const { axis, radiance, cosine, pdf } = directional(light)
+     return [...axis, ...radiance, cosine, pdf]
+   })
+-
+-  return lights
+-}
+-function plan(
+-  frame: FixedFrame,
+-  source: Source,
+-  seed: number,
+-  maxBounces: number,
+-  emitters: number,
+-  lights: number[],
+-  groups?: LightGroups,
+-) {
+-  const {
+-    scene: { camera: c, world },
+-    options,
+-  } = dataOf(frame)
+-  const [w, h] = frame.size
+-  const { lens, sky } = options
+-  const ortho = c.projection === 'orthographic'
+-  const span = ortho ? c.height : 2 * Math.tan(c.fov / 2)
+   const { s, l, e, skyP, lightP, emitterP } = lightIntervals(
+     !!sky && [...sky.horizon, ...sky.zenith].some((v) => v > 0),
+-    lights.length / 8,
++    sources.length,
+     emitters,
+     groups,
+   )
+@@ -167,7 +154,7 @@
+     lens ? lens.sensorHeightM / (span * 2 * c.aperture!) : 0,
+     ...(sky?.horizon ?? [0, 0, 0]),
+     ...(sky?.zenith ?? [0, 0, 0]),
+-    lights.length / 8,
++    sources.length,
+     ...lights,
+     s,
+     l,
+@@ -201,7 +188,6 @@
+     const { scene, options } = dataOf(frame)
+     const link = linkFrame(frame)
+     const source = lower(scene.document, scene.world, options)
+-    const lights = lightData(scene.world)
+     const codeKey = keyOf('native.program', source.code)
+     const program = programs.get(codeKey) ?? compile(source.code, config)
+     programs.set(codeKey, program)
+@@ -211,35 +197,21 @@
+       codeKey,
+       limit: options.maxTriangles,
+       inputs: [...link.heightInputs].sort().map((id) => [id, scene.world.environment[id]]),
+-      views: options.heights?.some((h) => h.curvatureBound)
+-        ? 'window' in link.refinement
+-          ? link.refinement.window
+-          : link.geometry.views
+-        : undefined,
++      views: options.heights?.some((h) => h.curvatureBound) ? link.geometry.views : undefined,
+     })
+     const cached = current?.id === id
+-    let prepared = current
+-    if (!prepared || !cached) {
++    if (!current || !cached) {
+       const world = displaceWorld(scene.world, link.geometry)
+-      const cut = inspectCut(world)
+       const handle = upload(world, source, link, program)
+-      prepared = { cut, handle, id, program, users: 0 }
+-    }
+-    const resident = prepared
++      const old = current
++      current = { handle, id, program, users: 0 }
++      if (old) retire(old)
++    }
++    const resident = current
+     const { handle } = resident
+     const [triangles, vertexAndIndexBytes, bvhBytes, emitterBytes, emitters] = binary.inspect(handle)
+-    let args: Float64Array
+-    try {
+-      args = plan(frame, source, seed, maxBounces, emitters, lights, groups)
+-    } catch (error) {
+-      if (!cached) retire(resident)
+-      throw error
+-    }
+-    const old = current
+-    current = resident
+-    if (old && old !== resident) retire(old)
++    const args = plan(frame, source, seed, maxBounces, emitters, groups)
+     const report: NativeReport = {
+-      cut: resident.cut,
+       triangles,
+       vertexAndIndexBytes,
+       bvhBytes,
+@@ -253,10 +225,6 @@
+     const key = keyOf('accumulation', {
+       view: frame.viewKey,
+       implementation: 'native.surface.mis.f64@1',
+-      surface: resident.cut.signature,
+-      film: filmArithmetic,
+-      runtime: [process.version, process.versions.v8, process.arch, process.platform],
+-      ...link.refinement,
+       build: program.fingerprint,
+       triangles,
+       maxBounces,
+--- a/packages/rendering/src/offline/policy.ts
++++ b/packages/rendering/src/offline/policy.ts
+@@ -5,14 +5,12 @@
+ 
+ const { defineFeature, parameter: p } = render
+ const common = { category: 'output', version: 1, build: () => [] }
+-/** Include all resident triangles in camera and secondary ray queries. Offscreen culling is unsupported. */
+ export const rayVisibility = defineFeature({
+   ...common,
+   id: 'output.visibility',
+   description: 'All resident triangles, including secondary-only geometry.',
+   parameters: { includeOffscreen: p.boolean(true, 'Use the complete world') },
+ })
+-/** Select light and BSDF sampling with a fixed upper limit on surface scattering events. */
+ export const pathIntegral = defineFeature({
+   ...common,
+   id: 'output.transport',
+@@ -34,7 +32,6 @@
+     emitters: p.integer(1, 'Mesh-emitter proposal weight', { minimum: 1, maximum: 1024 }),
+   },
+ })
+-/** Set the seed and total paths per pixel at each shutter instant. Increasing only spp extends a saved prefix. */
+ export const pathSamples = defineFeature({
+   ...common,
+   id: 'output.samples',
+@@ -44,14 +41,12 @@
+     seed: p.integer(1306, 'Sequence seed', { minimum: 0, maximum: 0xffffffff }),
+   },
+ })
+-/** Accumulate linear emission and direct and indirect illumination in double precision before display. */
+ export const linearFilm = defineFeature({
+   ...common,
+   id: 'output.film',
+   description: 'Linear RGB and center geometry before display.',
+   parameters: { precision: p.choice('f64', ['f64'] as const, 'Accumulator precision') },
+ })
+-/** Compose the four required CPU output roles into an editable render document. */
+ export function pathTrace(spp = 16, seed = 1306) {
+   return render.define(
+     'output.path',
+@@ -60,10 +55,8 @@
+     linearFilm(),
+   )
+ }
+-/** Ask output to prepare the frozen scene for a realtime host. The host still owns device submission. */
+ export const realtime = () => ({ kind: 'realtime' }) as const
+ 
+-/** Validate the output roles and resolve their sampling parameters before preparing a view. */
+ export function readPolicy(doc: Document) {
+   const required = [rayVisibility, pathIntegral, pathSamples, linearFilm]
+   const registry = [...required, lightGroups]
+--- a/packages/rendering/src/offline/transport/camera.ts
++++ b/packages/rendering/src/offline/transport/camera.ts
+@@ -9,7 +9,7 @@
+   return (word ^ (word >>> 16)) >>> 0
+ }
+ 
+-export function sequenceBase(o: Pick<TraceOptions, 'time' | 'frame' | 'shutter' | 'seed'>) {
++export function sequenceBase(o: Pick<TraceOptions,'time'|'frame'|'shutter'|'seed'>) {
+   const bits = new DataView(new ArrayBuffer(8))
+   bits.setFloat64(0, o.frame === undefined ? o.time : 0, true)
+   return [
+@@ -20,7 +20,7 @@
+   ].reduce((key, word) => fmix(key ^ word), fmix(o.seed))
+ }
+ export function makeSequence(o: TraceOptions) {
+-  const key = sequenceBase(o)
++  const key=sequenceBase(o)
+   return (x: number, y: number, path: number) => fmix(fmix(fmix(key ^ x) ^ y) ^ path)
+ }
+ export const scatterKey = (path: number, depth: number, pass = 0) => fmix(fmix(path ^ depth) ^ pass)
+--- a/packages/rendering/tools/offline/centers.mjs
++++ b/packages/rendering/tools/offline/centers.mjs
+@@ -1,4 +1,3 @@
+-import { recompose } from './recompose.mjs'
+ import { writeFileSync, mkdirSync } from 'node:fs'
+ import { join } from 'node:path'
+ import { freezeFrame, pathTrace } from '@everlight/rendering/offline'
+@@ -10,11 +9,10 @@
+ mkdirSync(dir, { recursive: true })
+ const engine = nativeExecutor({ workers: 8 })
+ for (const name of which) {
+-  const original =
++  const frame =
+     name === 'room'
+       ? freezeFrame(roomFrame('red'), { time: 0, diffuse: true })
+       : scanFrame(name === 'structure' ? 0 : 1, { detail: name === 'detail' })
+-  const frame = process.env.EVERLIGHT_REOPEN === '1' ? recompose(original) : original
+   const view = engine.prepare(frame, pathTrace(1))
+   const pixels = await view.center()
+   const data = new Float64Array(pixels.depth.length * 2)
+--- a/packages/rendering/tools/offline/coat.mjs
++++ b/packages/rendering/tools/offline/coat.mjs
+@@ -70,11 +70,11 @@
+   ],
+ })
+ const width = 0.0005
+-export async function readCoat(renderer, index, reopen = (x) => x) {
++export async function readCoat(renderer, index) {
+   const type = ['steel', 'obsidian'][index]
+   const rows = []
+   for (const [i, dust] of [0.18, 0.6, 0.18].entries()) {
+-    const frame = reopen(scanFrame(index, { dust }))
++    const frame = scanFrame(index, { dust })
+     const { scene } = dataOf(frame)
+     const link = linkFrame(frame)
+     for (const name of i === 0 ? [type, 'gradient'] : [type]) {
+--- a/packages/rendering/tools/offline/device-entry.mjs
++++ b/packages/rendering/tools/offline/device-entry.mjs
+@@ -1,7 +1,3 @@
+-import { readWave } from './wave-sensor.mjs'
+-import { motion } from './motion.mjs'
+-import { recompose } from './recompose.mjs'
+-import { grating } from './grate.mjs'
+ import { readCoat } from './coat.mjs'
+ import { render } from '@everlight/rendering'
+ import { createRenderer, sceneHost } from '@everlight/rendering/host'
+@@ -30,34 +26,23 @@
+     : createWebGL2Device({ canvas }))
+   let renderer
+   try {
+-    if (mode === 'wave') {
+-      renderer = createRenderer({ device, modules: [sceneHost()] })
+-      return { waves: await readWave(renderer, index, extra) }
+-    }
+     if (mode === 'coat') {
+       renderer = createRenderer({ device, modules: [sceneHost()] })
+-      return { coat: await readCoat(renderer, index, extra === 'reopen' ? recompose : undefined) }
++      return { coat: await readCoat(renderer, index) }
+     }
+     const types = { Float32Array, Uint32Array, Uint8Array, Uint16Array }
+-    const original =
+-      mode === 'grate'
+-        ? grating(extra)
+-        : index === 3
+-          ? restoreFrame(
+-              JSON.parse(room, (_, v) =>
+-                v?.bytes && types[v.array]
+-                  ? new types[v.array](Uint8Array.from(atob(v.bytes), (c) => c.charCodeAt(0)).buffer)
+-                  : v,
+-              ),
+-            )
+-          : scanFrame(index === 0 ? 0 : 1, { detail: index === 2 })
+-    const frame = extra === 'reopen' ? recompose(original) : original
++    const frame =
++      index === 3
++        ? restoreFrame(
++            JSON.parse(room, (_, v) =>
++              v?.bytes && types[v.array]
++                ? new types[v.array](Uint8Array.from(atob(v.bytes), (c) => c.charCodeAt(0)).buffer)
++                : v,
++            ),
++          )
++        : scanFrame(index === 0 ? 0 : 1, { detail: index === 2 })
+     const preview = await output(frame, realtime())
+-    if (mode === 'motion') {
+-      renderer = createRenderer({ device, modules: [sceneHost()] })
+-      return { frame, motion: await motion(renderer, device, preview, index, save, extra) }
+-    }
+-    const precise = mode === 'center' || mode === 'grate' ? observeCenters(preview.scene) : undefined
++    const precise = mode === 'center' ? observeCenters(preview.scene) : undefined
+     if (precise) console.log('Candidates', precise.triangles)
+     renderer = createRenderer({ device, modules: [sceneHost(), ...(precise ? [precise.module] : [])] })
+     const documentIR =
+--- a/packages/rendering/tools/offline/device.mjs
++++ b/packages/rendering/tools/offline/device.mjs
+@@ -19,22 +19,20 @@
+ const stem = [api, name, mode, id].join('.')
+ const paths = JSON.parse(readFileSync('tsconfig.json', 'utf8')).compilerOptions.paths
+ const entry = join(dirname(fileURLToPath(import.meta.url)), 'device-entry.mjs')
+-const bundle = async () => {
+-  const program = await build({
+-    configFile: false,
+-    logLevel: 'error',
+-    plugins: [
+-      {
+-        name: 'source',
+-        resolveId(id) {
+-          if (paths[id]) return resolve(paths[id][0])
+-        },
++const program = await build({
++  configFile: false,
++  logLevel: 'error',
++  plugins: [
++    {
++      name: 'source',
++      resolveId(id) {
++        if (paths[id]) return resolve(paths[id][0])
+       },
+-    ],
+-    build: { target: 'esnext', write: false, lib: { entry, formats: ['iife'], name: 'Observation' } },
+-  })
+-  return program[0].output[0].code
+-}
++    },
++  ],
++  build: { target: 'esnext', write: false, lib: { entry, formats: ['iife'], name: 'Observation' } },
++})
++const code = program[0].output[0].code
+ const room =
+   name === 'room'
+     ? JSON.stringify(captureFrame(freezeFrame(roomFrame('red'), { time: 0, diffuse: true })), (_, v) =>
+@@ -55,7 +53,7 @@
+   errors: [],
+   warnings: [],
+   buffers: {},
+-  extra,
++  bundle: digest(code),
+ }
+ mkdirSync(dir, { recursive: true })
+ await withGpuLock(async () => {
+@@ -63,8 +61,6 @@
+   const started = performance.now()
+   try {
+     await within(stem, 90000, async () => {
+-      const code = await bundle()
+-      report.bundle = digest(code)
+       browser = await chromium.launch({
+         channel: 'chrome',
+         chromiumSandbox: true,
+--- a/packages/rendering/tools/offline/panel.mjs
++++ b/packages/rendering/tools/offline/panel.mjs
+@@ -2,7 +2,6 @@
+ import assert from 'node:assert/strict'
+ import { axisRotation, rotate } from '../../src/scene/math.ts'
+ import { prepareGeometry } from '@everlight/rendering/offline'
+-import { shutter } from '@everlight/cinematic-production'
+ import { uniformPanel } from './uniform-panel.mjs'
+ import { digest } from './metrics.mjs'
+ const sheet = {
+@@ -189,66 +188,7 @@
+ const b = reflection.intersect(a.position, [1, 0, 0], 1e-5, 10)
+ const positionError = Math.hypot(b.position[0] - 6, b.position[1], b.position[2] + 4)
+ assert(b.instance === 1 && positionError <= 0.00025)
+-// A one-second move. Compare the previous and current cuts at the SAME new
+-// camera so that dolly motion cannot be mistaken for a tessellation pop.
+-function testTravel() {
+-  const station = (time) => {
+-    const x = Math.min(1, Math.max(0, (time * 24) / 23))
+-    return [0.75 + 11.25 * x, (Math.PI * x * 4) / 9]
+-  }
+-  const timeline = Array.from({ length: 24 }, (_, n) =>
+-    [n / 24, ...shutter(n, 4, []).map((o) => o.time)].map((t) => camera(...station(t))),
+-  )
+-  let before, oldKey
+-  const changes = []
+-  const keys = []
+-  for (let n = 0; n < timeline.length; n++) {
+-    const window = timeline.slice(Math.max(0, n - 1), n + 2).flat()
+-    const g = prepare(window)
+-    const key = cutId(g)
+-    keys.push({ n, observations: window.length, key, triangles: g.triangles })
+-    if (key !== oldKey) {
+-      assert.equal(cutId(prepare([...window].reverse())), key)
+-      const [d, r] = station(n / 24)
+-      const sn = Math.sin(r),
+-        cs = Math.cos(r)
+-      const now = new Float64Array(4 * 8193)
+-      let edgePx = 0,
+-        shadowPx = 0
+-      for (let k = 0; k < 4; k++)
+-        for (let i = 0; i <= 8192; i++) {
+-          const t = i / 8192,
+-            j = k * 8193 + i
+-          const x = k % 2 ? +(k === 1) : t,
+-            y = k % 2 ? t : +(k === 2)
+-          const z = zAt(g, x, y)
+-          now[j] = z
+-          if (!before) continue
+-          const X = x - 0.5,
+-            Y = y - 0.5
+-          const shift = (a, b, Z, W) => {
+-            const f = d + a * sn - Z * cs,
+-              h = d + b * sn - W * cs
+-            assert(f > 0.1 && h > 0.1)
+-            return focal * Math.hypot(X / f - X / h, (a * cs + Z * sn) / f - (b * cs + W * sn) / h)
+-          }
+-          edgePx = Math.max(edgePx, shift(Y, Y, z, before[j]))
+-          shadowPx = Math.max(
+-            shadowPx,
+-            shift(Y - (z + 0.1) * 0.5, Y - (before[j] + 0.1) * 0.5, -0.1, -0.1),
+-          )
+-        }
+-      if (before) changes.push({ n, edgePx, shadowPx })
+-      before = now
+-      oldKey = key
+-    }
+-  }
+-  assert(changes.length > 0 && changes.every((x) => x.edgePx <= 0.5 && x.shadowPx <= 0.5))
+-  return { keys, changes }
+-}
+-const travel = testTravel()
+ const report = {
+-  travel,
+   reference: [coarse.report, fine.report],
+   boundaries,
+   maxChange,
+--- a/packages/rendering/tools/offline/print.mjs
++++ b/packages/rendering/tools/offline/print.mjs
+@@ -3,22 +3,18 @@
+ import { join } from 'node:path'
+ import { verifyFilm } from '@everlight/rendering/offline/node'
+ import { displayFilm } from '@everlight/rendering/offline'
+-import { printLook } from '../../../../examples/rendering/spatial-scan/print-look.ts'
+ import { png } from '@everlight/cinematic-production/node'
+ import { digest, load64 } from './metrics.mjs'
+ 
+ const [src, dir, name, ...stops] = process.argv.slice(2)
+ const { width, height, key, files } = verifyFilm(src)
+ const { digest: hash } = files.find((f) => f.name === 'radiance')
+-const emission = load64(join(src, files.find((f) => f.name === 'emission').digest + '.bin'))
+ const radiance = load64(join(src, hash + '.bin'))
+ mkdirSync(dir, { recursive: true })
+ for (const value of stops) {
+   const exposure = 2 ** Number(value) / 128
+   const rgb = displayFilm({ width, height, radiance }, exposure)
+   const data = png(rgb, width, height)
+-  const look = png(printLook({ width, height, radiance, emission }, exposure), width, height)
+-  writeFileSync(join(dir, name + '.' + value + '.look.png'), look)
+   const target = join(dir, name + '.' + value + '.png')
+   writeFileSync(target, data)
+   console.log(
+@@ -31,7 +27,6 @@
+       linear: hash,
+       rgb: digest(rgb),
+       png: digest(data),
+-      look: digest(look),
+       rays: 0,
+     }),
+   )

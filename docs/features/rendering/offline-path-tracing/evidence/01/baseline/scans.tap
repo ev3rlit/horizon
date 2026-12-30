@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: Both detailed worlds use finite meshes, unique objects and local procedural materials
+ok 1 - Both detailed worlds use finite meshes, unique objects and local procedural materials
+  ---
+  duration_ms: 52.8855
+  type: 'test'
+  ...
+# Subtest: Sheared plates on both sides have outward normals, an open slit and no detached tips
+ok 2 - Sheared plates on both sides have outward normals, an open slit and no detached tips
+  ---
+  duration_ms: 1.6195
+  type: 'test'
+  ...
+# Subtest: Rulers stay grounded on the more detailed sand and retain the scan timing
+ok 3 - Rulers stay grounded on the more detailed sand and retain the scan timing
+  ---
+  duration_ms: 0.165583
+  type: 'test'
+  ...
+# Subtest: wgsl composes the film passes before display and switches back to live
+ok 4 - wgsl composes the film passes before display and switches back to live
+  ---
+  duration_ms: 719.337042
+  type: 'test'
+  ...
+# Subtest: glsl composes the film passes before display and switches back to live
+ok 5 - glsl composes the film passes before display and switches back to live
+  ---
+  duration_ms: 588.534667
+  type: 'test'
+  ...
+# Subtest: structure uses finite world geometry and resolves its materials without reference images
+ok 6 - structure uses finite world geometry and resolves its materials without reference images
+  ---
+  duration_ms: 2.120583
+  type: 'test'
+  ...
+# Subtest: desert uses finite world geometry and resolves its materials without reference images
+ok 7 - desert uses finite world geometry and resolves its materials without reference images
+  ---
+  duration_ms: 12.437583
+  type: 'test'
+  ...
+# Subtest: The inspection bridge is in front of the suspended emitter and the signal strands behind it
+ok 8 - The inspection bridge is in front of the suspended emitter and the signal strands behind it
+  ---
+  duration_ms: 0.464625
+  type: 'test'
+  ...
+# Subtest: Survey marks start on the sand and activate at their individual ground distances
+ok 9 - Survey marks start on the sand and activate at their individual ground distances
+  ---
+  duration_ms: 0.145042
+  type: 'test'
+  ...
+# Subtest: wgsl switches both worlds and documents in a single live view
+ok 10 - wgsl switches both worlds and documents in a single live view
+  ---
+  duration_ms: 275.880167
+  type: 'test'
+  ...
+# Subtest: glsl switches both worlds and documents in a single live view
+ok 11 - glsl switches both worlds and documents in a single live view
+  ---
+  duration_ms: 164.506625
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2803.318208

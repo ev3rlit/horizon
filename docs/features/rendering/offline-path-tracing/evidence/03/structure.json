@@ -1,0 +1,16 @@
+{
+  "name": "structure",
+  "width": 160,
+  "height": 240,
+  "spp": 4,
+  "sourceKey": "21eff4727b554c90ef7373649008fa4ed7b1122b2cfbae629012948d30606da9",
+  "viewKey": "7d239ae59db925166212d8cace402860ec57ada606670d5b0a2ab1b305c1677e",
+  "accumulation": "86bb3ded165dc29ca6ca57175fc4ac752dd0bca7da2622cae1026300e16761a6",
+  "deliveryKey": "4bedf7f6d042cb04b2043430b7adc6126c07eebc0f92e58c63acc70305dcc67b",
+  "triangles": 2220264,
+  "paths": 153600,
+  "residual": 7.275957614183426e-12,
+  "deliveredResidual": 0,
+  "elapsedS": 111.43716245799999,
+  "png": "467fc3894a5690fd249883f20c37f112c3d1a0b7aa8f8958cc85fb56d3f2cc8e"
+}

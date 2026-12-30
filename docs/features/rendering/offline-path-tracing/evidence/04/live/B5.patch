@@ -1,0 +1,77 @@
+--- a/packages/rendering/src/tracing/kernel/geometry.ts
++++ b/packages/rendering/src/tracing/kernel/geometry.ts
+@@ -112,7 +112,7 @@
+ const triangles = `
+         for(var i:i32=0;i<i32(cursor.y);i++){
+           var face:i32=i32(-cursor.x)-1+i;
+-          var t:vec3f=triangleHit(face,p,d,z,x,y,k,both);
++          var t:vec3f=triangleHit(face,p,projection,both);
+           if(!(t.z>=ray.lo && t.z<ray.hi && t.z<=hit.t)){continue;}
+           if(t.z==hit.t && hit.row>=0){
+             var prior:f32=sceneAt(hit.row+3).x;
+@@ -155,18 +155,31 @@
+ }
+ ${bounds('mesh')}
+ ${bounds('scene')}
+-fn triangleHit(face:i32,p:vec3f,d:vec3f,z:i32,x:i32,y:i32,k:vec2f,both:bool)->vec3f {
++// Choose the cyclic order once per local ray. Strict comparisons keep the
++// same tie priority (z, then y, then x) for the primary and traversal paths.
++struct RayProjection { axis:i32, slope:vec2f, depth:f32 }
++fn rayProjection(d:vec3f)->RayProjection {
++  if(abs(d.x)>abs(d.y) && abs(d.x)>abs(d.z)){return RayProjection(0,d.yz/d.x,d.x);}
++  if(abs(d.y)>abs(d.z)){return RayProjection(1,d.zx/d.y,d.y);}
++  return RayProjection(2,d.xy/d.z,d.z);
++}
++fn triangleHit(face:i32,p:vec3f,projection:RayProjection,both:bool)->vec3f {
+   var tri:vec3i=vec3i(meshAt(face).xyz);
+   var a:vec3f=meshAt(tri.x).xyz-p;
+   var b:vec3f=meshAt(tri.y).xyz-p;
+   var c:vec3f=meshAt(tri.z).xyz-p;
+-  var u:vec2f=vec2f(a[x],a[y])-a[z]*k;
+-  var v:vec2f=vec2f(b[x],b[y])-b[z]*k;
+-  var w:vec2f=vec2f(c[x],c[y])-c[z]*k;
++  if(projection.axis==0){
++    a=a.yzx;b=b.yzx;c=c.yzx;
++  }else if(projection.axis==1){
++    a=a.zxy;b=b.zxy;c=c.zxy;
++  }
++  var u:vec2f=a.xy-a.z*projection.slope;
++  var v:vec2f=b.xy-b.z*projection.slope;
++  var w:vec2f=c.xy-c.z*projection.slope;
+   var bary:vec3f=vec3f(v.x*w.y-v.y*w.x,w.x*u.y-w.y*u.x,u.x*v.y-u.y*v.x);
+   var det:f32=bary.x+bary.y+bary.z;
+-  if(det==0.0 || (!both && det*d[z]>=0.0) || (peak(bary)>0.0 && peak(-bary)>0.0)){return vec3f(0.0,0.0,-1.0);}
+-  return vec3f(bary.yz/det,dot(bary,vec3f(a[z],b[z],c[z]))/(d[z]*det));
++  if(det==0.0 || (!both && det*projection.depth>=0.0) || (peak(bary)>0.0 && peak(-bary)>0.0)){return vec3f(0.0,0.0,-1.0);}
++  return vec3f(bary.yz/det,dot(bary,vec3f(a.z,b.z,c.z))/(projection.depth*det));
+ }
+ fn meshHit(ray:Ray,row:i32,prev:Hit,primary:bool,anyHit:bool)->Hit {
+   var placement:vec4f=sceneAt(row);
+@@ -177,11 +190,7 @@
+   var d:vec3f=rotateBy(qi,ray.dir)*inv.xyz;
+   var idir:vec3f=reciprocal(d);
+   var both:bool=twoSided(i32(inv.w));
+-  var z:i32=2;
+-  if(abs(d.x)>abs(d.y) && abs(d.x)>abs(d.z)){z=0;}else if(abs(d.y)>abs(d.z)){z=1;}
+-  var x:i32=(z+1)%3;
+-  var y:i32=(z+2)%3;
+-  var k:vec2f=vec2f(d[x],d[y])/d[z];
++  var projection:RayProjection=rayProjection(d);
+   var hit:Hit=prev;
+ ${walk('mesh', 'i32(placement.w)', triangles)}
+ }
+--- a/packages/rendering/src/tracing/kernel/primary.ts
++++ b/packages/rendering/src/tracing/kernel/primary.ts
+@@ -24,11 +24,7 @@
+   let qi=vec4f(-q.xyz,q.w);
+   let p=rotateBy(qi,ray.origin-placement.xyz)*inv.xyz;
+   let d=rotateBy(qi,ray.dir)*inv.xyz;
+-  var z=2;
+-  if(abs(d.x)>abs(d.y) && abs(d.x)>abs(d.z)){z=0;}else if(abs(d.y)>abs(d.z)){z=1;}
+-  let x=(z+1)%3;
+-  let y=(z+2)%3;
+-  let t=triangleHit(face,p,d,z,x,y,vec2f(d[x],d[y])/d[z],twoSided(i32(inv.w)));
++  let t=triangleHit(face,p,rayProjection(d),twoSided(i32(inv.w)));
+   return Hit(row,face,t.xy,t.z);
+ }
+ `

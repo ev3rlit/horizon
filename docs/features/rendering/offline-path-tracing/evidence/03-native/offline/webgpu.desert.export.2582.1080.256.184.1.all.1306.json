@@ -1,0 +1,36 @@
+{
+  "options": {
+    "api": "webgpu",
+    "shot": "desert",
+    "mode": "export",
+    "size": [
+      2582,
+      1080
+    ],
+    "start": 184,
+    "count": 1,
+    "spp": 256,
+    "zone": "all",
+    "regions": [
+      null
+    ],
+    "seeds": [
+      1306
+    ]
+  },
+  "results": [],
+  "warnings": [],
+  "errors": [],
+  "bundle": "d3a95f62e32dd4d193a5909ae667d89d8b05bc8175db527a5502aac3cbfb00ce",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "checkpoint": {
+    "key": "4e1c16b893a74a2c1ae5ea4e21bc5ad36fe86bf459b2af7b709280655d49887e",
+    "spp": 256,
+    "reusedPaths": 240517120,
+    "committedPaths": 549584896,
+    "committedTiles": 136,
+    "totalTiles": 189,
+    "paused": true
+  }
+}

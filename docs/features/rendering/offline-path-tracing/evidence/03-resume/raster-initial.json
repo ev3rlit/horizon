@@ -1,0 +1,1583 @@
+{
+  "criteria": {
+    "excludePx": 1,
+    "depthAbsM": 0.0001,
+    "depthRelative": 0.00001,
+    "maxSilhouettePx": 0.5,
+    "maxShadowPx": 0.5,
+    "secondaryM": 0.00025,
+    "channelAbsolute": 0.001,
+    "waveM": 0.001,
+    "arrivalSeconds": 0.00001,
+    "displacementM": 0.00005,
+    "maxLevel": 12,
+    "maxTriangles": 8000000
+  },
+  "results": [
+    {
+      "api": "cpu",
+      "name": "structure",
+      "source": true,
+      "observation": true,
+      "pixels": 1572864,
+      "excluded": 424148,
+      "interior": 1148716,
+      "misses": 14285,
+      "idMismatch": 64,
+      "missMismatch": 0,
+      "depthMismatch": 0,
+      "nonfinite": 0,
+      "maxAbsM": 2.5579538487363607e-12,
+      "maxRatio": 8.380981320612953e-10,
+      "atBoundary": {
+        "mismatch": 352
+      },
+      "examples": [
+        {
+          "x": 683,
+          "y": 732,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 166.69752345109023,
+          "value": 166.69752345109023
+        },
+        {
+          "x": 684,
+          "y": 732,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 166.72515355710323,
+          "value": 166.72515355710323
+        },
+        {
+          "x": 687,
+          "y": 733,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 166.66364560142307,
+          "value": 166.6636456014231
+        },
+        {
+          "x": 688,
+          "y": 733,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 166.69187661139233,
+          "value": 166.69187661139233
+        },
+        {
+          "x": 699,
+          "y": 733,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 167.01266848104376,
+          "value": 167.0126684810438
+        },
+        {
+          "x": 700,
+          "y": 733,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 167.0427611505597,
+          "value": 167.04276115055967
+        },
+        {
+          "x": 687,
+          "y": 734,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 166.51871486785495,
+          "value": 166.51871486785495
+        },
+        {
+          "x": 688,
+          "y": 734,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 166.54692317424852,
+          "value": 166.5469231742485
+        },
+        {
+          "x": 699,
+          "y": 734,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 166.8674570389153,
+          "value": 166.86745703891532
+        },
+        {
+          "x": 700,
+          "y": 734,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 166.89752550357727,
+          "value": 166.8975255035773
+        },
+        {
+          "x": 707,
+          "y": 734,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 167.11232544908822,
+          "value": 167.11232544908822
+        },
+        {
+          "x": 676,
+          "y": 735,
+          "expected": 2503,
+          "actual": 1159,
+          "z": 166.07441892912559,
+          "value": 166.07441892912556
+        }
+      ],
+      "evidence": {
+        "api": "cpu",
+        "name": "structure",
+        "frame": {
+          "sourceKey": "21eff4727b554c90ef7373649008fa4ed7b1122b2cfbae629012948d30606da9",
+          "viewKey": "3a19e4cbdf1960da086856f11afddfaa461273377e31849156d310904567656c",
+          "time": 7.68,
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "plan": {
+          "triangles": 2220264,
+          "vertexAndIndexBytes": 1458312,
+          "bvhBytes": 1617592,
+          "emitterBytes": 17762016,
+          "emitters": 3944,
+          "workers": 8,
+          "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+          "build": "bacad02317b9741301a025d5d4f082b9bc71e7bb2aa03c00984a4d465f5cd36e",
+          "cachedGeometry": false
+        },
+        "buffers": {
+          "hit": {
+            "bytes": 25165824,
+            "sha256": "84292f1fef99ac7e530d173a53f06215ae649cd64fa380096c7cf0b7a0132cb2"
+          }
+        }
+      },
+      "pass": false
+    },
+    {
+      "api": "webgpu",
+      "name": "structure",
+      "source": true,
+      "observation": true,
+      "pixels": 1572864,
+      "excluded": 424148,
+      "interior": 1148716,
+      "misses": 14285,
+      "idMismatch": 76,
+      "missMismatch": 0,
+      "depthMismatch": 3977,
+      "nonfinite": 0,
+      "maxAbsM": 0.2953453121338754,
+      "maxRatio": 1163.9325059430034,
+      "atBoundary": {
+        "mismatch": 755
+      },
+      "examples": [
+        {
+          "x": 424,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 417.19041914854637,
+          "value": 417.1860656738281
+        },
+        {
+          "x": 425,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 421.99053456916823,
+          "value": 421.9859313964844
+        },
+        {
+          "x": 426,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 426.9031983974597,
+          "value": 426.89837646484375
+        },
+        {
+          "x": 427,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 431.9324064780263,
+          "value": 431.92730712890625
+        },
+        {
+          "x": 428,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 437.0823460726826,
+          "value": 437.0770568847656
+        },
+        {
+          "x": 429,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 442.35740746149554,
+          "value": 442.3517761230469
+        },
+        {
+          "x": 430,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 447.76219639789093,
+          "value": 447.7567138671875
+        },
+        {
+          "x": 431,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 453.3015474920918,
+          "value": 453.2964782714844
+        },
+        {
+          "x": 432,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 458.9805386046271,
+          "value": 458.9757385253906
+        },
+        {
+          "x": 637,
+          "y": 0,
+          "expected": 1072,
+          "actual": 1072,
+          "z": 346.2469831237389,
+          "value": 346.2430725097656
+        },
+        {
+          "x": 424,
+          "y": 1,
+          "expected": 268,
+          "actual": 268,
+          "z": 416.99083740009405,
+          "value": 416.9864807128906
+        },
+        {
+          "x": 425,
+          "y": 1,
+          "expected": 268,
+          "actual": 268,
+          "z": 421.7886345584798,
+          "value": 421.7840270996094
+        }
+      ],
+      "evidence": {
+        "api": "webgpu",
+        "name": "structure",
+        "mode": "observe",
+        "id": "2",
+        "host": "v22.16.0",
+        "errors": [],
+        "warnings": [],
+        "buffers": {
+          "hit": {
+            "bytes": 25165824,
+            "sha256": "8019ada9506555d3cecc6673735a75c20515da3af3322529bd030c4fab8e812f"
+          }
+        },
+        "bundle": "417f007446fbc3aa43e0cdb8a4397d7739866e134ef70688a6b517b2be80b4fb",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+        "driver": [
+          {
+            "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+            "driverVersion": "26.2"
+          }
+        ],
+        "chrome": "159.0.8154.113",
+        "frame": {
+          "sourceKey": "21eff4727b554c90ef7373649008fa4ed7b1122b2cfbae629012948d30606da9",
+          "viewKey": "3a19e4cbdf1960da086856f11afddfaa461273377e31849156d310904567656c",
+          "time": 7.68,
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "ready": 2368.199999988079,
+        "hit": {
+          "width": 1024,
+          "height": 1536
+        },
+        "elapsedMs": 4845.654917
+      },
+      "pass": false
+    },
+    {
+      "api": "webgl2",
+      "name": "structure",
+      "source": true,
+      "observation": true,
+      "pixels": 1572864,
+      "excluded": 424148,
+      "interior": 1148716,
+      "misses": 14285,
+      "idMismatch": 76,
+      "missMismatch": 0,
+      "depthMismatch": 3977,
+      "nonfinite": 0,
+      "maxAbsM": 0.2953453121338754,
+      "maxRatio": 1163.9325059430034,
+      "atBoundary": {
+        "mismatch": 755
+      },
+      "examples": [
+        {
+          "x": 424,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 417.19041914854637,
+          "value": 417.1860656738281
+        },
+        {
+          "x": 425,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 421.99053456916823,
+          "value": 421.9859313964844
+        },
+        {
+          "x": 426,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 426.9031983974597,
+          "value": 426.89837646484375
+        },
+        {
+          "x": 427,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 431.9324064780263,
+          "value": 431.92730712890625
+        },
+        {
+          "x": 428,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 437.0823460726826,
+          "value": 437.0770568847656
+        },
+        {
+          "x": 429,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 442.35740746149554,
+          "value": 442.3517761230469
+        },
+        {
+          "x": 430,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 447.76219639789093,
+          "value": 447.7567138671875
+        },
+        {
+          "x": 431,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 453.3015474920918,
+          "value": 453.2964782714844
+        },
+        {
+          "x": 432,
+          "y": 0,
+          "expected": 268,
+          "actual": 268,
+          "z": 458.9805386046271,
+          "value": 458.9757385253906
+        },
+        {
+          "x": 637,
+          "y": 0,
+          "expected": 1072,
+          "actual": 1072,
+          "z": 346.2469831237389,
+          "value": 346.2430725097656
+        },
+        {
+          "x": 424,
+          "y": 1,
+          "expected": 268,
+          "actual": 268,
+          "z": 416.99083740009405,
+          "value": 416.9864807128906
+        },
+        {
+          "x": 425,
+          "y": 1,
+          "expected": 268,
+          "actual": 268,
+          "z": 421.7886345584798,
+          "value": 421.7840270996094
+        }
+      ],
+      "evidence": {
+        "api": "webgl2",
+        "name": "structure",
+        "mode": "observe",
+        "id": "2",
+        "host": "v22.16.0",
+        "errors": [],
+        "warnings": [],
+        "buffers": {
+          "hit": {
+            "bytes": 25165824,
+            "sha256": "d48dde2edf63aafb4774e0efc1bc2565961b3c4e5c9863acf211b593f6271871"
+          }
+        },
+        "bundle": "417f007446fbc3aa43e0cdb8a4397d7739866e134ef70688a6b517b2be80b4fb",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+        "driver": [
+          {
+            "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+            "driverVersion": "26.2"
+          }
+        ],
+        "chrome": "159.0.8154.113",
+        "frame": {
+          "sourceKey": "21eff4727b554c90ef7373649008fa4ed7b1122b2cfbae629012948d30606da9",
+          "viewKey": "3a19e4cbdf1960da086856f11afddfaa461273377e31849156d310904567656c",
+          "time": 7.68,
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "ready": 3110.699999988079,
+        "hit": {
+          "width": 1024,
+          "height": 1536
+        },
+        "elapsedMs": 5612.371458
+      },
+      "pass": false
+    },
+    {
+      "api": "cpu",
+      "name": "desert",
+      "source": true,
+      "observation": true,
+      "pixels": 1572529,
+      "excluded": 33208,
+      "interior": 1539321,
+      "misses": 911978,
+      "idMismatch": 0,
+      "missMismatch": 0,
+      "depthMismatch": 0,
+      "nonfinite": 0,
+      "maxAbsM": 5.115907697472721e-12,
+      "maxRatio": 2.623804092464779e-9,
+      "atBoundary": {
+        "mismatch": 27
+      },
+      "examples": [],
+      "evidence": {
+        "api": "cpu",
+        "name": "desert",
+        "frame": {
+          "sourceKey": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+          "viewKey": "ad53a71143de23f7a4ce1722dad92c9edb443700e28baeebf563cc784a905fa5",
+          "time": 7.68,
+          "size": [
+            1939,
+            811
+          ]
+        },
+        "plan": {
+          "triangles": 2278970,
+          "vertexAndIndexBytes": 75251656,
+          "bvhBytes": 87663488,
+          "emitterBytes": 15833264,
+          "emitters": 1591,
+          "workers": 8,
+          "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+          "build": "4c7866df7f3569a3ea720e4c06ac6e2dee4cc62159133ea4e44ce269a2fdf1d8",
+          "cachedGeometry": false
+        },
+        "buffers": {
+          "hit": {
+            "bytes": 25160464,
+            "sha256": "a73e6bc39647e3580ad985520165d33136c55c0f0ddae87346f347c51d484d9b"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "api": "webgpu",
+      "name": "desert",
+      "source": true,
+      "observation": true,
+      "pixels": 1572529,
+      "excluded": 33208,
+      "interior": 1539321,
+      "misses": 911978,
+      "idMismatch": 0,
+      "missMismatch": 0,
+      "depthMismatch": 33412,
+      "nonfinite": 0,
+      "maxAbsM": 17.079501613316324,
+      "maxRatio": 11849.943034390872,
+      "atBoundary": {
+        "mismatch": 26
+      },
+      "examples": [
+        {
+          "x": 964,
+          "y": 34,
+          "expected": 1,
+          "actual": 1,
+          "z": 65.3913547505493,
+          "value": 65.39201354980469
+        },
+        {
+          "x": 963,
+          "y": 37,
+          "expected": 1,
+          "actual": 1,
+          "z": 65.11840506665885,
+          "value": 65.11768341064453
+        },
+        {
+          "x": 962,
+          "y": 42,
+          "expected": 1,
+          "actual": 1,
+          "z": 65.11426708731689,
+          "value": 65.11495971679688
+        },
+        {
+          "x": 961,
+          "y": 46,
+          "expected": 1,
+          "actual": 1,
+          "z": 64.9839864730593,
+          "value": 64.98464965820312
+        },
+        {
+          "x": 959,
+          "y": 56,
+          "expected": 1,
+          "actual": 1,
+          "z": 64.98985209370913,
+          "value": 64.9916000366211
+        },
+        {
+          "x": 953,
+          "y": 82,
+          "expected": 1,
+          "actual": 1,
+          "z": 64.4751608241902,
+          "value": 64.47431182861328
+        },
+        {
+          "x": 952,
+          "y": 86,
+          "expected": 1,
+          "actual": 1,
+          "z": 64.35202362487792,
+          "value": 64.35131072998047
+        },
+        {
+          "x": 974,
+          "y": 96,
+          "expected": 2,
+          "actual": 2,
+          "z": 64.40829750086633,
+          "value": 64.40914916992188
+        },
+        {
+          "x": 948,
+          "y": 103,
+          "expected": 1,
+          "actual": 1,
+          "z": 64.00383225283417,
+          "value": 64.0030517578125
+        },
+        {
+          "x": 966,
+          "y": 112,
+          "expected": 1,
+          "actual": 1,
+          "z": 63.353824535126876,
+          "value": 63.353187561035156
+        },
+        {
+          "x": 944,
+          "y": 121,
+          "expected": 1,
+          "actual": 1,
+          "z": 63.76915604428273,
+          "value": 63.76782989501953
+        },
+        {
+          "x": 943,
+          "y": 125,
+          "expected": 1,
+          "actual": 1,
+          "z": 63.65255252086087,
+          "value": 63.653507232666016
+        }
+      ],
+      "evidence": {
+        "api": "webgpu",
+        "name": "desert",
+        "mode": "observe",
+        "id": "2",
+        "host": "v22.16.0",
+        "errors": [],
+        "warnings": [],
+        "buffers": {
+          "hit": {
+            "bytes": 25160464,
+            "sha256": "a0652fa736950b274c6fc9020f19bf7c178db1262b056df6fff07744bd193372"
+          }
+        },
+        "bundle": "417f007446fbc3aa43e0cdb8a4397d7739866e134ef70688a6b517b2be80b4fb",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+        "driver": [
+          {
+            "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+            "driverVersion": "26.2"
+          }
+        ],
+        "chrome": "159.0.8154.113",
+        "frame": {
+          "sourceKey": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+          "viewKey": "ad53a71143de23f7a4ce1722dad92c9edb443700e28baeebf563cc784a905fa5",
+          "time": 7.68,
+          "size": [
+            1939,
+            811
+          ]
+        },
+        "ready": 9459.90000000596,
+        "hit": {
+          "width": 1939,
+          "height": 811
+        },
+        "elapsedMs": 11794.766624999998
+      },
+      "pass": false
+    },
+    {
+      "api": "webgl2",
+      "name": "desert",
+      "source": true,
+      "observation": true,
+      "pixels": 1572529,
+      "excluded": 33208,
+      "interior": 1539321,
+      "misses": 911978,
+      "idMismatch": 0,
+      "missMismatch": 0,
+      "depthMismatch": 33412,
+      "nonfinite": 0,
+      "maxAbsM": 17.079501613316324,
+      "maxRatio": 11849.943034390872,
+      "atBoundary": {
+        "mismatch": 26
+      },
+      "examples": [
+        {
+          "x": 964,
+          "y": 34,
+          "expected": 1,
+          "actual": 1,
+          "z": 65.3913547505493,
+          "value": 65.39201354980469
+        },
+        {
+          "x": 963,
+          "y": 37,
+          "expected": 1,
+          "actual": 1,
+          "z": 65.11840506665885,
+          "value": 65.11768341064453
+        },
+        {
+          "x": 962,
+          "y": 42,
+          "expected": 1,
+          "actual": 1,
+          "z": 65.11426708731689,
+          "value": 65.11495971679688
+        },
+        {
+          "x": 961,
+          "y": 46,
+          "expected": 1,
+          "actual": 1,
+          "z": 64.9839864730593,
+          "value": 64.98464965820312
+        },
+        {
+          "x": 959,
+          "y": 56,
+          "expected": 1,
+          "actual": 1,
+          "z": 64.98985209370913,
+          "value": 64.9916000366211
+        },
+        {
+          "x": 953,
+          "y": 82,
+          "expected": 1,
+          "actual": 1,
+          "z": 64.4751608241902,
+          "value": 64.47431182861328
+        },
+        {
+          "x": 952,
+          "y": 86,
+          "expected": 1,
+          "actual": 1,
+          "z": 64.35202362487792,
+          "value": 64.35131072998047
+        },
+        {
+          "x": 974,
+          "y": 96,
+          "expected": 2,
+          "actual": 2,
+          "z": 64.40829750086633,
+          "value": 64.40914916992188
+        },
+        {
+          "x": 948,
+          "y": 103,
+          "expected": 1,
+          "actual": 1,
+          "z": 64.00383225283417,
+          "value": 64.0030517578125
+        },
+        {
+          "x": 966,
+          "y": 112,
+          "expected": 1,
+          "actual": 1,
+          "z": 63.353824535126876,
+          "value": 63.353187561035156
+        },
+        {
+          "x": 944,
+          "y": 121,
+          "expected": 1,
+          "actual": 1,
+          "z": 63.76915604428273,
+          "value": 63.76782989501953
+        },
+        {
+          "x": 943,
+          "y": 125,
+          "expected": 1,
+          "actual": 1,
+          "z": 63.65255252086087,
+          "value": 63.653507232666016
+        }
+      ],
+      "evidence": {
+        "api": "webgl2",
+        "name": "desert",
+        "mode": "observe",
+        "id": "2",
+        "host": "v22.16.0",
+        "errors": [],
+        "warnings": [],
+        "buffers": {
+          "hit": {
+            "bytes": 25160464,
+            "sha256": "28e8c7e04bdc0c622889b0383b56281e8e7b15d36f2f89b9753de29628086c21"
+          }
+        },
+        "bundle": "417f007446fbc3aa43e0cdb8a4397d7739866e134ef70688a6b517b2be80b4fb",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+        "driver": [
+          {
+            "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+            "driverVersion": "26.2"
+          }
+        ],
+        "chrome": "159.0.8154.113",
+        "frame": {
+          "sourceKey": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+          "viewKey": "ad53a71143de23f7a4ce1722dad92c9edb443700e28baeebf563cc784a905fa5",
+          "time": 7.68,
+          "size": [
+            1939,
+            811
+          ]
+        },
+        "ready": 9956.09999999404,
+        "hit": {
+          "width": 1939,
+          "height": 811
+        },
+        "elapsedMs": 12617.552458
+      },
+      "pass": false
+    },
+    {
+      "api": "cpu",
+      "name": "detail",
+      "source": true,
+      "observation": true,
+      "pixels": 1263500,
+      "excluded": 13598,
+      "interior": 1249902,
+      "misses": 718207,
+      "idMismatch": 0,
+      "missMismatch": 0,
+      "depthMismatch": 0,
+      "nonfinite": 0,
+      "maxAbsM": 6.764366844436154e-12,
+      "maxRatio": 2.7424722090084554e-9,
+      "atBoundary": {
+        "mismatch": 0
+      },
+      "examples": [],
+      "evidence": {
+        "api": "cpu",
+        "name": "detail",
+        "frame": {
+          "sourceKey": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+          "viewKey": "2bc00ca87cb8884cd1cc4ca8b0ba09bd5a35792d3b8da23583d4506dd3dafdc8",
+          "time": 7.68,
+          "size": [
+            950,
+            1330
+          ]
+        },
+        "plan": {
+          "triangles": 2278970,
+          "vertexAndIndexBytes": 75251656,
+          "bvhBytes": 87663488,
+          "emitterBytes": 15833264,
+          "emitters": 1591,
+          "workers": 8,
+          "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+          "build": "4c7866df7f3569a3ea720e4c06ac6e2dee4cc62159133ea4e44ce269a2fdf1d8",
+          "cachedGeometry": true
+        },
+        "buffers": {
+          "hit": {
+            "bytes": 20216000,
+            "sha256": "2ff1226d1c409f705fb07bd57058358137486ba793b044bb897d06ae958564fb"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "api": "webgpu",
+      "name": "detail",
+      "source": true,
+      "observation": true,
+      "pixels": 1263500,
+      "excluded": 13598,
+      "interior": 1249902,
+      "misses": 718207,
+      "idMismatch": 0,
+      "missMismatch": 0,
+      "depthMismatch": 19430,
+      "nonfinite": 0,
+      "maxAbsM": 8.273317164649768,
+      "maxRatio": 7970.257837188571,
+      "atBoundary": {
+        "mismatch": 6
+      },
+      "examples": [
+        {
+          "x": 444,
+          "y": 252,
+          "expected": 1,
+          "actual": 1,
+          "z": 28.43420044048918,
+          "value": 28.21936798095703
+        },
+        {
+          "x": 480,
+          "y": 307,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.77271602702935,
+          "value": 27.773164749145508
+        },
+        {
+          "x": 481,
+          "y": 310,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.796108689043358,
+          "value": 27.796743392944336
+        },
+        {
+          "x": 482,
+          "y": 314,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.713628461413585,
+          "value": 27.71429443359375
+        },
+        {
+          "x": 487,
+          "y": 333,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.413393782468304,
+          "value": 27.413801193237305
+        },
+        {
+          "x": 491,
+          "y": 348,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.20068435206654,
+          "value": 27.201217651367188
+        },
+        {
+          "x": 492,
+          "y": 352,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.12298300943612,
+          "value": 27.12248992919922
+        },
+        {
+          "x": 495,
+          "y": 362,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.094520126787504,
+          "value": 27.094852447509766
+        },
+        {
+          "x": 506,
+          "y": 404,
+          "expected": 2,
+          "actual": 2,
+          "z": 26.452203755717772,
+          "value": 26.452482223510742
+        },
+        {
+          "x": 507,
+          "y": 406,
+          "expected": 2,
+          "actual": 2,
+          "z": 26.576192140775806,
+          "value": 26.576610565185547
+        },
+        {
+          "x": 507,
+          "y": 407,
+          "expected": 2,
+          "actual": 2,
+          "z": 26.45680169109231,
+          "value": 26.457115173339844
+        },
+        {
+          "x": 509,
+          "y": 413,
+          "expected": 2,
+          "actual": 2,
+          "z": 26.469002979753142,
+          "value": 26.468599319458008
+        }
+      ],
+      "evidence": {
+        "api": "webgpu",
+        "name": "detail",
+        "mode": "observe",
+        "id": "2",
+        "host": "v22.16.0",
+        "errors": [],
+        "warnings": [],
+        "buffers": {
+          "hit": {
+            "bytes": 20216000,
+            "sha256": "60890de96d3e30412801c61c0f4d4ba0bd497082b67cd17a94fccdee9d9e3846"
+          }
+        },
+        "bundle": "417f007446fbc3aa43e0cdb8a4397d7739866e134ef70688a6b517b2be80b4fb",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+        "driver": [
+          {
+            "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+            "driverVersion": "26.2"
+          }
+        ],
+        "chrome": "159.0.8154.113",
+        "frame": {
+          "sourceKey": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+          "viewKey": "2bc00ca87cb8884cd1cc4ca8b0ba09bd5a35792d3b8da23583d4506dd3dafdc8",
+          "time": 7.68,
+          "size": [
+            950,
+            1330
+          ]
+        },
+        "ready": 9233.199999988079,
+        "hit": {
+          "width": 950,
+          "height": 1330
+        },
+        "elapsedMs": 11774.820333
+      },
+      "pass": false
+    },
+    {
+      "api": "webgl2",
+      "name": "detail",
+      "source": true,
+      "observation": true,
+      "pixels": 1263500,
+      "excluded": 13598,
+      "interior": 1249902,
+      "misses": 718207,
+      "idMismatch": 0,
+      "missMismatch": 0,
+      "depthMismatch": 19430,
+      "nonfinite": 0,
+      "maxAbsM": 8.273317164649768,
+      "maxRatio": 7970.257837188571,
+      "atBoundary": {
+        "mismatch": 6
+      },
+      "examples": [
+        {
+          "x": 444,
+          "y": 252,
+          "expected": 1,
+          "actual": 1,
+          "z": 28.43420044048918,
+          "value": 28.21936798095703
+        },
+        {
+          "x": 480,
+          "y": 307,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.77271602702935,
+          "value": 27.773164749145508
+        },
+        {
+          "x": 481,
+          "y": 310,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.796108689043358,
+          "value": 27.796743392944336
+        },
+        {
+          "x": 482,
+          "y": 314,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.713628461413585,
+          "value": 27.71429443359375
+        },
+        {
+          "x": 487,
+          "y": 333,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.413393782468304,
+          "value": 27.413801193237305
+        },
+        {
+          "x": 491,
+          "y": 348,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.20068435206654,
+          "value": 27.201217651367188
+        },
+        {
+          "x": 492,
+          "y": 352,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.12298300943612,
+          "value": 27.12248992919922
+        },
+        {
+          "x": 495,
+          "y": 362,
+          "expected": 2,
+          "actual": 2,
+          "z": 27.094520126787504,
+          "value": 27.094852447509766
+        },
+        {
+          "x": 506,
+          "y": 404,
+          "expected": 2,
+          "actual": 2,
+          "z": 26.452203755717772,
+          "value": 26.452482223510742
+        },
+        {
+          "x": 507,
+          "y": 406,
+          "expected": 2,
+          "actual": 2,
+          "z": 26.576192140775806,
+          "value": 26.576610565185547
+        },
+        {
+          "x": 507,
+          "y": 407,
+          "expected": 2,
+          "actual": 2,
+          "z": 26.45680169109231,
+          "value": 26.457115173339844
+        },
+        {
+          "x": 509,
+          "y": 413,
+          "expected": 2,
+          "actual": 2,
+          "z": 26.469002979753142,
+          "value": 26.468599319458008
+        }
+      ],
+      "evidence": {
+        "api": "webgl2",
+        "name": "detail",
+        "mode": "observe",
+        "id": "2",
+        "host": "v22.16.0",
+        "errors": [],
+        "warnings": [],
+        "buffers": {
+          "hit": {
+            "bytes": 20216000,
+            "sha256": "08d4d19a07df7806f42ea3654558f34096337dd0aca0236a1f67d5180019a59b"
+          }
+        },
+        "bundle": "417f007446fbc3aa43e0cdb8a4397d7739866e134ef70688a6b517b2be80b4fb",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+        "driver": [
+          {
+            "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+            "driverVersion": "26.2"
+          }
+        ],
+        "chrome": "159.0.8154.113",
+        "frame": {
+          "sourceKey": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+          "viewKey": "2bc00ca87cb8884cd1cc4ca8b0ba09bd5a35792d3b8da23583d4506dd3dafdc8",
+          "time": 7.68,
+          "size": [
+            950,
+            1330
+          ]
+        },
+        "ready": 8469.600000023842,
+        "hit": {
+          "width": 950,
+          "height": 1330
+        },
+        "elapsedMs": 10683.736292
+      },
+      "pass": false
+    },
+    {
+      "api": "cpu",
+      "name": "room",
+      "source": true,
+      "observation": true,
+      "pixels": 9216,
+      "excluded": 3744,
+      "interior": 5472,
+      "misses": 0,
+      "idMismatch": 0,
+      "missMismatch": 0,
+      "depthMismatch": 0,
+      "nonfinite": 0,
+      "maxAbsM": 6.217248937900877e-15,
+      "maxRatio": 6.217248937900877e-11,
+      "atBoundary": {
+        "mismatch": 0
+      },
+      "examples": [],
+      "evidence": {
+        "api": "cpu",
+        "name": "room",
+        "frame": {
+          "sourceKey": "1291c6aeb1cb7950fc6e95a40e8362fe9d0f3817953bec5be6f3def8127bf0fe",
+          "viewKey": "e8fd78c8c088bab7c3bf05ef2000e83b741249f582515b5685a5825a88d59e1a",
+          "time": 0,
+          "size": [
+            128,
+            72
+          ]
+        },
+        "plan": {
+          "triangles": 36286,
+          "vertexAndIndexBytes": 1609776,
+          "bvhBytes": 1513164,
+          "emitterBytes": 16,
+          "emitters": 1,
+          "workers": 8,
+          "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+          "build": "38e1d4fd417a473897f4fffdb6300f2524b561fe7469bc8c68db827621f6db71",
+          "cachedGeometry": false
+        },
+        "buffers": {
+          "hit": {
+            "bytes": 147456,
+            "sha256": "1e42b22ea790f8238ffba8f84b3fa71aa92c93b76794ca81a05c2a2acb03ba7e"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "api": "webgpu",
+      "name": "room",
+      "source": false,
+      "observation": false,
+      "pixels": 9216,
+      "excluded": 3744,
+      "interior": 5472,
+      "misses": 0,
+      "idMismatch": 0,
+      "missMismatch": 0,
+      "depthMismatch": 761,
+      "nonfinite": 0,
+      "maxAbsM": 0.0007903257974701816,
+      "maxRatio": 7.903257974701816,
+      "atBoundary": {
+        "mismatch": 0
+      },
+      "examples": [
+        {
+          "x": 53,
+          "y": 0,
+          "expected": 136,
+          "actual": 136,
+          "z": 9.40084487121695,
+          "value": 9.400664329528809
+        },
+        {
+          "x": 54,
+          "y": 0,
+          "expected": 136,
+          "actual": 136,
+          "z": 9.339000356055271,
+          "value": 9.338825225830078
+        },
+        {
+          "x": 125,
+          "y": 0,
+          "expected": 51,
+          "actual": 51,
+          "z": 7.966247928501432,
+          "value": 7.966452121734619
+        },
+        {
+          "x": 125,
+          "y": 1,
+          "expected": 51,
+          "actual": 51,
+          "z": 7.935774699914744,
+          "value": 7.936018943786621
+        },
+        {
+          "x": 125,
+          "y": 2,
+          "expected": 51,
+          "actual": 51,
+          "z": 7.90598337338755,
+          "value": 7.906266212463379
+        },
+        {
+          "x": 125,
+          "y": 3,
+          "expected": 51,
+          "actual": 51,
+          "z": 7.876878542341094,
+          "value": 7.877200603485107
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "expected": 26,
+          "actual": 26,
+          "z": 6.936421531198512,
+          "value": 6.936522483825684
+        },
+        {
+          "x": 125,
+          "y": 4,
+          "expected": 51,
+          "actual": 51,
+          "z": 7.848464701561991,
+          "value": 7.848794937133789
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "expected": 26,
+          "actual": 26,
+          "z": 6.9535474715062335,
+          "value": 6.953647613525391
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "expected": 26,
+          "actual": 26,
+          "z": 6.990258782638747,
+          "value": 6.990360736846924
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "expected": 26,
+          "actual": 26,
+          "z": 7.028231291054138,
+          "value": 7.028334140777588
+        },
+        {
+          "x": 4,
+          "y": 6,
+          "expected": 26,
+          "actual": 26,
+          "z": 6.97186440779519,
+          "value": 6.9719648361206055
+        }
+      ],
+      "evidence": {
+        "api": "webgpu",
+        "name": "room",
+        "mode": "observe",
+        "id": "2",
+        "host": "v22.16.0",
+        "errors": [],
+        "warnings": [],
+        "buffers": {
+          "hit": {
+            "bytes": 147456,
+            "sha256": "365908ec9a23ada83041f5f7f14ae9a280ed900fea24b4dea865d302a030eca6"
+          },
+          "base": {
+            "bytes": 147456,
+            "sha256": "20fe8946a4c20c3420a0dcad777ae30af7ccb952e877996fc186f7239ecbaa0a"
+          }
+        },
+        "bundle": "417f007446fbc3aa43e0cdb8a4397d7739866e134ef70688a6b517b2be80b4fb",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+        "driver": [
+          {
+            "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+            "driverVersion": "26.2"
+          }
+        ],
+        "chrome": "159.0.8154.113",
+        "frame": {
+          "sourceKey": "5758042c803260654dc9d82b8ce1902e280d8160fa131045923f5d3e8387c747",
+          "viewKey": "bd4fd90f4138e52e27b9ec5b575f89cbe45f63fcad762fd95fdcf8984ed201b1",
+          "time": 0,
+          "size": [
+            128,
+            72
+          ]
+        },
+        "ready": 452.7999999821186,
+        "hit": {
+          "width": 128,
+          "height": 72
+        },
+        "elapsedMs": 1499.831916
+      },
+      "pass": false
+    },
+    {
+      "api": "webgl2",
+      "name": "room",
+      "source": false,
+      "observation": false,
+      "pixels": 9216,
+      "excluded": 3744,
+      "interior": 5472,
+      "misses": 0,
+      "idMismatch": 0,
+      "missMismatch": 0,
+      "depthMismatch": 761,
+      "nonfinite": 0,
+      "maxAbsM": 0.0007903257974701816,
+      "maxRatio": 7.903257974701816,
+      "atBoundary": {
+        "mismatch": 0
+      },
+      "examples": [
+        {
+          "x": 53,
+          "y": 0,
+          "expected": 136,
+          "actual": 136,
+          "z": 9.40084487121695,
+          "value": 9.400664329528809
+        },
+        {
+          "x": 54,
+          "y": 0,
+          "expected": 136,
+          "actual": 136,
+          "z": 9.339000356055271,
+          "value": 9.338825225830078
+        },
+        {
+          "x": 125,
+          "y": 0,
+          "expected": 51,
+          "actual": 51,
+          "z": 7.966247928501432,
+          "value": 7.966452121734619
+        },
+        {
+          "x": 125,
+          "y": 1,
+          "expected": 51,
+          "actual": 51,
+          "z": 7.935774699914744,
+          "value": 7.936018943786621
+        },
+        {
+          "x": 125,
+          "y": 2,
+          "expected": 51,
+          "actual": 51,
+          "z": 7.90598337338755,
+          "value": 7.906266212463379
+        },
+        {
+          "x": 125,
+          "y": 3,
+          "expected": 51,
+          "actual": 51,
+          "z": 7.876878542341094,
+          "value": 7.877200603485107
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "expected": 26,
+          "actual": 26,
+          "z": 6.936421531198512,
+          "value": 6.936522483825684
+        },
+        {
+          "x": 125,
+          "y": 4,
+          "expected": 51,
+          "actual": 51,
+          "z": 7.848464701561991,
+          "value": 7.848794937133789
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "expected": 26,
+          "actual": 26,
+          "z": 6.9535474715062335,
+          "value": 6.953647613525391
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "expected": 26,
+          "actual": 26,
+          "z": 6.990258782638747,
+          "value": 6.990360736846924
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "expected": 26,
+          "actual": 26,
+          "z": 7.028231291054138,
+          "value": 7.028334140777588
+        },
+        {
+          "x": 4,
+          "y": 6,
+          "expected": 26,
+          "actual": 26,
+          "z": 6.97186440779519,
+          "value": 6.9719648361206055
+        }
+      ],
+      "evidence": {
+        "api": "webgl2",
+        "name": "room",
+        "mode": "observe",
+        "id": "2",
+        "host": "v22.16.0",
+        "errors": [],
+        "warnings": [],
+        "buffers": {
+          "hit": {
+            "bytes": 147456,
+            "sha256": "365908ec9a23ada83041f5f7f14ae9a280ed900fea24b4dea865d302a030eca6"
+          },
+          "base": {
+            "bytes": 147456,
+            "sha256": "20fe8946a4c20c3420a0dcad777ae30af7ccb952e877996fc186f7239ecbaa0a"
+          }
+        },
+        "bundle": "417f007446fbc3aa43e0cdb8a4397d7739866e134ef70688a6b517b2be80b4fb",
+        "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+        "driver": [
+          {
+            "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+            "driverVersion": "26.2"
+          }
+        ],
+        "chrome": "159.0.8154.113",
+        "frame": {
+          "sourceKey": "5758042c803260654dc9d82b8ce1902e280d8160fa131045923f5d3e8387c747",
+          "viewKey": "bd4fd90f4138e52e27b9ec5b575f89cbe45f63fcad762fd95fdcf8984ed201b1",
+          "time": 0,
+          "size": [
+            128,
+            72
+          ]
+        },
+        "ready": 683.8999999761581,
+        "hit": {
+          "width": 128,
+          "height": 72
+        },
+        "elapsedMs": 1925.459292
+      },
+      "pass": false
+    }
+  ]
+}

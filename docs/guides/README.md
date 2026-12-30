@@ -64,6 +64,7 @@
 - [검은 모래 해안에 체적 구름과 물을 놓고 시간축 렌더링 적용하기](rendering/shore.ko.md)
 - [VAST WILDERNESS · 수백만 식생 후보를 배치하고 거리별 피복과 전송 비용 비교하기](rendering/wilderness.ko.md)
 - [BASALT REACH · 셰이더 입출력 연결, 슬롯 유지, 이삭과 해안 표현, 이동 중 계측](rendering/basalt.ko.md)
+- [한 장면에서 GPU 실시간 경로 추적과 제작 출력을 바꾸기](rendering/tracing.ko.md)
 
 ## 월드와 촬영
 
