@@ -1,7 +1,9 @@
 import * as modeling from 'everlight-engine/modeling'
 import * as progressive from 'everlight-engine/progressive'
 
-import { growthSource, widthControl } from './presentation'
+import * as animation from 'everlight-engine/animation'
+import * as operation from 'everlight-engine/operation'
+import { z } from 'zod'
 
 // Rest placement of the head, shared by its procedural shape and coat.
 export const headYaw = -0.53
@@ -402,6 +404,55 @@ export const finish = [
   modeling.group('forelock', '이마의 작은 앞머리', tuft, gaze, anchor),
   modeling.group('tail', '휘어진 꼬리와 끝털', tail),
 ]
+
+export const widthControl = {
+  type: 'number',
+  label: '성체 목 굵기 (%)',
+  min: 1,
+  max: 150,
+  step: 1,
+  default: 76,
+} as const
+export const extensionMetres = 0.418
+const clock = 'growth',
+  library = 'giraffe@1',
+  use = 'giraffe.proportions@1'
+const schemas = {
+  age: z.number().min(0).max(1),
+  widthPct: z.int().min(widthControl.min).max(widthControl.max),
+}
+const age = { source: 'age', unit: 'normalized', clock } as const
+const pct = { source: 'widthPct', contract: 'percent@1', clock }
+export const growthContract = { clock, library, use, schemas, age, pct }
+export function growthSource(): animation.AnimationSource {
+  const { widthPct, age: t } = operation.inputs(schemas)
+  const curve = operation.math.smoothstep(0.08, 0.95, t)
+  const width = operation.math.interpolate(1, operation.math.divide(widthPct, 100), curve)
+  const result = operation.compile(width, { inputs: schemas })
+  if (!result.ok) throw Error(result.error.code)
+  const formula = result.value.document
+  const node = animation.animationCall(
+    use,
+    {
+      id: 'proportions',
+      pct: { input: 'widthPct' },
+      age: { input: 'age' },
+      formula: z.json().parse(formula),
+      extensionMetres,
+    },
+    'ratio',
+  )
+  const recipe = animation.animationRecipe({ width: node })
+  return {
+    kind: 'animation.source',
+    version: 1,
+    id: 'giraffe',
+    library,
+    inputs: { age, widthPct: pct },
+    program: recipe.program,
+    outputs: { ...recipe.outputs, extension: { from: node.ref.from, output: 'extension' } },
+  }
+}
 
 // Assembly order and editable dimensions
 const stages = { body, legs, neck, head, face, finish }

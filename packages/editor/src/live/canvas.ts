@@ -93,7 +93,7 @@ export function viewCanvas(
   const { studio: createStudio, camera, center } = exhibits[model]
   const growth =
     hooks.grow && model === 'castella'
-      ? import('../../../../examples/procedural-modeling/castella/film')
+      ? import('../../../../examples/procedural-modeling/castella/film.ts')
       : undefined
   let motionStart: number | undefined
   const stride = play && walk && model === 'castella' ? walkingClock() : undefined
@@ -285,7 +285,11 @@ export function viewCanvas(
       const seconds = play ? elapsed() : undefined
       const camera =
         film && !task.free
-          ? film.growthLens(seconds ?? 0, size[0] / size[1], body.dimensions.neckLength)
+          ? (shot === 'face' ? film.portraitLens : film.growthLens)(
+              seconds ?? 0,
+              size[0] / size[1],
+              body.dimensions.neckLength,
+            )
           : task.camera
       const travel = seconds === undefined ? undefined : stride?.read(seconds)
       if (stride && seconds !== undefined) {
@@ -295,6 +299,12 @@ export function viewCanvas(
       const pose = () => {
         surface.dataset.camera = task.free ? 'free' : 'home'
         surface.dataset.pose = JSON.stringify([...camera.position, ...camera.rotation])
+        if (film && seconds !== undefined) {
+          surface.dataset.seconds = String(seconds)
+          const point = studio?.point('throat_coat', 0)
+          if (point) surface.dataset.throat = JSON.stringify(point)
+          else delete surface.dataset.throat
+        }
       }
       // Camera-only frames reuse the confirmed geometry, including a structural preview.
       // A newer gesture can queue behind this frame. A new document still supersedes it.
@@ -371,6 +381,7 @@ export function viewCanvas(
           report(snapshot, 'confirmed', sequence, device, { adapter: hardware!.adapter.slice(0, 160) })
         })
       }
+      if (sample && film) pose()
       if (sample === 31) surface.dataset.phase = 'settled'
       return current() && (sample < 31 || (play && studio.animated()))
     }, fault)

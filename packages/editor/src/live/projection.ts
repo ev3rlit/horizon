@@ -103,6 +103,7 @@ export async function previewProjection(
   if (source.root.id !== snapshot.target.id || source.digest !== reply.digest) throw Error('live.source')
   const plan = get(compileModelProject(source))
   return {
+    source,
     model: get(plan.evaluate(source.root.values, true)),
     groups: source.root.groups.length,
   }

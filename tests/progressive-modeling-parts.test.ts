@@ -165,8 +165,11 @@ test('modeling | the giraffe declaration is self-contained and neither design im
   const imports = (file: string) =>
     Array.from(code(file).matchAll(/\bfrom\s+['"]([^'"]+)['"]/g), (match) => match[1])
   assert.deepEqual(imports('castella/design').sort(), [
+    'everlight-engine/animation',
     'everlight-engine/modeling',
+    'everlight-engine/operation',
     'everlight-engine/progressive',
+    'zod',
   ])
   for (const part of ['design', 'wheels', 'frame', 'power', 'body', 'fixtures', 'upholstery']) {
     for (const dependency of imports('motorcycle/' + part))

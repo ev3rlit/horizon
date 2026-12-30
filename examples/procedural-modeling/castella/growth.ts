@@ -11,8 +11,7 @@ import {
   type RenderWorld,
   type Vec3,
 } from '@everlight/rendering/host'
-import { widthControl, extensionMetres } from './presentation'
-import { pollZ } from './design'
+import { widthControl, extensionMetres, pollZ } from './design'
 import { shoulders } from './mantle'
 import { matureFace } from './portrait'
 import { period, strideAt } from './stride'

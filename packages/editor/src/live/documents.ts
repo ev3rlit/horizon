@@ -1,5 +1,7 @@
 /** Live adapters for model and widget documents. Host authority stays outside the declarations. */
 import { z } from 'zod'
+import { validateGrowth } from '../../../../examples/procedural-modeling/castella/presentation'
+import { firstWidthEdit, presentationFields } from './presentation'
 import { EngineFault, err, issue, ok, type Result } from 'everlight-engine/result'
 import { ui, presentation } from 'everlight-engine/ui'
 import {
@@ -136,7 +138,13 @@ export function createLiveModel(options: ModelOptions = {}) {
     view = outputs()
   let document: ProjectDocument | undefined
   let closed = false
-  const validateCandidate = options.validateCandidate ?? (id === 'talus' ? preserveCab : undefined)
+  const validateCandidate =
+    id === 'castella'
+      ? (model: ProjectEvaluation) => {
+          const result = validateGrowth(model)
+          return result.ok && options.validateCandidate ? options.validateCandidate(model) : result
+        }
+      : (options.validateCandidate ?? (id === 'talus' ? preserveCab : undefined))
   const progress = progressHost(
     modelParts,
     (start, generation) => {
@@ -230,12 +238,18 @@ export function createLiveModel(options: ModelOptions = {}) {
         if (!file) fail('path')
         return { revision, ...file, digest: src.digests[file.path] }
       }
-      if (typeof query?.instance === 'string')
+      if (typeof query?.instance === 'string') {
+        const { fields, cause } = presentationFields(doc, query.instance)
         return {
           revision,
-          location: unwrap(doc.locate(query.instance)),
-          fields: doc.inspect(query.instance),
+          location:
+            id === 'castella' && ['throat_coat', 'throat_down_coat'].includes(query.instance)
+              ? undefined
+              : unwrap(doc.locate(query.instance)),
+          fields,
+          cause,
         }
+      }
       fail('query')
     },
     async apply(params: LiveParams, canCommit: () => void = () => {}) {
@@ -250,6 +264,13 @@ export function createLiveModel(options: ModelOptions = {}) {
       }
       const doc = get()
       let changed: string[]
+      if (id === 'castella' && 'values' in params) {
+        const source = firstWidthEdit(doc, valuesSchema.parse(params.values))
+        if (source) {
+          const { values, ...request } = params
+          params = { ...request, source }
+        }
+      }
       if (params.history === 'undo' || params.history === 'redo') {
         unwrap(params.history === 'undo' ? doc.undo(params.baseRevision) : doc.redo(params.baseRevision))
         changed = ['/']

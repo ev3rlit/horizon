@@ -13,13 +13,12 @@ await withWorkspace(
     const at = async (ms, name) => {
       await page.evaluate((ms) => {
         window.now = ms
-        window.visits = 0
       }, ms)
-      await page.waitForFunction(() => {
+      await page.waitForFunction((ms) => {
         const canvas = document.querySelector('.live-stage canvas')
         if (canvas?.dataset.fault) throw Error(canvas.dataset.fault)
-        return window.visits >= 3
-      })
+        return Number(canvas?.dataset.seconds) === ms / 1000
+      }, ms)
       await page.screenshot({ path: dir + '/' + name + '.png' })
       return page.locator('.live-stage canvas').getAttribute('data-pose')
     }
@@ -36,6 +35,48 @@ await withWorkspace(
     assert.equal(await at(11960, 'adult-restored'), adult)
     assert.equal((await read()).digest, digest)
     assert.equal(await at(0, 'replay'), calf)
+    let revision = 2
+    for (const ms of [5600, 11900]) {
+      const point = () => page.locator('.live-stage canvas').getAttribute('data-throat')
+      const cam = await at(ms, ms + '-76')
+      const before = await point()
+      assert.ok(before)
+      let wide
+      for (const [edit, expected] of [
+        [{ values: { widthPct: 100 } }, 100],
+        [{ history: 'undo' }, 76],
+        [{ history: 'redo' }, 100],
+        [{ history: 'undo' }, 76],
+      ]) {
+        await apply(edit)
+        await shown(++revision)
+        assert.equal(await at(ms, ms + '-' + revision + '-' + expected), cam)
+        const actual = await point()
+        assert.ok(actual)
+        if (expected === 100) {
+          assert.notEqual(actual, before)
+          wide ??= actual
+          assert.equal(actual, wide)
+        } else assert.equal(actual, before)
+        assert.equal((await read()).values.widthPct, expected)
+      }
+      assert.equal((await read()).digest, digest)
+    }
+    await page.goto(url + '&motion=grow&shot=face')
+    await shown(revision)
+    for (const ms of [5600, 11900]) {
+      const cam = await at(ms, 'face-' + ms)
+      const point = () => page.locator('.live-stage canvas').getAttribute('data-throat')
+      const before = await point()
+      await apply({ values: { widthPct: 100 } })
+      await shown(++revision)
+      assert.equal(await at(ms, 'face-wide-' + ms), cam)
+      assert.notEqual(await point(), before)
+      await apply({ history: 'undo' })
+      await shown(++revision)
+      assert.equal(await at(ms, 'face-restored-' + ms), cam)
+      assert.equal(await point(), before)
+    }
   },
   {
     host: { model: 'castella', assembled: true },
@@ -43,11 +84,9 @@ await withWorkspace(
     async prepare(page) {
       await page.addInitScript(() => {
         window.now = 0
-        window.visits = 0
         Object.defineProperty(document.timeline, 'currentTime', {
           configurable: true,
           get() {
-            window.visits++
             return window.now
           },
         })

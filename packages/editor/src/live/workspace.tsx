@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ui } from 'everlight-engine/ui'
 import type { ProjectDocument } from 'everlight-engine/modeling'
+import { presentationFields } from './presentation'
 import { follow, type Snapshot, type Connection } from './client'
 import { liveShot, viewCanvas } from './canvas'
 import type { LiveModel } from './models'
@@ -120,9 +121,14 @@ function Controls({
 }) {
   const [selection, select] = useState('')
   const model = doc.read()
-  const selected = model.model.parts.has(selection) ? selection : undefined
+  const throat =
+    model.source.root.id === 'castella' &&
+    [...model.model.parts.values()].some((part) => part.id === 'head') &&
+    !!model.source.root.presentation
+  const selected =
+    model.model.parts.has(selection) || (throat && selection === 'throat_coat') ? selection : undefined
   const location = selected ? doc.locate(selected) : undefined
-  const fields = doc.inspect(selected)
+  const { fields, cause } = presentationFields(doc, selected)
   return (
     <section data-live-owner={state.target.id}>
       <h3>
@@ -136,6 +142,7 @@ function Controls({
       </button>
       <select aria-label="모델 구성" value={selected ?? ''} onChange={(e) => select(e.target.value)}>
         <option value="">전체 부품</option>
+        {throat && <option value="throat_coat">목과 턱 연결면 · throat_coat</option>}
         {[...model.model.parts].map(([id, part]) => (
           <option key={id} value={id}>
             {part.title} · {id}
@@ -151,6 +158,12 @@ function Controls({
               </small>
             ),
         )}
+      {cause && (
+        <small data-presentation={cause.node}>
+          {cause.parents.length > 0 && cause.parents.join(' + ') + ' → '}
+          {cause.node} · {cause.path} → {cause.value}
+        </small>
+      )}
       {fields.map((f) => (
         <label key={f.field}>
           {f.label}
