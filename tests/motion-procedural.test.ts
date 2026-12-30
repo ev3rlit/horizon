@@ -48,3 +48,39 @@ test('PM04/05 | explicit capture preserves representable bind channels only', ()
   assert.equal(morph.capture('bad', g, { ...g, winding: [-1] }).ok, false)
   assert.equal(morph.capture('world', g, { ...g, stage: 'world' }).ok, false)
 })
+test('PM04 | ambiguous stations and zero axes refuse to bind', () => {
+  const g = geometry.create({
+    key: 'axis',
+    positions: [
+      [0, 0, 0],
+      [0, 1, 0],
+    ],
+  })
+  const fields = [
+    { carry: 0, wall: 0 },
+    { carry: 1, wall: 0 },
+  ]
+  const stations = {
+    kind: 'stations',
+    centers: [
+      [0, 0, 0],
+      [0, 1, 0],
+    ],
+  } as const
+  const layout = {
+    address: {
+      kind: stations.kind,
+      centers: stations.centers.map((p) => [...p] as [number, number, number]),
+      radius: 0.1,
+    },
+    fields,
+  }
+  const bound = morph.sites(g, layout)
+  assert.ok(bound.ok)
+  assert.deepEqual(
+    bound.value.rows.map((r) => r.station),
+    [0, 1],
+  )
+  assert.equal(morph.sites(g, { ...layout, address: { ...layout.address, radius: 1.1 } }).ok, false)
+  assert.equal(morph.sites(g, { address: { kind: 'axis', start: [0, 0, 0], end: [0, 0, 0] } }).ok, false)
+})

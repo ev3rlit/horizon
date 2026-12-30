@@ -1,3 +1,5 @@
+import { sites } from './sites.js'
+import { bridge } from './bridge.js'
 import { offset, fail } from './field.js'
 import { attempt } from 'everlight-engine/result'
 import {
@@ -260,6 +262,8 @@ function capture(key: string, base: Geometry, result: Geometry) {
 }
 /** Create and combine shape deltas with source identity checks. */
 export const morph = {
+  sites,
+  bridge,
   offset,
   capture,
   target,

@@ -1,3 +1,6 @@
+import { bindBridge } from './bridge.js'
+export type { SiteMap, Layout } from './sites.js'
+export type { EdgeSample, BridgeOptions } from './bridge.js'
 /** Shape corrections, affine changes and topology-preserving warps. @module */
 import {
   add,
@@ -178,6 +181,7 @@ function project(target: { origin: Vector; normal: Vector }, direction: Vector, 
 }
 /** Apply topology-preserving changes to source surfaces. */
 export const deform = {
+  bindBridge,
   /** Apply target weights to a bind-space surface before skinning. */
   morph: applyMorph,
   predictResidual,
