@@ -85,6 +85,12 @@ export function link(
           const snapshot = structuredClone(
             validator.toJSONSchema({
               io: 'input',
+              // Draft 2020-12 requires at least one prefix item. For an empty
+              // tuple, items:false and maxItems:0 already express the constraint.
+              override({ jsonSchema }) {
+                if (Array.isArray(jsonSchema.prefixItems) && jsonSchema.prefixItems.length === 0)
+                  delete jsonSchema.prefixItems
+              },
               reused: references.has(validator) ? 'ref' : 'inline',
             }),
           )
