@@ -8,6 +8,7 @@ import { connect, lens, studioFor, type Exhibit, type Size } from '../studio'
 import { bindPortrait, portraitCoat, portraitMuzzle } from './coat'
 import { castellaProject, pollZ } from './design'
 import { growPose, moment } from './growth'
+import { bindGrowth } from './presentation'
 import { shoulders } from './mantle'
 import { strideAt } from './stride'
 import { giraffeSet } from './studio'
@@ -33,12 +34,14 @@ export const growthStudio = studioFor<Exhibit>((env) => {
     motion(rest, body) {
       const animate = set.motion(rest, body)
       if (!animate) return
+      const proportions = bindGrowth(body)
       // All subpixel samples in an exposure share a single posed world.
       let previous = -1,
         result = rest
       return (seconds: number) => {
         if (previous === seconds) return result
-        const { travel, body: shape, glance, distance } = moment(seconds)
+        const { travel, body: base, glance, distance } = moment(seconds)
+        const shape = { ...base, ...proportions(base.age) }
         result = operation.pipe(
           animate(seconds, travel),
           (pose) => growPose(pose, shape, body.dimensions.neckLength, glance, travel, rest),
@@ -110,18 +113,32 @@ function read<T>(r: Result<T>) {
   if (!r.ok) throw new EngineFault(r.error)
   return r.value
 }
-export async function film(canvas: HTMLCanvasElement, size: Size, portrait = false) {
+export async function film(
+  canvas: HTMLCanvasElement,
+  size: Size,
+  portrait = false,
+  project: Parameters<typeof authoring.readModelProjectSync>[0] = castellaProject(),
+  api: 'webgl2' | 'webgpu' = 'webgpu',
+) {
   const lighting = new URL('../rally/lighting/studio.rgba16f.gz', import.meta.url).href
-  const src = read(authoring.readModelProjectSync(castellaProject()))
+  const src = read(authoring.readModelProjectSync(project))
   const model = read(read(modeling.compileModelProject(src)).evaluate(src.root.values, false))
-  const device = await connect(canvas, 'webgpu')
+  const device = await connect(canvas, api)
   const aspect = size[0] / size[1]
   const camera = portrait ? portraitLens : growthLens
-  const studio = await growthStudio(device, lighting, model, camera(0, aspect), size, false)
+  const studio = await growthStudio(
+    device,
+    lighting,
+    model,
+    camera(0, aspect, model.dimensions.neckLength),
+    size,
+    false,
+  )
   return {
     adapter: device.adapter,
+    point: studio.point,
     async expose(seconds: number, samples: number) {
-      const cam = camera(seconds, aspect)
+      const cam = camera(seconds, aspect, model.dimensions.neckLength)
       for (let i = 0; i < samples; i++)
         await studio.frame(model, false, cam, size, i === 0, undefined, undefined, seconds)
     },

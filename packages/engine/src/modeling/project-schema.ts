@@ -1,10 +1,15 @@
 import { z } from 'zod'
+import { animationSourceSchema } from '../animation/source.js'
 import { id } from '../identifier.js'
 
 // Bindings are valid Operation input names. Display labels and paths are never bindings.
+const reserved = ['input', 'tick', 'seed', 'result', 'constructor', 'prototype']
+// Keep the same reserved words in Zod and validators without regex lookahead.
 const name = z
   .string()
-  .regex(/^(?!(?:input|tick|seed|result|constructor|prototype)$)[A-Za-z][A-Za-z0-9_]{0,63}$/)
+  .regex(/^[A-Za-z][A-Za-z0-9_]{0,63}$/)
+  .refine((key) => !reserved.includes(key))
+  .meta({ not: { enum: reserved } })
 const text = z.string().min(1)
 const imports = z.record(name, text)
 const ref = z.strictObject({ use: z.string().regex(/^[A-Za-z]\w{0,63}\.[A-Za-z]\w{0,63}$/) })
@@ -61,6 +66,7 @@ export const modelProjectSchema = z.strictObject({
   id,
   seed: z.int(),
   library: z.literal('workshop@4'),
+  presentation: animationSourceSchema.optional(),
   lock: z.strictObject({
     vocabulary: z.literal('modeling.standard@1'),
     definitions: z.literal('everlight.modeling/4'),

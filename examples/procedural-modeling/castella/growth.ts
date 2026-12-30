@@ -11,6 +11,7 @@ import {
   type RenderWorld,
   type Vec3,
 } from '@everlight/rendering/host'
+import { widthControl, extensionMetres } from './presentation'
 import { pollZ } from './design'
 import { shoulders } from './mantle'
 import { matureFace } from './portrait'
@@ -22,8 +23,8 @@ import { walkingClock } from './walk'
 export const adult = {
   stature: 1.89,
   legExtension: 0.243,
-  neckExtension: 0.418,
-  neckWidth: 0.76,
+  neckExtension: extensionMetres,
+  neckWidth: widthControl.default / 100,
   reach: 0.177,
   skull: 0.68,
   muzzle: 0.89,

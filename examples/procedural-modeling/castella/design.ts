@@ -1,6 +1,8 @@
 import * as modeling from 'everlight-engine/modeling'
 import * as progressive from 'everlight-engine/progressive'
 
+import { growthSource, widthControl } from './presentation'
+
 // Rest placement of the head, shared by its procedural shape and coat.
 export const headYaw = -0.53
 export const pollZ = -0.53
@@ -406,6 +408,7 @@ const stages = { body, legs, neck, head, face, finish }
 export type Stage = keyof typeof stages
 export const castella = progressive.assembly(stages)
 const controls = {
+  widthPct: widthControl,
   neckLength: modeling.millimetres('목 길이', 345, 565, 765),
   earSpan: modeling.millimetres('귀 너비', 90, 148, 210),
   eyeSize: modeling.millimetres('눈 반지름', 26, 42, 55),
@@ -427,6 +430,7 @@ export const castellaModel: modeling.ModelAssembly = {
     seed: 27,
     library: 'workshop@4',
     inputs: controls,
+    presentation: growthSource(),
     values: Object.fromEntries(Object.entries(controls).map(([k, c]) => [k, c.default])),
     finishes: Object.fromEntries(roles.map((binding) => [binding, { binding, version: 1 }])),
   },
