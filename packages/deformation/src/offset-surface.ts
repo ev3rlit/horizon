@@ -61,7 +61,9 @@ export function applyField(
   const moved = (positions: Vectors) => {
     const points = rows(positions)
     const offsets = field.run(points, params) as Vectors
-    return positions.map((p, i) => (sites.rows[i].selected ? add(p, offsets[i]) : p))
+    return positions.map((p, i) =>
+      sites.rows[i].selected ? add(p, mul(offsets[i], sites.rows[i].weight)) : p,
+    )
   }
   const positions = moved(g.positions)
   if (policy.kind === 'surface') return finish(g, positions, policy.groups)
@@ -74,13 +76,12 @@ export function applyField(
     jacobians = positions.map((p, i) => shifts.map((shift) => mul(sub(shift[i], p), 1 / h)))
   } else jacobians = columns!.run(rows(g.positions), params) as readonly Vectors[]
   const matrices = jacobians.map((matrix, i) => {
-    const [x, y, z] = sites.rows[i].selected
-      ? matrix
-      : [
-          [1, 0, 0],
-          [0, 1, 0],
-          [0, 0, 1],
-        ]
+    // Numeric differences already include the mask. Explicit columns describe the unmasked mapping.
+    const weight = policy.kind === 'columns' ? sites.rows[i].weight : 1
+    const [x, y, z] =
+      weight === 1
+        ? matrix
+        : matrix.map((v, j) => v.map((a, k) => a * weight + (k === j ? 1 - weight : 0)))
     return [...x, 0, ...y, 0, ...z, 0, 0, 0, 0, 1]
   })
   const oriented = geometry.transform(g, matrices)

@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import * as operation from 'everlight-engine/operation'
 import * as animation from 'everlight-engine/animation'
 import { morph } from '@everlight/deformation'
@@ -46,13 +47,18 @@ export function hose(axis: 0 | 2 = 0, segments = 16, radius = 0.05) {
   })
   const tube = operation.geometry.tube(centers, radius, segments)
   const surface = unwrap(operation.execute(unwrap(operation.compile(tube)), {}))
+  const inputs = { k: z.number().int() }
+  const { k } = operation.inputs(inputs)
+  const { smoothstep, absolute, subtract } = operation.math
+  const column = (expr: operation.Operation<number>) =>
+    unwrap(operation.compile(expr, { inputs })).document
   const sites = unwrap(
     morph.sites(surface, {
       address: { kind: 'stations', centers, radius: radius * 1.2 },
-      fields: centers.map((_, k) => ({
-        carry: smooth((k - 1) / 6),
-        wall: smooth(1 - Math.abs(k - 4) / 3),
-      })),
+      fields: {
+        carry: column(smoothstep(1, 7, k)),
+        wall: column(smoothstep(0, 3, subtract(3, absolute(subtract(k, 4))))),
+      },
     }),
   )
   const plan = unwrap(morph.compile(hoseSource()))

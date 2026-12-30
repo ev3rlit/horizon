@@ -56,6 +56,8 @@ try {
 
 선언은 `morph.sites`로 원래 점을 단면에 연결하고 `operation.partial(morph.offset, section, span)`으로 다음 표면을 받는 함수를 만든다. `operation.pipe`로 다른 변형을 더한 뒤 `animation.animationRecipe`로 묶는다. [저장된 JSON](../../features/procedural-morphing/span.source.json)을 `morph.compile`로 한 번 연결한다. `open`으로 연 실행마다 기준 표면과 단면을 묶고 프레임마다 `travel`과 `width`만 갱신한다. 한 점의 변위 둘을 더한 결과와 변형을 순서대로 적용한 결과는 다를 수 있다.
 
+단면별 `fields`에 값 목록 또는 `carry`와 `wall`의 Operation 문서를 준다. 식은 준비할 때 단면 번호 `k`와 0~1 사이의 단면 위치 `t`를 받는다. `axis`는 양 끝 값을 계산하고 그 사이를 보간한다. 움직이는 기준은 `{ ...sites, current: centers }`로 넘긴다. 선택할 때는 점 키 목록 또는 `{surface, groups}`의 `part`·`role`·`site` 조건과 점별 `mask`를 쓴다. 여러 역할에 속하는 한 점에도 변위를 한 번만 적용한다.
+
 - Node.js 24에서 `node --import tsx examples/procedural-morphing/film.mjs --proof`로 세 시점의 PNG를 만든다. FFmpeg에 libx264가 있으면 `--proof`를 빼고 실행해 `artifacts/procedural-morphing/hose.mp4`에 10초 반복 영상을 저장한다. CPU로 모핑 표면의 주름과 금속을 그린다.
 - `npm run live:giraffe -- --assembled`를 실행하고 출력 주소에 `&motion=grow&time=5.6`을 붙여 같은 순간을 비교한다. `&shot=face`는 얼굴을 따라간다. 스페이스바로 성장 재생을 멈추거나 이어 간다. 시점과 재생 상태는 그 창에만 적용된다.
 - 위의 `giraffe` 명령으로 `giraffe widthPct 100`, `giraffe undo`, `giraffe redo`를 실행한다. `widthPct`는 성체 때의 굵기 백분율로 1~150의 정수이며 기본값은 76이다. 기준 목 길이는 `neckLength`로 mm 단위로 설정한다. [기린 원본](../../../examples/procedural-modeling/castella/design.ts)의 `extensionMetres`는 성장으로 더해지는 길이다.

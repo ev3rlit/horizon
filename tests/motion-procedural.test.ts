@@ -403,3 +403,56 @@ test('PM12 | bridge provenance separates endpoint and signed tangent contributio
   assert.deepEqual(contributors(13), [{ side: 'rim', index: 1, weight: 1, handle: 0 }])
   for (const i of [-1, 1.3, 15]) assert.throws(() => contributors(i))
 })
+
+test('PM04 | a role and mask follow original point keys while the current axis moves', () => {
+  const [a, b, c] = plane.pointKeys
+  const groups = [
+    {
+      part: 'hull',
+      site: 'port',
+      role: 'rim',
+      points: [a, b],
+      faces: [plane.faceKeys[0]],
+      corners: [plane.cornerKeys[0]],
+    },
+    { part: 'hull', site: 'port', role: 'paint', points: [b, c] },
+  ]
+  const model = { surface: plane, groups }
+  const address = {
+    kind: 'axis' as const,
+    start: [0, 0, 0] as [number, number, number],
+    end: [0, 1, 0] as [number, number, number],
+  }
+  const select = { part: 'hull', role: 'rim', site: 'port', mask: { [b]: 0.5, [c]: 1 } }
+  const section = unwrap(morph.sites(model, { address, select }))
+  assert.deepEqual(
+    section.rows.map((r) => r.weight),
+    [0, 0.5, 0],
+  )
+  assert.deepEqual(section.rows[1].memberships, [0, 1])
+  const session = unwrap(unwrap(morph.compile(hose)).open())
+  const pose = (s: unknown) => session.evaluate({ ...sample, section: s, width: 0.5 })
+  const bind = unwrap(pose(section)).values.result as Geometry
+  assert.deepEqual(bind.positions[1], [0.75, 0, 0])
+  const current = [
+    [0.5, 0, 0],
+    [0.5, 1, 0],
+  ]
+  const moved = unwrap(pose({ ...section, current }))
+  assert.deepEqual((moved.values.result as Geometry).positions, [
+    [0, 0, 0],
+    [0.875, 0, 0],
+    [0, 1, 0],
+  ])
+  const stale = structuredClone(section)
+  stale.rows[1].weight = 1
+  assert.equal(pose(stale).ok, false)
+  assert.equal(pose({ ...section, current: [] }).ok, false)
+  assert.equal(session.read(), moved)
+  assert.equal(morph.sites(model, { address, select: { role: 'missing' } }).ok, false)
+  assert.equal(
+    morph.sites({ surface: plane, groups: [{ ...groups[0], corners: ['orphan'] }] }, { address }).ok,
+    false,
+  )
+  session.dispose()
+})

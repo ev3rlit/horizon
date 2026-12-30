@@ -1,11 +1,27 @@
 import { z } from 'zod'
+import * as operation from 'everlight-engine/operation'
 import { geometry, sub, add, mul, dot, type Geometry, type Vector } from 'everlight-engine/geometry'
 import { attempt, type Result } from 'everlight-engine/result'
-import { fail, vec, type Row } from './field.js'
+import { fail, take, vec, type Row } from './field.js'
 
 const influence = z.number().min(0).max(1)
 const weights = z.strictObject({ carry: influence, wall: influence })
 const centers = z.array(vec).nonempty()
+const names = z.array(z.string().min(1))
+const membership = z.strictObject({
+  part: z.string().min(1),
+  role: z.string().min(1),
+  site: z.string().min(1),
+  points: names,
+  faces: names.optional(),
+  corners: names.optional(),
+})
+const selector = z.strictObject({
+  part: z.string().optional(),
+  role: z.string().optional(),
+  site: z.string().optional(),
+  mask: z.record(z.string(), influence).optional(),
+})
 const shape = z.strictObject({
   address: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('stations'), centers, radius: z.number().positive() }),
@@ -17,17 +33,68 @@ const shape = z.strictObject({
     z.strictObject({ kind: z.literal('axis'), start: vec, end: vec }),
   ]),
   fields: z.array(weights).optional(),
-  select: z.array(z.string()).optional(),
+  select: z.union([names, selector]).optional(),
   contract: z.literal('section@1').optional(),
 })
-export type Layout = z.input<typeof shape>
-type Entry = { key: string; station: number; selected: boolean }
-export type SiteMap = Readonly<{ source: Geometry; layout: Layout; rows: readonly Entry[] }>
+type Resolved = z.input<typeof shape>
+type Columns = { carry: operation.Document; wall: operation.Document }
+export type Layout = Omit<Resolved, 'fields'> & { fields?: Resolved['fields'] | Columns }
+type Entry = { key: string; station: number; selected: boolean; weight: number; memberships: number[] }
+type Group = z.infer<typeof membership>
+export type SiteMap = Readonly<{
+  source: Geometry
+  layout: Resolved
+  groups: Group[]
+  rows: readonly Entry[]
+  current?: readonly Vector[]
+}>
+export type SiteSource = Geometry | { surface: Geometry; groups: readonly Group[] }
+
+// Constant columns are a shorthand for the same table. Formulas run once per station, never per vertex.
+function resolveLayout(layout: Layout) {
+  const columns = layout.fields
+  if (!columns || Array.isArray(columns)) return shape.parse(layout)
+  const input = shape.parse({ ...layout, fields: undefined })
+  const { address } = input
+  const count = address.kind === 'axis' ? 2 : address.centers.length
+  const schema = { k: z.number().int(), t: z.number() }
+  const plans = [columns.carry, columns.wall].map((doc) =>
+    take(operation.compile(doc, { inputs: schema })),
+  )
+  const fields = Array.from({ length: count }, (_, k) => {
+    const inputs = { k, t: k / Math.max(1, count - 1) }
+    const [carry, wall] = plans.map((plan) => take(operation.execute(plan, { inputs })))
+    return weights.parse({ carry, wall })
+  })
+  return { ...input, fields }
+}
+
+function memberships(source: Geometry, groups: Group[]) {
+  const points = new Map(source.pointKeys.map((k) => [k, [] as number[]]))
+  const faces = new Set(source.faceKeys),
+    corners = new Set(source.cornerKeys)
+  for (const [i, group] of groups.entries()) {
+    for (const [field, known] of [
+      ['points', points],
+      ['faces', faces],
+      ['corners', corners],
+    ] as const) {
+      const keys = group[field] ?? []
+      if (keys.length !== new Set(keys).size || keys.some((k) => !known.has(k)))
+        fail('morph.correspondence', ['groups', i, field])
+    }
+    for (const point of group.points) points.get(point)!.push(i)
+  }
+  return points
+}
 const xyz = (v: Vector): [number, number, number] => [v[0], v[1], v[2]]
+const prepared = new WeakSet<object>()
+const snapshot = new WeakSet<object>()
 export function immutable<T>(obj: T): T {
   if (obj && typeof obj === 'object' && !Object.isFrozen(obj)) {
     Object.freeze(obj)
     for (const child of Object.values(obj)) immutable(child)
+    if ('rows' in obj && 'source' in obj && 'layout' in obj) snapshot.add(obj)
   }
   return obj
 }
@@ -37,17 +104,30 @@ function validate(source: Geometry) {
     fail('morph.correspondence')
 }
 /** Bind moving positions by original keys. Never reclassify a moving point by proximity. */
-export function sites(source: Geometry, layout: Layout): Result<SiteMap> {
+export function sites(model: SiteSource, layout: Layout): Result<SiteMap> {
   return attempt(
     () => {
+      const source = 'surface' in model ? model.surface : model
+      const groups = 'surface' in model ? z.array(membership).parse(model.groups) : []
       validate(source)
-      const input = shape.parse(layout)
-      const { address, fields } = input
-      const keys = new Set(source.pointKeys)
-      const selected = new Set(input.select ?? keys)
+      const input = resolveLayout(layout)
+      const { address, fields, select } = input
+      const index = memberships(source, groups)
+      const filter = Array.isArray(select) ? undefined : select
+      const mask = filter?.mask
+      const match = (i: number) =>
+        !filter ||
+        (['part', 'role', 'site'] as const).every(
+          (k) => filter[k] === undefined || groups[i][k] === filter[k],
+        )
+      const byGroup =
+        filter && (filter.part !== undefined || filter.role !== undefined || filter.site !== undefined)
+      const selected = Array.isArray(select) ? new Set(select) : undefined
       if (
-        selected.size !== (input.select?.length ?? keys.size) ||
-        [...selected].some((k) => !keys.has(k))
+        (selected &&
+          (selected.size !== (select as string[]).length || [...selected].some((k) => !index.has(k)))) ||
+        (mask && Object.keys(mask).some((k) => !index.has(k))) ||
+        (byGroup && !groups.some((_, i) => match(i)))
       )
         fail('morph.correspondence', ['select'])
       if (address.kind === 'axis') {
@@ -56,7 +136,9 @@ export function sites(source: Geometry, layout: Layout): Result<SiteMap> {
       } else if (!fields || fields.length !== address.centers.length)
         fail('morph.correspondence', ['fields'])
       const rows = source.pointKeys.map((key, i) => {
-        const active = selected.has(key)
+        const memberships = index.get(key)!
+        const weight = mask ? (Object.hasOwn(mask, key) ? mask[key] : 0) : 1
+        const active = weight > 0 && (selected ? selected.has(key) : !byGroup || memberships.some(match))
         let station = -1
         if (active && address.kind !== 'axis') {
           if (address.kind === 'stations') {
@@ -69,9 +151,11 @@ export function sites(source: Geometry, layout: Layout): Result<SiteMap> {
           if (!Number.isInteger(station) || !fields?.[station])
             fail('morph.correspondence', ['address', key])
         }
-        return { key, station, selected: active }
+        return { key, station, selected: active, weight: active ? weight : 0, memberships }
       })
-      return immutable({ source: structuredClone(source), layout: input, rows })
+      const map = immutable({ source: structuredClone(source), layout: input, groups, rows })
+      prepared.add(map)
+      return map
     },
     'validation',
     'morph.correspondence',
@@ -82,9 +166,37 @@ export function prepare(g: Geometry, map: SiteMap) {
   const base = map.source
   if (base.space !== g.space || base.stage !== g.stage) fail('animation.stage', ['sites'])
   geometry.sameSource(base, g)
-  if (map.rows.length !== base.positions.length || map.rows.some((r, i) => r.key !== base.pointKeys[i]))
-    fail('morph.correspondence', ['sites'])
+  // Serialized rows are evidence to verify, never authority to silently change a mask or station.
+  if (!prepared.has(map)) {
+    const ref = take(sites({ surface: base, groups: map.groups }, map.layout))
+    if (
+      map.rows.length !== ref.rows.length ||
+      map.rows.some((r, i) => {
+        const row = ref.rows[i]
+        return (
+          r.key !== row.key ||
+          r.station !== row.station ||
+          r.selected !== row.selected ||
+          r.weight !== row.weight ||
+          r.memberships.length !== row.memberships.length ||
+          r.memberships.some((m, j) => m !== row.memberships[j])
+        )
+      })
+    )
+      fail('morph.correspondence', ['sites'])
+    if (snapshot.has(map)) prepared.add(map)
+  }
   const { address, fields } = shape.parse(map.layout)
+  if (map.current) {
+    const points = centers.parse(map.current)
+    if (address.kind === 'axis') {
+      if (points.length !== 2) fail('morph.correspondence', ['current'])
+      ;[address.start, address.end] = points
+    } else {
+      if (points.length !== address.centers.length) fail('morph.correspondence', ['current'])
+      address.centers = points
+    }
+  }
   const axis = address.kind === 'axis' ? sub(address.end, address.start) : null
   const size = axis && dot(axis, axis)
   if (axis && (!size || size <= 1e-24 || (fields && fields.length !== 2)))
