@@ -39,16 +39,16 @@ const smooth = (v: number) => {
   const t = Math.max(0, Math.min(1, v))
   return t * t * (3 - 2 * t)
 }
-export function hose(axis: 0 | 2 = 0, segments = 16) {
+export function hose(axis: 0 | 2 = 0, segments = 16, radius = 0.05) {
   const centers = Array.from({ length: 9 }, (_, k): [number, number, number] => {
     const y = 0.35 * Math.sin((Math.PI * k) / 8)
     return axis === 0 ? [k / 4, y, 0] : [0, y, k / 4]
   })
-  const tube = operation.geometry.tube(centers, 0.05, segments)
+  const tube = operation.geometry.tube(centers, radius, segments)
   const surface = unwrap(operation.execute(unwrap(operation.compile(tube)), {}))
   const sites = unwrap(
     morph.sites(surface, {
-      address: { kind: 'stations', centers, radius: 0.06 },
+      address: { kind: 'stations', centers, radius: radius * 1.2 },
       fields: centers.map((_, k) => ({
         carry: smooth((k - 1) / 6),
         wall: smooth(1 - Math.abs(k - 4) / 3),
@@ -67,5 +67,18 @@ export function hose(axis: 0 | 2 = 0, segments = 16) {
       const sample = unwrap(session.evaluate({ width, travel }))
       return sample.values.result as Geometry
     },
+  }
+}
+
+/** A seamless ten-second loop. Only input values change, the plan stays linked. */
+export function controls(seconds: number) {
+  const t = seconds % 10
+  const ramp = (a: number, b: number) => smooth((t - a) / (b - a))
+  const pull = ramp(0.45, 3.25) - ramp(4.2, 6.9)
+  const press = ramp(4.2, 6.85) - ramp(7.35, 9.6)
+  return {
+    distance: 0.62 * pull - 0.26 * press,
+    width: 1 - 0.43 * pull + 0.56 * press,
+    lift: 0.34 * pull + 0.18 * press,
   }
 }
