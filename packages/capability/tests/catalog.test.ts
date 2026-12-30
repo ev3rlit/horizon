@@ -24,18 +24,21 @@ test('I1 · Compiler projects retain complete calls independently of display sni
   const { catalog } = index
   const { sites, entries } = catalog
   assert.equal(entries.length, 18)
-  for (const [name, example] of [
-    ['morph.sites', 'modeling/morph-hose'],
-    ['morph.offset', 'modeling/morph-hose'],
-    ['morph.compile', 'modeling/morph-hose'],
-    ['morph.capture', 'modeling/morph-hose'],
-    ['morph.bridge', 'modeling/morph-sleeve'],
-    ['deform.bindBridge', 'modeling/morph-sleeve'],
-    ['deform.mapVertices', 'modeling/morph-sleeve'],
+  const guide = index.guides.find((g) => g.id === 'presentation/morphing')!
+  for (const [name, key, example] of [
+    ['morph.sites', 'sites', 'modeling/morph-hose'],
+    ['morph.offset', 'offset', 'modeling/morph-hose'],
+    ['morph.compile', 'compile', 'modeling/morph-hose'],
+    ['morph.capture', 'capture', 'modeling/morph-hose'],
+    ['morph.bridge', 'bridge', 'modeling/morph-sleeve'],
+    ['deform.bindBridge', 'bind-bridge', 'modeling/morph-sleeve'],
+    ['deform.mapVertices', 'map-vertices', 'modeling/morph-sleeve'],
   ]) {
     const api = '@everlight/deformation#' + name
     const [detail] = apiDescribe(index, [api]).items
     assert.ok(detail?.exampleRefs?.includes(example), api)
+    assert.ok(detail.guideRefs?.includes(guide.id + '#' + key), api)
+    assert.ok(guide.sections.find((s) => s.links.key === key)?.links.exampleRefs.includes(example), api)
     assert.ok(
       detail.examples?.some((e) => e.file.startsWith('examples/procedural-morphing/')),
       api,

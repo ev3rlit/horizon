@@ -37,7 +37,9 @@ giraffe status
 
 <a id="morph"></a>
 ## 호스와 기린에 같은 모핑 연산 쓰기
-<!-- everlight {"key":"morph","keywords":["procedural morphing","프로시저럴 모핑","모핑","span","hose","호스","widthPct","성체 목 굵기"],"apiRefs":["@everlight/deformation#morph.offset","@everlight/deformation#morph.sites","@everlight/deformation#morph.bridge","@everlight/deformation#morph.capture","@everlight/deformation#morph.compile","@everlight/deformation#deform.mapVertices","@everlight/deformation#deform.bindBridge"],"exampleRefs":["modeling/morph-hose","modeling/giraffe"]} -->
+<!-- everlight {"key":"morph","keywords":["procedural morphing","프로시저럴 모핑","모핑","span","hose","호스","widthPct","성체 목 굵기"],"apiRefs":["@everlight/deformation#morph.offset","@everlight/deformation#morph.sites","@everlight/deformation#morph.bridge","@everlight/deformation#morph.capture","@everlight/deformation#morph.compile","@everlight/deformation#deform.mapVertices","@everlight/deformation#deform.bindBridge"],"exampleRefs":["modeling/morph-hose","modeling/morph-sleeve","modeling/giraffe","modeling/giraffe-growth","modeling/giraffe-throat"]} -->
+
+[모핑 API 가이드](../presentation/morphing.ko.md)에는 일곱 함수의 실행 예제와 입력 제약, 잘못된 입력을 고쳐 다시 실행하는 절차가 있다. [파이프 연결부](../presentation/morphing.ko.md#bridge)에서는 선언으로 조립한 표면과 정점 버퍼로 만든 표면을 비교한다.
 
 [호스 예제](../../../examples/procedural-morphing/hose.ts)에서 입구를 고정하고 출구를 0.4 m 움직인다. 중앙 반지름은 원래의 90%다. 양쪽 금속 이음쇠는 단면이 유지된다. [단면 식](../../../examples/procedural-morphing/span.ts)은 이동 벡터에 전달률을 곱하고, 반경 벡터에 굵기 변화량과 영향도를 곱해 두 변위를 더한다. 굵기와 이동량을 독립적으로 바꿀 수 있다.
 
@@ -54,7 +56,7 @@ try {
 }
 ```
 
-선언은 `morph.sites`로 원래 점을 단면에 연결하고 `operation.partial(morph.offset, section, span)`으로 다음 표면을 받는 함수를 만든다. `operation.pipe`로 다른 변형을 더한 뒤 `animation.animationRecipe`로 묶는다. [저장된 JSON](../../features/procedural-morphing/span.source.json)을 `morph.compile`로 한 번 연결한다. `open`으로 연 실행마다 기준 표면과 단면을 묶고 프레임마다 `travel`과 `width`만 갱신한다. 한 점의 변위 둘을 더한 결과와 변형을 순서대로 적용한 결과는 다를 수 있다.
+호스는 `morph.sites`로 원본 점을 단면에 연결한다. `morph.offset(hoseSection, span, { input: 'surface' })`로 변위를 선언하고 `animation.animationRecipe`로 묶는다. 다른 변형을 이어 붙이려면 [부분 적용과 파이프 합성](../presentation/morphing.ko.md#offset)을 사용한다. [저장된 JSON](../../features/procedural-morphing/span.source.json)을 `morph.compile`로 한 번 연결한다. `open`으로 연 실행마다 기준 표면과 단면을 묶고 프레임마다 `travel`과 `width`만 갱신한다. 한 점의 변위 둘을 더한 결과와 변형을 순서대로 적용한 결과는 다를 수 있다.
 
 단면별 `fields`에 값 목록 또는 `carry`와 `wall`의 Operation 문서를 준다. 식은 준비할 때 단면 번호 `k`와 0~1 사이의 단면 위치 `t`를 받는다. `axis`는 양 끝 값을 계산하고 그 사이를 보간한다. 움직이는 기준은 `{ ...sites, current: centers }`로 넘긴다. 선택할 때는 점 키 목록 또는 `{surface, groups}`의 `part`·`role`·`site` 조건과 점별 `mask`를 쓴다. 여러 역할에 속하는 한 점에도 변위를 한 번만 적용한다.
 

@@ -2,7 +2,7 @@
 
 [설계](contract.ko.md) · [인수 기준](development.ko.md#acceptance) · [모드](prompt.ko.md)
 
-[호스 예제](../../../examples/procedural-morphing/hose.ts) · [공통 단면 식](../../../examples/procedural-morphing/span.ts) · [영상 만들기와 Live 편집](../../guides/tools/live-runtime.ko.md#morph)
+[API별 예제와 복구 절차](../../guides/presentation/morphing.ko.md) · [호스 예제](../../../examples/procedural-morphing/hose.ts) · [공통 단면 식](../../../examples/procedural-morphing/span.ts) · [영상 만들기와 Live 편집](../../guides/tools/live-runtime.ko.md#morph)
 
 **2026-12-30**　새 워크트리에서 대조군 `c666c0a1`부터 구현 `e1d5dcae`, 설치 시험 `9e236f43`까지 P0~P5를 연결했다. 아래 기록을 정리한 문서 외에 미커밋 소스 변경은 없다. PM12에서 독립 관람 반응을 확인하지 못해 전체 인수는 미완료다. 04의 성능·작성량 판정은 남아 있다.
 
@@ -87,6 +87,22 @@ ffmpeg -v error -xerror -i artifacts/giraffe-growth/giraffe-growth.mp4 -f null -
 ```
 
 두 MP4를 끝까지 디코딩했다. 호스는 모핑한 표면을 CPU로 그린 1440×900 30 fps 300프레임이며 같은 입력으로 다시 만든 파일의 해시도 일치했다. 기린은 WebGPU로 각 시각을 렌더링한 1920×1440 30 fps 360프레임이다. 영상 파일과 캡처는 로컬 산출물이다. 영상의 프레임률로 실시간 제출 비용을 판단하지 않는다.
+
+## API 문서와 예제 연결 보강 · 2026-12-30
+
+앞의 수치는 03 최초 통합 판의 기록이다. 이후 [함수별 가이드](../../guides/presentation/morphing.ko.md)와 공개 JSDoc을 보강했다. 호스의 단일 단계는 직접 호출로 표현해 선언을 만든 위치를 추적할 수 있게 했다. 저장한 `span.source.json`은 그대로 유지했다. 부분 적용과 파이프 합성이 같은 문서를 만드는지 기존 시험에서 계속 대조한다.
+
+| 실행 경로 | 예제 ID | 확인할 내용 |
+| --- | --- | --- |
+| [호스 자세 저장](../../../examples/procedural-morphing/hose.ts) | `modeling/morph-hose` | `sites`·`offset`·`compile`·`capture`로 만든 표본을 가중치 0·0.5·1로 재생 |
+| [파이프 연결부](../../../examples/procedural-morphing/sleeve.ts) | `modeling/morph-sleeve` | `bridge`·`compile`과 `bindBridge`로 만든 40개 점과 64개 삼각형 대조, `mapVertices`로 양 끝을 고정하고 중앙을 0.15 m 이동 |
+| [기린 성장](../../../examples/procedural-modeling/castella/growth.ts)과 [목 연결](../../../examples/procedural-modeling/castella/throat.ts) | `modeling/giraffe-growth`·`modeling/giraffe-throat` | 자세와 부위 조건에 따라 호출되는 `deform.mapVertices`·`deform.bindBridge`의 실제 소스 경로 |
+
+- 준비된 패키지가 없는 새 워크트리에서는 `npm --prefix packages/compose run prebuild`로 공개 엔진 의존성을 먼저 준비한다. 이전 `aggregation` 경고의 원인은 이 단계가 빠진 것이었다.
+- `npm run build:motion`은 [모핑 시험](../../../tests/motion-procedural.test.ts) 16개를 소스 별칭 없이 다시 컴파일하고 실행한다. `npm run test:motion`은 2,033개가 통과했다. `node --import tsx --test tests/api-guide-morphing.test.ts`로 빠른 시작과 일곱 함수의 실패·복구 예제를 각각 새 프로세스에서 검증했다.
+- `npm run test:functions`에서 [예제 호출과 가이드 참조](../../../packages/capability/tests/catalog.test.ts), [객체로 공개한 함수의 인라인 예제](../../../packages/capability/tests/extract.test.ts)를 검사한다. `describe api`의 코드와 예제 ID, `find example --api`의 호출 위치, `describe guide`의 API·예제 ID를 구분한다. 기린 내부의 조건부 호출은 정적 분석에서 `unknown`으로 표시될 수 있다. 소스·설치본 시험은 실제 실행 근거다.
+
+최종 색인에서 함수 7개 모두 매개변수 설명(총 21개), 반환값, 호출 예시 2개씩과 관련 가이드·예제 링크를 확인했다. 각 함수를 CLI에서 역검색해 찾은 파일과 줄에 실제 호출이 있었다. `npm run test:functions` 52개와 가이드 실행 시험 8개가 통과했다. `artifacts/procedural-morphing/`의 `docCliFinal.log`, `docFunctionsFinal.log`, `docGuideFinal.log`, `docBuildFinal.log`에 결과를 남겼다.
 
 ## 다음 확인
 

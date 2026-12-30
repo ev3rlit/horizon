@@ -53,6 +53,7 @@
 - [시간에 따른 값의 변화](presentation/animation.ko.md)
 - [Everlight 3D 씬](presentation/scene.ko.md)
 - [선언형 3D 모델링](presentation/modeling.ko.md)
+- [Procedural Morphing · 단면 변형과 연결, 오류 복구](presentation/morphing.ko.md)
 - [화면 노드와 React TSX](presentation/game-ui.ko.md)
 - [충격의 순간부터 입자를 재생하기](presentation/vfx.ko.md)
 - [게임 신호에 맞춰 음악 전환하기](presentation/audio.ko.md)
