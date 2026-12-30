@@ -129,6 +129,16 @@
       color: #263328;
       font: 900 15px system-ui;
     }
+    #eat kbd {
+      background: #c4f27e;
+      box-shadow: 0 3px 0 #679146;
+    }
+    #eat span {
+      min-width: 44px;
+    }
+    #eat.active span {
+      color: #cbff89;
+    }
     #evolve kbd {
       background: #ffdc42;
       box-shadow: 0 3px 0 #ca8623;
@@ -202,6 +212,13 @@
         box-shadow: 0 3px #31241499;
         border: 2px solid #fff4cd;
       }
+      #bar #eat {
+        position: absolute;
+        left: 0;
+        bottom: 75px;
+        background: #375d2ae0;
+        border-color: #e4ffa4;
+      }
       #bar #evolve {
         width: 76px;
         height: 76px;
@@ -240,7 +257,7 @@
   <canvas
     id="scene"
     tabindex="0"
-    aria-label="기린 대회전. WASD 이동, Shift 달리기, F 진화와 회귀, 드래그로 카메라 회전"
+    aria-label="기린 대회전. WASD 이동, Shift 달리기, Space 먹기, F 진화와 회귀, 드래그로 카메라 회전"
   ></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
   <nav>
@@ -264,7 +281,10 @@
       <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>이동</span>
     </div>
     <i></i><button class="keygroup" id="sprint"><kbd>Shift</kbd><span>달리기</span></button> <i></i
-    ><button class="keygroup" id="evolve"><kbd>F</kbd><span aria-live="polite">진화</span></button>
+    ><button class="keygroup" id="eat" aria-keyshortcuts="Space">
+      <kbd>Space</kbd><span aria-live="polite">먹기</span>
+    </button>
+    <i></i><button class="keygroup" id="evolve"><kbd>F</kbd><span aria-live="polite">진화</span></button>
   </div>
   <div id="loading" role="status">초원을 깨우는 중…</div>
   <script>

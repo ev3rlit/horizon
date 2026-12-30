@@ -101,6 +101,37 @@ export function foliage() {
   return sheet
 }
 
+// The cut ends stay together while the tips spread and droop.
+export function grassBite() {
+  const points = []
+  for (let i = -2; i <= 2; i++) {
+    const length = 0.72 + 0.135 * Math.cos(i * 2.4)
+    function edge(t, sign) {
+      const w = 0.027 * sign * (1 - t * t)
+      return [
+        length * t,
+        (0.26 + i * 0.125) * t - 0.47 * t * t + w,
+        i * 0.089 * t + w * 0.55,
+        0.69 + 0.43 * t,
+        sign,
+      ]
+    }
+    for (let j = 0; j < 5; j++) {
+      const a = j / 5,
+        b = a + 0.2
+      points.push(
+        ...edge(a, -1),
+        ...edge(a, 1),
+        ...edge(b, -1),
+        ...edge(b, -1),
+        ...edge(a, 1),
+        ...edge(b, 1),
+      )
+    }
+  }
+  return new Float32Array(points)
+}
+
 // One curved stem, five pairs of leaves and a terminal leaf. Each side of
 // the midrib has its own slope and brightness. X runs from base to tip.
 export function leafSpray() {

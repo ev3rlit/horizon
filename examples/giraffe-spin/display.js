@@ -1,9 +1,9 @@
 import { makeSkybox, skyFragment } from './skybox.js'
-import { foliage, leafSpray } from './foliage.js'
+import { foliage, leafSpray, grassBite } from './foliage.js'
 import { shadowFragment, skyVertex, vertex, fragment } from './shaders.js'
 import { groundCover, grassland, horizon, tile, patch } from './savanna.js'
 const { cos, sin, hypot, round } = Math
-export function display(canvas, animal) {
+export function display(canvas, animal, food) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true })
   if (!gl) throw Error('이 브라우저에서 WebGL 2를 사용할 수 없습니다.')
   function program(v, f) {
@@ -62,11 +62,12 @@ export function display(canvas, animal) {
   const card = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, card)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(corners), gl.STATIC_DRAW)
-  const sprig = leafSpray()
+  const sprig = leafSpray(),
+    blades = grassBite()
   const twig = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, twig)
-  gl.bufferData(gl.ARRAY_BUFFER, sprig, gl.STATIC_DRAW)
-  function instances(data, leaves = false) {
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...sprig, ...blades]), gl.STATIC_DRAW)
+  function instances(data, leaves = false, edible = data.length) {
     const vao = gl.createVertexArray()
     gl.bindVertexArray(vao)
     gl.bindBuffer(gl.ARRAY_BUFFER, leaves ? twig : card)
@@ -76,24 +77,36 @@ export function display(canvas, animal) {
     }
     gl.enableVertexAttribArray(5)
     gl.vertexAttribPointer(5, 2, gl.FLOAT, false, leaves ? 20 : 0, leaves ? 12 : 0)
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+    const buffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW)
+    const dimensions = new Float32Array(2)
+    if (edible)
+      food.add(data.subarray(0, edible), leaves, (i, k) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+        const slot = i + (leaves ? 5 : 3)
+        dimensions[0] = data[slot] * k
+        dimensions[1] = data[slot + 1] * k
+        gl.bufferSubData(gl.ARRAY_BUFFER, slot * 4, dimensions, 0, leaves ? 1 : 2)
+      })
     for (let i = 0; i < 3; i++) {
       gl.enableVertexAttribArray(i)
       gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12)
       gl.vertexAttribDivisor(i, 1)
     }
-    return { vao, count: data.length / 9 }
+    return { vao, buffer, count: data.length / 9 }
   }
+  const morsel = new Float32Array(9),
+    carried = instances(morsel, true, 0)
   const player = mesh(animal.vertices, true),
     ridge = mesh(horizon()),
     land = []
   for (let x = -tile / 2; x < tile / 2; x += patch)
     for (let z = -tile / 2; z < tile / 2; z += patch) {
-      const { geometry, shoots } = grassland(x, z)
+      const { geometry, shoots, crownFloats } = grassland(x, z)
       land.push({
         ...mesh(geometry),
-        leaves: shoots.length ? instances(shoots, true) : null,
+        leaves: shoots.length ? instances(shoots, true, crownFloats) : null,
         grass: instances(groundCover(x, z)),
         x: x + patch * 0.5,
         z: z + patch * 0.5,
@@ -121,7 +134,17 @@ export function display(canvas, animal) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
   gl.enable(gl.DEPTH_TEST)
   gl.depthFunc(gl.LEQUAL)
-  return ({ time, position, center, distance, yaw, pitch, angle, focal }) => {
+  return ({ time, position, center, distance, yaw, pitch, angle, focal, feeding }) => {
+    if (feeding?.sprig) {
+      const { size } = feeding.rig
+      morsel.set(animal.mouth)
+      morsel[3] = -angle - 1.57 + 0.84
+      morsel[4] = (feeding.leaves ? -0.48 : -0.19) + 0.29 * feeding.chew
+      morsel[5] = size * 0.44 * feeding.sprig
+      morsel.set([0.47, 0.69, 0.098], 6)
+      gl.bindBuffer(gl.ARRAY_BUFFER, carried.buffer)
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, morsel)
+    }
     const right = [cos(yaw), 0, -sin(yaw)],
       forward = [-sin(yaw) * cos(pitch), -sin(pitch), -cos(yaw) * cos(pitch)]
     const up = [-sin(pitch) * sin(yaw), cos(pitch), -sin(pitch) * cos(yaw)]
@@ -191,6 +214,17 @@ export function display(canvas, animal) {
           if (!shadow && radius < 15) gl.drawArraysInstanced(gl.TRIANGLES, 6, 36, batch.grass.count)
           gl.uniform1i(u.kind, 0)
         }
+      }
+      if (feeding?.sprig) {
+        gl.uniform3f(u.move, 0, 0, 0)
+        gl.uniform1i(u.kind, 4)
+        gl.bindVertexArray(carried.vao)
+        gl.drawArraysInstanced(
+          gl.TRIANGLES,
+          feeding.leaves ? 0 : sprig.length / 5,
+          (feeding.leaves ? sprig : blades).length / 5,
+          1,
+        )
       }
       gl.uniform1i(u.kind, 1)
       gl.uniform3fv(u.move, position)

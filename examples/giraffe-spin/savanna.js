@@ -162,7 +162,7 @@ function plantGrove() {
   return layout
 }
 export const grove = plantGrove()
-const wrapped = (d) => d - tile * Math.round(d / tile)
+export const wrapped = (d) => d - tile * Math.round(d / tile)
 function shadeSampler(X, Z) {
   const local = []
   for (const [x, z, size, type] of grove) {
@@ -296,6 +296,8 @@ export function grassland(X, Z) {
       seed(Math.floor((x + 51) * 6371 + (z + 39) * 12923)),
     )
   }
+  // Only the first shoots belong to tree branches. Ferns share the mesh.
+  const crownFloats = b.shoots.length
   const shrub = seed(173811 + X * 2347 + Z * 151)
   for (let i = 0; i < 5; i++) {
     const x = X + shrub() * patch,
@@ -315,7 +317,7 @@ export function grassland(X, Z) {
     if (shade < 0.23 && height(x, z) < -0.38) continue
     understory(b, [x, height(x, z) - 0.015, z], shade, 0.43 + shrub() * 0.26, shrub)
   }
-  return { geometry: new Float32Array(b.data), shoots: new Float32Array(b.shoots) }
+  return { geometry: new Float32Array(b.data), shoots: new Float32Array(b.shoots), crownFloats }
 }
 
 export function horizon() {
