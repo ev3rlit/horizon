@@ -156,9 +156,13 @@ void main(){
  // the crown at adult neck height. Avoid cutting the grass-covered ground.
  if(kind==4 || (kind==0 && (role==-1||role==-2||role>=9||abs(N.y)<.67))){
    vec3 v=P-eye;float z=dot(v,forward);
-   float r=length(vec2(1.48*dot(v,right),.90*dot(v,up)))/z;
-   if(z<distance(focus,eye)*.68 && r<.348 && P.y>focus.y-distance(focus,eye)*.27){
-     if(hash(floor(gl_FragCoord.xyz)).x>smoothstep(.292,.348,r)) discard;
+   float range=distance(focus,eye);
+   if(z<range*.68 && P.y>focus.y-range*.27){
+     // The muzzle moves sideways when grazing. Fade a whole branch when
+     // the camera is inside the crown instead of leaving a narrow peephole.
+     float r=length(vec2(.98*dot(v,right),.88*dot(v,up)))/z;
+     float visible=smoothstep(.35,.45,r)*smoothstep(.25,.39,z/range);
+     if(hash(floor(gl_FragCoord.xyz)).x>=visible) discard;
    }
  }
  if(kind==0&&role==9){

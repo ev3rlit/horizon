@@ -1,3 +1,4 @@
+import { bendToEat } from './feeding.js'
 import { mix, height, smooth } from './savanna.js'
 
 // Decode the shared index buffer, then two shape keys with matching stride
@@ -5,6 +6,8 @@ import { mix, height, smooth } from './savanna.js'
 export async function giraffe({
   data,
   bodyCount,
+  rig,
+  lipIndex,
   vertices: n,
   indices: m,
   steps,
@@ -35,6 +38,8 @@ export async function giraffe({
     vertices[i * 12 + 9] = bytes[cursor + 3 * n + i]
   }
   cursor += 4 * n
+  const headWeights = bytes.subarray(cursor, cursor + n)
+  cursor += n
   const pose = () => [read(n), read(n), read(n)]
   const [baby, adult] = [0, 1].map(() => {
     const base = pose()
@@ -59,7 +64,8 @@ export async function giraffe({
   if (cursor !== bytes.length) throw Error('Pose data length')
   const rest = new Float32Array(n * 3)
   for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) rest[i * 3 + j] = baby.base[j][i] / 4096
-  function animate({ time, age, phase, walking: walk, running: run, position, angle }) {
+  const mouth = new Float32Array(3)
+  function animate({ time, age, phase, walking: walk, running: run, position, angle, feeding }) {
     const f = phase * steps,
       k = Math.floor(f),
       t = f - k
@@ -90,6 +96,7 @@ export async function giraffe({
         vertices[i * 12 + 3 + j] = 0
       }
     }
+    if (feeding) bendToEat(vertices, rest, headWeights, feeding)
     // Conform the planted part of the legs to the same surface used by
     // the camera. Fade this offset through the upper legs, below the torso.
     const [x, , z] = position,
@@ -104,6 +111,10 @@ export async function giraffe({
       const slope = height(x + c * a + s * b, z - s * a + c * b) - ground
       vertices[v + 1] += slope * smooth((0.83 - rest[i * 3 + 1]) / 0.68)
     }
+    const lip = lipIndex * 12
+    mouth[0] = x + c * vertices[lip] + s * vertices[lip + 2]
+    mouth[1] = position[1] + vertices[lip + 1]
+    mouth[2] = z - s * vertices[lip] + c * vertices[lip + 2]
     for (let i = 0; i < m; i += 3) {
       const a = ix[i] * 12,
         b = ix[i + 1] * 12,
@@ -125,5 +136,5 @@ export async function giraffe({
       }
     }
   }
-  return { animate, vertices, rest, ix, stride, scale, heights }
+  return { animate, vertices, rest, ix, stride, scale, heights, mouth, rig }
 }

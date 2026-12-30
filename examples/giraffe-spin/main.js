@@ -1,6 +1,7 @@
 import { giraffe } from './giraffe.js'
 import { display } from './display.js'
 import { effects } from './effects.js'
+import { pasture } from './feeding.js'
 import { game } from './motion.js'
 import { clamp } from './savanna.js'
 
@@ -10,11 +11,13 @@ const status = $('loading'),
   fx = $('fx'),
   evolution = $('evolve'),
   sprint = $('sprint'),
+  eat = $('eat'),
   pad = $('pad')
 async function start() {
   const animal = await giraffe(MODEL)
-  const play = game(animal),
-    render = display(scene, animal),
+  const food = pasture()
+  const play = game(animal, undefined, food),
+    render = display(scene, animal, food),
     overlay = effects(fx)
   const keys = new Set()
   const view = { yaw: 0, pitch: 0.058, zoom: 1 }
@@ -39,8 +42,6 @@ async function start() {
   function change() {
     if (paused) return
     play.evolve()
-    const label = evolution.querySelector('span')
-    label.textContent = label.textContent === '진화' ? '회귀' : '진화'
   }
   function pause() {
     release()
@@ -54,6 +55,11 @@ async function start() {
   }
   $('pause').onclick = pause
   evolution.onclick = change
+  eat.onclick = () => {
+    if (!paused) play.eat()
+  }
+  const eatLabel = eat.querySelector('span'),
+    evolveLabel = evolution.querySelector('span')
   $('reset').onclick = () => {
     needsFrame = true
     Object.assign(view, { yaw: 0, pitch: 0.058, zoom: 1 })
@@ -76,7 +82,7 @@ async function start() {
   function key(e) {
     if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return
     const code = e.code.replace(/^Key/, '').replace(/^Shift(Left|Right)/, 'Shift')
-    if (!['W', 'A', 'S', 'D', 'F', 'Shift', 'P'].includes(code)) return
+    if (!['W', 'A', 'S', 'D', 'F', 'Shift', 'P', 'Space'].includes(code)) return
     e.preventDefault()
     if (e.repeat) return
     const down = e.type === 'keydown'
@@ -85,6 +91,8 @@ async function start() {
       return
     }
     if (paused) return
+    if (down && code === 'Space') play.eat()
+    if (down && ['W', 'A', 'S', 'D'].includes(code)) play.cancel()
     if (down && code === 'F') change()
     if (down) keys.add(code)
     else keys.delete(code)
@@ -118,6 +126,7 @@ async function start() {
   }
   pad.onpointerdown = (e) => {
     pad.setPointerCapture(e.pointerId)
+    play.cancel()
     joystick = e.pointerId
     pad.onpointermove(e)
   }
@@ -172,6 +181,11 @@ async function start() {
       sprint: boost || keys.has('Shift'),
     })
     animal.animate(state)
+    play.bite(animal.mouth)
+    const next = state.growing ? '회귀' : '진화'
+    if (evolveLabel.textContent !== next) evolveLabel.textContent = next
+    if (eatLabel.textContent !== state.eatLabel) eatLabel.textContent = state.eatLabel
+    eat.classList.toggle('active', !!state.feeding)
     render(state)
     overlay(state.progress, state.growing, state.feet, state.running, state.time)
     status.hidden = true

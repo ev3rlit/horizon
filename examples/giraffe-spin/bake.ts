@@ -7,7 +7,8 @@ import { readModelProjectSync } from 'everlight-engine/authoring'
 import { compileModelProject } from 'everlight-engine/modeling'
 import type { Result } from 'everlight-engine/result'
 import { transform } from 'everlight-engine/spatial'
-import { castellaProject } from '../procedural-modeling/castella/design.ts'
+import { shoulders } from '../procedural-modeling/castella/mantle.ts'
+import { castellaProject, pollZ } from '../procedural-modeling/castella/design.ts'
 import { groom } from '../procedural-modeling/castella/groom.ts'
 import { growPose, growth } from '../procedural-modeling/castella/growth.ts'
 import { period, strideAt } from '../procedural-modeling/castella/stride.ts'
@@ -36,7 +37,11 @@ export async function bake() {
   const parts: { id: string; vertices: number[] }[] = []
   const indices: number[] = [],
     pigment: number[] = [],
-    masks: number[] = []
+    masks: number[] = [],
+    headWeights: number[] = []
+  const neck = (model.dimensions.neckLength - 565) / 1000
+  let lipIndex = -1,
+    nearest = Infinity
   const paint: Record<string, number> = {
     coat: 0xffcd62,
     honey: 0xffcd62,
@@ -80,6 +85,25 @@ export async function bake() {
       if (!lookup.has(index)) {
         lookup.set(index, masks.length)
         vertices.push(index)
+        if (id === 'nose_nose') {
+          // Bind to the centre of the smile on the retained mesh, including its adult shape key.
+          const d = Math.hypot(
+            positions[index * 3],
+            positions[index * 3 + 1] - 1.543 - neck,
+            positions[index * 3 + 2] + 0.927,
+          )
+          if (d < nearest) {
+            nearest = d
+            lipIndex = masks.length
+          }
+        }
+        let weight = face(id)
+        if (id === 'throat_coat') {
+          assert.ok('sources' in present && typeof present.sources === 'function')
+          for (const source of present.sources(id, index))
+            if (source.mesh === 'head_honey') weight += source.weight
+        }
+        headWeights.push(Math.round(weight * 255))
         pigment.push(rgb >> 16, (rgb >> 8) & 255, rgb & 255)
         masks.push(
           id === 'head_honey'
@@ -111,6 +135,8 @@ export async function bake() {
   plane(indices)
   add(pigment)
   add(masks)
+  assert.ok(lipIndex >= bodyCount && nearest < 0.015, 'Cannot bind the mouth')
+  add(headWeights)
   function frame(w: RenderWorld, id: string) {
     const { position, rotation = [0, 0, 0, 1], scale = 1 } = w.instances.find((row) => row.mesh === id)!
     const size: Vec3 = typeof scale === 'number' ? [scale, scale, scale] : scale
@@ -129,10 +155,21 @@ export async function bake() {
     return out
   }
   const steps = 10
-  const heights = []
+  const heights = [],
+    rig = []
   for (const age of [0, 1]) {
     const neutral = sample(age)
     const base = coordinates(neutral)
+    const p = growth(age)
+    rig.push({
+      shoulder: [-shoulders[2] * p.stature, (shoulders[1] + p.legExtension) * p.stature],
+      poll: [
+        (-pollZ + p.reach) * p.stature,
+        (1.675 + neck + p.legExtension + p.neckExtension) * p.stature,
+      ],
+      lip: [base[0][lipIndex], base[1][lipIndex], -base[2][lipIndex]],
+      size: p.stature,
+    })
     const headInverse = transform.inverse(frame(neutral, 'head_honey'))
     heights.push(Math.max(...base[1]))
     for (const row of base) plane(row.map((x) => Math.round(x * 4096)))
@@ -163,6 +200,8 @@ export async function bake() {
   console.log({ vertices: masks.length, triangles: indices.length / 3, heights, bytes: bytes.length })
   return {
     bodyCount,
+    rig,
+    lipIndex,
     vertices: masks.length,
     indices: indices.length,
     steps,
