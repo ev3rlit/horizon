@@ -33,6 +33,75 @@ try {
     if (out) await page.screenshot({ path: join(out, name + '.jpg'), quality: 92 })
   }
   const pc = await open({ width: 1220, height: 760 })
+  // Read the actual GPU faces. Pair borders by their 3D directions, since
+  // some edges run in opposite directions in the WebGL cube convention.
+  const seams = await pc.locator('#scene').evaluate((canvas) => {
+    const gl = canvas.getContext('webgl2')
+    const saved = gl.getParameter(gl.ACTIVE_TEXTURE)
+    const read = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)
+    gl.activeTexture(gl.TEXTURE2)
+    const cube = gl.getParameter(gl.TEXTURE_BINDING_CUBE_MAP)
+    const fb = gl.createFramebuffer()
+    const borders = new Map()
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb)
+    let diffs = 0,
+      pairs = 0,
+      range = 0
+    const n = 512,
+      m = n - 1
+    try {
+      for (let f = 0; f < 6; f++) {
+        gl.framebufferTexture2D(
+          gl.READ_FRAMEBUFFER,
+          gl.COLOR_ATTACHMENT0,
+          gl.TEXTURE_CUBE_MAP_POSITIVE_X + f,
+          cube,
+          0,
+        )
+        if (!cube || gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+          throw Error('Missing sky face ' + f)
+        const pixels = new Uint8Array(n * n * 4)
+        gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+        for (let j = 1; j < m; j++)
+          for (const [x, y] of [
+            [0, j],
+            [m, j],
+            [j, 0],
+            [j, m],
+          ]) {
+            const u = 2 * x - m,
+              v = 2 * y - m
+            const key = [
+              [m, -v, -u],
+              [-m, -v, u],
+              [u, m, v],
+              [u, -m, -v],
+              [u, -v, m],
+              [-u, -v, -m],
+            ][f].join('/')
+            const i = (x + y * n) * 4,
+              prev = borders.get(key)
+            if (pixels[i + 3] !== 255) throw Error('Incomplete sky')
+            range = Math.max(range, pixels[i + 2] - pixels[i])
+            if (!prev) borders.set(key, pixels.slice(i, i + 3))
+            else {
+              for (let c = 0; c < 3; c++) diffs += Math.abs(prev[c] - pixels[i + c])
+              pairs++
+              borders.delete(key)
+            }
+          }
+      }
+      return { missing: borders.size, pairs, mean: diffs / (pairs * 3), range }
+    } finally {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, read)
+      gl.deleteFramebuffer(fb)
+      gl.activeTexture(saved)
+    }
+  })
+  assert.equal(seams.missing, 0)
+  assert.equal(seams.pairs, 12 * 510)
+  assert.ok(seams.range > 60 && seams.mean < 5, JSON.stringify(seams))
+  console.log('Cubemap', seams)
   const kb = pc.keyboard
   const next = () => pc.locator('#evolve span').innerText()
   const particles = () =>

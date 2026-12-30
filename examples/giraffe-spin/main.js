@@ -17,7 +17,7 @@ async function start() {
     render = display(scene, animal),
     overlay = effects(fx)
   const keys = new Set()
-  const view = { yaw: 0, pitch: 0.105, zoom: 1 }
+  const view = { yaw: 0, pitch: 0.058, zoom: 1 }
   let needsFrame = true,
     paused = false,
     stickX = 0,
@@ -56,7 +56,7 @@ async function start() {
   evolution.onclick = change
   $('reset').onclick = () => {
     needsFrame = true
-    Object.assign(view, { yaw: 0, pitch: 0.105, zoom: 1 })
+    Object.assign(view, { yaw: 0, pitch: 0.058, zoom: 1 })
   }
   const full = $('full')
   if (!document.fullscreenEnabled) full.hidden = true
