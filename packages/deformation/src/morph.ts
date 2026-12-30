@@ -1,3 +1,5 @@
+import { offset, fail } from './field.js'
+import { attempt } from 'everlight-engine/result'
 import {
   add,
   domain,
@@ -240,8 +242,26 @@ function corrective(driver: string, t: Target) {
   if (!driver) reject('morph.driver')
   return { driver, target: t }
 }
+/** Capture only a representable bind sample. Winding and tangent sign are not target deltas. */
+function capture(key: string, base: Geometry, result: Geometry) {
+  return attempt(() => {
+    if (base.stage !== 'bind' || result.stage !== 'bind') fail('animation.stage')
+    sameSource(base, result)
+    if (
+      base.winding.some((v, i) => v !== result.winding[i]) ||
+      base.tangents?.some((v, i) => v[3] !== result.tangents?.[i]?.[3]) ||
+      !!base.normals !== !!result.normals ||
+      !!base.tangents !== !!result.tangents ||
+      JSON.stringify(base.uv) !== JSON.stringify(result.uv)
+    )
+      fail('morph.captureUnsupported')
+    return target(key, base, delta(base, result))
+  })
+}
 /** Create and combine shape deltas with source identity checks. */
 export const morph = {
+  offset,
+  capture,
   target,
   validate,
   delta,

@@ -203,3 +203,5 @@ export const deform = {
   ...surface,
   project,
 }
+
+export type { Field, Directions, OffsetOptions, SurfaceRef, Fragment, Row } from './field.js'
