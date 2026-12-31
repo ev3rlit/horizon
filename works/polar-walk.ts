@@ -16,7 +16,7 @@ import {
   set,
   when,
 } from '../packages/engine/src/composition/dsl'
-import { compileGame } from '../packages/engine/src/composition/simulation'
+import { compileGame } from '../packages/engine/src/composition/game-compiler'
 import { footsteps } from './footsteps'
 
 // The headless declaration has no dependency on scene geometry or the viewer.

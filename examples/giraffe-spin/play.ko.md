@@ -44,17 +44,19 @@ CAPTURE=artifacts/giraffe-spin node examples/giraffe-spin/verify.mjs
 
 ## 행동 규칙을 바꾸고 확인하기
 
-[행동 선언](abilities.ts)의 `giraffeAbilities`는 현재 동작, 먹은 횟수, 성체 여부를 세 개의 컴포넌트로 둔다. [동기 ability](../../docs/guides/gameplay/gameplay.ko.md)로 조건 검사와 효과를 한 번에 적용한다. 예를 들어 먹이를 찾고 입이 닿기 전에 뛰면 먹은 횟수가 늘지 않는다. 입이 닿은 다음 뛰면 한입은 유지된다.
+[행동 선언](abilities.ts)의 `abilityGame`은 현재 동작, 먹은 횟수, 성체 여부를 세 개의 컴포넌트로 둔다. [동기 ability](../../docs/guides/gameplay/gameplay.ko.md)로 조건 검사와 효과를 한 번에 적용한다. 예를 들어 먹이를 찾고 입이 닿기 전에 뛰면 먹은 횟수가 늘지 않는다. 입이 닿은 다음 뛰면 한입은 유지된다.
 
 ```ts
-change('bite', is(grazing), chewing, c.increment(meals, 1))
+change('bite', is(grazing), chewing, composition.increment(meals, 1))
 change('jump', canJump, jumping)
 change('land', is(jumping), ready)
 ```
 
-`bakeAbilities`는 `compileGame`의 IR에서 이벤트 이름을 읽는다. 초기 상태부터 도달할 수 있는 상태마다 모든 이벤트를 엔진에 보내 다음 상태 또는 거부를 기록한다. 기본 설정은 상태 51개와 이벤트 9개다. 브라우저는 이 표로 행동을 결정하며, [시뮬레이션](motion.js)이 접촉과 착지, 회전 종료 시점을 알린다. 정수 상태와 동기 효과에 한정한 이 예제의 빌드 최적화다. 게임 도중 새 능력을 지급하거나 예약된 효과를 처리하는 `AbilityRuntime`은 포함하지 않는다.
+`selectedAbilities`는 `everlight-engine/bundle`의 `bundle.game`에 선언을 넘긴다. `bundle.plan`에 외부 이벤트와 읽을 컴포넌트를 명시하고 `everlight-engine/bundle/game`의 `game.linkGame`으로 선택한 구현을 연결한다. `bakeAbilities`는 연결된 IR에서 이벤트 이름을 읽고 도달 가능한 상태마다 모든 이벤트를 엔진에 보내 다음 상태 또는 거부를 기록한다. 기본 설정은 상태 51개와 이벤트 9개다. 브라우저는 이 표로 행동을 결정하며, [시뮬레이션](motion.js)이 접촉과 착지, 회전 종료 시점을 알린다.
 
-`servingsPerAdult`를 8에서 4로 바꾸고 빌드하면 네 번 먹었을 때 성체에 도달한다. 성장 표본의 간격도 함께 바뀐다. 8로 복원한 뒤 다시 빌드한다. [행동 시험](abilities.test.mjs)은 원본 엔진에서 이벤트 이력을 처음부터 재생해 모든 전이와 거부 결과를 대조하고 한입의 효과 변경과 복원을 검사한다.
+이 표에는 세 정수와 이벤트 이름만 담을 수 있다. 조건이나 효과가 이벤트에 실린 값이나 시각을 읽거나, 후속 효과를 예약하거나, 다른 이벤트를 내보내면 빌드를 중단한다. 게임 도중 새 능력을 지급하거나 예약된 효과를 처리하는 `AbilityRuntime`은 포함하지 않는다.
+
+`servingsPerAdult`를 8에서 4로 바꾸고 빌드하면 네 번 먹었을 때 성체에 도달한다. 성장 표본의 간격도 함께 바뀐다. 8로 복원한 뒤 다시 빌드한다. [행동 시험](abilities.test.mjs)은 원본과 선택한 실행기에 이벤트 이력을 처음부터 재생해 모든 전이와 거부 결과를 표와 대조한다. 저장소 루트에서 `node --import tsx scripts/tree-shaking-giraffe.mjs`를 실행하면 8 → 4 → 8 변경과 복원, 모델과 바람, 접촉 시점, 임시 HTML의 Chrome 조작을 함께 확인한다. 저장된 게임 파일은 갱신하지 않는다.
 
 ## HTML 안과 밖에서 하는 일
 
@@ -62,7 +64,7 @@ change('land', is(jumping), ready)
 - 얼굴과 뿔, 귀는 걸을 때 하나의 좌표계를 공유한다. 모든 얼굴 정점이 이 변환과 0.1mm 이내로 일치하는지 검사하고 걸음마다 행렬 하나만 담는다. 몸의 변위와 정점 인덱스는 이웃한 값의 차이를 지그재그 부호화한 뒤 상위·하위 바이트를 따로 모아 gzip으로 압축한다.
 - [실행 시](giraffe.js) 아기와 성체의 정점과 보행 변위를 섞는다. 원본 성장 모핑에서 한입마다 표본을 얻어 키 배율, 다리 길이, 어깨, 뒷머리와 입의 위치를 보정한다. 기본 아홉 표본 사이는 보간한다. 중간 체형의 모든 정점과 세밀한 잔털, 촬영 조명은 담지 않는다.
 - [질주와 점프](athletics.js)는 빌드에서 Everlight의 `gait.define`으로 정한 발 순서와 [걷기에 사용한 관절](../procedural-modeling/castella/stride.ts)을 공유한다. 게임이 중력, 최고점, 자세와 착지를 정하고 `@everlight/trajectory/predict`에서 가져온 `trajectory.predict`로 비행 중의 위치를 구한다. 실행 중에는 체형과 이동 거리에 맞춰 발굽 위치를 구한 다음 앞다리와 뒷다리의 접히는 방향을 달리해 관절을 푼다. 점프 중에는 지형 높이와 별개로 포물선을 따르다가 발밑 지면에 착지한다. 바위와 나무에는 충돌 판정이 없다.
-- [바람](wind.ts)은 `operation.math`로 풀과 잎의 변위 세 가지를 선언한다. 빌드에서 각 식이 읽는 입력을 추려 [JavaScript와 GLSL](wind.generated.js)을 함께 생성한다. 입력, 상수, 덧셈, 곱셈과 사인만 지원한다. 다른 연산이 들어오면 빌드가 실패한다.
+- [바람](wind.ts)은 `operation.math`로 풀과 잎의 변위 세 가지를 선언한다. `bundle.combine`으로 세 식을 묶어 필요한 구현을 선택하고 `everlight-engine/bundle/operation`에서 각각 연결한다. 빌드에서 각 식이 읽는 입력을 추려 [JavaScript와 GLSL](wind.generated.js)을 함께 생성한다. 입력, 상수, 덧셈, 곱셈과 `math.sin@1`만 지원한다. 다른 연산이 들어오면 빌드가 실패한다.
 - [먹기](feeding.js)는 화면에 심은 풀과 가지에서 바람에 흔들리는 잎의 위치를 예측한다. 각 체형에서 어깨와 머리 뒤쪽, 입을 잇는 두 구간의 길이로 목과 머리의 각도를 푼다. 목과 턱의 경계에는 원본 [목 연결부](../procedural-modeling/castella/throat.ts)의 기여도를 사용한다.
 - [동작](motion.js)은 먹기 시작 후 1.26초의 입 위치를 머리와 같은 변환으로 계산한다. 그 시각을 한 프레임에 건너뛰어도 접촉은 한 번만 검사한다. 닿으면 해당 포기와 주변 풀 또는 해당 잔가지만 짧게 만든다. 씹는 동안 기존 두 체형을 섞어 성장시키고 다음 걸음이나 먹기 동작에 맞춰 카메라를 조정한다. 성장 중에도 다음 한입의 위치는 그때의 체형으로 계산한다.
 - [초원](savanna.js)은 80m × 80m 구역을 반복한다. 한 구역을 10m 간격으로 나누고 각 칸에서 `grassGrid` 값을 기준으로 풀을 심는다. 기본값 67에서 산책로를 제외한 280,668포기가 남는다. 가까운 포기는 휘어진 입체 풀잎 4장을 더 그린다. 먼 곳은 무늬를 겹쳐서 덮임을 유지한다.

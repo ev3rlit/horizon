@@ -3,7 +3,7 @@
  * arithmetic.
  * @module
  */
-import { z } from 'zod'
+import * as z from 'zod'
 import { freeze, walkData } from '../declarations.js'
 import { attempt, type Result, type SourcePath } from '../result.js'
 import type { Seconds } from '../composition/schema.js'

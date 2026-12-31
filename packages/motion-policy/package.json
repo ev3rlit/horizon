@@ -8,6 +8,10 @@
     "dist"
   ],
   "exports": {
+    "./numeric": {
+      "types": "./dist/numeric.d.ts",
+      "import": "./dist/numeric.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"

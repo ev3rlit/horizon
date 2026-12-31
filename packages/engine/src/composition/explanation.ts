@@ -1,8 +1,8 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { attempt, EngineFault, issue, type SourcePath } from '../result.js'
 import { broadcastPlanSchema, broadcastPlans } from './broadcast.js'
-import { standardAlgebra } from './algebra.js'
+import { isStandard } from './algebra-ids.js'
 import { draws, instructionsIn, type GameGraph, type Instruction, type Layout } from './plan.js'
 
 const path = z.array(z.union([z.string(), z.int().nonnegative()]))
@@ -232,7 +232,7 @@ function analyze(
   // A host implementation is outside the proof supplied by this compiler.
   // Treat the whole linked program conservatively, including indirect reads.
   const hostOperations = [
-    ...new Set(graph.operations.filter((op) => !standardAlgebra.resolve(op.id)).map((op) => op.id)),
+    ...new Set(graph.operations.filter((op) => !isStandard(op.id)).map((op) => op.id)),
   ]
   const unknownAccess = !!hostOperations.length
   const details = topic === 'plan' || topic === 'effects'

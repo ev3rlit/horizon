@@ -4,7 +4,7 @@
  */
 import { checkGameTree } from '../composition/game-tree.js'
 import { freeze } from '../declarations.js'
-import { compileGame } from '../composition/simulation.js'
+import { compileGame } from '../composition/game-compiler.js'
 import type { CompileOptions } from '../composition/algebra.js'
 import type { SaveStore } from '../persistence/store.js'
 import { asIssue, attempt, EngineFault, issue } from '../result.js'

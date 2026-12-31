@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import type { Branch, Group, Recovery } from './continuation.js'
 import { EngineFault, errorSchema, type EngineIssue, type SourcePath } from '../result.js'
 import { freeze } from '../declarations.js'

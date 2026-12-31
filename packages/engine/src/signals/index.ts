@@ -6,7 +6,7 @@
 import { checkGameTree } from '../composition/game-tree.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { between, ensure, entity, rule, set, when } from '../composition/dsl.js'
-import { compileGame } from '../composition/simulation.js'
+import { compileGame } from '../composition/game-compiler.js'
 import { fieldAt, isNumeric, keyOf, placementOf, templatesOf } from '../composition/model.js'
 import type { CompileOptions } from '../composition/algebra.js'
 import type { Component, Effect, PortContract, PortUse } from '../composition/schema.js'

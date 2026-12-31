@@ -2,7 +2,7 @@
  * Return errors as data: create, transform and inspect results and structured issues.
  * @module
  */
-import { z } from 'zod'
+import * as z from 'zod'
 import { id } from './identifier.js'
 import { diagnosticLimit } from './diagnostic-page.js'
 import { checkTree, freeze, treeViolation } from './declarations.js'

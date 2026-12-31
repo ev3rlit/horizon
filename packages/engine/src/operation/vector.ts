@@ -1,6 +1,6 @@
-import * as v from '../geometry/affine.js'
+import * as v from '../geometry/vector.js'
 import { kernel } from './kernel.js'
-import type { Vector as V } from '../geometry/affine.js'
+import type { Vector as V } from '../geometry/vector.js'
 
 const k = kernel('vector')
 export const vectorPorts = k.ports

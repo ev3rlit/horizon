@@ -334,6 +334,66 @@
       "types": "./dist/core/progressive/index.d.ts",
       "import": "./dist/core/progressive/index.js"
     },
+    "./bundle": {
+      "types": "./dist/core/bundle/index.d.ts",
+      "import": "./dist/core/bundle/index.js"
+    },
+    "./bundle/operation": {
+      "types": "./dist/core/bundle/operation.d.ts",
+      "import": "./dist/core/bundle/operation.js"
+    },
+    "./bundle/game": {
+      "types": "./dist/core/bundle/game.d.ts",
+      "import": "./dist/core/bundle/game.js"
+    },
+    "./bundle/math": {
+      "types": "./dist/core/bundle/math.d.ts",
+      "import": "./dist/core/bundle/math.js"
+    },
+    "./bundle/field": {
+      "types": "./dist/core/bundle/field.d.ts",
+      "import": "./dist/core/bundle/field.js"
+    },
+    "./bundle/time": {
+      "types": "./dist/core/bundle/time.d.ts",
+      "import": "./dist/core/bundle/time.js"
+    },
+    "./bundle/random": {
+      "types": "./dist/core/bundle/random.d.ts",
+      "import": "./dist/core/bundle/random.js"
+    },
+    "./bundle/animation": {
+      "types": "./dist/core/bundle/animation.d.ts",
+      "import": "./dist/core/bundle/animation.js"
+    },
+    "./bundle/vector": {
+      "types": "./dist/core/bundle/vector.d.ts",
+      "import": "./dist/core/bundle/vector.js"
+    },
+    "./bundle/transform": {
+      "types": "./dist/core/bundle/transform.d.ts",
+      "import": "./dist/core/bundle/transform.js"
+    },
+    "./bundle/geometry": {
+      "types": "./dist/core/bundle/geometry.d.ts",
+      "import": "./dist/core/bundle/geometry.js"
+    },
+    "./bundle/surface": {
+      "types": "./dist/core/bundle/surface.d.ts",
+      "import": "./dist/core/bundle/surface.js"
+    },
+    "./bundle/analysis": {
+      "types": "./dist/core/bundle/analysis.d.ts",
+      "import": "./dist/core/bundle/analysis.js"
+    },
+    "./bundle/modifier": {
+      "types": "./dist/core/bundle/modifier.d.ts",
+      "import": "./dist/core/bundle/modifier.js"
+    },
+    "./bundle/curve": {
+      "types": "./dist/core/bundle/curve.d.ts",
+      "import": "./dist/core/bundle/curve.js"
+    },
     "./operation": {
       "types": "./dist/core/operation/index.d.ts",
       "import": "./dist/core/operation/index.js"
@@ -553,6 +613,10 @@
     "./time": {
       "types": "./dist/core/chrono/index.d.ts",
       "import": "./dist/core/chrono/index.js"
+    },
+    "./time/interval": {
+      "types": "./dist/core/chrono/interval.d.ts",
+      "import": "./dist/core/chrono/interval.js"
     },
     "./time/clock-driver": {
       "types": "./dist/core/chrono/go/clock-driver.d.ts",

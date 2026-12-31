@@ -26,12 +26,14 @@ export type {
   StrideAnchor,
   StrideResult,
 } from './root.js'
-export type MotionMarker = Readonly<{ id: string; at: number }>
-export type MotionClip = Readonly<{
-  duration: number
-  channels: Readonly<Record<string, Curve>>
-  markers: readonly MotionMarker[]
-}>
+import { event, marker, type MotionClip, type MotionMarker } from './markers.js'
+export type {
+  MotionClip,
+  MotionMarker,
+  EventPayload,
+  MarkerRule,
+  MotionCandidate,
+} from './marker-types.js'
 /** Combine time-labelled channels with distinct named markers in a positive duration. */
 function define(
   duration: number,
@@ -275,9 +277,6 @@ function retime(c: MotionClip, map: number | Curve) {
   })
 }
 export type MotionKey = CurveKey & Readonly<{ ease?: 'linear' | 'smooth' | 'step' }>
-export type EventPayload = Readonly<Record<string, string | number | boolean | null>>
-export type MarkerRule = Readonly<{ marker: MotionMarker; payload: EventPayload }>
-export type MotionCandidate = MotionMarker & Readonly<{ payload: EventPayload }>
 /** Declare a scalar key with an optional easing rule for the outgoing span. */
 function keyframe(x: number, y: number, ease?: MotionKey['ease']): MotionKey {
   if (
@@ -318,50 +317,6 @@ function track(keys: readonly MotionKey[], axis = 's', unit = 'ratio', mode?: Cu
     unit,
   )
 }
-/** Declare a plain payload rule, or query crossing candidates in directed order without executing any effects. */
-function event(marker: MotionMarker, payload: EventPayload): MarkerRule
-function event(c: MotionClip, a: number, b: number): MotionMarker[]
-function event(c: MotionClip, a: number, b: number, rules: readonly MarkerRule[]): MotionCandidate[]
-function event(
-  c: MotionClip | MotionMarker,
-  a: number | EventPayload,
-  b?: number,
-  rules?: readonly MarkerRule[],
-): MarkerRule | MotionMarker[] | MotionCandidate[] {
-  if ('id' in c && typeof a !== 'number') {
-    if (
-      !c.id ||
-      c.at < 0 ||
-      !Number.isFinite(c.at) ||
-      !a ||
-      Object.getPrototypeOf(a) !== Object.prototype ||
-      Object.values(a).some(
-        (v) => !(v === null || typeof v === 'boolean' || typeof v === 'string' || Number.isFinite(v)),
-      )
-    )
-      throw RangeError('motion.rule')
-    return Object.freeze({ marker: Object.freeze({ ...c }), payload: Object.freeze({ ...a }) })
-  }
-  if (
-    !('markers' in c) ||
-    typeof a !== 'number' ||
-    b === undefined ||
-    !Number.isFinite(a) ||
-    !Number.isFinite(b)
-  )
-    throw RangeError('motion.window')
-  const hits = c.markers
-    .filter((m) => time.window(a, b, m.at))
-    .sort((x, y) => (a < b ? x.at - y.at : y.at - x.at))
-  if (!rules) return hits
-  const byId = new Map<string, EventPayload>()
-  for (const { marker, payload } of rules) {
-    if (byId.has(marker.id) || !c.markers.some((m) => m.id === marker.id && m.at === marker.at))
-      throw RangeError('motion.rule')
-    byId.set(marker.id, event(marker, payload).payload)
-  }
-  return hits.filter((m) => byId.has(m.id)).map((m) => Object.freeze({ ...m, payload: byId.get(m.id)! }))
-}
 export const clip = {
   /** Validate finite tracks, a positive duration and distinct in-range marker IDs. */
   define,
@@ -375,10 +330,7 @@ export const clip = {
   /** Declare easing on the outgoing interval of a key. */
   keyframe,
   /** Capture an event name and its time in seconds. */
-  marker: (id: string, at: number) => {
-    if (!id || !Number.isFinite(at) || at < 0) throw RangeError('motion.marker')
-    return { id, at }
-  },
+  marker,
   /** Associate plain payloads with named markers or enumerate candidates crossed in traversal order. */
   event,
   /** Evaluate every scalar channel without advancing the event cursor. */

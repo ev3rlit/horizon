@@ -1,6 +1,6 @@
 import type { Brush, SurfaceContact } from '../../../packages/terrain-deformation/src/index'
 import { ref } from '../../../packages/engine/src/composition/dsl'
-import { compileGame } from '../../../packages/engine/src/composition/simulation'
+import { compileGame } from '../../../packages/engine/src/composition/game-compiler'
 import { openCatalogs, type Catalogs } from '../../../packages/engine/src/game-data'
 import { brushes, contactLab, strokes } from '../../../works/contacts'
 import catalog from '../../../works/data/catalog.json' with { type: 'json' }

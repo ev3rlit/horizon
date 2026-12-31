@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { parseDocument, isMap } from 'yaml'
 import assert from 'node:assert/strict'
 import { defineWorld } from '../../../engine/src/world.ts'
-import { compileGame } from '../../../engine/src/composition/simulation.ts'
+import { compileGame } from '../../../engine/src/composition/game-compiler.ts'
 import { ref } from '../../../engine/src/composition/dsl.ts'
 const [path, owner, field, event, other] = process.argv.slice(2)
 const text = await readFile(path, 'utf8')

@@ -39,7 +39,8 @@ import {
   type Members,
   type Table,
 } from './tables.js'
-import { standardAlgebra, type Algebra, type OperationSite } from './algebra.js'
+import type { Algebra, OperationSite } from './algebra-core.js'
+import { isStandard } from './algebra-ids.js'
 import type {
   Bounds,
   Expression,
@@ -1118,7 +1119,7 @@ export function linker(game: Game, store: Store, { registry, settings, capture, 
     const bound = program && bindRow(program, row)
     if (bound) return bound
     const compiled = compileRule(row, path, rule)
-    if (compiled.program.operations.every((op) => standardAlgebra.resolve(op.id)))
+    if (compiled.program.operations.every((op) => isStandard(op.id)))
       programs.set(rule, compiled.program)
     return compiled
   }

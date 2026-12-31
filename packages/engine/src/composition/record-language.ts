@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { qualifiedId } from '../identifier.js'
 import { errorCode } from '../result.js'
 import { id, operationOptions, type Condition, type DataValue, type Expression } from './schema.js'

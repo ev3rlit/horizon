@@ -3,7 +3,7 @@ import { fieldSchema, type Component, type EventField } from '../composition/sch
 import { changeFields } from '../composition/fields.js'
 import { id } from '../identifier.js'
 import { allowsPort } from '../composition/ports.js'
-import { compileGameResult } from '../composition/simulation.js'
+import { compileGameResult } from '../composition/game-compiler.js'
 import { componentsOf } from '../composition/model.js'
 import type { GameGraph } from '../composition/plan.js'
 import type { SourcePath } from '../result.js'

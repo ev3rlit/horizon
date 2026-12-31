@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import type { Part } from './dsl.js'
 import { withParts, type ResultPart } from './parts.js'

@@ -1,10 +1,10 @@
 # Everlight IR-driven Tree Shaking
 
-**기획 제안 · 2026-12-30**　[단계별 개발 계획](development.ko.md) · [모드별 프롬프트](prompt.ko.md) · [다음 작업인 01 Ultra](prompt.ko.md#analysis)
+**[05 Ultra 최종 교차 검증](final.ko.md) · 2027-01-01**　[통합 설계](contract.ko.md) · [근거와 재현](design-evidence.ko.md) · [개발 계획](development.ko.md) · [사용 가이드](usage.ko.md) · [03 검증](progress.ko.md) · [04 측정 결과](results.ko.md)
 
 기린이 풀을 뜯다가 뛰어오른다. 입이 풀에 닿기 직전이면 풀은 남고, 닿은 직후라면 그 한입만큼 자란다. 두 순간을 같은 입력으로 다시 재생했을 때 작은 HTML과 전체 엔진의 결과가 같아야 한다. 점프를 한 번도 하지 않은 플레이 기록으로 빌드해도 다음 플레이어는 뛸 수 있어야 한다.
 
-**개발자는 같은 함수를 합성한다. 빌드는 그 선언이 실행될 수 있는 범위를 따라가 필요한 구현을 고르고, 무엇을 왜 남겼는지 설명한다.** 사용자 결정은 [독립 기술로 기획하고 패키지별 Subpath Exports를 함께 다루는 것](../../records/history.ko.md#ir-driven-tree-shaking)이다. 아래의 범위, API 후보, 수치 목표는 01에서 검토하고 02에서 확정할 제안이다. 엔진 공통 최적화는 아직 구현 전이다.
+**개발자는 같은 함수를 합성한다. 빌드는 그 선언이 실행될 수 있는 범위를 따라가 필요한 구현을 고르고, 무엇을 왜 남겼는지 설명한다.** 사용자 결정은 [독립 기술로 기획하고 패키지별 Subpath Exports를 함께 다루는 것](../../records/history.ko.md#ir-driven-tree-shaking)이다. [01 분석](analysis.ko.md)과 [02 경계 실험](design-evidence.ko.md#factor)을 거쳐 **독립 공개 경로와 기존 실행기의 정적 연결**을 채택했다. 새 경로와 빌드 API를 03에서 구현했다.
 
 <a id="idea"></a>
 
@@ -23,9 +23,9 @@ Everlight가 추가로 아는 사실은 **어느 선언이 어떤 연산을 호�
 
 <a id="evidence"></a>
 
-## 지금 확인한 사실
+## 기획 시점의 근거와 후속 검산
 
-기준 판은 `383247ca`다. 아래는 [재현 가능한 탐색 측정](development.ko.md#probe)이다. 앞의 두 행만 동일한 연산의 진입점 비교다. 나머지 행은 각자 다른 기능의 출발 비용이다.
+기획 당시 기준 판은 `383247ca`다. 이후 [01 소스와 설치본](baseline.ko.md#bundles), [02 설치본](design-evidence.ko.md#install)을 따로 측정했다. 아래는 [재현 가능한 탐색 측정](development.ko.md#probe)이다. 앞의 두 행만 동일한 연산의 진입점 비교다. 나머지 행은 각자 다른 기능의 출발 비용이다.
 
 | 브라우저에서 노출한 기능 | 최소화한 JS | gzip | 출력에 기여한 파일 |
 | --- | ---: | ---: | ---: |
@@ -67,15 +67,22 @@ const lifted = operation.math.add(piped, 1)
 
 첫 버전에서 저자가 바꿀 것은 **빌드에 건넬 출력과 실행 범위**다. 예를 들어 바람의 세 출력 중 `sway`만 공개한 빌드와 세 출력 모두를 공개한 빌드를 만든다. 같은 식을 먹기 판정과 셰이더가 공유하면 두 소비자를 모두 고려한다. 마지막 소비자가 빠진 뒤에만 대응 구현을 제외할 수 있다.
 
-다음은 **02에서 검토할 의사 코드**다. 이름과 인자는 미확정이다. 실제 호출은 위 예제와 [검산](development.ko.md#probe)에서 확인할 수 있다.
+아래는 [02에서 정한 빌드 API](contract.ko.md#api)의 사용 예다. `source`는 위 입력 스키마와 실제로 가져올 모듈을 연결한다. `target`은 기존 호스트와 허용하는 변경 범위다. `catalog`는 빌드가 실제 설치와 등록에서 얻는다.
 
 ```js
-const shared = { inputs, outputs: { wind: piped, height: lifted } }
-const preview = bundle.plan([shared], previewTarget)
-const release = bundle.plan([shared, rules], releaseTarget)
+import * as bundle from 'everlight-engine/bundle'
+import * as result from 'everlight-engine/result'
+
+const field = bundle.operation('wind', piped, source)
+const height = bundle.operation('height', lifted, source)
+const release = result.pipe(
+  bundle.combine(field, height),
+  result.flatMap(part => bundle.plan(part, target, catalog)),
+  result.flatMap(plan => bundle.emit(plan)),
+)
 ```
 
-작품은 입력·출력과 기존 규칙을 재사용한다. 빌드 도구는 검증 결과를 기존 `Result`로 다루고, 성공한 계획에서 의존 이유를 조회하거나 번들러에 넘길 진입 모듈을 만든다. 이름이 다른 출력을 합칠 때도 동일한 구현은 한 번만 연결한다. 두 조각이 새 이벤트로 연결될 수 있으므로 조합 시 원본과 요약에서 다시 분석한다. 이미 잘라낸 파일끼리 합치면 놓치는 경로가 있다.
+작품은 입력·출력과 기존 규칙을 재사용한다. 빌드 도구는 검증 결과를 기존 `Result`로 다루고, 성공한 계획에서 의존 이유를 조회하거나 번들러에 넘길 진입 모듈을 만든다. 이름이 다른 출력을 합칠 때도 동일한 구현은 한 번만 연결한다. `bundle.combine`의 결과에 `bundle.game`으로 준비한 게임을 그대로 합칠 수 있다. 두 조각이 새 이벤트로 연결될 수 있으므로 원본과 연결 근거에서 다시 분석한다. 이미 잘라낸 파일끼리 합치면 놓치는 경로가 있다.
 
 <a id="pipeline"></a>
 
@@ -119,12 +126,15 @@ const release = bundle.plan([shared, rules], releaseTarget)
 
 `383247ca`에서 루트 `everlight-engine`의 [exports](../../../package.json)는 96개 키를 가진다. `packages/*/package.json` 41개 중 29개는 `.`만 공개하고 9개는 그 밖의 경로를 포함한다. 3개는 `exports`가 없다. 이는 조사 대상을 정한 집계다. 모든 패키지에서 함수마다 경로를 추가할 이유는 없다.
 
-| 대상 | 제안 |
+[패키지별 조사표](baseline.ko.md#packages)의 마지막 열에서 43개 패키지 전체의 02 결정을 확인할 수 있다. [신규 경로별 계약](contract.ko.md#exports)은 아래와 같다.
+
+| 대상 | 02 결정 |
 | --- | --- |
 | [trajectory](../../../packages/trajectory/package.json) | 기존 `@everlight/trajectory/predict`를 양성 대조군으로 쓴다. 루트와 같은 함수·타입·오류를 보장한다. |
-| [locomotion](../../../packages/locomotion/src/index.ts) | `@everlight/locomotion/gait`를 첫 신규 후보로 둔다. 위상과 접지 판정만 쓰는 소비자에게 접촉 잠금·궤적 구현이 따라오지 않도록 실제 모듈을 분리한다. 점프 규칙은 게임에 둔다. |
-| [Operation](../../../packages/engine/src/operation/index.ts)과 [Composition](../../../packages/engine/src/composition/index.ts) | 전체 문서를 받는 기존 공개 API를 유지한다. 고정 선언에서 필요한 수치·벡터 구현을 선택해 연결할 최소 공개 단위를 찾고, 선택된 모듈이 전체 등록소를 다시 가져오는지 검사한다. |
-| [rendering](../../../packages/rendering/package.json), [deformation](../../../packages/deformation/package.json)과 나머지 패키지 | 기존 경로 재사용, 기능 묶음 분리, 현재 경로 유지, 배포 대상 외로 분류한다. 호스트·그래픽 백엔드·도구처럼 실행 환경이 다르거나 독립 효익이 측정되는 경계를 우선한다. |
+| [locomotion](../../../packages/locomotion/src/index.ts) | `@everlight/locomotion/gait`와 `everlight-engine/time/interval`을 신설한다. 위상과 접지 판정만 쓰는 소비자에게 접촉 잠금·궤적 구현이 따라오지 않도록 실제 모듈을 분리한다. 점프 규칙은 게임에 둔다. |
+| [Operation](../../../packages/engine/src/operation/index.ts)과 [Composition](../../../packages/engine/src/composition/index.ts) | 전체 문서를 받는 기존 공개 API를 유지한다. `everlight-engine/bundle`의 빌드 함수와 하위 경로의 실행기·표준 연산·커널을 분리한다. 선택된 모듈이 전체 등록소를 다시 가져오지 않도록 검사한다. |
+| [motion](../../../packages/motion/package.json), [motion-inspect](../../../packages/motion-inspect/package.json), [motion-policy](../../../packages/motion-policy/package.json) | `/markers`, `/trace`, `/numeric`에서 각각 마커 구간 조회, 저장 계획 추적, 정책 수치 계산을 제공한다. |
+| [contact](../../../packages/contact/package.json)와 나머지 패키지 | 잠금만 격리해도 공간 수학이 남아 접촉은 기존 경로를 유지한다. 그 밖의 패키지는 기존 호스트·장치·도구 경계를 보존한다. |
 
 하위 경로는 같은 구현을 가리키게 한다. 루트를 거쳐 다시 내보내기만 해서 불필요한 초기화가 남는 경우를 검출한다. `exports`·타입 선언·소스 별칭·설치본·도구 색인의 관계를 함께 검사한다. `sideEffects: false`의 일괄 지정이나 비공개 파일 경로 노출을 피한다. JS 전송량, 설치 의존성, 타입 참조는 따로 집계한다.
 
@@ -134,6 +144,6 @@ const release = bundle.plan([shared, rules], releaseTarget)
 
 - 기존 함수 합성, 직렬화한 선언, 사용자 제공 연산에서 같은 절차로 필요한 구현을 찾는다. 기린 외에 독립적인 수치·벡터 식과 시간·실패를 포함하는 게임에서 재사용한다.
 - 개발자가 보고서에서 원본 선언까지 따라가 기능 하나를 추가·제거·복원할 수 있다. 사용한 적 없는 기능이 들어갔다면 호스트 참조, 공용 코드, 보수적 유지 등 원인을 밝힌다.
-- 설치한 패키지와 독립 HTML에서 최소 경로가 실제로 작아지고, 전체 엔진과 대조해 의미 보존을 확인한다. 구체적인 목표와 한도는 [검증 계획](development.ko.md#measure)에 둔다.
+- 설치한 패키지와 독립 HTML에서 최소 경로가 실제로 작아지고, 전체 엔진과 대조해 의미 보존을 확인한다. [실행별 인수 시험](contract.ko.md#tests)과 [04 예산](contract.ko.md#budget)으로 판정한다.
 
 입력 장치 선언과 매핑은 사용자가 별도로 기획한다. 기존 기린 조작을 그대로 쓴다. 신규 번들러 제작, 임의 JavaScript의 전역 정적 분석, 상태 전수 조사나 셰이더 코드 생성의 범용화, 에셋 압축·화질 변경, 열린 Live 세션에서의 자동 코드 다운로드는 이 피처의 범위에서 제외한다.

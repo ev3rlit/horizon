@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Editor } from '../src/model/editor'
 import { defineWorld } from '../../engine/src/world'
 import { defineWorkspace } from '../src/model/workspace'
-import { compileGame } from '../../engine/src/composition/simulation'
+import { compileGame } from '../../engine/src/composition/game-compiler'
 import { gameCommand } from '../src/panels/game'
 import {
   ref,

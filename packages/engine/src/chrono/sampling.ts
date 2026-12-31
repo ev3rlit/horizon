@@ -1,18 +1,6 @@
 import { curve, type Curve } from '../curves/index.js'
-import { EngineFault, issue } from '../result.js'
-function finite(x: number) {
-  if (!Number.isFinite(x)) throw new EngineFault(issue('time.range'))
-  return x
-}
-function duration(x: number) {
-  if (!(x > 0)) throw new EngineFault(issue('time.period'))
-  return finite(x)
-}
-/** Wrap time into a half-open period including negative times. */
-function loop(t: number, d: number) {
-  const n = finite(t) % duration(d)
-  return n < 0 ? n + d : n || 0
-}
+import { finite, duration } from './interval-validation.js'
+import { loop, window } from './interval.js'
 export type ClockRate = Readonly<{ numerator: number; denominator: number }>
 export type TimedSample = Readonly<{ at: number; value: number }>
 export type DelayBuffer = Readonly<{
@@ -339,12 +327,7 @@ export const time = {
   /** Shift a timestamp or return a delayed sample and its bounded buffer snapshot. */
   delay,
   /** Include only the arriving endpoint in a directed marker window. */
-  window: (a: number, b: number, x: number) => {
-    finite(a)
-    finite(b)
-    finite(x)
-    return a < b ? a < x && x <= b : b <= x && x < a
-  },
+  window,
   /** Enumerate periodic marker crossings in traversal order within the supplied budget. */
   crossings(a: number, b: number, markers: readonly number[], period: number, limit = 4096) {
     duration(period)

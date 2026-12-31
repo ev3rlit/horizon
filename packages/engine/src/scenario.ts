@@ -27,7 +27,7 @@ import {
   type EventValue,
   type Seconds,
 } from './composition/schema.js'
-import { compileGame } from './composition/simulation.js'
+import { compileGame } from './composition/game-compiler.js'
 import {
   compileSignalsResult,
   signals,

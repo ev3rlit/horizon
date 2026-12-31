@@ -6009,6 +6009,7 @@
     "schema": ["clockSchema", "instantSchema"],
     "compile": ["compileClock", "resolveTime"]
   },
+  "everlight-engine/time/interval": { "analyze": ["loop", "window"] },
   "everlight-engine/time/clock-driver": {
     "type": [],
     "host": ["NewClock", "NewClockDriver", "RateAccumulator"],
@@ -6528,6 +6529,115 @@
     ],
     "host": ["PreparedView.commit", "PreparedView.discard", "bindUIProposals", "editDocument"],
     "declare": ["pack", "resolveTokens", "restore", "uiProposals"]
+  },
+  "everlight-engine/bundle": {
+    "type": [
+      "Artifact",
+      "Binding",
+      "Catalog",
+      "Choice",
+      "Edge",
+      "Entry",
+      "Evidence",
+      "GameSource",
+      "Location",
+      "Observation",
+      "OperationSource",
+      "Part",
+      "Plan",
+      "Provider",
+      "Reason",
+      "Ref",
+      "Report",
+      "Route",
+      "Site",
+      "Sources",
+      "Target",
+      "Unit"
+    ],
+    "declare": ["catalog", "combine", "target"],
+    "compile": ["defaults", "emit", "game", "operation", "plan"],
+    "analyze": ["authorize", "identity", "verify"]
+  },
+  "everlight-engine/bundle/operation": {
+    "type": ["CompileOptions", "Defaults", "Inputs", "Plan"],
+    "analyze": ["Plan.explain"],
+    "compile": ["linkOperation"],
+    "execute": ["Plan.open", "deployment", "execute"]
+  },
+  "everlight-engine/bundle/game": {
+    "type": [],
+    "compile": ["linkGame", "seal"],
+    "execute": ["deployment"]
+  },
+  "everlight-engine/bundle/math": {
+    "type": [],
+    "declare": [
+      "acos",
+      "asin",
+      "atan",
+      "atan2",
+      "blend",
+      "ceil",
+      "cos",
+      "exp",
+      "fract",
+      "interpolate",
+      "isSafeInteger",
+      "log",
+      "magnitude",
+      "pow",
+      "remap",
+      "sign",
+      "sin",
+      "smoothstep",
+      "sqrt",
+      "tan"
+    ]
+  },
+  "everlight-engine/bundle/field": {
+    "type": [],
+    "declare": ["sample"]
+  },
+  "everlight-engine/bundle/time": {
+    "type": [],
+    "declare": ["durationTicks"]
+  },
+  "everlight-engine/bundle/random": {
+    "type": [],
+    "declare": ["keyed"]
+  },
+  "everlight-engine/bundle/animation": {
+    "type": [],
+    "declare": ["blend", "sample"]
+  },
+  "everlight-engine/bundle/vector": {
+    "type": [],
+    "execute": ["vectorPorts"]
+  },
+  "everlight-engine/bundle/transform": {
+    "type": [],
+    "execute": ["transformPorts"]
+  },
+  "everlight-engine/bundle/geometry": {
+    "type": [],
+    "execute": ["geometryPorts"]
+  },
+  "everlight-engine/bundle/surface": {
+    "type": [],
+    "execute": ["surfacePorts"]
+  },
+  "everlight-engine/bundle/analysis": {
+    "type": [],
+    "execute": ["analysisPorts"]
+  },
+  "everlight-engine/bundle/modifier": {
+    "type": [],
+    "execute": ["modifierPorts"]
+  },
+  "everlight-engine/bundle/curve": {
+    "type": [],
+    "execute": ["curvePorts"]
   },
   "everlight-engine/operation": {
     "type": [
@@ -8276,6 +8386,11 @@
     "declare": ["gait"],
     "analyze": ["locomotion"]
   },
+  "@everlight/locomotion/gait": {
+    "type": ["Gait", "Limb"],
+    "declare": ["define", "limb"],
+    "analyze": ["phase", "stance", "swing"]
+  },
   "@everlight/motion": {
     "type": [
       "ApprovedRoot",
@@ -8307,6 +8422,11 @@
     "declare": ["clip"],
     "analyze": ["animation", "motion"]
   },
+  "@everlight/motion/markers": {
+    "type": ["MotionClip", "MotionMarker"],
+    "declare": ["marker"],
+    "analyze": ["event"]
+  },
   "@everlight/motion-authoring": {
     "type": ["RecordedFrame", "Take"],
     "declare": ["animation", "keyframe", "take"]
@@ -8337,6 +8457,7 @@
     "type": ["Measurements"],
     "analyze": ["inspect"]
   },
+  "@everlight/motion-inspect/trace": { "type": ["Trace"], "analyze": ["dependencies", "provenance"] },
   "@everlight/motion-interaction": {
     "type": ["Grip", "Participant", "Reservation"],
     "analyze": ["interaction"]
@@ -8362,6 +8483,11 @@
       "PolicyKernels.project"
     ],
     "host": ["PolicyClock.now", "PolicyClock.schedule", "PolicyInstall.provider", "policy"]
+  },
+  "@everlight/motion-policy/numeric": {
+    "type": ["Memory", "Observation", "Policy", "Provider"],
+    "declare": ["define", "recurrent"],
+    "analyze": ["accept", "infer", "observe", "project"]
   },
   "@everlight/motion-runtime": {
     "type": ["Candidate", "MotionCost", "MotionEvent", "MotionSnapshot", "MotionSystem", "Request"],
@@ -8639,6 +8765,7 @@
     "type": ["Trajectory", "Waypoint"],
     "declare": ["trajectory", "xyz"]
   },
+  "@everlight/trajectory/predict": { "analyze": ["predict"] },
   "everlight-engine/constraints": {
     "type": ["ConstraintState", "Residual", "Rule"],
     "declare": ["constraint"]

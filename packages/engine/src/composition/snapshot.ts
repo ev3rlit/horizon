@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { lastSimulationTick } from '../chrono/ticks.js'
 import { invalidValue } from './fields.js'
 import { occurrences } from './frequency.js'

@@ -1,80 +1,184 @@
-import * as c from 'everlight-engine/composition'
-import { ability } from 'everlight-engine/gameplay'
+import * as bundle from 'everlight-engine/bundle'
+import * as game from 'everlight-engine/bundle/game'
+import * as composition from 'everlight-engine/composition'
+import * as gameplay from 'everlight-engine/gameplay'
+import { read } from './selection.ts'
 
 // Only these discrete columns participate in an ability decision. The host
 // supplies contact, landing and animation completion events, never a frame clock.
 export const servingsPerAdult = 8
-const mode = c.ref('Giraffe', 'mode')
-const meals = c.ref('Giraffe', 'meals')
-const adult = c.ref('Giraffe', 'adult')
+const mode = composition.ref('Giraffe', 'mode')
+const meals = composition.ref('Giraffe', 'meals')
+const adult = composition.ref('Giraffe', 'adult')
 const ready = 0,
   grazing = 1,
   chewing = 2,
   leaving = 3,
   jumping = 4,
   spinning = 5
-const is = (state: number) => c.equals(mode, state)
-const change = (name: string, allowed: c.Condition, next: number, ...effects: c.Effect[]) =>
-  c.when(c.event(name), ability(c.ensure(allowed, 'ability.busy'), c.set(mode, next), ...effects))
+const is = (state: number) => composition.equals(mode, state)
+const change = (
+  name: string,
+  allowed: composition.Condition,
+  next: number,
+  ...effects: composition.Effect[]
+) =>
+  composition.when(
+    composition.event(name),
+    gameplay.ability(
+      composition.ensure(allowed, 'ability.busy'),
+      composition.set(mode, next),
+      ...effects,
+    ),
+  )
 
-export function giraffeAbilities(servings = servingsPerAdult) {
+export function abilityGame(servings = servingsPerAdult) {
   if (!Number.isSafeInteger(servings) || servings < 1) throw RangeError('servings')
-  const eating = c.or(is(grazing), is(chewing))
-  const canJump = c.not(c.or(is(jumping), is(spinning)))
-  return c.compileGame(
-    c.game(
-      c.entity(
-        'Giraffe',
-        c.component('mode', ready),
-        c.component('meals', 0, c.bounds(0, servings)),
-        c.component('adult', 0),
-        change('graze', is(ready), grazing),
-        change('bite', is(grazing), chewing, c.increment(meals, 1)),
-        change('interrupt', eating, leaving),
-        change('release', c.or(eating, is(leaving)), ready),
-        change('jump', canJump, jumping),
-        change('land', is(jumping), ready),
-        change(
-          'evolve',
-          c.not(is(jumping)),
-          spinning,
-          c.set(adult, c.subtract(1, adult)),
-          c.set(meals, c.multiply(servings, adult)),
-        ),
-        change('settle', is(spinning), ready),
-        c.when(
-          c.event('mature'),
-          ability(c.ensure(c.equals(meals, servings), 'ability.busy'), c.set(adult, 1)),
+  const eating = composition.or(is(grazing), is(chewing))
+  const canJump = composition.not(composition.or(is(jumping), is(spinning)))
+  return composition.game(
+    composition.entity(
+      'Giraffe',
+      composition.component('mode', ready),
+      composition.component('meals', 0, composition.bounds(0, servings)),
+      composition.component('adult', 0),
+      change('graze', is(ready), grazing),
+      change('bite', is(grazing), chewing, composition.increment(meals, 1)),
+      change('interrupt', eating, leaving),
+      change('release', composition.or(eating, is(leaving)), ready),
+      change('jump', canJump, jumping),
+      change('land', is(jumping), ready),
+      change(
+        'evolve',
+        composition.not(is(jumping)),
+        spinning,
+        composition.set(adult, composition.subtract(1, adult)),
+        composition.set(meals, composition.multiply(servings, adult)),
+      ),
+      change('settle', is(spinning), ready),
+      composition.when(
+        composition.event('mature'),
+        gameplay.ability(
+          composition.ensure(composition.equals(meals, servings), 'ability.busy'),
+          composition.set(adult, 1),
         ),
       ),
     ),
   )
 }
 
+// Keep the original game for independent replay and for comparison with the
+// build-time selection. Both paths start at the same declaration.
+export function giraffeAbilities(servings = servingsPerAdult) {
+  return composition.compileGame(abilityGame(servings))
+}
+
+const columns = [mode, meals, adult]
+type GamePlan = ReturnType<typeof composition.compileGame>
+
+export function abilitySelection(source: composition.Game) {
+  const part = 'animal'
+  const events = source.entities.flatMap((entity) =>
+    entity.rules.flatMap(({ trigger }) =>
+      trigger.kind === 'event' ? [{ part, name: trigger.name }] : [],
+    ),
+  )
+  const observations = columns.map(({ component }) => ({
+    part,
+    kind: 'read' as const,
+    subject: 'Giraffe.' + component,
+    clock: 'event',
+  }))
+  const target = bundle.target({ platform: 'node', strict: true, events, observations })
+  return read(bundle.plan(read(bundle.game(part, source, {})), target, bundle.catalog()))
+}
+
+export function selectedAbilities(servings = servingsPerAdult) {
+  const source = abilityGame(servings)
+  const plan = abilitySelection(source)
+  return read(game.linkGame(source, {}, read(bundle.defaults(plan, 'animal'))))
+}
+
+// A row encodes exactly these three columns. Check every expression, including
+// rejection guards, before asking the runtime for any transition.
+function stored(value: composition.Expression | composition.Condition) {
+  if (typeof value === 'number') return
+  switch (value.kind) {
+    case 'ref':
+      if (
+        !value.path &&
+        columns.some(
+          (col) => value.component === col.component && (!value.entity || value.entity === col.entity),
+        )
+      )
+        return
+      break
+    case 'equals':
+    case 'above':
+    case 'below':
+    case 'add':
+    case 'multiply':
+      stored(value.left)
+      stored(value.right)
+      return
+    case 'or':
+    case 'and':
+      value.conditions.forEach(stored)
+      return
+    case 'not':
+      stored(value.condition)
+      return
+  }
+  throw Error('Unsupported ability input: ' + value.kind)
+}
+
+function synchronous(step: composition.Effect) {
+  switch (step.kind) {
+    case 'sequence':
+    case 'atomic':
+      step.effects.forEach(synchronous)
+      return
+    case 'ensure':
+      if (step.code !== 'ability.busy' || step.details) throw Error('Unsupported ability rejection')
+      stored(step.condition)
+      return
+    case 'set':
+    case 'increment':
+      stored(step.target)
+      stored(step.value)
+      return
+    default:
+      throw Error('Unsupported ability effect: ' + step.kind)
+  }
+}
+
 // Specialize this finite, synchronous declaration. Evaluate every reachable
 // state/event pair with Everlight. Never infer guards from the animation code.
-export function bakeAbilities(servings = servingsPerAdult) {
-  const plan = giraffeAbilities(servings)
-  const columns = [mode, meals, adult]
+export function bakeAbilities(
+  servings = servingsPerAdult,
+  plan: GamePlan = selectedAbilities(servings),
+) {
   const [entity] = plan.ir.entities
   if (
     plan.ir.entities.length !== 1 ||
     plan.ir.systems.length ||
+    plan.ir.processors?.length ||
     entity.components.length !== columns.length ||
-    columns.some((col, i) => col.entity !== entity.id || col.component !== entity.components[i].id)
+    columns.some((col, i) => {
+      const component = entity.components[i]
+      return (
+        col.entity !== entity.id ||
+        col.component !== component.id ||
+        component.kind !== 'component' ||
+        component.port
+      )
+    })
   )
     throw Error('Expected only the three giraffe state columns')
-  const events = entity.rules.map(({ trigger, effects }) => {
-    // Refuse timers, emissions or other effects that would be lost in a row.
-    function check(steps: readonly c.Effect[]) {
-      for (const step of steps) {
-        if (step.kind === 'sequence' || step.kind === 'atomic') check(step.effects)
-        else if (step.kind !== 'ensure' && step.kind !== 'set' && step.kind !== 'increment')
-          throw Error('Unsupported ability effect: ' + step.kind)
-      }
-    }
-    check(effects)
-    if (trigger.kind !== 'event') throw Error('Expected an external ability event')
+  const events = entity.rules.map(({ trigger, effects, ports }) => {
+    if (trigger.kind !== 'event' || trigger.fields || trigger.target || ports)
+      throw Error('Expected a plain external ability event')
+    effects.forEach(synchronous)
     return trigger.name
   })
   if (new Set(events).size !== events.length) throw Error('Expected distinct ability events')
@@ -99,8 +203,11 @@ export function bakeAbilities(servings = servingsPerAdult) {
     return ids.get(key)!
   }
   const initial = plan.create()
-  remember(columns.map((k) => initial.read(k)))
-  initial.dispose()
+  try {
+    remember(columns.map((k) => initial.read(k)))
+  } finally {
+    initial.dispose()
+  }
   const edges: Record<string, number[]> = Object.fromEntries(events.map((name) => [name, []]))
   for (const values of states) {
     const at = plan.withInitial(columns.map((target, i) => ({ target, value: values[i] })))
@@ -108,8 +215,20 @@ export function bakeAbilities(servings = servingsPerAdult) {
       const run = at.create()
       try {
         const r = run.trySend(name)
-        if (!r.ok && r.error.code !== 'ability.busy') throw Error(r.error.code)
-        edges[name].push(r.ok ? remember(columns.map((k) => run.read(k))) : -1)
+        const next = columns.map((k) => run.read(k))
+        if (!r.ok) {
+          if (
+            r.error.code !== 'ability.busy' ||
+            r.error.kind !== 'rejection' ||
+            r.error.context.committed ||
+            next.some((n, i) => n !== values[i])
+          )
+            throw Error('Unsupported ability rejection')
+          edges[name].push(-1)
+        } else {
+          if (r.value.length) throw Error('Unexpected ability emission')
+          edges[name].push(remember(next))
+        }
       } finally {
         run.dispose()
       }

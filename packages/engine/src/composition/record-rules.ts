@@ -4,6 +4,7 @@ import { receivers } from '../subscription.js'
 import { recordChanges } from './record-changes.js'
 import type { ChangeSource } from './change-set.js'
 import type { Processor } from './processor.js'
+import { standardAlgebra } from './algebra.js'
 import { compileRecords, type Ports } from './record-plan.js'
 import { programSchema, type Program } from './record-language.js'
 import type { DataValue, Game } from './schema.js'
@@ -37,7 +38,7 @@ export function rules<T extends object>(book: ReturnType<typeof records<T>>, por
     link(parameters, path, game) {
       const { initial, program } = freeze(source.parse(parameters))
       const storage = book.link(initial, [...path, 'initial'], game)
-      const compiled = compileRecords(id, initial, program, ports)
+      const compiled = compileRecords(id, initial, program, ports, { algebra: standardAlgebra })
       const interval = program.clock?.interval
       const samples = program.signals?.map((component) => {
         if (!Object.hasOwn(program.views, component)) throw Error('Missing signal view ' + component)

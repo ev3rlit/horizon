@@ -1,5 +1,5 @@
 import { gameWorkBudget } from './game-tree.js'
-import { z } from 'zod'
+import * as z from 'zod'
 import { freeze } from '../declarations.js'
 import {
   EngineFault,
@@ -11,7 +11,7 @@ import {
   type SourcePath as Path,
 } from '../result.js'
 import { handlerIndex } from './reason.js'
-import { failureKind } from './algebra.js'
+import { failureKind } from './algebra-core.js'
 import { instructionsIn, type Action, type Instruction, type Layout } from './plan.js'
 
 const path = z.array(z.union([z.string(), z.int().nonnegative()]))

@@ -17,7 +17,7 @@ import {
 } from './schema.js'
 import { CompositionError, keyOf, ticks } from './plan.js'
 import type { TelemetryOptions } from './telemetry.js'
-import { compileGame, type ErrorHandling, type GamePlan, type Output } from './simulation.js'
+import { compileGame, type ErrorHandling, type GamePlan, type Output } from './game-compiler.js'
 
 // Only draw-time uniforms are writable here. Bindings are offsets to the
 // artist's current base, so Studio sliders and a score can coexist.

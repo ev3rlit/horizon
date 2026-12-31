@@ -6,7 +6,8 @@ import type { Simulation } from './simulation.js'
 import type { Value } from './record-language.js'
 import { linkQuery, pipelineSchema, type Pipeline } from './record-query.js'
 import { projectColumns, type Projection } from './entity-changes.js'
-import { materialize } from './materialized.js'
+import { standardAlgebra } from './algebra.js'
+import { materialize, compileIndex } from './materialized.js'
 import type { ChangeSource } from './change-set.js'
 
 export { pipelineSchema, type Pipeline } from './record-query.js'
@@ -24,7 +25,8 @@ export function compileQuery(source: Pipeline, options: Planning = {}) {
     ir,
     analysis,
     statistics: run.statistics,
-    materialize: (source: ChangeSource) => materialize(ir, source),
+    materialize: (source: ChangeSource) =>
+      materialize(source, compileIndex(ir, { algebra: standardAlgebra })),
     read(input: unknown, tick = 0) {
       checkTree(input, 4_000_000, 76)
       return run.read(input, tick)

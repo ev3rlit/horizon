@@ -1,5 +1,5 @@
 import { bundleSchema } from '../game-data/schema.js'
-import { z } from 'zod'
+import * as z from 'zod'
 import { maxDurationSeconds } from '../chrono/ticks.js'
 import { commandInputSchema } from './argument.js'
 import { errorCode, errorKind, errorDetailLimit, type ErrorSelector } from '../result.js'

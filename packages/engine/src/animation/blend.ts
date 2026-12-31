@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { blendWithin } from '../interval.js'
 import { lowerStop, weightAt } from './profile.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'

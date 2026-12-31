@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { checkTree, freeze } from '../declarations.js'
+import { freeze, walkData } from '../declarations.js'
 import { EngineFault, issue, schemaIssue, type SourcePath } from '../result.js'
-import { freeLocals } from '../composition/functional.js'
+import { expandCalls, freeLocals } from '../composition/functional.js'
 import {
   valueSchema,
   type Operand,
@@ -39,10 +39,19 @@ export type Normal = {
   document: Document
   /** Where each node of the document was written. */
   origins: ReadonlyMap<object, SourcePath>
+  /** Expanded marker locations are additional build evidence. Runtime errors
+   * retain the ordinary normalized source paths. */
+  expanded?: ReadonlyMap<string, Expansion>
   /** Every place that uses a view. */
   uses: Readonly<Record<string, readonly SourcePath[]>>
 }
 
+type Expansion = { path: SourcePath; calls: SourcePath[] }
+type Markers = {
+  origins: WeakMap<object, SourcePath>
+  calls: Set<string>
+  expanded: Map<string, Expansion>
+}
 const maxNodes = 250_000
 const host = ['input', 'tick', 'seed']
 function fault(code: string, path: SourcePath, name: string, message?: string): never {
@@ -108,6 +117,7 @@ function canonicalize(
   views: Readonly<Record<string, Value>>,
   start: SourcePath,
   slots: ReadonlySet<string>,
+  markers?: Markers,
 ) {
   const origins = new Map<object, SourcePath>()
   const level = levels(views)
@@ -146,6 +156,19 @@ function canonicalize(
         (child, at, bound) => walk(child, enter(scope, bound), [...path, ...at]),
         (_, role) => role + index,
       )
+    }
+    if (markers) {
+      const original = markers.origins.get(node)
+      if (original) {
+        const base = path[0] === 'views' ? path.slice(0, 2) : start
+        const source = [...base, ...original]
+        const calls: SourcePath[] = []
+        for (let n = base.length; n < source.length; n++) {
+          const parent = source.slice(0, n)
+          if (markers.calls.has(JSON.stringify(parent))) calls.push(parent)
+        }
+        markers.expanded.set(JSON.stringify(path), { path: source, calls })
+      }
     }
     origins.set(result, path)
     return result
@@ -215,8 +238,17 @@ export function normalize(
   source: Declaration | Operand,
   slots: ReadonlySet<string>,
   sharing = true,
+  trace = false,
 ): Normal {
-  checkTree(source)
+  let calls = false
+  const invoked = trace ? new Set<string>() : undefined
+  walkData(source, {
+    checked(value, path) {
+      if (invoked && value === 'metricCall' && path.at(-1) === 'op')
+        invoked.add(JSON.stringify(path.slice(0, -1)))
+      if ((value === 'metricCall' || value === 'metricName') && path.at(-1) === 'op') calls = true
+    },
+  })
   let root: Value,
     views: Readonly<Record<string, Value>> = {},
     start: SourcePath = []
@@ -232,11 +264,17 @@ export function normalize(
   } else root = lower(source as Operand)
   for (const id of freeLocals([root, ...Object.values(views)]))
     fault('function.unbound', start, id, 'Missing argument ' + id)
-  root = check(root, start)
+  const markers: Markers | undefined =
+    calls && invoked ? { origins: new WeakMap(), calls: invoked, expanded: new Map() } : undefined
+  const expand = (value: Value, path: SourcePath) => {
+    const parsed = check(value, path)
+    return calls ? expandCalls(parsed, { stripNames: true, origins: markers?.origins }) : parsed
+  }
+  root = expand(root, start)
   views = Object.fromEntries(
-    Object.entries(views).map(([name, view]) => [name, check(view, ['views', name])]),
+    Object.entries(views).map(([name, view]) => [name, expand(view, ['views', name])]),
   )
-  const { value, origins } = canonicalize(root, views, start, slots)
+  const { value, origins } = canonicalize(root, views, start, slots, markers)
   const shared = sharing ? share(value, origins) : { value, views: {}, uses: {} }
   const document = freeze({
     kind: 'operation' as const,
@@ -244,5 +282,5 @@ export function normalize(
     value: shared.value as Document['value'],
     views: shared.views,
   })
-  return { document, origins, uses: freeze(shared.uses) }
+  return { document, origins, uses: freeze(shared.uses), ...(markers && { expanded: markers.expanded }) }
 }

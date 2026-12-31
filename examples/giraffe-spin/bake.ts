@@ -5,22 +5,18 @@ import assert from 'node:assert/strict'
 import { modelWorld, type RenderWorld, type Vec3 } from '@everlight/rendering/host'
 import { readModelProjectSync } from 'everlight-engine/authoring'
 import { compileModelProject } from 'everlight-engine/modeling'
-import type { Result } from 'everlight-engine/result'
+import { read } from './selection.ts'
 import { transform } from 'everlight-engine/spatial'
 import { shoulders } from '../procedural-modeling/castella/mantle.ts'
 import { castellaProject, pollZ } from '../procedural-modeling/castella/design.ts'
 import { groom } from '../procedural-modeling/castella/groom.ts'
 import { growPose, growth } from '../procedural-modeling/castella/growth.ts'
-import { gait } from '@everlight/locomotion'
+import * as gait from '@everlight/locomotion/gait'
 import { bakeAbilities, servingsPerAdult } from './abilities.ts'
 import { bindGrowth } from '../procedural-modeling/castella/presentation.ts'
 import { period, strideAt, legJoints } from '../procedural-modeling/castella/stride.ts'
 import { animateCastella } from '../procedural-modeling/castella/walk.ts'
 
-function read<T>(r: Result<T>) {
-  if (!r.ok) assert.fail(JSON.stringify(r.error))
-  return r.value
-}
 // HL → HR → FR → FL. Keep the validated contacts and rest joints.
 const gallop = gait.define(1, [
   gait.limb('HL', 0, 0.31),
@@ -51,7 +47,7 @@ function sample(age: number, travel?: number, time = 0) {
 
 // Preserve the welded silhouette and the neck seam. Discard subpixel down.
 // All poses use the same topology so an interrupted spin can reverse in place.
-export async function bake() {
+export async function bake(servings = servingsPerAdult, abilities = bakeAbilities(servings)) {
   await simplify.ready
   const parts: { id: string; vertices: number[] }[] = []
   const indices: number[] = [],
@@ -185,8 +181,8 @@ export async function bake() {
   const heights = [],
     rig = []
   // Bake landmarks at each default meal, without duplicating the full skin.
-  for (let key = 0; key <= servingsPerAdult; key++) {
-    const age = key / servingsPerAdult
+  for (let key = 0; key <= servings; key++) {
+    const age = key / servings
     const neutral = sample(age)
     const base = coordinates(neutral)
     const p = shape(age)
@@ -231,7 +227,7 @@ export async function bake() {
   console.log({ vertices: masks.length, triangles: indices.length / 3, heights, bytes: bytes.length })
   return {
     bodyCount,
-    abilities: bakeAbilities(),
+    abilities,
     athletics,
     rig,
     lipIndex,

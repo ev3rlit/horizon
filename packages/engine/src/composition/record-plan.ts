@@ -1,5 +1,5 @@
 import { asIssue, EngineFault, issue, type SourcePath } from '../result.js'
-import { bindCall, standardAlgebra, type Algebra } from './algebra.js'
+import { bindCall, type Algebra, type Primitive } from './algebra-core.js'
 import { synchronous } from './command-boundary.js'
 import { inRow, locate } from './trace.js'
 import type { Value, Effect, Program, Scalar } from './record-language.js'
@@ -141,7 +141,9 @@ export type RecordOptions = {
   /** Evaluate each view at most once per input during one read. */
   share?: boolean
   /** Numeric operations that call nodes may use. */
-  algebra?: Algebra
+  algebra: Algebra
+  /** Observe successful bindings on the original query only, before optimizing. */
+  linked?: (node: Exclude<Value, Scalar>, implementation?: Primitive['operation'] | Port) => void
   /** Authored location of each node. Given this map, errors name the
    * innermost expression and the rows that led to it. */
   origins?: ReadonlyMap<object, SourcePath>
@@ -157,7 +159,7 @@ export function compileRecords(
   initial: Row,
   program: Program,
   ports: Ports,
-  options: RecordOptions = {},
+  options: RecordOptions,
 ) {
   const reads = new Set<string>(),
     writes = new Set<string>(),
@@ -168,7 +170,7 @@ export function compileRecords(
   let slots = 0
   let fused = 0,
     folded = 0
-  const { origins, algebra = standardAlgebra } = options
+  const { origins, algebra, linked } = options
   const literals = new WeakMap<Eval, { value: unknown }>()
   const literal = (value: unknown): Eval => {
     const read = () => value
@@ -341,6 +343,7 @@ export function compileRecords(
     }
   }
   function build(node: Exclude<Value, Scalar>, scope: Scope): Eval {
+    if (linked && !('args' in node)) linked(node)
     const sequence = options.sequence
     if (sequence && node === sequence.consumer) {
       if (sequence.kind === 'partition') {
@@ -580,9 +583,22 @@ export function compileRecords(
     }
     const args = node.args.map((arg) => expr(arg, scope))
     if ('kind' in node) {
-      const { run } = bindCall(algebra, node as Call, [])
+      const { run, operation } = bindCall(algebra, node as Call, [])
+      linked?.(node, operation)
       return (f) => run(args.map((arg) => number(arg(f))))
     }
+    if (
+      node.op !== 'array' &&
+      node.op !== 'all' &&
+      node.op !== 'any' &&
+      node.op !== 'choose' &&
+      !Object.hasOwn(operations, node.op)
+    ) {
+      const read = external(node.op, 'query', args)
+      linked?.(node, ports[node.op])
+      return read
+    }
+    linked?.(node)
     if (node.op === 'lookup') lookupPath(node, scope)
     if (node.op === 'array') return fold((f) => args.map((a) => a(f)), args)
     if (node.op === 'all') return (f) => args.every((arg) => arg(f))
@@ -596,7 +612,6 @@ export function compileRecords(
       }
       return (f) => (args[0](f) ? args[1](f) : args[2](f))
     }
-    if (!Object.hasOwn(operations, node.op)) return external(node.op, 'query', args)
     const fn = operations[node.op]
     if (fn.length !== args.length) throw Error('Invalid arity ' + node.op)
     if (

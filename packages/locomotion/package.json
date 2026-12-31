@@ -8,6 +8,10 @@
     "dist"
   ],
   "exports": {
+    "./gait": {
+      "types": "./dist/gait.d.ts",
+      "import": "./dist/gait.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"

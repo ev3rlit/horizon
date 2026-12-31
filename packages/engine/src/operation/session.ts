@@ -20,7 +20,7 @@ import {
 } from '../composition/change-set.js'
 import { materialize, type compileIndex } from '../composition/materialized.js'
 import type { Getter } from '../composition/record-plan.js'
-import type { linkQuery, Pipeline } from '../composition/record-query.js'
+import type { linkQuery } from '../composition/record-query.js'
 import type { Eligibility, Inputs } from './plan.js'
 
 /** A value, a function that reads the current one, or a table that reports its
@@ -50,14 +50,14 @@ export type Session<T = unknown> = Readonly<{
 }>
 
 type Link = ReturnType<typeof linkQuery>
-type Linked = {
+export type Linked = {
   schemas: Inputs
+  combined: boolean
   /** Inputs whose schema leaves no part unchecked. */
   described: ReadonlySet<string>
   main: Link
   reference: () => Link
   index: (slot: string) => {
-    query: Pipeline
     index: ReturnType<typeof compileIndex>
     initial: 'separate' | 'share' | 'rows'
   }
@@ -76,17 +76,39 @@ const noProcessor = (): never => {
   throw Error('This context provides no processors')
 }
 
-export function openSession<T>(plan: Linked, context: Context): Result<Session<T>> {
-  const releases: (() => void)[] = []
+export function readOnce<T>(session: Session<T>): Result<T> {
   try {
-    return ok(start<T>(plan, context, releases))
+    return ok(session.read())
+  } finally {
+    session.dispose()
+  }
+}
+
+export function openSession<T>(plan: Linked, context: Context): Result<Session<T>>
+export function openSession<T>(plan: Linked, context: Context, once: true): Result<T>
+export function openSession<T>(plan: Linked, context: Context, once = false) {
+  // A live clock is an observable host read on every full update.
+  const liveClock = plan.combined && typeof context.tick === 'function'
+  const releases: (() => void)[] = []
+  let session: Session<T>
+  try {
+    const opened = start<T>(plan, context, releases, liveClock, once)
+    if ('ok' in opened) return opened
+    session = opened
   } catch (error) {
     for (const release of releases) release()
     return err(asIssue(error, 'runtime', 'operation.failed'))
   }
+  return once ? readOnce(session) : ok(session)
 }
 
-function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Session<T> {
+function start<T>(
+  plan: Linked,
+  context: Context,
+  releases: (() => void)[],
+  liveClock: boolean,
+  once: boolean,
+): Session<T> | Result<T> {
   const { schemas, main } = plan
   const bindings: Record<string, unknown> = { ...context.inputs }
   const names = Object.keys(schemas)
@@ -105,12 +127,6 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
   const get = context.processor ?? noProcessor
   const run = main.open(get, context.seed)
   let evaluations = 0
-  let closed = false,
-    publishing = false
-  const listeners = receivers<[T, T]>()
-  let current: T, published: T
-  let incremental: ReturnType<typeof materialize> | undefined
-
   function parse(name: string) {
     const binding = bindings[name]
     const value = typeof binding === 'function' ? binding() : binding
@@ -125,8 +141,6 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     if (!parsed.success) throw new EngineFault(schemaIssue(parsed.error, path))
     return parsed.data
   }
-  let observe: ReturnType<typeof compileIndex>['observe']
-  const rows = new WeakMap<RowData, RowData>()
   /** Rows of a table are checked once each. The index reads them as they are,
    * so a schema may drop columns but not compute them. */
   function checkRow(row: RowData, id: string | number): RowData {
@@ -171,6 +185,17 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     // The result may contain parts of an input that its owner still edits.
     return freeze(structuredClone(value)) as T
   }
+  // Snapshot execution has no subscription to release. Reuse the same parser,
+  // port opening, ordered error replay and detached result as the first read.
+  if (once && !table) return ok(evaluate(resolve()))
+
+  let closed = false,
+    publishing = false
+  const listeners = receivers<[T, T]>()
+  let current: T, published: T
+  let incremental: ReturnType<typeof materialize> | undefined
+  let observe: ReturnType<typeof compileIndex>['observe']
+  const rows = new WeakMap<RowData, RowData>()
   function active() {
     if (closed) throw new EngineFault(issue('operation.closed', { message: 'This execution has ended' }))
   }
@@ -201,13 +226,15 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
   else {
     if (!(schemas[slot] instanceof z.ZodArray))
       fault('operation.source', ['inputs', slot], 'A changing table fills an input that is a list')
-    const choice = plan.eligibility(slot)
+    const choice = liveClock
+      ? { eligible: false as const, reason: 'Reads a clock from the host' }
+      : plan.eligibility(slot)
     mode = choice.eligible ? { kind: 'incremental' } : { kind: 'full', reason: choice.reason }
     // Every participant prepares before any of them changes. A refused row
     // or a failed evaluation therefore leaves the table and all results alone.
     const idle = { install() {}, notify() {} }
     if (choice.eligible) {
-      const { query, index, initial: strategy } = plan.index(slot)
+      const { index, initial: strategy } = plan.index(slot)
       observe = index.observe
       for (const name of names) if (name !== slot) parse(name)
       const { initial, release } = connectChanges(
@@ -223,7 +250,6 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
       )
       releases.push(release)
       const view = materialize(
-        query,
         table,
         index,
         (error, batch) => {

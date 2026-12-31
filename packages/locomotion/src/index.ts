@@ -3,36 +3,8 @@ import { time } from 'everlight-engine/time'
 import { trajectory, xyz } from '@everlight/trajectory'
 import { contact, type Lock, type Platform } from '@everlight/contact'
 import type { Vec3 } from 'everlight-engine/spatial'
-export type Limb = Readonly<{ key: string; offset: number; duty: number }>
-export type Gait = Readonly<{ hz: number; limbs: readonly Limb[] }>
-/** Define a phase offset and duty fraction for a named limb. */
-function limb(key: string, offset: number, duty = 0.5) {
-  if (!key || !(offset >= 0 && offset < 1 && duty > 0 && duty < 1)) throw RangeError('gait.limb')
-  return { key, offset, duty }
-}
-/** Create a periodic gait with distinct limb keys and positive frequency. */
-function define(hz: number, limbs: readonly Limb[]): Gait {
-  if (
-    !(hz > 0 && Number.isFinite(hz)) ||
-    !limbs.length ||
-    new Set(limbs.map((l) => l.key)).size !== limbs.length
-  )
-    throw RangeError('gait.invalid')
-  return { hz, limbs: limbs.map((l) => limb(l.key, l.offset, l.duty)) }
-}
-/** Resolve the limb cycle fraction at a given time. */
-function phase(g: Gait, l: Limb, t: number) {
-  if (!Number.isFinite(t) || !Number.isFinite(g.hz) || g.hz <= 0) throw RangeError('gait.phase')
-  return time.loop(t * g.hz + l.offset, 1)
-}
-/** Select planted limbs up to the exclusive lift-off boundary. */
-function stance(g: Gait, t: number) {
-  return g.limbs.filter((l) => phase(g, l, t) < l.duty).map((l) => l.key)
-}
-/** Select the complement of the stance phase. */
-function swing(g: Gait, t: number) {
-  return g.limbs.filter((l) => phase(g, l, t) >= l.duty).map((l) => l.key)
-}
+import { limb, define, phase, stance, swing, type Gait, type Limb } from './gait.js'
+export type { Gait, Limb } from './gait.js'
 /** Ease between foot targets with a nonnegative parabolic lift. */
 function footTrajectory(from: Vec3, to: Vec3, lift: number, u: number) {
   if (!Number.isFinite(u) || !Number.isFinite(lift) || lift < 0) throw RangeError('gait.arc')

@@ -9,7 +9,7 @@ import {
   type Output,
   type Simulation,
   type ErrorHandling,
-} from '../composition/simulation.js'
+} from '../composition/game-compiler.js'
 import type { Snapshot } from '../composition/snapshot.js'
 import { compilePersistence, persistence, type SaveStore } from '../persistence/index.js'
 import {

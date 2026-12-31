@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { sameData } from '../declarations.js'
 import { invalidValue, matchesChange } from './fields.js'
 import { constrain } from './modifiers.js'

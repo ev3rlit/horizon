@@ -57,6 +57,7 @@ import { failures } from './failures.js'
 import { shell } from './completion.js'
 import { discovery } from './discovery.js'
 import { api, examples, guides } from './api.js'
+import { bundles } from './bundles.js'
 import { functions } from './functions.js'
 import { declarations } from './declarations.js'
 import { recording } from './recordings.js'
@@ -95,6 +96,7 @@ export function createRegistry(...extensions: Resource[]) {
     interfaceResource(),
     functions,
     api,
+    bundles,
     guides,
     examples,
     ...schemaResources,

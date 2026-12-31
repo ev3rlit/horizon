@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { gamePartsTable } from './game-tree.js'
 import { walkData } from '../declarations.js'
 import {
