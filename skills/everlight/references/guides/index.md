@@ -13,3 +13,4 @@ summary: 구현할 규칙이나 장면에서 공개 API와 예제까지 따라�
 - [근접 잎과 숲의 빛](photorealistic-vegetation.md) · 표면 조직, 역광, 바람과 원경 수관의 연속성을 맞춘다.
 - [VAST WILDERNESS에서 다른 월드로](vast-wilderness.md) · 초원·설원·군중 등의 배치부터 프레임 비용까지 문제에 맞는 경로를 고른다.
 - [BASALT REACH에서 패스 연결 추적하기](basalt-reach.md) · 회전 중의 부분 전송, 억새 피복, 해안 반사와 이동 구간 계측을 구분한다.
+- [Virtualized Representation으로 한 숲 관측하기](virtualized-representation.md) · 같은 원본에서 교차 거리, 잎 ID, 안개 투과율과 수관 피복률을 각각 구하고 원경을 비교한다.
