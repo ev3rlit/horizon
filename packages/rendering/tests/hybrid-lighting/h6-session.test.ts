@@ -166,7 +166,13 @@ test('H6 overloaded and pending queues still present, then resume the interrupte
   const { report } = first.draw(a)
   await controller.done()
   controller.observe(timing(report, 1, 15))
+  // A late timer can explain the next decision, never rewrite the previous one.
+  assert.equal(controller.inspect()?.budget?.reason, 'unmeasured')
   assert.deepEqual(first.draw(b).jobs, [])
+  assert.equal(controller.inspect()?.budget?.reason, 'foreground')
+  assert.equal(controller.inspect()?.budget?.mainMs, 15)
+  assert.equal(controller.inspect()?.budget?.availableMs, 0)
+  assert.ok(controller.inspect()!.demanded > 0)
   await controller.done()
   for (let i = 2; i <= 21; i++) controller.observe(timing(report, i, 10))
   const gate = Promise.withResolvers<void>()
@@ -175,10 +181,13 @@ test('H6 overloaded and pending queues still present, then resume the interrupte
   const pending: Promise<void>[] = []
   try {
     assert.ok(first.draw(a).jobs.includes('probes.face0'))
+    assert.equal(controller.inspect()?.budget?.reason, 'ready')
+    assert.equal(controller.inspect()?.budget?.availableMs, 2)
     pending.push(controller.done())
     assert.ok(first.draw(b).jobs.includes('probes.face1'))
     pending.push(controller.done())
     assert.deepEqual(first.draw(a).jobs, [])
+    assert.equal(controller.inspect()?.budget?.reason, 'queue')
     pending.push(controller.done())
     assert.equal(controller.inspect()?.step, 2)
   } finally {
@@ -209,9 +218,10 @@ test('H6 loss during the final filter rejects late completion and restores both 
   first.device.lose('device reset')
   await t.waitFor(
     () => {
-      assert.ok(renderer.device === second.device)
-      assert.ok(a.plan)
-      assert.ok(b.plan)
+      // A pending poll is expected. Avoid source parsing for every retry under tsx.
+      assert.ok(renderer.device === second.device, 'waiting for replacement device')
+      assert.ok(a.plan, 'waiting for left view to recover')
+      assert.ok(b.plan, 'waiting for right view to recover')
     },
     { timeout: 10_000 },
   )

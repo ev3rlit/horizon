@@ -318,3 +318,57 @@ node --import tsx "$e/compare-check.mjs"
 **다음에 확인할 원인** · 정지 품질에는 두 제약이 있다. 구조물에서 주 화면이 예산을 넘으면 셀 갱신이 대기한다. [격자 상한 검산](measurements.ko.md#격자-상한-검산)에서는 모든 셀이 준비돼도 뒤쪽 후보를 빼는 현 가중치로 90%를 얻기 어렵다. 먼저 수신면과 월드 셀 배치의 관계를 확인하고 차폐·빛샘 검사와 함께 평가한다. 첫 편집과 간헐적 WebGL 2 지연은 장면 생성, GPU 제출, 완료 통지 시각을 분리해 조사한다. 단순 대기 시간 증가나 임계값 완화로 수렴을 대신하지 않는다.
 
 같은 후보에서 재현할 때는 독립 실행본 `fb090281eb40`와 에디터 `5694ae247821`로 시작하는 빌드 지문을 확인한다. [가이드](../../../guides/rendering/hybrid-lighting.ko.md)와 [측정표](measurements.ko.md)를 함께 사용한다. `artifacts/hybrid-lighting/04/raw/`의 로컬 기록에는 실행본, 원시 검토·입력, 원래 래스터와 현재 후보의 선형 채널, 정지 진단과 지문 비교 자료가 있다. 해당 폴더는 버전 관리에서 제외하며 실행 시 읽지 않는다.
+
+## 2026-12-31 · 거대 구조물에서 첫 셀이 게시되지 않은 원인과 수정
+
+사용자가 요청한 두 영상의 비교다. 위 04의 B6 측정과 종료 판정은 보존한다. [실기 기록](evidence/cache/results.json)은 M1 Max, Chrome 159에서 얻은 이동 실험(`experiments`), 영상(`films`), 고정 화면(`controls`), 비교용 A의 지문(`direct`)을 구분한다.
+
+**기존 영상에서 구조물은 캐시 작업 자체를 한 번도 시작하지 못했다.** 720프레임 동안 구조물은 0단계, 사막은 160단계를 제출했다. 이전 영상에는 GPU 구간이 없어 같은 카메라 경로의 첫 140시각을 따로 재생했다. 양쪽 모두 매번 16셀을 요청했고 취소·메모리 압박 등으로 버린 작업은 없었다. 구조물은 정지 구도에서 약 99%가 표면이고 사막은 약 42%다. 구조물에서 태양 그림자와 지역광을 계산할 픽셀이 훨씬 많았다.
+
+| WebGPU 이동 실험 · 140시각 | 주 화면 GPU 중앙값 | p95 | 제출 단계 | 게시 셀 |
+| --- | ---: | ---: | ---: | ---: |
+| 구조물 · 수정 전 | 15.79 ms | 17.83 ms | 1 | 0 |
+| 사막 · 수정 전 | 8.65 ms | 9.18 ms | 46 | 4 |
+| 구조물 · 지역광 목록만 | 14.94 ms | 15.60 ms | 1 | 0 |
+| 구조물 · 태양 기여 검사만 | 13.57 ms | 14.35 ms | 1 | 0 |
+| 구조물 · 두 변경 함께 | 11.80 ms | 12.39 ms | 42 | 4 |
+
+표의 p95는 각 실험을 요약한 값이다. 실행 중에는 [예산 함수](../../../../packages/rendering/src/lighting/cache-budget.ts)가 최근 주 화면 표본 최대 60개의 p95로 `max(0, min(2, 14 − p95))` ms를 배정한다. 첫 작업 예상치는 0.25 ms다. 여섯 면, 투영, 필터 세 단계를 모두 마치고 GPU 완료 통지를 받아야 다음 화면에 게시할 수 있다. 한 면만 끝난 구조물의 결과를 사용하지 않은 것은 정상이다.
+
+- [공통 조명 선언](../../../../examples/rendering/spatial-scan/hybrid-renderer.ts)에서 A와 B 양쪽에 `clusteredLights`를 합성해 해당 공간에 닿을 수 있는 지역광을 추린다. 목록 범위 밖의 광원도 평가한다. [직접광 패스](../../../../packages/rendering/src/features/lighting/deferred.ts)는 태양 기여가 0인 표면에서 그림자 조회를 건너뛴다. 얇은 재질과 표면하 산란, 지역광의 그림자는 유지한다. 장면별 분기와 예산 완화는 없다.
+- [검사기](../../../guides/rendering/hybrid-lighting.ko.md)에서 `budget.reason`과 판단 당시 비용을 본다. 갱신이 가능한 프레임과 실제 작업이 제출된 프레임은 분리했다. 큐가 찼거나 완료 표본이 없을 때 쉬는 동작도 유지했다.
+
+### 영상과 화면에서 확인한 범위
+
+| WebGPU 영상 · 720시각 | 캐시를 읽은 프레임 전 → 후 | 제출 단계 전 → 후 | 수정 후 첫 연결 | 수정 후 게시 누계 |
+| --- | ---: | ---: | ---: | ---: |
+| 거대 구조물 1280×1920 | 0 → 671 | 0 → 180 | 50번째 | 17 |
+| 검은 사막 2582×1080 | 671 → 671 | 160 → 160 | 50번째 | 16 |
+
+두 버전의 장면 키, 프레임별 카메라 키, 시각 `i/60`을 대조했다. 셰이더를 준비하며 직접광만 표시한 구간은 영상에서 제외했고 첫 하이브리드 화면은 빈 캐시다. 새 MP4는 각각 H.264, 12초, 서로 다른 720프레임이며 프레임 생성과 해상도 변경은 없다. 60 Hz는 파일의 재생 속도다. 671은 하나 이상의 완료 셀이 연결된 프레임 수다.
+
+[고정 화면 검사](evidence/cache/inspect.mjs)는 7.68초의 같은 카메라에서 출력을 세 번 읽는다. 진단 빌드에서만 캐시를 읽는 쪽에 빈 목록 → 실제 목록 → 빈 목록을 건넨다. 양 끝 화면의 차이는 모두 0픽셀이었다. 240회 실행 뒤 중간 화면에서 RGB가 달라진 픽셀은 WebGPU 구조물 141,952개, 사막 87,297개, WebGL 2 구조물 134,938개, 사막 128,598개였다. 비교용 A의 표면·신뢰도·발광·직접광·간접광·총량은 두 API와 두 장면의 24개 파일 모두 기존 B6와 바이트가 일치했다.
+
+**남은 범위.** 추가 버퍼를 사용하는 선형 진단은 별도 실행이다. WebGPU 구조물은 간접광 86,298픽셀이 변했고 신뢰도가 양수인 표면은 126,220 / 2,433,110이었다. 신뢰도 0.8 이상은 0개였다. WebGL 2 구조물은 240회에 5단계만 진행해 첫 게시에 실패했고, 독립된 720회 실행에서는 175번째에 첫 연결, 간접광 89,406픽셀 변화를 확인했다. 모든 선형 대조에서 발광 차이는 0이었다. 부하가 높으면 여전히 게시가 늦어진다. 2초 내 표면 90% 수렴과 60 fps 실시간 표시, 256 SPP 대비 오차 개선율은 이번에 다시 판정하지 않았다. 다음 검사는 표면과 셀 사이의 가중치·가림 분포와 측정용 패스 비용을 분리한다.
+
+### 검증 명령
+
+관련 회귀 182건, 렌더링·예제 타입 검사, 독립 실행본·에디터 빌드가 통과했다. 첫 장치 복구 시험은 대기 중 Node가 단언 메시지를 만들기 위해 소스를 반복 파싱하면서 시간 초과됐다. 대기 단언에 메시지를 지정하고 같은 조건과 10초 제한으로 재검증했다. 아래 실기 명령은 매번 새 출력 경로를 쓴다. 선형 검사에서 셀을 못 받으면 기록을 남기고 실패한다.
+
+추가 WebGPU 1회차 거부 검사는 공용 GPU 사용 대기 시간을 초과해 실행되지 않았다. 대신 `check.mjs --verify`로 실제 출력 9건에 같은 판정 함수를 적용했다. 캐시가 적용된 8건은 통과했고, 캐시가 빈 WebGL 2 구조물의 240회 선형 기록은 예상대로 종료 코드 1로 거부했다.
+
+```sh
+p=docs/features/rendering/precomputed-lighting
+x=examples/rendering/spatial-scan
+d=$(mktemp -d)
+node --import tsx --test --test-concurrency=1 packages/rendering/tests/hybrid-lighting/h*.test.ts packages/rendering/tests/{lighting,schedule,group,offline-reframe,tracing-native,source,shadow-cascades,shadow-host,sky-lighting}.test.ts "$x"/{aerial,trace-policy,offline,trace-shutter,scans}.test.ts tests/composition-units.test.ts
+node_modules/.bin/tsc --noEmit -p packages/rendering/tsconfig.json
+node_modules/.bin/tsc --noEmit -p "$x/tsconfig.json"
+node_modules/.bin/vite build --config "$x/vite.config.ts" --outDir "$d/build-scan"
+node_modules/.bin/vite build --config packages/editor/vite.config.ts --outDir "$d/build-editor"
+node "$p/evidence/04/matrix.mjs" "$d/build-scan" "$d/reference" A 1 tower,basin webgl2,webgpu layers
+node --import tsx "$p/evidence/cache/check.mjs" "$d/compare" webgpu,webgl2 display 240
+node --import tsx "$p/evidence/cache/check.mjs" "$d/linear" webgpu,webgl2 linear 240
+node --import tsx "$p/evidence/cache/check.mjs" "$d/linear-long-gl" webgl2 linear 720 tower
+node --import tsx "$p/evidence/cache/check.mjs" --verify "$d/compare/"*.json "$d/linear/"*.json "$d/linear-long-gl/"*.json
+```
