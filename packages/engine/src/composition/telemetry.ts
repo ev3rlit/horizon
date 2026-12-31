@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { type EngineIssue, type SourcePath } from '../result.js'
 import { eventValueSchema } from './schema.js'

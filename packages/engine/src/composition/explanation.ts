@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { attempt, EngineFault, issue, type SourcePath } from '../result.js'
 import { broadcastPlanSchema, broadcastPlans } from './broadcast.js'

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { checkTree } from '../declarations.js'
 
 export const optimizationSchema = z.strictObject({

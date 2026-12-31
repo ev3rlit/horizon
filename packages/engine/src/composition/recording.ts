@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { freeze, walkData } from '../declarations.js'
 import { attempt, EngineFault, issue, type EngineIssue, type Result } from '../result.js'
 import type {

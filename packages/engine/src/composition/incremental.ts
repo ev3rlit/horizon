@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import type { OptimizationCounts } from './optimization.js'
 import { freeze } from '../declarations.js'
 import type { OperationSite } from './algebra-core.js'

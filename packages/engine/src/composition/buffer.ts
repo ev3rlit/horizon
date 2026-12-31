@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { freeze } from '../declarations.js'
 import {
   EngineFault,

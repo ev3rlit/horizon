@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
 
 /** Family reference = value × scale + origin. Temperature points have a

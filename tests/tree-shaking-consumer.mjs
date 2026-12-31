@@ -228,6 +228,12 @@ export async function exercise({ buildDeployment, browser, workerExecution, save
       }),
     )
     const output = await compile(plan)
+    // Keep validation and its default diagnostics. Importing the exported
+    // Zod namespace as a value used to retain the entire locale registry.
+    const locales = output.evidence.artifacts.flatMap((file) =>
+      Object.keys(file.inputs).filter((path) => path.includes('/zod/v4/locales/')),
+    )
+    assert.deepEqual(locales, ['node_modules/zod/v4/locales/en.js'])
     const game = value(output.runtime.link('relay'))
     assert.equal(game.formula, undefined)
     const events = [],

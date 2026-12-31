@@ -289,7 +289,7 @@ async function run(config) {
   })
 }
 
-async function series(label, name, base, repeat) {
+async function series(label, name, base, repeat, priorLock) {
   assert(['paths', 'giraffe', 'game', 'source'].includes(name))
   assert(/^(A|B[1-4])$/.test(label))
   const round = join(measure, label)
@@ -299,12 +299,30 @@ async function series(label, name, base, repeat) {
   const lock = (dir) => digest(readFileSync(join(dir, 'package-lock.json')))
   assert.equal(lock(reference), lock(process.cwd()), 'Source dependency locks differ')
   const roots = [await consumer('baseline'), await consumer('consumer')]
-  assert.deepEqual(roots.map(lock), environment.locks, 'Use the installations from this round')
+  const locks = roots.map(lock)
+  if (priorLock) {
+    // A new core tarball may be tested against a frozen relay without
+    // replacing the original installation or accepting dependency drift.
+    assert(repeat && name === 'game')
+    assert.equal(locks[0], environment.locks[0])
+    assert.equal(digest(readFileSync(priorLock)), environment.locks[1])
+    const original = read(priorLock)
+    const candidate = read(join(roots[1], 'package-lock.json'))
+    const core = 'node_modules/everlight-engine'
+    original.packages[core].integrity = candidate.packages[core].integrity
+    assert.deepEqual(candidate, original, 'Only the core tarball may change')
+  } else assert.deepEqual(locks, environment.locks, 'Use the installations from this round')
   assert.equal(process.version, environment.node)
   if (repeat !== undefined) assert(name === 'game' && /^[a-zA-Z0-9_-]+$/.test(repeat))
   const folder = join(round, 'controls', repeat ? 'game-' + repeat : name)
   if (repeat) assert(!existsSync(join(folder, 'summary.json')), 'Use a new repeat ID')
   mkdirSync(folder, { recursive: true })
+  if (repeat) {
+    const file = join(folder, 'environment.json')
+    const current = { ...environment, locks }
+    if (existsSync(file)) assert.deepEqual(read(file), current)
+    else save(file, current)
+  }
   const summary = {}
   function trial(key, index, mode, config) {
     const location = join(folder, key, index + mode)
@@ -418,9 +436,16 @@ async function series(label, name, base, repeat) {
 if (process.argv[2]?.startsWith('{')) await run(JSON.parse(process.argv[2]))
 else if (process.argv.length === 5)
   await series(process.argv[2], process.argv[3], resolve(process.argv[4]))
-else if (process.argv.length === 7 && process.argv[5] === '--repeat')
-  await series(process.argv[2], process.argv[3], resolve(process.argv[4]), process.argv[6])
-else
+else if ([7, 9].includes(process.argv.length) && process.argv[5] === '--repeat') {
+  if (process.argv.length === 9) assert.equal(process.argv[7], '--reference-lock')
+  await series(
+    process.argv[2],
+    process.argv[3],
+    resolve(process.argv[4]),
+    process.argv[6],
+    process.argv[8],
+  )
+} else
   throw Error(
-    'Usage: tree-shaking-controls.mjs A|B1..B4 game|paths|giraffe|source <P0 source> [--repeat <game ID>]',
+    'Usage: tree-shaking-controls.mjs A|B1..B4 game|paths|giraffe|source <P0 source> [--repeat <game ID> [--reference-lock <file>]]',
   )

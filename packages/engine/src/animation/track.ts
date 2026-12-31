@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { exactTicks } from '../chrono/ticks.js'
 import { checkTree, freeze } from '../declarations.js'
 import { readCurve, easingCode, type TrackPreview } from './curve.js'

@@ -1,7 +1,7 @@
 /** Versioned time primitives for statically linked declarations. @module */
 import { primitive } from '../composition/algebra-core.js'
 import { standardIds } from '../composition/algebra-ids.js'
-import { z } from 'zod'
+import * as z from 'zod'
 import { isDuration, ticks } from '../chrono/ticks.js'
 import { canonical } from '../interval.js'
 import { err, issue } from '../result.js'

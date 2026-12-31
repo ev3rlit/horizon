@@ -1,7 +1,7 @@
 /** Versioned field primitives for statically linked declarations. @module */
 import { primitive } from '../composition/algebra-core.js'
 import { standardIds } from '../composition/algebra-ids.js'
-import { z } from 'zod'
+import * as z from 'zod'
 import { checkSpace, fieldSchema, prepare, spaceSchema } from '../field/scalar.js'
 import { attempt, asIssue, err, type SourcePath } from '../result.js'
 

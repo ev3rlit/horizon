@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { checkTree, sameData } from '../declarations.js'
 import { createSource, type RowEdit } from './change-set.js'
 import { columnOf } from './model.js'

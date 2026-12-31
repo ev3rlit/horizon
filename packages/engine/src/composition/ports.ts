@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { attempt, EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
 import { checkRange, checkUnit, checkWithin } from '../units/range.js'

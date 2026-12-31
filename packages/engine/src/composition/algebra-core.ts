@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import type { TelemetryOptions } from './telemetry.js'
 import type { Optimizations } from './optimization.js'
 import { checkTree, freeze } from '../declarations.js'
