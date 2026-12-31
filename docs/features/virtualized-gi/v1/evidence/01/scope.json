@@ -1,0 +1,228 @@
+{
+  "node": "v22.16.0",
+  "common": "3d8fe0cf78ffa7783ea442376898cf6b1710d079",
+  "overlap": [
+    "package.json",
+    "packages/rendering/package.json",
+    "packages/rendering/src/host/index.ts",
+    "packages/rendering/src/host/types.ts",
+    "packages/rendering/src/host/view.ts",
+    "tsconfig.json"
+  ],
+  "main": {
+    "head": "37c2b99594710600519e01dc6c5b058e80a9e89f",
+    "api": {
+      "schema": 3,
+      "hash": "sha256:6029f75e9f3690fa6b91cfc83ff1dddc0a5056ebef5cccd1524ca117de8c5032",
+      "sha256": "2770dc1d531771032888fb6a7f8a315cc8f7d318277b55e052f9f48be66ca9e1"
+    },
+    "modules": {
+      "everlight-engine/observation": {
+        "src": true,
+        "mapping": [
+          "./packages/engine/src/observation/index.ts"
+        ],
+        "export": {
+          "types": "./dist/core/observation/index.d.ts",
+          "import": "./dist/core/observation/index.js"
+        },
+        "indexed": [
+          "pin"
+        ]
+      },
+      "@everlight/rendering/lighting": {
+        "src": true,
+        "mapping": [
+          "./packages/rendering/src/lighting/index.ts"
+        ],
+        "export": "./src/lighting/index.ts",
+        "indexed": [
+          "progressive",
+          "projector",
+          "readConfidence"
+        ]
+      },
+      "@everlight/rendering/representation": {
+        "src": false,
+        "mapping": null,
+        "export": null,
+        "indexed": null
+      }
+    },
+    "digests": {
+      "entry": {
+        "count": 6,
+        "sha256": "3486c0adb594c5c49af2741ffb38a1920d461e75bb6639540a7e3a7fa535f4ce"
+      },
+      "observation": {
+        "count": 4,
+        "sha256": "015da824cc6c990f18a33b637b87947f1349d638e15d5b16425809df7036cbc7"
+      },
+      "projection": {
+        "count": 33,
+        "sha256": "c4a448e7ebc9bb91b29a0064817465f588fc9ed64a93c3251220a2de7f46cdd0"
+      },
+      "lighting": {
+        "count": 12,
+        "sha256": "91fbc6336d9b31ccc5eecb6acd6d1e9b05c947283024001a6ecc46d3133f5b8b"
+      },
+      "lightingFeatures": {
+        "count": 14,
+        "sha256": "de3ffc4f838bc0e6d99a1a9330c5113908950e541df98ebd6d7b76c9be0403f0"
+      },
+      "representation": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "far": {
+        "count": 34,
+        "sha256": "cbd3ab6b0c72585eef8c8e4f84ab435a23e46a898072f595735afb247943748d"
+      },
+      "execution": {
+        "count": 50,
+        "sha256": "0e647be55288fbc70669b50e4b8681dd12c55cc351f57287537cdd7f8030b5cc"
+      },
+      "lightingTests": {
+        "count": 15,
+        "sha256": "632ae0500e051bbe248b343e6ca697b9b8b306ee806ce6c4986f6a48e1249e93"
+      },
+      "representationTests": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "dirty": [
+      " M package.json",
+      " M packages/rendering/src/host/execute.ts",
+      " M packages/rendering/src/host/index.ts",
+      " M packages/rendering/src/host/view.ts",
+      " M tsconfig.json",
+      "?? packages/rendering/src/host/depth.ts"
+    ]
+  },
+  "representation": {
+    "head": "3d8fe0cf78ffa7783ea442376898cf6b1710d079",
+    "api": {
+      "schema": 3,
+      "hash": "sha256:b29daae7974c075199d40c542861b2235dce11da11126e3020eb61a6b9d540b6",
+      "sha256": "455087a380e5bdf66189587ec2b3fb0864bb1065a760ed40cf635537f56f64ae"
+    },
+    "modules": {
+      "everlight-engine/observation": {
+        "src": true,
+        "mapping": [
+          "./packages/engine/src/observation/index.ts"
+        ],
+        "export": {
+          "types": "./dist/core/observation/index.d.ts",
+          "import": "./dist/core/observation/index.js"
+        },
+        "indexed": [
+          "pin",
+          "match"
+        ]
+      },
+      "@everlight/rendering/lighting": {
+        "src": false,
+        "mapping": null,
+        "export": null,
+        "indexed": null
+      },
+      "@everlight/rendering/representation": {
+        "src": true,
+        "mapping": [
+          "./packages/rendering/src/representation/index.ts"
+        ],
+        "export": "./src/representation/index.ts",
+        "indexed": [
+          "compile",
+          "plan",
+          "stream",
+          "open",
+          "augment",
+          "replace"
+        ]
+      }
+    },
+    "digests": {
+      "entry": {
+        "count": 6,
+        "sha256": "e6f9c579fc7eac724cb49a0d6f43f07959a9acd0b855c13e74fdd8033bcb315b"
+      },
+      "observation": {
+        "count": 5,
+        "sha256": "f0903b27437262f0d67ee8e64a5fe22da2149e92bc4faffe54f15eb8cd8ce06d"
+      },
+      "projection": {
+        "count": 27,
+        "sha256": "1d1208e45804cc51a2ccf76e97d6025e0a78e4830ef094254b07590db4d3ea62"
+      },
+      "lighting": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "lightingFeatures": {
+        "count": 14,
+        "sha256": "94466c3378f96621f761b5248b31bf2d9539fa7f5b69a9e5a70ef22b42295ba9"
+      },
+      "representation": {
+        "count": 20,
+        "sha256": "0c9395e0ab5aa0bae4dc9cf786fc232e9a9635d716a0781f9483ce0a929248a0"
+      },
+      "far": {
+        "count": 34,
+        "sha256": "09ba9d4524b932774223881df351c2c592cad72b9516835041aa570c5a02d74c"
+      },
+      "execution": {
+        "count": 49,
+        "sha256": "b81449aad8e09695f2fbbcf1180caa542270c149ddb9f5225ffbbc33588a3e4d"
+      },
+      "lightingTests": {
+        "count": 1,
+        "sha256": "588cd6f209aa2dad7531ddd6e1ccc3dcdca0c04fd1d9f32032404c6edd888adc"
+      },
+      "representationTests": {
+        "count": 14,
+        "sha256": "45553db00bec58cb37b6164a160bc24f15a650e2cab876d613b7549f05a9509f"
+      }
+    },
+    "dirty": [
+      " M package.json",
+      " M packages/engine/src/observation/index.ts",
+      " M packages/rendering/package.json",
+      " M packages/rendering/src/engine.ts",
+      " M packages/rendering/src/far/draw.ts",
+      " M packages/rendering/src/far/runtime.ts",
+      " M packages/rendering/src/far/session/binding.ts",
+      " M packages/rendering/src/far/session/index.ts",
+      " M packages/rendering/src/far/session/pages.ts",
+      " M packages/rendering/src/far/session/types.ts",
+      " M packages/rendering/src/host/index.ts",
+      " M packages/rendering/src/host/renderer.ts",
+      " M packages/rendering/src/host/storage.ts",
+      " M packages/rendering/src/host/types.ts",
+      " M packages/rendering/src/host/uploads.ts",
+      " M packages/rendering/src/host/vertices.ts",
+      " M packages/rendering/src/host/view.ts",
+      " M packages/rendering/src/integration/group.ts",
+      " M packages/rendering/src/integration/presentation.ts",
+      " M tsconfig.json",
+      "?? packages/engine/src/observation/match.ts",
+      "?? packages/rendering/src/representation/",
+      "?? packages/rendering/tests/representation-archive.test.ts",
+      "?? packages/rendering/tests/representation-contract.test.ts",
+      "?? packages/rendering/tests/representation-device.test.ts",
+      "?? packages/rendering/tests/representation-domains-points.test.ts",
+      "?? packages/rendering/tests/representation-domains-spatial.test.ts",
+      "?? packages/rendering/tests/representation-domains-statistics.test.ts",
+      "?? packages/rendering/tests/representation-domains-voxel.test.ts",
+      "?? packages/rendering/tests/representation-instances.test.ts",
+      "?? packages/rendering/tests/representation-planner.test.ts",
+      "?? packages/rendering/tests/representation-residency-far.test.ts",
+      "?? packages/rendering/tests/representation-residency-valley.test.ts",
+      "?? packages/rendering/tests/representation-residency.test.ts",
+      "?? packages/rendering/tests/representation-session.test.ts",
+      "?? packages/rendering/tests/representation-stream.test.ts"
+    ]
+  }
+}

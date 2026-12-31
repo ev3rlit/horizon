@@ -1,0 +1,718 @@
+TAP version 13
+# Subtest: Native aerial resolve is independent of measured light and replaceable, compute=true
+ok 1 - Native aerial resolve is independent of measured light and replaceable, compute=true
+  ---
+  duration_ms: 1742.2215
+  type: 'test'
+  ...
+# Subtest: Native aerial resolve is independent of measured light and replaceable, compute=false
+ok 2 - Native aerial resolve is independent of measured light and replaceable, compute=false
+  ---
+  duration_ms: 1221.432917
+  type: 'test'
+  ...
+# Subtest: Aerial controls reject nonphysical and unbounded strengths
+ok 3 - Aerial controls reject nonphysical and unbounded strengths
+  ---
+  duration_ms: 1.225292
+  type: 'test'
+  ...
+# Subtest: Offline input 0 keeps the frozen view on both raster plans
+ok 4 - Offline input 0 keeps the frozen view on both raster plans
+  ---
+  duration_ms: 1741.864375
+  type: 'test'
+  ...
+# Subtest: Offline input 1 keeps the frozen view on both raster plans
+ok 5 - Offline input 1 keeps the frozen view on both raster plans
+  ---
+  duration_ms: 19560.898042
+  type: 'test'
+  ...
+# Subtest: Offline input 2 keeps the frozen view on both raster plans
+ok 6 - Offline input 2 keeps the frozen view on both raster plans
+  ---
+  duration_ms: 17149.835292
+  type: 'test'
+  ...
+# Subtest: Playback matches fresh camera, clock, edit and shot observations
+ok 7 - Playback matches fresh camera, clock, edit and shot observations
+  ---
+  duration_ms: 2085.640167
+  type: 'test'
+  ...
+# Subtest: Shared spatial waves for arbitrary seeking, edits, reset and signal-off
+ok 8 - Shared spatial waves for arbitrary seeking, edits, reset and signal-off
+  ---
+  duration_ms: 57.15625
+  type: 'test'
+  ...
+# Subtest: structure uses finite world geometry and resolves its materials without reference images
+ok 9 - structure uses finite world geometry and resolves its materials without reference images
+  ---
+  duration_ms: 2.679625
+  type: 'test'
+  ...
+# Subtest: desert uses finite world geometry and resolves its materials without reference images
+ok 10 - desert uses finite world geometry and resolves its materials without reference images
+  ---
+  duration_ms: 14.266875
+  type: 'test'
+  ...
+# Subtest: The inspection bridge is in front of the suspended emitter and the signal strands behind it
+ok 11 - The inspection bridge is in front of the suspended emitter and the signal strands behind it
+  ---
+  duration_ms: 0.57
+  type: 'test'
+  ...
+# Subtest: Survey marks start on the sand and activate at their individual ground distances
+ok 12 - Survey marks start on the sand and activate at their individual ground distances
+  ---
+  duration_ms: 0.160167
+  type: 'test'
+  ...
+# Subtest: wgsl switches both worlds and documents in a single live view
+ok 13 - wgsl switches both worlds and documents in a single live view
+  ---
+  duration_ms: 428.730375
+  type: 'test'
+  ...
+# Subtest: glsl switches both worlds and documents in a single live view
+ok 14 - glsl switches both worlds and documents in a single live view
+  ---
+  duration_ms: 206.002334
+  type: 'test'
+  ...
+# Subtest: the editor and export keep the original scan sampling law when the film changes
+ok 15 - the editor and export keep the original scan sampling law when the film changes
+  ---
+  duration_ms: 16.691709
+  type: 'test'
+  ...
+# Subtest: scan stays at native size for all controls and does not mutate the production declaration
+ok 16 - scan stays at native size for all controls and does not mutate the production declaration
+  ---
+  duration_ms: 29.375875
+  type: 'test'
+  ...
+# Subtest: the web hosts never label a compute render as a native RT API
+ok 17 - the web hosts never label a compute render as a native RT API
+  ---
+  duration_ms: 0.61475
+  type: 'test'
+  ...
+# Subtest: four production exposures use double precision linear light and independent centre guides
+ok 18 - four production exposures use double precision linear light and independent centre guides
+  ---
+  duration_ms: 9.81075
+  type: 'test'
+  ...
+# Subtest: first frame and cut start trim both negative offsets and renormalize
+ok 19 - first frame and cut start trim both negative offsets and renormalize
+  ---
+  duration_ms: 3.129083
+  type: 'test'
+  ...
+# Subtest: wrong identities, reused history, incorrect counts and inconsistent passes never publish
+ok 20 - wrong identities, reused history, incorrect counts and inconsistent passes never publish
+  ---
+  duration_ms: 3.476833
+  type: 'test'
+  ...
+# Subtest: cancellation prevents subsequent shutter or centre observations
+ok 21 - cancellation prevents subsequent shutter or centre observations
+  ---
+  duration_ms: 0.445042
+  type: 'test'
+  ...
+# Subtest: probing a rejected world or view cannot advance the live wind
+ok 22 - probing a rejected world or view cannot advance the live wind
+  ---
+  duration_ms: 114.287541
+  type: 'test'
+  ...
+# Subtest: scene probes reuse only geometry facts, never live state, lights or custom inputs
+ok 23 - scene probes reuse only geometry facts, never live state, lights or custom inputs
+  ---
+  duration_ms: 12.365375
+  type: 'test'
+  ...
+# Subtest: group capture preserves field provenance but still snapshots ordinary inputs aliasing its data
+ok 24 - group capture preserves field provenance but still snapshots ordinary inputs aliasing its data
+  ---
+  duration_ms: 7.170125
+  type: 'test'
+  ...
+# Subtest: wind integrates monotonically or takes its committed world displacement
+ok 25 - wind integrates monotonically or takes its committed world displacement
+  ---
+  duration_ms: 24.068625
+  type: 'test'
+  ...
+# Subtest: only adopted frames notify observers, even after a replan and a failed submit
+ok 26 - only adopted frames notify observers, even after a replan and a failed submit
+  ---
+  duration_ms: 8.263542
+  type: 'test'
+  ...
+# Subtest: a display group spends a single shared budget and holds one visible copy per frame
+ok 27 - a display group spends a single shared budget and holds one visible copy per frame
+  ---
+  duration_ms: 16.217709
+  type: 'test'
+  ...
+# Subtest: retrying a rejected view cannot submit shared work or an accepted sibling again
+ok 28 - retrying a rejected view cannot submit shared work or an accepted sibling again
+  ---
+  duration_ms: 5.942334
+  type: 'test'
+  ...
+# Subtest: a second camera may be the only active reader of a shared on-demand sky
+ok 29 - a second camera may be the only active reader of a shared on-demand sky
+  ---
+  duration_ms: 7.819417
+  type: 'test'
+  ...
+# Subtest: a named shared every-frame cycle runs once per sequence even at equal times
+ok 30 - a named shared every-frame cycle runs once per sequence even at equal times
+  ---
+  duration_ms: 5.746709
+  type: 'test'
+  ...
+# Subtest: an uncertain shared submission cannot be replayed or feed private draws
+ok 31 - an uncertain shared submission cannot be replayed or feed private draws
+  ---
+  duration_ms: 2.35
+  type: 'test'
+  ...
+# Subtest: observer failures after submission are reported without repeating the frame
+ok 32 - observer failures after submission are reported without repeating the frame
+  ---
+  duration_ms: 3.406333
+  type: 'test'
+  ...
+# Subtest: a completed sequence cannot be reused after changing a participant
+ok 33 - a completed sequence cannot be reused after changing a participant
+  ---
+  duration_ms: 1.643792
+  type: 'test'
+  ...
+# Subtest: a pending retry cannot change the inputs of an already accepted view
+ok 34 - a pending retry cannot change the inputs of an already accepted view
+  ---
+  duration_ms: 3.690042
+  type: 'test'
+  ...
+# Subtest: a confirmed pre-submit rejection of a GPU-only shared part preserves the last completed copy
+ok 35 - a confirmed pre-submit rejection of a GPU-only shared part preserves the last completed copy
+  ---
+  duration_ms: 1.629542
+  type: 'test'
+  ...
+# Subtest: device replacement reuses the newest shared world even when the older view revives last
+ok 36 - device replacement reuses the newest shared world even when the older view revives last
+  ---
+  duration_ms: 116.442583
+  type: 'test'
+  ...
+# Subtest: a zero shared budget keeps a completed sky without an empty submission
+ok 37 - a zero shared budget keeps a completed sky without an empty submission
+  ---
+  duration_ms: 1.53825
+  type: 'test'
+  ...
+# Subtest: the whole chain runs with and without compute shaders
+ok 38 - the whole chain runs with and without compute shaders
+  ---
+  duration_ms: 5926.123833
+  type: 'test'
+  ...
+# Subtest: probe capture shares one instance buffer between transforms and surface lookup
+ok 39 - probe capture shares one instance buffer between transforms and surface lookup
+  ---
+  duration_ms: 1142.257917
+  type: 'test'
+  ...
+# Subtest: a probe is captured a sixth at a time, once per bounce, and then rests
+ok 40 - a probe is captured a sixth at a time, once per bounce, and then rests
+  ---
+  duration_ms: 746.007291
+  type: 'test'
+  ...
+# Subtest: more probes than fit: the nearest ones are kept
+ok 41 - more probes than fit: the nearest ones are kept
+  ---
+  duration_ms: 1554.446791
+  type: 'test'
+  ...
+# Subtest: probes can be captured without end
+ok 42 - probes can be captured without end
+  ---
+  duration_ms: 530.389667
+  type: 'test'
+  ...
+# Subtest: a new observation shares private meshes, matches a fresh freeze and updates the single clock
+ok 43 - a new observation shares private meshes, matches a fresh freeze and updates the single clock
+  ---
+  duration_ms: 9.215792
+  type: 'test'
+  ...
+# Subtest: changing the observation validates its clock, camera and inherited lens
+ok 44 - changing the observation validates its clock, camera and inherited lens
+  ---
+  duration_ms: 1.652292
+  type: 'test'
+  ...
+# Subtest: A pass in every frame runs in every frame with the inputs of that frame
+ok 45 - A pass in every frame runs in every frame with the inputs of that frame
+  ---
+  duration_ms: 25.347583
+  type: 'test'
+  ...
+# Subtest: A frequency holds its period and does not depend on the frame rate
+ok 46 - A frequency holds its period and does not depend on the frame rate
+  ---
+  duration_ms: 31.333083
+  type: 'test'
+  ...
+# Subtest: A cycle in parts captures its inputs once and publishes them all at once
+ok 47 - A cycle in parts captures its inputs once and publishes them all at once
+  ---
+  duration_ms: 4.646292
+  type: 'test'
+  ...
+# Subtest: Interpolation moves from the last result to the newest one and then stays there
+ok 48 - Interpolation moves from the last result to the newest one and then stays there
+  ---
+  duration_ms: 6.315542
+  type: 'test'
+  ...
+# Subtest: A cut ends blending and makes history invalid until it exists again
+ok 49 - A cut ends blending and makes history invalid until it exists again
+  ---
+  duration_ms: 4.57575
+  type: 'test'
+  ...
+# Subtest: Work on demand runs only when a running pass reads it and it is stale
+ok 50 - Work on demand runs only when a running pass reads it and it is stale
+  ---
+  duration_ms: 3.765708
+  type: 'test'
+  ...
+# Subtest: A cycle that runs once runs again only when its storage is lost
+ok 51 - A cycle that runs once runs again only when its storage is lost
+  ---
+  duration_ms: 2.400041
+  type: 'test'
+  ...
+# Subtest: A condition skips a pass and its readers find a cleared texture
+ok 52 - A condition skips a pass and its readers find a cleared texture
+  ---
+  duration_ms: 1.3085
+  type: 'test'
+  ...
+# Subtest: Skipping the first draw of a target leaves the clearing to the next one
+ok 53 - Skipping the first draw of a target leaves the clearing to the next one
+  ---
+  duration_ms: 1.668708
+  type: 'test'
+  ...
+# Subtest: Mips that do not exist at the current size are skipped
+ok 54 - Mips that do not exist at the current size are skipped
+  ---
+  duration_ms: 1.833875
+  type: 'test'
+  ...
+# Subtest: A budget limits the parts of a frame and starves no cycle
+ok 55 - A budget limits the parts of a frame and starves no cycle
+  ---
+  duration_ms: 2.996667
+  type: 'test'
+  ...
+# Subtest: Work that falls behind its frequency runs more parts per frame
+ok 56 - Work that falls behind its frequency runs more parts per frame
+  ---
+  duration_ms: 1.473333
+  type: 'test'
+  ...
+# Subtest: Levers change scale, uniforms and rates without a new plan
+ok 57 - Levers change scale, uniforms and rates without a new plan
+  ---
+  duration_ms: 2.281417
+  type: 'test'
+  ...
+# Subtest: Persistent content starts as zeros and is changed in place
+ok 58 - Persistent content starts as zeros and is changed in place
+  ---
+  duration_ms: 0.841167
+  type: 'test'
+  ...
+# Subtest: Persistent content that a split cycle changes in part is copied out of sight first
+ok 59 - Persistent content that a split cycle changes in part is copied out of sight first
+  ---
+  duration_ms: 0.841417
+  type: 'test'
+  ...
+# Subtest: A pass that replaces what it reads alternates between two copies
+ok 60 - A pass that replaces what it reads alternates between two copies
+  ---
+  duration_ms: 0.590917
+  type: 'test'
+  ...
+# Subtest: Compute passes get their target cleared by a step of its own
+ok 61 - Compute passes get their target cleared by a step of its own
+  ---
+  duration_ms: 1.660375
+  type: 'test'
+  ...
+# Subtest: Buffers may change their length and keep what they hold
+ok 62 - Buffers may change their length and keep what they hold
+  ---
+  duration_ms: 2.558125
+  type: 'test'
+  ...
+# Subtest: Uniforms of modules bring their inputs to every pass that can call them
+ok 63 - Uniforms of modules bring their inputs to every pass that can call them
+  ---
+  duration_ms: 2.639041
+  type: 'test'
+  ...
+# Subtest: A new plan keeps what both plans declare in the same way
+ok 64 - A new plan keeps what both plans declare in the same way
+  ---
+  duration_ms: 5.453583
+  type: 'test'
+  ...
+# Subtest: Scheduling changes nothing it was given, and requests are checked
+ok 65 - Scheduling changes nothing it was given, and requests are checked
+  ---
+  duration_ms: 2.892417
+  type: 'test'
+  ...
+# Subtest: Parts divide slices or rows without a gap or an overlap
+ok 66 - Parts divide slices or rows without a gap or an overlap
+  ---
+  duration_ms: 2.211
+  type: 'test'
+  ...
+# Subtest: the cycle report agrees with the scheduled writes for all five policies without a second run
+ok 67 - the cycle report agrees with the scheduled writes for all five policies without a second run
+  ---
+  duration_ms: 4.452042
+  type: 'test'
+  ...
+# Subtest: Dependency order finishes the previous reader before its producer and pins both blended copies
+ok 68 - Dependency order finishes the previous reader before its producer and pins both blended copies
+  ---
+  duration_ms: 22.512875
+  type: 'test'
+  ...
+# Subtest: A zero budget and a clock jump keep the complete results and do not replay elapsed periods
+ok 69 - A zero budget and a clock jump keep the complete results and do not replay elapsed periods
+  ---
+  duration_ms: 6.92975
+  type: 'test'
+  ...
+# Subtest: cascades end at growing distances, the last one where the shadows end
+ok 70 - cascades end at growing distances, the last one where the shadows end
+  ---
+  duration_ms: 1.675
+  type: 'test'
+  ...
+# Subtest: the sphere of a slice contains its corners and no smaller one does
+ok 71 - the sphere of a slice contains its corners and no smaller one does
+  ---
+  duration_ms: 0.261417
+  type: 'test'
+  ...
+# Subtest: all windows of a cascade share one grid of texels, however the camera moves and turns
+ok 72 - all windows of a cascade share one grid of texels, however the camera moves and turns
+  ---
+  duration_ms: 4.780834
+  type: 'test'
+  ...
+# Subtest: a window covers its sphere and stays where it is while it does
+ok 73 - a window covers its sphere and stays where it is while it does
+  ---
+  duration_ms: 11.401292
+  type: 'test'
+  ...
+# Subtest: depth is reversed and grows towards the sun
+ok 74 - depth is reversed and grows towards the sun
+  ---
+  duration_ms: 0.123917
+  type: 'test'
+  ...
+# Subtest: axes are perpendicular for every direction, also straight up
+ok 75 - axes are perpendicular for every direction, also straight up
+  ---
+  duration_ms: 0.396333
+  type: 'test'
+  ...
+# Subtest: planes and changes find every caster that can shade a window
+ok 76 - planes and changes find every caster that can shade a window
+  ---
+  duration_ms: 13.186625
+  type: 'test'
+  ...
+# Subtest: no point that the last cascade has to show lies below its map
+ok 77 - no point that the last cascade has to show lies below its map
+  ---
+  duration_ms: 25.833792
+  type: 'test'
+  ...
+# Subtest: cascades of a world at rest are drawn once
+ok 78 - cascades of a world at rest are drawn once
+  ---
+  duration_ms: 501.79
+  type: 'test'
+  ...
+# Subtest: while a caster moves, near cascades follow in every frame and far ones less often
+ok 79 - while a caster moves, near cascades follow in every frame and far ones less often
+  ---
+  duration_ms: 148.129875
+  type: 'test'
+  ...
+# Subtest: maps wait for the sun to turn far enough, and nothing is drawn at night
+ok 80 - maps wait for the sun to turn far enough, and nothing is drawn at night
+  ---
+  duration_ms: 238.703583
+  type: 'test'
+  ...
+# Subtest: a lamp draws its tiles once
+ok 81 - a lamp draws its tiles once
+  ---
+  duration_ms: 259.515625
+  type: 'test'
+  ...
+# Subtest: maps are drawn again where a feature with its own casters says they changed
+ok 82 - maps are drawn again where a feature with its own casters says they changed
+  ---
+  duration_ms: 297.077416
+  type: 'test'
+  ...
+# Subtest: changes that nobody supplies or that make no sense are errors
+ok 83 - changes that nobody supplies or that make no sense are errors
+  ---
+  duration_ms: 63.045208
+  type: 'test'
+  ...
+# Subtest: sky and ambient visibility are editable calls with checked units and bounds
+ok 84 - sky and ambient visibility are editable calls with checked units and bounds
+  ---
+  duration_ms: 69.372917
+  type: 'test'
+  ...
+# Subtest: cloud shadow diagnostics project along the sun and use the map capture position
+ok 85 - cloud shadow diagnostics project along the sun and use the map capture position
+  ---
+  duration_ms: 0.716708
+  type: 'test'
+  ...
+# Subtest: terrain caster layers match the shadow map even when fewer layers would compile
+ok 86 - terrain caster layers match the shadow map even when fewer layers would compile
+  ---
+  duration_ms: 187.268625
+  type: 'test'
+  ...
+# Subtest: lit bounds follow the updated layers, compute true
+ok 87 - lit bounds follow the updated layers, compute true
+  ---
+  duration_ms: 820.292166
+  type: 'test'
+  ...
+# Subtest: the visibility regression scene records both probes, compute true
+ok 88 - the visibility regression scene records both probes, compute true
+  ---
+  duration_ms: 222.330416
+  type: 'test'
+  ...
+# Subtest: AO changes only ambient lighting, with matching cloud samples across two views, compute true
+ok 89 - AO changes only ambient lighting, with matching cloud samples across two views, compute true
+  ---
+  duration_ms: 866.948209
+  type: 'test'
+  ...
+# Subtest: lit bounds follow the updated layers, compute false
+ok 90 - lit bounds follow the updated layers, compute false
+  ---
+  duration_ms: 543.690958
+  type: 'test'
+  ...
+# Subtest: the visibility regression scene records both probes, compute false
+ok 91 - the visibility regression scene records both probes, compute false
+  ---
+  duration_ms: 148.38525
+  type: 'test'
+  ...
+# Subtest: AO changes only ambient lighting, with matching cloud samples across two views, compute false
+ok 92 - AO changes only ambient lighting, with matching cloud samples across two views, compute false
+  ---
+  duration_ms: 771.935542
+  type: 'test'
+  ...
+# Subtest: caster changes accept two footprints and reject malformed spheres before drawing
+ok 93 - caster changes accept two footprints and reject malformed spheres before drawing
+  ---
+  duration_ms: 44.077
+  type: 'test'
+  ...
+# Subtest: sky work completes within its ten-second budget and reports a shortfall at 120 parts/s
+ok 94 - sky work completes within its ten-second budget and reports a shortfall at 120 parts/s
+  ---
+  duration_ms: 8055.140584
+  type: 'test'
+  ...
+# Subtest: aerial prefixes preserve all slices and read the same shadow pair, compute=true
+ok 95 - aerial prefixes preserve all slices and read the same shadow pair, compute=true
+  ---
+  duration_ms: 677.312291
+  type: 'test'
+  ...
+# Subtest: aerial prefixes preserve all slices and read the same shadow pair, compute=false
+ok 96 - aerial prefixes preserve all slices and read the same shadow pair, compute=false
+  ---
+  duration_ms: 452.804167
+  type: 'test'
+  ...
+# Subtest: A freshly imported library replays independent TS, JSON and YAML edits on both device plans
+ok 97 - A freshly imported library replays independent TS, JSON and YAML edits on both device plans
+  ---
+  duration_ms: 6539.601458
+  type: 'test'
+  ...
+# Subtest: Source options keep bounds, unknown keys, versions and expanded data out of dispatch
+ok 98 - Source options keep bounds, unknown keys, versions and expanded data out of dispatch
+  ---
+  duration_ms: 21.596542
+  type: 'test'
+  ...
+# Subtest: Equal expanded plans retain request-local origins and the newest successful edit
+ok 99 - Equal expanded plans retain request-local origins and the newest successful edit
+  ---
+  duration_ms: 17.27425
+  type: 'test'
+  ...
+# Subtest: A registered binding is checked on cache hits and diagnoses both ends
+ok 100 - A registered binding is checked on cache hits and diagnoses both ends
+  ---
+  duration_ms: 7.857375
+  type: 'test'
+  ...
+# Subtest: A malformed registered port points to the correct endpoint and contract field
+ok 101 - A malformed registered port points to the correct endpoint and contract field
+  ---
+  duration_ms: 1.136459
+  type: 'test'
+  ...
+# Subtest: An incomplete host registry returns a rejection for the missing endpoint
+ok 102 - An incomplete host registry returns a rejection for the missing endpoint
+  ---
+  duration_ms: 0.39675
+  type: 'test'
+  ...
+# Subtest: Structured channel semantics are order-independent and apply to rejected alternatives
+ok 103 - Structured channel semantics are order-independent and apply to rejected alternatives
+  ---
+  duration_ms: 6.007167
+  type: 'test'
+  ...
+# Subtest: The selected uniform retains its shape on a plan cache hit
+ok 104 - The selected uniform retains its shape on a plan cache hit
+  ---
+  duration_ms: 4.419959
+  type: 'test'
+  ...
+# Subtest: native sensor checks both edges, active area and requested orientation independently
+ok 105 - native sensor checks both edges, active area and requested orientation independently
+  ---
+  duration_ms: 9.695709
+  type: 'test'
+  ...
+# Subtest: full-sensor options compose, restore separately and leave the estimator editable
+ok 106 - full-sensor options compose, restore separately and leave the estimator editable
+  ---
+  duration_ms: 9.942125
+  type: 'test'
+  ...
+# Subtest: full-grid visibility, resampling, history and presentation compile without readback
+ok 107 - full-grid visibility, resampling, history and presentation compile without readback
+  ---
+  duration_ms: 36.364708
+  type: 'test'
+  ...
+# Subtest: storage shortfalls fail at the requested native grid instead of negotiating a smaller size
+ok 108 - storage shortfalls fail at the requested native grid instead of negotiating a smaller size
+  ---
+  duration_ms: 1.3205
+  type: 'test'
+  ...
+# Subtest: a second distance moment has squared units and photometry keeps its quantity
+ok 109 - a second distance moment has squared units and photometry keeps its quantity
+  ---
+  duration_ms: 3.723875
+  type: 'test'
+  ...
+# Subtest: 100 metres over five seconds is 20 m/s in TS, JSON and YAML. Existing time and distance expressions keep their units
+ok 110 - 100 metres over five seconds is 20 m/s in TS, JSON and YAML. Existing time and distance expressions keep their units
+  ---
+  duration_ms: 8.340708
+  type: 'test'
+  ...
+# Subtest: SI relations and explicit scales compose, including signed quantities and dimensionless ratios
+ok 111 - SI relations and explicit scales compose, including signed quantities and dimensionless ratios
+  ---
+  duration_ms: 0.592041
+  type: 'test'
+  ...
+# Subtest: Linear mappings declare their accepted range and their result semantics and retain exact endpoints
+ok 112 - Linear mappings declare their accepted range and their result semantics and retain exact endpoints
+  ---
+  duration_ms: 0.824625
+  type: 'test'
+  ...
+# Subtest: Hand-authored mismatches, unsupported dimensions and overflows are data at the offending member
+ok 113 - Hand-authored mismatches, unsupported dimensions and overflows are data at the offending member
+  ---
+  duration_ms: 2.705666
+  type: 'test'
+  ...
+# Subtest: Scale conversion round-trips across families and never silently relabels a different quantity
+ok 114 - Scale conversion round-trips across families and never silently relabels a different quantity
+  ---
+  duration_ms: 20.871917
+  type: 'test'
+  ...
+# Subtest: Temperature readings are points. Only changes compose additively, without a zero-point shift
+ok 115 - Temperature readings are points. Only changes compose additively, without a zero-point shift
+  ---
+  duration_ms: 2.767209
+  type: 'test'
+  ...
+# Subtest: Temperature expressions and ranges fail at the member crossing the physical lower bound
+ok 116 - Temperature expressions and ranges fail at the member crossing the physical lower bound
+  ---
+  duration_ms: 0.783875
+  type: 'test'
+  ...
+# Subtest: Both directions agree with integer hundredths of a degree across freezing and absolute zero
+ok 117 - Both directions agree with integer hundredths of a degree across freezing and absolute zero
+  ---
+  duration_ms: 28.509
+  type: 'test'
+  ...
+# Subtest: Speed thresholds preserve the decimal 3.6 conversion in each direction, including subnormal and large values
+ok 118 - Speed thresholds preserve the decimal 3.6 conversion in each direction, including subnormal and large values
+  ---
+  duration_ms: 0.710209
+  type: 'test'
+  ...
+1..118
+# tests 118
+# suites 0
+# pass 118
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96059.879167

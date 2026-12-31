@@ -1,0 +1,27 @@
+{
+  "api": "webgl2",
+  "id": "tower-fhd",
+  "size": [
+    1080,
+    1920
+  ],
+  "source": [
+    "7a18d1c7b03dc18882de2f7542d54436fc57cd7550c251ad783cd0660543abaf",
+    "7a18d1c7b03dc18882de2f7542d54436fc57cd7550c251ad783cd0660543abaf"
+  ],
+  "reference": "c9031a29972c8bb9c3788e7aa01e626c63304cc0c4579128b261a4b33f5e3ee1",
+  "images": {
+    "indirect": "c33ede0a306cf3f0f7fad6d13e7cfd40aa5d324647ff94b3af3ef84387fe0752",
+    "confidence": "2f6ac4c5dec389c5bdf3883d0ed63c5d54904cfbf19c3b790a76749b2b6d0e60"
+  },
+  "valid": 2043463,
+  "positive": 0,
+  "high": 0,
+  "gained": 0,
+  "lost": 0,
+  "unchanged": 0,
+  "absoluteDifference": 0,
+  "lessError": 0,
+  "moreError": 0,
+  "sourceMismatch": 0
+}

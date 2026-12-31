@@ -1,0 +1,662 @@
+[
+  {
+    "file": "standalone-webgl2-basin-fhd-V-1-timing-720.json.gz",
+    "sha256": "f5ca222e559037764bf1820c26279d4bd6fe3187763ee76dcacdb5305609a487",
+    "api": "webgl2",
+    "view": "basin-fhd",
+    "trial": 1,
+    "build": "01592d10d65cea195910b035853274b6332eb9c34a05b625882cc89c7643ced3",
+    "requested": "V",
+    "errors": [],
+    "valid": true,
+    "input": 2880,
+    "active": 2589,
+    "selected": 2586,
+    "firstActive": {
+      "submission": 292,
+      "fromStartMs": 14798.65499997139,
+      "completionMs": 15020.269999980927
+    },
+    "firstSelected": {
+      "submission": 295,
+      "fromStartMs": 15047.789999961853,
+      "completionMs": 15062.6099999547
+    },
+    "firstDemand": {
+      "submission": 299,
+      "fromStartMs": 15192.159999966621,
+      "completionMs": 15201.564999997616
+    },
+    "firstAllowed": {
+      "submission": 301,
+      "fromStartMs": 15208.055000007153,
+      "completionMs": 16296.044999957085
+    },
+    "firstBank": {
+      "submission": 331,
+      "fromStartMs": 16607.089999973774,
+      "completionMs": 16616.685000002384
+    },
+    "noTimer": 95,
+    "timer": 2449,
+    "whole": 1433,
+    "requestQueries": 1433,
+    "duplicates": 1209,
+    "foreign": 0,
+    "ms": {
+      "n": 1433,
+      "p50": 11.914249,
+      "p95": 17.753124,
+      "max": 33.669958
+    },
+    "lag": {
+      "n": 1433,
+      "p50": 1,
+      "p95": 2,
+      "max": 2
+    },
+    "withWork": {
+      "n": 394,
+      "p50": 16.985291,
+      "p95": 18.433416,
+      "max": 33.669958
+    },
+    "noWork": {
+      "n": 1039,
+      "p50": 11.601874,
+      "p95": 13.246791,
+      "max": 15.035124
+    },
+    "admittedFrames": 734,
+    "isolated": {
+      "frames": 2256,
+      "credits": 690,
+      "p95": 14.245625
+    },
+    "publications": 72,
+    "steps": 741,
+    "sentOver14": 368,
+    "decisions": {
+      "ready": 750,
+      "unmeasured": 1395,
+      "queue": 0,
+      "foreground": 322,
+      "estimate": 77,
+      "disabled": 0,
+      "invalid": 0
+    },
+    "guarded": {
+      "n": 1063,
+      "p50": 13.208749,
+      "p95": 17.598166,
+      "max": 17.869291
+    },
+    "noTimeGate": {
+      "n": 86,
+      "p50": 14.955000042915344,
+      "p95": 19.039999961853027,
+      "max": 1088.5799999833107
+    },
+    "boundFrames": 1093,
+    "encode": {
+      "n": 2586,
+      "p50": 2.75,
+      "p95": 18.69999998807907,
+      "max": 1087.3700000047684
+    },
+    "queueCompletion": {
+      "n": 2586,
+      "p50": 15.714999973773956,
+      "p95": 19.230000019073486,
+      "max": 1087.989999949932
+    }
+  },
+  {
+    "file": "standalone-webgl2-basin-fhd-V-2-timing-720.json.gz",
+    "sha256": "a039ca9c9ad28e66987c09eb77990feb355e21dfbc5764d73b574988f8d47ee2",
+    "api": "webgl2",
+    "view": "basin-fhd",
+    "trial": 2,
+    "build": "01592d10d65cea195910b035853274b6332eb9c34a05b625882cc89c7643ced3",
+    "requested": "V",
+    "errors": [],
+    "valid": true,
+    "input": 2880,
+    "active": 2742,
+    "selected": 2739,
+    "firstActive": {
+      "submission": 139,
+      "fromStartMs": 10710.569999992847,
+      "completionMs": 10946.605000019073
+    },
+    "firstSelected": {
+      "submission": 142,
+      "fromStartMs": 10968.850000023842,
+      "completionMs": 11014.935000002384
+    },
+    "firstDemand": {
+      "submission": 144,
+      "fromStartMs": 11122.509999990463,
+      "completionMs": 11145.080000042915
+    },
+    "firstAllowed": {
+      "submission": 148,
+      "fromStartMs": 11171.435000002384,
+      "completionMs": 12291.700000047684
+    },
+    "firstBank": {
+      "submission": 198,
+      "fromStartMs": 12920.939999997616,
+      "completionMs": 12940.17000001669
+    },
+    "noTimer": 95,
+    "timer": 2612,
+    "whole": 1501,
+    "requestQueries": 1501,
+    "duplicates": 1284,
+    "foreign": 0,
+    "ms": {
+      "n": 1501,
+      "p50": 11.94975,
+      "p95": 17.824375,
+      "max": 36.609166
+    },
+    "lag": {
+      "n": 1501,
+      "p50": 1,
+      "p95": 2,
+      "max": 2
+    },
+    "withWork": {
+      "n": 402,
+      "p50": 17.018458,
+      "p95": 18.549041,
+      "max": 36.609166
+    },
+    "noWork": {
+      "n": 1099,
+      "p50": 11.553416,
+      "p95": 13.541583,
+      "max": 27.616416
+    },
+    "admittedFrames": 689,
+    "isolated": {
+      "frames": 2395,
+      "credits": 678,
+      "p95": 14.314499
+    },
+    "publications": 68,
+    "steps": 689,
+    "sentOver14": 411,
+    "decisions": {
+      "ready": 707,
+      "unmeasured": 1469,
+      "queue": 0,
+      "foreground": 425,
+      "estimate": 106,
+      "disabled": 0,
+      "invalid": 0
+    },
+    "guarded": {
+      "n": 1145,
+      "p50": 13.471124,
+      "p95": 17.650416,
+      "max": 18.138791
+    },
+    "noTimeGate": {
+      "n": 93,
+      "p50": 15.524999976158142,
+      "p95": 42.48499995470047,
+      "max": 1136.4000000357628
+    },
+    "boundFrames": 870,
+    "encode": {
+      "n": 2739,
+      "p50": 2.75,
+      "p95": 19.019999980926514,
+      "max": 107.44499999284744
+    },
+    "queueCompletion": {
+      "n": 2739,
+      "p50": 15.72000002861023,
+      "p95": 19.2950000166893,
+      "max": 1136.1050000190735
+    }
+  },
+  {
+    "file": "standalone-webgl2-basin-fhd-V-3-timing-720.json.gz",
+    "sha256": "8238c46f3be3f1ecef713262e8666ad84683ef45b11c9390caa840035db0acb8",
+    "api": "webgl2",
+    "view": "basin-fhd",
+    "trial": 3,
+    "build": "01592d10d65cea195910b035853274b6332eb9c34a05b625882cc89c7643ced3",
+    "requested": "V",
+    "errors": [],
+    "valid": true,
+    "input": 2880,
+    "active": 2663,
+    "selected": 2660,
+    "firstActive": {
+      "submission": 218,
+      "fromStartMs": 11168.824999988079,
+      "completionMs": 11401.064999997616
+    },
+    "firstSelected": {
+      "submission": 221,
+      "fromStartMs": 11430.550000011921,
+      "completionMs": 11473.094999969006
+    },
+    "firstDemand": {
+      "submission": 227,
+      "fromStartMs": 11621.425000011921,
+      "completionMs": 11631.165000021458
+    },
+    "firstAllowed": {
+      "submission": 229,
+      "fromStartMs": 11637.27999997139,
+      "completionMs": 12756.189999997616
+    },
+    "firstBank": {
+      "submission": 255,
+      "fromStartMs": 13087.230000019073,
+      "completionMs": 13106.519999980927
+    },
+    "noTimer": 89,
+    "timer": 2479,
+    "whole": 1492,
+    "requestQueries": 1492,
+    "duplicates": 1231,
+    "foreign": 0,
+    "ms": {
+      "n": 1492,
+      "p50": 13.435041,
+      "p95": 17.809166,
+      "max": 29.487624
+    },
+    "lag": {
+      "n": 1492,
+      "p50": 1,
+      "p95": 2,
+      "max": 2
+    },
+    "withWork": {
+      "n": 76,
+      "p50": 17.455916,
+      "p95": 22.661333,
+      "max": 29.487624
+    },
+    "noWork": {
+      "n": 1416,
+      "p50": 13.172041,
+      "p95": 17.387083,
+      "max": 22.040291
+    },
+    "admittedFrames": 20,
+    "isolated": {
+      "frames": 2332,
+      "credits": 0,
+      "p95": 18.500333
+    },
+    "publications": 2,
+    "steps": 20,
+    "sentOver14": 675,
+    "decisions": {
+      "ready": 20,
+      "unmeasured": 1066,
+      "queue": 0,
+      "foreground": 1480,
+      "estimate": 2,
+      "disabled": 0,
+      "invalid": 0
+    },
+    "guarded": {
+      "n": 1418,
+      "p50": 17.299416,
+      "p95": 18.500333,
+      "max": 22.040291
+    },
+    "noTimeGate": {
+      "n": 84,
+      "p50": 15.949999988079071,
+      "p95": 22.5,
+      "max": 1119.375
+    },
+    "boundFrames": 239,
+    "encode": {
+      "n": 2660,
+      "p50": 2.6949999928474426,
+      "p95": 19.134999990463257,
+      "max": 1118.2350000143051
+    },
+    "queueCompletion": {
+      "n": 2660,
+      "p50": 16.820000052452087,
+      "p95": 21.814999997615814,
+      "max": 1118.910000026226
+    }
+  },
+  {
+    "file": "standalone-webgl2-tower-fhd-V-1-timing-720.json.gz",
+    "sha256": "c3ed17491ba187a52f207a41e4517278c4fd5fcd7685179ab732ffd00444f37a",
+    "api": "webgl2",
+    "view": "tower-fhd",
+    "trial": 1,
+    "build": "01592d10d65cea195910b035853274b6332eb9c34a05b625882cc89c7643ced3",
+    "requested": "V",
+    "errors": [],
+    "valid": true,
+    "input": 2880,
+    "active": 2628,
+    "selected": 2625,
+    "firstActive": {
+      "submission": 253,
+      "fromStartMs": 5076.354999959469,
+      "completionMs": 5299.799999952316
+    },
+    "firstSelected": {
+      "submission": 256,
+      "fromStartMs": 5332.469999969006,
+      "completionMs": 5380.884999990463
+    },
+    "firstDemand": {
+      "submission": 258,
+      "fromStartMs": 5424.659999966621,
+      "completionMs": 5451.149999976158
+    },
+    "firstAllowed": {
+      "submission": 325,
+      "fromStartMs": 6528.5199999809265,
+      "completionMs": 7788.079999983311
+    },
+    "firstBank": null,
+    "noTimer": 105,
+    "timer": 2512,
+    "whole": 1389,
+    "requestQueries": 1389,
+    "duplicates": 1289,
+    "foreign": 0,
+    "ms": {
+      "n": 1389,
+      "p50": 18.438374,
+      "p95": 20.605541,
+      "max": 28.792666
+    },
+    "lag": {
+      "n": 1389,
+      "p50": 1,
+      "p95": 2,
+      "max": 2
+    },
+    "withWork": {
+      "n": 54,
+      "p50": 26.074958,
+      "p95": 27.745666,
+      "max": 28.792666
+    },
+    "noWork": {
+      "n": 1335,
+      "p50": 18.400833,
+      "p95": 19.882,
+      "max": 24.088041
+    },
+    "admittedFrames": 1,
+    "isolated": {
+      "frames": 2263,
+      "credits": 0,
+      "p95": 20.337291
+    },
+    "publications": 0,
+    "steps": 1,
+    "sentOver14": 1389,
+    "decisions": {
+      "ready": 1,
+      "unmeasured": 1105,
+      "queue": 0,
+      "foreground": 1509,
+      "estimate": 2,
+      "disabled": 0,
+      "invalid": 0
+    },
+    "guarded": {
+      "n": 1407,
+      "p50": 19.896916,
+      "p95": 25.776333,
+      "max": 26.087916
+    },
+    "noTimeGate": {
+      "n": 105,
+      "p50": 23.415000021457672,
+      "p95": 25.230000019073486,
+      "max": 1255.8100000023842
+    },
+    "boundFrames": 0,
+    "encode": {
+      "n": 2625,
+      "p50": 3.5800000429153442,
+      "p95": 17.875,
+      "max": 43.6599999666214
+    },
+    "queueCompletion": {
+      "n": 2625,
+      "p50": 24.189999997615814,
+      "p95": 28.785000026226044,
+      "max": 1259.5600000023842
+    }
+  },
+  {
+    "file": "standalone-webgl2-tower-fhd-V-2-timing-720.json.gz",
+    "sha256": "7a1dce70705d272d84e9722d3bc726b9a036b1d6ce5bff1dc11b04245e105adb",
+    "api": "webgl2",
+    "view": "tower-fhd",
+    "trial": 2,
+    "build": "01592d10d65cea195910b035853274b6332eb9c34a05b625882cc89c7643ced3",
+    "requested": "V",
+    "errors": [],
+    "valid": true,
+    "input": 2880,
+    "active": 2779,
+    "selected": 2777,
+    "firstActive": {
+      "submission": 102,
+      "fromStartMs": 2860.560000002384,
+      "completionMs": 3056.3849999904633
+    },
+    "firstSelected": {
+      "submission": 104,
+      "fromStartMs": 3070.75,
+      "completionMs": 3122.6800000071526
+    },
+    "firstDemand": {
+      "submission": 106,
+      "fromStartMs": 3168.060000002384,
+      "completionMs": 3196.814999997616
+    },
+    "firstAllowed": {
+      "submission": 159,
+      "fromStartMs": 4153.089999973774,
+      "completionMs": 5405.870000004768
+    },
+    "firstBank": null,
+    "noTimer": 109,
+    "timer": 2660,
+    "whole": 1450,
+    "requestQueries": 1450,
+    "duplicates": 1351,
+    "foreign": 0,
+    "ms": {
+      "n": 1450,
+      "p50": 23.374125,
+      "p95": 26.024166,
+      "max": 37.904916
+    },
+    "lag": {
+      "n": 1450,
+      "p50": 1,
+      "p95": 2,
+      "max": 2
+    },
+    "withWork": {
+      "n": 13,
+      "p50": 30.231375,
+      "p95": 37.904916,
+      "max": 37.904916
+    },
+    "noWork": {
+      "n": 1437,
+      "p50": 23.362125,
+      "p95": 25.8695,
+      "max": 31.561833
+    },
+    "admittedFrames": 1,
+    "isolated": {
+      "frames": 2443,
+      "credits": 0,
+      "p95": 27.268666
+    },
+    "publications": 0,
+    "steps": 1,
+    "sentOver14": 1450,
+    "decisions": {
+      "ready": 1,
+      "unmeasured": 1185,
+      "queue": 0,
+      "foreground": 1581,
+      "estimate": 2,
+      "disabled": 0,
+      "invalid": 0
+    },
+    "guarded": {
+      "n": 1475,
+      "p50": 25.616541,
+      "p95": 27.540749,
+      "max": 31.561833
+    },
+    "noTimeGate": {
+      "n": 109,
+      "p50": 27.850000023841858,
+      "p95": 32.14500004053116,
+      "max": 1253.1699999570847
+    },
+    "boundFrames": 0,
+    "encode": {
+      "n": 2777,
+      "p50": 3.615000009536743,
+      "p95": 18.09500002861023,
+      "max": 45.24000000953674
+    },
+    "queueCompletion": {
+      "n": 2777,
+      "p50": 28.039999961853027,
+      "p95": 32.55500000715256,
+      "max": 1252.7800000309944
+    }
+  },
+  {
+    "file": "standalone-webgl2-tower-fhd-V-3-timing-720.json.gz",
+    "sha256": "3057ea12d560f1889a8ae5a612f2c154f71d4be8f06bfd93d4dacf6748029478",
+    "api": "webgl2",
+    "view": "tower-fhd",
+    "trial": 3,
+    "build": "01592d10d65cea195910b035853274b6332eb9c34a05b625882cc89c7643ced3",
+    "requested": "V",
+    "errors": [],
+    "valid": true,
+    "input": 2880,
+    "active": 2701,
+    "selected": 2698,
+    "firstActive": {
+      "submission": 180,
+      "fromStartMs": 4300.3599999547005,
+      "completionMs": 4530.064999997616
+    },
+    "firstSelected": {
+      "submission": 183,
+      "fromStartMs": 4563.805000007153,
+      "completionMs": 4612.784999966621
+    },
+    "firstDemand": {
+      "submission": 185,
+      "fromStartMs": 4658.2349999547005,
+      "completionMs": 4687.875
+    },
+    "firstAllowed": {
+      "submission": 281,
+      "fromStartMs": 6347.240000009537,
+      "completionMs": 7586.449999988079
+    },
+    "firstBank": null,
+    "noTimer": 109,
+    "timer": 2581,
+    "whole": 1420,
+    "requestQueries": 1420,
+    "duplicates": 1311,
+    "foreign": 0,
+    "ms": {
+      "n": 1420,
+      "p50": 23.443749,
+      "p95": 34.751916,
+      "max": 70.693499
+    },
+    "lag": {
+      "n": 1420,
+      "p50": 1,
+      "p95": 2,
+      "max": 2
+    },
+    "withWork": {
+      "n": 23,
+      "p50": 29.753166,
+      "p95": 34.63075,
+      "max": 35.096124
+    },
+    "noWork": {
+      "n": 1397,
+      "p50": 23.276,
+      "p95": 34.987,
+      "max": 70.693499
+    },
+    "admittedFrames": 1,
+    "isolated": {
+      "frames": 2345,
+      "credits": 0,
+      "p95": 55.332583
+    },
+    "publications": 0,
+    "steps": 1,
+    "sentOver14": 1420,
+    "decisions": {
+      "ready": 1,
+      "unmeasured": 1123,
+      "queue": 0,
+      "foreground": 1565,
+      "estimate": 1,
+      "disabled": 0,
+      "invalid": 0
+    },
+    "guarded": {
+      "n": 1458,
+      "p50": 29.895791,
+      "p95": 54.144416,
+      "max": 70.693499
+    },
+    "noTimeGate": {
+      "n": 109,
+      "p50": 23.60499995946884,
+      "p95": 25.669999957084656,
+      "max": 1235.75
+    },
+    "boundFrames": 0,
+    "encode": {
+      "n": 2698,
+      "p50": 3.6399999856948853,
+      "p95": 18.289999961853027,
+      "max": 45.3299999833107
+    },
+    "queueCompletion": {
+      "n": 2698,
+      "p50": 28.75499999523163,
+      "p95": 46.83499997854233,
+      "max": 1239.2099999785423
+    }
+  }
+]

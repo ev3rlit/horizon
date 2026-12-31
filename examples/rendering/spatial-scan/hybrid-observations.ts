@@ -73,7 +73,8 @@ type Size = readonly [number, number]
 type Grids = Readonly<
   Record<'visibility' | 'depth' | 'surface' | 'lighting' | 'composite' | 'present', Size>
 >
-type Submitted = { grids: Grids; done: Promise<unknown>; stats?: unknown }
+type Submitted = { grids: Grids; done: Promise<unknown>; stats?: unknown; receipt?: Receipt }
+type Receipt = Readonly<{ epoch: number; submission: number }>
 export type Measurement = {
   canvas: Pick<HTMLCanvasElement, 'width' | 'height'>
   api: 'webgpu' | 'webgl2'
@@ -92,6 +93,7 @@ type Sample = {
   ready: number
   submit: number
   done: number | null
+  completion?: Receipt
   pending: number
   grids: Grids
   stats?: unknown
@@ -178,6 +180,7 @@ export async function record(
         pending.push(
           sent.done.then(
             () => {
+              if (sent.receipt) row.completion = sent.receipt
               row.done = now()
               inFlight--
             },

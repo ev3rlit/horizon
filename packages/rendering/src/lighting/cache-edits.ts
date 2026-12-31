@@ -1,6 +1,82 @@
-import type { Vec3 } from '../scene/types'
+import type { Light, RenderWorld, Vec3 } from '../scene/types'
+import { same } from '../ir/data'
 import { cellCenter } from './cache-demand'
 import { fail } from '../ir/fault'
+
+/** Immutable inputs of a single-bounce world capture. The basis excludes
+ * lamps, but includes every geometry, material, sky and static input change. */
+export type CaptureSource = Readonly<{ basis: string; lights: RenderWorld['lights'] }>
+type LocalLight = Exclude<Light, { kind: 'directional' }>
+const finitePoint = (p: Vec3) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)
+
+/** A spot or area light also has zero falloff outside its range. Check the
+ * entire swept segment so a moved lamp cannot skip across a capture. */
+function misses(a: LocalLight, b: LocalLight, p: Vec3, radius: number) {
+  const d = b.position.map((x, k) => x - a.position[k])
+  const length2 = d.reduce((sum, x) => sum + x * x, 0)
+  const along = d.reduce((sum, x, k) => sum + x * (p[k] - a.position[k]), 0)
+  const t = length2 === 0 ? 0 : Math.max(0, Math.min(1, along / length2))
+  const distance = Math.hypot(...d.map((x, k) => p[k] - a.position[k] - t * x))
+  return Number.isFinite(distance) && distance > radius + Math.max(a.range, b.range)
+}
+
+/** Retain a completed capture only when all changed stable lights provably
+ * miss every possible first hit, including previously open directions. */
+export function unchangedLighting(
+  before: CaptureSource,
+  after: CaptureSource,
+  entry: Readonly<{ position: Vec3; step: number }>,
+): boolean {
+  const { position, step } = entry
+  const radius = 64 * step
+  if (
+    typeof before?.basis !== 'string' ||
+    !before.basis ||
+    before.basis !== after?.basis ||
+    !finitePoint(position) ||
+    !Number.isFinite(radius) ||
+    radius <= 0
+  )
+    return false
+  function index(lights: RenderWorld['lights']) {
+    const byId = new Map<string, Light>()
+    const nearby: string[] = []
+    if (!Array.isArray(lights)) return
+    for (const light of lights) {
+      if (!light?.id || byId.has(light.id) || !finitePoint(light.color)) return
+      byId.set(light.id, light)
+      if (light.kind === 'directional') {
+        if (!finitePoint(light.direction) || !Number.isFinite(light.illuminance)) return
+      } else {
+        if (
+          !['point', 'spot', 'rectangle'].includes(light.kind) ||
+          !finitePoint(light.position) ||
+          !Number.isFinite(light.candela) ||
+          !Number.isFinite(light.range) ||
+          light.range <= 0
+        )
+          return
+        if (misses(light, light, position, radius)) continue
+      }
+      nearby.push(light.id)
+    }
+    return { byId, nearby }
+  }
+  const a = index(before.lights),
+    b = index(after.lights)
+  if (!a || !b || !same(a.nearby, b.nearby)) return false
+  for (const id of new Set([...a.byId.keys(), ...b.byId.keys()])) {
+    const old = a.byId.get(id)
+    const next = b.byId.get(id)
+    if (same(old, next)) continue
+    if (old?.kind === 'directional' || next?.kind === 'directional') return false
+    // An added or removed lamp has only one known endpoint.
+    const start = old ?? next
+    const end = next ?? old
+    if (!start || !end || !misses(start, end, position, radius)) return false
+  }
+  return true
+}
 
 export type WorldBox = Readonly<{ minimum: Vec3; maximum: Vec3 }>
 export type LightEdit = Readonly<

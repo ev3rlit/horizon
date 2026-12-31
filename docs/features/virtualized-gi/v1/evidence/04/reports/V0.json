@@ -1,0 +1,3631 @@
+{
+  "label": "V0",
+  "sessions": 54,
+  "validated": 54,
+  "failures": [],
+  "quality": [
+    {
+      "api": "webgpu",
+      "views": [
+        {
+          "id": "tower-fhd",
+          "visible": 2043463,
+          "covered": 3172,
+          "ratio": 0.0015522669116103398,
+          "mismatchesV": 2,
+          "demanded": 16,
+          "published": 1,
+          "support": 1,
+          "observed": 3442,
+          "deferred": 60147,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 0.0408319999999982,
+            "mainMs": 13.959168000000002,
+            "jobMs": 0.25,
+            "timer": true,
+            "reason": "estimate"
+          },
+          "startup": 3570.264999985695,
+          "elapsed": 2020.7800000309944,
+          "closure": {
+            "channels": 6220800,
+            "outside": 0,
+            "peak": 0.01171875,
+            "worst": 0.967321779672969,
+            "pass": true
+          }
+        },
+        {
+          "id": "basin-fhd",
+          "visible": 879962,
+          "covered": 222,
+          "ratio": 0.0002522836213381942,
+          "mismatchesV": 15,
+          "demanded": 16,
+          "published": 3,
+          "support": 3,
+          "observed": 1423,
+          "deferred": 1945,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 2,
+            "mainMs": 6.8157440000000005,
+            "jobMs": 7.077888,
+            "timer": true,
+            "reason": "estimate"
+          },
+          "startup": 13454.639999985695,
+          "elapsed": 2007.4300000071526,
+          "closure": {
+            "channels": 6220800,
+            "outside": 0,
+            "peak": 0.1360015869140625,
+            "worst": 0.9679306154861512,
+            "pass": true
+          }
+        },
+        {
+          "id": "tower",
+          "visible": 2433109,
+          "covered": 10077,
+          "ratio": 0.004141614699546959,
+          "mismatchesV": 1,
+          "demanded": 16,
+          "published": 2,
+          "support": 2,
+          "observed": 3660,
+          "deferred": 60424,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 0.4340479999999989,
+            "mainMs": 13.565952000000001,
+            "jobMs": 1.1796480000000003,
+            "timer": true,
+            "reason": "estimate"
+          },
+          "startup": 6938.870000004768,
+          "elapsed": 2017.125,
+          "closure": {
+            "channels": 7372800,
+            "outside": 0,
+            "peak": 0.0038829445838928223,
+            "worst": 0.965842004980729,
+            "pass": true
+          }
+        },
+        {
+          "id": "basin",
+          "visible": 1163085,
+          "covered": 55,
+          "ratio": 0.00004728803139925285,
+          "mismatchesV": 16,
+          "demanded": 16,
+          "published": 2,
+          "support": 2,
+          "observed": 2381,
+          "deferred": 3563,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 2,
+            "mainMs": 7.667712,
+            "jobMs": 8.716288,
+            "timer": true,
+            "reason": "estimate"
+          },
+          "startup": 13220.5,
+          "elapsed": 2020.1500000357628,
+          "closure": {
+            "channels": 8365680,
+            "outside": 0,
+            "peak": 0.1378326416015625,
+            "worst": 0.9706897464894331,
+            "pass": true
+          }
+        },
+        {
+          "id": "detail",
+          "visible": 1177804,
+          "covered": 235,
+          "ratio": 0.00019952385965746423,
+          "mismatchesV": 4,
+          "demanded": 16,
+          "published": 2,
+          "support": 2,
+          "observed": 4627,
+          "deferred": 6486,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 2,
+            "mainMs": 9.240575999999999,
+            "jobMs": 9.699328000000001,
+            "timer": true,
+            "reason": "estimate"
+          },
+          "startup": 12585.774999976158,
+          "elapsed": 2001.4449999928474,
+          "closure": {
+            "channels": 8232000,
+            "outside": 0,
+            "peak": 0.1451568603515625,
+            "worst": 0.9590357408141552,
+            "pass": true
+          }
+        }
+      ],
+      "score": {
+        "structure": [
+          {
+            "key": "tower.bridge",
+            "A": 1,
+            "B": 0.6423977588930444,
+            "V": 0.6423701497094731,
+            "noise": 0.4139915193198674,
+            "signal": 5000.211190455523
+          }
+        ],
+        "desert": [
+          {
+            "key": "basin.shoulder",
+            "A": 1,
+            "B": 0.31935380541491737,
+            "V": 0.4074779037079949,
+            "noise": 0.13338241917645716,
+            "signal": 2392.0546010626435
+          },
+          {
+            "key": "detail.left",
+            "A": 1,
+            "B": 0.17722685517135406,
+            "V": 0.4784963271692887,
+            "noise": 0.15323138157753596,
+            "signal": 6116.052996688126
+          }
+        ]
+      },
+      "criteria": [
+        {
+          "scene": "structure",
+          "A": 1,
+          "B": 0.6423977588930444,
+          "V": 0.6423701497094731,
+          "relativeToA": 0.35762985029052685,
+          "relativeToB": 0.000042978331087017985,
+          "roiPass": true,
+          "protection": false
+        },
+        {
+          "scene": "desert",
+          "A": 1,
+          "B": 0.2482903302931357,
+          "V": 0.4429871154386418,
+          "relativeToA": 0.5570128845613582,
+          "relativeToB": -0.7841496884540118,
+          "roiPass": true,
+          "protection": false
+        }
+      ],
+      "guards": [
+        {
+          "key": "tower-fhd.full",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 0.9536538279885102,
+          "B": 0.9412781885967465,
+          "V": 0.9414136427463866,
+          "noise": 0.0020687828537585126
+        },
+        {
+          "key": "basin-fhd.full",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.7258465282369156,
+          "V": 0.7861471150029383,
+          "noise": 0.4811755510060219
+        },
+        {
+          "key": "tower.wall",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 6.2980450932434175,
+          "B": 0.09790406517663004,
+          "V": 0.09794587411011657,
+          "noise": 0.05652458162527933
+        },
+        {
+          "key": "basin.full",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.7796743999621389,
+          "V": 0.815652619909279,
+          "noise": 0.5373775330004211
+        },
+        {
+          "key": "basin.shoulder",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.31935380541491737,
+          "V": 0.4074779037079949,
+          "noise": 0.13338241917645716
+        },
+        {
+          "key": "basin.sand",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 0.09701782879346912,
+          "B": 0.09333492020575733,
+          "V": 0.0934052127248922,
+          "noise": 0.03522177297045711
+        },
+        {
+          "key": "detail.full",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.41714989349129566,
+          "V": 0.6269857027043316,
+          "noise": 0.21147764769324653
+        },
+        {
+          "key": "detail.left",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.17722685517135406,
+          "V": 0.4784963271692887,
+          "noise": 0.15323138157753596
+        },
+        {
+          "key": "detail.right",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.2447071386524281,
+          "V": 0.6144214900867497,
+          "noise": 0.18379500128028425
+        },
+        {
+          "key": "detail.right",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 0.16081562129596375,
+          "B": 0.04580085789266355,
+          "V": 0.05602126342714879,
+          "noise": 0.03384372238608487
+        },
+        {
+          "key": "detail.seam",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 0.3111597497143619,
+          "B": 0.1396026388209339,
+          "V": 0.15746397226526168,
+          "noise": 0.024189204484150607
+        }
+      ],
+      "verdict": {
+        "structure": "regression",
+        "desert": "regression"
+      }
+    },
+    {
+      "api": "webgl2",
+      "views": [
+        {
+          "id": "tower-fhd",
+          "visible": 2043463,
+          "covered": 0,
+          "ratio": 0,
+          "mismatchesV": 2,
+          "demanded": 16,
+          "published": 0,
+          "support": 0,
+          "observed": 3510,
+          "deferred": 61459,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 0,
+            "mainMs": 30.480000019073486,
+            "jobMs": 0.25,
+            "timer": false,
+            "reason": "foreground"
+          },
+          "startup": 5776.170000016689,
+          "elapsed": 2030.1449999809265,
+          "closure": {
+            "channels": 6220800,
+            "outside": 0,
+            "peak": 0.01171875,
+            "worst": 0.967321779672969,
+            "pass": true
+          }
+        },
+        {
+          "id": "basin-fhd",
+          "visible": 879962,
+          "covered": 0,
+          "ratio": 0,
+          "mismatchesV": 15,
+          "demanded": 16,
+          "published": 0,
+          "support": 0,
+          "observed": 521,
+          "deferred": 2330,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 0,
+            "mainMs": 16.024999976158142,
+            "jobMs": 0.25,
+            "timer": false,
+            "reason": "foreground"
+          },
+          "startup": 10594.47000002861,
+          "elapsed": 2018.0249999761581,
+          "closure": {
+            "channels": 6220800,
+            "outside": 0,
+            "peak": 0.1325531005859375,
+            "worst": 0.9679306154861512,
+            "pass": true
+          }
+        },
+        {
+          "id": "tower",
+          "visible": 2433109,
+          "covered": 0,
+          "ratio": 0,
+          "mismatchesV": 1,
+          "demanded": 16,
+          "published": 0,
+          "support": 0,
+          "observed": 3660,
+          "deferred": 60424,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 0,
+            "mainMs": 31.024999976158142,
+            "jobMs": 0.25,
+            "timer": false,
+            "reason": "foreground"
+          },
+          "startup": 5454.2349999547005,
+          "elapsed": 2030.5600000023842,
+          "closure": {
+            "channels": 7372800,
+            "outside": 0,
+            "peak": 0.0038829445838928223,
+            "worst": 0.9641082697734932,
+            "pass": true
+          }
+        },
+        {
+          "id": "basin",
+          "visible": 1163085,
+          "covered": 0,
+          "ratio": 0,
+          "mismatchesV": 16,
+          "demanded": 14,
+          "published": 0,
+          "support": 0,
+          "observed": 104,
+          "deferred": 672,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 0,
+            "mainMs": 21.400000035762787,
+            "jobMs": 0.25,
+            "timer": false,
+            "reason": "foreground"
+          },
+          "startup": 9619.54500001669,
+          "elapsed": 2020.4599999785423,
+          "closure": {
+            "channels": 8365680,
+            "outside": 0,
+            "peak": 0.1378173828125,
+            "worst": 0.9706897464894331,
+            "pass": true
+          }
+        },
+        {
+          "id": "detail",
+          "visible": 1177804,
+          "covered": 0,
+          "ratio": 0,
+          "mismatchesV": 4,
+          "demanded": 16,
+          "published": 0,
+          "support": 0,
+          "observed": 3554,
+          "deferred": 5880,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 0,
+            "mainMs": 15.0450000166893,
+            "jobMs": 0.25,
+            "timer": false,
+            "reason": "foreground"
+          },
+          "startup": 9993.120000004768,
+          "elapsed": 2009.199999988079,
+          "closure": {
+            "channels": 8232000,
+            "outside": 0,
+            "peak": 0.136444091796875,
+            "worst": 0.9590357408141552,
+            "pass": true
+          }
+        }
+      ],
+      "score": {
+        "structure": [
+          {
+            "key": "tower.bridge",
+            "A": 1,
+            "B": 0.6423977588930444,
+            "V": 0.6423701497094731,
+            "noise": 0.4139915193198674,
+            "signal": 5000.211190455523
+          }
+        ],
+        "desert": [
+          {
+            "key": "basin.shoulder",
+            "A": 1,
+            "B": 0.401957652302541,
+            "V": 0.4074779037079949,
+            "noise": 0.13338241917645716,
+            "signal": 2392.0546010626435
+          },
+          {
+            "key": "detail.left",
+            "A": 1,
+            "B": 0.20592313731836062,
+            "V": 0.4784963271692887,
+            "noise": 0.15323138157753596,
+            "signal": 6116.052996688126
+          }
+        ]
+      },
+      "criteria": [
+        {
+          "scene": "structure",
+          "A": 1,
+          "B": 0.6423977588930444,
+          "V": 0.6423701497094731,
+          "relativeToA": 0.35762985029052685,
+          "relativeToB": 0.000042978331087017985,
+          "roiPass": true,
+          "protection": false
+        },
+        {
+          "scene": "desert",
+          "A": 1,
+          "B": 0.3039403948104508,
+          "V": 0.4429871154386418,
+          "relativeToA": 0.5570128845613582,
+          "relativeToB": -0.4574802263940796,
+          "roiPass": true,
+          "protection": false
+        }
+      ],
+      "guards": [
+        {
+          "key": "tower-fhd.full",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 0.953653824237941,
+          "B": 0.9412775135584722,
+          "V": 0.9414134602551478,
+          "noise": 0.0020687828537585126
+        },
+        {
+          "key": "basin-fhd.full",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.7607543683701624,
+          "V": 0.7875166621077042,
+          "noise": 0.4811755510060219
+        },
+        {
+          "key": "tower.wall",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 6.2980450932434175,
+          "B": 0.09790406517663004,
+          "V": 0.09794587619548754,
+          "noise": 0.05652458162527933
+        },
+        {
+          "key": "basin.full",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.7952897352899126,
+          "V": 0.8159963623941434,
+          "noise": 0.5373775330004211
+        },
+        {
+          "key": "basin.shoulder",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.401957652302541,
+          "V": 0.4074779037079949,
+          "noise": 0.13338241917645716
+        },
+        {
+          "key": "basin.sand",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 0.09701782879346912,
+          "B": 0.09333492020575733,
+          "V": 0.09340521272240031,
+          "noise": 0.03522177297045711
+        },
+        {
+          "key": "detail.full",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.4510978973037854,
+          "V": 0.6308480332760407,
+          "noise": 0.21147764769324653
+        },
+        {
+          "key": "detail.left",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.20592313731836062,
+          "V": 0.4784963271692887,
+          "noise": 0.15323138157753596
+        },
+        {
+          "key": "detail.right",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.34285553820835063,
+          "V": 0.6144214954826901,
+          "noise": 0.18379500128028425
+        },
+        {
+          "key": "detail.right",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 0.16081562129596375,
+          "B": 0.04462845673962108,
+          "V": 0.05602126251426877,
+          "noise": 0.03384372238608487
+        },
+        {
+          "key": "detail.seam",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.44252168574514583,
+          "V": 0.5112514268097837,
+          "noise": 0.1106439410873179
+        },
+        {
+          "key": "detail.seam",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 0.3111597497143619,
+          "B": 0.14190765834427121,
+          "V": 0.157463970560401,
+          "noise": 0.024189204484150607
+        }
+      ],
+      "verdict": {
+        "structure": "regression",
+        "desert": "regression"
+      }
+    }
+  ],
+  "display": [
+    {
+      "api": "webgl2",
+      "id": "basin",
+      "host": "editor",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 8583.469999969006,
+      "selected": 11029.179999947548,
+      "steadyFromSelection": 2028.5650000572205,
+      "submissions": 66,
+      "firstBound": 12515.714999973774,
+      "bound": 3,
+      "editP95": 44.735000014305115,
+      "undoP95": 31.64500004053116,
+      "actualDisplay": null
+    },
+    {
+      "api": "webgl2",
+      "id": "basin-fhd",
+      "host": "editor",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 8440.405000030994,
+      "selected": 11167.355000019073,
+      "steadyFromSelection": 2033.6399999856949,
+      "submissions": 62,
+      "firstBound": 12737.835000038147,
+      "bound": 2,
+      "editP95": 31.769999980926514,
+      "undoP95": 31.350000023841858,
+      "actualDisplay": null
+    },
+    {
+      "api": "webgl2",
+      "id": "detail",
+      "host": "editor",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 8509.969999969006,
+      "selected": 10640.620000004768,
+      "steadyFromSelection": 2050.5550000071526,
+      "submissions": 48,
+      "firstBound": null,
+      "bound": 0,
+      "editP95": 87.23500001430511,
+      "undoP95": 81.125,
+      "actualDisplay": null
+    },
+    {
+      "api": "webgl2",
+      "id": "tower",
+      "host": "editor",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 1528.3349999785423,
+      "selected": 2857.7450000047684,
+      "steadyFromSelection": 2063.9200000166893,
+      "submissions": 39,
+      "firstBound": null,
+      "bound": 0,
+      "editP95": 47.00499999523163,
+      "undoP95": 44.50499999523163,
+      "actualDisplay": null
+    },
+    {
+      "api": "webgl2",
+      "id": "tower-fhd",
+      "host": "editor",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 1665.1549999713898,
+      "selected": 5173.495000004768,
+      "steadyFromSelection": 2013.5949999690056,
+      "submissions": 32,
+      "firstBound": null,
+      "bound": 0,
+      "editP95": 44.32499998807907,
+      "undoP95": 45.69500005245209,
+      "actualDisplay": null
+    },
+    {
+      "api": "webgpu",
+      "id": "basin",
+      "host": "editor",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 9907.195000052452,
+      "selected": 13786.620000004768,
+      "steadyFromSelection": 2016.6700000166893,
+      "submissions": 100,
+      "firstBound": 14176.300000011921,
+      "bound": 3,
+      "editP95": 88.05500000715256,
+      "undoP95": 42.235000014305115,
+      "actualDisplay": null
+    },
+    {
+      "api": "webgpu",
+      "id": "basin-fhd",
+      "host": "editor",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 9658.735000014305,
+      "selected": 13513.274999976158,
+      "steadyFromSelection": 2035.710000038147,
+      "submissions": 103,
+      "firstBound": 13796.055000007153,
+      "bound": 3,
+      "editP95": 60.785000026226044,
+      "undoP95": 58.02499997615814,
+      "actualDisplay": null
+    },
+    {
+      "api": "webgpu",
+      "id": "detail",
+      "host": "editor",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 9578.474999964237,
+      "selected": 13472.479999959469,
+      "steadyFromSelection": 2005.8900000452995,
+      "submissions": 98,
+      "firstBound": 14111.789999961853,
+      "bound": 3,
+      "editP95": 64.30500000715256,
+      "undoP95": 68.3649999499321,
+      "actualDisplay": null
+    },
+    {
+      "api": "webgpu",
+      "id": "tower",
+      "host": "editor",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 2615.7900000214577,
+      "selected": 7546.990000009537,
+      "steadyFromSelection": 2056.3700000047684,
+      "submissions": 57,
+      "firstBound": 7689.975000023842,
+      "bound": 2,
+      "editP95": 70.40500003099442,
+      "undoP95": 68.08000004291534,
+      "actualDisplay": null
+    },
+    {
+      "api": "webgpu",
+      "id": "tower-fhd",
+      "host": "editor",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 2660.5599999427795,
+      "selected": 7793.024999976158,
+      "steadyFromSelection": 2012.6549999713898,
+      "submissions": 59,
+      "firstBound": 7905.929999947548,
+      "bound": 2,
+      "editP95": 69.73500001430511,
+      "undoP95": 71.34499996900558,
+      "actualDisplay": null
+    },
+    {
+      "api": "webgl2",
+      "id": "basin",
+      "host": "standalone",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 8512.349999964237,
+      "selected": 11398.344999969006,
+      "steadyFromSelection": 2049.675000011921,
+      "submissions": 57,
+      "firstBound": 13006.439999997616,
+      "bound": 2,
+      "editP95": 44.66500002145767,
+      "undoP95": 31.259999990463257,
+      "actualDisplay": null,
+      "photo": {
+        "name": "standalone-webgl2-basin-edit.png",
+        "sha256": "04e2f230493187e73e1c9fe9cf1895e2ce8d51b5e9a4bdb9e686bfb0ffc2f247",
+        "end": [
+          13987.699999988079,
+          225
+        ]
+      }
+    },
+    {
+      "api": "webgl2",
+      "id": "basin-fhd",
+      "host": "standalone",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 8508.884999990463,
+      "selected": 11589.07999998331,
+      "steadyFromSelection": 2033.1050000190735,
+      "submissions": 56,
+      "firstBound": 13176.4849999547,
+      "bound": 3,
+      "editP95": 36.53999996185303,
+      "undoP95": 31.469999969005585,
+      "actualDisplay": null,
+      "photo": {
+        "name": "standalone-webgl2-basin-fhd-edit.png",
+        "sha256": "09c977805654a490030ed16ecf64ead6dfa0eb7fb95bcd77d4e0e630e4bd7d85",
+        "end": [
+          14024.269999980927,
+          227
+        ]
+      }
+    },
+    {
+      "api": "webgl2",
+      "id": "detail",
+      "host": "standalone",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 8524.850000023842,
+      "selected": 10578.004999995232,
+      "steadyFromSelection": 2035.6299999952316,
+      "submissions": 73,
+      "firstBound": 12438.960000038147,
+      "bound": 1,
+      "editP95": 61.950000047683716,
+      "undoP95": 55.014999985694885,
+      "actualDisplay": null,
+      "photo": {
+        "name": "standalone-webgl2-detail-edit.png",
+        "sha256": "575ed719c61ad3aa12c11dc81ef66d11d3234ea67ee6f42a6479913e881fea01",
+        "end": [
+          13143.564999997616,
+          198
+        ]
+      }
+    },
+    {
+      "api": "webgl2",
+      "id": "tower",
+      "host": "standalone",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 1650.5300000309944,
+      "selected": 5110.110000014305,
+      "steadyFromSelection": 2022.3600000143051,
+      "submissions": 35,
+      "firstBound": null,
+      "bound": 0,
+      "editP95": 51.49500000476837,
+      "undoP95": 43.55000001192093,
+      "actualDisplay": null,
+      "photo": {
+        "name": "standalone-webgl2-tower-edit.png",
+        "sha256": "7100d003f1b10adc531afb2c35e0460b26f0cd34ea2b994ee320408f2e4608e5",
+        "end": [
+          8372.615000009537,
+          252
+        ]
+      }
+    },
+    {
+      "api": "webgl2",
+      "id": "tower-fhd",
+      "host": "standalone",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 1547.9650000333786,
+      "selected": 5695.004999995232,
+      "steadyFromSelection": 2029.0600000023842,
+      "submissions": 42,
+      "firstBound": null,
+      "bound": 0,
+      "editP95": 43.450000047683716,
+      "undoP95": 44.34999996423721,
+      "actualDisplay": null,
+      "photo": {
+        "name": "standalone-webgl2-tower-fhd-edit.png",
+        "sha256": "bda993e88d19c54f244be2872f4bbaead723ce2d046ba59a8b81f5fba034c88c",
+        "end": [
+          8233.074999988079,
+          287
+        ]
+      }
+    },
+    {
+      "api": "webgpu",
+      "id": "basin",
+      "host": "standalone",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 9648.264999985695,
+      "selected": 13407.050000011921,
+      "steadyFromSelection": 2039.3600000143051,
+      "submissions": 101,
+      "firstBound": 13672.774999976158,
+      "bound": 3,
+      "editP95": 83.76500004529953,
+      "undoP95": 48.44999998807907,
+      "actualDisplay": null,
+      "photo": {
+        "name": "standalone-webgpu-basin-edit.png",
+        "sha256": "86ec958d42ee05bb6e239da53b11c107a40acf8e4ca2a06ad8e4e83f4ff31816",
+        "end": [
+          15986.850000023842,
+          354
+        ]
+      }
+    },
+    {
+      "api": "webgpu",
+      "id": "basin-fhd",
+      "host": "standalone",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 9748.650000035763,
+      "selected": 13528.275000035763,
+      "steadyFromSelection": 2044.414999961853,
+      "submissions": 104,
+      "firstBound": 13876.770000040531,
+      "bound": 3,
+      "editP95": 67.12000000476837,
+      "undoP95": 40.780000030994415,
+      "actualDisplay": null,
+      "photo": {
+        "name": "standalone-webgpu-basin-fhd-edit.png",
+        "sha256": "c7f80d1e4b16f774e3c20feb37d2463e590874848b4dd8f0f7a6ebf47b1c653c",
+        "end": [
+          15982.314999997616,
+          355
+        ]
+      }
+    },
+    {
+      "api": "webgpu",
+      "id": "detail",
+      "host": "standalone",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 9869.685000002384,
+      "selected": 13655.32999998331,
+      "steadyFromSelection": 2021.4850000143051,
+      "submissions": 99,
+      "firstBound": 14208.149999976158,
+      "bound": 3,
+      "editP95": 66.39499998092651,
+      "undoP95": 67.77999997138977,
+      "actualDisplay": null,
+      "photo": {
+        "name": "standalone-webgpu-detail-edit.png",
+        "sha256": "44417928cc49443422bb8ca3d83e0cfbd82432373e8460fb062c13c9fbaa2321",
+        "end": [
+          16385.62000000477,
+          364
+        ]
+      }
+    },
+    {
+      "api": "webgpu",
+      "id": "tower",
+      "host": "standalone",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 2577.814999997616,
+      "selected": 7726.699999988079,
+      "steadyFromSelection": 2057.7450000047684,
+      "submissions": 57,
+      "firstBound": 7873.375,
+      "bound": 2,
+      "editP95": 69.43499994277954,
+      "undoP95": 67.8299999833107,
+      "actualDisplay": null,
+      "photo": {
+        "name": "standalone-webgpu-tower-edit.png",
+        "sha256": "728403f2958e564c1d951018e4637fc3317633fad2d3d5d3375f8d07689ccb1d",
+        "end": [
+          10492.495000004768,
+          433
+        ]
+      }
+    },
+    {
+      "api": "webgpu",
+      "id": "tower-fhd",
+      "host": "standalone",
+      "errors": [],
+      "steps": 46,
+      "closed": true,
+      "first": 2566.875,
+      "selected": 7956.799999952316,
+      "steadyFromSelection": 2037.9050000309944,
+      "submissions": 60,
+      "firstBound": 8065.264999985695,
+      "bound": 2,
+      "editP95": 72.60500001907349,
+      "undoP95": 65.85000002384186,
+      "actualDisplay": null,
+      "photo": {
+        "name": "standalone-webgpu-tower-fhd-edit.png",
+        "sha256": "89ce9352f22c8add559d0541400b245a15cdacefd4e986033a88c0b2130162e9",
+        "end": [
+          10534.534999966621,
+          453
+        ]
+      }
+    }
+  ],
+  "timing": [
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "A",
+      "id": "tower-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 91.3329594480994,
+        "p95": 94.46052725814219,
+        "max": 94.46052725814219
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 21.665000021457672,
+        "p95": 22.985000014305115,
+        "max": 22.985000014305115
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 8.84736,
+        "p95": 9.764864000000001,
+        "max": 9.764864000000001
+      },
+      "timedFrames": 2878,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 1594.1850000023842,
+        "p95": 1636.410000026226,
+        "max": 1636.410000026226
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 135575044,
+        "p95": 135575044,
+        "max": 135575044
+      },
+      "reasons": {
+        "off": 5760
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "B",
+      "id": "tower-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 4,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 58.20792453513733,
+        "p95": 79.93214105859295,
+        "max": 79.93214105859295
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 36.73499995470047,
+        "p95": 46.56999999284744,
+        "max": 46.56999999284744
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 18.087936000000003,
+        "p95": 23.330816,
+        "max": 23.330816
+      },
+      "timedFrames": 2878,
+      "updateP95": {
+        "n": 5,
+        "p50": 5.111808,
+        "p95": 6.619135999999999,
+        "max": 6.619135999999999
+      },
+      "timedUpdateFrames": 89,
+      "startup": {
+        "n": 2,
+        "p50": 1337.6049999594688,
+        "p95": 2224.2549999952316,
+        "max": 2224.2549999952316
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 1,
+        "p50": 7440.044999957085,
+        "p95": 7440.044999957085,
+        "max": 7440.044999957085
+      },
+      "admitted": 180,
+      "published": {
+        "n": 2,
+        "p50": 0,
+        "p95": 12,
+        "max": 12
+      },
+      "bound": 1899,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 153024860,
+        "p95": 153024860,
+        "max": 153024860
+      },
+      "reasons": {
+        "off": 898,
+        "unmeasured": 4,
+        "ready": 183,
+        "estimate": 757,
+        "foreground": 3918
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "V",
+      "id": "tower-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 2,
+      "completedPhases": 8,
+      "ratePassed": 1,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 54.40817863130902,
+        "p95": 70.18571393708666,
+        "max": 70.18571393708666
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 47.669999957084656,
+        "p95": 53.08499997854233,
+        "max": 53.08499997854233
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 17.235968,
+        "p95": 19.791871999999998,
+        "max": 19.791871999999998
+      },
+      "timedFrames": 2878,
+      "updateP95": {
+        "n": 3,
+        "p50": 5.767168,
+        "p95": 5.8982399999999995,
+        "max": 5.8982399999999995
+      },
+      "timedUpdateFrames": 42,
+      "startup": {
+        "n": 2,
+        "p50": 2264.8700000047684,
+        "p95": 2427.910000026226,
+        "max": 2427.910000026226
+      },
+      "selection": {
+        "n": 2,
+        "p50": 7623.875,
+        "p95": 8082.950000047684,
+        "max": 8082.950000047684
+      },
+      "initialBound": {
+        "n": 1,
+        "p50": 7731.975000023842,
+        "p95": 7731.975000023842,
+        "max": 7731.975000023842
+      },
+      "admitted": 68,
+      "published": {
+        "n": 2,
+        "p50": 0,
+        "p95": 20,
+        "max": 20
+      },
+      "bound": 920,
+      "recordedBytes": {
+        "n": 8,
+        "p50": 30170540,
+        "p95": 30170540,
+        "max": 30170540
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 177990876,
+        "p95": 177990876,
+        "max": 177990876
+      },
+      "reasons": {
+        "off": 796,
+        "unmeasured": 4,
+        "ready": 75,
+        "estimate": 1171,
+        "foreground": 3714
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "A",
+      "id": "basin-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 104.43090602885155,
+        "p95": 159.03156632997886,
+        "max": 159.03156632997886
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 13.5,
+        "p95": 21.689999997615814,
+        "max": 21.689999997615814
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 4.980736,
+        "p95": 7.929855999999998,
+        "max": 7.929855999999998
+      },
+      "timedFrames": 2881,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 8001.25,
+        "p95": 9476.32999998331,
+        "max": 9476.32999998331
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 200860676,
+        "p95": 200860676,
+        "max": 200860676
+      },
+      "reasons": {
+        "off": 5760
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "B",
+      "id": "basin-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 117.91369832447039,
+        "p95": 135.04122607787676,
+        "max": 135.04122607787676
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 17.74500000476837,
+        "p95": 18.644999980926514,
+        "max": 18.644999980926514
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 6.815744,
+        "p95": 7.405568,
+        "max": 7.405568
+      },
+      "timedFrames": 2879,
+      "updateP95": {
+        "n": 7,
+        "p50": 4.128768000000001,
+        "p95": 4.58752,
+        "max": 4.58752
+      },
+      "timedUpdateFrames": 279,
+      "startup": {
+        "n": 2,
+        "p50": 8064.939999997616,
+        "p95": 8505.475000023842,
+        "max": 8505.475000023842
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 2,
+        "p50": 11575.224999964237,
+        "p95": 12674.935000002384,
+        "max": 12674.935000002384
+      },
+      "admitted": 561,
+      "published": {
+        "n": 2,
+        "p50": 27,
+        "p95": 27,
+        "max": 27
+      },
+      "bound": 4609,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 218310492,
+        "p95": 218310492,
+        "max": 218310492
+      },
+      "reasons": {
+        "off": 1031,
+        "unmeasured": 4,
+        "ready": 2005,
+        "estimate": 2720
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "V",
+      "id": "basin-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 2,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 98.17401788407375,
+        "p95": 110.05301371574122,
+        "max": 110.05301371574122
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 29.6149999499321,
+        "p95": 30.774999976158142,
+        "max": 30.774999976158142
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 6.8157440000000005,
+        "p95": 7.4711039999999995,
+        "max": 7.4711039999999995
+      },
+      "timedFrames": 2881,
+      "updateP95": {
+        "n": 8,
+        "p50": 4.063232000000001,
+        "p95": 5.57056,
+        "max": 5.57056
+      },
+      "timedUpdateFrames": 183,
+      "startup": {
+        "n": 2,
+        "p50": 8362.460000038147,
+        "p95": 8638.155000030994,
+        "max": 8638.155000030994
+      },
+      "selection": {
+        "n": 2,
+        "p50": 10219.710000038147,
+        "p95": 10982.389999985695,
+        "max": 10982.389999985695
+      },
+      "initialBound": {
+        "n": 2,
+        "p50": 10393.730000019073,
+        "p95": 11200.930000007153,
+        "max": 11200.930000007153
+      },
+      "admitted": 177,
+      "published": {
+        "n": 2,
+        "p50": 41,
+        "p95": 43,
+        "max": 43
+      },
+      "bound": 699,
+      "recordedBytes": {
+        "n": 8,
+        "p50": 42394748,
+        "p95": 42394748,
+        "max": 42394748
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 243267868,
+        "p95": 243267868,
+        "max": 243267868
+      },
+      "reasons": {
+        "off": 540,
+        "unmeasured": 4,
+        "ready": 271,
+        "estimate": 4945
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "A",
+      "id": "tower",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 83.6673043534694,
+        "p95": 87.84307976114414,
+        "max": 87.84307976114414
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 23.469999969005585,
+        "p95": 29.775000035762787,
+        "max": 29.775000035762787
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 9.699328,
+        "p95": 13.565952000000001,
+        "max": 13.565952000000001
+      },
+      "timedFrames": 2878,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 1686.3050000071526,
+        "p95": 2331.7849999666214,
+        "max": 2331.7849999666214
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 155545740,
+        "p95": 155545740,
+        "max": 155545740
+      },
+      "reasons": {
+        "off": 5760
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "B",
+      "id": "tower",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 63.41033853079267,
+        "p95": 72.8254660225268,
+        "max": 72.8254660225268
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 32.37999999523163,
+        "p95": 34.74500000476837,
+        "max": 34.74500000476837
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 12.845056000000001,
+        "p95": 15.859712,
+        "max": 15.859712
+      },
+      "timedFrames": 2878,
+      "updateP95": {
+        "n": 4,
+        "p50": 6.029312,
+        "p95": 6.750208,
+        "max": 6.750208
+      },
+      "timedUpdateFrames": 198,
+      "startup": {
+        "n": 2,
+        "p50": 1685.4550000429153,
+        "p95": 1775.4799999594688,
+        "max": 1775.4799999594688
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 1,
+        "p50": 7719.205000042915,
+        "p95": 7719.205000042915,
+        "max": 7719.205000042915
+      },
+      "admitted": 400,
+      "published": {
+        "n": 2,
+        "p50": 0,
+        "p95": 31,
+        "max": 31
+      },
+      "bound": 2405,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 176067556,
+        "p95": 176067556,
+        "max": 176067556
+      },
+      "reasons": {
+        "off": 852,
+        "unmeasured": 4,
+        "ready": 400,
+        "estimate": 2039,
+        "foreground": 2465
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "V",
+      "id": "tower",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 2,
+      "completedPhases": 8,
+      "ratePassed": 1,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 53.83346292549731,
+        "p95": 64.18691515383813,
+        "max": 64.18691515383813
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 45.64500004053116,
+        "p95": 51.66500002145767,
+        "max": 51.66500002145767
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 13.631488000000001,
+        "p95": 18.350080000000002,
+        "max": 18.350080000000002
+      },
+      "timedFrames": 2878,
+      "updateP95": {
+        "n": 4,
+        "p50": 6.2259199999999995,
+        "p95": 6.422528000000001,
+        "max": 6.422528000000001
+      },
+      "timedUpdateFrames": 209,
+      "startup": {
+        "n": 2,
+        "p50": 1341.3100000023842,
+        "p95": 2187.7950000166893,
+        "max": 2187.7950000166893
+      },
+      "selection": {
+        "n": 2,
+        "p50": 6156.615000009537,
+        "p95": 7142.925000011921,
+        "max": 7142.925000011921
+      },
+      "initialBound": {
+        "n": 1,
+        "p50": 7307.780000030994,
+        "p95": 7307.780000030994,
+        "max": 7307.780000030994
+      },
+      "admitted": 324,
+      "published": {
+        "n": 2,
+        "p50": 0,
+        "p95": 39,
+        "max": 39
+      },
+      "bound": 1036,
+      "recordedBytes": {
+        "n": 8,
+        "p50": 34778540,
+        "p95": 34778540,
+        "max": 34778540
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 205641572,
+        "p95": 205641572,
+        "max": 205641572
+      },
+      "reasons": {
+        "off": 674,
+        "unmeasured": 4,
+        "ready": 333,
+        "estimate": 2176,
+        "foreground": 2573
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "A",
+      "id": "basin",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 115.24864614894409,
+        "p95": 144.88825568868498,
+        "max": 144.88825568868498
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 14.7049999833107,
+        "p95": 21.115000009536743,
+        "max": 21.115000009536743
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 5.57056,
+        "p95": 9.633791999999998,
+        "max": 9.633791999999998
+      },
+      "timedFrames": 2881,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 8168.1400000452995,
+        "p95": 9883.72000002861,
+        "max": 9883.72000002861
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 238029628,
+        "p95": 238029628,
+        "max": 238029628
+      },
+      "reasons": {
+        "off": 5760
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "B",
+      "id": "basin",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 101.06227839899854,
+        "p95": 125.10799046755743,
+        "max": 125.10799046755743
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 20.139999985694885,
+        "p95": 25.025000035762787,
+        "max": 25.025000035762787
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 8.585216,
+        "p95": 11.337728,
+        "max": 11.337728
+      },
+      "timedFrames": 2878,
+      "updateP95": {
+        "n": 8,
+        "p50": 5.505024000000001,
+        "p95": 8.454144,
+        "max": 8.454144
+      },
+      "timedUpdateFrames": 288,
+      "startup": {
+        "n": 2,
+        "p50": 8200.25,
+        "p95": 8599.409999966621,
+        "max": 8599.409999966621
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 2,
+        "p50": 12838.194999992847,
+        "p95": 13704.669999957085,
+        "max": 13704.669999957085
+      },
+      "admitted": 579,
+      "published": {
+        "n": 2,
+        "p50": 27,
+        "p95": 28,
+        "max": 28
+      },
+      "bound": 4522,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 261199124,
+        "p95": 261199124,
+        "max": 261199124
+      },
+      "reasons": {
+        "off": 1164,
+        "unmeasured": 4,
+        "ready": 1797,
+        "estimate": 2795
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "V",
+      "id": "basin",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 2,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 87.20346727800516,
+        "p95": 106.83482874780523,
+        "max": 106.83482874780523
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 31.644999980926514,
+        "p95": 33.49500000476837,
+        "max": 33.49500000476837
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 8,
+        "p50": 8.519680000000001,
+        "p95": 11.272192,
+        "max": 11.272192
+      },
+      "timedFrames": 2879,
+      "updateP95": {
+        "n": 8,
+        "p50": 5.5705599999999995,
+        "p95": 8.257536,
+        "max": 8.257536
+      },
+      "timedUpdateFrames": 84,
+      "startup": {
+        "n": 2,
+        "p50": 8488.65499997139,
+        "p95": 8987.794999957085,
+        "max": 8987.794999957085
+      },
+      "selection": {
+        "n": 2,
+        "p50": 10361.425000011921,
+        "p95": 12262.685000002384,
+        "max": 12262.685000002384
+      },
+      "initialBound": {
+        "n": 2,
+        "p50": 10685.055000007153,
+        "p95": 12424.334999978542,
+        "max": 12424.334999978542
+      },
+      "admitted": 176,
+      "published": {
+        "n": 2,
+        "p50": 40,
+        "p95": 44,
+        "max": 44
+      },
+      "bound": 582,
+      "recordedBytes": {
+        "n": 8,
+        "p50": 50974268,
+        "p95": 50974268,
+        "max": 50974268
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 294736020,
+        "p95": 294736020,
+        "max": 294736020
+      },
+      "reasons": {
+        "off": 590,
+        "unmeasured": 4,
+        "ready": 336,
+        "estimate": 4830
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "A",
+      "id": "detail",
+      "sessions": 1,
+      "complete": 1,
+      "validRows": 2880,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 4,
+      "ratePassed": 4,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 4,
+        "p50": 84.23903969823853,
+        "p95": 100.38884971724879,
+        "max": 100.38884971724879
+      },
+      "p95Ms": {
+        "n": 4,
+        "p50": 26.405000030994415,
+        "p95": 27.50499999523163,
+        "max": 27.50499999523163
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 4,
+        "p50": 11.337728,
+        "p95": 12.320768000000001,
+        "max": 12.320768000000001
+      },
+      "timedFrames": 1439,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 1,
+        "p50": 9557.865000009537,
+        "p95": 9557.865000009537,
+        "max": 9557.865000009537
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 4,
+        "p50": 235718780,
+        "p95": 235718780,
+        "max": 235718780
+      },
+      "reasons": {
+        "off": 2880
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "B",
+      "id": "detail",
+      "sessions": 1,
+      "complete": 1,
+      "validRows": 2880,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 4,
+      "ratePassed": 4,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 4,
+        "p50": 64.86061282903638,
+        "p95": 72.5797456072773,
+        "max": 72.5797456072773
+      },
+      "p95Ms": {
+        "n": 4,
+        "p50": 33.560000002384186,
+        "p95": 33.94499999284744,
+        "max": 33.94499999284744
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 4,
+        "p50": 15.269888,
+        "p95": 15.663103999999999,
+        "max": 15.663103999999999
+      },
+      "timedFrames": 1439,
+      "updateP95": {
+        "n": 2,
+        "p50": 1.2451840000000018,
+        "p95": 8.257535999999998,
+        "max": 8.257535999999998
+      },
+      "timedUpdateFrames": 8,
+      "startup": {
+        "n": 1,
+        "p50": 8481.344999969006,
+        "p95": 8481.344999969006,
+        "max": 8481.344999969006
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 1,
+        "p50": 31690.47999995947,
+        "p95": 31690.47999995947,
+        "max": 31690.47999995947
+      },
+      "admitted": 17,
+      "published": {
+        "n": 1,
+        "p50": 1,
+        "p95": 1,
+        "max": 1
+      },
+      "bound": 1318,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 4,
+        "p50": 258531796,
+        "p95": 258531796,
+        "max": 258531796
+      },
+      "reasons": {
+        "off": 422,
+        "unmeasured": 2,
+        "ready": 17,
+        "estimate": 50,
+        "foreground": 2389
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "policy": "V",
+      "id": "detail",
+      "sessions": 1,
+      "complete": 1,
+      "validRows": 2880,
+      "partialRows": 0,
+      "unselected": 1,
+      "completedPhases": 4,
+      "ratePassed": 4,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 4,
+        "p50": 75.65733226353795,
+        "p95": 78.81676199026688,
+        "max": 78.81676199026688
+      },
+      "p95Ms": {
+        "n": 4,
+        "p50": 40.4650000333786,
+        "p95": 40.77500003576279,
+        "max": 40.77500003576279
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 4,
+        "p50": 9.371648,
+        "p95": 9.502719999999998,
+        "max": 9.502719999999998
+      },
+      "timedFrames": 1440,
+      "updateP95": {
+        "n": 4,
+        "p50": 5.177344000000001,
+        "p95": 6.291456,
+        "max": 6.291456
+      },
+      "timedUpdateFrames": 112,
+      "startup": {
+        "n": 1,
+        "p50": 8482.225000023842,
+        "p95": 8482.225000023842,
+        "max": 8482.225000023842
+      },
+      "selection": {
+        "n": 1,
+        "p50": 10053.5150000453,
+        "p95": 10053.5150000453,
+        "max": 10053.5150000453
+      },
+      "initialBound": {
+        "n": 1,
+        "p50": 10486.2650000453,
+        "p95": 10486.2650000453,
+        "max": 10486.2650000453
+      },
+      "admitted": 92,
+      "published": {
+        "n": 1,
+        "p50": 44,
+        "p95": 44,
+        "max": 44
+      },
+      "bound": 376,
+      "recordedBytes": {
+        "n": 4,
+        "p50": 50439548,
+        "p95": 50439548,
+        "max": 50439548
+      },
+      "resourceBytes": {
+        "n": 4,
+        "p50": 291533972,
+        "p95": 291533972,
+        "max": 291533972
+      },
+      "reasons": {
+        "off": 157,
+        "unmeasured": 2,
+        "ready": 292,
+        "estimate": 2429
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "A",
+      "id": "tower-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 79.66419161074677,
+        "p95": 93.86557770429377,
+        "max": 93.86557770429377
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 22.790000021457672,
+        "p95": 29.469999969005585,
+        "max": 29.469999969005585
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 931.1000000238419,
+        "p95": 1217.550000011921,
+        "max": 1217.550000011921
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 129964556,
+        "p95": 129964556,
+        "max": 129964556
+      },
+      "reasons": {
+        "off": 5760
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "B",
+      "id": "tower-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 66.43293484356386,
+        "p95": 83.76951150910432,
+        "max": 83.76951150910432
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 27.939999997615814,
+        "p95": 31.985000014305115,
+        "max": 31.985000014305115
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 989.8799999952316,
+        "p95": 1254.1949999928474,
+        "max": 1254.1949999928474
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 2,
+      "published": {
+        "n": 2,
+        "p50": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 147414372,
+        "p95": 147414372,
+        "max": 147414372
+      },
+      "reasons": {
+        "off": 214,
+        "unmeasured": 4,
+        "foreground": 5539,
+        "ready": 2,
+        "estimate": 1
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "V",
+      "id": "tower-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 2,
+      "completedPhases": 8,
+      "ratePassed": 3,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 52.28090917884428,
+        "p95": 65.24030253705936,
+        "max": 65.24030253705936
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 43.839999973773956,
+        "p95": 49.644999980926514,
+        "max": 49.644999980926514
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 1016.7900000214577,
+        "p95": 1248.8949999809265,
+        "max": 1248.8949999809265
+      },
+      "selection": {
+        "n": 2,
+        "p50": 5485.175000011921,
+        "p95": 5590.314999997616,
+        "max": 5590.314999997616
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 2,
+        "p50": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 8,
+        "p50": 30170596,
+        "p95": 30170596,
+        "max": 30170596
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 172380388,
+        "p95": 172380388,
+        "max": 172380388
+      },
+      "reasons": {
+        "off": 523,
+        "unmeasured": 4,
+        "foreground": 5233
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "A",
+      "id": "basin-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 164.15731247793616,
+        "p95": 183.1485502873615,
+        "max": 183.1485502873615
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 14.560000002384186,
+        "p95": 16.189999997615814,
+        "max": 16.189999997615814
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 7888.7300000190735,
+        "p95": 8135.52999997139,
+        "max": 8135.52999997139
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 195291212,
+        "p95": 195291212,
+        "max": 195291212
+      },
+      "reasons": {
+        "off": 5760
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "B",
+      "id": "basin-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 107.72164965420586,
+        "p95": 117.0061717100858,
+        "max": 117.0061717100858
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 19.97999995946884,
+        "p95": 21.3299999833107,
+        "max": 21.3299999833107
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 1,
+        "p50": 27.567114,
+        "p95": 27.567114,
+        "max": 27.567114
+      },
+      "timedFrames": 1,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 8101.240000009537,
+        "p95": 9166.814999997616,
+        "max": 9166.814999997616
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 2,
+        "p50": 12369.064999997616,
+        "p95": 13560.509999990463,
+        "max": 13560.509999990463
+      },
+      "admitted": 457,
+      "published": {
+        "n": 2,
+        "p50": 19,
+        "p95": 25,
+        "max": 25
+      },
+      "bound": 4996,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 212741028,
+        "p95": 212741028,
+        "max": 212741028
+      },
+      "reasons": {
+        "off": 535,
+        "unmeasured": 86,
+        "foreground": 3608,
+        "ready": 1134,
+        "estimate": 397
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "V",
+      "id": "basin-fhd",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 2,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 93.23126735458386,
+        "p95": 102.1507782424562,
+        "max": 102.1507782424562
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 26.6700000166893,
+        "p95": 29.319999992847443,
+        "max": 29.319999992847443
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 8056.490000009537,
+        "p95": 8057.97000002861,
+        "max": 8057.97000002861
+      },
+      "selection": {
+        "n": 2,
+        "p50": 9605.504999995232,
+        "p95": 10781.430000007153,
+        "max": 10781.430000007153
+      },
+      "initialBound": {
+        "n": 2,
+        "p50": 11413.784999966621,
+        "p95": 12016.060000002384,
+        "max": 12016.060000002384
+      },
+      "admitted": 303,
+      "published": {
+        "n": 2,
+        "p50": 17,
+        "p95": 52,
+        "max": 52
+      },
+      "bound": 528,
+      "recordedBytes": {
+        "n": 8,
+        "p50": 42394832,
+        "p95": 42394832,
+        "max": 42394832
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 237698404,
+        "p95": 237698404,
+        "max": 237698404
+      },
+      "reasons": {
+        "off": 314,
+        "unmeasured": 46,
+        "foreground": 4848,
+        "ready": 352,
+        "estimate": 200
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "A",
+      "id": "tower",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 1,
+      "fps": {
+        "n": 8,
+        "p50": 76.94139238257041,
+        "p95": 113.92030015479462,
+        "max": 113.92030015479462
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 22.7950000166893,
+        "p95": 29.99500000476837,
+        "max": 29.99500000476837
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 970.3249999880791,
+        "p95": 1209.5900000333786,
+        "max": 1209.5900000333786
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 148910156,
+        "p95": 148910156,
+        "max": 148910156
+      },
+      "reasons": {
+        "off": 5760
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "B",
+      "id": "tower",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 63.009929103006975,
+        "p95": 75.27763207348735,
+        "max": 75.27763207348735
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 28.589999973773956,
+        "p95": 35.65499997138977,
+        "max": 35.65499997138977
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 1,
+        "p50": 37.247197,
+        "p95": 37.247197,
+        "max": 37.247197
+      },
+      "timedFrames": 1,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 1083.010000050068,
+        "p95": 1375.7950000166893,
+        "max": 1375.7950000166893
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 2,
+        "p50": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 169431972,
+        "p95": 169431972,
+        "max": 169431972
+      },
+      "reasons": {
+        "off": 572,
+        "unmeasured": 4,
+        "foreground": 5180,
+        "estimate": 4
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "V",
+      "id": "tower",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 2,
+      "completedPhases": 8,
+      "ratePassed": 4,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 52.46080579517711,
+        "p95": 61.61318573599292,
+        "max": 61.61318573599292
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 42.5,
+        "p95": 49.36500000953674,
+        "max": 49.36500000953674
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 1048.6049999594688,
+        "p95": 1354.039999961853,
+        "max": 1354.039999961853
+      },
+      "selection": {
+        "n": 2,
+        "p50": 4601.639999985695,
+        "p95": 5727.15499997139,
+        "max": 5727.15499997139
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 2,
+        "p50": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 8,
+        "p50": 34778596,
+        "p95": 34778596,
+        "max": 34778596
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 199005988,
+        "p95": 199005988,
+        "max": 199005988
+      },
+      "reasons": {
+        "off": 428,
+        "unmeasured": 4,
+        "foreground": 5328
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "A",
+      "id": "basin",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 124.05620660513699,
+        "p95": 141.98668800692195,
+        "max": 141.98668800692195
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 16.32499998807907,
+        "p95": 24.4099999666214,
+        "max": 24.4099999666214
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 8315.800000011921,
+        "p95": 8380.444999992847,
+        "max": 8380.444999992847
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 230556284,
+        "p95": 230556284,
+        "max": 230556284
+      },
+      "reasons": {
+        "off": 5760
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "B",
+      "id": "basin",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 96.69768658496265,
+        "p95": 104.87646383982782,
+        "max": 104.87646383982782
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 21.780000030994415,
+        "p95": 31.224999964237213,
+        "max": 31.224999964237213
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 8021.514999985695,
+        "p95": 8487.894999980927,
+        "max": 8487.894999980927
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 1,
+        "p50": 12753.839999973774,
+        "p95": 12753.839999973774,
+        "max": 12753.839999973774
+      },
+      "admitted": 99,
+      "published": {
+        "n": 2,
+        "p50": 0,
+        "p95": 9,
+        "max": 9
+      },
+      "bound": 2563,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 253725780,
+        "p95": 253725780,
+        "max": 253725780
+      },
+      "reasons": {
+        "off": 543,
+        "unmeasured": 23,
+        "foreground": 4070,
+        "ready": 102,
+        "estimate": 1022
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "V",
+      "id": "basin",
+      "sessions": 2,
+      "complete": 2,
+      "validRows": 5760,
+      "partialRows": 0,
+      "unselected": 2,
+      "completedPhases": 8,
+      "ratePassed": 8,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 8,
+        "p50": 70.91817334911885,
+        "p95": 85.21991538451708,
+        "max": 85.21991538451708
+      },
+      "p95Ms": {
+        "n": 8,
+        "p50": 32.8850000500679,
+        "p95": 36.81999999284744,
+        "max": 36.81999999284744
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 1,
+        "p50": 29.240198,
+        "p95": 29.240198,
+        "max": 29.240198
+      },
+      "timedFrames": 1,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 2,
+        "p50": 8139.069999992847,
+        "p95": 8873.899999976158,
+        "max": 8873.899999976158
+      },
+      "selection": {
+        "n": 2,
+        "p50": 10125.305000007153,
+        "p95": 12128.310000002384,
+        "max": 12128.310000002384
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 8,
+      "published": {
+        "n": 2,
+        "p50": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 8,
+        "p50": 50974352,
+        "p95": 50974352,
+        "max": 50974352
+      },
+      "resourceBytes": {
+        "n": 8,
+        "p50": 287262676,
+        "p95": 287262676,
+        "max": 287262676
+      },
+      "reasons": {
+        "off": 378,
+        "unmeasured": 5,
+        "foreground": 5364,
+        "ready": 8,
+        "estimate": 5
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "A",
+      "id": "detail",
+      "sessions": 1,
+      "complete": 1,
+      "validRows": 2880,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 4,
+      "ratePassed": 4,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 4,
+        "p50": 91.19337116816,
+        "p95": 94.29328884843216,
+        "max": 94.29328884843216
+      },
+      "p95Ms": {
+        "n": 4,
+        "p50": 24.650000035762787,
+        "p95": 25.075000047683716,
+        "max": 25.075000047683716
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 1,
+        "p50": 7996.284999966621,
+        "p95": 7996.284999966621,
+        "max": 7996.284999966621
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 0,
+      "published": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 4,
+        "p50": 228362284,
+        "p95": 228362284,
+        "max": 228362284
+      },
+      "reasons": {
+        "off": 2880
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "B",
+      "id": "detail",
+      "sessions": 1,
+      "complete": 1,
+      "validRows": 2880,
+      "partialRows": 0,
+      "unselected": 0,
+      "completedPhases": 4,
+      "ratePassed": 4,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 4,
+        "p50": 74.9716640475305,
+        "p95": 78.08720027001816,
+        "max": 78.08720027001816
+      },
+      "p95Ms": {
+        "n": 4,
+        "p50": 29.689999997615814,
+        "p95": 30.259999990463257,
+        "max": 30.259999990463257
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 1,
+        "p50": 8247.699999988079,
+        "p95": 8247.699999988079,
+        "max": 8247.699999988079
+      },
+      "selection": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 3,
+      "published": {
+        "n": 1,
+        "p50": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "resourceBytes": {
+        "n": 4,
+        "p50": 251175300,
+        "p95": 251175300,
+        "max": 251175300
+      },
+      "reasons": {
+        "off": 224,
+        "unmeasured": 2,
+        "foreground": 2646,
+        "estimate": 5,
+        "ready": 3
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "V",
+      "id": "detail",
+      "sessions": 1,
+      "complete": 1,
+      "validRows": 2880,
+      "partialRows": 0,
+      "unselected": 1,
+      "completedPhases": 4,
+      "ratePassed": 2,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 4,
+        "p50": 58.41733703061531,
+        "p95": 61.381379842987016,
+        "max": 61.381379842987016
+      },
+      "p95Ms": {
+        "n": 4,
+        "p50": 45.89500004053116,
+        "p95": 48.54000002145767,
+        "max": 48.54000002145767
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 1,
+        "p50": 7983.419999957085,
+        "p95": 7983.419999957085,
+        "max": 7983.419999957085
+      },
+      "selection": {
+        "n": 1,
+        "p50": 10136.769999980927,
+        "p95": 10136.769999980927,
+        "max": 10136.769999980927
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 2,
+      "published": {
+        "n": 1,
+        "p50": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 4,
+        "p50": 50439632,
+        "p95": 50439632,
+        "max": 50439632
+      },
+      "resourceBytes": {
+        "n": 4,
+        "p50": 284177476,
+        "p95": 284177476,
+        "max": 284177476
+      },
+      "reasons": {
+        "off": 153,
+        "unmeasured": 2,
+        "foreground": 2721,
+        "ready": 3,
+        "estimate": 1
+      }
+    }
+  ]
+}

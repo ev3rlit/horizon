@@ -1,0 +1,27 @@
+{
+  "api": "webgl2",
+  "id": "basin",
+  "size": [
+    2582,
+    1080
+  ],
+  "source": [
+    "a3b3995b647595fd8fd9e4a39ec9eeae94945bad7ba59b26ce084f4e47e875c1",
+    "a3b3995b647595fd8fd9e4a39ec9eeae94945bad7ba59b26ce084f4e47e875c1"
+  ],
+  "reference": "82483d7bd24e865014b2908ed8011f2da21205a7272334be49eb2bbdd5940aef",
+  "images": {
+    "indirect": "a5c4a2312b88be3ec981958304555645c25a497d01422fb4558147701b1f97a9",
+    "confidence": "4d281bc64559b87281fbce84de83a6a383e5acc78e8568fb29d5a9918a2df83b"
+  },
+  "valid": 1163085,
+  "positive": 0,
+  "high": 0,
+  "gained": 0,
+  "lost": 0,
+  "unchanged": 0,
+  "absoluteDifference": 0,
+  "lessError": 0,
+  "moreError": 0,
+  "sourceMismatch": 2
+}

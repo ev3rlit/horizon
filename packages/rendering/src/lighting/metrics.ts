@@ -36,21 +36,111 @@ const budget = 1000 / 60
 // Numerical cancellation of two performance.now values must not change an exact boundary.
 const within = (ms: number, max: number) => ms <= max + 1e-9
 
-/** Keep startup rows in the measured interval. An A-only fallback cannot be counted as B. */
+type PolicySample = Readonly<{
+  policy?: string
+  pipeline?: string
+  preparing?: boolean
+  pendingSelection?: boolean
+  support?: number
+  admitted?: number
+  unsupported?: string
+  plan?: string
+  epoch?: number
+  submitted?: number
+  virtual?: { selection?: string | null }
+  proof?: {
+    provider?: string | null
+    receiverPass?: string | null
+    resolvePass?: string | null
+    passSubmit?: number
+    program?: string
+    page?: string
+    sequence?: number
+    version?: { scope: string }
+  }
+  steps?: readonly string[]
+}>
+
+/** Check the actual survey program and submitted passes. Empty lighting support is
+ * valid here. Positive pixel contribution is assessed separately on linear captures. */
+export function validateVirtual(sample: PolicySample) {
+  const { plan, proof, virtual, submitted, epoch, steps } = sample
+  valid(sample.policy === 'virtual' && sample.pipeline === 'virtual', 'policy.pipeline')
+  valid(typeof plan === 'string' && plan.length > 0, 'policy.plan')
+  valid(
+    Number.isSafeInteger(epoch) && epoch! >= 0 && Number.isSafeInteger(submitted) && submitted! >= 0,
+    'policy.receipt',
+  )
+  valid(typeof virtual?.selection === 'string' && virtual.selection.length > 0, 'policy.selection')
+  valid(
+    proof?.provider === 'lighting.surfaceDiffuse' &&
+      proof.receiverPass === 'lighting.observeSurface' &&
+      proof.resolvePass === 'lighting.ambient' &&
+      proof.passSubmit === submitted &&
+      (!steps || (steps.includes(proof.receiverPass) && steps.includes(proof.resolvePass))),
+    'policy.attestation',
+  )
+  valid(
+    typeof proof?.page === 'string' &&
+      proof.page.length > 0 &&
+      typeof proof.program === 'string' &&
+      proof.program.length > 0 &&
+      typeof proof.version?.scope === 'string' &&
+      proof.version.scope.length > 0 &&
+      Number.isSafeInteger(proof.sequence) &&
+      proof.sequence! >= 0 &&
+      virtual?.selection === proof.page + '.' + proof.sequence,
+    'policy.selection.foreign',
+  )
+}
+
+/** Keep startup rows in the measured interval. A fallback cannot count as B or V. */
 export function validatePolicy(
-  rows: readonly { stats?: { policy?: string; preparing?: boolean; unsupported?: string } }[],
-  requested: 'direct' | 'hybrid',
+  rows: readonly { stats?: PolicySample; segment?: string }[],
+  requested: 'direct' | 'hybrid' | 'virtual',
 ) {
   valid(rows.length > 0 && rows[0].stats?.policy === 'direct', 'policy.cold')
   let firstReady = -1
+  let previous = -1
+  let linked = false
   for (const [index, row] of rows.entries()) {
-    const { policy, preparing, unsupported } = row.stats ?? {}
+    const { policy, preparing, unsupported, pipeline, submitted, epoch } = row.stats ?? {}
     valid(!unsupported, 'policy.unsupported ' + (unsupported ?? ''))
-    if (requested === 'hybrid' && policy === 'direct') {
-      valid(firstReady === -1 && (index === 0 || preparing === true), 'policy.fallback')
+    if (pipeline !== undefined) valid(pipeline === policy, 'policy.pipeline')
+    if (requested === 'virtual') {
+      valid(pipeline === policy, 'policy.pipeline')
+      valid(
+        Number.isSafeInteger(epoch) &&
+          epoch! >= 0 &&
+          epoch === rows[0].stats?.epoch &&
+          Number.isSafeInteger(submitted) &&
+          submitted! > previous,
+        'policy.receipt',
+      )
+      previous = submitted!
+    }
+    if (requested !== 'direct' && policy === 'direct') {
+      valid(!row.segment || row.segment === 'cold', 'policy.fallback')
+      valid(!linked && (index === 0 || preparing === true), 'policy.fallback')
       continue
     }
     valid(policy === requested && !preparing, 'policy.mismatch')
+    linked = true
+    // The optional program can run before the first shared page has been
+    // authorized. Keep these submissions visible, but never count them as V.
+    if (requested === 'virtual' && row.stats?.pendingSelection === true) {
+      valid(
+        firstReady === -1 &&
+          row.segment === 'cold' &&
+          row.stats.virtual?.selection === null &&
+          row.stats.support === 0 &&
+          row.stats.admitted === 0 &&
+          row.stats.proof?.passSubmit == null,
+        'policy.selection',
+      )
+      continue
+    }
+    if (requested === 'virtual') validateVirtual(row.stats!)
     if (firstReady === -1) firstReady = index
   }
   valid(firstReady >= 0, 'policy.incomplete')

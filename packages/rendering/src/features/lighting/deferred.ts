@@ -50,19 +50,21 @@ const target = write('scene.color', {
   ...{ as: 'color', stage: 'lighting', mode: 'modify' },
   ...{ blend: 'add', commutes: true },
 } as const)
-const directPass = additiveLight('lighting.direct', {
-  description: 'Sun and lamps.',
-  reads: [
-    read('scene.depth', { as: 'depth' }),
-    read('lighting.shadow', { as: 'shadow', optional: true }),
-  ],
-  writes: [target],
-  program: {
-    uses: [
-      ...['frame.position', 'frame.facet', 'gbuffer.surface', 'lighting.surface', 'lighting.sun'],
-      ...['lighting.local', 'sun.visibility'],
+/** Reuse the same linear kernels for the unclipped diagnostic attachments. */
+export function directLighting(limit = true) {
+  return additiveLight('lighting.direct', {
+    description: 'Sun and lamps.',
+    reads: [
+      read('scene.depth', { as: 'depth' }),
+      read('lighting.shadow', { as: 'shadow', optional: true }),
     ],
-    code: wgsl`
+    writes: [target],
+    program: {
+      uses: [
+        ...['frame.position', 'frame.facet', 'gbuffer.surface', 'lighting.surface', 'lighting.sun'],
+        ...['lighting.local', 'sun.visibility'],
+      ],
+      code: wgsl`
       fn lighting_value(id: vec3u,size:vec2f) -> vec4f {
         let texel = vec2i(id.xy);
         let d = textureLoad(depth, texel, 0);
@@ -83,29 +85,31 @@ const directPass = additiveLight('lighting.direct', {
           sun = sun_reflected(s, p, visible);
         }
         let light = sun + local_light(s, p, facet, sun);
-        return vec4f(min(light, vec3f(${limits.direct}.0)), 0.0);
+        return vec4f(${limit ? `min(light, vec3f(${limits.direct}.0))` : 'light'}, 0.0);
       }
     `,
-  },
-})
-const ambientPass = additiveLight('lighting.ambient', {
-  description: 'Sky, probes, bounced light and reflections.',
-  reads: [
-    read('scene.depth', { as: 'depth' }),
-    read('lighting.occlusion', { as: 'occlusion', optional: true }),
-    read('lighting.indirect', { as: 'indirect', optional: true }),
-    read('lighting.reflection', { as: 'reflection', optional: true }),
-  ],
-  writes: [target],
-  program: {
-    uses: [
-      'frame.position',
-      'gbuffer.surface',
-      'lighting.surface',
-      'lighting.surroundings',
-      'lighting.return',
+    },
+  })
+}
+export function ambientLighting(limit = true) {
+  return additiveLight('lighting.ambient', {
+    description: 'Sky, probes, bounced light and reflections.',
+    reads: [
+      read('scene.depth', { as: 'depth' }),
+      read('lighting.occlusion', { as: 'occlusion', optional: true }),
+      read('lighting.indirect', { as: 'indirect', optional: true }),
+      read('lighting.reflection', { as: 'reflection', optional: true }),
     ],
-    code: wgsl`
+    writes: [target],
+    program: {
+      uses: [
+        'frame.position',
+        'gbuffer.surface',
+        'lighting.surface',
+        'lighting.surroundings',
+        'lighting.return',
+      ],
+      code: wgsl`
       fn lighting_value(id: vec3u,size:vec2f) -> vec4f {
         let texel = vec2i(id.xy);
         let d = textureLoad(depth, texel, 0);
@@ -124,8 +128,11 @@ const ambientPass = additiveLight('lighting.ambient', {
         if (has_indirect) { around.diffuse = textureLoad(indirect, texel, 0); }
         if (has_reflection) { around.mirror = textureLoad(reflection, texel, 0); }
         let light = ambient_reflected(shading_surface(surface, -normalize(p)), p, around);
-        return vec4f(min(light, vec3f(${limits.ambient}.0)), 0.0);
+        return vec4f(${limit ? `min(light, vec3f(${limits.ambient}.0))` : 'light'}, 0.0);
       }
     `,
-  },
-})
+    },
+  })
+}
+const directPass = directLighting()
+const ambientPass = ambientLighting()

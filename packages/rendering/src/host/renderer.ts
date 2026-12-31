@@ -47,7 +47,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   const shared = joined.far?.far?.residency
   if (shared && options.residency && shared !== options.residency)
     throw fault('farOwnership', ['residency'], 'A renderer must use one upload owner.')
-  const residency = shared ?? options.residency
+  let residency = shared ?? options.residency
   const views = new Map<string, View>()
   const worlds = new Map<string, WorldEntry>()
   /** Device frames that no measurement has arrived for. */
@@ -97,6 +97,7 @@ export function createRenderer(options: RendererOptions): Renderer {
       try {
         const device = await recover(reason)
         if (disposed) return
+        if (!shared && options.recoverResidency) residency = options.recoverResidency(device)
         core = createCore(device, retention, vertices, core.generation + 1, residency)
         gone = null
         watch(core)

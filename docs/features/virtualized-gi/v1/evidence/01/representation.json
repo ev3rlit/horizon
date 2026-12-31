@@ -1,0 +1,67 @@
+{
+  "kind": "host-queries",
+  "program": "774cebb5bb6d3b83decda6db283ff0f9c44df5f1ba337c78533252fb1fd58aea",
+  "revision": 1,
+  "match": [
+    [
+      true,
+      false
+    ],
+    [
+      false,
+      true
+    ]
+  ],
+  "affected": [
+    "brick",
+    "wall"
+  ],
+  "sharedPageUsers": [
+    "left",
+    "right"
+  ],
+  "hit": {
+    "point": [
+      0.25,
+      0.25,
+      0
+    ],
+    "distance": 2,
+    "normal": [
+      0,
+      0,
+      1
+    ],
+    "face": 0
+  },
+  "transmission": 0.24999999904767284,
+  "jointWhileMissing": "waiting",
+  "retainedAfterSplit": false,
+  "neededAgain": "stone",
+  "recovered": [
+    {
+      "consumer": "left",
+      "offer": "wall"
+    },
+    {
+      "consumer": "optical",
+      "offer": "fog"
+    },
+    {
+      "consumer": "right",
+      "offer": "wall"
+    }
+  ],
+  "lateStaged": 0,
+  "refused": {
+    "overlappingFaces": "render.representationOwnership",
+    "duplicateWriter": "render.representationWriter",
+    "earlyRead": "render.notReady",
+    "expiredAnchor": "render.staleInput",
+    "supersededPlan": "render.notReady",
+    "lateArrival": "render.farOwnership",
+    "expiredDisplay": "render.staleInput",
+    "revoked": "render.staleInput"
+  },
+  "validAfterRevoke": false
+}

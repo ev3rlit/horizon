@@ -1,0 +1,27 @@
+{
+  "api": "webgpu",
+  "id": "detail",
+  "size": [
+    1400,
+    1960
+  ],
+  "source": [
+    "583b0a56a5ad8cc4d86b007621efb48dd2000070533e25a5c3ec9433e9a6a938",
+    "583b0a56a5ad8cc4d86b007621efb48dd2000070533e25a5c3ec9433e9a6a938"
+  ],
+  "reference": "80d2e8d922c73846304e2902edf6fd8e3d2832e9779fa803f1735f7cd6046dff",
+  "images": {
+    "indirect": "02eccdc818fe141b6c06843e44dc35a2647ed19d0a11299746debc9ea766a18f",
+    "confidence": "632cf21025c5f88e894cbeb606aed6458567821ec5c76fe49edee7be526f16f9"
+  },
+  "valid": 1177804,
+  "positive": 3229,
+  "high": 235,
+  "gained": 0,
+  "lost": 0,
+  "unchanged": 0,
+  "absoluteDifference": 0,
+  "lessError": 0,
+  "moreError": 0,
+  "sourceMismatch": 2
+}

@@ -361,19 +361,31 @@ export function cache<T>(options: CacheOptions) {
     }
     return changes
   }
-  /** Marks dirty cells, restoring a committed bank only for a known identical revision. */
-  function invalidate(cells?: readonly string[], nowMs = clock, version?: string) {
+  /** A source transition may certify the current committed bank as equivalent
+   * for this cell. It must never promote an inactive bank or an unfinished job. */
+  function invalidate(
+    cells?: readonly string[],
+    nowMs = clock,
+    version?: string,
+    preserve?: (entry: T) => boolean,
+  ) {
     clock = nowMs
+    const previous = revision
     if (!cells) revision = version
     for (const cell of cells ? new Set(cells) : slots.keys()) {
       const slot = slots.get(cell)
       if (!slot) continue
       abort(slot, 'cancel')
+      const active = current(slot)
+      const canRetain = previous && slot.revision === previous && active?.revision === previous
       slot.revision = version
       const saved = version === undefined ? -1 : slot.banks.findIndex((b) => b?.revision === version)
       if (saved >= 0) {
         slot.current = saved as Bank
         slot.dependency = slot.banks[slot.current]!.ticket.dependency
+        reused++
+      } else if (canRetain && version && active && preserve?.(active.value)) {
+        slot.banks[slot.current] = { ...active, revision: version }
         reused++
       } else {
         slot.dependency = ++serial

@@ -1,0 +1,27 @@
+{
+  "api": "webgl2",
+  "id": "tower",
+  "size": [
+    1280,
+    1920
+  ],
+  "source": [
+    "4b39cf292d4e1e87d029527bb61c689ed908a434cdbf8e8768c89737755a7f0b",
+    "4b39cf292d4e1e87d029527bb61c689ed908a434cdbf8e8768c89737755a7f0b"
+  ],
+  "reference": "c2b912beb0acdf18c916e75ee3d704bbc3e09f51d0de57c5c63d0bf8d9ba8298",
+  "images": {
+    "indirect": "3115c8c43ada12d8fe900b303b3179928b4ce6b4bbe3bd2b8d381803f39b081d",
+    "confidence": "be6d353a3055c01f9baf6a7123f8b73711616caa6ddaa113c28382ab99bf48c2"
+  },
+  "valid": 2433109,
+  "positive": 0,
+  "high": 0,
+  "gained": 0,
+  "lost": 0,
+  "unchanged": 0,
+  "absoluteDifference": 0,
+  "lessError": 0,
+  "moreError": 0,
+  "sourceMismatch": 0
+}

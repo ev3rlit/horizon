@@ -1,0 +1,230 @@
+{
+  "archive": "still-publications-and-motion-packed-mask",
+  "still": {
+    "phases": [
+      "cold"
+    ],
+    "paths": 6214328320
+  },
+  "motion": {
+    "phases": [
+      "cold",
+      "edit"
+    ],
+    "indices": [
+      0,
+      1,
+      2,
+      119,
+      359,
+      719
+    ],
+    "paths": 74571939840
+  },
+  "sequence": [
+    "A.cold",
+    "B.cold",
+    "B.revisit",
+    "B.edit",
+    "B.undo",
+    "A.undo"
+  ],
+  "views": [
+    {
+      "id": "tower-fhd",
+      "size": [
+        1080,
+        1920
+      ],
+      "field": "gain",
+      "sourceChanged": false,
+      "viewChanged": true,
+      "lightsA01": 1,
+      "lightsAB": 9,
+      "editedLights": [
+        "scan.0",
+        "scan.1",
+        "scan.2",
+        "scan.3",
+        "scan.4",
+        "scan.5",
+        "scan.6",
+        "scan.7"
+      ],
+      "revisions": [
+        1,
+        1,
+        1,
+        2,
+        3,
+        3
+      ],
+      "programCounts": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "cutBuilds": 1,
+      "pathsPerSeed": 530841600,
+      "motionSolver": "reference",
+      "countHash": "838c5ec196ebbd33dbf19a23383d3cf5001542e9e7064766891c86f08cf46877"
+    },
+    {
+      "id": "basin-fhd",
+      "size": [
+        1920,
+        1080
+      ],
+      "field": "sunSide",
+      "sourceChanged": true,
+      "viewChanged": true,
+      "lightsA01": 1,
+      "lightsAB": 17,
+      "editedLights": [
+        "sun"
+      ],
+      "revisions": [
+        1,
+        1,
+        1,
+        2,
+        3,
+        3
+      ],
+      "programCounts": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "cutBuilds": 1,
+      "pathsPerSeed": 530841600,
+      "motionSolver": "native",
+      "countHash": "838c5ec196ebbd33dbf19a23383d3cf5001542e9e7064766891c86f08cf46877"
+    },
+    {
+      "id": "tower",
+      "size": [
+        1280,
+        1920
+      ],
+      "field": "gain",
+      "sourceChanged": false,
+      "viewChanged": true,
+      "lightsA01": 1,
+      "lightsAB": 9,
+      "editedLights": [
+        "scan.0",
+        "scan.1",
+        "scan.2",
+        "scan.3",
+        "scan.4",
+        "scan.5",
+        "scan.6",
+        "scan.7"
+      ],
+      "revisions": [
+        1,
+        1,
+        1,
+        2,
+        3,
+        3
+      ],
+      "programCounts": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "cutBuilds": 1,
+      "pathsPerSeed": 629145600,
+      "motionSolver": "reference",
+      "countHash": "cbf4dd919946e54574545e38127e1382fe75f41c71461077db5a454072a138d0"
+    },
+    {
+      "id": "basin",
+      "size": [
+        2582,
+        1080
+      ],
+      "field": "sunSide",
+      "sourceChanged": true,
+      "viewChanged": true,
+      "lightsA01": 1,
+      "lightsAB": 17,
+      "editedLights": [
+        "sun"
+      ],
+      "revisions": [
+        1,
+        1,
+        1,
+        2,
+        3,
+        3
+      ],
+      "programCounts": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "cutBuilds": 1,
+      "pathsPerSeed": 713871360,
+      "motionSolver": "reference",
+      "countHash": "8c1b71b04f54ecd6a9f592e29e09244a797628c731a77d00dbed864889c1e0a6"
+    },
+    {
+      "id": "detail",
+      "size": [
+        1400,
+        1960
+      ],
+      "field": "seam",
+      "sourceChanged": true,
+      "viewChanged": true,
+      "lightsA01": 1,
+      "lightsAB": 17,
+      "editedLights": [
+        "seam.0",
+        "seam.1",
+        "seam.2",
+        "seam.3",
+        "seam.4",
+        "seam.5",
+        "seam.6",
+        "seam.7"
+      ],
+      "revisions": [
+        1,
+        1,
+        1,
+        2,
+        3,
+        3
+      ],
+      "programCounts": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "cutBuilds": 1,
+      "pathsPerSeed": 702464000,
+      "motionSolver": "native",
+      "countHash": "d984ab0e3377061aadfbb271160e955e5f7c28bedf1efb8af8ecdc8b6f9b850c"
+    }
+  ]
+}

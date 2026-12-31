@@ -1,0 +1,256 @@
+{
+  "label": "C5fresh",
+  "plans": {
+    "tower-fhd-wgsl": {
+      "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "camera": "b532b80d1e8c9fc79b941272dccfda9d168dc860ce8f82a50ff73ad9f66f20cd",
+      "stats": {
+        "cut": [
+          205.52999999999997,
+          208.686958,
+          245.489333
+        ],
+        "prepare": [
+          1471.8516670000001,
+          1520.5848339999998,
+          1701.766792
+        ],
+        "projectV": [
+          4.003250000000207,
+          5.132125000000087,
+          8.70666700000038
+        ],
+        "prepareV": [
+          2965.3216660000003,
+          3848.2799999999997,
+          4661.689
+        ],
+        "prepareB": [
+          3105.726791000001,
+          3602.155334000001,
+          5061.415250000001
+        ],
+        "returnV": [
+          42.173415999999634,
+          70.50333300000057,
+          77.3904169999987
+        ],
+        "same": [
+          201,
+          201,
+          201
+        ],
+        "programs": [
+          320,
+          320,
+          320
+        ],
+        "objects": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "tower-fhd-glsl": {
+      "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "camera": "b532b80d1e8c9fc79b941272dccfda9d168dc860ce8f82a50ff73ad9f66f20cd",
+      "stats": {
+        "cut": [
+          171.771792,
+          389.64745800000037,
+          398.2370000000001
+        ],
+        "prepare": [
+          933.557916,
+          1009.410417,
+          2640.717167
+        ],
+        "projectV": [
+          3.2220839999999953,
+          7.597332999999708,
+          7.945999999999913
+        ],
+        "prepareV": [
+          2047.5564999999997,
+          3050.791958,
+          4279.374459
+        ],
+        "prepareB": [
+          2066.8504159999993,
+          2217.439958000001,
+          2851.384666
+        ],
+        "returnV": [
+          35.05208399999992,
+          35.49016599999959,
+          41.16862500000025
+        ],
+        "same": [
+          127,
+          127,
+          127
+        ],
+        "programs": [
+          241,
+          241,
+          241
+        ],
+        "objects": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "basin-fhd-wgsl": {
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "camera": "96dc947c2adbf4e07ae39129862fd2ab803726fbfd2a91798c99d73e156f61b0",
+      "stats": {
+        "cut": [
+          16963.192166,
+          19005.396458,
+          23290.471500000003
+        ],
+        "prepare": [
+          544.7081670000007,
+          1124.5600829999967,
+          1717.7214590000003
+        ],
+        "projectV": [
+          2.268040999999357,
+          3.6129169999985606,
+          4.826332999997248
+        ],
+        "prepareV": [
+          1617.6576670000031,
+          1938.518667000004,
+          4521.287292000001
+        ],
+        "prepareB": [
+          1629.5408330000027,
+          2163.228667000003,
+          2403.4949170000036
+        ],
+        "returnV": [
+          32.98962500000198,
+          33.17691700000432,
+          40.87208400000236
+        ],
+        "same": [
+          138,
+          138,
+          138
+        ],
+        "programs": [
+          208,
+          208,
+          208
+        ],
+        "objects": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "basin-fhd-glsl": {
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "camera": "96dc947c2adbf4e07ae39129862fd2ab803726fbfd2a91798c99d73e156f61b0",
+      "stats": {
+        "cut": [
+          13610.985292,
+          15427.210208,
+          20436.314375
+        ],
+        "prepare": [
+          458.325499999999,
+          465.2352499999979,
+          594.976917
+        ],
+        "projectV": [
+          2.808000000000902,
+          4.754584000002069,
+          14.692583000000013
+        ],
+        "prepareV": [
+          1176.4817909999983,
+          1198.6951249999984,
+          1381.0335420000047
+        ],
+        "prepareB": [
+          1220.3125419999997,
+          1403.1808329999985,
+          1517.1776660000032
+        ],
+        "returnV": [
+          27.370332999998936,
+          30.295916000002762,
+          31.70808400000533
+        ],
+        "same": [
+          71,
+          71,
+          71
+        ],
+        "programs": [
+          136,
+          136,
+          136
+        ],
+        "objects": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "trace": "projection-c5.cpuprofile",
+  "profile": {
+    "hash": "437fe99f2e1f96eb914272873f607d7ee0649d658421bdd22e6d3f92968f4275",
+    "total": 16438,
+    "self": {
+      "sample-noise.ts simplex": 3075,
+      "displace.ts edgeDistance": 2347,
+      "runtime (garbage collector)": 2245,
+      "runtime (program)": 1382,
+      "sample.ts evaluate": 966,
+      "sample.ts <anonymous>": 904,
+      "sample-noise.ts <anonymous>": 819,
+      "sample-noise.ts fractal": 768,
+      "runtime (idle)": 552,
+      "runtime set TextDecoder": 300,
+      "utils compileSourceTextModule": 200,
+      "displace.ts <anonymous>": 164,
+      "desert.ts duneHeight": 163,
+      "displace.ts __name": 160,
+      "meshes.ts deriveTangents": 159,
+      "sha2.js sha256Compress": 147,
+      "displace.ts displace": 121,
+      "material.ts __name": 117,
+      "math.ts normalize": 105,
+      "displace.ts refine": 103,
+      "material.ts <anonymous>": 99,
+      "shapes.ts sheetMesh": 92,
+      "desert.ts sandHeight": 86,
+      "validate.ts <anonymous>": 79,
+      "math.ts <anonymous>": 76,
+      "shapes.ts <anonymous>": 74,
+      "desert.ts <anonymous>": 66,
+      "hooks makeSyncRequest": 58,
+      "shapes.ts triangle": 53,
+      "hash update": 46,
+      "hooks makeAsyncRequest": 44,
+      "meshes.ts <anonymous>": 43,
+      "shapes.ts vertex": 34,
+      "hooks waitForWorker": 30,
+      "shapes.ts finish": 24,
+      "runtime <anonymous>": 19,
+      "js_transferable structuredClone": 19,
+      "displace.ts recomputeNormals": 19,
+      "source_map_cache lineLengths": 18,
+      "identity.ts write": 18
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 3,
+  "index": "sha256:6c3c190cb8659cd43fcb54ca0ad3c18f1b7028807c9781a461501034c9b2119d",
+  "modules": {
+    "everlight-engine/observation": [
+      "pin",
+      "match"
+    ],
+    "@everlight/rendering/representation": [
+      "compile",
+      "plan",
+      "open",
+      "stream",
+      "augment",
+      "replace",
+      "query",
+      "selected",
+      "createBufferResidency",
+      "published",
+      "instancePage",
+      "instanceBuffer"
+    ],
+    "@everlight/rendering/lighting": [
+      "progressive",
+      "projector",
+      "readConfidence",
+      "memoryBudget",
+      "impact",
+      "cache"
+    ]
+  },
+  "bundles": {
+    "receiver": {
+      "recorded": "20aee115b2476a463d23705a2b02739654f4a9c2888bc8e33c0eb196d71b32a0",
+      "current": "bf4be81321e71e88d6e4137eda470e514c13621ed7ed6f94c5e7c20439b52d81",
+      "same": false
+    },
+    "split": {
+      "recorded": "39b6995302798fcd1a1841096e9c41767ed45e2cd8ec1c17116ad2455ec14b8b",
+      "current": "2993f986743e487e06eabd2e41d48198588060b6ad23d5ba88a125549ac343ae",
+      "same": false
+    }
+  }
+}

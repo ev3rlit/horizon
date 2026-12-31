@@ -1,0 +1,1565 @@
+[
+  {
+    "file": "webgl2-basin-fhd-V-curve.json.gz",
+    "sha256": "86b21b41d3a78142e652bfb4703b17430d0c38885ac6e85aa321792de1a75038",
+    "id": "basin-fhd",
+    "api": "webgl2",
+    "mode": "curve",
+    "policy": "V",
+    "errors": [],
+    "fromOpenMs": 8783.209999978542,
+    "frames": 532,
+    "elapsed": 15010.070000052452,
+    "events": {
+      "selected": {
+        "count": 530,
+        "first": [
+          3,
+          1802.7750000357628,
+          1841.7350000143051
+        ]
+      },
+      "visible": {
+        "count": 532,
+        "first": [
+          1,
+          1267.5800000429153,
+          1508.8650000095367
+        ]
+      },
+      "sampled": {
+        "count": 67,
+        "first": [
+          3,
+          1802.7750000357628,
+          1841.7350000143051
+        ]
+      },
+      "hit": {
+        "count": 529,
+        "first": [
+          4,
+          1938.6150000095367,
+          1961.3250000476837
+        ]
+      },
+      "candidate": {
+        "count": 515,
+        "first": [
+          18,
+          2399.7800000309944,
+          2413.585000038147
+        ]
+      },
+      "demand": {
+        "count": 515,
+        "first": [
+          18,
+          2399.7800000309944,
+          2413.585000038147
+        ]
+      },
+      "admit": {
+        "count": 74,
+        "first": [
+          25,
+          2520.2900000214577,
+          3645.210000038147
+        ]
+      },
+      "capture": {
+        "count": 46,
+        "first": [
+          25,
+          2520.2900000214577,
+          3645.210000038147
+        ]
+      },
+      "project": {
+        "count": 7,
+        "first": [
+          52,
+          4179.7300000190735,
+          4198.075000047684
+        ]
+      },
+      "projected": {
+        "count": 7,
+        "first": [
+          52,
+          4179.7300000190735,
+          4198.075000047684
+        ]
+      },
+      "filtered": {
+        "count": 21,
+        "first": [
+          65,
+          4425.570000052452,
+          4453.965000033379
+        ]
+      },
+      "complete": {
+        "count": 457,
+        "first": [
+          76,
+          4649.610000014305,
+          4663.6900000572205
+        ]
+      },
+      "published": {
+        "count": 456,
+        "first": [
+          77,
+          4666.590000033379,
+          4681.165000021458
+        ]
+      },
+      "bound": {
+        "count": 456,
+        "first": [
+          77,
+          4666.590000033379,
+          4681.165000021458
+        ]
+      },
+      "shader": {
+        "count": 456,
+        "first": [
+          77,
+          4666.590000033379,
+          4681.165000021458
+        ]
+      }
+    },
+    "demanded": 515,
+    "decisions": {
+      "foreground": 383,
+      "estimate": 58,
+      "ready": 74
+    },
+    "minimumMain": 12.985000014305115,
+    "main": {
+      "n": 515,
+      "p50": 14.310000002384186,
+      "p95": 18.82499998807907,
+      "max": 1125.300000011921
+    },
+    "timer": {
+      "false": 515
+    },
+    "stageCount": {
+      "lighting.tables": 1,
+      "lighting.observeSurface": 532,
+      "lighting.clusters": 532,
+      "lighting.layerEmission": 532,
+      "lighting.direct": 532,
+      "lighting.ambient": 532,
+      "lighting.layerDirect": 532,
+      "lighting.layerAmbient": 532,
+      "lighting.layerBackground": 532,
+      "lighting.layerTotal": 532,
+      "lighting.layerIndirect": 532,
+      "lighting.collectReceivers": 67,
+      "lighting.readReceivers": 67,
+      "probes.seen.cull": 46,
+      "probes.face0": 8,
+      "probes.face1": 8,
+      "probes.face2": 8,
+      "probes.face3": 8,
+      "probes.face4": 7,
+      "probes.face5": 7,
+      "lighting.partial": 7,
+      "lighting.reduce": 7,
+      "lighting.hitPartial": 7,
+      "lighting.publish": 7,
+      "lighting.hitPublish": 7,
+      "lighting.filter0": 7,
+      "lighting.filter1": 7,
+      "lighting.filter2": 7
+    },
+    "firstPackets": [
+      [
+        3,
+        5
+      ],
+      [
+        8,
+        24
+      ],
+      [
+        16,
+        65
+      ]
+    ],
+    "packets": 67,
+    "cpu": {
+      "records": {
+        "n": 67,
+        "p50": 100,
+        "p95": 1024,
+        "max": 1024
+      },
+      "aligned": {
+        "n": 67,
+        "p50": 95,
+        "p95": 1024,
+        "max": 1024
+      },
+      "addresses": {
+        "n": 67,
+        "p50": 309,
+        "p95": 6554,
+        "max": 6753
+      },
+      "claims": {
+        "n": 67,
+        "p50": 1140,
+        "p95": 12288,
+        "max": 12288
+      },
+      "tried": {
+        "n": 67,
+        "p50": 115,
+        "p95": 324,
+        "max": 550
+      },
+      "valid": {
+        "n": 67,
+        "p50": 44,
+        "p95": 116,
+        "max": 128
+      },
+      "area": {
+        "n": 67,
+        "p50": 263.10917414612834,
+        "p95": 1020.9865121294148,
+        "max": 1714.1839139713418
+      },
+      "decodeMs": {
+        "n": 67,
+        "p50": 0.0350000262260437,
+        "p95": 0.23499995470046997,
+        "max": 0.8049999475479126
+      },
+      "alignMs": {
+        "n": 67,
+        "p50": 2.615000009536743,
+        "p95": 3.475000023841858,
+        "max": 91.43000000715256
+      },
+      "rankMs": {
+        "n": 67,
+        "p50": 11.695000052452087,
+        "p95": 17.4549999833107,
+        "max": 19.335000038146973
+      }
+    },
+    "latest": 7,
+    "atTwo": {
+      "done": 2014.2700000405312,
+      "seq": 7,
+      "valid": 879975,
+      "positive": 0,
+      "high": 0,
+      "max": 0,
+      "hist": [
+        879975,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "byRow": {}
+    },
+    "last": {
+      "valid": 879975,
+      "positive": 12307,
+      "high": 3489,
+      "max": 0.99951171875,
+      "hist": [
+        868597,
+        1101,
+        1180,
+        1253,
+        842,
+        992,
+        1032,
+        1489,
+        1963,
+        1526,
+        0
+      ],
+      "byRow": {
+        "1": [
+          71,
+          49
+        ],
+        "3": [
+          1714,
+          463
+        ],
+        "5": [
+          3087,
+          506
+        ],
+        "7": [
+          1508,
+          180
+        ],
+        "9": [
+          645,
+          415
+        ],
+        "11": [
+          1433,
+          784
+        ],
+        "13": [
+          3849,
+          1092
+        ]
+      }
+    },
+    "split": {
+      "groups": {
+        "zero": [
+          234775,
+          234775,
+          0,
+          0
+        ],
+        "positive": [
+          12305,
+          10319,
+          12304,
+          12301
+        ]
+      },
+      "columns": [
+        "both-none",
+        "spec-none",
+        "diff-none",
+        "both-spec"
+      ],
+      "offIndirect": 0,
+      "offTotal": 0,
+      "changed": 247084,
+      "direct": 246417,
+      "emission": 0,
+      "maxAdd": 0.015625,
+      "baselineSum": 655253.2523596883,
+      "activeSum": 882284.4226493239
+    },
+    "directStable": true,
+    "comparison": null,
+    "curve": {
+      "firstPositive": {
+        "seq": 77,
+        "done": 4681.165000021458,
+        "fromOpen": 13464.375,
+        "published": 1,
+        "table": 1,
+        "readMs": 180.8299999833107,
+        "mismatch": 15,
+        "covered": 49,
+        "positive": 71,
+        "lost": 0,
+        "gained": 49,
+        "visible": 879962,
+        "ratio": 0.00005568422272779961,
+        "countMs": 21.575000047683716
+      },
+      "firstHigh": {
+        "seq": 77,
+        "done": 4681.165000021458,
+        "fromOpen": 13464.375,
+        "published": 1,
+        "table": 1,
+        "readMs": 180.8299999833107,
+        "mismatch": 15,
+        "covered": 49,
+        "positive": 71,
+        "lost": 0,
+        "gained": 49,
+        "visible": 879962,
+        "ratio": 0.00005568422272779961,
+        "countMs": 21.575000047683716
+      },
+      "first90": null,
+      "before": {
+        "seq": 1,
+        "done": 1508.8650000095367,
+        "fromOpen": 10292.074999988079,
+        "published": 0,
+        "table": 0,
+        "readMs": 233.0649999976158,
+        "mismatch": 15,
+        "covered": 0,
+        "positive": 0,
+        "lost": 0,
+        "gained": 0,
+        "visible": 879962,
+        "ratio": 0,
+        "countMs": 20.455000042915344
+      },
+      "after": {
+        "seq": 7,
+        "done": 2014.2700000405312,
+        "fromOpen": 10797.480000019073,
+        "published": 0,
+        "table": 0,
+        "readMs": 162.00999999046326,
+        "mismatch": 15,
+        "covered": 0,
+        "positive": 0,
+        "lost": 0,
+        "gained": 0,
+        "visible": 879962,
+        "ratio": 0,
+        "countMs": 22.394999980926514
+      },
+      "last": {
+        "seq": 532,
+        "done": 15010.070000052452,
+        "fromOpen": 23793.280000030994,
+        "published": 7,
+        "table": 7,
+        "readMs": 189.78999996185303,
+        "mismatch": 15,
+        "covered": 3489,
+        "positive": 12307,
+        "lost": 0,
+        "gained": 0,
+        "visible": 879962,
+        "ratio": 0.003964943940761079,
+        "countMs": 24.475000023841858
+      },
+      "lost": 0,
+      "readMs": {
+        "n": 10,
+        "p50": 180.8299999833107,
+        "p95": 233.0649999976158,
+        "max": 233.0649999976158
+      }
+    }
+  },
+  {
+    "file": "webgl2-tower-fhd-V-curve.json.gz",
+    "sha256": "5d287258a80d82804d0c6a592391fd227a9109b89a9db9e774e6f082b7d629c3",
+    "id": "tower-fhd",
+    "api": "webgl2",
+    "mode": "curve",
+    "policy": "V",
+    "errors": [],
+    "fromOpenMs": 3826.9699999690056,
+    "frames": 267,
+    "elapsed": 15009.620000004768,
+    "events": {
+      "selected": {
+        "count": 265,
+        "first": [
+          3,
+          2316.0699999928474,
+          2363.685000002384
+        ]
+      },
+      "visible": {
+        "count": 267,
+        "first": [
+          1,
+          1355.0150000452995,
+          1663.0649999976158
+        ]
+      },
+      "sampled": {
+        "count": 34,
+        "first": [
+          3,
+          2316.0699999928474,
+          2363.685000002384
+        ]
+      },
+      "hit": {
+        "count": 264,
+        "first": [
+          4,
+          2414.4900000095367,
+          2451.0049999952316
+        ]
+      },
+      "candidate": {
+        "count": 264,
+        "first": [
+          4,
+          2414.4900000095367,
+          2451.0049999952316
+        ]
+      },
+      "demand": {
+        "count": 264,
+        "first": [
+          4,
+          2414.4900000095367,
+          2451.0049999952316
+        ]
+      },
+      "admit": {
+        "count": 0,
+        "first": null
+      },
+      "capture": {
+        "count": 0,
+        "first": null
+      },
+      "project": {
+        "count": 0,
+        "first": null
+      },
+      "projected": {
+        "count": 0,
+        "first": null
+      },
+      "filtered": {
+        "count": 0,
+        "first": null
+      },
+      "complete": {
+        "count": 0,
+        "first": null
+      },
+      "published": {
+        "count": 0,
+        "first": null
+      },
+      "bound": {
+        "count": 0,
+        "first": null
+      },
+      "shader": {
+        "count": 0,
+        "first": null
+      }
+    },
+    "demanded": 264,
+    "decisions": {
+      "foreground": 264
+    },
+    "minimumMain": 23.27000004053116,
+    "main": {
+      "n": 264,
+      "p50": 42.214999973773956,
+      "p95": 54.92500001192093,
+      "max": 58.62999999523163
+    },
+    "timer": {
+      "false": 264
+    },
+    "stageCount": {
+      "lighting.tables": 1,
+      "lighting.observeSurface": 267,
+      "lighting.clusters": 267,
+      "lighting.layerEmission": 267,
+      "lighting.direct": 267,
+      "lighting.ambient": 267,
+      "lighting.layerDirect": 267,
+      "lighting.layerAmbient": 267,
+      "lighting.layerBackground": 267,
+      "lighting.layerTotal": 267,
+      "lighting.layerIndirect": 267,
+      "lighting.collectReceivers": 34,
+      "lighting.readReceivers": 34
+    },
+    "firstPackets": [
+      [
+        924,
+        9158
+      ],
+      [
+        998,
+        9654
+      ],
+      [
+        1000,
+        8497
+      ]
+    ],
+    "packets": 34,
+    "cpu": {
+      "records": {
+        "n": 34,
+        "p50": 1024,
+        "p95": 1024,
+        "max": 1024
+      },
+      "aligned": {
+        "n": 34,
+        "p50": 944,
+        "p95": 999,
+        "max": 999
+      },
+      "addresses": {
+        "n": 34,
+        "p50": 1940,
+        "p95": 2404,
+        "max": 2452
+      },
+      "claims": {
+        "n": 34,
+        "p50": 11328,
+        "p95": 11988,
+        "max": 11988
+      },
+      "tried": {
+        "n": 34,
+        "p50": 24,
+        "p95": 40,
+        "max": 42
+      },
+      "valid": {
+        "n": 34,
+        "p50": 21,
+        "p95": 27,
+        "max": 27
+      },
+      "area": {
+        "n": 34,
+        "p50": 3334.0241548423605,
+        "p95": 7883.517890208294,
+        "max": 9892.48977195679
+      },
+      "decodeMs": {
+        "n": 34,
+        "p50": 0.21000003814697266,
+        "p95": 0.8899999856948853,
+        "max": 1.215000033378601
+      },
+      "alignMs": {
+        "n": 34,
+        "p50": 1.909999966621399,
+        "p95": 2.4700000286102295,
+        "max": 17.5349999666214
+      },
+      "rankMs": {
+        "n": 34,
+        "p50": 9.930000007152557,
+        "p95": 12.675000011920929,
+        "max": 26.040000021457672
+      }
+    },
+    "latest": 0,
+    "atTwo": {
+      "done": 2057.060000002384,
+      "seq": 2,
+      "valid": 2043465,
+      "positive": 0,
+      "high": 0,
+      "max": 0,
+      "hist": [
+        2043465,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "byRow": {}
+    },
+    "last": {
+      "valid": 2043465,
+      "positive": 0,
+      "high": 0,
+      "max": 0,
+      "hist": [
+        2043465,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "byRow": {}
+    },
+    "split": null,
+    "directStable": null,
+    "comparison": null,
+    "curve": {
+      "firstPositive": null,
+      "firstHigh": null,
+      "first90": null,
+      "before": {
+        "seq": 1,
+        "done": 1663.0649999976158,
+        "fromOpen": 5490.034999966621,
+        "published": 0,
+        "table": 0,
+        "readMs": 314.84500002861023,
+        "mismatch": 2,
+        "covered": 0,
+        "positive": 0,
+        "lost": 0,
+        "gained": 0,
+        "visible": 2043463,
+        "ratio": 0,
+        "countMs": 29.12999999523163
+      },
+      "after": {
+        "seq": 2,
+        "done": 2057.060000002384,
+        "fromOpen": 5884.02999997139,
+        "published": 0,
+        "table": 0,
+        "readMs": 195.8400000333786,
+        "mismatch": 2,
+        "covered": 0,
+        "positive": 0,
+        "lost": 0,
+        "gained": 0,
+        "visible": 2043463,
+        "ratio": 0,
+        "countMs": 33.16499996185303
+      },
+      "last": {
+        "seq": 267,
+        "done": 15009.620000004768,
+        "fromOpen": 18836.589999973774,
+        "published": 0,
+        "table": 0,
+        "readMs": 173.65500003099442,
+        "mismatch": 2,
+        "covered": 0,
+        "positive": 0,
+        "lost": 0,
+        "gained": 0,
+        "visible": 2043463,
+        "ratio": 0,
+        "countMs": 29.294999957084656
+      },
+      "lost": 0,
+      "readMs": {
+        "n": 3,
+        "p50": 195.8400000333786,
+        "p95": 314.84500002861023,
+        "max": 314.84500002861023
+      }
+    }
+  },
+  {
+    "file": "webgpu-basin-fhd-V-curve.json.gz",
+    "sha256": "400fd47c17bd91ebb901ec37cd965015cfdd018af60c6341f2450d74592d2f85",
+    "id": "basin-fhd",
+    "api": "webgpu",
+    "mode": "curve",
+    "policy": "V",
+    "errors": [],
+    "fromOpenMs": 13882.8599999547,
+    "frames": 556,
+    "elapsed": 15001.47000002861,
+    "events": {
+      "selected": {
+        "count": 554,
+        "first": [
+          3,
+          453.49000000953674,
+          465.34500002861023
+        ]
+      },
+      "visible": {
+        "count": 556,
+        "first": [
+          1,
+          187.7150000333786,
+          234.3400000333786
+        ]
+      },
+      "sampled": {
+        "count": 70,
+        "first": [
+          3,
+          453.49000000953674,
+          465.34500002861023
+        ]
+      },
+      "hit": {
+        "count": 553,
+        "first": [
+          4,
+          568.1700000166893,
+          584.4500000476837
+        ]
+      },
+      "candidate": {
+        "count": 539,
+        "first": [
+          18,
+          810.8550000190735,
+          822.2900000214577
+        ]
+      },
+      "demand": {
+        "count": 539,
+        "first": [
+          18,
+          810.8550000190735,
+          822.2900000214577
+        ]
+      },
+      "admit": {
+        "count": 98,
+        "first": [
+          22,
+          875.9449999928474,
+          889.9900000095367
+        ]
+      },
+      "capture": {
+        "count": 33,
+        "first": [
+          22,
+          875.9449999928474,
+          889.9900000095367
+        ]
+      },
+      "project": {
+        "count": 18,
+        "first": [
+          28,
+          981.9900000095367,
+          991.3650000095367
+        ]
+      },
+      "projected": {
+        "count": 18,
+        "first": [
+          28,
+          981.9900000095367,
+          991.3650000095367
+        ]
+      },
+      "filtered": {
+        "count": 50,
+        "first": [
+          29,
+          994.910000026226,
+          1006.5800000429153
+        ]
+      },
+      "complete": {
+        "count": 526,
+        "first": [
+          31,
+          1026.3100000023842,
+          1038.7150000333786
+        ]
+      },
+      "published": {
+        "count": 525,
+        "first": [
+          32,
+          1042.2150000333786,
+          1053.4200000166893
+        ]
+      },
+      "bound": {
+        "count": 525,
+        "first": [
+          32,
+          1042.2150000333786,
+          1053.4200000166893
+        ]
+      },
+      "shader": {
+        "count": 525,
+        "first": [
+          32,
+          1042.2150000333786,
+          1053.4200000166893
+        ]
+      }
+    },
+    "demanded": 539,
+    "decisions": {
+      "foreground": 11,
+      "ready": 98,
+      "estimate": 430
+    },
+    "minimumMain": 10.289152,
+    "main": {
+      "n": 539,
+      "p50": 11.010048,
+      "p95": 13.959168,
+      "max": 25.755648
+    },
+    "timer": {
+      "true": 539
+    },
+    "stageCount": {
+      "lighting.tables": 1,
+      "lighting.observeSurface": 556,
+      "lighting.clusters": 556,
+      "lighting.layerEmission": 556,
+      "lighting.direct": 556,
+      "lighting.ambient": 556,
+      "lighting.layerDirect": 556,
+      "lighting.layerAmbient": 556,
+      "lighting.layerBackground": 556,
+      "lighting.layerTotal": 556,
+      "lighting.layerIndirect": 556,
+      "lighting.collectReceivers": 70,
+      "lighting.readReceivers": 70,
+      "probes.seen.cull": 33,
+      "probes.seen.count": 33,
+      "probes.seen.sum": 33,
+      "probes.seen.place": 33,
+      "probes.seen.draw": 33,
+      "probes.face0": 18,
+      "probes.face1": 18,
+      "probes.face2": 18,
+      "probes.face3": 18,
+      "probes.face4": 18,
+      "probes.face5": 18,
+      "lighting.partial": 18,
+      "lighting.reduce": 18,
+      "lighting.hitPartial": 18,
+      "lighting.publish": 18,
+      "lighting.hitPublish": 18,
+      "lighting.filter0": 18,
+      "lighting.filter1": 17,
+      "lighting.filter2": 17
+    },
+    "firstPackets": [
+      [
+        3,
+        5
+      ],
+      [
+        8,
+        24
+      ],
+      [
+        16,
+        65
+      ]
+    ],
+    "packets": 70,
+    "cpu": {
+      "records": {
+        "n": 70,
+        "p50": 96,
+        "p95": 1024,
+        "max": 1024
+      },
+      "aligned": {
+        "n": 70,
+        "p50": 88,
+        "p95": 1024,
+        "max": 1024
+      },
+      "addresses": {
+        "n": 70,
+        "p50": 282,
+        "p95": 6554,
+        "max": 6753
+      },
+      "claims": {
+        "n": 70,
+        "p50": 1056,
+        "p95": 12288,
+        "max": 12288
+      },
+      "tried": {
+        "n": 70,
+        "p50": 124,
+        "p95": 324,
+        "max": 551
+      },
+      "valid": {
+        "n": 70,
+        "p50": 44,
+        "p95": 115,
+        "max": 127
+      },
+      "area": {
+        "n": 70,
+        "p50": 229.24954379559654,
+        "p95": 1020.9865121294148,
+        "max": 1714.1839139713418
+      },
+      "decodeMs": {
+        "n": 70,
+        "p50": 0.039999961853027344,
+        "p95": 0.24000000953674316,
+        "max": 0.8149999976158142
+      },
+      "alignMs": {
+        "n": 70,
+        "p50": 2.4300000071525574,
+        "p95": 3.3049999475479126,
+        "max": 96.76499998569489
+      },
+      "rankMs": {
+        "n": 70,
+        "p50": 12.254999995231628,
+        "p95": 19.19999998807907,
+        "max": 23.334999978542328
+      }
+    },
+    "latest": 14,
+    "atTwo": {
+      "done": 2010.2350000143051,
+      "seq": 66,
+      "valid": 879975,
+      "positive": 2667,
+      "high": 224,
+      "max": 0.990234375,
+      "hist": [
+        877731,
+        423,
+        344,
+        286,
+        318,
+        297,
+        167,
+        185,
+        149,
+        75,
+        0
+      ],
+      "byRow": {
+        "1": [
+          72,
+          50
+        ],
+        "3": [
+          2595,
+          174
+        ]
+      }
+    },
+    "last": {
+      "valid": 879975,
+      "positive": 18213,
+      "high": 5332,
+      "max": 0.99951171875,
+      "hist": [
+        863031,
+        1628,
+        1560,
+        1876,
+        1559,
+        1639,
+        1484,
+        1866,
+        2906,
+        2426,
+        0
+      ],
+      "byRow": {
+        "1": [
+          538,
+          525
+        ],
+        "7": [
+          1715,
+          463
+        ],
+        "9": [
+          3849,
+          1092
+        ],
+        "11": [
+          17,
+          9
+        ],
+        "13": [
+          744,
+          203
+        ],
+        "15": [
+          1296,
+          438
+        ],
+        "17": [
+          1433,
+          784
+        ],
+        "19": [
+          1432,
+          136
+        ],
+        "21": [
+          1815,
+          187
+        ],
+        "23": [
+          2499,
+          710
+        ],
+        "25": [
+          2229,
+          475
+        ],
+        "27": [
+          4,
+          0
+        ],
+        "29": [
+          26,
+          26
+        ],
+        "31": [
+          616,
+          284
+        ]
+      }
+    },
+    "split": {
+      "groups": {
+        "zero": [
+          236547,
+          236547,
+          0,
+          0
+        ],
+        "positive": [
+          18210,
+          14353,
+          18210,
+          18208
+        ]
+      },
+      "columns": [
+        "both-none",
+        "spec-none",
+        "diff-none",
+        "both-spec"
+      ],
+      "offIndirect": 0,
+      "offTotal": 0,
+      "changed": 254762,
+      "direct": 254282,
+      "emission": 0,
+      "maxAdd": 0.015625,
+      "baselineSum": 655253.2562659383,
+      "activeSum": 963656.2605841756
+    },
+    "directStable": true,
+    "comparison": null,
+    "curve": {
+      "firstPositive": {
+        "seq": 32,
+        "done": 1053.4200000166893,
+        "fromOpen": 14936.27999997139,
+        "published": 1,
+        "table": 1,
+        "readMs": 137.49500000476837,
+        "mismatch": 15,
+        "covered": 50,
+        "positive": 72,
+        "lost": 0,
+        "gained": 50,
+        "visible": 879962,
+        "ratio": 0.00005682063543653021,
+        "countMs": 23.319999992847443
+      },
+      "firstHigh": {
+        "seq": 32,
+        "done": 1053.4200000166893,
+        "fromOpen": 14936.27999997139,
+        "published": 1,
+        "table": 1,
+        "readMs": 137.49500000476837,
+        "mismatch": 15,
+        "covered": 50,
+        "positive": 72,
+        "lost": 0,
+        "gained": 50,
+        "visible": 879962,
+        "ratio": 0.00005682063543653021,
+        "countMs": 23.319999992847443
+      },
+      "first90": null,
+      "before": {
+        "seq": 64,
+        "done": 1791.5400000214577,
+        "fromOpen": 15674.399999976158,
+        "published": 2,
+        "table": 2,
+        "readMs": 140.3550000190735,
+        "mismatch": 15,
+        "covered": 224,
+        "positive": 2667,
+        "lost": 0,
+        "gained": 174,
+        "visible": 879962,
+        "ratio": 0.00025455644675565533,
+        "countMs": 24.769999980926514
+      },
+      "after": {
+        "seq": 66,
+        "done": 2010.2350000143051,
+        "fromOpen": 15893.094999969006,
+        "published": 2,
+        "table": 2,
+        "readMs": 136.69999998807907,
+        "mismatch": 15,
+        "covered": 224,
+        "positive": 2667,
+        "lost": 0,
+        "gained": 0,
+        "visible": 879962,
+        "ratio": 0.00025455644675565533,
+        "countMs": 20.09500002861023
+      },
+      "last": {
+        "seq": 556,
+        "done": 15001.47000002861,
+        "fromOpen": 28884.32999998331,
+        "published": 17,
+        "table": 14,
+        "readMs": 137.08499997854233,
+        "mismatch": 15,
+        "covered": 5332,
+        "positive": 18213,
+        "lost": 0,
+        "gained": 0,
+        "visible": 879962,
+        "ratio": 0.006059352562951582,
+        "countMs": 23.525000035762787
+      },
+      "lost": 1243,
+      "readMs": {
+        "n": 23,
+        "p50": 137.63499999046326,
+        "p95": 154.7699999809265,
+        "max": 166.47999995946884
+      }
+    }
+  },
+  {
+    "file": "webgpu-tower-fhd-V-curve.json.gz",
+    "sha256": "a3c1b5d6dd9290779301731f309a6a70344d777413e42909d1f3922d0a1530bb",
+    "id": "tower-fhd",
+    "api": "webgpu",
+    "mode": "curve",
+    "policy": "V",
+    "errors": [],
+    "fromOpenMs": 4751.339999973774,
+    "frames": 551,
+    "elapsed": 15012.504999995232,
+    "events": {
+      "selected": {
+        "count": 549,
+        "first": [
+          3,
+          375.50999999046326,
+          396.03500002622604
+        ]
+      },
+      "visible": {
+        "count": 551,
+        "first": [
+          1,
+          56.144999980926514,
+          110.51499998569489
+        ]
+      },
+      "sampled": {
+        "count": 69,
+        "first": [
+          3,
+          375.50999999046326,
+          396.03500002622604
+        ]
+      },
+      "hit": {
+        "count": 548,
+        "first": [
+          4,
+          440.97500002384186,
+          465.59500002861023
+        ]
+      },
+      "candidate": {
+        "count": 548,
+        "first": [
+          4,
+          440.97500002384186,
+          465.59500002861023
+        ]
+      },
+      "demand": {
+        "count": 548,
+        "first": [
+          4,
+          440.97500002384186,
+          465.59500002861023
+        ]
+      },
+      "admit": {
+        "count": 0,
+        "first": null
+      },
+      "capture": {
+        "count": 0,
+        "first": null
+      },
+      "project": {
+        "count": 0,
+        "first": null
+      },
+      "projected": {
+        "count": 0,
+        "first": null
+      },
+      "filtered": {
+        "count": 0,
+        "first": null
+      },
+      "complete": {
+        "count": 0,
+        "first": null
+      },
+      "published": {
+        "count": 0,
+        "first": null
+      },
+      "bound": {
+        "count": 0,
+        "first": null
+      },
+      "shader": {
+        "count": 0,
+        "first": null
+      }
+    },
+    "demanded": 548,
+    "decisions": {
+      "foreground": 548
+    },
+    "minimumMain": 17.498112,
+    "main": {
+      "n": 548,
+      "p50": 18.415616,
+      "p95": 24.838144,
+      "max": 43.122688000000004
+    },
+    "timer": {
+      "true": 548
+    },
+    "stageCount": {
+      "lighting.tables": 1,
+      "lighting.observeSurface": 551,
+      "lighting.clusters": 551,
+      "lighting.layerEmission": 551,
+      "lighting.direct": 551,
+      "lighting.ambient": 551,
+      "lighting.layerDirect": 551,
+      "lighting.layerAmbient": 551,
+      "lighting.layerBackground": 551,
+      "lighting.layerTotal": 551,
+      "lighting.layerIndirect": 551,
+      "lighting.collectReceivers": 69,
+      "lighting.readReceivers": 69
+    },
+    "firstPackets": [
+      [
+        924,
+        9158
+      ],
+      [
+        998,
+        9654
+      ],
+      [
+        1000,
+        8497
+      ]
+    ],
+    "packets": 69,
+    "cpu": {
+      "records": {
+        "n": 69,
+        "p50": 1024,
+        "p95": 1024,
+        "max": 1024
+      },
+      "aligned": {
+        "n": 69,
+        "p50": 948,
+        "p95": 999,
+        "max": 1000
+      },
+      "addresses": {
+        "n": 69,
+        "p50": 1998,
+        "p95": 2496,
+        "max": 2582
+      },
+      "claims": {
+        "n": 69,
+        "p50": 11376,
+        "p95": 11988,
+        "max": 12000
+      },
+      "tried": {
+        "n": 69,
+        "p50": 25,
+        "p95": 40,
+        "max": 42
+      },
+      "valid": {
+        "n": 69,
+        "p50": 21,
+        "p95": 26,
+        "max": 27
+      },
+      "area": {
+        "n": 69,
+        "p50": 3139.1439428812982,
+        "p95": 7560.998242119512,
+        "max": 9892.48977195679
+      },
+      "decodeMs": {
+        "n": 69,
+        "p50": 0.21999996900558472,
+        "p95": 0.2799999713897705,
+        "max": 1.0399999618530273
+      },
+      "alignMs": {
+        "n": 69,
+        "p50": 1.8950000405311584,
+        "p95": 2.199999988079071,
+        "max": 16.5100000500679
+      },
+      "rankMs": {
+        "n": 69,
+        "p50": 9.665000021457672,
+        "p95": 12.069999992847443,
+        "max": 21.134999990463257
+      }
+    },
+    "latest": 0,
+    "atTwo": {
+      "done": 2001.2400000095367,
+      "seq": 62,
+      "valid": 2043465,
+      "positive": 0,
+      "high": 0,
+      "max": 0,
+      "hist": [
+        2043465,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "byRow": {}
+    },
+    "last": {
+      "valid": 2043465,
+      "positive": 0,
+      "high": 0,
+      "max": 0,
+      "hist": [
+        2043465,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "byRow": {}
+    },
+    "split": null,
+    "directStable": null,
+    "comparison": null,
+    "curve": {
+      "firstPositive": null,
+      "firstHigh": null,
+      "first90": null,
+      "before": {
+        "seq": 1,
+        "done": 110.51499998569489,
+        "fromOpen": 4861.854999959469,
+        "published": 0,
+        "table": 0,
+        "readMs": 173.9650000333786,
+        "mismatch": 2,
+        "covered": 0,
+        "positive": 0,
+        "lost": 0,
+        "gained": 0,
+        "visible": 2043463,
+        "ratio": 0,
+        "countMs": 28.15499997138977
+      },
+      "after": {
+        "seq": 62,
+        "done": 2001.2400000095367,
+        "fromOpen": 6752.579999983311,
+        "published": 0,
+        "table": 0,
+        "readMs": 140.52499997615814,
+        "mismatch": 2,
+        "covered": 0,
+        "positive": 0,
+        "lost": 0,
+        "gained": 0,
+        "visible": 2043463,
+        "ratio": 0,
+        "countMs": 36.41500002145767
+      },
+      "last": {
+        "seq": 551,
+        "done": 15012.504999995232,
+        "fromOpen": 19763.844999969006,
+        "published": 0,
+        "table": 0,
+        "readMs": 145.92500001192093,
+        "mismatch": 2,
+        "covered": 0,
+        "positive": 0,
+        "lost": 0,
+        "gained": 0,
+        "visible": 2043463,
+        "ratio": 0,
+        "countMs": 32.55000001192093
+      },
+      "lost": 0,
+      "readMs": {
+        "n": 3,
+        "p50": 145.92500001192093,
+        "p95": 173.9650000333786,
+        "max": 173.9650000333786
+      }
+    }
+  }
+]

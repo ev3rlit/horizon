@@ -1,0 +1,96 @@
+{
+  "id": "basin-fhd",
+  "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+  "camera": "96dc947c2adbf4e07ae39129862fd2ab803726fbfd2a91798c99d73e156f61b0",
+  "size": [
+    1920,
+    1080
+  ],
+  "buildMs": 3660.185457999999,
+  "cutMs": 22408.7105,
+  "policyMs": 12.15454200000022,
+  "meshes": [
+    {
+      "id": "sand",
+      "vertices": 571725,
+      "faces": 1140416,
+      "digest": "da522c3923e9a4dfd1065c7a234b0c934861d649c311c30eec0d1c81fa5a7cce"
+    },
+    {
+      "id": "box",
+      "vertices": 24,
+      "faces": 12,
+      "digest": "28782cdeb1290c1f127c197ffc959f4cc5287dc1953d428910297e0b979ff832"
+    },
+    {
+      "id": "west",
+      "vertices": 1344,
+      "faces": 664,
+      "digest": "9e980e0bef43a2535c5e460cbeffd7691d299eccf3491fadbe8943b5b04e477b"
+    },
+    {
+      "id": "east",
+      "vertices": 1344,
+      "faces": 664,
+      "digest": "6cfed552850c943e7edc9c20aa9c507bb82ff90581fd13d5bc54119ef21dbdd0"
+    },
+    {
+      "id": "basalt0",
+      "vertices": 2120,
+      "faces": 4056,
+      "digest": "0506fe1353887d4253db8eeccbbc081452804ef3d392e95b402ab871dbad91f2"
+    },
+    {
+      "id": "basalt1",
+      "vertices": 2120,
+      "faces": 4056,
+      "digest": "25b72dffeaca5039df54c05ad3fcea6b891f31d589cd2269a7fde2e4f9dbac9a"
+    },
+    {
+      "id": "basalt2",
+      "vertices": 2120,
+      "faces": 4056,
+      "digest": "6ba49dae062ffbd2f0878eeb8d12f649d71832253dc090e37ea2ad48067fa7fb"
+    },
+    {
+      "id": "basalt3",
+      "vertices": 2120,
+      "faces": 4056,
+      "digest": "573d2d74cc79f5f8e0ca9f463f7009114bfb1c6ddb566d3e4ddb4177fa2e2c7e"
+    },
+    {
+      "id": "scale",
+      "vertices": 4,
+      "faces": 2,
+      "digest": "5006bf650fb09ee27f9840cb1e23c2393bdf14765232cd2f071eb7f5a96ba0ef"
+    },
+    {
+      "id": "arcLamp",
+      "vertices": 243,
+      "faces": 320,
+      "digest": "f07f6da2ddc270942d4d36e080005555d01456cdc8326ff38875c90e476abee5"
+    },
+    {
+      "id": "chip",
+      "vertices": 42,
+      "faces": 60,
+      "digest": "f5785c953c712d515035f1caaa048dca456d216aa86ddb105a432e53cf1254db"
+    },
+    {
+      "id": "displaced/4/west/obsidian",
+      "vertices": 86337,
+      "faces": 156878,
+      "borders": 652,
+      "nativeVertices": 1344,
+      "digest": "db66579f48bbd876345e9236483a7a526245c730484f0b9501674b984802db2c"
+    },
+    {
+      "id": "displaced/4/east/obsidian",
+      "vertices": 78865,
+      "faces": 142934,
+      "borders": 651,
+      "nativeVertices": 1344,
+      "digest": "93abb8a1764966028a36b7b983c1ac50f7644f8e3506aa6ae8fc42714f63c398"
+    }
+  ]
+}

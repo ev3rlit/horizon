@@ -1,0 +1,56 @@
+{
+  "label": "C1pixel",
+  "rows": [
+    {
+      "api": "webgpu",
+      "mode": "moments",
+      "hash": "27b3c5007310a22b86cae4630d3f3186b3e6598fe3cf5416e2497deb8a25d701",
+      "reference": "8266bb781ac4ed25506bc74d45c3b7aa8bdd280e16ef094c5fc8883aa0f8c6f7",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": null,
+      "ratio": 0,
+      "smooth": 0,
+      "rough": 0,
+      "light": 1.6324195861816406,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": false,
+        "front": false,
+        "near": null
+      },
+      "status": "fail"
+    },
+    {
+      "api": "webgl2",
+      "mode": "moments",
+      "hash": "e6617d9477af71befa5d1fe95c71303bd12473cbd54765c978f2be1b4a3ef8af",
+      "reference": "2ea4d9fc53dedbd3692f00f1148f352004d0b64507b05eb7ce883b9a53dc0c16",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": null,
+      "ratio": 0,
+      "smooth": 0,
+      "rough": 0,
+      "light": 1.6324195861816406,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": false,
+        "front": false,
+        "near": null
+      },
+      "status": "fail"
+    }
+  ],
+  "complete": false
+}

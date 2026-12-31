@@ -1,0 +1,235 @@
+--- a/packages/rendering/src/lighting/receivers.ts
++++ b/packages/rendering/src/lighting/receivers.ts
+@@ -60,6 +60,8 @@
+   read?: observation.Observation
+   version?: Version
+   previous?: readonly ReceiverCell[]
++  /** Current world reservations only. These do not transfer votes between frames. */
++  reserved?: readonly ReceiverCell[]
+   cost?: (key: string) => number | undefined
+ }>
+ 
+@@ -147,6 +149,19 @@
+   { scene: Geometry; basis: string; surfaces: RenderWorld['surfaces'] }
+ >()
+ 
++/** If two incompatible charts both claim an actual anchor, surface_shares
++ * must reject the ambiguity. Do not spend a second capture there. This is
++ * a scheduling veto, never evidence of a lit pixel or a visibility proof. */
++export function competes(a: ReceiverCell, b: ReceiverCell, errorM: number) {
++  if (a.instance !== b.instance || a.patch === b.patch || dot(a.normal, b.normal) < parallel)
++    return false
++  const span = subtract(a.anchor, b.anchor)
++  const d2 = dot(span, span)
++  const accepts = (cell: ReceiverCell) =>
++    d2 <= 2 * cell.step * cell.step && Math.abs(dot(span, cell.normal)) <= errorM
++  return accepts(a) || accepts(b)
++}
++
+ /** All levels use the same four finest shares. A parent can cover a share once, independent
+  * of residency. Physical slot, draw order, temporary face index and eye never enter the key. */
+ export function receive(
+@@ -179,12 +194,13 @@
+     options.maxErrorM,
+     options.placement,
+   ])
+-  const prior = new Map<string, ReceiverCell>()
+-  for (const c of options.previous ?? []) {
++  const current = (c: ReceiverCell) => {
+     const old = provenance.get(c)
+-    if (old?.scene === scene && old.basis === basis && old.surfaces === world.surfaces)
+-      prior.set(c.key, c)
++    return old?.scene === scene && old.basis === basis && old.surfaces === world.surfaces
+   }
++  const prior = new Map<string, ReceiverCell>()
++  for (const c of options.previous ?? []) if (current(c)) prior.set(c.key, c)
++  const reserved = (options.reserved ?? []).filter(current)
+   const candidates = new Map<
+     string,
+     { level: number; step: number; iu: number; iv: number; order: number; cost: number | undefined }
+@@ -264,14 +280,26 @@
+     lastVisible = dot(span, span) <= 2 * step * step + 1e-8 && scene.visible(capture, r.point)
+     return lastVisible
+   }
+-  const chosen = rankReceivers(claims, options.priority, limit, [...prior.keys()], prove)
++  const conflict = (a: ReceiverCell, b: ReceiverCell) => competes(a, b, options.maxErrorM)
++  const free = (cell: ReceiverCell) => !reserved.some((other) => conflict(cell, other))
++  const chosen = rankReceivers(
++    claims,
++    options.priority,
++    limit,
++    [...prior.keys()],
++    prove,
++    (key, picked) => {
++      const cell = placements.get(key)!
++      return free(cell) && !picked.some((k) => conflict(cell, placements.get(k)!))
++    },
++  )
+   const selected = chosen.picked.map((key) => placements.get(key)!)
+   for (const c of selected) provenance.set(c, { scene, basis, surfaces: world.surfaces })
+   // Rotating tiles can have no overlap with the previous block. Retain only fully reproved
+   // world cells in unused slots. Their former pixel masks never vote in the new block.
+   if (selected.length < limit && claims.length)
+     for (const c of prior.values()) {
+-      if (!candidates.has(c.key)) selected.push(c)
++      if (!candidates.has(c.key) && free(c) && !selected.some((s) => conflict(c, s))) selected.push(c)
+       if (selected.length === limit) break
+     }
+   return selected
+--- a/packages/rendering/src/lighting/receiver-read.ts
++++ b/packages/rendering/src/lighting/receiver-read.ts
+@@ -251,8 +251,11 @@
+         // Delayed readback is a world-space request only. The current shader
+         // checks the actual slot, depth and oriented chart again at each pixel.
+         const before = cells
++        const stable = demandPose === nextPose
++        const held = stable ? retain : []
+         const next = receive(c.world, hits, {
+           ...options,
++          reserved: before.filter((cell) => pending.includes(cell.key) || held.includes(cell.key)),
+           read: packet.proof.read,
+           tick: packet.proof.read.at,
+           generation: packet.proof.read.generation,
+@@ -260,9 +263,8 @@
+         })
+         stats.candidates = next.length
+         if (!next.length && hits.length) stats.rejected++
+-        const stable = demandPose === nextPose
+-        demandPose = nextPose
+-        cells = mergeDemand(before, next, stable ? retain : [], pending, options.limit ?? 16)
++        demandPose = nextPose
++        cells = mergeDemand(before, next, held, pending, options.limit ?? 16)
+       }
+       for (const id of packets.keys()) if (id <= consumed) packets.delete(id)
+     }
+--- a/packages/rendering/src/lighting/receivers-rank.ts
++++ b/packages/rendering/src/lighting/receivers-rank.ts
+@@ -24,6 +24,7 @@
+   limit = 16,
+   initial: readonly string[] = [],
+   prove?: (key: string, share: string, view?: string) => boolean,
++  compatible?: (key: string, selected: readonly string[]) => boolean,
+ ) {
+   const rows = new Map<string, Demand>()
+   const owners = new Map<string | number, Demand[]>()
+@@ -59,7 +60,9 @@
+           if (priority !== 'uncovered' || owners.has(name)) row.gain = Math.max(0, row.gain - claim.area)
+         }
+     }
+-    return !!row.votes.size
++    // Geometric proof is immutable, but a newly picked address can rule
++    // out a rival. Reconsider compatibility before awarding any shares.
++    return !!row.votes.size && (!compatible || compatible(row.key, picked))
+   }
+   function take(key: string) {
+     const x = rows.get(key)
+--- /dev/null
++++ b/packages/rendering/tests/virtualized-gi/p1-compatibility.test.ts
+@@ -0,0 +1,107 @@
++import assert from 'node:assert/strict'
++import { test } from 'node:test'
++import { rankReceivers } from '../../src/lighting/receivers-rank'
++import { competes, receive, type ReceiverOptions, type ReceiverHit } from '../../src/lighting/receivers'
++import type { RenderWorld } from '../../src/scene/types'
++
++const options: ReceiverOptions = {
++  placement: 'surface',
++  priority: 'uncovered',
++  maxErrorM: 0.005,
++  spacing: 2,
++  levels: 1,
++}
++function patches(): RenderWorld {
++  // Independently indexed, small triangles in one instance. The second chart
++  // also names points in the first chart's radius. The third is separate.
++  const x = [0, 2.1, 6.25]
++  return {
++    id: 'blocks',
++    revision: 2,
++    meshes: [
++      {
++        id: 'sheet',
++        positions: new Float32Array(x.flatMap((a) => [a, 0, 0, a + 1, 0, 0, a, 1, 0])),
++        normals: new Float32Array(x.flatMap(() => [0, 0, 1, 0, 0, 1, 0, 0, 1])),
++        indices: new Uint32Array([0, 1, 2, 3, 4, 5, 6, 7, 8]),
++      },
++    ],
++    instances: [{ id: 'sheet.obj', mesh: 'sheet', surface: 'ink', position: [0, 0, 0] }],
++    surfaces: [{ id: 'ink', program: 'standard' }],
++    textures: [],
++    lights: [],
++    environment: {},
++  }
++}
++const hit = (x: number, tile: number, area: number): ReceiverHit => ({
++  instance: 0,
++  tile,
++  group: 0,
++  area,
++  position: [x + 0.125, 0.125, 0],
++  normal: [0, 0, 1],
++})
++const [a, b, c] = [hit(0, 0, 50), hit(2.1, 1, 35), hit(6.25, 2, 10)]
++test('P1 conflicting charts leave space for a later, lower-scoring valid demand', () => {
++  const w = patches()
++  for (const priority of ['ordered', 'sum', 'uncovered'] as const) {
++    const cells = receive(w, [a, b, c], { ...options, priority, limit: 2 })
++    assert.deepEqual(
++      cells.map((s) => s.anchor[0]),
++      [0, 6.25],
++    )
++  }
++  const [expensive] = receive(w, [a], options)
++  const costly = receive(w, [a, b, c], {
++    ...options,
++    limit: 2,
++    cost: (key) => (key === expensive.key ? 20 : 1),
++  })
++  assert.equal(costly.length, 2)
++  assert.equal(Math.round(costly[0].anchor[0] * 10), 21)
++})
++test('P1 active reservations are scoped to the same world, placement, cut and authority', () => {
++  const w = patches()
++  const reserved = receive(w, [a], options)
++  assert.equal(reserved.length, 1)
++  const incoming = { ...options, reserved }
++  assert.equal(receive(w, [b], incoming).length, 0)
++  assert.equal(receive(w, [c], incoming).length, 1)
++  assert.equal(receive(w, [a], incoming).length, 1)
++  assert.equal(receive(w, [b], { ...incoming, generation: 2 }).length, 1)
++  assert.equal(receive(w, [b], { ...incoming, origin: 7 }).length, 1)
++  assert.equal(receive(w, [b], { ...incoming, placement: 'grid' }).length, 1)
++  assert.equal(receive({ ...w, surfaces: [...w.surfaces] }, [b], incoming).length, 1)
++  assert.equal(receive(patches(), [b], incoming).length, 1)
++  assert.equal(receive(w, [b], { ...options, reserved: [{ ...reserved[0] }] }).length, 1)
++  assert.equal(receive(w, [{ ...b, cut: false }], incoming).length, 0)
++})
++test('P1 parents on the same chart, the far side and another instance are independent', () => {
++  const w = patches()
++  const [first] = receive(w, [a], options),
++    [second] = receive(w, [b], options)
++  assert(competes(first, second, 0.005))
++  assert(competes(second, first, 0.005))
++  assert(!competes(first, { ...first, level: 1, step: 4 }, 0.005))
++  assert(!competes(first, { ...second, normal: [0, 0, -1] }, 0.005))
++  assert(!competes(first, { ...second, instance: 4 }, 0.005))
++  assert(!competes(first, { ...second, anchor: [0.1, 0.1, 0.006] }, 0.005))
++  assert(!competes(first, { ...second, anchor: [3.1, 0, 0] }, 0.005))
++})
++test('P1 a proven but now incompatible vote cannot remove area from a later eligible alternative', () => {
++  const claims = [
++    { key: 'B', share: 1, area: 10, cost: 1, order: 1 },
++    { key: 'A', share: 2, area: 50, cost: 1, order: 0 },
++    { key: 'C', share: 1, area: 10, cost: 1, order: 2 },
++    { key: 'D', share: 2, area: 40, cost: 1, order: 3 },
++  ]
++  const result = rankReceivers(
++    claims,
++    'uncovered',
++    2,
++    [],
++    () => true,
++    (key, picked) => key !== 'B' || !picked.includes('A'),
++  )
++  assert.deepEqual(result, { picked: ['A', 'C'], area: 60 })
++})

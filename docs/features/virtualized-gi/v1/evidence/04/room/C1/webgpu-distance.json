@@ -1,0 +1,577 @@
+{
+  "api": "webgpu",
+  "mode": "distance",
+  "bundle": "adec39c454a69b9ba41027bb50c64d77a84315cdc13d26260c9de76c854710c1",
+  "at": "2026-12-31T12:49:16.264Z",
+  "size": [
+    1920,
+    1080
+  ],
+  "errors": [],
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "admittedAt": "2026-12-31T12:51:38.949Z",
+  "data": {
+    "journal": [
+      {
+        "index": 0,
+        "closed": false,
+        "power": 160,
+        "source": "45fdb55a413ae6e4a7fcbcfd035c4317ba0e58d1e7ec2b8c30939aefea136852",
+        "events": [
+          [
+            1,
+            1,
+            false,
+            "unmeasured",
+            null,
+            false,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            false,
+            "foreground",
+            24.774999976158142,
+            false,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            true,
+            "ready",
+            7.9953920000000025,
+            true,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            true,
+            "ready",
+            7.9953920000000025,
+            true,
+            6,
+            8,
+            0,
+            0
+          ],
+          [
+            5,
+            5,
+            true,
+            "ready",
+            8.978432000000002,
+            true,
+            6,
+            2,
+            0,
+            0
+          ],
+          [
+            6,
+            6,
+            true,
+            "ready",
+            8.978432000000002,
+            true,
+            6,
+            1,
+            1,
+            1
+          ]
+        ],
+        "frames": 6,
+        "indirect": 1.6324195861816406,
+        "direct": 0,
+        "support": 0.9930605888366699,
+        "front": [
+          28.393749237060547,
+          28.393749237060547,
+          28.393749237060547,
+          0.9996094107627869
+        ],
+        "back": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cells": [
+          {
+            "key": "0:[\"thinWall\",1,1,\"metres\",2,1,0.005,\"surface\"]:[\"receiver\",\"sheet\",\"white\",\"standard\",[-19,-19,0],[-19,-19,0],[0,0,1],1]:10:10",
+            "row": 1,
+            "position": [
+              1,
+              1,
+              0.25
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "closed": false,
+        "power": 0,
+        "source": "0e9b40b88526e792ce0914b4cff2948196243f4e8fb4212661c84cf6011247f3",
+        "events": [
+          [
+            7,
+            17,
+            false,
+            "unmeasured",
+            null,
+            false,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            18,
+            false,
+            "foreground",
+            16.1700000166893,
+            false,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            19,
+            true,
+            "ready",
+            3.276800000000001,
+            true,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            20,
+            true,
+            "ready",
+            4.456448,
+            true,
+            6,
+            8,
+            0,
+            0
+          ],
+          [
+            11,
+            21,
+            true,
+            "ready",
+            5.308416,
+            true,
+            6,
+            2,
+            0,
+            0
+          ],
+          [
+            12,
+            22,
+            true,
+            "ready",
+            5.308416,
+            true,
+            6,
+            6,
+            1,
+            1
+          ]
+        ],
+        "frames": 6,
+        "indirect": 0,
+        "direct": 0,
+        "support": 0.9930605888366699,
+        "front": [
+          0,
+          0,
+          0,
+          0.9996094107627869
+        ],
+        "back": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cells": [
+          {
+            "key": "0:[\"thinWall\",1,1,\"metres\",2,1,0.005,\"surface\"]:[\"receiver\",\"sheet\",\"white\",\"standard\",[-19,-19,0],[-19,-19,0],[0,0,1],1]:10:10",
+            "row": 1,
+            "position": [
+              1,
+              1,
+              0.25
+            ]
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "closed": true,
+        "power": 160,
+        "source": "8b7f3e35725c66c52477f62d584bb04d7ac70360eaa30cfee055d88fdd7d4ae0",
+        "events": [
+          [
+            13,
+            33,
+            false,
+            "unmeasured",
+            null,
+            false,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            14,
+            34,
+            false,
+            "foreground",
+            16.1350000500679,
+            false,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            15,
+            35,
+            true,
+            "ready",
+            3.0801919999999994,
+            true,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            36,
+            true,
+            "ready",
+            4.2598400000000005,
+            true,
+            6,
+            8,
+            0,
+            0
+          ],
+          [
+            17,
+            37,
+            true,
+            "ready",
+            5.111808,
+            true,
+            6,
+            2,
+            0,
+            0
+          ],
+          [
+            18,
+            38,
+            true,
+            "ready",
+            5.111808,
+            true,
+            6,
+            6,
+            1,
+            1
+          ]
+        ],
+        "frames": 6,
+        "indirect": 0,
+        "direct": 0,
+        "support": 0.9930605888366699,
+        "front": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "back": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cells": [
+          {
+            "key": "0:[\"thinWall\",1,1,\"metres\",2,1,0.005,\"surface\"]:[\"receiver\",\"sheet\",\"white\",\"standard\",[-19,-19,0],[-19,-19,0],[0,0,1],1]:10:10",
+            "row": 1,
+            "position": [
+              1,
+              1,
+              0.17
+            ]
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "closed": true,
+        "power": 0,
+        "source": "6180c568f14eec8c197eae2d484999f6fbc0554d8a77f62db66334fd0ed6cac8",
+        "events": [
+          [
+            19,
+            49,
+            false,
+            "unmeasured",
+            null,
+            false,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            50,
+            false,
+            "foreground",
+            15.989999949932098,
+            false,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            21,
+            51,
+            true,
+            "ready",
+            3.211264000000001,
+            true,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            22,
+            52,
+            true,
+            "ready",
+            4.194303999999999,
+            true,
+            6,
+            8,
+            0,
+            0
+          ],
+          [
+            23,
+            53,
+            true,
+            "ready",
+            5.046272,
+            true,
+            6,
+            2,
+            0,
+            0
+          ],
+          [
+            24,
+            54,
+            true,
+            "ready",
+            5.046272,
+            true,
+            6,
+            6,
+            1,
+            1
+          ]
+        ],
+        "frames": 6,
+        "indirect": 0,
+        "direct": 0,
+        "support": 0.9930605888366699,
+        "front": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "back": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cells": [
+          {
+            "key": "0:[\"thinWall\",1,1,\"metres\",2,1,0.005,\"surface\"]:[\"receiver\",\"sheet\",\"white\",\"standard\",[-19,-19,0],[-19,-19,0],[0,0,1],1]:10:10",
+            "row": 1,
+            "position": [
+              1,
+              1,
+              0.17
+            ]
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "closed": false,
+        "power": 160,
+        "source": "45fdb55a413ae6e4a7fcbcfd035c4317ba0e58d1e7ec2b8c30939aefea136852",
+        "events": [
+          [
+            25,
+            65,
+            false,
+            "unmeasured",
+            null,
+            false,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            26,
+            66,
+            false,
+            "foreground",
+            15.935000002384186,
+            false,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            27,
+            67,
+            true,
+            "ready",
+            3.145727999999999,
+            true,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            28,
+            68,
+            true,
+            "ready",
+            4.063231999999999,
+            true,
+            6,
+            8,
+            0,
+            0
+          ],
+          [
+            29,
+            69,
+            true,
+            "ready",
+            5.046272,
+            true,
+            6,
+            2,
+            0,
+            0
+          ],
+          [
+            30,
+            70,
+            true,
+            "ready",
+            5.046272,
+            true,
+            6,
+            6,
+            1,
+            1
+          ]
+        ],
+        "frames": 6,
+        "indirect": 1.6324195861816406,
+        "direct": 0,
+        "support": 0.9930605888366699,
+        "front": [
+          28.393749237060547,
+          28.393749237060547,
+          28.393749237060547,
+          0.9996094107627869
+        ],
+        "back": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cells": [
+          {
+            "key": "0:[\"thinWall\",1,1,\"metres\",2,1,0.005,\"surface\"]:[\"receiver\",\"sheet\",\"white\",\"standard\",[-19,-19,0],[-19,-19,0],[0,0,1],1]:10:10",
+            "row": 1,
+            "position": [
+              1,
+              1,
+              0.25
+            ]
+          }
+        ]
+      }
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "region": {
+      "x": 928,
+      "y": 508,
+      "width": 64,
+      "height": 64
+    },
+    "mode": "distance",
+    "stable": true,
+    "light": 1.6324195861816406,
+    "blocked": 0,
+    "noise": 0,
+    "ratio": 0,
+    "leak": 0,
+    "exposed": 28.393749237060547,
+    "backRatio": 0
+  },
+  "verdict": {
+    "wall": true,
+    "back": true
+  },
+  "end": "2026-12-31T12:51:43.105Z"
+}

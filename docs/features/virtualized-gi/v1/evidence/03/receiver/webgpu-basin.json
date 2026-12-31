@@ -1,0 +1,148 @@
+{
+  "id": "basin",
+  "api": "webgpu",
+  "size": [
+    2582,
+    1080
+  ],
+  "bundle": "bdd94e9a68d66e28cab1366ce38d1b013087ea913803d91ebaa3564ff633837e",
+  "errors": [],
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "admittedAt": "2026-12-31T11:22:55.714Z",
+  "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+  "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+  "time": 7.68,
+  "count": 240,
+  "grids": {
+    "visibility": [
+      2582,
+      1080
+    ],
+    "depth": [
+      2582,
+      1080
+    ],
+    "surface": [
+      2582,
+      1080
+    ],
+    "lighting": [
+      2582,
+      1080
+    ],
+    "composite": [
+      2582,
+      1080
+    ],
+    "present": [
+      2582,
+      1080
+    ]
+  },
+  "decisions": {
+    "unmeasured": 1,
+    "foreground": 20,
+    "estimate": 152,
+    "ready": 67
+  },
+  "bound": 189,
+  "admitted": 67,
+  "changes": [
+    {
+      "step": 0,
+      "state": [
+        16,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "step": 51,
+      "state": [
+        16,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "step": 83,
+      "state": [
+        16,
+        2,
+        2,
+        0
+      ]
+    },
+    {
+      "step": 115,
+      "state": [
+        16,
+        3,
+        3,
+        0
+      ]
+    },
+    {
+      "step": 147,
+      "state": [
+        16,
+        4,
+        4,
+        0
+      ]
+    },
+    {
+      "step": 179,
+      "state": [
+        16,
+        5,
+        5,
+        0
+      ]
+    },
+    {
+      "step": 211,
+      "state": [
+        16,
+        6,
+        6,
+        0
+      ]
+    },
+    {
+      "step": 239,
+      "state": [
+        16,
+        6,
+        6,
+        0
+      ]
+    }
+  ],
+  "visible": 1163097,
+  "high": 0,
+  "peak": 0.72607421875,
+  "table": {
+    "zero": [
+      1053092,
+      36361
+    ],
+    "positive": [
+      68,
+      73576
+    ]
+  },
+  "dominant": {
+    "1": 10263,
+    "3": 11351,
+    "5": 23291,
+    "7": 18456,
+    "9": 5682,
+    "11": 4601
+  },
+  "totalChanged": 109059,
+  "unoccupiedChanged": 0
+}

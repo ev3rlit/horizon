@@ -1,0 +1,9 @@
+{
+  "id": "C5",
+  "at": "2026-12-31T14:18:14.893Z",
+  "baseline": {
+    "packages/rendering/src/lighting/host.ts": "7ef020d533678422b42d0760d8bbe04ba18b18fcac27254a5f5f35ca775ecc9a",
+    "packages/rendering/src/lighting/foreground-samples.ts": null,
+    "packages/rendering/tests/virtualized-gi/p5-foreground.test.ts": null
+  }
+}

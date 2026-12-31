@@ -60,7 +60,7 @@ export type ContextSource = Readonly<{
   storage(id: Id): Storage | null
   uploads: Uploads
   measure(name: string, value: number): void
-  afterSubmit?(notify: () => void): void
+  afterSubmit?(notify: (ran?: (pass: Id) => boolean) => void): void
   capture?: boolean
   readback(to: Id): Readonly<{ frame: number; pixels: Pixels }> | null
 }>

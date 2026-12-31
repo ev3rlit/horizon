@@ -1,0 +1,33 @@
+{
+  "label": "V0pairs",
+  "api": "webgl2",
+  "id": "tower-fhd",
+  "methods": {},
+  "errors": [
+    {
+      "name": "Ordered",
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: partial bank, no paired score\n\n16 !== 2\n"
+      ]
+    },
+    {
+      "name": "Sum",
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: partial bank, no paired score\n\n16 !== 4\n"
+      ]
+    },
+    {
+      "name": "Grid",
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: partial bank, no paired score\n\n16 !== 0\n"
+      ]
+    },
+    {
+      "name": "Surface",
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: partial bank, no paired score\n\n16 !== 0\n"
+      ]
+    }
+  ],
+  "eligibility": "Frozen native tile packet. Fees 10 x 0.25 ms. No completion-time inference."
+}

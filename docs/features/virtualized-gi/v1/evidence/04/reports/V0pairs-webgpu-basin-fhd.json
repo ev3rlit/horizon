@@ -1,0 +1,406 @@
+{
+  "label": "V0pairs",
+  "api": "webgpu",
+  "id": "basin-fhd",
+  "methods": {
+    "Ordered": {
+      "sha256": "e5debb92eb20bca770dafa1b8aedf1cda7351a27616f0d49dedbfad8bcd50c82",
+      "solver": "grid.ordered",
+      "logical": 272,
+      "eligible": 33,
+      "ties": 25,
+      "representatives": 8,
+      "rows": 8,
+      "slotsFree": 8,
+      "selected": [
+        [
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          32
+        ],
+        [
+          1,
+          0,
+          -3,
+          -1,
+          1
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          32
+        ]
+      ],
+      "area": 57.985236623506424,
+      "expectedMs": 20,
+      "priceBasis": "equal initial GPU budget",
+      "rankMs": 11.439999997615814,
+      "issueToReceiptMs": 4074.435000002384,
+      "admitted": 80,
+      "high": 275,
+      "positive": 39816,
+      "visible": 879962,
+      "lost": 0,
+      "indirectOn": 973991.3993128538,
+      "indirectOff": 655253.2562659383
+    },
+    "Sum": {
+      "sha256": "6ba5bbe951e411cfb0b9fc53e8b02e9bb12764c4d3d1bd18f4fd17b1a6ef1ce8",
+      "solver": "grid.sum",
+      "logical": 272,
+      "eligible": 33,
+      "ties": 25,
+      "representatives": 8,
+      "rows": 8,
+      "slotsFree": 8,
+      "selected": [
+        [
+          1,
+          0,
+          -3,
+          -1,
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          32
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          32
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "area": 57.98523662350642,
+      "expectedMs": 20,
+      "priceBasis": "equal initial GPU budget",
+      "rankMs": 10.254999995231628,
+      "issueToReceiptMs": 3939.810000002384,
+      "admitted": 80,
+      "high": 275,
+      "positive": 39816,
+      "visible": 879962,
+      "lost": 0,
+      "indirectOn": 967854.9653214216,
+      "indirectOff": 655253.2562659383
+    },
+    "Grid": {
+      "sha256": "652652761bc5d0d6cab74ac6242085a16c7ffa65ed86e5f126bc25159856e576",
+      "solver": "grid.grid",
+      "logical": 272,
+      "eligible": 33,
+      "ties": 25,
+      "representatives": 8,
+      "rows": 8,
+      "slotsFree": 8,
+      "selected": [
+        [
+          1,
+          0,
+          -3,
+          -1,
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          32
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          32
+        ]
+      ],
+      "area": 57.98523662350642,
+      "expectedMs": 20,
+      "priceBasis": "equal initial GPU budget",
+      "rankMs": 11.915000021457672,
+      "issueToReceiptMs": 4100.649999976158,
+      "admitted": 80,
+      "high": 275,
+      "positive": 39816,
+      "visible": 879962,
+      "lost": 0,
+      "indirectOn": 965644.1657303572,
+      "indirectOff": 655253.2562659383
+    },
+    "Surface": {
+      "sha256": "2809a466ca397d3272746a8494dd2eb3e8efed92dc9078547effa7f6930ab8ac",
+      "solver": "uncovered.surface",
+      "logical": 272,
+      "eligible": 33,
+      "ties": 25,
+      "representatives": 8,
+      "rows": 8,
+      "slotsFree": 8,
+      "selected": [
+        [
+          1,
+          0,
+          -3,
+          -1,
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          32
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          32
+        ]
+      ],
+      "area": 57.98523662350642,
+      "expectedMs": 20,
+      "priceBasis": "equal initial GPU budget",
+      "rankMs": 10.464999973773956,
+      "issueToReceiptMs": 4507.179999947548,
+      "admitted": 80,
+      "high": 450,
+      "positive": 2494,
+      "visible": 879962,
+      "lost": 0,
+      "indirectOn": 896490.2877909541,
+      "indirectOff": 655253.2562659383
+    }
+  },
+  "errors": [],
+  "eligibility": "Frozen native tile packet. Fees 10 x 0.25 ms. No completion-time inference.",
+  "input": {
+    "bundle": "145c7a0721034a8159abd363879af31893d3f7bc8217428c44621b9f115592db",
+    "reference": {
+      "visible": 879962,
+      "publications": [
+        "faf46d1a1558241f3830018832dbc46e1644a25dfb095206d520d76a39c27063",
+        "939701282eff9cf0468c8031474b23b0dabcec6e1bf91e001b73be4ab41bebc0"
+      ],
+      "digest": "46d2a9d3014e132d1ab57415dbe09ae58aa8a32e432e69c179cd3503cfb3c4db"
+    },
+    "digest": "eacd685a10e18f0d6a0e70802f63faea2af284b142b78ced0648d0b5a501c7fd",
+    "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+    "viewKey": "46fa35abe685653b30d1ab5c8a62b4ea659bdfd9a62104e26f07699a80802713",
+    "time": 7.68,
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "geometricControl": {
+    "pairs": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "collision": 0,
+    "grid": {
+      "positive": 254,
+      "high": 0,
+      "behind": 58,
+      "blocked": 98,
+      "eligible": 180
+    },
+    "surface": {
+      "positive": 267,
+      "high": 167,
+      "behind": 93,
+      "blocked": 97,
+      "eligible": 228
+    }
+  },
+  "shiftsM": [
+    1.1631270502781965,
+    0.7304935485029356,
+    0.5404085677916175,
+    1.1230136013841052,
+    1.8489590137480827,
+    2.089448576500251,
+    4.815606042164053,
+    5.099525652677094
+  ],
+  "sameBank": {
+    "pixels": 879975,
+    "changed": 42157,
+    "absolute": 20241.735824668056,
+    "grid": {
+      "positive": 43281,
+      "high": 2302,
+      "energy": 327743.65038700367
+    },
+    "surface": {
+      "positive": 2494,
+      "high": 450,
+      "energy": 307809.15734825254,
+      "mismatches": 15
+    }
+  },
+  "highlight": [
+    275,
+    2302,
+    450
+  ]
+}

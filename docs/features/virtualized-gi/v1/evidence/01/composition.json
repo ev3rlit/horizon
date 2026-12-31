@@ -1,0 +1,27 @@
+{
+  "expanded": true,
+  "restored": true,
+  "unchangedSource": true,
+  "profiles": [
+    {
+      "compute": false,
+      "compiled": true,
+      "stock": "capture reached",
+      "replacement": "Incompatible lighting.layers provider for probe.irradiance"
+    },
+    {
+      "compute": true,
+      "compiled": true,
+      "stock": "capture reached",
+      "replacement": "Incompatible lighting.layers provider for probe.irradiance"
+    }
+  ],
+  "startup": {
+    "firstReady": 1,
+    "readyFrames": 1
+  },
+  "virtualAsHybrid": "policy.mismatch",
+  "lateCompletionAccepted": false,
+  "publication": 1,
+  "slots": 0
+}

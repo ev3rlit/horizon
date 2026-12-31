@@ -1,0 +1,1468 @@
+{
+  "build": "22df54606093d9fc429d5f6e716bb20956fc246bd2c8639ca66f3b9a5825f00e",
+  "jobs": [
+    {
+      "file": "tower-fhd-webgpu-end-A.json.gz",
+      "sha256": "685e19538257a5cfdc66e1fb983107ac40cc25c283af4b5f356f39375e70b53a",
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "slice": "end",
+      "variant": "A",
+      "diagnostic": {
+        "chunk": "hybrid-view-ct9-AedO.js",
+        "original": "529f876e0cf3d6e597e0a5a59eda170d5154ec6f4416793973e70f559f10e3c2",
+        "withCallback": "42d55986df361caf8e8677b63b21866828dc11c40f4e6008cf57daf311223c1f"
+      },
+      "rows": 2160,
+      "samples": 12,
+      "errors": []
+    },
+    {
+      "file": "tower-fhd-webgpu-end-V.json.gz",
+      "sha256": "be8e1edbab29958ff4059d93fcdadf2b0b8a738340458c38b09a0fe6d296711f",
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "slice": "end",
+      "variant": "V",
+      "diagnostic": {
+        "chunk": "hybrid-view-ct9-AedO.js",
+        "original": "529f876e0cf3d6e597e0a5a59eda170d5154ec6f4416793973e70f559f10e3c2",
+        "withCallback": "42d55986df361caf8e8677b63b21866828dc11c40f4e6008cf57daf311223c1f"
+      },
+      "rows": 1902,
+      "samples": 11,
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: diagnostic replay reached time limit"
+      ],
+      "rejected": true
+    },
+    {
+      "file": "tower-fhd-webgpu-start-A.json.gz",
+      "sha256": "6095f6bfacf473e52e87b11ee0122b76f5342f31ae6d43a20bf6b8329cc20777",
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "slice": "start",
+      "variant": "A",
+      "diagnostic": {
+        "chunk": "hybrid-view-ct9-AedO.js",
+        "original": "529f876e0cf3d6e597e0a5a59eda170d5154ec6f4416793973e70f559f10e3c2",
+        "withCallback": "42d55986df361caf8e8677b63b21866828dc11c40f4e6008cf57daf311223c1f"
+      },
+      "rows": 1440,
+      "samples": 12,
+      "errors": []
+    },
+    {
+      "file": "tower-fhd-webgpu-start-B.json.gz",
+      "sha256": "ae9d067a1cbe427f8da3ba0b139443bb0fdeb205c83e8b121e5e08ca53db5582",
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "slice": "start",
+      "variant": "B",
+      "diagnostic": {
+        "chunk": "hybrid-view-ct9-AedO.js",
+        "original": "529f876e0cf3d6e597e0a5a59eda170d5154ec6f4416793973e70f559f10e3c2",
+        "withCallback": "42d55986df361caf8e8677b63b21866828dc11c40f4e6008cf57daf311223c1f"
+      },
+      "rows": 1440,
+      "samples": 12,
+      "errors": []
+    },
+    {
+      "file": "tower-fhd-webgpu-start-V.json.gz",
+      "sha256": "1652fbde55059bbf5ad14508a3fb7be8e8610de4a271f223ab45a917442b12bd",
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "slice": "start",
+      "variant": "V",
+      "diagnostic": {
+        "chunk": "hybrid-view-ct9-AedO.js",
+        "original": "529f876e0cf3d6e597e0a5a59eda170d5154ec6f4416793973e70f559f10e3c2",
+        "withCallback": "42d55986df361caf8e8677b63b21866828dc11c40f4e6008cf57daf311223c1f"
+      },
+      "rows": 1440,
+      "samples": 12,
+      "errors": []
+    }
+  ],
+  "summary": [
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "cold",
+      "n": 6,
+      "selected": 4,
+      "high": {
+        "n": 6,
+        "p50": 0,
+        "p95": 0.00036653536968444194,
+        "max": 0.00036653536968444194
+      },
+      "positive": {
+        "n": 6,
+        "p50": 0,
+        "p95": 0.001928592646096643,
+        "max": 0.001928592646096643
+      },
+      "fullI": {
+        "n": 6,
+        "p50": 0.6777674166332054,
+        "p95": 0.6793537069811579,
+        "max": 0.6793537069811579
+      },
+      "maxRegressionFromB": -0.0005074459389072805,
+      "totalChecks": 12,
+      "failA": 0,
+      "failB": 6
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "revisit",
+      "n": 6,
+      "selected": 6,
+      "high": {
+        "n": 6,
+        "p50": 0,
+        "p95": 0.0023792990219035468,
+        "max": 0.0023792990219035468
+      },
+      "positive": {
+        "n": 6,
+        "p50": 0,
+        "p95": 0.003452479349964937,
+        "max": 0.003452479349964937
+      },
+      "fullI": {
+        "n": 6,
+        "p50": 0.6777743147559838,
+        "p95": 0.6793718600597718,
+        "max": 0.6793718600597718
+      },
+      "maxRegressionFromB": -0.0007225266228986227,
+      "totalChecks": 12,
+      "failA": 0,
+      "failB": 6
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "edit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "undo",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgl2",
+      "phase": "cold",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgl2",
+      "phase": "revisit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgl2",
+      "phase": "edit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgl2",
+      "phase": "undo",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin-fhd",
+      "api": "webgpu",
+      "phase": "cold",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin-fhd",
+      "api": "webgpu",
+      "phase": "revisit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin-fhd",
+      "api": "webgpu",
+      "phase": "edit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin-fhd",
+      "api": "webgpu",
+      "phase": "undo",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin-fhd",
+      "api": "webgl2",
+      "phase": "cold",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin-fhd",
+      "api": "webgl2",
+      "phase": "revisit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin-fhd",
+      "api": "webgl2",
+      "phase": "edit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin-fhd",
+      "api": "webgl2",
+      "phase": "undo",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower",
+      "api": "webgpu",
+      "phase": "cold",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower",
+      "api": "webgpu",
+      "phase": "revisit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower",
+      "api": "webgpu",
+      "phase": "edit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower",
+      "api": "webgpu",
+      "phase": "undo",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower",
+      "api": "webgl2",
+      "phase": "cold",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower",
+      "api": "webgl2",
+      "phase": "revisit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower",
+      "api": "webgl2",
+      "phase": "edit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "tower",
+      "api": "webgl2",
+      "phase": "undo",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin",
+      "api": "webgpu",
+      "phase": "cold",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin",
+      "api": "webgpu",
+      "phase": "revisit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin",
+      "api": "webgpu",
+      "phase": "edit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin",
+      "api": "webgpu",
+      "phase": "undo",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin",
+      "api": "webgl2",
+      "phase": "cold",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin",
+      "api": "webgl2",
+      "phase": "revisit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin",
+      "api": "webgl2",
+      "phase": "edit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "basin",
+      "api": "webgl2",
+      "phase": "undo",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "detail",
+      "api": "webgpu",
+      "phase": "cold",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "detail",
+      "api": "webgpu",
+      "phase": "revisit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "detail",
+      "api": "webgpu",
+      "phase": "edit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "detail",
+      "api": "webgpu",
+      "phase": "undo",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "detail",
+      "api": "webgl2",
+      "phase": "cold",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "detail",
+      "api": "webgl2",
+      "phase": "revisit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "detail",
+      "api": "webgl2",
+      "phase": "edit",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    },
+    {
+      "id": "detail",
+      "api": "webgl2",
+      "phase": "undo",
+      "n": 0,
+      "selected": 0,
+      "high": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "positive": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "fullI": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "maxRegressionFromB": null,
+      "totalChecks": 0,
+      "failA": 0,
+      "failB": 0
+    }
+  ],
+  "samples": [
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "cold",
+      "i": 0,
+      "selected": false,
+      "bound": 0,
+      "published": 0,
+      "valid": 2043464,
+      "high": 0,
+      "positive": 0,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "cold",
+      "i": 1,
+      "selected": false,
+      "bound": 0,
+      "published": 0,
+      "valid": 2043459,
+      "high": 0,
+      "positive": 0,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "cold",
+      "i": 2,
+      "selected": true,
+      "bound": 0,
+      "published": 0,
+      "valid": 2043436,
+      "high": 0,
+      "positive": 0,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "cold",
+      "i": 119,
+      "selected": true,
+      "bound": 0,
+      "published": 0,
+      "valid": 2045667,
+      "high": 0,
+      "positive": 0,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "cold",
+      "i": 359,
+      "selected": true,
+      "bound": 0,
+      "published": 0,
+      "valid": 2047577,
+      "high": 0,
+      "positive": 0,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "cold",
+      "i": 719,
+      "selected": true,
+      "bound": 1,
+      "published": 4,
+      "valid": 2043459,
+      "high": 749,
+      "positive": 3941,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "revisit",
+      "i": 0,
+      "selected": true,
+      "bound": 0,
+      "published": 4,
+      "valid": 2043464,
+      "high": 0,
+      "positive": 0,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "revisit",
+      "i": 1,
+      "selected": true,
+      "bound": 1,
+      "published": 4,
+      "valid": 2043459,
+      "high": 3128,
+      "positive": 6349,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "revisit",
+      "i": 2,
+      "selected": true,
+      "bound": 1,
+      "published": 4,
+      "valid": 2043436,
+      "high": 3114,
+      "positive": 6336,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "revisit",
+      "i": 119,
+      "selected": true,
+      "bound": 0,
+      "published": 4,
+      "valid": 2045667,
+      "high": 0,
+      "positive": 0,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "revisit",
+      "i": 359,
+      "selected": true,
+      "bound": 0,
+      "published": 4,
+      "valid": 2047577,
+      "high": 0,
+      "positive": 0,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    },
+    {
+      "id": "tower-fhd",
+      "api": "webgpu",
+      "phase": "revisit",
+      "i": 719,
+      "selected": true,
+      "bound": 1,
+      "published": 6,
+      "valid": 2043459,
+      "high": 4862,
+      "positive": 7055,
+      "missing": 0,
+      "files": [
+        "tower-fhd-webgpu-start-A.json.gz",
+        "tower-fhd-webgpu-start-B.json.gz",
+        "tower-fhd-webgpu-start-V.json.gz"
+      ]
+    }
+  ]
+}

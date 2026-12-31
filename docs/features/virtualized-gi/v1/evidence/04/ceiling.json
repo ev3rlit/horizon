@@ -1,0 +1,657 @@
+[
+  {
+    "id": "tower-fhd",
+    "size": [
+      1080,
+      1920
+    ],
+    "key": "27c31713c243c44a712ea9f283214e119e23b6203d623462ed52658ca25915b1",
+    "den": 2043463,
+    "instances": 1669,
+    "top": [
+      {
+        "instance": 1072,
+        "id": "basalt-1073",
+        "hits": 188783
+      },
+      {
+        "instance": 990,
+        "id": "pier-991",
+        "hits": 104358
+      },
+      {
+        "instance": 1159,
+        "id": "basalt-1160",
+        "hits": 89021
+      },
+      {
+        "instance": 2502,
+        "id": "pier-2503",
+        "hits": 76111
+      },
+      {
+        "instance": 177,
+        "id": "basalt-178",
+        "hits": 75147
+      },
+      {
+        "instance": 1075,
+        "id": "pier-1076",
+        "hits": 74316
+      },
+      {
+        "instance": 180,
+        "id": "pier-181",
+        "hits": 66454
+      },
+      {
+        "instance": 0,
+        "id": "basalt-1",
+        "hits": 58567
+      },
+      {
+        "instance": 905,
+        "id": "pier-906",
+        "hits": 46383
+      },
+      {
+        "instance": 268,
+        "id": "pier-269",
+        "hits": 43309
+      },
+      {
+        "instance": 122,
+        "id": "sill-123",
+        "hits": 37169
+      },
+      {
+        "instance": 90,
+        "id": "basalt-91",
+        "hits": 36070
+      },
+      {
+        "instance": 96,
+        "id": "pier-97",
+        "hits": 35251
+      },
+      {
+        "instance": 271,
+        "id": "pier-272",
+        "hits": 34517
+      },
+      {
+        "instance": 265,
+        "id": "basalt-266",
+        "hits": 29871
+      },
+      {
+        "instance": 2511,
+        "id": "pier-2512",
+        "hits": 29686
+      }
+    ],
+    "maxByInstance": 1025013,
+    "instancesFor90": 163,
+    "fits": [
+      {
+        "step": 2,
+        "width": 5.696854249492381,
+        "caps": [
+          1062197,
+          440753,
+          915952,
+          989424
+        ],
+        "min": 440753
+      },
+      {
+        "step": 4,
+        "width": 11.35370849898476,
+        "caps": [
+          1185225,
+          562848,
+          1087937,
+          1256274
+        ],
+        "min": 562848
+      },
+      {
+        "step": 8,
+        "width": 22.66741699796952,
+        "caps": [
+          1237486,
+          697998,
+          1169318,
+          1399490
+        ],
+        "min": 697998
+      }
+    ],
+    "upper": 697998,
+    "ratio": 0.34157604028064126
+  },
+  {
+    "id": "basin-fhd",
+    "size": [
+      1920,
+      1080
+    ],
+    "key": "0557057a0a306730e19ecd340c3c3ce154295263b91016dee246529a7417196e",
+    "den": 879962,
+    "instances": 496,
+    "top": [
+      {
+        "instance": 0,
+        "id": "ash0",
+        "hits": 776790
+      },
+      {
+        "instance": 1,
+        "id": "ash1",
+        "hits": 32601
+      },
+      {
+        "instance": 2,
+        "id": "ash2",
+        "hits": 23329
+      },
+      {
+        "instance": 34,
+        "id": "ash34",
+        "hits": 4942
+      },
+      {
+        "instance": 100,
+        "id": "ash100",
+        "hits": 4083
+      },
+      {
+        "instance": 4,
+        "id": "ash4",
+        "hits": 3375
+      },
+      {
+        "instance": 88,
+        "id": "ash88",
+        "hits": 2869
+      },
+      {
+        "instance": 22,
+        "id": "ash22",
+        "hits": 2536
+      },
+      {
+        "instance": 142,
+        "id": "ash142",
+        "hits": 2396
+      },
+      {
+        "instance": 16,
+        "id": "ash16",
+        "hits": 2283
+      },
+      {
+        "instance": 166,
+        "id": "ash166",
+        "hits": 1979
+      },
+      {
+        "instance": 28,
+        "id": "ash28",
+        "hits": 1896
+      },
+      {
+        "instance": 1592,
+        "id": "ash1592",
+        "hits": 1824
+      },
+      {
+        "instance": 3,
+        "id": "ash3",
+        "hits": 1794
+      },
+      {
+        "instance": 40,
+        "id": "ash40",
+        "hits": 1614
+      },
+      {
+        "instance": 154,
+        "id": "ash154",
+        "hits": 1316
+      }
+    ],
+    "maxByInstance": 865627,
+    "instancesFor90": 2,
+    "fits": [
+      {
+        "step": 2,
+        "width": 5.696854249492381,
+        "caps": [
+          823045,
+          869171,
+          799302,
+          717847
+        ],
+        "min": 717847
+      },
+      {
+        "step": 4,
+        "width": 11.35370849898476,
+        "caps": [
+          851273,
+          871339,
+          839094,
+          785237
+        ],
+        "min": 785237
+      },
+      {
+        "step": 8,
+        "width": 22.66741699796952,
+        "caps": [
+          863966,
+          872254,
+          864765,
+          830054
+        ],
+        "min": 830054
+      }
+    ],
+    "upper": 830054,
+    "ratio": 0.943283914532673
+  },
+  {
+    "id": "tower",
+    "size": [
+      1280,
+      1920
+    ],
+    "key": "2a4de89141fccd0c93f9691d84168f746643b84b49fab9770797b8f5b76e4f98",
+    "den": 2433109,
+    "instances": 1451,
+    "top": [
+      {
+        "instance": 1072,
+        "id": "basalt-1073",
+        "hits": 236967
+      },
+      {
+        "instance": 990,
+        "id": "pier-991",
+        "hits": 136045
+      },
+      {
+        "instance": 1159,
+        "id": "basalt-1160",
+        "hits": 115066
+      },
+      {
+        "instance": 1075,
+        "id": "pier-1076",
+        "hits": 112940
+      },
+      {
+        "instance": 2502,
+        "id": "pier-2503",
+        "hits": 111055
+      },
+      {
+        "instance": 177,
+        "id": "basalt-178",
+        "hits": 95099
+      },
+      {
+        "instance": 180,
+        "id": "pier-181",
+        "hits": 92424
+      },
+      {
+        "instance": 268,
+        "id": "pier-269",
+        "hits": 65697
+      },
+      {
+        "instance": 0,
+        "id": "basalt-1",
+        "hits": 52376
+      },
+      {
+        "instance": 2511,
+        "id": "pier-2512",
+        "hits": 48351
+      },
+      {
+        "instance": 265,
+        "id": "basalt-266",
+        "hits": 48281
+      },
+      {
+        "instance": 122,
+        "id": "sill-123",
+        "hits": 41042
+      },
+      {
+        "instance": 2048,
+        "id": "deck-2049",
+        "hits": 40475
+      },
+      {
+        "instance": 1073,
+        "id": "pier-1074",
+        "hits": 28115
+      },
+      {
+        "instance": 96,
+        "id": "pier-97",
+        "hits": 26435
+      },
+      {
+        "instance": 2053,
+        "id": "sill-2054",
+        "hits": 25783
+      }
+    ],
+    "maxByInstance": 1276151,
+    "instancesFor90": 160,
+    "fits": [
+      {
+        "step": 2,
+        "width": 5.696854249492381,
+        "caps": [
+          1288789,
+          535701,
+          1168825,
+          1258840
+        ],
+        "min": 535701
+      },
+      {
+        "step": 4,
+        "width": 11.35370849898476,
+        "caps": [
+          1438924,
+          683997,
+          1337004,
+          1539140
+        ],
+        "min": 683997
+      },
+      {
+        "step": 8,
+        "width": 22.66741699796952,
+        "caps": [
+          1512706,
+          882495,
+          1442337,
+          1694606
+        ],
+        "min": 882495
+      }
+    ],
+    "upper": 882495,
+    "ratio": 0.3627026162822956
+  },
+  {
+    "id": "basin",
+    "size": [
+      2582,
+      1080
+    ],
+    "key": "e82a92431ae909dca034327630c633c5e02008ba10323c7269deabe951d590a9",
+    "den": 1163085,
+    "instances": 635,
+    "top": [
+      {
+        "instance": 0,
+        "id": "ash0",
+        "hits": 1047690
+      },
+      {
+        "instance": 1,
+        "id": "ash1",
+        "hits": 32601
+      },
+      {
+        "instance": 2,
+        "id": "ash2",
+        "hits": 23329
+      },
+      {
+        "instance": 10,
+        "id": "ash10",
+        "hits": 5381
+      },
+      {
+        "instance": 34,
+        "id": "ash34",
+        "hits": 4942
+      },
+      {
+        "instance": 100,
+        "id": "ash100",
+        "hits": 4083
+      },
+      {
+        "instance": 4,
+        "id": "ash4",
+        "hits": 3375
+      },
+      {
+        "instance": 88,
+        "id": "ash88",
+        "hits": 2869
+      },
+      {
+        "instance": 22,
+        "id": "ash22",
+        "hits": 2536
+      },
+      {
+        "instance": 142,
+        "id": "ash142",
+        "hits": 2396
+      },
+      {
+        "instance": 106,
+        "id": "ash106",
+        "hits": 2389
+      },
+      {
+        "instance": 16,
+        "id": "ash16",
+        "hits": 2283
+      },
+      {
+        "instance": 166,
+        "id": "ash166",
+        "hits": 1979
+      },
+      {
+        "instance": 28,
+        "id": "ash28",
+        "hits": 1896
+      },
+      {
+        "instance": 1592,
+        "id": "ash1592",
+        "hits": 1824
+      },
+      {
+        "instance": 3,
+        "id": "ash3",
+        "hits": 1794
+      }
+    ],
+    "maxByInstance": 1141367,
+    "instancesFor90": 1,
+    "fits": [
+      {
+        "step": 2,
+        "width": 5.696854249492381,
+        "caps": [
+          1066953,
+          1147223,
+          1055481,
+          888262
+        ],
+        "min": 888262
+      },
+      {
+        "step": 4,
+        "width": 11.35370849898476,
+        "caps": [
+          1110696,
+          1150274,
+          1107874,
+          1013156
+        ],
+        "min": 1013156
+      },
+      {
+        "step": 8,
+        "width": 22.66741699796952,
+        "caps": [
+          1134655,
+          1151543,
+          1140581,
+          1080589
+        ],
+        "min": 1080589
+      }
+    ],
+    "upper": 1080589,
+    "ratio": 0.929071392030677
+  },
+  {
+    "id": "detail",
+    "size": [
+      1400,
+      1960
+    ],
+    "key": "638abf92a472e98e9cd4f656462791c3bd92990a72a81e7c3d7e798308123c9c",
+    "den": 1177804,
+    "instances": 32,
+    "top": [
+      {
+        "instance": 0,
+        "id": "ash0",
+        "hits": 756570
+      },
+      {
+        "instance": 1,
+        "id": "ash1",
+        "hits": 203703
+      },
+      {
+        "instance": 2,
+        "id": "ash2",
+        "hits": 197964
+      },
+      {
+        "instance": 3,
+        "id": "ash3",
+        "hits": 12130
+      },
+      {
+        "instance": 46,
+        "id": "ash46",
+        "hits": 6070
+      },
+      {
+        "instance": 51,
+        "id": "ash51",
+        "hits": 496
+      },
+      {
+        "instance": 50,
+        "id": "ash50",
+        "hits": 467
+      },
+      {
+        "instance": 507,
+        "id": "ash507",
+        "hits": 92
+      },
+      {
+        "instance": 47,
+        "id": "ash47",
+        "hits": 83
+      },
+      {
+        "instance": 612,
+        "id": "ash612",
+        "hits": 79
+      },
+      {
+        "instance": 786,
+        "id": "ash786",
+        "hits": 55
+      },
+      {
+        "instance": 228,
+        "id": "ash228",
+        "hits": 33
+      },
+      {
+        "instance": 910,
+        "id": "ash910",
+        "hits": 9
+      },
+      {
+        "instance": 538,
+        "id": "ash538",
+        "hits": 8
+      },
+      {
+        "instance": 879,
+        "id": "ash879",
+        "hits": 6
+      },
+      {
+        "instance": 414,
+        "id": "ash414",
+        "hits": 5
+      }
+    ],
+    "maxByInstance": 1177770,
+    "instancesFor90": 3,
+    "fits": [
+      {
+        "step": 2,
+        "width": 5.696854249492381,
+        "caps": [
+          1163998,
+          1177785,
+          1103665,
+          912695
+        ],
+        "min": 912695
+      },
+      {
+        "step": 4,
+        "width": 11.35370849898476,
+        "caps": [
+          1177462,
+          1177797,
+          1167477,
+          1073486
+        ],
+        "min": 1073486
+      },
+      {
+        "step": 8,
+        "width": 22.66741699796952,
+        "caps": [
+          1177782,
+          1177801,
+          1177765,
+          1155291
+        ],
+        "min": 1155291
+      }
+    ],
+    "upper": 1155291,
+    "ratio": 0.9808856142448149
+  }
+]

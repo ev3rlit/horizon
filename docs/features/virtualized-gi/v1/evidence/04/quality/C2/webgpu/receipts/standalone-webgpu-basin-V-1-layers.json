@@ -1,0 +1,151 @@
+{
+  "schema": "lighting.layers.1",
+  "frame": {
+    "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+    "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+    "time": 7.68,
+    "size": [
+      2582,
+      1080
+    ]
+  },
+  "api": "webgpu",
+  "policy": "V",
+  "build": "bf0d35e24c0919f50a95ac56f8a435b8fce0d835ae02e877065cdc118d048407",
+  "files": {
+    "surface": {
+      "name": "standalone-webgpu-basin-V-1-layers-surface.u8",
+      "sha256": "330a275fecfb64e4d14f52e947bbff44e8a41646b627a7e6c60353e7efd8901f"
+    },
+    "confidence": {
+      "name": "standalone-webgpu-basin-V-1-layers-confidence.f32",
+      "sha256": "93fb61770003d7900046f13f43a3674dec00af72dd2074c0f1c2a0e9889b687a"
+    },
+    "row": {
+      "name": "standalone-webgpu-basin-V-1-layers-row.i8",
+      "sha256": "760377af498249138894207bea6974408ff9bd3ee342d53e8d0d03fa94bb2ca1"
+    },
+    "weight": {
+      "name": "standalone-webgpu-basin-V-1-layers-weight.f32",
+      "sha256": "93fb61770003d7900046f13f43a3674dec00af72dd2074c0f1c2a0e9889b687a"
+    },
+    "emission": {
+      "name": "standalone-webgpu-basin-V-1-layers-emission.f32",
+      "sha256": "885d492c32e36eed00dbe602c2330416ca3c127f65713c9b1002ee0354afeda2"
+    },
+    "direct": {
+      "name": "standalone-webgpu-basin-V-1-layers-direct.f32",
+      "sha256": "56ba7e0be77cad29ec9b174ca1a33e298cba583f289af791c03c3665cbc386ef"
+    },
+    "indirect": {
+      "name": "standalone-webgpu-basin-V-1-layers-indirect.f32",
+      "sha256": "e826ad5d42b838fa61e2012d113f434fce9caa8816b62a6247b681ea173968e1"
+    },
+    "total": {
+      "name": "standalone-webgpu-basin-V-1-layers-total.f32",
+      "sha256": "9a906c930948aa6392aa8ca4659237ddffa2fe6a3a4616db3a91fc71be1dc264"
+    }
+  },
+  "startupMs": 11387.799999952316,
+  "completedMs": 2019.5550000071526,
+  "direct": "independent direct",
+  "independentClosure": true,
+  "closure": {
+    "channels": 8365680,
+    "outside": 0,
+    "peak": 0.1378326416015625,
+    "worst": 0.9706897464894331,
+    "pass": true
+  },
+  "execution": {
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 1,
+    "device": 0,
+    "views": 1,
+    "demanded": 16,
+    "queued": 13,
+    "inFlight": 1,
+    "resident": 2,
+    "published": 2,
+    "reused": 0,
+    "discarded": 0,
+    "oldestMs": 339.21499997377396,
+    "overdue": 0,
+    "starved": 0,
+    "pins": 2,
+    "slots": 3,
+    "bytes": 103344,
+    "peakBytes": 103344,
+    "reasons": {
+      "stale": 0,
+      "cancel": 0,
+      "duplicate": 0,
+      "coverage": 0,
+      "busy": 0,
+      "pressure": 0
+    },
+    "virtual": {
+      "observed": 1448,
+      "candidates": 16,
+      "requests": 16,
+      "rejected": 2,
+      "expired": 0,
+      "deferredPixels": 4262,
+      "selection": "slots.1.99",
+      "ready": true,
+      "sharedBytes": 6372,
+      "peakBytes": 50974268,
+      "completed": 2
+    },
+    "budget": {
+      "allowed": 0,
+      "availableMs": 0.8927999999999994,
+      "mainMs": 13.1072,
+      "jobMs": 1.1141120000000004,
+      "timer": true,
+      "reason": "estimate"
+    },
+    "step": 1,
+    "mainGpuMs": 12.845056,
+    "refreshGpuMs": null,
+    "refreshP95": 7.995392000000001,
+    "mainP95": 13.1072,
+    "delayMs": 33.10000002384186,
+    "policy": "virtual",
+    "preparing": false,
+    "pipeline": "virtual",
+    "pendingSelection": false,
+    "links": 0,
+    "plan": "0y6vbs6kc8e2bp4qwoyerp",
+    "epoch": 1,
+    "frame": 98,
+    "proof": {
+      "provider": "lighting.surfaceDiffuse",
+      "receiverPass": "lighting.observeSurface",
+      "resolvePass": "lighting.ambient",
+      "passSubmit": 99,
+      "sequence": 99,
+      "version": {
+        "scope": "survey.desert",
+        "generation": 1,
+        "revision": 1,
+        "at": 1,
+        "clock": "simulation",
+        "origin": 1,
+        "frame": "metres",
+        "source": "live"
+      },
+      "program": "56f9f1b95faa927c500408f7e667b55ff5cd896925752673742b59410b3d88b8",
+      "page": "slots.1"
+    },
+    "submitted": 99,
+    "support": 2,
+    "admitted": 0,
+    "allocatedBytes": 551324244,
+    "lightingBytes": 614984,
+    "gpuMs": 17.432576,
+    "measuredFrame": 97,
+    "jobs": []
+  }
+}

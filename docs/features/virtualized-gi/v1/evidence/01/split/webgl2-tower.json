@@ -1,0 +1,44 @@
+{
+  "id": "tower",
+  "api": "webgl2",
+  "size": [
+    1280,
+    1920
+  ],
+  "bundle": "39b6995302798fcd1a1841096e9c41767ed45e2cd8ec1c17116ad2455ec14b8b",
+  "errors": [],
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "admittedAt": "2026-12-31T09:04:05.670Z",
+  "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+  "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+  "time": 7.68,
+  "step": 126,
+  "cells": [
+    [
+      "2:-1:0:-1",
+      1
+    ]
+  ],
+  "stable": true,
+  "columns": [
+    "both-none",
+    "reflection-none",
+    "diffuse-none",
+    "both-reflection"
+  ],
+  "groups": {
+    "zero": [
+      24958,
+      24958,
+      0,
+      0
+    ],
+    "positive": [
+      17382,
+      17381,
+      4631,
+      4602
+    ]
+  }
+}

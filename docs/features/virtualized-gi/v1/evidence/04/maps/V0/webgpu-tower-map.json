@@ -1,0 +1,27 @@
+{
+  "api": "webgpu",
+  "id": "tower",
+  "size": [
+    1280,
+    1920
+  ],
+  "source": [
+    "22f374bba459adcbb020f7503e9e01bb292a35a33d9240f2115ec4f24d000f9b",
+    "22f374bba459adcbb020f7503e9e01bb292a35a33d9240f2115ec4f24d000f9b"
+  ],
+  "reference": "c2b912beb0acdf18c916e75ee3d704bbc3e09f51d0de57c5c63d0bf8d9ba8298",
+  "images": {
+    "indirect": "3ff479f02f9d1ea99280a6703de218456191b1232fbbd459c4f8f87974a9f049",
+    "confidence": "04b5d6302bbaab242926e6f4ce39c5fc324dd91278a3cb787cbcb3e0761e16ad"
+  },
+  "valid": 2433109,
+  "positive": 16375,
+  "high": 10077,
+  "gained": 0,
+  "lost": 0,
+  "unchanged": 0,
+  "absoluteDifference": 0,
+  "lessError": 0,
+  "moreError": 0,
+  "sourceMismatch": 0
+}

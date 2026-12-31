@@ -1,0 +1,11 @@
+{
+  "id": "C4",
+  "at": "2026-12-31T14:01:16.811Z",
+  "after": {
+    "packages/rendering/src/lighting/receivers.ts": "cf1976de16c19ee42abcb878da4d1d73ef0104710d0e49300bd9ffd34ee2d9e3",
+    "packages/rendering/src/lighting/receiver-read.ts": "dd36609fd923f544dbfdb7e711a9c80afad70d6e0fa5968efaf110c1f1df960a",
+    "packages/rendering/src/lighting/receivers-rank.ts": "dc0ef8e9b89b90c0702f85199332623055349b956ebe56531d12a24ead39dca8",
+    "packages/rendering/tests/virtualized-gi/p1-compatibility.test.ts": "ec7fdfde5adf68b6d39461d45ad0337179e66e08df169a63c566c237bd109428"
+  },
+  "delta": "917e11cdd94d69c8896730e57ba813d1ec6ca47afe82aa521299cd6079be811d"
+}

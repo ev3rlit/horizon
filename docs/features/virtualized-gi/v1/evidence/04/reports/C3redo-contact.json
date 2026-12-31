@@ -1,0 +1,31 @@
+{
+  "label": "C3redo",
+  "rows": [
+    {
+      "api": "webgpu",
+      "mode": "distance",
+      "hash": "f13afbafbd19b7638186828573b82379939631be64995fed3e78ff492109a794",
+      "reference": "4de524b7359cfc665caca4e2ae8cce89066953efd1e53343c9cdd60869df743c",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": 0,
+      "ratio": 0,
+      "smooth": 28.393749237060547,
+      "rough": 3.4914066791534424,
+      "light": 1.6947569847106934,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": true,
+        "front": true,
+        "near": true
+      },
+      "status": "pass"
+    }
+  ],
+  "complete": false
+}

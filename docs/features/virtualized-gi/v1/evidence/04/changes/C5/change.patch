@@ -1,0 +1,302 @@
+--- a/packages/rendering/src/lighting/host.ts
++++ b/packages/rendering/src/lighting/host.ts
+@@ -3,6 +3,7 @@
+ import { probeValues } from '../host/context'
+ import { probeMatrices } from '../features/lighting/probe-host'
+ import { admission, foregroundCost, submitCost } from './cache-budget'
++import { backgroundPass, isolatedForeground } from './foreground-samples'
+ import { subtract } from '../scene/math'
+ import { cache, costWindow, type Ticket } from './cache'
+ import type { Device } from '../device/types'
+@@ -119,7 +120,7 @@
+     pool,
+     main,
+     estimator: submitCost(),
+-    budget: undefined as ReturnType<typeof admission> | undefined,
++    budget: undefined as (ReturnType<typeof admission> & { basis?: 'foreground-only' }) | undefined,
+     maintenance: costWindow(),
+     lastMain: null as number | null,
+     lastRefresh: null as number | null,
+@@ -139,6 +140,7 @@
+ type State = ReturnType<typeof worldState>
+ type Reader = {
+   receivers?: ReturnType<typeof receiverView>
++  isolation?: { stamp: string; samples: ReturnType<typeof isolatedForeground> }
+   layout?: string
+   id: string
+   context?: HostContext
+@@ -190,6 +192,7 @@
+       return reader.values
+     if (reader.state !== state) {
+       if (reader.state) releaseReader(reader)
++      reader.isolation = undefined
+       reader.keys = []
+       reader.state = state
+       readers.add(reader)
+@@ -293,13 +296,36 @@
+         return value ? [{ ...value, position: subtract(value.position, position) }] : []
+       })
+       .sort((a, b) => a.step - b.step)
+-    const cost = state.main.sample()
+-    const budget = admission({
++    // Keep the control population local to its projection, plan and output
++    // extent. The actual allowance and the queue are still shared by the device.
++    if (!observed) reader.isolation = undefined
++    else if (
++      replaced ||
++      reader.isolation?.stamp !== stamp ||
++      reader.context?.device !== c.device ||
++      reader.context.plan.hash !== c.plan.hash ||
++      reader.context.renderSize[0] !== c.renderSize[0] ||
++      reader.context.renderSize[1] !== c.renderSize[1]
++    )
++      reader.isolation = { stamp, samples: isolatedForeground() }
++    const baseline = state.main.sample()
++    const isolation = reader.isolation?.samples
++    const isolated = isolation?.count() === 60 && state.lastMain === null
++    const cost = isolated
++      ? { timer: true, mainMs: isolation.take(state.main.delay() !== undefined) }
++      : baseline
++    const offer = admission({
+       ...cost,
+       pending: state.pending,
+       targetMs: cfg.targetMs,
+       jobMs: state.estimator.estimate(state.work?.part ?? 0),
+     })
++    const budget = isolated
++      ? {
++          ...(offer.reason === 'ready' ? { ...offer, allowed: 1 } : offer),
++          basis: 'foreground-only' as const,
++        }
++      : offer
+     state.budget = budget
+     const boundary = c.display?.sequence ?? c.frame
+     const allowed =
+@@ -327,7 +353,7 @@
+       let remaining = budget.availableMs
+       for (let part = job.part; part <= end; part++) {
+         const price = state.estimator.estimate(part)
+-        if (price > remaining || ((!observed || !cost.timer) && steps.length)) break
++        if (price > remaining || ((!observed || !cost.timer || isolated) && steps.length)) break
+         steps.push(part)
+         remaining -= price
+       }
+@@ -356,7 +382,7 @@
+     c.measure('lighting.cells', cells.length)
+     c.measure('lighting.admitted', steps.length)
+     c.measure('lighting.timerSamples', state.main.count())
+-    c.measure('lighting.singleStep', cost.timer ? 0 : 1)
++    c.measure('lighting.singleStep', cost.timer && !isolated ? 0 : 1)
+     c.afterSubmit((ran) => {
+       const finish = observed?.page?.submit()
+       if (job) state.main.submitted()
+@@ -478,6 +504,7 @@
+     done: () => completion,
+     observe(report: ViewReport) {
+       const state = latest?.state
++      latest?.isolation?.samples.observe(report)
+       const sample = report.timing?.submission ?? report.timing?.frame
+       if (
+         state &&
+@@ -489,17 +516,14 @@
+         report.timing.gpu >= 0
+       ) {
+         state.measured = sample
+-        const background = (label: string) =>
+-          /^(probes\.|lighting\.(filter|partial|reduce|publish|hitPartial|hitReduce|hitPublish|collectReceivers|readReceivers))/.test(
+-            label,
+-          )
+         const measured = report.timing.passes.filter((p) => p.milliseconds !== null)
+-        const jobs = measured.filter((p) => background(p.label))
++        const jobs = measured.filter((p) => backgroundPass(p.label))
+         state.estimator.advance()
+         // A diagnostic replay is not the foreground. Keep its extra cost
+         // in the raw report, outside the live scheduling profile.
+         const foreground = measured.filter(
+-          (p) => !background(p.label) && !(latest?.receivers && p.label.startsWith('lighting.layer')),
++          (p) =>
++            !backgroundPass(p.label) && !(latest?.receivers && p.label.startsWith('lighting.layer')),
+         )
+         state.lastMain = foreground.length ? unionLength(foreground) : null
+         state.lastRefresh = jobs.length ? unionLength(jobs) : null
+--- /dev/null
++++ b/packages/rendering/src/lighting/foreground-samples.ts
+@@ -0,0 +1,65 @@
++import type { ViewReport } from '../host/types'
++import { costWindow } from './cache-budget'
++
++export const backgroundPass = (label: string) =>
++  /^(probes\.|lighting\.(filter|partial|reduce|publish|hitPartial|hitReduce|hitPublish|collectReceivers|readReceivers))/.test(
++    label,
++  )
++
++/** Whole queries have no pass boundaries. A submission with no refresh work
++ * can still bound the next foreground. Never subtract an estimated background
++ * from a mixed query, or issue several refreshes against one observation. */
++export function isolatedForeground() {
++  const window = costWindow()
++  let first = -1,
++    last = -1,
++    seen = -1,
++    epoch: number | undefined
++  let offer: number | undefined
++  type Record = Pick<ViewReport, 'submission' | 'timing'>
++  function observe({ submission: current, timing: t }: Record) {
++    offer = undefined
++    if (current === undefined || !Number.isSafeInteger(current) || current <= last) return
++    last = current
++    if (first < 0) first = current
++    if (
++      !t ||
++      t.submission == null ||
++      t.deviceGeneration == null ||
++      !Number.isSafeInteger(t.submission) ||
++      !Number.isSafeInteger(t.deviceGeneration) ||
++      t.submission < first ||
++      t.submission <= seen ||
++      t.submission > current ||
++      current - t.submission > 2 ||
++      t.gpu == null ||
++      !(t.gpu >= 0 && Number.isFinite(t.gpu))
++    )
++      return
++    epoch ??= t.deviceGeneration
++    if (t.deviceGeneration !== epoch) return
++    seen = t.submission
++    if (
++      t.passes.some(
++        (p) =>
++          p.milliseconds !== null || backgroundPass(p.label) || p.label.startsWith('lighting.layer'),
++      )
++    )
++      return
++    const ran = (id: string) => t.passes.some((p) => p.label === id)
++    if (!ran('present') || !ran('lighting.observeSurface') || !ran('lighting.ambient')) return
++    window.observe(t.gpu)
++    if (window.count() === 60) offer = Math.max(window.p95(), t.gpu)
++  }
++  return {
++    observe,
++    count: window.count,
++    /** Taken only for the following submission. An incomplete fence, a late
++     * reading or a duplicate cannot replenish an expended observation. */
++    take(completed: boolean) {
++      const ms = offer
++      offer = undefined
++      return completed ? ms : undefined
++    },
++  }
++}
+--- /dev/null
++++ b/packages/rendering/tests/virtualized-gi/p5-foreground.test.ts
+@@ -0,0 +1,110 @@
++import assert from 'node:assert/strict'
++import { test } from 'node:test'
++import { isolatedForeground } from '../../src/lighting/foreground-samples'
++import { admission } from '../../src/lighting/cache-budget'
++
++const labels = ['geometry.draw', 'lighting.observeSurface', 'lighting.ambient', 'present']
++function whole(submission: number, gpu = 11, names = labels) {
++  return {
++    submission,
++    timing: {
++      submission,
++      frame: submission,
++      deviceGeneration: 1,
++      gpu,
++      passes: names.map((label) => ({ label, milliseconds: null as number | null, begin: 0, end: 0 })),
++    },
++  }
++}
++const filled = () => {
++  const samples = isolatedForeground()
++  for (let i = 1; i <= 59; i++) samples.observe(whole(i))
++  assert.equal(samples.count(), 59)
++  assert.equal(samples.take(true), undefined)
++  samples.observe(whole(60))
++  assert.equal(samples.count(), 60)
++  return samples
++}
++test('P5 clean completed whole queries bound one step. Repeated, future and stale receipts do not regenerate it', () => {
++  const s = filled()
++  assert.equal(s.take(true), 11)
++  assert.equal(s.take(true), undefined)
++  s.observe({ ...whole(60), submission: 61 })
++  assert.equal(s.take(true), undefined)
++  s.observe({ ...whole(65), submission: 62 })
++  s.observe({ ...whole(61), submission: 64 })
++  assert.equal(s.take(true), undefined)
++  s.observe({ ...whole(63), submission: 65 })
++  assert.equal(s.take(true), 11)
++  s.observe(whole(66))
++  assert.equal(s.take(false), undefined)
++  assert.equal(s.take(true), undefined)
++  s.observe(whole(67))
++  s.observe({ submission: 68, timing: null })
++  assert.equal(s.take(true), undefined)
++})
++test('P5 spent, edited and device-lost observations cannot cross a session or a counter reset', () => {
++  const s = filled()
++  const r = whole(61)
++  r.timing.deviceGeneration++
++  s.observe(r)
++  assert.equal(s.take(true), undefined)
++  s.observe(whole(11))
++  assert.equal(s.take(true), undefined)
++  const reset = isolatedForeground()
++  reset.observe({ ...whole(69), submission: 70 })
++  assert.equal(reset.count(), 0)
++  assert.equal(reset.take(true), undefined)
++})
++test('P5 mixed queries, absent stages, invalid duration and resolved intervals never enter the isolated window', () => {
++  const s = filled()
++  let seq = 61
++  for (const label of [
++    'probes.face0',
++    'lighting.collectReceivers',
++    'lighting.readReceivers',
++    'lighting.partial',
++    'lighting.publish',
++    'lighting.hitPublish',
++    'lighting.filter2',
++    'lighting.layerIndirect',
++  ]) {
++    s.observe(whole(seq++, 8, [...labels, label]))
++    assert.equal(s.take(true), undefined)
++  }
++  for (const missing of labels.slice(1)) {
++    s.observe(
++      whole(
++        seq++,
++        8,
++        labels.filter((id) => id !== missing),
++      ),
++    )
++    assert.equal(s.take(true), undefined)
++  }
++  for (const ms of [-1, NaN, Infinity]) {
++    s.observe(whole(seq++, ms))
++    assert.equal(s.take(true), undefined)
++  }
++  const r = whole(seq++)
++  r.timing.passes[0]!.milliseconds = 1
++  s.observe(r)
++  assert.equal(s.take(true), undefined)
++  s.observe(whole(seq++, 8))
++  assert.equal(s.take(true), 11)
++})
++test('P5 overload veto, p95, current spike, queue and the existing foreground allowance survive isolation', () => {
++  const s = filled()
++  const permit = (pending: number, ms: number, seq: number) => {
++    s.observe(whole(seq, ms))
++    return admission({ pending, timer: true, mainMs: s.take(true), jobMs: 0.25 })
++  }
++  assert.equal(permit(2, 11, 61).reason, 'queue')
++  assert.equal(permit(0, 14, 62).allowed, 0)
++  assert.equal(permit(0, 13.91, 63).reason, 'estimate')
++  assert.equal(permit(0, 13.5, 64).availableMs, 0.5)
++  for (let i = 65; i <= 68; i++) assert.equal(permit(0, 18, i).allowed, 0)
++  assert.equal(permit(0, 9, 69).allowed, 0)
++  for (let i = 70; i <= 129; i++) s.observe(whole(i, 10))
++  assert.equal(s.take(true), 10)
++})

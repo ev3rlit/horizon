@@ -54,6 +54,8 @@ import {
 } from './validate'
 
 import { linkFar, hasFar } from '../far/link'
+import { validateLayers } from '../lighting/layers'
+import { validateLightingPolicy } from '../lighting/roles'
 import { validateFramePlan } from '../features/frame/check'
 
 const plans = new Map<string, Plan>()
@@ -90,6 +92,20 @@ export function compilePlan(
     plans.set(key, known)
     return known
   }
+  // A standalone v1 volume may be fed by an analytical, non-scene source.
+  // Only a linked producer or virtual receiver opts into the policy contract.
+  if (
+    checked.features.some(
+      (f) =>
+        f.id === 'lighting.receivers' ||
+        f.id === 'lighting.history' ||
+        f.id === 'lighting.capture' ||
+        (f.version === 2 &&
+          ['lighting.volume', 'lighting.refresh', 'lighting.irradiance'].includes(f.id)),
+    )
+  )
+    validateLightingPolicy(checked, true)
+  validateLayers(checked)
   let plan = build(
     checked,
     freeze(structuredClone(capabilities)),

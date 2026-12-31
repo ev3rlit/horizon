@@ -1,0 +1,61 @@
+{
+  "source": "standalone-webgl2-basin-fhd-V-2-timing-720.json.gz",
+  "sha256": "0746dba49f77905790234723096d38fe45d7fc26607a6ccd5463d74f5023fdb0",
+  "api": "webgl2",
+  "id": "basin-fhd",
+  "trial": 2,
+  "errors": [],
+  "rows": 2880,
+  "selectedDemand": 2728,
+  "mainObserved": {
+    "n": 2725,
+    "p50": 16.399333,
+    "p95": 17.380083,
+    "max": 1132.0600000023842
+  },
+  "minimum": 9.034999966621399,
+  "measuredByTimer": 2636,
+  "delayedEstimates": 125,
+  "price": {
+    "n": 125,
+    "p50": 0.25,
+    "p95": 0.25,
+    "max": 0.25
+  },
+  "budget": {
+    "n": 125,
+    "p50": 0.14187500000000064,
+    "p95": 0.21670899999999982,
+    "max": 0.21670899999999982
+  },
+  "cpuEncode": {
+    "n": 2728,
+    "p50": 2.6699999570846558,
+    "p95": 14.709999978542328,
+    "max": 24.030000030994415
+  },
+  "outstanding": {
+    "n": 2728,
+    "p50": 15.524999976158142,
+    "p95": 19.155000030994415,
+    "max": 1131.6000000238419
+  },
+  "timed": 1649,
+  "background": 0,
+  "coveredByMain": 0,
+  "filterFrames": 0,
+  "exactFilterAndPresent": 0,
+  "update": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "overlap": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "table": []
+}
