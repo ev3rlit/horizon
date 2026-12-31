@@ -2,8 +2,10 @@ import * as representation from '@everlight/rendering/representation'
 import { fade, field, random, saturate } from './basin'
 import { canopySide, turf } from './sward'
 import { herbarium } from './herbs'
+import { atlas, seedHeads, type Specimens } from './botany'
 
 export const sizes = {
+  ...atlas,
   foliage: 1024,
   weather: 256,
   branch: 512,
@@ -331,14 +333,14 @@ function sprays() {
           for (let n = 0; n < 10; n++) {
             const r = 0.23 + 0.76 * roll()
             const theta = 6.283 * roll()
-            const l = 4.1 + roll() * 6.2
+            const l = 3.5 + roll() * 4.6
             const f = colour * variation * (0.675 + 0.608 * roll() + 0.16 * r)
             stroke(
               tx + a * r,
               ty + b * r,
               Math.cos(theta) * l,
               -0.52 * l + Math.sin(theta) * l,
-              1.57 + 1.54 * roll(),
+              0.94 + 1.02 * roll(),
               f,
             )
           }
@@ -432,8 +434,12 @@ function turbulence() {
   }
   return pyramid(data, w)
 }
-export function materials() {
+export function materials(scans?: Specimens) {
+  // Recording devices exercise the same resources without a DOM image decoder.
+  const neutral = (side: number) => new Uint8Array(4 * side * side).fill(128)
   return {
+    rind: pyramid(scans?.rind ?? neutral(atlas.rind), atlas.rind, 'area'),
+    lamina: pyramid(seedHeads(scans?.lamina ?? neutral(atlas.lamina)), atlas.lamina),
     turf: pyramid(turf(), canopySide, 'area'),
     foliage: crowns(),
     weather: turbulence(),

@@ -142,7 +142,7 @@ export async function exercise(page, tag) {
   assert.equal(meadow.grass, 'true')
   await shot('meadow')
   const changes = {}
-  for (const field of ['grass', 'detail']) {
+  for (const field of ['grass', 'detail', 'surface']) {
     const check = page.locator('input[data-' + field + ']')
     const tick = async (value) =>
       page.waitForFunction(

@@ -100,6 +100,8 @@
 
 **사용법과 예제(2026-12-31).** 이번 개선은 여기서 마무리하고 기존 [Everlight 스킬](../../skills/everlight/SKILL.md)에 [Virtualized Representation 사용법과 샘플](../../skills/everlight/references/guides/virtualized-representation.md)을 함께 제공한다.
 
+**Copperbend 실행과 식생(2026-12-31).** 사용자는 `main`에서 바로 실행할 수 있게 하고 이 작업의 워크트리를 정리해 달라고 요청했다. [Copperbend](../features/virtualized-representation/meadow.ko.md)는 `npm run demo:copperbend`로 들꽃 비탈에서 시작한다. 나무와 잔디는 실사에 가깝게 세밀화하되 기존 지형과 수목 배치, 원경의 풀 무늬를 유지한다.
+
 <a id="continuous-authoring"></a>
 
 ## Continuous & Composable Authoring System

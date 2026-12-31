@@ -38,8 +38,10 @@ export async function mount(canvas: HTMLCanvasElement, options: Options) {
     device.dispose()
   }
   try {
+    const { specimens } = await import('./specimens')
+    const scans = specimens()
     const land = survey(options.seed)
-    const scene = copperbend(land, h, options.transfer)
+    const scene = copperbend(land, h, options.transfer, await scans)
     const { renderer, owner } = scene.mount(device)
     releaseScene = () => {
       renderer.dispose()
@@ -51,6 +53,7 @@ export async function mount(canvas: HTMLCanvasElement, options: Options) {
       grass: options.grass ?? planting.grass,
       farGrass: options.farGrass ?? planting.farGrass,
       detail: options.detail ?? planting.detail,
+      surface: options.surface ?? planting.surface,
     }
     const view = await renderer.view({
       ...scene.view,

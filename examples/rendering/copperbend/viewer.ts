@@ -31,6 +31,7 @@ export function readOptions(query: URLSearchParams): Options {
     grass: query.has('grass') ? query.get('grass') !== '0' : planting.grass,
     farGrass: query.has('farGrass') ? query.get('farGrass') !== '0' : planting.farGrass,
     detail: query.has('detail') ? query.get('detail') !== '0' : planting.detail,
+    surface: query.has('surface') ? query.get('surface') !== '0' : planting.surface,
     transfer: query.get('transfer') === 'full' ? 'full' : 'pages',
     record: query.get('inspect') === '1',
     h: query.get('h') === '2160' ? 2160 : 1080,
@@ -78,6 +79,7 @@ function run(
   const grassCheck = q<HTMLInputElement>('[data-grass]')
   const farCheck = q<HTMLInputElement>('[data-far-grass]')
   const branchCheck = q<HTMLInputElement>('[data-detail]')
+  const surfaceCheck = q<HTMLInputElement>('[data-surface]')
   const marker = q('.pin')
   const keys = new Set<string>()
   let hidden = manual || query.get('hud') === '0'
@@ -87,11 +89,12 @@ function run(
     density = planting.density,
     grass = options.grass ?? planting.grass,
     farGrass = options.farGrass ?? planting.farGrass,
-    detail = options.detail ?? planting.detail
+    detail = options.detail ?? planting.detail,
+    surface = options.surface ?? planting.surface
   let selected: Plot | undefined
   const undo: Planting[] = [],
     redo: Planting[] = []
-  const state = (): Planting => ({ density, grass, farGrass, detail })
+  const state = (): Planting => ({ density, grass, farGrass, detail, surface })
   let view = clamp(
     Math.floor(Number(query.get('view') ?? root.parentElement?.dataset.view) || 1),
     1,
@@ -202,12 +205,20 @@ function run(
     q<HTMLOutputElement>('output').value = Math.round(density * 100) + '%'
     q('.live-value code').textContent = 'planting.density = ' + density
     q('.layer-values code').textContent =
-      'grass = ' + grass + ' · farGrass = ' + farGrass + ' · detail = ' + detail
+      'grass = ' +
+      grass +
+      ' · farGrass = ' +
+      farGrass +
+      ' · detail = ' +
+      detail +
+      ' · surface = ' +
+      surface
     slider.value = String(Math.round(density * 100))
     grassCheck.checked = grass
     farCheck.checked = farGrass
     farCheck.disabled = !grass
     branchCheck.checked = detail
+    surfaceCheck.checked = surface
     q<HTMLButtonElement>('[data-undo]').disabled = undo.length === 0
     q<HTMLButtonElement>('[data-redo]').disabled = redo.length === 0
     root.dataset.density = String(density)
@@ -223,6 +234,7 @@ function run(
     grass = value.grass
     farGrass = value.farGrass
     detail = value.detail
+    surface = value.surface
     playing = false
     suspended = true
     reportPlot()
@@ -237,7 +249,8 @@ function run(
       next.density === density &&
       next.grass === grass &&
       next.farGrass === farGrass &&
-      next.detail === detail
+      next.detail === detail &&
+      next.surface === surface
     )
       return
     if (!continuing) {
@@ -502,6 +515,7 @@ function run(
   grassCheck.onchange = () => edit({ grass: grassCheck.checked })
   farCheck.onchange = () => edit({ farGrass: farCheck.checked })
   branchCheck.onchange = () => edit({ detail: branchCheck.checked })
+  surfaceCheck.onchange = () => edit({ surface: surfaceCheck.checked })
   q('[data-thin]').onclick = () => edit({ density: 0.25 })
   q('[data-undo]').onclick = () => recall(undo, redo)
   q('[data-redo]').onclick = () => recall(redo, undo)
@@ -521,6 +535,7 @@ function run(
       grass,
       farGrass,
       detail,
+      surface,
       plumes: shot.counts.plumes,
       twigs: shot.counts.twigs,
       buds: shot.counts.buds,

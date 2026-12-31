@@ -1,5 +1,7 @@
 import { scatter, season } from './sward'
 import { grid } from './basin'
+import { sectionVertex } from './sections'
+import { specimen } from './botany'
 import { wgsl } from '@everlight/rendering'
 import { tipFraction } from '../meadow/ribbons'
 import { light, mapping } from './light'
@@ -33,48 +35,72 @@ fn sow(v:vec4u,uv:vec2f)->vec3f{
 }
 `
 const blades = wgsl`
- let blade=stemId;
- let local=f32(blade%${populations.blades.per}u);
- let progress=f32((id/2u)%4u)/3.;
- let sign=f32(id%2u)-.5;
- let heading=local*2.399963+.61*random.x+v.y*6.283;
+ let local=f32(stemId%${populations.blades.per}u);
+ let t=f32((id/2u)%${populations.blades.knots}u)/${populations.blades.knots - 1}.;
+ let edge=f32(id%2u)-.5;
+ let heading=local*2.399963+.49*random.x+v.y*6.283;
  let direction=vec2f(cos(heading),sin(heading));
  let side=vec2f(-direction.y,direction.x);
- let spread=direction*(.016+.079*random.y);
- let start=sow(root,clamp(uv+spread*.13793,vec2f(0.),vec2f(.9999)));
- let curl=(.19+.79*random.y)*(1.-.53*wet);
- let lengthM=height*(.54+.82*random.z)*(.89+.1*random.x);
- let taper=1.-${1 - tipFraction}*progress*progress;
- let twist=(.63*random.w-.32)*progress;
- let width=(.009+.022*random.x+.008*wet)*taper;
- let lateral=(side+direction*twist)*sign*width;
- let offset=direction*lengthM*curl*(.18*progress+.56*progress*progress)+gust*(progress*progress)*lengthM+lateral;
- let y=lengthM*progress*(1.-.51*curl*progress*progress);
- let p=start+vec3f(offset.x,y-.018,offset.y);
- let lit=.82+.24*dot(direction,sunlight().xz)+.18*random.y+.16*sign;
- let c=mix(dye,vec3f(.942,.819,.387),.29*progress*progress*(1.-wet))*lit;
- return Herb(project(p-u.eye.xyz),c*(.47+.718*progress),vec2f(0.),p,vec3f(day,progress,0.));
+ let spread=direction*(.009+.047*random.y);
+ let start=sow(root,clamp(uv+spread/${grid.pitch},vec2f(0.),vec2f(.9999)));
+ let dry=random.w<.058+.319*(1.-green)*(1.-wet);
+ let tile=select(floor(random.z*4.99),5.+floor(random.z*2.99),dry);
+ let curl=(.14+.91*random.y)*(1.-.44*wet)+select(0.,.124,dry);
+ let lengthM=height*(.45+.85*random.z)*(.91+.12*random.x);
+ let taper=1.-${1 - tipFraction}*t*t;
+ let twist=(random.w-.5)*(.46+2.62*t)*t;
+ let width=(.0046+.0107*random.x+.006*wet)*taper;
+ let across=side*cos(twist)+direction*sin(twist);
+ let offset=direction*lengthM*curl*(.12*t+.59*t*t)+gust*(t*t)*lengthM+across*edge*width;
+ let y=lengthM*t*(1.-.49*curl*t*t)-.018;
+ let p=start+vec3f(offset.x,y,offset.y);
+ let headingN=direction*cos(twist)-side*sin(twist);
+ let n=normalize(vec3f(headingN.x,.08+.94*curl*t,headingN.y));
+ let incidence=dot(n,sunlight());
+ let back=clamp(dot(normalize(p-u.eye.xyz),sunlight()),0.,1.);
+ let gleam=pow(back,4.)*(1.-abs(incidence));
+ let lit=.66+.47*abs(incidence)+.17*random.y+.13*edge;
+ let normalDye=mix(dye,vec3f(.83,.708,.39),.19*t*t*(1.-wet));
+ let old=mix(vec3f(.451,.316,.168),vec3f(.883,.774,.52),random.x);
+ let hue=mix(select(normalDye,old,dry),vec3f(.6,.579,.365),.097);
+ let c=hue*lit*(.36+.89*sqrt(t))+.139*day*gleam*t*vec3f(1.,.855,.431);
+ return Herb(project(p-u.eye.xyz),c,vec2f(edge+.5,t),p,vec3f(day,t,tile));
+`
+const bladeSkin = wgsl`
+ let uv=in.st;
+ let tile=round(in.data.z);
+ let size=fwidth(uv)*vec2f(12.,192.);
+ let level=log2(max(1.,max(size.x,size.y)))-.55;
+ let scan=organ(uv,vec2f(12.*tile,0.),vec2f(12.,192.),level);
+ let ridge=1.-smoothstep(.009,.052+.4*fwidth(uv.x),abs(uv.x-.5));
+ let rim=smoothstep(.418,.494,abs(uv.x-.5));
+ let luma=clamp(scan.r/select(.436,.603,tile>4.5),.57,1.47);
+ let tissue=luma*(.91+.57*(scan.g-.5)+.31*(scan.b-.5))+.17*ridge+.18*rim;
+ let sheen=clamp(.84-abs(uv.x-.29)*1.83,.0,1.)*max(0.,scan.b-.37);
+ let detail=in.colour*tissue+vec3f(.328,.324,.287)*sheen*uv.y;
+ let c=mix(in.colour,detail,u.optics.z*(1.-smoothstep(4.,11.,length(in.point-u.eye.xyz))));
 `
 const inflorescence = wgsl`
- // A bent culm bears alternate leaves. Petals share its moving endpoint.
+ // Flexible culms and inflorescences share an attachment, even in a gust.
  let part=id%${nodesPerFlower}u;
  let hue=clamp(.46*plant.y+.54*flowers+.17*(v.z-.5),0.,1.);
  let plume=flowers+grain.r*.48<.76 || v.x<.35 || wet>.64;
  let daisy=!plume && hue>.57;
- let petals=select(mix(vec3f(.445,.208,.765),vec3f(.783,.607,.932),v.z),
-                   mix(vec3f(1.02,.398,.028),vec3f(1.04,.946,.756),step(.712,hue)),daisy);
- let fire=select(petals,vec3f(.978,.158,.038),hue<.478&&plant.x>.51);
- let flower=select(fire,mix(vec3f(.75,.529,.218),vec3f(1.,.851,.541),v.z),plume);
- let lengthM=height*(.81+.49*v.w);
- var c=vec3f(.241,.383,.093);
+ let petals=select(mix(vec3f(.333,.173,.531),vec3f(.657,.536,.814),v.z),
+                   mix(vec3f(.957,.483,.099),vec3f(.965,.942,.832),step(.712,hue)),daisy);
+ let flower=select(petals,vec3f(.759,.226,.112),hue<.478&&plant.x>.51);
+ let lengthM=height*(.83+.49*v.w);
+ var c=mix(dye,vec3f(.342,.394,.104),.39);
  let side=vec2f(cos(azimuth),sin(azimuth));
  var y=0.;
  var offset=vec2f(0.);
  var st=vec2f(0.);
  var shape=0.;
+ let wind=lengthM*(side*(.07+.13*v.z)+gust*.94);
+ let neck=select(1.,.934,plume);
  if(part<${flowerParts.stem * 2}u){
-   y=f32(part/2u)/3.;
-   offset=(f32(part%2u)-.5)*u.look.xy*.009;
+   y=f32(part/2u)*neck/${flowerParts.stem - 1}.;
+   offset=(f32(part%2u)-.5)*u.look.xy*(.0052-.0028*y);
  }else{
    let k=(part-${flowerParts.stem * 2}u)/4u;
    let a=f32((part/2u)%2u);
@@ -82,35 +108,98 @@ const inflorescence = wgsl`
    let theta=azimuth+f32(k)*2.39996;
    let axis=vec2f(sin(theta),cos(theta));
    let wing=vec2f(-axis.y,axis.x);
+   st=vec2f(b+.5,a);
    if(k<${flowerParts.leaves}u){
-     y=.21+.102*f32(k)+a*.168;
-     offset=(axis*a*.18+wing*b*.049)*lengthM;
-     shape=1.;
-     st=vec2f(b*2.,a*2.-1.);
-     c=mix(vec3f(.173,.271,.069),vec3f(.485,.615,.136),a);
-   }else if(k<${flowerParts.leaves + flowerParts.petals}u){
-     let ring=f32(k-${flowerParts.leaves}u);
-     let direction=(ring*.8975979)+azimuth;
-     let radius=select(.053+.032*v.x,.024+.012*v.x,plume);
-     let petal=vec2f(cos(direction),sin(direction));
-     let width=vec2f(-petal.y,petal.x);
-     offset=(petal*(.69*a+.09)+width*b*.64)*radius;
-     y=select(.754+ring*.039+select(.066,-.047,plume)*a,1.+.024*a,daisy);
-     c=flower*(.81+.21*a+.16*cos(direction));
-     shape=1.;
-     st=vec2f(2.*b,1.72*a-.83);
+     let rank=f32(k);
+     let length=(.268-.026*rank)*lengthM;
+     y=.151+.109*rank+a*length*(.65+.22*sin(theta))/max(.001,lengthM);
+     offset=(axis*a+wing*b*select(.484,.19,plume))*length;
+     shape=1.+floor(fract(.876*rank+v.w)*7.999);
+     c=mix(dye,vec3f(.342,.457,.156),.32)*(.65+.37*a+.34*b);
    }else{
-     let r=select(axis,u.look.xy,k==${flowerParts.leaves + flowerParts.petals}u);
-     offset=r*b*select(.036,.014,plume);
-     y=select(.78+.24*a,.985+a*.053,daisy);
-     c=select(flower*1.08,vec3f(1.,.677,.129),daisy);
-     shape=1.;
-     st=vec2f(2.*b,2.*a-1.);
+     let ring=f32(k-${flowerParts.leaves}u);
+     let cap=ring>=${flowerParts.petals}.;
+     let jitter=fract(sin(31.63*ring+v.z*183.)*491.8);
+     if(plume){
+       // Two intersecting sprays and a smaller offset satellite around the stem.
+       if(ring>=3.){return dormant();}
+       let tile=floor(v.y*2.999);
+       let turn=azimuth+1.570796*ring;
+       let reach=select(.162+.092*v.x,.123,ring>1.5);
+       offset=vec2f(cos(turn),sin(turn))*b*lengthM*reach*.49;
+       offset+=side*lengthM*a*select(.061,-.094,ring>1.5);
+       y=select(.824,.749,ring>1.5)+a*reach;
+       c=mix(vec3f(.53,.348,.139),vec3f(.91,.723,.412),.19+.72*v.z)*(.693+.34*a);
+       shape=13.+tile;
+     }else if(daisy){
+       let angle=ring*(6.2831853/${flowerParts.petals}.)+azimuth;
+       let ray=vec2f(cos(angle),sin(angle));
+       let radius=(.032+.023*v.x)*(.86+.22*jitter);
+       let tilt=.37*side+gust;
+       if(cap){
+         let top=ring-${flowerParts.petals}.;
+         offset=vec2f(b,a-.5)*radius*(.674-.109*top);
+         y=1.+(dot(tilt,offset)+radius*(.047+.056*top))/max(.001,lengthM);
+         shape=12.;
+         c=vec3f(.879,.49,.061)*(.83+.18*top);
+       }else{
+         offset=(ray*(.13+.87*a)+vec2f(-ray.y,ray.x)*b*.43)*radius;
+         y=1.+(dot(tilt,offset)+radius*(.27*jitter+.119*sin(angle)-.11)*a)/max(.001,lengthM);
+         c=flower*(.73+.204*a+.117*jitter);
+         shape=10.;
+       }
+     }else{
+       // Paired florets along an upright raceme, narrowing at the tip.
+       let rank=ring/${flowerParts.petals}.;
+       let span=(.046+.014*v.y)*(1.-.57*rank);
+       y=.702+.29*rank+.027*a;
+       offset=(axis*a+wing*b*.812)*span;
+       c=flower*(.61+.41*a+.133*rank+.13*jitter);
+       shape=11.;
+     }
    }
  }
- let shift=offset+lengthM*(side*.12+gust*.81)*y*y;
+ // Match the three piecewise linear segments drawn by the stem.
+ let t=y*${flowerParts.stem - 1}./neck;
+ let flex=(t*t+fract(t)*(1.-fract(t)))*neck*neck/${(flowerParts.stem - 1) ** 2}.;
+ let shift=offset+wind*flex;
  let p=base+vec3f(shift.x,y*lengthM-.025,shift.y);
- return Herb(project(p-u.eye.xyz),c*(.58+.66*y),st,p,vec3f(day,y,shape));
+ return Herb(project(p-u.eye.xyz),c*(.62+.489*y),st,p,vec3f(day,y,shape));
+`
+
+const flowerSkin = wgsl`
+ let shape=round(in.data.z);
+ let uv=in.st;
+ let x=uv.x*2.-1.;
+ let y=uv.y;
+ let delta=fwidth(uv)*vec2f(32.,64.);
+ let mip=log2(max(1.,max(delta.x,delta.y)))-.35;
+ var c=in.colour;
+ if(shape>=13.){
+   let head=organ(vec2f(uv.x,1.-y),vec2f(96.+32.*(shape-13.),128.),vec2f(32.,64.),mip);
+   if(head.a<.283){discard;}
+   let forward=pow(max(0.,dot(normalize(in.point-u.eye.xyz),sunlight())),3.);
+   c*=.43+.62*head.r+(.065+.29*forward)*head.g;
+ }else if(shape==12.){
+   let radius=length(vec2f(x,2.*y-1.));
+   if(radius>1.){discard;}
+   let pollen=sin(x*32.+sin(16.*y))*sin(57.*y);
+   c*=1.03-.43*radius*radius+.173*pollen;
+ }else if(shape>=10.){
+   let curled=.087*x*x;
+   let lobe=1.-.076*exp(-31.*x*x);
+   let width=pow(max(.0,sin((.038+.937*y)*3.141593)),.563)*(.52+.692*y);
+   if(abs(x)>width||y>lobe){discard;}
+   let veins=.042*sin(x*18.-y*1.5)+.024*cos(x*43.+y);
+   let margin=.14*smoothstep(.5,1.,abs(x));
+   c*=(.786+.23*y+veins+margin+curled);
+   c+=vec3f(.11,.037,.0)*(1.-smoothstep(.0,.52,y));
+ }else if(shape>.5){
+   let blade=leafScan(uv,shape-1.,mip);
+   if(blade.a<.31 && !(abs(x)<.046&&y<.22)){discard;}
+   let light=clamp(.33+1.99*blade.r+.387*(blade.g-.5),.36,1.59);
+   c*=mix(1.,light,u.optics.z);
+ }
 `
 
 function stand(key: 'tufts' | 'drifts') {
@@ -167,6 +256,7 @@ export function prairie(layer: Stand | 'plumes') {
   const { side, per, knots, reach } = populations[key]
   const cards = key === 'tufts' || key === 'drifts'
   const divisor = key === 'flowers' ? nodesPerFlower : 2 * knots
+  const vertex = sectionVertex(layer, side * side * per * divisor)
   return (
     light +
     mapping +
@@ -174,9 +264,11 @@ export function prairie(layer: Stand | 'plumes') {
     scatter +
     season +
     habitat +
+    (cards ? '' : specimen) +
     (drift ? nominate : '') +
     wgsl`
-@vertex fn vertex(@builtin(vertex_index) id:u32,@location(0) ${points ? 'patchOrigin:vec2u' : 'root:vec4u'})->Herb {
+@vertex fn vertex(${vertex.input},@location(0) ${points ? 'patchOrigin:vec2u' : 'root:vec4u'})->Herb {
+ ${vertex.index}
  ${
    points
      ? plumeRoot
@@ -245,10 +337,9 @@ export function prairie(layer: Stand | 'plumes') {
  c=mix(c,vec3f(.894,.46,.18),stem.b*.74);
  c*=${drift ? '.83+.392*in.data.y' : '.594+.69*in.data.y'};
  `
-     : `
- if(in.data.z>.5 && dot(in.st,in.st)>1.){discard;}
- let c=in.colour;
- `
+     : key === 'blades'
+       ? bladeSkin
+       : flowerSkin
  }
  let direct=in.data.x*visibility(in.point+vec3f(0.,.06,0.),1.);
  let lum=vec3f(.413,.502,.637)+direct*vec3f(.718,.591,.343)*(.79+.27*in.data.y);

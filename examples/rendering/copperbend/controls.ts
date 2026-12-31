@@ -68,12 +68,13 @@ export function controls(host: HTMLElement) {
       <label><input type="checkbox" data-grass>풀과 들꽃</label>
       <label><input type="checkbox" data-far-grass>원경의 풀</label>
       <label><input type="checkbox" data-detail>잔가지와 어린잎</label>
+      <label><input type="checkbox" data-surface>나무껍질과 잎 결</label>
     </div>
     <div class="history"><button data-thin>25%로 비교</button><button data-undo>원복</button><button data-redo>재적용</button></div>
     <details><summary>forest.ts · planting</summary>
       <pre></pre><p class="live-value">현재 입력 <code></code></p>
       <p class="layer-values"><code></code></p>
-      <p>고정한 시점에서 값 하나씩 비교합니다. 원경의 풀을 끄면 먼 비탈의 포기와 지표 무늬가 사라집니다. 잔가지와 어린잎은 가까운 나무에서 보입니다. 원본 파일에는 저장되지 않습니다.</p>
+      <p>고정한 시점에서 값 하나씩 비교합니다. 원경의 풀을 끄면 먼 비탈의 포기와 지표 무늬가 사라집니다. 잔가지와 어린잎은 가까운 나무에서 보입니다. 나무껍질과 잎 결은 같은 형상 위의 표면 질감과 빛 반응을 비교합니다. 원본 파일에는 저장되지 않습니다.</p>
     </details>
     <small>선택한 구역에서 수직으로 들어오는 빛의 비율은 수관을 복셀로 근사한 추정값입니다.</small>
   </aside>

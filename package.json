@@ -107,6 +107,7 @@
     "build:graphics": "vite build --config examples/rendering/demos/vite.config.ts",
     "test:graphics": "TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx --test --test-concurrency=2 examples/rendering/demos/*.test.ts examples/rendering/demos/*/*.test.ts examples/rendering/meadow/*.test.ts examples/rendering/basalt/*.test.ts examples/rendering/copperbend/*.test.ts",
     "build:copperbend": "node examples/rendering/copperbend/build.mjs",
+    "demo:copperbend": "vite --config examples/rendering/demos/vite.config.ts --open \"/rendering/copperbend/?view=5&play=1\"",
     "bench:wilderness": "node examples/rendering/meadow/benchmark.mjs",
     "demo:rendering": "vite examples/rendering/viewer",
     "demo:world-runtime": "npm run build:world-runtime:tools && npm run play:world-runtime",
