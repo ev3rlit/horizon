@@ -59,6 +59,14 @@ everlight describe api cast,effect --module gameplay
 
 `get api --module`은 함수, 메서드가 있는 객체, 타입과 상수로 나눠 보여 준다. `describe api`에 객체 이름을 넣으면 생성자, 메서드와 필드가 나오고 `객체.메서드`를 넣으면 시그니처, 관련 타입, 실제 호출 예와 관련 가이드가 나온다. 같은 이름이 여러 모듈에 있으면 `--module`로 좁힌다. `import: Type only`로 표시된 이름은 값으로 가져올 수 없으며 다른 호출이 돌려주는 객체의 타입이다. `webglScene()`처럼 괄호로 끝나는 이름은 그 호출이 돌려주는 이름 없는 객체다. `--kind`에는 `function`, `class`, `method`, `property`, `type`, `interface`, `enum`, `object`, `constant`를 쓴다.
 
+### 배포에 포함한 연산과 제외한 연산 확인하기
+
+`everlight-engine/bundle`의 빌드 계획이나 검증 결과에서 보고서를 `report.json`으로 저장했다면 `everlight describe bundle math.sin@1 --file report.json --json`으로 해당 판의 제공자를 찾는다. 연산 대신 `wave`처럼 빌드에 넘긴 선언 ID를 쓰면 그 선언이 사용하는 항목을 볼 수 있다. `--offset`은 건너뛸 개수이고 `--limit`은 한 번에 받을 개수다. 기본값은 10건이며 최대 100건이다.
+
+`kept`의 `origin.path`는 원본 위치이고 `origin.document`는 컴파일한 문서의 위치다. `witness`는 시작점에서 해당 호출까지 이어지는 경로다. `removed`는 계획에서 제외한 항목이다. 결과 파일에도 없는지 확인하려면 `status`가 `verified`인 보고서에서 `absentInOutput`을 본다. `pending`은 아직 출력 파일을 검증하기 전이다.
+
+명령은 로컬 파일의 형식과 내용 지문을 검사한다. `bundle.mismatch`가 나오면 같은 빌드의 원본 보고서를 다시 저장한다. `bundle.missing`이면 제공자의 버전이 포함된 전체 키나 선언 ID를 확인한다. 조회 중에는 보고서가 가리키는 코드를 실행하지 않는다.
+
 ### 가이드에서 예제의 실행 근거까지 따라가기
 
 검은 모래가 있는 해안을 만들 때는 `find guide`에서 시작한다. 절 번호 대신 `rendering/shore#resolve`처럼 가이드에 붙인 키를 쓰면 절이 이동해도 다시 열 수 있다. `describe guide`의 `links`에서 관련 API와 예제로 이동한다. `describe api`는 가이드에서 소개한 절을 `guideRefs`에, 실제 호출을 포함하는 예제를 `exampleRefs`에 표시한다.

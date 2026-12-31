@@ -24,7 +24,7 @@ export const indexSource = z.strictObject({
 })
 
 // Keep the service usable from the browser SDK as well as the Node host.
-async function digest(text: string) {
+export async function digest(text: string) {
   const bytes = new TextEncoder().encode(text)
   const hash = await crypto.subtle.digest('SHA-256', bytes)
   return (
