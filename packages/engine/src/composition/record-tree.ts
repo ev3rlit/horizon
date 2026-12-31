@@ -113,6 +113,10 @@ const arithmetic: Record<string, string> = {
  * meaning. Record nodes pass through, so results can be combined again. An
  * expression that needs the state of a game is refused. */
 export function lower(node: Operand): Value {
+  return lowerWithOrigin(node)
+}
+
+function lowerWithOrigin(node: Operand, copied?: (from: Node, to: Node) => void): Value {
   if (node === null || typeof node !== 'object' || !('kind' in node)) return node as Value
   const op = (op: string, ...args: Operand[]): Operation => ({ op, args: args.map(lower) })
   switch (node.kind) {
@@ -121,7 +125,15 @@ export function lower(node: Operand): Value {
       return node as unknown as Value
     case 'call': {
       const { kind, id, version, options, args } = node
-      return { kind, id, version, options, args: args.map((arg: unknown) => lower(arg as Operand)) }
+      const result = {
+        kind,
+        id,
+        version,
+        options,
+        args: args.map((arg: unknown) => lowerWithOrigin(arg as Operand, copied)),
+      }
+      copied?.(node as Node, result)
+      return result
     }
     case 'above':
       return op('lt', node.right, node.left)
@@ -178,9 +190,10 @@ function allNames(node: Value, found = new Set<string>()) {
  * inner one. */
 export function fill(
   body: Value,
-  value: (id: string) => Operand | undefined,
+  value: (id: string, depth: number) => Operand | undefined,
   outside: ReadonlySet<string> = new Set(),
   names: ReadonlyMap<string, string> = new Map(),
+  copied?: (from: Node, to: Node) => void,
 ): Value {
   const taken = new Set([...outside, ...names.values()])
   let used: Set<string> | undefined
@@ -191,15 +204,27 @@ export function fill(
     while (taken.has(name + '_' + index) || used.has(name + '_' + index)) index++
     return name + '_' + index
   }
-  function walk(node: Value, scope: ReadonlyMap<string, string>): Value {
+  function walk(node: Value, scope: ReadonlyMap<string, string>, depth: number): Value {
     if (node === null || typeof node !== 'object') return node
-    if ('kind' in node && (node.kind as string) === 'local')
-      return lower(value((node as unknown as { id: string }).id) ?? node)
+    if ('kind' in node && (node.kind as string) === 'local') {
+      const replacement = value((node as unknown as { id: string }).id, depth)
+      return replacement === undefined ? node : lowerWithOrigin(replacement, copied)
+    }
     if ('read' in node) {
       const name = scope.get(rootOf(node.read))
-      return name === undefined ? node : { read: renameRoot(node.read, name) }
+      if (name === undefined) return node
+      const result = { read: renameRoot(node.read, name) }
+      copied?.(node, result)
+      return result
     }
-    return mapChildren(node, (child, _, bound) => walk(child, enter(scope, bound)), rename)
+    const result = mapChildren(
+      node,
+      (child, _, bound) =>
+        walk(child, enter(scope, bound), depth + Number('select' in node && bound.length > 0)),
+      rename,
+    )
+    copied?.(node, result)
+    return result
   }
-  return walk(body, names)
+  return walk(body, names, 0)
 }

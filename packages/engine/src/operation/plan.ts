@@ -1,19 +1,13 @@
 import { z } from 'zod'
 import { freeze } from '../declarations.js'
 import { attempt, EngineFault, issue, type Result } from '../result.js'
-import type { Algebra } from '../composition/algebra.js'
+import type { Algebra } from '../composition/algebra-core.js'
 import { compileIndex } from '../composition/materialized.js'
 import { isNode, mapChildren } from '../composition/record-tree.js'
-import {
-  read,
-  type Operand,
-  type Operation,
-  type OutputOf,
-  type Value,
-} from '../composition/record-language.js'
-import type { Ports } from '../composition/record-plan.js'
-import { linkQuery } from '../composition/record-query.js'
-import { normalize, type Declaration, type Document } from './normal.js'
+import { read, type Operand, type Operation, type Value } from '../composition/record-language.js'
+import type { Ports, RecordOptions } from '../composition/record-plan.js'
+import { linkQuery } from '../composition/record-expression.js'
+import { normalize, type Declaration, type Document, type Normal } from './normal.js'
 import {
   analyzeMeasures,
   analyzePrefix,
@@ -23,8 +17,8 @@ import {
 } from './optimizer.js'
 import { analyzeSequence } from './sequence.js'
 import { selectColumns } from './projection.js'
-import { openSession, type Context, type Session } from './session.js'
-import { kernels } from './kernels.js'
+import { openSession, readOnce, type Context, type Linked, type Session } from './session.js'
+import { kernelNames, reservedKernels } from './kernel-ids.js'
 
 export type Inputs = Readonly<Record<string, z.ZodType>>
 export type References<I extends Inputs> = { readonly [K in keyof I]: Operation<z.output<I[K]>> }
@@ -125,28 +119,36 @@ export type Plan<T = unknown, I extends Inputs = Inputs> = Readonly<{
   explain(): Explanation
 }>
 
-/** Check and link an operation once. Nothing is read or calculated. A mistake
- * is returned with the path of the expression that contains it. */
-export function compile<T, const I extends Inputs = {}>(
-  declaration: Declaration<T>,
-  options?: CompileOptions<I>,
-): Result<Plan<T, I>>
-export function compile<const O extends Operand, const I extends Inputs = {}>(
-  declaration: O,
-  options?: CompileOptions<I>,
-): Result<Plan<OutputOf<O>, I>>
-export function compile(declaration: Declaration | Operand, options: CompileOptions = {}) {
-  return attempt(() => link(declaration, options), 'compile', 'operation.invalid')
+// Only plans created by this linker can bypass the public session wrapper.
+// A structural Plan from a host (or another copy of the engine) owns its open().
+const links = new WeakMap<object, Linked>()
+
+/** The authoring API and static bundles use the same linker. The build-only
+ * visitor is attached to the validated declaration, never to the replay plan. */
+export function compileWith<T, I extends Inputs>(
+  declaration: Declaration<T> | Operand,
+  options: CompileOptions<I>,
+  defaults: { algebra: Algebra; ports: Ports },
+  inspect?: (normal: Normal) => RecordOptions['linked'],
+): Result<Plan<T, I>> {
+  return attempt(
+    () => link<T, I>(declaration, options, defaults, inspect),
+    'compile',
+    'operation.invalid',
+  )
 }
 
 function link<T, I extends Inputs>(
   declaration: Declaration<T> | Operand,
   options: CompileOptions<I> & { [diagnostics]?: Inspection },
+  defaults: { algebra: Algebra; ports: Ports },
+  visitor?: (normal: Normal) => RecordOptions['linked'],
 ) {
-  const { algebra, optimize = {} } = options
+  const { algebra = defaults.algebra, optimize = {} } = options
+  const kernels = defaults.ports
   const provided = options.ports ?? {}
   for (const name of Object.keys(provided))
-    if (Object.hasOwn(kernels, name) && provided[name] !== kernels[name])
+    if (reservedKernels.has(name) && kernelNames.get(provided[name]) !== name)
       throw new EngineFault(issue('operation.duplicate', { phase: 'compile', path: ['ports', name] }))
   const ports = options.ports ? { ...provided, ...kernels } : kernels
   const schemas: Inputs = { ...options.inputs }
@@ -156,7 +158,8 @@ function link<T, I extends Inputs>(
       throw new EngineFault(issue('operation.input', { phase: 'compile', path: ['inputs', name] }))
   const described = new Set(names.filter((name) => describesAll(schemas[name])))
   const { share = true, fuse = true, fold = true } = optimize
-  const normal = normalize(declaration, new Set(names), share)
+  const normal = normalize(declaration, new Set(names), share, !!visitor)
+  const linked = visitor?.(normal)
   const { document, origins, uses } = normal
   const ir = { value: document.value as Value, views: { ...document.views } }
   const columns = (path: string) => {
@@ -188,9 +191,10 @@ function link<T, I extends Inputs>(
   try {
     const prefix = fuse && analyzePrefix(ir.value, schemas)
     main = host
-      ? reference()
+      ? (ordered = linkQuery(ir, ports, { ...common, linked, fuse: false, origins }))
       : linkQuery(ir, ports, {
           ...common,
+          linked,
           fuse,
           fold,
           ...(prefix && { prefix: { ...prefix, visit: options[diagnostics]?.visit } }),
@@ -248,7 +252,7 @@ function link<T, I extends Inputs>(
         : inspect?.opening?.skipInitialFields === false
           ? 'share'
           : 'rows'
-    return { query, index, initial } as const
+    return { index, initial } as const
   }
   function index(slot: string) {
     let found = indexes.get(slot)
@@ -263,19 +267,10 @@ function link<T, I extends Inputs>(
       return { eligible: false, reason: error instanceof Error ? error.message : String(error) }
     }
   }
+  const execution = { schemas, described, main, reference, index, eligibility, combined: !!combined }
   const plan: Plan<T, I> = Object.freeze({
     document: document as Document<T>,
-    open: (context: Context<I>) => {
-      // A live clock is an observable host read on every full update.
-      const strategy =
-        combined && typeof context.tick === 'function'
-          ? () => ({ eligible: false as const, reason: 'Reads a clock from the host' })
-          : eligibility
-      return openSession<T>(
-        { schemas, described, main, reference, index, eligibility: strategy },
-        context as Context,
-      )
-    },
+    open: (context: Context<I>) => openSession<T>(execution, context as Context),
     explain: () =>
       freeze({
         document,
@@ -290,5 +285,14 @@ function link<T, I extends Inputs>(
         incremental: Object.fromEntries(names.map((name) => [name, eligibility(name)])),
       }),
   })
+  links.set(plan, execution)
   return plan
+}
+
+/** Evaluate a plan once in a context and release everything it used. */
+export function execute<T, I extends Inputs>(plan: Plan<T, I>, context: Context<I>): Result<T> {
+  const execution = links.get(plan)
+  if (execution) return openSession<T>(execution, context as Context, true)
+  const opened = plan.open(context)
+  return opened.ok ? readOnce(opened.value) : opened
 }

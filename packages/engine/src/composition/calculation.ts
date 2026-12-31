@@ -14,7 +14,7 @@ import {
   type ErrorPhase,
   type SourcePath as Path,
 } from '../result.js'
-import { bindCall, type Algebra, type OperationSite } from './algebra.js'
+import { bindCall, type Algebra, type OperationSite } from './algebra-core.js'
 import { canonical } from '../interval.js'
 import type { Count, Invoke, Location, Condition, Expression, EventValue, EventField } from './schema.js'
 

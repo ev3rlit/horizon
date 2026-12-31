@@ -8,7 +8,7 @@ import {
   type Rule,
 } from '../../../engine/src/composition/schema'
 import { componentsOf } from '../../../engine/src/composition/model'
-import { compileGame } from '../../../engine/src/composition/simulation'
+import { compileGame } from '../../../engine/src/composition/game-compiler'
 import * as dsl from '../../../engine/src/composition/dsl'
 import { EngineFault, issue, type SourcePath } from '../../../engine/src/result'
 import type { World } from '../../../engine/src/world'

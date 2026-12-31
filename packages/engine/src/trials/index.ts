@@ -12,7 +12,7 @@ export {
   type TrialChanges,
 } from './schedule.js'
 import { keyOf } from '../composition/plan.js'
-import { compileGameResult } from '../composition/simulation.js'
+import { compileGameResult } from '../composition/game-compiler.js'
 import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
 import { readTrials, type TrialReport } from './schema.js'
 import { capture, collect } from './capture.js'

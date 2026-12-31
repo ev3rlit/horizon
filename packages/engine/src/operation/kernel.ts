@@ -9,6 +9,7 @@ import { isNode, lower } from '../composition/record-tree.js'
 import { port, type Ports } from '../composition/record-plan.js'
 import { checkTree } from '../declarations.js'
 import { EngineFault, issue } from '../result.js'
+import { kernelNames } from './kernel-ids.js'
 
 /** Accept a computed value, a literal, or an array of independently computed elements. */
 export type Argument<T> =
@@ -71,6 +72,7 @@ export function kernel(prefix: string) {
         return result
       }),
     )
+    kernelNames.set(ports[id], id)
     return (...args) => op<R>(id, ...args.map(argument))
   }
   return { define, ports }

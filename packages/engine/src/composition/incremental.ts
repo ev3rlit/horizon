@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import type { OptimizationCounts } from './optimization.js'
 import { freeze } from '../declarations.js'
-import { standardAlgebra, type OperationSite } from './algebra.js'
+import type { OperationSite } from './algebra-core.js'
+import { isStandard } from './algebra-ids.js'
 import { instructionsIn, type Action, type GameGraph } from './plan.js'
 import type { Game, Rule } from './schema.js'
 
@@ -84,7 +85,7 @@ function eligible(entry: Entry): Entry | Reason {
   const { action, rule, operations } = entry
   const kind = rule.trigger.kind
   if (kind !== 'event' && kind !== 'every' && kind !== 'at' && kind !== 'frequency') return 'dynamic'
-  if (operations.some((op) => !standardAlgebra.resolve(op.id))) return 'host'
+  if (operations.some((op) => !isStandard(op.id))) return 'host'
   // Save sets and policy conflicts are resolved across the entire graph.
   // Always rebuild them against the new version.
   for (const op of instructionsIn(action.instructions))

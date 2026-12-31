@@ -152,7 +152,7 @@ export function compileIndex(
     kernels?: Ports
     opening?: IndexOptions
     projectRow?: (node: Aggregate) => Value | undefined
-  } = {},
+  },
 ) {
   const observe = options.opening?.observe
   let node = ir.value,
@@ -322,9 +322,8 @@ export function compileIndex(
 }
 
 export function materialize(
-  ir: Pipeline,
   source: ChangeSource,
-  plan = compileIndex(ir),
+  plan: ReturnType<typeof compileIndex>,
   // The caller may find a more precise reason for refusing a batch.
   refuse: (error: unknown, batch: ChangeSet) => unknown = (error) => error,
   replay?: InitialReplay,

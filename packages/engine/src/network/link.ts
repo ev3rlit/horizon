@@ -1,7 +1,7 @@
 import { checkGameTree } from '../composition/game-tree.js'
 import { freeze } from '../declarations.js'
 import type { CompileOptions } from '../composition/algebra.js'
-import { compileGameResult } from '../composition/simulation.js'
+import { compileGameResult } from '../composition/game-compiler.js'
 import { keyOf } from '../composition/plan.js'
 import { EngineFault } from '../result.js'
 import { bindFields, problem } from './contracts.js'

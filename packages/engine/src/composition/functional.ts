@@ -21,6 +21,8 @@ import {
   type Local,
 } from './schema.js'
 
+export { expandCalls } from './operation-calls.js'
+
 /** What a function may return. Each one is ordinary declaration data. */
 export type Body = Expression | Condition | Effect | Effect[] | Operation<any>
 /** A closed function over expressions. Arguments already supplied stay in

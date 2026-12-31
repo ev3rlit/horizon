@@ -1,5 +1,5 @@
 import { attempt, EngineFault, issue, type SourcePath } from '../result.js'
-import { compileGame } from './simulation.js'
+import { compileGame } from './game-compiler.js'
 import type { CompileOptions } from './algebra.js'
 import type { Recording, ReplayFrame } from './recording.js'
 export {

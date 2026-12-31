@@ -1,6 +1,6 @@
 import { DeformationField, type MaterialName } from '../../../packages/terrain-deformation/src/index'
 import { ref } from '../../../packages/engine/src/composition/dsl'
-import { compileGame } from '../../../packages/engine/src/composition/simulation'
+import { compileGame } from '../../../packages/engine/src/composition/game-compiler'
 import { meridian } from '../../../works/meridian'
 
 // A point under the platform and another on the walkway can share XZ.

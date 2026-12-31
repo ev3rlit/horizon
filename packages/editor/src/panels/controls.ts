@@ -8,7 +8,7 @@ import {
   replaceReadout,
 } from '../../../engine/src/inspection'
 import { freeze } from '../../../engine/src/declarations'
-import { compileGame } from '../../../engine/src/composition/simulation'
+import { compileGame } from '../../../engine/src/composition/game-compiler'
 import { columnOf, isNumeric, type FieldDescription } from '../../../engine/src/composition/model'
 import type { DataValue } from '../../../engine/src/composition/schema'
 import { EngineFault, type SourcePath } from '../../../engine/src/result'

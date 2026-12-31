@@ -124,7 +124,7 @@ import { bindPublishers, type Publisher } from './publication.js'
 import { explainPlan, type ExplanationOptions } from './explanation.js'
 import { failurePaths } from './failure-paths.js'
 import { declarationSite, type DeclarationSite } from './function-link.js'
-import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
+import { algebra, type Algebra, type CompileOptions } from './algebra-core.js'
 
 import type { Output, Decision } from './events.js'
 export type { Output, Decision } from './events.js'
@@ -239,10 +239,11 @@ export interface GamePlan
   withInitial(...changes: Part<InitialChange>[]): GamePlan
   checkDuration(seconds: number): void
   restore(snapshot: unknown, observers?: Observers): Simulation
-  tryRestore(snapshot: unknown, observers?: Observers): ReturnType<typeof restoreGameResult>
+  tryRestore(snapshot: unknown, observers?: Observers): Result<Simulation>
 }
 /** Resume a simulation from a snapshot. Pass the same custom algebra that compiled it. */
-export function restoreGame(
+export function restoreUsing(
+  base: Algebra,
   snapshot: unknown,
   observers: Observers = {},
   options: CompileOptions = {},
@@ -250,36 +251,30 @@ export function restoreGame(
   const saved = readSnapshot(snapshot)
   const layout = linkGame(
     freeze(saved.game),
-    registry(options),
+    registry(options, base),
     optimizationSettings(options.optimizations),
     collection(options.telemetry),
   )
   return Simulation.from(layout, saved, observers, linkProcessors(layout, options.processors))
 }
-/** Like restoreGame, but returns errors as data. */
-export const restoreGameResult = (snapshot: unknown, observers?: Observers, options?: CompileOptions) =>
-  attempt(() => restoreGame(snapshot, observers, options), 'validation', 'snapshot.invalid')
-/** Like compileGame, but returns errors as data. */
-export const compileGameResult = (source: unknown, options?: CompileOptions) =>
-  attempt(() => compileGame(source, options), 'compile', 'composition.invalid')
 function gameIR(source: unknown) {
   checkGameTree(source)
   return freeze(collectDefinitions(gameSchema.parse(source)))
 }
-function registry(options: CompileOptions) {
-  return options.algebra ? algebra(standardAlgebra, options.algebra) : standardAlgebra
+function registry(options: CompileOptions, base: Algebra) {
+  return options.algebra ? algebra(base, options.algebra) : base
 }
 /** Check a game declaration and build its execution plan. Start a run with plan.create. Pass
  * custom primitives as the algebra option. */
-export function compileGame(source: unknown, options: CompileOptions = {}): GamePlan {
+export function compileUsing(base: Algebra, source: unknown, options: CompileOptions = {}): GamePlan {
   return gamePlan(
     linkGame(
       gameIR(source),
-      registry(options),
+      registry(options, base),
       optimizationSettings(options.optimizations),
       collection(options.telemetry),
     ),
-    options,
+    options, base,
   )
 }
 
@@ -287,7 +282,7 @@ export type GameCompilation = Readonly<{ plan: GamePlan; report: CompilationRepo
 /** Create a compiler for a game that is edited repeatedly. Cache one successful version. Invalid
  * edits never replace the last good version, and simulations still get fresh stores, timers and
  * RNG streams. */
-export function createGameCompiler() {
+export function compilerUsing(base: Algebra) {
   let previous:
     | {
         ir: Game
@@ -314,7 +309,7 @@ export function createGameCompiler() {
             ? 'options'
             : undefined
       const cache = ruleIndex(ir, previous, changed)
-      const plan = gamePlan(linkGame(ir, registry(options), settings, capture, cache), options)
+      const plan = gamePlan(linkGame(ir, registry(options, base), settings, capture, cache), options, base)
       const { index, report } = cache.finish()
       previous = { ir, index, settings, capture, algebra: options.algebra }
       return Object.freeze({ plan, report })
@@ -332,7 +327,7 @@ export function createGameCompiler() {
     },
   })
 }
-function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
+function gamePlan(layout: Layout, options: CompileOptions, base: Algebra): GamePlan {
   const { ir } = layout
   const processors = linkProcessors(layout, options.processors)
   if (layout.settings.batchBroadcast)
@@ -397,7 +392,7 @@ function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
       } catch (error) {
         throw located(layout, error)
       }
-      return compileGame(revised, compileOptions)
+      return compileUsing(base, revised, compileOptions)
     },
     ...routes,
     checkDuration,
