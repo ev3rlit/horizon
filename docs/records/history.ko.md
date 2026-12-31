@@ -82,6 +82,8 @@
 
 **05 Ultra 잔여 검증 요청(2026-12-31).** 사용자가 실물 장치 시험은 계속 제외하고 병렬 처리 기준 미달과 정확한 할당량 측정 문제를 해결하도록 요청했다. [04의 성능 기준과 소진한 한도](../features/semantic-input/measurements.ko.md)는 유지한다. 05에서 두 문제에 해당하는 실행·측정 경로를 수정하고, [예열한 워커의 성능과 호스트·워커별 V8 누적량](../features/semantic-input/performance-verification.ko.md)을 별도로 검증했다.
 
+**Everlight 스킬에 사용법 제공(2026-12-31).** 사용자 요청에 따라 기존 `everlight` 스킬에서 [Semantic Input 사용법](../../skills/everlight/references/guides/semantic-input.md)을 찾을 수 있게 한다. 키 바인딩부터 게임 루프에서 지속 상태와 발동 사건을 구분하는 과정까지 장치 없이 실행할 수 있는 예제로 안내한다.
+
 <a id="virtualized-representation"></a>
 
 ## Virtualized Representation

@@ -288,6 +288,40 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
   }
 })
 
+test('semantic input skill keeps held movement and both short jump requests in one tick', () => {
+  const notes = readNotes()
+  const id = 'guides/semantic-input'
+  for (const term of [
+    'Semantic Input',
+    '입력',
+    '의미 입력',
+    '키 바인딩',
+    'WASD',
+    '게임패드',
+    '입력 추적',
+  ]) {
+    assert.equal(lookup(notes, 'find', term)[0]?.id, id, term)
+  }
+  const [note] = lookup(notes, 'describe', id)
+  const example = /^node --import tsx --input-type=module <<'JS'\n([\s\S]*?)^JS$/m.exec(note.text)
+  assert.ok(example, 'missing runnable input example')
+  const run = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module'], {
+    cwd: root,
+    encoding: 'utf8',
+    input: example[1],
+    timeout: 30000,
+  })
+  assert.equal(run.status, 0, run.error?.message ?? run.stderr)
+  assert.deepEqual(JSON.parse(run.stdout), {
+    move: [0, 1],
+    jumps: [
+      [1000, 'keyboard.Space'],
+      [5000, 'gamepad.South'],
+    ],
+    held: false,
+  })
+})
+
 test('multicore skill leads to a working automatic host and a serial override', () => {
   const notes = readNotes()
   const id = 'guides/multicore'
