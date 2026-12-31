@@ -24,6 +24,7 @@
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
 | [Everlight Procedural Morphing](#procedural-morphing) | 기린의 성장에서 출발해 변형 결과를 다시 합성할 수 있는 독립 기술을 기획한다. 기존 선언과 함수 합성을 활용해 더 적은 코드로 다양한 변형을 표현한다. | 2026-12-30 |
+| [Everlight IR-driven Tree Shaking](#ir-driven-tree-shaking) | 패키지별 Subpath Exports와 IR 선택 연결을 별도 소비자에서 대조하고, 선언과 관찰 결과가 복원 뒤에도 보존되는지 검증한다. | 2027-01-01 |
 | [Progressive Composition](#progressive-composition) | 한 합성에 새 선언을 더하고 유효한 중간 결과를 미리 본다. 한 번에 확정한 작업에서도 대화로 요청한 수정은 따로 되돌린다. | 2026-12-29 |
 | [Everlight Live Runtime](#everlight-live-runtime) | 에디터와 실행 중인 게임에서 선언·함수와 허용된 상태 변경을 다루는 공통 기술이다. [Live Canvas](#everlight-live-canvas)는 첫 활용 사례다. | 2026-12-29 |
 | [Graphics v3 대규모 월드와 원경](#graphics-v3-대규모-월드와-원경) | 원본 FHD·4K에서 대규모 메시를 표현할 일곱 기술과 추가 자료 83종의 [02 설계](../features/graphics/v3/architecture.ko.md)를 기준으로 [03 구현·통합](../features/graphics/v3/delivery.ko.md)을 진행한다. | 2026-12-28 |
@@ -376,6 +377,22 @@
 **기린 대회전의 먹기와 성장(2026-12-30).** 사용자는 Space로 근처 풀이나 나뭇잎을 먹고, 성장 수치를 표시하지 않은 채 한입씩 먹을수록 기린이 서서히 커지도록 요청했다. [먹기 동작](../../examples/giraffe-spin/feeding.js)은 입이 닿는 식물을 찾는다. [기존 성장 모핑과 회전](../../examples/giraffe-spin/motion.js)을 함께 사용해 먹으며 자라다가 F로 진화하거나 성체에서 아기로 돌아갈 수 있다.
 
 **기린 대회전의 질주와 점프(2026-12-30).** 사용자는 지면에 붙어 보이는 달리기를 실제 영상에 맞춰 다듬고 Space로 매번 다른 자세로 점프하기를 요청했다. 먹기는 E로 옮겼다. [달리기와 점프](../../examples/giraffe-spin/athletics.js)는 기존 기린의 관절과 체형을 사용한다. [참고 영상과 조작 안내](../../examples/giraffe-spin/play.ko.md)에 실제 접지 순서와 게임에서 강조한 공중 동작을 구분해 기록했다.
+
+<a id="ir-driven-tree-shaking"></a>
+
+## Everlight IR-driven Tree Shaking
+
+**독립 기술 기획 요청(2026-12-30).** 사용자는 기린 예제에서 시험한 IR 분석을 독립적인 엔진 기술로 기획하고 패키지별 Subpath Exports를 함께 고려하도록 요청했다. 기존 함수 합성과 선언형 아키텍처를 최대한 활용한다. [기획안](../features/ir-driven-tree-shaking/proposal.ko.md) · [단계별 개발 계획](../features/ir-driven-tree-shaking/development.ko.md) · [모드별 프롬프트](../features/ir-driven-tree-shaking/prompt.ko.md). 구체적인 공개 경로, 지원 범위와 측정 목표는 이 시점의 제안이었다.
+
+**전체 통합 설계 요청(2026-12-31).** 사용자는 01 분석에 이어 패키지별 Subpath Exports와 기존 함수 합성·선언형 아키텍처를 최대한 활용하는 02 Max 설계를 요청했다. [02 설계](../features/ir-driven-tree-shaking/contract.ko.md)는 [격리 실험](../features/ir-driven-tree-shaking/design-evidence.ko.md#factor)을 근거로 독립 공개 경로와 기존 실행기에 대한 정적 연결을 함께 채택했다. [패키지별 판단](../features/ir-driven-tree-shaking/baseline.ko.md#packages)과 인수 기준은 03 통합 구현에 적용할 설계이며 아직 구현 전이다.
+
+**전체 통합 구현 요청(2026-12-31).** 사용자는 02 설계에 따라 03 Ultra에서 P0~P6을 함께 구현하고 패키지별 Subpath Exports와 기존 함수 합성·선언형 아키텍처를 최대한 활용하도록 요청했다. [구현과 검증 기록](../features/ir-driven-tree-shaking/progress.ko.md)과 [사용 가이드](../features/ir-driven-tree-shaking/usage.ko.md)에 공개 경로, 선언별 선택·전체 연결, 설치본 검증과 04 측정의 경계를 남겼다.
+
+**전체 측정과 개선 요청(2026-12-31).** 사용자는 제시한 04 Persistent 절차에 따라 패키지별 Subpath Exports와 기존 함수 합성·선언형 구조를 활용해 측정하고 개선하도록 요청했다. [02에서 정한 한도](../features/ir-driven-tree-shaking/contract.ko.md#budget)를 유지한다. 같은 선언의 기존 실행·전체 연결·선택 연결을 비교하고, 공개 경로와 기린의 변환은 별도로 기록한다. [04 측정과 개선 기록](../features/ir-driven-tree-shaking/results.ko.md)
+
+**최종 교차 검증 요청(2026-12-31)과 검증 중 수정(2027-01-01).** 사용자는 제시한 05 Ultra 절차에 따라 패키지별 Subpath Exports와 기존 엔진의 함수 합성·선언형 아키텍처를 활용해 전체 결과를 교차 검증하도록 요청했다. [05 검증 기록](../features/ir-driven-tree-shaking/final.ko.md)에 04B1의 독립 재설치, 복원 세션의 출력 관찰, 외부 패키지 루트와 하위 경로의 버전 판정, 생성 진입점의 추가 재수출 검사를 구분했다. 벡터 길이 계산에 공간 변환 구현이 포함돼 기존 벡터 함수를 독립 모듈로 옮겼다. 공개 경로와 함수 합성은 유지한다. 04의 원자료는 유지하고 수정본의 측정값은 별도 기록한다.
+
+**독립 왕복 게임의 Chrome 빌드 한도(2027-01-01).** 사용자는 05B1에서 별도로 기록한 Chrome 대상 왕복 게임의 빌드 시간 1.2561배를 분석하고 P0의 **1.20배 이하**로 개선해 다시 교차 검증하도록 요청했다. 같은 게임 선언과 공개 하위 경로를 유지하고, 한 세트에서 새로 측정한 선택 연결과 P0의 중앙값으로 판정한다. [후속 검증](../features/ir-driven-tree-shaking/relay.ko.md)
 
 ## Progressive Composition
 
