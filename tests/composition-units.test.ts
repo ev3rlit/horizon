@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
 import { seconds, duration, pipe, flatMap, type Result } from '../packages/engine/src/composition'
 import { meters, grid } from '../packages/engine/src/streaming'
+import * as units from '../packages/engine/src/units'
 import {
   quantity,
   celsius,
@@ -39,6 +40,28 @@ function failure(input: unknown, code: string, path: (string | number)[]) {
   return r.error
 }
 const speed = per(distance(meters(100)), elapsed(seconds(5)))
+test('a second distance moment has squared units and photometry keeps its quantity', () => {
+  const length = units.quantity('m', 65)
+  const second: Measure<'m^2'> = units.times(length, length)
+  assert.deepEqual(value(units.measureResult(second)), units.quantity('m^2', 4225))
+  assert.deepEqual(value(units.measureResult(units.per(second, length))), length)
+  for (const unit of ['lx', 'cd/m^2'] as const) {
+    const signal = units.times(units.quantity(unit, 40), units.quantity('ratio', 0.25))
+    assert.deepEqual(
+      value(units.measureResult(JSON.parse(JSON.stringify(signal)))),
+      units.quantity(unit, 10),
+    )
+  }
+  const lux = units.quantity('lx', 1)
+  const luminance = units.quantity('cd/m^2', 1)
+  if (false) {
+    // @ts-expect-error Luminance and illuminance need directional integration.
+    units.convert(luminance, 'lx')
+    // @ts-expect-error Length and second moment are different quantities.
+    units.sum(length, second)
+  }
+  failure({ ...units.sum(lux, lux), right: luminance }, 'unit.mismatch', ['right'])
+})
 test('100 metres over five seconds is 20 m/s in TS, JSON and YAML. Existing time and distance expressions keep their units', () => {
   const typed: Result<Quantity<'m/s'>> = measureResult(speed)
   assert.deepEqual(value(typed), quantity('m/s', 20))

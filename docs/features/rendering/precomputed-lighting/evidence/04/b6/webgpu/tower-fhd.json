@@ -1,0 +1,36 @@
+{
+  "schema": "lighting.score.1",
+  "observation": "tower-fhd",
+  "api": "webgpu",
+  "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+  "inputs": [
+    "61c0641f352154e124725cd9f5d9bde82dc27e39c5b21b71edde3300fe31648e",
+    "321df45a3df2be02f4ecd23e0f612c983b8868485ee83c6d8bb4ed71eb675346",
+    "6144b3d0d7f1e099b00dc4e3be2fc8b23ad9eb98af55f3d9ea8479653fb55b74"
+  ],
+  "coverage": {
+    "visible": 2043463,
+    "covered": 0,
+    "mismatchesA": 2,
+    "mismatchesB": 2,
+    "completedMs": 2010.2200000286102,
+    "provenance": "not measured",
+    "ratio": 0
+  },
+  "regions": {
+    "full": {
+      "total": {
+        "base": 0.9536538279885102,
+        "next": 0.9412775173735757,
+        "noise": 0.0020687828537585126,
+        "signal": 10223021066.814238
+      },
+      "indirect": {
+        "base": 1,
+        "next": 0.585319850877641,
+        "noise": 0.5000311391282991,
+        "signal": 2853031.1518058283
+      }
+    }
+  }
+}

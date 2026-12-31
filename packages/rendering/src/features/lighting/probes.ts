@@ -250,12 +250,15 @@ export const reflectionProbes = defineFeature({
 })
 
 /** Draws what lies in one of six directions, lit by everything but what this frame captures. */
-const drawFace = (i: number, list: ReturnType<typeof cullInstances>) =>
+export const drawFace = (i: number, list: ReturnType<typeof cullInstances>, radial = false) =>
   pass.raster(`probes.face${i}`, {
     description: 'Draws a sixth of the surroundings of a probe.',
     when: input(`probes.face${i}`),
     materials: 'opaque',
-    writes: [write('probes.cube', { as: 'color', layer: i, mip: 0, clear: [0, 0, 0, 0] })],
+    writes: [
+      write('probes.cube', { as: 'color', layer: i, mip: 0, clear: [0, 0, 0, 0] }),
+      ...(radial ? [write('lighting.faces', { as: 'radial', layer: i, clear: [0, 0, 0, 1] })] : []),
+    ],
     depth: { resource: 'probes.depth', layer: i, clear: 0 },
     // A cube is seen from inside, which mirrors it and turns the triangles around.
     cull: 'front',
@@ -273,6 +276,7 @@ const drawFace = (i: number, list: ReturnType<typeof cullInstances>) =>
     uniforms: {
       probe_matrix: mat4x4f(input(`probes.matrix${i}`)),
       probe_center: vec3f(input('probes.center'), 'm'),
+      ...(radial ? { probe_radius: f32(input('lighting.radius'), 'm') } : {}),
     },
     program: {
       uses: [
@@ -314,7 +318,17 @@ const drawFace = (i: number, list: ReturnType<typeof cullInstances>) =>
           let light = capture_light(GBuffer(
             surface.albedo, surface.occlusion, surface.normal, surface.roughness, surface.metallic,
             surface.model, surface.transmission, surface.wetness, surface.reactive), in.place, toward);
-          return Out(vec4f(min(light + surface.emissive, vec3f(65000.0)), 1.0));
+          ${
+            radial
+              ? `
+          let depth_ = distance(in.place,u.probe_center)/u.probe_radius;
+          if (depth_ >= 1.0) { discard; }
+          // Moving emissions are evaluated at the receiver, never held over six faces.
+          return Out(vec4f(min(light, vec3f(60000.0)), 1.0),
+            vec4f(min(light,vec3f(60000.0)),min(depth_,0.999)));
+          `
+              : 'return Out(vec4f(min(light + surface.emissive, vec3f(65000.0)), 1.0));'
+          }
         }
       `,
     },
@@ -378,7 +392,7 @@ const lookup = ({ name, stage, levels, size, count }: Lookup): Module => {
 }
 
 /** `fn probes_radiance`: what a surface at p sees in a direction. */
-const radianceCode = ({ levels, size, count }: Omit<Lookup, 'name' | 'stage'>) => wgsl`
+export const radianceCode = ({ levels, size, count }: Omit<Lookup, 'name' | 'stage'>) => wgsl`
   /** One map of a probe, from a direction. */
   fn probes_map(row: f32, d: vec3f, level: f32) -> vec4f {
     let width = ${size}.0 * exp2(-level);

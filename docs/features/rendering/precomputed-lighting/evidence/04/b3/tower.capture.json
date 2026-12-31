@@ -1,0 +1,53 @@
+{
+  "id": "tower",
+  "api": "webgpu",
+  "host": "standalone",
+  "action": "still",
+  "build": "0ea1a4e528c58281e49ea923ee233cc5ed898a2dff0894c47dfde2a4452e8aff",
+  "size": [
+    1280,
+    1920
+  ],
+  "at": "2026-12-31T04:04:33.221Z",
+  "images": [
+    {
+      "policy": "hybrid",
+      "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "api": "webgpu",
+      "first": "direct",
+      "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "size": [
+        1280,
+        1920
+      ],
+      "css": [
+        1280,
+        1920
+      ],
+      "ready": 7330.009999990463,
+      "label": "still",
+      "sha256": "5fa7f355147ab2e77e4acb8f6b924e20fe5fb5cc311c9dbf7da51011cddde53e",
+      "stats": "{\n  \"rebuilds\": 1,\n  \"programs\": 2,\n  \"revision\": 1,\n  \"device\": 0,\n  \"views\": 1,\n  \"demanded\": 16,\n  \"queued\": 15,\n  \"inFlight\": 1,\n  \"resident\": 0,\n  \"published\": 0,\n  \"reused\": 0,\n  \"discarded\": 0,\n  \"oldestMs\": 2263.9300000071526,\n  \"overdue\": 16,\n  \"starved\": 0,\n  \"pins\": 0,\n  \"slots\": 1,\n  \"bytes\": 34448,\n  \"peakBytes\": 34448,\n  \"reasons\": {\n    \"stale\": 0,\n    \"cancel\": 0,\n    \"duplicate\": 0,\n    \"coverage\": 0,\n    \"busy\": 0,\n    \"pressure\": 0\n  },\n  \"step\": 1,\n  \"mainGpuMs\": 14.483456,\n  \"refreshGpuMs\": null,\n  \"mainP95\": 14.876672000000001,\n  \"delayMs\": 25.5,\n  \"policy\": \"hybrid\",\n  \"preparing\": false,\n  \"submitted\": 411,\n  \"support\": 0,\n  \"admitted\": 0,\n  \"allocatedBytes\": 175883236,\n  \"lightingBytes\": 631880,\n  \"gpuMs\": 14.483456,\n  \"measuredFrame\": 409,\n  \"jobs\": []\n}"
+    }
+  ],
+  "errors": [],
+  "display": "unknown",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "open": {
+    "policy": "hybrid",
+    "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+    "api": "webgpu",
+    "first": "direct",
+    "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+    "size": [
+      1280,
+      1920
+    ],
+    "css": [
+      1280,
+      1920
+    ],
+    "ready": 7330.009999990463
+  }
+}

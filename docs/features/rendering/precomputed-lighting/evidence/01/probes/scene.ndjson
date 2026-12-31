@@ -1,0 +1,7 @@
+{"columns":["stage","newPipelines","sceneBufferWriteBytes","skyCommands","probeFaces","ready","planReused"]}
+{"index":0,"edit":{"gain":0},"compute":true,"rows":[["first",66,1551888,67,1,0,true],["SH",0,0,0,1,0,true],["warm",0,0,0,0,1,true],["edit",0,0,0,0,1,true],["next",0,0,0,0,1,true]]}
+{"index":0,"edit":{"gain":0},"compute":false,"rows":[["first",46,1551888,67,1,0,true],["SH",0,0,0,1,0,true],["warm",0,0,0,0,1,true],["edit",0,0,0,0,1,true],["next",0,0,0,0,1,true]]}
+{"index":1,"edit":{"sunSide":-1},"compute":true,"rows":[["first",58,41767872,67,1,0,true],["SH",0,0,0,1,0,true],["warm",0,0,0,0,1,true],["edit",0,0,67,1,1,true],["next",0,0,0,1,1,true]]}
+{"index":1,"edit":{"sunSide":-1},"compute":false,"rows":[["first",40,41767872,67,1,0,true],["SH",0,0,0,1,0,true],["warm",0,0,0,0,1,true],["edit",0,0,67,1,1,true],["next",0,0,0,1,1,true]]}
+{"index":2,"edit":{"seam":0},"compute":true,"rows":[["first",58,41767872,67,1,0,true],["SH",0,0,0,1,0,true],["warm",0,0,0,0,1,true],["edit",4,0,0,0,1,false],["next",0,0,0,0,1,false]]}
+{"index":2,"edit":{"seam":0},"compute":false,"rows":[["first",40,41767872,67,1,0,true],["SH",0,0,0,1,0,true],["warm",0,0,0,0,1,true],["edit",3,0,0,0,1,false],["next",0,0,0,0,1,false]]}

@@ -85,6 +85,9 @@ const uniformsOf = ({ planned, step }: Readonly<{ planned: PlannedPass; step: Pa
 /** Creates the contexts of one frame. Every input is computed at most once. */
 export function createFrameContext(source: ContextSource): FrameContext {
   const { uploads, states } = source
+  // Input lookups share the same read-only context for this module and frame.
+  // An operation always gets its own writes, resources and resolved uniforms.
+  const readers = new Map<HostModule, HostContext>()
   const known = new Map<Id, InputValue | undefined>()
   const immutable = source.capture ? new Map<Id, InputValue>() : undefined
   const asking = new Set<Id>()
@@ -116,6 +119,10 @@ export function createFrameContext(source: ContextSource): FrameContext {
     return found
   }
   const of: FrameContext['of'] = (module, running) => {
+    if (!running) {
+      const reader = readers.get(module)
+      if (reader) return reader
+    }
     /** The copy that the running pass may write. */
     const target = (id: Id, kind: Storage['shape']['kind']) => {
       const at = running?.planned.writes.findIndex((item) => item.write.resource === id) ?? -1
@@ -133,7 +140,7 @@ export function createFrameContext(source: ContextSource): FrameContext {
         throw fault('usage', ['resources', id], `${id} is not a ${kind}.`, { resource: id })
       return { storage, copy: running.step.writes[at].copy }
     }
-    return {
+    const context: HostContext = {
       ...(immutable && { [immutableInputs]: immutable }),
       ...(source.probe && { [probeValues]: source.probe }),
       ...(source.shadow && { [shadowFrame]: source.shadow }),
@@ -188,6 +195,8 @@ export function createFrameContext(source: ContextSource): FrameContext {
       },
       readback: source.readback,
     }
+    if (!running) readers.set(module, context)
+    return context
   }
   return {
     of,

@@ -1,0 +1,121 @@
+{
+  "id": "basin",
+  "marks": {
+    "policy": 6.450958000000014,
+    "observation": 1163.117917,
+    "bindings": 0.09149999999999636,
+    "project": 11531.919542,
+    "view": 633.5372910000006,
+    "render": 272.0965840000008
+  },
+  "instances": 1593,
+  "total": 2278970,
+  "meshes": [
+    [
+      "sand",
+      1140416
+    ],
+    [
+      "displaced/4/west/obsidian",
+      156878
+    ],
+    [
+      "displaced/4/east/obsidian",
+      142934
+    ],
+    [
+      "basalt0",
+      4056
+    ],
+    [
+      "basalt1",
+      4056
+    ],
+    [
+      "basalt2",
+      4056
+    ],
+    [
+      "basalt3",
+      4056
+    ],
+    [
+      "west",
+      664
+    ]
+  ],
+  "hot": [
+    [
+      "features/material/sample-noise.ts#simplex:1",
+      6194
+    ],
+    [
+      "offline/geometry/displace.ts#displace:1",
+      4378
+    ],
+    [
+      "#(garbage collector):0",
+      2724
+    ],
+    [
+      "features/material/sample.ts#evaluate:1",
+      1474
+    ],
+    [
+      "features/material/sample-noise.ts#:1",
+      1418
+    ],
+    [
+      "features/material/sample-noise.ts#fractal:1",
+      1415
+    ],
+    [
+      "features/material/sample.ts#:1",
+      1414
+    ],
+    [
+      "offline/geometry/displace.ts#refine:1",
+      1059
+    ],
+    [
+      "#set filename:0",
+      538
+    ],
+    [
+      "geometry/tessellation/meshes.ts#deriveTangents:1",
+      327
+    ],
+    [
+      "offline/geometry/displace.ts#__name:1",
+      326
+    ],
+    [
+      "file:///Users/danghamo/Documents/gituhb/horizon/examples/rendering/spatial-scan/desert.ts#duneHeight:1",
+      303
+    ],
+    [
+      "offline/geometry/displace.ts#:1",
+      301
+    ],
+    [
+      "file:///Users/danghamo/Documents/gituhb/horizon/node_modules/@noble/hashes/sha2.js#sha256Compress:41",
+      281
+    ],
+    [
+      "shader/wgsltext.ts#:1",
+      215
+    ],
+    [
+      "file:///Users/danghamo/Documents/gituhb/horizon/examples/rendering/spatial-scan/desert.ts#sandHeight:1",
+      185
+    ],
+    [
+      "offline/material.ts#:1",
+      178
+    ],
+    [
+      "offline/material.ts#__name:1",
+      166
+    ]
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "seconds": 7.68,
+  "travel": 0,
+  "samples": 256,
+  "seeds": [
+    1306,
+    1879
+  ],
+  "workers": 2,
+  "views": [
+    {
+      "name": "structure",
+      "size": [
+        1280,
+        1920
+      ],
+      "frame": {
+        "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+        "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+        "time": 7.68,
+        "size": [
+          1280,
+          1920
+        ]
+      },
+      "gpu": {
+        "webgpu": 24,
+        "webgl2": 24
+      },
+      "production": {
+        "time": 7.666666666666667,
+        "viewKey": "5fcc904c43af24688518182613e5afb6d22c0004bcc4105320a390a411bd0084",
+        "seed": 1306,
+        "paths": 629145600
+      },
+      "records": [
+        {
+          "seed": 1306,
+          "paths": 1106688,
+          "linear": "e222849a4578a76847439d8ac41082a2fb1c4bf689f23ddcad2cbf15c0b1f138",
+          "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+          "triangles": 2220264
+        },
+        {
+          "seed": 1879,
+          "paths": 1106688,
+          "linear": "8c6427b336387f456cda3074c5509d6e5f939dd0308a28dfbd06d1975a80751d",
+          "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+          "triangles": 2220264
+        }
+      ],
+      "comparison": {
+        "wall": {
+          "pixels": 961,
+          "splitTotal": 0.05652458162527929,
+          "splitIndirect": 0.42334122226066295,
+          "meanVsOracleTotal": 0.025666930833606716,
+          "meanVsOracleIndirect": 0.2095836224461912
+        },
+        "ring": {
+          "pixels": 1681,
+          "splitTotal": 0.022315116086342617,
+          "splitIndirect": 0.40372496821054404,
+          "meanVsOracleTotal": 0.011348611970589945,
+          "meanVsOracleIndirect": 0.2034966329373325
+        },
+        "bridge": {
+          "pixels": 1681,
+          "splitTotal": 0.3311732536785662,
+          "splitIndirect": 0.4139915193198674,
+          "meanVsOracleTotal": 0.16365572471005005,
+          "meanVsOracleIndirect": 0.22143937635932778
+        }
+      }
+    },
+    {
+      "name": "desert",
+      "size": [
+        2582,
+        1080
+      ],
+      "frame": {
+        "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+        "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+        "time": 7.68,
+        "size": [
+          2582,
+          1080
+        ]
+      },
+      "gpu": {
+        "webgpu": 24,
+        "webgl2": 24
+      },
+      "production": {
+        "time": 7.666666666666667,
+        "viewKey": "a54ab6f642683025d278fc869f075604b4b0c39ec3768eec689dfc95fb77dcca",
+        "seed": 1306,
+        "paths": 713871360
+      },
+      "records": [
+        {
+          "seed": 1306,
+          "paths": 1137664,
+          "linear": "4ee5c6dc6c17e178d43558a5b119c9a2e1e37a7024224373207f3435a120b681",
+          "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+          "triangles": 2278970
+        },
+        {
+          "seed": 1879,
+          "paths": 1137664,
+          "linear": "57f1ac923ec4605bd33b7cad31808080603f4edb72e37bb4e895225a897855e3",
+          "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+          "triangles": 2278970
+        }
+      ],
+      "comparison": {
+        "shoulder": {
+          "pixels": 616,
+          "splitTotal": 0.05713372100829301,
+          "splitIndirect": 0.13338241917645716,
+          "meanVsOracleTotal": 0.02859773792721857,
+          "meanVsOracleIndirect": 0.07279202877116561
+        },
+        "sand": {
+          "pixels": 1892,
+          "splitTotal": 0.035221772970457095,
+          "splitIndirect": 0.4299256440065368,
+          "meanVsOracleTotal": 0.017661822745180175,
+          "meanVsOracleIndirect": 0.21370041498136158
+        },
+        "front": {
+          "pixels": 1936,
+          "splitTotal": 0.024786218924896308,
+          "splitIndirect": 0.7141853076233797,
+          "meanVsOracleTotal": 0.0129667776149548,
+          "meanVsOracleIndirect": 0.393602846866331
+        }
+      }
+    },
+    {
+      "name": "detail",
+      "size": [
+        1400,
+        1960
+      ],
+      "frame": {
+        "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+        "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+        "time": 7.68,
+        "size": [
+          1400,
+          1960
+        ]
+      },
+      "gpu": {
+        "webgpu": 24,
+        "webgl2": 24
+      },
+      "production": {
+        "time": 7.666666666666667,
+        "viewKey": "054e36c204dfc494d5c04263ab222d19d0bf0330acb26b4c9bd5fa20ea4e9cde",
+        "seed": 1306,
+        "paths": 702464000
+      },
+      "records": [
+        {
+          "seed": 1306,
+          "paths": 1016064,
+          "linear": "271b571da3258446b3994dc2c449f0d78cda6b618ee1035a70f60179a8fb0098",
+          "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+          "triangles": 2278970
+        },
+        {
+          "seed": 1879,
+          "paths": 1016064,
+          "linear": "a12052b5129b9fd9f2854a17d0ffea72df8bed7df356e0558bfb2eab79f91448",
+          "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+          "triangles": 2278970
+        }
+      ],
+      "comparison": {
+        "left": {
+          "pixels": 1300,
+          "splitTotal": 0.0595188551358775,
+          "splitIndirect": 0.15323138157753594,
+          "meanVsOracleTotal": 0.030762743892870086,
+          "meanVsOracleIndirect": 0.0772047238664363
+        },
+        "right": {
+          "pixels": 1300,
+          "splitTotal": 0.033843722386084886,
+          "splitIndirect": 0.18379500128028434,
+          "meanVsOracleTotal": 0.016349338425902492,
+          "meanVsOracleIndirect": 0.09282968327426015
+        },
+        "seam": {
+          "pixels": 1369,
+          "splitTotal": 0.024189204484150607,
+          "splitIndirect": 0.1106439410873178,
+          "meanVsOracleTotal": 0.012685384208645617,
+          "meanVsOracleIndirect": 0.05898357116499738
+        }
+      }
+    }
+  ]
+}

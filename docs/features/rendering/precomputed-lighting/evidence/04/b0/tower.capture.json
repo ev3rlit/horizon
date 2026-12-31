@@ -1,0 +1,53 @@
+{
+  "id": "tower",
+  "api": "webgpu",
+  "host": "standalone",
+  "action": "still",
+  "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+  "size": [
+    1280,
+    1920
+  ],
+  "at": "2026-12-30T18:42:13.713Z",
+  "images": [
+    {
+      "policy": "hybrid",
+      "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "api": "webgpu",
+      "first": "direct",
+      "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "size": [
+        1280,
+        1920
+      ],
+      "css": [
+        1280,
+        1920
+      ],
+      "ready": 4729.125,
+      "label": "still",
+      "sha256": "98750cb9d2e9b614c10fbd7a92d9ca9da05747714301e88c37cf2a694f56c1de",
+      "stats": "{\n  \"rebuilds\": 1,\n  \"programs\": 2,\n  \"revision\": 1,\n  \"device\": 0,\n  \"views\": 1,\n  \"demanded\": 16,\n  \"queued\": 13,\n  \"inFlight\": 1,\n  \"resident\": 2,\n  \"published\": 2,\n  \"reused\": 0,\n  \"discarded\": 0,\n  \"oldestMs\": 2226.8599999547005,\n  \"overdue\": 14,\n  \"starved\": 0,\n  \"pins\": 3,\n  \"slots\": 3,\n  \"bytes\": 103344,\n  \"peakBytes\": 103344,\n  \"reasons\": {\n    \"stale\": 0,\n    \"cancel\": 0,\n    \"duplicate\": 0,\n    \"coverage\": 0,\n    \"busy\": 0,\n    \"pressure\": 0\n  },\n  \"step\": 6,\n  \"mainGpuMs\": 13.369344,\n  \"refreshGpuMs\": 0.8519679999999994,\n  \"refreshP95\": 7.667712000000001,\n  \"mainP95\": 13.631488000000001,\n  \"delayMs\": 20.94999998807907,\n  \"policy\": \"hybrid\",\n  \"preparing\": false,\n  \"submitted\": 266,\n  \"support\": 2,\n  \"admitted\": 1,\n  \"allocatedBytes\": 155959508,\n  \"lightingBytes\": 631880,\n  \"gpuMs\": 14.221312,\n  \"measuredFrame\": 264,\n  \"jobs\": [\n    [\n      \"probes.seen.cull\",\n      0.009999990463256836,\n      0\n    ],\n    [\n      \"probes.seen.count\",\n      0.004999995231628418,\n      0\n    ],\n    [\n      \"probes.seen.sum\",\n      0.004999995231628418,\n      0\n    ],\n    [\n      \"probes.seen.place\",\n      0.010000050067901611,\n      0\n    ],\n    [\n      \"probes.seen.draw\",\n      0,\n      0\n    ],\n    [\n      \"probes.face5\",\n      0.1899999976158142,\n      null\n    ]\n  ]\n}"
+    }
+  ],
+  "errors": [],
+  "display": "unknown",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "open": {
+    "policy": "hybrid",
+    "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+    "api": "webgpu",
+    "first": "direct",
+    "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+    "size": [
+      1280,
+      1920
+    ],
+    "css": [
+      1280,
+      1920
+    ],
+    "ready": 4729.125
+  }
+}

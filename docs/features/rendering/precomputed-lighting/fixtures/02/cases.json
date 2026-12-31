@@ -1,0 +1,151 @@
+{
+  "schema": "lighting.contract.1",
+  "hosts": ["standalone", "editor"],
+  "apis": [
+    {
+      "name": "webgpu",
+      "requires": [
+        "rgba16float.render",
+        "rgba16float.sample",
+        "rgba16float.storage",
+        "compute",
+        "depth",
+        "fence"
+      ],
+      "producer": "compute"
+    },
+    {
+      "name": "webgl2",
+      "requires": [
+        "EXT_color_buffer_float",
+        "rgba16f.complete",
+        "highp",
+        "texelFetch",
+        "depth",
+        "fence"
+      ],
+      "producer": "pingPong"
+    }
+  ],
+  "common": ["open", "move", "edit", "undo", "raster", "hybrid", "close", "reopen"],
+  "unit": {
+    "clock": "1/3000 ms",
+    "period": 50000,
+    "spp": 256,
+    "seeds": [1306, 1879],
+    "epsilon": 0.01,
+    "score": {
+      "structure": ["tower.bridge"],
+      "desert": ["basin.shoulder", "detail.left"]
+    }
+  },
+  "cells": {
+    "spacing": 2,
+    "positions": [
+      [-2.01, -2],
+      [-2, -1],
+      [-0.01, -1],
+      [0, 0],
+      [1.99, 0],
+      [2, 1]
+    ],
+    "views": [
+      ["A", "B"],
+      ["B", "C"]
+    ],
+    "world": ["A", "B", "C", "D"],
+    "readers": {
+      "A": ["B"],
+      "B": ["C"],
+      "C": [],
+      "D": []
+    },
+    "columns": ["distance", "light", "response", "reflection", "geometry", "pipeline"],
+    "events": [
+      ["iso", [], [], [], 0, 0, [0, 0, 0, 0, 0, 0]],
+      ["cut-overlap", [], [], [], 0, 0, [0, 0, 0, 0, 0, 0]],
+      ["time-only", [], [], [], 0, 0, [0, 0, 0, 0, 0, 0]],
+      ["receive-roughness", [], [], [], 0, 0, [0, 0, 0, 0, 0, 0]],
+      ["capture-roughness", [], ["B"], ["B"], 0, 0, [0, 2, 2, 2, 0, 0]],
+      ["gain", ["B"], ["B"], ["B"], 0, 0, [1, 2, 2, 2, 0, 0]],
+      ["sunSide", [], ["A", "B", "C", "D"], [], 0, 0, [0, 4, 0, 4, 0, 0]],
+      ["seam", [], [], [], 0, 0, [0, 0, 0, 0, 0, 0]],
+      ["seam-no-unit", [], [], ["B"], 0, 0, [0, 0, 2, 2, 0, 0]],
+      ["panel", ["A", "B"], ["A", "B"], ["A", "B"], 0, 0, [2, 3, 3, 3, 0, 0]],
+      ["cut-mesh", ["A", "B"], ["A", "B"], ["A", "B"], 1, 0, [2, 3, 3, 3, 1, 0]],
+      [
+        "unknown",
+        ["A", "B", "C", "D"],
+        ["A", "B", "C", "D"],
+        ["A", "B", "C", "D"],
+        0,
+        0,
+        [4, 4, 4, 4, 0, 0]
+      ]
+    ]
+  },
+  "ticket": {
+    "device": 1,
+    "session": 1,
+    "world": 1,
+    "cell": "A",
+    "format": 1,
+    "slot": 5,
+    "generation": 2,
+    "dependency": 8,
+    "request": 10,
+    "readBank": 0,
+    "writeBank": 1
+  },
+  "memory": {
+    "side": 16,
+    "levels": 3,
+    "banks": 2,
+    "lobes": 3,
+    "axes": 6,
+    "sh": 9,
+    "momentSide": 4,
+    "texel": 8,
+    "meta": 32,
+    "boxes": 8,
+    "mips": [64, 32, 16, 8, 4, 2, 1],
+    "staging": 4194304,
+    "host": 2097152,
+    "maps": 1048576,
+    "limit": 134217728,
+    "bytes": [44891392, 89782784]
+  },
+  "budget": {
+    "main": 12,
+    "refresh": 2,
+    "backlog": 2,
+    "age": 500,
+    "perJob": 0.25,
+    "admission": [
+      [12, 0, true, 8],
+      [13.5, 1, true, 2],
+      [14, 0, true, 0],
+      [8, 2, true, 0],
+      [11, 0, false, 1],
+      [16, 0, false, 0]
+    ]
+  },
+  "physics": {
+    "gradient": [1, 4],
+    "tolerance": 0.02,
+    "wall": [0.04, 1, 0.01],
+    "radius": 128,
+    "mean": 65,
+    "second": 4225,
+    "empty": [0, 0, 0, 0],
+    "epsilonM": 0.02,
+    "normalCutoff": 0
+  },
+  "quality": {
+    "good": [1, 1.21, 1.95, 2.05],
+    "border": [1, 1.2, 1.95, 2.05],
+    "regression": [1, 1.19, 1.95, 2.05],
+    "quiet": [1.99, 1.93, 1.95, 2.05],
+    "noisy": [1.99, 1.8, 1.95, 2.05]
+  }
+}

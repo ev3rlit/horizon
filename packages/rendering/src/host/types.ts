@@ -1,5 +1,5 @@
 import type { Buffer, Document, HostPass, Id, InputValue, Plan, Texture } from '../ir/types'
-import type { Device, FrameTiming, Pixels } from '../device/types'
+import type { Device, FrameTiming, Pixels, Rect } from '../device/types'
 import type { ViewCamera as Camera, RenderWorld } from '../scene/types'
 import type { CycleDecision, FrameRequest, StepRead } from '../compile/types'
 
@@ -90,6 +90,8 @@ export type HostModule = Readonly<{
   /** Actual sizes of external textures. The document declares the largest. */
   sizes?: Readonly<Record<Id, (context: HostContext) => TextureSize>>
   operations?: Readonly<Record<Id, (context: HostContext) => void>>
+  /** Drop private per-eye subscriptions when a view closes or loses its device. */
+  releaseView?: (state: unknown) => void
 }>
 
 export type RendererOptions = Readonly<{
@@ -175,7 +177,7 @@ export interface RenderView {
   render(frame: FrameInput): void
   /** Reads what a resource holds after the last frame. Fails when another resource has reused
    * its storage since; see `ViewOptions.retain`. */
-  capture(resource: Id, options?: Readonly<{ mip?: number; layer?: number }>): Promise<Pixels>
+  capture(resource: Id, options?: Readonly<{ mip?: number; layer?: number; region?: Rect }>): Promise<Pixels>
   /** Shows a debug view instead of the final image, or the final image for null. */
   show(view: Id | null): Promise<void>
   setLever(id: Id, value: number): void

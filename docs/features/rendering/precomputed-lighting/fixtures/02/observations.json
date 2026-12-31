@@ -1,0 +1,295 @@
+{
+  "schema": "lighting.observations.1",
+  "hz": 60,
+  "frames": 720,
+  "segments": ["cold", "revisit", "edit", "undo"],
+  "still": {
+    "time": 7.68,
+    "travel": 0
+  },
+  "views": [
+    {
+      "id": "tower-fhd",
+      "shot": 0,
+      "detail": false,
+      "size": [1080, 1920],
+      "field": "gain",
+      "values": [1, 1, 0, 1],
+      "source": [
+        "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+        "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54"
+      ],
+      "stillView": [
+        "03f1ef2f15de63c6bd82e5a52fc80fda51cacfdbd9eaffb1bca2dd0944a74769",
+        "bed96c4f6735bd3a893196a7b849c12590a1ff984229769d0d4dca2ad96da80e"
+      ],
+      "motion": [
+        "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "7e06a15290aba0f71b596cc3040ba03e2de0014eb65230e9b93aca44de387094"
+      ],
+      "sky": {
+        "horizon": [360, 410, 460],
+        "zenith": [1100, 1250, 1410]
+      },
+      "sun": {
+        "id": "sun",
+        "kind": "directional",
+        "direction": [0.039, -1, 0.155],
+        "color": [0.92, 0.975, 1],
+        "illuminance": 9000,
+        "angularRadius": 0.048
+      },
+      "heights": [
+        {
+          "bounds": [-0.004, 0],
+          "widthM": 0.0005,
+          "maxEdgeM": 0.2,
+          "surface": "steel"
+        }
+      ],
+      "environment": {
+        "survey.gain": 1,
+        "survey.density": 1,
+        "weather.dust": 0.18,
+        "time.seconds": 7.68
+      },
+      "cutouts": [
+        ["deck", 0.5],
+        ["railMesh", 0.5],
+        ["scale", 0.5],
+        ["minor", 0.5],
+        ["beam", 0.5],
+        ["relay", 0.5]
+      ],
+      "exposure": [2, 120, 0.03125],
+      "roi": {}
+    },
+    {
+      "id": "basin-fhd",
+      "shot": 1,
+      "detail": false,
+      "size": [1920, 1080],
+      "field": "sunSide",
+      "values": [1, 1, -1, 1],
+      "source": [
+        "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+        "e6af1c806b6a1688cbe5d8fdfde27090738e3175087499de1cb8f1fe667b97db"
+      ],
+      "stillView": [
+        "46fa35abe685653b30d1ab5c8a62b4ea659bdfd9a62104e26f07699a80802713",
+        "ce5a505ef4f37b478d02e35c214112e813d4da7c10f46380cf9aaf9b397c3947"
+      ],
+      "motion": [
+        "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "385007be2cb71fa44c29103bd2933ec820dd4190d28e4b5990ec8ae3a6b3c6cd"
+      ],
+      "sky": {
+        "horizon": [1850, 1350, 900],
+        "zenith": [1160, 1020, 915]
+      },
+      "sun": {
+        "id": "sun",
+        "kind": "directional",
+        "direction": [-0.76, -0.24, 0.65],
+        "color": [1, 0.78, 0.52],
+        "illuminance": 22000,
+        "angularRadius": 0.038
+      },
+      "heights": [
+        {
+          "bounds": [-0.004, 0],
+          "widthM": 0.0005,
+          "maxEdgeM": 0.25,
+          "surface": "obsidian"
+        }
+      ],
+      "environment": {
+        "survey.gain": 1,
+        "survey.density": 1,
+        "weather.dust": 0.18,
+        "time.seconds": 7.68
+      },
+      "cutouts": [
+        ["mark0", 0.5],
+        ["mark1", 0.5],
+        ["mark2", 0.5]
+      ],
+      "exposure": [2, 120, 0.03125],
+      "roi": {}
+    },
+    {
+      "id": "tower",
+      "shot": 0,
+      "detail": false,
+      "size": [1280, 1920],
+      "field": "gain",
+      "values": [1, 1, 0, 1],
+      "source": [
+        "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+        "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54"
+      ],
+      "stillView": [
+        "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+        "2a86a125a4641551e5044269e1e119cace423cb407b9e04d12af9961f82d6c57"
+      ],
+      "motion": [
+        "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "53d2e6b2ad05fc12b0d445eb48581d9144c7afe37150582547ee68c3c0aacbf4"
+      ],
+      "sky": {
+        "horizon": [360, 410, 460],
+        "zenith": [1100, 1250, 1410]
+      },
+      "sun": {
+        "id": "sun",
+        "kind": "directional",
+        "direction": [0.039, -1, 0.155],
+        "color": [0.92, 0.975, 1],
+        "illuminance": 9000,
+        "angularRadius": 0.048
+      },
+      "heights": [
+        {
+          "bounds": [-0.004, 0],
+          "widthM": 0.0005,
+          "maxEdgeM": 0.2,
+          "surface": "steel"
+        }
+      ],
+      "environment": {
+        "survey.gain": 1,
+        "survey.density": 1,
+        "weather.dust": 0.18,
+        "time.seconds": 7.68
+      },
+      "cutouts": [
+        ["deck", 0.5],
+        ["railMesh", 0.5],
+        ["scale", 0.5],
+        ["minor", 0.5],
+        ["beam", 0.5],
+        ["relay", 0.5]
+      ],
+      "exposure": [2, 120, 0.03125],
+      "roi": {
+        "wall": [983, 518, 31, 31],
+        "ring": [237, 422, 41, 41],
+        "bridge": [396, 1342, 41, 41]
+      }
+    },
+    {
+      "id": "basin",
+      "shot": 1,
+      "detail": false,
+      "size": [2582, 1080],
+      "field": "sunSide",
+      "values": [1, 1, -1, 1],
+      "source": [
+        "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+        "e6af1c806b6a1688cbe5d8fdfde27090738e3175087499de1cb8f1fe667b97db"
+      ],
+      "stillView": [
+        "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+        "0d2882405b9db0d12411e5b86b7c10884531aa1dfd5d00bd6648c3ed15dcb0e7"
+      ],
+      "motion": [
+        "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "2892139836934a8a94d63b0bd44e5d28422f56a484776651c48ed64fe8cf648d"
+      ],
+      "sky": {
+        "horizon": [1850, 1350, 900],
+        "zenith": [1160, 1020, 915]
+      },
+      "sun": {
+        "id": "sun",
+        "kind": "directional",
+        "direction": [-0.76, -0.24, 0.65],
+        "color": [1, 0.78, 0.52],
+        "illuminance": 22000,
+        "angularRadius": 0.038
+      },
+      "heights": [
+        {
+          "bounds": [-0.004, 0],
+          "widthM": 0.0005,
+          "maxEdgeM": 0.25,
+          "surface": "obsidian"
+        }
+      ],
+      "environment": {
+        "survey.gain": 1,
+        "survey.density": 1,
+        "weather.dust": 0.18,
+        "time.seconds": 7.68
+      },
+      "cutouts": [
+        ["mark0", 0.5],
+        ["mark1", 0.5],
+        ["mark2", 0.5]
+      ],
+      "exposure": [2, 120, 0.03125],
+      "roi": {
+        "shoulder": [1257, 292, 22, 28],
+        "sand": [985, 836, 44, 43],
+        "front": [1198, 957, 44, 44]
+      }
+    },
+    {
+      "id": "detail",
+      "shot": 1,
+      "detail": true,
+      "size": [1400, 1960],
+      "field": "seam",
+      "values": [6500, 6500, 0, 6500],
+      "source": [
+        "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+        "e57c669150cacee2c0a59ab93a9155e30e04f84237ade7cb3e7bb30897147a17"
+      ],
+      "stillView": [
+        "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+        "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6"
+      ],
+      "motion": [
+        "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "d70b9404a1270a67dc980328b4ad28d6ff787f660745effdeb81634f18568414"
+      ],
+      "sky": {
+        "horizon": [1850, 1350, 900],
+        "zenith": [1160, 1020, 915]
+      },
+      "sun": {
+        "id": "sun",
+        "kind": "directional",
+        "direction": [-0.76, -0.24, 0.65],
+        "color": [1, 0.78, 0.52],
+        "illuminance": 22000,
+        "angularRadius": 0.038
+      },
+      "heights": [
+        {
+          "bounds": [-0.004, 0],
+          "widthM": 0.0005,
+          "maxEdgeM": 0.25,
+          "surface": "obsidian"
+        }
+      ],
+      "environment": {
+        "survey.gain": 1,
+        "survey.density": 1,
+        "weather.dust": 0.18,
+        "time.seconds": 7.68
+      },
+      "cutouts": [
+        ["mark0", 0.5],
+        ["mark1", 0.5],
+        ["mark2", 0.5]
+      ],
+      "exposure": [2, 120, 0.03125],
+      "roi": {
+        "left": [471, 938, 26, 50],
+        "right": [878, 916, 26, 50],
+        "seam": [649, 1016, 37, 37]
+      }
+    }
+  ]
+}

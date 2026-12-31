@@ -1,0 +1,456 @@
+[
+  {
+    "id": "tower-fhd",
+    "api": "webgl2",
+    "ms": 2017.3550000190735,
+    "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+    "fixed": true,
+    "regions": {
+      "full": {
+        "pixels": 2073600,
+        "mismatch": 0,
+        "visible": 2043465,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 390.4826036465226,
+        "B": 390.4826036465226,
+        "E": 301.9221507837561,
+        "I": 0,
+        "relativeDelta": 0
+      }
+    }
+  },
+  {
+    "id": "tower-fhd",
+    "api": "webgpu",
+    "ms": 2012.8950000405312,
+    "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+    "fixed": true,
+    "regions": {
+      "full": {
+        "pixels": 2073600,
+        "mismatch": 0,
+        "visible": 2043465,
+        "positive": 23590,
+        "covered": 0,
+        "peak": 0.203125,
+        "A": 390.4826228269578,
+        "B": 389.3919739021566,
+        "E": 301.9221698817499,
+        "I": 0.18905441330209685,
+        "relativeDelta": 0.0027930792845936043
+      }
+    }
+  },
+  {
+    "id": "basin-fhd",
+    "api": "webgl2",
+    "ms": 2005.7549999952316,
+    "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+    "fixed": true,
+    "regions": {
+      "full": {
+        "pixels": 2073600,
+        "mismatch": 0,
+        "visible": 879975,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 915.3037430661901,
+        "B": 915.3037430661901,
+        "E": 790.2638484300556,
+        "I": 0,
+        "relativeDelta": 0
+      }
+    }
+  },
+  {
+    "id": "basin-fhd",
+    "api": "webgpu",
+    "ms": 1994.710000038147,
+    "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+    "fixed": true,
+    "regions": {
+      "full": {
+        "pixels": 2073600,
+        "mismatch": 0,
+        "visible": 879975,
+        "positive": 73645,
+        "covered": 0,
+        "peak": 0.72607421875,
+        "A": 915.3037405188539,
+        "B": 914.554482600703,
+        "E": 790.2638475003683,
+        "I": 0.14043320729091036,
+        "relativeDelta": 0.0008185893763288777
+      }
+    }
+  },
+  {
+    "id": "tower",
+    "api": "webgl2",
+    "ms": 2010.2649999856949,
+    "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+    "fixed": true,
+    "regions": {
+      "full": {
+        "pixels": 2457600,
+        "mismatch": 0,
+        "visible": 2433110,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 114.58695945500408,
+        "B": 114.58695945500408,
+        "E": 37.21452855881885,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "wall": {
+        "pixels": 961,
+        "mismatch": 0,
+        "visible": 961,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 79.17309678069766,
+        "B": 79.17309678069766,
+        "E": 8.966189899227858,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "ring": {
+        "pixels": 1681,
+        "mismatch": 0,
+        "visible": 1681,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 193.1500150654382,
+        "B": 193.1500150654382,
+        "E": 130.64696340281742,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "bridge": {
+        "pixels": 1681,
+        "mismatch": 0,
+        "visible": 1681,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 91.52295970032712,
+        "B": 91.52295970032712,
+        "E": 0.17235348920850513,
+        "I": 0,
+        "relativeDelta": 0
+      }
+    }
+  },
+  {
+    "id": "tower",
+    "api": "webgpu",
+    "ms": 2034.2900000214577,
+    "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+    "fixed": true,
+    "regions": {
+      "full": {
+        "pixels": 2457600,
+        "mismatch": 0,
+        "visible": 2433110,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 114.58695968397492,
+        "B": 114.58695968397492,
+        "E": 37.21452884983448,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "wall": {
+        "pixels": 961,
+        "mismatch": 0,
+        "visible": 961,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 79.17309678069766,
+        "B": 79.17309678069766,
+        "E": 8.966189899227858,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "ring": {
+        "pixels": 1681,
+        "mismatch": 0,
+        "visible": 1681,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 193.1500150654382,
+        "B": 193.1500150654382,
+        "E": 130.64696340281742,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "bridge": {
+        "pixels": 1681,
+        "mismatch": 0,
+        "visible": 1681,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 91.52295970032712,
+        "B": 91.52295970032712,
+        "E": 0.17235348920850513,
+        "I": 0,
+        "relativeDelta": 0
+      }
+    }
+  },
+  {
+    "id": "basin",
+    "api": "webgl2",
+    "ms": 2015.7599999904633,
+    "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+    "fixed": true,
+    "regions": {
+      "full": {
+        "pixels": 2788560,
+        "mismatch": 0,
+        "visible": 1163097,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 948.1783162181085,
+        "B": 948.1783162181085,
+        "E": 800.443129390137,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "shoulder": {
+        "pixels": 616,
+        "mismatch": 0,
+        "visible": 616,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 87.82192137784065,
+        "B": 87.82192137784065,
+        "E": 0,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "sand": {
+        "pixels": 1892,
+        "mismatch": 0,
+        "visible": 1892,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 231.74469926334564,
+        "B": 231.74469926334564,
+        "E": 4.712380268482052,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "front": {
+        "pixels": 1936,
+        "mismatch": 0,
+        "visible": 1936,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 302.56171319731413,
+        "B": 302.56171319731413,
+        "E": 48.816731017360205,
+        "I": 0,
+        "relativeDelta": 0
+      }
+    }
+  },
+  {
+    "id": "basin",
+    "api": "webgpu",
+    "ms": 2010.760000050068,
+    "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+    "fixed": true,
+    "regions": {
+      "full": {
+        "pixels": 2788560,
+        "mismatch": 0,
+        "visible": 1163097,
+        "positive": 63464,
+        "covered": 0,
+        "peak": 0.7197265625,
+        "A": 948.1783158419805,
+        "B": 947.7037557216448,
+        "E": 800.4431285463324,
+        "I": 0.09055601265356655,
+        "relativeDelta": 0.0005004967022092719
+      },
+      "shoulder": {
+        "pixels": 616,
+        "mismatch": 0,
+        "visible": 616,
+        "positive": 616,
+        "covered": 0,
+        "peak": 0.27978515625,
+        "A": 87.82192137784065,
+        "B": 81.3751647727272,
+        "E": 0,
+        "I": 0.9420777004489641,
+        "relativeDelta": 0.07340714600603461
+      },
+      "sand": {
+        "pixels": 1892,
+        "mismatch": 0,
+        "visible": 1892,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 231.74469926334564,
+        "B": 231.74469926334564,
+        "E": 4.712380268482052,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "front": {
+        "pixels": 1936,
+        "mismatch": 0,
+        "visible": 1936,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 302.56171319731413,
+        "B": 302.56171319731413,
+        "E": 48.816731017360205,
+        "I": 0,
+        "relativeDelta": 0
+      }
+    }
+  },
+  {
+    "id": "detail",
+    "api": "webgl2",
+    "ms": 2004.5149999856949,
+    "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+    "fixed": true,
+    "regions": {
+      "full": {
+        "pixels": 2744000,
+        "mismatch": 0,
+        "visible": 1177804,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 855.9691275057679,
+        "B": 855.9691275057679,
+        "E": 761.5005275178936,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "left": {
+        "pixels": 1300,
+        "mismatch": 0,
+        "visible": 1300,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 117.1006471971156,
+        "B": 117.1006471971156,
+        "E": 0,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "right": {
+        "pixels": 1300,
+        "mismatch": 0,
+        "visible": 1300,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 244.7295623028848,
+        "B": 244.7295623028848,
+        "E": 0,
+        "I": 0,
+        "relativeDelta": 0
+      },
+      "seam": {
+        "pixels": 1369,
+        "mismatch": 0,
+        "visible": 1369,
+        "positive": 0,
+        "covered": 0,
+        "peak": 0,
+        "A": 517.2732542823242,
+        "B": 517.2732542823242,
+        "E": 363.12878305332464,
+        "I": 0,
+        "relativeDelta": 0
+      }
+    }
+  },
+  {
+    "id": "detail",
+    "api": "webgpu",
+    "ms": 2005.164999961853,
+    "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+    "fixed": true,
+    "regions": {
+      "full": {
+        "pixels": 2744000,
+        "mismatch": 0,
+        "visible": 1177804,
+        "positive": 409114,
+        "covered": 0,
+        "peak": 0.7255859375,
+        "A": 855.9692224892859,
+        "B": 850.8878638079375,
+        "E": 761.5005271106417,
+        "I": 0.8446555835180225,
+        "relativeDelta": 0.0059363801262784675
+      },
+      "left": {
+        "pixels": 1300,
+        "mismatch": 0,
+        "visible": 1300,
+        "positive": 1300,
+        "covered": 0,
+        "peak": 0.4501953125,
+        "A": 117.1006471971156,
+        "B": 95.07934978365378,
+        "E": 0,
+        "I": 2.985226556340144,
+        "relativeDelta": 0.18805444667093185
+      },
+      "right": {
+        "pixels": 1300,
+        "mismatch": 0,
+        "visible": 1300,
+        "positive": 1300,
+        "covered": 0,
+        "peak": 0.5078125,
+        "A": 244.7295623028848,
+        "B": 233.776155139423,
+        "E": 0,
+        "I": 2.695555208383412,
+        "relativeDelta": 0.044757188548824385
+      },
+      "seam": {
+        "pixels": 1369,
+        "mismatch": 0,
+        "visible": 1369,
+        "positive": 1369,
+        "covered": 0,
+        "peak": 0.6865234375,
+        "A": 517.2732542823242,
+        "B": 473.5048984705976,
+        "E": 363.12878305332464,
+        "I": 8.956097859837248,
+        "relativeDelta": 0.08461360692705647
+      }
+    }
+  }
+]

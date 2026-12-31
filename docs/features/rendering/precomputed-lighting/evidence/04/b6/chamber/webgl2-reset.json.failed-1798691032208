@@ -1,0 +1,1 @@
+{"api":"webgl2","mode":"moments","reset":true,"size":[1920,1080],"build":"dc5811f6076c782d9c9f7074ce60dc02beb89c3cf939a5546354afad787449dc","errors":["Error: GPU lock is held by {\"pid\":29021,\"started\":\"2026-12-31T04:23:02.870Z\"} at /var/folders/71/g8r1q34n1_7dnyt30v2221kc0000gn/T/everlight-execution-gpu.lock"]}

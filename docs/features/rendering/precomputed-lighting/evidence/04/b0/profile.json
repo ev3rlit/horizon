@@ -1,0 +1,266 @@
+{
+  "id": "tower-fhd",
+  "backend": "webgl2",
+  "prepared": 272.0607920000001,
+  "ready": 1806.81225,
+  "instances": 3946,
+  "frozen": false,
+  "meshes": 20,
+  "triangles": 19374,
+  "samples": 300,
+  "stats": [
+    [
+      0.15487500000017462,
+      0.23500000000058208
+    ],
+    [
+      2.2767090000006647,
+      3.07287499999984
+    ],
+    [
+      8.2260839999999,
+      10.442082999999911
+    ],
+    [
+      0.22383300000001327,
+      0.7919169999995574
+    ],
+    [
+      11.093457999999373,
+      13.531875000000582
+    ]
+  ],
+  "labels": [
+    "project",
+    "update",
+    "render",
+    "inspect",
+    "total"
+  ],
+  "cpuPerPass": [
+    [
+      "geometry.seen.cull",
+      0.7217804233333027
+    ],
+    [
+      "geometry.draw",
+      0.37943708333333537
+    ],
+    [
+      "geometry.emission",
+      0.29372697333332326
+    ],
+    [
+      "probes.seen.cull",
+      0.23849374666665882
+    ],
+    [
+      "geometry.lod",
+      0.21976657666666294
+    ],
+    [
+      "lighting.ambient",
+      0.09369263999999475
+    ],
+    [
+      "probes.face2",
+      0.08816916333333666
+    ],
+    [
+      "lighting.direct",
+      0.07899363999999119
+    ],
+    [
+      "probes.face3",
+      0.07819570000000416
+    ],
+    [
+      "probes.face4",
+      0.0765554033333395
+    ],
+    [
+      "probes.face5",
+      0.07465916333333553
+    ],
+    [
+      "probes.face0",
+      0.0732918066666601
+    ],
+    [
+      "probes.face1",
+      0.07303638000000168
+    ],
+    [
+      "scene.upload",
+      0.046602656666662676
+    ],
+    [
+      "sky.background",
+      0.03191027666666135
+    ],
+    [
+      "toneMapping",
+      0.029617946666673257
+    ]
+  ],
+  "counts": {
+    "scene.upload": 300,
+    "geometry.lod": 300,
+    "geometry.seen.cull": 300,
+    "geometry.draw": 300,
+    "geometry.emission": 300,
+    "lighting.direct": 300,
+    "lighting.ambient": 300,
+    "sky.background": 300,
+    "resolve.bilinear": 300,
+    "bloom.down0": 300,
+    "bloom.down1": 300,
+    "bloom.down2": 300,
+    "bloom.down3": 300,
+    "bloom.down4": 300,
+    "bloom.down5": 300,
+    "bloom.up4": 300,
+    "bloom.up3": 300,
+    "bloom.up2": 300,
+    "bloom.up1": 300,
+    "bloom.up0": 300,
+    "bloom.apply": 300,
+    "toneMapping": 300,
+    "present.show": 300,
+    "lighting.filter2": 23,
+    "probes.seen.cull": 132,
+    "probes.face0": 22,
+    "probes.face1": 22,
+    "probes.face2": 22,
+    "probes.face3": 22,
+    "probes.face4": 22,
+    "probes.face5": 22,
+    "lighting.partial": 22,
+    "lighting.reduce": 22,
+    "lighting.publish": 22,
+    "lighting.filter0": 22,
+    "lighting.filter1": 22
+  },
+  "hot": [
+    [
+      "host/context.ts#:1",
+      1060
+    ],
+    [
+      "lighting/cache-demand.ts#firstDepth:1",
+      1022
+    ],
+    [
+      "lighting/cache-demand.ts#demand:1",
+      721
+    ],
+    [
+      "scene/pack.ts#sync:3",
+      473
+    ],
+    [
+      "device/recording.ts#bindingOf:1",
+      460
+    ],
+    [
+      "scene/changes.ts#layoutOf:1",
+      454
+    ],
+    [
+      "scene/cull.ts#selectVisible:1",
+      364
+    ],
+    [
+      "#(garbage collector):0",
+      358
+    ],
+    [
+      "host/scene.ts#:1",
+      284
+    ],
+    [
+      "scene/validate.ts#unique:1",
+      281
+    ],
+    [
+      "scene/validate.ts#validateWorld:1",
+      206
+    ],
+    [
+      "lighting/host.ts#prepare:1",
+      195
+    ],
+    [
+      "#set SubtleCrypto:0",
+      191
+    ],
+    [
+      "host/context.ts#__name:1",
+      168
+    ],
+    [
+      "scene/cull.ts#cullInstances:1",
+      152
+    ],
+    [
+      "device/recording.ts#fieldValue:1",
+      146
+    ],
+    [
+      "features/shadow/host.ts#optionsOf:1",
+      127
+    ],
+    [
+      "scene/cull.ts#selectLevels:1",
+      105
+    ],
+    [
+      "host/report.ts#resourceReport:1",
+      100
+    ],
+    [
+      "device/recording.ts#:1",
+      90
+    ],
+    [
+      "host/execute.ts#:1",
+      77
+    ],
+    [
+      "ir/data.ts#freeze:1",
+      72
+    ],
+    [
+      "host/scene.ts#input:1",
+      64
+    ],
+    [
+      "scene/cull.ts#countCulling:1",
+      60
+    ],
+    [
+      "device/shared/validate.ts#:1",
+      58
+    ],
+    [
+      "host/view.ts#:1",
+      54
+    ],
+    [
+      "compile/schedule.ts#emit:1",
+      53
+    ],
+    [
+      "compile/size.ts#required:1",
+      48
+    ],
+    [
+      "scene/cull.ts#listSelected:1",
+      48
+    ],
+    [
+      "scene/pack.ts#:3",
+      45
+    ]
+  ]
+}

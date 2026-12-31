@@ -1,0 +1,868 @@
+{
+  "builds": {
+    "editor": "a39f9d86ec28d3eb95261626cf2ea339f09918b64b79701c333be5107de70771",
+    "standalone": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd"
+  },
+  "receipts": [
+    {
+      "name": "editor-webgl2-tower-fhd-B-1-ui.json.gz",
+      "sha256": "904a14e1b5826474990a92e7e5f4c99f7d9697c370c5312f0fe7954d234a18f9",
+      "mode": "ui",
+      "api": "webgl2",
+      "host": "editor",
+      "observation": "tower-fhd",
+      "policy": "B",
+      "steps": [
+        "open",
+        "move",
+        "edit",
+        "undo",
+        "direct",
+        "hybrid",
+        "close",
+        "reopen",
+        "live"
+      ],
+      "edit": "gain",
+      "pixel": null
+    },
+    {
+      "name": "editor-webgpu-detail-B-1-ui.json.gz",
+      "sha256": "5cddbc7b953a6ef5d2a8b37c80b18736da1c4fe3f940aa98b65aedef41f43554",
+      "mode": "ui",
+      "api": "webgpu",
+      "host": "editor",
+      "observation": "detail",
+      "policy": "B",
+      "steps": [
+        "open",
+        "move",
+        "edit",
+        "undo",
+        "direct",
+        "hybrid",
+        "close",
+        "reopen",
+        "live"
+      ],
+      "edit": "seam",
+      "pixel": null
+    },
+    {
+      "name": "standalone-webgl2-basin-fhd-A-1-720.json.gz",
+      "sha256": "88e7eb4d55b2a035e72266f0c045de3abe25ccba08a1ca3cbde3511fa811c8d1",
+      "mode": "throughput",
+      "api": "webgl2",
+      "host": "standalone",
+      "observation": "basin-fhd",
+      "policy": "A",
+      "first": {
+        "readyMs": 757.3899999856949,
+        "doneMs": 8410.839999973774,
+        "shownMs": null,
+        "afterReadyMs": null
+      },
+      "transition": {
+        "firstReady": 0,
+        "readyFrames": 2880
+      },
+      "samples": 1861,
+      "gpuP95": 10.939333,
+      "mainP95": null,
+      "refreshP95": null,
+      "refreshSamples": 0,
+      "published": null,
+      "reused": null,
+      "maxWait": null,
+      "poolPeak": 195106892,
+      "declaredLightingPeak": 0,
+      "segments": [
+        {
+          "segment": "cold",
+          "fps": 127.56018525483874,
+          "p95": 17.664999961853027,
+          "ties": 139,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "revisit",
+          "fps": 128.28209929375376,
+          "p95": 17.580000042915344,
+          "ties": 152,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "edit",
+          "fps": 128.41131626973493,
+          "p95": 17.594999969005585,
+          "ties": 145,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "undo",
+          "fps": 128.95646598357547,
+          "p95": 17.589999973773956,
+          "ties": 154,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        }
+      ]
+    },
+    {
+      "name": "standalone-webgl2-basin-fhd-B-1-720.json.gz",
+      "sha256": "82cb139a98f0078f10bed648f9420e3ea8fb9300ae3703691bb9c22faa32e5fe",
+      "mode": "throughput",
+      "api": "webgl2",
+      "host": "standalone",
+      "observation": "basin-fhd",
+      "policy": "B",
+      "first": {
+        "readyMs": 777.1700000166893,
+        "doneMs": 7829.384999990463,
+        "shownMs": null,
+        "afterReadyMs": null
+      },
+      "transition": {
+        "firstReady": 286,
+        "readyFrames": 2594
+      },
+      "samples": 1866,
+      "gpuP95": 12.427375,
+      "mainP95": null,
+      "refreshP95": null,
+      "refreshSamples": 0,
+      "published": 32,
+      "reused": 16,
+      "maxWait": 6130.699999988079,
+      "poolPeak": 195704980,
+      "declaredLightingPeak": 606728,
+      "segments": [
+        {
+          "segment": "cold",
+          "fps": 102.05472063393536,
+          "p95": 17.82499998807907,
+          "ties": 50,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 434,
+          "admitted": 160
+        },
+        {
+          "segment": "revisit",
+          "fps": 134.06700366749172,
+          "p95": 10.27999997138977,
+          "ties": 0,
+          "rate": true,
+          "throughput": "pass",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "edit",
+          "fps": 116.914751422546,
+          "p95": 18.889999985694885,
+          "ties": 172,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 160
+        },
+        {
+          "segment": "undo",
+          "fps": 108.27367489011607,
+          "p95": 22.900000035762787,
+          "ties": 208,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        }
+      ]
+    },
+    {
+      "name": "standalone-webgl2-basin-fhd-B-1-layers.json.gz",
+      "sha256": "285ef69455227c8551e68c59fd415860859b4771c81f134b096bccffdf3b4fe5",
+      "mode": "layers",
+      "api": "webgl2",
+      "host": "standalone",
+      "observation": "basin-fhd",
+      "policy": "B",
+      "count": 118,
+      "startupMs": 10730.394999980927,
+      "elapsedMs": 2003.4700000286102,
+      "completedMs": 2003.460000038147,
+      "provisionalCoverage": {
+        "visible": 879975,
+        "covered": 0,
+        "ratio": 0,
+        "nonzero": 0,
+        "peak": 0,
+        "independentMask": false
+      },
+      "indirect": {
+        "nonzero": 0,
+        "peak": 0
+      },
+      "published": 0
+    },
+    {
+      "name": "standalone-webgl2-basin-fhd-B-1-ui.json.gz",
+      "sha256": "49eef5c8e29b5fc554fc0300d7b2f849894aa7655e8ccc8508b429509981e5b7",
+      "mode": "ui",
+      "api": "webgl2",
+      "host": "standalone",
+      "observation": "basin-fhd",
+      "policy": "B",
+      "steps": [
+        "open",
+        "move",
+        "edit",
+        "undo",
+        "direct",
+        "hybrid",
+        "close",
+        "reopen",
+        "live"
+      ],
+      "edit": "sunSide",
+      "pixel": {
+        "emission": [
+          6500,
+          3704,
+          1547
+        ],
+        "direct": [
+          432,
+          276,
+          160
+        ],
+        "indirect": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          6932,
+          3980,
+          1707
+        ]
+      }
+    },
+    {
+      "name": "standalone-webgl2-tower-fhd-A-1-720.json.gz",
+      "sha256": "5852f9bc4769636fa3b563f464d810e033453cba73f67289f20983549bd5d177",
+      "mode": "throughput",
+      "api": "webgl2",
+      "host": "standalone",
+      "observation": "tower-fhd",
+      "policy": "A",
+      "first": {
+        "readyMs": 116.43500000238419,
+        "doneMs": 911.0349999666214,
+        "shownMs": null,
+        "afterReadyMs": null
+      },
+      "transition": {
+        "firstReady": 0,
+        "readyFrames": 2880
+      },
+      "samples": 1441,
+      "gpuP95": 19.533791,
+      "mainP95": null,
+      "refreshP95": null,
+      "refreshSamples": 0,
+      "published": null,
+      "reused": null,
+      "maxWait": null,
+      "poolPeak": 129780236,
+      "declaredLightingPeak": 0,
+      "segments": [
+        {
+          "segment": "cold",
+          "fps": 69.25187745758568,
+          "p95": 31.805000007152557,
+          "ties": 239,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "revisit",
+          "fps": 71.06870930745102,
+          "p95": 29.280000030994415,
+          "ties": 284,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "edit",
+          "fps": 71.5365229269909,
+          "p95": 28.97000002861023,
+          "ties": 279,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "undo",
+          "fps": 71.03953364868036,
+          "p95": 29.150000035762787,
+          "ties": 276,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        }
+      ]
+    },
+    {
+      "name": "standalone-webgl2-tower-fhd-B-1-720.json.gz",
+      "sha256": "bd126bb7d81b2b662cc61553d97aaaff75b55c15c705356fa5764e73e7fc07af",
+      "mode": "throughput",
+      "api": "webgl2",
+      "host": "standalone",
+      "observation": "tower-fhd",
+      "policy": "B",
+      "first": {
+        "readyMs": 116.08999997377396,
+        "doneMs": 1750.1050000190735,
+        "shownMs": null,
+        "afterReadyMs": null
+      },
+      "transition": {
+        "firstReady": 115,
+        "readyFrames": 2765
+      },
+      "samples": 1444,
+      "gpuP95": 19.878583,
+      "mainP95": null,
+      "refreshP95": null,
+      "refreshSamples": 0,
+      "published": 0,
+      "reused": 0,
+      "maxWait": 45747.299999952316,
+      "poolPeak": 130378324,
+      "declaredLightingPeak": 615368,
+      "segments": [
+        {
+          "segment": "cold",
+          "fps": 59.19429890569921,
+          "p95": 34.80500000715256,
+          "ties": 305,
+          "rate": false,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 605,
+          "admitted": 0
+        },
+        {
+          "segment": "revisit",
+          "fps": 60.40169225555074,
+          "p95": 34.200000047683716,
+          "ties": 328,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "edit",
+          "fps": 61.14691716209808,
+          "p95": 33.63499999046326,
+          "ties": 321,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "undo",
+          "fps": 61.04184592575931,
+          "p95": 33.644999980926514,
+          "ties": 329,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        }
+      ]
+    },
+    {
+      "name": "standalone-webgl2-tower-fhd-B-1-layers.json.gz",
+      "sha256": "5155c7c6323515ecfacb9761ec097f77b8c2d12e8c099b5bc75ce26ba151badf",
+      "mode": "layers",
+      "api": "webgl2",
+      "host": "standalone",
+      "observation": "tower-fhd",
+      "policy": "B",
+      "count": 118,
+      "startupMs": 4931.615000009537,
+      "elapsedMs": 2008.5249999761581,
+      "completedMs": 2008.5099999904633,
+      "provisionalCoverage": {
+        "visible": 2043465,
+        "covered": 0,
+        "ratio": 0,
+        "nonzero": 0,
+        "peak": 0,
+        "independentMask": false
+      },
+      "indirect": {
+        "nonzero": 0,
+        "peak": 0
+      },
+      "published": 0
+    },
+    {
+      "name": "standalone-webgpu-basin-fhd-A-1-720.json.gz",
+      "sha256": "c0b38279031bfb3c42202e04acd92f63747bff9219923c1278af5111ba4a1d25",
+      "mode": "throughput",
+      "api": "webgpu",
+      "host": "standalone",
+      "observation": "basin-fhd",
+      "policy": "A",
+      "first": {
+        "readyMs": 777.1949999928474,
+        "doneMs": 8721.600000023842,
+        "shownMs": null,
+        "afterReadyMs": null
+      },
+      "transition": {
+        "firstReady": 0,
+        "readyFrames": 2880
+      },
+      "samples": 1441,
+      "gpuP95": 5.963776,
+      "mainP95": null,
+      "refreshP95": null,
+      "refreshSamples": 0,
+      "published": null,
+      "reused": null,
+      "maxWait": null,
+      "poolPeak": 200676356,
+      "declaredLightingPeak": 0,
+      "segments": [
+        {
+          "segment": "cold",
+          "fps": 126.02769980235318,
+          "p95": 16.139999985694885,
+          "ties": 259,
+          "rate": true,
+          "throughput": "pass",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "revisit",
+          "fps": 126.68241827851784,
+          "p95": 16.07499998807907,
+          "ties": 329,
+          "rate": true,
+          "throughput": "pass",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "edit",
+          "fps": 126.40335856611722,
+          "p95": 16.02000004053116,
+          "ties": 327,
+          "rate": true,
+          "throughput": "pass",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "undo",
+          "fps": 127.06839602206891,
+          "p95": 16.01500004529953,
+          "ties": 339,
+          "rate": true,
+          "throughput": "pass",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        }
+      ]
+    },
+    {
+      "name": "standalone-webgpu-basin-fhd-A-1-layers.json.gz",
+      "sha256": "b50cc361a0e9d5d77ad215a1f5011be74bd0a0be371690661fa3056da7982c71",
+      "mode": "layers",
+      "api": "webgpu",
+      "host": "standalone",
+      "observation": "basin-fhd",
+      "policy": "A",
+      "count": 121,
+      "startupMs": 9118.6099999547,
+      "elapsedMs": 2017.8650000095367,
+      "completedMs": 2009.9399999976158,
+      "provisionalCoverage": {
+        "visible": 879975,
+        "covered": 0,
+        "ratio": 0,
+        "nonzero": 0,
+        "peak": 0,
+        "independentMask": false
+      },
+      "indirect": {
+        "nonzero": 0,
+        "peak": 0
+      },
+      "published": 0
+    },
+    {
+      "name": "standalone-webgpu-basin-fhd-B-1-720.json.gz",
+      "sha256": "e44192a7b3e816ee6769f09907f992fb026b65d0e8044f85b633fb4846756265",
+      "mode": "throughput",
+      "api": "webgpu",
+      "host": "standalone",
+      "observation": "basin-fhd",
+      "policy": "B",
+      "first": {
+        "readyMs": 768.535000026226,
+        "doneMs": 8792.439999997616,
+        "shownMs": null,
+        "afterReadyMs": null
+      },
+      "transition": {
+        "firstReady": 328,
+        "readyFrames": 2552
+      },
+      "samples": 1439,
+      "gpuP95": 7.012352000000001,
+      "mainP95": 6.946816,
+      "refreshP95": 4.325375999999999,
+      "refreshSamples": 143,
+      "published": 28,
+      "reused": 16,
+      "maxWait": 8857.360000014305,
+      "poolPeak": 201274444,
+      "declaredLightingPeak": 614984,
+      "segments": [
+        {
+          "segment": "cold",
+          "fps": 113.45731582709507,
+          "p95": 18.944999992847443,
+          "ties": 310,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 392,
+          "admitted": 76
+        },
+        {
+          "segment": "revisit",
+          "fps": 104.29805162851335,
+          "p95": 19.72000002861023,
+          "ties": 318,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 84
+        },
+        {
+          "segment": "edit",
+          "fps": 108.57459973478588,
+          "p95": 19.240000009536743,
+          "ties": 327,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 127
+        },
+        {
+          "segment": "undo",
+          "fps": 103.5767843949434,
+          "p95": 19.605000019073486,
+          "ties": 307,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        }
+      ]
+    },
+    {
+      "name": "standalone-webgpu-basin-fhd-B-1-layers.json.gz",
+      "sha256": "8a3b30576f4ec80d20a8e1ae72a4e9e54f8cb5044ba647b99edf25a329aefaeb",
+      "mode": "layers",
+      "api": "webgpu",
+      "host": "standalone",
+      "observation": "basin-fhd",
+      "policy": "B",
+      "count": 119,
+      "startupMs": 10735.199999988079,
+      "elapsedMs": 2001.5550000071526,
+      "completedMs": 1998.25,
+      "provisionalCoverage": {
+        "visible": 879975,
+        "covered": 0,
+        "ratio": 0,
+        "nonzero": 73645,
+        "peak": 0.72607421875,
+        "independentMask": false
+      },
+      "indirect": {
+        "nonzero": 110017,
+        "peak": 99.6875
+      },
+      "published": 4
+    },
+    {
+      "name": "standalone-webgpu-tower-fhd-A-1-720.json.gz",
+      "sha256": "2f0e765e4885a68ecf33d0f5d706bd95c54fb2c285582e7f83ea5d5e7bf616c8",
+      "mode": "throughput",
+      "api": "webgpu",
+      "host": "standalone",
+      "observation": "tower-fhd",
+      "policy": "A",
+      "first": {
+        "readyMs": 113.77000004053116,
+        "doneMs": 1803.0150000452995,
+        "shownMs": null,
+        "afterReadyMs": null
+      },
+      "transition": {
+        "firstReady": 0,
+        "readyFrames": 2880
+      },
+      "samples": 1439,
+      "gpuP95": 11.665408,
+      "mainP95": null,
+      "refreshP95": null,
+      "refreshSamples": 0,
+      "published": null,
+      "reused": null,
+      "maxWait": null,
+      "poolPeak": 135390724,
+      "declaredLightingPeak": 0,
+      "segments": [
+        {
+          "segment": "cold",
+          "fps": 69.82935027645215,
+          "p95": 29.09500002861023,
+          "ties": 255,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "revisit",
+          "fps": 70.0390280060643,
+          "p95": 29.00499999523163,
+          "ties": 329,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "edit",
+          "fps": 71.91222507817757,
+          "p95": 28.12000000476837,
+          "ties": 340,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        },
+        {
+          "segment": "undo",
+          "fps": 70.036503727163,
+          "p95": 29.02000004053116,
+          "ties": 326,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 0
+        }
+      ]
+    },
+    {
+      "name": "standalone-webgpu-tower-fhd-B-1-720.json.gz",
+      "sha256": "fa1d8eea9a49e0f77feee274d5d63647ac73317c8009fe54d45ffe4f598524ca",
+      "mode": "throughput",
+      "api": "webgpu",
+      "host": "standalone",
+      "observation": "tower-fhd",
+      "policy": "B",
+      "first": {
+        "readyMs": 112.31499999761581,
+        "doneMs": 1281.3100000023842,
+        "shownMs": null,
+        "afterReadyMs": null
+      },
+      "transition": {
+        "firstReady": 306,
+        "readyFrames": 2574
+      },
+      "samples": 1439,
+      "gpuP95": 13.238271999999998,
+      "mainP95": 12.713984,
+      "refreshP95": 7.208959999999999,
+      "refreshSamples": 194,
+      "published": 34,
+      "reused": 29,
+      "maxWait": 7936.789999961853,
+      "poolPeak": 135988812,
+      "declaredLightingPeak": 631880,
+      "segments": [
+        {
+          "segment": "cold",
+          "fps": 62.429912871839505,
+          "p95": 34.7399999499321,
+          "ties": 298,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 414,
+          "admitted": 72
+        },
+        {
+          "segment": "revisit",
+          "fps": 60.1260556552951,
+          "p95": 34.480000019073486,
+          "ties": 327,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 92
+        },
+        {
+          "segment": "edit",
+          "fps": 63.57487068393828,
+          "p95": 32.5799999833107,
+          "ties": 328,
+          "rate": true,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 105
+        },
+        {
+          "segment": "undo",
+          "fps": 59.88557607195825,
+          "p95": 34.49499994516373,
+          "ties": 310,
+          "rate": false,
+          "throughput": "fail",
+          "display": "unknown",
+          "ready": 720,
+          "admitted": 112
+        }
+      ]
+    },
+    {
+      "name": "standalone-webgpu-tower-fhd-B-1-layers.json.gz",
+      "sha256": "33382c3182330446bbeb109885dc27d21d4898c383e8c2c083926e2b8b38570f",
+      "mode": "layers",
+      "api": "webgpu",
+      "host": "standalone",
+      "observation": "tower-fhd",
+      "policy": "B",
+      "count": 119,
+      "startupMs": 5756.330000042915,
+      "elapsedMs": 2012.1599999666214,
+      "completedMs": 2012.1499999761581,
+      "provisionalCoverage": {
+        "visible": 2043465,
+        "covered": 0,
+        "ratio": 0,
+        "nonzero": 23590,
+        "peak": 0.203125,
+        "independentMask": false
+      },
+      "indirect": {
+        "nonzero": 58429,
+        "peak": 21.46875
+      },
+      "published": 2
+    },
+    {
+      "name": "standalone-webgpu-tower-fhd-B-1-ui.json.gz",
+      "sha256": "e740db2198a9f939dbd9a95fadbab7c096521362566dca8b4ab2fd3f8e6a2ead",
+      "mode": "ui",
+      "api": "webgpu",
+      "host": "standalone",
+      "observation": "tower-fhd",
+      "policy": "B",
+      "steps": [
+        "open",
+        "move",
+        "edit",
+        "undo",
+        "direct",
+        "hybrid",
+        "close",
+        "reopen",
+        "live"
+      ],
+      "edit": "gain",
+      "pixel": {
+        "emission": [
+          0,
+          0,
+          0
+        ],
+        "direct": [
+          86.5625,
+          86.6875,
+          85.0625
+        ],
+        "indirect": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          86.5625,
+          86.6875,
+          85.0625
+        ]
+      }
+    }
+  ]
+}

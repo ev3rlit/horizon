@@ -1,0 +1,4 @@
+dc48eedeb5e85516e201f145cb47ab2fdaae20211287ccd93f3faab22fab09f9  packages/rendering/src/lighting/cache-budget.ts
+cb6b64a9034cdab73ee2a5eaa548250bf7e1800d867b2a365378399f6178d74c  packages/rendering/src/lighting/host.ts
+48a6357932ed09bde3080af2c8bf586443d8d2f0cea308be5e9b52be5052b02e  packages/rendering/tests/hybrid-lighting/h6-session.test.ts
+26e5a9d899873ed4c0faa432b594b0ef9788d7d003a1b1ac23e0a96c77d3b2de  packages/rendering/tests/hybrid-lighting/h6.test.ts

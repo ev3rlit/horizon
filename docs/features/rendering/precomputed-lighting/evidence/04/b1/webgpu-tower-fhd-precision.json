@@ -1,0 +1,39 @@
+{
+  "id": "tower-fhd",
+  "api": "webgpu",
+  "build": "7b014e7abf8f462a41a27c0fa3b32e192f066fd02b9efd5b0a399b6069f19af9",
+  "size": [
+    1080,
+    1920
+  ],
+  "errors": [],
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "admittedAt": "2026-12-31T02:32:38.336Z",
+  "raw": {
+    "frame": {
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "03f1ef2f15de63c6bd82e5a52fc80fda51cacfdbd9eaffb1bca2dd0944a74769",
+      "time": 7.68,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    "api": "webgpu",
+    "policy": "hybrid",
+    "channels": 6220800,
+    "negative": 53341,
+    "rounding": 53341,
+    "nonFinite": 0,
+    "maxNegative": 2.384185791015625e-7,
+    "example": {
+      "channel": 5183345,
+      "t": 4.015625,
+      "e": 0.00006127357482910156,
+      "rest": 4.015563726425171,
+      "b": 4.01556396484375,
+      "d": -2.384185791015625e-7
+    }
+  }
+}

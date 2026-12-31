@@ -754,6 +754,7 @@ function operate(
       }),
       read: active(read),
       present: active(present),
+      submitPending: active(flush),
       submit: active(() => {
         // The last pass may already be on its way if a write split the frame.
         if (timer.started) timer.resolve(commands())

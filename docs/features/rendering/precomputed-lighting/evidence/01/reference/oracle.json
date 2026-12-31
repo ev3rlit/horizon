@@ -1,0 +1,51 @@
+{
+  "seeds": [
+    50111,
+    50123
+  ],
+  "sppEach": 8192,
+  "rows": {
+    "structure": {
+      "wall": {
+        "indirectShare": 0.05437548388896088,
+        "splitIndirect": 0.04664397509790049
+      },
+      "ring": {
+        "indirectShare": 0.0065916250097289835,
+        "splitIndirect": 0.03876743526142932
+      },
+      "bridge": {
+        "indirectShare": 0.6398215604150592,
+        "splitIndirect": 0.0363692674008271
+      }
+    },
+    "desert": {
+      "shoulder": {
+        "indirectShare": 0.06645125109507496,
+        "splitIndirect": 0.005488391666132363
+      },
+      "sand": {
+        "indirectShare": 0.0073749793230104225,
+        "splitIndirect": 0.03703394099871531
+      },
+      "front": {
+        "indirectShare": 0.0025504633790677076,
+        "splitIndirect": 0.05922213546030269
+      }
+    },
+    "detail": {
+      "left": {
+        "indirectShare": 0.06239295943509313,
+        "splitIndirect": 0.007341296176529578
+      },
+      "right": {
+        "indirectShare": 0.023342371175594873,
+        "splitIndirect": 0.008513946657894107
+      },
+      "seam": {
+        "indirectShare": 0.020276404115453703,
+        "splitIndirect": 0.00647763901274859
+      }
+    }
+  }
+}

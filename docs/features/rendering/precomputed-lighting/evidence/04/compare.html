@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Everlight · 공간 스캔 조명 비교</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          14px/1.55 system-ui,
+          sans-serif;
+        background: #101112;
+        color: #eee;
+        --accent: #aee9da;
+        --line: #393b3d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+      header,
+      footer,
+      nav,
+      .tools {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        padding: 14px 24px;
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      small,
+      output,
+      .meta {
+        color: #afb5b6;
+        font:
+          12px/1.4 ui-monospace,
+          monospace;
+      }
+      small {
+        letter-spacing: 0.14em;
+        color: var(--accent);
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 4px;
+      }
+      button,
+      select {
+        color: inherit;
+        background: #202224;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        font: inherit;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        background: #233c37;
+        color: var(--accent);
+        border-color: #60958a;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      nav {
+        gap: 5px;
+      }
+      main {
+        min-height: 0;
+        overflow: auto;
+        display: flex;
+        background: #090a0b;
+      }
+      figure {
+        position: relative;
+        margin: auto;
+        flex: none;
+        isolation: isolate;
+        --cut: 45%;
+      }
+      img {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        inset: 0;
+        pointer-events: none;
+      }
+      #prior {
+        clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+      }
+      #bar {
+        position: absolute;
+        inset: 0 auto 0 var(--cut);
+        width: 2px;
+        background: #fff;
+        box-shadow: 0 0 4px #000;
+        pointer-events: none;
+      }
+      #bar::after {
+        content: '‹  ›';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border: 1px solid #fffd;
+        background: #111c;
+        color: white;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font: 18px/1 system-ui;
+        white-space: pre;
+      }
+      input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: col-resize;
+        touch-action: pan-y;
+      }
+      figure:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+      #status {
+        position: absolute;
+        inset: 40% 0 auto;
+        text-align: center;
+        background: #101112eb;
+        padding: 12px;
+      }
+      figure[aria-busy='true'] img,
+      figure[aria-busy='true'] #bar {
+        visibility: hidden;
+      }
+      footer label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      @media (max-width: 760px) {
+        header,
+        footer {
+          padding: 10px;
+          gap: 8px;
+        }
+        button,
+        select {
+          font-size: 12px;
+          padding: 6px 9px;
+        }
+        small,
+        .meta {
+          font-size: 10px;
+        }
+        .tools {
+          gap: 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <small>EVERLIGHT / WEBGPU</small>
+        <h1>공간 스캔 조명 비교</h1>
+      </div>
+      <nav aria-label="장면">
+        <button data-shot="tower" aria-pressed="true">거대 구조물</button>
+        <button data-shot="basin" aria-pressed="false">검은 사막</button>
+        <button data-shot="detail" aria-pressed="false">부유체 근접</button>
+      </nav>
+      <div class="tools">
+        <span id="size" class="meta"></span><button id="scale" aria-pressed="false">원본 1:1</button
+        ><a id="original" href="b6/tower.png" target="_blank" rel="noopener">원본 PNG ↗</a>
+      </div>
+    </header>
+    <main>
+      <figure aria-busy="true">
+        <img id="current" alt="변경 후 엔진 캡처" />
+        <img id="prior" alt="비교할 이전 엔진 캡처" />
+        <div id="bar"></div>
+        <input
+          id="cut"
+          type="range"
+          value="45"
+          min="0"
+          max="100"
+          step="0.1"
+          aria-label="왼쪽 화면의 비율"
+          aria-describedby="hint"
+        />
+        <div id="status" role="status">원본을 불러오는 중입니다.</div>
+      </figure>
+    </main>
+    <footer>
+      <label
+        >왼쪽
+        <select id="previous">
+          <option value="b0">개선 전 · B0</option>
+          <option value="b2">간접광과 노출 · B2</option>
+          <option value="b3">첫 재질 합성 · B3</option>
+        </select></label
+      >
+      <span id="hint">화면을 드래그하거나 방향키로 비교하세요 · <output for="cut">45%</output></span>
+      <span>오른쪽 &nbsp; <strong>개선 후 · B6</strong></span>
+    </footer>
+    <script>
+      const $ = (s) => document.querySelector(s)
+      const box = $('figure'),
+        area = $('main'),
+        prior = $('#prior'),
+        current = $('#current'),
+        cut = $('#cut')
+      const sizes = { tower: [1280, 1920], basin: [2582, 1080], detail: [1400, 1960] }
+      let shot = 'tower',
+        full = false,
+        token = 0
+      function fit() {
+        const [w, h] = sizes[shot]
+        const factor = full ? 1 : Math.min(area.clientWidth / w, area.clientHeight / h, 1)
+        box.style.width = Math.floor(w * factor) + 'px'
+        box.style.height = Math.floor(h * factor) + 'px'
+        area.scrollLeft = (area.scrollWidth - area.clientWidth) / 2
+        area.scrollTop = (area.scrollHeight - area.clientHeight) / 2
+      }
+      function divide(value) {
+        const n = Math.min(100, Math.max(0, value))
+        cut.value = String(n)
+        const percentage = Number(cut.value) + '%'
+        box.style.setProperty('--cut', percentage)
+        $('#bar').hidden = n === 0 || n === 100
+        $('output').textContent = percentage
+      }
+      async function show() {
+        const turn = ++token
+        const [w, h] = sizes[shot]
+        box.setAttribute('aria-busy', 'true')
+        $('#status').textContent = '원본을 불러오는 중입니다.'
+        $('#status').hidden = false
+        $('#size').textContent = w + ' × ' + h + ' · 7.68 s'
+        document
+          .querySelectorAll('[data-shot]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shot === shot)))
+        prior.src = $('#previous').value + '/' + shot + '.png'
+        current.src = 'b6/' + shot + '.png'
+        $('#original').href = current.src
+        fit()
+        try {
+          await Promise.all([prior.decode(), current.decode()])
+          if (turn !== token) return
+          if ([prior, current].some((img) => img.naturalWidth !== w || img.naturalHeight !== h))
+            throw Error('grid')
+          box.setAttribute('aria-busy', 'false')
+          $('#status').hidden = true
+        } catch (err) {
+          if (turn === token) $('#status').textContent = '같은 크기의 원본 PNG 두 장을 열 수 없습니다.'
+        }
+      }
+      for (const button of document.querySelectorAll('[data-shot]'))
+        button.onclick = () => {
+          shot = button.dataset.shot
+          show()
+        }
+      $('#previous').onchange = show
+      $('#scale').onclick = () => {
+        full = !full
+        $('#scale').setAttribute('aria-pressed', String(full))
+        fit()
+      }
+      cut.oninput = () => divide(Number(cut.value))
+      const move = (e) => {
+        const rect = box.getBoundingClientRect()
+        divide((100 * (e.clientX - rect.left)) / rect.width)
+      }
+      cut.onpointerdown = (e) => {
+        e.preventDefault()
+        cut.focus({ preventScroll: true })
+        cut.setPointerCapture(e.pointerId)
+        move(e)
+      }
+      cut.onpointermove = (e) => {
+        if (cut.hasPointerCapture(e.pointerId)) move(e)
+      }
+      new ResizeObserver(fit).observe(area)
+      show()
+    </script>
+  </body>
+</html>

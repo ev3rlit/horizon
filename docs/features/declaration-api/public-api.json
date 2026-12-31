@@ -5768,7 +5768,7 @@
   "@everlight/cinematic-production/node": {
     "type": ["OutputFrame", "OutputInputs", "OutputJob", "OutputPorts", "Publication"],
     "alias": ["OutputPorts.authorize", "OutputPorts.frame", "OutputPorts.warmup", "outputInputs"],
-    "host": ["capture", "resume", "verify"]
+    "host": ["capture", "png", "resume", "verify"]
   },
   "@everlight/cli#bin/everlight": {
     "bin": ["./dist/everlight.mjs"]
@@ -6509,6 +6509,7 @@
       "sourceField",
       "spectralWaves",
       "standardMaterial",
+      "surfaceObservation",
       "surfaceShading",
       "surfaces",
       "swell",
@@ -7034,6 +7035,7 @@
       "HostContext.writeBuffer",
       "HostContext.writeTexture",
       "HostModule.input",
+      "HostModule.releaseView",
       "ModelGlbOptions.encodePng",
       "ModelGlbOptions.finish",
       "ModelGlbOptions.paint",
@@ -7068,6 +7070,187 @@
       "lightKind",
       "sceneBuffers",
       "surfaceFlag"
+    ]
+  },
+  "@everlight/rendering/offline": {
+    "type": [
+      "CapturedScene",
+      "Center",
+      "Face",
+      "Film",
+      "FilmCenter",
+      "FilmDisplay",
+      "FilmOptions",
+      "FilmStore",
+      "FilmWriter",
+      "FixedFrame",
+      "FrameOptions",
+      "Geometry",
+      "GeometryOptions",
+      "Height",
+      "HeightBinding",
+      "Hit",
+      "Integrator",
+      "Layers",
+      "LightGroups",
+      "OutputOptions",
+      "Point",
+      "RenderWorld",
+      "Shade",
+      "Shading",
+      "Surface",
+      "TraceOptions",
+      "UV",
+      "Vec3",
+      "ViewCamera"
+    ],
+    "declare": [
+      "bindHeight",
+      "lightGroups",
+      "linearFilm",
+      "pathIntegral",
+      "pathSamples",
+      "pathTrace",
+      "physicalMaterial",
+      "rayVisibility",
+      "realtime",
+      "rest"
+    ],
+    "analyze": [
+      "Face.point",
+      "Geometry.face",
+      "Geometry.faces",
+      "Geometry.intersect",
+      "Height.sample",
+      "captureFrame",
+      "observeCenters",
+      "readPolicy",
+      "sampleCenter",
+      "traceVersion"
+    ],
+    "compile": [
+      "createIntegrator",
+      "displaceWorld",
+      "freezeFrame",
+      "prepareGeometry",
+      "prepareTrace",
+      "reframeFrame",
+      "restoreFrame"
+    ],
+    "execute": [
+      "Integrator.center",
+      "Integrator.sample",
+      "TraceOptions.emits",
+      "TraceOptions.sky",
+      "combineFilms",
+      "deliver",
+      "displayFilm",
+      "output",
+      "renderFilm"
+    ],
+    "host": [
+      "FilmOptions.authorize",
+      "FilmOptions.onProgress",
+      "FilmStore.open",
+      "FilmWriter.close",
+      "FilmWriter.commit",
+      "FilmWriter.manifest",
+      "FilmWriter.read",
+      "OutputOptions.authorize",
+      "OutputOptions.onProgress",
+      "memoryFilmStore"
+    ]
+  },
+  "@everlight/rendering/offline/node": {
+    "type": ["FilmPublication", "NativeOptions", "NativeReport", "NativeView"],
+    "host": [
+      "FilmPublication.authorize",
+      "NativeView.authorize",
+      "NativeView.onPrefix",
+      "NativeView.onProgress",
+      "diskFilmStore",
+      "nativeExecutor",
+      "publishFilm",
+      "verifyFilm"
+    ]
+  },
+  "@everlight/rendering/tracing": {
+    "type": [
+      "Backend",
+      "Batch",
+      "Device",
+      "Dispatch",
+      "Film",
+      "History",
+      "Plan",
+      "Policy",
+      "PresentRequest",
+      "RawFilm",
+      "Request",
+      "Restoration",
+      "ScreenLook",
+      "Session",
+      "Tile",
+      "Usage",
+      "View"
+    ],
+    "declare": [
+      "film",
+      "guides",
+      "interactive",
+      "nativeResolve",
+      "path",
+      "primary",
+      "rasterPrimary",
+      "reconstruction",
+      "reservoir",
+      "spatial",
+      "temporal"
+    ],
+    "analyze": ["nativeSize", "readPolicy", "verifyGrid"],
+    "compile": ["execution", "prepare"],
+    "execute": ["restore", "restoreGpu", "run"],
+    "host": [
+      "Dispatch.bundle",
+      "PresentRequest.authorize",
+      "Request.authorize",
+      "Request.develop",
+      "Request.onProgress",
+      "Session.dispose",
+      "present",
+      "redisplay",
+      "reset",
+      "session",
+      "view"
+    ]
+  },
+  "@everlight/rendering/lighting": {
+    "type": ["Bindings", "CacheOptions", "LightEdit", "Ticket", "WorldBox"],
+    "declare": [
+      "capture",
+      "compose",
+      "direct",
+      "gradient",
+      "horizon",
+      "horizonExposure",
+      "irradiance",
+      "layers",
+      "progressive",
+      "reflection",
+      "refresh",
+      "visibility",
+      "volume"
+    ],
+    "analyze": ["allowance", "cellKey", "impact", "intersecting"],
+    "compile": ["project"],
+    "host": [
+      "cache",
+      "costWindow",
+      "host",
+      "memoryBudget",
+      "projector",
+      "readConfidence",
+      "readLayers"
     ]
   },
   "@everlight/rendering/integration": {
@@ -7226,6 +7409,7 @@
       "Encoder.raster",
       "Encoder.read",
       "Encoder.submit",
+      "Encoder.submitPending",
       "Handle",
       "RecordingDevice.begin",
       "RecordingDevice.clear",

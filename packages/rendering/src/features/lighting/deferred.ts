@@ -93,7 +93,13 @@ const ambientPass = additiveLight('lighting.ambient', {
   ],
   writes: [target],
   program: {
-    uses: ['frame.position', 'gbuffer.surface', 'lighting.surface', 'lighting.surroundings'],
+    uses: [
+      'frame.position',
+      'gbuffer.surface',
+      'lighting.surface',
+      'lighting.surroundings',
+      'lighting.return',
+    ],
     code: wgsl`
       fn lighting_value(id: vec3u,size:vec2f) -> vec4f {
         let texel = vec2i(id.xy);
@@ -101,7 +107,8 @@ const ambientPass = additiveLight('lighting.ambient', {
         if (d == 0.0) { return vec4f(0.0); }
         let p = frame_position((vec2f(id.xy) + 0.5) / size, d);
         let surface = gbuffer_load(texel);
-        var around = Surroundings(surface.normal, surface.occlusion, vec4f(0.0), vec4f(0.0));
+        let returned=lighting_return(surface.normal);
+        var around = Surroundings(surface.normal,surface.occlusion,vec4f(returned.rgb*3.14159265,returned.a),returned);
         if (has_occlusion) {
           let near = textureLoad(occlusion, texel, 0);
           let open = near.rgb * 2.0 - 1.0;

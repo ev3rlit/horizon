@@ -1,0 +1,78 @@
+{
+  "schema": "lighting.score.1",
+  "observation": "detail",
+  "api": "webgl2",
+  "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+  "inputs": [
+    "d3d6dc4c406f9caa777d1b7df324461619993e88059a9bc2bf4e1af7938221b9",
+    "8ebff1daa1db9d71e1f1daa39ca62d10f4267a6e30228d3856a90980b42d4825",
+    "1a6e4cf9b7b700c8353135d7af082af79b4e44fc78a9891fb0a6ce2841147d27"
+  ],
+  "coverage": {
+    "visible": 1177804,
+    "covered": 0,
+    "mismatchesA": 4,
+    "mismatchesB": 4,
+    "completedMs": 2015.8050000071526,
+    "provenance": "not measured",
+    "ratio": 0
+  },
+  "regions": {
+    "full": {
+      "total": {
+        "base": 0.016119691702253636,
+        "next": 0.008492544162973402,
+        "noise": 0.0038089618519200116,
+        "signal": 2327555656.5382047
+      },
+      "indirect": {
+        "base": 1,
+        "next": 0.6308480332760407,
+        "noise": 0.21147764769324653,
+        "signal": 3543471.1135269483
+      }
+    },
+    "left": {
+      "total": {
+        "base": 0.5624687341301192,
+        "next": 0.09068369727179734,
+        "noise": 0.0595188551358775,
+        "signal": 97429.6880513275
+      },
+      "indirect": {
+        "base": 1,
+        "next": 0.4784963271692887,
+        "noise": 0.15323138157753596,
+        "signal": 6116.052996688126
+      }
+    },
+    "right": {
+      "total": {
+        "base": 0.16081562129596375,
+        "next": 0.055554306756580414,
+        "noise": 0.03384372238608487,
+        "signal": 279339.4028741825
+      },
+      "indirect": {
+        "base": 1,
+        "next": 0.6144214954826901,
+        "noise": 0.18379500128028425,
+        "signal": 6533.4129137143545
+      }
+    },
+    "seam": {
+      "total": {
+        "base": 0.3111597497143619,
+        "next": 0.1571195788853864,
+        "noise": 0.024189204484150607,
+        "signal": 583899.4868980751
+      },
+      "indirect": {
+        "base": 1,
+        "next": 0.5112514268097837,
+        "noise": 0.1106439410873179,
+        "signal": 11814.06039522361
+      }
+    }
+  }
+}

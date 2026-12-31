@@ -1,0 +1,157 @@
+[
+  {
+    "id": "basin-fhd",
+    "frame": {
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "viewKey": "46fa35abe685653b30d1ab5c8a62b4ea659bdfd9a62104e26f07699a80802713",
+      "time": 7.68,
+      "size": [
+        1920,
+        1080
+      ]
+    },
+    "kind": "primary",
+    "receipt": "0557057a0a306730e19ecd340c3c3ce154295263b91016dee246529a7417196e",
+    "hits": 879962,
+    "threshold": 90722,
+    "upperBound": 0.10309763376145788,
+    "mean": 0.6018644107591262,
+    "hist": [
+      0,
+      0,
+      23,
+      321,
+      265441,
+      266251,
+      153799,
+      103405,
+      68227,
+      22493,
+      2
+    ]
+  },
+  {
+    "id": "basin",
+    "frame": {
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "time": 7.68,
+      "size": [
+        2582,
+        1080
+      ]
+    },
+    "kind": "primary",
+    "receipt": "e82a92431ae909dca034327630c633c5e02008ba10323c7269deabe951d590a9",
+    "hits": 1163085,
+    "threshold": 90997,
+    "upperBound": 0.07823761805886931,
+    "mean": 0.5820857900973369,
+    "hist": [
+      0,
+      0,
+      26,
+      382,
+      439623,
+      339443,
+      181286,
+      111328,
+      68499,
+      22496,
+      2
+    ]
+  },
+  {
+    "id": "detail",
+    "frame": {
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "time": 7.68,
+      "size": [
+        1400,
+        1960
+      ]
+    },
+    "kind": "primary",
+    "receipt": "638abf92a472e98e9cd4f656462791c3bd92990a72a81e7c3d7e798308123c9c",
+    "hits": 1177804,
+    "threshold": 287625,
+    "upperBound": 0.24420446865522616,
+    "mean": 0.6679960090966194,
+    "hist": [
+      0,
+      0,
+      1,
+      676,
+      285420,
+      172927,
+      247536,
+      183619,
+      134521,
+      153058,
+      46
+    ]
+  },
+  {
+    "id": "tower-fhd",
+    "frame": {
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "03f1ef2f15de63c6bd82e5a52fc80fda51cacfdbd9eaffb1bca2dd0944a74769",
+      "time": 7.68,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    "kind": "primary",
+    "receipt": "27c31713c243c44a712ea9f283214e119e23b6203d623462ed52658ca25915b1",
+    "hits": 2043463,
+    "threshold": 991109,
+    "upperBound": 0.4850144093629295,
+    "mean": 0.7773818136296717,
+    "hist": [
+      0,
+      1,
+      297,
+      55934,
+      171609,
+      152652,
+      164727,
+      507134,
+      332791,
+      593253,
+      65065
+    ]
+  },
+  {
+    "id": "tower",
+    "frame": {
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "time": 7.68,
+      "size": [
+        1280,
+        1920
+      ]
+    },
+    "kind": "primary",
+    "receipt": "2a4de89141fccd0c93f9691d84168f746643b84b49fab9770797b8f5b76e4f98",
+    "hits": 2433109,
+    "threshold": 1089031,
+    "upperBound": 0.4475882502592362,
+    "mean": 0.7656043503329777,
+    "hist": [
+      0,
+      2,
+      331,
+      82434,
+      197673,
+      209379,
+      219123,
+      635136,
+      391862,
+      635869,
+      61300
+    ]
+  }
+]

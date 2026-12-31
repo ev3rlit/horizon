@@ -82,6 +82,12 @@ function validate(world: RenderWorld) {
   }
 }
 const snapshots = new WeakMap<FixedFrame, CapturedScene>()
+// A value-only lighting edit can keep a resident displacement cut. Use the verified
+// mesh digests already computed at freeze time, never an author's revision alone.
+const topology = new WeakMap<RenderWorld['meshes'], string>()
+export function topologyOf(frame: FixedFrame) {
+  return topology.get(dataOf(frame).scene.world.meshes) ?? frame.sourceKey
+}
 export function dataOf(frame: FixedFrame) {
   const data = snapshots.get(frame)
   if (!data) fail('frame.unknown', ['frame'], 'Use freezeFrame or restoreFrame')
@@ -235,7 +241,7 @@ export function freezeFrame(source: RenderScene, request: FrameOptions): FixedFr
       },
     }),
   )
-  const sourceKey = keyOf('source', {
+  const content = {
     version: document.version,
     materials,
     fields: sorted(
@@ -263,7 +269,23 @@ export function freezeFrame(source: RenderScene, request: FrameOptions): FixedFr
       .map((h) => ({ ...h, widthM: h.widthM ?? 0.0005 }))
       .sort((a, b) => byteOrder(a.surface, b.surface)),
     diffuse: !!options.diffuse,
-  })
+  }
+  const sourceKey = keyOf('source', content)
+  topology.set(
+    world.meshes,
+    keyOf('topology', {
+      meshes: content.meshes,
+      instances: content.instances,
+      heights: content.heights,
+      textures: content.textures,
+      surfaces: content.surfaces,
+      materials: materials.filter((m) =>
+        world.surfaces.some((s) => s.program === m.id && heights.some((h) => h.surface === s.id)),
+      ),
+      fields: heights.length ? content.fields : [],
+      maxTriangles: options.maxTriangles,
+    }),
+  )
   return snapshot(sourceKey, { document, world, camera, scale: source.scale }, size, options)
 }
 

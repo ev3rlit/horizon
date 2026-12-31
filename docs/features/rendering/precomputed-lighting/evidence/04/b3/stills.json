@@ -1,0 +1,252 @@
+[
+  {
+    "id": "tower",
+    "api": "webgpu",
+    "build": "0ea1a4e528c58281e49ea923ee233cc5ed898a2dff0894c47dfde2a4452e8aff",
+    "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+    "chrome": "159.0.8154.113",
+    "size": [
+      1280,
+      1920
+    ],
+    "sha256": "5fa7f355147ab2e77e4acb8f6b924e20fe5fb5cc311c9dbf7da51011cddde53e",
+    "stats": {
+      "full": {
+        "mean": 78.63138712565105,
+        "sd": 36.05605977374105,
+        "low": 19,
+        "mid": 71,
+        "high": 234,
+        "black": 0.00002604166666666667,
+        "white": 4.069010416666667e-7
+      },
+      "wall": {
+        "mean": 85.19979188345474,
+        "sd": 4.456243496054169,
+        "low": 74,
+        "mid": 85,
+        "high": 94,
+        "black": 0,
+        "white": 0
+      },
+      "ring": {
+        "mean": 101.50386674598454,
+        "sd": 34.57783316835754,
+        "low": 62,
+        "mid": 90,
+        "high": 203,
+        "black": 0,
+        "white": 0
+      },
+      "bridge": {
+        "mean": 43.20523497917906,
+        "sd": 31.528559840610427,
+        "low": 7,
+        "mid": 32,
+        "high": 109,
+        "black": 0,
+        "white": 0
+      }
+    }
+  },
+  {
+    "id": "basin",
+    "api": "webgpu",
+    "build": "0ea1a4e528c58281e49ea923ee233cc5ed898a2dff0894c47dfde2a4452e8aff",
+    "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+    "chrome": "159.0.8154.113",
+    "size": [
+      2582,
+      1080
+    ],
+    "sha256": "2a1c00360e4fdcde57d2460bbe1d11e11a0e80a159fe63f0ca60e1a34078acb7",
+    "stats": {
+      "full": {
+        "mean": 155.09188398313108,
+        "sd": 48.339873512174655,
+        "low": 53,
+        "mid": 186,
+        "high": 203,
+        "black": 0,
+        "white": 0
+      },
+      "shoulder": {
+        "mean": 66.96753246753246,
+        "sd": 3.4970652467255707,
+        "low": 61,
+        "mid": 67,
+        "high": 82,
+        "black": 0,
+        "white": 0
+      },
+      "sand": {
+        "mean": 86.15697674418605,
+        "sd": 28.33725815493476,
+        "low": 48,
+        "mid": 79,
+        "high": 172,
+        "black": 0,
+        "white": 0
+      },
+      "front": {
+        "mean": 136.69111570247935,
+        "sd": 37.27722594241446,
+        "low": 96,
+        "mid": 124,
+        "high": 228,
+        "black": 0,
+        "white": 0
+      }
+    }
+  },
+  {
+    "id": "detail",
+    "api": "webgpu",
+    "build": "0ea1a4e528c58281e49ea923ee233cc5ed898a2dff0894c47dfde2a4452e8aff",
+    "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+    "chrome": "159.0.8154.113",
+    "size": [
+      1400,
+      1960
+    ],
+    "sha256": "0ba1fa3702475bc2bc1565b892d917cc52bbf63696d0654c66ac3070a3c67fd6",
+    "stats": {
+      "full": {
+        "mean": 143.13192711370263,
+        "sd": 57.84977833366488,
+        "low": 34,
+        "mid": 185,
+        "high": 200,
+        "black": 0,
+        "white": 0
+      },
+      "left": {
+        "mean": 64.91384615384615,
+        "sd": 6.372196262443647,
+        "low": 34,
+        "mid": 66,
+        "high": 79,
+        "black": 0,
+        "white": 0
+      },
+      "right": {
+        "mean": 110.7823076923077,
+        "sd": 6.538842115620743,
+        "low": 100,
+        "mid": 110,
+        "high": 135,
+        "black": 0,
+        "white": 0
+      },
+      "seam": {
+        "mean": 75.54200146092037,
+        "sd": 55.29602806207627,
+        "low": 40,
+        "mid": 59,
+        "high": 248,
+        "black": 0,
+        "white": 0
+      }
+    }
+  },
+  {
+    "id": "tower",
+    "api": "webgl2",
+    "build": "0ea1a4e528c58281e49ea923ee233cc5ed898a2dff0894c47dfde2a4452e8aff",
+    "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+    "chrome": "159.0.8154.113",
+    "size": [
+      1280,
+      1920
+    ],
+    "sha256": "5fa7f355147ab2e77e4acb8f6b924e20fe5fb5cc311c9dbf7da51011cddde53e",
+    "stats": {
+      "full": {
+        "mean": 78.63138712565105,
+        "sd": 36.05605977374105,
+        "low": 19,
+        "mid": 71,
+        "high": 234,
+        "black": 0.00002604166666666667,
+        "white": 4.069010416666667e-7
+      },
+      "wall": {
+        "mean": 85.19979188345474,
+        "sd": 4.456243496054169,
+        "low": 74,
+        "mid": 85,
+        "high": 94,
+        "black": 0,
+        "white": 0
+      },
+      "ring": {
+        "mean": 101.50386674598454,
+        "sd": 34.57783316835754,
+        "low": 62,
+        "mid": 90,
+        "high": 203,
+        "black": 0,
+        "white": 0
+      },
+      "bridge": {
+        "mean": 43.20523497917906,
+        "sd": 31.528559840610427,
+        "low": 7,
+        "mid": 32,
+        "high": 109,
+        "black": 0,
+        "white": 0
+      }
+    }
+  },
+  {
+    "id": "basin",
+    "api": "webgl2",
+    "build": "0ea1a4e528c58281e49ea923ee233cc5ed898a2dff0894c47dfde2a4452e8aff",
+    "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+    "chrome": "159.0.8154.113",
+    "size": [
+      2582,
+      1080
+    ],
+    "sha256": "c235552770611b5e6c97d8aef782ec8e1776f225a50c94a952b2a1c547b32e91",
+    "stats": {
+      "full": {
+        "mean": 155.1520695269243,
+        "sd": 48.2337709157555,
+        "low": 54,
+        "mid": 186,
+        "high": 203,
+        "black": 0,
+        "white": 0
+      },
+      "shoulder": {
+        "mean": 68.08116883116882,
+        "sd": 3.4509413261357755,
+        "low": 62,
+        "mid": 68,
+        "high": 83,
+        "black": 0,
+        "white": 0
+      },
+      "sand": {
+        "mean": 86.15856236786469,
+        "sd": 28.336848309937427,
+        "low": 48,
+        "mid": 79,
+        "high": 172,
+        "black": 0,
+        "white": 0
+      },
+      "front": {
+        "mean": 136.69111570247935,
+        "sd": 37.27722594241446,
+        "low": 96,
+        "mid": 124,
+        "high": 228,
+        "black": 0,
+        "white": 0
+      }
+    }
+  }
+]
