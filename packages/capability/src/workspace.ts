@@ -81,10 +81,13 @@ export function discoverPackages(api: API, root: string): WorkspacePackage[] {
       source: sourceOf(directory, entry.types, projects),
     }))
     const sources = entries.flatMap(({ source }) => source ?? [])
-    // Prefer the smallest project that already compiles every public entry.
-    const project = projects
+    // A package can build against installed peers but index their workspace sources.
+    // Otherwise prefer the smallest project that compiles every public entry.
+    const eligible = projects
       .filter(({ files }) => sources.every((source) => files.has(source)))
-      .sort((a, b) => a.files.size - b.files.size)[0]
+      .sort((a, b) => a.files.size - b.files.size)
+    const project =
+      eligible.find(({ config }) => config === join(directory, 'tsconfig.api.json')) ?? eligible[0]
     if (!project)
       throw Error(
         `No tsconfig in ${portable(relative(root, directory)) || '.'} includes its public entries`,

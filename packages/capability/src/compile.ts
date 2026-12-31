@@ -5,7 +5,7 @@ import { loadChecks } from './evidence.js'
 import { hashContent } from './hash.js'
 import { publicPaths } from './references.js'
 import { collectUsage, lastName } from './examples.js'
-import { compare, extractPackage } from './extract.js'
+import { compare, extractPackage, type NamespaceRoutes } from './extract.js'
 import { collectGuides } from './guides.js'
 import { currentSchema, SCHEMA_VERSION, type CurrentIndex, type TypeEntry } from './schema.js'
 import { API, version } from './typescript.js'
@@ -25,6 +25,7 @@ export function compileIndex(root: string, options: { checks?: string } = {}): C
         { code: 'config', severity: 'error', subject: '.', message: 'No package publishes a module' },
       ])
     const types = new Map<string, TypeEntry>()
+    const namespaces: NamespaceRoutes = new Map()
     const parts = packages.map((pack) => {
       const snapshot = api.updateSnapshot({ openProjects: [pack.config] })
       try {
@@ -40,7 +41,14 @@ export function compileIndex(root: string, options: { checks?: string } = {}): C
               message: text,
             })),
           )
-        const part = extractPackage(root, pack, project.program, project.checker, new Map(types))
+        const part = extractPackage(
+          root,
+          pack,
+          project.program,
+          project.checker,
+          new Map(types),
+          namespaces,
+        )
         for (const type of part.types) types.set(type.id, type)
         return part
       } finally {
@@ -48,6 +56,19 @@ export function compileIndex(root: string, options: { checks?: string } = {}): C
       }
     })
     const extracted = parts.flatMap((part) => part.functions).sort((a, b) => compare(a.id, b.id))
+    const constants = parts.flatMap((part) => part.constants).sort((a, b) => compare(a.id, b.id))
+    // Include calls on returned objects as well as the namespace and functions.
+    for (const { path, aliases } of namespaces.values()) {
+      if (!aliases.length) continue
+      const extend = (paths: string[], target = paths) => {
+        for (const route of paths.filter((id) => id === path || id.startsWith(path + '.'))) {
+          for (const alias of aliases) target.push(alias + route.slice(path.length))
+        }
+      }
+      for (const entry of [...extracted, ...constants])
+        extend([entry.id, ...entry.aliases], entry.aliases)
+      for (const type of types.values()) extend(type.paths)
+    }
     const usage = collectUsage(api, root, packages, [
       ...extracted.map(({ id, name, aliases, source }) => ({
         id,
@@ -81,7 +102,6 @@ export function compileIndex(root: string, options: { checks?: string } = {}): C
       }
     const errors = diagnostics.filter(({ severity }) => severity === 'error')
     if (errors.length) throw new IndexError(errors)
-    const constants = parts.flatMap((part) => part.constants).sort((a, b) => compare(a.id, b.id))
     const surface = {
       modules: parts.flatMap((part) => part.modules).sort((a, b) => compare(a.path, b.path)),
       functions,

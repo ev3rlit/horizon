@@ -41,6 +41,22 @@ test('Every other published package is indexed too', () => {
   assert.deepEqual(index.diagnostics, [])
 })
 
+test('Compose exposes the engine rows namespace and its functions under aggregation', () => {
+  const compose = index.modules.find(({ path }) => path === '@everlight/compose')
+  assert.ok(compose?.values.includes('aggregation'))
+  for (const suffix of ['', '.sum', '.groupBy', '.compileQuery().materialize']) {
+    const via = '@everlight/compose#aggregation' + suffix
+    const original = 'everlight-engine/composition#rows' + suffix
+    const { items, missing } = apiDescribe(index, [via, original])
+    assert.deepEqual(missing, [])
+    assert.deepEqual(
+      items.map(({ id }) => id),
+      [original],
+    )
+    assert.ok(items[0].aliases?.includes(via))
+  }
+})
+
 test('Every module says what it is for', () => {
   const silent = overview(index).filter((module) => !module.summary)
   assert.deepEqual(silent, [], 'Start the entry file with a comment tagged @module')
