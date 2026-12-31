@@ -4,6 +4,9 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { plantTip } from './feeding.js'
+import { leafSpray } from './foliage.js'
+import { vertex } from './shaders.js'
 
 const site = process.env.URL_TO_TEST || new URL('index.html', import.meta.url).href
 const out = process.env.CAPTURE
@@ -33,6 +36,69 @@ try {
     if (out) await page.screenshot({ path: join(out, name + '.jpg'), quality: 92 })
   }
   const pc = await open({ width: 1220, height: 760 })
+  // Read the rendered tip position P directly from the vertex shader. Use
+  // a separate context so the probe cannot disturb the game's draw state.
+  const samples = [false, true].flatMap((leaves) =>
+    [0, 1.26, 87.5].map((time) => ({
+      leaves,
+      time,
+      data: leaves ? [-2, 2, 1, 1.3, -0.4, 0.6] : [0.4, 0, 0.1, 0.12, 0.25, 0.76],
+    })),
+  )
+  const tips = await pc.evaluate(
+    ({ vertex, tip, samples }) => {
+      const gl = document.createElement('canvas').getContext('webgl2')
+      const program = gl.createProgram()
+      function attach(type, source) {
+        const shader = gl.createShader(type)
+        gl.shaderSource(shader, source)
+        gl.compileShader(shader)
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader))
+        gl.attachShader(program, shader)
+      }
+      attach(gl.VERTEX_SHADER, vertex)
+      attach(
+        gl.FRAGMENT_SHADER,
+        '#version 300 es\nprecision highp float; out vec4 color; void main(){color=vec4(1.);}',
+      )
+      gl.transformFeedbackVaryings(program, ['P'], gl.INTERLEAVED_ATTRIBS)
+      gl.linkProgram(program)
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
+      gl.useProgram(program)
+      const loc = (name) => gl.getUniformLocation(program, name)
+      gl.uniform3f(loc('eye'), 0, 2, 5)
+      gl.uniform3f(loc('forward'), 0, 0, -1)
+      gl.vertexAttrib3fv(4, tip)
+      gl.vertexAttrib2f(5, 0, 1)
+      const target = gl.TRANSFORM_FEEDBACK_BUFFER
+      const buf = gl.createBuffer(),
+        p = new Float32Array(3)
+      gl.bindBufferBase(target, 0, buf)
+      gl.bufferData(target, p.byteLength, gl.STREAM_READ)
+      gl.enable(gl.RASTERIZER_DISCARD)
+      return samples.map(({ data, time, leaves }) => {
+        gl.vertexAttrib3fv(0, data.slice(0, 3))
+        gl.vertexAttrib3fv(1, data.slice(3))
+        gl.uniform1i(loc('kind'), leaves ? 4 : 3)
+        gl.uniform1f(loc('clock'), time)
+        gl.beginTransformFeedback(gl.POINTS)
+        gl.drawArrays(gl.POINTS, 6, 1)
+        gl.endTransformFeedback()
+        gl.getBufferSubData(target, 0, p)
+        if (gl.getError()) throw Error('Tip readback failed')
+        return [...p]
+      })
+    },
+    { vertex, tip: [...leafSpray().slice(-15, -12)], samples },
+  )
+  const tipError = Math.max(
+    ...samples.map(({ data, time, leaves }, i) => {
+      const cpu = plantTip(data, 0, leaves, 0, 0, time)
+      return Math.hypot(...cpu.map((value, j) => value - tips[i][j]))
+    }),
+  )
+  assert.ok(tipError < 0.0001, 'Plant tip deviation in metres: ' + tipError)
+  console.log('Plant tips', samples.length, 'maximum deviation (m)', tipError)
   // Read the actual GPU faces. Pair borders by their 3D directions, since
   // some edges run in opposite directions in the WebGL cube convention.
   const seams = await pc.locator('#scene').evaluate((canvas) => {

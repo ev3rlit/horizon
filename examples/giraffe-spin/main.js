@@ -186,7 +186,6 @@ async function start() {
       sprint: boost || keys.has('Shift'),
     })
     animal.animate(state)
-    play.bite(animal.mouth)
     const next = state.growing ? '회귀' : '진화'
     if (evolveLabel.textContent !== next) evolveLabel.textContent = next
     if (eatLabel.textContent !== state.eatLabel) eatLabel.textContent = state.eatLabel
