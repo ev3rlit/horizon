@@ -572,6 +572,10 @@
           "maximum": 9007199254740990,
           "$ref": "#/$defs/__schema52"
         },
+        "commitSequence": {
+          "maximum": 9007199254740990,
+          "$ref": "#/$defs/__schema52"
+        },
         "processors": {
           "minItems": 1,
           "maxItems": 64,
@@ -1108,6 +1112,9 @@
         "normalized",
         "ratio",
         "m",
+        "m^2",
+        "lx",
+        "cd/m^2",
         "mm",
         "in",
         "cm",

@@ -1,0 +1,182 @@
+.si-editor {
+  height: 100dvh;
+  position: relative;
+  --si-accent: #81e5c5;
+}
+.si-editor .project-canvas {
+  --accent: var(--si-accent);
+  --line: #3b444f;
+  --paper: #181e25;
+  font:
+    13px/1.45 'Inter Variable',
+    sans-serif;
+}
+.si-editor .project-heading {
+  background: #232c36;
+}
+.si-editor .project-toolbar a {
+  color: var(--accent);
+  display: flex;
+}
+.si-editor .project-toolbar span {
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.si-editor .project-body {
+  scrollbar-gutter: stable;
+}
+.si-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 15px;
+  min-height: 100%;
+}
+.si-panel :where(input:not([type='checkbox']), select, textarea) {
+  background: #10161c;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 5px 7px;
+  min-width: 0;
+  user-select: text;
+}
+.si-panel :focus-visible {
+  outline: 2px solid var(--accent);
+}
+.si-panel :where(label, .si-row) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.si-panel label > :where(input, select) {
+  width: 60%;
+}
+.si-panel label > input[type='checkbox'] {
+  width: auto;
+}
+.si-panel .si-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.si-panel .si-tabs input {
+  width: 86px;
+}
+.si-panel :where(button) {
+  padding: 6px 10px;
+  background: #2c3844;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 5px;
+}
+.si-panel .si-tabs {
+  font-size: 12px;
+}
+.si-panel button[aria-pressed='true'] {
+  background: #224039;
+  color: var(--accent);
+}
+.si-panel .si-tabs span {
+  margin-left: auto;
+  color: var(--warm);
+}
+.si-panel button.si-primary {
+  background: var(--accent);
+  color: #121e1a;
+  font-weight: 700;
+}
+.si-panel :where(p, span, small, label) {
+  color: #acb7c7;
+}
+.si-panel hr {
+  margin: 1px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.si-panel :where(textarea, pre, code, output) {
+  font: 12px/1.5 var(--mono);
+  margin: 0;
+}
+.si-panel textarea {
+  min-height: 255px;
+  flex: 1;
+  resize: vertical;
+}
+.si-panel :where(pre, code) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.si-panel output {
+  color: var(--accent);
+}
+.si-link {
+  display: flex;
+  width: 100%;
+  margin-top: 5px;
+  gap: 6px;
+  height: 37px;
+  background: #202a35;
+}
+.si-link i {
+  flex: 1;
+  height: 1px;
+  background: #596c7c;
+}
+.si-link em {
+  font: 12px var(--mono);
+  color: var(--warm);
+}
+.si-link b {
+  width: 68px;
+  text-align: left;
+}
+.si-link span {
+  font-family: var(--mono);
+  text-align: left;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.si-link[aria-pressed='true'] span {
+  color: var(--accent);
+}
+.si-event {
+  display: grid;
+  grid-template-columns: 90px 1fr 1fr 44px;
+  text-align: left;
+}
+.si-event small {
+  text-align: right;
+}
+.si-event [data-phase='triggered'] {
+  color: var(--accent);
+}
+.si-event [data-phase='canceled'] {
+  color: var(--danger);
+}
+.si-fields {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+}
+.si-fields strong {
+  font: 13px var(--mono);
+  color: var(--accent);
+}
+.si-notice {
+  position: absolute;
+  bottom: 7px;
+  left: 12px;
+  z-index: 4;
+  background: #11262a;
+  color: var(--accent);
+  padding: 5px 12px;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.si-notice[role='alert'] {
+  background: #3f2025;
+  color: var(--danger);
+}

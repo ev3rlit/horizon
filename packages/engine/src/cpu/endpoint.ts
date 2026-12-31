@@ -16,6 +16,13 @@ export type CpuHandler = (data: unknown, slot: number) => unknown | Promise<unkn
 /** Supported protocols for this deployment. */
 export type CpuHandlers = Readonly<Partial<Record<Kind, CpuHandler>>>
 const transfers = new WeakMap<object, ArrayBuffer[]>()
+// Only the engine's execution worker produces validated advance trees. A custom
+// handler may return the same phase with aliases that need structured clone.
+const executionHandlers = new WeakSet<CpuHandler>()
+export function registerExecutionHandler(handler: CpuHandler): CpuHandler {
+  executionHandlers.add(handler)
+  return handler
+}
 /** Give exclusive ownership of the result buffers to the receiving host. */
 export function cpuTransfer<T>(value: T, transfer: ArrayBuffer[]): T {
   if (!value || typeof value !== 'object') throw new EngineFault(issue('cpu.transfer'))
@@ -74,9 +81,18 @@ export function responder(handlers: CpuHandlers, send: Send, reuse = false) {
       const reply = { ok: true, value: result }
       const transfer = result && typeof result === 'object' ? transfers.get(result) : undefined
       if (transfer) transfers.delete(result as object)
-      const encoded =
-        h.kind === 'resident' && h.phase === 'checkpoint' ? encodeCheckpoint(reply) : encode(reply)
-      transmit(send, h, reply, encoded, transfer)
+      const advance =
+        h.kind === 'execution' &&
+        h.phase === 'run' &&
+        !transfer &&
+        executionHandlers.has(handler) &&
+        result !== null &&
+        typeof result === 'object' &&
+        'phase' in result &&
+        result.phase === 'advance'
+      const framed = advance || (h.kind === 'resident' && h.phase === 'checkpoint')
+      const encoded = framed ? encodeCheckpoint(reply) : encode(reply)
+      transmit(send, h, reply, encoded, transfer, h.chunkBytes, framed)
       if (h.phase === 'release') released = true
     } catch (error) {
       const reply = { ok: false, error: asIssue(error, 'effect', domain + '.workerProtocol') }

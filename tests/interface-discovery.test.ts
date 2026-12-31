@@ -4,6 +4,18 @@ import test from 'node:test'
 import { openExample } from '../examples/interface-intent/live.js'
 import { attachTools } from '../examples/interface-intent/transport.js'
 
+// Each new group sits between two adjacent IDs in both archived tool lists.
+const schemaAdditions = [
+  ['world', 'game', ['executionBatch', 'executionBatchRequest', 'executionBatchSnapshot']],
+  ['model', 'scene', ['modelSource', 'modelProject', 'modelModule', 'modelPackage']],
+  ['rig', 'ui', ['animationSource']],
+  [
+    'worldReplay',
+    'schemaSet',
+    ['worldDriver', 'worldDrive', 'worldLimits', 'worldControl', 'cpuUsage', 'broadcastStats'],
+  ],
+] as const
+
 for (const [stage, file, length] of [
   ['03', 'p2-discovery.jsonl', 12],
   ['05', 'p2-05-discovery.jsonl', 15],
@@ -60,18 +72,15 @@ for (const [stage, file, length] of [
         const tools = players[subject as keyof typeof players]
         if (name === 'tools/list') {
           assert.deepEqual(args, {})
-          // Both archived lists predate the motion and model source registries. Pin both
-          // insertions and still compare every tool, permission and schema in order.
+          // Adapt only the recorded schema enum, then compare all tools and permissions in order.
           assert.equal(result[0].name, 'everlight.get_schema')
           const ids: string[] = result[0].inputSchema.properties.id.enum
-          const rig = ids.indexOf('rig')
-          assert.ok(rig >= 0)
-          assert.equal(ids[rig + 1], 'ui')
-          ids.splice(rig + 1, 0, 'animationSource')
-          const model = ids.indexOf('model')
-          assert.ok(model >= 0)
-          assert.equal(ids[model + 1], 'scene')
-          ids.splice(model + 1, 0, 'modelSource')
+          for (const [left, right, added] of schemaAdditions) {
+            const index = ids.indexOf(left)
+            assert.ok(index >= 0, left)
+            assert.equal(ids[index + 1], right)
+            ids.splice(index + 1, 0, ...added)
+          }
           assert.deepEqual(await tools.describe(), result)
           listed.push(subject)
           assertUnchanged()

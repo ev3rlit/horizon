@@ -32,6 +32,7 @@
       "CommandDiagnostics",
       "CommandInput",
       "CommandResult",
+      "CommitReceipt",
       "CompilationReport",
       "CompileOptions",
       "CompiledWorld",
@@ -207,6 +208,7 @@
       "CommandBoundary.onOverflow",
       "CommandBoundary.report",
       "CommandBoundary.restoreSequence",
+      "CommandBoundary.resume",
       "CommandBoundary.run",
       "CommandDiagnostics.now",
       "CommandDiagnostics.observe",
@@ -268,16 +270,19 @@
       "P",
       "Processor.link",
       "ProcessorHost.commands",
+      "ProcessorHost.invalidate",
       "ProcessorHost.publish",
       "ProcessorHost.simulation",
       "ProcessorInstance.beforeSample",
       "ProcessorInstance.connect",
+      "ProcessorInstance.consume",
       "ProcessorInstance.dispose",
       "ProcessorInstance.nextTick",
       "ProcessorInstance.output",
       "ProcessorInstance.prepare",
       "ProcessorInstance.project",
       "ProcessorInstance.save",
+      "ProcessorInstance.settle",
       "ProcessorPlan.open",
       "ProcessorPlan.validateStructure",
       "ProcessorProjection.commit",
@@ -487,6 +492,7 @@
       "despawn",
       "detach",
       "detail",
+      "device",
       "disconnect",
       "dispel",
       "divide",
@@ -524,6 +530,7 @@
       "faceFields",
       "fail",
       "failureReportSchema",
+      "feedback",
       "field",
       "fieldSchema",
       "flatMap",
@@ -558,6 +565,7 @@
       "increased",
       "increment",
       "initialChangeSchema",
+      "input",
       "integerInput",
       "interpolate",
       "invoke",
@@ -615,6 +623,7 @@
       "parallelReport",
       "parseWorld",
       "partial",
+      "pattern",
       "payload",
       "percent",
       "persistence",
@@ -666,10 +675,10 @@
       "relationTypeSchema",
       "rendering",
       "replace",
+      "replaceFunction",
       "replayFrames",
       "replaySchema",
       "reported",
-      "replaceFunction",
       "requireLink",
       "restoreGame",
       "restoreGameResult",
@@ -890,7 +899,7 @@
   },
   "everlight-engine/query": {
     "type": [],
-    "declare": ["declaration", "observe", "refine", "select", "stats"]
+    "declare": ["declaration", "observe", "refine", "rows", "select", "stats"]
   },
   "everlight-engine/system": {
     "type": [],
@@ -935,6 +944,7 @@
       "CommandDiagnostics",
       "CommandInput",
       "CommandResult",
+      "CommitReceipt",
       "CompilationReport",
       "CompileOptions",
       "CompiledWorld",
@@ -1110,6 +1120,7 @@
       "CommandBoundary.onOverflow",
       "CommandBoundary.report",
       "CommandBoundary.restoreSequence",
+      "CommandBoundary.resume",
       "CommandBoundary.run",
       "CommandDiagnostics.now",
       "CommandDiagnostics.observe",
@@ -1166,16 +1177,19 @@
       "P",
       "Processor.link",
       "ProcessorHost.commands",
+      "ProcessorHost.invalidate",
       "ProcessorHost.publish",
       "ProcessorHost.simulation",
       "ProcessorInstance.beforeSample",
       "ProcessorInstance.connect",
+      "ProcessorInstance.consume",
       "ProcessorInstance.dispose",
       "ProcessorInstance.nextTick",
       "ProcessorInstance.output",
       "ProcessorInstance.prepare",
       "ProcessorInstance.project",
       "ProcessorInstance.save",
+      "ProcessorInstance.settle",
       "ProcessorPlan.open",
       "ProcessorPlan.validateStructure",
       "ProcessorProjection.commit",
@@ -1449,10 +1463,10 @@
       "relationTypeSchema",
       "rendering",
       "replace",
+      "replaceFunction",
       "replayFrames",
       "replaySchema",
       "reported",
-      "replaceFunction",
       "requireLink",
       "restoreGame",
       "restoreGameResult",
@@ -1645,10 +1659,30 @@
     "schema": ["broadcastStatsSchema", "projectionSchema", "worldSchema"]
   },
   "everlight-engine/authoring": {
-    "type": ["Diagnostic", "SourcePosition", "SourceSpan"],
+    "type": [
+      "Diagnostic",
+      "ProjectControl",
+      "ProjectFile",
+      "ProjectLimits",
+      "ProjectModule",
+      "ProjectRoot",
+      "ProjectSnapshot",
+      "ProjectSource",
+      "SourcePosition",
+      "SourceSpan"
+    ],
     "host": ["declarationReader", "declarationWriter", "loadDeclaration"],
-    "analyze": ["declarationSource", "diagnosticLimit", "diagnosticPage"],
-    "schema": ["sourceSpanSchema"]
+    "analyze": [
+      "ProjectSource.resolve",
+      "ProjectSource.span",
+      "declarationSource",
+      "diagnosticLimit",
+      "diagnosticPage",
+      "projectDigest"
+    ],
+    "schema": ["projectLimits", "sourceSpanSchema"],
+    "declare": ["setProjectValues"],
+    "compile": ["packModelProject", "readModelProject", "readModelProjectSync", "readProjectImports"]
   },
   "everlight-engine/review": {
     "type": [
@@ -1724,6 +1758,7 @@
       "CommandDiagnostics",
       "CommandInput",
       "CommandResult",
+      "CommitReceipt",
       "CompilationReport",
       "CompileOptions",
       "Component",
@@ -1934,6 +1969,7 @@
       "ChangeSource.get",
       "ChangeSource.subscribe",
       "CommandBoundary",
+      "CommandBoundary.resume",
       "CommandError",
       "CompositionError",
       "EngineFault",
@@ -1947,15 +1983,18 @@
       "Observers.onError",
       "Observers.onNotice",
       "ProcessorHost.commands",
+      "ProcessorHost.invalidate",
       "ProcessorHost.publish",
       "ProcessorHost.simulation",
       "ProcessorInstance.beforeSample",
       "ProcessorInstance.connect",
+      "ProcessorInstance.consume",
       "ProcessorInstance.dispose",
       "ProcessorInstance.nextTick",
       "ProcessorInstance.output",
       "ProcessorInstance.prepare",
       "ProcessorInstance.save",
+      "ProcessorInstance.settle",
       "ProcessorPlan.open",
       "ProcessorProjection.commit",
       "ProcessorProjection.publish",
@@ -3126,6 +3165,9 @@
       "HitData",
       "HostEvent",
       "Implementations",
+      "InputBinding",
+      "InputOutcome",
+      "InputResponse",
       "Magnitude",
       "MagnitudeContext",
       "MagnitudeRegistration",
@@ -3432,6 +3474,9 @@
       "GAS_PROFILES",
       "HostActionTask",
       "HostActionTask.onTerminal",
+      "InputBinding.close",
+      "InputBinding.cursor",
+      "InputBinding.drain",
       "MagnitudeRegistration.calculate",
       "MagnitudeRegistration.capture",
       "MagnitudeRegistration.dependencies",
@@ -3465,6 +3510,7 @@
       "WatchSource.observe",
       "WatchSource.snapshot",
       "bindHost",
+      "bindInput",
       "confirmTarget",
       "consume",
       "consumeUpTo",
@@ -3894,12 +3940,236 @@
     "compile": ["compileWorlds", "compileWorldsResult"],
     "declare": ["deriveWorld"]
   },
+  "everlight-engine/input": {
+    "type": [
+      "Action",
+      "ActionEvent",
+      "ActionState",
+      "Bindings",
+      "Cause",
+      "Command",
+      "Context",
+      "Control",
+      "Decision",
+      "Delivery",
+      "Destination",
+      "Document",
+      "Entry",
+      "GameQueries",
+      "Injection",
+      "Lane",
+      "LaneResult",
+      "Mapping",
+      "Options",
+      "Patch",
+      "Permission",
+      "Phase",
+      "Plan",
+      "Profile",
+      "Provider",
+      "Raw",
+      "Receipt",
+      "Recording",
+      "Report",
+      "Rule",
+      "Session",
+      "Source",
+      "TelemetryOptions",
+      "Trace",
+      "Transform"
+    ],
+    "host": [
+      "Destination.current",
+      "GameQueries.bind",
+      "GameQueries.visibility",
+      "Options.allowAction",
+      "Options.authorize",
+      "Options.clock",
+      "Options.migrate",
+      "executionAdapter",
+      "gameQueries",
+      "route"
+    ],
+    "analyze": [
+      "GameQueries.reads",
+      "Session.contexts",
+      "Session.diagnostics",
+      "Session.metrics",
+      "Session.read",
+      "Session.recording",
+      "Session.state",
+      "Session.trace",
+      "reader",
+      "telemetry"
+    ],
+    "execute": [
+      "Rule.transform",
+      "Session.ack",
+      "Session.advance",
+      "Session.block",
+      "Session.close",
+      "Session.commit",
+      "Session.disconnect",
+      "Session.edit",
+      "Session.gap",
+      "Session.inject",
+      "Session.injectRaw",
+      "Session.redo",
+      "Session.revoke",
+      "Session.setPaused",
+      "Session.snapshot",
+      "Session.submit",
+      "Session.undo",
+      "batch",
+      "open",
+      "playback",
+      "replay",
+      "resample",
+      "restore"
+    ],
+    "declare": [
+      "action",
+      "active",
+      "bind",
+      "context",
+      "define",
+      "hysteresis",
+      "patch",
+      "playerSlot",
+      "profile",
+      "source"
+    ],
+    "compile": ["compile"],
+    "schema": ["profileSchema", "schema"]
+  },
+  "everlight-engine/device": {
+    "type": [
+      "AdapterOptions",
+      "BrowserOptions",
+      "Catalog",
+      "Channel",
+      "Contact",
+      "Disconnect",
+      "Emit",
+      "GestureEvent",
+      "GestureRules",
+      "GestureState",
+      "Pad",
+      "Pose",
+      "Sample",
+      "SpatialPose"
+    ],
+    "host": [
+      "AdapterOptions.disconnect",
+      "AdapterOptions.emit",
+      "BrowserOptions.clock",
+      "BrowserOptions.contact",
+      "BrowserOptions.disconnect",
+      "BrowserOptions.emit",
+      "BrowserOptions.filter",
+      "adapter",
+      "browser",
+      "claim"
+    ],
+    "schema": [
+      "GamepadAxis",
+      "GamepadButton",
+      "HapticChannel",
+      "Key",
+      "LogicalKey",
+      "MouseAxis",
+      "MouseButton",
+      "PointerButton",
+      "SensorChannel",
+      "TouchChannel",
+      "XRAxis",
+      "XRButton",
+      "catalog",
+      "references",
+      "valid"
+    ],
+    "declare": [
+      "combine",
+      "define",
+      "gamepad",
+      "haptic",
+      "keyboard",
+      "keyboardCharacter",
+      "mouse",
+      "pointer",
+      "sensor",
+      "source",
+      "textInput",
+      "touch",
+      "xr"
+    ],
+    "execute": ["gestures", "normalize", "timeline", "tracking"]
+  },
+  "everlight-engine/pattern": {
+    "type": ["Duration", "Pattern"],
+    "declare": [
+      "buffer",
+      "changed",
+      "chord",
+      "crossed",
+      "debounce",
+      "delay",
+      "doubleTap",
+      "down",
+      "during",
+      "entered",
+      "every",
+      "exited",
+      "fallingEdge",
+      "hold",
+      "multiTap",
+      "once",
+      "pressed",
+      "pulse",
+      "released",
+      "repeat",
+      "risingEdge",
+      "sequence",
+      "simultaneous",
+      "tap",
+      "throttle",
+      "toggle",
+      "until",
+      "up",
+      "within"
+    ],
+    "schema": ["schema"]
+  },
+  "everlight-engine/feedback": {
+    "type": ["Actuator", "Effect", "Output", "OutputOptions"],
+    "host": [
+      "Actuator.stop",
+      "Actuator.write",
+      "OutputOptions.authorize",
+      "OutputOptions.onFailure",
+      "gamepad",
+      "mobile",
+      "output"
+    ],
+    "execute": ["Output.advance", "Output.close", "Output.play", "Output.stop", "play", "stop"],
+    "declare": ["pulse"]
+  },
+  "@everlight/game-ui/canvas": {
+    "asset": ["./dist/canvas.js"]
+  },
+  "@everlight/game-ui/keyboard": {
+    "asset": ["./dist/keyboard.js"]
+  },
   "everlight-engine/execution": {
     "type": [
       "AdapterBinding",
       "Bindings",
+      "Boundary",
+      "Bundle",
+      "Candidate",
       "Committed",
       "Completion",
+      "Contributor",
       "Cut",
       "Decision",
       "Dispatch",
@@ -3935,6 +4205,7 @@
       "Read",
       "Ready",
       "Receipt",
+      "Receiver",
       "Ref",
       "Refusal",
       "Registry",
@@ -3958,17 +4229,22 @@
       "Bindings.commit",
       "Bindings.discard",
       "Bindings.prepare",
+      "Contributor.read",
       "ExecutionAdapter.authorize",
       "ExecutionAdapter.compute",
       "ExecutionAdapter.prepare",
       "ExecutionAdapter.validate",
       "ExecutionAdapter.validateResult",
+      "Receiver.prepare",
       "adapters",
       "createExecutionHost",
       "executionWorker",
-      "host"
+      "host",
+      "restore"
     ],
     "execute": [
+      "Candidate.discard",
+      "Candidate.install",
       "ExecutionBatch.advance",
       "ExecutionBatch.close",
       "ExecutionHost.openExecutionBatch",
@@ -3990,9 +4266,11 @@
       "Opened.checkpoint",
       "Opened.decision",
       "Opened.execution",
-      "PolicyHost.inspect"
+      "PolicyHost.inspect",
+      "capture"
     ],
     "schema": [
+      "bundleSchema",
       "executionBatchRequestSchema",
       "executionBatchSchema",
       "executionBatchSnapshotSchema",
@@ -4224,6 +4502,7 @@
       "Binding",
       "Cadence",
       "Clock",
+      "FilterMemory",
       "Inlet",
       "Normalized",
       "PortContract",
@@ -4242,7 +4521,8 @@
       "SignalObservation.evaluate",
       "SignalPlan.sourcePath",
       "editSignals",
-      "editSignalsResult"
+      "editSignalsResult",
+      "waveform"
     ],
     "declare": [
       "animate",
@@ -4542,11 +4822,21 @@
   },
   "everlight-engine/animation": {
     "type": [
+      "AnimationAsset",
+      "AnimationNodeTrace",
+      "AnimationOperation",
+      "AnimationPlan",
+      "AnimationPort",
+      "AnimationProvider",
+      "AnimationRef",
+      "AnimationSample",
+      "AnimationSource",
       "BlendChannel",
       "BlendPlan",
       "BlendPreview",
       "BlendStop",
       "BlendTree",
+      "BoundAnimation",
       "Channel",
       "Clip",
       "ClipPlan",
@@ -4589,6 +4879,7 @@
       "BlendPlan.preview",
       "BlendPlan.read",
       "BlendPlan.signals",
+      "BoundAnimation.evaluate",
       "ClipPlan.read",
       "ClipPlan.signals",
       "PlayheadPlan.sourcePath",
@@ -4610,6 +4901,8 @@
     ],
     "execute": ["RigPlan.createBuffer"],
     "declare": [
+      "animationCall",
+      "animationRecipe",
       "blendAt",
       "blendTree",
       "blendTreeResult",
@@ -4649,6 +4942,8 @@
       "twoBone"
     ],
     "schema": [
+      "animationRefSchema",
+      "animationSourceSchema",
       "blendTreeSchema",
       "clipSchema",
       "constraintSchema",
@@ -4662,6 +4957,8 @@
       "twoBoneSchema"
     ],
     "compile": [
+      "AnimationPlan.bind",
+      "compileAnimationSource",
       "compileBlendTree",
       "compileBlendTreeResult",
       "compileClip",
@@ -4674,7 +4971,8 @@
       "compileSkeletonResult",
       "compileTrack",
       "compileTrackResult"
-    ]
+    ],
+    "host": ["animationOperation", "animationRevisionScope", "animationSubgraph"]
   },
   "everlight-engine/scene": {
     "type": [
@@ -5274,17 +5572,25 @@
   },
   "everlight-engine/field": {
     "type": [
+      "DistanceSurface",
       "ElevationWindow",
       "Field",
       "FieldPlan",
       "FieldWindow",
+      "Flow",
+      "InsideSign",
+      "MappedFlow",
+      "MappedScalar",
       "Point",
       "Readings",
       "Space",
       "Surface",
       "SurfacePlan",
       "SurfacePoint",
-      "SurfaceReadings"
+      "SurfaceReadings",
+      "TriangleSurface",
+      "ValueRole",
+      "VolumeField"
     ],
     "analyze": [
       "FieldPlan.read",
@@ -5297,6 +5603,7 @@
     "declare": [
       "axis",
       "elevationPatch",
+      "field",
       "lattice",
       "point",
       "readSurface",
@@ -5322,8 +5629,15 @@
   },
   "everlight-engine/ui": {
     "type": [
+      "Action",
+      "Catalog",
+      "Compiled",
+      "Definition",
       "DisplayItem",
+      "Edit",
+      "Effect",
       "Entry",
+      "Fields",
       "Flow",
       "FlowEffect",
       "FlowEntry",
@@ -5335,23 +5649,38 @@
       "FlowView",
       "Group",
       "History",
+      "Identity",
       "Layer",
+      "Link",
       "LocalInput",
       "MeasureText",
       "MessageBinding",
+      "Origin",
       "Pad",
+      "Part",
+      "Placement",
+      "Port",
+      "Ports",
       "Presentation",
+      "Profile",
       "Rect",
+      "Ref",
       "Rotation",
       "Route",
+      "Rule",
       "ScreenBindings",
       "ScreenOptions",
       "ScreenSource",
+      "SlotContract",
       "TextLines",
       "Trigger",
       "UI",
+      "UIHost",
       "UINode",
+      "UIScope",
+      "UISession",
       "ValueBinding",
+      "ViewNode",
       "Widget"
     ],
     "host": [
@@ -5362,7 +5691,12 @@
       "ScreenOptions.onError",
       "ScreenOptions.paint",
       "ScreenSource.read",
-      "bindScreen"
+      "UIHost.allowed",
+      "UIHost.emit",
+      "UIHost.request",
+      "UISession.subscribe",
+      "bindScreen",
+      "observeInterface"
     ],
     "execute": [
       "FlowRun.back",
@@ -5375,6 +5709,7 @@
       "Screen.commit",
       "Screen.focus",
       "Screen.invalidate",
+      "Screen.invalidatePress",
       "Screen.key",
       "Screen.pad",
       "Screen.pointer",
@@ -5383,7 +5718,15 @@
       "Screen.press",
       "Screen.resize",
       "Screen.tryCommit",
-      "Screen.tryPresent"
+      "Screen.tryPresent",
+      "UISession.begin",
+      "UISession.cancel",
+      "UISession.dispatch",
+      "UISession.dispose",
+      "UISession.invalidate",
+      "UISession.release",
+      "UISession.revoke",
+      "UISession.update"
     ],
     "declare": [
       "command",
@@ -5402,21 +5745,25 @@
       "screen",
       "start",
       "stateValue",
-      "submit"
+      "submit",
+      "ui"
     ],
     "analyze": [
       "FlowRun.read",
       "FlowRun.top",
       "Screen.hit",
       "Screen.item",
+      "UISession.inspect",
+      "UISession.read",
       "projectMarker",
       "projectWidget",
       "readUI",
       "readUIResult",
+      "sampledRatio",
       "textLayout"
     ],
     "schema": ["flowSchema", "screenBindingsSchema", "uiSchema", "widgetSchema"],
-    "compile": ["linkFlow"]
+    "compile": ["linkFlow", "migrateUI"]
   },
   "everlight-engine/tasks": {
     "type": ["TaskBinding", "TaskBody", "TaskContext", "TaskOptions", "TaskSpec"],
@@ -5456,11 +5803,19 @@
     "type": [
       "Adjustment",
       "Clock",
+      "ClockAnchors",
+      "ClockRate",
+      "ClockReading",
+      "ClockSamples",
       "ClockSource",
       "ClockSpec",
+      "DelayBuffer",
       "InstantSpec",
       "Month",
+      "Resampled",
+      "SamplingClock",
       "Span",
+      "TimedSample",
       "WaitableClock",
       "Weekday"
     ],
@@ -5590,7 +5945,8 @@
       "Wednesday",
       "difference",
       "format",
-      "roundTo"
+      "roundTo",
+      "time"
     ],
     "host": [
       "After",
@@ -5781,9 +6137,11 @@
       "Call",
       "Command",
       "DeclarationSchema",
+      "DocumentStamp",
       "Documents",
       "Environment",
       "IdentifierQuery",
+      "InputHost",
       "InterfaceExchange",
       "InterfaceRequest",
       "Operation",
@@ -5816,7 +6174,9 @@
       "BinaryFiles.revision",
       "Documents.check",
       "Documents.commit",
+      "Documents.commitFrom",
       "Documents.revision",
+      "Documents.snapshot",
       "Environment.apiIndex",
       "Environment.apiIndexSource",
       "Environment.checkProject",
@@ -5844,6 +6204,7 @@
       "createInterfaceRegistry",
       "createRegistry",
       "failure",
+      "inputResources",
       "operation",
       "reject"
     ],
@@ -5879,7 +6240,8 @@
     "type": ["Layout", "Tool", "Workspace", "WorkspaceChange", "WorkspaceEdit"],
     "host": ["changeWorkspace", "workspaceResources"],
     "declare": ["defineWorkspace", "defineWorkspaceEdit", "ratio", "side"],
-    "schema": ["workspaceEditSchema", "workspaceSchema"]
+    "schema": ["workspaceEditSchema", "workspaceSchema"],
+    "analyze": ["layoutVersion"]
   },
   "@everlight/cli/cli": {
     "type": ["Invocation"],
@@ -5984,15 +6346,46 @@
     ]
   },
   "@everlight/editor/project": {
-    "type": ["Placement", "ProjectTool", "ProjectTools", "ToolProps"],
+    "type": [
+      "Binding",
+      "BoundPanel",
+      "Control",
+      "ControlStep",
+      "Kit",
+      "PanelDefinition",
+      "PanelOptions",
+      "PanelPorts",
+      "Placement",
+      "Plan",
+      "PreviewSnapshot",
+      "ProjectTool",
+      "ProjectTools",
+      "ToolProps",
+      "WidgetDocument",
+      "WidgetField",
+      "WidgetOriginFile",
+      "WidgetProjectOptions",
+      "WidgetSample",
+      "WidgetToolOptions"
+    ],
     "host": [
       "ProjectCanvas",
       "ProjectTool.component",
       "ProjectWorkspace",
       "ProjectWorkspace.subscribe",
       "ToolProps.configure",
+      "WidgetDocument.follow",
+      "WidgetDocument.open",
+      "WidgetDocument.reviewer",
+      "WidgetProjectOptions.allowed",
+      "WidgetSample.read",
+      "WidgetSample.subscribe",
+      "WidgetToolOptions.sample",
       "defineTool",
-      "registerProjectTools"
+      "defineWidgetTool",
+      "registerProjectTools",
+      "restoreWidgetDocument",
+      "widgetDocument"
     ],
     "analyze": [
       "ProjectTool.actions",
@@ -6001,16 +6394,39 @@
       "ProjectWorkspace.can",
       "ProjectWorkspace.exportLayout",
       "ProjectWorkspace.layout",
-      "ProjectWorkspace.read"
+      "ProjectWorkspace.read",
+      "WidgetDocument.preview",
+      "WidgetDocument.read",
+      "WidgetDocument.save",
+      "requiredSlots",
+      "rowsOf",
+      "traceWidgetOrigin"
     ],
     "execute": [
       "ProjectWorkspace.add",
       "ProjectWorkspace.configure",
       "ProjectWorkspace.duplicate",
       "ProjectWorkspace.reset",
-      "ProjectWorkspace.travel"
+      "ProjectWorkspace.travel",
+      "WidgetDocument.apply",
+      "WidgetDocument.redo",
+      "WidgetDocument.undo"
     ],
-    "declare": ["projectDesk", "restoreProjectDesk"]
+    "declare": [
+      "definePanel",
+      "deriveInspector",
+      "derivePanel",
+      "editorPanels",
+      "exportKit",
+      "panelSlot",
+      "panelView",
+      "projectDesk",
+      "propertyPanel",
+      "restoreProjectDesk",
+      "structureInspector"
+    ],
+    "alias": ["defineBoundPanel", "panelPorts", "readBoundPanel", "writePanelKit"],
+    "compile": ["readKit"]
   },
   "@everlight/editor/project.css": {
     "asset": ["./src/project.css"]
@@ -6188,6 +6604,8 @@
       "DocumentPart",
       "Draw",
       "Edit",
+      "Evaluation",
+      "ExecutionPolicy",
       "ExpandedSource",
       "Explanation",
       "Extent",
@@ -6253,6 +6671,7 @@
       "StepRead",
       "StepTarget",
       "StoredResult",
+      "SurfaceGraph",
       "SurfaceSizes",
       "TableDiff",
       "Texture",
@@ -6265,6 +6684,8 @@
       "Version",
       "VertexBuffer",
       "Within",
+      "WorkOp",
+      "WorkPlan",
       "Write"
     ],
     "declare": [
@@ -6361,6 +6782,9 @@
       "CubeLut",
       "CullingOptions",
       "Drainage",
+      "FarLinkedPlan",
+      "FarPlan",
+      "FarRoles",
       "FieldContract",
       "FieldLike",
       "FieldOperator",
@@ -6372,6 +6796,7 @@
       "FieldValue",
       "FieldWidth",
       "FoamOptions",
+      "Footprint",
       "FourierOptions",
       "GlassParameters",
       "Grid",
@@ -6439,6 +6864,7 @@
       "bakeField",
       "bilinearResolve",
       "bloom",
+      "boundedHit",
       "brdf",
       "cascadeWaves",
       "cascadedShadows",
@@ -6459,6 +6885,18 @@
       "defineMaterial",
       "depthOfField",
       "environmentSlots",
+      "far",
+      "farAppearance",
+      "farCalls",
+      "farClipmap",
+      "farCoverage",
+      "farFrame",
+      "farGroup",
+      "farImpostor",
+      "farOcclusion",
+      "farSampling",
+      "farTemporalResolve",
+      "farVoxel",
       "fieldLibrary",
       "fieldNode",
       "fieldSlot",
@@ -6490,6 +6928,7 @@
       "motionBlur",
       "onlyHeights",
       "opaqueHit",
+      "opaqueLimit",
       "pathFlow",
       "placedTexture",
       "present",
@@ -6559,6 +6998,7 @@
       "drainageArea",
       "editRaster",
       "evaluateField",
+      "farSurface",
       "fourierStages",
       "gridOf",
       "groundMaskChannels",
@@ -6573,6 +7013,8 @@
       "moveGroundWindow",
       "packRasters",
       "parseCubeLut",
+      "planReuse",
+      "propagate",
       "rasterGradient",
       "rasterizeField",
       "resampleRaster",
@@ -6601,6 +7043,7 @@
     ],
     "execute": ["WaterQuery.update", "WaveField.advance"],
     "host": [
+      "ScatterSources.eligible",
       "cloudHost",
       "colorLutHost",
       "fieldHost",
@@ -6616,6 +7059,7 @@
       "FieldSourceOperator.restore",
       "checkFrame",
       "compileScatter",
+      "farOptions",
       "planGround",
       "sourceFieldWith"
     ],
@@ -6744,6 +7188,7 @@
       "color",
       "coverCall",
       "defineMaterial",
+      "defineMaterialOperation",
       "environmentMaterial",
       "field",
       "fieldNode",
@@ -6758,6 +7203,7 @@
       "materialAttributeField",
       "materialFunction",
       "materialInputDefaults",
+      "materialLattice",
       "materialOpticalMedium",
       "materialOpticalPass",
       "materialPalette",
@@ -6798,6 +7244,7 @@
       "gradeMaterialMatrix",
       "gradeMaterialVotes",
       "graphValue",
+      "latticePages",
       "locateMaterialError",
       "materialConditions",
       "materialDetailWindow",
@@ -6918,33 +7365,60 @@
       "materialPassGroups",
       "materialPreviewBake",
       "materialSource",
+      "partitionSurface",
       "planMaterial",
       "planMaterialView",
-      "prepareMaterialFinish"
+      "prepareMaterialFinish",
+      "recordSurface"
     ]
   },
   "@everlight/rendering/host": {
     "type": [
+      "CacheStats",
       "Camera",
       "CameraFrame",
+      "Cell",
+      "Choice",
       "CompileProgress",
       "CulledList",
       "DecodedImage",
       "DeformationRetention",
+      "Demand",
+      "Deposit",
+      "DisplayIdentity",
+      "Draw",
+      "Eye",
+      "FarAsset",
+      "FarDirectory",
+      "FarInstance",
+      "FarLimits",
+      "FarPayload",
+      "FarRead",
+      "FarReport",
+      "FarSceneInputs",
       "FrameInput",
+      "GeometryBudget",
+      "GeometryPage",
+      "GeometryPolicy",
+      "GeometrySource",
+      "GeometryStats",
+      "GeometryView",
       "GlbFinish",
       "GlbLossKind",
       "GltfMaterial",
       "GltfOptions",
       "GltfParts",
+      "HierarchyMetrics",
       "HostContext",
       "HostModule",
       "ImportedModel",
       "InputValue",
       "InspectTopic",
       "Instance",
+      "Lease",
       "Light",
       "LodState",
+      "Lookup",
       "MemoryGroup",
       "Mesh",
       "MeshPart",
@@ -6952,8 +7426,15 @@
       "ModelGlbOptions",
       "ModelWorldOptions",
       "OrthographicCamera",
+      "OwnerTable",
+      "Page",
+      "PagePipeline",
+      "Part",
       "Point2",
+      "Provider",
+      "Publication",
       "Quaternion",
+      "Ref",
       "ReflectionProbe",
       "RenderInspection",
       "RenderScene",
@@ -6961,6 +7442,13 @@
       "RenderWorld",
       "Renderer",
       "RendererOptions",
+      "Request",
+      "SceneUpdate",
+      "SceneVersion",
+      "Session",
+      "SessionOptions",
+      "SessionStats",
+      "SourceVersion",
       "SphereCuts",
       "Surface",
       "TemporalFrame",
@@ -6973,7 +7461,9 @@
       "ViewCamera",
       "ViewOptions",
       "ViewReport",
-      "ViewValues"
+      "ViewValues",
+      "VirtualGeometry",
+      "VirtualMesh"
     ],
     "declare": [
       "axisRotation",
@@ -6993,9 +7483,20 @@
       "temporalGroup",
       "tubeMesh"
     ],
-    "compile": ["exportModelGlb", "validateCamera", "validateWorld", "validateWorldResult"],
+    "compile": [
+      "decodeGeometryPage",
+      "exportModelGlb",
+      "packFarAsset",
+      "prepareDelta",
+      "validateCamera",
+      "validateWorld",
+      "validateWorldResult"
+    ],
     "analyze": [
       "RenderScene.at",
+      "Session.previous",
+      "Session.read",
+      "Session.stats",
       "cameraPlanes",
       "cameraValues",
       "cullInstances",
@@ -7003,8 +7504,11 @@
       "exposureOf",
       "exposureValue",
       "fadeOf",
+      "farDepthProof",
+      "farSpace",
       "frustumPlanes",
       "halton",
+      "instanceChanges",
       "jitterOffset",
       "jitterPhases",
       "levelCode",
@@ -7019,8 +7523,26 @@
       "textureMips",
       "vertexUsage"
     ],
-    "execute": ["selectLevels"],
+    "execute": [
+      "Session.abort",
+      "Session.adopt",
+      "Session.complete",
+      "Session.dispose",
+      "Session.flush",
+      "Session.prepare",
+      "Session.replace",
+      "Session.retire",
+      "VirtualGeometry.clear",
+      "VirtualGeometry.dispose",
+      "VirtualGeometry.feedback",
+      "VirtualGeometry.resolve",
+      "selectLevels"
+    ],
     "host": [
+      "FarDirectory.visibility",
+      "FarSceneInputs.observe",
+      "FarSceneInputs.payload",
+      "GeometrySource.load",
       "GltfOptions.decode",
       "GltfOptions.load",
       "GltfOptions.program",
@@ -7041,6 +7563,10 @@
       "ModelGlbOptions.paint",
       "ModelGlbOptions.placement",
       "ModelWorldOptions.paint",
+      "PagePipeline.decode",
+      "PagePipeline.release",
+      "PagePipeline.stage",
+      "Provider.read",
       "RenderView.capture",
       "RenderView.dispose",
       "RenderView.inspect",
@@ -7051,20 +7577,39 @@
       "Renderer.dispose",
       "Renderer.view",
       "RendererOptions.recover",
+      "SessionOptions.accepted",
+      "SessionOptions.decode",
+      "SessionOptions.module",
+      "SessionOptions.release",
+      "SessionOptions.reserve",
+      "SessionOptions.select",
+      "SessionOptions.stage",
+      "ViewOptions.onReadback",
       "ViewOptions.progress",
+      "bindFarScene",
+      "createFarSession",
       "createRenderer",
       "createRendererResult",
       "createTemporalView",
+      "createVirtualGeometry",
       "deformationUsage",
+      "farDrawHost",
+      "farHierarchy",
+      "farPageDigest",
+      "inspectPixels",
       "inspectRender",
       "inspectRenderResult",
+      "instancePublisher",
       "loadGltf",
       "loadGltfResult",
       "loadModelGltf",
-      "sceneHost"
+      "openGeometrySource",
+      "sceneHost",
+      "withFarScene"
     ],
     "schema": [
       "environmentDefaults",
+      "farLimits",
       "inspectTopics",
       "instanceFlag",
       "lightKind",
@@ -7243,15 +7788,7 @@
     ],
     "analyze": ["allowance", "cellKey", "impact", "intersecting"],
     "compile": ["project"],
-    "host": [
-      "cache",
-      "costWindow",
-      "host",
-      "memoryBudget",
-      "projector",
-      "readConfidence",
-      "readLayers"
-    ]
+    "host": ["cache", "costWindow", "host", "memoryBudget", "projector", "readConfidence", "readLayers"]
   },
   "@everlight/rendering/integration": {
     "type": [
@@ -7270,6 +7807,7 @@
       "Evidence",
       "ExtractedScene",
       "FrameInputs",
+      "GroupHooks",
       "IndexedDeformation",
       "IndexedFrame",
       "OutputProvider",
@@ -7297,7 +7835,9 @@
     ],
     "compile": ["compileIndexedDeformation", "linkRendering"],
     "host": [
+      "CharacterViewOptions.onReadback",
       "CharacterViewOptions.progress",
+      "GroupHooks.onAccepted",
       "OutputProvider.dispose",
       "OutputProvider.read",
       "PresentationRequest.authorize",
@@ -7323,6 +7863,8 @@
       "DeviceDraw",
       "DevicePipeline",
       "DeviceTexture",
+      "DisplayCost",
+      "DisplayTrace",
       "Encoder",
       "FormatInfo",
       "FrameTiming",
@@ -7348,10 +7890,13 @@
       "SourceLine",
       "Target",
       "TextureDescription",
+      "TimingBook",
       "TimingObservation"
     ],
     "analyze": [
       "DeviceFault.toJSON",
+      "TimingBook.frame",
+      "TimingBook.owns",
       "alignTo",
       "checkBindings",
       "checkBuffer",
@@ -7396,6 +7941,7 @@
       "Device.createTexture",
       "Device.dispose",
       "Device.idle",
+      "Device.measureGroup",
       "Device.release",
       "Device.resize",
       "Device.timing",
@@ -7419,16 +7965,30 @@
       "RecordingDevice.dispose",
       "RecordingDevice.idle",
       "RecordingDevice.lose",
+      "RecordingDevice.measureGroup",
       "RecordingDevice.release",
       "RecordingDevice.resize",
       "RecordingDevice.timing",
       "RecordingDevice.writeBuffer",
       "RecordingDevice.writeTexture",
       "RecordingOptions.read",
+      "TimingBook.drain",
+      "TimingBook.submit",
       "createRecordingDevice",
-      "ownHandle"
+      "displayTrace",
+      "ownHandle",
+      "timingBook"
     ],
-    "schema": ["attributeTypes", "blendStates", "formatInfo", "recordingCapabilities"]
+    "schema": ["attributeTypes", "blendStates", "formatInfo", "recordingCapabilities"],
+    "execute": [
+      "DisplayTrace.accept",
+      "DisplayTrace.close",
+      "DisplayTrace.expire",
+      "DisplayTrace.observe",
+      "TimingBook.bind",
+      "TimingBook.finish",
+      "TimingBook.observe"
+    ]
   },
   "@everlight/rendering/webgpu": {
     "type": ["ProgramMessage", "WebGPUDevice", "WebGPUDeviceOptions", "WebGPUStatistics"],
@@ -7441,6 +8001,7 @@
       "WebGPUDevice.createTexture",
       "WebGPUDevice.dispose",
       "WebGPUDevice.idle",
+      "WebGPUDevice.measureGroup",
       "WebGPUDevice.release",
       "WebGPUDevice.resize",
       "WebGPUDevice.timing",
@@ -7463,6 +8024,7 @@
       "WebGL2Device.createTexture",
       "WebGL2Device.dispose",
       "WebGL2Device.idle",
+      "WebGL2Device.measureGroup",
       "WebGL2Device.release",
       "WebGL2Device.resize",
       "WebGL2Device.timing",
@@ -7545,5 +8107,578 @@
     "type": ["TerrainExecutionConfig"],
     "host": ["terrainAdapter"],
     "declare": ["terrainExecution"]
+  },
+  "@everlight/articulation": {
+    "type": ["Joint", "Skeleton"],
+    "declare": ["skeleton"],
+    "analyze": ["joint"]
+  },
+  "@everlight/cloth": {
+    "type": [
+      "Cloth",
+      "ClothCollisions",
+      "ClothRule",
+      "CollisionHit",
+      "Edge",
+      "EdgeCandidate",
+      "EdgeContact",
+      "EdgePair",
+      "Hinge",
+      "SoftBody",
+      "SurfaceCandidate",
+      "SurfaceContact",
+      "SurfacePair"
+    ],
+    "declare": ["cloth", "softBody"]
+  },
+  "@everlight/contact": {
+    "type": ["BalanceState", "Ground", "Lock", "Platform"],
+    "analyze": ["balance", "contact"]
+  },
+  "@everlight/deformation": {
+    "type": [
+      "Axis",
+      "BridgeOptions",
+      "Cage",
+      "Deltas",
+      "Directions",
+      "EdgeSample",
+      "Field",
+      "Fragment",
+      "Graph",
+      "Grid",
+      "Layout",
+      "MorphPlan",
+      "MorphProvider",
+      "MorphSession",
+      "OffsetOptions",
+      "ResidualFeatures",
+      "ResidualModel",
+      "Row",
+      "SiteMap",
+      "SiteSource",
+      "SurfaceBind",
+      "SurfaceRef",
+      "Target"
+    ],
+    "declare": ["morph"],
+    "analyze": ["MorphPlan.explain", "MorphSession.read", "deform"],
+    "execute": [
+      "MorphPlan.open",
+      "MorphSession.dispose",
+      "MorphSession.evaluate",
+      "MorphSession.sample"
+    ],
+    "host": ["MorphSession.subscribe"]
+  },
+  "@everlight/dynamics": {
+    "type": [
+      "Collision",
+      "ContactRule",
+      "ContactSet",
+      "Feature",
+      "Impulse",
+      "Link",
+      "Load",
+      "MeshCollider",
+      "MeshContacts",
+      "MeshHit",
+      "Particle",
+      "SweepHit"
+    ],
+    "analyze": ["dynamics"],
+    "compile": ["compileMeshProjector"]
+  },
+  "@everlight/editor/panels": {
+    "type": [
+      "BoundPanel",
+      "Cause",
+      "Command",
+      "Draft",
+      "EventRow",
+      "EventWindow",
+      "LocalEvent",
+      "NumberField",
+      "PanelPorts",
+      "Plan",
+      "Player",
+      "Read",
+      "Receipt",
+      "RunMetrics",
+      "Sample",
+      "Samples",
+      "Status",
+      "ValuesByOperation"
+    ],
+    "compile": ["defineBoundPanel", "panelPorts", "readBoundPanel", "writePanelKit"]
+  },
+  "@everlight/face": {
+    "type": ["ChannelBinding", "Cue", "FaceFrame", "FaceLayer", "FaceSpec", "Jaw", "VisemeMap"],
+    "declare": ["facial"]
+  },
+  "@everlight/foundation": {
+    "declare": [
+      "button",
+      "components",
+      "day",
+      "fill",
+      "foundation",
+      "meter",
+      "night",
+      "numeric",
+      "tokens"
+    ]
+  },
+  "@everlight/foundation/examples": {
+    "asset": ["./dist/examples.js"]
+  },
+  "@everlight/foundation/tools": {
+    "type": ["InspectorField", "PanelField"],
+    "declare": [
+      "comparison",
+      "draftField",
+      "durability",
+      "inspectionField",
+      "inspectionForm",
+      "inspector",
+      "panelForm",
+      "panelTools",
+      "recordList",
+      "region",
+      "tools",
+      "valueField",
+      "valueInspector"
+    ]
+  },
+  "@everlight/game-ui/dom": {
+    "asset": ["./dist/dom.js"]
+  },
+  "@everlight/game-ui/gpu": {
+    "asset": ["./dist/gpu.js"]
+  },
+  "@everlight/game-ui/portable": {
+    "asset": ["./dist/portable.js"]
+  },
+  "@everlight/game-ui/preview": {
+    "asset": ["./dist/preview.js"]
+  },
+  "@everlight/game-ui/react-dom": {
+    "asset": ["./dist/react-dom.js"]
+  },
+  "@everlight/game-ui/virtual": {
+    "asset": ["./dist/virtual.js"]
+  },
+  "@everlight/kinematics": {
+    "analyze": ["kinematics"]
+  },
+  "@everlight/locomotion": {
+    "type": ["Gait", "Limb"],
+    "declare": ["gait"],
+    "analyze": ["locomotion"]
+  },
+  "@everlight/motion": {
+    "type": [
+      "ApprovedRoot",
+      "ClipCodec",
+      "ClipLoss",
+      "EventPayload",
+      "ExtractedRoot",
+      "JointBinding",
+      "MarkerRule",
+      "MotionCandidate",
+      "MotionClip",
+      "MotionKey",
+      "MotionMarker",
+      "RootAxes",
+      "RootPlacement",
+      "RootSegment",
+      "RootSpan",
+      "StitchPolicy",
+      "StrideAnchor",
+      "StrideResult",
+      "TransitionAction",
+      "TransitionFrame",
+      "TransitionOptions",
+      "TransitionState",
+      "WarpWindow",
+      "WorldLoss",
+      "WorldMetric"
+    ],
+    "declare": ["clip"],
+    "analyze": ["animation", "motion"]
+  },
+  "@everlight/motion-authoring": {
+    "type": ["RecordedFrame", "Take"],
+    "declare": ["animation", "keyframe", "take"]
+  },
+  "@everlight/motion-capture": {
+    "type": ["Calibration", "CaptureSession", "Frame", "Observation", "Packet", "Take"],
+    "analyze": ["CaptureSession.align"],
+    "execute": ["CaptureSession.ingest"],
+    "host": ["capture"]
+  },
+  "@everlight/motion-exchange": {
+    "type": [
+      "BoundSkinAsset",
+      "EvaluatedSurface",
+      "InputProfile",
+      "MotionAsset",
+      "MotionFrame",
+      "MotionJoint",
+      "OutputProfile",
+      "SkinAsset",
+      "SkinSample",
+      "UsdSkelTable"
+    ],
+    "analyze": ["BoundSkinAsset.sample"],
+    "compile": ["exchange"]
+  },
+  "@everlight/motion-inspect": {
+    "type": ["Measurements"],
+    "analyze": ["inspect"]
+  },
+  "@everlight/motion-interaction": {
+    "type": ["Grip", "Participant", "Reservation"],
+    "analyze": ["interaction"]
+  },
+  "@everlight/motion-policy": {
+    "type": [
+      "AsyncProvider",
+      "Memory",
+      "Observation",
+      "Policy",
+      "PolicyBinding",
+      "PolicyClock",
+      "PolicyDecision",
+      "PolicyInstall",
+      "PolicyKernels",
+      "Provider"
+    ],
+    "declare": ["PolicyKernels.define"],
+    "analyze": [
+      "PolicyKernels.accept",
+      "PolicyKernels.infer",
+      "PolicyKernels.prepare",
+      "PolicyKernels.project"
+    ],
+    "host": ["PolicyClock.now", "PolicyClock.schedule", "PolicyInstall.provider", "policy"]
+  },
+  "@everlight/motion-runtime": {
+    "type": ["Candidate", "MotionCost", "MotionEvent", "MotionSnapshot", "MotionSystem", "Request"],
+    "analyze": ["animation", "stream"],
+    "host": ["MotionSystem.step", "MotionSystem.validate", "openMotion"]
+  },
+  "@everlight/motion-search": {
+    "type": ["Features", "MotionRow", "Request", "Statistics"],
+    "declare": ["motionDatabase"],
+    "analyze": ["motionFeature", "motionSearch"]
+  },
+  "@everlight/motion-synthesis": {
+    "type": ["Candidate", "Edge"],
+    "declare": ["intent", "motionField", "motionGraph"],
+    "analyze": ["motion"]
+  },
+  "@everlight/physical-control": {
+    "type": [
+      "Drive",
+      "Hinge",
+      "JointGoal",
+      "JointState",
+      "Mechanism",
+      "Phase",
+      "Recovery",
+      "RecoveryInput"
+    ],
+    "declare": ["ragdoll"],
+    "analyze": ["controller", "physics"]
+  },
+  "@everlight/pose": {
+    "type": ["BoundClip", "LocalPose", "Mask", "PoseDelta", "PosePatch", "PoseTrack", "ResolvedPose"],
+    "declare": ["pose"]
+  },
+  "@everlight/procedural-motion": {
+    "type": ["Spring"],
+    "analyze": ["motion"]
+  },
+  "@everlight/procedural-world": {
+    "type": [
+      "AuthorPorts",
+      "Boundary",
+      "BuildPorts",
+      "BuildRequest",
+      "Candidate",
+      "Change",
+      "Delivery",
+      "Edit",
+      "FrameKey",
+      "Hit",
+      "Limits",
+      "Node",
+      "ProceduralPlan",
+      "Recipe",
+      "WorldCut",
+      "WorldDocument",
+      "WorldInput",
+      "WorldSource"
+    ],
+    "alias": [
+      "AuthorPorts.boundary",
+      "AuthorPorts.discard",
+      "AuthorPorts.produce",
+      "AuthorPorts.save",
+      "BuildPorts.produce",
+      "ProceduralPlan.evaluate",
+      "WorldDocument.active",
+      "WorldDocument.cancel",
+      "WorldDocument.change",
+      "WorldDocument.confirm",
+      "WorldDocument.dispose",
+      "WorldDocument.edit",
+      "WorldDocument.locate",
+      "WorldDocument.pack",
+      "WorldDocument.preview",
+      "WorldDocument.publish",
+      "WorldDocument.redo",
+      "WorldDocument.save",
+      "WorldDocument.stage",
+      "WorldDocument.stageRedo",
+      "WorldDocument.stageUndo",
+      "WorldDocument.text",
+      "WorldDocument.undo",
+      "WorldSource.span",
+      "compileProceduralWorld",
+      "limits",
+      "openRecipe",
+      "openWorldDocument",
+      "packWorldRecipe",
+      "readWorldRecipe",
+      "versions",
+      "worldBudget"
+    ]
+  },
+  "@everlight/procedural-world/authoring": {
+    "type": [
+      "AuthorPorts",
+      "Boundary",
+      "BuildPorts",
+      "BuildRequest",
+      "Candidate",
+      "Change",
+      "Delivery",
+      "Edit",
+      "FrameKey",
+      "Hit",
+      "Limits",
+      "Node",
+      "ProceduralPlan",
+      "Recipe",
+      "WorldCut",
+      "WorldDocument",
+      "WorldInput",
+      "WorldSource"
+    ],
+    "analyze": [
+      "WorldDocument.active",
+      "WorldDocument.locate",
+      "WorldDocument.text",
+      "WorldSource.span"
+    ],
+    "schema": ["limits", "versions"],
+    "compile": ["WorldDocument.pack", "compileProceduralWorld", "packWorldRecipe", "readWorldRecipe"],
+    "execute": [
+      "ProceduralPlan.evaluate",
+      "WorldDocument.cancel",
+      "WorldDocument.change",
+      "WorldDocument.confirm",
+      "WorldDocument.dispose",
+      "WorldDocument.edit",
+      "WorldDocument.preview",
+      "WorldDocument.publish",
+      "WorldDocument.redo",
+      "WorldDocument.save",
+      "WorldDocument.stage",
+      "WorldDocument.stageRedo",
+      "WorldDocument.stageUndo",
+      "WorldDocument.undo"
+    ],
+    "host": [
+      "AuthorPorts.boundary",
+      "AuthorPorts.discard",
+      "AuthorPorts.produce",
+      "AuthorPorts.save",
+      "BuildPorts.produce",
+      "openRecipe",
+      "openWorldDocument",
+      "worldBudget"
+    ]
+  },
+  "@everlight/procedural-world/host": {
+    "type": ["DisplayCut", "GroundGrids", "SeenFrame", "WorldAllocations"],
+    "analyze": ["WorldAllocations.report"],
+    "host": ["WorldAllocations.retain", "worldAllocations", "worldHost"]
+  },
+  "@everlight/procedural-world/runtime": {
+    "type": [
+      "Chassis",
+      "DriveControl",
+      "DriveGround",
+      "DriveInput",
+      "DriveOptions",
+      "DrivePose",
+      "DriveSave",
+      "DriveSession",
+      "DriveState",
+      "DriveWorld",
+      "GroundRequest",
+      "GroundResult",
+      "Support",
+      "VisitReport",
+      "VisitSession"
+    ],
+    "declare": ["talusChassis", "vehicle"],
+    "analyze": [
+      "DriveGround.ground",
+      "DriveGround.layers",
+      "DriveGround.wheelSamples",
+      "DriveSession.cells",
+      "DriveSession.commit",
+      "DriveSession.ground",
+      "DriveSession.recording",
+      "DriveSession.snapshot",
+      "DriveSession.state",
+      "DriveWorld.ground",
+      "DriveWorld.layers",
+      "DriveWorld.wheelSamples",
+      "VisitSession.read",
+      "brakingDistance",
+      "supportAt"
+    ],
+    "schema": ["HZ"],
+    "compile": ["meshLayers"],
+    "execute": [
+      "DriveSession.advance",
+      "DriveSession.change",
+      "DriveSession.control",
+      "DriveSession.dispose",
+      "DriveSession.submit",
+      "DriveSession.tick",
+      "VisitSession.focus",
+      "VisitSession.suspend"
+    ],
+    "host": ["DriveSession.subscribe", "openDrive", "openVisits"]
+  },
+  "@everlight/procedural-world/terrain": {
+    "type": [
+      "Anchor",
+      "Building",
+      "GroundSample",
+      "Landscape",
+      "Obstacle",
+      "Pad",
+      "Point",
+      "Road",
+      "Section",
+      "Site"
+    ],
+    "analyze": [
+      "Landscape.detail",
+      "Landscape.earthwork",
+      "Landscape.ground",
+      "Landscape.height",
+      "Landscape.locateMain",
+      "Landscape.locateSide",
+      "Landscape.original",
+      "Landscape.visible",
+      "Landscape.window",
+      "Road.at",
+      "Road.point",
+      "generateTerrain"
+    ]
+  },
+  "@everlight/rendering/geometry-build": {
+    "type": ["GeometryBuildOptions"],
+    "compile": ["buildVirtualMesh"]
+  },
+  "@everlight/retarget": {
+    "type": ["Anchor", "Mapping", "Pair"],
+    "analyze": ["retarget"]
+  },
+  "@everlight/rigging": {
+    "type": ["Channel", "Control", "Driver", "Parameter", "RigFrame", "RigInput", "RigSpec", "Target"],
+    "declare": ["rig"]
+  },
+  "@everlight/secondary": {
+    "analyze": ["secondary"]
+  },
+  "@everlight/skinning": {
+    "type": [
+      "BindOptions",
+      "Binding",
+      "BoneSegment",
+      "Draft",
+      "Globals",
+      "Grid",
+      "Influence",
+      "Rows",
+      "Seed",
+      "SeedPoint",
+      "SkinMethod"
+    ],
+    "analyze": ["deform", "skin"]
+  },
+  "@everlight/strands": {
+    "type": ["Groom", "Guide", "GuideState", "StrandRoot"],
+    "declare": ["strand"]
+  },
+  "@everlight/tissue": {
+    "type": ["Activation", "Embedded", "Muscle", "Tension", "Tissue"],
+    "declare": ["muscle", "tendon", "tissue"],
+    "analyze": ["deform"]
+  },
+  "@everlight/trajectory": {
+    "type": ["Trajectory", "Waypoint"],
+    "declare": ["trajectory", "xyz"]
+  },
+  "everlight-engine/constraints": {
+    "type": ["ConstraintState", "Residual", "Rule"],
+    "declare": ["constraint"]
+  },
+  "everlight-engine/curves": {
+    "type": ["Curve", "CurveKey", "CurveSpan", "RationalBezier"],
+    "declare": ["curve"]
+  },
+  "everlight-engine/solver": {
+    "type": [
+      "Adapter",
+      "Dof",
+      "Method",
+      "Particles",
+      "PointMass",
+      "Problem",
+      "Solution",
+      "Status",
+      "Variable"
+    ],
+    "declare": ["solver"],
+    "analyze": ["projectDistance", "solveRigidChain"],
+    "host": ["Adapter.evaluate", "Adapter.revision", "Adapter.step", "Adapter.validate"]
+  },
+  "everlight-engine/spatial": {
+    "type": ["FrameKey", "FrameMap", "Mat4", "Plane", "Quat", "TRS", "Vec3"],
+    "analyze": ["frame", "quat", "transform"],
+    "compile": ["requireSpatial"]
+  },
+  "everlight-engine/ui/jsx-dev-runtime": {
+    "type": ["JSX"],
+    "alias": ["Fragment", "jsxDEV"]
+  },
+  "everlight-engine/ui/jsx-runtime": {
+    "type": ["JSX"],
+    "alias": ["jsxs"],
+    "declare": ["Fragment", "jsx"]
+  },
+  "everlight-engine/weights": {
+    "type": ["Adjacency", "FieldSamples", "Weights"],
+    "analyze": ["mask", "weight"]
   }
 }

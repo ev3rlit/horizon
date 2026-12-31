@@ -9,11 +9,12 @@ import type { StructuralChange } from './structure.js'
 const columns = z.record(id, referenceSchema.omit({ entity: true }))
 export type Projection = z.infer<typeof columns>
 
-export function projectColumns(run: Simulation, projection: Projection) {
+export function projectColumns(owner: Simulation | (() => Simulation), projection: Projection) {
   checkTree(projection)
   const fields = Object.entries(columns.parse(projection))
   if (fields.some(([key]) => key === 'id' || key === 'relations')) throw Error('Reserved query column')
   function read(id: string) {
+    const run = typeof owner === 'function' ? owner() : owner
     const descriptions = run.fields(id)
     return Object.fromEntries(
       fields.map(([key, ref]) => {
@@ -44,6 +45,13 @@ type Tracker = {
 }
 
 export class EntityChanges {
+  constructor(
+    private owner: Simulation,
+    private readonly member: (owner: Simulation, key: string) => boolean,
+  ) {}
+  move(owner: Simulation) {
+    this.owner = owner
+  }
   private readonly trackers = new Set<Tracker>()
   private structural?: Set<string>
   private spawned?: Set<string>
@@ -59,16 +67,11 @@ export class EntityChanges {
   get pending() {
     return !!this.structural?.size
   }
-  track(
-    run: Simulation,
-    projection: Projection,
-    visible: (id: string) => boolean,
-    member: (key: string) => boolean,
-  ) {
-    const { read, fields } = projectColumns(run, projection)
+  track(projection: Projection, visible: (id: string) => boolean) {
+    const { read, fields } = projectColumns(() => this.owner, projection)
     if (!fields.length) throw Error('Expected projected columns')
     const required = [...new Set(fields.map(([, ref]) => ref.component))]
-    const initial = run
+    const initial = this.owner
       .query(...required)
       .filter(visible)
       .map((id) => ({ id, ...read(id) }))
@@ -76,11 +79,11 @@ export class EntityChanges {
     const tracker: Tracker = {
       columns: new Set(fields.map(([, ref]) => columnOf(ref))),
       dispose: source.dispose,
-      prepare(ids, spawned) {
+      prepare: (ids, spawned) => {
         const edits: RowEdit[] = []
         for (const id of ids) {
           const current = source.get(id)
-          const eligible = required.every((k) => member(id + '.' + k)) && visible(id)
+          const eligible = required.every((k) => this.member(this.owner, id + '.' + k)) && visible(id)
           if (current && (!eligible || spawned?.has(id))) edits.push({ remove: id })
           if (eligible)
             edits.push(
@@ -102,13 +105,13 @@ export class EntityChanges {
       if (op.kind === 'attach' || op.kind === 'detach') this.structural.add(op.id)
     }
   }
-  publish(
+  install(
     previous: Map<number, number>,
     names: readonly string[],
     values: ArrayLike<number>,
     failed: (e: unknown) => void,
   ) {
-    const prepared = []
+    const prepared: ReturnType<Tracker['prepare']>[] = []
     for (const tracker of this.trackers) {
       const ids = new Set(this.structural)
       for (const [slot, before] of previous) {
@@ -128,12 +131,14 @@ export class EntityChanges {
     }
     this.reset()
     for (const p of prepared) p.install()
-    for (const p of prepared)
-      try {
-        p.notify()
-      } catch (error) {
-        failed(error)
-      }
+    return () => {
+      for (const p of prepared)
+        try {
+          p.notify()
+        } catch (error) {
+          failed(error)
+        }
+    }
   }
   reset() {
     this.structural = undefined

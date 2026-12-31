@@ -308,6 +308,22 @@
       "types": "./dist/core/cpu/worker.d.ts",
       "import": "./dist/core/cpu/worker.js"
     },
+    "./input": {
+      "types": "./dist/core/input/index.d.ts",
+      "import": "./dist/core/input/index.js"
+    },
+    "./device": {
+      "types": "./dist/core/device/index.d.ts",
+      "import": "./dist/core/device/index.js"
+    },
+    "./pattern": {
+      "types": "./dist/core/pattern/index.d.ts",
+      "import": "./dist/core/pattern/index.js"
+    },
+    "./feedback": {
+      "types": "./dist/core/feedback/index.d.ts",
+      "import": "./dist/core/feedback/index.js"
+    },
     "./execution": {
       "types": "./dist/core/execution/index.d.ts",
       "import": "./dist/core/execution/index.js"

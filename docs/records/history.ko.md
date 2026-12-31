@@ -11,6 +11,7 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
+| [Semantic Input System](#semantic-input) | 05에서 병렬 처리 예산과 호스트·워커의 누적 할당량을 검증했다. 실물 장치 시험은 보류하고, 반복 성능은 워커 예열 후 측정한다. 원격 전송과 스트리밍은 후속 범위다. | 2026-12-31 |
 | [Continuous & Composable Authoring System](#continuous-authoring) | 연속적인 월드 저작 환경의 초안을 현재 엔진과 대조하고 피처 제안서로 정리한다. | 2026-12-29 |
 | [범용 함수 합성 캔버스](#범용-함수-합성-캔버스) | 합성 가능한 엔진 함수를 에디터의 공간 캔버스에 직접 놓고 연결하는 방법을 [독립 피처 제안](../features/function-composition-canvas/proposal.ko.md)으로 남긴다. | 2026-12-27 |
 | [선언형 절차적 머티리얼](#선언형-절차적-머티리얼) | [기존 구현](../features/procedural-material/progress.ko.md)과 [01 분석](../features/procedural-material/catalog/analysis.ko.md)을 바탕으로 Poly Haven 878개와 추가 재료군의 [03 통합 구현과 검증 범위](../features/procedural-material/catalog/progress.ko.md), [04B 추가 개선](../features/procedural-material/catalog/development.ko.md#micro)을 기록한다. | 2026-12-29 |
@@ -56,6 +57,30 @@
 | [기술 데모 기획과 제작](#기술-데모-기획과-제작) | 모든 기술 데모에서 대표 장면의 설득력과 엔진 선언의 재현·재사용 가능성을 실행 시험과 구분해 검증한다. | 2026-12-27 |
 | [Git 작업](../../rules/git/README.md) | `main`에서 커밋한다. 요청 없이 브랜치를 만들거나 바꾸지 않는다. | 2026-12-25 |
 | [개발 모드 선택](../../rules/development-mode/README.md) | 피처 전체를 설계한 뒤 한 번의 Ultra 요청으로 모든 페이즈를 구현한다. 통합 후 Persistent 개선과 Ultra 최종 검증을 진행한다. | 2026-12-26 |
+
+<a id="semantic-input"></a>
+
+## Semantic Input System
+
+**제안서 작성·검토 요청(2026-12-31).** 사용자가 [전달한 초안](../features/semantic-input/original.ko.txt)의 함수명과 실행 모델이 현재 코드와 다를 수 있어, 실제 구현에 대조한 [제안서](../features/semantic-input/proposal.ko.md)를 피처 폴더에 저장하도록 요청했다. 외부 입력 계약·가상 입력·사건 버퍼를 포함하고 원격 전송과 스트리밍은 후속 Remote Runtime에서 다룬다.
+
+**검토 제안.** [공개 API 대조와 재현](../features/semantic-input/review.ko.md)을 근거로 기존 계산과 질의, UI·GAS를 연결하는 방안을 제시했다. 입력 문법·전달 정책과 [P0~P2의 인수 기준·실험 한도](../features/semantic-input/acceptance.ko.md)는 설계 후보로 남긴다.
+
+**다음 작업 제안(2026-12-31).** 기존 피처의 개발 순서에 맞춰 [단계별 계획](../features/semantic-input/development.ko.md)과 [모드별 프롬프트](../features/semantic-input/prompt.ko.md)를 정리했다. [01 Ultra](../features/semantic-input/prompt.ko.md#analysis)에서 수집부터 게임의 응답까지 확인하고, 02 Max에서 P0~P2를 함께 설계한 뒤 03 Ultra 한 번으로 통합 구현한다.
+
+**02 Max 통합 설계 요청(2026-12-31).** 사용자가 [01 분석](../features/semantic-input/analysis.ko.md)에 이은 통합 설계를 요청했다. [02 설계안](../features/semantic-input/contract.ko.md)은 원본별 판본 고정, UI 제출 주체, 입력 수명과 시한, 복구 및 [인수 사례 25개의 기대 기록](../features/semantic-input/contract.ko.md#cases)을 정리한다. 다음 작업은 [03 Ultra 통합 구현](../features/semantic-input/prompt.ko.md#implementation)이다.
+
+**03 Ultra 통합 구현 요청(2026-12-31).** 사용자가 [통합 구현](../features/semantic-input/prompt.ko.md#implementation)을 요청했다. 장치·해석·게임 소비·도구를 연결했다. [03 실행 기록](../features/semantic-input/progress.ko.md)에 자동 시험과 실기 범위, 저장소 전체 검사 결과를 구분했다. 실기와 회귀가 남아 03을 이어 간다.
+
+**03 Ultra 보완 검증 요청(2026-12-31).** 사용자가 통합 구현의 보완 검증을 요청했다. 입력 권한 상실, 조건 전파, 동시 편집과 장기 기록 복원을 검증하고 [수정 전후 결과와 남은 실기](../features/semantic-input/progress.ko.md#supplement)를 정리했다. 04의 정식 성능 측정과 개선은 별도 단계로 유지한다.
+
+**03 Ultra 검증 범위 조정(2026-12-31).** 사용자가 실물 장치가 필요한 시험은 일단 제외하고 [전체 테스트 실패 8건과 공개 API 미분류 427건](../features/semantic-input/progress.ko.md#repository)을 해결하도록 요청했다. 실제 장치와 OS 한글 입력기에서만 확인할 수 있는 동작은 [별도 검증 항목](../features/semantic-input/progress.ko.md#resume)으로 남긴다.
+
+**04 Persistent 실행 조건 조정(2026-12-31).** 사용자가 [성능 측정과 개선](../features/semantic-input/measurements.ko.md)을 검증 포함 30분 이내로 제한했다. 워커를 시작하는 비용이 반복 실행 비교에 섞이지 않도록 [측정 기준](../features/semantic-input/contract.ko.md#measure)을 수정했다. 예열 때 만든 워커 두 개가 실제로 재사용된 작업만 비교하고, 매번 드는 요청·전달·병합 비용은 포함한다.
+
+**05 Ultra 최종 교차 검증 범위(2026-12-31).** 사용자가 [최종 교차 검증](../features/semantic-input/verification.ko.md)을 요청하면서 실물 장치가 필요한 시험은 일단 제외했다. 자동 시험에서 장치 모형·합성 입력과 실제 브라우저·워커 실행을 구분한다. 04의 원자료를 재검산하고 수정한 재생 경로를 다시 측정하되 04의 개선 한도는 유지한다.
+
+**05 Ultra 잔여 검증 요청(2026-12-31).** 사용자가 실물 장치 시험은 계속 제외하고 병렬 처리 기준 미달과 정확한 할당량 측정 문제를 해결하도록 요청했다. [04의 성능 기준과 소진한 한도](../features/semantic-input/measurements.ko.md)는 유지한다. 05에서 두 문제에 해당하는 실행·측정 경로를 수정하고, [예열한 워커의 성능과 호스트·워커별 V8 누적량](../features/semantic-input/performance-verification.ko.md)을 별도로 검증했다.
 
 <a id="continuous-authoring"></a>
 

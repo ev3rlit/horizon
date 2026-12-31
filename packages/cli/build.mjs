@@ -40,6 +40,8 @@ const api = new Map([
   ['tasks', 'tasks'],
   ['ui', 'ui'],
   ['context', 'context'],
+  ['input', 'input'],
+  ['device', 'device'],
   ['context-tools', 'context-tools'],
   ['localization', 'localization'],
   ['domains', 'domains'],
@@ -206,7 +208,7 @@ try {
   // types. Resolve its package spelling before walking the public graph.
   await writeFile(
     join(generated, 'core.d.ts'),
-    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type { TrialPool } from 'everlight-engine/trials'\nexport type { AudioPort } from 'everlight-engine/audio'\nexport type { Renderer, World } from 'everlight-engine/core'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
+    "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type { TrialPool } from 'everlight-engine/trials'\nexport type { Session as InputSession, Permission as InputPermission } from 'everlight-engine/input'\nexport type { AudioPort } from 'everlight-engine/audio'\nexport type { Renderer, World } from 'everlight-engine/core'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
   )
   // Both runtime adapters expose the same SDK types. Keep the smaller command
   // adapter on the public type boundary when publishing the protocol declarations.

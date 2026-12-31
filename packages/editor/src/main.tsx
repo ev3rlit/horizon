@@ -92,6 +92,9 @@ function ChooseWorld({
             <Columns2 />
             시네마틱 편집
           </a>
+          <a className="button" href="./?sample=semantic-input">
+            <Layers /> 입력 매핑 편집기
+          </a>
           <a className="button" href="./?sample=red-mesa">
             <Globe />
             TALUS · 붉은 고원
@@ -165,6 +168,14 @@ async function launch(file?: File) {
       if (!closed) {
         document.title = '연속 월드 저작 · Everlight'
         root.render(<Authoring />)
+      }
+      return
+    }
+    if (sample === 'semantic-input') {
+      const { InputEditor } = await import('./semantic-input')
+      if (!closed) {
+        document.title = '입력 매핑 편집기 · Everlight'
+        root.render(<InputEditor />)
       }
       return
     }

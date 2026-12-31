@@ -134,11 +134,15 @@ export class CommandBoundary {
   #overflowed = false
   #reporting = false
   #diagnosticViolation = false
+  #changed = false
+  #deferred = false
+  #drainDepth = 0
   constructor(
     readonly limit = 10000,
     readonly onOverflow: () => void = () => {},
     readonly guard: () => void = () => {},
     readonly diagnostics?: Diagnostics,
+    private readonly commits?: { defer(): boolean; settle(): void },
   ) {
     integer(limit, 1)
     if (
@@ -205,6 +209,7 @@ export class CommandBoundary {
       error = e
     }
     if (root) this.drain()
+    else if (this.#draining && this.#frames.length === this.#drainDepth + 1) this.settle()
     if (this.diagnostics) {
       const ended = this.diagnosticClock()
       this.#reporting = true
@@ -276,6 +281,16 @@ export class CommandBoundary {
   }
   committed() {
     for (const f of this.#frames) f.committed = true
+    if (this.commits && !this.commits.defer()) this.#changed = true
+  }
+  private settle() {
+    if (!this.#changed) return
+    this.#changed = false
+    try {
+      this.commits!.settle()
+    } catch (error) {
+      this.report(error)
+    }
   }
   enqueue(notifications: readonly (() => void)[], continuation?: () => void) {
     this.#queue.push({
@@ -309,16 +324,37 @@ export class CommandBoundary {
   flush() {
     if (!this.#draining) this.drain()
   }
+  /** Deliver a clock sample's queued notices only after the owning game has
+   * installed that tick's other inputs. Caller reports errors after commit. */
+  resume(failed: (error: unknown) => void) {
+    if (!this.#deferred || this.#draining) return
+    this.#deferred = false
+    const before = this.#errors.length
+    this.drain()
+    if (!this.busy) for (let i = before; i < this.#errors.length; i++) failed(this.#errors[i])
+  }
   discard() {
     this.#queue = []
   }
   private drain() {
+    if (this.#deferred || this.commits?.defer()) {
+      this.#deferred = true
+      return
+    }
+    this.settle()
+    this.#drainDepth = this.#frames.length
     this.#draining = true
     try {
       while (this.#queue.length) {
         const b = this.#queue.shift()!
-        for (const cb of b.notifications) this.observe(cb, b.operationId)
-        if (b.continuation) this.observe(b.continuation, b.operationId)
+        for (const cb of b.notifications) {
+          this.observe(cb, b.operationId)
+          this.settle()
+        }
+        if (b.continuation) {
+          this.observe(b.continuation, b.operationId)
+          this.settle()
+        }
       }
     } catch (e) {
       this.#errors.push({

@@ -17,6 +17,30 @@ export type ProcessorHost = {
   simulation(): Simulation
   commands(hooks?: { guard?: () => void; onOverflow?: () => void }): CommandBoundary
   publish(name: string, value: unknown): void
+  /** Re-evaluate a change outside the game clock, e.g. a visibility revision.
+   * The optional update runs only after the owner accepts the request. */
+  invalidate?(apply?: () => void): void
+}
+/** One committed input prefix, shared by every participating processor.
+ * Sequence is local to the owning simulation. Restore resumes the saved position. */
+export type CommitReceipt = Readonly<{
+  sequence: number
+  tick: number
+  cause: 'initial' | 'restore' | 'game' | 'command' | 'invalidate'
+  outputs: readonly Readonly<Output>[]
+}>
+
+// Borrow the existing write journal only during installation. It is cleared
+// after delivery and must never become part of a saved or public receipt.
+type ColumnJournal = {
+  owner: Simulation
+  previous: ReadonlyMap<number, number>
+  names: readonly string[]
+}
+const journals = new WeakMap<CommitReceipt, ColumnJournal>()
+export function committedColumns(receipt: CommitReceipt, owner: Simulation) {
+  const journal = journals.get(receipt)
+  return journal?.owner === owner ? journal : undefined
 }
 export type ProcessorNotice = Readonly<{
   processor: string
@@ -42,6 +66,11 @@ export interface ProcessorInstance<T> {
   /** Pure. A later stage may extend this batch or fail and keep the earlier prefix.
    * A clock sample also projects an empty batch so time-only changes can settle. */
   project?(tick: number, outputs: readonly Readonly<Output>[]): ProcessorProjection | undefined
+  /** Install reads after raw projections and tracked rows. The returned
+   * notification runs only once every participant has installed its reads. */
+  settle?(receipt: CommitReceipt): void | (() => void)
+  /** Consume installed reads at the same commit, before any external notice. */
+  consume?(receipt: CommitReceipt): void | (() => void)
   output?(entity: string, name: string, value: number): void
   save(): DataValue
   dispose(): void
@@ -168,6 +197,10 @@ export class Partitions {
   private sampling = false
   readonly receivers: ((output: Output) => void)[] = []
   private readonly projections: NonNullable<ProcessorInstance<unknown>['project']>[] = []
+  private readonly observers: NonNullable<ProcessorInstance<unknown>['settle']>[] = []
+  private position?: { sequence: number; tick: number; generation: number }
+  private reading = false
+  private advancing = false
   private pending: ProcessorProjection[] = []
   private readonly samples = new Map<string, () => number>()
   private readonly boundary: CommandBoundary
@@ -175,6 +208,7 @@ export class Partitions {
   constructor(
     owner: Simulation,
     readonly plans: readonly Linked[],
+    private readonly checkOwner: (owner: Simulation) => void,
     private deliver?: (notice: ProcessorNotice) => void,
     saved?: ProcessorState,
     sequence?: number,
@@ -194,6 +228,12 @@ export class Partitions {
         for (const guard of guards) guard()
       },
       plans.find(({ plan }) => plan.commands?.diagnostics)?.plan.commands?.diagnostics,
+      {
+        defer: () => this.advancing,
+        settle: () => {
+          if (this.position) this.finish('command', [], (error) => this.boundary.report(error))
+        },
+      },
     )
     try {
       for (const [index, { id, version, plan }] of plans.entries()) {
@@ -202,6 +242,12 @@ export class Partitions {
         const instance = plan.open(
           {
             simulation: () => this.owner,
+            invalidate: (apply) => {
+              this.checkOwner(this.owner)
+              this.checkIdle()
+              if (!this.position) throw new EngineFault(issue('processor.busy'))
+              this.publishCurrent('invalidate', apply)
+            },
             commands: (hooks) => {
               if (hooks?.guard) guards.push(hooks.guard)
               if (hooks?.onOverflow) overflow.push(hooks.onOverflow)
@@ -215,12 +261,16 @@ export class Partitions {
         this.instances.set(id, instance)
         if (instance.nextTick) this.alarms.push({ id, read: instance.nextTick.bind(instance) })
         if (instance.project) this.projections.push(instance.project.bind(instance))
+        if (instance.settle) this.observers.push(instance.settle.bind(instance))
         if (instance.output)
           this.receivers.push(({ entity, name, value }) => instance.output!(entity, name, value))
         for (const sample of plan.samples ?? [])
           this.samples.set(keyOf(sample.signal), () => sample.read(instance.api))
       }
-      for (const instance of this.instances.values()) instance.connect?.((key) => this.get(key))
+      for (const instance of this.instances.values()) {
+        instance.connect?.((key) => this.get(key))
+        if (instance.consume) this.observers.push(instance.consume.bind(instance))
+      }
       // Rebinding subscriptions can use commands internally. Only published
       // command numbers survive a restore, regardless of registration order.
       if (sequence !== undefined) this.boundary.restoreSequence(sequence)
@@ -231,6 +281,51 @@ export class Partitions {
   }
   private invalid(): never {
     throw new EngineFault(issue('snapshot.processor', { phase: 'validation', path: ['processors'] }))
+  }
+  /** Called after the Simulation has bound these partitions and initialized fields. */
+  start(saved?: { commitSequence?: number }) {
+    if (saved && (saved.commitSequence !== undefined) !== Boolean(this.observers.length)) this.invalid()
+    if (!this.observers.length) return
+    this.position = {
+      sequence: saved?.commitSequence ?? 0,
+      tick: this.owner.tick,
+      generation: this.owner.generation,
+    }
+    this.finish(saved ? 'restore' : 'initial', [], (error) => {
+      throw error
+    })
+  }
+  get observes() {
+    return this.position !== undefined
+  }
+  get installing() {
+    return this.reading
+  }
+  get unsettled() {
+    return (
+      this.position &&
+      (this.owner.tick !== this.position.tick || this.owner.generation !== this.position.generation)
+    )
+  }
+  /** A committed action outside a game flush still delivers to every reader.
+   * A failing observer cannot erase or replay that action. */
+  private publishCurrent(cause: 'game' | 'invalidate', apply?: () => void) {
+    let failure: EngineFault | undefined
+    this.finish(
+      cause,
+      [],
+      (error) => {
+        failure ??= new EngineFault(
+          issue('delivery.failed', {
+            phase: 'effect',
+            context: { committed: true, tick: this.owner.tick },
+            cause: asIssue(error, 'effect', 'delivery.receiver'),
+          }),
+        )
+      },
+      apply,
+    )
+    if (failure) throw failure
   }
   move(owner: Simulation, deliver?: (notice: ProcessorNotice) => void) {
     this.owner = owner
@@ -288,18 +383,82 @@ export class Partitions {
     // Only replace the last accepted prefix if every projection succeeded.
     this.pending = next
   }
-  settle(failed: (error: unknown) => void) {
+  private finish(
+    cause: CommitReceipt['cause'],
+    outputs: readonly Output[],
+    failed: (error: unknown) => void,
+    apply?: () => void,
+    journal?: ColumnJournal,
+  ) {
+    const position = this.position!
+    this.sampling = true
+    try {
+      apply?.()
+      if (cause !== 'initial' && cause !== 'restore') position.sequence++
+      position.tick = this.owner.tick
+      position.generation = this.owner.generation
+      const receipt = Object.freeze({
+        sequence: position.sequence,
+        tick: position.tick,
+        cause,
+        outputs: Object.freeze(outputs.slice()),
+      })
+      const publications: (() => void)[] = []
+      this.reading = true
+      if (journal) journals.set(receipt, journal)
+      try {
+        for (const settle of this.observers) {
+          try {
+            const publish = settle(receipt)
+            if (publish) publications.push(publish)
+          } catch (error) {
+            failed(error)
+          }
+        }
+      } finally {
+        if (journal) journals.delete(receipt)
+      }
+      for (const publish of publications) {
+        try {
+          publish()
+        } catch (error) {
+          failed(error)
+        }
+      }
+    } finally {
+      this.reading = false
+      this.sampling = false
+    }
+  }
+  settle(
+    failed: (error: unknown) => void,
+    outputs: readonly Output[],
+    changed: boolean,
+    installRows?: () => () => void,
+    journal?: ColumnJournal,
+  ) {
     const batch = this.pending
     this.pending = []
     let installed = 0
-    for (const candidate of batch) {
-      try {
-        candidate.commit()
-        batch[installed++] = candidate
-      } catch (error) {
-        failed(error)
+    let notifyRows: (() => void) | undefined
+    // A visibility predicate is a read. It must not start an actor command
+    // against a half-installed game while a row source is being prepared.
+    this.sampling = this.observes
+    try {
+      for (const candidate of batch) {
+        try {
+          candidate.commit()
+          batch[installed++] = candidate
+        } catch (error) {
+          failed(error)
+        }
       }
+      notifyRows = installRows?.()
+    } finally {
+      this.sampling = false
     }
+    if (this.observes && (changed || outputs.length || installed || this.unsettled))
+      this.finish('game', outputs, failed, undefined, journal)
     for (let i = 0; i < installed; i++) {
       try {
         batch[i].publish?.()
@@ -307,6 +466,8 @@ export class Partitions {
         failed(error)
       }
     }
+    notifyRows?.()
+    if (this.observes) this.boundary.resume(failed)
   }
   get<T>(key: Pick<Processor<T>, 'id' | 'version'> & Partial<Processor<T>>): T {
     const instance = this.instances.get(key.id)
@@ -317,7 +478,7 @@ export class Partitions {
     return instance.api as T
   }
   sample(signal: Ref) {
-    this.checkIdle()
+    if (!this.installing) this.checkIdle()
     const value = this.samples.get(keyOf(signal))?.()
     if (value === undefined || !Number.isFinite(value))
       throw new EngineFault(issue('processor.sample', { context: { name: keyOf(signal) } }))
@@ -330,14 +491,24 @@ export class Partitions {
       checkTree(state, 4_000_000, 76)
       return { id, version, state: structuredClone(state) }
     })
-    return { processors, commandSequence: this.boundary.sequence }
+    return {
+      processors,
+      commandSequence: this.boundary.sequence,
+      ...(this.position && { commitSequence: this.position.sequence }),
+    }
   }
   beforeSample(tick: number, committed: () => void) {
     for (const instance of this.instances.values()) {
       const action = instance.beforeSample?.(tick)
       if (action) {
         committed()
-        action()
+        const previous = this.position?.sequence
+        try {
+          action()
+        } finally {
+          // A nested command may have already published this old-clock action.
+          if (previous !== undefined && this.position?.sequence === previous) this.publishCurrent('game')
+        }
       }
     }
   }
@@ -351,19 +522,24 @@ export class Partitions {
       // The clock is already visible. Skipping the rest would silently lose
       // their deadlines since a retry at the same tick does not resample time.
       let failure: EngineFault | undefined
-      for (const { id, commit } of changes) {
-        try {
-          commit()
-        } catch (error) {
-          if (failure) continue
-          const problem = asIssue(error, 'runtime', 'processor.commit')
-          failure = new EngineFault(
-            issue(problem.code, {
-              ...problem,
-              context: { ...problem.context, id, committed: true },
-            }),
-          )
+      this.advancing = this.observes
+      try {
+        for (const { id, commit } of changes) {
+          try {
+            commit()
+          } catch (error) {
+            if (failure) continue
+            const problem = asIssue(error, 'runtime', 'processor.commit')
+            failure = new EngineFault(
+              issue(problem.code, {
+                ...problem,
+                context: { ...problem.context, id, committed: true },
+              }),
+            )
+          }
         }
+      } finally {
+        this.advancing = false
       }
       if (failure) throw failure
     }
@@ -371,6 +547,8 @@ export class Partitions {
   // A failed release is reported after every owner is closed. During a
   // rollback the validated branch still takes over at the same boundary.
   dispose() {
+    this.position = undefined
+    this.observers.length = 0
     this.deliver = undefined
     this.receivers.length = 0
     this.projections.length = 0

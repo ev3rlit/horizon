@@ -18,6 +18,7 @@ import { planResources } from './plan-explanations.js'
 import { observations } from './observations.js'
 import { outputs } from './outputs.js'
 import { measure } from './measures.js'
+import { inputResources } from './semantic-input.js'
 import { field } from './fields.js'
 import { surfaces } from './surfaces.js'
 import { controllers } from './controllers.js'
@@ -85,6 +86,7 @@ export { operationSchema, responseSchema } from './command-schema.js'
 export * from './registry.js'
 export type { ArgumentCondition } from './conditions.js'
 export { execute } from './service.js'
+export { inputResources, type InputHost } from './semantic-input.js'
 export { createInterfaceRegistry, type InterfaceExchange, type InterfaceRequest } from './interface.js'
 
 export function createRegistry(...extensions: Resource[]) {
@@ -114,6 +116,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...telemetryResources,
     outputs,
     measure,
+    ...(extensions.some((resource) => resource.kind === 'input') ? [] : inputResources()),
     field,
     surfaces,
     controllers,

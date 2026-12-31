@@ -107,6 +107,16 @@ export function batchPlan(
     const path = shape.error.issues[0].path.map((k) => (typeof k === 'number' ? k : String(k)))
     reject(path[0] === 'adapter' ? 'adapter' : 'unsupported', path)
   }
+  return linkBatch(find, source, saved)
+}
+
+// The policy job already owns a detached, schema-checked and frozen source.
+// Linking remains per admission: adapters, authorizations and resume data can change.
+export function linkBatch(
+  find: ReturnType<typeof register>,
+  source: ExecutionBatchSource,
+  saved?: ExecutionBatchSnapshot,
+) {
   const adapter = find(source.adapter)
   const { document, registry, sessions } = source
   const plan = take(compileExecution(document, registry))

@@ -36,6 +36,34 @@ function refused(r: Result<unknown>, code: string) {
   assert.equal(r.error.code, code, JSON.stringify(r.error))
   return r.error
 }
+test('a policy job owns immutable data but obtains fresh admission on every open', async () => {
+  const original = seriesAdapter()
+  const values: e.ExecutionData[] = []
+  const adapter: e.ExecutionAdapter = {
+    ...original,
+    validate(config) {
+      values.push(config)
+      return original.validate(values.length === 1 ? 1 : null)
+    },
+  }
+  const owner = { scope: { id: 'North', generation: 1 }, config: { samples: [1, -0] } }
+  const declaration = e.batch(compile(), source.adapter, [owner])
+  owner.config.samples[0] = 100
+  const host = e.host(undefined, e.adapters(adapter))
+  try {
+    const session = take(await host.open(declaration))
+    await session.close()
+    refused(await host.open(declaration), 'series.shape')
+    assert.equal(values.length, 2)
+    assert.deepEqual(values[0], { samples: [1, -0] })
+    assert.equal(values[0], values[1])
+    assert.ok(Object.isFrozen(values[0]))
+    assert.ok(Object.isFrozen((values[0] as typeof owner.config).samples))
+    assert.equal(host.inspect().used, 0)
+  } finally {
+    await host.close()
+  }
+})
 test('P2.1 CPU hints, absent entries and hard requirements', async () => {
   for (const [i, n] of [NaN, 1, 2, 4, 8, 10, 16, 32].entries()) {
     const h = e.host(undefined, platform(n).workers(entry), adapters)
