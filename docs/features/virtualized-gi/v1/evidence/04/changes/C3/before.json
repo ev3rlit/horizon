@@ -1,0 +1,10 @@
+{
+  "id": "C3",
+  "at": "2026-12-31T13:11:23.463Z",
+  "baseline": {
+    "packages/rendering/src/lighting/receivers-source.ts": "5e2aea48d2f80adf184436ce9179e15db1f59a6e5e383974a7a05679eaba06b1",
+    "packages/rendering/src/lighting/receivers-geometry.ts": "e6c66b19a4a059cc76baebdd666a24977658580beca8bda33e16fef1be3dddc7",
+    "packages/rendering/src/lighting/receivers.ts": "648ba15ae101373a26007a510caf29b86d098b5481e8ff0662c8ab13f3db04cc",
+    "packages/rendering/tests/virtualized-gi/p2-lineage.test.ts": null
+  }
+}

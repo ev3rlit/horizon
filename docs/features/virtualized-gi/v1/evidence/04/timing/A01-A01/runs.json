@@ -1,0 +1,3662 @@
+[
+  {
+    "file": "webgl2-basin-1.json.gz",
+    "id": "basin",
+    "api": "webgl2",
+    "trial": "1",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:52:17.905Z",
+    "end": "2026-12-31T12:52:57.322Z",
+    "hash": "81ed92655551065e9f15521c1f8f9a47b80bc542a1b093b040862f5940d7df18",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 140.29254605618317,
+          "p95": 10.745000004768372,
+          "ties": 16,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.300000011920929,
+          "p99": 14.825000047683716
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 139.4927430795876,
+          "p95": 10.810000002384186,
+          "ties": 20,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.344999969005585,
+          "p99": 14.959999978542328
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 140.05534036460477,
+          "p95": 10.764999985694885,
+          "ties": 21,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.444999992847443,
+          "p99": 15.1700000166893
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "2892139836934a8a94d63b0bd44e5d28422f56a484776651c48ed64fe8cf648d",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 139.73252590302252,
+          "p95": 10.605000019073486,
+          "ties": 14,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.290000021457672,
+          "p99": 14.985000014305115
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      }
+    ],
+    "first": {
+      "readyMs": 17.195000052452087,
+      "doneMs": 8500.570000052452,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-basin-2.json.gz",
+    "id": "basin",
+    "api": "webgl2",
+    "trial": "2",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:11:47.948Z",
+    "end": "2026-12-31T13:12:30.111Z",
+    "hash": "73eedb9ee958755ffa536999efed2ddd0b48d28210b636a9136d10268654b8a6",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 134.44843883731187,
+          "p95": 10.389999985694885,
+          "ties": 7,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 15.814999997615814,
+          "p99": 20.12000000476837
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 132.67922536644815,
+          "p95": 10.300000011920929,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 17.060000002384186,
+          "p99": 18.2049999833107
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 134.60613197415782,
+          "p95": 10.259999990463257,
+          "ties": 2,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.555000007152557,
+          "p99": 17.92500001192093
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "2892139836934a8a94d63b0bd44e5d28422f56a484776651c48ed64fe8cf648d",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 130.26742870484813,
+          "p95": 10.409999966621399,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 17.57499998807907,
+          "p99": 18.969999969005585
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      }
+    ],
+    "first": {
+      "readyMs": 16.540000021457672,
+      "doneMs": 8827.430000007153,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-basin-3.json.gz",
+    "id": "basin",
+    "api": "webgl2",
+    "trial": "3",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T14:03:18.027Z",
+    "end": "2026-12-31T14:04:00.583Z",
+    "hash": "a89dc0590a77bf0c35a9821e6238882cff61d6319a86ffd25e39fcc9abcf4dd4",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 126.12541497252457,
+          "p95": 10.504999995231628,
+          "ties": 1,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 17.80000001192093,
+          "p99": 18.30000001192093
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 125.01488789960176,
+          "p95": 10.649999976158142,
+          "ties": 5,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.01500004529953,
+          "p99": 18.665000021457672
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 127.48283458784111,
+          "p95": 10.425000011920929,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 17.714999973773956,
+          "p99": 18.12000000476837
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "2892139836934a8a94d63b0bd44e5d28422f56a484776651c48ed64fe8cf648d",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 127.90954180216279,
+          "p95": 10.235000014305115,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 17.964999973773956,
+          "p99": 18.450000047683716
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 206545948
+      }
+    ],
+    "first": {
+      "readyMs": 22.805000007152557,
+      "doneMs": 8857.894999980927,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-basin-fhd-1.json.gz",
+    "id": "basin-fhd",
+    "api": "webgl2",
+    "trial": "1",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:45:49.627Z",
+    "end": "2026-12-31T12:46:27.256Z",
+    "hash": "5a5b03d90371a7bc1c12bf43fe16793a3a8ffd1b6486fd947f00904c4f059b8f",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 155.3314998886603,
+          "p95": 11.5,
+          "ties": 47,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.509999990463257,
+          "p99": 15.269999980926514
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 155.07972370397863,
+          "p95": 11.159999966621399,
+          "ties": 43,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.389999985694885,
+          "p99": 14.77999997138977
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 149.36038854429987,
+          "p95": 11.044999957084656,
+          "ties": 45,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.314999997615814,
+          "p99": 15.099999964237213
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "385007be2cb71fa44c29103bd2933ec820dd4190d28e4b5990ec8ae3a6b3c6cd",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 147.6722620560564,
+          "p95": 11.084999978542328,
+          "ties": 45,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.264999985694885,
+          "p99": 15.100000023841858
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      }
+    ],
+    "first": {
+      "readyMs": 15.965000033378601,
+      "doneMs": 8434.605000019073,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-basin-fhd-2.json.gz",
+    "id": "basin-fhd",
+    "api": "webgl2",
+    "trial": "2",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:02:20.569Z",
+    "end": "2026-12-31T13:02:59.455Z",
+    "hash": "0ab4e77932398459283dc6fe6c58faa77ef9272f5696aaa72d8049b83f4b04c1",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 148.52180523127532,
+          "p95": 11.604999959468842,
+          "ties": 54,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.360000014305115,
+          "p99": 15.540000021457672
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 145.8450391392275,
+          "p95": 11.375,
+          "ties": 44,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.700000047683716,
+          "p99": 18.25499999523163
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 143.00659938633186,
+          "p95": 10.910000026226044,
+          "ties": 28,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.394999980926514,
+          "p99": 18.110000014305115
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "385007be2cb71fa44c29103bd2933ec820dd4190d28e4b5990ec8ae3a6b3c6cd",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 144.49792497694963,
+          "p95": 11.260000050067902,
+          "ties": 41,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.384999990463257,
+          "p99": 15.325000047683716
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      }
+    ],
+    "first": {
+      "readyMs": 13.214999973773956,
+      "doneMs": 8728.2349999547,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-basin-fhd-3.json.gz",
+    "id": "basin-fhd",
+    "api": "webgl2",
+    "trial": "3",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:40:55.311Z",
+    "end": "2026-12-31T13:41:33.558Z",
+    "hash": "1f1baa7d246b4a28782e77d918c5951b4b441275ec219b8d6fa441828b34f267",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 146.69053703150635,
+          "p95": 9.9549999833107,
+          "ties": 11,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 13.334999978542328,
+          "p99": 13.870000004768372
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 148.21808466661153,
+          "p95": 9.930000007152557,
+          "ties": 17,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 13.235000014305115,
+          "p99": 13.65499997138977
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 146.79775699617895,
+          "p95": 10.009999990463257,
+          "ties": 18,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 13.3299999833107,
+          "p99": 16.655000030994415
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "385007be2cb71fa44c29103bd2933ec820dd4190d28e4b5990ec8ae3a6b3c6cd",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 147.92077700466749,
+          "p95": 9.875,
+          "ties": 17,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 13.284999966621399,
+          "p99": 13.735000014305115
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 171280876
+      }
+    ],
+    "first": {
+      "readyMs": 13.534999966621399,
+      "doneMs": 8604.30999994278,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-detail-1.json.gz",
+    "id": "detail",
+    "api": "webgl2",
+    "trial": "1",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:54:29.579Z",
+    "end": "2026-12-31T12:55:10.938Z",
+    "hash": "c87121e0ef8dad08053b0a939f8c49bbb984c7649fd2d89bad24659d8f04b8fc",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 129.28899146489314,
+          "p95": 11.01500004529953,
+          "ties": 2,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 15.089999973773956,
+          "p99": 18.240000009536743
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 131.03747416566137,
+          "p95": 10.949999988079071,
+          "ties": 1,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.964999973773956,
+          "p99": 18.125
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 130.01197050432347,
+          "p95": 10.960000038146973,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.98499995470047,
+          "p99": 15.414999961853027
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "d70b9404a1270a67dc980328b4ad28d6ff787f660745effdeb81634f18568414",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 130.1973694339025,
+          "p95": 10.939999997615814,
+          "ties": 1,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 15.020000040531158,
+          "p99": 18.205000042915344
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      }
+    ],
+    "first": {
+      "readyMs": 17.669999957084656,
+      "doneMs": 8693.019999980927,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-detail-2.json.gz",
+    "id": "detail",
+    "api": "webgl2",
+    "trial": "2",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:15:56.548Z",
+    "end": "2026-12-31T13:16:50.054Z",
+    "hash": "c17791b038ef3373078c349483b973bf14b17e6787ec6f06e5c25f7d327e3280",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 89.33336066765517,
+          "p95": 19.100000023841858,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 34.57499998807907,
+          "p99": 48.06999999284744
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 1,
+          "p50": 55.018431,
+          "p95": 55.018431,
+          "max": 55.018431
+        },
+        "allocated": 204351948
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 78.12512733412078,
+          "p95": 23.334999978542328,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 40.41499996185303,
+          "p99": 46.68000000715256
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 94.54163415005537,
+          "p95": 18.26500004529953,
+          "ties": 1,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 30.759999990463257,
+          "p99": 35.2950000166893
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "d70b9404a1270a67dc980328b4ad28d6ff787f660745effdeb81634f18568414",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 97.9552021845194,
+          "p95": 14.844999969005585,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 23.1700000166893,
+          "p99": 26.480000019073486
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      }
+    ],
+    "first": {
+      "readyMs": 24.384999990463257,
+      "doneMs": 9081.049999952316,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-detail-3.json.gz",
+    "id": "detail",
+    "api": "webgl2",
+    "trial": "3",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T14:13:21.309Z",
+    "end": "2026-12-31T14:14:07.937Z",
+    "hash": "c021ba197113e2608da928ab10ef84e1b92519ad994e989615cb366fda3b0677",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 104.49214492326459,
+          "p95": 14.199999988079071,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 22.044999957084656,
+          "p99": 22.875
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 106.27565895787295,
+          "p95": 14.009999990463257,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 21.694999992847443,
+          "p99": 22.649999976158142
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 106.51394236361911,
+          "p95": 14.145000040531158,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 21.8299999833107,
+          "p99": 22.62999999523163
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "d70b9404a1270a67dc980328b4ad28d6ff787f660745effdeb81634f18568414",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 107.77485398309882,
+          "p95": 14.104999959468842,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 21.839999973773956,
+          "p99": 22.719999969005585
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 204351948
+      }
+    ],
+    "first": {
+      "readyMs": 22.17500001192093,
+      "doneMs": 8903.335000038147,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-tower-1.json.gz",
+    "id": "tower",
+    "api": "webgl2",
+    "trial": "1",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:48:41.203Z",
+    "end": "2026-12-31T12:49:11.560Z",
+    "hash": "e477bd4c72505df974d9c770154cd31d8dd833fa0b566597e9edcadc870d803e",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 103.91382234504783,
+          "p95": 13.550000011920929,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.615000009536743,
+          "p99": 21.980000019073486
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 106.16048246196623,
+          "p95": 14.459999978542328,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 19.24500000476837,
+          "p99": 22.4650000333786
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 103.79516406897547,
+          "p95": 13.555000007152557,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.660000026226044,
+          "p99": 22.314999997615814
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "53d2e6b2ad05fc12b0d445eb48581d9144c7afe37150582547ee68c3c0aacbf4",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 103.87043788139394,
+          "p95": 14.2950000166893,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.615000009536743,
+          "p99": 22.024999976158142
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      }
+    ],
+    "first": {
+      "readyMs": 13.649999976158142,
+      "doneMs": 1481.25,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-tower-2.json.gz",
+    "id": "tower",
+    "api": "webgl2",
+    "trial": "2",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:06:36.438Z",
+    "end": "2026-12-31T13:07:06.948Z",
+    "hash": "a5def5b1d2eadb0a1845afbb9e4d7a3ef16813405854843df2222af4234aa308",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 103.4197561940379,
+          "p95": 14.105000019073486,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.740000009536743,
+          "p99": 21.924999952316284
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 104.38193626281604,
+          "p95": 14.010000050067902,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.75499999523163,
+          "p99": 22.134999990463257
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 101.21215277847037,
+          "p95": 14.125,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 20.4099999666214,
+          "p99": 23.7950000166893
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "53d2e6b2ad05fc12b0d445eb48581d9144c7afe37150582547ee68c3c0aacbf4",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 103.84613440282962,
+          "p95": 14.304999947547913,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.509999990463257,
+          "p99": 22.039999961853027
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      }
+    ],
+    "first": {
+      "readyMs": 16.47000002861023,
+      "doneMs": 1425.3349999785423,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-tower-3.json.gz",
+    "id": "tower",
+    "api": "webgl2",
+    "trial": "3",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:58:06.372Z",
+    "end": "2026-12-31T13:58:42.281Z",
+    "hash": "3f861a95a99700becd78ab835c2f85d885f2076b046448d65da28a6a817fbc95",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 90.43109471364765,
+          "p95": 14.490000009536743,
+          "ties": 2,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 22.375,
+          "p99": 25.990000009536743
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 83.45235062297319,
+          "p95": 15.105000019073486,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 26.44999998807907,
+          "p99": 27.694999992847443
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 87.29165794058659,
+          "p95": 14.780000030994415,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 26.080000042915344,
+          "p99": 28.790000021457672
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "53d2e6b2ad05fc12b0d445eb48581d9144c7afe37150582547ee68c3c0aacbf4",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 91.22981984270339,
+          "p95": 14.289999961853027,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 22.4650000333786,
+          "p99": 25.455000042915344
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 124857388
+      }
+    ],
+    "first": {
+      "readyMs": 41.25999999046326,
+      "doneMs": 1779.910000026226,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-tower-fhd-1.json.gz",
+    "id": "tower-fhd",
+    "api": "webgl2",
+    "trial": "1",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:43:36.971Z",
+    "end": "2026-12-31T12:44:05.898Z",
+    "hash": "327eebfd00a3150cec56b6666edbeda18b03e22110ff33cb8ace338c799b4002",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 105.25006038393056,
+          "p95": 10.849999964237213,
+          "ties": 2,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.42500001192093,
+          "p99": 19.1700000166893
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 108.54542339060905,
+          "p95": 14.344999969005585,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.310000002384186,
+          "p99": 20.474999964237213
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 108.94971114688892,
+          "p95": 14.425000011920929,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.264999985694885,
+          "p99": 18.555000007152557
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "7e06a15290aba0f71b596cc3040ba03e2de0014eb65230e9b93aca44de387094",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 108.33338355716086,
+          "p95": 14.379999995231628,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.334999978542328,
+          "p99": 18.865000009536743
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      }
+    ],
+    "first": {
+      "readyMs": 13.115000009536743,
+      "doneMs": 718.6100000143051,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-tower-fhd-2.json.gz",
+    "id": "tower-fhd",
+    "api": "webgl2",
+    "trial": "2",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:59:07.832Z",
+    "end": "2026-12-31T12:59:37.535Z",
+    "hash": "dbf0d243633eeeb91fcae3430d555cd918c74bc6bbde7acba3887316fb134ca3",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 106.19309567639712,
+          "p95": 14.040000021457672,
+          "ties": 1,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.37999999523163,
+          "p99": 19.274999976158142
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 108.64547500631666,
+          "p95": 14.185000002384186,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.240000009536743,
+          "p99": 18.85999995470047
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 107.65866364027633,
+          "p95": 10.835000038146973,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.389999985694885,
+          "p99": 19.02000004053116
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "7e06a15290aba0f71b596cc3040ba03e2de0014eb65230e9b93aca44de387094",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 107.11838145485488,
+          "p95": 14.394999980926514,
+          "ties": 0,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.4200000166893,
+          "p99": 21.634999990463257
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      }
+    ],
+    "first": {
+      "readyMs": 13.149999976158142,
+      "doneMs": 1470.1499999761581,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgl2-tower-fhd-3.json.gz",
+    "id": "tower-fhd",
+    "api": "webgl2",
+    "trial": "3",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:26:37.700Z",
+    "end": "2026-12-31T13:27:45.537Z",
+    "hash": "9056ecaec88e000445d158fcb8a76d9bc35a5521a3049f5028cee57fc63224c8",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 57.17502874647891,
+          "p95": 27.87000000476837,
+          "ties": 0,
+          "rate": false
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 44.21000003814697,
+          "p99": 53.80000001192093
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 52.49389822300103,
+          "p95": 28.259999990463257,
+          "ties": 0,
+          "rate": false
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 48.6350000500679,
+          "p99": 53.33499997854233
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 52.09188022357768,
+          "p95": 28.139999985694885,
+          "ties": 0,
+          "rate": false
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 48.139999985694885,
+          "p99": 56.514999985694885
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7e06a15290aba0f71b596cc3040ba03e2de0014eb65230e9b93aca44de387094",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 39.6220639238166,
+          "p95": 38.60499995946884,
+          "ties": 0,
+          "rate": false
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 66.6700000166893,
+          "p99": 74.93000000715256
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "allocated": 105911788
+      }
+    ],
+    "first": {
+      "readyMs": 20.1599999666214,
+      "doneMs": 1972.7849999666214,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-basin-1.json.gz",
+    "id": "basin",
+    "api": "webgpu",
+    "trial": "1",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:50:23.264Z",
+    "end": "2026-12-31T12:50:57.490Z",
+    "hash": "521ed0aeed1c9cceaaf2736119a1de0d32eba282ba80eb95439c9e691c968c2f",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 194.7308908476868,
+          "p95": 10.425000011920929,
+          "ties": 261,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.705000042915344,
+          "p99": 13.0799999833107
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 3.735552,
+          "p95": 3.93216,
+          "max": 7.86432
+        },
+        "allocated": 214027932
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 196.15011076057473,
+          "p95": 10.319999992847443,
+          "ties": 324,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.6700000166893,
+          "p99": 11.019999980926514
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 361,
+          "p50": 3.735552,
+          "p95": 3.9321599999999997,
+          "max": 3.9976960000000004
+        },
+        "allocated": 214027932
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 197.06944848079152,
+          "p95": 10.349999964237213,
+          "ties": 323,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.660000026226044,
+          "p99": 9.569999992847443
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "2892139836934a8a94d63b0bd44e5d28422f56a484776651c48ed64fe8cf648d",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 3.735552,
+          "p95": 3.93216,
+          "max": 4.194304
+        },
+        "allocated": 214027932
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 197.20241360394954,
+          "p95": 10.355000019073486,
+          "ties": 313,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.689999997615814,
+          "p99": 9.23499995470047
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 359,
+          "p50": 3.735552,
+          "p95": 3.93216,
+          "max": 4.58752
+        },
+        "allocated": 214027932
+      }
+    ],
+    "first": {
+      "readyMs": 16.6350000500679,
+      "doneMs": 8842.905000030994,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-basin-2.json.gz",
+    "id": "basin",
+    "api": "webgpu",
+    "trial": "2",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:09:53.420Z",
+    "end": "2026-12-31T13:10:28.975Z",
+    "hash": "dea1c226d9d875628e402337f9a5f1906a0cb00ac4ca71ba534cb816695cf1c6",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 189.33882828436188,
+          "p95": 10.805000007152557,
+          "ties": 264,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 9.02999997138977,
+          "p99": 13.689999997615814
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 3.866624,
+          "p95": 4.194303999999999,
+          "max": 7.929856000000001
+        },
+        "allocated": 214027932
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 189.5419753744073,
+          "p95": 10.764999985694885,
+          "ties": 323,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 9.064999997615814,
+          "p99": 13.514999985694885
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 3.866624,
+          "p95": 4.128767999999999,
+          "max": 4.390912
+        },
+        "allocated": 214027932
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 191.28445248422892,
+          "p95": 10.73499995470047,
+          "ties": 315,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 9,
+          "p99": 13.314999997615814
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "2892139836934a8a94d63b0bd44e5d28422f56a484776651c48ed64fe8cf648d",
+        "completedFrames": 720,
+        "main": {
+          "n": 365,
+          "p50": 3.866624,
+          "p95": 4.128768,
+          "max": 4.653056
+        },
+        "allocated": 214027932
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 191.79394021856433,
+          "p95": 10.680000007152557,
+          "ties": 320,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 9.019999980926514,
+          "p99": 13.790000021457672
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 3.866624,
+          "p95": 4.128768,
+          "max": 4.784127999999999
+        },
+        "allocated": 214027932
+      }
+    ],
+    "first": {
+      "readyMs": 12.294999957084656,
+      "doneMs": 9258.649999976158,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-basin-3.json.gz",
+    "id": "basin",
+    "api": "webgpu",
+    "trial": "3",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:59:27.751Z",
+    "end": "2026-12-31T14:00:07.155Z",
+    "hash": "d0fb35fb9b45c3c18ffd2fc3b5f135f9abcd897c12c5b70daf1b5ac5679c04e7",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 151.63881700533372,
+          "p95": 14.915000021457672,
+          "ties": 250,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 13.389999985694885,
+          "p99": 17.87000000476837
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 366,
+          "p50": 4.390911999999999,
+          "p95": 7.53664,
+          "max": 12.845056
+        },
+        "allocated": 214027932
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 144.38432335703902,
+          "p95": 15.534999966621399,
+          "ties": 316,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14,
+          "p99": 18.0450000166893
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 4.653055999999999,
+          "p95": 7.7987839999999995,
+          "max": 8.650752
+        },
+        "allocated": 214027932
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 145.9828820364131,
+          "p95": 15.480000019073486,
+          "ties": 310,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 13.959999978542328,
+          "p99": 18.310000002384186
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "2892139836934a8a94d63b0bd44e5d28422f56a484776651c48ed64fe8cf648d",
+        "completedFrames": 720,
+        "main": {
+          "n": 366,
+          "p50": 4.521984,
+          "p95": 7.733247999999999,
+          "max": 9.895936
+        },
+        "allocated": 214027932
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 154.80526079463465,
+          "p95": 14.594999969005585,
+          "ties": 318,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 12.990000009536743,
+          "p99": 17.2600000500679
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "5f74f37c2ea531042f098658696db4f613de30fd7f66d4da5281fde25ac83fcc",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 4.2598400000000005,
+          "p95": 7.208960000000001,
+          "max": 8.388608
+        },
+        "allocated": 214027932
+      }
+    ],
+    "first": {
+      "readyMs": 15.860000014305115,
+      "doneMs": 9193.365000009537,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-basin-fhd-1.json.gz",
+    "id": "basin-fhd",
+    "api": "webgpu",
+    "trial": "1",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:44:43.532Z",
+    "end": "2026-12-31T12:45:16.969Z",
+    "hash": "f5251b63bd619a1d66b46c7a1e84f1937fbfe61b2513620a6baf26219088f36e",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 210.94818126770744,
+          "p95": 9.680000007152557,
+          "ties": 322,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.024999976158142,
+          "p99": 11.585000038146973
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 3.473408,
+          "p95": 3.670016,
+          "max": 7.86432
+        },
+        "allocated": 176858980
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 211.42363975088125,
+          "p95": 9.665000021457672,
+          "ties": 315,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.0450000166893,
+          "p99": 8.189999997615814
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 3.473408,
+          "p95": 3.60448,
+          "max": 3.801088
+        },
+        "allocated": 176858980
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 210.29786835894907,
+          "p95": 9.680000007152557,
+          "ties": 321,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.050000011920929,
+          "p99": 12.305000007152557
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "385007be2cb71fa44c29103bd2933ec820dd4190d28e4b5990ec8ae3a6b3c6cd",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 3.473408,
+          "p95": 3.670016,
+          "max": 4.390911999999999
+        },
+        "allocated": 176858980
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 212.37599708197527,
+          "p95": 9.620000004768372,
+          "ties": 326,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.040000021457672,
+          "p99": 8.414999961853027
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 361,
+          "p50": 3.473408,
+          "p95": 3.6700160000000004,
+          "max": 5.111808
+        },
+        "allocated": 176858980
+      }
+    ],
+    "first": {
+      "readyMs": 15.125,
+      "doneMs": 9000.774999976158,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-basin-fhd-2.json.gz",
+    "id": "basin-fhd",
+    "api": "webgpu",
+    "trial": "2",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:01:38.401Z",
+    "end": "2026-12-31T13:02:12.892Z",
+    "hash": "ccf1733c51606b5fb57d91b1b8774242930d2af8ea142943a031cad827bfeb76",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 205.53868143648384,
+          "p95": 9.944999992847443,
+          "ties": 263,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.2049999833107,
+          "p99": 10.134999990463257
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 3.473408,
+          "p95": 3.670016,
+          "max": 7.864320000000001
+        },
+        "allocated": 176858980
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 208.16806313963076,
+          "p95": 9.794999957084656,
+          "ties": 326,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.129999995231628,
+          "p99": 8.675000011920929
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 3.473408,
+          "p95": 3.6700160000000004,
+          "max": 3.735552
+        },
+        "allocated": 176858980
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 191.7967541271858,
+          "p95": 11.495000004768372,
+          "ties": 335,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 9.774999976158142,
+          "p99": 10.645000040531158
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "385007be2cb71fa44c29103bd2933ec820dd4190d28e4b5990ec8ae3a6b3c6cd",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 3.60448,
+          "p95": 4.784128,
+          "max": 5.57056
+        },
+        "allocated": 176858980
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 193.5996338019533,
+          "p95": 11.160000026226044,
+          "ties": 326,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 10.050000011920929,
+          "p99": 12.900000035762787
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 365,
+          "p50": 3.60448,
+          "p95": 4.718592,
+          "max": 5.636096
+        },
+        "allocated": 176858980
+      }
+    ],
+    "first": {
+      "readyMs": 9.1700000166893,
+      "doneMs": 8885.285000026226,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-basin-fhd-3.json.gz",
+    "id": "basin-fhd",
+    "api": "webgpu",
+    "trial": "3",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:28:35.486Z",
+    "end": "2026-12-31T13:29:23.778Z",
+    "hash": "368944f1a7d5201a0edfd86f859a4cd3abfd1dcf315a8c70db6023a35e85f466",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 194.575958369162,
+          "p95": 10.935000002384186,
+          "ties": 250,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 9.024999976158142,
+          "p99": 12.735000014305115
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 3.538944,
+          "p95": 4.194303999999999,
+          "max": 7.995392
+        },
+        "allocated": 176858980
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 195.75865326517598,
+          "p95": 10.480000019073486,
+          "ties": 310,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.769999980926514,
+          "p99": 13.180000007152557
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 3.538944,
+          "p95": 4.128768,
+          "max": 4.390912
+        },
+        "allocated": 176858980
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 198.2904002898665,
+          "p95": 10.525000035762787,
+          "ties": 322,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.769999980926514,
+          "p99": 13.129999995231628
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "385007be2cb71fa44c29103bd2933ec820dd4190d28e4b5990ec8ae3a6b3c6cd",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 3.538944,
+          "p95": 4.128768000000001,
+          "max": 10.878975999999998
+        },
+        "allocated": 176858980
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 198.60260006671365,
+          "p95": 10.574999988079071,
+          "ties": 312,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 8.810000002384186,
+          "p99": 12.759999990463257
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "b9a3b77ee5c1b775b7d2677200b8ec490fa26134bd414c32f8e25384ea39c67b",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 3.538944,
+          "p95": 3.9976960000000004,
+          "max": 4.25984
+        },
+        "allocated": 176858980
+      }
+    ],
+    "first": {
+      "readyMs": 11.319999992847443,
+      "doneMs": 9901.785000026226,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-detail-1.json.gz",
+    "id": "detail",
+    "api": "webgpu",
+    "trial": "1",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:53:00.183Z",
+    "end": "2026-12-31T12:53:38.648Z",
+    "hash": "bced3ff628f0d72874d1402fd516a684c04680e0f32061cffa210a19edf662a2",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 158.08886177160326,
+          "p95": 12.914999961853027,
+          "ties": 246,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 11.285000026226044,
+          "p99": 17
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 366,
+          "p50": 4.980736000000001,
+          "p95": 5.24288,
+          "max": 6.619135999999999
+        },
+        "allocated": 211717084
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 158.43512808709104,
+          "p95": 12.865000009536743,
+          "ties": 324,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 11.285000026226044,
+          "p99": 16.814999997615814
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 4.980736,
+          "p95": 5.24288,
+          "max": 5.439488
+        },
+        "allocated": 211717084
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 159.11884894476262,
+          "p95": 12.834999978542328,
+          "ties": 320,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 11.180000007152557,
+          "p99": 16.69999998807907
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "d70b9404a1270a67dc980328b4ad28d6ff787f660745effdeb81634f18568414",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 4.980736,
+          "p95": 5.24288,
+          "max": 6.094847999999999
+        },
+        "allocated": 211717084
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 158.94683902571327,
+          "p95": 12.835000038146973,
+          "ties": 318,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 11.235000014305115,
+          "p99": 16.780000030994415
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 361,
+          "p50": 4.980736,
+          "p95": 5.24288,
+          "max": 5.5705599999999995
+        },
+        "allocated": 211717084
+      }
+    ],
+    "first": {
+      "readyMs": 8.584999978542328,
+      "doneMs": 9225.914999961853,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-detail-2.json.gz",
+    "id": "detail",
+    "api": "webgpu",
+    "trial": "2",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:14:08.961Z",
+    "end": "2026-12-31T13:14:55.478Z",
+    "hash": "ab39a777824ba68a5faebecea598b8f31b7bdfcbb4874ca940fe4e976ff68f96",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 132.03368603423945,
+          "p95": 17.2950000166893,
+          "ties": 262,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 15.639999985694885,
+          "p99": 21.615000009536743
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 365,
+          "p50": 5.505024000000001,
+          "p95": 8.454144,
+          "max": 9.437184
+        },
+        "allocated": 211717084
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 141.73673830149139,
+          "p95": 15.214999973773956,
+          "ties": 325,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 14.074999988079071,
+          "p99": 18.400000035762787
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 5.373952,
+          "p95": 6.160384,
+          "max": 8.650751999999999
+        },
+        "allocated": 211717084
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 143.75112461625955,
+          "p95": 14.694999992847443,
+          "ties": 321,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 12.879999995231628,
+          "p99": 17.725000023841858
+        },
+        "throughput": "pass",
+        "display": "unknown",
+        "digest": "d70b9404a1270a67dc980328b4ad28d6ff787f660745effdeb81634f18568414",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 5.373952,
+          "p95": 6.160384,
+          "max": 14.221311999999996
+        },
+        "allocated": 211717084
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 85.09223157660692,
+          "p95": 45.689999997615814,
+          "ties": 311,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 46.375,
+          "p99": 53.70999997854233
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 5.8327040000000006,
+          "p95": 21.62688,
+          "max": 29.491200000000003
+        },
+        "allocated": 211717084
+      }
+    ],
+    "first": {
+      "readyMs": 23.12999999523163,
+      "doneMs": 9871.784999966621,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-detail-3.json.gz",
+    "id": "detail",
+    "api": "webgpu",
+    "trial": "3",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T14:06:09.936Z",
+    "end": "2026-12-31T14:06:54.744Z",
+    "hash": "d03544cc0d27d9c4de617dff688c16f8e8e0996ee7d2284688c54b7185f21547",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 119.70813857103094,
+          "p95": 17.57499998807907,
+          "ties": 271,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 15.839999973773956,
+          "p99": 22.75499999523163
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 365,
+          "p50": 5.439488,
+          "p95": 8.716288,
+          "max": 11.010048
+        },
+        "allocated": 211717084
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 119.76057878091493,
+          "p95": 17.655000030994415,
+          "ties": 304,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.37999999523163,
+          "p99": 24.264999985694885
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 368,
+          "p50": 5.5705599999999995,
+          "p95": 8.650752,
+          "max": 10.420224000000001
+        },
+        "allocated": 211717084
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 119.28205145182761,
+          "p95": 18.115000009536743,
+          "ties": 329,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.25,
+          "p99": 21.75499999523163
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "d70b9404a1270a67dc980328b4ad28d6ff787f660745effdeb81634f18568414",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 5.373952000000001,
+          "p95": 7.864319999999999,
+          "max": 9.830400000000001
+        },
+        "allocated": 211717084
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 120.14641486707704,
+          "p95": 17.660000026226044,
+          "ties": 323,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.055000007152557,
+          "p99": 23.2049999833107
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "89ef01de95b54940785ee396d321efb79299993e167decf9fd66bb3c5da3bd62",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 5.505024,
+          "p95": 8.781823999999999,
+          "max": 9.830400000000001
+        },
+        "allocated": 211717084
+      }
+    ],
+    "first": {
+      "readyMs": 13.094999969005585,
+      "doneMs": 9467.40499997139,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-tower-1.json.gz",
+    "id": "tower",
+    "api": "webgpu",
+    "trial": "1",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:47:26.564Z",
+    "end": "2026-12-31T12:47:58.058Z",
+    "hash": "e6569fc6f00c7105d4d9dfeeb7b727362701691df38f84e2b7f720fcb4d79020",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 100.74649086291022,
+          "p95": 20.12999999523163,
+          "ties": 270,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.055000007152557,
+          "p99": 27.350000023841858
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 365,
+          "p50": 8.192,
+          "p95": 8.388608000000001,
+          "max": 14.680063999999998
+        },
+        "allocated": 131510252
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 101.118349253225,
+          "p95": 20.174999952316284,
+          "ties": 329,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.105000019073486,
+          "p99": 18.22000002861023
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 361,
+          "p50": 8.257535999999998,
+          "p95": 8.454144000000001,
+          "max": 8.585216
+        },
+        "allocated": 131510252
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 102.44609646819077,
+          "p95": 19.84500002861023,
+          "ties": 325,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 17.805000007152557,
+          "p99": 26.75
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "53d2e6b2ad05fc12b0d445eb48581d9144c7afe37150582547ee68c3c0aacbf4",
+        "completedFrames": 720,
+        "main": {
+          "n": 366,
+          "p50": 8.060928,
+          "p95": 8.257536,
+          "max": 8.51968
+        },
+        "allocated": 131510252
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 102.5392365891403,
+          "p95": 19.924999952316284,
+          "ties": 317,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 17.924999952316284,
+          "p99": 26.69999998807907
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 366,
+          "p50": 8.192,
+          "p95": 8.388608,
+          "max": 8.51968
+        },
+        "allocated": 131510252
+      }
+    ],
+    "first": {
+      "readyMs": 11.944999992847443,
+      "doneMs": 1932.7150000333786,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-tower-2.json.gz",
+    "id": "tower",
+    "api": "webgpu",
+    "trial": "2",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:03:08.562Z",
+    "end": "2026-12-31T13:03:39.775Z",
+    "hash": "b34f5db47096afd8df37e8309d16fea38336be85888506349682e675aedfa3ad",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 100.13976391286396,
+          "p95": 20.230000019073486,
+          "ties": 309,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.060000002384186,
+          "p99": 18.4099999666214
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 8.257535999999998,
+          "p95": 8.454144,
+          "max": 14.680063999999998
+        },
+        "allocated": 131510252
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 100.38856938669541,
+          "p95": 20.139999985694885,
+          "ties": 325,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.055000007152557,
+          "p99": 18.2049999833107
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 8.257535999999998,
+          "p95": 8.388608000000001,
+          "max": 8.585216
+        },
+        "allocated": 131510252
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 100.95769395192013,
+          "p95": 20.02999997138977,
+          "ties": 321,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 17.884999990463257,
+          "p99": 18
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "53d2e6b2ad05fc12b0d445eb48581d9144c7afe37150582547ee68c3c0aacbf4",
+        "completedFrames": 720,
+        "main": {
+          "n": 361,
+          "p50": 8.191999999999998,
+          "p95": 8.323072,
+          "max": 8.519680000000001
+        },
+        "allocated": 131510252
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 100.24384769083012,
+          "p95": 20.174999952316284,
+          "ties": 311,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.0900000333786,
+          "p99": 18.2849999666214
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 8.257536,
+          "p95": 8.454144,
+          "max": 8.585216
+        },
+        "allocated": 131510252
+      }
+    ],
+    "first": {
+      "readyMs": 12.419999957084656,
+      "doneMs": 1235.1299999952316,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-tower-3.json.gz",
+    "id": "tower",
+    "api": "webgpu",
+    "trial": "3",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:43:05.767Z",
+    "end": "2026-12-31T13:43:39.073Z",
+    "hash": "691b76a4272dee41a85a4afdca80aaf48e8ac818ed6ce11024cebd0b143562af",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 97.80277030805807,
+          "p95": 21.10499995946884,
+          "ties": 250,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.85999995470047,
+          "p99": 19.8299999833107
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 8.519680000000001,
+          "p95": 8.978432,
+          "max": 15.466496000000001
+        },
+        "allocated": 131510252
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 98.36271902453957,
+          "p95": 20.884999990463257,
+          "ties": 319,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.819999992847443,
+          "p99": 27.49500000476837
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 8.519680000000001,
+          "p95": 8.912896,
+          "max": 9.568256
+        },
+        "allocated": 131510252
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 99.25229477845772,
+          "p95": 20.72000002861023,
+          "ties": 328,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 18.62999999523163,
+          "p99": 27.23499995470047
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "53d2e6b2ad05fc12b0d445eb48581d9144c7afe37150582547ee68c3c0aacbf4",
+        "completedFrames": 720,
+        "main": {
+          "n": 365,
+          "p50": 8.388608000000001,
+          "p95": 8.84736,
+          "max": 9.043968
+        },
+        "allocated": 131510252
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 90.01981938381667,
+          "p95": 23.735000014305115,
+          "ties": 319,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 21.985000014305115,
+          "p99": 30.2950000166893
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "b6cb9251704bf815f0351f85f00b34d7bedea8ad6e4a29e096b9ac0ade047342",
+        "completedFrames": 720,
+        "main": {
+          "n": 365,
+          "p50": 8.781823999999999,
+          "p95": 9.699328,
+          "max": 12.058624000000002
+        },
+        "allocated": 131510252
+      }
+    ],
+    "first": {
+      "readyMs": 14.040000021457672,
+      "doneMs": 1910.9850000143051,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-tower-fhd-1.json.gz",
+    "id": "tower-fhd",
+    "api": "webgpu",
+    "trial": "1",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:19:43.654Z",
+    "end": "2026-12-31T12:20:13.292Z",
+    "hash": "cea1dc29b7ab972a21ee50734eaebacbbe4caa8290c551cd1f9b17d1692f83e0",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 108.86393144165942,
+          "p95": 18.64000004529953,
+          "ties": 274,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.52999997138977,
+          "p99": 24.8299999833107
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 7.4711039999999995,
+          "p95": 7.667712,
+          "max": 15.859712
+        },
+        "allocated": 111539556
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 109.66852345586675,
+          "p95": 18.599999964237213,
+          "ties": 317,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.589999973773956,
+          "p99": 16.694999992847443
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 362,
+          "p50": 7.4711039999999995,
+          "p95": 7.667712000000001,
+          "max": 7.798784
+        },
+        "allocated": 111539556
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 109.93606430382735,
+          "p95": 18.5450000166893,
+          "ties": 320,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.47000002861023,
+          "p99": 20.274999976158142
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7e06a15290aba0f71b596cc3040ba03e2de0014eb65230e9b93aca44de387094",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 7.405568,
+          "p95": 7.602176,
+          "max": 7.733248000000001
+        },
+        "allocated": 111539556
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 108.90127849188244,
+          "p95": 18.685000002384186,
+          "ties": 325,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.634999990463257,
+          "p99": 20.774999976158142
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 7.536639999999999,
+          "p95": 7.667712000000001,
+          "max": 7.929856
+        },
+        "allocated": 111539556
+      }
+    ],
+    "first": {
+      "readyMs": 12.02999997138977,
+      "doneMs": 2005.7799999713898,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-tower-fhd-2.json.gz",
+    "id": "tower-fhd",
+    "api": "webgpu",
+    "trial": "2",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T12:55:44.200Z",
+    "end": "2026-12-31T12:56:14.579Z",
+    "hash": "839f8aae7f0bc9c2d51ef5f83b65462ce8ab782d85e0a29dcabfd45206a8040a",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 106.81014978686457,
+          "p95": 18.944999992847443,
+          "ties": 264,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.780000030994415,
+          "p99": 16.914999961853027
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 361,
+          "p50": 7.602176,
+          "p95": 7.798784,
+          "max": 15.794175999999998
+        },
+        "allocated": 111539556
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 107.31095026951917,
+          "p95": 18.855000019073486,
+          "ties": 321,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.805000007152557,
+          "p99": 17.07499998807907
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 7.602176,
+          "p95": 7.733248000000001,
+          "max": 7.929856
+        },
+        "allocated": 111539556
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 107.6448826769445,
+          "p95": 18.835000038146973,
+          "ties": 330,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.705000042915344,
+          "p99": 16.850000023841858
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7e06a15290aba0f71b596cc3040ba03e2de0014eb65230e9b93aca44de387094",
+        "completedFrames": 720,
+        "main": {
+          "n": 361,
+          "p50": 7.536639999999999,
+          "p95": 7.733248,
+          "max": 7.86432
+        },
+        "allocated": 111539556
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 107.3545319961663,
+          "p95": 18.889999985694885,
+          "ties": 322,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 16.759999990463257,
+          "p99": 16.899999976158142
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 359,
+          "p50": 7.602175999999999,
+          "p95": 7.7987839999999995,
+          "max": 7.995392
+        },
+        "allocated": 111539556
+      }
+    ],
+    "first": {
+      "readyMs": 8.824999988079071,
+      "doneMs": 2027.8149999976158,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  },
+  {
+    "file": "webgpu-tower-fhd-3.json.gz",
+    "id": "tower-fhd",
+    "api": "webgpu",
+    "trial": "3",
+    "bundle": "8b175991e8efb14fe52d383ac2cd38f43f8d5d546d83241179783a181ef9c140",
+    "chrome": "159.0.8154.113",
+    "admittedAt": "2026-12-31T13:20:55.934Z",
+    "end": "2026-12-31T13:21:32.948Z",
+    "hash": "21819073669e7518feeb434c8953aabe1d10cbebd7e03b6e8c6a3303256cadeb",
+    "valid": true,
+    "received": 2880,
+    "errors": [],
+    "phases": [
+      {
+        "segment": "cold",
+        "completed": {
+          "fps": 61.37006318810681,
+          "p95": 45.030000030994415,
+          "ties": 262,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 43.94499999284744,
+          "p99": 51.105000019073486
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 15.794176000000002,
+          "p95": 23.986176,
+          "max": 48.103424
+        },
+        "allocated": 111539556
+      },
+      {
+        "segment": "revisit",
+        "completed": {
+          "fps": 102.49078260072373,
+          "p95": 20.555000007152557,
+          "ties": 322,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 19.350000023841858,
+          "p99": 26.009999990463257
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 363,
+          "p50": 7.798784,
+          "p95": 9.240575999999999,
+          "max": 17.629184
+        },
+        "allocated": 111539556
+      },
+      {
+        "segment": "edit",
+        "completed": {
+          "fps": 103.62096919473969,
+          "p95": 19.944999992847443,
+          "ties": 310,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 17.974999964237213,
+          "p99": 25.47000002861023
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7e06a15290aba0f71b596cc3040ba03e2de0014eb65230e9b93aca44de387094",
+        "completedFrames": 720,
+        "main": {
+          "n": 364,
+          "p50": 7.798784000000001,
+          "p95": 8.585216,
+          "max": 9.437184
+        },
+        "allocated": 111539556
+      },
+      {
+        "segment": "undo",
+        "completed": {
+          "fps": 103.90218454661326,
+          "p95": 19.92500001192093,
+          "ties": 330,
+          "rate": true
+        },
+        "presented": null,
+        "submitToDoneMs": {
+          "p95": 17.814999997615814,
+          "p99": 23.560000002384186
+        },
+        "throughput": "fail",
+        "display": "unknown",
+        "digest": "7d11dccd5ff0cedde821689aac312c5fcee9e3103dbae7c6965954de23606c77",
+        "completedFrames": 720,
+        "main": {
+          "n": 361,
+          "p50": 7.798784,
+          "p95": 8.585216,
+          "max": 14.811136000000001
+        },
+        "allocated": 111539556
+      }
+    ],
+    "first": {
+      "readyMs": 20.2950000166893,
+      "doneMs": 2256.8799999952316,
+      "shownMs": null,
+      "afterReadyMs": null
+    }
+  }
+]

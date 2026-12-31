@@ -1,0 +1,52 @@
+{
+  "schema": "lighting.virtual.score.1",
+  "observation": "tower-fhd",
+  "api": "webgpu",
+  "build": "31f63cb239dffc9b3df9d6513dd47fc30350ba27ff80fdfba9582844c36a5dce",
+  "inputs": [
+    "4f5f380329384eba94ecb9a1939dd5571324eb764040a0e18deac11afe80ca72",
+    "c0901f4645858976a3601e39a274f54dd8ab2d52f770e3f8a60a4a9c42782833",
+    "61678d5f2d13ae6cd859fbd2f48940c92b97da7b8caa85a4091801dd8a39c59b",
+    "6144b3d0d7f1e099b00dc4e3be2fc8b23ad9eb98af55f3d9ea8479653fb55b74"
+  ],
+  "coverage": {
+    "visible": 2043463,
+    "covered": 0,
+    "mismatchesA": 2,
+    "mismatchesB": 2,
+    "mismatchesV": 2,
+    "completedMs": 2040.839999973774,
+    "provenance": "not measured",
+    "ratio": 0
+  },
+  "regions": {
+    "full": {
+      "total": {
+        "base": 0.9536538279885102,
+        "next": 0.941413462224286,
+        "noise": 0.0020687828537585126,
+        "signal": 10223021066.814238
+      },
+      "indirect": {
+        "base": 1,
+        "next": 0.5847890751271915,
+        "noise": 0.5000311391282991,
+        "signal": 2853031.1518058283
+      },
+      "hybrid": {
+        "total": {
+          "base": 0.9412781885967465,
+          "next": 0.941413462224286,
+          "noise": 0.0020687828537585126,
+          "signal": 10223021066.814238
+        },
+        "indirect": {
+          "base": 0.585478091877547,
+          "next": 0.5847890751271915,
+          "noise": 0.5000311391282991,
+          "signal": 2853031.1518058283
+        }
+      }
+    }
+  }
+}

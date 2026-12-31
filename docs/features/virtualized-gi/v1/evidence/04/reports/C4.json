@@ -1,0 +1,347 @@
+{
+  "label": "C4",
+  "sessions": 6,
+  "validated": 6,
+  "failures": [],
+  "quality": [
+    {
+      "api": "webgpu",
+      "views": [
+        {
+          "id": "tower-fhd",
+          "visible": 2043463,
+          "covered": 0,
+          "ratio": 0,
+          "mismatchesV": 2,
+          "demanded": 16,
+          "published": 0,
+          "support": 0,
+          "observed": 3442,
+          "deferred": 60147,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 0,
+            "mainMs": 16.384,
+            "jobMs": 0.25,
+            "timer": true,
+            "reason": "foreground"
+          },
+          "startup": 6749.439999997616,
+          "elapsed": 2040.839999973774,
+          "closure": {
+            "channels": 6220800,
+            "outside": 0,
+            "peak": 0.01171875,
+            "worst": 0.967321779672969,
+            "pass": true
+          }
+        },
+        {
+          "id": "basin-fhd",
+          "visible": 879962,
+          "covered": 51,
+          "ratio": 0.000057957048145260816,
+          "mismatchesV": 15,
+          "demanded": 16,
+          "published": 2,
+          "support": 2,
+          "observed": 1695,
+          "deferred": 2318,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 2,
+            "mainMs": 9.633792,
+            "jobMs": 7.929855999999999,
+            "timer": true,
+            "reason": "estimate"
+          },
+          "startup": 13866.305000007153,
+          "elapsed": 2011.1499999761581,
+          "closure": {
+            "channels": 6220800,
+            "outside": 0,
+            "peak": 0.1325531005859375,
+            "worst": 0.9679306154861512,
+            "pass": true
+          }
+        }
+      ],
+      "score": {
+        "structure": [],
+        "desert": []
+      },
+      "criteria": [
+        {
+          "scene": "structure",
+          "unknown": true
+        },
+        {
+          "scene": "desert",
+          "unknown": true
+        }
+      ],
+      "guards": [
+        {
+          "key": "tower-fhd.full",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 0.9536538279885102,
+          "B": 0.9412781885967465,
+          "V": 0.941413462224286,
+          "noise": 0.0020687828537585126
+        },
+        {
+          "key": "basin-fhd.full",
+          "channel": "indirect",
+          "fails": [
+            "B"
+          ],
+          "A": 1,
+          "B": 0.7607543685585667,
+          "V": 0.787447601729921,
+          "noise": 0.4811755510060219
+        }
+      ],
+      "verdict": null
+    },
+    {
+      "api": "webgl2",
+      "views": [
+        {
+          "id": "tower-fhd",
+          "visible": 2043463,
+          "covered": 0,
+          "ratio": 0,
+          "mismatchesV": 2,
+          "demanded": 16,
+          "published": 0,
+          "support": 0,
+          "observed": 3442,
+          "deferred": 60147,
+          "budget": {
+            "allowed": 0,
+            "availableMs": 0,
+            "mainMs": 32.50500005483627,
+            "jobMs": 0.25,
+            "timer": false,
+            "reason": "foreground"
+          },
+          "startup": 6028.879999995232,
+          "elapsed": 2049.4699999690056,
+          "closure": {
+            "channels": 6220800,
+            "outside": 0,
+            "peak": 0.01171875,
+            "worst": 0.967321779672969,
+            "pass": true
+          }
+        }
+      ],
+      "score": {
+        "structure": [],
+        "desert": []
+      },
+      "criteria": [
+        {
+          "scene": "structure",
+          "unknown": true
+        },
+        {
+          "scene": "desert",
+          "unknown": true
+        }
+      ],
+      "guards": [
+        {
+          "key": "tower-fhd.full",
+          "channel": "total",
+          "fails": [
+            "B"
+          ],
+          "A": 0.953653824237941,
+          "B": 0.9412775135584722,
+          "V": 0.9414134602551478,
+          "noise": 0.0020687828537585126
+        }
+      ],
+      "verdict": null
+    }
+  ],
+  "display": [],
+  "timing": [
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "V",
+      "id": "tower-fhd",
+      "sessions": 3,
+      "complete": 3,
+      "validRows": 8640,
+      "partialRows": 0,
+      "unselected": 3,
+      "completedPhases": 12,
+      "ratePassed": 7,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 12,
+        "p50": 60.468898885607324,
+        "p95": 61.22684460785277,
+        "max": 61.22684460785277
+      },
+      "p95Ms": {
+        "n": 12,
+        "p50": 44.12000000476837,
+        "p95": 72.90500003099442,
+        "max": 72.90500003099442
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedFrames": 0,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 3,
+        "p50": 1314.2699999809265,
+        "p95": 1396.6100000143051,
+        "max": 1396.6100000143051
+      },
+      "selection": {
+        "n": 3,
+        "p50": 5658.860000014305,
+        "p95": 6349.454999983311,
+        "max": 6349.454999983311
+      },
+      "initialBound": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "admitted": 5,
+      "published": {
+        "n": 3,
+        "p50": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "bound": 0,
+      "recordedBytes": {
+        "n": 12,
+        "p50": 30170596,
+        "p95": 30170596,
+        "max": 30170596
+      },
+      "resourceBytes": {
+        "n": 12,
+        "p50": 172380388,
+        "p95": 172380388,
+        "max": 172380388
+      },
+      "reasons": {
+        "off": 753,
+        "unmeasured": 6,
+        "foreground": 7875,
+        "ready": 5,
+        "estimate": 1
+      }
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "policy": "V",
+      "id": "basin-fhd",
+      "sessions": 3,
+      "complete": 3,
+      "validRows": 8640,
+      "partialRows": 0,
+      "unselected": 3,
+      "completedPhases": 12,
+      "ratePassed": 12,
+      "cadencePassed": 0,
+      "fps": {
+        "n": 12,
+        "p50": 83.14176422376823,
+        "p95": 92.48296171824514,
+        "max": 92.48296171824514
+      },
+      "p95Ms": {
+        "n": 12,
+        "p50": 31.644999980926514,
+        "p95": 38.89999997615814,
+        "max": 38.89999997615814
+      },
+      "actualPresentation": null,
+      "mainP95": {
+        "n": 1,
+        "p50": 32.993782,
+        "p95": 32.993782,
+        "max": 32.993782
+      },
+      "timedFrames": 1,
+      "updateP95": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "timedUpdateFrames": 0,
+      "startup": {
+        "n": 3,
+        "p50": 7963.884999990463,
+        "p95": 8502.794999957085,
+        "max": 8502.794999957085
+      },
+      "selection": {
+        "n": 3,
+        "p50": 10593.944999992847,
+        "p95": 11614.055000007153,
+        "max": 11614.055000007153
+      },
+      "initialBound": {
+        "n": 3,
+        "p50": 13060.979999959469,
+        "p95": 13302.629999995232,
+        "max": 13302.629999995232
+      },
+      "admitted": 312,
+      "published": {
+        "n": 3,
+        "p50": 22,
+        "p95": 31,
+        "max": 31
+      },
+      "bound": 1535,
+      "recordedBytes": {
+        "n": 12,
+        "p50": 42394832,
+        "p95": 42394832,
+        "max": 42394832
+      },
+      "resourceBytes": {
+        "n": 12,
+        "p50": 237698404,
+        "p95": 237698404,
+        "max": 237698404
+      },
+      "reasons": {
+        "off": 455,
+        "unmeasured": 19,
+        "foreground": 7753,
+        "ready": 361,
+        "estimate": 52
+      }
+    }
+  ]
+}

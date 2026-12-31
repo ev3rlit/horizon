@@ -1,0 +1,27 @@
+{
+  "api": "webgpu",
+  "id": "tower-fhd",
+  "size": [
+    1080,
+    1920
+  ],
+  "source": [
+    "bdacaf45d20e06729bf97b63a3a9b395e72622fc856840673ef90021a1fcbb57",
+    "bdacaf45d20e06729bf97b63a3a9b395e72622fc856840673ef90021a1fcbb57"
+  ],
+  "reference": "c9031a29972c8bb9c3788e7aa01e626c63304cc0c4579128b261a4b33f5e3ee1",
+  "images": {
+    "indirect": "4a81cd4217054deea231fbd481e4499e6966e4e36b5fc98902545dfc46f9875b",
+    "confidence": "3f04b762eecea6c63385a72ffa8496fd46871920059ce11f6935fd81f4bdf177"
+  },
+  "valid": 2043463,
+  "positive": 6346,
+  "high": 3172,
+  "gained": 0,
+  "lost": 0,
+  "unchanged": 0,
+  "absoluteDifference": 0,
+  "lessError": 0,
+  "moreError": 0,
+  "sourceMismatch": 0
+}

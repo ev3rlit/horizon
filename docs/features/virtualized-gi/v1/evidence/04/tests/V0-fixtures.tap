@@ -1,0 +1,167 @@
+TAP version 13
+# Subtest: raw ledger retains both kinds of startup, delayed GPU clocks and missing physical display
+ok 1 - raw ledger retains both kinds of startup, delayed GPU clocks and missing physical display
+  ---
+  duration_ms: 97.926167
+  type: 'test'
+  ...
+# Subtest: raw ledger rejects foreign receipts, changed camera and depth grid, partial passes and false support
+ok 2 - raw ledger rejects foreign receipts, changed camera and depth grid, partial passes and false support
+  ---
+  duration_ms: 206.362625
+  type: 'test'
+  ...
+# Subtest: score keeps legacy comparison and protects both original baselines in a V summary
+ok 3 - score keeps legacy comparison and protects both original baselines in a V summary
+  ---
+  duration_ms: 1894.271875
+  type: 'test'
+  ...
+# Subtest: P3: an absent share stays in the denominator and a child replaces only its own parent
+ok 4 - P3: an absent share stays in the denominator and a child replaces only its own parent
+  ---
+  duration_ms: 1.123083
+  type: 'test'
+  ...
+# Subtest: P2/P3: one 16-address ledger, then two reconstructions of exactly the same moved rows
+ok 5 - P2/P3: one 16-address ledger, then two reconstructions of exactly the same moved rows
+  ---
+  duration_ms: 0.335042
+  type: 'test'
+  ...
+# Subtest: P3: replay the two finest-level drops and protect disjoint parent support
+ok 6 - P3: replay the two finest-level drops and protect disjoint parent support
+  ---
+  duration_ms: 1.794041
+  type: 'test'
+  ...
+# Subtest: P3/P4: previously recorded zero diffuse support can still change reflected light
+ok 7 - P3/P4: previously recorded zero diffuse support can still change reflected light
+  ---
+  duration_ms: 1.290458
+  type: 'test'
+  ...
+# Subtest: P4: cosine-convolved SH, 2% relative and 0.02 absolute limits
+ok 8 - P4: cosine-convolved SH, 2% relative and 0.02 absolute limits
+  ---
+  duration_ms: 0.426084
+  type: 'test'
+  ...
+# Subtest: P4: a direction bin never overrules an unproven path or a missing sample
+ok 9 - P4: a direction bin never overrules an unproven path or a missing sample
+  ---
+  duration_ms: 0.091959
+  type: 'test'
+  ...
+# Subtest: P4: thin-wall on/off difference requires a detectable open signal
+ok 10 - P4: thin-wall on/off difference requires a detectable open signal
+  ---
+  duration_ms: 1.254375
+  type: 'test'
+  ...
+# Subtest: P4: proof is stricter than six cache bits. Revalidate before both complete and commit
+ok 11 - P4: proof is stricter than six cache bits. Revalidate before both complete and commit
+  ---
+  duration_ms: 1.555333
+  type: 'test'
+  ...
+# Subtest: P4: atomic bank, two views, rollback and stale completion after ABA
+ok 12 - P4: atomic bank, two views, rollback and stale completion after ABA
+  ---
+  duration_ms: 0.407084
+  type: 'test'
+  ...
+# Subtest: P4: missing last face, duplicate, cancellation, eviction or device loss cannot publish
+ok 13 - P4: missing last face, duplicate, cancellation, eviction or device loss cannot publish
+  ---
+  duration_ms: 0.575
+  type: 'test'
+  ...
+# Subtest: P4: light changes keep distance. Swept occluders include previously clear paths
+ok 14 - P4: light changes keep distance. Swept occluders include previously clear paths
+  ---
+  duration_ms: 0.487959
+  type: 'test'
+  ...
+# Subtest: P5: the latest accepted view is a demand hint, never a new sector
+ok 15 - P5: the latest accepted view is a demand hint, never a new sector
+  ---
+  duration_ms: 0.124125
+  type: 'test'
+  ...
+# Subtest: P5: one budget across views, claims survive swap and late retirement
+ok 16 - P5: one budget across views, claims survive swap and late retirement
+  ---
+  duration_ms: 0.259042
+  type: 'test'
+  ...
+# Subtest: P5: 720 unique submissions, six native extents, V proof and separate completion and presentation
+ok 17 - P5: 720 unique submissions, six native extents, V proof and separate completion and presentation
+  ---
+  duration_ms: 26.413417
+  type: 'test'
+  ...
+# Subtest: P5: first usable frame and 20 edit/undo events per operation
+ok 18 - P5: first usable frame and 20 edit/undo events per operation
+  ---
+  duration_ms: 0.132334
+  type: 'test'
+  ...
+# Subtest: R: per pixel, reject gaps, overlap, missing tail and other seeds even after resume
+ok 19 - R: per pixel, reject gaps, overlap, missing tail and other seeds even after resume
+  ---
+  duration_ms: 0.257542
+  type: 'test'
+  ...
+# Subtest: P3/P5: independent mask, 2 seconds, linear closure, two-seed comparisons and both regression caps
+ok 20 - P3/P5: independent mask, 2 seconds, linear closure, two-seed comparisons and both regression caps
+  ---
+  duration_ms: 0.38375
+  type: 'test'
+  ...
+# Subtest: P0/P4/P5: two leases, one upload and one allocation, WGSL
+ok 21 - P0/P4/P5: two leases, one upload and one allocation, WGSL
+  ---
+  duration_ms: 16.708792
+  type: 'test'
+  ...
+# Subtest: P0/P4/P5: two leases, one upload and one allocation, GLSL
+ok 22 - P0/P4/P5: two leases, one upload and one allocation, GLSL
+  ---
+  duration_ms: 8.584958
+  type: 'test'
+  ...
+# P0/P2/P5: version, bounds, disjoint ownership, independent display and pending GI, two readers and revocation checked.
+# Subtest: docs/features/virtualized-gi/v1/fixtures/02/sources.mjs
+ok 6 - docs/features/virtualized-gi/v1/fixtures/02/sources.mjs
+  ---
+  duration_ms: 773.875708
+  type: 'test'
+  ...
+# Subtest: P0: no bridge across a depth/normal break, no face-zero sentinel, overflow keeps its turn
+ok 24 - P0: no bridge across a depth/normal break, no face-zero sentinel, overflow keeps its turn
+  ---
+  duration_ms: 2.750958
+  type: 'test'
+  ...
+# Subtest: P1: same inventory, different orders, repeatable ties, one job per address
+ok 25 - P1: same inventory, different orders, repeatable ties, one job per address
+  ---
+  duration_ms: 2.038417
+  type: 'test'
+  ...
+# Subtest: P2: world address survives a certified LOD swap, not a side or origin change
+ok 26 - P2: world address survives a certified LOD swap, not a side or origin change
+  ---
+  duration_ms: 0.255625
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5915.139834

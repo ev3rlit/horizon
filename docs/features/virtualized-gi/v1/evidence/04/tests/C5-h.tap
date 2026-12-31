@@ -1,0 +1,868 @@
+TAP version 13
+# Subtest: the editor and export keep the original scan sampling law when the film changes
+ok 1 - the editor and export keep the original scan sampling law when the film changes
+  ---
+  duration_ms: 10.694584
+  type: 'test'
+  ...
+# Subtest: scan stays at native size for all controls and does not mutate the production declaration
+ok 2 - scan stays at native size for all controls and does not mutate the production declaration
+  ---
+  duration_ms: 20.843958
+  type: 'test'
+  ...
+# Subtest: the web hosts never label a compute render as a native RT API
+ok 3 - the web hosts never label a compute render as a native RT API
+  ---
+  duration_ms: 0.287792
+  type: 'test'
+  ...
+# Subtest: camera travel is pinned to the 02 Node trajectory despite browser sine rounding
+ok 4 - camera travel is pinned to the 02 Node trajectory despite browser sine rounding
+  ---
+  duration_ms: 2.093333
+  type: 'test'
+  ...
+# Subtest: five original and edited cameras, two independent R seeds and 60 Hz motion match the pinned shot keys
+ok 5 - five original and edited cameras, two independent R seeds and 60 Hz motion match the pinned shot keys
+  ---
+  duration_ms: 6983.770041
+  type: 'test'
+  ...
+# Subtest: the host driver keeps one world, drains segment boundaries, and stops on lost device or resize
+ok 6 - the host driver keeps one world, drains segment boundaries, and stops on lost device or resize
+  ---
+  duration_ms: 1146.473792
+  type: 'test'
+  ...
+# Subtest: only explicit pending startup can extend the cold direct display before B is ready
+ok 7 - only explicit pending startup can extend the cold direct display before B is ready
+  ---
+  duration_ms: 0.428209
+  type: 'test'
+  ...
+# Subtest: completed work, physical presentation, short smoke and startup are independent
+ok 8 - completed work, physical presentation, short smoke and startup are independent
+  ---
+  duration_ms: 144.98775
+  type: 'test'
+  ...
+# Subtest: one reduced stage, reordered or incomplete row, bad unit and duplicate completion are rejected
+ok 9 - one reduced stage, reordered or incomplete row, bad unit and duplicate completion are rejected
+  ---
+  duration_ms: 0.775292
+  type: 'test'
+  ...
+# Subtest: raw ranges cannot be duplicated, skipped, denoised or supplied by a single seed
+ok 10 - raw ranges cannot be duplicated, skipped, denoised or supplied by a single seed
+  ---
+  duration_ms: 0.284833
+  type: 'test'
+  ...
+# Subtest: physical checks keep a dark control and unsupported, stale or unobserved pixels out of the pass state
+ok 11 - physical checks keep a dark control and unsupported, stale or unobserved pixels out of the pass state
+  ---
+  duration_ms: 0.38675
+  type: 'test'
+  ...
+# Subtest: linear light is conserved, scored before display, and protected across regions and noise
+ok 12 - linear light is conserved, scored before display, and protected across regions and noise
+  ---
+  duration_ms: 1.548125
+  type: 'test'
+  ...
+# Subtest: Policies and individual provider edits preserve the observation on both routes
+ok 13 - Policies and individual provider edits preserve the observation on both routes
+  ---
+  duration_ms: 5963.677583
+  type: 'test'
+  ...
+# Subtest: Reject a broken producer and out-of-contract policy parameters
+ok 14 - Reject a broken producer and out-of-contract policy parameters
+  ---
+  duration_ms: 9.205625
+  type: 'test'
+  ...
+# Subtest: actual film worlds request stable, distinct multi-level neighbours around visible geometry
+ok 15 - actual film worlds request stable, distinct multi-level neighbours around visible geometry
+  ---
+  duration_ms: 1315.151125
+  type: 'test'
+  ...
+# Subtest: translated, mirrored geometry brackets both sides of its first hit and ignores occluded geometry
+ok 16 - translated, mirrored geometry brackets both sides of its first hit and ignores occluded geometry
+  ---
+  duration_ms: 2.323083
+  type: 'test'
+  ...
+# Subtest: cell addresses use absolute metre coordinates, floor across zero and stable levels
+ok 17 - cell addresses use absolute metre coordinates, floor across zero and stable levels
+  ---
+  duration_ms: 1.161166
+  type: 'test'
+  ...
+# Subtest: two views consume one cube per shared cell, other worlds keep their own tickets
+ok 18 - two views consume one cube per shared cell, other worlds keep their own tickets
+  ---
+  duration_ms: 0.937375
+  type: 'test'
+  ...
+# Subtest: a face cannot be duplicated, skipped, mixed across inputs, or submitted by an obsolete world
+ok 19 - a face cannot be duplicated, skipped, mixed across inputs, or submitted by an obsolete world
+  ---
+  duration_ms: 0.335875
+  type: 'test'
+  ...
+# Subtest: pending writes survive a single detached view, then reject a late completion after slot reuse
+ok 20 - pending writes survive a single detached view, then reject a late completion after slot reuse
+  ---
+  duration_ms: 0.295416
+  type: 'test'
+  ...
+# Subtest: device loss abandons impossible fences and renews the same view demand without stale addresses
+ok 21 - device loss abandons impossible fences and renews the same view demand without stale addresses
+  ---
+  duration_ms: 0.162292
+  type: 'test'
+  ...
+# Subtest: H3 publishes only the requested atlas row, compute=false
+ok 22 - H3 publishes only the requested atlas row, compute=false
+  ---
+  duration_ms: 173.63075
+  type: 'test'
+  ...
+# Subtest: H3 publishes only the requested atlas row, compute=true
+ok 23 - H3 publishes only the requested atlas row, compute=true
+  ---
+  duration_ms: 102.005583
+  type: 'test'
+  ...
+# Subtest: H3 reference integrates 4π steradians and applies each cosine band once
+ok 24 - H3 reference integrates 4π steradians and applies each cosine band once
+  ---
+  duration_ms: 0.616167
+  type: 'test'
+  ...
+# Subtest: H3 high dynamic range storage can recover saturated-band values without clipping
+ok 25 - H3 high dynamic range storage can recover saturated-band values without clipping
+  ---
+  duration_ms: 0.054875
+  type: 'test'
+  ...
+# Subtest: H3 complete measurement fixture runs through the engine on both recording profiles
+ok 26 - H3 complete measurement fixture runs through the engine on both recording profiles
+  ---
+  duration_ms: 21.4535
+  type: 'test'
+  ...
+# Subtest: H3 an override changes only the visibility provider and restores it on both routes
+ok 27 - H3 an override changes only the visibility provider and restores it on both routes
+  ---
+  duration_ms: 84.484541
+  type: 'test'
+  ...
+# Subtest: H4 horizon changes only the current eye, has no history, and round trips as a single role, compute=true
+ok 28 - H4 horizon changes only the current eye, has no history, and round trips as a single role, compute=true
+  ---
+  duration_ms: 900.058375
+  type: 'test'
+  ...
+# Subtest: H4 horizon changes only the current eye, has no history, and round trips as a single role, compute=false
+ok 29 - H4 horizon changes only the current eye, has no history, and round trips as a single role, compute=false
+  ---
+  duration_ms: 633.227042
+  type: 'test'
+  ...
+# Subtest: H4 invalid horizon bounds and duplicate providers are rejected; measurements reject foreign light
+ok 30 - H4 invalid horizon bounds and duplicate providers are rejected; measurements reject foreign light
+  ---
+  duration_ms: 68.464292
+  type: 'test'
+  ...
+# Subtest: H4 removing diffuse visibility retains independent box depth rejection
+ok 31 - H4 removing diffuse visibility retains independent box depth rejection
+  ---
+  duration_ms: 45.767041
+  type: 'test'
+  ...
+# Subtest: H4 a removable sky meter reads only this view and leaves linear snapshots untouched
+ok 32 - H4 a removable sky meter reads only this view and leaves linear snapshots untouched
+  ---
+  duration_ms: 382.532125
+  type: 'test'
+  ...
+# Subtest: H4 linear snapshots retain E before light and total before post, hybrid=false compute=false
+ok 33 - H4 linear snapshots retain E before light and total before post, hybrid=false compute=false
+  ---
+  duration_ms: 471.848958
+  type: 'test'
+  ...
+# Subtest: H4 linear snapshots retain E before light and total before post, hybrid=true compute=false
+ok 34 - H4 linear snapshots retain E before light and total before post, hybrid=true compute=false
+  ---
+  duration_ms: 475.955375
+  type: 'test'
+  ...
+# Subtest: H4 linear snapshots retain E before light and total before post, hybrid=false compute=true
+ok 35 - H4 linear snapshots retain E before light and total before post, hybrid=false compute=true
+  ---
+  duration_ms: 294.1045
+  type: 'test'
+  ...
+# Subtest: H4 linear snapshots retain E before light and total before post, hybrid=true compute=true
+ok 36 - H4 linear snapshots retain E before light and total before post, hybrid=true compute=true
+  ---
+  duration_ms: 469.903375
+  type: 'test'
+  ...
+# Subtest: H4 visible sky and emissive radiance are E, open sky on a surface is included in D
+ok 37 - H4 visible sky and emissive radiance are E, open sky on a surface is included in D
+  ---
+  duration_ms: 135.374125
+  type: 'test'
+  ...
+# Subtest: H4 forwards the top-left pixel region for every requested layer and reports one contributing row
+ok 38 - H4 forwards the top-left pixel region for every requested layer and reports one contributing row
+  ---
+  duration_ms: 39.741416
+  type: 'test'
+  ...
+# Subtest: H4 refuses an undeclared supplier, missing verification feature or corrupt readback
+ok 39 - H4 refuses an undeclared supplier, missing verification feature or corrupt readback
+  ---
+  duration_ms: 117.1565
+  type: 'test'
+  ...
+# Subtest: H4 very small emission cannot create a negative direct residual on a dark wall
+ok 40 - H4 very small emission cannot create a negative direct residual on a dark wall
+  ---
+  duration_ms: 24.679708
+  type: 'test'
+  ...
+# Subtest: ordered cell queries ignore empty, parallel, eye-containing, clipped and transparent boxes even across tree splits
+ok 41 - ordered cell queries ignore empty, parallel, eye-containing, clipped and transparent boxes even across tree splits
+  ---
+  duration_ms: 16.227791
+  type: 'test'
+  ...
+# Subtest: a replacement mesh, surface mask or instance stream invalidates visible bounds independently
+ok 42 - a replacement mesh, surface mask or instance stream invalidates visible bounds independently
+  ---
+  duration_ms: 0.670209
+  type: 'test'
+  ...
+# Subtest: light-only changes keep an immutable cut, while a new transform stream invalidates it
+ok 43 - light-only changes keep an immutable cut, while a new transform stream invalidates it
+  ---
+  duration_ms: 188.458708
+  type: 'test'
+  ...
+# Subtest: an observation owns its own stills, edits and moving clock
+ok 44 - an observation owns its own stills, edits and moving clock
+  ---
+  duration_ms: 254.440958
+  type: 'test'
+  ...
+# Subtest: An empty frame is drawable and only completed faces publish. compute=false
+ok 45 - An empty frame is drawable and only completed faces publish. compute=false
+  ---
+  duration_ms: 1053.285958
+  type: 'test'
+  ...
+# Subtest: An empty frame is drawable and only completed faces publish. compute=true
+ok 46 - An empty frame is drawable and only completed faces publish. compute=true
+  ---
+  duration_ms: 818.189791
+  type: 'test'
+  ...
+# Subtest: twelve edits independently match the affected distance, indirect, unit, reflection, mesh and pipeline counts
+ok 47 - twelve edits independently match the affected distance, indirect, unit, reflection, mesh and pipeline counts
+  ---
+  duration_ms: 3.204125
+  type: 'test'
+  ...
+# Subtest: union of a mesh change and lighting handles repeated references and reverse dependency cycles once
+ok 48 - union of a mesh change and lighting handles repeated references and reverse dependency cycles once
+  ---
+  duration_ms: 0.529667
+  type: 'test'
+  ...
+# Subtest: moving a blocker marks old, new, swept and shadow intervals, with coarse cell and padding support
+ok 49 - moving a blocker marks old, new, swept and shadow intervals, with coarse cell and padding support
+  ---
+  duration_ms: 2.501375
+  type: 'test'
+  ...
+# Subtest: undo can reconnect only completed matching content and never accept superseded work
+ok 50 - undo can reconnect only completed matching content and never accept superseded work
+  ---
+  duration_ms: 0.238917
+  type: 'test'
+  ...
+# Subtest: H6 two views present before work and share one completed cell, compute=true
+ok 51 - H6 two views present before work and share one completed cell, compute=true
+  ---
+  duration_ms: 745.903209
+  type: 'test'
+  ...
+# Subtest: H6 two views present before work and share one completed cell, compute=false
+ok 52 - H6 two views present before work and share one completed cell, compute=false
+  ---
+  duration_ms: 437.397959
+  type: 'test'
+  ...
+# Subtest: H6 overloaded and pending queues still present, then resume the interrupted cell
+ok 53 - H6 overloaded and pending queues still present, then resume the interrupted cell
+  ---
+  duration_ms: 156.804166
+  type: 'test'
+  ...
+# Subtest: H6 loss during the final filter rejects late completion and restores both views cold
+ok 54 - H6 loss during the final filter rejects late completion and restores both views cold
+  ---
+  duration_ms: 199.415167
+  type: 'test'
+  ...
+# Subtest: H6 delayed whole-frame observations admit one face after a free completion and do not count twice
+ok 55 - H6 delayed whole-frame observations admit one face after a free completion and do not count twice
+  ---
+  duration_ms: 82.985125
+  type: 'test'
+  ...
+# Subtest: the main queue, delayed p95 estimates and timer absence gate production before the first job
+ok 56 - the main queue, delayed p95 estimates and timer absence gate production before the first job
+  ---
+  duration_ms: 1.172125
+  type: 'test'
+  ...
+# Subtest: H6 distinguishes a full foreground from a job that cannot fit the remaining budget
+ok 57 - H6 distinguishes a full foreground from a job that cannot fit the remaining budget
+  ---
+  duration_ms: 0.099542
+  type: 'test'
+  ...
+# Subtest: overload, fair recovery, merged demand and convergence leave a static cache idle
+ok 58 - overload, fair recovery, merged demand and convergence leave a static cache idle
+  ---
+  duration_ms: 1.355958
+  type: 'test'
+  ...
+# Subtest: two eligible opportunities skipped for the oldest cell diagnose starvation
+ok 59 - two eligible opportunities skipped for the oldest cell diagnose starvation
+  ---
+  duration_ms: 0.107917
+  type: 'test'
+  ...
+# Subtest: one physical allocation can have two views, and replacement overlap is capped until final release
+ok 60 - one physical allocation can have two views, and replacement overlap is capped until final release
+  ---
+  duration_ms: 4.206125
+  type: 'test'
+  ...
+# Subtest: memory pressure never evicts a demanded slot. Releasing a view lets the next demand proceed
+ok 61 - memory pressure never evicts a demanded slot. Releasing a view lets the next demand proceed
+  ---
+  duration_ms: 0.321041
+  type: 'test'
+  ...
+# Subtest: a slow face suspends its own class only and expires after measured foreground recovery
+ok 62 - a slow face suspends its own class only and expires after measured foreground recovery
+  ---
+  duration_ms: 4.937166
+  type: 'test'
+  ...
+# Subtest: H6 sparse whole-frame queries do not pin work behind a startup spike or invent a GPU measurement
+ok 63 - H6 sparse whole-frame queries do not pin work behind a startup spike or invent a GPU measurement
+  ---
+  duration_ms: 1.46625
+  type: 'test'
+  ...
+# Subtest: H7 tower-fhd retains displaced meshes through A → B → gain edit → undo → A
+ok 64 - H7 tower-fhd retains displaced meshes through A → B → gain edit → undo → A
+  ---
+  duration_ms: 10250.603958
+  type: 'test'
+  ...
+# Subtest: H7 basin-fhd retains displaced meshes through A → B → sunSide edit → undo → A
+ok 65 - H7 basin-fhd retains displaced meshes through A → B → sunSide edit → undo → A
+  ---
+  duration_ms: 28314.592667
+  type: 'test'
+  ...
+# Subtest: H7 detail retains displaced meshes through A → B → seam edit → undo → A
+ok 66 - H7 detail retains displaced meshes through A → B → seam edit → undo → A
+  ---
+  duration_ms: 19479.001333
+  type: 'test'
+  ...
+# Subtest: H7 rejects a scaled native frame in both policies and can still display the original
+ok 67 - H7 rejects a scaled native frame in both policies and can still display the original
+  ---
+  duration_ms: 304.788416
+  type: 'test'
+  ...
+# Subtest: R8 | mesh alone can be fetched, consumed, evicted and regenerated
+ok 68 - R8 | mesh alone can be fetched, consumed, evicted and regenerated
+  ---
+  duration_ms: 12.289167
+  type: 'test'
+  ...
+# Subtest: R8 | voxel alone can be fetched, consumed, evicted and regenerated
+ok 69 - R8 | voxel alone can be fetched, consumed, evicted and regenerated
+  ---
+  duration_ms: 6.316708
+  type: 'test'
+  ...
+# Subtest: R8 | points alone can be fetched, consumed, evicted and regenerated
+ok 70 - R8 | points alone can be fetched, consumed, evicted and regenerated
+  ---
+  duration_ms: 4.327958
+  type: 'test'
+  ...
+# Subtest: R8 | statistics alone can be fetched, consumed, evicted and regenerated
+ok 71 - R8 | statistics alone can be fetched, consumed, evicted and regenerated
+  ---
+  duration_ms: 3.3
+  type: 'test'
+  ...
+# Subtest: R4 | refuse unauthorized or damaged reads and recheck revocation after dispatch
+ok 72 - R4 | refuse unauthorized or damaged reads and recheck revocation after dispatch
+  ---
+  duration_ms: 4.245667
+  type: 'test'
+  ...
+# Subtest: R11 | replacing the pinned revision cancels old work and preserves only identical authorized content
+ok 73 - R11 | replacing the pinned revision cancels old work and preserves only identical authorized content
+  ---
+  duration_ms: 5.925167
+  type: 'test'
+  ...
+# Subtest: R8 | byte and concurrent read limits apply before the data provider is called
+ok 74 - R8 | byte and concurrent read limits apply before the data provider is called
+  ---
+  duration_ms: 4.355916
+  type: 'test'
+  ...
+# Subtest: R0 | immutable versioned calls round-trip and share only dependencies reached by the reader
+ok 75 - R0 | immutable versioned calls round-trip and share only dependencies reached by the reader
+  ---
+  duration_ms: 15.093958
+  type: 'test'
+  ...
+# Subtest: R0 | unknown options, duplicate producers, hidden inputs, cycles, unsupported calls, lost identity
+ok 76 - R0 | unknown options, duplicate producers, hidden inputs, cycles, unsupported calls, lost identity
+  ---
+  duration_ms: 8.2535
+  type: 'test'
+  ...
+# Subtest: R2 | unknown, stale, estimated and incompatible evidence never prove a guaranteed output
+ok 77 - R2 | unknown, stale, estimated and incompatible evidence never prove a guaranteed output
+  ---
+  duration_ms: 3.151084
+  type: 'test'
+  ...
+# Subtest: R0 versioned render calls expand to the same graph and preserve both origins
+ok 78 - R0 versioned render calls expand to the same graph and preserve both origins
+  ---
+  duration_ms: 137.099833
+  type: 'test'
+  ...
+# Subtest: R13 compose the selected surfels, mesh and extinction in a single native depth chain false
+ok 79 - R13 compose the selected surfels, mesh and extinction in a single native depth chain false
+  ---
+  duration_ms: 91.658958
+  type: 'test'
+  ...
+# Subtest: R5 independently consumes an extinction grid without a point, mesh or depth provider false
+ok 80 - R5 independently consumes an extinction grid without a point, mesh or depth provider false
+  ---
+  duration_ms: 120.884208
+  type: 'test'
+  ...
+# Subtest: R7 selected immutable batches upload once, replacement changes only the affected channel false
+ok 81 - R7 selected immutable batches upload once, replacement changes only the affected channel false
+  ---
+  duration_ms: 87.565458
+  type: 'test'
+  ...
+# Subtest: R13 compose the selected surfels, mesh and extinction in a single native depth chain true
+ok 82 - R13 compose the selected surfels, mesh and extinction in a single native depth chain true
+  ---
+  duration_ms: 67.147958
+  type: 'test'
+  ...
+# Subtest: R5 independently consumes an extinction grid without a point, mesh or depth provider true
+ok 83 - R5 independently consumes an extinction grid without a point, mesh or depth provider true
+  ---
+  duration_ms: 21.1855
+  type: 'test'
+  ...
+# Subtest: R7 selected immutable batches upload once, replacement changes only the affected channel true
+ok 84 - R7 selected immutable batches upload once, replacement changes only the affected channel true
+  ---
+  duration_ms: 45.909375
+  type: 'test'
+  ...
+# Subtest: R7/R13 failure before upload on untrusted surfels, unknown cells, or one record past the binding limit
+ok 85 - R7/R13 failure before upload on untrusted surfels, unknown cells, or one record past the binding limit
+  ---
+  duration_ms: 69.284625
+  type: 'test'
+  ...
+# Subtest: R7 quantized scanner samples preserve sample/owner distinction without inferred depth
+ok 86 - R7 quantized scanner samples preserve sample/owner distinction without inferred depth
+  ---
+  duration_ms: 2.906125
+  type: 'test'
+  ...
+# Subtest: R7 foreground surfel support is independent of the search radius and hides no protected gaps
+ok 87 - R7 foreground surfel support is independent of the search radius and hides no protected gaps
+  ---
+  duration_ms: 0.985541
+  type: 'test'
+  ...
+# Subtest: R7 analytic tilted plane has a different depth from a sample centre
+ok 88 - R7 analytic tilted plane has a different depth from a sample centre
+  ---
+  duration_ms: 0.35475
+  type: 'test'
+  ...
+# Subtest: R7 hierarchical replacement keeps resident preview until both cell sets are complete
+ok 89 - R7 hierarchical replacement keeps resident preview until both cell sets are complete
+  ---
+  duration_ms: 1.223375
+  type: 'test'
+  ...
+# Subtest: R8 retain native samples across eviction and reject damaged or cross-domain pages
+ok 90 - R8 retain native samples across eviction and reject damaged or cross-domain pages
+  ---
+  duration_ms: 1.340459
+  type: 'test'
+  ...
+# Subtest: P1-S | each seam-crossing product belongs to its first tile and all lags equal the direct integral
+ok 91 - P1-S | each seam-crossing product belongs to its first tile and all lags equal the direct integral
+  ---
+  duration_ms: 57.26725
+  type: 'test'
+  ...
+# Subtest: P1-S | centred 64² DFT detects octave, rotation, amplitude and spurious texture on flat fields
+ok 92 - P1-S | centred 64² DFT detects octave, rotation, amplitude and spurious texture on flat fields
+  ---
+  duration_ms: 40.269417
+  type: 'test'
+  ...
+# Subtest: P1-S | retain optional spatial evidence in the independent payload and never pool incompatible child windows
+ok 93 - P1-S | retain optional spatial evidence in the independent payload and never pool incompatible child windows
+  ---
+  duration_ms: 14.001333
+  type: 'test'
+  ...
+# Subtest: R6 weighted projected area, empty support, slope covariance and linear colour survive a page round trip
+ok 94 - R6 weighted projected area, empty support, slope covariance and linear colour survive a page round trip
+  ---
+  duration_ms: 4.722916
+  type: 'test'
+  ...
+# Subtest: R6 reject partial channels, incompatible observations and duplicate parts recursively
+ok 95 - R6 reject partial channels, incompatible observations and duplicate parts recursively
+  ---
+  duration_ms: 0.695791
+  type: 'test'
+  ...
+# Subtest: R6 regenerate only edited leaf and ancestors; keep previous tree intact
+ok 96 - R6 regenerate only edited leaf and ancestors; keep previous tree intact
+  ---
+  duration_ms: 1.538916
+  type: 'test'
+  ...
+# Subtest: R6, R10 common rays distinguish overlap, ordered optical intervals preserve front light
+ok 97 - R6, R10 common rays distinguish overlap, ordered optical intervals preserve front light
+  ---
+  duration_ms: 0.4475
+  type: 'test'
+  ...
+# Subtest: R5 independent extinction integrates true clipped path length and preserves unobserved support
+ok 98 - R5 independent extinction integrates true clipped path length and preserves unobserved support
+  ---
+  duration_ms: 3.481959
+  type: 'test'
+  ...
+# Subtest: R5 occupancy never implies full occlusion or a density and retains unsurveyed cells
+ok 99 - R5 occupancy never implies full occlusion or a density and retains unsurveyed cells
+  ---
+  duration_ms: 0.788875
+  type: 'test'
+  ...
+# Subtest: R5 field sampling, negative directions and diagonal ties use cell extent in metres
+ok 100 - R5 field sampling, negative directions and diagonal ties use cell extent in metres
+  ---
+  duration_ms: 0.678666
+  type: 'test'
+  ...
+# Subtest: R5 ray traversal agrees with an independent exhaustive cell interval sum on clipped oblique rays
+ok 101 - R5 ray traversal agrees with an independent exhaustive cell interval sum on clipped oblique rays
+  ---
+  duration_ms: 13.525541
+  type: 'test'
+  ...
+# Subtest: instance pages | arbitrary removals and insertions preserve a dense permutation without duplicate slots
+ok 102 - instance pages | arbitrary removals and insertions preserve a dense permutation without duplicate slots
+  ---
+  duration_ms: 35.473167
+  type: 'test'
+  ...
+# Subtest: instance pages | bit patterns, empty sets, storage replacement and rejected submissions
+ok 103 - instance pages | bit patterns, empty sets, storage replacement and rejected submissions
+  ---
+  duration_ms: 0.609958
+  type: 'test'
+  ...
+# Subtest: instance pages | a sparse change updates only its local range and invalid input never writes
+ok 104 - instance pages | a sparse change updates only its local range and invalid input never writes
+  ---
+  duration_ms: 3.323834
+  type: 'test'
+  ...
+# Subtest: R2 | actual far projection for the view, explicit recovery instead of a false success
+ok 105 - R2 | actual far projection for the view, explicit recovery instead of a false success
+  ---
+  duration_ms: 5.16075
+  type: 'test'
+  ...
+# Subtest: R14 | a resident alternative still incurs setup when replacing a previous selection
+ok 106 - R14 | a resident alternative still incurs setup when replacing a previous selection
+  ---
+  duration_ms: 0.545875
+  type: 'test'
+  ...
+# Subtest: R14 | measured break-even, unknown costs, simultaneous residency and authority
+ok 107 - R14 | measured break-even, unknown costs, simultaneous residency and authority
+  ---
+  duration_ms: 1.773666
+  type: 'test'
+  ...
+# Subtest: R14/R15 | requests share one prepared upload and expire on the declared boundary
+ok 108 - R14/R15 | requests share one prepared upload and expire on the declared boundary
+  ---
+  duration_ms: 0.735625
+  type: 'test'
+  ...
+# Subtest: R15 | a shared page fits where locally smallest private pages fail
+ok 109 - R15 | a shared page fits where locally smallest private pages fail
+  ---
+  duration_ms: 1.309333
+  type: 'test'
+  ...
+# Subtest: R15 | independent exhaustive four-part oracle, cost and count, interrupted search is not infeasibility
+ok 110 - R15 | independent exhaustive four-part oracle, cost and count, interrupted search is not infeasibility
+  ---
+  duration_ms: 14.440583
+  type: 'test'
+  ...
+# Subtest: R3: initial mesh and BRK1 upload span whole boundaries; no partial draw or replay, compute=true
+ok 111 - R3: initial mesh and BRK1 upload span whole boundaries; no partial draw or replay, compute=true
+  ---
+  duration_ms: 638.332
+  type: 'test'
+  ...
+# Subtest: R3: initial mesh and BRK1 upload span whole boundaries; no partial draw or replay, compute=false
+ok 112 - R3: initial mesh and BRK1 upload span whole boundaries; no partial draw or replay, compute=false
+  ---
+  duration_ms: 575.904625
+  type: 'test'
+  ...
+# Subtest: R3/R13: native Valley A0, full terrain, actual host upload allowance, compute=true
+ok 113 - R3/R13: native Valley A0, full terrain, actual host upload allowance, compute=true
+  ---
+  duration_ms: 4900.895209
+  type: 'test'
+  ...
+# Subtest: R3/R13: native Valley A0, full terrain, actual host upload allowance, compute=false
+ok 114 - R3/R13: native Valley A0, full terrain, actual host upload allowance, compute=false
+  ---
+  duration_ms: 3835.147667
+  type: 'test'
+  ...
+# Subtest: R3: aligned physical chunks have a single publication after completion on the next boundary
+ok 115 - R3: aligned physical chunks have a single publication after completion on the next boundary
+  ---
+  duration_ms: 20.518791
+  type: 'test'
+  ...
+# Subtest: R3: insufficient capacity rolls back before upload, and altered output is never installed
+ok 116 - R3: insufficient capacity rolls back before upload, and altered output is never installed
+  ---
+  duration_ms: 2.636666
+  type: 'test'
+  ...
+# Subtest: R3/R12: missing evidence keeps a slot quarantined until confirmed loss
+ok 117 - R3/R12: missing evidence keeps a slot quarantined until confirmed loss
+  ---
+  duration_ms: 1.098958
+  type: 'test'
+  ...
+# Subtest: R4: independent grants may share immutable bytes but cannot inherit access or cancel another reader
+ok 118 - R4: independent grants may share immutable bytes but cannot inherit access or cancel another reader
+  ---
+  duration_ms: 3.220875
+  type: 'test'
+  ...
+# Subtest: R12: after loss a delayed write cannot prepare a new device generation
+ok 119 - R12: after loss a delayed write cannot prepare a new device generation
+  ---
+  duration_ms: 4.930708
+  type: 'test'
+  ...
+# Subtest: R3/R4: far pageStore binds a real device writer and checks authorization before I/O
+ok 120 - R3/R4: far pageStore binds a real device writer and checks authorization before I/O
+  ---
+  duration_ms: 8.964417
+  type: 'test'
+  ...
+# Subtest: physical adapter obeys binding and table alignment, compute=true
+ok 121 - physical adapter obeys binding and table alignment, compute=true
+  ---
+  duration_ms: 1.829291
+  type: 'test'
+  ...
+# Subtest: physical adapter obeys binding and table alignment, compute=false
+ok 122 - physical adapter obeys binding and table alignment, compute=false
+  ---
+  duration_ms: 1.637042
+  type: 'test'
+  ...
+# Subtest: R3: immediate overlap cannot consume a deferred prefix or borrow another view’s allowance
+ok 123 - R3: immediate overlap cannot consume a deferred prefix or borrow another view’s allowance
+  ---
+  duration_ms: 3.352584
+  type: 'test'
+  ...
+# Subtest: R3/R4: a live root survives replacement until all verified successors fit, bytes=12
+ok 124 - R3/R4: a live root survives replacement until all verified successors fit, bytes=12
+  ---
+  duration_ms: 2.462083
+  type: 'test'
+  ...
+# Subtest: R3/R4: a live root survives replacement until all verified successors fit, bytes=24
+ok 125 - R3/R4: a live root survives replacement until all verified successors fit, bytes=24
+  ---
+  duration_ms: 9.50775
+  type: 'test'
+  ...
+# Subtest: R3: reject a foreign device and an indivisible texture row before writing
+ok 126 - R3: reject a foreign device and an indivisible texture row before writing
+  ---
+  duration_ms: 0.5575
+  type: 'test'
+  ...
+# Subtest: R3/R12: GL charges every native copy, final padding and one confirmed loss
+ok 127 - R3/R12: GL charges every native copy, final padding and one confirmed loss
+  ---
+  duration_ms: 1.008
+  type: 'test'
+  ...
+# Subtest: R4: an issued observation cannot be substituted, widened or reused after release
+ok 128 - R4: an issued observation cannot be substituted, widened or reused after release
+  ---
+  duration_ms: 7.43675
+  type: 'test'
+  ...
+# Subtest: R4: authorized mesh pages share one physical upload across worlds and two in-flight views
+ok 129 - R4: authorized mesh pages share one physical upload across worlds and two in-flight views
+  ---
+  duration_ms: 3.188625
+  type: 'test'
+  ...
+# Subtest: R6 | area statistics cannot relabel surface observations or another direction
+ok 130 - R6 | area statistics cannot relabel surface observations or another direction
+  ---
+  duration_ms: 9.056167
+  type: 'test'
+  ...
+# Subtest: R9 | exact partition through a cross-parent edit, all six arrival permutations
+ok 131 - R9 | exact partition through a cross-parent edit, all six arrival permutations
+  ---
+  duration_ms: 1.624834
+  type: 'test'
+  ...
+# Subtest: R1, R11 | unobserved and two-view harvesting yield identical authoritative physics and events
+ok 132 - R1, R11 | unobserved and two-view harvesting yield identical authoritative physics and events
+  ---
+  duration_ms: 41.446459
+  type: 'test'
+  ...
+# Subtest: R8 | external directional transfer from a survey tile with no visualization or central switch
+ok 133 - R8 | external directional transfer from a survey tile with no visualization or central switch
+  ---
+  duration_ms: 13.346417
+  type: 'test'
+  ...
+# Subtest: R11 | authority rollback, exact tick demands, stale preparation and replacement invalidation
+ok 134 - R11 | authority rollback, exact tick demands, stale preparation and replacement invalidation
+  ---
+  duration_ms: 2.063708
+  type: 'test'
+  ...
+# Subtest: R12 | presentation, rejection after view A and retries publish exactly once per view
+ok 135 - R12 | presentation, rejection after view A and retries publish exactly once per view
+  ---
+  duration_ms: 217.194916
+  type: 'test'
+  ...
+# Subtest: R10, R11 | selected expression reaches two actual view modules, then the edited samples disappear
+ok 136 - R10, R11 | selected expression reaches two actual view modules, then the edited samples disappear
+  ---
+  duration_ms: 67.698959
+  type: 'test'
+  ...
+# Subtest: R8/R14 | only requested pages enter the next boundary, even for concurrent consumers
+ok 137 - R8/R14 | only requested pages enter the next boundary, even for concurrent consumers
+  ---
+  duration_ms: 20.802084
+  type: 'test'
+  ...
+# Subtest: R6/R8 | an authenticated page still needs the declared domain and measured channels
+ok 138 - R6/R8 | an authenticated page still needs the declared domain and measured channels
+  ---
+  duration_ms: 19.152333
+  type: 'test'
+  ...
+# Subtest: R7/R10 | select native points, intersect triangles and integrate an off-screen caster with the same ray
+ok 139 - R7/R10 | select native points, intersect triangles and integrate an off-screen caster with the same ray
+  ---
+  duration_ms: 16.044792
+  type: 'test'
+  ...
+# Subtest: R8 | direct reads cannot mutate verified bytes in a later evaluation
+ok 140 - R8 | direct reads cannot mutate verified bytes in a later evaluation
+  ---
+  duration_ms: 3.470625
+  type: 'test'
+  ...
+# Subtest: R11 | an old completion after an edit cannot publish or restore read grants
+ok 141 - R11 | an old completion after an edit cannot publish or restore read grants
+  ---
+  duration_ms: 4.974791
+  type: 'test'
+  ...
+# Subtest: R3/R4 | declared readiness alone never allows an effectful read or revives a released lease
+ok 142 - R3/R4 | declared readiness alone never allows an effectful read or revives a released lease
+  ---
+  duration_ms: 2.853584
+  type: 'test'
+  ...
+# Subtest: R5/R6 | occupancy and missing slopes cannot become measured display data
+ok 143 - R5/R6 | occupancy and missing slopes cannot become measured display data
+  ---
+  duration_ms: 7.159042
+  type: 'test'
+  ...
+1..143
+# tests 143
+# suites 0
+# pass 143
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77026.915875

@@ -1,0 +1,61 @@
+{
+  "source": "standalone-webgl2-tower-V-2-timing-720.json.gz",
+  "sha256": "efac1e30d9c737a8cf94b0267725dc98e89ef5fd0efc4cebdf2ac214c05e21ba",
+  "api": "webgl2",
+  "id": "tower",
+  "trial": 2,
+  "errors": [],
+  "rows": 2880,
+  "selectedDemand": 2649,
+  "mainObserved": {
+    "n": 2649,
+    "p50": 29.360749,
+    "p95": 30.566416,
+    "max": 50.125
+  },
+  "minimum": 17.625,
+  "measuredByTimer": 2543,
+  "delayedEstimates": 0,
+  "price": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "budget": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "cpuEncode": {
+    "n": 2649,
+    "p50": 3.550000011920929,
+    "p95": 17.725000023841858,
+    "max": 41.269999980926514
+  },
+  "outstanding": {
+    "n": 2649,
+    "p50": 29.299999952316284,
+    "p95": 37.01500004529953,
+    "max": 48.89999997615814
+  },
+  "timed": 1439,
+  "background": 0,
+  "coveredByMain": 0,
+  "filterFrames": 0,
+  "exactFilterAndPresent": 0,
+  "update": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "overlap": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "table": []
+}

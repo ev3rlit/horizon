@@ -3,7 +3,7 @@ import * as observations from './hybrid-observations'
 import * as renderer from './hybrid-renderer'
 import * as native from './native'
 
-type Controls = { policy: 'hybrid' | 'direct'; edit: boolean; playing: boolean; index?: number }
+type Controls = { policy: renderer.Policy; edit: boolean; playing: boolean; index?: number }
 type Props = { initialShot?: 0 | 1; onLive: (shot: 0 | 1) => void; onClose: (shot: 0 | 1) => void }
 const query = new URLSearchParams(location.search)
 const layers = query.get('layers') === '1'
@@ -11,7 +11,8 @@ const measure = layers || query.get('measure') === '1'
 const initial =
   query.get('observation') ??
   (query.get('view') === '2' ? (query.get('detail') === '1' ? 'detail' : 'basin-fhd') : 'tower-fhd')
-const selectedPolicy = query.get('renderer') === 'direct' ? 'direct' : 'hybrid'
+const requested = query.get('renderer')
+const selectedPolicy = requested === 'direct' || requested === 'virtual' ? requested : 'hybrid'
 const description = (v: observations.Observation) =>
   [v.shot === 0 ? '거대 구조물' : v.detail ? '부유체 근접' : '검은 사막', v.size.join(' × ')].join(' · ')
 
@@ -114,6 +115,7 @@ function Observation({ onLive, onClose, view, api, select, changeApi }: Options)
           signal.throwIfAborted()
           const sent = await session.draw(frame, selectedPolicy)
           stats = sent.stats
+          Object.assign(window, { __lightingFrame: stats })
           const preparing = 'preparing' in stats && stats.preparing === true
           const ready = stats.policy === selectedPolicy && !preparing && !stats.unsupported
           if (ready) begin ??= performance.now()
@@ -130,7 +132,7 @@ function Observation({ onLive, onClose, view, api, select, changeApi }: Options)
             (stats.unsupported ||
               begin !== undefined ||
               stats.policy !== 'direct' ||
-              selectedPolicy !== 'hybrid' ||
+              selectedPolicy === 'direct' ||
               (!preparing && pending.length > 1))
           )
             throw new Error(stats.unsupported ?? 'Lighting policy unavailable during capture')
@@ -149,7 +151,13 @@ function Observation({ onLive, onClose, view, api, select, changeApi }: Options)
         Object.assign(window, {
           __lightingLayers: {
             frame,
-            raw: { ...raw, confidence: support.confidence, surface: support.surface },
+            raw: {
+              ...raw,
+              confidence: support.confidence,
+              surface: support.surface,
+              row: support.row,
+              weight: support.weight,
+            },
             count,
             startupMs: begin - startedAtMs,
             elapsedMs,
@@ -210,17 +218,28 @@ function Observation({ onLive, onClose, view, api, select, changeApi }: Options)
             surface.dataset.policy = sent.stats.policy
             surface.dataset.rendered = viewKey
             surface.dataset.source = sourceKey
-            const unsupported = next.policy === 'hybrid' && sent.stats.unsupported
+            Object.assign(window, { __lightingFrame: sent.stats })
+            const unsupported = next.policy !== 'direct' && sent.stats.unsupported
             setStatus(unsupported ? 'unsupported' : 'ready')
             if (unsupported) {
-              show('하이브리드 사용 불가 · 직접광으로 표시 중 · ' + unsupported)
+              show(
+                (next.policy === 'virtual' ? '가상화 GI' : '하이브리드') +
+                  ' 사용 불가 · 직접광으로 표시 중 · ' +
+                  unsupported,
+              )
               return
             }
             if (!refreshed || now - refreshed >= 250) {
               const rate = refreshed ? Math.round((completions * 1000) / (now - started)) : undefined
               show(
                 (rate === undefined ? '첫 화면 완료' : rate + ' GPU 완료/초') +
-                  (sent.stats.preparing ? ' · 직접광 표시 중, 하이브리드 준비 중' : '') +
+                  (sent.stats.preparing
+                    ? next.policy === 'virtual'
+                      ? ' · 직접광 표시 중, 가상화 GI 준비 중'
+                      : ' · 직접광 표시 중, 하이브리드 준비 중'
+                    : sent.stats.pendingSelection
+                      ? ' · 표면 대응표 준비 중'
+                      : '') +
                   ' · ' +
                   (next.index === undefined ? '7.680' : (next.index / observations.hz).toFixed(3)) +
                   ' s',
@@ -244,6 +263,7 @@ function Observation({ onLive, onClose, view, api, select, changeApi }: Options)
       stop.abort()
       cancelAnimationFrame(raf)
       if (layers) Reflect.deleteProperty(window, '__lightingLayers')
+      Reflect.deleteProperty(window, '__lightingFrame')
       opened.current?.dispose()
       opened.current = undefined
     }
@@ -303,6 +323,13 @@ function Observation({ onLive, onClose, view, api, select, changeApi }: Options)
                   onClick={() => change({ policy: 'hybrid' })}
                 >
                   B · 하이브리드
+                </button>
+                <button
+                  data-action="virtual"
+                  aria-pressed={controls.policy === 'virtual'}
+                  onClick={() => change({ policy: 'virtual' })}
+                >
+                  V · 가상화 GI
                 </button>
               </div>
               <label>

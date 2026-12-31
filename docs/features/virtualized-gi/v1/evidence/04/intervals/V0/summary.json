@@ -1,0 +1,1022 @@
+[
+  {
+    "source": "standalone-webgl2-basin-V-1-timing-720.json.gz",
+    "sha256": "20b16626617d385760a412f07914ce93114c7f7c2ee945649e0c6bd0bbb0d994",
+    "api": "webgl2",
+    "id": "basin",
+    "trial": 1,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2641,
+    "mainObserved": {
+      "n": 2640,
+      "p50": 16.777083,
+      "p95": 19.873291,
+      "max": 1085.3050000071526
+    },
+    "minimum": 9.229999959468842,
+    "measuredByTimer": 2550,
+    "delayedEstimates": 2,
+    "price": {
+      "n": 2,
+      "p50": 0.25,
+      "p95": 0.25,
+      "max": 0.25
+    },
+    "budget": {
+      "n": 2,
+      "p50": 0.1899999976158142,
+      "p95": 0.1899999976158142,
+      "max": 0.1899999976158142
+    },
+    "cpuEncode": {
+      "n": 2641,
+      "p50": 2.7049999833106995,
+      "p95": 15.10999995470047,
+      "max": 33.105000019073486
+    },
+    "outstanding": {
+      "n": 2641,
+      "p50": 17.555000007152557,
+      "p95": 23.15499997138977,
+      "max": 1084.9950000047684
+    },
+    "timed": 1531,
+    "background": 0,
+    "coveredByMain": 0,
+    "filterFrames": 0,
+    "exactFilterAndPresent": 0,
+    "update": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "overlap": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  {
+    "source": "standalone-webgl2-basin-fhd-V-1-timing-720.json.gz",
+    "sha256": "463665356753d09e180ff4a922a5d25bf0475e8b2e29c4cd39bd23f9fad8218c",
+    "api": "webgl2",
+    "id": "basin-fhd",
+    "trial": 1,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2624,
+    "mainObserved": {
+      "n": 2585,
+      "p50": 16.375875,
+      "p95": 17.256333,
+      "max": 801.9549999833107
+    },
+    "minimum": 9.214999973773956,
+    "measuredByTimer": 2520,
+    "delayedEstimates": 75,
+    "price": {
+      "n": 75,
+      "p50": 0.25,
+      "p95": 0.25,
+      "max": 0.25
+    },
+    "budget": {
+      "n": 75,
+      "p50": 0.029583999999999833,
+      "p95": 0.029583999999999833,
+      "max": 0.029583999999999833
+    },
+    "cpuEncode": {
+      "n": 2624,
+      "p50": 2.509999990463257,
+      "p95": 14.099999964237213,
+      "max": 33.68000000715256
+    },
+    "outstanding": {
+      "n": 2624,
+      "p50": 13.370000004768372,
+      "p95": 19.509999990463257,
+      "max": 804.7749999761581
+    },
+    "timed": 1554,
+    "background": 0,
+    "coveredByMain": 0,
+    "filterFrames": 0,
+    "exactFilterAndPresent": 0,
+    "update": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "overlap": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  {
+    "source": "standalone-webgl2-basin-fhd-V-2-timing-720.json.gz",
+    "sha256": "0746dba49f77905790234723096d38fe45d7fc26607a6ccd5463d74f5023fdb0",
+    "api": "webgl2",
+    "id": "basin-fhd",
+    "trial": 2,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2728,
+    "mainObserved": {
+      "n": 2725,
+      "p50": 16.399333,
+      "p95": 17.380083,
+      "max": 1132.0600000023842
+    },
+    "minimum": 9.034999966621399,
+    "measuredByTimer": 2636,
+    "delayedEstimates": 125,
+    "price": {
+      "n": 125,
+      "p50": 0.25,
+      "p95": 0.25,
+      "max": 0.25
+    },
+    "budget": {
+      "n": 125,
+      "p50": 0.14187500000000064,
+      "p95": 0.21670899999999982,
+      "max": 0.21670899999999982
+    },
+    "cpuEncode": {
+      "n": 2728,
+      "p50": 2.6699999570846558,
+      "p95": 14.709999978542328,
+      "max": 24.030000030994415
+    },
+    "outstanding": {
+      "n": 2728,
+      "p50": 15.524999976158142,
+      "p95": 19.155000030994415,
+      "max": 1131.6000000238419
+    },
+    "timed": 1649,
+    "background": 0,
+    "coveredByMain": 0,
+    "filterFrames": 0,
+    "exactFilterAndPresent": 0,
+    "update": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "overlap": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  {
+    "source": "standalone-webgl2-detail-V-1-timing-720.json.gz",
+    "sha256": "f6da3561d36092631f6c17dc3a41cdf9416f83bd0f929e98950d457637d1342e",
+    "api": "webgl2",
+    "id": "detail",
+    "trial": 1,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2425,
+    "mainObserved": {
+      "n": 2425,
+      "p50": 27.29725,
+      "p95": 30.057166,
+      "max": 640.039999961853
+    },
+    "minimum": 13.655000030994415,
+    "measuredByTimer": 2337,
+    "delayedEstimates": 1,
+    "price": {
+      "n": 1,
+      "p50": 0.25,
+      "p95": 0.25,
+      "max": 0.25
+    },
+    "budget": {
+      "n": 1,
+      "p50": 0.06499999761581421,
+      "p95": 0.06499999761581421,
+      "max": 0.06499999761581421
+    },
+    "cpuEncode": {
+      "n": 2425,
+      "p50": 2.584999978542328,
+      "p95": 23.07499998807907,
+      "max": 102.44999998807907
+    },
+    "outstanding": {
+      "n": 2425,
+      "p50": 25.5450000166893,
+      "p95": 33.185000002384186,
+      "max": 642.6949999928474
+    },
+    "timed": 1313,
+    "background": 0,
+    "coveredByMain": 0,
+    "filterFrames": 0,
+    "exactFilterAndPresent": 0,
+    "update": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "overlap": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  {
+    "source": "standalone-webgl2-tower-V-1-timing-720.json.gz",
+    "sha256": "aacdd6a47a7200c449ba40a659882f8a3acb44fe76c67528880369fb633f26c1",
+    "api": "webgl2",
+    "id": "tower",
+    "trial": 1,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2661,
+    "mainObserved": {
+      "n": 2661,
+      "p50": 27.717874,
+      "p95": 28.085333,
+      "max": 29.75499999523163
+    },
+    "minimum": 14.35999995470047,
+    "measuredByTimer": 2553,
+    "delayedEstimates": 0,
+    "price": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "budget": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "cpuEncode": {
+      "n": 2661,
+      "p50": 3.3299999833106995,
+      "p95": 16.87000000476837,
+      "max": 39.910000026226044
+    },
+    "outstanding": {
+      "n": 2661,
+      "p50": 24.430000007152557,
+      "p95": 30.549999952316284,
+      "max": 37.810000002384186
+    },
+    "timed": 1330,
+    "background": 0,
+    "coveredByMain": 0,
+    "filterFrames": 0,
+    "exactFilterAndPresent": 0,
+    "update": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "overlap": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  {
+    "source": "standalone-webgl2-tower-V-2-timing-720.json.gz",
+    "sha256": "efac1e30d9c737a8cf94b0267725dc98e89ef5fd0efc4cebdf2ac214c05e21ba",
+    "api": "webgl2",
+    "id": "tower",
+    "trial": 2,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2649,
+    "mainObserved": {
+      "n": 2649,
+      "p50": 29.360749,
+      "p95": 30.566416,
+      "max": 50.125
+    },
+    "minimum": 17.625,
+    "measuredByTimer": 2543,
+    "delayedEstimates": 0,
+    "price": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "budget": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "cpuEncode": {
+      "n": 2649,
+      "p50": 3.550000011920929,
+      "p95": 17.725000023841858,
+      "max": 41.269999980926514
+    },
+    "outstanding": {
+      "n": 2649,
+      "p50": 29.299999952316284,
+      "p95": 37.01500004529953,
+      "max": 48.89999997615814
+    },
+    "timed": 1439,
+    "background": 0,
+    "coveredByMain": 0,
+    "filterFrames": 0,
+    "exactFilterAndPresent": 0,
+    "update": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "overlap": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  {
+    "source": "standalone-webgl2-tower-fhd-V-1-timing-720.json.gz",
+    "sha256": "a11e2b5afb11fcbcfada76c26347620865a9317d1315a5ecd6ef31ad90cead6f",
+    "api": "webgl2",
+    "id": "tower-fhd",
+    "trial": 1,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2583,
+    "mainObserved": {
+      "n": 2583,
+      "p50": 17.962624,
+      "p95": 30.7855,
+      "max": 41.560000002384186
+    },
+    "minimum": 14.334999978542328,
+    "measuredByTimer": 2484,
+    "delayedEstimates": 0,
+    "price": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "budget": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "cpuEncode": {
+      "n": 2583,
+      "p50": 3.314999997615814,
+      "p95": 16.769999980926514,
+      "max": 42.12999999523163
+    },
+    "outstanding": {
+      "n": 2583,
+      "p50": 23.084999978542328,
+      "p95": 34.035000026226044,
+      "max": 53.44999998807907
+    },
+    "timed": 1346,
+    "background": 0,
+    "coveredByMain": 0,
+    "filterFrames": 0,
+    "exactFilterAndPresent": 0,
+    "update": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "overlap": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  {
+    "source": "standalone-webgl2-tower-fhd-V-2-timing-720.json.gz",
+    "sha256": "6d2cf3f8e575408b2ebdb9af75eb782976d538c66ae20837264c6b66d8b924a2",
+    "api": "webgl2",
+    "id": "tower-fhd",
+    "trial": 2,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2632,
+    "mainObserved": {
+      "n": 2632,
+      "p50": 24.980708,
+      "p95": 27.0695,
+      "max": 54.82000005245209
+    },
+    "minimum": 18.189999997615814,
+    "measuredByTimer": 2531,
+    "delayedEstimates": 0,
+    "price": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "budget": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "cpuEncode": {
+      "n": 2632,
+      "p50": 3.5,
+      "p95": 17.664999961853027,
+      "max": 45.405000030994415
+    },
+    "outstanding": {
+      "n": 2632,
+      "p50": 30.730000019073486,
+      "p95": 36.14000004529953,
+      "max": 50.9099999666214
+    },
+    "timed": 1371,
+    "background": 0,
+    "coveredByMain": 0,
+    "filterFrames": 0,
+    "exactFilterAndPresent": 0,
+    "update": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "overlap": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  {
+    "source": "standalone-webgpu-basin-V-1-timing-720.json.gz",
+    "sha256": "6e1d79598af14a2ddcb2573f09d993bf05c5c1ac68e0997b7d8a4b8ab05750ad",
+    "api": "webgpu",
+    "id": "basin",
+    "trial": 1,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2408,
+    "mainObserved": {
+      "n": 2408,
+      "p50": 7.53664,
+      "p95": 8.84736,
+      "max": 8.978432
+    },
+    "minimum": 7.405568000000001,
+    "measuredByTimer": 2408,
+    "delayedEstimates": 2302,
+    "price": {
+      "n": 2302,
+      "p50": 4.5875200000000005,
+      "p95": 4.784128,
+      "max": 6.291455999999999
+    },
+    "budget": {
+      "n": 2302,
+      "p50": 2,
+      "p95": 2,
+      "max": 2
+    },
+    "cpuEncode": {
+      "n": 2408,
+      "p50": 3.024999976158142,
+      "p95": 15.105000019073486,
+      "max": 103.81499999761581
+    },
+    "outstanding": {
+      "n": 2408,
+      "p50": 15.555000007152557,
+      "p95": 17.339999973773956,
+      "max": 32.44999998807907
+    },
+    "timed": 1231,
+    "background": 40,
+    "coveredByMain": 16,
+    "filterFrames": 40,
+    "exactFilterAndPresent": 13,
+    "update": {
+      "n": 40,
+      "p50": 4.653055999999999,
+      "p95": 4.784128,
+      "max": 6.291455999999999
+    },
+    "overlap": {
+      "n": 40,
+      "p50": 4.5875200000000005,
+      "p95": 4.784127999999999,
+      "max": 6.225919999999999
+    }
+  },
+  {
+    "source": "standalone-webgpu-basin-V-2-timing-720.json.gz",
+    "sha256": "4416a41005a457b67b6f05a37d9db9c2d5d6ea755f6860c6507035fb8b50624a",
+    "api": "webgpu",
+    "id": "basin",
+    "trial": 2,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2632,
+    "mainObserved": {
+      "n": 2632,
+      "p50": 9.109504000000001,
+      "p95": 11.534336,
+      "max": 11.79648
+    },
+    "minimum": 8.323072,
+    "measuredByTimer": 2632,
+    "delayedEstimates": 2528,
+    "price": {
+      "n": 2528,
+      "p50": 5.242880000000001,
+      "p95": 7.143424,
+      "max": 8.192
+    },
+    "budget": {
+      "n": 2528,
+      "p50": 2,
+      "p95": 2,
+      "max": 2
+    },
+    "cpuEncode": {
+      "n": 2632,
+      "p50": 3.125,
+      "p95": 14.935000002384186,
+      "max": 24.62000000476837
+    },
+    "outstanding": {
+      "n": 2632,
+      "p50": 16.560000002384186,
+      "p95": 20.67500001192093,
+      "max": 38.110000014305115
+    },
+    "timed": 1350,
+    "background": 44,
+    "coveredByMain": 14,
+    "filterFrames": 44,
+    "exactFilterAndPresent": 8,
+    "update": {
+      "n": 44,
+      "p50": 5.242880000000001,
+      "p95": 7.20896,
+      "max": 8.257536
+    },
+    "overlap": {
+      "n": 44,
+      "p50": 5.177344,
+      "p95": 7.0778880000000015,
+      "max": 7.995392000000001
+    }
+  },
+  {
+    "source": "standalone-webgpu-basin-fhd-V-1-timing-720.json.gz",
+    "sha256": "b7df9931e0f9d2e08474f892e51ce398bbfa9ae3d217d8440386f786f2257aed",
+    "api": "webgpu",
+    "id": "basin-fhd",
+    "trial": 1,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2528,
+    "mainObserved": {
+      "n": 2528,
+      "p50": 6.684672,
+      "p95": 6.88128,
+      "max": 6.88128
+    },
+    "minimum": 6.553599999999999,
+    "measuredByTimer": 2528,
+    "delayedEstimates": 2431,
+    "price": {
+      "n": 2431,
+      "p50": 3.7355519999999998,
+      "p95": 3.866624,
+      "max": 3.93216
+    },
+    "budget": {
+      "n": 2431,
+      "p50": 2,
+      "p95": 2,
+      "max": 2
+    },
+    "cpuEncode": {
+      "n": 2528,
+      "p50": 2.9100000262260437,
+      "p95": 14.425000011920929,
+      "max": 25.144999980926514
+    },
+    "outstanding": {
+      "n": 2528,
+      "p50": 13.930000007152557,
+      "p95": 15.539999961853027,
+      "max": 21.439999997615814
+    },
+    "timed": 1283,
+    "background": 77,
+    "coveredByMain": 11,
+    "filterFrames": 42,
+    "exactFilterAndPresent": 10,
+    "update": {
+      "n": 77,
+      "p50": 3.866624,
+      "p95": 5.2428799999999995,
+      "max": 5.308415999999999
+    },
+    "overlap": {
+      "n": 77,
+      "p50": 3.801087999999999,
+      "p95": 3.9976959999999995,
+      "max": 4.128768
+    }
+  },
+  {
+    "source": "standalone-webgpu-basin-fhd-V-2-timing-720.json.gz",
+    "sha256": "46a71d9dde4898bf8b23d5f9254382c9696c07f31a560af7d7e3414722853ea3",
+    "api": "webgpu",
+    "id": "basin-fhd",
+    "trial": 2,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2616,
+    "mainObserved": {
+      "n": 2616,
+      "p50": 7.20896,
+      "p95": 7.602175999999999,
+      "max": 7.733248
+    },
+    "minimum": 6.88128,
+    "measuredByTimer": 2616,
+    "delayedEstimates": 2514,
+    "price": {
+      "n": 2514,
+      "p50": 3.8666240000000003,
+      "p95": 4.063232000000001,
+      "max": 4.456448
+    },
+    "budget": {
+      "n": 2514,
+      "p50": 2,
+      "p95": 2,
+      "max": 2
+    },
+    "cpuEncode": {
+      "n": 2616,
+      "p50": 3.100000023841858,
+      "p95": 15.439999997615814,
+      "max": 26.75499999523163
+    },
+    "outstanding": {
+      "n": 2616,
+      "p50": 13.959999978542328,
+      "p95": 16.09500002861023,
+      "max": 31.67500001192093
+    },
+    "timed": 1326,
+    "background": 106,
+    "coveredByMain": 10,
+    "filterFrames": 43,
+    "exactFilterAndPresent": 6,
+    "update": {
+      "n": 106,
+      "p50": 4.390912,
+      "p95": 5.439488000000001,
+      "max": 5.8982399999999995
+    },
+    "overlap": {
+      "n": 106,
+      "p50": 3.8666240000000007,
+      "p95": 4.390912,
+      "max": 4.6530559999999985
+    }
+  },
+  {
+    "source": "standalone-webgpu-detail-V-1-timing-720.json.gz",
+    "sha256": "4a8a07c7e348e3b202362698be1d534311d817daa710fd9ca5ec84eb9127513c",
+    "api": "webgpu",
+    "id": "detail",
+    "trial": 1,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2545,
+    "mainObserved": {
+      "n": 2545,
+      "p50": 9.437183999999998,
+      "p95": 9.568256,
+      "max": 9.633792
+    },
+    "minimum": 9.17504,
+    "measuredByTimer": 2545,
+    "delayedEstimates": 2429,
+    "price": {
+      "n": 2429,
+      "p50": 4.980735999999999,
+      "p95": 5.308416,
+      "max": 5.505023999999999
+    },
+    "budget": {
+      "n": 2429,
+      "p50": 2,
+      "p95": 2,
+      "max": 2
+    },
+    "cpuEncode": {
+      "n": 2545,
+      "p50": 2.9300000071525574,
+      "p95": 22.14000004529953,
+      "max": 105.93999999761581
+    },
+    "outstanding": {
+      "n": 2545,
+      "p50": 18.415000021457672,
+      "p95": 20.55000001192093,
+      "max": 33.5799999833107
+    },
+    "timed": 1360,
+    "background": 112,
+    "coveredByMain": 14,
+    "filterFrames": 44,
+    "exactFilterAndPresent": 12,
+    "update": {
+      "n": 112,
+      "p50": 5.5705599999999995,
+      "p95": 6.291455999999999,
+      "max": 6.422528
+    },
+    "overlap": {
+      "n": 112,
+      "p50": 4.9807359999999985,
+      "p95": 5.242880000000001,
+      "max": 5.439488000000001
+    }
+  },
+  {
+    "source": "standalone-webgpu-tower-V-1-timing-720.json.gz",
+    "sha256": "cdf92f819de2fd36ac70107eb18c583e997f5840fe0e963f57412356f2f31b63",
+    "api": "webgpu",
+    "id": "tower",
+    "trial": 1,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2500,
+    "mainObserved": {
+      "n": 2500,
+      "p50": 13.565951999999998,
+      "p95": 13.697024,
+      "max": 13.76256
+    },
+    "minimum": 13.041663999999999,
+    "measuredByTimer": 2500,
+    "delayedEstimates": 2176,
+    "price": {
+      "n": 2176,
+      "p50": 2.0971520000000012,
+      "p95": 6.356991999999999,
+      "max": 6.422528000000001
+    },
+    "budget": {
+      "n": 2176,
+      "p50": 0.4995839999999987,
+      "p95": 0.8272640000000013,
+      "max": 0.8927999999999994
+    },
+    "cpuEncode": {
+      "n": 2500,
+      "p50": 3.6399999856948853,
+      "p95": 17.7399999499321,
+      "max": 41.30499994754791
+    },
+    "outstanding": {
+      "n": 2500,
+      "p50": 26.775000035762787,
+      "p95": 29.52999997138977,
+      "max": 53.064999997615814
+    },
+    "timed": 1253,
+    "background": 209,
+    "coveredByMain": 38,
+    "filterFrames": 78,
+    "exactFilterAndPresent": 31,
+    "update": {
+      "n": 209,
+      "p50": 2.228224000000001,
+      "p95": 6.422527999999999,
+      "max": 6.5536
+    },
+    "overlap": {
+      "n": 209,
+      "p50": 0,
+      "p95": 6.356992,
+      "max": 6.553599999999999
+    }
+  },
+  {
+    "source": "standalone-webgpu-tower-V-2-timing-720.json.gz",
+    "sha256": "c9e134f20501cb98645607ff56ef98717f5e95904c3836ecc34d82e6a1c1dec4",
+    "api": "webgpu",
+    "id": "tower",
+    "trial": 2,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2566,
+    "mainObserved": {
+      "n": 2566,
+      "p50": 17.891328,
+      "p95": 18.415616000000004,
+      "max": 18.546688
+    },
+    "minimum": 15.532032,
+    "measuredByTimer": 2566,
+    "delayedEstimates": 0,
+    "price": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "budget": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "cpuEncode": {
+      "n": 2566,
+      "p50": 3.6799999475479126,
+      "p95": 17.55000001192093,
+      "max": 40.77000004053116
+    },
+    "outstanding": {
+      "n": 2566,
+      "p50": 31.819999992847443,
+      "p95": 36.125,
+      "max": 51.57499998807907
+    },
+    "timed": 1286,
+    "background": 0,
+    "coveredByMain": 0,
+    "filterFrames": 0,
+    "exactFilterAndPresent": 0,
+    "update": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "overlap": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  {
+    "source": "standalone-webgpu-tower-fhd-V-1-timing-720.json.gz",
+    "sha256": "ffbd74152065f417119058731b3d8ae71da6c6b7faf0957f5e3281b8d8cb3613",
+    "api": "webgpu",
+    "id": "tower-fhd",
+    "trial": 1,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2438,
+    "mainObserved": {
+      "n": 2438,
+      "p50": 12.648447999999998,
+      "p95": 23.920640000000002,
+      "max": 29.425664
+    },
+    "minimum": 11.862015999999999,
+    "measuredByTimer": 2438,
+    "delayedEstimates": 1171,
+    "price": {
+      "n": 1171,
+      "p50": 5.439488,
+      "p95": 5.767168,
+      "max": 5.767168
+    },
+    "budget": {
+      "n": 1171,
+      "p50": 1.4826239999999995,
+      "p95": 1.7447680000000005,
+      "max": 1.941376
+    },
+    "cpuEncode": {
+      "n": 2438,
+      "p50": 3.675000011920929,
+      "p95": 17.639999985694885,
+      "max": 46.125
+    },
+    "outstanding": {
+      "n": 2438,
+      "p50": 25.2950000166893,
+      "p95": 32.93000000715256,
+      "max": 79.72500002384186
+    },
+    "timed": 1222,
+    "background": 42,
+    "coveredByMain": 9,
+    "filterFrames": 39,
+    "exactFilterAndPresent": 7,
+    "update": {
+      "n": 42,
+      "p50": 5.2428799999999995,
+      "p95": 5.767168,
+      "max": 5.8982399999999995
+    },
+    "overlap": {
+      "n": 42,
+      "p50": 5.177344,
+      "p95": 5.767168,
+      "max": 5.767168000000002
+    }
+  },
+  {
+    "source": "standalone-webgpu-tower-fhd-V-2-timing-720.json.gz",
+    "sha256": "fae932453b0cd3b4795f9c8507d9f223e3274b34184d1e8f07059d5793d9d943",
+    "api": "webgpu",
+    "id": "tower-fhd",
+    "trial": 2,
+    "errors": [],
+    "rows": 2880,
+    "selectedDemand": 2506,
+    "mainObserved": {
+      "n": 2506,
+      "p50": 17.235968000000003,
+      "p95": 17.825792,
+      "max": 18.087936000000003
+    },
+    "minimum": 14.41792,
+    "measuredByTimer": 2506,
+    "delayedEstimates": 0,
+    "price": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "budget": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "cpuEncode": {
+      "n": 2506,
+      "p50": 3.774999976158142,
+      "p95": 17.914999961853027,
+      "max": 43.58500003814697
+    },
+    "outstanding": {
+      "n": 2506,
+      "p50": 33.34500002861023,
+      "p95": 37.75499999523163,
+      "max": 52.02500003576279
+    },
+    "timed": 1256,
+    "background": 0,
+    "coveredByMain": 0,
+    "filterFrames": 0,
+    "exactFilterAndPresent": 0,
+    "update": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "overlap": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "label": "C6",
+  "sessions": 0,
+  "validated": 0,
+  "failures": [],
+  "quality": [
+    {
+      "api": "webgpu",
+      "views": [],
+      "score": {
+        "structure": [],
+        "desert": []
+      },
+      "criteria": [
+        {
+          "scene": "structure",
+          "unknown": true
+        },
+        {
+          "scene": "desert",
+          "unknown": true
+        }
+      ],
+      "guards": [],
+      "verdict": null
+    },
+    {
+      "api": "webgl2",
+      "views": [],
+      "score": {
+        "structure": [],
+        "desert": []
+      },
+      "criteria": [
+        {
+          "scene": "structure",
+          "unknown": true
+        },
+        {
+          "scene": "desert",
+          "unknown": true
+        }
+      ],
+      "guards": [],
+      "verdict": null
+    }
+  ],
+  "display": [],
+  "timing": []
+}

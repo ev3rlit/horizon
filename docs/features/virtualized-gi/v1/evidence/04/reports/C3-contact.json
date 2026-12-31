@@ -1,0 +1,87 @@
+{
+  "label": "C3",
+  "rows": [
+    {
+      "api": "webgpu",
+      "mode": "moments",
+      "hash": "7b3b7968342e5deb988056c8c2a4e88bf3c922429982739a9ff6032f4cfb034c",
+      "reference": "8266bb781ac4ed25506bc74d45c3b7aa8bdd280e16ef094c5fc8883aa0f8c6f7",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": 0,
+      "ratio": 0,
+      "smooth": 28.393749237060547,
+      "rough": 3.4914066791534424,
+      "light": 1.6947569847106934,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": true,
+        "front": true,
+        "near": true
+      },
+      "status": "pass"
+    },
+    {
+      "api": "webgpu",
+      "mode": "distance",
+      "status": "fail",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'Error: No published row in time'\n+ ]\n- []\n"
+    },
+    {
+      "api": "webgl2",
+      "mode": "moments",
+      "hash": "3c1d3b627e696354b5eac1e103443e0f0565e82ef97347c0a54cc3d2cd3fe131",
+      "reference": "2ea4d9fc53dedbd3692f00f1148f352004d0b64507b05eb7ce883b9a53dc0c16",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": 0,
+      "ratio": 0,
+      "smooth": 28.393749237060547,
+      "rough": 3.4914066791534424,
+      "light": 1.6947569847106934,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": true,
+        "front": true,
+        "near": true
+      },
+      "status": "pass"
+    },
+    {
+      "api": "webgl2",
+      "mode": "distance",
+      "hash": "2c2302a8d20569135c71ce7ab935b6ae5e74c9930813838e2f0e49d28a05e27f",
+      "reference": "afbb1531374321b7fced03c02a71f6273262a14d046fb9f3082a22d842961973",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": 0,
+      "ratio": 0,
+      "smooth": 28.393749237060547,
+      "rough": 3.4914066791534424,
+      "light": 1.6947569847106934,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": true,
+        "front": true,
+        "near": true
+      },
+      "status": "pass"
+    }
+  ],
+  "complete": false
+}

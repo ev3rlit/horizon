@@ -1,0 +1,457 @@
+TAP version 13
+# Subtest: Native aerial resolve is independent of measured light and replaceable, compute=true
+ok 1 - Native aerial resolve is independent of measured light and replaceable, compute=true
+  ---
+  duration_ms: 2524.369125
+  type: 'test'
+  ...
+# Subtest: Native aerial resolve is independent of measured light and replaceable, compute=false
+ok 2 - Native aerial resolve is independent of measured light and replaceable, compute=false
+  ---
+  duration_ms: 1980.33975
+  type: 'test'
+  ...
+# Subtest: Aerial controls reject nonphysical and unbounded strengths
+ok 3 - Aerial controls reject nonphysical and unbounded strengths
+  ---
+  duration_ms: 1.4145
+  type: 'test'
+  ...
+# Subtest: Offline input 0 keeps the frozen view on both raster plans
+ok 4 - Offline input 0 keeps the frozen view on both raster plans
+  ---
+  duration_ms: 2429.136459
+  type: 'test'
+  ...
+# Subtest: Offline input 1 keeps the frozen view on both raster plans
+ok 5 - Offline input 1 keeps the frozen view on both raster plans
+  ---
+  duration_ms: 21471.648708
+  type: 'test'
+  ...
+# Subtest: Offline input 2 keeps the frozen view on both raster plans
+ok 6 - Offline input 2 keeps the frozen view on both raster plans
+  ---
+  duration_ms: 20355.116958
+  type: 'test'
+  ...
+# Subtest: Playback matches fresh camera, clock, edit and shot observations
+ok 7 - Playback matches fresh camera, clock, edit and shot observations
+  ---
+  duration_ms: 2013.613042
+  type: 'test'
+  ...
+# Subtest: Shared spatial waves for arbitrary seeking, edits, reset and signal-off
+ok 8 - Shared spatial waves for arbitrary seeking, edits, reset and signal-off
+  ---
+  duration_ms: 71.495625
+  type: 'test'
+  ...
+# /Users/danghamo/Documents/gituhb/horizon/packages/engine/src/operation/plan.ts:20
+# import { openSession, readOnce, type Context, type Linked, type Session } from './session.js'
+#                       ^
+# SyntaxError: The requested module './session.js' does not provide an export named 'readOnce'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: examples/rendering/spatial-scan/scans.test.ts
+not ok 3 - examples/rendering/spatial-scan/scans.test.ts
+  ---
+  duration_ms: 950.644083
+  type: 'test'
+  location: '/Users/danghamo/Documents/gituhb/horizon/examples/rendering/spatial-scan/scans.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# /Users/danghamo/Documents/gituhb/horizon/packages/engine/src/operation/plan.ts:20
+# import { openSession, readOnce, type Context, type Linked, type Session } from './session.js'
+#                       ^
+# SyntaxError: The requested module './session.js' does not provide an export named 'readOnce'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: examples/rendering/spatial-scan/trace-policy.test.ts
+not ok 4 - examples/rendering/spatial-scan/trace-policy.test.ts
+  ---
+  duration_ms: 971.254167
+  type: 'test'
+  location: '/Users/danghamo/Documents/gituhb/horizon/examples/rendering/spatial-scan/trace-policy.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# /Users/danghamo/Documents/gituhb/horizon/packages/engine/src/operation/plan.ts:20
+# import { openSession, readOnce, type Context, type Linked, type Session } from './session.js'
+#                       ^
+# SyntaxError: The requested module './session.js' does not provide an export named 'readOnce'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: examples/rendering/spatial-scan/trace-shutter.test.ts
+not ok 5 - examples/rendering/spatial-scan/trace-shutter.test.ts
+  ---
+  duration_ms: 772.53975
+  type: 'test'
+  location: '/Users/danghamo/Documents/gituhb/horizon/examples/rendering/spatial-scan/trace-shutter.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# /Users/danghamo/Documents/gituhb/horizon/packages/engine/src/operation/plan.ts:20
+# import { openSession, readOnce, type Context, type Linked, type Session } from './session.js'
+#                       ^
+# SyntaxError: The requested module './session.js' does not provide an export named 'readOnce'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: packages/rendering/tests/group.test.ts
+not ok 6 - packages/rendering/tests/group.test.ts
+  ---
+  duration_ms: 662.684042
+  type: 'test'
+  location: '/Users/danghamo/Documents/gituhb/horizon/packages/rendering/tests/group.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# /Users/danghamo/Documents/gituhb/horizon/packages/engine/src/operation/plan.ts:20
+# import { openSession, readOnce, type Context, type Linked, type Session } from './session.js'
+#                       ^
+# SyntaxError: The requested module './session.js' does not provide an export named 'readOnce'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: packages/rendering/tests/lighting.test.ts
+not ok 7 - packages/rendering/tests/lighting.test.ts
+  ---
+  duration_ms: 890.480583
+  type: 'test'
+  location: '/Users/danghamo/Documents/gituhb/horizon/packages/rendering/tests/lighting.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# /Users/danghamo/Documents/gituhb/horizon/packages/engine/src/operation/plan.ts:20
+# import { openSession, readOnce, type Context, type Linked, type Session } from './session.js'
+#                       ^
+# SyntaxError: The requested module './session.js' does not provide an export named 'readOnce'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: packages/rendering/tests/offline-reframe.test.ts
+not ok 8 - packages/rendering/tests/offline-reframe.test.ts
+  ---
+  duration_ms: 866.954041
+  type: 'test'
+  location: '/Users/danghamo/Documents/gituhb/horizon/packages/rendering/tests/offline-reframe.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# /Users/danghamo/Documents/gituhb/horizon/packages/engine/src/operation/plan.ts:20
+# import { openSession, readOnce, type Context, type Linked, type Session } from './session.js'
+#                       ^
+# SyntaxError: The requested module './session.js' does not provide an export named 'readOnce'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: packages/rendering/tests/schedule.test.ts
+not ok 9 - packages/rendering/tests/schedule.test.ts
+  ---
+  duration_ms: 597.463125
+  type: 'test'
+  location: '/Users/danghamo/Documents/gituhb/horizon/packages/rendering/tests/schedule.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# /Users/danghamo/Documents/gituhb/horizon/packages/engine/src/operation/plan.ts:20
+# import { openSession, readOnce, type Context, type Linked, type Session } from './session.js'
+#                       ^
+# SyntaxError: The requested module './session.js' does not provide an export named 'readOnce'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: packages/rendering/tests/shadow-cascades.test.ts
+not ok 10 - packages/rendering/tests/shadow-cascades.test.ts
+  ---
+  duration_ms: 569.706708
+  type: 'test'
+  location: '/Users/danghamo/Documents/gituhb/horizon/packages/rendering/tests/shadow-cascades.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# /Users/danghamo/Documents/gituhb/horizon/packages/engine/src/operation/plan.ts:20
+# import { openSession, readOnce, type Context, type Linked, type Session } from './session.js'
+#                       ^
+# SyntaxError: The requested module './session.js' does not provide an export named 'readOnce'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: packages/rendering/tests/shadow-host.test.ts
+not ok 11 - packages/rendering/tests/shadow-host.test.ts
+  ---
+  duration_ms: 1063.341042
+  type: 'test'
+  location: '/Users/danghamo/Documents/gituhb/horizon/packages/rendering/tests/shadow-host.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: sky and ambient visibility are editable calls with checked units and bounds
+ok 18 - sky and ambient visibility are editable calls with checked units and bounds
+  ---
+  duration_ms: 50.584458
+  type: 'test'
+  ...
+# Subtest: cloud shadow diagnostics project along the sun and use the map capture position
+ok 19 - cloud shadow diagnostics project along the sun and use the map capture position
+  ---
+  duration_ms: 0.838333
+  type: 'test'
+  ...
+# Subtest: terrain caster layers match the shadow map even when fewer layers would compile
+ok 20 - terrain caster layers match the shadow map even when fewer layers would compile
+  ---
+  duration_ms: 234.797542
+  type: 'test'
+  ...
+# Subtest: lit bounds follow the updated layers, compute true
+ok 21 - lit bounds follow the updated layers, compute true
+  ---
+  duration_ms: 543.338542
+  type: 'test'
+  ...
+# Subtest: the visibility regression scene records both probes, compute true
+ok 22 - the visibility regression scene records both probes, compute true
+  ---
+  duration_ms: 120.206208
+  type: 'test'
+  ...
+# Subtest: AO changes only ambient lighting, with matching cloud samples across two views, compute true
+ok 23 - AO changes only ambient lighting, with matching cloud samples across two views, compute true
+  ---
+  duration_ms: 698.035834
+  type: 'test'
+  ...
+# Subtest: lit bounds follow the updated layers, compute false
+ok 24 - lit bounds follow the updated layers, compute false
+  ---
+  duration_ms: 278.121833
+  type: 'test'
+  ...
+# Subtest: the visibility regression scene records both probes, compute false
+ok 25 - the visibility regression scene records both probes, compute false
+  ---
+  duration_ms: 72.203458
+  type: 'test'
+  ...
+# Subtest: AO changes only ambient lighting, with matching cloud samples across two views, compute false
+ok 26 - AO changes only ambient lighting, with matching cloud samples across two views, compute false
+  ---
+  duration_ms: 452.598125
+  type: 'test'
+  ...
+# Subtest: caster changes accept two footprints and reject malformed spheres before drawing
+ok 27 - caster changes accept two footprints and reject malformed spheres before drawing
+  ---
+  duration_ms: 35.276
+  type: 'test'
+  ...
+# Subtest: sky work completes within its ten-second budget and reports a shortfall at 120 parts/s
+ok 28 - sky work completes within its ten-second budget and reports a shortfall at 120 parts/s
+  ---
+  duration_ms: 5948.252
+  type: 'test'
+  ...
+# Subtest: aerial prefixes preserve all slices and read the same shadow pair, compute=true
+ok 29 - aerial prefixes preserve all slices and read the same shadow pair, compute=true
+  ---
+  duration_ms: 416.738541
+  type: 'test'
+  ...
+# Subtest: aerial prefixes preserve all slices and read the same shadow pair, compute=false
+ok 30 - aerial prefixes preserve all slices and read the same shadow pair, compute=false
+  ---
+  duration_ms: 276.687375
+  type: 'test'
+  ...
+# Subtest: A freshly imported library replays independent TS, JSON and YAML edits on both device plans
+ok 31 - A freshly imported library replays independent TS, JSON and YAML edits on both device plans
+  ---
+  duration_ms: 5108.840166
+  type: 'test'
+  ...
+# Subtest: Source options keep bounds, unknown keys, versions and expanded data out of dispatch
+ok 32 - Source options keep bounds, unknown keys, versions and expanded data out of dispatch
+  ---
+  duration_ms: 19.837041
+  type: 'test'
+  ...
+# Subtest: Equal expanded plans retain request-local origins and the newest successful edit
+ok 33 - Equal expanded plans retain request-local origins and the newest successful edit
+  ---
+  duration_ms: 8.680417
+  type: 'test'
+  ...
+# Subtest: A registered binding is checked on cache hits and diagnoses both ends
+ok 34 - A registered binding is checked on cache hits and diagnoses both ends
+  ---
+  duration_ms: 7.465292
+  type: 'test'
+  ...
+# Subtest: A malformed registered port points to the correct endpoint and contract field
+ok 35 - A malformed registered port points to the correct endpoint and contract field
+  ---
+  duration_ms: 0.697459
+  type: 'test'
+  ...
+# Subtest: An incomplete host registry returns a rejection for the missing endpoint
+ok 36 - An incomplete host registry returns a rejection for the missing endpoint
+  ---
+  duration_ms: 0.166625
+  type: 'test'
+  ...
+# Subtest: Structured channel semantics are order-independent and apply to rejected alternatives
+ok 37 - Structured channel semantics are order-independent and apply to rejected alternatives
+  ---
+  duration_ms: 4.019041
+  type: 'test'
+  ...
+# Subtest: The selected uniform retains its shape on a plan cache hit
+ok 38 - The selected uniform retains its shape on a plan cache hit
+  ---
+  duration_ms: 6.175333
+  type: 'test'
+  ...
+# Subtest: native sensor checks both edges, active area and requested orientation independently
+ok 39 - native sensor checks both edges, active area and requested orientation independently
+  ---
+  duration_ms: 3.520125
+  type: 'test'
+  ...
+# Subtest: full-sensor options compose, restore separately and leave the estimator editable
+ok 40 - full-sensor options compose, restore separately and leave the estimator editable
+  ---
+  duration_ms: 8.573916
+  type: 'test'
+  ...
+# Subtest: full-grid visibility, resampling, history and presentation compile without readback
+ok 41 - full-grid visibility, resampling, history and presentation compile without readback
+  ---
+  duration_ms: 25.358792
+  type: 'test'
+  ...
+# Subtest: storage shortfalls fail at the requested native grid instead of negotiating a smaller size
+ok 42 - storage shortfalls fail at the requested native grid instead of negotiating a smaller size
+  ---
+  duration_ms: 0.615542
+  type: 'test'
+  ...
+# Subtest: a second distance moment has squared units and photometry keeps its quantity
+ok 43 - a second distance moment has squared units and photometry keeps its quantity
+  ---
+  duration_ms: 3.458083
+  type: 'test'
+  ...
+# Subtest: 100 metres over five seconds is 20 m/s in TS, JSON and YAML. Existing time and distance expressions keep their units
+ok 44 - 100 metres over five seconds is 20 m/s in TS, JSON and YAML. Existing time and distance expressions keep their units
+  ---
+  duration_ms: 9.770667
+  type: 'test'
+  ...
+# Subtest: SI relations and explicit scales compose, including signed quantities and dimensionless ratios
+ok 45 - SI relations and explicit scales compose, including signed quantities and dimensionless ratios
+  ---
+  duration_ms: 0.767792
+  type: 'test'
+  ...
+# Subtest: Linear mappings declare their accepted range and their result semantics and retain exact endpoints
+ok 46 - Linear mappings declare their accepted range and their result semantics and retain exact endpoints
+  ---
+  duration_ms: 1.250666
+  type: 'test'
+  ...
+# Subtest: Hand-authored mismatches, unsupported dimensions and overflows are data at the offending member
+ok 47 - Hand-authored mismatches, unsupported dimensions and overflows are data at the offending member
+  ---
+  duration_ms: 1.992166
+  type: 'test'
+  ...
+# Subtest: Scale conversion round-trips across families and never silently relabels a different quantity
+ok 48 - Scale conversion round-trips across families and never silently relabels a different quantity
+  ---
+  duration_ms: 93.090291
+  type: 'test'
+  ...
+# Subtest: Temperature readings are points. Only changes compose additively, without a zero-point shift
+ok 49 - Temperature readings are points. Only changes compose additively, without a zero-point shift
+  ---
+  duration_ms: 2.396916
+  type: 'test'
+  ...
+# Subtest: Temperature expressions and ranges fail at the member crossing the physical lower bound
+ok 50 - Temperature expressions and ranges fail at the member crossing the physical lower bound
+  ---
+  duration_ms: 0.560167
+  type: 'test'
+  ...
+# Subtest: Both directions agree with integer hundredths of a degree across freezing and absolute zero
+ok 51 - Both directions agree with integer hundredths of a degree across freezing and absolute zero
+  ---
+  duration_ms: 32.787875
+  type: 'test'
+  ...
+# Subtest: Speed thresholds preserve the decimal 3.6 conversion in each direction, including subnormal and large values
+ok 52 - Speed thresholds preserve the decimal 3.6 conversion in each direction, including subnormal and large values
+  ---
+  duration_ms: 0.536959
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 43
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79866.115375

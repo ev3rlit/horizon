@@ -1,0 +1,378 @@
+TAP version 13
+# Subtest: P0: native identity, exact face zero, finite coverage and the original surface all matter
+ok 1 - P0: native identity, exact face zero, finite coverage and the original surface all matter
+  ---
+  duration_ms: 11.75525
+  type: 'test'
+  ...
+# Subtest: P0: a GI query consumes just its authorized fields and stays on the submitted version
+ok 2 - P0: a GI query consumes just its authorized fields and stays on the submitted version
+  ---
+  duration_ms: 2.307584
+  type: 'test'
+  ...
+# Subtest: P0: borrow one display pin, never authorize reinterpreting its packed slots
+ok 3 - P0: borrow one display pin, never authorize reinterpreting its packed slots
+  ---
+  duration_ms: 0.785917
+  type: 'test'
+  ...
+# Subtest: P0: 64 KiB readback uses the issuing slot table, first set bit and disjoint masks
+ok 4 - P0: 64 KiB readback uses the issuing slot table, first set bit and disjoint masks
+  ---
+  duration_ms: 1.3045
+  type: 'test'
+  ...
+# Subtest: P0 V expands to individual versioned roles. Editing survives a wire round trip without changing B
+ok 5 - P0 V expands to individual versioned roles. Editing survives a wire round trip without changing B
+  ---
+  duration_ms: 84.826083
+  type: 'test'
+  ...
+# Subtest: P0 rejects incomplete and incompatible policies before producing a plan
+ok 6 - P0 rejects incomplete and incompatible policies before producing a plan
+  ---
+  duration_ms: 28.811209
+  type: 'test'
+  ...
+# Subtest: P0 precompile validation and native order, compute=false
+ok 7 - P0 precompile validation and native order, compute=false
+  ---
+  duration_ms: 527.576667
+  type: 'test'
+  ...
+# Subtest: P0 precompile validation and native order, compute=true
+ok 8 - P0 precompile validation and native order, compute=true
+  ---
+  duration_ms: 356.5295
+  type: 'test'
+  ...
+# Subtest: P0 legacy diagnostics may split the reflection input without weakening V
+ok 9 - P0 legacy diagnostics may split the reflection input without weakening V
+  ---
+  duration_ms: 18.611333
+  type: 'test'
+  ...
+# Subtest: P1 conflicting charts leave space for a later, lower-scoring valid demand
+ok 10 - P1 conflicting charts leave space for a later, lower-scoring valid demand
+  ---
+  duration_ms: 24.206584
+  type: 'test'
+  ...
+# Subtest: P1 active reservations are scoped to the same world, placement, cut and authority
+ok 11 - P1 active reservations are scoped to the same world, placement, cut and authority
+  ---
+  duration_ms: 4.82125
+  type: 'test'
+  ...
+# Subtest: P1 parents on the same chart, the far side and another instance are independent
+ok 12 - P1 parents on the same chart, the far side and another instance are independent
+  ---
+  duration_ms: 7.122167
+  type: 'test'
+  ...
+# Subtest: P1 a proven but now incompatible vote cannot remove area from a later eligible alternative
+ok 13 - P1 a proven but now incompatible vote cannot remove area from a later eligible alternative
+  ---
+  duration_ms: 0.153958
+  type: 'test'
+  ...
+# Subtest: P1: compare a frozen full inventory before truncating to 16 addresses
+ok 14 - P1: compare a frozen full inventory before truncating to 16 addresses
+  ---
+  duration_ms: 4.456041
+  type: 'test'
+  ...
+# Subtest: P1: one physical job for two eyes, residual GPU cost and completed shares
+ok 15 - P1: one physical job for two eyes, residual GPU cost and completed shares
+  ---
+  duration_ms: 1.452792
+  type: 'test'
+  ...
+# Subtest: P1: parent and child claim the same fractional area just once
+ok 16 - P1: parent and child claim the same fractional area just once
+  ---
+  duration_ms: 0.895541
+  type: 'test'
+  ...
+# Subtest: P1: late geometric rejection gives the same ranking as an exhaustive oracle
+ok 17 - P1: late geometric rejection gives the same ranking as an exhaustive oracle
+  ---
+  duration_ms: 4.931
+  type: 'test'
+  ...
+# Subtest: P1 a later batch can replace a full stationary inventory without evicting an unfinished job
+ok 18 - P1 a later batch can replace a full stationary inventory without evicting an unfinished job
+  ---
+  duration_ms: 0.565041
+  type: 'test'
+  ...
+# Subtest: P2 original addresses survive refinement, each anchor and barrier use the live cut
+ok 19 - P2 original addresses survive refinement, each anchor and barrier use the live cut
+  ---
+  duration_ms: 54.02975
+  type: 'test'
+  ...
+# Subtest: P2 lack of source authority or excessive displacement never adopts a shared parent
+ok 20 - P2 lack of source authority or excessive displacement never adopts a shared parent
+  ---
+  duration_ms: 9.420334
+  type: 'test'
+  ...
+# Subtest: P2 a steep child or a remote corner over the error limit splits the component
+ok 21 - P2 a steep child or a remote corner over the error limit splits the component
+  ---
+  duration_ms: 23.917292
+  type: 'test'
+  ...
+# Subtest: P2 mirrored non-uniform scale keeps the original plane oriented and the clearance local
+ok 22 - P2 mirrored non-uniform scale keeps the original plane oriented and the clearance local
+  ---
+  duration_ms: 6.988417
+  type: 'test'
+  ...
+# Subtest: P2: original vertex and oriented side survive camera, draw slot and triangulation changes
+ok 23 - P2: original vertex and oriented side survive camera, draw slot and triangulation changes
+  ---
+  duration_ms: 14.696167
+  type: 'test'
+  ...
+# Subtest: P2: every clearance and coverage path uses both sides of the actual geometry
+ok 24 - P2: every clearance and coverage path uses both sides of the actual geometry
+  ---
+  duration_ms: 2.201959
+  type: 'test'
+  ...
+# Subtest: P2: mirrored non-uniform scales, large origins and exact lattice boundaries
+ok 25 - P2: mirrored non-uniform scales, large origins and exact lattice boundaries
+  ---
+  duration_ms: 0.341375
+  type: 'test'
+  ...
+# Subtest: P2: no disconnected region, expired origin, or unknown price can supply a new vote
+ok 26 - P2: no disconnected region, expired origin, or unknown price can supply a new vote
+  ---
+  duration_ms: 0.964708
+  type: 'test'
+  ...
+# Subtest: P2: grid control keeps the same ordered corner ledger without inheriting surface radiance
+ok 27 - P2: grid control keeps the same ordered corner ledger without inheriting surface radiance
+  ---
+  duration_ms: 0.948917
+  type: 'test'
+  ...
+# Subtest: P2: parent bits track visible finest corners and never cross a rail
+ok 28 - P2: parent bits track visible finest corners and never cross a rail
+  ---
+  duration_ms: 0.820625
+  type: 'test'
+  ...
+# Subtest: P2: camera rays on original tower-fhd source geometry
+ok 29 - P2: camera rays on original tower-fhd source geometry
+  ---
+  duration_ms: 1524.582416
+  type: 'test'
+  ...
+# {"id":"tower-fhd","width":1080,"height":1920,"rays":96,"hits":94,"confirmed":85,"cells":16,"indexBytes":720404}
+# Subtest: P2: camera rays on original basin-fhd source geometry
+ok 30 - P2: camera rays on original basin-fhd source geometry
+  ---
+  duration_ms: 20499.886334
+  type: 'test'
+  ...
+# {"id":"basin-fhd","width":1920,"height":1080,"rays":96,"hits":41,"confirmed":37,"cells":16,"indexBytes":13010496}
+# Subtest: P4 surface reflection keeps its own oriented plane in both the visible and measured query, compute=false
+ok 31 - P4 surface reflection keeps its own oriented plane in both the visible and measured query, compute=false
+  ---
+  duration_ms: 260.47625
+  type: 'test'
+  ...
+# Subtest: P4 surface reflection keeps its own oriented plane in both the visible and measured query, compute=true
+ok 32 - P4 surface reflection keeps its own oriented plane in both the visible and measured query, compute=true
+  ---
+  duration_ms: 125.547875
+  type: 'test'
+  ...
+# Subtest: P4 reflected contact follows the same distance contract even at zero
+ok 33 - P4 reflected contact follows the same distance contract even at zero
+  ---
+  duration_ms: 108.061708
+  type: 'test'
+  ...
+# Subtest: P4 surface policy refuses a substituted grid probe or an untrusted plane binding
+ok 34 - P4 surface policy refuses a substituted grid probe or an untrusted plane binding
+  ---
+  duration_ms: 40.713709
+  type: 'test'
+  ...
+# Subtest: P4 a grid box keeps its original declaration. Removing and restoring reflection is compositional
+ok 35 - P4 a grid box keeps its original declaration. Removing and restoring reflection is compositional
+  ---
+  duration_ms: 181.290041
+  type: 'test'
+  ...
+# Subtest: P3 native lookup and diagnostic link the same support code, compute=false
+ok 36 - P3 native lookup and diagnostic link the same support code, compute=false
+  ---
+  duration_ms: 289.399291
+  type: 'test'
+  ...
+# Subtest: P3 native lookup and diagnostic link the same support code, compute=true
+ok 37 - P3 native lookup and diagnostic link the same support code, compute=true
+  ---
+  duration_ms: 215.562167
+  type: 'test'
+  ...
+# Subtest: P3 unobserved, partial, parent, dark and sky samples preserve the native denominator and independent signal
+ok 38 - P3 unobserved, partial, parent, dark and sky samples preserve the native denominator and independent signal
+  ---
+  duration_ms: 52.439125
+  type: 'test'
+  ...
+# Subtest: P3 equivalent writers survive renaming. Wrong dependencies, units, equations or diagnostic sources are refused
+ok 39 - P3 equivalent writers survive renaming. Wrong dependencies, units, equations or diagnostic sources are refused
+  ---
+  duration_ms: 124.162792
+  type: 'test'
+  ...
+# Subtest: P3 removing visibility leaves the zero fallback, while removing reflection drops all filters
+ok 40 - P3 removing visibility leaves the zero fallback, while removing reflection drops all filters
+  ---
+  duration_ms: 127.575792
+  type: 'test'
+  ...
+# Subtest: P4 stable capture lights retain scene order and exclude a moving suffix without mutating the source
+ok 41 - P4 stable capture lights retain scene order and exclude a moving suffix without mutating the source
+  ---
+  duration_ms: 62.394917
+  type: 'test'
+  ...
+# Subtest: P4 only local, bounded changes outside the full swept capture can keep a row
+ok 42 - P4 only local, bounded changes outside the full swept capture can keep a row
+  ---
+  duration_ms: 1.688625
+  type: 'test'
+  ...
+# Subtest: P4 unknown radii, malformed sources and ambiguous identities always invalidate
+ok 43 - P4 unknown radii, malformed sources and ambiguous identities always invalidate
+  ---
+  duration_ms: 0.696709
+  type: 'test'
+  ...
+# Subtest: P4 one local edit restamps only proven active banks, aborts partial work and permits exact undo
+ok 44 - P4 one local edit restamps only proven active banks, aborts partial work and permits exact undo
+  ---
+  duration_ms: 1.993667
+  type: 'test'
+  ...
+# Subtest: P4 wrong prior revision, unknown revision and device loss cannot be certified as equivalent
+ok 45 - P4 wrong prior revision, unknown revision and device loss cannot be certified as equivalent
+  ---
+  duration_ms: 1.163125
+  type: 'test'
+  ...
+# Subtest: P4 two eyes consume one captured bank, compute=false
+ok 46 - P4 two eyes consume one captured bank, compute=false
+  ---
+  duration_ms: 1431.781417
+  type: 'test'
+  ...
+# Subtest: P4 two eyes consume one captured bank, compute=true
+ok 47 - P4 two eyes consume one captured bank, compute=true
+  ---
+  duration_ms: 699.208417
+  type: 'test'
+  ...
+# Subtest: P4 orphaned grants, late device fences, reused slots and pressure cannot revive an old mapping
+ok 48 - P4 orphaned grants, late device fences, reused slots and pressure cannot revive an old mapping
+  ---
+  duration_ms: 16.31175
+  type: 'test'
+  ...
+# Subtest: P5 a failed reservation retries on unchanged inputs and a longer slot table invalidates the page
+ok 49 - P5 a failed reservation retries on unchanged inputs and a longer slot table invalidates the page
+  ---
+  duration_ms: 13.78375
+  type: 'test'
+  ...
+# Subtest: P5 clean completed whole queries bound one step. Repeated, future and stale receipts do not regenerate it
+ok 50 - P5 clean completed whole queries bound one step. Repeated, future and stale receipts do not regenerate it
+  ---
+  duration_ms: 1.021125
+  type: 'test'
+  ...
+# Subtest: P5 spent, edited and device-lost observations cannot cross a session or a counter reset
+ok 51 - P5 spent, edited and device-lost observations cannot cross a session or a counter reset
+  ---
+  duration_ms: 0.190834
+  type: 'test'
+  ...
+# Subtest: P5 mixed queries, absent stages, invalid duration and resolved intervals never enter the isolated window
+ok 52 - P5 mixed queries, absent stages, invalid duration and resolved intervals never enter the isolated window
+  ---
+  duration_ms: 0.245625
+  type: 'test'
+  ...
+# Subtest: P5 overload veto, p95, current spike, queue and the existing foreground allowance survive isolation
+ok 53 - P5 overload veto, p95, current spike, queue and the existing foreground allowance survive isolation
+  ---
+  duration_ms: 3.748041
+  type: 'test'
+  ...
+# Subtest: P5 accepts a selected V plan with zero published cells and excludes preparing A from its count
+ok 54 - P5 accepts a selected V plan with zero published cells and excludes preparing A from its count
+  ---
+  duration_ms: 0.954958
+  type: 'test'
+  ...
+# Subtest: P5 refuses a relabelled path, skipped pass, stale receipt, late fallback and an unsupported V
+ok 55 - P5 refuses a relabelled path, skipped pass, stale receipt, late fallback and an unsupported V
+  ---
+  duration_ms: 0.653667
+  type: 'test'
+  ...
+# Subtest: P5 survey attaches observation targets only to V on both planners and all five original cuts
+ok 56 - P5 survey attaches observation targets only to V on both planners and all five original cuts
+  ---
+  duration_ms: 5194.310542
+  type: 'test'
+  ...
+# Subtest: P5 tower-fhd opens cold, edits gain, undoes and switches policies
+ok 57 - P5 tower-fhd opens cold, edits gain, undoes and switches policies
+  ---
+  duration_ms: 8362.213833
+  type: 'test'
+  ...
+# Subtest: P5 basin-fhd opens cold, edits sunSide, undoes and switches policies
+ok 58 - P5 basin-fhd opens cold, edits sunSide, undoes and switches policies
+  ---
+  duration_ms: 24003.840083
+  type: 'test'
+  ...
+# Subtest: P5 tower opens cold, edits gain, undoes and switches policies
+ok 59 - P5 tower opens cold, edits gain, undoes and switches policies
+  ---
+  duration_ms: 1634.206666
+  type: 'test'
+  ...
+# Subtest: P5 basin opens cold, edits sunSide, undoes and switches policies
+ok 60 - P5 basin opens cold, edits sunSide, undoes and switches policies
+  ---
+  duration_ms: 20600.604959
+  type: 'test'
+  ...
+# Subtest: P5 detail opens cold, edits seam, undoes and switches policies
+ok 61 - P5 detail opens cold, edits seam, undoes and switches policies
+  ---
+  duration_ms: 21586.311292
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123060.182667

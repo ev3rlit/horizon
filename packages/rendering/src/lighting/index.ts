@@ -2,6 +2,9 @@
 export {
   direct,
   progressive,
+  virtualized,
+  receivers,
+  history,
   volume,
   capture,
   visibility,

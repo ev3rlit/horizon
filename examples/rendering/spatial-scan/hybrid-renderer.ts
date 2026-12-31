@@ -1,5 +1,6 @@
 import * as lighting from '@everlight/rendering/lighting'
 import * as host from '@everlight/rendering/host'
+import { createDisplayGroup } from '@everlight/rendering/integration'
 import * as webgpu from '@everlight/rendering/webgpu'
 import * as webgl2 from '@everlight/rendering/webgl2'
 import type { FixedFrame } from '@everlight/rendering/offline'
@@ -8,7 +9,7 @@ import { clusteredLights, colorGrading } from '@everlight/rendering/features'
 import * as scan from './offline'
 import { aerial } from './aerial'
 
-type Policy = 'direct' | 'hybrid'
+export type Policy = 'direct' | 'hybrid' | 'virtual'
 const scale = [1, 1] as const
 const extent = (report: host.ViewReport, id: string): readonly [number, number] => {
   const resource = report.resources.find((r) => r.id === id)
@@ -16,7 +17,7 @@ const extent = (report: host.ViewReport, id: string): readonly [number, number] 
   return [resource.size[0], resource.size[1]]
 }
 
-/** Both paths use the same conservative light lists and display transform. */
+/** All paths use the same conservative light lists and display transform. */
 export function surveyLighting() {
   const proof = (base: Document) =>
     render.define(
@@ -25,16 +26,12 @@ export function surveyLighting() {
       clusteredLights({ lights: 128, columns: 20, rows: 18, slices: 32 }),
       colorGrading({ exposure: -3.75, contrast: 1.24 }),
     )
+  const survey = (id: string, base: Document) =>
+    proof(render.define(id, base, lighting.horizon(), lighting.horizonExposure({ stops: 5.75 })))
   return {
     direct: proof(lighting.direct()),
-    hybrid: proof(
-      render.define(
-        'survey.hybrid',
-        lighting.progressive(),
-        lighting.horizon(),
-        lighting.horizonExposure({ stops: 5.75 }),
-      ),
-    ),
+    hybrid: survey('survey.hybrid', lighting.progressive()),
+    virtual: survey('survey.virtual', lighting.virtualized()),
   }
 }
 
@@ -48,51 +45,77 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
     device.dispose()
     throw Error('Backend mismatch')
   }
+  return surveySession(canvas, device, new URLSearchParams(location.search), create)
+}
+
+/** The same transition and receipt logic also runs on the recording backend. */
+export function surveySession(
+  canvas: Pick<HTMLCanvasElement, 'width' | 'height'>,
+  device: host.Renderer['device'],
+  query: URLSearchParams,
+  recover?: () => Promise<host.Renderer['device']>,
+) {
   const projection = lighting.projector()
+  const group = createDisplayGroup()
   const renderer = host.createRenderer({
     device,
     modules: projection.modules,
-    recover: async () => {
-      projection.controller.dispose()
-      return create()
-    },
+    residency: projection.controller.residency(device),
+    recoverResidency: projection.controller.residency,
+    recover:
+      recover &&
+      (async () => {
+        projection.controller.dispose()
+        return recover()
+      }),
   })
-  let diagnostic = new URLSearchParams(location.search).get('layers') === '1'
+  const record = query.get('measure') === '1'
+  let diagnostic = query.get('layers') === '1'
   const policies = surveyLighting()
   let view: host.RenderView | undefined,
     document: Document | undefined,
     world: host.RenderWorld | undefined
   let last: FixedFrame | undefined,
     closed = false,
-    unsupported: string | undefined
+    sequence = 0
+  const failures = new Map<Policy, string>()
   let lastReport: host.ViewReport | undefined
   let inspectFrame: PromiseWithResolvers<void> | undefined
   let active: Policy = 'direct',
+    awaitingPage = false,
     pending: Document | undefined,
     transfer = 0
   const measured = new WeakMap<Document, Document>()
   const proofed = new WeakMap<Document, Document>()
-  function prepare(doc: Document, hybrid: boolean) {
+  function prepare(doc: Document, policy: Policy) {
+    const hybrid = policy !== 'direct'
     if (!diagnostic && !hybrid) return doc
     const targets = diagnostic ? measured : proofed
     const known = targets.get(doc)
     if (known) return known
     const output = hybrid ? render.define(doc.id + '.aerial', doc, aerial()) : doc
     const result = diagnostic
-      ? render.define(doc.id + '.measure', output, lighting.layers({ hybrid }))
+      ? render.define(
+          doc.id + '.measure',
+          output,
+          lighting.layers(policy === 'virtual' ? { hybrid: true, virtual: true } : { hybrid }),
+        )
       : output
     targets.set(doc, result)
     return result
   }
   async function draw(frame: FixedFrame, requested: Policy) {
+    // The throughput driver can resolve queue completions in the same task. Give
+    // the sliced linker a turn while A remains visible. The recorder includes
+    // this interval in its clock, just as it includes every cold A submission.
+    if ((pending || awaitingPage) && record) await new Promise<void>((resolve) => setTimeout(resolve, 0))
     if (closed) throw Error('Lighting session closed')
     const [w, h] = frame.size
     if (Math.max(w, h) < 1920 || Math.min(w, h) < 1080) throw Error('Expected native FHD or larger')
-    const policy =
-      requested === 'hybrid' && ((!view && !diagnostic) || unsupported) ? 'direct' : requested
+    const policy = (!view && !diagnostic) || failures.has(requested) ? 'direct' : requested
     const next = projection.project(frame, policies[policy], scan.rasterBindings(frame))
     const scene = next.scene
-    const target = prepare(scene.document, policy === 'hybrid')
+    const target = prepare(scene.document, policy)
     if (!view) {
       view = await renderer.view({ id: 'survey', ...scene, scale, document: target })
       if (closed) {
@@ -103,7 +126,7 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
       try {
         // Link the first optional program in the background. New camera/world edits
         // are applied to the visible program and carried over by the host on adoption.
-        if (policy === 'hybrid' && active === 'direct' && !diagnostic) {
+        if (policy !== 'direct' && active === 'direct' && !diagnostic) {
           if (pending !== target) {
             const token = ++transfer
             pending = target
@@ -117,7 +140,7 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
               },
               (error) => {
                 if (!closed && token === transfer) {
-                  unsupported = String(error)
+                  failures.set(policy, String(error))
                   pending = undefined
                 }
               },
@@ -144,9 +167,9 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
           active = policy
         }
       } catch (error) {
-        if (policy !== 'hybrid' || diagnostic || !document) throw error
-        unsupported = String(error)
-        return draw(frame, 'direct')
+        if (policy === 'direct' || diagnostic || !document) throw error
+        failures.set(policy, String(error))
+        return draw(frame, requested)
       }
     }
     world = scene.world
@@ -155,8 +178,18 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
       active = policy
     }
     const cut = !!last && frame.time < last.time
-    view.render({ time: frame.time, delta: 1 / 60, cut })
-    const done = active === 'hybrid' ? projection.controller.done() : renderer.device.idle()
+    projection.controller.begin(renderer.device, ++sequence)
+    const input = { time: frame.time, delta: 1 / 60, cut }
+    const selection =
+      active === 'virtual'
+        ? projection.controller.select(renderer.device, scene.world, sequence, [view])
+        : undefined
+    awaitingPage = active === 'virtual' && !selection
+    const accepted = selection
+      ? group.render({ views: [view], selection, seq: sequence, ...input })
+      : undefined
+    if (!accepted) view.render(input)
+    const done = active !== 'direct' ? projection.controller.done() : renderer.device.idle()
     last = frame
     const report = view.inspect()
     lastReport = report
@@ -164,7 +197,7 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
       inspectFrame.resolve()
       inspectFrame = undefined
     }
-    const hybrid = active === 'hybrid'
+    const hybrid = active !== 'direct'
     if (hybrid) projection.controller.observe(report)
     const cached = hybrid ? projection.controller.inspect() : undefined
     const grids = {
@@ -181,15 +214,65 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
       /^(lighting\.(faces|partial|reduced|atlas)|probes\.)/.test(r.id),
     )
     const { cells, ...stats } = cached ?? { cells: [] }
+    const unsupported = failures.get(requested)
+    const { plan } = view
+    const receipt = accepted?.submissions.find((s) => s.view === report.id)
+    if (
+      accepted &&
+      (!receipt ||
+        receipt.submission !== report.submission ||
+        receipt.sequence !== sequence ||
+        receipt.planHash !== plan.hash ||
+        receipt.deviceGeneration !== view.deviceGeneration ||
+        receipt.frame !== report.frame)
+    )
+      throw Error('Lighting selection and submitted view disagree')
+    const pipeline = plan.selected.some((s) => s.feature === 'lighting.receivers')
+      ? 'virtual'
+      : plan.selected.some((s) => s.feature === 'lighting.volume')
+        ? 'hybrid'
+        : 'direct'
+    const ran = report.passes.filter((p) => p.state === 'ran')
+    const executed = (id: string) =>
+      receipt?.passes.some((index) => plan.passes[index]?.pass.id === id)
+        ? (ran.find((p) => p.pass === id)?.pass ?? null)
+        : null
     return {
       grids,
       done,
+      receipt:
+        report.submission === undefined
+          ? undefined
+          : { epoch: view.deviceGeneration, submission: report.submission },
       stats: {
         ...next.stats,
         ...stats,
         policy: active,
-        preparing: requested === 'hybrid' && active === 'direct' && !unsupported,
+        preparing: requested !== 'direct' && active === 'direct' && !unsupported,
         unsupported,
+        pipeline,
+        pendingSelection: awaitingPage,
+        links: transfer,
+        plan: plan.hash,
+        epoch: view.deviceGeneration,
+        frame: report.frame,
+        ...(pipeline === 'virtual' && {
+          proof: {
+            provider: plan.modules.find((m) => m.id === 'lighting.surfaceDiffuse')?.id ?? null,
+            receiverPass: executed('lighting.observeSurface'),
+            resolvePass: executed('lighting.ambient'),
+            passSubmit: receipt?.submission,
+            sequence: receipt?.sequence,
+            version: selection?.decision.version,
+            program: selection?.decision.program,
+            page: selection?.decision.current?.pages.find((page) => page.output === 'slots')?.id,
+          },
+        }),
+        ...(record && {
+          timing: report.timing,
+          work: report.work,
+          steps: ran.filter((p) => /^(lighting\.|probes\.)/.test(p.pass)).map((p) => p.pass),
+        }),
         submitted: report.submission,
         support: report.metrics['lighting.cells'] ?? 0,
         admitted: report.metrics['lighting.admitted'] ?? 0,
@@ -218,7 +301,7 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
       }
       if (closed || last.viewKey !== key) throw Error('Frame changed during inspection')
       const region = { x, y, width: 1, height: 1 }
-      const snapshot = active === 'hybrid' ? projection.controller.inspect() : undefined
+      const snapshot = active !== 'direct' ? projection.controller.inspect() : undefined
       const [values, weight, [color, depth]] = await Promise.all([
         lighting.readLayers(view, region),
         lighting.readConfidence(view, region),
@@ -242,7 +325,7 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
         color,
         depth,
         linear: Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Array.from(v)])),
-        directSource: 'total − emission − indirect',
+        directSource: active === 'virtual' ? 'independent direct' : 'total − emission − indirect',
         surface: Boolean(weight.surface[0]),
         confidence: weight.confidence[0],
         weight: weight.weight[0],
@@ -251,7 +334,7 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
         inputs: world?.environment,
         roles: view.plan.document.features.filter((f) => f.id.startsWith('lighting.')).map((f) => f.id),
         cache,
-        unsupported,
+        unsupported: failures.get(active),
       }
     },
     async layers() {
@@ -266,6 +349,7 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
       if (closed) return
       closed = true
       inspectFrame?.reject(Error('Lighting session closed'))
+      group.dispose()
       projection.dispose()
       renderer.dispose()
       renderer.device.dispose()

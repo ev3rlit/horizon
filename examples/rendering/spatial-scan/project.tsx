@@ -19,7 +19,9 @@ const samples = clamp(Math.trunc(Number(initial.get('samples'))) || 32, 1, 128)
 const PrintView = lazy(() => import('./print-view'))
 const HybridView = lazy(() => import('./hybrid-view'))
 export function SpatialScan({ editor = false }: { editor?: boolean }) {
-  const [lighting, setLighting] = useState(['direct', 'hybrid'].includes(initial.get('renderer') ?? ''))
+  const [lighting, setLighting] = useState(
+    ['direct', 'hybrid', 'virtual'].includes(initial.get('renderer') ?? ''),
+  )
   const [printing, setPrinting] = useState(initial.get('quality') === 'path')
   const [selection, setSelection] = useState<Shot>()
   function leaveLighting(shot: Shot, print: boolean) {

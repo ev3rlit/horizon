@@ -1,0 +1,53 @@
+{
+  "schema": "lighting.layers.1",
+  "frame": {
+    "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+    "viewKey": "46fa35abe685653b30d1ab5c8a62b4ea659bdfd9a62104e26f07699a80802713",
+    "time": 7.68,
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "api": "webgl2",
+  "policy": "B",
+  "build": "53a141378f1d1bb6549d8f1c0b82d51383685e6bb510aa5340de7a116a3f7b37",
+  "files": {
+    "surface": {
+      "name": "standalone-webgl2-basin-fhd-B-1-layers-surface.u8",
+      "sha256": "52d56ee37bd91897901e900434dcea36a66193e3b1dcc0a4c8bc90f11a457062"
+    },
+    "confidence": {
+      "name": "standalone-webgl2-basin-fhd-B-1-layers-confidence.f32",
+      "sha256": "de24095920a8bd93f351c9f2c77d0eb8efa39e7e6d02257d854380245b17b6a8"
+    },
+    "row": {
+      "name": "standalone-webgl2-basin-fhd-B-1-layers-row.i8",
+      "sha256": "31fcda4a8c560b280a112c5c606e8cf714083dac81fe8d4668308868de4af730"
+    },
+    "weight": {
+      "name": "standalone-webgl2-basin-fhd-B-1-layers-weight.f32",
+      "sha256": "6fdc22e95a01a8556c08a5b903d40ab78ced83045050d55ac3603b27a9a9fac5"
+    },
+    "emission": {
+      "name": "standalone-webgl2-basin-fhd-B-1-layers-emission.f32",
+      "sha256": "93a56f79e7c029c096ad0c072a74c216183522ab638d2b6df83df332fc825362"
+    },
+    "direct": {
+      "name": "standalone-webgl2-basin-fhd-B-1-layers-direct.f32",
+      "sha256": "fb0ff40bda0c25fc52b07c6b9b73c4fcbefb5cceb16a96a8c3c30ab37358e262"
+    },
+    "indirect": {
+      "name": "standalone-webgl2-basin-fhd-B-1-layers-indirect.f32",
+      "sha256": "e0100b509b3405495eb33f3200f992e2f7ade03e7d4aaf1ba9bd075f1875907d"
+    },
+    "total": {
+      "name": "standalone-webgl2-basin-fhd-B-1-layers-total.f32",
+      "sha256": "ab9bf8d235f044dbff3557f6042434803419aa2587359d6422ed57a32c3a9cd6"
+    }
+  },
+  "startupMs": 11004.92000001669,
+  "completedMs": 2006.1700000166893,
+  "direct": "total - emission - indirect, residual",
+  "independentClosure": false
+}

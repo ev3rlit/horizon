@@ -1,0 +1,64 @@
+{
+  "id": "basin",
+  "api": "webgpu",
+  "size": [
+    2582,
+    1080
+  ],
+  "bundle": "39b6995302798fcd1a1841096e9c41767ed45e2cd8ec1c17116ad2455ec14b8b",
+  "errors": [],
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "admittedAt": "2026-12-31T09:03:45.902Z",
+  "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+  "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+  "time": 7.68,
+  "step": 191,
+  "cells": [
+    [
+      "2:-1:0:0",
+      1
+    ],
+    [
+      "2:0:0:0",
+      3
+    ],
+    [
+      "2:-1:1:0",
+      5
+    ],
+    [
+      "2:0:1:0",
+      7
+    ],
+    [
+      "1:-1:1:0",
+      9
+    ],
+    [
+      "1:0:1:0",
+      11
+    ]
+  ],
+  "stable": true,
+  "columns": [
+    "both-none",
+    "reflection-none",
+    "diffuse-none",
+    "both-reflection"
+  ],
+  "groups": {
+    "zero": [
+      36361,
+      36361,
+      0,
+      0
+    ],
+    "positive": [
+      73576,
+      70791,
+      72011,
+      71956
+    ]
+  }
+}

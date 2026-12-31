@@ -1,0 +1,11 @@
+{
+  "id": "C2",
+  "at": "2026-12-31T12:59:21.706Z",
+  "after": {
+    "packages/rendering/src/lighting/roles.ts": "7abda86ac4515b109009a6a6c186fcdcfb6ca093fe564ad1872309d29b5c6e80",
+    "packages/rendering/src/lighting/policy.ts": "c93254c92350b06ae0846d783be2a5504c7b421be6049f09827033d6c71c7dac",
+    "packages/rendering/src/lighting/layers.ts": "89fe00102ef07fcd02e815e328b52fba36a1aeed58d7089da5dab70d8ae06a9f",
+    "packages/rendering/tests/virtualized-gi/p3-reflection.test.ts": "f136b3d6ddcec657e23a46aa28356164a32bcbbd3fe07f272010bc88901b282e"
+  },
+  "delta": "37eb48bc6382c452e3e57e9f4f5dfa3092e987571685022612152e6656117d53"
+}

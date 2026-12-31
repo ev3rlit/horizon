@@ -1,0 +1,134 @@
+--- a/packages/rendering/src/lighting/roles.ts
++++ b/packages/rendering/src/lighting/roles.ts
+@@ -210,19 +210,22 @@
+         },
+       }),
+     ),
+-    reflectionBoxes(false),
++    reflectionBoxes(),
+   ],
+ })
+ 
+ // A distance bin describes a cone, not a segment. For a surface capture the
+ // original oriented plane is a stricter barrier than the 2 cm depth bias.
+ // The box keeps its own centre, independent of the diffuse support table.
+-function reflectionBoxes(surface: boolean) {
++function reflectionBoxes(surface?: Feature) {
+   const side = surface
+     ? `
+     let plane=u.probes_planes[i];
+     let delta=p-u.probes_centers[i].xyz;
+-    let roundoff=min(0.005,0.000001*(1.0+length(delta)+plane.w));
++    // Subtraction of origins in the 1024 m world cell precedes the camera-relative
++    // depth reconstruction. Allow one cell-scale f32 ulp plus local arithmetic,
++    // never more than the declared distance tolerance (including zero).
++    let roundoff=min(u.probes_error_m,1.0/8192.0+0.000001*(length(p)+length(delta)+plane.w));
+     if(!(plane.w>0.0 && dot(plane.xyz,delta)+plane.w>=-roundoff)){return 0.0;}`
+     : ''
+   return module('lighting.boxes', {
+@@ -236,7 +239,12 @@
+       probes_centers: uniformArray('vec4f', 16, input('probes.centers')),
+       probes_least: uniformArray('vec4f', 16, input('probes.least')),
+       probes_most: uniformArray('vec4f', 16, input('probes.most')),
+-      ...(surface ? { probes_planes: uniformArray('vec4f', 16, input('lighting.normals')) } : {}),
++      ...(surface
++        ? {
++            probes_planes: uniformArray('vec4f', 16, input('lighting.normals')),
++            probes_error_m: f32(surface.parameters.maxErrorM.value as number, 'm'),
++          }
++        : {}),
+     },
+     code: `fn probes_weight(i: u32,p: vec3f) -> f32 {${side}
+     let outside=max(max(u.probes_least[i].xyz-p,p-u.probes_most[i].xyz),vec3f(0.0));
+@@ -257,8 +265,8 @@
+ }
+ 
+ /** Only surface placements carry a proved plane. A grid box has no such anchor. */
+-export function surfaceReflection(base: Feature) {
+-  return extend(base, override(reflectionBoxes(true)))
++export function surfaceReflection(base: Feature, receiver: Feature) {
++  return extend(base, override(reflectionBoxes(receiver)))
+ }
+ 
+ const refreshV1 = defineFeature({
+@@ -476,7 +484,7 @@
+       linked && id === capture.id
+         ? singleBounce(expected)
+         : linked && surface && id === reflection.id
+-          ? surfaceReflection(expected)
++          ? surfaceReflection(expected, entries.get(receivers.id)!)
+           : expected
+     const implementations = actual.implementations.map((part, i) => {
+       const target = source.implementations[i]?.modules?.find((m) => m.fills === 'probe.irradiance')
+--- a/packages/rendering/src/lighting/policy.ts
++++ b/packages/rendering/src/lighting/policy.ts
+@@ -128,7 +128,16 @@
+     ...(virtual
+       ? [render.override(singleBounce(policy.features.find((f) => f.id === capture.id)!))]
+       : []),
+-    ...(surface && boxes ? [render.override(surfaceReflection(boxes))] : []),
++    ...(surface && boxes
++      ? [
++          render.override(
++            surfaceReflection(
++              boxes,
++              policy.features.find((f) => f.id === receivers.id)!,
++            ),
++          ),
++        ]
++      : []),
+     ...(has ? [projection()] : []),
+     ...orders,
+   )
+--- a/packages/rendering/src/lighting/layers.ts
++++ b/packages/rendering/src/lighting/layers.ts
+@@ -11,7 +11,15 @@
+   skyResponse,
+ } from './independent-layers'
+ import { surfaceIrradianceCode, surfaceDiffuse } from './surface-shader'
+-import { sameProvider, versioned, irradiance, reflection, surfaceReflection, volume } from './roles'
++import {
++  sameProvider,
++  versioned,
++  irradiance,
++  reflection,
++  surfaceReflection,
++  volume,
++  receivers,
++} from './roles'
+ import { same } from '../ir/data'
+ import { fail } from '../ir/fault'
+ import type { Document } from '../ir/types'
+@@ -220,7 +228,12 @@
+     throw new Error('Cannot separate surface return ' + returns.id)
+   const surface =
+     plan.document.features.find((f) => f.id === volume.id)?.parameters.placement?.value === 'surface'
+-  const boxes = surface ? surfaceReflection(reflection()) : reflection()
++  const boxes = surface
++    ? surfaceReflection(
++        reflection(),
++        plan.document.features.find((f) => f.id === receivers.id)!,
++      )
++    : reflection()
+   for (const [slot, owner] of [
+     ['probe.irradiance', virtual ? surfaceDiffuse : irradiance().implementations[0].modules![0]],
+     [
+--- a/packages/rendering/tests/virtualized-gi/p3-reflection.test.ts
++++ b/packages/rendering/tests/virtualized-gi/p3-reflection.test.ts
+@@ -48,6 +48,16 @@
+     },
+   )
+ }
++test('P4 reflected contact follows the same distance contract even at zero', () => {
++  for (const maxErrorM of [0, 0.00001, 0.005]) {
++    const policy = render.define('contact', field, render.override(lighting.receivers({ maxErrorM })))
++    const box = boxes(document(policy))!
++    assert.equal(box.uniforms!.probes_error_m.value, maxErrorM)
++    assert.equal(box.uniforms!.probes_error_m.unit, 'm')
++    assert.match(box.code, /min\(u\.probes_error_m,/)
++  }
++  assert.throws(() => lighting.receivers({ maxErrorM: 0.0051 }))
++})
+ test('P4 surface policy refuses a substituted grid probe or an untrusted plane binding', () => {
+   const linked = document(field)
+   const plain = render.define('unoriented', linked, render.override(lighting.reflection()))

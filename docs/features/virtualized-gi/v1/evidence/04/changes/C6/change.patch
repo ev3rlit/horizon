@@ -1,0 +1,178 @@
+--- a/packages/rendering/src/lighting/receiver-read.ts
++++ b/packages/rendering/src/lighting/receiver-read.ts
+@@ -139,6 +139,38 @@
+   return [...kept.values()].slice(0, limit)
+ }
+ 
++/** Spread each readback across the image. The first remainder stripes
++ * have one extra tile, so only they have a last round. A partial packet
++ * wraps to the next sweep without duplicating a tile inside the packet.
++ * Pack the stripe-relative tile and the pixel cursor into 24 exact bits. */
++export function receiverSweep(tiles: number, phase: number, cursors: ReadonlyMap<number, number>) {
++  if (!Number.isSafeInteger(tiles) || tiles < 1 || tiles > 0x1000000)
++    throw new RangeError('receiver tile count')
++  if (!Number.isSafeInteger(phase) || phase < 0) throw new RangeError('receiver phase')
++  const n = Math.min(tiles, 256)
++  const start = ((phase % tiles) * n) % tiles
++  const size = Math.floor(tiles / 256)
++  const extra = tiles % 256
++  const cursor = new Float32Array(256)
++  const consumed: number[] = []
++  for (let i = 0; i < n; i++) {
++    const visit = (start + i) % tiles
++    const stripe = visit % 256
++    const first = stripe * size + Math.min(stripe, extra)
++    const length = size + Number(stripe < extra)
++    const offset = (Math.floor(visit / 256) + stripe) % length
++    const tile = first + offset
++    const resume = cursors.get(tile)
++    if (resume !== undefined) {
++      if (!Number.isInteger(resume) || resume < 0 || resume > 255)
++        throw new RangeError('receiver pixel cursor')
++      consumed.push(tile)
++    }
++    cursor[i] = offset * 256 + (resume ?? 0)
++  }
++  return { start, cursor, consumed }
++}
++
+ export function receiverView() {
+   const packets = new Map<number, Packet>()
+   const cursors = new Map<number, number>()
+@@ -274,15 +306,12 @@
+     // it independently of the native receiver and the visible lighting pass.
+     const collect = stats.ready && packets.size < 2 && (phase === 0 || c.frame % 8 === 0)
+     const tiles = Math.ceil(width / 16) * Math.ceil(height / 16)
+-    const start = phase * Math.min(tiles, 256)
+-    const cursor = new Float32Array(256)
+-    if (collect)
+-      for (let i = 0; i < Math.min(tiles, 256); i++) cursor[i] = cursors.get((start + i) % tiles) ?? 0
++    const sweep = collect ? receiverSweep(tiles, phase, cursors) : undefined
+     const sequence = serial
+     c.afterSubmit(() => {
+       if (sequence !== serial) return
+-      if (collect && proof && current && release) {
+-        for (let i = 0; i < Math.min(tiles, 256); i++) cursors.delete((start + i) % tiles)
++      if (sweep && proof && current && release) {
++        for (const tile of sweep.consumed) cursors.delete(tile)
+         packets.set(c.frame, {
+           eye: c.camera.position,
+           size: c.renderSize,
+@@ -296,7 +325,15 @@
+       pose = nextPose
+       last = c.frame
+     })
+-    return { cells, proof, page: current, phase, stats, collect, cursor }
++    return {
++      cells,
++      proof,
++      page: current,
++      phase: sweep?.start ?? 0,
++      stats,
++      collect,
++      cursor: sweep?.cursor ?? new Float32Array(256),
++    }
+   }
+   return { read, close, stats }
+ }
+--- a/packages/rendering/src/lighting/receiver-passes.ts
++++ b/packages/rendering/src/lighting/receiver-passes.ts
+@@ -45,8 +45,12 @@
+             let count=cols*((size.y+15u)/16u);
+             let bucket=id.y*4u+id.x/16u;
+             if(bucket>=count){return Out(vec4u(0u));}
+-            let start=u.receiver_phase*min(count,256u)+bucket;
+-            let tile=start%count;
++            // The host rotates a local offset within each stripe. Only
++            // this addressing changes, not the native mask or depth test.
++            let stripe=((u.receiver_phase+bucket)%count)%256u;
++            let first_tile=stripe*(count/256u)+min(stripe,count%256u);
++            let visit=u32(u.receiver_cursor[bucket/4u][bucket%4u]);
++            let tile=first_tile+(visit>>8u);
+             let base=vec2u(tile%cols,tile/cols)*16u;
+             let group=(id.x/4u)%4u;
+             let lane=id.x%4u;
+@@ -60,7 +64,7 @@
+             var first=0u;
+             var overflow=0u;
+             var deferred=0u;
+-            let cursor=u32(u.receiver_cursor[bucket/4u][bucket%4u]);
++            let cursor=visit&255u;
+             for(var local=cursor;local<256u;local++){
+               let xy=base+vec2u(local%16u,local/16u);
+               if(any(xy>=size)){continue;}
+--- /dev/null
++++ b/packages/rendering/tests/virtualized-gi/p0-tiles.test.ts
+@@ -0,0 +1,72 @@
++import assert from 'node:assert/strict'
++import { test } from 'node:test'
++import { receiverSweep } from '../../src/lighting/receiver-read'
++
++// Decode the actual Float32Array by the same integer rules as the per-pixel pass.
++function read(tiles: number, phase: number, previous = new Map<number, number>()) {
++  const { start, cursor, consumed } = receiverSweep(tiles, phase, previous)
++  assert.equal(cursor.byteLength, 1024)
++  const rows = []
++  for (let bucket = 0; bucket < Math.min(256, tiles); bucket++) {
++    const stripe = ((start + bucket) % tiles) & 255
++    const first = stripe * (tiles >>> 8) + Math.min(stripe, tiles & 255)
++    const tile = first + (cursor[bucket] >>> 8)
++    assert(tile >= 0 && tile < tiles)
++    assert.equal(cursor[bucket] & 255, previous.get(tile) ?? 0)
++    rows.push(tile)
++  }
++  assert.equal(new Set(rows).size, rows.length)
++  assert.deepEqual(
++    consumed,
++    rows.filter((id) => previous.has(id)),
++  )
++  return rows
++}
++
++test('P0: stratified readback is a complete permutation, including camera edges and a partial last packet', () => {
++  for (const count of [1, 2, 17, 255, 256, 257, 510, 511, 512, 513, 8160, 9984, 10824, 32400, 129600]) {
++    const packets = Math.ceil(count / 256)
++    const rows = Array.from({ length: packets * 2 }, (_, i) => read(count, i)).flat()
++    assert.equal(new Set(rows.slice(0, count)).size, count)
++    assert.deepEqual(rows.slice(count, 2 * count), rows.slice(0, count))
++  }
++})
++test('P0: the first full packet observes every sixteenth of both FHD views with the same 256 physical tiles', () => {
++  const ids = read(68 * 120, 0)
++  for (const cols of [68, 120]) {
++    const rows = 8160 / cols
++    const bands = ids.map((tile) => Math.floor((Math.floor(tile / cols) * 16) / rows))
++    assert.equal(new Set(bands).size, 16)
++    assert(Math.min(...Array.from({ length: 16 }, (_, i) => bands.filter((b) => b === i).length)) >= 14)
++  }
++})
++test('P0: overflow pixels resume on the original tile, not on a bucket reused across a wrap', () => {
++  const n = 8160
++  const cursors = new Map([
++    [0, 3],
++    [33, 248],
++    [8159, 221],
++    [100, 99],
++  ])
++  const original = new Map(cursors)
++  const front = read(n, 0, cursors)
++  assert(front.includes(0) && front.includes(33))
++  assert(!front.includes(100))
++  const tail = read(n, 31, cursors)
++  assert(tail.includes(0) && tail.includes(33))
++  assert.deepEqual(cursors, original, 'an unsubmitted read cannot spend a continuation')
++  assert.deepEqual(read(n, Number.MAX_SAFE_INTEGER), read(n, Number.MAX_SAFE_INTEGER % n))
++})
++test('P0: 24 bits survive uniform encoding exactly and corrupt cursors never change the tile', () => {
++  const n = 2 ** 24
++  const phase = 65535 - 255
++  const next = new Map([[n - 1, 255]])
++  assert.equal(receiverSweep(n, phase, next).cursor[255], 0xffffff)
++  assert.equal(read(n, phase, next)[255], n - 1)
++  for (const count of [-1, 0, 1.2, NaN, n + 1, Infinity])
++    assert.throws(() => receiverSweep(count, 0, new Map()), /count/)
++  for (const bad of [-1, 1.2, NaN, 256, Infinity])
++    assert.throws(() => receiverSweep(n, 0, new Map([[0, bad]])), /pixel cursor/)
++  for (const bad of [-1, 1.2, NaN, Infinity, 2 ** 53])
++    assert.throws(() => receiverSweep(n, bad, new Map()), /phase/)
++})

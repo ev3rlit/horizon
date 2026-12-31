@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: A preparing frame is counted in cold time, not in V receiver evidence
+ok 1 - A preparing frame is counted in cold time, not in V receiver evidence
+  ---
+  duration_ms: 5820.892584
+  type: 'test'
+  ...
+# Subtest: A missing input, repeated receipt, invalid clock or overwritten epoch cannot pass
+ok 2 - A missing input, repeated receipt, invalid clock or overwritten epoch cannot pass
+  ---
+  duration_ms: 6647.048834
+  type: 'test'
+  ...
+# Subtest: Delayed samples belong to their own submission and device. Missing timing is unknown.
+ok 3 - Delayed samples belong to their own submission and device. Missing timing is unknown.
+  ---
+  duration_ms: 13.018833
+  type: 'test'
+  ...
+# Subtest: A demand with no admitted work has no published support. Specular remains independent.
+ok 4 - A demand with no admitted work has no published support. Specular remains independent.
+  ---
+  duration_ms: 24.264667
+  type: 'test'
+  ...
+# Subtest: A switched light or mismatching frame cannot be claimed as the same camera
+ok 5 - A switched light or mismatching frame cannot be claimed as the same camera
+  ---
+  duration_ms: 291.681833
+  type: 'test'
+  ...
+# Subtest: A01 is independently replayable, and cannot substitute a duplicate submission or resized lighting
+ok 6 - A01 is independently replayable, and cannot substitute a duplicate submission or resized lighting
+  ---
+  duration_ms: 5367.802084
+  type: 'test'
+  ...
+# Subtest: Contact contrast rejects backface leaks, loss of visible front reflections, and unrelated sources
+ok 7 - Contact contrast rejects backface leaks, loss of visible front reflections, and unrelated sources
+  ---
+  duration_ms: 4.855042
+  type: 'test'
+  ...
+# Subtest: Whole GPU times stay with the originating projection even across the handoff. A whole query never yields per-pass durations
+ok 8 - Whole GPU times stay with the originating projection even across the handoff. A whole query never yields per-pass durations
+  ---
+  duration_ms: 261.674166
+  type: 'test'
+  ...
+# Subtest: A real permit with a broken job estimate or an out-of-order GPU clock is refused
+ok 9 - A real permit with a broken job estimate or an out-of-order GPU clock is refused
+  ---
+  duration_ms: 466.12025
+  type: 'test'
+  ...
+# Subtest: Only one maintenance stage can spend each clean foreground observation
+ok 10 - Only one maintenance stage can spend each clean foreground observation
+  ---
+  duration_ms: 536.69725
+  type: 'test'
+  ...
+# Subtest: Diagnostic motion matches both moving films and accepts no substitute frame or smaller hit mask
+ok 11 - Diagnostic motion matches both moving films and accepts no substitute frame or smaller hit mask
+  ---
+  duration_ms: 132.612166
+  type: 'test'
+  ...
+# Subtest: Memory comparisons use one live allocation and the heap within the same device interval
+ok 12 - Memory comparisons use one live allocation and the heap within the same device interval
+  ---
+  duration_ms: 6.950916
+  type: 'test'
+  ...
+# Subtest: A still cannot borrow the layer or input clock from a different attempt
+ok 13 - A still cannot borrow the layer or input clock from a different attempt
+  ---
+  duration_ms: 7.299834
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58082.704458

@@ -1,0 +1,61 @@
+{
+  "source": "standalone-webgpu-tower-V-2-timing-720.json.gz",
+  "sha256": "c9e134f20501cb98645607ff56ef98717f5e95904c3836ecc34d82e6a1c1dec4",
+  "api": "webgpu",
+  "id": "tower",
+  "trial": 2,
+  "errors": [],
+  "rows": 2880,
+  "selectedDemand": 2566,
+  "mainObserved": {
+    "n": 2566,
+    "p50": 17.891328,
+    "p95": 18.415616000000004,
+    "max": 18.546688
+  },
+  "minimum": 15.532032,
+  "measuredByTimer": 2566,
+  "delayedEstimates": 0,
+  "price": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "budget": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "cpuEncode": {
+    "n": 2566,
+    "p50": 3.6799999475479126,
+    "p95": 17.55000001192093,
+    "max": 40.77000004053116
+  },
+  "outstanding": {
+    "n": 2566,
+    "p50": 31.819999992847443,
+    "p95": 36.125,
+    "max": 51.57499998807907
+  },
+  "timed": 1286,
+  "background": 0,
+  "coveredByMain": 0,
+  "filterFrames": 0,
+  "exactFilterAndPresent": 0,
+  "update": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "overlap": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "table": []
+}

@@ -1,0 +1,27 @@
+{
+  "api": "webgpu",
+  "id": "basin-fhd",
+  "size": [
+    1920,
+    1080
+  ],
+  "source": [
+    "7ac8485f0ee652de35941c54aa7009ef53dc28bc4ee107fd578fc12173079e65",
+    "7ac8485f0ee652de35941c54aa7009ef53dc28bc4ee107fd578fc12173079e65"
+  ],
+  "reference": "bd90a27aecb58714ce1b51e7fe3e9b18f281d2829480d603bbff9560a0d6738c",
+  "images": {
+    "indirect": "38aa473262ba4341d8702e7d42cef9102792d57b6f2659549d06e0cafcc2a2ec",
+    "confidence": "3ed3da5af7e964669d704ae32b8b172e47a9ae955c3a827be7c621c6a65769a2"
+  },
+  "valid": 879962,
+  "positive": 1931,
+  "high": 222,
+  "gained": 0,
+  "lost": 0,
+  "unchanged": 0,
+  "absoluteDifference": 0,
+  "lessError": 0,
+  "moreError": 0,
+  "sourceMismatch": 1
+}

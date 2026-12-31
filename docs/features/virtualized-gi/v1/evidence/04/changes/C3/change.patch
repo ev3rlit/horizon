@@ -1,0 +1,307 @@
+--- a/packages/rendering/src/lighting/receivers-source.ts
++++ b/packages/rendering/src/lighting/receivers-source.ts
+@@ -10,6 +10,7 @@
+ import { receiverGeometry } from './receivers-geometry'
+ 
+ export const parallel = Math.cos(Math.PI / 36)
++const halfAngle = Math.cos(Math.PI / 72)
+ const limit = 0.005
+ type Batch = { hits: readonly ReceiverHit[]; errorM: number }
+ export type Receiver = {
+@@ -23,6 +24,7 @@
+   normal: Vec3
+   side: number
+   patch: string
++  original?: boolean
+ }
+ function basis(n: Vec3) {
+   const a = Math.abs(n[0]),
+@@ -33,6 +35,29 @@
+   return { u, v: cross(n, u) }
+ }
+ 
++type Model = ReturnType<typeof receiverGeometry>['models'][number]
++
++/** Two displaced faces can differ in opposite directions. Reserve half the
++ * distance and angular budget for each end, checking the whole triangle
++ * (the signed distance to a fixed plane is affine on a triangle). */
++export function withinChart(model: Model, face: number, axis: Vec3, origin: Vec3, fit: number) {
++  if (!(dot(model.normal(face), axis) >= halfAngle)) return false
++  for (let k = 3 * face; k < 3 * face + 3; k++) {
++    const delta = subtract(model.point(model.mesh.indices[k]), origin)
++    if (!(Math.abs(dot(axis, delta)) <= fit * 0.5)) return false
++  }
++  return true
++}
++
++function originalChart(model: Model, face: number, normal: Vec3, fit: number) {
++  const chart = model.original(face)
++  if (!chart || dot(normal, chart.normal) < parallel) return
++  const delta = dot(chart.normal, subtract(chart.origin, chart.fixed))
++  const origin = Math.abs(delta) <= 1e-8 ? chart.fixed : chart.origin
++  if (!withinChart(model, face, chart.normal, origin, fit)) return
++  return { ...chart, origin }
++}
++
+ /** Native coverage determines the winning instance. Match its original triangle, orientation
+  * and material separately. Geometry pages without that correspondence cannot vote. */
+ function align(world: RenderWorld, { hits, errorM }: Batch) {
+@@ -82,17 +107,21 @@
+     const cosine = dot(n, gn)
+     if (Math.abs(cosine) < parallel) continue
+     const side = cosine < 0 ? -1 : 1
+-    const normal = scaleVector(gn, side)
++    // Keep the exact chart whenever the source map is missing, the side
++    // differs, a bevel is too steep or the displaced triangle leaves the slab.
++    const parent = originalChart(model, face, scaleVector(n, side), fit)
++    const normal = scaleVector(parent?.normal ?? gn, side)
+     const component = model.component(face)
+-    const fixed = model.point(component)
++    const fixed = parent?.fixed ?? model.point(component)
+     const a = model.point(mesh.indices[3 * face])
+     const drift = dot(subtract(a, fixed), normal)
+     // Planar components use their fixed vertex. On a folded or curved component split the
+     // chart at a plane break and use an original corner, never the sampled pixel, as origin.
+-    const origin = Math.abs(drift) <= limit ? add(fixed, scaleVector(normal, drift)) : a
++    const origin =
++      parent?.origin ?? (Math.abs(drift) <= limit ? add(fixed, scaleVector(normal, drift)) : a)
+     const patch = JSON.stringify([
+       instance.id,
+-      mesh.id,
++      parent ? ['original', parent.id] : mesh.id,
+       instance.surface,
+       surface.program,
+       fixed,
+@@ -100,7 +129,18 @@
+       normal,
+       side,
+     ])
+-    result.push({ hit, point, face, component, origin, normal, side, patch, ...basis(normal) })
++    result.push({
++      hit,
++      point,
++      face,
++      component,
++      origin,
++      normal,
++      side,
++      patch,
++      ...basis(normal),
++      ...(parent && { original: true }),
++    })
+   }
+   return result
+ }
+--- a/packages/rendering/src/lighting/receivers-geometry.ts
++++ b/packages/rendering/src/lighting/receivers-geometry.ts
+@@ -1,4 +1,4 @@
+-import { factors, times, vertex } from '../offline/geometry/displace'
++import { cuts, factors, times, vertex } from '../offline/geometry/displace'
+ import { buildTree, visit, type Tree } from '../offline/geometry/tree'
+ import { add, cross, normalize, normalizeQuaternion, rotate, scaleVector, subtract } from '../scene/math'
+ import type { Instance, Mesh, RenderWorld, Vec3 } from '../scene/types'
+@@ -12,6 +12,9 @@
+   const cached = geometries.get(mesh)
+   if (cached) return cached
+   const { indices, positions } = mesh
++  const cut = cuts.get(mesh)
++  const rest = cut?.positions ?? positions
++  const original = (cut?.source.positions.length ?? positions.length) / 3
+   // Use a fixed source vertex for a connected component. The representative depends on positions,
+   // not on the order of the draw, the hit triangle or the order in which edges are visited.
+   const roots = new Uint32Array(positions.length / 3)
+@@ -22,8 +25,12 @@
+   }
+   function join(a: number, b: number) {
+     if (a === b) return a
++    // refine() appends midpoints. A displaced midpoint must never become the
++    // immutable root of a source component just because the cut got finer.
++    if (a < original && b >= original) return (roots[b] = a)
++    if (a >= original && b < original) return (roots[a] = b)
+     for (let j = 0; j < 3; j++) {
+-      const d = positions[3 * a + j] - positions[3 * b + j]
++      const d = rest[3 * a + j] - rest[3 * b + j]
+       if (d) return d < 0 ? (roots[b] = a) : (roots[a] = b)
+     }
+     return (roots[b] = a)
+@@ -81,6 +88,24 @@
+   const world = (v: Vec3) => add(instance.position, relative(v))
+   const point = (i: number) => world(vertex(p, i))
+   const component = (face: number) => roots[t[face * 3]]
++  const cut = cuts.get(mesh)
++  // Only address construction consumes rest data. Intersection, clearance and
++  // normal tests below always use the actual rendered triangles.
++  function original(face: number) {
++    if (!cut) return
++    const { source, parents } = cut
++    const start = parents[face] * 3
++    const root = component(face)
++    if (!(start + 2 < source.indices.length && 3 * root + 2 < source.positions.length)) return
++    const p0 = vertex(source.positions, source.indices[start])
++    const p1 = vertex(source.positions, source.indices[start + 1])
++    const p2 = vertex(source.positions, source.indices[start + 2])
++    const axis = cross(relative(subtract(p1, p0)), relative(subtract(p2, p0)))
++    if (!(Math.hypot(...axis) > 1e-12)) return
++    const fixed = world(vertex(source.positions, root))
++    const origin = [p0, p1, p2].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])[0]
++    return { id: source.id, fixed, origin: world(origin), normal: normalize(axis) }
++  }
+   function normal(face: number) {
+     const i = 3 * face,
+       a = vertex(p, t[i])
+@@ -154,7 +179,7 @@
+       }
+     }
+   }
+-  return { bounds, point, normal, cast, component, mesh, instance }
++  return { bounds, point, normal, cast, component, original, mesh, instance }
+ }
+ 
+ const scenes = new WeakMap<RenderWorld['instances'], ReturnType<typeof build>>()
+--- a/packages/rendering/src/lighting/receivers.ts
++++ b/packages/rendering/src/lighting/receivers.ts
+@@ -4,7 +4,7 @@
+ import type { RenderWorld, Vec3 } from '../scene/types'
+ import { receiverGeometry } from './receivers-geometry'
+ import { rankReceivers, type Claim, type Priority } from './receivers-rank'
+-import { observeReceivers, parallel, type Receiver } from './receivers-source'
++import { observeReceivers, parallel, withinChart, type Receiver } from './receivers-source'
+ 
+ /** One native first-hit group. Slot-to-instance remapping and camera-relative reconstruction
+  * happen at the submission that issued the read, never with a newer camera or draw table. */
+@@ -93,7 +93,8 @@
+     if (
+       !match ||
+       model.component(match.face) !== base.component ||
+-      dot(normal, model.normal(match.face)) * base.side < parallel
++      dot(normal, model.normal(match.face)) * base.side < parallel ||
++      (base.original && !withinChart(model, match.face, scaleVector(normal, base.side), origin, fit))
+     )
+       return
+     return add(ref, scaleVector(normal, match.distance))
+--- /dev/null
++++ b/packages/rendering/tests/virtualized-gi/p2-lineage.test.ts
+@@ -0,0 +1,123 @@
++import assert from 'node:assert/strict'
++import { test } from 'node:test'
++import { refine } from '../../src/offline/geometry/displace'
++import type { Height } from '../../src/offline/types'
++import type { Instance, Mesh, RenderWorld, Vec3 } from '../../src/scene/types'
++import { observeReceivers } from '../../src/lighting/receivers-source'
++import { receive, type ReceiverHit, type ReceiverOptions } from '../../src/lighting/receivers'
++import { receiverGeometry } from '../../src/lighting/receivers-geometry'
++
++const source: Mesh = {
++  id: 'floor',
++  positions: new Float32Array([0, 0, 0, 8, 0, 0, 8, 8, 0, 0, 8, 0]),
++  normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
++  indices: new Uint32Array([0, 1, 2, 2, 3, 0]),
++}
++const lift: Height['sample'] = ({ rest: [x, y] }) => 0.001 + 0.0003 * Math.sin(2 * x + y)
++function scene(edge: number, sample = lift, change: Partial<Instance> = {}): RenderWorld {
++  const mesh = refine(
++    source,
++    'subdivision-' + edge,
++    { sample, bounds: [-0.2, 0.2], maxEdgeM: edge },
++    edge,
++    8192,
++  )
++  return {
++    id: 'bay',
++    revision: 1,
++    meshes: [mesh],
++    instances: [{ id: 'floor.1', position: [0, 0, 0], mesh: mesh.id, surface: 'stone', ...change }],
++    textures: [],
++    lights: [],
++    environment: {},
++    surfaces: [{ id: 'stone', program: 'stone' }],
++  }
++}
++function hit(position: Vec3, normal: Vec3 = [0, 0, 1]): ReceiverHit {
++  return { instance: 0, position, normal, area: 4, tile: 0, group: 0 }
++}
++const options: ReceiverOptions = {
++  spacing: 2,
++  levels: 3,
++  placement: 'surface',
++  priority: 'uncovered',
++  maxErrorM: 0.005,
++}
++const a = hit([2.83, 2.21, 0.001])
++const b = hit([2.13, 3.62, 0.001])
++test('P2 original addresses survive refinement, each anchor and barrier use the live cut', () => {
++  const coarse = scene(2),
++    fine = scene(0.4)
++  const charts = [coarse, fine].flatMap((world) =>
++    observeReceivers(world, [a, { ...b, group: 1 }], options),
++  )
++  assert.equal(charts.length, 4)
++  assert(charts.every((c) => c.original && c.patch === charts[0].patch))
++  assert(new Set(charts.map((c) => c.face)).size >= 3)
++  const lo = receive(coarse, [a], options),
++    hi = receive(fine, [a], options)
++  assert(lo.length > 0)
++  assert.deepEqual(
++    lo.map((c) => c.key),
++    hi.map((c) => c.key),
++  )
++  for (const c of hi) {
++    assert(Math.abs(c.anchor[2] - liftAt(c.anchor)) < 2e-7)
++    assert(c.position[2] > c.anchor[2])
++    const scene = receiverGeometry(fine)
++    assert(scene.visible(c.position, c.anchor))
++  }
++  function liftAt([x, y]: Vec3) {
++    return 0.001 + 0.0003 * Math.sin(2 * x + y)
++  }
++})
++test('P2 lack of source authority or excessive displacement never adopts a shared parent', () => {
++  const world = scene(0.75)
++  const [ok] = observeReceivers(world, [a], options)
++  assert(ok.original)
++  const expired = { ...world, meshes: world.meshes.map((m) => ({ ...m })) }
++  const [lost] = observeReceivers(expired, [a], options)
++  assert(!lost.original)
++  assert.notEqual(lost.patch, ok.patch)
++  const large = scene(1, () => 0.003)
++  const [moved] = observeReceivers(large, [hit([2, 2, 0.003])], options)
++  assert(!moved.original)
++  assert.notEqual(moved.patch, ok.patch)
++  const strict = observeReceivers(world, [a], { ...options, maxErrorM: 0.0005 })
++  assert(strict.every((c) => !c.original))
++  const [flipped] = observeReceivers(world, [{ ...a, normal: [0, 0, -1] }], options)
++  assert.notEqual(flipped.patch, ok.patch)
++  assert.deepEqual(receive(world, [{ ...a, cut: false }], options), [])
++})
++test('P2 a steep child or a remote corner over the error limit splits the component', () => {
++  const tilted = scene(0.25, ({ rest: [x] }) => (x > 2.95 ? 0.02 : 0))
++  const model = receiverGeometry(tilted).models[0]
++  let count = 0
++  for (let i = 0; i < model.mesh.indices.length; i += 3) {
++    const face = i / 3
++    const n = model.normal(face)
++    if (n[2] >= Math.cos(Math.PI / 72)) continue
++    const pos = model.point(model.mesh.indices[i])
++    const [r] = observeReceivers(tilted, [{ ...hit(pos, n), face }], options)
++    assert(r && !r.original)
++    count++
++    break
++  }
++  assert.equal(count, 1)
++  const corner = scene(2, ({ rest: [x, y] }) => (x === 0 && y === 0 ? 0.004 : 0.001))
++  const [r] = observeReceivers(corner, [hit([0.08, 0.025, 0.004])], options)
++  assert(r && !r.original)
++})
++test('P2 mirrored non-uniform scale keeps the original plane oriented and the clearance local', () => {
++  const world = scene(1, () => 0.001, { position: [1e5, 4, 3], scale: [-2, 0.75, 1.5] })
++  const [chart] = observeReceivers(world, [hit([1e5 - 3, 5, 3.0015], [0, 0, -1])], options)
++  assert(chart.original)
++  assert.equal(chart.normal[2], -1)
++  const opposite: Instance = { ...world.instances[0], position: [1e5, 4, 2.99], id: 'ceiling' }
++  const cells = receive(
++    { ...world, instances: [...world.instances, opposite] },
++    [hit([1e5 - 3, 5, 3.0015], [0, 0, -1])],
++    options,
++  )
++  assert.deepEqual(cells, [])
++})

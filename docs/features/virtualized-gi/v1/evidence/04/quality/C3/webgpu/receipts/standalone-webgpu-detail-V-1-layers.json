@@ -1,0 +1,149 @@
+{
+  "schema": "lighting.layers.1",
+  "frame": {
+    "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+    "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+    "time": 7.68,
+    "size": [
+      1400,
+      1960
+    ]
+  },
+  "api": "webgpu",
+  "policy": "V",
+  "build": "53a141378f1d1bb6549d8f1c0b82d51383685e6bb510aa5340de7a116a3f7b37",
+  "files": {
+    "surface": {
+      "name": "standalone-webgpu-detail-V-1-layers-surface.u8",
+      "sha256": "8fc096d261802fcc2dca353463e7baf0c9e2cf88e3d67f0fb8db1053f2109911"
+    },
+    "confidence": {
+      "name": "standalone-webgpu-detail-V-1-layers-confidence.f32",
+      "sha256": "90ea4fd1cc7bcd95e31d5bb1221440ce2de2c5ec0f09e14239c19d290c56286b"
+    },
+    "row": {
+      "name": "standalone-webgpu-detail-V-1-layers-row.i8",
+      "sha256": "2b2bd60dcf37fb04e5564da7fe6a0e27163a087c0a37f2c9d1833c18fcee9412"
+    },
+    "weight": {
+      "name": "standalone-webgpu-detail-V-1-layers-weight.f32",
+      "sha256": "90ea4fd1cc7bcd95e31d5bb1221440ce2de2c5ec0f09e14239c19d290c56286b"
+    },
+    "emission": {
+      "name": "standalone-webgpu-detail-V-1-layers-emission.f32",
+      "sha256": "608113675819d7a9db2bcf86e689267752814215940dff74eacb54de5d46d44e"
+    },
+    "direct": {
+      "name": "standalone-webgpu-detail-V-1-layers-direct.f32",
+      "sha256": "177d57efca026cd7e6e8279791665d0aa2baae7a2c76b958a021dec9eec08269"
+    },
+    "indirect": {
+      "name": "standalone-webgpu-detail-V-1-layers-indirect.f32",
+      "sha256": "ad590ad2468cdcc3d8649d43b2aae43627fadc41b1fefe58f3f0db7e6bd9f1f4"
+    },
+    "total": {
+      "name": "standalone-webgpu-detail-V-1-layers-total.f32",
+      "sha256": "7be337a288c7812f36dda9709900ed8e392e18d6950d8d3a0a0de200218e2396"
+    }
+  },
+  "startupMs": 13151.134999990463,
+  "completedMs": 2021.6150000095367,
+  "direct": "independent direct",
+  "independentClosure": true,
+  "closure": {
+    "channels": 8232000,
+    "outside": 0,
+    "peak": 0.136444091796875,
+    "worst": 0.9590357408141552,
+    "pass": true
+  },
+  "execution": {
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 1,
+    "device": 0,
+    "views": 1,
+    "demanded": 16,
+    "queued": 16,
+    "inFlight": 0,
+    "resident": 0,
+    "published": 0,
+    "reused": 0,
+    "discarded": 0,
+    "oldestMs": 473.52999997138977,
+    "overdue": 0,
+    "starved": 0,
+    "pins": 0,
+    "slots": 0,
+    "bytes": 0,
+    "peakBytes": 0,
+    "reasons": {
+      "stale": 0,
+      "cancel": 0,
+      "duplicate": 0,
+      "coverage": 0,
+      "busy": 0,
+      "pressure": 0
+    },
+    "virtual": {
+      "observed": 1002,
+      "candidates": 16,
+      "requests": 16,
+      "rejected": 1,
+      "expired": 0,
+      "deferredPixels": 3309,
+      "selection": "slots.1.80",
+      "ready": true,
+      "sharedBytes": 6372,
+      "peakBytes": 50439548,
+      "completed": 0
+    },
+    "budget": {
+      "allowed": 0,
+      "availableMs": 0,
+      "mainMs": 19.005439999999997,
+      "jobMs": 0.25,
+      "timer": true,
+      "reason": "foreground"
+    },
+    "mainGpuMs": 14.548991999999998,
+    "refreshGpuMs": null,
+    "mainP95": 19.005439999999997,
+    "delayMs": 22.149999976158142,
+    "policy": "virtual",
+    "preparing": false,
+    "pipeline": "virtual",
+    "pendingSelection": false,
+    "links": 0,
+    "plan": "0y6vbs6kc8e2bp4qwoyerp",
+    "epoch": 1,
+    "frame": 79,
+    "proof": {
+      "provider": "lighting.surfaceDiffuse",
+      "receiverPass": "lighting.observeSurface",
+      "resolvePass": "lighting.ambient",
+      "passSubmit": 80,
+      "sequence": 80,
+      "version": {
+        "scope": "survey.desert",
+        "generation": 1,
+        "revision": 1,
+        "at": 1,
+        "clock": "simulation",
+        "origin": 1,
+        "frame": "metres",
+        "source": "live"
+      },
+      "program": "56f9f1b95faa927c500408f7e667b55ff5cd896925752673742b59410b3d88b8",
+      "page": "slots.1"
+    },
+    "submitted": 80,
+    "support": 0,
+    "admitted": 0,
+    "allocatedBytes": 544022676,
+    "lightingBytes": 614984,
+    "gpuMs": 18.219008,
+    "measuredFrame": 77,
+    "jobs": []
+  }
+}

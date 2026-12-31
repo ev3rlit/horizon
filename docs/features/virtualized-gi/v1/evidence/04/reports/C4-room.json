@@ -1,0 +1,88 @@
+[
+  {
+    "mode": "basis",
+    "api": "webgl2",
+    "errors": [],
+    "verdict": {
+      "constant": true,
+      "axes": true
+    }
+  },
+  {
+    "mode": "distance",
+    "api": "webgl2",
+    "errors": [],
+    "verdict": {
+      "wall": true,
+      "back": true
+    },
+    "stable": true,
+    "ratio": 0,
+    "backRatio": 0,
+    "exposed": 28.393749237060547,
+    "leak": 0,
+    "light": 1.6947569847106934,
+    "blocked": 0,
+    "noise": 0
+  },
+  {
+    "mode": "moments",
+    "api": "webgl2",
+    "errors": [],
+    "verdict": {
+      "wall": true,
+      "back": true
+    },
+    "stable": true,
+    "ratio": 0,
+    "backRatio": 0,
+    "exposed": 28.393749237060547,
+    "leak": 0,
+    "light": 1.6947569847106934,
+    "blocked": 0,
+    "noise": 0
+  },
+  {
+    "mode": "basis",
+    "api": "webgpu",
+    "errors": [],
+    "verdict": {
+      "constant": true,
+      "axes": true
+    }
+  },
+  {
+    "mode": "distance",
+    "api": "webgpu",
+    "errors": [],
+    "verdict": {
+      "wall": true,
+      "back": true
+    },
+    "stable": true,
+    "ratio": 0,
+    "backRatio": 0,
+    "exposed": 28.393749237060547,
+    "leak": 0,
+    "light": 1.6947569847106934,
+    "blocked": 0,
+    "noise": 0
+  },
+  {
+    "mode": "moments",
+    "api": "webgpu",
+    "errors": [],
+    "verdict": {
+      "wall": true,
+      "back": true
+    },
+    "stable": true,
+    "ratio": 0,
+    "backRatio": 0,
+    "exposed": 28.393749237060547,
+    "leak": 0,
+    "light": 1.6947569847106934,
+    "blocked": 0,
+    "noise": 0
+  }
+]

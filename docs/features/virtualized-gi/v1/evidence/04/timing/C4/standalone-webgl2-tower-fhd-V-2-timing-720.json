@@ -1,0 +1,511 @@
+{
+  "file": "standalone-webgl2-tower-fhd-V-2-timing-720.json.gz",
+  "sha256": "faf4e7ae576f57ef3a3597d09f24154b521aee286a6e3422cef9d7bab5f042bb",
+  "run": "C4-standalone-webgl2-tower-fhd-V-2-timing-720-1798727308870",
+  "view": "tower-fhd",
+  "requested": "V",
+  "api": "webgl2",
+  "trial": 2,
+  "host": "standalone",
+  "build": "31f63cb239dffc9b3df9d6513dd47fc30350ba27ff80fdfba9582844c36a5dce",
+  "system": {
+    "os": "25.2.0",
+    "cpu": "Apple M1 Max",
+    "memory": 34359738368,
+    "power": "Now drawing from 'AC Power'",
+    "scale": 1
+  },
+  "chrome": "159.0.8154.113",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "at": "2026-12-31T14:28:28.870Z",
+  "admittedAt": "2026-12-31T14:28:45.373Z",
+  "end": "2026-12-31T14:29:35.802Z",
+  "rows": 2880,
+  "errors": [],
+  "status": "done",
+  "display": "unknown",
+  "valid": true,
+  "strict": "unselected-startup",
+  "first": {
+    "readyMs": 140.25,
+    "doneMs": 1155.6100000143051,
+    "shownMs": null,
+    "afterReadyMs": null
+  },
+  "transition": {
+    "firstReady": 262,
+    "readyFrames": 2618
+  },
+  "events": {
+    "selected": {
+      "n": 2618,
+      "first": [
+        263,
+        5240.689999997616
+      ]
+    },
+    "observe": {
+      "n": 2621,
+      "first": [
+        260,
+        5138.819999992847
+      ]
+    },
+    "read": {
+      "n": 328,
+      "first": [
+        263,
+        5240.689999997616
+      ]
+    },
+    "candidates": {
+      "n": 2616,
+      "first": [
+        265,
+        5313.399999976158
+      ]
+    },
+    "requests": {
+      "n": 2610,
+      "first": [
+        265,
+        5313.399999976158
+      ]
+    },
+    "admit": {
+      "n": 0,
+      "first": null
+    },
+    "faces": {
+      "n": 0,
+      "first": null
+    },
+    "projection": {
+      "n": 0,
+      "first": null
+    },
+    "atlas": {
+      "n": 0,
+      "first": null
+    },
+    "filter": {
+      "n": 0,
+      "first": null
+    },
+    "published": {
+      "n": 0,
+      "first": null
+    },
+    "bound": {
+      "n": 0,
+      "first": null
+    },
+    "resolve": {
+      "n": 2618,
+      "first": [
+        263,
+        5240.689999997616
+      ]
+    }
+  },
+  "stageTimes": {
+    "observe": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "collect": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "capture": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "projection": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "filter": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "resolve": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "phases": [
+    {
+      "name": "cold",
+      "rows": 720,
+      "done": 720,
+      "completion": false,
+      "fps": 61.22684460785277,
+      "p95Ms": 36.90499997138977,
+      "ties": 179,
+      "main": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "update": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "mainStatus": "unknown",
+      "updateStatus": "unknown",
+      "firstCompleteMs": 1121.0950000286102,
+      "timingPending": 3,
+      "used": {
+        "direct": 259,
+        "virtual": 461
+      },
+      "budget": {
+        "off": 259,
+        "unmeasured": 2,
+        "foreground": 458,
+        "estimate": 1
+      },
+      "effective": 0,
+      "stages": {
+        "lighting.ambient": 720,
+        "lighting.observeSurface": 461,
+        "lighting.collectReceivers": 58,
+        "lighting.readReceivers": 58
+      },
+      "peakSupportRows": 0,
+      "bound": 0,
+      "allocated": 172380388,
+      "virtualPeak": 30170596,
+      "shared": 15792,
+      "publishedTotal": 0,
+      "last": {
+        "observed": 8416,
+        "candidates": 16,
+        "requests": 16,
+        "rejected": 0,
+        "expired": 0,
+        "deferredPixels": 56608,
+        "selection": "slots.1.720",
+        "ready": true,
+        "sharedBytes": 15792,
+        "peakBytes": 30170596,
+        "completed": 0
+      },
+      "claims": {
+        "n": 461,
+        "p50": 16,
+        "p95": 16,
+        "max": 16
+      },
+      "cpuEncode": {
+        "n": 720,
+        "p50": 3.990000009536743,
+        "p95": 18.410000026226044,
+        "max": 908.1049999594688
+      },
+      "observed": {
+        "n": 461,
+        "p50": 6340,
+        "p95": 12848,
+        "max": 17099
+      },
+      "deferred": {
+        "n": 461,
+        "p50": 57940,
+        "p95": 61442,
+        "max": 61638
+      },
+      "reason": {
+        "stale": 0,
+        "cancel": 0,
+        "duplicate": 0,
+        "coverage": 0,
+        "busy": 0,
+        "pressure": 0
+      }
+    },
+    {
+      "name": "revisit",
+      "rows": 720,
+      "done": 720,
+      "completion": false,
+      "fps": 60.77591143807587,
+      "p95Ms": 44.044999957084656,
+      "ties": 273,
+      "main": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "update": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "mainStatus": "unknown",
+      "updateStatus": "unknown",
+      "firstCompleteMs": 31.405000030994415,
+      "timingPending": 0,
+      "used": {
+        "virtual": 720
+      },
+      "budget": {
+        "foreground": 720
+      },
+      "effective": 0,
+      "stages": {
+        "lighting.observeSurface": 720,
+        "lighting.ambient": 720,
+        "lighting.collectReceivers": 90,
+        "lighting.readReceivers": 90
+      },
+      "peakSupportRows": 0,
+      "bound": 0,
+      "allocated": 172380388,
+      "virtualPeak": 30170596,
+      "shared": 15792,
+      "publishedTotal": 0,
+      "last": {
+        "observed": 8570,
+        "candidates": 16,
+        "requests": 16,
+        "rejected": 0,
+        "expired": 0,
+        "deferredPixels": 56582,
+        "selection": "slots.1.1440",
+        "ready": true,
+        "sharedBytes": 15792,
+        "peakBytes": 30170596,
+        "completed": 0
+      },
+      "claims": {
+        "n": 720,
+        "p50": 16,
+        "p95": 16,
+        "max": 16
+      },
+      "cpuEncode": {
+        "n": 720,
+        "p50": 3.524999976158142,
+        "p95": 17.444999992847443,
+        "max": 20.694999992847443
+      },
+      "observed": {
+        "n": 720,
+        "p50": 6209,
+        "p95": 12742,
+        "max": 17099
+      },
+      "deferred": {
+        "n": 720,
+        "p50": 57754,
+        "p95": 61443,
+        "max": 61592
+      },
+      "reason": {
+        "stale": 0,
+        "cancel": 0,
+        "duplicate": 0,
+        "coverage": 0,
+        "busy": 0,
+        "pressure": 0
+      }
+    },
+    {
+      "name": "edit",
+      "rows": 720,
+      "done": 720,
+      "completion": false,
+      "fps": 60.78490302541291,
+      "p95Ms": 44.39000004529953,
+      "ties": 275,
+      "main": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "update": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "mainStatus": "unknown",
+      "updateStatus": "unknown",
+      "firstCompleteMs": 89.15500003099442,
+      "timingPending": 0,
+      "used": {
+        "virtual": 720
+      },
+      "budget": {
+        "foreground": 720
+      },
+      "effective": 0,
+      "stages": {
+        "lighting.observeSurface": 720,
+        "lighting.ambient": 720,
+        "lighting.collectReceivers": 90,
+        "lighting.readReceivers": 90
+      },
+      "peakSupportRows": 0,
+      "bound": 0,
+      "allocated": 172380388,
+      "virtualPeak": 30170596,
+      "shared": 15792,
+      "publishedTotal": 0,
+      "last": {
+        "observed": 9100,
+        "candidates": 16,
+        "requests": 16,
+        "rejected": 0,
+        "expired": 0,
+        "deferredPixels": 56052,
+        "selection": "slots.1.2160",
+        "ready": true,
+        "sharedBytes": 15792,
+        "peakBytes": 30170596,
+        "completed": 0
+      },
+      "claims": {
+        "n": 720,
+        "p50": 16,
+        "p95": 16,
+        "max": 16
+      },
+      "cpuEncode": {
+        "n": 720,
+        "p50": 3.5149999856948853,
+        "p95": 17.64000004529953,
+        "max": 25.055000007152557
+      },
+      "observed": {
+        "n": 720,
+        "p50": 6863,
+        "p95": 13847,
+        "max": 18935
+      },
+      "deferred": {
+        "n": 720,
+        "p50": 57306,
+        "p95": 61240,
+        "max": 61424
+      },
+      "reason": {
+        "stale": 0,
+        "cancel": 0,
+        "duplicate": 0,
+        "coverage": 0,
+        "busy": 0,
+        "pressure": 0
+      }
+    },
+    {
+      "name": "undo",
+      "rows": 720,
+      "done": 720,
+      "completion": false,
+      "fps": 60.6324069672678,
+      "p95Ms": 43.7049999833107,
+      "ties": 265,
+      "main": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "update": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "mainStatus": "unknown",
+      "updateStatus": "unknown",
+      "firstCompleteMs": 32.8649999499321,
+      "timingPending": 0,
+      "used": {
+        "virtual": 720
+      },
+      "budget": {
+        "foreground": 720
+      },
+      "effective": 0,
+      "stages": {
+        "lighting.observeSurface": 720,
+        "lighting.ambient": 720,
+        "lighting.collectReceivers": 90,
+        "lighting.readReceivers": 90
+      },
+      "peakSupportRows": 0,
+      "bound": 0,
+      "allocated": 172380388,
+      "virtualPeak": 30170596,
+      "shared": 15792,
+      "publishedTotal": 0,
+      "last": {
+        "observed": 8570,
+        "candidates": 16,
+        "requests": 16,
+        "rejected": 0,
+        "expired": 0,
+        "deferredPixels": 56582,
+        "selection": "slots.1.2880",
+        "ready": true,
+        "sharedBytes": 15792,
+        "peakBytes": 30170596,
+        "completed": 0
+      },
+      "claims": {
+        "n": 720,
+        "p50": 16,
+        "p95": 16,
+        "max": 16
+      },
+      "cpuEncode": {
+        "n": 720,
+        "p50": 3.4950000047683716,
+        "p95": 17.230000019073486,
+        "max": 25.1350000500679
+      },
+      "observed": {
+        "n": 720,
+        "p50": 6437,
+        "p95": 12742,
+        "max": 17099
+      },
+      "deferred": {
+        "n": 720,
+        "p50": 57745,
+        "p95": 61443,
+        "max": 61592
+      },
+      "reason": {
+        "stale": 0,
+        "cancel": 0,
+        "duplicate": 0,
+        "coverage": 0,
+        "busy": 0,
+        "pressure": 0
+      }
+    }
+  ]
+}

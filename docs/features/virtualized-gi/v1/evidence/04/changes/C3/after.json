@@ -1,0 +1,11 @@
+{
+  "id": "C3",
+  "at": "2026-12-31T13:13:13.628Z",
+  "after": {
+    "packages/rendering/src/lighting/receivers-source.ts": "4cc7b0b9d3dc7abd646c9edc5b28eb2d12a4974c7d58e2223bfe18ef98c20df7",
+    "packages/rendering/src/lighting/receivers-geometry.ts": "f6f522c8502abe2bbebf26da09f3dbb82e9743a2b020505f5ac00e3b61e16bab",
+    "packages/rendering/src/lighting/receivers.ts": "54db908402fcf9a2c421db623fc4a4205578d1177f16c72448f46fe6da590b86",
+    "packages/rendering/tests/virtualized-gi/p2-lineage.test.ts": "c68413911d412e0938b109f610734c9796229fdc9f18807aa837d85a58cc07af"
+  },
+  "delta": "22ee3c52509a78005cfe1977efdd32b24d0a939b05dab66354c6efe49a1921d4"
+}

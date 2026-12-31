@@ -1,0 +1,224 @@
+--- a/packages/rendering/src/lighting/roles.ts
++++ b/packages/rendering/src/lighting/roles.ts
+@@ -210,19 +210,35 @@
+         },
+       }),
+     ),
+-    module('lighting.boxes', {
+-      fills: 'environment.probes',
+-      description: 'Use the prior complete reflection row only.',
+-      uses: ['math.octahedral', 'lighting.lookup'],
+-      reads: [read('probes.maps', { as: 'probes_maps', stage: 'published' })],
+-      samplers: { probes_smooth: sampler() },
+-      uniforms: {
+-        probes_count: u32(input('lighting.count')),
+-        probes_centers: uniformArray('vec4f', 16, input('probes.centers')),
+-        probes_least: uniformArray('vec4f', 16, input('probes.least')),
+-        probes_most: uniformArray('vec4f', 16, input('probes.most')),
+-      },
+-      code: `fn probes_weight(i: u32,p: vec3f) -> f32 {
++    reflectionBoxes(false),
++  ],
++})
++
++// A distance bin describes a cone, not a segment. For a surface capture the
++// original oriented plane is a stricter barrier than the 2 cm depth bias.
++// The box keeps its own centre, independent of the diffuse support table.
++function reflectionBoxes(surface: boolean) {
++  const side = surface
++    ? `
++    let plane=u.probes_planes[i];
++    let delta=p-u.probes_centers[i].xyz;
++    let roundoff=min(0.005,0.000001*(1.0+length(delta)+plane.w));
++    if(!(plane.w>0.0 && dot(plane.xyz,delta)+plane.w>=-roundoff)){return 0.0;}`
++    : ''
++  return module('lighting.boxes', {
++    fills: 'environment.probes',
++    description: 'Use the prior complete reflection row only.',
++    uses: ['math.octahedral', 'lighting.lookup'],
++    reads: [read('probes.maps', { as: 'probes_maps', stage: 'published' })],
++    samplers: { probes_smooth: sampler() },
++    uniforms: {
++      probes_count: u32(input('lighting.count')),
++      probes_centers: uniformArray('vec4f', 16, input('probes.centers')),
++      probes_least: uniformArray('vec4f', 16, input('probes.least')),
++      probes_most: uniformArray('vec4f', 16, input('probes.most')),
++      ...(surface ? { probes_planes: uniformArray('vec4f', 16, input('lighting.normals')) } : {}),
++    },
++    code: `fn probes_weight(i: u32,p: vec3f) -> f32 {${side}
+     let outside=max(max(u.probes_least[i].xyz-p,p-u.probes_most[i].xyz),vec3f(0.0));
+     let step_m=u.probes_least[i].w;
+     let fade=saturate(1.0-length(outside)/step_m);
+@@ -237,9 +253,14 @@
+    return probes_radiance(p,direction,roughness);
+  }
+  `,
+-    }),
+-  ],
+-})
++  })
++}
++
++/** Only surface placements carry a proved plane. A grid box has no such anchor. */
++export function surfaceReflection(base: Feature) {
++  return extend(base, override(reflectionBoxes(true)))
++}
++
+ const refreshV1 = defineFeature({
+   id: 'lighting.refresh',
+   category: 'lighting',
+@@ -451,7 +472,12 @@
+     // Legacy roles may be extended, for example to drive reflection separately
+     // from irradiance. Only the V path relies on the exact writer contract.
+     if (!visible) continue
+-    const source = linked && id === capture.id ? singleBounce(expected) : expected
++    const source =
++      linked && id === capture.id
++        ? singleBounce(expected)
++        : linked && surface && id === reflection.id
++          ? surfaceReflection(expected)
++          : expected
+     const implementations = actual.implementations.map((part, i) => {
+       const target = source.implementations[i]?.modules?.find((m) => m.fills === 'probe.irradiance')
+       if (!target || !part.modules) return part
+--- a/packages/rendering/src/lighting/policy.ts
++++ b/packages/rendering/src/lighting/policy.ts
+@@ -15,6 +15,7 @@
+   history,
+   receivers,
+   singleBounce,
++  surfaceReflection,
+   validateLightingPolicy,
+ } from './roles'
+ export { volume, capture, visibility, irradiance, reflection, refresh, history, receivers }
+@@ -93,6 +94,9 @@
+   const has = ids.has('lighting.volume')
+   validateLightingPolicy(policy)
+   const virtual = ids.has(receivers.id)
++  const boxes = policy.features.find((f) => f.id === reflection.id)
++  const surface =
++    policy.features.find((f) => f.id === volume.id)?.parameters.placement?.value === 'surface'
+   const superseded = new Set([
+     skyComposite.id,
+     skySlots.id,
+@@ -124,6 +128,7 @@
+     ...(virtual
+       ? [render.override(singleBounce(policy.features.find((f) => f.id === capture.id)!))]
+       : []),
++    ...(surface && boxes ? [render.override(surfaceReflection(boxes))] : []),
+     ...(has ? [projection()] : []),
+     ...orders,
+   )
+--- a/packages/rendering/src/lighting/layers.ts
++++ b/packages/rendering/src/lighting/layers.ts
+@@ -11,7 +11,7 @@
+   skyResponse,
+ } from './independent-layers'
+ import { surfaceIrradianceCode, surfaceDiffuse } from './surface-shader'
+-import { sameProvider, versioned, irradiance, reflection } from './roles'
++import { sameProvider, versioned, irradiance, reflection, surfaceReflection, volume } from './roles'
+ import { same } from '../ir/data'
+ import { fail } from '../ir/fault'
+ import type { Document } from '../ir/types'
+@@ -218,12 +218,15 @@
+   const returns = plan.modules.find((m) => m.fills === 'lighting.return')
+   if (returns && (!hybrid || returns.id !== 'horizon.return'))
+     throw new Error('Cannot separate surface return ' + returns.id)
++  const surface =
++    plan.document.features.find((f) => f.id === volume.id)?.parameters.placement?.value === 'surface'
++  const boxes = surface ? surfaceReflection(reflection()) : reflection()
+   for (const [slot, owner] of [
+     ['probe.irradiance', virtual ? surfaceDiffuse : irradiance().implementations[0].modules![0]],
+     [
+       'environment.probes',
+       plan.document.features.some((f) => f.id === reflection.id)
+-        ? reflection().implementations[0].modules?.find((m) => m.fills === 'environment.probes')
++        ? boxes.implementations[0].modules?.find((m) => m.fills === 'environment.probes')
+         : undefined,
+     ],
+     ['environment.radiance', undefined],
+--- /dev/null
++++ b/packages/rendering/tests/virtualized-gi/p3-reflection.test.ts
+@@ -0,0 +1,82 @@
++import assert from 'node:assert/strict'
++import { test } from 'node:test'
++import { render, type Document } from '@everlight/rendering'
++import { createRecordingDevice } from '@everlight/rendering/device'
++import * as lighting from '@everlight/rendering/lighting'
++import { linkProgram } from '../../src/shader'
++import { recordingCapabilities } from '../../src/device/recording'
++import { lit } from '../gpu/lighting.world'
++
++const source = lit('panels')
++const field = lighting.virtualized()
++const document = (policy: Document) => lighting.compose(source, policy)
++const wire = (d: Document) => render.parse(render.serialize(d))
++const boxes = (d: Document) =>
++  render.compile(wire(d), recordingCapabilities).modules.find((m) => m.fills === 'environment.probes')
++
++for (const compute of [false, true]) {
++  test(
++    'P4 surface reflection keeps its own oriented plane in both the visible and measured query, compute=' +
++      compute,
++    () => {
++      const device = createRecordingDevice({ compute })
++      try {
++        const measured = render.define(
++          'measured',
++          field,
++          lighting.layers({ hybrid: true, virtual: true }),
++        )
++        const plan = render.compile(wire(document(measured)), device.capabilities)
++        const box = plan.modules.find((m) => m.fills === 'environment.probes')!
++        assert.deepEqual(
++          box.uniforms!.probes_planes.value,
++          boxes(document(field))!.uniforms!.probes_planes.value,
++        )
++        assert.match(render.serialize(document(measured)), /lighting\.normals/)
++        assert.match(box.code, /p-u\.probes_centers/)
++        assert.doesNotMatch(box.code, /cell_center|cell_rows/)
++        for (const id of ['lighting.ambient', 'lighting.layerIndirect', 'lighting.layerAmbient']) {
++          const row = plan.passes.find((p) => p.pass.id === id)!
++          const program = linkProgram(row, 0, plan, compute ? 'wgsl' : 'glsl')
++          const text = program.wgsl?.source.code ?? program.glsl!.fragment.code
++          assert.match(text, /probes_planes/)
++          assert.match(text, /cell_visibility/)
++        }
++      } finally {
++        device.dispose()
++      }
++    },
++  )
++}
++test('P4 surface policy refuses a substituted grid probe or an untrusted plane binding', () => {
++  const linked = document(field)
++  const plain = render.define('unoriented', linked, render.override(lighting.reflection()))
++  assert.throws(() => render.compile(wire(plain), recordingCapabilities), /disagree with their role/)
++  const changed = render.serialize(linked).replaceAll('"lighting.normals"', '"lighting.tangents"')
++  assert.notEqual(changed, render.serialize(linked))
++  assert.throws(
++    () => render.compile(render.parse(changed), recordingCapabilities),
++    /disagree with their role/,
++  )
++})
++test('P4 a grid box keeps its original declaration. Removing and restoring reflection is compositional', () => {
++  const serialized = render.serialize(field)
++  const grid = render.define(
++    'grid',
++    field,
++    render.override(lighting.irradiance({ reconstruction: 'grid' })),
++    render.override(lighting.volume({ placement: 'grid' })),
++  )
++  const previous = lighting
++    .reflection()
++    .implementations[0].modules!.find((m) => m.id === 'lighting.boxes')
++  assert(previous)
++  assert.deepEqual(boxes(document(grid)), previous)
++  assert.deepEqual(boxes(document(lighting.progressive())), previous)
++  assert(!previous.uniforms!.probes_planes)
++  const diffuse = render.define('noMirror', field, render.remove(lighting.reflection.id, 'feature'))
++  assert(!boxes(document(diffuse)))
++  const restored = render.define('mirror', diffuse, lighting.reflection())
++  assert.deepEqual(boxes(document(restored)), boxes(document(field)))
++  assert.equal(render.serialize(field), serialized)
++})

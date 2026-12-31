@@ -716,7 +716,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       entry.world === world &&
       frame === beforeFrame + Number(accepted) &&
       host.ready() === core
-    let notifications: (() => void)[] = []
+    let notifications: ((ran?: (pass: Id) => boolean) => void)[] = []
     const shadow: ShadowFrame | undefined = world.deformations || frozen ? {} : undefined
     const context = contextFor(ready, settings, core, {
       display,
@@ -1099,7 +1099,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         // A policy may explicitly order low-priority passes after presentation.
         // Preserve one timing interval set and one adoption for the logical frame.
         if (step.kind === 'pass' && plan.passes[step.index].pass.type === 'present'
-          && step !== scheduled.steps.at(-1) && !shared && !selection) encoder.submitPending?.()
+          && step !== scheduled.steps.at(-1) && !shared && (!selection || selection.shared.size === 0)) encoder.submitPending?.()
         if (step.kind === 'pass')
           cpu.set(step.pass, (cpu.get(step.pass) ?? 0) + performance.now() - before)
       }
@@ -1207,7 +1207,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         : keys
       core.shared.keep(scheduled.state, publishKeys, generationOf, viewsOf)
       if (shared) {
-        notify()
+        notify(cpu)
         return scheduled.decisions
       }
       at.cycles = cycleViews
@@ -1241,14 +1241,15 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         },
       }
       frame++
-      notify()
+      notify(cpu)
       return scheduled.decisions
     }
-    function notify() {
+    function notify(executed: ReadonlyMap<Id,number>) {
+      const ran=(id:Id)=>executed.has(id)
       warnings = frameWarnings
       for (const send of notifications) {
         try {
-          send()
+          send(ran)
         } catch (error) {
           warnings.push(String(error))
         }

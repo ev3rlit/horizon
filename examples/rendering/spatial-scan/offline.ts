@@ -279,7 +279,11 @@ export function rasterBindings(frame: FixedFrame): Bindings {
       candela: strength * (desert ? 44 : 520) * Math.min(1, phase * 38, (1 - phase) * 7),
     }
   })
-  return { ...values, lights: [...values.lights!, ...sweep] }
+  return {
+    ...values,
+    lights: [...values.lights!, ...sweep],
+    captureLights: values.lights!.map((light) => light.id),
+  }
 }
 /** Hold only one frozen world per player. Sampling a new camera must not copy the terrain. */
 export function scanPlayback() {

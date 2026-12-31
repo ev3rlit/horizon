@@ -1,0 +1,87 @@
+{
+  "id": "tower",
+  "api": "webgl2",
+  "size": [
+    1280,
+    1920
+  ],
+  "bundle": "bdd94e9a68d66e28cab1366ce38d1b013087ea913803d91ebaa3564ff633837e",
+  "errors": [],
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "admittedAt": "2026-12-31T11:23:14.115Z",
+  "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+  "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+  "time": 7.68,
+  "count": 240,
+  "grids": {
+    "visibility": [
+      1280,
+      1920
+    ],
+    "depth": [
+      1280,
+      1920
+    ],
+    "surface": [
+      1280,
+      1920
+    ],
+    "lighting": [
+      1280,
+      1920
+    ],
+    "composite": [
+      1280,
+      1920
+    ],
+    "present": [
+      1280,
+      1920
+    ]
+  },
+  "decisions": {
+    "unmeasured": 1,
+    "foreground": 228,
+    "ready": 5,
+    "estimate": 6
+  },
+  "bound": 0,
+  "admitted": 5,
+  "changes": [
+    {
+      "step": 0,
+      "state": [
+        16,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "step": 239,
+      "state": [
+        16,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "visible": 2433110,
+  "high": 0,
+  "peak": 0,
+  "table": {
+    "zero": [
+      2433110,
+      0
+    ],
+    "positive": [
+      0,
+      0
+    ]
+  },
+  "dominant": {},
+  "totalChanged": 0,
+  "unoccupiedChanged": 0
+}

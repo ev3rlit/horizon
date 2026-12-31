@@ -1,0 +1,106 @@
+{
+  "label": "C4",
+  "rows": [
+    {
+      "api": "webgpu",
+      "mode": "moments",
+      "hash": "c5886c7be57113a1fa92b2c26e920aa696dab88e3601b9ca56ea93ff14d7d6eb",
+      "reference": "8266bb781ac4ed25506bc74d45c3b7aa8bdd280e16ef094c5fc8883aa0f8c6f7",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": 0,
+      "ratio": 0,
+      "smooth": 28.393749237060547,
+      "rough": 3.4914066791534424,
+      "light": 1.6947569847106934,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": true,
+        "front": true,
+        "near": true
+      },
+      "status": "pass"
+    },
+    {
+      "api": "webgpu",
+      "mode": "distance",
+      "hash": "624e6a710fbe225a4d049476b9a57e24ac24eacaf0948d22a9790fdb215a890f",
+      "reference": "4de524b7359cfc665caca4e2ae8cce89066953efd1e53343c9cdd60869df743c",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": 0,
+      "ratio": 0,
+      "smooth": 28.393749237060547,
+      "rough": 3.4914066791534424,
+      "light": 1.6947569847106934,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": true,
+        "front": true,
+        "near": true
+      },
+      "status": "pass"
+    },
+    {
+      "api": "webgl2",
+      "mode": "moments",
+      "hash": "0312e3c0b9c47df13d160803141a2bb6c217d4db6c43292b2cfd3aa330929f3e",
+      "reference": "2ea4d9fc53dedbd3692f00f1148f352004d0b64507b05eb7ce883b9a53dc0c16",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": 0,
+      "ratio": 0,
+      "smooth": 28.393749237060547,
+      "rough": 3.4914066791534424,
+      "light": 1.6947569847106934,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": true,
+        "front": true,
+        "near": true
+      },
+      "status": "pass"
+    },
+    {
+      "api": "webgl2",
+      "mode": "distance",
+      "hash": "7c0bd83783e7832dd4507ff3c6432be41eb419c6930ec5eea354b814e3cd7638",
+      "reference": "afbb1531374321b7fced03c02a71f6273262a14d046fb9f3082a22d842961973",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": 0,
+      "ratio": 0,
+      "smooth": 28.393749237060547,
+      "rough": 3.4914066791534424,
+      "light": 1.6947569847106934,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": true,
+        "front": true,
+        "near": true
+      },
+      "status": "pass"
+    }
+  ],
+  "complete": true
+}

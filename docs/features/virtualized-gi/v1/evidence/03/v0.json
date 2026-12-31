@@ -1,0 +1,674 @@
+{
+  "builds": {
+    "standalone": "22df54606093d9fc429d5f6e716bb20956fc246bd2c8639ca66f3b9a5825f00e",
+    "editor": "74cef2ceeec2fff1c591c2d830838b25f51f7e936b2a3e4f6a0b17690582fceb"
+  },
+  "diagnostics": {
+    "receiver": [
+      {
+        "filename": "webgl2-basin.json",
+        "sha256": "a22b0442c755293926a4a750433fea9e14b88afc906a4e37c00d24997ac71f77"
+      },
+      {
+        "filename": "webgl2-tower.json",
+        "sha256": "cf59642b07747e11a5042a8aa679b14f647dc3ff2237e22962f7a098dd5ca47e"
+      },
+      {
+        "filename": "webgpu-basin.json",
+        "sha256": "c78f3f21e219d60cc8e7100c2d126138d24ddd150cb4a395a863c5447bcf402d"
+      },
+      {
+        "filename": "webgpu-tower.json",
+        "sha256": "b1b12ac29d1387b7b59fe68cadf32d8d0af441905b8f6b1a3c083be1ef95cae8"
+      }
+    ],
+    "split": [
+      {
+        "filename": "webgl2-basin.json",
+        "sha256": "18c56a4881d5d6da19f5b5d924e13e000e9d874a984b23af7b97c4fdbe0214e5"
+      },
+      {
+        "filename": "webgpu-basin.json",
+        "sha256": "8ba6c60e0c997fd5994dc59ec6600584e721451b3ffb537d87927c484bdbc7db"
+      },
+      {
+        "filename": "webgpu-tower.json",
+        "sha256": "fcb77aaade5f2a6f68b7a2d1fa18c3450a7e7da9e973c326cd075d8f152ea488"
+      }
+    ]
+  },
+  "reports": [
+    {
+      "filename": "editor-webgl2-tower-fhd-V-1-display.json.gz",
+      "sha256": "94e2bb7429c0842694ed7483918d6417c55ffafeac21c0c2548b3b3c67f3d765",
+      "host": "editor",
+      "api": "webgl2",
+      "view": "tower-fhd",
+      "mode": "display",
+      "size": [
+        1080,
+        1920
+      ],
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "admittedAt": "2026-12-31T11:26:59.524Z",
+      "power": null,
+      "steps": [
+        [
+          "open",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "move",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "edit",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "undo",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "direct",
+          "direct",
+          null,
+          0
+        ],
+        [
+          "hybrid",
+          "hybrid",
+          0,
+          0
+        ],
+        [
+          "virtual",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "close",
+          null,
+          null,
+          null
+        ],
+        [
+          "reopen",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "live",
+          null,
+          null,
+          null
+        ]
+      ],
+      "actualDisplay": null,
+      "pixel": false
+    },
+    {
+      "filename": "editor-webgpu-detail-V-1-display.json.gz",
+      "sha256": "85087f9a662c5abbb47e6418ad91eec585d0050692896fd63b34013a274fb936",
+      "host": "editor",
+      "api": "webgpu",
+      "view": "detail",
+      "mode": "display",
+      "size": [
+        1400,
+        1960
+      ],
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "admittedAt": "2026-12-31T11:25:04.261Z",
+      "power": null,
+      "steps": [
+        [
+          "open",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "move",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "edit",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "undo",
+          "virtual",
+          1,
+          0
+        ],
+        [
+          "direct",
+          "direct",
+          null,
+          0
+        ],
+        [
+          "hybrid",
+          "hybrid",
+          1,
+          0
+        ],
+        [
+          "virtual",
+          "virtual",
+          1,
+          0
+        ],
+        [
+          "close",
+          null,
+          null,
+          null
+        ],
+        [
+          "reopen",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "live",
+          null,
+          null,
+          null
+        ]
+      ],
+      "actualDisplay": null,
+      "pixel": true
+    },
+    {
+      "filename": "standalone-webgl2-basin-fhd-V-1-display.json.gz",
+      "sha256": "bda53838e75d994a45eb54009fc87b02485340feb011d70118e6bc6c985eb417",
+      "host": "standalone",
+      "api": "webgl2",
+      "view": "basin-fhd",
+      "mode": "display",
+      "size": [
+        1920,
+        1080
+      ],
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "admittedAt": "2026-12-31T11:27:32.176Z",
+      "power": null,
+      "steps": [
+        [
+          "open",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "move",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "edit",
+          "virtual",
+          1,
+          0
+        ],
+        [
+          "undo",
+          "virtual",
+          1,
+          0
+        ],
+        [
+          "direct",
+          "direct",
+          null,
+          0
+        ],
+        [
+          "hybrid",
+          "hybrid",
+          1,
+          0
+        ],
+        [
+          "virtual",
+          "virtual",
+          1,
+          0
+        ],
+        [
+          "close",
+          null,
+          null,
+          null
+        ],
+        [
+          "reopen",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "live",
+          null,
+          null,
+          null
+        ]
+      ],
+      "actualDisplay": null,
+      "pixel": false
+    },
+    {
+      "filename": "standalone-webgl2-basin-fhd-V-1-layers.json.gz",
+      "sha256": "11727655ac0bf0b479315e1e03f194324d3e3ecde86f9f613ad5a9e49e9b545b",
+      "host": "standalone",
+      "api": "webgl2",
+      "view": "basin-fhd",
+      "mode": "layers",
+      "size": [
+        1920,
+        1080
+      ],
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "admittedAt": "2026-12-31T11:24:00.769Z",
+      "power": null,
+      "count": 36,
+      "elapsedMs": 2015.7199999690056,
+      "coverage": {
+        "visible": 879975,
+        "nonzero": 0,
+        "covered": 0,
+        "peak": 0,
+        "ratio": 0,
+        "independentMask": false
+      },
+      "indirectAtSupported": 0,
+      "closure": {
+        "channels": 6220800,
+        "outside": 0,
+        "peak": 0.1325531005859375,
+        "worst": 0.9679306154861512,
+        "pass": true
+      },
+      "virtual": {
+        "observed": 403,
+        "candidates": 16,
+        "requests": 16,
+        "rejected": 2,
+        "expired": 0,
+        "deferredPixels": 1723,
+        "selection": "slots.1.36",
+        "ready": true,
+        "sharedBytes": 6384,
+        "peakBytes": 42394832,
+        "completed": 0
+      },
+      "published": 0,
+      "bound": 0,
+      "budget": {
+        "allowed": 0,
+        "availableMs": 0,
+        "mainMs": 24.139999985694885,
+        "jobMs": 0.25,
+        "timer": false,
+        "reason": "foreground"
+      }
+    },
+    {
+      "filename": "standalone-webgl2-tower-fhd-V-1-layers.json.gz",
+      "sha256": "ac680db3b8ffcfc3450826a111033987c4a15ee23b54d9fc4d3d4fa3a66bd7ca",
+      "host": "standalone",
+      "api": "webgl2",
+      "view": "tower-fhd",
+      "mode": "layers",
+      "size": [
+        1080,
+        1920
+      ],
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "admittedAt": "2026-12-31T11:23:45.578Z",
+      "power": null,
+      "count": 86,
+      "elapsedMs": 2027.5999999642372,
+      "coverage": {
+        "visible": 2043465,
+        "nonzero": 0,
+        "covered": 0,
+        "peak": 0,
+        "ratio": 0,
+        "independentMask": false
+      },
+      "indirectAtSupported": 0,
+      "closure": {
+        "channels": 6220800,
+        "outside": 0,
+        "peak": 0.01171875,
+        "worst": 0.967321779672969,
+        "pass": true
+      },
+      "virtual": {
+        "observed": 3442,
+        "candidates": 16,
+        "requests": 16,
+        "rejected": 0,
+        "expired": 0,
+        "deferredPixels": 60147,
+        "selection": "slots.1.86",
+        "ready": true,
+        "sharedBytes": 15792,
+        "peakBytes": 30170596,
+        "completed": 0
+      },
+      "published": 0,
+      "bound": 0,
+      "budget": {
+        "allowed": 0,
+        "availableMs": 0,
+        "mainMs": 31.259999990463257,
+        "jobMs": 0.25,
+        "timer": false,
+        "reason": "foreground"
+      }
+    },
+    {
+      "filename": "standalone-webgpu-basin-fhd-V-1-layers.json.gz",
+      "sha256": "ecfa6a45ce23fa85fcfb1f2c507968a97a495a30aae66b94bafebffc04c08bc7",
+      "host": "standalone",
+      "api": "webgpu",
+      "view": "basin-fhd",
+      "mode": "layers",
+      "size": [
+        1920,
+        1080
+      ],
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "admittedAt": "2026-12-31T11:25:47.690Z",
+      "power": null,
+      "count": 114,
+      "elapsedMs": 2012.1100000143051,
+      "coverage": {
+        "visible": 879975,
+        "nonzero": 1931,
+        "covered": 222,
+        "peak": 0.9912109375,
+        "ratio": 0.0002522798943151794,
+        "independentMask": false
+      },
+      "indirectAtSupported": 1931,
+      "closure": {
+        "channels": 6220800,
+        "outside": 0,
+        "peak": 0.1360015869140625,
+        "worst": 0.9679306154861512,
+        "pass": true
+      },
+      "virtual": {
+        "observed": 1423,
+        "candidates": 16,
+        "requests": 16,
+        "rejected": 2,
+        "expired": 0,
+        "deferredPixels": 1945,
+        "selection": "slots.1.114",
+        "ready": true,
+        "sharedBytes": 6372,
+        "peakBytes": 42394748,
+        "completed": 3
+      },
+      "published": 3,
+      "bound": 3,
+      "budget": {
+        "allowed": 0,
+        "availableMs": 2,
+        "mainMs": 6.815744,
+        "jobMs": 7.012352,
+        "timer": true,
+        "reason": "estimate"
+      }
+    },
+    {
+      "filename": "standalone-webgpu-tower-fhd-V-1-display.json.gz",
+      "sha256": "482fb8478be204955ac9b0ce4ba0ea0a98a124e5e51f1101ef7086bb98f603a7",
+      "host": "standalone",
+      "api": "webgpu",
+      "view": "tower-fhd",
+      "mode": "display",
+      "size": [
+        1080,
+        1920
+      ],
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "admittedAt": "2026-12-31T11:26:40.337Z",
+      "power": null,
+      "steps": [
+        [
+          "open",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "move",
+          "virtual",
+          1,
+          0
+        ],
+        [
+          "edit",
+          "virtual",
+          1,
+          0
+        ],
+        [
+          "undo",
+          "virtual",
+          1,
+          0
+        ],
+        [
+          "direct",
+          "direct",
+          null,
+          0
+        ],
+        [
+          "hybrid",
+          "hybrid",
+          2,
+          0
+        ],
+        [
+          "virtual",
+          "virtual",
+          2,
+          0
+        ],
+        [
+          "close",
+          null,
+          null,
+          null
+        ],
+        [
+          "reopen",
+          "virtual",
+          0,
+          0
+        ],
+        [
+          "live",
+          null,
+          null,
+          null
+        ]
+      ],
+      "actualDisplay": null,
+      "pixel": false
+    },
+    {
+      "filename": "standalone-webgpu-tower-fhd-V-1-layers.json.gz",
+      "sha256": "e96d8ffec6f6016ac7ebcad4b536ba4c62df7be5f2349ca01a6c33775cfb993f",
+      "host": "standalone",
+      "api": "webgpu",
+      "view": "tower-fhd",
+      "mode": "layers",
+      "size": [
+        1080,
+        1920
+      ],
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "admittedAt": "2026-12-31T11:24:19.813Z",
+      "power": null,
+      "count": 87,
+      "elapsedMs": 2016.3950000405312,
+      "coverage": {
+        "visible": 2043465,
+        "nonzero": 6346,
+        "covered": 3172,
+        "peak": 1,
+        "ratio": 0.0015522653923605249,
+        "independentMask": false
+      },
+      "indirectAtSupported": 6346,
+      "closure": {
+        "channels": 6220800,
+        "outside": 0,
+        "peak": 0.01171875,
+        "worst": 0.967321779672969,
+        "pass": true
+      },
+      "virtual": {
+        "observed": 3442,
+        "candidates": 16,
+        "requests": 16,
+        "rejected": 0,
+        "expired": 0,
+        "deferredPixels": 60147,
+        "selection": "slots.1.87",
+        "ready": true,
+        "sharedBytes": 15784,
+        "peakBytes": 30170540,
+        "completed": 1
+      },
+      "published": 1,
+      "bound": 1,
+      "budget": {
+        "allowed": 0,
+        "availableMs": 0,
+        "mainMs": 14.024704000000002,
+        "jobMs": 0.25,
+        "timer": true,
+        "reason": "foreground"
+      }
+    },
+    {
+      "filename": "standalone-webgpu-tower-fhd-V-1-timing-520.json.gz",
+      "sha256": "e4e34fe90c59c3997e9756de374d9be46c271e351191416694dbd28029c1bf34",
+      "host": "standalone",
+      "api": "webgpu",
+      "view": "tower-fhd",
+      "mode": "timing",
+      "size": [
+        1080,
+        1920
+      ],
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "admittedAt": "2026-12-31T11:26:02.956Z",
+      "power": null,
+      "frames": 520,
+      "full": false,
+      "strictPolicy": "unselected-startup",
+      "events": {
+        "submitted": {
+          "frames": 2080,
+          "first": {
+            "submit": 1,
+            "ms": 1326.3300000429153
+          }
+        },
+        "planned": {
+          "frames": 1832,
+          "first": {
+            "submit": 249,
+            "ms": 4605.455000042915
+          }
+        },
+        "selected": {
+          "frames": 1830,
+          "first": {
+            "submit": 251,
+            "ms": 4641.935000002384
+          }
+        },
+        "collected": {
+          "frames": 229,
+          "first": {
+            "submit": 251,
+            "ms": 4641.935000002384
+          }
+        },
+        "demanded": {
+          "frames": 1822,
+          "first": {
+            "submit": 253,
+            "ms": 4710.770000040531
+          }
+        },
+        "admitted": {
+          "frames": 88,
+          "first": {
+            "submit": 253,
+            "ms": 4710.770000040531
+          }
+        },
+        "completed": {
+          "frames": 1826,
+          "first": {
+            "submit": 255,
+            "ms": 4749.555000007153
+          }
+        },
+        "published": {
+          "frames": 1826,
+          "first": {
+            "submit": 255,
+            "ms": 4749.555000007153
+          }
+        },
+        "bound": {
+          "frames": 510,
+          "first": {
+            "submit": 255,
+            "ms": 4749.555000007153
+          }
+        }
+      }
+    }
+  ]
+}

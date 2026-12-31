@@ -1,0 +1,31 @@
+{
+  "label": "C5",
+  "rows": [
+    {
+      "api": "webgpu",
+      "mode": "moments",
+      "hash": "dcf180a9a7b4c2f5fe92f3dcdf2f2b1f784f076663412d8c5dd9061df86db5da",
+      "reference": "8266bb781ac4ed25506bc74d45c3b7aa8bdd280e16ef094c5fc8883aa0f8c6f7",
+      "front": 28.393749237060547,
+      "back": 0,
+      "near": 0,
+      "ratio": 0,
+      "smooth": 28.393749237060547,
+      "rough": 3.4914066791534424,
+      "light": 1.6947569847106934,
+      "v0": 1.6947569847106934,
+      "noise": 0,
+      "wallRatio": 0,
+      "depthError": -0.000004827976226806641,
+      "gates": {
+        "camera": true,
+        "contact": true,
+        "preserve": true,
+        "front": true,
+        "near": true
+      },
+      "status": "pass"
+    }
+  ],
+  "complete": false
+}

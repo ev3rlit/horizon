@@ -1,0 +1,479 @@
+{
+  "source": "standalone-webgpu-basin-V-1-timing-720.json.gz",
+  "sha256": "6e1d79598af14a2ddcb2573f09d993bf05c5c1ac68e0997b7d8a4b8ab05750ad",
+  "api": "webgpu",
+  "id": "basin",
+  "trial": 1,
+  "errors": [],
+  "rows": 2880,
+  "selectedDemand": 2408,
+  "mainObserved": {
+    "n": 2408,
+    "p50": 7.53664,
+    "p95": 8.84736,
+    "max": 8.978432
+  },
+  "minimum": 7.405568000000001,
+  "measuredByTimer": 2408,
+  "delayedEstimates": 2302,
+  "price": {
+    "n": 2302,
+    "p50": 4.5875200000000005,
+    "p95": 4.784128,
+    "max": 6.291455999999999
+  },
+  "budget": {
+    "n": 2302,
+    "p50": 2,
+    "p95": 2,
+    "max": 2
+  },
+  "cpuEncode": {
+    "n": 2408,
+    "p50": 3.024999976158142,
+    "p95": 15.105000019073486,
+    "max": 103.81499999761581
+  },
+  "outstanding": {
+    "n": 2408,
+    "p50": 15.555000007152557,
+    "p95": 17.339999973773956,
+    "max": 32.44999998807907
+  },
+  "timed": 1231,
+  "background": 40,
+  "coveredByMain": 16,
+  "filterFrames": 40,
+  "exactFilterAndPresent": 13,
+  "update": {
+    "n": 40,
+    "p50": 4.653055999999999,
+    "p95": 4.784128,
+    "max": 6.291455999999999
+  },
+  "overlap": {
+    "n": 40,
+    "p50": 4.5875200000000005,
+    "p95": 4.784127999999999,
+    "max": 6.225919999999999
+  },
+  "table": [
+    {
+      "submission": 420,
+      "main": 7.340032000000001,
+      "both": 7.340032000000001,
+      "side": 4.718592,
+      "overlap": 4.718592000000001,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true,
+      "ranges": [
+        [
+          "present",
+          2.883584,
+          7.602176
+        ],
+        [
+          "lighting.filter1",
+          2.883584,
+          7.602176
+        ],
+        [
+          "lighting.filter2",
+          2.883584,
+          7.602176
+        ]
+      ]
+    },
+    {
+      "submission": 482,
+      "main": 7.667712,
+      "both": 7.667712,
+      "side": 4.784127999999999,
+      "overlap": 4.784127999999999,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 544,
+      "main": 7.20896,
+      "both": 7.274496,
+      "side": 4.653055999999999,
+      "overlap": 4.5875200000000005,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 606,
+      "main": 7.208960000000001,
+      "both": 7.208960000000001,
+      "side": 4.5875200000000005,
+      "overlap": 4.587520000000001,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 668,
+      "main": 7.340032000000001,
+      "both": 7.340032000000001,
+      "side": 4.5875200000000005,
+      "overlap": 4.587520000000001,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 740,
+      "main": 7.274496000000001,
+      "both": 7.274496000000001,
+      "side": 4.653056,
+      "overlap": 4.653056000000001,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 802,
+      "main": 7.20896,
+      "both": 7.274496000000001,
+      "side": 4.5875200000000005,
+      "overlap": 4.521984,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 864,
+      "main": 7.20896,
+      "both": 7.20896,
+      "side": 4.653056,
+      "overlap": 4.653056,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 926,
+      "main": 7.143424,
+      "both": 7.143424,
+      "side": 4.58752,
+      "overlap": 4.5875200000000005,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 988,
+      "main": 7.405568000000001,
+      "both": 7.405568000000001,
+      "side": 4.5875200000000005,
+      "overlap": 4.58752,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 1050,
+      "main": 7.471104,
+      "both": 7.53664,
+      "side": 4.718592,
+      "overlap": 4.653056000000001,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1112,
+      "main": 7.53664,
+      "both": 7.53664,
+      "side": 4.718591999999999,
+      "overlap": 4.718591999999999,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 1174,
+      "main": 7.340032000000001,
+      "both": 7.405568000000001,
+      "side": 4.718592,
+      "overlap": 4.653056000000001,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1236,
+      "main": 7.077888,
+      "both": 7.1434239999999996,
+      "side": 4.653056,
+      "overlap": 4.587520000000001,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1298,
+      "main": 7.340032,
+      "both": 7.405568000000001,
+      "side": 4.5875200000000005,
+      "overlap": 4.521984,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1360,
+      "main": 7.20896,
+      "both": 7.20896,
+      "side": 4.58752,
+      "overlap": 4.587519999999999,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 1422,
+      "main": 7.077888000000001,
+      "both": 7.143424,
+      "side": 4.521984,
+      "overlap": 4.456448000000001,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1484,
+      "main": 7.143424,
+      "both": 7.143424,
+      "side": 4.521984,
+      "overlap": 4.521983999999999,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 1546,
+      "main": 7.274496000000001,
+      "both": 7.340032000000001,
+      "side": 4.58752,
+      "overlap": 4.521984,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1608,
+      "main": 7.340032000000001,
+      "both": 7.405568000000001,
+      "side": 4.653056,
+      "overlap": 4.58752,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1670,
+      "main": 7.274496,
+      "both": 7.340032,
+      "side": 4.58752,
+      "overlap": 4.521984000000001,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1732,
+      "main": 7.20896,
+      "both": 7.274496,
+      "side": 4.653055999999999,
+      "overlap": 4.5875200000000005,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1794,
+      "main": 7.340032000000001,
+      "both": 7.340032000000001,
+      "side": 4.653056,
+      "overlap": 4.653055999999999,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 1856,
+      "main": 7.340032000000001,
+      "both": 7.405568000000001,
+      "side": 4.653055999999999,
+      "overlap": 4.58752,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1918,
+      "main": 7.274496000000001,
+      "both": 7.340032000000001,
+      "side": 4.653056,
+      "overlap": 4.587520000000001,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 1980,
+      "main": 7.274496000000001,
+      "both": 7.274496000000001,
+      "side": 4.653056,
+      "overlap": 4.653056000000001,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 2042,
+      "main": 7.1434239999999996,
+      "both": 7.20896,
+      "side": 4.5875200000000005,
+      "overlap": 4.521984000000001,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2104,
+      "main": 7.405568000000001,
+      "both": 7.471104,
+      "side": 4.58752,
+      "overlap": 4.521984,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2180,
+      "main": 7.602176000000001,
+      "both": 7.667712000000001,
+      "side": 4.9152000000000005,
+      "overlap": 4.8496640000000015,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2242,
+      "main": 7.143424,
+      "both": 7.20896,
+      "side": 4.58752,
+      "overlap": 4.521984000000001,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2304,
+      "main": 7.077888,
+      "both": 7.143424,
+      "side": 4.5875200000000005,
+      "overlap": 4.521983999999999,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2366,
+      "main": 7.340032000000001,
+      "both": 7.405568000000001,
+      "side": 4.653055999999999,
+      "overlap": 4.58752,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2428,
+      "main": 7.143424,
+      "both": 7.20896,
+      "side": 4.653056,
+      "overlap": 4.5875200000000005,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2490,
+      "main": 7.405568000000001,
+      "both": 7.405568000000001,
+      "side": 4.653056,
+      "overlap": 4.653056000000001,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 2552,
+      "main": 7.53664,
+      "both": 7.602176,
+      "side": 4.718592,
+      "overlap": 4.653055999999999,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2614,
+      "main": 8.84736,
+      "both": 8.912896,
+      "side": 6.291455999999999,
+      "overlap": 6.225919999999999,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2676,
+      "main": 7.53664,
+      "both": 7.602176,
+      "side": 4.784128,
+      "overlap": 4.718592000000001,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2738,
+      "main": 7.86432,
+      "both": 7.929856,
+      "side": 4.653055999999999,
+      "overlap": 4.587519999999999,
+      "coveredByMain": false,
+      "filter": 2,
+      "sameAsPresent": false
+    },
+    {
+      "submission": 2800,
+      "main": 7.995392,
+      "both": 7.995392,
+      "side": 4.58752,
+      "overlap": 4.5875200000000005,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    },
+    {
+      "submission": 2862,
+      "main": 7.340032000000001,
+      "both": 7.340032000000001,
+      "side": 4.58752,
+      "overlap": 4.58752,
+      "coveredByMain": true,
+      "filter": 2,
+      "sameAsPresent": true
+    }
+  ]
+}

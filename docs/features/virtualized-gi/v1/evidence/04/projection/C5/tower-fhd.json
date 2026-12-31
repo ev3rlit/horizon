@@ -1,0 +1,138 @@
+{
+  "id": "tower-fhd",
+  "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+  "camera": "b532b80d1e8c9fc79b941272dccfda9d168dc860ce8f82a50ff73ad9f66f20cd",
+  "size": [
+    1080,
+    1920
+  ],
+  "buildMs": 532.7480830000004,
+  "cutMs": 1040.276417,
+  "policyMs": 6.964457999999468,
+  "meshes": [
+    {
+      "id": "slab",
+      "vertices": 24,
+      "faces": 12,
+      "digest": "28782cdeb1290c1f127c197ffc959f4cc5287dc1953d428910297e0b979ff832"
+    },
+    {
+      "id": "pipe",
+      "vertices": 222,
+      "faces": 144,
+      "digest": "a654bf4681689f5b66e30a733f4c78cbcec71ffa0f5c8462e7658241db66b478"
+    },
+    {
+      "id": "west",
+      "vertices": 18,
+      "faces": 6,
+      "digest": "0ab6fc69b9fc6e1501749c54fe253c624c6ad20916dba58121346b04dfd4da0f"
+    },
+    {
+      "id": "east",
+      "vertices": 18,
+      "faces": 6,
+      "digest": "f6694a2fa45445718fb2d910e8d1c14488789c72aefee3425fd63546f85af5d1"
+    },
+    {
+      "id": "vernier4",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "9990c1f4f1bb8b729478078bba096655338a06a56737253e5cb3a393b2693d20"
+    },
+    {
+      "id": "vernier5",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "cc885863bdf8633aa0832650ad364d43f701ec952486e6314914d78d1fc4fc7d"
+    },
+    {
+      "id": "vernier6",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "609664f0a9ec2ac88749acbeca5c8b415416bf8e0071ca43f2f578383df0baa6"
+    },
+    {
+      "id": "vernier7",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "c6a7cd50093b77a2e00c24518b1898ca1ec476a0dd480a0d1d4715f6fed5545c"
+    },
+    {
+      "id": "vernier8",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "8858c61de1a55af3766886185815968646669df203c9b9e5ead5f0bf24fd9f0b"
+    },
+    {
+      "id": "vernier9",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "47cb8faea69e256fade2b90216a355e8ee0e0e92f71e80cec34f42a648dd1be9"
+    },
+    {
+      "id": "vernier10",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "9ef01adf9c1116893ae454a7966bddfa8425cd4a629c8c0ec5461d4c15a1ed8b"
+    },
+    {
+      "id": "vernier11",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "6b01ac0e2cfaffc59e1c8b1bb65a4ea7139ff36aafcaf2a4648c81fc22a5f957"
+    },
+    {
+      "id": "vernier12",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "4e5abc072cbaae5b6267ac59d91c1089acd100177d63d1d8d613ac5a33b878ad"
+    },
+    {
+      "id": "vernier13",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "cdef4972529de4302986c6a95d60f0b723fe84af9462ed7af16fe56874aee970"
+    },
+    {
+      "id": "vernier14",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "9cf4753ed6fd8a7702fe23f443458d66d50848abf150e18d3b06a6ce149bc4db"
+    },
+    {
+      "id": "vernier15",
+      "vertices": 770,
+      "faces": 768,
+      "digest": "4a3dffdac85e11c89d56d22dd47b649afdaf56722040af06e8c62d732a0e6e74"
+    },
+    {
+      "id": "strand",
+      "vertices": 4,
+      "faces": 2,
+      "digest": "0010fa11a850e9b399b9832aa2a8cef6d803cf18dbf4ed756f0e2ff731f94c3f"
+    },
+    {
+      "id": "taps",
+      "vertices": 4760,
+      "faces": 6628,
+      "digest": "8ffeb205674c3b9640751c3b56dd12c63f20c7e12efc90732292d75bcc414abd"
+    },
+    {
+      "id": "displaced/4/slab/steel",
+      "vertices": 486,
+      "faces": 768,
+      "borders": 12,
+      "nativeVertices": 24,
+      "digest": "1626a9bcfdd7fe54fc11562b85eac36af1e4d97c7d8497f924a388a6c1cdbd8a"
+    },
+    {
+      "id": "displaced/4/pipe/steel",
+      "vertices": 1669,
+      "faces": 2592,
+      "borders": 72,
+      "nativeVertices": 222,
+      "digest": "9f00cd4169f673e1d8d286d3a0817a17a7e7bb38d77b3d52d307721fdd843f57"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "source": "standalone-webgl2-tower-fhd-V-1-timing-720.json.gz",
+  "sha256": "a11e2b5afb11fcbcfada76c26347620865a9317d1315a5ecd6ef31ad90cead6f",
+  "api": "webgl2",
+  "id": "tower-fhd",
+  "trial": 1,
+  "errors": [],
+  "rows": 2880,
+  "selectedDemand": 2583,
+  "mainObserved": {
+    "n": 2583,
+    "p50": 17.962624,
+    "p95": 30.7855,
+    "max": 41.560000002384186
+  },
+  "minimum": 14.334999978542328,
+  "measuredByTimer": 2484,
+  "delayedEstimates": 0,
+  "price": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "budget": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "cpuEncode": {
+    "n": 2583,
+    "p50": 3.314999997615814,
+    "p95": 16.769999980926514,
+    "max": 42.12999999523163
+  },
+  "outstanding": {
+    "n": 2583,
+    "p50": 23.084999978542328,
+    "p95": 34.035000026226044,
+    "max": 53.44999998807907
+  },
+  "timed": 1346,
+  "background": 0,
+  "coveredByMain": 0,
+  "filterFrames": 0,
+  "exactFilterAndPresent": 0,
+  "update": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "overlap": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "table": []
+}

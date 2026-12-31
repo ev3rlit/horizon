@@ -1,0 +1,9 @@
+{
+  "api": "webgl2",
+  "build": "22df54606093d9fc429d5f6e716bb20956fc246bd2c8639ca66f3b9a5825f00e",
+  "byScene": {
+    "structure": "regression",
+    "desert": "regression"
+  },
+  "pass": false
+}

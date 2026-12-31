@@ -324,6 +324,8 @@ export function sceneHost(): HostModule {
         virtual.changedCut(context)
           ? [0, 0, 0, Infinity, 1]
           : packed(context, 'changes', (pack) => pack.casterChanges(viewOf(context))),
+      'scene.instanceSlots': (context) => packed(context, 'slots', (pack) =>
+        context.world.instances.map(instance => pack.slotOf(instance.id) ?? -1)),
       'scene.casters.dynamic': (context) => packed(context, 'dynamic', (pack) => pack.dynamicCasters()),
       'sun.angularRadius': (context) => sun(context)?.angularRadius ?? sunRadius,
       ...Object.fromEntries(counts),

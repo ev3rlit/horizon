@@ -1,0 +1,598 @@
+{
+  "id": "basin-fhd",
+  "source": "V0diag",
+  "packet": 16,
+  "raw": "3f7f7dd7e569f0cef0559c0ac46c7aeb22ce9a8ad7f584b5975a99454272da99",
+  "hits": 48,
+  "area": 636,
+  "viewKey": "46fa35abe685653b30d1ab5c8a62b4ea659bdfd9a62104e26f07699a80802713",
+  "methods": {
+    "ordered": {
+      "count": 16,
+      "addresses": [
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          "d90b574961f2ab616eba89b7b399b178d4a7a14e5dcbe88241fd178222461e2a"
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1,
+          "d90b574961f2ab616eba89b7b399b178d4a7a14e5dcbe88241fd178222461e2a"
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          32,
+          "d90b574961f2ab616eba89b7b399b178d4a7a14e5dcbe88241fd178222461e2a"
+        ],
+        [
+          1,
+          0,
+          -4,
+          -1,
+          1,
+          "ac5669fdf4540f9c9d0b739156e00d5f8832e461bb5ae332744318faa89c0987"
+        ],
+        [
+          1,
+          0,
+          -3,
+          -1,
+          1,
+          "ac5669fdf4540f9c9d0b739156e00d5f8832e461bb5ae332744318faa89c0987"
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          1,
+          "a4b64f9bee7a9ac562b142a69ca379e32057798847012b6969bb17b9e51e27e0"
+        ],
+        [
+          3,
+          0,
+          0,
+          1,
+          1,
+          "a4b64f9bee7a9ac562b142a69ca379e32057798847012b6969bb17b9e51e27e0"
+        ],
+        [
+          3,
+          1,
+          0,
+          0,
+          5,
+          "a4b64f9bee7a9ac562b142a69ca379e32057798847012b6969bb17b9e51e27e0"
+        ],
+        [
+          3,
+          2,
+          0,
+          0,
+          8736,
+          "a4b64f9bee7a9ac562b142a69ca379e32057798847012b6969bb17b9e51e27e0"
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          1,
+          "90f86d35964e5d947e8e3d6bd9c50eb55e572f1d086e9856360e78fb85f337ab"
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          1,
+          "90f86d35964e5d947e8e3d6bd9c50eb55e572f1d086e9856360e78fb85f337ab"
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          32,
+          "90f86d35964e5d947e8e3d6bd9c50eb55e572f1d086e9856360e78fb85f337ab"
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          1,
+          "85a1c3e249026844725259cf6900b3bce072b9bde625680e8baaf53a2e77f7a6"
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          1,
+          "85a1c3e249026844725259cf6900b3bce072b9bde625680e8baaf53a2e77f7a6"
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          32,
+          "85a1c3e249026844725259cf6900b3bce072b9bde625680e8baaf53a2e77f7a6"
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          "796cf2be1097ed1491befc879d442a842816d841c3378ff36b8217f37dfecb30"
+        ]
+      ],
+      "bitCount": 19,
+      "visible": 879962,
+      "instance": 57724,
+      "plane": 10456,
+      "neighbourhood": 5544,
+      "positive": 4254,
+      "high": 1442,
+      "weight": 2457.830403506399,
+      "placement": {
+        "pairs": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          9,
+          10,
+          11
+        ],
+        "collision": 8,
+        "grid": {
+          "positive": 254,
+          "high": 0,
+          "behind": 61,
+          "blocked": 99,
+          "eligible": 188
+        },
+        "surface": {
+          "positive": 267,
+          "high": 167,
+          "behind": 98,
+          "blocked": 99,
+          "eligible": 235
+        }
+      }
+    },
+    "sum": {
+      "count": 16,
+      "addresses": [
+        [
+          1,
+          0,
+          -3,
+          -1,
+          1,
+          "ac5669fdf4540f9c9d0b739156e00d5f8832e461bb5ae332744318faa89c0987"
+        ],
+        [
+          1,
+          0,
+          -4,
+          -1,
+          1,
+          "ac5669fdf4540f9c9d0b739156e00d5f8832e461bb5ae332744318faa89c0987"
+        ],
+        [
+          3,
+          1,
+          0,
+          0,
+          5,
+          "a4b64f9bee7a9ac562b142a69ca379e32057798847012b6969bb17b9e51e27e0"
+        ],
+        [
+          3,
+          2,
+          0,
+          0,
+          8736,
+          "a4b64f9bee7a9ac562b142a69ca379e32057798847012b6969bb17b9e51e27e0"
+        ],
+        [
+          3,
+          1,
+          0,
+          0,
+          5,
+          "1b4990b48b2ddfaddc8d6ab5b0afb62e55175a49dec6b5b5b5a3709d3e2e6039"
+        ],
+        [
+          3,
+          2,
+          0,
+          0,
+          8736,
+          "1b4990b48b2ddfaddc8d6ab5b0afb62e55175a49dec6b5b5b5a3709d3e2e6039"
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          1,
+          "90f86d35964e5d947e8e3d6bd9c50eb55e572f1d086e9856360e78fb85f337ab"
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          1,
+          "90f86d35964e5d947e8e3d6bd9c50eb55e572f1d086e9856360e78fb85f337ab"
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          32,
+          "90f86d35964e5d947e8e3d6bd9c50eb55e572f1d086e9856360e78fb85f337ab"
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          "d90b574961f2ab616eba89b7b399b178d4a7a14e5dcbe88241fd178222461e2a"
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1,
+          "d90b574961f2ab616eba89b7b399b178d4a7a14e5dcbe88241fd178222461e2a"
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          32,
+          "d90b574961f2ab616eba89b7b399b178d4a7a14e5dcbe88241fd178222461e2a"
+        ],
+        [
+          3,
+          0,
+          0,
+          1,
+          1,
+          "a4b64f9bee7a9ac562b142a69ca379e32057798847012b6969bb17b9e51e27e0"
+        ],
+        [
+          3,
+          0,
+          0,
+          1,
+          1,
+          "1b4990b48b2ddfaddc8d6ab5b0afb62e55175a49dec6b5b5b5a3709d3e2e6039"
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          1,
+          "1b4990b48b2ddfaddc8d6ab5b0afb62e55175a49dec6b5b5b5a3709d3e2e6039"
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          "6dea1d3a91fc6a437d6bbb921edc7f75858976ae5c07d1a39fee2bdbef2d59f4"
+        ]
+      ],
+      "bitCount": 22,
+      "visible": 879962,
+      "instance": 57724,
+      "plane": 10407,
+      "neighbourhood": 5464,
+      "positive": 3240,
+      "high": 761,
+      "weight": 1652.7118733203986,
+      "placement": {
+        "pairs": [
+          0,
+          1,
+          2,
+          3,
+          6,
+          7,
+          8,
+          14
+        ],
+        "collision": 8,
+        "grid": {
+          "positive": 254,
+          "high": 0,
+          "behind": 62,
+          "blocked": 99,
+          "eligible": 189
+        },
+        "surface": {
+          "positive": 270,
+          "high": 168,
+          "behind": 88,
+          "blocked": 108,
+          "eligible": 239
+        }
+      }
+    },
+    "uncovered": {
+      "count": 16,
+      "addresses": [
+        [
+          1,
+          0,
+          -3,
+          -1,
+          1,
+          "ac5669fdf4540f9c9d0b739156e00d5f8832e461bb5ae332744318faa89c0987"
+        ],
+        [
+          1,
+          0,
+          -4,
+          -1,
+          1,
+          "ac5669fdf4540f9c9d0b739156e00d5f8832e461bb5ae332744318faa89c0987"
+        ],
+        [
+          3,
+          1,
+          0,
+          0,
+          5,
+          "a4b64f9bee7a9ac562b142a69ca379e32057798847012b6969bb17b9e51e27e0"
+        ],
+        [
+          3,
+          1,
+          0,
+          0,
+          5,
+          "1b4990b48b2ddfaddc8d6ab5b0afb62e55175a49dec6b5b5b5a3709d3e2e6039"
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          1,
+          "90f86d35964e5d947e8e3d6bd9c50eb55e572f1d086e9856360e78fb85f337ab"
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          "d90b574961f2ab616eba89b7b399b178d4a7a14e5dcbe88241fd178222461e2a"
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          "6dea1d3a91fc6a437d6bbb921edc7f75858976ae5c07d1a39fee2bdbef2d59f4"
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          "796cf2be1097ed1491befc879d442a842816d841c3378ff36b8217f37dfecb30"
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          1,
+          "85a1c3e249026844725259cf6900b3bce072b9bde625680e8baaf53a2e77f7a6"
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          1,
+          "a4b64f9bee7a9ac562b142a69ca379e32057798847012b6969bb17b9e51e27e0"
+        ],
+        [
+          3,
+          0,
+          0,
+          1,
+          1,
+          "a4b64f9bee7a9ac562b142a69ca379e32057798847012b6969bb17b9e51e27e0"
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          1,
+          "1b4990b48b2ddfaddc8d6ab5b0afb62e55175a49dec6b5b5b5a3709d3e2e6039"
+        ],
+        [
+          3,
+          0,
+          0,
+          1,
+          1,
+          "1b4990b48b2ddfaddc8d6ab5b0afb62e55175a49dec6b5b5b5a3709d3e2e6039"
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1,
+          "6dea1d3a91fc6a437d6bbb921edc7f75858976ae5c07d1a39fee2bdbef2d59f4"
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1,
+          "d90b574961f2ab616eba89b7b399b178d4a7a14e5dcbe88241fd178222461e2a"
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1,
+          "796cf2be1097ed1491befc879d442a842816d841c3378ff36b8217f37dfecb30"
+        ]
+      ],
+      "bitCount": 18,
+      "visible": 879962,
+      "instance": 57724,
+      "plane": 10664,
+      "neighbourhood": 5426,
+      "positive": 3307,
+      "high": 775,
+      "weight": 1695.1348874552639,
+      "placement": {
+        "pairs": [
+          0,
+          1,
+          2,
+          4,
+          9
+        ],
+        "collision": 11,
+        "grid": {
+          "positive": 254,
+          "high": 0,
+          "behind": 45,
+          "blocked": 54,
+          "eligible": 125
+        },
+        "surface": {
+          "positive": 241,
+          "high": 168,
+          "behind": 66,
+          "blocked": 67,
+          "eligible": 173
+        }
+      }
+    }
+  },
+  "qualification": "R centre geometry only, before normal and directional checks. No convergence or energy verdict.",
+  "livePositions": {
+    "count": 9,
+    "addresses": [
+      [
+        0,
+        1,
+        0,
+        0,
+        9,
+        "f89983cd0b15617cba0ba39cc66392bfc2340ad1301dc53ccab6613d3f673417"
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        32,
+        "b1e7487d4789305fb21b8f67a2467569b562fdf6fd93610483ebb0eae9626cf7"
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        1,
+        "0e26ff3908de6058b950f49ca2d435c6926c476d1768f045a9b9605709edd252"
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        2272,
+        "f3490b7662098f93fdbb625a3c86da363b79adf35c4142b9ec15c7057697c6a9"
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        "a9df887b8bb68c98163f148ef627a6de6b6da55c78b01b886e121e21659c6624"
+      ],
+      [
+        2,
+        2,
+        0,
+        0,
+        32,
+        "72cd481088848a48d05d81d3569b24988bc1ff82828707ade325899ab0512566"
+      ],
+      [
+        2,
+        0,
+        -2,
+        0,
+        1,
+        "bb2f4312cb1a73f079f322bbe5a1d4b587052dc759d372547e3095b6d075e4ff"
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        "d93a26f10beb6e7dfae08bad3dccc3d796524cd5523d66d7d78094e998a73869"
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        "5a61c213f306f699b66a5f7bcb4b33216cb4afc0a2ef8ec7d52992f51d09e172"
+      ]
+    ],
+    "bitCount": 13,
+    "visible": 879962,
+    "instance": 832720,
+    "plane": 15372,
+    "neighbourhood": 10570,
+    "positive": 8200,
+    "high": 1595,
+    "weight": 4467.681046531168
+  }
+}

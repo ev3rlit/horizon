@@ -1,0 +1,10 @@
+{
+  "id": "C5",
+  "at": "2026-12-31T14:20:34.515Z",
+  "after": {
+    "packages/rendering/src/lighting/host.ts": "f93146964465026f4b9ef74be4e32a567df99a2731b569c160c7d3bc26c88698",
+    "packages/rendering/src/lighting/foreground-samples.ts": "499508e8cb29031461b10c90c32ff574aee75b34e99c1a608fcb19b7324c8d8b",
+    "packages/rendering/tests/virtualized-gi/p5-foreground.test.ts": "a87cd2f4da894b166a3a257c527c565b1f4a77bb307089b82da4088bbb003fab"
+  },
+  "delta": "124c7cb26559759f5f93c3755b1e232452fd5c2b2eb650bc3b640c8d64726353"
+}

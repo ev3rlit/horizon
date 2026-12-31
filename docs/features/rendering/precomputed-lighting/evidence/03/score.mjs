@@ -1,5 +1,6 @@
 // One observation: --observation tower --a A.json --b B.json --reference pair.json --out tower.json.
-// Five reports (same API/build): --summary /path/to/scores. Published A/B layers are RGB f32le, R is a verified native f64 film.
+// Optional --v V.json adds a separately attested candidate against both A and B.
+// Five reports (same API/build): --summary /path/to/scores. Published layers are RGB f32le, R is a verified native f64 film.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { dirname, join, basename } from 'node:path'
@@ -14,7 +15,7 @@ const matrix = json(new URL('../../fixtures/02/observations.json', import.meta.u
 const spec = json(new URL('../../fixtures/02/cases.json', import.meta.url)).unit
 const { values: args } = parseArgs({
   options: Object.fromEntries(
-    ['a', 'b', 'reference', 'observation', 'out', 'summary'].map((k) => [k, { type: 'string' }]),
+    ['a', 'b', 'v', 'reference', 'observation', 'out', 'summary'].map((k) => [k, { type: 'string' }]),
   ),
 })
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -33,6 +34,11 @@ function raw(path, policy, view) {
   assert.equal(data.schema, 'lighting.layers.1')
   frameCheck(data.frame, view)
   assert.equal(data.policy, policy)
+  if (policy === 'V') {
+    metrics.validateVirtual(data.execution)
+    assert.equal(data.independentClosure, true)
+    assert.equal(data.closure?.pass, true, 'Independent RGB closure failed')
+  }
   assert(['webgpu', 'webgl2'].includes(data.api) && data.build)
   const film = {}
   for (const name of [...channels, 'surface', 'confidence']) {
@@ -95,13 +101,16 @@ function score() {
   const a = raw(args.a, 'A', view),
     b = raw(args.b, 'B', view)
   assert.deepEqual([a.api, a.build], [b.api, b.build])
-  const films = [a.film, b.film, ...reference(args.reference, view)]
+  const candidate = args.v ? raw(args.v, 'V', view) : b
+  assert.deepEqual([a.api, a.build], [candidate.api, candidate.build])
+  const films = [a.film, candidate.film, ...reference(args.reference, view)]
   const coverage = {
     visible: 0,
     covered: 0,
     mismatchesA: 0,
     mismatchesB: 0,
-    completedMs: b.completedMs,
+    ...(args.v && { mismatchesV: 0 }),
+    completedMs: candidate.completedMs,
     provenance: 'not measured',
   }
   for (let i = 0; i < films[2].instance.length; i++) {
@@ -110,22 +119,24 @@ function score() {
     coverage.visible += surface
     if (a.film.surface[i] !== surface) coverage.mismatchesA++
     if (b.film.surface[i] !== surface) coverage.mismatchesB++
-    const c = b.film.confidence[i]
+    if (args.v && candidate.film.surface[i] !== surface) coverage.mismatchesV++
+    const c = candidate.film.confidence[i]
     assert(c >= 0 && c <= 1)
-    if (surface && b.film.surface[i] === 1 && c >= 0.8) coverage.covered++
+    if (surface && candidate.film.surface[i] === 1 && c >= 0.8) coverage.covered++
   }
   assert(coverage.visible)
   coverage.ratio = coverage.covered / coverage.visible
   const regions = {}
   for (const [key, region] of Object.entries({ full: [0, 0, ...view.size], ...view.roi })) {
     regions[key] = metrics.compare(view.size, region, films)
+    if (args.v) regions[key].hybrid = metrics.compare(view.size, region, [b.film, ...films.slice(1)])
   }
   return {
-    schema: 'lighting.score.1',
+    schema: args.v ? 'lighting.virtual.score.1' : 'lighting.score.1',
     observation: view.id,
     api: a.api,
     build: a.build,
-    inputs: [a.hash, b.hash, digest(readFileSync(args.reference))],
+    inputs: [a.hash, b.hash, ...(args.v ? [candidate.hash] : []), digest(readFileSync(args.reference))],
     coverage,
     regions,
   }
@@ -133,18 +144,26 @@ function score() {
 function summary(directory) {
   const refs = {},
     guards = { structure: [], desert: [] }
-  let api, build
+  let api, build, schema
   for (const view of matrix.views) {
     const row = json(join(directory, view.id + '.json'))
     api ??= row.api
     build ??= row.build
-    assert.deepEqual(
-      [row.schema, row.observation, row.api, row.build],
-      ['lighting.score.1', view.id, api, build],
-    )
+    schema ??= row.schema
+    assert(['lighting.score.1', 'lighting.virtual.score.1'].includes(schema))
+    assert.deepEqual([row.schema, row.observation, row.api, row.build], [schema, view.id, api, build])
     for (const key of ['full', ...Object.keys(view.roi)]) {
       const { total, indirect } = row.regions[key]
-      guards[view.shot ? 'desert' : 'structure'].push(total, indirect)
+      const region = guards[view.shot ? 'desert' : 'structure']
+      region.push(total, indirect)
+      if (schema === 'lighting.virtual.score.1') {
+        for (const channel of ['total', 'indirect']) {
+          const band = row.regions[key].hybrid[channel]
+          assert.equal(band.next, row.regions[key][channel].next)
+          assert.equal(band.noise, row.regions[key][channel].noise)
+          region.push(band)
+        }
+      }
       refs[view.id + '.' + key] = indirect
     }
   }

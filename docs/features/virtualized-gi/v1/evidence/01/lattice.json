@@ -1,0 +1,228 @@
+{
+  "method": "CPU center rays, visibility 1, all selected cells ready",
+  "spacingM": [
+    2,
+    4,
+    8
+  ],
+  "frames": [
+    {
+      "id": "tower",
+      "frame": {
+        "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+        "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+        "time": 7.68,
+        "size": [
+          1280,
+          1920
+        ]
+      },
+      "receipt": "2a4de89141fccd0c93f9691d84168f746643b84b49fab9770797b8f5b76e4f98",
+      "hits": 2433109,
+      "firstCells": {
+        "count": 3,
+        "positive": 126229,
+        "atLeast08": 0,
+        "unused": 1,
+        "outside": 2302429,
+        "normalRejected": 4451,
+        "finestSuppressed": 0,
+        "peak": 0.628442
+      },
+      "prefix8": {
+        "positive": 128243,
+        "atLeast08": 0,
+        "unused": 3,
+        "outside": 2302429,
+        "normalRejected": 2437,
+        "finestSuppressed": 0,
+        "peak": 0.503667
+      },
+      "selections": {
+        "base": {
+          "positive": 163618,
+          "atLeast08": 143,
+          "unused": 7,
+          "outside": 2267054,
+          "normalRejected": 2437,
+          "finestSuppressed": 0,
+          "peak": 0.841834
+        },
+        "obb": {
+          "positive": 3644,
+          "atLeast08": 0,
+          "unused": 12,
+          "outside": 2419530,
+          "normalRejected": 9935,
+          "finestSuppressed": 0,
+          "peak": 0.392143
+        },
+        "rankedBase": {
+          "positive": 210833,
+          "atLeast08": 13539,
+          "unused": 0,
+          "outside": 2220489,
+          "normalRejected": 1787,
+          "finestSuppressed": 8677,
+          "peak": 0.87535
+        },
+        "rankedObb": {
+          "positive": 268562,
+          "atLeast08": 13795,
+          "unused": 0,
+          "outside": 2154670,
+          "normalRejected": 9877,
+          "finestSuppressed": 8751,
+          "peak": 0.992633
+        }
+      },
+      "prefix32": {
+        "positive": 163618,
+        "atLeast08": 0,
+        "unused": 16,
+        "outside": 2267054,
+        "normalRejected": 2437,
+        "finestSuppressed": 235,
+        "peak": 0.633976
+      },
+      "from8to16": {
+        "decreased": 22342,
+        "lost": 0,
+        "gained": 143,
+        "example": null
+      },
+      "from16to32": {
+        "decreased": 14581,
+        "lost": 143,
+        "gained": 0,
+        "example": {
+          "xy": [
+            501,
+            1382
+          ],
+          "before": 0.800597,
+          "after": 0.25562,
+          "beforeByLevel": [
+            0,
+            0.800597,
+            0.287708
+          ],
+          "afterByLevel": [
+            0.25562,
+            0.807013,
+            0.287708
+          ]
+        }
+      }
+    },
+    {
+      "id": "basin",
+      "frame": {
+        "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+        "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+        "time": 7.68,
+        "size": [
+          2582,
+          1080
+        ]
+      },
+      "receipt": "e82a92431ae909dca034327630c633c5e02008ba10323c7269deabe951d590a9",
+      "hits": 1163085,
+      "firstCells": {
+        "count": 7,
+        "positive": 73646,
+        "atLeast08": 0,
+        "unused": 0,
+        "outside": 1089055,
+        "normalRejected": 384,
+        "finestSuppressed": 0,
+        "peak": 0.726964
+      },
+      "prefix8": {
+        "positive": 73646,
+        "atLeast08": 193,
+        "unused": 0,
+        "outside": 1089055,
+        "normalRejected": 384,
+        "finestSuppressed": 0,
+        "peak": 0.849052
+      },
+      "selections": {
+        "base": {
+          "positive": 513073,
+          "atLeast08": 0,
+          "unused": 0,
+          "outside": 649335,
+          "normalRejected": 677,
+          "finestSuppressed": 193,
+          "peak": 0.749682
+        },
+        "obb": {
+          "positive": 513073,
+          "atLeast08": 0,
+          "unused": 0,
+          "outside": 649335,
+          "normalRejected": 677,
+          "finestSuppressed": 193,
+          "peak": 0.749682
+        },
+        "rankedBase": {
+          "positive": 807010,
+          "atLeast08": 0,
+          "unused": 0,
+          "outside": 343331,
+          "normalRejected": 12744,
+          "finestSuppressed": 0,
+          "peak": 0.585679
+        },
+        "rankedObb": {
+          "positive": 807010,
+          "atLeast08": 0,
+          "unused": 0,
+          "outside": 343331,
+          "normalRejected": 12744,
+          "finestSuppressed": 0,
+          "peak": 0.585679
+        }
+      },
+      "prefix32": {
+        "positive": 614782,
+        "atLeast08": 1613,
+        "unused": 0,
+        "outside": 547701,
+        "normalRejected": 602,
+        "finestSuppressed": 227,
+        "peak": 0.905313
+      },
+      "from8to16": {
+        "decreased": 3867,
+        "lost": 193,
+        "gained": 0,
+        "example": {
+          "xy": [
+            1293,
+            457
+          ],
+          "before": 0.805108,
+          "after": 0.084095,
+          "beforeByLevel": [
+            0,
+            0.805108,
+            0.684735
+          ],
+          "afterByLevel": [
+            0.084095,
+            0.805108,
+            0.684735
+          ]
+        }
+      },
+      "from16to32": {
+        "decreased": 72594,
+        "lost": 0,
+        "gained": 1613,
+        "example": null
+      }
+    }
+  ]
+}

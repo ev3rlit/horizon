@@ -1,0 +1,221 @@
+TAP version 13
+# Subtest: raw ledger retains both kinds of startup, delayed GPU clocks and missing physical display
+ok 1 - raw ledger retains both kinds of startup, delayed GPU clocks and missing physical display
+  ---
+  duration_ms: 143.996958
+  type: 'test'
+  ...
+# Subtest: raw ledger rejects foreign receipts, changed camera and depth grid, partial passes and false support
+ok 2 - raw ledger rejects foreign receipts, changed camera and depth grid, partial passes and false support
+  ---
+  duration_ms: 428.66225
+  type: 'test'
+  ...
+# Subtest: score keeps legacy comparison and protects both original baselines in a V summary
+ok 3 - score keeps legacy comparison and protects both original baselines in a V summary
+  ---
+  duration_ms: 2335.470334
+  type: 'test'
+  ...
+# Subtest: A preparing frame is counted in cold time, not in V receiver evidence
+ok 4 - A preparing frame is counted in cold time, not in V receiver evidence
+  ---
+  duration_ms: 531.038208
+  type: 'test'
+  ...
+# Subtest: A missing input, repeated receipt, invalid clock or overwritten epoch cannot pass
+ok 5 - A missing input, repeated receipt, invalid clock or overwritten epoch cannot pass
+  ---
+  duration_ms: 1024.130292
+  type: 'test'
+  ...
+# Subtest: Delayed samples belong to their own submission and device. Missing timing is unknown.
+ok 6 - Delayed samples belong to their own submission and device. Missing timing is unknown.
+  ---
+  duration_ms: 0.730583
+  type: 'test'
+  ...
+# Subtest: A demand with no admitted work has no published support. Specular remains independent.
+ok 7 - A demand with no admitted work has no published support. Specular remains independent.
+  ---
+  duration_ms: 18.352709
+  type: 'test'
+  ...
+# Subtest: A switched light or mismatching frame cannot be claimed as the same camera
+ok 8 - A switched light or mismatching frame cannot be claimed as the same camera
+  ---
+  duration_ms: 46.270042
+  type: 'test'
+  ...
+# Subtest: A01 is independently replayable, and cannot substitute a duplicate submission or resized lighting
+ok 9 - A01 is independently replayable, and cannot substitute a duplicate submission or resized lighting
+  ---
+  duration_ms: 691.404167
+  type: 'test'
+  ...
+# Subtest: Contact contrast rejects backface leaks, loss of visible front reflections, and unrelated sources
+ok 10 - Contact contrast rejects backface leaks, loss of visible front reflections, and unrelated sources
+  ---
+  duration_ms: 1.798667
+  type: 'test'
+  ...
+# Subtest: Whole GPU times stay with the originating projection even across the handoff. A whole query never yields per-pass durations
+ok 11 - Whole GPU times stay with the originating projection even across the handoff. A whole query never yields per-pass durations
+  ---
+  duration_ms: 58.294584
+  type: 'test'
+  ...
+# Subtest: A real permit with a broken job estimate or an out-of-order GPU clock is refused
+ok 12 - A real permit with a broken job estimate or an out-of-order GPU clock is refused
+  ---
+  duration_ms: 64.287417
+  type: 'test'
+  ...
+# Subtest: P3: an absent share stays in the denominator and a child replaces only its own parent
+ok 13 - P3: an absent share stays in the denominator and a child replaces only its own parent
+  ---
+  duration_ms: 1.156709
+  type: 'test'
+  ...
+# Subtest: P2/P3: one 16-address ledger, then two reconstructions of exactly the same moved rows
+ok 14 - P2/P3: one 16-address ledger, then two reconstructions of exactly the same moved rows
+  ---
+  duration_ms: 0.579917
+  type: 'test'
+  ...
+# Subtest: P3: replay the two finest-level drops and protect disjoint parent support
+ok 15 - P3: replay the two finest-level drops and protect disjoint parent support
+  ---
+  duration_ms: 2.313625
+  type: 'test'
+  ...
+# Subtest: P3/P4: previously recorded zero diffuse support can still change reflected light
+ok 16 - P3/P4: previously recorded zero diffuse support can still change reflected light
+  ---
+  duration_ms: 1.835666
+  type: 'test'
+  ...
+# Subtest: P4: cosine-convolved SH, 2% relative and 0.02 absolute limits
+ok 17 - P4: cosine-convolved SH, 2% relative and 0.02 absolute limits
+  ---
+  duration_ms: 0.501375
+  type: 'test'
+  ...
+# Subtest: P4: a direction bin never overrules an unproven path or a missing sample
+ok 18 - P4: a direction bin never overrules an unproven path or a missing sample
+  ---
+  duration_ms: 0.170542
+  type: 'test'
+  ...
+# Subtest: P4: thin-wall on/off difference requires a detectable open signal
+ok 19 - P4: thin-wall on/off difference requires a detectable open signal
+  ---
+  duration_ms: 1.656917
+  type: 'test'
+  ...
+# Subtest: P4: proof is stricter than six cache bits. Revalidate before both complete and commit
+ok 20 - P4: proof is stricter than six cache bits. Revalidate before both complete and commit
+  ---
+  duration_ms: 1.63625
+  type: 'test'
+  ...
+# Subtest: P4: atomic bank, two views, rollback and stale completion after ABA
+ok 21 - P4: atomic bank, two views, rollback and stale completion after ABA
+  ---
+  duration_ms: 0.414709
+  type: 'test'
+  ...
+# Subtest: P4: missing last face, duplicate, cancellation, eviction or device loss cannot publish
+ok 22 - P4: missing last face, duplicate, cancellation, eviction or device loss cannot publish
+  ---
+  duration_ms: 0.570459
+  type: 'test'
+  ...
+# Subtest: P4: light changes keep distance. Swept occluders include previously clear paths
+ok 23 - P4: light changes keep distance. Swept occluders include previously clear paths
+  ---
+  duration_ms: 0.4845
+  type: 'test'
+  ...
+# Subtest: P5: the latest accepted view is a demand hint, never a new sector
+ok 24 - P5: the latest accepted view is a demand hint, never a new sector
+  ---
+  duration_ms: 0.123584
+  type: 'test'
+  ...
+# Subtest: P5: one budget across views, claims survive swap and late retirement
+ok 25 - P5: one budget across views, claims survive swap and late retirement
+  ---
+  duration_ms: 0.24
+  type: 'test'
+  ...
+# Subtest: P5: 720 unique submissions, six native extents, V proof and separate completion and presentation
+ok 26 - P5: 720 unique submissions, six native extents, V proof and separate completion and presentation
+  ---
+  duration_ms: 35.7095
+  type: 'test'
+  ...
+# Subtest: P5: first usable frame and 20 edit/undo events per operation
+ok 27 - P5: first usable frame and 20 edit/undo events per operation
+  ---
+  duration_ms: 0.139334
+  type: 'test'
+  ...
+# Subtest: R: per pixel, reject gaps, overlap, missing tail and other seeds even after resume
+ok 28 - R: per pixel, reject gaps, overlap, missing tail and other seeds even after resume
+  ---
+  duration_ms: 0.26925
+  type: 'test'
+  ...
+# Subtest: P3/P5: independent mask, 2 seconds, linear closure, two-seed comparisons and both regression caps
+ok 29 - P3/P5: independent mask, 2 seconds, linear closure, two-seed comparisons and both regression caps
+  ---
+  duration_ms: 0.401958
+  type: 'test'
+  ...
+# Subtest: P0/P4/P5: two leases, one upload and one allocation, WGSL
+ok 30 - P0/P4/P5: two leases, one upload and one allocation, WGSL
+  ---
+  duration_ms: 12.317
+  type: 'test'
+  ...
+# Subtest: P0/P4/P5: two leases, one upload and one allocation, GLSL
+ok 31 - P0/P4/P5: two leases, one upload and one allocation, GLSL
+  ---
+  duration_ms: 8.227542
+  type: 'test'
+  ...
+# P0/P2/P5: version, bounds, disjoint ownership, independent display and pending GI, two readers and revocation checked.
+# Subtest: docs/features/virtualized-gi/v1/fixtures/02/sources.mjs
+ok 7 - docs/features/virtualized-gi/v1/fixtures/02/sources.mjs
+  ---
+  duration_ms: 967.543125
+  type: 'test'
+  ...
+# Subtest: P0: no bridge across a depth/normal break, no face-zero sentinel, overflow keeps its turn
+ok 33 - P0: no bridge across a depth/normal break, no face-zero sentinel, overflow keeps its turn
+  ---
+  duration_ms: 3.195584
+  type: 'test'
+  ...
+# Subtest: P1: same inventory, different orders, repeatable ties, one job per address
+ok 34 - P1: same inventory, different orders, repeatable ties, one job per address
+  ---
+  duration_ms: 3.519708
+  type: 'test'
+  ...
+# Subtest: P2: world address survives a certified LOD swap, not a side or origin change
+ok 35 - P2: world address survives a certified LOD swap, not a side or origin change
+  ---
+  duration_ms: 0.466959
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11462.178834

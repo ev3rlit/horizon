@@ -1,0 +1,269 @@
+{
+  "source": "V0diag",
+  "destination": "C6",
+  "api": "webgpu",
+  "id": "tower-fhd",
+  "before": "411506163f9401556d18a972a58bc575d4119521ecd37868f323184e74fcc33d",
+  "after": "7837f8777e46c7fb079924189d22798af601946e6a2c899bc5b0d934585fab18",
+  "count": 8160,
+  "phase": [
+    {
+      "step": 0,
+      "count": 256,
+      "hits": 1012,
+      "area": 7388,
+      "scene": 7388,
+      "matches": 256
+    },
+    {
+      "step": 1,
+      "count": 256,
+      "hits": 1012,
+      "area": 6704,
+      "scene": 6704,
+      "matches": 256
+    },
+    {
+      "step": 2,
+      "count": 256,
+      "hits": 1008,
+      "area": 6844,
+      "scene": 6844,
+      "matches": 256
+    },
+    {
+      "step": 3,
+      "count": 256,
+      "hits": 1008,
+      "area": 6775,
+      "scene": 6775,
+      "matches": 256
+    },
+    {
+      "step": 4,
+      "count": 256,
+      "hits": 1004,
+      "area": 6531,
+      "scene": 6531,
+      "matches": 256
+    },
+    {
+      "step": 5,
+      "count": 256,
+      "hits": 1008,
+      "area": 6436,
+      "scene": 6436,
+      "matches": 256
+    },
+    {
+      "step": 6,
+      "count": 256,
+      "hits": 1008,
+      "area": 6877,
+      "scene": 6877,
+      "matches": 256
+    },
+    {
+      "step": 7,
+      "count": 256,
+      "hits": 1012,
+      "area": 6429,
+      "scene": 6429,
+      "matches": 256
+    },
+    {
+      "step": 8,
+      "count": 256,
+      "hits": 1010,
+      "area": 7091,
+      "scene": 7091,
+      "matches": 256
+    },
+    {
+      "step": 9,
+      "count": 256,
+      "hits": 1020,
+      "area": 7494,
+      "scene": 7494,
+      "matches": 256
+    },
+    {
+      "step": 10,
+      "count": 256,
+      "hits": 1016,
+      "area": 8230,
+      "scene": 8230,
+      "matches": 256
+    },
+    {
+      "step": 11,
+      "count": 256,
+      "hits": 1020,
+      "area": 8385,
+      "scene": 8385,
+      "matches": 256
+    },
+    {
+      "step": 12,
+      "count": 256,
+      "hits": 1020,
+      "area": 7603,
+      "scene": 7603,
+      "matches": 256
+    },
+    {
+      "step": 13,
+      "count": 256,
+      "hits": 1016,
+      "area": 8847,
+      "scene": 8847,
+      "matches": 256
+    },
+    {
+      "step": 14,
+      "count": 256,
+      "hits": 1016,
+      "area": 8723,
+      "scene": 8723,
+      "matches": 256
+    },
+    {
+      "step": 15,
+      "count": 256,
+      "hits": 1016,
+      "area": 8679,
+      "scene": 8679,
+      "matches": 256
+    },
+    {
+      "step": 16,
+      "count": 256,
+      "hits": 1020,
+      "area": 6612,
+      "scene": 6612,
+      "matches": 256
+    },
+    {
+      "step": 17,
+      "count": 256,
+      "hits": 1020,
+      "area": 7591,
+      "scene": 7591,
+      "matches": 256
+    },
+    {
+      "step": 18,
+      "count": 256,
+      "hits": 1020,
+      "area": 6925,
+      "scene": 6925,
+      "matches": 256
+    },
+    {
+      "step": 19,
+      "count": 256,
+      "hits": 1020,
+      "area": 7532,
+      "scene": 7532,
+      "matches": 256
+    },
+    {
+      "step": 20,
+      "count": 256,
+      "hits": 1020,
+      "area": 7233,
+      "scene": 7233,
+      "matches": 256
+    },
+    {
+      "step": 21,
+      "count": 256,
+      "hits": 1020,
+      "area": 7245,
+      "scene": 7245,
+      "matches": 256
+    },
+    {
+      "step": 22,
+      "count": 256,
+      "hits": 1016,
+      "area": 7476,
+      "scene": 7476,
+      "matches": 256
+    },
+    {
+      "step": 23,
+      "count": 256,
+      "hits": 1023,
+      "area": 7208,
+      "scene": 7208,
+      "matches": 256
+    },
+    {
+      "step": 24,
+      "count": 256,
+      "hits": 1016,
+      "area": 7416,
+      "scene": 7416,
+      "matches": 256
+    },
+    {
+      "step": 25,
+      "count": 256,
+      "hits": 1016,
+      "area": 7691,
+      "scene": 7691,
+      "matches": 256
+    },
+    {
+      "step": 26,
+      "count": 256,
+      "hits": 1020,
+      "area": 7376,
+      "scene": 7376,
+      "matches": 256
+    },
+    {
+      "step": 27,
+      "count": 256,
+      "hits": 1020,
+      "area": 7401,
+      "scene": 7401,
+      "matches": 256
+    },
+    {
+      "step": 28,
+      "count": 256,
+      "hits": 1016,
+      "area": 7095,
+      "scene": 7095,
+      "matches": 256
+    },
+    {
+      "step": 29,
+      "count": 256,
+      "hits": 1020,
+      "area": 7087,
+      "scene": 7087,
+      "matches": 256
+    },
+    {
+      "step": 30,
+      "count": 256,
+      "hits": 1016,
+      "area": 6680,
+      "scene": 6680,
+      "matches": 256
+    },
+    {
+      "step": 31,
+      "count": 224,
+      "hits": 880,
+      "area": 5088,
+      "scene": 5088,
+      "matches": 224
+    }
+  ],
+  "identical": 8160,
+  "totalArea": 232692
+}

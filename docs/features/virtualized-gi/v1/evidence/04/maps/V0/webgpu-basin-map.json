@@ -1,0 +1,27 @@
+{
+  "api": "webgpu",
+  "id": "basin",
+  "size": [
+    2582,
+    1080
+  ],
+  "source": [
+    "d7bfdd341be250f8e22e42f7ad2deed15c1926b699f8f2479b76170706f12e51",
+    "d7bfdd341be250f8e22e42f7ad2deed15c1926b699f8f2479b76170706f12e51"
+  ],
+  "reference": "82483d7bd24e865014b2908ed8011f2da21205a7272334be49eb2bbdd5940aef",
+  "images": {
+    "indirect": "b002aaba442bbc72b33bd7a9e534e76bce14e6d6b8f6783d836c1a8fa202cc1b",
+    "confidence": "1a8d5c84c5bcdbe9df754daba7727695ae98f97f8f56280e6923a3fe4f2a575e"
+  },
+  "valid": 1163085,
+  "positive": 80,
+  "high": 55,
+  "gained": 0,
+  "lost": 0,
+  "unchanged": 0,
+  "absoluteDifference": 0,
+  "lessError": 0,
+  "moreError": 0,
+  "sourceMismatch": 2
+}

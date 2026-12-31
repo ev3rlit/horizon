@@ -2,6 +2,27 @@ import type { Pixels, Rect } from '../device/types'
 import type { RenderView } from '../host/types'
 import { lifetime, pass, read, texture, wgsl, write } from '../ir/build'
 import { defineFeature, parameter } from '../ir/feature'
+import {
+  independentLayers,
+  openId,
+  directId,
+  backgroundId,
+  skyShare,
+  skyResponse,
+} from './independent-layers'
+import { surfaceIrradianceCode, surfaceDiffuse } from './surface-shader'
+import {
+  sameProvider,
+  versioned,
+  irradiance,
+  reflection,
+  surfaceReflection,
+  volume,
+  receivers,
+} from './roles'
+import { same } from '../ir/data'
+import { fail } from '../ir/fault'
+import type { Document } from '../ir/types'
 import { hitProjection, irradianceCode } from './projection'
 
 const emissionId = 'lighting.layerEmission'
@@ -25,7 +46,7 @@ function snapshot(id: string, stage: 'emissive' | 'sky') {
   })
 }
 
-function indirect() {
+function indirect(virtual = false) {
   return pass.image(indirectId, {
     effect: true,
     reads: [
@@ -33,7 +54,11 @@ function indirect() {
       read('lighting.hitAtlas', { as: 'hit_atlas', stage: 'published' }),
       read('lighting.occlusion', { as: 'occlusion', optional: true }),
     ],
-    writes: [write(indirectId, { as: 'indirect_support' }), write(sourceId, { as: 'support_source' })],
+    writes: [
+      write(indirectId, { as: 'indirect_support' }),
+      write(sourceId, { as: 'support_source' }),
+      ...(virtual ? [write(openId, { as: 'sky_only' })] : []),
+    ],
     program: {
       uses: [
         'frame.position',
@@ -45,6 +70,7 @@ function indirect() {
         'lighting.support',
         'lighting.lookup',
         'environment.probes',
+        ...(virtual ? ['lighting.surfaceCells', 'sky.reflection'] : []),
       ],
       code: wgsl`
         fn hit_cell(row: i32,n: vec3f) -> vec3f {
@@ -57,11 +83,12 @@ function indirect() {
           // delivered by the receiver rather than attributing a negative share to sky.
           return min(max(hit, vec3f(0.0)),cell_irradiance(row,n));
         }
-        ${irradianceCode(true)}
+        ${virtual ? surfaceIrradianceCode(true) : irradianceCode(true)}
+        ${virtual ? skyShare : ''}
         fn kernel(id: vec3u) -> Out {
           let xy=vec2i(id.xy);
           let d=textureLoad(depth,xy,0);
-          if(d==0.0){ return Out(vec4f(0.0),vec4f(0.0)); }
+          if(d==0.0){ return Out(vec4f(0.0),vec4f(0.0)${virtual ? ',vec4f(0.0)' : ''}); }
           let p=frame_position((vec2f(id.xy)+0.5)/vec2f(u.target_size.xy),d);
           let surface=gbuffer_load(xy);
           let s=shading_surface(surface,-normalize(p));
@@ -95,7 +122,7 @@ function indirect() {
             let reflected=environment_probes(p,coat,s.coat.y);
             color=color*(1.0-s.coat.x)+s.coat.x*reflected.rgb*ambient_occlusion(s.nv,visible,s.coat.y);
           }
-          return Out(vec4f(min(color,vec3f(16000.0)),front.value.a),vec4f(front.source,0.0,1.0));
+          ${virtual ? skyResponse : 'return Out(vec4f(min(color,vec3f(16000.0)),front.value.a),vec4f(front.source,0.0,1.0));'}
         }
       `,
     },
@@ -105,19 +132,22 @@ function indirect() {
 /** Diagnostic only. Compose at frame zero, before the first cell capture, and
  * keep it out of timings. E and total are linear snapshots before post processing.
  * The extra atlas has only surface-returned light, excluding open sky rays. */
-export const layers = defineFeature({
+const legacyLayers = defineFeature({
   id: 'lighting.layers',
   category: 'lighting',
   description: 'Measure primary linear radiance and indirect transport before display.',
   parameters: {
     hybrid: parameter.boolean(false, 'Track the published hybrid bank. Disable only for direct-only A.'),
   },
-  build: ({ hybrid }) => [
-    ...[emissionId, totalId, ...(hybrid ? [indirectId] : [])].map((id) =>
+  build: ({ hybrid }) => layerParts(hybrid, false),
+})
+function layerParts(hybrid: boolean, virtual: boolean) {
+  return [
+    ...[emissionId, ...(virtual ? [] : [totalId]), ...(hybrid ? [indirectId] : [])].map((id) =>
       texture(id, { format: 'rgba16float', lifetime: lifetime.frame() }),
     ),
     snapshot(emissionId, 'emissive'),
-    snapshot(totalId, 'sky'),
+    ...(virtual ? independentLayers(totalId, emissionId) : [snapshot(totalId, 'sky')]),
     ...(hybrid
       ? [
           texture(sourceId, {
@@ -127,11 +157,56 @@ export const layers = defineFeature({
               'Strongest front diffuse receiver row plus one (0 for no cell) and its unnormalised trilinear weight times visibility.',
           }),
           ...hitProjection(),
-          indirect(),
+          indirect(virtual),
         ]
       : []),
-  ],
+  ]
+}
+const extendedLayers = defineFeature({
+  ...legacyLayers,
+  version: 2,
+  parameters: {
+    ...legacyLayers.parameters,
+    virtual: parameter.boolean(
+      false,
+      'Independent direct and hit-only light of a surface reconstruction.',
+    ),
+  },
+  build: ({ hybrid, virtual }) => {
+    if (virtual && !hybrid)
+      fail(
+        'lighting.role',
+        ['lighting.layers', 'hybrid'],
+        'Virtual diagnostics require the hybrid bank.',
+      )
+    return layerParts(hybrid, virtual)
+  },
 })
+export const layers = versioned(legacyLayers, extendedLayers, 'virtual')
+
+export function validateLayers(document: Document) {
+  const feature = document.features.find((f) => f.id === layers.id)
+  if (!feature) return
+  const surface =
+    document.features.find((f) => f.id === irradiance.id)?.parameters.reconstruction?.value === 'surface'
+  const virtual = feature.parameters.virtual?.value === true
+  if (surface !== virtual)
+    fail('lighting.role', [layers.id], 'Measurement must match the actual surface reconstruction.')
+  const expected = layers({
+    hybrid: feature.parameters.hybrid?.value === true,
+    ...(feature.version === 2 ? { virtual } : {}),
+  })
+  if (
+    !same(feature.implementations, expected.implementations) ||
+    !same(feature.parameters, expected.parameters) ||
+    feature.version !== expected.version
+  )
+    fail(
+      'lighting.role',
+      [layers.id],
+      'Measurement reads and writes must correspond to the displayed solver.',
+    )
+}
 
 type Capture = Pick<RenderView, 'plan' | 'capture'>
 function measured(view: Capture) {
@@ -139,6 +214,7 @@ function measured(view: Capture) {
   const policy = plan.document.features.find((f) => f.id === layers.id)
   if (!policy) throw new Error('Attach lighting.layers before capturing a measurement.')
   const hybrid = policy.parameters?.hybrid.value === true
+  const virtual = policy.parameters.virtual?.value === true
   for (const id of ['geometry.emission', 'lighting.direct', 'lighting.ambient', 'sky.background']) {
     if (!plan.passes.some(({ pass }) => pass.id === id))
       throw new Error('Missing required linear lighting pass ' + id)
@@ -150,13 +226,49 @@ function measured(view: Capture) {
   const returns = plan.modules.find((m) => m.fills === 'lighting.return')
   if (returns && (!hybrid || returns.id !== 'horizon.return'))
     throw new Error('Cannot separate surface return ' + returns.id)
+  const surface =
+    plan.document.features.find((f) => f.id === volume.id)?.parameters.placement?.value === 'surface'
+  const boxes = surface
+    ? surfaceReflection(
+        reflection(),
+        plan.document.features.find((f) => f.id === receivers.id)!,
+      )
+    : reflection()
   for (const [slot, owner] of [
-    ['probe.irradiance', 'lighting.diffuse'],
-    ['environment.probes', 'lighting.boxes'],
+    ['probe.irradiance', virtual ? surfaceDiffuse : irradiance().implementations[0].modules![0]],
+    [
+      'environment.probes',
+      plan.document.features.some((f) => f.id === reflection.id)
+        ? boxes.implementations[0].modules?.find((m) => m.fills === 'environment.probes')
+        : undefined,
+    ],
     ['environment.radiance', undefined],
   ] as const) {
-    const provider = plan.modules.find((m) => m.fills === slot)
-    if (provider?.id !== (hybrid ? owner : undefined))
+    let provider = plan.modules.find((m) => m.fills === slot)
+    // Legacy captures may gate the box count independently of diffuse cells.
+    // Only the input name may differ. Keep the writer and its type identical.
+    const count = provider?.uniforms?.probes_count
+    const binding = count?.value
+    if (
+      !virtual &&
+      slot === 'environment.probes' &&
+      provider &&
+      owner &&
+      count &&
+      binding &&
+      typeof binding === 'object' &&
+      'kind' in binding &&
+      binding.kind === 'input'
+    ) {
+      provider = {
+        ...provider,
+        uniforms: {
+          ...provider.uniforms,
+          probes_count: { ...count, value: owner.uniforms!.probes_count.value },
+        },
+      }
+    }
+    if (hybrid && owner ? !provider || !sameProvider(provider, owner) : !!provider)
       throw new Error('Incompatible lighting.layers provider for ' + slot)
   }
   return hybrid
@@ -240,20 +352,28 @@ export async function readConfidence(view: Capture, region?: Rect) {
   return { width, height, surface, confidence, row, weight }
 }
 
-/** Linear, top-left RGB triplets. Visible sky belongs to E. Direct illumination
- * including the sky is the measured residual total − E − I, not an independent
- * closure test. Only a verified direct-only plan has zero indirect by definition. */
+/** Linear, top-left RGB triplets. Visible sky belongs to E. The surface
+ * diagnostic reads independent linear layers. Legacy A/B retain the residual
+ * direct layer and must not be used as independent closure evidence. */
 export async function readLayers(view: Capture, region?: Rect) {
   const hybrid = measured(view)
   const capture = sampleRegion(view, region)
-  const [whole, raw, hit] = await Promise.all([
+  const virtual =
+    view.plan.document.features.find((f) => f.id === layers.id)!.parameters.virtual?.value === true
+  const [whole, raw, hit, lamps, sky, background] = await Promise.all([
     capture(totalId),
     capture(emissionId),
     hybrid ? capture(indirectId) : undefined,
+    virtual ? capture(directId) : undefined,
+    virtual ? capture(openId) : undefined,
+    virtual ? capture(backgroundId) : undefined,
   ])
   const t = pixels(whole, whole),
     e = pixels(raw, whole),
-    i = hit && pixels(hit, whole)
+    i = hit && pixels(hit, whole),
+    d = lamps && pixels(lamps, whole),
+    o = sky && pixels(sky, whole),
+    b = background && pixels(background, whole)
   const rgb = () => new Float32Array(whole.width * whole.height * 3)
   const total = rgb(),
     emission = rgb(),
@@ -264,7 +384,7 @@ export async function readLayers(view: Capture, region?: Rect) {
     if (surface !== occupied(e[p + 3])) throw new Error('Inconsistent first-hit mask.')
     for (let c = 0; c < 3; c++, q++) {
       const luminance = t[p + c]
-      const emitted = surface ? e[p + c] : luminance
+      const emitted = surface ? e[p + c] : (b?.[p + c] ?? luminance)
       const reflected = i?.[p + c] ?? 0
       if (!Number.isFinite(luminance + emitted + reflected))
         throw new Error('Non-finite linear lighting sample.')
@@ -272,6 +392,13 @@ export async function readLayers(view: Capture, region?: Rect) {
         throw new Error('Negative linear lighting sample.')
       total[q] = luminance
       emission[q] = emitted
+      if (d && o) {
+        const first = d[p + c] + o[p + c]
+        if (!(first >= 0 && Number.isFinite(first))) throw new Error('Invalid direct lighting sample.')
+        direct[q] = first
+        indirect[q] = reflected
+        continue
+      }
       const remainder = Math.max(0, luminance - emitted)
       // Split before either conversion to f32. Subtracting the rounded
       // indirect layer can invent a negative residual at a fully indirect hit.

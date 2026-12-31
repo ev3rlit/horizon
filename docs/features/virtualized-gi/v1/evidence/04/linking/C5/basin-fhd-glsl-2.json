@@ -1,0 +1,3951 @@
+{
+  "label": "C5",
+  "id": "basin-fhd",
+  "lang": "glsl",
+  "trial": "2",
+  "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+  "camera": "96dc947c2adbf4e07ae39129862fd2ab803726fbfd2a91798c99d73e156f61b0",
+  "runs": [
+    {
+      "mode": "direct",
+      "document": "0e0955285dccf1a1940f9aff81dfb1d9c7f72b192a1f2757e4cc1fb5d652f997",
+      "plan": "18lyjillftq0aijyep2p30",
+      "programs": [
+        {
+          "id": "geometry.draw/dunes",
+          "planned": "geometry.draw:dunes#1xodp7zsgoh28uo90xawku",
+          "compiled": "0x7i8qd5l571wjtq9xvi9t",
+          "full": "54a65e10fe795afbeddd474308b723bebf25b5087d5cb893eff038d59e5040dd",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/stone",
+          "planned": "geometry.draw:stone#2c9bgfg2h2k1sosfvtcp0q",
+          "compiled": "1se1qk0wwx81zlyn98ptf3",
+          "full": "dffb74a1f6cc987525fc9fd18e7aec6c6f3210b010507293441b028b5b332e48",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/obsidian",
+          "planned": "geometry.draw:obsidian#23k88pcks62024nw6tjaj2",
+          "compiled": "0v0i4yt9ccz0w0k8uka36h",
+          "full": "23c2e2629e571cd9e6aa33c926861aec808d22a6c62e866c646794fba3eb31a9",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/seam",
+          "planned": "geometry.draw:seam#0gqqdoqalrp1dpe530e2x8",
+          "compiled": "1g1truv862z0ollyhilbra",
+          "full": "3b140fa16adcf0342c7fb29b7154550ccae3a8cc6557d331de2219ff6f2a7698",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark0",
+          "planned": "geometry.draw:mark0#1o5yu9vxvh713y9by78rnr",
+          "compiled": "0anzxkrothv28sujdct6im",
+          "full": "a16bea582135b3cc83d9c3e35adac8645f3b1ecfe7bba74b046a876952437bc8",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark1",
+          "planned": "geometry.draw:mark1#1wyase7s4ow13z78za5x53",
+          "compiled": "256e9dvhzdq0008fl22922",
+          "full": "4fdaf42f830a9618ec151f0d2accba39ed30228dc332e33bafa6821ebaf9145c",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark2",
+          "planned": "geometry.draw:mark2#1sfu3io2v3z1siohhucqrw",
+          "compiled": "10yp3mm49wj1yutv0jbo7b",
+          "full": "781c634a8dc756db7ffea5d57c200bc779021ed594f4333852ec5a8a55c49b46",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/dunes",
+          "planned": "geometry.emission:dunes#24goyehsgiu0szuj0we5hd",
+          "compiled": "1o3qyvrmqu81l5oh8hpmcr",
+          "full": "9023aa8d89a2b3c7275d2fc0763ee982968d765a2c3d3fd55cad55bc85017385",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/stone",
+          "planned": "geometry.emission:stone#1srer8jlxck09v77ru0d5r",
+          "compiled": "1t05o6ex34e0yggtlqq5tt",
+          "full": "88fb02a443f59000e7dd8a79018a2a29e4ad8d4cb2a9360ee711590cf27e269f",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/seam",
+          "planned": "geometry.emission:seam#1feu49sa3ke0uw732n5mzo",
+          "compiled": "1ggpz5kymsk0fc4oasp3cu",
+          "full": "c20f0f606b27867d6040dfb1a054c26d81130e9f069be9c6dcc0b0f39610623c",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark0",
+          "planned": "geometry.emission:mark0#0twgh2i1xkl05ldkrm7gxv",
+          "compiled": "2eegfdvibjl1pekewe5t34",
+          "full": "ef1568195a401426362db0c1615af02174432adbb56657ec805f7a5bc4a8ec3d",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark1",
+          "planned": "geometry.emission:mark1#149x3z94jp81d0lof2drju",
+          "compiled": "00dhbfg08sa00cxghehaiv",
+          "full": "9fcb48c79d4e011fcae0000c8f092b9c136e9c38a9857f68cb5dfa41838e6332",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark2",
+          "planned": "geometry.emission:mark2#13ho9dpvia721ezdhwcmj8",
+          "compiled": "1t85betbb1n19etcp31l6h",
+          "full": "92ae2b5c49b9e60e840aa5cd5933eaaf516127b580d4ab65426e5f8b5d7905e6",
+          "shared": false
+        },
+        {
+          "id": "lighting.tables",
+          "planned": "lighting.tables#1e3n7f9i0tr1j0k5jsr67x",
+          "compiled": "2aufxsir7wm0geyupvt78b",
+          "full": "655bc5be80a3a85426198806a903bf95b2e39faf7318b929dc4a18cdc988c329",
+          "shared": false
+        },
+        {
+          "id": "lighting.ambient",
+          "planned": "lighting.ambient#1fhozpr6i3f1gli48jp6ic",
+          "compiled": "16tr2wsoucq070s9mhz97k",
+          "full": "541326d232faa2057f191e5196dce2de0db487e5e18b3d9f75974bbb6ebc7b11",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/dunes",
+          "planned": "shadow.cascade0.still.solid:dunes#0nce0pjzvge06z4cl8fgw2",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "c9b077a1df279a45ea1338970c3f44026e1760761b4b23275982cec52f82660f",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/stone",
+          "planned": "shadow.cascade0.still.solid:stone#1bjca1rdizf0zuc0ly6pzg",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "39242ad3f6c98dd4f06d0bbf04a497e7e5bda6d2845b2b392984e41fdf366b12",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/obsidian",
+          "planned": "shadow.cascade0.still.solid:obsidian#0k44c52hqfq0zvv0gur7o4",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "9dc8507542379b88a9c88d53f37c264ac4efab6b6f75f618e0d25a8e4d4b63b0",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/seam",
+          "planned": "shadow.cascade0.still.solid:seam#2718vzo2usx0pe917zbyum",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "2f52664681a324122927b8e5a447ef48df4136f7ea1dd27e76e6aced6e07eebf",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark0",
+          "planned": "shadow.cascade0.still.masked:mark0#0sby2jnesfv0gwxrxy2elv",
+          "compiled": "1djkbkosb2x0i7kk591g3y",
+          "full": "8983f5f9fcb3d609d99a3155445fd4306c252ab2e9d28596b72028605e5a525c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark1",
+          "planned": "shadow.cascade0.still.masked:mark1#2f2khufq1bt26fe7x48o6l",
+          "compiled": "09ysewrgr5r1t5x1eml7v9",
+          "full": "531ee186076e135cb31508fdcd96deff67e1e3d4679a8b292d2b2b3537e627c4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark2",
+          "planned": "shadow.cascade0.still.masked:mark2#154wgsze7dw21xprhdbiui",
+          "compiled": "1aonqudpekm0v28mqlnd74",
+          "full": "fd17bcc29f59c89bf2e45d38f622ad22e7caee1199bf06bda057dd363d33f68a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/dunes",
+          "planned": "shadow.cascade0.moving.solid:dunes#25hxcywmpf417pdhwratx0",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "eb5512823a73cc2b10532dbaa91f16fc7f7036ac641bfe653f4fe96606fb49db",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/stone",
+          "planned": "shadow.cascade0.moving.solid:stone#0di4mnemxm70s0fywysrdp",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "add1c5064f4b4ee4b5f3dcac2208e8648d863007597e6579c0a7512da6801ea4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/obsidian",
+          "planned": "shadow.cascade0.moving.solid:obsidian#11f7vfpf96z02fmj8jeqks",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "d33b7ca1e1cc18f63d27e64a401bf58afe59fe7d0df1c8bdd3f27d47457f652a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/seam",
+          "planned": "shadow.cascade0.moving.solid:seam#1jnesvrxw8g10rjad79jce",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "d6aa7906b4a4d48d5d733c7322f2b2db6b550bdf0dad333d857f7cbd9f3fd7a7",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark0",
+          "planned": "shadow.cascade0.moving.masked:mark0#1pv2tfqag4x1osyzmbst9s",
+          "compiled": "1jvzs116knx09zyfazb1zx",
+          "full": "0c973fac19d20fabc144d34470d8c69a75b1160a9ccbe0a2448f40c2e403d398",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark1",
+          "planned": "shadow.cascade0.moving.masked:mark1#0a5dqkqb2sz24y0t083swg",
+          "compiled": "03yqxorjoo213qn3yq0rqn",
+          "full": "d58022b256d72b0c7c68832566ebcb3361134f688e30c802d925c6aefe0e78aa",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark2",
+          "planned": "shadow.cascade0.moving.masked:mark2#1xye8m5x4wc1yigongqi8j",
+          "compiled": "0cqqry0y0xb0syy12rox2i",
+          "full": "6d5d1291f23713f1a9470bee5e5fb7d3d5e2ff9a07af2818859ff07d8b225144",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/dunes",
+          "planned": "shadow.cascade1.still.solid:dunes#1hj901w3eqn1mm3agmer5a",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "900f65b418e8e7294309d5e390c26349da337c8f682f312ba0831fa89909ad1e",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/stone",
+          "planned": "shadow.cascade1.still.solid:stone#2aco3zz4qh31da014yx4wq",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "b4d2949d0af4fcf6b615c281a03f053d51b676bec0187995045715ac0f7f0bc2",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/obsidian",
+          "planned": "shadow.cascade1.still.solid:obsidian#1xx2cy63sp50igwrp2l1zi",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "605a5c5788da8f807859b371881911fc5120aaa368016cfda9d8e74c41097355",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/seam",
+          "planned": "shadow.cascade1.still.solid:seam#1d88ua1crz80lg04soudoy",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "28c19f85c6da681472f8aa86f6e64427aee5023c4a54d81ed56fda3af103fc72",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark0",
+          "planned": "shadow.cascade1.still.masked:mark0#0hr8t4ymov22a7cu0tpc1w",
+          "compiled": "20h9pzybhha1vyv4zymyme",
+          "full": "e46ecd91c41766e628eb98c7b59b521ad3962887432d2a2ba721918eb81084c4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark1",
+          "planned": "shadow.cascade1.still.masked:mark1#09po3fe2p1c13sac2sddnj",
+          "compiled": "042adhmw15w063vukdq28p",
+          "full": "31f1d2a317f976aa96b2c32e938f14e7d79db28cfc3a682150b40562117447b6",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark2",
+          "planned": "shadow.cascade1.still.masked:mark2#022z0nd6sse0n1xy3s3v4z",
+          "compiled": "206b2jjjjev0i96t8jnlx3",
+          "full": "4ad93b6d5b1aae21005992070f05e0656f49ace5e3082ba3256432cce05cd827",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/dunes",
+          "planned": "shadow.cascade1.moving.solid:dunes#1jqebhx8pyp1e0klryvkcs",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "67e2096f6cb0d3e73cfe7d87a40189fca52c5ba4573f54ac157200e2be13163e",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/stone",
+          "planned": "shadow.cascade1.moving.solid:stone#2ejt3gs3rl61ngf2u76i7n",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "28c4709925f0cd0dd8c42116336687671c29706837e40bbf2c0afca5a8ddb6af",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/obsidian",
+          "planned": "shadow.cascade1.moving.solid:obsidian#02z2ti9unxp1v6xtoehnbd",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "a506523cf0485d91503b7460ca1b11425d78348de5917cd3b5ddec071f505a4d",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/seam",
+          "planned": "shadow.cascade1.moving.solid:seam#27fs070lkpt06bo074bngt",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "1fc201b34881734a8dd956f2ffd1247d64a1e9676e706b758845e31f18bf682c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark0",
+          "planned": "shadow.cascade1.moving.masked:mark0#1fwzdfelwna1fd6tmcy5zj",
+          "compiled": "0w88n8qmmy20srg2jzrnjt",
+          "full": "54cb250f59053511d77d135cfa03edeaebb4db2bbc0b0e5293ad0c8be816192b",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark1",
+          "planned": "shadow.cascade1.moving.masked:mark1#09g6vxwrbtw27du9e30vog",
+          "compiled": "2e6w1taj6la19lurnsz8gn",
+          "full": "1ede56fcd53c1db1e3bbe80fe07f189fb4cf36c5587f47930768777f9b1e1d65",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark2",
+          "planned": "shadow.cascade1.moving.masked:mark2#27hhm6a8ge90c0g324edwh",
+          "compiled": "18d4zkjen232d5ub7raln7",
+          "full": "68c713eeee2f382ea60825625b4ab7a00fc2e314ef22f452eb564de77983cf93",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/dunes",
+          "planned": "shadow.cascade2.still.solid:dunes#2gjylzxr5ej0aic0kcf3x0",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "cb12e303c21d2551256566ad9f68b4a67e4ab70cab8a2c9618f657bc18d74c3a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/stone",
+          "planned": "shadow.cascade2.still.solid:stone#1vr07kfwh131znfwhuoqg3",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "f7afa23276940b2913e1ef9d945af2cfb14ebdd91c89008088b74afa8071cd32",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/obsidian",
+          "planned": "shadow.cascade2.still.solid:obsidian#15sf34omoi6057wegx4811",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "9da93d740165e89fa620349a360d55a2f0b4910b6cc4d38c807d7b40895a1121",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/seam",
+          "planned": "shadow.cascade2.still.solid:seam#0xbs27oeg6x0b0s6jidvas",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "41a8ae0c13926d5d0b70288cf475f0af78c08825de38ee8273989d99658a0bf2",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark0",
+          "planned": "shadow.cascade2.still.masked:mark0#16so7po5gbr0yy0msphf9j",
+          "compiled": "0cytfmt04g224sxmua359a",
+          "full": "cd8cb2a46abf6ee897416274d6cb7d54715b197f9a50614e0f44c78eadac331c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark1",
+          "planned": "shadow.cascade2.still.masked:mark1#0148zwftztq01nqgc5o3gd",
+          "compiled": "0hjp6krnnlm1tvne8c8y9s",
+          "full": "9f8456efa51161ca4256211f6853a9a3e46e5a432f83d7d02b78ec0ad9bc5440",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark2",
+          "planned": "shadow.cascade2.still.masked:mark2#1bz13w70omm16fdj4588k7",
+          "compiled": "0qq1rghgcah1yqavur4drt",
+          "full": "5213337fa982ba75502e4223a7831428ea7c08600ff050ed198b636297e9b1a9",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/dunes",
+          "planned": "shadow.cascade2.moving.solid:dunes#1t6uc8dntm80fth2b12r2h",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "f0c0a390f5658147ac824ebd91b46bdc0d6aa15827a43f52a30b68049f5c5ec0",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/stone",
+          "planned": "shadow.cascade2.moving.solid:stone#2dt78hk8ek20qjy9kpg5rs",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "bab95ceab945c2aca77d01854243e8291bd448f3474f8f6d4c84b96f5c7ad0b3",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/obsidian",
+          "planned": "shadow.cascade2.moving.solid:obsidian#2figr5o0krc1mqkbune7rp",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "b69b87c8c37740d079a44a4f3605192f784fd65f625633663ed7bfa761c44d61",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/seam",
+          "planned": "shadow.cascade2.moving.solid:seam#0rp69kpzlue161gmahtfmd",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "307f8c29fc5bf8d04ee4098e82e65d9f6d493690bec14e8a6d49c0a07397d3bc",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark0",
+          "planned": "shadow.cascade2.moving.masked:mark0#08g3pxas2ob0xpj30sjzrp",
+          "compiled": "24kn9gpoa0q28clfaixcc3",
+          "full": "46f5d36c1f394d910707572fb7fa91ca941990d77ce6c7d8c3c1216a50eec08d",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark1",
+          "planned": "shadow.cascade2.moving.masked:mark1#17h38mri84x0lqcaxy8kem",
+          "compiled": "28j1fhqzwcz052vjvteha3",
+          "full": "13bb449c20b2c254cbb8a9d869e1be21359a6473cd22f52f0d6524870f10f0b5",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark2",
+          "planned": "shadow.cascade2.moving.masked:mark2#07uoq3b8sv819zkuh8de1g",
+          "compiled": "233b7kcxmtd15jew3fb583",
+          "full": "ae0e08d778947a36c2a4383e161e53c446ff72275602a56999dd3bb4ebdb8321",
+          "shared": false
+        },
+        {
+          "id": "lighting.clusters",
+          "planned": "lighting.clusters#09gvy54gmbq1h7gutbf668",
+          "compiled": "29uq6cez8ek0owzst2bjb3",
+          "full": "bab136907a800d2c5e19cf4cde7297bbf27cf375b9cf847e9a85876e57696cce",
+          "shared": false
+        },
+        {
+          "id": "lighting.direct",
+          "planned": "lighting.direct#2f3ekrch0zx1x5nj4ys1xu",
+          "compiled": "1u4kwh43sww0ca3szdajsq",
+          "full": "5cfc3fb383233064ad351078b9b9aee955a88390a1ec21c5d8b95c1934c12e96",
+          "shared": false
+        },
+        {
+          "id": "sky.background",
+          "planned": "sky.background#1r215yw6iii1uug7e5pyp6",
+          "compiled": "1y8xgvjdla71r0r1fvwabe",
+          "full": "58521cf9956b1b7b7b0ae3244c7c926ef508b003da17f304493e5c9087531902",
+          "shared": false
+        },
+        {
+          "id": "resolve.bilinear",
+          "planned": "resolve.bilinear#1qtsvbc39r722fao1hebuq",
+          "compiled": "1dgi9port741ribrb2yns5",
+          "full": "39f10ed6b38f7e0c70b31375b90516ed3d16e9575b8f18bf97d11c7fecafab19",
+          "shared": false
+        },
+        {
+          "id": "bloom.down0",
+          "planned": "bloom.down0#183gmqgkp9m0qgelbcxei4",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "6a7762327b0e7dee0aa3c06a60ed6f7dbbfc68f8395735623b09dbd0fcd549da",
+          "shared": false
+        },
+        {
+          "id": "bloom.down1",
+          "planned": "bloom.down1#2gj4cog127d0ptkqe2gltj",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "512f21e2c1df00b01630fc031efb88b4fdd0cf105d3783d22b3d5fc9d0080746",
+          "shared": false
+        },
+        {
+          "id": "bloom.down2",
+          "planned": "bloom.down2#1hq0hgdovpp1tl5i3cpa57",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "8e7968ccf0c291b2135b4471d5a07bcb65ed10f0bc53c9b54f95a6fc028dda2f",
+          "shared": false
+        },
+        {
+          "id": "bloom.down3",
+          "planned": "bloom.down3#187iznjuiau0dc87dbchkx",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "49e28aa3c39a82dfaae8be4d78ba1cf9d7985238b8085a6220c2b7fd60de0308",
+          "shared": false
+        },
+        {
+          "id": "bloom.down4",
+          "planned": "bloom.down4#18ydwozqyvz1zs6iuqk8q4",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "0428cad9c7657b07e0c96887929901912e50f73fa5cd9edb84328a6ee94adc03",
+          "shared": false
+        },
+        {
+          "id": "bloom.down5",
+          "planned": "bloom.down5#01lbf844ble0x2fkmqwud9",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "c66ac098644f27b4c4955ac75c08e5e5e56149679416c623107bb17a6f489716",
+          "shared": false
+        },
+        {
+          "id": "bloom.up4",
+          "planned": "bloom.up4#0ydh3vmnjua1sgiilypj89",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "6af540cc549a2594467a36cc622b88b2fc6bbcb3c4825147500f7700c020851c",
+          "shared": false
+        },
+        {
+          "id": "bloom.up3",
+          "planned": "bloom.up3#0omoyj28im11xfdy6ncioq",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "28bdbb1a1972804384b91dc30bdeb322d805e99678d58d5a8dbeaa01352fd280",
+          "shared": false
+        },
+        {
+          "id": "bloom.up2",
+          "planned": "bloom.up2#2dk4v0zyk0m0lg3dye84bf",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "2bc1afcee72678e056d54978eba8cbb3bcb2132ac77c67ee915ae907dff9ca7a",
+          "shared": false
+        },
+        {
+          "id": "bloom.up1",
+          "planned": "bloom.up1#2ghzhix7aod293hug4rkqw",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "1b8331faea9b2baf875bf3078aedd6c497a779a9f44b4730ef78fed7e06d9780",
+          "shared": false
+        },
+        {
+          "id": "bloom.up0",
+          "planned": "bloom.up0#1jrvtdkwnul15n2us0pc69",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "5349d05e130a40de4eb00a6eb605038614c4e64bb4cd6076f0d5738b0bc6d991",
+          "shared": false
+        },
+        {
+          "id": "bloom.apply",
+          "planned": "bloom.apply#0lfu0ix167k28ruwg8rb42",
+          "compiled": "0h5l8rgrcaj24q6jbvokex",
+          "full": "d760086b08066a044c0cc3ae916ba205998d821a3c00c640b777603ab7f52fe5",
+          "shared": false
+        },
+        {
+          "id": "toneMapping",
+          "planned": "toneMapping#157n9jcnjsq1kgoslz8nwi",
+          "compiled": "26gus21fpva1pkkl46gwnv",
+          "full": "a47d87dbd037fcb691b6dbc79d1ebb6e57ce9ef322fd5d45f3bd1b4510da8699",
+          "shared": false
+        }
+      ],
+      "projectionMs": 14235.151375000001,
+      "prepareMs": 18.089124999998603,
+      "untilPipelinesMs": 15.346707999997307,
+      "acquireMs": 2.7424170000012964,
+      "count": 74,
+      "samePlannerKey": 0,
+      "samePrintAndBinding": 0,
+      "identities": 0,
+      "cache": {
+        "hits": 27,
+        "misses": 47,
+        "live": 47,
+        "milliseconds": 20.660708000010345
+      }
+    },
+    {
+      "mode": "virtual",
+      "document": "208a0dac4e48680f16cddd41c922fc2c5fe649bc1225354a669aae8b6f48a46d",
+      "plan": "0x7arudd75v1greju3nvx4",
+      "programs": [
+        {
+          "id": "geometry.draw/dunes",
+          "planned": "geometry.draw:dunes#1xodp7zsgoh28uo90xawku",
+          "compiled": "0x7i8qd5l571wjtq9xvi9t",
+          "full": "54a65e10fe795afbeddd474308b723bebf25b5087d5cb893eff038d59e5040dd",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/stone",
+          "planned": "geometry.draw:stone#2c9bgfg2h2k1sosfvtcp0q",
+          "compiled": "1se1qk0wwx81zlyn98ptf3",
+          "full": "dffb74a1f6cc987525fc9fd18e7aec6c6f3210b010507293441b028b5b332e48",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/obsidian",
+          "planned": "geometry.draw:obsidian#23k88pcks62024nw6tjaj2",
+          "compiled": "0v0i4yt9ccz0w0k8uka36h",
+          "full": "23c2e2629e571cd9e6aa33c926861aec808d22a6c62e866c646794fba3eb31a9",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/seam",
+          "planned": "geometry.draw:seam#0gqqdoqalrp1dpe530e2x8",
+          "compiled": "1g1truv862z0ollyhilbra",
+          "full": "3b140fa16adcf0342c7fb29b7154550ccae3a8cc6557d331de2219ff6f2a7698",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark0",
+          "planned": "geometry.draw:mark0#1o5yu9vxvh713y9by78rnr",
+          "compiled": "0anzxkrothv28sujdct6im",
+          "full": "a16bea582135b3cc83d9c3e35adac8645f3b1ecfe7bba74b046a876952437bc8",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark1",
+          "planned": "geometry.draw:mark1#1wyase7s4ow13z78za5x53",
+          "compiled": "256e9dvhzdq0008fl22922",
+          "full": "4fdaf42f830a9618ec151f0d2accba39ed30228dc332e33bafa6821ebaf9145c",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark2",
+          "planned": "geometry.draw:mark2#1sfu3io2v3z1siohhucqrw",
+          "compiled": "10yp3mm49wj1yutv0jbo7b",
+          "full": "781c634a8dc756db7ffea5d57c200bc779021ed594f4333852ec5a8a55c49b46",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/dunes",
+          "planned": "geometry.emission:dunes#24goyehsgiu0szuj0we5hd",
+          "compiled": "1o3qyvrmqu81l5oh8hpmcr",
+          "full": "9023aa8d89a2b3c7275d2fc0763ee982968d765a2c3d3fd55cad55bc85017385",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/stone",
+          "planned": "geometry.emission:stone#1srer8jlxck09v77ru0d5r",
+          "compiled": "1t05o6ex34e0yggtlqq5tt",
+          "full": "88fb02a443f59000e7dd8a79018a2a29e4ad8d4cb2a9360ee711590cf27e269f",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/seam",
+          "planned": "geometry.emission:seam#1feu49sa3ke0uw732n5mzo",
+          "compiled": "1ggpz5kymsk0fc4oasp3cu",
+          "full": "c20f0f606b27867d6040dfb1a054c26d81130e9f069be9c6dcc0b0f39610623c",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark0",
+          "planned": "geometry.emission:mark0#0twgh2i1xkl05ldkrm7gxv",
+          "compiled": "2eegfdvibjl1pekewe5t34",
+          "full": "ef1568195a401426362db0c1615af02174432adbb56657ec805f7a5bc4a8ec3d",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark1",
+          "planned": "geometry.emission:mark1#149x3z94jp81d0lof2drju",
+          "compiled": "00dhbfg08sa00cxghehaiv",
+          "full": "9fcb48c79d4e011fcae0000c8f092b9c136e9c38a9857f68cb5dfa41838e6332",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark2",
+          "planned": "geometry.emission:mark2#13ho9dpvia721ezdhwcmj8",
+          "compiled": "1t85betbb1n19etcp31l6h",
+          "full": "92ae2b5c49b9e60e840aa5cd5933eaaf516127b580d4ab65426e5f8b5d7905e6",
+          "shared": false
+        },
+        {
+          "id": "lighting.tables",
+          "planned": "lighting.tables#1e3n7f9i0tr1j0k5jsr67x",
+          "compiled": "2aufxsir7wm0geyupvt78b",
+          "full": "655bc5be80a3a85426198806a903bf95b2e39faf7318b929dc4a18cdc988c329",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/dunes",
+          "planned": "shadow.cascade0.still.solid:dunes#0nce0pjzvge06z4cl8fgw2",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "c9b077a1df279a45ea1338970c3f44026e1760761b4b23275982cec52f82660f",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/stone",
+          "planned": "shadow.cascade0.still.solid:stone#1bjca1rdizf0zuc0ly6pzg",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "39242ad3f6c98dd4f06d0bbf04a497e7e5bda6d2845b2b392984e41fdf366b12",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/obsidian",
+          "planned": "shadow.cascade0.still.solid:obsidian#0k44c52hqfq0zvv0gur7o4",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "9dc8507542379b88a9c88d53f37c264ac4efab6b6f75f618e0d25a8e4d4b63b0",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/seam",
+          "planned": "shadow.cascade0.still.solid:seam#2718vzo2usx0pe917zbyum",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "2f52664681a324122927b8e5a447ef48df4136f7ea1dd27e76e6aced6e07eebf",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark0",
+          "planned": "shadow.cascade0.still.masked:mark0#0sby2jnesfv0gwxrxy2elv",
+          "compiled": "1djkbkosb2x0i7kk591g3y",
+          "full": "8983f5f9fcb3d609d99a3155445fd4306c252ab2e9d28596b72028605e5a525c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark1",
+          "planned": "shadow.cascade0.still.masked:mark1#2f2khufq1bt26fe7x48o6l",
+          "compiled": "09ysewrgr5r1t5x1eml7v9",
+          "full": "531ee186076e135cb31508fdcd96deff67e1e3d4679a8b292d2b2b3537e627c4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark2",
+          "planned": "shadow.cascade0.still.masked:mark2#154wgsze7dw21xprhdbiui",
+          "compiled": "1aonqudpekm0v28mqlnd74",
+          "full": "fd17bcc29f59c89bf2e45d38f622ad22e7caee1199bf06bda057dd363d33f68a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/dunes",
+          "planned": "shadow.cascade0.moving.solid:dunes#25hxcywmpf417pdhwratx0",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "eb5512823a73cc2b10532dbaa91f16fc7f7036ac641bfe653f4fe96606fb49db",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/stone",
+          "planned": "shadow.cascade0.moving.solid:stone#0di4mnemxm70s0fywysrdp",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "add1c5064f4b4ee4b5f3dcac2208e8648d863007597e6579c0a7512da6801ea4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/obsidian",
+          "planned": "shadow.cascade0.moving.solid:obsidian#11f7vfpf96z02fmj8jeqks",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "d33b7ca1e1cc18f63d27e64a401bf58afe59fe7d0df1c8bdd3f27d47457f652a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/seam",
+          "planned": "shadow.cascade0.moving.solid:seam#1jnesvrxw8g10rjad79jce",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "d6aa7906b4a4d48d5d733c7322f2b2db6b550bdf0dad333d857f7cbd9f3fd7a7",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark0",
+          "planned": "shadow.cascade0.moving.masked:mark0#1pv2tfqag4x1osyzmbst9s",
+          "compiled": "1jvzs116knx09zyfazb1zx",
+          "full": "0c973fac19d20fabc144d34470d8c69a75b1160a9ccbe0a2448f40c2e403d398",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark1",
+          "planned": "shadow.cascade0.moving.masked:mark1#0a5dqkqb2sz24y0t083swg",
+          "compiled": "03yqxorjoo213qn3yq0rqn",
+          "full": "d58022b256d72b0c7c68832566ebcb3361134f688e30c802d925c6aefe0e78aa",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark2",
+          "planned": "shadow.cascade0.moving.masked:mark2#1xye8m5x4wc1yigongqi8j",
+          "compiled": "0cqqry0y0xb0syy12rox2i",
+          "full": "6d5d1291f23713f1a9470bee5e5fb7d3d5e2ff9a07af2818859ff07d8b225144",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/dunes",
+          "planned": "shadow.cascade1.still.solid:dunes#1hj901w3eqn1mm3agmer5a",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "900f65b418e8e7294309d5e390c26349da337c8f682f312ba0831fa89909ad1e",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/stone",
+          "planned": "shadow.cascade1.still.solid:stone#2aco3zz4qh31da014yx4wq",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "b4d2949d0af4fcf6b615c281a03f053d51b676bec0187995045715ac0f7f0bc2",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/obsidian",
+          "planned": "shadow.cascade1.still.solid:obsidian#1xx2cy63sp50igwrp2l1zi",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "605a5c5788da8f807859b371881911fc5120aaa368016cfda9d8e74c41097355",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/seam",
+          "planned": "shadow.cascade1.still.solid:seam#1d88ua1crz80lg04soudoy",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "28c19f85c6da681472f8aa86f6e64427aee5023c4a54d81ed56fda3af103fc72",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark0",
+          "planned": "shadow.cascade1.still.masked:mark0#0hr8t4ymov22a7cu0tpc1w",
+          "compiled": "20h9pzybhha1vyv4zymyme",
+          "full": "e46ecd91c41766e628eb98c7b59b521ad3962887432d2a2ba721918eb81084c4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark1",
+          "planned": "shadow.cascade1.still.masked:mark1#09po3fe2p1c13sac2sddnj",
+          "compiled": "042adhmw15w063vukdq28p",
+          "full": "31f1d2a317f976aa96b2c32e938f14e7d79db28cfc3a682150b40562117447b6",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark2",
+          "planned": "shadow.cascade1.still.masked:mark2#022z0nd6sse0n1xy3s3v4z",
+          "compiled": "206b2jjjjev0i96t8jnlx3",
+          "full": "4ad93b6d5b1aae21005992070f05e0656f49ace5e3082ba3256432cce05cd827",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/dunes",
+          "planned": "shadow.cascade1.moving.solid:dunes#1jqebhx8pyp1e0klryvkcs",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "67e2096f6cb0d3e73cfe7d87a40189fca52c5ba4573f54ac157200e2be13163e",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/stone",
+          "planned": "shadow.cascade1.moving.solid:stone#2ejt3gs3rl61ngf2u76i7n",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "28c4709925f0cd0dd8c42116336687671c29706837e40bbf2c0afca5a8ddb6af",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/obsidian",
+          "planned": "shadow.cascade1.moving.solid:obsidian#02z2ti9unxp1v6xtoehnbd",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "a506523cf0485d91503b7460ca1b11425d78348de5917cd3b5ddec071f505a4d",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/seam",
+          "planned": "shadow.cascade1.moving.solid:seam#27fs070lkpt06bo074bngt",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "1fc201b34881734a8dd956f2ffd1247d64a1e9676e706b758845e31f18bf682c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark0",
+          "planned": "shadow.cascade1.moving.masked:mark0#1fwzdfelwna1fd6tmcy5zj",
+          "compiled": "0w88n8qmmy20srg2jzrnjt",
+          "full": "54cb250f59053511d77d135cfa03edeaebb4db2bbc0b0e5293ad0c8be816192b",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark1",
+          "planned": "shadow.cascade1.moving.masked:mark1#09g6vxwrbtw27du9e30vog",
+          "compiled": "2e6w1taj6la19lurnsz8gn",
+          "full": "1ede56fcd53c1db1e3bbe80fe07f189fb4cf36c5587f47930768777f9b1e1d65",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark2",
+          "planned": "shadow.cascade1.moving.masked:mark2#27hhm6a8ge90c0g324edwh",
+          "compiled": "18d4zkjen232d5ub7raln7",
+          "full": "68c713eeee2f382ea60825625b4ab7a00fc2e314ef22f452eb564de77983cf93",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/dunes",
+          "planned": "shadow.cascade2.still.solid:dunes#2gjylzxr5ej0aic0kcf3x0",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "cb12e303c21d2551256566ad9f68b4a67e4ab70cab8a2c9618f657bc18d74c3a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/stone",
+          "planned": "shadow.cascade2.still.solid:stone#1vr07kfwh131znfwhuoqg3",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "f7afa23276940b2913e1ef9d945af2cfb14ebdd91c89008088b74afa8071cd32",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/obsidian",
+          "planned": "shadow.cascade2.still.solid:obsidian#15sf34omoi6057wegx4811",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "9da93d740165e89fa620349a360d55a2f0b4910b6cc4d38c807d7b40895a1121",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/seam",
+          "planned": "shadow.cascade2.still.solid:seam#0xbs27oeg6x0b0s6jidvas",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "41a8ae0c13926d5d0b70288cf475f0af78c08825de38ee8273989d99658a0bf2",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark0",
+          "planned": "shadow.cascade2.still.masked:mark0#16so7po5gbr0yy0msphf9j",
+          "compiled": "0cytfmt04g224sxmua359a",
+          "full": "cd8cb2a46abf6ee897416274d6cb7d54715b197f9a50614e0f44c78eadac331c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark1",
+          "planned": "shadow.cascade2.still.masked:mark1#0148zwftztq01nqgc5o3gd",
+          "compiled": "0hjp6krnnlm1tvne8c8y9s",
+          "full": "9f8456efa51161ca4256211f6853a9a3e46e5a432f83d7d02b78ec0ad9bc5440",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark2",
+          "planned": "shadow.cascade2.still.masked:mark2#1bz13w70omm16fdj4588k7",
+          "compiled": "0qq1rghgcah1yqavur4drt",
+          "full": "5213337fa982ba75502e4223a7831428ea7c08600ff050ed198b636297e9b1a9",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/dunes",
+          "planned": "shadow.cascade2.moving.solid:dunes#1t6uc8dntm80fth2b12r2h",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "f0c0a390f5658147ac824ebd91b46bdc0d6aa15827a43f52a30b68049f5c5ec0",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/stone",
+          "planned": "shadow.cascade2.moving.solid:stone#2dt78hk8ek20qjy9kpg5rs",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "bab95ceab945c2aca77d01854243e8291bd448f3474f8f6d4c84b96f5c7ad0b3",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/obsidian",
+          "planned": "shadow.cascade2.moving.solid:obsidian#2figr5o0krc1mqkbune7rp",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "b69b87c8c37740d079a44a4f3605192f784fd65f625633663ed7bfa761c44d61",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/seam",
+          "planned": "shadow.cascade2.moving.solid:seam#0rp69kpzlue161gmahtfmd",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "307f8c29fc5bf8d04ee4098e82e65d9f6d493690bec14e8a6d49c0a07397d3bc",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark0",
+          "planned": "shadow.cascade2.moving.masked:mark0#08g3pxas2ob0xpj30sjzrp",
+          "compiled": "24kn9gpoa0q28clfaixcc3",
+          "full": "46f5d36c1f394d910707572fb7fa91ca941990d77ce6c7d8c3c1216a50eec08d",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark1",
+          "planned": "shadow.cascade2.moving.masked:mark1#17h38mri84x0lqcaxy8kem",
+          "compiled": "28j1fhqzwcz052vjvteha3",
+          "full": "13bb449c20b2c254cbb8a9d869e1be21359a6473cd22f52f0d6524870f10f0b5",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark2",
+          "planned": "shadow.cascade2.moving.masked:mark2#07uoq3b8sv819zkuh8de1g",
+          "compiled": "233b7kcxmtd15jew3fb583",
+          "full": "ae0e08d778947a36c2a4383e161e53c446ff72275602a56999dd3bb4ebdb8321",
+          "shared": false
+        },
+        {
+          "id": "lighting.begin",
+          "planned": "lighting.begin#2f2m92e2nin087cqtel3q9",
+          "compiled": "02gj2cgpwnv1y9pvow1kg9",
+          "full": "ed4d37c15e89850705bad87e28508f2a129f1491df4c30335d78dac8c7cbec6c",
+          "shared": false
+        },
+        {
+          "id": "lighting.mapBegin",
+          "planned": "lighting.mapBegin#0nc703hc1sm13ufw6523j3",
+          "compiled": "02gj2cgpwnv1y9pvow1kg9",
+          "full": "8b5feed929a4b5319cebcc168debbe714e4816089636ebe643bf85dac3bd5eaa",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/dunes",
+          "planned": "lighting.observeSurface:dunes#2bm771hjyqd1jgh1mzqxe1",
+          "compiled": "0plig0mwov618gh1e6uw1a",
+          "full": "437fdc272d902f361acb814956fdb7a1d7dd8ccf072a976b5dfb8564e09c8f73",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/stone",
+          "planned": "lighting.observeSurface:stone#0bsu9v0kz822frsv6bw9wt",
+          "compiled": "17xoj9c60j70xj8xkrnegt",
+          "full": "363d9f6d5d8b47f4f69bf4899fb5908ca72211628cb277dec21493f1871b938e",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/obsidian",
+          "planned": "lighting.observeSurface:obsidian#15ej5ztelg12ajyoszxf2j",
+          "compiled": "0r7k08cdydq05xgndjdjz7",
+          "full": "2a1872e93649c9c764bbe81f9087e0afd75c8bdc0409deb92a370acc62802de5",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/seam",
+          "planned": "lighting.observeSurface:seam#0s5im9o6fxv0retai13sk1",
+          "compiled": "20wym7yhxwg0tmn2wcpc0m",
+          "full": "fb47d2f59d769e5b97b359d55e602c21b17d7c8ba2d5e5db0114bac62995833f",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/mark0",
+          "planned": "lighting.observeSurface:mark0#2brcs2u94kf1esxuispn58",
+          "compiled": "0qjrfumwixw0azv5hgnidd",
+          "full": "33f877cbc9d5566369df23628df2fac1fcc3f88af2f904ee6a13de6ec594fb5e",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/mark1",
+          "planned": "lighting.observeSurface:mark1#29in6oium331kslh43ipn2",
+          "compiled": "2du8j9sbgqb029s4va2mac",
+          "full": "6c8f3953a1a606d82e7ddebc1cefa435ee0be543aa9ef66a975458df078838d6",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/mark2",
+          "planned": "lighting.observeSurface:mark2#1pqa5m6f1q419395b721zp",
+          "compiled": "1mv6y6eg75x2300m4wn96o",
+          "full": "e8a2be8122aeac3b964bdc46425e822efda84361a05594aed4752bd6bc22930b",
+          "shared": false
+        },
+        {
+          "id": "horizon.collect",
+          "planned": "horizon.collect#26t1fz18ivk068dw0hh7ad",
+          "compiled": "1iomhd73dzt13s9ylaml1k",
+          "full": "4ad0e85dea28bb7fd745486ab1c68448e4eb0eb868b646f0a1dd44c348beaa00",
+          "shared": false
+        },
+        {
+          "id": "horizon.integrate",
+          "planned": "horizon.integrate#0h1stlvqi501qe30schqra",
+          "compiled": "22kgo42rhq22dp1j08aozl",
+          "full": "a2cc5bd65462f064b890684c6343c1800574a945872cb7b97ee139d280142148",
+          "shared": false
+        },
+        {
+          "id": "lighting.clusters",
+          "planned": "lighting.clusters#09gvy54gmbq1h7gutbf668",
+          "compiled": "29uq6cez8ek0owzst2bjb3",
+          "full": "bab136907a800d2c5e19cf4cde7297bbf27cf375b9cf847e9a85876e57696cce",
+          "shared": false
+        },
+        {
+          "id": "survey.grit",
+          "planned": "survey.grit#06xrhku60uw0v72fardada",
+          "compiled": "26hzwutbo830217e4r58mo",
+          "full": "77008eecca9c2f1ea3178ad2b71f133636ae183ea5c12c979369e9f52e54779f",
+          "shared": false
+        },
+        {
+          "id": "survey.signal",
+          "planned": "survey.signal#1hp24u6r2my08p4z5fohi6",
+          "compiled": "28z3yygv1b00kngzc4bb9f",
+          "full": "351dbd8a45185a8bbb372a8071a5c4aa4bd1e25fd16d5ad574e86c1c5a008b5b",
+          "shared": false
+        },
+        {
+          "id": "lighting.direct",
+          "planned": "lighting.direct#2f3ekrch0zx1x5nj4ys1xu",
+          "compiled": "1u4kwh43sww0ca3szdajsq",
+          "full": "5cfc3fb383233064ad351078b9b9aee955a88390a1ec21c5d8b95c1934c12e96",
+          "shared": false
+        },
+        {
+          "id": "lighting.ambient",
+          "planned": "lighting.ambient#26hon8nuwsl1yplojs9hff",
+          "compiled": "0yeckan9nft2fl34jv1hl4",
+          "full": "6833a04c4f4d5f33eff0234bfb34ec479940d35ee6eaaf2a20eb7087d497baeb",
+          "shared": false
+        },
+        {
+          "id": "sky.background",
+          "planned": "sky.background#1r215yw6iii1uug7e5pyp6",
+          "compiled": "1y8xgvjdla71r0r1fvwabe",
+          "full": "58521cf9956b1b7b7b0ae3244c7c926ef508b003da17f304493e5c9087531902",
+          "shared": false
+        },
+        {
+          "id": "resolve.aerial",
+          "planned": "resolve.aerial#1mxj1otyeik063s9ju17ig",
+          "compiled": "0ojvsml8emb0pg1f29yc5d",
+          "full": "bee534bb911ceb7f11b5ac4fa903423d3b0cb37374076709690bae93182f419c",
+          "shared": false
+        },
+        {
+          "id": "bloom.down0",
+          "planned": "bloom.down0#183gmqgkp9m0qgelbcxei4",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "6a7762327b0e7dee0aa3c06a60ed6f7dbbfc68f8395735623b09dbd0fcd549da",
+          "shared": false
+        },
+        {
+          "id": "bloom.down1",
+          "planned": "bloom.down1#2gj4cog127d0ptkqe2gltj",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "512f21e2c1df00b01630fc031efb88b4fdd0cf105d3783d22b3d5fc9d0080746",
+          "shared": false
+        },
+        {
+          "id": "bloom.down2",
+          "planned": "bloom.down2#1hq0hgdovpp1tl5i3cpa57",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "8e7968ccf0c291b2135b4471d5a07bcb65ed10f0bc53c9b54f95a6fc028dda2f",
+          "shared": false
+        },
+        {
+          "id": "bloom.down3",
+          "planned": "bloom.down3#187iznjuiau0dc87dbchkx",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "49e28aa3c39a82dfaae8be4d78ba1cf9d7985238b8085a6220c2b7fd60de0308",
+          "shared": false
+        },
+        {
+          "id": "bloom.down4",
+          "planned": "bloom.down4#18ydwozqyvz1zs6iuqk8q4",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "0428cad9c7657b07e0c96887929901912e50f73fa5cd9edb84328a6ee94adc03",
+          "shared": false
+        },
+        {
+          "id": "bloom.down5",
+          "planned": "bloom.down5#01lbf844ble0x2fkmqwud9",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "c66ac098644f27b4c4955ac75c08e5e5e56149679416c623107bb17a6f489716",
+          "shared": false
+        },
+        {
+          "id": "bloom.up4",
+          "planned": "bloom.up4#0ydh3vmnjua1sgiilypj89",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "6af540cc549a2594467a36cc622b88b2fc6bbcb3c4825147500f7700c020851c",
+          "shared": false
+        },
+        {
+          "id": "bloom.up3",
+          "planned": "bloom.up3#0omoyj28im11xfdy6ncioq",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "28bdbb1a1972804384b91dc30bdeb322d805e99678d58d5a8dbeaa01352fd280",
+          "shared": false
+        },
+        {
+          "id": "bloom.up2",
+          "planned": "bloom.up2#2dk4v0zyk0m0lg3dye84bf",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "2bc1afcee72678e056d54978eba8cbb3bcb2132ac77c67ee915ae907dff9ca7a",
+          "shared": false
+        },
+        {
+          "id": "bloom.up1",
+          "planned": "bloom.up1#2ghzhix7aod293hug4rkqw",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "1b8331faea9b2baf875bf3078aedd6c497a779a9f44b4730ef78fed7e06d9780",
+          "shared": false
+        },
+        {
+          "id": "bloom.up0",
+          "planned": "bloom.up0#1jrvtdkwnul15n2us0pc69",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "5349d05e130a40de4eb00a6eb605038614c4e64bb4cd6076f0d5738b0bc6d991",
+          "shared": false
+        },
+        {
+          "id": "bloom.apply",
+          "planned": "bloom.apply#0lfu0ix167k28ruwg8rb42",
+          "compiled": "0h5l8rgrcaj24q6jbvokex",
+          "full": "d760086b08066a044c0cc3ae916ba205998d821a3c00c640b777603ab7f52fe5",
+          "shared": false
+        },
+        {
+          "id": "toneMapping",
+          "planned": "toneMapping#0c9r86s2ga6299454mlmqz",
+          "compiled": "1wah5vbbmlt008k0i0vso8",
+          "full": "09a023720af647508c14084237f8cafedfa14b55cbcb9addae7cddd25686a3a1",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/dunes",
+          "planned": "probes.face0:dunes#13lpmu4ql0o0jieqriyg19",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "f065d0efa0d0c468e86d741fa2b4658f85c758bb67716ee390a61d8615ba77b9",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/stone",
+          "planned": "probes.face0:stone#0jswizv96cp1d36al4ao64",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "8d9c16ede5977de32866f2b91bc7e7845a6529e3e537c1014fdbb5d48dc43eed",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/obsidian",
+          "planned": "probes.face0:obsidian#0z6wj2b6df20hrg637auy7",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "5d1fd8a77d5486a2eb2418331dc6a1767a6f5e69b708b601a64d8bd770754828",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/seam",
+          "planned": "probes.face0:seam#1og7soe1cws1cfv1vspwrt",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "1c7d753b7a363ddfd8a032b675656bc58cf2ae0eacc01c01b23ed481a8089994",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/mark0",
+          "planned": "probes.face0:mark0#0z16m6omxx30ftohj1xdjr",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "2558014fa3b1b97ca3ab5c73e0bbbe20542e98271201fb0f46679785171e48d3",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/mark1",
+          "planned": "probes.face0:mark1#21kyekv6mwm1sevvwtnykt",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "6a93764d6c61568271ab6ca60957e5218415fbf387ca77745fe62a59b564d1dc",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/mark2",
+          "planned": "probes.face0:mark2#0gnuxui6jm51tbzxwrhomy",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "2545c4814d455b474d1ad98f13e354aa2c133003f4a858d8585ac412ce9b92e5",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/dunes",
+          "planned": "probes.face1:dunes#19dukq4fe9p081f56y5t27",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "c86e30b3c8ffebacecda35a454c21d08fa207a2e68b10c59480b7834fe5dca07",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/stone",
+          "planned": "probes.face1:stone#2gm04892k801k62uku23lo",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "938ea1083b767e8dc49a415a5b0de4a0c2e1ce15358d2132bb27fb885473dce8",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/obsidian",
+          "planned": "probes.face1:obsidian#1fcbg5gbz2p0i616w5bl0g",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "e36a0ce7681bae52ee2bc04fbdca1218899f0a3b0764a9afff7b00de6753a875",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/seam",
+          "planned": "probes.face1:seam#1u66o8w01191sll839xqzu",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "59ce6029dd70c9f30d93a0d76601e9ec458c037f2bbe0ac18c58e84aad3c2049",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/mark0",
+          "planned": "probes.face1:mark0#0gnykdjeott26umgaull9c",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "b3de606a78ebeb08de830cfea51e3fc627bd80a9a1803a6b7b58fb84bc562d12",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/mark1",
+          "planned": "probes.face1:mark1#1ifscrbln5a0nniwz199cv",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "4261be71fff2a04a6ad27ded6814d09facc1437a4269a409a76f0a4d3b42dce4",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/mark2",
+          "planned": "probes.face1:mark2#1pppm7uyrgo01vcepwh7u7",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "7579ae5ca8697bf1234e460711903ac55960697ebe876d526b8d718f998ea842",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/dunes",
+          "planned": "probes.face2:dunes#14t59l7zh7i13htbxrlq7c",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "af1a5d3cc50911cb6188e57ffaeebfd0309a3d0a295b639f37dc49957ed96dbd",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/stone",
+          "planned": "probes.face2:stone#1svryutzy0d0lqo8p219qb",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "02a7a015c3d2146ca82786ffd6b86d2bb1e8bd4090687689a65d6d320d78cf95",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/obsidian",
+          "planned": "probes.face2:obsidian#1cqv1hfkyx524m3yu8ar0c",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "d01e51b6b1e0ddc16f4a496be6bc59be73781ea4edc5f4b83d26961912f9d257",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/seam",
+          "planned": "probes.face2:seam#22dsatglxeq1o70i4ksdf3",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "7b6e7cbff4fffa7f8ab08c79e9aa98f60a9660cc175003b536c803019b2c6d4a",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/mark0",
+          "planned": "probes.face2:mark0#01a0pkkdvqf06enhx1e2mi",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "0bf85697641cf63a2c3672c83f158cc70f423c1a7545a8e8251130b3bbc6fbe5",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/mark1",
+          "planned": "probes.face2:mark1#0diy54krwqs02m4djb6d6n",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "06e501924d48b0debcd8c3a0f1666ef4c18d2abf1a120a5b10a4a2fd6e1fddc4",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/mark2",
+          "planned": "probes.face2:mark2#2asgga1vv7c14w9qgtiq5j",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "659e57b9070db56e46d3c73acbae5f4cc6c05de5a0641705915c9e9d2f007250",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/dunes",
+          "planned": "probes.face3:dunes#0uykad2s8xf1y5lx1ubuqx",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "61fa3554c698ea921562e3d9027f0c319a3ec9524544eacc832b43becbd23c55",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/stone",
+          "planned": "probes.face3:stone#18pwmg8zo5w1082pkaaowe",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "8602610b0a5a474e54d59f094544575d582807f12cae5cde1a804b6b76baf438",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/obsidian",
+          "planned": "probes.face3:obsidian#27ebr7xxvad0kcnxpbjj5c",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "802ae2b23729cbba7fa2d2ae0897faa586a4032e945b9cc1de460222a2603c6b",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/seam",
+          "planned": "probes.face3:seam#0tut58lwefn00oudcrzjeb",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "07ef3c8d573d1e72b8a7c95a125126c51a33e864206e33a2e2123500e34a094a",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/mark0",
+          "planned": "probes.face3:mark0#1wlfzxg2rjp1po2aaq9879",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "db85be93bba239ba754227a2e1ca437c2ad15a80c6514df1d7933929f1e86f9f",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/mark1",
+          "planned": "probes.face3:mark1#23dme0sfgv81no0xakp8vy",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "426e0a4f6090b64c18c9308664c22d702a4eb312ba5fe62b9aa47fed556c652a",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/mark2",
+          "planned": "probes.face3:mark2#2fqgtrktwew1pxrxk3uwim",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "c4c42cce0d5036ccd35a9e8ea2f4776e95c0d8614e5e85890d9c3ee80cb169e1",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/dunes",
+          "planned": "probes.face4:dunes#0xq1sanjxwq07bm42t5svt",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "4be662604f684e6c3024d3ec53c2178f2f733b36f8f2c292d1f9b46703da0367",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/stone",
+          "planned": "probes.face4:stone#0a7tve3bq4c10wv3shy4w0",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "2f04e6bc152c5f41545951c4dfad49dae3770d06afb1ab95178ac2b5cfeefece",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/obsidian",
+          "planned": "probes.face4:obsidian#1v1xd43ish00787z33myw4",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "d88a3bd1f4f4b9e7a678adbfcf1c4816d4778952689f8ef39e0ae105e914463a",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/seam",
+          "planned": "probes.face4:seam#11efmmy5cpn0xzb2fpksz5",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "0bf2fd87c524cf06a105ef364694408abc845a6415c8270bd011f5084d2877cf",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/mark0",
+          "planned": "probes.face4:mark0#09853k74uml012i50gvx2r",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "7584345d0eb11b93f442b697688c0734cb13616c26c2a8a0451a2c7805a51703",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/mark1",
+          "planned": "probes.face4:mark1#1ooa22m89ha274bi7oyaz7",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "8831b1ed60b461d3757db22a1145bb6c9fd4b0bd4d772eeac99a0ffae0acae11",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/mark2",
+          "planned": "probes.face4:mark2#0uivd5f0ja42cyc6g7lcm7",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "9a2fe4ff848465e4ce2589a830ddc2be6ec171beea095690ab3970729b0616c0",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/dunes",
+          "planned": "probes.face5:dunes#1zudyhd3ah623nbu974xk3",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "c129cfa16024819c63b6f7d0a7cf64c1efee19d2a4b282666bb47a546f7b1609",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/stone",
+          "planned": "probes.face5:stone#1fi677lzvoe0yaavm2ip2r",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "f8e66e7e5c851445b901ec73748eb0437619f57bc53be126e96a609870a28f86",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/obsidian",
+          "planned": "probes.face5:obsidian#0ns1tigk9q71jnwwfzkwt1",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "5b2b8fe6fcd28922661e4e86ab548ae3f77e4ba4aedfd3b54988dce1620f21be",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/seam",
+          "planned": "probes.face5:seam#1nv4wpm6mfp1yai3jhax1t",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "dc21985e93d697c99d8eecefd3e4d2187db5a90a33bd0d1824796155be447784",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/mark0",
+          "planned": "probes.face5:mark0#2a9usywoe9v1gyykwra4ax",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "a992f1a6191a67e594d5cdfdd3870e1070b476a43edef8c533c5509cfdc8b8fc",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/mark1",
+          "planned": "probes.face5:mark1#0zj18oku9ms0i6bf7z78kw",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "11727a7a957381eb68db49260c2319611cd3aecccab91559bb1e6d6e09236c21",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/mark2",
+          "planned": "probes.face5:mark2#0drlxf3k0fp0nkymb0skb7",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "2c23dc7f12e861de8c2e1a76d7c0e6945f334e9569ebc4e846ab8b8abeb03913",
+          "shared": false
+        },
+        {
+          "id": "lighting.filter0",
+          "planned": "lighting.filter0#17yl4addw2a27nwnrxja28",
+          "compiled": "0iv8f1t97rv1ok3sou3azy",
+          "full": "a6d676b0dd915a92da073dd8c1fdb1142d0ada9f1a6f9b5c2991ab45a3876889",
+          "shared": false
+        },
+        {
+          "id": "lighting.filter1",
+          "planned": "lighting.filter1#0njbiws64i92drcgen0fky",
+          "compiled": "0iv8f1t97rv1ok3sou3azy",
+          "full": "f2114cc15a4ed59a02ff47972a064fb64d705873c3e5835da003c3b35c6ca9ea",
+          "shared": false
+        },
+        {
+          "id": "lighting.filter2",
+          "planned": "lighting.filter2#1uq8olyxvep19pxdcdf3x6",
+          "compiled": "0iv8f1t97rv1ok3sou3azy",
+          "full": "8071db237297ebfecf79a143725d5350ea8417a4f2796e1ac9a0f2c597cf1c4f",
+          "shared": false
+        },
+        {
+          "id": "lighting.collectReceivers",
+          "planned": "lighting.collectReceivers#1ps931cuf6x0onzd3kbypr",
+          "compiled": "0etl9dhbhq61sb3ozaxjuc",
+          "full": "7b17a8b94de6be26185256100b808138e51118e505bd70ba8059e73190afe9d5",
+          "shared": false
+        },
+        {
+          "id": "lighting.partial",
+          "planned": "lighting.partial#1qcp73ixm360tjh0uqgimd",
+          "compiled": "0xcb0jlpd6f0limqqd45ot",
+          "full": "b76413a83268e977fb54579730078414989421e56bf546baff4bdc2713aa018a",
+          "shared": false
+        },
+        {
+          "id": "lighting.reduce",
+          "planned": "lighting.reduce#17xuu6zegjn17gydzivpob",
+          "compiled": "0g2gmz7rvxa00ljpt36d5i",
+          "full": "ceaa8abe3a840378509c9dd134f6c4ea18206b8d9c489fab2a6706937b44c42f",
+          "shared": false
+        },
+        {
+          "id": "lighting.publish",
+          "planned": "lighting.publish#112r0sw0cax15v10ijo953",
+          "compiled": "0knfxgpvnvs0gtq55itrz5",
+          "full": "c57bdf9fa472da69be03cccf4f81c0fdd265efee3c6256005e4b21771dfc975c",
+          "shared": false
+        }
+      ],
+      "projectionMs": 1.5738750000018626,
+      "prepareMs": 28.410999999992782,
+      "untilPipelinesMs": 24.653959000002942,
+      "acquireMs": 3.75704099998984,
+      "count": 136,
+      "samePlannerKey": 71,
+      "samePrintAndBinding": 71,
+      "identities": 0,
+      "cache": {
+        "hits": 136,
+        "misses": 74,
+        "live": 74,
+        "milliseconds": 29.506375999946613
+      }
+    },
+    {
+      "mode": "hybrid",
+      "document": "dfc14add6495d0cbc5bac7860fe544fc30b266f5d78a550238b2d94c5be2da29",
+      "plan": "08jeq9wgnbr1yuok5tpswd",
+      "programs": [
+        {
+          "id": "geometry.draw/dunes",
+          "planned": "geometry.draw:dunes#1xodp7zsgoh28uo90xawku",
+          "compiled": "0x7i8qd5l571wjtq9xvi9t",
+          "full": "54a65e10fe795afbeddd474308b723bebf25b5087d5cb893eff038d59e5040dd",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/stone",
+          "planned": "geometry.draw:stone#2c9bgfg2h2k1sosfvtcp0q",
+          "compiled": "1se1qk0wwx81zlyn98ptf3",
+          "full": "dffb74a1f6cc987525fc9fd18e7aec6c6f3210b010507293441b028b5b332e48",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/obsidian",
+          "planned": "geometry.draw:obsidian#23k88pcks62024nw6tjaj2",
+          "compiled": "0v0i4yt9ccz0w0k8uka36h",
+          "full": "23c2e2629e571cd9e6aa33c926861aec808d22a6c62e866c646794fba3eb31a9",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/seam",
+          "planned": "geometry.draw:seam#0gqqdoqalrp1dpe530e2x8",
+          "compiled": "1g1truv862z0ollyhilbra",
+          "full": "3b140fa16adcf0342c7fb29b7154550ccae3a8cc6557d331de2219ff6f2a7698",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark0",
+          "planned": "geometry.draw:mark0#1o5yu9vxvh713y9by78rnr",
+          "compiled": "0anzxkrothv28sujdct6im",
+          "full": "a16bea582135b3cc83d9c3e35adac8645f3b1ecfe7bba74b046a876952437bc8",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark1",
+          "planned": "geometry.draw:mark1#1wyase7s4ow13z78za5x53",
+          "compiled": "256e9dvhzdq0008fl22922",
+          "full": "4fdaf42f830a9618ec151f0d2accba39ed30228dc332e33bafa6821ebaf9145c",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark2",
+          "planned": "geometry.draw:mark2#1sfu3io2v3z1siohhucqrw",
+          "compiled": "10yp3mm49wj1yutv0jbo7b",
+          "full": "781c634a8dc756db7ffea5d57c200bc779021ed594f4333852ec5a8a55c49b46",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/dunes",
+          "planned": "geometry.emission:dunes#24goyehsgiu0szuj0we5hd",
+          "compiled": "1o3qyvrmqu81l5oh8hpmcr",
+          "full": "9023aa8d89a2b3c7275d2fc0763ee982968d765a2c3d3fd55cad55bc85017385",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/stone",
+          "planned": "geometry.emission:stone#1srer8jlxck09v77ru0d5r",
+          "compiled": "1t05o6ex34e0yggtlqq5tt",
+          "full": "88fb02a443f59000e7dd8a79018a2a29e4ad8d4cb2a9360ee711590cf27e269f",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/seam",
+          "planned": "geometry.emission:seam#1feu49sa3ke0uw732n5mzo",
+          "compiled": "1ggpz5kymsk0fc4oasp3cu",
+          "full": "c20f0f606b27867d6040dfb1a054c26d81130e9f069be9c6dcc0b0f39610623c",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark0",
+          "planned": "geometry.emission:mark0#0twgh2i1xkl05ldkrm7gxv",
+          "compiled": "2eegfdvibjl1pekewe5t34",
+          "full": "ef1568195a401426362db0c1615af02174432adbb56657ec805f7a5bc4a8ec3d",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark1",
+          "planned": "geometry.emission:mark1#149x3z94jp81d0lof2drju",
+          "compiled": "00dhbfg08sa00cxghehaiv",
+          "full": "9fcb48c79d4e011fcae0000c8f092b9c136e9c38a9857f68cb5dfa41838e6332",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark2",
+          "planned": "geometry.emission:mark2#13ho9dpvia721ezdhwcmj8",
+          "compiled": "1t85betbb1n19etcp31l6h",
+          "full": "92ae2b5c49b9e60e840aa5cd5933eaaf516127b580d4ab65426e5f8b5d7905e6",
+          "shared": false
+        },
+        {
+          "id": "lighting.tables",
+          "planned": "lighting.tables#1e3n7f9i0tr1j0k5jsr67x",
+          "compiled": "2aufxsir7wm0geyupvt78b",
+          "full": "655bc5be80a3a85426198806a903bf95b2e39faf7318b929dc4a18cdc988c329",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/dunes",
+          "planned": "shadow.cascade0.still.solid:dunes#0nce0pjzvge06z4cl8fgw2",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "c9b077a1df279a45ea1338970c3f44026e1760761b4b23275982cec52f82660f",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/stone",
+          "planned": "shadow.cascade0.still.solid:stone#1bjca1rdizf0zuc0ly6pzg",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "39242ad3f6c98dd4f06d0bbf04a497e7e5bda6d2845b2b392984e41fdf366b12",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/obsidian",
+          "planned": "shadow.cascade0.still.solid:obsidian#0k44c52hqfq0zvv0gur7o4",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "9dc8507542379b88a9c88d53f37c264ac4efab6b6f75f618e0d25a8e4d4b63b0",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/seam",
+          "planned": "shadow.cascade0.still.solid:seam#2718vzo2usx0pe917zbyum",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "2f52664681a324122927b8e5a447ef48df4136f7ea1dd27e76e6aced6e07eebf",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark0",
+          "planned": "shadow.cascade0.still.masked:mark0#0sby2jnesfv0gwxrxy2elv",
+          "compiled": "1djkbkosb2x0i7kk591g3y",
+          "full": "8983f5f9fcb3d609d99a3155445fd4306c252ab2e9d28596b72028605e5a525c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark1",
+          "planned": "shadow.cascade0.still.masked:mark1#2f2khufq1bt26fe7x48o6l",
+          "compiled": "09ysewrgr5r1t5x1eml7v9",
+          "full": "531ee186076e135cb31508fdcd96deff67e1e3d4679a8b292d2b2b3537e627c4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark2",
+          "planned": "shadow.cascade0.still.masked:mark2#154wgsze7dw21xprhdbiui",
+          "compiled": "1aonqudpekm0v28mqlnd74",
+          "full": "fd17bcc29f59c89bf2e45d38f622ad22e7caee1199bf06bda057dd363d33f68a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/dunes",
+          "planned": "shadow.cascade0.moving.solid:dunes#25hxcywmpf417pdhwratx0",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "eb5512823a73cc2b10532dbaa91f16fc7f7036ac641bfe653f4fe96606fb49db",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/stone",
+          "planned": "shadow.cascade0.moving.solid:stone#0di4mnemxm70s0fywysrdp",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "add1c5064f4b4ee4b5f3dcac2208e8648d863007597e6579c0a7512da6801ea4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/obsidian",
+          "planned": "shadow.cascade0.moving.solid:obsidian#11f7vfpf96z02fmj8jeqks",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "d33b7ca1e1cc18f63d27e64a401bf58afe59fe7d0df1c8bdd3f27d47457f652a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/seam",
+          "planned": "shadow.cascade0.moving.solid:seam#1jnesvrxw8g10rjad79jce",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "d6aa7906b4a4d48d5d733c7322f2b2db6b550bdf0dad333d857f7cbd9f3fd7a7",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark0",
+          "planned": "shadow.cascade0.moving.masked:mark0#1pv2tfqag4x1osyzmbst9s",
+          "compiled": "1jvzs116knx09zyfazb1zx",
+          "full": "0c973fac19d20fabc144d34470d8c69a75b1160a9ccbe0a2448f40c2e403d398",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark1",
+          "planned": "shadow.cascade0.moving.masked:mark1#0a5dqkqb2sz24y0t083swg",
+          "compiled": "03yqxorjoo213qn3yq0rqn",
+          "full": "d58022b256d72b0c7c68832566ebcb3361134f688e30c802d925c6aefe0e78aa",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark2",
+          "planned": "shadow.cascade0.moving.masked:mark2#1xye8m5x4wc1yigongqi8j",
+          "compiled": "0cqqry0y0xb0syy12rox2i",
+          "full": "6d5d1291f23713f1a9470bee5e5fb7d3d5e2ff9a07af2818859ff07d8b225144",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/dunes",
+          "planned": "shadow.cascade1.still.solid:dunes#1hj901w3eqn1mm3agmer5a",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "900f65b418e8e7294309d5e390c26349da337c8f682f312ba0831fa89909ad1e",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/stone",
+          "planned": "shadow.cascade1.still.solid:stone#2aco3zz4qh31da014yx4wq",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "b4d2949d0af4fcf6b615c281a03f053d51b676bec0187995045715ac0f7f0bc2",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/obsidian",
+          "planned": "shadow.cascade1.still.solid:obsidian#1xx2cy63sp50igwrp2l1zi",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "605a5c5788da8f807859b371881911fc5120aaa368016cfda9d8e74c41097355",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/seam",
+          "planned": "shadow.cascade1.still.solid:seam#1d88ua1crz80lg04soudoy",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "28c19f85c6da681472f8aa86f6e64427aee5023c4a54d81ed56fda3af103fc72",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark0",
+          "planned": "shadow.cascade1.still.masked:mark0#0hr8t4ymov22a7cu0tpc1w",
+          "compiled": "20h9pzybhha1vyv4zymyme",
+          "full": "e46ecd91c41766e628eb98c7b59b521ad3962887432d2a2ba721918eb81084c4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark1",
+          "planned": "shadow.cascade1.still.masked:mark1#09po3fe2p1c13sac2sddnj",
+          "compiled": "042adhmw15w063vukdq28p",
+          "full": "31f1d2a317f976aa96b2c32e938f14e7d79db28cfc3a682150b40562117447b6",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark2",
+          "planned": "shadow.cascade1.still.masked:mark2#022z0nd6sse0n1xy3s3v4z",
+          "compiled": "206b2jjjjev0i96t8jnlx3",
+          "full": "4ad93b6d5b1aae21005992070f05e0656f49ace5e3082ba3256432cce05cd827",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/dunes",
+          "planned": "shadow.cascade1.moving.solid:dunes#1jqebhx8pyp1e0klryvkcs",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "67e2096f6cb0d3e73cfe7d87a40189fca52c5ba4573f54ac157200e2be13163e",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/stone",
+          "planned": "shadow.cascade1.moving.solid:stone#2ejt3gs3rl61ngf2u76i7n",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "28c4709925f0cd0dd8c42116336687671c29706837e40bbf2c0afca5a8ddb6af",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/obsidian",
+          "planned": "shadow.cascade1.moving.solid:obsidian#02z2ti9unxp1v6xtoehnbd",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "a506523cf0485d91503b7460ca1b11425d78348de5917cd3b5ddec071f505a4d",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/seam",
+          "planned": "shadow.cascade1.moving.solid:seam#27fs070lkpt06bo074bngt",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "1fc201b34881734a8dd956f2ffd1247d64a1e9676e706b758845e31f18bf682c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark0",
+          "planned": "shadow.cascade1.moving.masked:mark0#1fwzdfelwna1fd6tmcy5zj",
+          "compiled": "0w88n8qmmy20srg2jzrnjt",
+          "full": "54cb250f59053511d77d135cfa03edeaebb4db2bbc0b0e5293ad0c8be816192b",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark1",
+          "planned": "shadow.cascade1.moving.masked:mark1#09g6vxwrbtw27du9e30vog",
+          "compiled": "2e6w1taj6la19lurnsz8gn",
+          "full": "1ede56fcd53c1db1e3bbe80fe07f189fb4cf36c5587f47930768777f9b1e1d65",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark2",
+          "planned": "shadow.cascade1.moving.masked:mark2#27hhm6a8ge90c0g324edwh",
+          "compiled": "18d4zkjen232d5ub7raln7",
+          "full": "68c713eeee2f382ea60825625b4ab7a00fc2e314ef22f452eb564de77983cf93",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/dunes",
+          "planned": "shadow.cascade2.still.solid:dunes#2gjylzxr5ej0aic0kcf3x0",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "cb12e303c21d2551256566ad9f68b4a67e4ab70cab8a2c9618f657bc18d74c3a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/stone",
+          "planned": "shadow.cascade2.still.solid:stone#1vr07kfwh131znfwhuoqg3",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "f7afa23276940b2913e1ef9d945af2cfb14ebdd91c89008088b74afa8071cd32",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/obsidian",
+          "planned": "shadow.cascade2.still.solid:obsidian#15sf34omoi6057wegx4811",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "9da93d740165e89fa620349a360d55a2f0b4910b6cc4d38c807d7b40895a1121",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/seam",
+          "planned": "shadow.cascade2.still.solid:seam#0xbs27oeg6x0b0s6jidvas",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "41a8ae0c13926d5d0b70288cf475f0af78c08825de38ee8273989d99658a0bf2",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark0",
+          "planned": "shadow.cascade2.still.masked:mark0#16so7po5gbr0yy0msphf9j",
+          "compiled": "0cytfmt04g224sxmua359a",
+          "full": "cd8cb2a46abf6ee897416274d6cb7d54715b197f9a50614e0f44c78eadac331c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark1",
+          "planned": "shadow.cascade2.still.masked:mark1#0148zwftztq01nqgc5o3gd",
+          "compiled": "0hjp6krnnlm1tvne8c8y9s",
+          "full": "9f8456efa51161ca4256211f6853a9a3e46e5a432f83d7d02b78ec0ad9bc5440",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark2",
+          "planned": "shadow.cascade2.still.masked:mark2#1bz13w70omm16fdj4588k7",
+          "compiled": "0qq1rghgcah1yqavur4drt",
+          "full": "5213337fa982ba75502e4223a7831428ea7c08600ff050ed198b636297e9b1a9",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/dunes",
+          "planned": "shadow.cascade2.moving.solid:dunes#1t6uc8dntm80fth2b12r2h",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "f0c0a390f5658147ac824ebd91b46bdc0d6aa15827a43f52a30b68049f5c5ec0",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/stone",
+          "planned": "shadow.cascade2.moving.solid:stone#2dt78hk8ek20qjy9kpg5rs",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "bab95ceab945c2aca77d01854243e8291bd448f3474f8f6d4c84b96f5c7ad0b3",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/obsidian",
+          "planned": "shadow.cascade2.moving.solid:obsidian#2figr5o0krc1mqkbune7rp",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "b69b87c8c37740d079a44a4f3605192f784fd65f625633663ed7bfa761c44d61",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/seam",
+          "planned": "shadow.cascade2.moving.solid:seam#0rp69kpzlue161gmahtfmd",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "307f8c29fc5bf8d04ee4098e82e65d9f6d493690bec14e8a6d49c0a07397d3bc",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark0",
+          "planned": "shadow.cascade2.moving.masked:mark0#08g3pxas2ob0xpj30sjzrp",
+          "compiled": "24kn9gpoa0q28clfaixcc3",
+          "full": "46f5d36c1f394d910707572fb7fa91ca941990d77ce6c7d8c3c1216a50eec08d",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark1",
+          "planned": "shadow.cascade2.moving.masked:mark1#17h38mri84x0lqcaxy8kem",
+          "compiled": "28j1fhqzwcz052vjvteha3",
+          "full": "13bb449c20b2c254cbb8a9d869e1be21359a6473cd22f52f0d6524870f10f0b5",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark2",
+          "planned": "shadow.cascade2.moving.masked:mark2#07uoq3b8sv819zkuh8de1g",
+          "compiled": "233b7kcxmtd15jew3fb583",
+          "full": "ae0e08d778947a36c2a4383e161e53c446ff72275602a56999dd3bb4ebdb8321",
+          "shared": false
+        },
+        {
+          "id": "lighting.begin",
+          "planned": "lighting.begin#2f2m92e2nin087cqtel3q9",
+          "compiled": "02gj2cgpwnv1y9pvow1kg9",
+          "full": "ed4d37c15e89850705bad87e28508f2a129f1491df4c30335d78dac8c7cbec6c",
+          "shared": false
+        },
+        {
+          "id": "lighting.mapBegin",
+          "planned": "lighting.mapBegin#0nc703hc1sm13ufw6523j3",
+          "compiled": "02gj2cgpwnv1y9pvow1kg9",
+          "full": "8b5feed929a4b5319cebcc168debbe714e4816089636ebe643bf85dac3bd5eaa",
+          "shared": false
+        },
+        {
+          "id": "horizon.collect",
+          "planned": "horizon.collect#26t1fz18ivk068dw0hh7ad",
+          "compiled": "1iomhd73dzt13s9ylaml1k",
+          "full": "4ad0e85dea28bb7fd745486ab1c68448e4eb0eb868b646f0a1dd44c348beaa00",
+          "shared": false
+        },
+        {
+          "id": "horizon.integrate",
+          "planned": "horizon.integrate#0h1stlvqi501qe30schqra",
+          "compiled": "22kgo42rhq22dp1j08aozl",
+          "full": "a2cc5bd65462f064b890684c6343c1800574a945872cb7b97ee139d280142148",
+          "shared": false
+        },
+        {
+          "id": "lighting.clusters",
+          "planned": "lighting.clusters#09gvy54gmbq1h7gutbf668",
+          "compiled": "29uq6cez8ek0owzst2bjb3",
+          "full": "bab136907a800d2c5e19cf4cde7297bbf27cf375b9cf847e9a85876e57696cce",
+          "shared": false
+        },
+        {
+          "id": "survey.grit",
+          "planned": "survey.grit#06xrhku60uw0v72fardada",
+          "compiled": "26hzwutbo830217e4r58mo",
+          "full": "77008eecca9c2f1ea3178ad2b71f133636ae183ea5c12c979369e9f52e54779f",
+          "shared": false
+        },
+        {
+          "id": "survey.signal",
+          "planned": "survey.signal#1hp24u6r2my08p4z5fohi6",
+          "compiled": "28z3yygv1b00kngzc4bb9f",
+          "full": "351dbd8a45185a8bbb372a8071a5c4aa4bd1e25fd16d5ad574e86c1c5a008b5b",
+          "shared": false
+        },
+        {
+          "id": "lighting.direct",
+          "planned": "lighting.direct#2f3ekrch0zx1x5nj4ys1xu",
+          "compiled": "1u4kwh43sww0ca3szdajsq",
+          "full": "5cfc3fb383233064ad351078b9b9aee955a88390a1ec21c5d8b95c1934c12e96",
+          "shared": false
+        },
+        {
+          "id": "lighting.ambient",
+          "planned": "lighting.ambient#060n04cislk17jhswk3w87",
+          "compiled": "2gkyhuy46ri21rn5xic5h6",
+          "full": "29fa33f83606dadb3f682535dc5390f6ce19bec3df2ced6d9f428c3be3c3f0e6",
+          "shared": false
+        },
+        {
+          "id": "sky.background",
+          "planned": "sky.background#1r215yw6iii1uug7e5pyp6",
+          "compiled": "1y8xgvjdla71r0r1fvwabe",
+          "full": "58521cf9956b1b7b7b0ae3244c7c926ef508b003da17f304493e5c9087531902",
+          "shared": false
+        },
+        {
+          "id": "resolve.aerial",
+          "planned": "resolve.aerial#1mxj1otyeik063s9ju17ig",
+          "compiled": "0ojvsml8emb0pg1f29yc5d",
+          "full": "bee534bb911ceb7f11b5ac4fa903423d3b0cb37374076709690bae93182f419c",
+          "shared": false
+        },
+        {
+          "id": "bloom.down0",
+          "planned": "bloom.down0#183gmqgkp9m0qgelbcxei4",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "6a7762327b0e7dee0aa3c06a60ed6f7dbbfc68f8395735623b09dbd0fcd549da",
+          "shared": false
+        },
+        {
+          "id": "bloom.down1",
+          "planned": "bloom.down1#2gj4cog127d0ptkqe2gltj",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "512f21e2c1df00b01630fc031efb88b4fdd0cf105d3783d22b3d5fc9d0080746",
+          "shared": false
+        },
+        {
+          "id": "bloom.down2",
+          "planned": "bloom.down2#1hq0hgdovpp1tl5i3cpa57",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "8e7968ccf0c291b2135b4471d5a07bcb65ed10f0bc53c9b54f95a6fc028dda2f",
+          "shared": false
+        },
+        {
+          "id": "bloom.down3",
+          "planned": "bloom.down3#187iznjuiau0dc87dbchkx",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "49e28aa3c39a82dfaae8be4d78ba1cf9d7985238b8085a6220c2b7fd60de0308",
+          "shared": false
+        },
+        {
+          "id": "bloom.down4",
+          "planned": "bloom.down4#18ydwozqyvz1zs6iuqk8q4",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "0428cad9c7657b07e0c96887929901912e50f73fa5cd9edb84328a6ee94adc03",
+          "shared": false
+        },
+        {
+          "id": "bloom.down5",
+          "planned": "bloom.down5#01lbf844ble0x2fkmqwud9",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "c66ac098644f27b4c4955ac75c08e5e5e56149679416c623107bb17a6f489716",
+          "shared": false
+        },
+        {
+          "id": "bloom.up4",
+          "planned": "bloom.up4#0ydh3vmnjua1sgiilypj89",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "6af540cc549a2594467a36cc622b88b2fc6bbcb3c4825147500f7700c020851c",
+          "shared": false
+        },
+        {
+          "id": "bloom.up3",
+          "planned": "bloom.up3#0omoyj28im11xfdy6ncioq",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "28bdbb1a1972804384b91dc30bdeb322d805e99678d58d5a8dbeaa01352fd280",
+          "shared": false
+        },
+        {
+          "id": "bloom.up2",
+          "planned": "bloom.up2#2dk4v0zyk0m0lg3dye84bf",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "2bc1afcee72678e056d54978eba8cbb3bcb2132ac77c67ee915ae907dff9ca7a",
+          "shared": false
+        },
+        {
+          "id": "bloom.up1",
+          "planned": "bloom.up1#2ghzhix7aod293hug4rkqw",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "1b8331faea9b2baf875bf3078aedd6c497a779a9f44b4730ef78fed7e06d9780",
+          "shared": false
+        },
+        {
+          "id": "bloom.up0",
+          "planned": "bloom.up0#1jrvtdkwnul15n2us0pc69",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "5349d05e130a40de4eb00a6eb605038614c4e64bb4cd6076f0d5738b0bc6d991",
+          "shared": false
+        },
+        {
+          "id": "bloom.apply",
+          "planned": "bloom.apply#0lfu0ix167k28ruwg8rb42",
+          "compiled": "0h5l8rgrcaj24q6jbvokex",
+          "full": "d760086b08066a044c0cc3ae916ba205998d821a3c00c640b777603ab7f52fe5",
+          "shared": false
+        },
+        {
+          "id": "toneMapping",
+          "planned": "toneMapping#0c9r86s2ga6299454mlmqz",
+          "compiled": "1wah5vbbmlt008k0i0vso8",
+          "full": "09a023720af647508c14084237f8cafedfa14b55cbcb9addae7cddd25686a3a1",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/dunes",
+          "planned": "probes.face0:dunes#09alr28iwbj07wy32rue8x",
+          "compiled": "0ynszhcth6v27ozqhianl9",
+          "full": "c41b5e71519bf62d73f0390f567bb09540d0540183e0ca80579a9aa8621a7bf0",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/stone",
+          "planned": "probes.face0:stone#2881stak08p07gmd3zwdod",
+          "compiled": "0zh92ikeoxe24jfm2kkj52",
+          "full": "47674ae1d63d4d9f155016e2e79190ff1bb083f38fd3b854b067a208a2534d06",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/obsidian",
+          "planned": "probes.face0:obsidian#15l5iq9m30o0suzznj7agv",
+          "compiled": "0nq5trcll370s9mphw2e2g",
+          "full": "3984e450a41f4bedaefc1e55c4ab2773ff0e9bc6dffa8dc6754388c04a32cf7d",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/seam",
+          "planned": "probes.face0:seam#035uos0rdsf2cq1gpnzk3d",
+          "compiled": "1507mvb3xgf0ikwg3pc83f",
+          "full": "cd07659aeeffa7ad2b6ab5c3e4cf1f9fc634f96eaf60558c9f9818788b7d86fd",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/mark0",
+          "planned": "probes.face0:mark0#0yqclb7p91s0q05t5753l1",
+          "compiled": "09p1wgo1lph26zqkd3u0f6",
+          "full": "03ee13859bac6856646d8255a026295cf64cd338081c51601a99d2c8b686b185",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/mark1",
+          "planned": "probes.face0:mark1#24okz0syvsd23j3zo76wca",
+          "compiled": "1jajbokly0303d5kozi9sp",
+          "full": "4abbe33e1768bc0afc35bf58cd2c45d37c852a71dcc9c27354cd9b3b01d660c1",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/mark2",
+          "planned": "probes.face0:mark2#1tqckfin04j1hoa6dtnf5o",
+          "compiled": "19m1ybdbejo05dg5i3w7az",
+          "full": "43fa60a27be2e8f24e71832d9fe9f4ded2f8cbedc779e263167e1964205e865e",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/dunes",
+          "planned": "probes.face1:dunes#2gn7eqfiw1l04dpxo57e5i",
+          "compiled": "0ynszhcth6v27ozqhianl9",
+          "full": "4648f5567960fd4d8f8fb459804e58e3e3403f55bbf9512bb4281363673561f5",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/stone",
+          "planned": "probes.face1:stone#1yod44u38m305z38gbbyly",
+          "compiled": "0zh92ikeoxe24jfm2kkj52",
+          "full": "a593d6318954aecfdd694bf5c5dd61c6d01106b4fa2b4295bc8835af9cdd8be2",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/obsidian",
+          "planned": "probes.face1:obsidian#1sapdnf6y4g146cxazmrc9",
+          "compiled": "0nq5trcll370s9mphw2e2g",
+          "full": "21fb6271d9404d5c25cecbb7fdd6565960eed5d0b670258a287fbaefa55a917e",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/seam",
+          "planned": "probes.face1:seam#044ta5c25oc22r82wlw8us",
+          "compiled": "1507mvb3xgf0ikwg3pc83f",
+          "full": "8b421729d43deec5b168ac3c170615d8f2dcb3b879de0cd357b49deba1919ebb",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/mark0",
+          "planned": "probes.face1:mark0#1vrlas0dt4a0rmkf5iw7wf",
+          "compiled": "09p1wgo1lph26zqkd3u0f6",
+          "full": "f9329a13ba3d92b1f13f5ee90c6d9a572f282198a9e9c7678cc2ed16c55b98df",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/mark1",
+          "planned": "probes.face1:mark1#0x49pvhjgz300tkfurrb81",
+          "compiled": "1jajbokly0303d5kozi9sp",
+          "full": "bcbbca182a9ae813fa4986fba5146d65311e8be842b56800ca084b1f2606c5d5",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/mark2",
+          "planned": "probes.face1:mark2#16r1hah4inm2dnkakcxxvi",
+          "compiled": "19m1ybdbejo05dg5i3w7az",
+          "full": "3ea984b283cac57be89e236fbb9b55a5f9e025e700dc7aabe0d8fa7f8181efa2",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/dunes",
+          "planned": "probes.face2:dunes#1yrh7h8q04v26uq2dcbxb4",
+          "compiled": "0ynszhcth6v27ozqhianl9",
+          "full": "c88a231082e5d5e33f63cf4e0ba2cbbd95e506a7fdeb905acdea1e3d909ab504",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/stone",
+          "planned": "probes.face2:stone#22sa6znv78k1aa7v7jc0qf",
+          "compiled": "0zh92ikeoxe24jfm2kkj52",
+          "full": "51ada038e0b503c74910aeb6492336b31a2b565a41ae14095cc661809a0c3b13",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/obsidian",
+          "planned": "probes.face2:obsidian#1nfasob2j8q0w862s5divk",
+          "compiled": "0nq5trcll370s9mphw2e2g",
+          "full": "016c0aecd7cb24f7a35dff6f1ded74d898de5c602226b0040467920560a16277",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/seam",
+          "planned": "probes.face2:seam#08x9jsbaci8096bugbvlma",
+          "compiled": "1507mvb3xgf0ikwg3pc83f",
+          "full": "059cd97e556be664e23ce66be244f3c23dca26a064b6dc0f41724bb2261dd9bb",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/mark0",
+          "planned": "probes.face2:mark0#08k64krotsb14npufrl4ka",
+          "compiled": "09p1wgo1lph26zqkd3u0f6",
+          "full": "6f2c7295011fdc1caf7cfe21f073cfb4e44910f7829443b1b78cc7416d78bf04",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/mark1",
+          "planned": "probes.face2:mark1#104jtpsle4h1zjxchebxj9",
+          "compiled": "1jajbokly0303d5kozi9sp",
+          "full": "09a88dd9667ff3a4f0f28c14d9c86ae5e0ffcf2c574cb23e85e1c5667b403be4",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/mark2",
+          "planned": "probes.face2:mark2#0zoiywi3jrs11g7kfsejtb",
+          "compiled": "19m1ybdbejo05dg5i3w7az",
+          "full": "d0a2cfac24f69db23d72eb39ec9b63a23e6f43d3ae3696c42e8d01128c205663",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/dunes",
+          "planned": "probes.face3:dunes#02oeqmxmgjh0bsgsikpbjc",
+          "compiled": "0ynszhcth6v27ozqhianl9",
+          "full": "26a3c2195db78a7cb71398a53ca49768be3b99e9f581a8c98bd8622c31460713",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/stone",
+          "planned": "probes.face3:stone#2ejzkfd8p3y2erossebpmu",
+          "compiled": "0zh92ikeoxe24jfm2kkj52",
+          "full": "e05e242cd7d7744e1563e23e403fea5fa6b3658dff637bdebf5a33bd094c30a7",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/obsidian",
+          "planned": "probes.face3:obsidian#13aaz0r8aa41vvd5njardu",
+          "compiled": "0nq5trcll370s9mphw2e2g",
+          "full": "95ffbaf1dca20a6c758a546c42c1f9a53ef863a8b54fd7766d7da643fafb5546",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/seam",
+          "planned": "probes.face3:seam#0b1jwtem3560egwbdr24lu",
+          "compiled": "1507mvb3xgf0ikwg3pc83f",
+          "full": "0ca4d0fc40ac9d393bea8f9de697eca2e3347c0210be480b6e2da971c81247eb",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/mark0",
+          "planned": "probes.face3:mark0#2d17nuxov5t1z8k2lv0l9c",
+          "compiled": "09p1wgo1lph26zqkd3u0f6",
+          "full": "a9540821ac8b020776fe5c4fa5c5e2bf999d793fe50464952a46bc4343d7c394",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/mark1",
+          "planned": "probes.face3:mark1#1b915tzpr1n06oggz8p345",
+          "compiled": "1jajbokly0303d5kozi9sp",
+          "full": "b3535a8f12586920611695f0a0260b2a7ff14d71366d8bec65ab4e4b179cc5cf",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/mark2",
+          "planned": "probes.face3:mark2#158cs31osky08xfau7qxho",
+          "compiled": "19m1ybdbejo05dg5i3w7az",
+          "full": "6f16c079eb052f0f6db91b5df08c8bae00acd0b30653c5710a599eec9cdc9fcb",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/dunes",
+          "planned": "probes.face4:dunes#28lu5021q5p2cdsq21c7gl",
+          "compiled": "0ynszhcth6v27ozqhianl9",
+          "full": "7037b52e192dcc10ac7e1229f3011d1c53d899853cc3dca5373a9fc62c4cae5a",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/stone",
+          "planned": "probes.face4:stone#09nz5yg5xx618pmboc0253",
+          "compiled": "0zh92ikeoxe24jfm2kkj52",
+          "full": "99dd2c1f8bd9ea1a2905ceb564d25aa3d7ba809a52aa32327bc5502e02682d4a",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/obsidian",
+          "planned": "probes.face4:obsidian#0u3ecp7pryb0vbfbpe6yi5",
+          "compiled": "0nq5trcll370s9mphw2e2g",
+          "full": "c75330555c7e51aff117461ca91f10641d05669cfd16ff0d2b9dc0dd7e7271a5",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/seam",
+          "planned": "probes.face4:seam#1bsspw2bx3x1gnfmfwde4k",
+          "compiled": "1507mvb3xgf0ikwg3pc83f",
+          "full": "501fc09a32e0ff0716ce728226f901601e66831cfefffead18bea192e61e233f",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/mark0",
+          "planned": "probes.face4:mark0#0a9929dqwm31sfkqqi64wx",
+          "compiled": "09p1wgo1lph26zqkd3u0f6",
+          "full": "14b134c88fdbc7996420d4888f8ef9857ccd0af1df8497d434466a856644f50a",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/mark1",
+          "planned": "probes.face4:mark1#1b434mmgi561prkyxxqv39",
+          "compiled": "1jajbokly0303d5kozi9sp",
+          "full": "6569185acea13f64fcdba4a2b744ea93df8b9edcf116a71992f02e9de9e2f028",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/mark2",
+          "planned": "probes.face4:mark2#273yxzqmthr24o2fq1xqyh",
+          "compiled": "19m1ybdbejo05dg5i3w7az",
+          "full": "7fdbdda790b79ddf6d0450704bb7a03f43d9b97f241cad7b6290c3e9697eac90",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/dunes",
+          "planned": "probes.face5:dunes#0n6pql6n0en0v65m9zo73h",
+          "compiled": "0ynszhcth6v27ozqhianl9",
+          "full": "34facbdb6afcaa1307674f4afb05ceb6cf78a11f23fd408eba4890dd9d67e0e8",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/stone",
+          "planned": "probes.face5:stone#0d0jsz0j1qx26k3tq1vejv",
+          "compiled": "0zh92ikeoxe24jfm2kkj52",
+          "full": "5df728db954dc386be71fc934babd128dff3f886fb19cdf6ed0ea3c4771efc0f",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/obsidian",
+          "planned": "probes.face5:obsidian#1fd5y0zd4xt1jz7qehkkjt",
+          "compiled": "0nq5trcll370s9mphw2e2g",
+          "full": "1281581512544d427e4fdea79cfe40e273279909ea2390d826b0b238da949a50",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/seam",
+          "planned": "probes.face5:seam#0cpur9svhon0jvbv1fj4xb",
+          "compiled": "1507mvb3xgf0ikwg3pc83f",
+          "full": "07445a912b9af9491ddcbe0f0e71c0270f86c6668aa3e63e6e512891539c6058",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/mark0",
+          "planned": "probes.face5:mark0#0keykpiqzow1jwlq76kuns",
+          "compiled": "09p1wgo1lph26zqkd3u0f6",
+          "full": "d119c348cd5ca8ead0165e6eb514a8be1b5d7bde62e6b395d48023101f4a9c0b",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/mark1",
+          "planned": "probes.face5:mark1#03umdpgj50d1khmxx24pz6",
+          "compiled": "1jajbokly0303d5kozi9sp",
+          "full": "f9383585505bb8ae7b344fa99cf9de7e621a39d8086baf03f33902421e1b0d0a",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/mark2",
+          "planned": "probes.face5:mark2#1pa39l81rq31t0w8spz9kz",
+          "compiled": "19m1ybdbejo05dg5i3w7az",
+          "full": "d728ea25602ba74313f244211b2e37566dff2e1260fb449abb43b2dcc024ff3d",
+          "shared": false
+        },
+        {
+          "id": "lighting.filter0",
+          "planned": "lighting.filter0#17yl4addw2a27nwnrxja28",
+          "compiled": "0iv8f1t97rv1ok3sou3azy",
+          "full": "a6d676b0dd915a92da073dd8c1fdb1142d0ada9f1a6f9b5c2991ab45a3876889",
+          "shared": false
+        },
+        {
+          "id": "lighting.filter1",
+          "planned": "lighting.filter1#0njbiws64i92drcgen0fky",
+          "compiled": "0iv8f1t97rv1ok3sou3azy",
+          "full": "f2114cc15a4ed59a02ff47972a064fb64d705873c3e5835da003c3b35c6ca9ea",
+          "shared": false
+        },
+        {
+          "id": "lighting.filter2",
+          "planned": "lighting.filter2#1uq8olyxvep19pxdcdf3x6",
+          "compiled": "0iv8f1t97rv1ok3sou3azy",
+          "full": "8071db237297ebfecf79a143725d5350ea8417a4f2796e1ac9a0f2c597cf1c4f",
+          "shared": false
+        },
+        {
+          "id": "lighting.partial",
+          "planned": "lighting.partial#1qcp73ixm360tjh0uqgimd",
+          "compiled": "0xcb0jlpd6f0limqqd45ot",
+          "full": "b76413a83268e977fb54579730078414989421e56bf546baff4bdc2713aa018a",
+          "shared": false
+        },
+        {
+          "id": "lighting.reduce",
+          "planned": "lighting.reduce#17xuu6zegjn17gydzivpob",
+          "compiled": "0g2gmz7rvxa00ljpt36d5i",
+          "full": "ceaa8abe3a840378509c9dd134f6c4ea18206b8d9c489fab2a6706937b44c42f",
+          "shared": false
+        },
+        {
+          "id": "lighting.publish",
+          "planned": "lighting.publish#112r0sw0cax15v10ijo953",
+          "compiled": "0knfxgpvnvs0gtq55itrz5",
+          "full": "c57bdf9fa472da69be03cccf4f81c0fdd265efee3c6256005e4b21771dfc975c",
+          "shared": false
+        }
+      ],
+      "projectionMs": 1.3051660000055563,
+      "prepareMs": 21.043249999987893,
+      "untilPipelinesMs": 18.57070899999235,
+      "acquireMs": 2.4725409999955446,
+      "count": 128,
+      "samePlannerKey": 85,
+      "samePrintAndBinding": 85,
+      "identities": 0,
+      "cache": {
+        "hits": 256,
+        "misses": 82,
+        "live": 79,
+        "milliseconds": 31.606585999936215
+      }
+    },
+    {
+      "mode": "virtual",
+      "document": "208a0dac4e48680f16cddd41c922fc2c5fe649bc1225354a669aae8b6f48a46d",
+      "plan": "0x7arudd75v1greju3nvx4",
+      "programs": [
+        {
+          "id": "geometry.draw/dunes",
+          "planned": "geometry.draw:dunes#1xodp7zsgoh28uo90xawku",
+          "compiled": "0x7i8qd5l571wjtq9xvi9t",
+          "full": "54a65e10fe795afbeddd474308b723bebf25b5087d5cb893eff038d59e5040dd",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/stone",
+          "planned": "geometry.draw:stone#2c9bgfg2h2k1sosfvtcp0q",
+          "compiled": "1se1qk0wwx81zlyn98ptf3",
+          "full": "dffb74a1f6cc987525fc9fd18e7aec6c6f3210b010507293441b028b5b332e48",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/obsidian",
+          "planned": "geometry.draw:obsidian#23k88pcks62024nw6tjaj2",
+          "compiled": "0v0i4yt9ccz0w0k8uka36h",
+          "full": "23c2e2629e571cd9e6aa33c926861aec808d22a6c62e866c646794fba3eb31a9",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/seam",
+          "planned": "geometry.draw:seam#0gqqdoqalrp1dpe530e2x8",
+          "compiled": "1g1truv862z0ollyhilbra",
+          "full": "3b140fa16adcf0342c7fb29b7154550ccae3a8cc6557d331de2219ff6f2a7698",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark0",
+          "planned": "geometry.draw:mark0#1o5yu9vxvh713y9by78rnr",
+          "compiled": "0anzxkrothv28sujdct6im",
+          "full": "a16bea582135b3cc83d9c3e35adac8645f3b1ecfe7bba74b046a876952437bc8",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark1",
+          "planned": "geometry.draw:mark1#1wyase7s4ow13z78za5x53",
+          "compiled": "256e9dvhzdq0008fl22922",
+          "full": "4fdaf42f830a9618ec151f0d2accba39ed30228dc332e33bafa6821ebaf9145c",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark2",
+          "planned": "geometry.draw:mark2#1sfu3io2v3z1siohhucqrw",
+          "compiled": "10yp3mm49wj1yutv0jbo7b",
+          "full": "781c634a8dc756db7ffea5d57c200bc779021ed594f4333852ec5a8a55c49b46",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/dunes",
+          "planned": "geometry.emission:dunes#24goyehsgiu0szuj0we5hd",
+          "compiled": "1o3qyvrmqu81l5oh8hpmcr",
+          "full": "9023aa8d89a2b3c7275d2fc0763ee982968d765a2c3d3fd55cad55bc85017385",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/stone",
+          "planned": "geometry.emission:stone#1srer8jlxck09v77ru0d5r",
+          "compiled": "1t05o6ex34e0yggtlqq5tt",
+          "full": "88fb02a443f59000e7dd8a79018a2a29e4ad8d4cb2a9360ee711590cf27e269f",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/seam",
+          "planned": "geometry.emission:seam#1feu49sa3ke0uw732n5mzo",
+          "compiled": "1ggpz5kymsk0fc4oasp3cu",
+          "full": "c20f0f606b27867d6040dfb1a054c26d81130e9f069be9c6dcc0b0f39610623c",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark0",
+          "planned": "geometry.emission:mark0#0twgh2i1xkl05ldkrm7gxv",
+          "compiled": "2eegfdvibjl1pekewe5t34",
+          "full": "ef1568195a401426362db0c1615af02174432adbb56657ec805f7a5bc4a8ec3d",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark1",
+          "planned": "geometry.emission:mark1#149x3z94jp81d0lof2drju",
+          "compiled": "00dhbfg08sa00cxghehaiv",
+          "full": "9fcb48c79d4e011fcae0000c8f092b9c136e9c38a9857f68cb5dfa41838e6332",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark2",
+          "planned": "geometry.emission:mark2#13ho9dpvia721ezdhwcmj8",
+          "compiled": "1t85betbb1n19etcp31l6h",
+          "full": "92ae2b5c49b9e60e840aa5cd5933eaaf516127b580d4ab65426e5f8b5d7905e6",
+          "shared": false
+        },
+        {
+          "id": "lighting.tables",
+          "planned": "lighting.tables#1e3n7f9i0tr1j0k5jsr67x",
+          "compiled": "2aufxsir7wm0geyupvt78b",
+          "full": "655bc5be80a3a85426198806a903bf95b2e39faf7318b929dc4a18cdc988c329",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/dunes",
+          "planned": "shadow.cascade0.still.solid:dunes#0nce0pjzvge06z4cl8fgw2",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "c9b077a1df279a45ea1338970c3f44026e1760761b4b23275982cec52f82660f",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/stone",
+          "planned": "shadow.cascade0.still.solid:stone#1bjca1rdizf0zuc0ly6pzg",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "39242ad3f6c98dd4f06d0bbf04a497e7e5bda6d2845b2b392984e41fdf366b12",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/obsidian",
+          "planned": "shadow.cascade0.still.solid:obsidian#0k44c52hqfq0zvv0gur7o4",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "9dc8507542379b88a9c88d53f37c264ac4efab6b6f75f618e0d25a8e4d4b63b0",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/seam",
+          "planned": "shadow.cascade0.still.solid:seam#2718vzo2usx0pe917zbyum",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "2f52664681a324122927b8e5a447ef48df4136f7ea1dd27e76e6aced6e07eebf",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark0",
+          "planned": "shadow.cascade0.still.masked:mark0#0sby2jnesfv0gwxrxy2elv",
+          "compiled": "1djkbkosb2x0i7kk591g3y",
+          "full": "8983f5f9fcb3d609d99a3155445fd4306c252ab2e9d28596b72028605e5a525c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark1",
+          "planned": "shadow.cascade0.still.masked:mark1#2f2khufq1bt26fe7x48o6l",
+          "compiled": "09ysewrgr5r1t5x1eml7v9",
+          "full": "531ee186076e135cb31508fdcd96deff67e1e3d4679a8b292d2b2b3537e627c4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark2",
+          "planned": "shadow.cascade0.still.masked:mark2#154wgsze7dw21xprhdbiui",
+          "compiled": "1aonqudpekm0v28mqlnd74",
+          "full": "fd17bcc29f59c89bf2e45d38f622ad22e7caee1199bf06bda057dd363d33f68a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/dunes",
+          "planned": "shadow.cascade0.moving.solid:dunes#25hxcywmpf417pdhwratx0",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "eb5512823a73cc2b10532dbaa91f16fc7f7036ac641bfe653f4fe96606fb49db",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/stone",
+          "planned": "shadow.cascade0.moving.solid:stone#0di4mnemxm70s0fywysrdp",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "add1c5064f4b4ee4b5f3dcac2208e8648d863007597e6579c0a7512da6801ea4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/obsidian",
+          "planned": "shadow.cascade0.moving.solid:obsidian#11f7vfpf96z02fmj8jeqks",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "d33b7ca1e1cc18f63d27e64a401bf58afe59fe7d0df1c8bdd3f27d47457f652a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/seam",
+          "planned": "shadow.cascade0.moving.solid:seam#1jnesvrxw8g10rjad79jce",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "d6aa7906b4a4d48d5d733c7322f2b2db6b550bdf0dad333d857f7cbd9f3fd7a7",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark0",
+          "planned": "shadow.cascade0.moving.masked:mark0#1pv2tfqag4x1osyzmbst9s",
+          "compiled": "1jvzs116knx09zyfazb1zx",
+          "full": "0c973fac19d20fabc144d34470d8c69a75b1160a9ccbe0a2448f40c2e403d398",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark1",
+          "planned": "shadow.cascade0.moving.masked:mark1#0a5dqkqb2sz24y0t083swg",
+          "compiled": "03yqxorjoo213qn3yq0rqn",
+          "full": "d58022b256d72b0c7c68832566ebcb3361134f688e30c802d925c6aefe0e78aa",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark2",
+          "planned": "shadow.cascade0.moving.masked:mark2#1xye8m5x4wc1yigongqi8j",
+          "compiled": "0cqqry0y0xb0syy12rox2i",
+          "full": "6d5d1291f23713f1a9470bee5e5fb7d3d5e2ff9a07af2818859ff07d8b225144",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/dunes",
+          "planned": "shadow.cascade1.still.solid:dunes#1hj901w3eqn1mm3agmer5a",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "900f65b418e8e7294309d5e390c26349da337c8f682f312ba0831fa89909ad1e",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/stone",
+          "planned": "shadow.cascade1.still.solid:stone#2aco3zz4qh31da014yx4wq",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "b4d2949d0af4fcf6b615c281a03f053d51b676bec0187995045715ac0f7f0bc2",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/obsidian",
+          "planned": "shadow.cascade1.still.solid:obsidian#1xx2cy63sp50igwrp2l1zi",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "605a5c5788da8f807859b371881911fc5120aaa368016cfda9d8e74c41097355",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/seam",
+          "planned": "shadow.cascade1.still.solid:seam#1d88ua1crz80lg04soudoy",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "28c19f85c6da681472f8aa86f6e64427aee5023c4a54d81ed56fda3af103fc72",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark0",
+          "planned": "shadow.cascade1.still.masked:mark0#0hr8t4ymov22a7cu0tpc1w",
+          "compiled": "20h9pzybhha1vyv4zymyme",
+          "full": "e46ecd91c41766e628eb98c7b59b521ad3962887432d2a2ba721918eb81084c4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark1",
+          "planned": "shadow.cascade1.still.masked:mark1#09po3fe2p1c13sac2sddnj",
+          "compiled": "042adhmw15w063vukdq28p",
+          "full": "31f1d2a317f976aa96b2c32e938f14e7d79db28cfc3a682150b40562117447b6",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark2",
+          "planned": "shadow.cascade1.still.masked:mark2#022z0nd6sse0n1xy3s3v4z",
+          "compiled": "206b2jjjjev0i96t8jnlx3",
+          "full": "4ad93b6d5b1aae21005992070f05e0656f49ace5e3082ba3256432cce05cd827",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/dunes",
+          "planned": "shadow.cascade1.moving.solid:dunes#1jqebhx8pyp1e0klryvkcs",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "67e2096f6cb0d3e73cfe7d87a40189fca52c5ba4573f54ac157200e2be13163e",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/stone",
+          "planned": "shadow.cascade1.moving.solid:stone#2ejt3gs3rl61ngf2u76i7n",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "28c4709925f0cd0dd8c42116336687671c29706837e40bbf2c0afca5a8ddb6af",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/obsidian",
+          "planned": "shadow.cascade1.moving.solid:obsidian#02z2ti9unxp1v6xtoehnbd",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "a506523cf0485d91503b7460ca1b11425d78348de5917cd3b5ddec071f505a4d",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/seam",
+          "planned": "shadow.cascade1.moving.solid:seam#27fs070lkpt06bo074bngt",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "1fc201b34881734a8dd956f2ffd1247d64a1e9676e706b758845e31f18bf682c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark0",
+          "planned": "shadow.cascade1.moving.masked:mark0#1fwzdfelwna1fd6tmcy5zj",
+          "compiled": "0w88n8qmmy20srg2jzrnjt",
+          "full": "54cb250f59053511d77d135cfa03edeaebb4db2bbc0b0e5293ad0c8be816192b",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark1",
+          "planned": "shadow.cascade1.moving.masked:mark1#09g6vxwrbtw27du9e30vog",
+          "compiled": "2e6w1taj6la19lurnsz8gn",
+          "full": "1ede56fcd53c1db1e3bbe80fe07f189fb4cf36c5587f47930768777f9b1e1d65",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark2",
+          "planned": "shadow.cascade1.moving.masked:mark2#27hhm6a8ge90c0g324edwh",
+          "compiled": "18d4zkjen232d5ub7raln7",
+          "full": "68c713eeee2f382ea60825625b4ab7a00fc2e314ef22f452eb564de77983cf93",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/dunes",
+          "planned": "shadow.cascade2.still.solid:dunes#2gjylzxr5ej0aic0kcf3x0",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "cb12e303c21d2551256566ad9f68b4a67e4ab70cab8a2c9618f657bc18d74c3a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/stone",
+          "planned": "shadow.cascade2.still.solid:stone#1vr07kfwh131znfwhuoqg3",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "f7afa23276940b2913e1ef9d945af2cfb14ebdd91c89008088b74afa8071cd32",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/obsidian",
+          "planned": "shadow.cascade2.still.solid:obsidian#15sf34omoi6057wegx4811",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "9da93d740165e89fa620349a360d55a2f0b4910b6cc4d38c807d7b40895a1121",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/seam",
+          "planned": "shadow.cascade2.still.solid:seam#0xbs27oeg6x0b0s6jidvas",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "41a8ae0c13926d5d0b70288cf475f0af78c08825de38ee8273989d99658a0bf2",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark0",
+          "planned": "shadow.cascade2.still.masked:mark0#16so7po5gbr0yy0msphf9j",
+          "compiled": "0cytfmt04g224sxmua359a",
+          "full": "cd8cb2a46abf6ee897416274d6cb7d54715b197f9a50614e0f44c78eadac331c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark1",
+          "planned": "shadow.cascade2.still.masked:mark1#0148zwftztq01nqgc5o3gd",
+          "compiled": "0hjp6krnnlm1tvne8c8y9s",
+          "full": "9f8456efa51161ca4256211f6853a9a3e46e5a432f83d7d02b78ec0ad9bc5440",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark2",
+          "planned": "shadow.cascade2.still.masked:mark2#1bz13w70omm16fdj4588k7",
+          "compiled": "0qq1rghgcah1yqavur4drt",
+          "full": "5213337fa982ba75502e4223a7831428ea7c08600ff050ed198b636297e9b1a9",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/dunes",
+          "planned": "shadow.cascade2.moving.solid:dunes#1t6uc8dntm80fth2b12r2h",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "f0c0a390f5658147ac824ebd91b46bdc0d6aa15827a43f52a30b68049f5c5ec0",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/stone",
+          "planned": "shadow.cascade2.moving.solid:stone#2dt78hk8ek20qjy9kpg5rs",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "bab95ceab945c2aca77d01854243e8291bd448f3474f8f6d4c84b96f5c7ad0b3",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/obsidian",
+          "planned": "shadow.cascade2.moving.solid:obsidian#2figr5o0krc1mqkbune7rp",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "b69b87c8c37740d079a44a4f3605192f784fd65f625633663ed7bfa761c44d61",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/seam",
+          "planned": "shadow.cascade2.moving.solid:seam#0rp69kpzlue161gmahtfmd",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "307f8c29fc5bf8d04ee4098e82e65d9f6d493690bec14e8a6d49c0a07397d3bc",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark0",
+          "planned": "shadow.cascade2.moving.masked:mark0#08g3pxas2ob0xpj30sjzrp",
+          "compiled": "24kn9gpoa0q28clfaixcc3",
+          "full": "46f5d36c1f394d910707572fb7fa91ca941990d77ce6c7d8c3c1216a50eec08d",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark1",
+          "planned": "shadow.cascade2.moving.masked:mark1#17h38mri84x0lqcaxy8kem",
+          "compiled": "28j1fhqzwcz052vjvteha3",
+          "full": "13bb449c20b2c254cbb8a9d869e1be21359a6473cd22f52f0d6524870f10f0b5",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark2",
+          "planned": "shadow.cascade2.moving.masked:mark2#07uoq3b8sv819zkuh8de1g",
+          "compiled": "233b7kcxmtd15jew3fb583",
+          "full": "ae0e08d778947a36c2a4383e161e53c446ff72275602a56999dd3bb4ebdb8321",
+          "shared": false
+        },
+        {
+          "id": "lighting.begin",
+          "planned": "lighting.begin#2f2m92e2nin087cqtel3q9",
+          "compiled": "02gj2cgpwnv1y9pvow1kg9",
+          "full": "ed4d37c15e89850705bad87e28508f2a129f1491df4c30335d78dac8c7cbec6c",
+          "shared": false
+        },
+        {
+          "id": "lighting.mapBegin",
+          "planned": "lighting.mapBegin#0nc703hc1sm13ufw6523j3",
+          "compiled": "02gj2cgpwnv1y9pvow1kg9",
+          "full": "8b5feed929a4b5319cebcc168debbe714e4816089636ebe643bf85dac3bd5eaa",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/dunes",
+          "planned": "lighting.observeSurface:dunes#2bm771hjyqd1jgh1mzqxe1",
+          "compiled": "0plig0mwov618gh1e6uw1a",
+          "full": "437fdc272d902f361acb814956fdb7a1d7dd8ccf072a976b5dfb8564e09c8f73",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/stone",
+          "planned": "lighting.observeSurface:stone#0bsu9v0kz822frsv6bw9wt",
+          "compiled": "17xoj9c60j70xj8xkrnegt",
+          "full": "363d9f6d5d8b47f4f69bf4899fb5908ca72211628cb277dec21493f1871b938e",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/obsidian",
+          "planned": "lighting.observeSurface:obsidian#15ej5ztelg12ajyoszxf2j",
+          "compiled": "0r7k08cdydq05xgndjdjz7",
+          "full": "2a1872e93649c9c764bbe81f9087e0afd75c8bdc0409deb92a370acc62802de5",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/seam",
+          "planned": "lighting.observeSurface:seam#0s5im9o6fxv0retai13sk1",
+          "compiled": "20wym7yhxwg0tmn2wcpc0m",
+          "full": "fb47d2f59d769e5b97b359d55e602c21b17d7c8ba2d5e5db0114bac62995833f",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/mark0",
+          "planned": "lighting.observeSurface:mark0#2brcs2u94kf1esxuispn58",
+          "compiled": "0qjrfumwixw0azv5hgnidd",
+          "full": "33f877cbc9d5566369df23628df2fac1fcc3f88af2f904ee6a13de6ec594fb5e",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/mark1",
+          "planned": "lighting.observeSurface:mark1#29in6oium331kslh43ipn2",
+          "compiled": "2du8j9sbgqb029s4va2mac",
+          "full": "6c8f3953a1a606d82e7ddebc1cefa435ee0be543aa9ef66a975458df078838d6",
+          "shared": false
+        },
+        {
+          "id": "lighting.observeSurface/mark2",
+          "planned": "lighting.observeSurface:mark2#1pqa5m6f1q419395b721zp",
+          "compiled": "1mv6y6eg75x2300m4wn96o",
+          "full": "e8a2be8122aeac3b964bdc46425e822efda84361a05594aed4752bd6bc22930b",
+          "shared": false
+        },
+        {
+          "id": "horizon.collect",
+          "planned": "horizon.collect#26t1fz18ivk068dw0hh7ad",
+          "compiled": "1iomhd73dzt13s9ylaml1k",
+          "full": "4ad0e85dea28bb7fd745486ab1c68448e4eb0eb868b646f0a1dd44c348beaa00",
+          "shared": false
+        },
+        {
+          "id": "horizon.integrate",
+          "planned": "horizon.integrate#0h1stlvqi501qe30schqra",
+          "compiled": "22kgo42rhq22dp1j08aozl",
+          "full": "a2cc5bd65462f064b890684c6343c1800574a945872cb7b97ee139d280142148",
+          "shared": false
+        },
+        {
+          "id": "lighting.clusters",
+          "planned": "lighting.clusters#09gvy54gmbq1h7gutbf668",
+          "compiled": "29uq6cez8ek0owzst2bjb3",
+          "full": "bab136907a800d2c5e19cf4cde7297bbf27cf375b9cf847e9a85876e57696cce",
+          "shared": false
+        },
+        {
+          "id": "survey.grit",
+          "planned": "survey.grit#06xrhku60uw0v72fardada",
+          "compiled": "26hzwutbo830217e4r58mo",
+          "full": "77008eecca9c2f1ea3178ad2b71f133636ae183ea5c12c979369e9f52e54779f",
+          "shared": false
+        },
+        {
+          "id": "survey.signal",
+          "planned": "survey.signal#1hp24u6r2my08p4z5fohi6",
+          "compiled": "28z3yygv1b00kngzc4bb9f",
+          "full": "351dbd8a45185a8bbb372a8071a5c4aa4bd1e25fd16d5ad574e86c1c5a008b5b",
+          "shared": false
+        },
+        {
+          "id": "lighting.direct",
+          "planned": "lighting.direct#2f3ekrch0zx1x5nj4ys1xu",
+          "compiled": "1u4kwh43sww0ca3szdajsq",
+          "full": "5cfc3fb383233064ad351078b9b9aee955a88390a1ec21c5d8b95c1934c12e96",
+          "shared": false
+        },
+        {
+          "id": "lighting.ambient",
+          "planned": "lighting.ambient#26hon8nuwsl1yplojs9hff",
+          "compiled": "0yeckan9nft2fl34jv1hl4",
+          "full": "6833a04c4f4d5f33eff0234bfb34ec479940d35ee6eaaf2a20eb7087d497baeb",
+          "shared": false
+        },
+        {
+          "id": "sky.background",
+          "planned": "sky.background#1r215yw6iii1uug7e5pyp6",
+          "compiled": "1y8xgvjdla71r0r1fvwabe",
+          "full": "58521cf9956b1b7b7b0ae3244c7c926ef508b003da17f304493e5c9087531902",
+          "shared": false
+        },
+        {
+          "id": "resolve.aerial",
+          "planned": "resolve.aerial#1mxj1otyeik063s9ju17ig",
+          "compiled": "0ojvsml8emb0pg1f29yc5d",
+          "full": "bee534bb911ceb7f11b5ac4fa903423d3b0cb37374076709690bae93182f419c",
+          "shared": false
+        },
+        {
+          "id": "bloom.down0",
+          "planned": "bloom.down0#183gmqgkp9m0qgelbcxei4",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "6a7762327b0e7dee0aa3c06a60ed6f7dbbfc68f8395735623b09dbd0fcd549da",
+          "shared": false
+        },
+        {
+          "id": "bloom.down1",
+          "planned": "bloom.down1#2gj4cog127d0ptkqe2gltj",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "512f21e2c1df00b01630fc031efb88b4fdd0cf105d3783d22b3d5fc9d0080746",
+          "shared": false
+        },
+        {
+          "id": "bloom.down2",
+          "planned": "bloom.down2#1hq0hgdovpp1tl5i3cpa57",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "8e7968ccf0c291b2135b4471d5a07bcb65ed10f0bc53c9b54f95a6fc028dda2f",
+          "shared": false
+        },
+        {
+          "id": "bloom.down3",
+          "planned": "bloom.down3#187iznjuiau0dc87dbchkx",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "49e28aa3c39a82dfaae8be4d78ba1cf9d7985238b8085a6220c2b7fd60de0308",
+          "shared": false
+        },
+        {
+          "id": "bloom.down4",
+          "planned": "bloom.down4#18ydwozqyvz1zs6iuqk8q4",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "0428cad9c7657b07e0c96887929901912e50f73fa5cd9edb84328a6ee94adc03",
+          "shared": false
+        },
+        {
+          "id": "bloom.down5",
+          "planned": "bloom.down5#01lbf844ble0x2fkmqwud9",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "c66ac098644f27b4c4955ac75c08e5e5e56149679416c623107bb17a6f489716",
+          "shared": false
+        },
+        {
+          "id": "bloom.up4",
+          "planned": "bloom.up4#0ydh3vmnjua1sgiilypj89",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "6af540cc549a2594467a36cc622b88b2fc6bbcb3c4825147500f7700c020851c",
+          "shared": false
+        },
+        {
+          "id": "bloom.up3",
+          "planned": "bloom.up3#0omoyj28im11xfdy6ncioq",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "28bdbb1a1972804384b91dc30bdeb322d805e99678d58d5a8dbeaa01352fd280",
+          "shared": false
+        },
+        {
+          "id": "bloom.up2",
+          "planned": "bloom.up2#2dk4v0zyk0m0lg3dye84bf",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "2bc1afcee72678e056d54978eba8cbb3bcb2132ac77c67ee915ae907dff9ca7a",
+          "shared": false
+        },
+        {
+          "id": "bloom.up1",
+          "planned": "bloom.up1#2ghzhix7aod293hug4rkqw",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "1b8331faea9b2baf875bf3078aedd6c497a779a9f44b4730ef78fed7e06d9780",
+          "shared": false
+        },
+        {
+          "id": "bloom.up0",
+          "planned": "bloom.up0#1jrvtdkwnul15n2us0pc69",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "5349d05e130a40de4eb00a6eb605038614c4e64bb4cd6076f0d5738b0bc6d991",
+          "shared": false
+        },
+        {
+          "id": "bloom.apply",
+          "planned": "bloom.apply#0lfu0ix167k28ruwg8rb42",
+          "compiled": "0h5l8rgrcaj24q6jbvokex",
+          "full": "d760086b08066a044c0cc3ae916ba205998d821a3c00c640b777603ab7f52fe5",
+          "shared": false
+        },
+        {
+          "id": "toneMapping",
+          "planned": "toneMapping#0c9r86s2ga6299454mlmqz",
+          "compiled": "1wah5vbbmlt008k0i0vso8",
+          "full": "09a023720af647508c14084237f8cafedfa14b55cbcb9addae7cddd25686a3a1",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/dunes",
+          "planned": "probes.face0:dunes#13lpmu4ql0o0jieqriyg19",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "f065d0efa0d0c468e86d741fa2b4658f85c758bb67716ee390a61d8615ba77b9",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/stone",
+          "planned": "probes.face0:stone#0jswizv96cp1d36al4ao64",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "8d9c16ede5977de32866f2b91bc7e7845a6529e3e537c1014fdbb5d48dc43eed",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/obsidian",
+          "planned": "probes.face0:obsidian#0z6wj2b6df20hrg637auy7",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "5d1fd8a77d5486a2eb2418331dc6a1767a6f5e69b708b601a64d8bd770754828",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/seam",
+          "planned": "probes.face0:seam#1og7soe1cws1cfv1vspwrt",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "1c7d753b7a363ddfd8a032b675656bc58cf2ae0eacc01c01b23ed481a8089994",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/mark0",
+          "planned": "probes.face0:mark0#0z16m6omxx30ftohj1xdjr",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "2558014fa3b1b97ca3ab5c73e0bbbe20542e98271201fb0f46679785171e48d3",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/mark1",
+          "planned": "probes.face0:mark1#21kyekv6mwm1sevvwtnykt",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "6a93764d6c61568271ab6ca60957e5218415fbf387ca77745fe62a59b564d1dc",
+          "shared": false
+        },
+        {
+          "id": "probes.face0/mark2",
+          "planned": "probes.face0:mark2#0gnuxui6jm51tbzxwrhomy",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "2545c4814d455b474d1ad98f13e354aa2c133003f4a858d8585ac412ce9b92e5",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/dunes",
+          "planned": "probes.face1:dunes#19dukq4fe9p081f56y5t27",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "c86e30b3c8ffebacecda35a454c21d08fa207a2e68b10c59480b7834fe5dca07",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/stone",
+          "planned": "probes.face1:stone#2gm04892k801k62uku23lo",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "938ea1083b767e8dc49a415a5b0de4a0c2e1ce15358d2132bb27fb885473dce8",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/obsidian",
+          "planned": "probes.face1:obsidian#1fcbg5gbz2p0i616w5bl0g",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "e36a0ce7681bae52ee2bc04fbdca1218899f0a3b0764a9afff7b00de6753a875",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/seam",
+          "planned": "probes.face1:seam#1u66o8w01191sll839xqzu",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "59ce6029dd70c9f30d93a0d76601e9ec458c037f2bbe0ac18c58e84aad3c2049",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/mark0",
+          "planned": "probes.face1:mark0#0gnykdjeott26umgaull9c",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "b3de606a78ebeb08de830cfea51e3fc627bd80a9a1803a6b7b58fb84bc562d12",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/mark1",
+          "planned": "probes.face1:mark1#1ifscrbln5a0nniwz199cv",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "4261be71fff2a04a6ad27ded6814d09facc1437a4269a409a76f0a4d3b42dce4",
+          "shared": false
+        },
+        {
+          "id": "probes.face1/mark2",
+          "planned": "probes.face1:mark2#1pppm7uyrgo01vcepwh7u7",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "7579ae5ca8697bf1234e460711903ac55960697ebe876d526b8d718f998ea842",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/dunes",
+          "planned": "probes.face2:dunes#14t59l7zh7i13htbxrlq7c",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "af1a5d3cc50911cb6188e57ffaeebfd0309a3d0a295b639f37dc49957ed96dbd",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/stone",
+          "planned": "probes.face2:stone#1svryutzy0d0lqo8p219qb",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "02a7a015c3d2146ca82786ffd6b86d2bb1e8bd4090687689a65d6d320d78cf95",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/obsidian",
+          "planned": "probes.face2:obsidian#1cqv1hfkyx524m3yu8ar0c",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "d01e51b6b1e0ddc16f4a496be6bc59be73781ea4edc5f4b83d26961912f9d257",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/seam",
+          "planned": "probes.face2:seam#22dsatglxeq1o70i4ksdf3",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "7b6e7cbff4fffa7f8ab08c79e9aa98f60a9660cc175003b536c803019b2c6d4a",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/mark0",
+          "planned": "probes.face2:mark0#01a0pkkdvqf06enhx1e2mi",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "0bf85697641cf63a2c3672c83f158cc70f423c1a7545a8e8251130b3bbc6fbe5",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/mark1",
+          "planned": "probes.face2:mark1#0diy54krwqs02m4djb6d6n",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "06e501924d48b0debcd8c3a0f1666ef4c18d2abf1a120a5b10a4a2fd6e1fddc4",
+          "shared": false
+        },
+        {
+          "id": "probes.face2/mark2",
+          "planned": "probes.face2:mark2#2asgga1vv7c14w9qgtiq5j",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "659e57b9070db56e46d3c73acbae5f4cc6c05de5a0641705915c9e9d2f007250",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/dunes",
+          "planned": "probes.face3:dunes#0uykad2s8xf1y5lx1ubuqx",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "61fa3554c698ea921562e3d9027f0c319a3ec9524544eacc832b43becbd23c55",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/stone",
+          "planned": "probes.face3:stone#18pwmg8zo5w1082pkaaowe",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "8602610b0a5a474e54d59f094544575d582807f12cae5cde1a804b6b76baf438",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/obsidian",
+          "planned": "probes.face3:obsidian#27ebr7xxvad0kcnxpbjj5c",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "802ae2b23729cbba7fa2d2ae0897faa586a4032e945b9cc1de460222a2603c6b",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/seam",
+          "planned": "probes.face3:seam#0tut58lwefn00oudcrzjeb",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "07ef3c8d573d1e72b8a7c95a125126c51a33e864206e33a2e2123500e34a094a",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/mark0",
+          "planned": "probes.face3:mark0#1wlfzxg2rjp1po2aaq9879",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "db85be93bba239ba754227a2e1ca437c2ad15a80c6514df1d7933929f1e86f9f",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/mark1",
+          "planned": "probes.face3:mark1#23dme0sfgv81no0xakp8vy",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "426e0a4f6090b64c18c9308664c22d702a4eb312ba5fe62b9aa47fed556c652a",
+          "shared": false
+        },
+        {
+          "id": "probes.face3/mark2",
+          "planned": "probes.face3:mark2#2fqgtrktwew1pxrxk3uwim",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "c4c42cce0d5036ccd35a9e8ea2f4776e95c0d8614e5e85890d9c3ee80cb169e1",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/dunes",
+          "planned": "probes.face4:dunes#0xq1sanjxwq07bm42t5svt",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "4be662604f684e6c3024d3ec53c2178f2f733b36f8f2c292d1f9b46703da0367",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/stone",
+          "planned": "probes.face4:stone#0a7tve3bq4c10wv3shy4w0",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "2f04e6bc152c5f41545951c4dfad49dae3770d06afb1ab95178ac2b5cfeefece",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/obsidian",
+          "planned": "probes.face4:obsidian#1v1xd43ish00787z33myw4",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "d88a3bd1f4f4b9e7a678adbfcf1c4816d4778952689f8ef39e0ae105e914463a",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/seam",
+          "planned": "probes.face4:seam#11efmmy5cpn0xzb2fpksz5",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "0bf2fd87c524cf06a105ef364694408abc845a6415c8270bd011f5084d2877cf",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/mark0",
+          "planned": "probes.face4:mark0#09853k74uml012i50gvx2r",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "7584345d0eb11b93f442b697688c0734cb13616c26c2a8a0451a2c7805a51703",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/mark1",
+          "planned": "probes.face4:mark1#1ooa22m89ha274bi7oyaz7",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "8831b1ed60b461d3757db22a1145bb6c9fd4b0bd4d772eeac99a0ffae0acae11",
+          "shared": false
+        },
+        {
+          "id": "probes.face4/mark2",
+          "planned": "probes.face4:mark2#0uivd5f0ja42cyc6g7lcm7",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "9a2fe4ff848465e4ce2589a830ddc2be6ec171beea095690ab3970729b0616c0",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/dunes",
+          "planned": "probes.face5:dunes#1zudyhd3ah623nbu974xk3",
+          "compiled": "16wxbmviqyn0989jil64uf",
+          "full": "c129cfa16024819c63b6f7d0a7cf64c1efee19d2a4b282666bb47a546f7b1609",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/stone",
+          "planned": "probes.face5:stone#1fi677lzvoe0yaavm2ip2r",
+          "compiled": "1sqasfo7akp139za1lkqcf",
+          "full": "f8e66e7e5c851445b901ec73748eb0437619f57bc53be126e96a609870a28f86",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/obsidian",
+          "planned": "probes.face5:obsidian#0ns1tigk9q71jnwwfzkwt1",
+          "compiled": "2f5gi9nnndw21j1o8gi3d5",
+          "full": "5b2b8fe6fcd28922661e4e86ab548ae3f77e4ba4aedfd3b54988dce1620f21be",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/seam",
+          "planned": "probes.face5:seam#1nv4wpm6mfp1yai3jhax1t",
+          "compiled": "1xwqq1ht5hf1hjlyte44bo",
+          "full": "dc21985e93d697c99d8eecefd3e4d2187db5a90a33bd0d1824796155be447784",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/mark0",
+          "planned": "probes.face5:mark0#2a9usywoe9v1gyykwra4ax",
+          "compiled": "04re3gvpho32dbdks27f25",
+          "full": "a992f1a6191a67e594d5cdfdd3870e1070b476a43edef8c533c5509cfdc8b8fc",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/mark1",
+          "planned": "probes.face5:mark1#0zj18oku9ms0i6bf7z78kw",
+          "compiled": "0qvm9p1fmtp1jzjs7nzmwo",
+          "full": "11727a7a957381eb68db49260c2319611cd3aecccab91559bb1e6d6e09236c21",
+          "shared": false
+        },
+        {
+          "id": "probes.face5/mark2",
+          "planned": "probes.face5:mark2#0drlxf3k0fp0nkymb0skb7",
+          "compiled": "1uojyg0f7n91buuiccdnnu",
+          "full": "2c23dc7f12e861de8c2e1a76d7c0e6945f334e9569ebc4e846ab8b8abeb03913",
+          "shared": false
+        },
+        {
+          "id": "lighting.filter0",
+          "planned": "lighting.filter0#17yl4addw2a27nwnrxja28",
+          "compiled": "0iv8f1t97rv1ok3sou3azy",
+          "full": "a6d676b0dd915a92da073dd8c1fdb1142d0ada9f1a6f9b5c2991ab45a3876889",
+          "shared": false
+        },
+        {
+          "id": "lighting.filter1",
+          "planned": "lighting.filter1#0njbiws64i92drcgen0fky",
+          "compiled": "0iv8f1t97rv1ok3sou3azy",
+          "full": "f2114cc15a4ed59a02ff47972a064fb64d705873c3e5835da003c3b35c6ca9ea",
+          "shared": false
+        },
+        {
+          "id": "lighting.filter2",
+          "planned": "lighting.filter2#1uq8olyxvep19pxdcdf3x6",
+          "compiled": "0iv8f1t97rv1ok3sou3azy",
+          "full": "8071db237297ebfecf79a143725d5350ea8417a4f2796e1ac9a0f2c597cf1c4f",
+          "shared": false
+        },
+        {
+          "id": "lighting.collectReceivers",
+          "planned": "lighting.collectReceivers#1ps931cuf6x0onzd3kbypr",
+          "compiled": "0etl9dhbhq61sb3ozaxjuc",
+          "full": "7b17a8b94de6be26185256100b808138e51118e505bd70ba8059e73190afe9d5",
+          "shared": false
+        },
+        {
+          "id": "lighting.partial",
+          "planned": "lighting.partial#1qcp73ixm360tjh0uqgimd",
+          "compiled": "0xcb0jlpd6f0limqqd45ot",
+          "full": "b76413a83268e977fb54579730078414989421e56bf546baff4bdc2713aa018a",
+          "shared": false
+        },
+        {
+          "id": "lighting.reduce",
+          "planned": "lighting.reduce#17xuu6zegjn17gydzivpob",
+          "compiled": "0g2gmz7rvxa00ljpt36d5i",
+          "full": "ceaa8abe3a840378509c9dd134f6c4ea18206b8d9c489fab2a6706937b44c42f",
+          "shared": false
+        },
+        {
+          "id": "lighting.publish",
+          "planned": "lighting.publish#112r0sw0cax15v10ijo953",
+          "compiled": "0knfxgpvnvs0gtq55itrz5",
+          "full": "c57bdf9fa472da69be03cccf4f81c0fdd265efee3c6256005e4b21771dfc975c",
+          "shared": false
+        }
+      ],
+      "projectionMs": 2.493041000008816,
+      "prepareMs": 27.149791999996523,
+      "untilPipelinesMs": 24.664499999998952,
+      "acquireMs": 2.485291999997571,
+      "count": 136,
+      "samePlannerKey": 85,
+      "samePrintAndBinding": 85,
+      "identities": 0,
+      "cache": {
+        "hits": 376,
+        "misses": 98,
+        "live": 79,
+        "milliseconds": 34.88333799994143
+      }
+    },
+    {
+      "mode": "direct",
+      "document": "0e0955285dccf1a1940f9aff81dfb1d9c7f72b192a1f2757e4cc1fb5d652f997",
+      "plan": "18lyjillftq0aijyep2p30",
+      "programs": [
+        {
+          "id": "geometry.draw/dunes",
+          "planned": "geometry.draw:dunes#1xodp7zsgoh28uo90xawku",
+          "compiled": "0x7i8qd5l571wjtq9xvi9t",
+          "full": "54a65e10fe795afbeddd474308b723bebf25b5087d5cb893eff038d59e5040dd",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/stone",
+          "planned": "geometry.draw:stone#2c9bgfg2h2k1sosfvtcp0q",
+          "compiled": "1se1qk0wwx81zlyn98ptf3",
+          "full": "dffb74a1f6cc987525fc9fd18e7aec6c6f3210b010507293441b028b5b332e48",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/obsidian",
+          "planned": "geometry.draw:obsidian#23k88pcks62024nw6tjaj2",
+          "compiled": "0v0i4yt9ccz0w0k8uka36h",
+          "full": "23c2e2629e571cd9e6aa33c926861aec808d22a6c62e866c646794fba3eb31a9",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/seam",
+          "planned": "geometry.draw:seam#0gqqdoqalrp1dpe530e2x8",
+          "compiled": "1g1truv862z0ollyhilbra",
+          "full": "3b140fa16adcf0342c7fb29b7154550ccae3a8cc6557d331de2219ff6f2a7698",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark0",
+          "planned": "geometry.draw:mark0#1o5yu9vxvh713y9by78rnr",
+          "compiled": "0anzxkrothv28sujdct6im",
+          "full": "a16bea582135b3cc83d9c3e35adac8645f3b1ecfe7bba74b046a876952437bc8",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark1",
+          "planned": "geometry.draw:mark1#1wyase7s4ow13z78za5x53",
+          "compiled": "256e9dvhzdq0008fl22922",
+          "full": "4fdaf42f830a9618ec151f0d2accba39ed30228dc332e33bafa6821ebaf9145c",
+          "shared": false
+        },
+        {
+          "id": "geometry.draw/mark2",
+          "planned": "geometry.draw:mark2#1sfu3io2v3z1siohhucqrw",
+          "compiled": "10yp3mm49wj1yutv0jbo7b",
+          "full": "781c634a8dc756db7ffea5d57c200bc779021ed594f4333852ec5a8a55c49b46",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/dunes",
+          "planned": "geometry.emission:dunes#24goyehsgiu0szuj0we5hd",
+          "compiled": "1o3qyvrmqu81l5oh8hpmcr",
+          "full": "9023aa8d89a2b3c7275d2fc0763ee982968d765a2c3d3fd55cad55bc85017385",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/stone",
+          "planned": "geometry.emission:stone#1srer8jlxck09v77ru0d5r",
+          "compiled": "1t05o6ex34e0yggtlqq5tt",
+          "full": "88fb02a443f59000e7dd8a79018a2a29e4ad8d4cb2a9360ee711590cf27e269f",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/seam",
+          "planned": "geometry.emission:seam#1feu49sa3ke0uw732n5mzo",
+          "compiled": "1ggpz5kymsk0fc4oasp3cu",
+          "full": "c20f0f606b27867d6040dfb1a054c26d81130e9f069be9c6dcc0b0f39610623c",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark0",
+          "planned": "geometry.emission:mark0#0twgh2i1xkl05ldkrm7gxv",
+          "compiled": "2eegfdvibjl1pekewe5t34",
+          "full": "ef1568195a401426362db0c1615af02174432adbb56657ec805f7a5bc4a8ec3d",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark1",
+          "planned": "geometry.emission:mark1#149x3z94jp81d0lof2drju",
+          "compiled": "00dhbfg08sa00cxghehaiv",
+          "full": "9fcb48c79d4e011fcae0000c8f092b9c136e9c38a9857f68cb5dfa41838e6332",
+          "shared": false
+        },
+        {
+          "id": "geometry.emission/mark2",
+          "planned": "geometry.emission:mark2#13ho9dpvia721ezdhwcmj8",
+          "compiled": "1t85betbb1n19etcp31l6h",
+          "full": "92ae2b5c49b9e60e840aa5cd5933eaaf516127b580d4ab65426e5f8b5d7905e6",
+          "shared": false
+        },
+        {
+          "id": "lighting.tables",
+          "planned": "lighting.tables#1e3n7f9i0tr1j0k5jsr67x",
+          "compiled": "2aufxsir7wm0geyupvt78b",
+          "full": "655bc5be80a3a85426198806a903bf95b2e39faf7318b929dc4a18cdc988c329",
+          "shared": false
+        },
+        {
+          "id": "lighting.ambient",
+          "planned": "lighting.ambient#1fhozpr6i3f1gli48jp6ic",
+          "compiled": "16tr2wsoucq070s9mhz97k",
+          "full": "541326d232faa2057f191e5196dce2de0db487e5e18b3d9f75974bbb6ebc7b11",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/dunes",
+          "planned": "shadow.cascade0.still.solid:dunes#0nce0pjzvge06z4cl8fgw2",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "c9b077a1df279a45ea1338970c3f44026e1760761b4b23275982cec52f82660f",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/stone",
+          "planned": "shadow.cascade0.still.solid:stone#1bjca1rdizf0zuc0ly6pzg",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "39242ad3f6c98dd4f06d0bbf04a497e7e5bda6d2845b2b392984e41fdf366b12",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/obsidian",
+          "planned": "shadow.cascade0.still.solid:obsidian#0k44c52hqfq0zvv0gur7o4",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "9dc8507542379b88a9c88d53f37c264ac4efab6b6f75f618e0d25a8e4d4b63b0",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.solid/seam",
+          "planned": "shadow.cascade0.still.solid:seam#2718vzo2usx0pe917zbyum",
+          "compiled": "0kcjw9mb92f0vsdjz59cl1",
+          "full": "2f52664681a324122927b8e5a447ef48df4136f7ea1dd27e76e6aced6e07eebf",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark0",
+          "planned": "shadow.cascade0.still.masked:mark0#0sby2jnesfv0gwxrxy2elv",
+          "compiled": "1djkbkosb2x0i7kk591g3y",
+          "full": "8983f5f9fcb3d609d99a3155445fd4306c252ab2e9d28596b72028605e5a525c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark1",
+          "planned": "shadow.cascade0.still.masked:mark1#2f2khufq1bt26fe7x48o6l",
+          "compiled": "09ysewrgr5r1t5x1eml7v9",
+          "full": "531ee186076e135cb31508fdcd96deff67e1e3d4679a8b292d2b2b3537e627c4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.still.masked/mark2",
+          "planned": "shadow.cascade0.still.masked:mark2#154wgsze7dw21xprhdbiui",
+          "compiled": "1aonqudpekm0v28mqlnd74",
+          "full": "fd17bcc29f59c89bf2e45d38f622ad22e7caee1199bf06bda057dd363d33f68a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/dunes",
+          "planned": "shadow.cascade0.moving.solid:dunes#25hxcywmpf417pdhwratx0",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "eb5512823a73cc2b10532dbaa91f16fc7f7036ac641bfe653f4fe96606fb49db",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/stone",
+          "planned": "shadow.cascade0.moving.solid:stone#0di4mnemxm70s0fywysrdp",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "add1c5064f4b4ee4b5f3dcac2208e8648d863007597e6579c0a7512da6801ea4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/obsidian",
+          "planned": "shadow.cascade0.moving.solid:obsidian#11f7vfpf96z02fmj8jeqks",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "d33b7ca1e1cc18f63d27e64a401bf58afe59fe7d0df1c8bdd3f27d47457f652a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.solid/seam",
+          "planned": "shadow.cascade0.moving.solid:seam#1jnesvrxw8g10rjad79jce",
+          "compiled": "1ekdjjtgkvy1asnjqxk9g0",
+          "full": "d6aa7906b4a4d48d5d733c7322f2b2db6b550bdf0dad333d857f7cbd9f3fd7a7",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark0",
+          "planned": "shadow.cascade0.moving.masked:mark0#1pv2tfqag4x1osyzmbst9s",
+          "compiled": "1jvzs116knx09zyfazb1zx",
+          "full": "0c973fac19d20fabc144d34470d8c69a75b1160a9ccbe0a2448f40c2e403d398",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark1",
+          "planned": "shadow.cascade0.moving.masked:mark1#0a5dqkqb2sz24y0t083swg",
+          "compiled": "03yqxorjoo213qn3yq0rqn",
+          "full": "d58022b256d72b0c7c68832566ebcb3361134f688e30c802d925c6aefe0e78aa",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade0.moving.masked/mark2",
+          "planned": "shadow.cascade0.moving.masked:mark2#1xye8m5x4wc1yigongqi8j",
+          "compiled": "0cqqry0y0xb0syy12rox2i",
+          "full": "6d5d1291f23713f1a9470bee5e5fb7d3d5e2ff9a07af2818859ff07d8b225144",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/dunes",
+          "planned": "shadow.cascade1.still.solid:dunes#1hj901w3eqn1mm3agmer5a",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "900f65b418e8e7294309d5e390c26349da337c8f682f312ba0831fa89909ad1e",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/stone",
+          "planned": "shadow.cascade1.still.solid:stone#2aco3zz4qh31da014yx4wq",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "b4d2949d0af4fcf6b615c281a03f053d51b676bec0187995045715ac0f7f0bc2",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/obsidian",
+          "planned": "shadow.cascade1.still.solid:obsidian#1xx2cy63sp50igwrp2l1zi",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "605a5c5788da8f807859b371881911fc5120aaa368016cfda9d8e74c41097355",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.solid/seam",
+          "planned": "shadow.cascade1.still.solid:seam#1d88ua1crz80lg04soudoy",
+          "compiled": "0ntrvp1i5lv224y31lxkoy",
+          "full": "28c19f85c6da681472f8aa86f6e64427aee5023c4a54d81ed56fda3af103fc72",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark0",
+          "planned": "shadow.cascade1.still.masked:mark0#0hr8t4ymov22a7cu0tpc1w",
+          "compiled": "20h9pzybhha1vyv4zymyme",
+          "full": "e46ecd91c41766e628eb98c7b59b521ad3962887432d2a2ba721918eb81084c4",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark1",
+          "planned": "shadow.cascade1.still.masked:mark1#09po3fe2p1c13sac2sddnj",
+          "compiled": "042adhmw15w063vukdq28p",
+          "full": "31f1d2a317f976aa96b2c32e938f14e7d79db28cfc3a682150b40562117447b6",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.still.masked/mark2",
+          "planned": "shadow.cascade1.still.masked:mark2#022z0nd6sse0n1xy3s3v4z",
+          "compiled": "206b2jjjjev0i96t8jnlx3",
+          "full": "4ad93b6d5b1aae21005992070f05e0656f49ace5e3082ba3256432cce05cd827",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/dunes",
+          "planned": "shadow.cascade1.moving.solid:dunes#1jqebhx8pyp1e0klryvkcs",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "67e2096f6cb0d3e73cfe7d87a40189fca52c5ba4573f54ac157200e2be13163e",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/stone",
+          "planned": "shadow.cascade1.moving.solid:stone#2ejt3gs3rl61ngf2u76i7n",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "28c4709925f0cd0dd8c42116336687671c29706837e40bbf2c0afca5a8ddb6af",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/obsidian",
+          "planned": "shadow.cascade1.moving.solid:obsidian#02z2ti9unxp1v6xtoehnbd",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "a506523cf0485d91503b7460ca1b11425d78348de5917cd3b5ddec071f505a4d",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.solid/seam",
+          "planned": "shadow.cascade1.moving.solid:seam#27fs070lkpt06bo074bngt",
+          "compiled": "0tbz6enu9522e4sa6imyod",
+          "full": "1fc201b34881734a8dd956f2ffd1247d64a1e9676e706b758845e31f18bf682c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark0",
+          "planned": "shadow.cascade1.moving.masked:mark0#1fwzdfelwna1fd6tmcy5zj",
+          "compiled": "0w88n8qmmy20srg2jzrnjt",
+          "full": "54cb250f59053511d77d135cfa03edeaebb4db2bbc0b0e5293ad0c8be816192b",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark1",
+          "planned": "shadow.cascade1.moving.masked:mark1#09g6vxwrbtw27du9e30vog",
+          "compiled": "2e6w1taj6la19lurnsz8gn",
+          "full": "1ede56fcd53c1db1e3bbe80fe07f189fb4cf36c5587f47930768777f9b1e1d65",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade1.moving.masked/mark2",
+          "planned": "shadow.cascade1.moving.masked:mark2#27hhm6a8ge90c0g324edwh",
+          "compiled": "18d4zkjen232d5ub7raln7",
+          "full": "68c713eeee2f382ea60825625b4ab7a00fc2e314ef22f452eb564de77983cf93",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/dunes",
+          "planned": "shadow.cascade2.still.solid:dunes#2gjylzxr5ej0aic0kcf3x0",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "cb12e303c21d2551256566ad9f68b4a67e4ab70cab8a2c9618f657bc18d74c3a",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/stone",
+          "planned": "shadow.cascade2.still.solid:stone#1vr07kfwh131znfwhuoqg3",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "f7afa23276940b2913e1ef9d945af2cfb14ebdd91c89008088b74afa8071cd32",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/obsidian",
+          "planned": "shadow.cascade2.still.solid:obsidian#15sf34omoi6057wegx4811",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "9da93d740165e89fa620349a360d55a2f0b4910b6cc4d38c807d7b40895a1121",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.solid/seam",
+          "planned": "shadow.cascade2.still.solid:seam#0xbs27oeg6x0b0s6jidvas",
+          "compiled": "0rufjqoeyto2f1a24um4x2",
+          "full": "41a8ae0c13926d5d0b70288cf475f0af78c08825de38ee8273989d99658a0bf2",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark0",
+          "planned": "shadow.cascade2.still.masked:mark0#16so7po5gbr0yy0msphf9j",
+          "compiled": "0cytfmt04g224sxmua359a",
+          "full": "cd8cb2a46abf6ee897416274d6cb7d54715b197f9a50614e0f44c78eadac331c",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark1",
+          "planned": "shadow.cascade2.still.masked:mark1#0148zwftztq01nqgc5o3gd",
+          "compiled": "0hjp6krnnlm1tvne8c8y9s",
+          "full": "9f8456efa51161ca4256211f6853a9a3e46e5a432f83d7d02b78ec0ad9bc5440",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.still.masked/mark2",
+          "planned": "shadow.cascade2.still.masked:mark2#1bz13w70omm16fdj4588k7",
+          "compiled": "0qq1rghgcah1yqavur4drt",
+          "full": "5213337fa982ba75502e4223a7831428ea7c08600ff050ed198b636297e9b1a9",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/dunes",
+          "planned": "shadow.cascade2.moving.solid:dunes#1t6uc8dntm80fth2b12r2h",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "f0c0a390f5658147ac824ebd91b46bdc0d6aa15827a43f52a30b68049f5c5ec0",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/stone",
+          "planned": "shadow.cascade2.moving.solid:stone#2dt78hk8ek20qjy9kpg5rs",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "bab95ceab945c2aca77d01854243e8291bd448f3474f8f6d4c84b96f5c7ad0b3",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/obsidian",
+          "planned": "shadow.cascade2.moving.solid:obsidian#2figr5o0krc1mqkbune7rp",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "b69b87c8c37740d079a44a4f3605192f784fd65f625633663ed7bfa761c44d61",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.solid/seam",
+          "planned": "shadow.cascade2.moving.solid:seam#0rp69kpzlue161gmahtfmd",
+          "compiled": "08atzgcsw101d76tuy9df3",
+          "full": "307f8c29fc5bf8d04ee4098e82e65d9f6d493690bec14e8a6d49c0a07397d3bc",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark0",
+          "planned": "shadow.cascade2.moving.masked:mark0#08g3pxas2ob0xpj30sjzrp",
+          "compiled": "24kn9gpoa0q28clfaixcc3",
+          "full": "46f5d36c1f394d910707572fb7fa91ca941990d77ce6c7d8c3c1216a50eec08d",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark1",
+          "planned": "shadow.cascade2.moving.masked:mark1#17h38mri84x0lqcaxy8kem",
+          "compiled": "28j1fhqzwcz052vjvteha3",
+          "full": "13bb449c20b2c254cbb8a9d869e1be21359a6473cd22f52f0d6524870f10f0b5",
+          "shared": false
+        },
+        {
+          "id": "shadow.cascade2.moving.masked/mark2",
+          "planned": "shadow.cascade2.moving.masked:mark2#07uoq3b8sv819zkuh8de1g",
+          "compiled": "233b7kcxmtd15jew3fb583",
+          "full": "ae0e08d778947a36c2a4383e161e53c446ff72275602a56999dd3bb4ebdb8321",
+          "shared": false
+        },
+        {
+          "id": "lighting.clusters",
+          "planned": "lighting.clusters#09gvy54gmbq1h7gutbf668",
+          "compiled": "29uq6cez8ek0owzst2bjb3",
+          "full": "bab136907a800d2c5e19cf4cde7297bbf27cf375b9cf847e9a85876e57696cce",
+          "shared": false
+        },
+        {
+          "id": "lighting.direct",
+          "planned": "lighting.direct#2f3ekrch0zx1x5nj4ys1xu",
+          "compiled": "1u4kwh43sww0ca3szdajsq",
+          "full": "5cfc3fb383233064ad351078b9b9aee955a88390a1ec21c5d8b95c1934c12e96",
+          "shared": false
+        },
+        {
+          "id": "sky.background",
+          "planned": "sky.background#1r215yw6iii1uug7e5pyp6",
+          "compiled": "1y8xgvjdla71r0r1fvwabe",
+          "full": "58521cf9956b1b7b7b0ae3244c7c926ef508b003da17f304493e5c9087531902",
+          "shared": false
+        },
+        {
+          "id": "resolve.bilinear",
+          "planned": "resolve.bilinear#1qtsvbc39r722fao1hebuq",
+          "compiled": "1dgi9port741ribrb2yns5",
+          "full": "39f10ed6b38f7e0c70b31375b90516ed3d16e9575b8f18bf97d11c7fecafab19",
+          "shared": false
+        },
+        {
+          "id": "bloom.down0",
+          "planned": "bloom.down0#183gmqgkp9m0qgelbcxei4",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "6a7762327b0e7dee0aa3c06a60ed6f7dbbfc68f8395735623b09dbd0fcd549da",
+          "shared": false
+        },
+        {
+          "id": "bloom.down1",
+          "planned": "bloom.down1#2gj4cog127d0ptkqe2gltj",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "512f21e2c1df00b01630fc031efb88b4fdd0cf105d3783d22b3d5fc9d0080746",
+          "shared": false
+        },
+        {
+          "id": "bloom.down2",
+          "planned": "bloom.down2#1hq0hgdovpp1tl5i3cpa57",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "8e7968ccf0c291b2135b4471d5a07bcb65ed10f0bc53c9b54f95a6fc028dda2f",
+          "shared": false
+        },
+        {
+          "id": "bloom.down3",
+          "planned": "bloom.down3#187iznjuiau0dc87dbchkx",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "49e28aa3c39a82dfaae8be4d78ba1cf9d7985238b8085a6220c2b7fd60de0308",
+          "shared": false
+        },
+        {
+          "id": "bloom.down4",
+          "planned": "bloom.down4#18ydwozqyvz1zs6iuqk8q4",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "0428cad9c7657b07e0c96887929901912e50f73fa5cd9edb84328a6ee94adc03",
+          "shared": false
+        },
+        {
+          "id": "bloom.down5",
+          "planned": "bloom.down5#01lbf844ble0x2fkmqwud9",
+          "compiled": "1c1jh8m41l20v0f72css2i",
+          "full": "c66ac098644f27b4c4955ac75c08e5e5e56149679416c623107bb17a6f489716",
+          "shared": false
+        },
+        {
+          "id": "bloom.up4",
+          "planned": "bloom.up4#0ydh3vmnjua1sgiilypj89",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "6af540cc549a2594467a36cc622b88b2fc6bbcb3c4825147500f7700c020851c",
+          "shared": false
+        },
+        {
+          "id": "bloom.up3",
+          "planned": "bloom.up3#0omoyj28im11xfdy6ncioq",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "28bdbb1a1972804384b91dc30bdeb322d805e99678d58d5a8dbeaa01352fd280",
+          "shared": false
+        },
+        {
+          "id": "bloom.up2",
+          "planned": "bloom.up2#2dk4v0zyk0m0lg3dye84bf",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "2bc1afcee72678e056d54978eba8cbb3bcb2132ac77c67ee915ae907dff9ca7a",
+          "shared": false
+        },
+        {
+          "id": "bloom.up1",
+          "planned": "bloom.up1#2ghzhix7aod293hug4rkqw",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "1b8331faea9b2baf875bf3078aedd6c497a779a9f44b4730ef78fed7e06d9780",
+          "shared": false
+        },
+        {
+          "id": "bloom.up0",
+          "planned": "bloom.up0#1jrvtdkwnul15n2us0pc69",
+          "compiled": "15ejcah1qai1mn69b99t4y",
+          "full": "5349d05e130a40de4eb00a6eb605038614c4e64bb4cd6076f0d5738b0bc6d991",
+          "shared": false
+        },
+        {
+          "id": "bloom.apply",
+          "planned": "bloom.apply#0lfu0ix167k28ruwg8rb42",
+          "compiled": "0h5l8rgrcaj24q6jbvokex",
+          "full": "d760086b08066a044c0cc3ae916ba205998d821a3c00c640b777603ab7f52fe5",
+          "shared": false
+        },
+        {
+          "id": "toneMapping",
+          "planned": "toneMapping#157n9jcnjsq1kgoslz8nwi",
+          "compiled": "26gus21fpva1pkkl46gwnv",
+          "full": "a47d87dbd037fcb691b6dbc79d1ebb6e57ce9ef322fd5d45f3bd1b4510da8699",
+          "shared": false
+        }
+      ],
+      "projectionMs": 0.48462500001187436,
+      "prepareMs": 15.740582999991602,
+      "untilPipelinesMs": 14.225500000000466,
+      "acquireMs": 1.5150829999911366,
+      "count": 74,
+      "samePlannerKey": 71,
+      "samePrintAndBinding": 71,
+      "identities": 0,
+      "cache": {
+        "hits": 447,
+        "misses": 101,
+        "live": 74,
+        "milliseconds": 35.15717199993378
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "head": "76b5e8023a852fa6b64926f33c6053697ca74b60",
+  "api": {
+    "schema": 3,
+    "hash": "sha256:6da9de647a4ece422e4848c7b3f4ba529a22b409b5a1f0d1078268a6f4ee8520",
+    "sha256": "e3e5cf737fd4cce5f4d6f21d0cb3f6f9d0f8b0cccac2652b3ff35f5c8cd2d5a2"
+  },
+  "modules": {
+    "everlight-engine/observation": {
+      "src": true,
+      "mapping": [
+        "./packages/engine/src/observation/index.ts"
+      ],
+      "export": {
+        "types": "./dist/core/observation/index.d.ts",
+        "import": "./dist/core/observation/index.js"
+      },
+      "indexed": [
+        "pin",
+        "match"
+      ]
+    },
+    "@everlight/rendering/lighting": {
+      "src": true,
+      "mapping": [
+        "./packages/rendering/src/lighting/index.ts"
+      ],
+      "export": "./src/lighting/index.ts",
+      "indexed": [
+        "progressive",
+        "projector",
+        "readConfidence"
+      ]
+    },
+    "@everlight/rendering/representation": {
+      "src": true,
+      "mapping": [
+        "./packages/rendering/src/representation/index.ts"
+      ],
+      "export": "./src/representation/index.ts",
+      "indexed": [
+        "compile",
+        "plan",
+        "stream",
+        "open",
+        "augment",
+        "replace"
+      ]
+    }
+  },
+  "digests": {
+    "entry": {
+      "count": 6,
+      "sha256": "6b65d74a3b1dd5a0c13ba4063450291dbfadbdd1a22c8a8e4c54d2040d850ba2"
+    },
+    "observation": {
+      "count": 5,
+      "sha256": "f0903b27437262f0d67ee8e64a5fe22da2149e92bc4faffe54f15eb8cd8ce06d"
+    },
+    "projection": {
+      "count": 33,
+      "sha256": "58de6a29b8b1e3af89c3ccc751e2d0d8b56989d16a3d5c5f0842a17b47b3c0a1"
+    },
+    "lighting": {
+      "count": 22,
+      "sha256": "c1c07e77251634cb8d1edb84aaca787443d47047f3f52a87c70a1e429164d7bd"
+    },
+    "lightingFeatures": {
+      "count": 14,
+      "sha256": "2b3f526990efc0292eab8b64910f8af886e6d5e84f204d81b3d532c562f6c3cc"
+    },
+    "representation": {
+      "count": 20,
+      "sha256": "0c9395e0ab5aa0bae4dc9cf786fc232e9a9635d716a0781f9483ce0a929248a0"
+    },
+    "far": {
+      "count": 34,
+      "sha256": "09ba9d4524b932774223881df351c2c592cad72b9516835041aa570c5a02d74c"
+    },
+    "execution": {
+      "count": 50,
+      "sha256": "7ed192c7644e0c1b11f5112f7bc2fd639de0ea2c20230e008a69c50cfaad350d"
+    },
+    "lightingTests": {
+      "count": 15,
+      "sha256": "632ae0500e051bbe248b343e6ca697b9b8b306ee806ce6c4986f6a48e1249e93"
+    },
+    "representationTests": {
+      "count": 14,
+      "sha256": "45553db00bec58cb37b6164a160bc24f15a650e2cab876d613b7549f05a9509f"
+    }
+  }
+}

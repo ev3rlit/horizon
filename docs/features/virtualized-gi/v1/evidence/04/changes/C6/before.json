@@ -1,0 +1,9 @@
+{
+  "id": "C6",
+  "at": "2026-12-31T14:39:13.511Z",
+  "baseline": {
+    "packages/rendering/src/lighting/receiver-read.ts": "dd36609fd923f544dbfdb7e711a9c80afad70d6e0fa5968efaf110c1f1df960a",
+    "packages/rendering/src/lighting/receiver-passes.ts": "b1ca9c9a49ee644620d18e0444e4efa6429b265fcc8a66632467868960ff87e9",
+    "packages/rendering/tests/virtualized-gi/p0-tiles.test.ts": null
+  }
+}

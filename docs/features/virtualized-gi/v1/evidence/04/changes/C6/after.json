@@ -1,0 +1,10 @@
+{
+  "id": "C6",
+  "at": "2026-12-31T14:45:51.133Z",
+  "after": {
+    "packages/rendering/src/lighting/receiver-read.ts": "f0b4659a8101900bbb780bab77bdbe54141b67a7be2c9a6a31ae96ceb64b607f",
+    "packages/rendering/src/lighting/receiver-passes.ts": "afa346809ff4336b6da57ab829c3cf292351abc68ec68dd187fbc025b09955a8",
+    "packages/rendering/tests/virtualized-gi/p0-tiles.test.ts": "87f733a2fa68985815ce34d2a7d811ba847c370f4694acc7216d25acb81ee27e"
+  },
+  "delta": "34eaa3a87cf425c08c19300e5dca8c916fafe1e79369afe0a442a9849266c0ef"
+}

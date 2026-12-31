@@ -36,7 +36,7 @@ export interface HostContext {
    * Commit CPU cache updates when the host adopts this frame.
    * Failed frames discard the callback and adoption does not wait for GPU completion.
    */
-  afterSubmit(notify: () => void): void
+  afterSubmit(notify: (ran?: (pass: Id) => boolean) => void): void
   /** Resolve an optional provider without suppressing errors thrown by that provider. */
   optionalInput(id: Id): InputValue | undefined
   input(id: Id): InputValue
@@ -108,6 +108,8 @@ export type RendererOptions = Readonly<{
   /** Share one hard upload allowance with representation pages. Groups open their own
    * sequence. Before a standalone render call residency.begin(sequence) explicitly. */
   residency?: import('../representation/residency').Residency
+  /** Rebind the shared upload allowance to the recovered device before reviving any views. */
+  recoverResidency?: (device: Device) => import('../representation/residency').Residency
   /** Share identical packed scene vertices inside this permission and quality domain. */
   sharedVertices?: import('./vertices').VertexSharing
   execution?: import('../ir/types').ExecutionPolicy

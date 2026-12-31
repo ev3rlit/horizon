@@ -1,0 +1,27 @@
+{
+  "api": "webgl2",
+  "id": "basin-fhd",
+  "size": [
+    1920,
+    1080
+  ],
+  "source": [
+    "f6c0df2a31e415a41a43923a99fda4c2b70e7f71d98e484e19c0bd7e21be4cc4",
+    "f6c0df2a31e415a41a43923a99fda4c2b70e7f71d98e484e19c0bd7e21be4cc4"
+  ],
+  "reference": "bd90a27aecb58714ce1b51e7fe3e9b18f281d2829480d603bbff9560a0d6738c",
+  "images": {
+    "indirect": "e318fc45899ccc55e2861430dfcf55687cd9103af91dfe310e5fe21b3c9b603b",
+    "confidence": "5b2fd6d17f3fd55578a874f45ece6ba0d8330807cd4ad25f2cbccbac6e984314"
+  },
+  "valid": 879962,
+  "positive": 0,
+  "high": 0,
+  "gained": 0,
+  "lost": 0,
+  "unchanged": 0,
+  "absoluteDifference": 0,
+  "lessError": 0,
+  "moreError": 0,
+  "sourceMismatch": 1
+}
