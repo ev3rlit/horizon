@@ -1,0 +1,78 @@
+{
+  "schema": "lighting.score.1",
+  "observation": "basin",
+  "api": "webgl2",
+  "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+  "inputs": [
+    "0a43bcb68a26d44a7d5778ae28a976e5837000f7a3ee1ace743913e43ab9ac2d",
+    "2c780dbd8eee9a3b17172cc9a2cd4cde041bf54faf845501d7df1e7437054087",
+    "6ae6a36725230e33a1ecead4686f41dc4016350c1de0ce585dd6ad9455684322"
+  ],
+  "coverage": {
+    "visible": 1163085,
+    "covered": 0,
+    "mismatchesA": 16,
+    "mismatchesB": 16,
+    "completedMs": 2015.7599999904633,
+    "provenance": "not measured",
+    "ratio": 0
+  },
+  "regions": {
+    "full": {
+      "total": {
+        "base": 0.008557664556659562,
+        "next": 0.008557664556659562,
+        "noise": 0.005474594978028689,
+        "signal": 2638836419.858238
+      },
+      "indirect": {
+        "base": 1,
+        "next": 1,
+        "noise": 0.5373775330004211,
+        "signal": 1231289.4579017784
+      }
+    },
+    "shoulder": {
+      "total": {
+        "base": 0.49946076101602277,
+        "next": 0.49946076101602277,
+        "noise": 0.05713372100829301,
+        "signal": 36078.50567032739
+      },
+      "indirect": {
+        "base": 1,
+        "next": 1,
+        "noise": 0.13338241917645716,
+        "signal": 2392.0546010626435
+      }
+    },
+    "sand": {
+      "total": {
+        "base": 0.09701782879346912,
+        "next": 0.09701782879346912,
+        "noise": 0.03522177297045711,
+        "signal": 413941.21550345863
+      },
+      "indirect": {
+        "base": 1,
+        "next": 1,
+        "noise": 0.42992564400653693,
+        "signal": 3045.165948378996
+      }
+    },
+    "front": {
+      "total": {
+        "base": 0.019233466557447055,
+        "next": 0.019233466557447055,
+        "noise": 0.024786218924896332,
+        "signal": 583998.3158687685
+      },
+      "indirect": {
+        "base": 1,
+        "next": 1,
+        "noise": 0.7141853076233797,
+        "signal": 1494.9092093912257
+      }
+    }
+  }
+}

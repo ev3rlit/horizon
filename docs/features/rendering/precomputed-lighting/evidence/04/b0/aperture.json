@@ -1,0 +1,112 @@
+[
+  {
+    "id": "tower-fhd",
+    "frame": {
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "03f1ef2f15de63c6bd82e5a52fc80fda51cacfdbd9eaffb1bca2dd0944a74769",
+      "time": 7.68,
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    "publication": "a4391216cbde182c4dd3639571d7f78259211059a6a864307aaa77cb493b3a97",
+    "maskSource": "acb96de9d6eb2bf85d58ce2f981902b99997c728aaebb1f68133158da2c936db",
+    "above": {
+      "directions": 940,
+      "open": 15
+    },
+    "below": {
+      "directions": 84,
+      "open": 0
+    }
+  },
+  {
+    "id": "basin-fhd",
+    "frame": {
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "viewKey": "46fa35abe685653b30d1ab5c8a62b4ea659bdfd9a62104e26f07699a80802713",
+      "time": 7.68,
+      "size": [
+        1920,
+        1080
+      ]
+    },
+    "publication": "faf46d1a1558241f3830018832dbc46e1644a25dfb095206d520d76a39c27063",
+    "maskSource": "ea32aa2b25a360411e0e9a5e7b8334bc071ec78e62c379e88f111d2501203297",
+    "above": {
+      "directions": 601,
+      "open": 569
+    },
+    "below": {
+      "directions": 423,
+      "open": 17
+    }
+  },
+  {
+    "id": "tower",
+    "frame": {
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "time": 7.68,
+      "size": [
+        1280,
+        1920
+      ]
+    },
+    "publication": "fc4d46b5f05c2a505fb021582e52f8ebae832f9dafb660da3db18216c51dd9ae",
+    "maskSource": "119292614da1a1e044a9a3ca22d3b82721684b900f7e99af8b0051e39f2f48af",
+    "above": {
+      "directions": 1024,
+      "open": 10
+    },
+    "below": {
+      "directions": 0,
+      "open": 0
+    }
+  },
+  {
+    "id": "basin",
+    "frame": {
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "time": 7.68,
+      "size": [
+        2582,
+        1080
+      ]
+    },
+    "publication": "03c72de0449a5af6c3266b5ed94e14d1e5128b90e62d6f67fdd52c0bfd548cb7",
+    "maskSource": "1176d37bb616fa347355befd062f506bd4576bcfb6df029a9fb712a2846ee2fc",
+    "above": {
+      "directions": 601,
+      "open": 580
+    },
+    "below": {
+      "directions": 423,
+      "open": 17
+    }
+  },
+  {
+    "id": "detail",
+    "frame": {
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "viewKey": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "time": 7.68,
+      "size": [
+        1400,
+        1960
+      ]
+    },
+    "publication": "e829fcf8a95c84f235dfe8e347bc856288ad88307cfbffdec6218d2e61b023cf",
+    "maskSource": "c5a09dfd828d20880025fa1021739442968cb80002017f8ef181e25c66a922a8",
+    "above": {
+      "directions": 676,
+      "open": 564
+    },
+    "below": {
+      "directions": 348,
+      "open": 23
+    }
+  }
+]

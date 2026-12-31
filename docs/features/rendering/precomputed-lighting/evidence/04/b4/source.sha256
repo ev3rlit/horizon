@@ -1,0 +1,5 @@
+8760da8fd3cf1301a8506290a4ac64b990477cce8cdc5fdefc3e4d8312cb261e  packages/rendering/src/lighting/cache-demand.ts
+3e4f9aa9fa1d77261fc71cbd2d0be6fe834c7e41d386370ad1d93a61e48a576f  packages/rendering/src/host/context.ts
+45ea57edcfc750a3d3bba85b1b0587892f1666bc63fe305cf6e03c1624ab4ee9  packages/rendering/src/lighting/project.ts
+f9763f92663ef983d735cb2e068b810d9a10809f47e99e7a148f8480bfd7ac96  examples/rendering/spatial-scan/hybrid-observations.ts
+0d21d5d90e061bfb708a2e59e60b8983337a23cbf9cba896707b387778087324  packages/rendering/tests/hybrid-lighting/h4-query.test.ts

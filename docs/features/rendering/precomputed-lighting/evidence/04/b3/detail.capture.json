@@ -1,0 +1,53 @@
+{
+  "id": "detail",
+  "api": "webgpu",
+  "host": "standalone",
+  "action": "still",
+  "build": "0ea1a4e528c58281e49ea923ee233cc5ed898a2dff0894c47dfde2a4452e8aff",
+  "size": [
+    1400,
+    1960
+  ],
+  "at": "2026-12-31T04:06:30.267Z",
+  "images": [
+    {
+      "policy": "hybrid",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "api": "webgpu",
+      "first": "direct",
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "size": [
+        1400,
+        1960
+      ],
+      "css": [
+        1400,
+        1960
+      ],
+      "ready": 12494.699999988079,
+      "label": "still",
+      "sha256": "0ba1fa3702475bc2bc1565b892d917cc52bbf63696d0654c66ac3070a3c67fd6",
+      "stats": "{\n  \"rebuilds\": 1,\n  \"programs\": 2,\n  \"revision\": 1,\n  \"device\": 0,\n  \"views\": 1,\n  \"demanded\": 16,\n  \"queued\": 12,\n  \"inFlight\": 1,\n  \"resident\": 3,\n  \"published\": 3,\n  \"reused\": 0,\n  \"discarded\": 0,\n  \"oldestMs\": 2024.164999961853,\n  \"overdue\": 13,\n  \"starved\": 0,\n  \"pins\": 3,\n  \"slots\": 4,\n  \"bytes\": 137792,\n  \"peakBytes\": 137792,\n  \"reasons\": {\n    \"stale\": 0,\n    \"cancel\": 0,\n    \"duplicate\": 0,\n    \"coverage\": 0,\n    \"busy\": 0,\n    \"pressure\": 0\n  },\n  \"step\": 6,\n  \"mainGpuMs\": 9.568256,\n  \"refreshGpuMs\": null,\n  \"refreshP95\": 6.094848000000001,\n  \"mainP95\": 10.813440000000002,\n  \"delayMs\": 11.25,\n  \"policy\": \"hybrid\",\n  \"preparing\": false,\n  \"submitted\": 299,\n  \"support\": 3,\n  \"admitted\": 0,\n  \"allocatedBytes\": 258347476,\n  \"lightingBytes\": 614984,\n  \"gpuMs\": 9.568256,\n  \"measuredFrame\": 297,\n  \"jobs\": []\n}"
+    }
+  ],
+  "errors": [],
+  "display": "unknown",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "open": {
+    "policy": "hybrid",
+    "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+    "api": "webgpu",
+    "first": "direct",
+    "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+    "size": [
+      1400,
+      1960
+    ],
+    "css": [
+      1400,
+      1960
+    ],
+    "ready": 12494.699999988079
+  }
+}

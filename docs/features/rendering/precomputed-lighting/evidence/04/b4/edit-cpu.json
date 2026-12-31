@@ -1,0 +1,212 @@
+[
+  {
+    "id": "tower",
+    "phase": "cold",
+    "author": 141.77879200000007,
+    "project": 166.11237499999993,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 1,
+    "view": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da"
+  },
+  {
+    "id": "tower",
+    "phase": "edit",
+    "author": 57.23812500000008,
+    "project": 3.4523329999999532,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 2,
+    "view": "2a86a125a4641551e5044269e1e119cace423cb407b9e04d12af9961f82d6c57"
+  },
+  {
+    "id": "tower",
+    "phase": "undo",
+    "author": 0.003375000000005457,
+    "project": 1.04424999999992,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 3,
+    "view": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da"
+  },
+  {
+    "id": "tower",
+    "phase": "edit",
+    "author": 0.0017499999999017746,
+    "project": 2.194542000000183,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 4,
+    "view": "2a86a125a4641551e5044269e1e119cace423cb407b9e04d12af9961f82d6c57"
+  },
+  {
+    "id": "tower",
+    "phase": "undo",
+    "author": 0.002250000000003638,
+    "project": 0.95575000000008,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 5,
+    "view": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da"
+  },
+  {
+    "id": "tower",
+    "phase": "edit",
+    "author": 0.0012910000000374566,
+    "project": 1.268291999999974,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 6,
+    "view": "2a86a125a4641551e5044269e1e119cace423cb407b9e04d12af9961f82d6c57"
+  },
+  {
+    "id": "tower",
+    "phase": "undo",
+    "author": 0.0010830000001078588,
+    "project": 1.7103329999999914,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 7,
+    "view": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da"
+  },
+  {
+    "id": "basin",
+    "phase": "cold",
+    "author": 1145.5604170000001,
+    "project": 10670.811749999999,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 1,
+    "view": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9"
+  },
+  {
+    "id": "basin",
+    "phase": "edit",
+    "author": 302.1021670000009,
+    "project": 2.447167000000263,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 2,
+    "view": "0d2882405b9db0d12411e5b86b7c10884531aa1dfd5d00bd6648c3ed15dcb0e7"
+  },
+  {
+    "id": "basin",
+    "phase": "undo",
+    "author": 0.0031250000010913936,
+    "project": 0.6980419999999867,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 3,
+    "view": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9"
+  },
+  {
+    "id": "basin",
+    "phase": "edit",
+    "author": 0.0013339999986783369,
+    "project": 1.130791000001409,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 4,
+    "view": "0d2882405b9db0d12411e5b86b7c10884531aa1dfd5d00bd6648c3ed15dcb0e7"
+  },
+  {
+    "id": "basin",
+    "phase": "undo",
+    "author": 0.0013330000001587905,
+    "project": 0.8277920000000449,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 5,
+    "view": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9"
+  },
+  {
+    "id": "basin",
+    "phase": "edit",
+    "author": 0.0025420000001759036,
+    "project": 1.2259999999987485,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 6,
+    "view": "0d2882405b9db0d12411e5b86b7c10884531aa1dfd5d00bd6648c3ed15dcb0e7"
+  },
+  {
+    "id": "basin",
+    "phase": "undo",
+    "author": 0.0016250000007858034,
+    "project": 0.5731660000001284,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 7,
+    "view": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9"
+  },
+  {
+    "id": "detail",
+    "phase": "cold",
+    "author": 310.7450000000008,
+    "project": 10535.868333,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 1,
+    "view": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba"
+  },
+  {
+    "id": "detail",
+    "phase": "edit",
+    "author": 299.1134170000005,
+    "project": 2.270583000001352,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 2,
+    "view": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6"
+  },
+  {
+    "id": "detail",
+    "phase": "undo",
+    "author": 0.003540999998222105,
+    "project": 0.848375000001397,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 3,
+    "view": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba"
+  },
+  {
+    "id": "detail",
+    "phase": "edit",
+    "author": 0.001583000001119217,
+    "project": 1.160542000001442,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 4,
+    "view": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6"
+  },
+  {
+    "id": "detail",
+    "phase": "undo",
+    "author": 0.0019169999977748375,
+    "project": 0.5567499999997381,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 5,
+    "view": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba"
+  },
+  {
+    "id": "detail",
+    "phase": "edit",
+    "author": 0.001374999999825377,
+    "project": 1.1039590000000317,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 6,
+    "view": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6"
+  },
+  {
+    "id": "detail",
+    "phase": "undo",
+    "author": 0.002375000000029104,
+    "project": 0.6357910000006086,
+    "rebuilds": 1,
+    "programs": 1,
+    "revision": 7,
+    "view": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba"
+  }
+]

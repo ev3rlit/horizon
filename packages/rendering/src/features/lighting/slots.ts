@@ -123,6 +123,13 @@ export const lightingSlots = defineFeature({
       unit: 'cd/m^2',
       space: 'world',
     }),
+    slot('lighting.return', {
+      description:
+        'Current-eye diffuse return in cd/m². Alpha replaces obstructed directions at opaque receivers only.',
+      signature: 'fn lighting_return(n: vec3f) -> vec4f',
+      fallback: 'return vec4f(0.0);',
+      space: 'world',
+    }),
     slot('probe.irradiance', {
       description:
         'rgb diffuse light from the surroundings on a surface, lx; a the confidence in it from 0 to 1. The sky fills what is missing.',

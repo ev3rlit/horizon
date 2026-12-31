@@ -7,6 +7,9 @@ const scales = {
   normalized: ['normalized', 1],
   ratio: ['ratio', 1],
   m: ['length', 1],
+  'm^2': ['area', 1],
+  lx: ['illuminance', 1],
+  'cd/m^2': ['luminance', 1],
   mm: ['length', 0.001],
   in: ['length', 0.0254],
   cm: ['length', 0.01],
@@ -60,6 +63,7 @@ export function conversion(from: Unit, to: Unit, path: SourcePath) {
 // Each row is one identity a × b = c, with both divisions and both
 // multiplication orders derived from it for TypeScript and JSON.
 const equations = [
+  ['m', 'm', 'm^2'],
   ['m/s', 's', 'm'],
   ['m/s2', 's', 'm/s'],
   ['m/s2', 'kg', 'N'],

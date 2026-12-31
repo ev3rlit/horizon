@@ -1,0 +1,78 @@
+{
+  "schema": "lighting.score.1",
+  "observation": "basin",
+  "api": "webgpu",
+  "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+  "inputs": [
+    "200d6961a95a7eaa62295c555ba0869118f1fdf4d01da46b85b7d681cbf84acc",
+    "6742a5726e63d80c79c96af6cc5e0f30dd6ed81c4beb1ca83913f3984823e560",
+    "6ae6a36725230e33a1ecead4686f41dc4016350c1de0ce585dd6ad9455684322"
+  ],
+  "coverage": {
+    "visible": 1163085,
+    "covered": 0,
+    "mismatchesA": 16,
+    "mismatchesB": 16,
+    "completedMs": 2010.760000050068,
+    "provenance": "not measured",
+    "ratio": 0
+  },
+  "regions": {
+    "full": {
+      "total": {
+        "base": 0.008557665833150666,
+        "next": 0.008222671105757822,
+        "noise": 0.005474594978028689,
+        "signal": 2638836419.858238
+      },
+      "indirect": {
+        "base": 1,
+        "next": 0.885727425573798,
+        "noise": 0.5373775330004211,
+        "signal": 1231289.4579017784
+      }
+    },
+    "shoulder": {
+      "total": {
+        "base": 0.49946076101602277,
+        "next": 0.3894530878279786,
+        "noise": 0.05713372100829301,
+        "signal": 36078.50567032739
+      },
+      "indirect": {
+        "base": 1,
+        "next": 0.7573968992100925,
+        "noise": 0.13338241917645716,
+        "signal": 2392.0546010626435
+      }
+    },
+    "sand": {
+      "total": {
+        "base": 0.09701782879346912,
+        "next": 0.09701782879346912,
+        "noise": 0.03522177297045711,
+        "signal": 413941.21550345863
+      },
+      "indirect": {
+        "base": 1,
+        "next": 1,
+        "noise": 0.42992564400653693,
+        "signal": 3045.165948378996
+      }
+    },
+    "front": {
+      "total": {
+        "base": 0.019233466557447055,
+        "next": 0.019233466557447055,
+        "noise": 0.024786218924896332,
+        "signal": 583998.3158687685
+      },
+      "indirect": {
+        "base": 1,
+        "next": 1,
+        "noise": 0.7141853076233797,
+        "signal": 1494.9092093912257
+      }
+    }
+  }
+}

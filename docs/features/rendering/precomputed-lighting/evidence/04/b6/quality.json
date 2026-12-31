@@ -1,0 +1,1371 @@
+{
+  "schema": "lighting.04.quality",
+  "display": "unmeasured",
+  "throughput": "unmeasured",
+  "results": {
+    "b0": {
+      "views": [
+        {
+          "api": "webgpu",
+          "id": "tower-fhd",
+          "size": [
+            1080,
+            1920
+          ],
+          "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+          "samePixels": true,
+          "mean": 65.020665,
+          "black": 0,
+          "white": 0.004249,
+          "editDifference": [
+            834262,
+            834262
+          ]
+        },
+        {
+          "api": "webgpu",
+          "id": "basin-fhd",
+          "size": [
+            1920,
+            1080
+          ],
+          "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+          "samePixels": true,
+          "mean": 168.414656,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            973162,
+            973092
+          ]
+        },
+        {
+          "api": "webgpu",
+          "id": "tower",
+          "size": [
+            1280,
+            1920
+          ],
+          "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+          "samePixels": true,
+          "mean": 61.918237,
+          "black": 0,
+          "white": 0,
+          "ring": {
+            "mean": 85.051755,
+            "sd": 41.027395,
+            "low": 52,
+            "mid": 55,
+            "high": 143,
+            "black": 0,
+            "white": 0
+          },
+          "editDifference": [
+            1136541,
+            1136541
+          ]
+        },
+        {
+          "api": "webgpu",
+          "id": "basin",
+          "size": [
+            2582,
+            1080
+          ],
+          "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+          "samePixels": true,
+          "mean": 171.714035,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            1317878,
+            1317546
+          ]
+        },
+        {
+          "api": "webgpu",
+          "id": "detail",
+          "size": [
+            1400,
+            1960
+          ],
+          "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+          "samePixels": true,
+          "mean": 159.157044,
+          "black": 0,
+          "white": 0.000005,
+          "editDifference": [
+            468676,
+            503422
+          ]
+        },
+        {
+          "api": "webgl2",
+          "id": "tower-fhd",
+          "size": [
+            1080,
+            1920
+          ],
+          "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+          "samePixels": true,
+          "mean": 65.55472,
+          "black": 0,
+          "white": 0.004249,
+          "editDifference": [
+            660821,
+            660821
+          ]
+        },
+        {
+          "api": "webgl2",
+          "id": "basin-fhd",
+          "size": [
+            1920,
+            1080
+          ],
+          "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+          "samePixels": true,
+          "mean": 168.64553,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            953976,
+            953976
+          ]
+        },
+        {
+          "api": "webgl2",
+          "id": "tower",
+          "size": [
+            1280,
+            1920
+          ],
+          "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+          "samePixels": true,
+          "mean": 62.470876,
+          "black": 0,
+          "white": 0,
+          "ring": {
+            "mean": 85.051755,
+            "sd": 41.027395,
+            "low": 52,
+            "mid": 55,
+            "high": 143,
+            "black": 0,
+            "white": 0
+          },
+          "editDifference": [
+            892841,
+            892841
+          ]
+        },
+        {
+          "api": "webgl2",
+          "id": "basin",
+          "size": [
+            2582,
+            1080
+          ],
+          "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+          "samePixels": true,
+          "mean": 171.856571,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            1298684,
+            1298684
+          ]
+        },
+        {
+          "api": "webgl2",
+          "id": "detail",
+          "size": [
+            1400,
+            1960
+          ],
+          "build": "44bd19659d3a0c5cbf3ffe93ff8f7753f5df1435d454163ac1fc2764b8a9d0dd",
+          "samePixels": true,
+          "mean": 161.059157,
+          "black": 0,
+          "white": 0.000005,
+          "editDifference": [
+            462000,
+            462000
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "api": "webgpu",
+          "id": "tower",
+          "host": "standalone",
+          "edit": {
+            "first": 115.58999997377396,
+            "p95": 97.6350000500679
+          },
+          "undo": {
+            "first": 90.30000001192093,
+            "p95": 90.30000001192093
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "tower",
+          "host": "editor",
+          "edit": {
+            "first": 110.96499997377396,
+            "p95": 100.13499999046326
+          },
+          "undo": {
+            "first": 92.60499995946884,
+            "p95": 92.60499995946884
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "basin",
+          "host": "standalone",
+          "edit": {
+            "first": 350.1650000214577,
+            "p95": 336.53500002622604
+          },
+          "undo": {
+            "first": 337.80500000715256,
+            "p95": 333.08999997377396
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "basin",
+          "host": "editor",
+          "edit": {
+            "first": 348.7150000333786,
+            "p95": 337.93000000715256
+          },
+          "undo": {
+            "first": 325.6299999952316,
+            "p95": 336.9800000190735
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "detail",
+          "host": "standalone",
+          "edit": {
+            "first": 358.22000002861023,
+            "p95": 346.94499999284744
+          },
+          "undo": {
+            "first": 330.5849999785423,
+            "p95": 330.5849999785423
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "detail",
+          "host": "editor",
+          "edit": {
+            "first": 349.94499999284744,
+            "p95": 345.3299999833107
+          },
+          "undo": {
+            "first": 335.7849999666214,
+            "p95": 335.7849999666214
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "tower",
+          "host": "standalone",
+          "edit": {
+            "first": 108.93999999761581,
+            "p95": 92.93999999761581
+          },
+          "undo": {
+            "first": 90.7849999666214,
+            "p95": 91.99000000953674
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "tower",
+          "host": "editor",
+          "edit": {
+            "first": 85.24000000953674,
+            "p95": 84.25999999046326
+          },
+          "undo": {
+            "first": 78.18500000238419,
+            "p95": 80.7150000333786
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "basin",
+          "host": "standalone",
+          "edit": {
+            "first": 345.3899999856949,
+            "p95": 320.7699999809265
+          },
+          "undo": {
+            "first": 313.49000000953674,
+            "p95": 315.06999999284744
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "basin",
+          "host": "editor",
+          "edit": {
+            "first": 346.44999998807907,
+            "p95": 323.8700000047684
+          },
+          "undo": {
+            "first": 325.0799999833107,
+            "p95": 325.0799999833107
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "detail",
+          "host": "standalone",
+          "edit": {
+            "first": 335.39000004529953,
+            "p95": 321.85999995470047
+          },
+          "undo": {
+            "first": 287.5250000357628,
+            "p95": 318.6700000166893
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "detail",
+          "host": "editor",
+          "edit": {
+            "first": 345.3799999952316,
+            "p95": 324.27000004053116
+          },
+          "undo": {
+            "first": 329.63499999046326,
+            "p95": 326.5649999976158
+          }
+        }
+      ]
+    },
+    "b2": {
+      "views": [
+        {
+          "api": "webgpu",
+          "id": "tower-fhd",
+          "size": [
+            1080,
+            1920
+          ],
+          "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+          "samePixels": true,
+          "mean": 134.237781,
+          "black": 0,
+          "white": 0.07325,
+          "editDifference": [
+            1911224,
+            1911224
+          ]
+        },
+        {
+          "api": "webgpu",
+          "id": "basin-fhd",
+          "size": [
+            1920,
+            1080
+          ],
+          "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+          "samePixels": true,
+          "mean": 167.973088,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            971081,
+            971081
+          ]
+        },
+        {
+          "api": "webgpu",
+          "id": "tower",
+          "size": [
+            1280,
+            1920
+          ],
+          "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+          "samePixels": true,
+          "mean": 121.113736,
+          "black": 0,
+          "white": 0.058027,
+          "ring": {
+            "mean": 183.468174,
+            "sd": 59.363161,
+            "low": 108,
+            "mid": 163,
+            "high": 255,
+            "black": 0,
+            "white": 0.328971
+          },
+          "editDifference": [
+            2297927,
+            2297927
+          ]
+        },
+        {
+          "api": "webgpu",
+          "id": "basin",
+          "size": [
+            2582,
+            1080
+          ],
+          "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+          "samePixels": false,
+          "mean": 171.322827,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            1316294,
+            1315877
+          ]
+        },
+        {
+          "api": "webgpu",
+          "id": "detail",
+          "size": [
+            1400,
+            1960
+          ],
+          "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+          "samePixels": false,
+          "mean": 156.977214,
+          "black": 0,
+          "white": 0.000005,
+          "editDifference": [
+            473655,
+            473655
+          ]
+        },
+        {
+          "api": "webgl2",
+          "id": "tower-fhd",
+          "size": [
+            1080,
+            1920
+          ],
+          "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+          "samePixels": true,
+          "mean": 134.286303,
+          "black": 0,
+          "white": 0.07325,
+          "editDifference": [
+            1910143,
+            1910143
+          ]
+        },
+        {
+          "api": "webgl2",
+          "id": "basin-fhd",
+          "size": [
+            1920,
+            1080
+          ],
+          "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+          "samePixels": true,
+          "mean": 168.089526,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            958096,
+            958096
+          ]
+        },
+        {
+          "api": "webgl2",
+          "id": "tower",
+          "size": [
+            1280,
+            1920
+          ],
+          "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+          "samePixels": true,
+          "mean": 121.113735,
+          "black": 0,
+          "white": 0.058027,
+          "ring": {
+            "mean": 183.468174,
+            "sd": 59.363161,
+            "low": 108,
+            "mid": 163,
+            "high": 255,
+            "black": 0,
+            "white": 0.328971
+          },
+          "editDifference": [
+            2297926,
+            2297926
+          ]
+        },
+        {
+          "api": "webgl2",
+          "id": "basin",
+          "size": [
+            2582,
+            1080
+          ],
+          "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+          "samePixels": true,
+          "mean": 171.430531,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            1302791,
+            1302791
+          ]
+        },
+        {
+          "api": "webgl2",
+          "id": "detail",
+          "size": [
+            1400,
+            1960
+          ],
+          "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+          "samePixels": true,
+          "mean": 158.133071,
+          "black": 0,
+          "white": 0.000005,
+          "editDifference": [
+            470989,
+            470989
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "api": "webgpu",
+          "id": "tower",
+          "host": "standalone",
+          "edit": {
+            "first": 118.69000005722046,
+            "p95": 99.14499998092651
+          },
+          "undo": {
+            "first": 94.26499998569489,
+            "p95": 99.25
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "tower",
+          "host": "editor",
+          "edit": {
+            "first": 116.35000002384186,
+            "p95": 97.5799999833107
+          },
+          "undo": {
+            "first": 94.98500001430511,
+            "p95": 100.28000003099442
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "basin",
+          "host": "standalone",
+          "edit": {
+            "first": 349.3600000143051,
+            "p95": 340.55000001192093
+          },
+          "undo": {
+            "first": 326.3499999642372,
+            "p95": 324.7549999952316
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "basin",
+          "host": "editor",
+          "edit": {
+            "first": 344.57499998807907,
+            "p95": 340.75999999046326
+          },
+          "undo": {
+            "first": 325.02499997615814,
+            "p95": 331.710000038147
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "detail",
+          "host": "standalone",
+          "edit": {
+            "first": 360.6700000166893,
+            "p95": 327.97500002384186
+          },
+          "undo": {
+            "first": 314.2099999785423,
+            "p95": 325.06999999284744
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "detail",
+          "host": "editor",
+          "edit": {
+            "first": 340.3600000143051,
+            "p95": 328.29499995708466
+          },
+          "undo": {
+            "first": 322.5049999952316,
+            "p95": 333.30000001192093
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "tower",
+          "host": "standalone",
+          "edit": {
+            "first": 111.80000001192093,
+            "p95": 98.33499997854233
+          },
+          "undo": {
+            "first": 93.80500000715256,
+            "p95": 99.41500002145767
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "tower",
+          "host": "editor",
+          "edit": {
+            "first": 100.43500000238419,
+            "p95": 98.95500004291534
+          },
+          "undo": {
+            "first": 83.59999996423721,
+            "p95": 96.04000002145767
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "basin",
+          "host": "standalone",
+          "edit": {
+            "first": 336.2450000047684,
+            "p95": 323.47500002384186
+          },
+          "undo": {
+            "first": 312.30000001192093,
+            "p95": 320.38499999046326
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "basin",
+          "host": "editor",
+          "edit": {
+            "first": 348.5600000023842,
+            "p95": 322.27499997615814
+          },
+          "undo": {
+            "first": 318.4599999785423,
+            "p95": 318.4599999785423
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "detail",
+          "host": "standalone",
+          "edit": {
+            "first": 335.6200000047684,
+            "p95": 316.3799999952316
+          },
+          "undo": {
+            "first": 313.7950000166893,
+            "p95": 314.22000002861023
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "detail",
+          "host": "editor",
+          "edit": {
+            "first": 341.2199999690056,
+            "p95": 312.49000000953674
+          },
+          "undo": {
+            "first": 319.2300000190735,
+            "p95": 321.19499999284744
+          }
+        }
+      ]
+    },
+    "b6": {
+      "views": [
+        {
+          "api": "webgpu",
+          "id": "tower-fhd",
+          "size": [
+            1080,
+            1920
+          ],
+          "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+          "samePixels": true,
+          "mean": 86.412962,
+          "black": 0.000012,
+          "white": 0,
+          "editDifference": [
+            1750102,
+            1750102
+          ],
+          "stillDifference": {
+            "changed": 0,
+            "max": 0,
+            "mean": 0
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "basin-fhd",
+          "size": [
+            1920,
+            1080
+          ],
+          "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+          "samePixels": true,
+          "mean": 134.204422,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            2056006,
+            2056006
+          ],
+          "stillDifference": {
+            "changed": 0,
+            "max": 0,
+            "mean": 0
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "tower",
+          "size": [
+            1280,
+            1920
+          ],
+          "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+          "samePixels": true,
+          "mean": 81.667462,
+          "black": 0.000022,
+          "white": 0,
+          "ring": {
+            "mean": 129.483641,
+            "sd": 52.277276,
+            "low": 76,
+            "mid": 98,
+            "high": 233,
+            "black": 0,
+            "white": 0
+          },
+          "editDifference": [
+            1629653,
+            1629653
+          ],
+          "stillDifference": {
+            "changed": 0,
+            "max": 0,
+            "mean": 0
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "basin",
+          "size": [
+            2582,
+            1080
+          ],
+          "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+          "samePixels": true,
+          "mean": 136.688608,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            2770855,
+            2770874
+          ],
+          "stillDifference": {
+            "changed": 0,
+            "max": 0,
+            "mean": 0
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "detail",
+          "size": [
+            1400,
+            1960
+          ],
+          "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+          "samePixels": true,
+          "mean": 126.585724,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            568950,
+            568950
+          ],
+          "stillDifference": {
+            "changed": 0,
+            "max": 0,
+            "mean": 0
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "tower-fhd",
+          "size": [
+            1080,
+            1920
+          ],
+          "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+          "samePixels": true,
+          "mean": 86.453288,
+          "black": 0.000012,
+          "white": 0,
+          "editDifference": [
+            1747792,
+            1747792
+          ],
+          "stillDifference": {
+            "changed": 0,
+            "max": 0,
+            "mean": 0
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "basin-fhd",
+          "size": [
+            1920,
+            1080
+          ],
+          "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+          "samePixels": false,
+          "mean": 134.259905,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            2051795,
+            2056059
+          ],
+          "stillDifference": {
+            "changed": 54167,
+            "max": 20,
+            "mean": 0.052117412551440326
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "tower",
+          "size": [
+            1280,
+            1920
+          ],
+          "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+          "samePixels": true,
+          "mean": 81.667461,
+          "black": 0.000022,
+          "white": 0,
+          "ring": {
+            "mean": 129.483641,
+            "sd": 52.277276,
+            "low": 76,
+            "mid": 98,
+            "high": 233,
+            "black": 0,
+            "white": 0
+          },
+          "editDifference": [
+            1629653,
+            1629653
+          ],
+          "stillDifference": {
+            "changed": 0,
+            "max": 0,
+            "mean": 0
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "basin",
+          "size": [
+            2582,
+            1080
+          ],
+          "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+          "samePixels": false,
+          "mean": 136.729889,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            2770308,
+            2770308
+          ],
+          "stillDifference": {
+            "changed": 47247,
+            "max": 19,
+            "mean": 0.02681933805739641
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "detail",
+          "size": [
+            1400,
+            1960
+          ],
+          "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+          "samePixels": true,
+          "mean": 126.751224,
+          "black": 0,
+          "white": 0,
+          "editDifference": [
+            567709,
+            568619
+          ],
+          "stillDifference": {
+            "changed": 0,
+            "max": 0,
+            "mean": 0
+          }
+        }
+      ],
+      "controls": [
+        {
+          "api": "webgpu",
+          "id": "tower",
+          "host": "standalone",
+          "edit": {
+            "first": 121.84999996423721,
+            "p95": 35.7849999666214
+          },
+          "undo": {
+            "first": 37.014999985694885,
+            "p95": 36.55000001192093
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "tower",
+          "host": "editor",
+          "edit": {
+            "first": 121.05500000715256,
+            "p95": 38.41499996185303
+          },
+          "undo": {
+            "first": 36.610000014305115,
+            "p95": 36.63499999046326
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "basin",
+          "host": "standalone",
+          "edit": {
+            "first": 344.72500002384186,
+            "p95": 25.399999976158142
+          },
+          "undo": {
+            "first": 34.97000002861023,
+            "p95": 24.0450000166893
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "basin",
+          "host": "editor",
+          "edit": {
+            "first": 344.5049999952316,
+            "p95": 31.264999985694885
+          },
+          "undo": {
+            "first": 14.769999980926514,
+            "p95": 29.740000009536743
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "detail",
+          "host": "standalone",
+          "edit": {
+            "first": 344.11500000953674,
+            "p95": 34.339999973773956
+          },
+          "undo": {
+            "first": 26.494999945163727,
+            "p95": 26.179999947547913
+          }
+        },
+        {
+          "api": "webgpu",
+          "id": "detail",
+          "host": "editor",
+          "edit": {
+            "first": 348.19499999284744,
+            "p95": 25.069999992847443
+          },
+          "undo": {
+            "first": 24.37999999523163,
+            "p95": 25.509999990463257
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "tower",
+          "host": "standalone",
+          "edit": {
+            "first": 90.92500001192093,
+            "p95": 42.514999985694885
+          },
+          "undo": {
+            "first": 30.6599999666214,
+            "p95": 35.469999969005585
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "tower",
+          "host": "editor",
+          "edit": {
+            "first": 82.77499997615814,
+            "p95": 38.10499995946884
+          },
+          "undo": {
+            "first": 28.634999990463257,
+            "p95": 37.74000000953674
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "basin",
+          "host": "standalone",
+          "edit": {
+            "first": 350.6899999976158,
+            "p95": 37.714999973773956
+          },
+          "undo": {
+            "first": 26.959999978542328,
+            "p95": 39.214999973773956
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "basin",
+          "host": "editor",
+          "edit": {
+            "first": 459.6050000190735,
+            "p95": 33.17500001192093
+          },
+          "undo": {
+            "first": 34.5349999666214,
+            "p95": 33.7399999499321
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "detail",
+          "host": "standalone",
+          "edit": {
+            "first": 332.39000004529953,
+            "p95": 332.39000004529953
+          },
+          "undo": {
+            "first": 23.375,
+            "p95": 37.189999997615814
+          }
+        },
+        {
+          "api": "webgl2",
+          "id": "detail",
+          "host": "editor",
+          "edit": {
+            "first": 338.2699999809265,
+            "p95": 38.060000002384186
+          },
+          "undo": {
+            "first": 19.665000021457672,
+            "p95": 34.42999994754791
+          }
+        }
+      ]
+    }
+  },
+  "quality": [
+    {
+      "api": "webgpu",
+      "structure": {
+        "base": 1,
+        "after": 0.6423977588930444,
+        "improvement": 0.3576022411069556
+      },
+      "desert": {
+        "base": 1,
+        "after": 0.26236153043091415,
+        "improvement": 0.7376384695690859
+      },
+      "contrast": {
+        "structure": "pass",
+        "desert": "pass"
+      },
+      "failures": [],
+      "convergence": [
+        {
+          "id": "tower-fhd",
+          "snapshot": {
+            "visible": 2043463,
+            "covered": 0,
+            "mismatchesA": 2,
+            "mismatchesB": 2,
+            "completedMs": 2010.2200000286102,
+            "provenance": "not measured",
+            "ratio": 0
+          },
+          "maxByDeadline": 0,
+          "firstConfirmedMs": null,
+          "aboveThresholdAfterDeadline": false
+        },
+        {
+          "id": "basin-fhd",
+          "snapshot": {
+            "visible": 879962,
+            "covered": 0,
+            "mismatchesA": 15,
+            "mismatchesB": 15,
+            "completedMs": 2004.7649999856949,
+            "provenance": "not measured",
+            "ratio": 0
+          },
+          "maxByDeadline": 0,
+          "firstConfirmedMs": null,
+          "aboveThresholdAfterDeadline": false
+        },
+        {
+          "id": "tower",
+          "snapshot": {
+            "visible": 2433109,
+            "covered": 0,
+            "mismatchesA": 1,
+            "mismatchesB": 1,
+            "completedMs": 2024.4650000333786,
+            "provenance": "not measured",
+            "ratio": 0
+          },
+          "maxByDeadline": 0,
+          "firstConfirmedMs": null,
+          "aboveThresholdAfterDeadline": false
+        },
+        {
+          "id": "basin",
+          "snapshot": {
+            "visible": 1163085,
+            "covered": 0,
+            "mismatchesA": 16,
+            "mismatchesB": 16,
+            "completedMs": 2002.5450000166893,
+            "provenance": "not measured",
+            "ratio": 0
+          },
+          "maxByDeadline": 0,
+          "firstConfirmedMs": null,
+          "aboveThresholdAfterDeadline": false
+        },
+        {
+          "id": "detail",
+          "snapshot": {
+            "visible": 1177804,
+            "covered": 0,
+            "mismatchesA": 4,
+            "mismatchesB": 4,
+            "completedMs": 2002.9449999928474,
+            "provenance": "not measured",
+            "ratio": 0
+          },
+          "maxByDeadline": 0,
+          "firstConfirmedMs": null,
+          "aboveThresholdAfterDeadline": false
+        }
+      ],
+      "chamber": {
+        "moments": {
+          "frames": [
+            12,
+            11,
+            11,
+            11,
+            11
+          ],
+          "ratio": 0.0008035745725794683,
+          "passed": true
+        },
+        "distance": {
+          "frames": [
+            31,
+            12,
+            11,
+            12,
+            11
+          ],
+          "ratio": 0,
+          "passed": true
+        },
+        "reset": {
+          "frames": [
+            31,
+            12
+          ],
+          "reset": {
+            "difference": 0,
+            "before": 1.5471222400665283,
+            "after": 1.5471222400665283
+          },
+          "passed": true
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "structure": {
+        "base": 1,
+        "after": 0.6423977588930444,
+        "improvement": 0.3576022411069556
+      },
+      "desert": {
+        "base": 1,
+        "after": 0.44022698973591484,
+        "improvement": 0.5597730102640852
+      },
+      "contrast": {
+        "structure": "pass",
+        "desert": "pass"
+      },
+      "failures": [],
+      "convergence": [
+        {
+          "id": "tower-fhd",
+          "snapshot": {
+            "visible": 2043463,
+            "covered": 0,
+            "mismatchesA": 2,
+            "mismatchesB": 2,
+            "completedMs": 2020.2549999952316,
+            "provenance": "not measured",
+            "ratio": 0
+          },
+          "maxByDeadline": 0,
+          "firstConfirmedMs": null,
+          "aboveThresholdAfterDeadline": false
+        },
+        {
+          "id": "basin-fhd",
+          "snapshot": {
+            "visible": 879962,
+            "covered": 0,
+            "mismatchesA": 15,
+            "mismatchesB": 15,
+            "completedMs": 2013.6749999523163,
+            "provenance": "not measured",
+            "ratio": 0
+          },
+          "maxByDeadline": 0,
+          "firstConfirmedMs": null,
+          "aboveThresholdAfterDeadline": false
+        },
+        {
+          "id": "tower",
+          "snapshot": {
+            "visible": 2433109,
+            "covered": 0,
+            "mismatchesA": 1,
+            "mismatchesB": 1,
+            "completedMs": 2022.6100000143051,
+            "provenance": "not measured",
+            "ratio": 0
+          },
+          "maxByDeadline": 0,
+          "firstConfirmedMs": null,
+          "aboveThresholdAfterDeadline": false
+        },
+        {
+          "id": "basin",
+          "snapshot": {
+            "visible": 1163085,
+            "covered": 0,
+            "mismatchesA": 16,
+            "mismatchesB": 16,
+            "completedMs": 2011.8999999761581,
+            "provenance": "not measured",
+            "ratio": 0
+          },
+          "maxByDeadline": 0,
+          "firstConfirmedMs": null,
+          "aboveThresholdAfterDeadline": false
+        },
+        {
+          "id": "detail",
+          "snapshot": {
+            "visible": 1177804,
+            "covered": 0,
+            "mismatchesA": 4,
+            "mismatchesB": 4,
+            "completedMs": 2015.8050000071526,
+            "provenance": "not measured",
+            "ratio": 0
+          },
+          "maxByDeadline": 0,
+          "firstConfirmedMs": null,
+          "aboveThresholdAfterDeadline": false
+        }
+      ],
+      "chamber": {
+        "moments": {
+          "frames": [
+            16,
+            17,
+            13,
+            14,
+            18
+          ],
+          "ratio": 0.0008035745725794683,
+          "passed": true
+        },
+        "distance": {
+          "frames": [
+            21,
+            12,
+            17,
+            12,
+            14
+          ],
+          "ratio": 0,
+          "passed": true
+        },
+        "reset": {
+          "frames": [
+            17,
+            12
+          ],
+          "reset": {
+            "difference": 0,
+            "before": 1.5471222400665283,
+            "after": 1.5471222400665283
+          },
+          "passed": true
+        }
+      }
+    }
+  ]
+}

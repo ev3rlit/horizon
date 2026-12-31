@@ -1,0 +1,72 @@
+{
+  "api": "webgpu",
+  "mode": "moments",
+  "reset": true,
+  "size": [
+    1920,
+    1080
+  ],
+  "build": "dc5811f6076c782d9c9f7074ce60dc02beb89c3cf939a5546354afad787449dc",
+  "errors": [],
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "admittedAt": "2026-12-31T04:29:38.807Z",
+  "result": {
+    "size": [
+      1920,
+      1080
+    ],
+    "region": {
+      "x": 928,
+      "y": 508,
+      "width": 64,
+      "height": 64
+    },
+    "mode": "moments",
+    "log": [
+      {
+        "closed": false,
+        "power": 160,
+        "index": 0,
+        "sourceKey": "7407da5eb419fee65cd21ff5ce4c8f9e726d72c4b6fe60b035e981e853542378",
+        "viewKey": "5b5ae6adab79efd050826568a3989ebc78b2e01691afcf825912290fb1f38fc8",
+        "first": {
+          "published": 0,
+          "cells": 0
+        },
+        "frame": 31,
+        "cell": "0:0:0:0",
+        "rows": 1,
+        "epoch": 0,
+        "meanIndirect": 1.5471222400665283,
+        "meanDirect": 0,
+        "confidence": 0.4965181350708008
+      },
+      {
+        "closed": false,
+        "power": 160,
+        "index": 0,
+        "sourceKey": "7407da5eb419fee65cd21ff5ce4c8f9e726d72c4b6fe60b035e981e853542378",
+        "viewKey": "5b5ae6adab79efd050826568a3989ebc78b2e01691afcf825912290fb1f38fc8",
+        "first": {
+          "published": 0,
+          "cells": 0
+        },
+        "frame": 12,
+        "cell": "0:0:0:0",
+        "rows": 1,
+        "epoch": 1,
+        "meanIndirect": 1.5471222400665283,
+        "meanDirect": 0,
+        "confidence": 0.4965181350708008
+      }
+    ],
+    "changes": 1,
+    "reset": {
+      "difference": 0,
+      "before": 1.5471222400665283,
+      "after": 1.5471222400665283
+    },
+    "ms": 1590.9949999451637
+  }
+}

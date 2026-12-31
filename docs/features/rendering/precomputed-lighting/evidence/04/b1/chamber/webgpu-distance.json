@@ -1,0 +1,125 @@
+{
+  "api": "webgpu",
+  "mode": "distance",
+  "reset": false,
+  "size": [
+    1920,
+    1080
+  ],
+  "build": "180fd7f7f70bb6eef63e1a8b76a1bfa6e0d6c57a18e91e3afac95d584e018b76",
+  "errors": [],
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "admittedAt": "2026-12-31T02:31:57.974Z",
+  "result": {
+    "size": [
+      1920,
+      1080
+    ],
+    "region": {
+      "x": 928,
+      "y": 508,
+      "width": 64,
+      "height": 64
+    },
+    "mode": "distance",
+    "log": [
+      {
+        "closed": false,
+        "power": 160,
+        "index": 0,
+        "sourceKey": "7407da5eb419fee65cd21ff5ce4c8f9e726d72c4b6fe60b035e981e853542378",
+        "viewKey": "5b5ae6adab79efd050826568a3989ebc78b2e01691afcf825912290fb1f38fc8",
+        "first": {
+          "published": 0,
+          "cells": 0
+        },
+        "frame": 31,
+        "cell": "0:0:0:0",
+        "rows": 1,
+        "epoch": 0,
+        "meanIndirect": 1.5471222400665283,
+        "meanDirect": 0,
+        "confidence": 0.4965181350708008
+      },
+      {
+        "closed": false,
+        "power": 0,
+        "index": 1,
+        "sourceKey": "ca79a57ebeedeef43b38e309a593e05037d94852bdb84e2e580737ec2dd5cd82",
+        "viewKey": "88f50080dac60aaa76b1995e5336cb29614e4d461a62b6ec0f2e7d61ee8b8121",
+        "first": {
+          "published": 0,
+          "cells": 0
+        },
+        "frame": 11,
+        "cell": "0:0:0:0",
+        "rows": 1,
+        "epoch": 0,
+        "meanIndirect": 0,
+        "meanDirect": 0,
+        "confidence": 0.4965181350708008
+      },
+      {
+        "closed": true,
+        "power": 160,
+        "index": 2,
+        "sourceKey": "f0b77676c3242042b7f6eb44d58a5c903ccf859ba4273a783bb7eb7eee0da0fb",
+        "viewKey": "c3ff4e7b42e2cca8379b3e367fd8c468a77b17b077392296807c383d7531e91c",
+        "first": {
+          "published": 0,
+          "cells": 0
+        },
+        "frame": 11,
+        "cell": "0:0:0:0",
+        "rows": 1,
+        "epoch": 0,
+        "meanIndirect": 0,
+        "meanDirect": 0,
+        "confidence": 0
+      },
+      {
+        "closed": true,
+        "power": 0,
+        "index": 3,
+        "sourceKey": "61650904c95d246a8b5078e29c71b053c65f3455bba1ebf77772e0d82a0d0e6f",
+        "viewKey": "e9e4688a61620cb7e2f5255d760707b742d13d228c945f4009fd048e31fb9461",
+        "first": {
+          "published": 0,
+          "cells": 0
+        },
+        "frame": 11,
+        "cell": "0:0:0:0",
+        "rows": 1,
+        "epoch": 0,
+        "meanIndirect": 0,
+        "meanDirect": 0,
+        "confidence": 0
+      },
+      {
+        "closed": false,
+        "power": 160,
+        "index": 4,
+        "sourceKey": "7407da5eb419fee65cd21ff5ce4c8f9e726d72c4b6fe60b035e981e853542378",
+        "viewKey": "5b5ae6adab79efd050826568a3989ebc78b2e01691afcf825912290fb1f38fc8",
+        "first": {
+          "published": 0,
+          "cells": 0
+        },
+        "frame": 11,
+        "cell": "0:0:0:0",
+        "rows": 1,
+        "epoch": 0,
+        "meanIndirect": 1.5471222400665283,
+        "meanDirect": 0,
+        "confidence": 0.4965181350708008
+      }
+    ],
+    "changes": 0,
+    "light": 1.5471222400665283,
+    "blocked": 0,
+    "noise": 0,
+    "ratio": 0,
+    "ms": 2037.8949999809265
+  }
+}

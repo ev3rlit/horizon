@@ -1,0 +1,57 @@
+[
+  {
+    "id": "tower-fhd",
+    "sha256": "bb87673b4d339d0fae8daac04a96468d43373a3f9944c1966c1633a2b4069a30",
+    "rows": 1442,
+    "changes": 41,
+    "addresses": 30,
+    "ms": [
+      0.46962500000017826,
+      0.69074999999998
+    ]
+  },
+  {
+    "id": "basin-fhd",
+    "sha256": "88e37dcdad5066b68dffecbca8d95176bfa64d7a9684dddf263d7569261c9c32",
+    "rows": 1442,
+    "changes": 5,
+    "addresses": 16,
+    "ms": [
+      0.0413749999988795,
+      0.0799170000009326
+    ]
+  },
+  {
+    "id": "tower",
+    "sha256": "54b173e259d63b575af0afea58efb0bd2ba068adf257f0fdb5260e86aa4bff0f",
+    "rows": 1442,
+    "changes": 41,
+    "addresses": 32,
+    "ms": [
+      0.49304099999972095,
+      0.6149999999997817
+    ]
+  },
+  {
+    "id": "basin",
+    "sha256": "83dc68f47b5493103489d132c57603715ee01e0ab45345e2c9b2ac1658c7361a",
+    "rows": 1442,
+    "changes": 5,
+    "addresses": 16,
+    "ms": [
+      0.04191699999864795,
+      0.05137499999909778
+    ]
+  },
+  {
+    "id": "detail",
+    "sha256": "af7ad60ce5f4498468b2e4a894d3eba4ebb40629a38ffe4a53856bebc34e5c6e",
+    "rows": 1442,
+    "changes": 1,
+    "addresses": 16,
+    "ms": [
+      0.052958000000217,
+      0.06499999999505235
+    ]
+  }
+]

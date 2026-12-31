@@ -1,0 +1,6 @@
+8ee1e87deae1c153d73e3ab08523b46832704058d92a4ea4588a994da2fb806b  packages/rendering/src/lighting/index.ts
+81e08b97df3c6f95ef81c62bc29e2ea8c691c2d7116a12fcb1abd5087d758adb  packages/rendering/src/lighting/horizon.ts
+340fc59ed48a77377c46377e4ddc545c7fee9efb57444a72e8fe16eee230a8a3  packages/rendering/src/lighting/layers.ts
+f658fb103b5a56d1f5593ff69326d5fa7934151d816daafa7cc85c3c575a11c0  examples/rendering/spatial-scan/hybrid-renderer.ts
+ad93c05ff1c51a1eaf6939112ae92da25d64cf59024b21f335b938e425441b01  packages/rendering/tests/hybrid-lighting/h4-layers.test.ts
+dc7f1ef2a632e1b0c3ce5cf9fe0e5a45e6c2c06956a0066246870f7f20695541  packages/rendering/tests/hybrid-lighting/h4-horizon.test.ts

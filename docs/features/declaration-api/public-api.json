@@ -7034,6 +7034,7 @@
       "HostContext.writeBuffer",
       "HostContext.writeTexture",
       "HostModule.input",
+      "HostModule.releaseView",
       "ModelGlbOptions.encodePng",
       "ModelGlbOptions.finish",
       "ModelGlbOptions.paint",
@@ -7068,6 +7069,35 @@
       "lightKind",
       "sceneBuffers",
       "surfaceFlag"
+    ]
+  },
+  "@everlight/rendering/lighting": {
+    "type": ["Bindings", "CacheOptions", "LightEdit", "Ticket", "WorldBox"],
+    "declare": [
+      "capture",
+      "compose",
+      "direct",
+      "gradient",
+      "horizon",
+      "horizonExposure",
+      "irradiance",
+      "layers",
+      "progressive",
+      "reflection",
+      "refresh",
+      "visibility",
+      "volume"
+    ],
+    "analyze": ["allowance", "cellKey", "impact", "intersecting"],
+    "compile": ["project"],
+    "host": [
+      "cache",
+      "costWindow",
+      "host",
+      "memoryBudget",
+      "projector",
+      "readConfidence",
+      "readLayers"
     ]
   },
   "@everlight/rendering/integration": {
@@ -7226,6 +7256,7 @@
       "Encoder.raster",
       "Encoder.read",
       "Encoder.submit",
+      "Encoder.submitPending",
       "Handle",
       "RecordingDevice.begin",
       "RecordingDevice.clear",

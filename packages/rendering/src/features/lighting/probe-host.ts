@@ -82,7 +82,7 @@ const axes: readonly (readonly [Vec3, Vec3, Vec3])[] = [
 ]
 /** Distance of the near plane of a capture, m. */
 const near = 0.02
-const matrices = axes.map(([right, up, forward]) =>
+export const probeMatrices = axes.map(([right, up, forward]) =>
   // Columns. Reversed depth with an infinite far plane, like the camera.
   [0, 1, 2].flatMap((k) => [right[k], up[k], 0, forward[k]]).concat([0, 0, near, 0]),
 )
@@ -254,7 +254,7 @@ export function probeHost(): HostModule {
         case 'face':
           return state.active.includes(index) ? 1 : 0
         case 'matrix':
-          return matrices[index]
+          return probeMatrices[index]
         case 'corner':
           return corner(state, settings, index)
         default: {

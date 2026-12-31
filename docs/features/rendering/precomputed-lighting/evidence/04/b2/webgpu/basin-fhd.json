@@ -1,0 +1,36 @@
+{
+  "schema": "lighting.score.1",
+  "observation": "basin-fhd",
+  "api": "webgpu",
+  "build": "d0bf47569829f6744ffe946522db15f222cf798900544d6b1a521f33e2a8d1a2",
+  "inputs": [
+    "b538abd4331a43e07ce30ae2c8ed9eab83cafa394959e2e2049787326431d957",
+    "db5bac8deae5e854c852b8a89f39734a8855a1a3df293bb391ef019797e4631f",
+    "3c4f1456f67a04dffbee0fc8d56845da4fe6693f4c64f103d42a78e68242bb60"
+  ],
+  "coverage": {
+    "visible": 879962,
+    "covered": 0,
+    "mismatchesA": 15,
+    "mismatchesB": 15,
+    "completedMs": 2008.4449999928474,
+    "provenance": "not measured",
+    "ratio": 0
+  },
+  "regions": {
+    "full": {
+      "total": {
+        "base": 0.008823795519950892,
+        "next": 0.007668292341886485,
+        "noise": 0.0047455746468538975,
+        "signal": 1893623292.938116
+      },
+      "indirect": {
+        "base": 1,
+        "next": 0.7258465282369156,
+        "noise": 0.4811755510060219,
+        "signal": 981464.5480579719
+      }
+    }
+  }
+}

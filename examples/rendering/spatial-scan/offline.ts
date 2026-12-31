@@ -24,6 +24,8 @@ import {
 } from '@everlight/rendering/offline'
 import { desertCamera, desertWorld, rangeMetres } from './desert'
 import { structureCamera, structureWorld } from './structure'
+import type { Bindings } from '@everlight/rendering/lighting'
+import type { FixedFrame } from '@everlight/rendering/offline'
 
 export type ScanOptions = {
   time?: number
@@ -249,6 +251,36 @@ function observation(shot: 0 | 1, options: ScanOptions) {
   return { size, camera: { ...camera, aperture: 2, iso: 120, shutter: 1 / 32 }, time, frame }
 }
 
+// The same immutable observation can also be displayed with parameterised light values.
+// Keep the original film program and keys intact for the reference executor.
+const bindings = new WeakMap<FixedFrame, Bindings>()
+const seamMaterial = physicalMaterial('seam', lit(metal, amber, M.input('survey.seam')), {
+  doubleSided: true,
+})
+export function rasterBindings(frame: FixedFrame): Bindings {
+  const values = bindings.get(frame)
+  if (!values) return {}
+  const phase = (frame.time / 12) % 1
+  const strength = Number(values.inputs?.['survey.gain'] ?? 1)
+  const desert = !!values.materials
+  const sweep = Array.from({ length: 8 }, (_, i) => {
+    const angle = (i * Math.PI) / 4
+    const radius = (desert ? rangeMetres : 108) * phase
+    return {
+      kind: 'point' as const,
+      id: 'scan.' + i,
+      position: [
+        Math.cos(angle) * radius,
+        desert ? 1.1 : 72,
+        Math.sin(angle) * radius + (desert ? 0 : -60),
+      ] as Vec3,
+      color: desert ? amber : ice,
+      range: desert ? 6 : 14,
+      candela: strength * (desert ? 44 : 520) * Math.min(1, phase * 38, (1 - phase) * 7),
+    }
+  })
+  return { ...values, lights: [...values.lights!, ...sweep] }
+}
 /** Hold only one frozen world per player. Sampling a new camera must not copy the terrain. */
 export function scanPlayback() {
   let cached: { inputs: Record<string, unknown>; frozen: ReturnType<typeof scanFrame> } | undefined
@@ -264,7 +296,9 @@ export function scanPlayback() {
       )
     ) {
       const view = observation(shot, options)
-      return reframeFrame(cached.frozen, { camera: view.camera, time: view.time, frame, shutter })
+      const moved = reframeFrame(cached.frozen, { camera: view.camera, time: view.time, frame, shutter })
+      bindings.set(moved, bindings.get(cached.frozen)!)
+      return moved
     }
     const frozen = scanFrame(shot, options)
     cached = { inputs, frozen }
@@ -310,7 +344,7 @@ export function scanFrame(shot: 0 | 1, options: ScanOptions = {}) {
       },
     },
   }
-  return freezeFrame(scene, {
+  const frozen = freezeFrame(scene, {
     time,
     frame,
     shutter: options.shutter,
@@ -319,4 +353,29 @@ export function scanFrame(shot: 0 | 1, options: ScanOptions = {}) {
     sky,
     maxTriangles: options.maxTriangles,
   })
+  const seam = options.seam ?? 6500
+  const line = Array.from({ length: 8 }, (_, i) => {
+    const y = 5.5 + 2.25 * i
+    const q = Math.abs(y - 14.39) / (y > 14.39 ? 8.52 : 10.45)
+    return {
+      kind: 'point' as const,
+      id: 'seam.' + i,
+      position: [0, y, 2.34 - 2.08 * q] as Vec3,
+      color: amber,
+      range: 3,
+      candela: 0.035 * seam,
+    }
+  })
+  bindings.set(
+    frozen,
+    shot === 1
+      ? {
+          materials: [seamMaterial],
+          inputs: { 'survey.seam': seam },
+          immediate: ['survey.seam'],
+          lights: [sun, ...line],
+        }
+      : { inputs: { 'survey.gain': options.gain ?? 1 }, lights: [sun] },
+  )
+  return frozen
 }

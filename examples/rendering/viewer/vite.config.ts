@@ -6,6 +6,7 @@ const source = (path: string) =>
 const entries = {
   '': 'index.ts',
   '/features': 'features/index.ts',
+  '/lighting': 'lighting/index.ts',
   '/material': 'features/material/index.ts',
   '/host': 'host/index.ts',
   '/webgpu': 'device/webgpu/index.ts',

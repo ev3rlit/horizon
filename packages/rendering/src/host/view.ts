@@ -1068,6 +1068,10 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           fill: uploads.now,
           count,
         })
+        // A policy may explicitly order low-priority passes after presentation.
+        // Preserve one timing interval set and one adoption for the logical frame.
+        if (step.kind === 'pass' && plan.passes[step.index].pass.type === 'present'
+          && step !== scheduled.steps.at(-1) && !shared && !selection) encoder.submitPending?.()
         if (step.kind === 'pass')
           cpu.set(step.pass, (cpu.get(step.pass) ?? 0) + performance.now() - before)
       }
@@ -1227,7 +1231,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
 
   async function capture(
     resource: Id,
-    at: Readonly<{ mip?: number; layer?: number }> = {},
+    at: Readonly<{ mip?: number; layer?: number; region?: import('../device/types').Rect }> = {},
   ): Promise<Pixels> {
     const { core, ready, roomOf, rooms } = current()
     if (!host.ready() || !last || last.scheduled.state.plan !== ready.plan)
@@ -1267,6 +1271,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       storage.shape.kind === 'texture'
         ? { texture: handle as DeviceTexture, mip, layer }
         : (handle as DeviceBuffer),
+      at.region,
     )
     encoder.submit()
     return pixels
@@ -1363,6 +1368,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     dispose() {
       if (disposed) return
       disposed = true
+      for (const [module, value] of states) module.releaseView?.(value)
+      states.clear()
       serial++
       instance?.core.retention?.forget(identity)
       frozen?.retire()
@@ -1391,6 +1398,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       timing = null
       shown = ''
       shownWorld = null
+      for (const [module, value] of states) module.releaseView?.(value)
       states = new Map<HostModule, unknown>()
       readbacks.clear()
     },

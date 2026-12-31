@@ -868,6 +868,12 @@ class Recording implements Encoder {
     this.device.finish(this.staging)
   }
 
+  submitPending(): void {
+    this.assertOpen()
+    this.flush()
+    this.device.gpu.flush()
+  }
+
   submit(): void {
     this.assertOpen()
     this.open = false

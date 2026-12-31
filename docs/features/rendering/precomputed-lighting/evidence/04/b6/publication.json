@@ -1,0 +1,1228 @@
+[
+  {
+    "id": "tower-fhd",
+    "api": "webgl2",
+    "host": "standalone",
+    "size": [
+      1080,
+      1920
+    ],
+    "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+    "shots": [
+      {
+        "label": "still",
+        "key": "03f1ef2f15de63c6bd82e5a52fc80fda51cacfdbd9eaffb1bca2dd0944a74769",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2682.039999961853,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 147230052,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 22.892583,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "edit",
+        "key": "6d3d4a35c1edb2ba675d30b5a3c4b37c24eab92ab04f4ed1188b692bb495f667",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2927.9699999690056,
+        "overdue": 10,
+        "starved": 0,
+        "allocatedBytes": 147230052,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 22.932166,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "399889517883f53db894023b33d6dc1cb6e09efc636a43bb2e0c5228edf18d8c",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3565.1199999451637,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 147230052,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 22.932499,
+        "refreshGpuMs": null
+      }
+    ]
+  },
+  {
+    "id": "tower-fhd",
+    "api": "webgpu",
+    "host": "standalone",
+    "size": [
+      1080,
+      1920
+    ],
+    "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+    "shots": [
+      {
+        "label": "still",
+        "key": "03f1ef2f15de63c6bd82e5a52fc80fda51cacfdbd9eaffb1bca2dd0944a74769",
+        "published": 2,
+        "bound": 2,
+        "demanded": 16,
+        "oldestMs": 2750.8050000071526,
+        "overdue": 14,
+        "starved": 0,
+        "allocatedBytes": 152840540,
+        "lightingBytes": 631880,
+        "mainGpuMs": 13.500416,
+        "mainP95": 13.762559999999999,
+        "refreshGpuMs": null,
+        "step": 7
+      },
+      {
+        "label": "edit",
+        "key": "6d3d4a35c1edb2ba675d30b5a3c4b37c24eab92ab04f4ed1188b692bb495f667",
+        "published": 2,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3057.8349999785423,
+        "overdue": 7,
+        "starved": 0,
+        "allocatedBytes": 152840540,
+        "lightingBytes": 631880,
+        "mainGpuMs": 13.43488,
+        "mainP95": 13.76256,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "399889517883f53db894023b33d6dc1cb6e09efc636a43bb2e0c5228edf18d8c",
+        "published": 2,
+        "bound": 2,
+        "demanded": 16,
+        "oldestMs": 3654.8949999809265,
+        "overdue": 13,
+        "starved": 0,
+        "allocatedBytes": 152840540,
+        "lightingBytes": 631880,
+        "mainGpuMs": 13.172736,
+        "mainP95": 13.76256,
+        "refreshGpuMs": null
+      }
+    ]
+  },
+  {
+    "id": "basin-fhd",
+    "api": "webgl2",
+    "host": "standalone",
+    "size": [
+      1920,
+      1080
+    ],
+    "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+    "shots": [
+      {
+        "label": "still",
+        "key": "46fa35abe685653b30d1ab5c8a62b4ea659bdfd9a62104e26f07699a80802713",
+        "published": 2,
+        "bound": 2,
+        "demanded": 16,
+        "oldestMs": 2350.510000050068,
+        "overdue": 14,
+        "starved": 0,
+        "allocatedBytes": 212556708,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 32.3005,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "edit",
+        "key": "b997f8a63bd95470d8e1a805bfbefe56e8683524754d3fb36592d091030bc537",
+        "published": 2,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3043.375,
+        "overdue": 13,
+        "starved": 0,
+        "allocatedBytes": 212556708,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 27.838874,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "bc0a9cc0c8764c37036b3b1ad013e1c2ad75b58316f619231ed5beeb848cfd90",
+        "published": 2,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3483.0800000429153,
+        "overdue": 13,
+        "starved": 0,
+        "allocatedBytes": 212556708,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 27.872625,
+        "refreshGpuMs": null,
+        "step": 8
+      }
+    ]
+  },
+  {
+    "id": "basin-fhd",
+    "api": "webgpu",
+    "host": "standalone",
+    "size": [
+      1920,
+      1080
+    ],
+    "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+    "shots": [
+      {
+        "label": "still",
+        "key": "46fa35abe685653b30d1ab5c8a62b4ea659bdfd9a62104e26f07699a80802713",
+        "published": 4,
+        "bound": 4,
+        "demanded": 16,
+        "oldestMs": 2221.5349999666214,
+        "overdue": 12,
+        "starved": 0,
+        "allocatedBytes": 218126172,
+        "lightingBytes": 614984,
+        "mainGpuMs": 8.585215999999999,
+        "mainP95": 9.502719999999998,
+        "refreshGpuMs": null,
+        "step": 6
+      },
+      {
+        "label": "edit",
+        "key": "b997f8a63bd95470d8e1a805bfbefe56e8683524754d3fb36592d091030bc537",
+        "published": 4,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2911.6700000166893,
+        "overdue": 11,
+        "starved": 0,
+        "allocatedBytes": 218126172,
+        "lightingBytes": 614984,
+        "mainGpuMs": 7.536639999999999,
+        "mainP95": 9.502719999999998,
+        "refreshGpuMs": 5.046272,
+        "step": 1
+      },
+      {
+        "label": "undo",
+        "key": "bc0a9cc0c8764c37036b3b1ad013e1c2ad75b58316f619231ed5beeb848cfd90",
+        "published": 4,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3338,
+        "overdue": 11,
+        "starved": 0,
+        "allocatedBytes": 218126172,
+        "lightingBytes": 614984,
+        "mainGpuMs": 8.519680000000001,
+        "mainP95": 9.502719999999998,
+        "refreshGpuMs": null,
+        "step": 6
+      }
+    ]
+  },
+  {
+    "id": "tower",
+    "api": "webgl2",
+    "host": "standalone",
+    "size": [
+      1280,
+      1920
+    ],
+    "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+    "shots": [
+      {
+        "label": "still",
+        "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3060.314999997616,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 169247652,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 26.098,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "edit",
+        "key": "1f21e298049f8db92a4df7a40b107ff2046e5cd283bcd89d985f1631cb6d6d14",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 4145.439999997616,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 169247652,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 26.098,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "653d7168ae5ba62b2e0893b9769c78c82adc0608447937af427a908946eb796b",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 4410.439999997616,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 169247652,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 26.098,
+        "refreshGpuMs": null
+      }
+    ]
+  },
+  {
+    "id": "tower",
+    "api": "webgpu",
+    "host": "standalone",
+    "size": [
+      1280,
+      1920
+    ],
+    "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+    "shots": [
+      {
+        "label": "still",
+        "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2264.064999997616,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 175883236,
+        "lightingBytes": 631880,
+        "mainGpuMs": 15.007744,
+        "mainP95": 15.269888,
+        "refreshGpuMs": null,
+        "step": 1
+      },
+      {
+        "label": "edit",
+        "key": "1f21e298049f8db92a4df7a40b107ff2046e5cd283bcd89d985f1631cb6d6d14",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3499.8050000071526,
+        "overdue": 7,
+        "starved": 0,
+        "allocatedBytes": 175883236,
+        "lightingBytes": 631880,
+        "mainGpuMs": 14.352384,
+        "mainP95": 15.269888,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "653d7168ae5ba62b2e0893b9769c78c82adc0608447937af427a908946eb796b",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 5753.295000016689,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 175883236,
+        "lightingBytes": 631880,
+        "mainGpuMs": 15.007744,
+        "mainP95": 15.269888,
+        "refreshGpuMs": null
+      }
+    ]
+  },
+  {
+    "id": "basin",
+    "api": "webgl2",
+    "host": "standalone",
+    "size": [
+      2582,
+      1080
+    ],
+    "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+    "shots": [
+      {
+        "label": "still",
+        "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+        "published": 3,
+        "bound": 3,
+        "demanded": 16,
+        "oldestMs": 2771.649999976158,
+        "overdue": 13,
+        "starved": 0,
+        "allocatedBytes": 253541460,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 28.266375,
+        "refreshGpuMs": null,
+        "step": 3
+      },
+      {
+        "label": "edit",
+        "key": "1d1fed73694efdc318688526830ed16f0609acaf48f19059beb7eda7438ca7f2",
+        "published": 3,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3233.4950000047684,
+        "overdue": 12,
+        "starved": 0,
+        "allocatedBytes": 253541460,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 28.266375,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "afbc21c6a59d1ff852f39c9bf15c1e912bcca4a3c51b8af0206bd89cfd4711ad",
+        "published": 4,
+        "bound": 3,
+        "demanded": 16,
+        "oldestMs": 4102.925000011921,
+        "overdue": 10,
+        "starved": 0,
+        "allocatedBytes": 253541460,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 22.784916,
+        "refreshGpuMs": null,
+        "step": 9
+      }
+    ]
+  },
+  {
+    "id": "basin",
+    "api": "webgpu",
+    "host": "standalone",
+    "size": [
+      2582,
+      1080
+    ],
+    "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+    "shots": [
+      {
+        "label": "still",
+        "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+        "published": 3,
+        "bound": 3,
+        "demanded": 16,
+        "oldestMs": 2015.0900000333786,
+        "overdue": 13,
+        "starved": 0,
+        "allocatedBytes": 261014804,
+        "lightingBytes": 614984,
+        "mainGpuMs": 10.027008,
+        "mainP95": 10.027008,
+        "refreshGpuMs": null,
+        "step": 6
+      },
+      {
+        "label": "edit",
+        "key": "1d1fed73694efdc318688526830ed16f0609acaf48f19059beb7eda7438ca7f2",
+        "published": 4,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3597.375,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 261014804,
+        "lightingBytes": 614984,
+        "mainGpuMs": 8.519680000000001,
+        "mainP95": 9.961471999999999,
+        "refreshGpuMs": null,
+        "step": 6
+      },
+      {
+        "label": "undo",
+        "key": "afbc21c6a59d1ff852f39c9bf15c1e912bcca4a3c51b8af0206bd89cfd4711ad",
+        "published": 5,
+        "bound": 5,
+        "demanded": 16,
+        "oldestMs": 3882.585000038147,
+        "overdue": 9,
+        "starved": 0,
+        "allocatedBytes": 261014804,
+        "lightingBytes": 614984,
+        "mainGpuMs": 8.126464,
+        "mainP95": 9.764864,
+        "refreshGpuMs": 1.5073279999999993,
+        "step": 3
+      }
+    ]
+  },
+  {
+    "id": "detail",
+    "api": "webgl2",
+    "host": "standalone",
+    "size": [
+      1400,
+      1960
+    ],
+    "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+    "shots": [
+      {
+        "label": "still",
+        "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+        "published": 2,
+        "bound": 2,
+        "demanded": 16,
+        "oldestMs": 2253.6050000190735,
+        "overdue": 14,
+        "starved": 0,
+        "allocatedBytes": 250990980,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 39.576749,
+        "refreshGpuMs": null,
+        "step": 7
+      },
+      {
+        "label": "edit",
+        "key": "1df901bb3551dc91b05bd4c876f878f0d0a888cfb45c1aa7e577818c0c0949c4",
+        "published": 3,
+        "bound": 3,
+        "demanded": 16,
+        "oldestMs": 3066.8050000071526,
+        "overdue": 13,
+        "starved": 0,
+        "allocatedBytes": 250990980,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 39.576749,
+        "refreshGpuMs": null,
+        "step": 3
+      },
+      {
+        "label": "undo",
+        "key": "c1aa6d20e4f3d6867409c1f8eb8b586e161b567c6ae09a562222f4fae04e26fb",
+        "published": 4,
+        "bound": 4,
+        "demanded": 16,
+        "oldestMs": 3618.7450000047684,
+        "overdue": 12,
+        "starved": 0,
+        "allocatedBytes": 250990980,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 28.982833,
+        "refreshGpuMs": null,
+        "step": 1
+      }
+    ]
+  },
+  {
+    "id": "detail",
+    "api": "webgpu",
+    "host": "standalone",
+    "size": [
+      1400,
+      1960
+    ],
+    "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+    "shots": [
+      {
+        "label": "still",
+        "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+        "published": 4,
+        "bound": 4,
+        "demanded": 16,
+        "oldestMs": 2198.9950000047684,
+        "overdue": 12,
+        "starved": 0,
+        "allocatedBytes": 258347476,
+        "lightingBytes": 614984,
+        "mainGpuMs": 10.027008,
+        "mainP95": 10.223616,
+        "refreshGpuMs": null,
+        "step": 6
+      },
+      {
+        "label": "edit",
+        "key": "1df901bb3551dc91b05bd4c876f878f0d0a888cfb45c1aa7e577818c0c0949c4",
+        "published": 5,
+        "bound": 5,
+        "demanded": 16,
+        "oldestMs": 4484.334999978542,
+        "overdue": 11,
+        "starved": 0,
+        "allocatedBytes": 258347476,
+        "lightingBytes": 614984,
+        "mainGpuMs": 9.895935999999999,
+        "mainP95": 10.354688000000001,
+        "refreshGpuMs": null,
+        "step": 6
+      },
+      {
+        "label": "undo",
+        "key": "c1aa6d20e4f3d6867409c1f8eb8b586e161b567c6ae09a562222f4fae04e26fb",
+        "published": 5,
+        "bound": 5,
+        "demanded": 16,
+        "oldestMs": 4999.035000026226,
+        "overdue": 11,
+        "starved": 0,
+        "allocatedBytes": 258347476,
+        "lightingBytes": 614984,
+        "mainGpuMs": 10.813440000000002,
+        "mainP95": 10.420224,
+        "refreshGpuMs": null,
+        "step": 6
+      }
+    ]
+  },
+  {
+    "id": "tower-fhd",
+    "api": "webgl2",
+    "host": "editor",
+    "size": [
+      1080,
+      1920
+    ],
+    "build": "5694ae247821c5f873ab81313e4ffa95b00928b1f017332fdd8fb15ebe3bbb8e",
+    "shots": [
+      {
+        "label": "still",
+        "key": "03f1ef2f15de63c6bd82e5a52fc80fda51cacfdbd9eaffb1bca2dd0944a74769",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2345.175000011921,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 147230052,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 27.325666,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "edit",
+        "key": "6d3d4a35c1edb2ba675d30b5a3c4b37c24eab92ab04f4ed1188b692bb495f667",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3516.975000023842,
+        "overdue": 10,
+        "starved": 0,
+        "allocatedBytes": 147230052,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 27.325666,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "399889517883f53db894023b33d6dc1cb6e09efc636a43bb2e0c5228edf18d8c",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 4578.009999990463,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 147230052,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 23.192499,
+        "refreshGpuMs": null
+      }
+    ],
+    "stillDifference": {
+      "changed": 0,
+      "max": 0,
+      "mean": 0
+    }
+  },
+  {
+    "id": "tower-fhd",
+    "api": "webgpu",
+    "host": "editor",
+    "size": [
+      1080,
+      1920
+    ],
+    "build": "5694ae247821c5f873ab81313e4ffa95b00928b1f017332fdd8fb15ebe3bbb8e",
+    "shots": [
+      {
+        "label": "still",
+        "key": "03f1ef2f15de63c6bd82e5a52fc80fda51cacfdbd9eaffb1bca2dd0944a74769",
+        "published": 2,
+        "bound": 2,
+        "demanded": 16,
+        "oldestMs": 2165.2199999690056,
+        "overdue": 14,
+        "starved": 0,
+        "allocatedBytes": 152840540,
+        "lightingBytes": 631880,
+        "mainGpuMs": 13.43488,
+        "mainP95": 13.631488,
+        "refreshGpuMs": null,
+        "step": 1
+      },
+      {
+        "label": "edit",
+        "key": "6d3d4a35c1edb2ba675d30b5a3c4b37c24eab92ab04f4ed1188b692bb495f667",
+        "published": 2,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2815.699999988079,
+        "overdue": 7,
+        "starved": 0,
+        "allocatedBytes": 152840540,
+        "lightingBytes": 631880,
+        "mainGpuMs": 13.041664,
+        "mainP95": 13.631488000000001,
+        "refreshGpuMs": null,
+        "step": 1
+      },
+      {
+        "label": "undo",
+        "key": "399889517883f53db894023b33d6dc1cb6e09efc636a43bb2e0c5228edf18d8c",
+        "published": 3,
+        "bound": 3,
+        "demanded": 16,
+        "oldestMs": 3857.0449999570847,
+        "overdue": 11,
+        "starved": 0,
+        "allocatedBytes": 152840540,
+        "lightingBytes": 631880,
+        "mainGpuMs": 13.565952,
+        "mainP95": 13.697023999999999,
+        "refreshGpuMs": null,
+        "step": 1
+      }
+    ],
+    "stillDifference": {
+      "changed": 0,
+      "max": 0,
+      "mean": 0
+    }
+  },
+  {
+    "id": "basin-fhd",
+    "api": "webgl2",
+    "host": "editor",
+    "size": [
+      1920,
+      1080
+    ],
+    "build": "5694ae247821c5f873ab81313e4ffa95b00928b1f017332fdd8fb15ebe3bbb8e",
+    "shots": [
+      {
+        "label": "still",
+        "key": "46fa35abe685653b30d1ab5c8a62b4ea659bdfd9a62104e26f07699a80802713",
+        "published": 6,
+        "bound": 6,
+        "demanded": 16,
+        "oldestMs": 2197.4599999785423,
+        "overdue": 10,
+        "starved": 0,
+        "allocatedBytes": 212556708,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 26.531958,
+        "refreshGpuMs": null,
+        "step": 8
+      },
+      {
+        "label": "edit",
+        "key": "b997f8a63bd95470d8e1a805bfbefe56e8683524754d3fb36592d091030bc537",
+        "published": 7,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2904.75,
+        "overdue": 8,
+        "starved": 0,
+        "allocatedBytes": 212556708,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 26.531958,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "bc0a9cc0c8764c37036b3b1ad013e1c2ad75b58316f619231ed5beeb848cfd90",
+        "published": 7,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3330.774999976158,
+        "overdue": 8,
+        "starved": 0,
+        "allocatedBytes": 212556708,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 26.531958,
+        "refreshGpuMs": null,
+        "step": 9
+      }
+    ],
+    "stillDifference": {
+      "changed": 54167,
+      "max": 20,
+      "mean": 0.052117412551440326
+    }
+  },
+  {
+    "id": "basin-fhd",
+    "api": "webgpu",
+    "host": "editor",
+    "size": [
+      1920,
+      1080
+    ],
+    "build": "5694ae247821c5f873ab81313e4ffa95b00928b1f017332fdd8fb15ebe3bbb8e",
+    "shots": [
+      {
+        "label": "still",
+        "key": "46fa35abe685653b30d1ab5c8a62b4ea659bdfd9a62104e26f07699a80802713",
+        "published": 4,
+        "bound": 4,
+        "demanded": 16,
+        "oldestMs": 2097.9300000071526,
+        "overdue": 12,
+        "starved": 0,
+        "allocatedBytes": 218126172,
+        "lightingBytes": 614984,
+        "mainGpuMs": 7.733248,
+        "mainP95": 11.075584000000001,
+        "refreshGpuMs": null,
+        "step": 6
+      },
+      {
+        "label": "edit",
+        "key": "b997f8a63bd95470d8e1a805bfbefe56e8683524754d3fb36592d091030bc537",
+        "published": 4,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2875.210000038147,
+        "overdue": 11,
+        "starved": 0,
+        "allocatedBytes": 218126172,
+        "lightingBytes": 614984,
+        "mainGpuMs": 7.143424,
+        "mainP95": 10.813440000000002,
+        "refreshGpuMs": null,
+        "step": 1
+      },
+      {
+        "label": "undo",
+        "key": "bc0a9cc0c8764c37036b3b1ad013e1c2ad75b58316f619231ed5beeb848cfd90",
+        "published": 5,
+        "bound": 4,
+        "demanded": 16,
+        "oldestMs": 3348.5400000214577,
+        "overdue": 9,
+        "starved": 0,
+        "allocatedBytes": 218126172,
+        "lightingBytes": 614984,
+        "mainGpuMs": 6.750208,
+        "mainP95": 10.813440000000002,
+        "refreshGpuMs": 0.9175040000000001,
+        "step": 1
+      }
+    ],
+    "stillDifference": {
+      "changed": 0,
+      "max": 0,
+      "mean": 0
+    }
+  },
+  {
+    "id": "tower",
+    "api": "webgl2",
+    "host": "editor",
+    "size": [
+      1280,
+      1920
+    ],
+    "build": "5694ae247821c5f873ab81313e4ffa95b00928b1f017332fdd8fb15ebe3bbb8e",
+    "shots": [
+      {
+        "label": "still",
+        "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2122.714999973774,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 169247652,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 26.505124,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "edit",
+        "key": "1f21e298049f8db92a4df7a40b107ff2046e5cd283bcd89d985f1631cb6d6d14",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3036.810000002384,
+        "overdue": 8,
+        "starved": 0,
+        "allocatedBytes": 169247652,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 26.289458,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "653d7168ae5ba62b2e0893b9769c78c82adc0608447937af427a908946eb796b",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3903.979999959469,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 169247652,
+        "lightingBytes": 615368,
+        "mainGpuMs": null,
+        "mainP95": 28.033041,
+        "refreshGpuMs": null
+      }
+    ],
+    "stillDifference": {
+      "changed": 0,
+      "max": 0,
+      "mean": 0
+    }
+  },
+  {
+    "id": "tower",
+    "api": "webgpu",
+    "host": "editor",
+    "size": [
+      1280,
+      1920
+    ],
+    "build": "5694ae247821c5f873ab81313e4ffa95b00928b1f017332fdd8fb15ebe3bbb8e",
+    "shots": [
+      {
+        "label": "still",
+        "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2236.7549999952316,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 175883236,
+        "lightingBytes": 631880,
+        "mainGpuMs": 14.876672000000001,
+        "mainP95": 15.138816,
+        "refreshGpuMs": null,
+        "step": 1
+      },
+      {
+        "label": "edit",
+        "key": "1f21e298049f8db92a4df7a40b107ff2046e5cd283bcd89d985f1631cb6d6d14",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2987.7950000166893,
+        "overdue": 7,
+        "starved": 0,
+        "allocatedBytes": 175883236,
+        "lightingBytes": 631880,
+        "mainGpuMs": 14.221312,
+        "mainP95": 15.138816,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "653d7168ae5ba62b2e0893b9769c78c82adc0608447937af427a908946eb796b",
+        "published": 0,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3590.6549999713898,
+        "overdue": 15,
+        "starved": 0,
+        "allocatedBytes": 175883236,
+        "lightingBytes": 631880,
+        "mainGpuMs": 14.155776,
+        "mainP95": 15.138816,
+        "refreshGpuMs": null
+      }
+    ],
+    "stillDifference": {
+      "changed": 0,
+      "max": 0,
+      "mean": 0
+    }
+  },
+  {
+    "id": "basin",
+    "api": "webgl2",
+    "host": "editor",
+    "size": [
+      2582,
+      1080
+    ],
+    "build": "5694ae247821c5f873ab81313e4ffa95b00928b1f017332fdd8fb15ebe3bbb8e",
+    "shots": [
+      {
+        "label": "still",
+        "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+        "published": 3,
+        "bound": 3,
+        "demanded": 16,
+        "oldestMs": 2333.5950000286102,
+        "overdue": 13,
+        "starved": 0,
+        "allocatedBytes": 253541460,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 26.579583,
+        "refreshGpuMs": null,
+        "step": 5
+      },
+      {
+        "label": "edit",
+        "key": "1d1fed73694efdc318688526830ed16f0609acaf48f19059beb7eda7438ca7f2",
+        "published": 3,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3146.0450000166893,
+        "overdue": 12,
+        "starved": 0,
+        "allocatedBytes": 253541460,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 26.579583,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "afbc21c6a59d1ff852f39c9bf15c1e912bcca4a3c51b8af0206bd89cfd4711ad",
+        "published": 3,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3681.5950000286102,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 253541460,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 26.579583,
+        "refreshGpuMs": null,
+        "step": 8
+      }
+    ],
+    "stillDifference": {
+      "changed": 47247,
+      "max": 19,
+      "mean": 0.02681933805739641
+    }
+  },
+  {
+    "id": "basin",
+    "api": "webgpu",
+    "host": "editor",
+    "size": [
+      2582,
+      1080
+    ],
+    "build": "5694ae247821c5f873ab81313e4ffa95b00928b1f017332fdd8fb15ebe3bbb8e",
+    "shots": [
+      {
+        "label": "still",
+        "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+        "published": 4,
+        "bound": 4,
+        "demanded": 16,
+        "oldestMs": 1986.4900000095367,
+        "overdue": 12,
+        "starved": 0,
+        "allocatedBytes": 261014804,
+        "lightingBytes": 614984,
+        "mainGpuMs": 8.126464000000002,
+        "mainP95": 9.437184000000002,
+        "refreshGpuMs": null,
+        "step": 6
+      },
+      {
+        "label": "edit",
+        "key": "1d1fed73694efdc318688526830ed16f0609acaf48f19059beb7eda7438ca7f2",
+        "published": 5,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 2978.6050000190735,
+        "overdue": 10,
+        "starved": 0,
+        "allocatedBytes": 261014804,
+        "lightingBytes": 614984,
+        "mainGpuMs": 8.126464,
+        "mainP95": 9.437183999999998,
+        "refreshGpuMs": 0.8519679999999994,
+        "step": 1
+      },
+      {
+        "label": "undo",
+        "key": "afbc21c6a59d1ff852f39c9bf15c1e912bcca4a3c51b8af0206bd89cfd4711ad",
+        "published": 5,
+        "bound": 0,
+        "demanded": 16,
+        "oldestMs": 3518.4449999928474,
+        "overdue": 16,
+        "starved": 0,
+        "allocatedBytes": 261014804,
+        "lightingBytes": 614984,
+        "mainGpuMs": 8.912896,
+        "mainP95": 9.437183999999998,
+        "refreshGpuMs": null,
+        "step": 6
+      }
+    ],
+    "stillDifference": {
+      "changed": 0,
+      "max": 0,
+      "mean": 0
+    }
+  },
+  {
+    "id": "detail",
+    "api": "webgl2",
+    "host": "editor",
+    "size": [
+      1400,
+      1960
+    ],
+    "build": "5694ae247821c5f873ab81313e4ffa95b00928b1f017332fdd8fb15ebe3bbb8e",
+    "shots": [
+      {
+        "label": "still",
+        "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+        "published": 2,
+        "bound": 2,
+        "demanded": 16,
+        "oldestMs": 2395.4700000286102,
+        "overdue": 14,
+        "starved": 0,
+        "allocatedBytes": 250990980,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 37.63925,
+        "refreshGpuMs": null,
+        "step": 8
+      },
+      {
+        "label": "edit",
+        "key": "1df901bb3551dc91b05bd4c876f878f0d0a888cfb45c1aa7e577818c0c0949c4",
+        "published": 3,
+        "bound": 3,
+        "demanded": 16,
+        "oldestMs": 3172.9200000166893,
+        "overdue": 13,
+        "starved": 0,
+        "allocatedBytes": 250990980,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 27.554583,
+        "refreshGpuMs": null
+      },
+      {
+        "label": "undo",
+        "key": "c1aa6d20e4f3d6867409c1f8eb8b586e161b567c6ae09a562222f4fae04e26fb",
+        "published": 3,
+        "bound": 3,
+        "demanded": 16,
+        "oldestMs": 3731.0199999809265,
+        "overdue": 13,
+        "starved": 0,
+        "allocatedBytes": 250990980,
+        "lightingBytes": 606728,
+        "mainGpuMs": null,
+        "mainP95": 28.118291,
+        "refreshGpuMs": null,
+        "step": 7
+      }
+    ],
+    "stillDifference": {
+      "changed": 0,
+      "max": 0,
+      "mean": 0
+    }
+  },
+  {
+    "id": "detail",
+    "api": "webgpu",
+    "host": "editor",
+    "size": [
+      1400,
+      1960
+    ],
+    "build": "5694ae247821c5f873ab81313e4ffa95b00928b1f017332fdd8fb15ebe3bbb8e",
+    "shots": [
+      {
+        "label": "still",
+        "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+        "published": 4,
+        "bound": 4,
+        "demanded": 16,
+        "oldestMs": 2123.6200000047684,
+        "overdue": 12,
+        "starved": 0,
+        "allocatedBytes": 258347476,
+        "lightingBytes": 614984,
+        "mainGpuMs": 9.8304,
+        "mainP95": 10.15808,
+        "refreshGpuMs": null,
+        "step": 6
+      },
+      {
+        "label": "edit",
+        "key": "1df901bb3551dc91b05bd4c876f878f0d0a888cfb45c1aa7e577818c0c0949c4",
+        "published": 4,
+        "bound": 4,
+        "demanded": 16,
+        "oldestMs": 2962.285000026226,
+        "overdue": 12,
+        "starved": 0,
+        "allocatedBytes": 258347476,
+        "lightingBytes": 614984,
+        "mainGpuMs": 10.289152,
+        "mainP95": 10.158080000000002,
+        "refreshGpuMs": 6.684672000000001,
+        "step": 9
+      },
+      {
+        "label": "undo",
+        "key": "c1aa6d20e4f3d6867409c1f8eb8b586e161b567c6ae09a562222f4fae04e26fb",
+        "published": 5,
+        "bound": 5,
+        "demanded": 16,
+        "oldestMs": 3524.1800000071526,
+        "overdue": 11,
+        "starved": 0,
+        "allocatedBytes": 258347476,
+        "lightingBytes": 614984,
+        "mainGpuMs": 10.027007999999999,
+        "mainP95": 10.223615999999998,
+        "refreshGpuMs": null,
+        "step": 6
+      }
+    ],
+    "stillDifference": {
+      "changed": 0,
+      "max": 0,
+      "mean": 0
+    }
+  }
+]

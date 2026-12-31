@@ -1,0 +1,102 @@
+{
+  "attempts": 20,
+  "failed": 4,
+  "errors": [
+    {
+      "name": "standalone-webgl2-tower-B-1-layers.json.gz",
+      "build": "7b014e7abf8f462a41a27c0fa3b32e192f066fd02b9efd5b0a399b6069f19af9",
+      "policy": "B",
+      "api": "webgl2",
+      "observation": "tower",
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: Invalid linear layer direct"
+      ],
+      "frame": {
+        "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+        "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+        "time": 7.68,
+        "size": [
+          1280,
+          1920
+        ]
+      },
+      "checked": {
+        "surface.u8": "26b8dd1552e58e8795f80091be714ca84f40127dd70d62b3c2841d06c8681bda",
+        "emission.f32": "2ab0daff76e37800ba78a818bf66b98b241abbdb8211e9b1b3910bad80912521"
+      },
+      "sha256": "9a10f9c77ff1385c75fe32e1617fb38669ed69e2b33d538c30c576b4cf4b404b"
+    },
+    {
+      "name": "standalone-webgl2-tower-fhd-B-1-layers.json.gz",
+      "build": "7b014e7abf8f462a41a27c0fa3b32e192f066fd02b9efd5b0a399b6069f19af9",
+      "policy": "B",
+      "api": "webgl2",
+      "observation": "tower-fhd",
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: Invalid linear layer direct"
+      ],
+      "frame": {
+        "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+        "viewKey": "03f1ef2f15de63c6bd82e5a52fc80fda51cacfdbd9eaffb1bca2dd0944a74769",
+        "time": 7.68,
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "checked": {
+        "surface.u8": "510e97d9cd86b2507b24eaa244d77e7d03522af4bc4152540efd3ff3e99c47bb",
+        "emission.f32": "1f51785e9c6f970f22738ed8464b8bf270ef85bb1563ec9fb67f99bdbe63f998"
+      },
+      "sha256": "cd1f100e3bead665424691913e7a135e21320309a72df2da46cf673a616f2691"
+    },
+    {
+      "name": "standalone-webgpu-tower-B-1-layers.json.gz",
+      "build": "7b014e7abf8f462a41a27c0fa3b32e192f066fd02b9efd5b0a399b6069f19af9",
+      "policy": "B",
+      "api": "webgpu",
+      "observation": "tower",
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: Invalid linear layer direct"
+      ],
+      "frame": {
+        "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+        "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+        "time": 7.68,
+        "size": [
+          1280,
+          1920
+        ]
+      },
+      "checked": {
+        "surface.u8": "26b8dd1552e58e8795f80091be714ca84f40127dd70d62b3c2841d06c8681bda",
+        "emission.f32": "e1ee3a8b0b316906885c024f7fa8ec734a467d1f0875ae301fc7a68437c4fba3"
+      },
+      "sha256": "95b876684cf225e330de132cbd1a03bc023c96a4da27b734270129df8efe402e"
+    },
+    {
+      "name": "standalone-webgpu-tower-fhd-B-1-layers.json.gz",
+      "build": "7b014e7abf8f462a41a27c0fa3b32e192f066fd02b9efd5b0a399b6069f19af9",
+      "policy": "B",
+      "api": "webgpu",
+      "observation": "tower-fhd",
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: Invalid linear layer direct"
+      ],
+      "frame": {
+        "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+        "viewKey": "03f1ef2f15de63c6bd82e5a52fc80fda51cacfdbd9eaffb1bca2dd0944a74769",
+        "time": 7.68,
+        "size": [
+          1080,
+          1920
+        ]
+      },
+      "checked": {
+        "surface.u8": "510e97d9cd86b2507b24eaa244d77e7d03522af4bc4152540efd3ff3e99c47bb",
+        "emission.f32": "f14c1a1c8661120410d68d17ef1dccf8e769d5466c0e0daa48a701a7349ae1c7"
+      },
+      "sha256": "fd36963f9a84d96f3fece882d21ffeaeed4ee43d00564f01448c2c3baeed286f"
+    }
+  ]
+}

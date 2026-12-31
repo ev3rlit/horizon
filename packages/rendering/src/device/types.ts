@@ -106,6 +106,8 @@ export interface Encoder {
   /** Draws a texture onto the canvas of the device. Values are display encoded already. With
    * `to` it covers only that part of the canvas and keeps what the same task drew elsewhere. */
   present(from: DeviceTexture, to?: Rect): void
+  /** Submit earlier commands without closing the logical frame or resolving its timers. */
+  submitPending?(): void
   submit(): void
 }
 export type Pixels = Readonly<{

@@ -6,6 +6,7 @@
     "paths": {
       "@everlight/rendering": ["./packages/rendering/src/index.ts"],
       "@everlight/rendering/offline": ["./packages/rendering/src/offline/index.ts"],
+      "@everlight/rendering/lighting": ["./packages/rendering/src/lighting/index.ts"],
       "@everlight/rendering/tracing": ["./packages/rendering/src/tracing/index.ts"],
       "@everlight/rendering/offline/node": ["./packages/rendering/src/offline/film/node.ts"],
       "@everlight/rendering/execution": ["./packages/rendering/src/features/field/execution.ts"],

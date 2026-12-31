@@ -1,0 +1,277 @@
+{
+  "id": "detail",
+  "api": "webgl2",
+  "host": "standalone",
+  "action": "edits",
+  "build": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+  "size": [
+    1400,
+    1960
+  ],
+  "at": "2026-12-31T04:49:59.275Z",
+  "images": [],
+  "errors": [],
+  "display": "unknown",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "open": {
+    "policy": "hybrid",
+    "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+    "api": "webgl2",
+    "first": "direct",
+    "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+    "size": [
+      1400,
+      1960
+    ],
+    "css": [
+      1400,
+      1960
+    ],
+    "ready": 9299.09500002861
+  },
+  "events": [
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 371.8100000023842
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 25.269999980926514
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 28.519999980926514
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 29.444999992847443
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 24.944999992847443
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 27.735000014305115
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 30.5799999833107
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 16.7849999666214
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 20.060000002384186
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 28.65499997138977
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 21.35999995470047
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 29.8299999833107
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 19.519999980926514
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 29.52000004053116
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 63.93000000715256
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 22.9099999666214
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 30.314999997615814
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 18.194999992847443
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 18.605000019073486
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 29.150000035762787
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 19.915000021457672
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 31.689999997615814
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 15.754999995231628
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 16.939999997615814
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 16.110000014305115
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 16.634999990463257
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 15.805000007152557
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 16.605000019073486
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 20.844999969005585
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 32.72999995946884
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 35.05000001192093
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 31.480000019073486
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 30.2049999833107
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 15.194999992847443
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 18.944999992847443
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 15.340000033378601
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 20.25
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 29.430000007152557
+    },
+    {
+      "name": "edit",
+      "key": "95308bef129a7679c8b726d37b6e51061e7d7aa1da889487a4b88d2d831950b6",
+      "policy": "hybrid",
+      "ms": 16.759999990463257
+    },
+    {
+      "name": "undo",
+      "key": "4e806b26a0762def8b5431f7e257bbafc8b597ceb7fe3fe1c4ee07f57d2589ba",
+      "policy": "hybrid",
+      "ms": 20.714999973773956
+    }
+  ],
+  "editToCompletionP95": 63.93000000715256,
+  "undoToCompletionP95": 31.689999997615814
+}

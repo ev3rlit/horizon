@@ -12,19 +12,42 @@ const forced = initial.get('api')
 const t = Number(initial.get('phase') ?? defaults.phase)
 const home = { travel: 0, dx: 0, dy: 0, zoom: 1, sunSide: 1, ...defaults }
 const startInFilm = initial.get('quality') === 'film'
+const initialShot: Shot = initial.get('view') === '2' ? 1 : 0
 const closeUp = initial.get('detail') === '1'
 const samples = clamp(Math.trunc(Number(initial.get('samples'))) || 32, 1, 128)
 
 const PrintView = lazy(() => import('./print-view'))
+const HybridView = lazy(() => import('./hybrid-view'))
 export function SpatialScan({ editor = false }: { editor?: boolean }) {
+  const [lighting, setLighting] = useState(['direct', 'hybrid'].includes(initial.get('renderer') ?? ''))
   const [printing, setPrinting] = useState(initial.get('quality') === 'path')
-  const [selection, setSelection] = useState<Shot>(initial.get('view') === '2' ? 1 : 0)
+  const [selection, setSelection] = useState<Shot>()
+  function leaveLighting(shot: Shot, print: boolean) {
+    setSelection(shot)
+    setLighting(false)
+    setPrinting(print)
+  }
+  if (lighting)
+    return (
+      <Suspense fallback={<div className="spatial-scan">조명 화면을 여는 중…</div>}>
+        <HybridView
+          initialShot={selection}
+          onLive={(shot) => leaveLighting(shot, false)}
+          onClose={(shot) => leaveLighting(shot, true)}
+        />
+      </Suspense>
+    )
   return printing ? (
     <Suspense fallback={<div className="spatial-scan">촬영 문서를 여는 중…</div>}>
-      <PrintView shot={selection} onClose={() => setPrinting(false)} />
+      <PrintView shot={selection ?? initialShot} onClose={() => setPrinting(false)} />
     </Suspense>
   ) : (
     <LiveScan
+      shot={selection ?? initialShot}
+      onLighting={(shot) => {
+        setSelection(shot)
+        setLighting(true)
+      }}
       editor={editor}
       onPrint={(shot) => {
         setSelection(shot)
@@ -34,14 +57,24 @@ export function SpatialScan({ editor = false }: { editor?: boolean }) {
   )
 }
 
-function LiveScan({ editor, onPrint }: { editor: boolean; onPrint: (shot: Shot) => void }) {
+function LiveScan({
+  editor,
+  shot,
+  onPrint,
+  onLighting,
+}: {
+  editor: boolean
+  shot: Shot
+  onPrint: (shot: Shot) => void
+  onLighting: (shot: Shot) => void
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const timeline = useRef<HTMLInputElement>(null)
   const meter = useRef<HTMLOutputElement>(null)
   const motion = useRef({
     ...home,
     phase: Number.isFinite(t) ? clamp(t, 0, 1) : defaults.phase,
-    shot: (initial.get('view') === '2' ? 1 : 0) as Shot,
+    shot,
     paused: startInFilm || initial.get('still') === '1',
     film: startInFilm,
   })
@@ -297,6 +330,7 @@ function LiveScan({ editor, onPrint }: { editor: boolean; onPrint: (shot: Shot) 
               <button aria-pressed={ui.film} onClick={toggleFilm}>
                 고화질 렌더 (F)
               </button>
+              <button onClick={() => onLighting(ui.shot)}>하이브리드 조명</button>
               <button onClick={() => onPrint(ui.shot)}>패스 트레이싱 비교</button>
               {ui.film && (
                 <>
