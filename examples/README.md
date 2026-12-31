@@ -21,6 +21,8 @@
 
 [TALUS 픽업트럭](../docs/features/procedural-modeling/pickup.ko.md)은 `npm run play:pickup` 후 [4178](http://127.0.0.1:4178/)에서 엽니다. 후방 ¾ 시점에서 **적재함 길이**를 늘리고, 바퀴와 테일게이트가 어떻게 따라가는지 살펴보세요. `npm run pack:pickup`은 서버 없이 열 수 있는 `artifacts/pickup/standalone/Pickup.html`을 만듭니다.
 
+[그래픽 갤러리](../docs/features/graphics/v1/demos/showcase.ko.md)는 `npm run demo:graphics`로 실행합니다. [장면 목록](http://127.0.0.1:5198/rendering/demos/)의 렌더링 비교에서 [D25 거대 구조물](http://127.0.0.1:5198/rendering/demos/?d=D25)과 [D26 검은 사막](http://127.0.0.1:5198/rendering/demos/?d=D26)을 선택할 수 있습니다.
+
 [렌더링 예제](rendering/viewer/index.html)는 `npm run demo:rendering`으로 실행하고 [5192](http://127.0.0.1:5192/)에서 엽니다. 장면과 WebGPU·WebGL 2, 카메라, 디버그 뷰를 골라 패스별 GPU 시간을 볼 수 있습니다.
 
 > **주의:** 렌더링 예제는 개발 중이며 뷰어를 브라우저에서 열어 확인한 적이 없습니다. 개발 중 GPU가 멈춰 컴퓨터를 재부팅한 일이 있었고, 원인은 아직 모릅니다. 저장하지 않은 작업을 먼저 저장하고, 유력한 원인인 `physical/night` 장면은 열지 마세요. [자세한 기록](../docs/features/rendering/v1/progress.ko.md#gpu-멈춤)

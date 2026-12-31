@@ -119,9 +119,12 @@ export function showHud(
   action: (index: number) => void,
 ) {
   panel()
-  root.classList.toggle('embedded', item.id === 13)
-  for (const sel of ['#pause', 'label[for=pass]', '#replay', '#save', '#snap'])
-    q(sel).hidden = item.id === 13
+  const fixedScan = 'observation' in item
+  root.classList.toggle('embedded', item.id === 13 || fixedScan)
+  q('#pause').hidden = item.id === 13
+  q('label[for=size]').hidden = fixedScan
+  for (const sel of ['label[for=pass]', '#replay', '#save', '#snap'])
+    q(sel).hidden = item.id === 13 || fixedScan
   const expedition = item.id === 19 || item.id === 20
   q('#interact').hidden = true
   icon('boost', expedition ? 'brake' : 'boost', expedition ? '제동' : '빠르게 이동')
@@ -132,6 +135,7 @@ export function showHud(
     ...item.actions.map((label, index) => {
       const b = document.createElement('button')
       b.ariaLabel = label
+      if (fixedScan) b.title = label
       b.innerHTML = actionIcon(item.id, index)
       b.onclick = () => action(index)
       return b
@@ -141,6 +145,7 @@ export function showHud(
     const entry = catalogue.find((d) => d.id === id)!
     const a = thumbnail(id)
     a.ariaLabel = code(id) + ' ' + entry.title
+    if ('observation' in entry) a.title = a.ariaLabel
     a.href = link(id)
     if (id === item.id) a.ariaCurrent = 'page'
     a.onclick = (e) => {

@@ -5,6 +5,7 @@ import { room } from './room'
 import { coast } from './coast'
 import { life } from './life'
 import { expedition } from './expedition'
+import { scanChoices, scanModes } from '../spatial-scan/choices'
 export const demos: Demo[] = [...studio, sky, samples, room, wheel, coast, ...life, ...expedition].sort(
   (a, b) => a.id - b.id,
 )
@@ -40,5 +41,11 @@ export const copperbend = {
     '유역 실험',
   ],
 }
-export const catalogue = [...demos, passage, wilderness, basalt, copperbend].sort((a, b) => a.id - b.id)
+const spatialScans = scanChoices.map((shot) => ({
+  ...shot,
+  actions: [...scanModes.map((mode) => mode.label), shot.edit],
+}))
+export const catalogue = [...demos, passage, wilderness, basalt, copperbend, ...spatialScans].sort(
+  (a, b) => a.id - b.id,
+)
 export const code = (n: number) => 'D' + String(n).padStart(2, '0')

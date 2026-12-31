@@ -3,11 +3,12 @@ import { structureCamera, structureShader, structureWorld } from './structure'
 import { scanDocument } from './render'
 import { filmDocument } from './film'
 import { foundry, ash } from './filmSurfaces'
+import { scanChoices } from './choices'
 
 export const scans = [
   {
     id: 'structure',
-    name: '거대 구조물',
+    name: scanChoices[0].title,
     duration: 12,
     world: structureWorld,
     camera: structureCamera,
@@ -16,7 +17,7 @@ export const scans = [
   },
   {
     id: 'desert',
-    name: '검은 사막',
+    name: scanChoices[1].title,
     duration: 12,
     world: desertWorld,
     camera: desertCamera,

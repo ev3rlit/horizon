@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { checkScans } from './scan-check.mjs'
 
 const [api = 'webgpu', height = '540'] = process.argv.slice(2)
 const base = process.env.DEMO_BASE || 'http://127.0.0.1:5198/rendering/demos/'
@@ -83,7 +84,11 @@ async function select(page, id) {
   await click(page, '#list')
   await page.locator('#catalogue').waitFor()
   const thumbs = page.locator('#catalogue a img')
-  assert.equal(await thumbs.count(), 21)
+  const ids = await thumbs.evaluateAll((images) =>
+    images.map((img) => img.closest('a').ariaLabel.split(' ')[0]),
+  )
+  assert.equal(new Set(ids).size, ids.length)
+  assert.ok(ids.includes('D25') && ids.includes('D26'))
   await thumbs.evaluateAll((items) => Promise.all(items.map((img) => img.decode())))
   if (id === 'D04') await screen(page, 'catalogue')
   await click(page, '#catalogue a[aria-label^="' + id + ' "]')
@@ -189,6 +194,7 @@ try {
   report.replayed = zoomed
   await click(page, '#pause')
   await select(page, 'D04')
+  await checkScans(page, select, click, api)
   await select(page, 'D08')
   await explore(page, 'D08-desktop')
   // Passage has its own window and keyboard input. Navigate out of it from the child.

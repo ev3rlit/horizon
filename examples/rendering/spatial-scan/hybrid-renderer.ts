@@ -291,6 +291,9 @@ export function surveySession(
   }
   return {
     draw,
+    get report() {
+      return lastReport
+    },
     async inspect(x: number, y: number) {
       if (!view || !last || !lastReport) throw Error('No accepted frame')
       const key = last.viewKey

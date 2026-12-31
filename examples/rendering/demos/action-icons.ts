@@ -108,6 +108,8 @@ const symbols: Record<number, readonly (keyof typeof paths)[]> = {
   18: ['rain', 'roof', 'check', 'auto', 'all', 'skid', 'overhead'],
   19: ['auto', 'sample', 'camera', 'route', 'tire'],
   20: ['swap', 'shield', 'rain', 'layers', 'leaf', 'turn'],
+  25: ['layers', 'sun', 'bounce', 'hidden'],
+  26: ['layers', 'sun', 'bounce', 'swap'],
 }
 
 export function actionIcon(id: number, index: number): string {

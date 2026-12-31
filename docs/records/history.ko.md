@@ -455,6 +455,8 @@
 
 ## 인터페이스와 의도
 
+**공간 스캔 예제 선택 통합(2027-01-01).** 사용자는 거대 구조물과 검은 사막도 기존 예제처럼 목록에서 골라 볼 수 있도록 합치기로 했다. [그래픽 갤러리](../../examples/rendering/demos/gallery.ts)의 렌더링 비교와 [에디터 예제](../../packages/editor/src/main.tsx)가 [같은 두 장면](../../examples/rendering/spatial-scan/choices.ts)을 각각 연다. 갤러리에서는 D25와 D26으로 구분하고 기존 독립 실행 경로도 유지한다.
+
 **공간 스캔 구도 확정(2026-12-28).** 사용자가 선택한 두 시안은 01 거대 구조물과 02 검은 사막이다. 하나의 스캔 파동이 건축물의 단차와 모래의 높이를 각각 드러내도록 [별도 실행 예제](../../examples/rendering/spatial-scan/project.tsx)에서 구현한다. 세 구도와 생성 이미지는 [연출안](../features/examples/spatial-fui/scans/plan.ko.md)에 보관한다. 03 기계 표면은 구현 범위에서 제외한다.
 
 **Spatial FUI 예제 범위(2026-12-28).** 사용자 요청에 따라 별도 이야기나 기획안을 만들지 않고 첨부 이미지 1~3의 표면 신호선, 배열, 은박 등고선을 [실행 예제](../../examples/rendering/spatial-fui/project.tsx)로 구현한다. 같은 장면의 세 시점을 원본 크기로 렌더해 [실제 화면](../features/examples/spatial-fui/results.ko.md)을 확인한다.
