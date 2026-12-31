@@ -82,9 +82,13 @@
 
 **05 Ultra 잔여 검증 요청(2026-12-31).** 사용자가 실물 장치 시험은 계속 제외하고 병렬 처리 기준 미달과 정확한 할당량 측정 문제를 해결하도록 요청했다. [04의 성능 기준과 소진한 한도](../features/semantic-input/measurements.ko.md)는 유지한다. 05에서 두 문제에 해당하는 실행·측정 경로를 수정하고, [예열한 워커의 성능과 호스트·워커별 V8 누적량](../features/semantic-input/performance-verification.ko.md)을 별도로 검증했다.
 
+<a id="virtualized-representation"></a>
+
 ## Virtualized Representation
 
-**설계 요청(2026-12-31).** [첨부 원문](../features/virtualized-representation/original.ko.txt)을 보존한다. Mesh, Voxel, Point Cloud, Statistical Representation의 독립성·합성·가상화·관측별 선택을 헌법과 현행 엔진에 비추어 검토하고, 구현을 바꾸지 않은 상태에서 [피처 제안](../features/virtualized-representation/proposal.ko.md)을 작성한다.
+**설계 요청(2026-12-31).** 사용자가 전달한 [원문](../features/virtualized-representation/original.ko.txt)을 보존한다. Mesh, Voxel, Point Cloud, Statistical Representation의 독립성·합성·가상화·관측별 선택을 설계 헌법과 현행 코드에 비추어 검토한다. 기존 기능과 API를 우선 활용하고 기술적 타당성, 성능, 시각적 품질, 확장성, WebGPU 제약과 개발·검증 순서를 [피처 제안서](../features/virtualized-representation/proposal.ko.md)에 정리한다. 이 단계에서는 구현 코드를 변경하지 않는다.
+
+**제안.** [관측별 보존 조건](../features/virtualized-representation/proposal.ko.md#contract)과 [기존 읽기·장치 임대의 연결](../features/virtualized-representation/runtime.ko.md#residency)을 먼저 검증한다. 신규 API 후보와 수치 기준은 사용자 확정 사항에 포함하지 않는다.
 
 **후속 구현 요청(2026-12-31).** 최종 제안이 작성된 뒤 사용자가 별도 워크트리에서 P1-S를 포함한 P0~P4 전체를 03 Ultra로 한 번에 구현하도록 요청했다. 기존 선언형 구조와 함수 합성을 최대한 재사용하고 각 페이즈마다 검증한다. [구현과 검증 기록](../features/virtualized-representation/implementation.ko.md)에 실제 동작과 미검증 범위를 구분한다.
 

@@ -88,13 +88,13 @@
 
 - 표시별 신규 전송은 장치 경계에서 계측한다. 디스크·네트워크 읽기, 압축 해제량, CPU 사본, GPU 내부 복사와 장치 업로드를 나눠 보고한다. 이전에 끝낸 전송을 재사용한 경우 다시 쓰지 않는다.
 - `totalBytes` 안에 장치 캐시와 임시 자원이 들어간다. 호스트 총량에는 원본, 디코딩, 패킹 중 동시 생존과 이력이 들어간다. [Graphics v3 예산](../graphics/v3/execution.ko.md#budget)을 적용할 때 하위 한도를 더해 총량을 부풀리지 않는다. 현재 `far`의 `cacheBytes` 회계와 물리 임대를 동시에 같은 장치 할당으로 청구하지 않도록 통합 경로와 단독 경로를 구분한다.
-- 조명 캐시(설계 당시 작업본의 `lighting/cache.ts`)의 이중 뱅크·전용 무효화는 유지한다. 공동 한도에 비용과 기한을 노출한다. 표면·조명 캐시가 서로 소유한 슬롯을 직접 퇴거시키지 않는다. 정적 메시 전용 세션도 독립 활성화라면 실제 점유량을 상위에 보고한다.
+- [조명 캐시](../../../packages/rendering/src/lighting/cache.ts)의 이중 뱅크·전용 무효화는 유지한다. 공동 한도에 비용과 기한을 노출한다. 표면·조명 캐시가 서로 소유한 슬롯을 직접 퇴거시키지 않는다. 정적 메시 전용 세션도 독립 활성화라면 실제 점유량을 상위에 보고한다.
 
 <a id="revision"></a>
 
 ## 4. 편집·발행·실패의 순서
 
-기존 [Progressive 확정](../../../packages/engine/src/progressive/types.ts), [배치 차이](../../../packages/rendering/src/scene/changes.ts), 조명 영향(설계 당시 작업본의 `lighting/cache-edits.ts`)을 조합한다. 시각·그림자·편집이 같은 판을 필요로 하는 구간과 지연이 허용된 간접광을 나눈다. 게임 확정에 표시의 완료를 요구하지 않는다.
+기존 [Progressive 확정](../../../packages/engine/src/progressive/types.ts), [배치 차이](../../../packages/rendering/src/scene/changes.ts), [조명 영향](../../../packages/rendering/src/lighting/cache-edits.ts)을 조합한다. 시각·그림자·편집이 같은 판을 필요로 하는 구간과 지연이 허용된 간접광을 나눈다. 게임 확정에 표시의 완료를 요구하지 않는다.
 
 | 사건 | 폐기 또는 재검사 | 재사용할 수 있는 것 |
 | --- | --- | --- |
