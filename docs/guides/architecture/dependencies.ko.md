@@ -19,7 +19,7 @@
 
 | 패키지와 출처 | 고정 버전 | 용도 | 라이선스 |
 |---|---|---|---|
-| [@dimforge/rapier3d-compat](https://www.npmjs.com/package/@dimforge/rapier3d-compat/v/0.12.0) | 0.12.0 | 간접 개발 | Apache-2.0 |
+| [@dimforge/rapier3d-compat](https://www.npmjs.com/package/@dimforge/rapier3d-compat/v/0.12.0) | 0.12.0 | 개발·빌드 | Apache-2.0 |
 | [@electron-internal/extract-zip](https://www.npmjs.com/package/@electron-internal/extract-zip/v/1.0.11) | 1.0.11 | 간접 개발 | MIT |
 | [@electron/asar](https://www.npmjs.com/package/@electron/asar/v/4.3.4) | 4.3.4 | 개발·빌드 | MIT |
 | [@electron/get](https://www.npmjs.com/package/@electron/get/v/5.1.0) | 5.1.0 | 간접 개발 | MIT |
@@ -52,6 +52,7 @@
 | [@fontsource-variable/inter](https://www.npmjs.com/package/@fontsource-variable/inter/v/5.3.1) | 5.3.1 | 런타임 | OFL-1.1 |
 | [@fontsource/ibm-plex-mono](https://www.npmjs.com/package/@fontsource/ibm-plex-mono/v/5.3.2) | 5.3.2 | 런타임 | OFL-1.1 |
 | [@isaacs/nonrecursive-glob-match](https://www.npmjs.com/package/@isaacs/nonrecursive-glob-match/v/1.1.0) | 1.1.0 | 간접 개발 | BlueOak-1.0.0 |
+| [@noble/hashes](https://www.npmjs.com/package/@noble/hashes/v/2.5.1) | 2.5.1 | 런타임 | MIT |
 | [@oxc-project/types](https://www.npmjs.com/package/@oxc-project/types/v/0.161.0) | 0.161.0 | 간접 개발 | MIT |
 | [@rolldown/binding-android-arm-eabi](https://www.npmjs.com/package/@rolldown/binding-android-arm-eabi/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
 | [@rolldown/binding-android-arm64](https://www.npmjs.com/package/@rolldown/binding-android-arm64/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
@@ -101,6 +102,7 @@
 | [@typescript/typescript-win32-arm64](https://www.npmjs.com/package/@typescript/typescript-win32-arm64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
 | [@typescript/typescript-win32-x64](https://www.npmjs.com/package/@typescript/typescript-win32-x64/v/7.0.2) | 7.0.2 | 간접 개발 | Apache-2.0 |
 | [@vitejs/plugin-react](https://www.npmjs.com/package/@vitejs/plugin-react/v/6.3.1) | 6.3.1 | 개발·빌드 | MIT |
+| [ajv](https://www.npmjs.com/package/ajv/v/8.17.1) | 8.17.1 | 개발·빌드 | MIT |
 | [balanced-match](https://www.npmjs.com/package/balanced-match/v/4.0.4) | 4.0.4 | 간접 개발 | MIT |
 | [brace-expansion](https://www.npmjs.com/package/brace-expansion/v/5.1.4) | 5.1.4 | 간접 개발 | MIT |
 | [csstype](https://www.npmjs.com/package/csstype/v/3.2.4) | 3.2.4 | 간접 | MIT |
@@ -109,11 +111,14 @@
 | [electron](https://www.npmjs.com/package/electron/v/45.7.0) | 45.7.0 | 개발·빌드 | MIT |
 | [env-paths](https://www.npmjs.com/package/env-paths/v/3.0.0) | 3.0.0 | 간접 개발 | MIT |
 | [esbuild](https://www.npmjs.com/package/esbuild/v/0.28.2) | 0.28.2 | 개발·빌드 | MIT |
+| [fast-deep-equal](https://www.npmjs.com/package/fast-deep-equal/v/3.1.3) | 3.1.3 | 간접 개발 | MIT |
+| [fast-uri](https://www.npmjs.com/package/fast-uri/v/3.1.9) | 3.1.9 | 간접 개발 | BSD-3-Clause |
 | [fdir](https://www.npmjs.com/package/fdir/v/6.5.0) | 6.5.0 | 간접 개발 | MIT |
 | [fflate](https://www.npmjs.com/package/fflate/v/0.8.4) | 0.8.4 | 간접 개발 | MIT |
 | [fsevents](https://www.npmjs.com/package/fsevents/v/2.3.3) | 2.3.3 | 간접 개발 | MIT |
 | [glob](https://www.npmjs.com/package/glob/v/14.0.9) | 14.0.9 | 간접 개발 | BlueOak-1.0.0 |
 | [graceful-fs](https://www.npmjs.com/package/graceful-fs/v/4.2.12) | 4.2.12 | 간접 개발 | BlueOak-1.0.0 |
+| [json-schema-traverse](https://www.npmjs.com/package/json-schema-traverse/v/1.0.0) | 1.0.0 | 간접 개발 | MIT |
 | [jsonc-parser](https://www.npmjs.com/package/jsonc-parser/v/3.3.1) | 3.3.1 | 런타임 | MIT |
 | [lightningcss-android-arm64](https://www.npmjs.com/package/lightningcss-android-arm64/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
 | [lightningcss-darwin-arm64](https://www.npmjs.com/package/lightningcss-darwin-arm64/v/1.33.0) | 1.33.0 | 간접 개발 | MPL-2.0 |
@@ -147,6 +152,7 @@
 | [react-dom](https://www.npmjs.com/package/react-dom/v/19.3.1) | 19.3.1 | 런타임 | MIT |
 | [react-reconciler](https://www.npmjs.com/package/react-reconciler/v/0.34.0) | 0.34.0 | 런타임 | MIT |
 | [react](https://www.npmjs.com/package/react/v/19.3.1) | 19.3.1 | 런타임 | MIT |
+| [require-from-string](https://www.npmjs.com/package/require-from-string/v/2.0.2) | 2.0.2 | 간접 개발 | MIT |
 | [rolldown](https://www.npmjs.com/package/rolldown/v/1.4.0) | 1.4.0 | 간접 개발 | MIT |
 | [scheduler](https://www.npmjs.com/package/scheduler/v/0.28.0) | 0.28.0 | 간접 | MIT |
 | [semver](https://www.npmjs.com/package/semver/v/7.8.6) | 7.8.6 | 간접 개발 | ISC |
