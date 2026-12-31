@@ -333,10 +333,10 @@ test('multicore skill leads to a working automatic host and a serial override', 
   const section = md.split('<a id="policy"></a>')[1].split('###')[0]
   const blocks = [...section.matchAll(/^```ts\n([\s\S]*?)^```$/gm)]
   assert.equal(blocks.length, 2)
-  // Keep the example in package scope so both Node threads resolve the public imports.
+  // The worker registers its own source resolver for .mts, independently of the host.
   const temp = mkdtempSync(join(root, '.everlight-multicore-'))
   try {
-    writeFileSync(join(temp, 'village-worker.mjs'), blocks[0][1])
+    writeFileSync(join(temp, 'village-worker.mts'), blocks[0][1])
     writeFileSync(join(temp, 'main.mjs'), blocks[1][1])
     writeFileSync(
       join(temp, 'check.mjs'),
@@ -355,7 +355,7 @@ process.stdout.write(JSON.stringify(rows))
     const [auto, serial] = JSON.parse(run.stdout)
     assert.equal(auto.decision.origin.width[0], 'project')
     if (auto.decision.available >= 2) {
-      assert.ok(auto.decision.actual >= 2)
+      assert.ok(auto.decision.actual >= 2, JSON.stringify(auto.decision))
       assert.equal(auto.decision.activeSlots, auto.decision.actual)
       assert.equal(auto.execution.selected, 'resident')
     }

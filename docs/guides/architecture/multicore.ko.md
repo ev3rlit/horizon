@@ -20,7 +20,7 @@
 
 서버와 로컬 실행의 기준 런타임은 Node.js다. [Node와 Bun의 10,000틱 비교](../../features/execution-policy/steady/results.ko.md)에서 워커 준비와 실제 처리 시간을 따로 볼 수 있다. Bun 측정값은 참고 자료로만 사용한다.
 
-아래 두 파일은 Node에서 동작한다. 첫 파일을 `village-worker.mjs`로 저장한다. 등록된 사용자 코드가 세션별 상태를 전역에 남기지 않을 때만 호스트와 워커가 함께 `cpu.reuse()`를 선언한다. 생략하면 매 세션 종료 시 워커를 정리한다.
+저장소 루트에 첫 파일을 `village-worker.mts`로 저장한다. Node 워커는 `.mts` 진입점에서 `tsx`를 등록하므로 엔진을 빌드하기 전에도 공개 경로로 소스를 읽는다. 등록된 사용자 코드가 세션별 상태를 전역에 남기지 않을 때만 호스트와 워커가 함께 `cpu.reuse()`를 선언한다. 생략하면 매 세션 종료 시 워커를 정리한다.
 
 ```ts
 import * as cpu from 'everlight-engine/cpu'
@@ -30,7 +30,7 @@ import { residentWorker } from 'everlight-engine/worlds'
 node.serveNodeCpuWorker({ resident: residentWorker() }, cpu.reuse())
 ```
 
-두 번째 파일을 같은 폴더에서 실행한다. 프로젝트 기본값은 적응형이고, 플랜은 예산의 75%까지 사용한다. 첫 실행이 닫힌 뒤 같은 플랜을 직렬로 다시 연다.
+두 번째 파일을 같은 폴더에 `main.mjs`로 저장하고 `node --import tsx main.mjs`로 실행한다. 프로젝트 기본값은 적응형이고, 플랜은 예산의 75%까지 사용한다. 첫 실행이 닫힌 뒤 같은 플랜을 직렬로 다시 연다.
 
 ```ts
 import { clock, runtime, world } from 'everlight-engine'
@@ -45,7 +45,7 @@ const project = runtime.define(
   execution.policy(rules),
 )
 const plan = runtime.compile(project, execution.policy(cpu.scale(0.75)))
-const entry = new URL('./village-worker.mjs', import.meta.url)
+const entry = new URL('./village-worker.mts', import.meta.url)
 const host = execution.host(project, node.workers(entry, cpu.reuse()))
 try {
   for (const request of [

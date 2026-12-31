@@ -98,7 +98,7 @@ const twoWithinEachStage = pipe(sections, xs => c.flatMap(xs, pairs), build)
 | [Live Runtime](../live-authoring/contract.ko.md) | 대상·세대·권한, 재전송과 판 충돌, JSON-RPC 2.0과 네 전송 경로 | 원격 요청이 필요한 경우에만 사용한다. RPC 배치는 순차 실행이나 원자적 변경의 단위가 아니다. |
 | [Live Canvas](../live-authoring/implementation.ko.md) | 사용자는 전체 화면을 보고 외부 채팅에서 피드백한다. | 화면이 없거나 느려도 진행할 수 있는가. 명령 패널은 영상 편집 요소로 유지한다. |
 
-독립성은 **화면도 네트워크도 없는 실행**과 **모델링과 무관한 두 번째 소비자**로 시험한다. [합성 탐색](../composition-search/proposal.ko.md)은 어떤 식을 사용할지 찾고, [함수 합성 캔버스](../function-composition-canvas/proposal.ko.md)는 그 식을 편집한다. 이 기획은 주어진 식에서 어떤 중간 결과를 유효한 상태로 내놓을 수 있는지 다룬다.
+독립성은 **화면도 네트워크도 없는 실행**과 **모델링과 무관한 두 번째 소비자**로 시험한다. 합성할 식을 고를 때는 [함수의 입출력 타입으로 후보를 좁힐 수 있다](../capability-discovery/proposal.ko.md#18-타입-기반-합성-후보-탐색). 선택한 식은 [함수 합성 캔버스](../function-composition-canvas/proposal.ko.md)에서 편집한다. 이 기획은 주어진 식에서 어떤 중간 결과를 유효한 상태로 내놓을 수 있는지 다룬다.
 
 첫 버전에서는 범용 자바스크립트 중단·재개, 임의 메시·배치 분할, 효과의 자동 역연산, 여러 원본의 분산 트랜잭션, 새 전송 규격이나 전용 타임라인을 범위 밖에 둔다. [설계 헌법 5.1과 15.1](../../../rules/constitution/README.md)에 따라 기존 조합으로 실패한 반례가 있을 때만 기본 연산을 제안한다.
 
