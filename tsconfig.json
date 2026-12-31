@@ -12,6 +12,7 @@
       "@everlight/rendering/execution": ["./packages/rendering/src/features/field/execution.ts"],
       "@everlight/rendering/features": ["./packages/rendering/src/features/index.ts"],
       "@everlight/rendering/geometry-build": ["./packages/rendering/src/virtual/builder.ts"],
+      "@everlight/rendering/representation": ["./packages/rendering/src/representation/index.ts"],
       "@everlight/rendering/host": ["./packages/rendering/src/host/index.ts"],
       "@everlight/rendering/integration": ["./packages/rendering/src/integration/index.ts"],
       "@everlight/rendering/device": ["./packages/rendering/src/backend.ts"],

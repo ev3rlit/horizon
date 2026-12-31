@@ -6,6 +6,7 @@ export type { SubmissionReceipt } from '../host/view'
 import { stagedBy, acceptedByGroup } from '../far/session/binding'
 import { same } from '../ir/data'
 import { fault } from '../ir/fault'
+import { selections, type DisplayCut } from '../representation/session'
 
 /** One explicit display frame. The budget applies to the shared graph once. */
 export type DisplayGroupRequest = FrameInput &
@@ -13,6 +14,8 @@ export type DisplayGroupRequest = FrameInput &
     seq: number
     /** Pins one already prepared set of view inputs. Requires a receipt observer. */
     lease?: number
+    /** Immutable, already authorized per-view representation choices. */
+    selection?: DisplayCut
     views: readonly RenderView[]
     /** Additional camera cuts by view ID, independent of the group's global cut. */
     cuts?: Readonly<Record<string, boolean>>
@@ -41,7 +44,7 @@ export type GroupHooks = Readonly<{
 }>
 
 function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
-  const { lease } = request
+  const { lease, selection } = request
   if (lease !== undefined && (!Number.isSafeInteger(lease) || lease < 0 || !hooks?.onAccepted))
     throw mismatch()
   const { seq, time, delta, cut, cycleBudget } = request
@@ -62,10 +65,14 @@ function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
   if (cycleBudget !== undefined && (!Number.isSafeInteger(cycleBudget) || cycleBudget < 0))
     throw fault('cycleBudget', ['cycleBudget'], 'The shared budget must be a nonnegative integer.')
   const ids = views.map((v) => v.id)
+  selection?.check(seq, views)
   const staged = views.map((view) => {
     const display =
-      lease === undefined ? undefined : Object.freeze({ sequence: seq, view: view.id, lease })
-    if (display) stagedBy.set(display, { hooks: hooks!, views: ids })
+      lease === undefined && !selection
+        ? undefined
+        : Object.freeze({ sequence: seq, view: view.id, lease: lease ?? seq })
+    if (display && lease !== undefined) stagedBy.set(display, { hooks: hooks!, views: ids })
+    if (display && selection) selections.set(display, selection)
     return (view as View).stage(
       cuts[view.id] === true ? { time, delta: 0, cut: true } : { time, delta, cut },
       display,
@@ -104,10 +111,14 @@ function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
   const submissions: SubmissionReceipt[] = []
   const record = (receipt: SubmissionReceipt) => {
     submissions.push(receipt)
-    // The view isolates observer errors. Never lose evidence of a successful submission.
-    if (lease !== undefined) {
-      acceptedByGroup.set(receipt, hooks!)
-      hooks!.onAccepted(lease, receipt)
+    try {
+      selection?.accept(receipt)
+    } finally {
+      // The view isolates observer errors. Never lose evidence of a successful submission.
+      if (lease !== undefined) {
+        acceptedByGroup.set(receipt, hooks!)
+        hooks!.onAccepted(lease, receipt)
+      }
     }
   }
   let sharedDone = false
@@ -120,6 +131,7 @@ function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
     matches(r: DisplayGroupRequest) {
       return (
         r.lease === lease &&
+        r.selection === selection &&
         r.time === time &&
         r.delta === delta &&
         r.cut === cut &&
@@ -131,6 +143,7 @@ function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
     },
     run() {
       if (terminal) throw terminal
+      selection?.check(seq, views)
       if (!staged.every((item, index) => item.current(index < next)) || (pinned && !pinned()))
         throw mismatch()
       if (report) return report
@@ -138,6 +151,10 @@ function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
       const ticket = staged[0].core.retention?.reserve(staged.slice(next).map((v) => v.candidate))
       let running: StagedView | undefined
       try {
+        for (const view of staged.slice(next)) {
+          running = view
+          view.prefill?.(seq)
+        }
         if (producer && !sharedDone) {
           running = producer
           cycles = producer.submit(
@@ -150,6 +167,7 @@ function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
         }
         for (; next < staged.length; next++) {
           running = staged[next]
+          selection?.check(seq, views)
           if (pinned && !pinned()) throw mismatch()
           running.submit(
             { sequence: seq, phase: 'view', shared: new Set(running.shared.keys()), demanded, held },
@@ -169,6 +187,8 @@ function prepare(request: DisplayGroupRequest, hooks?: GroupHooks) {
           {
             seq,
             retry,
+            ...(error instanceof EngineFault &&
+              error.data.context.nextBoundary === true && { nextBoundary: true }),
             shared: sharedDone,
             accepted: views.slice(0, next).map((v) => v.id),
             submissions: Object.freeze(

@@ -103,6 +103,7 @@ export type StagedView = Readonly<{
   demand: ReadonlySet<Id>
   held: ReadonlySet<Id>
   current(accepted?: boolean): boolean
+  prefill?(sequence: number): void
   pinShared(): () => boolean
   submit(
     selection: FrameSelection,
@@ -852,6 +853,33 @@ export function createView(options: ViewOptions, host: ViewHost): View {
               [...shared.keys()].every((name) => saved[name] === cycles[name]) &&
               generations.every(([name, generation]) => generationOf(name) === generation)
             )
+          }
+        },
+        prefill(sequence) {
+          validate()
+          core.uploads.begin?.(sequence)
+          // Warm only isolated, persistent packed ranges. Keep a partial cold
+          // allocation across unsubmitted boundaries without running the graph.
+          const owner = far?.far?.residency
+          if (owner && far?.prefill && far.far) {
+            const limits = far.far.limits(plan.work?.policy.limits)
+            far.prefill(context.of(far), owner, (resource) => {
+              const room = at.rooms.find((r) => r.ids.length === 1 && r.ids[0] === resource && !r.shared)
+              const size = advance.sizes[resource]
+              if (
+                !room ||
+                !size ||
+                ready.resources.get(resource)?.resource.lifetime.kind !== 'persistent'
+              )
+                throw fault('storage', [resource], 'Cold prefill requires a dedicated persistent range.')
+              const shape = room.shape(size)
+              pool.admit([{ key: room.key, shape, grow: false, budget: room.budget }], limits)
+              const storage = pool.ensure(room.key, shape, undefined, false, room.budget)
+              return {
+                generation: storage.generation,
+                write: (offset, data) => uploads.now(storage, 0, { kind: 'buffer', offset }, data),
+              }
+            })
           }
         },
         submit(selection, budget, onSubmitted, ticket) {

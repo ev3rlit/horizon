@@ -81,6 +81,16 @@ export type TextureSize = Readonly<{ width: number; height: number; depth: numbe
  * which operations it offers. */
 export type HostModule = Readonly<{
   far?: import('../far/session/binding').FarBinding
+  /** Optional cold-start fill of inactive persistent far buffers. No draw is
+   * submitted until the complete ranges have been delivered and verified. */
+  prefill?(
+    context: HostContext,
+    budget: import('../representation/residency').Residency,
+    storage: (id: 'far.assets' | 'far.instances') => Readonly<{
+      generation: number
+      write(offset: number, data: Uint8Array): void
+    }>,
+  ): void
   id: Id
   /** Runs before scheduling, and once more before a new document or world takes effect, with
    * fresh view and world state. Each id must be unique among the modules of a renderer. */
@@ -95,6 +105,9 @@ export type HostModule = Readonly<{
 }>
 
 export type RendererOptions = Readonly<{
+  /** Share one hard upload allowance with representation pages. Groups open their own
+   * sequence. Before a standalone render call residency.begin(sequence) explicitly. */
+  residency?: import('../representation/residency').Residency
   /** Share identical packed scene vertices inside this permission and quality domain. */
   sharedVertices?: import('./vertices').VertexSharing
   execution?: import('../ir/types').ExecutionPolicy

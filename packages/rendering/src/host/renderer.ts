@@ -22,13 +22,14 @@ const createCore = (
   limits?: RendererOptions['deformationRetention'],
   vertices?: RendererOptions['sharedVertices'],
   generation = 1,
+  residency?: RendererOptions['residency'],
 ): Core => ({
   retention: limits && createRetention(device, limits),
   device,
   generation,
   pool: createStoragePool(device, vertices, generation),
   pipelines: createPipelineCache(device),
-  uploads: createUploads(device),
+  uploads: createUploads(device, residency),
   placeholders: createPlaceholders(device),
   shared: createSharedStates(),
 })
@@ -43,6 +44,10 @@ export function createRenderer(options: RendererOptions): Renderer {
       uploadBudget: String(uploadBudget),
     })
   const joined = joinModules(modules)
+  const shared = joined.far?.far?.residency
+  if (shared && options.residency && shared !== options.residency)
+    throw fault('farOwnership', ['residency'], 'A renderer must use one upload owner.')
+  const residency = shared ?? options.residency
   const views = new Map<string, View>()
   const worlds = new Map<string, WorldEntry>()
   /** Device frames that no measurement has arrived for. */
@@ -62,7 +67,7 @@ export function createRenderer(options: RendererOptions): Renderer {
     (!Number.isSafeInteger(vertices.maxBytes) || vertices.maxBytes < 0)
   )
     throw fault('outOfRange', ['sharedVertices', 'maxBytes'], 'Invalid vertex budget.')
-  let core = createCore(options.device, retention, vertices)
+  let core = createCore(options.device, retention, vertices, 1, residency)
   let disposed = false
   /** Set while the device is gone. */
   let gone: { recovery: Promise<void>; failure: unknown } | null = null
@@ -77,6 +82,7 @@ export function createRenderer(options: RendererOptions): Renderer {
     if (disposed || from !== core || gone) return
     const failure = fault('deviceLost', [], `The graphics device is gone: ${reason}`, { reason })
     joined.far?.far?.lost()
+    if (!shared) residency?.lose()
     for (const view of views.values()) view.forget()
     for (const world of worlds.values()) world.states = new Map()
     unmeasured.clear()
@@ -91,7 +97,7 @@ export function createRenderer(options: RendererOptions): Renderer {
       try {
         const device = await recover(reason)
         if (disposed) return
-        core = createCore(device, retention, vertices, core.generation + 1)
+        core = createCore(device, retention, vertices, core.generation + 1, residency)
         gone = null
         watch(core)
         for (const view of views.values()) view.revive()

@@ -106,15 +106,26 @@ export type Lease = Readonly<{
 
 /** A provider may decode a compressed blob or check its directory against its own schema. */
 export type PagePipeline = Readonly<{
+  /** Opt into completion-backed residency instead of legacy host-only stage callbacks.
+   * The grant scope and generation must match the publication owner. */
+  residency?: Readonly<{
+    owner: import('../../representation/residency').Residency
+    grant: import('../../engine').observation.Grant
+    at: number
+  }>
   decode?(page: Page, encoded: Uint8Array): Uint8Array
   /** Stage a range in inactive storage. A page becomes selectable only after all ranges succeed. */
   stage?(page: Page, offset: number, bytes: Uint8Array): void
   release?(page: Page): void
 }>
 export type Lookup = (page: Page) => Uint8Array | undefined
-export type FarRead = (
-  context: HostContext,
-) => Readonly<{ lease: Lease; choice: Choice; lookup: Lookup; feedback?(pages: readonly Page[]): void }>
+export type FarRead = (context: HostContext) => Readonly<{
+  lease: Lease
+  choice: Choice
+  lookup: Lookup
+  requireOutput?(part: Part): void
+  feedback?(pages: readonly Page[]): void
+}>
 export type SessionOptions = PagePipeline &
   Readonly<{
     select?(request: Request, world: RenderWorld, lookup: Lookup): readonly Choice[]
@@ -139,6 +150,8 @@ export type CacheStats = Readonly<{
   failed: number
   evicted: number
   transferred: number
+  /** Physical bytes for the entire current boundary, including packed draw data and other views. */
+  transfer?: Readonly<{ sequence: number; sent: number; direct: number; uploadBytes: number }>
   readCount: number
   peakBytes: number
   lastError?: EngineIssue

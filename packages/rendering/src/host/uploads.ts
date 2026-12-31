@@ -1,5 +1,6 @@
 import type { Device, DeviceBuffer, DeviceTexture, Rect } from '../device/types'
 import type { Storage } from './storage'
+import { fault } from '../ir/fault'
 
 /** Where a write goes inside one copy of a storage. */
 export type Place =
@@ -18,10 +19,11 @@ type Waiting = {
 
 /** Writes to the GPU. Deferred ones are made in order and in pieces, as the budget allows. */
 export type Uploads = Readonly<{
+  begin?(sequence: number): void
   now(storage: Storage, copy: number, place: Place, data: ArrayBufferView): void
   later(storage: Storage, copy: number, place: Place, data: ArrayBufferView, finish: () => void): void
-  /** Makes deferred writes for up to `budget` bytes and returns how many it wrote. It writes at
-   * least one piece while there is any budget, so a small one slows loading but never stops it. */
+  /** Returns the logical prefix written. A strict owner also charges physical padding
+   * and defers any indivisible word or row that does not fit the remaining allowance. */
   advance(budget: number): number
   pending(): number
   /** Bytes written since the last call. */
@@ -53,17 +55,59 @@ function overlaps(item: Waiting, storage: Storage, copy: number, place: Place, b
 }
 
 /** Creates the upload queue of one device. */
-export function createUploads(device: Device): Uploads {
+export function createUploads(
+  device: Device,
+  owner?: import('../representation/residency').Residency,
+): Uploads {
+  if (owner && !owner.accepts(device))
+    throw fault('deviceMismatch', ['residency'], 'The buffer owner is bound to a different device.')
   let queue: Waiting[] = []
   let written = 0
+  let boundary = -1
+  // GL keeps the vertex, index and RGBA32UI storage copies separate.
+  // For indirect-only records charge the host device write conservatively.
+  const copies = (storage: Storage) => {
+    if (!owner || device.language !== 'glsl' || storage.shape.kind !== 'buffer') return 1
+    const { usage } = storage.shape.description
+    return Math.max(
+      1,
+      Number(usage.includes('vertex')) +
+        Number(usage.includes('index')) +
+        Number(usage.includes('storage')),
+    )
+  }
+  const cost = (storage: Storage, place: Place, bytes: number) => {
+    if (
+      owner &&
+      device.language === 'glsl' &&
+      place.kind === 'buffer' &&
+      storage.shape.kind === 'buffer'
+    ) {
+      const desc = storage.shape.description
+      const tail =
+        desc.usage.includes('storage') && place.offset + bytes === desc.bytes
+          ? (16 - (desc.bytes % 16)) % 16
+          : 0
+      return copies(storage) * bytes + tail
+    }
+    return bytes
+  }
   const write = (storage: Storage, copy: number, place: Place, data: Uint8Array) => {
     if (storage.vertices && place.kind === 'buffer') {
-      storage.vertices.write(place.offset, data, (bytes) => {
-        written += bytes
-      })
+      const packedCost = (bytes: number) => cost(storage, { kind: 'buffer', offset: 0 }, bytes)
+      storage.vertices.write(
+        place.offset,
+        data,
+        (bytes) => {
+          written += packedCost(bytes)
+        },
+        owner && ((bytes) => owner.charge(packedCost(bytes))),
+      )
       return
     }
     const handle = storage.handles[copy]
+    const actual = cost(storage, place, data.byteLength)
+    owner?.charge(actual)
     if (place.kind === 'buffer') {
       device.writeBuffer(handle as DeviceBuffer, place.offset, data)
       remember(storage, place.offset, data)
@@ -71,14 +115,24 @@ export function createUploads(device: Device): Uploads {
       const { mip, layer, region } = place
       device.writeTexture({ texture: handle as DeviceTexture, mip, layer }, region, data)
     }
-    written += data.byteLength
+    written += actual
   }
   /** Writes the next piece of an entry and returns its size. */
   const step = (item: Waiting, budget: number): number => {
     const left = item.bytes.length - item.done
     if (item.place.kind === 'buffer') {
-      const size = Math.min(left, Math.max(4, Math.floor(budget / 4) * 4))
+      const limit = Math.min(budget, (owner?.remaining() ?? Infinity) / copies(item.storage))
+      if (owner && limit < 4) return 0
+      let size = Math.min(left, Math.max(4, Math.floor(limit / 4) * 4))
       const { offset } = item.place
+      if (
+        owner &&
+        cost(item.storage, { kind: 'buffer', offset: offset + item.done }, size) > owner.remaining()
+      ) {
+        // GL may expand the last partial texel. Defer it, not the entire prefix.
+        if (size <= 4) return 0
+        size -= 4
+      }
       write(
         item.storage,
         item.copy,
@@ -105,21 +159,62 @@ export function createUploads(device: Device): Uploads {
   const isCurrent = ({ storage, generation }: Waiting) =>
     storage.alive && storage.generation === generation
   const complete = (item: Waiting) => {
-    while (item.done < item.bytes.length) step(item, Infinity)
+    while (item.done < item.bytes.length)
+      if (!step(item, Infinity))
+        throw fault('executionBudget', ['uploadBytes'], 'Deferred overlap cannot fit.')
     item.finish()
   }
   return {
+    ...(owner && {
+      begin(sequence: number) {
+        owner.begin(sequence)
+        if (boundary !== sequence) {
+          written = 0
+          boundary = sequence
+        }
+      },
+    }),
     now(storage, copy, place, data) {
       const bytes = bytesOf(data)
       // An older write that still waits must not land on top of this one.
       const older = queue.filter((item) => overlaps(item, storage, copy, place, bytes.length))
       if (older.length) {
+        if (owner && !storage.vertices) {
+          const required = older.reduce(
+            (n, item) =>
+              isCurrent(item)
+                ? n +
+                  cost(item.storage, item.place, item.bytes.length) -
+                  copies(item.storage) * item.done
+                : n,
+            cost(storage, place, bytes.length),
+          )
+          if (required > owner.remaining())
+            throw fault(
+              'executionBudget',
+              ['residency', 'uploadBytes'],
+              'The overlap and its replacement must fit together.',
+              { required, remaining: owner.remaining() },
+            )
+        }
         queue = queue.filter((item) => !older.includes(item))
         for (const item of older) if (isCurrent(item)) complete(item)
       }
       write(storage, copy, place, bytes)
     },
     later(storage, copy, place, data, finish) {
+      if (owner) {
+        const minimum =
+          place.kind === 'texture'
+            ? data.byteLength / place.region.height
+            : cost(storage, { kind: 'buffer', offset: place.offset + data.byteLength - 4 }, 4)
+        if (minimum > owner.stats().uploadBytes)
+          throw fault(
+            'executionBudget',
+            ['uploadBytes'],
+            'Retile the upload to fit one complete word or row.',
+          )
+      }
       queue.push({
         storage,
         generation: storage.generation,
@@ -135,7 +230,13 @@ export function createUploads(device: Device): Uploads {
       while (queue.length && used < budget) {
         const [item] = queue
         if (isCurrent(item)) {
-          used += step(item, budget - used)
+          const allowed = Math.min(budget - used, owner?.remaining() ?? Infinity)
+          if (owner) {
+            const unit = item.place.kind === 'buffer' ? 4 : item.bytes.length / item.place.region.height
+            // Do not force even one row or word if a strict group has no room left.
+            if (allowed < unit) break
+          }
+          used += step(item, allowed)
           if (item.done < item.bytes.length) break
           item.finish()
         }

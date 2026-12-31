@@ -107,6 +107,7 @@ export function vertexBinding(
   let current: Version | undefined
   let draft: Uint8Array | undefined
   let report: ((bytes: number) => void) | undefined
+  let admit: ((bytes: number) => void) | undefined
   function flush(): readonly DeviceBuffer[] {
     if (state.lost) throw fault('deviceLost', [], 'Lost vertex device.')
     if (current && !draft) return current.handles
@@ -128,6 +129,7 @@ export function vertexBinding(
       const handle = device.createBuffer(shape)
       try {
         if (draft) {
+          admit?.(bytes.length)
           device.writeBuffer(handle, 0, bytes)
           state.uploads++
           report?.(bytes.length)
@@ -145,21 +147,27 @@ export function vertexBinding(
       if (current) drop(device, state, key, current)
       current = next
     }
-    report = draft = undefined
+    report = admit = draft = undefined
     return next.handles
   }
   return {
     flush,
-    write(offset: number, data: Uint8Array, account: (bytes: number) => void) {
+    write(
+      offset: number,
+      data: Uint8Array,
+      account: (bytes: number) => void,
+      reserve?: (bytes: number) => void,
+    ) {
       if (offset % 4 || data.byteLength % 4 || offset < 0 || offset + data.length > shape.bytes)
         throw fault('storage', ['scene.vertices'], 'Invalid vertex range.')
       draft ??= current?.bytes.slice() ?? new Uint8Array(shape.bytes)
       draft.set(data, offset)
       report = account
+      admit = reserve
     },
     release() {
       if (current) drop(device, state, key, current)
-      current = draft = report = undefined
+      current = draft = report = admit = undefined
     },
   }
 }

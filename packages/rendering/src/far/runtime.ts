@@ -29,6 +29,7 @@ export type FarSceneInputs = Readonly<{
   providers?: readonly Provider[]
   observe?: (view: string, table: Readonly<OwnerTable>) => void
   limits?: FarLimits
+  residency?: import('./session/types').PagePipeline['residency']
   execution?: ExecutionPolicy
 }>
 
@@ -109,6 +110,7 @@ export function bindFarScene(device: Device, document: Document, inputs: FarScen
   )
   const opened = createFarSession({ ...plan, far: linked }, providers, inputs.limits ?? farLimits, {
     ...farHierarchy(dirs),
+    residency: inputs.residency,
     module: farDrawHost(inputs.payload, inputs.observe),
   })
   if (!opened.ok) throw new EngineFault(opened.error)
@@ -144,7 +146,8 @@ export function bindFarScene(device: Device, document: Document, inputs: FarScen
       scope: { id: world.id, generation: 1 },
       source: sources.map((s) => s.key),
       clock: 'display',
-      at: time,
+      // An immutable source projection has its own tick. Display time may be fractional.
+      at: inputs.residency?.at ?? time,
       revision: seq + 1,
     }
     const ready = session.prepare(
