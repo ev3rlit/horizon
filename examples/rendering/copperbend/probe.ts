@@ -54,7 +54,7 @@ export function pick(land: Basin, eye: Pose, u: number, v: number, density: numb
   while (depth < 8500) {
     px = eye.x + dx * depth
     pz = eye.s + ds * depth
-    const above = eye.y + dy * depth - Math.max(0, land.height(px, pz))
+    const above = eye.y + dy * depth - land.fields.floor(px, pz)
     if (above <= 0.12) break
     depth += Math.max(0.25, Math.min(8, above * 0.29))
   }

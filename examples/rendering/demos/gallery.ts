@@ -34,9 +34,10 @@ export const copperbend = {
     '침엽수 능선',
     '계곡 상공',
     '들꽃 비탈',
-    '강가 솔숲',
-    '단풍 숲',
+    '물가 산책길',
+    '강둑 숲길',
     '강변 초원 하강',
+    '유역 실험',
   ],
 }
 export const catalogue = [...demos, passage, wilderness, basalt, copperbend].sort((a, b) => a.id - b.id)

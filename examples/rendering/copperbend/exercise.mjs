@@ -266,3 +266,135 @@ export async function exercise(page, tag) {
     shortcut,
   }
 }
+
+/** Same live controls and scene on both backends, with an immobile camera
+ * and no advancing wall clock during the field experiment. */
+export async function watershed(page, tag) {
+  const canvas = page.locator('#copperbend canvas')
+  await page.waitForFunction(
+    () => document.body.dataset.error || document.querySelector('canvas')?.dataset.ready,
+  )
+  const error = await page.evaluate(() => document.body.dataset.error)
+  if (error) throw Error(error)
+  const state = () => canvas.evaluate((c) => ({ ...c.dataset }))
+  const panel = page.locator('.catchment')
+  const site = () => panel.getAttribute('data-connected')
+  const action = async (selector) => {
+    const before = (await state()).frame
+    if (selector.startsWith('[')) await panel.locator(selector).click()
+    else await page.keyboard.press(selector)
+    await page.waitForFunction((f) => {
+      const canvas = document.querySelector('canvas')
+      return canvas.dataset.error || canvas.dataset.frame !== f
+    }, before)
+    const next = await state()
+    assert.equal(next.error, undefined)
+    return next
+  }
+  const shot = async (label) => {
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    )
+    const png = await canvas.screenshot({
+      style: '#copperbend :is(nav,.panel,.site-pin){visibility:hidden!important}',
+    })
+    await writeFile(join(output, tag + '-' + label + '.png'), png)
+    return png
+  }
+  if (await panel.isHidden()) await action('9')
+  assert.equal(await panel.getAttribute('data-site'), 'B')
+  await page.screenshot({ path: join(output, tag + '-controls.png') })
+  const start = await shot('start')
+  const baseline = await state()
+  await action('[data-high]')
+  assert.equal(await site(), 'false')
+  const closed = await shot('closed')
+  const opened = await action('[data-cut]')
+  assert.equal(await site(), 'true')
+  assert.equal(opened.total, baseline.total)
+  const change = difference(closed, await shot('connected'))
+  assert.ok(change.strong > 100, 'The spillway should visibly change the water surface')
+  await action('[data-cut]')
+  assert.equal(difference(closed, await shot('restored')).changed, 0)
+  await action('[data-cut]')
+  await action('[data-next="7"]')
+  await page.waitForFunction(() => document.querySelector('canvas').dataset.day === '7')
+  const after = await state()
+  assert.equal(after.day, '7')
+  assert.ok(Number(after.total) < Number(baseline.total))
+  await action('[data-low]')
+  const drained = await shot('drained')
+  assert.ok(difference(start, drained).strong > 100)
+  const modes = []
+  for (let i = 1; i <= 5; i++) {
+    const next = await action('[data-lens="' + i + '"]')
+    assert.equal(next.lens, String(i))
+    assert.equal(next.total, after.total)
+    assert.equal(next.trees, '0')
+    assert.equal(next.day, '7')
+    const png = await shot('mode' + i)
+    if (modes.length) assert.ok(difference(modes.at(-1), png).strong > 100)
+    modes.push(png)
+  }
+  await action('[data-lens="0"]')
+  assert.equal(difference(drained, await shot('return')).changed, 0)
+  const reset = await action('[data-reset]')
+  assert.equal(reset.day, '0')
+  assert.equal(reset.total, baseline.total)
+  assert.equal(difference(start, await shot('reset')).changed, 0)
+  await action('[data-site="A"]')
+  const grove = await shot('grove')
+  const gap = await action('[data-gap]')
+  assert.ok(Number(gap.total) < Number(baseline.total))
+  assert.ok(difference(grove, await shot('gap')).strong > 100)
+  await action('[data-reset]')
+  assert.equal(difference(grove, await shot('regrown')).changed, 0)
+  const mature = await action('0')
+  assert.equal(mature.years, '50')
+  assert.equal(mature.total, baseline.total)
+  const forest = await shot('forest')
+  await page.screenshot({ path: join(output, tag + '-formation.png') })
+  const bare = await action('[data-years="0"]')
+  assert.equal(bare.total, '0')
+  assert.equal(bare.trees, '0')
+  const growth = difference(forest, await shot('bare'))
+  assert.ok(growth.strong > 1000)
+  const early = await action('[data-years="10"]')
+  assert.ok(+early.total > 0 && +early.total < +mature.total)
+  await action('[data-years="50"]')
+  assert.equal(difference(forest, await shot('mature')).changed, 0)
+  const composition = await action('[data-lens="6"]')
+  assert.equal(composition.total, mature.total)
+  assert.equal(composition.trees, '0')
+  const mix = await shot('species')
+  await panel.locator('#form-rain').focus()
+  const wetter = await action('ArrowRight')
+  assert.ok(+wetter.broadleaf > +mature.broadleaf)
+  assert.ok(difference(mix, await shot('wetter')).strong > 1000)
+  await action('[data-lens="0"]')
+  await shot('wet-forest')
+  await action('[data-defaults]')
+  assert.equal(difference(forest, await shot('defaults')).changed, 0)
+  await panel.locator('#form-conifer').focus()
+  await action('End')
+  await panel.locator('#form-broadleaf').focus()
+  const abundant = await action('End')
+  assert.ok(+abundant.total > +mature.total)
+  assert.ok(difference(forest, await shot('abundant')).strong > 1000)
+  await action('[data-defaults]')
+  await action('[data-grow]')
+  await page.waitForFunction(() => document.querySelector('canvas').dataset.years === '10')
+  assert.equal((await state()).total, early.total)
+  await page.waitForFunction(() => document.querySelector('canvas').dataset.years === '50')
+  assert.equal((await state()).total, mature.total)
+  assert.equal(difference(forest, await shot('replay')).changed, 0)
+  return {
+    change,
+    growth,
+    firstDecade: Number(early.total),
+    abundant: Number(abundant.total),
+    initial: Number(baseline.total),
+    survivors: Number(after.total),
+    removed: Number(baseline.total) - Number(gap.total),
+  }
+}

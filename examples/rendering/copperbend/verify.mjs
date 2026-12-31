@@ -1,5 +1,5 @@
 import { writeFile } from 'node:fs/promises'
-import { exercise } from './exercise.mjs'
+import { exercise, watershed } from './exercise.mjs'
 import { replay, summarise } from './capture.mjs'
 import { join } from 'node:path'
 import { onDevice } from './browser.mjs'
@@ -15,7 +15,7 @@ if (
   !/^[1-8]$/.test(start)
 )
   throw Error('Expected api, height, shot list, tag and optional seed')
-if (!/^(live|exercise|pilot|[\d+.,:\-]+)$/.test(shots)) throw Error('Unexpected shot list')
+if (!/^(live|exercise|watershed|pilot|[\d+.,:\-]+)$/.test(shots)) throw Error('Unexpected shot list')
 await onDevice(async (browser) => {
   const url = (await bundle()) + '?seed=' + seed + '&api=' + api + '&h=' + h + '&view=' + start
   const height = Number(h),
@@ -64,9 +64,9 @@ await onDevice(async (browser) => {
     })
     return
   }
-  if (shots === 'exercise') {
+  if (shots === 'exercise' || shots === 'watershed') {
     await page.goto(url)
-    const report = await exercise(page, tag)
+    const report = await (shots === 'exercise' ? exercise : watershed)(page, tag)
     console.log(report)
     await writeFile(join(output, tag + '.json'), JSON.stringify(report, null, 2))
     return

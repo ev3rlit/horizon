@@ -5,6 +5,8 @@ import { flight, guided, groundView, overlook, duration, frameTime, vista, type 
 import { planting, type Planting } from './forest'
 import { inspectPlot, pick, type Plot } from './probe'
 import { seed } from './basin'
+import { fieldDesk } from './field-panel'
+import { type Site } from './flood'
 
 type Level = Awaited<ReturnType<typeof mount>>
 type Frame = Awaited<ReturnType<Level['draw']>>
@@ -95,11 +97,8 @@ function run(
   const undo: Planting[] = [],
     redo: Planting[] = []
   const state = (): Planting => ({ density, grass, farGrass, detail, surface })
-  let view = clamp(
-    Math.floor(Number(query.get('view') ?? root.parentElement?.dataset.view) || 1),
-    1,
-    cameras.length,
-  )
+  const entry = Math.floor(Number(query.get('view') ?? root.parentElement?.dataset.view) || 1)
+  let view = clamp(entry, 1, cameras.length)
   let path = view
   let pose = vista(land, view),
     time = 0
@@ -112,6 +111,24 @@ function run(
     profileAt = 0
   let drag:
     { id: number; left: number; top: number; yaw: number; pitch: number; moved: boolean } | undefined
+  const fields = fieldDesk(root, land, resetMeasurement, (at?: Site) => {
+    pose = at
+      ? {
+          x: at.x + 34,
+          y: Math.max(land.height(at.x + 34, at.s - 69) + 18, land.height(at.x, at.s) + 82),
+          s: at.s - 69,
+          yaw: -0.14,
+          pitch: -0.835,
+          fov: 0.91,
+        }
+      : { x: -95, y: 238, s: 136, yaw: 0.481, pitch: -0.58, fov: 0.94 }
+    time = track = 0
+    playing = false
+    suspended = true
+    view = at ? 9 : 10
+    path = 1
+    status()
+  })
   const dispose = () => {
     if (closed) return
     closed = true
@@ -137,7 +154,7 @@ function run(
     bar.hidden = hidden
     if (!hidden)
       wake = window.setTimeout(() => {
-        if (panel.help.hidden && panel.inspect.hidden) root.classList.add('idle')
+        if (panel.help.hidden && panel.inspect.hidden && panel.basin.hidden) root.classList.add('idle')
       }, 3300)
   }
   function status() {
@@ -151,7 +168,7 @@ function run(
           : '능선 비행 · Space'
     button('play').setAttribute('aria-label', button('play').title)
     cameras.forEach((name, i) => button(name).setAttribute('aria-pressed', String(i + 1 === view)))
-    for (const key of ['inspect', 'meter', 'help'] as const)
+    for (const key of ['inspect', 'meter', 'help', 'basin'] as const)
       button(key).setAttribute('aria-pressed', String(!panel[key].hidden))
     q('.progress').style.width = (100 * track) / duration + '%'
     root.dataset.playing = String(playing)
@@ -175,7 +192,7 @@ function run(
       metric('GPU 유효 표본', (summary?.gpuSamples ?? 0) + ' / ' + samples.length),
       metric('별도 대기', '미계측'),
       '<hr>',
-      metric('기준 배치', tree(shot.total)),
+      metric('현재 수목', tree(shot.total)),
       metric('이번 제출', tree(shot.trees)),
       metric('입체 가지', tree(rows.boughs)),
       metric('그중 잔가지 / 어린잎', tree(rows.twigs) + ' / ' + tree(rows.buds)),
@@ -267,6 +284,7 @@ function run(
     apply(entry)
   }
   function inspect(u = 0.435, v = 0.685) {
+    fields.close()
     playing = false
     suspended = true
     selected = pick(land, pose, u, v, density)
@@ -289,7 +307,14 @@ function run(
     prev = 0
   }
   function setView(n: number) {
+    fields.close()
     closeInspector()
+    if (n === 9 || n === 10) {
+      panel.help.hidden = panel.meter.hidden = true
+      fields.open(n === 10)
+      status()
+      return
+    }
     view = n
     path = n
     playing = false
@@ -307,7 +332,7 @@ function run(
       track = 0
       view = 0
       path = 1
-      suspended = false
+      suspended = !panel.basin.hidden
       status()
     }
     dirty = true
@@ -322,6 +347,7 @@ function run(
         suspended = true
       } else {
         closeInspector()
+        fields.close()
         if (track === duration || !track) {
           track = 0
           pose = guided(land, path, 0)
@@ -336,14 +362,24 @@ function run(
     }
     if (name === 'restart') {
       undo.length = redo.length = 0
+      land.fields.reset()
       apply(planting)
       setView(view || (groundView(path) || path === overlook ? path : 1))
+    }
+    if (name === 'basin') {
+      if (panel.basin.hidden) return setView(9)
+      fields.close()
+      resetMeasurement()
     }
     if (name === 'inspect') {
       if (panel.inspect.hidden) inspect()
       else closeInspector()
     }
     if (name === 'help') {
+      if (!panel.basin.hidden) {
+        fields.close()
+        resetMeasurement()
+      }
       if (!panel.inspect.hidden) closeInspector()
       panel.help.hidden = !panel.help.hidden
       if (innerWidth < 665) panel.meter.hidden = true
@@ -352,6 +388,7 @@ function run(
       panel.meter.hidden = !panel.meter.hidden
       if (innerWidth < 665) {
         panel.help.hidden = true
+        fields.close()
         closeInspector()
       }
       dirty = true
@@ -372,13 +409,13 @@ function run(
     const a = down('KeyW') - down('KeyS'),
       b = down('KeyD') - down('KeyA')
     const h = down('KeyE') - down('KeyQ')
-    const height = pose.y - Math.max(0, land.height(pose.x, pose.s))
+    const height = pose.y - land.fields.floor(pose.x, pose.s)
     const speed =
       ((down('ShiftLeft') || down('ShiftRight') ? 147 : height < 4 ? 3.1 : 32) * dt) /
       Math.max(1, Math.hypot(a, b, h))
     pose.x = clamp(pose.x + speed * (a * Math.sin(pose.yaw) + b * Math.cos(pose.yaw)), -2700, 2700)
     pose.s = clamp(pose.s + speed * (a * Math.cos(pose.yaw) - b * Math.sin(pose.yaw)), -1360, 4520)
-    const floor = Math.max(0, land.height(pose.x, pose.s))
+    const floor = land.fields.floor(pose.x, pose.s)
     pose.y = clamp((height < 4 && !h ? floor + height : pose.y) + h * speed, floor + 1.25, 1760)
   }
   window.addEventListener(
@@ -417,7 +454,7 @@ function run(
         Slash: 'help',
       }
       if (key[event.code]) act(key[event.code])
-      else if (/^(Digit|Numpad)[1-8]$/.test(event.code)) setView(Number(event.code.at(-1)))
+      else if (/^(Digit|Numpad)[0-9]$/.test(event.code)) setView(Number(event.code.at(-1)) || 10)
       else if (event.code === 'KeyV') {
         if (grass) edit({ farGrass: !farGrass })
       } else if (event.code === 'KeyH') {
@@ -425,6 +462,10 @@ function run(
         show()
       } else if (event.code === 'Escape') {
         panel.help.hidden = panel.meter.hidden = true
+        if (!panel.basin.hidden) {
+          fields.close()
+          resetMeasurement()
+        }
         closeInspector()
         status()
       } else return
@@ -481,7 +522,10 @@ function run(
       if (!drag || drag.id !== e.pointerId) return
       if (!drag.moved) {
         const rect = canvas.getBoundingClientRect()
-        inspect((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height)
+        const u = (e.clientX - rect.left) / rect.width,
+          v = (e.clientY - rect.top) / rect.height
+        if (!panel.basin.hidden) fields.select(pose, u, v)
+        else inspect(u, v)
       }
       drag = undefined
     },
@@ -501,7 +545,7 @@ function run(
       act(clicked.dataset.action as Action)
     }
   }
-  for (const key of ['inspect', 'help', 'meter'] as const) {
+  for (const key of ['inspect', 'help', 'meter', 'basin'] as const) {
     panel[key].querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => act(key)
   }
   let sliding = false
@@ -531,6 +575,13 @@ function run(
       api: options.api,
       trees,
       total,
+      day: land.fields.day,
+      years: land.fields.stand.plan.years,
+      broadleaf: land.fields.stand.broadleaf,
+      stage: land.fields.weather.stage,
+      channel: land.fields.weather.open,
+      lens: fields.mode,
+      revision: land.fields.revision,
       density,
       grass,
       farGrass,
@@ -558,6 +609,7 @@ function run(
     const { now, dt } = frameTime(prev, stamp)
     prev = now
     move(dt)
+    fields.step()
     if (playing) {
       track = clamp(track + dt, 0, duration)
       pose = guided(land, path, track)
@@ -573,9 +625,13 @@ function run(
       dirty = true
     }
     if (dirty) {
-      const result = await level.draw(pose, time, density, dt, cut, state())
-      if (closed) return
+      const discontinuity = cut
       cut = dirty = false
+      const floor = land.fields.floor(pose.x, pose.s)
+      if (pose.y < floor + 1.1) pose = { ...pose, y: floor + 1.1 }
+      fields.place(pose)
+      const result = await level.draw(pose, time, density, dt, discontinuity, state(), fields.mode)
+      if (closed) return
       present(result, now, dt)
     }
     raf = requestAnimationFrame(tick)
@@ -610,8 +666,10 @@ function run(
       })
     } else {
       status()
+      if (entry === 9 || entry === 10) setView(entry)
       if (review) act('meter')
-      if ((query.get('play') ?? root.parentElement?.dataset.play) === '1') act('play')
+      if (entry !== 9 && entry !== 10 && (query.get('play') ?? root.parentElement?.dataset.play) === '1')
+        act('play')
       show()
       await step(performance.now())
     }

@@ -8,7 +8,7 @@
 
 저장소 루트에서 `npm run demo:copperbend`를 실행하면 들꽃 비탈의 15초 산책이 시작된다. 서버 없이 보려면 `npm run build:copperbend`를 실행하고 `artifacts/copperbend/`에서 `woodland.html`(숲길), `grassland.html`(초지 하강), `index.html`(파노라마) 중 하나를 Chrome으로 연다.
 
-파노라마로 시작하는 `index.html`이나 그래픽 갤러리와 편집기의 **COPPERBEND**에서는 `8`을 누른 뒤 `Space`를 누른다. 재생 도중 `V`로 카메라와 시간을 고정한 채 원경의 풀을 번갈아 비교한다. `Space`로 이어 가고 `R`로 되돌린다. `5`, `6`, `7`에서 `Space`를 누르면 들꽃 비탈과 물가 솔숲, 단풍 숲을 각각 걷는다.
+파노라마로 시작하는 `index.html`이나 그래픽 갤러리와 편집기의 **COPPERBEND**에서는 `8`을 누른 뒤 `Space`를 누른다. 재생 도중 `V`로 카메라와 시간을 고정한 채 원경의 풀을 번갈아 비교한다. `Space`로 이어 가고 `R`로 되돌린다. `5`, `6`, `7`에서 `Space`를 누르면 들꽃 비탈과 물가 산책길, 강둑 숲길을 각각 걷는다. 현재 이 길을 둘러싼 나무는 [숲의 형성](copperbend-fields.ko.md#formation) 조건에 따라 달라진다. 아래 측정은 이 변경 이전의 기록이다.
 
 `I`를 누르거나 숲을 클릭하면 [원본 선언과 편집 값](../../../examples/rendering/copperbend/controls.ts)이 열린다. `planting.density`는 수관과 나무 그림자, 줄기 밑의 빈터에 함께 작용한다. `grass`는 풀과 들꽃 전체, `farGrass`는 멀리까지 이어지는 대표 포기와 지표의 풀 무늬, `detail`은 가까운 나무의 잔가지와 어린잎을 제어한다. `surface`는 나무껍질과 잎 결, 잎 사이로 빛이 비치는 효과를 바꾼다. 네 입력을 하나씩 바꿔 원복하고 재적용할 수 있다. 파일에는 쓰지 않는다. 파라미터 `?view=5&surface=0`, `?view=8&farGrass=0`, `?view=5&detail=0`으로 해당 입력을 끈 채 시작할 수도 있다.
 

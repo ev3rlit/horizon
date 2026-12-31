@@ -53,6 +53,16 @@ const shootReach = 95
  * whose distance taper can still be nonzero, even when looking straight down. */
 export function riverBars(land: Basin) {
   const records = alluvium(land)
+  // Keep the mineral bar and its random stream stable. Woody seedlings
+  // require broadleaf seed rain, a moist root zone and exposed ground.
+  const { plan } = land.fields.stand
+  const arrival = random(land.key + 410)
+  for (let i = 0; i < records.length; i += 4) {
+    if (records[i + 3] >= 0) continue
+    const site = land.fields.sample({ x: records[i], s: records[i + 2] })
+    const chance = plan.broadleaf * Math.min(1, site.moisture * 1.6) * (0.55 + 0.45 * site.light)
+    if (!plan.years || arrival() >= chance || site.depth > 0) records[i + 3] = 0
+  }
   const bands: {
     lo: number
     hi: number

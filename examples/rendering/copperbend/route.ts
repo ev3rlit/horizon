@@ -12,17 +12,17 @@ export const duration = 15
  * ground pose. Evaluate time directly so scrubbing cannot accrue drift. */
 const trails = [
   {
-    start: { x: 629.35, s: -459.19, y: 1.57, yaw: -0.03, pitch: -0.06, fov: 0.99 },
+    start: { x: 625.1, s: -459.19, y: 1.57, yaw: -0.03, pitch: -0.06, fov: 0.99 },
     delta: { x: 1.16, s: 16.38, y: 0.093, yaw: -0.077, pitch: 0.038 },
     arc: { x: -1.048, y: -0.266, yaw: 0.493, pitch: -0.063 },
   },
   {
-    start: { x: 281.54, s: 1550.35, y: 1.65, yaw: -0.8, pitch: -0.025, fov: 0.99 },
+    start: { x: 277.79, s: 1547.35, y: 1.65, yaw: -0.8, pitch: -0.025, fov: 0.99 },
     delta: { x: -5.16, s: 9.08, y: 0.332, yaw: 0.203, pitch: 0.028 },
     arc: { x: 1.83, y: 0.126, yaw: -0.289, pitch: 0.078 },
   },
   {
-    start: { x: 16.35, s: 1208.71, y: 1.65, yaw: 0.47, pitch: -0.015, fov: 0.99 },
+    start: { x: 18.6, s: 1206.46, y: 1.65, yaw: 0.47, pitch: -0.015, fov: 0.99 },
     delta: { x: 3.83, s: 11.08, y: 0.19, yaw: -0.243, pitch: 0.041 },
     arc: { x: -0.22, y: 0.08, yaw: -0.512, pitch: 0.146 },
   },

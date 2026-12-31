@@ -165,11 +165,13 @@ function scions(
   return { twigs, buds }
 }
 export function selection(land: Basin, h: 1080 | 2160, transfer: 'full' | 'pages' = 'pages') {
-  const cells = land.patches.map(packet)
-  const bars = riverBars(land)
+  let patches = land.patches
+  const cells = patches.map(packet)
+  let bars = riverBars(land)
+  let cohort = land.fields.stand.plan
   const groupsOf = new Map<Cell, Cell[]>()
   const tables = new Map<number, ReturnType<typeof policy>>()
-  const beds = plantingBeds(land)
+  let beds = plantingBeds(land)
   const previous: Record<'valley' | Form | 'casters', Cell[]> = {
     valley: [],
     boughs: [],
@@ -231,22 +233,36 @@ export function selection(land: Basin, h: 1080 | 2160, transfer: 'full' | 'pages
     banks: bars.capacity,
     willows: bars.capacity,
     plumes: cells.length,
-    // One tree per survey square. Include both edge squares on both axes.
-    buds: (Math.ceil((2 * budReach * maxScale) / grid.pitch) + 2) ** 2,
-    twigs: (Math.ceil((2 * twigReach * maxScale) / grid.pitch) + 2) ** 2,
+    // Two terrain triangles per square, including both edge squares on each axis.
+    buds: 2 * (Math.ceil((2 * budReach * maxScale) / grid.pitch) + 2) ** 2,
+    twigs: 2 * (Math.ceil((2 * twigReach * maxScale) / grid.pitch) + 2) ** 2,
     ...bedTable(() => bedCapacity),
-    boughs: land.population,
-    crowns: land.population,
-    moments: land.population,
-    casters: land.population,
+    boughs: land.fields.capacity,
+    crowns: land.fields.capacity,
+    moments: land.fields.capacity,
+    casters: land.fields.capacity,
   }
-  function update(eye: Pose, density: number, cover: Cover = planting) {
-    const { grass, detail, farGrass } = cover
+  function update(eye: Pose, density: number, cover: Cover = planting, terrainOnly = false) {
+    if (patches !== land.patches) {
+      land.patches.forEach((patch, i) => {
+        if (patch === patches[i]) return
+        groupsOf.delete(cells[i])
+        cells[i] = packet(patch)
+      })
+      patches = land.patches
+      if (cohort !== land.fields.stand.plan) {
+        bars = riverBars(land)
+        cohort = land.fields.stand.plan
+      }
+      beds = plantingBeds(land)
+    }
+    const { detail, farGrass } = cover
+    const grass = cover.grass && !terrainOnly
     const inside = frustum(eye)
     const scale = reachScale(h, eye.fov)
     const ground = beds.update(eye, inside, grass ? scale : 0, density)
     for (const layer of ['banks', 'willows'] as const) {
-      const pages = layer === 'willows' && !detail ? [] : bars.at(eye, layer)
+      const pages = terrainOnly || (layer === 'willows' && !detail) ? [] : bars.at(eye, layer)
       if (pages.length !== data[layer].length || pages.some((p, j) => p !== data[layer][j])) {
         data[layer] = pages
         lengths[layer] = pages.reduce((n, p) => n + p.count, 0)
@@ -274,13 +290,15 @@ export function selection(land: Basin, h: 1080 | 2160, transfer: 'full' | 'pages
     }
     const origin = shadowOrigin(eye, Math.max(0, land.height(eye.x, eye.s)))
     const [x, s] = origin
-    const shade = cells.filter(
-      (c) =>
-        c.loX < x + extent / 2 &&
-        c.hiX > x - extent / 2 &&
-        c.loS < s + extent / 2 &&
-        c.hiS > s - extent / 2,
-    )
+    const shade = terrainOnly
+      ? []
+      : cells.filter(
+          (c) =>
+            c.loX < x + extent / 2 &&
+            c.hiX > x - extent / 2 &&
+            c.loS < s + extent / 2 &&
+            c.hiS > s - extent / 2,
+        )
     const changed = oldDensity !== density
     if (changed) sparse = new WeakMap()
     if (!same(kept, previous.valley)) {
@@ -298,7 +316,7 @@ export function selection(land: Basin, h: 1080 | 2160, transfer: 'full' | 'pages
     origin[3] = table.distant
     const depth = forward(eye)
     const stands: Record<Form, Cell[]> = { boughs: [], crowns: [], moments: [] }
-    for (const cell of kept) {
+    for (const cell of terrainOnly ? [] : kept) {
       if (!cell.words.length) continue
       const form = table.at(depth(cell) - cell.radius)
       if (form !== 'boughs') stands[form].push(cell)

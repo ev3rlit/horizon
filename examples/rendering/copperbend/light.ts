@@ -1,5 +1,6 @@
 import { wgsl } from '@everlight/rendering'
 import { grid } from './basin'
+import { shelter } from './growing-season'
 import { relief } from './sward'
 import { illumination } from './sun'
 
@@ -30,7 +31,18 @@ fn worldCoord(p:vec2f)->vec2f{
  return t*${grid.pitch}+sign(t)*rim*rim*${grid.bend}+vec2f(0.,${grid.center}.);
 }
 fn gridCoord(p:vec2f)->vec2f{
- return (p-vec2f(0.,${grid.center}.))/${grid.pitch}+${(grid.side - 1) / 2}.;
+ let offset=p-vec2f(0.,${grid.center}.);
+ let arc=max(vec2f(0.),abs(offset)-${grid.rim * grid.pitch}.);
+ let extra=(sqrt(vec2f(${grid.pitch * grid.pitch})+4.*${grid.bend}*arc)-${grid.pitch})/(2.*${grid.bend});
+ return sign(offset)*(min(vec2f(${grid.rim}.),abs(offset)/${grid.pitch})+extra)+${(grid.side - 1) / 2}.;
+}
+// B/A hold sky, crowns, moisture and herb cover. Unpack before filtering.
+fn decodeHabitat(v:vec2u)->vec4f{
+ return vec4f(f32(v.x>>4u)/15.,f32((v.y>>4u)&7u)/7.,f32(v.x&15u)/15.,f32(v.y&15u)/15.);
+}
+fn windAt(height:f32,crown:f32)->f32{
+ let freeWind=mix(${shelter.valley},1.,smoothstep(0.,${shelter.ridge}.,height));
+ return u.conditions.y*freeWind*(1.-${shelter.canopy}*crown);
 }
 fn elevations(d:vec4f)->f32{return dot(d.xy,vec2f(4080.,15.9375))-32.;}
 `
@@ -77,7 +89,7 @@ export const valley =
 struct Ground{
  @builtin(position) position:vec4f,
  @location(0) p:vec3f,
- @location(1) data:vec2f,
+ @location(1) data:vec4f,
  @location(2) cell:vec2f,
 }
 // Recover the exact plane used by the index buffer. At the skyline a
@@ -100,7 +112,7 @@ fn terrainNormal(point:vec2f)->vec3f{
  let m=textureLoad(basinMap,vec2i(cell),0);
  let xz=worldCoord(cell);
  let p=vec3f(xz.x,elevations(m),xz.y)-u.eye.xyz;
- return Ground(project(p),p,m.zw,cell);
+ return Ground(project(p),p,decodeHabitat(vec2u(round(m.zw*255.))),cell);
 }
 @fragment fn fragment(in:Ground)->Out{
  let p=u.eye.xyz+in.p;
@@ -120,12 +132,13 @@ fn terrainNormal(point:vec2f)->vec3f{
  let snow=smoothstep(1180.,1550.,p.y+1120.*(frost-.57)-940.*steepness-183.*n.x);
  let gravel=vec3f(.60,.542,.44)*(.74+.25*grain.b+.33*strata.y);
  let grass=mix(vec3f(.196,.217,.078),vec3f(.641,.448,.189),smoothstep(.18,.79,warmth+.17*(strata.g-.62)));
- let clear=smoothstep(.45,.93,in.data.y)*u.look.w*(1.-alpine);
+ let clear=in.data.y;
  let baseFloor=mix(grass,vec3f(.117,.18,.112),clear);
  let pasture=textureSample(weather,tiled,p.xz*.0041);
  let seed=textureSample(weather,tiled,p.xz*.137);
- let wet=1.-smoothstep(1.3,7.7,p.y+.95*pasture.r);
- let cover=smoothstep(.22,.88,p.y)*(1.-smoothstep(483.,714.,p.y))*(1.-cliff);
+ let wet=in.data.z;
+ let cover=in.data.w;
+ let breeze=windAt(p.y,clear);
  let vigour=smoothstep(.29,.81,.42*pasture.r+.29*grain.r+.29*rock.g+.33*wet+.136*clear-.083);
  let tussock=mix(vec3f(.431,.349,.139),vec3f(.242,.315,.098),vigour);
  let moss=mix(vec3f(.247,.269,.101),vec3f(.119,.215,.104),vigour);
@@ -139,10 +152,12 @@ fn terrainNormal(point:vec2f)->vec3f{
  let carpet=herbage*(.638+.794*sprouts)+vec3f(.042,.064,.008)*groundCover.a;
  var vegetation=mix(carpet,herbage,smoothstep(.012,.083,dist*u.optics.x));
  if(cover>.0 && u.growth.x>.5 && u.optics.y>.5){
-   let physical=farGrass(p,in.p,n,clear,herbage);
+   let physical=farGrass(p,in.p,n,clear,herbage,wet,breeze);
    vegetation=mix(vegetation,physical,smoothstep(.023,.102,dist*u.optics.x));
  }
- let floor=mix(baseFloor,vegetation,cover*u.growth.x);
+ let soil=mix(vec3f(.466,.319,.178),vec3f(.138,.096,.068),smoothstep(.27,.87,wet));
+ let empty=mix(soil,baseFloor,.41*clear);
+ let floor=mix(empty,vegetation,cover*u.growth.x);
  let talus=mix(floor,stone,max(cliff,alpine));
  let shore=1.-smoothstep(.17,2.3,p.y+.45*grain.g+.44*rock.x-.4);
  let base=mix(talus,gravel,shore)*(1.+.37*(grain.g-.625)+.76*(strata.r-.5)+.45*(rock.g-.65));
@@ -154,6 +169,27 @@ fn terrainNormal(point:vec2f)->vec3f{
  let coldSnow=vec3f(.33,.469,.639)*(.85+.31*frost);
  let ice=mix(coldSnow,sunSnow,clamp(shade*(direct*1.41+.17),0.,1.));
  let c=mix(base*lit,ice,snow);
+ // Unobstructed inspection lenses. The palette endpoints match the legend.
+ if(u.conditions.z>.5){
+   if(u.conditions.z>5.5){
+     // The two low nibbles now carry broadleaf and conifer cover.
+     let leaf=in.data.z;
+     let pine=in.data.w;
+     let area=leaf+pine;
+     let wood=mix(vec3f(.048,.298,.257),vec3f(.963,.546,.106),leaf/max(.001,area));
+     let colour=mix(vec3f(.92,.871,.745),wood,smoothstep(0.,.38,area));
+     return Out(vec4f(colour*(.91+.13*direct),1.));
+   }
+   let lightLevel=in.data.x*(1.-.85*clear);
+   var value=wet;
+   var deep=vec3f(.066,.422,.616);
+   if(u.conditions.z>1.5){value=lightLevel;deep=vec3f(.94,.627,.175);}
+   if(u.conditions.z>2.5){value=breeze/3.;deep=vec3f(.36,.267,.69);}
+   if(u.conditions.z>3.5){value=clear;deep=vec3f(.055,.332,.223);}
+   if(u.conditions.z>4.5){value=cover;deep=vec3f(.28,.512,.145);}
+   let palette=mix(vec3f(.94,.878,.743),deep,clamp(value,0.,1.));
+   return Out(vec4f(palette*(.885+.185*direct),1.));
+ }
  return Out(vec4f(air(c,in.p),1.));
 }
 `
@@ -199,6 +235,18 @@ fn reflectedColour(p:vec3f,dir:vec3f,start:f32,fallback:vec3f)->vec3f{
  let fade=smoothstep(0.,.087,min(edge.x,edge.y));
  return mix(fallback,textureSampleLevel(radiance,glass,hit,0.).rgb,fade);
 }
+// Use the same triangle as terrainNormal. An isolated hollow below
+// the water plane must not reflect the sky through a closed ridge.
+fn connected(p:vec2f)->bool{
+ let cell=gridCoord(p);
+ let ij=vec2i(floor(cell));
+ let f=fract(cell);
+ let pivot=select(ij,ij+vec2i(1),f.x+f.y>1.);
+ let a=textureLoad(basinMap,pivot,0).a;
+ let b=textureLoad(basinMap,ij+vec2i(1,0),0).a;
+ let c=textureLoad(basinMap,ij+vec2i(0,1),0).a;
+ return max(a,max(b,c))>.5;
+}
 fn water(rel:vec3f,depth:f32)->vec3f{
  let p=u.eye.xyz+rel;
  let t=u.eye.w;
@@ -213,8 +261,9 @@ fn water(rel:vec3f,depth:f32)->vec3f{
  let normal=normalize(vec3f(flow.x*.098,1.,flow.y*.142));
  let reflected=reflect(ray,normal);
  let fresnel=pow(1.-clamp(-dot(ray,normal),0.,1.),3.);
- let shallow=exp(-.29*max(0.,-elevations(bed)));
- let shade=visibility(p,1.)*bed.b;
+ let shallow=exp(-.29*max(0.,u.conditions.x-elevations(bed)));
+ let skyByte=textureLoad(basinMap,vec2i(round(gridCoord(p.xz))),0).b;
+ let shade=visibility(p,1.)*floor(skyByte*15.9375)/15.;
  let dye=mix(vec3f(.012,.183,.185),vec3f(.264,.568,.424),shallow)*(.44+.56*shade);
  let glint=pow(max(0.,dot(reflected,sunlight())),216.);
  let far=mix(vec3f(.171,.345,.394),sky(reflected),smoothstep(.046,.46,reflected.y));
@@ -240,11 +289,12 @@ fn kernel(id:vec3u)->Out{
  let depth=textureLoad(depths,vec2i(id.xy),0);
  var filmColour=col;
  if(ray.y<-.00001){
-   let rel=ray*(-u.eye.y/ray.y);
+   let rel=ray*((u.conditions.x-u.eye.y)/ray.y);
    let clip=project(rel);
    let point=rel+u.eye.xyz;
-   if(depth<clip.z/clip.w && abs(point.x)<1950. && point.z<4660. && point.z> -1800.){
-     filmColour=water(rel,clip.z/clip.w);
+   if(u.eye.y>u.conditions.x && depth<clip.z/clip.w && abs(point.x)<1950. && point.z<4660. && point.z> -1800. && connected(point.xz)){
+     if(u.conditions.z<.5){filmColour=water(rel,clip.z/clip.w);}
+     else{filmColour=vec3f(.062,.231,.295);}
    }
  }
  let grade=(filmColour-.32)*1.105+.32+vec3f(.019,.015,.009);

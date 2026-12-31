@@ -102,6 +102,16 @@
 
 **Copperbend 실행과 식생(2026-12-31).** 사용자는 `main`에서 바로 실행할 수 있게 하고 이 작업의 워크트리를 정리해 달라고 요청했다. [Copperbend](../features/virtualized-representation/meadow.ko.md)는 `npm run demo:copperbend`로 들꽃 비탈에서 시작한다. 나무와 잔디는 실사에 가깝게 세밀화하되 기존 지형과 수목 배치, 원경의 풀 무늬를 유지한다.
 
+**Copperbend의 필드 중심 설계(2026-12-31).** 사용자는 나무 수·위치·크기에서 시야를 넓혀 레벨을 이루는 필드 사이의 관계를 먼저 정리하기로 했다. [강변과 숲의 관계도](../features/virtualized-representation/copperbend-fields.ko.md)에 담은 수위 실험과 식생 갱신 방식은 설계 검토를 위한 제안이다.
+
+**Copperbend에서 먼저 시험(2026-12-31).** 사용자는 위 관계를 기존 데모에 도입해 직접 시험하고, 결과가 좋으면 공통 엔진으로 발전시키기로 했다. [유역 실험](../features/virtualized-representation/copperbend-fields.ko.md#experiment)의 대상은 Copperbend 한 곳이다. 공통 API와 생태 모델의 계수는 아직 확정하지 않았다.
+
+**Copperbend의 숲이 처음 생기는 과정(2026-12-31).** 사용자는 나무가 자랄 위치와 수, 형성될 숲의 종류까지 처음부터 장들의 관계로 결정하도록 했다. [숲의 형성](../features/virtualized-representation/copperbend-fields.ko.md#formation)은 빈 지형에 씨앗이 도달하고 정착하는 과정에서 군락을 만든다. 그 결과를 강변 실험과 모든 관측 시점이 공유한다. 시연용 시간 간격과 수종별 계수는 데모 안에서 시험한다.
+
+**Copperbend의 산림 규모(2026-12-31).** 사용자는 필드에 따라 숲을 형성하면서 50만 그루 이상, 그보다 큰 규모도 보고 싶다고 했다. 기본 시드 703의 50년 군락이 50만 그루를 넘는지 검사한다. 외부 씨앗 공급을 늘려 더 큰 숲도 시험할 수 있다. 정착 조건이 나쁘거나 씨앗이 없을 때에는 나무 수가 줄어들도록 둔다.
+
+**Copperbend의 풀밭 복원(2027-01-01).** 사용자는 숲을 키운 뒤 잔디가 너무 적어졌다고 했다. 나무 수와 위치를 유지하고 풀의 경사 적응과 그늘에서의 생육을 따로 다룬다. [비탈과 숲 바닥](../features/virtualized-representation/copperbend-fields.ko.md#grass)에서 가까운 잎과 먼 무늬가 같은 피복을 따르는지 확인한다.
+
 <a id="continuous-authoring"></a>
 
 ## Continuous & Composable Authoring System

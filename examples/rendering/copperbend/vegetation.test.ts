@@ -3,8 +3,8 @@ import { test } from 'node:test'
 import { instanceBuffer, type InstancePage } from '@everlight/rendering/representation'
 import { survey, grid, distance, sampleAt } from './basin'
 import { planting, forms } from './forest'
-import { pyramid, levels } from './materials'
-import { pack, thinning } from './packing'
+import { pyramid, levels, materials, atlasRegions, sizes } from './materials'
+import { pack, thinning, rank } from './packing'
 import { habit, fanNodes, branches, shootNodes, tipsPerBranch, sprayStart } from './ramification'
 import { guided, duration, vista, overlook, type Pose } from './route'
 import { sections } from './sections'
@@ -52,11 +52,11 @@ test('Copperbend | bed corners match both ground triangles and tree thinning ope
       j = Math.floor(sampleAt(s - grid.center))
     const bed = beds.read(i, j)
     assert.ok(bed)
-    const [ij, ab, cd, profile] = read(bed.page)
+    const [ij, ab, cd, profile] = read(bed.pageAt(1))
     assert.equal(ij & 1023, i)
     assert.equal((ij >>> 10) & 1023, j)
     assert.notEqual(profile & 65535, 0)
-    const open = read(bed.open)
+    const open = read(bed.pageAt(0))
     assert.equal(open[3] & 65535, 0)
     assert.deepEqual(open.slice(0, 3), Uint32Array.of(ij, ab, cd))
     assert.equal(open[3] >>> 16, profile >>> 16)
@@ -76,9 +76,14 @@ test('Copperbend | bed corners match both ground triangles and tree thinning ope
       )
       assert.ok(Math.abs(height - actual) < 1e-9)
     }
-    for (const density of [0, 0.25, bed.rank, bed.rank + 1 / 2 ** 32, 1]) {
+    const threshold = rank(packed[k / 2], packed[k / 2 + 1]) / 4294967296
+    const u = sampleAt(x) - i,
+      v = sampleAt(s - grid.center) - j
+    const shift = u + v > 1 ? 8 : 0
+    const position = Math.round(u * 15) | (Math.round(v * 15) << 4)
+    assert.equal((profile >>> shift) & 255, position)
+    for (const density of [0, 0.25, threshold, threshold + 1 / 2 ** 32, 1]) {
       const visible = thinning(packed[k / 2], packed[k / 2 + 1], density)
-      assert.equal(visible, bed.rank < density)
       const pose: Pose = { ...vista(land, 5), x, s, y: land.height(x, s) + 1.5 }
       const pages: readonly InstancePage[] = beds.update(
         pose,
@@ -87,9 +92,31 @@ test('Copperbend | bed corners match both ground triangles and tree thinning ope
         density,
       ).blades
       assert.equal(pages.length, 1)
-      assert.deepEqual(read(pages[0]), read(visible ? bed.page : bed.open))
+      const selected = read(pages[0])
+      assert.equal((selected[3] >>> shift) & 255, visible ? position : 0)
+      assert.equal(selected[3] >>> 16, profile >>> 16)
     }
   }
+})
+
+test('Copperbend | sparse canopy transfers restore every material channel at every mip', () => {
+  const images = materials()
+  let saved = 0
+  for (const key of ['foliage', 'branch'] as const) {
+    for (const [mip, original] of images[key].entries()) {
+      const side = sizes[key] >> mip
+      const target = new Uint8Array(original.length)
+      saved += original.length
+      for (const { x, y, width, height, data } of atlasRegions(original, side)) {
+        saved -= data.byteLength
+        for (let i = 0; i < height; i++) {
+          target.set(data.subarray(4 * i * width, 4 * (i + 1) * width), 4 * ((y + i) * side + x))
+        }
+      }
+      assert.deepEqual(target, original)
+    }
+  }
+  assert.ok(saved > 2 * 2 ** 20)
 })
 
 test('Copperbend | projected area and highlights remain premultiplied through every terrain mip', () => {

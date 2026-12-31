@@ -52,6 +52,8 @@ export async function bundle() {
   for (const [name, view] of [
     ['grassland', 8],
     ['woodland', 5],
+    ['watershed', 9],
+    ['forest', 10],
   ])
     await writeFile(
       join(output, name + '.html'),

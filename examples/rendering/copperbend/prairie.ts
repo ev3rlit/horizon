@@ -41,7 +41,7 @@ const blades = wgsl`
  let heading=local*2.399963+.49*random.x+v.y*6.283;
  let direction=vec2f(cos(heading),sin(heading));
  let side=vec2f(-direction.y,direction.x);
- let spread=direction*(.009+.047*random.y);
+ let spread=direction*(.014+.079*random.y)*(1.+.24*shade);
  let start=sow(root,clamp(uv+spread/${grid.pitch},vec2f(0.),vec2f(.9999)));
  let dry=random.w<.058+.319*(1.-green)*(1.-wet);
  let tile=select(floor(random.z*4.99),5.+floor(random.z*2.99),dry);
@@ -49,7 +49,7 @@ const blades = wgsl`
  let lengthM=height*(.45+.85*random.z)*(.91+.12*random.x);
  let taper=1.-${1 - tipFraction}*t*t;
  let twist=(random.w-.5)*(.46+2.62*t)*t;
- let width=(.0046+.0107*random.x+.006*wet)*taper;
+ let width=(.0046+.0107*random.x+.006*wet)*(1.+.33*shade)*taper;
  let across=side*cos(twist)+direction*sin(twist);
  let offset=direction*lengthM*curl*(.12*t+.59*t*t)+gust*(t*t)*lengthM+across*edge*width;
  let y=lengthM*t*(1.-.49*curl*t*t)-.018;
@@ -244,10 +244,12 @@ const plumeRoot = wgsl`
  let h10=vec4u(round(textureLoad(basinMap,a+vec2i(1,0),0)*255.));
  let h01=vec4u(round(textureLoad(basinMap,a+vec2i(0,1),0)*255.));
  let h11=vec4u(round(textureLoad(basinMap,a+vec2i(1,1),0)*255.));
- let mean=vec2u(round(vec2f(h00.zw+h10.zw+h01.zw+h11.zw)*(63./1020.)));
+ let habitatValues=(decodeHabitat(h00.zw)+decodeHabitat(h10.zw)+decodeHabitat(h01.zw)+decodeHabitat(h11.zw))*.25;
+ let mean=vec2u(round(habitatValues.xy*63.));
+ let growth=vec2u(round(habitatValues.zw*15.));
  let root=vec4u(cell|(mean.x<<20u)|(mean.y<<26u),
    (h00.x<<8u)|h00.y|(h10.x<<24u)|(h10.y<<16u),
-   (h01.x<<8u)|h01.y|(h11.x<<24u)|(h11.y<<16u),0u);
+   (h01.x<<8u)|h01.y|(h11.x<<24u)|(h11.y<<16u),(growth.x<<24u)|(growth.y<<28u));
 `
 export function prairie(layer: Stand | 'plumes') {
   const points = layer === 'plumes'
@@ -296,27 +298,31 @@ export function prairie(layer: Stand | 'plumes') {
  if(base.y<.17 || base.y>735. || ${points ? 'd*u.optics.x>=' + pointLimit : 'spanM>' + reach + '.'}){return dormant();}
  let cover=f32(root.x>>26u)/63.;
  let day=f32((root.x>>20u)&63u)/63.;
- let cool=${drift ? 'textureSampleLevel(weather,tiled,base.xz*.0041+vec2f(.36,.7),0.).r' : 'f32((root.w>>16u)&255u)/255.'};
- let flowers=f32(root.w>>24u)/255.;
+ let cool=${drift ? 'textureSampleLevel(weather,tiled,base.xz*.0041+vec2f(.36,.7),0.).r' : 'f32((root.w>>16u)&15u)/15.'};
+ let flowers=f32((root.w>>20u)&15u)/15.;
  let grain=textureSampleLevel(weather,tiled,base.xz*.021,0.);
  let plant=textureSampleLevel(weather,tiled,base.xz*.0023,0.);
- let wet=moisture(base,plant.r);
- let shade=smoothstep(.47,.927,cover)*u.look.w;
- let rest=f32(root.w&65535u);
- let stem=vec2f(f32(root.w&255u),f32((root.w>>8u)&255u))/255.;
- let collar=select(1.,smoothstep(.035,.103,length(uv-stem)),rest>0.);
- let fertility=clamp(.686+.436*plant.x+.39*grain.x-.279*shade+.28*wet-.185*smoothstep(318.,710.,base.y),.27,1.);
- let vigour=smoothstep(.16,.74,base.y)*collar*(1.-smoothstep(480.,735.,base.y));
+ let wet=f32((root.w>>24u)&15u)/15.;
+ let occupied=f32(root.w>>28u)/15.;
+ let shade=cover;
+ let stems=vec4f(vec4u(root.w,root.w>>4u,root.w>>8u,root.w>>12u)&vec4u(15u))/15.;
+ let nearA=select(1.,length(uv-stems.xy),(root.w&255u)>0u);
+ let nearB=select(1.,length(uv-stems.zw),(root.w&65280u)>0u);
+ let collar=smoothstep(.049,.11,min(nearA,nearB));
+ // The cover field already accounts for shade and slope. Use local
+ // fertility to vary plant form without thinning the understory twice.
+ let fertility=clamp(.686+.436*plant.x+.39*grain.x+.28*wet-.185*smoothstep(318.,710.,base.y),.27,1.);
+ let vigour=occupied*collar;
  let green=season(cool,plant.x,grain.x,wet,shade,v.y);
  let dye=colourOfGrass(green,wet,shade,v.z)*(.779+.42*random.y+.23*grain.y);
  let azimuth=random.x*6.283;
  let ripple=sin(dot(base.xz,vec2f(.75,.49))-.96*u.eye.w);
- let gust=vec2f(.059+.088*ripple+.053*sin(u.eye.w*2.72+base.x*.71+v.y),.041*ripple);
+ let gust=windAt(base.y,shade)*vec2f(.059+.088*ripple+.053*sin(u.eye.w*2.72+base.x*.71+v.y),.041*ripple);
  let fade=${points ? `1.-smoothstep(.48,${pointLimit},d*u.optics.x)` : `1.-smoothstep(${reach * 0.72},${reach}.,spanM)`};
  let strength=${key === 'flowers' ? '.264+.588*smoothstep(.35,.81,.52*flowers+.33*plant.y+.48*grain.r-.145*wet)' : key === 'drifts' ? 'smoothstep(14.,29.,spanM)' : '1.'};
- let keep=vigour*strength*mix(fertility,1.,${key === 'flowers' ? '0.' : key === 'blades' ? '.56' : '.28'})*fade;
+ let keep=vigour*strength*${key === 'flowers' ? 'fertility*' : ''}fade;
  if(keep<=.001||v.w>keep){return dormant();}
- let height=(.284+.377*v.z+.198*grain.x+.572*wet)*(.713+.339*fertility-.126*shade)*smoothstep(0.,.147,keep-v.w)*${key === 'drifts' ? '1.21' : key === 'flowers' ? '1.34' : key === 'tufts' ? '(.735+.392*smoothstep(4.,16.,spanM))' : '1.'};
+ let height=(.284+.377*v.z+.198*grain.x+.572*wet)*(.713+.339*fertility-.208*shade)*smoothstep(0.,.147,keep-v.w)*${key === 'drifts' ? '1.21' : key === 'flowers' ? '1.34' : key === 'tufts' ? '(.735+.392*smoothstep(4.,16.,spanM))' : '1.'};
  ${key === 'blades' ? blades : key === 'flowers' ? inflorescence : stand(key)}
 }
 @fragment fn fragment(in:Herb)->Out{

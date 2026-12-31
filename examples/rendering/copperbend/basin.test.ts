@@ -21,7 +21,11 @@ test('Copperbend | the warped survey is invertible, trees stand on the rendered 
     assert.ok(Math.abs(sampleAt(distance(i)) - i) < 1e-9)
     if (i > 0) assert.ok(distance(i) > distance(i - 1))
   }
-  assert.equal(land.population, 517556)
+  assert.equal(
+    land.population,
+    land.fields.stand.cohortSizes.reduce((n, v) => n + v, 0),
+  )
+  assert.ok(land.population >= 500000 && land.population < land.fields.capacity)
   let count = 0
   for (const patch of land.patches) {
     const words = pack(patch)

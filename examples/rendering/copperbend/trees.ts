@@ -121,7 +121,7 @@ const buds = wgsl`
  let fresh=.283+.675*(f32(leaflet)+c.z)/${habit.buds}.;
  let basePoint=point+size*shoot(axis,arch,fresh);
  let fan=xys(side*cos(angle),sin(angle));
- let breeze=.22*sin(u.eye.w*3.8+basePoint.x*.87+3.72*c.y);
+ let breeze=u.conditions.y*.22*sin(u.eye.w*3.8+basePoint.x*.87+3.72*c.y);
  let direction=normalize(axis*.77+fan*(.537+.79*c.w)+vec3f(breeze,.19+.132*gold,.05));
  let rib=normalize(cross(direction,xys(side,1.17+q.z)));
  let normal=normalize(cross(rib,direction));
@@ -281,7 +281,7 @@ struct Tree {
  let ht=root.w;
  let base=root.xyz-u.eye.xyz;
  let d=length(base);
- let wind=.16*sin(u.eye.w*1.1+root.x*.17+root.z*.08)+.073*sin(u.eye.w*2.46+root.x*.29);
+ let wind=u.conditions.y*(.16*sin(u.eye.w*1.1+root.x*.17+root.z*.08)+.073*sin(u.eye.w*2.46+root.x*.29));
  let low=air(vec3f(0.),base);
  let haze=vec4f(low,air(vec3f(1.),base).x-low.x);
  ${

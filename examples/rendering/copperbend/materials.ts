@@ -15,6 +15,51 @@ export const sizes = {
 }
 export const levels = 6
 
+/** The immutable atlas has its own initially zeroed texture. Only skip
+ * blocks that are zero in every channel, including RGB under alpha zero.
+ * Merge horizontal runs and matching runs in subsequent rows. */
+export function atlasRegions(image: Uint8Array, side: number) {
+  const block = 16
+  if (side <= 128) return [{ x: 0, y: 0, width: side, height: side, data: image }]
+  const rgba = new Uint32Array(image.buffer, image.byteOffset, image.byteLength / 4)
+  const occupied = (x: number, y: number) => {
+    for (let j = y; j < y + block; j++) {
+      const at = j * side + x
+      for (let i = at; i < at + block; i++) if (rgba[i]) return true
+    }
+    return false
+  }
+  const spans: { x: number; y: number; width: number; height: number }[] = []
+  const tails = new Map<number, (typeof spans)[number]>()
+  for (let y = 0; y < side; y += block) {
+    let start = -1
+    for (let x = 0; x <= side; x += block) {
+      if (x < side && occupied(x, y)) {
+        if (start < 0) start = x
+      } else if (start >= 0) {
+        const width = x - start
+        const tail = tails.get(start)
+        if (tail && tail.width === width && tail.y + tail.height === y) tail.height += block
+        else {
+          const next = { x: start, y, width, height: block }
+          tails.set(start, next)
+          spans.push(next)
+        }
+        start = -1
+      }
+    }
+  }
+  return spans.map((region) => {
+    const { x, y, width, height } = region
+    const data = new Uint8Array(width * height * 4)
+    for (let row = 0; row < height; row++) {
+      const begin = ((y + row) * side + x) * 4
+      data.set(image.subarray(begin, begin + 4 * width), row * 4 * width)
+    }
+    return { ...region, data }
+  })
+}
+
 /** Store straight colour and area coverage separately. A transparent texel
  * must not turn a sunlit twig black in the next smaller footprint. */
 export function pyramid(

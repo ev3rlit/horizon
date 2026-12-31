@@ -155,6 +155,7 @@
   overflow: auto;
   color: #f3f3eb;
 }
+#copperbend .catchment,
 #copperbend .inspector,
 #copperbend .keys {
   right: min(18px, 3vw);
@@ -342,6 +343,150 @@
   background: var(--sun);
   border-radius: 50%;
 }
+#copperbend .site-pin {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  padding: 3px 9px;
+  background: #152e2a;
+  color: var(--sun);
+  border: 1px solid #fff;
+  border-radius: 30px;
+  transform: translate(-50%, calc(-100% - 11px));
+  font-size: 14px;
+  font-weight: 650;
+  box-shadow: 0 1px 5px #10261899;
+}
+#copperbend .site-pin:after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 2px solid white;
+  border-radius: 100%;
+  bottom: -17px;
+  left: calc(50% - 5px);
+  background: #15342a;
+  box-shadow: 0 1px 6px #0008;
+}
+#copperbend .catchment {
+  background: #0a1b1bef;
+  width: min(318px, 94vw);
+  padding: 14px 15px;
+  font-size: 13px;
+  scrollbar-width: thin;
+  scrollbar-color: #627572 transparent;
+}
+#copperbend .catchment header b {
+  color: var(--sun);
+  font-size: 12px;
+  font-weight: 500;
+  margin-right: auto;
+}
+#copperbend .catchment .lenses,
+#copperbend .catchment .sites,
+#copperbend .forcing {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#copperbend .catchment .lenses {
+  border-radius: 9px;
+  padding: 3px;
+  background: #020e0e80;
+}
+#copperbend .catchment .sites {
+  margin: 10px 0 7px;
+}
+#copperbend .catchment button:not([data-close]) {
+  flex: 1;
+  padding: 9px 0;
+  border-radius: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#copperbend .catchment button:hover:not(:disabled) {
+  color: var(--sun);
+  background: #fff2;
+}
+#copperbend .catchment button[data-cut] {
+  flex: 1.65;
+}
+#copperbend .catchment .metric {
+  font-size: 12px;
+  line-height: 1.78;
+  color: #c5d2d0;
+}
+#copperbend .catchment .cause {
+  color: var(--sun);
+  padding: 8px 0 0;
+  font-size: 12px;
+  min-height: 44px;
+  word-break: keep-all;
+}
+#copperbend .catchment label {
+  font-size: 12px;
+  padding-top: 9px;
+  margin-top: 9px;
+}
+#copperbend .catchment input[type='range'] {
+  margin: 5px 0;
+}
+#copperbend .catchment .history button {
+  padding: 10px 0;
+}
+#copperbend .catchment .forcing {
+  gap: 18px;
+}
+#copperbend .forcing > div {
+  min-width: 0;
+  flex: 1;
+}
+#copperbend .clock {
+  margin-top: 4px;
+}
+#copperbend .clock [data-next] {
+  background: #28524c;
+  border-color: #578177;
+}
+#copperbend button[data-gap] {
+  width: 100%;
+  border: 1px solid var(--line);
+  margin-top: 9px;
+}
+#copperbend .ramp {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  margin: 8px 4px 2px;
+}
+#copperbend .ramp i {
+  flex: 1;
+  height: 6px;
+  border-radius: 5px;
+}
+#copperbend .catchment details {
+  padding: 8px 0 0;
+  margin-top: 8px;
+  border-bottom: none;
+}
+#copperbend .catchment p,
+#copperbend .catchment small {
+  word-break: keep-all;
+}
+@media (max-width: 670px) and (orientation: portrait) {
+  #copperbend:has(.catchment:not([hidden])) .landscape {
+    align-self: start;
+  }
+  #copperbend .catchment {
+    top: calc(56.25vw + 8px);
+    left: 3vw;
+    width: 94vw;
+    max-height: calc(100dvh - 56.25vw - 89px);
+  }
+}
 @media (max-height: 480px) {
   #copperbend nav {
     bottom: 8px;
@@ -350,4 +495,103 @@
     top: 8px;
     max-height: calc(100dvh - 75px);
   }
+}
+
+#copperbend .modes,
+#copperbend .ages,
+#copperbend .forest-key,
+#copperbend .forest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#copperbend .modes {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#copperbend .modes button {
+  border: 1px solid var(--line);
+}
+#copperbend .modes [aria-pressed='true'] {
+  background: #31514b;
+  border-color: #6a8a79;
+}
+#copperbend .formation {
+  font-variant-numeric: tabular-nums;
+}
+#copperbend .forest-head {
+  margin: 14px 0 4px;
+  color: #c0d0c7;
+  font-size: 12px;
+}
+#copperbend .forest-head b {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--sun);
+}
+#copperbend .forest-share {
+  display: flex;
+  background: #344441;
+  border-radius: 4px;
+  overflow: hidden;
+  height: 6px;
+}
+#copperbend .forest-share i:first-child {
+  background: #6abda2;
+}
+#copperbend .forest-share i:last-child {
+  background: #edaa52;
+}
+#copperbend .forest-key {
+  font-size: 12px;
+  color: #92d7bf;
+  margin-top: 5px;
+}
+#copperbend .forest-key span + span {
+  color: #ffd188;
+}
+#copperbend .forest-history,
+#copperbend .nearby {
+  font-size: 12px;
+  line-height: 1.55;
+  word-break: keep-all;
+  color: #dae5da;
+  white-space: pre-line;
+  margin: 10px 0;
+}
+#copperbend .forest-history {
+  min-height: 38px;
+}
+#copperbend .nearby {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #ffffff0b;
+  color: var(--sun);
+}
+#copperbend .ages {
+  margin-bottom: 6px;
+  background: #020e0e70;
+  padding: 3px;
+  border-radius: 9px;
+}
+#copperbend .regime {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+#copperbend .regime > div {
+  min-width: 0;
+}
+#copperbend .regime > div:first-child {
+  grid-column: span 2;
+}
+#copperbend .regime label {
+  gap: 3px;
+}
+#copperbend .regime input {
+  margin-bottom: 0;
+}
+#copperbend .formation [data-grow] {
+  background: #28524c;
+  border-color: #578177;
 }
