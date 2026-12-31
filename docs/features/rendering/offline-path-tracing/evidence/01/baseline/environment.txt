@@ -1,0 +1,12 @@
+489a4c71a994b3eef74e823705cc6b2e11fe5e7e
+{"node":"v22.16.0","platform":"darwin","arch":"arm64","cpu":"Apple M1 Max","threads":10,"ram":34359738368,"tsx":"4.23.15"}
+3ff36d46fc1d2094ae9709d67f1b7312500f52c97f58b5feb785743755bfdc53  docs/features/rendering/offline-path-tracing.ko.md
+2cc254b116ab4494721cc4720d81f1383eae90cc4a838c5ff664b7524e19f2df  docs/features/rendering/offline-path-tracing/development.ko.md
+92021664f79c5de18aec2f466cd83a9fe1538900762a0fc56fe3a5c167529929  docs/features/rendering/offline-path-tracing/prompt.ko.md
+bc9e0f25e904b17feafe2fa0da7802924469c01011f1a69bc8dba142380031c4  docs/features/examples/spatial-fui/scans/renders/film/01-structure.png
+399d9af29e40da86d30214f79cbbf98d0f8673c5975a822e4ae437b615fb9d13  docs/features/examples/spatial-fui/scans/renders/film/02-desert.png
+62bbb34d8f22f934c67ab39f9f4d14ddbaba089953ecaa647572b2f4eb8dffec  docs/features/examples/spatial-fui/scans/renders/film/02-detail-live.png
+6ef74003fd8a691798a19271bff2294009607de73e7c6d053e5d03006d718252  docs/features/examples/spatial-fui/scans/renders/film/02-detail-sun.png
+e3bf805143ec78537df98f3e005f85cca126fa5d1241fa7928ce564ca9ec5c74  docs/features/examples/spatial-fui/scans/renders/film/02-detail.png
+f0f271cd710fc7bf297176cc668535f4f1b840b6b8a966219971b01be72e2cd2  examples/rendering/demos/reference/reference.json
+4cfc291ff482502c0b0bc78892b97954f6e317f161068765737dae64ea6daeff  examples/rendering/demos/reference/comparison.png

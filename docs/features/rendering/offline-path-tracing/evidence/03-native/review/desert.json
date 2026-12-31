@@ -1,0 +1,82 @@
+{
+  "options": {
+    "api": "webgpu",
+    "shot": "desert",
+    "mode": "print",
+    "size": [
+      2582,
+      1080
+    ],
+    "start": 184,
+    "count": 1,
+    "spp": 16,
+    "zone": "all",
+    "regions": [
+      null
+    ],
+    "seeds": [
+      1306
+    ]
+  },
+  "results": [
+    {
+      "api": "webgpu",
+      "shot": "desert",
+      "guideKey": "382b8c110d5ad6b17d4880fc3a8ded9b53b5837c83b81b4164fcfb590d51c93a",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "48dcee62df89830f47180172e2b1e30ca4d236ff2e4688a34510879f617f7809",
+      "look": "amber -4 EV",
+      "frame": 184,
+      "spp": 16,
+      "seed": 1306,
+      "width": 2582,
+      "height": 1080,
+      "key": "e3d4008530c144ed806fd853115d63710b2423ecff3c4aff37ac605f065ac6c1",
+      "viewKey": "a54ab6f642683025d278fc869f075604b4b0c39ec3768eec689dfc95fb77dcca",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.666666666666667,
+      "paths": 44616960,
+      "hit": 1161281,
+      "mean": [
+        772.8353965195303,
+        137.50453680317275,
+        0.43748983276759973
+      ],
+      "rgb": "45f9c355f9ac1f6de3cb0906179789cd8fca672da9e996950107d9807f469756",
+      "stats": {
+        "uploads": 1,
+        "bytes": 513173184,
+        "submissions": 284,
+        "builds": 10,
+        "triangles": 2278970,
+        "dispatches": 1134,
+        "readbacks": 284,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 78.69999998807907,
+        "traceMs": 5411.600000023842,
+        "restoreMs": 257.19999998807907,
+        "totalMs": 6619.399999976158
+      },
+      "elapsed": 13782.199999988079
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "bundle": "d9731aaa55a77db771b536c8745c898b15331e1ac8c58c95b9d18600f622ef12",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113"
+}

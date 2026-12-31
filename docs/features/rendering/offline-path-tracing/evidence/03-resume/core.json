@@ -1,0 +1,45 @@
+{
+  "suites": {
+    "base/reference": 21,
+    "base/scans": 22,
+    "base/composition": 47,
+    "base/consumers": 73,
+    "base2": 14,
+    "offline": 73,
+    "rendering-all": 949
+  },
+  "catalogEntries": 36,
+  "chrome": "159.0.8154.113",
+  "deviceBundle": "1cd8eecf7829f39da2fde3ff022772bd68414d7c8d3a2d29a22ecd269e4523c1",
+  "hostChecks": 8,
+  "browserJobs": 12,
+  "lensMaxErrorM": 4.507888299247582e-14,
+  "maxAnalyticRelativeError": 0.006761220983217187,
+  "independentD06": [
+    0.08038483929742242,
+    0.08726645862224745
+  ],
+  "fixedRaysPerBackend": 3943986,
+  "maxDistanceRatio": 0.044822731986182626,
+  "channelPeak": 2.6131883135160905e-7,
+  "aperturesPerBackend": 78140,
+  "maxCastPx": 0.0011332499780342335,
+  "maxOutlinePx": 0.0015879466671709262,
+  "maxSplitNRMSE": 0.020260107982301812,
+  "maxNRMSE": 0.19117498351929174,
+  "maxAbsBias": 0.0018917087335821722,
+  "previousMisses": [
+    "structure.wall",
+    "structure.bridge",
+    "desert.sand",
+    "desert.front",
+    "detail.right"
+  ],
+  "recoveredViews": 2,
+  "editCount": 10,
+  "publishedStills": 3,
+  "mutations": 23,
+  "timeErrorS": 7.535895543142601e-7,
+  "positionErrorM": 0.000022097822636624187,
+  "movingPreviewFrames": 1152
+}

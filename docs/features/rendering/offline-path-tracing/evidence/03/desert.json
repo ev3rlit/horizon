@@ -1,0 +1,21 @@
+{
+  "name": "desert",
+  "width": 344,
+  "height": 144,
+  "spp": 4,
+  "sourceKey": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+  "viewKey": "87ae575943c5423ef65075927f5ad0207add6ea449b96dbab028752c87668f79",
+  "accumulation": "18f246351d3ece35390f91bdbe1ecb9f4706ac7ee55e5473fe523ebd93dd7939",
+  "deliveryKey": "e0883139fe060872f28fc4362dab305ffe2408dab70ebc80419d0a28cd26746a",
+  "triangles": 2278970,
+  "paths": 198144,
+  "residual": 2.9103830456733704e-11,
+  "deliveredResidual": 0,
+  "elapsedS": 20.17238625,
+  "png": "0676d3c60b6c9c128cb9c6669fd772cec17ea3d0bad7b1981b50cc77e801c72d",
+  "display": {
+    "exposure": 0.00048828125,
+    "deliveryKey": "71bfb41be871e670e1f8e8dd36936567297d17cf907eed6b7dfc7d56dbaba3b7",
+    "png": "4b1879ad264c8f9cb24066d50088160c4f1636eca215887d21ad1ecc3fbbf698"
+  }
+}

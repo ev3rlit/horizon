@@ -1,0 +1,41 @@
+{
+  "browser": "159.0.8154.113",
+  "html": "e50ebaa3323394de48cd6c123b688cd23d1ef3c0cd4ebf5da510897576df525f",
+  "layouts": [
+    {
+      "width": 1440,
+      "height": 920,
+      "shots": [
+        "거대 구조물",
+        "사막 전경",
+        "부유체 근접"
+      ],
+      "pairs": 9,
+      "zoomed": 9
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "shots": [
+        "거대 구조물",
+        "사막 전경",
+        "부유체 근접"
+      ],
+      "pairs": 9,
+      "zoomed": 9
+    },
+    {
+      "width": 320,
+      "height": 640,
+      "shots": [
+        "거대 구조물",
+        "사막 전경",
+        "부유체 근접"
+      ],
+      "pairs": 9,
+      "zoomed": 9
+    }
+  ],
+  "requests": [],
+  "errors": []
+}

@@ -1,0 +1,469 @@
+{
+  "small": false,
+  "records": [
+    {
+      "name": "structure",
+      "frame": {
+        "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+        "viewKey": "d01a37af240573dccb0a669916b23bd141c7e80927298937e8b57ac8c86df3ad",
+        "time": 7.68,
+        "size": [
+          1024,
+          1536
+        ]
+      },
+      "interruption": {
+        "completed": {
+          "id": 0,
+          "count": 4,
+          "hash": "27a868e9f4ed7072d6dc25f411d657fbe28c964cf472f14a794908f14cfc211a"
+        },
+        "file": "69057b9e3389b00c36ddcee32fd73400d286cca52e79e2948dde63c52d1b59e9"
+      },
+      "results": {
+        "batch": {
+          "spp": 64,
+          "commits": 24576,
+          "hashes": {
+            "emission": "3962dc2d79a9863fdbaa1ef74dec0521a48be3ec1666aee83d59fc6dd7467f5a",
+            "direct": "bc927ccbb4da4943a1a497f79bc7e72a05aa173aea603679bf7508e4b0a4a92b",
+            "indirect": "8702c9107c164f2a707a13b845ad76c4502704fce094304a521b725aa0eb8d39",
+            "radiance": "964bbba80504ab1cc168794a0b6bba63720a55d423b391540a737e067cce4b8f",
+            "normal": "a7d9142bc879bbf6c749ad06e131198f5f18ea283c377bef795004ef10e0c00e",
+            "instance": "2bdc3f38490fc8b73747eb3e6b9a7fafb308261df916edd6c76762c3208da045",
+            "depth": "c6be61315663954afdede3506d4ffb40592ed74e39bd9db2dd7c3dd485c6861c",
+            "counts": "b6ed939c41a849142d5782ff5f0e12ef79cf031f6d32c168cf05958749947f3c",
+            "variance": "ff785ac63eb23e3b916a49fcf9d51d09953b6ebe9562a0c431f42cbb5b3b07e9"
+          },
+          "report": {
+            "cut": {
+              "signature": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+              "vertices": 16219,
+              "triangles": 19230,
+              "instancedVertices": 1436742,
+              "instancedTriangles": 2220264
+            },
+            "triangles": 2220264,
+            "vertexAndIndexBytes": 1458312,
+            "bvhBytes": 1617592,
+            "emitterBytes": 17762016,
+            "emitters": 3944,
+            "workers": 8,
+            "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+            "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+            "cachedGeometry": false,
+            "rays": 445159026,
+            "visibility": 130574430,
+            "paths": 100663296,
+            "centerRays": 1572864
+          },
+          "passError": 8.077935669463161e-28,
+          "rounding": 3.637978807091713e-12,
+          "elapsedMs": 157001,
+          "display": {
+            "ev": 0,
+            "first": "55047c4bf72b9b03f62aefe99f1fbc2122674d2113326d64411d3a2b1144db0d",
+            "second": "d51d99e31ca9b693854c0a29f52db84d93902c4ed628ac14b7c6fa9d40534431",
+            "firstHash": "3a3b72e711bf605a6368989620ae0281be1c8d0f062873e540dfedafc8469a57",
+            "secondHash": "1deff28c60f95cf5d2f6dd64f11387f43598f3d2da1bdeb1042ed2c42575daee",
+            "additionalRays": 0,
+            "image": "f61e074f396c94f2e4ad652f9fb3a7afdd86b44e4db58277a2dd92f1630e8af0"
+          }
+        },
+        "reverse": {
+          "spp": 64,
+          "commits": 24576,
+          "hashes": {
+            "emission": "3962dc2d79a9863fdbaa1ef74dec0521a48be3ec1666aee83d59fc6dd7467f5a",
+            "direct": "bc927ccbb4da4943a1a497f79bc7e72a05aa173aea603679bf7508e4b0a4a92b",
+            "indirect": "8702c9107c164f2a707a13b845ad76c4502704fce094304a521b725aa0eb8d39",
+            "radiance": "964bbba80504ab1cc168794a0b6bba63720a55d423b391540a737e067cce4b8f",
+            "normal": "a7d9142bc879bbf6c749ad06e131198f5f18ea283c377bef795004ef10e0c00e",
+            "instance": "2bdc3f38490fc8b73747eb3e6b9a7fafb308261df916edd6c76762c3208da045",
+            "depth": "c6be61315663954afdede3506d4ffb40592ed74e39bd9db2dd7c3dd485c6861c",
+            "counts": "b6ed939c41a849142d5782ff5f0e12ef79cf031f6d32c168cf05958749947f3c",
+            "variance": "ff785ac63eb23e3b916a49fcf9d51d09953b6ebe9562a0c431f42cbb5b3b07e9"
+          },
+          "report": {
+            "cut": {
+              "signature": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+              "vertices": 16219,
+              "triangles": 19230,
+              "instancedVertices": 1436742,
+              "instancedTriangles": 2220264
+            },
+            "triangles": 2220264,
+            "vertexAndIndexBytes": 1458312,
+            "bvhBytes": 1617592,
+            "emitterBytes": 17762016,
+            "emitters": 3944,
+            "workers": 8,
+            "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+            "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+            "cachedGeometry": true,
+            "rays": 445159026,
+            "visibility": 130574430,
+            "paths": 100663296,
+            "centerRays": 1572864
+          },
+          "passError": 8.077935669463161e-28,
+          "rounding": 3.637978807091713e-12,
+          "elapsedMs": 161912
+        },
+        "prefix": {
+          "spp": 16,
+          "commits": 6144,
+          "hashes": {
+            "emission": "5f276f159c23b0e918b565afefc7eb7cd4fabf384a00996f1580cd2495faaa14",
+            "direct": "840f711409d6e60420cd07c53e64988a7daa31ab9674482591c9fd539d659513",
+            "indirect": "994f8b2367b6277a6d38bc16b245c9e8bb63eaaa2615506af45e17880061f312",
+            "radiance": "f76200ecc2b238bda11aa6ceee408761b7b2ac07037f999bf431693292fecac1",
+            "normal": "a7d9142bc879bbf6c749ad06e131198f5f18ea283c377bef795004ef10e0c00e",
+            "instance": "2bdc3f38490fc8b73747eb3e6b9a7fafb308261df916edd6c76762c3208da045",
+            "depth": "c6be61315663954afdede3506d4ffb40592ed74e39bd9db2dd7c3dd485c6861c",
+            "counts": "9e4971052be4e93249dd29f6d48064452d171bb7a4852436da92fa545e01a71d",
+            "variance": "aab8dcce6531c684fb29b92aab17563c54e8555adae88acd5a3d4adb99fc6467"
+          },
+          "report": {
+            "cut": {
+              "signature": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+              "vertices": 16219,
+              "triangles": 19230,
+              "instancedVertices": 1436742,
+              "instancedTriangles": 2220264
+            },
+            "triangles": 2220264,
+            "vertexAndIndexBytes": 1458312,
+            "bvhBytes": 1617592,
+            "emitterBytes": 17762016,
+            "emitters": 3944,
+            "workers": 8,
+            "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+            "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+            "cachedGeometry": true,
+            "rays": 111305454,
+            "visibility": 32652271,
+            "paths": 25165824,
+            "centerRays": 1572864
+          },
+          "passError": 2.0194839173657902e-28,
+          "rounding": 1.8189894035458565e-12,
+          "elapsedMs": 81230
+        },
+        "split": {
+          "spp": 64,
+          "commits": 18432,
+          "hashes": {
+            "emission": "3962dc2d79a9863fdbaa1ef74dec0521a48be3ec1666aee83d59fc6dd7467f5a",
+            "direct": "bc927ccbb4da4943a1a497f79bc7e72a05aa173aea603679bf7508e4b0a4a92b",
+            "indirect": "8702c9107c164f2a707a13b845ad76c4502704fce094304a521b725aa0eb8d39",
+            "radiance": "964bbba80504ab1cc168794a0b6bba63720a55d423b391540a737e067cce4b8f",
+            "normal": "a7d9142bc879bbf6c749ad06e131198f5f18ea283c377bef795004ef10e0c00e",
+            "instance": "2bdc3f38490fc8b73747eb3e6b9a7fafb308261df916edd6c76762c3208da045",
+            "depth": "c6be61315663954afdede3506d4ffb40592ed74e39bd9db2dd7c3dd485c6861c",
+            "counts": "b6ed939c41a849142d5782ff5f0e12ef79cf031f6d32c168cf05958749947f3c",
+            "variance": "ff785ac63eb23e3b916a49fcf9d51d09953b6ebe9562a0c431f42cbb5b3b07e9"
+          },
+          "report": {
+            "cut": {
+              "signature": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+              "vertices": 16219,
+              "triangles": 19230,
+              "instancedVertices": 1436742,
+              "instancedTriangles": 2220264
+            },
+            "triangles": 2220264,
+            "vertexAndIndexBytes": 1458312,
+            "bvhBytes": 1617592,
+            "emitterBytes": 17762016,
+            "emitters": 3944,
+            "workers": 8,
+            "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+            "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+            "cachedGeometry": true,
+            "rays": 333853572,
+            "visibility": 97922159,
+            "paths": 75497472,
+            "centerRays": 1572864
+          },
+          "passError": 8.077935669463161e-28,
+          "rounding": 3.637978807091713e-12,
+          "elapsedMs": 233075
+        },
+        "concurrentResume": {
+          "spp": 64,
+          "commits": 24575,
+          "hashes": {
+            "emission": "3962dc2d79a9863fdbaa1ef74dec0521a48be3ec1666aee83d59fc6dd7467f5a",
+            "direct": "bc927ccbb4da4943a1a497f79bc7e72a05aa173aea603679bf7508e4b0a4a92b",
+            "indirect": "8702c9107c164f2a707a13b845ad76c4502704fce094304a521b725aa0eb8d39",
+            "radiance": "964bbba80504ab1cc168794a0b6bba63720a55d423b391540a737e067cce4b8f",
+            "normal": "a7d9142bc879bbf6c749ad06e131198f5f18ea283c377bef795004ef10e0c00e",
+            "instance": "2bdc3f38490fc8b73747eb3e6b9a7fafb308261df916edd6c76762c3208da045",
+            "depth": "c6be61315663954afdede3506d4ffb40592ed74e39bd9db2dd7c3dd485c6861c",
+            "counts": "b6ed939c41a849142d5782ff5f0e12ef79cf031f6d32c168cf05958749947f3c",
+            "variance": "ff785ac63eb23e3b916a49fcf9d51d09953b6ebe9562a0c431f42cbb5b3b07e9"
+          },
+          "report": {
+            "cut": {
+              "signature": "1f53c6f42994dc60de19882a380fdd4fb2afdade792ae4d9d9e8a1a76af484bd",
+              "vertices": 16219,
+              "triangles": 19230,
+              "instancedVertices": 1436742,
+              "instancedTriangles": 2220264
+            },
+            "triangles": 2220264,
+            "vertexAndIndexBytes": 1458312,
+            "bvhBytes": 1617592,
+            "emitterBytes": 17762016,
+            "emitters": 3944,
+            "workers": 8,
+            "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+            "build": "1da67f884cce6fc1612e8728c6798aee20f67a8db53a8f6a517bea69744b0730",
+            "cachedGeometry": false,
+            "rays": 445138300,
+            "visibility": 130568276,
+            "paths": 100659200,
+            "centerRays": 1572864
+          },
+          "passError": 8.077935669463161e-28,
+          "rounding": 3.637978807091713e-12,
+          "elapsedMs": 1709249
+        }
+      }
+    },
+    {
+      "name": "desert",
+      "frame": {
+        "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+        "viewKey": "8b3bb749ee0451497429263528ad4235b1ae5b967609a34d43bb66e0b42e4c4a",
+        "time": 7.68,
+        "size": [
+          1939,
+          811
+        ]
+      },
+      "interruption": {
+        "completed": {
+          "id": 0,
+          "count": 4,
+          "hash": "365aa993b519b902d06ccee191de877c29dc8845ef6b6ca44a13233ec74ea612"
+        },
+        "file": "341d3422b0e8de71bf2197bcfbe15ac4ad675a792a6e06a22fbe99938e4a991e"
+      },
+      "results": {
+        "batch": {
+          "spp": 64,
+          "commits": 25376,
+          "hashes": {
+            "emission": "3ee71c151eac61d124aac44a1fbade756786fb9733fd41ebd8961b34f8914bd5",
+            "direct": "5f56a979419b89617b1902897dda37ae8f34875215810917c26c448d76d41a87",
+            "indirect": "4f8214451f31602a57813845138d71b27152dad1a93556c8ab12c69620248ddf",
+            "radiance": "ac1be5ec758ce51def52c87d733a8fe8ae29c7bf0ef8e566cd0b8a0eb51a9faf",
+            "normal": "0e0edb129d9ee5ae5729db8cc56d9dd3214bac07f549fbc531767833811c5e7e",
+            "instance": "b73db3a3e7679be87ae1c92b36c7fd7a1058259a94fbb8962895f68d545d3ae0",
+            "depth": "38acd6b65b85bd90f3847fe9a2bc0bde6480ab23c296f49793e7fd0cfdeea589",
+            "counts": "ec05de9fb07a4586e130e3033f216facb0982244a5f22bd7b1c68b58859ab615",
+            "variance": "76a36d90ecf3e1c2ccb3ac3f70913008ba1263d2de3910e383e8f7695157f289"
+          },
+          "report": {
+            "cut": {
+              "signature": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+              "vertices": 745696,
+              "triangles": 1456834,
+              "instancedVertices": 1190302,
+              "instancedTriangles": 2278970
+            },
+            "triangles": 2278970,
+            "vertexAndIndexBytes": 75251656,
+            "bvhBytes": 87663488,
+            "emitterBytes": 15833264,
+            "emitters": 1591,
+            "workers": 8,
+            "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+            "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+            "cachedGeometry": false,
+            "rays": 170187895,
+            "visibility": 35735922,
+            "paths": 100641856,
+            "centerRays": 1572529
+          },
+          "passError": 1.6155871338926322e-27,
+          "rounding": 4.547473508864641e-12,
+          "elapsedMs": 32123,
+          "display": {
+            "ev": -4,
+            "first": "79ce7fcda379ab2ea092cb8e85bc34e13ee4eaad8b75c57b9b2ccc63091f3d53",
+            "second": "6fea8afa9e3394f562960dd1785078a22bda65ca5050223b657f31a8c13694d5",
+            "firstHash": "40cc66c96046beef7d30215e0456bb91317d123e458602d693cff848ff89bd0d",
+            "secondHash": "254bb5b881500b38c75b732dc6d26bed5294895fe4105b56d817fbdb55303a64",
+            "additionalRays": 0,
+            "image": "2377d6efee2c37dedd2f56d7405b9ef37cec41ced33107a34ce11a5cc2c56c2a"
+          }
+        },
+        "reverse": {
+          "spp": 64,
+          "commits": 25376,
+          "hashes": {
+            "emission": "3ee71c151eac61d124aac44a1fbade756786fb9733fd41ebd8961b34f8914bd5",
+            "direct": "5f56a979419b89617b1902897dda37ae8f34875215810917c26c448d76d41a87",
+            "indirect": "4f8214451f31602a57813845138d71b27152dad1a93556c8ab12c69620248ddf",
+            "radiance": "ac1be5ec758ce51def52c87d733a8fe8ae29c7bf0ef8e566cd0b8a0eb51a9faf",
+            "normal": "0e0edb129d9ee5ae5729db8cc56d9dd3214bac07f549fbc531767833811c5e7e",
+            "instance": "b73db3a3e7679be87ae1c92b36c7fd7a1058259a94fbb8962895f68d545d3ae0",
+            "depth": "38acd6b65b85bd90f3847fe9a2bc0bde6480ab23c296f49793e7fd0cfdeea589",
+            "counts": "ec05de9fb07a4586e130e3033f216facb0982244a5f22bd7b1c68b58859ab615",
+            "variance": "76a36d90ecf3e1c2ccb3ac3f70913008ba1263d2de3910e383e8f7695157f289"
+          },
+          "report": {
+            "cut": {
+              "signature": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+              "vertices": 745696,
+              "triangles": 1456834,
+              "instancedVertices": 1190302,
+              "instancedTriangles": 2278970
+            },
+            "triangles": 2278970,
+            "vertexAndIndexBytes": 75251656,
+            "bvhBytes": 87663488,
+            "emitterBytes": 15833264,
+            "emitters": 1591,
+            "workers": 8,
+            "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+            "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+            "cachedGeometry": true,
+            "rays": 170187895,
+            "visibility": 35735922,
+            "paths": 100641856,
+            "centerRays": 1572529
+          },
+          "passError": 1.6155871338926322e-27,
+          "rounding": 4.547473508864641e-12,
+          "elapsedMs": 36400
+        },
+        "prefix": {
+          "spp": 16,
+          "commits": 6344,
+          "hashes": {
+            "emission": "075a0f555a8af4422e0dc3344f0548f07e6e5e35eebab68f701aaea682854af2",
+            "direct": "08c2d80f498a7ffad866ec747089012efc70fded80a05e18ef7b3170b549b650",
+            "indirect": "86eb4ea45211178ffee4c4099ad61f8b5edad8746a3a631131bc6b754a97425b",
+            "radiance": "b671f1040703f5810742ca17bdf6e907df2b78178837b15284187a40de6d8d55",
+            "normal": "0e0edb129d9ee5ae5729db8cc56d9dd3214bac07f549fbc531767833811c5e7e",
+            "instance": "b73db3a3e7679be87ae1c92b36c7fd7a1058259a94fbb8962895f68d545d3ae0",
+            "depth": "38acd6b65b85bd90f3847fe9a2bc0bde6480ab23c296f49793e7fd0cfdeea589",
+            "counts": "f60349ff9ede35223ace86e4e7ed2d166016872096509904998edc8ede5c065b",
+            "variance": "30f37441db32ac9655d79d548308b7f8b876a0044006c543b11b89219aac584f"
+          },
+          "report": {
+            "cut": {
+              "signature": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+              "vertices": 745696,
+              "triangles": 1456834,
+              "instancedVertices": 1190302,
+              "instancedTriangles": 2278970
+            },
+            "triangles": 2278970,
+            "vertexAndIndexBytes": 75251656,
+            "bvhBytes": 87663488,
+            "emitterBytes": 15833264,
+            "emitters": 1591,
+            "workers": 8,
+            "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+            "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+            "cachedGeometry": true,
+            "rays": 42545561,
+            "visibility": 8934293,
+            "paths": 25160464,
+            "centerRays": 1572529
+          },
+          "passError": 2.0194839173657902e-28,
+          "rounding": 2.7284841053187847e-12,
+          "elapsedMs": 28985
+        },
+        "split": {
+          "spp": 64,
+          "commits": 19032,
+          "hashes": {
+            "emission": "3ee71c151eac61d124aac44a1fbade756786fb9733fd41ebd8961b34f8914bd5",
+            "direct": "5f56a979419b89617b1902897dda37ae8f34875215810917c26c448d76d41a87",
+            "indirect": "4f8214451f31602a57813845138d71b27152dad1a93556c8ab12c69620248ddf",
+            "radiance": "ac1be5ec758ce51def52c87d733a8fe8ae29c7bf0ef8e566cd0b8a0eb51a9faf",
+            "normal": "0e0edb129d9ee5ae5729db8cc56d9dd3214bac07f549fbc531767833811c5e7e",
+            "instance": "b73db3a3e7679be87ae1c92b36c7fd7a1058259a94fbb8962895f68d545d3ae0",
+            "depth": "38acd6b65b85bd90f3847fe9a2bc0bde6480ab23c296f49793e7fd0cfdeea589",
+            "counts": "ec05de9fb07a4586e130e3033f216facb0982244a5f22bd7b1c68b58859ab615",
+            "variance": "76a36d90ecf3e1c2ccb3ac3f70913008ba1263d2de3910e383e8f7695157f289"
+          },
+          "report": {
+            "cut": {
+              "signature": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+              "vertices": 745696,
+              "triangles": 1456834,
+              "instancedVertices": 1190302,
+              "instancedTriangles": 2278970
+            },
+            "triangles": 2278970,
+            "vertexAndIndexBytes": 75251656,
+            "bvhBytes": 87663488,
+            "emitterBytes": 15833264,
+            "emitters": 1591,
+            "workers": 8,
+            "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+            "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+            "cachedGeometry": true,
+            "rays": 127642334,
+            "visibility": 26801629,
+            "paths": 75481392,
+            "centerRays": 1572529
+          },
+          "passError": 1.6155871338926322e-27,
+          "rounding": 4.547473508864641e-12,
+          "elapsedMs": 128137
+        },
+        "concurrentResume": {
+          "spp": 64,
+          "commits": 25375,
+          "hashes": {
+            "emission": "3ee71c151eac61d124aac44a1fbade756786fb9733fd41ebd8961b34f8914bd5",
+            "direct": "5f56a979419b89617b1902897dda37ae8f34875215810917c26c448d76d41a87",
+            "indirect": "4f8214451f31602a57813845138d71b27152dad1a93556c8ab12c69620248ddf",
+            "radiance": "ac1be5ec758ce51def52c87d733a8fe8ae29c7bf0ef8e566cd0b8a0eb51a9faf",
+            "normal": "0e0edb129d9ee5ae5729db8cc56d9dd3214bac07f549fbc531767833811c5e7e",
+            "instance": "b73db3a3e7679be87ae1c92b36c7fd7a1058259a94fbb8962895f68d545d3ae0",
+            "depth": "38acd6b65b85bd90f3847fe9a2bc0bde6480ab23c296f49793e7fd0cfdeea589",
+            "counts": "ec05de9fb07a4586e130e3033f216facb0982244a5f22bd7b1c68b58859ab615",
+            "variance": "76a36d90ecf3e1c2ccb3ac3f70913008ba1263d2de3910e383e8f7695157f289"
+          },
+          "report": {
+            "cut": {
+              "signature": "cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945",
+              "vertices": 745696,
+              "triangles": 1456834,
+              "instancedVertices": 1190302,
+              "instancedTriangles": 2278970
+            },
+            "triangles": 2278970,
+            "vertexAndIndexBytes": 75251656,
+            "bvhBytes": 87663488,
+            "emitterBytes": 15833264,
+            "emitters": 1591,
+            "workers": 8,
+            "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+            "build": "32ab5ea9ecdd5d2e1335285c24c20d2fb1b743aee5068cc25a7cf2e40802bae2",
+            "cachedGeometry": false,
+            "rays": 170183799,
+            "visibility": 35735922,
+            "paths": 100637760,
+            "centerRays": 1572529
+          },
+          "passError": 1.6155871338926322e-27,
+          "rounding": 4.547473508864641e-12,
+          "elapsedMs": 1718555
+        }
+      }
+    }
+  ],
+  "handoffs": 46896,
+  "elapsedMs": 2709018
+}

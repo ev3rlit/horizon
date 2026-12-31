@@ -1,0 +1,91 @@
+{
+  "api": "metal",
+  "shot": "room",
+  "distance": "Metal primitive selection with compensated original plane. Native traversal distance reported separately.",
+  "scope": "Double-sided geometric intersections and bounded visibility. No material alpha, full-frame shading or device selection.",
+  "command": "node --import tsx packages/rendering/tools/offline/metal/probe.mjs room",
+  "host": "v22.16.0",
+  "swift": "8d67a14943afe19835b40f8224ccda2749654f4d0ad66b1c3fe5993d58e5df30",
+  "shader": "8538112bda8c645827e6556b130073b6f08b5c980fbe3ea8c09bacf716d8c8d9",
+  "oracle": {
+    "size": [
+      128,
+      72
+    ],
+    "time": 0,
+    "sourceKey": "21c35190f83ea3d8f0c31caae97c40f13c7a144f0c916b5a69d95180c0fec1b8",
+    "viewKey": "a06083370268e977c0d86811cb3ad32e454251a298c9e1d05a4dfa0bd28b88c2",
+    "triangles": 36286,
+    "skippedDegenerate": 0,
+    "centres": 78,
+    "queries": 234,
+    "blocked": 156,
+    "cpuBuildMs": 171.41737499999908,
+    "cpuQueriesMs": 43.08508299999994,
+    "flattenMs": 319.25595799999974,
+    "verticesSha256": "72697537b600a5050c6aefeccba84129b05752ea025e32b3bed9486016ec7317",
+    "planesSha256": "c0b2a214d1af4a9a6209340c7a4ad9a9c23a30f6a28802c835c1f6aa0a02ad2c",
+    "raysSha256": "86de5d294e756ca68d3133f59e5d7875981f1e09d02752b151b0a62243499778",
+    "referenceSha256": "b65ee1e8d8e9a7b166ad74012f54ccdfac82daca59c9a70ca90994bd1d66949d"
+  },
+  "native": {
+    "accelerationBytes": 3484672,
+    "adapter": "Apple M1 Max",
+    "commands": [
+      {
+        "command": "build",
+        "gpuMs": 4.614375007804483,
+        "hostMs": 36.95229167351499,
+        "status": "completed"
+      },
+      {
+        "command": "closest+visibility.build",
+        "gpuMs": 0.33412501215934753,
+        "hostMs": 0.6946666399016976,
+        "status": "completed"
+      },
+      {
+        "command": "refit",
+        "gpuMs": 0.6126249791122973,
+        "hostMs": 1.7567499889992177,
+        "status": "completed"
+      },
+      {
+        "command": "closest+visibility.refit",
+        "gpuMs": 0.3352499916218221,
+        "hostMs": 1.05833332054317,
+        "status": "completed"
+      }
+    ],
+    "inputBytes": 2474936,
+    "outputBytes": 4680,
+    "planeBytes": 1161152,
+    "queries": 234,
+    "registryID": "4294970005",
+    "released": true,
+    "scratchBytes": 3515648,
+    "supportsRaytracing": true,
+    "triangles": 36286
+  },
+  "build": {
+    "idErrors": 0,
+    "visibilityErrors": 0,
+    "triangleDifferences": 0,
+    "distanceErrors": 0,
+    "maxErrorM": 6.104459284728136e-7,
+    "nativeDistanceErrors": 0,
+    "nativeMaxErrorM": 0.000001239780021755621,
+    "sha256": "3bcc6bc3e1e65751eff8e9a6ab360ccb174b347e2f8a1125d23de214530f4b51"
+  },
+  "refit": {
+    "idErrors": 0,
+    "visibilityErrors": 0,
+    "triangleDifferences": 0,
+    "distanceErrors": 0,
+    "maxErrorM": 6.104459284728136e-7,
+    "nativeDistanceErrors": 0,
+    "nativeMaxErrorM": 0.000001239780021755621,
+    "sha256": "3bcc6bc3e1e65751eff8e9a6ab360ccb174b347e2f8a1125d23de214530f4b51"
+  },
+  "passed": true
+}

@@ -1,0 +1,21 @@
+{
+  "name": "detail",
+  "width": 150,
+  "height": 210,
+  "spp": 4,
+  "sourceKey": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+  "viewKey": "2e6f4b1c0b948f9c5e03c6bdf94742509268b8b30ba83d25a00cfad5984928b1",
+  "accumulation": "71eb1e7ac2d426c3039ace819e0c39b3fc0057774ac0e6dbca3377cceefad96b",
+  "deliveryKey": "505e4c18a9da87311c956d985b8b5cbee9ea168ecd50de9f28234a5778ef7880",
+  "triangles": 2278970,
+  "paths": 126000,
+  "residual": 1.4551915228366852e-11,
+  "deliveredResidual": 0,
+  "elapsedS": 18.379058667000002,
+  "png": "0657184ef403b83e0c20dc6f634d6028c8612298318c6efbd0d9d09417b74746",
+  "display": {
+    "exposure": 0.00048828125,
+    "deliveryKey": "26f803986c03eac9707c076eca6d282da6cef1379032fbcb827662b7c5caa52a",
+    "png": "155f360bf5c95904bfb9d81e4e8d184df5b96628647a4bfa4d0c4a64164055ed"
+  }
+}

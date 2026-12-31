@@ -1,0 +1,300 @@
+[
+  {
+    "view": "structure",
+    "label": "opening",
+    "size": [
+      1024,
+      1536
+    ],
+    "paths": 50331648,
+    "receipt": {
+      "key": "50b4445624efefbd9c4dce5c9c912b6f684327b9948fc77205c8ea24beed136f",
+      "frame": 0,
+      "start": 0,
+      "png": "1ff9df7c0d93b8d434af230f97b253df8c92b74a868418b373380d29a68c6866",
+      "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+    },
+    "data": {
+      "frame": 0,
+      "job": "2d518441452e7a086e52bd5ce3207ec3dff56f50073d0cb0a8ff6fbc89a76218",
+      "samples": [
+        {
+          "time": 0.0026041666666666665,
+          "weight": 0.5
+        },
+        {
+          "time": 0.0078125,
+          "weight": 0.5
+        }
+      ],
+      "pcmCalls": 1,
+      "hashes": {
+        "emission": "995f97223956df2eefed3580c547d4e3ba8fda61629e05a6df1356b01813ada4",
+        "direct": "d1a976ad2f6ae0fd684dff57eb508678d934fd458f3f5ccf110e3678f07f162e",
+        "indirect": "f5c6047aba4b69554792a061df6d42878c37ed4f9e026e005575137fb79e0bb2",
+        "radiance": "2df0d37c00b1b248a11d55ae9513421d2b35073ba4d19b75c490d89144a074b6",
+        "variance": "0db3f108405184ed6309beefaa41ae72024ef81ce6159e072202916aecf6fcf5",
+        "counts": "6f3422fc794a1eba1c475f853efe6ecd09da61d764fbacfb49558812a01faf01",
+        "normal": "a7d9142bc879bbf6c749ad06e131198f5f18ea283c377bef795004ef10e0c00e",
+        "instance": "2bdc3f38490fc8b73747eb3e6b9a7fafb308261df916edd6c76762c3208da045",
+        "depth": "c6be61315663954afdede3506d4ffb40592ed74e39bd9db2dd7c3dd485c6861c"
+      },
+      "png": "1ff9df7c0d93b8d434af230f97b253df8c92b74a868418b373380d29a68c6866",
+      "key": "ef8abf017df591f0b8ca2419826320987c1f6202f8b0e7a0e85afeeda7362286",
+      "maxPassError": 4.0389678347315804e-28,
+      "maxRoundingError": 1.8189894035458565e-12
+    },
+    "hash": "cff98f01c604492a6a68200412c45861a12715b3c264943ba0cb7709bfae6190"
+  },
+  {
+    "view": "structure",
+    "label": "ordinary",
+    "size": [
+      1024,
+      1536
+    ],
+    "paths": 100663296,
+    "receipt": {
+      "key": "192ac3fea1cb46abf7f53612ece531cd183196f814fc4c5713f7afc9f976f411",
+      "frame": 184,
+      "start": 368000,
+      "png": "f5de86ff6a81fc03115c6ec5b7231c5bd74ba9b068107dea0130c310eab13dbb",
+      "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+    },
+    "data": {
+      "frame": 184,
+      "job": "5d648b18d65a24843add84594eb8679b002f01803f97e7de92f8c31dd845cca4",
+      "samples": [
+        {
+          "time": 7.658854166666667,
+          "weight": 0.25
+        },
+        {
+          "time": 7.6640625,
+          "weight": 0.25
+        },
+        {
+          "time": 7.669270833333333,
+          "weight": 0.25
+        },
+        {
+          "time": 7.674479166666667,
+          "weight": 0.25
+        }
+      ],
+      "pcmCalls": 1,
+      "hashes": {
+        "emission": "7837ddbe2d880bea38cba86d4bc316f5175a6dae95dabf024bc05df1fc9152b6",
+        "direct": "81b066eb93d234f9933bd6eaf37e7dcbb53ba73bfdfebd3a94bf6a19f4b8e71e",
+        "indirect": "87ae7c15330c2371c5a4ba771d8b6b93bd0e72e7dec5f8d3883b8dd63edf62dd",
+        "radiance": "71a39a64ff7a5a0f4c17a0e3b74849793ac83e4e419d956eda77220c5e6a6f0a",
+        "variance": "0e39e348e48f5e5e49f633f12ec2dad98cac4e42a1cc85806d7cc58ac6e1fddc",
+        "counts": "b6ed939c41a849142d5782ff5f0e12ef79cf031f6d32c168cf05958749947f3c",
+        "normal": "3de053294ebecc180728d1e0cd0361b487b93cf6624b8849165dd4abda504bb5",
+        "instance": "8f5863b8e5b2ad42d5c8d07d9c55cdbf869c14ae022da20961b54d152e52d680",
+        "depth": "a662b7fa3ec2da8cbe9dab788eab2eb4dca8440611d114a4b0894c48b5148770"
+      },
+      "png": "f5de86ff6a81fc03115c6ec5b7231c5bd74ba9b068107dea0130c310eab13dbb",
+      "key": "e75c3d2fe2a0f593704e16510501cda40e59ba699615b3ae5d3ef93b9c536d1f",
+      "maxPassError": 2.0194839173657902e-28,
+      "maxRoundingError": 2.7284841053187847e-12
+    },
+    "hash": "5befb65bc533fc535784e4a001fcdbbb0098bcaf28ac43dd4a2533c12b24f1f1"
+  },
+  {
+    "view": "structure",
+    "label": "cut",
+    "size": [
+      1024,
+      1536
+    ],
+    "paths": 50331648,
+    "receipt": {
+      "key": "b5c8a3f30453f29993ffc32660e2fdd8ff271f92692cfe4199f003612c929bb2",
+      "frame": 184,
+      "start": 368000,
+      "png": "6703101ff5ff1fa9d8352be9ee05b020c4a29e05b3d855b77259df8cc41104a7",
+      "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+    },
+    "data": {
+      "frame": 184,
+      "job": "0be671e005e78d20ef51a27ad5401ecfe34d13662910c0d1a9a413bd9c04d90e",
+      "samples": [
+        {
+          "time": 7.669270833333333,
+          "weight": 0.5
+        },
+        {
+          "time": 7.674479166666667,
+          "weight": 0.5
+        }
+      ],
+      "pcmCalls": 1,
+      "hashes": {
+        "emission": "5b9a2158c0a13e18b09f849ca49dabdfb686f5e9de7519a3b8f98423833f3fd6",
+        "direct": "64ed814804a6e304e5c6587e3e292e76df23b4c247aa0f7d45703b988b3ea214",
+        "indirect": "38e9aab641c6a8f1523b095abac071a73f443f11b4c2c16cd24b01ae718602da",
+        "radiance": "f3eb0df5230732597d46258029ef7ac2fb9b0d3a126706e60412383d653fccaa",
+        "variance": "f40298194ce54f70a8c77854052bbe7bb15cb1d52b30d77341d3c229ebd4a7b0",
+        "counts": "6f3422fc794a1eba1c475f853efe6ecd09da61d764fbacfb49558812a01faf01",
+        "normal": "3de053294ebecc180728d1e0cd0361b487b93cf6624b8849165dd4abda504bb5",
+        "instance": "8f5863b8e5b2ad42d5c8d07d9c55cdbf869c14ae022da20961b54d152e52d680",
+        "depth": "a662b7fa3ec2da8cbe9dab788eab2eb4dca8440611d114a4b0894c48b5148770"
+      },
+      "png": "6703101ff5ff1fa9d8352be9ee05b020c4a29e05b3d855b77259df8cc41104a7",
+      "key": "b939f65545f8611fc584771da73583fbbbe01df0ec26456b57452d7f4d41f9f5",
+      "maxPassError": 3.0292258760486853e-28,
+      "maxRoundingError": 2.7284841053187847e-12
+    },
+    "hash": "9398c56e25235b90766a989bc8241dc764d22fb5755a23cb6953e1aeaeca3e0e"
+  },
+  {
+    "view": "desert",
+    "label": "opening",
+    "size": [
+      1939,
+      811
+    ],
+    "paths": 50320928,
+    "receipt": {
+      "key": "49658c7dcc9c62549a15377786793fd2a699aa4134127dace6a172acaa66e1f8",
+      "frame": 0,
+      "start": 0,
+      "png": "9cd51ceb74381602a29dea2b6d853b01b82c2f89a350b88d7905722df308b43e",
+      "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+    },
+    "data": {
+      "frame": 0,
+      "job": "cdfed94fc9014d20b9c9f1edb8757cbd4715a33c4eb54e724e93334ec92f75d5",
+      "samples": [
+        {
+          "time": 0.0026041666666666665,
+          "weight": 0.5
+        },
+        {
+          "time": 0.0078125,
+          "weight": 0.5
+        }
+      ],
+      "pcmCalls": 1,
+      "hashes": {
+        "emission": "bfbfb4ab6de2ef92f0f7838b9ec4895018ed2d2df449986c3fdae06719807cad",
+        "direct": "bf011b3fa43a2243f4b51fe2868147076934163887763c5c5bde2a168400f299",
+        "indirect": "0f431224e9b34da9d11e77b0c4c1264a59376e6fc0739b08093faf78eb1872f3",
+        "radiance": "78e5c2af17c78f35221b873436a7e0d322e7d518eb9ad49722e79bbb02b4d4dd",
+        "variance": "6e3b946b21b8310780ccd590e76eb9a6d2032db8f96300dc7869225696de1458",
+        "counts": "a0cf6e40a97151ee9312b9154edc2c81c1b344b2a0804d06c639168060ada334",
+        "normal": "553c5a327f40f34728e29b8c1835c5271a4689879e8e10d3655f18278d16b337",
+        "instance": "aa1c833e74795ef19eaa0d8e43e0a0bfe1cb743b200150dd1ee827b55881852c",
+        "depth": "a833fb0dfd01065e8b629dab934001046da53e69bb91bcad9834c22a1672efd5"
+      },
+      "png": "9cd51ceb74381602a29dea2b6d853b01b82c2f89a350b88d7905722df308b43e",
+      "key": "8872236f3613532f5cfa4fda3e8beea973daccabd9629ed28223d311dfe47ef0",
+      "maxPassError": 4.0389678347315804e-28,
+      "maxRoundingError": 2.7284841053187847e-12
+    },
+    "hash": "47192d01a070cf90a03c4e80cfa7d7006c473d3b0dbdfccde1599da5c4231482"
+  },
+  {
+    "view": "desert",
+    "label": "ordinary",
+    "size": [
+      1939,
+      811
+    ],
+    "paths": 100641856,
+    "receipt": {
+      "key": "1c1270304d7718c7c90e5aec630d8b5ca4e8f8e10030af3b011d981b9257af9d",
+      "frame": 184,
+      "start": 368000,
+      "png": "e5c75a05a1c11530b5e5d2b13ff747f4a976969e4110ab613db7aa01c7b25584",
+      "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+    },
+    "data": {
+      "frame": 184,
+      "job": "def413cbf953cfb7711556cd06702f0cd50be13854c85e53142e3ee0f4da66a6",
+      "samples": [
+        {
+          "time": 7.658854166666667,
+          "weight": 0.25
+        },
+        {
+          "time": 7.6640625,
+          "weight": 0.25
+        },
+        {
+          "time": 7.669270833333333,
+          "weight": 0.25
+        },
+        {
+          "time": 7.674479166666667,
+          "weight": 0.25
+        }
+      ],
+      "pcmCalls": 1,
+      "hashes": {
+        "emission": "922b2cba5b1787048425093e0de086af9eec187815313a44eb7e5e8d90ac606b",
+        "direct": "db6c1df0a0c5aa5b0de22d8d78374e3de090bb9c2f285da93d778041765a178e",
+        "indirect": "18117c427f332435fd96b8682415bdd99f32a0da574b05d43ca7c689ef2659eb",
+        "radiance": "d29850f1dd81b7dfbfd4d1e78617a1f11058a74d9d8c09d15c2b850fbe3715e1",
+        "variance": "0029ef0aa4e9ee0ed2fa2643cc3adff836167b0aadcaa0643f4bb03244f0748d",
+        "counts": "ec05de9fb07a4586e130e3033f216facb0982244a5f22bd7b1c68b58859ab615",
+        "normal": "68918051c1895948c2e1b6985e6cd888c2fe7dc527695c8b315e0467973f370b",
+        "instance": "58de04b0a48cca159128d5437140a1231d91959c0b3fcc14e861c1b333cb0e9c",
+        "depth": "2800ddbaf54e85c2a3241d3520bc2bd82883e9c50d70858da18e846677928ab9"
+      },
+      "png": "e5c75a05a1c11530b5e5d2b13ff747f4a976969e4110ab613db7aa01c7b25584",
+      "key": "6e7f716946eae1310ae3f89b976841988d0bf2f83ad21a4562c42152dbbb904d",
+      "maxPassError": 4.0389678347315804e-28,
+      "maxRoundingError": 2.7284841053187847e-12
+    },
+    "hash": "6d7be49026efe264e265a6186d7ba60f6fd819862897fe54919848825210bf04"
+  },
+  {
+    "view": "desert",
+    "label": "cut",
+    "size": [
+      1939,
+      811
+    ],
+    "paths": 50320928,
+    "receipt": {
+      "key": "3b7e30872144cc52a1d3b111f18716356f03556834a42f9608af7b35f8ca94de",
+      "frame": 184,
+      "start": 368000,
+      "png": "21be9555f9fcf8ee766ab56b4c9eff06c1840252e8c15d0cf76a24005d756afa",
+      "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+    },
+    "data": {
+      "frame": 184,
+      "job": "023da4ae3815cdd837f8dbcb485d5ae840a74bce6b1252d96e7cae8ab35a67e9",
+      "samples": [
+        {
+          "time": 7.669270833333333,
+          "weight": 0.5
+        },
+        {
+          "time": 7.674479166666667,
+          "weight": 0.5
+        }
+      ],
+      "pcmCalls": 1,
+      "hashes": {
+        "emission": "6d8e3ec680ad5cd9ae32fea89ff21dc72bcca02c741a451ce57549925ab09827",
+        "direct": "b99b22c9b4747c4a5368af7d98700a9c455d0cc301d0d1dac6a4c43bf1caccb9",
+        "indirect": "2ab6916f0c493fbb299a1de51f76cace97bcb8f2820b8fb4ea73901aab61c1c4",
+        "radiance": "c11454f5c83bbd41ca6ec2abc8d7c3484a66b5ee52a3db360076e1f1d1e350c7",
+        "variance": "a6a53e85eab068699935c766b8ae08f161ac34600381bc8668da9403e5a7c473",
+        "counts": "a0cf6e40a97151ee9312b9154edc2c81c1b344b2a0804d06c639168060ada334",
+        "normal": "68918051c1895948c2e1b6985e6cd888c2fe7dc527695c8b315e0467973f370b",
+        "instance": "58de04b0a48cca159128d5437140a1231d91959c0b3fcc14e861c1b333cb0e9c",
+        "depth": "2800ddbaf54e85c2a3241d3520bc2bd82883e9c50d70858da18e846677928ab9"
+      },
+      "png": "21be9555f9fcf8ee766ab56b4c9eff06c1840252e8c15d0cf76a24005d756afa",
+      "key": "6f5701bcb112361eba9cb0b7a5c37dab1a4da8bec509415a56a734478201f635",
+      "maxPassError": 4.0389678347315804e-28,
+      "maxRoundingError": 2.7284841053187847e-12
+    },
+    "hash": "3d9d29b42b87b24057c9e5d88a3cb7ed017097735ffa71889471e2fa1b602d6c"
+  }
+]

@@ -1,0 +1,324 @@
+{
+  "graph": {
+    "digest": "1v2ckyzjvuv05r7l0mnmoh",
+    "grid": {
+      "width": 4,
+      "height": 4,
+      "extentM": [
+        0.04,
+        0.04
+      ]
+    },
+    "matches": {
+      "extracted": true,
+      "reopened": true,
+      "resolved": true,
+      "documentRoundTrip": true
+    },
+    "trace": {
+      "inputs": [],
+      "dependencies": [],
+      "affects": [
+        "plate"
+      ],
+      "channels": [
+        "color"
+      ]
+    },
+    "origins": [
+      {
+        "path": [
+          "body",
+          "compose",
+          0,
+          "options",
+          "body",
+          "compose",
+          0,
+          "options"
+        ],
+        "call": [
+          "finish",
+          "grain"
+        ],
+        "use": "cells@1",
+        "channels": [
+          "color"
+        ],
+        "ports": {
+          "distance": null,
+          "edge": null,
+          "random": 4,
+          "facet": null
+        }
+      },
+      {
+        "path": [
+          "body",
+          "compose",
+          0,
+          "options",
+          "body",
+          "compose",
+          1,
+          "options"
+        ],
+        "call": [
+          "finish",
+          "coat"
+        ],
+        "use": "pigment@1",
+        "channels": [
+          "color"
+        ],
+        "ports": {
+          "value": 5
+        }
+      },
+      {
+        "path": [
+          "body",
+          "compose",
+          0,
+          "options"
+        ],
+        "call": [
+          "finish"
+        ],
+        "use": "coating@1",
+        "channels": [],
+        "ports": {
+          "coat": 5
+        }
+      },
+      {
+        "path": [
+          "body",
+          "compose",
+          1,
+          "options"
+        ],
+        "call": [
+          "plate"
+        ],
+        "use": "surface@1",
+        "channels": [
+          "alpha",
+          "color",
+          "emissive",
+          "height",
+          "metallic",
+          "occlusion",
+          "reactive",
+          "roughness",
+          "shading",
+          "slope",
+          "wetness"
+        ],
+        "ports": {
+          "value": 12
+        }
+      }
+    ],
+    "operations": [
+      [
+        "rgb",
+        "material.expression@1"
+      ],
+      [
+        "rgb",
+        "material.expression@1"
+      ],
+      [
+        "world",
+        "point.world@1"
+      ],
+      [
+        "cells",
+        "field.cells@1"
+      ],
+      [
+        "random",
+        "material.expression@1"
+      ],
+      [
+        "colorMix",
+        "material.expression@1"
+      ],
+      [
+        "constant",
+        "material.expression@1"
+      ],
+      [
+        "constant",
+        "material.expression@1"
+      ],
+      [
+        "constant",
+        "material.expression@1"
+      ],
+      [
+        "zero",
+        "material.expression@1"
+      ],
+      [
+        "surface",
+        "material.expression@1"
+      ],
+      [
+        "constant",
+        "material.expression@1"
+      ],
+      [
+        "occlude",
+        "material.expression@1"
+      ]
+    ],
+    "invalidEdit": {
+      "code": "schema.invalid",
+      "path": [
+        "body",
+        "compose",
+        1,
+        "options",
+        "roughness"
+      ],
+      "originalKept": true
+    }
+  },
+  "footprintM": 0.0005,
+  "positions": [
+    {
+      "worldZ": -0.5,
+      "expected": 0.25,
+      "xy": 0.5,
+      "explicitZ": 0.25
+    },
+    {
+      "worldZ": 0,
+      "expected": 0.5,
+      "xy": 0.5,
+      "explicitZ": 0.5
+    },
+    {
+      "worldZ": 0.5,
+      "expected": 0.75,
+      "xy": 0.5,
+      "explicitZ": 0.75
+    }
+  ],
+  "scalar": 0.35,
+  "baked": 0.34999999866193654,
+  "rejected": [
+    {
+      "record": {
+        "op": "material.expression@1",
+        "args": [],
+        "gives": "field",
+        "params": {
+          "expression": "field_curvature(input)",
+          "uses": "[\"field.readings\"]",
+          "derives": true
+        }
+      },
+      "point": {
+        "kind": "rejection",
+        "code": "render.material.unsupported",
+        "phase": "compile",
+        "path": [
+          "field"
+        ],
+        "context": {},
+        "message": "No CPU implementation for this device operation"
+      },
+      "grid": {
+        "kind": "rejection",
+        "code": "render.material.unsupported",
+        "phase": "compile",
+        "path": [
+          "field"
+        ],
+        "context": {},
+        "message": "No CPU implementation for this device operation"
+      }
+    },
+    {
+      "record": {
+        "op": "material.expression@1",
+        "args": [],
+        "gives": "field",
+        "params": {
+          "expression": "field_constant(survey_front(input.position))",
+          "uses": "[\"field.values\",\"survey.front\"]"
+        }
+      },
+      "point": {
+        "kind": "rejection",
+        "code": "render.material.unsupported",
+        "phase": "compile",
+        "path": [
+          "field"
+        ],
+        "context": {},
+        "message": "This field requires a surface point"
+      },
+      "grid": {
+        "kind": "rejection",
+        "code": "render.material.unsupported",
+        "phase": "compile",
+        "path": [
+          "field"
+        ],
+        "context": {},
+        "message": "This field requires a surface point"
+      }
+    }
+  ],
+  "displacement": {
+    "signedHeightM": -0.004,
+    "moduleSlots": [
+      "material.surface"
+    ],
+    "fallback": "return vec3f(0.0);",
+    "coarse": {
+      "triangles": [
+        2,
+        2
+      ],
+      "boundary": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "zM": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "centerM": 0
+    },
+    "withCenterVertex": {
+      "triangles": [
+        4,
+        4
+      ],
+      "boundary": [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "zM": [
+        0,
+        0,
+        0,
+        0,
+        -0.004000000189989805
+      ],
+      "centerM": -0.004000000189989805
+    }
+  }
+}

@@ -1,0 +1,186 @@
+[
+  {
+    "phase": "P0",
+    "op": "remove",
+    "path": "/inputs/survey.gain",
+    "value": null,
+    "code": "frame.input",
+    "needs": "input.number"
+  },
+  {
+    "phase": "P0",
+    "op": "remove",
+    "path": "/fields/survey.front",
+    "value": null,
+    "code": "field.missing",
+    "needs": "slot.world"
+  },
+  {
+    "phase": "P0",
+    "op": "set",
+    "path": "/fields/survey.front/args/reach/unit",
+    "value": "s",
+    "code": "type.unit",
+    "needs": "length.m"
+  },
+  {
+    "phase": "P0",
+    "op": "set",
+    "path": "/fields/survey.front/version",
+    "value": 99,
+    "code": "op.version",
+    "needs": "field@1"
+  },
+  {
+    "phase": "P0",
+    "op": "set",
+    "path": "/materials/steel/use",
+    "value": "survey.extra@1",
+    "code": "op.unsupported",
+    "needs": "hit.surface"
+  },
+  {
+    "phase": "P0",
+    "op": "set",
+    "path": "/output/transport/use",
+    "value": "unlisted@1",
+    "code": "policy.unknown",
+    "needs": "registered.transport"
+  },
+  {
+    "phase": "P0",
+    "op": "remove",
+    "path": "/output/samples",
+    "value": null,
+    "code": "policy.missing",
+    "needs": "registered.samples"
+  },
+  {
+    "phase": "P1",
+    "op": "set",
+    "path": "/materials/steel/roughness/use",
+    "value": "screen.ddx@1",
+    "code": "filter.unsupported",
+    "needs": "hit.filter"
+  },
+  {
+    "phase": "P1",
+    "op": "remove",
+    "path": "/assets/paint/bytes",
+    "value": null,
+    "code": "asset.missing",
+    "needs": "asset.bytes"
+  },
+  {
+    "phase": "P1",
+    "op": "set",
+    "path": "/lights/sun/unit",
+    "value": "cd",
+    "code": "type.unit",
+    "needs": "illuminance.lx"
+  },
+  {
+    "phase": "P2",
+    "op": "set",
+    "path": "/geometry/plate/height/ref",
+    "value": "plate.finalPosition.y",
+    "code": "geometry.cycle",
+    "needs": "rest.position"
+  },
+  {
+    "phase": "P2",
+    "op": "set",
+    "path": "/geometry/plate/height/rangeM",
+    "value": [-0.002, 0],
+    "code": "geometry.bounds",
+    "needs": "height.conservative"
+  },
+  {
+    "phase": "P2",
+    "op": "remove",
+    "path": "/geometry/plate/pages/1",
+    "value": null,
+    "code": "geometry.page",
+    "needs": "page.resident"
+  },
+  {
+    "phase": "P2",
+    "op": "set",
+    "path": "/budget/triangles",
+    "value": 1,
+    "code": "budget.triangles",
+    "needs": "geometry.budget"
+  },
+  {
+    "phase": "P3",
+    "op": "set",
+    "path": "/job/samples",
+    "value": 64,
+    "code": "cine.unsupported",
+    "needs": "shutter"
+  },
+  {
+    "phase": "P3",
+    "op": "truncate",
+    "path": "/checkpoint/tile/0",
+    "value": 1,
+    "code": "resume.checksum",
+    "needs": "tile.complete"
+  },
+  {
+    "phase": "P3",
+    "op": "duplicate",
+    "path": "/checkpoint/tile/0",
+    "value": null,
+    "code": "resume.duplicate",
+    "needs": "tile.unique"
+  },
+  {
+    "phase": "P3",
+    "op": "remove",
+    "path": "/checkpoint/tile/0",
+    "value": null,
+    "code": "resume.missing",
+    "needs": "tile.present"
+  },
+  {
+    "phase": "P3",
+    "op": "set",
+    "path": "/output/samples/seed",
+    "value": 1307,
+    "code": "resume.key",
+    "needs": "seed.same"
+  },
+  {
+    "phase": "P3",
+    "op": "set",
+    "path": "/assets/paint/bytes",
+    "value": "other-valid-asset",
+    "code": "resume.key",
+    "needs": "asset.same"
+  },
+  {
+    "phase": "P3",
+    "op": "set",
+    "path": "/runtime/precision",
+    "value": "f32",
+    "code": "resume.key",
+    "needs": "build.same"
+  },
+  {
+    "phase": "P3",
+    "op": "cancel",
+    "path": "/views/left",
+    "value": 1,
+    "code": "job.cancelled",
+    "needs": "view.live"
+  },
+  {
+    "phase": "P4",
+    "op": "set",
+    "path": "/bindings/steel/function",
+    "value": "missing@1",
+    "code": "source.unknown",
+    "needs": "source.definition"
+  }
+]

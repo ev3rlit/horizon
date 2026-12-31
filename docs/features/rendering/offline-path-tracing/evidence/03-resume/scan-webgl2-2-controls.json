@@ -1,0 +1,55 @@
+{
+  "host": "scan",
+  "api": "webgl2",
+  "shot": "2",
+  "part": "controls",
+  "errors": [],
+  "frames": [
+    {
+      "label": "initial",
+      "backend": "webgl2",
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "view": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+      "colors": 4709,
+      "hash": "fbcb59e2f4a64d8ad0267db88e3f0288bc01a4330a37f43cd278bc3a3da34cf0"
+    }
+  ],
+  "exercises": [
+    {
+      "label": "wave",
+      "backend": "webgl2",
+      "source": "6a54341cbf2db7f7391d33c1b279f77eefd959bc18ecb534bb7ec1ba0fd3fcb3",
+      "view": "7306c1efa69fec884ca207e107ff1540ffb520d1861374d7dd9b4524f838f545",
+      "colors": 4824,
+      "hash": "319d01e908b0c1cfea629b869ed951cf0b28e0c149644349920cd4d14b6acb8d"
+    },
+    {
+      "label": "wave-reset",
+      "backend": "webgl2",
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "view": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+      "colors": 4709,
+      "hash": "fbcb59e2f4a64d8ad0267db88e3f0288bc01a4330a37f43cd278bc3a3da34cf0"
+    },
+    {
+      "label": "mute",
+      "backend": "webgl2",
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "view": "adc79d514b8c52306a9a24ac4a269ef7b1998f84617e6185f00770fb72b88a76",
+      "colors": 4905,
+      "hash": "a987ccff2b52dd9a027c48053f13af067f16958ae23103b5e87d007979fae820"
+    },
+    {
+      "label": "mute-reset",
+      "backend": "webgl2",
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "view": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+      "colors": 4709,
+      "hash": "fbcb59e2f4a64d8ad0267db88e3f0288bc01a4330a37f43cd278bc3a3da34cf0"
+    }
+  ],
+  "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "passed": true,
+  "elapsedMs": 52313.878958
+}

@@ -1,0 +1,98 @@
+--- a/packages/rendering/src/tracing/kernel/index.ts
++++ b/packages/rendering/src/tracing/kernel/index.ts
+@@ -44,7 +44,20 @@
+ }
+ `
+ }
+-const glBindings = `#version 300 es
++// A short table occupies a single row, so every valid address is already
++// below its physical width. A multi-row table always uses the device pitch.
++// The same layout serves all scene cuts for the lifetime of this context.
++export function textureLayout(limit = 4096) {
++  if (!Number.isSafeInteger(limit) || limit < 1)
++    fail('trace.capability', ['tracing', 'device'], 'Invalid texture size limit')
++  const columns = Math.min(limit, 4096)
++  const bits = Math.log2(columns)
++  return Object.freeze({ columns, shift: Number.isInteger(bits) ? bits : null })
++}
++function glBindings({ columns, shift } = textureLayout()) {
++  const address =
++    shift === null ? `ivec2(i%${columns},i/${columns})` : `ivec2(i&${columns - 1},i>>${shift})`
++  return `#version 300 es
+ precision highp float;
+ precision highp int;
+ uniform highp sampler2D dataTex;
+@@ -56,15 +69,11 @@
+ layout(location=2) out vec4 layerC;
+ layout(location=3) out vec4 layerD;
+ float fault=0.0;
+-vec4 meshAt(int i){
+-  int w=textureSize(dataTex,0).x;
+-  return texelFetch(dataTex,ivec2(i%w,i/w),0);
+-}
+-vec4 sceneAt(int i){
+-  int w=textureSize(paramTex,0).x;
+-  return texelFetch(paramTex,ivec2(i%w,i/w),0);
+-}
++ivec2 tableAddress(int i){ return ${address}; }
++vec4 meshAt(int i){ return texelFetch(dataTex,tableAddress(i),0); }
++vec4 sceneAt(int i){ return texelFetch(paramTex,tableAddress(i),0); }
+ `
++}
+ const glEntry = `
+ void main(){
+   Pixel rgba=integrate(tile.xy+uvec2(gl_FragCoord.xy),batch);
+@@ -98,7 +107,7 @@
+   api: 'webgpu' | 'webgl2',
+   packed: PackedScene,
+   guidePass = false,
+-  options: VisibilityOptions = {},
++  options: VisibilityOptions & { textures?: ReturnType<typeof textureLayout> } = {},
+ ) {
+   const { code, partial } = materials(packed)
+   const measured = !!options.measureRays
+@@ -122,5 +131,5 @@
+   ].join('\n')
+   return api === 'webgpu'
+     ? gpuBindings + shared + gpuEntry(measured)
+-    : glBindings + glsl(shared) + glEntry
++    : glBindings(options.textures) + glsl(shared) + glEntry
+ }
+--- a/packages/rendering/src/tracing/device.ts
++++ b/packages/rendering/src/tracing/device.ts
+@@ -2,7 +2,7 @@
+  * sample addressing, tile ownership and readback layout are shared by both targets. */
+ import { fail } from '../ir/fault'
+ import { bufferUsage as u, shaderStage, mapRead } from '../device/webgpu/flags'
+-import { kernel } from './kernel'
++import { kernel, textureLayout } from './kernel'
+ import type { PackedScene } from './packing'
+ import { bundleLimit, tileEdge } from './film'
+ import type { Device, Batch, Dispatch, Usage } from './types'
+@@ -238,6 +238,7 @@
+     unsupported('Four float colour targets and highp required')
+   let sceneKey = ''
+   const limit: number = gl.getParameter(gl.MAX_TEXTURE_SIZE)
++  const textures = textureLayout(limit)
+   const check = () => {
+     const code = gl.getError()
+     if (code !== gl.NO_ERROR || gl.isContextLost()) unsupported('WebGL 2 error ' + code)
+@@ -275,7 +276,7 @@
+   }
+   function upload(data: Float32Array) {
+     const pixels = data.length / 4,
+-      width = Math.min(limit, 4096, pixels),
++      width = Math.min(textures.columns, pixels),
+       height = Math.ceil(pixels / width)
+     if (height > limit) unsupported('Packed scene exceeds texture capacity')
+     const handle = texture(width, height)
+@@ -324,7 +325,8 @@
+       if (shaderKey !== p.shaderKey || !programs.length) {
+         const next: WebGLProgram[] = []
+         try {
+-          for (const guides of [false, true]) next.push(program(kernel('webgl2', p, guides)))
++          for (const guides of [false, true])
++            next.push(program(kernel('webgl2', p, guides, { textures })))
+         } catch (e) {
+           next.forEach((t) => gl.deleteProgram(t))
+           throw e

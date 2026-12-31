@@ -1,0 +1,87 @@
+03 Ultra • 2026-12-29 KST
+Base 6518917731b632ec4e29db64cd9634a078f5e3ab plus working files in sources.sha256
+macOS arm64, Apple M1 Max, 10 cores, 32 GiB RAM, Node 22.16.0, tsx 4.23.15, Vite 8.4.2
+Chrome 159.0.8154.113 / ANGLE Metal Apple M1 Max, sandbox on, one guarded browser at a time.
+Use the repository root. The reproduction commands write temporary results under $d.
+Test counts below exclude repeats and the separate checks with known failures.
+
+d="$(mktemp -d)"
+p=docs/features/rendering/offline-path-tracing
+e="$p/evidence/03"
+one="$p/evidence/01"
+ref=examples/rendering/demos/reference
+scan=examples/rendering/spatial-scan
+
+[Regression]
+bash "$one/baseline.sh" "$d/base"
+node --import tsx --test packages/rendering/tests/procedural-domain-state.test.ts
+Exit 0. Assembly and wear match 01. Reference 21, scans 17, composition 47, consumers 73, domain 6.
+Scans include 6 new offline tests. Original regression count 21+11+47+73+6 = 158.
+node --import tsx --test --test-concurrency=1 packages/rendering/tests/offline-*.test.ts "$scan"/offline*.test.ts "$ref"/offline.test.ts
+Exit 0. 53 passed, 0 failed, 0 skipped, including the 6 new scan tests above.
+node --import tsx --test examples/rendering/materials/catalog/art.test.ts
+Exit 0. 8 passed, 0 failed, 0 skipped.
+node --import tsx --test "$scan"/*.test.ts
+Exit 0. Reran after stabilizing desert input. 17 passed including 6 new tests.
+Distinct test count 158+53+8 = 219. This is a targeted set, not the entire repository suite.
+
+[Compatibility]
+node "$p/fixtures/02/check.mjs"
+node --import tsx "$p/fixtures/02/composition.mts"
+Both exit 0. 3 shots, 9 ROIs, 288 times, D06 78 pixels, 23 negative fixture mutations.
+The fixture checker validates inputs. It cannot certify product fault paths.
+node --import tsx "$one/material.mjs" > "$d/material.json"
+Exit 0. The two flat coupon errors still reject with the same code and path.
+Only the text changed from "No CPU implementation for this device operation" to "This field requires a surface point".
+TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx "$ref/compare.ts" --verify > "$d/legacy.log" 2>&1
+Expected exit 1 reproduced. PNG matches. Legacy reference.json has 3 differing scene identifiers.
+sed "s|$PWD|<repo>|g" "$d/legacy.log" | cmp - "$one/d06-verify.txt"
+Exit 0 after normalization. No reference update.
+
+[Types and distribution]
+node_modules/.bin/tsc -p packages/rendering --noEmit --pretty false
+node_modules/.bin/tsc -p packages/cinematic-production/tsconfig.build.json --noEmit --pretty false
+node_modules/.bin/tsc -p examples/rendering/spatial-scan --noEmit --pretty false
+node_modules/.bin/tsc -p examples/rendering --noEmit --pretty false
+Final exits 0. Initially examples had TS18046 and TS7006 at materials/catalog/art.test.ts:54-59.
+That test now validates the unknown public MaterialDefinition body before reading call options.
+node_modules/.bin/vite build -c "$scan/vite.config.ts" --outDir "$d/scan"
+node_modules/.bin/vite build -c packages/editor/vite.config.ts --outDir "$d/editor"
+Both exit 0, chunk size warnings. Existing editor working-tree edits were kept.
+node "$e/bundle.mjs" > "$d/bundle.json"
+Exit 0. Default + existing subpaths exclude CPU. Offline browser graph has no reference, example, file host or Node module. See bundle.json.
+awk '/^```js$/{flag=1;next} /^```$/{flag=0} flag' "$p/implementation.ko.md" | node --import tsx --input-type=module
+48x20 guide, 16→64, 46,080 new paths, 2,880 display bytes, view 04417a2ad825d651767ec550b3dca441d8a647d6bc2b15be3e9b620c5ddc162f.
+
+[CPU measurements]
+TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx "$ref/offline-measure.ts" --visibility > "$d/d06-visibility.json"
+TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx "$ref/offline-measure.ts" > "$d/d06-mask.json"
+cmp "$d/d06-visibility.json" "$e/d06-visibility.json"
+cmp "$d/d06-mask.json" "$e/d06-mask.json"
+All exit 0. Includes a repeat of the real product path. See d06-measure.ko.md, transport.json.
+The next commands refresh the 03 measurement files, not the original reference files.
+node --import tsx "$e/shoulders.mjs"
+for shot in structure desert detail; do node --import tsx "$e/stills.mjs" "$shot" 4; done
+See shoulders.json, structure.json, desert.json, detail.json. Time starts after freezing the source.
+Individual measurements ran alongside other work. They are not 04 benchmarks.
+For the two-frame FFV1 movie, resume and byte-level checks use production.txt.
+
+[Real devices]
+node --import tsx "$e/parity.mjs"
+Node / browser creation of the wide desert originally differed on sand normals, tangents and 479 scalar instance entries. The largest instance difference was 3.552713678800501e-15. After committing finite-difference inputs and procedural rock transforms at mesh precision the result is differences = {}.
+The browser mode must permit ps, loopback preview and Chrome. Do not remove the device lock or run concurrently.
+for host in scan editor; do
+  for api in webgpu webgl2; do
+    for shot in 1 2; do
+      node --import tsx "$e/device.mjs" "$d/$host" "$api" "$host" "$shot" || exit 1
+    done
+  done
+done
+Each result is saved in HOST-API-SHOT.json. Each session checks the active API, nonconstant canvas RGB, edit difference, CPU worker on the same edited source and view, EV display without a new worker, GPU return and exact reset. 90 s deadline per session. RGB hashes are from the visible canvas, not GPU instance or depth attachments.
+
+[Stored results]
+node --import tsx "$e/verify.mjs" > "$d/verified.json"
+cmp "$d/verified.json" "$e/verified.json"
+node --import tsx "$e/verify.mjs" --strict-residual
+The last command is a separate required E test. It must currently exit 1. Maximum independent error 2.9103830456733704e-11 exceeds 1e-12. Do not use the exact reassembly of the delivered layers to claim E.
+shasum -a 256 -c "$e/sources.sha256"

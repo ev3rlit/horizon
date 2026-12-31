@@ -1,0 +1,1335 @@
+{
+  "node": "v22.16.0",
+  "sourceSha256": {
+    "project.tsx": "7da4ce92d348bca071a18a3533d46baa6ea305a1ee4bee4452e7d4df204c4ef3",
+    "scans.ts": "f3dfec683e8d8ca459ab5e4d9070c4ce76403da75ae5741f1a8a48d14f8a0ca9",
+    "desert.ts": "28f6a5efda536479c3348c0e444195638cec8be55bcfafe845672e293311d948",
+    "structure.ts": "589f277a9fe784dc31070358ff938fb463d09938650944114cac33074e77d3ad",
+    "emitter.ts": "cf535a13f1efba941fabb2430a09107c68cce81f21bb54f9d2727459637069d0",
+    "render.ts": "60b39c0a2ebbe10a7d203ee0e34c536096e5ac28416156eaaef601fb1dc72a57",
+    "film.ts": "17b8808afcf7e882bf35e4bdfec2272f082a8282b4b5a8a2dbe612c6b38227c3",
+    "filmSurfaces.ts": "6d7ccd9ce99bedc054122ff5bfd6e6142b3a810c5590ce5e7851fa21e8600140"
+  },
+  "hostInputs": [
+    {
+      "survey.phase": 0.64,
+      "survey.gain": 1,
+      "survey.density": 1,
+      "survey.sample": 0,
+      "survey.sunSide": 1,
+      "survey.offset": [
+        0,
+        -0.16666666666666669
+      ],
+      "survey.disc": [
+        0.2788331160468006,
+        0.34964566834958993
+      ]
+    },
+    {
+      "survey.phase": 0.64,
+      "survey.gain": 1,
+      "survey.density": 1,
+      "survey.sample": 1,
+      "survey.sunSide": 1,
+      "survey.offset": [
+        -0.25,
+        0.16666666666666663
+      ],
+      "survey.disc": [
+        -0.14073459567397123,
+        0.6165985513934361
+      ]
+    }
+  ],
+  "inventoryRows": [
+    [
+      {
+        "world": "structure",
+        "revision": 1,
+        "meshes": 18,
+        "meshTriangles": {
+          "slab": 12,
+          "pipe": 56,
+          "west": 6,
+          "east": 6,
+          "vernier4": 220,
+          "vernier5": 220,
+          "vernier6": 220,
+          "vernier7": 220,
+          "vernier8": 220,
+          "vernier9": 220,
+          "vernier10": 220,
+          "vernier11": 220,
+          "vernier12": 220,
+          "vernier13": 220,
+          "vernier14": 220,
+          "vernier15": 220,
+          "strand": 2,
+          "taps": 6628
+        },
+        "uniqueMeshTriangles": 9350,
+        "instancedTrianglesBeforeCulling": 39504,
+        "instances": 2503,
+        "meshDataSha256": "2c532f662e23b82185dd7013dd2b8e510e9c492ab7dda3d9da658a1f7fa2f0b1",
+        "instanceSha256": "0d2dc7b83311f1bed99bbbedf628e1dfa292e293912096071cbc70f5daa515f0",
+        "surfaces": [
+          {
+            "id": "basalt",
+            "program": "survey",
+            "baseColor": [
+              0.29,
+              0.3,
+              0.32,
+              1
+            ],
+            "extra": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "pier",
+            "program": "survey",
+            "baseColor": [
+              0.205,
+              0.212,
+              0.218,
+              1
+            ],
+            "extra": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "recess",
+            "program": "survey",
+            "baseColor": [
+              0.109,
+              0.121,
+              0.14,
+              1
+            ],
+            "extra": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "steel",
+            "program": "survey",
+            "baseColor": [
+              0.144,
+              0.154,
+              0.17,
+              1
+            ],
+            "extra": [
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "sill",
+            "program": "survey",
+            "baseColor": [
+              0.087,
+              0.091,
+              0.098,
+              1
+            ],
+            "extra": [
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "deck",
+            "program": "survey",
+            "baseColor": [
+              0.126,
+              0.115,
+              0.108,
+              1
+            ],
+            "extra": [
+              3,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "railMesh",
+            "program": "survey",
+            "baseColor": [
+              0.126,
+              0.129,
+              0.133,
+              1
+            ],
+            "extra": [
+              3,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "sodium",
+            "program": "survey",
+            "baseColor": [
+              2.45,
+              1.67,
+              0.98,
+              1
+            ],
+            "extra": [
+              4,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "aperture",
+            "program": "survey",
+            "baseColor": [
+              0.115,
+              0.104,
+              0.098,
+              1
+            ],
+            "extra": [
+              5,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "filament",
+            "program": "survey",
+            "baseColor": [
+              1.87,
+              1.2,
+              0.58,
+              1
+            ],
+            "extra": [
+              6,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "scale",
+            "program": "survey",
+            "baseColor": [
+              0.885,
+              1,
+              1,
+              1
+            ],
+            "extra": [
+              7,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "minor",
+            "program": "survey",
+            "baseColor": [
+              0.86,
+              0.93,
+              0.96,
+              1
+            ],
+            "extra": [
+              7,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "beam",
+            "program": "survey",
+            "baseColor": [
+              0.86,
+              0.96,
+              0.99,
+              1
+            ],
+            "extra": [
+              8,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "relay",
+            "program": "survey",
+            "baseColor": [
+              0.84,
+              0.96,
+              1,
+              1
+            ],
+            "extra": [
+              9,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "atmosphere",
+            "program": "survey",
+            "baseColor": [
+              0.9,
+              0.94,
+              0.964,
+              1
+            ],
+            "extra": [
+              10,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "lights": [],
+        "textures": 0,
+        "environment": {},
+        "rulerInputs": [],
+        "document": "scan.structure",
+        "documentHash": "0e9sg9tbzhq06wbe3r0t9n",
+        "features": [
+          "scene.data",
+          "scan",
+          "optics"
+        ],
+        "surfaceModule": "survey.structure",
+        "slot": "material.surface",
+        "materialGraph": false,
+        "uses": [
+          "scene.surfaceTextures"
+        ],
+        "visibleSunExpression": null,
+        "hasScreenDerivatives": false,
+        "surfaceCodeSha256": "48b88fab6b545be1601223b829e1bce50a018a85a06c1521b024876ee14e74bc"
+      },
+      {
+        "world": "structure",
+        "revision": 2,
+        "meshes": 18,
+        "meshTriangles": {
+          "slab": 12,
+          "pipe": 144,
+          "west": 6,
+          "east": 6,
+          "vernier4": 768,
+          "vernier5": 768,
+          "vernier6": 768,
+          "vernier7": 768,
+          "vernier8": 768,
+          "vernier9": 768,
+          "vernier10": 768,
+          "vernier11": 768,
+          "vernier12": 768,
+          "vernier13": 768,
+          "vernier14": 768,
+          "vernier15": 768,
+          "strand": 2,
+          "taps": 6628
+        },
+        "uniqueMeshTriangles": 16014,
+        "instancedTrianglesBeforeCulling": 87168,
+        "instances": 3947,
+        "meshDataSha256": "5ad99c24e30783ee0ab8a626c2c040a161b951e5d1db46d45761846ae65c0294",
+        "instanceSha256": "7b2063d8be65764af834abf81841f7f6875a31d0b445f6b2d56d04e183df502f",
+        "surfaces": [
+          {
+            "id": "basalt",
+            "program": "survey",
+            "baseColor": [
+              0.29,
+              0.3,
+              0.32,
+              1
+            ],
+            "extra": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "pier",
+            "program": "survey",
+            "baseColor": [
+              0.205,
+              0.212,
+              0.218,
+              1
+            ],
+            "extra": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "recess",
+            "program": "survey",
+            "baseColor": [
+              0.109,
+              0.121,
+              0.14,
+              1
+            ],
+            "extra": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "steel",
+            "program": "survey",
+            "baseColor": [
+              0.144,
+              0.154,
+              0.17,
+              1
+            ],
+            "extra": [
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "sill",
+            "program": "survey",
+            "baseColor": [
+              0.087,
+              0.091,
+              0.098,
+              1
+            ],
+            "extra": [
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "deck",
+            "program": "survey",
+            "baseColor": [
+              0.126,
+              0.115,
+              0.108,
+              1
+            ],
+            "extra": [
+              3,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "railMesh",
+            "program": "survey",
+            "baseColor": [
+              0.126,
+              0.129,
+              0.133,
+              1
+            ],
+            "extra": [
+              3,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "sodium",
+            "program": "survey",
+            "baseColor": [
+              2.45,
+              1.67,
+              0.98,
+              1
+            ],
+            "extra": [
+              4,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "aperture",
+            "program": "survey",
+            "baseColor": [
+              0.115,
+              0.104,
+              0.098,
+              1
+            ],
+            "extra": [
+              5,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "filament",
+            "program": "survey",
+            "baseColor": [
+              1.87,
+              1.2,
+              0.58,
+              1
+            ],
+            "extra": [
+              6,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "scale",
+            "program": "survey",
+            "baseColor": [
+              0.885,
+              1,
+              1,
+              1
+            ],
+            "extra": [
+              7,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "minor",
+            "program": "survey",
+            "baseColor": [
+              0.86,
+              0.93,
+              0.96,
+              1
+            ],
+            "extra": [
+              7,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "beam",
+            "program": "survey",
+            "baseColor": [
+              0.86,
+              0.96,
+              0.99,
+              1
+            ],
+            "extra": [
+              8,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "relay",
+            "program": "survey",
+            "baseColor": [
+              0.84,
+              0.96,
+              1,
+              1
+            ],
+            "extra": [
+              9,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "atmosphere",
+            "program": "survey",
+            "baseColor": [
+              0.9,
+              0.94,
+              0.964,
+              1
+            ],
+            "extra": [
+              10,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "lights": [],
+        "textures": 0,
+        "environment": {},
+        "rulerInputs": [],
+        "document": "film.structure",
+        "documentHash": "1tqmjnvk3x108iwlxfp4mf",
+        "features": [
+          "scene.data",
+          "frame",
+          "lighting.shading",
+          "survey.light",
+          "scan",
+          "survey.exposure",
+          "bloom",
+          "lensEffects",
+          "toneMapping",
+          "present"
+        ],
+        "surfaceModule": "survey.structure",
+        "slot": "material.surface",
+        "materialGraph": false,
+        "uses": [
+          "scene.surfaceTextures",
+          "survey.lightTransport"
+        ],
+        "visibleSunExpression": "vec3f(-0.039,1.0,-0.155)*vec3f(u.sun_side,1.0,1.0)",
+        "hasScreenDerivatives": true,
+        "surfaceCodeSha256": "850af84e921776efea046dc9f34709f86f51633f5239f9d2de305e7ceb02a4c4"
+      }
+    ],
+    [
+      {
+        "world": "desert",
+        "revision": 1,
+        "meshes": 9,
+        "meshTriangles": {
+          "sand": 259200,
+          "box": 12,
+          "west": 72,
+          "east": 72,
+          "basalt0": 1044,
+          "basalt1": 1044,
+          "basalt2": 1044,
+          "basalt3": 1044,
+          "scale": 2
+        },
+        "uniqueMeshTriangles": 263534,
+        "instancedTrianglesBeforeCulling": 453558,
+        "instances": 194,
+        "meshDataSha256": "dc289762a74ae404d9877d71225fea9a9897b5f83de8b31df19ca3114d20d0de",
+        "instanceSha256": "53137af7b3932383ce174abb347836e15fac2699d9b45163af47f5e300287af9",
+        "surfaces": [
+          {
+            "id": "sky",
+            "program": "survey",
+            "extra": [
+              0
+            ]
+          },
+          {
+            "id": "dunes",
+            "program": "survey",
+            "extra": [
+              1
+            ]
+          },
+          {
+            "id": "stone",
+            "program": "survey",
+            "extra": [
+              2
+            ]
+          },
+          {
+            "id": "obsidian",
+            "program": "survey",
+            "extra": [
+              3
+            ]
+          },
+          {
+            "id": "seam",
+            "program": "survey",
+            "extra": [
+              4
+            ]
+          },
+          {
+            "id": "mark0",
+            "program": "survey",
+            "extra": [
+              5,
+              0.40321658964390655,
+              4.7,
+              0
+            ]
+          },
+          {
+            "id": "mark1",
+            "program": "survey",
+            "extra": [
+              5,
+              0.18007431191733042,
+              3.65,
+              1
+            ]
+          },
+          {
+            "id": "mark2",
+            "program": "survey",
+            "extra": [
+              5,
+              0.5237196068150399,
+              8.6,
+              2
+            ]
+          }
+        ],
+        "lights": [],
+        "textures": 0,
+        "environment": {},
+        "rulerInputs": [
+          {
+            "id": "ash190",
+            "surface": "mark0",
+            "position": [
+              -16.55,
+              0.5289930006682152,
+              19.8
+            ],
+            "distanceM": 25.80586173721002,
+            "fraction": 0.40321658964390655,
+            "currentSeconds": 4.838599075726878,
+            "expectedSecondsAt80m": 3.8708792605815026
+          },
+          {
+            "id": "ash191",
+            "surface": "mark1",
+            "position": [
+              9.9,
+              1.5038929617814507,
+              5.9
+            ],
+            "distanceM": 11.524755962709147,
+            "fraction": 0.18007431191733042,
+            "currentSeconds": 2.160891743007965,
+            "expectedSecondsAt80m": 1.7287133944063722
+          },
+          {
+            "id": "ash192",
+            "surface": "mark2",
+            "position": [
+              13.9,
+              0.2085228134935127,
+              30.5
+            ],
+            "distanceM": 33.518054836162555,
+            "fraction": 0.5237196068150399,
+            "currentSeconds": 6.28463528178048,
+            "expectedSecondsAt80m": 5.027708225424384
+          }
+        ],
+        "document": "scan.desert",
+        "documentHash": "1lus1ii8sxa1ukmhzyvax1",
+        "features": [
+          "scene.data",
+          "scan",
+          "optics"
+        ],
+        "surfaceModule": "survey.desert",
+        "slot": "material.surface",
+        "materialGraph": false,
+        "uses": [
+          "scene.surfaceTextures"
+        ],
+        "visibleSunExpression": null,
+        "hasScreenDerivatives": true,
+        "surfaceCodeSha256": "67b1f634af92072175eb7ae91ea49d9658a7d10367852be05d6848ea2d2e784d"
+      },
+      {
+        "world": "desert",
+        "revision": 2,
+        "meshes": 11,
+        "meshTriangles": {
+          "sand": 1140416,
+          "box": 12,
+          "west": 664,
+          "east": 664,
+          "basalt0": 4056,
+          "basalt1": 4056,
+          "basalt2": 4056,
+          "basalt3": 4056,
+          "scale": 2,
+          "arcLamp": 320,
+          "chip": 60
+        },
+        "uniqueMeshTriangles": 1158362,
+        "instancedTrianglesBeforeCulling": 1980498,
+        "instances": 1594,
+        "meshDataSha256": "1d27dfef58055777712707f4b4465569d29a6eafaf949cc99274063a7426f6dc",
+        "instanceSha256": "8bc54ac6944bf0009a12e496d90561774f156175ae112ad74b4a6140fab260f7",
+        "surfaces": [
+          {
+            "id": "sky",
+            "program": "survey",
+            "extra": [
+              0
+            ]
+          },
+          {
+            "id": "dunes",
+            "program": "survey",
+            "extra": [
+              1
+            ]
+          },
+          {
+            "id": "stone",
+            "program": "survey",
+            "extra": [
+              2
+            ]
+          },
+          {
+            "id": "obsidian",
+            "program": "survey",
+            "extra": [
+              3
+            ]
+          },
+          {
+            "id": "seam",
+            "program": "survey",
+            "extra": [
+              4
+            ]
+          },
+          {
+            "id": "mark0",
+            "program": "survey",
+            "extra": [
+              5,
+              0.40321658964390655,
+              4.7,
+              0
+            ]
+          },
+          {
+            "id": "mark1",
+            "program": "survey",
+            "extra": [
+              5,
+              0.18007431191733042,
+              3.65,
+              1
+            ]
+          },
+          {
+            "id": "mark2",
+            "program": "survey",
+            "extra": [
+              5,
+              0.5237196068150399,
+              8.6,
+              2
+            ]
+          }
+        ],
+        "lights": [],
+        "textures": 0,
+        "environment": {},
+        "rulerInputs": [
+          {
+            "id": "ash1590",
+            "surface": "mark0",
+            "position": [
+              -16.55,
+              0.5845240158098093,
+              19.8
+            ],
+            "distanceM": 25.80586173721002,
+            "fraction": 0.40321658964390655,
+            "currentSeconds": 4.838599075726878,
+            "expectedSecondsAt80m": 3.8708792605815026
+          },
+          {
+            "id": "ash1591",
+            "surface": "mark1",
+            "position": [
+              9.9,
+              1.503324501502165,
+              5.9
+            ],
+            "distanceM": 11.524755962709147,
+            "fraction": 0.18007431191733042,
+            "currentSeconds": 2.160891743007965,
+            "expectedSecondsAt80m": 1.7287133944063722
+          },
+          {
+            "id": "ash1592",
+            "surface": "mark2",
+            "position": [
+              13.9,
+              -0.014930944167219629,
+              30.5
+            ],
+            "distanceM": 33.518054836162555,
+            "fraction": 0.5237196068150399,
+            "currentSeconds": 6.28463528178048,
+            "expectedSecondsAt80m": 5.027708225424384
+          }
+        ],
+        "document": "film.desert",
+        "documentHash": "0zgfozw8laq0d4jwyflam0",
+        "features": [
+          "scene.data",
+          "frame",
+          "lighting.shading",
+          "survey.light",
+          "scan",
+          "survey.exposure",
+          "bloom",
+          "lensEffects",
+          "toneMapping",
+          "present"
+        ],
+        "surfaceModule": "survey.desert",
+        "slot": "material.surface",
+        "materialGraph": false,
+        "uses": [
+          "scene.surfaceTextures",
+          "survey.lightTransport"
+        ],
+        "visibleSunExpression": "vec3f(0.76,0.24,-0.65)*vec3f(u.sun_side,1.0,1.0)",
+        "hasScreenDerivatives": true,
+        "surfaceCodeSha256": "f140fec421825413a28ca76e10e3cee1c80b13929d41a89263c286b71db338df"
+      }
+    ]
+  ],
+  "captures": [
+    {
+      "scene": "structure",
+      "size": [
+        1024,
+        1536
+      ],
+      "detail": false,
+      "time": 7.68,
+      "phase": 0.64,
+      "dx": 0,
+      "dy": 0,
+      "zoom": 1,
+      "travel": 0,
+      "live": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0.3358250618835063,
+          0,
+          0,
+          0.9419243747833153
+        ],
+        "fov": 1.3065000000000002,
+        "near": 0.08
+      },
+      "film": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0.3358250618835063,
+          0,
+          0,
+          0.9419243747833153
+        ],
+        "fov": 1.3065000000000002,
+        "near": 0.08,
+        "aperture": 2,
+        "iso": 120,
+        "shutter": 0.03125
+      },
+      "exposureFactors": [
+        0.00002604166666666667,
+        0.007812499999999998
+      ],
+      "positionAfterPlaybackFromZero": [
+        0,
+        2.5787570995281563,
+        0
+      ],
+      "liveQuery": "?view=1&detail=0&still=1&phase=0.64&clean=1",
+      "filmQuery": "?view=1&detail=0&still=1&phase=0.64&clean=1&quality=film&samples=32",
+      "recorded": {
+        "wgsl": {
+          "before": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ],
+          "detailed": [
+            "survey.casters",
+            "scan.geometry",
+            "survey.integrate",
+            "survey.resolve",
+            "bloom.down0",
+            "bloom.down1",
+            "bloom.down2",
+            "bloom.down3",
+            "bloom.down4",
+            "bloom.down5",
+            "bloom.up4",
+            "bloom.up3",
+            "bloom.up2",
+            "bloom.up1",
+            "bloom.up0",
+            "bloom.apply",
+            "lensEffects",
+            "toneMapping"
+          ],
+          "restored": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ]
+        },
+        "glsl": {
+          "before": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ],
+          "detailed": [
+            "survey.casters",
+            "scan.geometry",
+            "survey.integrate",
+            "survey.resolve",
+            "bloom.down0",
+            "bloom.down1",
+            "bloom.down2",
+            "bloom.down3",
+            "bloom.down4",
+            "bloom.down5",
+            "bloom.up4",
+            "bloom.up3",
+            "bloom.up2",
+            "bloom.up1",
+            "bloom.up0",
+            "bloom.apply",
+            "lensEffects",
+            "toneMapping"
+          ],
+          "restored": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ]
+        }
+      }
+    },
+    {
+      "scene": "desert",
+      "size": [
+        1939,
+        811
+      ],
+      "detail": false,
+      "time": 7.68,
+      "phase": 0.64,
+      "dx": 0,
+      "dy": 0,
+      "zoom": 1,
+      "travel": 0,
+      "live": {
+        "position": [
+          0,
+          4.15,
+          62
+        ],
+        "rotation": [
+          0.026986607235165015,
+          0,
+          0,
+          0.9996357951923965
+        ],
+        "near": 0.1,
+        "fov": 0.6
+      },
+      "film": {
+        "position": [
+          0,
+          4.15,
+          62
+        ],
+        "rotation": [
+          0.026986607235165015,
+          0,
+          0,
+          0.9996357951923965
+        ],
+        "near": 0.1,
+        "fov": 0.6,
+        "aperture": 2,
+        "iso": 120,
+        "shutter": 0.03125
+      },
+      "exposureFactors": [
+        0.00002604166666666667,
+        0.007812499999999998
+      ],
+      "positionAfterPlaybackFromZero": [
+        0,
+        4.15,
+        60.8870627254668
+      ],
+      "liveQuery": "?view=2&detail=0&still=1&phase=0.64&clean=1",
+      "filmQuery": "?view=2&detail=0&still=1&phase=0.64&clean=1&quality=film&samples=32",
+      "recorded": {
+        "wgsl": {
+          "before": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ],
+          "detailed": [
+            "survey.casters",
+            "scan.geometry",
+            "survey.integrate",
+            "survey.resolve",
+            "bloom.down0",
+            "bloom.down1",
+            "bloom.down2",
+            "bloom.down3",
+            "bloom.down4",
+            "bloom.down5",
+            "bloom.up4",
+            "bloom.up3",
+            "bloom.up2",
+            "bloom.up1",
+            "bloom.up0",
+            "bloom.apply",
+            "lensEffects",
+            "toneMapping"
+          ],
+          "restored": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ]
+        },
+        "glsl": {
+          "before": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ],
+          "detailed": [
+            "survey.casters",
+            "scan.geometry",
+            "survey.integrate",
+            "survey.resolve",
+            "bloom.down0",
+            "bloom.down1",
+            "bloom.down2",
+            "bloom.down3",
+            "bloom.down4",
+            "bloom.down5",
+            "bloom.up4",
+            "bloom.up3",
+            "bloom.up2",
+            "bloom.up1",
+            "bloom.up0",
+            "bloom.apply",
+            "lensEffects",
+            "toneMapping"
+          ],
+          "restored": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ]
+        }
+      }
+    },
+    {
+      "scene": "desert",
+      "size": [
+        950,
+        1330
+      ],
+      "detail": true,
+      "time": 7.68,
+      "phase": 0.64,
+      "dx": 0,
+      "dy": 0,
+      "zoom": 1,
+      "travel": 0,
+      "live": {
+        "position": [
+          4.8159018219007645,
+          10.9,
+          25.041107995490393
+        ],
+        "rotation": [
+          0.08021455775672218,
+          0.09454872299489293,
+          -0.007643390700457758,
+          0.9922538698753101
+        ],
+        "near": 0.1,
+        "fov": 0.94
+      },
+      "film": {
+        "position": [
+          4.8159018219007645,
+          10.9,
+          25.041107995490393
+        ],
+        "rotation": [
+          0.08021455775672218,
+          0.09454872299489293,
+          -0.007643390700457758,
+          0.9922538698753101
+        ],
+        "near": 0.1,
+        "fov": 0.94,
+        "aperture": 2,
+        "iso": 120,
+        "shutter": 0.03125
+      },
+      "exposureFactors": [
+        0.00002604166666666667,
+        0.007812499999999998
+      ],
+      "positionAfterPlaybackFromZero": [
+        4.8159018219007645,
+        10.9,
+        24.136280943024374
+      ],
+      "liveQuery": "?view=2&detail=1&still=1&phase=0.64&clean=1",
+      "filmQuery": "?view=2&detail=1&still=1&phase=0.64&clean=1&quality=film&samples=32",
+      "recorded": {
+        "wgsl": {
+          "before": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ],
+          "detailed": [
+            "survey.casters",
+            "scan.geometry",
+            "survey.integrate",
+            "survey.resolve",
+            "bloom.down0",
+            "bloom.down1",
+            "bloom.down2",
+            "bloom.down3",
+            "bloom.down4",
+            "bloom.down5",
+            "bloom.up4",
+            "bloom.up3",
+            "bloom.up2",
+            "bloom.up1",
+            "bloom.up0",
+            "bloom.apply",
+            "lensEffects",
+            "toneMapping"
+          ],
+          "restored": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ]
+        },
+        "glsl": {
+          "before": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ],
+          "detailed": [
+            "survey.casters",
+            "scan.geometry",
+            "survey.integrate",
+            "survey.resolve",
+            "bloom.down0",
+            "bloom.down1",
+            "bloom.down2",
+            "bloom.down3",
+            "bloom.down4",
+            "bloom.down5",
+            "bloom.up4",
+            "bloom.up3",
+            "bloom.up2",
+            "bloom.up1",
+            "bloom.up0",
+            "bloom.apply",
+            "lensEffects",
+            "toneMapping"
+          ],
+          "restored": [
+            "scan.geometry",
+            "scan.highlights",
+            "scan.lens"
+          ]
+        }
+      }
+    }
+  ],
+  "analyticalDistancesM": {
+    "desert": [
+      40.96,
+      51.2,
+      40.96
+    ],
+    "structureVertical": [
+      104.72727272727273,
+      69.12,
+      104.72727272727273
+    ]
+  }
+}

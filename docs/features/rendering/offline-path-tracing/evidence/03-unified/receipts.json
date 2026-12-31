@@ -1,0 +1,4018 @@
+{
+  "shots": {
+    "inspect-editor-webgpu-1.json": {
+      "api": "webgpu",
+      "host": "editor",
+      "shot": "1",
+      "steps": {
+        "live": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "1",
+          "raw": "false",
+          "history": "1",
+          "paths": "38400",
+          "film": "23eafce9d478b781420b177928432447271e6b274934936da890d175b053d62b",
+          "pixels": 38400
+        },
+        "review": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "614400",
+          "film": "59e26f8c6df0edc03b322a65d3cfb72986ccf6f7950a47c5dd96b20b1673e4e9",
+          "pixels": 38400
+        },
+        "raw": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "true",
+          "history": "0",
+          "paths": "614400",
+          "film": "59e26f8c6df0edc03b322a65d3cfb72986ccf6f7950a47c5dd96b20b1673e4e9",
+          "pixels": 38400
+        },
+        "restore": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "614400",
+          "film": "59e26f8c6df0edc03b322a65d3cfb72986ccf6f7950a47c5dd96b20b1673e4e9",
+          "pixels": 38400
+        },
+        "edit": {
+          "rendered": "32f19600f9c3da07e2cac986f0006318bb5cbf6059de808106987ed18b0a1f13",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "614400",
+          "film": "14d01c27dabb7bf529c54d133ac6011915cc034e046fa4e4910827eefc6c2f56",
+          "pixels": 38400
+        },
+        "reset": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "614400",
+          "film": "59e26f8c6df0edc03b322a65d3cfb72986ccf6f7950a47c5dd96b20b1673e4e9",
+          "pixels": 38400
+        },
+        "back": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "1",
+          "raw": "false",
+          "history": "1",
+          "paths": "38400",
+          "film": "23eafce9d478b781420b177928432447271e6b274934936da890d175b053d62b",
+          "pixels": 38400
+        }
+      },
+      "errors": [],
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))"
+    },
+    "inspect-editor-webgpu-2.json": {
+      "api": "webgpu",
+      "host": "editor",
+      "shot": "2",
+      "steps": {
+        "live": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "1",
+          "raw": "false",
+          "history": "1",
+          "paths": "49536",
+          "film": "5ad1ac49fea67e3d3f139626bd55806b48aab6b5c204c62cb331164c5dcc84c0",
+          "pixels": 49536
+        },
+        "review": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "792576",
+          "film": "0478f3dfdc9386e0a300bd3ff268222affff1f5ceceef8e09b01b3883e61d728",
+          "pixels": 49536
+        },
+        "raw": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "true",
+          "history": "0",
+          "paths": "792576",
+          "film": "0478f3dfdc9386e0a300bd3ff268222affff1f5ceceef8e09b01b3883e61d728",
+          "pixels": 49536
+        },
+        "restore": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "792576",
+          "film": "0478f3dfdc9386e0a300bd3ff268222affff1f5ceceef8e09b01b3883e61d728",
+          "pixels": 49536
+        },
+        "edit": {
+          "rendered": "7306c1efa69fec884ca207e107ff1540ffb520d1861374d7dd9b4524f838f545",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "792576",
+          "film": "55a989cda2042de6228710b925c7cd1312d5a225d6b14a7087b4d26031db661b",
+          "pixels": 49536
+        },
+        "reset": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "792576",
+          "film": "0478f3dfdc9386e0a300bd3ff268222affff1f5ceceef8e09b01b3883e61d728",
+          "pixels": 49536
+        },
+        "back": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "1",
+          "raw": "false",
+          "history": "1",
+          "paths": "49536",
+          "film": "5ad1ac49fea67e3d3f139626bd55806b48aab6b5c204c62cb331164c5dcc84c0",
+          "pixels": 49536
+        }
+      },
+      "errors": [],
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))"
+    },
+    "inspect-scan-webgpu-1.json": {
+      "api": "webgpu",
+      "host": "scan",
+      "shot": "1",
+      "steps": {
+        "live": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "1",
+          "raw": "false",
+          "history": "1",
+          "paths": "38400",
+          "film": "23eafce9d478b781420b177928432447271e6b274934936da890d175b053d62b",
+          "pixels": 38400
+        },
+        "review": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "614400",
+          "film": "59e26f8c6df0edc03b322a65d3cfb72986ccf6f7950a47c5dd96b20b1673e4e9",
+          "pixels": 38400
+        },
+        "raw": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "true",
+          "history": "0",
+          "paths": "614400",
+          "film": "59e26f8c6df0edc03b322a65d3cfb72986ccf6f7950a47c5dd96b20b1673e4e9",
+          "pixels": 38400
+        },
+        "restore": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "614400",
+          "film": "59e26f8c6df0edc03b322a65d3cfb72986ccf6f7950a47c5dd96b20b1673e4e9",
+          "pixels": 38400
+        },
+        "edit": {
+          "rendered": "32f19600f9c3da07e2cac986f0006318bb5cbf6059de808106987ed18b0a1f13",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "614400",
+          "film": "14d01c27dabb7bf529c54d133ac6011915cc034e046fa4e4910827eefc6c2f56",
+          "pixels": 38400
+        },
+        "reset": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "614400",
+          "film": "59e26f8c6df0edc03b322a65d3cfb72986ccf6f7950a47c5dd96b20b1673e4e9",
+          "pixels": 38400
+        },
+        "back": {
+          "rendered": "4b81136c0dafcc2881bbe04726a817cc59397f8f87c18f223a7912a7a59cc360",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "1",
+          "raw": "false",
+          "history": "1",
+          "paths": "38400",
+          "film": "23eafce9d478b781420b177928432447271e6b274934936da890d175b053d62b",
+          "pixels": 38400
+        }
+      },
+      "errors": [],
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))"
+    },
+    "inspect-scan-webgpu-2.json": {
+      "api": "webgpu",
+      "host": "scan",
+      "shot": "2",
+      "steps": {
+        "live": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "1",
+          "raw": "false",
+          "history": "1",
+          "paths": "49536",
+          "film": "5ad1ac49fea67e3d3f139626bd55806b48aab6b5c204c62cb331164c5dcc84c0",
+          "pixels": 49536
+        },
+        "review": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "792576",
+          "film": "0478f3dfdc9386e0a300bd3ff268222affff1f5ceceef8e09b01b3883e61d728",
+          "pixels": 49536
+        },
+        "raw": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "true",
+          "history": "0",
+          "paths": "792576",
+          "film": "0478f3dfdc9386e0a300bd3ff268222affff1f5ceceef8e09b01b3883e61d728",
+          "pixels": 49536
+        },
+        "restore": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "792576",
+          "film": "0478f3dfdc9386e0a300bd3ff268222affff1f5ceceef8e09b01b3883e61d728",
+          "pixels": 49536
+        },
+        "edit": {
+          "rendered": "7306c1efa69fec884ca207e107ff1540ffb520d1861374d7dd9b4524f838f545",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "792576",
+          "film": "55a989cda2042de6228710b925c7cd1312d5a225d6b14a7087b4d26031db661b",
+          "pixels": 49536
+        },
+        "reset": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "16",
+          "raw": "false",
+          "history": "0",
+          "paths": "792576",
+          "film": "0478f3dfdc9386e0a300bd3ff268222affff1f5ceceef8e09b01b3883e61d728",
+          "pixels": 49536
+        },
+        "back": {
+          "rendered": "47893774e9449b0196c610fa991b1bfab3597a929a9e0fc300479cbe6caf1dd9",
+          "api": "webgpu",
+          "ev": "0",
+          "mist": "false",
+          "warm": "false",
+          "spp": "1",
+          "raw": "false",
+          "history": "1",
+          "paths": "49536",
+          "film": "5ad1ac49fea67e3d3f139626bd55806b48aab6b5c204c62cb331164c5dcc84c0",
+          "pixels": 49536
+        }
+      },
+      "errors": [],
+      "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))"
+    },
+    "webgl2.desert.contract.24.10.64.182.1.all.1306.json": {
+      "options": {
+        "api": "webgl2",
+        "shot": "desert",
+        "mode": "contract",
+        "size": [
+          24,
+          10
+        ],
+        "start": 182,
+        "count": 1,
+        "spp": 64,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgl2",
+          "shot": "desert",
+          "frame": 182,
+          "seed": 1306,
+          "spp": 64,
+          "width": 24,
+          "height": 10,
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "viewKey": "85ef9adb50668ceacbe83a8b401ac7e2e04ee260097576c3f02da11dfaeeeaaa",
+          "stats": {
+            "uploads": 0,
+            "bytes": 107112720,
+            "submissions": 17,
+            "builds": 0,
+            "triangles": 2278970,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 0.09999996423721313,
+            "traceMs": 117.60000002384186,
+            "restoreMs": 9.600000023841858,
+            "totalMs": 127.39999997615814
+          },
+          "hit": 101,
+          "mean": [
+            776.3659439813609,
+            139.01364852620495,
+            0.3553575197027789
+          ],
+          "key": "430accc7803896129700c1d1218fe37e0dd31399a5ac1bad69a7838e2b694c1c",
+          "raw": "43145ec8caba08569e437dd658991b09199e1b9eb94a37cc1f4ef393fbd02924",
+          "guideKey": "329c2e308e6303a4dd0217445812cc44aa4d60ab913ed0a4a120a86512c5e983",
+          "geometryKey": "38c979cea3aafc5d368724810dc4d66cc3092dea75be3a589d9905d4d0db24bd",
+          "viewAccepted": [
+            0,
+            0,
+            0,
+            10,
+            0
+          ],
+          "reprintPaths": 0,
+          "cancelled": true,
+          "resumedPaths": 7680,
+          "paths": 15360,
+          "match": "2fb1812013b7754f09a7cd1c0fd2e584e8088fcd52ca185651e1d2e58a8c84d8",
+          "elapsed": 9190.300000011921
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "e1809ffb111eb852562b26c9ccc29859263b559b88032153c2f9edb77d9c324f",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgl2.desert.live.96.40.1.182.4.all.1306.json": {
+      "options": {
+        "api": "webgl2",
+        "shot": "desert",
+        "mode": "live",
+        "size": [
+          96,
+          40
+        ],
+        "start": 182,
+        "count": 4,
+        "spp": 1,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgl2",
+          "shot": "desert",
+          "guideKey": "b65e29e8836271c158791c4424773dff8af7035cb7991f20e94c6417de30565e",
+          "deliveryKey": "fbfa963e655c5eded1ae7bab11b6009820a255aba1643842b6761da4d8a73032",
+          "look": "AgX",
+          "frame": 182,
+          "spp": 1,
+          "seed": 1306,
+          "width": 96,
+          "height": 40,
+          "key": "1cd7c58dfabe70e2c13f2e86ca472a42b085792753376a9fc6c1a341ff04bfdd",
+          "viewKey": "be8d4b22be7089ed90145b6d92898f184d3342d0865a8cc1da2ed94f4649c7e5",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.583333333333333,
+          "paths": 3840,
+          "hit": 1620,
+          "mean": [
+            771.4013067957708,
+            134.42571598243822,
+            0.2980943081623987
+          ],
+          "rgb": "150d19c6dc43cad1499f7f336a1ae0c5879925f670af75bbd9d2bccc5b8548db",
+          "stats": {
+            "uploads": 1,
+            "bytes": 107515920,
+            "submissions": 2,
+            "builds": 10,
+            "triangles": 2278970,
+            "accepted": 0,
+            "historyLength": 1,
+            "bindMs": 553.4000000357628,
+            "traceMs": 657.3000000119209,
+            "restoreMs": 34.299999952316284,
+            "totalMs": 1255.1000000238419
+          },
+          "elapsed": 8447.800000011921
+        },
+        {
+          "api": "webgl2",
+          "shot": "desert",
+          "guideKey": "e0b2b9826db3423f8f10369f2a05cddb4d47e6aef88323c9374b365c9ee6925f",
+          "deliveryKey": "1ab396bb0df8deb0c6903928cb75f5d74d4c3106488a5085bafa52515bdc28a1",
+          "look": "AgX",
+          "frame": 183,
+          "spp": 1,
+          "seed": 1306,
+          "width": 96,
+          "height": 40,
+          "key": "24a5e4666e21290be20271955f6fa1d4ddf2c1289e06ebc4c5e61337c703fb44",
+          "viewKey": "1d77371ef8eb5d513f25bbe59afdc01ffc480114acf0ecc71d98008d0406b473",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.625,
+          "paths": 3840,
+          "hit": 1621,
+          "mean": [
+            769.6391484224961,
+            139.44767938128192,
+            0.3248516113640077
+          ],
+          "rgb": "a221ce01859626d7ee5ac2a581941433fc9991dfa8df371dc0bbd77386f30628",
+          "stats": {
+            "uploads": 0,
+            "bytes": 107515920,
+            "submissions": 2,
+            "builds": 0,
+            "triangles": 2278970,
+            "accepted": 143,
+            "historyLength": 2,
+            "bindMs": 0.10000002384185791,
+            "traceMs": 21.600000023841858,
+            "restoreMs": 11.599999964237213,
+            "totalMs": 35.30000001192093
+          },
+          "elapsed": 47.89999997615814
+        },
+        {
+          "api": "webgl2",
+          "shot": "desert",
+          "guideKey": "41b76c0d1196e9f0372d48384064afc6089ee7c11471503fc7930bf4135997e4",
+          "deliveryKey": "1b54957ea6ef542fb7083556dfb4161209797318a096d6742f9304b893ebbe5d",
+          "look": "AgX",
+          "frame": 184,
+          "spp": 1,
+          "seed": 1306,
+          "width": 96,
+          "height": 40,
+          "key": "465fe4d7ebb1d6c752b98e8b93d41ea836aff6fa1de0eb953e38a59752f04210",
+          "viewKey": "29cefd565982690e790c4ae123305b378fe5566b980ac0fe11e938e2e228d7e2",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.666666666666667,
+          "paths": 3840,
+          "hit": 1620,
+          "mean": [
+            773.6236633642422,
+            134.854860238227,
+            0.5483969476146023
+          ],
+          "rgb": "2917f83cfc69b6c16c0cafb4402ae788e4e6ec7fb209ff6e6eae23e09349eeee",
+          "stats": {
+            "uploads": 0,
+            "bytes": 107515920,
+            "submissions": 2,
+            "builds": 0,
+            "triangles": 2278970,
+            "accepted": 0,
+            "historyLength": 1,
+            "bindMs": 0.09999996423721313,
+            "traceMs": 25.80000001192093,
+            "restoreMs": 5,
+            "totalMs": 33.30000001192093
+          },
+          "elapsed": 44.30000001192093
+        },
+        {
+          "api": "webgl2",
+          "shot": "desert",
+          "guideKey": "d2859f6b950328949869cb651230a422b35817dffdcc6863ffb5083014d0dcff",
+          "deliveryKey": "922d46101870bd28148d6553842a162d94277eeb39c73548d11c095f1454a1fd",
+          "look": "AgX",
+          "frame": 185,
+          "spp": 1,
+          "seed": 1306,
+          "width": 96,
+          "height": 40,
+          "key": "e5f79dea96be8ff44bf8cc7fcc774ccb523c321e793728672392f51293522250",
+          "viewKey": "8dac4590e4fe01e2bbf8281f1c900d15d0e0fcb6b3c8daf23bd6ce2067e7c833",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.708333333333333,
+          "paths": 3840,
+          "hit": 1620,
+          "mean": [
+            773.6617318618071,
+            137.10870386491843,
+            0.4691703721210624
+          ],
+          "rgb": "b7e452455eb905e97893abc583111b8791d6f127a808ba921358cd8c7ca83ffc",
+          "stats": {
+            "uploads": 0,
+            "bytes": 107515920,
+            "submissions": 2,
+            "builds": 0,
+            "triangles": 2278970,
+            "accepted": 142,
+            "historyLength": 2,
+            "bindMs": 0.10000002384185791,
+            "traceMs": 20.299999952316284,
+            "restoreMs": 12.400000035762787,
+            "totalMs": 34.89999997615814
+          },
+          "elapsed": 45.19999998807907
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "fc206dd3268e3cd9f149567775e6aba4d88cc3684043258f07dce1fd346e1a55",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgl2.room.check.32.18.1.-1.1.all.1306.json": {
+      "options": {
+        "api": "webgl2",
+        "shot": "room",
+        "mode": "check",
+        "size": [
+          32,
+          18
+        ],
+        "start": -1,
+        "count": 1,
+        "spp": 1,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgl2",
+          "shot": "room",
+          "look": "AgX",
+          "frame": -1,
+          "spp": 1,
+          "seed": 1306,
+          "width": 32,
+          "height": 18,
+          "key": "7ec9ba9829bf9471f0f65a26f08d0a5cb0f9fc93c5e18631b78d5dd59002b640",
+          "viewKey": "38893523a5e09db656b23c0f6cca7510dd7253d70ccfc5c861dafda7a948adcc",
+          "sourceKey": "48bf4370cdfd143311f8fb734cc2d17da1ad1e62f5ea1e4523a4852430adedab",
+          "time": 0,
+          "paths": 576,
+          "hit": 576,
+          "mean": [
+            0,
+            0.18028697751262573,
+            0.15123458045470686
+          ],
+          "rgb": "7636c9f8da9a82f9a9fcd804a25795a9c900e1c7e19f7442a7b113c8ccd64eb2",
+          "stats": {
+            "uploads": 1,
+            "bytes": 2645776,
+            "submissions": 2,
+            "builds": 19,
+            "triangles": 36286,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 31,
+            "traceMs": 53,
+            "restoreMs": 4.199999988079071,
+            "totalMs": 92.30000001192093
+          },
+          "elapsed": 150,
+          "spatialDifference": 7.753994984981555e-8,
+          "cpuMeans": [
+            0,
+            0.18028831348022856,
+            0.1512340145733934
+          ],
+          "cpuDifference": 0.00006160010328962187,
+          "idDifferences": 0,
+          "depthDifference": 8.02909794476824e-8,
+          "resumed": 0,
+          "reused": true
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "6746504d08980df71d35bb4ef015c4d05509446c1ce517137ec352d3d14fb976",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgl2.room.check.64.36.16.-1.1.all.1306.json": {
+      "options": {
+        "api": "webgl2",
+        "shot": "room",
+        "mode": "check",
+        "size": [
+          64,
+          36
+        ],
+        "start": -1,
+        "count": 1,
+        "spp": 16,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgl2",
+          "shot": "room",
+          "guideKey": "5de17db56e4395a122e836991a1f15083a20e4b3a314dc770a540dde1e40839e",
+          "deliveryKey": "6a2bbbccd2ab167c1279f77ef4d8569a4370e26d9bb4d7342d10c693ffb5aef5",
+          "look": "AgX",
+          "frame": -1,
+          "spp": 16,
+          "seed": 1306,
+          "width": 64,
+          "height": 36,
+          "key": "2d3e96589ecc6362185ac5dad5525e13a39e3d218191149734afbe74a9976cbe",
+          "viewKey": "3c626d6af32d1c1d4f91cea2ee1acda827a8517bab286c8aebbd8349cba04100",
+          "sourceKey": "48bf4370cdfd143311f8fb734cc2d17da1ad1e62f5ea1e4523a4852430adedab",
+          "time": 0,
+          "paths": 36864,
+          "hit": 2304,
+          "mean": [
+            0,
+            0.1717161513444874,
+            0.1312634952388344
+          ],
+          "rgb": "71c642b31e5890a15ef92f3cbeba34edfb6e2e9f63079ecbda13a89d426f7d8b",
+          "stats": {
+            "uploads": 1,
+            "bytes": 2903840,
+            "submissions": 17,
+            "builds": 19,
+            "triangles": 36286,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 301.19999998807907,
+            "traceMs": 1050.8999999761581,
+            "restoreMs": 27.900000035762787,
+            "totalMs": 1388.5999999642372
+          },
+          "elapsed": 1415.2999999523163,
+          "spatialDifference": 1.1117743145689715e-7,
+          "cpuMeans": [
+            0,
+            0.1717422765325616,
+            0.13130013966426132
+          ],
+          "cpuDifference": 0.004502407392540288,
+          "idDifferences": 0,
+          "depthDifference": 8.951674130524871e-8,
+          "resumed": 0,
+          "reused": true
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "4d90f71ad169f83f42dee441cdfdc20e2010dcbf157a3dd7cca23e8bf287b923",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgl2.structure.contract.12.18.64.182.1.all.1306.json": {
+      "options": {
+        "api": "webgl2",
+        "shot": "structure",
+        "mode": "contract",
+        "size": [
+          12,
+          18
+        ],
+        "start": 182,
+        "count": 1,
+        "spp": 64,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgl2",
+          "shot": "structure",
+          "frame": 182,
+          "seed": 1306,
+          "spp": 64,
+          "width": 12,
+          "height": 18,
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "viewKey": "549734ec1545575ff9e4a499c22cbb5770848e8274635c4c3af9a685909eecef",
+          "stats": {
+            "uploads": 0,
+            "bytes": 12738192,
+            "submissions": 17,
+            "builds": 0,
+            "triangles": 2220264,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 0.09999996423721313,
+            "traceMs": 420.10000002384186,
+            "restoreMs": 3,
+            "totalMs": 423.5
+          },
+          "hit": 215,
+          "mean": [
+            35.888094454411636,
+            4.642945877811251,
+            1.2224580276146162
+          ],
+          "key": "9223577d7c0fc33b97960b75c08aade7ed2b27151880b94372f087882999c471",
+          "raw": "08d12476fb263820dba2a69cd71b6c79e686c6e18a5b8e38b776d7c88f77859d",
+          "guideKey": "bead52ea324c6385cdadc6e8ebbcf9a63048e2b5fd23bca519de92087ed21519",
+          "geometryKey": "875df5e083730ea3e04515739a1235dc8188713b1ba157bab183e03eaf649d35",
+          "viewAccepted": [
+            0,
+            0,
+            0,
+            31,
+            0
+          ],
+          "reprintPaths": 0,
+          "cancelled": true,
+          "resumedPaths": 6912,
+          "paths": 13824,
+          "match": "51c83c764977364e78c988a6b9a3c7432cc077799b7e62246a163d28b5bce30f",
+          "elapsed": 4732.199999988079
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "e1809ffb111eb852562b26c9ccc29859263b559b88032153c2f9edb77d9c324f",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgl2.structure.live.64.96.1.182.4.all.1306.json": {
+      "options": {
+        "api": "webgl2",
+        "shot": "structure",
+        "mode": "live",
+        "size": [
+          64,
+          96
+        ],
+        "start": 182,
+        "count": 4,
+        "spp": 1,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgl2",
+          "shot": "structure",
+          "guideKey": "0633bc5b4b2de017ede9bfcb36e45f64d2b3f7595ae64867e89758435e13051c",
+          "deliveryKey": "e350bb9d99d5a5ea50e21adc2b1fffe7cc0fbe1ee4dc4e341ad1cef4ca1aed26",
+          "look": "AgX",
+          "frame": 182,
+          "spp": 1,
+          "seed": 1306,
+          "width": 64,
+          "height": 96,
+          "key": "11d7d1b812b85f9508163232dc86a8e4a6a25f4ebd72db2136c9de7488d03b5b",
+          "viewKey": "80d73dc7f93e9426d0c595e2037a45a68d483d30f757e7d975851ecc098507f4",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.583333333333333,
+          "paths": 6144,
+          "hit": 6087,
+          "mean": [
+            36.32580130950589,
+            4.465051947605448,
+            0.9089921977655716
+          ],
+          "rgb": "a6911c8d3268999ec98fd49d4a4394dc3a18bcbf4168f5a82b23715373726550",
+          "stats": {
+            "uploads": 1,
+            "bytes": 13402128,
+            "submissions": 2,
+            "builds": 19,
+            "triangles": 2220264,
+            "accepted": 0,
+            "historyLength": 1,
+            "bindMs": 527.1000000238419,
+            "traceMs": 853.0999999642372,
+            "restoreMs": 37.10000002384186,
+            "totalMs": 1429.3999999761581
+          },
+          "elapsed": 1613
+        },
+        {
+          "api": "webgl2",
+          "shot": "structure",
+          "guideKey": "bbcc3ed671dc0add4205c108efff2f6295334dc2bbfc84b0dfc8e4f091549cb6",
+          "deliveryKey": "910fe6978154a5c713e783cdb14f73579071d562102a17f183b4830aba209519",
+          "look": "AgX",
+          "frame": 183,
+          "spp": 1,
+          "seed": 1306,
+          "width": 64,
+          "height": 96,
+          "key": "29b02b4831747661ac039aa03951d38fff0fcfc66d0563ccd11ca7434f20a5f5",
+          "viewKey": "fab7ef68aac7f46874333ee384136f0f36825ae2a7ffed76192e9a96d7412f47",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.625,
+          "paths": 6144,
+          "hit": 6087,
+          "mean": [
+            34.99085254924944,
+            5.6010752986139805,
+            0.977760861352306
+          ],
+          "rgb": "b5ab80201c7b82d027d51ece64c5ff29282cdbcc124f96c8760d0b5e52abf6f8",
+          "stats": {
+            "uploads": 0,
+            "bytes": 13402128,
+            "submissions": 2,
+            "builds": 0,
+            "triangles": 2220264,
+            "accepted": 535,
+            "historyLength": 2,
+            "bindMs": 0.10000002384185791,
+            "traceMs": 99.59999996423721,
+            "restoreMs": 18.30000001192093,
+            "totalMs": 121.69999998807907
+          },
+          "elapsed": 136.89999997615814
+        },
+        {
+          "api": "webgl2",
+          "shot": "structure",
+          "guideKey": "41d2852c09ee4a45e000ac4e77e169400071d351341d3d1ff5751e4aa2263ada",
+          "deliveryKey": "596ad1937b3af822ec0227334f79af43c40286650eaac8c965dcd7eacf40d210",
+          "look": "AgX",
+          "frame": 184,
+          "spp": 1,
+          "seed": 1306,
+          "width": 64,
+          "height": 96,
+          "key": "e29e9ea061268b4105d2d42b98beeb096dbfb900aee895aa5f3a4543be220153",
+          "viewKey": "7d426fdb1460eacc972842d76a8884d1ee4c380bc071f8a01bc709950a2ce84c",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.666666666666667,
+          "paths": 6144,
+          "hit": 6087,
+          "mean": [
+            36.05054273177266,
+            5.124253806770557,
+            1.1665138084343751
+          ],
+          "rgb": "7aab3e432a46683811ccfafa188b5277a7599a2e20e2020398a42fad85da063a",
+          "stats": {
+            "uploads": 0,
+            "bytes": 13402128,
+            "submissions": 2,
+            "builds": 0,
+            "triangles": 2220264,
+            "accepted": 0,
+            "historyLength": 1,
+            "bindMs": 0.10000002384185791,
+            "traceMs": 90.59999996423721,
+            "restoreMs": 5,
+            "totalMs": 98.5
+          },
+          "elapsed": 107.30000001192093
+        },
+        {
+          "api": "webgl2",
+          "shot": "structure",
+          "guideKey": "a3871e43f73fa9f81f07e99d0723b8f4aa9aeefe648503e85ac8ac0bd40d825b",
+          "deliveryKey": "d6246eceb66d82d28fc13a16c2c62b1ea5bc64ca82aeef92e80cfd0200606f42",
+          "look": "AgX",
+          "frame": 185,
+          "spp": 1,
+          "seed": 1306,
+          "width": 64,
+          "height": 96,
+          "key": "358d27548ab931395e5a5295fbcaf1441aefd9527ee0c3ab063e5d1ff7a5ba9e",
+          "viewKey": "546adcff3decb6c63d67ce6f9d630db27056e964a17a2745ddff13da64928239",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.708333333333333,
+          "paths": 6144,
+          "hit": 6087,
+          "mean": [
+            36.033194536607,
+            5.200357903295454,
+            1.0401414670437856
+          ],
+          "rgb": "66bdf1e1342ace6201eb7093d39432e09b5aeb77316fc258a7464b8326ef27f0",
+          "stats": {
+            "uploads": 0,
+            "bytes": 13402128,
+            "submissions": 2,
+            "builds": 0,
+            "triangles": 2220264,
+            "accepted": 549,
+            "historyLength": 2,
+            "bindMs": 0,
+            "traceMs": 89.30000001192093,
+            "restoreMs": 9.400000035762787,
+            "totalMs": 101.30000001192093
+          },
+          "elapsed": 110.30000001192093
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "f9a642d3527ebb656c61a2595abc5e8dd723f89a3ea5841fd78fb18c5766c3bb",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgpu.desert.check.192.80.16.-1.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "desert",
+        "mode": "check",
+        "size": [
+          192,
+          80
+        ],
+        "start": -1,
+        "count": 1,
+        "spp": 16,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "frame": -1,
+          "spp": 16,
+          "seed": 1306,
+          "width": 192,
+          "height": 80,
+          "key": "bdb4a0e251bf94a13602afd057df0c1a4f8d1d5dbb42173be23aa0f68192dc56",
+          "viewKey": "3ba535ca1c32098c6cd09cebdb7be7810529f311ebffb49d6cbb67167b7c3b81",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.68,
+          "paths": 245760,
+          "hit": 6465,
+          "mean": [
+            771.2036262300053,
+            139.52788211107153,
+            0.43219466416697777
+          ],
+          "rgb": "608381bc6a3b1446f3a09fbeacdf93e58481c33fd1a1f859da03c024efefa181",
+          "stats": {
+            "uploads": 1,
+            "bytes": 108085040,
+            "submissions": 12,
+            "builds": 10,
+            "triangles": 2278970,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 765.6000000238419,
+            "traceMs": 156.29999995231628,
+            "restoreMs": 26.400000035762787,
+            "totalMs": 963.3000000119209
+          },
+          "elapsed": 8004.5,
+          "spatialDifference": 3.436567578935841e-8,
+          "resumed": 0,
+          "reused": true
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "7c2c6358faaf2b6ae79c3854c2f0bf797799195255c4ab2f3e6a9ae5494f387d",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgpu.desert.contract.48.20.64.182.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "desert",
+        "mode": "contract",
+        "size": [
+          48,
+          20
+        ],
+        "start": 182,
+        "count": 1,
+        "spp": 64,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "frame": 182,
+          "seed": 1306,
+          "spp": 64,
+          "width": 48,
+          "height": 20,
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "viewKey": "bed28e1ac3060c03b30d16d6ae3385e61be5ad3122e2870abcd9c9f2b91b13a4",
+          "stats": {
+            "uploads": 0,
+            "bytes": 108223328,
+            "submissions": 6,
+            "builds": 0,
+            "triangles": 2278970,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 0.40000003576278687,
+            "traceMs": 65.39999997615814,
+            "restoreMs": 4.600000023841858,
+            "totalMs": 71
+          },
+          "hit": 404,
+          "mean": [
+            773.1964362494263,
+            138.42221107814046,
+            0.37580742116960975
+          ],
+          "key": "25a9ce3265f6ae12cc8af5cc8f6abc580e6b736681f5cd28f7e5a6ec6d520b27",
+          "raw": "810495c5c2faaef1437d44300dcab876a5584bfe46e1677cb00de97a00257e61",
+          "guideKey": "eff35881c61167b6a459a1a59006b52cac6c2fd1cc5a5d4c00fcea4956a27d45",
+          "geometryKey": "38c979cea3aafc5d368724810dc4d66cc3092dea75be3a589d9905d4d0db24bd",
+          "viewAccepted": [
+            0,
+            0,
+            0,
+            43,
+            0
+          ],
+          "reprintPaths": 0,
+          "cancelled": true,
+          "resumedPaths": 30720,
+          "paths": 61440,
+          "match": "2961beb6423d0f80feff17027e5b8d71bb11a78527642d61ebf446e234d2de4b",
+          "elapsed": 8028.800000011921
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "42f68f4d84b0c8a0a22299b4e73760908acc86dbc1d7a4392080f3c41df88e87",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgpu.desert.export.1939.811.256.184.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "desert",
+        "mode": "export",
+        "size": [
+          1939,
+          811
+        ],
+        "start": 184,
+        "count": 1,
+        "spp": 256,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "guideKey": "58e5d061b16e94327f0425b1d3a13b3e9d5cee400c3b9d05969fe88460e3e7e8",
+          "reconstruction": {
+            "iterations": 3,
+            "frames": 0,
+            "stable": false
+          },
+          "stages": [
+            "output.visibility",
+            "output.samples",
+            "output.lightGroups",
+            "output.transport",
+            "output.film",
+            "output.guides",
+            "output.spatial"
+          ],
+          "deliveryKey": "c0909dd6701f63913019e9048ee6300b4c527cd6177234fd6ea92a9e0dc947dd",
+          "look": "amber -4 EV",
+          "frame": 184,
+          "spp": 256,
+          "seed": 1306,
+          "width": 1939,
+          "height": 811,
+          "key": "1c77f72b8b24ad18a6f03933a6d54c0b38f099e4a242f0db3bac8df14db49600",
+          "viewKey": "a1ce16590b0d96b1dd6fc2b8c6e50bcf09b2f009def8e37840d99578df52be45",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.666666666666667,
+          "checkpoint": {
+            "key": "1c77f72b8b24ad18a6f03933a6d54c0b38f099e4a242f0db3bac8df14db49600",
+            "spp": 256,
+            "reusedPaths": 279314432,
+            "committedPaths": 402567424,
+            "committedTiles": 112,
+            "totalTiles": 112,
+            "paused": false
+          },
+          "paths": 402567424,
+          "hit": 654940,
+          "mean": [
+            772.8334355134804,
+            137.51674877458453,
+            0.43690490914033814
+          ],
+          "rgb": "1c9ff95d509917de4804fd3658d30d2090beb127be3ee313f91c2c336cd91984",
+          "stats": {
+            "uploads": 1,
+            "bytes": 334866640,
+            "submissions": 1582,
+            "builds": 10,
+            "triangles": 2278970,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 77.5,
+            "traceMs": 45250,
+            "restoreMs": 155.5,
+            "totalMs": 46113.5
+          },
+          "elapsed": 54422.40000003576
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "e1809ffb111eb852562b26c9ccc29859263b559b88032153c2f9edb77d9c324f",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "hashes": {
+        "emission": "ee0d81437980571fac9669c059c9d3ab86ee07deaa44049bfd2268a1e9db4c94",
+        "direct": "42f8288beb142bf88d7f6bcd24a9d0993e721b8e446f37d79b542b84151c21d0",
+        "indirect": "06556e9c4425ddcc6da5ad6435230feb44b29cd593750302eab4fb6a51febd6e",
+        "counts": "acbe538defa0f89b541328baceac2d891abc04637ebef8b9b2b2b480b30ac92d",
+        "restored": "5fe4981aa6c98ac5fa1b5f93642cd2af90a62235b91be5914b4df44d417fe54a",
+        "rgb": "1c9ff95d509917de4804fd3658d30d2090beb127be3ee313f91c2c336cd91984",
+        "radiance": "7bac2212aba2559e1ddce979e005803c0af6205088899b891b14bb00da5c3575"
+      },
+      "name": "desert-184-full.png"
+    },
+    "webgpu.desert.export.576.240.256.184.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "desert",
+        "mode": "export",
+        "size": [
+          576,
+          240
+        ],
+        "start": 184,
+        "count": 1,
+        "spp": 256,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "guideKey": "0fded8d85c4d632bcf5cabb77e4e0cf242db73dedcfb878d676fe8d0a56a6c9b",
+          "deliveryKey": "f0dc9f7475a0374c077d5d6bb250f8bb55d400d3734a0664baef6308c423c9fa",
+          "look": "amber -4 EV",
+          "frame": 184,
+          "spp": 256,
+          "seed": 1306,
+          "width": 576,
+          "height": 240,
+          "key": "c8672dfead113ed31fc59131d1813e29eec95762dcce358d950b64d3980051b7",
+          "viewKey": "7e5081f1938d0bf5bddf77d605a7c9547df5cb8ab74b0acdd294bd0f9978ece6",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.666666666666667,
+          "checkpoint": {
+            "key": "c8672dfead113ed31fc59131d1813e29eec95762dcce358d950b64d3980051b7",
+            "spp": 256,
+            "reusedPaths": 0,
+            "committedPaths": 35389440,
+            "committedTiles": 10,
+            "totalTiles": 10,
+            "paused": false
+          },
+          "paths": 35389440,
+          "hit": 57775,
+          "mean": [
+            772.9639925887492,
+            137.91312598986926,
+            0.4352860884050093
+          ],
+          "rgb": "ac06fca3306a08e162a669e93c62a6154724223746479b16d8ca3dc392065625",
+          "stats": {
+            "uploads": 1,
+            "bytes": 127991648,
+            "submissions": 360,
+            "builds": 10,
+            "triangles": 2278970,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 88.39999997615814,
+            "traceMs": 12334.400000035763,
+            "restoreMs": 42.09999996423721,
+            "totalMs": 12544.100000023842
+          },
+          "elapsed": 19817
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "f9a642d3527ebb656c61a2595abc5e8dd723f89a3ea5841fd78fb18c5766c3bb",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "hashes": {
+        "emission": "6003756051dc9d73621d5d7752c8a09a763efb32721391de791d8285037dfc7c",
+        "direct": "89ef297f331097dd1112306d44f7bc7994ab809aba4aff5d4272613822dbbfbe",
+        "indirect": "95ca0ceeaa177969ba2e8bb15b8bf7dd6cd0280e90cbcd00dd6f18b3c379807d",
+        "counts": "bb237b6a1051a34a45f77d475d8322d2d8193413d756a79749a3ae9b1d7517de",
+        "restored": "3331ee170907908da4736adda123b9c7a3285ee99cb1263df540ed828d036330",
+        "rgb": "ac06fca3306a08e162a669e93c62a6154724223746479b16d8ca3dc392065625",
+        "radiance": "15ffd8ae8f375f4d41c869a32cb80d9cadf0599718a72544bc763a4ee49ba2ff"
+      },
+      "name": "desert-184.png"
+    },
+    "webgpu.desert.live.192.80.1.182.4.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "desert",
+        "mode": "live",
+        "size": [
+          192,
+          80
+        ],
+        "start": 182,
+        "count": 4,
+        "spp": 1,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "look": "AgX",
+          "frame": 182,
+          "spp": 1,
+          "seed": 1306,
+          "width": 192,
+          "height": 80,
+          "key": "b6e48500af600d5b46178da1d2b80b4cfff469ffe6054ae921f4492d1dd1bc4d",
+          "viewKey": "1bbd8c48f12c4a9d840f78d63b2f8731b8cb7c88b9b890ecded8fb10eabcaa06",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.583333333333333,
+          "paths": 15360,
+          "hit": 6475,
+          "mean": [
+            773.6251998703549,
+            139.329473181811,
+            0.5295897344154538
+          ],
+          "rgb": "596df65c678f67c06e54740debbed98203bf526fdb1ee01f779d595bec98b2fc",
+          "stats": {
+            "uploads": 1,
+            "bytes": 108085040,
+            "submissions": 4,
+            "builds": 10,
+            "triangles": 2278970,
+            "accepted": 0,
+            "historyLength": 1,
+            "bindMs": 77.5,
+            "traceMs": 35.39999997615814,
+            "restoreMs": 34.10000002384186,
+            "totalMs": 163
+          },
+          "elapsed": 7465.600000023842
+        },
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "look": "AgX",
+          "frame": 183,
+          "spp": 1,
+          "seed": 1306,
+          "width": 192,
+          "height": 80,
+          "key": "0646942334272866b759da8599157203cba8299769afbc457e2951aaae30c876",
+          "viewKey": "ea08f7b9e03e8534b832a0caa666784c8a97f39a81acd49ef665e4de1e4d4e43",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.625,
+          "paths": 15360,
+          "hit": 6475,
+          "mean": [
+            773.717257539796,
+            140.04525300656803,
+            0.3887509057693143
+          ],
+          "rgb": "46370a74abf8dd6b1ef20c94681c949f00a07716f0d46901d7f9ae26c551e3c3",
+          "stats": {
+            "uploads": 0,
+            "bytes": 108085040,
+            "submissions": 4,
+            "builds": 0,
+            "triangles": 2278970,
+            "accepted": 652,
+            "historyLength": 2,
+            "bindMs": 0.800000011920929,
+            "traceMs": 34.09999996423721,
+            "restoreMs": 15.100000023841858,
+            "totalMs": 60
+          },
+          "elapsed": 72.5
+        },
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "look": "AgX",
+          "frame": 184,
+          "spp": 1,
+          "seed": 1306,
+          "width": 192,
+          "height": 80,
+          "key": "ecdaf626ea1bbd6fba82f5afe3839a7b2157c27cf8ba909779c61c79b6193b45",
+          "viewKey": "e1cd95388e75c8ea1022dc3672bc39cbb0909c6ed6bba53c3234c59826a0bc97",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.666666666666667,
+          "paths": 15360,
+          "hit": 6475,
+          "mean": [
+            771.7988926569366,
+            139.5688424865218,
+            0.4558794324263807
+          ],
+          "rgb": "6c2e7b404b0c42b891e3f4cb744c49cb84454a2fea6910e2b4d14472e2abf6b2",
+          "stats": {
+            "uploads": 0,
+            "bytes": 108085040,
+            "submissions": 4,
+            "builds": 0,
+            "triangles": 2278970,
+            "accepted": 0,
+            "historyLength": 1,
+            "bindMs": 0.5,
+            "traceMs": 24.30000001192093,
+            "restoreMs": 6.699999988079071,
+            "totalMs": 37.5
+          },
+          "elapsed": 49.80000001192093
+        },
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "look": "AgX",
+          "frame": 185,
+          "spp": 1,
+          "seed": 1306,
+          "width": 192,
+          "height": 80,
+          "key": "b1470ca464d5eef9578912bf61f476ad9f77fa90d04dd426d723999833d325df",
+          "viewKey": "9485c4eb89c14c1ca71f845a4f2f108729576b7966e05b7211737065ede2fe86",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.708333333333333,
+          "paths": 15360,
+          "hit": 6475,
+          "mean": [
+            773.0482697645609,
+            138.2718185724178,
+            0.3769389048939047
+          ],
+          "rgb": "c01ad7cd488006cd989bd4ca5a5c351fcae6fbf80c9c9b0a686abc29fa482a65",
+          "stats": {
+            "uploads": 0,
+            "bytes": 108085040,
+            "submissions": 4,
+            "builds": 0,
+            "triangles": 2278970,
+            "accepted": 666,
+            "historyLength": 2,
+            "bindMs": 0.3999999761581421,
+            "traceMs": 34.5,
+            "restoreMs": 8,
+            "totalMs": 49
+          },
+          "elapsed": 60.5
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "6746504d08980df71d35bb4ef015c4d05509446c1ce517137ec352d3d14fb976",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgpu.desert.shutter.48.20.256.-1.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "desert",
+        "mode": "shutter",
+        "size": [
+          48,
+          20
+        ],
+        "start": -1,
+        "count": 1,
+        "spp": 256,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "frame": 0,
+          "zone": "open",
+          "spp": 256,
+          "seed": 1306,
+          "width": 48,
+          "height": 20,
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "viewKey": "e863967216f14c1a963a2faa451b43f8cbf9544ce7a3aaf518fff30b15b4ebc5",
+          "time": 0,
+          "key": "6878be5cbecd4ea7657bd089aa0d911c25d4346a44a6f4bfc02b02728402ca94",
+          "shutters": [
+            {
+              "time": 0.0026041666666666665,
+              "weight": 0.5,
+              "index": 0,
+              "key": "ebaef13ea0d7095cb8589d820bc8a38770ce5d7155779fa9c7c427148a1a7bee",
+              "viewKey": "39f50b60b95d594622f14c8e7b3679e9b67db35b6b56a58bcc5f6d661fe61652",
+              "paths": 245760
+            },
+            {
+              "time": 0.0078125,
+              "weight": 0.5,
+              "index": 1,
+              "key": "65019e46a832b0c339b4b904cff5fcab5a6183c21c3bbe81cfb3904a5f8d9f7e",
+              "viewKey": "8eff59231483c5489b82b77d935c45b8965e3881238f26a5784dc7dc5aa74417",
+              "paths": 245760
+            }
+          ],
+          "paths": 491520,
+          "auxiliaryPaths": 960,
+          "stats": {
+            "accepted": 0,
+            "historyLength": 0,
+            "submissions": 74,
+            "builds": 10,
+            "uploads": 1,
+            "triangles": 2278970
+          },
+          "hit": 404,
+          "mean": [
+            768.3980915125718,
+            139.42126313471493,
+            0.4251407913528965
+          ],
+          "digests": {
+            "raw": "1997faf8b029334ae2362ac818cb89450cb49d330748a05c4864bd8519796b52",
+            "restored": "b395ad11429407625480ffc1aeece91a66485c10b21e9fa61e441bbba6405cef",
+            "linear": "da972817a4ba2b1464ee1e65c10e914e9003da2c552c8bf1c5c69c0d6bbc8d1b",
+            "depth": "ba0f968a2286e7afb96894d2ee62d47b32d6b5140369b18d51d8629b35187e8f",
+            "ids": "14c785f0aa1a8dee22f982b68bbbe2af942dadc9e52af0f696f110c157b9cd4e",
+            "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+          },
+          "maxPassError": 5.9503256107429085e-8,
+          "rgb": "2b78fa21e2eaeaf8ce685399aa1e730fbd2918658c9cf8b99078b02745404568",
+          "pcmBytes": 8000,
+          "elapsed": 11358
+        },
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "frame": 184,
+          "zone": "open",
+          "spp": 256,
+          "seed": 1306,
+          "width": 48,
+          "height": 20,
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "viewKey": "9635762279e8cf860d5da1cc9946940e83854027e99b2f39d34afec93b7e3541",
+          "time": 7.666666666666667,
+          "key": "7b8e5b8f79794ee60f88fd8140adeae0b1cc5f8ae5133056af37b13b60b3ee2c",
+          "shutters": [
+            {
+              "time": 7.658854166666667,
+              "weight": 0.25,
+              "index": 0,
+              "key": "19ed7556048a0028aa4ea1a4a3518fd3fa414069b96f873bcbf85a6800cd529d",
+              "viewKey": "d16a77e4a7fccd938c492b538d6ee80977e5dcc446a792c7f54b416d28f58f0f",
+              "paths": 245760
+            },
+            {
+              "time": 7.6640625,
+              "weight": 0.25,
+              "index": 1,
+              "key": "6f8c827197f4829c0c00216c49be7ac01eebe9566907b961a7dc063b62257d0b",
+              "viewKey": "c3f3124343107bb94598b5e654edb5a1897835655da42f95ee4c037c00be4924",
+              "paths": 245760
+            },
+            {
+              "time": 7.669270833333333,
+              "weight": 0.25,
+              "index": 2,
+              "key": "9322666097f3626bb40675f69f6be14d939146fa2cd57f5f6fc516ffc7029ab3",
+              "viewKey": "177ea66e7f35daab64572059583c35db29a007885ee0d6840ab6db969669ef9d",
+              "paths": 245760
+            },
+            {
+              "time": 7.674479166666667,
+              "weight": 0.25,
+              "index": 3,
+              "key": "4855da9af6b32b75e52163f388f09f319027357a688c696f3f8ec86ebcb1c6f2",
+              "viewKey": "a94c35a2548e1159ec30b90b55b3a8b483a0f06cba2e2ced2b584811d99568f5",
+              "paths": 245760
+            }
+          ],
+          "paths": 983040,
+          "auxiliaryPaths": 960,
+          "stats": {
+            "accepted": 0,
+            "historyLength": 0,
+            "submissions": 146,
+            "builds": 0,
+            "uploads": 0,
+            "triangles": 2278970
+          },
+          "hit": 404,
+          "mean": [
+            773.2911461725162,
+            138.23467693330102,
+            0.42911151072869125
+          ],
+          "digests": {
+            "raw": "9e04b0e95fd4951ff3257bcfdd19c1c125cfb0c063bf2f6d42cee5cf1187b78a",
+            "restored": "b0ebcf0bdad9dd5d3b08b60a1a3db18c2af5ef454cc91a11e74cfd4bb967c887",
+            "linear": "8fa1b62b10bb65347241026b99ee82146e5f40c637e2af793b41334fd1ebee88",
+            "depth": "ef8f3a86bcb4f41d2d63601eba3dc2379936d1ba087c1c7b5b212beca66796da",
+            "ids": "65e41675e2a2c8d7ab63fc6e370f942c3b1b32a4ea5c109832ded2a50b2dbeb5",
+            "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+          },
+          "maxPassError": 5.945985125166852e-8,
+          "rgb": "edb7ca7aaef92b7c034645fada5a0f82cdd1dc6953ad3e696aeeac277ed0709e",
+          "pcmBytes": 8000,
+          "elapsed": 5605.199999988079
+        },
+        {
+          "api": "webgpu",
+          "shot": "desert",
+          "frame": 184,
+          "zone": "cut",
+          "spp": 256,
+          "seed": 1306,
+          "width": 48,
+          "height": 20,
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "viewKey": "9635762279e8cf860d5da1cc9946940e83854027e99b2f39d34afec93b7e3541",
+          "time": 7.666666666666667,
+          "key": "577593acd098edf802cca45ccfdf60c5ad608240309602bbdcdf5049767faada",
+          "shutters": [
+            {
+              "time": 7.669270833333333,
+              "weight": 0.5,
+              "index": 0,
+              "key": "6a0cc3b078571178dc01a204197e058804f70378a80cb23b963b787c02893a00",
+              "viewKey": "5ced8387ca6e66e3317f5cefbbded2fc5cd925b709a766e7363599b3a5cc1958",
+              "paths": 245760
+            },
+            {
+              "time": 7.674479166666667,
+              "weight": 0.5,
+              "index": 1,
+              "key": "85efa34576fbf2ee9299b1158cc478299213d2cb637cf3d1104e5b5803205da5",
+              "viewKey": "179dc77005367fb864bdc0315e518e2013c921d5afe5b2a8a2c6abfc3d476dae",
+              "paths": 245760
+            }
+          ],
+          "paths": 491520,
+          "auxiliaryPaths": 960,
+          "stats": {
+            "accepted": 0,
+            "historyLength": 0,
+            "submissions": 74,
+            "builds": 0,
+            "uploads": 0,
+            "triangles": 2278970
+          },
+          "hit": 404,
+          "mean": [
+            773.4836023156439,
+            138.3656952271634,
+            0.42999896699147433
+          ],
+          "digests": {
+            "raw": "c790db89db9d96c50711af7bbb390ceda838880cfaf22107642ca74ff3aa5bb0",
+            "restored": "8fc62ce359a0bbeb9a773a8fb74b27e613d2df70263370ed247ba3b38207ce36",
+            "linear": "8bf2eded71731d66eabf2fb38b7a68de30f11f252b36b7689a879f065d6d7514",
+            "depth": "ef8f3a86bcb4f41d2d63601eba3dc2379936d1ba087c1c7b5b212beca66796da",
+            "ids": "65e41675e2a2c8d7ab63fc6e370f942c3b1b32a4ea5c109832ded2a50b2dbeb5",
+            "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+          },
+          "maxPassError": 5.904255994369701e-8,
+          "rgb": "250106e4bb4cc0ded5613e7384e778e0875e7b86526c7138a52e31d29ad31380",
+          "pcmBytes": 8000,
+          "elapsed": 2913.899999976158
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "bf452f0c9c1e598600e34aa83c4bc990595d3408c3036c90f409bdd8b793f075",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgpu.detail.export.240.336.256.184.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "detail",
+        "mode": "export",
+        "size": [
+          240,
+          336
+        ],
+        "start": 184,
+        "count": 1,
+        "spp": 256,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "detail",
+          "guideKey": "a0639892950d6ba514ade0263b6a50338c898a630540009a4b2590dd2a2da06a",
+          "deliveryKey": "5ee70d842bfa4805f9c5197e1917bc9b8acc5f3c770077cf0988e04a3529c026",
+          "look": "amber -4 EV",
+          "frame": 184,
+          "spp": 256,
+          "seed": 1306,
+          "width": 240,
+          "height": 336,
+          "key": "e081358a284387243c2f5cdfe9e2839c07f84a019331cda990762a636fbb5569",
+          "viewKey": "f14d0d621c5a724a8d4600e1bd2ba9e0094d0b62bbf1e4f1d9abaf0051614361",
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "time": 7.666666666666667,
+          "checkpoint": {
+            "key": "e081358a284387243c2f5cdfe9e2839c07f84a019331cda990762a636fbb5569",
+            "spp": 256,
+            "reusedPaths": 0,
+            "committedPaths": 20643840,
+            "committedTiles": 6,
+            "totalTiles": 6,
+            "paused": false
+          },
+          "paths": 20643840,
+          "hit": 34800,
+          "mean": [
+            734.7572451010134,
+            80.7693405967834,
+            1.313331620458581
+          ],
+          "rgb": "1e8c0e745e8bfa682795018e01bffd7eba702c2478decad6ec3d450dc87c9a47",
+          "stats": {
+            "uploads": 1,
+            "bytes": 119697248,
+            "submissions": 216,
+            "builds": 10,
+            "triangles": 2278970,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 80.59999996423721,
+            "traceMs": 12958.199999988079,
+            "restoreMs": 32.200000047683716,
+            "totalMs": 13118.599999964237
+          },
+          "elapsed": 20268
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "fc206dd3268e3cd9f149567775e6aba4d88cc3684043258f07dce1fd346e1a55",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "hashes": {
+        "emission": "b627f5c5c94458a71208eb2485e28d732c58df3e54289a59d5e1bca9675e4310",
+        "direct": "0d8fd9f134ce40462cd81b031bc167e30b2c506d6ea472447565e582014dcc25",
+        "indirect": "b980952b54f2a74ee1bbde0fe0878bb9a76d17586f449af173ea2fe267261de3",
+        "counts": "80fdc89fae26bca79d966e637202c864b2934cf18ef8f9723a50f3268e1e99a6",
+        "restored": "cb86f1b03a07af4521ae2053cd85738350052ccc8b39c82e63d3070e4d75fe91",
+        "rgb": "1e8c0e745e8bfa682795018e01bffd7eba702c2478decad6ec3d450dc87c9a47",
+        "radiance": "0e57dcfa6b74ef2438294a2a530055226e2ff9fa216202de49ed8c6253cf3a4a"
+      },
+      "name": "detail-184.png"
+    },
+    "webgpu.detail.flicker.950.1330.1.0.64.left.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "detail",
+        "mode": "flicker",
+        "size": [
+          950,
+          1330
+        ],
+        "start": 0,
+        "count": 64,
+        "spp": 1,
+        "regions": [
+          {
+            "name": "detail",
+            "zone": "left",
+            "size": [
+              950,
+              1330
+            ],
+            "tile": {
+              "x": 306,
+              "y": 623,
+              "width": 45,
+              "height": 61
+            },
+            "roi": [
+              320,
+              637,
+              17,
+              33
+            ],
+            "offset": 0,
+            "seeds": [
+              1306,
+              1879,
+              2371,
+              3583,
+              4549,
+              6151,
+              7489,
+              9973
+            ]
+          }
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "warnings": [],
+      "errors": [],
+      "bundle": "42f68f4d84b0c8a0a22299b4e73760908acc86dbc1d7a4392080f3c41df88e87",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "flicker": {
+        "name": "detail",
+        "zone": "left",
+        "frames": 64,
+        "base": 14.858326749952703,
+        "restored": 3.213307012126387,
+        "drift": -0.00033469692657515134,
+        "pass": true
+      },
+      "unique": 64
+    },
+    "webgpu.room.check.64.36.16.-1.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "room",
+        "mode": "check",
+        "size": [
+          64,
+          36
+        ],
+        "start": -1,
+        "count": 1,
+        "spp": 16,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "room",
+          "frame": -1,
+          "spp": 16,
+          "seed": 1306,
+          "width": 64,
+          "height": 36,
+          "key": "b2424484d8654db0bacec19bba5d4c7d6f063387d21fe4145b9ac81f2a7a2557",
+          "viewKey": "3c626d6af32d1c1d4f91cea2ee1acda827a8517bab286c8aebbd8349cba04100",
+          "sourceKey": "48bf4370cdfd143311f8fb734cc2d17da1ad1e62f5ea1e4523a4852430adedab",
+          "time": 0,
+          "paths": 36864,
+          "hit": 2304,
+          "mean": [
+            0,
+            0.17171614505070498,
+            0.13125080713696755
+          ],
+          "rgb": "71c642b31e5890a15ef92f3cbeba34edfb6e2e9f63079ecbda13a89d426f7d8b",
+          "stats": {
+            "uploads": 1,
+            "bytes": 3644496,
+            "submissions": 6,
+            "builds": 19,
+            "triangles": 36286,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 397.5999999642372,
+            "traceMs": 165.20000004768372,
+            "restoreMs": 169.69999998807907,
+            "totalMs": 746.3000000119209
+          },
+          "elapsed": 772.8000000119209,
+          "spatialDifference": 1.1002977382654156e-7,
+          "cpuMeans": [
+            0,
+            0.1717422765325616,
+            0.13130013966426132
+          ],
+          "cpuDifference": 0.004638903799318274,
+          "idDifferences": 0,
+          "depthDifference": 8.951674130524871e-8,
+          "resumed": 0,
+          "reused": true
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "777067dfd8015c42a80f444459bec76aa12857e8f41581b8d697a728605488e0",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgpu.structure.check.128.192.16.-1.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "structure",
+        "mode": "check",
+        "size": [
+          128,
+          192
+        ],
+        "start": -1,
+        "count": 1,
+        "spp": 16,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "frame": -1,
+          "spp": 16,
+          "seed": 1306,
+          "width": 128,
+          "height": 192,
+          "key": "cea69cee813587d2036466e23b9f51c6940211de0afc211ce6cf7b102c8246f3",
+          "viewKey": "34a539fea3222a28258f071d5123d5832c2ed0dac4915bfc3801b40d654f1d27",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.68,
+          "paths": 393216,
+          "hit": 24324,
+          "mean": [
+            36.60510803615749,
+            4.985057668012187,
+            1.2092018046052377
+          ],
+          "rgb": "030db510a762f8c8e1ab311289c82158e7d6aa69c2143407e873685a59cc5521",
+          "stats": {
+            "uploads": 1,
+            "bytes": 13707008,
+            "submissions": 12,
+            "builds": 19,
+            "triangles": 2220264,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 867.8999999761581,
+            "traceMs": 1098.9000000357628,
+            "restoreMs": 31.599999964237213,
+            "totalMs": 2018.3999999761581
+          },
+          "elapsed": 2212.400000035763,
+          "spatialDifference": 1.3649085241784575e-8,
+          "resumed": 0,
+          "reused": true
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "777067dfd8015c42a80f444459bec76aa12857e8f41581b8d697a728605488e0",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgpu.structure.contract.16.24.64.182.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "structure",
+        "mode": "contract",
+        "size": [
+          16,
+          24
+        ],
+        "start": 182,
+        "count": 1,
+        "spp": 64,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "frame": 182,
+          "seed": 1306,
+          "spp": 64,
+          "width": 16,
+          "height": 24,
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "viewKey": "abdc8e86b53d6b3cfe15cd119dd69631d4e0560fa71c0339ffdb356cb62729d9",
+          "stats": {
+            "uploads": 0,
+            "bytes": 13762352,
+            "submissions": 6,
+            "builds": 0,
+            "triangles": 2220264,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 0.30000001192092896,
+            "traceMs": 243.10000002384186,
+            "restoreMs": 2.899999976158142,
+            "totalMs": 246.60000002384186
+          },
+          "hit": 381,
+          "mean": [
+            37.10274435260882,
+            4.920764391833454,
+            0.9096973183089678
+          ],
+          "key": "f1de1112a1feec5e0505277ab21c0d71eee8ab66fe60f38f3a5d0fb25ab85c3b",
+          "raw": "87be132abc85fa04aa78dc53f71d982ea911bb11be0f6064a2f979d007864b09",
+          "guideKey": "29cc747cca0bdf7ca91330e8051b32ed4b585d86d9177634ce4aa74f90763562",
+          "geometryKey": "875df5e083730ea3e04515739a1235dc8188713b1ba157bab183e03eaf649d35",
+          "viewAccepted": [
+            0,
+            0,
+            0,
+            47,
+            0
+          ],
+          "reprintPaths": 0,
+          "cancelled": true,
+          "resumedPaths": 12288,
+          "paths": 24576,
+          "match": "2488440e59200d948be4acf2a72d55b992eb712ac4464cb8418891d389130d48",
+          "elapsed": 2277.199999988079
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "42f68f4d84b0c8a0a22299b4e73760908acc86dbc1d7a4392080f3c41df88e87",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgpu.structure.export.1024.1536.256.184.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "structure",
+        "mode": "export",
+        "size": [
+          1024,
+          1536
+        ],
+        "start": 184,
+        "count": 1,
+        "spp": 256,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [],
+      "warnings": [],
+      "errors": [],
+      "bundle": "e1809ffb111eb852562b26c9ccc29859263b559b88032153c2f9edb77d9c324f",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "checkpoint": {
+        "key": "ed45baccf850490cf932a2ce0972a799b8d590699d25dc243f3991be10220297",
+        "spp": 256,
+        "reusedPaths": 0,
+        "committedPaths": 29360128,
+        "committedTiles": 7,
+        "totalTiles": 96,
+        "paused": true
+      }
+    },
+    "webgpu.structure.export.160.240.256.184.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "structure",
+        "mode": "export",
+        "size": [
+          160,
+          240
+        ],
+        "start": 184,
+        "count": 1,
+        "spp": 256,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "look": "AgX",
+          "frame": 184,
+          "spp": 256,
+          "seed": 1306,
+          "width": 160,
+          "height": 240,
+          "key": "0048f6388f0891aff30b1acd8d2e304bf67484a40314f67538521bf3db68bcab",
+          "viewKey": "a5f1213b235f1a339f2f3a627e9e2bc4e551399223851ffda2533acacd0aca83",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.666666666666667,
+          "paths": 9830400,
+          "hit": 38044,
+          "mean": [
+            36.59512826806463,
+            4.862444893504937,
+            1.1569083324754015
+          ],
+          "rgb": "a657b6755f5419d5f9491f46ea529d2c7a60b08847edae90828e4b55e3b30b51",
+          "stats": {
+            "uploads": 1,
+            "bytes": 13707008,
+            "submissions": 144,
+            "builds": 19,
+            "triangles": 2220264,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 64.69999998807907,
+            "traceMs": 30927.600000023842,
+            "restoreMs": 52.89999997615814,
+            "totalMs": 31085.399999976158
+          },
+          "elapsed": 31342.299999952316
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "6746504d08980df71d35bb4ef015c4d05509446c1ce517137ec352d3d14fb976",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "hashes": {
+        "emission": "b1e5cf8b8a46fbfbc7a87c85ea056612666fda9cdee050a347ce775ae95b9ad6",
+        "direct": "d9fe5a26d721ab7c81666ffee9ae69ea131d317b719736fd97ca55d4bcf010d4",
+        "indirect": "2b278faf6b152aae4d19159552ede206a668e5e9fe5d0beea338c4159e77c689",
+        "counts": "40a35bc6f691382bec6ac618635a6f2673bca137d480b88838d44845bd989399",
+        "restored": "67cf3ec0c1da9f366933a9c7507d2483812afe5cebca955a8cd3474910a75a4c",
+        "rgb": "a657b6755f5419d5f9491f46ea529d2c7a60b08847edae90828e4b55e3b30b51",
+        "radiance": "a12757579eeda6250e0e6492526aad0c06e3c3966a3dc7daa37201c413a55012"
+      },
+      "name": "structure-184.png"
+    },
+    "webgpu.structure.export.320.480.256.184.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "structure",
+        "mode": "export",
+        "size": [
+          320,
+          480
+        ],
+        "start": 184,
+        "count": 1,
+        "spp": 256,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "guideKey": "ee2933eb71976f46c0d1428910945642217b96c43f00645ae93ec1e6361fe94a",
+          "reconstruction": {
+            "iterations": 3,
+            "frames": 0,
+            "stable": false
+          },
+          "stages": [
+            "output.visibility",
+            "output.samples",
+            "output.lightGroups",
+            "output.transport",
+            "output.film",
+            "output.guides",
+            "output.spatial"
+          ],
+          "deliveryKey": "7654da46b04091964905fcf7241966fd1d3dff5a02809dfe630908665daf8c9b",
+          "look": "AgX",
+          "frame": 184,
+          "spp": 256,
+          "seed": 1306,
+          "width": 320,
+          "height": 480,
+          "key": "3181a5bfe839ec9e24d09f9acfde3906a51a44d9ba0bd5a98dad9b43665729dc",
+          "viewKey": "3c25e3590fcc2da55511f2eb7045d0c90b2fe53ced2c7183d8456fa7f52de6f9",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.666666666666667,
+          "checkpoint": {
+            "key": "3181a5bfe839ec9e24d09f9acfde3906a51a44d9ba0bd5a98dad9b43665729dc",
+            "spp": 256,
+            "reusedPaths": 25165824,
+            "committedPaths": 39321600,
+            "committedTiles": 12,
+            "totalTiles": 12,
+            "paused": false
+          },
+          "paths": 39321600,
+          "hit": 152149,
+          "mean": [
+            36.54299221189098,
+            4.867600460158721,
+            1.1492734488163463
+          ],
+          "rgb": "ddc7d5f5755f6911f240b2380dc01b3eb2d3497a5d82aca5df4f058c0aae3261",
+          "stats": {
+            "uploads": 1,
+            "bytes": 35825456,
+            "submissions": 187,
+            "builds": 19,
+            "triangles": 2220264,
+            "accepted": 0,
+            "historyLength": 0,
+            "bindMs": 41.19999998807907,
+            "traceMs": 36788.10000002384,
+            "restoreMs": 47,
+            "totalMs": 36966.5
+          },
+          "elapsed": 37196.39999997616
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "e1809ffb111eb852562b26c9ccc29859263b559b88032153c2f9edb77d9c324f",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "hashes": {
+        "emission": "8e10b0bbb8cb675ecc6e617742e20905ef0060fb5b2ba8fea959c78f3ef4a905",
+        "direct": "9f352692f95a6305c0f7130aae4bfd6bf3cd295b0bb926c3382f6e757d15cc5c",
+        "indirect": "a12dd5ffe3e1a628e0a1e2fc11a8b07e47206fbc9258a293c72ff4e3b06ff4ac",
+        "counts": "9f486a2249e744d2ae1d176c2ee2ea1fd2096c6ae85747052cf8468acae88fa9",
+        "restored": "989713ae3943cf2926c79534c19cf0e82cb7950ace1e6b1612701da9f162506b",
+        "rgb": "ddc7d5f5755f6911f240b2380dc01b3eb2d3497a5d82aca5df4f058c0aae3261",
+        "radiance": "fd4a72ebf28163ab42203c7c8bb3a1246ab363322cff8465cc75f04d791fb003"
+      },
+      "name": "structure-184-320.png"
+    },
+    "webgpu.structure.flicker.1024.1536.1.0.64.bridge.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "structure",
+        "mode": "flicker",
+        "size": [
+          1024,
+          1536
+        ],
+        "start": 0,
+        "count": 64,
+        "spp": 1,
+        "regions": [
+          {
+            "name": "structure",
+            "zone": "bridge",
+            "size": [
+              1024,
+              1536
+            ],
+            "tile": {
+              "x": 303,
+              "y": 1060,
+              "width": 60,
+              "height": 60
+            },
+            "roi": [
+              317,
+              1074,
+              32,
+              32
+            ],
+            "offset": 14400,
+            "seeds": [
+              1306,
+              1879,
+              2371,
+              3583,
+              4549,
+              6151,
+              7489,
+              9973
+            ]
+          }
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "warnings": [],
+      "errors": [],
+      "bundle": "42f68f4d84b0c8a0a22299b4e73760908acc86dbc1d7a4392080f3c41df88e87",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "flicker": {
+        "name": "structure",
+        "zone": "bridge",
+        "frames": 64,
+        "base": 11.599149464725297,
+        "restored": 2.597313587603417,
+        "drift": 0.007801843664087847,
+        "pass": true
+      },
+      "unique": 64
+    },
+    "webgpu.structure.live.128.192.1.182.4.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "structure",
+        "mode": "live",
+        "size": [
+          128,
+          192
+        ],
+        "start": 182,
+        "count": 4,
+        "spp": 1,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "frame": 182,
+          "spp": 1,
+          "seed": 1306,
+          "width": 128,
+          "height": 192,
+          "key": "6f90ccd2e1fe3892a2887517bf6394b1443d0b24cc7600436616bf1d4f64ab90",
+          "viewKey": "2a564911e528c44db4059b9bed76cf7c8d889225f4543ae06be96c227c9cfb4f",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.583333333333333,
+          "paths": 24576,
+          "hit": 24342,
+          "mean": [
+            35.78099809975484,
+            4.422580225742845,
+            1.1069476128651143
+          ],
+          "rgb": "87e29088d42d1b07c0c782d800efea744c320b3e64197a36a4377de4ae6874b6",
+          "stats": {
+            "uploads": 1,
+            "bytes": 13707008,
+            "submissions": 4,
+            "builds": 19,
+            "triangles": 2220264,
+            "accepted": 0,
+            "historyLength": 1,
+            "bindMs": 777.7000000476837,
+            "traceMs": 98.19999998807907,
+            "restoreMs": 37.5,
+            "totalMs": 934.2000000476837
+          },
+          "elapsed": 1124.8999999761581
+        },
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "frame": 183,
+          "spp": 1,
+          "seed": 1306,
+          "width": 128,
+          "height": 192,
+          "key": "4c04fe3c0b9bfc11943e183743a4ec3ea27a1235631836d99b0a63b53d6b6688",
+          "viewKey": "086e92f7b80d96c40eb22a76e2b1c201880710e279c5cc7572494d3faf20fb85",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.625,
+          "paths": 24576,
+          "hit": 24342,
+          "mean": [
+            34.521532085659054,
+            4.813362161880068,
+            1.0827825436033374
+          ],
+          "rgb": "224f2420c45e65bcfb87412aeab767223c5990ef97c6afaad58974aeb8486fdc",
+          "stats": {
+            "uploads": 0,
+            "bytes": 13707008,
+            "submissions": 4,
+            "builds": 0,
+            "triangles": 2220264,
+            "accepted": 2554,
+            "historyLength": 2,
+            "bindMs": 0.30000001192092896,
+            "traceMs": 89.60000002384186,
+            "restoreMs": 22.5,
+            "totalMs": 122.5
+          },
+          "elapsed": 133.89999997615814
+        },
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "frame": 184,
+          "spp": 1,
+          "seed": 1306,
+          "width": 128,
+          "height": 192,
+          "key": "662b10e4f0916fac55ddc1e8e4ade993534bae8ea50f3f2ba5ff17cec3e2fa64",
+          "viewKey": "7219b2c6a3cacc765c7d87abb64c636c395ac08077af69bf2ff9ea3faa38dbf1",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.666666666666667,
+          "paths": 24576,
+          "hit": 24341,
+          "mean": [
+            36.65117143671422,
+            4.914393467480538,
+            1.1218526758323781
+          ],
+          "rgb": "b0d5bf5d9b75c627d831ed96a1a4ad46619a53d058a42f1d4b1fe8821f29db56",
+          "stats": {
+            "uploads": 0,
+            "bytes": 13707008,
+            "submissions": 4,
+            "builds": 0,
+            "triangles": 2220264,
+            "accepted": 0,
+            "historyLength": 1,
+            "bindMs": 2,
+            "traceMs": 83.5,
+            "restoreMs": 10,
+            "totalMs": 105.20000004768372
+          },
+          "elapsed": 116.80000001192093
+        },
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "frame": 185,
+          "spp": 1,
+          "seed": 1306,
+          "width": 128,
+          "height": 192,
+          "key": "8de2bd7d102435c18b6563cc63611cc486f1a509251ab907372674ecfe87e6fd",
+          "viewKey": "1fa2ceb35c5bd4ef7755e628652b8cb85344ad6d4b9e4e68d104d1e8e06f7b51",
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "time": 7.708333333333333,
+          "paths": 24576,
+          "hit": 24341,
+          "mean": [
+            36.511575372461905,
+            4.685489033938891,
+            1.0698800630651768
+          ],
+          "rgb": "0a1e7d26a5d5344fd622286f056cf916f60a3f683786b690131d64955f426bc8",
+          "stats": {
+            "uploads": 0,
+            "bytes": 13707008,
+            "submissions": 4,
+            "builds": 0,
+            "triangles": 2220264,
+            "accepted": 2543,
+            "historyLength": 2,
+            "bindMs": 0.5,
+            "traceMs": 87.30000001192093,
+            "restoreMs": 12.199999988079071,
+            "totalMs": 109.70000004768372
+          },
+          "elapsed": 120.80000001192093
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "9f4f79cde1d442a2daedd30c83294cce28f2195f38451d66a89b350f85b9bd40",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgpu.structure.shutter.16.24.256.-1.1.all.1306.json": {
+      "options": {
+        "api": "webgpu",
+        "shot": "structure",
+        "mode": "shutter",
+        "size": [
+          16,
+          24
+        ],
+        "start": -1,
+        "count": 1,
+        "spp": 256,
+        "regions": [
+          null
+        ],
+        "seeds": [
+          1306
+        ]
+      },
+      "results": [
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "frame": 0,
+          "zone": "open",
+          "spp": 256,
+          "seed": 1306,
+          "width": 16,
+          "height": 24,
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "viewKey": "8449828cbf7107d2077bee700c52e175acc9402c8d15d627059e22e8fb62987b",
+          "time": 0,
+          "key": "2c297e4a7822f4c0957157b727e385ab8a5ea3066c533778151de1f088d4f8dc",
+          "shutters": [
+            {
+              "time": 0.0026041666666666665,
+              "weight": 0.5,
+              "index": 0,
+              "key": "0a2d3ef6d9f42d37bdf43d8632ae3e5ecf94495bfa95011b8c200fab60162d6a",
+              "viewKey": "5bfee5e44576c2aa829a536b345f8544cef0e3045a820436aad7be411fec365b",
+              "paths": 98304
+            },
+            {
+              "time": 0.0078125,
+              "weight": 0.5,
+              "index": 1,
+              "key": "e5977d48ace657bca15aba786724ced1a9e9c558a403c4a2e04021c65cb78356",
+              "viewKey": "a3ac68d9984270f4f53bac6f313819f8f3fa99f05925816436fb19504aaf0a57",
+              "paths": 98304
+            }
+          ],
+          "paths": 196608,
+          "auxiliaryPaths": 384,
+          "stats": {
+            "accepted": 0,
+            "historyLength": 0,
+            "submissions": 74,
+            "builds": 19,
+            "uploads": 1,
+            "triangles": 2220264
+          },
+          "hit": 382,
+          "mean": [
+            20.639436377228346,
+            3.9874905188392455,
+            1.022996491548838
+          ],
+          "digests": {
+            "raw": "2045d50758b1619aaa308d7090ee94b17efd52605edc80e9b696dd366eb832a1",
+            "restored": "89a077fec049b47684e54be2f9f05cf87d75a3bb3efcef400feea81b4bc90402",
+            "linear": "39afa2d89a5202c28469656da0bb0692ff209f784b0e6bcaf1561e089bc73a29",
+            "depth": "609577c3eadbcdbb30930f4f843922f67911334ed09dd02a3b6c699f2d21f600",
+            "ids": "c510293f0fe020906aabba4c777eb6f429ac9e09d8476eabbbd0067a705fe98b",
+            "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+          },
+          "maxPassError": 5.950907040226525e-8,
+          "rgb": "ec060b3105cc10a51d0a604c9c48b80378ad047d8b366432cb1064328e5f8e75",
+          "pcmBytes": 8000,
+          "elapsed": 8550.199999988079
+        },
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "frame": 184,
+          "zone": "open",
+          "spp": 256,
+          "seed": 1306,
+          "width": 16,
+          "height": 24,
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "viewKey": "7bcb8c82c597cfd49af77269b38929425da2130882dd3a57f50e24fa294fd027",
+          "time": 7.666666666666667,
+          "key": "26ce3bb3dda147d5826daab9ca464ef6bc5b9ca467bc5d8be53d24f707a9401b",
+          "shutters": [
+            {
+              "time": 7.658854166666667,
+              "weight": 0.25,
+              "index": 0,
+              "key": "ed643c63fda80af803ba318b38b49c2fc63f52fa9c7a1126ee8634f6c067dec2",
+              "viewKey": "af7c4deb25c820312d4e4effbd397fc72176e882ae4dcc5452ab38279c8e0c17",
+              "paths": 98304
+            },
+            {
+              "time": 7.6640625,
+              "weight": 0.25,
+              "index": 1,
+              "key": "d0965f60a44b64ae653118d4668b3ad3217fdcafca1ced10cd4b5b6a3fe1a1be",
+              "viewKey": "187c572ec904f2fed249ce538b61f610afe01a280db4aeb2fd75d5fbdf8fbe67",
+              "paths": 98304
+            },
+            {
+              "time": 7.669270833333333,
+              "weight": 0.25,
+              "index": 2,
+              "key": "c043cf0b6f006cdc82617b6f587072c8b137d32fc4f405321e483c2dbcddb742",
+              "viewKey": "17014bfa0cfcf27163d8994b0cf08c271baae902c86938bc07a794e29c82aca1",
+              "paths": 98304
+            },
+            {
+              "time": 7.674479166666667,
+              "weight": 0.25,
+              "index": 3,
+              "key": "f2b77fc0ef537e7201f3e2e2b1216d1b6c663c8f516d4d7facd22dcc1a547f49",
+              "viewKey": "de33df57f3ab53be86dc72e52b17f25b79db012df07cbfffe07c8267d35038d3",
+              "paths": 98304
+            }
+          ],
+          "paths": 393216,
+          "auxiliaryPaths": 384,
+          "stats": {
+            "accepted": 0,
+            "historyLength": 0,
+            "submissions": 146,
+            "builds": 0,
+            "uploads": 0,
+            "triangles": 2220264
+          },
+          "hit": 381,
+          "mean": [
+            36.659798603515355,
+            4.874385335726806,
+            1.1866337986244213
+          ],
+          "digests": {
+            "raw": "7603b47c8892cb9cd6b06977a90b3b0c8d2a4db0b68ba5791367381997fdd462",
+            "restored": "eab3eb47e7f8233b8d7a3d6159656020c7dafbe07e3a536efba04fa512a4ef84",
+            "linear": "e275556153a83a8ca5c132f0abac8c51697fac6a881ef016321a9cfee6ad22ec",
+            "depth": "821800cb4e7abcd045d8de564aa071722fd587796a5810b660f228962b0e5dab",
+            "ids": "924b288e5aaa3358653b6b33ac514f1ddef84bd3cafe07e54573e8fd3eec8a7b",
+            "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+          },
+          "maxPassError": 5.948586957782581e-8,
+          "rgb": "4523111787937a2bb4b9c83f8a33ef3ad2990e1bf22b4b8a1302d897bf2a4cdf",
+          "pcmBytes": 8000,
+          "elapsed": 16488.399999976158
+        },
+        {
+          "api": "webgpu",
+          "shot": "structure",
+          "frame": 184,
+          "zone": "cut",
+          "spp": 256,
+          "seed": 1306,
+          "width": 16,
+          "height": 24,
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "viewKey": "7bcb8c82c597cfd49af77269b38929425da2130882dd3a57f50e24fa294fd027",
+          "time": 7.666666666666667,
+          "key": "aafe20c0e2454e6730f809e08ccfec6278cb2497c68e52882f8ce3499fa835d7",
+          "shutters": [
+            {
+              "time": 7.669270833333333,
+              "weight": 0.5,
+              "index": 0,
+              "key": "547b27f32ce600a05004fe1e9d049b13d4c65f644ee8271a909430427e1e0731",
+              "viewKey": "fefa83a2fd1636ac8582b06727c6278d420fd1c326b418baa2bd597c5546a65c",
+              "paths": 98304
+            },
+            {
+              "time": 7.674479166666667,
+              "weight": 0.5,
+              "index": 1,
+              "key": "b7425f483c0d6312f58cb556fb0c6e67acba798fb1a90a07dd042233da80e677",
+              "viewKey": "4aba9404000f1d0f4e3cc7761507da731d2259a81e381c4c6c6c91513b34954e",
+              "paths": 98304
+            }
+          ],
+          "paths": 196608,
+          "auxiliaryPaths": 384,
+          "stats": {
+            "accepted": 0,
+            "historyLength": 0,
+            "submissions": 74,
+            "builds": 0,
+            "uploads": 0,
+            "triangles": 2220264
+          },
+          "hit": 381,
+          "mean": [
+            36.47196830838064,
+            4.856108079562546,
+            1.1665090888903553
+          ],
+          "digests": {
+            "raw": "8bcbc8f053a1fee4c49d5b6f940c503572bd545bc5b887e2b3bfafd90b3a9361",
+            "restored": "4868154d2fd480b6e4170c8ede534eabc1f0ced8a5f2fd40680d9ae8943c2bca",
+            "linear": "9373f855b2888f026cf333cc782720725acaa7484618a2532fc8f407a800d9c8",
+            "depth": "821800cb4e7abcd045d8de564aa071722fd587796a5810b660f228962b0e5dab",
+            "ids": "924b288e5aaa3358653b6b33ac514f1ddef84bd3cafe07e54573e8fd3eec8a7b",
+            "pcm": "668946bab9868b28489bb906205ee1026045c8bcd3ca62a1bdf733c65491351b"
+          },
+          "maxPassError": 5.942909440460219e-8,
+          "rgb": "361ea8e4e1fba46d93e91d885025a9ccc75767ce23dfb98bcd092d32dcd0124a",
+          "pcmBytes": 8000,
+          "elapsed": 8208.700000047684
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "bundle": "4d90f71ad169f83f42dee441cdfdc20e2010dcbf157a3dd7cca23e8bf287b923",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113"
+    },
+    "webgl2.d06": {
+      "files": [
+        "webgl2.room.room.128.72.256.-1.1.closed.1306.json",
+        "webgl2.room.room.128.72.256.-1.1.red.1306.json",
+        "webgl2.room.room.128.72.256.-1.1.white.1306.json"
+      ],
+      "bundle": "f6185a6a3f703ab1301bbc9fd2c1151bae6e76e285eab69490817d1cc6818e01",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "score": {
+        "api": "webgl2",
+        "seeds": [
+          1306,
+          1879,
+          2371,
+          3583,
+          4549,
+          6151,
+          7489,
+          9973
+        ],
+        "maskDigest": "12625df18c489b274f0793956ad949a6259ead86df37b5592783eb48125a33b3",
+        "pixels": 78,
+        "spp": 256,
+        "maskPaths": 479232,
+        "devicePaths": 743424,
+        "direct": [
+          {
+            "differences": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "lower": 0,
+            "upper": 0
+          },
+          {
+            "differences": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "lower": 0,
+            "upper": 0
+          },
+          {
+            "differences": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "lower": 0,
+            "upper": 0
+          }
+        ],
+        "indirect": {
+          "differences": [
+            0.08112722886328849,
+            0.09801253179276226,
+            0.08857667641029798,
+            0.08999024018037383,
+            0.08150555339078958,
+            0.08345660223199136,
+            0.09226035016306011,
+            0.0834967674612146
+          ],
+          "mean": 0.08730324381172228,
+          "lower": 0.08231560829470191,
+          "upper": 0.09229087932874264
+        },
+        "closedMax": 0,
+        "reference": {
+          "hash": "7910765bbd698fff72b13d81d1e39bd2cbdcf13ccefa008a1daea8153f0720e6",
+          "direct": [
+            0.2607195331940098,
+            0.2490699871518962,
+            0.23107334033320379
+          ],
+          "indirect": [
+            0.3961730427245556,
+            0.2535418074572867,
+            0.1553572732658684
+          ],
+          "nrmse": {
+            "min": 0.04034644380601524,
+            "median": 0.04546931293712571,
+            "max": 0.051263108513316474
+          },
+          "bias": 0.0006870069736267406,
+          "directRelativeError": [
+            {
+              "differences": [
+                -0.009557189737571541,
+                0.0025794239740008934,
+                0.006155076363620057,
+                -0.003757126902264081,
+                -0.004015339833181935,
+                0.002690690317169146,
+                0.0035938412365498083,
+                -0.004857246857108232
+              ],
+              "mean": -0.0008959839298482355,
+              "lower": -0.005403006764638788,
+              "upper": 0.0036110389049423177
+            },
+            {
+              "differences": [
+                -0.009557213252431593,
+                0.0025793996492627963,
+                0.006155054336276398,
+                -0.0037571449772141234,
+                -0.004015365545319855,
+                0.002690675753366679,
+                0.0035938161071359196,
+                -0.004857265399159174
+              ],
+              "mean": -0.0008960054160103691,
+              "lower": -0.005403028342086543,
+              "upper": 0.0036110175100658045
+            },
+            {
+              "differences": [
+                -0.00955719384396384,
+                0.002579415753998545,
+                0.006155077748838963,
+                -0.0037571402738442194,
+                -0.004015345999772407,
+                0.002690687817374904,
+                0.003593832258341095,
+                -0.0048572464132939095
+              ],
+              "mean": -0.0008959891190401086,
+              "lower": -0.005403012468350243,
+              "upper": 0.0036110342302700256
+            }
+          ],
+          "indirectRelativeError": [
+            {
+              "differences": [
+                -0.0008223093708386188,
+                0.013154925580831745,
+                0.00023099833329671138,
+                0.0050558270782621005,
+                0.004191360499676576,
+                0.0008665825932609885,
+                -0.0022317771124652536,
+                -0.00250150495854381
+              ],
+              "mean": 0.002243012830435055,
+              "lower": -0.0020970659387779776,
+              "upper": 0.006583091599648087
+            },
+            {
+              "differences": [
+                0.0017680265334692714,
+                0.004160278588917431,
+                0.004808634806960781,
+                -0.0015966061376380747,
+                0.006634575614363462,
+                0.0013956727079087058,
+                -0.005243511722413672,
+                0.004407036632896227
+              ],
+              "mean": 0.002041763378058016,
+              "lower": -0.001205945172714602,
+              "upper": 0.005289471928830634
+            },
+            {
+              "differences": [
+                0.0008125001889710686,
+                0.004660744454459779,
+                0.010511644693254765,
+                -0.008348971257306733,
+                0.007620516007983238,
+                0.001088870691318755,
+                -0.0032561897290272154,
+                0.00626060599763056
+              ],
+              "mean": 0.002418715130910527,
+              "lower": -0.0027235857432658475,
+              "upper": 0.007561016005086902
+            }
+          ]
+        },
+        "channels": {
+          "closed:1306": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:1879": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:2371": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:3583": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:4549": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:6151": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:7489": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:9973": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "red:1306": {
+            "direct": [
+              0.2582277871469836,
+              0.24668957216990514,
+              0.22886492762746713
+            ],
+            "indirect": [
+              0.39584726591904956,
+              0.25399007610021496,
+              0.15548350107975495
+            ],
+            "oracle": {
+              "rmse": 0.026024592080903068,
+              "nrmse": 0.04640126629261018,
+              "bias": -0.00404386091860885,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:1879": {
+            "direct": [
+              0.26139203940842076,
+              0.2497124381893977,
+              0.23166937454758832
+            ],
+            "indirect": [
+              0.4013846696187288,
+              0.2545966120102467,
+              0.1560813538157023
+            ],
+            "oracle": {
+              "rmse": 0.024979202252014936,
+              "nrmse": 0.04453735958164124,
+              "bias": 0.004857763764252009,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:2371": {
+            "direct": [
+              0.2623242818303063,
+              0.2506030264563518,
+              0.23249561470863858
+            ],
+            "indirect": [
+              0.39626455803712207,
+              0.2547609974176456,
+              0.1569903337229521
+            ],
+            "oracle": {
+              "rmse": 0.026206280279169263,
+              "nrmse": 0.04672521229121665,
+              "bias": 0.004837762909680717,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:3583": {
+            "direct": [
+              0.25973997682190086,
+              0.24813419510069368,
+              0.2302051653800262
+            ],
+            "indirect": [
+              0.3981760251216399,
+              0.25313700105135256,
+              0.15406019985675812
+            ],
+            "oracle": {
+              "rmse": 0.028751402589859885,
+              "nrmse": 0.051263108513316474,
+              "bias": -0.0017030481418850761,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:4549": {
+            "direct": [
+              0.2596726556670873,
+              0.24806988010711323,
+              0.2301455009204428
+            ],
+            "indirect": [
+              0.397833546766868,
+              0.25522394975026447,
+              0.15654117585374758
+            ],
+            "oracle": {
+              "rmse": 0.024589436674914682,
+              "nrmse": 0.043842416265008316,
+              "bias": 0.0012081742808624212,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:6151": {
+            "direct": [
+              0.2614210487174718,
+              0.24974015372721717,
+              0.23169508655495846
+            ],
+            "indirect": [
+              0.39651635938729995,
+              0.2538956688382687,
+              0.1555264372474108
+            ],
+            "oracle": {
+              "rmse": 0.024410103602753717,
+              "nrmse": 0.043522669403634105,
+              "bias": 0.0019194962417614669,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:7489": {
+            "direct": [
+              0.26165651780357646,
+              0.24996509888352683,
+              0.23190377915773588
+            ],
+            "indirect": [
+              0.39528887279522723,
+              0.2522123580177625,
+              0.1548514005083304
+            ],
+            "oracle": {
+              "rmse": 0.026455276214942727,
+              "nrmse": 0.04716916648214825,
+              "bias": -0.000523650655739939,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:9973": {
+            "direct": [
+              0.2594531540608165,
+              0.24786018812133429,
+              0.2299509601796625
+            ],
+            "indirect": [
+              0.39518201389373875,
+              0.2546591754907217,
+              0.15632990394265223
+            ],
+            "oracle": {
+              "rmse": 0.02262868722903467,
+              "nrmse": 0.04034644380601524,
+              "bias": -0.0010565816913088234,
+              "Y": 0.5270236074466279
+            }
+          },
+          "white:1306": {
+            "direct": [
+              0.2582277871469836,
+              0.24668957216990514,
+              0.22886492762746713
+            ],
+            "indirect": [
+              0.42347690615898526,
+              0.2866390272974968,
+              0.17058158914248148
+            ]
+          },
+          "white:1879": {
+            "direct": [
+              0.26139203940842076,
+              0.2497124381893977,
+              0.23166937454758832
+            ],
+            "indirect": [
+              0.42997840352547473,
+              0.29081303492570537,
+              0.17273283453705984
+            ]
+          },
+          "white:2371": {
+            "direct": [
+              0.2623242818303063,
+              0.2506030264563518,
+              0.23249561470863858
+            ],
+            "indirect": [
+              0.4251066713761061,
+              0.2898072877373451,
+              0.17304218044647804
+            ]
+          },
+          "white:3583": {
+            "direct": [
+              0.25973997682190086,
+              0.24813419510069368,
+              0.2302051653800262
+            ],
+            "indirect": [
+              0.42799321581155825,
+              0.2886042241484691,
+              0.17022734335981882
+            ]
+          },
+          "white:4549": {
+            "direct": [
+              0.2596726556670873,
+              0.24806988010711323,
+              0.2301455009204428
+            ],
+            "indirect": [
+              0.42804499963919324,
+              0.28975661442830014,
+              0.17227063413995963
+            ]
+          },
+          "white:6151": {
+            "direct": [
+              0.2614210487174718,
+              0.24974015372721717,
+              0.23169508655495846
+            ],
+            "indirect": [
+              0.4250156038846725,
+              0.2875082135582582,
+              0.17090801206918863
+            ]
+          },
+          "white:7489": {
+            "direct": [
+              0.26165651780357646,
+              0.24996509888352683,
+              0.23190377915773588
+            ],
+            "indirect": [
+              0.42517776443408084,
+              0.2882511182091175,
+              0.17145743364324936
+            ]
+          },
+          "white:9973": {
+            "direct": [
+              0.2594531540608165,
+              0.24786018812133429,
+              0.2299509601796625
+            ],
+            "indirect": [
+              0.42274083693822223,
+              0.2879096588645226,
+              0.1717461044780719
+            ]
+          }
+        },
+        "checks": {
+          "distinctSources": true,
+          "porcelain": true,
+          "direct": true,
+          "indirect": true,
+          "closed": true,
+          "decomposition": true,
+          "energy": true
+        },
+        "pass": true
+      }
+    },
+    "webgpu.d06": {
+      "files": [
+        "webgpu.room.room.128.72.256.-1.1.all.1306.json"
+      ],
+      "bundle": "f9a642d3527ebb656c61a2595abc5e8dd723f89a3ea5841fd78fb18c5766c3bb",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+      "chrome": "159.0.8154.113",
+      "score": {
+        "api": "webgpu",
+        "seeds": [
+          1306,
+          1879,
+          2371,
+          3583,
+          4549,
+          6151,
+          7489,
+          9973
+        ],
+        "maskDigest": "12625df18c489b274f0793956ad949a6259ead86df37b5592783eb48125a33b3",
+        "pixels": 78,
+        "spp": 256,
+        "maskPaths": 479232,
+        "devicePaths": 743424,
+        "direct": [
+          {
+            "differences": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "lower": 0,
+            "upper": 0
+          },
+          {
+            "differences": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "lower": 0,
+            "upper": 0
+          },
+          {
+            "differences": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "lower": 0,
+            "upper": 0
+          }
+        ],
+        "indirect": {
+          "differences": [
+            0.08112337913188528,
+            0.09800992010133136,
+            0.08857422012077443,
+            0.08994325448588536,
+            0.08150836357586155,
+            0.08345789528472225,
+            0.09228406410955192,
+            0.08349041172926186
+          ],
+          "mean": 0.08729893856740925,
+          "lower": 0.08231153813813222,
+          "upper": 0.09228633899668628
+        },
+        "closedMax": 0,
+        "reference": {
+          "hash": "7910765bbd698fff72b13d81d1e39bd2cbdcf13ccefa008a1daea8153f0720e6",
+          "direct": [
+            0.2607195331940098,
+            0.2490699871518962,
+            0.23107334033320379
+          ],
+          "indirect": [
+            0.3961730427245556,
+            0.2535418074572867,
+            0.1553572732658684
+          ],
+          "nrmse": {
+            "min": 0.04034561785796411,
+            "median": 0.04546801723665621,
+            "max": 0.05124766540377886
+          },
+          "bias": 0.0006861049051997675,
+          "directRelativeError": [
+            {
+              "differences": [
+                -0.009557228512866112,
+                0.0025793859729526408,
+                0.006155047369448511,
+                -0.0037571506294842216,
+                -0.004015369497126783,
+                0.002690660676838297,
+                0.0035938138459701606,
+                -0.0048572809568699915
+              ],
+              "mean": -0.0008960152163921873,
+              "lower": -0.0054030395031469634,
+              "upper": 0.003611009070362589
+            },
+            {
+              "differences": [
+                -0.009557243753280261,
+                0.0025793627321501287,
+                0.006155021930622889,
+                -0.0037571775873552616,
+                -0.00401538660154184,
+                0.0026906361352210394,
+                0.0035937855658391294,
+                -0.004857298963575431
+              ],
+              "mean": -0.0008960375677399509,
+              "lower": -0.005403058723668834,
+              "upper": 0.0036109835881889315
+            },
+            {
+              "differences": [
+                -0.009557228102532452,
+                0.002579387340830494,
+                0.006155051500245277,
+                -0.0037571539459454687,
+                -0.004015369538812928,
+                0.0026906538123222497,
+                0.003593811276259618,
+                -0.004857285869747729
+              ],
+              "mean": -0.0008960166909226172,
+              "lower": -0.005403041492711585,
+              "upper": 0.0036110081108663506
+            }
+          ],
+          "indirectRelativeError": [
+            {
+              "differences": [
+                -0.0008786995765058375,
+                0.013165123460679972,
+                0.0002207319789384575,
+                0.005074103021436393,
+                0.004204335937115458,
+                0.0008712822592814325,
+                -0.0022063142390253386,
+                -0.0025101009206287724
+              ],
+              "mean": 0.002242557740161471,
+              "lower": -0.0021045130249256598,
+              "upper": 0.006589628505248602
+            },
+            {
+              "differences": [
+                0.0017087677724557631,
+                0.004174382363917288,
+                0.004810579557643181,
+                -0.0015596084049717407,
+                0.006632968425984749,
+                0.0014017880107133067,
+                -0.0052532121177201385,
+                0.004402128416721788
+              ],
+              "mean": 0.0020397242530930245,
+              "lower": -0.00120697580414911,
+              "upper": 0.005286424310335159
+            },
+            {
+              "differences": [
+                0.0007550111796528583,
+                0.004676063256914984,
+                0.010519206027093442,
+                -0.008299870545074526,
+                0.0076081134038041565,
+                0.0010611388323608073,
+                -0.0032672236936613455,
+                0.006254918703923623
+              ],
+              "mean": 0.00241341964562675,
+              "lower": -0.0027225812100481993,
+              "upper": 0.007549420501301699
+            }
+          ]
+        },
+        "channels": {
+          "red:1306": {
+            "direct": [
+              0.2582277770375069,
+              0.24668956457305916,
+              0.22886491971122525
+            ],
+            "indirect": [
+              0.3958249256396905,
+              0.2539750515268399,
+              0.15547456974402452
+            ],
+            "oracle": {
+              "rmse": 0.02602316044472238,
+              "nrmse": 0.04639871371728267,
+              "bias": -0.00407450113011512,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:1879": {
+            "direct": [
+              0.2613920295008052,
+              0.24971242899445292,
+              0.23166936798206267
+            ],
+            "indirect": [
+              0.40138870974381763,
+              0.2546001879068521,
+              0.15608373370308143
+            ],
+            "oracle": {
+              "rmse": 0.02497918047630099,
+              "nrmse": 0.04453732075602974,
+              "bias": 0.004864554889070303,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:2371": {
+            "direct": [
+              0.26232427427095945,
+              0.2506030183850761,
+              0.23249560864328836
+            ],
+            "indirect": [
+              0.3962604907842783,
+              0.25476149049324864,
+              0.15699150843115953
+            ],
+            "oracle": {
+              "rmse": 0.026207746282235024,
+              "nrmse": 0.046727826141932494,
+              "bias": 0.0048369374173187485,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:3583": {
+            "direct": [
+              0.2597399706357511,
+              0.24813418697848624,
+              0.2302051622207681
+            ],
+            "indirect": [
+              0.39818326555765593,
+              0.2531463815233646,
+              0.15406782800952593
+            ],
+            "oracle": {
+              "rmse": 0.028742741174810505,
+              "nrmse": 0.05124766540377886,
+              "bias": -0.0016863664780867357,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:4549": {
+            "direct": [
+              0.25967264793311745,
+              0.2480698748626403,
+              0.2301454954811981
+            ],
+            "indirect": [
+              0.39783868728539884,
+              0.255223542260818,
+              0.15653924901898092
+            ],
+            "oracle": {
+              "rmse": 0.02459492340677105,
+              "nrmse": 0.04385219898533499,
+              "bias": 0.001209420017306851,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:6151": {
+            "direct": [
+              0.26142104098965857,
+              0.24974014385952614,
+              0.23169507869729736
+            ],
+            "indirect": [
+              0.39651822126828706,
+              0.2538972193231949,
+              0.1555221289014205
+            ],
+            "oracle": {
+              "rmse": 0.02442354374926886,
+              "nrmse": 0.04354663288461864,
+              "bias": 0.0019217436031529623,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:7489": {
+            "direct": [
+              0.2616565106623173,
+              0.24996509127660643,
+              0.23190377430933623
+            ],
+            "indirect": [
+              0.39529896049927443,
+              0.25220989856200343,
+              0.15484968630167154
+            ],
+            "oracle": {
+              "rmse": 0.0264489448772048,
+              "nrmse": 0.04715787784840319,
+              "bias": -0.0005231676249201814,
+              "Y": 0.5270236074466279
+            }
+          },
+          "red:9973": {
+            "direct": [
+              0.2594531451703425,
+              0.24786017976144556,
+              0.2299509510623279
+            ],
+            "indirect": [
+              0.3951786084052844,
+              0.25465793105272144,
+              0.15632902038020965
+            ],
+            "oracle": {
+              "rmse": 0.022628223988204663,
+              "nrmse": 0.04034561785796411,
+              "bias": -0.0010597814521286868,
+              "Y": 0.5270236074466279
+            }
+          },
+          "white:1306": {
+            "direct": [
+              0.2582277770375069,
+              0.24668956457305916,
+              0.22886491971122525
+            ],
+            "indirect": [
+              0.4234520578995729,
+              0.2866206396466646,
+              0.1705710788567861
+            ]
+          },
+          "white:1879": {
+            "direct": [
+              0.2613920295008052,
+              0.24971242899445292,
+              0.23166936798206267
+            ],
+            "indirect": [
+              0.4299824432684825,
+              0.2908164876011702,
+              0.17273517850881967
+            ]
+          },
+          "white:2371": {
+            "direct": [
+              0.26232427427095945,
+              0.2506030183850761,
+              0.23249560864328836
+            ],
+            "indirect": [
+              0.4251025991562085,
+              0.28980777527277285,
+              0.17304335276667887
+            ]
+          },
+          "white:3583": {
+            "direct": [
+              0.2597399706357511,
+              0.24813418697848624,
+              0.2302051622207681
+            ],
+            "indirect": [
+              0.4280077895292869,
+              0.28861068456600875,
+              0.1702320060859888
+            ]
+          },
+          "white:4549": {
+            "direct": [
+              0.25967264793311745,
+              0.2480698748626403,
+              0.2301454954811981
+            ],
+            "indirect": [
+              0.4280501428322914,
+              0.28975620846717787,
+              0.1722687074007132
+            ]
+          },
+          "white:6151": {
+            "direct": [
+              0.26142104098965857,
+              0.24974014385952614,
+              0.23169507869729736
+            ],
+            "indirect": [
+              0.42500710984071094,
+              0.2875031477365738,
+              0.17090255843523222
+            ]
+          },
+          "white:7489": {
+            "direct": [
+              0.2616565106623173,
+              0.24996509127660643,
+              0.23190377430933623
+            ],
+            "indirect": [
+              0.42519616316526365,
+              0.2882574227375862,
+              0.1714575816041384
+            ]
+          },
+          "white:9973": {
+            "direct": [
+              0.2594531451703425,
+              0.24786017976144556,
+              0.2299509510623279
+            ],
+            "indirect": [
+              0.42273703637795573,
+              0.2879069594618602,
+              0.17174449448402113
+            ]
+          },
+          "closed:1306": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:1879": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:2371": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:3583": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:4549": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:6151": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:7489": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          },
+          "closed:9973": {
+            "direct": [
+              0,
+              0,
+              0
+            ],
+            "indirect": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "checks": {
+          "distinctSources": true,
+          "porcelain": true,
+          "direct": true,
+          "indirect": true,
+          "closed": true,
+          "decomposition": true,
+          "energy": true
+        },
+        "pass": true
+      }
+    }
+  },
+  "earlier": {
+    "before": [
+      {
+        "file": "webgl2.room.check.64.36.16.-1.1.all.1306.json",
+        "bundle": "197cd9d8f3739391e06620b466f1885abc1ae129d1fb91a8646b10b3d2643fcd",
+        "result": "page.evaluate: EngineFault: output.spatial · Incomplete reconstruction framebuffer"
+      },
+      {
+        "file": "webgpu.detail.flicker.950.1330.1.0.64.left.1306.json",
+        "bundle": "f9a642d3527ebb656c61a2595abc5e8dd723f89a3ea5841fd78fb18c5766c3bb",
+        "result": {
+          "name": "detail",
+          "zone": "left",
+          "frames": 64,
+          "base": 15.645755547916961,
+          "restored": 4.612698422591433,
+          "drift": -0.03623858410687,
+          "pass": false
+        }
+      },
+      {
+        "file": "webgpu.structure.flicker.1024.1536.1.0.64.bridge.1306.json",
+        "bundle": "f9a642d3527ebb656c61a2595abc5e8dd723f89a3ea5841fd78fb18c5766c3bb",
+        "result": {
+          "name": "structure",
+          "zone": "bridge",
+          "frames": 64,
+          "base": 13.74060124866129,
+          "restored": 13.598756576716108,
+          "drift": -0.05566182680509442,
+          "pass": false
+        }
+      }
+    ],
+    "counter": [
+      {
+        "file": "webgpu.detail.flicker.950.1330.1.0.64.left.1306.json",
+        "bundle": "2f4cf233d3db2d3d43c51857cc1f309cb894155e256faff0530415bbb4af0c41",
+        "result": {
+          "name": "detail",
+          "zone": "left",
+          "frames": 64,
+          "base": 15.645755547916961,
+          "restored": 3.3354017007097836,
+          "drift": 0.013762334917953138,
+          "pass": true
+        }
+      },
+      {
+        "file": "webgpu.structure.flicker.1024.1536.1.0.64.bridge.1306.json",
+        "bundle": "2f4cf233d3db2d3d43c51857cc1f309cb894155e256faff0530415bbb4af0c41",
+        "result": {
+          "name": "structure",
+          "zone": "bridge",
+          "frames": 64,
+          "base": 13.74060124866129,
+          "restored": 12.737276247641773,
+          "drift": 0.15032463715918068,
+          "pass": false
+        }
+      }
+    ],
+    "steady": [
+      {
+        "file": "webgpu.detail.flicker.950.1330.1.0.64.left.1306.json",
+        "bundle": "42f68f4d84b0c8a0a22299b4e73760908acc86dbc1d7a4392080f3c41df88e87",
+        "result": {
+          "name": "detail",
+          "zone": "left",
+          "frames": 64,
+          "base": 14.858326749952703,
+          "restored": 3.213307012126387,
+          "drift": -0.00033469692657515134,
+          "pass": true
+        }
+      },
+      {
+        "file": "webgpu.structure.flicker.1024.1536.1.0.64.bridge.1306.json",
+        "bundle": "11a2cc414327b4cbe822e454751c0317e08121c5fa4c629b4e4939679200eeb1",
+        "result": {
+          "name": "structure",
+          "zone": "bridge",
+          "frames": 64,
+          "base": 11.599149464725297,
+          "restored": 3.642358161978401,
+          "drift": 0.1380689862856944,
+          "pass": false
+        }
+      }
+    ],
+    "slices": [
+      {
+        "file": "first.json",
+        "bundle": "42f68f4d84b0c8a0a22299b4e73760908acc86dbc1d7a4392080f3c41df88e87",
+        "result": {
+          "key": "1c77f72b8b24ad18a6f03933a6d54c0b38f099e4a242f0db3bac8df14db49600",
+          "spp": 256,
+          "reusedPaths": 0,
+          "committedPaths": 279314432,
+          "committedTiles": 70,
+          "totalTiles": 112,
+          "paused": true
+        }
+      },
+      {
+        "file": "structure320.json",
+        "bundle": "e1809ffb111eb852562b26c9ccc29859263b559b88032153c2f9edb77d9c324f",
+        "result": {
+          "key": "3181a5bfe839ec9e24d09f9acfde3906a51a44d9ba0bd5a98dad9b43665729dc",
+          "spp": 256,
+          "reusedPaths": 0,
+          "committedPaths": 25165824,
+          "committedTiles": 7,
+          "totalTiles": 12,
+          "paused": true
+        }
+      }
+    ]
+  }
+}

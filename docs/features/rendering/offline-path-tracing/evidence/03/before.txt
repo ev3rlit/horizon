@@ -1,0 +1,10 @@
+6518917731b632ec4e29db64cd9634a078f5e3ab
+v22.16.0
+baseline hashes: 18 legacy D06 scene IDs differing: 3
+PASS {"shots":3,"rois":9,"frames":288,"d06Mask":78,"metal":[0.870023177283586,0.5861298088933546,0.22897363575725715],"indirect":[2.3824528235328497,1.3579981094137241,0.5670237720008181],"negativeVectors":23}
+0 assembly.txt
+0 wear.txt
+0 reference.tap
+0 scans.tap
+0 composition.tap
+0 consumers.tap

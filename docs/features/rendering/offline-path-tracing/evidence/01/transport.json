@@ -1,0 +1,242 @@
+{
+  "reflection": {
+    "camera": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "fov": 1.0471975511965976,
+      "near": 0.1
+    },
+    "hitDistanceM": 4,
+    "secondary": {
+      "origin": [
+        0,
+        0,
+        -4
+      ],
+      "direction": [
+        0.9999999999999998,
+        0,
+        -2.220446049250313e-16
+      ]
+    },
+    "cameraOnly": {
+      "candidates": [
+        "mirror"
+      ],
+      "hit": null,
+      "distanceM": null
+    },
+    "full": {
+      "candidates": [
+        "mirror",
+        "target"
+      ],
+      "hit": "target",
+      "distanceM": 6.000000000000002
+    },
+    "secondaryView": {
+      "candidates": [
+        "mirror",
+        "target"
+      ],
+      "hit": "target",
+      "distanceM": 6.000000000000002
+    }
+  },
+  "production": {
+    "plain": {
+      "times": [
+        7.658854166666667,
+        7.6640625,
+        7.669270833333333,
+        7.674479166666667
+      ],
+      "centers": [],
+      "audio": [
+        [
+          368000,
+          370000
+        ]
+      ],
+      "weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "rgb": [
+        255,
+        188,
+        0
+      ],
+      "linear": null
+    },
+    "auxiliary": {
+      "times": [
+        7.658854166666667,
+        7.6640625,
+        7.669270833333333,
+        7.674479166666667
+      ],
+      "centers": [
+        7.666666666666667
+      ],
+      "audio": [
+        [
+          368000,
+          370000
+        ]
+      ],
+      "weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "rgb": [
+        255,
+        188,
+        0
+      ],
+      "linear": [
+        2.5,
+        0.5,
+        0
+      ],
+      "depth": 4,
+      "id": 11
+    },
+    "first": {
+      "times": [
+        0.0026041666666666665,
+        0.0078125
+      ],
+      "centers": [
+        0
+      ],
+      "audio": [
+        [
+          0,
+          2000
+        ]
+      ],
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "rgb": [
+        255,
+        188,
+        0
+      ],
+      "linear": [
+        1.5,
+        0.5,
+        0
+      ],
+      "depth": 4,
+      "id": 11
+    },
+    "cut": {
+      "times": [
+        7.669270833333333,
+        7.674479166666667
+      ],
+      "centers": [
+        7.666666666666667
+      ],
+      "audio": [
+        [
+          368000,
+          370000
+        ]
+      ],
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "rgb": [
+        255,
+        188,
+        0
+      ],
+      "linear": [
+        1.5,
+        0.5,
+        0
+      ],
+      "depth": 4,
+      "id": 11
+    },
+    "single": {
+      "times": [
+        7.666666666666667
+      ],
+      "centers": [
+        7.666666666666667
+      ],
+      "audio": [
+        [
+          368000,
+          370000
+        ]
+      ],
+      "weights": [
+        1
+      ],
+      "rgb": [
+        255,
+        188,
+        0
+      ],
+      "linear": [
+        1,
+        0.5,
+        0
+      ],
+      "depth": 4,
+      "id": 11
+    },
+    "invalid": {
+      "ok": false,
+      "error": {
+        "kind": "rejection",
+        "code": "cine.unsupported",
+        "phase": "runtime",
+        "path": [
+          "shutter"
+        ],
+        "context": {}
+      }
+    },
+    "cancelled": {
+      "times": [
+        7.658854166666667
+      ],
+      "centers": [],
+      "audio": [],
+      "error": {
+        "kind": "cancelled",
+        "code": "cine.cancelled",
+        "phase": "runtime",
+        "path": [
+          "frame",
+          184
+        ],
+        "context": {}
+      }
+    },
+    "changedFields": [
+      "assets"
+    ]
+  }
+}

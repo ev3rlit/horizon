@@ -1,0 +1,18 @@
+{
+  "stage": "before bundle and browser launch",
+  "reason": "A GPU test or headless browser is already in use",
+  "preflightOnly": [
+    {
+      "job": "webgpu.desert.2",
+      "completedBefore": 13
+    },
+    {
+      "job": "webgpu.structure.3",
+      "completedBefore": 18
+    }
+  ],
+  "startedBlockedTrials": 0,
+  "outputFilesFromBlockedAttempts": 0,
+  "action": "Rechecked the system guard. After the preflight passed, continued with the first unstarted job. Kept all completed results.",
+  "requested": 24
+}

@@ -1,0 +1,766 @@
+{
+  "fps": 24,
+  "count": 288,
+  "seek": [
+    0,
+    72,
+    144,
+    184,
+    216,
+    287
+  ],
+  "orders": [
+    "forward",
+    "reverse",
+    "seek"
+  ],
+  "evidence": [
+    [
+      {
+        "frame": {
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "viewKey": "d01a37af240573dccb0a669916b23bd141c7e80927298937e8b57ac8c86df3ad",
+          "time": 7.68,
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "base": 104.7272727272727,
+        "marks": [],
+        "output": {
+          "16": {
+            "maxError": 2.842170943040401e-14,
+            "events": [],
+            "timeline": "522d61a70157d60898ad362cb3b16dc746ef6e53c2e42bfca1790bb0f6fe0fc2",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 40.90909090909091
+              },
+              {
+                "n": 144,
+                "position": 81.81818181818181
+              },
+              {
+                "n": 184,
+                "position": 104.54545454545455
+              },
+              {
+                "n": 216,
+                "position": 122.7272727272727
+              },
+              {
+                "n": 287,
+                "position": 163.0681818181818
+              }
+            ]
+          },
+          "64": {
+            "maxError": 2.842170943040401e-14,
+            "events": [],
+            "timeline": "522d61a70157d60898ad362cb3b16dc746ef6e53c2e42bfca1790bb0f6fe0fc2",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 40.90909090909091
+              },
+              {
+                "n": 144,
+                "position": 81.81818181818181
+              },
+              {
+                "n": 184,
+                "position": 104.54545454545455
+              },
+              {
+                "n": 216,
+                "position": 122.7272727272727
+              },
+              {
+                "n": 287,
+                "position": 163.0681818181818
+              }
+            ]
+          },
+          "256": {
+            "maxError": 2.842170943040401e-14,
+            "events": [],
+            "timeline": "522d61a70157d60898ad362cb3b16dc746ef6e53c2e42bfca1790bb0f6fe0fc2",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 40.90909090909091
+              },
+              {
+                "n": 144,
+                "position": 81.81818181818181
+              },
+              {
+                "n": 184,
+                "position": 104.54545454545455
+              },
+              {
+                "n": 216,
+                "position": 122.7272727272727
+              },
+              {
+                "n": 287,
+                "position": 163.0681818181818
+              }
+            ]
+          }
+        }
+      },
+      {
+        "frame": {
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "viewKey": "8b3bb749ee0451497429263528ad4235b1ae5b967609a34d43bb66e0b42e4c4a",
+          "time": 7.68,
+          "size": [
+            1939,
+            811
+          ]
+        },
+        "base": 40.96,
+        "marks": [
+          {
+            "intended": 4.838599075726878,
+            "resolved": 4.838599075726878,
+            "first": 117,
+            "r": 25.80586173721002
+          },
+          {
+            "intended": 2.160891743007965,
+            "resolved": 2.160891743007965,
+            "first": 52,
+            "r": 11.524755962709147
+          },
+          {
+            "intended": 6.28463528178048,
+            "resolved": 6.28463528178048,
+            "first": 151,
+            "r": 33.518054836162555
+          }
+        ],
+        "output": {
+          "16": {
+            "maxError": 7.105427357601002e-15,
+            "events": [
+              117,
+              52,
+              151
+            ],
+            "timeline": "0abf92d5307dfc3ca27bb1a52bf7de2d06356e466c769136996301b76e8938c6",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 16
+              },
+              {
+                "n": 144,
+                "position": 32
+              },
+              {
+                "n": 184,
+                "position": 40.88888888888889
+              },
+              {
+                "n": 216,
+                "position": 48
+              },
+              {
+                "n": 287,
+                "position": 63.77777777777778
+              }
+            ]
+          },
+          "64": {
+            "maxError": 7.105427357601002e-15,
+            "events": [
+              117,
+              52,
+              151
+            ],
+            "timeline": "0abf92d5307dfc3ca27bb1a52bf7de2d06356e466c769136996301b76e8938c6",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 16
+              },
+              {
+                "n": 144,
+                "position": 32
+              },
+              {
+                "n": 184,
+                "position": 40.88888888888889
+              },
+              {
+                "n": 216,
+                "position": 48
+              },
+              {
+                "n": 287,
+                "position": 63.77777777777778
+              }
+            ]
+          },
+          "256": {
+            "maxError": 7.105427357601002e-15,
+            "events": [
+              117,
+              52,
+              151
+            ],
+            "timeline": "0abf92d5307dfc3ca27bb1a52bf7de2d06356e466c769136996301b76e8938c6",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 16
+              },
+              {
+                "n": 144,
+                "position": 32
+              },
+              {
+                "n": 184,
+                "position": 40.88888888888889
+              },
+              {
+                "n": 216,
+                "position": 48
+              },
+              {
+                "n": 287,
+                "position": 63.77777777777778
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      {
+        "frame": {
+          "sourceKey": "853dc69dfa778a321db62f959df91c9cf3f846e1c7268edd31f2bf52029cdaf0",
+          "viewKey": "8c518492be853f6a34a680f8dd77af10865a6279d68152bf8016662ce87c1812",
+          "time": 7.68,
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "base": 69.11999999999999,
+        "marks": [],
+        "output": {
+          "16": {
+            "maxError": 1.4210854715202004e-14,
+            "events": [],
+            "timeline": "a3f4b7066399dd4668a1925a012aedd9ce0e06a32cacf185f1cadd6ebadfdc1b",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 27
+              },
+              {
+                "n": 144,
+                "position": 54
+              },
+              {
+                "n": 184,
+                "position": 69
+              },
+              {
+                "n": 216,
+                "position": 81
+              },
+              {
+                "n": 287,
+                "position": 107.625
+              }
+            ]
+          },
+          "64": {
+            "maxError": 1.4210854715202004e-14,
+            "events": [],
+            "timeline": "a3f4b7066399dd4668a1925a012aedd9ce0e06a32cacf185f1cadd6ebadfdc1b",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 27
+              },
+              {
+                "n": 144,
+                "position": 54
+              },
+              {
+                "n": 184,
+                "position": 69
+              },
+              {
+                "n": 216,
+                "position": 81
+              },
+              {
+                "n": 287,
+                "position": 107.625
+              }
+            ]
+          },
+          "256": {
+            "maxError": 1.4210854715202004e-14,
+            "events": [],
+            "timeline": "a3f4b7066399dd4668a1925a012aedd9ce0e06a32cacf185f1cadd6ebadfdc1b",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 27
+              },
+              {
+                "n": 144,
+                "position": 54
+              },
+              {
+                "n": 184,
+                "position": 69
+              },
+              {
+                "n": 216,
+                "position": 81
+              },
+              {
+                "n": 287,
+                "position": 107.625
+              }
+            ]
+          }
+        }
+      },
+      {
+        "frame": {
+          "sourceKey": "6a54341cbf2db7f7391d33c1b279f77eefd959bc18ecb534bb7ec1ba0fd3fcb3",
+          "viewKey": "756e4fd3e8fdd2071d356d8176e9fdbbf9c12e0310a839e49a63df1674aae44f",
+          "time": 7.68,
+          "size": [
+            1939,
+            811
+          ]
+        },
+        "base": 51.199999999999996,
+        "marks": [
+          {
+            "intended": 3.8708792605815026,
+            "resolved": 3.8708792605815026,
+            "first": 93,
+            "r": 25.80586173721002
+          },
+          {
+            "intended": 1.728713394406372,
+            "resolved": 1.728713394406372,
+            "first": 42,
+            "r": 11.524755962709147
+          },
+          {
+            "intended": 5.027708225424384,
+            "resolved": 5.027708225424384,
+            "first": 121,
+            "r": 33.518054836162555
+          }
+        ],
+        "output": {
+          "16": {
+            "maxError": 1.4210854715202004e-14,
+            "events": [
+              93,
+              42,
+              121
+            ],
+            "timeline": "5f5f048ce999a671f4656a757eb8cdf7e42fb55e6a37ceb475562da69cc05ac2",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 20
+              },
+              {
+                "n": 144,
+                "position": 40
+              },
+              {
+                "n": 184,
+                "position": 51.111111111111114
+              },
+              {
+                "n": 216,
+                "position": 60
+              },
+              {
+                "n": 287,
+                "position": 79.72222222222223
+              }
+            ]
+          },
+          "64": {
+            "maxError": 1.4210854715202004e-14,
+            "events": [
+              93,
+              42,
+              121
+            ],
+            "timeline": "5f5f048ce999a671f4656a757eb8cdf7e42fb55e6a37ceb475562da69cc05ac2",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 20
+              },
+              {
+                "n": 144,
+                "position": 40
+              },
+              {
+                "n": 184,
+                "position": 51.111111111111114
+              },
+              {
+                "n": 216,
+                "position": 60
+              },
+              {
+                "n": 287,
+                "position": 79.72222222222223
+              }
+            ]
+          },
+          "256": {
+            "maxError": 1.4210854715202004e-14,
+            "events": [
+              93,
+              42,
+              121
+            ],
+            "timeline": "5f5f048ce999a671f4656a757eb8cdf7e42fb55e6a37ceb475562da69cc05ac2",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 20
+              },
+              {
+                "n": 144,
+                "position": 40
+              },
+              {
+                "n": 184,
+                "position": 51.111111111111114
+              },
+              {
+                "n": 216,
+                "position": 60
+              },
+              {
+                "n": 287,
+                "position": 79.72222222222223
+              }
+            ]
+          }
+        }
+      }
+    ],
+    [
+      {
+        "frame": {
+          "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+          "viewKey": "d01a37af240573dccb0a669916b23bd141c7e80927298937e8b57ac8c86df3ad",
+          "time": 7.68,
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "base": 104.7272727272727,
+        "marks": [],
+        "output": {
+          "16": {
+            "maxError": 2.842170943040401e-14,
+            "events": [],
+            "timeline": "522d61a70157d60898ad362cb3b16dc746ef6e53c2e42bfca1790bb0f6fe0fc2",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 40.90909090909091
+              },
+              {
+                "n": 144,
+                "position": 81.81818181818181
+              },
+              {
+                "n": 184,
+                "position": 104.54545454545455
+              },
+              {
+                "n": 216,
+                "position": 122.7272727272727
+              },
+              {
+                "n": 287,
+                "position": 163.0681818181818
+              }
+            ]
+          },
+          "64": {
+            "maxError": 2.842170943040401e-14,
+            "events": [],
+            "timeline": "522d61a70157d60898ad362cb3b16dc746ef6e53c2e42bfca1790bb0f6fe0fc2",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 40.90909090909091
+              },
+              {
+                "n": 144,
+                "position": 81.81818181818181
+              },
+              {
+                "n": 184,
+                "position": 104.54545454545455
+              },
+              {
+                "n": 216,
+                "position": 122.7272727272727
+              },
+              {
+                "n": 287,
+                "position": 163.0681818181818
+              }
+            ]
+          },
+          "256": {
+            "maxError": 2.842170943040401e-14,
+            "events": [],
+            "timeline": "522d61a70157d60898ad362cb3b16dc746ef6e53c2e42bfca1790bb0f6fe0fc2",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 40.90909090909091
+              },
+              {
+                "n": 144,
+                "position": 81.81818181818181
+              },
+              {
+                "n": 184,
+                "position": 104.54545454545455
+              },
+              {
+                "n": 216,
+                "position": 122.7272727272727
+              },
+              {
+                "n": 287,
+                "position": 163.0681818181818
+              }
+            ]
+          }
+        }
+      },
+      {
+        "frame": {
+          "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+          "viewKey": "8b3bb749ee0451497429263528ad4235b1ae5b967609a34d43bb66e0b42e4c4a",
+          "time": 7.68,
+          "size": [
+            1939,
+            811
+          ]
+        },
+        "base": 40.96,
+        "marks": [
+          {
+            "intended": 4.838599075726878,
+            "resolved": 4.838599075726878,
+            "first": 117,
+            "r": 25.80586173721002
+          },
+          {
+            "intended": 2.160891743007965,
+            "resolved": 2.160891743007965,
+            "first": 52,
+            "r": 11.524755962709147
+          },
+          {
+            "intended": 6.28463528178048,
+            "resolved": 6.28463528178048,
+            "first": 151,
+            "r": 33.518054836162555
+          }
+        ],
+        "output": {
+          "16": {
+            "maxError": 7.105427357601002e-15,
+            "events": [
+              117,
+              52,
+              151
+            ],
+            "timeline": "0abf92d5307dfc3ca27bb1a52bf7de2d06356e466c769136996301b76e8938c6",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 16
+              },
+              {
+                "n": 144,
+                "position": 32
+              },
+              {
+                "n": 184,
+                "position": 40.88888888888889
+              },
+              {
+                "n": 216,
+                "position": 48
+              },
+              {
+                "n": 287,
+                "position": 63.77777777777778
+              }
+            ]
+          },
+          "64": {
+            "maxError": 7.105427357601002e-15,
+            "events": [
+              117,
+              52,
+              151
+            ],
+            "timeline": "0abf92d5307dfc3ca27bb1a52bf7de2d06356e466c769136996301b76e8938c6",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 16
+              },
+              {
+                "n": 144,
+                "position": 32
+              },
+              {
+                "n": 184,
+                "position": 40.88888888888889
+              },
+              {
+                "n": 216,
+                "position": 48
+              },
+              {
+                "n": 287,
+                "position": 63.77777777777778
+              }
+            ]
+          },
+          "256": {
+            "maxError": 7.105427357601002e-15,
+            "events": [
+              117,
+              52,
+              151
+            ],
+            "timeline": "0abf92d5307dfc3ca27bb1a52bf7de2d06356e466c769136996301b76e8938c6",
+            "selected": [
+              {
+                "n": 0,
+                "position": null
+              },
+              {
+                "n": 72,
+                "position": 16
+              },
+              {
+                "n": 144,
+                "position": 32
+              },
+              {
+                "n": 184,
+                "position": 40.88888888888889
+              },
+              {
+                "n": 216,
+                "position": 48
+              },
+              {
+                "n": 287,
+                "position": 63.77777777777778
+              }
+            ]
+          }
+        }
+      }
+    ]
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "size": [
+    950,
+    1330
+  ],
+  "camera": {
+    "position": [
+      4.8159018219007645,
+      10.9,
+      25.041107995490393
+    ],
+    "rotation": [
+      0.08021455775672218,
+      0.09454872299489293,
+      -0.007643390700457758,
+      0.9922538698753101
+    ],
+    "near": 0.1,
+    "fov": 0.94,
+    "aperture": 2,
+    "iso": 120,
+    "shutter": 0.03125
+  },
+  "roi": {
+    "left": [
+      320,
+      637,
+      17,
+      33
+    ],
+    "right": [
+      596,
+      622,
+      17,
+      33
+    ]
+  },
+  "spp": 16,
+  "paired": {
+    "1": {
+      "source": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+      "view": "2bc00ca87cb8884cd1cc4ca8b0ba09bd5a35792d3b8da23583d4506dd3dafdc8",
+      "samples": [
+        {
+          "seed": 1306,
+          "key": "8b5faff6c3d54a1599795d2ea0d892d6ba8152e01dc841037237e38eec434ea5",
+          "left": {
+            "emission": 0,
+            "direct": 69.40675867256529,
+            "indirect": 5.849849795103991,
+            "total": 75.25660846766928
+          },
+          "right": {
+            "emission": 0,
+            "direct": 229.67043685254788,
+            "indirect": 2.822913419712294,
+            "total": 232.4933502722602
+          }
+        },
+        {
+          "seed": 1879,
+          "key": "bfa720702283efafedb276388cadc87f5a1a4555fa907f81f9224cf293804b8c",
+          "left": {
+            "emission": 0,
+            "direct": 70.13509727765374,
+            "indirect": 2.5401502733768133,
+            "total": 72.67524755103055
+          },
+          "right": {
+            "emission": 0,
+            "direct": 197.6128889447135,
+            "indirect": 9.130899796359177,
+            "total": 206.74378874107268
+          }
+        },
+        {
+          "seed": 2371,
+          "key": "2f3249d048ac895a6b40951e0ca140851858b237ccbaea000c61d89b279562a0",
+          "left": {
+            "emission": 0,
+            "direct": 70.06413211308391,
+            "indirect": 3.7665501902747045,
+            "total": 73.83068230335861
+          },
+          "right": {
+            "emission": 0,
+            "direct": 241.38532254171304,
+            "indirect": 2.68490921866981,
+            "total": 244.07023176038285
+          }
+        },
+        {
+          "seed": 3583,
+          "key": "819ff66582a35efb91ef378a57542d59a57e3b36e84f406a831b743f52a48e78",
+          "left": {
+            "emission": 0,
+            "direct": 70.93098592195055,
+            "indirect": 5.4346271717729016,
+            "total": 76.36561309372345
+          },
+          "right": {
+            "emission": 0,
+            "direct": 239.15694984162323,
+            "indirect": 3.428046170619751,
+            "total": 242.58499601224298
+          }
+        },
+        {
+          "seed": 4549,
+          "key": "3dedd239d5eb03d9fc127c60c71f3a0e1bdcd5a1d51c6acb32202c5dbc37566c",
+          "left": {
+            "emission": 0,
+            "direct": 71.15704738689307,
+            "indirect": 4.573294613958738,
+            "total": 75.7303420008518
+          },
+          "right": {
+            "emission": 0,
+            "direct": 203.76757507217275,
+            "indirect": 1.8209652096655067,
+            "total": 205.58854028183825
+          }
+        },
+        {
+          "seed": 6151,
+          "key": "73f5ba2161a8831c10b2abc15bb444419bf5423c5eff46d0d070c0ab9a764731",
+          "left": {
+            "emission": 0,
+            "direct": 71.33264583771913,
+            "indirect": 7.421665702561218,
+            "total": 78.75431154028034
+          },
+          "right": {
+            "emission": 0,
+            "direct": 181.65346224575106,
+            "indirect": 8.412098425329116,
+            "total": 190.06556067108016
+          }
+        },
+        {
+          "seed": 7489,
+          "key": "5a552cc459607c9d35ce03a3d29526d752ff78035276c6389c9fd23fbc22adc1",
+          "left": {
+            "emission": 0,
+            "direct": 69.55989117632748,
+            "indirect": 4.375595346915852,
+            "total": 73.93548652324334
+          },
+          "right": {
+            "emission": 0,
+            "direct": 214.00030679442233,
+            "indirect": 3.180654111810399,
+            "total": 217.18096090623274
+          }
+        },
+        {
+          "seed": 9973,
+          "key": "a0f15ffd39b113aa1a89b91d74e0f121cfae5f8859484aefd0faaaae89a1ed9b",
+          "left": {
+            "emission": 0,
+            "direct": 70.98888232903329,
+            "indirect": 4.357889817025144,
+            "total": 75.34677214605843
+          },
+          "right": {
+            "emission": 0,
+            "direct": 243.51371616689508,
+            "indirect": 9.148813596685736,
+            "total": 252.6625297635808
+          }
+        }
+      ]
+    },
+    "-1": {
+      "source": "8f9fdb6571b4ddb9e8459cff3bbedafd28e419b5743fd3bb5b0ac20683f9aaad",
+      "view": "947a01dff1165af11a2af1e0a0fc6d0b6b416cf57b97bbdae26bb9c77c824673",
+      "samples": [
+        {
+          "seed": 1306,
+          "key": "13a07687e46a113613d8bd203d17e5b2eec56895cdc2e9a7f2e6c160c9d8b917",
+          "left": {
+            "emission": 0,
+            "direct": 575.9565890650506,
+            "indirect": 12.512425131825966,
+            "total": 588.4690141968765
+          },
+          "right": {
+            "emission": 0,
+            "direct": 59.7485276108951,
+            "indirect": 2.576434540059036,
+            "total": 62.324962150954136
+          }
+        },
+        {
+          "seed": 1879,
+          "key": "3182fc7603e51e7dceb84ae37be820aa39a1a2be88769708676a6eb5f1be1564",
+          "left": {
+            "emission": 0,
+            "direct": 730.3960748064212,
+            "indirect": 5.295686517194085,
+            "total": 735.6917613236153
+          },
+          "right": {
+            "emission": 0,
+            "direct": 60.80969115863353,
+            "indirect": 4.399543783145762,
+            "total": 65.20923494177929
+          }
+        },
+        {
+          "seed": 2371,
+          "key": "f95367d02f5dac1734ef60ac51e3d61efada9ca723f180bc5a40dfead0145872",
+          "left": {
+            "emission": 0,
+            "direct": 902.2501616544938,
+            "indirect": 17.67139173080316,
+            "total": 919.921553385297
+          },
+          "right": {
+            "emission": 0,
+            "direct": 61.08921188974302,
+            "indirect": 1.76640071968397,
+            "total": 62.85561260942699
+          }
+        },
+        {
+          "seed": 3583,
+          "key": "4c365aac0a9122938f9358ea31425cc929f5f7166466670dce277f59d7903ca4",
+          "left": {
+            "emission": 0,
+            "direct": 656.4071183203723,
+            "indirect": 6.470895890866989,
+            "total": 662.8780142112394
+          },
+          "right": {
+            "emission": 0,
+            "direct": 60.434241543448174,
+            "indirect": 2.4511555738690025,
+            "total": 62.885397117317176
+          }
+        },
+        {
+          "seed": 4549,
+          "key": "e9039aebee1df008cb62066d0252e510dac1c470d81b94f63769d0627d5c83e3",
+          "left": {
+            "emission": 0,
+            "direct": 752.4312061074728,
+            "indirect": 8.99746930939385,
+            "total": 761.4286754168667
+          },
+          "right": {
+            "emission": 0,
+            "direct": 60.438620945567905,
+            "indirect": 1.8209652096655067,
+            "total": 62.259586155233414
+          }
+        },
+        {
+          "seed": 6151,
+          "key": "160c15cb8170408bad2c9db7867bea1b8b1610a9848f909374d07ecd9cfb4ff9",
+          "left": {
+            "emission": 0,
+            "direct": 657.722256254352,
+            "indirect": 7.854175416389743,
+            "total": 665.5764316707417
+          },
+          "right": {
+            "emission": 0,
+            "direct": 60.88916056110369,
+            "indirect": 6.5802039946437825,
+            "total": 67.46936455574748
+          }
+        },
+        {
+          "seed": 7489,
+          "key": "6dabf44f2ed6589c8faea4aba94efde0e7c2459c1edf5dacf5c9a14c23cd6010",
+          "left": {
+            "emission": 0,
+            "direct": 790.6212943872757,
+            "indirect": 14.035379336751232,
+            "total": 804.656673724027
+          },
+          "right": {
+            "emission": 0,
+            "direct": 60.307722968428656,
+            "indirect": 2.4036886398840878,
+            "total": 62.711411608312744
+          }
+        },
+        {
+          "seed": 9973,
+          "key": "ddff20ae4fa59f84364cd382537652d7b8f5cc88bcd3225dfe9e8fa632614d73",
+          "left": {
+            "emission": 0,
+            "direct": 845.5957561736084,
+            "indirect": 6.44718313073472,
+            "total": 852.0429393043431
+          },
+          "right": {
+            "emission": 0,
+            "direct": 59.46661588630233,
+            "indirect": 7.807349642591412,
+            "total": 67.27396552889374
+          }
+        }
+      ]
+    }
+  },
+  "intervals": {
+    "left": {
+      "mean": 673.5962499508489,
+      "low": 581.6111819076233,
+      "high": 765.5813179940745
+    },
+    "right": {
+      "mean": -159.8000529676282,
+      "low": -178.84937226559705,
+      "high": -140.75073366965935
+    }
+  },
+  "oppositeAt16": true
+}

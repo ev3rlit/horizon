@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Everlight · 표본 수와 영상 오차</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --muted: #a5adae;
+        --edge: #333b40;
+        --white: #f2f2ed;
+        --mark: #ffc66d;
+        --line: #ece4cc;
+        --good: #95ddd0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101417;
+        color: var(--white);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Apple SD Gothic Neo',
+          sans-serif;
+        word-break: keep-all;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      a {
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        text-decoration: none;
+        touch-action: manipulation;
+      }
+      button {
+        background: none;
+        border: 1px solid var(--edge);
+        padding: 8px 13px;
+        border-radius: 4px;
+      }
+      button[aria-pressed='true'] {
+        border-color: #d5d8d6;
+        background: #d5d8d6;
+        color: #12161a;
+      }
+      button:hover,
+      a:hover {
+        border-color: var(--mark);
+        color: var(--mark);
+      }
+      button[aria-pressed='true']:hover {
+        color: #12161a;
+      }
+      :focus-visible {
+        outline: 2px solid var(--mark);
+        outline-offset: 4px;
+      }
+      header,
+      nav,
+      footer,
+      .strip,
+      .controls,
+      .mode {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid var(--edge);
+        justify-content: space-between;
+        padding: 15px clamp(18px, 3vw, 52px);
+        gap: 14px;
+      }
+      header b {
+        font-size: 15px;
+        letter-spacing: 0.16em;
+      }
+      header b span {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        font-weight: 500;
+        margin-left: 12px;
+        color: var(--muted);
+      }
+      header nav button {
+        font-size: 14px;
+        border: none;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 345px);
+        gap: clamp(26px, 3vw, 60px);
+        padding: 24px clamp(18px, 3vw, 52px);
+        max-width: 2100px;
+        margin: auto;
+      }
+      section {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      #viewport {
+        height: calc(100dvh - 212px);
+        min-height: 540px;
+        background: #0a0c0d;
+        display: grid;
+        place-items: center;
+        box-shadow: inset 0 0 0 1px #23282a;
+      }
+      figure {
+        margin: 0;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        max-width: 100%;
+        max-height: 100%;
+        --x: 50%;
+      }
+      figure:focus-within {
+        outline: 2px solid var(--mark);
+      }
+      figure img,
+      #a,
+      #b {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        user-select: none;
+      }
+      figure img {
+        max-width: none;
+      }
+      #a {
+        clip-path: inset(0 calc(100% - var(--x)) 0 0);
+      }
+      #divider {
+        position: absolute;
+        height: 100%;
+        top: 0;
+        left: var(--x);
+        width: 1px;
+        background: var(--line);
+        box-shadow: 0 0 3px #181a1b;
+        pointer-events: none;
+      }
+      #divider:after {
+        content: '‹  ›';
+        white-space: pre;
+        display: grid;
+        place-items: center;
+        position: absolute;
+        top: 29px;
+        left: 0;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        font: 600 17px system-ui;
+        letter-spacing: 1px;
+        background: #101418cc;
+        color: white;
+        border: 1px solid var(--line);
+      }
+      #split {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: ew-resize;
+        opacity: 0;
+        appearance: none;
+        touch-action: pan-y;
+      }
+      #split::-webkit-slider-thumb {
+        appearance: none;
+        width: 1px;
+        height: 20px;
+      }
+      #split::-moz-range-thumb {
+        width: 1px;
+        height: 20px;
+      }
+      #labels {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        pointer-events: none;
+      }
+      #labels span {
+        padding: 4px 9px;
+        background: #101418d9;
+        border-radius: 3px;
+        color: #f4f2e9;
+        font:
+          12px/1.5 ui-monospace,
+          monospace;
+      }
+      #target {
+        position: absolute;
+        border: 1px solid var(--mark);
+        box-shadow: 0 0 0 1px #07080882;
+        pointer-events: none;
+      }
+      .strip {
+        justify-content: space-between;
+        margin: 14px 0 0;
+      }
+      .strip button {
+        font-size: 13px;
+        padding: 6px 12px;
+      }
+      #dimensions,
+      .strip a {
+        font:
+          13px/1.6 ui-monospace,
+          monospace;
+        color: var(--muted);
+      }
+      .strip a:hover {
+        color: var(--mark);
+      }
+      aside {
+        align-self: center;
+      }
+      h1 {
+        font-size: clamp(27px, 2.2vw, 34px);
+        letter-spacing: -0.04em;
+        line-height: 1.22;
+        margin: 10px 0;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 11px;
+      }
+      .tag {
+        font:
+          12px/1.5 ui-monospace,
+          monospace;
+        color: var(--mark);
+        letter-spacing: 0.04em;
+      }
+      p {
+        color: #bdc5c7;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 10px 0;
+      }
+      .mode {
+        margin: 18px 0 14px;
+      }
+      .mode button {
+        flex: 1;
+        padding: 8px 4px;
+        font-size: 13px;
+      }
+      .mode button span {
+        opacity: 0.7;
+      }
+      hr {
+        border: 0;
+        border-bottom: 1px solid var(--edge);
+        margin: 22px 0;
+      }
+      #zones button {
+        font-size: 14px;
+      }
+      table {
+        width: 100%;
+        border-spacing: 0;
+        margin: 14px 0 8px;
+        font-variant-numeric: tabular-nums;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 8px 2px;
+        white-space: nowrap;
+      }
+      th {
+        color: #a4afb0;
+        font-weight: 400;
+        font-size: 12px;
+      }
+      td {
+        font-size: 15px;
+        font-family: ui-monospace, SFMono-Regular, monospace;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      tr {
+        border-bottom: 1px solid var(--edge);
+      }
+      td[data-ok='true'] {
+        color: var(--good);
+      }
+      td[data-ok='false'] {
+        color: var(--mark);
+      }
+      #criteria,
+      #note,
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #criteria em {
+        font-style: normal;
+        color: var(--good);
+      }
+      #zoom {
+        padding: 6px 12px;
+        color: var(--mark);
+        font-size: 14px;
+        border-color: #9a7645;
+      }
+      #zoom[aria-pressed='true'] {
+        background: #5f431f;
+        color: #fff0d2;
+      }
+      #blurb {
+        min-height: 3.4em;
+      }
+      #note {
+        margin: 0;
+      }
+      footer {
+        justify-content: space-between;
+        margin-top: 10px;
+      }
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: minmax(0, 1fr) 290px;
+          padding: 18px;
+          gap: 20px;
+        }
+        button,
+        #zones button {
+          padding: 7px 9px;
+        }
+        header {
+          padding: 14px 18px;
+        }
+        .mode {
+          gap: 4px;
+        }
+      }
+      @media (max-width: 740px) {
+        header {
+          display: block;
+          padding: 16px 16px 10px;
+        }
+        nav {
+          margin-top: 12px;
+          gap: 4px;
+        }
+        nav button {
+          flex: 1;
+          padding: 8px 3px;
+          font-size: 13px;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          padding: 14px 16px 28px;
+          gap: 22px;
+        }
+        #viewport {
+          height: min(59dvh, 620px);
+          min-height: 300px;
+        }
+        #viewport.wide {
+          height: clamp(144px, 41vw, 300px);
+          min-height: 0;
+        }
+        #viewport.crop {
+          height: 42dvh;
+          min-height: 265px;
+        }
+        aside {
+          width: 100%;
+          max-width: 100%;
+        }
+        #blurb {
+          min-height: auto;
+        }
+        .strip {
+          margin-top: 10px;
+        }
+        .strip button,
+        #zoom {
+          padding: 6px 9px;
+        }
+        .strip a {
+          font-size: 12px;
+        }
+        hr {
+          margin: 15px 0;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        #labels {
+          top: 6px;
+          left: 6px;
+          right: 6px;
+        }
+        #labels span {
+          font-size: 11px;
+        }
+        #divider:after {
+          width: 30px;
+          height: 30px;
+        }
+        .mode {
+          margin-top: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>EVERLIGHT <span>PATH TRACING</span></b>
+      <nav id="shots" aria-label="촬영 선택"></nav>
+    </header>
+    <main>
+      <section aria-label="두 출력의 경계 조절">
+        <div id="viewport">
+          <figure id="stage">
+            <div id="b"><img id="higher" alt="표본이 많은 쪽" /></div>
+            <div id="a"><img id="lower" alt="표본이 적은 쪽" /></div>
+            <div id="target"></div>
+            <div id="divider"></div>
+            <div id="labels"><span id="left"></span><span id="right"></span></div>
+            <input
+              type="range"
+              id="split"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="왼쪽 영상이 보이는 비율"
+            />
+          </figure>
+        </div>
+        <div class="strip">
+          <div class="controls">
+            <button id="less"></button><button id="middle">반씩</button><button id="more"></button>
+          </div>
+          <button id="zoom" aria-pressed="false">영역 확대</button>
+        </div>
+        <footer><span id="dimensions"></span><a id="download" download>PNG ↓</a></footer>
+      </section>
+      <aside>
+        <div class="tag" id="meta"></div>
+        <h1 id="title"></h1>
+        <p id="blurb"></p>
+        <div id="levels" class="mode" aria-label="비교할 표본 수"></div>
+        <p id="note">좌우로 밀어 두 결과를 비교하세요. SPP는 픽셀마다 추적한 경로 수입니다.</p>
+        <hr />
+        <h2>측정 영역</h2>
+        <div class="controls" id="zones" aria-label="영역 선택"></div>
+        <table aria-label="표본 수별 누적 시간과 오차">
+          <thead>
+            <tr>
+              <th>SPP</th>
+              <th>누적 시간</th>
+              <th>NRMSE</th>
+              <th>편향</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="criteria"></p>
+        <p id="caption"></p>
+      </aside>
+    </main>
+    <script id="records" type="application/json">
+      <!--DATA-->
+    </script>
+    <script>
+      const el = (id) => document.getElementById(id)
+      const { view, limits, seconds, seed } = JSON.parse(el('records').textContent)
+      const shots = ['거대 구조물', '사막 전경', '부유체 근접']
+      const defaults = ['bridge', 'shoulder', 'left']
+      const descriptions = [
+        '어두운 교량을 확대해 밝은 점의 밀도와 난간의 경계를 비교해 보세요.',
+        '부유체의 어깨와 모래를 번갈아 보세요. 같은 시간에 같은 위치까지 전진한 스캔 선입니다.',
+        '왼쪽 외장판의 밝은 점과 판 사이의 발광 틈을 따로 살펴보세요.',
+      ]
+      const titles = {
+        wall: '벽',
+        ring: '고리',
+        bridge: '교량',
+        shoulder: '어깨',
+        sand: '모래',
+        front: '파면',
+        left: '왼쪽 판',
+        right: '오른쪽 판',
+        seam: '발광 틈',
+      }
+      const pairs = [
+        [0, 2],
+        [1, 2],
+        [0, 1],
+      ]
+      let shot = 0,
+        zone = defaults[0],
+        pair = 0,
+        large = false
+      function options(id, choices, selected, pick) {
+        const group = el(id)
+        group.replaceChildren()
+        for (const [i, title] of choices.entries()) {
+          const button = document.createElement('button')
+          button.textContent = title
+          button.setAttribute('aria-pressed', String(selected === i))
+          button.onclick = () => {
+            pick(i)
+            for (const [k, sibling] of Array.from(group.children).entries())
+              sibling.setAttribute('aria-pressed', String(i === k))
+          }
+          group.append(button)
+        }
+      }
+      function move(x) {
+        el('split').value = x
+        el('stage').style.setProperty('--x', x + '%')
+        el('left').style.visibility = x < 18 ? 'hidden' : 'visible'
+        el('right').style.visibility = x > 82 ? 'hidden' : 'visible'
+        el('divider').hidden = x == 0 || x == 100
+        el('split').setAttribute('aria-valuetext', '왼쪽 ' + x + '%, 오른쪽 ' + (100 - x) + '%')
+      }
+      function place() {
+        const {
+            size: [w, h],
+            roi,
+          } = view[shot],
+          [x, y, width, height] = roi[zone]
+        const viewport = el('viewport')
+        viewport.className = large ? 'crop' : shot === 1 ? 'wide' : ''
+        const maxW = viewport.clientWidth,
+          maxH = viewport.clientHeight
+        const scale = large ? 4 : Math.min(maxW / w, maxH / h)
+        const sw = large ? maxW : w * scale,
+          sh = large ? maxH : h * scale
+        const left = Math.min(0, Math.max(sw - w * scale, sw / 2 - (x + width / 2) * scale))
+        const top = Math.min(0, Math.max(sh - h * scale, sh / 2 - (y + height / 2) * scale))
+        const rect = (node, dx, dy, bw, bh) =>
+          Object.assign(node.style, {
+            left: dx + 'px',
+            top: dy + 'px',
+            width: bw + 'px',
+            height: bh + 'px',
+          })
+        const stage = el('stage').style
+        stage.width = sw + 'px'
+        stage.height = sh + 'px'
+        for (const id of ['lower', 'higher']) rect(el(id), left, top, w * scale, h * scale)
+        rect(el('target'), left + x * scale, top + y * scale, width * scale, height * scale)
+        el('zoom').textContent = large ? '전체 보기' : '영역 확대'
+        el('zoom').setAttribute('aria-pressed', String(large))
+        el('dimensions').textContent =
+          w + ' × ' + h + ' · ' + (large ? '4×' : '전체') + ' · ' + (shot ? '−4 EV 인화' : '0 EV')
+      }
+      function selectRegion(key) {
+        zone = key
+        const { frames } = view[shot]
+        el('rows').innerHTML = frames
+          .map(({ count, seconds, errors }) => {
+            const { nrmse, bias } = errors[zone]
+            return (
+              '<tr><td>' +
+              count +
+              '</td><td>' +
+              seconds.toFixed(1) +
+              ' s</td><td data-ok="' +
+              (nrmse <= limits.maxNRMSE) +
+              '">' +
+              nrmse.toFixed(4) +
+              '</td><td data-ok="' +
+              (Math.abs(bias) <= limits.maxAbsRelativeBias) +
+              '">' +
+              (bias * 100).toFixed(2) +
+              '%</td></tr>'
+            )
+          })
+          .join('')
+        el('criteria').innerHTML =
+          '<em>녹색은 기준 이내입니다.</em> 정규화 오차(NRMSE)는 0.20 이하, 편향은 ±3% 이내가 목표입니다.'
+        el('caption').textContent =
+          '시간은 CPU 8개 작업자로 세 번 잰 중앙값입니다. 오차는 색을 보정하기 전의 선형 RGB를 독립 기준 영상과 비교한 값입니다.'
+        place()
+      }
+      const urls = new Map()
+      function url(frame) {
+        if (!urls.has(frame)) {
+          const bytes = Uint8Array.from(atob(frame.image.split(',')[1]), (c) => c.charCodeAt(0))
+          urls.set(frame, URL.createObjectURL(new Blob([bytes], { type: 'image/png' })))
+        }
+        return urls.get(frame)
+      }
+      function selectPair(i) {
+        pair = i
+        const [a, b] = pairs[pair].map((k) => view[shot].frames[k])
+        el('lower').src = url(a)
+        el('higher').src = url(b)
+        el('left').textContent = el('less').textContent = a.count + ' SPP'
+        el('right').textContent = el('more').textContent = b.count + ' SPP'
+        el('download').href = url(b)
+        el('download').download = view[shot].name + '-' + b.count + '.png'
+        el('download').textContent = b.count + ' SPP · PNG ↓'
+        move(50)
+      }
+      function selectShot(i) {
+        shot = i
+        large = false
+        const keys = Object.keys(view[i].roi)
+        el('title').textContent = shots[i]
+        el('meta').textContent = seconds + ' s  /  CPU  /  SEED ' + seed
+        el('blurb').textContent = descriptions[i]
+        options(
+          'zones',
+          keys.map((k) => titles[k]),
+          keys.indexOf(defaults[i]),
+          (j) => selectRegion(keys[j]),
+        )
+        selectPair(pair)
+        selectRegion(defaults[i])
+      }
+      options('shots', shots, 0, selectShot)
+      options('levels', ['16 ↔ 256', '64 ↔ 256', '16 ↔ 64'], 0, selectPair)
+      el('split').oninput = (e) => move(Number(e.target.value))
+      el('less').onclick = () => move(100)
+      el('more').onclick = () => move(0)
+      el('middle').onclick = () => move(50)
+      el('zoom').onclick = () => {
+        large = !large
+        place()
+      }
+      new ResizeObserver(place).observe(el('viewport'))
+      selectShot(0)
+    </script>
+  </body>
+</html>

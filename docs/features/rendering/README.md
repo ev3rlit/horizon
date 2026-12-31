@@ -4,7 +4,8 @@
 
 | 문서 | 읽을 때 |
 | --- | --- |
-| [오프라인 패스 트레이싱 제안](offline-path-tracing.ko.md) | 같은 장면을 실시간으로 보다가 렌더러만 바꿔 스틸과 시퀀스를 출력하는 방안을 검토한다. [재질·형상·빛의 공유 범위](offline-path-tracing.ko.md#contract) · [검은 사막과 거대 구조물 인수 시험](offline-path-tracing.ko.md#acceptance) |
+| [Everlight Unified Path Tracing](offline-path-tracing.ko.md) | [거대 구조물](offline-path-tracing.ko.md#structure)과 [검은 사막](offline-path-tracing.ko.md#desert)에 [같은 출력 선언](offline-path-tracing.ko.md#policies)을 합성한다. [5~7 fps 병목](offline-path-tracing.ko.md#bottlenecks) · [FHD 이상 고정](offline-path-tracing.ko.md#native-resolution) · [GPU 가속](offline-path-tracing/contract.ko.md#gpu) · [공통 디노이징](offline-path-tracing/contract.ko.md#denoise) · [선언 검산](offline-path-tracing.ko.md#probe) |
+| [경로 추적 통합 계획](offline-path-tracing/development.ko.md) | [현재 진행](offline-path-tracing/progress.ko.md) · [P0~P4 CPU와 래스터 결과](offline-path-tracing/measurements.ko.md) · [통합 P0~P8](offline-path-tracing/development.ko.md#phases) · [성능 P0~P7](offline-path-tracing/development.ko.md#performance) · [R0~R7](offline-path-tracing/contract.ko.md#performance-tests) · [03 재개 프롬프트](offline-path-tracing/prompt.ko.md#implementation) · [인수 시험](offline-path-tracing/contract.ko.md#tests) · [측정과 중단](offline-path-tracing/development.ko.md#measure) |
 | [공간 스캔 · 거대 구조물과 검은 사막](../examples/spatial-fui/scans/plan.ko.md) | [두 영상과 실행 방법](../examples/spatial-fui/scans/results.ko.md) · [고화질 정지 화면과 조명 비교](../examples/spatial-fui/scans/film.ko.md) · [Spatial FUI 표면 표현 실험](../examples/spatial-fui/results.ko.md) |
 | [v1 · 기존 설계와 구현 기록](v1/README.md) | [제안서 원문](v1/proposal.ko.md), [기술 설계](v1/design.ko.md), [개발 중단 시점의 진행 상황](v1/progress.ko.md)을 확인한다. |
 | [v2 · 개선 설계](v2/README.md) | 선언을 편집하고 검증하는 방법과 게임 규칙·렌더링이 같은 공간 값을 읽는 방법을 검토한다. |

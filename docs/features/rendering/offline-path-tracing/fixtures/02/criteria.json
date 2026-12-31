@@ -1,0 +1,72 @@
+{
+  "schema": "offline.criteria.1",
+  "seeds": [1306, 1879, 2371, 3583, 4549, 6151, 7489, 9973],
+  "spp": [16, 64, 256],
+  "reference": {
+    "seeds": [50111, 50123],
+    "sppEach": 8192,
+    "maxSplitNRMSE": 0.03,
+    "maxSplitBias": 0.005
+  },
+  "statistics": {
+    "t7": 2.364624,
+    "blackFloor": 0.01,
+    "maxNRMSE": 0.2,
+    "maxAbsRelativeBias": 0.03,
+    "maxD06DirectDrift": 0.01,
+    "analyticRelative": 0.02,
+    "analyticAbsolute": 0.0001,
+    "linearAbsolute": 1e-12
+  },
+  "geometry": {
+    "excludePx": 1,
+    "depthAbsM": 0.0001,
+    "depthRelative": 0.00001,
+    "maxSilhouettePx": 0.5,
+    "maxShadowPx": 0.5,
+    "secondaryM": 0.00025,
+    "channelAbsolute": 0.001,
+    "waveM": 0.001,
+    "arrivalSeconds": 0.00001,
+    "displacementM": 0.00005,
+    "maxLevel": 12,
+    "maxTriangles": 8000000
+  },
+  "production": {
+    "integrator": "surface.mis@1",
+    "precision": "f64",
+    "maxScatters": 8,
+    "rouletteAfter": 4,
+    "tile": 32,
+    "batch": 4,
+    "sequenceSPP": 16
+  },
+  "machine": {
+    "cpu": "Apple M1 Max",
+    "arch": "darwin/arm64",
+    "cores": 10,
+    "ramGiB": 32,
+    "workers": 8,
+    "node": "v22.16.0",
+    "gpu": "Apple M1 Max",
+    "browser": "Chromium",
+    "parallelGpuJobs": 1
+  },
+  "budget": {
+    "warmup": 1,
+    "runs": 3,
+    "prepareS": 45,
+    "firstTileS": 60,
+    "targetS": [480, 480, 480],
+    "publishS": 600,
+    "peakRSSGiB": 10,
+    "fullTimeoutS": 720,
+    "deviceTimeoutS": 90,
+    "previewPrepareS": 15,
+    "previewP95Ms": 100,
+    "previewResourceGiB": 3,
+    "candidates": 6,
+    "hours": 8,
+    "minReduction": 0.2
+  }
+}

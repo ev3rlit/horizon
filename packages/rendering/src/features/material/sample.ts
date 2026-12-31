@@ -84,6 +84,16 @@ function cover(a: Matter, b: Matter, s: Jet, [soft, follow, rise]: Vec, pixel: n
     wetness: mix(a.wetness, b.wetness, w),
   }
 }
+/** Explicit 3D inputs. Without them the original XY coupon keeps its semantics. */
+export type MaterialPoint = {
+  position: Vec
+  rest: Vec
+  normal: Vec
+  uv: readonly [number, number]
+  uvPerM?: number
+  edgeM: number
+  slot: (id: string) => number
+}
 function evaluate(
   item: Node,
   args: Value[],
@@ -91,6 +101,7 @@ function evaluate(
   pixel: number,
   inputs: Readonly<Record<string, number>>,
   extent: readonly [number, number],
+  hit?: MaterialPoint,
 ): Value {
   const params = item.literals ?? []
   const [lo, hi] = params
@@ -102,9 +113,33 @@ function evaluate(
   const rgb = args[0] as Vec,
     other = args[1] as Vec
   switch (item.op) {
+    case 'slot':
+    case 'facing':
+    case 'restEdge': {
+      if (!hit) fail('material.unsupported', ['field'], 'This field requires a surface point')
+      if (item.op === 'slot') return jet(hit.slot(item.input!))
+      if (item.op === 'restEdge') return jet(hit.edgeM)
+      const length = Math.hypot(...params)
+      if (params.length !== 3 || !Number.isFinite(length) || length === 0)
+        fail('parameter', ['direction'], 'Expected a nonzero direction', {}, 'validation')
+      return jet(dot(hit.normal, params) / length)
+    }
     case 'imageMask':
       return sampleImageGrid(at, params)
     case 'uv': {
+      if (hit) {
+        const rate = hit.uvPerM ?? 1
+        return {
+          p: [...hit.uv, 0],
+          width: pixel * rate,
+          size: [1024, 1024, 1024],
+          turn: [
+            [rate, 0, 0],
+            [0, rate, 0],
+            [0, 0, 0],
+          ],
+        }
+      }
       const x = 1 / extent[0],
         y = -1 / extent[1]
       return {
@@ -121,7 +156,7 @@ function evaluate(
     case 'world':
     case 'object':
       return {
-        p,
+        p: hit ? (item.op === 'world' ? hit.position : hit.rest) : p,
         width: pixel,
         size: [1024, 1024, 1024],
         turn: [
@@ -352,7 +387,7 @@ export function materialSampler(
   const values: Value[] = []
   const args: Value[] = []
   let sample = -1
-  return (x: number, y: number, pixel: number) => {
+  return (x: number, y: number, pixel: number, hit?: MaterialPoint) => {
     sample++
     const p = [x, y, 0]
     for (let i = 0; i < nodes.length; i++) {
@@ -370,7 +405,7 @@ export function materialSampler(
       args.length = indices.length
       for (let j = 0; j < indices.length; j++) args[j] = values[indices[j]]
       const start = op?.measure ? performance.now() : 0
-      const value = (values[i] = evaluate(nodes[i], args, p, pixel, inputs, extent))
+      const value = (values[i] = evaluate(nodes[i], args, p, pixel, inputs, extent, hit))
       if (op?.measure) {
         op.measure.ms += performance.now() - start
         if (!sample) op.measure.bytes = numericBytes(value)

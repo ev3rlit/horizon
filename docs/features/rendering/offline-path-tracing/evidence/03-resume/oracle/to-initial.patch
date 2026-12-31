@@ -1,0 +1,105 @@
+--- a/packages/rendering/tools/offline/oracle/geometry.hpp
++++ b/packages/rendering/tools/offline/oracle/geometry.hpp
+@@ -179,15 +179,15 @@
+       const auto&f=faces[i];indices.push_back(i);
+       centers.push_back(f.origin+(f.ab+f.ac)/3);
+     }
+-    build(0,indices.size(),centers,0);
++    build(0,indices.size(),centers);
+     cerr<<path<<" faces "<<faces.size()<<" emitters "<<emit.size()<<" nodes "<<tree.size()<<endl;
+   }
+-  int build(int a,int b,const vector<V>&center,int depth){
++  int build(int a,int b,const vector<V>&center){
+     int id=tree.size();tree.emplace_back();
+     Box box;for(int j=a;j<b;j++)box.add(center[indices[j]]);
+     V width=box.hi-box.lo;
+     int k=width.x>=width.y&&width.x>=width.z?0:width.y>width.z?1:2;
+-    if(b-a<=5||width[k]==0||depth>=72){
++    if(b-a<=5||width[k]==0){
+       Node &n=tree[id];n.begin=a;n.end=b;
+       for(int j=a;j<b;j++){
+         const auto &f=faces[indices[j]];
+@@ -195,35 +195,10 @@
+       }
+       for(int j=0;j<3;j++){n.bounds.lo[j]-=1e-12;n.bounds.hi[j]+=1e-12;}
+     }else{
+-      // Containing walls are much larger than most faces. Choose between
+-      // spatial partitions of the longest dimension using both child bounds.
+-      constexpr int pieces=10;
+-      struct Bin{Box b;int count=0;};
+-      Bin bins[pieces];
+-      auto surface=[](Box q){
+-        V d=q.hi-q.lo;return d.x*d.y+d.y*d.z+d.z*d.x;
+-      };
+-      for(int j=a;j<b;j++){
+-        int face=indices[j];int i=min(pieces-1,int(pieces*(center[face][k]-box.lo[k])/width[k]));
+-        auto &bin=bins[i];const Face& f=faces[face];
+-        bin.b.add(f.origin);bin.b.add(f.origin+f.ab);bin.b.add(f.origin+f.ac);bin.count++;
+-      }
+-      int mid=a;double minimum=inf,clip=0;
+-      for(int cut=1;cut<pieces;cut++){
+-        Box l,r;int count=0;
+-        for(int t=0;t<pieces;t++)if(bins[t].count){
+-          Box &dst=t<cut?l:r;dst.add(bins[t].b.lo);dst.add(bins[t].b.hi);
+-          if(t<cut)count+=bins[t].count;
+-        }
+-        if(count&&count<b-a){
+-          double cost=surface(l)*count+surface(r)*(b-a-count);
+-          if(cost<minimum){minimum=cost;clip=box.lo[k]+width[k]*cut/pieces;}
+-        }
+-      }
+-      if(minimum<inf)mid=int(partition(indices.begin()+a,indices.begin()+b,
+-        [&](int i){return center[i][k]<clip;})-indices.begin());
+-      if(mid==a||mid==b)mid=(a+b)/2;
+-      int left=build(a,mid,center,depth+1),right=build(mid,b,center,depth+1);
++      int mid=(a+b)/2;
++      nth_element(indices.begin()+a,indices.begin()+mid,indices.begin()+b,
++        [&](int l,int r){return center[l][k]<center[r][k];});
++      int left=build(a,mid,center),right=build(mid,b,center);
+       Node &n=tree[id];n.axis=k;n.left=left;n.right=right;
+       n.bounds=tree[left].bounds;
+       n.bounds.add(tree[right].bounds.lo);n.bounds.add(tree[right].bounds.hi);
+--- a/packages/rendering/tools/offline/oracle/estimate.cpp
++++ b/packages/rendering/tools/offline/oracle/estimate.cpp
+@@ -125,8 +125,10 @@
+   }
+   double nearT(Ray ray)const{return nearZ/dot(ray.d,camera({0,0,-1}));}
+   double balance(double a,double b)const{return square(a)/(square(a)+square(b));}
+-  void addPath(Ray ray,Strata &random,Values &result,int sector,int branches)const{
+-    V beta=one/double(branches);double prev=0;
++  void addPath(U pixel,Strata &random,Values &result)const{
++    auto [x,y]=random.pairAt(0);
++    Ray ray=primary(pixel,x,y);
++    V beta=one;double prev=0;
+     for(int depth=0;depth<=8;++depth){
+       Intersect hit=cast(ray,depth==0?nearT(ray):1e-9);
+       V& out=depth==0?result.emission:depth==1?result.direct:result.indirect;
+@@ -180,9 +182,6 @@
+           query(l,delta.length(),emission(*this,source,target),delta.length2()/(source.area*emit.size()*abs(c)));
+       }
+       auto [u,v]=random.pairAt(d+4);
+-      // Average a stratified conditional direction integral at the first hit.
+-      // Each stratum carries its solid-angle share in beta.
+-      if(depth==0)v=(sector+v)/branches;
+       V l=b.draw(random.at(d+5),u,v);
+       if(dot(g,l)<=0)return;
+       V val=b.evaluate(l,prev);
+@@ -224,17 +223,7 @@
+     parallel(scene.pixels.size(),[&](size_t i,Strata &random){
+       U pixel=scene.pixels[i];random.init(seed,pixel,spp);
+       Values v{};
+-      const int branches=4;
+-      array<Strata,branches> directions;
+-      for(int j=0;j<branches;j++)directions[j].init(seed^(0xa52943d9u*(1+j)),pixel,spp);
+-      for(random.k=0;random.k<random.count;++random.k){
+-        auto [x,y]=random.pairAt(0);
+-        Ray cameraRay=scene.primary(pixel,x,y);
+-        for(int j=0;j<branches;j++){
+-          directions[j].k=random.k;
+-          scene.addPath(cameraRay,directions[j],v,j,branches);
+-        }
+-      }
++      for(random.k=0;random.k<random.count;++random.k)scene.addPath(pixel,random,v);
+       out[i]={v.emission/spp,v.direct/spp,v.indirect/spp};
+     });save(argv[4],out);
+   }

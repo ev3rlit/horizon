@@ -1,0 +1,1927 @@
+{
+  "options": {
+    "api": "webgl2",
+    "shot": "desert",
+    "mode": "metrics",
+    "size": [
+      2582,
+      1080
+    ],
+    "start": -1,
+    "count": 1,
+    "spp": 16,
+    "zone": "all",
+    "regions": [
+      {
+        "name": "desert",
+        "zone": "shoulder",
+        "size": [
+          2582,
+          1080
+        ],
+        "tile": {
+          "x": 1243,
+          "y": 278,
+          "width": 50,
+          "height": 56
+        },
+        "roi": [
+          1257,
+          292,
+          22,
+          28
+        ],
+        "offset": 0,
+        "seeds": [
+          1306,
+          1879,
+          2371,
+          3583,
+          4549,
+          6151,
+          7489,
+          9973
+        ]
+      },
+      {
+        "name": "desert",
+        "zone": "sand",
+        "size": [
+          2582,
+          1080
+        ],
+        "tile": {
+          "x": 971,
+          "y": 822,
+          "width": 72,
+          "height": 71
+        },
+        "roi": [
+          985,
+          836,
+          44,
+          43
+        ],
+        "offset": 5544,
+        "seeds": [
+          1306,
+          1879,
+          2371,
+          3583,
+          4549,
+          6151,
+          7489,
+          9973
+        ]
+      },
+      {
+        "name": "desert",
+        "zone": "front",
+        "size": [
+          2582,
+          1080
+        ],
+        "tile": {
+          "x": 1184,
+          "y": 943,
+          "width": 72,
+          "height": 72
+        },
+        "roi": [
+          1198,
+          957,
+          44,
+          44
+        ],
+        "offset": 22572,
+        "seeds": [
+          1306,
+          1879,
+          2371,
+          3583,
+          4549,
+          6151,
+          7489,
+          9973
+        ]
+      }
+    ],
+    "seeds": [
+      1306,
+      1879,
+      2371,
+      3583,
+      4549,
+      6151,
+      7489,
+      9973
+    ]
+  },
+  "results": [
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "acc23219a15af234017d1806eef94591f35e87aa3b534dac067bbc6441861c8a",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "e5d71674709866b2c68b90418584c24ba7af4f3c7916f29af53875c4606a17f3",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "shoulder",
+      "spp": 16,
+      "seed": 1306,
+      "width": 50,
+      "height": 56,
+      "key": "c1f792fc954316147c78aaee08a096f34d6d1ad4fccf9fe692a1ee86f0b057fb",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 44800,
+      "hit": 2746,
+      "mean": [
+        255.39889609972636,
+        61.08886649109778,
+        3.6333887452511062
+      ],
+      "rgb": "45e79d6fe8d87f0e2a2dd3b51a22d0252041bf1cd5280ec7d86f7e2051b77239",
+      "stats": {
+        "uploads": 1,
+        "bytes": 107464976,
+        "submissions": 17,
+        "builds": 10,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 471.5999999642372,
+        "traceMs": 793.1000000238419,
+        "restoreMs": 120.39999997615814,
+        "totalMs": 1392.5999999642372
+      },
+      "elapsed": 8658.300000011921,
+      "metrics": {
+        "name": "desert",
+        "zone": "shoulder",
+        "seed": 1306,
+        "spp": 16,
+        "raw": {
+          "rmse": 12.767799395152963,
+          "nrmse": 0.212876233773909,
+          "bias": 0.006745900583654985,
+          "Y": 58.54470531999408,
+          "hash": "c564e199179a914c0382c83357e93ed4d51783741fbcac18484b797b2a28829a"
+        },
+        "restored": {
+          "rmse": 6.1501558518103145,
+          "nrmse": 0.1025409292812798,
+          "bias": -0.011198503723547597,
+          "Y": 58.54470531999408,
+          "hash": "5b11c2637678fc77310257607041f9306a2ff38983a00eaf09c3856bdc99f1d2"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "acc23219a15af234017d1806eef94591f35e87aa3b534dac067bbc6441861c8a",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "50889d575d118f6f06dd2dc28c83e2718f16a694d741f645d9710191347f39cf",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "shoulder",
+      "spp": 16,
+      "seed": 1879,
+      "width": 50,
+      "height": 56,
+      "key": "03f474215aa3c72cf0f4c019e5e419dd2b54e4f1692750f04429d5bd7c850db0",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 44800,
+      "hit": 2746,
+      "mean": [
+        255.28112770353044,
+        60.98573823264667,
+        3.5879284607754864
+      ],
+      "rgb": "1f119181e2799091ceefdb70987cd750fded7e2aa8bc6682742b20dda85ceee0",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107464976,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.10000002384185791,
+        "traceMs": 153.69999998807907,
+        "restoreMs": 2.600000023841858,
+        "totalMs": 157.9000000357628
+      },
+      "elapsed": 164.70000004768372,
+      "metrics": {
+        "name": "desert",
+        "zone": "shoulder",
+        "seed": 1879,
+        "spp": 16,
+        "raw": {
+          "rmse": 12.838179080842561,
+          "nrmse": 0.21404966718714707,
+          "bias": -0.004790181193576473,
+          "Y": 58.54470531999408,
+          "hash": "3f4c11ea051a04f56483885b18cd55a6aa49cd40cb69b123fe5c6ad683c609be"
+        },
+        "restored": {
+          "rmse": 6.19639039359383,
+          "nrmse": 0.10331179314125503,
+          "bias": -0.01494547513824826,
+          "Y": 58.54470531999408,
+          "hash": "74b5b369d85f8c50d4577eabf5550c6aafa67fa5c7d26deb6c56fd4c39fcb381"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "acc23219a15af234017d1806eef94591f35e87aa3b534dac067bbc6441861c8a",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "b735343cd2188d2a1e99feefbdf9ca46ebaf12f2e3128f482cc2974814b1bc4c",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "shoulder",
+      "spp": 16,
+      "seed": 2371,
+      "width": 50,
+      "height": 56,
+      "key": "44451c9b9b06f148fc0d5592ead423837f6318c237cfd2c3e4408816ce447939",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 44800,
+      "hit": 2746,
+      "mean": [
+        256.70961553982323,
+        60.96033069471518,
+        3.5749090170001465
+      ],
+      "rgb": "117221171df9cf9720bfe613898282299cccdf521a8acd35488baecec241d8de",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107464976,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 149.80000001192093,
+        "restoreMs": 2.199999988079071,
+        "totalMs": 153.39999997615814
+      },
+      "elapsed": 160,
+      "metrics": {
+        "name": "desert",
+        "zone": "shoulder",
+        "seed": 2371,
+        "spp": 16,
+        "raw": {
+          "rmse": 12.695729613604755,
+          "nrmse": 0.2116746215625897,
+          "bias": -0.007652485708356664,
+          "Y": 58.54470531999408,
+          "hash": "a75cd11c6bd690e79cb6e747d2415ecd6e5262c99bb57ef543c21437d721c297"
+        },
+        "restored": {
+          "rmse": 6.034268497715111,
+          "nrmse": 0.10060875109471026,
+          "bias": -0.014929720377307974,
+          "Y": 58.54470531999408,
+          "hash": "d0d52ee7e6306541e2d61e78d1905805cef6ed5e63c2f03404ad41008d7c7eaa"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "acc23219a15af234017d1806eef94591f35e87aa3b534dac067bbc6441861c8a",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "26b21b594efa931d03d6ce8b6c8d8e598577d4ab5cc4e3668930b38e0925be69",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "shoulder",
+      "spp": 16,
+      "seed": 3583,
+      "width": 50,
+      "height": 56,
+      "key": "db1d64a33c69c34538d9233dec4833411246951363ba5412e4045125658d8bcf",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 44800,
+      "hit": 2746,
+      "mean": [
+        255.54116628737677,
+        61.12400920506126,
+        3.600334959819055
+      ],
+      "rgb": "689f620fe799ac9490e8e03d006e53f28a5448272286c940a18b1d4a0328eb14",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107464976,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.10000002384185791,
+        "traceMs": 152,
+        "restoreMs": 2.199999988079071,
+        "totalMs": 155.4000000357628
+      },
+      "elapsed": 161.60000002384186,
+      "metrics": {
+        "name": "desert",
+        "zone": "shoulder",
+        "seed": 3583,
+        "spp": 16,
+        "raw": {
+          "rmse": 11.972479662072288,
+          "nrmse": 0.19961594794199364,
+          "bias": -0.004366693318050036,
+          "Y": 58.54470531999408,
+          "hash": "1064a30a687c7a77999a5e941131176b73fbb262a7ef0690c8c1731f449caac0"
+        },
+        "restored": {
+          "rmse": 6.084344572085129,
+          "nrmse": 0.10144366444071086,
+          "bias": -0.014678363351332198,
+          "Y": 58.54470531999408,
+          "hash": "18dbf1762f98760503ede648592fb3fada96844264d3fc742c0c4316f0c42b75"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "acc23219a15af234017d1806eef94591f35e87aa3b534dac067bbc6441861c8a",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "73580cf62e566a1981a235cc95c1f5539a1c7d2e176ae6eb8256dbc889dc2117",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "shoulder",
+      "spp": 16,
+      "seed": 4549,
+      "width": 50,
+      "height": 56,
+      "key": "f7e03fae609cbec2f089b9462b1815925acd40f72831171a78c34a3dfb414773",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 44800,
+      "hit": 2746,
+      "mean": [
+        256.47586134910586,
+        61.46007334632533,
+        3.5691424964050698
+      ],
+      "rgb": "0d94012c94d32de0277b3adbaaecc7871ff4271e5c324ebd61dcf376d38fc155",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107464976,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 150.80000001192093,
+        "restoreMs": 2.699999988079071,
+        "totalMs": 154.80000001192093
+      },
+      "elapsed": 161.10000002384186,
+      "metrics": {
+        "name": "desert",
+        "zone": "shoulder",
+        "seed": 4549,
+        "spp": 16,
+        "raw": {
+          "rmse": 12.586096377221036,
+          "nrmse": 0.20984671765092028,
+          "bias": 0.016663231054533174,
+          "Y": 58.54470531999408,
+          "hash": "85dc173717d92fddfd3c60fc4dd037bf9b32f03dac28d0bbd92052a111fb08e3"
+        },
+        "restored": {
+          "rmse": 6.349540446474815,
+          "nrmse": 0.10586524855283957,
+          "bias": 0.0022386949759352045,
+          "Y": 58.54470531999408,
+          "hash": "717d971395dab18f989d56e2bddeb18affd663af5ff3ba8c33cbec6f64c9e75d"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "acc23219a15af234017d1806eef94591f35e87aa3b534dac067bbc6441861c8a",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "4afbf03b7b51b8afff42f288a1050b6ab3d770b94c1a8957d5f4f800046e2867",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "shoulder",
+      "spp": 16,
+      "seed": 6151,
+      "width": 50,
+      "height": 56,
+      "key": "e73683409fc205282c28ec7ba88ddb541354c422341e1d079e1a776ead3bd5ca",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 44800,
+      "hit": 2746,
+      "mean": [
+        256.4748170938946,
+        61.13770736622432,
+        3.5525620709289494
+      ],
+      "rgb": "f34d60280cd927da20e66d5994ffc18b02761e9de4a5f0858178959f77230a5f",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107464976,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.10000002384185791,
+        "traceMs": 152.79999995231628,
+        "restoreMs": 2.100000023841858,
+        "totalMs": 156.19999998807907
+      },
+      "elapsed": 162.69999998807907,
+      "metrics": {
+        "name": "desert",
+        "zone": "shoulder",
+        "seed": 6151,
+        "spp": 16,
+        "raw": {
+          "rmse": 12.791780980010454,
+          "nrmse": 0.2132760763236228,
+          "bias": 0.0034707411075925857,
+          "Y": 58.54470531999408,
+          "hash": "faa5fc30b0172853c43b545ab336741365da5eef556cbac767abaa402db5fb0e"
+        },
+        "restored": {
+          "rmse": 4.938778592494693,
+          "nrmse": 0.08234375820570934,
+          "bias": -0.006921990101371796,
+          "Y": 58.54470531999408,
+          "hash": "bf3c1226e12559b0d7a0e2837ccf14bfa8a230ccb82b713a363032116df4079b"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "acc23219a15af234017d1806eef94591f35e87aa3b534dac067bbc6441861c8a",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "0fb54b2758f486cc51ab18b839d66ff6352991c3432fd30640025de53f41cd62",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "shoulder",
+      "spp": 16,
+      "seed": 7489,
+      "width": 50,
+      "height": 56,
+      "key": "5e8e9bf5719eee5faac6bb394c6bde2e28710847e9f44208ba92b7e96d24b926",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 44800,
+      "hit": 2746,
+      "mean": [
+        255.7774802757445,
+        61.39151173430835,
+        3.6352378623503565
+      ],
+      "rgb": "294e91a2207c26d540b13740053f332df368293ac559a76cc7be76c90987e266",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107464976,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 148,
+        "restoreMs": 2.199999988079071,
+        "totalMs": 151.39999997615814
+      },
+      "elapsed": 157.79999995231628,
+      "metrics": {
+        "name": "desert",
+        "zone": "shoulder",
+        "seed": 7489,
+        "spp": 16,
+        "raw": {
+          "rmse": 12.660516727350291,
+          "nrmse": 0.2110875206555215,
+          "bias": -0.0030734200122619027,
+          "Y": 58.54470531999408,
+          "hash": "f0d00b92857c8a1809ca6b570dd73f6363d5f45b0e875b5d32b1cfaf043d569c"
+        },
+        "restored": {
+          "rmse": 7.374516568768542,
+          "nrmse": 0.12295457223887014,
+          "bias": -0.01665362796890685,
+          "Y": 58.54470531999408,
+          "hash": "00241ce6fda049d327b5508eba8ec9ad8cdd3bf604ffed4e1c5228d0672a54fe"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "acc23219a15af234017d1806eef94591f35e87aa3b534dac067bbc6441861c8a",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "a3e1c48b5b276354bfa5dba7f9542f2669ef3334ef08534d56e2c342805050e1",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "shoulder",
+      "spp": 16,
+      "seed": 9973,
+      "width": 50,
+      "height": 56,
+      "key": "a9a40b787da6a5afd9b51a7cb342f47888c3abcc71e1f3b4e963f6f2722caf6e",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 44800,
+      "hit": 2746,
+      "mean": [
+        254.81474785623095,
+        61.06291950447219,
+        3.6097618169707193
+      ],
+      "rgb": "cdbdfbea0bb247e187e111f3af21d4c34459260d2c9aab39a958b2a52d165d4f",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107464976,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 147.39999997615814,
+        "restoreMs": 2,
+        "totalMs": 150.5
+      },
+      "elapsed": 156.5,
+      "metrics": {
+        "name": "desert",
+        "zone": "shoulder",
+        "seed": 9973,
+        "spp": 16,
+        "raw": {
+          "rmse": 12.40419457656255,
+          "nrmse": 0.2068138872435463,
+          "bias": 0.0018887835759559882,
+          "Y": 58.54470531999408,
+          "hash": "3300a796ed290dedb9e7d6cedb47e61f47351521e980062b455350c36fec1263"
+        },
+        "restored": {
+          "rmse": 6.830624208953307,
+          "nrmse": 0.11388630968613728,
+          "bias": -0.010679708299403083,
+          "Y": 58.54470531999408,
+          "hash": "acb6b409adedbe64d29a6448fcccb3f20968358340e547056a9358a9755f6666"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "e6c49def9c6c0cd02ce6bd6312e83b5211a25a074e8da8b98534ccc716d7ff4d",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "6af158515b09788b18a3a6dc48d9d506f46275dd80fc0c3b51a280856e6944c8",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "sand",
+      "spp": 16,
+      "seed": 1306,
+      "width": 72,
+      "height": 71,
+      "key": "afd9ed92fc4050bb0209488bd19569db4ac96d45f5c0beb27fa6ee024ccff64c",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 81792,
+      "hit": 5112,
+      "mean": [
+        5.357986754740429,
+        199.97049649282863,
+        1.2714837793127998
+      ],
+      "rgb": "322fd462c87b2211e9761ed848fe9b0865049ce2d8b2d46f6898a778a480b505",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107723920,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.10000002384185791,
+        "traceMs": 134,
+        "restoreMs": 2.800000011920929,
+        "totalMs": 139.60000002384186
+      },
+      "elapsed": 146.19999998807907,
+      "metrics": {
+        "name": "desert",
+        "zone": "sand",
+        "seed": 1306,
+        "spp": 16,
+        "raw": {
+          "rmse": 28.899937710748134,
+          "nrmse": 0.12475673010116382,
+          "bias": 0.0019417569586144883,
+          "Y": 218.83743595351356,
+          "hash": "7f6abe62ad00010abec09cba5bdb1d3b3c028a0961ea6b1a8ae6e9efcd561b48"
+        },
+        "restored": {
+          "rmse": 18.227145393834277,
+          "nrmse": 0.07868387403366442,
+          "bias": -0.0004842810714756757,
+          "Y": 218.83743595351356,
+          "hash": "c18cc39be1422c6123c09b42081bca965315fba223634fe050628eca686843dd"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "e6c49def9c6c0cd02ce6bd6312e83b5211a25a074e8da8b98534ccc716d7ff4d",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "735e43fe52b4d4e31d6a5456b4ab9db456c45ad907fbd44ed3680b20c0d6feb6",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "sand",
+      "spp": 16,
+      "seed": 1879,
+      "width": 72,
+      "height": 71,
+      "key": "4c3d664837411d1dd531636fcff4ca8637529439a0fd714024db81e3c65c8a74",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 81792,
+      "hit": 5112,
+      "mean": [
+        5.368595067280882,
+        200.1484248057342,
+        1.3132562491761286
+      ],
+      "rgb": "bfc3047459f88aaf9e09b45ef383b078692389b3651c057b0d867baf6012b8f8",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107723920,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 134.30000001192093,
+        "restoreMs": 2.599999964237213,
+        "totalMs": 138.69999998807907
+      },
+      "elapsed": 146.30000001192093,
+      "metrics": {
+        "name": "desert",
+        "zone": "sand",
+        "seed": 1879,
+        "spp": 16,
+        "raw": {
+          "rmse": 28.35900877253487,
+          "nrmse": 0.1224216203779521,
+          "bias": -0.0013795344010024326,
+          "Y": 218.83743595351356,
+          "hash": "f4bba46c7004f377e0e74c92d19291193415bbd674d7bc5057233c1487c79a02"
+        },
+        "restored": {
+          "rmse": 17.95829257627906,
+          "nrmse": 0.07752327643195404,
+          "bias": -0.003528494408595534,
+          "Y": 218.83743595351356,
+          "hash": "f523790e8debd78d0a7bd704a9dcb1827af0d7e847d2b8a7599bc020b504c75a"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "e6c49def9c6c0cd02ce6bd6312e83b5211a25a074e8da8b98534ccc716d7ff4d",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "0d31d13603d9a0820981ef6af294661b2d4f09787b2a952d5aedfd0cf97eca9d",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "sand",
+      "spp": 16,
+      "seed": 2371,
+      "width": 72,
+      "height": 71,
+      "key": "f6ce55e986b21adc502f20f4a04e265391f25ee6dc584ff980f98d4cbe4ecc44",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 81792,
+      "hit": 5112,
+      "mean": [
+        5.3611076269166,
+        200.06270210364863,
+        1.2680386139685986
+      ],
+      "rgb": "4608dfb4068ad3300fa0d80f337a91585b07389bc523ae2a495af657212204be",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107723920,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 129.0999999642372,
+        "restoreMs": 2.100000023841858,
+        "totalMs": 133
+      },
+      "elapsed": 139.19999998807907,
+      "metrics": {
+        "name": "desert",
+        "zone": "sand",
+        "seed": 2371,
+        "spp": 16,
+        "raw": {
+          "rmse": 28.76890845457302,
+          "nrmse": 0.12419109630251672,
+          "bias": -0.003139517285499474,
+          "Y": 218.83743595351356,
+          "hash": "58d83ec4e434acc360e24234378d6b3ec38259bc4b4b51eba55a695a8ff5bb37"
+        },
+        "restored": {
+          "rmse": 18.12037335281473,
+          "nrmse": 0.078222955022795,
+          "bias": -0.004864721308030784,
+          "Y": 218.83743595351356,
+          "hash": "dff915d9ac233e07ed48e8c636d3d96b0ef5d6399f437c82356f098df67015a6"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "e6c49def9c6c0cd02ce6bd6312e83b5211a25a074e8da8b98534ccc716d7ff4d",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "c5eabe17fa5d2bed2dbe08eb1da059efcc7dc6a01ba5da284f68e536f2210bb4",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "sand",
+      "spp": 16,
+      "seed": 3583,
+      "width": 72,
+      "height": 71,
+      "key": "eb80ddd0a3f282eed57e8efa5bf0077264a571ff6e382d81d372384438b8b21e",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 81792,
+      "hit": 5112,
+      "mean": [
+        5.303102401394568,
+        200.11580962443264,
+        1.1871416150996652
+      ],
+      "rgb": "3f7ee71d0f9ca2dbc3a92806a4508a2162065e2b295717a417cb20e810648bb6",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107723920,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.10000002384185791,
+        "traceMs": 130.30000001192093,
+        "restoreMs": 2.399999976158142,
+        "totalMs": 134.70000004768372
+      },
+      "elapsed": 141.30000001192093,
+      "metrics": {
+        "name": "desert",
+        "zone": "sand",
+        "seed": 3583,
+        "spp": 16,
+        "raw": {
+          "rmse": 28.486385001751344,
+          "nrmse": 0.12297148460287578,
+          "bias": -0.00240374956487268,
+          "Y": 218.83743595351356,
+          "hash": "5f9919a9dbec1a33c5e2809004ad82897a1291c7e68c6a0ef39208bd08d61d85"
+        },
+        "restored": {
+          "rmse": 18.005604064977693,
+          "nrmse": 0.07772751308759446,
+          "bias": -0.005072182682051325,
+          "Y": 218.83743595351356,
+          "hash": "83144be04a4768f608a695693c77ac8bb93d8c03b32c28c754822a0e772f6099"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "e6c49def9c6c0cd02ce6bd6312e83b5211a25a074e8da8b98534ccc716d7ff4d",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "a9e62dcc3e2540a2eec0d68b1ab28b34c1d66979fd75d398384612d5367a4904",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "sand",
+      "spp": 16,
+      "seed": 4549,
+      "width": 72,
+      "height": 71,
+      "key": "756594d517ee7cf1936f34da86c44301b5c7211f401f02fccea46b39737ddd3e",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 81792,
+      "hit": 5112,
+      "mean": [
+        5.389993653271438,
+        200.00743958498578,
+        1.2461602395831144
+      ],
+      "rgb": "530784bb4df68f4db729876ff49f256fde2c288611e35ea62f97405904f45410",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107723920,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 137.30000001192093,
+        "restoreMs": 2.199999988079071,
+        "totalMs": 141.60000002384186
+      },
+      "elapsed": 148.10000002384186,
+      "metrics": {
+        "name": "desert",
+        "zone": "sand",
+        "seed": 4549,
+        "spp": 16,
+        "raw": {
+          "rmse": 28.496520098606307,
+          "nrmse": 0.12301523630765589,
+          "bias": -0.003387748032350472,
+          "Y": 218.83743595351356,
+          "hash": "d316c2b4bf4132ac625d702bba76fdd555f0455751742678c11e802a2ed98cb0"
+        },
+        "restored": {
+          "rmse": 17.656562029578858,
+          "nrmse": 0.07622075056651059,
+          "bias": -0.004585234332223677,
+          "Y": 218.83743595351356,
+          "hash": "cba1a600407c00d3fd98063720d6dcce4eeaf16a9ff7d2cea33b089080e8e179"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "e6c49def9c6c0cd02ce6bd6312e83b5211a25a074e8da8b98534ccc716d7ff4d",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "72e3c0482be487e85c1438b598cb89ea555faa0bdf80447929be6a548e534589",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "sand",
+      "spp": 16,
+      "seed": 6151,
+      "width": 72,
+      "height": 71,
+      "key": "af74f74f4a3154d0a411c9ed618836776875cc3c2c92c1e8a60e987336b2cf9d",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 81792,
+      "hit": 5112,
+      "mean": [
+        5.34219445741777,
+        200.09968316150818,
+        1.2095977403131433
+      ],
+      "rgb": "b17ed3bfce94cae175a8c5255a39cf3781fea962839cb4f7c5c62e46fdd7ea63",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107723920,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 141.89999997615814,
+        "restoreMs": 2.400000035762787,
+        "totalMs": 146.30000001192093
+      },
+      "elapsed": 152.80000001192093,
+      "metrics": {
+        "name": "desert",
+        "zone": "sand",
+        "seed": 6151,
+        "spp": 16,
+        "raw": {
+          "rmse": 29.121412708450766,
+          "nrmse": 0.12571280470551383,
+          "bias": 0.00047359621204184986,
+          "Y": 218.83743595351356,
+          "hash": "8315b724c68d966632203f493e1a6015874161378c6d2a4cf80f8539446e5818"
+        },
+        "restored": {
+          "rmse": 17.654875938707956,
+          "nrmse": 0.07621347196315123,
+          "bias": -0.0018223332545643487,
+          "Y": 218.83743595351356,
+          "hash": "825cb4e01c0f2cccd2c0e25c6c17d00ea16cc2b25cd83701a0b8a8d07df69d26"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "e6c49def9c6c0cd02ce6bd6312e83b5211a25a074e8da8b98534ccc716d7ff4d",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "cad697a44207bd2bc961d048c5efeb1288afd5322d8ff42365573f04b7fc2b61",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "sand",
+      "spp": 16,
+      "seed": 7489,
+      "width": 72,
+      "height": 71,
+      "key": "5948067dbd4e65f48ff991d8bfa6d8ec6a5f39786cc0aeb96f87cbcace99c24c",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 81792,
+      "hit": 5112,
+      "mean": [
+        5.372219460088715,
+        200.03977343541106,
+        1.2204672171366164
+      ],
+      "rgb": "62d01312efc175f34bced4150b8e1050b5d1afb15693c564a9aeb2c9cf63ea60",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107723920,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 135,
+        "restoreMs": 2.399999976158142,
+        "totalMs": 139.39999997615814
+      },
+      "elapsed": 145.80000001192093,
+      "metrics": {
+        "name": "desert",
+        "zone": "sand",
+        "seed": 7489,
+        "spp": 16,
+        "raw": {
+          "rmse": 28.523059040638884,
+          "nrmse": 0.12312980097078653,
+          "bias": 0.0017575716595771866,
+          "Y": 218.83743595351356,
+          "hash": "bcba0ae680ab3705f948a25d8101ceb0712c368cc260114d46ac15504b3cd8c8"
+        },
+        "restored": {
+          "rmse": 16.901903353045263,
+          "nrmse": 0.07296300137102397,
+          "bias": -0.0007377645731203767,
+          "Y": 218.83743595351356,
+          "hash": "3488e1a065155eb0f7797d810d5cec50681fad474b521061babf83de598d6923"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "e6c49def9c6c0cd02ce6bd6312e83b5211a25a074e8da8b98534ccc716d7ff4d",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "dc1c3d5775be133e184c0ab45d7a4271de4e8741c93e73e6a6781fe092fa824e",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "sand",
+      "spp": 16,
+      "seed": 9973,
+      "width": 72,
+      "height": 71,
+      "key": "04a3405f972401b95be03572cd73799188bc4c42672f89dadb9f01c7aab3e094",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 81792,
+      "hit": 5112,
+      "mean": [
+        5.381003932511713,
+        200.16478728713253,
+        1.2267832293436398
+      ],
+      "rgb": "2c02736d4362075f25b47efb93dcca147c648f358e6b61eccb991bd946ce620b",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107723920,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 138.0999999642372,
+        "restoreMs": 2.5,
+        "totalMs": 142.5
+      },
+      "elapsed": 148.9000000357628,
+      "metrics": {
+        "name": "desert",
+        "zone": "sand",
+        "seed": 9973,
+        "spp": 16,
+        "raw": {
+          "rmse": 29.507626255128912,
+          "nrmse": 0.127380031108788,
+          "bias": -0.002078282278978037,
+          "Y": 218.83743595351356,
+          "hash": "c72279779fe052ca909ecab584c047ec129dc3515c25836b6ec6ac4cde052a19"
+        },
+        "restored": {
+          "rmse": 18.637191497886807,
+          "nrmse": 0.08045398204027406,
+          "bias": -0.0037300808928221255,
+          "Y": 218.83743595351356,
+          "hash": "99ab9faca3dbbec3147be9ac216c72494bb3e69f8e1753a580d12f9be2cc4da3"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "0d88a1bdda9db5a81652572337f654a58e6f94e73749d8c73c5802ec442ca57e",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "9a680aaccd60de5c308b97afb4a0e58c552cf1e759209525b7ccc7890626fd80",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "front",
+      "spp": 16,
+      "seed": 1306,
+      "width": 72,
+      "height": 72,
+      "key": "56929b3777a5a0d4e967028dd600f0a4ae1327e604d7de8cb730f9e77f151493",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 82944,
+      "hit": 5184,
+      "mean": [
+        31.833040818913148,
+        239.26184869388985,
+        0.7172970323020067
+      ],
+      "rgb": "d82576f2c69df3374a629218adeda167dd95b927c78ae7b08b0c11dcb22ec43b",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107731984,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 87.60000002384186,
+        "restoreMs": 2.599999964237213,
+        "totalMs": 92.10000002384186
+      },
+      "elapsed": 99,
+      "metrics": {
+        "name": "desert",
+        "zone": "front",
+        "seed": 1306,
+        "spp": 16,
+        "raw": {
+          "rmse": 27.10045129061325,
+          "nrmse": 0.08399501819740376,
+          "bias": 0.0015328886359482997,
+          "Y": 301.59835579555846,
+          "hash": "9f8cf2e3f453f429fbb5747cc79f23d6c9958df25713beddd46bd43ac24aeb06"
+        },
+        "restored": {
+          "rmse": 10.330611090565966,
+          "nrmse": 0.03201865006738617,
+          "bias": 0.0010083660523817473,
+          "Y": 301.59835579555846,
+          "hash": "16ffd46cf40603071a63637301803fee13b44008bbf01b24de6f9385c0cd9d9a"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "0d88a1bdda9db5a81652572337f654a58e6f94e73749d8c73c5802ec442ca57e",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "7af26ec8e437746a7fc1cd1c53cc8633a6ccb0d8be8c96fc9c24c844a8b4d8a8",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "front",
+      "spp": 16,
+      "seed": 1879,
+      "width": 72,
+      "height": 72,
+      "key": "266873ea310468c1b187a22654cb99aee0cbd47f677fa08867a046e2b0523437",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 82944,
+      "hit": 5184,
+      "mean": [
+        31.77961284140654,
+        239.35437901998745,
+        0.8044723445625364
+      ],
+      "rgb": "43264a2e63a78d3214bb21ea8f6e9921f48800595215a4416b3ccba28075fc39",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107731984,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 121.5,
+        "restoreMs": 2.600000023841858,
+        "totalMs": 126.19999998807907
+      },
+      "elapsed": 132.80000001192093,
+      "metrics": {
+        "name": "desert",
+        "zone": "front",
+        "seed": 1879,
+        "spp": 16,
+        "raw": {
+          "rmse": 27.950916732263067,
+          "nrmse": 0.0866309470046994,
+          "bias": 0.00124971697325675,
+          "Y": 301.59835579555846,
+          "hash": "7a4aa618ccd85f16f8be085ff3bec927433fe7f4491d76d62acbf889fea81a71"
+        },
+        "restored": {
+          "rmse": 10.061152671622477,
+          "nrmse": 0.031183491842163496,
+          "bias": 0.0014537874914787262,
+          "Y": 301.59835579555846,
+          "hash": "6b66f203237d299993b769d99023b08e2f40279de7f9f9a56dc06833b9463afb"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "0d88a1bdda9db5a81652572337f654a58e6f94e73749d8c73c5802ec442ca57e",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "fdefe8d74098e452594650ec99de0e95f890202a6cc441446c91246b97a10517",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "front",
+      "spp": 16,
+      "seed": 2371,
+      "width": 72,
+      "height": 72,
+      "key": "a8eaa8505c14266be9be96f90fe37707cb8a39b063ab33ee1c4222b2e4fc2253",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 82944,
+      "hit": 5184,
+      "mean": [
+        31.78716706108578,
+        238.73665187314705,
+        0.7523455440911393
+      ],
+      "rgb": "0a446032b1268c827e9505c26ddb1ae6cc4ce5caf01bc2b0ff00f3955e0fce7b",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107731984,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 121.20000004768372,
+        "restoreMs": 2.899999976158142,
+        "totalMs": 126.20000004768372
+      },
+      "elapsed": 132.70000004768372,
+      "metrics": {
+        "name": "desert",
+        "zone": "front",
+        "seed": 2371,
+        "spp": 16,
+        "raw": {
+          "rmse": 27.70668488918577,
+          "nrmse": 0.08587397591651798,
+          "bias": -0.00048258016028770995,
+          "Y": 301.59835579555846,
+          "hash": "2dc7d70cd911bb168bd958e2ae905809aafed6fe4ad1c457e1bb9a1c3a3b5a81"
+        },
+        "restored": {
+          "rmse": 10.758175169725646,
+          "nrmse": 0.03334384027268776,
+          "bias": -0.0012462058437556676,
+          "Y": 301.59835579555846,
+          "hash": "5b00fbfaa58db67aea28fda28bd9762be806b0cd06341cf6c6b9911608163077"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "0d88a1bdda9db5a81652572337f654a58e6f94e73749d8c73c5802ec442ca57e",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "cf9b420daa4ff7c38aef283c653409ea5c81e681330d8706b1db6f8ea170e00a",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "front",
+      "spp": 16,
+      "seed": 3583,
+      "width": 72,
+      "height": 72,
+      "key": "65cb151dec04a97b46463256c78f90112a509cdc99079b63da6b23afb375124e",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 82944,
+      "hit": 5184,
+      "mean": [
+        31.831005858050453,
+        239.4278600870827,
+        0.726264780808293
+      ],
+      "rgb": "d67f9abdec4df043b9db3807f6e566a801f38254309639e87a4f99a63a675bc9",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107731984,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 88.80000001192093,
+        "restoreMs": 2.399999976158142,
+        "totalMs": 93.19999998807907
+      },
+      "elapsed": 99.69999998807907,
+      "metrics": {
+        "name": "desert",
+        "zone": "front",
+        "seed": 3583,
+        "spp": 16,
+        "raw": {
+          "rmse": 27.011825716504408,
+          "nrmse": 0.0837203324871844,
+          "bias": -0.001159861433094861,
+          "Y": 301.59835579555846,
+          "hash": "e9cbd889afa109abdc46724d170c7a677da354c0444fd59983c516ad8c4d4b73"
+        },
+        "restored": {
+          "rmse": 9.922870825764369,
+          "nrmse": 0.03075490170413707,
+          "bias": -0.001394206067790551,
+          "Y": 301.59835579555846,
+          "hash": "e3392e0aced3ae32773dea14527f9fa0ad5a2a7b3f6e84d2405f3a2a3696b7ea"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "0d88a1bdda9db5a81652572337f654a58e6f94e73749d8c73c5802ec442ca57e",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "a6a82e7e5180626ab5069b91d30fb531f39fd9256315a8e5fe3dc617305a6964",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "front",
+      "spp": 16,
+      "seed": 4549,
+      "width": 72,
+      "height": 72,
+      "key": "4eccf7bbbb9ebb1fc852a9064773af4c8511e77cfc6958f4ec49b74bf08f1c60",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 82944,
+      "hit": 5184,
+      "mean": [
+        31.83739545171766,
+        239.0100719369488,
+        0.6691890887738956
+      ],
+      "rgb": "f8f4f1fe8cfe187832bda00b81ebd1291fb798aa0574003f61cc46e39b152341",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107731984,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 83.30000001192093,
+        "restoreMs": 2.300000011920929,
+        "totalMs": 87.60000002384186
+      },
+      "elapsed": 94.79999995231628,
+      "metrics": {
+        "name": "desert",
+        "zone": "front",
+        "seed": 4549,
+        "spp": 16,
+        "raw": {
+          "rmse": 27.84745088445714,
+          "nrmse": 0.08631026541618729,
+          "bias": -0.0032699660535249952,
+          "Y": 301.59835579555846,
+          "hash": "2f1c7ed813e398ec26a694662ac84b90da457cfee2730123ab926079a166d0ae"
+        },
+        "restored": {
+          "rmse": 10.124741754230506,
+          "nrmse": 0.03138057956197825,
+          "bias": -0.003205552302916984,
+          "Y": 301.59835579555846,
+          "hash": "05640d95c1c1a2b62d71adf87bb7eefa5d4f91d53fcf163f5d602252e5bd2e45"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "0d88a1bdda9db5a81652572337f654a58e6f94e73749d8c73c5802ec442ca57e",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "c7deed2a8e558cf4926458ae1809e0da26918b2b1eacc91b6e81f1e9f8ba1f78",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "front",
+      "spp": 16,
+      "seed": 6151,
+      "width": 72,
+      "height": 72,
+      "key": "7260c5d418b766fbf69e97937488c9518f17b2ee72c2010dec89b4bc5036ab72",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 82944,
+      "hit": 5184,
+      "mean": [
+        31.88339776581023,
+        239.27378760370206,
+        0.7422804464709476
+      ],
+      "rgb": "ff438157dc4c1bbbc51d85a0f2f0e9c7357814a8878ff03f6577885fba111b4f",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107731984,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0.10000002384185791,
+        "traceMs": 86.29999995231628,
+        "restoreMs": 2.300000011920929,
+        "totalMs": 90.69999998807907
+      },
+      "elapsed": 97.09999996423721,
+      "metrics": {
+        "name": "desert",
+        "zone": "front",
+        "seed": 6151,
+        "spp": 16,
+        "raw": {
+          "rmse": 28.028704256412148,
+          "nrmse": 0.08687204131107709,
+          "bias": 0.0007376200494941816,
+          "Y": 301.59835579555846,
+          "hash": "8478c0fe015f0240d926a1d431f47950e70a4afa2eb75a68bee9ed94e50b2adf"
+        },
+        "restored": {
+          "rmse": 9.810426002205158,
+          "nrmse": 0.030406390718110386,
+          "bias": 0.00046784131053988556,
+          "Y": 301.59835579555846,
+          "hash": "3489e42d35824aae4722f956bdf858067951027b822f7e785c928c42cea41adf"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "0d88a1bdda9db5a81652572337f654a58e6f94e73749d8c73c5802ec442ca57e",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "75c3d2aa19a7aa1311761cccdc8d92883564edc30f157c0faa129490df70128a",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "front",
+      "spp": 16,
+      "seed": 7489,
+      "width": 72,
+      "height": 72,
+      "key": "206a2faeac0f01eb08829940b14915cadd009dd9fdc50e8e7baa65ae5fb2c149",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 82944,
+      "hit": 5184,
+      "mean": [
+        31.778228250933896,
+        239.26163777451455,
+        0.7221737004062126
+      ],
+      "rgb": "0b0b3046a1ad91e539fc23a16825cc20ff688544db7ea2074a856ef1aa0e17b5",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107731984,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 81.70000004768372,
+        "restoreMs": 2.399999976158142,
+        "totalMs": 86
+      },
+      "elapsed": 92.69999998807907,
+      "metrics": {
+        "name": "desert",
+        "zone": "front",
+        "seed": 7489,
+        "spp": 16,
+        "raw": {
+          "rmse": 27.793218234466252,
+          "nrmse": 0.08614217698201218,
+          "bias": 0.001550833712235379,
+          "Y": 301.59835579555846,
+          "hash": "7901a0bead66b9aa169653fec362d0ea7ccf18c2cd18ad4ba6d3fae7ff3c4419"
+        },
+        "restored": {
+          "rmse": 11.217753308918045,
+          "nrmse": 0.03476825471326813,
+          "bias": 0.0013537108870120432,
+          "Y": 301.59835579555846,
+          "hash": "9d4b6d238258dedea791adba23c1795e5dd5f74ba76aa6f0667470f712e38d2a"
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "shot": "desert",
+      "guideKey": "0d88a1bdda9db5a81652572337f654a58e6f94e73749d8c73c5802ec442ca57e",
+      "reconstruction": {
+        "iterations": 3,
+        "frames": 0,
+        "stable": false
+      },
+      "stages": [
+        "output.visibility",
+        "output.samples",
+        "output.lightGroups",
+        "output.transport",
+        "output.film",
+        "output.guides",
+        "output.spatial"
+      ],
+      "deliveryKey": "54866b00fe4141aaf4a99b0d8456725f550e5b3ee71fe78ebfaca860eadb31c2",
+      "look": "AgX",
+      "frame": -1,
+      "zone": "front",
+      "spp": 16,
+      "seed": 9973,
+      "width": 72,
+      "height": 72,
+      "key": "030412398c610cecf0a7cd7f34cab4d24a2f3ba1a38bb2a9a3b47c74cd2d47f7",
+      "viewKey": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "sourceKey": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "time": 7.68,
+      "paths": 82944,
+      "hit": 5184,
+      "mean": [
+        31.80145549588672,
+        239.31856301279714,
+        0.7543009366006849
+      ],
+      "rgb": "c07aefe9ae50b0b929aae198619d32b82e5f1a8c4ab12eec73129b558fc2a9a1",
+      "stats": {
+        "uploads": 0,
+        "bytes": 107731984,
+        "submissions": 17,
+        "builds": 0,
+        "triangles": 2278970,
+        "dispatches": 17,
+        "readbacks": 68,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 0,
+        "traceMs": 81.89999997615814,
+        "restoreMs": 2.600000023841858,
+        "totalMs": 86.59999996423721
+      },
+      "elapsed": 92.80000001192093,
+      "metrics": {
+        "name": "desert",
+        "zone": "front",
+        "seed": 9973,
+        "spp": 16,
+        "raw": {
+          "rmse": 27.365615204901456,
+          "nrmse": 0.08481686605399821,
+          "bias": 0.000911832631980811,
+          "Y": 301.59835579555846,
+          "hash": "7e4ec43e9bddfb059881c40923724873944542c47395c392071f3701f656a9e9"
+        },
+        "restored": {
+          "rmse": 9.988754393770185,
+          "nrmse": 0.030959100941788702,
+          "bias": 0.0002960657273988124,
+          "Y": 301.59835579555846,
+          "hash": "050cf788ff459831d8ec17e0ca48e9cf5f97cd6a7387d42867a6f198f64b5438"
+        }
+      }
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "bundle": "d9731aaa55a77db771b536c8745c898b15331e1ac8c58c95b9d18600f622ef12",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113"
+}

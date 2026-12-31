@@ -1,0 +1,21 @@
+{
+  "commit": "6d19d42fb4fe66b58031ae7fc9d45d99cf086322",
+  "files": {
+    "packages/rendering/src/features/field/node.ts": {
+      "sha256": "e833500098e3a08580da0add25203c1b5eae968a2ba64341d0a1d48525ae09f9"
+    },
+    "packages/rendering/src/ir/fault.ts": {
+      "sha256": "db79ef2b42ae69d6a993f3238f5d19d6355bcc312ab93abdd8810db404828422"
+    },
+    "packages/engine/src/composition/optimization.ts": {
+      "sha256": "0c3369bbdacb37bf791f257eed184a495b04a91c36901d7fbefe535cfbcb46e0"
+    },
+    "packages/engine/src/execution/index.ts": {
+      "sha256": "b353e211f71ed2a915e0de27ec7a9c84510af367bc2d4531fa443de909459333",
+      "append": "export {\n  capture,\n  restore,\n  bundleSchema,\n  type Boundary,\n  type Bundle,\n  type Contributor,\n  type Receiver,\n  type Candidate,\n} from './bundle.js'\n"
+    },
+    "packages/engine/src/geometry/index.ts": {
+      "sha256": "92dd0404108b5edadba325cfc5049e766b845e2c3cd2105b6489bbd0412a8f07"
+    }
+  }
+}

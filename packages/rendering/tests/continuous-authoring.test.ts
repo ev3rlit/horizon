@@ -105,7 +105,8 @@ test('X03 | a late plan cannot replace the newest one, device loss returns old b
     v.update({ document: render.define(id, basic, render.override(output('scene.resolved', scale))) })
   slow = true
   const older = change('first', 0.33)
-  await t.waitFor(() => assert.ok(blocked > 0))
+  // Avoid source extraction for each expected failed poll in transpiled TS on Node 22.
+  await t.waitFor(() => assert.ok(blocked > 0, 'The first pipeline has not entered the gate yet'))
   slow = false
   await change('second', 0.47)
   run(v)

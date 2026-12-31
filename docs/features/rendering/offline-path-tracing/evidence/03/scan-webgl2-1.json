@@ -1,0 +1,60 @@
+{
+  "host": "scan",
+  "api": "webgl2",
+  "shot": "1",
+  "errors": [],
+  "frames": [
+    {
+      "label": "initial",
+      "backend": "webgl2",
+      "source": "21eff4727b554c90ef7373649008fa4ed7b1122b2cfbae629012948d30606da9",
+      "view": "7d239ae59db925166212d8cace402860ec57ada606670d5b0a2ab1b305c1677e",
+      "colors": 9195,
+      "hash": "f35313445ed3bd0803bb33b7da0cc11b7c7e08096e758f6fe6cde989a56ad604"
+    },
+    {
+      "label": "edit",
+      "backend": "webgl2",
+      "source": "a09b1e8d3a1fa655778e3634284e07a72975f228e44a3bd30ed4c017729c9576",
+      "view": "533039676d8383041dcd7d07c5f45c30c588a6c2ee9200f275b369497a7ef748",
+      "colors": 9244,
+      "hash": "ab26ca81bfc96db953d1d929a8487166e75f6e2b25139f279b0ccdbc387c9146"
+    },
+    {
+      "label": "worker",
+      "backend": "cpu",
+      "source": "a09b1e8d3a1fa655778e3634284e07a72975f228e44a3bd30ed4c017729c9576",
+      "view": "533039676d8383041dcd7d07c5f45c30c588a6c2ee9200f275b369497a7ef748",
+      "colors": 20747,
+      "hash": "2877c368c79227427926ff2ae20489e0f25e3f0d4595f6fb5c3d6aea7798b746"
+    },
+    {
+      "label": "display",
+      "backend": "cpu",
+      "source": "a09b1e8d3a1fa655778e3634284e07a72975f228e44a3bd30ed4c017729c9576",
+      "view": "533039676d8383041dcd7d07c5f45c30c588a6c2ee9200f275b369497a7ef748",
+      "colors": 3356,
+      "hash": "0b7131fd6bbe23e22b24ac76a96c458e4ebad5049095f9a751a97f4a5f9f2328"
+    },
+    {
+      "label": "return",
+      "backend": "webgl2",
+      "source": "a09b1e8d3a1fa655778e3634284e07a72975f228e44a3bd30ed4c017729c9576",
+      "view": "533039676d8383041dcd7d07c5f45c30c588a6c2ee9200f275b369497a7ef748",
+      "colors": 9244,
+      "hash": "ab26ca81bfc96db953d1d929a8487166e75f6e2b25139f279b0ccdbc387c9146"
+    },
+    {
+      "label": "reset",
+      "backend": "webgl2",
+      "source": "21eff4727b554c90ef7373649008fa4ed7b1122b2cfbae629012948d30606da9",
+      "view": "7d239ae59db925166212d8cace402860ec57ada606670d5b0a2ab1b305c1677e",
+      "colors": 9195,
+      "hash": "f35313445ed3bd0803bb33b7da0cc11b7c7e08096e758f6fe6cde989a56ad604"
+    }
+  ],
+  "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "workers": 1,
+  "passed": true
+}

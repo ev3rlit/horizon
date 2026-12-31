@@ -162,7 +162,10 @@ export async function render(
   frame: number,
   ports: {
     authorize(): boolean
-    sample(time: number): Awaitable<Float32Array>
+    /** One linear path average per shutter time. Path count is owned by the producer. */
+    sample(time: number, shutterIndex: number): Awaitable<Float32Array | Float64Array>
+    /** Optional display transform after the weighted shutter sum, in place of default sRGB. */
+    display?(linear: Float64Array): Awaitable<Uint8Array>
     center?(time: number): Awaitable<{ depth: Float32Array; ids: Uint32Array }>
     audio(start: number, end: number): Awaitable<Int16Array>
     signal?: AbortSignal
@@ -173,24 +176,36 @@ export async function render(
     if (!checked.ok) return checked
     if (!Number.isInteger(frame) || frame < job.frameRange[0] || frame >= job.frameRange[1])
       return fail('range', ['frame', frame])
-    const count = job.width * job.height,
-      linear = new Float32Array(count * 3)
+    const count = job.width * job.height
+    // Preserve the original Float32 rounding for existing producers and receipts.
+    const sum = ports.display ? new Float64Array(count * 3) : new Float32Array(count * 3)
     const denied = () =>
       ports.signal?.aborted ? 'cancelled' : !ports.authorize() ? 'authority' : undefined
-    for (const { time, weight } of shutter(frame, job.samples, job.cuts)) {
+    for (const [index, { time, weight }] of shutter(frame, job.samples, job.cuts).entries()) {
       const issue = denied()
       if (issue) return fail(issue, ['frame', frame])
-      const data = await ports.sample(time)
-      if (!(data instanceof Float32Array) || data.length !== linear.length)
+      const data = await ports.sample(time, index)
+      if (!(data instanceof Float32Array || data instanceof Float64Array) || data.length !== sum.length)
         return fail('missing', ['frame', frame, 'linear'])
-      for (let i = 0; i < linear.length; i++) linear[i] = linear[i]! + data[i]! * weight
+      for (let i = 0; i < sum.length; i++) sum[i] = sum[i]! + data[i]! * weight
     }
-    const rgb = new Uint8Array(linear.length)
-    for (let i = 0; i < linear.length; i++) {
-      const value = linear[i]!
-      if (!Number.isFinite(value)) return fail('corrupt', ['frame', frame, 'linear', i])
-      const x = Math.max(0, Math.min(1, value))
-      rgb[i] = Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055))
+    const linear = sum instanceof Float32Array ? sum : new Float32Array(sum)
+    let rgb: Uint8Array
+    const beforeDisplay = denied()
+    if (beforeDisplay) return fail(beforeDisplay)
+    const bad = linear.findIndex((x) => !Number.isFinite(x))
+    if (bad >= 0) return fail('corrupt', ['frame', frame, 'linear', bad])
+    if (ports.display) {
+      rgb = await ports.display(new Float64Array(sum))
+      if (!(rgb instanceof Uint8Array) || rgb.length !== linear.length)
+        return fail('missing', ['frame', frame, 'display'])
+    } else {
+      rgb = new Uint8Array(linear.length)
+      for (let i = 0; i < linear.length; i++) {
+        const value = linear[i]!
+        const x = Math.max(0, Math.min(1, value))
+        rgb[i] = Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055))
+      }
     }
     const before = denied()
     if (before) return fail(before)

@@ -1,0 +1,38 @@
+--- a/packages/rendering/src/tracing/kernel/geometry.ts
++++ b/packages/rendering/src/tracing/kernel/geometry.ts
+@@ -67,6 +67,9 @@
+ }
+ `
+ }
++// Stop the inner loop at a live leaf. Neighbouring rays can then enter the
++// mesh or triangle loop together even if they crossed different branch counts.
++// No barriers: shadow rays and exhausted stacks still finish independently.
+ function walk(level: Level, root: string, leaf: string) {
+   const origin = level === 'mesh' ? 'p' : 'ray.origin'
+   const read = (node: string) => `${level}Node(${node},${origin},idir,ray.lo,hit.t)`
+@@ -75,8 +78,8 @@
+   var top:i32=0;
+   var cursor:vec3f=${read(root)};
+   while(true){
+-    if(cursor.y>0.0){
+-      if(cursor.x>=0.0){
++    while(cursor.x>=0.0){
++      if(cursor.y>0.0){
+         var left:vec3f=${read('i32(cursor.x)')};
+         var right:vec3f=${read('i32(cursor.y)')};
+         if(left.y>0.0 || right.y>0.0){
+@@ -92,10 +95,12 @@
+           if(leftFirst){cursor=left;}
+           continue;
+         }
+-      }else{
+-${leaf}
+       }
++      if(top==0){return hit;}
++      top--;
++      cursor=${read('todo[top]')};
+     }
++${leaf}
+     if(top==0){break;}
+     top--;
+     cursor=${read('todo[top]')};

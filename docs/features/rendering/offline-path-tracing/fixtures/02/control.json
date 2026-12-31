@@ -1,0 +1,101 @@
+{
+  "schema": "offline.control.1",
+  "inputs": {
+    "survey.gain": 1
+  },
+  "fields": {
+    "survey.front": {
+      "version": 1,
+      "args": {
+        "reach": {
+          "value": 108,
+          "unit": "m"
+        }
+      },
+      "input": "survey.gain"
+    }
+  },
+  "materials": {
+    "steel": {
+      "use": "surface@1",
+      "roughness": {
+        "use": "constant@1",
+        "value": 0.65
+      },
+      "slot": "survey.front",
+      "asset": "paint"
+    }
+  },
+  "bindings": {
+    "steel": {
+      "function": "paint@1"
+    }
+  },
+  "assets": {
+    "paint": {
+      "bytes": "original-valid-asset"
+    }
+  },
+  "lights": {
+    "sun": {
+      "illuminance": 9000,
+      "unit": "lx"
+    }
+  },
+  "geometry": {
+    "plate": {
+      "surface": "steel",
+      "height": {
+        "ref": "plate.rest.loss",
+        "rangeM": [-0.004, 0]
+      },
+      "pages": ["corners", "center"],
+      "triangles": 4
+    }
+  },
+  "budget": {
+    "triangles": 8000000
+  },
+  "output": {
+    "visibility": {
+      "use": "ray@1"
+    },
+    "transport": {
+      "use": "surface.mis@1"
+    },
+    "samples": {
+      "seed": 1306,
+      "spp": 64
+    },
+    "film": {
+      "use": "linear@1"
+    }
+  },
+  "job": {
+    "samples": 1
+  },
+  "runtime": {
+    "precision": "f64"
+  },
+  "checkpoint": {
+    "expectedTiles": [0],
+    "tile": [
+      {
+        "id": 0,
+        "range": [0, 16],
+        "bytes": [1, 2, 3, 4]
+      }
+    ]
+  },
+  "views": {
+    "left": {
+      "generation": 2,
+      "status": "running"
+    },
+    "right": {
+      "generation": 1,
+      "status": "running"
+    }
+  },
+  "published": "frame-1"
+}

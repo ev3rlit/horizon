@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "kind": "cpu-projection",
+  "width": 128,
+  "height": 72,
+  "rows": [
+    {
+      "variant": "red",
+      "sourceKey": "1291c6aeb1cb7950fc6e95a40e8362fe9d0f3817953bec5be6f3def8127bf0fe",
+      "viewKey": "e8fd78c8c088bab7c3bf05ef2000e83b741249f582515b5685a5825a88d59e1a",
+      "excluded": 3744,
+      "tested": 5472,
+      "wrongId": 0,
+      "wrongDepth": 0,
+      "maxErrorM": 3.979039320256561e-13,
+      "failures": []
+    },
+    {
+      "variant": "white",
+      "sourceKey": "15f5bc8d440c8bacaab958487fc7c4dc18562eca37d480a94058d72b5dab76e5",
+      "viewKey": "530603734bea0a7b46055e914195dccd41468a06858522fe7b0d43a379dcff63",
+      "excluded": 3744,
+      "tested": 5472,
+      "wrongId": 0,
+      "wrongDepth": 0,
+      "maxErrorM": 3.979039320256561e-13,
+      "failures": []
+    },
+    {
+      "variant": "closed",
+      "sourceKey": "25b599aa1d9b24898d9df765fc4b50ea1e52589086143055be5827bf13fb5bbf",
+      "viewKey": "c17d1f467bccfb740f85411010e225cbe019dc83bf0f97a6b818d977fd50dd65",
+      "excluded": 3742,
+      "tested": 5474,
+      "wrongId": 0,
+      "wrongDepth": 0,
+      "maxErrorM": 3.979039320256561e-13,
+      "failures": []
+    }
+  ],
+  "pass": true
+}

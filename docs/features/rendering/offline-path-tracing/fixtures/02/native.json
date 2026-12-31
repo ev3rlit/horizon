@@ -1,0 +1,40 @@
+{
+  "schema": "tracing.native.1",
+  "source": "shots.json",
+  "minimum": {
+    "short": 1080,
+    "long": 1920
+  },
+  "views": [
+    {
+      "scene": "structure",
+      "detail": false,
+      "size": [1280, 1920],
+      "roi": {
+        "wall": [983, 518, 31, 31],
+        "ring": [237, 422, 41, 41],
+        "bridge": [396, 1342, 41, 41]
+      }
+    },
+    {
+      "scene": "desert",
+      "detail": false,
+      "size": [2582, 1080],
+      "roi": {
+        "shoulder": [1257, 292, 22, 28],
+        "sand": [985, 836, 44, 43],
+        "front": [1198, 957, 44, 44]
+      }
+    },
+    {
+      "scene": "desert",
+      "detail": true,
+      "size": [1400, 1960],
+      "roi": {
+        "left": [471, 938, 26, 50],
+        "right": [878, 916, 26, 50],
+        "seam": [649, 1016, 37, 37]
+      }
+    }
+  ]
+}

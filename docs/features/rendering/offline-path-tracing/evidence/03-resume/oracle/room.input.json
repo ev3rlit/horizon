@@ -1,0 +1,20 @@
+{
+  "name": "room",
+  "frame": {
+    "sourceKey": "1291c6aeb1cb7950fc6e95a40e8362fe9d0f3817953bec5be6f3def8127bf0fe",
+    "viewKey": "e8fd78c8c088bab7c3bf05ef2000e83b741249f582515b5685a5825a88d59e1a",
+    "time": 0,
+    "size": [
+      128,
+      72
+    ]
+  },
+  "sha256": "371aa8a97e5b59eea89b8119248b82ee5d92e75538184b3049750ab24d8731ad",
+  "pixels": 78,
+  "areas": {
+    "mask": 78
+  },
+  "meshCount": 75,
+  "instances": 319,
+  "ids": "36f08e89ec657dbe17f7e64e6b6a26846ac7d47dbb1b5a8791a9e05d424dfd03"
+}

@@ -1,0 +1,449 @@
+{
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "runtimeBundle": "128fcefd046ddd6e67507fef2c772e99ec10af6c7e51b78df5861474979cdae4",
+  "api": "webgpu",
+  "spp": 1,
+  "reconstruction": {
+    "iterations": 3,
+    "frames": 8,
+    "stable": true
+  },
+  "probe": {
+    "seed": 1306,
+    "frames": [
+      182,
+      193
+    ],
+    "warmup": 2,
+    "counterFrames": [
+      182,
+      185
+    ]
+  },
+  "scope": [
+    "runtime.json supplies UI intervals. The probe builds were separate and their changes remain unapplied. New UI fps and full-sequence quality remain unverified.",
+    "The probe harness sets the seed and measures through grading, before hashing and timestamp resolution. The receipts omit probe bundle identifiers.",
+    "Each case starts with fresh history. Shorter quarter and double runs end at 191 and 188. RGB matches compare all recorded display hashes to timing/base at the same frame.",
+    "Counter runs replace the final output vector, including guide positions. Only traversal counts from these four frames are used."
+  ],
+  "cases": {
+    "base": "3 bounces, 128 px tiles, 8-instance leaves",
+    "control": "repeat base",
+    "single": "352 px tiles",
+    "finite": "indexed finite checks",
+    "grade": "skip unused desert default display",
+    "hostCombined": "single + finite + desert grade",
+    "treeCombined": "hostCombined + sah2",
+    "tree": "TLAS only. leaf2 changes leaf size. sah2 and sah8 use 16-bin surface area splits, suffix is leaf size.",
+    "scale": "quarter, half and double apply to both axes. one-bounce and b1 cap depth at 1."
+  },
+  "countersPerPixel": [
+    "instanceNodes",
+    "meshNodes",
+    "triangleTests",
+    "rayQueries"
+  ],
+  "inputsSha256": {
+    "runtime.json": "2962504b2746f4aa7c8641e662b10388d320293338a74a9c77ac784a31d260de",
+    "structure-timing.json": "5333ea1fd6d7e543767ae3c2d870952e344c08d90f211166c06ba904ca83df4e",
+    "structure-host.json": "f41d7902e9e8b8131dd9ddf1a37e54e875b6fc3db7c92a1f632a92863d49be55",
+    "structure-tree.json": "ecd97803bff0ad1afde3d08518e434e309063705e7b6074516670cc9789adcfe",
+    "structure-counts.json": "42949a6a70e389eba937ab4da637df22ed9ef1d78008c4492cab1405787ddc46",
+    "structure-treecounts.json": "d486acee608b142ea72af871d84af45bdade54bf51bd4ba4d7d94dec39a856f9",
+    "desert-timing.json": "cdc0fcb66b3eb03f3541e83eb194aee2fca2e5becfb82a81adbf42f61068eca0",
+    "desert-host.json": "9853ac633144b78e3b1f7c4dede5496391485dd39fbdbeba92ca6f7b5aec417c",
+    "desert-tree.json": "7a2229b4ac57fd7ec76bc1ccc7c8ae5fbdcab7723b71eea5a53e8fba6d3ed0ba",
+    "desert-counts.json": "6c0fe4d3a074d03d70f75997584bae9b5aaccc0803f6bfd5ec99b7e84b4dcf04"
+  },
+  "structure": {
+    "size": "160x240",
+    "look": "AgX",
+    "ui": {
+      "intervals": 24,
+      "matchingFrames": [
+        185,
+        208
+      ],
+      "fps": 5.016
+    },
+    "timing": {
+      "base": {
+        "n": 10,
+        "medianMs": 189.8,
+        "gpuTraceMedianMs": 120.652,
+        "rgbMatches": "12/12"
+      },
+      "quarter": {
+        "n": 8,
+        "medianMs": 37,
+        "gpuTraceMedianMs": 18.809,
+        "rgbMatches": "0/10"
+      },
+      "half": {
+        "n": 10,
+        "medianMs": 58.6,
+        "gpuTraceMedianMs": 34.079,
+        "rgbMatches": "0/12"
+      },
+      "double": {
+        "n": 5,
+        "medianMs": 674.7,
+        "gpuTraceMedianMs": 436.47,
+        "rgbMatches": "0/7"
+      },
+      "one-bounce": {
+        "n": 10,
+        "medianMs": 128.7,
+        "gpuTraceMedianMs": 60.162,
+        "rgbMatches": "0/12"
+      },
+      "single": {
+        "n": 10,
+        "medianMs": 154.6,
+        "gpuTraceMedianMs": 91.357,
+        "rgbMatches": "12/12"
+      },
+      "control": {
+        "n": 10,
+        "medianMs": 187.3,
+        "gpuTraceMedianMs": 119.177,
+        "rgbMatches": "12/12"
+      }
+    },
+    "baseRgbSequenceSha256": "f2d676afd2718242b85bd2989b0cff0ca0a50902cddee26646a49558fc896ebb",
+    "meanMs": {
+      "n": 10,
+      "elapsed": 192.28,
+      "gpuGuide": 16.338,
+      "gpuTransport": 104.294,
+      "traceResidual": 27.828,
+      "restore": 20.14,
+      "display": 14.85,
+      "other": 8.83,
+      "withinTraceResidual": {
+        "dispatchMinusGpu": 7.548,
+        "film": 20.28
+      },
+      "withinRestore": {
+        "motion": 1.18,
+        "temporal": 12.18,
+        "gpuSpatial": 4.332
+      },
+      "withinDisplay": {
+        "default": 14.85,
+        "look": 0
+      }
+    },
+    "host": {
+      "base": {
+        "n": 10,
+        "medianMs": 195.8,
+        "gpuTraceMedianMs": 122.552,
+        "checksMedianMs": 14.45,
+        "displayMedianMs": 14.3,
+        "rgbMatches": "12/12"
+      },
+      "finite": {
+        "n": 10,
+        "medianMs": 180.4,
+        "gpuTraceMedianMs": 120.75,
+        "checksMedianMs": 1.6,
+        "displayMedianMs": 14.6,
+        "rgbMatches": "12/12"
+      },
+      "combined": {
+        "n": 10,
+        "medianMs": 142.5,
+        "gpuTraceMedianMs": 92.209,
+        "checksMedianMs": 1.6,
+        "displayMedianMs": 14.95,
+        "rgbMatches": "12/12"
+      },
+      "control": {
+        "n": 10,
+        "medianMs": 188.85,
+        "gpuTraceMedianMs": 120.553,
+        "checksMedianMs": 14.05,
+        "displayMedianMs": 14.55,
+        "rgbMatches": "12/12"
+      }
+    },
+    "tree": {
+      "base": {
+        "n": 10,
+        "medianMs": 190.35,
+        "gpuTraceMedianMs": 119.898,
+        "rgbMatches": "12/12"
+      },
+      "leaf2": {
+        "n": 10,
+        "medianMs": 144.25,
+        "gpuTraceMedianMs": 77.988,
+        "rgbMatches": "12/12"
+      },
+      "sah8": {
+        "n": 10,
+        "medianMs": 135.25,
+        "gpuTraceMedianMs": 66.486,
+        "rgbMatches": "12/12"
+      },
+      "sah2": {
+        "n": 10,
+        "medianMs": 122.55,
+        "gpuTraceMedianMs": 56.951,
+        "rgbMatches": "12/12"
+      },
+      "combined": {
+        "n": 10,
+        "medianMs": 93.4,
+        "gpuTraceMedianMs": 42.369,
+        "rgbMatches": "12/12"
+      },
+      "control": {
+        "n": 10,
+        "medianMs": 187.2,
+        "gpuTraceMedianMs": 119.079,
+        "rgbMatches": "12/12"
+      }
+    },
+    "counts": {
+      "b3": {
+        "n": 4,
+        "guide": [
+          313.518,
+          235.657,
+          27.192,
+          1
+        ],
+        "transport": [
+          861.007,
+          604.439,
+          87.979,
+          4.065
+        ]
+      },
+      "b1": {
+        "n": 4,
+        "guide": [
+          313.518,
+          235.657,
+          27.192,
+          1
+        ],
+        "transport": [
+          526.867,
+          380.702,
+          50.431,
+          2.068
+        ]
+      }
+    },
+    "treecounts": {
+      "base": {
+        "n": 4,
+        "guide": [
+          313.518,
+          235.657,
+          27.192,
+          1
+        ],
+        "transport": [
+          861.007,
+          604.439,
+          87.979,
+          4.065
+        ]
+      },
+      "sah2": {
+        "n": 4,
+        "guide": [
+          188.61,
+          60.881,
+          59.083,
+          1
+        ],
+        "transport": [
+          446.874,
+          136.13,
+          137.172,
+          4.065
+        ]
+      }
+    }
+  },
+  "desert": {
+    "size": "344x144",
+    "look": "amber -4 EV",
+    "ui": {
+      "intervals": 24,
+      "matchingFrames": [
+        185,
+        208
+      ],
+      "fps": 7.418
+    },
+    "timing": {
+      "base": {
+        "n": 10,
+        "medianMs": 133.5,
+        "gpuTraceMedianMs": 30.343,
+        "rgbMatches": "12/12"
+      },
+      "quarter": {
+        "n": 8,
+        "medianMs": 26.2,
+        "gpuTraceMedianMs": 5.571,
+        "rgbMatches": "0/10"
+      },
+      "half": {
+        "n": 10,
+        "medianMs": 47.5,
+        "gpuTraceMedianMs": 11.567,
+        "rgbMatches": "0/12"
+      },
+      "double": {
+        "n": 5,
+        "medianMs": 449.9,
+        "gpuTraceMedianMs": 71.827,
+        "rgbMatches": "0/7"
+      },
+      "one-bounce": {
+        "n": 10,
+        "medianMs": 130.65,
+        "gpuTraceMedianMs": 27.361,
+        "rgbMatches": "0/12"
+      },
+      "single": {
+        "n": 10,
+        "medianMs": 106.95,
+        "gpuTraceMedianMs": 10.682,
+        "rgbMatches": "12/12"
+      },
+      "control": {
+        "n": 10,
+        "medianMs": 131.3,
+        "gpuTraceMedianMs": 28.639,
+        "rgbMatches": "12/12"
+      }
+    },
+    "baseRgbSequenceSha256": "d0c7a76a8a4dfdceda448dbec6a42e433e1abbbb32f8afe5b676466c1fd94baf",
+    "meanMs": {
+      "n": 10,
+      "elapsed": 137.01,
+      "gpuGuide": 8.998,
+      "gpuTransport": 21.712,
+      "traceResidual": 35.78,
+      "restore": 18.9,
+      "display": 40.41,
+      "other": 11.21,
+      "withinTraceResidual": {
+        "dispatchMinusGpu": 10.47,
+        "film": 25.31
+      },
+      "withinRestore": {
+        "motion": 0.77,
+        "temporal": 10.94,
+        "gpuSpatial": 2.438
+      },
+      "withinDisplay": {
+        "default": 19.13,
+        "look": 21.28
+      }
+    },
+    "host": {
+      "base": {
+        "n": 10,
+        "medianMs": 135.3,
+        "gpuTraceMedianMs": 30.278,
+        "checksMedianMs": 17.95,
+        "displayMedianMs": 40.25,
+        "rgbMatches": "12/12"
+      },
+      "finite": {
+        "n": 10,
+        "medianMs": 116.7,
+        "gpuTraceMedianMs": 29.59,
+        "checksMedianMs": 2.1,
+        "displayMedianMs": 40.3,
+        "rgbMatches": "12/12"
+      },
+      "grade": {
+        "n": 10,
+        "medianMs": 113.7,
+        "gpuTraceMedianMs": 29.295,
+        "checksMedianMs": 18,
+        "displayMedianMs": 21.25,
+        "rgbMatches": "12/12"
+      },
+      "combined": {
+        "n": 10,
+        "medianMs": 71.55,
+        "gpuTraceMedianMs": 11.239,
+        "checksMedianMs": 2,
+        "displayMedianMs": 20.75,
+        "rgbMatches": "12/12"
+      },
+      "control": {
+        "n": 10,
+        "medianMs": 134.9,
+        "gpuTraceMedianMs": 29.655,
+        "checksMedianMs": 18.2,
+        "displayMedianMs": 40.35,
+        "rgbMatches": "12/12"
+      }
+    },
+    "tree": {
+      "base": {
+        "n": 10,
+        "medianMs": 132.45,
+        "gpuTraceMedianMs": 28.836,
+        "rgbMatches": "12/12"
+      },
+      "sah2": {
+        "n": 10,
+        "medianMs": 125.1,
+        "gpuTraceMedianMs": 22.446,
+        "rgbMatches": "12/12"
+      },
+      "combined": {
+        "n": 10,
+        "medianMs": 67.6,
+        "gpuTraceMedianMs": 9.077,
+        "rgbMatches": "12/12"
+      }
+    },
+    "counts": {
+      "b3": {
+        "n": 4,
+        "guide": [
+          28.467,
+          38.757,
+          9.408,
+          1
+        ],
+        "transport": [
+          51.893,
+          79.691,
+          18.312,
+          1.689
+        ]
+      },
+      "b1": {
+        "n": 4,
+        "guide": [
+          28.467,
+          38.757,
+          9.408,
+          1
+        ],
+        "transport": [
+          50.834,
+          77.415,
+          17.69,
+          1.656
+        ]
+      }
+    }
+  }
+}

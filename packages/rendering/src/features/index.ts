@@ -70,6 +70,7 @@ export { accumulateOverTime } from './common/accumulate'
 export { temporalModules, temporalSlots } from './common/temporal'
 
 export { characterGeometry } from './geometry/character'
+export { surfaceObservation } from './geometry/observation'
 export {
   far,
   farFrame,

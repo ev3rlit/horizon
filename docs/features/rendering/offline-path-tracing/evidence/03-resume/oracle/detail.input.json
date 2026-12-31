@@ -1,0 +1,22 @@
+{
+  "name": "detail",
+  "frame": {
+    "sourceKey": "26aa8bb136a585d9bf75fcd91d2c8fd3224109682cce285dd2917ae3c06ce02b",
+    "viewKey": "2bc00ca87cb8884cd1cc4ca8b0ba09bd5a35792d3b8da23583d4506dd3dafdc8",
+    "time": 7.68,
+    "size": [
+      950,
+      1330
+    ]
+  },
+  "sha256": "7b046567fb8af8a133034235c53416b179f8219b51e71ae4a9980e01ad032c05",
+  "pixels": 1698,
+  "areas": {
+    "left": 561,
+    "right": 561,
+    "seam": 576
+  },
+  "meshCount": 10,
+  "instances": 1593,
+  "ids": "56b29ecc18817505d24f1e5ac6a7f33a00311b73d9fa99faeb443af85ab4d253"
+}

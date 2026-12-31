@@ -1,0 +1,2 @@
+survey.structure 3946 14 OK
+survey.desert 1593 7 OK

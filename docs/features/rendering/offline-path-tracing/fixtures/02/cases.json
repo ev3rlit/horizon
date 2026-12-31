@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "metal": {
+    "normalView": true,
+    "environment": 1,
+    "roughness": 0.5,
+    "f0": [0.95, 0.64, 0.25]
+  },
+  "diffuse": {
+    "rho": 0.18,
+    "environment": 1,
+    "normalLux": 100,
+    "cd": 80,
+    "rectM": [2, 4]
+  },
+  "slit": {
+    "receiver": [1, 0.5, 0],
+    "receiverNormal": [-1, 0, 0],
+    "floorY": 0,
+    "lightY": 1,
+    "halfExtent": 0.2,
+    "lightRGB": [6500, 3705, 1547],
+    "floorRho": 0.8,
+    "receiverRho": 0.6,
+    "blockerX": 0.5,
+    "halfZ": 0.25,
+    "upper": [0.66, 0.85],
+    "lower": [0.15, 0.34]
+  },
+  "panel": {
+    "baseM": [
+      [0, 0, 0],
+      [1, 0, 0],
+      [1, 1, 0],
+      [0, 1, 0]
+    ],
+    "diagonal": [0, 2],
+    "centerM": [0.5, 0.5, 0],
+    "wear": [0, 0.5, 1],
+    "amplitudeM": 0.002,
+    "datumM": -0.002,
+    "filterM": 0.0005,
+    "slantStartM": [0.1, 0.5, 0.396],
+    "slantDirection": [1, 0, -1],
+    "cutout": [0, 0.499, 0.5, 1]
+  },
+  "mirror": {
+    "eye": [0, 0, 0],
+    "incoming": [0, 0, -1],
+    "planePoint": [0, 0, -4],
+    "planeNormal": [1, 0, 1],
+    "targetX": 6
+  },
+  "frame": {
+    "n": 184,
+    "fps": 24,
+    "spp": 64,
+    "startSPP": 16,
+    "r": [1, 2, 3, 4],
+    "g": 0.5
+  },
+  "pairs": [-0.5, 0.5, -0.5, 0.5, -0.5, 0.5, -0.5, 0.5]
+}

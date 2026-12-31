@@ -1,0 +1,264 @@
+{
+  "options": {
+    "api": "webgpu",
+    "shot": "structure",
+    "mode": "partition",
+    "size": [
+      1280,
+      1920
+    ],
+    "start": -1,
+    "count": 1,
+    "spp": 1,
+    "zone": "all",
+    "regions": [
+      null
+    ],
+    "seeds": [
+      1306
+    ]
+  },
+  "results": [
+    {
+      "api": "webgpu",
+      "shot": "structure",
+      "frame": -1,
+      "partition": {
+        "split": "midpoint",
+        "leaf": 8
+      },
+      "spp": 1,
+      "seed": 1306,
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "key": "f3f6e929367599682155289d8276912c4a108e03c286541ca22a9c7fe9b57218",
+      "size": [
+        1280,
+        1920
+      ],
+      "paths": 2457600,
+      "hit": 2433109,
+      "mean": [
+        36.56349059652293,
+        5.013155413285853,
+        1.2222128661032348
+      ],
+      "layers": {
+        "emission": "3e878600bd956964564bfe299a9110412fdd8e69247ed1af11b1e88b02140930",
+        "direct": "39129794b6732a566b556bbc474d3094292577f156e0907af2f234820e3d48dd",
+        "indirect": "a59ac99bb4d0b25b6cfdb2c4cf8432eb954c3f77a9be246009eda109632bc330",
+        "depth": "2d23cc43c2cec0f00f2ab9c92a88dbf62eb799c86bdc69cf28380147daf710e3",
+        "instance": "ddf5d3d73cc6e942e20349430f41d5859988b8bec68ee08e495bd9fa63127893",
+        "counts": "49b7e547c2a8f4662cbc71a0344dc12d88a310c11fe154fbbf24ff09d64229bf",
+        "rgb": "10c195a57e0c77ab7061a2d3eb8ad8d6b46abee38a499a5165691c92161aaa06"
+      },
+      "differences": {
+        "ids": 0,
+        "depthErrors": 0,
+        "channels": 0,
+        "peakDepth": 0,
+        "peakCode": 0
+      },
+      "changed": [],
+      "stats": {
+        "uploads": 1,
+        "bytes": 370747280,
+        "submissions": 75,
+        "builds": 19,
+        "triangles": 2220264,
+        "dispatches": 300,
+        "readbacks": 75,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 892.6000000238419,
+        "traceMs": 6304.5,
+        "restoreMs": 951.1999999880791,
+        "totalMs": 8800.800000011921
+      },
+      "buildMs": 183.39999997615814,
+      "elapsed": 8984.399999976158
+    },
+    {
+      "api": "webgpu",
+      "shot": "structure",
+      "frame": -1,
+      "partition": {
+        "split": "midpoint",
+        "leaf": 2
+      },
+      "spp": 1,
+      "seed": 1306,
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "key": "f3f6e929367599682155289d8276912c4a108e03c286541ca22a9c7fe9b57218",
+      "size": [
+        1280,
+        1920
+      ],
+      "paths": 2457600,
+      "hit": 2433109,
+      "mean": [
+        36.56349059652293,
+        5.013155413285853,
+        1.2222128661032348
+      ],
+      "layers": {
+        "emission": "3e878600bd956964564bfe299a9110412fdd8e69247ed1af11b1e88b02140930",
+        "direct": "39129794b6732a566b556bbc474d3094292577f156e0907af2f234820e3d48dd",
+        "indirect": "a59ac99bb4d0b25b6cfdb2c4cf8432eb954c3f77a9be246009eda109632bc330",
+        "depth": "2d23cc43c2cec0f00f2ab9c92a88dbf62eb799c86bdc69cf28380147daf710e3",
+        "instance": "ddf5d3d73cc6e942e20349430f41d5859988b8bec68ee08e495bd9fa63127893",
+        "counts": "49b7e547c2a8f4662cbc71a0344dc12d88a310c11fe154fbbf24ff09d64229bf",
+        "rgb": "10c195a57e0c77ab7061a2d3eb8ad8d6b46abee38a499a5165691c92161aaa06"
+      },
+      "differences": {
+        "ids": 0,
+        "depthErrors": 0,
+        "channels": 0,
+        "peakDepth": 0,
+        "peakCode": 0
+      },
+      "changed": [],
+      "stats": {
+        "uploads": 1,
+        "bytes": 370849232,
+        "submissions": 75,
+        "builds": 19,
+        "triangles": 2220264,
+        "dispatches": 300,
+        "readbacks": 75,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 5.800000011920929,
+        "traceMs": 3922.300000011921,
+        "restoreMs": 926.1000000238419,
+        "totalMs": 5522.800000011921
+      },
+      "buildMs": 150.29999995231628,
+      "elapsed": 5673.199999988079
+    },
+    {
+      "api": "webgpu",
+      "shot": "structure",
+      "frame": -1,
+      "partition": {
+        "split": "sah",
+        "leaf": 8
+      },
+      "spp": 1,
+      "seed": 1306,
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "key": "f3f6e929367599682155289d8276912c4a108e03c286541ca22a9c7fe9b57218",
+      "size": [
+        1280,
+        1920
+      ],
+      "paths": 2457600,
+      "hit": 2433109,
+      "mean": [
+        36.56349059652293,
+        5.013155413285853,
+        1.2222128661032348
+      ],
+      "layers": {
+        "emission": "3e878600bd956964564bfe299a9110412fdd8e69247ed1af11b1e88b02140930",
+        "direct": "39129794b6732a566b556bbc474d3094292577f156e0907af2f234820e3d48dd",
+        "indirect": "a59ac99bb4d0b25b6cfdb2c4cf8432eb954c3f77a9be246009eda109632bc330",
+        "depth": "2d23cc43c2cec0f00f2ab9c92a88dbf62eb799c86bdc69cf28380147daf710e3",
+        "instance": "ddf5d3d73cc6e942e20349430f41d5859988b8bec68ee08e495bd9fa63127893",
+        "counts": "49b7e547c2a8f4662cbc71a0344dc12d88a310c11fe154fbbf24ff09d64229bf",
+        "rgb": "10c195a57e0c77ab7061a2d3eb8ad8d6b46abee38a499a5165691c92161aaa06"
+      },
+      "differences": {
+        "ids": 0,
+        "depthErrors": 0,
+        "channels": 0,
+        "peakDepth": 0,
+        "peakCode": 0
+      },
+      "changed": [],
+      "stats": {
+        "uploads": 1,
+        "bytes": 370750480,
+        "submissions": 75,
+        "builds": 19,
+        "triangles": 2220264,
+        "dispatches": 300,
+        "readbacks": 75,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 5.699999988079071,
+        "traceMs": 3332.199999988079,
+        "restoreMs": 917.4000000357628,
+        "totalMs": 4888.099999964237
+      },
+      "buildMs": 148.30000001192093,
+      "elapsed": 5036.399999976158
+    },
+    {
+      "api": "webgpu",
+      "shot": "structure",
+      "frame": -1,
+      "partition": {
+        "split": "sah",
+        "leaf": 2
+      },
+      "spp": 1,
+      "seed": 1306,
+      "sourceKey": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "viewKey": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "key": "f3f6e929367599682155289d8276912c4a108e03c286541ca22a9c7fe9b57218",
+      "size": [
+        1280,
+        1920
+      ],
+      "paths": 2457600,
+      "hit": 2433109,
+      "mean": [
+        36.56349059652293,
+        5.013155413285853,
+        1.2222128661032348
+      ],
+      "layers": {
+        "emission": "3e878600bd956964564bfe299a9110412fdd8e69247ed1af11b1e88b02140930",
+        "direct": "39129794b6732a566b556bbc474d3094292577f156e0907af2f234820e3d48dd",
+        "indirect": "a59ac99bb4d0b25b6cfdb2c4cf8432eb954c3f77a9be246009eda109632bc330",
+        "depth": "2d23cc43c2cec0f00f2ab9c92a88dbf62eb799c86bdc69cf28380147daf710e3",
+        "instance": "ddf5d3d73cc6e942e20349430f41d5859988b8bec68ee08e495bd9fa63127893",
+        "counts": "49b7e547c2a8f4662cbc71a0344dc12d88a310c11fe154fbbf24ff09d64229bf",
+        "rgb": "10c195a57e0c77ab7061a2d3eb8ad8d6b46abee38a499a5165691c92161aaa06"
+      },
+      "differences": {
+        "ids": 0,
+        "depthErrors": 0,
+        "channels": 0,
+        "peakDepth": 0,
+        "peakCode": 0
+      },
+      "changed": [],
+      "stats": {
+        "uploads": 1,
+        "bytes": 370857104,
+        "submissions": 75,
+        "builds": 19,
+        "triangles": 2220264,
+        "dispatches": 300,
+        "readbacks": 75,
+        "accepted": 0,
+        "historyLength": 0,
+        "bindMs": 5.899999976158142,
+        "traceMs": 2806.399999976158,
+        "restoreMs": 820.8000000119209,
+        "totalMs": 4404.5
+      },
+      "buildMs": 151.10000002384186,
+      "elapsed": 4555.600000023842
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "bundle": "3a64461d97f2d29bb63f14da3c0ca17376ed6ce183f7149cef3b16fb81d87851",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113"
+}

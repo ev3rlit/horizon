@@ -1,0 +1,130 @@
+{
+  "schema": "independent.reference.1",
+  "format": "pixel-major 9 x binary64le, emission direct indirect",
+  "implementation": "977a5394106f6faa755dfb2aab5c236cf99dcb94148be17616f4a028ac5f9dcb",
+  "reference": {
+    "seeds": [
+      50111,
+      50123
+    ],
+    "sppEach": 8192,
+    "maxSplitNRMSE": 0.03,
+    "maxSplitBias": 0.005
+  },
+  "results": {
+    "structure": {
+      "input": "7452d5f4f3cef4cdfb7545fc5143dae7058a3eb239d3e8e2f482461bdbe01b47",
+      "center": "b77f48fa16346d7f0c997fb70920ff220b0333f72d74b90d3148049fd5878f96",
+      "halves": [
+        "547885c82f9e3bc39c72e679ab3b30b20482d3a4905c767b700f140671761cd5",
+        "ab118f9d9b43aa97966e83c668ec8e10703fa99d90fafc2e8f33e287f802ef64"
+      ],
+      "mean": "b09db9b7f9a479a3ac3fe2e3e344b18a2d04df30adb1f2c7ba0c72cf7cf7729e",
+      "zones": {
+        "wall": {
+          "rmse": 0.10149222735637886,
+          "nrmse": 0.0041170891112479405,
+          "bias": -0.00038205162133263547,
+          "Y": 11.044040069789844,
+          "stable": true
+        },
+        "ring": {
+          "rmse": 0.36894392164575085,
+          "nrmse": 0.0017078610987931256,
+          "bias": -0.00000936009261537602,
+          "Y": 146.51491013825097,
+          "stable": true
+        },
+        "bridge": {
+          "rmse": 0.37850028964738774,
+          "nrmse": 0.039054707265683525,
+          "bias": -0.0029088409099812663,
+          "Y": 4.633448076534598,
+          "stable": false
+        }
+      }
+    },
+    "desert": {
+      "input": "b5069e1d7a19b81b5075e540af9af3eeea27acfd993a710ddc2aa825f71241bc",
+      "center": "6ac1880cd755403c48cbcba058b40be0a004f070ed1e052297dd57ec4e2fe469",
+      "halves": [
+        "ffb776593787ca72f55fb668c29058308cd60ddb622750c7fedd33ab7dec5f4f",
+        "e7166af6080cd1e830e39aeccba5fb5775ae3642a2d97b1a563bfd94863bcfb6"
+      ],
+      "mean": "b03cc7c86e08ed26e69eaab667d0a8b730e43041381f6b2daa470ace5435e8ae",
+      "zones": {
+        "shoulder": {
+          "rmse": 0.40906725227669366,
+          "nrmse": 0.0068615668515184065,
+          "bias": -0.000020830128173533113,
+          "Y": 58.34356310652298,
+          "stable": true
+        },
+        "sand": {
+          "rmse": 1.1269903214754335,
+          "nrmse": 0.00487799553645085,
+          "bias": -0.0002080203140170609,
+          "Y": 219.1500964118154,
+          "stable": true
+        },
+        "front": {
+          "rmse": 0.8278819287598717,
+          "nrmse": 0.0025478506235812612,
+          "bias": -0.0000032927212137273442,
+          "Y": 303.9804354447668,
+          "stable": true
+        }
+      }
+    },
+    "detail": {
+      "input": "7b046567fb8af8a133034235c53416b179f8219b51e71ae4a9980e01ad032c05",
+      "center": "eba7e04867d1c109f401ff7c4dcfe3820fda5bcb80be28578d95550bd544c2fc",
+      "halves": [
+        "e8b23c9507153522b5c5f66cd996b3bcca10aa789c962e642dbff362f09d2705",
+        "2e467ce1f808b0af7cc61ab5f9c86c961121239f1b36caa07d6472558b4619f2"
+      ],
+      "mean": "1b8a3a82b26894769fa627cffa9f46434fa1356b17a16871a86c452f0adf185f",
+      "zones": {
+        "left": {
+          "rmse": 0.8047521196693961,
+          "nrmse": 0.010513083554557564,
+          "bias": -0.000613906274311905,
+          "Y": 75.0276842312217,
+          "stable": true
+        },
+        "right": {
+          "rmse": 0.4388590628164574,
+          "nrmse": 0.0020334958617975506,
+          "bias": 0.000029330177420088924,
+          "Y": 215.15369287844393,
+          "stable": true
+        },
+        "seam": {
+          "rmse": 1.2535217963527292,
+          "nrmse": 0.0009669654055175785,
+          "bias": -0.00013045114282196708,
+          "Y": 443.8726338978099,
+          "stable": true
+        }
+      }
+    },
+    "room": {
+      "input": "371aa8a97e5b59eea89b8119248b82ee5d92e75538184b3049750ab24d8731ad",
+      "center": "57ce8833ed96ef8f062f98ed0378ae21df7a12bbe0b290d777156f876214c911",
+      "halves": [
+        "aa11a6bc47b6f57dad72c772c7598b32bca2a4dc77f438afdfd2fc45c721352f",
+        "76ecf19278b7de660b2f3cf4cb13567cb24fadde1eddc37588ba3b59a751c2d0"
+      ],
+      "mean": "6995852e8f89c3ebe5cfe6dc11cbed0646172dc45dfe34055a6e9677f361d2a0",
+      "zones": {
+        "mask": {
+          "rmse": 0.004967420672167906,
+          "nrmse": 0.008858576842538506,
+          "bias": 0.00010640231372873044,
+          "Y": 0.5270164753689036,
+          "stable": true
+        }
+      }
+    }
+  }
+}

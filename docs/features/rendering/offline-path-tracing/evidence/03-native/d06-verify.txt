@@ -1,0 +1,65 @@
+red {
+  label: 'red',
+  scene: 'aeb7aa120b01efde8529742faeb01bb944cb9dca5c8d45f7f500d1e21b451c5e',
+  triangles: 36284,
+  samples: 442368,
+  mask: 78,
+  maskDigest: '12625df18c489b274f0793956ad949a6259ead86df37b5592783eb48125a33b3',
+  direct: [ 0.25964776923211297, 0.24804611205918908, 0.23012344572542248 ],
+  halfIndirect: [ 0.3975710161240069, 0.2439376948607189, 0.14738122523604177 ],
+  indirect: [ 0.40527049908242396, 0.2489456319508003, 0.14982352011623984 ],
+  total: [ 0.664918268314537, 0.49699174400998897, 0.37994696584166243 ],
+  audit: {
+    nonFinite: 0,
+    maxPassError: 1.7763568394002505e-15,
+    peak: 2.484477041514569
+  }
+}
+white {
+  label: 'white',
+  scene: 'ec65ff4c6477494107b1d14b424ad098874c7283a211128048e6253701d91df8',
+  triangles: 36284,
+  samples: 442368,
+  mask: 78,
+  maskDigest: '12625df18c489b274f0793956ad949a6259ead86df37b5592783eb48125a33b3',
+  direct: [ 0.25964776923211297, 0.24804611205918908, 0.23012344572542248 ],
+  halfIndirect: [ 0.4277219846985618, 0.2761126927248681, 0.16123083840412 ],
+  indirect: [ 0.43711594573417545, 0.2807306800934082, 0.16346073296112523 ],
+  total: [ 0.6967637149662883, 0.5287767921525972, 0.39358417868654766 ],
+  audit: {
+    nonFinite: 0,
+    maxPassError: 1.3322676295501878e-15,
+    peak: 2.5026525110332263
+  }
+}
+closed {
+  label: 'closed',
+  scene: 'e0de941ed305a3bf3ad903c64d1e46e96a84967ae0d8ac66e72bb736372d2d83',
+  triangles: 36296,
+  samples: 442368,
+  mask: 78,
+  maskDigest: '12625df18c489b274f0793956ad949a6259ead86df37b5592783eb48125a33b3',
+  direct: [ 0, 0, 0 ],
+  halfIndirect: [ 0, 0, 0 ],
+  indirect: [ 0, 0, 0 ],
+  total: [ 0, 0, 0 ],
+  audit: { nonFinite: 0, maxPassError: 0, peak: 0 }
+}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: reference.json differs from the captured result
+    at output (/Users/danghamo/Documents/gituhb/horizon/examples/rendering/demos/reference/compare.ts:133:12)
+    at <anonymous> (/Users/danghamo/Documents/gituhb/horizon/examples/rendering/demos/reference/compare.ts:137:1)
+    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '=='
+}
+
+Node.js v22.16.0

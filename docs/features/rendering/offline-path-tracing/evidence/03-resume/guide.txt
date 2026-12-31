@@ -1,0 +1,12 @@
+{
+  viewKey: 'd0e95fc30f05bf9376ec0789f2c3a9485567ad996283f0e750e01c5b16b70725',
+  newPaths: 46080,
+  bytes: 2880
+}
+{
+  signature: 'cd06816b10ecf325b63ee3b39b11c70e58ca9eaf509e0937c64c3dbfbb6fc945',
+  vertices: 745696,
+  triangles: 1456834,
+  instancedVertices: 1190302,
+  instancedTriangles: 2278970
+} 8

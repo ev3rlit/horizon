@@ -1,0 +1,23 @@
+{
+  "scope": "Automated player test only. No viewer responses.",
+  "chrome": "159.0.8154.113",
+  "errors": [],
+  "played": [
+    {
+      "video": "A.mp4",
+      "width": 1024,
+      "height": 1536,
+      "normalRate": true,
+      "muted": true,
+      "ended": true
+    },
+    {
+      "video": "B.mp4",
+      "width": 1940,
+      "height": 812,
+      "normalRate": true,
+      "muted": true,
+      "ended": true
+    }
+  ]
+}
