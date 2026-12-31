@@ -10,7 +10,8 @@
   "exports": {
     "./dom": "./dist/dom.js",
     "./react-dom": "./dist/react-dom.js",
-    "./canvas": "./dist/canvas-v3.js",
+    "./canvas": "./dist/canvas.js",
+    "./keyboard": "./dist/keyboard.js",
     "./gpu": "./dist/gpu.js",
     "./preview": "./dist/preview.js",
     "./portable": "./dist/portable.js",

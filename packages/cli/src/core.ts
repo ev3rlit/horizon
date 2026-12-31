@@ -1,4 +1,7 @@
 // Host-neutral repository imports. build.mjs links these and core-node.ts to public exports.
+export * as input from '../../engine/src/input/index.js'
+export * as device from '../../engine/src/device/index.js'
+export type { Session as InputSession, Permission as InputPermission } from '../../engine/src/input/index.js'
 export {
   asIssue,
   EngineFault,

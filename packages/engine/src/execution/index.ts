@@ -4,6 +4,16 @@
  */
 export type * from './types.js'
 export { compileExecution } from './plan.js'
+export {
+  capture,
+  restore,
+  bundleSchema,
+  type Boundary,
+  type Bundle,
+  type Contributor,
+  type Receiver,
+  type Candidate,
+} from './bundle.js'
 export type * from './batch-types.js'
 export { createExecutionHost } from './batch.js'
 export { executionWorker } from './batch-worker.js'

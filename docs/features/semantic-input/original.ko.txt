@@ -1,0 +1,2043 @@
+Semantic Input System — 설계 및 개발 제안서
+
+항목	내용
+대상	Everlight Engine
+기능명	Semantic Input System
+약칭	Semantic Input
+문서 목적	신규 기능 설계 및 개발 요구사항 정의
+참조 아키텍처	Unreal Engine Enhanced Input
+설계 철학	Declarative, Functional Composition, Data Driven
+선행 기반	IR, Operation, Collection, Query, Reactive Runtime
+후속 개발	Remote Runtime, Remote Play, AI Remote Control
+
+1. 제안 배경
+
+Semantic Input System은 물리적 또는 가상 입력 소스에서 발생한 신호를 선언된 규칙에 따라 해석하고, 게임플레이에서 사용할 수 있는 의미적 입력으로 변환하는 시스템이다.
+
+Unreal Engine의 Enhanced Input이 제공하는 의존성 분리 구조를 참고하되, 이를 Everlight의 선언형 아키텍처와 함수 합성 기반 실행 모델에 통합한다.
+
+본 시스템은 키보드, 마우스, 게임패드 등의 입력 장치에 종속되지 않으며, 사용자 정의 장치, AI 에이전트, 테스트 시나리오, 리플레이 및 향후 네트워크 입력까지 수용할 수 있는 구조를 제공해야 한다.
+
+입력 시스템의 목적은 물리적인 신호를 처리하는 것이 아니라, 신호를 의미적 의도로 해석하는 것이다.
+
+1.1 구현 시 주의사항
+
+본 문서에 명시된 함수명, 패키지명, 타입명 및 API Signature는 설계 의도를 전달하기 위한 예시다. 실제 Everlight에 구현된 함수 및 패키지 이름과 다를 수 있음을 감안하여 검토해야 한다.
+
+개발 담당자는 기존 코드베이스와 API Documentation, Capability Registry를 먼저 조사해야 한다.
+
+기존 기능으로 충족할 수 있는 요구사항은 재사용하고, 부족한 기능은 확장하며, 존재하지 않는 기능은 신규 개발 대상으로 분류한다.
+
+본 문서에서 명시하는 시스템 역량은 모두 개발 대상이다. 단, Remote Runtime과 관련된 네트워크 전송 및 원격 제어 인프라는 후속 개발 범위로 분리한다.
+
+2. 설계 목표
+
+핵심 목표	설명
+Semantic Independence	게임플레이와 물리적 입력의 분리
+Source Agnosticism	입력 출처에 종속되지 않는 해석
+Declarative Mapping	입력과 의미의 관계를 데이터로 선언
+Functional Composition	최소 연산 단위의 합성
+Data-driven Activation	데이터 및 Query 기반 활성화
+Strong Typing	강타입 및 문자열 기반 선언 지원
+Plan–Execution Separation	입력 선언과 실제 평가 분리
+Runtime Editability	실행 중 입력 규칙 수정
+Explicit State	시간 및 상태 의존성의 명시적 관리
+Deterministic Evaluation	동일 조건에서 평가 결과 재현
+Observable Causality	입력 해석의 인과관계 관측
+Extensibility	새로운 장치 및 입력 규칙 확장
+
+3. 전체 아키텍처
+
+Semantic Input은 네 가지 계층으로 구성한다. 추가적인 기능은 이 계층을 확장하거나 기존 엔진의 범용 기능을 활용하는 방식으로 제공한다.
+
+1. Input Source
+
+입력은 어디에서 발생했는가?
+
+Keyboard
+
+Mouse
+
+Gamepad
+
+Touch
+
+XR
+
+AI
+
+Replay
+
+Network*
+
+2. Input Mapping
+
+입력을 어떻게 해석할 것인가?
+
+Context
+
+Transformation
+
+Predicate
+
+Temporal Pattern
+
+Aggregation
+
+Policy
+
+IR → Plan → Evaluation
+
+3. Semantic Input
+
+어떤 의미적 의도가 발생했는가?
+
+Move
+
+Look
+
+Jump
+
+Attack
+
+Interact
+
+Select
+
+Navigate
+
+Confirm
+
+Value · State · Event · Timestamp · Scope
+
+4. Gameplay
+
+의미적 입력에 어떻게 반응할 것인가?
+
+GAS
+
+ECS
+
+UI
+
+Camera
+
+Physics
+
+World
+
+* Network Input의 확장 경계는 이번에 설계하되, 실제 네트워크 전송 기능은 후속 개발한다.
+
+3.1 계층별 책임
+
+계층	책임	금지되는 의존성
+Input Source	신호 수집 및 정규화	게임플레이 의미
+Input Mapping	신호 해석 및 합성	구체적인 게임플레이 구현
+Semantic Input	의미적 의도 및 상태 제공	물리 장치 구현
+Gameplay	의도에 대한 반응	물리 키 및 매핑 구현
+
+3.2 핵심 설계 원칙
+
+입력은 사건이고, 매핑은 해석이며, Semantic Action은 의도이고, 게임플레이는 그에 대한 반응이다.
+
+Semantic Input이 발생했다고 해서 게임플레이의 실행이 보장되는 것은 아니다.
+
+Jump라는 의도가 발생하더라도 실제 점프 가능 여부는 GAS 또는 게임플레이 규칙이 판단해야 한다.
+
+4. 개발 범위
+
+이번 개발에서는 Semantic Input 자체의 완성도를 우선한다.
+
+기능	이번 개발 범위
+물리 입력 장치	포함
+사용자 정의 입력 장치	포함
+강타입 및 문자열 선언	포함
+Action 및 Mapping	포함
+Query 기반 Context 활성화	포함
+함수 합성 및 시간 패턴	포함
+가상 입력 및 AI 입력 주입	포함
+Recording / Replay	포함
+Multi Player / Multi World	포함
+Runtime Remapping	포함
+Progressive IR 편집	포함
+관측성 및 디버깅	포함
+Editor / CLI	포함
+네트워크 입력 확장 인터페이스	포함
+REST / WebSocket 서버	후속 개발
+화면 및 오디오 스트리밍	후속 개발
+원격 Query Gateway	후속 개발
+원격 기기 관리	후속 개발
+Remote Runtime / Remote Play	후속 개발
+
+가상 입력과 외부 입력 소스의 확장 경계를 이번에 제공함으로써, 향후 Remote Runtime 개발 시 Semantic Input의 핵심 구조를 변경하지 않아도 되도록 한다.
+
+5. 패키지 책임 및 의존성
+
+Gameplay / GAS
+
+ECS / World
+
+UI / Editor
+
+semantic-input
+
+Source · Action · Mapping · Context · Policy
+
+input-device
+
+math / vector
+
+logic
+
+temporal
+
+reactive
+
+collection
+
+query
+
+operation
+
+schema
+
+IR
+
+Registry
+
+Runtime
+
+화살표는 논리적인 의존 방향을 나타낸다.
+
+논리적 패키지	책임
+semantic-input	의미적 입력 선언 및 평가 정책
+input-device	장치 어댑터 및 채널
+math	수학적 값 변환
+vector	벡터 및 공간 연산
+logic	논리 및 비교 연산
+temporal	시간 및 사건 패턴
+reactive	상태 변화 및 반응형 관측
+collection	데이터 집계 및 선택
+query	데이터 조회 및 조건 평가
+operation	함수 합성 및 실행 계획
+schema	타입 및 데이터 스키마
+registry	Capability 및 스키마 등록
+ir	중간 표현 및 직렬화
+runtime	실행 및 상태 관리
+world	월드 격리
+ecs	엔티티 및 컴포넌트
+gas	게임플레이 능력 및 상태
+ui	UI 및 포커스
+observability	메트릭 및 트레이스
+storage	입력 기록 및 프로필 저장
+testing	테스트 및 검증
+editor	입력 선언 편집 및 시각화
+
+이 패키지 구분은 물리적인 패키지 분리를 강제하지 않는다.
+
+범용 연산 패키지는 Semantic Input에 역으로 의존해서는 안 된다.
+
+6. Input Source — 입력 출처
+
+6.1 입력 장치 및 채널 선언
+
+모든 입력 장치는 하나 이상의 입력 채널을 제공하는 데이터 소스로 추상화한다.
+
+소유 패키지	함수	역할
+input-device	device()	입력 장치 선언
+input-device	channel()	입력 채널 선언
+input-device	adapter()	실제 장치 어댑터 연결
+input-device	keyboard()	키보드 입력 참조
+input-device	keyboardCharacter()	논리적 키 참조
+input-device	mouse()	마우스 입력 참조
+input-device	gamepad()	게임패드 입력 참조
+input-device	touch()	터치 입력 참조
+input-device	pointer()	범용 포인터 참조
+input-device	sensor()	센서 입력 참조
+input-device	xr()	XR 입력 참조
+input-device	textInput()	텍스트 및 IME 입력
+semantic-input	source()	범용 입력 소스 참조
+semantic-input	virtual()	가상 입력 소스
+semantic-input	synthetic()	합성 입력 소스
+semantic-input	recorded()	기록된 입력 소스
+
+6.2 사용자 정의 장치
+
+const RacingWheel = device("RacingWheel", {
+    channels: {
+        steering: scalar(),
+        throttle: scalar(),
+        brake: scalar(),
+        gearUp: boolean(),
+        gearDown: boolean()
+    }
+})
+source(RacingWheel, "steering")
+source(RacingWheel, "throttle")
+
+장치의 선언과 실제 장치 수집 구현은 분리한다.
+
+새로운 장치가 추가되더라도 기존 Mapping 및 Gameplay의 구조를 수정할 필요가 없어야 한다.
+
+6.3 입력 데이터 조회
+
+소유 패키지	함수	역할
+reactive	value()	현재 입력값
+reactive	previous()	이전 입력값
+reactive	delta()	입력 변화량
+temporal	timestamp()	입력 발생 시각
+temporal	duration()	입력 유지 시간
+input-device	connected()	장치 연결 여부
+input-device	available()	장치 사용 가능 여부
+semantic-input	owner()	입력 소유자
+semantic-input	lastActive()	마지막 활성 소스
+semantic-input	deviceOf()	입력 장치 조회
+semantic-input	channelOf()	입력 채널 조회
+semantic-input	sources()	입력 소스 목록
+
+6.4 외부 입력 확장 인터페이스
+
+향후 네트워크, AI, 자동화 시스템 등이 입력을 공급할 수 있도록 표준 입력 수집 인터페이스를 개발해야 한다.
+
+Browser
+
+Native
+
+Virtual
+
+External
+
+Input Source Adapter Contract
+
+Identity · Channel · Value · Timestamp · Sequence
+
+Normalized Input Event Stream
+
+Semantic Input Runtime
+
+외부 입력 소스의 구현 방식이 Semantic Input Runtime에 영향을 주어서는 안 된다.
+
+7. 강타입 및 문자열 기반 선언
+
+7.1 동등한 선언 방식
+
+// 강타입
+keyboard(Key.Space)
+mouse(MouseButton.Left)
+gamepad(GamepadButton.South)
+// 문자열
+keyboard("Space")
+mouse("Left")
+gamepad("South")
+
+Strongly Typed Key.SpaceTypeScript / IDE
+
+String Based "Space"JSON / YAML / AI
+
+Canonical Reference keyboard.Space
+
+Schema / Registry Validation
+
+Semantic Input IR
+
+7.2 기본 제공 타입
+
+모든 타입은 논리적으로 input-device 패키지가 소유한다.
+
+타입	역할
+Key	물리적 키보드 키
+LogicalKey	논리적 키 값
+MouseButton	마우스 버튼
+MouseAxis	마우스 이동 및 스크롤
+GamepadButton	게임패드 버튼
+GamepadAxis	게임패드 아날로그 축
+TouchChannel	터치 위치 및 압력
+PointerButton	범용 포인터 버튼
+SensorChannel	센서 입력
+XRButton	XR 컨트롤러 버튼
+XRAxis	XR 컨트롤러 축
+HapticChannel	장치 피드백 출력
+
+7.3 TypeScript 타입 설계
+
+export const Key = {
+    W: "KeyW",
+    A: "KeyA",
+    S: "KeyS",
+    D: "KeyD",
+    Space: "Space",
+    Escape: "Escape"
+} as const
+export type Key = typeof Key[keyof typeof Key]
+keyboard(Key.W)
+keyboard("KeyW")
+keyboard("KeyWW") // Compile Error
+
+동적 문자열은 별도의 검증 경계를 통해 허용한다.
+
+source("keyboard", dynamicKey)
+
+Key | string과 같이 정적 타입 검증을 사실상 무력화하는 방식은 지양한다.
+
+7.4 물리 키와 논리 키 분리
+
+입력 종류	기준	활용
+Physical Key	키보드의 물리적 위치	캐릭터 이동
+Logical Key	키보드 레이아웃에 따른 값	단축키
+Text Input	IME를 포함한 문자 입력	채팅 및 텍스트 편집
+
+7.5 단일 스키마 원천
+
+Input Schema Registry
+
+장치 · 채널 · 타입 · 식별자 · 메타데이터
+
+TypeScript타입 및 자동완성
+
+JSON Schema데이터 선언 검증
+
+Editor입력 선택 및 편집
+
+CLICapability 조회
+
+DocumentationAPI 문서 생성
+
+Runtime동적 입력 검증
+
+스키마, 타입, 문서, 에디터 정보를 각각 독립적으로 유지보수하지 않도록 한다.
+
+8. Input Mapping — 입력 해석
+
+8.1 매핑 선언 및 변경
+
+소유 패키지	함수	역할
+semantic-input	semanticInput()	입력 시스템 구성
+semantic-input	mapping()	입력과 Action의 관계
+semantic-input	context()	매핑 집합 선언
+semantic-input	bind()	입력 연결
+semantic-input	rebind()	기존 연결 변경
+semantic-input	unbind()	기존 연결 제거
+operation	compose()	선언 합성
+operation	extend()	기존 선언 확장
+operation	override()	기존 선언 재정의
+operation	remove()	선언 요소 제거
+ir	patch()	IR 부분 변경
+
+mapping({
+    from: keyboard(Key.Space),
+    to: Jump,
+    trigger: pressed()
+})
+
+8.2 값 변환 — Transformation
+
+소유 패키지	함수	역할
+math	scale()	감도 및 배율 조절
+math	negate()	부호 반전
+math	invert()	범위 내 값 반전
+math	clamp()	값 범위 제한
+math	remap()	입력 범위 재매핑
+math	deadZone()	미세 입력 제거
+math	responseCurve()	비선형 감도
+math	quantize()	값 단계화
+math	threshold()	연속 입력 이산화
+math	lerp()	값 보간
+vector	swizzle()	벡터 축 재배치
+vector	normalize()	벡터 정규화
+vector	magnitude()	벡터 크기
+vector	clampMagnitude()	벡터 크기 제한
+vector	project()	축 또는 평면 투영
+vector	rotate()	방향 회전
+temporal	smooth()	시간적 평활화
+temporal	integrate()	시간적 누적
+temporal	differentiate()	시간적 변화율
+operation	pipe()	변환 파이프라인
+
+pipe(
+    deadZone(0.15),
+    responseCurve(2),
+    scale(1.2),
+    clamp(-1, 1)
+)
+
+Transformation Pipeline
+
+Raw Input
+
+0.75
+
+Dead Zone
+
+0.15
+
+Response Curve
+
+LinearQuadraticCubic
+
+Scale
+
+1.20x
+
+Raw
+
+0.75
+
+Dead Zone
+
+0.71
+
+Curve
+
+0.50
+
+Output
+
+0.60
+
+입력값 변환을 위해 별도의 Modifier 클래스 계층을 강제하지 않는다. 기존 범용 Operation의 합성으로 표현할 수 있어야 한다.
+
+9. Trigger — 상태 및 시간적 패턴
+
+9.1 상태 변화 연산
+
+소유 패키지	함수	역할
+reactive	pressed()	비활성에서 활성으로 전환
+reactive	released()	활성에서 비활성으로 전환
+reactive	down()	활성 상태 유지
+reactive	up()	비활성 상태 유지
+reactive	changed()	값 변경
+reactive	entered()	조건 또는 범위 진입
+reactive	exited()	조건 또는 범위 이탈
+reactive	crossed()	임계값 통과
+reactive	risingEdge()	상승 에지
+reactive	fallingEdge()	하강 에지
+reactive	toggle()	상태 전환
+
+9.2 시간적 패턴
+
+소유 패키지	함수	역할
+temporal	hold()	일정 시간 이상 유지
+temporal	tap()	제한 시간 내 입력 및 해제
+temporal	doubleTap()	연속 두 번 입력
+temporal	multiTap()	지정 횟수 반복
+temporal	pulse()	일정 간격 반복 발동
+temporal	sequence()	순서가 있는 사건 평가
+temporal	within()	제한 시간 내 조건 충족
+temporal	simultaneous()	허용 시간 내 동시 입력
+temporal	debounce()	불필요한 상태 변화 제거
+temporal	throttle()	발동 빈도 제한
+temporal	buffer()	입력 사건 보존
+temporal	delay()	평가 지연
+temporal	every()	주기적 평가
+temporal	until()	특정 조건까지 유지
+temporal	during()	지정 시간 동안 유지
+temporal	once()	한 번만 발동
+temporal	repeat()	반복 평가
+temporal	seconds()	시간 단위 선언
+temporal	ticks()	Tick 단위 선언
+
+9.3 논리 및 조건 연산
+
+소유 패키지	함수	역할
+logic	all()	모든 조건 충족
+logic	any()	하나 이상의 조건 충족
+logic	none()	모든 조건 불충족
+logic	not()	조건 반전
+logic	xor()	배타적 조건
+logic	equal()	값 비교
+logic	above()	임계값 초과
+logic	below()	임계값 미만
+logic	between()	범위 내 값
+logic	atLeast()	최솟값 이상
+logic	atMost()	최댓값 이하
+operation	when()	조건부 평가 및 실행
+operation	unless()	조건부 제외
+operation	otherwise()	대체 평가 및 실행
+
+all(
+    down(keyboard(Key.ShiftLeft)),
+    pressed(mouse(MouseButton.Left))
+)
+
+격투 게임의 커맨드 입력도 기존 연산으로 합성할 수 있어야 한다.
+
+within(
+    seconds(0.5),
+    sequence(
+        pressed(keyboard(Key.S)),
+        pressed(keyboard(Key.D)),
+        pressed(mouse(MouseButton.Left))
+    )
+)
+
+9.4 상태 기반 평가 모델
+
+시간적 연산은 이전 상태와 평가 시간에 의존한다.
+
+따라서 선언 자체는 불변의 IR로 유지하고, 평가 상태는 Runtime이 별도로 관리한다.
+
+evaluate(
+    operation,
+    input,
+    previousState,
+    clock
+)
+{
+    value: result,
+    nextState: updatedState,
+    events: emittedEvents
+}
+
+시간적 연산 내부의 숨겨진 전역 상태에 의존하지 않는다.
+
+10. Aggregation — 복수 입력 합성
+
+동일한 Action에 여러 입력 소스가 연결될 수 있으며, 최종 값을 어떻게 결정할지 선언할 수 있어야 한다.
+
+소유 패키지	함수	역할
+collection	sum()	입력값 합산
+collection	average()	평균값
+collection	min()	최솟값
+collection	max()	최댓값
+collection	maxBy()	지정 기준 최댓값
+collection	minBy()	지정 기준 최솟값
+collection	first()	첫 번째 입력
+collection	last()	마지막 입력
+collection	latest()	가장 최근 입력
+collection	weighted()	가중치 기반 집계
+collection	filter()	입력 선택
+collection	reduce()	사용자 정의 집계
+operation	combine()	구조적 합성
+math	blend()	입력값 혼합
+vector	vec2()	2차원 벡터 구성
+vector	vec3()	3차원 벡터 구성
+vector	maxMagnitude()	크기가 가장 큰 벡터 선택
+
+Semantic Action Aggregation
+
+Keyboard
+
+(0, 1.0)
+
+Gamepad
+
+(0.8, 0)
+
+SumAverageMaxClamp
+
+Move : Vector2
+
+(0.62, 0.78)
+
+Magnitude: 1.00
+
+action("Move", {
+    type: vector2(),
+    aggregate: pipe(
+        sum(),
+        clampMagnitude(1)
+    )
+})
+
+입력 소스의 추가와 집계 정책의 변경은 서로 독립적이어야 한다.
+
+11. Declarative Context — 선언형 활성화
+
+11.1 핵심 요구사항
+
+Context의 활성화 조건은 Gameplay Tag에 종속되어서는 안 된다.
+
+태그는 활성화 조건을 표현하는 가장 단순한 수단 중 하나다.
+
+엔진에서 조회할 수 있는 모든 유효한 데이터는 활성화 조건의 원천이 될 수 있어야 한다.
+
+Gameplay Tag
+
+ECS Query
+
+World Query
+
+UI State
+
+Attribute
+
+Metric Query
+
+Device State
+
+Temporal State
+
+Custom Data
+
+Query / Reactive Data
+
+Predicate Composition
+
+all · any · not · exists · equal · above
+
+Context Activation
+
+Active
+
+Inactive
+
+Context는 Boolean 결과를 생성하는 선언형 Operation을 활성화 규칙으로 참조한다.
+
+11.2 태그 기반 활성화
+
+context("Vehicle", {
+    active: hasTag("State.Driving"),
+    priority: 20,
+    mappings: vehicleMappings
+})
+
+11.3 ECS Query 기반 활성화
+
+context("Vehicle", {
+    active: pipe(
+        query("VehicleOccupancy"),
+        filter(
+            equal(
+                field("driver"),
+                currentPlayer()
+            )
+        ),
+        exists()
+    ),
+    priority: 20,
+    mappings: vehicleMappings
+})
+
+차량 탑승 데이터 자체가 활성화 조건의 원천이 된다.
+
+Context 활성화를 위해 별도의 상태 태그를 중복 관리할 필요가 없다.
+
+11.4 공간 Query 기반 활성화
+
+context("Interaction", {
+    active: pipe(
+        query("Interactable"),
+        filter(
+            withinDistance(currentPlayer(), 3)
+        ),
+        exists()
+    ),
+    priority: 30,
+    mappings: interactionMappings
+})
+
+11.5 UI Query 기반 활성화
+
+context("Inventory", {
+    active: pipe(
+        query("UI.Window"),
+        filter(
+            all(
+                equal(field("type"), "Inventory"),
+                equal(field("visible"), true),
+                equal(field("owner"), currentPlayer())
+            )
+        ),
+        exists()
+    ),
+    priority: 100,
+    mappings: inventoryMappings
+})
+
+UI가 직접 Context를 등록하거나 해제하지 않아도 UI 상태의 변경이 입력 해석에 반영된다.
+
+11.6 복합 활성화 규칙
+
+context("VehicleCombat", {
+    active: all(
+        isDriving,
+        hasAvailableVehicleWeapon,
+        not(isModalOpen),
+        above(attribute("Energy"), 0)
+    ),
+    priority: 50,
+    mappings: vehicleCombatMappings
+})
+
+Query, Tag, Attribute, 시간 조건 및 사용자 정의 데이터를 자유롭게 합성할 수 있어야 한다.
+
+11.7 활성화 관련 함수
+
+소유 패키지	함수	역할
+semantic-input	context()	Context 선언
+semantic-input	active()	활성 상태 조회
+semantic-input	contexts()	Context 목록
+query	query()	데이터 조회
+query	field()	필드 참조
+query	exists()	조회 결과 존재 여부
+query	select()	데이터 투영
+query	where()	조회 조건
+collection	filter()	데이터 필터링
+collection	count()	결과 개수
+collection	isEmpty()	빈 결과 확인
+reactive	observe()	변경 관측
+reactive	derive()	파생 상태 생성
+gas	hasTag()	태그 조회
+gas	attribute()	Attribute 조회
+world	currentWorld()	현재 월드
+runtime	currentPlayer()	현재 사용자
+runtime	runtimeMode()	실행 환경
+observability	metric()	메트릭 조회
+
+11.8 반응형 평가 기술
+
+Component Changed
+
+UI Changed
+
+Device Changed
+
+Dependency Tracking영향받는 Context 식별
+
+Incremental Query Evaluation변경된 조건만 재평가
+
+Context Resolution활성 매핑 집합 갱신
+
+다음 기술은 필수 개발 대상이다.
+
+개발 기술	책임 패키지	요구사항
+Dependency Tracking	operation / reactive	참조 데이터 의존성 추적
+Reactive Query	query	조회 결과 변경 관측
+Incremental Evaluation	operation	영향받는 조건만 재평가
+Query Result Caching	query	조회 결과 재사용
+Dirty Propagation	reactive	변경 영향 범위 전파
+Context Invalidation	semantic-input	활성 결과 무효화
+Snapshot Evaluation	runtime	일관된 데이터 기준 평가
+Cycle Detection	operation	순환 의존성 검출
+Multi-rate Evaluation	runtime	조건별 평가 주기
+Hysteresis	reactive / temporal	임계값 주변 상태 진동 방지
+
+모든 Context의 조건을 매 프레임 무조건 평가하는 방식은 지양한다.
+
+단, 의존성 추적이 불가능한 외부 데이터와 시간 기반 조건은 선언된 주기 또는 사건에 따라 평가할 수 있어야 한다.
+
+12. Context 충돌 및 전달 정책
+
+소유 패키지	함수	역할
+semantic-input	priority()	평가 우선순위
+semantic-input	consume()	하위 입력 전달 차단
+semantic-input	propagate()	후속 전달 허용
+semantic-input	exclusive()	배타적 매핑 그룹
+semantic-input	fallback()	상위 매핑 미처리 시 대체
+semantic-input	scope()	입력 적용 범위
+semantic-input	capture()	입력 대상 고정
+semantic-input	releaseCapture()	캡처 해제
+semantic-input	conflicts()	매핑 충돌 조회
+semantic-input	resolve()	충돌 해결
+ui	focus()	포커스 지정
+ui	focused()	포커스 상태 조회
+
+Context Resolution Simulator
+
+VehicleOccupancy Query 결과 존재
+
+Inventory UI Query 결과 존재
+
+Inventory 입력 소비
+
+Inventory
+
+Inactive
+
+Priority 100
+
+Vehicle
+
+Inactive
+
+Priority 20
+
+Character
+
+Active
+
+Priority 10
+
+Common
+
+Active
+
+Priority 0
+
+W
+
+Move Forward
+
+E
+
+Interact
+
+Space
+
+Jump
+
+12.1 필수 충돌 해결 기술
+
+기술	요구사항
+Stable Ordering	동일 우선순위의 결정적인 평가 순서
+Input Consumption	소비된 입력의 후속 전달 제어
+Partial Consumption	일부 입력 채널만 소비
+Context Exclusivity	Context 그룹의 배타적 활성화
+Focus Routing	포커스 기반 전달
+Pointer Capture	드래그 등 입력 대상 유지
+Conflict Detection	충돌 사전 검출
+Held Input Policy	이미 누르고 있는 키의 전환 정책
+Cancellation Policy	비활성화 및 장치 해제 시 취소
+Activation Transition	Context 전환 시 상태 처리
+
+13. Semantic Action
+
+13.1 Action 선언
+
+const Move = action("Move", vector2())
+const Look = action("Look", vector2())
+const Jump = action("Jump", boolean())
+const Attack = action("Attack", boolean())
+
+Action은 입력 장치 및 매핑과 독립적으로 존재해야 한다.
+
+13.2 데이터 타입
+
+소유 패키지	함수	활용
+schema	boolean()	점프, 공격
+schema	scalar()	가속, 브레이크
+schema	vector2()	이동 및 시점 조작
+schema	vector3()	공간 이동
+schema	quaternion()	공간 회전
+schema	transform()	XR 공간 추적
+schema	string()	문자 입력
+schema	enum()	모드 선택
+schema	struct()	복합 입력
+schema	array()	복수 입력
+schema	reference()	대상 참조
+schema	optional()	선택적 필드
+
+const Target = action("Target", struct({
+    position: vector3(),
+    direction: vector3(),
+    entity: optional(reference("Entity"))
+}))
+
+기존 엔진의 타입 시스템이 허용하는 사용자 정의 구조를 Action의 값으로 사용할 수 있어야 한다.
+
+13.3 Action 생명주기
+
+개념적인 평가 생명주기. 실제 구현에서는 지속 발동 및 강제 취소를 포함한 전이 규칙을 정의한다.
+
+소유 패키지	함수	역할
+semantic-input	action()	Action 선언 및 참조
+semantic-input	actions()	Action 목록
+semantic-input	started()	입력 평가 시작
+semantic-input	ongoing()	조건 평가 중
+semantic-input	triggered()	발동 조건 충족
+semantic-input	completed()	발동된 입력 종료
+semantic-input	canceled()	평가 취소
+semantic-input	state()	평가 상태 조회
+semantic-input	active()	활성 여부
+reactive	value()	현재 값
+reactive	previous()	이전 값
+temporal	duration()	유지 시간
+temporal	timestamp()	발생 시각
+
+현재 지속 상태와 생명주기 사건을 구분해야 한다.
+
+예를 들어 triggered()가 한 번 발생하는 사건인지, 조건이 충족되는 동안 지속되는 평가 결과인지는 선언된 Trigger 정책에 따라 결정되어야 한다.
+
+14. Gameplay 연동
+
+Semantic Input은 게임플레이를 직접 실행하지 않는다. 게임플레이가 의미적 입력을 관측하고 기존 Operation을 실행한다.
+
+GAS
+
+when(
+    triggered(Jump),
+    activateAbility("Jump")
+)
+
+Movement
+
+when(
+    active(Move),
+    applyMovement(value(Move))
+)
+
+Interaction
+
+when(
+    triggered(Interact),
+    pipe(
+        query("Interactable"),
+        filter(
+            withinDistance(currentPlayer(), 3)
+        ),
+        nearest(),
+        interact()
+    )
+)
+
+UI
+
+when(
+    triggered(Confirm),
+    confirm(focusedElement())
+)
+
+소유 패키지	함수
+operation	when(), pipe()
+gas	activateAbility(), cancelAbility()
+ecs	setComponent(), updateComponent()
+movement	applyMovement()
+camera	applyLook()
+query	query()
+spatial	withinDistance(), nearest()
+interaction	interact()
+ui	focusedElement(), confirm(), navigate()
+
+위 게임플레이 함수들은 Semantic Input 패키지가 소유하지 않는다.
+
+15. IR 및 실행 계획
+
+TypeScript
+
+JSON / YAML
+
+Editor / CLI
+
+Semantic Input IRAction · Mapping · Context · Policy
+
+Validation타입 및 참조 검증
+
+Dependency Analysis의존성과 상태 요구사항 분석
+
+Execution Planning평가 순서 및 정책 결정
+
+Optimization캐싱 및 중복 연산 제거
+
+Runtime Evaluation입력과 상태를 기반으로 평가
+
+Semantic Action Collection
+
+15.1 실행 관련 함수
+
+소유 패키지	함수	역할
+ir	serialize()	직렬화
+ir	deserialize()	역직렬화
+ir	validate()	구조 검증
+ir	patch()	부분 변경
+ir	diff()	변경 비교
+operation	plan()	실행 계획 생성
+operation	optimize()	실행 계획 최적화
+operation	execute()	실행 계획 평가
+operation	dependencies()	의존성 조회
+runtime	invalidate()	기존 평가 무효화
+runtime	schedule()	실행 스케줄 등록
+runtime	snapshot()	평가 상태 저장
+runtime	restore()	평가 상태 복원
+
+15.2 실행 최적화 기술
+
+다음 기술은 기존 엔진의 구현을 조사하고 재사용 또는 신규 개발해야 한다.
+
+기술	역할
+Lazy Evaluation	선언과 실제 평가 분리
+Dependency Graph	연산 의존성 분석
+Constant Folding	정적 연산 사전 계산
+Common Subexpression Elimination	중복 연산 제거
+Predicate Short-circuit	불필요한 조건 평가 제거
+Incremental Compilation	변경된 IR만 재계획
+Plan Caching	실행 계획 재사용
+Dead Mapping Elimination	도달 불가능한 매핑 제거
+Dirty Evaluation	변경된 입력 중심 평가
+Event-driven Evaluation	사건 기반 평가
+Batch Evaluation	복수 입력 일괄 처리
+Parallel Evaluation	독립적인 평가 병렬 처리
+Multi-rate Execution	평가 주기 독립화
+
+최적화 과정에서 상태 기반 Trigger의 사건 순서와 부작용 의미가 변경되어서는 안 된다.
+
+병렬 실행 여부는 개별 함수가 결정하지 않고 실행 계획 및 Runtime이 결정하도록 한다.
+
+16. 입력 데이터 모델
+
+16.1 Raw Input
+
+interface InputRecord<T> {
+    sourceId: string
+    deviceId: string
+    channelId: string
+    playerId: string
+    worldId?: string
+    value: T
+    timestamp: number
+    sequence: number
+}
+
+16.2 Semantic Input
+
+interface SemanticInputRecord<T> {
+    actionId: string
+    playerId: string
+    worldId: string
+    value: T
+    previousValue: T
+    state: ActionState
+    events: ActionEvent[]
+    timestamp: number
+    sequence: number
+    sourceIds: string[]
+    contextIds: string[]
+    mappingIds: string[]
+}
+
+실제 저장 방식은 기존 Collection 및 Runtime 구조에 맞추어 결정한다. 위 인터페이스는 논리적 데이터 모델이며, 모든 레코드를 개별 JavaScript 객체로 할당해야 한다는 의미가 아니다.
+
+16.3 Query 지원
+
+pipe(
+    query("SemanticInput"),
+    filter(
+        all(
+            equal(field("actionId"), "Attack"),
+            equal(field("playerId"), currentPlayer())
+        )
+    ),
+    latest()
+)
+
+입력 데이터도 기존 엔진에서 조회할 수 있는 Collection으로 제공한다.
+
+17. 필수 시스템 역량 및 개발 대상
+
+본 장의 모든 기술은 Semantic Input의 개발 범위에 포함한다. 기존 구현이 존재하면 재사용하고, 존재하지 않으면 신규 개발하거나 확장한다.
+
+17.1 Runtime Remapping 및 Hot Reload
+
+개발 기술	책임 패키지
+Runtime Binding Replacement	semantic-input
+Mapping Conflict Detection	semantic-input
+Progressive IR Patch	ir
+Incremental Plan Rebuild	operation
+Atomic Plan Replacement	runtime
+State Migration	runtime
+Transactional Update	runtime
+Invalid Plan Rejection	operation
+Last Valid Plan Retention	runtime
+Live Input Preview	editor
+
+실행 중인 월드를 유지하면서 입력 선언을 변경할 수 있어야 한다.
+
+편집 도중 잘못된 선언이 발생하더라도 기존 유효 실행 계획은 유지한다.
+
+17.2 Multi Device
+
+개발 기술	책임 패키지
+Device Enumeration	input-device
+Device Identity	input-device
+Capability Discovery	input-device / registry
+Simultaneous Input	semantic-input
+Device Assignment	semantic-input
+Active Device Detection	semantic-input
+Device Normalization	input-device
+Device Hot Plug	input-device
+Disconnect Handling	runtime
+
+장치의 연결 및 해제 과정에서 기존 Action이 영구적으로 활성 상태에 남지 않도록 한다.
+
+17.3 Multi Player 및 Multi World
+
+Input Sources
+
+Human · Virtual · AI · Replay
+
+Player / World Routing
+
+World A
+
+Player ScopeContext StateAction State
+
+World B
+
+Player ScopeContext StateAction State
+
+World C
+
+Player ScopeContext StateAction State
+
+선언은 공유할 수 있지만 평가 상태는 독립적으로 유지한다.
+
+개발 기술	책임 패키지
+Player Input Ownership	semantic-input
+Player Device Assignment	semantic-input
+Player-specific Context	semantic-input
+Shared Device Partitioning	input-device
+World Input Scope	world
+World Input Routing	semantic-input
+World State Isolation	world / runtime
+Shared Mapping Definition	ir
+Independent Evaluation State	runtime
+Input Broadcasting	semantic-input
+World-specific Replay	semantic-input
+
+17.4 Virtual Input 및 Input Injection
+
+물리 장치가 없는 환경에서도 입력을 발생시킬 수 있어야 한다.
+
+AI Agent
+
+Test
+
+Replay
+
+Raw Injection입력 신호 주입
+
+Mapping Evaluation
+
+Semantic Injection의미적 의도 주입
+
+Action Validation
+
+Semantic Action Collection
+
+Gameplay Validation & Reaction
+
+개발 기술	책임 패키지
+Virtual Device	input-device
+Synthetic Input Source	semantic-input
+Raw Input Injection	semantic-input
+Semantic Action Injection	semantic-input
+Scripted Input Timeline	temporal
+Input Scenario Composition	operation
+Injection Permission Boundary	runtime
+Automated Input Testing	testing
+
+sequence(
+    inject(Move, vec2(0, 1)),
+    delay(seconds(2)),
+    inject(Jump, true),
+    delay(seconds(0.1)),
+    inject(Jump, false),
+    inject(Move, vec2(0, 0))
+)
+
+Semantic Injection은 물리적 매핑을 우회할 수 있지만, 게임플레이의 실행 조건과 권한 검증을 우회해서는 안 된다.
+
+17.5 Recording 및 Replay
+
+개발 기술	책임 패키지
+Raw Input Recording	semantic-input
+Semantic Action Recording	semantic-input
+Timestamped Event Stream	runtime
+Input Trace Serialization	ir / storage
+Replay Timeline	temporal
+Replay Seeking	temporal
+Playback Speed Control	temporal
+State Checkpoint	runtime
+Replay Validation	testing
+
+두 종류의 재생 방식을 제공해야 한다.
+
+재생 방식	검증 대상
+Raw Input Replay	Mapping, Trigger, Context 및 입력 해석
+Semantic Action Replay	게임플레이의 반응
+
+17.6 Input Buffering
+
+프레임 사이에서 발생한 입력 사건을 보존한다.
+
+개발 기술	책임 패키지
+Input Event Queue	runtime
+Ring Buffer	collection / runtime
+Timestamp Ordering	temporal
+Event Sequence Tracking	runtime
+Input Buffer Window	temporal
+Event Coalescing	runtime
+Overflow Policy	runtime
+Event Loss Detection	observability
+
+Press와 Release가 동일 프레임 사이에 발생하더라도 두 사건이 보존되어야 한다.
+
+17.7 Deterministic Evaluation
+
+개발 기술	책임 패키지
+Explicit Clock	temporal
+Deterministic Event Ordering	runtime
+Fixed Tick Evaluation	runtime
+Stable Conflict Resolution	semantic-input
+Deterministic Aggregation	collection
+State Snapshot	runtime
+Seeded Random Operation	math / operation
+Replay Consistency Validation	testing
+
+동일한 입력, 초기 상태, 실행 계획, 평가 시간 및 Context 조회 결과에서 동일한 의미적 입력을 재현할 수 있어야 한다.
+
+전체 물리 및 게임 월드의 결정성은 별도로 검증한다.
+
+17.8 Multi-rate Input Execution
+
+실행 주기의 독립성을 보여주는 예시이며 고정된 요구 수치는 아니다.
+
+개발 기술	책임 패키지
+Independent Input Clock	temporal
+Device Sampling	input-device
+Configurable Evaluation Rate	runtime
+Event-driven Scheduling	runtime
+Cross-rate Event Transfer	runtime
+Input Resampling	temporal
+Latency Measurement	observability
+
+17.9 Input Profile 및 접근성
+
+개발 기술	책임 패키지
+Default Input Profile	semantic-input
+User Input Profile	storage
+Mapping Override	ir
+Profile Composition	operation
+Profile Serialization	storage
+Profile Version Migration	storage
+Reset to Default	semantic-input
+Device-specific Settings	input-device
+Sensitivity Settings	semantic-input
+Accessibility Settings	semantic-input
+
+사용자가 키 매핑, 감도, 데드존, 입력 반전, Hold 대신 Toggle 사용 등의 설정을 데이터로 관리할 수 있어야 한다.
+
+17.10 Gesture 및 복합 입력
+
+개발 기술	책임 패키지
+Multi-touch Tracking	input-device
+Pointer Trajectory	input-device
+Gesture Recognition	semantic-input
+Swipe Recognition	semantic-input
+Pinch Recognition	semantic-input
+Drag Recognition	semantic-input
+Rotation Gesture	semantic-input
+Motion Pattern Matching	temporal / vector
+
+Gesture는 가능한 한 위치, 방향, 거리, 시간 및 상태 연산의 합성으로 구현한다.
+
+17.11 장치 피드백 및 Haptics
+
+입력 장치가 제공하는 출력 채널도 선언하고 사용할 수 있어야 한다.
+
+Gameplay Event
+
+Feedback Operation
+
+Haptic Output Channel
+
+Gamepad
+
+Mobile
+
+XR
+
+개발 기술	책임 패키지
+Output Channel Declaration	input-device
+Haptic Capability Discovery	input-device
+Vibration Pattern	device-feedback / temporal
+Haptic Intensity Control	device-feedback
+Feedback Composition	operation
+Feedback Cancellation	device-feedback
+Device Output Routing	input-device
+
+햅틱 출력은 Semantic Input의 평가 경로와 분리된 장치 피드백 기능으로 제공한다.
+
+18. Observability — 입력 관측성
+
+입력의 발생부터 의미적 해석까지 모든 인과관계를 추적할 수 있어야 한다.
+
+Input Trace Inspector
+
+Example #10482
+
+* Raw Inputkeyboard.Space · true
+* Context EvaluationCharacter: active · Inventory: inactive
+* Mapping ResolutionCharacter.Jump · priority: 10
+* Trigger Evaluationpressed(): true
+* Semantic ActionJump · Triggered
+* Gameplay ReactionGAS.Jump · Activation Accepted
+
+18.1 필수 메트릭
+
+메트릭 예시	측정 대상
+input.events.received	수집된 입력 수
+input.events.processed	처리된 입력 수
+input.events.dropped	유실된 입력 수
+input.events.buffered	버퍼에 보존된 입력
+input.queue.depth	입력 대기열 크기
+input.evaluation.duration	평가 소요 시간
+input.mapping.evaluations	매핑 평가 횟수
+input.context.active	활성 Context 수
+input.context.invalidations	Context 재평가 요청
+input.context.query.duration	활성화 Query 소요 시간
+input.actions.triggered	Action 발동 횟수
+input.actions.canceled	Action 취소 횟수
+input.conflicts.resolved	충돌 해결 횟수
+input.plan.cache.hits	계획 캐시 적중
+input.latency.source_to_action	입력 해석 지연
+
+18.2 필수 관측 기술
+
+개발 기술	책임 패키지
+Input Event Tracing	observability
+Mapping Evaluation Trace	semantic-input / observability
+Context Activation Trace	semantic-input
+Query Dependency Inspection	query
+Input Latency Profiling	observability
+Custom Input Metrics	observability
+Action State Inspection	semantic-input
+Local Metrics Collection	observability
+OpenTelemetry Integration	observability
+Prometheus-compatible Export	observability
+
+외부 관측성 서버 없이도 엔진 에디터 및 CLI에서 분석할 수 있어야 한다.
+
+상세 입력 트레이스는 성능 및 개인정보 보호를 고려하여 활성화 범위, 샘플링, 보존 정책을 제어할 수 있어야 한다. 특히 텍스트 입력값은 기본적으로 기록하지 않는 정책이 필요하다.
+
+19. Semantic Input Editor
+
+기존 화이트보드 기반 에디터에서 Semantic Input을 다양한 Projection으로 표현할 수 있어야 한다.
+
+Semantic Input Editor
+
+Concept
+
+Actions
+
+Move
+
+Vector2
+
+Look
+
+Vector2
+
+Jump
+
+Boolean
+
+Interact
+
+Boolean
+
+Contexts
+
+Common
+
+0
+
+Character
+
+10
+
+Vehicle
+
+20
+
+Inventory
+
+100
+
+Mapping Graph — Move
+
+Live Inspector
+
+Action Value
+
+(0.00, 1.00)
+
+Context
+
+Character
+
+Evaluation State
+
+Triggered
+
+필수 개발 기능	역할
+Action Editor	Action 및 타입 편집
+Device Inspector	장치 및 채널 조회
+Mapping Editor	매핑 편집
+Mapping Graph	입력 해석 시각화
+Context Editor	Context 및 우선순위 편집
+Activation Query Editor	활성화 조건 편집
+Trigger Timeline	시간적 입력 패턴
+Live Input Inspector	실시간 입력 관측
+Conflict Inspector	충돌 분석
+Virtual Input Panel	가상 입력 생성
+Input Recording Viewer	기록 탐색
+Replay Controller	재생 제어
+Profile Editor	사용자 설정 편집
+IR Inspector	선언 및 계획 조회
+Performance Inspector	입력 성능 분석
+
+모든 에디터 표현은 동일한 IR을 원천으로 사용한다.
+
+20. CLI 및 AI Agent 지원
+
+AI가 입력 시스템을 활용하기 위해 전체 코드베이스를 읽을 필요가 없어야 한다.
+
+기존 Capability Registry 및 API Documentation 조회 구조를 재사용한다.
+
+everlight list input-devices
+everlight describe input-device keyboard
+everlight list input-channels keyboard
+everlight list input-actions
+everlight describe input-action Move
+everlight list input-contexts
+everlight describe input-context Character
+everlight inspect input-mapping Character
+everlight inspect input-plan Character
+everlight validate input
+everlight trace input
+everlight record input
+everlight replay input recording.json
+everlight inject input Jump
+
+위 명령은 기존 Verb-first CLI 철학을 고려한 예시다.
+
+개발 기술	책임 패키지
+Input Capability Discovery	registry
+Device Schema Discovery	registry / schema
+Action Schema Discovery	semantic-input
+Function Documentation	registry
+Machine-readable API Metadata	registry
+Input Declaration Validation	ir
+Execution Plan Inspection	operation
+CLI Input Injection	semantic-input
+CLI Trace Inspection	observability
+Hierarchical Input Skill	엔진 Skill 체계
+
+CLI를 통해 로컬 Runtime에 입력을 주입할 수 있도록 하되, 네트워크를 통한 원격 CLI 연결은 후속 개발로 분리한다.
+
+21. 종합 선언 예시
+
+21.1 패키지 참조
+
+import {
+    semanticInput,
+    action,
+    mapping,
+    context
+} from "@everlight/semantic-input"
+import {
+    keyboard,
+    gamepad,
+    Key,
+    GamepadButton,
+    GamepadAxis
+} from "@everlight/input-device"
+import {
+    boolean,
+    vector2
+} from "@everlight/schema"
+import {
+    pipe
+} from "@everlight/operation"
+import {
+    deadZone,
+    responseCurve
+} from "@everlight/math"
+import {
+    vec2,
+    clampMagnitude
+} from "@everlight/vector"
+import {
+    pressed
+} from "@everlight/reactive"
+import {
+    hold,
+    seconds
+} from "@everlight/temporal"
+import {
+    sum,
+    filter
+} from "@everlight/collection"
+import {
+    all,
+    not,
+    equal
+} from "@everlight/logic"
+import {
+    query,
+    field,
+    exists
+} from "@everlight/query"
+import {
+    currentPlayer
+} from "@everlight/runtime"
+
+21.2 Action 선언
+
+const Move = action("Move", {
+    type: vector2(),
+    aggregate: pipe(
+        sum(),
+        clampMagnitude(1)
+    )
+})
+const Jump = action("Jump", boolean())
+const Sprint = action("Sprint", boolean())
+const Interact = action("Interact", boolean())
+
+21.3 Mapping 선언
+
+const characterMappings = [
+    mapping({
+        from: keyboard(Key.W),
+        to: Move,
+        transform: scaleByInput(vec2(0, 1))
+    }),
+    mapping({
+        from: keyboard(Key.S),
+        to: Move,
+        transform: scaleByInput(vec2(0, -1))
+    }),
+    mapping({
+        from: keyboard(Key.A),
+        to: Move,
+        transform: scaleByInput(vec2(-1, 0))
+    }),
+    mapping({
+        from: keyboard(Key.D),
+        to: Move,
+        transform: scaleByInput(vec2(1, 0))
+    }),
+    mapping({
+        from: gamepad(GamepadAxis.LeftStick),
+        to: Move,
+        transform: pipe(
+            deadZone(0.15),
+            responseCurve(2)
+        )
+    }),
+    mapping({
+        from: keyboard(Key.Space),
+        to: Jump,
+        trigger: pressed()
+    }),
+    mapping({
+        from: gamepad(GamepadButton.South),
+        to: Jump,
+        trigger: pressed()
+    }),
+    mapping({
+        from: keyboard(Key.ShiftLeft),
+        to: Sprint,
+        trigger: hold(seconds(0.2))
+    }),
+    mapping({
+        from: keyboard("KeyE"),
+        to: Interact,
+        trigger: pressed()
+    })
+]
+
+scaleByInput()은 vector 또는 기존 범용 Operation 패키지에서 제공할 수 있는 합성 함수의 예시다. Boolean 입력을 0 또는 1로 해석하여 지정된 벡터에 곱하는 역할이며, 기존 연산으로 구현 가능하다면 신규 핵심 함수로 추가하지 않는다.
+
+21.4 Query 기반 Context 선언
+
+const isDriving = pipe(
+    query("VehicleOccupancy"),
+    filter(
+        equal(field("driver"), currentPlayer())
+    ),
+    exists()
+)
+const isInventoryOpen = pipe(
+    query("UI.Window"),
+    filter(
+        all(
+            equal(field("type"), "Inventory"),
+            equal(field("visible"), true),
+            equal(field("owner"), currentPlayer())
+        )
+    ),
+    exists()
+)
+const Character = context("Character", {
+    active: not(isDriving),
+    priority: 10,
+    mappings: characterMappings
+})
+const Vehicle = context("Vehicle", {
+    active: isDriving,
+    priority: 20,
+    mappings: vehicleMappings
+})
+const Inventory = context("Inventory", {
+    active: isInventoryOpen,
+    priority: 100,
+    consume: true,
+    mappings: inventoryMappings
+})
+
+21.5 전체 입력 구성
+
+const PlayerInput = semanticInput({
+    actions: [
+        Move,
+        Jump,
+        Sprint,
+        Interact,
+        ...vehicleActions,
+        ...inventoryActions
+    ],
+    contexts: [
+        Character,
+        Vehicle,
+        Inventory
+    ]
+})
+
+이 선언은 실행 코드가 아니라 입력 해석 계획이다.
+
+실제 평가, 시간 상태 관리, 입력 수집, Context 변경 및 Action 발행은 Runtime이 담당한다.
+
+21.6 JSON 표현
+
+{
+    "actions": [
+        {
+            "id": "Jump",
+            "type": "boolean"
+        }
+    ],
+    "contexts": [
+        {
+            "id": "Common",
+            "active": true,
+            "priority": 0,
+            "mappings": [
+                {
+                    "from": "keyboard.Space",
+                    "to": "Jump",
+                    "trigger": {
+                        "op": "pressed"
+                    }
+                },
+                {
+                    "from": "gamepad.South",
+                    "to": "Jump",
+                    "trigger": {
+                        "op": "pressed"
+                    }
+                }
+            ]
+        }
+    ]
+}
+
+TypeScript, JSON, YAML 및 에디터에서 작성한 선언은 동일한 의미의 IR로 귀결되어야 한다.
+
+22. 테스트 및 검증
+
+22.1 필수 테스트 유형
+
+테스트	검증 대상
+Unit Test	개별 연산
+Composition Test	함수 합성
+Schema Test	타입 및 문자열 검증
+Mapping Test	입력 해석
+Query Activation Test	Query 기반 Context 활성화
+Conflict Test	충돌 및 소비 정책
+Temporal Test	시간적 패턴
+Lifecycle Test	Action 생명주기
+Replay Test	재생 일관성
+Multi Device Test	복수 장치
+Multi Player Test	사용자 격리
+Multi World Test	월드 격리
+Hot Reload Test	실행 중 선언 변경
+Property-based Test	입력 범위 및 불변 조건
+Performance Test	지연 및 처리량
+Regression Test	기존 기능 회귀
+
+22.2 필수 검증 시나리오
+
+시나리오	기대 결과
+키보드 Space 입력	Jump 발생
+게임패드 South 입력	동일한 Jump 발생
+가상 입력 공급	물리 입력과 동일한 해석
+AI Semantic Action 주입	게임플레이 검증을 거쳐 반응
+WASD 동시 입력	선언된 벡터 합성
+프레임 사이 Press/Release	입력 사건 유실 없음
+Hold 조건 미충족	Action 취소
+차량 탑승 데이터 변경	Vehicle Context 활성화
+UI 상태 변경	UI Context 활성화
+Context 우선순위 변경	선언된 충돌 정책 적용
+입력 중 장치 해제	기존 Action 안전하게 종료
+실행 중 매핑 변경	월드 재시작 없이 적용
+잘못된 문자열 입력	검증 단계에서 오류
+잘못된 IR 편집	기존 유효 계획 유지
+동일 입력 기록 재생	동일 평가 조건에서 결과 일치
+복수 월드에 입력 공급	월드별 독립 상태
+Context 순환 의존성	검증 단계에서 검출
+외부 입력 어댑터 추가	핵심 시스템 변경 없이 연결
+
+22.3 성능 벤치마크
+
+측정 항목	목적
+입력 사건 처리량	입력 수집 확장성
+P50/P95/P99 평가 지연	입력 반응성
+활성 매핑 수에 따른 비용	Mapping 확장성
+비활성 Context 수에 따른 비용	불필요한 평가 제거
+Query 활성화 비용	데이터 기반 조건 확장성
+IR 재계획 시간	실시간 편집 반응성
+메모리 할당량	Runtime 오버헤드
+GC 발생 빈도	실행 안정성
+입력 버퍼 유실률	사건 보존
+멀티월드 확장 비용	시뮬레이션 확장성
+Recording / Replay 비용	테스트 효율
+
+절대적인 성능 목표는 현재 엔진의 기준 성능과 대상 플랫폼을 측정한 뒤 확정한다.
+
+23. 개발 로드맵
+
+우선순위는 개발 순서를 의미하며, 후순위 기술을 개발 대상에서 제외하는 것은 아니다.
+
+P0
+
+Semantic Foundation
+
+핵심 선언 및 평가
+
+Source / Device / Channel
+
+Strong Typing / Schema
+
+Action / Mapping
+
+Query-based Context
+
+Transformation / Aggregation
+
+Trigger / Lifecycle
+
+Input Buffering
+
+IR / Execution Plan
+
+Conflict Resolution
+
+Virtual Input Adapter
+
+P1
+
+Runtime Integration
+
+실제 게임 제작 및 테스트 환경
+
+Reactive Query Evaluation
+
+Runtime Remapping / Hot Reload
+
+Multi Device / Player / World
+
+Input Injection
+
+Recording / Replay
+
+Deterministic Evaluation
+
+Input Profile
+
+Observability
+
+Editor / CLI
+
+P2
+
+Advanced Input
+
+장치 확장 및 최적화
+
+Custom Device Adapters
+
+XR / Sensor / Gesture
+
+Haptics / Feedback
+
+Accessibility
+
+Multi-rate Optimization
+
+Parallel Evaluation
+
+Advanced Visualization
+
+Next
+
+Remote Runtime
+
+Semantic Input 완료 이후 별도 제안
+
+REST / WebSocket Gateway
+
+Remote Input
+
+Remote Query
+
+Remote Viewport Streaming
+
+Remote Debugging
+
+AI Remote Control
+
+24. 후속 아키텍처 — Remote Runtime 확장 경계
+
+이번 개발에서 Remote Runtime을 구현하지 않는다.
+
+다만 Semantic Input이 완성된 이후 다음 구조를 자연스럽게 연결할 수 있어야 한다.
+
+AI Agent
+
+Remote Client
+
+Automation
+
+Remote Runtime Gateway
+
+후속 개발 범위REST · WebSocket · WebRTC · MCP
+
+엔진 내부 Capability 경계
+
+Semantic Input이번 개발 대상
+
+Query상태 관측
+
+Observability메트릭 및 트레이스
+
+Renderer시각적 관측
+
+Everlight Runtime
+
+Mobile · Desktop · Browser · Headless
+
+24.1 이번 개발에서 보장해야 하는 확장 계약
+
+계약	목적
+Transport Independence	입력 시스템의 네트워크 프로토콜 비종속성
+External Source Adapter	외부 입력 소스 연결
+Serializable Input Record	입력 데이터 직렬화
+Explicit Source Identity	입력 출처 구분
+Timestamp & Sequence	입력 시각 및 순서 관리
+Player / World Scope	입력 대상 지정
+Raw Input Injection	원시 입력 공급
+Semantic Action Injection	의미적 입력 공급
+Input Query	입력 상태 조회
+Capability Discovery	AI의 입력 기능 탐색
+Permission Boundary	외부 입력 주입 권한 검증
+
+이러한 계약을 제공하면 이후 REST API, WebSocket, MCP 등을 추가할 때 기존 Semantic Input을 수정하기보다 새로운 전송 어댑터를 연결하는 방식으로 확장할 수 있다.
+
+25. 개발 완료 기준
+
+개발 담당자는 본 제안서의 모든 함수 및 시스템 역량을 조사하고 다음 기준으로 분류한다.
+
+분류	의미
+Existing	기존 구현으로 충족
+Reusable	기존 기능의 합성으로 충족
+Extension Required	기존 기능 확장 필요
+New Development	신규 개발 필요
+Refactoring Required	기존 구조 개선 필요
+
+Definition of Done
+
+0 / 20
+
+실제 소유 패키지 및 기존 API 조사
+
+범용 연산 중복 구현 제거
+
+강타입 및 문자열 선언 지원
+
+사용자 정의 장치 및 채널 선언
+
+IR 직렬화 및 실행 계획 지원
+
+함수 합성 및 Lazy Evaluation
+
+Query 기반 Context 활성화
+
+시간적 패턴 및 Action Lifecycle
+
+입력 충돌 및 소비 정책
+
+입력 버퍼링 및 사건 보존
+
+Runtime Remapping 및 Hot Reload
+
+Virtual Input 및 Input Injection
+
+Multi Device / Player / World
+
+Recording 및 Replay
+
+결정적 입력 평가
+
+Input Profile 및 접근성
+
+관측성 및 디버깅
+
+Editor 및 CLI 지원
+
+외부 입력 확장 인터페이스
+
+성능 벤치마크 및 회귀 테스트
+
+개발 체크리스트 복사
+
+26. Semantic Input 설계 헌법
+
+원칙	정의
+Semantic Independence	게임플레이는 물리적 입력에 의존하지 않는다.
+Source Agnosticism	입력의 의미는 출처에 종속되지 않는다.
+Declarative Mapping	입력과 의미의 관계는 데이터로 선언한다.
+Functional Composition	입력 해석은 최소 연산의 합성 결과물이다.
+Data-driven Activation	활성화는 관측 가능한 데이터에 의해 결정된다.
+Query-based Activation	유효한 Query 결과는 활성화 조건이 될 수 있다.
+Strongly Typed by Default	정적 환경에서는 강타입을 기본 제공한다.
+Data Driven by Design	동적 환경에서는 데이터 선언을 허용한다.
+Explicit State	상태 및 시간 의존성을 명시적으로 관리한다.
+Plan–Execution Separation	선언과 실제 실행을 분리한다.
+Runtime Editability	실행 중 입력 선언을 변경할 수 있어야 한다.
+Deterministic Evaluation	동일 조건에서 결과를 재현할 수 있어야 한다.
+Observable Causality	입력 해석의 인과관계를 관측할 수 있어야 한다.
+Domain Independence	범용 연산은 입력 도메인에 종속되지 않는다.
+Single Source of Truth	타입, 스키마, 문서는 동일한 원천에서 파생한다.
+Transport Independence	입력 해석은 전송 방식에 의존하지 않는다.
+
+27. 최종 제안
+
+Signal
+
+외부에서 발생한 사건
+
+Interpretation
+
+Query · Context · Composition · Policy
+
+Semantic Intent
+
+해석된 의미적 의도
+
+Reaction
+
+게임플레이 규칙에 의한 반응
+
+Semantic Input은 전통적인 Input Manager를 만드는 작업이 아니다.
+
+외부 신호를 관측하고, 선언된 데이터와 규칙을 기반으로 해석하여, 게임플레이가 사용할 수 있는 의미적 의도를 생산하는 시스템을 만드는 작업이다.
+
+궁극적으로 새로운 입력 장치를 지원하기 위해 게임플레이를 수정하지 않고, 새로운 입력 패턴을 구현하기 위해 클래스를 작성하지 않으며, 새로운 Context를 활성화하기 위해 반드시 태그를 추가하지 않아도 되어야 한다.
+
+그리고 이러한 기반이 완성된 이후에는 인간뿐 아니라 AI, 테스트 도구, 원격 클라이언트도 동일한 방식으로 애플리케이션을 조작할 수 있게 된다.
+
+Semantic Input을 먼저 완성하고, Remote Runtime은 이를 활용하는 후속 아키텍처로 개발한다.
+
+문서 검토 사항: 현재 코드베이스를 직접 조사하지 않은 설계 제안서다. 함수명, 패키지명, 실행 모델 및 개발 우선순위는 설계 후보이며, 코드 예시는 실제 API로 컴파일 검증된 구현 코드가 아니다. 특히 이번 개정에서는 외부 입력 확장 계약, Virtual Input, Input Buffering을 핵심 기반에 포함하고 네트워크 전송 및 스트리밍은 후속 개발로 명확하게 분리했다.

@@ -95,6 +95,7 @@ export {
   type TargetSelectionHost,
 } from './targeting.js'
 export { bindHost, bindAttribute, HostActionTask, type HostEvent } from './host.js'
+export { bindInput, type InputBinding, type InputResponse, type InputOutcome } from './semantic.js'
 export { validateBundle } from './content.js'
 export { gameplay, type GameplayContent, type Implementations } from './link.js'
 export { abilityProgram, sequenceAbility, type CastStep } from './program.js'

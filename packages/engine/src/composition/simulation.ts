@@ -552,11 +552,19 @@ class Simulation {
     if (restoring) return
     try {
       this.initializeFields()
-      if (processors.length) this.partitions = new Partitions(this, processors, options.onNotice)
+      if (processors.length)
+        this.partitions = new Partitions(
+          this,
+          processors,
+          (owner) => owner.checkIdle(),
+          options.onNotice,
+        )
       this.initialize()
+      this.partitions?.start()
       this.ctx.recorder?.finish(0, true)
     } catch (error) {
       this.partitions?.dispose()
+      this.entityChanges?.close()
       throw located(layout, error)
     }
   }
@@ -568,7 +576,8 @@ class Simulation {
   ) {
     if (
       (s.processors?.length ?? 0) !== processors.length ||
-      (s.commandSequence !== undefined) !== Boolean(processors.length)
+      (s.commandSequence !== undefined) !== Boolean(processors.length) ||
+      (s.commitSequence !== undefined && !processors.length)
     )
       throw new EngineFault(issue('snapshot.processor', { phase: 'validation', path: ['processors'] }))
     const parts = unpack(layout, s)
@@ -598,14 +607,23 @@ class Simulation {
     run.ctx.recorder?.reset('restore')
     for (let i = 0; i < slots.length; i++) run.causes[slots[i]] = s.causes[i]
     run.findNext()
-    if (processors.length)
+    if (processors.length) {
       run.partitions = new Partitions(
         run,
         processors,
+        (owner) => owner.checkIdle(),
         observers.onNotice,
         s.processors,
         s.commandSequence,
       )
+      try {
+        run.partitions.start(s)
+      } catch (error) {
+        run.partitions.dispose()
+        run.entityChanges?.close()
+        throw error
+      }
+    }
     return run
   }
   /** A checkpoint is a detached, transportable value. Original input callbacks
@@ -665,6 +683,8 @@ class Simulation {
           const failure = this.partitions?.dispose()
           this.partitions = candidate.partitions
           this.partitions?.move(this, this.options.onNotice)
+          this.entityChanges = candidate.entityChanges
+          this.entityChanges?.move(this)
           this.adopt(candidate)
           this.ctx.recorder?.reset('rollback')
           if (failure) throw failure
@@ -915,9 +935,10 @@ class Simulation {
     }
   }
   track(projection: Projection, visible: (id: string) => boolean) {
-    this.checkIdle()
-    this.entityChanges ??= new EntityChanges()
-    return this.entityChanges.track(this, projection, visible, (key) => this.layout.members.has(key))
+    if (this.partitions?.installing) this.usable()
+    else this.checkIdle()
+    this.entityChanges ??= new EntityChanges(this, (owner, key) => owner.layout.members.has(key))
+    return this.entityChanges.track(projection, visible)
   }
   query(...required: string[]) {
     return (
@@ -1593,7 +1614,10 @@ class Simulation {
       this.layout.actions.get(rule)?.path ?? this.layout.tracePath(target),
       rule,
     )
-    if ((this.listeners.has(slot) || this.entityChanges?.observes(target)) && !this.previous.has(slot))
+    if (
+      (this.listeners.has(slot) || this.entityChanges?.observes(target) || this.partitions?.observes) &&
+      !this.previous.has(slot)
+    )
       this.previous.set(slot, before)
     if (this.options.onChange) this.traces.push({ time: this.time, target, before, after, rule })
     const dependents = this.dependents[slot]
@@ -1878,7 +1902,8 @@ class Simulation {
       this.publishTo ||
       this.direct ||
       this.partitions?.receivers.length ||
-      this.partitions?.projects
+      this.partitions?.projects ||
+      this.partitions?.observes
     )
       this.outputs.push(
         Object.freeze({
@@ -2264,6 +2289,7 @@ class Simulation {
   private flush(interruption?: EngineIssue, capture?: Sent) {
     if (
       !this.partitions?.projected &&
+      !this.partitions?.unsettled &&
       !this.lifecycle.length &&
       !this.previous.size &&
       !this.entityChanges?.pending &&
@@ -2320,9 +2346,21 @@ class Simulation {
         failed(error, site, name)
       }
     }
-    if (this.partitions?.projected) this.partitions.settle(failed)
-    if (this.entityChanges?.active)
-      this.entityChanges.publish(this.previous, this.layout.names, this.ctx.values, failed)
+    const installRows = this.entityChanges?.active
+      ? () => this.entityChanges!.install(this.previous, this.layout.names, this.ctx.values, failed)
+      : undefined
+    if (this.partitions?.observes)
+      this.partitions.settle(
+        failed,
+        this.outputs,
+        !!(this.previous.size || this.lifecycle.length),
+        installRows,
+        { owner: this, previous: this.previous, names: this.layout.names },
+      )
+    else {
+      if (this.partitions?.projected) this.partitions.settle(failed, this.outputs, false)
+      installRows?.()()
+    }
     for (const [slot, before] of this.previous) {
       const value = this.ctx.values[slot]
       const listeners = this.listeners.get(slot)

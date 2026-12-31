@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { cpuTransfer, type CpuHandler } from '../cpu/worker.js'
+import { cpuTransfer, registerExecutionHandler, type CpuHandler } from '../cpu/endpoint.js'
 import { checkTree, sameData } from '../declarations.js'
 import { candidate, compute, openOwners, type LocalOwner } from './batch-owner.js'
 import { batchPlan, preparePair, register, type BatchPlan } from './batch-plan.js'
@@ -52,7 +52,7 @@ export function executionWorker(adapters: readonly ExecutionAdapter[]): CpuHandl
   const find = register(adapters)
   let installed:
     { plan: BatchPlan; owners: Map<number, LocalOwner>; producers: number[]; last: number } | undefined
-  return (message: unknown) => {
+  return registerExecutionHandler((message: unknown) => {
     checkTree(message)
     const packet = protocol.safeParse(message)
     if (!packet.success) reject('workerProtocol')
@@ -119,5 +119,5 @@ export function executionWorker(adapters: readonly ExecutionAdapter[]): CpuHandl
       return result
     })
     return cpuTransfer({ ...p, results }, transfer)
-  }
+  })
 }

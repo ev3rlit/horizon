@@ -17,6 +17,7 @@ export const snapshotSchema = z.strictObject({
   version: z.literal(1),
   game: gameSchema,
   commandSequence: integer.max(Number.MAX_SAFE_INTEGER - 1).optional(),
+  commitSequence: integer.max(Number.MAX_SAFE_INTEGER - 1).optional(),
   processors: z
     .array(z.strictObject({ id, version: generation, state: operationOptions }))
     .min(1)

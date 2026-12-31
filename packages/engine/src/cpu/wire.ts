@@ -68,7 +68,7 @@ export function encode(value: unknown) {
   return { size: buffers.reduce((n, b) => n + b.byteLength, body.byteLength), parts: [body, ...buffers] }
 }
 type Encoded = ReturnType<typeof encode>
-// Only for inert checkpoint records built by the engine. A replacer callback
+// Only for inert data trees built by the engine. A replacer callback
 // per scalar is expensive on full images. If any value needs a wire marker,
 // use the ordinary codec for the entire record, including attachment indices.
 function plain(value: unknown): boolean {
@@ -109,6 +109,7 @@ export function transmit(
   encoded: Encoded,
   transfer: ArrayBuffer[] = [],
   chunkBytes = header.chunkBytes,
+  framed = header.kind === 'resident' && header.phase === 'checkpoint',
 ) {
   const { size, parts } = encoded
   if (size > limit(header.phase))
@@ -118,10 +119,10 @@ export function transmit(
     })
   const moved = movedBytes(encoded, transfer)
   if (size <= chunkBytes) {
-    // A resident image has already been encoded to enforce the wire limit.
+    // An inert reply has already been encoded to enforce the wire limit.
     // Use the existing one-part framing, even below the chunk boundary. Only
     // the encoder's fresh UTF-8 allocation changes hands, never caller storage.
-    if (header.kind === 'resident' && header.phase === 'checkpoint' && parts.length === 1) {
+    if (framed && parts.length === 1) {
       const chunk = parts[0]
       send({ header, size, part: 0, chunk, lengths: [size] }, [chunk.buffer as ArrayBuffer])
       return

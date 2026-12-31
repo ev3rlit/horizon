@@ -37,6 +37,7 @@ node --import tsx packages/cli/src/main.ts describe example shore@base,shore@def
 
 - **동물이 자라거나 움직인다.** [성장과 피부 연결](references/patterns/continuous-skin.md)을 따른다. 사용자가 한 부위만 짚어도 같은 피부로 이어져야 할 곳은 전신에서 찾아 함께 점검한다. 전신과 근접 구도를 같은 순간에 비교한다.
 
+- **입력 장치와 게임 규칙을 연결한다.** [키와 장치를 의미 입력에 연결하기](references/guides/semantic-input.md)에서 장치와 채널을 찾고 파일 또는 허용된 로컬 세션으로 매핑과 사건 순서를 확인한다.
 - **멀티코어를 쓰거나 특정 실행만 싱글 스레드로 고정한다.** [월드와 Execution의 CPU 배분](references/guides/multicore.md)에서 독립 작업과 정책 범위를 고른다. 프로젝트가 공유하는 `execution.host`에 워커를 연결하고 `session.decision()`으로 실제 참여를 확인한다. 기존 동기 호출은 그대로 동기로 실행된다.
 
 - **대규모 자연환경, 도시, 군집 또는 프레임 저하.** [VAST WILDERNESS](references/guides/vast-wilderness.md)에서 필요한 결정 하나를 고른다. `find guide 'large scale instancing'`으로 시작하거나 `node skills/everlight/scripts/references.mjs find 'vegetation placement'`로 메모를 찾는다. 기존 월드 배치와 피복을 고정하고 선별·전송·그리기 중 바뀌는 비용을 구분한다.

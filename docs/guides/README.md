@@ -39,6 +39,7 @@
 
 능력과 AI, 이동, 네트워크, 저장과 구역 전환을 다룹니다.
 
+- [여러 장치에서 같은 점프 의도 받기](gameplay/semantic-input.ko.md)
 - [능력의 조건과 결과 조합하기](gameplay/gameplay.ko.md)
 - [관찰한 값으로 행동 고르기](gameplay/ai.ko.md)
 - [벽과 기둥 사이에서 이동하기](gameplay/physics.ko.md)

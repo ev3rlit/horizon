@@ -17,7 +17,8 @@
     "src/preview.ts",
     "src/portable.ts",
     "src/virtual.ts",
-    "src/canvas-v3.ts",
+    "src/canvas.ts",
+    "src/keyboard.ts",
     "src/dom.ts",
     "src/react-dom.tsx",
     "src/gpu.ts"

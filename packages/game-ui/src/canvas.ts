@@ -4,7 +4,10 @@ import {
   type ScreenOptions,
   type Rect,
   type Presentation,
-} from '../../engine/src/ui'
+} from 'everlight-engine/ui'
+import type { Keyboard } from './keyboard.js'
+
+export { mountCanvas, paintCanvas, type CanvasOptions } from './canvas-v3.js'
 
 const palette = { primary: '#f3f9fb', secondary: '#bcced4', accent: '#8de2d1', warning: '#ffc390' }
 const symbols = new Map<string, Path2D>()
@@ -146,7 +149,10 @@ function draw(
 
 /** The canvas only covers the visible panels. Native elements mirror focus,
  * names and values for assistive technology. Engine rectangles own all hits. */
-export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions, 'paint'> = {}) {
+export function overlay(
+  surface: HTMLCanvasElement,
+  { keyboard, ...options }: Omit<ScreenOptions, 'paint'> & { keyboard?: Keyboard } = {},
+) {
   const embedded = options.embedded ?? false
   const container = embedded ? surface.parentElement : document.body
   if (!container) throw Error('Attach the canvas before opening a screen.')
@@ -329,36 +335,33 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
   }
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const)
     window.addEventListener(type, pointer, { signal, capture: true })
-  window.addEventListener(
-    'keydown',
-    (e) => {
-      // Embedded screens share the document's native tab order. Keyboard
-      // activation goes through the mirrored button's click exactly once.
-      if (embedded) {
-        if (e.repeat && mirror.contains(e.target as Node) && (e.code === 'Enter' || e.code === 'Space'))
-          evict(e)
-        return
-      }
-      if (
-        e.ctrlKey ||
-        e.altKey ||
-        e.metaKey ||
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLSelectElement
-      )
-        return
-      const active =
-        e.repeat && (e.code === 'Enter' || e.code === 'Space')
-          ? !!ui.focused
-          : ui.key(e.code, e.shiftKey)
-      if (active) {
+  function onKey(e: KeyboardEvent) {
+    // Embedded screens share the document's native tab order. Keyboard
+    // activation goes through the mirrored button's click exactly once.
+    if (embedded) {
+      if (e.repeat && mirror.contains(e.target as Node) && (e.code === 'Enter' || e.code === 'Space'))
         evict(e)
-        if (ui.focused) controls.get(ui.focused)?.focus({ preventScroll: true })
-        else surface.focus({ preventScroll: true })
-      }
-    },
-    { capture: true, signal },
-  )
+      return e.defaultPrevented
+    }
+    if (
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLSelectElement
+    )
+      return false
+    const active =
+      e.repeat && (e.code === 'Enter' || e.code === 'Space') ? !!ui.focused : ui.key(e.code, e.shiftKey)
+    if (active) {
+      evict(e)
+      if (ui.focused) controls.get(ui.focused)?.focus({ preventScroll: true })
+      else surface.focus({ preventScroll: true })
+    }
+    return active
+  }
+  if (keyboard) signal.addEventListener('abort', keyboard.delegate(onKey), { once: true })
+  else window.addEventListener('keydown', onKey, { capture: true, signal })
   function evict(event: Event) {
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -382,7 +385,7 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
   return {
     ui,
     poll() {
-      if (!pollPads || !document.hasFocus()) return
+      if (keyboard || !pollPads || !document.hasFocus()) return
       const gamepad = navigator.getGamepads().find(Boolean)
       if (!gamepad) {
         ui.pad({})

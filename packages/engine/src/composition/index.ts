@@ -49,6 +49,7 @@ export {
 } from './command-boundary.js'
 export type {
   Processor,
+  CommitReceipt,
   ProcessorHost,
   ProcessorPlan,
   ProcessorInstance,

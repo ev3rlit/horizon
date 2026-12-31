@@ -12,6 +12,8 @@ export type UIEvent = {
 export type PadKey = 'next' | 'previous' | 'accept' | 'back' | 'left' | 'right'
 export type UIOptions = {
   onEvent?: (action: string, event: UIEvent) => void
+  /** Hand activation keys to the connected keyboard. Feed the chosen Action back through consume. */
+  confirmAction?: string
   /** This check runs again at release. Call invalidate on every intermediate authority change. */
   authorize?: (item: UIItem) => boolean
   lang?: string
@@ -20,7 +22,13 @@ export type UIOptions = {
 }
 type Binding = { item: UIItem; el: HTMLElement; composing?: boolean; dirty?: boolean }
 type Press = { binding: Binding; pointer: number; destination?: Binding; cancelled: boolean }
-type Metrics = { created: number; removed: number; updated: number; events: number }
+type Metrics = {
+  created: number
+  removed: number
+  updated: number
+  events: number
+  capturesCanceled: number
+}
 
 /** A game listening at window capture can defer to the mounted control before dispatch. */
 export function ownsDOMInput(event: Event) {
@@ -65,7 +73,7 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
   const owner = ++serial
   const abort = new AbortController()
   const signal = abort.signal
-  const metrics: Metrics = { created: 0, removed: 0, updated: 0, events: 0 }
+  const metrics: Metrics = { created: 0, removed: 0, updated: 0, events: 0, capturesCanceled: 0 }
   const entries = new Map<string, Binding>()
   const focusStack = new Map<string, string | undefined>()
   let order: Binding[] = []
@@ -73,6 +81,7 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
   let press: Press | undefined
   let lifted: Binding | undefined
   let keyboard: Binding | undefined
+  let confirmation: Binding | undefined
   let blockedClick: HTMLElement | undefined
   let disposed = false
   layer.style.position = mirror ? 'absolute' : 'relative'
@@ -81,6 +90,7 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
   layer.lang = options.lang ?? root.lang
   layer.dir = options.dir ?? root.dir
   layer.dataset.everlightInput = ''
+  if (options.confirmAction) layer.dataset.everlightConfirm = options.confirmAction
   layer.setAttribute('aria-label', options.label ?? 'Interface')
   root.append(layer)
 
@@ -108,10 +118,16 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
     b.el.removeAttribute('data-lifted')
     setValue(b.el, b.item)
   }
+  function cancelCapture() {
+    if (!press || press.cancelled) return
+    press.cancelled = true
+    metrics.capturesCanceled++
+  }
   function invalidate(key?: string) {
     if (press && (!key || press.binding.item.key === key || press.destination?.item.key === key))
-      press.cancelled = true
+      cancelCapture()
     if (keyboard && (!key || keyboard.item.key === key)) keyboard = undefined
+    if (confirmation && (!key || confirmation.item.key === key)) confirmation = undefined
     if (lifted && (!key || lifted.item.key === key)) lifted = undefined
     if (key !== undefined) {
       const b = entries.get(key)
@@ -220,6 +236,19 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
     }
     return cycle(key === 'left' ? -1 : 1)
   }
+  /** Map a successful release to the button that owned the original press. Never retarget it. */
+  function consume(event: { actionId: string; phase: string }): boolean {
+    if (disposed || !options.confirmAction || event.actionId !== options.confirmAction) return false
+    if (event.phase === 'triggered') {
+      const b = active()
+      if (!confirmation && b?.el instanceof HTMLButtonElement && allowed(b)) confirmation = b
+    } else if (event.phase === 'completed' || event.phase === 'canceled') {
+      const b = confirmation
+      confirmation = undefined
+      if (event.phase === 'completed' && b && active() === b) activate(b)
+    }
+    return true
+  }
   function at(event: PointerEvent) {
     const node = doc.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-key]')
     return node && layer.contains(node) ? entries.get(node.dataset.key!) : undefined
@@ -252,7 +281,7 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
       if (!press || press.pointer !== e.pointerId) return
       const b = press.binding
       if (b.item.draggable) press.destination = at(e)
-      else if (b.el instanceof HTMLButtonElement && at(e) !== b) press.cancelled = true
+      else if (b.el instanceof HTMLButtonElement && at(e) !== b) cancelCapture()
     },
     { signal },
   )
@@ -260,8 +289,10 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
     if (modal || press || get(e)) e.stopPropagation()
     if (!press || press.pointer !== e.pointerId) return
     const { binding: b, cancelled } = press
+    const rejected = cancelled || !allowed(b)
+    if (e.type !== 'pointerup' || rejected) cancelCapture()
     press = undefined
-    if (cancelled || !allowed(b)) {
+    if (rejected) {
       blockedClick = b.el
       return
     }
@@ -280,6 +311,7 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
   function outside(e: PointerEvent) {
     if (press?.pointer === e.pointerId && !e.composedPath().includes(layer)) {
       const { binding, cancelled } = press
+      cancelCapture()
       press = undefined
       e.stopPropagation()
       if (!cancelled) cancel(binding)
@@ -361,6 +393,7 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
       if (!modal && !b) return
       e.stopPropagation()
       if (e.isComposing || b?.composing || e.keyCode === 229) return
+      if (e.defaultPrevented) return
       if (e.key === 'Tab' && modal) {
         e.preventDefault()
         cycle(e.shiftKey ? -1 : 1)
@@ -399,6 +432,7 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
     'keyup',
     (e) => {
       if (modal || get(e)) e.stopPropagation()
+      if (e.defaultPrevented || e.isComposing) return
       if (e.key === ' ' && get(e)?.el instanceof HTMLButtonElement) {
         e.preventDefault()
         const before = keyboard
@@ -408,10 +442,18 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
     },
     { signal },
   )
+  layer.addEventListener(
+    'focusout',
+    () => {
+      confirmation = keyboard = undefined
+    },
+    { signal },
+  )
   const lost = () => {
-    keyboard = undefined
+    confirmation = keyboard = undefined
     if (press) {
       const b = press.binding
+      cancelCapture()
       press = undefined
       cancel(b)
     }
@@ -435,8 +477,8 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
         metrics.removed++
       }
     const changes = modal !== oldModal
-    if (changes && press) press.cancelled = true
-    if (changes) keyboard = undefined
+    if (changes) cancelCapture()
+    if (changes) confirmation = keyboard = undefined
     if (changes && lifted) invalidate(lifted.item.key)
     order = frame.items.map((item, i) => {
       let b = entries.get(item.key)
@@ -472,6 +514,7 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
     layer.style.width = frame.width + 'px'
     layer.style.height = frame.height + 'px'
     layer.style.pointerEvents = modal ? 'auto' : mirror ? 'none' : ''
+    layer.toggleAttribute('data-everlight-modal', !!modal)
     if (modal) {
       const dialog = entries.get(modal)!
       dialog.el.setAttribute(
@@ -518,6 +561,7 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
     element: layer,
     update,
     invalidate,
+    consume,
     pad,
     pollPad,
     metrics,
@@ -526,7 +570,7 @@ export function mountElements(root: HTMLElement, options: UIOptions, mirror: boo
       disposed = true
       abort.abort()
       layer.remove()
-      press = lifted = keyboard = undefined
+      press = lifted = keyboard = confirmation = undefined
       entries.clear()
       focusStack.clear()
       order = []

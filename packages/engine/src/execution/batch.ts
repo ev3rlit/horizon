@@ -3,7 +3,15 @@ import { claimCpu, isCpuPool, type CpuLease } from '../cpu/internal.js'
 import { encode, MiB } from '../cpu/wire.js'
 import { checkTree, freeze } from '../declarations.js'
 import { EngineFault, asIssue, attempt, err, issue, ok, type Result } from '../result.js'
-import { batchPlan, detach, identical, preparePair, register, type BatchPlan } from './batch-plan.js'
+import {
+  batchPlan,
+  detach,
+  identical,
+  linkBatch,
+  preparePair,
+  register,
+  type BatchPlan,
+} from './batch-plan.js'
 import { openOwners } from './batch-owner.js'
 import { nextCursor, validateRequests, type Cursor } from './batch-protocol.js'
 import { installation, remoteBatch } from './batch-remote.js'
@@ -107,7 +115,9 @@ export function preparePolicyBatch(
   source: ExecutionBatchSource,
   resume?: ExecutionBatchSnapshot,
 ) {
-  const plan = batchPlan(find, source, resume)
+  // Only describeTarget(job) reaches this path. Direct opens and worker
+  // installations still pass through batchPlan's full input validation.
+  const plan = linkBatch(find, source, resume)
   const writes = new Map<string, number>()
   const setup = encode(plan.source).size + (plan.resume ? encode(plan.resume).size : 0)
   const scratch = plan.budgets.reduce((n, b) => n + b.workBytes + b.replyBytes, 0)

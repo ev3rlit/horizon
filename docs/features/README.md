@@ -4,6 +4,7 @@
 
 | 피처 | 문서의 범위 |
 | --- | --- |
+| [Semantic Input System · 05 Ultra 최종 교차 검증](semantic-input/verification.ko.md) | 입력에서 게임 승인·거절까지 대조했다. [병렬 처리 기준과 V8 누적 할당량](semantic-input/performance-verification.ko.md)을 확인했고 실기는 제외했다. [초안](semantic-input/original.ko.txt) · [제안서](semantic-input/proposal.ko.md) · [API 대조](semantic-input/review.ko.md) · [01 분석](semantic-input/analysis.ko.md) · [02 설계](semantic-input/contract.ko.md) · [인수 기준](semantic-input/acceptance.ko.md) · [개발 계획](semantic-input/development.ko.md) · [03 구현](semantic-input/progress.ko.md) · [04 측정](semantic-input/measurements.ko.md) · [재개 지점](semantic-input/verification.ko.md#resume) |
 | [Continuous & Composable Authoring System · 제안](continuous-authoring/proposal.ko.md) | 원본을 계속 플레이하며 다른 분기에서 편집하고, 직접 비교한 변경만 반영한다. [코드 검토와 재현 실험](continuous-authoring/review.ko.md) · [인수 시험과 The Living Workshop](continuous-authoring/acceptance.ko.md) |
 | [범용 함수 합성 캔버스 · 제안](function-composition-canvas/proposal.ko.md) | 코드로 만든 선언을 공간 캔버스에 펼쳐 편집하고 중간 결과를 관찰한다. 도메인 간 연결과 사용자 함수 재사용까지 제안한다. |
 | [선언형 절차적 머티리얼 · 03 Ultra 구현](procedural-material/progress.ko.md) | 기존 함수로 재질을 선언하고 같은 표면을 직접 그리거나 구워 쓴다. [제안](procedural-material/proposal.ko.md) · [MapSynth 비교](procedural-material/mapsynth.ko.md) · [엔진 분석](procedural-material/analysis.ko.md) · [02 통합 설계](procedural-material/contract.ko.md) · [인수 시험](procedural-material/development.ko.md) |
