@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { id } from '../identifier.js'
 import { attempt, EngineFault, issue, asIssue, type EngineIssue, type Result } from '../result.js'

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { EngineFault, issue } from '../result.js'
 import { id, scalar } from './schema.js'
 import type { Action, Instruction, Layout } from './plan.js'

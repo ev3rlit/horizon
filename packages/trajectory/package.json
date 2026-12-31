@@ -8,6 +8,10 @@
     "dist"
   ],
   "exports": {
+    "./predict": {
+      "types": "./dist/predict.d.ts",
+      "import": "./dist/predict.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"

@@ -1,6 +1,6 @@
 import type { CompileOptions } from '../composition/algebra.js'
 import type { Game } from '../composition/schema.js'
-import { compileGame, type Simulation } from '../composition/simulation.js'
+import { compileGame, type Simulation } from '../composition/game-compiler.js'
 import { isMetricProcessor, metricProcessor, metricReader } from '../metrics/processor.js'
 import type { MetricReader } from '../metrics/runtime.js'
 import { asIssue, EngineFault, issue, type EngineIssue } from '../result.js'

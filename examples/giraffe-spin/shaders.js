@@ -1,3 +1,5 @@
+import { windGLSL } from './wind.generated.js'
+
 export const skyVertex = `#version 300 es
 out vec2 clip;
 void main(){
@@ -16,6 +18,7 @@ export const vertex =
 ` +
   view +
   `
+${windGLSL}
 layout(location=0) in vec3 pos;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 paint;
@@ -41,11 +44,11 @@ void main(){
    float a=normal.y,co=cos(a),si=sin(a);
    float fade=1.-smoothstep(17.,23.,distance(p+move,eye));
    vec3 q=original*normal.z*fade;
-   float gust=sin(clock*1.46+p.x*.68+p.z*1.32);
+   float drift=sway(p.x,p.z,clock);
    p.xz+=along*(co*q.x-si*q.y)+side*q.z;
    p.y+=si*q.x+co*q.y;
-   p.x+=.126*gust*q.x;
-   p.y+=.061*sin(clock*3.3+normal.x+q.x*4.)*q.x;
+   p.x+=drift*q.x;
+   p.y+=flutter(clock,normal.x,q.x)*q.x;
    vec2 slope=-along*si+side*corner.y*.62;
    n=vec3(slope.x,co,slope.y);
    C*=corner.x;
@@ -54,7 +57,7 @@ void main(){
    vec3 root=p+move;
    float distanceToEye=distance(root,eye);
    float near=smoothstep(.12,.46,dot(root-eye,forward)/length(focus-eye));
-   float gust=.20*sin(p.x*.94+p.z*1.87+clock*1.91)+.085*sin(p.z*5.9+clock*3.3+normal.z);
+   float drift=gust(p.x,p.z,clock,normal.z);
    float h=normal.y*near;
    if(gl_VertexID<6){
      role=-3;
@@ -63,7 +66,7 @@ void main(){
      float width=normal.x*near*coverage;
      vec3 across=normalize(right+vec3(.41*cos(normal.z),0.,.41*sin(normal.z)));
      p+=across*((corner.x-.5)*width);
-     p.x+=gust*h*y;
+     p.x+=drift*h*y;
      p.y+=y*h;
      uvLeaf=(mix(vec2(.008),vec2(.992),corner)+vec2(0.,1.))*.5;
      C*=mix(vec3(.44,.54,.48),vec3(1.1,1.12,1.0),y);
@@ -76,7 +79,7 @@ void main(){
      float y=corner.y;
      float width=(1.-smoothstep(3.5,7.6,distanceToEye))*.012*h*(1.-y*y);
      p.xz+=along*normal.x*(.14+.27*y*y)+side*corner.x*width;
-     p.x+=gust*h*y*y;
+     p.x+=drift*h*y*y;
      p.y+=h*y*(1.02+.22*sin(j+normal.z));
      C*=mix(vec3(.46,.53,.33),vec3(1.36,1.23,1.21),y);
      n=vec3(along.x,.51+y*.57,along.y);

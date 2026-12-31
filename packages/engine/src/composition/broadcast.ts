@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { canonical } from '../interval.js'
 import type { SourcePath } from '../result.js'
 import { rowLocal, type Layout, type Action } from './plan.js'

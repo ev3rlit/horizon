@@ -40,7 +40,7 @@ export { integerInput, numberInput, type CommandInput } from './argument.js'
 export * from './library.js'
 export { declares, refersTo, symbols, symbolSchema, type OptionSymbol } from './symbols.js'
 export * from './world.js'
-export * from './simulation.js'
+export * from './game-compiler.js'
 export {
   CommandBoundary,
   CommandError,

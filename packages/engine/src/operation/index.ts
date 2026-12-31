@@ -3,9 +3,6 @@
  * compile one plan and run it separately for each world.
  * @module
  */
-import type { Inputs, Plan } from './plan.js'
-import type { Context } from './session.js'
-import { ok, type Result } from '../result.js'
 import { field as readField, lookup as readKey } from '../composition/aggregation.js'
 import { op, type Operand, type Operation, type OutputOf } from '../composition/record-language.js'
 import { lower } from '../composition/record-tree.js'
@@ -20,8 +17,9 @@ export * as modifier from './modifier.js'
 export * as surface from './surface.js'
 export * as geometry from './geometry.js'
 export * as transform from './transform.js'
+export { compile } from './compile.js'
 export {
-  compile,
+  execute,
   inputs,
   type CompileOptions,
   type Eligibility,
@@ -37,17 +35,6 @@ export type { Selector } from './authoring.js'
 export { profile, type Profile } from './profile.js'
 export { curry, invoke, lambda, partial, type Lambda } from '../composition/functional.js'
 export { pipe } from '../result.js'
-
-/** Evaluate a plan once in a context and release everything it used. */
-export function execute<T, I extends Inputs>(plan: Plan<T, I>, context: Context<I>): Result<T> {
-  const opened = plan.open(context)
-  if (!opened.ok) return opened
-  try {
-    return ok(opened.value.read())
-  } finally {
-    opened.value.dispose()
-  }
-}
 
 /** Read a column of the current row by its dotted path. A missing column is an error. */
 export const field = <T = any>(path: string): Operation<T> => readField(path) as Operation<T>

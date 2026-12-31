@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { id } from './identifier.js'
 import { unitSchema } from './units/catalog.js'
 

@@ -1,6 +1,6 @@
 import type { CompileOptions } from '../composition/algebra.js'
 import { keyOf } from '../composition/model.js'
-import { compileGameResult, type GamePlan } from '../composition/simulation.js'
+import { compileGameResult, type GamePlan } from '../composition/game-compiler.js'
 import { compileContextsResult } from '../context/index.js'
 import { asIssue, EngineFault, type SourcePath } from '../result.js'
 import { invalid, unwrap } from './checks.js'

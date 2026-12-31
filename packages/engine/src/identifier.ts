@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 
 const token = '[A-Za-z][A-Za-z0-9_-]{0,63}'
 export const id = z.string().regex(new RegExp('^' + token + '$'))

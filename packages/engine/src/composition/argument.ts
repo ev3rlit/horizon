@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 
 export const commandInputSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('integer'), min: z.int(), max: z.int() }),

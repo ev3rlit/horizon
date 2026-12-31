@@ -17,7 +17,7 @@ import {
   unpackAbilities,
   type SavedActor,
 } from './checkpoint.js'
-import { compileGame, type Simulation } from '../../composition/simulation.js'
+import { compileGame, type Simulation } from '../../composition/game-compiler.js'
 import {
   bindGate,
   checkedGate,

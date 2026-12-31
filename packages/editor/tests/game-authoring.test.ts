@@ -4,7 +4,7 @@ import { defineWorld } from '../../engine/src/world'
 import { defineWorkspace } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'
 import { gameCommand, ruleFromForm, usages, type GameEdit } from '../src/panels/game'
-import { compileGame } from '../../engine/src/composition/simulation'
+import { compileGame } from '../../engine/src/composition/game-compiler'
 import {
   entity,
   rule,

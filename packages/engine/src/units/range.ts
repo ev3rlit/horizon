@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { canonical, finiteSpan } from '../interval.js'
 import type { SourcePath } from '../result.js'
 import { absoluteZero, isTemperature, unitSchema, unitFault, type Unit } from './catalog.js'

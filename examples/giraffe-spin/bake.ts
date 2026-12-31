@@ -5,22 +5,19 @@ import assert from 'node:assert/strict'
 import { modelWorld, type RenderWorld, type Vec3 } from '@everlight/rendering/host'
 import { readModelProjectSync } from 'everlight-engine/authoring'
 import { compileModelProject } from 'everlight-engine/modeling'
-import type { Result } from 'everlight-engine/result'
+import { read } from './selection.ts'
 import { transform } from 'everlight-engine/spatial'
 import { shoulders } from '../procedural-modeling/castella/mantle.ts'
 import { castellaProject, pollZ } from '../procedural-modeling/castella/design.ts'
 import { groom } from '../procedural-modeling/castella/groom.ts'
 import { growPose, growth } from '../procedural-modeling/castella/growth.ts'
-import { gait, locomotion } from '@everlight/locomotion'
+import * as gait from '@everlight/locomotion/gait'
+import { bakeAbilities, servingsPerAdult } from './abilities.ts'
+import { bindGrowth } from '../procedural-modeling/castella/presentation.ts'
 import { period, strideAt, legJoints } from '../procedural-modeling/castella/stride.ts'
 import { animateCastella } from '../procedural-modeling/castella/walk.ts'
 
-function read<T>(r: Result<T>) {
-  if (!r.ok) assert.fail(JSON.stringify(r.error))
-  return r.value
-}
-// HL → HR → FR → FL. Store phase offsets and the coefficient of the
-// engine's ballistic trajectory without shipping a second set of mesh frames.
+// HL → HR → FR → FL. Keep the validated contacts and rest joints.
 const gallop = gait.define(1, [
   gait.limb('HL', 0, 0.31),
   gait.limb('HR', 0.83, 0.31),
@@ -28,7 +25,6 @@ const gallop = gait.define(1, [
   gait.limb('FL', 0.39, 0.325),
 ])
 const athletics = {
-  gravity: -2 * locomotion.jump([0, 0, 0], [0, 0, 0], 1)[1],
   legs: legJoints.map(({ key, rest }) => ({
     ...gallop.limbs.find((l) => l.key === key)!,
     joints: rest.map(([, y, z]) => [-z, y]),
@@ -37,19 +33,21 @@ const athletics = {
 
 const source = read(readModelProjectSync(castellaProject()))
 const model = read(read(compileModelProject(source)).evaluate(source.root.values, true))
+const proportions = bindGrowth(model)
+const shape = (age: number) => ({ ...growth(age), ...proportions(age) })
 const rest = groom(modelWorld(model.artifact))
 const animate = animateCastella(rest, model)!
 
 const present = bindThroat(rest, model)
 function sample(age: number, travel?: number, time = 0) {
   return present(
-    growPose(animate(time, travel), growth(age), model.dimensions.neckLength, 0, undefined, rest),
+    growPose(animate(time, travel), shape(age), model.dimensions.neckLength, 0, undefined, rest),
   )
 }
 
 // Preserve the welded silhouette and the neck seam. Discard subpixel down.
 // All poses use the same topology so an interrupted spin can reverse in place.
-export async function bake() {
+export async function bake(servings = servingsPerAdult, abilities = bakeAbilities(servings)) {
   await simplify.ready
   const parts: { id: string; vertices: number[] }[] = []
   const indices: number[] = [],
@@ -147,7 +145,12 @@ export async function bake() {
   // High and low bytes in separate planes. Deflate sees runs of small
   // differences on adjacent vertices, even on the original leg meshes.
   function plane(values: number[]) {
-    const delta = values.map((v, i) => v - (values[i - 1] ?? 0))
+    // Zigzag the signed 16-bit difference. The decoder accumulates modulo
+    // 65536, including large index jumps across material boundaries.
+    const delta = values.map((v, i) => {
+      const d = ((v - (values[i - 1] ?? 0)) << 16) >> 16
+      return (d << 1) ^ (d >> 15)
+    })
     add(delta)
     add(delta.map((v) => v >> 8))
   }
@@ -177,10 +180,12 @@ export async function bake() {
   const steps = 10
   const heights = [],
     rig = []
-  for (const age of [0, 1]) {
+  // Bake landmarks at each default meal, without duplicating the full skin.
+  for (let key = 0; key <= servings; key++) {
+    const age = key / servings
     const neutral = sample(age)
     const base = coordinates(neutral)
-    const p = growth(age)
+    const p = shape(age)
     rig.push({
       shoulder: [-shoulders[2] * p.stature, (shoulders[1] + p.legExtension) * p.stature],
       poll: [
@@ -191,6 +196,7 @@ export async function bake() {
       size: p.stature,
       leg: p.legExtension * p.stature,
     })
+    if (age !== 0 && age !== 1) continue
     const headInverse = transform.inverse(frame(neutral, 'head_honey'))
     heights.push(Math.max(...base[1]))
     for (const row of base) plane(row.map((x) => Math.round(x * 4096)))
@@ -221,6 +227,7 @@ export async function bake() {
   console.log({ vertices: masks.length, triangles: indices.length / 3, heights, bytes: bytes.length })
   return {
     bodyCount,
+    abilities,
     athletics,
     rig,
     lipIndex,

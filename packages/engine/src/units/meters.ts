@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 
 /** Positive extents for grid cells, radii and other spatial inputs. */
 export const meterSchema = z.number().positive().brand<'Meters'>()

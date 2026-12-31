@@ -9,12 +9,13 @@ import { transformPorts } from './transform.js'
 
 // Only named pure queries can be recovered from a serialized model. Other
 // host functions must still be provided by the caller of compile().
-export const kernels: Ports = Object.freeze({
-  ...vectorPorts,
-  ...transformPorts,
-  ...geometryPorts,
-  ...surfacePorts,
-  ...analysisPorts,
-  ...modifierPorts,
-  ...curvePorts,
-})
+export const kernelGroups = {
+  vector: vectorPorts,
+  transform: transformPorts,
+  geometry: geometryPorts,
+  surface: surfacePorts,
+  analysis: analysisPorts,
+  modifier: modifierPorts,
+  curve: curvePorts,
+}
+export const kernels: Ports = Object.freeze(Object.assign({}, ...Object.values(kernelGroups)))

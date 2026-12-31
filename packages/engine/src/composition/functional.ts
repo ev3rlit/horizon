@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
 import { local } from './dsl.js'
@@ -20,6 +20,8 @@ import {
   type Invoke,
   type Local,
 } from './schema.js'
+
+export { expandCalls } from './operation-calls.js'
 
 /** What a function may return. Each one is ordinary declaration data. */
 export type Body = Expression | Condition | Effect | Effect[] | Operation<any>

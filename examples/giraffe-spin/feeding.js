@@ -1,25 +1,39 @@
 import { height, mix, smooth, wrapped as wrap, patch } from './savanna.js'
+import { sway, flutter, gust } from './wind.generated.js'
 import { leafSpray } from './foliage.js'
 const { sin, cos, abs, acos, atan2, hypot } = Math
 const [tipX, tipY] = leafSpray().slice(-15, -10)
 export const biteTime = 1.26
-export const nourishment = { gain: 1 / 8, delay: 0.59, duration: 1.92 }
+export const nourishment = { delay: 0.59, duration: 1.92 }
 
-// Sample landmarks in the same two shape keys used for the visible skin.
-export function feedingRig([calf, adult], age) {
-  const between = (key) => calf[key].map((v, i) => mix(v, adult[key][i], age))
+// The same growth samples position the mouth, limbs and visible mesh.
+function lower(keys, sample) {
+  return Math.min(keys.length - 2, Math.floor(sample))
+}
+export function stature(keys, age) {
+  const sample = age * (keys.length - 1)
+  const i = lower(keys, sample)
+  return mix(keys[i].size, keys[i + 1].size, sample - i)
+}
+export function feedingRig(keys, age) {
+  const sample = age * (keys.length - 1)
+  const i = lower(keys, sample)
+  const calf = keys[i],
+    adult = keys[i + 1],
+    u = sample - i
+  const between = (key) => calf[key].map((v, i) => mix(v, adult[key][i], u))
   return {
     shoulder: between('shoulder'),
     poll: between('poll'),
     lip: between('lip'),
-    size: mix(calf.size, adult.size, age),
-    leg: mix(calf.leg, adult.leg, age),
+    size: mix(calf.size, adult.size, u),
+    leg: mix(calf.leg, adult.leg, u),
   }
 }
 
 // The same nine floats the vertex shader sees. Aim for a moving blade tip
 // or the ridge of the last leaflet, in the nearest copy of the terrain.
-function point(data, i, leaves, x, z, time) {
+export function plantTip(data, i, leaves, x, z, time) {
   const a = data[i],
     b = data[i + 2],
     u = data[i + 3],
@@ -30,12 +44,11 @@ function point(data, i, leaves, x, z, time) {
     y = data[i + 1]
   if (leaves) {
     const f = (cos(v) * tipX - sin(v) * tipY) * w
-    dx += cos(u) * f + 0.126 * sin(time * 1.46 + a * 0.68 + b * 1.32) * tipX * w
+    dx += cos(u) * f + sway(a, b, time) * tipX * w
     dz += sin(u) * f
-    y += (sin(v) * tipX + cos(v) * tipY + 0.061 * sin(time * 3.3 + u + tipX * w * 4) * tipX) * w
+    y += (sin(v) * tipX + cos(v) * tipY + flutter(time, u, tipX * w) * tipX) * w
   } else {
-    const gust = 0.2 * sin(a * 0.94 + b * 1.87 + time * 1.91) + 0.085 * sin(b * 5.9 + time * 3.3 + w)
-    dx += cos(w) * u * 0.41 + gust * v
+    dx += cos(w) * u * 0.41 + gust(a, b, time, w) * v
     dz += sin(w) * u * 0.41
     y += v * (1.02 + 0.22 * sin(w))
   }
@@ -70,7 +83,7 @@ function reach({ shoulder: [sf, sy], poll: [pf, py], lip: [lx, ly, lf], size }, 
 export function pasture() {
   const plots = [],
     clipped = new Set()
-  function add(data, leaves, upload) {
+  function add(data, leaves, upload = () => {}) {
     plots.push({ data, leaves, upload, missing: new Set() })
   }
   // All grass roots in a buffer are confined to the same square patch.
@@ -92,7 +105,7 @@ export function pasture() {
             plot.missing.has(i)
           )
             continue
-          const target = point(data, i, leaves, x, z, time + biteTime)
+          const target = plantTip(data, i, leaves, x, z, time + biteTime)
           const [a, b, c] = target
           if (leaves && b - ground < 0.8) continue
           const pose = reach(rig, hypot(a - x, c - z), b - ground, leaves)
@@ -113,7 +126,7 @@ export function pasture() {
     clipped.add({ plot, i, time })
   }
   function bite({ plot, i, x, z, leaves, rig }, mouth, time) {
-    const [a, b, c] = point(plot.data, i, leaves, x, z, time)
+    const [a, b, c] = plantTip(plot.data, i, leaves, x, z, time)
     if (hypot(a - mouth[0], b - mouth[1], c - mouth[2]) > 0.043 * rig.size || plot.missing.has(i))
       return false
     cut(plot, i, time)
@@ -149,13 +162,11 @@ export function pasture() {
   return { add, find, bite, grow }
 }
 
-// Use the bridge weights from the original Everlight throat so its two
-// boundary rings keep following the neck and the head, respectively.
-export function bendToEat(vertices, rest, weights, { rig, pose, weight, chew }) {
+// The baked lip and the visible skin share a head transform.
+function headPose(rig, pose, weight) {
   const {
     shoulder: [sf, sy],
     poll: [pf, py],
-    size,
   } = rig
   const bend = weight * pose.bend,
     nod = weight * pose.nod,
@@ -163,6 +174,28 @@ export function bendToEat(vertices, rest, weights, { rig, pose, weight, chew }) 
   const drop = pose.drop * weight
   const pollF = sf + cos(bend) * (pf - sf) - sin(bend) * (py - sy)
   const pollY = sy + sin(bend) * (pf - sf) + cos(bend) * (py - sy) - drop
+  const head = [0, 0, 0]
+  function point(x, y, f, jaw = 0) {
+    const forward = cos(turn) * (f - pf) + sin(turn) * x
+    const up = y - py - 0.022 * jaw
+    head[0] = cos(turn) * x - sin(turn) * (f - pf) + jaw * 0.014
+    head[1] = pollY + sin(nod) * forward + cos(nod) * up
+    head[2] = pollF + cos(nod) * forward - sin(nod) * up
+    return head
+  }
+  return { point, drop, bend, sf, sy }
+}
+
+// Sample the contact instant even if the next frame arrives late.
+export function mouthAtContact({ rig, pose, x, z, direction, turn }) {
+  const [a, b, f] = headPose(rig, pose, 1).point(...rig.lip)
+  const angle = direction + turn
+  return [x + cos(angle) * a - sin(angle) * f, height(x, z) + b, z - sin(angle) * a - cos(angle) * f]
+}
+
+// The original throat bridge follows the neck and head at opposite rims.
+export function bendToEat(vertices, rest, weights, { rig, pose, weight, chew }) {
+  const { point, drop, bend, sf, sy } = headPose(rig, pose, weight)
   for (let i = 0; i < weights.length; i++) {
     const v = i * 12,
       x = vertices[v],
@@ -178,11 +211,10 @@ export function bendToEat(vertices, rest, weights, { rig, pose, weight, chew }) 
     const bodyF = sf + cos(angle) * (f - sf) - sin(angle) * (y - sy)
     const bodyY =
       sy + sin(angle) * (f - sf) + cos(angle) * (y - sy) - drop * front * smooth((b - 0.055) / 0.7)
-    const forward = cos(turn) * (f - pf) + sin(turn) * x
-    const jaw = chew * size * smooth((1.586 - b) / 0.07) * smooth((c - 0.64) / 0.16)
-    const up = y - py - 0.022 * jaw
-    vertices[v] = mix(bodyX, cos(turn) * x - sin(turn) * (f - pf) + jaw * 0.014, head)
-    vertices[v + 1] = mix(bodyY, pollY + sin(nod) * forward + cos(nod) * up, head)
-    vertices[v + 2] = -mix(bodyF, pollF + cos(nod) * forward - sin(nod) * up, head)
+    const jaw = chew * rig.size * smooth((1.586 - b) / 0.07) * smooth((c - 0.64) / 0.16)
+    const tip = point(x, y, f, jaw)
+    vertices[v] = mix(bodyX, tip[0], head)
+    vertices[v + 1] = mix(bodyY, tip[1], head)
+    vertices[v + 2] = -mix(bodyF, tip[2], head)
   }
 }

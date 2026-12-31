@@ -1,22 +1,11 @@
 /** Sample and constrain world-space paths without writing placement. @module */
 import { curve, type Curve } from 'everlight-engine/curves'
 import type { Vec3 } from 'everlight-engine/spatial'
+import { finite, vector, xyz } from './vector.js'
+import { predict } from './predict.js'
+export { xyz }
 export type Waypoint = { time: number; position: Vec3; locked?: boolean }
 export type Trajectory = { space: string; clock?: string; axes: readonly [Curve, Curve, Curve] }
-/** Construct a finite three-component vector from coordinate values. */
-export function xyz(f: (i: number) => number): Vec3 {
-  const p: Vec3 = [f(0), f(1), f(2)]
-  if (!p.every(Number.isFinite)) throw RangeError('trajectory.nonFinite')
-  return p
-}
-function finite(v: number) {
-  if (!Number.isFinite(v)) throw RangeError('trajectory.nonFinite')
-  return v
-}
-function vector(v: Vec3) {
-  if (v?.length !== 3 || !Array.from(v).every(Number.isFinite)) throw RangeError('trajectory.vector')
-  return v
-}
 function duration(v: number) {
   if (finite(v) <= 0) throw RangeError('trajectory.duration')
   return v
@@ -122,14 +111,6 @@ function fromPath(
     space,
     clock,
   )
-}
-/** Extrapolate a point at constant acceleration over a nonnegative horizon. */
-function predict(p: Vec3, v: Vec3, s: number, a: Vec3 = [0, 0, 0]) {
-  vector(p)
-  vector(v)
-  vector(a)
-  if (finite(s) < 0) throw RangeError('trajectory.horizon')
-  return xyz((i) => p[i] + s * (v[i] + 0.5 * s * a[i]))
 }
 /** Bound speed without changing direction. */
 function limit(v: Vec3, max: number) {

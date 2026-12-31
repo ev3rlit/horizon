@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { spaceSchema, type Space } from '../space.js'
 export { space, spaceSchema, type Space } from '../space.js'
 import { canonical, finiteSpan } from '../interval.js'

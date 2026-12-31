@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { freeze, sameData } from '../declarations.js'
 import { diagnosticLimit } from '../diagnostic-page.js'
 import { id, qualifiedId } from '../identifier.js'
