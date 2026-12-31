@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import * as device from '@everlight/rendering/device'
 import * as representation from '@everlight/rendering/representation'
 import { survey } from './basin'
+import { formation, maxSupply } from './succession'
 import { copperbend } from './scene'
 import { flight, guided, vista } from './route'
 import { layers, selection } from './selection'
@@ -11,6 +12,28 @@ import { planting, forms } from './forest'
 import { strata } from './understory'
 
 const land = survey()
+
+test('Copperbend | the denser valley opens at 4K within the first 16 MiB, with all selected trees', async () => {
+  const dense = survey(703, { ...formation, conifer: maxSupply, broadleaf: maxSupply })
+  assert.ok(dense.population > land.population)
+  const scene = copperbend(dense, 2160)
+  const gpu = device.createRecordingDevice({ compute: true })
+  const { renderer, owner } = scene.mount(gpu)
+  try {
+    const camera = scene.cameraAt(vista(dense, 4), 0, 1)
+    const view = await renderer.view({ ...scene.view, camera, size: [3840, 2160], jitter: false })
+    owner.begin(0)
+    view.render({ time: 0, delta: 0, cut: true })
+    const total = forms.reduce((n, id) => n + scene.visible.count(id), 0)
+    assert.ok(total > 500000 && total <= dense.population)
+    assert.ok(owner.stats().sent <= 16 * 2 ** 20)
+    assert.equal(view.inspect().metrics['render.streaming.upload.bytes'], owner.stats().sent)
+  } finally {
+    renderer.dispose()
+    owner.lose()
+    gpu.dispose()
+  }
+})
 
 test('Copperbend | opening the 4K trail with seed 1 fits before any other view has warmed the device', async () => {
   const land = survey(1)
@@ -154,5 +177,63 @@ test('Copperbend | entering, leaving, cutting and regrowing crowns match the ori
       assert.equal(Buffer.compare(Buffer.from(a.buffer), Buffer.from(b.buffer)), 0, id)
       for (let j = 1; j < b.length; j++) assert.ok(b[j - 1] !== b[j])
     }
+  }
+})
+
+test('Copperbend | a field revision reaches the same draw and a still camera uploads nothing again', async () => {
+  const scene = copperbend(land, 1080)
+  const gpu = device.createRecordingDevice({ compute: true })
+  const { renderer, owner } = scene.mount(gpu)
+  const start = vista(land, 2)
+  const f = land.fields
+  try {
+    const view = await renderer.view({
+      ...scene.view,
+      camera: scene.cameraAt(start, 0, 1),
+      size: [1920, 1080],
+      jitter: false,
+    })
+    let seq = 0
+    async function frame(lens = 0) {
+      const camera = scene.cameraAt(start, 0, 1, planting, lens)
+      await view.update({ camera, jitter: false })
+      owner.begin(seq++)
+      gpu.clear()
+      view.render({ time: 0, delta: 0, cut: true })
+      assert.ok(owner.stats().sent <= 16 * 2 ** 20)
+      return gpu.commands.filter((c) => c.kind === 'writeTexture')
+    }
+    await frame()
+    assert.equal((await frame()).length, 0)
+    f.set({ stage: 6 })
+    const edits = await frame()
+    assert.deepEqual(
+      edits.map((e) => e.bytes),
+      [land.map.byteLength],
+    )
+    assert.equal((await frame()).length, 0)
+    assert.equal(owner.stats().sent, 0)
+    f.set({ open: true })
+    assert.equal((await frame()).length, 1)
+    const n = land.population
+    f.clearGap({ x: 130.5, s: 282.75 })
+    assert.ok(land.population < n)
+    await frame(3)
+    for (const id of [...forms, ...strata, 'casters', 'banks', 'willows', 'plumes'] as const)
+      assert.equal(scene.visible.count(id), 0)
+    assert.ok(scene.visible.count('valley') > 0)
+    const revision = f.revision
+    await frame()
+    assert.ok(scene.visible.count('crowns') > 0)
+    assert.equal(f.revision, revision)
+    f.reset()
+    assert.equal(land.population, n)
+    await frame()
+    assert.equal((await frame()).length, 0)
+  } finally {
+    f.reset()
+    renderer.dispose()
+    owner.lose()
+    gpu.dispose()
   }
 })

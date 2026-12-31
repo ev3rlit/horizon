@@ -1,5 +1,5 @@
 import * as representation from '@everlight/rendering/representation'
-import { distance, field, grid, sampleAt, saturate, type Basin } from './basin'
+import { distance, field, grid, rootAddress, sampleAt, saturate, type Basin } from './basin'
 import { sections } from './sections'
 import { rank } from './packing'
 import type { Pose } from './route'
@@ -58,22 +58,25 @@ export function quadratMesh(key: Stand) {
 }
 type Sphere = { x: number; y: number; s: number; radius: number }
 export function plantingBeds(land: Basin) {
-  // Store sub-cell trunk positions for the open soil at the base of a tree.
+  // Each triangle gets a byte in the existing record. The root margin
+  // keeps (0,0) free to mean an empty triangle.
   const roots = new Uint16Array(grid.side * grid.side)
-  const order = new Uint32Array(roots.length)
+  const order = new Uint32Array(2 * roots.length)
   for (const { trees } of land.patches)
     for (let n = 0; n < trees.length; n += 4) {
       const x = sampleAt(trees[n]),
         z = sampleAt(trees[n + 2] - grid.center)
       const i = Math.floor(x),
         j = Math.floor(z)
-      order[j * grid.side + i] = rank(
+      const address = rootAddress(x, z)
+      order[address] = rank(
         Math.round(trees[n] * 16) + 65536,
         Math.round((trees[n + 2] - grid.center) * 16) + 65536,
       )
-      roots[j * grid.side + i] = Math.round((x - i) * 255) | (Math.round((z - j) * 255) << 8)
+      const xy = Math.round((x - i) * 15) | (Math.round((z - j) * 15) << 4)
+      roots[address >>> 1] |= xy << ((address & 1) * 8)
     }
-  const moisture = field(land.key + 7921)
+  const variation = field(land.key + 7921)
   const coords = Float32Array.from({ length: grid.side }, (_, i) => distance(i))
   const last = grid.side - 1
   const read = (i: number, j: number) => {
@@ -100,33 +103,63 @@ export function plantingBeds(land: Basin) {
     const cover = shade(3),
       sun = shade(2)
     const cold = saturate(
-      0.48 + moisture(x * 0.012, s * 0.012) * 0.48 + moisture(x * 0.037, s * 0.037) * 0.19,
+      0.48 + variation(x * 0.012, s * 0.012) * 0.48 + variation(x * 0.037, s * 0.037) * 0.19,
     )
-    const bloom = saturate(0.47 + moisture(s * 0.064, x * 0.064 + 33) * 0.56)
+    const bloom = saturate(0.47 + variation(s * 0.064, x * 0.064 + 33) * 0.56)
+    // Match the plume shader's four corner samples. Low nibbles of B/A
+    // share the water and cover history used by the terrain.
+    const { pixels } = land.fields
+    const mean = (offset: number) =>
+      Math.round(
+        ((pixels[a + offset] & 15) +
+          (pixels[a + 4 + offset] & 15) +
+          (pixels[b + offset] & 15) +
+          (pixels[b + 4 + offset] & 15)) *
+          0.25,
+      )
     const record = Uint32Array.of(
       i | (j << 10) | (sun << 20) | (cover << 26),
       h00 | (h10 << 16),
       h01 | (h11 << 16),
-      roots[id] | (Math.round(cold * 255) << 16) | (Math.round(bloom * 255) << 24),
+      roots[id] |
+        (Math.round(cold * 15) << 16) |
+        (Math.round(bloom * 15) << 20) |
+        (mean(2) << 24) |
+        (mean(3) << 28),
     )
+    // Thinning follows each stem independently. Only the first survivor
+    // and the fully cleared bed can differ from the original page.
     const page = representation.instancePage(record, 4)
-    record[3] &= 0xffff0000
-    const open = roots[id] ? representation.instancePage(record, 4) : page
+    const first = roots[id] & 255 ? order[2 * id] / 4294967296 : 1
+    const second = roots[id] & 65280 ? order[2 * id + 1] / 4294967296 : 1
+    let open: typeof page | undefined, partial: typeof page | undefined
+    function pageAt(density: number) {
+      if (!roots[id] || density === 1) return page
+      const keep = (first < density ? 255 : 0) | (second < density ? 65280 : 0)
+      const mask = roots[id] & keep
+      if (mask === roots[id]) return page
+      record[3] = (record[3] & 0xffff0000) | mask
+      if (!mask) return (open ??= representation.instancePage(record, 4))
+      return (partial ??= representation.instancePage(record, 4))
+    }
     return {
       id,
       x,
       s,
       y: (lo + hi) / 2 + 0.6,
       radius: Math.hypot(dx * 0.5, ds * 0.5, (hi - lo) * 0.5) + 2.6,
-      rank: order[id] / 4294967296,
-      open,
-      page,
+      pageAt,
     }
   }
   type Bed = ReturnType<typeof read>
   const cache = new Map<number, Bed>()
+  let revision = land.fields.revision
   const pages: Record<Stand, representation.InstancePage[]> = bedTable(() => [])
   function update(eye: Pose, inside: (p: Sphere) => boolean, scale: number, density = 1) {
+    if (revision !== land.fields.revision) {
+      cache.clear()
+      revision = land.fields.revision
+    }
     const outer = populations.drifts.reach * scale + 12
     const lo = (m: number) => Math.max(0, Math.floor(sampleAt(m - outer)))
     const high = (m: number) => Math.min(last, Math.ceil(sampleAt(m + outer)))
@@ -143,8 +176,8 @@ export function plantingBeds(land: Basin) {
           const p = cache.get(id)
           if (!p || !inside(p)) continue
           const d = Math.sqrt((eye.x - p.x) ** 2 + (eye.y - p.y) ** 2 + (eye.s - p.s) ** 2) - p.radius
-          for (const key of strata)
-            if (d < populations[key].reach * scale) next[key].push(p.rank < density ? p.page : p.open)
+          const page = p.pageAt(density)
+          for (const key of strata) if (d < populations[key].reach * scale) next[key].push(page)
         }
     }
     // Bounded CPU reuse after long manual traversals. Eviction cannot

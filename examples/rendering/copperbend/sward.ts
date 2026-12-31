@@ -69,7 +69,6 @@ export function turf() {
 
 /** The same climate drives the geometric stems and their unresolved canopy. */
 export const season = wgsl`
-fn moisture(p:vec3f,plant:f32)->f32{return 1.-smoothstep(1.4,7.7,p.y+.95*plant);}
 fn season(cool:f32,plant:f32,grain:f32,wet:f32,shade:f32,scatterY:f32)->f32{
  return smoothstep(.29,.84,clamp(cool*.28+.45*plant+.29*grain+wet*.32+shade*.11+.25*scatterY-.12,0.,1.));
 }
@@ -90,7 +89,7 @@ fn meadowArea(p:vec2f,metres:f32,span:f32)->vec4f{
  let mip=log2(max(1.,metres*(${canopySide}./span)));
  return textureSampleLevel(turf,tiled,p/span,clamp(mip,0.,5.));
 }
-fn farGrass(p:vec3f,rel:vec3f,n:vec3f,clear:f32,soil:vec3f)->vec3f{
+fn farGrass(p:vec3f,rel:vec3f,n:vec3f,clear:f32,soil:vec3f,wet:f32,wind:f32)->vec3f{
  let d=length(rel);
  let grazing=clamp(abs(dot(n,rel))/max(1.,d),.17,1.);
  let pixel=max(.015,d*u.optics.x);
@@ -98,7 +97,6 @@ fn farGrass(p:vec3f,rel:vec3f,n:vec3f,clear:f32,soil:vec3f)->vec3f{
  let region=textureSampleLevel(weather,tiled,p.xz*.0023,clamp(log2(footprint*.589),0.,5.));
  let cold=textureSampleLevel(weather,tiled,p.xz*.0041+vec2f(.36,.7),clamp(log2(footprint),0.,5.));
  let grain=textureSampleLevel(weather,tiled,p.xz*.021,clamp(log2(footprint*5.37),0.,5.));
- let wet=moisture(p,region.r);
  let moistureBand=season(cold.r,region.r,grain.r,wet,clear,.5);
  let local=p.xz+vec2f(.61,.28)*p.y;
  let warp=(region.rg-.5)*vec2f(8.,5.)+(cold.gr-.5)*vec2f(4.,7.);
@@ -114,7 +112,7 @@ fn farGrass(p:vec3f,rel:vec3f,n:vec3f,clear:f32,soil:vec3f)->vec3f{
  let speckle=high-.422;
  let form=clamp(.58+.292*grain.r+.303*cold.r+.231*(middle.r-.42)+.29*(broad.r-.42),.18,1.);
  let base=colourOfGrass(moistureBand,wet,clear,clamp(.54+.61*speckle+.21*(region.r-.5),.12,1.));
- let motor=.045*sin(dot(p.xz,vec2f(.122,.086))-u.eye.w*1.41+region.g*8.);
+ let motor=wind*.045*sin(dot(p.xz,vec2f(.122,.086))-u.eye.w*1.41+region.g*8.);
  let shadow=clamp(.821+.87*speckle+.69*lightSide+.32*(mass-.89)+.33*(middle.r-.42)+.344*(broad.g-.41)+motor,.39,1.9);
  let herbs=base*shadow*mix(vec3f(.96,.988,.941),vec3f(.56,.708,.623),clear);
  let ears=mixed.b*(.75+(.9*region.g))*(1.-.66*clear);

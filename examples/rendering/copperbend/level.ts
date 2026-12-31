@@ -68,9 +68,10 @@ export async function mount(canvas: HTMLCanvasElement, options: Options) {
       delta = 0,
       cut = true,
       layers: Cover = cover,
+      lensMode = 0,
     ) {
       const t = performance.now()
-      const camera = scene.cameraAt(pose, time, density, layers)
+      const camera = scene.cameraAt(pose, time, density, layers, lensMode)
       const selected = performance.now() - t
       await view.update({ camera, jitter: false })
       // A standalone view owns its submission boundary. A grouped display

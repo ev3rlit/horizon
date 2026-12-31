@@ -1,6 +1,7 @@
 import theme from './screen.css?raw'
 import forest from './forest.ts?raw'
 import { planting } from './forest'
+import { fieldPanel } from './field-panel'
 
 const paths = {
   play: 'M7 4 20 12 7 20Z',
@@ -17,6 +18,7 @@ const paths = {
   grove: 'M4 20 16 8M6 18Q0 8 13 6q6-1 8-4c0 14-5 21-15 16ZM11 13h6m-6 0V9',
   field:
     'M2 20c7-7 13-9 20-8M10 21c4-3 8-5 12-5M2 12q5 0 8 3M7 3v6m-3-3 3 3 3-3M16 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+  basin: 'M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12ZM8 14c1-2 3-2 4 0s3 2 4 0',
   inspect:
     'M3 6h4m4 0h10M3 18h10m4 0h4M3 12h11m4 0h3M9 4a2 2 0 1 0 .001 4A2 2 0 0 0 9 4m7 6a2 2 0 1 0 .001 4A2 2 0 0 0 16 10m-1 6a2 2 0 1 0 .001 4A2 2 0 0 0 15 16',
   meter: 'M2 12h5l3-9 4 18 3-9h5',
@@ -35,9 +37,10 @@ const actions: [Action, string][] = [
   ['pine', '침엽수 능선 · 3'],
   ['high', '계곡 상공 · 4'],
   ['meadow', '들꽃 비탈 · 5'],
-  ['reeds', '강가 솔숲 · 6'],
-  ['grove', '단풍 숲 · 7'],
+  ['reeds', '물가 산책길 · 6'],
+  ['grove', '강둑 숲길 · 7'],
   ['field', '강변 초원 하강 · 8'],
+  ['basin', '유역 실험 · 9'],
   ['inspect', '식생 편집 · I'],
   ['meter', '실시간 측정 · G'],
   ['help', '조작 안내 · ?'],
@@ -52,6 +55,7 @@ export function controls(host: HTMLElement) {
   <section class="landscape">
     <canvas tabindex="0" aria-label="산과 강을 따라 펼쳐진 숲. 드래그로 둘러보고 클릭하면 숲을 조사합니다."></canvas>
     <i class="pin" hidden></i>
+    <span class="site-pin" hidden></span>
     <div class="loading" role="status" aria-label="지형과 숲을 준비하고 있습니다"><i></i></div>
   </section>
   <nav aria-label="장면 조작" hidden>
@@ -62,7 +66,7 @@ export function controls(host: HTMLElement) {
     <header>숲 조사<button data-close aria-label="조사 닫기">×</button></header>
     <small class="region"></small>
     <div class="readings"></div>
-    <label for="cover">나무 밀도 <output for="cover"></output></label>
+    <label for="cover">나무 표시 비율 <output for="cover"></output></label>
     <input id="cover" type="range" min="0" max="100" step="1" value="${planting.density * 100}">
     <div class="layers">
       <label><input type="checkbox" data-grass>풀과 들꽃</label>
@@ -78,6 +82,7 @@ export function controls(host: HTMLElement) {
     </details>
     <small>선택한 구역에서 수직으로 들어오는 빛의 비율은 수관을 복셀로 근사한 추정값입니다.</small>
   </aside>
+  ${fieldPanel}
   <aside class="panel stats" hidden>
     <header>실시간 측정<button data-close aria-label="측정 닫기">×</button></header>
     <small></small><div class="traces"></div>
@@ -87,8 +92,10 @@ export function controls(host: HTMLElement) {
     <div>
       <span>산책 또는 비행 · 일시 정지</span><kbd>Space</kbd>
       <span>강 · 물가 · 능선 · 상공</span><kbd>1 – 4</kbd>
-      <span>들꽃 · 솔숲 · 단풍</span><kbd>5 – 7</kbd>
+      <span>들꽃 비탈 · 물가 · 강둑</span><kbd>5 – 7</kbd>
       <span>강변 초원 하강</span><kbd>8</kbd>
+      <span>유역 실험 · 수위와 식생</span><kbd>9</kbd>
+      <span>숲의 형성 · 씨앗과 수종</span><kbd>0</kbd>
       <span>화면 고정 · 원경의 풀 전환</span><kbd>V</kbd>
       <span>숲 조사 · 식생 편집</span><kbd>클릭 / I</kbd>
       <span>시선 이동</span><kbd>드래그 / 방향키</kbd>
@@ -101,7 +108,12 @@ export function controls(host: HTMLElement) {
   </aside>`
   host.replaceChildren(root)
   const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!
-  const panel = { inspect: q('.inspector'), meter: q('.stats'), help: q('.keys') }
+  const panel = {
+    inspect: q('.inspector'),
+    meter: q('.stats'),
+    help: q('.keys'),
+    basin: q('.catchment'),
+  }
   const button = (action: Action) => q<HTMLButtonElement>('[data-action="' + action + '"]')
   const bar = q('nav')
   const source =

@@ -4,7 +4,7 @@ import * as host from '@everlight/rendering/host'
 import type { Device } from '@everlight/rendering/device'
 import { planting, type Cover } from './forest'
 import { grid, type Basin } from './basin'
-import { materials, levels, sizes } from './materials'
+import { materials, levels, sizes, atlasRegions } from './materials'
 import type { Specimens } from './botany'
 import { atmosphere, film, valley } from './light'
 import { trees } from './trees'
@@ -40,8 +40,11 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
     origin: [0, 0, 0, 0],
     growth: [1, 1, 1, land.key],
     optics: [0, 1, 0, 0],
+    conditions: [0, 1, 0, 0],
   }
-  function cameraAt(pose: Pose, t: number, density: number, cover: Cover = planting) {
+  function cameraAt(pose: Pose, t: number, density: number, cover: Cover = planting, lensMode = 0) {
+    const { stage, wind } = land.fields.weather
+    info.conditions = [stage, wind, lensMode, 0]
     const { grass, detail, farGrass } = cover
     info.eye = [pose.x, pose.y, pose.s, t]
     info.look = [Math.cos(pose.yaw), -Math.sin(pose.yaw), 0, density]
@@ -52,25 +55,40 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
       Number(cover.surface && !!scans),
       0,
     ]
-    info.origin = visible.update(pose, density, cover)
+    info.origin = visible.update(pose, density, cover, lensMode !== 0)
     info.look[2] = Number(visible.count('casters') > 0)
     return lens(pose)
   }
   const images = materials(scans)
   function seed(ctx: host.HostContext) {
-    ctx.writeTexture('basinMap', { x: 0, y: 0, width: grid.side, height: grid.side }, land.map)
     for (const key of names)
       images[key].forEach((image, mip) => {
         const side = sizes[key] >> mip
-        ctx.writeTexture(key, { x: 0, y: 0, width: side, height: side, mip }, image)
+        if (key === 'foliage' || key === 'branch') {
+          for (const { data, ...region } of atlasRegions(image, side))
+            ctx.writeTexture(key, { ...region, mip }, data)
+        } else ctx.writeTexture(key, { x: 0, y: 0, width: side, height: side, mip }, image)
       })
   }
   function choose(ctx: host.HostContext) {
-    const { cache, writers, installed } = ctx.state('view', () => ({
+    const state = ctx.state('view', () => ({
+      revision: -1,
+      species: false,
       installed: new Map<Layer, number | null>(),
       cache: new Map<string, { generation: number | null; data: (typeof visible.data)[Layer] }>(),
       writers: new Map<string, ReturnType<typeof representation.instanceBuffer>>(),
     }))
+    const { cache, writers, installed } = state
+    const { revision } = land.fields
+    const species = info.conditions[2] === 6
+    if (state.revision !== revision || state.species !== species) {
+      const pixels = species ? land.fields.speciesMap() : land.fields.pixels
+      ctx.writeTexture('basinMap', { x: 0, y: 0, width: grid.side, height: grid.side }, pixels)
+      ctx.afterSubmit(() => {
+        state.revision = revision
+        state.species = species
+      })
+    }
     for (const key of layers) {
       // A panoramic view must not pay for the topology of nearby blades or
       // folded leaves. Publish once per live buffer, only after its first submit.
@@ -111,6 +129,7 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
     operations: { 'copperbend.seed': seed, 'copperbend.choose': choose },
     inputs: {
       'copperbend.eye': () => info.eye,
+      'copperbend.conditions': () => info.conditions,
       'copperbend.optics': () => info.optics,
       'copperbend.growth': () => info.growth,
       'copperbend.look': () => info.look,
@@ -144,6 +163,7 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
     uniforms: {
       eye: vec4f(input('copperbend.eye')),
       optics: vec4f(input('copperbend.optics')),
+      conditions: vec4f(input('copperbend.conditions')),
       growth: vec4f(input('copperbend.growth')),
       look: vec4f(input('copperbend.look')),
       origin: vec4f(input('copperbend.origin')),
@@ -206,14 +226,17 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
       pass.host('plantValley', {
         cycle: 'plant',
         operation: 'copperbend.seed',
-        writes: ['basinMap', ...names].map((key) => write(key)),
+        writes: names.map((key) => write(key)),
       }),
       pass.host('chooseStands', {
         operation: 'copperbend.choose',
-        writes: layers.flatMap((id) => [
-          write(mesh(id), { mode: 'modify' }),
-          write(source(id), { mode: 'modify' }),
-        ]),
+        writes: [
+          write('basinMap'),
+          ...layers.flatMap((id) => [
+            write(mesh(id), { mode: 'modify' }),
+            write(source(id), { mode: 'modify' }),
+          ]),
+        ],
       }),
     ),
     feature(
@@ -270,7 +293,11 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
       { category: 'post', description: 'Native resolution edge filter and exposure.' },
       texture('image', { size: extent.output(), format: 'rgba8unorm' }),
       pass.image('develop', {
-        uniforms: { eye: vec4f(input('copperbend.eye')), origin: vec4f(input('copperbend.origin')) },
+        uniforms: {
+          eye: vec4f(input('copperbend.eye')),
+          origin: vec4f(input('copperbend.origin')),
+          conditions: vec4f(input('copperbend.conditions')),
+        },
         reads: [
           read('radiance'),
           read('depth', { as: 'depths' }),
