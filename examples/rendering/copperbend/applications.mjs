@@ -6,12 +6,14 @@ import { onDevice } from './browser.mjs'
 import { output } from './build.mjs'
 import { exercise } from './exercise.mjs'
 
-/** Exercise the built gallery and editor from their normal sample lists. */
+/** Exercise the built gallery and editor from their normal sample lists.
+ * Accept isolated build directories so testing need not replace other demo builds. */
+const [editor = 'packages/editor/dist', gallery = 'artifacts/demos'] = process.argv.slice(2)
 await onDevice(async (browser) => {
   await mkdir(output, { recursive: true })
   for (const [name, path] of [
-    ['editor', 'packages/editor/dist'],
-    ['gallery', 'artifacts/demos'],
+    ['editor', editor],
+    ['gallery', gallery],
   ]) {
     const server = await preview({
       root: resolve(path, '..'),

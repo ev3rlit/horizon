@@ -5,8 +5,9 @@ import { survey, grid, distance, sampleAt } from './basin'
 import { planting, forms } from './forest'
 import { pyramid, levels } from './materials'
 import { pack, thinning } from './packing'
-import { habit, branches, shootNodes, tipsPerBranch, sprayStart } from './ramification'
+import { habit, fanNodes, branches, shootNodes, tipsPerBranch, sprayStart } from './ramification'
 import { guided, duration, vista, overlook, type Pose } from './route'
+import { sections } from './sections'
 import { selection, layers } from './selection'
 import { canopySide, turf } from './sward'
 import {
@@ -144,6 +145,9 @@ test('Copperbend | every twig and terminal spray belongs to exactly one selected
     const eye = vista(land, id)
     for (const density of [1, 0.25, 0]) {
       draw.update(eye, density)
+      if (id === 6) assert.ok(draw.count('willows') > 0)
+      const bank = new Set(draw.data.banks as readonly InstancePage[])
+      for (const page of draw.data.willows as readonly InstancePage[]) assert.ok(bank.has(page))
       const trunk = set('boughs'),
         twigs = set('twigs'),
         buds = set('buds')
@@ -152,6 +156,7 @@ test('Copperbend | every twig and terminal spray belongs to exactly one selected
       for (const shoot of twigs) assert.ok(trunk.has(shoot))
       for (const tip of buds) assert.ok(twigs.has(tip))
       draw.update(eye, density, { ...planting, detail: false })
+      assert.equal(draw.count('willows'), 0)
       assert.deepEqual(set('boughs'), trunk)
       assert.equal(set('buds').size + set('twigs').size, 0)
     }
@@ -198,14 +203,15 @@ test('Copperbend | indices never escape their procedural plant or branch', () =>
   }
   for (const key of strata) {
     const { side, knots, per } = populations[key]
-    check(mesh[key], key === 'flowers' ? nodesPerFlower : 2 * knots, side * side * per)
+    check(mesh[key], key === 'flowers' ? nodesPerFlower : 2 * knots, (side * side * per) / sections(key))
   }
   check(mesh.plumes, 4, grid.tile ** 2 * perCell)
-  check(mesh.buds, 6, tipsPerBranch * branches)
-  check(mesh.twigs, shootNodes, branches)
+  check(mesh.willows, 6, 10)
+  check(mesh.buds, 6, (tipsPerBranch * branches) / sections('buds'))
+  check(mesh.twigs, shootNodes, branches / sections('twigs'))
   assert.equal(
     mesh.boughs.reduce((m, n) => Math.max(m, n), 0) + 1,
-    sprayStart + 9 * habit.limbs * habit.whorls,
+    sprayStart + fanNodes * habit.limbs * habit.whorls,
   )
 })
 

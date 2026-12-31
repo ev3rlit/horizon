@@ -6,17 +6,19 @@
 
 강이 휘는 안쪽의 햇빛 든 풀밭을 따라 내려간다. 멀리서는 침엽수 사이로 얼룩이 이어지고, 비탈에 접근하면 얼룩 사이에 포기와 이삭이 선다. 발밑까지 내려오면 풀잎이 굽고 꽃줄기가 흔들린다. 확대 도중 다른 지형이나 미리 찍은 영상으로 전환하지 않는다.
 
-`npm run build:copperbend`를 실행하고 `artifacts/copperbend/grassland.html`을 Chrome에서 열면 자동으로 출발한다. 파노라마로 시작하는 `index.html`이나 그래픽 갤러리와 편집기의 **COPPERBEND**에서는 `8`을 누른 뒤 `Space`를 누른다. 재생 도중 `V`로 카메라와 시간을 고정한 채 원경의 풀을 번갈아 비교한다. `Space`로 이어 가고 `R`로 되돌린다. `5`, `6`, `7`에서 `Space`를 누르면 들꽃 비탈과 물가 솔숲, 단풍 숲을 각각 걷는다.
+저장소 루트에서 `npm run demo:copperbend`를 실행하면 들꽃 비탈의 15초 산책이 시작된다. 서버 없이 보려면 `npm run build:copperbend`를 실행하고 `artifacts/copperbend/`에서 `woodland.html`(숲길), `grassland.html`(초지 하강), `index.html`(파노라마) 중 하나를 Chrome으로 연다.
 
-`I`를 누르거나 숲을 클릭하면 [원본 선언과 편집 값](../../../examples/rendering/copperbend/controls.ts)이 열린다. `planting.density`는 수관과 나무 그림자, 줄기 밑의 빈터에 함께 작용한다. `grass`는 풀과 들꽃 전체, `farGrass`는 멀리까지 이어지는 대표 포기와 지표의 풀 무늬, `detail`은 가까운 나무의 잔가지와 어린잎을 제어한다. 세 입력을 하나씩 바꿔 원복하고 재적용할 수 있다. 파일에는 쓰지 않는다. 파라미터 `?view=8&farGrass=0`과 `?view=5&detail=0`으로 해당 입력을 끈 채 시작할 수도 있다.
+파노라마로 시작하는 `index.html`이나 그래픽 갤러리와 편집기의 **COPPERBEND**에서는 `8`을 누른 뒤 `Space`를 누른다. 재생 도중 `V`로 카메라와 시간을 고정한 채 원경의 풀을 번갈아 비교한다. `Space`로 이어 가고 `R`로 되돌린다. `5`, `6`, `7`에서 `Space`를 누르면 들꽃 비탈과 물가 솔숲, 단풍 숲을 각각 걷는다.
+
+`I`를 누르거나 숲을 클릭하면 [원본 선언과 편집 값](../../../examples/rendering/copperbend/controls.ts)이 열린다. `planting.density`는 수관과 나무 그림자, 줄기 밑의 빈터에 함께 작용한다. `grass`는 풀과 들꽃 전체, `farGrass`는 멀리까지 이어지는 대표 포기와 지표의 풀 무늬, `detail`은 가까운 나무의 잔가지와 어린잎을 제어한다. `surface`는 나무껍질과 잎 결, 잎 사이로 빛이 비치는 효과를 바꾼다. 네 입력을 하나씩 바꿔 원복하고 재적용할 수 있다. 파일에는 쓰지 않는다. 파라미터 `?view=5&surface=0`, `?view=8&farGrass=0`, `?view=5&detail=0`으로 해당 입력을 끈 채 시작할 수도 있다.
 
 ## 관찰과 선택
 
-[로키산맥 국립공원의 초지 사진](https://www.nps.gov/romo/learn/nature/elk.htm)에서 마른 풀과 그늘의 명도 차이, [티프수 호수의 야생화 사진](https://www.mrussellphotography.com/blog/tag/tipsoo-lake/)에서 풀 사이의 보라색과 분홍빛 작은 꽃 군락을 살폈다. [오리건주립대의 가문비나무 자료](https://landscapeplants.oregonstate.edu/plants/picea-engelmannii)와 [가지 끝 근접 사진](https://landscapeplants.oregonstate.edu/sites/plantid7/files/plantimage/pieng7265A.jpg)에서 옆으로 갈라지는 가지, 바늘잎 방향과 옅은 끝을 비교했다. 색과 형태를 참고했다. 실제 장소, 수종 분포나 바람을 복원하지 않았다. 지형, 가지, 풀, 꽃과 모든 텍스처는 코드로 생성한다.
+[로키산맥 국립공원의 초지 사진](https://www.nps.gov/romo/learn/nature/elk.htm)에서 마른 풀과 그늘의 명도 차이, [티프수 호수의 야생화 사진](https://www.mrussellphotography.com/blog/tag/tipsoo-lake/)에서 풀 사이의 보라색과 분홍빛 작은 꽃 군락을 살폈다. [오리건주립대의 가문비나무 자료](https://landscapeplants.oregonstate.edu/plants/picea-engelmannii)와 [가지 끝 근접 사진](https://landscapeplants.oregonstate.edu/sites/plantid7/files/plantimage/pieng7265A.jpg)에서 옆으로 갈라지는 가지, 바늘잎 방향과 옅은 끝을 비교했다. 색과 형태를 참고했다. 실제 장소, 수종 분포나 바람을 복원하지 않았다. 지형과 가지, 풀, 꽃은 같은 시드에서 생성한다. 수피와 풀잎 표면은 [D21의 CC0 원본과 출처 기록](../../../examples/rendering/meadow/NOTICE.txt)을 재사용한다.
 
 | 관측 범위 | 보존하는 양 | 만드는 방법 |
 | --- | --- | --- |
-| 발밑 | 잎의 휨, 꽃잎과 이삭, 뿌리 높이 | 한 변 7.25 m인 내부 격자의 네 모서리 높이와 빛, 나무 밑동 위치, 서식 조건을 16 B로 담는다. 지형과 같은 대각선에서 보간해 끝이 가늘어지는 여섯 잎, 꽃줄기와 잎 다섯 장, 꽃잎 일곱 장 또는 이삭을 생성한다. |
+| 발밑 | 잎의 휨, 꽃잎과 이삭, 뿌리 높이 | 한 변 7.25 m인 내부 격자의 네 모서리 높이와 빛, 나무 밑동 위치, 서식 조건을 16 B로 담는다. 지형과 같은 대각선에서 보간해 끝이 가늘어지는 여섯 잎, 꽃줄기와 잎 다섯 장, 꽃잎 열두 장 또는 세 가지 모양의 이삭을 생성한다. |
 | 가까운 비탈 | 포기의 폭과 방향, 색의 분포 | [풀밭 선언](../../../examples/rendering/copperbend/understory.ts)에 따라 격자당 23 × 23 포기와 8 × 8 군락 후보를 만든다. [여덟 가지 풀 모양](../../../examples/rendering/copperbend/herbs.ts)의 뿌리를 좁히고 비탈의 양쪽 높이에 맞춘다. 물가에는 긴 잎과 갈대가, 마른 비탈에는 노란 이삭과 들꽃이 나타난다. |
 | 강 건너 | 포기의 위치와 작은 윤곽 | 8 × 8 군락을 4 × 4씩 묶어 각 묶음에서 같은 시드로 대표 한 곳을 고른다. 32 × 32 지형 타일마다 시작 격자 좌표 두 개만 전송한다. [정점 연산](../../../examples/rendering/copperbend/prairie.ts)이 후보를 다시 만들고 가까운 패스는 그 후보를 뺀다. 대표점은 높이와 방향이 있는 작은 사각형으로 그린다. |
 | 포기보다 픽셀이 클 때 | 풀밭의 위치, 밝고 어두운 군락, 이삭의 반짝임과 피복 | [256 × 256 분포](../../../examples/rendering/copperbend/sward.ts)에 높이, 빛을 받는 면, 밝은 끝, 면적을 저장한다. 빈 곳의 기여는 0이다. [여섯 단계 축소](../../../examples/rendering/copperbend/materials.ts)에서 면적 기여를 먼저 평균한다. 지형 위에 고정된 32, 139, 547 m 크기의 무늬를 다른 방향으로 읽고 한 픽셀이 덮는 범위에 맞춰 섞는다. |
@@ -25,9 +27,11 @@
 
 바람은 잎과 포기의 방향, 먼 군락의 밝기에 작용한다. 화면 좌표와 프레임 번호를 배치 시드에 섞지 않는다. [기존 원경의 해시](../../../packages/rendering/src/features/index.ts)와 기존 초원 리본의 끝 폭, 장면의 광원·그림자·지형을 재사용했다. 뿌리와 대표 포기는 같은 위치를 재생한다. 가장 먼 단계의 주기적 무늬는 실제 모든 풀잎을 투영해 얻은 전수 통계가 아니다. 픽셀보다 작은 잎 한 장의 윤곽, 개체 식별, 충돌이나 정확한 차폐는 이 경로에서 보장하지 않는다.
 
-[가까운 나무](../../../examples/rendering/copperbend/ramification.ts)는 9개 높이에서 폭이 달라지는 12각 줄기와 뿌리, 12단에 걸친 84개 가지를 쓴다. 밑동과 가지의 굽힘을 [같은 함수](../../../examples/rendering/copperbend/trees.ts)로 계산한다. 잔가지 8개와 그 끝의 바늘잎 다발 또는 접힌 어린잎 5개는 줄기까지의 거리에 따라 추가한다. 기준은 각각 47 m와 17 m다. 새 나무로 세지 않는다. 극근접에서는 잎 묶음의 얇은 단면과 일부 가는 줄기의 깜빡임이 남을 수 있다.
+[가까운 나무](../../../examples/rendering/copperbend/ramification.ts)는 14개 높이에서 폭이 달라지는 18각 줄기와 뿌리, 12단에 걸친 84개 가지를 쓴다. 밑동과 가지의 굽힘을 [같은 함수](../../../examples/rendering/copperbend/trees.ts)로 계산한다. 잔가지 8개와 그 끝의 바늘잎 다발 또는 접힌 어린잎 5개는 줄기까지의 거리에 따라 추가한다. 기준은 각각 47 m와 17 m다. 새 나무로 세지 않는다. 극근접에서는 잎 묶음의 얇은 단면과 일부 가는 줄기의 깜빡임이 남을 수 있다.
 
 ## 검증 계획과 중단 조건
+
+아래 성능표와 179개 시험은 수피와 잎 재질을 넣기 전 판(`4de59654`)의 기록이다. 새 판의 검증 결과는 [근접 식생 검토](#vegetation-review)에 별도로 기록한다.
 
 기존 04A와 04B1의 화면과 수치는 첫 판의 결과로 보존한다. 식생이 늘어난 새 장면에서는 `meadow`라는 별도 이름과 8번 경로를 사용한다. 첫 판과의 속도 향상률을 계산하지 않는다.
 
@@ -75,7 +79,7 @@
 - **초기와 이동.** 첫 표시에 전송한 데이터는 FHD 14,695,452 B, 4K 14,690,620 B다. 페이지 시작부터 첫 렌더 제출을 확인하기까지의 중앙값은 조합별로 약 1.08~1.15초다. 이동 중 600구간 누적 전송은 FHD 7,504,472 B, 4K 7,307,104 B다. 이 값은 엔진이 계상한 업로드이며 전체 메모리 사용량과 다르다.
 - **가장 큰 전송.** FHD에서 9.325초에 348,536 B가 발생했다. 렌즈가 넓어지면서 점 기반 수관 21,042개가 피복·색 통계 경로로 옮겨 갔다. 두 시점 모두 수관 총 278,348개와 대표 풀 타일 37개를 제출했다. 4K의 단일 최대 전송은 79,704 B다. 해상도를 올렸을 때 항상 빨라진다고 해석할 수 없다.
 - **실시간 재생.** 별도 파일로 FHD에서 `Space`를 눌렀다. WebGPU는 15.012초에 901회, WebGL 2는 15.020초에 899회 요청 콜백에서 확인했다. 프레임 번호는 각각 연속이었다. 요청 간격 p95는 16.7 ms와 16.8 ms였고 WebGL 2의 시작 직후 한 번 66.7 ms가 관측됐다. 화면의 실제 표시 시각이나 입력 지연은 측정하지 않았다.
-- **근거.** `artifacts/copperbend/distance/evidence.json`, `measurements/meadow/environment.json`과 정식 실행에 쓴 `index.html`의 SHA-256 값은 `ea5c1d7b84843f6c6ed9a137cbcea2c45093143c3c10930f3884414f58e737e9`다. `measurements/meadow-measured.json`에서 전체 결과를 확인한다. `grassland.html`은 시작 시점과 자동 재생 설정만 다르다.
+- **근거.** `artifacts/copperbend/release-4de59654/distance/evidence.json`, `measurements/meadow/environment.json`과 정식 실행에 쓴 `measurements/meadow/index.html`의 SHA-256 값은 `ea5c1d7b84843f6c6ed9a137cbcea2c45093143c3c10930f3884414f58e737e9`다. `measurements/meadow-measured.json`에서 전체 결과를 확인한다. `grassland.html`은 시작 시점과 자동 재생 설정만 다르다.
 - **한계.** 위 결과는 이 장치와 이 데모에 한정한다. 기존 [Valley 1억 배치 인수 조건과 자동 비용 선택](acceptance.ko.md#measure)을 검증하지 않았다. 그 경로는 기본으로 켜지 않았다.
 
 ## 재현
@@ -91,3 +95,43 @@ node --import tsx examples/rendering/copperbend/movie.mjs 8
 ```
 
 식생 보강 후 그래픽 예제 179개와 렌더링 패키지 1,100개 시험이 통과했다. 별도 검토용 영상 `artifacts/copperbend/grassland.mp4`는 1920×1080, 30 fps, 15초이며 전체 450프레임을 디코딩해 확인했다. 관측별 연산 선택과 페이지 읽기는 [Everlight 스킬의 작은 숲 예제](../../../skills/everlight/references/guides/virtualized-representation.md)로 GPU 없이 재현할 수 있다.
+
+<a id="vegetation-review"></a>
+
+## 근접 식생 검토
+
+### 관찰할 곳
+
+시드 703과 카메라 경로를 고정했다. `5`에서 화면 왼쪽 줄기의 밑동, 아래쪽 들꽃과 그늘을 본다. `6`에서는 물가의 관목 사이로 비치는 물과 역광을 받은 이삭을, `7`에서는 흰 줄기와 잎 사이를 본다. `I`를 눌러 시간을 멈추고 **나무껍질과 잎 결**을 전환하면 같은 형상에서 재질과 빛 반응을 비교할 수 있다. 이전 나무 모양까지 포함하는 비교는 별도로 촬영한 같은 위치의 두 화면을 사용한다.
+
+| 대상 | 형상과 표면 | 유지한 조건 |
+| --- | --- | --- |
+| 침엽수와 활엽수 | 줄기 단면을 12각에서 18각으로 늘렸다. 수피가 둘레에서 이어지도록 이음선의 정점을 나눴다. 굽은 큰 가지 네 구간에 접힌 잔가지와 어린잎이 붙는다. 밑동에는 수피의 골과 습도에 따라 이끼를 섞었다. | [가지의 뼈대](../../../examples/rendering/copperbend/ramification.ts)와 [잎의 부착점](../../../examples/rendering/copperbend/trees.ts)이 같은 곡선과 바람을 쓴다. |
+| 물가의 관목 | 가까운 관목에서 열 방향으로 가지가 뻗는다. 멀어지면 가지를 줄이고 배경의 잎 덩어리를 키운다. | [강변 구역](../../../examples/rendering/copperbend/bars.ts)의 기존 뿌리 위치를 공유한다. 95 m 밖에서는 추가 가지가 필요 없다. |
+| 풀과 들꽃 | [역광 이삭](../../../examples/studio/assets/references/grass-01.jpg)과 [포기 사진](../../../examples/studio/assets/references/grass-04.jpg)을 참고했다. 풀잎의 휨과 비틀림, 가운데 굵은 잎맥, 꽃 중심부의 꽃가루 무늬와 꽃잎의 굴곡, 서로 다른 세 종류의 이삭을 구분한다. | 풀포기의 지면 높이와 나무 밑동의 빈터를 유지한다. 먼 비탈에는 같은 위치의 포기와 피복 분포가 남는다. |
+
+[D21의 수피·잎 자료](../../../examples/rendering/meadow/NOTICE.txt)에서 밝기, 접선 공간 법선의 두 성분과 피복을 읽는다. [수피 256 × 256, 잎 192 × 192](../../../examples/rendering/copperbend/specimens.ts) 두 장에 담고 [이삭을 생성](../../../examples/rendering/copperbend/botany.ts)한다. 폭이 12, 24, 32픽셀인 칸마다 경계가 섞이기 전 단계까지만 축소한 무늬를 읽는다. 사진은 형상 참고용으로만 썼다. `file://` 실행본에 필요한 재질은 HTML 안에 들어 있다.
+
+### 검증 범위
+
+- **엔진 기여와 재사용 통과.** [식생 선언](../../../examples/rendering/copperbend/forest.ts)의 `surface`와 기존 `detail`, `grass`, `farGrass`를 각각 바꿨다. 편집기의 COPPERBEND(WebGPU), 그래픽 갤러리 D23(WebGL 2), 단독 실행본 두 경로에서 [원복과 재적용](../../../examples/rendering/copperbend/exercise.mjs) 후 해당 기준 화면과의 RGB 차이가 0픽셀이었다. 밀도도 따로 비교했다.
+- **제출과 전송 통과.** [장면](../../../examples/rendering/copperbend/scene.ts)은 보이는 형상의 인덱스부터 전송한다. 제출 성공 뒤 버퍼 세대별로 기록하며 재방문 때 다시 전송하지 않는다. [장면 시험](../../../examples/rendering/copperbend/scene.test.ts)에서 같은 첫 시점을 반복할 때 추가 전송은 0 B였다. 시드 703의 FHD 파노라마 첫 전송은 16,091,796 B로 16 MiB 이내였다. 그래픽 예제 시험 184개, 렌더링 예제와 편집기의 타입 검사 및 빌드가 통과했다.
+- **첫 실행 통과.** 한 나무나 한 구역 단위로 식생을 선택하되, 촘촘한 풀잎·들꽃·잔가지·어린잎은 [같은 인덱스 패턴을 네 번 재사용](../../../examples/rendering/copperbend/sections.ts)한다. 뿌리 정보만 네 벌로 복제한다. 시드 1에서 4K 5번으로 바로 시작하면 전송량이 16,882,708 B에서 16,418,380 B로 줄었다. 시드 703과 941의 여덟 시점, 두 해상도와 다른 시드 14개의 4K 숲길을 기록 장치에서 검사했다. 46개 조합 중 최대는 16,433,084 B였다. 모든 시드와 임의 카메라 위치의 상한을 증명한 수치는 아니다.
+- **4K 재질 복원 통과.** 독립 실행본에서 WebGPU 시드 703과 WebGL 2 시드 941로 5번을 직접 열었다. `surface`를 끈 뒤 켜자 두 경우 모두 3840 × 2160 화면의 RGB 차이가 0픽셀이었다. 두 장면의 수목 배치는 각각 517,556개와 519,161개였다.
+- **원경 연속성과 화면 보존 통과.** `npm run build:copperbend` 뒤 `node --import tsx examples/rendering/copperbend/distance.mjs --built`로 방금 만든 실행본을 검사한다. 시드 703, `surface=true`에서 WebGPU와 WebGL 2의 FHD와 4K로 48쌍을 비교했다. 카메라 회전 시 지표에 맞춰 정렬한 풀 무늬의 상관계수는 0.903~0.946, 하강 시 0.886~0.946이었다. 화면 좌표로 고정한 경우 상관계수의 절댓값은 0.048 이하였다. 전송 방식을 바꾸기 전과 후의 PNG 96장은 각각 SHA-256이 같았다. 결과는 `artifacts/copperbend/distance/evidence.json`과 `artifacts/copperbend/transfer-pixel-check.json`에 남겼다.
+- **실시간 재생 통과.** 최적화를 마친 로컬 실행본에서 숲길과 강변 초원을 각각 15초씩 재생했다. Apple M1 Max, Chrome 159.0.8154.113의 헤드리스 실행, 시드 703, 모든 식생 옵션을 켠 조건이다. 카메라 경로별로 해상도와 렌더러를 바꿔 총 여덟 구간을 관찰했다. 기존 정식 GPU 시간 측정은 반복하지 않았다.
+- **실사 수준의 표현 품질 미달.** 꽃잎과 잎 사이의 틈, 물가 관목의 굴곡, 줄기의 결은 구분된다. 근접 촬영에서는 얇은 잎 묶음의 단면과 비슷한 가지 패턴이 남는다. 가는 이삭은 움직이면서 반짝일 수 있다. 실제 수종이나 개별 식물을 실측해 복원한 장면은 아니다.
+- **독립 관객 검토 미실행.** 처음 보는 관객의 식별과 기억을 조사하지 않았다. 무음 장면이라 청음은 해당 없음으로 기록한다.
+
+### 식생 보강 후 재생 속도
+
+| 경로 | 해상도 | WebGPU 평균 FPS | WebGL 2 평균 FPS |
+| --- | --- | ---: | ---: |
+| 5번 들꽃 비탈 | 1920 × 1080 | 60.0 | 59.9 |
+| 5번 들꽃 비탈 | 3840 × 2160 | 60.0 | 60.0 |
+| 8번 강변 초원 | 1920 × 1080 | 60.0 | 60.0 |
+| 8번 강변 초원 | 3840 × 2160 | 60.0 | 60.0 |
+
+`artifacts/copperbend/trail-fps.json`에 실행본 해시와 원시 기록을 보관했다. 첫 프레임부터 마지막 프레임까지 브라우저 시각의 경과 초로 프레임 번호의 증가량을 나눴다. 모든 구간에서 관찰한 번호가 연속이었다. 프레임 간격 p95는 16.7~16.8 ms였고, 5번 FHD WebGL 2에서 최대 33.3 ms였다. 브라우저의 화면 갱신 요청이 약 60 Hz이므로 이 관찰로 무제한 최대 FPS나 실제 디스플레이 표시 시각을 알 수 없다.
+
+[실시간 재생 검사](../../../examples/rendering/copperbend/verify.mjs)로 같은 구간을 다시 볼 수 있다. 저장소 루트에서 `node --import tsx examples/rendering/copperbend/verify.mjs webgpu 1080 live trail-wgpu 703 5`를 실행한다. 나머지 조합은 렌더러(`webgpu`, `webgl2`), 출력 높이(`1080`, `2160`), 마지막 경로 번호(`5`, `8`)와 결과 파일 이름을 바꾼다.

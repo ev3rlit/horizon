@@ -16,7 +16,7 @@ import {
   maxScale,
 } from './understory'
 import { boughIndices, twigIndices, budIndices, budReach, twigReach } from './ramification'
-import { riverBars, stoneIndices } from './bars'
+import { riverBars, stoneIndices, willowIndices } from './bars'
 import { planting, type Cover, forms, forward, policy, type Form } from './forest'
 import { extent, lightBounds, shadowOrigin } from './sun'
 
@@ -32,6 +32,7 @@ export function indices(size: number) {
 export const layers = [
   'valley',
   'banks',
+  'willows',
   ...forms,
   'buds',
   'twigs',
@@ -182,6 +183,7 @@ export function selection(land: Basin, h: 1080 | 2160, transfer: 'full' | 'pages
   const data: Record<Layer, Input> = {
     valley: new Float32Array(0),
     banks: [],
+    willows: [],
     plumes: new Uint32Array(0),
     buds: new Uint32Array(0),
     twigs: new Uint32Array(0),
@@ -191,7 +193,16 @@ export function selection(land: Basin, h: 1080 | 2160, transfer: 'full' | 'pages
     moments: [],
     casters: [],
   }
-  const lengths = { banks: 0, buds: 0, twigs: 0, boughs: 0, crowns: 0, moments: 0, casters: 0 }
+  const lengths = {
+    banks: 0,
+    willows: 0,
+    buds: 0,
+    twigs: 0,
+    boughs: 0,
+    crowns: 0,
+    moments: 0,
+    casters: 0,
+  }
   const filled = new WeakMap<Cell, representation.InstancePage>()
   let sparse = new WeakMap<Cell, representation.InstancePage>()
   function assign(key: Form | 'casters', cells: Cell[], density: number) {
@@ -218,6 +229,7 @@ export function selection(land: Basin, h: 1080 | 2160, transfer: 'full' | 'pages
   const capacity = {
     valley: cells.length,
     banks: bars.capacity,
+    willows: bars.capacity,
     plumes: cells.length,
     // One tree per survey square. Include both edge squares on both axes.
     buds: (Math.ceil((2 * budReach * maxScale) / grid.pitch) + 2) ** 2,
@@ -233,10 +245,12 @@ export function selection(land: Basin, h: 1080 | 2160, transfer: 'full' | 'pages
     const inside = frustum(eye)
     const scale = reachScale(h, eye.fov)
     const ground = beds.update(eye, inside, grass ? scale : 0, density)
-    const banks = bars.at(eye)
-    if (banks.length !== data.banks.length || banks.some((p, j) => p !== data.banks[j])) {
-      data.banks = banks
-      lengths.banks = banks.reduce((n, p) => n + p.count, 0)
+    for (const layer of ['banks', 'willows'] as const) {
+      const pages = layer === 'willows' && !detail ? [] : bars.at(eye, layer)
+      if (pages.length !== data[layer].length || pages.some((p, j) => p !== data[layer][j])) {
+        data[layer] = pages
+        lengths[layer] = pages.reduce((n, p) => n + p.count, 0)
+      }
     }
     for (const key of strata) data[key] = ground[key]
     const kept = cells.filter(inside)
@@ -338,6 +352,7 @@ export function selection(land: Basin, h: 1080 | 2160, transfer: 'full' | 'pages
     mesh: {
       valley: indices(grid.tile),
       banks: stoneIndices(),
+      willows: willowIndices(),
       plumes: plumeMesh(),
       ...bedTable(quadratMesh),
       crowns: indices(1),

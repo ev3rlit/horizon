@@ -8,6 +8,15 @@ export const output = fileURLToPath(new URL('../../../artifacts/copperbend/', im
 const inline = {
   name: 'copperbend-source',
   setup(api) {
+    // Vite understands ?inline. The single-file build must also work offline under file://.
+    api.onResolve({ filter: /\?inline$/ }, (args) => ({
+      path: resolve(args.resolveDir, args.path.slice(0, -7)),
+      namespace: 'plant',
+    }))
+    api.onLoad({ filter: /.*/, namespace: 'plant' }, async (args) => ({
+      contents: await readFile(args.path),
+      loader: 'dataurl',
+    }))
     api.onResolve({ filter: /\?raw$/ }, (args) => ({
       path: resolve(args.resolveDir, args.path.slice(0, -4)),
       namespace: 'source',
@@ -40,10 +49,14 @@ export async function bundle() {
   )
   const file = join(output, 'index.html')
   await writeFile(file, html)
-  await writeFile(
-    join(output, 'grassland.html'),
-    html.replace('<div id="viewer">', '<div id="viewer" data-view="8" data-play="1">'),
-  )
+  for (const [name, view] of [
+    ['grassland', 8],
+    ['woodland', 5],
+  ])
+    await writeFile(
+      join(output, name + '.html'),
+      html.replace('<div id="viewer">', '<div id="viewer" data-view="' + view + '" data-play="1">'),
+    )
   return pathToFileURL(file).href
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)

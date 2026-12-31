@@ -4,7 +4,7 @@ import type { Pose } from './route'
 
 /** Visual policy only. A footprint is not permission to answer an identity,
  * collision or optical-depth query. Each edit changes one input of the planting declaration. */
-export const planting = { density: 1, grass: true, farGrass: true, detail: true }
+export const planting = { density: 1, grass: true, farGrass: true, detail: true, surface: true }
 export type Planting = typeof planting
 export type Cover = Omit<Planting, 'density'>
 export const forms = ['moments', 'crowns', 'boughs'] as const

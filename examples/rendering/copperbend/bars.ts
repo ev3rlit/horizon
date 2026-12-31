@@ -47,6 +47,7 @@ export function alluvium(land: Basin) {
 }
 
 const shoreReach = 920
+const shootReach = 95
 /** The river was surveyed in downstream order. Keep contiguous stretches
  * together. Their horizontal bounds conservatively include every stone
  * whose distance taper can still be nonzero, even when looking straight down. */
@@ -73,12 +74,14 @@ export function riverBars(land: Basin) {
     }
     bands.push({ lo, hi, start, end, page: instancePage(batch, 4) })
   }
-  function at(eye: Pose) {
+  function at(eye: Pose, layer: 'banks' | 'willows') {
+    const reach = layer === 'banks' ? shoreReach : shootReach
+    if (layer === 'willows' && eye.y > reach + 5.7) return []
     return bands
       .filter((b) => {
         const dx = Math.max(b.lo - eye.x, eye.x - b.hi, 0)
         const ds = Math.max(b.start - eye.s, eye.s - b.end, 0)
-        return dx * dx + ds * ds < shoreReach * shoreReach
+        return dx * dx + ds * ds < reach * reach
       })
       .map((b) => b.page)
   }
@@ -94,7 +97,18 @@ export function stoneIndices() {
   }
   return new Uint32Array(mesh)
 }
-export const bank =
+
+// Only nearby pages need the folded shoots. Reuse the exact roots of the
+// basic bank pass so the distant crown and the branch bases never drift.
+export function willowIndices() {
+  const mesh: number[] = []
+  for (let i = 0; i < 10; i++) {
+    const a = 6 * i
+    for (const j of [a, a + 2]) mesh.push(j, j + 1, j + 2, j + 1, j + 3, j + 2)
+  }
+  return new Uint32Array(mesh)
+}
+const shore =
   light +
   illumination +
   wgsl`
@@ -105,19 +119,27 @@ struct Pebble{
  @location(2) uv:vec2f,
  @location(3) bush:f32,
 }
+fn proximity(d:f32)->f32{return 1.-smoothstep(28.,${shootReach}.,d);}
+fn hidden()->Pebble{return Pebble(vec4f(0.,0.,-1.,1.),vec3f(0.),vec3f(0.),vec2f(0.),0.);}
+`
+
+export const bank =
+  shore +
+  wgsl`
 @vertex fn vertex(@builtin(vertex_index) id:u32,@location(0) root:vec4f)->Pebble{
  let bush=root.w<0.;
  let base=root.xyz-u.eye.xyz;
  let d=length(base);
  let extent=abs(root.w)*(1.-smoothstep(520.,${shoreReach}.,d));
- if((bush!=(id<4u))||extent<.04){return Pebble(vec4f(0.,0.,-1.,1.),vec3f(0.),vec3f(0.),vec2f(0.),0.);}
+ let near=u.growth.z*proximity(d);
+ if(bush!=(id<4u)||extent<.04){return hidden();}
  let r=fract(root.x*.177-root.z*.5547);
  if(bush){
    let uv=vec2f(f32(id%2u),f32(id/2u));
    let top=1.-uv.y;
    let gust=.037*sin(u.eye.w*1.5+root.z*.576)*top;
-   let xz=u.look.xy*((uv.x-.5)*1.64+gust)*extent;
-   let p=base+vec3f(xz.x,top*extent,xz.y);
+   let xz=u.look.xy*((uv.x-.5)*1.64+gust)*extent*(1.-.74*near);
+   let p=base+vec3f(xz.x,top*extent*(1.-.54*near),xz.y);
    let variant=16.+floor(15.99*r);
    let st=(vec2f(variant%8.,floor(variant/8.))+uv)/vec2f(8.,4.);
    let tint=mix(vec3f(.327,.493,.31),vec3f(.956,.642,.39),r);
@@ -145,6 +167,43 @@ struct Pebble{
   if(c.a<.31){discard;}
   colour=c.rgb*in.tint*(.414+.59*mask);
  }
+ return Out(vec4f(air(colour,in.p),1.));
+}
+`
+
+export const willow =
+  shore +
+  wgsl`
+@vertex fn vertex(@builtin(vertex_index) node:u32,@location(0) root:vec4f)->Pebble{
+ let base=root.xyz-u.eye.xyz;
+ let near=proximity(length(base));
+ if(root.w>=0.||near==0.){return hidden();}
+ let r=fract(root.x*.177-root.z*.5547);
+ let extent=-root.w;
+ let slot=f32(node/6u);
+ let t=.5*f32((node/2u)%3u);
+ let w=f32(node%2u);
+ let a=slot*2.39996+6.283*r;
+ let radial=vec2f(cos(a),sin(a));
+ let side=vec2f(-radial.y,radial.x);
+ let order=fract(.619*slot+r);
+ let reach=.16+.45*order;
+ let scale=extent*sqrt(near);
+ let breeze=.042*sin(u.eye.w*1.66+root.z*.576+a*.27);
+ let axis=radial*reach*t*(1.27-.27*t)+vec2f(breeze,.16*breeze)*t*t;
+ let fold=(side+radial*(t-.48))*(w-.5)*(.52+.19*order);
+ let p=base+scale*vec3f(axis.x+fold.x,t*(1.13-.39*order+.063*sin(a))+t*(1.-t)*.25,axis.y+fold.y);
+ let st=(vec2f(2.+slot%2.,1.)+vec2f(w,1.-t))/vec2f(4.,2.);
+ let tint=mix(vec3f(.492,.827,.512),vec3f(.989,.718,.427),r)*(.415+.68*t)*(.77+.28*order);
+ return Pebble(project(p),p,tint,st,2.);
+}
+@fragment fn fragment(in:Pebble)->Out{
+ let twig=textureSample(branch,tiled,in.uv);
+ let normal=normalize(cross(dpdx(in.p),dpdy(in.p)));
+ let mask=visibility(in.p+u.eye.xyz,1.);
+ if(twig.a<.31){discard;}
+ let scatter=.72+.37*abs(dot(normal,sunlight()));
+ let colour=twig.rgb*in.tint*(.414+.59*mask*scatter);
  return Out(vec4f(air(colour,in.p),1.));
 }
 `

@@ -76,7 +76,7 @@ fn season(cool:f32,plant:f32,grain:f32,wet:f32,shade:f32,scatterY:f32)->f32{
 fn colourOfGrass(green:f32,wet:f32,shade:f32,variation:f32)->vec3f{
  let wheat=mix(vec3f(.365,.274,.079),vec3f(.712,.531,.193),variation);
  let sage=mix(vec3f(.193,.275,.082),vec3f(.496,.537,.115),variation);
- let leaf=mix(sage,vec3f(.226,.443,.273),.47*wet+.38*shade);
+ let leaf=mix(sage,vec3f(.316,.388,.176),.47*wet+.38*shade);
  return mix(wheat,leaf,green);
 }
 `

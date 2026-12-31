@@ -5,11 +5,13 @@ import type { Device } from '@everlight/rendering/device'
 import { planting, type Cover } from './forest'
 import { grid, type Basin } from './basin'
 import { materials, levels, sizes } from './materials'
+import type { Specimens } from './botany'
 import { atmosphere, film, valley } from './light'
 import { trees } from './trees'
 import { strata, undergrowth, reachScale, pixelSlope } from './understory'
 import { prairie } from './prairie'
-import { bank } from './bars'
+import { sections, sectionWriter } from './sections'
+import { bank, willow } from './bars'
 import { caster, size } from './sun'
 import { layers, selection, type Layer } from './selection'
 import { lens, type Pose } from './route'
@@ -26,10 +28,11 @@ const world: host.RenderWorld = {
 }
 const { feature, pass, read, write, buffer, texture, extent, sampler, vec4f, input } = graphics
 const names = Object.keys(sizes) as (keyof typeof sizes)[]
+const bankLayer = (key: Layer) => key === 'banks' || key === 'willows'
 const source = (key: Layer) => key + 'Roots'
 const mesh = (key: Layer) => key + 'Mesh'
 
-export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pages') {
+export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pages', scans?: Specimens) {
   const visible = selection(land, h, transfer)
   const info = {
     eye: [0, 0, 0, 0],
@@ -43,15 +46,19 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
     info.eye = [pose.x, pose.y, pose.s, t]
     info.look = [Math.cos(pose.yaw), -Math.sin(pose.yaw), 0, density]
     info.growth = [Number(grass), reachScale(h, pose.fov), Number(detail), land.key % 65536]
-    info.optics = [pixelSlope(h, pose.fov), Number(farGrass && grass), 0, 0]
+    info.optics = [
+      pixelSlope(h, pose.fov),
+      Number(farGrass && grass),
+      Number(cover.surface && !!scans),
+      0,
+    ]
     info.origin = visible.update(pose, density, cover)
     info.look[2] = Number(visible.count('casters') > 0)
     return lens(pose)
   }
-  const images = materials()
+  const images = materials(scans)
   function seed(ctx: host.HostContext) {
     ctx.writeTexture('basinMap', { x: 0, y: 0, width: grid.side, height: grid.side }, land.map)
-    for (const key of layers) ctx.writeBuffer(mesh(key), 0, visible.mesh[key])
     for (const key of names)
       images[key].forEach((image, mip) => {
         const side = sizes[key] >> mip
@@ -59,30 +66,42 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
       })
   }
   function choose(ctx: host.HostContext) {
-    const { cache, writers } = ctx.state('view', () => ({
+    const { cache, writers, installed } = ctx.state('view', () => ({
+      installed: new Map<Layer, number | null>(),
       cache: new Map<string, { generation: number | null; data: (typeof visible.data)[Layer] }>(),
       writers: new Map<string, ReturnType<typeof representation.instanceBuffer>>(),
     }))
     for (const key of layers) {
+      // A panoramic view must not pay for the topology of nearby blades or
+      // folded leaves. Publish once per live buffer, only after its first submit.
+      if (key !== 'casters' && !visible.count(key)) continue
+      const index = mesh(key)
+      const current = ctx.generation(index)
+      if (installed.get(key) !== current) {
+        ctx.writeBuffer(index, 0, visible.mesh[key])
+        ctx.afterSubmit(() => installed.set(key, current))
+      }
       const name = source(key),
         generation = ctx.generation(name)
       const data = visible.data[key],
         saved = cache.get(name)
       if (saved?.generation === generation && data === saved.data) continue
       cache.delete(name)
+      const words = bankLayer(key) || undergrowth(key) ? 4 : 2
+      const transfer = sectionWriter(ctx, key, words)
       if (ArrayBuffer.isView(data)) {
-        if (data.length) ctx.writeBuffer(name, 0, data)
+        if (data.length) transfer.writeBuffer(name, 0, data)
       } else {
         let writer = writers.get(name)
         if (!writer) {
           writer = representation.instanceBuffer({
             buffer: name,
             capacity: visible.capacity[key],
-            words: key === 'banks' || undergrowth(key) ? 4 : 2,
+            words,
           })
           writers.set(name, writer)
         }
-        writer.write(ctx, data)
+        writer.write(transfer, data)
       }
       ctx.afterSubmit(() => cache.set(name, { generation, data }))
     }
@@ -100,7 +119,7 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
         layers.flatMap((id) => [
           [
             'copperbend.' + id,
-            () => (id === 'casters' ? Math.max(1, visible.count(id)) : visible.count(id)),
+            () => (id === 'casters' ? Math.max(1, visible.count(id)) : visible.count(id) * sections(id)),
           ],
           ['copperbend.' + id + '.active', () => Number(visible.count(id) > 0)],
         ]),
@@ -111,6 +130,7 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
   const stages = [
     'valley',
     'banks',
+    'willows',
     'buds',
     'twigs',
     'boughs',
@@ -176,21 +196,24 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
         buffer(source(id), {
           struct: 'Root' + id,
           fields: {
-            root: id === 'valley' || id === 'banks' ? 'vec4f' : undergrowth(id) ? 'vec4u' : 'vec2u',
+            root: id === 'valley' || bankLayer(id) ? 'vec4f' : undergrowth(id) ? 'vec4u' : 'vec2u',
           },
           usage: ['vertex'],
-          count: visible.capacity[id],
+          count: visible.capacity[id] * sections(id),
           lifetime: once,
         }),
       ]),
       pass.host('plantValley', {
         cycle: 'plant',
         operation: 'copperbend.seed',
-        writes: ['basinMap', ...names, ...layers.map(mesh)].map((key) => write(key)),
+        writes: ['basinMap', ...names].map((key) => write(key)),
       }),
       pass.host('chooseStands', {
         operation: 'copperbend.choose',
-        writes: layers.map((id) => write(source(id), { mode: 'modify' })),
+        writes: layers.flatMap((id) => [
+          write(mesh(id), { mode: 'modify' }),
+          write(source(id), { mode: 'modify' }),
+        ]),
       }),
     ),
     feature(
@@ -222,15 +245,16 @@ export function copperbend(land: Basin, h: 1080 | 2160, transfer?: 'full' | 'pag
       }),
       instances('valley', ['basinMap', 'weather', 'turf', 'sunMap'], valley),
       instances('banks', ['weather', 'foliage', 'sunMap'], bank),
-      instances('buds', ['tips', 'sunMap'], trees('buds')),
-      instances('twigs', ['branch', 'weather', 'sunMap'], trees('twigs')),
-      instances('boughs', ['foliage', 'branch', 'weather', 'sunMap'], trees('boughs')),
+      instances('willows', ['branch', 'sunMap'], willow),
+      instances('buds', ['tips', 'sunMap', 'lamina'], trees('buds')),
+      instances('twigs', ['branch', 'weather', 'sunMap', 'rind'], trees('twigs')),
+      instances('boughs', ['foliage', 'branch', 'weather', 'sunMap', 'rind'], trees('boughs')),
       instances('crowns', ['foliage', 'sunMap'], trees('crowns')),
       instances('moments', ['foliage'], trees('moments')),
       ...strata.map((key) =>
         instances(
           key,
-          ['weather', 'sunMap', ...(key === 'tufts' || key === 'drifts' ? ['grasses'] : [])],
+          ['weather', 'sunMap', ...(key === 'tufts' || key === 'drifts' ? ['grasses'] : ['lamina'])],
           prairie(key),
         ),
       ),

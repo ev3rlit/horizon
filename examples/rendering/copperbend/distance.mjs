@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { PNG } from 'pngjs'
 import { onDevice } from './browser.mjs'
 import { bundle, output } from './build.mjs'
@@ -107,12 +107,14 @@ function alignment(pose, image, rotated, moved, roi) {
   return correlation(sums)
 }
 
-const selected = process.argv[2]
+// Test an already distributed offline file without replacing it with a fresh bundle.
+const built = process.argv[2] === '--built'
+const selected = process.argv[built ? 3 : 2]
 if (selected && !['webgpu', 'webgl2'].includes(selected)) throw Error('Expected webgpu or webgl2')
 const destination = join(output, selected ? 'survey-' + selected : 'distance')
 await onDevice(async (browser) => {
   await mkdir(destination, { recursive: true })
-  const file = await bundle()
+  const file = built ? pathToFileURL(join(output, 'index.html')).href : await bundle()
   const hash = createHash('sha256')
     .update(await readFile(fileURLToPath(file)))
     .digest('hex')
@@ -157,6 +159,7 @@ await onDevice(async (browser) => {
                 grass: active || !all,
                 farGrass: active,
                 detail: true,
+                surface: true,
               })
               await level.device.idle()
               await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
@@ -183,7 +186,7 @@ await onDevice(async (browser) => {
             assert.equal(a.counts[key], b.counts[key], key)
         const diff = difference(...images)
         const image = contribution(...images)
-        const result = { api, height, name, pose, onlyFar: !all, ...b, diff }
+        const result = { api, height, name, pose, surface: true, onlyFar: !all, ...b, diff }
         if (!all) {
           const { d, roi } = windowAt(pose, target, image)
           Object.assign(result, {

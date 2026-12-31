@@ -1,5 +1,6 @@
 import * as representation from '@everlight/rendering/representation'
 import { distance, field, grid, sampleAt, saturate, type Basin } from './basin'
+import { sections } from './sections'
 import { rank } from './packing'
 import type { Pose } from './route'
 
@@ -37,7 +38,7 @@ export function plumeMesh() {
   }
   return output
 }
-export const flowerParts = { stem: 4, leaves: 5, petals: 7, seeds: 2 }
+export const flowerParts = { stem: 4, leaves: 5, petals: 12, seeds: 2 }
 export const nodesPerFlower =
   2 * flowerParts.stem + 4 * (flowerParts.leaves + flowerParts.petals + flowerParts.seeds)
 export function quadratMesh(key: Stand) {
@@ -46,7 +47,7 @@ export function quadratMesh(key: Stand) {
   const strip = (a: number, n: number) => {
     for (let j = 0; j < n - 1; j++, a += 2) mesh.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
   }
-  for (let i = 0; i < side * side * per; i++) {
+  for (let i = 0; i < (side * side * per) / sections(key); i++) {
     if (key === 'flowers') {
       const a = i * nodesPerFlower
       strip(a, flowerParts.stem)
