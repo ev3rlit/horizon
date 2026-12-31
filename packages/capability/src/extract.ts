@@ -49,6 +49,7 @@ export type Extraction = {
 }
 type Route = { module: string; name: string; source: string; size: number; value?: boolean }
 type Found = { symbol: Symbol; name: string; routes: Route[] }
+export type NamespaceRoutes = Map<string, { owner: string; path: string; aliases: string[] }>
 
 /** Exactly one path is the id; the rest are aliases. Prefer the module whose
  * folder holds the declaration, because that is where the concept lives. */
@@ -77,6 +78,7 @@ export function extractPackage(
   checker: Checker,
   /** Types an earlier package already recorded. */
   known: ReadonlyMap<string, TypeEntry> = new Map(),
+  namespaces: NamespaceRoutes = new Map(),
 ): Extraction {
   const diagnostics: IndexDiagnostic[] = []
   const found = new Map<number, Found>()
@@ -182,6 +184,20 @@ export function extractPackage(
     depth: number,
     of?: Symbol,
   ) {
+    // Symbol ids belong to one compiler snapshot. Across projects, a module
+    // namespace still denotes the same source file, even under another name.
+    if (!of && symbol.flags & SymbolFlags.Module) {
+      const [own] = declarationsOf(symbol)
+      if (own?.node.kind === SyntaxKind.SourceFile) {
+        const path = `${route.module}#${name}`
+        const prior = namespaces.get(own.path)
+        if (!prior) namespaces.set(own.path, { owner: pack.name, path, aliases: [] })
+        else if (prior.owner !== pack.name) {
+          prior.aliases.push(path)
+          return
+        }
+      }
+    }
     const callable = kindOf(symbol)
     // Fields of an object are part of its type. A class's own values are not.
     if (callable || !of || (of.flags & SymbolFlags.Class && name !== of.name + '.prototype')) {
