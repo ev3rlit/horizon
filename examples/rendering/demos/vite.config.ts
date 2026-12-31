@@ -51,6 +51,7 @@ export default defineConfig({
         url('../valley/index.html'),
         url('../meadow/index.html'),
         url('../basalt/index.html'),
+        url('../copperbend/index.html'),
       ],
     },
   },

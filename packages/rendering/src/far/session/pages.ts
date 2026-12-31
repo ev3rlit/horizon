@@ -1,3 +1,6 @@
+import { farPageDigest } from '../../representation/residency-digest'
+import { checkResidencyGrant, type ResidencyLease } from '../../representation/residency'
+import { observation } from '../../engine'
 import { asFault, fail } from '../../ir/fault'
 import { freeze, same } from '../../ir/data'
 import type { CacheStats, Demand, FarLimits, Page, PagePipeline, Provider } from './types'
@@ -12,10 +15,7 @@ export const farLimits: FarLimits = Object.freeze({
   uploadBytes: 16 * 2 ** 20,
   reads: 8,
 })
-export async function farPageDigest(bytes: Uint8Array) {
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>)
-  return Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join('')
-}
+export { farPageDigest }
 export const integer = (n: number) => Number.isSafeInteger(n) && n >= 0
 export function budget(key: keyof FarLimits, value: number, max: number) {
   if (!integer(value) || value > max)
@@ -48,6 +48,7 @@ type Entry = {
   used: number
   offset: number
   bytes?: Uint8Array
+  physical?: ResidencyLease
 }
 const ready = (e: Entry) => e.offset === e.page.decodedBytes
 
@@ -58,10 +59,65 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
     if (!integer(limits[key]) || !limits[key])
       fail('executionBudget', ['far', key], 'Expected a positive budget.')
   }
+  const physical = pipeline.residency
+  if (physical) {
+    const { owner } = physical
+    budget('uploadBytes', owner.stats().uploadBytes, limits.uploadBytes)
+    budget('cacheBytes', owner.stats().limit, limits.cacheBytes)
+    budget('totalBytes', owner.stats().limit, limits.totalBytes)
+    if (pipeline.stage || pipeline.release)
+      fail('farPage', ['residency'], 'Bind a single physical staging owner.')
+  }
+  const validate = (output?: Page['part']) => {
+    if (!physical) return
+    if (
+      !observation.authorized(physical.grant) ||
+      (output !== undefined && !physical.grant.fields.includes(output)) ||
+      physical.at < physical.grant.span[0] ||
+      physical.at >= physical.grant.span[1] ||
+      !integer(physical.at)
+    )
+      fail('farOwnership', ['residency'], 'The source grant is not live at this tick.', {}, 'runtime')
+  }
+  const access = (p: Page) => {
+    if (!physical) return
+    const { grant, at } = physical
+    const domain = { scope: grant.scope, generation: grant.generation, at, output: p.part }
+    checkResidencyGrant(domain, grant)
+    return domain
+  }
   const entries = new Map<string, Entry>()
   const jobs = new Set<Promise<void>>()
   const sources = new Map<string, Provider>()
-  let roots = new Set<string>()
+  let roots = new Set<string>(),
+    published = true
+  // An outgoing complete publication remains pinned while its successor is
+  // being verified. These pins do not authorize using the old content as new.
+  const outgoing = new Set<Entry>()
+  const rootsReady = () =>
+    [...roots].every((k) => {
+      const e = entries.get(k)
+      return e && ready(e)
+    })
+  const capacity = physical?.owner.stats().limit ?? limits.cacheBytes
+  const allocation = (p: Page) => physical?.owner.reservationSize(p.decodedBytes) ?? p.decodedBytes
+  const footprint = (p: Page) =>
+    physical
+      ? JSON.stringify([p.source.key, p.address, p.bake, p.part, p.digest, p.decodedBytes])
+      : keyOf(p)
+  // Local admission includes pending reads whose immutable content has not
+  // reached the device pool yet. The pool itself enforces cross-reader limits.
+  const demand = new Map<string, number>()
+  let planned = 0
+  const account = (p: Page, delta: number) => {
+    const key = footprint(p)
+    const count = demand.get(key) ?? 0
+    if (!count) planned += allocation(p)
+    if (count + delta === 0) {
+      planned -= allocation(p)
+      demand.delete(key)
+    } else demand.set(key, count + delta)
+  }
   let request = 0,
     readCount = 0,
     flightBytes = 0,
@@ -115,8 +171,10 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
       e.controller.abort()
     }
     cacheBytes -= e.page.decodedBytes
+    account(e.page, -1)
     evicted++
-    if (e.offset) {
+    if (e.physical) physical!.owner.release(e.physical)
+    if (e.offset && !physical) {
       // A faulty external release must not leave later pins or reservations stranded.
       try {
         pipeline.release?.(e.page)
@@ -125,6 +183,13 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
         failed++
       }
     }
+  }
+  const releaseOutgoing = () => {
+    for (const e of outgoing) {
+      e.pins--
+      drop(e)
+    }
+    outgoing.clear()
   }
   const add = (provider: Provider, replace = false) => {
     const { source, roots: list } = provider
@@ -146,9 +211,18 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
     })
     const all = [...Array.from(sources.values()).filter((s) => s.source.key !== source.key), changed]
     const pages = all.flatMap((s) => s.roots)
-    const bytes = pages.reduce((n, p) => n + p.decodedBytes, 0)
-    budget('cacheBytes', bytes, limits.cacheBytes)
-    budget('totalBytes', bytes, limits.totalBytes)
+    const held = new Set(outgoing)
+    if (physical && prior && rootsReady()) {
+      for (const p of prior.roots) held.add(entries.get(keyOf(p))!)
+    }
+    const together = [...pages, ...Array.from(held, (e) => e.page)]
+    const bytes = together.reduce((n, p) => n + p.decodedBytes, 0)
+    // Equal source bytes, recipe and logical address can share a physical
+    // slot across revisions. Host reads still coexist during verification.
+    const distinct = new Map(together.map((p) => [footprint(p), p]))
+    const required = [...distinct.values()].reduce((n, p) => n + allocation(p), 0)
+    budget('cacheBytes', required, capacity)
+    budget('totalBytes', required, limits.totalBytes)
     // The final outstanding root must coexist with its encoded input. Check
     // the worst completion order before retiring the previous publication.
     const largest = pages.reduce((n, p) => Math.max(n, p.bytes), 0)
@@ -157,9 +231,16 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
       budget('flightBytes', p.bytes + p.decodedBytes, limits.flightBytes)
       budget('encodedBytes', p.bytes, limits.encodedBytes)
     }
+    for (const e of held)
+      if (!outgoing.has(e)) {
+        e.pins++
+        outgoing.add(e)
+      }
     sources.set(source.key, changed)
     roots = new Set(pages.map(keyOf))
     for (const e of entries.values()) if (e.page.source.key === source.key) drop(e)
+    published = rootsReady()
+    if (outgoing.size && published) releaseOutgoing()
   }
   const start = (p: Page, rank: number) => {
     const key = keyOf(p),
@@ -176,6 +257,7 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
     }
     entries.set(key, e)
     cacheBytes += p.decodedBytes
+    account(p, 1)
     peakBytes = Math.max(peakBytes, cacheBytes)
     activeReads++
     readCount++
@@ -185,7 +267,8 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
     const task = Promise.resolve()
       .then(async () => {
         if (!current()) return
-        const encoded = await provider.read(e.page, e.controller.signal)
+        const domain = access(p)
+        let encoded = await provider.read(e.page, e.controller.signal)
         if (!current()) {
           stale++
           return
@@ -196,6 +279,8 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
           encoded.buffer.byteLength !== p.bytes
         )
           fault(p)
+        // Freeze the checked byte image across asynchronous digest and decode.
+        if (physical) encoded = new Uint8Array(encoded)
         const digest = await farPageDigest(encoded)
         if (!current()) {
           stale++
@@ -209,6 +294,23 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
           decoded.buffer.byteLength !== p.decodedBytes
         )
           fault(p)
+        if (domain && physical) {
+          const lease = await physical.owner.reserve(
+            {
+              ...domain,
+              id: JSON.stringify([p.source.key, p.address]),
+              quality: p.bake,
+              data: decoded,
+            },
+            physical.grant,
+          )
+          if (!current()) {
+            physical.owner.release(lease)
+            stale++
+            return
+          }
+          e.physical = lease
+        }
         e.bytes = decoded
         activeReads--
         encodedBytes -= p.bytes
@@ -226,11 +328,24 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
     jobs.add(task)
     void task.finally(() => jobs.delete(task))
   }
-  const begin = () => {
+  const begin = (sequence?: number) => {
+    validate()
+    if (physical) physical.owner.begin(sequence ?? physical.owner.stats().sequence + 1)
     let left = limits.uploadBytes
     for (const e of [...entries.values()]
       .filter((e) => e.bytes && !ready(e))
       .sort((a, b) => a.rank - b.rank || a.request - b.request)) {
+      if (physical) {
+        const lease = e.physical!
+        try {
+          if (physical.owner.publish([lease])) e.offset = e.page.decodedBytes
+          else transferred += physical.owner.advance(lease)
+        } catch (error) {
+          drop(e)
+          throw asFault(error, 'farPage')
+        }
+        continue
+      }
       const size = Math.min(left, e.page.decodedBytes - e.offset)
       if (!size) break
       try {
@@ -243,16 +358,20 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
       left -= size
       transferred += size
     }
+    published = rootsReady()
+    if (outgoing.size && published) releaseOutgoing()
   }
   const get = (p: Page) => {
+    access(p)
     check(p)
     const e = entries.get(keyOf(p))
-    return e && ready(e) ? e : undefined
+    return e && ready(e) && !(physical && roots.has(e.key) && !published) ? e : undefined
   }
+  const deviceCache = () => physical?.owner.stats().used ?? cacheBytes
   const reserve = (host: number, work: number) => {
     budget('hostBytes', hostBytes + cacheBytes + encodedBytes + host, limits.hostBytes)
     budget('workBytes', workBytes + work, limits.workBytes)
-    budget('totalBytes', workBytes + cacheBytes + work, limits.totalBytes)
+    budget('totalBytes', workBytes + deviceCache() + work, limits.totalBytes)
     hostBytes += host
     workBytes += work
     return () => {
@@ -277,8 +396,8 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
     for (const [, { page: p }] of list) {
       budget('encodedBytes', p.bytes, limits.encodedBytes)
       budget('flightBytes', p.bytes + p.decodedBytes, limits.flightBytes)
-      budget('cacheBytes', p.decodedBytes, limits.cacheBytes)
-      budget('totalBytes', p.decodedBytes, limits.totalBytes)
+      budget('cacheBytes', allocation(p), capacity)
+      budget('totalBytes', allocation(p), limits.totalBytes)
       budget('hostBytes', p.bytes + p.decodedBytes, limits.hostBytes)
     }
     for (const e of entries.values()) if (!ready(e) && !wanted.has(e.key)) drop(e)
@@ -290,9 +409,10 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
         encodedBytes + p.bytes > limits.encodedBytes
       )
         continue
+      const extra = demand.has(footprint(p)) ? 0 : allocation(p)
       const full = () =>
-        cacheBytes + p.decodedBytes > limits.cacheBytes ||
-        workBytes + cacheBytes + p.decodedBytes > limits.totalBytes ||
+        planned + extra > capacity ||
+        workBytes + planned + extra > limits.totalBytes ||
         hostBytes + cacheBytes + encodedBytes + p.bytes + p.decodedBytes > limits.hostBytes
       if (full()) {
         const cold = [...entries.values()]
@@ -305,13 +425,11 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
       }
       if (!full()) start(p, rank)
     }
-    return [...roots].every((k) => {
-      const e = entries.get(k)
-      return e && ready(e)
-    })
+    return published
   }
   return {
     add,
+    validate,
     sources,
     begin,
     schedule,
@@ -325,6 +443,8 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
           fail('farCoverage', ['pages', p.address], 'Selected page is not yet available.', {}, 'runtime')
         pinned.add(e)
       }
+      const fence =
+        physical && pinned.size ? physical.owner.submit([...pinned].map((e) => e.physical!)) : undefined
       for (const e of pinned) e.pins++
       return {
         adopt(seq: number) {
@@ -335,14 +455,24 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
             e.pins--
             if (closed || !same(sources.get(e.page.source.key)?.source, e.page.source)) drop(e)
           }
+          if (fence) physical!.owner.complete(fence)
           pinned.clear()
         },
       }
     },
     stats(): CacheStats {
+      const ledger = physical?.owner.stats()
       return {
-        cacheBytes,
-        peakBytes,
+        ...(ledger && {
+          transfer: {
+            sequence: ledger.sequence,
+            sent: ledger.sent,
+            direct: ledger.direct,
+            uploadBytes: ledger.uploadBytes,
+          },
+        }),
+        cacheBytes: ledger?.used ?? cacheBytes,
+        peakBytes: ledger?.peak ?? peakBytes,
         hostBytes: hostBytes + cacheBytes + encodedBytes,
         encodedBytes,
         flightBytes,
@@ -359,16 +489,18 @@ export function pageStore(limits: FarLimits, pipeline: PagePipeline) {
     },
     remaining() {
       return {
-        cacheBytes: limits.cacheBytes - cacheBytes,
-        totalBytes: limits.totalBytes - cacheBytes - workBytes,
+        cacheBytes: limits.cacheBytes - deviceCache(),
+        totalBytes: limits.totalBytes - deviceCache() - workBytes,
         workBytes: limits.workBytes - workBytes,
       }
     },
     async flush() {
       await Promise.all([...jobs])
+      await physical?.owner.flush()
     },
     close() {
       closed = true
+      releaseOutgoing()
       for (const e of entries.values()) drop(e)
     },
   }

@@ -14,7 +14,12 @@ import {
 import { same } from '../ir/data'
 import type { RenderWorld } from '../host'
 import type { FrameInputs, WorldBinding } from './binding'
-import { createDisplayGroup, type DisplayGroupReport, type DisplayGroupRequest } from './group'
+import {
+  createDisplayGroup,
+  type DisplayGroupReport,
+  type DisplayGroupRequest,
+  type GroupHooks,
+} from './group'
 
 /** A world snapshot and the revisions from which it was extracted, in producer microseconds. */
 export type ExtractedScene = Readonly<{
@@ -45,7 +50,11 @@ export type PresentationRequest = DisplayGroupRequest &
 
 /** Use one external frame request per display group. The simulation cutoff is supplied in
  * producer microseconds, never inferred from presentation time. */
-export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknown>, 'pin'>) {
+export function openPresentation(
+  scope: Scope,
+  binding: Pick<WorldBinding<unknown>, 'pin'>,
+  hooks?: GroupHooks,
+) {
   return attempt(
     () => {
       const first = binding.pin()
@@ -88,7 +97,7 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
         },
       )
       if (!compiled.ok) throw new EngineFault(compiled.error)
-      const group = createDisplayGroup()
+      const group = createDisplayGroup(hooks)
       type Attempt = {
         frame: FrameInputs
         request: PresentationRequest
@@ -138,6 +147,8 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
               const { request } = active
               if (
                 request.world !== input.world ||
+                request.selection !== input.selection ||
+                request.lease !== input.lease ||
                 request.extracted?.world !== input.extracted?.world ||
                 !same(request.extracted, input.extracted) ||
                 request.time !== input.time ||
@@ -168,6 +179,8 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
               )
                 return err(issue('render.staleInput'))
               const scene = input.extracted
+              if (input.selection && !input.selection.matches(pinned.value))
+                return err(issue('render.staleInput'))
               if (
                 scene &&
                 (scene.world !== input.world ||
@@ -198,6 +211,8 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
               }
             }
             const { frame, request } = candidate
+            if (request.selection && !request.selection.matches(frame))
+              return err(issue('render.staleInput'))
             const started = session.advance({
               scope,
               clock: 'presentation',

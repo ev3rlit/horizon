@@ -44,7 +44,7 @@ export type StoragePool = Readonly<{
   ensure(
     key: string,
     shape: StorageShape,
-    encoder: Encoder,
+    encoder: Encoder | undefined,
     grow: boolean,
     budget?: Resource['budget'],
     sceneVertices?: boolean,
@@ -143,6 +143,7 @@ export function createStoragePool(device: Device, policy?: VertexSharing, epoch 
     ensure(key, wanted, encoder, grow, budget, sceneVertices) {
       const entry = entries.get(key)
       if (!entry) throw fault('storage', [key], 'Storage must be claimed before it is allocated.')
+      if (grow && !encoder) throw fault('storage', [key], 'A preserving resize requires an encoder.')
       const old = entry.storage
       if (policy && sceneVertices && wanted.kind === 'buffer') {
         const shape = grow && old ? grown(old.shape, wanted) : wanted
@@ -184,7 +185,7 @@ export function createStoragePool(device: Device, policy?: VertexSharing, epoch 
         return old
       }
       const handles = allocate(shape)
-      const kept = grow && copyContents(old, shape, handles, encoder)
+      const kept = grow && copyContents(old, shape, handles, encoder!)
       for (const handle of old.handles) device.release(handle)
       old.handles = handles
       old.shape = shape

@@ -34,3 +34,7 @@ export {
   resolveModelSurface,
   type ModelHit,
 } from '../../engine/src/modeling/index'
+
+export * as observation from '../../engine/src/observation/index'
+export { field, type VolumeField } from '../../engine/src/field/index'
+export { digest } from '../../engine/src/cinematic/data'

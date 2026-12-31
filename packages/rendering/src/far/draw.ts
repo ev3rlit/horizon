@@ -119,7 +119,7 @@ type History = { tokens: Map<number, string>; phase: number }
 function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: History) {
   const tokens = new Map<number, string>()
   const phase = ctx.historyValid ? (history.phase + 1) % 64 : 0
-  const { choice, lookup } = read(ctx)
+  const { choice, lookup, requireOutput } = read(ctx)
   const table = new Map<FarAsset, Entry[]>()
   const features = new Map(ctx.plan.document.features.map((f) => [f.id, f]))
   const policy = <K extends keyof Roles>(role: K, id: string) => {
@@ -166,6 +166,7 @@ function build(ctx: HostContext, read: FarRead, payload: FarPayload, history: Hi
           dot(offset, forward) <= eye.near + scale * radius ||
           ('depth' in asset && dot(offset, asset.toward) >= -scale * radius)
         ) {
+          requireOutput?.('mesh')
           asset =
             'mask' in asset
               ? asset.mesh
@@ -324,11 +325,22 @@ type OwnerRecord = Readonly<{
   generation: number
 }>
 export type OwnerTable = ReadonlyMap<number, OwnerRecord>
+type PackedWarmup = {
+  source: string
+  assets: Packed[]
+  records: Float32Array
+  assetGeneration: number
+  recordGeneration: number
+  cursor: number
+  status: 'filling' | 'waiting' | 'ready' | 'unknown'
+  boundary: number
+}
 export function farDrawHost(payload: FarPayload, observe?: (view: string, table: OwnerTable) => void) {
   return (read: FarRead): HostModule => {
     const state = (c: HostContext) =>
       c.state('view', () => ({
         generation: null as number | null,
+        warming: undefined as PackedWarmup | undefined,
         deferred: new Map<number, readonly (readonly import('./session/types').Page[])[]>(),
         assets: [] as Packed[],
         records: undefined as Float32Array | undefined,
@@ -348,6 +360,124 @@ export function farDrawHost(payload: FarPayload, observe?: (view: string, table:
     }
     return {
       id: 'far.session',
+      prefill(c, owner, storage) {
+        const cache = state(c)
+        if (cache.warming?.status === 'unknown')
+          fail(
+            'farCoverage',
+            ['prefill'],
+            'Unknown prefill completion. Rebind the lost device.',
+            {},
+            'runtime',
+          )
+        const packed = data(c)
+        if (!packed?.assets.length) return
+        const capacity = packed.words * 16 + packed.records.byteLength
+        if (
+          cache.generation !== null &&
+          cache.generation === c.generation('far.assets') &&
+          cache.recordGeneration === c.generation('far.instances') &&
+          cache.records?.byteLength === packed.records.byteLength &&
+          cache.assets.reduce((bytes, asset) => bytes + asset.words.byteLength, 0) === packed.words * 16
+        )
+          return
+        if (owner.stats().uploadBytes < 16)
+          fail('executionBudget', ['prefill'], 'A whole packed texel must fit.', {}, 'runtime')
+        // Always prefill the first immutable atlas in strict mode. A new plan
+        // is admitted by the graph allocator; a slot is never charged twice.
+        const assets = storage('far.assets'),
+          instances = storage('far.instances')
+        if (cache.generation === assets.generation && cache.recordGeneration === instances.generation)
+          return
+        const publication = read(c).lease.request.publication
+        const source = JSON.stringify([publication.world, publication.lineage, publication.sources])
+        let warm = cache.warming
+        if (
+          !warm ||
+          warm.source !== source ||
+          warm.assetGeneration !== assets.generation ||
+          warm.recordGeneration !== instances.generation
+        ) {
+          cache.generation = cache.recordGeneration = null
+          cache.warming = warm = {
+            source,
+            assets: packed.assets,
+            records: packed.records,
+            assetGeneration: assets.generation,
+            recordGeneration: instances.generation,
+            cursor: 0,
+            status: 'filling',
+            boundary: -1,
+          }
+        }
+        if (warm.status === 'ready' && warm.boundary < owner.stats().sequence) {
+          // A newer choice with the same allocation size still passes the
+          // normal byte-delta comparison before it can be drawn.
+          cache.generation = warm.assetGeneration
+          cache.recordGeneration = warm.recordGeneration
+          cache.assets = warm.assets
+          cache.records = warm.records
+          cache.warming = undefined
+          return
+        }
+        if (warm.status === 'filling') {
+          let offset = 0
+          const part = (target: typeof assets, data: Float32Array, start: number) => {
+            const skip = Math.max(warm.cursor - offset, 0)
+            const n = Math.min(Math.floor(owner.remaining() / 16) * 16, data.byteLength - skip)
+            if (n > 0) {
+              try {
+                target.write(start + skip, new Uint8Array(data.buffer, data.byteOffset + skip, n))
+                warm.cursor += n
+              } catch (error) {
+                warm.status = 'unknown'
+                throw error
+              }
+            }
+            offset += data.byteLength
+          }
+          for (const asset of warm.assets) part(assets, asset.words, offset)
+          part(instances, warm.records, 0)
+          if (warm.cursor === capacity) {
+            warm.status = 'waiting'
+            warm.boundary = owner.stats().sequence
+            owner.track(
+              Promise.resolve()
+                .then(() => {
+                  const completion = c.device.idle()
+                  if (!completion || typeof completion.then !== 'function')
+                    fail(
+                      'farCoverage',
+                      ['prefill'],
+                      'Missing upload completion evidence.',
+                      {},
+                      'runtime',
+                    )
+                  return completion
+                })
+                .then(
+                  () => {
+                    warm.status = 'ready'
+                  },
+                  () => {
+                    warm.status = 'unknown'
+                  },
+                ),
+            )
+          }
+        }
+        fail(
+          'frameDropped',
+          ['prefill'],
+          'Packed geometry is still being prepared.',
+          {
+            uploaded: warm.cursor,
+            required: capacity,
+            nextBoundary: true,
+          },
+          'runtime',
+        )
+      },
       inputs: {
         'far.branchCount': (c) => Math.max(1, data(c)?.cutting.rows.length ?? 0),
         'far.decisionCount': (c) => 1 + Math.max(1, data(c)?.cutting.rows.length ?? 0),

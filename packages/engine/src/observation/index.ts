@@ -6,6 +6,7 @@ import { fail, ok, type Result } from '../cinematic/result.js'
 import { authorized, type Span, type Grant } from './grant.js'
 export * from './pages.js'
 export * from './assets.js'
+export * from './match.js'
 export * from './grant.js'
 const tick = (n: number) => Number.isSafeInteger(n) && n >= 0
 

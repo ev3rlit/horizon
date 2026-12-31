@@ -1,0 +1,353 @@
+#copperbend {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  --sun: #ffd884;
+  --line: rgba(241, 239, 218, 0.16);
+  background: #0a1214;
+  color: #fffdf2;
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+  user-select: none;
+  color-scheme: dark;
+}
+#copperbend * {
+  box-sizing: border-box;
+}
+#copperbend [hidden] {
+  display: none !important;
+}
+#copperbend .landscape {
+  display: block;
+  width: min(100vw, 177.7777778dvh);
+  aspect-ratio: 16/9;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+#copperbend canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  outline: none;
+  touch-action: none;
+  cursor: grab;
+}
+#copperbend canvas:active {
+  cursor: grabbing;
+}
+#copperbend .loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0b1416;
+}
+#copperbend .loading i {
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  border: 2px solid #384341;
+  border-top-color: var(--sun);
+  animation: turn-copper 1s linear infinite;
+}
+@keyframes turn-copper {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#copperbend nav,
+#copperbend .panel {
+  position: absolute;
+  z-index: 2;
+  border: 1px solid var(--line);
+  background: rgba(12, 24, 25, 0.86);
+  box-shadow: 0 6px 27px #030c0d33;
+  backdrop-filter: blur(18px) saturate(120%);
+}
+#copperbend nav {
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 98vw;
+  display: flex;
+  padding: 5px;
+  border-radius: 27px;
+  gap: 2px;
+  align-items: center;
+  transition: opacity 0.35s;
+  overflow: hidden;
+}
+#copperbend.idle nav:not(:hover, :focus-within) {
+  opacity: 0;
+}
+#copperbend button {
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  text-transform: none;
+  box-shadow: none;
+  min-width: 0;
+  line-height: 1;
+}
+#copperbend button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+#copperbend button:focus-visible {
+  outline: 1px solid var(--sun);
+  outline-offset: -2px;
+}
+#copperbend nav button {
+  width: min(40px, 6.35vw);
+  height: min(40px, 8.5vw);
+  border-radius: 100%;
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+#copperbend nav button svg {
+  width: min(20px, 5vw);
+}
+#copperbend nav button:hover,
+#copperbend button[aria-pressed='true'] {
+  background: #ffffff20;
+  color: var(--sun);
+}
+#copperbend nav [data-action='play'] {
+  background: var(--sun);
+  color: #203131;
+}
+#copperbend [data-action='peak'],
+#copperbend [data-action='inspect'] {
+  margin-left: min(11px, 1vw);
+}
+#copperbend .progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--sun);
+}
+#copperbend .panel {
+  top: 18px;
+  width: min(318px, 94vw);
+  padding: 17px 18px 18px;
+  border-radius: 17px;
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+  color: #f3f3eb;
+}
+#copperbend .inspector,
+#copperbend .keys {
+  right: min(18px, 3vw);
+}
+#copperbend .stats {
+  left: min(18px, 3vw);
+  width: min(284px, 94vw);
+  font-variant-numeric: tabular-nums;
+}
+#copperbend header,
+#copperbend label,
+#copperbend .metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+}
+#copperbend header {
+  font-size: 16px;
+  font-weight: 650;
+  margin-bottom: 9px;
+}
+#copperbend header button {
+  font-size: 23px;
+  width: 23px;
+  height: 23px;
+  color: #bbc9c5;
+}
+#copperbend small,
+#copperbend p {
+  font-size: 12px;
+  color: #c2cec8;
+  line-height: 1.55;
+  margin: 8px 0 0;
+  display: block;
+}
+#copperbend small.region,
+#copperbend .stats small {
+  color: var(--sun);
+  margin-bottom: 12px;
+}
+#copperbend .metric {
+  font-size: 13px;
+  line-height: 1.79;
+  font-weight: 400;
+}
+#copperbend .metric b,
+#copperbend kbd,
+#copperbend output {
+  font:
+    12px/1.4 ui-monospace,
+    SFMono-Regular,
+    monospace;
+  color: #fdf7e5;
+  white-space: nowrap;
+}
+#copperbend hr {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+#copperbend .keys div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 11px 4px;
+  margin: 16px 0;
+  font-size: 13px;
+}
+#copperbend kbd {
+  text-align: right;
+  color: var(--sun);
+}
+#copperbend label {
+  border-top: 1px solid var(--line);
+  margin-top: 13px;
+  padding-top: 14px;
+  font-weight: 600;
+}
+#copperbend input[type='range'] {
+  width: 100%;
+  margin: 9px 0 13px;
+  cursor: pointer;
+  accent-color: var(--sun);
+  background: none;
+}
+#copperbend .layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 13px;
+  margin: 0 0 15px;
+}
+#copperbend .layers label {
+  display: inline-flex;
+  justify-content: flex-start;
+  align-items: center;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  gap: 6px;
+  font-size: 12px;
+}
+#copperbend .layers label:has(:disabled) {
+  opacity: 0.54;
+  cursor: default;
+}
+#copperbend .layers input {
+  margin: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--sun);
+}
+#copperbend .layer-values {
+  text-align: right;
+  color: var(--sun);
+}
+#copperbend .history {
+  display: flex;
+  gap: 6px;
+}
+#copperbend .history button {
+  padding: 9px 12px;
+  font-size: 12px;
+  border: 1px solid #fff3;
+  border-radius: 8px;
+}
+#copperbend button[data-thin] {
+  flex: 1;
+  color: var(--sun);
+}
+#copperbend details {
+  padding: 13px 0;
+  margin-top: 13px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+#copperbend summary {
+  cursor: pointer;
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+  color: #e3e9d9;
+}
+#copperbend .live-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+#copperbend .live-value code {
+  color: var(--sun);
+  user-select: text;
+}
+#copperbend pre {
+  font:
+    11px/1.6 ui-monospace,
+    monospace;
+  color: var(--sun);
+  user-select: text;
+  white-space: pre-wrap;
+  margin: 10px 0;
+  padding: 8px 10px;
+  background: #081616;
+  border-radius: 6px;
+}
+#copperbend .pin {
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  margin: -10px;
+  background: transparent;
+  box-shadow: 0 0 0 1px #0004;
+  border: 2px solid white;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#copperbend .pin::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  background: var(--sun);
+  border-radius: 50%;
+}
+@media (max-height: 480px) {
+  #copperbend nav {
+    bottom: 8px;
+  }
+  #copperbend .panel {
+    top: 8px;
+    max-height: calc(100dvh - 75px);
+  }
+}

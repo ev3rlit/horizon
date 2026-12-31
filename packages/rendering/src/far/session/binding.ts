@@ -4,6 +4,7 @@ import type { FarReport } from './types'
 import type { ExecutionPolicy } from '../../ir/types'
 
 export type FarBinding = Readonly<{
+  residency?: import('../../representation/residency').Residency
   validate(ctx: HostContext, generation: number, cut: boolean): void
   limits(execution?: ExecutionPolicy['limits']): NonNullable<ExecutionPolicy['limits']>
   lost(): void

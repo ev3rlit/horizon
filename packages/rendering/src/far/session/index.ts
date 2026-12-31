@@ -145,6 +145,7 @@ export function createFarSession(
         lease,
         choice: requireChoice(choices, id.view),
         lookup: pages.lookup,
+        requireOutput: pages.validate,
         feedback(list) {
           for (const p of list) if (priority.size < 65536) priority.add(pageKey(p))
         },
@@ -227,7 +228,9 @@ export function createFarSession(
       module: {
         ...module,
         far: {
+          residency: options.residency?.owner,
           validate(ctx, g, cut) {
+            pages.validate()
             const { lease } = read(ctx)
             if (device && device !== ctx.device) wrong('device')
             const id = ctx.display!
@@ -245,6 +248,7 @@ export function createFarSession(
             device = ctx.device
           },
           lost() {
+            options.residency?.owner.lose()
             dispose()
             for (const a of pending) release(a)
             quarantined = undefined
@@ -316,7 +320,15 @@ export function createFarSession(
           for (const s of p.sources) if (!same(pages.sources.get(s.key)?.source, s)) badSource(s.key)
           const colors = checkEyes(request, previous)
           generation = request.deviceGeneration
-          pages.begin()
+          const physical = options.residency
+          if (
+            physical &&
+            (physical.grant.scope !== p.stamp.scope.id ||
+              physical.grant.generation !== p.stamp.scope.generation ||
+              physical.at !== p.stamp.at)
+          )
+            wrong('authority')
+          pages.begin(request.seq)
           if ([...pages.sources.values()].some((s) => s.roots.some((p) => !pages.lookup(p)))) {
             pages.schedule([])
             fail('farCoverage', ['roots'], 'Awaiting verified roots.', {}, 'runtime')
@@ -328,6 +340,22 @@ export function createFarSession(
             ),
           )
           checkChoices(request, choices)
+          if (physical) {
+            const outputs: Record<import('../types').Form, import('./types').Part> = {
+              original: 'mesh',
+              trianglePage: 'mesh',
+              voxel: 'brick',
+              proxy: 'proxy',
+              impostor: 'views',
+              ring: 'height',
+            }
+            for (const choice of choices) {
+              const expanded = choice.frontier?.flatMap((b) => [b.parent, ...b.children]) ?? []
+              for (const draw of [...choice.draws, ...expanded]) {
+                if (!physical.grant.fields.includes(outputs[draw.form])) wrong('authority')
+              }
+            }
+          }
           const reserve = options.reserve?.(request, choices) ?? { hostBytes: 0, workBytes: 0 }
           if (!integer(reserve.hostBytes) || !integer(reserve.workBytes)) wrong('reservation')
           const free = pages.reserve(reserve.hostBytes, reserve.workBytes)
@@ -381,6 +409,7 @@ export function createFarSession(
       },
       abort(id, reason) {
         if (reason === 'lost') {
+          options.residency?.owner.lose()
           dispose()
           for (const a of pending) release(a)
           quarantined = undefined
@@ -405,7 +434,16 @@ export function createFarSession(
             }
           })
         try {
-          await device.idle()
+          const completion = device.idle()
+          if (!completion || typeof completion.then !== 'function')
+            fail(
+              'farCoverage',
+              ['completion'],
+              'The device did not supply completion evidence.',
+              {},
+              'runtime',
+            )
+          await completion
         } catch (error) {
           return attempt(
             () => {

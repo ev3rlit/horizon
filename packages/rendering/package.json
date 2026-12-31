@@ -12,6 +12,7 @@
     "./material": "./src/features/material/index.ts",
     "./geometry-build": "./src/virtual/builder.ts",
     "./host": "./src/host/index.ts",
+    "./representation": "./src/representation/index.ts",
     "./offline": "./src/offline/index.ts",
     "./lighting": "./src/lighting/index.ts",
     "./tracing": "./src/tracing/index.ts",

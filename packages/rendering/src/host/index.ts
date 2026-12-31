@@ -61,3 +61,11 @@ export {
   type OwnerTable,
 } from '../far/draw'
 export { bindFarScene, withFarScene, type FarSceneInputs } from '../far/runtime'
+
+export {
+  sampledHost,
+  sampleIds,
+  type SampledFrame,
+  type SampledSource,
+} from '../representation/device-host'
+export { createResidency, createBufferResidency, type Residency } from '../representation/residency'
