@@ -71,12 +71,17 @@ const directPass = additiveLight('lighting.direct', {
         let surface = gbuffer_load(texel);
         let s = shading_surface(surface, -normalize(p));
         let facet = frame_facet(texel, p, surface.normal);
-        var visible = 1.0;
-        if (has_shadow) {
-          let mask = textureLoad(shadow, texel, 0);
-          visible = mask.r * mask.g;
-        } else { visible = sun_visibility(p, facet); }
-        let sun = sun_reflected(s, p, visible);
+        // shading_light has no back-facing lobe except for transmitted or
+        // wrapped diffuse light. Keep the facet for bias and local shadows.
+        var sun = vec3f(0.0);
+        if (dot(s.normal, sun_toward()) > 0.0 || s.model == MODEL_THIN || s.model == MODEL_SUBSURFACE) {
+          var visible = 1.0;
+          if (has_shadow) {
+            let mask = textureLoad(shadow, texel, 0);
+            visible = mask.r * mask.g;
+          } else { visible = sun_visibility(p, facet); }
+          sun = sun_reflected(s, p, visible);
+        }
         let light = sun + local_light(s, p, facet, sun);
         return vec4f(min(light, vec3f(${limits.direct}.0)), 0.0);
       }

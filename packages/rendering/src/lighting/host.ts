@@ -2,7 +2,7 @@ import type { HostContext, HostModule, InputValue, ViewReport } from '../host/ty
 import { unionLength } from '../device/shared/timing'
 import { probeValues } from '../host/context'
 import { probeMatrices } from '../features/lighting/probe-host'
-import { foregroundCost, submitCost } from './cache-budget'
+import { admission, foregroundCost, submitCost } from './cache-budget'
 import { subtract } from '../scene/math'
 import { cache, costWindow, type Ticket } from './cache'
 import { cellCenter, demand } from './cache-demand'
@@ -71,6 +71,7 @@ function worldState(c: HostContext) {
     pool,
     main,
     estimator: submitCost(),
+    budget: undefined as ReturnType<typeof admission> | undefined,
     maintenance: costWindow(),
     lastMain: null as number | null,
     lastRefresh: null as number | null,
@@ -160,12 +161,14 @@ export function host() {
       })
       .sort((a, b) => a.step - b.step)
     const cost = state.main.sample()
-    const allowed = pool.allowance({
+    const budget = admission({
       ...cost,
       pending: state.pending,
       targetMs: cfg.targetMs,
       jobMs: state.estimator.estimate(state.work?.part ?? 0),
     })
+    state.budget = budget
+    const { allowed } = budget
     if (allowed && !state.work) {
       const cell = pool.next(now)
       const ticket = cell && pool.request(cell)
@@ -293,6 +296,7 @@ export function host() {
       return state
         ? {
             ...state.pool.stats(performance.now()),
+            budget: state.budget,
             step: state.work?.part,
             mainGpuMs: state.lastMain,
             refreshGpuMs: state.lastRefresh,

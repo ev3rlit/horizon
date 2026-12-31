@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import * as lighting from '../../src/lighting/cache'
+import { admission } from '../../src/lighting/cache-budget'
 
 const { budget, memory } = JSON.parse(
   readFileSync(
@@ -30,6 +31,20 @@ test('the main queue, delayed p95 estimates and timer absence gate production be
   assert.equal(pool.allowance({ ...sample, mainMs: costs.p95() }), 8)
   for (const jobMs of [0, NaN, -1, 2.1])
     assert.equal(pool.allowance({ ...sample, mainMs: 12, jobMs }), 0)
+})
+
+test('H6 distinguishes a full foreground from a job that cannot fit the remaining budget', () => {
+  const idle = { timer: true, pending: 0 }
+  assert.equal(admission(idle).reason, 'unmeasured')
+  assert.equal(admission({ ...idle, mainMs: NaN }).reason, 'invalid')
+  assert.equal(admission({ ...idle, mainMs: 8, targetMs: 0 }).reason, 'disabled')
+  assert.equal(admission({ ...idle, mainMs: 14 }).reason, 'foreground')
+  const short = admission({ ...idle, mainMs: 13.875 })
+  assert.equal(short.reason, 'estimate')
+  assert.equal(short.availableMs, 0.125)
+  assert.equal(short.allowed, 0)
+  assert.equal(admission({ ...idle, mainMs: 13.75 }).allowed, 1)
+  assert.equal(admission({ ...idle, mainMs: 8, timer: false }).allowed, 1)
 })
 
 test('overload, fair recovery, merged demand and convergence leave a static cache idle', () => {

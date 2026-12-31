@@ -116,6 +116,8 @@ export async function compare(device: Device, first: FixedFrame, bindings: light
 
 주 화면과 갱신을 분리한 GPU 시간이 있으면 그 주 화면 비용으로 잔여 시간을 계산합니다. 전체 시간만 수집할 수 있는 장치에서는 60개가 모이기 전까지 직전 완료 지연을 사용합니다. 한 번의 완료로 작은 작업 하나만 허용하며 첫 완료 전에는 갱신하지 않습니다. `view.inspect().metrics`의 `lighting.timerSamples`, `lighting.singleStep`, `lighting.admitted`로 사용한 표본 수, 단일 작업 제한 여부와 실제 허용 여부를 구분합니다. 전체 시간의 상한과 완료 지연은 개별 패스의 GPU 비용을 의미하지 않습니다.
 
+셀 수요가 있는데 `lighting.admitted`가 계속 0이면 `session.controller.inspect()?.budget`을 확인합니다. 이 값은 해당 화면의 작업을 결정할 때 사용한 표본을 보존합니다. `reason`이 `foreground`이면 주 화면이 14 ms를 모두 썼고, `estimate`이면 잔여 시간(`availableMs`)보다 다음 작업의 예상 비용(`jobMs`)이 큽니다. `unmeasured`는 완료 표본 대기, `queue`는 제출 대기열 포화를 뜻합니다. `ready`는 비용 조건을 통과했다는 뜻입니다. 갱신할 셀이 없으면 이때도 작업을 제출하지 않습니다.
+
 화질을 기록할 때만 주소에 `&layers=1`을 붙입니다. 이 모드에서는 A에 `lighting.layers({ hybrid: false })`, B에 `lighting.layers({ hybrid: true })`를 합성합니다. `await lighting.readConfidence(view)`는 표면 마스크와 픽셀별 신뢰도를, `await lighting.readLayers(view)`는 선형 RGB 총량과 발광·직접광·간접광을 반환합니다. 직접광은 총량에서 발광과 간접광을 뺀 값입니다. 추가 버퍼와 읽기 비용이 들므로 프레임 속도를 잴 때는 이 옵션을 뺍니다.
 
 검사 시에는 셀 요청·게시·폐기와 가장 오래 기다린 시간을 함께 봅니다. 캐시에 저장된 셀 수만으로 화면 전체의 수렴 여부를 판단할 수 없습니다. 화면을 제출한 시각, GPU 작업의 완료 통지, 실제 표시 시각도 구분합니다. 두 장치에서 네이티브 FHD 이상과 60 fps를 확인하는 방법은 [관측과 완료 판정](../../features/rendering/precomputed-lighting/contract.ko.md#gates), 두 시드의 256 SPP 결과와 비교하는 방법은 [화질과 수렴](../../features/rendering/precomputed-lighting/contract.ko.md#quality)을 따릅니다.

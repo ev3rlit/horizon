@@ -9,23 +9,40 @@ export type BudgetSample = Readonly<{
   targetMs?: number
 }>
 
-/** Admits background units only after a main submission has completed. */
-export function allowance({ mainMs, pending, timer, jobMs = 0.25, targetMs = 2 }: BudgetSample): number {
+// Record the decision at submission. Inspecting a later timer sample cannot
+// explain why an earlier frame did or did not start a capture.
+export function admission({ mainMs, pending, timer, jobMs = 0.25, targetMs = 2 }: BudgetSample) {
+  const denied = (reason: 'unmeasured' | 'invalid' | 'queue' | 'disabled') =>
+    ({ allowed: 0, availableMs: 0, mainMs, jobMs, timer, reason }) as const
+  if (mainMs === undefined) return denied('unmeasured')
   if (
-    mainMs === undefined ||
     !Number.isFinite(mainMs) ||
     mainMs < 0 ||
     !Number.isInteger(pending) ||
     pending < 0 ||
-    pending >= 2 ||
     !Number.isFinite(jobMs) ||
     jobMs <= 0 ||
     !Number.isFinite(targetMs) ||
-    targetMs <= 0
+    targetMs < 0
   )
-    return 0
-  const available = Math.max(0, Math.min(targetMs, 14 - mainMs))
-  return Math.min(timer ? Number.MAX_SAFE_INTEGER : 1, Math.floor(available / jobMs))
+    return denied('invalid')
+  if (pending >= 2) return denied('queue')
+  if (targetMs === 0) return denied('disabled')
+  const availableMs = Math.max(0, Math.min(targetMs, 14 - mainMs))
+  const allowed = Math.min(timer ? Number.MAX_SAFE_INTEGER : 1, Math.floor(availableMs / jobMs))
+  return {
+    allowed,
+    availableMs,
+    mainMs,
+    jobMs,
+    timer,
+    reason: allowed ? 'ready' : availableMs === 0 ? 'foreground' : 'estimate',
+  } as const
+}
+
+/** Admits background units only after a main submission has completed. */
+export function allowance(sample: BudgetSample): number {
+  return admission(sample).allowed
 }
 
 const sampleCount = 60

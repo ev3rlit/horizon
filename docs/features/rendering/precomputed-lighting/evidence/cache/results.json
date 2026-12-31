@@ -1,0 +1,678 @@
+{
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.2 (Build 25C56))",
+  "chrome": "159.0.8154.113",
+  "experiments": [
+    {
+      "label": "baseline",
+      "id": "tower",
+      "at": "2026-12-31T07:34:39.293Z",
+      "size": [
+        1280,
+        1920
+      ],
+      "mainGpuMs": {
+        "samples": 140,
+        "p50": 15.794176,
+        "p95": 17.825792
+      },
+      "demanded": 16,
+      "discarded": 0,
+      "admitted": 1,
+      "published": 0,
+      "firstIndex": null
+    },
+    {
+      "label": "baseline",
+      "id": "basin",
+      "at": "2026-12-31T07:34:52.754Z",
+      "size": [
+        2582,
+        1080
+      ],
+      "mainGpuMs": {
+        "samples": 140,
+        "p50": 8.650752,
+        "p95": 9.17504
+      },
+      "demanded": 16,
+      "discarded": 0,
+      "admitted": 46,
+      "published": 4,
+      "firstIndex": 29
+    },
+    {
+      "label": "cluster",
+      "id": "tower",
+      "at": "2026-12-31T07:37:10.941Z",
+      "size": [
+        1280,
+        1920
+      ],
+      "mainGpuMs": {
+        "samples": 140,
+        "p50": 14.942208,
+        "p95": 15.597568
+      },
+      "demanded": 16,
+      "discarded": 0,
+      "admitted": 1,
+      "published": 0,
+      "firstIndex": null
+    },
+    {
+      "label": "early",
+      "id": "tower",
+      "at": "2026-12-31T07:37:30.019Z",
+      "size": [
+        1280,
+        1920
+      ],
+      "mainGpuMs": {
+        "samples": 140,
+        "p50": 13.565952,
+        "p95": 14.352384
+      },
+      "demanded": 16,
+      "discarded": 0,
+      "admitted": 1,
+      "published": 0,
+      "firstIndex": null
+    },
+    {
+      "label": "early-cluster",
+      "id": "tower",
+      "at": "2026-12-31T07:36:19.210Z",
+      "size": [
+        1280,
+        1920
+      ],
+      "mainGpuMs": {
+        "samples": 140,
+        "p50": 11.79648,
+        "p95": 12.386304
+      },
+      "demanded": 16,
+      "discarded": 0,
+      "admitted": 42,
+      "published": 4,
+      "firstIndex": 29
+    }
+  ],
+  "films": [
+    {
+      "id": "tower",
+      "size": [
+        1280,
+        1920
+      ],
+      "hz": 60,
+      "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "sameInputsSha256": "ff8f85c457c8e7e2421b364a872b298d65572bb7e2311fb595b2b5397b55ad78",
+      "before": {
+        "at": "2026-12-31T07:08:17.698Z",
+        "filename": "Everlight-B6-01-Structure-1280x1920.mp4",
+        "sha256": "1173e000e089915b9a8375ff922b9e5cd07ee055d10526f93de4e3ff0438d4b6",
+        "bundle": "b9369e501a5b0483f63862c8faa8dab8dcbd8ea5cbec07784f03bcba5e81e88d",
+        "startupDirectExcluded": 94,
+        "frames": 720,
+        "admitted": 0,
+        "withCells": 0,
+        "firstIndex": null,
+        "maxCells": 0,
+        "mainGpuMs": null
+      },
+      "after": {
+        "at": "2026-12-31T07:42:42.160Z",
+        "filename": "Everlight-Cache-01-Structure-1280x1920.mp4",
+        "sha256": "c2fc9e9e5ec324ab872795a3ddbdbd8c4fda5cea67eb7a8559ec7bca3c8d98db",
+        "bundle": "acf4feaf4a392b6572b82c0ceed489ca368081c38f65370b84f6b69c3205e11c",
+        "startupDirectExcluded": 401,
+        "frames": 720,
+        "admitted": 180,
+        "withCells": 671,
+        "firstIndex": 49,
+        "maxCells": 14,
+        "published": 17,
+        "discarded": 2,
+        "decisions": {
+          "unmeasured": 1,
+          "ready": 180,
+          "foreground": 38,
+          "estimate": 501
+        },
+        "mainGpuMs": {
+          "samples": 720,
+          "p50": 12.77952,
+          "p95": 13.565952
+        }
+      }
+    },
+    {
+      "id": "basin",
+      "size": [
+        2582,
+        1080
+      ],
+      "hz": 60,
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "sameInputsSha256": "39dde8a3df1ca725093dcd4a74bd86fdc103806245871e23aa895505da545fac",
+      "before": {
+        "at": "2026-12-31T07:08:37.896Z",
+        "filename": "Everlight-B6-02-Black-Desert-2582x1080.mp4",
+        "sha256": "788745e08695fd0c29c8797cff4d8de4eba40eedad0f9be22f4c96a2f2361b9f",
+        "bundle": "b9369e501a5b0483f63862c8faa8dab8dcbd8ea5cbec07784f03bcba5e81e88d",
+        "startupDirectExcluded": 165,
+        "frames": 720,
+        "admitted": 160,
+        "withCells": 671,
+        "firstIndex": 49,
+        "maxCells": 16,
+        "mainGpuMs": null
+      },
+      "after": {
+        "at": "2026-12-31T07:43:06.769Z",
+        "filename": "Everlight-Cache-02-Black-Desert-2582x1080.mp4",
+        "sha256": "4f47b3014fc40ad4aecefa462b5445921e25d9fabc77fa8d55c85a8b4d3616c7",
+        "bundle": "acf4feaf4a392b6572b82c0ceed489ca368081c38f65370b84f6b69c3205e11c",
+        "startupDirectExcluded": 250,
+        "frames": 720,
+        "admitted": 160,
+        "withCells": 671,
+        "firstIndex": 49,
+        "maxCells": 16,
+        "published": 16,
+        "discarded": 0,
+        "decisions": {
+          "unmeasured": 1,
+          "ready": 351,
+          "foreground": 38,
+          "estimate": 330
+        },
+        "mainGpuMs": {
+          "samples": 720,
+          "p50": 7.86432,
+          "p95": 8.454144
+        }
+      }
+    }
+  ],
+  "controlBundle": "a481f6429ddb35222fa7842bd329dd88327b7694e52f164be8a027ba73b50dae",
+  "controls": [
+    {
+      "id": "tower",
+      "api": "webgpu",
+      "mode": "display",
+      "size": [
+        1280,
+        1920
+      ],
+      "admittedAt": "2026-12-31T07:45:23.072Z",
+      "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "startup": 342,
+      "count": 240,
+      "scheduled": 82,
+      "first": 11,
+      "bound": 229,
+      "reasons": {
+        "unmeasured": 1,
+        "ready": 82,
+        "estimate": 157
+      },
+      "cells": 8,
+      "published": 8,
+      "display": {
+        "changed": 141952,
+        "peak": 12,
+        "mean": 0.20809611002604167
+      },
+      "control": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    {
+      "id": "basin",
+      "api": "webgpu",
+      "mode": "display",
+      "size": [
+        2582,
+        1080
+      ],
+      "admittedAt": "2026-12-31T07:45:35.682Z",
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "startup": 235,
+      "count": 240,
+      "scheduled": 76,
+      "first": 29,
+      "bound": 211,
+      "reasons": {
+        "unmeasured": 1,
+        "ready": 76,
+        "foreground": 18,
+        "estimate": 145
+      },
+      "cells": 7,
+      "published": 7,
+      "display": {
+        "changed": 87297,
+        "peak": 22,
+        "mean": 0.08100417419743523
+      },
+      "control": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    {
+      "id": "tower",
+      "api": "webgl2",
+      "mode": "display",
+      "size": [
+        1280,
+        1920
+      ],
+      "admittedAt": "2026-12-31T07:46:47.285Z",
+      "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "startup": 238,
+      "count": 240,
+      "scheduled": 32,
+      "first": 76,
+      "bound": 164,
+      "reasons": {
+        "unmeasured": 1,
+        "foreground": 172,
+        "ready": 32,
+        "estimate": 35
+      },
+      "cells": 3,
+      "published": 3,
+      "display": {
+        "changed": 134938,
+        "peak": 12,
+        "mean": 0.1925439453125
+      },
+      "control": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    {
+      "id": "basin",
+      "api": "webgl2",
+      "mode": "display",
+      "size": [
+        2582,
+        1080
+      ],
+      "admittedAt": "2026-12-31T07:47:00.811Z",
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "startup": 138,
+      "count": 240,
+      "scheduled": 93,
+      "first": 30,
+      "bound": 210,
+      "reasons": {
+        "unmeasured": 1,
+        "foreground": 116,
+        "estimate": 30,
+        "ready": 93
+      },
+      "cells": 9,
+      "published": 9,
+      "display": {
+        "changed": 128598,
+        "peak": 22,
+        "mean": 0.09501104512723413
+      },
+      "control": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    {
+      "id": "tower",
+      "api": "webgpu",
+      "mode": "linear",
+      "size": [
+        1280,
+        1920
+      ],
+      "admittedAt": "2026-12-31T07:46:01.668Z",
+      "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "startup": 0,
+      "count": 240,
+      "scheduled": 30,
+      "first": 51,
+      "bound": 189,
+      "reasons": {
+        "unmeasured": 1,
+        "foreground": 88,
+        "ready": 30,
+        "estimate": 121
+      },
+      "cells": 3,
+      "published": 3,
+      "display": {
+        "changed": 134938,
+        "peak": 12,
+        "mean": 0.1925439453125
+      },
+      "control": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      },
+      "coverage": {
+        "visible": 2433110,
+        "positive": 126220,
+        "covered": 0
+      },
+      "indirect": {
+        "changed": 86298,
+        "peak": 0.572265625,
+        "mean": 0.0018312522675842046
+      },
+      "total": {
+        "changed": 86338,
+        "peak": 1.640625,
+        "mean": 0.013498042623202006
+      },
+      "emission": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    {
+      "id": "basin",
+      "api": "webgpu",
+      "mode": "linear",
+      "size": [
+        2582,
+        1080
+      ],
+      "admittedAt": "2026-12-31T07:46:15.108Z",
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "startup": 0,
+      "count": 240,
+      "scheduled": 76,
+      "first": 31,
+      "bound": 209,
+      "reasons": {
+        "unmeasured": 1,
+        "foreground": 20,
+        "ready": 76,
+        "estimate": 143
+      },
+      "cells": 7,
+      "published": 7,
+      "display": {
+        "changed": 87297,
+        "peak": 22,
+        "mean": 0.08100417419743523
+      },
+      "control": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      },
+      "coverage": {
+        "visible": 1163097,
+        "positive": 73644,
+        "covered": 0
+      },
+      "indirect": {
+        "changed": 109937,
+        "peak": 55.046875,
+        "mean": 0.07607041121407247
+      },
+      "total": {
+        "changed": 109059,
+        "peak": 176,
+        "mean": 0.3632261224207118
+      },
+      "emission": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    {
+      "id": "tower",
+      "api": "webgl2",
+      "mode": "linear",
+      "size": [
+        1280,
+        1920
+      ],
+      "admittedAt": "2026-12-31T07:50:23.535Z",
+      "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "startup": 0,
+      "count": 240,
+      "scheduled": 5,
+      "first": null,
+      "bound": 0,
+      "reasons": {
+        "unmeasured": 1,
+        "foreground": 207,
+        "estimate": 27,
+        "ready": 5
+      },
+      "cells": 0,
+      "published": 0,
+      "display": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      },
+      "control": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      },
+      "coverage": {
+        "visible": 2433110,
+        "positive": 0,
+        "covered": 0
+      },
+      "indirect": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      },
+      "total": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      },
+      "emission": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    {
+      "id": "basin",
+      "api": "webgl2",
+      "mode": "linear",
+      "size": [
+        2582,
+        1080
+      ],
+      "admittedAt": "2026-12-31T07:50:35.783Z",
+      "source": "88fe7df68d3b2e05b88a5870093642992ae3edbc21c5e765c39c9157b0c8658a",
+      "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "startup": 0,
+      "count": 240,
+      "scheduled": 96,
+      "first": 40,
+      "bound": 200,
+      "reasons": {
+        "unmeasured": 1,
+        "foreground": 118,
+        "ready": 96,
+        "estimate": 25
+      },
+      "cells": 9,
+      "published": 9,
+      "display": {
+        "changed": 128598,
+        "peak": 22,
+        "mean": 0.09501104512723413
+      },
+      "control": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      },
+      "coverage": {
+        "visible": 1163097,
+        "positive": 321089,
+        "covered": 197
+      },
+      "indirect": {
+        "changed": 543472,
+        "peak": 55.046875,
+        "mean": 0.12246789148579514
+      },
+      "total": {
+        "changed": 398489,
+        "peak": 176,
+        "mean": 0.43158868567020253
+      },
+      "emission": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    {
+      "id": "tower",
+      "api": "webgl2",
+      "mode": "linear",
+      "size": [
+        1280,
+        1920
+      ],
+      "admittedAt": "2026-12-31T07:51:35.032Z",
+      "source": "d8485e45fa434770ea77cf08f3d12a3fe2de78d19da2cae12ff638886ae96f54",
+      "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "startup": 0,
+      "count": 720,
+      "scheduled": 40,
+      "first": 174,
+      "bound": 546,
+      "reasons": {
+        "unmeasured": 1,
+        "foreground": 569,
+        "estimate": 110,
+        "ready": 40
+      },
+      "cells": 4,
+      "published": 4,
+      "display": {
+        "changed": 141964,
+        "peak": 12,
+        "mean": 0.20707926432291668
+      },
+      "control": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      },
+      "coverage": {
+        "visible": 2433110,
+        "positive": 126290,
+        "covered": 0
+      },
+      "indirect": {
+        "changed": 89406,
+        "peak": 0.572265625,
+        "mean": 0.001976733664050698
+      },
+      "total": {
+        "changed": 89433,
+        "peak": 1.984375,
+        "mean": 0.014594627817471822
+      },
+      "emission": {
+        "changed": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    }
+  ],
+  "direct": [
+    {
+      "id": "tower",
+      "api": "webgpu",
+      "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "baseline": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+      "current": "793d03ba44284a85607171d0cec55763ca7099215ea426be733ea2409e536ce1",
+      "matched": {
+        "surface": "26b8dd1552e58e8795f80091be714ca84f40127dd70d62b3c2841d06c8681bda",
+        "confidence": "5a1ab105edf82b94a3058aab0d797706bf162edc925a1ce55d9ae44e7ab25098",
+        "emission": "e1ee3a8b0b316906885c024f7fa8ec734a467d1f0875ae301fc7a68437c4fba3",
+        "direct": "b1e2c3d7c5f95ba92c5472537c54dd877302bd5a688f8a45afe6eee620a63e27",
+        "indirect": "2c3b31f896845d87d1f7e363e15f67ea90138d5702852807471dd0f86c6a879e",
+        "total": "ab5c1499ad6bccb8fa079c629bdf2ff1962366fbec349a36b030370fdff1f622"
+      }
+    },
+    {
+      "id": "basin",
+      "api": "webgpu",
+      "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "baseline": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+      "current": "793d03ba44284a85607171d0cec55763ca7099215ea426be733ea2409e536ce1",
+      "matched": {
+        "surface": "330a275fecfb64e4d14f52e947bbff44e8a41646b627a7e6c60353e7efd8901f",
+        "confidence": "c1ee3acab4f21588f6e57d6eeac2417ab8e7cef92427417dfe6f8c649c25cf44",
+        "emission": "73b1f54b16fa25232124caa6343e242ee54e77377c0c2f100e24005f9d4a4757",
+        "direct": "d9133a8216b9f07340e6a5c1b710911b964fca5d7c8b5ff9b0bec6e858384aea",
+        "indirect": "4ad120ad9dd639d1af9aa4e5f570c0e186cf76e6c6cf26eaf021e131be4c318f",
+        "total": "5afbec8db6149490b8ad2cf524c29c26e26ebf51a57edc4ee5a514114d89afd8"
+      }
+    },
+    {
+      "id": "tower",
+      "api": "webgl2",
+      "key": "2db6462b40e3312419d2945d45135a083547be815ac444c3997913464b76f1da",
+      "baseline": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+      "current": "793d03ba44284a85607171d0cec55763ca7099215ea426be733ea2409e536ce1",
+      "matched": {
+        "surface": "26b8dd1552e58e8795f80091be714ca84f40127dd70d62b3c2841d06c8681bda",
+        "confidence": "5a1ab105edf82b94a3058aab0d797706bf162edc925a1ce55d9ae44e7ab25098",
+        "emission": "2ab0daff76e37800ba78a818bf66b98b241abbdb8211e9b1b3910bad80912521",
+        "direct": "cb2864156135d2993a98a73031caf98b4ca5c3e7f335e9444444c77eb956b4ea",
+        "indirect": "2c3b31f896845d87d1f7e363e15f67ea90138d5702852807471dd0f86c6a879e",
+        "total": "905610d87e6d8402b21f0b110a0ce7021f8453110ca8a271e51d6d2194f3d34e"
+      }
+    },
+    {
+      "id": "basin",
+      "api": "webgl2",
+      "key": "c96fca96777a50bd0a6717633debcada3d4612321b2da0977dd37ddcf88d51d9",
+      "baseline": "fb090281eb40dae3b5fd8dec692ebc4f678e262696c51240b013f8e01a364cbf",
+      "current": "793d03ba44284a85607171d0cec55763ca7099215ea426be733ea2409e536ce1",
+      "matched": {
+        "surface": "330a275fecfb64e4d14f52e947bbff44e8a41646b627a7e6c60353e7efd8901f",
+        "confidence": "c1ee3acab4f21588f6e57d6eeac2417ab8e7cef92427417dfe6f8c649c25cf44",
+        "emission": "e72deeb9c3a0089774acc1dd506c6ef8ebb3f8bfae9612dc21227cde01568e47",
+        "direct": "b685f255b530b5c9006dc9a88fe22b074d7ec39562992e1759b9f357962997cb",
+        "indirect": "4ad120ad9dd639d1af9aa4e5f570c0e186cf76e6c6cf26eaf021e131be4c318f",
+        "total": "7698a45766bd2ebd49393882c98229abe9ad918f6b2e87a3ed4709c33490f3c3"
+      }
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { createRecordingDevice } from '@everlight/rendering/device'
 import { bilinearResolve } from '@everlight/rendering/features'
 import * as lighting from '@everlight/rendering/lighting'
 import { aerial, aerialResolve } from './aerial'
+import { surveyLighting } from './hybrid-renderer'
 import { scanFrame } from './offline'
 
 for (const compute of [true, false]) {
@@ -15,12 +16,7 @@ for (const compute of [true, false]) {
       const rig = lighting.projector()
       try {
         const source = scanFrame(0, { size: [1080, 1920], time: 7.68 })
-        const policy = render.define(
-          'hybrid',
-          lighting.progressive(),
-          lighting.horizon(),
-          lighting.horizonExposure({ stops: 5.75 }),
-        )
+        const { direct, hybrid: policy } = surveyLighting()
         const base = rig.project(source, policy).scene.document
         const inspect = lighting.layers({ hybrid: true })
         const compile = (doc: typeof base) =>
@@ -30,6 +26,18 @@ for (const compute of [true, false]) {
         const passes = plan.passes.map((p) => p.pass.id)
         const before = (a: string, b: string) =>
           assert(passes.includes(a) && passes.indexOf(a) < passes.indexOf(b), a + ' before ' + b)
+        before('lighting.clusters', 'lighting.direct')
+        const reference = compile(rig.project(source, direct).scene.document)
+        const clusters = (doc: typeof base) => doc.features.find((f) => f.id === 'lighting.clusters')
+        assert.deepEqual(clusters(policy), clusters(direct))
+        assert.ok(reference.passes.some((p) => p.pass.id === 'lighting.clusters'))
+        assert(!reference.passes.some((p) => p.pass.id === 'lighting.publish'))
+        const withoutLists = render.define(
+          'all.lights',
+          current,
+          render.remove('lighting.clusters', 'feature'),
+        )
+        assert(!compile(withoutLists).passes.some((p) => p.pass.id === 'lighting.clusters'))
         before('geometry.emission', 'survey.signal')
         before('survey.signal', 'lighting.direct')
         before('survey.signal', 'lighting.ambient')

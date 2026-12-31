@@ -4,7 +4,7 @@ import * as webgpu from '@everlight/rendering/webgpu'
 import * as webgl2 from '@everlight/rendering/webgl2'
 import type { FixedFrame } from '@everlight/rendering/offline'
 import { render, type Document } from '@everlight/rendering'
-import { colorGrading } from '@everlight/rendering/features'
+import { clusteredLights, colorGrading } from '@everlight/rendering/features'
 import * as scan from './offline'
 import { aerial } from './aerial'
 
@@ -14,6 +14,28 @@ const extent = (report: host.ViewReport, id: string): readonly [number, number] 
   const resource = report.resources.find((r) => r.id === id)
   if (!resource) throw Error('Missing active resource ' + id)
   return [resource.size[0], resource.size[1]]
+}
+
+/** Both paths use the same conservative light lists and display transform. */
+export function surveyLighting() {
+  const proof = (base: Document) =>
+    render.define(
+      base.id + '.proof',
+      base,
+      clusteredLights({ lights: 128, columns: 20, rows: 18, slices: 32 }),
+      colorGrading({ exposure: -3.75, contrast: 1.24 }),
+    )
+  return {
+    direct: proof(lighting.direct()),
+    hybrid: proof(
+      render.define(
+        'survey.hybrid',
+        lighting.progressive(),
+        lighting.horizon(),
+        lighting.horizonExposure({ stops: 5.75 }),
+      ),
+    ),
+  }
 }
 
 /** The same host is mounted in Studio and the standalone example. Keep the active
@@ -36,20 +58,7 @@ export async function open(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') 
     },
   })
   let diagnostic = new URLSearchParams(location.search).get('layers') === '1'
-  // Both policies measure linear values before the viewing transform.
-  const proof = (base: Document) =>
-    render.define(base.id + '.proof', base, colorGrading({ exposure: -3.75, contrast: 1.24 }))
-  const policies = {
-    direct: proof(lighting.direct()),
-    hybrid: proof(
-      render.define(
-        'survey.hybrid',
-        lighting.progressive(),
-        lighting.horizon(),
-        lighting.horizonExposure({ stops: 5.75 }),
-      ),
-    ),
-  }
+  const policies = surveyLighting()
   let view: host.RenderView | undefined,
     document: Document | undefined,
     world: host.RenderWorld | undefined
