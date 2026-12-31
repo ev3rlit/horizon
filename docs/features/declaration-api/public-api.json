@@ -6009,6 +6009,7 @@
     "schema": ["clockSchema", "instantSchema"],
     "compile": ["compileClock", "resolveTime"]
   },
+  "everlight-engine/time/interval": { "analyze": ["loop", "window"] },
   "everlight-engine/time/clock-driver": {
     "type": [],
     "host": ["NewClock", "NewClockDriver", "RateAccumulator"],
@@ -8276,6 +8277,11 @@
     "declare": ["gait"],
     "analyze": ["locomotion"]
   },
+  "@everlight/locomotion/gait": {
+    "type": ["Gait", "Limb"],
+    "declare": ["define", "limb"],
+    "analyze": ["phase", "stance", "swing"]
+  },
   "@everlight/motion": {
     "type": [
       "ApprovedRoot",
@@ -8307,6 +8313,11 @@
     "declare": ["clip"],
     "analyze": ["animation", "motion"]
   },
+  "@everlight/motion/markers": {
+    "type": ["MotionClip", "MotionMarker"],
+    "declare": ["marker"],
+    "analyze": ["event"]
+  },
   "@everlight/motion-authoring": {
     "type": ["RecordedFrame", "Take"],
     "declare": ["animation", "keyframe", "take"]
@@ -8337,6 +8348,7 @@
     "type": ["Measurements"],
     "analyze": ["inspect"]
   },
+  "@everlight/motion-inspect/trace": { "type": ["Trace"], "analyze": ["dependencies", "provenance"] },
   "@everlight/motion-interaction": {
     "type": ["Grip", "Participant", "Reservation"],
     "analyze": ["interaction"]
@@ -8362,6 +8374,11 @@
       "PolicyKernels.project"
     ],
     "host": ["PolicyClock.now", "PolicyClock.schedule", "PolicyInstall.provider", "policy"]
+  },
+  "@everlight/motion-policy/numeric": {
+    "type": ["Memory", "Observation", "Policy", "Provider"],
+    "declare": ["define", "recurrent"],
+    "analyze": ["accept", "infer", "observe", "project"]
   },
   "@everlight/motion-runtime": {
     "type": ["Candidate", "MotionCost", "MotionEvent", "MotionSnapshot", "MotionSystem", "Request"],
@@ -8639,6 +8656,7 @@
     "type": ["Trajectory", "Waypoint"],
     "declare": ["trajectory", "xyz"]
   },
+  "@everlight/trajectory/predict": { "analyze": ["predict"] },
   "everlight-engine/constraints": {
     "type": ["ConstraintState", "Residual", "Rule"],
     "declare": ["constraint"]

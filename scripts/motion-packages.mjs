@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 import { verifyCases } from './motion-acceptance.mjs'
+import { build } from 'esbuild'
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const engine = json('package.json')
@@ -54,8 +55,14 @@ try {
       (x) => x.endsWith('.js') || x.endsWith('.d.ts'),
     )) {
       const data = readFileSync(join(src, path), 'utf8')
-      for (const [, id] of data.matchAll(/(?:from\s*|import\s*\()(['"]@everlight\/[\w-]+['"])/g))
-        assert.ok(Object.hasOwn(pkg.peerDependencies, id.slice(1, -1)), pkg.name + ' missing peer ' + id)
+      // A subpath is owned by the same peer as its root, including type-only imports.
+      for (const [, id] of data.matchAll(
+        /(?:from\s*|import\s*(?:\(\s*)?)['"](@everlight\/[\w-]+|everlight-engine)(?:\/[^'"]+)?['"]/g,
+      ))
+        assert.ok(
+          id === pkg.name || Object.hasOwn(pkg.peerDependencies, id),
+          pkg.name + ' missing peer ' + id,
+        )
     }
     copy(src, root + '/dist')
     copy(src, join(dir, 'dist'))
@@ -82,7 +89,11 @@ try {
       }
     for (const dep of graph[id]) copy(installed(dep), join(local, dep))
     const file = join(role, 'consumer.mts')
-    writeFileSync(file, 'export * from ' + JSON.stringify(id) + '\n')
+    const published = json(join(local, id, 'package.json')).exports
+    const imports = Object.keys(published)
+      .filter((key) => key !== '.')
+      .map((key, i) => 'export * as path' + i + ' from ' + JSON.stringify(id + key.slice(1)))
+    writeFileSync(file, ['export * from ' + JSON.stringify(id), ...imports, ''].join('\n'))
     consumers.push(file)
   }
   writeFileSync('dist/motion/install.json', JSON.stringify(graph, null, 2) + '\n')
@@ -108,7 +119,29 @@ try {
     ),
   )
   copy('examples/motion/reed.ts', exercise)
-  writeFileSync(smoke, ids.map((id) => 'import ' + JSON.stringify(id)).join('\n') + '\n')
+  const prediction =
+    "import { predict } from '@everlight/trajectory/predict'\nexport const at = (s: number) => predict([0, 0, 0], [0, 1, 0], s, [0, -9.80665, 0])\n"
+  writeFileSync(smoke, ids.map((id) => 'import ' + JSON.stringify(id)).join('\n') + '\n' + prediction)
+  // Check the published subpath without workspace aliases or a preloaded engine.
+  const { metafile } = await build({
+    absWorkingDir: temp,
+    stdin: { contents: prediction, resolveDir: temp, loader: 'ts' },
+    write: false,
+    bundle: true,
+    platform: 'browser',
+    target: 'es2021',
+    format: 'esm',
+    metafile: true,
+  })
+  const imported = Object.keys(metafile.inputs).filter((file) => file !== '<stdin>')
+  assert.ok(
+    imported.length > 0 &&
+      imported.every(
+        (file) =>
+          file.startsWith('node_modules/@everlight/trajectory/dist/') && !file.endsWith('/index.js'),
+      ),
+    imported.join('\n'),
+  )
   const types = spawnSync(
     resolve('node_modules/.bin/tsc'),
     [
@@ -146,6 +179,9 @@ try {
   writeFileSync(entry, 'export const load=id=>import(id)\n')
   const { load } = await import(pathToFileURL(entry))
   for (const id of ids) assert.ok(Object.keys(await load(id)).length, id)
+  const { predict } = await load('@everlight/trajectory/predict')
+  assert.equal(predict, (await load('@everlight/trajectory')).trajectory.predict)
+  assert.deepEqual(predict([0, 0, 0], [0, 2, 0], 1, [0, -3, 0]), [0, 0.5, 0])
   const { garden, reedRecipe } = await import(pathToFileURL(join(temp, 'reed.mjs')))
   const { declarationReader } = await load('everlight-engine/authoring')
   const { compileAnimationSource } = await load('everlight-engine/animation')

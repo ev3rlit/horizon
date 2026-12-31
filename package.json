@@ -554,6 +554,10 @@
       "types": "./dist/core/chrono/index.d.ts",
       "import": "./dist/core/chrono/index.js"
     },
+    "./time/interval": {
+      "types": "./dist/core/chrono/interval.d.ts",
+      "import": "./dist/core/chrono/interval.js"
+    },
     "./time/clock-driver": {
       "types": "./dist/core/chrono/go/clock-driver.d.ts",
       "import": "./dist/core/chrono/go/clock-driver.js"
