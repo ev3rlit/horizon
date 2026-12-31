@@ -9,6 +9,8 @@ import { sky, wheel, samples } from './light'
 import { coast } from './coast'
 import { room } from './room'
 import type { Demo } from './spec'
+import { scanChoices, scanPolicy } from '../spatial-scan/choices'
+import { view } from '../spatial-scan/hybrid-observations'
 
 function sequence(demo: Demo) {
   const step = demo.create()
@@ -25,7 +27,7 @@ function sequence(demo: Demo) {
 test('The active gallery entries are unique, including the original Passage entry', () => {
   assert.deepEqual(
     catalogue.map((d) => d.id),
-    Array.from({ length: 23 }, (_, i) => i + 1).filter((id) => id !== 9),
+    [...Array.from({ length: 23 }, (_, i) => i + 1), 25, 26].filter((id) => id !== 9),
   )
   assert.equal(
     catalogue.find((demo) => demo.id === 13),
@@ -35,6 +37,26 @@ test('The active gallery entries are unique, including the original Passage entr
     assert.equal(new Set(d.actions).size, d.actions.length)
     assert.ok(d.actions.length > 0 && d.actions.length <= 9)
   }
+})
+
+test('Both spatial scans stay in the gallery and use the original native cameras', () => {
+  assert.equal(neighbor(16, 1), 25)
+  assert.equal(neighbor(25, 1), 26)
+  assert.equal(neighbor(26, -1), 25)
+  assert.equal(neighbor(26, 1), 4)
+  for (const [i, shot] of scanChoices.entries()) {
+    const entry = catalogue.find((d) => d.id === shot.id)!
+    assert.equal(entry.title, ['거대 구조물', '검은 사막'][i])
+    assert.deepEqual(entry.actions, ['가상화 GI', '직접광', '하이브리드', shot.edit])
+    assert.equal(standalone(shot.id, new URLSearchParams('h=360')), undefined)
+    const camera = view(shot.observation)
+    assert.equal(camera.shot, i)
+    assert.deepEqual(camera.size, i === 0 ? [1280, 1920] : [2582, 1080])
+  }
+  for (const mode of ['virtual', 'hybrid', 'direct'])
+    assert.equal(scanPolicy(new URLSearchParams({ renderer: mode })), mode)
+  assert.equal(scanPolicy(new URLSearchParams()), 'virtual')
+  assert.equal(scanPolicy(new URLSearchParams('renderer=unknown')), 'virtual')
 })
 
 test('HUD order and standalone links preserve the camera, size, profiling and rendering API', () => {

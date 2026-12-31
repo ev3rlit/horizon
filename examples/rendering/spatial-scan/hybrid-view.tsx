@@ -4,7 +4,13 @@ import * as renderer from './hybrid-renderer'
 import * as native from './native'
 
 type Controls = { policy: renderer.Policy; edit: boolean; playing: boolean; index?: number }
-type Props = { initialShot?: 0 | 1; onLive: (shot: 0 | 1) => void; onClose: (shot: 0 | 1) => void }
+type Preferences = Pick<Controls, 'policy' | 'playing'>
+type Props = {
+  editor?: boolean
+  initialShot?: 0 | 1
+  onLive: (shot: 0 | 1) => void
+  onClose: (shot: 0 | 1) => void
+}
 const query = new URLSearchParams(location.search)
 const layers = query.get('layers') === '1'
 const measure = layers || query.get('measure') === '1'
@@ -29,6 +35,20 @@ export default function HybridView(props: Props) {
   const [api, setApi] = useState<'webgpu' | 'webgl2'>(
     () => native.scanWebAPI(query.get('api')) ?? ('gpu' in navigator ? 'webgpu' : 'webgl2'),
   )
+  const [preferences, remember] = useState<Preferences>({
+    policy: selectedPolicy,
+    playing: !measure && query.get('play') === '1',
+  })
+  useEffect(() => {
+    if (measure || !query.has('play')) return
+    const url = new URL(location.href)
+    url.searchParams.set('view', String(observations.view(id).shot + 1))
+    url.searchParams.set('observation', id)
+    url.searchParams.set('api', api)
+    url.searchParams.set('renderer', preferences.policy)
+    url.searchParams.set('play', preferences.playing ? '1' : '0')
+    history.replaceState(history.state, '', url)
+  }, [id, api, preferences])
   return (
     <Observation
       key={id + api}
@@ -37,6 +57,8 @@ export default function HybridView(props: Props) {
       api={api}
       select={select}
       changeApi={setApi}
+      preferences={preferences}
+      remember={remember}
     />
   )
 }
@@ -45,12 +67,28 @@ type Options = Props & {
   api: 'webgpu' | 'webgl2'
   select: (id: string) => void
   changeApi: (api: 'webgpu' | 'webgl2') => void
+  preferences: Preferences
+  remember: (preferences: Preferences) => void
 }
 
-function Observation({ onLive, onClose, view, api, select, changeApi }: Options) {
+function Observation({
+  onLive,
+  onClose,
+  editor,
+  view,
+  api,
+  select,
+  changeApi,
+  preferences,
+  remember,
+}: Options) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const opened = useRef<Awaited<ReturnType<typeof renderer.open>> | undefined>(undefined)
-  const state = useRef<Controls>({ policy: selectedPolicy, edit: false, playing: false })
+  const state = useRef<Controls>({
+    ...preferences,
+    edit: false,
+    index: preferences.playing ? 0 : undefined,
+  })
   const [controls, setControls] = useState(state.current)
   const [status, setStatus] = useState<'starting' | 'ready' | 'unsupported' | 'error'>('starting')
   const [message, show] = useState('장면을 여는 중…')
@@ -61,6 +99,8 @@ function Observation({ onLive, onClose, view, api, select, changeApi }: Options)
     const next = { ...state.current, ...update }
     state.current = next
     setControls(next)
+    if (next.policy !== preferences.policy || next.playing !== preferences.playing)
+      remember({ policy: next.policy, playing: next.playing })
     inspect('')
   }
   async function pick(e: MouseEvent<HTMLCanvasElement>) {
@@ -288,7 +328,12 @@ function Observation({ onLive, onClose, view, api, select, changeApi }: Options)
           </output>
           <label>
             관측
-            <select value={view.id} onChange={(e) => select(e.target.value)} disabled={measure}>
+            <select
+              aria-label="관측"
+              value={view.id}
+              onChange={(e) => select(e.target.value)}
+              disabled={measure}
+            >
               {observations.views.map((v) => (
                 <option key={v.id} value={v.id}>
                   {description(v)}
@@ -299,6 +344,7 @@ function Observation({ onLive, onClose, view, api, select, changeApi }: Options)
           <label>
             장치
             <select
+              aria-label="장치"
               value={api}
               onChange={(e) => changeApi(e.target.value === 'webgpu' ? 'webgpu' : 'webgl2')}
               disabled={measure}
@@ -408,6 +454,7 @@ function Observation({ onLive, onClose, view, api, select, changeApi }: Options)
             <button data-action="close" onClick={() => onClose(view.shot)}>
               촬영 화면
             </button>
+            {editor && !measure && <a href="./?project=open">목록</a>}
           </div>
         </section>
       </div>

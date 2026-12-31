@@ -5,6 +5,7 @@ import type { EngineIssue } from '../../engine/src/result'
 import { Button } from './ui/controls'
 import { Failure } from './ui/Failure'
 import { liveModelId } from './live/models'
+import { scanChoices } from '../../../examples/rendering/spatial-scan/choices'
 import mark from '../mark.svg'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
@@ -125,9 +126,15 @@ function ChooseWorld({
           <a className="button" href="./?sample=spatial-fui">
             <Layers /> Spatial FUI
           </a>
-          <a className="button" href="./?sample=spatial-scan">
-            <Layers /> 공간 스캔 · 구조물과 사막
-          </a>
+          {scanChoices.map((shot, i) => (
+            <a
+              key={shot.id}
+              className="button"
+              href={`./?sample=spatial-scan&view=${i + 1}&observation=${shot.observation}&renderer=virtual&play=1`}
+            >
+              <Layers /> 공간 스캔 · {shot.title}
+            </a>
+          ))}
         </nav>
         {error && <Failure error={error} />}
         {fault && (

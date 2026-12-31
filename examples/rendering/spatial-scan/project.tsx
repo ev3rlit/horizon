@@ -34,6 +34,7 @@ export function SpatialScan({ editor = false }: { editor?: boolean }) {
       <Suspense fallback={<div className="spatial-scan">조명 화면을 여는 중…</div>}>
         <HybridView
           initialShot={selection}
+          editor={editor}
           onLive={(shot) => leaveLighting(shot, false)}
           onClose={(shot) => leaveLighting(shot, true)}
         />

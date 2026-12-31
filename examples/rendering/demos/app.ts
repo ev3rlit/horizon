@@ -1,5 +1,6 @@
 import { farComparison } from './far'
 import { standalone } from './navigation'
+import { scanChoices, scanModes, scanPolicy } from '../spatial-scan/choices'
 import { catalogue, code, demos, passage } from './gallery'
 import {
   api,
@@ -51,6 +52,8 @@ function openScene(url?: string, replace = false) {
     return
   }
   const item = catalogue.find((d) => d.id === id) ?? catalogue.find((d) => d.id === 8)!
+  const scan = scanChoices.find((s) => s.id === item.id)
+  const lighting = { policy: scanPolicy(query), edit: false }
   const sunset = item.id === 8 && (!query.has('d') || query.get('shot') === 'sunset')
   const scans = query.get('detail') !== 'off'
   api.value =
@@ -68,6 +71,7 @@ function openScene(url?: string, replace = false) {
     api.value +
     '&h=' +
     parseInt(size.value) +
+    (scan && scanChoices.some((s) => s.id === target) ? '&renderer=' + lighting.policy : '') +
     (target === 8 && sunset ? '&shot=sunset' : '') +
     (detail ? '' : '&detail=off') +
     (query.get('far') === '1' ? '&far=1' : '') +
@@ -89,9 +93,31 @@ function openScene(url?: string, replace = false) {
   busy.hidden = false
   pauseIcon(false)
   const actions: string[] = []
+  function markLighting() {
+    q('#controls')
+      .querySelectorAll('button')
+      .forEach((button, i) => {
+        button.ariaPressed = String(
+          scanModes[i] ? scanModes[i].policy === lighting.policy : lighting.edit,
+        )
+      })
+  }
   const runAction = (i: number) => {
     if (!item.actions[i]) return
-    if (item === passage) {
+    if (scan) {
+      const mode = scanModes[i]
+      if (mode) {
+        lighting.policy = mode.policy
+        history.replaceState(null, '', link(item.id))
+        for (const a of document.querySelectorAll<HTMLAnchorElement>('#strip a, #catalogue a')) {
+          const url = new URL(a.href)
+          if (url.searchParams.has('renderer')) url.searchParams.set('renderer', mode.policy)
+          a.href = url.href
+        }
+      } else lighting.edit = !lighting.edit
+      profiler.reset()
+      markLighting()
+    } else if (item === passage) {
       const sub = q<HTMLIFrameElement>('#screen iframe')
       if (!sub) return
       const longest = Math.max(...viewport())
@@ -107,6 +133,7 @@ function openScene(url?: string, replace = false) {
   }
   profiler.scene(item.id)
   showHud(item, link, go, runAction)
+  if (scan) markLighting()
   const shortcut = (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target instanceof HTMLSelectElement) return
     const key = e.code
@@ -139,6 +166,11 @@ function openScene(url?: string, replace = false) {
       if (signal.aborted) return
       const screen = q('#screen')
       screen.replaceChildren()
+      if (scan) {
+        const { renderScan } = await import('./scan-player')
+        if (!signal.aborted) close = await renderScan(scan, lighting, signal, profiler, fail)
+        return
+      }
       if (item === passage) {
         const sub = document.createElement('iframe')
         sub.title = passage.title

@@ -42,6 +42,16 @@ canvas {
 canvas.drag {
   cursor: grabbing;
 }
+.scan-notice {
+  position: absolute;
+  left: var(--edge-x);
+  bottom: calc(var(--bottom) + 72px);
+  max-width: min(420px, 90%);
+  padding: 10px;
+  background: #10151bd9;
+  font: 13px/1.5 system-ui;
+  overflow-wrap: anywhere;
+}
 #busy {
   position: absolute;
   inset: 0;
@@ -235,6 +245,7 @@ a[aria-current] img {
   gap: 10px;
 }
 #catalogue a {
+  flex-shrink: 1;
   width: calc((100% - 70px) / 8);
   height: auto;
   aspect-ratio: 1.55;
