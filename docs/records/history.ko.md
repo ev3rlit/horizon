@@ -12,6 +12,7 @@
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
 | [Semantic Input System](#semantic-input) | 05에서 병렬 처리 예산과 호스트·워커의 누적 할당량을 검증했다. 실물 장치 시험은 보류하고, 반복 성능은 워커 예열 후 측정한다. 원격 전송과 스트리밍은 후속 범위다. | 2026-12-31 |
+| [Virtualized Representation](#virtualized-representation) | 원문과 최종 제안을 보존하고 별도 워크트리에서 P1-S를 포함한 P0~P4를 한 번의 03 Ultra로 구현·검증한다. | 2026-12-31 |
 | [Continuous & Composable Authoring System](#continuous-authoring) | 연속적인 월드 저작 환경의 초안을 현재 엔진과 대조하고 피처 제안서로 정리한다. | 2026-12-29 |
 | [범용 함수 합성 캔버스](#범용-함수-합성-캔버스) | 합성 가능한 엔진 함수를 에디터의 공간 캔버스에 직접 놓고 연결하는 방법을 [독립 피처 제안](../features/function-composition-canvas/proposal.ko.md)으로 남긴다. | 2026-12-27 |
 | [선언형 절차적 머티리얼](#선언형-절차적-머티리얼) | [기존 구현](../features/procedural-material/progress.ko.md)과 [01 분석](../features/procedural-material/catalog/analysis.ko.md)을 바탕으로 Poly Haven 878개와 추가 재료군의 [03 통합 구현과 검증 범위](../features/procedural-material/catalog/progress.ko.md), [04B 추가 개선](../features/procedural-material/catalog/development.ko.md#micro)을 기록한다. | 2026-12-29 |
@@ -80,6 +81,18 @@
 **05 Ultra 최종 교차 검증 범위(2026-12-31).** 사용자가 [최종 교차 검증](../features/semantic-input/verification.ko.md)을 요청하면서 실물 장치가 필요한 시험은 일단 제외했다. 자동 시험에서 장치 모형·합성 입력과 실제 브라우저·워커 실행을 구분한다. 04의 원자료를 재검산하고 수정한 재생 경로를 다시 측정하되 04의 개선 한도는 유지한다.
 
 **05 Ultra 잔여 검증 요청(2026-12-31).** 사용자가 실물 장치 시험은 계속 제외하고 병렬 처리 기준 미달과 정확한 할당량 측정 문제를 해결하도록 요청했다. [04의 성능 기준과 소진한 한도](../features/semantic-input/measurements.ko.md)는 유지한다. 05에서 두 문제에 해당하는 실행·측정 경로를 수정하고, [예열한 워커의 성능과 호스트·워커별 V8 누적량](../features/semantic-input/performance-verification.ko.md)을 별도로 검증했다.
+
+## Virtualized Representation
+
+**설계 요청(2026-12-31).** [첨부 원문](../features/virtualized-representation/original.ko.txt)을 보존한다. Mesh, Voxel, Point Cloud, Statistical Representation의 독립성·합성·가상화·관측별 선택을 헌법과 현행 엔진에 비추어 검토하고, 구현을 바꾸지 않은 상태에서 [피처 제안](../features/virtualized-representation/proposal.ko.md)을 작성한다.
+
+**후속 구현 요청(2026-12-31).** 최종 제안이 작성된 뒤 사용자가 별도 워크트리에서 P1-S를 포함한 P0~P4 전체를 03 Ultra로 한 번에 구현하도록 요청했다. 기존 선언형 구조와 함수 합성을 최대한 재사용하고 각 페이즈마다 검증한다. [구현과 검증 기록](../features/virtualized-representation/implementation.ko.md)에 실제 동작과 미검증 범위를 구분한다.
+
+**개선 대상(2026-12-31).** 사용자는 가상 지형 한 곳에 수십만 그루의 나무가 자라는 듯한 규모감을 요청했다. 같은 수의 메시를 그리는 조건은 없다. [Copperbend](../features/virtualized-representation/copperbend.ko.md)에서 가까운 수관과 강을 따라 이어지는 숲을 함께 보고 관측에 맞는 표현과 전송 비용을 비교한다. 기준 배치, 제출한 수관과 화면에 실제로 보이는 수를 구분한다. 이 장면의 결과는 기존 Valley의 대규모 배치 인수 판정과 별개로 기록한다.
+
+**식생의 연속성(2026-12-31).** 나무 사이의 빈터에 서로 다른 풀과 들꽃을 채우고 가까운 나무의 가지와 잎을 더 세밀하게 만든다. 사용자가 원경에서 풀이 사라지는 문제를 지적했다. 멀어져도 같은 위치에 풀밭의 모양과 결을 남긴다. 사용자가 제시한 점이나 노이즈는 이를 구현하는 방법의 예다. 거리별 표현을 같은 비탈에서 비교한다.
+
+**사용법과 예제(2026-12-31).** 이번 개선은 여기서 마무리하고 기존 [Everlight 스킬](../../skills/everlight/SKILL.md)에 [Virtualized Representation 사용법과 샘플](../../skills/everlight/references/guides/virtualized-representation.md)을 함께 제공한다.
 
 <a id="continuous-authoring"></a>
 

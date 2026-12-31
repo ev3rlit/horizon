@@ -105,6 +105,9 @@ function ChooseWorld({
           <a className="button" href="./?sample=basalt">
             <Globe /> BASALT REACH
           </a>
+          <a className="button" href="./?sample=copperbend">
+            <Trees /> COPPERBEND
+          </a>
           {liveProfile && (
             <a className="button" href="./?sample=live-canvas">
               <Truck /> {liveModel.toUpperCase()} · Live Canvas
@@ -222,6 +225,15 @@ async function launch(file?: File) {
     if (sample === 'wilderness') {
       const { openMeadow } = await import('../../../examples/rendering/meadow/editor')
       if (!closed) dispose = await openMeadow(document.getElementById('root')!)
+      return
+    }
+    if (sample === 'copperbend') {
+      const { openCopperbend } = await import('../../../examples/rendering/copperbend/viewer')
+      if (!closed) {
+        document.title = 'COPPERBEND · Everlight 에디터'
+        dispose = await openCopperbend(document.getElementById('root')!)
+        if (closed) dispose()
+      }
       return
     }
     if (sample === 'basalt') {

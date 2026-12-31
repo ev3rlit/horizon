@@ -25,5 +25,19 @@ export const basalt = {
   title: 'BASALT REACH',
   actions: ['능선길', '억새 이삭', '해안 전경', '고개 너머'],
 }
-export const catalogue = [...demos, passage, wilderness, basalt].sort((a, b) => a.id - b.id)
+export const copperbend = {
+  id: 23,
+  title: 'COPPERBEND',
+  actions: [
+    '굽이치는 강',
+    '물가',
+    '침엽수 능선',
+    '계곡 상공',
+    '들꽃 비탈',
+    '강가 솔숲',
+    '단풍 숲',
+    '강변 초원 하강',
+  ],
+}
+export const catalogue = [...demos, passage, wilderness, basalt, copperbend].sort((a, b) => a.id - b.id)
 export const code = (n: number) => 'D' + String(n).padStart(2, '0')

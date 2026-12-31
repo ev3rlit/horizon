@@ -14,6 +14,8 @@
       "everlight-engine/spatial": ["../../packages/engine/src/spatial/index.ts"],
       "everlight-engine/weights": ["../../packages/engine/src/weights/index.ts"],
       "@everlight/rendering": ["../../packages/rendering/src/index.ts"],
+      "@everlight/rendering/representation": ["../../packages/rendering/src/representation/index.ts"],
+      "everlight-engine/observation": ["../../packages/engine/src/observation/index.ts"],
       "@everlight/rendering/device": ["../../packages/rendering/src/backend.ts"],
       "@everlight/rendering/integration": ["../../packages/rendering/src/integration/index.ts"],
       "@everlight/rendering/features": ["../../packages/rendering/src/features/index.ts"],
