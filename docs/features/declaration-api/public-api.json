@@ -6530,6 +6530,115 @@
     "host": ["PreparedView.commit", "PreparedView.discard", "bindUIProposals", "editDocument"],
     "declare": ["pack", "resolveTokens", "restore", "uiProposals"]
   },
+  "everlight-engine/bundle": {
+    "type": [
+      "Artifact",
+      "Binding",
+      "Catalog",
+      "Choice",
+      "Edge",
+      "Entry",
+      "Evidence",
+      "GameSource",
+      "Location",
+      "Observation",
+      "OperationSource",
+      "Part",
+      "Plan",
+      "Provider",
+      "Reason",
+      "Ref",
+      "Report",
+      "Route",
+      "Site",
+      "Sources",
+      "Target",
+      "Unit"
+    ],
+    "declare": ["catalog", "combine", "target"],
+    "compile": ["defaults", "emit", "game", "operation", "plan"],
+    "analyze": ["authorize", "identity", "verify"]
+  },
+  "everlight-engine/bundle/operation": {
+    "type": ["CompileOptions", "Defaults", "Inputs", "Plan"],
+    "analyze": ["Plan.explain"],
+    "compile": ["linkOperation"],
+    "execute": ["Plan.open", "deployment", "execute"]
+  },
+  "everlight-engine/bundle/game": {
+    "type": [],
+    "compile": ["linkGame", "seal"],
+    "execute": ["deployment"]
+  },
+  "everlight-engine/bundle/math": {
+    "type": [],
+    "declare": [
+      "acos",
+      "asin",
+      "atan",
+      "atan2",
+      "blend",
+      "ceil",
+      "cos",
+      "exp",
+      "fract",
+      "interpolate",
+      "isSafeInteger",
+      "log",
+      "magnitude",
+      "pow",
+      "remap",
+      "sign",
+      "sin",
+      "smoothstep",
+      "sqrt",
+      "tan"
+    ]
+  },
+  "everlight-engine/bundle/field": {
+    "type": [],
+    "declare": ["sample"]
+  },
+  "everlight-engine/bundle/time": {
+    "type": [],
+    "declare": ["durationTicks"]
+  },
+  "everlight-engine/bundle/random": {
+    "type": [],
+    "declare": ["keyed"]
+  },
+  "everlight-engine/bundle/animation": {
+    "type": [],
+    "declare": ["blend", "sample"]
+  },
+  "everlight-engine/bundle/vector": {
+    "type": [],
+    "execute": ["vectorPorts"]
+  },
+  "everlight-engine/bundle/transform": {
+    "type": [],
+    "execute": ["transformPorts"]
+  },
+  "everlight-engine/bundle/geometry": {
+    "type": [],
+    "execute": ["geometryPorts"]
+  },
+  "everlight-engine/bundle/surface": {
+    "type": [],
+    "execute": ["surfacePorts"]
+  },
+  "everlight-engine/bundle/analysis": {
+    "type": [],
+    "execute": ["analysisPorts"]
+  },
+  "everlight-engine/bundle/modifier": {
+    "type": [],
+    "execute": ["modifierPorts"]
+  },
+  "everlight-engine/bundle/curve": {
+    "type": [],
+    "execute": ["curvePorts"]
+  },
   "everlight-engine/operation": {
     "type": [
       "Binding",
