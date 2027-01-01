@@ -6,6 +6,7 @@ import { createServer } from 'vite'
 import { chromium, type Browser } from 'playwright'
 import { withGpuLock } from './gpu-guard'
 
+const reverse = process.env.RADIANCE_TRIAL === '2'
 async function replay(browser: Browser, editor: boolean) {
   const server = await createServer({
     configFile: editor ? 'packages/editor/vite.config.ts' : 'examples/rendering/demos/vite.config.ts',
@@ -17,7 +18,7 @@ async function replay(browser: Browser, editor: boolean) {
     await server.listen()
     const url = server.resolvedUrls?.local[0]
     if (!url) throw Error('Vite host unavailable')
-    for (const api of ['webgpu', 'webgl2']) {
+    for (const api of reverse ? ['webgl2', 'webgpu'] : ['webgpu', 'webgl2']) {
       const page = await browser.newPage({
         viewport: { width: 1920, height: 1080 },
         deviceScaleFactor: 1,
@@ -107,8 +108,8 @@ await withGpuLock(async () => {
         : { channel: 'chrome' }),
   })
   try {
-    await replay(browser, false)
-    await replay(browser, true)
+    await replay(browser, reverse)
+    await replay(browser, !reverse)
   } finally {
     await browser.close()
   }

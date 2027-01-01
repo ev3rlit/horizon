@@ -10,6 +10,12 @@ export function median(values: number[]) {
   const sorted = values.toSorted((a, b) => a - b)
   return (sorted[Math.floor(values.length / 2)] + sorted[Math.floor((values.length - 1) / 2)]) / 2
 }
+/** Counterbalancing control only. Pick the block length from the training
+ * set, before observing any of the held-out calls. */
+export function repetitions(typicalMs: number) {
+  assert(Number.isFinite(typicalMs) && typicalMs >= 0)
+  return Math.max(1, Math.min(101, Math.ceil(40 / Math.max(typicalMs, 0.001))))
+}
 export function time<T>(run: () => T) {
   const t = performance.now()
   const value = run()

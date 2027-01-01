@@ -21,29 +21,22 @@ const keys = apis.flatMap((api) =>
 const filenames = keys.map(
   ({ api, trial, host, kind }) => [series, api, trial, host, kind].join('-') + '.json',
 )
-if (raw && !dir.endsWith('.json.gz')) {
-  for (const [i, { api, trial, kind }] of keys.entries()) {
-    const path = join(dir, kind === 'motion' || trial === 1 ? 'continuous' : 'still-' + trial)
-    const files = readdirSync(path).filter(
-      (f) =>
-        f.startsWith([api, trial, kind].join('-') + '-') &&
-        f.endsWith('.json') &&
-        !f.endsWith('.summary.json'),
-    )
-    assert.equal(files.length, 1)
-    const text = readFileSync(join(path, files[0]), 'utf8')
-    const saved = JSON.parse(
-      readFileSync(join(path, files[0].replace('.json', '.summary.json')), 'utf8'),
-    )
-    assert.deepEqual(summarizeLedger(text), saved)
-    // Only normalized copies in the input folder. Preserve the 03 ledger itself.
-    const file = join(dir, filenames[i])
-    const { writeFileSync, existsSync } = await import('node:fs')
-    if (!existsSync(file)) writeFileSync(file, text, { flag: 'wx' })
-    else assert.equal(readFileSync(file, 'utf8'), text)
-  }
-}
-const store = archive(dir, filenames)
+const store = archive(dir, filenames, (name, i) => {
+  if (!raw) return readFileSync(join(dir, name), 'utf8')
+  const { api, trial, kind } = keys[i]
+  const path = join(dir, kind === 'motion' || trial === 1 ? 'continuous' : 'still-' + trial)
+  const files = readdirSync(path).filter(
+    (f) =>
+      f.startsWith([api, trial, kind].join('-') + '-') &&
+      f.endsWith('.json') &&
+      !f.endsWith('.summary.json'),
+  )
+  assert.equal(files.length, 1)
+  const text = readFileSync(join(path, files[0]), 'utf8')
+  const saved = JSON.parse(readFileSync(join(path, files[0].replace('.json', '.summary.json')), 'utf8'))
+  assert.deepEqual(summarizeLedger(text), saved)
+  return text
+})
 const runs = keys.map(({ api, host, kind, trial }, i) => {
   const text = store.get(filenames[i])
   const data = JSON.parse(text)

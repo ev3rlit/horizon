@@ -4,7 +4,7 @@ import { createWebGL2Device } from '../../src/device/webgl2'
 import { createWebGPUDevice } from '../../src/device/webgpu'
 import { frame, present, simpleToneMap, surfaces, standardMaterial } from '../../src/features'
 import { render } from '../../src/render'
-import { createRenderer, sceneData, sceneHost } from '../../src/host'
+import { createRenderer, sceneData, sceneHost, inspectRender } from '../../src/host'
 import { planeScreenPass } from '../../src/radiance/device-screen'
 import { lab, pose } from './radiance-screen.entry'
 
@@ -123,7 +123,24 @@ export async function openScene(canvas: HTMLCanvasElement, api: 'webgpu' | 'webg
       canvas.dataset.receipt = JSON.stringify(receipt)
       return { gpu, version: { revision }, upload: bytes / 4, receipt }
     }
-    return { draw, dispose }
+    // The viewer's initial draw has exactly pose(0). Keep its resources and
+    // deliver a monotone input stream without the diagnostic pixel captures.
+    function stream(tick: number) {
+      if (!revision || tick + 1 < revision) throw Error('Unexpected viewer revision')
+      if (revision !== tick + 1) revision = pass.expose(pose(tick)).revision
+      view.render({ time: tick / 60, delta: 1 / 60 })
+      const { timings, memory } = inspectRender(view)
+      return {
+        revision,
+        cpuMs: timings.cpu,
+        gpuMs: timings.gpu,
+        gpuFrame: timings.gpuFrame,
+        frame: timings.frame,
+        estimatedBytes: memory.estimatedBytes,
+        uploadBytes: timings.metrics['render.field.uploadBytes'] ?? 0,
+      }
+    }
+    return { draw, stream, dispose }
   } catch (error) {
     dispose()
     throw error

@@ -39,6 +39,7 @@ function expected() {
   }
 }
 const targets = expected()
+const reverse = process.env.RADIANCE_TRIAL === '2'
 function stats(values: number[]) {
   const sorted = values.toSorted((a, b) => a - b)
   const pick = (p: number) => sorted[Math.ceil(sorted.length * p) - 1]
@@ -66,7 +67,7 @@ async function replay(browser: Browser, editor: boolean) {
     await server.listen()
     const url = server.resolvedUrls?.local[0]
     if (!url) throw Error('Vite host unavailable')
-    for (const api of ['webgpu', 'webgl2']) {
+    for (const api of reverse ? ['webgl2', 'webgpu'] : ['webgpu', 'webgl2']) {
       const page = await browser.newPage({
         viewport: { width: 1960, height: 1560 },
         deviceScaleFactor: 1,
@@ -178,8 +179,8 @@ await withGpuLock(async () => {
         : { channel: 'chrome' }),
   })
   try {
-    const standalone = await replay(browser, false)
-    assert.deepEqual(await replay(browser, true), standalone)
+    const first = await replay(browser, reverse)
+    assert.deepEqual(await replay(browser, !reverse), first)
   } finally {
     await browser.close()
   }
