@@ -20,6 +20,7 @@ measure() {
 for trial in 1 2 3; do
   apis=(webgpu webgl2)
   phases=(motion still)
+  courses=(descent turn district blackout)
   storage=(retain discard)
   methods=(full summaries mean)
   sizes=(1000 10000 100000 110000 1000000 10000000)
@@ -27,12 +28,34 @@ for trial in 1 2 3; do
   if test "$trial" = 2; then
     apis=(webgl2 webgpu)
     phases=(still motion)
+    courses=(blackout district turn descent)
     sizes=(10000000 1000000 110000 100000 10000 1000)
     storage=(discard retain)
     methods=(mean summaries full)
     applications=(standalone editor)
   fi
   case "$1" in
+    generation)
+      measure "$out/generation-$trial.json" node_ts "$scripts/generation.ts" "$trial" ;;
+    profile)
+      measure "$out/profile-$trial.json" node_ts "$scripts/profile.ts" "$trial" ;;
+    lifetime)
+      for api in "${apis[@]}"; do
+        measure "$out/lifetime-$api-$trial.json" node_ts "$scripts/lifetime.ts" "$api" "$trial"
+      done ;;
+    trace)
+      mkdir -p "$out/trace"
+      for api in "${apis[@]}"; do
+        measure "$out/trace/$api-$trial-trace.done" node_ts "$tools/radiance-continuous.ts" "$api" "$trial" "$out/trace" trace
+      done ;;
+    foreground)
+      for api in "${apis[@]}"; do
+        for host in "${applications[@]}"; do
+          for course in "${courses[@]}"; do
+            measure "$out/foreground-$api-$trial-$host-$course.json" node_ts "$scripts/hosts.ts" "$api" "$trial" "$host" motion "$course"
+          done
+        done
+      done ;;
     continuous)
       for api in "${apis[@]}"; do
         for mode in "${phases[@]}"; do
@@ -76,6 +99,12 @@ for trial in 1 2 3; do
       for n in "${sizes[@]}"; do
         if test "$n" = 110000; then continue; fi
         measure "$out/travel-$n-$trial.json" node_ts "$scripts/travel.ts" "$trial" "$n"
+      done ;;
+    paired)
+      # Experiment-only ceiling for the live JS staging arrays. The product
+      # budget for packed staging is unchanged. Run this cohort on its own.
+      for n in "${sizes[@]}"; do
+        measure "$out/edits-$n-$trial.json" env RADIANCE_STAGING_BYTES=4294967296 node --expose-gc --max-old-space-size=8192 --import tsx "$scripts/edits.ts" "$trial" "$n" paired
       done ;;
     edits)
       for n in "${sizes[@]}"; do
