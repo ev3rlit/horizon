@@ -1,0 +1,49 @@
+{
+  "scope": "04 development",
+  "status": "complete",
+  "round": "04A",
+  "ledgerSHA": "370e2adad1a10b7c364c1f8dbd41278d941657882b2a3ca0160adacfb82717e4",
+  "tableSHA": "030a9dbbde27a7061d34c6b77a85c35188fe97ae3839720d0995791a629065f6",
+  "replaySHA": "59a65e213174212e25382e90588819b3210c485be0486e5ff11153dc2cfa06f4",
+  "measured": {
+    "runs": 18,
+    "candidates": 72,
+    "charges": null,
+    "tokens": null
+  },
+  "bPassed": [
+    "sand_01",
+    "brown_mud",
+    "brown_planks_03",
+    "brick_4",
+    "concrete_floor",
+    "rock_01"
+  ],
+  "cRejected": [
+    "sand_01",
+    "brown_planks_03",
+    "concrete_floor",
+    "rock_01"
+  ],
+  "replayed": 18,
+  "phases": [
+    23,
+    16,
+    21,
+    54
+  ],
+  "remaining": {
+    "development": [
+      6,
+      24
+    ],
+    "shared": [
+      144,
+      1548
+    ]
+  },
+  "nextRun": null,
+  "round04B": "not required",
+  "formal": "not run",
+  "final": "not run"
+}

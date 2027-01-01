@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: proposal exposure and lock, no other arm data, no fifth sample
+ok 1 - proposal exposure and lock, no other arm data, no fifth sample
+  ---
+  duration_ms: 2.257958
+  type: 'test'
+  ...
+# Subtest: fixed 5% and strict epsilon, absent evidence cannot pass
+ok 2 - fixed 5% and strict epsilon, absent evidence cannot pass
+  ---
+  duration_ms: 0.177625
+  type: 'test'
+  ...
+# Subtest: synthetic material only: change of depth scales range, independent keys stay sealed
+ok 3 - synthetic material only: change of depth scales range, independent keys stay sealed
+  ---
+  duration_ms: 981.277167
+  type: 'test'
+  ...
+# Subtest: registered ramp, central-difference axis, tied percentile, diameter and lag controls
+ok 4 - registered ramp, central-difference axis, tied percentile, diameter and lag controls
+  ---
+  duration_ms: 119.385792
+  type: 'test'
+  ...
+# Subtest: An agent cannot switch the host window, seed or policy, and a new idea unlocks no old relief
+ok 5 - An agent cannot switch the host window, seed or policy, and a new idea unlocks no old relief
+  ---
+  duration_ms: 1990.347125
+  type: 'test'
+  ...
+# Subtest: The protection policy retains the five published errors including the full lag curve
+ok 6 - The protection policy retains the five published errors including the full lag curve
+  ---
+  duration_ms: 1123.733417
+  type: 'test'
+  ...
+# Subtest: Reusable commands observe, compose, lock relief and separate preservation from a passed structure
+ok 7 - Reusable commands observe, compose, lock relief and separate preservation from a passed structure
+  ---
+  duration_ms: 1996.284667
+  type: 'test'
+  ...
+# Subtest: The installed host queries typed operators and reads an unlabelled grid from stdin
+ok 8 - The installed host queries typed operators and reads an unlabelled grid from stdin
+  ---
+  duration_ms: 2688.714833
+  type: 'test'
+  ...
+# Subtest: A candidate cannot self-report its appearance or attach measurements from another window
+ok 9 - A candidate cannot self-report its appearance or attach measurements from another window
+  ---
+  duration_ms: 3942.572583
+  type: 'test'
+  ...
+# Subtest: One strong autocorrelation or a monotone ramp cannot establish repetition
+ok 10 - One strong autocorrelation or a monotone ramp cannot establish repetition
+  ---
+  duration_ms: 0.515833
+  type: 'test'
+  ...
+# Subtest: Support alone cannot excuse wrong pitch, an inverted groove or a transverse joint
+ok 11 - Support alone cannot excuse wrong pitch, an inverted groove or a transverse joint
+  ---
+  duration_ms: 2006.610083
+  type: 'test'
+  ...
+# Subtest: Same pitch and height histogram with aligned and staggered rows
+ok 12 - Same pitch and height histogram with aligned and staggered rows
+  ---
+  duration_ms: 639.103334
+  type: 'test'
+  ...
+# Subtest: Native, connected, typed authoring exposes arbitrary field combinations without image inputs
+ok 13 - Native, connected, typed authoring exposes arbitrary field combinations without image inputs
+  ---
+  duration_ms: 118.019791
+  type: 'test'
+  ...
+# Subtest: An isolated producer cannot bypass hypothesis, replace relief during finish or spend a fifth trial
+ok 14 - An isolated producer cannot bypass hypothesis, replace relief during finish or spend a fifth trial
+  ---
+  duration_ms: 28.3345
+  type: 'test'
+  ...
+# Subtest: Producer wire excludes all reference IDs, hidden scores, spatial maps and early appearance
+ok 15 - Producer wire excludes all reference IDs, hidden scores, spatial maps and early appearance
+  ---
+  duration_ms: 474.003791
+  type: 'test'
+  ...
+# Subtest: Identical marginal distribution and pitch do not imply continuous straight lines
+ok 16 - Identical marginal distribution and pitch do not imply continuous straight lines
+  ---
+  duration_ms: 38.376
+  type: 'test'
+  ...
+# Subtest: Rotating parallel lines swaps axes. A regular crosshatch retains two supports despite low anisotropy
+ok 17 - Rotating parallel lines swaps axes. A regular crosshatch retains two supports despite low anisotropy
+  ---
+  duration_ms: 13.10125
+  type: 'test'
+  ...
+# Subtest: Spacing, units, resampling and a non-image terrain preserve physical meaning
+ok 18 - Spacing, units, resampling and a non-image terrain preserve physical meaning
+  ---
+  duration_ms: 42.759375
+  type: 'test'
+  ...
+# Subtest: An ROI owns its edges, plans stay lazy and global reductions are not tile averages
+ok 19 - An ROI owns its edges, plans stay lazy and global reductions are not tile averages
+  ---
+  duration_ms: 6.574667
+  type: 'test'
+  ...
+# Subtest: Flat, incomplete and unsupported cases never fake a measured zero
+ok 20 - Flat, incomplete and unsupported cases never fake a measured zero
+  ---
+  duration_ms: 4.449333
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12572.734916

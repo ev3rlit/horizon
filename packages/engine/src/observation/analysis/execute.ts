@@ -298,7 +298,12 @@ export async function execute(
         width = hi[0] - lo[0],
         height = hi[1] - lo[1]
       const channel = context[b ?? a].channel
-      const base = { unit: channel.unit, role: channel.role, region, n: 0 }
+      const base = {
+        unit: n.use === 'lineSupport@1' ? 'normalized' : channel.unit,
+        role: channel.role,
+        region,
+        n: 0,
+      }
       if (!width || !height) return { ...base, state: 'undefined', reason: 'empty' }
       const measure = c.measure === 'area' ? c.step[0] * c.step[1] : 1
       const copies = cache ? 3 : 2
@@ -448,6 +453,10 @@ export async function execute(
         : { ...info, state: 'ok' as const }
       const edge = c.boundary
       switch (n.use) {
+        case 'lineSupport@1': {
+          const lines = math.lineSupport(g, n.axis)
+          return { ...info, ...lines }
+        }
         case 'moments@1': {
           const { mean, variance, standardDeviation, skewness, kurtosis } = math.moments(g)
           return {

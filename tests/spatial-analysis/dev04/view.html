@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Everlight · 공간 관측 실험 04A</title>
+<style>
+:root{color-scheme:dark;--gold:#e6bd7a;--soft:#b5bcb9;--line:#39433f;--cool:#9ad9c5;--warn:#ffad8e}
+*{box-sizing:border-box}
+body{margin:0;background:#141916;color:#f0f1ed;font:16px/1.56 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;word-break:keep-all}
+main{width:min(1100px,92vw);margin:32px auto}
+header,nav,section,.rule{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{color:var(--gold);font:600 13px monospace;letter-spacing:1.5px;border-bottom:1px solid var(--line);padding-bottom:16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,3vw,34px);margin:23px 0 3px;letter-spacing:-1px}
+p,small{color:var(--soft);font-size:14px}
+nav{margin:22px 0;border-bottom:1px solid var(--line);padding-bottom:18px}
+.buttons{display:flex;flex-wrap:wrap;gap:4px}
+button{font:inherit;font-size:14px;cursor:pointer;padding:7px 13px;border:1px solid transparent;color:var(--soft);border-radius:6px;background:#222a26}
+button[aria-pressed=true]{color:#181d1a;background:var(--gold);font-weight:700}
+#lighting button[aria-pressed=true]{background:#cbd1ce}
+button:hover,button:focus-visible{border:1px solid white}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:17px 0}
+article{background:#202723;padding:16px;border:1px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums}
+article h3{font-size:16px;line-height:1.4}
+article p{margin:8px 0 0;line-height:1.55}
+small{font-size:13px}
+img{display:block;width:min(100%,256px);margin:14px auto 18px;aspect-ratio:1;background:#191f1c;border-radius:3px}
+.rule{gap:6px}
+.meter{height:6px;background:#424a45;border-radius:3px;position:relative;overflow:hidden;margin:6px 0 12px}
+.meter:after{content:"";position:absolute;left:66.667%;width:1px;height:100%;background:#fff}
+i{display:block;height:100%}
+.good{color:var(--cool)}.bad{color:var(--warn)}
+#insight{color:#f2e3cb;border-left:2px solid var(--gold);padding-left:12px;font-size:16px;margin:19px 0}
+footer{border-top:1px solid var(--line);padding:13px 0}
+@media(max-width:800px){#cards{gap:7px}article{padding:9px}.rule{align-items:baseline}article h3{font-size:14px}}
+@media(max-width:640px){#cards{grid-template-columns:1fr;gap:12px}article{padding:14px}button{padding:7px 10px}}
+</style>
+<main>
+<header><span>EVERLIGHT &nbsp; / &nbsp; SPATIAL ANALYSIS</span><span>04A &nbsp; · &nbsp; 128² &nbsp; · &nbsp; SEED 101</span></header>
+<h1>같은 출발점에서 달라진 세 가지 재질</h1>
+<p>이미지 없이 조정한 B는 6종 모두에서 주 오차를 줄였습니다. C는 마지막 시각 확인에서 4종을 기각했습니다.</p>
+<nav><div class="buttons" id="materials" role="group" aria-label="재질"></div><div class="buttons" id="lighting" role="group" aria-label="조명과 형상"></div></nav>
+<section><h2 id="title"></h2><p id="initial"></p></section>
+<div id="cards"></div>
+<p id="insight"></p>
+<footer><p>시편은 원본 없이 재생한 절차적 IR의 출력입니다. 막대가 짧을수록 주 오차가 작고, 흰 선은 초기 오차입니다. 보조 오차는 제작 중에 공개하지 않았습니다.</p>
+<p>시각 확인은 제작 시드 401에서 진행했습니다. 위 그림과 오차는 별도 판정 시드 101에 해당합니다. 기각한 후보는 비교용으로만 표시합니다.</p></footer>
+</main>
+<script>
+const data=/*DATA*/null
+const order=['Sand','Soil','Concrete','Rock','Wood','Brick']
+const names=['모래','흙','콘크리트','암석','나무판','벽돌']
+const views=['사광','확산광','구체']
+const metrics={step:'높이 범위',size:'입자 지름',axis:'방향 분포 TV',pitch:'축별 자기상관',area:'피복률'}
+const desc={A:'시각 비교',B:'수치 비교',C:'수치 후 시각 확인'}
+const insights=[
+  '모래의 높이 폭을 맞춰도 사선 홈과 잔입자의 날카로움은 남습니다. C는 둥글게 뭉친 무늬를 보고 기각했습니다.',
+  '흙에서는 B와 C 모두 입자 지름과 높이 범위 오차를 줄였습니다. C는 무광 표면과 굴곡의 크기를 보고 유지했습니다.',
+  '입자 지름만으로 짙은 반점의 분리를 확인하기 어렵습니다. C는 점이 흐려지고 요철이 넓게 퍼진 결과를 기각했습니다.',
+  '경사 방향이 같아도 입자의 선명도는 다를 수 있습니다. C는 잔입자 대신 넓은 줄무늬가 두드러져 기각했습니다.',
+  'B의 높이 범위 오차는 98.7% 줄었지만 방향 오차는 커졌습니다. A에서 확인한 세로 홈은 B와 C에서 사라졌습니다.',
+  '벽돌은 B와 C에서 반복 구조와 피복률 오차가 함께 줄었습니다. 자기상관만으로는 줄눈 모양이나 행 이동의 일치까지 보장할 수 없습니다.'
+]
+let group=4,light=0
+const el=id=>document.getElementById(id)
+const fmt=(key,n)=>['step','size'].includes(key)?(1000*n).toFixed(3)+' mm':n.toFixed(5)
+const pct=x=>(Math.abs(x)*100).toFixed(1)+'% '+(x>=0?'감소':'증가')
+function menu(id,items,choose){
+  items.forEach((name,i)=>{
+    const b=document.createElement('button')
+    b.type='button'; b.textContent=name; b.onclick=()=>{choose(i);draw()}
+    el(id).append(b)
+  })
+}
+function draw(){
+  for(const [id,ix] of [['materials',group],['lighting',light]]) Array.from(el(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===ix)))
+  const list=data.filter(r=>r.group===order[group]).sort((a,b)=>a.arm.localeCompare(b.arm))
+  const t=list[0]
+  el('title').textContent=names[group]+' · '+t.id
+  el('initial').textContent='초기 오차   '+metrics[t.primary]+' '+fmt(t.primary,t.initialError)+'   /   '+metrics[t.independent]+' '+fmt(t.independent,t.otherInitial)
+  el('cards').replaceChildren()
+  for(const r of list){
+    const card=document.createElement('article')
+    card.innerHTML='<div class="rule"><h3></h3><small></small></div><img><div class="rule"><strong></strong><b></b></div><div class="meter"><i></i></div><div class="rule"><small></small><span></span></div><p></p>'
+    const at=s=>card.querySelector(s)
+    at('h3').textContent=r.arm+' · '+desc[r.arm]
+    at('small').textContent=r.arm==='C'?r.decision==='keep'?'유지':'기각':'후보 '+r.choice
+    if(r.decision==='reject') at('small').className='bad'
+    at('img').src=r.views[light];at('img').alt=names[group]+' '+r.arm+' '+views[light]
+    at('strong').textContent=fmt(r.primary,r.finalError)
+    at('b').textContent=pct(r.fraction);at('b').className=r.fraction>=0?'good':'bad'
+    at('i').style.width=100*r.finalError/r.initialError/1.5+'%'
+    at('i').style.background=r.fraction>=0?'var(--cool)':'var(--warn)'
+    at('.meter+.rule small').textContent='보조 · '+metrics[r.independent]
+    at('span').textContent=fmt(r.independent,r.otherFinal)+(r.otherFinal>r.otherInitial?' ↑':' ↓')
+    at('span').className=r.otherFinal>r.otherInitial?'bad':'good'
+    at('p').textContent=r.note
+    el('cards').append(card)
+  }
+  el('insight').textContent=insights[group]
+}
+menu('materials',names,i=>group=i)
+menu('lighting',views,i=>light=i)
+draw()
+</script>
+</html>

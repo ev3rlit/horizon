@@ -1,0 +1,393 @@
+{
+  "status": "pass",
+  "version": 1,
+  "node": "v24.18.0",
+  "policy": "macOS Seatbelt deny network and writes + Node read allowlist, empty environment",
+  "negativeControls": [
+    "read outside list",
+    "write permission",
+    "bind 127.0.0.1"
+  ],
+  "runtimeBytes": 1374754,
+  "runtimeSHA256": "337171ed9b3174d691a7b13ba222da0b6de21d349053a885a9786aa9a96837d6",
+  "passes": [
+    {
+      "run": "d01",
+      "arm": "A",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "179glj59bri1mte7sq2gm8",
+      "documentBytes": 1824,
+      "sourceBytes": 1668503,
+      "sha256": "6d84ae603a475a8ab22ef3261e53fc791708e74a1652aac1f808f21cbefc08f0",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d02",
+      "arm": "A",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "08pgzzhzfox1tq2r5q07yk",
+      "documentBytes": 1211,
+      "sourceBytes": 3454752,
+      "sha256": "70fa871248679d97bf7c93ff48740a266905301b9731c3e928c09ebb92e73622",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d03",
+      "arm": "C",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "2600dl87ugp0wlsgwyhrur",
+      "documentBytes": 1242,
+      "sourceBytes": 2520797,
+      "sha256": "7cb6f4b27ffdf9afa096d4f10ea248e072e51fe9ced0e5bd61274c520af589c6",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d04",
+      "arm": "B",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "20jcv5gp6fx0omxlptk9o8",
+      "documentBytes": 1218,
+      "sourceBytes": 3454752,
+      "sha256": "90e48fdde6c455a737bccd7f59cfa0b60a29e9a05dd81805f89d0b8d57ff2b89",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d05",
+      "arm": "A",
+      "decision": "keep",
+      "choice": 3,
+      "digest": "23gt3fr96ur0ge3rinyn0x",
+      "documentBytes": 2028,
+      "sourceBytes": 3160840,
+      "sha256": "98b4968f34a1e5c192ded699fea0b89a80388d537f2121b80798ef9b1b2e4e64",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d06",
+      "arm": "C",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "1dtgis5tg051a48ltpb97v",
+      "documentBytes": 1807,
+      "sourceBytes": 1668503,
+      "sha256": "fc9302ef74dc3e671a19b1db2c66bcf44a6f9e202b7533f6c9173a82786be358",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d07",
+      "arm": "B",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "0wrmkb6yqx8082hyr11ygm",
+      "documentBytes": 1243,
+      "sourceBytes": 2520797,
+      "sha256": "d483e32c1d4a8f57c48b1e91c119cc7025353acdddb7623e64b479e16c9215a9",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d08",
+      "arm": "A",
+      "decision": "keep",
+      "choice": 3,
+      "digest": "0seuxn5ktt10674alpujwk",
+      "documentBytes": 1246,
+      "sourceBytes": 4769629,
+      "sha256": "20fec32ab1ea8edb50b897f8f39239631e0d9c9dfb3e2d5847dd0eb9dd53feb1",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d09",
+      "arm": "C",
+      "decision": "reject",
+      "choice": 4,
+      "digest": "037esyu4qfu2b4yevkfade",
+      "documentBytes": 1210,
+      "sourceBytes": 3454752,
+      "sha256": "52992cb4f8dfceddb65a6d54e7e603795ee9ab96d9a0af2dc58d80bec07b2e36",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d10",
+      "arm": "C",
+      "decision": "reject",
+      "choice": 4,
+      "digest": "0xmrvvb5zmn221eo1g1rw0",
+      "documentBytes": 1214,
+      "sourceBytes": 3160840,
+      "sha256": "074c82fb727a05419b4a4e820fa9332fa0b7bf10c11346951bad664e39c5ab8d",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d11",
+      "arm": "C",
+      "decision": "reject",
+      "choice": 4,
+      "digest": "0ttew5r3hd00a3263z6udq",
+      "documentBytes": 1245,
+      "sourceBytes": 4769629,
+      "sha256": "5b57e75172308e6a6f9b84b4aaf0d03e24d32266f0de5c617a2f4fc00b23c37c",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d12",
+      "arm": "B",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "25wu1ck4vvl1h73fs8uh66",
+      "documentBytes": 1231,
+      "sourceBytes": 3160840,
+      "sha256": "c43d27e6fe0505fae0a0632c4f651cc6a89dee30a0df39cf13737e7cbb021928",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d13",
+      "arm": "A",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "0oq3oc1oveq0sr75sk5z6y",
+      "documentBytes": 1236,
+      "sourceBytes": 2520797,
+      "sha256": "ede77dc624d10bf68563f2f011d6c67d1c4200c514a9fe0482ab763edccf64f7",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d14",
+      "arm": "B",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "05veunkljlk083jcfxc7ju",
+      "documentBytes": 1814,
+      "sourceBytes": 1668503,
+      "sha256": "6093cbdcfcd73c0ba66b050843d9f44e5299d15ca2b6dc23e985de6da6a1fbd0",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d15",
+      "arm": "A",
+      "decision": "keep",
+      "choice": 2,
+      "digest": "1tp1pwk9k661ib2nwlb91k",
+      "documentBytes": 1540,
+      "sourceBytes": 3935079,
+      "sha256": "c10b7ab95a2b737667a00199f5ca97736fa0041b943896e49709ed47f924faae",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d16",
+      "arm": "C",
+      "decision": "reject",
+      "choice": 4,
+      "digest": "11g2fp9ri080aqigb2rpd1",
+      "documentBytes": 1527,
+      "sourceBytes": 3935079,
+      "sha256": "94dba52cbf9794393de016f298bbd80cca523a3c768e4640fdbd254cd6a5cc48",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d17",
+      "arm": "B",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "1gke131zby40i53i00wjw4",
+      "documentBytes": 1248,
+      "sourceBytes": 4769629,
+      "sha256": "5a8a64d0e1a629a054e834b832037000b7b66916c31f994d85f964334630394d",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    },
+    {
+      "run": "d18",
+      "arm": "B",
+      "decision": "keep",
+      "choice": 4,
+      "digest": "0clha5arjbd131d6wb5k8z",
+      "documentBytes": 1531,
+      "sourceBytes": 3935079,
+      "sha256": "19a1a598a6f4e4834678b7d16f139212793f420958cc85f55f5f29ff1750b204",
+      "planeBytes": 1048576,
+      "reads": [
+        "declaration.json",
+        "cpu.js"
+      ],
+      "lengths": [
+        262144,
+        262144,
+        262144,
+        262144
+      ]
+    }
+  ]
+}

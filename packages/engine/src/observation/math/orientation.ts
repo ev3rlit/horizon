@@ -86,6 +86,58 @@ export function alignment(a: number, b: number, axis = true) {
   const dot = Math.cos(a - b)
   return axis ? Math.abs(dot) : dot
 }
+
+/** Measure the share of physical gradient energy that survives averaging across complete parallel lines.
+ * Axis 0 measures changes across columns (lines along axis 1), using only interior forward differences. */
+export function lineSupport(g: Grid, axis: 0 | 1) {
+  const n = validate(g)
+  if (axis !== 0 && axis !== 1) throw RangeError('line.axis')
+  if (g.width < 2 || g.height < 2) return { state: 'undefined', reason: 'neighbors' } as const
+  const weight = weightAt(g, 0)
+  for (let i = 0; i < n; i++) {
+    const w = weightAt(g, i)
+    if (!w || !weight) return { state: 'need', reason: 'completeLines' } as const
+    if (w !== weight) return { state: 'need', reason: 'uniformWeight' } as const
+  }
+  function energy(d: 0 | 1) {
+    const stride = d === 0 ? 1 : g.width
+    const step = g.spacing?.[d] ?? 1
+    const span = d === 0 ? g.height : g.width
+    const count = (d === 0 ? g.width : g.height) - 1
+    let peak = 0,
+      total = 0,
+      projected = 0
+    for (let u = 0; u < count; u++) {
+      let sum = 0
+      for (let v = 0; v < span; v++) {
+        const i = d === 0 ? v * g.width + u : u * g.width + v
+        const slope = (g.values[i + stride] - g.values[i]) / step
+        sum += slope
+        total += slope * slope
+      }
+      projected += (sum / span) ** 2
+      peak = Math.max(peak, Math.abs(sum / span))
+    }
+    return {
+      mean: total / (count * span),
+      projected: projected / count,
+      span,
+      pairs: count * span,
+      peak,
+    }
+  }
+  const along = energy(axis)
+  const total = along.mean + energy(axis === 0 ? 1 : 0).mean
+  if (!Number.isFinite(total) || !Number.isFinite(along.projected)) throw RangeError('line.range')
+  if (!total) return { state: 'undefined', reason: 'constant' } as const
+  const share = along.mean / total
+  return {
+    state: 'ok',
+    value: Math.min(share, along.projected / total),
+    details: { axis, share, span: along.span, pairs: along.pairs, peak: along.peak / Math.sqrt(total) },
+  } as const
+}
+
 export function structureTensor(g: Grid, edge: Boundary = 'valid', region?: Box) {
   const { x, y, magnitude } = gradient(g, edge)
   const [[left, top], [right, bottom]] = bounds(g, region)

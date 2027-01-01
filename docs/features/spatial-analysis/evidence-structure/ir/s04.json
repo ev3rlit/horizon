@@ -1,0 +1,189 @@
+{
+  "bundle": {
+    "kind": "material.bundle",
+    "version": 1,
+    "graph": {
+      "kind": "material.graph",
+      "version": 1,
+      "source": {
+        "kind": "rendering.source",
+        "version": 1,
+        "id": "neutral",
+        "program": {
+          "version": 1,
+          "compose": [
+            {
+              "use": "room@1",
+              "options": {}
+            },
+            {
+              "use": "finish@1",
+              "options": {
+                "id": "neutral",
+                "body": {
+                  "version": 1,
+                  "compose": [
+                    {
+                      "use": "brickPattern@1",
+                      "options": {
+                        "as": "courses",
+                        "widthM": 0.0665,
+                        "heightM": 0.036,
+                        "mortarM": 0.005,
+                        "bevelM": 0.0045,
+                        "chipM": 0.0008,
+                        "shift": 0.5,
+                        "seed": 101
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "faceHeight",
+                        "base": {
+                          "ref": "courses",
+                          "port": "brick"
+                        },
+                        "top": {
+                          "ref": "courses",
+                          "port": "cellId"
+                        },
+                        "mode": "multiply",
+                        "opacity": 0.28
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "grain",
+                        "sizeM": 0.012,
+                        "octaves": 1,
+                        "basis": "value",
+                        "seed": 101
+                      }
+                    },
+                    {
+                      "use": "power@1",
+                      "options": {
+                        "as": "flecks",
+                        "from": {
+                          "ref": "grain",
+                          "port": "value"
+                        },
+                        "exponent": 1.7
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "tint",
+                        "base": {
+                          "ref": "flecks",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "courses",
+                          "port": "mortar"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.2
+                      }
+                    },
+                    {
+                      "use": "pigment@1",
+                      "options": {
+                        "as": "earth",
+                        "dark": [
+                          0.165,
+                          0.032,
+                          0.003
+                        ],
+                        "light": [
+                          0.58,
+                          0.423,
+                          0.252
+                        ],
+                        "mask": {
+                          "ref": "tint",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "surface@1",
+                      "options": {
+                        "as": "base",
+                        "color": {
+                          "ref": "earth",
+                          "port": "value"
+                        },
+                        "roughness": 0.776477,
+                        "metallic": 0,
+                        "depthM": 0.005845,
+                        "relief": {
+                          "ref": "faceHeight",
+                          "port": "value"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "out": {
+                  "ref": "base",
+                  "port": "value"
+                }
+              }
+            }
+          ]
+        },
+        "bindings": []
+      },
+      "finish": "neutral",
+      "definitions": []
+    },
+    "definitions": [],
+    "host": [
+      {
+        "use": "blend@1",
+        "revision": "1"
+      },
+      {
+        "use": "brickPattern@1",
+        "revision": "1"
+      },
+      {
+        "use": "finish@1",
+        "revision": "1"
+      },
+      {
+        "use": "noise@1",
+        "revision": "1"
+      },
+      {
+        "use": "pigment@1",
+        "revision": "1"
+      },
+      {
+        "use": "power@1",
+        "revision": "1"
+      },
+      {
+        "use": "room@1",
+        "revision": "1"
+      },
+      {
+        "use": "surface@1",
+        "revision": "1"
+      }
+    ],
+    "digest": "0gnesn3ng852ezi58mbm3g"
+  },
+  "render": {
+    "width": 128,
+    "height": 128,
+    "extentM": [
+      0.5,
+      0.5
+    ]
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "schema": "spatial-development",
+  "version": 1,
+  "scope": "development only",
+  "head": "d39dee90b629839f5bafe2169dfc789939db92e4",
+  "manifest": "9f13c1e9edd3913fc4cade83d21a0ab4b3f4de50d3731a6e1f532379d1143717",
+  "initial": "0e5jgr61hs20topqftj0l8",
+  "files": {
+    "plan": "e7311e884bfb16cd14e8e0f1eccbceec9ef25fbb61c0bbf514f2b9f8985d5295",
+    "session": "febeeccd67ac6532f885ba0329bf30fc4c416a6b654d77bd8afbe25a84a75bb8",
+    "surface": "17f7d9f8f5663fc8fb8beef8dd1476ed27163d61eafa25323b33022c7693ab72",
+    "observe": "90abaebdafce750e782e0c1d339fb646687d5b55731d958c7293ea870f44ec0a",
+    "rig": "809f7db0f43521178821d21c33ace978d2fdbb52af23e24b22f1c2b21eabc488"
+  },
+  "created": "2027-01-01T09:05:32.806Z",
+  "system": {
+    "node": "v24.18.0",
+    "os": "darwin",
+    "kernel": "25.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M1 Max",
+    "lock": "3e705311a056671a110d2d74cfbdc66646c0088c4eb83316f5ca8378caa12bad"
+  },
+  "actors": "18 fresh Codex sessions, fork_turns=none, same default model and effort, no external API",
+  "charges": null,
+  "size": 128,
+  "units": "m",
+  "datum": "neutral",
+  "normalY": "up",
+  "colors": "linear",
+  "boundary": "valid",
+  "grid": "cell centers",
+  "authorSeed": 7,
+  "proposal": 401,
+  "evaluation": 101,
+  "orderSeed": 917,
+  "order": "assets in pilot order x ABC, descending Fisher-Yates, uint32 LCG 1664525 + 1013904223",
+  "protocol": "Each candidate includes a proposal bake, sealed evaluation bake and independent replay. Only the selected score counts. No post-selection tuning.",
+  "views": "one board = 2 rows x 3 shots (plane diffuse, plane directional, sphere studio). A per candidate, B never, C only on freeze.",
+  "allowed": [
+    "primary signal and residual",
+    "mean and SD of linear RGB",
+    "mean roughness",
+    "mean height gradient",
+    "high-low luminance contrast",
+    "peak distances for repetition only"
+  ],
+  "rules": {
+    "step": "m: absolute error of P95-P05 on heights",
+    "size": "m: mean absolute error of diameter P10/P50/P90. Height >= own P80, 8-connected, valid boundary, area-equivalent diameter",
+    "axis": "TV: magnitude-weighted central gradient of height, x right y down, 12 axial bins over pi",
+    "pitch": "MAE: axial height Pearson autocorrelation at the listed positive lags, x then y. Development proxy for repetition, no inferred pitch when peaks are weak",
+    "area": "fraction: absolute error of coverage at height >= 0 m (neutral datum)"
+  },
+  "lags": [
+    1,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    20,
+    24,
+    28,
+    32,
+    36,
+    40,
+    44,
+    48,
+    52,
+    56,
+    60,
+    64
+  ],
+  "request": {
+    "features": [
+      "contrast",
+      "slope"
+    ],
+    "profile": {
+      "inputs": {
+        "h": {
+          "quantity": "height",
+          "unit": "m"
+        },
+        "roi": {
+          "dimensions": 2,
+          "quantity": "indexBox"
+        },
+        "v": {
+          "quantity": "ratio",
+          "unit": "normalized"
+        }
+      },
+      "nodes": [
+        {
+          "from": [
+            "h",
+            "v"
+          ],
+          "id": "n0",
+          "offset": [
+            0,
+            0
+          ],
+          "use": "pair@1"
+        },
+        {
+          "from": [
+            "n0"
+          ],
+          "id": "n1",
+          "region": {
+            "input": "roi"
+          },
+          "use": "select@1"
+        },
+        {
+          "fraction": [
+            1,
+            5
+          ],
+          "from": [
+            "n1"
+          ],
+          "id": "n2",
+          "rank": "count",
+          "ties": "include",
+          "use": "tails@1"
+        },
+        {
+          "from": [
+            "h"
+          ],
+          "id": "n3",
+          "region": {
+            "input": "roi"
+          },
+          "use": "select@1"
+        },
+        {
+          "from": [
+            "n3"
+          ],
+          "id": "n4",
+          "outsideRegion": true,
+          "use": "gradient@1"
+        }
+      ],
+      "outputs": {
+        "contrast": "n2",
+        "slope": "n4"
+      },
+      "schema": "spatial-profile",
+      "version": 1
+    }
+  },
+  "threshold": {
+    "minMaterials": 3,
+    "relative": 0.05,
+    "epsilon": "2e-6 + 1e-5 * (E0+E1), strict gain above epsilon"
+  },
+  "limits": {
+    "runs": 24,
+    "tries": 96,
+    "perRun": 4,
+    "rounds": 2
+  },
+  "opening": {
+    "runs": 0,
+    "tries": 0,
+    "charges": null
+  },
+  "shared": {
+    "runsPerRound": 54,
+    "maxRounds": 3,
+    "maxTriesPerRun": 10,
+    "maxRuns": 162,
+    "maxTries": 1620
+  },
+  "runs": [
+    {
+      "run": "d01",
+      "group": "Brick",
+      "id": "brick_4",
+      "revision": "e38995ecc649eb71f1b8dde6b34c86f0f8005da3",
+      "arm": "A",
+      "primary": "pitch",
+      "independent": "area",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d02",
+      "group": "Sand",
+      "id": "sand_01",
+      "revision": "0b3004ecd3c542250173e2c28add16fb37539352",
+      "arm": "A",
+      "primary": "step",
+      "independent": "axis",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d03",
+      "group": "Soil",
+      "id": "brown_mud",
+      "revision": "0b3fc1acb1a5e7d01c2757f2a426240b48954988",
+      "arm": "C",
+      "primary": "size",
+      "independent": "step",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d04",
+      "group": "Sand",
+      "id": "sand_01",
+      "revision": "0b3004ecd3c542250173e2c28add16fb37539352",
+      "arm": "B",
+      "primary": "step",
+      "independent": "axis",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d05",
+      "group": "Wood",
+      "id": "brown_planks_03",
+      "revision": "dc9ddbd1646f29747e9571f5bf7abd7a28975a80",
+      "arm": "A",
+      "primary": "step",
+      "independent": "axis",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d06",
+      "group": "Brick",
+      "id": "brick_4",
+      "revision": "e38995ecc649eb71f1b8dde6b34c86f0f8005da3",
+      "arm": "C",
+      "primary": "pitch",
+      "independent": "area",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d07",
+      "group": "Soil",
+      "id": "brown_mud",
+      "revision": "0b3fc1acb1a5e7d01c2757f2a426240b48954988",
+      "arm": "B",
+      "primary": "size",
+      "independent": "step",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d08",
+      "group": "Concrete",
+      "id": "concrete_floor",
+      "revision": "3e24caf1e8e1de5b0cb430b92215d9809422c9be",
+      "arm": "A",
+      "primary": "size",
+      "independent": "axis",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d09",
+      "group": "Sand",
+      "id": "sand_01",
+      "revision": "0b3004ecd3c542250173e2c28add16fb37539352",
+      "arm": "C",
+      "primary": "step",
+      "independent": "axis",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d10",
+      "group": "Wood",
+      "id": "brown_planks_03",
+      "revision": "dc9ddbd1646f29747e9571f5bf7abd7a28975a80",
+      "arm": "C",
+      "primary": "step",
+      "independent": "axis",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d11",
+      "group": "Concrete",
+      "id": "concrete_floor",
+      "revision": "3e24caf1e8e1de5b0cb430b92215d9809422c9be",
+      "arm": "C",
+      "primary": "size",
+      "independent": "axis",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d12",
+      "group": "Wood",
+      "id": "brown_planks_03",
+      "revision": "dc9ddbd1646f29747e9571f5bf7abd7a28975a80",
+      "arm": "B",
+      "primary": "step",
+      "independent": "axis",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d13",
+      "group": "Soil",
+      "id": "brown_mud",
+      "revision": "0b3fc1acb1a5e7d01c2757f2a426240b48954988",
+      "arm": "A",
+      "primary": "size",
+      "independent": "step",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d14",
+      "group": "Brick",
+      "id": "brick_4",
+      "revision": "e38995ecc649eb71f1b8dde6b34c86f0f8005da3",
+      "arm": "B",
+      "primary": "pitch",
+      "independent": "area",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d15",
+      "group": "Rock",
+      "id": "rock_01",
+      "revision": "4b1a673750efae534c749458f29458296f27fa78",
+      "arm": "A",
+      "primary": "axis",
+      "independent": "step",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d16",
+      "group": "Rock",
+      "id": "rock_01",
+      "revision": "4b1a673750efae534c749458f29458296f27fa78",
+      "arm": "C",
+      "primary": "axis",
+      "independent": "step",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d17",
+      "group": "Concrete",
+      "id": "concrete_floor",
+      "revision": "3e24caf1e8e1de5b0cb430b92215d9809422c9be",
+      "arm": "B",
+      "primary": "size",
+      "independent": "axis",
+      "round": "04A",
+      "repeat": 1
+    },
+    {
+      "run": "d18",
+      "group": "Rock",
+      "id": "rock_01",
+      "revision": "4b1a673750efae534c749458f29458296f27fa78",
+      "arm": "B",
+      "primary": "axis",
+      "independent": "step",
+      "round": "04A",
+      "repeat": 1
+    }
+  ]
+}

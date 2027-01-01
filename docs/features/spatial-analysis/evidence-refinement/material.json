@@ -1,0 +1,425 @@
+{
+  "bundle": {
+    "kind": "material.bundle",
+    "version": 1,
+    "graph": {
+      "kind": "material.graph",
+      "version": 1,
+      "source": {
+        "kind": "rendering.source",
+        "version": 1,
+        "id": "neutral",
+        "program": {
+          "version": 1,
+          "compose": [
+            {
+              "use": "room@1",
+              "options": {}
+            },
+            {
+              "use": "finish@1",
+              "options": {
+                "id": "neutral",
+                "body": {
+                  "version": 1,
+                  "compose": [
+                    {
+                      "use": "stripes@1",
+                      "options": {
+                        "as": "ridge",
+                        "sizeM": 0.125,
+                        "share": 0.25,
+                        "angle": 0,
+                        "seed": 17
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "grain",
+                        "sizeM": 0.015625,
+                        "seed": 17,
+                        "octaves": 2,
+                        "gain": 0.55,
+                        "basis": "simplex"
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "speck",
+                        "from": {
+                          "ref": "grain",
+                          "port": "value"
+                        },
+                        "source": [
+                          -0.75,
+                          0.75
+                        ],
+                        "target": [
+                          0,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "use": "number@1",
+                      "options": {
+                        "as": "neutral",
+                        "value": 0.5
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "crests",
+                        "base": {
+                          "ref": "neutral",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "speck",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": {
+                          "ref": "ridge",
+                          "port": "mask"
+                        }
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "paint",
+                        "base": {
+                          "ref": "ridge",
+                          "port": "mask"
+                        },
+                        "top": {
+                          "ref": "speck",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.22
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "rough",
+                        "from": {
+                          "ref": "paint",
+                          "port": "value"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          0.745,
+                          0.36
+                        ]
+                      }
+                    },
+                    {
+                      "use": "pigment@1",
+                      "options": {
+                        "as": "pigment",
+                        "dark": [
+                          0.09,
+                          0.0675,
+                          0.054
+                        ],
+                        "light": [
+                          0.27,
+                          0.2025,
+                          0.162
+                        ],
+                        "mask": {
+                          "ref": "paint",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "surface@1",
+                      "options": {
+                        "as": "base",
+                        "color": {
+                          "ref": "pigment",
+                          "port": "value"
+                        },
+                        "roughness": {
+                          "ref": "rough",
+                          "port": "value"
+                        },
+                        "metallic": 0,
+                        "depthM": 0.01,
+                        "relief": {
+                          "ref": "ridge",
+                          "port": "mask"
+                        }
+                      }
+                    },
+                    {
+                      "use": "displace@1",
+                      "options": {
+                        "as": "displace.0",
+                        "from": {
+                          "ref": "base",
+                          "port": "value"
+                        },
+                        "amount": {
+                          "ref": "speck",
+                          "port": "value"
+                        },
+                        "amplitudeM": 0.00079
+                      }
+                    },
+                    {
+                      "use": "displace@1",
+                      "options": {
+                        "as": "displace.1",
+                        "from": {
+                          "ref": "displace.0",
+                          "port": "value"
+                        },
+                        "amount": {
+                          "ref": "crests",
+                          "port": "value"
+                        },
+                        "amplitudeM": 0.0004
+                      }
+                    },
+                    {
+                      "use": "calibrate@1",
+                      "options": {
+                        "as": "calibrate.2",
+                        "from": {
+                          "ref": "displace.1",
+                          "port": "value"
+                        },
+                        "fit": {
+                          "luminance": [
+                            [
+                              0.07130880277976392,
+                              0.07439066126156817
+                            ],
+                            [
+                              0.08068523640679197,
+                              0.08088495469750191
+                            ],
+                            [
+                              0.08286873843763023,
+                              0.08627906933611774
+                            ],
+                            [
+                              0.08426762781506404,
+                              0.09050948788356458
+                            ],
+                            [
+                              0.08534471593685448,
+                              0.09406518515050549
+                            ],
+                            [
+                              0.08619214409757406,
+                              0.09828808829124892
+                            ],
+                            [
+                              0.08695425568874926,
+                              0.10301189377037577
+                            ],
+                            [
+                              0.0877556141557172,
+                              0.1077299310687178
+                            ],
+                            [
+                              0.08869104306772352,
+                              0.11188464606496146
+                            ],
+                            [
+                              0.0897796770473942,
+                              0.11545839077158092
+                            ],
+                            [
+                              0.09123052770756185,
+                              0.1197079522038724
+                            ],
+                            [
+                              0.0934352150029503,
+                              0.1252204101933002
+                            ],
+                            [
+                              0.12260566443577409,
+                              0.14503988259298312
+                            ],
+                            [
+                              0.19543695592004803,
+                              0.20153133346724292
+                            ],
+                            [
+                              0.198209845469892,
+                              0.21393669377037602
+                            ],
+                            [
+                              0.20082156260814515,
+                              0.22627040898484907
+                            ],
+                            [
+                              0.2139264027416706,
+                              0.24253948970345485
+                            ]
+                          ],
+                          "roughness": [
+                            [
+                              0.36000001430511475,
+                              0.35944173366211035
+                            ],
+                            [
+                              0.395376855507493,
+                              0.3881885947864642
+                            ],
+                            [
+                              0.40242725238204,
+                              0.40998181129022815
+                            ],
+                            [
+                              0.40991274639964104,
+                              0.43190162200355897
+                            ],
+                            [
+                              0.6065227687358856,
+                              0.6097199166622369
+                            ],
+                            [
+                              0.6852691471576691,
+                              0.6707401879662
+                            ],
+                            [
+                              0.6912207901477814,
+                              0.6804804964087473
+                            ],
+                            [
+                              0.6951373741030693,
+                              0.6879893135599084
+                            ],
+                            [
+                              0.6980761587619781,
+                              0.6943039876679296
+                            ],
+                            [
+                              0.7006013840436935,
+                              0.7016452146907752
+                            ],
+                            [
+                              0.7027646899223328,
+                              0.7099818112902285
+                            ],
+                            [
+                              0.704822015017271,
+                              0.718328600050802
+                            ],
+                            [
+                              0.7071096748113632,
+                              0.7257903129913321
+                            ],
+                            [
+                              0.710017304867506,
+                              0.7320730979440246
+                            ],
+                            [
+                              0.713793657720089,
+                              0.7395480903289519
+                            ],
+                            [
+                              0.7196880504488945,
+                              0.7490792904678631
+                            ],
+                            [
+                              0.7450000047683716,
+                              0.7605544656626169
+                            ]
+                          ],
+                          "saturation": 1.1387612666986484,
+                          "gains": [
+                            0.9994086102738954,
+                            0.9992116360226482,
+                            0.9990147389053718
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "out": {
+                  "ref": "calibrate.2",
+                  "port": "value"
+                }
+              }
+            }
+          ]
+        },
+        "bindings": []
+      },
+      "finish": "neutral",
+      "definitions": []
+    },
+    "definitions": [],
+    "host": [
+      {
+        "use": "blend@1",
+        "revision": "1"
+      },
+      {
+        "use": "calibrate@1",
+        "revision": "1"
+      },
+      {
+        "use": "displace@1",
+        "revision": "1"
+      },
+      {
+        "use": "finish@1",
+        "revision": "1"
+      },
+      {
+        "use": "noise@1",
+        "revision": "1"
+      },
+      {
+        "use": "number@1",
+        "revision": "1"
+      },
+      {
+        "use": "pigment@1",
+        "revision": "1"
+      },
+      {
+        "use": "remap@1",
+        "revision": "1"
+      },
+      {
+        "use": "room@1",
+        "revision": "1"
+      },
+      {
+        "use": "stripes@1",
+        "revision": "1"
+      },
+      {
+        "use": "surface@1",
+        "revision": "1"
+      }
+    ],
+    "digest": "15nm4idvlgt0cc8mwx2qma"
+  },
+  "render": {
+    "width": 128,
+    "height": 128,
+    "extentM": [
+      1,
+      1
+    ]
+  }
+}

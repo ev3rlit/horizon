@@ -431,6 +431,12 @@ export const surface = {
       { ...matter, op: 'displace', literals: coefficients },
     )
   },
+  /** Scale shading slope and unresolved variance without changing the measured height. */
+  scaleSlope: (from: Surface, gain: FieldLike): Surface =>
+    node('surface', 'matter_scale_slope($0, $1)', [from, toField(gain)], {
+      ...matter,
+      op: 'scaleSlope',
+    }),
   /** Adds fine tilt that turns with the relief below it. */
   detail: (from: Surface, fine: Slope): Surface =>
     node('surface', 'matter_detail(input, $0, $1)', [from, fine], { ...matter, op: 'detail' }),
@@ -489,6 +495,9 @@ export const surface = {
   wetness: (of: Surface): Field => reading('wetness', 'field_constant(($0).wetness)', of),
   /** Height from 0 to 1 within the relief of a surface, with its gradient. */
   relief: (of: Surface): Field => reading('relief', 'matter_relief($0)', of),
+  /** Cosine of tilt relative to the local unperturbed normal, independent of world orientation. */
+  normalCosine: (of: Surface): Field =>
+    reading('normalCosine', 'field_constant(dot(input.normal, matter_normal(input, $0)))', of),
   /** Cosine between the normal of a surface with its relief and a direction. */
   facing: (of: Surface, direction: readonly [number, number, number] = [0, 1, 0]): Field =>
     fieldNode(

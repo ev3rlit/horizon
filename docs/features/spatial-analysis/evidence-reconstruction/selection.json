@@ -1,0 +1,38 @@
+[
+  {
+    "id": "sand_01",
+    "seq": 9,
+    "reason": "Preserve B height exactly. Reduce sand roughness variance after transfer.",
+    "sha256": "02e045f400b1a32fc7a7ba86cc1b1349cc0eda5d2d559ef46df49a60b9de1a3f"
+  },
+  {
+    "id": "brown_mud",
+    "seq": 8,
+    "reason": "Retain particle ranking while improving height range and lightness–roughness coupling.",
+    "sha256": "faaf3fa5683c8ea9f400bd2e877285edf2e42772f9d5792a0046029666fa386e"
+  },
+  {
+    "id": "brown_planks_03",
+    "seq": 9,
+    "reason": "Keep 13-cell grooves. Restrict wood grain to the faces, limiting variation in groove depth.",
+    "sha256": "5b154bf226fb1b7f7b91af7a83226c3776ff540d0c961ee6c7a01be7e60259be"
+  },
+  {
+    "id": "brick_4",
+    "seq": 10,
+    "reason": "Separate horizontal and vertical grout widths. Attenuate excess shift gain and improve lag error.",
+    "sha256": "6ecb973e31c62c2ce32c0555942d6f87cef4be7cb84301cd1b50a25a920d122d"
+  },
+  {
+    "id": "concrete_floor",
+    "seq": 10,
+    "reason": "Use fine displacement to break oversized components. Reduce excess luminance deviation.",
+    "sha256": "cad1daed1c6eb7bc5c8e481e7d9a469086d7c752c030e27ba1fe268a5b2239a8"
+  },
+  {
+    "id": "rock_01",
+    "seq": 8,
+    "reason": "Align anisotropy and grain scale to improve orientation distribution.",
+    "sha256": "537a0801ecd18df2a81d3f2a57392b52a46dfab35142263f033dc9977351a5b6"
+  }
+]

@@ -1,5 +1,7 @@
 # Spatial Analysis · 02 Max 통합 설계
 
+**03 통합 구현 이후**　[03 검증 결과](progress.ko.md#run03)와 [04 Persistent 지침](prompt.ko.md#persistent)을 토대로 [04A](improvement.ko.md)를 마쳤다. 이후 추가한 [구조 관측과 함수 선택](structure.ko.md)의 집행량까지 합쳐 개발 실험을 종료했다. 아래 03 요청은 구현 당시의 기록이다.
+
 [실행한 검산](#replay) · [P0~P3 개발 순서](development.ko.md) · [요구사항별 경로](coverage.ko.md) · [인수 시험과 실험 예산](acceptance.ko.md) · [진행 기록](progress.ko.md) · [01 근거](analysis.ko.md)
 
 <a id="implementation"></a>

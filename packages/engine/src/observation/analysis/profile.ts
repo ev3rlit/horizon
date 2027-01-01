@@ -45,6 +45,11 @@ const node = z.discriminatedUnion('use', [
   z.strictObject({ ...unary, use: z.literal('correlation@1') }),
   z.strictObject({ ...unary, use: z.literal('network@1'), threshold: z.number() }),
   z.strictObject({ ...unary, use: z.literal('orientation@1'), outsideRegion: z.boolean().optional() }),
+  z.strictObject({
+    ...unary,
+    use: z.literal('lineSupport@1'),
+    axis: z.union([z.literal(0), z.literal(1)]),
+  }),
   z.strictObject({ ...unary, use: z.literal('seam@1') }),
   z.strictObject({ ...unary, use: z.literal('gradient@1'), outsideRegion: z.boolean().optional() }),
   z.strictObject({ ...unary, use: z.literal('moments@1') }),
@@ -92,6 +97,8 @@ export const correlation = (a: Author) => op('correlation@1', [a])
 export const network = (a: Author, threshold: number) => op('network@1', [a], { threshold })
 export const orientation = (a: Author, { outsideRegion = true }: Neighborhood = {}) =>
   op('orientation@1', [a], { outsideRegion })
+/** Observe how much change on one axis persists across the perpendicular span of a complete ROI. */
+export const lineSupport = (a: Author, axis: 0 | 1) => op('lineSupport@1', [a], { axis })
 export const seam = (a: Author) => op('seam@1', [a])
 /** The region owns output centers. Set outsideRegion to false to forbid borrowing neighboring inputs. */
 export const gradient = (a: Author, region?: Area, { outsideRegion = true }: Neighborhood = {}) =>
@@ -151,6 +158,22 @@ export function profile(outputs: Record<string, Author>) {
     }),
   })
 }
+/** Compose gradient orientation, straight-line support and axial autocorrelations at positive grid lags.
+ * The numbered axes follow the input context. Retain the sample spacing when interpreting lags. */
+export function structure(a: Author, lags: readonly number[] = [1, 2, 4, 8]) {
+  const outputs: Record<string, Author> = {
+    direction: orientation(a, { outsideRegion: false }),
+    lines0: lineSupport(a, 0),
+    lines1: lineSupport(a, 1),
+  }
+  for (const lag of lags) {
+    if (!Number.isSafeInteger(lag) || lag <= 0 || Object.hasOwn(outputs, 'lag0_' + lag)) reject('lag')
+    outputs['lag0_' + lag] = correlation(pair(a, a, { offset: [lag, 0] }))
+    outputs['lag1_' + lag] = correlation(pair(a, a, { offset: [0, lag] }))
+  }
+  return profile(outputs)
+}
+
 export const contrast = () =>
   profile({
     contrast: tails(
@@ -260,9 +283,15 @@ export function explain(plan: Plan) {
     id: n.id,
     use: n.use,
     from: n.from,
-    scope: ['tails@1', 'spectrum@1', 'components@1', 'operation@1', 'network@1', 'seam@1'].includes(
-      n.use,
-    )
+    scope: [
+      'tails@1',
+      'spectrum@1',
+      'components@1',
+      'operation@1',
+      'network@1',
+      'seam@1',
+      'lineSupport@1',
+    ].includes(n.use)
       ? 'global'
       : 'local',
     halo:

@@ -13,6 +13,8 @@ export {
   correlation,
   network,
   orientation,
+  lineSupport,
+  structure,
   seam,
   gradient,
   moments,

@@ -92,7 +92,13 @@ export const matterModule: Module = module('field.matter', {
       r.grain = grain;
       return r;
     }
+    fn matter_scale_slope(m: Matter, gain: Field) -> Matter {
+      var r = m;
+      r.slope = slope_scale(m.slope, gain);
+      return r;
+    }
     fn matter_detail(input: SurfaceInput, m: Matter, detail: Slope) -> Matter {
+      if (all(detail.vector == vec3f(0.0)) && detail.lost == 0.0) { return m; }
       var r = m;
       r.slope = slope_over(input.normal, m.slope, detail);
       return r;

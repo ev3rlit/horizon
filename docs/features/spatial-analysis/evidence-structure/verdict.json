@@ -1,0 +1,196 @@
+{
+  "scope": "structure feasibility after 04A",
+  "parentSHA": "370e2adad1a10b7c364c1f8dbd41278d941657882b2a3ca0160adacfb82717e4",
+  "ledgerSHA": "9d35742e5ac160648866c3bf38bb4e6104eb29392f8879c9398b7282bd75dce0",
+  "sampleSHA": "060ad23b9c32a4a06120536d40da9248812de818f880af7e7da2c7a8f790ceda",
+  "replaySHA": "4ed4babd1c3e5020a670fc1d088fff4ae6c604df5b14f67f78a70896fd084c6e",
+  "crossSHA": "7760cd365ad5898fc9e4e49a905a83e6d5748688c3c628e23cc4008675f629a3",
+  "structureKept": 6,
+  "orderedBoth": true,
+  "irregularAtLeastOne": true,
+  "replayed": 6,
+  "phases": [
+    23,
+    16,
+    21,
+    54
+  ],
+  "postHoc": {
+    "condition": "preserve the previous B primary error on each frozen selection",
+    "protected": 0,
+    "secondaryImproved": 5,
+    "rows": [
+      {
+        "id": "sand_01",
+        "run": "s01",
+        "baseline": "d04",
+        "structure": "pass",
+        "primary": "step",
+        "policy": {
+          "schema": "spatial-evaluation",
+          "version": 1,
+          "checks": [
+            {
+              "id": "preserve",
+              "from": "error.step",
+              "max": 0.0003969679586589281,
+              "unit": "m",
+              "required": true
+            }
+          ]
+        },
+        "observed": 0.007836958952248098,
+        "previous": 0.0003969679586589281,
+        "status": "fail",
+        "secondary": "axis",
+        "secondaryImproved": true
+      },
+      {
+        "id": "brown_mud",
+        "run": "s02",
+        "baseline": "d07",
+        "structure": "pass",
+        "primary": "size",
+        "policy": {
+          "schema": "spatial-evaluation",
+          "version": 1,
+          "checks": [
+            {
+              "id": "preserve",
+              "from": "error.size",
+              "max": 0.0009470834715453758,
+              "unit": "m",
+              "required": true
+            }
+          ]
+        },
+        "observed": 0.02769293341853145,
+        "previous": 0.0009470834715453758,
+        "status": "fail",
+        "secondary": "step",
+        "secondaryImproved": true
+      },
+      {
+        "id": "brown_planks_03",
+        "run": "s03",
+        "baseline": "d12",
+        "structure": "pass",
+        "primary": "step",
+        "policy": {
+          "schema": "spatial-evaluation",
+          "version": 1,
+          "checks": [
+            {
+              "id": "preserve",
+              "from": "error.step",
+              "max": 0.000051574554527178493,
+              "unit": "m",
+              "required": true
+            }
+          ]
+        },
+        "observed": 0.00018816214869730183,
+        "previous": 0.000051574554527178493,
+        "status": "fail",
+        "secondary": "axis",
+        "secondaryImproved": true
+      },
+      {
+        "id": "brick_4",
+        "run": "s04",
+        "baseline": "d14",
+        "structure": "pass",
+        "primary": "pitch",
+        "policy": {
+          "schema": "spatial-evaluation",
+          "version": 1,
+          "checks": [
+            {
+              "id": "preserve",
+              "from": "error.pitch",
+              "max": 0.03250402498908268,
+              "unit": "normalized",
+              "required": true
+            }
+          ]
+        },
+        "observed": 0.12272619519295698,
+        "previous": 0.03250402498908268,
+        "status": "fail",
+        "secondary": "area",
+        "secondaryImproved": false
+      },
+      {
+        "id": "concrete_floor",
+        "run": "s05",
+        "baseline": "d17",
+        "structure": "pass",
+        "primary": "size",
+        "policy": {
+          "schema": "spatial-evaluation",
+          "version": 1,
+          "checks": [
+            {
+              "id": "preserve",
+              "from": "error.size",
+              "max": 0.007884180833856858,
+              "unit": "m",
+              "required": true
+            }
+          ]
+        },
+        "observed": 0.03270868481252847,
+        "previous": 0.007884180833856858,
+        "status": "fail",
+        "secondary": "axis",
+        "secondaryImproved": true
+      },
+      {
+        "id": "rock_01",
+        "run": "s06",
+        "baseline": "d18",
+        "structure": "pass",
+        "primary": "axis",
+        "policy": {
+          "schema": "spatial-evaluation",
+          "version": 1,
+          "checks": [
+            {
+              "id": "preserve",
+              "from": "error.axis",
+              "max": 0.03675265217960291,
+              "unit": "normalized",
+              "required": true
+            }
+          ]
+        },
+        "observed": 0.06935740210806991,
+        "previous": 0.03675265217960291,
+        "status": "fail",
+        "secondary": "step",
+        "secondaryImproved": true
+      }
+    ]
+  },
+  "adoptedAsReplacements": [],
+  "cumulative": {
+    "runs": 24,
+    "candidates": 91,
+    "charges": null,
+    "tokens": null
+  },
+  "remaining": {
+    "development": [
+      0,
+      5
+    ],
+    "shared": [
+      138,
+      1529
+    ]
+  },
+  "stopping": "run limit reached",
+  "nextRun": null,
+  "formal": "not run",
+  "final": "not run"
+}

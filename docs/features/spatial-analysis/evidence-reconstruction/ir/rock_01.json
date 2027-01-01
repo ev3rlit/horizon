@@ -1,0 +1,560 @@
+{
+  "render": {
+    "extentM": [
+      1.5,
+      1.5
+    ],
+    "width": 128,
+    "height": 128
+  },
+  "bundle": {
+    "kind": "material.bundle",
+    "version": 1,
+    "graph": {
+      "kind": "material.graph",
+      "version": 1,
+      "source": {
+        "kind": "rendering.source",
+        "version": 1,
+        "id": "neutral",
+        "program": {
+          "version": 1,
+          "compose": [
+            {
+              "use": "room@1",
+              "options": {}
+            },
+            {
+              "use": "finish@1",
+              "options": {
+                "id": "neutral",
+                "body": {
+                  "version": 1,
+                  "compose": [
+                    {
+                      "use": "transform@1",
+                      "options": {
+                        "as": "rotation",
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "angle": 1.003,
+                        "offsetM": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "use": "transform@1",
+                      "options": {
+                        "as": "stretch",
+                        "scale": [
+                          0.511,
+                          1
+                        ],
+                        "offsetM": [
+                          0,
+                          0
+                        ],
+                        "angle": 0,
+                        "at": {
+                          "ref": "rotation",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "grain",
+                        "sizeM": 0.099,
+                        "octaves": 4,
+                        "at": {
+                          "ref": "stretch",
+                          "port": "value"
+                        },
+                        "gain": 0.48,
+                        "seed": 101
+                      }
+                    },
+                    {
+                      "use": "smooth@1",
+                      "options": {
+                        "as": "relief",
+                        "from": {
+                          "ref": "grain",
+                          "port": "value"
+                        },
+                        "low": -1,
+                        "high": 1
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "veinsRaw",
+                        "sizeM": 0.161,
+                        "seed": 101,
+                        "octaves": 3,
+                        "seedOffset": 265,
+                        "gain": 0.6,
+                        "basis": "simplex"
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "veins",
+                        "from": {
+                          "ref": "veinsRaw",
+                          "port": "value"
+                        },
+                        "source": [
+                          -0.93,
+                          0.93
+                        ],
+                        "target": [
+                          0,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "dustRaw",
+                        "sizeM": 0.028,
+                        "seed": 101,
+                        "octaves": 1,
+                        "seedOffset": 333,
+                        "gain": 0.6,
+                        "basis": "simplex"
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "dust",
+                        "from": {
+                          "ref": "dustRaw",
+                          "port": "value"
+                        },
+                        "source": [
+                          -0.93,
+                          0.93
+                        ],
+                        "target": [
+                          0,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "patina",
+                        "base": {
+                          "ref": "veins",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "dust",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.41
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "valleys",
+                        "from": {
+                          "ref": "relief",
+                          "port": "value"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          1,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "colorMask",
+                        "base": {
+                          "ref": "patina",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "valleys",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.048
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "poresRaw",
+                        "sizeM": 0.026,
+                        "seed": 101,
+                        "octaves": 2,
+                        "seedOffset": 522,
+                        "gain": 0.6,
+                        "basis": "simplex"
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "pores",
+                        "from": {
+                          "ref": "poresRaw",
+                          "port": "value"
+                        },
+                        "source": [
+                          -0.93,
+                          0.93
+                        ],
+                        "target": [
+                          0,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "darker",
+                        "from": {
+                          "ref": "patina",
+                          "port": "value"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          1,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "wear",
+                        "base": {
+                          "ref": "pores",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "darker",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.45
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "contact",
+                        "base": {
+                          "ref": "wear",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "relief",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.055
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "matte",
+                        "from": {
+                          "ref": "contact",
+                          "port": "value"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          0.05,
+                          0.95
+                        ]
+                      }
+                    },
+                    {
+                      "use": "pigment@1",
+                      "options": {
+                        "as": "albedo",
+                        "dark": [
+                          0.11027892446925268,
+                          0.0902750831168205,
+                          0.06714825750492691
+                        ],
+                        "light": [
+                          0.248009375241441,
+                          0.20158070242415285,
+                          0.15141260145668223
+                        ],
+                        "mask": {
+                          "ref": "colorMask",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "surface@1",
+                      "options": {
+                        "as": "base",
+                        "color": {
+                          "ref": "albedo",
+                          "port": "value"
+                        },
+                        "roughness": {
+                          "ref": "matte",
+                          "port": "value"
+                        },
+                        "metallic": 0,
+                        "depthM": 0.006335829169572855,
+                        "relief": {
+                          "ref": "relief",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "calibrate@1",
+                      "options": {
+                        "as": "calibrate.2",
+                        "from": {
+                          "ref": "base",
+                          "port": "value"
+                        },
+                        "fit": {
+                          "luminance": [
+                            [
+                              0.09726118821650742,
+                              0.07173792718946934
+                            ],
+                            [
+                              0.12970203925883397,
+                              0.1226943671286106
+                            ],
+                            [
+                              0.1352833864547312,
+                              0.12816406193077565
+                            ],
+                            [
+                              0.13890537358578295,
+                              0.13181970205008983
+                            ],
+                            [
+                              0.1416677289094776,
+                              0.13620434868782758
+                            ],
+                            [
+                              0.14419384689629078,
+                              0.13932475345134737
+                            ],
+                            [
+                              0.14639713128395376,
+                              0.14233367033451794
+                            ],
+                            [
+                              0.14839617599472404,
+                              0.1452069536358118
+                            ],
+                            [
+                              0.15046079839840532,
+                              0.14829224256575105
+                            ],
+                            [
+                              0.15242956806179137,
+                              0.15157255774736403
+                            ],
+                            [
+                              0.15452771098706872,
+                              0.1545521442145109
+                            ],
+                            [
+                              0.15669977731369436,
+                              0.15810378015637397
+                            ],
+                            [
+                              0.15919673300981518,
+                              0.16296894159317013
+                            ],
+                            [
+                              0.16192905527753756,
+                              0.1671795468136668
+                            ],
+                            [
+                              0.16566467006634922,
+                              0.1737109946966171
+                            ],
+                            [
+                              0.1711532072887756,
+                              0.183490163397789
+                            ],
+                            [
+                              0.20301236385107038,
+                              0.2882524261832237
+                            ]
+                          ],
+                          "roughness": [
+                            [
+                              0.20525260269641876,
+                              0.4901960790157318
+                            ],
+                            [
+                              0.3820009473711252,
+                              0.49803921580314636
+                            ],
+                            [
+                              0.4115760289132595,
+                              0.501960813999176
+                            ],
+                            [
+                              0.431516632437706,
+                              0.501960813999176
+                            ],
+                            [
+                              0.44909391552209854,
+                              0.5058823823928833
+                            ],
+                            [
+                              0.4630453884601593,
+                              0.5058823823928833
+                            ],
+                            [
+                              0.4758478067815304,
+                              0.5058823823928833
+                            ],
+                            [
+                              0.48811574280261993,
+                              0.5098039507865906
+                            ],
+                            [
+                              0.4994853138923645,
+                              0.5098039507865906
+                            ],
+                            [
+                              0.5106026940047741,
+                              0.5137255191802979
+                            ],
+                            [
+                              0.5226235017180443,
+                              0.5176470875740051
+                            ],
+                            [
+                              0.5349662974476814,
+                              0.5176470875740051
+                            ],
+                            [
+                              0.5488485991954803,
+                              0.5215686559677124
+                            ],
+                            [
+                              0.5664034821093082,
+                              0.5254902243614197
+                            ],
+                            [
+                              0.5872327238321304,
+                              0.5333333611488342
+                            ],
+                            [
+                              0.6176539957523346,
+                              0.545098066329956
+                            ],
+                            [
+                              0.8479453921318054,
+                              0.6431372761726379
+                            ]
+                          ],
+                          "saturation": 0.9992571176596554,
+                          "gains": [
+                            0.9984782720000089,
+                            0.9981392000015626,
+                            0.9975078454550976
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "out": {
+                  "ref": "calibrate.2",
+                  "port": "value"
+                }
+              }
+            }
+          ]
+        },
+        "bindings": []
+      },
+      "finish": "neutral",
+      "definitions": []
+    },
+    "definitions": [],
+    "host": [
+      {
+        "use": "blend@1",
+        "revision": "1"
+      },
+      {
+        "use": "calibrate@1",
+        "revision": "1"
+      },
+      {
+        "use": "finish@1",
+        "revision": "1"
+      },
+      {
+        "use": "noise@1",
+        "revision": "1"
+      },
+      {
+        "use": "pigment@1",
+        "revision": "1"
+      },
+      {
+        "use": "remap@1",
+        "revision": "1"
+      },
+      {
+        "use": "room@1",
+        "revision": "1"
+      },
+      {
+        "use": "smooth@1",
+        "revision": "1"
+      },
+      {
+        "use": "surface@1",
+        "revision": "1"
+      },
+      {
+        "use": "transform@1",
+        "revision": "1"
+      }
+    ],
+    "digest": "1xd8enmwcxi241gknia1d7"
+  }
+}

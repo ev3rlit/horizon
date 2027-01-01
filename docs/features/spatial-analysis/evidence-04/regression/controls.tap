@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: proposal exposure and lock, no other arm data, no fifth sample
+ok 1 - proposal exposure and lock, no other arm data, no fifth sample
+  ---
+  duration_ms: 2.136833
+  type: 'test'
+  ...
+# Subtest: fixed 5% and strict epsilon, absent evidence cannot pass
+ok 2 - fixed 5% and strict epsilon, absent evidence cannot pass
+  ---
+  duration_ms: 0.159334
+  type: 'test'
+  ...
+# Subtest: synthetic material only: change of depth scales range, independent keys stay sealed
+ok 3 - synthetic material only: change of depth scales range, independent keys stay sealed
+  ---
+  duration_ms: 895.319625
+  type: 'test'
+  ...
+# Subtest: registered ramp, central-difference axis, tied percentile, diameter and lag controls
+ok 4 - registered ramp, central-difference axis, tied percentile, diameter and lag controls
+  ---
+  duration_ms: 109.40625
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1741.615417

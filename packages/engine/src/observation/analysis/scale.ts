@@ -3,6 +3,8 @@ import { reject, grid, type Source, type Region, type XY, type GridInput } from 
 import { type Plan } from './profile.js'
 import { execute, type Bindings, type Options, type Descriptor } from './execute.js'
 
+export { conditionSchema, conditionalDescriptor, type Condition } from './conditions.js'
+
 export function region(source: Source, physical: Region): Region {
   const { step, origin, shape, sample } = source.context
   const offset = sample === 'center' ? 0.5 : 0
@@ -167,3 +169,5 @@ export async function progressive(
   }
   return { status: 'need', reason: 'precision', spent, history, result: last }
 }
+
+export { scaleProfile, scaleDescriptor, scaleResiduals, type ScaleOptions } from './residuals.js'
