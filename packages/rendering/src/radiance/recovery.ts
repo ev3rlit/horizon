@@ -35,11 +35,17 @@ export async function openFieldView<Source>(
       previous.dispose()
     }
   }
-  const renderer = createRenderer({
-    device: owned,
-    modules: [sceneHost(), pass.host],
-    recover: (reason) => (replacing = replace(reason)),
-  })
+  let renderer: Renderer
+  try {
+    renderer = createRenderer({
+      device: owned,
+      modules: [sceneHost(), pass.host],
+      recover: (reason) => (replacing = replace(reason)),
+    })
+  } catch (error) {
+    owned.dispose()
+    throw error
+  }
   function dispose() {
     if (closed) return
     closed = true

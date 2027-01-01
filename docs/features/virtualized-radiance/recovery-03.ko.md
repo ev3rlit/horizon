@@ -50,3 +50,7 @@ node_modules/.bin/tsc -p examples/rendering/tsconfig.joint.json --noEmit --prett
 ```
 
 복구 경로를 예제에 연결한 뒤 두 창 3건과 T09 2건을 함께 다시 실행해 5건 모두 통과했다. 타입 검사 두 건과 변경한 TypeScript 네 파일의 서식 검사도 통과했다. Chrome 159.0.8154.113에서 [호스트 재생](../../../packages/rendering/tools/radiance-band-hosts.ts)은 에디터·독립 실행과 WebGPU·WebGL 2의 네 조합에서 각각 45개 판의 표시값을 확인했다. 호스트 재생의 범위는 일반적인 점등 교체, 가림막, 정전과 원복이며 강제 손실은 위의 독립 T09 시험에서 실행했다.
+
+### 뷰 생성 전 실패
+
+호스트 모듈 ID가 중복되면 렌더러 생성이 뷰를 열기 전에 실패한다. 이때 이미 연 장치를 반납하도록 정리 범위를 넓혔다. [초기화 실패 회귀](../../../packages/rendering/tests/radiance/recovery.test.ts)는 같은 ID를 주고 장치 해제 1회를 확인한다. `node --import tsx --test packages/rendering/tests/radiance/recovery.test.ts`로 1건 통과했다.
