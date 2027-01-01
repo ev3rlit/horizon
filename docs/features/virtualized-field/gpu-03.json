@@ -1,0 +1,182 @@
+{
+  "build": {
+    "chrome": "159.0.8154.113",
+    "os": "darwin",
+    "arch": "arm64",
+    "release": "25.2.0"
+  },
+  "paths": [
+    "artifacts/virtualized-field/webgpu-1798785024965",
+    "artifacts/virtualized-field/webgl2-1798785005282",
+    "artifacts/virtualized-field/webgpu-1798785031833",
+    "artifacts/virtualized-field/webgl2-1798785037263"
+  ],
+  "revision": {
+    "base": "24a12e1fe0509db1a455bf407a73a2763dbb1d58",
+    "inputs": {
+      "docs/features/virtualized-field/acceptance.cases.json": "b13a40bb575130c4403196b31e882f97327f7675e75bfc7aad85c0966b53595c",
+      "tests/virtualized-field/browser.entry.mjs": "4930e9a2d2fb45eb3ede9408a4ab2178252ad5130bd88c302caac3683ebb2e14",
+      "tests/virtualized-field/device-probe.mjs": "cb2cb2772422578de42d7fa4d360576a6f4522ccd34842b52f7a2aeb32dff694",
+      "tests/virtualized-field/browser.mjs": "3aa95ace5490c01a51d35bc44bdeb60a6df7760775a0e47b56d518eaa4590c89",
+      "packages/rendering/src/representation/device.ts": "52b7743cca65ddffc29eb6d0ebe4c1e3cf2a20dc7adee7fd8ded6c348620eb45",
+      "packages/rendering/src/representation/device-host.ts": "7296a451c4f352e54b4df6ffdd715903eb0bb022525391ca993dbb11840a4e37",
+      "packages/rendering/src/representation/device-shaders.ts": "0d77acff64613a296d74e240b4464bc56cf4df8f88fabd271beb8a55061e14de",
+      "packages/rendering/src/representation/field.ts": "c16ca4248019fa37c5b1cb4a94d1b0212ade2f53d6142a0883810965236189d6",
+      "packages/rendering/src/offline/medium.ts": "b4fc5a0c215577a3894db99f007b78b84fd504ff3eaa2f1f6315439a27627abf",
+      "packages/engine/src/field/transport.ts": "6715564e4d34a1cb0d32594febde8918f0772201e366901ba62c8dc1f66f27b1",
+      "packages/engine/src/field/laws-coupling.ts": "10290156335183ba96216c3aedc33ce06298cae411f813ab62736b9b2bd0e9f3"
+    },
+    "cpu": "Apple M1 Max",
+    "power": "Now drawing from 'AC Power'",
+    "threads": 10
+  },
+  "sources": [
+    "664798a20b1e9fa837b63845d5c45dd1307562e17e25f67ab5f24de987d4508a",
+    "3c0d447d50cdd98c77b3f0860e077acf6a933c43e2d6a7a8901b91903d3ee4c6"
+  ],
+  "referenceProfile": true,
+  "webgpu": {
+    "adapter": "apple metal-3",
+    "quality": {
+      "cases": 8,
+      "transmission": {
+        "maximum": 1.243205596246355e-7,
+        "worstMean": 4.210572005734548e-8
+      },
+      "direct": {
+        "maximum": 0.0004728988440115822,
+        "worstMean": 0.00018312461250210552
+      },
+      "residual": 0,
+      "restoredPairs": 20,
+      "pngMax": 0.0023340339747145444,
+      "ownerPixels": {
+        "fixed": [
+          101381,
+          50831
+        ],
+        "asymmetric": [
+          101381,
+          50831
+        ]
+      },
+      "refusals": 4,
+      "shadowEdges": [
+        [
+          400,
+          720
+        ],
+        [
+          480,
+          800
+        ]
+      ],
+      "maxTemporal": 0
+    },
+    "measure": {
+      "frames": 600,
+      "cycles": 1,
+      "ticks": 600,
+      "p95": 12.790000021457672,
+      "maxDeviceBytes": 8463872,
+      "maxUploadBytes": 611072,
+      "maxHostUploadBytes": 611072,
+      "readbacks": 0,
+      "peakAtFrameEnd": 41641472,
+      "peakResourceBytes": 42121472,
+      "totalRendererAboveFieldBudget": false,
+      "reentry": [
+        {
+          "cycle": 1,
+          "tick": 301,
+          "frames": 1,
+          "bytes": 611072,
+          "elapsedMs": 22.209999978542328
+        }
+      ],
+      "limits": {
+        "p95": 16.67,
+        "maxDeviceBytes": 268435456,
+        "maxUploadBytes": 4194304,
+        "maxHostUploadBytes": 4194304
+      },
+      "exceeded": []
+    }
+  },
+  "webgl2": {
+    "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+    "quality": {
+      "cases": 8,
+      "transmission": {
+        "maximum": 1.243205596246355e-7,
+        "worstMean": 4.210572005734548e-8
+      },
+      "direct": {
+        "maximum": 0.0004728988440115822,
+        "worstMean": 0.00018312461250210552
+      },
+      "residual": 0,
+      "restoredPairs": 20,
+      "pngMax": 0.0023340339747145444,
+      "ownerPixels": {
+        "fixed": [
+          101392,
+          50804
+        ],
+        "asymmetric": [
+          101392,
+          50804
+        ]
+      },
+      "refusals": 4,
+      "shadowEdges": [
+        [
+          400,
+          720
+        ],
+        [
+          480,
+          800
+        ]
+      ],
+      "maxTemporal": 0
+    },
+    "measure": {
+      "frames": 600,
+      "cycles": 2,
+      "ticks": 1200,
+      "p95": 15.925000011920929,
+      "maxDeviceBytes": 8463872,
+      "maxUploadBytes": 1091072,
+      "maxHostUploadBytes": 1091072,
+      "readbacks": 0,
+      "peakAtFrameEnd": 41641472,
+      "peakResourceBytes": 42121472,
+      "totalRendererAboveFieldBudget": false,
+      "reentry": [
+        {
+          "cycle": 1,
+          "tick": 302,
+          "frames": 1,
+          "bytes": 611072,
+          "elapsedMs": 38.144999980926514
+        },
+        {
+          "cycle": 2,
+          "tick": 302,
+          "frames": 1,
+          "bytes": 611072,
+          "elapsedMs": 35.860000014305115
+        }
+      ],
+      "limits": {
+        "p95": 33.34,
+        "maxDeviceBytes": 201326592,
+        "maxUploadBytes": 8388608,
+        "maxHostUploadBytes": 8388608
+      },
+      "exceeded": []
+    }
+  },
+  "scope": "Single replay. Total renderer resources include shared allocations. Full Field residency unverified."
+}

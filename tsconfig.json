@@ -88,6 +88,7 @@
       "everlight-engine/constraints": ["./packages/engine/src/constraints/index.ts"],
       "everlight-engine/curves": ["./packages/engine/src/curves/index.ts"],
       "everlight-engine/field": ["./packages/engine/src/field/index.ts"],
+      "everlight-engine/domains": ["./packages/engine/src/domains/index.ts"],
       "everlight-engine/gameplay": ["./packages/engine/src/gameplay/index.ts"],
       "everlight-engine/geometry": ["./packages/engine/src/geometry/index.ts"],
       "everlight-engine/inspection": ["./packages/engine/src/inspection/index.ts"],

@@ -1,0 +1,1 @@
+[{"kind":"time","writes":2,"active":["east",3,3],"participant":[null,0,0]},{"kind":"world","writes":2,"active":["east",3,3],"participant":["west",3,6]},{"kind":"generation","writes":2,"active":["east",3,3],"participant":["east",3,6]},{"kind":"branch","writes":2,"active":["east",3,3],"participant":["east",3,6]}]

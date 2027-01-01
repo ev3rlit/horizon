@@ -1,0 +1,143 @@
+diff --git a/packages/engine/src/field/checkpoint.ts b/packages/engine/src/field/checkpoint.ts
+--- a/packages/engine/src/field/checkpoint.ts
++++ b/packages/engine/src/field/checkpoint.ts
+@@ -74,11 +74,10 @@
+     const revision = commit.state.revision
+     const contributors = (options.contributors ?? []).map((member) => {
+       const { id, format, read } = member
+-      if (format === inventoryFormat && !belongsTo(read, commit))
++      if (format !== inventoryFormat) return member
++      if (!belongsTo(read, commit))
+         throw new EngineFault(issue('execution.bundle.revision', { kind: 'rejection', path: [id] }))
+-      // A preceding reader can change the next descriptor. Use the checked
+-      // values throughout capture and preserve the original method receiver.
+-      return { id, format, read: () => read.call(member) }
++      return { id, format, read }
+     })
+     const pages = z.array(pageSchema).parse(options.pages ?? [])
+     const refs = pages.map((p) => ({
+@@ -144,23 +143,9 @@
+ export async function recover<S extends { revision: number }>(
+   options: RecoveryOptions<S>,
+ ): Promise<Result<Recovered<S>>> {
+-  const { key, store, plan, program, execution, prediction } = options
++  const { key, store, plan, program, execution, prediction, participants = [] } = options
+   let world: ExecutionWorld<S> | undefined
+   try {
+-    const participants = (options.participants ?? []).map((receiver): Receiver => {
+-      const { id, format, prepare } = receiver
+-      return {
+-        id,
+-        format,
+-        prepare(value, header) {
+-          // A valid checksum on an older store can still cover two
+-          // different snapshots. Check before any inventory transformation.
+-          if (format === inventoryFormat && (!world || !sameData(value, world.read().state)))
+-            invalid('inventory')
+-          return prepare.call(receiver, value, header)
+-        },
+-      }
+-    })
+     const entry = entrySchema.parse(take(await store.read(key)))
+     const document: unknown = JSON.parse(entry.text)
+     checkTree(document)
+@@ -196,7 +181,19 @@
+               return { value: world }
+             },
+           },
+-          ...participants,
++          ...participants.map((receiver): Receiver => {
++            if (receiver.format !== inventoryFormat) return receiver
++            // Older stores may have a valid checksum for two different
++            // snapshots. Compare before a receiver can transform the value.
++            return {
++              id: receiver.id,
++              format: inventoryFormat,
++              prepare(value, header) {
++                if (!world || !sameData(value, world.read().state)) invalid('inventory')
++                return receiver.prepare(value, header)
++              },
++            }
++          }),
+         ],
+       }),
+     )
+diff --git a/tests/virtualized-field/final-boundary.test.ts b/tests/virtualized-field/final-boundary.test.ts
+--- a/tests/virtualized-field/final-boundary.test.ts
++++ b/tests/virtualized-field/final-boundary.test.ts
+@@ -110,75 +110,3 @@
+   fails(result, 'field.checkpoint')
+   assert.equal(take(await store.read(slot.key)), null)
+ })
+-
+-test('05 A2.6 retain the declared slot, method and receiver throughout a checkpoint', async (t) => {
+-  const source = rates(1),
+-    w = source.open()
+-  t.after(() => w.dispose())
+-  const store = persistence.memoryStore()
+-  const original = {
+-    id: 'history',
+-    format: 'history@1',
+-    log: [42],
+-    read() {
+-      return { revision: 0, value: this.log }
+-    },
+-  }
+-  const preceding = {
+-    id: 'audit',
+-    format: 'audit@1',
+-    read() {
+-      Object.assign(original, {
+-        ...source.linked.contributors(w)[0],
+-        read: () => ({ revision: 0, value: {} }),
+-      })
+-      return { revision: 0, value: [] }
+-    },
+-  }
+-  assert.equal(
+-    take(
+-      await field.checkpoint(w, {
+-        ...slot,
+-        store,
+-        expected: 0,
+-        cursor: 0,
+-        seed: 42,
+-        contributors: [preceding, original],
+-      }),
+-    ),
+-    1,
+-  )
+-  const members = JSON.parse(take(await store.read(slot.key))!.text).members
+-  assert.equal(members[3].id, 'history')
+-  assert.equal(members[3].format, 'history@1')
+-  assert.deepEqual(JSON.parse(members[3].data), [42])
+-
+-  const receiver = {
+-    id: 'history',
+-    format: 'history@1',
+-    label: 'saved',
+-    prepare(value: unknown) {
+-      return { value: [this.label, value] }
+-    },
+-  }
+-  const recovered = take(
+-    await field.recover({
+-      ...slot,
+-      store,
+-      ...rates(2),
+-      participants: [
+-        {
+-          id: 'audit',
+-          format: 'audit@1',
+-          prepare(value) {
+-            receiver.id = 'moved'
+-            return { value }
+-          },
+-        },
+-        receiver,
+-      ],
+-    }),
+-  )
+-  t.after(() => recovered.world.dispose())
+-  assert.deepEqual(recovered.participants.history, ['saved', [42]])
+-})

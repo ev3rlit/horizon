@@ -1,0 +1,3014 @@
+diff --git a/docs/features/declaration-api/public-api.json b/docs/features/declaration-api/public-api.json
+--- a/docs/features/declaration-api/public-api.json
++++ b/docs/features/declaration-api/public-api.json
+@@ -4602,7 +4602,6 @@
+       "AssetEdge",
+       "AssetRef",
+       "ByteSource",
+-      "Changes",
+       "Coverage",
+       "DependencyPlan",
+       "Fence",
+@@ -4616,9 +4615,7 @@
+       "Page",
+       "PagePool",
+       "PageRequest",
+-      "Projection",
+       "Requirement",
+-      "Revision",
+       "Span",
+       "SpatialQuery",
+       "Supply",
+@@ -4636,17 +4633,15 @@
+       "allowsLate",
+       "atLeast",
+       "authorized",
+-      "changes",
+       "coverage",
+       "demand",
+       "gltfSources",
+       "match",
+-      "page",
+       "readiness",
+       "transformKey",
+       "valid"
+     ],
+-    "execute": ["interpolate", "queuePages", "revise"],
++    "execute": ["interpolate", "queuePages"],
+     "host": [
+       "ForkPort.advance",
+       "ForkPort.close",
+@@ -4667,8 +4662,7 @@
+       "pin",
+       "publish",
+       "release",
+-      "reserve",
+-      "rows"
++      "reserve"
+     ],
+     "schema": ["requirementSchema", "supplySchema"]
+   },
+@@ -5637,14 +5631,10 @@
+       "SurfacePlan",
+       "SurfacePoint",
+       "SurfaceReadings",
+-      "TileChange",
+       "TileEdit",
+-      "TileInput",
+       "TilePage",
+-      "TileRegion",
+       "TileSpec",
+       "TileSummary",
+-      "TileWork",
+       "TiledField",
+       "TransferAuthority",
+       "TransferBinding",
+@@ -9019,7 +9009,6 @@
+       "DisplayCut.matches",
+       "DisplayCut.value",
+       "Medium.valid",
+-      "Medium.work",
+       "Program.affected",
+       "Program.evaluate",
+       "Residency.accepts",
+@@ -9062,7 +9051,6 @@
+       "Measurement",
+       "Medium",
+       "MediumGrid",
+-      "MediumWindow",
+       "Offer",
+       "PageCost",
+       "Portion",
+diff --git a/packages/engine/src/field/distribution.ts b/packages/engine/src/field/distribution.ts
+--- a/packages/engine/src/field/distribution.ts
++++ b/packages/engine/src/field/distribution.ts
+@@ -86,9 +86,7 @@
+         for (let a = 0; a < 3; a++) {
+           const v = source[i + a + 4],
+             x = source[i + a] + v * seconds
+-          // Most positions remain in the same periodic cell. Keep the original
+-          // reduction at both endpoints (including signed zero) and on crossings.
+-          const y = Math.fround(x > 0 && x < sideM ? x : x - sideM * Math.floor(x / sideM))
++          const y = Math.fround(x - sideM * Math.floor(x / sideM))
+           if (!Number.isFinite(y) || y < 0 || y > sideM) reject('schema')
+           target[i + a] = y === sideM ? 0 : y
+           target[i + a + 4] = v
+diff --git a/packages/engine/src/field/tiles.ts b/packages/engine/src/field/tiles.ts
+--- a/packages/engine/src/field/tiles.ts
++++ b/packages/engine/src/field/tiles.ts
+@@ -5,8 +5,6 @@
+ import { unitSchema } from '../units/catalog.js'
+ import { attempt, EngineFault, issue, type Result } from '../result.js'
+ import { valid, type Observation } from '../observation/index.js'
+-import { registerTiles, resolveRevision } from '../observation/revisions.js'
+-import { sampleCount, type Samples } from './buffer.js'
+ import type { Triple } from './meaning.js'
+ import type { Provider } from './reader.js'
+ 
+@@ -34,23 +32,10 @@
+   }
+ >
+ export type FieldTile = Readonly<{ index: Triple; values: readonly number[] }>
+-/** Contiguous X-fast window in integer cell coordinates, detached on publication. */
+-export type TileRegion = Readonly<{ start: Triple; size: Triple; values: Samples }>
+-export type TileInput = readonly FieldTile[] | TileRegion
+-export type TileChange = Readonly<{ key: string; cells: 'all' | readonly number[] }>
+-export type TileWork = Readonly<{
+-  /** Input cells, numeric slots allocated and retained, changed cells and summary nodes written. */
+-  inspected: number
+-  allocated: number
+-  retained: number
+-  cells: number
+-  summaries: number
+-  changed: readonly TileChange[]
+-}>
+ export type TileEdit = Readonly<
+   Pick<TileSpec, 'scope' | 'at' | 'unit'> & {
+     baseRevision: number
+-    pages: TileInput
++    pages: readonly FieldTile[]
+     origin?: Triple
+   }
+ >
+@@ -75,7 +60,6 @@
+   pages: readonly FieldTile[]
+   /** Level zero is one tile. Each higher level joins up to eight siblings. */
+   levels: number
+-  work: TileWork
+   sample(point: Triple): Result<number>
+   summary(level: number, index: Triple): Result<TileSummary>
+   page(index: Triple): Result<TilePage>
+@@ -100,33 +84,25 @@
+   return r.value
+ }
+ type PartialSummary = { count: number; min: number; max: number; sum: number }
++// Only engine-owned frozen pages have entries. Neither the text nor the
++// original input array is kept alive by this map.
+ const reductions = new WeakMap<FieldTile, PartialSummary & { digest: string }>()
+ type Payload = { values: readonly number[]; text: string; summary: PartialSummary }
+-type Layout = {
+-  keys: string[]
+-  paths: Map<string, string[]>
+-  members: Map<string, string[]>[]
+-}
+-type State = {
+-  pages: ReadonlyMap<string, FieldTile>
+-  sums: ReadonlyMap<string, PartialSummary>[]
+-  layout: Layout
+-  token: object
+-}
+ 
+ function sameCells(source: readonly number[], prior: readonly number[]) {
+   if (source.length !== prior.length) return false
+   for (let i = 0; i < source.length; i++) if (!Object.is(source[i], prior[i])) return false
+   return true
+ }
+-
+-function payload(values: number[]): Payload {
++function payload(source: readonly number[]): Payload {
+   let min = Infinity,
+     max = -Infinity,
+     sum = 0
++  const values = new Array<number>(source.length)
+   for (let i = 0; i < values.length; i++) {
+-    const x = values[i]
++    const x = source[i]
+     if (!Number.isFinite(x)) fail('support')
++    values[i] = x
+     min = Math.min(min, x)
+     max = Math.max(max, x)
+     sum += x
+@@ -134,213 +110,39 @@
+   const text = JSON.stringify(values)
+   return { values: Object.freeze(values), text, summary: { min, max, sum, count: values.length } }
+ }
+-
+-// Store exact offsets for sparse edits. A fully changed page needs no offset list.
+-function difference(values: readonly number[], before?: readonly number[]) {
+-  if (!before) return 'all' as const
+-  if (values === before) return []
+-  let i = 0
+-  while (i < values.length && !Object.is(values[i], before[i])) i++
+-  if (i === values.length) return 'all' as const
+-  const changed = new Array<number>(i)
+-  for (let j = 0; j < i; j++) changed[j] = j
+-  for (++i; i < values.length; i++) if (!Object.is(values[i], before[i])) changed.push(i)
+-  return changed
+-}
+-
+-function region(
+-  input: TileRegion,
+-  spec: TileSpec,
+-  base: State | undefined,
+-  write: (index: Triple, cells: number[]) => void,
+-) {
+-  if (!input || typeof input !== 'object' || Reflect.ownKeys(input).length !== 3) fail('schema')
+-  for (const key of ['start', 'size', 'values']) {
+-    const d = Object.getOwnPropertyDescriptor(input, key)
+-    if (!d?.enumerable || !('value' in d)) fail('schema')
+-  }
+-  const { start, size, values } = input
+-  checkTree(start)
+-  checkTree(size)
+-  const { side, counts } = spec
+-  if (!Array.isArray(start) || !Array.isArray(size) || size.length !== 3) fail('axes')
+-  check(
+-    start,
+-    tuple((i) => side * counts[i]),
+-  )
+-  if (
+-    !axes.every(
+-      (i) => Number.isSafeInteger(size[i]) && size[i] > 0 && size[i] <= counts[i] * side - start[i],
+-    )
+-  )
+-    fail('axes')
+-  if (sampleCount(values, ['values']) !== size[0] * size[1] * size[2]) fail('support')
+-  const lo = tuple((i) => Math.floor(start[i] / side))
+-  const hi = tuple((i) => Math.ceil((start[i] + size[i]) / side))
+-  const total = side ** 3
+-  for (let z = lo[2]; z < hi[2]; z++)
+-    for (let y = lo[1]; y < hi[1]; y++)
+-      for (let x = lo[0]; x < hi[0]; x++) {
+-        const index: Triple = [x, y, z]
+-        const offset = tuple((i) => index[i] * side - start[i])
+-        const from = tuple((i) => Math.max(0, -offset[i]))
+-        const to = tuple((i) => Math.min(side, size[i] - offset[i]))
+-        const count = (to[0] - from[0]) * (to[1] - from[1]) * (to[2] - from[2])
+-        const old = base?.pages.get(address(index))
+-        if (count !== total && !old && spec.missing !== 'zero') fail('missing')
+-        if (total > 0xffffffff || (total > 250000 && count !== total && !old)) fail('capacity')
+-        // Delay allocation until a changed cell is found. Copy the old page
+-        // only on partial writes, never retain the mutable caller's buffer.
+-        let cells: number[] | undefined
+-        if (!old) {
+-          cells = new Array<number>(total)
+-          if (count !== total) cells.fill(0)
+-        }
+-        for (let k = from[2]; k < to[2]; k++)
+-          for (let j = from[1]; j < to[1]; j++) {
+-            const src = offset[0] + size[0] * (offset[1] + j + size[1] * (offset[2] + k))
+-            const dst = side * (j + side * k)
+-            for (let i = from[0]; i < to[0]; i++) {
+-              const v = values[src + i]
+-              if (!cells) {
+-                if (Object.is(old!.values[dst + i], v)) continue
+-                if (count === total) {
+-                  cells = new Array<number>(total)
+-                  for (let p = 0; p < dst + i; p++) cells[p] = old!.values[p]
+-                } else cells = old!.values.slice()
+-              }
+-              cells[dst + i] = v
+-            }
+-          }
+-        if (cells) write(index, cells)
+-      }
+-  return size[0] * size[1] * size[2]
+-}
+-
+-function layoutOf(pages: ReadonlyMap<string, FieldTile>, levels: number): Layout {
+-  const ordered = [...pages.values()].sort(
+-    (a, b) => a.index[2] - b.index[2] || a.index[1] - b.index[1] || a.index[0] - b.index[0],
+-  )
+-  const members = Array.from({ length: levels }, () => new Map<string, string[]>())
+-  const paths = new Map<string, string[]>()
+-  const keys = ordered.map(({ index }) => {
+-    const key = address(index)
+-    paths.set(
+-      key,
+-      members.map((groups, level) => {
+-        const group = address(tuple((i) => Math.floor(index[i] / 2 ** level)))
+-        let leaves = groups.get(group)
+-        if (!leaves) groups.set(group, (leaves = []))
+-        leaves.push(key)
+-        return group
+-      }),
+-    )
+-    return key
++function parsePages(input: readonly FieldTile[], spec: TileSpec) {
++  const seen = new Set<string>()
++  if (!Array.isArray(input)) fail('schema')
++  // Repeated tiles (e.g. empty regions) may share a frozen payload. Limit
++  // comparisons to the preceding payload in this batch, never a global cache.
++  let prior: Payload | undefined
++  return input.map((page: FieldTile) => {
++    const owned = reductions.has(page)
++    if (!owned) checkTree(page)
++    check(page.index, spec.counts)
++    const key = address(page.index)
++    if (seen.has(key)) fail('overlap')
++    seen.add(key)
++    if (!Array.isArray(page.values) || page.values.length !== spec.side ** 3) fail('support')
++    if (owned) return page
++    if (!prior || !sameCells(page.values, prior.values)) prior = payload(page.values)
++    const index = Object.freeze(tuple((i) => page.index[i]))
++    const result = Object.freeze({ index, values: prior.values })
++    // Preserve the original JSON.stringify({ index, values }) bytes and hash
++    // each address independently, even when the values are identical.
++    const text = '{"index":' + JSON.stringify(index) + ',"values":' + prior.text + '}'
++    reductions.set(result, { ...prior.summary, digest: digest(text) })
++    return result
+   })
+-  return { keys, paths, members }
+-}
+-
+-// Recompute dirty ancestors in the same canonical leaf order as a full build.
+-// Subtracting the old sum would accumulate roundoff and lose min/max information.
+-function reducePages(
+-  pages: ReadonlyMap<string, FieldTile>,
+-  layout: Layout,
+-  changed: readonly TileChange[],
+-  base?: State,
+-) {
+-  let writes = 0
+-  const sums = layout.members.map((groups, level) => {
+-    if (!changed.length && base) return base.sums[level]
+-    const full = !base || changed.length === pages.size
+-    const dirty = full ? groups.keys() : new Set(changed.map((c) => layout.paths.get(c.key)![level]))
+-    const sums = new Map<string, PartialSummary>(full ? undefined : base.sums[level])
+-    for (const group of dirty) {
+-      let min = Infinity,
+-        max = -Infinity,
+-        sum = 0,
+-        count = 0
+-      for (const key of groups.get(group)!) {
+-        const v = reductions.get(pages.get(key)!)!
+-        min = Math.min(min, v.min)
+-        max = Math.max(max, v.max)
+-        count += v.count
+-        sum += v.sum
+-        if (!Number.isFinite(sum)) fail('capacity')
+-      }
+-      sums.set(group, { min, max, sum, count })
+-      writes++
+-    }
+-    return sums
+-  })
+-  return { sums, writes }
+-}
+-
+-function update(input: TileInput, spec: TileSpec, levels: number, base?: State) {
+-  let prior: Payload | undefined
+-  let pages: Map<string, FieldTile> | undefined
+-  const changed: TileChange[] = []
+-  let inspected = 0,
+-    allocated = 0,
+-    retained = 0,
+-    cells = 0
+-  function store(index: Triple, source: readonly number[], owned?: FieldTile, gathered?: number[]) {
+-    const key = address(index)
+-    const old = base?.pages.get(key)
+-    const delta = difference(source, old?.values)
+-    if (delta !== 'all' && !delta.length) return
+-    cells += delta === 'all' ? source.length : delta.length
+-    changed.push(Object.freeze({ key, cells: delta === 'all' ? delta : Object.freeze(delta) }))
+-    let page = owned
+-    if (!page) {
+-      if (!prior || !sameCells(source, prior.values)) {
+-        if (!gathered) allocated += source.length
+-        prior = payload(gathered ?? Array.from(source))
+-        retained += source.length
+-      }
+-      const detached = Object.freeze(tuple((i) => index[i]))
+-      page = Object.freeze({ index: detached, values: prior.values })
+-      const text = '{"index":' + JSON.stringify(detached) + ',"values":' + prior.text + '}'
+-      reductions.set(page, { ...prior.summary, digest: digest(text) })
+-    }
+-    ;(pages ??= new Map(base?.pages)).set(key, page)
+-  }
+-  if (Array.isArray(input)) {
+-    const seen = new Set<string>()
+-    for (const page of input as readonly FieldTile[]) {
+-      const owned = reductions.has(page)
+-      if (!owned) checkTree(page)
+-      check(page.index, spec.counts)
+-      const key = address(page.index)
+-      if (seen.has(key)) fail('overlap')
+-      seen.add(key)
+-      if (!Array.isArray(page.values) || page.values.length !== spec.side ** 3) fail('support')
+-      inspected += page.values.length
+-      store(page.index, page.values, owned ? page : undefined)
+-    }
+-  } else {
+-    inspected = region(input as TileRegion, spec, base, (index, data) => {
+-      allocated += data.length
+-      store(index, data, undefined, data)
+-    })
+-  }
+-  const next: ReadonlyMap<string, FieldTile> = pages ?? base?.pages ?? new Map()
+-  const layout = base && next.size === base.pages.size ? base.layout : layoutOf(next, levels)
+-  const { sums, writes } = reducePages(next, layout, changed, base)
+-  const work = Object.freeze({
+-    inspected,
+-    allocated,
+-    retained,
+-    cells,
+-    summaries: writes,
+-    changed: Object.freeze(changed),
+-  })
+-  return { pages: next, sums, layout, work }
+-}
+-
+-function assemble(raw: TileSpec, initial: TileInput, base?: State): TiledField {
++}
++function assemble(
++  raw: TileSpec,
++  initial: readonly FieldTile[],
++  base?: ReadonlyMap<string, FieldTile>,
++): TiledField {
+   checkTree(raw)
+   const spec = freeze(specSchema.parse(raw))
+-  const { side, cellM, origin, counts } = spec
++  const { side, cellM, origin, counts, unit } = spec
+   const width = side * cellM
+   const end = tuple((i) => origin[i] + width * counts[i])
+   if (
+@@ -350,24 +152,33 @@
+     )
+   )
+     fail('capacity')
++  const pages = new Map(base)
++  for (const page of parsePages(initial, spec)) pages.set(address(page.index), page)
++  // A canonical traversal makes the reduction independent of arrival order.
++  const ordered = Object.freeze(
++    [...pages.values()].sort(
++      (a, b) => a.index[2] - b.index[2] || a.index[1] - b.index[1] || a.index[0] - b.index[0],
++    ),
++  )
+   const levels = 1 + Math.ceil(Math.log2(Math.max(...counts)))
+-  return project(spec, levels, end, update(initial, spec, levels, base), base?.token)
+-}
+-function project(
+-  spec: TileSpec,
+-  levels: number,
+-  end: Triple,
+-  state: ReturnType<typeof update>,
+-  parent?: object,
+-): TiledField {
+-  const { side, counts, origin, unit, cellM } = spec
+-  const { pages, work, sums, layout } = state
+-  const width = side * cellM
+-  const ordered = Object.freeze(layout.keys.map((key) => pages.get(key)!))
+   const reference = Object.freeze({
+     spec,
+     digest: digest(JSON.stringify(ordered.map((page) => reductions.get(page)!.digest))),
+   })
++  const sums = Array.from({ length: levels }, () => new Map<string, PartialSummary>())
++  for (const page of ordered) {
++    const { min, max, sum } = reductions.get(page)!
++    for (let level = 0; level < levels; level++) {
++      const key = address(tuple((i) => Math.floor(page.index[i] / 2 ** level)))
++      const summary = sums[level].get(key) ?? { min: Infinity, max: -Infinity, sum: 0, count: 0 }
++      summary.min = Math.min(min, summary.min)
++      summary.max = Math.max(max, summary.max)
++      summary.count += page.values.length
++      summary.sum += sum
++      if (!Number.isFinite(summary.sum)) fail('capacity')
++      sums[level].set(key, summary)
++    }
++  }
+   function lookup(index: Triple) {
+     check(index, counts)
+     const page = pages.get(address(index))
+@@ -393,7 +204,6 @@
+     reference,
+     pages: ordered,
+     levels,
+-    work,
+     sample,
+     summary(level, index) {
+       return attempt(() => {
+@@ -448,7 +258,7 @@
+             originRevision: spec.originRevision + (moved ? 1 : 0),
+           },
+           change.pages,
+-          { pages, layout, sums, token },
++          pages,
+         )
+       })
+     },
+@@ -461,9 +271,7 @@
+           observation.generation !== spec.scope.generation
+         )
+           fail('authority')
+-        const pinned = resolveRevision(observation, channel)
+         if (
+-          (pinned && pinned.tiles !== result) ||
+           observation.at !== spec.at ||
+           observation.revision !== spec.revision ||
+           observation.originRevision !== spec.originRevision ||
+@@ -485,16 +293,10 @@
+       })
+     },
+   }
+-  const token = registerTiles(
+-    result,
+-    pages,
+-    Object.freeze(work.changed.map((c) => c.key).sort()),
+-    parent,
+-  )
+   return Object.freeze(result)
+ }
+ 
+ /** A sparse, immutable cell-mean projection. Missing tiles are unknown unless the source declares zero. */
+-export function tiles(spec: TileSpec, pages: TileInput): Result<TiledField> {
++export function tiles(spec: TileSpec, pages: readonly FieldTile[]): Result<TiledField> {
+   return attempt(() => assemble(spec, pages), 'compile', 'field.schema')
+ }
+diff --git a/packages/engine/src/observation/directory.ts b/packages/engine/src/observation/directory.ts
+deleted file mode 100644
+--- a/packages/engine/src/observation/directory.ts
++++ /dev/null
+@@ -1,38 +0,0 @@
+-/** An immutable key directory. A publication clones the small top level and
+- * only the buckets written by that batch. No ancestor chain is retained. */
+-type Bucket = ReadonlyMap<string, unknown>
+-const slot = (key: string) => {
+-  let hash = 0
+-  for (let i = 0; i < key.length; i++) hash = Math.imul(hash, 31) + key.charCodeAt(i)
+-  return hash & 255
+-}
+-export class Directory {
+-  constructor(
+-    private readonly buckets: readonly (Bucket | undefined)[] = [],
+-    readonly size = 0,
+-  ) {}
+-  get(key: string) {
+-    return this.buckets[slot(key)]?.get(key)
+-  }
+-  has(key: string) {
+-    return this.buckets[slot(key)]?.has(key) ?? false
+-  }
+-  *keys() {
+-    for (const b of this.buckets) if (b) yield* b.keys()
+-  }
+-  with(changes: ReadonlyMap<string, unknown>) {
+-    if (!changes.size) return this
+-    const buckets = this.buckets.slice()
+-    let size = this.size
+-    for (const [key, value] of changes) {
+-      const i = slot(key)
+-      if (buckets[i] === this.buckets[i]) buckets[i] = new Map(buckets[i])
+-      const b = buckets[i] as Map<string, unknown>
+-      const before = b.size
+-      if (value === undefined) b.delete(key)
+-      else b.set(key, value)
+-      size += b.size - before
+-    }
+-    return new Directory(buckets, size)
+-  }
+-}
+diff --git a/packages/engine/src/observation/index.ts b/packages/engine/src/observation/index.ts
+--- a/packages/engine/src/observation/index.ts
++++ b/packages/engine/src/observation/index.ts
+@@ -4,16 +4,6 @@
+ import { snapshot } from '../cinematic/data.js'
+ import { fail, ok, type Result } from '../cinematic/result.js'
+ import { authorized, type Span, type Grant } from './grant.js'
+-import { attach, detach, projection } from './revisions.js'
+-export {
+-  revise,
+-  rows,
+-  page,
+-  changes,
+-  type Projection,
+-  type Revision,
+-  type Changes,
+-} from './revisions.js'
+ export * from './pages.js'
+ export * from './assets.js'
+ export * from './match.js'
+@@ -80,21 +70,12 @@
+   const fields = Object.freeze([...new Set(q.fields ?? grant.fields)])
+   if (fields.some((f) => !grant.fields.includes(f))) return fail('authority')
+   const entries: [string, unknown][] = []
+-  const revisions = new Map<string, NonNullable<ReturnType<typeof projection>>>()
+   const deps = new Set<string>()
+   for (const f of fields) {
+     const d = Object.getOwnPropertyDescriptor(q.values, f)
+     if (!d || !('value' in d)) return fail('missing', [f])
+     try {
+-      const entry = projection(d.value)
+-      if (entry) {
+-        const s = entry.stamp
+-        if (s.scope !== q.scope || s.generation !== q.generation) return fail('generation', [f])
+-        if (s.at !== q.at || s.revision !== q.revision || s.originRevision !== (q.originRevision ?? 0))
+-          return fail('range', [f])
+-        revisions.set(f, entry)
+-        entries.push([f, entry.descriptor])
+-      } else entries.push([f, snapshot(d.value)])
++      entries.push([f, snapshot(d.value)])
+     } catch {
+       return fail('schema', [f])
+     }
+@@ -132,11 +113,9 @@
+     valid: () => open && grant.valid(),
+     release: () => {
+       open = false
+-      detach(out)
+     },
+   })
+   receipts.add(out)
+-  attach(out, revisions)
+   return ok(out)
+ }
+ 
+diff --git a/packages/engine/src/observation/revisions.ts b/packages/engine/src/observation/revisions.ts
+deleted file mode 100644
+--- a/packages/engine/src/observation/revisions.ts
++++ /dev/null
+@@ -1,266 +0,0 @@
+-import { snapshot } from '../cinematic/data.js'
+-import { fail, ok, type Result } from '../cinematic/result.js'
+-import { connectChanges, type ChangeSource } from '../composition/change-set.js'
+-import { Directory } from './directory.js'
+-import { sameData } from '../declarations.js'
+-import type { TiledField } from '../field/tiles.js'
+-import type { Observation, ObservationQuery } from './index.js'
+-
+-type Stamp = Readonly<
+-  Pick<ObservationQuery, 'scope' | 'generation' | 'at' | 'revision'> & {
+-    originRevision?: number
+-  }
+->
+-/** Owner's immutable projection handle. A serialized descriptor is not a handle. */
+-export type Projection = Required<Stamp> & Readonly<{ count: number }>
+-export type Revision = Stamp &
+-  Readonly<{
+-    previous?: Projection
+-    write?: Readonly<Record<string, unknown>>
+-    remove?: readonly string[]
+-  }>
+-export type Changes = Readonly<{
+-  /** Full enumerates all extant keys. A delta also enumerates deleted keys. */
+-  full: boolean
+-  keys: readonly string[]
+-}>
+-
+-type Entry = Readonly<{
+-  stamp: Required<Stamp>
+-  descriptor: object
+-  pages: ReadonlyMap<string, unknown> | Directory
+-  rows?: boolean
+-  token: object
+-  parent?: object
+-  changed: readonly string[]
+-  tiles?: TiledField
+-}>
+-// The key is a capability issued by an owner, never an externally supplied
+-// "immutable" flag. A parent token has no link back to its pages or ancestors.
+-const issued = new WeakMap<object, Entry>()
+-const pinned = new WeakMap<Observation, ReadonlyMap<string, Entry>>()
+-
+-export function registerTiles(
+-  tiles: TiledField,
+-  pages: ReadonlyMap<string, unknown>,
+-  changed: readonly string[],
+-  parent?: object,
+-) {
+-  const { scope, revision, at, originRevision } = tiles.spec
+-  const token = Object.freeze({})
+-  issued.set(tiles, {
+-    stamp: { scope: scope.id, generation: scope.generation, at, revision, originRevision },
+-    descriptor: tiles.reference,
+-    pages,
+-    changed,
+-    parent,
+-    token,
+-    tiles,
+-  })
+-  return token
+-}
+-
+-export function projection(value: unknown) {
+-  return issued.get(value as object)
+-}
+-export function attach(read: Observation, entries: ReadonlyMap<string, Entry>) {
+-  if (entries.size) pinned.set(read, entries)
+-}
+-export function detach(read: Observation) {
+-  pinned.delete(read)
+-}
+-export function resolveRevision(read: Observation, field: string) {
+-  const entry = pinned.get(read)?.get(field)
+-  return entry && read.valid() ? entry : undefined
+-}
+-
+-function publish(
+-  stamp: Required<Stamp>,
+-  pages: Directory,
+-  changed: string[],
+-  parent?: object,
+-  rows = false,
+-) {
+-  const descriptor = Object.freeze({ ...stamp, count: pages.size })
+-  const handle = Object.freeze({ ...descriptor })
+-  issued.set(handle, {
+-    stamp,
+-    descriptor,
+-    pages,
+-    token: Object.freeze({}),
+-    parent,
+-    rows,
+-    changed: Object.freeze(changed.sort()),
+-  })
+-  return handle
+-}
+-
+-/** Follow committed rows on their revision clock. Each key is JSON.stringify(row ID)
+- * so numeric IDs remain distinct from strings. A page contains the row and its order. */
+-export function rows(
+-  source: ChangeSource,
+-  scope: string,
+-  generation: number,
+-): Result<
+-  Readonly<{
+-    current(): Result<Projection>
+-    release(): void
+-  }>
+-> {
+-  if (typeof scope !== 'string' || !scope.trim() || !Number.isSafeInteger(generation) || generation < 0)
+-    return fail('schema')
+-  let current: Projection | undefined
+-  try {
+-    const connection = connectChanges(
+-      source,
+-      {
+-        prepare({ revision, changes }) {
+-          const base = current && issued.get(current)
+-          const delta = new Map<string, unknown>()
+-          for (const { id, after } of changes) delta.set(JSON.stringify(id), after)
+-          const pages = ((base?.pages as Directory | undefined) ?? new Directory()).with(delta)
+-          const next = publish(
+-            { scope, generation, revision, at: revision, originRevision: 0 },
+-            pages,
+-            [...delta.keys()],
+-            base?.token,
+-            true,
+-          )
+-          return {
+-            install() {
+-              current = next
+-            },
+-            notify() {},
+-          }
+-        },
+-        close() {
+-          current = undefined
+-        },
+-      },
+-      { rowsOnly: true },
+-    )
+-    const unsubscribe = connection.release
+-    return ok(
+-      Object.freeze({
+-        current: () => (current ? ok(current) : fail('authority')),
+-        release() {
+-          unsubscribe()
+-          current = undefined
+-        },
+-      }),
+-    )
+-  } catch {
+-    return fail('authority')
+-  }
+-}
+-
+-/** Publish one atomic revision. Detach untrusted writes exactly once, before sharing. */
+-export function revise(input: Revision): Result<Projection> {
+-  try {
+-    if (
+-      !input ||
+-      typeof input !== 'object' ||
+-      Array.isArray(input) ||
+-      ![Object.prototype, null].includes(Object.getPrototypeOf(input))
+-    )
+-      return fail('schema')
+-    for (const key of Reflect.ownKeys(input)) {
+-      const d = Object.getOwnPropertyDescriptor(input, key)
+-      if (
+-        typeof key !== 'string' ||
+-        !d?.enumerable ||
+-        !('value' in d) ||
+-        ![
+-          'scope',
+-          'generation',
+-          'revision',
+-          'at',
+-          'originRevision',
+-          'previous',
+-          'write',
+-          'remove',
+-        ].includes(key)
+-      )
+-        return fail('schema')
+-    }
+-    const { scope, generation, revision, at, originRevision = 0, previous } = input
+-    if (
+-      typeof scope !== 'string' ||
+-      !scope.trim() ||
+-      ![generation, revision, at, originRevision].every((n) => Number.isSafeInteger(n) && n >= 0)
+-    )
+-      return fail('schema')
+-    const prior = previous === undefined ? undefined : issued.get(previous)
+-    if (previous !== undefined && (!prior || prior.tiles || prior.rows)) return fail('authority')
+-    if (prior) {
+-      const s = prior.stamp
+-      if (scope !== s.scope || generation !== s.generation) return fail('generation')
+-      if (revision !== s.revision + 1 || at < s.at || originRevision < s.originRevision)
+-        return fail('range')
+-    }
+-    const write = snapshot(input.write === undefined ? {} : input.write)
+-    const remove = snapshot(input.remove === undefined ? [] : input.remove)
+-    if (!write || typeof write !== 'object' || Array.isArray(write) || !Array.isArray(remove))
+-      return fail('schema')
+-    const base = prior ? (prior.pages as Directory) : new Directory()
+-    const delta = new Map<string, unknown>()
+-    for (const key of remove) {
+-      if (
+-        typeof key !== 'string' ||
+-        !key ||
+-        Object.hasOwn(write, key) ||
+-        !base.has(key) ||
+-        delta.has(key)
+-      )
+-        return fail('range')
+-      delta.set(key, undefined)
+-    }
+-    for (const [key, value] of Object.entries(write)) {
+-      if (!key) return fail('schema')
+-      if (base.has(key) && sameData(value, base.get(key))) continue
+-      delta.set(key, value)
+-    }
+-    const stamp = { scope, generation, at, revision, originRevision }
+-    return ok(publish(stamp, base.with(delta), [...delta.keys()], prior?.token))
+-  } catch {
+-    return fail('schema')
+-  }
+-}
+-
+-/** Read one immutable page without reconstructing other pages or replaying a log. */
+-export function page(read: Observation, field: string, key: string): Result<unknown> {
+-  const entry = resolveRevision(read, field)
+-  if (!entry) return fail('authority', [field])
+-  if (typeof key !== 'string' || !key) return fail('schema')
+-  if (!entry.pages.has(key)) return fail('missing', [field, key])
+-  return ok(entry.pages.get(key))
+-}
+-
+-/** Compare authenticated projections. Missing history requires the current full projection. */
+-export function changes(
+-  previous: Observation | undefined,
+-  read: Observation,
+-  field: string,
+-): Result<Changes> {
+-  const entry = resolveRevision(read, field)
+-  if (!entry) return fail('authority', [field])
+-  const before = previous && resolveRevision(previous, field)
+-  if (previous && !before) return fail('authority', [field])
+-  if (
+-    previous &&
+-    before &&
+-    previous.source === read.source &&
+-    previous.producerClock === read.producerClock &&
+-    previous.frameOfReference === read.frameOfReference &&
+-    previous.originRevision === read.originRevision &&
+-    (entry.parent === before.token || entry.token === before.token)
+-  ) {
+-    return ok(
+-      Object.freeze({
+-        full: false,
+-        keys: entry.token === before.token ? Object.freeze([]) : entry.changed,
+-      }),
+-    )
+-  }
+-  return ok(Object.freeze({ full: true, keys: Object.freeze([...entry.pages.keys()].sort()) }))
+-}
+diff --git a/packages/rendering/src/engine.ts b/packages/rendering/src/engine.ts
+--- a/packages/rendering/src/engine.ts
++++ b/packages/rendering/src/engine.ts
+@@ -14,7 +14,7 @@
+ export { checkConnection } from '../../engine/src/composition/ports'
+ export { portSchema } from '../../engine/src/composition/schema'
+ export { checkTree } from '../../engine/src/declarations'
+-export { compileField, type FieldPlan, type FieldTile } from '../../engine/src/field/index'
++export { compileField, type FieldPlan } from '../../engine/src/field/index'
+ export { jitteredGrid, type Area } from '../../engine/src/modeling/placement'
+ export * as operation from '../../engine/src/operation/index'
+ export type { ModelArtifact, ArtifactMesh, ArtifactInstance } from '../../engine/src/modeling/artifact'
+@@ -36,6 +36,5 @@
+ } from '../../engine/src/modeling/index'
+ 
+ export * as observation from '../../engine/src/observation/index'
+-export { resolveRevision } from '../../engine/src/observation/revisions'
+ export { field, type VolumeField } from '../../engine/src/field/index'
+ export { digest } from '../../engine/src/cinematic/data'
+diff --git a/packages/rendering/src/representation/device-host.ts b/packages/rendering/src/representation/device-host.ts
+--- a/packages/rendering/src/representation/device-host.ts
++++ b/packages/rendering/src/representation/device-host.ts
+@@ -5,7 +5,6 @@
+ import * as points from './points'
+ import * as statistics from './statistics'
+ import * as voxel from './voxel'
+-import { ancestry } from './tile-medium'
+ 
+ const channels = ['coverage', 'color', 'slope'] as const
+ type Channel = (typeof channels)[number]
+@@ -126,31 +125,7 @@
+ type State = {
+   current?: Selection
+   points?: Cached<readonly Batch[]>
+-  density?: Cached<voxel.Block> & { uploaded?: Float32Array }
+-}
+-
+-// Match the WebGL storage texel (four words) on both devices. Merge short
+-// holes, then bound command overhead for fragmented or dense edits.
+-function ranges(now: Float32Array, before: Float32Array) {
+-  const spans: [number, number][] = []
+-  let end = -1,
+-    total = 0
+-  for (let i = 0; i < now.length; i++) {
+-    if (Object.is(now[i], before[i])) continue
+-    const lo = i - (i % 4),
+-      hi = Math.min(lo + 4, now.length)
+-    if (end >= 0 && lo - end <= 32) {
+-      spans[spans.length - 1][1] = hi
+-      total += hi - end
+-    } else {
+-      spans.push([lo, hi])
+-      total += hi - lo
+-    }
+-    if (spans.length > 64 || total * 2 >= now.length) return undefined
+-    end = hi
+-    i = hi - 1
+-  }
+-  return spans
++  density?: Cached<voxel.Block>
+ }
+ 
+ const state = (c: HostContext) => c.state('view', (): State => ({}))
+@@ -276,40 +251,12 @@
+         const s = state(c)
+         const generation = c.generation('sampled.density')
+         c.measure('render.sampled.cells', block.density.length)
+-        if (generation !== null && generation === s.density?.generation && block === s.density.source)
+-          return
+-        const prior = s.density
+-        const next = ancestry(block)
+-        const shadow = prior?.uploaded
+-        const matched =
+-          next?.parent &&
+-          prior &&
+-          generation !== null &&
+-          generation === prior.generation &&
+-          next.parent === ancestry(prior.source)?.identity &&
+-          shadow?.length === block.density.length
+-        const spans = matched && shadow ? ranges(block.density, shadow) : undefined
++        if (generation === s.density?.generation && block === s.density.source) return
+         s.density = undefined
+-        const writes = spans ?? [[0, block.density.length]]
+-        // A detached sampled() result is editable before submission. Compare
+-        // against the bytes actually accepted, independent of the caller's copy.
+-        const uploaded = next
+-          ? matched && shadow
+-            ? shadow
+-            : new Float32Array(block.density.length)
+-          : undefined
+-        let bytes = 0
+-        for (const [lo, hi] of writes) {
+-          const data =
+-            lo === 0 && hi === block.density.length ? block.density : block.density.subarray(lo, hi)
+-          c.writeBuffer('sampled.density', lo * 4, data)
+-          uploaded?.set(data, lo)
+-          bytes += data.byteLength
+-        }
+-        c.measure('render.sampled.densityBytes', bytes)
+-        c.measure('render.sampled.densityWrites', writes.length)
++        c.writeBuffer('sampled.density', 0, block.density)
++        c.measure('render.sampled.densityBytes', block.density.byteLength)
+         c.afterSubmit(() => {
+-          s.density = { source: block, generation, uploaded }
++          s.density = { source: block, generation }
+         })
+       },
+     },
+diff --git a/packages/rendering/src/representation/field.ts b/packages/rendering/src/representation/field.ts
+--- a/packages/rendering/src/representation/field.ts
++++ b/packages/rendering/src/representation/field.ts
+@@ -8,7 +8,6 @@
+ import { version } from './planner'
+ import type { SampledFrame } from './device-host'
+ import * as voxel from './voxel'
+-import { projector, TileMedium, type MediumWindow } from './tile-medium'
+ 
+ const vec = z.tuple([z.number(), z.number(), z.number()])
+ // Validate and detach together. A provider may also receive an ordinary,
+@@ -57,7 +56,6 @@
+     }
+   },
+   ({ band }, [input]) => {
+-    if (input instanceof TileMedium) return input.acquire(band)
+     const parsed = mediumSchema.safeParse(input)
+     if (!parsed.success || parsed.data.band !== band)
+       fail(
+@@ -93,21 +91,15 @@
+     { [key]: { provides: ['medium'], conditions: { band } } },
+     { 'field.extinction@1': extinction },
+   )
+-  const windows = projector(key, band.trim())
+-  const bind = (read: observation.Observation, window?: MediumWindow) => {
++  return (read: observation.Observation) => {
+     check(read, key)
+-    const tiled = window === undefined ? undefined : windows.bind(read, window)
+     let cache: voxel.Block | undefined
+     let released = false
+     const valid = () => !released && observation.valid(read)
+     const block = () => {
+       if (released) fail('authority', [key], 'Released optical field.', {}, 'runtime')
+       check(read, key)
+-      return (cache ??= program.evaluate(
+-        read,
+-        [output],
+-        tiled ? () => tiled : undefined,
+-      )[0] as voxel.Block)
++      return (cache ??= program.evaluate(read, [output])[0] as voxel.Block)
+     }
+     return Object.freeze({
+       version: Object.freeze(version(read)),
+@@ -115,21 +107,7 @@
+       valid,
+       release() {
+         released = true
+-        tiled?.release()
+         cache = undefined
+-      },
+-      /** Work on the private optical projection, excluding detached exports and image pixels. */
+-      work() {
+-        const b = block()
+-        return (
+-          tiled?.work() ??
+-          Object.freeze({
+-            full: true,
+-            evaluated: b.density.length,
+-            copiedBytes: 0,
+-            allocatedBytes: b.density.byteLength + b.states.byteLength,
+-          })
+-        )
+       },
+       trace(ray: Ray, maxM?: number) {
+         return voxel.integrate(block(), ray, maxM)
+@@ -137,9 +115,7 @@
+       /** Return a detached display projection. The renderer can reuse this for the life of the pin. */
+       sampled(radiance: Vec3 = [0, 0, 0]): SampledFrame {
+         const b = block()
+-        const copy = voxel.block(b)
+-        tiled?.detach(copy)
+-        return { valid, volume: { block: copy, radiance } }
++        return { valid, volume: { block: voxel.block(b), radiance } }
+       },
+       /** Orthographic +X through the entire YZ footprint. Top row is high Y.
+        * Distances from the entrance face stop the ray at its first opaque hit. */
+@@ -163,7 +139,7 @@
+         const [nx, ny, nz] = b.size
+         const transmission = new Float64Array(width * height)
+         // All rays terminating beyond the volume share one complete column integral.
+-        const columns = tiled?.columns(ny * nz) ?? new Float64Array(ny * nz).fill(-1)
++        const columns = new Float64Array(ny * nz).fill(-1)
+         const extent = nx * b.cellM
+         for (let y = 0, i = 0; y < height; y++) {
+           const j = Math.floor(((height - y - 0.5) * ny) / height)
+@@ -189,7 +165,6 @@
+       },
+     })
+   }
+-  return Object.assign(bind, { clear: windows.clear })
+ }
+ 
+ export type Medium = ReturnType<ReturnType<typeof prepareMedium>>
+diff --git a/packages/rendering/src/representation/index.ts b/packages/rendering/src/representation/index.ts
+--- a/packages/rendering/src/representation/index.ts
++++ b/packages/rendering/src/representation/index.ts
+@@ -11,5 +11,4 @@
+ export * from './providers'
+ export * from './stream'
+ export { medium, prepareMedium, extinction, type Medium, type MediumGrid } from './field'
+-export type { MediumWindow } from './tile-medium'
+ export type { Publication } from './session'
+diff --git a/packages/rendering/src/representation/tile-medium.ts b/packages/rendering/src/representation/tile-medium.ts
+deleted file mode 100644
+--- a/packages/rendering/src/representation/tile-medium.ts
++++ /dev/null
+@@ -1,190 +0,0 @@
+-import { z } from 'zod'
+-import { resolveRevision, type FieldTile, type observation } from '../engine'
+-import { fail } from '../ir/fault'
+-import type { Vec3 } from '../scene/types'
+-import { count } from './voxel-grid'
+-import * as voxel from './voxel'
+-
+-const cell = z.int().nonnegative()
+-const span = z.int().positive()
+-const schema = z.strictObject({
+-  start: z.tuple([cell, cell, cell]),
+-  size: z.tuple([span, span, span]),
+-  band: z.string().trim().min(1),
+-  coefficient: z.number().nonnegative().optional(),
+-})
+-/** X-fast cell window. Supply m²/kg for a mass density and omit it for extinction. */
+-export type MediumWindow = Readonly<{ start: Vec3; size: Vec3; band: string; coefficient?: number }>
+-type Work = Readonly<{ full: boolean; evaluated: number; copiedBytes: number; allocatedBytes: number }>
+-type Storage = { block: voxel.Block; readers: number; columns?: Float64Array }
+-type Projected = { identity: object; parent?: object; storage: Storage; work: Work }
+-type Cached = { token: object; condition: string; value: Projected }
+-
+-// Detached display frames carry only opaque ancestry. Never infer compatibility
+-// from a revision number, a serialized descriptor or a caller-supplied flag.
+-const lineage = new WeakMap<voxel.Block, { identity: object; parent?: object }>()
+-export function ancestry(block: voxel.Block) {
+-  return lineage.get(block)
+-}
+-
+-export class TileMedium {
+-  private result?: Projected
+-  constructor(
+-    readonly band: string,
+-    private readonly project: () => Projected,
+-  ) {}
+-  acquire(band: string) {
+-    if (band !== this.band) fail('representationConditions', ['band'], 'Incorrect optical band.')
+-    if (!this.result) {
+-      this.result = this.project()
+-      this.result.storage.readers++
+-    }
+-    return this.result.storage.block
+-  }
+-  columns(n: number) {
+-    return (this.result!.storage.columns ??= new Float64Array(n).fill(-1))
+-  }
+-  work() {
+-    return this.result!.work
+-  }
+-  detach(copy: voxel.Block) {
+-    const { identity, parent } = this.result!
+-    lineage.set(copy, { identity, parent })
+-  }
+-  release() {
+-    if (this.result) this.result.storage.readers--
+-    this.result = undefined
+-  }
+-}
+-
+-function invalid(): never {
+-  fail(
+-    'representationConditions',
+-    ['medium'],
+-    'Supply a permitted cell window with consistent units and band.',
+-  )
+-}
+-
+-/** Keep at most one private working set per prepared evaluator. The cache has
+- * no reference to an observation, grant, source page or earlier working set. */
+-export function projector(key: string, band: string) {
+-  let last: Cached | undefined
+-  function bind(read: observation.Observation, input: MediumWindow) {
+-    const parsed = schema.safeParse(input)
+-    if (!parsed.success || parsed.data.band !== band) invalid()
+-    const { start, size, coefficient } = parsed.data
+-    const condition = JSON.stringify([
+-      read.source,
+-      read.producerClock,
+-      read.frameOfReference,
+-      read.originRevision,
+-      start,
+-      size,
+-      coefficient,
+-    ])
+-    return new TileMedium(band, () => {
+-      const entry = resolveRevision(read, key)
+-      if (!entry?.tiles) invalid()
+-      const { spec, work } = entry.tiles
+-      const { side, cellM, counts, unit } = spec
+-      if (
+-        (unit === 'kg/m^3' ? coefficient === undefined : unit !== '1/m' || coefficient !== undefined) ||
+-        size.some((v, i) => v > side * counts[i] - start[i])
+-      )
+-        invalid()
+-      const scale = coefficient ?? 1
+-      const origin: Vec3 = [
+-        spec.origin[0] + start[0] * cellM,
+-        spec.origin[1] + start[1] * cellM,
+-        spec.origin[2] + start[2] * cellM,
+-      ]
+-      const n = count({ origin, size, cellM })
+-      const prev = last?.condition === condition ? last : undefined
+-      const same = prev && prev.token === entry.token
+-      const base = prev && (same || prev.token === entry.parent) ? prev.value : undefined
+-      const full = !base
+-      const cells = entry.pages as ReadonlyMap<string, FieldTile>
+-      const [nx, ny, nz] = size
+-      let storage: Storage | undefined
+-      let copiedBytes = 0,
+-        allocatedBytes = 0,
+-        evaluated = 0
+-      const allocate = () => {
+-        if (base && base.storage.readers === 0) {
+-          // A failed or interrupted update must not leave a partially written predecessor.
+-          last = undefined
+-          return base.storage
+-        }
+-        const b = base?.storage.block
+-        const states = b ? b.states.slice() : new Uint8Array(n)
+-        const density = b ? b.density.slice() : new Float32Array(n)
+-        const columns = base?.storage.columns?.slice()
+-        allocatedBytes = n * 5 + (columns?.byteLength ?? 0)
+-        if (b) copiedBytes = allocatedBytes
+-        return { readers: 0, block: { origin, size, cellM, states, density, hasDensity: true }, columns }
+-      }
+-      if (full) storage = allocate()
+-      const write = (src: number, dst: number) => {
+-        const value = src * scale
+-        if (src < 0 || !Number.isFinite(Math.fround(value)) || (value > 0 && Math.fround(value) === 0))
+-          fail('voxelValue', [dst], 'Invalid extinction coefficient.')
+-        const out = (storage ??= allocate())
+-        out.block.states[dst] = value > 0 ? voxel.occupied : voxel.empty
+-        out.block.density[dst] = value
+-        if (out.columns) out.columns[Math.floor(dst / nx)] = -1
+-        evaluated++
+-      }
+-      function apply(page: FieldTile, delta: 'all' | readonly number[]) {
+-        const { index, values } = page
+-        const x = index[0] * side - start[0],
+-          y = index[1] * side - start[1],
+-          z = index[2] * side - start[2]
+-        if (x >= nx || y >= ny || z >= nz || x + side <= 0 || y + side <= 0 || z + side <= 0) return
+-        if (delta === 'all') {
+-          const endX = Math.min(side, nx - x),
+-            endY = Math.min(side, ny - y),
+-            endZ = Math.min(side, nz - z)
+-          for (let k = Math.max(0, -z); k < endZ; k++)
+-            for (let j = Math.max(0, -y); j < endY; j++) {
+-              const dst = x + nx * (y + j + ny * (z + k)),
+-                src = side * (j + side * k)
+-              for (let i = Math.max(0, -x); i < endX; i++) write(values[src + i], dst + i)
+-            }
+-        } else
+-          for (const i of delta) {
+-            const a = x + (i % side),
+-              b = y + (Math.floor(i / side) % side),
+-              c = z + Math.floor(i / (side * side))
+-            if (a >= 0 && b >= 0 && c >= 0 && a < nx && b < ny && c < nz)
+-              write(values[i], a + nx * (b + ny * c))
+-          }
+-      }
+-      if (full) {
+-        const [a, b, c] = start
+-        for (let z = Math.floor(c / side); z < Math.ceil((c + nz) / side); z++)
+-          for (let y = Math.floor(b / side); y < Math.ceil((b + ny) / side); y++)
+-            for (let x = Math.floor(a / side); x < Math.ceil((a + nx) / side); x++) {
+-              const tile = cells.get([x, y, z].join(','))
+-              if (tile) apply(tile, 'all')
+-              else if (spec.missing !== 'zero') invalid()
+-            }
+-      } else if (!same) {
+-        for (const change of work.changed) apply(cells.get(change.key)!, change.cells)
+-      }
+-      const value: Projected = {
+-        identity: Object.freeze({}),
+-        parent: base?.identity,
+-        storage: storage ?? base!.storage,
+-        work: Object.freeze({ full, evaluated, copiedBytes, allocatedBytes }),
+-      }
+-      last = { token: entry.token, condition, value }
+-      return value
+-    })
+-  }
+-  return {
+-    bind,
+-    clear() {
+-      last = undefined
+-    },
+-  }
+-}
+diff --git a/packages/rendering/src/representation/voxel-grid.ts b/packages/rendering/src/representation/voxel-grid.ts
+deleted file mode 100644
+--- a/packages/rendering/src/representation/voxel-grid.ts
++++ /dev/null
+@@ -1,23 +0,0 @@
+-import { fail } from '../ir/fault'
+-import { vec } from './domains/codec'
+-import type { Grid } from './voxel'
+-
+-export function count({ origin, size, cellM }: Grid) {
+-  vec(origin)
+-  vec(size)
+-  const n = size[0] * size[1] * size[2]
+-  if (!(
+-    Number.isFinite(cellM) &&
+-    cellM > 0 &&
+-    Number.isSafeInteger(n) &&
+-    size.every(
+-      (v, i) =>
+-        Number.isSafeInteger(v) &&
+-        v > 0 &&
+-        Number.isFinite(origin[i] + v * cellM) &&
+-        origin[i] + cellM > origin[i],
+-    )
+-  ))
+-    fail('voxelGrid', [], 'Invalid block dimensions, origin or resolution.')
+-  return n
+-}
+diff --git a/packages/rendering/src/representation/voxel.ts b/packages/rendering/src/representation/voxel.ts
+--- a/packages/rendering/src/representation/voxel.ts
++++ b/packages/rendering/src/representation/voxel.ts
+@@ -1,5 +1,4 @@
+ import { field, type VolumeField } from '../engine'
+-import { count } from './voxel-grid'
+ import type { Ray } from '../far/space/brick'
+ import type { Vec3 } from '../scene/types'
+ import { fail } from '../ir/fault'
+@@ -20,6 +19,25 @@
+     hasDensity: boolean
+   }>
+ type Source = Grid & Readonly<{ states?: ArrayLike<number>; density?: ArrayLike<number> }>
++function count({ origin, size, cellM }: Grid) {
++  vec(origin)
++  vec(size)
++  const n = size[0] * size[1] * size[2]
++  if (!(
++    Number.isFinite(cellM) &&
++    cellM > 0 &&
++    Number.isSafeInteger(n) &&
++    size.every(
++      (v, i) =>
++        Number.isSafeInteger(v) &&
++        v > 0 &&
++        Number.isFinite(origin[i] + v * cellM) &&
++        origin[i] + cellM > origin[i],
++    )
++  ))
++    fail('voxelGrid', [], 'Invalid block dimensions, origin or resolution.')
++  return n
++}
+ 
+ export function block(source: Source): Block {
+   const { states, density, origin, size, cellM } = source
+diff --git a/tests/virtualized-field/browser.entry.mjs b/tests/virtualized-field/browser.entry.mjs
+--- a/tests/virtualized-field/browser.entry.mjs
++++ b/tests/virtualized-field/browser.entry.mjs
+@@ -682,6 +682,3 @@
+ }
+ if (typeof window !== 'undefined')
+   globalThis.virtualField = { quality, measure: async (api) => renderProfile(api, await open(api)) }
+-
+-// The separate delta replay uses exactly the same device, camera and capture helpers.
+-export { open, identity, scene, full, transmissionPlane, compare }
+diff --git a/tests/virtualized-field/check-delta.mjs b/tests/virtualized-field/check-delta.mjs
+deleted file mode 100644
+--- a/tests/virtualized-field/check-delta.mjs
++++ /dev/null
+@@ -1,111 +0,0 @@
+-// Recheck a saved 04C cut without loading the engine, a GPU or a browser.
+-import assert from 'node:assert/strict'
+-import { readFileSync } from 'node:fs'
+-import { createHash } from 'node:crypto'
+-
+-const dir = 'docs/features/virtualized-field/evidence/04/'
+-const read = (name) => JSON.parse(readFileSync(dir + name + '.json', 'utf8'))
+-const series = process.argv[2] ?? 'c2'
+-assert.match(series, /^c[23]$/)
+-const cpu = read(series + '-delta-cpu'),
+-  gpu = read(series + '-delta-gpu')
+-const a = read('base'),
+-  b = read('c1'),
+-  c = read(series)
+-const n = 32768
+-assert.equal(cpu.samples.length, 25)
+-assert.equal(cpu.cpu, c.runs[0].machine.cpu)
+-assert.equal(gpu.cpu, cpu.cpu)
+-assert.deepEqual(
+-  gpu.devices.map((d) => d.api),
+-  ['webgpu', 'webgl2'],
+-)
+-for (const { inputs } of [cpu, gpu])
+-  for (const [p, hash] of Object.entries(inputs)) {
+-    const known = c.inputs[p] ?? c.checks[p] ?? c.changes[p]?.[1]
+-    assert.equal(hash, known, p)
+-    if (process.argv.includes('--source'))
+-      assert.equal(hash, createHash('sha256').update(readFileSync(p)).digest('hex'), p)
+-  }
+-for (const d of gpu.devices) {
+-  assert.equal(d.adapter, c.runs[0].machine[d.api])
+-  assert.equal(d.chrome, c.runs[0].machine.chrome)
+-  assert.equal(d.samples.length, cpu.samples.length)
+-  for (const [i, g] of d.samples.entries()) {
+-    const x = cpu.samples[i]
+-    for (const key of ['kind', 'percent', 'x', 'changed']) assert.equal(g[key], x[key])
+-    assert.equal(x.ms.length, 5)
+-    assert.ok(x.ms.every((ms) => ms > 0))
+-    assert.equal(g.changed, x.opticalCells)
+-    assert.equal(x.pinCopyBytes + x.opticalCopyBytes, 0)
+-    assert.equal(g.submitted.length, g.commands)
+-    assert.ok(g.commands <= 64 && g.bytes <= 4 * n && g.observed >= g.bytes)
+-    assert.ok(g.error.maximum <= 0.005 && g.error.mean <= 0.001)
+-    let end = 0,
+-      total = 0
+-    for (const w of g.submitted) {
+-      assert.ok(
+-        w.id.includes('sampled.density') && w.offset >= end && w.offset % 16 === 0 && w.bytes % 16 === 0,
+-      )
+-      end = w.offset + w.bytes
+-      assert.ok(end <= 4 * n)
+-      total += w.bytes
+-    }
+-    assert.equal(total, g.bytes)
+-    if (g.changed === 0) {
+-      assert.equal(g.bytes, 0)
+-      assert.equal(x.allocatedPageBytes + x.pages + x.summaries, 0)
+-    }
+-    if (g.changed === n) assert.equal(g.bytes, 4 * n)
+-    if (g.kind === 'edge')
+-      assert.ok(g.bytes > 0 && g.bytes < 4 * n && g.changed === 216 && x.inputBytes === 1728)
+-    if (g.kind === 'cluster' && g.percent < 50) assert.equal(g.bytes, 16 * Math.ceil(g.changed / 4))
+-  }
+-  for (const kind of ['cluster', 'scatter']) {
+-    const group = d.samples.filter((s) => s.kind === kind)
+-    assert.deepEqual(
+-      group.map((s) => s.percent),
+-      [0, 1, 5, 10, 25, 50, 100],
+-    )
+-    for (const g of group) assert.equal(g.changed, Math.round((g.percent * n) / 100))
+-  }
+-}
+-const med = (list) => [...list].sort((x, y) => x - y)[2]
+-const rank = (cut, path, p) =>
+-  cut.runs.map(({ raw }) => {
+-    const values = path === 'transport' ? raw.cpu.filter((_, i) => i % 3 === 2) : raw[path]
+-    assert.deepEqual(raw[path], values)
+-    assert.equal(values.length, path === 'transport' ? 200 : 600)
+-    return [...values].sort((x, y) => x - y)[Math.ceil((p * values.length) / 100) - 1]
+-  })
+-for (const [path, limit] of Object.entries({
+-  cpu: 16.67,
+-  worker: 16.67,
+-  transport: 8,
+-  webgpu: 16.67,
+-  webgl2: 33.34,
+-  particles: 16.67,
+-})) {
+-  const p95 = rank(c, path, 95),
+-    p99 = med(rank(c, path, 99))
+-  const baseline = med(rank(b, path, 95))
+-  assert.ok(med(p95) <= limit, path)
+-  for (const prior of [a, b]) {
+-    assert.ok(p99 <= 1.05 * med(rank(prior, path, 99)), path + ' p99')
+-    const prior95 = med(rank(prior, path, 95))
+-    if (prior95 <= limit) assert.ok(med(p95) <= 1.05 * prior95, path + ' p95')
+-    else assert.ok(p95.filter((v) => v < prior95).length >= 4, path + ' wins')
+-  }
+-  console.log(path, baseline, '->', med(p95), 'p99', p99)
+-}
+-for (const [i, r] of c.runs.entries()) {
+-  assert.equal(r.passed >= 66, true)
+-  assert.deepEqual(r.machine, b.runs[i].machine)
+-  assert.deepEqual(r.profile, b.runs[i].profile)
+-  assert.deepEqual(r.images, b.runs[i].images)
+-  assert.deepEqual(r.cold.digest, b.runs[i].cold.digest)
+-  for (const path of ['cpu', 'worker'])
+-    for (const key of ['displaySha256', 'stateSha256', 'transferBytes'])
+-      assert.equal(r.cpu[path][key], b.runs[i].cpu[path][key])
+-}
+-console.log('25 CPU and device inputs, 5 replays, both reference gates and all image digests match.')
+diff --git a/tests/virtualized-field/delta-cpu.mjs b/tests/virtualized-field/delta-cpu.mjs
+deleted file mode 100644
+--- a/tests/virtualized-field/delta-cpu.mjs
++++ /dev/null
+@@ -1,104 +0,0 @@
+-// node --import tsx tests/virtualized-field/delta-cpu.mjs [output.json]
+-import { writeFileSync, readFileSync } from 'node:fs'
+-import { cpus } from 'node:os'
+-import assert from 'node:assert/strict'
+-import { createHash } from 'node:crypto'
+-import * as observation from 'everlight-engine/observation'
+-import { cases, edge, n, fixture } from './delta.mjs'
+-const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
+-const digest = (value) => 'sha256:' + hash(JSON.stringify(value))
+-function take(r) {
+-  assert.ok(r.ok)
+-  return r.value
+-}
+-const paths = [
+-  'tests/virtualized-field/delta.mjs',
+-  'tests/virtualized-field/delta-cpu.mjs',
+-  'packages/engine/src/observation/index.ts',
+-  'packages/engine/src/observation/revisions.ts',
+-  'packages/engine/src/field/tiles.ts',
+-  'packages/rendering/src/representation/field.ts',
+-  'packages/rendering/src/representation/tile-medium.ts',
+-]
+-const report = {
+-  node: process.version,
+-  cpu: cpus()[0].model,
+-  at: new Date().toISOString(),
+-  inputs: Object.fromEntries(paths.map((p) => [p, hash(readFileSync(p))])),
+-  samples: [],
+-}
+-for (let run = 0; run <= 5; run++) {
+-  const f = fixture()
+-  let previous
+-  for (const [number, test] of cases.entries()) {
+-    const { input, changed } = f.change(test)
+-    const start = performance.now()
+-    const frame = f.advance(input)
+-    const actual = frame.medium.image(edge, edge)
+-    const elapsed = performance.now() - start
+-    const { grid, read, medium } = frame
+-    const work = grid.work,
+-      optics = medium.work()
+-    assert.equal(work.cells, changed)
+-    assert.equal(work.inspected, input.values.length)
+-    assert.equal(optics.evaluated, changed)
+-    assert.equal(optics.copiedBytes, 0)
+-    assert.equal(optics.full, ['initial', 'evicted', 'fork'].includes(test.kind))
+-    assert.equal(grid.pages.length, 64)
+-    assert.deepEqual(actual, f.image(edge, edge))
+-    const hashes = []
+-    let sum = 0
+-    for (const [i, page] of grid.pages.entries()) {
+-      const [x, y, z] = page.index,
+-        key = page.index.join(',')
+-      assert.equal(take(observation.page(read, 'dust', key)), page)
+-      const values = []
+-      for (let j = 0; j < 512; j++) {
+-        const offset =
+-          8 * x +
+-          (j % 8) +
+-          edge * (8 * y + (Math.floor(j / 8) % 8) + edge * (8 * z + Math.floor(j / 64)))
+-        values.push(f.values[offset])
+-        sum += f.values[offset]
+-      }
+-      assert.deepEqual(page.values, values)
+-      hashes.push(digest({ index: page.index, values }))
+-      if (previous && !optics.full && !work.changed.some((change) => change.key === key))
+-        assert.equal(previous.pages[i], page)
+-    }
+-    assert.equal(grid.reference.digest, digest(hashes))
+-    assert.equal(take(grid.summary(2, [0, 0, 0])).sum, sum)
+-    assert.equal(take(grid.summary(2, [0, 0, 0])).count, n)
+-    if (!changed) assert.deepEqual([work.allocated, work.retained, work.summaries], [0, 0, 0])
+-    const row = {
+-      ...test,
+-      changed,
+-      pages: work.changed.length,
+-      summaries: work.summaries,
+-      inputBytes: input.values.byteLength,
+-      allocatedPageBytes: work.allocated * 8,
+-      retainedPageBytes: work.retained * 8,
+-      pinCopyBytes: 0,
+-      opticalCells: optics.evaluated,
+-      opticalCopyBytes: optics.copiedBytes,
+-      opticalAllocationBytes: optics.allocatedBytes,
+-      full: optics.full,
+-      digest: grid.reference.digest,
+-      output: hash(actual),
+-    }
+-    if (run === 0) report.samples.push({ ...row, ms: [] })
+-    else {
+-      const { ms, ...expected } = report.samples[number]
+-      assert.deepEqual(row, expected)
+-      ms.push(elapsed)
+-    }
+-    frame.release()
+-    assert.equal(observation.page(read, 'dust', '0,0,0').ok, false)
+-    previous = grid
+-  }
+-}
+-writeFileSync(
+-  process.argv[2] ?? 'artifacts/virtualized-field/delta-cpu.json',
+-  JSON.stringify(report, null, 2) + '\n',
+-)
+-console.log(report.samples.length, 'inputs x 5 complete. At 100% changed:', report.samples[7].ms)
+diff --git a/tests/virtualized-field/delta-gpu.entry.mjs b/tests/virtualized-field/delta-gpu.entry.mjs
+deleted file mode 100644
+--- a/tests/virtualized-field/delta-gpu.entry.mjs
++++ /dev/null
+@@ -1,65 +0,0 @@
+-import { open, identity, scene, full, transmissionPlane, compare } from './browser.entry.mjs'
+-import { probeDevice } from './device-probe.mjs'
+-import { fixture, cases, n } from './delta.mjs'
+-const check = (condition, label) => {
+-  if (!condition) throw Error(label)
+-}
+-globalThis.deltaGPU = async (api) => {
+-  const device = await open(api)
+-  let s
+-  try {
+-    const adapter = identity(device),
+-      probe = probeDevice(device)
+-    const f = fixture(),
+-      samples = []
+-    const writes = []
+-    const recording = Object.create(probe.device, {
+-      writeBuffer: {
+-        value(handle, offset, data) {
+-          writes.push({ id: handle.description.label, offset, bytes: data.byteLength })
+-          probe.device.writeBuffer(handle, offset, data)
+-        },
+-      },
+-    })
+-    s = await scene(recording, true)
+-    // Count density writes at the device as well as the engine's submission metrics.
+-    let tick = 0
+-    for (const test of cases) {
+-      if (test.kind === 'evicted') s.drop()
+-      const { input, changed } = f.change(test)
+-      const frame = f.advance(input)
+-      try {
+-        frame.data = frame.medium.sampled()
+-        writes.length = 0
+-        const before = { ...probe.stats }
+-        const stats = await s.draw(frame, ++tick, full)
+-        const observed = probe.stats.uploaded - before.uploaded
+-        const bytes = stats.metrics['render.sampled.densityBytes'] ?? 0
+-        const commands = stats.metrics['render.sampled.densityWrites'] ?? 0
+-        const submitted = writes.filter((w) => w.id.includes('sampled.density'))
+-        check(
+-          submitted.length === commands && submitted.reduce((s, w) => s + w.bytes, 0) === bytes,
+-          'device writes ' + JSON.stringify({ commands, bytes, writes: writes.slice(0, 8) }),
+-        )
+-        const captured = transmissionPlane(await s.view.capture('sampled.transmission'))
+-        const error = compare(captured, f.image(captured.width, captured.height))
+-        const work = frame.medium.work()
+-        check(probe.stats.presents - before.presents === 1, 'presentation count')
+-        check(observed >= bytes && bytes <= n * 4 && commands <= 64, 'transfer bounds')
+-        check(changed === frame.grid.work.cells && changed === work.evaluated, 'delta count')
+-        if (changed === 0) check(bytes === 0 && commands === 0, 'no-op upload')
+-        if (changed === n) check(bytes === 4 * n && commands === 1, 'missing dense/re-entry upload')
+-        if (test.kind === 'cluster' && test.percent === 1)
+-          check(bytes === Math.ceil(changed / 4) * 16 && commands === 1, 'partial upload')
+-        if (test.kind === 'edge') check(bytes > 0 && bytes < n * 4, 'moving edge was not incremental')
+-        samples.push({ ...test, changed, bytes, observed, commands, error, submitted })
+-      } finally {
+-        frame.release()
+-      }
+-    }
+-    return { api, adapter, samples, peak: probe.stats.peak }
+-  } finally {
+-    s?.close()
+-    device.dispose()
+-  }
+-}
+diff --git a/tests/virtualized-field/delta-gpu.mjs b/tests/virtualized-field/delta-gpu.mjs
+deleted file mode 100644
+--- a/tests/virtualized-field/delta-gpu.mjs
++++ /dev/null
+@@ -1,51 +0,0 @@
+-// Run from the repository root. Real hardware, with the normal exclusive GPU lock.
+-import { tsImport } from 'tsx/esm/api'
+-import { fileURLToPath } from 'node:url'
+-import { writeFileSync, readFileSync } from 'node:fs'
+-import { createHash } from 'node:crypto'
+-import { cpus } from 'node:os'
+-const { withGpuPage } = await tsImport('../../packages/rendering/tools/gpu-page.ts', import.meta.url)
+-const { within } = await tsImport('../../packages/rendering/tools/gpu-guard.ts', import.meta.url)
+-const entry = fileURLToPath(new URL('./delta-gpu.entry.mjs', import.meta.url))
+-const inputs = [
+-  'tests/virtualized-field/delta.mjs',
+-  'tests/virtualized-field/delta-gpu.entry.mjs',
+-  'tests/virtualized-field/delta-gpu.mjs',
+-  'tests/virtualized-field/browser.entry.mjs',
+-  'packages/engine/src/field/tiles.ts',
+-  'packages/engine/src/observation/revisions.ts',
+-  'packages/rendering/src/representation/field.ts',
+-  'packages/rendering/src/representation/tile-medium.ts',
+-  'packages/rendering/src/representation/device-host.ts',
+-]
+-const report = {
+-  cpu: cpus()[0].model,
+-  at: new Date().toISOString(),
+-  inputs: Object.fromEntries(
+-    inputs.map((p) => [p, createHash('sha256').update(readFileSync(p)).digest('hex')]),
+-  ),
+-  devices: [],
+-}
+-for (const api of ['webgpu', 'webgl2']) {
+-  await withGpuPage(
+-    entry,
+-    async (page, { browser }) => {
+-      const result = await within('delta ' + api, 120000, () =>
+-        page.evaluate((api) => globalThis.deltaGPU(api), api),
+-      )
+-      console.log(
+-        api,
+-        result.adapter,
+-        result.samples.length,
+-        'max error',
+-        Math.max(...result.samples.map((s) => s.error.maximum)),
+-      )
+-      report.devices.push({ ...result, chrome: browser.version() })
+-    },
+-    { tsconfig: 'tsconfig.json', gpu: 'metal', viewport: { width: 1280, height: 720 } },
+-  )
+-}
+-writeFileSync(
+-  process.argv[2] ?? 'artifacts/virtualized-field/delta-gpu.json',
+-  JSON.stringify(report, null, 2) + '\n',
+-)
+diff --git a/tests/virtualized-field/delta.mjs b/tests/virtualized-field/delta.mjs
+deleted file mode 100644
+--- a/tests/virtualized-field/delta.mjs
++++ /dev/null
+@@ -1,135 +0,0 @@
+-import * as field from 'everlight-engine/field'
+-import * as observation from 'everlight-engine/observation'
+-import * as representation from '@everlight/rendering/representation'
+-
+-export const edge = 32,
+-  n = edge ** 3
+-const start = [0, 0, 0],
+-  size = [edge, edge, edge]
+-const scope = { id: 'field', generation: 1 }
+-const spec = {
+-  scope,
+-  at: 0,
+-  revision: 0,
+-  originRevision: 0,
+-  side: 8,
+-  cellM: 1,
+-  origin: start,
+-  counts: [8, 8, 8],
+-  unit: 'kg/m^3',
+-  missing: 'unknown',
+-}
+-const window = { start, size, band: 'visible', coefficient: 0.8 }
+-export const rates = [0, 1, 5, 10, 25, 50, 100]
+-export const cases = [
+-  { kind: 'initial' },
+-  ...['cluster', 'scatter'].flatMap((kind) => rates.map((percent) => ({ kind, percent }))),
+-  ...[6, 7, 8, 9, 14, 15, 16].map((x) => ({ kind: 'edge', x })),
+-  { kind: 'repeat' },
+-  { kind: 'evicted' },
+-  { kind: 'fork' },
+-]
+-function take(result) {
+-  if (!result.ok) throw Error(JSON.stringify(result.error))
+-  return result.value
+-}
+-export function fixture() {
+-  const values = Float64Array.from(
+-    { length: n },
+-    (_, i) => (1 + ((i * 17 + Math.floor(i / edge) * 3) % 31)) / 1024,
+-  )
+-  const bind = representation.prepareMedium('dust', 'visible')
+-  let grid,
+-    tick = 0,
+-    last
+-  function change(test) {
+-    let input = { start, size, values },
+-      changed = 0
+-    if (test.kind === 'cluster' || test.kind === 'scatter') {
+-      changed = Math.round((n * test.percent) / 100)
+-      for (let i = 0; i < changed; i++) {
+-        const index = test.kind === 'cluster' ? i : (i * 20251 + 61 * tick) % n
+-        values[index] += 1 / 512
+-      }
+-    } else if (test.kind === 'edge') {
+-      const patch = new Float64Array(3 * 8 * 9)
+-      for (let z = 0, i = 0; z < 9; z++)
+-        for (let y = 0; y < 8; y++)
+-          for (let x = 0; x < 3; x++) {
+-            const index = test.x + x + edge * (6 + y + edge * (7 + z))
+-            values[index] += 1 / 256
+-            patch[i++] = values[index]
+-          }
+-      input = { start: [test.x, 6, 7], size: [3, 8, 9], values: patch }
+-      changed = patch.length
+-    } else if (test.kind === 'repeat') input = last
+-    else if (test.kind === 'initial' || test.kind === 'evicted' || test.kind === 'fork') {
+-      if (test.kind === 'evicted') bind.clear()
+-      grid = undefined
+-      changed = n
+-    }
+-    last = input
+-    return { input, changed }
+-  }
+-  function advance(input) {
+-    grid = grid
+-      ? take(
+-          grid.edit({
+-            scope,
+-            at: tick,
+-            baseRevision: grid.spec.revision,
+-            unit: spec.unit,
+-            pages: input,
+-          }),
+-        )
+-      : take(field.tiles({ ...spec, at: tick, revision: tick }, input))
+-    const grant = observation.authorize({
+-      id: 'camera',
+-      scope: scope.id,
+-      generation: 1,
+-      span: [tick, tick + 1],
+-      fields: ['dust'],
+-    })
+-    const read = take(
+-      observation.pin(
+-        {
+-          source: 'live',
+-          scope: scope.id,
+-          generation: 1,
+-          revision: tick,
+-          at: tick,
+-          committedThrough: tick,
+-          values: { dust: grid },
+-        },
+-        grant,
+-      ),
+-    )
+-    tick++
+-    const medium = bind(read, window)
+-    return {
+-      grid,
+-      medium,
+-      read,
+-      release() {
+-        medium.release()
+-        read.release()
+-        grant.revoke()
+-      },
+-    }
+-  }
+-  // Independent X-fast oracle, using no engine representation or tile access.
+-  function image(width, height) {
+-    const sums = new Float64Array(edge ** 2)
+-    for (let i = 0; i < values.length; i++)
+-      sums[Math.floor(i / edge)] += Math.fround(values[i] * window.coefficient)
+-    const result = new Float64Array(width * height)
+-    for (let y = 0; y < height; y++)
+-      for (let x = 0; x < width; x++) {
+-        const j = Math.floor(((height - y - 0.5) * edge) / height),
+-          k = Math.floor(((x + 0.5) * edge) / width)
+-        result[y * width + x] = Math.exp(-sums[j + k * edge])
+-      }
+-    return result
+-  }
+-  return { values, change, advance, image }
+-}
+diff --git a/tests/virtualized-field/evidence.mjs b/tests/virtualized-field/evidence.mjs
+--- a/tests/virtualized-field/evidence.mjs
++++ b/tests/virtualized-field/evidence.mjs
+@@ -5,7 +5,6 @@
+ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+ import { join } from 'node:path'
+ import { residency } from './residency-probe.mjs'
+-import { verifyFixtures } from './protocol.mjs'
+ 
+ const series = process.argv[2]
+ assert.match(series, /^(base|c[123])$/)
+@@ -16,8 +15,7 @@
+ const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex')
+ const manifest = read(dir + '/manifest.json')
+ const base = read(data + 'base/manifest.json')
+-verifyFixtures(series, base.fixtures, manifest.fixtures)
+-for (const [path, h] of Object.entries(manifest.checks ?? {})) assert.equal(sha(path), h, path)
++assert.deepEqual(base.fixtures, manifest.fixtures)
+ const changed = Object.keys({ ...base.inputs, ...manifest.inputs }).filter(
+   (k) => base.inputs[k] !== manifest.inputs[k],
+ )
+@@ -176,7 +174,6 @@
+   base: manifest.base,
+   manifest: sha(dir + '/manifest.json'),
+   fixtures: manifest.fixtures,
+-  checks: manifest.checks,
+   inputs,
+   cases: manifest.inputs['docs/features/virtualized-field/acceptance.cases.json'],
+   changes,
+diff --git a/tests/virtualized-field/installed.mjs b/tests/virtualized-field/installed.mjs
+--- a/tests/virtualized-field/installed.mjs
++++ b/tests/virtualized-field/installed.mjs
+@@ -2,8 +2,6 @@
+ import * as field from 'everlight-engine/field'
+ import * as operation from 'everlight-engine/operation'
+ import * as observation from 'everlight-engine/observation'
+-import * as composition from 'everlight-engine/composition'
+-import assert from 'node:assert/strict'
+ const take = (x) => {
+   if (!x.ok) throw Error(JSON.stringify(x.error))
+   return x.value
+@@ -65,80 +63,3 @@
+ console.log(import.meta.resolve('everlight-engine/field'), got.values.twice, got.evidence.twice.sources)
+ reader.release()
+ pin.release()
+-
+-// Exercise the published subpaths in one installed package. Owner and observer
+-// must see the same capability registry even if bundled through different exports.
+-const scope = { id: 'room', generation: 1 }
+-const root = { scope: scope.id, generation: scope.generation, revision: 0, at: 0 }
+-const spec = {
+-  revision: 0,
+-  at: 0,
+-  scope,
+-  originRevision: 0,
+-  side: 2,
+-  counts: [1, 1, 1],
+-  origin: [0, 0, 0],
+-  cellM: 1,
+-  unit: 'kg/m^3',
+-  missing: 'unknown',
+-}
+-const start = [0, 0, 0]
+-const table = composition.track([{ id: 'cloud', density: 1 }])
+-const rows = take(observation.rows(table, scope.id, 1))
+-const source = take(observation.revise({ ...root, write: { lamp: { flux: 3 } } }))
+-const grid = take(field.tiles(spec, { start, size: [2, 2, 2], values: new Float64Array(8).fill(0.5) }))
+-const grant = observation.authorize({
+-  id: 'viewer',
+-  scope: 'room',
+-  generation: 1,
+-  span: [0, 2],
+-  fields: ['objects', 'air', 'dust'],
+-})
+-const read = (objects, dust) =>
+-  take(
+-    observation.pin(
+-      {
+-        ...root,
+-        source: 'live',
+-        at: objects.at,
+-        revision: objects.revision,
+-        committedThrough: objects.at,
+-        values: { objects, air: take(rows.current()), dust },
+-      },
+-      grant,
+-    ),
+-  )
+-const before = read(source, grid)
+-assert.equal(take(observation.page(before, 'dust', '0,0,0')), grid.pages[0])
+-assert.equal(take(observation.page(before, 'air', JSON.stringify('cloud'))).row, table.get('cloud'))
+-table.commit([{ id: 'cloud', patch: { density: 2 } }])
+-const after = read(
+-  take(
+-    observation.revise({ ...root, previous: source, revision: 1, at: 1, write: { lamp: { flux: 4 } } }),
+-  ),
+-  take(
+-    grid.edit({
+-      scope,
+-      baseRevision: 0,
+-      at: 1,
+-      unit: spec.unit,
+-      pages: { start, size: [1, 1, 1], values: new Float32Array([1]) },
+-    }),
+-  ),
+-)
+-assert.equal(take(observation.page(before, 'objects', 'lamp')).flux, 3)
+-assert.equal(take(observation.page(after, 'objects', 'lamp')).flux, 4)
+-for (const [channel, key] of [
+-  ['objects', 'lamp'],
+-  ['air', JSON.stringify('cloud')],
+-  ['dust', '0,0,0'],
+-]) {
+-  assert.deepEqual(take(observation.changes(before, after, channel)), { full: false, keys: [key] })
+-}
+-grant.revoke()
+-assert.equal(observation.page(after, 'dust', '0,0,0').ok, false)
+-before.release()
+-after.release()
+-rows.release()
+-table.dispose()
+-console.log('Installed Entity, Collection and Field immutable page reads passed.')
+diff --git a/tests/virtualized-field/protocol.mjs b/tests/virtualized-field/protocol.mjs
+deleted file mode 100644
+--- a/tests/virtualized-field/protocol.mjs
++++ /dev/null
+@@ -1,29 +0,0 @@
+-// Fixture migration for the approved 04C consumer only. Both ends are fixed
+-// before measurement. No timing sample, scene, clock or tolerance is normalized.
+-import assert from 'node:assert/strict'
+-import { readFileSync } from 'node:fs'
+-export const isC = (series) => /^c[23]$/.test(series)
+-export const extraInputs = [
+-  'packages/engine/src/observation/revisions.ts',
+-  'packages/engine/src/observation/directory.ts',
+-  'packages/rendering/src/representation/voxel-grid.ts',
+-  'packages/rendering/src/representation/tile-medium.ts',
+-]
+-export function verifyFixtures(series, base, actual) {
+-  if (!isC(series)) return assert.deepEqual(actual, base)
+-  const pairs = JSON.parse(
+-    readFileSync('docs/features/virtualized-field/evidence/04/protocol.json', 'utf8'),
+-  )
+-  const allowed = ['browser.entry.mjs', 'replay.mjs', 'series.mjs'].map(
+-    (n) => 'tests/virtualized-field/' + n,
+-  )
+-  assert.deepEqual(Object.keys(pairs).sort(), allowed)
+-  const current = { ...base }
+-  for (const path of allowed) {
+-    const [before, after] = pairs[path]
+-    assert.match(after, /^[a-f0-9]{64}$/)
+-    assert.equal(base[path], before, path)
+-    current[path] = after
+-  }
+-  assert.deepEqual(actual, current)
+-}
+diff --git a/tests/virtualized-field/replay.mjs b/tests/virtualized-field/replay.mjs
+--- a/tests/virtualized-field/replay.mjs
++++ b/tests/virtualized-field/replay.mjs
+@@ -80,7 +80,23 @@
+   missing: 'unknown',
+ }
+ function pages(mass) {
+-  return { start: spec.origin, size: [side, side, side], values: mass }
++  const span = side / tile
++  return Array.from({ length: activeTiles }, (_, i) => {
++    const index = [i % span, Math.floor(i / span) % span, Math.floor(i / span ** 2)]
++    const offset = tile * (index[0] + side * (index[1] + side * index[2]))
++    return {
++      index,
++      values: Array.from(
++        { length: tile ** 3 },
++        (_, j) =>
++          mass[
++            offset +
++              (j % tile) +
++              side * ((Math.floor(j / tile) % tile) + side * Math.floor(j / tile ** 2))
++          ],
++      ),
++    }
++  })
+ }
+ 
+ const slot = { key: 'dunes', plan: 'sim-sand@1' }
+@@ -186,9 +202,18 @@
+     image: new Float64Array(side ** 2),
+   }
+ }
+-// Borrow the engine-issued revision in the same timed section as the previous materialization.
++// Materialize the same immutable tile revision as an X-fast medium on each changed tick.
+ function pin(grid, bind, coefficient, spans) {
+   const start = now()
++  const values = Array(cells)
++  for (const p of grid.pages) {
++    const [x, y, z] = p.index,
++      offset = tile * (x + side * (y + side * z))
++    for (let j = 0; j < p.values.length; j++)
++      values[
++        offset + (j % tile) + side * ((Math.floor(j / tile) % tile) + side * Math.floor(j / tile ** 2))
++      ] = p.values[j]
++  }
+   const { at, revision } = grid.spec
+   const unpacked = now()
+   const grant = observation.authorize({
+@@ -207,18 +232,23 @@
+         at,
+         revision,
+         committedThrough: at,
+-        values: { dust: grid },
++        values: {
++          dust: {
++            unit: spec.unit,
++            band: 'visible',
++            origin: spec.origin,
++            cellM: 1,
++            coefficient,
++            size: [side, side, side],
++            values,
++          },
++        },
+       },
+       grant,
+     ),
+   )
+   const pinned = now()
+-  const medium = bind(read, {
+-    start: spec.origin,
+-    size: [side, side, side],
+-    band: 'visible',
+-    coefficient,
+-  })
++  const medium = bind(read)
+   if (spans) {
+     spans.unpack.push(unpacked - start)
+     spans.observation.push(pinned - unpacked)
+@@ -359,7 +389,6 @@
+         held.release()
+         held = undefined
+         grid = undefined
+-        bind.clear()
+       }
+       const elapsed = now() - start
+       frame.push(elapsed)
+@@ -397,9 +426,8 @@
+   const payload = {
+     stateAndScratch: session ? mass.byteLength : 2 * mass.byteLength,
+     partitionSnapshotRequestsRepliesAndMerge: session ? 4 * mass.byteLength : 0,
+-    previousNextAndScratchTiles: 3 * mass.byteLength,
+-    pinPayloadCopies: 0,
+-    previousAndNextDeltaOffsets: 2 * mass.byteLength,
++    previousIncomingAndNextTiles: 3 * mass.byteLength,
++    unpackedPreviousAndNextPinsParsedAndConverted: 5 * mass.byteLength,
+     twoVoxelBlocks: 2 * cells * 5,
+     displayBuffers:
+       2 * (buffers[0].image.byteLength + buffers[0].points.byteLength + buffers[0].counts.byteLength),
+@@ -566,8 +594,6 @@
+       (name) => 'packages/engine/src/field/' + name + '.ts',
+     ),
+     'packages/engine/src/observation/index.ts',
+-    'packages/engine/src/observation/revisions.ts',
+-    'packages/engine/src/observation/directory.ts',
+     'packages/engine/src/cinematic/data.ts',
+     'packages/engine/src/declarations.ts',
+     'packages/engine/src/cpu/internal.ts',
+@@ -575,8 +601,6 @@
+     'packages/engine/src/bundle/data.ts',
+     'packages/rendering/src/representation/field.ts',
+     'packages/rendering/src/representation/voxel.ts',
+-    'packages/rendering/src/representation/voxel-grid.ts',
+-    'packages/rendering/src/representation/tile-medium.ts',
+   ]
+   const inputSha256 = Object.fromEntries(sources.map((f) => [f, sha(readFileSync(f))]))
+   const host = {
+diff --git a/tests/virtualized-field/revisions.test.ts b/tests/virtualized-field/revisions.test.ts
+deleted file mode 100644
+--- a/tests/virtualized-field/revisions.test.ts
++++ /dev/null
+@@ -1,232 +0,0 @@
+-import test from 'node:test'
+-import assert from 'node:assert/strict'
+-import { track, type EntityHandle } from 'everlight-engine/composition'
+-import * as observation from 'everlight-engine/observation'
+-import { take, fails } from './transfer-fixture.js'
+-
+-const stamp = { scope: 'harbor', generation: 4, at: 0, revision: 0 }
+-const grant = (scope = 'harbor', generation = 4) =>
+-  observation.authorize({
+-    scope,
+-    generation,
+-    id: 'reader',
+-    fields: ['state'],
+-    span: [0, 20],
+-  })
+-const query = (p: observation.Projection): observation.ObservationQuery => ({
+-  source: 'live',
+-  scope: p.scope,
+-  generation: p.generation,
+-  at: p.at,
+-  revision: p.revision,
+-  committedThrough: p.at,
+-  originRevision: p.originRevision,
+-  values: { state: p },
+-})
+-const pin = (p: observation.Projection, permit = grant(p.scope, p.generation)) =>
+-  take(observation.pin(query(p), permit))
+-const diff = (a: observation.Observation | undefined, b: observation.Observation) =>
+-  take(observation.changes(a, b, 'state'))
+-
+-test('04C Entity pages keep identity across edits, replace recycled handles and detach only at the owner', () => {
+-  const key = (h: EntityHandle) => JSON.stringify([h.id, h.generation])
+-  const old = key({ id: 'boat', generation: 1 }),
+-    next = key({ id: 'boat', generation: 2 })
+-  const payload = { position: [1, 2, 3], health: 9 }
+-  const root = take(observation.revise({ ...stamp, write: { [old]: payload, wind: { x: 1 }, tide: 2 } }))
+-  payload.position.fill(-1)
+-  const a = pin(root),
+-    second = pin(root)
+-  const state = take(observation.page(a, 'state', old)) as typeof payload
+-  assert.deepEqual(state.position, [1, 2, 3])
+-  assert.ok(Object.isFrozen(state.position))
+-  assert.equal(state, take(observation.page(second, 'state', old)))
+-  assert.equal(Object.hasOwn(a.values.state as object, 'position'), false)
+-  assert.deepEqual(diff(a, second), { full: false, keys: [] })
+-  const updated = take(
+-    observation.revise({
+-      ...stamp,
+-      previous: root,
+-      revision: 1,
+-      at: 2,
+-      write: {
+-        [next]: { health: 10 },
+-        wind: { x: 1 },
+-        tide: 3,
+-      },
+-      remove: [old],
+-    }),
+-  )
+-  const b = pin(updated)
+-  assert.deepEqual(diff(a, b), { full: false, keys: [old, next, 'tide'].sort() })
+-  assert.equal(take(observation.page(a, 'state', 'wind')), take(observation.page(b, 'state', 'wind')))
+-  assert.equal(take(observation.page(a, 'state', old)), state)
+-  fails(observation.page(b, 'state', old), 'cine.missing')
+-  assert.deepEqual(take(observation.page(b, 'state', next)), { health: 10 })
+-  assert.deepEqual(diff(undefined, b), { full: true, keys: [next, 'tide', 'wind'].sort() })
+-  a.release()
+-  fails(observation.page(a, 'state', old), 'cine.authority')
+-  fails(observation.changes(a, b, 'state'), 'cine.authority')
+-  assert.equal(take(observation.page(second, 'state', old)), state)
+-  second.release()
+-  b.release()
+-})
+-
+-test('04C Collection uses the committed ChangeSource batch, including row order and type-stable IDs', () => {
+-  const table = track([
+-    { id: 1, n: 1 },
+-    { id: '1', n: 2 },
+-    { id: 'keep', n: 3 },
+-  ])
+-  const rows = take(observation.rows(table, 'harbor', 4))
+-  const root = take(rows.current()),
+-    before = pin(root)
+-  const key = (id: string | number) => JSON.stringify(id)
+-  const row = (read: observation.Observation, id: string | number) =>
+-    take(observation.page(read, 'state', key(id))) as { row: unknown; order: number }
+-  assert.equal(row(before, 1).row, table.get(1))
+-  assert.notEqual(row(before, 1).row, row(before, '1').row)
+-  assert.throws(() => table.commit([{ id: 1, patch: { n: 8 } }, { remove: 'absent' }]))
+-  assert.equal(take(rows.current()), root)
+-  let seen = -1
+-  const off = table.subscribe(() => {
+-    seen = take(rows.current()).revision
+-  })
+-  table.commit([
+-    { remove: 1 },
+-    { insert: { id: 1, n: 1 } },
+-    { remove: '1' },
+-    { insert: { id: 'new', n: 8 } },
+-  ])
+-  assert.equal(seen, 1)
+-  const p = take(rows.current()),
+-    after = pin(p)
+-  assert.deepEqual(diff(before, after), { full: false, keys: [key(1), key('1'), key('new')].sort() })
+-  assert.equal(row(before, 'keep'), row(after, 'keep'))
+-  assert.ok(row(after, 1).order > row(before, 1).order)
+-  assert.equal(row(after, 'new').row, table.get('new'))
+-  table.commit([{ id: 'keep', patch: { n: 3 } }])
+-  assert.equal(take(rows.current()), p)
+-  off()
+-  rows.release()
+-  fails(rows.current(), 'cine.authority')
+-  const again = take(observation.rows(table, 'harbor', 4))
+-  table.dispose()
+-  fails(again.current(), 'cine.authority')
+-  assert.deepEqual(row(before, '1').row, { id: '1', n: 2 })
+-  before.release()
+-  after.release()
+-  again.release()
+-})
+-
+-test('04C a gap, another scope, origin shift, branch or fresh restoration requests a full authorized view', () => {
+-  const p = take(observation.revise({ ...stamp, write: { rock: 1, sand: 2 } }))
+-  const a = pin(p)
+-  const step = (previous: observation.Projection, n: number, originRevision = 0) =>
+-    take(
+-      observation.revise({
+-        ...stamp,
+-        at: previous.at + 1,
+-        revision: previous.revision + 1,
+-        originRevision,
+-        previous,
+-        write: { sand: n },
+-      }),
+-    )
+-  const child = step(p, 3)
+-  const b = pin(child)
+-  const c = pin(step(child, 4))
+-  const branch = pin(step(p, 9))
+-  const moved = pin(step(child, 5, 1))
+-  const restored = pin(take(observation.revise({ ...stamp, write: { rock: 1, sand: 2 } })))
+-  const other = pin(take(observation.revise({ ...stamp, scope: 'sea', write: { rock: 1, sand: 2 } })))
+-  const alternate = take(observation.pin({ ...query(child), producerClock: 'solver' }, grant()))
+-  for (const [old, read] of [
+-    [a, c],
+-    [b, branch],
+-    [b, moved],
+-    [restored, b],
+-    [other, b],
+-    [a, alternate],
+-  ])
+-    assert.deepEqual(diff(old, read), { full: true, keys: ['rock', 'sand'] })
+-  assert.equal(take(observation.page(branch, 'state', 'sand')), 9)
+-  assert.equal(take(observation.page(b, 'state', 'sand')), 3)
+-  for (const read of [a, b, c, branch, moved, restored, other, alternate]) read.release()
+-})
+-
+-test('04C access, stale stamps and forged descriptors cannot acquire immutable pages', () => {
+-  const p = take(observation.revise({ ...stamp, write: { rock: 1 } }))
+-  const next = { ...stamp, previous: p, revision: 1, at: 1 }
+-  for (const edit of [
+-    { remove: ['none'] },
+-    { remove: ['rock', 'rock'] },
+-    { remove: ['rock'], write: { rock: 7 } },
+-    { at: -1 },
+-    { generation: 7 },
+-    { scope: 'sea' },
+-    { previous: { ...p } },
+-    { revision: 4 },
+-    { write: { rock: Infinity } },
+-  ])
+-    assert.equal(observation.revise({ ...next, ...edit }).ok, false)
+-  let calls = 0
+-  const accessor = Object.defineProperty({}, 'bad', {
+-    enumerable: true,
+-    get() {
+-      calls++
+-      return 1
+-    },
+-  })
+-  fails(observation.revise({ ...next, write: accessor }), 'cine.schema')
+-  fails(
+-    observation.revise(
+-      Object.defineProperty({ ...next }, 'write', {
+-        get() {
+-          calls++
+-          return {}
+-        },
+-      }),
+-    ),
+-    'cine.schema',
+-  )
+-  assert.equal(calls, 0)
+-  const g = grant()
+-  for (const value of [
+-    { at: 1, committedThrough: 1 },
+-    { revision: 1 },
+-    { originRevision: 1 },
+-    { generation: 5 },
+-    { scope: 'wrong' },
+-    { fields: ['private'] },
+-  ])
+-    assert.equal(observation.pin({ ...query(p), ...value }, g).ok, false)
+-  const real = pin(p, g)
+-  const forged = pin(Object.freeze({ ...p }), g)
+-  const descriptor = take(observation.pin({ ...query(p), values: real.values }, g))
+-  for (const fake of [forged, descriptor, { ...real }])
+-    fails(observation.page(fake, 'state', 'rock'), 'cine.authority')
+-  fails(observation.page(real, 'wrong', 'rock'), 'cine.authority')
+-  g.revoke()
+-  fails(observation.page(real, 'state', 'rock'), 'cine.authority')
+-  fails(observation.changes(undefined, real, 'state'), 'cine.authority')
+-  real.release()
+-  descriptor.release()
+-  forged.release()
+-})
+-
+-test('04C high-cardinality keys survive bucket collisions and removals across retained versions', () => {
+-  const all = Object.fromEntries(Array.from({ length: 4096 }, (_, i) => ['key' + i, { value: i }]))
+-  const p = take(observation.revise({ ...stamp, write: all }))
+-  const keys = Object.keys(all).filter((_, i) => i % 3 === 0)
+-  const a = pin(p),
+-    b = pin(take(observation.revise({ ...stamp, at: 1, revision: 1, previous: p, remove: keys })))
+-  assert.deepEqual(diff(a, b).keys, keys.sort())
+-  assert.equal(diff(undefined, b).keys.length, 4096 - keys.length)
+-  for (let i = 0; i < 4096; i++) {
+-    assert.deepEqual(take(observation.page(a, 'state', 'key' + i)), { value: i })
+-    assert.equal(observation.page(b, 'state', 'key' + i).ok, i % 3 !== 0)
+-  }
+-  a.release()
+-  b.release()
+-})
+diff --git a/tests/virtualized-field/score.mjs b/tests/virtualized-field/score.mjs
+--- a/tests/virtualized-field/score.mjs
++++ b/tests/virtualized-field/score.mjs
+@@ -4,7 +4,6 @@
+ import { readFileSync } from 'node:fs'
+ import { fileURLToPath } from 'node:url'
+ import { resolve } from 'node:path'
+-import { isC, extraInputs, verifyFixtures } from './protocol.mjs'
+ 
+ const folder = 'docs/features/virtualized-field/'
+ const read = (p) => JSON.parse(readFileSync(folder + p, 'utf8'))
+@@ -59,19 +58,9 @@
+   const { runs, series } = evidence
+   assert.equal(runs.length, 5)
+   const reference = baseline.runs[0]
+-  verifyFixtures(series, baseline.fixtures, evidence.fixtures)
++  assert.deepEqual(evidence.fixtures, baseline.fixtures)
+   assert.equal(evidence.base, baseline.base)
+   const expectedInputs = { ...baseline.inputs }
+-  if (isC(series)) {
+-    for (const path of Object.keys(evidence.fixtures)) {
+-      if (Object.hasOwn(expectedInputs, path)) expectedInputs[path] = evidence.fixtures[path]
+-    }
+-    for (const path of extraInputs) {
+-      assert.equal(evidence.changes[path][0], null, path)
+-      assert.match(evidence.changes[path][1], /^[a-f0-9]{64}$/)
+-      expectedInputs[path] = null
+-    }
+-  }
+   for (const [p, [before, after]] of Object.entries(evidence.changes)) {
+     if (Object.hasOwn(expectedInputs, p)) {
+       assert.equal(expectedInputs[p], before, p)
+@@ -98,7 +87,7 @@
+     current = i + 1
+     assert.equal(r.run, current)
+     assert.equal(r.series, series)
+-    assert.ok(r.passed >= (isC(series) ? 66 : 48))
++    assert.ok(r.passed >= 48)
+     assert.equal(Object.keys(r.images).length, 108)
+     identicalPng.push(
+       Object.entries(reference.images).filter(([key, digest]) => r.images[key] === digest).length,
+@@ -294,33 +283,6 @@
+   const timing = current.series === 'base' ? absolute : Object.values(checks).every((c) => c.pass)
+   return { checks, absolute, pass: timing && !current.issues.length && !base.issues.length }
+ }
+-export function compareC(base, c1, current) {
+-  const initial = compare(base, current)
+-  const checks = Object.fromEntries(
+-    Object.keys(budgets).map((k) => {
+-      const before = c1.metrics[k],
+-        after = current.metrics[k]
+-      const limit = k === 'transport' ? 8 : Math.min(budgets[k], before.p95.median * 1.05)
+-      const tail = before.p99.median * 1.05
+-      const wins = after.p95.runs.filter((v) => v < before.p95.median).length
+-      return [
+-        k,
+-        {
+-          limit,
+-          tail,
+-          wins,
+-          p95: after.p95.median,
+-          p99: after.p99.median,
+-          pass:
+-            after.p95.median <= limit && after.p99.median <= tail && (k !== 'transport' || wins >= 4),
+-        },
+-      ]
+-    }),
+-  )
+-  const pass =
+-    initial.pass && initial.absolute && !c1.issues.length && Object.values(checks).every((c) => c.pass)
+-  return { ...initial, versusC1: checks, pass }
+-}
+ 
+ if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+   const baseline = read('evidence/04/base.json')
+@@ -328,8 +290,5 @@
+   const series = process.argv[2] ?? 'base'
+   assert.match(series, /^(base|c[123])$/)
+   const current = series === 'base' ? base : summarize(read('evidence/04/' + series + '.json'), baseline)
+-  const result = isC(series)
+-    ? compareC(base, summarize(read('evidence/04/c1.json'), baseline), current)
+-    : compare(base, current)
+-  console.log(JSON.stringify({ ...current, ...result }, null, 2))
+-}
++  console.log(JSON.stringify({ ...current, ...compare(base, current) }, null, 2))
++}
+diff --git a/tests/virtualized-field/score.test.mjs b/tests/virtualized-field/score.test.mjs
+--- a/tests/virtualized-field/score.test.mjs
++++ b/tests/virtualized-field/score.test.mjs
+@@ -1,49 +1,10 @@
+ import assert from 'node:assert/strict'
+ import test from 'node:test'
+-import { decide, compareC } from './score.mjs'
+-import { verifyFixtures } from './protocol.mjs'
+-import { readFileSync } from 'node:fs'
++import { decide } from './score.mjs'
+ 
+ const metric = (median, tail, runs = Array(5).fill(median)) => ({
+   p95: { median, runs },
+   p99: { median: tail },
+-})
+-
+-test('04C unchanged clocks, adapters and input allowlist are fixed before candidate runs', () => {
+-  const read = (p) =>
+-    JSON.parse(readFileSync('docs/features/virtualized-field/evidence/04/' + p + '.json', 'utf8'))
+-  const base = read('c1').fixtures
+-  const actual = { ...base }
+-  for (const [file, [, sha]] of Object.entries(read('protocol'))) actual[file] = sha
+-  verifyFixtures('c2', base, actual)
+-  assert.throws(() => verifyFixtures('c1', base, actual))
+-  for (const key in actual)
+-    assert.throws(() => verifyFixtures('c2', base, { ...actual, [key]: '0'.repeat(64) }))
+-})
+-test('04C keeps both reference gates and makes 8 ms and four strict wins mandatory', () => {
+-  const make = (series, changes = {}) => ({
+-    series,
+-    issues: [],
+-    metrics: Object.fromEntries(
+-      Object.entries({
+-        cpu: 16.67,
+-        worker: 16.67,
+-        transport: 8,
+-        webgpu: 16.67,
+-        webgl2: 33.34,
+-        particles: 16.67,
+-      }).map(([key, budget]) => [key, { budget, ...(changes[key] ?? metric(6, 8)) }]),
+-    ),
+-  })
+-  const base = make('base', { transport: metric(30, 35) }),
+-    c1 = make('c1', { transport: metric(16, 20) })
+-  const check = (changes) => compareC(base, c1, make('c2', changes)).pass
+-  assert.ok(check({ transport: metric(8, 9, [7, 8, 8, 9, 16]) }))
+-  assert.equal(check({ transport: metric(8.001, 9) }), false)
+-  assert.equal(check({ transport: metric(8, 9, [7, 8, 8, 16, 16]) }), false)
+-  assert.equal(check({ transport: metric(7, 21.01) }), false)
+-  assert.equal(check({ webgl2: metric(6.31, 8) }), false)
+-  assert.equal(check({ particles: metric(6, 8.41) }), false)
+ })
+ test('04B applies the absolute or relative bound and requires four strict wins', () => {
+   const cpu = metric(30, 40)
+diff --git a/tests/virtualized-field/series.mjs b/tests/virtualized-field/series.mjs
+--- a/tests/virtualized-field/series.mjs
++++ b/tests/virtualized-field/series.mjs
+@@ -14,7 +14,6 @@
+ } from 'node:fs'
+ import { join } from 'node:path'
+ import { residency } from './residency-probe.mjs'
+-import { isC, verifyFixtures } from './protocol.mjs'
+ const series = process.argv[2]
+ assert.match(series, /^(base|c[123])$/)
+ const dest = 'artifacts/virtualized-field/04/' + series
+@@ -58,19 +57,6 @@
+     base: git('rev-parse', 'HEAD'),
+     node: process.version,
+     fixtures: entries(fixtures),
+-    ...(isC(series) && {
+-      checks: entries([
+-        ...tests,
+-        root + 'protocol.mjs',
+-        root + 'delta.mjs',
+-        root + 'delta-cpu.mjs',
+-        root + 'delta-gpu.mjs',
+-        root + 'delta-gpu.entry.mjs',
+-        root + 'score.mjs',
+-        root + 'evidence.mjs',
+-        'docs/features/virtualized-field/evidence/04/protocol.json',
+-      ]),
+-    }),
+     inputs: entries(paths),
+   }
+ }
+@@ -110,7 +96,7 @@
+ else {
+   if (series !== 'base') {
+     const baseline = read('artifacts/virtualized-field/04/base/manifest.json')
+-    verifyFixtures(series, baseline.fixtures, current.fixtures)
++    assert.deepEqual(current.fixtures, baseline.fixtures)
+     assert.equal(current.inputs[cases], baseline.inputs[cases])
+     assert.equal(current.base, baseline.base)
+     assert.equal(current.node, baseline.node)
+@@ -143,7 +129,7 @@
+   ])
+   const log = readFileSync(test, 'utf8')
+   const passed = Number(log.match(/^# pass (\d+)$/m)?.[1])
+-  assert.ok(passed >= (isC(series) ? 66 : 48) && /^# fail 0$/m.test(log) && /^# skipped 0$/m.test(log))
++  assert.ok(passed >= 48 && /^# fail 0$/m.test(log) && /^# skipped 0$/m.test(log))
+   const replay = read(runOnce(dir, 'replay', replayArgs))
+   const offline = read(runOnce(dir, 'offline', ['--import', 'tsx', root + 'browser.mjs', 'offline']))
+   const paths = [browser('webgpu'), browser('webgl2'), browser('webgpu', true), browser('webgl2', true)]
+diff --git a/tests/virtualized-field/windows.test.ts b/tests/virtualized-field/windows.test.ts
+deleted file mode 100644
+--- a/tests/virtualized-field/windows.test.ts
++++ /dev/null
+@@ -1,456 +0,0 @@
+-import test from 'node:test'
+-import assert from 'node:assert/strict'
+-import * as observation from 'everlight-engine/observation'
+-import * as field from 'everlight-engine/field'
+-import * as representation from '@everlight/rendering/representation'
+-import * as offline from '@everlight/rendering/offline'
+-import type { HostContext } from '@everlight/rendering/host'
+-import * as persistence from 'everlight-engine/persistence'
+-import { take, scope, fails, setup, advance, grams, data } from './transfer-fixture.js'
+-
+-const start = [0, 0, 0] as const,
+-  size = [8, 6, 4] as const
+-const spec: field.TileSpec = {
+-  scope,
+-  at: 0,
+-  revision: 0,
+-  originRevision: 0,
+-  side: 2,
+-  counts: [4, 3, 2],
+-  origin: [1, 2, 3],
+-  cellM: 0.5,
+-  unit: 'kg/m^3',
+-  missing: 'unknown',
+-}
+-const window = { start, size, band: 'visible', coefficient: 0.75 }
+-const initial = () => Float64Array.from({ length: 192 }, (_, i) => 0.0001 * (i + 1))
+-const create = (values = initial()) => take(field.tiles(spec, { start, size, values }))
+-const edit = (g: field.TiledField, pages: field.TileInput, origin?: field.Triple) =>
+-  take(
+-    g.edit({
+-      scope: g.spec.scope,
+-      at: g.spec.at + 1,
+-      baseRevision: g.spec.revision,
+-      unit: g.spec.unit,
+-      pages,
+-      origin,
+-    }),
+-  )
+-const observe = (g: field.TiledField, dust: unknown = g) => {
+-  const { scope, revision, at, originRevision } = g.spec
+-  const grant = observation.authorize({
+-    scope: scope.id,
+-    generation: scope.generation,
+-    id: 'lens',
+-    fields: ['dust'],
+-    span: [0, 1000],
+-  })
+-  const read = take(
+-    observation.pin(
+-      {
+-        source: 'live',
+-        scope: scope.id,
+-        generation: scope.generation,
+-        at,
+-        revision,
+-        originRevision,
+-        values: { dust },
+-        committedThrough: at,
+-      },
+-      grant,
+-    ),
+-  )
+-  return { read, grant }
+-}
+-function pagesOf(values: Float64Array) {
+-  return Array.from({ length: 24 }, (_, i) => {
+-    const index = [i % 4, Math.floor(i / 4) % 3, Math.floor(i / 12)] as const
+-    return {
+-      index,
+-      values: Array.from(
+-        { length: 8 },
+-        (_, j) =>
+-          values[
+-            2 * index[0] +
+-              (j % 2) +
+-              8 * (2 * index[1] + (Math.floor(j / 2) % 2) + 6 * (2 * index[2] + Math.floor(j / 4)))
+-          ],
+-      ),
+-    }
+-  })
+-}
+-function oracle(g: field.TiledField, data: Float64Array) {
+-  const all = take(field.tiles(g.spec, pagesOf(data).reverse()))
+-  assert.deepEqual(g.reference, all.reference)
+-  assert.deepEqual(g.pages, all.pages)
+-  for (let l = 0; l < g.levels; l++)
+-    for (let x = 0; x < Math.ceil(4 / 2 ** l); x++)
+-      for (let y = 0; y < Math.ceil(3 / 2 ** l); y++)
+-        for (let z = 0; z < Math.ceil(2 / 2 ** l); z++)
+-          assert.deepEqual(take(g.summary(l, [x, y, z])), take(all.summary(l, [x, y, z])))
+-}
+-
+-test('04C every dirty ancestor agrees with a complete rebuild across moving tile boundaries', () => {
+-  const values = initial()
+-  let g = create(values)
+-  oracle(g, values)
+-  for (let i = 0; i < 32; i++) {
+-    const x = i % 6,
+-      y = i % 5,
+-      z = i % 3
+-    const patch = Float32Array.from({ length: 12 }, (_, j) => i + j + 0.125)
+-    const next = edit(g, { start: [x, y, z], size: [3, 2, 2], values: patch })
+-    for (let j = 0; j < 12; j++)
+-      values[x + (j % 3) + 8 * (y + (Math.floor(j / 3) % 2) + 6 * (z + Math.floor(j / 6)))] = patch[j]
+-    assert.equal(next.work.inspected, 12)
+-    for (const [j, p] of next.pages.entries()) {
+-      const changed = next.work.changed.some((c) => c.key === p.index.join(','))
+-      assert.equal(p === g.pages[j], !changed)
+-    }
+-    patch.fill(NaN)
+-    oracle(next, values)
+-    g = next
+-  }
+-  const same = edit(g, { start, size, values })
+-  assert.deepEqual(same.work, {
+-    inspected: 192,
+-    cells: 0,
+-    allocated: 0,
+-    retained: 0,
+-    summaries: 0,
+-    changed: [],
+-  })
+-  values[0] = -0
+-  const one = edit(same, { start, size: [1, 1, 1], values: values.subarray(0, 1) })
+-  assert.equal(one.work.summaries, g.levels)
+-  assert.equal(one.work.allocated, 8)
+-  assert.equal(one.work.cells, 1)
+-  assert.ok(Object.is(one.pages[0].values[0], -0))
+-  assert.ok(!Object.is(g.pages[0].values[0], -0))
+-  oracle(one, values)
+-})
+-
+-test('04C typed windows reject invalid extents, untrusted buffers, missing neighbors and malformed writes atomically', () => {
+-  const g = create()
+-  const page = { start, size: [1, 1, 1] as const, values: new Float64Array([4]) }
+-  fails(field.tiles(spec, page), 'field.missing')
+-  const sparse = take(field.tiles({ ...spec, missing: 'zero' }, page))
+-  assert.deepEqual(sparse.pages[0].values, [4, 0, 0, 0, 0, 0, 0, 0])
+-  const detached = new Float32Array(1)
+-  structuredClone(detached, { transfer: [detached.buffer] })
+-  let calls = 0
+-  const accessor = Object.defineProperty({ ...page }, 'values', {
+-    get() {
+-      calls++
+-      return page.values
+-    },
+-  })
+-  for (const bad of [
+-    { ...page, start: [8, 0, 0] },
+-    { ...page, start: [0.1, 0, 0] },
+-    { ...page, size: [1, 2, 1] },
+-    { ...page, values: new Float64Array([Infinity]) },
+-    { ...page, values: new Uint8Array(1) },
+-    { ...page, values: detached },
+-    { ...page, values: new Float64Array(new SharedArrayBuffer(8)) },
+-    accessor,
+-  ]) {
+-    const change = { scope, baseRevision: 0, at: 1, unit: spec.unit, pages: bad as field.TileInput }
+-    assert.equal(g.edit(change).ok, false)
+-  }
+-  assert.equal(calls, 0)
+-  oracle(g, initial())
+-})
+-
+-test('04C old optical readers stay stable, idle storage is reused, external samples remain detached', () => {
+-  const bind = representation.prepareMedium('dust', 'visible')
+-  const g = create(),
+-    a = observe(g)
+-  const old = bind(a.read, window),
+-    original = old.image(9, 7)
+-  assert.equal(take(observation.page(a.read, 'dust', '0,0,0')), g.pages[0])
+-  assert.ok(g.provider('weather', a.read, 'dust').ok)
+-  const branch = take(field.tiles(g.spec, g.pages))
+-  fails(branch.provider('weather', a.read, 'dust'), 'field.stale')
+-  const patch = { start: [2, 2, 1] as const, size: [1, 1, 1] as const, values: new Float64Array([4]) }
+-  const bGrid = edit(g, patch)
+-  const b = observe(bGrid)
+-  assert.deepEqual(take(observation.changes(a.read, b.read, 'dust')), { full: false, keys: ['1,1,0'] })
+-  const m = bind(b.read, window)
+-  assert.equal(m.work().evaluated, 1)
+-  assert.equal(m.work().copiedBytes, 192 * 5 + 24 * 8)
+-  assert.notDeepEqual(m.image(9, 7), original)
+-  assert.deepEqual(old.image(9, 7), original)
+-  const exported = m.sampled().volume!.block
+-  exported.density.fill(10)
+-  assert.notDeepEqual(m.sampled().volume!.block.density, exported.density)
+-  a.grant.revoke()
+-  assert.throws(() => old.image(1, 1))
+-  old.release()
+-  a.read.release()
+-  const prev = m.image(8, 9)
+-  m.release()
+-  b.read.release()
+-  const cGrid = edit(bGrid, patch)
+-  const c = observe(cGrid)
+-  const n = bind(c.read, window)
+-  assert.deepEqual(n.work(), { full: false, evaluated: 0, allocatedBytes: 0, copiedBytes: 0 })
+-  assert.deepEqual(n.image(8, 9), prev)
+-  n.release()
+-  c.read.release()
+-  const dGrid = edit(cGrid, { ...patch, values: new Float32Array([2]) })
+-  const d = observe(dGrid)
+-  const changed = bind(d.read, window)
+-  assert.deepEqual(changed.work(), { full: false, evaluated: 1, allocatedBytes: 0, copiedBytes: 0 })
+-  assert.notDeepEqual(changed.image(8, 9), prev)
+-  const oldValues = changed.image(13, 7)
+-  bind.clear()
+-  const rebuilt = bind(d.read, window)
+-  assert.equal(rebuilt.work().evaluated, 192)
+-  assert.deepEqual(rebuilt.image(13, 7), oldValues)
+-  const borrowed = changed.sampled()
+-  changed.release()
+-  rebuilt.release()
+-  d.read.release()
+-  assert.equal(borrowed.valid!(), false)
+-  assert.throws(() => changed.work())
+-})
+-
+-test('04C cropped coordinates and full fallback preserve optical coefficients, offline depth and clip boundaries', () => {
+-  const bind = representation.prepareMedium('dust', 'visible')
+-  const g = create(),
+-    a = observe(g)
+-  const bounds = { ...window, start: [1, 1, 1] as const, size: [6, 4, 2] as const }
+-  const m = bind(a.read, bounds)
+-  const block = m.sampled().volume!.block
+-  assert.deepEqual(block.origin, [1.5, 2.5, 3.5])
+-  const local = Array.from(initial()).filter(
+-    (_, i) =>
+-      i % 8 >= 1 &&
+-      i % 8 < 7 &&
+-      Math.floor(i / 8) % 6 >= 1 &&
+-      Math.floor(i / 8) % 6 < 5 &&
+-      Math.floor(i / 48) >= 1 &&
+-      Math.floor(i / 48) < 3,
+-  )
+-  assert.deepEqual(
+-    block.density,
+-    Float32Array.from(local, (x) => x * window.coefficient),
+-  )
+-  const plain = observe(g, {
+-    origin: block.origin,
+-    size: block.size,
+-    cellM: 0.5,
+-    values: local,
+-    coefficient: window.coefficient,
+-    band: 'visible',
+-    unit: 'kg/m^3',
+-  })
+-  const legacy = bind(plain.read)
+-  const film = {
+-    width: 13,
+-    height: 9,
+-    radiance: new Float32Array(13 * 9 * 3).fill(1),
+-    depthM: Float64Array.from({ length: 13 * 9 }, (_, i) => (i % 11) / 2),
+-  }
+-  assert.deepEqual(offline.transmit(film, m), offline.transmit(film, legacy))
+-  m.release()
+-  legacy.release()
+-  plain.read.release()
+-  const b = edit(g, { start, size: [1, 1, 1], values: new Float64Array([7]) }),
+-    br = observe(b)
+-  assert.equal(bind(br.read, bounds).work().evaluated, 0)
+-  const moved = edit(b, [], [1, 8, 20]),
+-    mr = observe(moved)
+-  assert.equal(bind(mr.read, bounds).work().full, true)
+-  assert.equal(bind(mr.read, { ...bounds, coefficient: 3 }).work().full, true)
+-  const gap = observe(edit(edit(moved, []), []))
+-  assert.equal(bind(gap.read, { ...bounds, coefficient: 3 }).work().full, true)
+-  const clone = observe(take(field.tiles(moved.spec, moved.pages)))
+-  assert.equal(bind(clone.read, { ...bounds, coefficient: 3 }).work().full, true)
+-  for (const r of [a, br, mr, gap, clone]) r.read.release()
+-})
+-
+-test('04C unavailable, invalid, revoked and fabricated projections cannot poison a subsequent full rebuild', () => {
+-  const bind = representation.prepareMedium('dust', 'visible')
+-  const g = create(),
+-    a = observe(g)
+-  const old = bind(a.read, window),
+-    expected = old.image(7, 7)
+-  old.release()
+-  const b = observe(edit(g, { start, size: [2, 1, 1], values: new Float64Array([1, -1]) }))
+-  assert.throws(() => bind(b.read, window).image(1, 1))
+-  const m = bind(a.read, window)
+-  assert.deepEqual(m.image(7, 7), expected)
+-  const blank = observe(take(field.tiles(spec, []))),
+-    forged = observe(g, g.reference)
+-  for (const r of [blank, forged]) assert.throws(() => bind(r.read, window).sampled())
+-  for (const options of [
+-    { ...window, band: 'ir' },
+-    { ...window, coefficient: undefined },
+-    { ...window, coefficient: Infinity },
+-    { ...window, start: [2, 2, 1] as const },
+-  ])
+-    assert.throws(() => bind(a.read, options).image(1, 1))
+-  const direct = observe(take(field.tiles({ ...spec, unit: '1/m' }, g.pages)))
+-  assert.throws(() => bind(direct.read, window).sampled())
+-  assert.equal(
+-    bind(direct.read, { start, size, band: 'visible' }).sampled().volume!.block.density[0],
+-    Math.fround(initial()[0]),
+-  )
+-  b.grant.revoke()
+-  assert.throws(() => bind(b.read, window))
+-  for (const r of [a, b, blank, forged, direct]) r.read.release()
+-})
+-
+-test('04C explicit particles still match the periodic and Float32 reference bit for bit', () => {
+-  for (const side of [0.3, 1, 32, 128.5])
+-    for (const dt of [0, 1 / 60, 1.25]) {
+-      const src = Float32Array.from({ length: 1024 * 8 }, (_, i) =>
+-        i % 8 === 3 || i % 8 === 7 ? 2 : Math.sin(2 * i) * side * 3,
+-      )
+-      src.set([-0, 0, Math.fround(side), 2, -0, 0, 0, 0])
+-      const out = take(field.moveParticles(src, new Float32Array(src.length), side, dt))
+-      const expected = src.slice()
+-      for (let i = 0; i < src.length; i += 8) {
+-        expected[i + 7] += dt
+-        for (let k = 0; k < 3; k++) {
+-          const v = src[i + k] + src[i + k + 4] * dt
+-          const y = Math.fround(v - side * Math.floor(v / side))
+-          expected[i + k] = y === side ? 0 : y
+-        }
+-      }
+-      assert.deepEqual(new Uint32Array(out.buffer), new Uint32Array(expected.buffer))
+-    }
+-})
+-
+-test('04C partial device writes require an adopted predecessor, including retry, revocation and storage loss', () => {
+-  const bind = representation.prepareMedium('dust', 'visible')
+-  let g = create()
+-  const frame = (grid: field.TiledField) => {
+-    const { read, grant } = observe(grid)
+-    const medium = bind(read, window)
+-    return {
+-      source: medium.sampled(),
+-      close() {
+-        medium.release()
+-        read.release()
+-        grant.revoke()
+-      },
+-    }
+-  }
+-  let live = frame(g)
+-  const host = representation.sampledHost(() => live.source)
+-  let generation = 1,
+-    writes: number[] = [],
+-    commit: (() => void) | undefined
+-  const state = {}
+-  const context: HostContext = {
+-    plan: { resources: [{ resource: { id: 'sampled.density' } }] },
+-    camera: { position: start },
+-    device: { capabilities: { limits: { storageBytes: 4096 } } },
+-    state: () => state,
+-    generation: () => generation,
+-    measure() {},
+-    input: () => host.inputs!['sampled.selection'](context),
+-    afterSubmit: (f: () => void) => {
+-      commit = f
+-    },
+-    writeBuffer: (_id: string, offset: number, data: Float32Array) => {
+-      assert.equal(offset % 16, 0)
+-      writes.push(data.byteLength)
+-    },
+-  } as unknown as HostContext
+-  function draw(accepted = true) {
+-    writes = []
+-    commit = undefined
+-    host.operations!['sampled.fill'](context)
+-    if (accepted) (commit as (() => void) | undefined)?.()
+-    return writes
+-  }
+-  const full = [192 * 4]
+-  assert.deepEqual(draw(), full)
+-  assert.deepEqual(draw(), [])
+-  function update(v: number) {
+-    live.close()
+-    g = edit(g, { start, size: [1, 1, 1], values: new Float64Array([v]) })
+-    live = frame(g)
+-  }
+-  update(0.5)
+-  assert.deepEqual(draw(false), [16])
+-  assert.deepEqual(draw(), full)
+-  update(0.8)
+-  assert.deepEqual(draw(), [16])
+-  generation++
+-  assert.deepEqual(draw(), full)
+-  update(0.9)
+-  live.source.volume!.block.density[191] = 7
+-  assert.deepEqual(draw(), [16, 16])
+-  live.source.volume!.block.density[191] = 0
+-  update(1.0)
+-  assert.deepEqual(draw(), [16, 16])
+-  update(1.0)
+-  assert.deepEqual(draw(), [])
+-  live.close()
+-  assert.throws(() => draw())
+-  assert.deepEqual(writes, [])
+-})
+-
+-test('04C checkpoint writes only the changed content and replays the remaining transport in a new generation', async () => {
+-  const memory = persistence.memoryStore()
+-  let pageWrites = 0,
+-    roots = 0
+-  const slot = { key: 'harbor', plan: 'sand@1' }
+-  const store: persistence.SaveStore = {
+-    read: memory.read,
+-    write(key, expected, text) {
+-      if (key === slot.key) roots++
+-      else pageWrites++
+-      return memory.write(key, expected, text)
+-    },
+-  }
+-  const world = setup().open()
+-  const save = (g: field.TiledField, expected: number) =>
+-    field.checkpoint(world, {
+-      ...slot,
+-      store,
+-      seed: 42,
+-      expected,
+-      cursor: expected,
+-      pages: g.pages.map((p, i) => ({ id: 'tile' + i, format: 'mass@1', text: JSON.stringify(p) })),
+-    })
+-  const g = create()
+-  assert.equal(take(await save(g, 0)), 1)
+-  assert.equal(pageWrites, 24)
+-  advance(world, 1, 50000)
+-  const h = edit(g, { start, size: [1, 1, 1], values: new Float64Array([0.07]) })
+-  const held = observe(h)
+-  assert.equal(take(await save(h, 1)), 2)
+-  assert.deepEqual([roots, pageWrites], [2, 25])
+-  advance(world, 2, 200000)
+-  const reference = grams(world.read().state)
+-  world.dispose()
+-  const next = { ...scope, generation: 2 }
+-  const loaded = take(await field.recover({ ...slot, store, ...setup(next) }))
+-  assert.equal(loaded.boundary.cursor, 1)
+-  assert.deepEqual(grams(loaded.world.read().state), data.sand.statesG[1])
+-  const restored = take(
+-    field.tiles(
+-      { ...h.spec, scope: next },
+-      loaded.pages.map((p) => JSON.parse(p.text)),
+-    ),
+-  )
+-  assert.equal(restored.reference.digest, h.reference.digest)
+-  const now = observe(restored)
+-  assert.equal(take(observation.changes(held.read, now.read, 'dust')).full, true)
+-  assert.notEqual(
+-    take(observation.page(held.read, 'dust', '0,0,0')),
+-    take(observation.page(now.read, 'dust', '0,0,0')),
+-  )
+-  advance(loaded.world, 2, 200000)
+-  assert.deepEqual(grams(loaded.world.read().state), reference)
+-  assert.deepEqual(reference, data.sand.statesG[4])
+-  loaded.world.dispose()
+-  held.read.release()
+-  now.read.release()
+-})

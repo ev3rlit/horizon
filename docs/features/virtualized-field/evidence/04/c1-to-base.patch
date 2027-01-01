@@ -1,0 +1,373 @@
+--- a/packages/engine/src/cinematic/data.ts
++++ b/packages/engine/src/cinematic/data.ts
+@@ -18,29 +18,17 @@
+     )
+       throw new TypeError('prototype')
+     ancestors.add(value)
+-    if (array) {
+-      // A dense array has one own key per slot plus length. Reading descriptors
+-      // also rejects holes masked by extra keys, accessors and hidden entries.
+-      const n = value.length
+-      if (Object.getOwnPropertyNames(value).length !== n + 1) throw new TypeError('sparse')
+-      const copy = new Array<unknown>(n)
+-      for (let i = 0; i < n; i++) {
+-        const d = Object.getOwnPropertyDescriptor(value, i)
+-        if (!d?.enumerable || !('value' in d)) throw new TypeError('data')
+-        copy[i] = visit(d.value, depth + 1)
+-      }
+-      ancestors.delete(value)
+-      return Object.freeze(copy)
+-    }
+-    const entries = Object.getOwnPropertyNames(value)
+-      .sort()
+-      .map((key) => {
+-        const d = Object.getOwnPropertyDescriptor(value, key)
+-        if (!d?.enumerable || !('value' in d)) throw new TypeError('data')
+-        return [key, visit(d.value, depth + 1)] as const
+-      })
++    const names = Object.getOwnPropertyNames(value)
++    if (array && names.length !== value.length + 1) throw new TypeError('sparse')
++    const entries = (
++      array ? Array.from({ length: value.length }, (_, i) => String(i)) : names.sort()
++    ).map((key) => {
++      const d = Object.getOwnPropertyDescriptor(value, key)
++      if (!d?.enumerable || !('value' in d)) throw new TypeError('data')
++      return [key, visit(d.value, depth + 1)] as const
++    })
+     ancestors.delete(value)
+-    return Object.freeze(Object.fromEntries(entries))
++    return Object.freeze(array ? entries.map(([, v]) => v) : Object.fromEntries(entries))
+   }
+   return visit(input, 0) as T
+ }
+--- a/packages/engine/src/cpu/internal.ts
++++ b/packages/engine/src/cpu/internal.ts
+@@ -35,9 +35,8 @@
+   signal?: AbortSignal
+   transfer?: ArrayBuffer[]
+   timeoutMs?: number
+-  // Payload sizes, excluding the CPU envelope. The send may succeed
+-  // even if the reply is rejected or times out.
+-  receipt?: { bytes?: number; sentBytes?: number }
++  // Size of the successful result, excluding the CPU response envelope.
++  receipt?: { bytes?: number }
+ }
+ const replyOverhead = encode({ ok: true, value: null }).size - encode(null).size
+ export type CpuLease = Readonly<{
+@@ -364,10 +363,7 @@
+         signal?.addEventListener('abort', abort, { once: true })
+         try {
+           if (kind === 'prediction') port.send(value)
+-          else {
+-            transmit(port.send, header, value, encoded, transfer, options.maxChunkBytes)
+-            if (options.receipt) options.receipt.sentBytes = encoded.size
+-          }
++          else transmit(port.send, header, value, encoded, transfer, options.maxChunkBytes)
+         } catch (error) {
+           fail(error)
+         }
+--- a/packages/engine/src/field/parallel.ts
++++ b/packages/engine/src/field/parallel.ts
+@@ -1,51 +1,13 @@
+ import { claimCpu } from '../cpu/internal.js'
+ import type { CpuPool } from '../cpu/index.js'
+ import { cpuTransfer } from '../cpu/endpoint.js'
+-import { limit } from '../cpu/wire.js'
++import { encode, limit } from '../cpu/wire.js'
+ import { attempt, EngineFault, issue, asIssue, err, ok, type Result } from '../result.js'
+ import { periodicX } from './transport.js'
+ 
+ type Chunk = { start: number; revision: number; width: number; courant: number; data: ArrayBuffer }
+ function invalid(): never {
+   throw new EngineFault(issue('field.worker', { kind: 'rejection' }))
+-}
+-
+-// Compare complete rows before reusing any snapshot storage. The periodic
+-// seam is the only cell where the signed displacement differs from ±1.
+-function verifyRows(
+-  source: Float64Array,
+-  start: number,
+-  output: Float64Array,
+-  width: number,
+-  courant: number,
+-) {
+-  const offset = courant >= 0 ? 1 : -1
+-  const seam = offset > 0 ? width - 1 : 0
+-  const wrap = courant * (1 - width)
+-  for (let row = 0; row < output.length; row += width) {
+-    let before = 0,
+-      after = 0,
+-      moment = 0,
+-      expected = 0
+-    for (let x = 0; x < width; x++) {
+-      const m = source[start + row + x],
+-        n = output[row + x]
+-      if (!Number.isFinite(m) || m < 0 || !Number.isFinite(n) || n < 0) invalid()
+-      before += m
+-      after += n
+-      moment += n * x
+-      expected += m * (x + (x === seam ? wrap : courant))
+-    }
+-    if (
+-      !Number.isFinite(before) ||
+-      !Number.isFinite(after) ||
+-      !Number.isFinite(moment) ||
+-      !Number.isFinite(expected) ||
+-      Math.abs(before - after) > 1e-9 * Math.max(1, before) ||
+-      Math.abs(moment - expected) > 1e-9 * Math.max(1, expected)
+-    )
+-      invalid()
+-  }
+ }
+ /** Handler for an execution slot in an application-owned CPU worker. */
+ export function transportWorker(input: unknown, slot: number) {
+@@ -94,9 +56,6 @@
+     )
+       invalid()
+     const lease = claimCpu(pool, workers, maxCells * 24)
+-    // Only private, already merged replies can become outgoing buffers.
+-    // Never detach a caller's input or a previously published result.
+-    const staging = new Array<Float64Array | undefined>(workers)
+     let busy = false,
+       closed = false
+     return Object.freeze({
+@@ -121,8 +80,8 @@
+         busy = true
+         try {
+           const rows = source.length / width
+-          // Keep this immutable until every check and fallback has settled.
+-          const snapshot = new Float64Array(source)
++          // One immutable snapshot even if the caller advances its input in the meantime.
++          const snapshot = source.slice()
+           const boundary = (slot: number) => Math.floor((rows * slot) / workers) * width
+           let transferBytes = 0,
+             fallbacks = 0
+@@ -130,21 +89,19 @@
+             Array.from({ length: workers }, async (_, i) => {
+               const start = boundary(i),
+                 end = boundary(i + 1)
+-              const receipt: { bytes?: number; sentBytes?: number } = {}
++              const data = snapshot.slice(start, end).buffer
++              const request: Chunk = { start, width, courant, revision, data }
++              const receipt: { bytes?: number } = {}
+               try {
+-                // The pool checks the exact encoded size including metadata.
+-                if (dataLength(end - start) >= limit('run')) invalid()
+-                const reusable = staging[i]
+-                staging[i] = undefined
+-                const chunk = reusable?.length === end - start ? reusable : new Float64Array(end - start)
+-                chunk.set(snapshot.subarray(start, end))
+-                const data = chunk.buffer as ArrayBuffer
+-                const request: Chunk = { start, width, courant, revision, data }
++                const bytes = encode(request).size
++                if (bytes > limit('run')) invalid()
++                transferBytes += bytes
+                 const reply = (await lease.call(i, 'execution', request, {
+                   transfer: [data],
+                   timeoutMs: 5000,
+                   receipt,
+                 })) as { slot: number; start: number; revision: number; data: ArrayBuffer }
++                transferBytes += receipt.bytes ?? 0
+                 if (
+                   reply.start !== start ||
+                   reply.revision !== revision ||
+@@ -154,24 +111,45 @@
+                 )
+                   invalid()
+                 const output = new Float64Array(reply.data)
+-                verifyRows(snapshot, start, output, width, courant)
++                // Check each row independently, including the first spatial moment.
++                let before = 0,
++                  after = 0,
++                  moment = 0,
++                  expected = 0
++                for (let j = 0; j < output.length; j++) {
++                  if (!Number.isFinite(output[j]) || output[j] < 0) invalid()
++                  const x = j % width,
++                    m = snapshot[start + j]
++                  if (!Number.isFinite(m) || m < 0) invalid()
++                  before += m
++                  after += output[j]
++                  moment += output[j] * x
++                  const next = (x + (courant >= 0 ? 1 : -1) + width) % width
++                  expected += m * (x + Math.abs(courant) * (next - x))
++                  if (x === width - 1) {
++                    if (
++                      ![before, after, moment, expected].every(Number.isFinite) ||
++                      Math.abs(before - after) > 1e-9 * Math.max(1, before) ||
++                      Math.abs(moment - expected) > 1e-9 * Math.max(1, expected)
++                    )
++                      invalid()
++                    before = after = moment = expected = 0
++                  }
++                }
+                 return output
+               } catch {
+                 fallbacks++
+                 const local = periodicX(snapshot.subarray(start, end), width, courant)
+                 if (!local.ok) throw new EngineFault(local.error)
+                 return local.value
+-              } finally {
+-                transferBytes += (receipt.sentBytes ?? 0) + (receipt.bytes ?? 0)
+               }
+             }),
+           )
+           if (closed || !lease.active) return err(issue('field.stale'))
+-          const output = snapshot
++          const output = new Float64Array(snapshot.length)
+           replies.forEach((part, i) => {
+             if (part.status === 'rejected') throw part.reason
+             output.set(part.value, boundary(i))
+-            staging[i] = part.value
+           })
+           return ok({ output, workers: workers - fallbacks, fallbacks, transferBytes, revision })
+         } catch (error) {
+@@ -182,7 +160,6 @@
+       },
+       async close() {
+         closed = true
+-        staging.fill(undefined)
+         await lease.release()
+       },
+     })
+--- a/packages/engine/src/field/tiles.ts
++++ b/packages/engine/src/field/tiles.ts
+@@ -83,57 +83,41 @@
+   if (!r.ok) throw new EngineFault(r.error)
+   return r.value
+ }
+-type PartialSummary = { count: number; min: number; max: number; sum: number }
+-// Only engine-owned frozen pages have entries. Neither the text nor the
+-// original input array is kept alive by this map.
+-const reductions = new WeakMap<FieldTile, PartialSummary & { digest: string }>()
+-type Payload = { values: readonly number[]; text: string; summary: PartialSummary }
+-
+-function sameCells(source: readonly number[], prior: readonly number[]) {
+-  if (source.length !== prior.length) return false
+-  for (let i = 0; i < source.length; i++) if (!Object.is(source[i], prior[i])) return false
+-  return true
+-}
+-function payload(source: readonly number[]): Payload {
+-  let min = Infinity,
+-    max = -Infinity,
+-    sum = 0
+-  const values = new Array<number>(source.length)
+-  for (let i = 0; i < values.length; i++) {
+-    const x = source[i]
+-    if (!Number.isFinite(x)) fail('support')
+-    values[i] = x
+-    min = Math.min(min, x)
+-    max = Math.max(max, x)
+-    sum += x
+-  }
+-  const text = JSON.stringify(values)
+-  return { values: Object.freeze(values), text, summary: { min, max, sum, count: values.length } }
+-}
+ function parsePages(input: readonly FieldTile[], spec: TileSpec) {
+   const seen = new Set<string>()
+   if (!Array.isArray(input)) fail('schema')
+-  // Repeated tiles (e.g. empty regions) may share a frozen payload. Limit
+-  // comparisons to the preceding payload in this batch, never a global cache.
+-  let prior: Payload | undefined
+   return input.map((page: FieldTile) => {
+-    const owned = reductions.has(page)
+-    if (!owned) checkTree(page)
++    checkTree(page)
+     check(page.index, spec.counts)
+     const key = address(page.index)
+     if (seen.has(key)) fail('overlap')
+     seen.add(key)
+-    if (!Array.isArray(page.values) || page.values.length !== spec.side ** 3) fail('support')
+-    if (owned) return page
+-    if (!prior || !sameCells(page.values, prior.values)) prior = payload(page.values)
+-    const index = Object.freeze(tuple((i) => page.index[i]))
+-    const result = Object.freeze({ index, values: prior.values })
+-    // Preserve the original JSON.stringify({ index, values }) bytes and hash
+-    // each address independently, even when the values are identical.
+-    const text = '{"index":' + JSON.stringify(index) + ',"values":' + prior.text + '}'
+-    reductions.set(result, { ...prior.summary, digest: digest(text) })
+-    return result
++    if (
++      !Array.isArray(page.values) ||
++      page.values.length !== spec.side ** 3 ||
++      !page.values.every(Number.isFinite)
++    )
++      fail('support')
++    return freeze({ index: tuple((i) => page.index[i]), values: [...page.values] })
+   })
++}
++type PartialSummary = { count: number; min: number; max: number; sum: number }
++// An edit only scans new pages. Unchanged immutable pages can share their reduction and identity.
++const reductions = new WeakMap<FieldTile, PartialSummary & { digest: string }>()
++function reducePage(page: FieldTile) {
++  const existing = reductions.get(page)
++  if (existing) return existing
++  let min = Infinity,
++    max = -Infinity,
++    sum = 0
++  for (const x of page.values) {
++    min = Math.min(min, x)
++    max = Math.max(max, x)
++    sum += x
++  }
++  const reduced = { min, max, sum, count: page.values.length, digest: digest(JSON.stringify(page)) }
++  reductions.set(page, reduced)
++  return reduced
+ }
+ function assemble(
+   raw: TileSpec,
+@@ -163,11 +147,11 @@
+   const levels = 1 + Math.ceil(Math.log2(Math.max(...counts)))
+   const reference = Object.freeze({
+     spec,
+-    digest: digest(JSON.stringify(ordered.map((page) => reductions.get(page)!.digest))),
++    digest: digest(JSON.stringify(ordered.map((page) => reducePage(page).digest))),
+   })
+   const sums = Array.from({ length: levels }, () => new Map<string, PartialSummary>())
+   for (const page of ordered) {
+-    const { min, max, sum } = reductions.get(page)!
++    const { min, max, sum } = reducePage(page)
+     for (let level = 0; level < levels; level++) {
+       const key = address(tuple((i) => Math.floor(page.index[i] / 2 ** level)))
+       const summary = sums[level].get(key) ?? { min: Infinity, max: -Infinity, sum: 0, count: 0 }
+--- a/packages/rendering/src/representation/field.ts
++++ b/packages/rendering/src/representation/field.ts
+@@ -10,26 +10,12 @@
+ import * as voxel from './voxel'
+ 
+ const vec = z.tuple([z.number(), z.number(), z.number()])
+-// Validate and detach together. A provider may also receive an ordinary,
+-// mutable array from resolveField. Never scale the caller's storage in place.
+-const coefficients = z.custom<number[]>(Array.isArray).transform((values, ctx) => {
+-  const copy = new Array<number>(values.length)
+-  for (let i = 0; i < copy.length; i++) {
+-    const x = values[i]
+-    if (!Number.isFinite(x) || x < 0) {
+-      ctx.addIssue({ code: 'custom', path: [i], message: 'Expected a finite non-negative cell.' })
+-      return z.NEVER
+-    }
+-    copy[i] = x
+-  }
+-  return copy
+-})
+ const grid = {
+   band: z.string().trim().min(1),
+   origin: vec,
+   size: vec,
+   cellM: z.number().positive(),
+-  values: coefficients,
++  values: z.array(z.number().nonnegative()),
+ }
+ const mediumSchema = z.discriminatedUnion('unit', [
+   z.strictObject({ ...grid, unit: z.literal('1/m') }),
+@@ -64,9 +50,7 @@
+         'Supply extinction or mass density with its coefficient and band.',
+       )
+     const m = parsed.data
+-    const density = m.values
+-    if (m.unit === 'kg/m^3' && m.coefficient !== 1)
+-      for (let i = 0; i < density.length; i++) density[i] *= m.coefficient
++    const density = m.unit === '1/m' ? m.values : m.values.map((v) => v * m.coefficient)
+     return voxel.block({ origin: m.origin, cellM: m.cellM, size: m.size, density })
+   },
+ )

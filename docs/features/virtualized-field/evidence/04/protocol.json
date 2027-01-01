@@ -1,0 +1,14 @@
+{
+  "tests/virtualized-field/browser.entry.mjs": [
+    "c91a7091af117618790c52f462d1b270b75b16dc01b0f42910414e9b1396e867",
+    "3eba489f7166d35ee0e46a0ec72c8a327d6a82e3a3e9ef0199e2eab6d41f22e7"
+  ],
+  "tests/virtualized-field/replay.mjs": [
+    "f6aa4e13cc378542c3f673cd618b9c8f9b23991092683f295c6fc64b07f6f709",
+    "616535a8ccfff0e32ea1f5e401b51e9869c946f7df1615ccfdb22953da7ad462"
+  ],
+  "tests/virtualized-field/series.mjs": [
+    "360cc49912ad6bea5f9cfd9436bdd91a17da443604c1d70f600a669a8b6714eb",
+    "bd8975ecef37fe4ad3ab4519cc6cd01913c1205e81daa774a035d3dc3cd4d0f0"
+  ]
+}

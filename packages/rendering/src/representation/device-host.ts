@@ -5,6 +5,7 @@ import type { Vec3 } from '../scene/types'
 import * as points from './points'
 import * as statistics from './statistics'
 import * as voxel from './voxel'
+import { ancestry } from './tile-medium'
 
 const channels = ['coverage', 'color', 'slope'] as const
 type Channel = (typeof channels)[number]
@@ -19,6 +20,8 @@ type Batch = Readonly<{
 
 /** Immutable views of selected pages. Replace changed blocks or tiles, never mutate their arrays. */
 export type SampledFrame = Readonly<{
+  /** Recheck a borrowed projection at selection and at its actual upload. */
+  valid?: () => boolean
   points?: readonly Batch[]
   volume?: Readonly<{ block: voxel.Block; radiance: Vec3 }>
 }>
@@ -123,7 +126,31 @@ type Selection = { frame: SampledFrame; points: readonly Batch[]; count: number;
 type State = {
   current?: Selection
   points?: Cached<readonly Batch[]>
-  density?: Cached<voxel.Block>
+  density?: Cached<voxel.Block> & { uploaded?: Float32Array }
+}
+
+// Match the WebGL storage texel (four words) on both devices. Merge short
+// holes, then bound command overhead for fragmented or dense edits.
+function ranges(now: Float32Array, before: Float32Array) {
+  const spans: [number, number][] = []
+  let end = -1,
+    total = 0
+  for (let i = 0; i < now.length; i++) {
+    if (Object.is(now[i], before[i])) continue
+    const lo = i - (i % 4),
+      hi = Math.min(lo + 4, now.length)
+    if (end >= 0 && lo - end <= 32) {
+      spans[spans.length - 1][1] = hi
+      total += hi - end
+    } else {
+      spans.push([lo, hi])
+      total += hi - lo
+    }
+    if (spans.length > 64 || total * 2 >= now.length) return undefined
+    end = hi
+    i = hi - 1
+  }
+  return spans
 }
 
 const state = (c: HostContext) => c.state('view', (): State => ({}))
@@ -146,6 +173,7 @@ function same(a: readonly Batch[] | undefined, b: readonly Batch[]) {
 }
 
 function select(context: HostContext, frame: SampledFrame) {
+  if (frame.valid && !frame.valid()) fail('authority', ['sampled'], 'Expired projection.', {}, 'runtime')
   const s = state(context)
   const active = (id: string) => context.plan.resources.some((row) => row.resource.id === id)
   const surfaces = active('sampled.points')
@@ -199,7 +227,10 @@ function select(context: HostContext, frame: SampledFrame) {
 function selected(c: HostContext) {
   // Host inputs are memoized for precisely one frame or planning probe, including retries.
   c.input('sampled.selection')
-  return state(c).current!
+  const current = state(c).current!
+  if (current.frame.valid && !current.frame.valid())
+    fail('authority', ['sampled'], 'Expired projection.', {}, 'runtime')
+  return current
 }
 
 /** Bind selected immutable point batches and one extinction grid to an Everlight renderer.
@@ -245,12 +276,40 @@ export function sampledHost(source: SampledSource): HostModule {
         const s = state(c)
         const generation = c.generation('sampled.density')
         c.measure('render.sampled.cells', block.density.length)
-        if (generation === s.density?.generation && block === s.density.source) return
+        if (generation !== null && generation === s.density?.generation && block === s.density.source)
+          return
+        const prior = s.density
+        const next = ancestry(block)
+        const shadow = prior?.uploaded
+        const matched =
+          next?.parent &&
+          prior &&
+          generation !== null &&
+          generation === prior.generation &&
+          next.parent === ancestry(prior.source)?.identity &&
+          shadow?.length === block.density.length
+        const spans = matched && shadow ? ranges(block.density, shadow) : undefined
         s.density = undefined
-        c.writeBuffer('sampled.density', 0, block.density)
-        c.measure('render.sampled.densityBytes', block.density.byteLength)
+        const writes = spans ?? [[0, block.density.length]]
+        // A detached sampled() result is editable before submission. Compare
+        // against the bytes actually accepted, independent of the caller's copy.
+        const uploaded = next
+          ? matched && shadow
+            ? shadow
+            : new Float32Array(block.density.length)
+          : undefined
+        let bytes = 0
+        for (const [lo, hi] of writes) {
+          const data =
+            lo === 0 && hi === block.density.length ? block.density : block.density.subarray(lo, hi)
+          c.writeBuffer('sampled.density', lo * 4, data)
+          uploaded?.set(data, lo)
+          bytes += data.byteLength
+        }
+        c.measure('render.sampled.densityBytes', bytes)
+        c.measure('render.sampled.densityWrites', writes.length)
         c.afterSubmit(() => {
-          s.density = { source: block, generation }
+          s.density = { source: block, generation, uploaded }
         })
       },
     },

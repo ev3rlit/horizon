@@ -3,6 +3,7 @@ import { fail } from '../ir/fault'
 import { provider, direct, type Supply } from './contract'
 import { statistics, points, voxel } from './domains'
 import { augment } from './composition'
+import { extinction } from './field'
 import { selected } from './session'
 import { sampledHost, type SampledFrame } from './device-host'
 import { bakeBrick, intersectBrick, type Brick, type Ray } from '../far/space/brick'
@@ -37,6 +38,7 @@ const domain = z.strictObject({
 
 /** Native calls and external calls share the same registration and expansion path. */
 export const standard = Object.freeze({
+  'field.extinction@1': extinction,
   'source.direct@1': direct,
   'mesh.brick@1': provider(
     z.strictObject({ size: z.union([z.literal(8), z.literal(16)]) }),

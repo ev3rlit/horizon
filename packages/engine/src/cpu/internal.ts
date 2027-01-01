@@ -35,8 +35,9 @@ type Options = {
   signal?: AbortSignal
   transfer?: ArrayBuffer[]
   timeoutMs?: number
-  // Size of the successful result, excluding the CPU response envelope.
-  receipt?: { bytes?: number }
+  // Payload sizes, excluding the CPU envelope. The send may succeed
+  // even if the reply is rejected or times out.
+  receipt?: { bytes?: number; sentBytes?: number }
 }
 const replyOverhead = encode({ ok: true, value: null }).size - encode(null).size
 export type CpuLease = Readonly<{
@@ -363,7 +364,10 @@ export function createCpuPool(
         signal?.addEventListener('abort', abort, { once: true })
         try {
           if (kind === 'prediction') port.send(value)
-          else transmit(port.send, header, value, encoded, transfer, options.maxChunkBytes)
+          else {
+            transmit(port.send, header, value, encoded, transfer, options.maxChunkBytes)
+            if (options.receipt) options.receipt.sentBytes = encoded.size
+          }
         } catch (error) {
           fail(error)
         }

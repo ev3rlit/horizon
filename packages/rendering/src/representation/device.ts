@@ -5,7 +5,7 @@ import { buffer, f32, input, lifetime, pass, read, texture, u32, vec3f, vec3u, w
 import { defineFeature, parameter } from '../ir/feature'
 import { sourceFeature } from '../ir/source'
 import { gbufferWrites } from '../features/frame/resources'
-import { densityShader, sampleShader } from './device-shaders'
+import { columnShader, densityShader, sampleShader } from './device-shaders'
 
 export { sampledHost, sampleIds, type SampledFrame, type SampledSource } from './device-host'
 
@@ -80,14 +80,8 @@ export const sampledGeometry = defineFeature({
   },
 })
 
-/** Integrate a complete extinction grid in metres up to the first opaque hit.
- * A single constant source radiance is premultiplied by the absorbed fraction. */
-export const densityVolume = defineFeature({
-  id: 'sampled.volume',
-  category: 'volume',
-  description: 'Beer–Lambert transfer of an independent density block.',
-  parameters: {},
-  build: () => [
+function transfer(column: boolean) {
+  return [
     buffer('sampled.density', {
       struct: 'DensityCell',
       fields: { sigma: 'f32' },
@@ -103,7 +97,7 @@ export const densityVolume = defineFeature({
     pass.image('sampled.integrate', {
       reads: [
         read('sampled.density', { as: 'cells' }),
-        read('scene.depth', { as: 'wall', optional: true }),
+        ...(column ? [] : [read('scene.depth', { as: 'wall', optional: true })]),
       ],
       writes: [write('sampled.transmission', { as: 'transmission' })],
       uniforms: {
@@ -111,7 +105,7 @@ export const densityVolume = defineFeature({
         grid_size: vec3u(input('sampled.size')),
         box_min: vec3f(input('sampled.origin')),
       },
-      program: { uses: ['frame.position'], code: densityShader },
+      program: { uses: ['frame.position'], code: column ? columnShader : densityShader },
     }),
     // Only a temporal resolve asks for the mask. A separate pass keeps the colour
     // and mask blend operations legal on WebGL2 without indexed blending.
@@ -135,11 +129,32 @@ export const densityVolume = defineFeature({
         return Out(vec4f(u.source_radiance*a,a));
       }`,
     }),
-  ],
+  ]
+}
+
+/** Integrate a complete extinction grid in metres up to the first opaque hit.
+ * A single constant source radiance is premultiplied by the absorbed fraction. */
+export const densityVolume = defineFeature({
+  id: 'sampled.volume',
+  category: 'volume',
+  description: 'Beer–Lambert transfer of an independent density block.',
+  parameters: {},
+  build: () => transfer(false),
+})
+
+/** Unoccluded orthographic +X projection. The full YZ footprint fills the output
+ * independently of pixel aspect ratio. Use densityVolume for scene rays with depth. */
+export const fieldProjection = defineFeature({
+  id: 'field.projection',
+  category: 'volume',
+  description: 'Measure the linear transmission of a complete optical field along +X.',
+  parameters: {},
+  build: () => transfer(true),
 })
 
 /** Versioned calls for a rendering.source library. The two features can also be composed directly. */
 export const sampledCalls = Object.freeze({
   'sampled.geometry@1': sourceFeature(sampledGeometry),
   'sampled.volume@1': sourceFeature(densityVolume),
+  'field.projection@1': sourceFeature(fieldProjection),
 })

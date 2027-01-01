@@ -1,0 +1,1266 @@
+diff --git a/packages/engine/src/bundle/data.ts b/packages/engine/src/bundle/data.ts
+--- a/packages/engine/src/bundle/data.ts
++++ b/packages/engine/src/bundle/data.ts
+@@ -155,13 +155,6 @@
+ }
+ export function digest(text: string) {
+   return 'sha256:' + bytesToHex(sha256(utf8ToBytes(text)))
+-}
+-/** Reuse encoded JSON when different keys identify the same sealed value.
+- * Each result is still the digest of the complete, ordered record. */
+-export function digestWithSuffix(suffix: string) {
+-  const bytes = utf8ToBytes(suffix)
+-  return (prefix: string) =>
+-    'sha256:' + bytesToHex(sha256.create().update(utf8ToBytes(prefix)).update(bytes).digest())
+ }
+ // The source is checked before serialization. Keep property order and -0, including nested data.
+ export function literal(value: unknown): string {
+diff --git a/packages/engine/src/field/periodic.ts b/packages/engine/src/field/periodic.ts
+deleted file mode 100644
+--- a/packages/engine/src/field/periodic.ts
++++ /dev/null
+@@ -1,5 +0,0 @@
+-// This single arithmetic kernel is shared by the flat and tiled layouts.
+-// The caller selects the previous-revision neighbour including the periodic seam.
+-export function periodicCell(center: number, neighbor: number, fraction: number) {
+-  return (1 - fraction) * center + fraction * neighbor
+-}
+diff --git a/packages/engine/src/field/reader.ts b/packages/engine/src/field/reader.ts
+--- a/packages/engine/src/field/reader.ts
++++ b/packages/engine/src/field/reader.ts
+@@ -1,5 +1,4 @@
+ import { freeze, checkTree } from '../declarations.js'
+-import { readerInput } from '../observation/revisions.js'
+ import {
+   valid,
+   match,
+@@ -206,6 +205,7 @@
+           !('owner' in b.declaration) ||
+           p.owner !== b.declaration.owner ||
+           !pin.permittedFields.includes(id) ||
++          !Object.hasOwn(pin.values, id) ||
+           p.valid?.() === false
+         )
+           return fail('authority', id)
+@@ -221,7 +221,7 @@
+           )
+           if (!result.ok) fail(result.reasons.some((r) => r.kind === 'lost') ? 'loss' : 'missing', id)
+         }
+-        if (!adapters.has(id)) adapters.set(id, adapt(b, readerInput(pin, id, p.sample), p, pin.at))
++        if (!adapters.has(id)) adapters.set(id, adapt(b, pin.values[id], p, pin.at))
+         return adapters.get(id)!
+       }
+       function read(
+diff --git a/packages/engine/src/field/tiles.ts b/packages/engine/src/field/tiles.ts
+--- a/packages/engine/src/field/tiles.ts
++++ b/packages/engine/src/field/tiles.ts
+@@ -1,14 +1,11 @@
+ import { z } from 'zod'
+-import { digest, digestWithSuffix } from '../bundle/data.js'
++import { digest } from '../bundle/data.js'
+ import { checkTree, freeze, sameData } from '../declarations.js'
+ import { id } from '../identifier.js'
+ import { unitSchema } from '../units/catalog.js'
+ import { attempt, EngineFault, issue, type Result } from '../result.js'
+ import { valid, type Observation } from '../observation/index.js'
+-import { registerReader, registerTiles, resolveRevision } from '../observation/revisions.js'
+-import { Directory } from '../observation/directory.js'
+-import { NumericDrafts } from '../observation/draft.js'
+-import { periodicCell } from './periodic.js'
++import { registerTiles, resolveRevision } from '../observation/revisions.js'
+ import { sampleCount, type Samples } from './buffer.js'
+ import type { Triple } from './meaning.js'
+ import type { Provider } from './reader.js'
+@@ -42,7 +39,7 @@
+ export type TileInput = readonly FieldTile[] | TileRegion
+ export type TileChange = Readonly<{ key: string; cells: 'all' | readonly number[] }>
+ export type TileWork = Readonly<{
+-  /** Input cells, numeric slots allocated and retained, changed cells and invalidated summary nodes. */
++  /** Input cells, numeric slots allocated and retained, changed cells and summary nodes written. */
+   inspected: number
+   allocated: number
+   retained: number
+@@ -50,15 +47,10 @@
+   summaries: number
+   changed: readonly TileChange[]
+ }>
+-type PeriodicEdit = Readonly<
+-  { periodicX: number } & ({ start: Triple; size: Triple } | { start?: never; size?: never })
+->
+ export type TileEdit = Readonly<
+   Pick<TileSpec, 'scope' | 'at' | 'unit'> & {
+     baseRevision: number
+-    /** Advance periodic X rows within a fully resident mass or density window.
+-     * Omit both coordinates for the whole grid. No writable buffer escapes. */
+-    pages: TileInput | PeriodicEdit
++    pages: TileInput
+     origin?: Triple
+   }
+ >
+@@ -108,38 +100,16 @@
+   return r.value
+ }
+ type PartialSummary = { count: number; min: number; max: number; sum: number }
+-const reductions = new WeakMap<FieldTile, PartialSummary>()
+-const digests = new WeakMap<FieldTile, string>()
+-type Payload = { values: readonly number[]; summary: PartialSummary }
+-
+-// Preserve the original wire format exactly. Text lives only for this lookup.
+-// Distinct locations sharing a value page still have different content hashes.
+-function content(ordered: readonly FieldTile[]) {
+-  let previous: readonly number[] | undefined
+-  let withValues: ReturnType<typeof digestWithSuffix>
+-  const hashes = ordered.map((page) => {
+-    let hash = digests.get(page)
+-    if (hash === undefined) {
+-      if (previous !== page.values) {
+-        withValues = digestWithSuffix(JSON.stringify(page.values) + '}')
+-        previous = page.values
+-      }
+-      hash = withValues('{"index":' + JSON.stringify(page.index) + ',"values":')
+-      digests.set(page, hash)
+-    }
+-    return hash
+-  })
+-  return digest(JSON.stringify(hashes))
+-}
++const reductions = new WeakMap<FieldTile, PartialSummary & { digest: string }>()
++type Payload = { values: readonly number[]; text: string; summary: PartialSummary }
+ type Layout = {
+   keys: string[]
+   paths: Map<string, string[]>
+   members: Map<string, string[]>[]
+ }
+ type State = {
+-  pages: Directory<FieldTile>
+-  sums: Map<string, PartialSummary>[]
+-  large: number
++  pages: ReadonlyMap<string, FieldTile>
++  sums: ReadonlyMap<string, PartialSummary>[]
+   layout: Layout
+   token: object
+ }
+@@ -161,8 +131,8 @@
+     max = Math.max(max, x)
+     sum += x
+   }
+-  if (!Number.isFinite(sum)) fail('capacity')
+-  return { values: Object.freeze(values), summary: { min, max, sum, count: values.length } }
++  const text = JSON.stringify(values)
++  return { values: Object.freeze(values), text, summary: { min, max, sum, count: values.length } }
+ }
+ 
+ // Store exact offsets for sparse edits. A fully changed page needs no offset list.
+@@ -179,65 +149,35 @@
+ }
+ 
+ function region(
+-  input: TileRegion | PeriodicEdit,
++  input: TileRegion,
+   spec: TileSpec,
+   base: State | undefined,
+-  drafts: NumericDrafts,
+-  write: (index: Triple, cells: number[] | undefined, delta: TileChange['cells']) => void,
++  write: (index: Triple, cells: number[]) => void,
+ ) {
+-  if (!input || typeof input !== 'object') fail('schema')
+-  const direct = Object.hasOwn(input, 'periodicX')
+-  const whole = direct && !Object.hasOwn(input, 'start') && !Object.hasOwn(input, 'size')
+-  const fields = whole ? ['periodicX'] : ['start', 'size', direct ? 'periodicX' : 'values']
+-  if (Reflect.ownKeys(input).length !== fields.length) fail('schema')
+-  for (const key of fields) {
++  if (!input || typeof input !== 'object' || Reflect.ownKeys(input).length !== 3) fail('schema')
++  for (const key of ['start', 'size', 'values']) {
+     const d = Object.getOwnPropertyDescriptor(input, key)
+     if (!d?.enumerable || !('value' in d)) fail('schema')
+   }
++  const { start, size, values } = input
++  checkTree(start)
++  checkTree(size)
+   const { side, counts } = spec
+-  let start: Triple,
+-    size: Triple,
+-    values: Samples | undefined,
+-    courant = 0
+-  if (direct) {
+-    if (!base) fail('schema')
+-    if (spec.unit !== 'kg' && spec.unit !== 'kg/m^3') fail('unit')
+-    courant = (input as { periodicX: number }).periodicX
+-    if (!Number.isFinite(courant) || Math.abs(courant) > 1) fail('cfl')
+-  } else {
+-    values = (input as TileRegion).values
+-  }
+-  if (whole) {
+-    start = [0, 0, 0]
+-    size = tuple((i) => counts[i] * side)
+-  } else {
+-    ;({ start, size } = input as TileRegion)
+-    checkTree(start)
+-    checkTree(size)
+-    if (!Array.isArray(start) || !Array.isArray(size) || size.length !== 3) fail('axes')
+-    check(
+-      start,
+-      tuple((i) => side * counts[i]),
++  if (!Array.isArray(start) || !Array.isArray(size) || size.length !== 3) fail('axes')
++  check(
++    start,
++    tuple((i) => side * counts[i]),
++  )
++  if (
++    !axes.every(
++      (i) => Number.isSafeInteger(size[i]) && size[i] > 0 && size[i] <= counts[i] * side - start[i],
+     )
+-    if (
+-      !axes.every(
+-        (i) => Number.isSafeInteger(size[i]) && size[i] > 0 && size[i] <= counts[i] * side - start[i],
+-      )
+-    )
+-      fail('axes')
+-    if (!direct && sampleCount(values!, ['values']) !== size[0] * size[1] * size[2]) fail('support')
+-  }
+-  const fraction = Math.abs(courant)
++  )
++    fail('axes')
++  if (sampleCount(values, ['values']) !== size[0] * size[1] * size[2]) fail('support')
+   const lo = tuple((i) => Math.floor(start[i] / side))
+   const hi = tuple((i) => Math.ceil((start[i] + size[i]) / side))
+   const total = side ** 3
+-  // Within this invocation the law, direction, extent and Courant number are
+-  // fixed for full pages. Both source identities (including the seam) must
+-  // match. Never reuse a partial window or retain a predecessor after commit.
+-  let last:
+-    | { before: readonly number[]; seam: readonly number[]; edge: number; delta: TileChange['cells'] }
+-    | undefined
+-  let reused = 0
+   for (let z = lo[2]; z < hi[2]; z++)
+     for (let y = lo[1]; y < hi[1]; y++)
+       for (let x = lo[0]; x < hi[0]; x++) {
+@@ -246,79 +186,38 @@
+         const from = tuple((i) => Math.max(0, -offset[i]))
+         const to = tuple((i) => Math.min(side, size[i] - offset[i]))
+         const count = (to[0] - from[0]) * (to[1] - from[1]) * (to[2] - from[2])
+-        const before = base?.pages.get(address(index))?.values
+-        if (count !== total && !before && spec.missing !== 'zero') fail('missing')
+-        if (total > 0xffffffff || (total > 250000 && count !== total && !before)) fail('capacity')
+-        let seam: readonly number[] | undefined
+-        let edge = 0
+-        if (direct) {
+-          const right = courant < 0
+-          const wrap = right ? x + 1 === hi[0] : x === lo[0]
+-          const adjacent = right ? (wrap ? lo[0] : x + 1) : wrap ? hi[0] - 1 : x - 1
+-          edge = right ? (wrap ? start[0] % side : 0) : wrap ? (start[0] + size[0] - 1) % side : side - 1
+-          seam = base!.pages.get(address([adjacent, y, z]))?.values
+-          if (!before || !seam) fail('missing')
+-          if (count === total && last?.before === before && last.seam === seam && last.edge === edge) {
+-            write(index, undefined, last.delta)
+-            reused += total
+-            continue
+-          }
+-          last = undefined
+-        }
+-        // All neighbours come from the same published revision. The draft is
+-        // filled before sealing, and only a partial window copies the old page.
++        const old = base?.pages.get(address(index))
++        if (count !== total && !old && spec.missing !== 'zero') fail('missing')
++        if (total > 0xffffffff || (total > 250000 && count !== total && !old)) fail('capacity')
++        // Delay allocation until a changed cell is found. Copy the old page
++        // only on partial writes, never retain the mutable caller's buffer.
+         let cells: number[] | undefined
+-        let offsets: number[] | undefined
+-        if (!before) {
+-          cells = drafts.acquire(total)
++        if (!old) {
++          cells = new Array<number>(total)
+           if (count !== total) cells.fill(0)
+         }
+         for (let k = from[2]; k < to[2]; k++)
+           for (let j = from[1]; j < to[1]; j++) {
+             const src = offset[0] + size[0] * (offset[1] + j + size[1] * (offset[2] + k))
+             const dst = side * (j + side * k)
+-            let left = seam?.[dst + edge]
+             for (let i = from[0]; i < to[0]; i++) {
+-              const p = dst + i
+-              const current = before?.[p]
+-              let v: number
+-              if (values) v = values[src + i]
+-              else {
+-                const neighbor =
+-                  courant < 0 ? (i + 1 < to[0] ? before![p + 1] : seam![dst + edge]) : left!
+-                v = periodicCell(current!, neighbor, fraction)
+-                if (current! < 0 || !Number.isFinite(v)) fail('balance')
+-                left = current
++              const v = values[src + i]
++              if (!cells) {
++                if (Object.is(old!.values[dst + i], v)) continue
++                if (count === total) {
++                  cells = new Array<number>(total)
++                  for (let p = 0; p < dst + i; p++) cells[p] = old!.values[p]
++                } else cells = old!.values.slice()
+               }
+-              if (before) {
+-                if (Object.is(current, v)) {
+-                  if (!cells) continue
+-                  // A fully changed prefix needs no list until the first gap.
+-                  if (!offsets) {
+-                    offsets = new Array<number>(p)
+-                    for (let h = 0; h < p; h++) offsets[h] = h
+-                  }
+-                } else {
+-                  if (!cells) {
+-                    cells = drafts.acquire(total)
+-                    const copy = count === total ? p : total
+-                    for (let h = 0; h < copy; h++) cells[h] = before[h]
+-                    if (copy) offsets = []
+-                  }
+-                  offsets?.push(p)
+-                }
+-              }
+-              cells![p] = v
++              cells[dst + i] = v
+             }
+           }
+-        if (cells) write(index, cells, offsets ?? 'all')
+-        if (cells && before && seam && count === total)
+-          last = { before, seam, edge, delta: offsets ?? 'all' }
++        if (cells) write(index, cells)
+       }
+-  return size[0] * size[1] * size[2] - reused
+-}
+-
+-function layoutOf(pages: Directory<FieldTile>, levels: number): Layout {
++  return size[0] * size[1] * size[2]
++}
++
++function layoutOf(pages: ReadonlyMap<string, FieldTile>, levels: number): Layout {
+   const ordered = [...pages.values()].sort(
+     (a, b) => a.index[2] - b.index[2] || a.index[1] - b.index[1] || a.index[0] - b.index[0],
+   )
+@@ -341,93 +240,69 @@
+   return { keys, paths, members }
+ }
+ 
+-// Rebuild one dirty group on demand in canonical leaf order. Never adjust
+-// floating point sums by subtraction, which would drift across revisions.
+-function aggregate(pages: Directory<FieldTile>, keys: readonly string[]) {
+-  let min = Infinity,
+-    max = -Infinity,
+-    sum = 0,
+-    count = 0
+-  for (const key of keys) {
+-    const v = reductions.get(pages.get(key)!)!
+-    min = Math.min(min, v.min)
+-    max = Math.max(max, v.max)
+-    count += v.count
+-    sum += v.sum
+-    if (!Number.isFinite(sum)) fail('capacity')
+-  }
+-  return { min, max, sum, count }
+-}
+-
+-function invalidate(
+-  pages: Directory<FieldTile>,
++// Recompute dirty ancestors in the same canonical leaf order as a full build.
++// Subtracting the old sum would accumulate roundoff and lose min/max information.
++function reducePages(
++  pages: ReadonlyMap<string, FieldTile>,
+   layout: Layout,
+-  changed: readonly string[],
+-  large: number,
++  changed: readonly TileChange[],
+   base?: State,
+ ) {
+   let writes = 0
+   const sums = layout.members.map((groups, level) => {
+     if (!changed.length && base) return base.sums[level]
+     const full = !base || changed.length === pages.size
+-    const dirty = full ? undefined : new Set(changed.map((key) => layout.paths.get(key)![level]))
+-    const cache = new Map<string, PartialSummary>(full ? undefined : base.sums[level])
+-    writes += dirty?.size ?? groups.size
+-    // Extreme inputs still have to reject overflow before publication.
+-    if (large || dirty) {
+-      for (const key of dirty ?? groups.keys()) {
+-        if (large) cache.set(key, aggregate(pages, groups.get(key)!))
+-        else cache.delete(key)
++    const dirty = full ? groups.keys() : new Set(changed.map((c) => layout.paths.get(c.key)![level]))
++    const sums = new Map<string, PartialSummary>(full ? undefined : base.sums[level])
++    for (const group of dirty) {
++      let min = Infinity,
++        max = -Infinity,
++        sum = 0,
++        count = 0
++      for (const key of groups.get(group)!) {
++        const v = reductions.get(pages.get(key)!)!
++        min = Math.min(min, v.min)
++        max = Math.max(max, v.max)
++        count += v.count
++        sum += v.sum
++        if (!Number.isFinite(sum)) fail('capacity')
+       }
++      sums.set(group, { min, max, sum, count })
++      writes++
+     }
+-    return cache
++    return sums
+   })
+   return { sums, writes }
+ }
+ 
+-function update(input: TileEdit['pages'], spec: TileSpec, levels: number, base?: State) {
++function update(input: TileInput, spec: TileSpec, levels: number, base?: State) {
+   let prior: Payload | undefined
+-  const drafts = new NumericDrafts()
+-  const batch = new Map<string, FieldTile>()
++  let pages: Map<string, FieldTile> | undefined
+   const changed: TileChange[] = []
+   let inspected = 0,
++    allocated = 0,
+     retained = 0,
+-    cells = 0,
+-    large = base?.large ?? 0
+-  // The factor of two leaves room for rounding even for the largest safe
+-  // number of additions. Recheck exact canonical sums above this threshold.
+-  const bound = Number.MAX_VALUE / (2 * spec.counts[0] * spec.counts[1] * spec.counts[2])
+-  function store(
+-    index: Triple,
+-    source: readonly number[],
+-    owned?: FieldTile,
+-    gathered?: number[],
+-    known?: TileChange['cells'],
+-  ) {
++    cells = 0
++  function store(index: Triple, source: readonly number[], owned?: FieldTile, gathered?: number[]) {
+     const key = address(index)
+     const old = base?.pages.get(key)
+-    const delta = known ?? difference(source, old?.values)
++    const delta = difference(source, old?.values)
+     if (delta !== 'all' && !delta.length) return
+     cells += delta === 'all' ? source.length : delta.length
+     changed.push(Object.freeze({ key, cells: delta === 'all' ? delta : Object.freeze(delta) }))
+     let page = owned
+     if (!page) {
+-      if (!prior || (source !== prior.values && !sameCells(source, prior.values))) {
+-        let data = gathered
+-        if (!data) {
+-          data = drafts.acquire(source.length)
+-          for (let i = 0; i < source.length; i++) data[i] = source[i]
+-        }
+-        prior = payload(data)
++      if (!prior || !sameCells(source, prior.values)) {
++        if (!gathered) allocated += source.length
++        prior = payload(gathered ?? Array.from(source))
+         retained += source.length
+-      } else if (gathered) drafts.discard(gathered)
++      }
+       const detached = Object.freeze(tuple((i) => index[i]))
+       page = Object.freeze({ index: detached, values: prior.values })
+-      reductions.set(page, prior.summary)
++      const text = '{"index":' + JSON.stringify(detached) + ',"values":' + prior.text + '}'
++      reductions.set(page, { ...prior.summary, digest: digest(text) })
+     }
+-    if (old && Math.abs(reductions.get(old)!.sum) >= bound) large--
+-    if (Math.abs(reductions.get(page)!.sum) >= bound) large++
+-    batch.set(key, page)
++    ;(pages ??= new Map(base?.pages)).set(key, page)
+   }
+   if (Array.isArray(input)) {
+     const seen = new Set<string>()
+@@ -443,25 +318,26 @@
+       store(page.index, page.values, owned ? page : undefined)
+     }
+   } else {
+-    inspected = region(input as TileRegion | PeriodicEdit, spec, base, drafts, (index, data, delta) => {
+-      store(index, data ?? prior!.values, undefined, data, delta)
++    inspected = region(input as TileRegion, spec, base, (index, data) => {
++      allocated += data.length
++      store(index, data, undefined, data)
+     })
+   }
+-  const { pages: next, changed: keys } = (base?.pages ?? new Directory<FieldTile>()).commit(batch)
++  const next: ReadonlyMap<string, FieldTile> = pages ?? base?.pages ?? new Map()
+   const layout = base && next.size === base.pages.size ? base.layout : layoutOf(next, levels)
+-  const { sums, writes } = invalidate(next, layout, keys, large, base)
++  const { sums, writes } = reducePages(next, layout, changed, base)
+   const work = Object.freeze({
+     inspected,
+-    allocated: drafts.allocated,
++    allocated,
+     retained,
+     cells,
+     summaries: writes,
+     changed: Object.freeze(changed),
+   })
+-  return { pages: next, sums, layout, work, keys, large }
+-}
+-
+-function assemble(raw: TileSpec, initial: TileEdit['pages'], base?: State): TiledField {
++  return { pages: next, sums, layout, work }
++}
++
++function assemble(raw: TileSpec, initial: TileInput, base?: State): TiledField {
+   checkTree(raw)
+   const spec = freeze(specSchema.parse(raw))
+   const { side, cellM, origin, counts } = spec
+@@ -485,10 +361,13 @@
+   parent?: object,
+ ): TiledField {
+   const { side, counts, origin, unit, cellM } = spec
+-  const { pages, work, sums, layout, large } = state
++  const { pages, work, sums, layout } = state
+   const width = side * cellM
+   const ordered = Object.freeze(layout.keys.map((key) => pages.get(key)!))
+-  let reference: TiledField['reference'] | undefined
++  const reference = Object.freeze({
++    spec,
++    digest: digest(JSON.stringify(ordered.map((page) => reductions.get(page)!.digest))),
++  })
+   function lookup(index: Triple) {
+     check(index, counts)
+     const page = pages.get(address(index))
+@@ -511,9 +390,7 @@
+   }
+   const result: TiledField = {
+     spec,
+-    get reference() {
+-      return (reference ??= Object.freeze({ spec, digest: content(ordered) }))
+-    },
++    reference,
+     pages: ordered,
+     levels,
+     work,
+@@ -528,15 +405,7 @@
+         )
+         const size = tuple((i) => Math.min(span, counts[i] - index[i] * span))
+         const count = side ** 3 * size[0] * size[1] * size[2]
+-        const key = address(index)
+-        let a = sums[level].get(key)
+-        if (!a) {
+-          const members = layout.members[level].get(key)
+-          if (members) {
+-            a = aggregate(pages, members)
+-            sums[level].set(key, a)
+-          }
+-        }
++        const a = sums[level].get(address(index))
+         const absent = (a?.count ?? 0) < count
+         if (absent && spec.missing === 'unknown') fail('missing')
+         const min = a?.min ?? 0,
+@@ -579,7 +448,7 @@
+             originRevision: spec.originRevision + (moved ? 1 : 0),
+           },
+           change.pages,
+-          { pages, layout, sums, token, large },
++          { pages, layout, sums, token },
+         )
+       })
+     },
+@@ -598,7 +467,7 @@
+           observation.at !== spec.at ||
+           observation.revision !== spec.revision ||
+           observation.originRevision !== spec.originRevision ||
+-          (!pinned && !sameData(observation.values[channel], result.reference))
++          !sameData(observation.values[channel], reference)
+         )
+           fail('stale')
+         const provider: Provider & { unit: TileSpec['unit'] } = {
+@@ -607,21 +476,21 @@
+           valid: () => valid(observation),
+           sample(data, coordinates, tick) {
+             if (!valid(observation)) fail('authority')
+-            if (
+-              tick !== spec.at ||
+-              (!(pinned && data === pinned.token) && data !== observation.values[channel])
+-            )
+-              fail('stale')
++            if (data !== observation.values[channel] || tick !== spec.at) fail('stale')
+             if (coordinates.length !== 3) fail('axes')
+             return value(sample([coordinates[0], coordinates[1], coordinates[2]]))
+           },
+         }
+-        if (pinned) registerReader(provider.sample!, observation, channel)
+         return Object.freeze(provider)
+       })
+     },
+   }
+-  const token = registerTiles(result, pages, state.keys, parent)
++  const token = registerTiles(
++    result,
++    pages,
++    Object.freeze(work.changed.map((c) => c.key).sort()),
++    parent,
++  )
+   return Object.freeze(result)
+ }
+ 
+diff --git a/packages/engine/src/field/transport.ts b/packages/engine/src/field/transport.ts
+--- a/packages/engine/src/field/transport.ts
++++ b/packages/engine/src/field/transport.ts
+@@ -1,4 +1,3 @@
+-import { periodicCell } from './periodic.js'
+ import { attempt, EngineFault, issue, type Result } from '../result.js'
+ 
+ /** A physical face occurs once, including a seam across periodic or fine/coarse cells.
+@@ -169,7 +168,7 @@
+         for (let i = start; i < end; i++) {
+           if (!(masses[i] >= 0) || !finite(masses[i])) reject('field.balance', 'massesKg', i)
+           const neighbor = courant < 0 ? (i + 1 < end ? i + 1 : start) : i > start ? i - 1 : end - 1
+-          target[i] = periodicCell(masses[i], masses[neighbor], fraction)
++          target[i] = (1 - fraction) * masses[i] + fraction * masses[neighbor]
+           if (!finite(target[i])) reject('field.balance', 'output', i)
+         }
+       }
+diff --git a/packages/engine/src/observation/directory.ts b/packages/engine/src/observation/directory.ts
+--- a/packages/engine/src/observation/directory.ts
++++ b/packages/engine/src/observation/directory.ts
+@@ -1,14 +1,14 @@
+ /** An immutable key directory. A publication clones the small top level and
+  * only the buckets written by that batch. No ancestor chain is retained. */
+-type Bucket<T> = ReadonlyMap<string, T>
++type Bucket = ReadonlyMap<string, unknown>
+ const slot = (key: string) => {
+   let hash = 0
+   for (let i = 0; i < key.length; i++) hash = Math.imul(hash, 31) + key.charCodeAt(i)
+   return hash & 255
+ }
+-export class Directory<T = unknown> {
++export class Directory {
+   constructor(
+-    private readonly buckets: readonly (Bucket<T> | undefined)[] = [],
++    private readonly buckets: readonly (Bucket | undefined)[] = [],
+     readonly size = 0,
+   ) {}
+   get(key: string) {
+@@ -20,25 +20,19 @@
+   *keys() {
+     for (const b of this.buckets) if (b) yield* b.keys()
+   }
+-  *values() {
+-    for (const b of this.buckets) if (b) yield* b.values()
+-  }
+-  // The same batch determines visibility and invalidation. Only owned, sealed
+-  // values may enter this internal directory. Undefined denotes a deletion.
+-  commit(changes: ReadonlyMap<string, T | undefined>) {
+-    const changed = Object.freeze([...changes.keys()].sort())
+-    if (!changes.size) return { pages: this, changed }
++  with(changes: ReadonlyMap<string, unknown>) {
++    if (!changes.size) return this
+     const buckets = this.buckets.slice()
+     let size = this.size
+     for (const [key, value] of changes) {
+       const i = slot(key)
+       if (buckets[i] === this.buckets[i]) buckets[i] = new Map(buckets[i])
+-      const b = buckets[i] as Map<string, T>
++      const b = buckets[i] as Map<string, unknown>
+       const before = b.size
+       if (value === undefined) b.delete(key)
+       else b.set(key, value)
+       size += b.size - before
+     }
+-    return { pages: new Directory<T>(buckets, size), changed }
++    return new Directory(buckets, size)
+   }
+ }
+diff --git a/packages/engine/src/observation/draft.ts b/packages/engine/src/observation/draft.ts
+deleted file mode 100644
+--- a/packages/engine/src/observation/draft.ts
++++ /dev/null
+@@ -1,17 +0,0 @@
+-/** Private scratch for one batch. A buffer can be offered back only before
+- * publication. Never recycle a sealed value or an externally held array.
+- * Restrict reuse to a single page of at most 8192 numeric slots. */
+-export class NumericDrafts {
+-  private free?: number[]
+-  allocated = 0
+-  acquire(length: number) {
+-    const page = this.free
+-    this.free = undefined
+-    if (page?.length === length) return page
+-    this.allocated += length
+-    return new Array<number>(length)
+-  }
+-  discard(page: number[]) {
+-    if (page.length <= 8192 && !Object.isFrozen(page)) this.free = page
+-  }
+-}
+diff --git a/packages/engine/src/observation/index.ts b/packages/engine/src/observation/index.ts
+--- a/packages/engine/src/observation/index.ts
++++ b/packages/engine/src/observation/index.ts
+@@ -4,7 +4,7 @@
+ import { snapshot } from '../cinematic/data.js'
+ import { fail, ok, type Result } from '../cinematic/result.js'
+ import { authorized, type Span, type Grant } from './grant.js'
+-import { attach, detach, projection, resolveRevision } from './revisions.js'
++import { attach, detach, projection } from './revisions.js'
+ export {
+   revise,
+   rows,
+@@ -80,7 +80,6 @@
+   const fields = Object.freeze([...new Set(q.fields ?? grant.fields)])
+   if (fields.some((f) => !grant.fields.includes(f))) return fail('authority')
+   const entries: [string, unknown][] = []
+-  const pending: number[] = []
+   const revisions = new Map<string, NonNullable<ReturnType<typeof projection>>>()
+   const deps = new Set<string>()
+   for (const f of fields) {
+@@ -94,10 +93,7 @@
+         if (s.at !== q.at || s.revision !== q.revision || s.originRevision !== (q.originRevision ?? 0))
+           return fail('range', [f])
+         revisions.set(f, entry)
+-        // A capability and its version suffice to pin a page. Materialize
+-        // serialized content identifiers only for a descriptor consumer.
+-        if (entry.tiles) pending.push(entries.length)
+-        entries.push([f, entry.tiles ? undefined : entry.descriptor])
++        entries.push([f, entry.descriptor])
+       } else entries.push([f, snapshot(d.value)])
+     } catch {
+       return fail('schema', [f])
+@@ -118,7 +114,7 @@
+     }
+   }
+   let open = true
+-  const out: Observation = {
++  const out: Observation = Object.freeze({
+     source: q.source,
+     scope: q.scope,
+     generation: q.generation,
+@@ -128,7 +124,7 @@
+     frameOfReference: q.frameOfReference ?? q.scope,
+     originRevision: q.originRevision ?? 0,
+     committedThrough: q.committedThrough,
+-    values: pending.length ? {} : Object.freeze(Object.fromEntries(entries)),
++    values: Object.freeze(Object.fromEntries(entries)),
+     validSpan: grant.span,
+     permittedFields: fields,
+     dependencies: Object.freeze([...deps].sort()),
+@@ -138,29 +134,10 @@
+       open = false
+       detach(out)
+     },
+-  }
+-  if (pending.length) Object.defineProperty(out, 'values', { get: descriptors(out, entries, pending) })
+-  Object.freeze(out)
++  })
+   receipts.add(out)
+   attach(out, revisions)
+   return ok(out)
+-}
+-
+-// Capture only detached metadata and field names here. The page table is
+-// reachable through the revocable pin, never through the descriptor getter.
+-function descriptors(read: Observation, entries: [string, unknown][], pending: number[]) {
+-  let values: Observation['values'] | undefined
+-  return () => {
+-    if (!values) {
+-      for (const i of pending) {
+-        const pair = entries[i]
+-        pair[1] = resolveRevision(read, pair[0])?.descriptor
+-      }
+-      values = Object.freeze(Object.fromEntries(entries))
+-      entries.length = pending.length = 0
+-    }
+-    return values
+-  }
+ }
+ 
+ /** Recheck a read capability at the last submission boundary. */
+diff --git a/packages/engine/src/observation/revisions.ts b/packages/engine/src/observation/revisions.ts
+--- a/packages/engine/src/observation/revisions.ts
++++ b/packages/engine/src/observation/revisions.ts
+@@ -3,7 +3,7 @@
+ import { connectChanges, type ChangeSource } from '../composition/change-set.js'
+ import { Directory } from './directory.js'
+ import { sameData } from '../declarations.js'
+-import type { TiledField, FieldTile } from '../field/tiles.js'
++import type { TiledField } from '../field/tiles.js'
+ import type { Observation, ObservationQuery } from './index.js'
+ 
+ type Stamp = Readonly<
+@@ -28,15 +28,13 @@
+ type Entry = Readonly<{
+   stamp: Required<Stamp>
+   descriptor: object
++  pages: ReadonlyMap<string, unknown> | Directory
+   rows?: boolean
+   token: object
+   parent?: object
+   changed: readonly string[]
+-}> &
+-  (
+-    | Readonly<{ tiles: TiledField; pages: Directory<FieldTile> }>
+-    | Readonly<{ tiles?: undefined; pages: Directory }>
+-  )
++  tiles?: TiledField
++}>
+ // The key is a capability issued by an owner, never an externally supplied
+ // "immutable" flag. A parent token has no link back to its pages or ancestors.
+ const issued = new WeakMap<object, Entry>()
+@@ -44,7 +42,7 @@
+ 
+ export function registerTiles(
+   tiles: TiledField,
+-  pages: Directory<FieldTile>,
++  pages: ReadonlyMap<string, unknown>,
+   changed: readonly string[],
+   parent?: object,
+ ) {
+@@ -52,9 +50,7 @@
+   const token = Object.freeze({})
+   issued.set(tiles, {
+     stamp: { scope: scope.id, generation: scope.generation, at, revision, originRevision },
+-    get descriptor() {
+-      return tiles.reference
+-    },
++    descriptor: tiles.reference,
+     pages,
+     changed,
+     parent,
+@@ -78,21 +74,10 @@
+   return entry && read.valid() ? entry : undefined
+ }
+ 
+-// A built-in sampler may consume a revision token instead of serializing the
+-// projection. A user adapter must still receive only the public descriptor.
+-const readers = new WeakMap<object, { read: Observation; field: string }>()
+-export function registerReader(sample: object, read: Observation, field: string) {
+-  readers.set(sample, { read, field })
+-}
+-export function readerInput(read: Observation, field: string, sample?: object) {
+-  const owner = sample && readers.get(sample)
+-  if (owner?.read === read && owner.field === field) return resolveRevision(read, field)?.token
+-  return read.values[field]
+-}
+-
+ function publish(
+   stamp: Required<Stamp>,
+-  { pages, changed }: ReturnType<Directory['commit']>,
++  pages: Directory,
++  changed: string[],
+   parent?: object,
+   rows = false,
+ ) {
+@@ -105,7 +90,7 @@
+     token: Object.freeze({}),
+     parent,
+     rows,
+-    changed,
++    changed: Object.freeze(changed.sort()),
+   })
+   return handle
+ }
+@@ -133,11 +118,11 @@
+           const base = current && issued.get(current)
+           const delta = new Map<string, unknown>()
+           for (const { id, after } of changes) delta.set(JSON.stringify(id), after)
+-          const directory: Directory = base?.pages ?? new Directory()
+-          const batch = directory.commit(delta)
++          const pages = ((base?.pages as Directory | undefined) ?? new Directory()).with(delta)
+           const next = publish(
+             { scope, generation, revision, at: revision, originRevision: 0 },
+-            batch,
++            pages,
++            [...delta.keys()],
+             base?.token,
+             true,
+           )
+@@ -217,7 +202,7 @@
+     const remove = snapshot(input.remove === undefined ? [] : input.remove)
+     if (!write || typeof write !== 'object' || Array.isArray(write) || !Array.isArray(remove))
+       return fail('schema')
+-    const base = prior?.pages ?? new Directory()
++    const base = prior ? (prior.pages as Directory) : new Directory()
+     const delta = new Map<string, unknown>()
+     for (const key of remove) {
+       if (
+@@ -236,7 +221,7 @@
+       delta.set(key, value)
+     }
+     const stamp = { scope, generation, at, revision, originRevision }
+-    return ok(publish(stamp, base.commit(delta), prior?.token))
++    return ok(publish(stamp, base.with(delta), [...delta.keys()], prior?.token))
+   } catch {
+     return fail('schema')
+   }
+diff --git a/packages/rendering/src/representation/tile-medium.ts b/packages/rendering/src/representation/tile-medium.ts
+--- a/packages/rendering/src/representation/tile-medium.ts
++++ b/packages/rendering/src/representation/tile-medium.ts
+@@ -103,7 +103,7 @@
+       const same = prev && prev.token === entry.token
+       const base = prev && (same || prev.token === entry.parent) ? prev.value : undefined
+       const full = !base
+-      const cells = entry.pages
++      const cells = entry.pages as ReadonlyMap<string, FieldTile>
+       const [nx, ny, nz] = size
+       let storage: Storage | undefined
+       let copiedBytes = 0,
+diff --git a/tests/virtualized-field/installed.mjs b/tests/virtualized-field/installed.mjs
+--- a/tests/virtualized-field/installed.mjs
++++ b/tests/virtualized-field/installed.mjs
+@@ -142,21 +142,3 @@
+ rows.release()
+ table.dispose()
+ console.log('Installed Entity, Collection and Field immutable page reads passed.')
+-const masses = Float64Array.of(4, 0, 0, 4, 2, 1, 8, 1)
+-const density = take(
+-  field.tiles({ ...spec, counts: [2, 1, 1] }, { start, size: [2, 2, 2], values: masses }),
+-)
+-const direct = take(
+-  density.edit({
+-    scope,
+-    baseRevision: 0,
+-    at: 1,
+-    unit: spec.unit,
+-    pages: { start, size: [2, 2, 2], periodicX: -0.25 },
+-  }),
+-)
+-assert.deepEqual(direct.pages[0].values, Array.from(take(field.periodicX(masses, 2, -0.25))))
+-assert.equal(take(direct.summary(0, start)).sum, 20)
+-assert.notEqual(direct.reference.digest, density.reference.digest)
+-assert.equal(direct.reference, direct.reference)
+-console.log('Installed direct periodic write, aggregate and content reference passed.')
+diff --git a/tests/virtualized-field/writes.test.ts b/tests/virtualized-field/writes.test.ts
+deleted file mode 100644
+--- a/tests/virtualized-field/writes.test.ts
++++ /dev/null
+@@ -1,343 +0,0 @@
+-import assert from 'node:assert/strict'
+-import test from 'node:test'
+-import { createHash } from 'node:crypto'
+-import * as field from 'everlight-engine/field'
+-import * as observation from 'everlight-engine/observation'
+-import * as representation from '@everlight/rendering/representation'
+-import { scope, take, fails } from './transfer-fixture.js'
+-
+-const origin = [0, 0, 0] as const
+-const spec: field.TileSpec = {
+-  scope,
+-  origin,
+-  counts: [3, 2, 1],
+-  side: 3,
+-  at: 0,
+-  revision: 0,
+-  originRevision: 0,
+-  unit: 'kg/m^3',
+-  cellM: 0.5,
+-  missing: 'unknown',
+-}
+-const size = [9, 6, 3] as const
+-const values = () => Float64Array.from({ length: 162 }, (_, i) => (1 + ((i * 17) % 23)) / 7)
+-const input = (data: Float64Array) => ({ start: origin, size, values: data })
+-const create = (data: Float64Array = values()) => take(field.tiles(spec, input(data)))
+-const request = (g: field.TiledField, pages: field.TileEdit['pages']) => ({
+-  scope,
+-  unit: g.spec.unit,
+-  baseRevision: g.spec.revision,
+-  at: g.spec.at + 1,
+-  pages,
+-})
+-const edit = (g: field.TiledField, pages: field.TileEdit['pages']) => take(g.edit(request(g, pages)))
+-const sha = (x: unknown) => 'sha256:' + createHash('sha256').update(JSON.stringify(x)).digest('hex')
+-function pin(g: field.TiledField) {
+-  const { at, revision } = g.spec
+-  const grant = observation.authorize({
+-    id: 'lens',
+-    scope: scope.id,
+-    generation: scope.generation,
+-    fields: ['dust', 'scalar'],
+-    span: [0, 1000],
+-  })
+-  const read = take(
+-    observation.pin(
+-      {
+-        source: 'live',
+-        scope: scope.id,
+-        generation: scope.generation,
+-        at,
+-        revision,
+-        committedThrough: at,
+-        producerClock: 'sim',
+-        frameOfReference: 'room',
+-        values: { dust: g, scalar: 42 },
+-      },
+-      grant,
+-    ),
+-  )
+-  return { read, grant }
+-}
+-test('04D direct periodic rows read the previous revision across both seams and conserve each row', () => {
+-  let data: Float64Array = values()
+-  const a = create(data)
+-  let g = a
+-  for (const courant of [0, 1, -1, 0.375, -0.125, 0.25, -0.75]) {
+-    const previous = data
+-    data = take(field.periodicX(previous, size[0], courant))
+-    const fromArray = edit(g, input(data))
+-    const direct = edit(g, { periodicX: courant })
+-    assert.deepEqual(direct.pages, fromArray.pages)
+-    assert.deepEqual(direct.work, fromArray.work)
+-    assert.deepEqual(direct.reference, fromArray.reference)
+-    for (let h = 0; h < previous.length; h += 9) {
+-      let sum = 0
+-      for (let x = 0; x < 9; x++) {
+-        const neighbor = h + ((x + (courant < 0 ? 1 : 8)) % 9)
+-        const c = Math.abs(courant)
+-        assert.equal(data[h + x], (1 - c) * previous[h + x] + c * previous[neighbor])
+-        sum += data[h + x] - previous[h + x]
+-      }
+-      assert.ok(Math.abs(sum) < 1e-12)
+-    }
+-    g = direct
+-  }
+-  assert.deepEqual(a.pages, create().pages)
+-  for (const side of [1, 2, 3]) {
+-    const grid = take(
+-      field.tiles({ ...spec, side, counts: [1, 1, 1], unit: 'kg' }, [
+-        { index: origin, values: Array.from({ length: side ** 3 }, (_, i) => i) },
+-      ]),
+-    )
+-    const moved = edit(grid, { periodicX: -0.5 })
+-    assert.deepEqual(
+-      moved.pages[0].values,
+-      Array.from(take(field.periodicX(Float64Array.from(grid.pages[0].values), side, -0.5))),
+-    )
+-  }
+-})
+-test('04D invalid staged input cannot publish a partial revision or alter an existing pin', () => {
+-  const g = create()
+-  const { read } = pin(g)
+-  for (const c of [1.01, -2, Infinity, NaN]) fails(g.edit(request(g, { periodicX: c })), 'field.cfl')
+-  let invoked = 0
+-  const getter = Object.defineProperty({}, 'periodicX', {
+-    enumerable: true,
+-    get() {
+-      invoked++
+-      return 1
+-    },
+-  }) as { periodicX: number }
+-  fails(g.edit(request(g, getter)), 'field.schema')
+-  assert.equal(invoked, 0)
+-  const source = values()
+-  source.fill(9)
+-  source[source.length - 1] = Number.NaN
+-  fails(g.edit(request(g, input(source))), 'field.support')
+-  source[source.length - 1] = -1
+-  const negative = create(source)
+-  fails(negative.edit(request(negative, { periodicX: 0.5 })), 'field.balance')
+-  const mixed = { ...input(values()), periodicX: 0.5 }
+-  fails(g.edit(request(g, mixed)), 'field.schema')
+-  const gap = take(field.tiles({ ...spec, missing: 'zero' }, g.pages.slice(1)))
+-  fails(gap.edit(request(gap, { periodicX: 0.25 })), 'field.missing')
+-  const optical = take(field.tiles({ ...spec, unit: '1/m' }, g.pages))
+-  fails(optical.edit(request(optical, { periodicX: 0.25 })), 'field.unit')
+-  assert.equal(take(observation.page(read, 'dust', '0,0,0')), g.pages[0])
+-  assert.deepEqual(g.pages, create().pages)
+-  assert.deepEqual(edit(g, input(values())).work.changed, [])
+-  read.release()
+-})
+-test('04D one unpublished scratch buffer is reused and never aliases a reader or a branch', () => {
+-  const source = values().fill(1)
+-  const g = create(source)
+-  source.fill(9)
+-  assert.equal(g.work.inspected, 162)
+-  assert.equal(g.work.allocated, 54)
+-  assert.equal(g.work.retained, 27)
+-  assert.ok(g.pages.every((p) => p.values === g.pages[0].values && Object.isFrozen(p.values)))
+-  const { read } = pin(g)
+-  const copies = edit(g, input(source))
+-  source.fill(0)
+-  const b = edit(g, input(source))
+-  assert.notEqual(copies.pages[0].values, b.pages[0].values)
+-  assert.equal(copies.pages[5].values[26], 9)
+-  assert.equal(b.pages[5].values[26], 0)
+-  assert.equal(take(observation.page(read, 'dust', '2,1,0')), g.pages[5])
+-  assert.equal(g.pages[5].values[26], 1)
+-  const { read: next } = pin(copies)
+-  assert.deepEqual(
+-    take(observation.changes(read, next, 'dust')).keys,
+-    copies.work.changed.map((c) => c.key).sort(),
+-  )
+-  next.release()
+-  read.release()
+-})
+-test('04D mixed prefix, sparse, full, signed-zero and crossing-window changes match a fresh rebuild', () => {
+-  const data = values().fill(0)
+-  let g = create(data)
+-  let seed = 41
+-  const draw = (n: number) => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) % n
+-  for (let step = 0; step < 80; step++) {
+-    const start = size.map((n) => draw(n)) as [number, number, number]
+-    const ext = size.map((n, i) => 1 + draw(n - start[i])) as [number, number, number]
+-    const patch = new Float64Array(ext[0] * ext[1] * ext[2])
+-    let k = 0
+-    for (let z = 0; z < ext[2]; z++)
+-      for (let y = 0; y < ext[1]; y++)
+-        for (let x = 0; x < ext[0]; x++) {
+-          const i = start[0] + x + 9 * (start[1] + y + 6 * (start[2] + z))
+-          patch[k++] = data[i] = [0, -0, 1, 2, data[i], data[i]][draw(6)]
+-        }
+-    const h = edit(g, { start, size: ext, values: patch })
+-    patch.fill(99)
+-    const rebuilt = create(data)
+-    const expected = []
+-    for (const [i, page] of rebuilt.pages.entries()) {
+-      const offsets = page.values.flatMap((v, j) => (Object.is(v, g.pages[i].values[j]) ? [] : [j]))
+-      if (offsets.length)
+-        expected.push({ key: page.index.join(','), cells: offsets.length === 27 ? 'all' : offsets })
+-      else assert.equal(h.pages[i], g.pages[i])
+-    }
+-    assert.deepEqual(h.work.changed, expected)
+-    assert.deepEqual(h.pages, rebuilt.pages)
+-    for (let level = 0; level < h.levels; level++) {
+-      for (let x = 0; x < Math.ceil(3 / 2 ** level); x++)
+-        for (let y = 0; y < Math.ceil(2 / 2 ** level); y++)
+-          assert.deepEqual(take(h.summary(level, [x, y, 0])), take(rebuilt.summary(level, [x, y, 0])))
+-    }
+-    assert.equal(h.reference.digest, sha(rebuilt.pages.map(sha)))
+-    g = h
+-  }
+-})
+-test('04D deferred aggregates reject leaf and ancestor overflow atomically before publication', () => {
+-  const spec1 = { ...spec, side: 1, counts: [3, 1, 1] as const }
+-  const page = (x: number, v: number) => ({ index: [x, 0, 0] as const, values: [v] })
+-  const m = Number.MAX_VALUE
+-  const base = take(field.tiles(spec1, [page(0, m), page(1, -m), page(2, 1)]))
+-  const previous = take(base.summary(2, origin))
+-  fails(base.edit(request(base, [page(1, m)])), 'field.capacity')
+-  fails(field.tiles(spec, [{ index: origin, values: Array(27).fill(m) }]), 'field.capacity')
+-  assert.equal(previous.sum, 1)
+-  const child = edit(base, [page(0, 1), page(1, 2)])
+-  assert.equal(take(child.summary(2, origin)).sum, 4)
+-  assert.deepEqual(take(base.summary(2, origin)), previous)
+-  const partial = take(field.tiles({ ...spec1, missing: 'zero' }, [page(0, 2)]))
+-  assert.equal(take(partial.summary(2, origin)).min, 0)
+-  const filled = edit(partial, [page(1, 3), page(2, 7)])
+-  assert.equal(take(filled.summary(2, origin)).min, 2)
+-  assert.equal(take(filled.summary(2, origin)).sum, 12)
+-})
+-test('04D a live pin, built-in sampler and medium use identity until an explicit content read', (t) => {
+-  const source = values(),
+-    g = create(source)
+-  const pages = new Set(g.pages.map((p) => p.values))
+-  let serializations = 0
+-  const stringify = JSON.stringify
+-  t.mock.method(JSON, 'stringify', (value: unknown, ...args: []) => {
+-    if (pages.has(value as number[])) serializations++
+-    return stringify(value, ...args)
+-  })
+-  const { read, grant } = pin(g)
+-  const channel = field.define('dust', {
+-    owner: 'matter',
+-    domain: { axes: 'xyz', unit: 'm', space: 'room', clock: 'sim', boundary: 'reject' },
+-    value: { shape: 'scalar', quantity: 'density', unit: 'kg/m^3', support: 'cellMean' },
+-  })
+-  const plan = take(
+-    field.compile({
+-      fields: [channel],
+-      outputs: { local: field.at(channel, { x: 0.25, y: 0.25, z: 0.25 }) },
+-    }),
+-  )
+-  const p = take(g.provider('matter', read, 'dust'))
+-  const reader = take(plan.open({ observation: read, providers: { dust: p } }))
+-  assert.equal(take(reader.read()).values.local, source[0])
+-  const medium = representation.prepareMedium('dust', 'visible')(read, {
+-    start: origin,
+-    size,
+-    band: 'visible',
+-    coefficient: 1,
+-  })
+-  assert.ok(medium.image(9, 6).every(Number.isFinite))
+-  assert.equal(serializations, 0)
+-  assert.deepEqual(read.values.dust, g.reference)
+-  assert.equal(read.values.scalar, 42)
+-  assert.equal(serializations, g.pages.length)
+-  assert.equal(g.reference.digest, sha(g.pages.map(sha)))
+-  assert.equal(read.values.dust, g.reference)
+-  assert.equal(serializations, g.pages.length)
+-  const next = edit(g, { start: origin, size: [1, 1, 1], values: Float64Array.of(0) })
+-  assert.equal(next.reference.digest, sha(next.pages.map(sha)))
+-  assert.equal(serializations, g.pages.length)
+-  grant.revoke()
+-  fails(reader.read(), 'field.authority')
+-  medium.release()
+-  reader.release()
+-  read.release()
+-  const pending = pin(create()).read
+-  pending.release()
+-  assert.equal(pending.values.dust, undefined)
+-  fails(observation.page(pending, 'dust', '0,0,0'), 'cine.authority')
+-})
+-
+-test('04D transport wraps at declared cells inside tiles without reading inactive neighbours', () => {
+-  for (const [x, width] of [
+-    [1, 1],
+-    [2, 2],
+-    [1, 7],
+-    [3, 6],
+-    [0, 8],
+-    [4, 2],
+-    [0, 9],
+-  ])
+-    for (const periodicX of [-0.35, 0.6]) {
+-      const data = values()
+-      const g = create(data)
+-      const start = [x, 1, 1] as const
+-      const extent = [width, 4, 2] as const
+-      const active = Float64Array.from(
+-        { length: width * 8 },
+-        (_, i) =>
+-          data[
+-            x +
+-              (i % width) +
+-              9 * (1 + (Math.floor(i / width) % 4) + 6 * (1 + Math.floor(i / (4 * width))))
+-          ],
+-      )
+-      const expected = edit(g, {
+-        start,
+-        size: extent,
+-        values: take(field.periodicX(active, width, periodicX)),
+-      })
+-      const actual = edit(g, { start, size: extent, periodicX })
+-      assert.deepEqual(actual.pages, expected.pages)
+-      assert.deepEqual(actual.work, expected.work)
+-      assert.equal(actual.work.inspected, width * 8)
+-      const partial = take(field.tiles({ ...spec, counts: [5, 5, 5] }, g.pages))
+-      assert.deepEqual(edit(partial, { start, size: extent, periodicX }).pages, expected.pages)
+-      fails(partial.edit(request(partial, { periodicX })), 'field.missing')
+-    }
+-  const g = create()
+-  for (const bad of [
+-    { periodicX: 0.1, start: origin },
+-    { periodicX: 0.1, size },
+-  ])
+-    fails(g.edit(request(g, bad as unknown as field.TileEdit['pages'])), 'field.schema')
+-})
+-
+-test('04D matching source pages share a solve only with the identical seam and local edge', () => {
+-  const source = Float64Array.from({ length: 162 }, (_, i) => 1 + (i % 3))
+-  const g = create(source)
+-  for (const [x, width] of [
+-    [0, 9],
+-    [0, 7],
+-    [1, 8],
+-    [0, 8],
+-    [2, 7],
+-  ]) {
+-    for (const periodicX of [-0.25, 0.5]) {
+-      const start = [x, 0, 0] as const
+-      const size = [width, 6, 3] as const
+-      const mass = Float64Array.from(
+-        { length: width * 18 },
+-        (_, i) => source[x + (i % width) + 9 * Math.floor(i / width)],
+-      )
+-      const fromArray = edit(g, { start, size, values: take(field.periodicX(mass, width, periodicX)) })
+-      const direct = edit(g, { start, size, periodicX })
+-      assert.deepEqual(direct.pages, fromArray.pages)
+-      assert.deepEqual(direct.work.changed, fromArray.work.changed)
+-      if (width === 9) {
+-        assert.equal(direct.work.inspected, 27)
+-        assert.equal(direct.work.allocated, 27)
+-        assert.equal(direct.work.cells, 162)
+-      }
+-    }
+-  }
+-  source[8] = 21
+-  const h = create(source)
+-  const advanced = edit(h, { periodicX: 0.5 })
+-  assert.deepEqual(advanced.pages, create(take(field.periodicX(source, 9, 0.5))).pages)
+-  assert.notEqual(advanced.pages[0].values[0], advanced.pages[1].values[0])
+-})
