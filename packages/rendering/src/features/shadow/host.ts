@@ -13,7 +13,7 @@ import { validateCasterLayers } from './layers'
 import { advanceSun, createSun, isAnimated, type Cascade, type SunSettings, type SunState } from './sun'
 import { createTiles, scheduleTiles, type Face, type Tiles, type TileSettings } from './tiles'
 
-type LocalSettings = TileSettings & Readonly<{ near: number }>
+type LocalSettings = TileSettings & Readonly<{ near: number; missing: 'open' | 'blocked' }>
 type LocalState = {
   frame: number
   plan: unknown
@@ -290,23 +290,50 @@ function glow(light: LocalLight, view: LightView): Readonly<{ wide: Vec3; tall: 
   }
 }
 
+// The same evidence guards shader uploads and indirect capture admissions.
+// A partial cube, or a stale face during a strict refresh, supplies no visibility.
+function availableFaces(local: LocalState, id: string, missing: LocalSettings['missing']) {
+  const { entries, seen } = local.tiles
+  if (!seen.has(id)) return []
+  const waiting = local.pending?.some((item) => item.light.id === id)
+  const faces = waiting ? local.previous?.get(id) : entries.get(id)?.faces
+  return faces?.every((face) => face.light && (missing !== 'blocked' || (!waiting && !face.stale)))
+    ? faces
+    : []
+}
+
+/** Count the prefix of packed lights with complete shadow evidence. No estimate
+ * is needed for dark lamps. The sun has a separate visibility provider. */
+function supportedPrefix(context: HostContext) {
+  const local = localState(context)!
+  const sun = sunOf(context.world)
+  let count = 0
+  for (const light of context.world.lights) {
+    if (light === sun) continue
+    if (
+      light.kind === 'directional' ||
+      (light.candela > 0 && !availableFaces(local, light.id, 'blocked').length)
+    )
+      break
+    count++
+  }
+  return count
+}
+
 /** Tells the shaders where the tiles of every light lie. */
 function upload(context: HostContext): void {
   const local = localState(context)!
-  const { near } = localSettings(context)!
+  const { near, missing } = localSettings(context)!
   const state = stateOf(context)
   const tables = (state.tables ??= { tiles: createTable(tileBuffer), lights: createTable(lightBuffer) })
   const sun = sunOf(context.world)
-  let next = 0
+  let next = 0,
+    unavailable = 0
   const lights = context.world.lights.filter((light) => light !== sun)
   lights.forEach((light, index) => {
-    const { entries, seen } = local.tiles
-    const waiting = local.pending?.some((item) => item.light.id === light.id)
-    const faces =
-      (seen.has(light.id) && (waiting ? local.previous?.get(light.id) : entries.get(light.id)?.faces)) ||
-      []
-    // Half a cube would leak, so a light has all of its tiles or none.
-    const whole = faces.length > 0 && faces.every((face) => face.light)
+    const faces = availableFaces(local, light.id, missing)
+    const whole = faces.length > 0
+    if (!whole && light.kind !== 'directional' && light.candela > 0) unavailable++
     tables.lights.put(index, { first: whole ? next : 0, faces: whole ? faces.length : 0 })
     if (!whole) return
     for (const { view, tile, light: drawn } of faces) {
@@ -327,6 +354,7 @@ function upload(context: HostContext): void {
       })
     }
   })
+  if (missing === 'blocked') context.measure('render.shadow.lights.unavailable', unavailable)
   for (const [table, { id }] of [
     [tables.tiles, tileBuffer],
     [tables.lights, lightBuffer],
@@ -389,6 +417,7 @@ export function shadowHost({ changes = [] }: ShadowHostOptions = {}): HostModule
       /** Every change of a caster since the frame before, from the scene and from `changes`. */
       'shadow.casters.changes': (context) =>
         ['scene.casters.changes', ...changes].flatMap((id) => changesFrom(context, id)),
+      'shadow.local.supportedPrefix': supportedPrefix,
       /** From positions relative to the camera to clip space, one matrix per cascade. */
       'shadow.cascades.matrices': cascades(({ window }, { camera }) =>
         windowMatrix(window, camera.position),

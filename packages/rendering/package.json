@@ -15,6 +15,7 @@
     "./representation": "./src/representation/index.ts",
     "./offline": "./src/offline/index.ts",
     "./lighting": "./src/lighting/index.ts",
+    "./radiance": "./src/radiance/index.ts",
     "./tracing": "./src/tracing/index.ts",
     "./offline/node": "./src/offline/film/node.ts",
     "./integration": "./src/integration/index.ts",

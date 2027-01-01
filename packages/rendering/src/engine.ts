@@ -37,5 +37,5 @@ export {
 
 export * as observation from '../../engine/src/observation/index'
 export { resolveRevision } from '../../engine/src/observation/revisions'
-export { field, type VolumeField } from '../../engine/src/field/index'
+export { field, directionalLight, type VolumeField } from '../../engine/src/field/index'
 export { digest } from '../../engine/src/cinematic/data'

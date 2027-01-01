@@ -23,6 +23,7 @@
       "everlight-engine/weights": ["../../dist/core/weights/index"],
       "everlight-engine/worlds": ["../../packages/engine/src/worlds/index.ts"],
       "@everlight/rendering": ["../../packages/rendering/src/index.ts"],
+      "@everlight/rendering/radiance": ["../../packages/rendering/src/radiance/index.ts"],
       "@everlight/rendering/lighting": ["../../packages/rendering/src/lighting/index.ts"],
       "@everlight/rendering/representation": ["../../packages/rendering/src/representation/index.ts"],
       "everlight-engine/observation": ["../../packages/engine/src/observation/index.ts"],

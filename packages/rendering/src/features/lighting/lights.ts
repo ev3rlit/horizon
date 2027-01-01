@@ -28,7 +28,14 @@ export const localLights: readonly FeaturePart[] = [
       }
     `,
   }),
-  module('lighting.local', {
+  localLight(),
+]
+
+/** Field transport evaluates visibility per emitter, independently of the number,
+ * brightness and evaluation order of other lights. The legacy path retains its shortcut. */
+export function localLight(strict = false) {
+  const skip = strict ? '' : 'if (all(light <= (other + sum) * 0.002)) { sum += light; continue; }'
+  return module('lighting.local', {
     description: 'Light of lamps, spots, spheres and rectangles that a surface reflects.',
     uses: [
       'lighting.lights',
@@ -100,15 +107,15 @@ export const localLights: readonly FeaturePart[] = [
             if (all(light <= vec3f(0.0))) { continue; }
             // A lamp in daylight changes less than half a step of the display, with or without its
             // shadow, which is what costs the time.
-            if (all(light <= (other + sum) * 0.002)) { sum += light; continue; }
+            ${skip}
             sum += light * light_visibility(i, p, facet);
           }
         }
         return sum;
       }
     `,
-  }),
-]
+  })
+}
 
 /** Lights per texel: four words of 32 bits. */
 const texelLights = 128

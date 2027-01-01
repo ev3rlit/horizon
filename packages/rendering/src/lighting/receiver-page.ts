@@ -22,6 +22,14 @@ const program = representation.compile(
 const MiB = 2 ** 20
 type Owner = ReturnType<typeof representation.createBufferResidency>
 
+export type ReceiverIdentity = Pick<observation.Observation, 'generation' | 'originRevision'>
+const versions = new WeakMap<RenderWorld, ReceiverIdentity>()
+export function bindReceiverIdentity(world: RenderWorld, identity: ReceiverIdentity) {
+  versions.set(world, Object.freeze({ ...identity }))
+}
+const standalone: ReceiverIdentity = { generation: 1, originRevision: 1 }
+const identityOf = (world: RenderWorld) => versions.get(world) ?? standalone
+
 function mapping(
   owner: Owner,
   budget: ReturnType<typeof memoryBudget>,
@@ -30,10 +38,11 @@ function mapping(
   revision: number,
 ) {
   const scope = world.id
+  const { generation, originRevision } = identityOf(world)
   const grant = observation.authorize({
     id: scope,
     scope,
-    generation: 1,
+    generation,
     fields: ['slots', 'geometry', 'samples'],
     span: [revision, revision + 1],
   })
@@ -41,12 +50,12 @@ function mapping(
     {
       source: 'live',
       scope,
-      generation: 1,
+      generation,
       revision,
       at: revision,
       committedThrough: revision,
       producerClock: 'simulation',
-      originRevision: 1,
+      originRevision,
       frameOfReference: 'metres',
       values: { slots, geometry: { world: world.id }, samples: { native: true } },
     },
@@ -61,7 +70,7 @@ function mapping(
     quality: 'slot-u32',
     read,
     scope,
-    generation: 1,
+    generation,
     at: revision,
     data: new Uint8Array(Uint32Array.from(slots).buffer),
   }
@@ -175,9 +184,16 @@ function mapping(
     prepared,
     close,
     slots,
-    instances: world.instances,
-    meshes: world.meshes,
-    surfaces: world.surfaces,
+    matches(other: RenderWorld) {
+      const identity = identityOf(other)
+      return (
+        identity.generation === generation &&
+        identity.originRevision === originRevision &&
+        other.instances === world.instances &&
+        other.meshes === world.meshes &&
+        other.surfaces === world.surfaces
+      )
+    },
     failed: () => failed,
   }
 }
@@ -205,9 +221,7 @@ export function receiverDevice(device: Device, limitBytes = 128 * MiB) {
       old &&
       !old.failed() &&
       old.slots.length === slots.length &&
-      old.instances === world.instances &&
-      old.meshes === world.meshes &&
-      old.surfaces === world.surfaces &&
+      old.matches(world) &&
       old.slots.every((s, i) => s === slots[i])
     )
       return old
@@ -219,13 +233,7 @@ export function receiverDevice(device: Device, limitBytes = 128 * MiB) {
   }
   function select(world: RenderWorld, seq: number, views: readonly RenderView[]) {
     const current = pages.get(world.id)
-    if (
-      current &&
-      current.instances === world.instances &&
-      current.meshes === world.meshes &&
-      current.surfaces === world.surfaces
-    )
-      return current.select(seq, views)
+    if (current?.matches(world)) return current.select(seq, views)
   }
   function release(world: string) {
     pages.get(world)?.close()
