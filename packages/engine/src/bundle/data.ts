@@ -156,6 +156,13 @@ export function fail(code: string, path: SourcePath = [], context: Record<string
 export function digest(text: string) {
   return 'sha256:' + bytesToHex(sha256(utf8ToBytes(text)))
 }
+/** Reuse encoded JSON when different keys identify the same sealed value.
+ * Each result is still the digest of the complete, ordered record. */
+export function digestWithSuffix(suffix: string) {
+  const bytes = utf8ToBytes(suffix)
+  return (prefix: string) =>
+    'sha256:' + bytesToHex(sha256.create().update(utf8ToBytes(prefix)).update(bytes).digest())
+}
 // The source is checked before serialization. Keep property order and -0, including nested data.
 export function literal(value: unknown): string {
   if (Object.is(value, -0)) return '-0'

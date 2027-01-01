@@ -1,0 +1,1499 @@
+{
+  "cpu": "Apple M1 Max",
+  "at": "2027-01-01T10:40:12.533Z",
+  "inputs": {
+    "tests/virtualized-field/delta.mjs": "ac41ef53054e4826e099c505cc96166be3b15d0a8eb46e04703f648d25264f31",
+    "tests/virtualized-field/delta-gpu.entry.mjs": "22651c42cba047c01b7f4e82ab4148d382327905ddbacf6315adcbdf5f41f132",
+    "tests/virtualized-field/delta-gpu.mjs": "ddea1cf08cd55bee9969f508e8298ff385b9317439d88ddf49236aab80a6e7cf",
+    "tests/virtualized-field/browser.entry.mjs": "3eba489f7166d35ee0e46a0ec72c8a327d6a82e3a3e9ef0199e2eab6d41f22e7",
+    "packages/engine/src/field/tiles.ts": "fba6a19f8749b6c8c8ebf8f4ad64431a76c16dc2a3e87bb0dbe37a130c70c211",
+    "packages/engine/src/observation/revisions.ts": "4db58941e55781977c436940d8b1ed55036976464345cda68b239279991c0797",
+    "packages/rendering/src/representation/field.ts": "43fd579d95f9ba76060a093ddd45b210af8c2ddc071c83d720320add78f4f4bd",
+    "packages/rendering/src/representation/tile-medium.ts": "370238c4e9308a668fa34489e3801ed0ab6327b98e45b76b76036952278b0b8d",
+    "packages/rendering/src/representation/device-host.ts": "1060432b218c300dd6cd53784f96d398883041c399990232f7b98acd2f679869"
+  },
+  "devices": [
+    {
+      "api": "webgpu",
+      "adapter": "apple metal-3",
+      "samples": [
+        {
+          "kind": "initial",
+          "changed": 32768,
+          "bytes": 131072,
+          "observed": 1091072,
+          "commands": 1,
+          "error": {
+            "maximum": 8.239719906377729e-8,
+            "mean": 4.4841533671151193e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 0,
+          "changed": 0,
+          "bytes": 0,
+          "observed": 0,
+          "commands": 0,
+          "error": {
+            "maximum": 8.239719906377729e-8,
+            "mean": 4.4841533671151193e-8
+          },
+          "submitted": []
+        },
+        {
+          "kind": "cluster",
+          "percent": 1,
+          "changed": 328,
+          "bytes": 1312,
+          "observed": 1312,
+          "commands": 1,
+          "error": {
+            "maximum": 9.788111410280464e-8,
+            "mean": 4.484570176638936e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 1312
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 5,
+          "changed": 1638,
+          "bytes": 6560,
+          "observed": 6560,
+          "commands": 1,
+          "error": {
+            "maximum": 9.788111410280464e-8,
+            "mean": 4.4561647062503755e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 6560
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 10,
+          "changed": 3277,
+          "bytes": 13120,
+          "observed": 13120,
+          "commands": 1,
+          "error": {
+            "maximum": 9.788111410280464e-8,
+            "mean": 4.430952430099006e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 13120
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 25,
+          "changed": 8192,
+          "bytes": 32768,
+          "observed": 32768,
+          "commands": 1,
+          "error": {
+            "maximum": 1.0689704132982314e-7,
+            "mean": 4.372108992425886e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 32768
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 50,
+          "changed": 16384,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.0689704132982314e-7,
+            "mean": 4.244853325138354e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 100,
+          "changed": 32768,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.0689704132982314e-7,
+            "mean": 4.0336350547217506e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 0,
+          "changed": 0,
+          "bytes": 0,
+          "observed": 0,
+          "commands": 0,
+          "error": {
+            "maximum": 1.0689704132982314e-7,
+            "mean": 4.0336350547217506e-8
+          },
+          "submitted": []
+        },
+        {
+          "kind": "scatter",
+          "percent": 1,
+          "changed": 328,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.0896445856722892e-7,
+            "mean": 4.017645488007774e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 5,
+          "changed": 1638,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.0399987027120972e-7,
+            "mean": 4.00313641206284e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 10,
+          "changed": 3277,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.1099787367019331e-7,
+            "mean": 4.062083317908455e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 25,
+          "changed": 8192,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.2810175675781466e-7,
+            "mean": 4.290310152087957e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 50,
+          "changed": 16384,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.5301890299301846e-7,
+            "mean": 4.032549132801512e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 100,
+          "changed": 32768,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.407675979114842e-7,
+            "mean": 4.3553405717461166e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 6,
+          "changed": 216,
+          "bytes": 8352,
+          "observed": 8352,
+          "commands": 9,
+          "error": {
+            "maximum": 1.407675979114842e-7,
+            "mean": 4.4000923906489376e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29456,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33552,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37648,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41744,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45840,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49936,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54032,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58128,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62224,
+              "bytes": 928
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 7,
+          "changed": 216,
+          "bytes": 8352,
+          "observed": 8352,
+          "commands": 9,
+          "error": {
+            "maximum": 1.407675979114842e-7,
+            "mean": 4.316188718169336e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29456,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33552,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37648,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41744,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45840,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49936,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54032,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58128,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62224,
+              "bytes": 928
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 8,
+          "changed": 216,
+          "bytes": 8208,
+          "observed": 8208,
+          "commands": 9,
+          "error": {
+            "maximum": 1.5621792115450006e-7,
+            "mean": 4.345133919542532e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29472,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33568,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37664,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41760,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45856,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49952,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54048,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58144,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62240,
+              "bytes": 912
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 9,
+          "changed": 216,
+          "bytes": 8208,
+          "observed": 8208,
+          "commands": 9,
+          "error": {
+            "maximum": 1.407675979114842e-7,
+            "mean": 4.364538225712935e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29472,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33568,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37664,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41760,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45856,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49952,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54048,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58144,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62240,
+              "bytes": 912
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 14,
+          "changed": 216,
+          "bytes": 8352,
+          "observed": 8352,
+          "commands": 9,
+          "error": {
+            "maximum": 1.627665058290262e-7,
+            "mean": 4.3619202857046405e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29488,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33584,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37680,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41776,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45872,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49968,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54064,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58160,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62256,
+              "bytes": 928
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 15,
+          "changed": 216,
+          "bytes": 8352,
+          "observed": 8352,
+          "commands": 9,
+          "error": {
+            "maximum": 1.407675979114842e-7,
+            "mean": 4.342728729166963e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29488,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33584,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37680,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41776,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45872,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49968,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54064,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58160,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62256,
+              "bytes": 928
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 16,
+          "changed": 216,
+          "bytes": 8208,
+          "observed": 8208,
+          "commands": 9,
+          "error": {
+            "maximum": 1.4176788021291742e-7,
+            "mean": 4.354983875122441e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29504,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33600,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37696,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41792,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45888,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49984,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54080,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58176,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62272,
+              "bytes": 912
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "changed": 0,
+          "bytes": 0,
+          "observed": 0,
+          "commands": 0,
+          "error": {
+            "maximum": 1.4176788021291742e-7,
+            "mean": 4.354983875122441e-8
+          },
+          "submitted": []
+        },
+        {
+          "kind": "evicted",
+          "changed": 32768,
+          "bytes": 131072,
+          "observed": 1091072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.4176788021291742e-7,
+            "mean": 4.354983875122441e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "fork",
+          "changed": 32768,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.4176788021291742e-7,
+            "mean": 4.354983875122441e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        }
+      ],
+      "peak": 49014272,
+      "chrome": "159.0.8154.113"
+    },
+    {
+      "api": "webgl2",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "samples": [
+        {
+          "kind": "initial",
+          "changed": 32768,
+          "bytes": 131072,
+          "observed": 1091072,
+          "commands": 1,
+          "error": {
+            "maximum": 8.239719906377729e-8,
+            "mean": 4.4841533671151193e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 0,
+          "changed": 0,
+          "bytes": 0,
+          "observed": 0,
+          "commands": 0,
+          "error": {
+            "maximum": 8.239719906377729e-8,
+            "mean": 4.4841533671151193e-8
+          },
+          "submitted": []
+        },
+        {
+          "kind": "cluster",
+          "percent": 1,
+          "changed": 328,
+          "bytes": 1312,
+          "observed": 1312,
+          "commands": 1,
+          "error": {
+            "maximum": 9.788111410280464e-8,
+            "mean": 4.484570176638936e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 1312
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 5,
+          "changed": 1638,
+          "bytes": 6560,
+          "observed": 6560,
+          "commands": 1,
+          "error": {
+            "maximum": 9.788111410280464e-8,
+            "mean": 4.4561647062503755e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 6560
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 10,
+          "changed": 3277,
+          "bytes": 13120,
+          "observed": 13120,
+          "commands": 1,
+          "error": {
+            "maximum": 9.788111410280464e-8,
+            "mean": 4.430952430099006e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 13120
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 25,
+          "changed": 8192,
+          "bytes": 32768,
+          "observed": 32768,
+          "commands": 1,
+          "error": {
+            "maximum": 1.0689704132982314e-7,
+            "mean": 4.372108992425886e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 32768
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 50,
+          "changed": 16384,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.0689704132982314e-7,
+            "mean": 4.244853325138354e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "cluster",
+          "percent": 100,
+          "changed": 32768,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.0689704132982314e-7,
+            "mean": 4.0336350547217506e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 0,
+          "changed": 0,
+          "bytes": 0,
+          "observed": 0,
+          "commands": 0,
+          "error": {
+            "maximum": 1.0689704132982314e-7,
+            "mean": 4.0336350547217506e-8
+          },
+          "submitted": []
+        },
+        {
+          "kind": "scatter",
+          "percent": 1,
+          "changed": 328,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.0896445856722892e-7,
+            "mean": 4.017645488007774e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 5,
+          "changed": 1638,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.0399987027120972e-7,
+            "mean": 4.00313641206284e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 10,
+          "changed": 3277,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.1099787367019331e-7,
+            "mean": 4.062083317908455e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 25,
+          "changed": 8192,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.2810175675781466e-7,
+            "mean": 4.290310152087957e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 50,
+          "changed": 16384,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.5301890299301846e-7,
+            "mean": 4.032549132801512e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "scatter",
+          "percent": 100,
+          "changed": 32768,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.407675979114842e-7,
+            "mean": 4.3553405717461166e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 6,
+          "changed": 216,
+          "bytes": 8352,
+          "observed": 8352,
+          "commands": 9,
+          "error": {
+            "maximum": 1.407675979114842e-7,
+            "mean": 4.4000923906489376e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29456,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33552,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37648,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41744,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45840,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49936,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54032,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58128,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62224,
+              "bytes": 928
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 7,
+          "changed": 216,
+          "bytes": 8352,
+          "observed": 8352,
+          "commands": 9,
+          "error": {
+            "maximum": 1.407675979114842e-7,
+            "mean": 4.316188718169336e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29456,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33552,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37648,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41744,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45840,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49936,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54032,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58128,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62224,
+              "bytes": 928
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 8,
+          "changed": 216,
+          "bytes": 8208,
+          "observed": 8208,
+          "commands": 9,
+          "error": {
+            "maximum": 1.5621792115450006e-7,
+            "mean": 4.345133919542532e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29472,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33568,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37664,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41760,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45856,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49952,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54048,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58144,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62240,
+              "bytes": 912
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 9,
+          "changed": 216,
+          "bytes": 8208,
+          "observed": 8208,
+          "commands": 9,
+          "error": {
+            "maximum": 1.407675979114842e-7,
+            "mean": 4.364538225712935e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29472,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33568,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37664,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41760,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45856,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49952,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54048,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58144,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62240,
+              "bytes": 912
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 14,
+          "changed": 216,
+          "bytes": 8352,
+          "observed": 8352,
+          "commands": 9,
+          "error": {
+            "maximum": 1.627665058290262e-7,
+            "mean": 4.3619202857046405e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29488,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33584,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37680,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41776,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45872,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49968,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54064,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58160,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62256,
+              "bytes": 928
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 15,
+          "changed": 216,
+          "bytes": 8352,
+          "observed": 8352,
+          "commands": 9,
+          "error": {
+            "maximum": 1.407675979114842e-7,
+            "mean": 4.342728729166963e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29488,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33584,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37680,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41776,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45872,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49968,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54064,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58160,
+              "bytes": 928
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62256,
+              "bytes": 928
+            }
+          ]
+        },
+        {
+          "kind": "edge",
+          "x": 16,
+          "changed": 216,
+          "bytes": 8208,
+          "observed": 8208,
+          "commands": 9,
+          "error": {
+            "maximum": 1.4176788021291742e-7,
+            "mean": 4.354983875122441e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 29504,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 33600,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 37696,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 41792,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 45888,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 49984,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 54080,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 58176,
+              "bytes": 912
+            },
+            {
+              "id": "sampled.density",
+              "offset": 62272,
+              "bytes": 912
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "changed": 0,
+          "bytes": 0,
+          "observed": 0,
+          "commands": 0,
+          "error": {
+            "maximum": 1.4176788021291742e-7,
+            "mean": 4.354983875122441e-8
+          },
+          "submitted": []
+        },
+        {
+          "kind": "evicted",
+          "changed": 32768,
+          "bytes": 131072,
+          "observed": 1091072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.4176788021291742e-7,
+            "mean": 4.354983875122441e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        },
+        {
+          "kind": "fork",
+          "changed": 32768,
+          "bytes": 131072,
+          "observed": 131072,
+          "commands": 1,
+          "error": {
+            "maximum": 1.4176788021291742e-7,
+            "mean": 4.354983875122441e-8
+          },
+          "submitted": [
+            {
+              "id": "sampled.density",
+              "offset": 0,
+              "bytes": 131072
+            }
+          ]
+        }
+      ],
+      "peak": 49014272,
+      "chrome": "159.0.8154.113"
+    }
+  ]
+}

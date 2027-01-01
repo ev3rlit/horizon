@@ -18,17 +18,29 @@ export function snapshot<T>(input: T): T {
     )
       throw new TypeError('prototype')
     ancestors.add(value)
-    const names = Object.getOwnPropertyNames(value)
-    if (array && names.length !== value.length + 1) throw new TypeError('sparse')
-    const entries = (
-      array ? Array.from({ length: value.length }, (_, i) => String(i)) : names.sort()
-    ).map((key) => {
-      const d = Object.getOwnPropertyDescriptor(value, key)
-      if (!d?.enumerable || !('value' in d)) throw new TypeError('data')
-      return [key, visit(d.value, depth + 1)] as const
-    })
+    if (array) {
+      // A dense array has one own key per slot plus length. Reading descriptors
+      // also rejects holes masked by extra keys, accessors and hidden entries.
+      const n = value.length
+      if (Object.getOwnPropertyNames(value).length !== n + 1) throw new TypeError('sparse')
+      const copy = new Array<unknown>(n)
+      for (let i = 0; i < n; i++) {
+        const d = Object.getOwnPropertyDescriptor(value, i)
+        if (!d?.enumerable || !('value' in d)) throw new TypeError('data')
+        copy[i] = visit(d.value, depth + 1)
+      }
+      ancestors.delete(value)
+      return Object.freeze(copy)
+    }
+    const entries = Object.getOwnPropertyNames(value)
+      .sort()
+      .map((key) => {
+        const d = Object.getOwnPropertyDescriptor(value, key)
+        if (!d?.enumerable || !('value' in d)) throw new TypeError('data')
+        return [key, visit(d.value, depth + 1)] as const
+      })
     ancestors.delete(value)
-    return Object.freeze(array ? entries.map(([, v]) => v) : Object.fromEntries(entries))
+    return Object.freeze(Object.fromEntries(entries))
   }
   return visit(input, 0) as T
 }

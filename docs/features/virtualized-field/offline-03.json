@@ -1,0 +1,297 @@
+[
+  {
+    "root": "artifacts/virtualized-field/offline-1798782954987",
+    "runs": [
+      {
+        "asymmetry": false,
+        "width": 1280,
+        "height": 720,
+        "elapsedMs": 391.4187089999996,
+        "error": {
+          "maximum": 4.095378675073036e-9,
+          "mean": 4.095378668134142e-9
+        },
+        "transmission": {
+          "maximum": 4.095378675073036e-9,
+          "mean": 4.095378668134142e-9
+        },
+        "styles": [
+          {
+            "curve": "linear",
+            "bytes": 2764800
+          },
+          {
+            "curve": "agx",
+            "bytes": 2764800
+          }
+        ],
+        "outputBytes": 29491200
+      },
+      {
+        "asymmetry": true,
+        "width": 1280,
+        "height": 720,
+        "elapsedMs": 168.9024589999999,
+        "error": {
+          "maximum": 1.099595137166176e-8,
+          "mean": 3.6821626860153926e-9
+        },
+        "transmission": {
+          "maximum": 1.099595137166176e-8,
+          "mean": 3.6821626860153926e-9
+        },
+        "styles": [
+          {
+            "curve": "linear",
+            "bytes": 2764800
+          },
+          {
+            "curve": "agx",
+            "bytes": 2764800
+          }
+        ],
+        "outputBytes": 29491200
+      }
+    ],
+    "node": "v22.16.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "processPeakRssBytes": 307380224
+  },
+  {
+    "root": "artifacts/virtualized-field/offline-1798782961075",
+    "runs": [
+      {
+        "asymmetry": false,
+        "width": 1280,
+        "height": 720,
+        "elapsedMs": 295.75733400000036,
+        "error": {
+          "maximum": 4.095378675073036e-9,
+          "mean": 4.095378668134142e-9
+        },
+        "transmission": {
+          "maximum": 4.095378675073036e-9,
+          "mean": 4.095378668134142e-9
+        },
+        "styles": [
+          {
+            "curve": "linear",
+            "bytes": 2764800
+          },
+          {
+            "curve": "agx",
+            "bytes": 2764800
+          }
+        ],
+        "outputBytes": 29491200
+      },
+      {
+        "asymmetry": true,
+        "width": 1280,
+        "height": 720,
+        "elapsedMs": 172.116583,
+        "error": {
+          "maximum": 1.099595137166176e-8,
+          "mean": 3.6821626860153926e-9
+        },
+        "transmission": {
+          "maximum": 1.099595137166176e-8,
+          "mean": 3.6821626860153926e-9
+        },
+        "styles": [
+          {
+            "curve": "linear",
+            "bytes": 2764800
+          },
+          {
+            "curve": "agx",
+            "bytes": 2764800
+          }
+        ],
+        "outputBytes": 29491200
+      }
+    ],
+    "node": "v22.16.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "processPeakRssBytes": 322863104
+  },
+  {
+    "root": "artifacts/virtualized-field/offline-1798782967763",
+    "runs": [
+      {
+        "asymmetry": false,
+        "width": 1280,
+        "height": 720,
+        "elapsedMs": 75.07474999999977,
+        "error": {
+          "maximum": 4.095378675073036e-9,
+          "mean": 4.095378668134142e-9
+        },
+        "transmission": {
+          "maximum": 4.095378675073036e-9,
+          "mean": 4.095378668134142e-9
+        },
+        "styles": [
+          {
+            "curve": "linear",
+            "bytes": 2764800
+          },
+          {
+            "curve": "agx",
+            "bytes": 2764800
+          }
+        ],
+        "outputBytes": 29491200
+      },
+      {
+        "asymmetry": true,
+        "width": 1280,
+        "height": 720,
+        "elapsedMs": 76.26862500000016,
+        "error": {
+          "maximum": 1.099595137166176e-8,
+          "mean": 3.6821626860153926e-9
+        },
+        "transmission": {
+          "maximum": 1.099595137166176e-8,
+          "mean": 3.6821626860153926e-9
+        },
+        "styles": [
+          {
+            "curve": "linear",
+            "bytes": 2764800
+          },
+          {
+            "curve": "agx",
+            "bytes": 2764800
+          }
+        ],
+        "outputBytes": 29491200
+      }
+    ],
+    "node": "v22.16.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "processPeakRssBytes": 402571264
+  },
+  {
+    "root": "artifacts/virtualized-field/offline-1798782972624",
+    "runs": [
+      {
+        "asymmetry": false,
+        "width": 1280,
+        "height": 720,
+        "elapsedMs": 75.70433300000013,
+        "error": {
+          "maximum": 4.095378675073036e-9,
+          "mean": 4.095378668134142e-9
+        },
+        "transmission": {
+          "maximum": 4.095378675073036e-9,
+          "mean": 4.095378668134142e-9
+        },
+        "styles": [
+          {
+            "curve": "linear",
+            "bytes": 2764800
+          },
+          {
+            "curve": "agx",
+            "bytes": 2764800
+          }
+        ],
+        "outputBytes": 29491200
+      },
+      {
+        "asymmetry": true,
+        "width": 1280,
+        "height": 720,
+        "elapsedMs": 100.41208299999971,
+        "error": {
+          "maximum": 1.099595137166176e-8,
+          "mean": 3.6821626860153926e-9
+        },
+        "transmission": {
+          "maximum": 1.099595137166176e-8,
+          "mean": 3.6821626860153926e-9
+        },
+        "styles": [
+          {
+            "curve": "linear",
+            "bytes": 2764800
+          },
+          {
+            "curve": "agx",
+            "bytes": 2764800
+          }
+        ],
+        "outputBytes": 29491200
+      }
+    ],
+    "node": "v22.16.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "processPeakRssBytes": 397295616
+  },
+  {
+    "root": "artifacts/virtualized-field/offline-1798782978317",
+    "runs": [
+      {
+        "asymmetry": false,
+        "width": 1280,
+        "height": 720,
+        "elapsedMs": 86.4775840000002,
+        "error": {
+          "maximum": 4.095378675073036e-9,
+          "mean": 4.095378668134142e-9
+        },
+        "transmission": {
+          "maximum": 4.095378675073036e-9,
+          "mean": 4.095378668134142e-9
+        },
+        "styles": [
+          {
+            "curve": "linear",
+            "bytes": 2764800
+          },
+          {
+            "curve": "agx",
+            "bytes": 2764800
+          }
+        ],
+        "outputBytes": 29491200
+      },
+      {
+        "asymmetry": true,
+        "width": 1280,
+        "height": 720,
+        "elapsedMs": 114.98308400000042,
+        "error": {
+          "maximum": 1.099595137166176e-8,
+          "mean": 3.6821626860153926e-9
+        },
+        "transmission": {
+          "maximum": 1.099595137166176e-8,
+          "mean": 3.6821626860153926e-9
+        },
+        "styles": [
+          {
+            "curve": "linear",
+            "bytes": 2764800
+          },
+          {
+            "curve": "agx",
+            "bytes": 2764800
+          }
+        ],
+        "outputBytes": 29491200
+      }
+    ],
+    "node": "v22.16.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "processPeakRssBytes": 427016192
+  }
+]

@@ -4,6 +4,16 @@
 import { snapshot } from '../cinematic/data.js'
 import { fail, ok, type Result } from '../cinematic/result.js'
 import { authorized, type Span, type Grant } from './grant.js'
+import { attach, detach, projection, resolveRevision } from './revisions.js'
+export {
+  revise,
+  rows,
+  page,
+  changes,
+  type Projection,
+  type Revision,
+  type Changes,
+} from './revisions.js'
 export * from './pages.js'
 export * from './assets.js'
 export * from './match.js'
@@ -70,12 +80,25 @@ export function pin(q: ObservationQuery, grant: Grant): Result<Observation> {
   const fields = Object.freeze([...new Set(q.fields ?? grant.fields)])
   if (fields.some((f) => !grant.fields.includes(f))) return fail('authority')
   const entries: [string, unknown][] = []
+  const pending: number[] = []
+  const revisions = new Map<string, NonNullable<ReturnType<typeof projection>>>()
   const deps = new Set<string>()
   for (const f of fields) {
     const d = Object.getOwnPropertyDescriptor(q.values, f)
     if (!d || !('value' in d)) return fail('missing', [f])
     try {
-      entries.push([f, snapshot(d.value)])
+      const entry = projection(d.value)
+      if (entry) {
+        const s = entry.stamp
+        if (s.scope !== q.scope || s.generation !== q.generation) return fail('generation', [f])
+        if (s.at !== q.at || s.revision !== q.revision || s.originRevision !== (q.originRevision ?? 0))
+          return fail('range', [f])
+        revisions.set(f, entry)
+        // A capability and its version suffice to pin a page. Materialize
+        // serialized content identifiers only for a descriptor consumer.
+        if (entry.tiles) pending.push(entries.length)
+        entries.push([f, entry.tiles ? undefined : entry.descriptor])
+      } else entries.push([f, snapshot(d.value)])
     } catch {
       return fail('schema', [f])
     }
@@ -95,7 +118,7 @@ export function pin(q: ObservationQuery, grant: Grant): Result<Observation> {
     }
   }
   let open = true
-  const out: Observation = Object.freeze({
+  const out: Observation = {
     source: q.source,
     scope: q.scope,
     generation: q.generation,
@@ -105,7 +128,7 @@ export function pin(q: ObservationQuery, grant: Grant): Result<Observation> {
     frameOfReference: q.frameOfReference ?? q.scope,
     originRevision: q.originRevision ?? 0,
     committedThrough: q.committedThrough,
-    values: Object.freeze(Object.fromEntries(entries)),
+    values: pending.length ? {} : Object.freeze(Object.fromEntries(entries)),
     validSpan: grant.span,
     permittedFields: fields,
     dependencies: Object.freeze([...deps].sort()),
@@ -113,10 +136,31 @@ export function pin(q: ObservationQuery, grant: Grant): Result<Observation> {
     valid: () => open && grant.valid(),
     release: () => {
       open = false
+      detach(out)
     },
-  })
+  }
+  if (pending.length) Object.defineProperty(out, 'values', { get: descriptors(out, entries, pending) })
+  Object.freeze(out)
   receipts.add(out)
+  attach(out, revisions)
   return ok(out)
+}
+
+// Capture only detached metadata and field names here. The page table is
+// reachable through the revocable pin, never through the descriptor getter.
+function descriptors(read: Observation, entries: [string, unknown][], pending: number[]) {
+  let values: Observation['values'] | undefined
+  return () => {
+    if (!values) {
+      for (const i of pending) {
+        const pair = entries[i]
+        pair[1] = resolveRevision(read, pair[0])?.descriptor
+      }
+      values = Object.freeze(Object.fromEntries(entries))
+      entries.length = pending.length = 0
+    }
+    return values
+  }
 }
 
 /** Recheck a read capability at the last submission boundary. */

@@ -12,6 +12,39 @@ import { fieldSchema, prepare, type Field, type Point, type Space } from './scal
 
 export { sample } from '../units/index.js'
 export * from './volume.js'
+export * from './transport.js'
+export {
+  compile,
+  type FieldOptions,
+  type Program,
+  type ProgramDocument,
+  type FieldSpec,
+  type Expressions,
+} from './program.js'
+export * from './precision.js'
+export * from './distribution.js'
+export * from './parallel.js'
+export * from './tiles.js'
+export * from './checkpoint.js'
+export * from './laws.js'
+export * from './laws-coupling.js'
+export type { FieldBinding, Provider, Evidence, Reading, Reader } from './reader.js'
+export * from './transfer.js'
+export {
+  define,
+  derive,
+  at,
+  domainSchema,
+  meaningSchema,
+  type Domain,
+  type Meaning,
+  type PureRule,
+  type Ref,
+  type Source,
+  type Derived,
+  type Triple,
+  type SampleValue,
+} from './meaning.js'
 export {
   surfaceSchema,
   surface,

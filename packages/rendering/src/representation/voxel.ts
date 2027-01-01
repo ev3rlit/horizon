@@ -1,4 +1,5 @@
 import { field, type VolumeField } from '../engine'
+import { count } from './voxel-grid'
 import type { Ray } from '../far/space/brick'
 import type { Vec3 } from '../scene/types'
 import { fail } from '../ir/fault'
@@ -19,25 +20,6 @@ export type Block = Grid &
     hasDensity: boolean
   }>
 type Source = Grid & Readonly<{ states?: ArrayLike<number>; density?: ArrayLike<number> }>
-function count({ origin, size, cellM }: Grid) {
-  vec(origin)
-  vec(size)
-  const n = size[0] * size[1] * size[2]
-  if (!(
-    Number.isFinite(cellM) &&
-    cellM > 0 &&
-    Number.isSafeInteger(n) &&
-    size.every(
-      (v, i) =>
-        Number.isSafeInteger(v) &&
-        v > 0 &&
-        Number.isFinite(origin[i] + v * cellM) &&
-        origin[i] + cellM > origin[i],
-    )
-  ))
-    fail('voxelGrid', [], 'Invalid block dimensions, origin or resolution.')
-  return n
-}
 
 export function block(source: Source): Block {
   const { states, density, origin, size, cellM } = source

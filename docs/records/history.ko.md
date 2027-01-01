@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | [Spatial Analysis](#spatial-analysis) | 엔진 공통 공간 관측 기능을 독립 피처로 두고, 공통 함수와 도메인별 프로파일을 합성한다. [첫 적용 대상](../features/spatial-analysis/proposal.ko.md#material)은 이미지와 절차적 텍스처·머티리얼이다. | 2027-01-01 |
 | [Composable Learning](#composable-learning) | 외부 AI가 가설과 IR 변경을 결정한다. 머티리얼에는 Spatial Analysis의 [텍스처·머티리얼 프로파일](../features/composable-learning/texture-analysis/proposal.ko.md)을 도입한다. [개정 제안서](../features/composable-learning/proposal.ko.md)의 첫 적용 사례는 [Poly Haven 머티리얼 재현](../features/composable-learning/proposal.ko.md#poly-haven)이다. | 2027-01-01 |
-| [Virtualized Field System](#virtualized-field) | 가상화된 필드를 기반으로 Radiance·Matter·Particle·Physics·Cloud·Volumetric Field를 발전시킨다. [첫 리뷰](../features/virtualized-field/review.ko.md)의 권고를 [개정 제안서](../features/virtualized-field/proposal.ko.md)에 반영한다. | 2027-01-01 |
+| [Virtualized Field System](#virtualized-field) | 가상화된 필드를 기반으로 Radiance·Matter·Particle·Physics·Cloud·Volumetric Field를 발전시킨다. [P0~P4 통합 구현](../features/virtualized-field/progress.ko.md)은 별도 워크트리에서 진행한다. | 2027-01-01 |
 | [Semantic Input System](#semantic-input) | 05에서 병렬 처리 예산과 호스트·워커의 누적 할당량을 검증했다. 실물 장치 시험은 보류하고, 반복 성능은 워커 예열 후 측정한다. 원격 전송과 스트리밍은 후속 범위다. | 2026-12-31 |
 | [Virtualized Global Illumination](#virtualized-gi) | 기존 Virtualized Representation 폴더를 유지하고, 두 시스템의 통합 제안을 독립 피처 `virtualized-gi/v1/`에 둔다. | 2026-12-31 |
 | [Virtualized Representation](#virtualized-representation) | 원문과 최종 제안을 보존하고 별도 워크트리에서 P1-S를 포함한 P0~P4를 한 번의 03 Ultra로 구현·검증한다. | 2026-12-31 |
@@ -67,11 +67,23 @@
 
 ## Virtualized Field System
 
+**최종 교차 검증(2027-01-01).** 사용자는 공통 상태 쓰기 개선 후 [05 Ultra](../features/virtualized-field/prompt.ko.md#verify)를 진행하기로 했다. [검증 결과와 수정 내역](../features/virtualized-field/final.ko.md)을 별도 워크트리에 기록한다.
+
+**쓰기 경로 최적화(2027-01-01).** 사용자는 05 전에 타일 편집 비용을 세분해 실측하고 쓰기 단계의 개선을 공통 상태 관리에 반영하기로 했다. C2에서 읽기 경로 개선을 마친 뒤 [04D의 별도 쓰기 판정](../features/virtualized-field/acceptance.ko.md#writes)을 적용한다. 이전 두 변경안을 합산하고 기존 상태·복구 계약과 측정 조건을 유지한다.
+
+**증분 상태와 관측(2027-01-01).** 04B 이후 사용자는 05에 앞서 수송 포함 틱 8 ms를 목표로 변경 영역 갱신과 불변 페이지 공유를 도입하고 관측 복사 문제를 여러 도메인에 공통으로 적용하기로 했다. [04C 설계](../features/virtualized-field/incremental.ko.md)에서 이벤트 기록과 현재 상태 읽기를 구분하고 [기존 3회 한도와 추가 판정](../features/virtualized-field/acceptance.ko.md#incremental)을 유지한다.
+
 **첫 요청(2027-01-01).** [첨부 원문](../features/virtualized-field/original.ko.txt)을 피처 폴더에 보관하고 기존 아키텍처와 구현을 검토한다. [첫 리뷰](../features/virtualized-field/review.ko.md)와 [검산](../features/virtualized-field/verification.ko.md)에서 재사용 가능한 기능과 부족한 조건을 구분했다.
 
 **개정 방향(2027-01-01).** 사용자는 첫 리뷰의 권고를 제안서에 반영하고 가상화된 필드를 공통 기반으로 [Radiance, Matter, Particle, Physics, Cloud와 Volumetric Field](../features/virtualized-field/proposal.ko.md#domains)를 발전시키기로 했다. 기존 실행·관측·표현 기능을 활용하고, 표현 전환과 실제 상태 변경을 구분한다. 원본의 소유권과 보존 의무를 P0에서 다루고 안개의 관측과 모래의 이동으로 먼저 검증한다.
 
-**범위.** 이번 작업은 [제안서 개정](../features/virtualized-field/README.md)까지다. 세부 API, 솔버, 정량 목표와 장치별 예산은 후속 설계 대상이다. Matter의 최초 검증 대상인 MICRO WORLD 등 각 피처의 기존 결정은 유지한다.
+**분석과 통합 설계(2027-01-01).** [01 분석](../features/virtualized-field/analysis.ko.md)과 [02 통합 설계](../features/virtualized-field/contract.ko.md)에서 기존 연산과 관측, 실행과 표현 계획을 합성한다. 물질의 쓰기 권한과 표본의 표시 권한을 구분한다. Matter의 최초 검증 대상인 MICRO WORLD 등 각 피처의 기존 결정은 유지한다.
+
+**구현 격리(2027-01-01).** 사용자의 요청에 따라 P0~P4의 [03 구현과 검증](../features/virtualized-field/progress.ko.md)을 별도 워크트리에서 이어 간다. 기본 체크아웃의 미커밋 변경을 보존한다. [인수 조건](../features/virtualized-field/acceptance.ko.md#stop)에서 요구하는 실기 검사가 남아 있으면 03을 완료로 판정하지 않는다. 이번 요청은 04 단계, 커밋과 푸시를 포함하지 않는다.
+
+**개선 판정(2027-01-01).** 사용자는 60 fps만으로 완료를 판단하기 어렵다며 더 명확한 개선 조건을 요청했다. Virtualized Field의 [04 요청](../features/virtualized-field/prompt.ko.md#improve)에 기준 대비 작업 시간 단축, 반복성, 다른 경로의 회귀와 품질 유지 조건을 구체화했다. [05 최종 검증](../features/virtualized-field/acceptance.ko.md#stop)은 원래 절대 예산을 유지한다.
+
+**04 실행 범위(2027-01-01).** 사용자는 별도 워크트리에서 [04A와 04B](../features/virtualized-field/progress.ko.md#improvement)를 요청했다. 고정한 03 통합본과 각 변경안을 같은 조건으로 5회씩 비교한다. [개선 조건](../features/virtualized-field/acceptance.ko.md#improvement)을 한 변경안이 모두 충족하면 즉시 종료한다. 재개분 포함 3개를 소진하면 미완료로 보고한다. 05, 커밋과 푸시는 이번 범위에서 제외한다.
 
 <a id="semantic-input"></a>
 

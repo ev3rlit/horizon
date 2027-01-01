@@ -1,0 +1,28 @@
+--- a/tests/virtualized-field/revisions.test.ts
++++ b/tests/virtualized-field/revisions.test.ts
+@@ -1,6 +1,6 @@
+ import test from 'node:test'
+ import assert from 'node:assert/strict'
+-import * as composition from 'everlight-engine/composition'
++import { track, type EntityHandle } from 'everlight-engine/composition'
+ import * as observation from 'everlight-engine/observation'
+ import { take, fails } from './transfer-fixture.js'
+ 
+@@ -29,7 +29,7 @@
+   take(observation.changes(a, b, 'state'))
+ 
+ test('04C Entity pages keep identity across edits, replace recycled handles and detach only at the owner', () => {
+-  const key = (h: composition.EntityHandle) => JSON.stringify([h.id, h.generation])
++  const key = (h: EntityHandle) => JSON.stringify([h.id, h.generation])
+   const old = key({ id: 'boat', generation: 1 }),
+     next = key({ id: 'boat', generation: 2 })
+   const payload = { position: [1, 2, 3], health: 9 }
+@@ -73,7 +73,7 @@
+ })
+ 
+ test('04C Collection uses the committed ChangeSource batch, including row order and type-stable IDs', () => {
+-  const table = composition.track([
++  const table = track([
+     { id: 1, n: 1 },
+     { id: '1', n: 2 },
+     { id: 'keep', n: 3 },

@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "linear": {
+    "coefficientsKPerM": [1, 2, 3],
+    "xzM": [0.5, 0.5],
+    "yM": [0, 0.5, 1],
+    "expectedK": [2, 3, 4],
+    "expectedXZGradientKPerM": [1, 3]
+  },
+  "fog": {
+    "slopePerM2": 2,
+    "endM": [1, 0.5, 0.25],
+    "expectedT": [0.36787944117144233, 0.7788007830714049, 0.9394130628134758],
+    "threshold": 0.7,
+    "endpointCount": 256,
+    "cellCounts": [1, 2, 4, 8],
+    "rawMismatchCount": [61, 6, 3, 0],
+    "allowedFinalMismatchCount": 0,
+    "unresolvedInterval": [0.6, 0.78]
+  },
+  "sand": {
+    "order": ["groundA", "airA", "airB", "groundB"],
+    "statesG": [[1000, 0, 0, 0], [900, 100, 0, 0], [900, 0, 100, 0], [900, 0, 70, 30], [900, 0, 70, 30]],
+    "replayMs": [0, 50, 100, 150, 200],
+    "coupledMs": [0, 100, 150, 200, 250],
+    "requests": ["lift1", "move1", "settle1", "settle1"],
+    "forceN": 10,
+    "durationUs": 100000,
+    "expectedImpulseNs": 1,
+    "liftG": 100,
+    "cellSideM": 1,
+    "windMPerS": 20,
+    "settleFraction": 0.3,
+    "extinctionAreaM2PerKg": 1,
+    "expectedTBeforeAfter": [0.9048374180359595, 0.9323938199059483],
+    "expectedWithCloud": 0.46619690995297414
+  },
+  "transport": {
+    "lengthM": 2,
+    "durationS": 1,
+    "cellsPerM": [1, 2, 4, 8, 16, 32],
+    "expectedPassiveKg": 0.5,
+    "expectedConservedKg": 1,
+    "exactLeftKg": 0.18393972058572117,
+    "expectedLeftAt32Kg": 0.18481023613918
+  },
+  "rates": {
+    "atUs": [16667, 33333, 50000, 66667, 83333, 100000],
+    "perEventG": 1,
+    "consumerHz": [10, 20, 30, 60],
+    "pendingAt50000": [3, 0, 1, 0],
+    "expectedBatchSizes": [[6], [3, 3], [2, 2, 2], [1, 1, 1, 1, 1, 1]],
+    "expectedTotalG": 6
+  },
+  "cloud": {
+    "sunDirection": [0.6, 0.8, 0],
+    "bottomM": 100,
+    "periodM": 100,
+    "maskCentersM": [65, 75, 85],
+    "maskWidthM": 8,
+    "expectedHitXM": 75,
+    "expectedMaskT": [1, 0.36787944117144233, 1],
+    "durationS": 2,
+    "accelerationMPerS2": 1,
+    "expectedOffsetM": 2,
+    "sunPathDepth": 0.6931471805599453
+  },
+  "heat": {
+    "irradianceWPerM2": 6000,
+    "areaM2": 1,
+    "durationS": 1,
+    "absorptance": 0.5,
+    "heatCapacityJPerK": 1000,
+    "startK": 299,
+    "thresholdK": 300,
+    "latentJPerKg": 2000000,
+    "waterKg": 1,
+    "vaporLimitKg": 0.0006,
+    "depthPerKg": 100,
+    "expectedAbsorbedJ": 3000,
+    "expectedEvaporatedKg": 0.001,
+    "expectedLiquidVaporCloudKg": [0.999, 0.0006, 0.0004],
+    "expectedReturnedJ": 800,
+    "expectedNextT": 0.9607894391523232
+  },
+  "scale": {
+    "population": [100000, 1000000, 10000000, 100000000, 1000000000],
+    "bytesPerRecord": 32,
+    "expectedSingleBytes": [3200000, 32000000, 320000000, 3200000000, 32000000000],
+    "representatives": 10000,
+    "expectedWeight": [10, 100, 1000, 10000, 100000]
+  },
+  "profile": {
+    "seed": 42,
+    "viewport": [1280, 720],
+    "hz": 60,
+    "warmup": 120,
+    "frames": 600,
+    "runs": 5,
+    "candidateLimit": 3,
+    "tiles": [8, 8, 8],
+    "activeTiles": 64,
+    "cellsPerTileSide": 8,
+    "frameP95Ms": { "cpu": 16.67, "worker": 16.67, "webgpu": 16.67, "webgl2": 33.34 },
+    "peakMiB": { "cpu": 128, "worker": 160, "webgpu": 256, "webgl2": 192 }
+  }
+}

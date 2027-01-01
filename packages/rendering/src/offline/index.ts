@@ -12,6 +12,7 @@ import { displaceWorld, prepareGeometry } from './geometry'
 import { createIntegrator } from './transport'
 import { displayFilm, renderFilm, type Film, type FilmDisplay, type FilmOptions } from './film'
 import type { Vec3 } from './types'
+export { transmit } from './medium'
 export {
   freezeFrame,
   reframeFrame,

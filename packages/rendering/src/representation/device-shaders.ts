@@ -1,5 +1,20 @@
 import { farSurfaceShader } from '../far/surface/shader'
 
+// One unoccluded, cell-centred projection, independent of the current view's FOV.
+// pixel y grows downwards, local Y grows upwards (matches medium.image).
+export const columnShader = `
+fn kernel(id:vec3u) -> Out {
+  if(any(u.grid_size==vec3u(0u))){return Out(vec4f(1.0));}
+  let extent=vec2u(view.renderSize)*2u;
+  let y=((extent.y-2u*id.y-1u)*u.grid_size.y)/extent.y;
+  let z=((2u*id.x+1u)*u.grid_size.z)/extent.x;
+  let start=u.grid_size.x*(y+u.grid_size.y*z);
+  var tau=0.0;
+  for(var x=0u;x<u.grid_size.x;x++){tau+=cells[start+x].sigma*u.cell_size;}
+  return Out(vec4f(exp(-tau)));
+}
+`
+
 // Use the same ray, coverage quadrature and depth in the colour and ownership passes.
 // CPU and device share the camera-cell conventions rather than rounding world metres.
 export function sampleShader(identify: boolean) {
