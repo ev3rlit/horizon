@@ -133,6 +133,9 @@ const summaries = cohorts.map(({ api, host, course }) => {
       fixed: fixed ?? null,
       fixture: r.fixture,
       commands: r.commands,
+      observed: sha(
+        JSON.stringify(r.observations.map(({ revision, value, active }) => [revision, value, active])),
+      ),
       browser: r.browser,
       movement: r.movement,
       inputHash: r.inputHash,
@@ -144,6 +147,7 @@ const summaries = cohorts.map(({ api, host, course }) => {
       ),
       build: r.setup.buildMs,
       training: r.setup.trainingMs,
+      workMs: r.observations.reduce((total, row) => total + row.totalMs, 0),
       normal: stats(normal),
       off: stats(events.filter((_, i) => !(i % 2))),
       on: stats(events.filter((_, i) => i % 2)),

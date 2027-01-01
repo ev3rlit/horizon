@@ -56,28 +56,24 @@ for trial in 1 2 3; do
       for api in "${apis[@]}"; do
         measure "$out/trace/$api-$trial-trace.done" node_ts "$tools/radiance-continuous.ts" "$api" "$trial" "$out/trace" trace
       done ;;
-    foreground|replacement|contest)
-      routes=(default)
+    replacement|contest)
+      case "$trial" in
+        1) routes=(default patch replace) ;;
+        2) routes=(replace default patch) ;;
+        3) routes=(patch replace default) ;;
+      esac
       if test "$1" = replacement; then routes=(replace); fi
-      if test "$1" = contest; then
-        case "$trial" in
-          1) routes=(default patch replace) ;;
-          2) routes=(replace default patch) ;;
-          3) routes=(patch replace default) ;;
-        esac
-      fi
+      for api in "${apis[@]}"; do
+        for host in "${applications[@]}"; do
+          node_ts "$scripts/hosts.ts" "$api" "$trial" "$host" motion series "$out" "${routes[@]}"
+        done
+      done ;;
+    foreground)
       for api in "${apis[@]}"; do
         for host in "${applications[@]}"; do
           for course in "${courses[@]}"; do
-            for route in "${routes[@]}"; do
-              target=foreground-$api-$trial-$host-$course.json
-              if test "$route" = default; then
-                measure "$out/$target" node_ts "$scripts/hosts.ts" "$api" "$trial" "$host" motion "$course"
-              else
-                mkdir -p "$out/$route"
-                measure "$out/$route/$target" node_ts "$scripts/hosts.ts" "$api" "$trial" "$host" motion "$course" "$route"
-              fi
-            done
+            target=foreground-$api-$trial-$host-$course.json
+            measure "$out/$target" node_ts "$scripts/hosts.ts" "$api" "$trial" "$host" motion "$course"
           done
         done
       done ;;

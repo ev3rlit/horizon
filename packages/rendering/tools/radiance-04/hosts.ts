@@ -3,7 +3,7 @@
  * intervals keep the exact same view alive and run without readback. */
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -18,22 +18,64 @@ type Host = typeof globalThis & {
   prepare?: typeof prepare
 }
 
-const [api, trial, host, kind] = process.argv.slice(2)
-const course = process.argv[6] as Course | undefined
-const fixed = process.argv[7] as 'patch' | 'replace' | undefined
-assert(fixed === undefined || (course && (fixed === 'patch' || fixed === 'replace')))
-assert(course === undefined || (kind === 'motion' && courses.includes(course)))
+const [api, trial, host, phase] = process.argv.slice(2)
+type Fixed = 'patch' | 'replace'
 assert(api === 'webgpu' || api === 'webgl2')
 assert(['1', '2', '3'].includes(trial))
 assert(host === 'editor' || host === 'standalone')
-assert(kind === 'motion' || kind === 'still')
+assert(phase === 'motion' || phase === 'still')
+const kind = phase
 const editor = host === 'editor'
 const fixture = resolve('packages/rendering/tests/gpu/radiance-screen-hosts.entry.ts')
 const driver = resolve('packages/rendering/tools/radiance-04/foreground.ts')
 const main = resolve('examples/rendering/radiance-band/viewer.ts')
 const identifier = 'virtual:radiance-frame-test'
-await waitForSlot()
-await withGpuLock(async () => {
+const mode = process.argv[6]
+if (mode === 'series') {
+  // One guard per host, API and pass. Open a fresh application and browser
+  // on every route. A partial batch can resume without overwriting results.
+  const base = process.argv[7],
+    routes = process.argv.slice(8)
+  assert(base && kind === 'motion')
+  if (routes.length === 1) assert.equal(routes[0], 'replace')
+  else assert.deepEqual(routes.toSorted(), ['default', 'patch', 'replace'])
+  const order = trial === '2' ? courses.toReversed() : courses
+  const jobs = order
+    .flatMap((course) =>
+      routes.map((route) => {
+        assert(route === 'patch' || route === 'replace' || route === 'default')
+        const fixed: Fixed | undefined = route === 'default' ? undefined : route
+        const directory = resolve(base, fixed ?? '.')
+        mkdirSync(directory, { recursive: true })
+        const path = resolve(
+          directory,
+          'foreground-' + api + '-' + trial + '-' + host + '-' + course + '.json',
+        )
+        return { course, fixed, path }
+      }),
+    )
+    .filter((job) => !existsSync(job.path))
+  if (jobs.length) {
+    await waitForSlot()
+    await withGpuLock(async () => {
+      for (const { course, fixed, path } of jobs) {
+        assert(!existsSync(path))
+        console.log('starting', path)
+        const data = await session(course, fixed)
+        writeFileSync(path + '.partial', data + '\n')
+        renameSync(path + '.partial', path)
+      }
+    })
+  }
+} else {
+  const course = mode as Course | undefined,
+    fixed = process.argv[7]
+  assert(fixed === undefined || (course && (fixed === 'patch' || fixed === 'replace')))
+  assert(course === undefined || (kind === 'motion' && courses.includes(course)))
+  await waitForSlot()
+  console.log(await withGpuLock(() => session(course, fixed)))
+}
+async function session(course?: Course, fixed?: Fixed) {
   const server = await createServer({
     configFile: editor ? 'packages/editor/vite.config.ts' : 'examples/rendering/demos/vite.config.ts',
     server: { host: '127.0.0.1', port: 0, strictPort: false, open: false },
@@ -138,41 +180,39 @@ await withGpuLock(async () => {
       assert.deepEqual(errors, [])
       assert.equal(result.first.frame + 1, result.rows[0].frame)
       const summary = inspectSubmissions(kind, streamTimers(result.rows))
-      console.log(
-        JSON.stringify({
-          api,
-          trial: Number(trial),
-          host,
-          kind,
-          session,
-          browser: browser.version(),
-          readyMs,
-          ...(course
-            ? {
-                course,
-                movement: sha(
-                  readFileSync(driver, 'utf8') +
-                    readFileSync(resolve('packages/rendering/tools/radiance-04/movement.ts'), 'utf8'),
-                ),
-                commands: sha(JSON.stringify(result.rows.map((r) => command(course, r.tick)))),
-              }
-            : {}),
-          seed: 703,
-          hz: 60,
-          box,
-          fixture: sha(readFileSync(fixture)),
-          inputHash: sha(JSON.stringify(result.rows.map((r) => r.tick))),
-          ...result,
-          summary,
-        }),
-      )
+      return JSON.stringify({
+        api,
+        trial: Number(trial),
+        host,
+        kind,
+        session,
+        browser: browser.version(),
+        readyMs,
+        ...(course
+          ? {
+              course,
+              movement: sha(
+                readFileSync(driver, 'utf8') +
+                  readFileSync(resolve('packages/rendering/tools/radiance-04/movement.ts'), 'utf8'),
+              ),
+              commands: sha(JSON.stringify(result.rows.map((r) => command(course, r.tick)))),
+            }
+          : {}),
+        seed: 703,
+        hz: 60,
+        box,
+        fixture: sha(readFileSync(fixture)),
+        inputHash: sha(JSON.stringify(result.rows.map((r) => r.tick))),
+        ...result,
+        summary,
+      })
     } finally {
       await browser.close()
     }
   } finally {
     await server.close()
   }
-})
+}
 function streamTimers(rows: Submission[]) {
   return rows.map((row) =>
     row.gpuFrame !== null && row.gpuFrame < rows[0].frame

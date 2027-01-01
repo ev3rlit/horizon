@@ -12,6 +12,7 @@ type Run = {
   session: string
   fixture: string
   commands: string
+  observed: string
   movement: string
   inputHash: string
   browser: string
@@ -23,6 +24,7 @@ type Run = {
   worst: number
   training: number
   build: number
+  workMs: number
   host95: number
   gpu95: number | null
   missing: number
@@ -54,6 +56,38 @@ for (const group of collections) {
 }
 assert.equal(versions.size, 1)
 type Kind = 'normal' | 'off' | 'on'
+// Cold users can select a known, fixed route without paying for a profile.
+// Charge all calibration to the selector and include the first observation,
+// page copies and every tail event. Do not multiply p50 by a frame count.
+function cycle(runs: Run[]) {
+  const warm = runs.map((row) => row.build + row.workMs)
+  const cold = runs.map((row, i) => warm[i] + row.training)
+  return { warm: median(warm), cold: median(cold), withoutProfileMs: warm, withProfileMs: cold }
+}
+const cycles = patch.map(({ api, host, course, runs }, i) => {
+  const a = cycle(runs),
+    b = cycle(replace[i].runs),
+    current = auto ? cycle(auto[i].runs) : null
+  for (const group of collections)
+    assert.deepEqual([group[i].api, group[i].host, group[i].course], [api, host, course])
+  const best = Math.min(a.warm, b.warm)
+  const ratio = current ? current.warm / best : null
+  const fromCold = current ? current.cold / best : null
+  return {
+    api,
+    host,
+    course,
+    patch: a,
+    replace: b,
+    auto: current,
+    best,
+    ratio,
+    fromCold,
+    met: ratio !== null ? ratio <= 1.1 : null,
+    coldMet: fromCold !== null ? fromCold <= 1.1 : null,
+    savesWithTraining: fromCold !== null ? fromCold < 1 : null,
+  }
+})
 const reports = apis.flatMap((api) =>
   ['editor', 'standalone'].flatMap((host) =>
     courses.flatMap((course) => {
@@ -70,7 +104,7 @@ const reports = apis.flatMap((api) =>
         course === 'blackout' || course === 'district' ? ['normal', 'off', 'on'] : ['normal']
       for (const [j, values] of [sparse, dense, ...(selector ? [selector] : [])].entries()) {
         for (const [i, x] of values.entries()) {
-          for (const k of ['trial', 'commands', 'inputHash', 'browser', 'fixture'] as const)
+          for (const k of ['trial', 'commands', 'inputHash', 'browser', 'fixture', 'observed'] as const)
             assert.equal(x[k], reference[i][k])
           assert.equal(x.fixed, j === 1 ? 'replace' : j === 0 && suffix ? 'patch' : null)
           for (const kind of parts) {
@@ -131,6 +165,7 @@ console.log(
       observations: sessionIds.size * 720,
       meeting: reports.filter((x) => x.met).length,
       missing: reports.filter((x) => x.met === null).length,
+      cycles,
       reports,
     },
     null,
