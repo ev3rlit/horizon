@@ -40,3 +40,7 @@ node --import tsx "$s/compare-live.ts" -b | cmp - "$folder/04/live-b.json"
 echo 'verified 04B edit and foreground comparisons'
 verify retention-b retention
 verify trace-b trace
+verify quality-b quality
+verify owners-b owners
+node --import tsx "$s/audit.ts" -b | cmp - "$folder/04/audit-b.json"
+echo 'verified 04B comparisons (including failures and missing evidence)'

@@ -186,6 +186,19 @@ const live = input<Live>('live')
 const generation = input<{ inputHash: string; sources: string; overwritten: number }>('generation')
 assert.equal(generation.inputHash, input<typeof generation>('generation', '').inputHash)
 signatures.add(generation.sources)
+const choice = suffix
+  ? input<{ sources: string; reports: { ratio: number; met: boolean; times: { ratio: number }[] }[] }>(
+      'choice',
+    )
+  : undefined
+if (choice) {
+  signatures.add(choice.sources)
+  assert.equal(choice.reports.length, 8)
+  for (const x of choice.reports) {
+    assert.equal(x.times.length, 3)
+    assert.equal(x.met, x.ratio <= 1.1)
+  }
+}
 assert.equal(signatures.size, 1)
 const maxError = Math.max(...q.data.flatMap((x) => x.devices.map((g) => g.regionMax)))
 const owners =
@@ -226,6 +239,14 @@ console.log(
       tests: { cpu: q.data.map((x) => x.cpu.count), gpu: q.data.map((x) => x.gpu.count) },
       maxRegionError: maxError,
       resource,
+      ...(choice && {
+        choice: {
+          met: choice.reports.filter((x) => x.met).length,
+          total: choice.reports.length,
+          worst: Math.max(...choice.reports.map((x) => x.ratio)),
+          worstTrial: Math.max(...choice.reports.flatMap((x) => x.times.map((t) => t.ratio))),
+        },
+      }),
       display,
       stationary,
       moving: {
