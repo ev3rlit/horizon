@@ -1,0 +1,85 @@
+{
+  "name": "Independent six-material reconstruction after closed 04",
+  "created": "2027-01-01T12:25:00.439Z",
+  "prior": {
+    "runs": 24,
+    "candidates": 91,
+    "charges": null,
+    "tokens": null
+  },
+  "opening": [
+    138,
+    1529
+  ],
+  "old": [
+    "370e2adad1a10b7c364c1f8dbd41278d941657882b2a3ca0160adacfb82717e4",
+    "9d35742e5ac160648866c3bf38bb4e6104eb29392f8879c9398b7282bd75dce0"
+  ],
+  "node": "v24.18.0",
+  "training": 401,
+  "comparison": 101,
+  "unseen": [
+    827,
+    1307
+  ],
+  "perMaterial": 10,
+  "window": 128,
+  "runs": [
+    {
+      "run": "s01",
+      "id": "sand_01",
+      "revision": "0b3004ecd3c542250173e2c28add16fb37539352",
+      "parentRun": "d04",
+      "primary": "step",
+      "independent": "axis"
+    },
+    {
+      "run": "s02",
+      "id": "brown_mud",
+      "revision": "0b3fc1acb1a5e7d01c2757f2a426240b48954988",
+      "parentRun": "d07",
+      "primary": "size",
+      "independent": "step"
+    },
+    {
+      "run": "s03",
+      "id": "brown_planks_03",
+      "revision": "dc9ddbd1646f29747e9571f5bf7abd7a28975a80",
+      "parentRun": "d12",
+      "primary": "step",
+      "independent": "axis"
+    },
+    {
+      "run": "s04",
+      "id": "brick_4",
+      "revision": "e38995ecc649eb71f1b8dde6b34c86f0f8005da3",
+      "parentRun": "d14",
+      "primary": "pitch",
+      "independent": "area"
+    },
+    {
+      "run": "s05",
+      "id": "concrete_floor",
+      "revision": "3e24caf1e8e1de5b0cb430b92215d9809422c9be",
+      "parentRun": "d17",
+      "primary": "size",
+      "independent": "axis"
+    },
+    {
+      "run": "s06",
+      "id": "rock_01",
+      "revision": "4b1a673750efae534c749458f29458296f27fa78",
+      "parentRun": "d18",
+      "primary": "axis",
+      "independent": "step"
+    }
+  ],
+  "metrics": "c6304611c8805bc1c985fa2816e01b8a3f5272c016a1c19d9bb2e5f4841feb2a",
+  "criteria": [
+    "Only compare to B on paired seeds. Keep prior primary if no larger (1e-9 numerical tolerance), separately mark a 5% reduction using the old gate. Structure uses unchanged checkStructure against original.",
+    "Texture error: mean across H,Y,R of sum of absolute micro/meso/macro SD errors divided by sum of reference SDs in that channel.",
+    "Relation error: mean absolute error of E[z(X)*(R-mean(R))]/SD(Rref), X = H,Y,tilt. Constant R yields zero cross-moment, not a defined Pearson r. Require measured candidate correlations. Report roughness SD, normal tilt and TV separately.",
+    "Joint screen: structure pass + primary retained + texture and relation errors both strictly smaller than B and finite candidate correlations. Report joint screen per seed, not a visual quality claim.",
+    "Development only. 2 fixed controls + at most 8 new declarations per material. Reserve before execution. Development 401 only until all 6 are frozen. Select by structural fit, primary preservation, detail and relationships. If no passing choice retain a diagnostic candidate. No tuning after freeze. Fixed 101 previously observed, extra two seeds never used for selection."
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "options": {
+    "lights": [
+      "diffuse",
+      "directional",
+      "studio"
+    ],
+    "regions": [
+      {
+        "id": "steep",
+        "where": [
+          {
+            "input": "h",
+            "field": "gradient",
+            "unit": "m/m",
+            "min": 0.1
+          }
+        ]
+      },
+      {
+        "id": "gentle",
+        "where": [
+          {
+            "input": "h",
+            "field": "gradient",
+            "unit": "m/m",
+            "max": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  "checks": 108,
+  "maxDelta": 1.4710455076283324e-14,
+  "results": [
+    {
+      "id": "sand_01",
+      "reference": {
+        "steep": {
+          "share": 0.667737465356513,
+          "tilt": 0.27966717362162474,
+          "roughness": 0.988549730542378,
+          "tiltRoughness": -0.14415533085345933,
+          "directionalSD": 0.06134542860756292,
+          "count": 10601
+        },
+        "gentle": {
+          "share": 0.33226253464348704,
+          "tilt": 0.2153197397988717,
+          "roughness": 0.9917338542237655,
+          "tiltRoughness": -0.15040136553007857,
+          "directionalSD": 0.03877932905097509,
+          "count": 5275
+        }
+      },
+      "B": {
+        "steep": {
+          "share": 0.7246787603930461,
+          "tilt": 0.21458877808233634,
+          "roughness": 0.9893919825553894,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.052640254664909694,
+          "count": 11505
+        },
+        "gentle": {
+          "share": 0.27532123960695387,
+          "tilt": 0.07398704746296242,
+          "roughness": 0.9893919825553894,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.023474394527892392,
+          "count": 4371
+        }
+      },
+      "new": {
+        "steep": {
+          "share": 0.7246787603930461,
+          "tilt": 0.21458877808233634,
+          "roughness": 0.9892629340595381,
+          "tiltRoughness": 0.019970906737489767,
+          "directionalSD": 0.054413787783715736,
+          "count": 11505
+        },
+        "gentle": {
+          "share": 0.27532123960695387,
+          "tilt": 0.07398704746296242,
+          "roughness": 0.9894453461806728,
+          "tiltRoughness": -0.01496855266183761,
+          "directionalSD": 0.02526464881234509,
+          "count": 4371
+        }
+      }
+    },
+    {
+      "id": "brown_mud",
+      "reference": {
+        "steep": {
+          "share": 0.7717309145880574,
+          "tilt": 0.16803898779334955,
+          "roughness": 0.9632735453640932,
+          "tiltRoughness": -0.2398766791599249,
+          "directionalSD": 0.019588004541146484,
+          "count": 12252
+        },
+        "gentle": {
+          "share": 0.22826908541194255,
+          "tilt": 0.07983199034720936,
+          "roughness": 0.9700861377826545,
+          "tiltRoughness": -0.2427827582604692,
+          "directionalSD": 0.011864619790987616,
+          "count": 3624
+        }
+      },
+      "B": {
+        "steep": {
+          "share": 0.8120433358528597,
+          "tilt": 0.280189772041939,
+          "roughness": 0.9645000100135803,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.028145551800130543,
+          "count": 12892
+        },
+        "gentle": {
+          "share": 0.18795666414714035,
+          "tilt": 0.11477335532882955,
+          "roughness": 0.9645000100135803,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.014313823002906501,
+          "count": 2984
+        }
+      },
+      "new": {
+        "steep": {
+          "share": 0.8370496346686823,
+          "tilt": 0.297439899250914,
+          "roughness": 0.9624726091266226,
+          "tiltRoughness": 0.010530260864780922,
+          "directionalSD": 0.029968955681913764,
+          "count": 13289
+        },
+        "gentle": {
+          "share": 0.1629503653313177,
+          "tilt": 0.12015651373829768,
+          "roughness": 0.9626460157861844,
+          "tiltRoughness": -0.011797968800573601,
+          "directionalSD": 0.015460187753007925,
+          "count": 2587
+        }
+      }
+    },
+    {
+      "id": "brown_planks_03",
+      "reference": {
+        "steep": {
+          "share": 0.12144116906021668,
+          "tilt": 0.1236084707842467,
+          "roughness": 0.5404828956420253,
+          "tiltRoughness": 0.6035347161907367,
+          "directionalSD": 0.03273965491952989,
+          "count": 1928
+        },
+        "gentle": {
+          "share": 0.8785588309397834,
+          "tilt": 0.03173167588659859,
+          "roughness": 0.5131061242624687,
+          "tiltRoughness": 0.681684261500956,
+          "directionalSD": 0.019006435489401497,
+          "count": 13948
+        }
+      },
+      "B": {
+        "steep": {
+          "share": 0.01977828168304359,
+          "tilt": 0.128811684042411,
+          "roughness": 0.5169848203659058,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.0184363594343245,
+          "count": 314
+        },
+        "gentle": {
+          "share": 0.9802217183169564,
+          "tilt": 0.047612395874994766,
+          "roughness": 0.5169848203659058,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.012887507061409962,
+          "count": 15562
+        }
+      },
+      "new": {
+        "steep": {
+          "share": 0.18512219702695892,
+          "tilt": 0.22024134266981915,
+          "roughness": 0.516737365244035,
+          "tiltRoughness": 0.3413059119520327,
+          "directionalSD": 0.04308716790247544,
+          "count": 2939
+        },
+        "gentle": {
+          "share": 0.814877802973041,
+          "tilt": 0.07117004196388582,
+          "roughness": 0.5152489524163314,
+          "tiltRoughness": 0.4427102242402305,
+          "directionalSD": 0.023508091114233527,
+          "count": 12937
+        }
+      }
+    },
+    {
+      "id": "brick_4",
+      "reference": {
+        "steep": {
+          "share": 0.6269211388259007,
+          "tilt": 0.15486648066337885,
+          "roughness": 0.7817396795128014,
+          "tiltRoughness": -0.23206847413979423,
+          "directionalSD": 0.0413679136844098,
+          "count": 9953
+        },
+        "gentle": {
+          "share": 0.3730788611740993,
+          "tilt": 0.02539590892080537,
+          "roughness": 0.7691525033342262,
+          "tiltRoughness": 0.07824546869783801,
+          "directionalSD": 0.023716927849170892,
+          "count": 5923
+        }
+      },
+      "B": {
+        "steep": {
+          "share": 0.8362937767699673,
+          "tilt": 0.3617193446451901,
+          "roughness": 0.7764999866485596,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.059204314867510835,
+          "count": 13277
+        },
+        "gentle": {
+          "share": 0.16370622323003275,
+          "tilt": 0.10140052187283888,
+          "roughness": 0.7764999866485596,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.027602123424942098,
+          "count": 2599
+        }
+      },
+      "new": {
+        "steep": {
+          "share": 0.8437893675988914,
+          "tilt": 0.37538248827903087,
+          "roughness": 0.7781740184300457,
+          "tiltRoughness": 0.06635242379452895,
+          "directionalSD": 0.06116872798065293,
+          "count": 13396
+        },
+        "gentle": {
+          "share": 0.15621063240110858,
+          "tilt": 0.11349148020139359,
+          "roughness": 0.7571888323632936,
+          "tiltRoughness": 0.07100641476451426,
+          "directionalSD": 0.0334031341316216,
+          "count": 2480
+        }
+      }
+    },
+    {
+      "id": "concrete_floor",
+      "reference": {
+        "steep": {
+          "share": 0.02053413958175863,
+          "tilt": 0.036470277310566374,
+          "roughness": 0.8326596996169879,
+          "tiltRoughness": 0.19069624899196222,
+          "directionalSD": 0.00941336375837316,
+          "count": 326
+        },
+        "gentle": {
+          "share": 0.9794658604182414,
+          "tilt": 0.014439729528184885,
+          "roughness": 0.8334430463061068,
+          "tiltRoughness": -0.06031193330822142,
+          "directionalSD": 0.00786203347632211,
+          "count": 15550
+        }
+      },
+      "B": {
+        "steep": {
+          "share": 0.002330561854371378,
+          "tilt": 0.15026394458032952,
+          "roughness": 0.8334800004959106,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.03428155191717262,
+          "count": 37
+        },
+        "gentle": {
+          "share": 0.9976694381456286,
+          "tilt": 0.046081818328283355,
+          "roughness": 0.8334800004959106,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.013528589958501232,
+          "count": 15839
+        }
+      },
+      "new": {
+        "steep": {
+          "share": 0.007936507936507936,
+          "tilt": 0.15307075783152205,
+          "roughness": 0.8317175999520319,
+          "tiltRoughness": 0.022719372386180166,
+          "directionalSD": 0.035239894591856544,
+          "count": 126
+        },
+        "gentle": {
+          "share": 0.9920634920634921,
+          "tilt": 0.05502412904201617,
+          "roughness": 0.8340486129162803,
+          "tiltRoughness": -0.0030775800792831047,
+          "directionalSD": 0.015131571781027926,
+          "count": 15750
+        }
+      }
+    },
+    {
+      "id": "rock_01",
+      "reference": {
+        "steep": {
+          "share": 0.022801713277903753,
+          "tilt": 0.11632333600313709,
+          "roughness": 0.5257502170228169,
+          "tiltRoughness": 0.14389463157497573,
+          "directionalSD": 0.015670788892405793,
+          "count": 362
+        },
+        "gentle": {
+          "share": 0.9771982867220963,
+          "tilt": 0.1018662446294863,
+          "roughness": 0.5156205796647559,
+          "tiltRoughness": 0.09169710208739444,
+          "directionalSD": 0.009273595896672744,
+          "count": 15514
+        }
+      },
+      "B": {
+        "steep": {
+          "share": 0.009763164525069286,
+          "tilt": 0.13250595166783352,
+          "roughness": 0.5159440040588379,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.013708997289848082,
+          "count": 155
+        },
+        "gentle": {
+          "share": 0.9902368354749307,
+          "tilt": 0.0384387596015872,
+          "roughness": 0.5159440040588379,
+          "tiltRoughness": "constant",
+          "directionalSD": 0.008167033489625448,
+          "count": 15721
+        }
+      },
+      "new": {
+        "steep": {
+          "share": 0.0364071554547745,
+          "tilt": 0.13490258898043028,
+          "roughness": 0.5176390517232323,
+          "tiltRoughness": 0.08924672001362007,
+          "directionalSD": 0.015167664114016209,
+          "count": 578
+        },
+        "gentle": {
+          "share": 0.9635928445452255,
+          "tilt": 0.04614412811122554,
+          "roughness": 0.5157883158480797,
+          "tiltRoughness": -0.017221614968470265,
+          "directionalSD": 0.010038507327003893,
+          "count": 15298
+        }
+      }
+    }
+  ]
+}

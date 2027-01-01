@@ -1,0 +1,471 @@
+TAP version 13
+# Subtest: A30 / actual serialized profile and objective in the contract / recompute the condensed example
+ok 1 - A30 / actual serialized profile and objective in the contract / recompute the condensed example
+  ---
+  duration_ms: 37.571958
+  type: 'test'
+  ...
+# Subtest: A08 / uncertain references / do not approve point estimates across the tolerance
+ok 2 - A08 / uncertain references / do not approve point estimates across the tolerance
+  ---
+  duration_ms: 0.679083
+  type: 'test'
+  ...
+# Subtest: A07 / constant field / identical samples retain distinct resampling lineage
+ok 3 - A07 / constant field / identical samples retain distinct resampling lineage
+  ---
+  duration_ms: 0.663292
+  type: 'test'
+  ...
+# Subtest: A08 / ten thousand candidates / candidate identity stays out of time-series labels
+ok 4 - A08 / ten thousand candidates / candidate identity stays out of time-series labels
+  ---
+  duration_ms: 561.120541
+  type: 'test'
+  ...
+# Subtest: A03 / 0,0,0,2 metres / condition selects only the second and last samples
+ok 5 - A03 / 0,0,0,2 metres / condition selects only the second and last samples
+  ---
+  duration_ms: 1.527042
+  type: 'test'
+  ...
+# {"id":"A03","coverage":[{"line":67,"id":"A03","section":"5.1","name":"mean"},{"line":175,"id":"A03","section":"TA1","name":"mean"},{"line":67,"id":"A03","section":"5.1","name":"median"},{"line":67,"id":"A03","section":"5.1","name":"quantile"},{"line":175,"id":"A03","section":"TA1","name":"quantile"},{"line":67,"id":"A03","section":"5.1","name":"standardDeviation"}],"unit":"m","actual":[0.5,0,0.5,0.8660254037844386],"expected":[0.5,0,0.5,0.8660254037844386],"maxError":0}
+# {"id":"A03","coverage":[{"line":67,"id":"A03","section":"5.1","name":"variance"},{"line":175,"id":"A03","section":"TA1","name":"variance"}],"unit":"m²","actual":[0.75],"expected":[0.75],"maxError":0}
+# {"id":"A03","coverage":[{"line":67,"id":"A03","section":"5.1","name":"skewness"},{"line":67,"id":"A03","section":"5.1","name":"kurtosis"}],"unit":"1","actual":[1.1547005383792517,2.333333333333334],"expected":[1.1547005383792517,2.3333333333333335],"maxError":4.440892098500626e-16}
+# {"id":"A03","coverage":[{"line":67,"id":"A03","section":"5.1","name":"histogram"},{"line":175,"id":"A03","section":"TA1","name":"histogram"},{"line":67,"id":"A03","section":"5.1","name":"conditionalDistribution"},{"line":61,"id":"A03","section":"7.2","name":"Conditional"}],"unit":"samples","actual":[1,1],"expected":[1,1],"maxError":0}
+# {"id":"A03","coverage":[{"line":67,"id":"A03","section":"5.1","name":"localStatistics"},{"line":181,"id":"A03","section":"TA3","name":"localVariance"}],"unit":"m²","actual":[1,1],"expected":[1,1],"maxError":0}
+# {"id":"A03","coverage":[{"line":67,"id":"A03","section":"5.1","name":"entropy"}],"unit":"bit","actual":[1,null],"expected":[1,null],"maxError":0}
+# {"id":"A03","coverage":[{"line":67,"id":"A03","section":"5.1","name":"skewness"},{"line":67,"id":"A03","section":"5.1","name":"kurtosis"}],"unit":"1","actual":[null,null],"expected":[null,null],"maxError":0}
+# Subtest: A04 / two unit-amplitude periods on eight metre-spaced samples / double the amplitude
+ok 6 - A04 / two unit-amplitude periods on eight metre-spaced samples / double the amplitude
+  ---
+  duration_ms: 1.0555
+  type: 'test'
+  ...
+# {"id":"A04","coverage":[{"line":69,"id":"A04","section":"5.2","name":"fft"},{"line":178,"id":"A04","section":"TA2","name":"fft"}],"unit":"m","actual":[4,0],"expected":[4,0],"maxError":0}
+# {"id":"A04","coverage":[{"line":69,"id":"A04","section":"5.2","name":"powerSpectrum"},{"line":178,"id":"A04","section":"TA2","name":"powerSpectrum"},{"line":69,"id":"A04","section":"5.2","name":"radialSpectrum"},{"line":178,"id":"A04","section":"TA2","name":"radialSpectrum"},{"line":69,"id":"A04","section":"5.2","name":"directionalSpectrum"},{"line":69,"id":"A04","section":"5.2","name":"frequencyBands"},{"line":178,"id":"A04","section":"TA2","name":"frequencyBands"}],"unit":"m²","actual":[0.25,0.5,0.5,0.5],"expected":[0.25,0.5,0.5,0.5],"maxError":0}
+# {"id":"A04","coverage":[{"line":69,"id":"A04","section":"5.2","name":"dominantFrequency"},{"line":178,"id":"A04","section":"TA2","name":"dominantFrequency"}],"unit":"cycle/m","actual":[0.25,0,-0.25,0],"expected":[0.25,0,-0.25,0],"maxError":0}
+# {"id":"A04","coverage":[{"line":69,"id":"A04","section":"5.2","name":"spectralAnisotropy"},{"line":178,"id":"A04","section":"TA2","name":"spectralAnisotropy"},{"line":69,"id":"A04","section":"5.2","name":"spectralEntropy"}],"unit":"1, bit","actual":[1,1],"expected":[1,1],"maxError":0}
+# {"id":"A04","coverage":[{"line":90,"id":"A04","section":"7.1","name":"spectralDistance"}],"unit":"m², 1","actual":[1.5,3],"expected":[1.5,3],"maxError":0}
+# {"id":"A04","coverage":[{"line":69,"id":"A04","section":"5.2","name":"spectralSlope"},{"line":178,"id":"A04","section":"TA2","name":"spectralSlope"}],"unit":"1","actual":[-8.665439120448846e-17,null],"expected":[0,null],"maxError":8.665439120448846e-17}
+# Subtest: A05 / paired stripes and parabolic elevation / reverse one channel, mask the north sample
+ok 7 - A05 / paired stripes and parabolic elevation / reverse one channel, mask the north sample
+  ---
+  duration_ms: 0.806333
+  type: 'test'
+  ...
+# {"id":"A05","coverage":[{"line":71,"id":"A05","section":"5.3","name":"autocorrelation"},{"line":180,"id":"A05","section":"TA3","name":"autocorrelation"},{"line":71,"id":"A05","section":"5.3","name":"crossCorrelation"},{"line":180,"id":"A05","section":"TA3","name":"crossCorrelation"},{"line":177,"id":"A05","section":"TA1","name":"colorCorrelation"},{"line":138,"id":"A05","section":"19","name":"Spatial Correlation"}],"unit":"1","actual":[-1,-1,1],"expected":[-1,-1,1],"maxError":0}
+# {"id":"A05","coverage":[{"line":68,"id":"A05","section":"5.1","name":"covariance"},{"line":71,"id":"A05","section":"5.3","name":"spatialCovariance"},{"line":71,"id":"A05","section":"5.3","name":"variogram"}],"unit":"m²","actual":[-0.25,-0.25,0.5],"expected":[-0.25,-0.25,0.5],"maxError":0}
+# {"id":"A05","coverage":[{"line":68,"id":"A05","section":"5.1","name":"jointDistribution"},{"line":71,"id":"A05","section":"5.3","name":"coOccurrence"},{"line":180,"id":"A05","section":"TA3","name":"coOccurrence"}],"unit":"samples","actual":[0,2,2,0],"expected":[0,2,2,0],"maxError":0}
+# {"id":"A05","coverage":[{"line":71,"id":"A05","section":"5.3","name":"correlationLength"}],"unit":"m","actual":[0.31606027941427883,2],"expected":[0.31606027941427883,2],"maxError":0}
+# {"id":"A05","coverage":[{"line":91,"id":"A05","section":"7.1","name":"correlationDistance"}],"unit":"1","actual":[2,0],"expected":[2,0],"maxError":0}
+# {"id":"A05","coverage":[{"line":73,"id":"A05","section":"5.4","name":"gradient"},{"line":73,"id":"A05","section":"5.4","name":"gradientMagnitude"},{"line":138,"id":"A05","section":"19","name":"Gradient Analysis"}],"unit":"m/m","actual":[3,4,5],"expected":[3,4,5],"maxError":0}
+# {"id":"A05","coverage":[{"line":73,"id":"A05","section":"5.4","name":"laplacian"}],"unit":"1/m","actual":[6],"expected":[6],"maxError":0}
+# {"id":"A05","coverage":[{"line":73,"id":"A05","section":"5.4","name":"gradientDistribution"}],"unit":"samples","actual":[0,1],"expected":[0,1],"maxError":0}
+# Subtest: A08 / two metre-valued profiles / translate by one metre then remove the reference denominator
+ok 8 - A08 / two metre-valued profiles / translate by one metre then remove the reference denominator
+  ---
+  duration_ms: 47.857875
+  type: 'test'
+  ...
+# {"id":"A08","coverage":[{"line":89,"id":"A08","section":"7.1","name":"absoluteDistance"}],"unit":"m","actual":["m",1],"expected":["m",1],"maxError":0}
+# {"id":"A08","coverage":[{"line":89,"id":"A08","section":"7.1","name":"relativeDistance"}],"unit":"1","actual":[1,"zeroReference"],"expected":[1,"zeroReference"],"maxError":0}
+# {"id":"A08","coverage":[{"line":89,"id":"A08","section":"7.1","name":"euclideanDistance"},{"line":89,"id":"A08","section":"7.1","name":"cosineDistance"}],"unit":"m, 1","actual":[5,1,null],"expected":[5,1,null],"maxError":0}
+# {"id":"A08","coverage":[{"line":89,"id":"A08","section":"7.1","name":"wassersteinDistance"},{"line":89,"id":"A08","section":"7.1","name":"jensenShannonDistance"},{"line":89,"id":"A08","section":"7.1","name":"histogramIntersection"}],"unit":"m, 1, 1","actual":[3,1,0],"expected":[3,1,0],"maxError":0}
+# Subtest: A12 / 3×3 quarter-metre grid / distanceTransform reuses distanceField and the same tie rule
+ok 9 - A12 / 3×3 quarter-metre grid / distanceTransform reuses distanceField and the same tie rule
+  ---
+  duration_ms: 1.615334
+  type: 'test'
+  ...
+# {"id":"A12","coverage":[{"line":79,"id":"A12","section":"5.5","name":"distanceField"},{"line":84,"id":"A12","section":"5.7","name":"distanceTransform"}],"unit":"m","actual":[0,0.25,0,0.25,0.3535533905932738,0.25,0.25,0.3535533905932738,0.25],"expected":[0,0.25,0,0.25,0.3535533905932738,0.25,0.25,0.3535533905932738,0.25],"maxError":0}
+# {"id":"A12","coverage":[{"line":79,"id":"A12","section":"5.5","name":"distanceField"},{"line":84,"id":"A12","section":"5.7","name":"distanceTransform"}],"unit":"m","actual":[0,0.25,0,0.25,0.3535533905932738,0.25,0.5,0.5590169943749475,0.5],"expected":[0,0.25,0,0.25,0.3535533905932738,0.25,0.5,0.5590169943749475,0.5],"maxError":0}
+# Subtest: A12 / three identical tensor declarations / share one orientation plan, preserve undefined on a flat input
+ok 10 - A12 / three identical tensor declarations / share one orientation plan, preserve undefined on a flat input
+  ---
+  duration_ms: 2.535666
+  type: 'test'
+  ...
+# {"id":"A12","coverage":[{"line":75,"id":"A12","section":"5.4","name":"structureTensor"},{"line":185,"id":"A12","section":"TA4","name":"structureTensor"},{"line":87,"id":"A12","section":"5.8","name":"anisotropy"},{"line":87,"id":"A12","section":"5.8","name":"isotropy"}],"unit":"1","actual":["normalized",2.6666666666666665,10.666666666666666,0,0.6000000000000001,0.3999999999999999],"expected":["normalized",2.6666666666666665,10.666666666666666,0,0.6,0.4],"maxError":1.1102230246251565e-16}
+# {"id":"A12","coverage":[{"line":185,"id":"A12","section":"TA4","name":"edgeOrientation"}],"unit":"radian","actual":[1.5707963267948966],"expected":[1.5707963267948966],"maxError":0}
+# {"id":"A12","coverage":[{"line":75,"id":"A12","section":"5.4","name":"hessian"}],"unit":"1/m","actual":[2,4,0],"expected":[2,4,0],"maxError":0}
+# {"id":"A12","coverage":[{"line":87,"id":"A12","section":"5.8","name":"orientationDistribution"}],"unit":"samples","actual":[2,0,0,0],"expected":[2,0,0,0],"maxError":0}
+# {"id":"A12","coverage":[{"line":87,"id":"A12","section":"5.8","name":"dominantOrientation"},{"line":87,"id":"A12","section":"5.8","name":"directionalCoherence"},{"line":87,"id":"A12","section":"5.8","name":"orientationEntropy"},{"line":87,"id":"A12","section":"5.8","name":"alignment"}],"unit":"rad, 1, bit, 1","actual":[0,1,0,1],"expected":[0,1,0,1],"maxError":0}
+# Subtest: A06 / one contour exactly at threshold / turn the equality and valid mask independently
+ok 11 - A06 / one contour exactly at threshold / turn the equality and valid mask independently
+  ---
+  duration_ms: 0.257
+  type: 'test'
+  ...
+# {"id":"A06","coverage":[{"line":83,"id":"A06","section":"5.7","name":"threshold"}],"unit":"binary","actual":[1,0,1,0,1],"expected":[1,0,1,0,1],"maxError":0}
+# {"id":"A06","coverage":[{"line":80,"id":"A06","section":"5.6","name":"connectedComponents"},{"line":186,"id":"A06","section":"TA4","name":"connectedComponents"}],"unit":"count","actual":[3,2,0],"expected":[3,2,0],"maxError":0}
+# Subtest: A12 / cross and its missing arm / enumerate shape and graph measurements
+ok 12 - A12 / cross and its missing arm / enumerate shape and graph measurements
+  ---
+  duration_ms: 2.425542
+  type: 'test'
+  ...
+# {"id":"A12","coverage":[{"line":84,"id":"A12","section":"5.7","name":"erosion"},{"line":84,"id":"A12","section":"5.7","name":"dilation"},{"line":84,"id":"A12","section":"5.7","name":"opening"},{"line":84,"id":"A12","section":"5.7","name":"closing"},{"line":84,"id":"A12","section":"5.7","name":"boundary"},{"line":142,"id":"A12","section":"19","name":"Morphological Analysis"}],"unit":"samples","actual":[1,5,0,1,4],"expected":[1,5,0,1,4],"maxError":0}
+# {"id":"A12","coverage":[{"line":84,"id":"A12","section":"5.7","name":"shapeDistribution"},{"line":185,"id":"A12","section":"TA4","name":"shapeDistribution"},{"line":84,"id":"A12","section":"5.7","name":"compactness"},{"line":84,"id":"A12","section":"5.7","name":"elongation"}],"unit":"m², m, 1, 1","actual":[20,24,0.4363323129985824,1],"expected":[20,24,0.4363323129985824,1],"maxError":0}
+# {"id":"A12","coverage":[{"line":81,"id":"A12","section":"5.6","name":"componentDistribution"},{"line":185,"id":"A12","section":"TA4","name":"componentDistribution"},{"line":81,"id":"A12","section":"5.6","name":"connectivity"},{"line":81,"id":"A12","section":"5.6","name":"skeletonize"},{"line":185,"id":"A12","section":"TA4","name":"skeletonize"},{"line":81,"id":"A12","section":"5.6","name":"branchDistribution"},{"line":185,"id":"A12","section":"TA4","name":"branchDistribution"},{"line":81,"id":"A12","section":"5.6","name":"cycleDetection"}],"unit":"count","actual":[7,4,7,1,0],"expected":[7,4,7,1,0],"maxError":0}
+# {"id":"A12","coverage":[{"line":81,"id":"A12","section":"5.6","name":"junctionDensity"}],"unit":"1/m²","actual":[0.00510204081632653],"expected":[0.00510204081632653],"maxError":0}
+# {"id":"A12","coverage":[{"line":81,"id":"A12","section":"5.6","name":"pathLengthDistribution"}],"unit":"m","actual":[4,4,4],"expected":[4,4,4],"maxError":0}
+# Subtest: A13 / uniform plane at two scales / introduce a split and a diagonal Haar detail
+ok 13 - A13 / uniform plane at two scales / introduce a split and a diagonal Haar detail
+  ---
+  duration_ms: 1.079125
+  type: 'test'
+  ...
+# {"id":"A13","coverage":[{"line":88,"id":"A13","section":"5.9","name":"scaleSpace"},{"line":88,"id":"A13","section":"5.9","name":"pyramid"},{"line":88,"id":"A13","section":"5.9","name":"gaussianPyramid"},{"line":88,"id":"A13","section":"5.9","name":"laplacianPyramid"},{"line":144,"id":"A13","section":"19","name":"Multi-scale Analysis"}],"unit":"m","actual":[2,5,0],"expected":[2,5,0],"maxError":0}
+# {"id":"A13","coverage":[{"line":88,"id":"A13","section":"5.9","name":"multiScaleStatistics"},{"line":88,"id":"A13","section":"5.9","name":"multiScaleCorrelation"},{"line":66,"id":"A13","section":"7.2","name":"Multi-scale"}],"unit":"m², 1","actual":[1.25,0.9999999999999999,null,null],"expected":[1.25,1,null,null],"maxError":1.1102230246251565e-16}
+# {"id":"A13","coverage":[{"line":88,"id":"A13","section":"5.9","name":"scaleDistribution"},{"line":88,"id":"A13","section":"5.9","name":"scalePersistence"}],"unit":"cells","actual":[4,4,4,4,4],"expected":[4,4,4,4,4],"maxError":0}
+# {"id":"A13","coverage":[{"line":70,"id":"A13","section":"5.2","name":"wavelet"},{"line":179,"id":"A13","section":"TA2","name":"wavelet"}],"unit":"m","actual":[1,0,0,1],"expected":[1,0,0,1],"maxError":0}
+# {"id":"A13","coverage":[{"line":86,"id":"A13","section":"5.7","name":"fractalDimension"},{"line":183,"id":"A13","section":"TA3","name":"stationarity"}],"unit":"1, m²","actual":[0.9999999999999999,1,0],"expected":[1,1,0],"maxError":1.1102230246251565e-16}
+# Subtest: A14 / two metre spacing / lower the east and west edges of the ridge equally
+ok 14 - A14 / two metre spacing / lower the east and west edges of the ridge equally
+  ---
+  duration_ms: 0.569042
+  type: 'test'
+  ...
+# {"id":"A14","coverage":[{"line":76,"id":"A14","section":"5.4","name":"curvature"},{"line":187,"id":"A14","section":"TA4","name":"curvature"},{"line":191,"id":"A14","section":"TA5","name":"surfaceCurvature"}],"unit":"1/m","actual":[-0.25],"expected":[-0.25],"maxError":0}
+# {"id":"A14","coverage":[{"line":105,"id":"A14","section":"9.3","name":"Terrain Roughness"},{"line":105,"id":"A14","section":"9.3","name":"Terrain Ruggedness"}],"unit":"m","actual":[0.4330127018922193,2.449489742783178],"expected":[0.4330127018922193,2.449489742783178],"maxError":0}
+# Subtest: A15 / two sites on the radius / move the cutoff strictly inside the shell
+ok 15 - A15 / two sites on the radius / move the cutoff strictly inside the shell
+  ---
+  duration_ms: 0.672625
+  type: 'test'
+  ...
+# {"id":"A15","coverage":[{"line":77,"id":"A15","section":"5.5","name":"density"},{"line":182,"id":"A15","section":"TA3","name":"spatialDensity"},{"line":77,"id":"A15","section":"5.5","name":"localDensity"},{"line":77,"id":"A15","section":"5.5","name":"kernelDensity"}],"unit":"1/m²","actual":[0.25,0.07957747154594767,0.6366197723675814],"expected":[0.25,0.07957747154594767,0.6366197723675814],"maxError":0}
+# {"id":"A15","coverage":[{"line":77,"id":"A15","section":"5.5","name":"nearestNeighbor"},{"line":182,"id":"A15","section":"TA3","name":"nearestNeighbor"},{"line":77,"id":"A15","section":"5.5","name":"kNearestNeighbors"},{"line":77,"id":"A15","section":"5.5","name":"radiusNeighbors"}],"unit":"m","actual":[2,2,2],"expected":[2,2,2],"maxError":0}
+# {"id":"A15","coverage":[{"line":72,"id":"A15","section":"5.3","name":"pairCorrelation"},{"line":182,"id":"A15","section":"TA3","name":"pairCorrelation"},{"line":72,"id":"A15","section":"5.3","name":"moransI"},{"line":72,"id":"A15","section":"5.3","name":"ripleyK"}],"unit":"1,1,m²","actual":[0.6366197723675814,-1,8],"expected":[0.6366197723675814,-1,8],"maxError":0}
+# {"id":"A15","coverage":[{"line":77,"id":"A15","section":"5.5","name":"neighborDistribution"},{"line":77,"id":"A15","section":"5.5","name":"clusterDistribution"}],"unit":"count","actual":[1,1,2],"expected":[1,1,2],"maxError":0}
+# {"id":"A15","coverage":[{"line":77,"id":"A15","section":"5.5","name":"coverage"}],"unit":"1","actual":[0.25],"expected":[0.25],"maxError":0}
+# Subtest: A02 / native source and a single serialized input / retain data and source stamp across aliases
+ok 16 - A02 / native source and a single serialized input / retain data and source stamp across aliases
+  ---
+  duration_ms: 0.989541
+  type: 'test'
+  ...
+# {"id":"A02","coverage":[{"line":56,"id":"A02","section":"6.2","name":"Spatial Data"}],"unit":"m","actual":["m",4,4],"expected":["m",4,4],"maxError":0}
+# Subtest: A19 / four binary samples / unsupported placements fail before CPU acquisition
+ok 17 - A19 / four binary samples / unsupported placements fail before CPU acquisition
+  ---
+  duration_ms: 1.214125
+  type: 'test'
+  ...
+# {"id":"A19","coverage":[{"line":115,"id":"A19","section":"14.6","name":"SIMD / WASM"},{"line":115,"id":"A19","section":"14.6","name":"Remote Execution"}],"unit":"CPU fallback only","actual":["cpu",1,3,1],"expected":["cpu",1,3,1],"maxError":0}
+# Subtest: A21 / right tetrahedron / remove the oblique face
+ok 18 - A21 / right tetrahedron / remove the oblique face
+  ---
+  duration_ms: 6.052458
+  type: 'test'
+  ...
+# {"id":"A21","coverage":[{"line":85,"id":"A21","section":"5.7","name":"surfaceArea"},{"line":85,"id":"A21","section":"5.7","name":"volume"}],"unit":"m², m³","actual":[2.3660254037844384,0.16666666666666666,1.5,null],"expected":[2.3660254037844384,0.16666666666666666,1.5,null],"maxError":0}
+# Subtest: A22 / velocity components 2x,3y,4z / missing cell and incomplete voxel support
+ok 19 - A22 / velocity components 2x,3y,4z / missing cell and incomplete voxel support
+  ---
+  duration_ms: 0.865
+  type: 'test'
+  ...
+# {"id":"A22","coverage":[{"line":74,"id":"A22","section":"5.4","name":"jacobian"},{"line":74,"id":"A22","section":"5.4","name":"divergence"},{"line":74,"id":"A22","section":"5.4","name":"curl"}],"unit":"1/s","actual":["m/s/m",2,0,0,0,3,0,0,0,4,9,0,0,0],"expected":["m/s/m",2,0,0,0,3,0,0,0,4,9,0,0,0],"maxError":0}
+# {"id":"A22","coverage":[{"line":78,"id":"A22","section":"5.5","name":"occupancy"}],"unit":"1","actual":[null,0,1],"expected":[null,0,1],"maxError":0}
+# {"id":"A22","coverage":[{"line":109,"id":"A22","section":"9.6","name":"Density Distribution"},{"line":109,"id":"A22","section":"9.6","name":"Field Continuity"},{"line":109,"id":"A22","section":"9.6","name":"Boundary Complexity"}],"unit":"density, density/m, m²","actual":[2,2,4],"expected":[2,2,4],"maxError":0}
+# Subtest: A24 / antiphase tracks sampled at 4 Hz / withhold the last tick and reassign a generation
+ok 20 - A24 / antiphase tracks sampled at 4 Hz / withhold the last tick and reassign a generation
+  ---
+  duration_ms: 1.830209
+  type: 'test'
+  ...
+# {"id":"A24","coverage":[{"line":94,"id":"A24","section":"10","name":"temporalCorrelation"},{"line":94,"id":"A24","section":"10","name":"temporalVariance"},{"line":94,"id":"A24","section":"10","name":"stability"}],"unit":"1, m², m","actual":[-1,0.25,0.5],"expected":[-1,0.25,0.5],"maxError":0}
+# {"id":"A24","coverage":[{"line":94,"id":"A24","section":"10","name":"changeRate"},{"line":94,"id":"A24","section":"10","name":"motionDistribution"}],"unit":"m/s, samples","actual":[-4,4,-4,2,1],"expected":[-4,4,-4,2,1],"maxError":0}
+# {"id":"A24","coverage":[{"line":94,"id":"A24","section":"10","name":"trajectoryDistribution"},{"line":94,"id":"A24","section":"10","name":"persistence"}],"unit":"s","actual":[0.5,0],"expected":[0.5,0],"maxError":0}
+# {"id":"A24","coverage":[{"line":94,"id":"A24","section":"10","name":"eventDensity"}],"unit":"1/s, s","actual":[2,0.5],"expected":[2,0.5],"maxError":0}
+# {"id":"A24","coverage":[{"line":94,"id":"A24","section":"10","name":"spatiotemporalSpectrum"}],"unit":"m²","actual":[0.25,0.25],"expected":[0.25,0.25],"maxError":0}
+# Subtest: A25 / exchange the two half-planes / keep feature evidence separate from unprovided attention and preference models
+ok 21 - A25 / exchange the two half-planes / keep feature evidence separate from unprovided attention and preference models
+  ---
+  duration_ms: 21.028459
+  type: 'test'
+  ...
+# {"id":"A25","coverage":[{"line":101,"id":"A25","section":"9.1","name":"Saliency"},{"line":93,"id":"A25","section":"7.1","name":"perceptualDistance"},{"line":192,"id":"A25","section":"TA6","name":"perceptualDistance"}],"unit":"model evidence","actual":["attentionModel","perceptualModel"],"expected":["attentionModel","perceptualModel"],"maxError":0}
+# {"id":"A25","coverage":[{"line":93,"id":"A25","section":"7.1","name":"structuralSimilarity"},{"line":192,"id":"A25","section":"TA6","name":"gramMatrix"},{"line":192,"id":"A25","section":"TA6","name":"featureDistance"},{"line":192,"id":"A25","section":"TA6","name":"patchDistribution"}],"unit":"11×11 Gaussian / 8×8 patch, normalized","actual":[11,1.5,484,-0.12017159278925577,8,16,0.5,0,0,0],"expected":[11,1.5,484,-0.12017159278925539,8,16,0.5,0,0,0],"maxError":3.7470027081099033e-16}
+# {"id":"A25","coverage":[{"line":93,"id":"A25","section":"7.1","name":"structuralSimilarity"},{"line":192,"id":"A25","section":"TA6","name":"gramMatrix"},{"line":192,"id":"A25","section":"TA6","name":"featureDistance"},{"line":192,"id":"A25","section":"TA6","name":"patchDistribution"}],"unit":"16×16 patch, normalized","actual":[0.00009999000099990002,0.5,0,0,0,0],"expected":[0.00009999000099990002,0.5,0,0,0,0],"maxError":0}
+# Subtest: A26 / unit square ring / decline unsupported complexes and compare with a solid
+ok 22 - A26 / unit square ring / decline unsupported complexes and compare with a solid
+  ---
+  duration_ms: 0.513208
+  type: 'test'
+  ...
+# {"id":"A26","coverage":[{"line":82,"id":"A26","section":"5.6","name":"bettiNumbers"},{"line":82,"id":"A26","section":"5.6","name":"eulerCharacteristic"},{"line":82,"id":"A26","section":"5.6","name":"persistentHomology"}],"unit":"count, count, count, level","actual":[1,1,0,1],"expected":[1,1,0,1],"maxError":0}
+# {"id":"A26","coverage":[{"line":92,"id":"A26","section":"7.1","name":"topologicalDistance"}],"unit":"level","actual":[1],"expected":[1],"maxError":0}
+# Subtest: A01 / supported scalar profile / reject a non-observation request for package
+ok 23 - A01 / supported scalar profile / reject a non-observation request for package
+  ---
+  duration_ms: 0.837834
+  type: 'test'
+  ...
+# {"id":"A01","coverage":[{"line":166,"id":"A01","section":"보충","name":"신규 패키지 일괄 분리"}],"unit":"compile policy","actual":["schema.invalid"],"expected":["schema.invalid"],"maxError":0}
+# Subtest: A11 / supported scalar profile / reject a non-observation request for train
+ok 24 - A11 / supported scalar profile / reject a non-observation request for train
+  ---
+  duration_ms: 0.311459
+  type: 'test'
+  ...
+# {"id":"A11","coverage":[{"line":169,"id":"A11","section":"보충","name":"별도 자동 학습·그래프 생성기"}],"unit":"compile policy","actual":["schema.invalid"],"expected":["schema.invalid"],"maxError":0}
+# Subtest: A28 / supported scalar profile / reject a non-observation request for levelBalance
+ok 25 - A28 / supported scalar profile / reject a non-observation request for levelBalance
+  ---
+  duration_ms: 0.297542
+  type: 'test'
+  ...
+# {"id":"A28","coverage":[{"line":112,"id":"A28","section":"9.8","name":"Level Balance"}],"unit":"compile policy","actual":["schema.invalid"],"expected":["schema.invalid"],"maxError":0}
+# {"id":"A28","coverage":[{"line":112,"id":"A28","section":"9.8","name":"Level Balance"}],"unit":"regional disparity only","actual":[0.5000000000000001],"expected":[0.5],"maxError":1.1102230246251565e-16}
+# Subtest: A14 / sampled metre ramp / reverse the north-south cross section and remove outlets
+ok 26 - A14 / sampled metre ramp / reverse the north-south cross section and remove outlets
+  ---
+  duration_ms: 0.548292
+  type: 'test'
+  ...
+# {"id":"A14","coverage":[{"line":127,"id":"A14","section":"17","name":"Procedural Landscape"},{"line":146,"id":"A14","section":"19","name":"Terrain Analysis"},{"line":105,"id":"A14","section":"9.3","name":"Elevation Distribution"}],"unit":"samples across metre bins","actual":[3,3,3],"expected":[3,3,3],"maxError":0}
+# {"id":"A14","coverage":[{"line":105,"id":"A14","section":"9.3","name":"Slope Distribution"},{"line":105,"id":"A14","section":"9.3","name":"Aspect Distribution"}],"unit":"degrees","actual":[45,45,45,45,45,45,45,45,45,270,270,270,270,270,270,270,270,270],"expected":[45,45,45,45,45,45,45,45,45,270,270,270,270,270,270,270,270,270],"maxError":0}
+# {"id":"A14","coverage":[{"line":105,"id":"A14","section":"9.3","name":"Drainage Network"},{"line":105,"id":"A14","section":"9.3","name":"Watershed"},{"line":105,"id":"A14","section":"9.3","name":"Erosion Pattern"}],"unit":"destination ID, basin ID, m², m","actual":[3,3,2,-0.25],"expected":[3,3,2,-0.25],"maxError":0}
+# {"id":"A14","coverage":[{"line":105,"id":"A14","section":"9.3","name":"Ridge Distribution"},{"line":105,"id":"A14","section":"9.3","name":"Valley Distribution"}],"unit":"binary transverse curvature sign","actual":[1,0,0,1],"expected":[1,0,0,1],"maxError":0}
+# Subtest: A15 / overlapping point cloud attributes / reverse input order and invert the environment
+ok 27 - A15 / overlapping point cloud attributes / reverse input order and invert the environment
+  ---
+  duration_ms: 0.447584
+  type: 'test'
+  ...
+# {"id":"A15","coverage":[{"line":49,"id":"A15","section":"4.1","name":"Point Set"},{"line":49,"id":"A15","section":"4.1","name":"Point Cloud"},{"line":143,"id":"A15","section":"19","name":"Density & Neighborhood"},{"line":106,"id":"A15","section":"9.4","name":"Vegetation Density"}],"unit":"1/m², m","actual":[0.375,0,0,3],"expected":[0.375,0,0,3],"maxError":0}
+# {"id":"A15","coverage":[{"line":106,"id":"A15","section":"9.4","name":"Species Distribution"},{"line":106,"id":"A15","section":"9.4","name":"Cluster Distribution"}],"unit":"trees","actual":[2,1,2,1],"expected":[2,1,2,1],"maxError":0}
+# {"id":"A15","coverage":[{"line":106,"id":"A15","section":"9.4","name":"Size Distribution"},{"line":106,"id":"A15","section":"9.4","name":"Age Distribution"}],"unit":"m, years","actual":[2,1,1,3,1,2],"expected":[2,1,1,3,1,2],"maxError":0}
+# {"id":"A15","coverage":[{"line":143,"id":"A15","section":"19","name":"Vegetation Analysis"},{"line":106,"id":"A15","section":"9.4","name":"Biodiversity"},{"line":106,"id":"A15","section":"9.4","name":"Spatial Competition"}],"unit":"bit, m²","actual":[0.9182958340544896,3.141592653589793],"expected":[0.9182958340544894,3.141592653589793],"maxError":1.1102230246251565e-16}
+# {"id":"A15","coverage":[{"line":106,"id":"A15","section":"9.4","name":"Canopy Coverage"},{"line":106,"id":"A15","section":"9.4","name":"Environmental Correlation"}],"unit":"1","actual":[0.25,1,-1],"expected":[0.25,1,-1],"maxError":0}
+# Subtest: A16 / registered 0.5 m PBR cells / slope, variogram, metallic mass and physical pattern support
+ok 28 - A16 / registered 0.5 m PBR cells / slope, variogram, metallic mass and physical pattern support
+  ---
+  duration_ms: 2.92675
+  type: 'test'
+  ...
+# {"id":"A16","coverage":[{"line":190,"id":"A16","section":"TA5","name":"slopeDistribution"},{"line":190,"id":"A16","section":"TA5","name":"surfaceVariation"}],"unit":"m² (mass), m² (semivariance), pairs","actual":[0,9,0.125,56],"expected":[0,9,0.125,56],"maxError":0}
+# {"id":"A16","coverage":[{"line":190,"id":"A16","section":"TA5","name":"metallicDistribution"},{"line":145,"id":"A16","section":"19","name":"PBR Channel Analysis"}],"unit":"m² per normalized bin","actual":["normalized",8,8],"expected":["normalized",8,8],"maxError":0}
+# {"id":"A16","coverage":[{"line":102,"id":"A16","section":"9.2","name":"Grain Distribution"},{"line":102,"id":"A16","section":"9.2","name":"Crack Topology"}],"unit":"m², m, count","actual":[1.25,2,0,0],"expected":[1.25,2,0,0],"maxError":0}
+# {"id":"A16","coverage":[{"line":102,"id":"A16","section":"9.2","name":"Seamlessness"},{"line":102,"id":"A16","section":"9.2","name":"Tiling Periodicity"},{"line":188,"id":"A16","section":"TA4","name":"periodicity"}],"unit":"1, m","actual":[1,1,null],"expected":[1,1,null],"maxError":0}
+# Subtest: A21 / tetrahedron and its reflection / silhouette, obscured thickness and angle integral
+ok 29 - A21 / tetrahedron and its reflection / silhouette, obscured thickness and angle integral
+  ---
+  duration_ms: 4.317542
+  type: 'test'
+  ...
+# {"id":"A21","coverage":[{"line":50,"id":"A21","section":"4.1","name":"Mesh"},{"line":125,"id":"A21","section":"17","name":"Procedural Modeling"},{"line":150,"id":"A21","section":"19","name":"Geometry Analysis"},{"line":107,"id":"A21","section":"9.5","name":"Shape Descriptor"},{"line":107,"id":"A21","section":"9.5","name":"Surface Complexity"}],"unit":"triangles, edges, 1/m","actual":[4,6,14.19615242270663],"expected":[4,6,14.19615242270663],"maxError":0}
+# {"id":"A21","coverage":[{"line":107,"id":"A21","section":"9.5","name":"Surface Curvature"},{"line":107,"id":"A21","section":"9.5","name":"Normal Distribution"}],"unit":"1/m, m²","actual":[2.956006435803669,0,0.5],"expected":[2.9560064358036695,0,0.5],"maxError":4.440892098500626e-16}
+# {"id":"A21","coverage":[{"line":107,"id":"A21","section":"9.5","name":"Silhouette Analysis"},{"line":107,"id":"A21","section":"9.5","name":"Thickness Distribution"}],"unit":"boolean, m","actual":[true,null,false,0.6,null,null],"expected":[true,null,false,0.6,null,null],"maxError":0}
+# {"id":"A21","coverage":[{"line":107,"id":"A21","section":"9.5","name":"Geometric Symmetry"},{"line":107,"id":"A21","section":"9.5","name":"Chamfer Distance"},{"line":107,"id":"A21","section":"9.5","name":"Hausdorff Distance"}],"unit":"m","actual":[3.1401849173675503e-16,0.25,1],"expected":[0,0.25,1],"maxError":3.1401849173675503e-16}
+# Subtest: A22 / collinear velocity and a rank-one tensor / mask the interior and refine the same revision
+ok 30 - A22 / collinear velocity and a rank-one tensor / mask the interior and refine the same revision
+  ---
+  duration_ms: 3.974667
+  type: 'test'
+  ...
+# {"id":"A22","coverage":[{"line":47,"id":"A22","section":"4.1","name":"Tensor Field"}],"unit":"m/s, (m/s)³","actual":[0,0],"expected":[0,0],"maxError":0}
+# {"id":"A22","coverage":[{"line":109,"id":"A22","section":"9.6","name":"Vorticity Distribution"},{"line":109,"id":"A22","section":"9.6","name":"Divergence Distribution"}],"unit":"1/s","actual":[1,1,1,1,1,1,1,1],"expected":[1,1,1,1,1,1,1,1],"maxError":0}
+# {"id":"A22","coverage":[{"line":109,"id":"A22","section":"9.6","name":"Turbulence Spectrum"},{"line":109,"id":"A22","section":"9.6","name":"Flow Coherence"},{"line":109,"id":"A22","section":"9.6","name":"Field Interaction"}],"unit":"m²/s², 1, 1","actual":[1.25,1,-1],"expected":[1.25,1,-1],"maxError":0}
+# {"id":"A22","coverage":[{"line":122,"id":"A22","section":"17","name":"Virtualized Field"},{"line":151,"id":"A22","section":"19","name":"Volume & Field Analysis"}],"unit":"status, reads","actual":["pass",1],"expected":["pass",1],"maxError":0}
+# {"id":"A22","coverage":[{"line":109,"id":"A22","section":"9.6","name":"Volume Occupancy"}],"unit":"1","actual":[0,0,0.5],"expected":[0,0,0.5],"maxError":0}
+# Subtest: A23 / neutral linear ramp and two weighted directions / hide one direction and contaminate one layer
+ok 31 - A23 / neutral linear ramp and two weighted directions / hide one direction and contaminate one layer
+  ---
+  duration_ms: 5.734125
+  type: 'test'
+  ...
+# {"id":"A23","coverage":[{"line":110,"id":"A23","section":"9.7","name":"Luminance Distribution"},{"line":110,"id":"A23","section":"9.7","name":"Dynamic Range"},{"line":110,"id":"A23","section":"9.7","name":"Chromaticity Distribution"}],"unit":"linear Y, ratio, RGB share","actual":[2,0.6666666666666667,3,0.3333333333333333,0.3333333333333333,0.3333333333333333],"expected":[2,0.6666666666666666,3,0.3333333333333333,0.3333333333333333,0.3333333333333333],"maxError":1.1102230246251565e-16}
+# {"id":"A23","coverage":[{"line":110,"id":"A23","section":"9.7","name":"Light Density"},{"line":110,"id":"A23","section":"9.7","name":"Spatial Light Variation"},{"line":110,"id":"A23","section":"9.7","name":"Illumination Consistency"}],"unit":"1/m³, Y/cell, linear RGB","actual":[1.5,1,0],"expected":[1.5,1,0],"maxError":0}
+# {"id":"A23","coverage":[{"line":124,"id":"A23","section":"17","name":"Virtualized Radiance"},{"line":152,"id":"A23","section":"19","name":"Radiance Analysis"},{"line":110,"id":"A23","section":"9.7","name":"Shadow Distribution"},{"line":110,"id":"A23","section":"9.7","name":"Radiance Directionality"}],"unit":"radiance·sr, 1","actual":[8,0.75,0.1875,-0.5,0,0],"expected":[8,0.75,0.1875,-0.5,0,0],"maxError":0}
+# Subtest: A28 / four square metres, one occupied cell / close the second cell and shorten observation exposure
+ok 32 - A28 / four square metres, one occupied cell / close the second cell and shorten observation exposure
+  ---
+  duration_ms: 1.735542
+  type: 'test'
+  ...
+# {"id":"A28","coverage":[{"line":52,"id":"A28","section":"4.1","name":"Spatial Collection"},{"line":157,"id":"A28","section":"19","name":"Gameplay Spatial Analysis"},{"line":112,"id":"A28","section":"9.8","name":"Entity Density"},{"line":112,"id":"A28","section":"9.8","name":"Encounter Distribution"}],"unit":"count, 1/m², 1/(m²·s)","actual":[1,0.25,2,0.25],"expected":[1,0.25,2,0.25],"maxError":0}
+# {"id":"A28","coverage":[{"line":112,"id":"A28","section":"9.8","name":"Navigation Coverage"},{"line":112,"id":"A28","section":"9.8","name":"Accessibility"},{"line":112,"id":"A28","section":"9.8","name":"Visibility Distribution"},{"line":112,"id":"A28","section":"9.8","name":"Activity Heatmap"}],"unit":"1, 1, 1, actor/m²","actual":[1,0.5,0.25,null,0.5],"expected":[1,0.5,0.25,null,0.5],"maxError":0}
+# {"id":"A28","coverage":[{"line":112,"id":"A28","section":"9.8","name":"Resource Distribution"},{"line":112,"id":"A28","section":"9.8","name":"Influence Field"}],"unit":"count, units, influence","actual":[1,8,0,6,3],"expected":[1,8,0,6,3],"maxError":0}
+# {"case":"A28","before":[1,0.25],"after":[2,0.5],"mode":"incremental"}
+# {"case":"A28","summary":{"kind":"limit","unit":"m","count":2,"inactive":1,"componentMeans":[0],"signedMean":0,"meanMagnitude":0.25,"violations":2,"violationRate":1}}
+# Subtest: A28 / live world query and a serializable region operation / one targeted move
+ok 33 - A28 / live world query and a serializable region operation / one targeted move
+  ---
+  duration_ms: 28.156042
+  type: 'test'
+  ...
+# Subtest: A28 / one encounter per committed ID / exposure, blocked cells, area and origin-specific paths
+ok 34 - A28 / one encounter per committed ID / exposure, blocked cells, area and origin-specific paths
+  ---
+  duration_ms: 1.339083
+  type: 'test'
+  ...
+# Subtest: A28 / measured constraint residuals / signed cancellation, inactive rule and exact tolerance
+ok 35 - A28 / measured constraint residuals / signed cancellation, inactive rule and exact tolerance
+  ---
+  duration_ms: 1.050958
+  type: 'test'
+  ...
+# {"test":"A25","shape":"plane","visited":49152,"changed":0,"emss":[95.06192139588092,95.53165033790259],"heightQ":[0.0014446356944972656,0.00031513532112033906],"displacement":false}
+# {"test":"A25","shape":"sphere","visited":35688,"changed":0,"emss":[95.21741774246134,95.687146684483],"heightQ":[0.0014446356944972656,0.00031513532112033906],"displacement":false}
+# {"test":"A25","ssim":{"size":11,"sigma":1.5,"stride":1,"count":42,"value":0.00018931409763410116},"patches":{"size":8,"count":4,"columns":["luminance","gradient"],"reference":[[0.5,0.07142857142857142],[1,0],[0,0],[0,0]],"candidate":[[0,0],[0,0],[0,0],[0,0]],"gram":{"reference":[[0.3125,0.008928571428571428],[0.008928571428571428,0.0012755102040816326]],"candidate":[[0,0],[0,0]]},"featureDistance":0.3127575989513139,"patchDistance":[0.325,0.010714285714285713]}}
+# {"test":"A25","method":"CPU triangle visibility","ridgePixels":[0,128],"grazingOcclusion":[false,true],"spherePixels":[208,316]}
+# {"test":"A25","status":"incomplete","missing":[],"panel":{"status":"pass","n":24,"counts":{"generated":12,"equal":0,"reference":12},"mean":0.5,"standardError":0.10425720702853739,"excluded":0},"source":"mock"}
+# Subtest: A25 / PH04 height datum / EMSS improves with identical lighting buffers
+ok 36 - A25 / PH04 height datum / EMSS improves with identical lighting buffers
+  ---
+  duration_ms: 5639.163
+  type: 'test'
+  ...
+# {"id":"A25","coverage":[{"line":104,"id":"A25","section":"9.2","name":"Material Perceptual Similarity"}],"unit":"shape, changed pixels, EMSS rises, local SSIM, feature distance","actual":["plane",0,true,1,0],"expected":["plane",0,true,1,0],"maxError":0}
+# {"id":"A25","coverage":[{"line":104,"id":"A25","section":"9.2","name":"Material Perceptual Similarity"}],"unit":"shape, changed pixels, EMSS rises, local SSIM, feature distance","actual":["sphere",0,true,1,0],"expected":["sphere",0,true,1,0],"maxError":0}
+# Subtest: A25 / same patch statistics / exchange the two halves of one 32-pixel step
+ok 37 - A25 / same patch statistics / exchange the two halves of one 32-pixel step
+  ---
+  duration_ms: 8.110459
+  type: 'test'
+  ...
+# {"id":"A25","coverage":[{"line":101,"id":"A25","section":"9.1","name":"Saliency"},{"line":93,"id":"A25","section":"7.1","name":"perceptualDistance"},{"line":192,"id":"A25","section":"TA6","name":"perceptualDistance"}],"unit":"required model","actual":["attentionModel","perceptualModel"],"expected":["attentionModel","perceptualModel"],"maxError":0}
+# {"id":"A25","coverage":[{"line":65,"id":"A25","section":"7.2","name":"Perceptual"},{"line":101,"id":"A25","section":"9.1","name":"Perceptual Features"},{"line":192,"id":"A25","section":"TA6","name":"multiScaleSimilarity"},{"line":93,"id":"A25","section":"7.1","name":"structuralSimilarity"}],"unit":"SSIM at 16 and 32 px, mean, feature distances, attention and perceptual evidence","actual":[0.00009999000099990002,-0.9964064683569575,-0.49815323917797877,0,0,"need","need"],"expected":[0.00009999000099990002,-0.9964064683569575,-0.49815323917797877,0,0,"need","need"],"maxError":0}
+# Subtest: A25 / fixed spatial SSIM / one pixel stride, Gaussian moments and common complete windows
+ok 38 - A25 / fixed spatial SSIM / one pixel stride, Gaussian moments and common complete windows
+  ---
+  duration_ms: 2.067041
+  type: 'test'
+  ...
+# Subtest: A25 / fixed 8×8 patches / raw paired means, interior derivatives and Gram entries
+ok 39 - A25 / fixed 8×8 patches / raw paired means, interior derivatives and Gram entries
+  ---
+  duration_ms: 8.520917
+  type: 'test'
+  ...
+# {"id":"A25","coverage":[{"line":192,"id":"A25","section":"TA6","name":"patchDistribution"},{"line":192,"id":"A25","section":"TA6","name":"gramMatrix"},{"line":192,"id":"A25","section":"TA6","name":"featureDistance"}],"unit":"patch means, gradients, Gram entries, Frobenius distance","actual":[0.5,0.07142857142857142,1,0,0,0,0,0,0.3125,0.008928571428571428,0.008928571428571428,0.0012755102040816326,0.3127575989513139],"expected":[0.5,0.07142857142857142,1,0,0,0,0,0,0.3125,0.008928571428571428,0.008928571428571428,0.0012755102040816326,0.31275759895131394],"maxError":5.551115123125783e-17}
+# Subtest: A25 / displaced plane and sphere / measure silhouette and grazing visibility independently
+ok 40 - A25 / displaced plane and sphere / measure silhouette and grazing visibility independently
+  ---
+  duration_ms: 18.829583
+  type: 'test'
+  ...
+# Subtest: A25 / independent panel arithmetic / duplicates, author, absent motion and 23 voters
+ok 41 - A25 / independent panel arithmetic / duplicates, author, absent motion and 23 voters
+  ---
+  duration_ms: 0.345042
+  type: 'test'
+  ...
+# {"id":"A25","coverage":[{"line":154,"id":"A25","section":"19","name":"Perceptual Analysis"}],"unit":"mock count, preference, SE, verdict, fewer, duplicate","actual":[24,0.5,0.10425720702853739,"incomplete","incomplete","invalid"],"expected":[24,0.5,0.10425720702853739,"incomplete","incomplete","invalid"],"maxError":0}
+# Subtest: A07 / identical content and distinct raw maps / one acquisition, typed chunks, fingerprint
+ok 42 - A07 / identical content and distinct raw maps / one acquisition, typed chunks, fingerprint
+  ---
+  duration_ms: 26.133834
+  type: 'test'
+  ...
+# {"id":"A07","coverage":[{"line":171,"id":"A07","section":"보충","name":"Content-addressed Cache"}],"unit":"window reads","actual":[2],"expected":[2],"maxError":0}
+# {"id":"A07","coverage":[{"line":57,"id":"A07","section":"6.2","name":"Spatial Descriptor"},{"line":57,"id":"A07","section":"6.2","name":"Spatial Fingerprint"},{"line":120,"id":"A07","section":"15.2","name":"Descriptor"},{"line":139,"id":"A07","section":"19","name":"Descriptor & Fingerprint"}],"unit":"normalized","actual":[0.12500000000000003,0.12500000000000003,false],"expected":[0.125,0.125,false],"maxError":2.7755575615628914e-17}
+# {"id":"A07","coverage":[{"line":120,"id":"A07","section":"15.2","name":"Histogram"}],"unit":"m²","actual":[56,8],"expected":[56,8],"maxError":0}
+# {"id":"A07","coverage":[{"line":120,"id":"A07","section":"15.2","name":"Spectrum"}],"unit":"ratio²","actual":[64,0.109375],"expected":[64,0.109375],"maxError":0}
+# {"id":"A07","coverage":[{"line":120,"id":"A07","section":"15.2","name":"Spatial Map"},{"line":120,"id":"A07","section":"15.2","name":"Topology Graph"}],"unit":"cells, vertices, edges","actual":[64,2,1],"expected":[64,2,1],"maxError":0}
+# Subtest: A08 / PH04 / signed rows, relative distance, constraints, history and telemetry
+ok 43 - A08 / PH04 / signed rows, relative distance, constraints, history and telemetry
+  ---
+  duration_ms: 3570.872417
+  type: 'test'
+  ...
+# {"id":"A08","coverage":[{"line":118,"id":"A08","section":"15.1","name":"Feature Query"},{"line":118,"id":"A08","section":"15.1","name":"Difference Query"},{"line":118,"id":"A08","section":"15.1","name":"Region Query"},{"line":118,"id":"A08","section":"15.1","name":"Scale Query"},{"line":118,"id":"A08","section":"15.1","name":"Channel Query"},{"line":118,"id":"A08","section":"15.1","name":"Comparison Query"},{"line":113,"id":"A08","section":"12.1","name":"Reference-based"},{"line":135,"id":"A08","section":"19","name":"Comparison Functions"}],"unit":"normalized","actual":[-0.0013898041040177889,0.0013898041040177889,0.00038980410401778885],"expected":[-0.001389804104017789,0.001389804104017789,0.00038980410401778906],"maxError":2.168404344971009e-19}
+# {"id":"A08","coverage":[{"line":118,"id":"A08","section":"15.1","name":"History Query"}],"unit":"normalized","actual":[0.0013898041040177889,true],"expected":[0.001389804104017789,true],"maxError":2.168404344971009e-19}
+# {"id":"A08","coverage":[{"line":113,"id":"A08","section":"12.1","name":"Relative"}],"unit":"ratio","actual":[0.280167621046389],"expected":[0.28016762104638904],"maxError":5.551115123125783e-17}
+# {"id":"A08","coverage":[{"line":113,"id":"A08","section":"12.1","name":"Distribution-based"}],"unit":"total variation","actual":[1],"expected":[1],"maxError":0}
+# {"id":"A08","coverage":[{"line":113,"id":"A08","section":"12.1","name":"Multi-reference"},{"line":113,"id":"A08","section":"12.1","name":"Constraint-based"},{"line":118,"id":"A08","section":"15.1","name":"Cost Query"},{"line":113,"id":"A08","section":"12.1","name":"Cost-constrained"},{"line":168,"id":"A08","section":"보충","name":"AI 관측, 평가식, 다목적 비용"}],"unit":"verdict, fraction","actual":["fail","pass","pass",0.5,null],"expected":["fail","pass","pass",0.5,null],"maxError":0}
+# {"id":"A08","coverage":[{"line":58,"id":"A08","section":"6.2","name":"Spatial Metrics"},{"line":118,"id":"A08","section":"15.1","name":"Metric Query"},{"line":119,"id":"A08","section":"15.2","name":"단일 평가 수치"},{"line":119,"id":"A08","section":"15.2","name":"반복 평가 추이"},{"line":130,"id":"A08","section":"17","name":"Metrics"},{"line":130,"id":"A08","section":"17","name":"Query"},{"line":135,"id":"A08","section":"19","name":"기존 Metrics 검토"},{"line":135,"id":"A08","section":"19","name":"기존 Query 검토"},{"line":135,"id":"A08","section":"19","name":"Metrics & Query Integration"}],"unit":"counts, bytes","actual":[1,200,1,2],"expected":[1,200,1,2],"maxError":0}
+# Subtest: A11 / independent replay receipt / source excluded
+ok 44 - A11 / independent replay receipt / source excluded
+  ---
+  duration_ms: 1.395084
+  type: 'test'
+  ...
+# {"id":"A11","coverage":[{"line":131,"id":"A11","section":"17","name":"Composable Learning"}],"unit":"bytes","actual":[1048576,0,true],"expected":[1048576,0,true],"maxError":0}
+# Subtest: A20 / device receipts / whole, irregular, loss, revoked
+ok 45 - A20 / device receipts / whole, irregular, loss, revoked
+  ---
+  duration_ms: 3.130417
+  type: 'test'
+  ...
+# {"id":"A20","coverage":[{"line":116,"id":"A20","section":"14.6","name":"GPU Compute"},{"line":137,"id":"A20","section":"19","name":"기존 GPU Compute 검토"},{"line":137,"id":"A20","section":"19","name":"GPU Analysis Backend"}],"unit":"backend, bytes, counts","actual":["webgpu","analysis.budget",0,0,0,"cpu-retry"],"expected":["webgpu","analysis.budget",0,0,0,"cpu-retry"],"maxError":0}
+# {"id":"A20","coverage":[{"line":116,"id":"A20","section":"14.6","name":"GPU Compute"},{"line":137,"id":"A20","section":"19","name":"기존 GPU Compute 검토"},{"line":137,"id":"A20","section":"19","name":"GPU Analysis Backend"}],"unit":"backend, bytes, counts","actual":["webgl2","analysis.budget",0,0,0,"analysis.unsupported"],"expected":["webgl2","analysis.budget",0,0,0,"analysis.unsupported"],"maxError":0}
+# Subtest: A29 / browser receipt / shared selection and permission
+ok 46 - A29 / browser receipt / shared selection and permission
+  ---
+  duration_ms: 0.717208
+  type: 'test'
+  ...
+# {"id":"A29","coverage":[{"line":158,"id":"A29","section":"19","name":"Editor Analysis Workspace"},{"line":174,"id":"A29","section":"보충","name":"히스토그램·스펙트럼·오차 지도·벡터·등고선·그래프·비교 뷰"}],"unit":"plots, bins, normalized²","actual":[4,64,0.0525],"expected":[4,64,0.0525],"maxError":0}
+# Subtest: A27 / same finite area measure / mesh and surfels preserve coverage with a certified change interval
+ok 47 - A27 / same finite area measure / mesh and surfels preserve coverage with a certified change interval
+  ---
+  duration_ms: 14.467709
+  type: 'test'
+  ...
+# {"id":"A27","coverage":[{"line":108,"id":"A27","section":"9.5","name":"Representation Error"},{"line":156,"id":"A27","section":"19","name":"Cross-representation Evaluation"}],"unit":"projected m², reference fraction, candidate fraction, signed change, bounds","actual":[4,0.75,0.75,0,0,0],"expected":[4,0.75,0.75,0,0,0],"maxError":0}
+# {"id":"A27","coverage":[{"line":108,"id":"A27","section":"9.5","name":"Representation Error"},{"line":156,"id":"A27","section":"19","name":"Cross-representation Evaluation"}],"unit":"projected m², reference fraction, candidate fraction, signed change, bounds","actual":[4,0.75,0.5,-0.25,-0.5,0],"expected":[4,0.75,0.5,-0.25,-0.5,0],"maxError":0}
+# Subtest: A27 / original identity, surface hit and mesh connectivity / pull precise offers without changing the world
+ok 48 - A27 / original identity, surface hit and mesh connectivity / pull precise offers without changing the world
+  ---
+  duration_ms: 5.050709
+  type: 'test'
+  ...
+# {"id":"A27","coverage":[{"line":123,"id":"A27","section":"17","name":"Virtualized Representation"}],"unit":"demand, lost, coarse state, precise state, chosen offer","actual":["sampleId",true,"need","ok","hit"],"expected":["sampleId",true,"need","ok","hit"],"maxError":0}
+# {"id":"A27","coverage":[{"line":123,"id":"A27","section":"17","name":"Virtualized Representation"}],"unit":"demand, lost, coarse state, precise state, chosen offer","actual":["sourceId",true,"need","ok","raw"],"expected":["sourceId",true,"need","ok","raw"],"maxError":0}
+# {"id":"A27","coverage":[{"line":123,"id":"A27","section":"17","name":"Virtualized Representation"}],"unit":"demand, lost, coarse state, precise state, chosen offer","actual":["surfaceHit",true,"need","ok","hit"],"expected":["surfaceHit",true,"need","ok","hit"],"maxError":0}
+# {"id":"A27","coverage":[{"line":123,"id":"A27","section":"17","name":"Virtualized Representation"}],"unit":"demand, lost, coarse state, precise state, chosen offer","actual":["topology",true,"need","ok","exact"],"expected":["topology",true,"need","ok","exact"],"maxError":0}
+# Subtest: A27 / estimates, excessive error, different measure and different support / refuse a numeric comparison
+ok 49 - A27 / estimates, excessive error, different measure and different support / refuse a numeric comparison
+  ---
+  duration_ms: 4.808458
+  type: 'test'
+  ...
+# Subtest: A24 · confirmed ticks on actual virtual worlds, explicit time maps, events and generation changes
+ok 50 - A24 · confirmed ticks on actual virtual worlds, explicit time maps, events and generation changes
+  ---
+  duration_ms: 14.732666
+  type: 'test'
+  ...
+# {"id":"A24","coverage":[{"line":128,"id":"A24","section":"17","name":"Multi-world"},{"line":128,"id":"A24","section":"17","name":"Multi-rate"},{"line":153,"id":"A24","section":"19","name":"Multi-world Comparison"},{"line":153,"id":"A24","section":"19","name":"Spatiotemporal Analysis"}],"unit":"tick, m, m/s at 10 Hz then 20 Hz, delayed state","actual":[1,0.2,2,2,0.2,2,"unavailable"],"expected":[1,0.2,2,2,0.2,2,"unavailable"],"maxError":0}
+# Subtest: A24 / registered linear film / exclude vanished surfaces before estimating temporal variation
+ok 51 - A24 / registered linear film / exclude vanished surfaces before estimating temporal variation
+  ---
+  duration_ms: 0.831666
+  type: 'test'
+  ...
+# {"id":"A24","coverage":[{"line":111,"id":"A24","section":"9.7","name":"Temporal Stability"}],"unit":"linear Y per frame, visible count, mean, σ, stationary σ","actual":[1,null,3,2,2,1,0],"expected":[1,null,3,2,2,1,0],"maxError":0}
+# Subtest: A26 / ring / simultaneous ties, open foreground and reversed background lifetime
+ok 52 - A26 / ring / simultaneous ties, open foreground and reversed background lifetime
+  ---
+  duration_ms: 2.10175
+  type: 'test'
+  ...
+# {"id":"A26","coverage":[{"line":64,"id":"A26","section":"7.2","name":"Topological"},{"line":82,"id":"A26","section":"5.6","name":"bettiNumbers"},{"line":82,"id":"A26","section":"5.6","name":"eulerCharacteristic"},{"line":82,"id":"A26","section":"5.6","name":"persistentHomology"},{"line":92,"id":"A26","section":"7.1","name":"topologicalDistance"}],"unit":"β0, β1, χ at 1 then 0, hole lifetime, ring–disk and disk–disk distances","actual":[1,1,0,1,0,1,1,1,0],"expected":[1,1,0,1,0,1,1,1,0],"maxError":0}
+# Subtest: A26 / every 3×3 binary field and 64 graded fields / independent padded exterior
+ok 53 - A26 / every 3×3 binary field and 64 graded fields / independent padded exterior
+  ---
+  duration_ms: 20.048959
+  type: 'test'
+  ...
+# {"id":"A26","coverage":[{"line":155,"id":"A26","section":"19","name":"Advanced Topological Analysis"}],"unit":"independently checked binary thresholds, 3D and general complex","actual":[1022,"unsupported","unsupported"],"expected":[1022,"unsupported","unsupported"],"maxError":0}
+# Subtest: A26 / unsupported topology / holes are never inferred from unobserved background
+ok 54 - A26 / unsupported topology / holes are never inferred from unobserved background
+  ---
+  duration_ms: 0.223292
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7496.072792

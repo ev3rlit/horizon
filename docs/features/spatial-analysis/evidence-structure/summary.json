@@ -1,0 +1,445 @@
+{
+  "ledgerSHA": "9d35742e5ac160648866c3bf38bb4e6104eb29392f8879c9398b7282bd75dce0",
+  "runs": 6,
+  "candidates": 19,
+  "invalid": 0,
+  "cumulative": {
+    "runs": 24,
+    "candidates": 91,
+    "charges": null,
+    "tokens": null
+  },
+  "remaining": {
+    "development": [
+      0,
+      5
+    ],
+    "shared": [
+      138,
+      1529
+    ]
+  },
+  "wins": [
+    "sand_01",
+    "brown_mud",
+    "brown_planks_03",
+    "brick_4",
+    "concrete_floor",
+    "rock_01"
+  ],
+  "allOrdered": true,
+  "anyIrregular": true,
+  "summary": [
+    {
+      "run": "s01",
+      "id": "sand_01",
+      "parentRun": "d04",
+      "choice": 3,
+      "decision": "keep",
+      "passed": true,
+      "functions": [
+        "point@1",
+        "transform@1",
+        "noise@1"
+      ],
+      "attempts": [
+        {
+          "seq": 1,
+          "stage": "open",
+          "proposal": "fail",
+          "evaluation": "fail",
+          "diagnostics": [
+            "scale0",
+            "scale1"
+          ],
+          "errors": {
+            "step": 0.019826904463116073,
+            "axis": 0.12105744030013102
+          },
+          "spanError": [
+            0.054019245850950345,
+            0.022636119050155477
+          ]
+        },
+        {
+          "seq": 2,
+          "stage": "sketch",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "step": 0.02088724591303616,
+            "axis": 0.06601492358898126
+          },
+          "spanError": [
+            0.010834793958386092,
+            0.019439850590513418
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "finish",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "step": 0.007836958952248098,
+            "axis": 0.06601492311667773
+          },
+          "spanError": [
+            0.010834796581844,
+            0.01943985284510131
+          ]
+        }
+      ]
+    },
+    {
+      "run": "s02",
+      "id": "brown_mud",
+      "parentRun": "d07",
+      "choice": 3,
+      "decision": "keep",
+      "passed": true,
+      "functions": [
+        "point@1",
+        "transform@1",
+        "noise@1"
+      ],
+      "attempts": [
+        {
+          "seq": 1,
+          "stage": "open",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "size": 0.005277224343372727,
+            "step": 0.0073803595849312904,
+            "axis": 0.03296749098217353
+          },
+          "spanError": [
+            0.044586235473816876,
+            0.033640739971585884
+          ]
+        },
+        {
+          "seq": 2,
+          "stage": "sketch",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "size": 0.02769293341853145,
+            "step": 0.00946419418323785,
+            "axis": 0.0549691515642589
+          },
+          "spanError": [
+            0.006077859181553985,
+            0.020978583297010488
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "finish",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "size": 0.02769293341853145,
+            "step": 0.0028244835324585417,
+            "axis": 0.05496915092241506
+          },
+          "spanError": [
+            0.006077856993335181,
+            0.02097858424224303
+          ]
+        }
+      ]
+    },
+    {
+      "run": "s03",
+      "id": "brown_planks_03",
+      "parentRun": "d12",
+      "choice": 3,
+      "decision": "keep",
+      "passed": true,
+      "functions": [
+        "stripes@1",
+        "combine@1",
+        "transform@1",
+        "noise@1",
+        "blend@1"
+      ],
+      "attempts": [
+        {
+          "seq": 1,
+          "stage": "open",
+          "proposal": "fail",
+          "evaluation": "fail",
+          "diagnostics": [
+            "tensor",
+            "lines0",
+            "pitch0"
+          ],
+          "errors": {
+            "step": 0.004069402982713653,
+            "axis": 0.5329775553178293
+          },
+          "spanError": [
+            0.5950044244720761,
+            0.015845642345990424
+          ]
+        },
+        {
+          "seq": 2,
+          "stage": "sketch",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "step": 0.002393996046157553,
+            "axis": 0.1883233608830297
+          },
+          "spanError": [
+            0.07430947394347753,
+            0.030242023575351093
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "finish",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "step": 0.00018816214869730183,
+            "axis": 0.18832336149485257
+          },
+          "spanError": [
+            0.07430947350158035,
+            0.030242022248546645
+          ]
+        }
+      ]
+    },
+    {
+      "run": "s04",
+      "id": "brick_4",
+      "parentRun": "d14",
+      "choice": 3,
+      "decision": "keep",
+      "passed": true,
+      "functions": [
+        "brickPattern@1",
+        "blend@1"
+      ],
+      "attempts": [
+        {
+          "seq": 1,
+          "stage": "open",
+          "proposal": "fail",
+          "evaluation": "fail",
+          "diagnostics": [
+            "tensor",
+            "pitch0",
+            "lines1",
+            "pitch1",
+            "rows"
+          ],
+          "errors": {
+            "pitch": 0.4669845717011082,
+            "area": 0.175537109375,
+            "axis": 0.5091431434461657,
+            "step": 0.0016475041746161871
+          },
+          "spanError": [
+            0.06749379614395401,
+            0.8078326183271756
+          ]
+        },
+        {
+          "seq": 2,
+          "stage": "sketch",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "pitch": 0.1227261944460565,
+            "area": 0.08013916015625,
+            "axis": 0.4852262301286001,
+            "step": 0.0038317772559821606
+          },
+          "spanError": [
+            0.000014117739042451169,
+            0.06655045651729408
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "finish",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "pitch": 0.12272619519295698,
+            "area": 0.08013916015625,
+            "axis": 0.4852262299004753,
+            "step": 0.0002064802683889866
+          },
+          "spanError": [
+            0.000014117739042451169,
+            0.06655045621950917
+          ]
+        }
+      ]
+    },
+    {
+      "run": "s05",
+      "id": "concrete_floor",
+      "parentRun": "d17",
+      "choice": 4,
+      "decision": "keep",
+      "passed": true,
+      "functions": [
+        "transform@1",
+        "noise@1",
+        "power@1"
+      ],
+      "attempts": [
+        {
+          "seq": 1,
+          "stage": "open",
+          "proposal": "fail",
+          "evaluation": "fail",
+          "diagnostics": [
+            "scale0"
+          ],
+          "errors": {
+            "size": 0.014545485872244744,
+            "axis": 0.09816002852301765,
+            "step": 0.003427522524725646
+          },
+          "spanError": [
+            0.0013301304253884282,
+            0.07322689546458384
+          ]
+        },
+        {
+          "seq": 2,
+          "stage": "sketch",
+          "proposal": "fail",
+          "evaluation": "fail",
+          "diagnostics": [
+            "scale0",
+            "scale1"
+          ],
+          "errors": {
+            "size": 0.08409156933244959,
+            "axis": 0.05774136719192079,
+            "step": 0.0029448415734805162
+          },
+          "spanError": [
+            0.04766786154881209,
+            0.10864613726642375
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "sketch",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "size": 0.03270868481252847,
+            "axis": 0.06745219240945241,
+            "step": 0.002841784374322739
+          },
+          "spanError": [
+            0.02441954074506825,
+            0.08899340692700389
+          ]
+        },
+        {
+          "seq": 4,
+          "stage": "finish",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "size": 0.03270868481252847,
+            "axis": 0.06745219907549074,
+            "step": 0.0003145808354020102
+          },
+          "spanError": [
+            0.02441953664847049,
+            0.0889934087770141
+          ]
+        }
+      ]
+    },
+    {
+      "run": "s06",
+      "id": "rock_01",
+      "parentRun": "d18",
+      "choice": 3,
+      "decision": "keep",
+      "passed": true,
+      "functions": [
+        "point@1",
+        "transform@1",
+        "noise@1"
+      ],
+      "attempts": [
+        {
+          "seq": 1,
+          "stage": "open",
+          "proposal": "fail",
+          "evaluation": "fail",
+          "diagnostics": [
+            "tensor",
+            "scale0",
+            "scale1"
+          ],
+          "errors": {
+            "axis": 0.2982544968676756,
+            "step": 0.002544163016136733
+          },
+          "spanError": [
+            0.007991168273218701,
+            0.04636286933207723
+          ]
+        },
+        {
+          "seq": 2,
+          "stage": "sketch",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "axis": 0.06935740317219549,
+            "step": 0.0009031579596921772
+          },
+          "spanError": [
+            0.08099589701687758,
+            0.08274432319303254
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "finish",
+          "proposal": "pass",
+          "evaluation": "pass",
+          "diagnostics": [],
+          "errors": {
+            "axis": 0.06935740210806991,
+            "step": 0.0007925405399873825
+          },
+          "spanError": [
+            0.08099589721549003,
+            0.08274433005261214
+          ]
+        }
+      ]
+    }
+  ]
+}

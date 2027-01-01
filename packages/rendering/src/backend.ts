@@ -20,6 +20,7 @@ export {
 export type * from './device/types'
 export type * from './shader/types'
 export { packUniforms, viewLayout, type PackValue } from './shader/layout'
+export { spatialCounter, type CounterAccess, type CountOptions } from './device/spatial-analysis'
 
 export {
   displayTrace,

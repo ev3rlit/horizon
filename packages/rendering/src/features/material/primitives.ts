@@ -1,4 +1,5 @@
 import { calibratedSurface } from './calibration'
+import { conditions } from './conditions'
 import { imageMaskFunction } from './image-mask'
 import { operators } from './operators'
 import { collection } from './collection'
@@ -72,6 +73,7 @@ export const materialPrimitives: Readonly<Record<string, MaterialFunction>> = Ob
   ),
   'imageMask@1': imageMaskFunction,
   ...operators.functions,
+  ...conditions.functions,
   ...collection.functions,
   'point@1': declare(
     z.strictObject({ as: name, space: z.enum(['object', 'world', 'uv']) }),
@@ -307,6 +309,7 @@ export const materialPalette = {
     { at: atPoint },
   ),
   ...operators.palette,
+  ...conditions.palette,
   ...collection.palette,
   'point@1': entry('좌표', '좌표계', '월드, 오브젝트 또는 메시 UV에서 패턴을 시작합니다.', {
     space: 'world',

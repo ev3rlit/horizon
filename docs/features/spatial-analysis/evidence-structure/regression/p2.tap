@@ -1,0 +1,146 @@
+TAP version 13
+# Subtest: A21 / unit box / remove a face, split differently, reflect and occlude
+ok 1 - A21 / unit box / remove a face, split differently, reflect and occlude
+  ---
+  duration_ms: 13.94475
+  type: 'test'
+  ...
+# Subtest: A22 / four voxel states / observed support, volume bounds and unmeasured density
+ok 2 - A22 / four voxel states / observed support, volume bounds and unmeasured density
+  ---
+  duration_ms: 2.0595
+  type: 'test'
+  ...
+# Subtest: A22 / linear velocity, finite field and particles / mask dependencies, mass and precision
+ok 3 - A22 / linear velocity, finite field and particles / mask dependencies, mass and precision
+  ---
+  duration_ms: 15.927083
+  type: 'test'
+  ...
+# Subtest: A23 / optical intervals / reverse order, change solid angle and lose direction
+ok 4 - A23 / optical intervals / reverse order, change solid angle and lose direction
+  ---
+  duration_ms: 6.849667
+  type: 'test'
+  ...
+# Subtest: A23 / linear independent layers / mask invalid sky and decline display-space closure
+ok 5 - A23 / linear independent layers / mask invalid sky and decline display-space closure
+  ---
+  duration_ms: 0.581042
+  type: 'test'
+  ...
+# Subtest: A22 / co-located fields and tensors / compare measured components and reject a changed frame
+ok 6 - A22 / co-located fields and tensors / compare measured components and reject a changed frame
+  ---
+  duration_ms: 0.570208
+  type: 'test'
+  ...
+# {"case":"A17","plan":{"owners":[[[0,0],[64,256]],[[64,0],[128,256]],[[128,0],[192,256]],[[192,0],[256,256]],[[256,0],[257,256]]],"reads":[[[0,0],[65,256]],[[63,0],[129,256]],[[127,0],[193,256]],[[191,0],[257,256]],[[255,0],[257,256]]],"working":[690688,693248,693248,693248,13312]},"peakBytes":693248,"resumed":[4,3],"count":65792,"pairs":65536,"mean":127.99999999999989,"reads":18,"blocksReleased":18,"borrows":6,"returns":6}
+# {"case":"A18","events":[["full",16,16],["blur",9,9],["gradient",7,7],["full",16,16],["full",16,16],["full",16,16]]}
+# Subtest: A17 / 257×256 ramp / late edge, duplicate owner, damaged block, changed publication
+ok 7 - A17 / 257×256 ramp / late edge, duplicate owner, damaged block, changed publication
+  ---
+  duration_ms: 130.610459
+  type: 'test'
+  ...
+# {"id":"A17","coverage":[{"line":117,"id":"A17","section":"14.6","name":"Streaming"},{"line":147,"id":"A17","section":"19","name":"Chunk & Streaming Analysis"}],"unit":"pending, known, reused chunks, acquired chunks, complete count, mean m, ordered pairs","actual":[256,65536,3,2,65792,127.99999999999989,65536],"expected":[256,65536,3,2,65792,128,65536],"maxError":1.1368683772161603e-13}
+# Subtest: A17 / sparse occupancy / expand only a borrowed tile with its halo, preserve unknown and pending neighbors
+ok 8 - A17 / sparse occupancy / expand only a borrowed tile with its halo, preserve unknown and pending neighbors
+  ---
+  duration_ms: 1.458709
+  type: 'test'
+  ...
+# {"id":"A17","coverage":[{"line":48,"id":"A17","section":"4.1","name":"Sparse Grid"},{"line":147,"id":"A17","section":"19","name":"Sparse Data Analysis"},{"line":173,"id":"A17","section":"보충","name":"Virtualized Analysis"}],"unit":"state, maximum tile cells, B, count, m², occupied fraction, bin m², unknown/pending cells, valid/unknown/pending pairs","actual":["need",4,136,6,12,0.5,6,6,1,1,4,2,1],"expected":["need",4,136,6,12,0.5,6,6,1,1,4,2,1],"maxError":0}
+# Subtest: A18 / independent disjoint tiles / append new spatial summaries through existing Progressive IR
+ok 9 - A18 / independent disjoint tiles / append new spatial summaries through existing Progressive IR
+  ---
+  duration_ms: 4.467666
+  type: 'test'
+  ...
+# {"id":"A18","coverage":[{"line":129,"id":"A18","section":"17","name":"Progressive IR"}],"unit":"count, mean m, bin counts after each disjoint addition","actual":[2,0.5,2,0,4,1.5,2,2],"expected":[2,0.5,2,0,4,1.5,2,2],"maxError":0}
+# Subtest: A18 / eight tracked rows / one edit changes only one tile contribution
+ok 10 - A18 / eight tracked rows / one edit changes only one tile contribution
+  ---
+  duration_ms: 5.648875
+  type: 'test'
+  ...
+# {"id":"A18","coverage":[{"line":148,"id":"A18","section":"19","name":"Incremental Analysis"},{"line":172,"id":"A18","section":"보충","name":"Incremental Analysis"}],"unit":"edited scans, full scans, tile means, sum","actual":[9,16,0.5,2,0.5,0.5,9],"expected":[9,16,0.5,2,0.5,0.5,9],"maxError":0}
+# Subtest: A18 / disjoint stable leaves / replacement and incomplete lineage
+ok 11 - A18 / disjoint stable leaves / replacement and incomplete lineage
+  ---
+  duration_ms: 1.099125
+  type: 'test'
+  ...
+# {"id":"A18","coverage":[{"line":148,"id":"A18","section":"19","name":"Shared Intermediate Cache"},{"line":148,"id":"A18","section":"19","name":"Incremental Analysis"},{"line":172,"id":"A18","section":"보충","name":"Incremental Analysis"}],"unit":"recomputed leaves after one edit and a fork, mean m, histogram counts","actual":[1,4,4.375,2,1,2,3],"expected":[1,4,4.375,2,1,2,3],"maxError":0}
+# Subtest: A18 / radius two Gaussian then X derivative / measured working sets and branch fallback
+ok 12 - A18 / radius two Gaussian then X derivative / measured working sets and branch fallback
+  ---
+  duration_ms: 11.405417
+  type: 'test'
+  ...
+# Subtest: A18 / global ranks and DFT / moving one cell changes distant memberships and all non-DC modes
+ok 13 - A18 / global ranks and DFT / moving one cell changes distant memberships and all non-DC modes
+  ---
+  duration_ms: 34.5385
+  type: 'test'
+  ...
+# Subtest: A18 / tile corners and wrap / deleting a bridge can split a global component
+ok 14 - A18 / tile corners and wrap / deleting a bridge can split a global component
+  ---
+  duration_ms: 1.175875
+  type: 'test'
+  ...
+# {"case":"A19","completed":["c","b","a","peer","exit"],"statistics":{"startMs":168.5261660000001,"peakBytes":80,"held":0,"releases":5,"retries":1,"slots":3},"borrowedBytes":20}
+# Subtest: A19 / three CPU workers / reverse completion, isolated cancellation, loss and memory refusal
+ok 15 - A19 / three CPU workers / reverse completion, isolated cancellation, loss and memory refusal
+  ---
+  duration_ms: 177.753083
+  type: 'test'
+  ...
+# {"id":"A19","coverage":[{"line":115,"id":"A19","section":"14.6","name":"Worker"},{"line":149,"id":"A19","section":"19","name":"Batch Evaluation"}],"unit":"completion, publication, status, transfer B, retry route, peer route, retry count, held B","actual":["cba","abc","ok","analysis.cancelled","ok",20,"cpu-retry","worker",1,0],"expected":["cba","abc","ok","analysis.cancelled","ok",20,"cpu-retry","worker",1,0],"maxError":0}
+# Subtest: A19 / revoked or stale inputs / no retry and no unverified execution backend
+ok 16 - A19 / revoked or stale inputs / no retry and no unverified execution backend
+  ---
+  duration_ms: 0.583334
+  type: 'test'
+  ...
+# {"id":"A19","coverage":[{"line":115,"id":"A19","section":"14.6","name":"SIMD / WASM"},{"line":115,"id":"A19","section":"14.6","name":"Remote Execution"}],"unit":"unsupported explicit backends","actual":["remote","simd","wasm"],"expected":["remote","simd","wasm"],"maxError":0}
+# Subtest: A05 / interior region / borrowed halo follows the source, only owned centers contribute
+ok 17 - A05 / interior region / borrowed halo follows the source, only owned centers contribute
+  ---
+  duration_ms: 16.032875
+  type: 'test'
+  ...
+# Subtest: A05 / single left-edge center / only true domain edges clamp or wrap
+ok 18 - A05 / single left-edge center / only true domain edges clamp or wrap
+  ---
+  duration_ms: 2.142458
+  type: 'test'
+  ...
+# Subtest: A05 / lagged pairs / outside samples are an explicit profile choice
+ok 19 - A05 / lagged pairs / outside samples are an explicit profile choice
+  ---
+  duration_ms: 2.219208
+  type: 'test'
+  ...
+# Subtest: A19 / halo and FFT / reject an underfunded working set before reading, release once
+ok 20 - A19 / halo and FFT / reject an underfunded working set before reading, release once
+  ---
+  duration_ms: 77.485583
+  type: 'test'
+  ...
+# Subtest: A17 / one plan and bounded leases / 257 wide, weighted mask, reordered merges
+ok 21 - A17 / one plan and bounded leases / 257 wide, weighted mask, reordered merges
+  ---
+  duration_ms: 141.788875
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1849.945333

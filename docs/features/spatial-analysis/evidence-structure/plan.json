@@ -1,0 +1,161 @@
+{
+  "schema": "structure-observation-pilot",
+  "version": 1,
+  "created": "2027-01-01T10:18:14.771Z",
+  "scope": "New user-requested structure-first authoring check after closed 04A. Development only. No 04B, formal comparison or final validation.",
+  "base": "d39dee90",
+  "node": "v24.18.0",
+  "files": {
+    "package-lock.json": "3e705311a056671a110d2d74cfbdc66646c0088c4eb83316f5ca8378caa12bad",
+    "tests/spatial-analysis/reference.mjs": "959b75d9fc58b73bcd0ef5512823dd61c66d2bab7d30545bee6560f94f6d4b47",
+    "packages/engine/src/observation/math/orientation.ts": "9b3ffb6a75a07aa002d3daa5c6bf8c664302d2500116cec90b3b0d325040e730",
+    "packages/engine/src/observation/math/moments.ts": "30b0ee23e334db3b1a36a153b754a0a38fb7e08d4181ef957bc24e6508d51e0a",
+    "packages/engine/src/observation/analysis/index.ts": "f6b430006d8064aa31817fea026f98b191df01e9ecbd3df00f6814c4db7885c6",
+    "packages/engine/src/observation/analysis/profile.ts": "9312a9d549245918274385c3a8e41735effdaada38be947662c81f8739c8ee30",
+    "packages/engine/src/observation/analysis/execute.ts": "7d9282963314f13e07c75ede98542d6071a538f41c37199ad2553439dc907995",
+    "packages/engine/src/observation/analysis/records.ts": "2493d9c0eaf82dbb6b51db7389f4d79f053008737831625d70261ef52c343306",
+    "scripts/composable-learning/structure.mjs": "0155325364e528b5c98462813ac918d0e140bb533b75157a276ac2fb3f967dd1",
+    "scripts/composable-learning/material.mjs": "9c289dfd4d9c7fc283e5b0f8b0dc540e93e4237c2524a5e2dc9f1fc65eeb87f9",
+    "tests/spatial-analysis/structure/plan.mjs": "9f9fdfaf439d01d480cf932a1c800fd6ae3ac16b43e740fbfd095f2f1819965c",
+    "tests/spatial-analysis/structure/session.mjs": "81ec13a84dbd99228e99aff5ca330e4721563e8d5750ac2531ac4d1959de3d8d",
+    "tests/spatial-analysis/structure/protocol.mjs": "a494eba223e4392654a1c9eb7f617160f2acdbe88a2fd970d3c7fba16a2e1409",
+    "tests/spatial-analysis/structure/score.mjs": "6284961f87a3153b299d0b87779b6c9a1be3bfbb1bdf8003112739d677a1416f"
+  },
+  "opening": {
+    "ledgerSHA": "370e2adad1a10b7c364c1f8dbd41278d941657882b2a3ca0160adacfb82717e4",
+    "tableSHA": "030a9dbbde27a7061d34c6b77a85c35188fe97ae3839720d0995791a629065f6",
+    "runs": 18,
+    "candidates": 72,
+    "charges": null,
+    "tokens": null
+  },
+  "manifest": "9f13c1e9edd3913fc4cade83d21a0ab4b3f4de50d3731a6e1f532379d1143717",
+  "initial": "0e5jgr61hs20topqftj0l8",
+  "limits": {
+    "runs": 24,
+    "candidates": 96,
+    "perRun": 4
+  },
+  "shared": {
+    "runsPerRound": 54,
+    "maxRounds": 3,
+    "maxTriesPerRun": 10,
+    "maxRuns": 162,
+    "maxTries": 1620
+  },
+  "order": "04A B order only; independent new sessions. No previous selections or material labels provided.",
+  "runs": [
+    {
+      "run": "s01",
+      "id": "sand_01",
+      "revision": "0b3004ecd3c542250173e2c28add16fb37539352",
+      "parentRun": "d04",
+      "primary": "step",
+      "independent": "axis"
+    },
+    {
+      "run": "s02",
+      "id": "brown_mud",
+      "revision": "0b3fc1acb1a5e7d01c2757f2a426240b48954988",
+      "parentRun": "d07",
+      "primary": "size",
+      "independent": "step"
+    },
+    {
+      "run": "s03",
+      "id": "brown_planks_03",
+      "revision": "dc9ddbd1646f29747e9571f5bf7abd7a28975a80",
+      "parentRun": "d12",
+      "primary": "step",
+      "independent": "axis"
+    },
+    {
+      "run": "s04",
+      "id": "brick_4",
+      "revision": "e38995ecc649eb71f1b8dde6b34c86f0f8005da3",
+      "parentRun": "d14",
+      "primary": "pitch",
+      "independent": "area"
+    },
+    {
+      "run": "s05",
+      "id": "concrete_floor",
+      "revision": "3e24caf1e8e1de5b0cb430b92215d9809422c9be",
+      "parentRun": "d17",
+      "primary": "size",
+      "independent": "axis"
+    },
+    {
+      "run": "s06",
+      "id": "rock_01",
+      "revision": "4b1a673750efae534c749458f29458296f27fa78",
+      "parentRun": "d18",
+      "primary": "axis",
+      "independent": "step"
+    }
+  ],
+  "proposal": 401,
+  "evaluation": 101,
+  "size": 128,
+  "normalY": "up",
+  "datum": "neutral",
+  "colors": "linear",
+  "boundary": "valid",
+  "actors": "Fresh Codex participant per run, fork_turns=none, same default model and effort, no paid API",
+  "procedure": "Neutral, hypothesis and alternative, 1-2 structure graphs. A pass locks relief before appearance. One finish or explicit rejection, no retries after close. Validation without rendering costs no candidate. Reservation includes both seeds, hidden review and independent replay.",
+  "thresholds": {
+    "correlation": 0.1,
+    "prominence": 0.05,
+    "harmonic": 0.2,
+    "support": 0.3,
+    "lineError": 0.22,
+    "tensorError": 0.18,
+    "scaleError": 0.18,
+    "periodError": 0.2,
+    "shiftEvidence": 0.05,
+    "shiftRequired": 0.025,
+    "skewEvidence": 0.5,
+    "weakAxis": 0.1,
+    "maxExtraPeak": 0.7
+  },
+  "guide": {
+    "goal": "Reconstruct structure from measurements. No material labels, images or recipes. Propose an explanation, an alternative and a discriminating observation, then choose functions and their wiring yourself.",
+    "convention": "128 x 128 valid window. Samples x right, y down. Authoring coordinates use metres, origin at centre, +X right, +Y up. normalDeg is the direction of the strongest gradient in SAMPLE axes modulo 180, perpendicular to any lines. anisotropy 0..1. skewness <0 suggests low outliers. All spatial distances are metres unless cells.",
+    "axes": "For each gradient axis, share = fraction of squared forward slope. lines = its fraction of total energy coherent across the entire perpendicular span. peak = largest absolute mean forward slope in units of global RMS slope. r = Pearson at offsets in cells. pitch needs a local peak and evidence near twice that lag. null is inconclusive. shift.rows is the gain in correlation at one Y pitch when also moving by half an X pitch, columns vice versa.",
+    "procedure": "1. Submit {op:\"hypothesis\",hypothesis,alternative,falsifier} before discovery. 2. Inspect and compose a relief graph. 3. Only if it passes, add appearance and freeze. After a failed first graph, one more sketch is allowed. After two failed sketches reject the last one. Finish with {op:\"close\",decision:\"keep\" or \"reject\",note}. Notes must be 6..600 characters."
+  },
+  "guideIR": {
+    "functions": {
+      "axis@1": "축 읽기",
+      "blend@1": "마스크 혼합",
+      "brickPattern@1": "벽돌 분할",
+      "cells@1": "월리 셀",
+      "checker@1": "체커",
+      "combine@1": "필드 연산",
+      "distance@1": "거리 환산",
+      "fractal@1": "프랙털",
+      "gabor@1": "가보르",
+      "noise@1": "FBM 노이즈",
+      "number@1": "상수",
+      "pigment@1": "색 입히기",
+      "point@1": "좌표계",
+      "power@1": "거듭제곱",
+      "remap@1": "범위 변환",
+      "repeat@1": "반복",
+      "shape@1": "거리 도형",
+      "smooth@1": "부드러운 문턱",
+      "stripes@1": "줄무늬",
+      "tilePattern@1": "타일",
+      "transform@1": "변환",
+      "warp@1": "왜곡"
+    },
+    "inspect": "{op:\"inspect\",uses:[\"name@1\",...]} up to 10 per request. exampleOptions illustrate values, supply all required keys. Optional at reads a point. Ratios are unitless fields. Angles in radians. Coordinate transforms scale, then rotate, then offset. A periodic field may round its repeat count to whole cycles in the window.",
+    "sketch": "{op:\"sketch\",reason,prediction,shape:{compose:[{use:\"name@1\",options:{as:\"uniqueName\",...}}],relief:{ref:\"name\",port:\"value\"}}}. Use 1..16 connected native calls in dependency order. Link outputs as {ref:\"name\",port:\"portName\"}. Do not set seed. The name base is reserved. Relief must be a ratio field, nominal 0..1. Neutral surface is attached automatically. Edits replace the whole sketch.",
+    "finish": "{op:\"finish\",reason,prediction,coat:{compose:[],color:[r,g,b],roughness:0.5,depthM:0.01}}. Up to 8 additional native calls may reference the locked sketch. color can reference a linear color port, roughness a ratio port. RGB and roughness in [0,1]. depthM (0..1] multiplies relief. The existing relief cannot change.",
+    "controls": "Inspect supports typed ports. For noise, basis simplex/gradient/value, octaves 1..16, gain 0..1. blend mode alpha mixes clamped fields by opacity. transform.scale multiplies coordinates. stripes.angle specifies the normal in XY, share is the width fraction. brickPattern.shift is a fraction of width per row."
+  },
+  "requestSHA": "690afb02768850f9031393f87305211e1a55e1493246834e514a30f2b6e7a7db",
+  "paletteSHA": "4d9ec357702d001eee6c88663f7aaf403b7b79c8c86a919fee8fa9ef9e4186c5",
+  "criteria": "Six complete records. Record the gate on 101 separately from 401. Test for a kept 101 pass on the two ordered references (Wood, Brick) and at least one irregular reference. Require the accepted IR to replay. No claim of visual equivalence.",
+  "blind": "101 and all previous scores withheld. Report a separate half-span derivative cosine check, original primary, secondary and angle TV even on regressions. Do not reselect or refit."
+}

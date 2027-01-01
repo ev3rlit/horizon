@@ -1,0 +1,24 @@
+{
+  domain: 'roughness',
+  delta: 0.005911082029342651,
+  tolerance: 0,
+  excess: 0.005911082029342651
+}
+{
+  domain: 'roughness',
+  delta: 0.005911082029342651,
+  tolerance: 0.01,
+  excess: 0
+}
+{
+  domain: 'moisture',
+  delta: 1.6000000052154064,
+  tolerance: 0,
+  excess: 1.6000000052154064
+}
+{
+  domain: 'moisture',
+  delta: 1.6000000052154064,
+  tolerance: 0.01,
+  excess: 1.5900000052154064
+}

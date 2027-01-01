@@ -1,0 +1,1404 @@
+{
+  "id": "brown_planks_03",
+  "seq": 9,
+  "seed": 101,
+  "sourceBytes": 3160840,
+  "revision": "dc9ddbd1646f29747e9571f5bf7abd7a28975a80",
+  "B": {
+    "seed": 101,
+    "digest": "25wu1ck4vvl1h73fs8uh66",
+    "sha256": "c43d27e6fe0505fae0a0632c4f651cc6a89dee30a0df39cf13737e7cbb021928",
+    "structure": {
+      "status": "fail",
+      "checks": [
+        {
+          "id": "tensor",
+          "status": "fail",
+          "error": 0.45187927743760037,
+          "max": 0.18,
+          "delta": 0.45187927743760037
+        },
+        {
+          "id": "polarity",
+          "status": "pass",
+          "error": 0,
+          "max": 0,
+          "delta": 0
+        },
+        {
+          "id": "lines0",
+          "status": "fail",
+          "error": 0.689897948365425,
+          "max": 0.22,
+          "delta": -0.689897948365425
+        },
+        {
+          "id": "pitch0",
+          "status": "need",
+          "error": null,
+          "max": 0.2,
+          "delta": null
+        },
+        {
+          "id": "lines1",
+          "status": "pass",
+          "error": 0.025450307013702465,
+          "max": 0.22,
+          "delta": 0.025450307013702465
+        },
+        {
+          "id": "extraEdge1",
+          "status": "pass",
+          "error": 0.3447841517446856,
+          "max": 0.7,
+          "delta": 0.3447841517446856
+        }
+      ]
+    },
+    "observed": {
+      "state": "ok",
+      "shape": [
+        128,
+        128
+      ],
+      "axes": [
+        {
+          "axis": "x",
+          "stepM": 0.0078125,
+          "lines": 0.02776801498696255,
+          "share": 0.49290906822361813,
+          "peak": 0.48908609658108615,
+          "r": [
+            0.9494377169607552,
+            0.8319118546949558,
+            0.5562327185701187,
+            0.1385165525768259,
+            -0.029776041139284597,
+            0.040504760855563315
+          ],
+          "pitch": null,
+          "peaks": []
+        },
+        {
+          "axis": "y",
+          "stepM": 0.0078125,
+          "lines": 0.026388971074505604,
+          "share": 0.5070909317763819,
+          "peak": 0.4167463843375671,
+          "r": [
+            0.9479956893470748,
+            0.8265586280439359,
+            0.544894365842603,
+            0.13046503336843174,
+            0.014645133007730533,
+            -0.04969048867195787
+          ],
+          "pitch": null,
+          "peaks": []
+        }
+      ],
+      "normalDeg": 107.86405363461276,
+      "anisotropy": 0.016743498770059,
+      "offsets": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "shift": null,
+      "skewness": -0.018335859674129124,
+      "kurtosis": 2.4100352011304724
+    },
+    "primary": 0.000051574554527178493,
+    "secondary": 0.5377631038226137,
+    "texture": {
+      "height": 0.2516809126030308,
+      "luminance": 0.4983609065587387,
+      "roughness": 1
+    },
+    "bands": 0.5833472730539232,
+    "pairs": [
+      0.5269063274551498,
+      0.6855400849114515,
+      0.6614305943088904
+    ],
+    "relations": 0.6246256688918305,
+    "complete": false,
+    "rows": [
+      {
+        "id": "range",
+        "unit": "m",
+        "reference": 0.0032193915627431124,
+        "candidate": 0.003167817008215934,
+        "distance": 0.000051574554527178493,
+        "delta": -0.000051574554527178493,
+        "state": "ok"
+      },
+      {
+        "id": "diameter10",
+        "unit": "m",
+        "reference": 0.02171294209395014,
+        "candidate": 0.012466946262544772,
+        "distance": 0.009245995831405366,
+        "delta": -0.009245995831405366,
+        "state": "ok"
+      },
+      {
+        "id": "diameter50",
+        "unit": "m",
+        "reference": 0.07269416393251997,
+        "candidate": 0.039423945656565006,
+        "distance": 0.033270218275954964,
+        "delta": -0.033270218275954964,
+        "state": "ok"
+      },
+      {
+        "id": "diameter90",
+        "unit": "m",
+        "reference": 0.16737885622374457,
+        "candidate": 0.09101341568309272,
+        "distance": 0.07636544054065185,
+        "delta": -0.07636544054065185,
+        "state": "ok"
+      },
+      {
+        "id": "contrast",
+        "unit": "normalized",
+        "reference": 0.05522104672193802,
+        "candidate": 0.07291302333048047,
+        "distance": 0.01769197660854245,
+        "delta": 0.01769197660854245,
+        "state": "ok"
+      },
+      {
+        "id": "luminance",
+        "unit": "normalized",
+        "reference": 0.13507319443340252,
+        "candidate": 0.13449075172002203,
+        "distance": 0.0005824427133804821,
+        "delta": -0.0005824427133804821,
+        "state": "ok"
+      },
+      {
+        "id": "luminanceSD",
+        "unit": "normalized",
+        "reference": 0.04784777512901017,
+        "candidate": 0.02574010394009589,
+        "distance": 0.022107671188914282,
+        "delta": -0.022107671188914282,
+        "state": "ok"
+      },
+      {
+        "id": "heightRoughness",
+        "unit": "normalized",
+        "reference": -0.5269063274551498,
+        "candidate": null,
+        "distance": null,
+        "delta": null,
+        "state": "need"
+      },
+      {
+        "id": "roughness",
+        "unit": "normalized",
+        "reference": 0.5169847891447729,
+        "candidate": 0.5169848203659058,
+        "distance": 3.1221132901215753e-8,
+        "delta": 3.1221132901215753e-8,
+        "state": "ok"
+      },
+      {
+        "id": "roughnessSD",
+        "unit": "normalized",
+        "reference": 0.03336364492346346,
+        "candidate": 0,
+        "distance": 0.03336364492346346,
+        "delta": -0.03336364492346346,
+        "state": "ok"
+      },
+      {
+        "id": "step",
+        "unit": "m",
+        "reference": 0,
+        "candidate": 0.000051574554527178493,
+        "distance": 0.000051574554527178493,
+        "delta": 0.000051574554527178493,
+        "state": "ok"
+      },
+      {
+        "id": "size",
+        "unit": "m",
+        "reference": 0,
+        "candidate": 0.03962721821600406,
+        "distance": 0.03962721821600406,
+        "delta": 0.03962721821600406,
+        "state": "ok"
+      },
+      {
+        "id": "pitch",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.31033977144817165,
+        "distance": 0.31033977144817165,
+        "delta": 0.31033977144817165,
+        "state": "ok"
+      },
+      {
+        "id": "axis",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.5377631038226137,
+        "distance": 0.5377631038226137,
+        "delta": 0.5377631038226137,
+        "state": "ok"
+      },
+      {
+        "id": "area",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.46588134765625,
+        "distance": 0.46588134765625,
+        "delta": 0.46588134765625,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.anisotropy",
+        "unit": "normalized",
+        "reference": 0.8901134324179769,
+        "candidate": 0.016743498770059,
+        "distance": 0.8733699336479179,
+        "delta": -0.8733699336479179,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.lines0",
+        "unit": "normalized",
+        "reference": 0.7176659633523875,
+        "candidate": 0.02776801498696255,
+        "distance": 0.689897948365425,
+        "delta": -0.689897948365425,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.pitch0",
+        "unit": "m",
+        "reference": 0.1015625,
+        "candidate": null,
+        "distance": null,
+        "delta": null,
+        "state": "need"
+      },
+      {
+        "id": "geometry.lines1",
+        "unit": "normalized",
+        "reference": 0.0009386640608031379,
+        "candidate": 0.026388971074505604,
+        "distance": 0.025450307013702465,
+        "delta": 0.025450307013702465,
+        "state": "ok"
+      },
+      {
+        "id": "scale.height.micro",
+        "unit": "m",
+        "reference": 0.000485089036098508,
+        "candidate": 0.0002086827449058334,
+        "distance": 0.00027640629119267456,
+        "delta": -0.00027640629119267456,
+        "state": "ok"
+      },
+      {
+        "id": "scale.height.meso",
+        "unit": "m",
+        "reference": 0.0007087542967603022,
+        "candidate": 0.0006019651429420111,
+        "distance": 0.00010678915381829115,
+        "delta": -0.00010678915381829115,
+        "state": "ok"
+      },
+      {
+        "id": "scale.height.macro",
+        "unit": "m",
+        "reference": 0.0008094378522952015,
+        "candidate": 0.0006884456604261243,
+        "distance": 0.00012099219186907726,
+        "delta": -0.00012099219186907726,
+        "state": "ok"
+      },
+      {
+        "id": "scale.luminance.micro",
+        "unit": "normalized",
+        "reference": 0.02169106662786994,
+        "candidate": 0.005726484473154899,
+        "distance": 0.015964582154715037,
+        "delta": -0.015964582154715037,
+        "state": "ok"
+      },
+      {
+        "id": "scale.luminance.meso",
+        "unit": "normalized",
+        "reference": 0.030018700199460794,
+        "candidate": 0.016518586871063008,
+        "distance": 0.013500113328397786,
+        "delta": -0.013500113328397786,
+        "state": "ok"
+      },
+      {
+        "id": "scale.luminance.macro",
+        "unit": "normalized",
+        "reference": 0.030294964130636145,
+        "candidate": 0.01889170755143112,
+        "distance": 0.011403256579205025,
+        "delta": -0.011403256579205025,
+        "state": "ok"
+      },
+      {
+        "id": "scale.roughness.micro",
+        "unit": "normalized",
+        "reference": 0.019723653608965927,
+        "candidate": 0,
+        "distance": 0.019723653608965927,
+        "delta": -0.019723653608965927,
+        "state": "ok"
+      },
+      {
+        "id": "scale.roughness.meso",
+        "unit": "normalized",
+        "reference": 0.02495613417572358,
+        "candidate": 0,
+        "distance": 0.02495613417572358,
+        "delta": -0.02495613417572358,
+        "state": "ok"
+      },
+      {
+        "id": "scale.roughness.macro",
+        "unit": "normalized",
+        "reference": 0.01006487247290057,
+        "candidate": 0,
+        "distance": 0.01006487247290057,
+        "delta": -0.01006487247290057,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.roughnessContrast",
+        "unit": "normalized",
+        "reference": -0.03668510428969818,
+        "candidate": 0,
+        "distance": 0.03668510428969818,
+        "delta": 0.03668510428969818,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.luminanceRoughness",
+        "unit": "normalized",
+        "reference": -0.6855400849114515,
+        "candidate": null,
+        "distance": null,
+        "delta": null,
+        "state": "need"
+      },
+      {
+        "id": "pbr.normalTilt",
+        "unit": "rad",
+        "reference": 0.043536409063654365,
+        "candidate": 0.04931082386177321,
+        "distance": 0.005774414798118847,
+        "delta": 0.005774414798118847,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.tiltRoughness",
+        "unit": "normalized",
+        "reference": 0.6614305943088904,
+        "candidate": null,
+        "distance": null,
+        "delta": null,
+        "state": "need"
+      },
+      {
+        "id": "pbr.red",
+        "unit": "normalized",
+        "reference": 0.1534621088736691,
+        "candidate": 0.1528145041716011,
+        "distance": 0.0006476047020679832,
+        "delta": -0.0006476047020679832,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.green",
+        "unit": "normalized",
+        "reference": 0.13257083990322407,
+        "candidate": 0.1319969461837901,
+        "distance": 0.0005738937194339766,
+        "delta": -0.0005738937194339766,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.blue",
+        "unit": "normalized",
+        "reference": 0.1057130928979293,
+        "candidate": 0.1052378426447829,
+        "distance": 0.00047525025314638925,
+        "delta": -0.00047525025314638925,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.normalTV",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.48583984375,
+        "distance": 0.48583984375,
+        "delta": 0.48583984375,
+        "state": "ok"
+      }
+    ]
+  },
+  "S": {
+    "seed": 101,
+    "digest": "23a618vs8a50jf66wwn22p",
+    "sha256": "8584705f19f39d621c46e2df77d07e4e5ad1d8d3c6eb230128ab864b183d5f4d",
+    "structure": {
+      "status": "pass",
+      "checks": [
+        {
+          "id": "tensor",
+          "status": "pass",
+          "error": 0.022503308686569988,
+          "max": 0.18,
+          "delta": 0.022503308686569988
+        },
+        {
+          "id": "polarity",
+          "status": "pass",
+          "error": 0,
+          "max": 0,
+          "delta": 0
+        },
+        {
+          "id": "lines0",
+          "status": "pass",
+          "error": 0.013238285543966222,
+          "max": 0.22,
+          "delta": 0.013238285543966222
+        },
+        {
+          "id": "pitch0",
+          "status": "pass",
+          "error": 0,
+          "max": 0.2,
+          "delta": 0
+        },
+        {
+          "id": "lines1",
+          "status": "pass",
+          "error": 0.00016972445588781177,
+          "max": 0.22,
+          "delta": 0.00016972445588781177
+        },
+        {
+          "id": "extraEdge1",
+          "status": "pass",
+          "error": 0.018333258306023933,
+          "max": 0.7,
+          "delta": 0.018333258306023933
+        }
+      ]
+    },
+    "observed": {
+      "state": "ok",
+      "shape": [
+        128,
+        128
+      ],
+      "axes": [
+        {
+          "axis": "x",
+          "stepM": 0.0078125,
+          "lines": 0.7309042488963537,
+          "share": 0.9644883541719278,
+          "peak": 2.8162419027502756,
+          "r": [
+            0.35736322416452104,
+            0.005776813701376811,
+            -0.08360615277222103,
+            -0.05123308570038159,
+            -0.05965887588837106,
+            -0.04748078302157376
+          ],
+          "pitch": {
+            "cells": 13,
+            "m": 0.1015625,
+            "r": 0.4233696304152755,
+            "prominence": 0.4830285063036465
+          },
+          "peaks": [
+            {
+              "cells": 13,
+              "m": 0.1015625,
+              "r": 0.4233696304152755,
+              "prominence": 0.4830285063036465
+            },
+            {
+              "cells": 27,
+              "m": 0.2109375,
+              "r": 0.5299327310213069,
+              "prominence": 0.6170714705722291
+            },
+            {
+              "cells": 40,
+              "m": 0.3125,
+              "r": 0.468874825967381,
+              "prominence": 0.5497167605705321
+            }
+          ]
+        },
+        {
+          "axis": "y",
+          "stepM": 0.0078125,
+          "lines": 0.0011083885166909497,
+          "share": 0.035511645828072286,
+          "peak": 0.0902954908989055,
+          "r": [
+            0.9763855357470282,
+            0.9160713527485276,
+            0.7551674481593763,
+            0.5454386542461322,
+            0.5760574580769996,
+            0.5422971206658634
+          ],
+          "pitch": null,
+          "peaks": []
+        }
+      ],
+      "normalDeg": 0.010314055027661258,
+      "anisotropy": 0.8451079556069844,
+      "offsets": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "shift": null,
+      "skewness": -0.6161524414294248,
+      "kurtosis": 5.871725812287001
+    },
+    "primary": 0.00018816214869730183,
+    "secondary": 0.18832336149485257,
+    "texture": {
+      "height": 0.35168586617062364,
+      "luminance": 0.4324329246237434,
+      "roughness": 1
+    },
+    "bands": 0.5947062635981223,
+    "pairs": [
+      0.5269063274551498,
+      0.6855400849114515,
+      0.6614305943088904
+    ],
+    "relations": 0.6246256688918305,
+    "complete": false,
+    "rows": [
+      {
+        "id": "range",
+        "unit": "m",
+        "reference": 0.0032193915627431124,
+        "candidate": 0.0030312294140458105,
+        "distance": 0.00018816214869730183,
+        "delta": -0.00018816214869730183,
+        "state": "ok"
+      },
+      {
+        "id": "diameter10",
+        "unit": "m",
+        "reference": 0.02171294209395014,
+        "candidate": 0.0149886402735241,
+        "distance": 0.006724301820426038,
+        "delta": -0.006724301820426038,
+        "state": "ok"
+      },
+      {
+        "id": "diameter50",
+        "unit": "m",
+        "reference": 0.07269416393251997,
+        "candidate": 0.034142138456002474,
+        "distance": 0.038552025476517496,
+        "delta": -0.038552025476517496,
+        "state": "ok"
+      },
+      {
+        "id": "diameter90",
+        "unit": "m",
+        "reference": 0.16737885622374457,
+        "candidate": 0.05939315020641633,
+        "distance": 0.10798570601732824,
+        "delta": -0.10798570601732824,
+        "state": "ok"
+      },
+      {
+        "id": "contrast",
+        "unit": "normalized",
+        "reference": 0.05522104672193802,
+        "candidate": 0.02293658258474651,
+        "distance": 0.03228446413719151,
+        "delta": -0.03228446413719151,
+        "state": "ok"
+      },
+      {
+        "id": "luminance",
+        "unit": "normalized",
+        "reference": 0.13507319443340252,
+        "candidate": 0.03532474237921675,
+        "distance": 0.09974845205418577,
+        "delta": -0.09974845205418577,
+        "state": "ok"
+      },
+      {
+        "id": "luminanceSD",
+        "unit": "normalized",
+        "reference": 0.04784777512901017,
+        "candidate": 0.04574507963996129,
+        "distance": 0.0021026954890488794,
+        "delta": -0.0021026954890488794,
+        "state": "ok"
+      },
+      {
+        "id": "heightRoughness",
+        "unit": "normalized",
+        "reference": -0.5269063274551498,
+        "candidate": null,
+        "distance": null,
+        "delta": null,
+        "state": "need"
+      },
+      {
+        "id": "roughness",
+        "unit": "normalized",
+        "reference": 0.5169847891447729,
+        "candidate": 0.5170000195503235,
+        "distance": 0.000015230405550625825,
+        "delta": 0.000015230405550625825,
+        "state": "ok"
+      },
+      {
+        "id": "roughnessSD",
+        "unit": "normalized",
+        "reference": 0.03336364492346346,
+        "candidate": 0,
+        "distance": 0.03336364492346346,
+        "delta": -0.03336364492346346,
+        "state": "ok"
+      },
+      {
+        "id": "step",
+        "unit": "m",
+        "reference": 0,
+        "candidate": 0.00018816214869730183,
+        "distance": 0.00018816214869730183,
+        "delta": 0.00018816214869730183,
+        "state": "ok"
+      },
+      {
+        "id": "size",
+        "unit": "m",
+        "reference": 0,
+        "candidate": 0.05108734443809059,
+        "distance": 0.05108734443809059,
+        "delta": 0.05108734443809059,
+        "state": "ok"
+      },
+      {
+        "id": "pitch",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.14074458386345515,
+        "distance": 0.14074458386345515,
+        "delta": 0.14074458386345515,
+        "state": "ok"
+      },
+      {
+        "id": "axis",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.18832336149485257,
+        "distance": 0.18832336149485257,
+        "delta": 0.18832336149485257,
+        "state": "ok"
+      },
+      {
+        "id": "area",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.6181640625,
+        "distance": 0.6181640625,
+        "delta": 0.6181640625,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.anisotropy",
+        "unit": "normalized",
+        "reference": 0.8901134324179769,
+        "candidate": 0.8451079556069844,
+        "distance": 0.04500547681099254,
+        "delta": -0.04500547681099254,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.lines0",
+        "unit": "normalized",
+        "reference": 0.7176659633523875,
+        "candidate": 0.7309042488963537,
+        "distance": 0.013238285543966222,
+        "delta": 0.013238285543966222,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.pitch0",
+        "unit": "m",
+        "reference": 0.1015625,
+        "candidate": 0.1015625,
+        "distance": 0,
+        "delta": 0,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.lines1",
+        "unit": "normalized",
+        "reference": 0.0009386640608031379,
+        "candidate": 0.0011083885166909497,
+        "distance": 0.00016972445588781177,
+        "delta": 0.00016972445588781177,
+        "state": "ok"
+      },
+      {
+        "id": "scale.height.micro",
+        "unit": "m",
+        "reference": 0.000485089036098508,
+        "candidate": 0.00046014387468295344,
+        "distance": 0.000024945161415554546,
+        "delta": -0.000024945161415554546,
+        "state": "ok"
+      },
+      {
+        "id": "scale.height.meso",
+        "unit": "m",
+        "reference": 0.0007087542967603022,
+        "candidate": 0.0005596307496438218,
+        "distance": 0.0001491235471164804,
+        "delta": -0.0001491235471164804,
+        "state": "ok"
+      },
+      {
+        "id": "scale.height.macro",
+        "unit": "m",
+        "reference": 0.0008094378522952015,
+        "candidate": 0.00027898088204303444,
+        "distance": 0.0005304569702521671,
+        "delta": -0.0005304569702521671,
+        "state": "ok"
+      },
+      {
+        "id": "scale.luminance.micro",
+        "unit": "normalized",
+        "reference": 0.02169106662786994,
+        "candidate": 0.007038612808013977,
+        "distance": 0.01465245381985596,
+        "delta": -0.01465245381985596,
+        "state": "ok"
+      },
+      {
+        "id": "scale.luminance.meso",
+        "unit": "normalized",
+        "reference": 0.030018700199460794,
+        "candidate": 0.019629943218080544,
+        "distance": 0.01038875698138025,
+        "delta": -0.01038875698138025,
+        "state": "ok"
+      },
+      {
+        "id": "scale.luminance.macro",
+        "unit": "normalized",
+        "reference": 0.030294964130636145,
+        "candidate": 0.04071529897053678,
+        "distance": 0.010420334839900635,
+        "delta": 0.010420334839900635,
+        "state": "ok"
+      },
+      {
+        "id": "scale.roughness.micro",
+        "unit": "normalized",
+        "reference": 0.019723653608965927,
+        "candidate": 0,
+        "distance": 0.019723653608965927,
+        "delta": -0.019723653608965927,
+        "state": "ok"
+      },
+      {
+        "id": "scale.roughness.meso",
+        "unit": "normalized",
+        "reference": 0.02495613417572358,
+        "candidate": 0,
+        "distance": 0.02495613417572358,
+        "delta": -0.02495613417572358,
+        "state": "ok"
+      },
+      {
+        "id": "scale.roughness.macro",
+        "unit": "normalized",
+        "reference": 0.01006487247290057,
+        "candidate": 0,
+        "distance": 0.01006487247290057,
+        "delta": -0.01006487247290057,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.roughnessContrast",
+        "unit": "normalized",
+        "reference": -0.03668510428969818,
+        "candidate": 0,
+        "distance": 0.03668510428969818,
+        "delta": 0.03668510428969818,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.luminanceRoughness",
+        "unit": "normalized",
+        "reference": -0.6855400849114515,
+        "candidate": null,
+        "distance": null,
+        "delta": null,
+        "state": "need"
+      },
+      {
+        "id": "pbr.normalTilt",
+        "unit": "rad",
+        "reference": 0.043536409063654365,
+        "candidate": 0.08072213135661571,
+        "distance": 0.03718572229296135,
+        "delta": 0.03718572229296135,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.tiltRoughness",
+        "unit": "normalized",
+        "reference": 0.6614305943088904,
+        "candidate": null,
+        "distance": null,
+        "delta": null,
+        "state": "need"
+      },
+      {
+        "id": "pbr.red",
+        "unit": "normalized",
+        "reference": 0.1534621088736691,
+        "candidate": 0.040947757355439846,
+        "distance": 0.11251435151822925,
+        "delta": -0.11251435151822925,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.green",
+        "unit": "normalized",
+        "reference": 0.13257083990322407,
+        "candidate": 0.03448444524460099,
+        "distance": 0.0980863946586231,
+        "delta": -0.0980863946586231,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.blue",
+        "unit": "normalized",
+        "reference": 0.1057130928979293,
+        "candidate": 0.02709105219453532,
+        "distance": 0.07862204070339397,
+        "delta": -0.07862204070339397,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.normalTV",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.71990966796875,
+        "distance": 0.71990966796875,
+        "delta": 0.71990966796875,
+        "state": "ok"
+      }
+    ]
+  },
+  "new": {
+    "seed": 101,
+    "digest": "1duvtdq526l1jhkdtiwcjf",
+    "sha256": "b32c44f7bc91d885d787f490fcc6385a08b28f640106ed009bf5d95d11852742",
+    "structure": {
+      "status": "pass",
+      "checks": [
+        {
+          "id": "tensor",
+          "status": "pass",
+          "error": 0.00006413892086979759,
+          "max": 0.18,
+          "delta": 0.00006413892086979759
+        },
+        {
+          "id": "polarity",
+          "status": "pass",
+          "error": 0,
+          "max": 0,
+          "delta": 0
+        },
+        {
+          "id": "lines0",
+          "status": "pass",
+          "error": 0.08654815954797579,
+          "max": 0.22,
+          "delta": 0.08654815954797579
+        },
+        {
+          "id": "pitch0",
+          "status": "pass",
+          "error": 0,
+          "max": 0.2,
+          "delta": 0
+        },
+        {
+          "id": "lines1",
+          "status": "pass",
+          "error": 0.0005371873129575258,
+          "max": 0.22,
+          "delta": -0.0005371873129575258
+        },
+        {
+          "id": "extraEdge1",
+          "status": "pass",
+          "error": 0,
+          "max": 0.7,
+          "delta": -0.006946011018320292
+        }
+      ]
+    },
+    "observed": {
+      "state": "ok",
+      "shape": [
+        128,
+        128
+      ],
+      "axes": [
+        {
+          "axis": "x",
+          "stepM": 0.0078125,
+          "lines": 0.8042141229003633,
+          "share": 0.9769371979585514,
+          "peak": 3.0318696116590798,
+          "r": [
+            0.32527298477341243,
+            0.00862151028358013,
+            -0.09410212200038306,
+            -0.0472811090454965,
+            -0.10341461899051108,
+            -0.049536234173059496
+          ],
+          "pitch": {
+            "cells": 13,
+            "m": 0.1015625,
+            "r": 0.4753227775375527,
+            "prominence": 0.5787373965280638
+          },
+          "peaks": [
+            {
+              "cells": 13,
+              "m": 0.1015625,
+              "r": 0.4753227775375527,
+              "prominence": 0.5787373965280638
+            },
+            {
+              "cells": 27,
+              "m": 0.2109375,
+              "r": 0.6176468932879996,
+              "prominence": 0.7167222215690683
+            },
+            {
+              "cells": 40,
+              "m": 0.3125,
+              "r": 0.5554811159349582,
+              "prominence": 0.6538329183962714
+            }
+          ]
+        },
+        {
+          "axis": "y",
+          "stepM": 0.0078125,
+          "lines": 0.00040147674784561205,
+          "share": 0.023062802041448706,
+          "peak": 0.06501622157456127,
+          "r": [
+            0.9840347068682981,
+            0.9420005023146598,
+            0.8276353933979674,
+            0.6527871612051979,
+            0.6315901360450915,
+            0.6152517375174765
+          ],
+          "pitch": null,
+          "peaks": []
+        }
+      ],
+      "normalDeg": 179.9958393093719,
+      "anisotropy": 0.8900705713562704,
+      "offsets": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "shift": null,
+      "skewness": -1.3420631578903381,
+      "kurtosis": 4.871218093457362
+    },
+    "primary": 0.000001223606523126277,
+    "secondary": 0.08657160315479497,
+    "texture": {
+      "height": 0.3010559370321507,
+      "luminance": 0.14085065164000543,
+      "roughness": 0.1403451215024449
+    },
+    "bands": 0.1940839033915337,
+    "pairs": [
+      0.03586672688476722,
+      0.23679803985248,
+      0.3542548712836352
+    ],
+    "relations": 0.20897321267362745,
+    "complete": true,
+    "rows": [
+      {
+        "id": "range",
+        "unit": "m",
+        "reference": 0.0032193915627431124,
+        "candidate": 0.0032206151692662386,
+        "distance": 0.000001223606523126277,
+        "delta": 0.000001223606523126277,
+        "state": "ok"
+      },
+      {
+        "id": "diameter10",
+        "unit": "m",
+        "reference": 0.02171294209395014,
+        "candidate": 0.012466946262544772,
+        "distance": 0.009245995831405366,
+        "delta": -0.009245995831405366,
+        "state": "ok"
+      },
+      {
+        "id": "diameter50",
+        "unit": "m",
+        "reference": 0.07269416393251997,
+        "candidate": 0.034142138456002474,
+        "distance": 0.038552025476517496,
+        "delta": -0.038552025476517496,
+        "state": "ok"
+      },
+      {
+        "id": "diameter90",
+        "unit": "m",
+        "reference": 0.16737885622374457,
+        "candidate": 0.05965038192798522,
+        "distance": 0.10772847429575935,
+        "delta": -0.10772847429575935,
+        "state": "ok"
+      },
+      {
+        "id": "contrast",
+        "unit": "normalized",
+        "reference": 0.05522104672193802,
+        "candidate": 0.04304368332226252,
+        "distance": 0.012177363399675498,
+        "delta": -0.012177363399675498,
+        "state": "ok"
+      },
+      {
+        "id": "luminance",
+        "unit": "normalized",
+        "reference": 0.13507319443340252,
+        "candidate": 0.13429107903874474,
+        "distance": 0.0007821153946577786,
+        "delta": -0.0007821153946577786,
+        "state": "ok"
+      },
+      {
+        "id": "luminanceSD",
+        "unit": "normalized",
+        "reference": 0.04784777512901017,
+        "candidate": 0.04451309694112791,
+        "distance": 0.003334678187882266,
+        "delta": -0.003334678187882266,
+        "state": "ok"
+      },
+      {
+        "id": "heightRoughness",
+        "unit": "normalized",
+        "reference": -0.5269063274551498,
+        "candidate": -0.6577483855561149,
+        "distance": 0.13084205810096516,
+        "delta": -0.13084205810096516,
+        "state": "ok"
+      },
+      {
+        "id": "roughness",
+        "unit": "normalized",
+        "reference": 0.5169847891447729,
+        "candidate": 0.5154473799957546,
+        "distance": 0.0015374091490182318,
+        "delta": -0.0015374091490182318,
+        "state": "ok"
+      },
+      {
+        "id": "roughnessSD",
+        "unit": "normalized",
+        "reference": 0.03336364492346346,
+        "candidate": 0.02854611393932207,
+        "distance": 0.004817530984141394,
+        "delta": -0.004817530984141394,
+        "state": "ok"
+      },
+      {
+        "id": "step",
+        "unit": "m",
+        "reference": 0,
+        "candidate": 0.000001223606523126277,
+        "distance": 0.000001223606523126277,
+        "delta": 0.000001223606523126277,
+        "state": "ok"
+      },
+      {
+        "id": "size",
+        "unit": "m",
+        "reference": 0,
+        "candidate": 0.0518421652012274,
+        "distance": 0.0518421652012274,
+        "delta": 0.0518421652012274,
+        "state": "ok"
+      },
+      {
+        "id": "pitch",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.15147442218883037,
+        "distance": 0.15147442218883037,
+        "delta": 0.15147442218883037,
+        "state": "ok"
+      },
+      {
+        "id": "axis",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.08657160315479497,
+        "distance": 0.08657160315479497,
+        "delta": 0.08657160315479497,
+        "state": "ok"
+      },
+      {
+        "id": "area",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.064208984375,
+        "distance": 0.064208984375,
+        "delta": 0.064208984375,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.anisotropy",
+        "unit": "normalized",
+        "reference": 0.8901134324179769,
+        "candidate": 0.8900705713562704,
+        "distance": 0.00004286106170647841,
+        "delta": -0.00004286106170647841,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.lines0",
+        "unit": "normalized",
+        "reference": 0.7176659633523875,
+        "candidate": 0.8042141229003633,
+        "distance": 0.08654815954797579,
+        "delta": 0.08654815954797579,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.pitch0",
+        "unit": "m",
+        "reference": 0.1015625,
+        "candidate": 0.1015625,
+        "distance": 0,
+        "delta": 0,
+        "state": "ok"
+      },
+      {
+        "id": "geometry.lines1",
+        "unit": "normalized",
+        "reference": 0.0009386640608031379,
+        "candidate": 0.00040147674784561205,
+        "distance": 0.0005371873129575258,
+        "delta": -0.0005371873129575258,
+        "state": "ok"
+      },
+      {
+        "id": "scale.height.micro",
+        "unit": "m",
+        "reference": 0.000485089036098508,
+        "candidate": 0.0005481654095661348,
+        "distance": 0.0000630763734676268,
+        "delta": 0.0000630763734676268,
+        "state": "ok"
+      },
+      {
+        "id": "scale.height.meso",
+        "unit": "m",
+        "reference": 0.0007087542967603022,
+        "candidate": 0.0006578713236973921,
+        "distance": 0.00005088297306291012,
+        "delta": -0.00005088297306291012,
+        "state": "ok"
+      },
+      {
+        "id": "scale.height.macro",
+        "unit": "m",
+        "reference": 0.0008094378522952015,
+        "candidate": 0.0003202975044903199,
+        "distance": 0.0004891403478048816,
+        "delta": -0.0004891403478048816,
+        "state": "ok"
+      },
+      {
+        "id": "scale.luminance.micro",
+        "unit": "normalized",
+        "reference": 0.02169106662786994,
+        "candidate": 0.02001727217536098,
+        "distance": 0.0016737944525089601,
+        "delta": -0.0016737944525089601,
+        "state": "ok"
+      },
+      {
+        "id": "scale.luminance.meso",
+        "unit": "normalized",
+        "reference": 0.030018700199460794,
+        "candidate": 0.03250073254349941,
+        "distance": 0.0024820323440386156,
+        "delta": 0.0024820323440386156,
+        "state": "ok"
+      },
+      {
+        "id": "scale.luminance.macro",
+        "unit": "normalized",
+        "reference": 0.030294964130636145,
+        "candidate": 0.02290037113419076,
+        "distance": 0.0073945929964453865,
+        "delta": -0.0073945929964453865,
+        "state": "ok"
+      },
+      {
+        "id": "scale.roughness.micro",
+        "unit": "normalized",
+        "reference": 0.019723653608965927,
+        "candidate": 0.018427674803359446,
+        "distance": 0.0012959788056064805,
+        "delta": -0.0012959788056064805,
+        "state": "ok"
+      },
+      {
+        "id": "scale.roughness.meso",
+        "unit": "normalized",
+        "reference": 0.02495613417572358,
+        "candidate": 0.02003325777498259,
+        "distance": 0.004922876400740989,
+        "delta": -0.004922876400740989,
+        "state": "ok"
+      },
+      {
+        "id": "scale.roughness.macro",
+        "unit": "normalized",
+        "reference": 0.01006487247290057,
+        "candidate": 0.008600581683786494,
+        "distance": 0.0014642907891140762,
+        "delta": -0.0014642907891140762,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.roughnessContrast",
+        "unit": "normalized",
+        "reference": -0.03668510428969818,
+        "candidate": -0.043891528523521406,
+        "distance": 0.007206424233823228,
+        "delta": -0.007206424233823228,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.luminanceRoughness",
+        "unit": "normalized",
+        "reference": -0.6855400849114515,
+        "candidate": -0.5244731484432631,
+        "distance": 0.16106693646818837,
+        "delta": 0.16106693646818837,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.normalTilt",
+        "unit": "rad",
+        "reference": 0.043536409063654365,
+        "candidate": 0.09811740577679853,
+        "distance": 0.05458099671314417,
+        "delta": 0.05458099671314417,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.tiltRoughness",
+        "unit": "normalized",
+        "reference": 0.6614305943088904,
+        "candidate": 0.3590156535459468,
+        "distance": 0.3024149407629436,
+        "delta": -0.3024149407629436,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.red",
+        "unit": "normalized",
+        "reference": 0.1534621088736691,
+        "candidate": 0.15263384982495096,
+        "distance": 0.0008282590487181385,
+        "delta": -0.0008282590487181385,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.green",
+        "unit": "normalized",
+        "reference": 0.13257083990322407,
+        "candidate": 0.13179349139625193,
+        "distance": 0.000777348506972142,
+        "delta": -0.000777348506972142,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.blue",
+        "unit": "normalized",
+        "reference": 0.1057130928979293,
+        "candidate": 0.10501963324688256,
+        "distance": 0.0006934596510467378,
+        "delta": -0.0006934596510467378,
+        "state": "ok"
+      },
+      {
+        "id": "pbr.normalTV",
+        "unit": "normalized",
+        "reference": 0,
+        "candidate": 0.62542724609375,
+        "distance": 0.62542724609375,
+        "delta": 0.62542724609375,
+        "state": "ok"
+      }
+    ]
+  },
+  "document": "01d2a304c7e6a6127fb31327ea1f8bad7bbc12062e5fe3c10c6d9edb5b72dbd1",
+  "size": 5390
+}

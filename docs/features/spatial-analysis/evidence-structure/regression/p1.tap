@@ -1,0 +1,114 @@
+TAP version 13
+# {"test":"A16","seam":{"boundary":0.25,"interior":0.003968253968253968,"gradient":16,"ratio":63},"pitchM":[0.125,null],"grainM2":0.006103515625,"lengthM":0.375}
+# {"test":"A16","plan":"5d2d7b1153d44034f5ba43a192cc23d78d398e0f28c158410b19b4f9a5782b9f","rough":{"counts":[3276,3276],"cutM":[-0.009976540692150593,0.006454739253968],"excluded":0,"mass":4,"means":[0.8615492433309555,0.8565886269013087],"missing":0,"n":16384,"region":[[0,0],[128,128]],"role":"roughness","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":-0.004960616429646847},"y":{"counts":[3276,3276],"cutM":[-0.009976540692150593,0.006454739253968],"excluded":0,"mass":4,"means":[0.23735198386750378,0.264094490651155],"missing":0,"n":16384,"region":[[0,0],[128,128]],"role":"luminance","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":0.0267425067836512},"nr":{"counts":[3276,3276],"cutM":[-0.009976540692150593,0.006454739253968],"excluded":0,"mass":4,"means":[0.02082017947082189,0.012090056524135228],"missing":0,"n":16384,"region":[[0,0],[128,128]],"role":"normalY","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":-0.008730122946686661},"reduced":{"counts":[2621,2621],"cutM":[-0.005041830241680145,0.00825063232332468],"excluded":3276,"mass":3.2001953125,"means":[0.8581607164612529,0.857294410433036],"missing":0,"n":13108,"region":[[0,0],[128,128]],"role":"roughness","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":-0.0008663060282169122},"variation":{"state":"ok","channel":{"datum":"local","encoding":"linear","evidence":"measured","precision":"f64","quantity":"ratio","role":"roughness","unit":"normalized"},"stamp":{"at":0,"clock":"static","commit":"5d84bb0ab4e9ed647dbcbb1d12a44a8db6ca32e2","content":"3ecc112e12808c000881483a676800249f02eecbcb7bbe4d957f170c3ed3a8a3","generation":0,"originRevision":0,"owner":"static","revision":0,"scope":"static"},"kind":"variation","offsetM":[0.015625,0],"variogram":0.00013954825674214247,"count":16256},"slope":{"edges":[0,0.5,1,10,100],"mass":[2.93017578125,0.851806640625,0.093994140625,0],"below":0,"above":0}}
+# Subtest: A16 / repeat versus open texture / calibrated seam, grain area and crack length
+ok 1 - A16 / repeat versus open texture / calibrated seam, grain area and crack length
+  ---
+  duration_ms: 66.740458
+  type: 'test'
+  ...
+# Subtest: A16 / tangent frame / signed azimuth, pole mass and fractional coverage
+ok 2 - A16 / tangent frame / signed azimuth, pole mass and fractional coverage
+  ---
+  duration_ms: 15.108459
+  type: 'test'
+  ...
+# Subtest: A16 / PH04 / one profile with registered channels, validity-dependent cuts and missing conventions
+ok 3 - A16 / PH04 / one profile with registered channels, validity-dependent cuts and missing conventions
+  ---
+  duration_ms: 3807.531917
+  type: 'test'
+  ...
+# Subtest: A12 / line, T and ring / length-preserving graph contraction and forks
+ok 4 - A12 / line, T and ring / length-preserving graph contraction and forks
+  ---
+  duration_ms: 8.181667
+  type: 'test'
+  ...
+# Subtest: A12 / cross, point and diagonals / enumerate opening, closing, exposure and distances
+ok 5 - A12 / cross, point and diagonals / enumerate opening, closing, exposure and distances
+  ---
+  duration_ms: 1.085708
+  type: 'test'
+  ...
+# Subtest: A12 / physical derivatives / polynomial Hessian, axial symmetry and flat patches
+ok 6 - A12 / physical derivatives / polynomial Hessian, axial symmetry and flat patches
+  ---
+  duration_ms: 1.281709
+  type: 'test'
+  ...
+# Subtest: A13 / shrinking the 56-cycle axis / binomial low pass and no invented high frequencies
+ok 7 - A13 / shrinking the 56-cycle axis / binomial low pass and no invented high frequencies
+  ---
+  duration_ms: 50.301416
+  type: 'test'
+  ...
+# Subtest: A13 / coarse structure / overlap, Haar energy, rectangular window and finite scaling range
+ok 8 - A13 / coarse structure / overlap, Haar energy, rectangular window and finite scaling range
+  ---
+  duration_ms: 1.050875
+  type: 'test'
+  ...
+# Subtest: A14 / sampled height / westward flow, unresolved outlets and previous relief
+ok 9 - A14 / sampled height / westward flow, unresolved outlets and previous relief
+  ---
+  duration_ms: 4.61925
+  type: 'test'
+  ...
+# Subtest: A15 / 16 points / independent distance enumeration and rendering compatibility
+ok 10 - A15 / 16 points / independent distance enumeration and rendering compatibility
+  ---
+  duration_ms: 17.60575
+  type: 'test'
+  ...
+# Subtest: A15 / radius edges and overlapping projections / stable ties, occupancy, diversity and competition
+ok 11 - A15 / radius edges and overlapping projections / stable ties, occupancy, diversity and competition
+  ---
+  duration_ms: 0.903375
+  type: 'test'
+  ...
+# Subtest: A16 / wrap seam and local repetition / disconnect the first column
+ok 12 - A16 / wrap seam and local repetition / disconnect the first column
+  ---
+  duration_ms: 20.833458
+  type: 'test'
+  ...
+# Subtest: A13 / bounded and estimated evidence / use only certified ranges for early decisions
+ok 13 - A13 / bounded and estimated evidence / use only certified ranges for early decisions
+  ---
+  duration_ms: 8.730666
+  type: 'test'
+  ...
+# {"id":"A13","coverage":[{"line":167,"id":"A13","section":"보충","name":"Progressive Analysis"},{"line":144,"id":"A13","section":"19","name":"Progressive Evaluation"}],"unit":"verdict, stages, declared cost","actual":["fail",1,1],"expected":["fail",1,1],"maxError":0}
+# {"id":"A13","coverage":[{"line":167,"id":"A13","section":"보충","name":"Progressive Analysis"},{"line":144,"id":"A13","section":"19","name":"Progressive Evaluation"}],"unit":"verdict, stages, declared cost","actual":["fail",2,2],"expected":["fail",2,2],"maxError":0}
+# {"id":"A13","coverage":[{"line":167,"id":"A13","section":"보충","name":"Progressive Analysis"},{"line":144,"id":"A13","section":"19","name":"Progressive Evaluation"}],"unit":"verdict, stages, declared cost","actual":["fail",2,2],"expected":["fail",2,2],"maxError":0}
+# Subtest: A13 / matched fields / preserve physical support and refuse to invent missing frequencies
+ok 14 - A13 / matched fields / preserve physical support and refuse to invent missing frequencies
+  ---
+  duration_ms: 3.879625
+  type: 'test'
+  ...
+# {"id":"A13","coverage":[{"line":167,"id":"A13","section":"보충","name":"다중 스케일·다중 필드"}],"unit":"matched samples, m², Pearson","actual":[4,4,-1],"expected":[4,4,-1],"maxError":0}
+# {"id":"A13","coverage":[{"line":167,"id":"A13","section":"보충","name":"다중 스케일·다중 필드"}],"unit":"matched samples, m², Pearson","actual":[2,4,-1],"expected":[2,4,-1],"maxError":0}
+# Subtest: A14 · terrain provider, west half and same physical area at two spacings
+ok 15 - A14 · terrain provider, west half and same physical area at two spacings
+  ---
+  duration_ms: 16.346334
+  type: 'test'
+  ...
+# Subtest: A12 / graph, direction and seam / constant and T-junction
+ok 16 - A12 / graph, direction and seam / constant and T-junction
+  ---
+  duration_ms: 10.580541
+  type: 'test'
+  ...
+# {"id":"A12","coverage":[{"line":51,"id":"A12","section":"4.1","name":"Graph"},{"line":62,"id":"A12","section":"7.2","name":"Structural"},{"line":142,"id":"A12","section":"19","name":"Topology & Connectivity"},{"line":142,"id":"A12","section":"19","name":"Orientation Analysis"}],"unit":"branches, unit, flat status","actual":[1,"count","constant"],"expected":[1,"count","constant"],"maxError":0}
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5242.934

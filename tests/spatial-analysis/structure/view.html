@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+  />
+  <title>Everlight · 생성한 구조 비교</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --muted: #b8c5c0;
+      --line: #3a4942;
+      --gold: #e8c180;
+      --teal: #a1e4c9;
+      --bad: #ffa887;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #121915;
+      color: #f4f5ee;
+      font:
+        16px/1.55 -apple-system,
+        BlinkMacSystemFont,
+        'Apple SD Gothic Neo',
+        sans-serif;
+      word-break: keep-all;
+    }
+    main {
+      max-width: 1190px;
+      width: 93%;
+      margin: 26px auto 52px;
+    }
+    header,
+    nav,
+    .flex,
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      font: 600 13px monospace;
+      color: var(--gold);
+      border-bottom: 1px solid var(--line);
+      padding: 0 0 16px;
+      letter-spacing: 1.2px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      margin-top: 20px;
+      font-size: clamp(26px, 3.5vw, 38px);
+      letter-spacing: -1.3px;
+    }
+    p,
+    small,
+    dt {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    nav {
+      margin: 19px 0;
+    }
+    .buttons {
+      justify-content: flex-start;
+      gap: 4px;
+    }
+    button {
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 7px 13px;
+      color: var(--muted);
+      border: 1px solid transparent;
+      background: #212d27;
+      border-radius: 6px;
+    }
+    button[aria-pressed='true'] {
+      background: var(--teal);
+      color: #112820;
+      font-weight: 650;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: var(--gold);
+    }
+    h2 {
+      font-size: 17px;
+      letter-spacing: -0.1px;
+    }
+    #target {
+      font-size: 14px;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    #samples {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    article {
+      background: #1c2621;
+      border-top: 2px solid var(--line);
+      padding: 13px;
+      border-radius: 3px;
+    }
+    article:last-child {
+      border-color: var(--teal);
+      background: #1c3027;
+    }
+    h3 {
+      font-size: 16px;
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      margin: 9px 0 12px;
+      background: #131c17;
+      border-radius: 2px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 3px;
+      margin: 0;
+      align-items: baseline;
+    }
+    dt,
+    dd {
+      font-size: 13px;
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .tag {
+      color: var(--gold);
+      font-size: 12px;
+    }
+    .warn {
+      color: var(--bad);
+    }
+    .good {
+      color: var(--teal);
+    }
+    #story {
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
+    }
+    #story p {
+      color: #e2ede7;
+      margin-top: 5px;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--gold);
+      margin-top: 8px;
+      width: fit-content;
+    }
+    #detail {
+      color: #e2ede7;
+    }
+    code {
+      color: var(--teal);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    footer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    a {
+      color: var(--teal);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    @media (max-width: 950px) {
+      #samples {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      main {
+        margin-top: 16px;
+      }
+      header {
+        font-size: 11px;
+      }
+      article {
+        padding: 9px;
+      }
+      #samples {
+        gap: 9px;
+      }
+      button {
+        padding: 6px 9px;
+      }
+      dd,
+      dt {
+        font-size: 12px;
+      }
+      dl {
+        display: block;
+      }
+      dd {
+        text-align: left;
+        font-size: 14px;
+        margin-bottom: 5px;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      .flex {
+        gap: 3px;
+      }
+      article .flex {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+  <main>
+    <header><span>EVERLIGHT　/　SPATIAL ANALYSIS</span><span>04A + 구조 관측 실험</span></header>
+    <h1>생성 함수가 만든 구조 비교</h1>
+    <p>
+      같은 원본을 보고 독립적으로 만든 시편입니다. 원본은 집계값으로만 표시합니다. 새 골격은 6종 모두
+      구조 검사를 통과했지만 기존 B의 주 오차가 커져 채택을 보류했습니다.
+    </p>
+    <nav>
+      <div id="materials" class="buttons" role="group" aria-label="재질"></div>
+      <div id="light" class="buttons" role="group" aria-label="관측 방식"></div>
+    </nav>
+    <div class="flex">
+      <h2 id="id"></h2>
+      <span id="target"></span>
+    </div>
+    <section id="samples" aria-live="polite"></section>
+    <section id="story">
+      <div class="flex">
+        <h2>함수를 고르기 전 AI가 세운 가설</h2>
+        <a id="download" download>생성 IR 저장</a>
+      </div>
+      <p id="hypothesis"></p>
+      <code id="ops"></code>
+      <details>
+        <summary>다른 가설과 함수 선택 근거 보기</summary>
+        <p id="alternative"></p>
+        <p id="falsifier"></p>
+        <p id="reason"></p>
+        <p id="prediction"></p>
+      </details>
+    </section>
+    <p id="detail"></p>
+    <footer>
+      <p>
+        시드 101에서 얻은 결과입니다. 직선 지지율은 X·Y축 방향 변화가 수직 방향 전체에 걸쳐 유지되는
+        비율입니다. 간격의 단위는 표본 칸이며 — 표시는 미확정을 뜻합니다. 높이 보기에서는 시편별 평균 ±3
+        표준편차를 흑백으로 표시합니다.
+      </p>
+      <p>
+        기존 주·보조 오차는 작을수록 좋습니다. 새 구조 기준은 방향, 직선, 반복 등 일부 특성만 확인합니다.
+        04A에는 사후 적용했습니다. C의 기각 시편은 진단용으로 남겼습니다. 시각 품질과 비용의 우열은
+        판정하지 않았습니다.
+      </p>
+    </footer>
+  </main>
+  <script>
+    const data = /*DATA*/ null
+    const $ = (id) => document.getElementById(id)
+    const materials = [
+      ['brown_planks_03', '나무판'],
+      ['brick_4', '벽돌'],
+      ['sand_01', '모래'],
+      ['brown_mud', '흙'],
+      ['concrete_floor', '콘크리트'],
+      ['rock_01', '암석'],
+    ]
+    const modes = ['사광', '확산광', '구체', '높이']
+    const terms = {
+      axis: '방향 TV',
+      step: '높이 폭',
+      size: '입자 지름',
+      pitch: '상관 MAE',
+      area: '면적률',
+    }
+    const name = { A: 'A · 시각', B: 'B · 수치', C: 'C · 수치 후 확인', current: '구조 우선' }
+    let current = 0,
+      light = 3
+    const fmt = (k, x) =>
+      x == null ? '—' : ['size', 'step'].includes(k) ? (1000 * x).toFixed(3) + ' mm' : x.toFixed(4)
+    const row = (a, b, cls = '') => '<dt>' + a + '</dt><dd class="' + cls + '">' + b + '</dd>'
+    const pair = (xs, n) => (xs ? xs.map((x) => (x == null ? '—' : x.toFixed(n))).join(' / ') : '—')
+    function draw() {
+      const [id, label] = materials[current],
+        r = data.find((x) => x.id === id)
+      $('id').textContent = label + '　·　' + id
+      $('target').textContent =
+        '원본 지지율 X / Y　' + pair(r.reference.support, 3) + '　　간격　' + pair(r.reference.pitch, 0)
+      $('samples').replaceChildren()
+      for (const k of ['A', 'B', 'C', 'current']) {
+        const x = r[k],
+          card = document.createElement('article')
+        const tag = x.decision === 'reject' ? '기각' : k === 'current' ? '검산용' : '유지'
+        const check = { pass: '통과', need: '미확정', fail: '미달' }[x.status]
+        const better = x.errors[r.primary] <= r.B.errors[r.primary]
+        card.innerHTML =
+          '<div class="flex"><h3>' +
+          name[k] +
+          '</h3><span class="tag">' +
+          x.run +
+          ' · ' +
+          tag +
+          '</span></div><img><dl>' +
+          row('직선 지지율', pair(x.support, 3)) +
+          row('반복 간격', pair(x.pitch, 0)) +
+          row('구조 검사', check, x.status === 'pass' ? 'good' : 'warn') +
+          row(
+            '주 · ' + terms[r.primary],
+            fmt(r.primary, x.errors[r.primary]),
+            k === 'current' && !better ? 'warn' : '',
+          ) +
+          row('보조 · ' + terms[r.independent], fmt(r.independent, x.errors[r.independent])) +
+          '</dl>'
+        const img = card.querySelector('img')
+        img.src = x.views[light]
+        img.alt = label + ' ' + name[k] + ' ' + modes[light]
+        $('samples').append(card)
+      }
+      $('hypothesis').textContent = r.hypothesis
+      $('alternative').textContent = '대안　' + r.alternative
+      $('falsifier').textContent = '구별할 관측　' + r.falsifier
+      $('reason').textContent = '선택 근거　' + r.reason
+      $('prediction').textContent = '골격의 예상 결과　' + r.prediction
+      $('ops').textContent = '골격에 사용한 함수　' + r.ops.join('　')
+      $('download').href = 'ir/' + r.current.run + '.json'
+      $('detail').textContent =
+        '기존 B에서 구조 우선으로 바꾸면 ' +
+        terms[r.primary] +
+        ' 오차는 ' +
+        fmt(r.primary, r.B.errors[r.primary]) +
+        '에서 ' +
+        fmt(r.primary, r.current.errors[r.primary]) +
+        '로, ' +
+        terms[r.independent] +
+        ' 오차는 ' +
+        fmt(r.independent, r.B.errors[r.independent]) +
+        '에서 ' +
+        fmt(r.independent, r.current.errors[r.independent]) +
+        '로 변합니다.'
+      for (const [key, i] of [
+        ['materials', current],
+        ['light', light],
+      ])
+        [...$(key).children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
+    }
+    function buttons(id, values, select) {
+      values.forEach((x, i) => {
+        const b = document.createElement('button')
+        b.textContent = x
+        b.onclick = () => {
+          select(i)
+          draw()
+        }
+        $(id).append(b)
+      })
+    }
+    buttons(
+      'materials',
+      materials.map((x) => x[1]),
+      (i) => {
+        current = i
+      },
+    )
+    buttons('light', modes, (i) => {
+      light = i
+    })
+    draw()
+  </script>
+</html>

@@ -1,0 +1,93 @@
+{
+  "policy": "(version 1)(allow default)(deny network*)(deny file-write*)",
+  "node": "v24.18.0",
+  "kernel": "013e11e8395e8d68d10e4718f06733c7edae7c865ef911ed5e533ffb3c1a9f39",
+  "runtimeBytes": 1375748,
+  "checks": [
+    "unlisted read denied",
+    "no write permission",
+    "socket blocked",
+    "4 x 262144 bytes",
+    "exact digest"
+  ],
+  "passes": [
+    {
+      "run": "s01",
+      "choice": 3,
+      "decision": "keep",
+      "inputs": [
+        "cpu.js",
+        "declaration.json"
+      ],
+      "digest": "0il8gfihbok1gh1v4ysbho",
+      "bytes": 1048576,
+      "documentBytes": 1996,
+      "sha256": "1fd1b182837a4d2ab958397e2c8ff32c38f201e09fc27e71efe883affd0f108a"
+    },
+    {
+      "run": "s02",
+      "choice": 3,
+      "decision": "keep",
+      "inputs": [
+        "cpu.js",
+        "declaration.json"
+      ],
+      "digest": "2atqu4apee507rjmxrmcoh",
+      "bytes": 1048576,
+      "documentBytes": 1635,
+      "sha256": "f3aa0781d9e530f8294c150524218aa486ae3653b63105285141f5d11d269dd0"
+    },
+    {
+      "run": "s03",
+      "choice": 3,
+      "decision": "keep",
+      "inputs": [
+        "cpu.js",
+        "declaration.json"
+      ],
+      "digest": "23a618vs8a50jf66wwn22p",
+      "bytes": 1048576,
+      "documentBytes": 2172,
+      "sha256": "8584705f19f39d621c46e2df77d07e4e5ad1d8d3c6eb230128ab864b183d5f4d"
+    },
+    {
+      "run": "s04",
+      "choice": 3,
+      "decision": "keep",
+      "inputs": [
+        "cpu.js",
+        "declaration.json"
+      ],
+      "digest": "0gnesn3ng852ezi58mbm3g",
+      "bytes": 1048576,
+      "documentBytes": 1755,
+      "sha256": "8ed4368dbbd1f9091e7256f37a453fe0632d4b7672fa4a7768e6ed4b80eb7f7c"
+    },
+    {
+      "run": "s05",
+      "choice": 4,
+      "decision": "keep",
+      "inputs": [
+        "cpu.js",
+        "declaration.json"
+      ],
+      "digest": "06e8mt2gbfm06pmuhrtm1j",
+      "bytes": 1048576,
+      "documentBytes": 2041,
+      "sha256": "9184e9f766b67dc89dad5b9c55f8679124a6f03a4de8688a1144cf27ac4e23a0"
+    },
+    {
+      "run": "s06",
+      "choice": 3,
+      "decision": "keep",
+      "inputs": [
+        "cpu.js",
+        "declaration.json"
+      ],
+      "digest": "26hnae4wcgs0pspw1lecvt",
+      "bytes": 1048576,
+      "documentBytes": 1928,
+      "sha256": "37f69334c8e098b20ba1ac77b91d447de2c3e6944107d5b9dcf443cf479ade34"
+    }
+  ]
+}

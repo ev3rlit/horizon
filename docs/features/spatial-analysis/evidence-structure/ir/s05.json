@@ -1,0 +1,233 @@
+{
+  "bundle": {
+    "kind": "material.bundle",
+    "version": 1,
+    "graph": {
+      "kind": "material.graph",
+      "version": 1,
+      "source": {
+        "kind": "rendering.source",
+        "version": 1,
+        "id": "neutral",
+        "program": {
+          "version": 1,
+          "compose": [
+            {
+              "use": "room@1",
+              "options": {}
+            },
+            {
+              "use": "finish@1",
+              "options": {
+                "id": "neutral",
+                "body": {
+                  "version": 1,
+                  "compose": [
+                    {
+                      "use": "transform@1",
+                      "options": {
+                        "as": "orientation",
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "angle": 0.13,
+                        "offsetM": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "use": "transform@1",
+                      "options": {
+                        "as": "stretch",
+                        "at": {
+                          "ref": "orientation",
+                          "port": "value"
+                        },
+                        "scale": [
+                          0.87,
+                          1.1
+                        ],
+                        "angle": 0,
+                        "offsetM": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "reliefNoise",
+                        "at": {
+                          "ref": "stretch",
+                          "port": "value"
+                        },
+                        "sizeM": 0.14,
+                        "basis": "simplex",
+                        "octaves": 3,
+                        "gain": 0.48,
+                        "lacunarity": 2,
+                        "seed": 101
+                      }
+                    },
+                    {
+                      "use": "power@1",
+                      "options": {
+                        "as": "uneven",
+                        "from": {
+                          "ref": "reliefNoise",
+                          "port": "value"
+                        },
+                        "exponent": 0.78
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "variation",
+                        "basis": "value",
+                        "sizeM": 0.067,
+                        "octaves": 1,
+                        "seedOffset": 13,
+                        "seed": 101
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "inverse",
+                        "from": {
+                          "ref": "uneven",
+                          "port": "value"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          1,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "tone",
+                        "base": {
+                          "ref": "variation",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "inverse",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.075
+                      }
+                    },
+                    {
+                      "use": "pigment@1",
+                      "options": {
+                        "as": "surface",
+                        "dark": [
+                          0.32,
+                          0.196,
+                          0.103
+                        ],
+                        "light": [
+                          0.438,
+                          0.282,
+                          0.16
+                        ],
+                        "mask": {
+                          "ref": "tone",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "surface@1",
+                      "options": {
+                        "as": "base",
+                        "color": {
+                          "ref": "surface",
+                          "port": "value"
+                        },
+                        "roughness": 0.833483,
+                        "metallic": 0,
+                        "depthM": 0.006,
+                        "relief": {
+                          "ref": "uneven",
+                          "port": "value"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "out": {
+                  "ref": "base",
+                  "port": "value"
+                }
+              }
+            }
+          ]
+        },
+        "bindings": []
+      },
+      "finish": "neutral",
+      "definitions": []
+    },
+    "definitions": [],
+    "host": [
+      {
+        "use": "blend@1",
+        "revision": "1"
+      },
+      {
+        "use": "finish@1",
+        "revision": "1"
+      },
+      {
+        "use": "noise@1",
+        "revision": "1"
+      },
+      {
+        "use": "pigment@1",
+        "revision": "1"
+      },
+      {
+        "use": "power@1",
+        "revision": "1"
+      },
+      {
+        "use": "remap@1",
+        "revision": "1"
+      },
+      {
+        "use": "room@1",
+        "revision": "1"
+      },
+      {
+        "use": "surface@1",
+        "revision": "1"
+      },
+      {
+        "use": "transform@1",
+        "revision": "1"
+      }
+    ],
+    "digest": "06e8mt2gbfm06pmuhrtm1j"
+  },
+  "render": {
+    "width": 128,
+    "height": 128,
+    "extentM": [
+      2.0799996852874756,
+      2.0799996852874756
+    ]
+  }
+}

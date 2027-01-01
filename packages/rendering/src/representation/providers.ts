@@ -114,7 +114,12 @@ export const standard = Object.freeze({
         ],
         conditions: { ...inputs[0].conditions, ...conditions },
         bounds,
-        lost: ['sampleId', 'sourceId', 'surfaceHit'],
+        lost: [
+          'sampleId',
+          'sourceId',
+          'surfaceHit',
+          ...['face', 'topology'].filter((channel) => inputs[0].provides.includes(channel)),
+        ],
       }
     },
     (options, [samples], { supply }) => {

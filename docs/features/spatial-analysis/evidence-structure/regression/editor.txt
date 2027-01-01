@@ -1,0 +1,57 @@
+{
+  browser: '159.0.8154.113',
+  input: [ '전체', '서쪽 절반' ],
+  views: [
+    [ '높이별 차이', '2', '0,0,5,10', 0 ],
+    [ '관측값 지도', '2', '0,0,5,10', 50 ],
+    [ '관측값 분포', '2', '0,0,5,10', 16 ],
+    [ '연결 그래프', '2', '0,0,5,10', 3 ]
+  ],
+  output: 'moisture · D -0.400000 · 목표 0 · 오차 -0.400000 · 50셀',
+  denial: '상세 조회 권한 없음',
+  records: [
+    [ 'read', [Array] ],
+    [ 'read-value', [Array] ],
+    [ 'read-value', [Array] ],
+    [ 'ready', 1 ],
+    [ 'read', [Array] ],
+    [ 'read-value', [Array] ],
+    [ 'read-value', [Array] ],
+    [ 'ready', 2 ],
+    [ 'publish', 2, -0.3999999999999999 ],
+    [ 'resume' ],
+    [ 'revoke' ]
+  ],
+  projections: [
+    {
+      mode: 'error',
+      stamp: [Array],
+      label: '오차 지도',
+      initial: 0.44999999999999996,
+      adjusted: -0.050000000000000044
+    },
+    {
+      mode: 'vector',
+      stamp: [Array],
+      label: '기울기 벡터',
+      count: 24,
+      first: [Array]
+    },
+    { mode: 'contour', stamp: [Array], label: '등고선', levels: [Array] },
+    { mode: 'compare', stamp: [Array], label: '집단 비교', rows: [Array] },
+    {
+      mode: 'spectrum',
+      stamp: [Array],
+      label: '전력 스펙트럼',
+      reason: '5 × 10 영역은 FFT를 지원하지 않습니다. 두 변의 길이가 각각 2의 거듭제곱이어야 합니다.'
+    },
+    {
+      mode: 'spectrum',
+      stamp: [Array],
+      bins: 64,
+      total: 0.0525,
+      DC: 0,
+      records: [Array]
+    }
+  ]
+}

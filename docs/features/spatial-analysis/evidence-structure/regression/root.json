@@ -1,0 +1,188 @@
+{
+  "checkout": "d39dee90 + workspace changes",
+  "node": "v24.18.0",
+  "initial": {
+    "sha256": "bdaededde8c93ace9a96b4bdf3d39dc7c127797271bfefbd6cb28e38f98ba5df",
+    "tests": 5459,
+    "pass": 5430,
+    "fail": 23,
+    "skipped": 6
+  },
+  "loopback": {
+    "sha256": "f759be8b03577cf5aafabba659b77a7650439021812ddeacd645919109333a17",
+    "tests": 24,
+    "pass": 24,
+    "fail": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "sha256": "5342849fd9f568facadc4012a8771ba619861868d52647c2b36719b1a9ef906a",
+    "tests": 6,
+    "pass": 4,
+    "fail": 0,
+    "skipped": 2
+  },
+  "byTestName": [
+    {
+      "name": "A lost hit response, a room restart and a second viewer share one damage and one recovery per arrow",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "Loopback TCP: two headless peers, delayed delivery, real dropped responses, retry bounds, cancellation, disconnect and resynchronization",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "Two lost HTTP responses retry an identical granted action and debit server-owned funds only once",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "HTTP retries the same record after response loss. A re-opened SQLite room confirms reordered keys and rejects overrides of host values",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "A real process exits between SQLite commit and HTTP response. A new server confirms exactly one purchase and restores its outbox",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "HTTP declaration loading retries 503 only. A real stalled response aborts and releases its socket",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "I08/I09/I20 · one keyboard owner for a legacy screen, a native or mapped button, and IME",
+      "state": "skip",
+      "recheck": "pass"
+    },
+    {
+      "name": "I02 · the training adapter preserves both presses and clears the next request",
+      "state": "skip",
+      "recheck": "pass"
+    },
+    {
+      "name": "I02/I09 · training keeps both jump causes in one 100 Hz request and returns W release to the player",
+      "state": "skip",
+      "recheck": "skip"
+    },
+    {
+      "name": "I09 · a captured drag is canceled once on A → B → A even when the pointer returns",
+      "state": "skip",
+      "recheck": "pass"
+    },
+    {
+      "name": "I20 · Chrome composition commits once to the focused field and leaves no text in the input session",
+      "state": "skip",
+      "recheck": "pass"
+    },
+    {
+      "name": "I02 · distinguish raw edges, jump requests, takeoffs and the first landing goal",
+      "state": "skip",
+      "recheck": "skip"
+    },
+    {
+      "name": "H4-B/C · the latest receipt and both raw HTTP views supersede two predictions",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-B · a later rejection proves the earlier verdict but never clears pending input",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-B · expiration confirms consumption without claiming an action outcome",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-B · an empty rate-limited delta does not confirm the predicted field",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-B/H6-D · real HTTP inputs match the H2 simultaneous duel and seat deadline",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-D · new HTTP process recovers only the saved room with the original verdict and outbox",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-D · a pending SQLite admission in A does not block actual HTTP work on B",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-A/B · one assignment, two rooms, a v2 private receipt and projected public HTTP frames",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-B · predictions wait for a final verdict and its published step in either order",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-B/C · lost HTTP response, renewed epoch, old identity denied and queued private frame discarded",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-D · one blocked room does not stall the other, admission closes before shutdown and timeout is explicit",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-C · private diagnostics cannot reach play clients",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H6-D · the training controller uses one live seat, cannot advance or reset, and misses its deadline",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-B · an old accepted reply arriving after the final and projection cannot resurrect a prediction",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-C/D · leave policies retain an epoch, release the seat or hand a fresh ticket to a bot, and shutdown clears timers",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H4-C · repeated reconnects leave one feed and preserve the single receipt through reassignment",
+      "state": "fail",
+      "recheck": "pass"
+    },
+    {
+      "name": "H5-C · real HTTP players reach an isolated worker while an abruptly terminated SQLite owner recovers a reservation",
+      "state": "fail",
+      "recheck": "pass"
+    }
+  ],
+  "combined": {
+    "pass": 5457,
+    "fail": 0,
+    "skipped": 2
+  },
+  "supplement": {
+    "checkout": "b1eaeeae + separate working tree changes",
+    "reason": "The training demo and its game-rules dependency are missing on d39dee90. The copied demo alone cannot be bundled. This separate run does not count toward the combined result.",
+    "browser": {
+      "sha256": "a4c9a96f3a869949346781805559b61d94e8a7b6c5cabf869b48c8cb74dd9f1d",
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    }
+  }
+}

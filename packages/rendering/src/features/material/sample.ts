@@ -341,10 +341,18 @@ function evaluate(
       return { ...m, metallic: sat(b.v) }
     case 'cut':
       return { ...m, alpha: b.v }
+    case 'scaleSlope':
+      return { ...m, slope: chain(m.slope, 0, b.v) }
     case 'detail':
+      if (!b.l && !b.g[0] && !b.g[1] && !b.g[2]) return m
       return { ...m, slope: over(m.slope, b) }
     case 'color':
       return m.color
+    case 'normalCosine': {
+      const n = hit?.normal ?? [0, 0, 1]
+      const tangent = add(m.slope.g, mul(n, -dot(n, m.slope.g)))
+      return jet(1 / Math.hypot(1, ...tangent))
+    }
     case 'roughness':
     case 'occlusion':
     case 'metallic':

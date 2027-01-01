@@ -1,3 +1,4 @@
+import { observationMath } from '../../engine'
 import { fail } from '../../ir/fault'
 import { changedRegion, createRaster, editRaster, type Raster, type Region } from '../field/raster'
 import { latticeRandom } from '../field/noise'
@@ -138,7 +139,9 @@ function filter(step: LocalStep, read: ReadTap, spacing: number): number {
     case 'diffuse':
       return center * (1 - 4 * step.k) + step.k * (read(1, 0) + read(-1, 0) + read(0, 1) + read(0, -1))
     case 'gradient':
-      return (step.axis === 'x' ? read(1, 0) - read(-1, 0) : read(0, 1) - read(0, -1)) / (2 * spacing)
+      return step.axis === 'x'
+        ? observationMath.central(read(-1, 0), read(1, 0), spacing)
+        : observationMath.central(read(0, -1), read(0, 1), spacing)
     case 'warp': {
       let sum = 0
       for (const [x, y] of step.offsets) sum += read(x, y)
@@ -242,49 +245,17 @@ function nearest(
 ): Raster {
   const { columns, rows, data, spacing } = source
   check(step.kind === 'distance' || data.length <= 2 ** 24, 'keyPrecision')
-  const costs = Float64Array.from(data, (v) => (v >= step.threshold ? 0 : Infinity))
-  check(costs.some(Number.isFinite), 'emptyDistance')
-  const keys = Uint32Array.from(costs, (_, i) => i + 1)
-  const length = 3 * Math.max(rows, columns)
-  const sites = new Int32Array(length),
-    starts = new Float64Array(length)
-  const weights = new Float64Array(length),
-    ids = new Uint32Array(length)
-  function line(base: number, stride: number, count: number) {
-    const extra = edge === 'repeat' ? count : 0
-    let top = -1
-    for (let i = -extra; i < count + extra; i++) {
-      const at = base + wrap(i, count) * stride,
-        cost = costs[at],
-        key = keys[at]
-      if (!Number.isFinite(cost)) continue
-      let start = -Infinity
-      for (; top >= 0; top--) {
-        const j = sites[top]
-        const crossing = (cost - weights[top] + (i - j) * (i + j)) / (2 * (i - j))
-        start = key < ids[top] ? Math.ceil(crossing) : Math.floor(crossing) + 1
-        if (start > starts[top]) break
-      }
-      top++
-      starts[top] = top ? start : -Infinity
-      sites[top] = i
-      weights[top] = cost
-      ids[top] = key
-    }
-    if (top < 0) return
-    for (let x = 0, j = 0; x < count; x++) {
-      while (j < top && starts[j + 1] <= x) j++
-      costs[base + x * stride] = weights[j] + (sites[j] - x) ** 2
-      keys[base + x * stride] = ids[j]
-    }
-  }
-  for (let y = 0; y < rows; y++) line(y * columns, 1, columns)
-  for (let x = 0; x < columns; x++) line(x, columns, rows)
+  const field = observationMath.distanceField(
+    { width: columns, height: rows, values: data, spacing: [spacing, spacing] },
+    step.threshold,
+    edge === 'repeat',
+  )
+  check(!!field, 'emptyDistance')
   return createRaster(
     source,
     step.kind === 'nearest'
-      ? Float32Array.from(keys)
-      : Float32Array.from(costs, (v) => spacing * Math.sqrt(v)),
+      ? Float32Array.from(field.keys, (i) => i + 1)
+      : Float32Array.from(field.values),
   )
 }
 
@@ -307,7 +278,7 @@ export function processRaster(
       current = components(current, step.threshold, step.connectivity ?? 4, edge)
     else if (step.kind === 'range') {
       const sorted = current.data.slice().sort()
-      const [lo, hi] = step.quantiles.map((q) => sorted[Math.round(q * (sorted.length - 1))])
+      const [lo, hi] = step.quantiles.map((q) => observationMath.quantile(sorted, q, 'nearest'))
       check(lo < hi, 'range')
       current = createRaster(
         current,
@@ -323,7 +294,11 @@ export function processRaster(
  * input and output. A branch, an expired history or a global relation forces a full pass. */
 export function createRasterProcessor(
   steps: readonly RasterStep[],
-  options: Readonly<{ edge?: RasterEdge; tile?: number }> = {},
+  options: Readonly<{
+    edge?: RasterEdge
+    tile?: number
+    onRegion?: (pass: RasterStep['kind'] | 'full', region: Region) => void
+  }> = {},
 ): (source: Raster) => Raster {
   const plan = structuredClone(steps)
   const halo = rasterHalo(plan)
@@ -338,9 +313,10 @@ export function createRasterProcessor(
       !previous ||
       halo === null ||
       (changed.width === source.columns && changed.height === source.rows)
-    )
+    ) {
       next = processRaster(source, plan, { edge, tile })
-    else {
+      options.onRegion?.('full', { x: 0, y: 0, width: source.columns, height: source.rows })
+    } else {
       check(source.channels === 1 && source.data.every(Number.isFinite), 'source')
       // First grow the changed input forward to affected output samples. Then work
       // backwards from that output through the support still needed by later filters.
@@ -350,13 +326,9 @@ export function createRasterProcessor(
         if (global(step)) continue
         for (let n = 0; n < repetitions(step); n++) {
           remaining -= support(step)
-          current = localPass(
-            current,
-            step,
-            edge,
-            tile,
-            rasterRegions(source, changed, halo + remaining, edge),
-          )
+          const regions = rasterRegions(source, changed, halo + remaining, edge)
+          current = localPass(current, step, edge, tile, regions)
+          if (options.onRegion) for (const region of regions) options.onRegion(step.kind, { ...region })
           check(current.data.every(Number.isFinite), 'output')
         }
       }

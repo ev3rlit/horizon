@@ -10,8 +10,8 @@
 
 [controls.probe.mjs](controls.probe.mjs)는 한 변이 1 m인 64² 무채색 격자에 `0.5 + 0.25 cos(2π·8x/64)`를 기록한다. x는 0부터 시작하는 열 번호다. 기준과 한 조건만 바꾼 후보를 같은 Float32로 저장했다.
 
-- [색 분포](../../../packages/rendering/src/features/material/research-metrics.ts#L25)는 8³ RGB 구간을, [휘도 에너지](../../../packages/rendering/src/features/material/research-metrics.ts#L42)는 2×2 블록 잔차의 스케일별 **비중**을 비교한다. TV는 정규화한 두 분포의 절대 차이 합의 절반이다. 합성 입력은 법선과 높이가 빠져 `material.compareMaterial`의 상태가 `incomplete`임을 단언했다. 진단값만 사용했다.
-- [공개 공간 비교](../../../packages/rendering/src/representation/domains/spatial.ts#L75)는 평균 제거 후 두 축의 직접 DFT로 6옥타브 × 4방향의 **절대 전력**을 얻는다. 각 실험에서 대역 합과 모집단 분산 차이가 10⁻⁹ 미만이었다. 전력 오차는 대역별 절대 차이 합을 기준 총전력으로 나눈 값이다. x·y축 1, 2, 4, 8칸의 유효 쌍에서 상관계수 차이의 최댓값도 잰다. [현행 판정](../../../packages/rendering/src/representation/domains/spatial.ts#L180)의 한도는 차례로 0.1과 0.05다. 이 창을 위한 기준이며 물질 유사도 합격선으로 쓰지 않는다.
+- [색 분포](../../../packages/rendering/src/features/material/research-metrics.ts#L26)는 8³ RGB 구간을, [휘도 에너지](../../../packages/rendering/src/features/material/research-metrics.ts#L44)는 2×2 블록 잔차의 스케일별 **비중**을 비교한다. TV는 정규화한 두 분포의 절대 차이 합의 절반이다. 합성 입력은 법선과 높이가 빠져 `material.compareMaterial`의 상태가 `incomplete`임을 단언했다. 진단값만 사용했다.
+- [공개 공간 비교](../../../packages/rendering/src/representation/domains/spatial.ts#L76)는 평균 제거 후 두 축의 직접 DFT로 6옥타브 × 4방향의 **절대 전력**을 얻는다. 각 실험에서 대역 합과 모집단 분산 차이가 10⁻⁹ 미만이었다. 전력 오차는 대역별 절대 차이 합을 기준 총전력으로 나눈 값이다. x·y축 1, 2, 4, 8칸의 유효 쌍에서 상관계수 차이의 최댓값도 잰다. [현행 판정](../../../packages/rendering/src/representation/domains/spatial.ts#L145)의 한도는 차례로 0.1과 0.05다. 이 창을 위한 기준이며 물질 유사도 합격선으로 쓰지 않는다.
 
 | 기준에서 바꾼 것 | 색 TV | 휘도 에너지 TV | 전력 오차 | 상관 최대차 | 해석 |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -32,7 +32,7 @@
 | 가로 25칸 막대 → 25칸 T | 8방향 성분은 모두 1개, [오프라인 분기 계수](../procedural-material/catalog/improvement/structure.mjs#L43)는 0 → 1 | 성분 수만으로 분기를 설명할 수 없다 |
 | 좌우 끝에 한 점씩 | 4방향 성분 수가 clamp 2, repeat 1 | 연결성은 경계 조건을 포함한다 |
 | 행마다 밝기가 다른 판에서 첫 열만 +0.25 | 양 끝 열의 평균 절대차 0 → 0.25, 전력 오차 0.06152, 상관 최대차 0.11594 | 전력 단독 기준은 통과한다. 실제 타일은 내부 이웃 대비 경계 값과 기울기도 필요하다 |
-| x=27에서 창을 두 패치로 분할 | 전력 배열 동일, 한 칸 수평 쌍 4,032개. 한 열 누락과 겹침 모두 거부 | [처리 경로](../../../packages/rendering/src/representation/domains/spatial.ts#L118)는 완전한 창을 복원한다. 타일별 전력 합으로 대체하지 않는다 |
+| x=27에서 창을 두 패치로 분할 | 전력 배열 동일, 한 칸 수평 쌍 4,032개. 한 열 누락과 겹침 모두 거부 | [처리 경로](../../../packages/rendering/src/representation/domains/spatial.ts#L83)는 완전한 창을 복원한다. 타일별 전력 합으로 대체하지 않는다 |
 | 10⁶ m와 그보다 1 mm 높은 좌표 | 두 실수가 Float32에서 같은 값으로 반올림 | 원점 분리나 차분은 정밀도 손실 전에 해야 한다 |
 
 <a id="shape"></a>
@@ -56,7 +56,7 @@ A+B       A−B
 | --- | --- |
 | 이진 히스토그램 | 두 창 모두 1이 12개, 0이 4,084개 |
 | 전력 오차 / 상관 최대차 | 1.30×10⁻¹⁶ / 4.44×10⁻¹⁶, 통과 |
-| [기존 래스터 연결 성분](../../../packages/rendering/src/features/material/runtime-raster.ts#L293) | 4방향 2개 대 3개, 8방향 1개 대 2개 |
+| [기존 래스터 연결 성분](../../../packages/rendering/src/features/material/runtime-raster.ts#L264) | 4방향 2개 대 3개, 8방향 1개 대 2개 |
 
 균열·수로·도로의 연결을 보존하려면 임계값과 인접 규칙을 고정한 뒤 성분 크기·분기·경로를 독립적으로 비교해야 한다. 반대로 무작위 재질에 정확한 위치 일치를 강제할 이유도 없다.
 
@@ -68,7 +68,7 @@ A+B       A−B
 
 | 입력 경로와 조건 | 유효 수 / Σw | 결과 | 검증한 경계 |
 | --- | ---: | --- | --- |
-| 이미지 단일 채널 4², 간격 0.5 m, x방향 램프 | 16 / 4 m² | 평균 미분 0.75/m | [clamp 중앙차분](../../../packages/rendering/src/features/material/runtime-raster.ts#L140)은 가장자리 0.5, 안쪽 1 |
+| 이미지 단일 채널 4², 간격 0.5 m, x방향 램프 | 16 / 4 m² | 평균 미분 0.75/m | [clamp 중앙차분](../../../packages/rendering/src/features/material/runtime-raster.ts#L143)은 가장자리 0.5, 안쪽 1 |
 | 지형, 위와 값이 같은 높이 격자 | 16 / 4 m² | 평균 경사 45° | [지형 분석](../../../packages/engine/src/analysis.ts#L69)은 가장자리에서도 기울기 1. 각도 변환만으로 앞 필터와 같아지지 않는다 |
 | [머티리얼 표본](../../../packages/rendering/src/features/material/bake.ts#L184) 4² | 16 / 4 m² | 높이 0.5 m | 별도 [경사면 교차 검산](verification.ko.md#plane)에서 양쪽 표본과 지역 평균도 대조 |
 | 식생의 가상 투영 피복, 1 m² 전부와 3 m² 공터 | 2 / 4 m² | 피복 0.25 | [타일 병합](../../../packages/rendering/src/representation/statistics.ts#L136)과 같다. 식생 분류는 수행하지 않았다 |
@@ -118,9 +118,9 @@ Apple M1 Max arm64, Darwin 25.2.0, Node v22.16.0과 tsx에서 실행했다. 각 
 
 **무엇을 쟀는가.** 값은 `(i mod 128)/128`로 고정했다. 연산 문서 530바이트의 컴파일 시간은 제외했다. 두 집계 결과를 동일한 닫힌 식으로 검증했다. 직접 루프는 작은 검산 기준으로 입력 검증, 세션, 결과 계약의 비용을 재현하지 않는다. 행 경로 측정만으로 비용이 특정 단계에서 발생했다고 단정할 수 없다. 해시도 원시 바이트만 잰 것으로 내용 기반 캐시의 적중 시간이 아니다.
 
-**할당과 재계산.** 한 평면은 각각 16,384 / 262,144바이트, 행 배열 JSON은 61,441 / 983,041바이트였다. 힙 객체의 크기와 구분한다. [편집](../../../packages/rendering/src/features/field/raster.ts#L136)은 버퍼를 복사하고 [필터 단계](../../../packages/rendering/src/features/material/runtime-raster.ts#L181)는 전체 크기의 출력을 할당한다. [국소 경로](../../../packages/rendering/src/features/material/runtime-raster.ts#L324)는 영향 반경 3으로 마지막 7², 직전 흐림 출력 9²칸만 다시 계산했다. 반경 공식과 입력 위치에서 구한 범위다. 중심 편집 1회, 두 필터 출력, 결과 편집 1회를 합하면 256²에서 새 Float32 배열의 데이터만 1 MiB다. 입력·출력의 유한성 검사도 전체를 순회한다. 이 수치는 누적 할당 하한이며 동시 상주량이나 최대 RSS를 측정한 값이 아니다. 직계 변경의 마지막 결과와 전체 재계산의 모든 셀이 일치했다. 형제 판으로 갈아타거나 연결 성분을 계산하면 새 계보로 전체 실행했다.
+**할당과 재계산.** 한 평면은 각각 16,384 / 262,144바이트, 행 배열 JSON은 61,441 / 983,041바이트였다. 힙 객체의 크기와 구분한다. [편집](../../../packages/rendering/src/features/field/raster.ts#L136)은 버퍼를 복사하고 [필터 단계](../../../packages/rendering/src/features/material/runtime-raster.ts#L184)는 전체 크기의 출력을 할당한다. [국소 경로](../../../packages/rendering/src/features/material/runtime-raster.ts#L295)는 영향 반경 3으로 마지막 7², 직전 흐림 출력 9²칸만 다시 계산했다. 반경 공식과 입력 위치에서 구한 범위다. 중심 편집 1회, 두 필터 출력, 결과 편집 1회를 합하면 256²에서 새 Float32 배열의 데이터만 1 MiB다. 입력·출력의 유한성 검사도 전체를 순회한다. 이 수치는 누적 할당 하한이며 동시 상주량이나 최대 RSS를 측정한 값이 아니다. 직계 변경의 마지막 결과와 전체 재계산의 모든 셀이 일치했다. 형제 판으로 갈아타거나 연결 성분을 계산하면 새 계보로 전체 실행했다.
 
-**공유와 직렬화.** 64² 창 하나에서 전력과 상관을 함께 읽으면 3.07254 / 3.55408 ms, 같은 입력에 공개 함수를 두 번 따로 부르면 6.05542 / 6.64633 ms였다. [직접 DFT](../../../packages/rendering/src/representation/domains/spatial.ts#L75)의 두 안쪽 합은 64³ + 64×(64²−1) = 524,224항이다. 신호·실수·허수 Float64 배열과 삼각함수 표만 합쳐 99,328바이트다. 패치 소유권, 기타 JS 객체는 제외했다. [통계 타일](../../../packages/rendering/src/representation/statistics.ts#L264)의 이 입력에 대한 인코딩은 1,948바이트, 0.08600 / 0.10163 ms, 디코딩은 0.04733 / 0.07017 ms였다. 왕복 일치를 확인했다. 이 형식에는 원시 신호 전체가 없으므로 임의의 다른 분석식을 나중에 적용할 수 없다.
+**공유와 직렬화.** 64² 창 하나에서 전력과 상관을 함께 읽으면 3.07254 / 3.55408 ms, 같은 입력에 공개 함수를 두 번 따로 부르면 6.05542 / 6.64633 ms였다. [직접 DFT](../../../packages/rendering/src/representation/domains/spatial.ts#L76)의 두 안쪽 합은 64³ + 64×(64²−1) = 524,224항이다. 신호·실수·허수 Float64 배열과 삼각함수 표만 합쳐 99,328바이트다. 패치 소유권, 기타 JS 객체는 제외했다. [통계 타일](../../../packages/rendering/src/representation/statistics.ts#L264)의 이 입력에 대한 인코딩은 1,948바이트, 0.08600 / 0.10163 ms, 디코딩은 0.04733 / 0.07017 ms였다. 왕복 일치를 확인했다. 이 형식에는 원시 신호 전체가 없으므로 임의의 다른 분석식을 나중에 적용할 수 없다.
 
 **Worker.** 이미 시작한 단일 Node Worker와 4 MiB Float32 버퍼를 왕복했다. 구조화 복제 0.75063 / 1.40596 ms, 양방향 소유권 이전 0.01896 / 0.02417 ms였다. 표식 값과 보낸 버퍼의 분리를 확인했다. 원본을 소유자가 계속 읽어야 한다면 이전 전에 복사 비용이 다시 발생한다. 실제 [배치 실행](../../../packages/engine/src/execution/batch-plan.ts#L115)의 권한·스냅숏·계산·작업자 시작 비용은 이 대조에서 빠졌다.
 

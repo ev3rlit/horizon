@@ -1,0 +1,862 @@
+{
+  "render": {
+    "extentM": [
+      0.5,
+      0.5
+    ],
+    "width": 128,
+    "height": 128
+  },
+  "bundle": {
+    "kind": "material.bundle",
+    "version": 1,
+    "graph": {
+      "kind": "material.graph",
+      "version": 1,
+      "source": {
+        "kind": "rendering.source",
+        "version": 1,
+        "id": "neutral",
+        "program": {
+          "version": 1,
+          "compose": [
+            {
+              "use": "room@1",
+              "options": {}
+            },
+            {
+              "use": "finish@1",
+              "options": {
+                "id": "neutral",
+                "body": {
+                  "version": 1,
+                  "compose": [
+                    {
+                      "use": "transform@1",
+                      "options": {
+                        "as": "brickSpace",
+                        "scale": [
+                          2.38,
+                          1
+                        ],
+                        "offsetM": [
+                          0,
+                          0
+                        ],
+                        "angle": 0
+                      }
+                    },
+                    {
+                      "use": "brickPattern@1",
+                      "options": {
+                        "as": "courses",
+                        "widthM": 0.15827,
+                        "heightM": 0.036,
+                        "mortarM": 0.00705,
+                        "bevelM": 0.00314,
+                        "chipM": 0.0008,
+                        "shift": 0.5,
+                        "at": {
+                          "ref": "brickSpace",
+                          "port": "value"
+                        },
+                        "seed": 101
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "faceHeight",
+                        "base": {
+                          "ref": "courses",
+                          "port": "brick"
+                        },
+                        "top": {
+                          "ref": "courses",
+                          "port": "cellId"
+                        },
+                        "mode": "multiply",
+                        "opacity": 0.19
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "pitsRaw",
+                        "sizeM": 0.017,
+                        "seed": 101,
+                        "octaves": 2,
+                        "seedOffset": 113,
+                        "gain": 0.6,
+                        "basis": "simplex"
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "pits",
+                        "from": {
+                          "ref": "pitsRaw",
+                          "port": "value"
+                        },
+                        "source": [
+                          -0.93,
+                          0.93
+                        ],
+                        "target": [
+                          0,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "veinsRaw",
+                        "sizeM": 0.024,
+                        "seed": 101,
+                        "octaves": 3,
+                        "seedOffset": 265,
+                        "gain": 0.6,
+                        "basis": "simplex"
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "veins",
+                        "from": {
+                          "ref": "veinsRaw",
+                          "port": "value"
+                        },
+                        "source": [
+                          -0.93,
+                          0.93
+                        ],
+                        "target": [
+                          0,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "dustRaw",
+                        "sizeM": 0.0093,
+                        "seed": 101,
+                        "octaves": 1,
+                        "seedOffset": 333,
+                        "gain": 0.6,
+                        "basis": "simplex"
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "dust",
+                        "from": {
+                          "ref": "dustRaw",
+                          "port": "value"
+                        },
+                        "source": [
+                          -0.93,
+                          0.93
+                        ],
+                        "target": [
+                          0,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "patina",
+                        "base": {
+                          "ref": "veins",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "dust",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.57
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "valleys",
+                        "from": {
+                          "ref": "faceHeight",
+                          "port": "value"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          1,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "colorMask",
+                        "base": {
+                          "ref": "patina",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "valleys",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.113
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "poresRaw",
+                        "sizeM": 0.01,
+                        "seed": 101,
+                        "octaves": 2,
+                        "seedOffset": 522,
+                        "gain": 0.6,
+                        "basis": "simplex"
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "pores",
+                        "from": {
+                          "ref": "poresRaw",
+                          "port": "value"
+                        },
+                        "source": [
+                          -0.93,
+                          0.93
+                        ],
+                        "target": [
+                          0,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "wear",
+                        "base": {
+                          "ref": "pores",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "patina",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.84
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "low",
+                        "from": {
+                          "ref": "faceHeight",
+                          "port": "value"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          1,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "contact",
+                        "base": {
+                          "ref": "wear",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "low",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.11
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "matte",
+                        "from": {
+                          "ref": "contact",
+                          "port": "value"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          0.05,
+                          0.95
+                        ]
+                      }
+                    },
+                    {
+                      "use": "pigment@1",
+                      "options": {
+                        "as": "albedo",
+                        "dark": [
+                          0.08163897910331433,
+                          0,
+                          0
+                        ],
+                        "light": [
+                          0.5408475674786544,
+                          0.3882708931770724,
+                          0.23000251526837678
+                        ],
+                        "mask": {
+                          "ref": "colorMask",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "edgeBand@1",
+                      "options": {
+                        "as": "grout",
+                        "from": {
+                          "ref": "courses",
+                          "port": "edge"
+                        },
+                        "rangeM": [
+                          0.003,
+                          0.009
+                        ]
+                      }
+                    },
+                    {
+                      "use": "stripes@1",
+                      "options": {
+                        "as": "beds",
+                        "seed": 101,
+                        "sizeM": 0.036,
+                        "angle": 1.5707963267948966,
+                        "share": 0.41
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "lightness",
+                        "from": {
+                          "ref": "beds",
+                          "port": "mask"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          0.52,
+                          0.34
+                        ]
+                      }
+                    },
+                    {
+                      "use": "combine@1",
+                      "options": {
+                        "as": "wash",
+                        "op": "multiply",
+                        "left": {
+                          "ref": "grout",
+                          "port": "value"
+                        },
+                        "right": {
+                          "ref": "lightness",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "normalGain",
+                        "from": {
+                          "ref": "grout",
+                          "port": "value"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          0.32,
+                          0.125
+                        ]
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "firing",
+                        "base": {
+                          "ref": "courses",
+                          "port": "cellId"
+                        },
+                        "top": {
+                          "ref": "patina",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.22
+                      }
+                    },
+                    {
+                      "use": "pigment@1",
+                      "options": {
+                        "as": "clay",
+                        "dark": [
+                          0.135,
+                          0.066,
+                          0.035
+                        ],
+                        "light": [
+                          0.52,
+                          0.225,
+                          0.092
+                        ],
+                        "mask": {
+                          "ref": "firing",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "matteBody",
+                        "from": {
+                          "ref": "firing",
+                          "port": "value"
+                        },
+                        "source": [
+                          0,
+                          1
+                        ],
+                        "target": [
+                          0.58,
+                          0.92
+                        ]
+                      }
+                    },
+                    {
+                      "use": "number@1",
+                      "options": {
+                        "as": "dye",
+                        "value": 0.68
+                      }
+                    },
+                    {
+                      "use": "number@1",
+                      "options": {
+                        "as": "wearWeight",
+                        "value": 0.14
+                      }
+                    },
+                    {
+                      "use": "surface@1",
+                      "options": {
+                        "as": "base",
+                        "color": {
+                          "ref": "albedo",
+                          "port": "value"
+                        },
+                        "roughness": {
+                          "ref": "matte",
+                          "port": "value"
+                        },
+                        "metallic": 0,
+                        "depthM": 0.0046961061051226044,
+                        "relief": {
+                          "ref": "faceHeight",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "displace@1",
+                      "options": {
+                        "as": "displace.0",
+                        "from": {
+                          "ref": "base",
+                          "port": "value"
+                        },
+                        "amount": {
+                          "ref": "pits",
+                          "port": "value"
+                        },
+                        "amplitudeM": 0.002225528470691123
+                      }
+                    },
+                    {
+                      "use": "calibrate@1",
+                      "options": {
+                        "as": "calibrate.3",
+                        "from": {
+                          "ref": "displace.0",
+                          "port": "value"
+                        },
+                        "fit": {
+                          "luminance": [
+                            [
+                              0.03475413892548531,
+                              0.017543627436645327
+                            ],
+                            [
+                              0.14178712295945733,
+                              0.10464911135360597
+                            ],
+                            [
+                              0.15856853812206537,
+                              0.12168163638943807
+                            ],
+                            [
+                              0.16949141065943987,
+                              0.1347736310902983
+                            ],
+                            [
+                              0.17892899497598408,
+                              0.14606202284544706
+                            ],
+                            [
+                              0.18667607002817094,
+                              0.1563215646342374
+                            ],
+                            [
+                              0.1938698061680421,
+                              0.1644158684119582
+                            ],
+                            [
+                              0.20067893896717579,
+                              0.1726794817226939
+                            ],
+                            [
+                              0.20731727010011672,
+                              0.18057358768582343
+                            ],
+                            [
+                              0.21422935333158818,
+                              0.18952504136264325
+                            ],
+                            [
+                              0.2209644744379446,
+                              0.1999463578619063
+                            ],
+                            [
+                              0.22845338613856583,
+                              0.2110854295492172
+                            ],
+                            [
+                              0.23669126975834365,
+                              0.2263109598558396
+                            ],
+                            [
+                              0.24689355242811142,
+                              0.24755493707088752
+                            ],
+                            [
+                              0.2583302563350648,
+                              0.2817102544486523
+                            ],
+                            [
+                              0.27517238728720694,
+                              0.3297600185062736
+                            ],
+                            [
+                              0.3715018407195807,
+                              0.5170512749314308
+                            ]
+                          ],
+                          "roughness": [
+                            [
+                              0.13748612999916077,
+                              0.3019607961177826
+                            ],
+                            [
+                              0.3530114069581032,
+                              0.6274510025978088
+                            ],
+                            [
+                              0.38672953099012375,
+                              0.6666666865348816
+                            ],
+                            [
+                              0.4094608221203089,
+                              0.6941176652908325
+                            ],
+                            [
+                              0.4280206337571144,
+                              0.7137255072593689
+                            ],
+                            [
+                              0.4439328145235777,
+                              0.7333333492279053
+                            ],
+                            [
+                              0.45892393961548805,
+                              0.7490196228027344
+                            ],
+                            [
+                              0.4732514712959528,
+                              0.7647058963775635
+                            ],
+                            [
+                              0.4866894483566284,
+                              0.7764706015586853
+                            ],
+                            [
+                              0.5003690011799335,
+                              0.7921568751335144
+                            ],
+                            [
+                              0.5144645124673843,
+                              0.8039215803146362
+                            ],
+                            [
+                              0.5295968614518642,
+                              0.8196078538894653
+                            ],
+                            [
+                              0.5468811392784119,
+                              0.8392156958580017
+                            ],
+                            [
+                              0.5670398026704788,
+                              0.8588235378265381
+                            ],
+                            [
+                              0.5901555716991425,
+                              0.8901960849761963
+                            ],
+                            [
+                              0.6246328167617321,
+                              0.9372549057006836
+                            ],
+                            [
+                              0.8171538710594177,
+                              0.9921568632125854
+                            ]
+                          ],
+                          "saturation": 1.1536846166270023,
+                          "gains": [
+                            1.0175055115904628,
+                            0.985760215808009,
+                            1.0643850137801254
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "use": "scaleSlope@1",
+                      "options": {
+                        "as": "scaleSlope.4",
+                        "from": {
+                          "ref": "calibrate.3",
+                          "port": "value"
+                        },
+                        "gain": {
+                          "ref": "normalGain",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "fineSlope@1",
+                      "options": {
+                        "as": "fineSlope.4",
+                        "from": {
+                          "ref": "scaleSlope.4",
+                          "port": "value"
+                        },
+                        "relief": {
+                          "ref": "dust",
+                          "port": "value"
+                        },
+                        "mask": {
+                          "ref": "grout",
+                          "port": "outside"
+                        },
+                        "depthM": 0.00016
+                      }
+                    },
+                    {
+                      "use": "respond@1",
+                      "options": {
+                        "as": "respond.5",
+                        "from": {
+                          "ref": "fineSlope.4",
+                          "port": "value"
+                        },
+                        "mask": {
+                          "ref": "dye",
+                          "port": "value"
+                        },
+                        "color": {
+                          "ref": "clay",
+                          "port": "value"
+                        },
+                        "roughness": {
+                          "ref": "matteBody",
+                          "port": "value"
+                        }
+                      }
+                    },
+                    {
+                      "use": "respond@1",
+                      "options": {
+                        "as": "respond.6",
+                        "from": {
+                          "ref": "respond.5",
+                          "port": "value"
+                        },
+                        "mask": {
+                          "ref": "wash",
+                          "port": "value"
+                        },
+                        "color": [
+                          0.38,
+                          0.36,
+                          0.26
+                        ],
+                        "roughness": 0.91
+                      }
+                    },
+                    {
+                      "use": "respond@1",
+                      "options": {
+                        "as": "respond.7",
+                        "from": {
+                          "ref": "respond.6",
+                          "port": "value"
+                        },
+                        "mask": {
+                          "ref": "wearWeight",
+                          "port": "value"
+                        },
+                        "tiltDeg": [
+                          3,
+                          19
+                        ],
+                        "roughness": 0.43
+                      }
+                    }
+                  ]
+                },
+                "out": {
+                  "ref": "respond.7",
+                  "port": "value"
+                }
+              }
+            }
+          ]
+        },
+        "bindings": []
+      },
+      "finish": "neutral",
+      "definitions": []
+    },
+    "definitions": [],
+    "host": [
+      {
+        "use": "blend@1",
+        "revision": "1"
+      },
+      {
+        "use": "brickPattern@1",
+        "revision": "1"
+      },
+      {
+        "use": "calibrate@1",
+        "revision": "1"
+      },
+      {
+        "use": "combine@1",
+        "revision": "1"
+      },
+      {
+        "use": "displace@1",
+        "revision": "1"
+      },
+      {
+        "use": "edgeBand@1",
+        "revision": "1"
+      },
+      {
+        "use": "fineSlope@1",
+        "revision": "1"
+      },
+      {
+        "use": "finish@1",
+        "revision": "1"
+      },
+      {
+        "use": "noise@1",
+        "revision": "1"
+      },
+      {
+        "use": "number@1",
+        "revision": "1"
+      },
+      {
+        "use": "pigment@1",
+        "revision": "1"
+      },
+      {
+        "use": "remap@1",
+        "revision": "1"
+      },
+      {
+        "use": "respond@1",
+        "revision": "1"
+      },
+      {
+        "use": "room@1",
+        "revision": "1"
+      },
+      {
+        "use": "scaleSlope@1",
+        "revision": "1"
+      },
+      {
+        "use": "stripes@1",
+        "revision": "1"
+      },
+      {
+        "use": "surface@1",
+        "revision": "1"
+      },
+      {
+        "use": "transform@1",
+        "revision": "1"
+      }
+    ],
+    "digest": "22mgcld7ryr1wvzxwmfmko"
+  }
+}

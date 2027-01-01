@@ -25,6 +25,7 @@
       "@everlight/procedural-world/host": ["./packages/procedural-world/src/host.ts"],
       "everlight-engine/camera": ["./packages/engine/src/camera/index.ts"],
       "everlight-engine/observation": ["./packages/engine/src/observation/index.ts"],
+    "everlight-engine/observation/analysis": ["./packages/engine/src/observation/analysis/index.ts"],
       "everlight-engine/sequence": ["./packages/engine/src/sequence/index.ts"],
       "everlight-engine/cinematic": ["./packages/engine/src/cinematic/index.ts"],
       "everlight-engine/cinematic/director": ["./packages/engine/src/cinematic/director.ts"],

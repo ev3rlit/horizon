@@ -1,0 +1,8 @@
+{"utc":"2027-01-01T12:50:36.236Z","event":"start","id":"brick_4","source":"evidence-reconstruction/m4-10.json","seed":101,"size":128,"opening":[132,1472],"limit":3,"goal":"Preserve the frozen height. Inspect signed joint contrast, normal tilt, roughness and lighting. Stop for feedback after at most three manual edits."}
+{"utc":"2027-01-01T12:50:37.537Z","event":"reserve","stage":1,"reason":"Preserve height, reduce slope, add a light shared mortar band and lower roughness on steep normals."}
+{"utc":"2027-01-01T12:50:41.758Z","event":"observed","stage":1,"digest":"1p7jnjmqss10q5pnruoqxa","hash":"88f72ecd080dd2fd76d3ccc899cab9bce6e1b594587ceec8cbf02da545dba4e4"}
+{"utc":"2027-01-01T12:51:52.288Z","event":"reserve","stage":2,"reason":"Observed bright long beds and excessive shading. Vary firing by brick, separate the two seam directions, reduce slope in joints."}
+{"utc":"2027-01-01T12:51:56.238Z","event":"observed","stage":2,"digest":"22mgcld7ryr1wvzxwmfmko","hash":"07120bd0a631702666c1db2a3dbb3616a05b322ec56c24ba7e1a437174579283"}
+{"utc":"2027-01-01T12:52:20.303Z","event":"reserve","stage":3,"reason":"Restore pore contrast within the fired color, narrow the mortar, and confine wear to larger tilts."}
+{"utc":"2027-01-01T12:52:24.347Z","event":"observed","stage":3,"digest":"0dt7lbxmosh2ex7e69apue","hash":"2b1a656bbea05e8340bd6b4fea71cff0e2a61fd891a5946f3cb21c823c5d4b0c"}
+{"utc":"2027-01-01T12:52:36.619Z","event":"stop","reason":"Three manual edits, ready for visual feedback. No previous selection replaced.","remaining":[131,1469]}

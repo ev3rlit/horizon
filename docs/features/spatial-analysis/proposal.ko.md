@@ -13,7 +13,7 @@
 | 공통 기반 | 생성과 관측을 같은 Everlight 선언형 IR과 함수 합성으로 표현한다. 공통 분석은 렌더러, 머티리얼, 월드, AI에 의존하지 않는다. |
 | 도메인 피처 | Image Analysis와 [Texture & Material Analysis](../composable-learning/texture-analysis/proposal.ko.md)를 첫 적용 대상으로 삼는다. 다음 도메인도 필요한 공통 함수와 특화 규칙을 합성한다. |
 | 첫 검증 | [Composable Learning](../composable-learning/proposal.ko.md#texture-analysis)에서 Poly Haven PBR 머티리얼을 절차적으로 재현한다. 품질, AI 추론 비용, 분석 비용과 생성 비용을 각각 측정한다. |
-| 현재 상태 | [01 검산](analysis-evidence.ko.md)과 [02 Max 통합 설계](contract.ko.md)를 마쳤다. [재질과 지형의 같은 연산 문서](contract.ko.md#replay)를 확인했다. [03 Ultra 제품 구현](contract.ko.md#implementation)과 [04 공유 실험](acceptance.ko.md#pilot)은 남아 있다. |
+| 현재 상태 | [01 검산](analysis-evidence.ko.md)과 [02 Max 설계](contract.ko.md), [03 구현·검증](progress.ko.md#run03)을 마쳤다. [04A](improvement.ko.md)에서는 B가 6종의 주 오차를 줄였다. [후속 구조 검산](structure.ko.md)에서는 6종의 구조가 통과했으나 기존 B의 주 오차가 모두 커져 교체를 보류했다. [정식 비교](acceptance.ko.md#formal04)는 미실행이다. |
 
 [책임과 의존성](#boundary) · [공간 입력](#context) · [분석 함수 합성](#profiles) · [Descriptor와 Fingerprint](#descriptor) · [비교와 목표](#evaluation) · [도메인](#domains) · [실행과 질의](#execution) · [벤치마크](#benchmark)
 
@@ -86,6 +86,62 @@ Radiance · Gameplay ┘
 | [형태](original.ko.txt#L392) | 임계값과 구조 요소 → 침식·팽창·열기·닫기·거리 변환 → 크기와 모양 분포. 구조 요소의 물리 크기를 기록한다. |
 | [방향](original.ko.txt#L413) | 방향 분포 → 우세 방향·이방성·정렬. 축의 주기 π와 벡터의 주기 2π를 구분하고 등방성에는 임의의 방향을 부여하지 않는다. |
 | [다중 스케일](original.ko.txt#L434) | 필터와 축소 → 크기별 통계·상관·구조 유지. 큰 형태, 중간 패턴과 미세 디테일의 오차를 별도로 유지한다. |
+
+<a id="structure"></a>
+
+### 3.1 생성 함수를 고르기 전에 공간 구조를 관측한다
+
+[구조 우선 개발 검산과 사용법](structure.ko.md) · [시편 및 가설 비교](evidence-structure/comparison.html) · [공통 프로파일 시험](../../../tests/spatial-analysis/structure/profile.test.ts)
+
+[04A의 나무판 B](improvement.ko.md)는 높이 범위 오차를 98.7% 줄였지만 세로 홈을 만들지 못했다. 같은 원본을 본 A는 세로 홈을 만들었고 불필요한 가로 이음도 남겼다. 벽돌 B에는 축별 반복 신호가 제공됐고 제작자는 줄눈과 미세 요철을 따로 합성했다. 세 방식의 공통 목표는 원본에서 관측한 구조다. 어느 한 실험군이 만든 IR을 다른 실험군의 정답으로 삼지 않는다.
+
+모든 입력에 먼저 같은 질문을 한다. **어느 축으로 값이 변하는가, 변화가 수직 방향으로 얼마나 멀리 이어지는가, 어떤 거리에서 되풀이되는가?** 방향성이 강한 암석, 긴 평행 홈, 서로 어긋난 짧은 줄눈은 각 질문에 다르게 답할 수 있다.
+
+| 관측 | 해석할 근거 | 추가로 확인할 것 |
+| --- | --- | --- |
+| 방향과 이방성 | 구조 텐서의 주축은 기울기 방향이다. 선의 진행 방향은 그 축에 수직이다. | 등방성이면 주축을 확정하지 않는다. 직교하는 두 선군도 전체 이방성이 작을 수 있다. |
+| 축별 직선 지지율 | 같은 위치에서 부호까지 일치하는 변화가 횡단 구간 전체에 얼마나 남는지 잰다. | 경사면 하나도 값이 높다. 굽거나 짧은 선은 약해질 수 있어 지역 관측과 반복 신호를 병행한다. |
+| 거리별 반복 | 축별 자기상관의 봉우리와 주변 골, 배수 간격, 축을 함께 이동한 상관을 본다. | 완만한 감소, 약한 봉우리 하나, 주기와 그 배수를 구분한다. 검출할 수 없으면 미확정으로 남긴다. |
+
+기존 선언형 IR에 `lineSupport@1`을 추가하고 `structure`에서 `orientation`, `pair`, `correlation`과 합성한다. 축 번호는 입력 좌표계 순서다. 축 0의 직선 지지율이 높으면 축 1을 따라 변화가 이어진다. 전체 ROI 내부에서 축별 간격으로 나눈 전진차분을 쓴다. 분자는 같은 축 위치에서 수직 방향으로 차분을 평균한 뒤 제곱한 값의 평균이고, 분모는 두 축의 평균 제곱 차분의 합이다. 평탄한 입력과 이웃 부족은 `undefined`, 불완전한 선과 불균일 가중치는 `need`로 돌려준다. 완전한 2D 창에서 확인한 값의 의미를 희소 데이터에 확장하지 않는다.
+
+```ts
+import * as a from 'everlight-engine/observation/analysis'
+
+const h = a.input('h', { quantity: 'height', unit: 'm' })
+const area = a.select(h, { input: 'roi' })
+const survey = a.structure(area, [1, 2, 4, 8, 16])
+const extended = a.profile({ ...survey.outputs, slope: a.gradient(area, undefined, { outsideRegion: false }) })
+const request = a.request(extended, ['direction', 'lines0', 'lines1', 'lag0_8', 'lag1_8'])
+```
+
+지연은 표본 수다. 물리 거리로 해석할 때 각 축의 간격을 곱한다. 예시의 다섯 지연은 탐색용이며 간격을 확정하려면 인접 지연과 반복 후보를 더 조회한다. 입력과 지역을 바꿔 같은 식을 지형에도 적용한다. [관측 결과의 해석과 생성 IR 선택](../composable-learning/proposal.ko.md#structure)은 외부 AI가 담당한다. 분석기는 재질명이나 추천 함수명을 반환하지 않는다.
+
+**두 가지 필수 판정을 유지한다.** 첫째, 골격과 최종 결과에서 관측한 방향·반복·이음이 목표에 맞는지 확인한다. 둘째, 용도상 보존할 높이 폭·입자 크기·색·채널 관계 등을 미리 지정해 별도 상한으로 확인한다. [실제 벽돌](structure.ko.md)은 두 축의 반복 간격을 맞췄지만 전체 상관 오차가 커졌다. [검사 합성](../../../scripts/composable-learning/review.mjs)은 필수 실패를 다른 오차의 감소로 상쇄하지 않는다. 보호 기준이 없거나 필수 관측이 빠지면 채택을 보류한다.
+
+<a id="refinement"></a>
+
+### 3.2 구조를 보존하면서 어느 크기의 변화가 부족한지 잰다
+
+[6종의 동결 기록](refinement.ko.md#review)에서 골격은 모두 통과했지만 기존 B의 주 오차를 유지한 표면은 없었다. 벽돌의 반복 간격은 맞아도 행 이동에 따른 상관 증가가 0.086에서 0.400으로 과장됐다. 입자 크기·반복·방향을 주 기준으로 삼은 네 재질은 골격을 정한 뒤 마감해도 그 오차가 거의 그대로였다. 판재와 모래는 높이 폭 오차가 줄었으나 B 수준에는 미치지 못했다. **구조의 존재, 구조의 강도, 세부 질감과 채널 관계를 따로 관측한다.**
+
+- **공통 공간 연산**　[`scaleProfile`과 `scaleDescriptor`](../../../packages/engine/src/observation/analysis/residuals.ts)는 기존 Haar 블록 평균과 `moments`를 조합한다. 원래 필드와 2칸 평균의 차이, 2칸과 8칸 평균의 차이, 8칸 평균 자체의 표준편차를 구한다. `scaleResiduals`는 같은 좌표·단위·표본 간격에서 후보와 기준의 차이를 부호와 함께 반환한다. 높이와 지형에 같은 식을 쓴다. 표본을 한 칸 옮겨도 결과가 달라질 수 있어 반복과 방향 검사를 병행한다.
+- **도메인 관측**　[재질 프로파일](../../../scripts/composable-learning/pbr.mjs)은 높이·휘도·거칠기의 스케일별 행에 높이 양끝의 거칠기 차이, 휘도 및 법선 기울기와 거칠기의 관계, 선형 RGB와 법선 분포를 더한다. 상수 채널의 상관은 미정이다. 추정 맵을 실측 요구에 쓰지 않는다.
+- **판정**　[보존 조건](refinement.ko.md#usage)은 원본에서 벗어난 크기와 검증된 골격에서 달라진 양을 구분한다. 반복 위치를 유지해도 행 이동이 과장되거나 큰 구조가 달라지면 편집을 기각할 수 있다. 필수 조건은 호스트가 편집 전에 고정하고, 분석기는 다음 생성 함수를 고르지 않는다.
+
+[합성 대조와 한계](refinement.ko.md#synthetic) · [AI의 재합성 절차](../composable-learning/proposal.ko.md#refinement) · [재질과 지형 교차 시험](../../../tests/spatial-analysis/refinement/scales.test.ts)
+
+<a id="conditional"></a>
+
+### 3.3 전체 평균이 놓친 위치와 조명 조건을 관측한다
+
+[Poly Haven 6종 재합성](reconstruction.ko.md)에서 세 시드의 구조는 18건 모두 유지했다. 기존 B보다 주 오차를 줄인 경우는 11건, 유지한 경우는 6건이었다. 암석 시드 827의 방향 오차는 40.1% 커졌다. 질감·PBR 관계 오차의 감소율 중앙값은 각각 70.6%, 73.3%였지만 시드 101의 법선 분포 오차가 줄어든 재질은 없었다. 렌더링 휘도 오차가 줄어든 재질도 확산광 6종, 스튜디오 조명 5종, 사광 2종으로 달랐다. 상수 거칠기에서 출발한 평균 개선율만으로 외관을 판정하기 어렵다.
+
+1. **조건을 데이터로 남긴다.** [공통 조건부 관측](../../../packages/engine/src/observation/analysis/conditions.ts)은 값·기울기 크기·라플라시안 구간의 교집합에 기존 분석 계획을 적용한다. 물리 간격과 경계 처리를 적용한 다음 중심 표본을 고른다. 같은 조건을 참조와 후보에 각각 적용해 선택 비율, 표본 수와 조건부 통계를 함께 본다. 지형의 경사별 속성과 표면의 경사별 채널 관계에 같은 식을 쓸 수 있다.
+2. **어디에서 달라지는지 구분한다.** [동결 자료 재관측](conditional.ko.md#archive)에서 벽돌의 높이 경사가 0.1 m/m 이상인 곳은 법선 기울기·거칠기 상관이 원본 −0.232, 재합성본 +0.066이었다. 두 면에서 이 조건의 면적 자체도 달랐다. 기하 경사와 음영 법선은 각각 관측한다. 이 구간에 줄눈이 많이 포함될 수 있으나 관측만으로 줄눈이라고 확정하지 않는다.
+3. **화면에서 확인한다.** [축별 경계 반응](../../../packages/engine/src/observation/math/edge.ts)으로 높이가 오르는 쪽이 밝아지는지 어두워지는지 측정한다. [재질 프로파일](../composable-learning/texture-analysis/proposal.ko.md#conditional)은 같은 시점과 조명에서 밝기·세부 대역·경계 반응을 나눠 본다. 관측 대상과 필요한 판정은 작업에 맞게 선택한다.
+
+완전한 2D 창에서 확인한 경로다. 표본이 부족하거나 필수 채널을 신뢰할 수 없으면 해당 근거를 보류한다. 관측기는 지표를 제공하고, 다음 편집과 시각적 판단은 [제작자와 사용자](../composable-learning/proposal.ko.md#conditional)가 맡는다.
 
 ### 실행 가능한 기존 선언과 제안 문법
 
@@ -164,11 +220,11 @@ const plan = spatialAnalysis.analyze(patch, profile)
 | --- | --- | --- |
 | [이미지](original.ko.txt#L691) | 색 공간, 전달 함수, 알파와 채널. 이미지 처리가 변환·필터·리샘플링을 맡는다. | 휘도와 색 분포, 경계와 대비, 선명도 |
 | [텍스처·머티리얼](#material) | 입자·균열·반복 경계, 법선 기준과 높이 영점, PBR 채널 정합 | 물리 크기별 주파수, 연결성, 함몰부와 돌출부의 거칠기 차이 |
-| [지형](../procedural-landscape/analysis.ko.md) | 표고 기준, 사면의 방위, 능선·계곡과 하류 규칙 | 경사와 기복, 유역 면적과 배수망 분기. 높이 범위를 맞춘 뒤에도 검증한다. |
+| [지형 · 02 작업본](baseline.ko.md#L10) (`../procedural-landscape/analysis.ko.md`) | 표고 기준, 사면의 방위, 능선·계곡과 하류 규칙 | 경사와 기복, 유역 면적과 배수망 분기. 높이 범위를 맞춘 뒤에도 검증한다. |
 | [식생](original.ko.txt#L751) | 종, 생장 단계, 수관 중첩, 관측 면적 | 개체 밀도, 피복률, 군집 크기, 수분·경사와의 조건부 분포 |
 | [지오메트리](original.ko.txt#L766) | 열린 면과 닫힌 입체, 안팎, 법선, 면적 가중 표본과 관찰 방향 | 곡률·두께·실루엣, 양방향 최근접 거리, 표현별 손실 |
 | [볼륨·유체·파티클·물리](../virtualized-field/proposal.ko.md) | 밀도와 질량, 입자 가중치, 속도·응력의 좌표계, 유효한 희소 영역 | 점유율, 연속성, 발산·회전, 밀도와 환경의 관계 |
-| [복사휘도](../virtualized-radiance/contract.ko.md) | 관찰 위치·방향·파장·셔터·경로와 측도 | 휘도·색도·그림자·공간 변화와 시간적 안정성. 같은 평균 밝기가 특정 반사의 일치를 보장하지 않는다. |
+| [복사휘도 · 02 작업본](baseline.ko.md#L11) (`../virtualized-radiance/contract.ko.md`) | 관찰 위치·방향·파장·셔터·경로와 측도 | 휘도·색도·그림자·공간 변화와 시간적 안정성. 같은 평균 밝기가 특정 반사의 일치를 보장하지 않는다. |
 | [게임플레이](original.ko.txt#L812) | 엔티티·사건의 범위와 관찰 시간, 이동·가시성 규칙 | 조우 밀도, 자원 분포, 접근성과 영향권. 재미·균형은 시뮬레이션과 플레이로 별도 평가한다. |
 
 [Virtualized Representation](../virtualized-representation/implementation.ko.md)에서는 같은 숲의 메시와 원거리 통계 표현을 공통 관측에 투영한 뒤 피복률·색·실루엣 손실을 측정할 수 있다. 화면 피복률에 답하는 통계 표현에 개별 나무의 충돌 위치를 요구하면 해당 관측을 지원하지 않는다고 돌려준다. 분석은 손실의 근거를 제공하고 표현 선택은 기존 시스템이 담당한다.
@@ -204,8 +260,8 @@ const plan = spatialAnalysis.analyze(patch, profile)
 [Texture & Material Analysis 상세안](../composable-learning/texture-analysis/proposal.ko.md)은 머티리얼의 의미를 공통 분석에 연결한다. 기존 [Texture Analysis 원문](../composable-learning/texture-analysis/original.ko.txt)과 줄무늬 대조 실험을 보존한다. 첫 구현 범위는 **이미지와 절차적 텍스처에 필요한 2D 공통 연산과 도메인 프로파일**이다.
 
 1. 도메인이 참조 맵의 물리 범위, 채널, 색 공간, 법선 축, 높이 영점과 배율을 확인한다. RGB에서 추정한 값과 측정한 PBR 채널은 구별한다.
-2. 선택한 프로파일로 참조 Descriptor를 만들고 같은 입력과 조건에서 재사용한다. AI가 기존 함수로 후보 IR을 구성하면 엔진이 독립적으로 실행한다.
-3. 같은 프로파일로 후보를 분석하고 공통 대역의 오차, 방향, 누락과 비용을 조회한다. AI가 해석한 가설과 변경한 호출을 기록한다. 예를 들어 [함몰부와 돌출부의 밑색 차이](../composable-learning/texture-analysis/proposal.ko.md#benchmark)를 관측해 안료와 요철이 같은 필드를 쓰는 경우와 분리한 경우를 대조할 수 있다.
+2. [구조 관측](#structure)으로 참조 Descriptor를 만든 뒤 같은 입력과 조건에서 재사용한다. AI가 경쟁 가설과 이를 구별할 관측을 기록하고 기존 함수로 골격을 합성한다. 필수 구조 조건을 만족하는지 먼저 확인하고, 표면을 더한 뒤 같은 조건을 다시 검사한다. 구조 오차와 외관 오차는 별도 행에 보존한다. 색·높이·비용의 개선으로 누락된 필수 구조를 상쇄할 수 없다.
+3. 같은 프로파일로 후보를 분석하고 [다중 스케일 잔차와 채널 관계](#refinement), 누락과 비용을 조회한다. AI가 해석한 가설과 변경한 호출을 기록한다. 예를 들어 [함몰부와 돌출부의 밑색 차이](../composable-learning/texture-analysis/proposal.ko.md#benchmark)를 관측해 안료와 요철이 같은 필드를 쓰는 경우와 분리한 경우를 대조할 수 있다.
 4. 확정한 IR을 원본과 분석 캐시 없이 재생한다. 원본 텍스처·좌표별 계수·복원 가능한 표본과 분석 결과물을 배포할 생성 IR에 넣지 않는다. 다른 재질에 합성 가능한 함수·입력 범위·보존할 조건을 남긴다.
 
 <a id="benchmark"></a>
@@ -258,6 +314,6 @@ const plan = spatialAnalysis.analyze(patch, profile)
 
 - **01 Ultra**　[전체 시스템 분석](analysis.ko.md)을 마쳤다. [실제 IR 실험](analysis-ir.ko.md)과 [Poly Haven 관측](analysis-material.ko.md), [비용 대조](analysis-evidence.ko.md#cost)를 설계와 회귀의 근거로 삼았다.
 - **[02 Max 통합 설계](contract.ko.md)**　[설계 요청](prompt.ko.md)에 따라 일곱 결정과 [기능별 경로](coverage.ko.md), [인수 시험](acceptance.ko.md), [검산 결과](progress.ko.md)를 정리했다.
-- **[03 Ultra](contract.ko.md#implementation)**　설계가 확정된 피처의 [남은 모든 페이즈](development.ko.md)를 한 요청에서 순서대로 구현·시험·통합한다. 첫 도메인에서 확인한 근거로 다음 적용 범위를 검증한다. 공통 모듈이 특정 도메인을 가져오지 않는지도 검사한다.
-- **04 Persistent**　[첫 도메인의 동일한 실험 예산](../composable-learning/texture-analysis/proposal.ko.md#pilot)을 사용한다. 04A에서 여섯 계열의 A/B/C 기준과 변동 폭을 측정한다. 04B에서 미달한 부분만 바꿔 최대 두 차례 같은 조건으로 재측정한다. C가 A의 계열별 성공률과 필수 품질을 유지하고 독립 시각 검증을 통과하며 비용 절감이 기준 변동 폭을 넘고, B의 이미지 없는 개선 및 독립 IR 재생이 확인되면 종료한다. 누적 실행 162회 또는 후보 평가 1,620회에 먼저 이르면 미달 조건과 재개 근거를 남기고 미완료로 중단한다. [공유 판정 규칙](acceptance.ko.md#pilot)에 따라 같은 실험을 피처별로 중복 집행하지 않는다.
+- **[03 Ultra 통합 구현](implementation.ko.md)**　[인수 시험과 회귀 기록](progress.ko.md#run03)에서 단계별 결과와 검증 경계를 확인할 수 있다. CPU 기준 경로와 [실장치 비용](execution-03.ko.md)을 분리했다.
+- **04 Persistent**　[개발 검증](acceptance.ko.md#development04)은 6종 × A/B/C 각 1회로 시작한다. 18건의 비교 근거, 3종 이상에서 B의 사전 지정 공간 오차 5% 이상 감소와 수치 허용 폭 초과, 원본 없는 재생과 P0~P3 회귀를 확인하면 끝낸다. 개선 0종이면 중단하고 1~2종이면 최대 2종만 한 차례 다시 비교한다. 누적 24실행 또는 후보 평가 96회에서 미달하면 미완료다. [정식 품질·비용 비교](acceptance.ko.md#formal04)는 별도 요청 시 진행한다. 두 범위는 [첫 도메인의 공유 원장](../composable-learning/texture-analysis/proposal.ko.md#pilot)에서 함께 차감한다.
 - **05 Ultra**　독립된 출처와 기존 회귀 시험으로 조건·측정치·IR 재생·도메인 독립성을 다시 확인한다. 검증하지 못한 경로는 판정을 보류한다.

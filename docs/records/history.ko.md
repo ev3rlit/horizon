@@ -189,7 +189,23 @@
 
 **통합 설계와 구현 단위(2027-01-01).** 사용자는 [02 Max](../features/spatial-analysis/contract.ko.md)에서 P0~P3 전체를 함께 설계하고 기존 IR을 Poly Haven 재질과 비이미지 입력에 재사용할 수 있는지 검산하도록 했다. [재질과 지형의 교차 검산](../features/spatial-analysis/progress.ko.md)까지 이 단계에 포함한다. 제품은 [03 Ultra 한 번](../features/spatial-analysis/contract.ko.md#implementation)에 단계마다 시험하며 전체를 통합한다. [04 측정과 개선](../features/spatial-analysis/acceptance.ko.md#pilot)은 첫 도메인과 같은 실험 원장을 쓴다.
 
+**04 완료 기준 구체화(2027-01-01).** 사용자는 04의 완료 조건을 과도한 부담 없이 판정할 수 있도록 구체화해 달라고 요청했다. [개발 검증](../features/spatial-analysis/acceptance.ko.md#development04)과 [정식 품질·비용 비교](../features/spatial-analysis/acceptance.ko.md#formal04)를 구분한다. 여섯 재질 비교와 일부 재질의 관측 기반 개선을 먼저 확인하도록 개발용 기준을 제안했다. 정식 비교의 품질 하한과 세 피처의 공유 한도는 유지한다.
+
+**구조를 먼저 관측하는 개선(2027-01-01).** 사용자는 [04A](../features/spatial-analysis/improvement.ko.md)에서 높이 오차를 줄인 후보도 판재의 사각 분할을 놓친 점을 근거로, [Spatial Analysis](../features/spatial-analysis/proposal.ko.md#structure)가 공간 구조를 먼저 관측하고 [Composable Learning](../features/composable-learning/proposal.ko.md#structure)의 AI가 적절한 생성 함수를 직접 선택·합성하도록 했다. 구조와 외관의 판정을 분리한다. 04A의 고정 판정과 원장은 보존한다. [후속 검산](../features/spatial-analysis/structure.ko.md)에서 구조가 통과해도 기존 주 오차가 커졌다. 필수 보존 조건을 별도 검사하고, 조건 또는 관측이 부족하면 교체를 보류한다. 두 원장 합계 24실행·91평가에서 개발 실험을 종료했다.
+
+**골격 이후의 잔차와 채널 관계(2027-01-01).** 사용자는 6종의 주 오차가 모두 커진 원인을 두 제안서에 반영하고 기존 선언형 IR과 함수 합성으로 개선하도록 했다. [공통 스케일 관측](../features/spatial-analysis/proposal.ko.md#refinement)과 [확인된 골격에서 다시 합성하는 절차](../features/composable-learning/proposal.ko.md#refinement)를 연결한다. 원본 대비 오차, 골격에서 달라진 양, PBR 채널 관계를 나눠 확인한다. [합성 입력 검산](../features/spatial-analysis/refinement.ko.md)은 앞선 04 실험의 교체 판정과 한도를 바꾸지 않는다.
+
+**Poly Haven 별도 재합성(2027-01-01).** 사용자는 기존 04와 분리해 개선한 관측·합성 도구로 6종을 다시 만들고 기존 B와 비교하도록 했다. [별도 실험](../features/spatial-analysis/reconstruction.ko.md)은 6실행·57평가에서 선택을 고정하고 세 시드로 비교했다. 새 원장을 공유 한도에 포함한다. 기존 04 원장과 종료 판정은 유지한다.
+
+**조건부 관측과 재합성(2027-01-01).** 사용자는 6종 재합성 결과를 두 제안서에 반영하고 기존 IR·함수 합성을 활용해 조건부 관측, 경계와 미세 형상, 조건부 PBR 채널과 렌더링 관측을 개선하도록 했다. [새 관측과 벽돌 시안](../features/spatial-analysis/conditional.ko.md)은 기존 04 및 6종 재합성 원장과 분리한다.
+
 ## Composable Learning
+
+**판재 마감과 검증 종료(2027-01-01).** 사용자는 [판재](../features/spatial-analysis/evidence-conditional/planks.png)의 규칙적인 세로선을 제거하고, 관측을 바탕으로 직접 생성식을 다듬는 과정이 작동함을 확인한 수준에서 이번 작업을 마치기로 했다.
+
+**벽돌 시안 검토(2027-01-01).** 사용자는 [Poly Haven 벽돌 시안](../features/spatial-analysis/conditional.ko.md)이 현재 수준으로 충분하다고 판단했다. 이번 벽돌에는 풍화 흔적을 추가하지 않고 편집을 마친다.
+
+**제작 중 피드백(2027-01-01).** 사용자는 모든 판단과 탐색을 자동화할 필요가 없다고 설명했다. [제작자가 관측과 가설을 바탕으로 직접 편집](../features/composable-learning/proposal.ko.md#conditional)하고, 전후 시안을 본 사용자의 피드백을 다음 편집에 반영할 수 있도록 한다. 재현에 필요한 선언과 검산은 남긴다.
 
 **첫 결정(2027-01-01).** Composable Learning을 독립 피처로 등록한다. [최초 원문](../features/composable-learning/original.ko.txt)에서 권장한 Symbolic Discovery에 앞서 [Poly Haven 머티리얼 재현](../features/composable-learning/proposal-initial.ko.md#poly-haven)을 첫 사례로 정했다. [첫 리뷰](../features/composable-learning/review.ko.md)와 [CPU 검산](../features/composable-learning/verification.ko.md)은 이 초안을 대상으로 했다.
 

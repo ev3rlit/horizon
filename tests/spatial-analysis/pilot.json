@@ -1,0 +1,102 @@
+{
+  "schema": "spatial-pilot-inputs",
+  "version": 1,
+  "stage": "preflight-only",
+  "rubric": "docs/features/spatial-analysis/acceptance.ko.md#pilot",
+  "source": "docs/features/procedural-material/catalog/improvement/source.jsonl",
+  "selection": "Development PH04, opaque 1K PBR, diagnostics review '-', independent holdout and lineage audit still required.",
+  "assets": [
+    ["Sand", "sand_01", "0b3004ecd3c542250173e2c28add16fb37539352", "step", "axis"],
+    ["Soil", "brown_mud", "0b3fc1acb1a5e7d01c2757f2a426240b48954988", "size", "step"],
+    ["Concrete", "concrete_floor", "3e24caf1e8e1de5b0cb430b92215d9809422c9be", "size", "axis"],
+    ["Rock", "rock_01", "4b1a673750efae534c749458f29458296f27fa78", "axis", "step"],
+    ["Wood", "brown_planks_03", "dc9ddbd1646f29747e9571f5bf7abd7a28975a80", "step", "axis"],
+    ["Brick", "brick_4", "e38995ecc649eb71f1b8dde6b34c86f0f8005da3", "pitch", "area"]
+  ],
+  "assetFields": ["group", "id", "revision", "structure", "independent"],
+  "structureRules": "docs/features/procedural-material/catalog/quality.ko.md",
+  "evaluation": {
+    "resolutions": [128, 512],
+    "seeds": [101, 102, 103, 104, 105],
+    "apis": ["webgpu", "webgl2"],
+    "shapes": ["plane", "sphere"],
+    "lights": ["diffuse", "directional", "hdri"],
+    "displacement": ["grazing", "silhouette", "occlusion"],
+    "panel": { "minReviewers": 24, "minMean": 0.45, "views": ["still", "motion"] },
+    "emssMin": 90,
+    "termMin": 80
+  },
+  "proposalSeeds": [401, 402, 403],
+  "orderSeed": 917,
+  "limits": {
+    "runsPerRound": 54,
+    "maxRounds": 3,
+    "maxTriesPerRun": 10,
+    "maxRuns": 162,
+    "maxTries": 1620
+  },
+  "requiredBeforeStart": [
+    "lineagePartition",
+    "512ReferenceFilter",
+    "independentReviewers",
+    "deviceAndCapturePins",
+    "modelPriceAndReasoningPins",
+    "perRunTokenTimeAndChargeCaps",
+    "meteredIsolation"
+  ],
+  "ledger": { "runsStarted": 0, "candidateEvaluations": 0, "charges": null, "startAuthorized": false },
+  "initial": {
+    "kind": "material.graph",
+    "version": 1,
+    "finish": "neutral",
+    "definitions": [],
+    "source": {
+      "kind": "rendering.source",
+      "version": 1,
+      "id": "neutral",
+      "bindings": [],
+      "program": {
+        "version": 1,
+        "compose": [
+          { "use": "room@1", "options": {} },
+          {
+            "use": "finish@1",
+            "options": {
+              "id": "neutral",
+              "body": {
+                "version": 1,
+                "compose": [
+                  {
+                    "use": "noise@1",
+                    "options": { "as": "grain", "seed": 7, "sizeM": 0.06, "octaves": 4 }
+                  },
+                  {
+                    "use": "smooth@1",
+                    "options": {
+                      "as": "relief",
+                      "from": { "ref": "grain", "port": "value" },
+                      "low": -1,
+                      "high": 1
+                    }
+                  },
+                  {
+                    "use": "surface@1",
+                    "options": {
+                      "as": "base",
+                      "color": [0.18, 0.18, 0.18],
+                      "roughness": 0.5,
+                      "metallic": 0,
+                      "depthM": 0.01,
+                      "relief": { "ref": "relief", "port": "value" }
+                    }
+                  }
+                ]
+              },
+              "out": { "ref": "base", "port": "value" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

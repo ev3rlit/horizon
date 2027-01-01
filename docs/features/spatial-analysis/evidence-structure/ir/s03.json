@@ -1,0 +1,244 @@
+{
+  "bundle": {
+    "kind": "material.bundle",
+    "version": 1,
+    "graph": {
+      "kind": "material.graph",
+      "version": 1,
+      "source": {
+        "kind": "rendering.source",
+        "version": 1,
+        "id": "neutral",
+        "program": {
+          "version": 1,
+          "compose": [
+            {
+              "use": "room@1",
+              "options": {}
+            },
+            {
+              "use": "finish@1",
+              "options": {
+                "id": "neutral",
+                "body": {
+                  "version": 1,
+                  "compose": [
+                    {
+                      "use": "stripes@1",
+                      "options": {
+                        "as": "grooves",
+                        "sizeM": 0.105,
+                        "angle": 0,
+                        "share": 0.077,
+                        "seed": 101
+                      }
+                    },
+                    {
+                      "use": "combine@1",
+                      "options": {
+                        "as": "surface",
+                        "op": "subtract",
+                        "left": 1,
+                        "right": {
+                          "ref": "grooves",
+                          "port": "mask"
+                        }
+                      }
+                    },
+                    {
+                      "use": "transform@1",
+                      "options": {
+                        "as": "grainSpace",
+                        "scale": [
+                          3,
+                          1
+                        ],
+                        "angle": 0,
+                        "offsetM": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "grain",
+                        "at": {
+                          "ref": "grainSpace",
+                          "port": "value"
+                        },
+                        "sizeM": 0.081,
+                        "octaves": 3,
+                        "gain": 0.5,
+                        "lacunarity": 2,
+                        "basis": "simplex",
+                        "seed": 101
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "reliefField",
+                        "base": {
+                          "ref": "surface",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "grain",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.54
+                      }
+                    },
+                    {
+                      "use": "noise@1",
+                      "options": {
+                        "as": "tone",
+                        "sizeM": 0.12,
+                        "basis": "value",
+                        "octaves": 1,
+                        "seed": 101
+                      }
+                    },
+                    {
+                      "use": "blend@1",
+                      "options": {
+                        "as": "toneHeight",
+                        "base": {
+                          "ref": "tone",
+                          "port": "value"
+                        },
+                        "top": {
+                          "ref": "reliefField",
+                          "port": "value"
+                        },
+                        "mode": "alpha",
+                        "opacity": 0.28
+                      }
+                    },
+                    {
+                      "use": "remap@1",
+                      "options": {
+                        "as": "contrast",
+                        "from": {
+                          "ref": "toneHeight",
+                          "port": "value"
+                        },
+                        "source": [
+                          0.16,
+                          0.96
+                        ],
+                        "target": [
+                          0,
+                          1
+                        ]
+                      }
+                    },
+                    {
+                      "use": "pigment@1",
+                      "options": {
+                        "as": "pigmentField",
+                        "mask": {
+                          "ref": "contrast",
+                          "port": "value"
+                        },
+                        "dark": [
+                          0.005,
+                          0.003,
+                          0.002
+                        ],
+                        "light": [
+                          0.303,
+                          0.264,
+                          0.21
+                        ]
+                      }
+                    },
+                    {
+                      "use": "surface@1",
+                      "options": {
+                        "as": "base",
+                        "color": {
+                          "ref": "pigmentField",
+                          "port": "value"
+                        },
+                        "roughness": 0.517,
+                        "metallic": 0,
+                        "depthM": 0.0054,
+                        "relief": {
+                          "ref": "reliefField",
+                          "port": "value"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "out": {
+                  "ref": "base",
+                  "port": "value"
+                }
+              }
+            }
+          ]
+        },
+        "bindings": []
+      },
+      "finish": "neutral",
+      "definitions": []
+    },
+    "definitions": [],
+    "host": [
+      {
+        "use": "blend@1",
+        "revision": "1"
+      },
+      {
+        "use": "combine@1",
+        "revision": "1"
+      },
+      {
+        "use": "finish@1",
+        "revision": "1"
+      },
+      {
+        "use": "noise@1",
+        "revision": "1"
+      },
+      {
+        "use": "pigment@1",
+        "revision": "1"
+      },
+      {
+        "use": "remap@1",
+        "revision": "1"
+      },
+      {
+        "use": "room@1",
+        "revision": "1"
+      },
+      {
+        "use": "stripes@1",
+        "revision": "1"
+      },
+      {
+        "use": "surface@1",
+        "revision": "1"
+      },
+      {
+        "use": "transform@1",
+        "revision": "1"
+      }
+    ],
+    "digest": "23a618vs8a50jf66wwn22p"
+  },
+  "render": {
+    "width": 128,
+    "height": 128,
+    "extentM": [
+      1,
+      1
+    ]
+  }
+}

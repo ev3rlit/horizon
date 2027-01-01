@@ -1,0 +1,180 @@
+TAP version 13
+# {"test":"A06","plan":"5d2d7b1153d44034f5ba43a192cc23d78d398e0f28c158410b19b4f9a5782b9f","baseline":"contract-results.json","runs":[{"name":"reference","commit":"5d84bb0ab4e9ed647dbcbb1d12a44a8db6ca32e2","expected":-0.004960616429646847,"actual":{"counts":[3276,3276],"cutM":[-0.009976540692150593,0.006454739253968],"excluded":0,"mass":4,"means":[0.8615492433309555,0.8565886269013087],"missing":0,"n":16384,"region":[[0,0],[128,128]],"role":"roughness","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":-0.004960616429646847},"maximum":0,"trace":{"bytes":294912,"cells":32768,"hits":0,"nodes":["n2"],"pairs":16384,"reads":2,"transforms":0}},{"name":"leftHalf","commit":"5d84bb0ab4e9ed647dbcbb1d12a44a8db6ca32e2","expected":-0.0040867626667022705,"actual":{"counts":[1638,1638],"cutM":[-0.011051727458834648,0.0069783711805939674],"excluded":0,"mass":2,"means":[0.8634298245112101,0.8593430618445078],"missing":0,"n":8192,"region":[[0,0],[64,128]],"role":"roughness","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":-0.0040867626667022705},"maximum":0,"trace":{"bytes":147456,"cells":16384,"hits":0,"nodes":["n2"],"pairs":8192,"reads":2,"transforms":0}},{"name":"shift64","commit":"5d84bb0ab4e9ed647dbcbb1d12a44a8db6ca32e2-shift64","expected":0.0009504655996958045,"actual":{"counts":[3276,3276],"cutM":[-0.009976540692150593,0.006454739253968],"excluded":0,"mass":4,"means":[0.8562857707341512,0.857236236333847],"missing":0,"n":16384,"region":[[0,0],[128,128]],"role":"roughness","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":0.0009504655996958045},"maximum":0,"trace":{"bytes":294912,"cells":32768,"hits":0,"nodes":["n2"],"pairs":16384,"reads":2,"transforms":0}},{"name":"candidate","commit":"0qcnjbsgrh60a2whzk2do8","expected":-0.006350420533664636,"actual":{"counts":[3276,3276],"cutM":[-0.008676491677761078,0.008730154484510422],"excluded":0,"mass":4,"means":[0.8575335798719136,0.851183159338249],"missing":0,"n":16384,"region":[[0,0],[128,128]],"role":"roughness","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":-0.006350420533664636},"maximum":0,"trace":{"bytes":294912,"cells":32768,"hits":0,"nodes":["n2"],"pairs":16384,"reads":2,"transforms":0}},{"name":"edited","commit":"0hn6tdqtmc9228qi2uurgk","expected":-0.006343455705450585,"actual":{"counts":[3276,3276],"cutM":[-0.008686963468790054,0.008708219975233078],"excluded":0,"mass":4,"means":[0.857567002830779,0.8512235471253284],"missing":0,"n":16384,"region":[[0,0],[128,128]],"role":"roughness","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":-0.006343455705450585},"maximum":0,"trace":{"bytes":294912,"cells":32768,"hits":0,"nodes":["n2"],"pairs":16384,"reads":2,"transforms":0}},{"name":"Yref","commit":"5d84bb0ab4e9ed647dbcbb1d12a44a8db6ca32e2","expected":0.0267425067836512,"actual":{"counts":[3276,3276],"cutM":[-0.009976540692150593,0.006454739253968],"excluded":0,"mass":4,"means":[0.23735198386750378,0.264094490651155],"missing":0,"n":16384,"region":[[0,0],[128,128]],"role":"luminance","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":0.0267425067836512},"maximum":0,"trace":{"bytes":294912,"cells":32768,"hits":0,"nodes":["n2"],"pairs":16384,"reads":2,"transforms":0}},{"name":"Ybase","commit":"0qcnjbsgrh60a2whzk2do8","expected":0.012081369866818292,"actual":{"counts":[3276,3276],"cutM":[-0.008676491677761078,0.008730154484510422],"excluded":0,"mass":4,"means":[0.2451012768033296,0.2571826466701479],"missing":0,"n":16384,"region":[[0,0],[128,128]],"role":"luminance","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":0.012081369866818292},"maximum":0,"trace":{"bytes":294912,"cells":32768,"hits":0,"nodes":["n2"],"pairs":16384,"reads":2,"transforms":0}},{"name":"Yedit","commit":"0hn6tdqtmc9228qi2uurgk","expected":0.01292997650956787,"actual":{"counts":[3276,3276],"cutM":[-0.008686963468790054,0.008708219975233078],"excluded":0,"mass":4,"means":[0.24467219540142024,0.2576021719109881],"missing":0,"n":16384,"region":[[0,0],[128,128]],"role":"luminance","scale":[0.015625,0.015625],"state":"ok","unit":"normalized","value":0.01292997650956787},"maximum":0,"trace":{"bytes":294912,"cells":32768,"hits":0,"nodes":["n2"],"pairs":16384,"reads":2,"transforms":0}}]}
+# {"test":"A08","seed":7,"plan":"5d2d7b1153d44034f5ba43a192cc23d78d398e0f28c158410b19b4f9a5782b9f","metric":{"candidate":0.01292997650956787,"change":-0.0008486066427495775,"channel":"luminance","delta":-0.013812530274083329,"distance":0.013812530274083329,"evidence":["32e2fa0b16070330c9cf8ed72608ef20901d042b407ac73132984af148fc0437","5db5d60f1a4bce68cd05b33165bb86d53643b6028a8706417b610c6f22685ecd"],"excess":0.013812530274083329,"feature":"contrast","previousDistance":0.014661136916832906,"reference":0.0267425067836512,"region":[[0,0],[128,128]],"relative":0.5165009542982523,"scale":[0.015625,0.015625],"state":"ok","unit":"normalized"},"normalEnergyTV":{"before":0.09861495876674313,"after":0.10010977387736028},"reasons":["capture.missing","appearance.missing","lighting.missing"]}
+# {"test":"A08","seed":8,"plan":"5d2d7b1153d44034f5ba43a192cc23d78d398e0f28c158410b19b4f9a5782b9f","metric":{"candidate":0.010814659033648422,"change":-0.0011589314847711418,"channel":"luminance","delta":-0.015927847750002777,"distance":0.015927847750002777,"evidence":["32e2fa0b16070330c9cf8ed72608ef20901d042b407ac73132984af148fc0437","c85170301e074135cb4379f5863ac8f673bdfee6fe5e32ff2d291864c8a44f03"],"excess":0.015927847750002777,"feature":"contrast","previousDistance":0.01708677923477392,"reference":0.0267425067836512,"region":[[0,0],[128,128]],"relative":0.5956004004733068,"scale":[0.015625,0.015625],"state":"ok","unit":"normalized"},"normalEnergyTV":{"before":0.09039302067993599,"after":0.0914181388377262},"reasons":["capture.missing","appearance.missing","lighting.missing"]}
+# {"test":"A08","seed":9,"plan":"5d2d7b1153d44034f5ba43a192cc23d78d398e0f28c158410b19b4f9a5782b9f","metric":{"candidate":0.017795305972025083,"change":-0.0007792082507168119,"channel":"luminance","delta":-0.008947200811626116,"distance":0.008947200811626116,"evidence":["32e2fa0b16070330c9cf8ed72608ef20901d042b407ac73132984af148fc0437","53921a3c456f44cc016b0bf4cc1042eab1d151bbc6fd75e8cb3341ebcd108148"],"excess":0.008947200811626116,"feature":"contrast","previousDistance":0.009726409062342928,"reference":0.0267425067836512,"region":[[0,0],[128,128]],"relative":0.3345685161084416,"scale":[0.015625,0.015625],"state":"ok","unit":"normalized"},"normalEnergyTV":{"before":0.0939443796256611,"after":0.09615546348889223},"reasons":["capture.missing","appearance.missing","lighting.missing"]}
+# Subtest: A04 / straight RGBA / opacity, linear colour, centroid and gradients
+ok 1 - A04 / straight RGBA / opacity, linear colour, centroid and gradients
+  ---
+  duration_ms: 2.478625
+  type: 'test'
+  ...
+# {"id":"A04","coverage":[{"line":100,"id":"A04","section":"9.1","name":"Color Histogram"},{"line":100,"id":"A04","section":"9.1","name":"Color Palette"},{"line":176,"id":"A04","section":"TA1","name":"palette"}],"unit":"mass by RGB bin, ordered bin indices","actual":[8,0,0,0,0,0,0,8,0,7],"expected":[8,0,0,0,0,0,0,8,0,7],"maxError":0}
+# {"id":"A04","coverage":[{"line":100,"id":"A04","section":"9.1","name":"Luminance Distribution"},{"line":134,"id":"A04","section":"19","name":"기존 이미지 처리 검토"}],"unit":"samples","actual":[8,8],"expected":[8,8],"maxError":0}
+# {"id":"A04","coverage":[{"line":100,"id":"A04","section":"9.1","name":"Composition Analysis"},{"line":100,"id":"A04","section":"9.1","name":"Contrast Analysis"},{"line":176,"id":"A04","section":"TA1","name":"contrast"},{"line":100,"id":"A04","section":"9.1","name":"Edge Analysis"},{"line":184,"id":"A04","section":"TA4","name":"edgeDensity"},{"line":100,"id":"A04","section":"9.1","name":"Image Sharpness"}],"unit":"normalized centroid, RMS contrast, fraction and squared Laplacian units","actual":[0.75,0.5,0.5,0.5,0.5],"expected":[0.75,0.5,0.5,0.5,0.5],"maxError":0}
+# {"id":"A04","coverage":[{"line":176,"id":"A04","section":"TA1","name":"saturation"}],"unit":"linear RGB range, HSV ratio","actual":[0.5,1,0],"expected":[0.5,1,0],"maxError":0}
+# Subtest: A06 / PH04 and existing material IR / rotate roughness, then change one generator port
+ok 2 - A06 / PH04 and existing material IR / rotate roughness, then change one generator port
+  ---
+  duration_ms: 3315.781375
+  type: 'test'
+  ...
+# {"id":"A06","coverage":[{"line":103,"id":"A06","section":"9.2","name":"Height Distribution"},{"line":189,"id":"A06","section":"TA5","name":"heightDistribution"}],"unit":"m² below and above 0 m","actual":[2.29833984375,1.70166015625],"expected":[2.29833984375,1.70166015625],"maxError":0}
+# {"id":"A06","coverage":[{"line":103,"id":"A06","section":"9.2","name":"Normal Distribution"},{"line":189,"id":"A06","section":"TA5","name":"normalDistribution"}],"unit":"m² by tangent Y sign","actual":[1.75,2.25],"expected":[1.75,2.25],"maxError":0}
+# {"id":"A06","coverage":[{"line":103,"id":"A06","section":"9.2","name":"Roughness Distribution"},{"line":189,"id":"A06","section":"TA5","name":"roughnessDistribution"}],"unit":"m² below and above 0.5","actual":[0,4],"expected":[0,4],"maxError":0}
+# {"id":"A06","coverage":[{"line":103,"id":"A06","section":"9.2","name":"PBR Channel Correlation"},{"line":189,"id":"A06","section":"TA5","name":"channelCorrelation"}],"unit":"absolute Pearson change","actual":[0.10550865756942134],"expected":[0.1055086575694214],"maxError":6.938893903907228e-17}
+# {"id":"A06","coverage":[{"line":126,"id":"A06","section":"17","name":"Procedural Material"},{"line":141,"id":"A06","section":"19","name":"Image / Texture Analysis Profile"}],"unit":"normalized contrast","actual":[-0.006350420533664636,-0.006343455705450585],"expected":[-0.006350420533664636,-0.006343455705450585],"maxError":0}
+# Subtest: A08 / PH04 / query improvement and regression for three paired seeds
+ok 3 - A08 / PH04 / query improvement and regression for three paired seeds
+  ---
+  duration_ms: 9155.293
+  type: 'test'
+  ...
+# Subtest: A06 / equal-power masks / change connectivity and split across a periodic corner
+ok 4 - A06 / equal-power masks / change connectivity and split across a periodic corner
+  ---
+  duration_ms: 10.31925
+  type: 'test'
+  ...
+# Subtest: A03 / weighted histogram and moments / compare disjoint and reversed tiles
+ok 5 - A03 / weighted histogram and moments / compare disjoint and reversed tiles
+  ---
+  duration_ms: 2.020125
+  type: 'test'
+  ...
+# {"id":"A03","coverage":[{"line":55,"id":"A03","section":"4.3","name":"Validity Mask"},{"line":55,"id":"A03","section":"4.3","name":"Sampling Weight"},{"line":61,"id":"A03","section":"7.2","name":"Statistical"},{"line":132,"id":"A03","section":"19","name":"Statistical Analysis"},{"line":132,"id":"A03","section":"19","name":"기존 수학 함수 검토"}],"unit":"sample count, mass, m and m²","actual":[2,4,1.5,0.75,1,3,2,0],"expected":[2,4,1.5,0.75,1,3,2,0],"maxError":0}
+# Subtest: A04 / impulse and sine / independent complex sum, phase and inverse
+ok 6 - A04 / impulse and sine / independent complex sum, phase and inverse
+  ---
+  duration_ms: 3.028542
+  type: 'test'
+  ...
+# Subtest: A04 / 64² and 128² / blur, noise, color, rotation, translation, alias and tied maxima
+ok 7 - A04 / 64² and 128² / blur, noise, color, rotation, translation, alias and tied maxima
+  ---
+  duration_ms: 48.409208
+  type: 'test'
+  ...
+# {"id":"A04","coverage":[{"line":63,"id":"A04","section":"7.2","name":"Spectral"},{"line":134,"id":"A04","section":"19","name":"Frequency Analysis"}],"unit":"m² and cycle/m","actual":[0.03125000000000001,0.015625,0.015625000000000007,32],"expected":[0.03125,0.015625,0.015625,32],"maxError":6.938893903907228e-18}
+# Subtest: A05 / two fields / physical displacement, ownership, mask, joint and gradients
+ok 8 - A05 / two fields / physical displacement, ownership, mask, joint and gradients
+  ---
+  duration_ms: 6.824625
+  type: 'test'
+  ...
+# {"id":"A05","coverage":[{"line":54,"id":"A05","section":"4.3","name":"Boundary Mode"}],"unit":"validity, m/m","actual":[0,0.5,-1,1],"expected":[0,0.5,-1,1],"maxError":0}
+# {"id":"A05","coverage":[{"line":60,"id":"A05","section":"7.2","name":"Pointwise"}],"unit":"m per matched sample","actual":[0.25,0.25,0.25,-0.75],"expected":[0.25,0.25,0.25,-0.75],"maxError":0}
+# Subtest: A06 / binary grid / stable integer labels, comparison direction and periodic seam
+ok 9 - A06 / binary grid / stable integer labels, comparison direction and periodic seam
+  ---
+  duration_ms: 0.287458
+  type: 'test'
+  ...
+# Subtest: A03 / known joint population / weighted conditional and local statistics
+ok 10 - A03 / known joint population / weighted conditional and local statistics
+  ---
+  duration_ms: 0.22225
+  type: 'test'
+  ...
+# Subtest: A04 / single-axis waves / raw energy, unresolved directions and leakage diagnostics
+ok 11 - A04 / single-axis waves / raw energy, unresolved directions and leakage diagnostics
+  ---
+  duration_ms: 8.738167
+  type: 'test'
+  ...
+# Subtest: A05 / stepped samples / origin weight, negative lag and censored correlation length
+ok 12 - A05 / stepped samples / origin weight, negative lag and censored correlation length
+  ---
+  duration_ms: 0.447667
+  type: 'test'
+  ...
+# Subtest: A01 / document round trip / composable replacement and invalid inactive nodes
+ok 13 - A01 / document round trip / composable replacement and invalid inactive nodes
+  ---
+  duration_ms: 25.822083
+  type: 'test'
+  ...
+# {"id":"A01","coverage":[{"line":59,"id":"A01","section":"6.2","name":"Spatial Profile"},{"line":121,"id":"A01","section":"15.2","name":"분석 프로파일"},{"line":140,"id":"A01","section":"19","name":"Declarative Analysis Profile"}],"unit":"serialized version, node count, active outputs","actual":[1,5,2],"expected":[1,5,2],"maxError":0}
+# {"id":"A01","coverage":[{"line":166,"id":"A01","section":"보충","name":"프로파일 재합성·조건·지역"}],"unit":"normalized, west then whole","actual":[-0.3999999761581421,-0.8000000026077032,0.4999999988824129],"expected":[-0.3999999761581421,-0.8000000026077032,0.4999999988824129],"maxError":0}
+# Subtest: A02 / spatial coordinates / verify physical identity before data access
+ok 14 - A02 / spatial coordinates / verify physical identity before data access
+  ---
+  duration_ms: 4.356583
+  type: 'test'
+  ...
+# {"id":"A02","coverage":[{"line":53,"id":"A02","section":"4.3","name":"Coordinate Space"},{"line":53,"id":"A02","section":"4.3","name":"Bounds"},{"line":53,"id":"A02","section":"4.3","name":"Resolution"},{"line":53,"id":"A02","section":"4.3","name":"Spacing"},{"line":53,"id":"A02","section":"4.3","name":"Units"},{"line":53,"id":"A02","section":"4.3","name":"Channels"}],"unit":"axis labels, m and cells","actual":["x","z",-5,-5,20,20,0.5,0.5,"m","elevation"],"expected":["x","z",-5,-5,20,20,0.5,0.5,"m","elevation"],"maxError":0}
+# {"id":"A02","coverage":[{"line":133,"id":"A02","section":"19","name":"Spatial Data Abstraction"},{"line":133,"id":"A02","section":"19","name":"Sampling & Region Selection"},{"line":46,"id":"A02","section":"4.1","name":"Regular Grid"}],"unit":"cell index","actual":[0,0,10,20],"expected":[0,0,10,20],"maxError":0}
+# {"id":"A02","coverage":[{"line":46,"id":"A02","section":"4.1","name":"Sampled Function"}],"unit":"m","actual":[0.25,4.75,200],"expected":[0.25,4.75,200],"maxError":0}
+# {"id":"A02","coverage":[{"line":133,"id":"A02","section":"19","name":"기존 필드 연산 검토"},{"line":46,"id":"A02","section":"4.1","name":"Scalar Field"},{"line":46,"id":"A02","section":"4.1","name":"Vector Field"},{"line":46,"id":"A02","section":"4.1","name":"Implicit Function"}],"unit":"m","actual":[1,1,2,3,-1],"expected":[1,1,2,3,-1],"maxError":0}
+# Subtest: A03 · same serialized operation, equal-area, masked ties and degenerate regions
+ok 15 - A03 · same serialized operation, equal-area, masked ties and degenerate regions
+  ---
+  duration_ms: 5.859667
+  type: 'test'
+  ...
+# Subtest: A07 · keyed reuse, changed weight and mask, detached artifacts, atomic publication
+ok 16 - A07 · keyed reuse, changed weight and mask, detached artifacts, atomic publication
+  ---
+  duration_ms: 22.9495
+  type: 'test'
+  ...
+# Subtest: A08 · signed differences, bounds and fixed cardinality Metrics
+ok 17 - A08 · signed differences, bounds and fixed cardinality Metrics
+  ---
+  duration_ms: 8.090083
+  type: 'test'
+  ...
+# Subtest: A09 / CPU plan / omit failing input and share a single transform
+ok 18 - A09 / CPU plan / omit failing input and share a single transform
+  ---
+  duration_ms: 3.50575
+  type: 'test'
+  ...
+# {"id":"A09","coverage":[{"line":114,"id":"A09","section":"14.6","name":"CPU"},{"line":136,"id":"A09","section":"19","name":"기존 IR 실행 구조 검토"},{"line":170,"id":"A09","section":"보충","name":"Lazy Evaluation"},{"line":170,"id":"A09","section":"보충","name":"Shared Intermediate Results"}],"unit":"backend, required inputs, transforms","actual":["cpu","h",1,2],"expected":["cpu","h",1,2],"maxError":0}
+# Subtest: A10 · revoke between pin and publish, latest revision changes, cancellation
+ok 19 - A10 · revoke between pin and publish, latest revision changes, cancellation
+  ---
+  duration_ms: 1.406959
+  type: 'test'
+  ...
+# {"case":"A05","shape":[64,64],"boundary":"valid","masked":-1,"reads":[[[0,0],[28,64]],[[26,0],[64,64]]],"counts":[1664,64,2304,0],"expected":4032,"actual":4032}
+# {"case":"A05","shape":[64,64],"boundary":"valid","masked":26,"reads":[[[0,0],[28,64]],[[26,0],[64,64]]],"counts":[1663,63,2304,0],"expected":4030,"actual":4030}
+# {"case":"A05","shape":[64,64],"boundary":"valid","masked":27,"reads":[[[0,0],[28,64]],[[26,0],[64,64]]],"counts":[1664,63,2303,0],"expected":4030,"actual":4030}
+# {"case":"A05","shape":[64,64],"boundary":"valid","masked":63,"reads":[[[0,0],[28,64]],[[26,0],[64,64]]],"counts":[1664,64,2303,0],"expected":4031,"actual":4031}
+# {"case":"A05","shape":[64,64],"boundary":"repeat","masked":-1,"reads":[[[-1,0],[28,64]],[[26,0],[65,64]]],"counts":[1664,64,2304,64],"expected":4096,"actual":4096}
+# {"case":"A05","shape":[64,64],"boundary":"repeat","masked":26,"reads":[[[-1,0],[28,64]],[[26,0],[65,64]]],"counts":[1663,63,2304,64],"expected":4094,"actual":4094}
+# {"case":"A05","shape":[64,64],"boundary":"repeat","masked":27,"reads":[[[-1,0],[28,64]],[[26,0],[65,64]]],"counts":[1664,63,2303,64],"expected":4094,"actual":4094}
+# {"case":"A05","shape":[64,64],"boundary":"repeat","masked":63,"reads":[[[-1,0],[28,64]],[[26,0],[65,64]]],"counts":[1664,64,2303,63],"expected":4094,"actual":4094}
+# Subtest: A05 / 64² horizontal pairs / split at x=27 and move one mask across the join
+ok 20 - A05 / 64² horizontal pairs / split at x=27 and move one mask across the join
+  ---
+  duration_ms: 38.037667
+  type: 'test'
+  ...
+# Subtest: A05 / adjacent tiles / a missing halo is not a boundary
+ok 21 - A05 / adjacent tiles / a missing halo is not a boundary
+  ---
+  duration_ms: 3.611792
+  type: 'test'
+  ...
+# Subtest: A05 / two aligned fields / zero lag, unequal mass and validity codes
+ok 22 - A05 / two aligned fields / zero lag, unequal mass and validity codes
+  ---
+  duration_ms: 0.508584
+  type: 'test'
+  ...
+# Subtest: A05 / 3-D cells / first-axis stride, physical offsets, irregular final blocks
+ok 23 - A05 / 3-D cells / first-axis stride, physical offsets, irregular final blocks
+  ---
+  duration_ms: 0.731125
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13339.032208
