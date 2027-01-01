@@ -44,3 +44,22 @@ try {
 계산법의 후보를 정해도 관측의 단위와 방향은 유지됩니다. 이 거울은 두 창의 평균을 쓸 수 없어 개별 계산이 필요합니다. 사용할 수 있는 후보가 없으면 `unresolved`입니다. `frame.atLeast`는 집계 오차 범위에 문턱이 있으면 같은 판에서 개별 계산으로 다시 판정합니다. [두 전시장의 외부 공급자 교체 시험](../../../packages/rendering/tests/radiance/field-program.test.ts)에서 절차를 확인할 수 있습니다.
 
 연속 편집은 `fieldStream`의 `advance`, `submit`, `publish` 순서로 진행합니다. 새 판을 열면 이전 판의 준비된 방향 응답과 재사용 표본이 만료됩니다. 비동기 장치 출력을 소비하기 직전에 제출한 판으로 `guard`를 호출합니다. [P0~P4 실행 기록](../../features/virtualized-radiance/progress-03.ko.md)에서 각 경로의 오차와 제한을 확인합니다.
+
+## 방향별 수광면과 복구
+<!-- everlight {"key":"screen","keywords":["radiance","directional","receiver","loss","recovery"],"apiRefs":["@everlight/rendering/radiance#planeScreenPass","@everlight/rendering/radiance#openFieldView"]} -->
+
+[합성 입력](../../../packages/rendering/tests/gpu/radiance-screen.entry.ts)의 `lab()`은 대역과 시각이 고정된 Field 관측, 원천 타일, GI 수신면을 만듭니다. `planeScreenPass(source, tiles, screen)`의 `document`를 렌더 선언에 넣고 `host`를 렌더러 모듈에 추가합니다. `screen.band`가 관측 대역과 일치해야 합니다. 평행한 1 m² 패널만 다룹니다. 거울에 서로 다른 값이 비칠 수 있는 비균일 타일은 더 작게 나눠야 합니다.
+
+```ts
+const exposure = pass.expose({
+  revision: 1, shift: 0, shutter: 0, shutterDepth: 0.4,
+  gain: 1, gi: true, reverse: false,
+})
+view.render({ time: 0, delta: 1 / 60 })
+const pixels = await view.capture(pass.output)
+pass.guard(exposure)
+```
+
+`shift`와 `shutter`는 가로 위치, `shutterDepth`는 수광면에서 차폐판까지의 거리입니다. 모두 m 단위입니다. `reverse`는 좌우 점등 위치를 바꿉니다. 같은 판의 정지 관측은 다시 그리기만 합니다. 입력을 바꿀 때는 더 큰 `revision`을 전달합니다. 선형 출력 네 성분은 순서대로 직접 확산광, 간접 확산광, 정반사, 합계입니다. 네 값 모두 같은 대역의 W/(m²·sr)입니다. 합계는 알파가 아닙니다.
+
+장치 교체를 지원하는 [두 창 예제](../../../examples/rendering/radiance-band/scene.ts)는 `openFieldView`에 새 장치를 여는 함수와 뷰 설정, 패스를 넘깁니다. `capture`가 돌려준 결과를 나중에 게시할 때도 `guard()`를 먼저 호출합니다. 원본 관측과 권한은 호출자가 해제하며 뷰와 렌더러, 장치의 정리는 세션의 `dispose()`가 담당합니다.
