@@ -1,0 +1,156 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import * as vf from 'everlight-engine/field'
+import * as observation from 'everlight-engine/observation'
+import * as r from '@everlight/rendering/radiance'
+
+const basis = 'rect.v1',
+  band = '500-600nm',
+  unit = 'W/(m^2*sr)' as const
+const domain = { space: 'Room', clock: 'game', axes: 'xyz', boundary: 'reject', unit: 'm' } as const
+const value = { quantity: 'radiance', shape: 'scalar', support: 'point', unit, basis, band } as const
+const windows = vf.define('windows', { owner: 'building', domain, value })
+const ambient = vf.define('other', { owner: 'building', domain, value })
+const combined = vf.derive('combined', 'add@1', [windows, ambient])
+const layout: r.BandLayout = {
+  band,
+  panels: [-1, 1].map((x, i) => ({
+    id: 'p' + i,
+    group: 'room',
+    width: 2,
+    height: 4,
+    position: [x, 0, 4],
+    direction: [0, 0, -1],
+    right: [1, 0, 0],
+  })),
+}
+const spec = {
+  layout,
+  basis,
+  fields: [windows, ambient, combined],
+  emission: { p0: 'combined', p1: 'combined' },
+  occlusion: 'boxes',
+}
+const wall = { kind: 'wall', position: [0, 0, 0], normal: [0, 0, 1] } as const
+const pixel = {
+  kind: 'pixel' as const,
+  position: wall.position,
+  samples: layout.panels.map((p) => ({ direction: p.position, weight: 1 })),
+}
+const mirror = { ...wall, kind: 'mirror', eye: [1, 0, 4] } as const
+const scope = { id: 'Room', generation: 1 }
+function take<T>(r: { ok: true; value: T } | { ok: false; error: unknown }): T {
+  if (!r.ok) throw Error(JSON.stringify(r.error))
+  return r.value
+}
+const grid = take(
+  vf.tiles(
+    {
+      scope,
+      revision: 1,
+      at: 1,
+      originRevision: 0,
+      origin: [-2, -1, 3],
+      counts: [2, 1, 1],
+      side: 1,
+      cellM: 2,
+      unit,
+      missing: 'unknown',
+    },
+    [
+      { index: [0, 0, 0], values: [10] },
+      { index: [1, 0, 0], values: [0] },
+    ],
+  ),
+)
+function bind(t: vf.TiledField, boxes: r.Blocker[] = [], other = 0) {
+  const { revision, at } = t.spec
+  const values = { windows: t.reference, other, boxes }
+  const grant = observation.authorize({
+    scope: 'Room',
+    generation: 1,
+    fields: Object.keys(values),
+    id: 'owner',
+    span: [0, 12],
+  })
+  const read = take(
+    observation.pin(
+      { source: 'live', scope: 'Room', generation: 1, revision, at, committedThrough: at, values },
+      grant,
+    ),
+  )
+  return {
+    grant,
+    observation: read,
+    providers: { windows: take(t.provider('building', read, 'windows')), other: { owner: 'building' } },
+  }
+}
+test('F01–03 Field graph samples immutable pages, adds sources, preserves direction and moves occlusion', () => {
+  const p = r.compileFieldScene(JSON.parse(JSON.stringify(spec)))
+  assert.equal(p.document.kind, 'field')
+  const first = bind(grid)
+  const frame = p.open(first)
+  const v = frame.evaluate(pixel, { unit, max: 0 })
+  assert.equal(v.value, 5)
+  assert.equal(v.method, 'group')
+  assert.equal(frame.evaluate(mirror, { unit, max: 0 }).value, 10)
+  assert.equal(frame.evaluate(mirror, { unit, max: 0 }).method, 'full')
+  assert.equal(frame.evaluate(wall).unit, 'W/m^2')
+  assert(observation.match({ requires: ['radiance'], max: { [r.bandMetric(unit)]: 0 } }, v.supply).ok)
+  assert(!observation.match({ requires: ['luminance.cd-m2'] }, v.supply).ok)
+  assert.throws(() => frame.evaluate(wall, { unit, max: 1 }))
+  const moved = take(
+    grid.edit({
+      scope,
+      baseRevision: 1,
+      at: 2,
+      unit,
+      pages: { start: [0, 0, 0], size: [2, 1, 1], values: new Float64Array([0, 10]) },
+    }),
+  )
+  const next = bind(moved)
+  const f = p.open(next)
+  assert.equal(f.evaluate(pixel).value, 5)
+  assert.equal(f.evaluate(mirror).value, 0)
+  assert.equal(f.evaluate(wall).value, frame.evaluate(wall).value)
+  assert.equal(f.evaluate(pixel).version.revision, 2)
+  assert(!grid.provider('building', next.observation, 'windows').ok)
+  const occluded = p.open(bind(moved, [{ minimum: [0, -2, 1], maximum: [2, 2, 2] }]))
+  for (const q of [pixel, wall, mirror]) assert.equal(occluded.evaluate(q).value, 0)
+  assert.equal(p.open(bind(moved, [], 2)).evaluate(pixel).value, 7)
+  first.grant.revoke()
+  assert.throws(() => frame.evaluate(pixel))
+  assert.throws(() => frame.snapshot())
+  assert.equal(f.evaluate(pixel).value, 5)
+  f.release()
+  assert.throws(() => f.evaluate(pixel))
+})
+test('F01–03 reject stale inputs, incompatible support, loss, estimates and unit relabeling', () => {
+  const program = r.compileFieldScene(spec)
+  const a = bind(grid)
+  assert.throws(() => r.compileFieldScene({ ...spec, basis: 'isotropic' }))
+  assert.throws(() => r.compileFieldScene({ ...spec, layout: { ...layout, band: 'infrared' } }))
+  assert.throws(() =>
+    r.compileFieldScene({
+      ...spec,
+      fields: [{ ...windows, value: { ...value, quantity: 'irradiance', unit: 'W/m^2' } }],
+      emission: { p0: 'windows', p1: 'windows' },
+    }),
+  )
+  for (const supply of [
+    { provides: ['radiance'], lost: ['direction'] },
+    { provides: ['radiance'], bounds: { 'field.abs': { value: 1, proof: 'estimate' as const } } },
+  ]) {
+    assert.throws(() =>
+      program.open({ ...a, providers: { ...a.providers, other: { owner: 'building', supply } } }),
+    )
+  }
+  const parent = bind(grid)
+  const child = program.open({ ...a, parents: [parent.observation] })
+  parent.grant.revoke()
+  assert.throws(() => child.evaluate(pixel))
+  const updated = take(
+    grid.edit({ scope, baseRevision: 1, at: 2, unit, pages: [{ index: [0, 0, 0], values: [0] }] }),
+  )
+  assert.throws(() => program.open({ ...a, parents: [bind(updated).observation] }))
+})
