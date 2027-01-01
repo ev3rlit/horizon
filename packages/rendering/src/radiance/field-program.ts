@@ -21,6 +21,7 @@ function take<T>(r: Result<T>): T {
   return r.value
 }
 export type RadiometricUnit = 'W/(m^2*sr)' | 'W/m^2'
+/** Return the error key for this measured quantity. Photometric keys cannot match it. */
 export function bandMetric(unit: RadiometricUnit) {
   if (unit === 'W/m^2') return 'irradiance.maxAbs.W-m2'
   if (unit === 'W/(m^2*sr)') return 'radiance.maxBandAbs.W-m2-sr'
@@ -132,8 +133,31 @@ export function compileFieldScene(input: FieldScene, rules?: vf.FieldOptions['ru
       guard()
       return freeze({ ...result, supply, version: stamp })
     }
+    /** Decide a threshold on the declared samples, refining an ambiguous
+     * grouping with the complete integral on the same pinned observation. */
+    function atLeast(
+      query: BandObservation,
+      request: { unit: RadiometricUnit; max: number; threshold: number },
+    ) {
+      guard()
+      const response = geometry.observe(query)
+      if (response.unit !== request.unit) throw RangeError('Incompatible threshold unit')
+      const decision = take(
+        vf.decide(pin, request.threshold, (_, precision) => {
+          guard()
+          const { value, bound } = source.evaluate(
+            response,
+            precision === 'current' ? request.max : undefined,
+          )
+          return { proof: 'bound', interval: [Math.max(0, value - bound), value + bound] }
+        }),
+      )
+      guard()
+      return decision
+    }
     return Object.freeze({
       evaluate,
+      atLeast,
       guard,
       basis,
       dependencies: Object.freeze([...info.reads, ...(occlusion ? [occlusion] : [])]),

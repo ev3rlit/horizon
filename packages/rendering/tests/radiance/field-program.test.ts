@@ -343,3 +343,92 @@ test('P4 planned multi-view submission rechecks precision, survives partial fail
   assert.equal(stream.submit([view('full')]).publish().views.camera.value, 0)
   stream.close()
 })
+
+test('S03 the same daylight rule in two galleries swaps a provider, refines a meter and keeps the other world lit', () => {
+  const run = (space: string, offset: number) => {
+    const owner = 'gallery'
+    const panels = layout.panels.map((p) => ({
+      ...p,
+      position: [p.position[0] + offset, 0, 4] as const,
+    }))
+    const fixture = vf.define('luminaire', { owner, domain: { ...domain, space }, value })
+    const daylight = vf.define('skylight', { owner, domain: { ...domain, space }, value })
+    const total = vf.derive('total', 'add@1', [fixture, daylight])
+    const program = r.compileFieldScene({
+      layout: { band, panels },
+      basis,
+      fields: [fixture, daylight, total],
+      emission: { p0: 'total', p1: 'total' },
+    })
+    const sensor = { ...wall, position: [offset - 1, 0, 0] as const }
+    function open(at: number, input: number | number[]) {
+      const grant = observation.authorize({
+        scope: space,
+        generation: 1,
+        fields: ['luminaire', 'skylight'],
+        id: 'energy',
+        span: [0, 10],
+      })
+      const read = take(
+        observation.pin(
+          {
+            scope: space,
+            generation: 1,
+            revision: at,
+            source: 'live',
+            at,
+            committedThrough: at,
+            values: { luminaire: input, skylight: 2 },
+          },
+          grant,
+        ),
+      )
+      const external: vf.FieldBinding['providers'][string] = {
+        owner,
+        unit,
+        sample: (data, [x], tick) => {
+          assert.equal(tick, at)
+          return (data as number[])[x < offset ? 0 : 1]
+        },
+      }
+      const frame = program.open({
+        observation: read,
+        providers: { luminaire: Array.isArray(input) ? external : { owner }, skylight: { owner } },
+      })
+      return { frame, grant }
+    }
+    return { sensor, open }
+  }
+  const a = run('East', 0),
+    b = run('West', 1250)
+  const morning = a.open(1, 5),
+    other = b.open(1, 5)
+  const reference = morning.frame.evaluate(a.sensor).value
+  assert(Math.abs(reference - other.frame.evaluate(b.sensor).value) < 1e-9)
+  const changed = a.open(2, [0, 10])
+  const observed = changed.frame.evaluate(a.sensor)
+  const approx = changed.frame.evaluate(a.sensor, { unit: 'W/m^2', max: 10 })
+  assert.equal(approx.method, 'group')
+  assert(approx.value > observed.value)
+  const threshold = (approx.value + observed.value) / 2
+  const request = { unit: 'W/m^2', max: 10, threshold } as const
+  assert.equal(
+    observation.atLeast([approx.value - approx.bound, approx.value + approx.bound], threshold),
+    null,
+  )
+  assert.deepEqual(changed.frame.atLeast(a.sensor, request), {
+    value: false,
+    refined: true,
+    revision: 2,
+  })
+  assert.deepEqual(changed.frame.atLeast(a.sensor, { ...request, threshold: 0 }), {
+    value: true,
+    refined: false,
+    revision: 2,
+  })
+  assert.throws(() => changed.frame.atLeast(a.sensor, { ...request, unit }))
+  changed.grant.revoke()
+  assert.throws(() => changed.frame.atLeast(a.sensor, request))
+  assert.equal(a.open(3, 5).frame.evaluate(a.sensor).value, reference)
+  assert(Math.abs(other.frame.evaluate(b.sensor).value - reference) < 1e-9)
+})
