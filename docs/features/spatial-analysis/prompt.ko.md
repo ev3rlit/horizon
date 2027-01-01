@@ -25,7 +25,7 @@ Everlight에서 **같은 관측 규칙을 다른 공간 데이터에 적용하�
 
 ### 1. 출발점과 작업 범위
 
-1. [AGENTS.md](../../../AGENTS.md), [헌법 전문](../../../rules/constitution/README.md), [결정 이력](../../records/history.ko.md), [개발 모드](../../../rules/development-mode/README.md), [API 표기](../../../rules/api-naming/README.md)를 먼저 읽어라. 현재 작업본과 기존 변경을 확인하고 원문과 다른 작업자의 변경을 보존하라.
+1. [AGENTS.md](../../../AGENTS.md), [헌법 전문](../../../rules/constitution/README.md), [결정 이력](../../records/history.ko.md), [개발 모드](../../../rules/development-mode/README.md), [API 표기 · 02 작업본](baseline.ko.md#L19) (`../../../rules/api-naming/README.md`)를 먼저 읽어라. 현재 작업본과 기존 변경을 확인하고 원문과 다른 작업자의 변경을 보존하라.
 2. [전달 원문](original.ko.txt), [제안서](proposal.ko.md), [초기 검산](verification.ko.md), [01 결론](analysis.ko.md), [기능 대응표](analysis-inventory.ko.md), [아키텍처](analysis-architecture.ko.md), [IR 실험](analysis-ir.ko.md), [실행 근거](analysis-evidence.ko.md), [실제 재질 실험](analysis-material.ko.md)을 읽어라. [Composable Learning](../composable-learning/proposal.ko.md)과 [Texture Analysis](../composable-learning/texture-analysis/proposal.ko.md)의 역할과 실험 예산을 대조하라.
 3. Phase 0의 전수 조사는 재사용하라. [공식 조회 경로](../../../rules/engine-usage/README.md)에서 시작해 설계 선택에 영향을 주는 공개 API, 내부 구현, 시험과 변경된 근거를 확인하라. 기존 검산으로 판별하기 어려운 쟁점에만 작은 독립 대조를 추가하라. 현행 동작, 01의 관측, 이번 설계 결정, 향후 검증 목표를 구별하라.
 4. 이번 단계에서는 설계 문서와 필요한 검산만 작성하라. 제품 코드와 생성 에셋 변경, 본격적인 재질 최적화, 전체 A/B/C 실행은 제외한다. 01에서 합성 가능으로 분류한 71개에는 호스트의 표본 준비와 전수 비교도 포함된다. 각 경로가 실제로 저장·실행할 수 있는 범위를 밝혀라.

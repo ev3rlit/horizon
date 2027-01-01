@@ -36,5 +36,8 @@ export {
 } from '../../engine/src/modeling/index'
 
 export * as observation from '../../engine/src/observation/index'
+export * as observationMath from '../../engine/src/observation/math/index'
+export { binaryCounts } from '../../engine/src/observation/analysis/binary'
 export { field, type VolumeField } from '../../engine/src/field/index'
 export { digest } from '../../engine/src/cinematic/data'
+export { grid as spatialGrid } from '../../engine/src/observation/analysis/source'

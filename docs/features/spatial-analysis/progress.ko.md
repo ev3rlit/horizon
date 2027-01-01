@@ -1,10 +1,12 @@
-# Spatial Analysis · 02 Max 진행 기록
+# Spatial Analysis · 진행 기록
 
-2027-01-01 · **02 설계·검산 완료** · [다음 작업은 03 Ultra 한 번으로 통합 구현](contract.ko.md#implementation)
+2027-01-01 · **03 Ultra** · [구현과 사용 예](implementation.ko.md) · [장치·비용 검증](execution-03.ko.md) · [기준 커밋과 원 작업본의 차이](baseline.ko.md) · [03 실행 기록](#run03)
 
 [설계 지침](prompt.ko.md#design) · [계약과 대안](contract.ko.md#decision) · [개발 순서](development.ko.md) · [항목별 경로](coverage.ko.md) · [인수 시험](acceptance.ko.md)
 
-## 1. 완료한 범위
+## 1. 02 Max 종료 시점의 기록
+
+아래 §1~5의 상태와 명령은 02 시점의 기록이다. 현재 판정은 [§6](#run03)을 따른다.
 
 | 단계 | 이번에 정한 범위 | 구현 상태 |
 | --- | --- | --- |
@@ -74,3 +76,70 @@ node --import tsx --test --test-concurrency=3 tests/{composition-observation,com
 - 전체 빌드·전체 테스트·실장치 GPU 분석·에디터 통합·지속 캐시와 동시 입력 원자성은 확인하지 않았다. [01의 독립 장치 수치](analysis-evidence.ko.md#gpu)는 제품 가속 증거로 쓰지 않는다. 계측에 따라 자동 가속 가능한 범위가 달라진다.
 - 개발 및 미사용 여섯 계열의 실제 표본 ID·접근 기록, 장치·모델의 고정 판과 단가, 관찰자 명단은 04·05 시작 전에 확보한다. 누락 시 비용·지각·일반화 판정을 유보한다. 확정한 03 구현 순서를 바꾸는 차단 사항은 없다.
 - 본격적인 재질 최적화와 A/B/C, 05 교차 판정은 진행하지 않았다. 03 진행 시 [복구 규칙](development.ko.md#resume)에 따라 증거·남은 항목을 추가한다.
+
+<a id="run03"></a>
+
+## 6. 03 Ultra 통합 구현 및 인수
+
+2027-01-01 · 설계 기준 `b1eaeeae`에서 분리한 `.worktrees/spatial-analysis-03`의 소스·시험·자료로 검증했다. 02 당시의 미커밋 파일과 [기준 커밋의 차이](baseline.ko.md)를 분리해 기록했다. [사용 예와 구현](implementation.ko.md) · [실행 비용과 수명](execution-03.ko.md) · [정량 단언 원장](evidence-03/trace.json)
+
+| 순서 | 착수 조건과 실제 검증 | 마지막 정상 결과 |
+| --- | --- | --- |
+| P0 · A01~11 | 02의 15개 대조값을 고정했다. 프로파일 재합성, 권한, 계측, 창·물리 좌표·쌍, 실제 재질과 지형, 격리 재생을 실행했다. | 최초 22건과 기존 266건이 통과했다. [원본 차단 재생](evidence-03/replay.json) 별도 통과. 최종 23건 |
+| P1 · A12~16 | P0 후 구조·형태·방향·스케일·지형·식생·PBR을 연결했다. 상수 신호의 부동소수점 잔차를 가짜 주기로 읽던 경우와 유효 셀 개수를 수정했다. | P0 포함 38건 통과 후 P2로 진행. 최종 16건 |
+| P2 · A17~23 | P1 후 분할·순서·증분·Worker 복구와 장치 판독, 기하·볼륨·복사휘도를 대조했다. 통합 중 [영역 외 이웃과 FFT 예산](../../../tests/spatial-analysis/p2/halo.test.ts)을 보강했다. | 최초 누적 53건과 [실장치 시험](execution-03.ko.md) 통과 후 P3 통합. 최종 21건 |
+| P3 · A24~30 | 시간·지각·평면 위상·표현 손실·물리·게임플레이·편집기와 세 진입점을 연결했다. 별도 11×11 SSIM, 8×8 패치, 구간 목표와 1만 후보 시계열도 대조했다. | 최종 54건 및 [Chrome](evidence-03/editor.json)·[배포 통합](../../../tests/spatial-analysis/integration.mjs) 통과 |
+
+최종 합계는 **114건 통과, 실패·취소·생략 0건**이다. [추적 검사](../../../tests/spatial-analysis/trace.mjs)가 각 페이즈의 TAP에서 A01~30과 원문 절·이름 364개를 수집했다. 163묶음의 단언에 입력별 기대·실측·단위와 원문 행을 보존했다. 같은 합성에 여러 이름이 대응할 수 있다. 별칭·명시적 지원 불능·기존 경로 재사용도 포함한다. 미등록 연산 거부를 그 연산의 구현으로 세지 않는다. A11·20·29의 TAP 단언은 저장한 외부 실행 기록을 검산하므로 세 생산 명령을 별도로 실행했다.
+
+### 실행 환경과 명령
+
+macOS arm64, Apple M1 Max. 최종 타입·배포·루트 회귀와 아래 통합은 Node 24.18.0, 장치 및 CPU 비용 계측은 각 [환경 기록](execution-03.ko.md)의 Node·Chrome 판이다. 저장소 의존성은 워크트리 안에 준비한다. 부모 폴더 모듈을 따라가면 예제 검사기가 관측 범위 바깥의 소스를 거부했다. Node 22.16.0의 전체 예제 검사에서는 기존 Meadow가 사용하는 `Float16Array`가 없었다. HTTP·브라우저·격리 실행에는 로컬 포트, Chrome, macOS 격리 실행 권한이 필요하다.
+
+```sh
+set -eu
+export PH04="../procedural-material-03/artifacts/catalog/04"
+logs=$(mktemp -d)
+npm run check
+npm run build:core
+node packages/cli/build.mjs
+for ws in cli rendering editor; do
+  node_modules/.bin/tsc -p "packages/$ws/tsconfig.json" --noEmit
+done
+npm --prefix packages/editor run build
+node --import tsx packages/cli/src/main.ts find api profile --module everlight-engine/observation/analysis --limit 50 --json
+node --import tsx tests/spatial-analysis/replay.mjs > "$logs/replay.json"
+node --import tsx tests/spatial-analysis/cost.mjs --output "$logs/cost.json"
+node --import tsx tests/spatial-analysis/device.mjs webgpu --output "$logs/webgpu.json"
+node --import tsx tests/spatial-analysis/device.mjs webgl2 --output "$logs/webgl2.json"
+node --import tsx tests/spatial-analysis/editor.mjs
+node --import tsx tests/spatial-analysis/integration.mjs
+node --import tsx tests/spatial-analysis/pilot.mjs
+for phase in p0 p1 p2 p3; do
+  node --import tsx --test --test-reporter=tap --test-concurrency=3 tests/spatial-analysis/"$phase"/*.test.ts > "$logs/$phase.tap"
+done
+node --import tsx tests/spatial-analysis/trace.mjs "$logs"/p?.tap > "$logs/trace.json"
+node docs/features/spatial-analysis/contract.check.mjs
+node --import tsx docs/features/spatial-analysis/inventory.check.mjs
+```
+
+신규 장치 수치를 보관하려면 [출력 경로](execution-03.ko.md)를 선택한다. `editor.mjs --record`는 선택 로그·화면을 갱신한다. [원문 대응표](coverage.ko.md)를 바꾸면 실제 단언의 절·행·이름도 다시 확인한다. 실수 오차는 [원소별 절대·상대 한도](acceptance.ko.md#commands)를 적용한다.
+
+### 회귀와 제외 범위
+
+- `npm run check`, core 및 CLI 번들, CLI·렌더링·편집기 개별 타입 검사, Vite 편집기 빌드와 변경 경로의 포맷 검사를 통과했다. 기존 TS 경로 중복과 Vite 청크 크기 등의 경고가 있었다. 실제 공개 모듈의 `profile`을 인덱스에서 확인했다. 검색 첫 결과는 동명의 멤버일 수 있어 ID까지 대조했다.
+- §4의 선별 회귀 중 기준 커밋에 존재하는 266건과 CLI의 명령·스키마·요청 처리 33건이 통과했다. 02의 4,750바이트 계획을 다시 실행해 [저장 결과](contract-results.json)와 구조적으로 일치했고 비교식 교체 시 추가 추출 0회였다. 실측 수준의 GPU 범용 가속, 원격·SIMD·WASM 실행은 주장하지 않는다.
+- 아래 루트 대상 중 문서 시험은 마지막에 따로 실행했다. 나머지 5,456건에서 5,454건 통과, 실패 0건, 생략 2건이었다. 생략 사유는 기준 커밋에 없는 `examples/the-proving-ground/viewport.ts`다. 해당 데모가 있는 원 작업 폴더에서 `SEMANTIC_INPUT_BROWSER=1 node --import tsx --test tests/semantic-ui-browser.test.ts`를 실행해 해당 2건을 포함한 6건 전부 통과했다. 이 결과는 새 워크트리 집계에 더하지 않았다. 기존 문서가 참조하는 무시된 `docs/features/virtualized-gi/v1/evidence/04/tests/C6-interfaces/docs.log`는 원 작업 폴더의 기록을 동일 경로로 복사해 링크를 검사했다.
+- 04의 [고정 입력](../../../tests/spatial-analysis/pilot.json)과 원본 6종을 대조했다. `neutral` 초기 IR은 `0e5jgr61hs20topqftj0l8`이다. [04·05](implementation.ko.md)는 미실행이다. 시각적 선호, AI 비용 감소 및 미사용 자료로의 일반화는 아직 판정할 수 없다.
+문서 링크·색인 3건도 통과했다. 루트 합계는 **5,457건 통과, 실패 0건, 생략 2건**이다. 별도 266건의 관련 회귀에는 루트와 겹치는 파일이 있어 합산하지 않는다. 아래는 동일한 검사 대상이다. 배포 빌드를 끝낸 뒤 실행하고, 검사 도중 입력 소스를 수정하면 예제 색인을 다시 만든다.
+
+```sh
+set -eu
+logs=$(mktemp -d)
+export EVERLIGHT_CHECKS="$logs/checks.json"
+export EVERLIGHT_CHECKED_INDEX="$logs/index.json"
+node --import tsx scripts/check-api-examples.mjs --output "$EVERLIGHT_CHECKS"
+node --import tsx packages/capability/src/main.ts --checks "$EVERLIGHT_CHECKS" --output "$EVERLIGHT_CHECKED_INDEX"
+SEMANTIC_INPUT_BROWSER=1 node --import tsx --test --test-concurrency=4 tests/*.test.ts tests/*.test.tsx tests/*.test.mjs tests/gameplay/*.test.ts
+node --import tsx --test --test-concurrency=3 packages/cli/tests/{command-schema,registry-batch,registry,request-locations,request-output,requests,schema-authoring,schema-language,schema-sets}.test.ts
+```

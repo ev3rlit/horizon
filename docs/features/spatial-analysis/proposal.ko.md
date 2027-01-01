@@ -164,11 +164,11 @@ const plan = spatialAnalysis.analyze(patch, profile)
 | --- | --- | --- |
 | [이미지](original.ko.txt#L691) | 색 공간, 전달 함수, 알파와 채널. 이미지 처리가 변환·필터·리샘플링을 맡는다. | 휘도와 색 분포, 경계와 대비, 선명도 |
 | [텍스처·머티리얼](#material) | 입자·균열·반복 경계, 법선 기준과 높이 영점, PBR 채널 정합 | 물리 크기별 주파수, 연결성, 함몰부와 돌출부의 거칠기 차이 |
-| [지형](../procedural-landscape/analysis.ko.md) | 표고 기준, 사면의 방위, 능선·계곡과 하류 규칙 | 경사와 기복, 유역 면적과 배수망 분기. 높이 범위를 맞춘 뒤에도 검증한다. |
+| [지형 · 02 작업본](baseline.ko.md#L10) (`../procedural-landscape/analysis.ko.md`) | 표고 기준, 사면의 방위, 능선·계곡과 하류 규칙 | 경사와 기복, 유역 면적과 배수망 분기. 높이 범위를 맞춘 뒤에도 검증한다. |
 | [식생](original.ko.txt#L751) | 종, 생장 단계, 수관 중첩, 관측 면적 | 개체 밀도, 피복률, 군집 크기, 수분·경사와의 조건부 분포 |
 | [지오메트리](original.ko.txt#L766) | 열린 면과 닫힌 입체, 안팎, 법선, 면적 가중 표본과 관찰 방향 | 곡률·두께·실루엣, 양방향 최근접 거리, 표현별 손실 |
 | [볼륨·유체·파티클·물리](../virtualized-field/proposal.ko.md) | 밀도와 질량, 입자 가중치, 속도·응력의 좌표계, 유효한 희소 영역 | 점유율, 연속성, 발산·회전, 밀도와 환경의 관계 |
-| [복사휘도](../virtualized-radiance/contract.ko.md) | 관찰 위치·방향·파장·셔터·경로와 측도 | 휘도·색도·그림자·공간 변화와 시간적 안정성. 같은 평균 밝기가 특정 반사의 일치를 보장하지 않는다. |
+| [복사휘도 · 02 작업본](baseline.ko.md#L11) (`../virtualized-radiance/contract.ko.md`) | 관찰 위치·방향·파장·셔터·경로와 측도 | 휘도·색도·그림자·공간 변화와 시간적 안정성. 같은 평균 밝기가 특정 반사의 일치를 보장하지 않는다. |
 | [게임플레이](original.ko.txt#L812) | 엔티티·사건의 범위와 관찰 시간, 이동·가시성 규칙 | 조우 밀도, 자원 분포, 접근성과 영향권. 재미·균형은 시뮬레이션과 플레이로 별도 평가한다. |
 
 [Virtualized Representation](../virtualized-representation/implementation.ko.md)에서는 같은 숲의 메시와 원거리 통계 표현을 공통 관측에 투영한 뒤 피복률·색·실루엣 손실을 측정할 수 있다. 화면 피복률에 답하는 통계 표현에 개별 나무의 충돌 위치를 요구하면 해당 관측을 지원하지 않는다고 돌려준다. 분석은 손실의 근거를 제공하고 표현 선택은 기존 시스템이 담당한다.
@@ -258,6 +258,6 @@ const plan = spatialAnalysis.analyze(patch, profile)
 
 - **01 Ultra**　[전체 시스템 분석](analysis.ko.md)을 마쳤다. [실제 IR 실험](analysis-ir.ko.md)과 [Poly Haven 관측](analysis-material.ko.md), [비용 대조](analysis-evidence.ko.md#cost)를 설계와 회귀의 근거로 삼았다.
 - **[02 Max 통합 설계](contract.ko.md)**　[설계 요청](prompt.ko.md)에 따라 일곱 결정과 [기능별 경로](coverage.ko.md), [인수 시험](acceptance.ko.md), [검산 결과](progress.ko.md)를 정리했다.
-- **[03 Ultra](contract.ko.md#implementation)**　설계가 확정된 피처의 [남은 모든 페이즈](development.ko.md)를 한 요청에서 순서대로 구현·시험·통합한다. 첫 도메인에서 확인한 근거로 다음 적용 범위를 검증한다. 공통 모듈이 특정 도메인을 가져오지 않는지도 검사한다.
+- **[03 Ultra 통합 구현](implementation.ko.md)**　[인수 시험과 회귀 기록](progress.ko.md#run03)에서 단계별 결과와 검증 경계를 확인할 수 있다. CPU 기준 경로와 [실장치 비용](execution-03.ko.md)을 분리했다.
 - **04 Persistent**　[첫 도메인의 동일한 실험 예산](../composable-learning/texture-analysis/proposal.ko.md#pilot)을 사용한다. 04A에서 여섯 계열의 A/B/C 기준과 변동 폭을 측정한다. 04B에서 미달한 부분만 바꿔 최대 두 차례 같은 조건으로 재측정한다. C가 A의 계열별 성공률과 필수 품질을 유지하고 독립 시각 검증을 통과하며 비용 절감이 기준 변동 폭을 넘고, B의 이미지 없는 개선 및 독립 IR 재생이 확인되면 종료한다. 누적 실행 162회 또는 후보 평가 1,620회에 먼저 이르면 미달 조건과 재개 근거를 남기고 미완료로 중단한다. [공유 판정 규칙](acceptance.ko.md#pilot)에 따라 같은 실험을 피처별로 중복 집행하지 않는다.
 - **05 Ultra**　독립된 출처와 기존 회귀 시험으로 조건·측정치·IR 재생·도메인 독립성을 다시 확인한다. 검증하지 못한 경로는 판정을 보류한다.

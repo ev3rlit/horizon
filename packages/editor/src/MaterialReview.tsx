@@ -1,6 +1,10 @@
+import { SpatialObservation } from './SpatialObservation'
+import type { Surface } from './spatial-projection'
 import { useEffect, useRef, useState } from 'react'
 import {
   bakeMaterial,
+  materialSpatialTile,
+  materialSpatialSource,
   materialProposalSchema as proposalSchema,
   type MaterialProposal as Proposal,
   type MaterialGraphCommand,
@@ -215,8 +219,10 @@ function Assistant({ desk }: Props) {
 
 function Preview({ state, desk, label }: Props & { state: MaterialGraphSnapshot; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const [observation, bind] = useState<{ state: MaterialGraphSnapshot; surface: Surface }>()
   const [error, report] = useState('')
   useEffect(() => {
+    bind(undefined)
     const canvas = ref.current
     const extentM = previewExtent(state)
     if (!canvas || !state.valid || !state.plan || !extentM) return
@@ -225,6 +231,10 @@ function Preview({ state, desk, label }: Props & { state: MaterialGraphSnapshot;
       try {
         const tile = bakeMaterial(plan.surface, { width: 48, height: 48, extentM, inputs: desk.inputs })
         canvas.getContext('2d')?.drawImage(draw(picture(tile)), 0, 0)
+        const source = materialSpatialTile(tile, extentM, state.digest, 'valid')
+        const h = materialSpatialSource(source, 'height'),
+          v = materialSpatialSource(source, 'roughness')
+        if (h.state === 'ok' && v.state === 'ok') bind({ state, surface: { h: h.source, v: v.source } })
         report('')
       } catch (e) {
         report(String(e))
@@ -240,6 +250,7 @@ function Preview({ state, desk, label }: Props & { state: MaterialGraphSnapshot;
       ) : (
         <span>초안</span>
       )}
+      {observation?.state === state && <SpatialObservation surface={observation.surface} />}
       {error && <p className="mt-error">{error}</p>}
     </div>
   )

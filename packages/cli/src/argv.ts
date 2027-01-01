@@ -88,6 +88,11 @@ export function parseArgv(
   const boundary = argv.indexOf('--')
   const tail = boundary < 0 ? undefined : argv.slice(boundary + 1)
   const tokens = boundary < 0 ? [...argv] : argv.slice(0, boundary)
+  // The standalone --request transport stays reserved. In spatial commands
+  // the request document is the resource's ordinary --file operand.
+  if (tokens[1] === 'spatial' && ['analyze', 'compare'].includes(tokens[0])) {
+    for (let i = 2; i < tokens.length; i++) tokens[i] = tokens[i].replace(/^--request(?==|$)/, '--file')
+  }
   const fromRequest = tokens[0] === '--request' || tokens[0]?.startsWith('--request=')
   // --request is a transport, never a dispatchable operation. Reuse the
   // validate command input contract to select the project and read one file.

@@ -20,6 +20,7 @@ import { outputs } from './outputs.js'
 import { measure } from './measures.js'
 import { inputResources } from './semantic-input.js'
 import { field } from './fields.js'
+import { spatial } from './spatial.js'
 import { surfaces } from './surfaces.js'
 import { controllers } from './controllers.js'
 import { obstacleResource, obstacleGroups, moveQueries } from './obstacles.js'
@@ -120,6 +121,7 @@ export function createRegistry(...extensions: Resource[]) {
     measure,
     ...(extensions.some((resource) => resource.kind === 'input') ? [] : inputResources()),
     field,
+    spatial,
     surfaces,
     controllers,
     obstacleResource,

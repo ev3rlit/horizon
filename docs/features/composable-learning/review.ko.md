@@ -1,6 +1,6 @@
 # Composable Learning 첫 리뷰 · Poly Haven 머티리얼 재현
 
-2027-01-01 · [검토한 초안](proposal-initial.ko.md) · [개정 제안서](proposal.ko.md) · [CPU 실험과 재현 코드](verification.ko.md) · [함수 합성 자동 탐색](../composition-search/proposal.ko.md) · [재질 카탈로그](../procedural-material/catalog/progress.ko.md)
+2027-01-01 · [검토한 초안](proposal-initial.ko.md) · [개정 제안서](proposal.ko.md) · [CPU 실험과 재현 코드](verification.ko.md) · [함수 합성 자동 탐색 · 02 작업본](../spatial-analysis/baseline.ko.md#L22) (`../composition-search/proposal.ko.md`) · [재질 카탈로그](../procedural-material/catalog/progress.ko.md)
 
 > 이 리뷰의 절 번호와 보완 의견은 초안을 기준으로 한다. [개정안의 역할 분담](proposal.ko.md#responsibilities)에 따르면 외부 AI가 실험을 설계하고 결과를 선택한다. 아래의 탐색기와 판정식은 AI가 필요에 따라 활용할 수 있는 기존 도구다.
 
@@ -20,7 +20,7 @@
 
 ## 2. 기존 선언을 어디까지 쓸 수 있나
 
-[설계 헌법 §14](../../../rules/constitution/README.md#L703)에 따라 **재질의 의미는 재질 선언이, 탐색 허용 범위와 판정은 실험 선언이 소유**하도록 권한다. [함수 합성 자동 탐색 제안](../composition-search/proposal.ko.md#L60)은 한 문제에서 편집 가능한 후보를 만드는 절차를 다룬다. Composable Learning은 그 결과 중 무엇을 다음 문제에 가져갈지, 얼마나 도움이 됐는지까지 다룬다. 두 피처가 후보 생성기와 평가기를 따로 갖는 일을 피할 수 있다.
+[설계 헌법 §14](../../../rules/constitution/README.md#L703)에 따라 **재질의 의미는 재질 선언이, 탐색 허용 범위와 판정은 실험 선언이 소유**하도록 권한다. [함수 합성 자동 탐색 제안 · 02 작업본](../spatial-analysis/baseline.ko.md#L22) (`../composition-search/proposal.ko.md#L60`)은 한 문제에서 편집 가능한 후보를 만드는 절차를 다룬다. Composable Learning은 그 결과 중 무엇을 다음 문제에 가져갈지, 얼마나 도움이 됐는지까지 다룬다. 두 피처가 후보 생성기와 평가기를 따로 갖는 일을 피할 수 있다.
 
 | 책임 | 현재 쓸 수 있는 경로 | 연결할 부분 |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ layout.fill ─┬─ pigmentGrain (37.11 mm) → gradient → tint ──┐
 
 **명령 처리와 실행 가능성을 구분한다.** [그래프 평가 코드](../../../packages/rendering/src/features/material/graph.ts#L305)는 무효 편집에서는 직전 정상 계획을 남긴다. 실제로 깊이에 −1을 넣자 `propose`의 `ok`는 참, 결과의 `valid`는 거짓이었고 이전 계획 객체가 유지됐다. 후보를 채점할 때는 `ok`, `valid`, `plan`의 존재, `lastGoodDigest === digest`를 모두 검사한다. 제안 시 원본 지문도 넘겨 오래된 변경을 거절한다.
 
-**저해상도 점수를 탈락 기준으로 쓰지 않는다.** 이번 CPU 실험에서 `concrete_debris`의 미세 요철 깊이를 0으로 만들자 128 격자 중앙에서는 법선 성분이 하나도 달라지지 않았고 1024 격자 중앙에서는 3,072개가 모두 바뀌었다. [과거 04B 후보 재생](../composition-search/material-04b.ko.md#L18)에서도 안료만 조정한 안은 128²에서 95.55점이었지만 1K에서 요철이 미달했다. 두 층을 함께 조정한 안은 각각 95.06점과 93.09점으로 두 조건을 통과했다.
+**저해상도 점수를 탈락 기준으로 쓰지 않는다.** 이번 CPU 실험에서 `concrete_debris`의 미세 요철 깊이를 0으로 만들자 128 격자 중앙에서는 법선 성분이 하나도 달라지지 않았고 1024 격자 중앙에서는 3,072개가 모두 바뀌었다. [과거 04B 후보 재생 · 02 작업본](../spatial-analysis/baseline.ko.md#L23) (`../composition-search/material-04b.ko.md#L18`)에서도 안료만 조정한 안은 128²에서 95.55점이었지만 1K에서 요철이 미달했다. 두 층을 함께 조정한 안은 각각 95.06점과 93.09점으로 두 조건을 통과했다.
 
 **평가 정책을 구분한다.** [공개 품질 판정](../../../packages/rendering/src/features/material/research-quality.ts#L34)은 7개 항목 각각 80점 이상, 종합 90점 이상을 요구한다. [04B](../procedural-material/catalog/microstructure/decision.mjs#L75)는 이전 통과 항목 보존과 주파수·진폭 변화도 본다. [탐색기](../../../packages/rendering/src/features/material/research-search.ts#L138)는 최악 시드 점수와 GPU 시간·메모리·바이트·연산 수까지 확인한다. 각 정책의 판정과 버전을 남긴다. 기존 도구의 `selected ?? bestProxy`는 검토할 제안을 보여 주는 데만 쓴다. 자료 누락과 품질 미달을 구분하고, 합성 후에는 전체 출력을 다시 측정한다.
 

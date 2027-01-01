@@ -2,7 +2,7 @@
 
 2027-01-01 · [첫 리뷰](review.ko.md) · [검산 당시 초안 §20](proposal-initial.ko.md#poly-haven) · [개정 제안서 §12](proposal.ko.md#poly-haven)
 
-로컬 HEAD `d3a9ab0c`와 당시 작업 폴더에서 Node.js 22.16.0으로 실행했다. 카탈로그와 재질 코드는 저장소의 TypeScript 경로를 사용했다. 04B 재생에는 작업 폴더의 [검산 스크립트](../composition-search/material-04b.mjs)와 보관된 기록이 필요하다.
+로컬 HEAD `d3a9ab0c`와 당시 작업 폴더에서 Node.js 22.16.0으로 실행했다. 카탈로그와 재질 코드는 저장소의 TypeScript 경로를 사용했다. 04B 재생에는 작업 폴더의 [검산 스크립트 · 02 작업본](../spatial-analysis/baseline.ko.md#L24) (`../composition-search/material-04b.mjs`)와 보관된 기록이 필요하다.
 
 ## 1. 현재 선언과 실행 결과
 

@@ -604,8 +604,8 @@ Poly Haven의 참조 표면과 Everlight가 만든 표면을 나란히 놓는다
 
 #### 비교 방법 제안
 
-1. **기준을 고정한다.** [Poly Haven 목록](../procedural-material/catalog/polyhaven-878.tsv)에서 기존 [재질 비교 기록](../composition-search/material-04b.ko.md)이 있는 `concrete_debris`를 예시로 삼는다. 참조 맵은 평가에만 쓰고, [기존 절차적 재질 선언](../procedural-material/catalog/progress.ko.md)과 학습 후보를 같은 물리 크기·시드·카메라·조명으로 렌더링한다.
-2. **구조와 수치를 함께 비교한다.** [함수 합성 자동 탐색 제안](../composition-search/proposal.ko.md)을 바탕으로 안료와 요철을 만드는 함수의 연결과 계수를 탐색한다. 저해상도에서 안료만 조정한 후보가 앞서도 고해상도에서 요철이 부족할 수 있다. 합성한 결과를 다시 실행해 색·거칠기·법선 오차와 IR 노드 수, 실행 비용을 함께 기록한다.
+1. **기준을 고정한다.** [Poly Haven 목록](../procedural-material/catalog/polyhaven-878.tsv)에서 기존 [재질 비교 기록 · 02 작업본](../spatial-analysis/baseline.ko.md#L23) (`../composition-search/material-04b.ko.md`)이 있는 `concrete_debris`를 예시로 삼는다. 참조 맵은 평가에만 쓰고, [기존 절차적 재질 선언](../procedural-material/catalog/progress.ko.md)과 학습 후보를 같은 물리 크기·시드·카메라·조명으로 렌더링한다.
+2. **구조와 수치를 함께 비교한다.** [함수 합성 자동 탐색 제안 · 02 작업본](../spatial-analysis/baseline.ko.md#L22) (`../composition-search/proposal.ko.md`)을 바탕으로 안료와 요철을 만드는 함수의 연결과 계수를 탐색한다. 저해상도에서 안료만 조정한 후보가 앞서도 고해상도에서 요철이 부족할 수 있다. 합성한 결과를 다시 실행해 색·거칠기·법선 오차와 IR 노드 수, 실행 비용을 함께 기록한다.
 3. **편집과 복원을 확인한다.** 학습한 선언에서 요철 깊이(`normalDepthM`)만 바꾼다. 밑색은 유지되면서 비스듬한 빛 아래 굴곡이 달라져야 한다. 값을 되돌리면 이전 결과가 재현돼야 한다.
 4. **다른 재질에 재사용한다.** 학습에서 제외한 재질에 저장한 요철 규칙을 합성한다. 같은 평가 횟수로 처음부터 탐색한 경우와 비교해 품질과 비용을 기록한다. 후보 선정에 쓰지 않은 조명과 시점에서도 두 결과를 대조한다.
 

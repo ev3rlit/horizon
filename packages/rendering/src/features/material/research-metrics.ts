@@ -1,3 +1,4 @@
+import { observationMath } from '../../engine'
 import {
   average,
   luminance,
@@ -24,7 +25,8 @@ export function tv(a: Samples, b: Samples) {
 
 export function histogram(rgb: Samples) {
   const bins = new Uint32Array(512)
-  const bin = (v: number) => Math.min(7, Math.floor(8 * v))
+  const edges = Array.from({ length: 9 }, (_, i) => i / 8)
+  const bin = (v: number) => observationMath.bin(v, edges)
   for (let i = 0; i < rgb.length; i += 3)
     bins[64 * bin(rgb[i]) + 8 * bin(rgb[i + 1]) + bin(rgb[i + 2])]++
   return bins
@@ -65,37 +67,7 @@ export function energy({ width, height }: MaterialSampleSet, data: Samples) {
   return bands
 }
 
-// Welford updates keep a large common height datum out of the covariance sums.
-type Correlation = { constant: number; coefficient: number }
-export function pearson(a: Samples, b: Samples, width: number, dx = 0, dy = 0): Correlation {
-  let n = 0,
-    x = 0,
-    y = 0,
-    xx = 0,
-    yy = 0,
-    xy = 0
-  const length = a.length - dy * width
-  for (let i = 0; i < length; i++) {
-    if (dx && i % width >= width - dx) continue
-    const u = a[i],
-      v = b[i + dy * width + dx]
-    const du = u - x,
-      dv = v - y
-    n++
-    x += du / n
-    y += dv / n
-    xx += du * (u - x)
-    yy += dv * (v - y)
-    xy += du * (v - y)
-  }
-  const constant = (xx === 0 ? 1 : 0) + (yy === 0 ? 2 : 0)
-  return { constant, coefficient: constant ? 0 : xy / Math.sqrt(xx * yy) }
-}
-
-export function correlationDistance(a: Correlation, b: Correlation) {
-  if (a.constant || b.constant) return a.constant === b.constant ? 0 : 1
-  return Math.abs(a.coefficient - b.coefficient)
-}
+export const { pearson, correlationDistance } = observationMath
 
 function extract({ width, height, extentM }: MaterialSampleSet, h: Samples, threshold: number) {
   const mask = new Uint8Array(h.length),
@@ -171,7 +143,7 @@ export function structure(set: MaterialSampleSet, a: Samples, b: Samples, thresh
 
 const lights = ['diffuse', 'directional', 'hdri'] as const
 
-function patches(c: MaterialCaptures) {
+export function patches(c: MaterialCaptures, sizes: readonly (8 | 16 | 32)[] = [16, 32]) {
   const { width, height, mask } = c
   const signal = lights.map((light) => luminance(c[light]))
   const luminances: number[] = [],
@@ -179,7 +151,7 @@ function patches(c: MaterialCaptures) {
     gradients: number[] = []
   const directional: number[] = [],
     hdri: number[] = []
-  for (const n of [16, 32]) {
+  for (const n of sizes) {
     for (let y = 0; y <= height - n; y += n) {
       patch: for (let x = 0; x <= width - n; x += n) {
         if (mask) {

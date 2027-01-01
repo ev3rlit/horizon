@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { pearson, correlationDistance } from '../../features/material/research-metrics'
+import { observationMath } from '../../engine'
 import { fail } from '../../ir/fault'
 
 /** The acceptance window is fixed in *observation pixels*, not in world cells.
@@ -74,42 +74,7 @@ export function checkSpatial(report: Spatial, parts: readonly string[]) {
 // non-DC sum equals population variance (Parseval). Both conjugates belong to
 // the same unoriented angular sector. No GPU or surface is needed for a query.
 function spectrum(values: Float64Array) {
-  let mean = 0
-  for (const v of values) mean += (v - values[0]) / samples
-  mean += values[0]
-  let variance = 0
-  for (const v of values) variance += (v - mean) ** 2 / samples
-  const c = Float64Array.from({ length: size }, (_, i) => Math.cos((2 * Math.PI * i) / size))
-  const s = Float64Array.from({ length: size }, (_, i) => -Math.sin((2 * Math.PI * i) / size))
-  const re = new Float64Array(samples),
-    im = new Float64Array(samples)
-  const bands = Array<number>(24).fill(0)
-  for (let y = 0; y < size; y++)
-    for (let u = 0; u < size; u++) {
-      const k = y * size + u
-      for (let x = 0; x < size; x++) {
-        const v = values[y * size + x] - mean
-        re[k] += v * c[(u * x) % size]
-        im[k] += v * s[(u * x) % size]
-      }
-    }
-  for (let v = 0; v < size; v++)
-    for (let u = 0; u < size; u++) {
-      if (!u && !v) continue
-      let real = 0,
-        imag = 0
-      for (let y = 0; y < size; y++) {
-        const k = y * size + u,
-          j = (v * y) % size
-        real += re[k] * c[j] - im[k] * s[j]
-        imag += re[k] * s[j] + im[k] * c[j]
-      }
-      const x = u > size / 2 || (u === size / 2 && v > size / 2) ? u - size : u
-      const y = v > size / 2 || (v === size / 2 && u > size / 2) ? v - size : v
-      const octave = Math.floor(Math.log2(Math.hypot(x, y)))
-      const direction = (Math.round((Math.atan2(y, x) * 4) / Math.PI) + 4) % 4
-      bands[4 * octave + direction] += (real * real + imag * imag) / (samples * samples)
-    }
+  const { variance, bands } = observationMath.spectrum({ width: size, height: size, values })
   return { variance, bands }
 }
 
@@ -166,7 +131,7 @@ export function spatial(patches: readonly Patch[]): Spatial {
       dy,
       count: (size - dx) * (size - dy),
       product,
-      ...pearson(signal, signal, size, dx, dy),
+      ...observationMath.pearson(signal, signal, size, dx, dy),
       owners: [...contributions.values()],
     }
   })
@@ -179,7 +144,7 @@ export function spatial(patches: readonly Patch[]): Spatial {
  * tests. A flat reference cannot authorize new structure via a zero divisor. */
 export function compareSpatial(reference: Spatial, candidate: Spatial) {
   const correlationAbs = Math.max(
-    ...reference.pairs.map((p, i) => correlationDistance(p, candidate.pairs[i])),
+    ...reference.pairs.map((p, i) => observationMath.correlationDistance(p, candidate.pairs[i])),
   )
   const total = reference.bands.reduce((s, v) => s + v, 0)
   const difference = reference.bands.reduce((s, v, i) => s + Math.abs(v - candidate.bands[i]), 0)

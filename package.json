@@ -638,6 +638,10 @@
       "types": "./dist/core/observation/index.d.ts",
       "import": "./dist/core/observation/index.js"
     },
+    "./observation/analysis": {
+      "types": "./dist/core/observation/analysis/index.d.ts",
+      "import": "./dist/core/observation/analysis/index.js"
+    },
     "./sequence": {
       "types": "./dist/core/sequence/index.d.ts",
       "import": "./dist/core/sequence/index.js"

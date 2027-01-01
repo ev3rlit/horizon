@@ -1,3 +1,4 @@
+import { observationMath } from '../../engine'
 import { fault } from '../../ir/fault'
 
 type Samples = ArrayLike<number>
@@ -101,9 +102,7 @@ export function luminance(data: Samples) {
 }
 
 export function quantile(sorted: Samples, p: number) {
-  const pos = p * (sorted.length - 1)
-  const lo = Math.floor(pos)
-  return sorted[lo] + (sorted[Math.ceil(pos)] - sorted[lo]) * (pos - lo)
+  return observationMath.quantile(sorted, p)
 }
 
 export function qDistance(a: Samples, b: Samples) {

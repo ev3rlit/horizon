@@ -505,7 +505,7 @@ AI가 실험을 주도하는 동안에도 기존 런타임의 실행 제약을 �
 | Dedicated Learning Editor | 기존 에디터 활용 |
 | Dedicated Learning Language | 기존 선언형 표현 활용 |
 
-AI는 필요에 따라 [함수 합성 자동 탐색 제안](../composition-search/proposal.ko.md)의 방법이나 기존 [재질 탐색 함수](../../../packages/rendering/src/features/material/research-search.ts#L174)를 선택할 수 있다. 특정 탐색기나 전용 패키지를 먼저 구축할 필요는 없다.
+AI는 필요에 따라 [함수 합성 자동 탐색 제안 · 02 작업본](../spatial-analysis/baseline.ko.md#L22) (`../composition-search/proposal.ko.md`)의 방법이나 기존 [재질 탐색 함수](../../../packages/rendering/src/features/material/research-search.ts#L174)를 선택할 수 있다. 특정 탐색기나 전용 패키지를 먼저 구축할 필요는 없다.
 
 <a id="validation"></a>
 

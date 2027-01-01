@@ -1,0 +1,13 @@
+/** Pure operators over borrowed spatial samples. @module */
+export * from './grid.js'
+export * from './moments.js'
+export * from './distribution.js'
+export * from './fourier.js'
+export * from './neighborhood.js'
+export * from './morphology.js'
+export * from './skeleton.js'
+export * from './orientation.js'
+export * from './points.js'
+export * from './relief.js'
+export * from './scales.js'
+export * from './topology.js'

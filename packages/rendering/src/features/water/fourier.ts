@@ -1,3 +1,4 @@
+import { observationMath } from '../../engine'
 import { extent, pass, read, texture, u32, wgsl, write } from '../../ir/build'
 import { implementation, type FeaturePart } from '../../ir/compose'
 import type { Id, Pass, Program, Texture } from '../../ir/types'
@@ -15,54 +16,8 @@ export function createFourier(size: number): Readonly<{
    * without waves cost nothing. */
   inverse(data: Float64Array): void
 }> {
-  const bits = Math.log2(size)
-  const reversed = Uint32Array.from({ length: size }, (_, i) => {
-    let value = 0
-    for (let b = 0; b < bits; b++) value |= ((i >> b) & 1) << (bits - 1 - b)
-    return value
-  })
-  const turns = Float64Array.from({ length: size }, (_, i) => {
-    const angle = (2 * Math.PI * (i >> 1)) / size
-    return i & 1 ? Math.sin(angle) : Math.cos(angle)
-  })
-  const line = new Float64Array(size * 2)
-  /** Radix 2, decimation in time. */
-  const run = (data: Float64Array, start: number, step: number) => {
-    let any = false
-    for (let i = 0; i < size; i++) {
-      const from = (start + reversed[i] * step) * 2
-      line[2 * i] = data[from]
-      line[2 * i + 1] = data[from + 1]
-      any ||= data[from] !== 0 || data[from + 1] !== 0
-    }
-    if (!any) return
-    for (let span = 1; span < size; span *= 2) {
-      const skip = size / span
-      for (let j = 0; j < span; j++) {
-        const [c, s] = [turns[j * skip], turns[j * skip + 1]]
-        for (let i = j; i < size; i += 2 * span) {
-          const [a, b] = [2 * i, 2 * (i + span)]
-          const re = line[b] * c - line[b + 1] * s
-          const im = line[b] * s + line[b + 1] * c
-          line[b] = line[a] - re
-          line[b + 1] = line[a + 1] - im
-          line[a] += re
-          line[a + 1] += im
-        }
-      }
-    }
-    for (let i = 0; i < size; i++) {
-      const to = (start + i * step) * 2
-      data[to] = line[2 * i]
-      data[to + 1] = line[2 * i + 1]
-    }
-  }
-  return {
-    inverse(data) {
-      for (let row = 0; row < size; row++) run(data, row * size, 1)
-      for (let column = 0; column < size; column++) run(data, column, size)
-    },
-  }
+  const { inverse } = observationMath.createFourier(size)
+  return { inverse }
 }
 
 // ---------------------------------------------------------------- on the GPU
