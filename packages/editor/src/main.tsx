@@ -103,6 +103,9 @@ function ChooseWorld({
           <a className="button" href="./?sample=wilderness">
             <Trees /> VAST WILDERNESS
           </a>
+          <a className="button" href="./?sample=seoul-night">
+            <Globe /> 서울의 밤
+          </a>
           <a className="button" href="./?sample=radiance-band">
             <Layers /> 복사휘도 · 두 창
           </a>
@@ -242,6 +245,14 @@ async function launch(file?: File) {
       if (!closed) {
         document.title = 'COPPERBEND · Everlight 에디터'
         dispose = await openCopperbend(document.getElementById('root')!)
+        if (closed) dispose()
+      }
+      return
+    }
+    if (sample === 'seoul-night') {
+      const { openSeoul } = await import('../../../examples/rendering/seoul-night/viewer')
+      if (!closed) {
+        dispose = await openSeoul(document.getElementById('root')!, true)
         if (closed) dispose()
       }
       return
