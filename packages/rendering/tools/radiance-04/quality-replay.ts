@@ -25,12 +25,38 @@ const tests = (kind: string, i: number) => {
   const count = metric('tests')
   assert(count > 0 && count === metric('pass'))
   for (const key of ['fail', 'cancelled', 'skipped', 'todo']) assert.equal(metric(key), 0)
-  return { count, hash: sha(tap) }
+  const names = tap.split('\n').filter((x) => /^\s*ok \d+ - /.test(x))
+  const labels = [
+    'F01',
+    'F02',
+    'F03',
+    'F04',
+    'T01',
+    'T02',
+    'T03',
+    'T04',
+    'T05',
+    'T06',
+    'T07',
+    'T08',
+    'T09',
+    'T10',
+    'G01',
+    'G02',
+    'G03',
+    'R01',
+    'S03',
+  ]
+  const hits = Object.fromEntries(
+    labels.map((k) => [k, names.filter((line) => line.includes(k)).length]),
+  )
+  return { count, hash: sha(tap), hits }
 }
 const inputs = new Set<string>(),
   data = passes.map((trial) => {
     const cpu = tests('cpu', trial),
       gpu = tests('gpu', trial)
+    for (const id of Object.keys(cpu.hits)) assert(cpu.hits[id] + gpu.hits[id] > 0, id)
     const diagnostics = records
       .get('gpu-' + trial + '.tap')
       .split('\n')
