@@ -1,0 +1,1576 @@
+Spatial Analysis System
+
+Composable Spatial Observation, Feature Extraction & Evaluation
+
+항목	내용
+프로젝트	Everlight
+제안 기능	Spatial Analysis
+분류	Core Capability / Observation & Analysis
+주요 목적	공간 데이터의 정량적 관측 및 평가
+설계 원칙	Declarative, Composable, Domain-independent
+연계 시스템	Composable Learning, Metrics, Query, Virtualized Field, Virtualized Representation, Virtualized Radiance
+최초 검증 대상	Procedural Texture & Material
+
+1. 제안 배경
+
+Everlight는 선언형 IR과 함수 합성을 기반으로 다양한 결과물을 생성할 수 있는 엔진을 지향한다.
+
+텍스처, 머티리얼, 지오메트리, 랜드스케이프, 식생, 조명, 유체, 파티클 등의 결과물을 개별적인 하드코딩이 아닌 함수와 데이터의 합성으로 표현한다.
+
+그러나 결과물을 생성하는 능력과 결과물의 품질을 판단하는 능력은 서로 다른 문제다.
+
+현재와 같이 AI가 생성 결과를 시각적으로 확인하고, 원본 레퍼런스와 비교하며, 반복적으로 IR을 수정하는 방식에는 다음과 같은 한계가 존재한다.
+
+* 반복적인 이미지 분석에 따른 AI 추론 비용
+* 시각적 판단의 주관성
+* 세부적인 품질 차이에 대한 정량적 판단의 어려움
+* 생성 결과 간 객관적인 비교의 어려움
+* 대규모 후보 생성 및 평가 비용
+* 사람이 직접 관측하기 어려운 공간 데이터의 분석 한계
+
+이러한 문제를 해결하기 위해 공간적으로 정의된 데이터의 특성을 수학적·통계적으로 분석할 수 있는 기반 기술을 도입한다.
+
+이를 Spatial Analysis라고 정의한다.
+
+2. 핵심 철학
+
+2.1 생성과 관측의 분리
+
+생성 시스템은 결과물을 만드는 역할을 수행하고, 분석 시스템은 결과물이 가진 특성을 관측하는 역할을 수행한다.
+
+Generation
+
+세계를 생성한다.
+
+Procedural Generation
+
+Function Composition
+
+Declarative IR
+
+Observation
+
+세계를 관측한다.
+
+Spatial Analysis
+
+Feature Extraction
+
+Metrics & Evaluation
+
+Composable Learning
+
+관측 결과를 기반으로 생성 규칙을 개선한다.
+
+Spatial Analysis는 생성 결과에 직접 개입하지 않는다.
+
+분석 결과를 토대로 어떠한 함수를 변경하고, 어떠한 IR을 구성할 것인지는 AI 또는 사용자가 결정한다.
+
+2.2 공간 데이터의 본질에 집중한다
+
+이미지, 텍스처, 지형, 볼륨, 파티클은 서로 다른 도메인처럼 보이지만, 모두 공간에 정의된 데이터라는 공통점을 가진다.
+
+도메인	공간적 표현
+Image	색상 및 밝기 분포
+Texture	물질 특성 분포
+Terrain	높이 및 표면 분포
+Vegetation	개체 및 생태적 분포
+Cloud	밀도 및 수분 분포
+Fluid	속도 및 압력 분포
+Particle	위치 및 운동 상태 분포
+Radiance	빛의 에너지 및 방향 분포
+Geometry	형태 및 표면 구조
+Physics	힘, 응력 및 변형 분포
+Gameplay	개체, 사건 및 영향력 분포
+
+Spatial Analysis는 이러한 데이터가 어떤 목적으로 사용되는지 알 필요가 없다.
+
+가능한 한 공간적 표현과 수학적 특성만을 대상으로 한다.
+
+2.3 분석 역시 합성의 결과물이다
+
+하나의 거대한 분석 시스템을 구현하지 않는다.
+
+작고 독립적인 분석 함수들을 제공하고, 필요한 분석 목적에 따라 함수를 합성한다.
+
+텍스처 분석기, 지형 분석기, 식생 분석기는 공통 분석 함수와 도메인 특화 함수의 조합으로 구성한다.
+
+2.4 관측과 해석을 구분한다
+
+분석 시스템이 고주파 에너지의 부족을 측정할 수는 있지만, 반드시 특정 Noise 함수를 추가해야 한다고 판단할 필요는 없다.
+
+측정된 사실과 그 사실에 대한 해석을 구분한다.
+
+이는 Composable Learning이 다양한 해결책을 자유롭게 탐색할 수 있도록 하기 위함이다.
+
+3. 전체 아키텍처
+
+AI / Composable Learning
+
+판단 · 가설 · IR 변경 · 반복 개선
+
+Metrics / Query / Evaluation
+
+정량적 관측 결과 및 비교
+
+Domain Analysis
+
+Image
+
+Texture
+
+Terrain
+
+Geometry
+
+Vegetation
+
+Radiance
+
+Fluid
+
+Particle
+
+Volume
+
+Physics
+
+Gameplay
+
+Custom
+
+Spatial Analysis
+
+범용 공간 분석 연산
+
+Distribution
+
+Correlation
+
+Frequency
+
+Gradient
+
+Topology
+
+Connectivity
+
+Orientation
+
+Density
+
+Neighborhood
+
+Morphology
+
+Multi-scale
+
+Comparison
+
+Spatial Data Abstraction
+
+Grid
+
+Field
+
+Point Set
+
+Mesh
+
+Graph
+
+Function
+
+Mathematics
+
+Statistics
+
+Signal Processing
+
+Spatial Analysis는 특정 렌더러나 머티리얼 시스템에 종속되지 않는 기반 패키지로 구성한다.
+
+도메인 분석은 Spatial Analysis에 의존할 수 있지만, Spatial Analysis가 도메인 분석에 의존해서는 안 된다.
+
+4. Spatial Data Abstraction
+
+분석 대상이 반드시 이미지 파일이거나 GPU 텍스처일 필요는 없다.
+
+공간 데이터를 다양한 형태로 입력받을 수 있도록 한다.
+
+4.1 지원 데이터 표현
+
+표현	설명	활용 사례
+Scalar Field	공간에 정의된 단일 값	높이, 밀도, 온도
+Vector Field	공간에 정의된 벡터	바람, 속도, 법선
+Tensor Field	공간에 정의된 텐서	응력, 방향성
+Regular Grid	규칙적인 격자	이미지, 텍스처
+Sparse Grid	희소 공간 격자	대규모 볼륨
+Point Set	공간상에 존재하는 점	파티클, 식생
+Point Cloud	속성을 가진 점 집합	스캔 데이터
+Mesh	연결된 표면 구조	지오메트리
+Graph	노드와 연결 관계	도로, 하천, 균열
+Implicit Function	위치를 입력받는 함수	SDF, 절차적 필드
+Sampled Function	함수의 샘플링 결과	절차적 텍스처
+Spatial Collection	공간 속성을 가진 컬렉션	엔티티, 오브젝트
+
+4.2 차원 독립성
+
+분석 함수는 수학적으로 가능한 범위에서 차원에 독립적으로 구성한다.
+
+f:\mathbb{R}^{n}\rightarrow\mathbb{R}^{m}
+
+* 1D: 신호 및 공간 단면
+* 2D: 이미지, 텍스처, 높이 필드
+* 3D: 볼륨, 공간 필드, 지오메트리
+* 4D: 시간에 따라 변화하는 3차원 필드
+* ND: 다차원 특징 공간
+
+단, 모든 연산을 무조건 N차원으로 일반화할 필요는 없다. 차원별로 효율적인 구현이 필요한 경우 특화된 연산을 제공한다.
+
+4.3 공통 분석 컨텍스트
+
+공간 분석 결과를 올바르게 비교하려면 값뿐 아니라 데이터가 정의된 공간에 대한 정보가 필요하다.
+
+interface SpatialContext {
+  dimensions: number;
+  bounds: SpatialBounds;
+  coordinateSpace: CoordinateSpace;
+  resolution?: number[];
+  spacing?: number[];
+  units?: string[];
+  channels?: ChannelDescriptor[];
+  boundary?: BoundaryMode;
+}
+
+다음 정보를 분석 컨텍스트로 관리한다.
+
+속성	목적
+Coordinate Space	좌표계 구분
+Bounds	분석 대상 영역
+Resolution	샘플링 해상도
+Spacing	샘플 간 물리적 거리
+Units	물리 단위
+Channels	데이터 채널의 의미
+Boundary Mode	경계 처리 방식
+Validity Mask	유효하지 않은 영역 제외
+Sampling Weight	샘플별 가중치
+
+이를 통해 해상도가 서로 다른 데이터라도 동일한 물리적 스케일에서 비교할 수 있도록 한다.
+
+5. Core Analysis Functions
+
+5.1 Statistical Analysis
+
+공간 데이터의 값 자체가 가진 통계적 특성을 분석한다.
+
+Distribution Analysis
+
+값의 분포를 분석하는 개념도
+
+함수 후보	역할
+mean	평균
+median	중앙값
+variance	분산
+standardDeviation	표준편차
+histogram	값의 분포
+quantile	분위수
+skewness	분포 비대칭성
+kurtosis	분포 첨도
+entropy	정보량
+covariance	변수 간 공분산
+jointDistribution	다변량 분포
+conditionalDistribution	조건부 분포
+localStatistics	지역별 통계
+
+공통 통계 함수가 이미 존재한다면 Spatial Analysis에서 재구현하지 않고 활용한다.
+
+5.2 Frequency Analysis
+
+공간 데이터에 포함된 반복성, 주파수 및 스케일별 에너지를 분석한다.
+
+Spatial Frequency
+
+저주파는 큰 구조, 고주파는 작은 디테일을 나타낼 수 있다.
+
+함수 후보	역할
+fft	푸리에 변환
+powerSpectrum	주파수별 에너지
+radialSpectrum	방향을 통합한 주파수 분포
+directionalSpectrum	방향별 주파수 분포
+frequencyBands	주파수 대역별 분석
+dominantFrequency	지배적인 주파수
+spectralSlope	주파수 에너지 감소율
+spectralEntropy	주파수 복잡도
+wavelet	위치별 다중 스케일 분석
+spectralAnisotropy	주파수 방향성
+
+주요 활용 분야는 텍스처의 디테일, 지형의 기복, 구름의 밀도 변화, 유체의 난류 및 반복 구조 분석이다.
+
+5.3 Spatial Correlation
+
+공간적으로 떨어진 데이터 사이에 어떠한 관계가 존재하는지 분석한다.
+
+함수 후보	역할
+autocorrelation	자기 공간 상관관계
+crossCorrelation	서로 다른 필드 간 상관관계
+correlationLength	상관관계가 유지되는 거리
+pairCorrelation	개체 간 거리별 분포
+variogram	거리별 값의 변화량
+coOccurrence	주변 값의 동시 발생 관계
+spatialCovariance	공간적 공분산
+moransI	공간 자기상관
+ripleyK	공간 점 집합의 군집 특성
+
+예를 들어 평균 밀도가 동일한 숲이라도 개체가 무작위로 배치된 숲과 군집을 이루는 숲은 공간적 특성이 다르다.
+
+Uniform
+
+Random
+
+Clustered
+
+동일한 개체 수라도 공간 상관관계는 서로 다를 수 있다.
+
+5.4 Gradient & Differential Analysis
+
+공간에서 값이 어떻게 변화하는지 분석한다.
+
+함수 후보	역할
+gradient	값의 변화 방향 및 크기
+gradientMagnitude	변화량의 크기
+gradientDistribution	변화량 분포
+divergence	벡터 필드의 발산
+curl	벡터 필드의 회전
+laplacian	공간적 이차 변화
+hessian	이차 미분 구조
+curvature	곡률
+jacobian	국소 변환 특성
+structureTensor	지역적 구조 및 방향성
+
+지형 경사, 이미지 경계, 유체의 소용돌이, 표면 굴곡 등은 모두 공간 미분 연산을 활용할 수 있다.
+
+5.5 Density & Neighborhood Analysis
+
+공간에 존재하는 데이터 및 개체의 밀도와 주변 관계를 분석한다.
+
+함수 후보	역할
+density	공간 단위별 밀도
+localDensity	지역별 밀도
+kernelDensity	연속적인 밀도 추정
+nearestNeighbor	최근접 요소
+neighborDistribution	주변 요소 분포
+radiusNeighbors	반경 내 요소
+kNearestNeighbors	최근접 K개 요소
+clusterDistribution	군집 분포
+occupancy	공간 점유율
+coverage	공간 피복률
+distanceField	대상까지의 거리 분포
+
+식생, 도시, 파티클, 광원, 게임 엔티티 등의 공간적 구성 평가에 활용한다.
+
+5.6 Topology & Connectivity
+
+공간 데이터가 어떠한 연결 구조를 형성하는지 분석한다.
+
+균열, 하천, 도로 등의 연결 및 분기 구조를 그래프로 분석할 수 있다.
+
+함수 후보	역할
+connectedComponents	연결된 공간 영역
+componentDistribution	연결 요소의 크기 분포
+connectivity	연결성
+skeletonize	중심선 추출
+branchDistribution	분기 구조
+junctionDensity	교차점 밀도
+cycleDetection	순환 구조
+pathLengthDistribution	경로 길이 분포
+eulerCharacteristic	위상적 특성
+bettiNumbers	연결 요소 및 위상적 구멍
+persistentHomology	스케일 변화에 따른 위상 구조
+
+Persistent Homology와 같은 고급 위상 분석은 초기 필수 기능으로 두지 않는다.
+
+5.7 Morphological Analysis
+
+공간적 형태 및 영역의 특성을 분석한다.
+
+함수 후보	역할
+threshold	조건 기반 영역 추출
+erosion	형태학적 침식
+dilation	형태학적 팽창
+opening	작은 돌출 및 요소 제거
+closing	작은 틈과 구멍 제거
+boundary	영역 경계 추출
+distanceTransform	경계까지의 거리
+shapeDistribution	형태 분포
+compactness	형태의 응집도
+elongation	형태의 길쭉한 정도
+surfaceArea	표면적
+volume	체적
+fractalDimension	스케일별 구조 복잡도 추정
+
+일부 함수는 분석뿐 아니라 절차적 생성에서도 활용할 수 있다. 이 경우 공통 연산으로 분리하고 중복 구현을 피한다.
+
+5.8 Orientation Analysis
+
+공간적 구조가 특정 방향성을 가지는지 분석한다.
+
+Isotropic
+
+Anisotropic
+
+등방성 구조와 특정 방향성을 가진 구조의 차이
+
+함수 후보	역할
+orientationDistribution	방향 분포
+dominantOrientation	주요 방향
+anisotropy	방향별 특성 차이
+isotropy	방향 독립성
+directionalCoherence	방향의 일관성
+orientationEntropy	방향의 복잡도
+alignment	특정 방향과의 정렬 정도
+
+나뭇결, 섬유, 사구, 지층, 바람, 유체 및 식생의 방향성을 분석할 수 있다.
+
+5.9 Multi-scale Analysis
+
+공간 데이터의 특성을 하나의 해상도에서만 판단하지 않는다.
+
+큰 구조부터 미세한 디테일까지 스케일별로 독립적으로 평가한다.
+
+함수 후보	역할
+scaleSpace	스케일별 데이터 표현
+pyramid	다중 해상도 구성
+gaussianPyramid	가우시안 피라미드
+laplacianPyramid	스케일별 차이
+multiScaleStatistics	스케일별 통계
+multiScaleCorrelation	스케일별 상관관계
+scaleDistribution	구조 크기 분포
+scalePersistence	스케일 변화에 따른 구조 유지
+
+특히 사실적인 자연 환경은 여러 스케일에서 서로 다른 구조적 특성을 가진다.
+
+Macro, Meso, Micro 구조를 독립적으로 평가할 수 있어야 한다.
+
+6. Spatial Descriptor
+
+기존 Texture Fingerprint 개념을 범용적인 Spatial Descriptor로 확장한다.
+
+Spatial Descriptor는 특정 공간 데이터에 분석 함수를 적용하여 추출한 특징들의 집합이다.
+
+interface SpatialDescriptor {
+  schema: string;
+  version: number;
+  source: SourceDescriptor;
+  context: SpatialContext;
+  profile: AnalysisProfileDescriptor;
+  features: FeatureCollection;
+  provenance: AnalysisProvenance;
+}
+
+개념적인 분석 결과는 다음과 같다.
+
+{
+  "schema": "spatial-descriptor",
+  "version": 1,
+  "context": {
+    "dimensions": 2,
+    "resolution": [1024, 1024],
+    "units": ["meter", "meter"]
+  },
+  "features": {
+    "distribution": {
+      "mean": 0.42,
+      "variance": 0.08
+    },
+    "frequency": {
+      "low": 0.21,
+      "medium": 0.34,
+      "high": 0.45
+    },
+    "correlation": {
+      "length": 0.014
+    },
+    "orientation": {
+      "anisotropy": 0.12
+    },
+    "topology": {
+      "componentDensity": 0.18
+    }
+  }
+}
+
+6.1 Descriptor의 특징
+
+* 고정된 특징 스키마를 강제하지 않는다.
+* 분석 함수의 합성 결과로 구성한다.
+* 직렬화 및 캐싱이 가능해야 한다.
+* 분석 프로파일 및 버전 정보를 유지한다.
+* 원본 데이터와 분석 결과의 관계를 추적할 수 있어야 한다.
+* 스칼라뿐 아니라 분포, 배열, 행렬, 그래프 등의 특징을 포함할 수 있다.
+* 전체 분석 결과를 저장하지 않고 필요한 특징만 선택할 수 있어야 한다.
+
+Spatial Descriptor는 원본 데이터의 완전한 대체물이 아니다. 선택된 분석 관점에서 원본의 특성을 요약한 표현이다.
+
+6.2 Spatial Fingerprint
+
+Spatial Descriptor에서 비교와 검색에 필요한 특징만 선택하여 정규화한 표현을 Spatial Fingerprint로 정의할 수 있다.
+
+표현	목적
+Spatial Data	실제 공간 데이터
+Spatial Descriptor	추출된 상세 특징
+Spatial Fingerprint	비교 및 검색을 위한 요약 특징
+Spatial Metrics	특징으로부터 계산된 정량적 평가
+Spatial Profile	어떤 특징을 추출할지 정의
+
+Fingerprint는 동일성 검증을 위한 암호학적 해시와 구분한다.
+
+서로 다른 데이터가 유사한 Fingerprint를 가질 수 있다.
+
+7. Spatial Comparison & Evaluation
+
+분석된 데이터를 비교하고, 어떠한 특성이 얼마나 다른지 정량화한다.
+
+7.1 비교 함수
+
+함수 후보	역할
+absoluteDistance	절대 차이
+relativeDistance	상대적 차이
+euclideanDistance	유클리드 거리
+cosineDistance	특징 벡터 간 방향 차이
+wassersteinDistance	확률 분포 간 거리
+jensenShannonDistance	확률 분포 간 차이
+histogramIntersection	분포 중첩 정도
+spectralDistance	주파수 분포 차이
+correlationDistance	상관 구조 차이
+topologicalDistance	위상적 차이
+structuralSimilarity	구조적 유사도
+perceptualDistance	지각적 특징 차이
+
+모든 특징을 동일한 거리 함수로 비교하지 않는다.
+
+색상 분포, 공간 상관관계, 방향성, 위상 구조는 각각 적합한 비교 함수가 존재한다.
+
+7.2 비교 방식
+
+방식	설명
+Pointwise	동일 위치의 값 비교
+Statistical	값의 통계적 분포 비교
+Structural	형태 및 구조 비교
+Spectral	주파수 특성 비교
+Topological	연결 및 위상 비교
+Perceptual	지각적 특성 비교
+Multi-scale	스케일별 특징 비교
+Conditional	특정 조건을 만족하는 영역 비교
+
+원본을 정확하게 복원해야 하는 경우와 원본과 동일한 특성을 가진 새로운 결과물을 생성하는 경우는 서로 다른 평가 방식을 사용한다.
+
+7.3 Metric 구성
+
+평가 결과는 단순한 유사도 점수뿐 아니라 차이의 방향과 크기를 제공해야 한다.
+
+{
+  "metric": "frequency.highBandEnergy",
+  "reference": 0.45,
+  "candidate": 0.28,
+  "delta": -0.17,
+  "absoluteError": 0.17,
+  "relativeError": 0.3778
+}
+
+AI는 이 데이터를 기반으로 부족한 특성을 파악할 수 있다.
+
+다만 특정 메트릭의 오차가 낮다는 사실이 반드시 사람이 느끼는 품질이 높다는 것을 의미하지는 않는다.
+
+메트릭의 유효성 자체도 벤치마크를 통해 검증해야 한다.
+
+8. 선언형 분석 IR
+
+Spatial Analysis의 모든 분석 과정은 기존 Everlight의 선언형 IR로 표현할 수 있도록 한다.
+
+다음 코드는 실제 API가 아닌 설계 의도를 설명하기 위한 예시다.
+
+const profile = compose(
+  histogram({ bins: 64 }),
+  variance(),
+  powerSpectrum(),
+  autocorrelation(),
+  gradientDistribution(),
+  orientationDistribution()
+);
+const descriptor = analyze(
+  source,
+  profile
+);
+
+분석 함수는 입력 데이터를 직접 실행하는 방식뿐 아니라 Lazy Evaluation을 위한 분석 계획으로 구성할 수 있어야 한다.
+
+const plan = analyze(
+  sample(field, {
+    resolution: [512, 512]
+  }),
+  compose(
+    distribution(),
+    powerSpectrum(),
+    localDensity()
+  )
+);
+const result = execute(plan);
+
+8.1 분석 프로파일 합성
+
+const statisticalProfile = compose(
+  mean(),
+  variance(),
+  histogram(),
+  entropy()
+);
+const structuralProfile = compose(
+  gradientDistribution(),
+  connectedComponents(),
+  orientationDistribution()
+);
+const spatialProfile = compose(
+  statisticalProfile,
+  structuralProfile,
+  autocorrelation(),
+  powerSpectrum()
+);
+
+분석 프로파일은 재사용 가능한 선언형 데이터로 저장할 수 있도록 한다.
+
+8.2 조건부 분석
+
+특정 영역이나 조건에 해당하는 데이터만 분석할 수 있어야 한다.
+
+analyze(
+  select(field, above(0.5)),
+  compose(
+    density(),
+    connectedComponents(),
+    shapeDistribution()
+  )
+);
+
+예를 들어 지형에서 일정 고도 이상의 영역, 이미지에서 특정 색상에 해당하는 영역, 게임 월드에서 특정 엔티티만 선택하여 분석할 수 있다.
+
+8.3 지역적 분석
+
+analyze(
+  region(source, bounds),
+  spatialProfile
+);
+
+전체 데이터뿐 아니라 특정 공간 영역을 분석한다.
+
+8.4 다중 스케일 분석
+
+analyze(
+  source,
+  multiScale({
+    scales: [1, 2, 4, 8],
+    profile: spatialProfile
+  })
+);
+
+8.5 다중 데이터 관계 분석
+
+analyze(
+  combine(heightField, moistureField),
+  compose(
+    crossCorrelation(),
+    jointDistribution()
+  )
+);
+
+개별 데이터의 특성뿐 아니라 서로 다른 필드 사이의 관계도 분석할 수 있어야 한다.
+
+9. Domain-specific Analysis
+
+도메인 특화 분석은 Spatial Analysis의 상위 응용 계층으로 정의한다.
+
+9.1 Image Analysis
+
+이미지는 공간 분석의 가장 기본적인 응용 사례다.
+
+특화 기능	역할
+Color Histogram	색상 분포
+Color Palette	대표 색상군
+Luminance Distribution	밝기 분포
+Contrast Analysis	대비 분석
+Edge Analysis	경계 분석
+Image Sharpness	선명도
+Saliency	시각적 주목 영역
+Composition Analysis	화면 구성
+Perceptual Features	지각적 특징
+
+색상 공간 변환, 채널 분리, 필터링, 리샘플링 등은 Image Processing에서 제공하고, Image Analysis는 이를 활용한다.
+
+9.2 Texture & Material Analysis
+
+텍스처 분석은 최초 구현 및 검증 대상으로 선정한다.
+
+특화 기능	역할
+Grain Distribution	입자 크기 및 밀도
+Crack Topology	균열 구조
+Seamlessness	반복 배치 경계
+Tiling Periodicity	반복 패턴
+Height Distribution	표면 높이
+Normal Distribution	법선 분포
+Roughness Distribution	거칠기 분포
+PBR Channel Correlation	머티리얼 채널 간 관계
+Material Perceptual Similarity	물질의 지각적 유사도
+
+const textureProfile = compose(
+  colorProfile,
+  frequencyProfile,
+  spatialCorrelationProfile,
+  grainDistribution(),
+  seamlessness()
+);
+
+목표는 원본 텍스처를 반복적으로 시각 분석하지 않고도 AI가 절차적 머티리얼 IR을 개선할 수 있도록 하는 것이다.
+
+9.3 Terrain Analysis
+
+특화 기능	역할
+Elevation Distribution	고도 분포
+Slope Distribution	경사 분포
+Aspect Distribution	경사 방향
+Ridge Distribution	능선 구조
+Valley Distribution	계곡 구조
+Drainage Network	배수 구조
+Watershed	유역 분석
+Erosion Pattern	침식 패턴
+Terrain Roughness	지형 거칠기
+Terrain Ruggedness	지형 기복 복잡도
+
+실제 자연 지형의 공간적 특성을 분석하여 절차적 랜드스케이프 생성에 활용한다.
+
+단순히 산의 높이가 비슷한 것이 아니라 침식, 능선, 계곡, 경사 등의 관계가 자연스럽게 재현되는지를 평가한다.
+
+9.4 Vegetation Analysis
+
+특화 기능	역할
+Species Distribution	종별 분포
+Canopy Coverage	수관 피복률
+Vegetation Density	식생 밀도
+Cluster Distribution	식생 군집
+Size Distribution	개체 크기 분포
+Age Distribution	생장 단계 분포
+Environmental Correlation	환경 조건과의 관계
+Biodiversity	종 다양성
+Spatial Competition	개체 간 공간 경쟁 특성
+
+식생을 개별 오브젝트의 배치 문제로만 바라보지 않고, 생태적 공간 분포의 문제로 분석한다.
+
+9.5 Geometry Analysis
+
+특화 기능	역할
+Surface Curvature	표면 곡률
+Normal Distribution	표면 방향
+Shape Descriptor	형태 특징
+Silhouette Analysis	윤곽 특성
+Surface Complexity	표면 복잡도
+Geometric Symmetry	기하학적 대칭성
+Thickness Distribution	두께 분포
+Chamfer Distance	점 집합 간 거리
+Hausdorff Distance	최대 근접 거리
+Representation Error	표현 방식 간 오차
+
+Virtualized Representation에서 Mesh, Voxel, Point Cloud, SDF 등 서로 다른 표현의 품질을 비교하는 데 활용할 수 있다.
+
+9.6 Volume & Field Analysis
+
+특화 기능	역할
+Density Distribution	밀도 분포
+Volume Occupancy	체적 점유율
+Field Continuity	필드 연속성
+Boundary Complexity	경계 복잡도
+Turbulence Spectrum	난류 주파수
+Vorticity Distribution	회전 특성
+Flow Coherence	흐름의 일관성
+Divergence Distribution	발산 특성
+Field Interaction	필드 간 관계
+
+Virtualized Field에서 생성하는 구름, 안개, 연기, 모래, 유체 및 다양한 공간적 현상을 분석한다.
+
+9.7 Radiance Analysis
+
+특화 기능	역할
+Luminance Distribution	휘도 분포
+Dynamic Range	밝기 범위
+Light Density	광원 밀도
+Chromaticity Distribution	색도 분포
+Shadow Distribution	그림자 특성
+Radiance Directionality	복사휘도 방향성
+Spatial Light Variation	공간적 밝기 변화
+Illumination Consistency	조명 일관성
+Temporal Stability	시간적 안정성
+
+Virtualized Radiance의 다양한 조명 표현과 근사 방식이 원본 또는 고품질 기준 결과에 얼마나 근접하는지 평가한다.
+
+9.8 Gameplay Spatial Analysis
+
+Spatial Analysis는 그래픽스에 종속되는 기능이 아니다.
+
+게임플레이 또한 공간적으로 정의된 데이터를 포함한다.
+
+특화 기능	역할
+Entity Density	엔티티 밀도
+Encounter Distribution	전투 발생 분포
+Navigation Coverage	이동 가능 영역
+Resource Distribution	자원 배치
+Influence Field	세력 및 영향력
+Accessibility	공간 접근성
+Visibility Distribution	가시 영역 분포
+Activity Heatmap	행동 발생 분포
+Level Balance	공간적 레벨 균형
+
+이를 활용하면 절차적으로 생성한 레벨을 AI가 직접 플레이하기 전에 공간적 특성을 분석할 수 있다.
+
+다만 실제 게임의 재미나 밸런스를 공간 메트릭만으로 판단할 수는 없으므로 시뮬레이션 및 플레이 결과와 함께 활용한다.
+
+10. Spatiotemporal Analysis 확장
+
+정적인 공간뿐 아니라 시간에 따라 변화하는 공간도 분석할 수 있어야 한다.
+
+F(\mathbf{x},t)
+
+공간 위치와 시간을 입력받는 필드의 변화를 분석한다.
+
+시간에 따른 공간 분포의 변화
+
+함수 후보	역할
+temporalCorrelation	시간적 상관관계
+temporalVariance	시간에 따른 변화량
+changeRate	변화 속도
+motionDistribution	움직임 분포
+spatiotemporalSpectrum	공간·시간 주파수
+stability	시간적 안정성
+persistence	구조 유지 시간
+eventDensity	사건 발생 밀도
+trajectoryDistribution	이동 궤적 분포
+
+유체 시뮬레이션, 파티클, 구름의 움직임, 애니메이션, 조명 플리커, 게임플레이 시뮬레이션 등을 평가할 수 있다.
+
+Everlight의 Multi-world 및 Multi-rate 구조에서는 서로 다른 실행 주기의 월드 결과를 비교하는 기반으로도 활용할 수 있다.
+
+이 기능은 정적 공간 분석이 확보된 이후 확장한다.
+
+11. Composable Learning 통합
+
+Spatial Analysis는 학습 시스템을 직접 구현하지 않는다.
+
+AI가 관측 가능한 데이터를 제공하는 것이 책임이다.
+
+Reference
+
+이미지 · 필드 · 지형 · 지오메트리 · 목표 조건
+
+Spatial Analysis
+
+Reference Descriptor 추출 및 캐싱
+
+Composable Learning Loop
+
+AI
+
+가설 설정 및 IR 합성
+
+Generate
+
+후보 결과물 생성
+
+Analyze
+
+후보 결과의 특징 추출
+
+Compare & Evaluate
+
+목표 특성과의 차이 측정
+
+Metrics
+
+정량적 피드백
+
+AI가 메트릭을 해석하여 다음 IR 구성
+
+Selected IR
+
+목표 특성을 만족하는 생성 규칙
+
+11.1 책임 범위
+
+기능	Spatial Analysis	AI
+특징 추출	O
+통계 계산	O
+차이 계산	O
+메트릭 제공	O
+분석 프로파일 선택		O
+메트릭 해석		O
+가설 설정		O
+함수 선택		O
+IR 변경		O
+반복 개선 전략		O
+결과 선택		O
+
+자동 코드 생성기, 자율 탐색기, 강화학습 시스템, 자동 IR 관리 시스템을 Spatial Analysis에 포함하지 않는다.
+
+AI가 필요에 따라 기존 엔진의 함수와 도구를 활용하여 직접 수행한다.
+
+11.2 메트릭 기반 개선 예시
+
+Spatial Evaluation Report
+
+콘크리트 머티리얼에 대한 가상의 분석 결과
+
+Metric	Target	Current	Delta
+High frequency	0.45	0.28	-0.17
+Grain density	0.62	0.59	-0.03
+Edge density	0.32	0.21	-0.11
+Anisotropy	0.12	0.14	+0.02
+Local variance	0.08	0.04	-0.04
+Correlation length	0.014	0.021	+0.007
+
+AI의 해석 예시
+
+고주파 디테일 부족, 국소적인 표면 변화량 부족, 공간적 상관 길이 과다.
+
+어떤 생성 함수를 수정할지는 AI가 결정한다.
+
+이 과정에서 AI는 매번 원본 이미지를 다시 확인할 필요가 없다.
+
+메트릭만으로 충분한 판단이 어려운 경우에만 이미지나 렌더링 결과를 추가로 관측한다.
+
+12. 목표 기반 생성
+
+Spatial Analysis는 반드시 원본 데이터가 있어야만 사용할 수 있는 것은 아니다.
+
+사용자가 원하는 공간적 특성을 직접 선언하고, 생성 결과가 해당 조건을 만족하는지 평가할 수도 있다.
+
+const target = {
+  density: between(0.65, 0.8),
+  anisotropy: atMost(0.15),
+  highFrequencyEnergy: atLeast(0.4),
+  correlationLength: between(0.01, 0.02)
+};
+
+AI는 이러한 목표를 만족하는 IR을 구성한다.
+
+이 경우 Spatial Analysis는 레퍼런스 복원을 넘어 조건 기반 절차적 생성의 평가 환경이 된다.
+
+예를 들어 숲을 생성할 때 다음과 같은 조건을 정의할 수 있다.
+
+const forestTarget = compose(
+  target("canopyCoverage", between(0.7, 0.9)),
+  target("speciesDiversity", atLeast(0.6)),
+  target("clusterDensity", between(0.3, 0.5)),
+  target("spatialUniformity", atMost(0.4))
+);
+
+특정 원본 숲을 복제하는 것이 아니라, 원하는 생태적·공간적 특성을 가진 새로운 숲을 생성하는 것이다.
+
+12.1 목표 표현 방식
+
+방식	설명
+Reference-based	원본 데이터의 특징을 목표로 설정
+Constraint-based	특정 범위 및 조건을 목표로 설정
+Distribution-based	목표 확률 분포를 직접 설정
+Relative	기존 결과보다 특정 특성 개선
+Multi-reference	여러 레퍼런스의 특징을 선택적으로 활용
+Cost-constrained	용량 및 연산 비용 제한 내에서 품질 확보
+
+여러 레퍼런스에서 서로 다른 특성을 추출하여 목표 프로파일로 합성하는 것도 가능하다.
+
+13. 품질과 비용의 다목적 평가
+
+생성 결과의 품질만 높이는 것이 아니라, 해당 결과물을 표현하고 실행하는 비용까지 함께 고려한다.
+
+L =
+\sum_{i=1}^{n}w_iD_i
++\lambda_s C_s
++\lambda_c C_c
++\lambda_m C_m
+
+항목	의미
+	공간적 특징별 오차
+	특징별 중요도
+	직렬화 및 저장 비용
+	생성 및 실행 비용
+	메모리 비용
+
+Spatial Analysis는 공간적 특징에 대한 오차를 제공한다.
+
+저장 비용, GPU 실행 시간, 메모리 사용량 등은 기존 프로파일링 및 메트릭 시스템에서 제공하는 데이터를 활용한다.
+
+Quality–Cost Trade-off
+
+가상의 IR 후보를 이용한 다목적 평가 예시
+
+비용 우선
+
+품질 우선
+
+현재 가중치 기준 선택
+
+IR C
+
+품질 / 비용
+
+91 / 24
+
+평가 가중치와 최종 선택 기준은 고정하지 않는다.
+
+오프라인 렌더링, 실시간 렌더링, 모바일, 원거리 표현 등 사용 목적에 따라 서로 다른 목표를 구성할 수 있어야 한다.
+
+14. 성능 및 실행 아키텍처
+
+Spatial Analysis는 대규모 데이터와 반복적인 평가를 다루므로 분석 자체의 비용도 중요하다.
+
+14.1 Lazy Evaluation
+
+필요한 분석 결과만 계산한다.
+
+AI가 색상 분포만 요청했다면 주파수, 위상 구조, 지각적 특징까지 모두 계산하지 않는다.
+
+분석 함수의 의존관계를 기반으로 실행 계획을 구성한다.
+
+14.2 Shared Intermediate Results
+
+여러 분석 함수가 동일한 중간 결과를 요구하는 경우 이를 공유한다.
+
+Spatial Data
+
+FFT
+
+한 번 계산
+
+Power Spectrum
+
+Radial Spectrum
+
+Spectral Entropy
+
+동일한 중간 연산 결과를 여러 분석 함수가 재사용한다.
+
+14.3 Progressive Analysis
+
+모든 후보를 최고 해상도에서 정밀 분석할 필요는 없다.
+
+Coarse
+
+128²
+
+기초 통계 및 큰 구조
+
+Intermediate
+
+512²
+
+공간 관계 및 주파수
+
+Detailed
+
+1024²
+
+세부 구조 및 다중 스케일
+
+Final
+
+4096²
+
+최종 품질 검증
+
+해상도는 예시이며 분석 대상과 주파수 특성에 따라 결정한다.
+
+저해상도에서 충분한 품질을 확보하지 못한 후보는 고비용 분석을 수행하지 않을 수 있다.
+
+14.4 Incremental Analysis
+
+Progressive IR 편집과 연계하여 변경된 공간 영역 또는 분석 의존관계만 재평가할 수 있도록 한다.
+
+예를 들어 지형의 일부 영역이 변경되었을 때 해당 영역의 높이 분포와 경사 분포만 다시 계산할 수 있다.
+
+단, FFT나 전역 위상 구조처럼 일부 변경이 전체 결과에 영향을 미치는 분석은 정확한 재계산 범위를 판단해야 한다.
+
+14.5 Virtualized Analysis
+
+대규모 공간 데이터를 항상 완전한 해상도로 구체화하지 않는다.
+
+필요에 따라 샘플링, 타일, 청크, 희소 데이터, 계층적 표현 및 스트리밍을 활용한다.
+
+이는 Virtualized Field 및 Virtualized Representation의 데이터 접근 구조와 연계할 수 있다.
+
+14.6 Execution Backend
+
+분석 함수의 선언과 실행 환경을 분리한다.
+
+Backend	활용
+CPU	기본 분석 및 소규모 데이터
+SIMD / WASM	반복적인 수치 연산
+Worker	병렬 분석
+GPU Compute	대규모 격자 및 필드 분석
+Streaming	메모리에 모두 적재할 수 없는 데이터
+Remote Execution	대규모 배치 분석
+
+함수 사용자가 직접 멀티스레딩과 GPU 실행 방식을 구현하도록 강제하지 않는다.
+
+기존 실행 계획 및 런타임 정책을 통해 적절한 백엔드를 선택할 수 있도록 한다.
+
+15. Metrics 및 Query 통합
+
+분석 결과는 AI가 CLI, API, 기존 Query 시스템을 통해 조회할 수 있어야 한다.
+
+개념적인 CLI 표현은 다음과 같다.
+
+everlight analyze texture reference.png \
+  --profile material
+everlight analyze field terrain.height \
+  --profile terrain
+everlight compare reference candidate \
+  --profile spatial
+everlight query metrics \
+  --sort error:desc \
+  --limit 10
+
+15.1 조회 대상
+
+조회 유형	설명
+Feature Query	특정 특징 조회
+Metric Query	정량적 평가 조회
+Difference Query	원본과의 차이
+Region Query	특정 영역 분석
+Scale Query	특정 스케일 분석
+Channel Query	특정 채널 분석
+History Query	이전 분석 결과 조회
+Comparison Query	여러 후보 결과 비교
+Cost Query	생성 및 실행 비용 조회
+
+15.2 분석 결과 저장
+
+모든 상세 분석 데이터를 시계열 메트릭 시스템에 저장하는 것은 적절하지 않을 수 있다.
+
+데이터 유형	저장 방식
+단일 평가 수치	Metrics
+반복 평가 추이	Time-series Metrics
+Histogram	Analysis Artifact
+Spectrum	Analysis Artifact
+Spatial Map	Field / Grid Artifact
+Topology Graph	Graph Artifact
+Descriptor	Serialized Artifact
+분석 프로파일	Declarative IR
+
+Prometheus와 같은 메트릭 시스템에는 집계된 수치를 제공하고, 대규모 배열이나 공간 데이터는 별도 분석 결과물로 관리한다.
+
+고유한 IR ID, 이미지 ID, 후보 ID 등을 무분별하게 메트릭 라벨로 사용하여 높은 카디널리티를 발생시키지 않도록 한다.
+
+16. Editor 및 Debug Visualization
+
+Spatial Analysis는 AI만을 위한 시스템이 아니다.
+
+분석 결과를 에디터의 다양한 Projection으로 표현할 수 있도록 한다.
+
+Spatial Analysis Workspace
+
+Concept
+
+Reference
+
+Candidate
+
+Spatial Error Map
+
+Frequency Comparison
+
+Analysis Metrics
+
+Color
+
+94%
+
+Frequency
+
+81%
+
+Structure
+
+68%
+
+에디터 구성 개념도. 이미지와 분석 수치는 실제 동일 데이터에 대한 측정 결과가 아니다.
+
+지원 가능한 시각화 표현은 Histogram, Spectrum, Heatmap, Vector Field, Contour, Topology Graph, Density Map, Error Map, Multi-scale View, Comparison View 등이다.
+
+기존 화이트보드 기반 에디터에서는 이러한 표현들을 독립적인 캔버스 오브젝트로 배치하고, Shared Selection 및 Reactive Context를 통해 서로 연결할 수 있다.
+
+예를 들어 사용자가 Error Map에서 특정 영역을 선택하면 해당 영역의 주파수, 밀도, 구조 분석 결과가 함께 표시되도록 한다.
+
+17. 기존 기반 기술과의 관계
+
+시스템	Spatial Analysis 활용
+Virtualized Field	필드의 분포, 연속성, 구조 분석
+Virtualized Representation	표현 간 품질 차이 및 정보 손실 평가
+Virtualized Radiance	조명 및 복사휘도 근사 품질 평가
+Procedural Modeling	생성된 형태의 구조적 특성 분석
+Procedural Material	텍스처 및 물질 특성 비교
+Procedural Landscape	지형의 자연스러운 공간 특성 평가
+Multi-world	서로 다른 월드의 결과 비교
+Multi-rate	시간 및 실행 주기에 따른 변화 분석
+Progressive IR	변경 전후 분석 및 지역적 재평가
+Metrics	정량적 관측 결과 제공
+Query	분석 결과 조회 및 필터링
+Composable Learning	분석 기반 IR 개선
+
+특히 Virtualized Representation과 결합할 경우 표현 방식의 전환 기준을 단순한 거리뿐 아니라 측정된 정보 손실을 기반으로 결정하는 데 활용할 수 있다.
+
+예를 들어 원거리 숲을 Mesh에서 Statistical Representation으로 전환했을 때 색상, 밀도, 주파수 및 실루엣 특성이 얼마나 유지되는지 평가할 수 있다.
+
+18. 패키지 구성 제안
+
+packages/
+├── mathematics/
+├── statistics/
+├── signal-processing/
+├── spatial/
+│
+├── spatial-analysis/
+│   ├── core/
+│   ├── sampling/
+│   ├── distribution/
+│   ├── correlation/
+│   ├── differential/
+│   ├── density/
+│   ├── neighborhood/
+│   ├── topology/
+│   ├── morphology/
+│   ├── orientation/
+│   ├── multiscale/
+│   ├── descriptor/
+│   ├── fingerprint/
+│   ├── comparison/
+│   ├── evaluation/
+│   └── execution/
+│
+├── image-processing/
+├── image-analysis/
+├── texture-analysis/
+├── terrain-analysis/
+├── geometry-analysis/
+├── vegetation-analysis/
+├── field-analysis/
+├── radiance-analysis/
+└── gameplay-analysis/
+
+위 구조는 논리적 책임을 나타내며, 실제로 모든 항목을 독립 패키지로 생성할 필요는 없다.
+
+18.1 의존성 원칙
+
+Domain-specific Profiles
+
+Spatial Analysis
+
+Spatial Abstraction
+
+Signal Processing
+
+Statistics
+
+Mathematics
+
+상위 도메인은 하위 기반 기능에 의존한다. 역방향 의존성을 만들지 않는다.
+
+기존 엔진에 동일한 수학적 연산, 공간 표현, 필드 연산, 이미지 처리, 메트릭 및 실행 계획 기능이 존재하는 경우 이를 우선적으로 재사용한다.
+
+19. 구현 범위 및 우선순위
+
+Phase 0 — 기존 역량 검토
+
+작업	목적
+기존 수학 함수 검토	중복 구현 방지
+기존 필드 연산 검토	공간 표현 재사용
+기존 이미지 처리 검토	입력 처리 재사용
+기존 Metrics 검토	관측 인터페이스 통합
+기존 Query 검토	분석 결과 조회
+기존 IR 실행 구조 검토	Lazy Evaluation 통합
+기존 GPU Compute 검토	실행 백엔드 활용
+
+신규 패키지를 구현하기 전에 기존 엔진에서 이미 제공하는 역량을 파악한다.
+
+Phase 1 — Spatial Analysis Foundation
+
+기능	우선순위
+Spatial Data Abstraction	P0
+Sampling & Region Selection	P0
+Statistical Analysis	P0
+Frequency Analysis	P0
+Spatial Correlation	P0
+Gradient Analysis	P0
+Descriptor & Fingerprint	P0
+Comparison Functions	P0
+Declarative Analysis Profile	P0
+Metrics & Query Integration	P0
+Image / Texture Analysis Profile	P0
+
+첫 번째 목표는 실제 텍스처를 분석하고, AI가 해당 메트릭만으로 절차적 텍스처 IR을 개선할 수 있는 최소한의 기반을 확보하는 것이다.
+
+Phase 2 — Structural & Multi-scale Analysis
+
+기능	우선순위
+Morphological Analysis	P1
+Topology & Connectivity	P1
+Orientation Analysis	P1
+Density & Neighborhood	P1
+Multi-scale Analysis	P1
+Progressive Evaluation	P1
+PBR Channel Analysis	P1
+Terrain Analysis	P1
+Vegetation Analysis	P1
+
+Phase 3 — Scalable Spatial Analysis
+
+기능	우선순위
+GPU Analysis Backend	P2
+Sparse Data Analysis	P2
+Chunk & Streaming Analysis	P2
+Incremental Analysis	P2
+Shared Intermediate Cache	P2
+Batch Evaluation	P2
+Geometry Analysis	P2
+Volume & Field Analysis	P2
+Radiance Analysis	P2
+
+Phase 4 — Advanced Observation
+
+기능	우선순위
+Spatiotemporal Analysis	P3
+Perceptual Analysis	P3
+Advanced Topological Analysis	P3
+Cross-representation Evaluation	P3
+Multi-world Comparison	P3
+Gameplay Spatial Analysis	P3
+Editor Analysis Workspace	P3
+
+개발 우선순위는 실제 코드베이스 검토 및 초기 실험 결과에 따라 조정한다.
+
+20. 최초 검증 프로젝트
+
+Procedural Material Reconstruction Benchmark
+
+Poly Haven의 PBR 머티리얼을 활용하여 Spatial Analysis의 실효성을 검증한다.
+
+Sand
+
+Soil
+
+Concrete
+
+Rock
+
+Wood
+
+Brick
+
+20.1 실험군
+
+실험군	개선 방식
+A	AI의 시각적 분석만 사용
+B	Spatial Analysis 메트릭만 사용
+C	메트릭 기반 개선 및 최종 시각 검증
+
+동일한 레퍼런스, 초기 생성 조건, 사용 가능한 함수, 실행 환경 및 작업 예산을 기준으로 비교한다.
+
+20.2 측정 항목
+
+분류	측정 대상
+Quality	특징별 오차 및 최종 시각 품질
+AI Cost	입력·출력 토큰 사용량
+Vision Cost	이미지 분석 횟수
+Time Cost	목표 품질까지 소요 시간
+Iteration	반복 개선 횟수
+Analysis Cost	분석 연산 시간
+IR Size	최종 IR 직렬화 용량
+Runtime Cost	생성 및 실행 시간
+Memory Cost	CPU 및 GPU 메모리
+Generalization	해상도 및 시드 변경 시 특성 유지
+
+20.3 검증 목표
+
+다음은 실측 결과가 아닌 초기 실험 목표다.
+
+Benchmark Target
+
+기존 시각적 반복 개선 방식 대비 목표
+
+이미지 분석 횟수
+
+−90%
+
+AI 토큰 사용량
+
+−70%
+
+전체 작업 시간
+
+−50%
+
+목표 품질
+
+동등 이상
+
+목표치는 초기 가설이다. 실제 달성 가능성과 적절한 품질 기준은 벤치마크 이후 확정한다.
+
+20.4 메트릭 자체의 검증
+
+Spatial Analysis가 제공하는 점수가 실제 품질을 반영하는지 검증해야 한다.
+
+의도적으로 다음과 같은 변형을 적용한 데이터를 평가한다.
+
+변형	검증 대상
+색상 변경	Color Analysis 민감도
+Blur 적용	고주파 디테일 감지
+Noise 추가	주파수 및 통계 분석
+패턴 크기 변경	Multi-scale Analysis
+방향 회전	Orientation Analysis
+개체 위치 재배치	Spatial Correlation
+연결 구조 제거	Topology Analysis
+랜덤 시드 변경	통계적 유사성 유지
+해상도 변경	스케일 정규화
+경계 불연속 추가	Seamlessness
+
+메트릭이 의도한 차이에는 민감하게 반응하고, 분석 목적과 무관한 변화에는 불필요하게 반응하지 않는지 확인한다.
+
+21. 기술적 위험 및 고려사항
+
+위험	대응 방향
+통계가 같지만 시각적으로 다른 결과	구조 및 지각적 특징 추가
+주파수가 같지만 형태가 다른 결과	위상 정보 및 공간 분석 병행
+해상도에 따른 분석 편차	물리적 스케일 정규화
+랜덤 시드에 따른 평가 편차	다중 시드 평가
+단일 종합 점수에 대한 과도한 최적화	독립적인 메트릭 제공
+분석 비용이 생성 비용을 초과	Lazy, Progressive, Cache
+도메인별 패키지 과도한 증가	공통 함수 및 프로파일 합성
+GPU와 CPU 결과의 수치 차이	허용 오차 및 재현성 검증
+희소 데이터의 샘플링 편향	가중치 및 샘플링 전략 명시
+AI가 메트릭만 만족하는 결과 생성	독립 검증 메트릭 및 최종 시각 검증
+
+특히 통계적 특징은 원본의 모든 정보를 보존하지 않는다.
+
+같은 Histogram이나 Power Spectrum을 가진 서로 다른 이미지가 존재할 수 있다. 따라서 단일 특징으로 품질을 확정하지 않고, 목적에 적합한 여러 특징을 합성하여 평가한다.
+
+22. 비목표
+
+이번 제안에서 다음 기능은 구현 대상으로 강제하지 않는다.
+
+* 자체 AI 모델 학습
+* 자체 강화학습 시스템
+* 자동 코드 생성 시스템
+* 자동 IR 수정 및 관리
+* 자율적인 생성 그래프 탐색
+* 범용 컴퓨터 비전 모델 구축
+* 모든 도메인에 대한 초기 완전 지원
+* 모든 공간 연산의 GPU 구현
+* 단일한 범용 품질 점수
+* 원본 데이터의 완전한 역복원
+
+Spatial Analysis는 AI가 활용할 수 있는 관측 도구의 집합이다.
+
+필요 이상으로 판단과 학습의 책임을 가져가지 않는다.
+
+23. 완료 조건
+
+* 이미지 및 2D 공간 데이터를 분석할 수 있다.
+* 분석 함수가 특정 도메인에 불필요하게 종속되지 않는다.
+* 분석 프로파일을 선언형 함수 합성으로 구성할 수 있다.
+* Spatial Descriptor를 생성하고 직렬화할 수 있다.
+* 원본과 생성 결과의 특징별 차이를 계산할 수 있다.
+* 기존 Metrics 및 Query를 통해 분석 결과를 조회할 수 있다.
+* 원본 분석 결과를 캐싱하여 반복적으로 활용할 수 있다.
+* AI가 메트릭을 기반으로 절차적 IR을 개선할 수 있다.
+* 기존 시각적 분석 방식 대비 비용과 품질을 비교할 수 있다.
+* 이미지 이외의 공간 데이터로 확장 가능한 구조를 확보한다.
+* 기존 엔진의 함수 및 패키지와 중복되는 구현을 최소화한다.
+
+24. 장기적인 기술적 가치
+
+Spatial Analysis가 확보되면 Everlight는 결과물을 생성하고 렌더링하는 것뿐 아니라, 생성된 결과물의 특성을 정량적으로 관측할 수 있게 된다.
+
+Everlight — Generative & Observational Architecture
+
+Generative
+
+Procedural Modeling
+
+Procedural Material
+
+Virtualized Field
+
+Virtualized Radiance
+
+Virtualized Representation
+
+Observational
+
+Spatial Analysis
+
+Feature Extraction
+
+Spatial Descriptor
+
+Metrics & Query
+
+Comparison & Evaluation
+
+Composable Learning
+
+관측을 통해 생성 규칙을 개선한다.
+
+Declarative IR & Function Composition
+
+생성과 관측을 표현하는 공통 기반
+
+기반 기술	본질적 책임
+Declarative IR	표현한다.
+Function Composition	합성한다.
+Lazy Evaluation	실행을 계획한다.
+Procedural Generation	생성한다.
+Virtualized Representation	표현 방식을 선택한다.
+Virtualized Field	공간적 현상을 표현한다.
+Virtualized Radiance	빛을 표현한다.
+Spatial Analysis	공간적 특성을 관측한다.
+Metrics	관측 결과를 정량화한다.
+Composable Learning	관측을 기반으로 개선한다.
+
+이번 제안은 텍스처를 더 저렴하게 생성하기 위한 고민에서 출발했지만, 그 본질은 엔진 전체의 관측 역량을 확보하는 것이다.
+
+AI가 수천 개의 텍스처, 지형, 식생, 조명, 지오메트리 후보를 생성하더라도 모든 결과를 직접 시각적으로 검토할 필요는 없다.
+
+분석 함수를 합성하고, 목표 특성을 선언하고, 메트릭을 조회하며, 필요한 생성 규칙을 개선할 수 있다.
+
+생성 함수가 세계를 만드는 언어라면, 분석 함수는 세계를 이해하는 언어다.
+
+Everlight는 두 가지 언어를 동일한 선언형 IR과 함수 합성 구조로 표현할 수 있어야 한다.
+
+※ 본 제안서는 현재 Everlight의 실제 소스코드를 검토하지 않은 상태에서 작성되었다. 함수 명칭, API 시그니처, 패키지 경계, 성능 목표 및 개발 우선순위는 설계 제안이며, 실제 구현 단계에서는 기존 역량을 조사하고 중복되는 기능을 재사용하는 것을 우선한다. 특히 최초 구현 범위는 Image 및 Texture Analysis에 필요한 공통 분석 기능으로 제한하고, 실효성이 검증된 이후 다른 공간 도메인으로 확장하는 것을 권장한다.
+
+9
+
+17
+
+12
+
+14
+
+12
+
+12
+
+9
+
+17
+
+12
+
+14
+
+12
+
+12

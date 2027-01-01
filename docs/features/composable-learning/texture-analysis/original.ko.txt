@@ -1,0 +1,574 @@
+Texture Analysis System 제안서
+
+Statistical Texture Analysis for Composable Learning
+
+1. 개요
+
+Everlight에 이미지 및 텍스처의 수학적·통계적 특성을 분석하고, 이를 정량적인 메트릭으로 제공하는 Texture Analysis 패키지를 도입한다.
+
+기존의 절차적 텍스처 제작 과정에서는 AI가 원본 이미지와 생성된 이미지를 시각적으로 비교하고, 그 차이를 해석하여 IR을 수정해야 했다.
+
+이러한 방식은 반복적인 이미지 분석과 추론 비용을 발생시키며, 개선 정도를 객관적으로 판단하기 어렵다.
+
+Texture Analysis System은 이미지 자체를 이해하는 대신 이미지가 가진 특성을 수치화한다. AI는 해당 메트릭을 관측하고 Composable Learning을 통해 절차적 생성 IR을 개선한다.
+
+분석은 시스템이 수행하고, 판단과 합성은 AI가 수행한다.
+
+2. 설계 목표
+
+* 원본 텍스처의 수학적·통계적 특성 추출
+* 원본과 절차적 생성 결과 간 정량적 비교
+* 반복적인 AI 이미지 분석 비용 최소화
+* 메트릭 기반 Composable Learning 지원
+* 적은 용량과 연산 비용으로 사실적인 텍스처 재현
+* 해상도와 랜덤 시드에 독립적인 질감 평가
+* 분석 함수 자체의 선언형 구성 및 합성
+* 기존 절차적 머티리얼 시스템과의 자연스러운 통합
+
+3. 핵심 설계 원칙
+
+3.1 분석과 학습의 분리
+
+Texture Analysis 패키지는 자체적으로 텍스처를 생성하거나 IR을 수정하지 않는다.
+
+패키지의 책임은 관측, 분석, 비교, 평가까지다.
+
+책임	수행 주체
+이미지 특성 추출	Texture Analysis
+특징 데이터 비교	Texture Analysis
+오차 및 메트릭 계산	Texture Analysis
+IR 구조 설계	AI
+함수 선택 및 합성	AI
+파라미터 변경	AI 또는 외부 최적화 도구
+반복 개선 전략	AI
+최종 결과 선택	AI 또는 사용자
+
+별도의 자율 학습 시스템이나 코드 생성 시스템을 구현하지 않는다. 기존 Composable Learning의 철학을 그대로 유지한다.
+
+3.2 분석 또한 함수 합성으로 표현한다
+
+분석 기능을 하나의 거대한 이미지 분석기로 구현하지 않는다.
+
+Histogram, FFT, Autocorrelation 등의 독립적인 분석 함수를 제공하고, 사용자가 필요한 분석 파이프라인을 합성할 수 있도록 한다.
+
+3.3 픽셀의 일치보다 물질의 특성을 우선한다
+
+자연물의 경우 원본과 동일한 위치에 동일한 입자가 존재할 필요는 없다.
+
+색상, 밀도, 방향성, 공간적 관계, 주파수, 표면 특성이 충분히 유사하다면 동일한 종류의 물질로 인식될 수 있다.
+
+단, 벽돌이나 타일, 특정 문양처럼 구조적 일치가 중요한 텍스처는 별도의 분석 기준을 적용한다.
+
+4. 시스템 아키텍처
+
+Reference
+
+원본 텍스처
+
+Procedural IR
+
+절차적 생성 결과
+
+Texture Analysis Package
+
+Color Analysis
+
+Frequency Analysis
+
+Spatial Analysis
+
+Structural Analysis
+
+Surface Analysis
+
+Statistical Analysis
+
+Texture Fingerprint
+
+수학적·통계적 특징 데이터
+
+Comparison & Evaluation
+
+차이 · 오차 · 유사도 · 비용
+
+Metrics / Query Interface
+
+AI가 조회할 수 있는 정량적 피드백
+
+AI — Composable Learning
+
+함수 선택 · IR 합성 · 파라미터 수정
+
+Procedural IR 변경 및 재평가
+
+5. 분석 기능
+
+5.1 Color Analysis
+
+색상의 구성과 분포를 분석한다.
+
+함수 후보	분석 대상
+histogram	색상 분포
+mean	평균 색상
+variance	색상 편차
+quantile	색상 분포 구간
+palette	주요 색상군
+contrast	명암 대비
+saturation	채도 분포
+colorCorrelation	색상 채널 간 관계
+
+5.2 Frequency Analysis
+
+텍스처를 주파수 관점에서 분석한다.
+
+함수 후보	분석 대상
+fft	주파수 변환
+powerSpectrum	주파수별 에너지
+radialSpectrum	스케일별 주파수 분포
+wavelet	위치별 다중 스케일 특성
+frequencyBands	저·중·고주파 구성
+dominantFrequency	주요 반복 주기
+spectralSlope	주파수 에너지 감소 특성
+spectralAnisotropy	주파수 방향성
+
+이를 통해 절차적 생성 결과에 어떤 크기의 디테일이 부족한지 판단할 수 있다.
+
+5.3 Spatial Analysis
+
+픽셀 및 특징 요소들의 공간적 관계를 분석한다.
+
+함수 후보	분석 대상
+autocorrelation	공간적 반복성
+crossCorrelation	서로 다른 데이터 간 관계
+localVariance	지역별 변화량
+spatialDensity	공간별 특징 밀도
+coOccurrence	인접 픽셀의 관계
+pairCorrelation	입자 간 거리 관계
+nearestNeighbor	인접 요소 간 거리
+stationarity	위치별 통계적 균일성
+
+5.4 Structural Analysis
+
+이미지를 구성하는 형태와 구조를 분석한다.
+
+함수 후보	분석 대상
+edgeDensity	경계선 밀도
+edgeOrientation	경계선 방향
+structureTensor	구조적 방향성
+connectedComponents	연결된 영역
+componentDistribution	구성 요소 크기 분포
+skeletonize	구조의 중심선
+branchDistribution	분기 구조
+curvature	경계의 곡률
+periodicity	규칙적인 패턴
+shapeDistribution	구성 요소 형태 분포
+
+균열, 나뭇결, 벽돌, 돌멩이, 섬유 등의 분석에 활용한다.
+
+5.5 Surface Analysis
+
+PBR 머티리얼을 구성하는 표면 데이터를 분석한다.
+
+함수 후보	분석 대상
+heightDistribution	높이 분포
+slopeDistribution	표면 경사
+normalDistribution	법선 방향 분포
+roughnessDistribution	거칠기 분포
+metallicDistribution	금속성 분포
+surfaceCurvature	표면 곡률
+channelCorrelation	PBR 채널 간 상관관계
+surfaceVariation	표면 특성의 변화량
+
+Albedo, Normal, Height, Roughness 등을 독립적으로 분석하는 것뿐 아니라 서로의 관계도 분석해야 한다.
+
+예를 들어 돌출된 영역과 함몰된 영역의 거칠기가 어떻게 다른지 분석할 수 있어야 한다.
+
+단일 RGB 이미지에서 실제 물리적 표면 특성을 확정할 수는 없으므로, 추정값과 원본 PBR 데이터에서 측정한 값을 구분한다.
+
+5.6 Perceptual Analysis
+
+기초적인 통계 분석만으로 표현하기 어려운 복합적인 시각적 특성을 평가한다.
+
+함수 후보	분석 대상
+gramMatrix	복합적인 질감 특성
+featureDistance	특징 공간에서의 차이
+patchDistribution	국소 패턴 분포
+multiScaleSimilarity	다중 스케일 유사도
+perceptualDistance	지각적 차이
+
+초기 필수 기능은 아니며, 통계적 분석의 한계가 확인되었을 때 확장한다.
+
+6. Texture Fingerprint
+
+Texture Fingerprint는 텍스처의 분석 결과를 구조화한 데이터 표현이다.
+
+원본 이미지를 매번 분석하지 않고, 최초 분석 결과를 캐싱하여 반복적인 비교에 활용한다.
+
+{
+  "schema": "texture-fingerprint",
+  "version": 1,
+  "color": {
+    "mean": [0.42, 0.38, 0.31],
+    "variance": [0.08, 0.06, 0.05]
+  },
+  "frequency": {
+    "bands": {
+      "low": 0.21,
+      "medium": 0.34,
+      "high": 0.45
+    }
+  },
+  "spatial": {
+    "correlationLength": 0.014,
+    "anisotropy": 0.12
+  },
+  "structure": {
+    "edgeDensity": 0.32,
+    "componentDensity": 0.18
+  }
+}
+
+위 데이터는 개념적인 스키마 예시다.
+
+Fingerprint는 고정된 구조로 제한하지 않고, 사용자가 선택한 분석 함수의 결과를 합성하여 구성할 수 있도록 한다.
+
+분석 해상도, 색상 공간, 물리적 스케일, 정규화 방식, 분석 함수 버전 등 재현에 필요한 메타데이터도 함께 관리한다.
+
+7. 선언형 분석 파이프라인
+
+다음은 함수 합성으로 분석 프로파일을 정의하는 개념적인 표현이다.
+
+const profile = compose(
+  color.histogram({ bins: 64 }),
+  color.variance(),
+  frequency.powerSpectrum(),
+  frequency.radialSpectrum(),
+  spatial.autocorrelation(),
+  structure.edgeDensity(),
+  structure.componentDistribution()
+);
+const reference = analyze(
+  referenceTexture,
+  profile
+);
+const candidate = analyze(
+  generatedTexture,
+  profile
+);
+const metrics = compare(
+  reference,
+  candidate
+);
+
+특정 텍스처 유형에 맞춰 분석 프로파일을 합성할 수 있다.
+
+const soilProfile = compose(
+  colorProfile,
+  frequencyProfile,
+  grainProfile
+);
+const woodProfile = compose(
+  colorProfile,
+  frequencyProfile,
+  orientationProfile
+);
+const rockProfile = compose(
+  colorProfile,
+  fractureProfile,
+  surfaceProfile
+);
+
+흙, 암석, 나무 등을 위한 전용 분석기를 각각 구현하는 것이 아니라, 공통 분석 함수의 합성 결과로 표현한다.
+
+8. 메트릭 시스템
+
+AI가 원본과 생성 결과의 차이를 정량적으로 파악할 수 있도록 메트릭을 제공한다.
+
+Material Evaluation
+
+82.4%
+
+종합 유사도 예시
+
+Iteration 24
+
+Color distribution
+
+97.2%
+
+Frequency spectrum
+
+88.4%
+
+Spatial correlation
+
+91.1%
+
+Grain distribution
+
+86.5%
+
+Crack topology
+
+62.3%
+
+Surface variation
+
+68.9%
+
+IR 용량
+
+4.2 KiB
+
+연산 노드
+
+28
+
+생성 시간
+
+12 ms
+
+실제 측정값이 아닌 인터페이스 설계 예시
+
+단순히 종합 점수만 제공해서는 안 된다. 원본과 생성 결과의 차이, 차이의 방향, 세부 분포까지 조회할 수 있어야 한다.
+
+{
+  "metric": "frequency.highBandEnergy",
+  "reference": 0.45,
+  "candidate": 0.28,
+  "delta": -0.17,
+  "relativeError": 0.3778
+}
+
+이 데이터를 통해 AI는 고주파 디테일이 부족하다는 사실을 이미지 분석 없이 판단할 수 있다.
+
+8.1 메트릭 조회 인터페이스
+
+query(metrics)
+  .where(metric => metric.error > 0.1)
+  .orderBy("error", "desc")
+  .limit(10);
+
+기존 엔진의 메트릭 및 쿼리 시스템과 연계하여 다음 정보를 조회할 수 있도록 한다.
+
+* 오차가 가장 큰 특성
+* 이전 평가 대비 개선된 특성
+* 특정 함수 변경 전후의 차이
+* IR 복잡도 및 실행 비용
+* 반복 평가에 따른 개선 추이
+* 서로 다른 랜덤 시드에서의 결과 편차
+
+9. Composable Learning 활용
+
+Texture Analysis는 Composable Learning에 필요한 관측 환경을 제공한다.
+
+AI는 메트릭을 조회하고, 기존 IR을 수정하거나 새로운 함수를 합성한 뒤 다시 평가한다.
+
+반복 개선 시나리오
+
+콘크리트 머티리얼 생성 가상 실험
+
+* 기초 색상 구성
+    Histogram 분석을 기반으로 색상 함수 합성
+* 입자 구조 생성
+    주파수 및 입자 분포에 따라 Noise 함수 추가
+* 공간적 특성 개선
+    Autocorrelation을 기반으로 Warp 및 분포 변경
+* 균열 구조 개선
+    연결성 및 분기 구조에 따라 생성 규칙 수정
+* IR 최적화
+    중복 연산 제거 및 함수 단순화
+
+위 과정은 패키지가 자동으로 수행하는 학습 알고리즘이 아니다.
+
+AI가 분석 함수를 선택하고, 메트릭을 해석하며, 어떤 IR을 변경할지 판단하는 과정이다. 패키지는 그 과정에서 필요한 객관적인 데이터를 제공한다.
+
+10. 다목적 평가
+
+텍스처의 유사도만 높이는 것은 프로젝트의 궁극적인 목표가 아니다.
+
+적은 용량, 적은 연산량, 높은 품질을 동시에 확보해야 한다.
+
+L =
+w_t E_{\text{texture}}
++w_s C_{\text{size}}
++w_c C_{\text{compute}}
+
+평가 항목	의미
+Texture Error	원본과의 특성 차이
+Serialized Size	직렬화된 IR 용량
+Node Count	함수 합성 복잡도
+Generation Time	텍스처 생성 시간
+Memory Cost	생성 및 실행 메모리
+Resolution Stability	해상도 변경 시 품질 유지
+Seed Stability	시드 변경 시 특성 유지
+Seamlessness	반복 배치 시 경계 불연속성
+
+각 항목은 독립적인 메트릭으로 제공한다. 종합 점수와 가중치는 사용자가 정의하거나 AI가 작업 목적에 따라 구성할 수 있도록 한다.
+
+11. 성능 및 비용 최적화
+
+분석 시스템 자체도 반복적으로 실행되는 만큼 효율적인 구조가 필요하다.
+
+기술	목적
+Fingerprint Cache	원본 분석 반복 방지
+Multi-resolution Analysis	저해상도에서 빠른 초기 평가
+Progressive Evaluation	유망한 결과에만 정밀 분석 적용
+Lazy Evaluation	요청된 메트릭만 계산
+Batch Evaluation	여러 생성 결과 일괄 분석
+GPU Acceleration	대규모 픽셀 및 주파수 연산
+Shared Intermediate Data	분석 함수 간 중간 결과 재사용
+Content-addressed Cache	동일 입력 및 분석 결과 재사용
+
+특히 Everlight의 Lazy Evaluation을 활용하면 AI가 모든 메트릭을 매번 계산할 필요가 없다.
+
+Progressive Evaluation
+
+128 × 128
+
+색상 및 기초 통계
+
+256 × 256
+
+주파수 및 공간 특성
+
+1024 × 1024
+
+구조 및 표면 디테일
+
+4096 × 4096
+
+최종 품질 검증
+
+단계별 해상도는 예시이며, 고주파 디테일 손실을 고려하여 분석 특성에 맞게 선택한다.
+
+12. 패키지 구성 제안
+
+texture-analysis/
+├── core/
+├── color/
+├── frequency/
+├── spatial/
+├── structure/
+├── surface/
+├── perceptual/
+├── fingerprint/
+├── comparison/
+├── evaluation/
+├── profiles/
+└── metrics/
+
+단, Histogram, FFT, Wavelet, Correlation 등은 본질적으로 텍스처에 종속적인 연산이 아니다.
+
+따라서 이미 엔진에 공통 수학, 통계, 신호 처리 패키지가 존재한다면 이를 재사용한다.
+
+Composable Learning
+
+AI 기반 IR 개선
+
+Texture Analysis
+
+Field Analysis
+
+Geometry Analysis
+
+Radiance Analysis
+
+공통 분석 기반
+
+Statistics
+
+Signal Processing
+
+Sampling
+
+Feature Extraction
+
+Distance Functions
+
+Metrics
+
+Texture Analysis는 공통 분석 기능을 텍스처 도메인에 맞게 합성한 패키지가 되는 것이 이상적이다.
+
+이후 Virtualized Field, Virtualized Representation, Virtualized Radiance에서도 동일한 기반 기능을 활용할 수 있다.
+
+13. 벤치마크
+
+Poly Haven의 공개 PBR 머티리얼을 주요 레퍼런스 데이터셋으로 활용한다.
+
+Soil
+
+Concrete
+
+Rock
+
+Wood
+
+Sand
+
+Brick
+
+벤치마크는 다음 세 가지 방식을 비교한다.
+
+방식	설명
+Baseline A	AI의 시각적 비교만 활용
+Baseline B	메트릭 기반 비교만 활용
+Baseline C	메트릭 기반 개선 및 최종 시각 검증
+
+평가 대상은 최종 품질뿐 아니라 AI 토큰 사용량, 이미지 분석 횟수, 반복 횟수, 총 소요 시간, IR 용량 및 생성 비용을 포함한다.
+
+기존에 목표로 설정했던 90% 이상의 텍스처 유사도는 분석 프로파일별 정량 목표로 활용하되, 실제 지각적 유사성과의 상관관계를 검증한 후 기준을 확정한다.
+
+14. 개발 우선순위
+
+단계	기능	우선순위
+Phase 1	Color & Statistical Analysis	P0
+Phase 1	Frequency Analysis	P0
+Phase 1	Spatial Analysis	P0
+Phase 1	Fingerprint & Comparison	P0
+Phase 1	Metrics Query Interface	P0
+Phase 2	Structural Analysis	P1
+Phase 2	PBR Surface Analysis	P1
+Phase 2	Progressive Evaluation	P1
+Phase 2	IR Cost Evaluation 연계	P1
+Phase 3	GPU Acceleration	P2
+Phase 3	Perceptual Analysis	P2
+Phase 3	범용 분석 기능 확장	P2
+
+초기에는 딥러닝, 강화학습, 자동 그래프 탐색, 미분 가능한 머티리얼 시스템을 필수 요구사항으로 두지 않는다.
+
+우선 분석 함수와 메트릭만으로 AI가 얼마나 효과적으로 IR을 개선할 수 있는지 검증한다.
+
+15. 완료 조건
+
+* 원본 텍스처의 특징을 구조화된 데이터로 추출할 수 있다.
+* 동일한 분석 프로파일로 절차적 생성 결과를 평가할 수 있다.
+* AI가 이미지 없이도 주요 오차와 개선 방향을 파악할 수 있다.
+* 분석 함수와 평가 기준을 선언형으로 합성할 수 있다.
+* 기존 시각적 비교 방식 대비 AI 추론 비용 감소를 실험적으로 확인할 수 있다.
+* 여러 해상도와 랜덤 시드에서도 물질의 특성이 유지되는지 검증할 수 있다.
+* 원본 텍스처보다 작은 IR로 목표 품질을 재현할 수 있는지 검증할 수 있다.
+
+16. 궁극적인 방향
+
+이번 제안의 핵심은 새로운 학습 시스템을 만드는 것이 아니다.
+
+AI가 저렴하고 정확하게 관측할 수 있는 환경을 만드는 것이다.
+
+Everlight의 기존 구조에서 각 기술은 다음과 같은 역할을 담당한다.
+
+기술	역할
+Procedural Generation	결과물을 생성한다.
+Declarative IR	생성 규칙을 표현한다.
+Texture Analysis	결과물의 특성을 관측한다.
+Metrics	결과물의 차이를 수치화한다.
+Composable Learning	관측 결과를 바탕으로 생성 규칙을 개선한다.
+Virtualized Representation	결과물을 적절한 표현으로 활용한다.
+
+이러한 구조가 확보되면 AI는 원본 이미지를 매번 확인하지 않고도 상당 부분의 개선 작업을 수행할 수 있다.
+
+나아가 텍스처뿐 아니라 지형의 침식 패턴, 구름의 밀도 분포, 식생의 공간적 구성, 조명의 분포 등도 동일한 관측과 합성의 원리로 접근할 수 있다.
+
+결과물을 생성하는 함수만큼이나, 결과물을 분석하는 함수도 엔진의 핵심 자산이 된다.
+
+※ 본 제안서는 현재 Everlight의 실제 소스코드를 검토하지 않은 아키텍처 제안이다. 패키지 명칭, 함수 시그니처, 분석 스키마 및 개발 우선순위는 제안 사항이며, 기존 구현과 중복되는 기능은 코드베이스 검토 후 재사용하는 것을 원칙으로 한다.

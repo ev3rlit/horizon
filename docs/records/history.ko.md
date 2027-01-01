@@ -11,6 +11,8 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
+| [Spatial Analysis](#spatial-analysis) | 엔진 공통 공간 관측 기능을 독립 피처로 두고, 공통 함수와 도메인별 프로파일을 합성한다. [첫 적용 대상](../features/spatial-analysis/proposal.ko.md#material)은 이미지와 절차적 텍스처·머티리얼이다. | 2027-01-01 |
+| [Composable Learning](#composable-learning) | 외부 AI가 가설과 IR 변경을 결정한다. 머티리얼에는 Spatial Analysis의 [텍스처·머티리얼 프로파일](../features/composable-learning/texture-analysis/proposal.ko.md)을 도입한다. [개정 제안서](../features/composable-learning/proposal.ko.md)의 첫 적용 사례는 [Poly Haven 머티리얼 재현](../features/composable-learning/proposal.ko.md#poly-haven)이다. | 2027-01-01 |
 | [Virtualized Field System](#virtualized-field) | 가상화된 필드를 기반으로 Radiance·Matter·Particle·Physics·Cloud·Volumetric Field를 발전시킨다. [첫 리뷰](../features/virtualized-field/review.ko.md)의 권고를 [개정 제안서](../features/virtualized-field/proposal.ko.md)에 반영한다. | 2027-01-01 |
 | [Semantic Input System](#semantic-input) | 05에서 병렬 처리 예산과 호스트·워커의 누적 할당량을 검증했다. 실물 장치 시험은 보류하고, 반복 성능은 워커 예열 후 측정한다. 원격 전송과 스트리밍은 후속 범위다. | 2026-12-31 |
 | [Virtualized Global Illumination](#virtualized-gi) | 기존 Virtualized Representation 폴더를 유지하고, 두 시스템의 통합 제안을 독립 피처 `virtualized-gi/v1/`에 둔다. | 2026-12-31 |
@@ -166,6 +168,24 @@
 **계단 홀 2번 피드백(2026-12-30).** 사용자가 표시한 [아래층 로비 출입문](../../packages/editor/src/continuous/atrium.ts)의 여섯 칸에 중정이 비치고 계단 홀이 반사되는 유리 재질을 적용한다. 저장한 영역을 같은 자리에 복원하도록 유리문과 입구 벽의 물체 ID와 로컬 좌표계를 유지한다. 위층 문과 서측 창은 이번 변경 범위에서 제외했다.
 
 **검토 제안.** [기존 기능 시험과 재현 실험](../features/continuous-authoring/review.ko.md)에 따라 예측용 분기와 플레이 가능한 실행 사본을 구분하고, 원본의 현재 상태를 보존하면서 선택한 저작 변경을 적용하는 방안을 제시했다. [P0~P2와 인수 조건, 성능 목표, The Living Workshop](../features/continuous-authoring/acceptance.ko.md)은 검토안이다. 헌법과 기존 Live Canvas의 관람 방식은 유지한다.
+
+## Spatial Analysis
+
+**범위 확장 결정(2027-01-01).** 사용자는 [Texture Analysis 원안](../features/composable-learning/texture-analysis/original.ko.txt)의 공통 기능을 [Spatial Analysis](../features/spatial-analysis/proposal.ko.md)로 확장하고, 그 위에 도메인별 분석 피처를 개발하기로 했다. [전달 원문](../features/spatial-analysis/original.ko.txt)의 방향에 따라 공간 관측·특징 추출·비교는 생성·렌더링·학습에서 독립시킨다. 상세 특징은 Spatial Descriptor에 담고 비교·검색용 요약을 Spatial Fingerprint로 구분한다. 첫 구현은 이미지와 절차적 텍스처·머티리얼에 필요한 공통 연산과 프로파일로 한정한다. 다른 공간 도메인으로의 확장은 첫 검증 이후에 진행한다. API, 물리적 패키지, 우선순위와 절감 수치는 제안이다.
+
+**전체 분석 범위(2027-01-01).** 사용자는 [01 Ultra](../features/spatial-analysis/analysis.ko.md)에서 Phase 0과 P0~P3 전 범위를 조사하고 기존 IR의 표현력과 [실제 Poly Haven 관측](../features/spatial-analysis/analysis-material.ko.md)을 검산하도록 했다. 본격적인 재질 최적화와 전체 A/B/C 실험은 이 단계에서 제외한다. [우선순위 조정과 통합 경계](../features/spatial-analysis/analysis.ko.md#decisions)는 02 Max에서 검토하며 제품 구현은 03 Ultra에서 진행한다.
+
+**통합 설계와 구현 단위(2027-01-01).** 사용자는 [02 Max](../features/spatial-analysis/contract.ko.md)에서 P0~P3 전체를 함께 설계하고 기존 IR을 Poly Haven 재질과 비이미지 입력에 재사용할 수 있는지 검산하도록 했다. [재질과 지형의 교차 검산](../features/spatial-analysis/progress.ko.md)까지 이 단계에 포함한다. 제품은 [03 Ultra 한 번](../features/spatial-analysis/contract.ko.md#implementation)에 단계마다 시험하며 전체를 통합한다. [04 측정과 개선](../features/spatial-analysis/acceptance.ko.md#pilot)은 첫 도메인과 같은 실험 원장을 쓴다.
+
+## Composable Learning
+
+**첫 결정(2027-01-01).** Composable Learning을 독립 피처로 등록한다. [최초 원문](../features/composable-learning/original.ko.txt)에서 권장한 Symbolic Discovery에 앞서 [Poly Haven 머티리얼 재현](../features/composable-learning/proposal-initial.ko.md#poly-haven)을 첫 사례로 정했다. [첫 리뷰](../features/composable-learning/review.ko.md)와 [CPU 검산](../features/composable-learning/verification.ko.md)은 이 초안을 대상으로 했다.
+
+**방향 변경(2027-01-01).** [수정 원문](../features/composable-learning/revised.ko.txt)에 따라 [개정 제안서](../features/composable-learning/proposal.ko.md)에서는 학습 주체를 외부 AI 에이전트로 정했다. AI가 관측에 따라 가설과 평가 방법을 바꿀 수 있도록 실험 설계, IR 변경, 결과 선택과 종료 판단을 맡는다. Everlight는 기존 IR의 검증·실행·제어·관측을 제공한다. 기존 기능으로 먼저 실험하고 실제로 부족한 역량만 보강한다. 초안의 자동 탐색기, 전용 모델 레지스트리와 학습 실행기는 필수 구현 범위에서 제외한다. 기존 Python 강화학습은 독립적으로 유지하며 첫 사례는 그대로 둔다.
+
+**Texture Analysis 통합 결정(2027-01-01).** 사용자는 머티리얼 재현 실험을 이어 가기 전에 [Texture Analysis System 원문](../features/composable-learning/texture-analysis/original.ko.txt)을 [Composable Learning의 관측·평가 설계](../features/composable-learning/proposal.ko.md#texture-analysis)에 함께 도입하기로 했다. 시스템은 합성한 분석 함수로 참조와 후보의 특성을 추출·비교하고 AI는 차이를 해석해 생성 IR을 고친다. [Poly Haven의 세 가지 비교 방식](../features/composable-learning/texture-analysis/proposal.ko.md#benchmark)으로 품질 유지와 AI 추론 비용 감소 여부를 확인한다. 패키지 경계, 분석 API와 수치 기준은 검토할 제안이다.
+
+**공간 분석과의 관계(2027-01-01).** [Spatial Analysis로 범위를 확장](#spatial-analysis)한 뒤에도 Composable Learning의 첫 사례는 Poly Haven이다. [Texture & Material Analysis](../features/composable-learning/texture-analysis/proposal.ko.md)가 채널 의미와 도메인별 관측을 담당하고 외부 AI가 메트릭을 해석해 생성 IR을 바꾼다. [세 실험군의 비교](../features/spatial-analysis/proposal.ko.md#benchmark)는 두 피처가 공유한다.
 
 ## 선언형 절차적 머티리얼
 
