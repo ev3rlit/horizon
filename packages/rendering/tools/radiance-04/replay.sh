@@ -38,3 +38,5 @@ verify continuous-b screen continuous
 verify hosts-b screen hosts
 node --import tsx "$s/compare-live.ts" -b | cmp - "$folder/04/live-b.json"
 echo 'verified 04B edit and foreground comparisons'
+verify retention-b retention
+verify trace-b trace
