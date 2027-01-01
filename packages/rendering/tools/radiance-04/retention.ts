@@ -5,6 +5,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { withGpuPage } from '../gpu-page'
 import { within } from '../gpu-guard'
+import { waitForSlot } from './slot'
+import { observePressure, pressure } from './context-limit'
 import type { ScreenHost } from '../../tests/gpu/radiance-screen.entry'
 import { sha } from '../radiance-continuous-ledger'
 import { captureShallowBytes } from './heap-snapshot'
@@ -16,10 +18,12 @@ const [api, id, action] = process.argv.slice(2),
 assert(api === 'webgpu' || api === 'webgl2')
 assert(['idle', 'hold', 'reopen'].includes(action) && [1, 2, 3].includes(trial))
 let build = ''
+await waitForSlot()
 const report = await withGpuPage(
   'packages/rendering/tests/gpu/radiance-screen.entry.ts',
   (page, { browser }) =>
     within('repeated cold owners', 155000, async () => {
+      const warnings = observePressure(page)
       const client = await page.context().newCDPSession(page)
       await client.send('HeapProfiler.enable')
       const measure = async (cycle: number, closed: boolean, uploads: number) => {
@@ -74,10 +78,20 @@ const report = await withGpuPage(
       })
       samples.push(await measure(at, true, 0))
       await client.detach()
-      return { api, trial, session: randomUUID(), action, browser: browser.version(), build, samples }
+      return {
+        api,
+        trial,
+        session: randomUUID(),
+        action,
+        browser: browser.version(),
+        build,
+        samples,
+        warnings,
+      }
     }),
   {
     gpu: 'profile',
+    allow: api === 'webgl2' && action === 'reopen' ? pressure : undefined,
     viewport: { width: 1920, height: 1080 },
     plugins: [
       {

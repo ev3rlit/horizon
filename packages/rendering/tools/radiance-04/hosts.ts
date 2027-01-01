@@ -8,6 +8,7 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { withGpuLock, within } from '../gpu-guard'
+import { waitForSlot } from './slot'
 import { inspectSubmissions, type Submission } from '../radiance-continuous-check'
 import { sha } from '../radiance-continuous-ledger'
 import type { Receipt, openScene } from '../../tests/gpu/radiance-screen-hosts.entry'
@@ -31,6 +32,7 @@ const fixture = resolve('packages/rendering/tests/gpu/radiance-screen-hosts.entr
 const driver = resolve('packages/rendering/tools/radiance-04/foreground.ts')
 const main = resolve('examples/rendering/radiance-band/viewer.ts')
 const identifier = 'virtual:radiance-frame-test'
+await waitForSlot()
 await withGpuLock(async () => {
   const server = await createServer({
     configFile: editor ? 'packages/editor/vite.config.ts' : 'examples/rendering/demos/vite.config.ts',

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { archive, apis, passes, checkGroup } from './archive'
 import { median } from './measure'
+import { pressure } from './context-limit'
 type Sample = {
   cycle: number
   closed: boolean
@@ -19,6 +20,7 @@ type Run = {
   browser: string
   build: string
   samples: Sample[]
+  warnings?: string[]
 }
 const [dir, out] = process.argv.slice(2)
 const file = (api: string, action: string, trial: number) =>
@@ -44,6 +46,8 @@ const groups = cases.map(({ api, action }) => {
         !sessions.has(r.session),
     )
     versions.add(r.build + '/' + r.browser)
+    const warnings = r.warnings ?? []
+    assert(warnings.every((text) => api === 'webgl2' && action === 'reopen' && pressure.test(text)))
     sessions.add(r.session)
     assert.deepEqual(
       r.samples.map((x) => x.cycle),
@@ -74,6 +78,7 @@ const groups = cases.map(({ api, action }) => {
     }
     return {
       trial: i + 1,
+      pressureFailures: warnings.length,
       first: change(0, 1),
       early: change(1, 2),
       warm: change(2, 4),
@@ -92,6 +97,7 @@ const groups = cases.map(({ api, action }) => {
   return {
     api,
     action,
+    health: runs.some((r) => r.pressureFailures) ? 'context.exhausted' : 'no-warning',
     first: compare('first'),
     early: compare('early'),
     warm: compare('warm'),
