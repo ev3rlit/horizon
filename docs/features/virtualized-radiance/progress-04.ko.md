@@ -229,3 +229,22 @@ bash "$S/run.sh" heap "$D/raw"
 node --import tsx "$S/heap-replay.ts" "$F/04/heap.json.gz" > "$D/heap.json"
 cmp "$D/heap.json" "$F/04/heap.json"
 ```
+
+
+## 04A · 준비 중 바뀐 판을 이전 요청이 덮어쓰는지 확인
+
+[시험 원장](04/generation.json.gz) · [검산 결과](04/generation.json) · [반례](../../../packages/rendering/tools/radiance-04/generation.ts) · [판정](../../../packages/rendering/tools/radiance-04/generation-replay.ts)
+
+**개선 필요**. 단일 대역의 1 m² 원천 12개를 정면에서 본다. 0번을 17로 고치는 요청이 판 0에서 시작된다. 그 요청이 원천의 값을 읽거나 위치 벡터의 성분을 읽을 때 동기적으로 0번을 44로 바꾸는 다른 요청이 먼저 판 1을 게시한다. 일반적인 숫자 배열이나 비동기 부하가 이런 상황을 일으킨다고 가정할 수는 없다. 여기서는 접근자를 가진 입력으로 정확히 그 순서를 만들었다.
+
+- 새 요청의 경로를 부분 갱신과 전체 교체로 바꾸고 각 조합을 독립된 프로세스 3개에서 순서를 바꿔 시험했다. 부분 갱신이 바깥 요청인 12건 전부가 판 1을 덮었다. 원천 0은 17이 됐고 정면 관측은 판 2에서 28 W/sr였다. 올바른 결과는 먼저 성공한 판 1에서 55 W/sr다. 전수와 다시 준비한 상주 뷰의 값이 같아도 오류가 있다.
+- 전체 교체가 바깥 요청인 6건 전부는 원래 구현이 판 변경을 거부해 55 W/sr를 지켰다. 교체는 임시 자료를 준비한 뒤에도 판을 확인한다. 부분 갱신은 변경 자료를 읽기 전에만 확인한다. 경로 선택과 별개로 고쳐야 하는 T09의 반례다. 이 시험의 개별 호출 시간은 처리량 판정에 사용하지 않는다.
+
+```sh
+for i in 1 2 3
+do
+  node --import tsx "$S/generation.ts" "$i" > "$D/raw/generation-$i.json"
+done
+node --import tsx "$S/generation-replay.ts" "$F/04/generation.json.gz" > "$D/generation.json"
+cmp "$D/generation.json" "$F/04/generation.json"
+```
