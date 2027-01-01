@@ -76,6 +76,8 @@ test('one repo skill exposes the four entry points, each note and all referenced
     'patterns/distance-representation',
     'patterns/ecological-distribution',
     'patterns/large-scale-instancing',
+    'patterns/material-composition',
+    'patterns/material-gpu-compute',
     'patterns/parametric-modeling',
     'patterns/periodic-effect',
     'patterns/stable-instance-slots',
@@ -182,6 +184,19 @@ test('skill decisions lead to exported APIs, real call sites and matching varian
     const link = guides[0].links.find((l) => l.ref === ref)
     assert.ok(link, ref)
     known.set(ref, link)
+  }
+  for (const [key, api] of [
+    ['graph', '@everlight/rendering/material#packMaterialGraph'],
+    ['observe', 'everlight-engine/observation/analysis#scaleResiduals'],
+    ['iterate', 'everlight-engine/observation/analysis#compare'],
+    ['compute', '@everlight/rendering/material#materialPairBake'],
+  ]) {
+    const ref = 'rendering/material#' + key
+    assert.ok(known.get(ref).apiRefs.includes(api), ref)
+    const {
+      items: [detail],
+    } = await query('describe', 'api', api)
+    assert.ok(detail.guideRefs.includes(ref), api)
   }
   const wildernessNotes = [
     ['large scale instancing', 'instances', 'patterns/large-scale-instancing'],

@@ -1,6 +1,6 @@
 ---
 name: everlight
-description: Everlight 엔진으로 게임·데모·실시간 장면을 만들거나 수정할 때 사용한다. 이 저장소에서 부품과 곡면을 합성하고 생물의 성장과 움직임을 구현하며 사용자가 실시간으로 보면서 제안하는 수정을 반영한다. Semantic Input으로 키 바인딩과 게임패드 매핑을 선언하고 게임 루프에서 이동과 점프를 처리한다. 월드와 독립 Execution의 멀티코어 실행, CPU 배분과 워커 재사용을 설정하고 검증한다. 기존 기능을 찾아 합성하고, 렌더 패스 충돌이나 게임플레이 규칙의 오작동을 진단하고, 공개 API·예제·입력별 실행 근거를 확인한다. Use for Everlight procedural modeling, organic modeling, Progressive Composition, Live Canvas, scene composition, large-scale instancing, Virtualized Representation, vegetation, LOD, GPU performance, gameplay, multicore execution policy, worker reuse, and API discovery.
+description: Everlight 엔진으로 게임·데모·실시간 장면을 만들거나 수정할 때 사용한다. 이 저장소에서 부품과 곡면을 합성하고 생물의 성장과 움직임을 구현하며 사용자가 실시간으로 보면서 제안하는 수정을 반영한다. 절차적 텍스처 IR과 PBR 머티리얼을 합성하고 Spatial Analysis와 Composable Learning으로 관측·개선한다. GPU Compute로 재질을 생성하고 원본 없이 재생한다. Semantic Input으로 키 바인딩과 게임패드 매핑을 선언하고 게임 루프에서 이동과 점프를 처리한다. 월드와 독립 Execution의 멀티코어 실행, CPU 배분과 워커 재사용을 설정하고 검증한다. 기존 기능을 찾아 합성하고, 렌더 패스 충돌이나 게임플레이 규칙의 오작동을 진단하고, 공개 API·예제·입력별 실행 근거를 확인한다. Use for Everlight procedural modeling, organic modeling, Progressive Composition, Live Canvas, scene composition, procedural texture IR, material graphs, large-scale instancing, Virtualized Representation, vegetation, LOD, GPU performance, gameplay, multicore execution policy, worker reuse, and API discovery.
 ---
 
 # Everlight
@@ -40,6 +40,10 @@ node --import tsx packages/cli/src/main.ts describe example shore@base,shore@def
 - **키 바인딩과 게임패드 입력을 연결한다.** [Semantic Input으로 이동과 점프 처리하기](references/guides/semantic-input.md)에서 장치 없이 한 틱을 실행해 본다. 이동은 `Move`의 현재 값으로, 점프 요청은 `Jump`의 `triggered` 사건으로 읽는다. 브라우저 연결, 상황별 매핑과 입력 추적도 여기서 찾는다.
 
 - **멀티코어를 쓰거나 특정 실행만 싱글 스레드로 고정한다.** [월드와 Execution의 CPU 배분](references/guides/multicore.md)에서 독립 작업과 정책 범위를 고른다. 프로젝트가 공유하는 `execution.host`에 워커를 연결하고 `session.decision()`으로 실제 참여를 확인한다. 기존 동기 호출은 그대로 동기로 실행된다.
+
+- **텍스처나 PBR 머티리얼을 절차적으로 만든다.** [재질 IR 작성](references/guides/procedural-material.md)에서 시작해 [함수 추출과 재합성](references/patterns/material-composition.md)으로 필요한 구조를 만든다. 저장한 번들은 [원본 없는 재생과 외관 검증](references/verification/material-reconstruction.md)으로 확인한다.
+
+- **기준 재질을 재현하거나 후보를 개선한다.** [Spatial Analysis](references/guides/spatial-analysis.md)에서 구조·스케일·채널 관계를 관측하고 [Composable Learning](references/guides/composable-learning.md)으로 다음 변경을 정한다. 반복 생성이 느리면 [GPU Compute와 실행 계획 재사용](references/patterns/material-gpu-compute.md)을 확인한다.
 
 - **대규모 자연환경, 도시, 군집 또는 프레임 저하.** [VAST WILDERNESS](references/guides/vast-wilderness.md)에서 필요한 결정 하나를 고른다. `find guide 'large scale instancing'`으로 시작하거나 `node skills/everlight/scripts/references.mjs find 'vegetation placement'`로 메모를 찾는다. 기존 월드 배치와 피복을 고정하고 선별·전송·그리기 중 바뀌는 비용을 구분한다.
 

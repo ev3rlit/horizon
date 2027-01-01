@@ -6,6 +6,8 @@
 
 **외부 AI 에이전트가 가설을 세우고 프로그램을 개선한다. Everlight는 그 프로그램을 검증하고 실행해 판단에 필요한 근거를 돌려준다.** 발견한 지식은 사람이 작성한 프로그램과 같은 Everlight IR로 저장하고 다시 합성한다.
 
+같은 엔진과 스킬을 쓰는 독립 에이전트의 관측·합성·개선 과정과 결과는 [Model Capability Benchmark](../../benchmarks/composable-learning-model-capability/README.md)에서 비교한다. 첫 과제는 Volcanic Gravel Ground 재현이다.
+
 공간 데이터를 관측할 때는 [Spatial Analysis](../spatial-analysis/proposal.ko.md)를 사용한다. 첫 적용 사례는 [Texture & Material Analysis](texture-analysis/proposal.ko.md)를 통한 [Poly Haven 머티리얼 재현](#poly-haven)이다. [책임](#responsibilities) · [AI 인터페이스](#interface) · [구현 범위](#scope) · [검증 기준](#texture-analysis)
 
 | 항목 | 내용 |

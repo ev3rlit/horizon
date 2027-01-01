@@ -1,0 +1,63 @@
+{
+  "round": "01",
+  "status": "planned",
+  "task": "prompt.ko.txt",
+  "skill": "skills/everlight/SKILL.md",
+  "engineCommit": null,
+  "skillDigest": null,
+  "workspaceDigest": null,
+  "evaluationDigest": null,
+  "reference": {
+    "id": "vl1oaicfw",
+    "name": "Volcanic Gravel Ground",
+    "sourceKey": "scree",
+    "inputKind": "coast-import",
+    "localDirectory": "examples/studio/assets/coast/generated",
+    "extentM": [3, 3],
+    "heightRangeM": 0.027,
+    "maps": [
+      {
+        "file": "scree-albedo.jpg",
+        "side": 2048,
+        "channels": ["sRGB R", "sRGB G", "sRGB B"],
+        "sha256": "5375f4e87b21c3ef868aea8922a7aa065071f5a7889f479af04b53f9fb06362b"
+      },
+      {
+        "file": "scree-normal.jpg",
+        "side": 2048,
+        "channels": ["tangent X", "tangent Y up", "tangent Z"],
+        "sha256": "dd822ccfe6e376007769c4d234b966f2936bc5d9936bf4200d6fd6be0d660f18"
+      },
+      {
+        "file": "scree-arm.jpg",
+        "side": 1024,
+        "channels": ["AO modulated by cavity", "roughness", "relative height"],
+        "sha256": "d5e8aaee1e6663bb659dd4c6da0fe4898eaa7d6148722029cb826823877cd337"
+      }
+    ]
+  },
+  "conditions": [
+    { "id": "01", "model": "gpt-6-luna", "effort": "max" },
+    { "id": "02", "model": "gpt-6.1-terra", "effort": "max" },
+    { "id": "03", "model": "gpt-6.2-sol", "effort": "medium" },
+    { "id": "04", "model": "gpt-6.2-sol", "effort": "high" },
+    { "id": "05", "model": "gpt-6.2-sol", "effort": "max" },
+    { "id": "06", "model": "gpt-6.3-astra", "effort": "medium" },
+    { "id": "07", "model": "gpt-6.3-astra", "effort": "high" }
+  ],
+  "budget": {
+    "runsPerCondition": 1,
+    "wallMinutesPerRun": 30,
+    "maxCandidatesIncludingInitial": 8,
+    "finalSubmissionsPerRun": 1,
+    "earlyStop": true
+  },
+  "evaluation": {
+    "primarySide": 512,
+    "additionalSides": [256, 1024],
+    "primarySeed": "submitted",
+    "additionalSeedOffsetsAtPrimarySide": [1, 2],
+    "samplesPerTexel": 1,
+    "lights": ["diffuse", "directional", "hdri"]
+  }
+}

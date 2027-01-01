@@ -45,19 +45,18 @@ test('Every relative link in the documentation leads to a file', () => {
 })
 
 test('Each documentation section links to every page from its index', () => {
-  const missing = ['guides', 'ideas', 'features', 'improvements', 'roadmap', 'records'].flatMap(
-    (name) => {
-      const seen = new Set<string>()
-      const open = (file: string) => {
-        if (seen.has(file)) return
-        seen.add(file)
-        for (const target of targets(file))
-          if (target.startsWith('docs/' + name + '/') && target.endsWith('.md') && existsSync(target))
-            open(target)
-      }
-      open('docs/' + name + '/README.md')
-      return documents('docs/' + name).filter((file) => !seen.has(file))
-    },
-  )
+  const sections = ['guides', 'ideas', 'features', 'benchmarks', 'improvements', 'roadmap', 'records']
+  const missing = sections.flatMap((name) => {
+    const seen = new Set<string>()
+    const open = (file: string) => {
+      if (seen.has(file)) return
+      seen.add(file)
+      for (const target of targets(file))
+        if (target.startsWith('docs/' + name + '/') && target.endsWith('.md') && existsSync(target))
+          open(target)
+    }
+    open('docs/' + name + '/README.md')
+    return documents('docs/' + name).filter((file) => !seen.has(file))
+  })
   assert.deepEqual(missing, [])
 })

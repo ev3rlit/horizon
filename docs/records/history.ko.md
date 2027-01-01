@@ -203,6 +203,8 @@
 
 ## Composable Learning
 
+**모델 역량 비교를 독립 관리(2027-01-02).** 사용자는 [벤치마크 폴더](../benchmarks/README.md)에 [Composable Learning — Model Capability Benchmark](../benchmarks/composable-learning-model-capability/README.md)를 두고 모델과 추론 수준에 따른 재현 품질, 문제 해결 과정과 비용을 폭넓게 비교하기로 했다. 사용자는 첫 회차에서 각 계열의 최신 버전을 비교하기 위해 Luna 6, Terra 6.1, Sol 6.2, Astra 6.3을 선택했다. 추론 수준을 포함한 7개 조합에 동일한 Everlight 스킬과 공통 규칙을 제공하고 독립 에이전트가 Volcanic Gravel Ground를 재현한다. 비용에 따른 역할 분담은 여러 후속 질문 중 하나로 둔다.
+
 **판재 마감과 검증 종료(2027-01-01).** 사용자는 [판재](../features/spatial-analysis/evidence-conditional/planks.png)의 규칙적인 세로선을 제거하고, 관측을 바탕으로 직접 생성식을 다듬는 과정이 작동함을 확인한 수준에서 이번 작업을 마치기로 했다.
 
 **벽돌 시안 검토(2027-01-01).** 사용자는 [Poly Haven 벽돌 시안](../features/spatial-analysis/conditional.ko.md)이 현재 수준으로 충분하다고 판단했다. 이번 벽돌에는 풍화 흔적을 추가하지 않고 편집을 마친다.
@@ -1059,6 +1061,8 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 **통합 설계 요청(2026-12-27).** [01에서 재현한 Passage의 반례](../features/api-document/v2/analysis.ko.md)를 바탕으로 [02에서 P0~P2의 데이터·조회·검증·평가 계약](../features/api-document/v2/contract.ko.md)을 한 번에 정한다. 색인 형식, 예제 선정, 모델과 예산 수치는 02에서 정한 구현 기준이다. 실제 모델 실행과 비용 승인은 이번 설계 요청에 포함되지 않는다.
 
 **통합 구현 요청(2026-12-27).** [03 구현과 검증](../features/api-document/v2/evidence.ko.md)에 맞춰 [엔진 사용법 찾기](../../rules/engine-usage/README.md)에 예제와 검증 근거를 조회하는 절차를 추가했다. 공통 함수의 호출이 모든 입력에서 실행된다고 오해하기 쉬워 호출 경로, 선택된 계획과 관측 수준을 함께 확인한다. 03의 평가 범위는 모의 제출까지다.
+
+**절차적 텍스처 제작을 Everlight 스킬에 통합(2027-01-02).** 독립된 작업 세션에서도 동일한 도구로 재질을 만들고 검증할 수 있도록 단일 스킬에 [재질 IR 작성](../../skills/everlight/references/guides/procedural-material.md), 공간 관측, 함수 재합성, GPU 실행과 [원본 없는 재생](../../skills/everlight/references/verification/material-reconstruction.md)을 연결했다. 공통 시편은 채널 관계만 검산한다. 특정 재질의 해법을 미리 제공하지 않고 제작자가 관측과 사용자 피드백에 따라 가설과 함수를 고른다.
 
 **스킬 개발과 검증 요청(2026-12-27).** [04A 행동 기록](../features/api-document/v2/discovery.ko.md)에서 에이전트가 도움말 이후 예제 조회로 이어가지 않았다. [엔진 사용법 찾기](../../rules/engine-usage/README.md)에 단일 [Everlight 스킬](../../skills/everlight/SKILL.md)을 연결했다. 단서에 따라 가이드·API·예제에서 시작하며 기존 CLI의 상세 결과는 필요한 범위로 요약한다. [검증 기록](../features/engine-skills/validation.ko.md)에서 스킬 발견, 과제 실행과 비교 효과를 구분한다.
 

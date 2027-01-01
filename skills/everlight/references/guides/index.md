@@ -5,6 +5,9 @@ title: 과제별 경로
 summary: 구현할 규칙이나 장면에서 공개 API와 예제까지 따라간다.
 ---
 
+- [절차적 텍스처와 PBR 머티리얼 IR](procedural-material.md) · 그래프를 편집하고 재생 가능한 번들로 저장한다.
+- [Spatial Analysis](spatial-analysis.md) · 구조와 대역별 질감, 조건에 따른 채널 관계를 같은 분석식으로 측정한다.
+- [Composable Learning](composable-learning.md) · 가설을 정하고 재합성 전후의 개선과 악화를 구분한다.
 - [Semantic Input으로 이동과 점프 처리하기](semantic-input.md) · 키보드와 게임패드를 연결하고 한 틱 안에 누르고 놓은 입력까지 확인한다.
 - [월드와 Execution의 CPU 배분](multicore.md) · 싱글 스레드와 멀티코어를 선택하고 워커의 실제 참여와 재사용을 확인한다.
 - [Live Canvas로 기린과 모터사이클 조립하기](live-canvas.md) · 관람 창을 유지하면서 한 번에 한 가지씩 바꾸고 이력을 확인한다.
