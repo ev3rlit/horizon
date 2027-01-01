@@ -172,3 +172,52 @@ test('F04 optical evaluation shares the Field page authority and unit boundary',
   assert.throws(() => transport.outgoing(wall, 1))
   assert.throws(() => transport.evaluate(mirror))
 })
+
+test('P3 two views publish atomically through a blackout, relight, edited geometry, undo and expired work', () => {
+  const stream = r.fieldStream(r.compileFieldScene(spec), 2)
+  const first = bind(grid)
+  stream.advance(first)
+  const views: r.FieldView[] = [
+    { id: 'eye', query: pixel, mode: 'direct' },
+    { id: 'puddle', query: mirror, mode: 'transport', optics: {} },
+  ]
+  const view = () => stream.submit(views).publish().views
+  assert.equal(view().eye.value, 5)
+  const old = stream.submit(views)
+  assert.equal(view().puddle.value, 10)
+  assert.equal(stream.inspect().hits, 2)
+  assert.throws(() => old.publish())
+  const held = stream.submit(views)
+  let moving = grid
+  for (let i = 2; i <= 7; i++) {
+    const x = i === 2 ? 0 : 10
+    moving = take(
+      moving.edit({
+        scope,
+        baseRevision: i - 1,
+        at: i,
+        unit,
+        pages: [{ index: [0, 0, 0], values: [x] }],
+      }),
+    )
+    stream.advance(bind(moving, i === 4 ? [{ minimum: [-2, -2, 1], maximum: [0, 2, 2] }] : []))
+    const { eye, puddle } = view()
+    assert.equal(eye.value, i === 4 ? 0 : x / 2)
+    assert.equal(puddle.value, i === 4 ? 0 : x)
+    assert.equal(puddle.version.at, eye.version.at)
+    assert.equal(eye.version.at, i)
+    assert.throws(() => held.publish())
+  }
+  const moved = { ...pixel, samples: [{ direction: [0, 0, -1] as const, weight: 1 }] }
+  assert.equal(stream.submit([{ id: 'eye', query: moved, mode: 'direct' }]).publish().views.eye.value, 0)
+  assert.equal(view().eye.value, 5)
+  assert.throws(() => stream.advance(first))
+  const listed = stream.submit(views)
+  assert.throws(() => stream.submit([...views, views[0]]))
+  assert.equal(listed.publish().views.eye.value, 5)
+  assert.throws(() => listed.publish())
+  const pending = stream.submit(views)
+  stream.close()
+  assert.throws(() => pending.publish())
+  assert.equal(stream.inspect().entries, 0)
+})
