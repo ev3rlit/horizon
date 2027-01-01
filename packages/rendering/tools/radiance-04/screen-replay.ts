@@ -7,16 +7,15 @@ import { inspectSubmissions, type Submission } from '../radiance-continuous-chec
 import { summarizeLedger, sha } from '../radiance-continuous-ledger'
 import { median } from './measure'
 
-const [series, dir, output] = process.argv.slice(2)
+const [series, dir, output, subset] = process.argv.slice(2)
 const raw = series === 'continuous'
 assert(raw || series === 'hosts')
-const hosts = raw ? ['standalone'] : ['standalone', 'editor']
+// A focused motion control must never be accepted as a complete host matrix.
+assert(subset === undefined || (!raw && subset === 'standalone-motion'))
+const hosts = raw || subset ? ['standalone'] : ['standalone', 'editor']
+const kinds = subset ? (['motion'] as const) : (['motion', 'still'] as const)
 const keys = apis.flatMap((api) =>
-  hosts.flatMap((host) =>
-    (['motion', 'still'] as const).flatMap((kind) =>
-      passes.map((trial) => ({ api, trial, host, kind })),
-    ),
-  ),
+  hosts.flatMap((host) => kinds.flatMap((kind) => passes.map((trial) => ({ api, trial, host, kind })))),
 )
 const filenames = keys.map(
   ({ api, trial, host, kind }) => [series, api, trial, host, kind].join('-') + '.json',

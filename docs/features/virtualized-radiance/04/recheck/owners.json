@@ -1,0 +1,119 @@
+[
+  {
+    "policy": "discard",
+    "rows": [
+      {
+        "trial": 1,
+        "openMs": 20.0974999666214,
+        "closeMs": 0.19499999284744263,
+        "warnings": 20,
+        "siblingLostAt": 16,
+        "green": false,
+        "retired": 0,
+        "alive": 0,
+        "met": false
+      },
+      {
+        "trial": 2,
+        "openMs": 20.285000026226044,
+        "closeMs": 0.19000005722045898,
+        "warnings": 21,
+        "siblingLostAt": 16,
+        "green": false,
+        "retired": 0,
+        "alive": 0,
+        "met": false
+      },
+      {
+        "trial": 3,
+        "openMs": 20.69249999523163,
+        "closeMs": 0.18999993801116943,
+        "warnings": 20,
+        "siblingLostAt": 16,
+        "green": false,
+        "retired": 0,
+        "alive": 0,
+        "met": false
+      }
+    ],
+    "met": false
+  },
+  {
+    "policy": "pinned",
+    "rows": [
+      {
+        "trial": 1,
+        "openMs": 20.592500030994415,
+        "closeMs": 0.1899999976158142,
+        "warnings": 25,
+        "siblingLostAt": 16,
+        "green": false,
+        "retired": 0,
+        "alive": 16,
+        "met": false
+      },
+      {
+        "trial": 2,
+        "openMs": 20.65750002861023,
+        "closeMs": 0.1850000023841858,
+        "warnings": 25,
+        "siblingLostAt": 16,
+        "green": false,
+        "retired": 0,
+        "alive": 16,
+        "met": false
+      },
+      {
+        "trial": 3,
+        "openMs": 20.944999992847443,
+        "closeMs": 0.1899999976158142,
+        "warnings": 25,
+        "siblingLostAt": 16,
+        "green": false,
+        "retired": 0,
+        "alive": 16,
+        "met": false
+      }
+    ],
+    "met": false
+  },
+  {
+    "policy": "borrowed",
+    "rows": [
+      {
+        "trial": 1,
+        "openMs": 13.820000052452087,
+        "closeMs": 0.13999998569488525,
+        "warnings": 0,
+        "siblingLostAt": null,
+        "green": true,
+        "retired": 0,
+        "alive": 0,
+        "met": true
+      },
+      {
+        "trial": 2,
+        "openMs": 14.082500040531158,
+        "closeMs": 0.14249998331069946,
+        "warnings": 0,
+        "siblingLostAt": null,
+        "green": true,
+        "retired": 0,
+        "alive": 0,
+        "met": true
+      },
+      {
+        "trial": 3,
+        "openMs": 14.625000059604645,
+        "closeMs": 0.14749997854232788,
+        "warnings": 0,
+        "siblingLostAt": null,
+        "green": true,
+        "retired": 0,
+        "alive": 0,
+        "met": true
+      }
+    ],
+    "met": true
+  }
+]
