@@ -136,6 +136,7 @@ export function compileFieldScene(input: FieldScene, rules?: vf.FieldOptions['ru
       evaluate,
       guard,
       basis,
+      dependencies: Object.freeze([...info.reads, ...(occlusion ? [occlusion] : [])]),
       version: stamp,
       snapshot() {
         guard()

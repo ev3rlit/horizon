@@ -4,6 +4,7 @@ import { canonical, freeze } from '../ir/data'
 import type { BandObservation } from './band'
 import type { compileFieldScene, FieldFrame, RadiometricUnit } from './field-program'
 import { fieldTransport } from './field-transport'
+import { bandExecution, type BandRequest } from './execution'
 import type { TransportOptions } from './transport'
 
 type Program = ReturnType<typeof compileFieldScene>
@@ -12,9 +13,15 @@ export type FieldView = Readonly<
   { id: string; query: BandObservation } & (
     | { mode: 'direct'; budget?: { unit: RadiometricUnit; max: number } }
     | { mode: 'transport'; optics: TransportOptions }
+    | { mode: 'planned'; request: BandRequest }
   )
 >
-type Result = Direct | ReturnType<ReturnType<typeof fieldTransport>['evaluate']>
+type Plan = ReturnType<typeof bandExecution>
+type Planned = Extract<ReturnType<Plan['run']>, { status: 'ready' }>
+type Result =
+  | Direct
+  | (Planned['answer'] & Pick<Planned, 'decision' | 'rejected'>)
+  | ReturnType<ReturnType<typeof fieldTransport>['evaluate']>
 
 /** One stream per world. The caller owns the observation and device. A newer
  * submission invalidates incomplete work even if its device finishes later. */
@@ -27,7 +34,16 @@ export function fieldStream(initial: Program, cacheEntries = 32) {
     hits = 0,
     misses = 0,
     evictions = 0
-  const cache = new Map<string, Direct>()
+  const cache = new Map<string, Direct | Plan>()
+  function remember(key: string, entry: Direct | Plan) {
+    if (!cacheEntries) return
+    cache.delete(key)
+    cache.set(key, entry)
+    if (cache.size > cacheEntries) {
+      cache.delete(cache.keys().next().value!)
+      evictions++
+    }
+  }
   function active() {
     if (closed || !current) throw RangeError('No active field')
     current.guard()
@@ -50,7 +66,12 @@ export function fieldStream(initial: Program, cacheEntries = 32) {
         (read.at === prev.at && read.revision === prev.revision))
     )
       throw RangeError('Incompatible or stale world')
+    const before = current
     const candidate = next.open(binding)
+    if (closed || current !== before) {
+      candidate.release()
+      throw RangeError('Superseded field edit')
+    }
     current?.release()
     current = candidate
     program = next
@@ -74,23 +95,31 @@ export function fieldStream(initial: Program, cacheEntries = 32) {
         result[view.id] = solver.evaluate(view.query, view.optics)
       } else if (view.mode === 'direct') {
         // View IDs may differ while the quantity and the entire angular footprint match.
-        const key = canonical([view.query, view.budget ?? null])
-        let entry = cache.get(key)
-        if (entry) {
-          hits++
-          cache.delete(key)
-        } else {
-          misses++
-          entry = frame.evaluate(view.query, view.budget)
+        const key = canonical(['direct', view.query, view.budget ?? null])
+        const entry = cache.get(key)
+        if (entry && 'run' in entry) throw RangeError('Incompatible cached view')
+        if (entry) hits++
+        else misses++
+        const answer = entry ?? frame.evaluate(view.query, view.budget)
+        remember(key, answer)
+        result[view.id] = answer
+      } else if (view.mode === 'planned') {
+        // Reuse the directional response, never the choice: deadlines and
+        // quality may differ even for identical support in the same frame.
+        const key = canonical(['planned', view.query])
+        const entry = cache.get(key)
+        if (entry && !('run' in entry)) throw RangeError('Incompatible cached plan')
+        const plan = entry ?? bandExecution(frame, view.query)
+        const selected = plan.run(view.request)
+        if (selected.status !== 'ready') throw RangeError('Unresolved field view ' + view.id)
+        if (selected.selected === 'cache') hits++
+        else misses++
+        remember(key, plan)
+        result[view.id] = {
+          ...selected.answer,
+          decision: selected.decision,
+          rejected: selected.rejected,
         }
-        if (cacheEntries) {
-          cache.set(key, entry)
-          if (cache.size > cacheEntries) {
-            cache.delete(cache.keys().next().value!)
-            evictions++
-          }
-        }
-        result[view.id] = entry
       } else throw RangeError('Unsupported view mode')
     }
     frame.guard()

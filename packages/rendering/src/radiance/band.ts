@@ -71,7 +71,11 @@ export function compileBand(input: BandLayout) {
     // Since the deviations of the values sum to zero, subtracting the
     // mean weight leaves the residual unchanged. Bound it with the L1 norm.
     const spread = rows.map((row, k) =>
-      row.reduce((s, i) => s + Math.abs(weights[i] - sums[k] / row.length), 0),
+      // Equal coefficients imply exact grouping even if their rounded sum
+      // divided by the count would differ from the original coefficient.
+      row.every((i) => weights[i] === weights[row[0]])
+        ? 0
+        : row.reduce((s, i) => s + Math.abs(weights[i] - sums[k] / row.length), 0),
     )
     return freeze({
       weights,
@@ -100,15 +104,20 @@ export function compileBand(input: BandLayout) {
     const deviations = rows.map((row, k) =>
       row.reduce((d, i) => Math.max(d, Math.abs(bins[i] - means[k])), 0),
     )
+    function groupError(response: ReturnType<typeof observe>) {
+      if (!prepared.has(response)) throw RangeError('Stale geometry or direction basis')
+      if (rows.length === bins.length) return Infinity
+      return response.uniform ? 0 : weighted(deviations, response.spread)
+    }
     function evaluate(response: ReturnType<typeof observe>, tolerance?: number) {
       if (!prepared.has(response)) throw RangeError('Stale geometry or direction basis')
       if (tolerance !== undefined && (!Number.isFinite(tolerance) || tolerance < 0))
         throw RangeError('Invalid tolerance')
-      const { weights, sums, spread, unit } = response
+      const { weights, sums, unit } = response
       const attempt = tolerance !== undefined && rows.length < bins.length
       const boundTerms = attempt && !response.uniform ? rows.length : 0
       if (attempt) {
-        const bound = boundTerms ? weighted(deviations, spread) : 0
+        const bound = groupError(response)
         if (bound <= tolerance)
           return {
             band,
@@ -130,7 +139,7 @@ export function compileBand(input: BandLayout) {
         boundTerms,
       }
     }
-    return { evaluate }
+    return { evaluate, groupError }
   }
   return { observe, emit }
 }

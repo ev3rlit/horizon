@@ -221,3 +221,125 @@ test('P3 two views publish atomically through a blackout, relight, edited geomet
   assert.throws(() => pending.publish())
   assert.equal(stream.inspect().entries, 0)
 })
+
+test('P4 planner respects signal support, bounded vs sampled answers, budgets, authority and cold restart', () => {
+  const a = bind(grid)
+  const f = r.compileFieldScene(spec).open(a)
+  const p = r.bandExecution(f, pixel)
+  const profile = 'cpu-office'
+  const route = (method: r.BandMethod, cpuMs: number, setupMs = 0) => ({
+    method,
+    measurement: { profile, cpuMs, setupMs, gpuMs: 0 },
+  })
+  const budget = { deviceBytes: 0, automatic: true, bottleneck: 'cpuMs', profile } as const
+  const request = {
+    accuracy: { unit, max: 0 },
+    budget,
+    routes: [route('cache', 0.01), route('tree', 0.2), route('full', 0.4), route('reuse', 0.001)],
+  }
+  const first = p.run(request)
+  assert.equal(first.status, 'ready')
+  assert.equal(first.selected, 'tree')
+  assert.equal(first.answer.value, 5)
+  assert.equal(first.answer.terms, 1)
+  assert.deepEqual(
+    first.rejected.map((x) => x.reason),
+    ['cold', 'estimate'],
+  )
+  const second = p.run(request)
+  assert.equal(second.status, 'ready')
+  assert.equal(second.selected, 'cache')
+  assert.equal(second.answer.value, 5)
+  assert.equal(second.answer.terms, 0)
+  assert.equal(p.inspect().hits, 1)
+  p.clear()
+  const limited = p.run({ ...request, budget: { ...budget, hostBytes: 0 } })
+  assert.equal(limited.status, 'ready')
+  assert.equal(limited.selected, 'full')
+  assert.equal(p.run({ ...request, budget: { ...budget, cpuMs: 0 } }).status, 'unresolved')
+  assert.equal(
+    p.run({
+      ...request,
+      routes: [{ method: 'tree', features: ['gpu'], measurement: route('tree', 1).measurement }],
+    }).status,
+    'unresolved',
+  )
+  assert.equal(p.run({ ...request, routes: [{ method: 'tree', workBytes: 1 }] }).status, 'unresolved')
+  assert.equal(
+    p.run({ ...request, routes: [{ method: 'group' }, { method: 'full' }] }).status,
+    'unresolved',
+  )
+  assert.equal(
+    p.run({ ...request, routes: [{ method: 'reuse' }], random: [0.1, 0.1] }).status,
+    'unresolved',
+  )
+  const approximate = p.run({ ...request, accuracy: { unit, preview: true }, random: [0.1, 0.1] })
+  assert.equal(approximate.status, 'ready')
+  assert.equal(approximate.answer.bound, null)
+  assert.equal(approximate.answer.history, 1)
+  assert.equal(approximate.selected, 'reuse')
+  assert.throws(() => p.run({ ...request, accuracy: { unit: 'W/m^2', max: 0 } }))
+  const switching = {
+    ...request,
+    previous: 'full' as const,
+    routes: [route('full', 1), route('tree', 0.1, 10)],
+  }
+  for (const [remaining, winner] of [
+    [1, 'full'],
+    [20, 'tree'],
+  ] as const) {
+    const choice = p.run({ ...switching, remaining })
+    assert.equal(choice.status, 'ready')
+    assert.equal(choice.selected, winner)
+  }
+  a.grant.revoke()
+  assert.throws(() => p.run(request))
+})
+
+test('P4 group, binary cut and full agree at zero error, direction and occlusion are different plans', () => {
+  for (const scene of [bind(grid), bind(grid, [{ minimum: [-1, -2, 1], maximum: [0, 2, 2] }])]) {
+    const f = r.compileFieldScene(spec).open(scene)
+    for (const query of [wall, pixel, mirror]) {
+      const p = r.bandExecution(f, query)
+      const baseline = f.evaluate(query)
+      for (const method of ['tree', 'group', 'full', 'cache'] as const) {
+        const result = p.run({
+          budget: { deviceBytes: 0 },
+          accuracy: { unit: baseline.unit, max: 0 },
+          routes: method === 'group' ? [{ method }, { method: 'full' }] : [{ method }],
+        })
+        assert.equal(result.status, 'ready')
+        assert.equal(result.answer.value, baseline.value)
+      }
+    }
+  }
+})
+
+test('P4 planned multi-view submission rechecks precision, survives partial failure and expires on power change', () => {
+  const stream = r.fieldStream(r.compileFieldScene(spec), 2)
+  stream.advance(bind(grid))
+  const view = (method: r.BandMethod, query: r.BandObservation = pixel): r.FieldView => ({
+    id: 'camera',
+    query,
+    mode: 'planned',
+    request: { budget: { deviceBytes: 0 }, accuracy: { unit, max: 0 }, routes: [{ method }] },
+  })
+  const puddle = { id: 'puddle', mode: 'transport', query: mirror, optics: {} } as const
+  const pending = stream.submit([view('tree'), puddle])
+  assert.throws(() => stream.submit([puddle, view('group', mirror)]), /Unresolved/)
+  const answer = pending.publish().views
+  assert.equal(answer.camera.value, 5)
+  assert.equal(answer.puddle.value, 10)
+  assert.throws(() => stream.submit([view('cache', mirror)]))
+  const cached = stream.submit([view('cache')]).publish().views.camera
+  assert('method' in cached && cached.method === 'cache')
+  assert.equal(cached.value, 5)
+  assert.equal(stream.inspect().hits, 1)
+  const edited = take(
+    grid.edit({ scope, baseRevision: 1, at: 2, unit, pages: [{ index: [0, 0, 0], values: [0] }] }),
+  )
+  stream.advance(bind(edited))
+  assert.throws(() => stream.submit([view('cache')]))
+  assert.equal(stream.submit([view('full')]).publish().views.camera.value, 0)
+  stream.close()
+})
