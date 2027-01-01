@@ -4,8 +4,13 @@ set -euo pipefail
 s=packages/rendering/tools/radiance-04
 data=docs/features/virtualized-radiance/04/recheck
 for series in owners generation; do
-  node --import tsx "$s/$series-replay.ts" "$data/$series.json.gz" | cmp - "$data/$series.json"
+  for dir in "$data" "$data/after"; do
+    node --import tsx "$s/$series-replay.ts" "$dir/$series.json.gz" | cmp - "$dir/$series.json"
+  done
 done
+node --import tsx "$s/retention-replay.ts" "$data/after/retention.json.gz" '' webgl2-reopen |
+  cmp - "$data/after/retention.json"
+node --import tsx "$s/recheck-tests.ts" "$data/after/tests.json.gz" | cmp - "$data/after/tests.json"
 node --import tsx "$s/edit-replay.ts" "$data/fixed.json.gz" '' 100000 | cmp - "$data/fixed.json"
 for revision in fed96abc b8208ce1 reverse/fed96abc reverse/b8208ce1; do
   node --import tsx "$s/screen-replay.ts" hosts "$data/$revision.json.gz" '' standalone-motion |
@@ -31,6 +36,37 @@ for (const [tag, prior] of [['fixed','paired'], ['owners','owners'], ['generatio
     sessions.add(run.session)
   }
 }
+for (const tag of ['generation', 'owners', 'retention']) {
+  const prior = unpack(tag === 'retention' ? '../retention-b' : tag)
+  for (const run of unpack('after/' + tag)) {
+    const before = prior.find(r => r.trial === run.trial && r.api === run.api &&
+      r.action === run.action && r.policy === run.policy)
+    assert(before)
+    for (const key of ['inputHash','tool','cpu','os','version','physical','browser'])
+      assert.equal(run[key], before[key], key)
+    const key = tag === 'generation' ? 'sources' : 'build'
+    assert(run[key] && before[key] && run[key] !== before[key])
+    assert(run.session && !sessions.has(run.session) && !prior.some(r => r.session === run.session))
+    sessions.add(run.session)
+    if (tag === 'generation') assert(run.cases.every(c => c.rejected && c.revision === 1 && c.value === 55))
+    else assert.deepEqual(run.warnings, [])
+  }
+}
+assert.equal(read('generation').overwritten, 12)
+assert.equal(read('after/generation').overwritten, 0)
+const photo = file => readFileSync(root + '/' + file + 'photometry.jsonl', 'utf8').trim().split('\n').map(JSON.parse)
+const oldPhoto = photo('../')
+const newPhoto = photo('after/')
+assert.equal(oldPhoto.length, 6)
+assert.equal(new Set(oldPhoto.map(r => r.trial + '/' + r.route)).size, 6)
+assert(oldPhoto.every(r => r.revision === 2 && !r.stale && r.unit === 'cd' &&
+  r.value.length === 3 && r.value.every(x => x === 38)))
+assert.deepEqual(newPhoto, oldPhoto.map(({ trial, route }) =>
+  ({ trial, route, stale: true, value: [55, 55, 55], unit: 'cd', revision: 1 })))
+for (const { policy, rows, met } of read('after/owners')) {
+  assert(met && rows.every(r => r.alive === 0 && r.retired === (policy === 'borrowed' ? 0 : 40)))
+}
+assert.equal(read('after/retention')[0].health, 'no-warning')
 const original = read('../hosts').runs
 const current = read('../hosts-b').runs
 const claims = new Set()

@@ -22,11 +22,14 @@ type Run = {
   samples: Sample[]
   warnings?: string[]
 }
-const [dir, out] = process.argv.slice(2)
+const [dir, out, subset] = process.argv.slice(2)
+assert(subset === undefined || subset === 'webgl2-reopen')
 const file = (api: string, action: string, trial: number) =>
   ['retention', api, trial, action].join('-') + '.json'
 const cycles = [0, 1, 10, 20, 40, 80, 80]
-const cases = apis.flatMap((api) => ['idle', 'hold', 'reopen'].map((action) => ({ api, action })))
+const cases = subset
+  ? [{ api: 'webgl2', action: 'reopen' }]
+  : apis.flatMap((api) => ['idle', 'hold', 'reopen'].map((action) => ({ api, action })))
 const raw = archive(
   dir,
   cases.flatMap(({ api, action }) => passes.map((n) => file(api, action, n))),

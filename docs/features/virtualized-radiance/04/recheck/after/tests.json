@@ -1,0 +1,25 @@
+{
+  "cpu": 328,
+  "reentrant": [
+    "T09: luminance axis getter publishing a patch invalidates the entire pending batch",
+    "T09: luminance row getter publishing a patch invalidates the entire pending batch",
+    "T09: radiance axis getter publishing a patch invalidates the entire pending batch",
+    "T09: radiance axis getter publishing a replace invalidates the entire pending batch",
+    "T09: radiance row getter publishing a patch invalidates the entire pending batch",
+    "T09: radiance row getter publishing a replace invalidates the entire pending batch"
+  ],
+  "gpu": [
+    "F01 band passes reject invalid and stale observations before publishing",
+    "Field emission and CPU/device parity on webgl2",
+    "Field emission and CPU/device parity on webgpu",
+    "Integrate FHD directional planes, GI, shutter and blackout on webgl2",
+    "Integrate FHD directional planes, GI, shutter and blackout on webgpu",
+    "Only permanent WebGL 2 owners retire a canvas, including a failed first draw",
+    "Plane screen binds its receiver and rejects stale, oversized, or unsupported submissions",
+    "T09 invalidates old readbacks, rebuilds GI and mirror and retains blackout edits on webgl2",
+    "T09 invalidates old readbacks, rebuilds GI and mirror and retains blackout edits on webgpu",
+    "T09 recover every FHD surface channel before and during a power edit on webgl2",
+    "T09 recover every FHD surface channel before and during a power edit on webgpu",
+    "Unsupported blockers, GI paths and nonuniform mirror pages must refine or fail"
+  ]
+}
