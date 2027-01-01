@@ -64,6 +64,9 @@ const runs = keys.map(({ api, host, kind, trial }, i) => {
     assert.equal(data.box.width, 1920)
     assert.equal(data.box.height, 1080)
     assert.deepEqual(data.first.size, [1920, 1080])
+    assert.equal(data.first.bytes, 526776)
+    assert.equal(rows[0].uploadBytes, kind === 'still' ? 32 : 0)
+    assert(rows.slice(1).every((r) => r.uploadBytes === (kind === 'still' ? 0 : 32)))
   }
   assert.equal(summary.display.status, 'display.unknown')
   assert.equal(summary.changes, kind === 'motion' ? 719 : 0)

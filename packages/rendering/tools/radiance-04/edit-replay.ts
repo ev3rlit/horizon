@@ -1,7 +1,7 @@
 /** Reproduce 04A/04B ratios from holdouts only. A partial set cannot pass. */
 import assert from 'node:assert/strict'
 import { archive, checkGroup, passes, sizes } from './archive'
-import { median } from './measure'
+import { median, repetitions } from './measure'
 import { sha } from '../radiance-continuous-ledger'
 
 type Method = 'patch' | 'replace' | 'auto'
@@ -41,6 +41,8 @@ type Edit = {
   }[]
 }
 type Ledger = {
+  paired?: boolean
+  staging?: number
   trial: number
   session: string
   inputHash: string
@@ -76,7 +78,7 @@ const reports = counts.map((count) => {
       expected,
     )
     assert.equal(r.inputHash, sha(JSON.stringify(r.input)))
-    for (const key of ['inputHash', 'cpu', 'version', 'sources', 'tool'] as const)
+    for (const key of ['inputHash', 'cpu', 'version', 'sources', 'tool', 'paired', 'staging'] as const)
       assert.equal(r[key], series[0][key], key)
   }
   const levels = series[0].input.levels
@@ -93,8 +95,19 @@ const reports = counts.map((count) => {
           const rows = e.runs.filter((r) => r.method === method && r.action === action)
           const skip =
             (e.preflight.blocked && method !== 'replace') || (!affected && method === 'replace')
-          assert.equal(rows.length, skip ? 0 : required)
-          if (skip) return null
+          if (skip) {
+            assert.equal(rows.length, 0)
+            return null
+          }
+          const calibration = e.training.filter((r) => {
+            if (method !== 'auto') return r.method === method
+            const { patchMs, replaceMs } = e.samples[Number(r.action === 'on')].sample
+            return r.method === (patchMs <= replaceMs ? 'patch' : 'replace')
+          })
+          assert.equal(
+            rows.length,
+            run.paired ? repetitions(median(calibration.map((r) => r.totalMs))) : required,
+          )
           for (const row of rows) {
             assert.equal(row.active, count - (index ? 0 : affected))
             assert.equal(row.value, flux(count) - (index ? 0 : flux(affected)))

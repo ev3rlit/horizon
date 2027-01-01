@@ -2,14 +2,10 @@
  * publication. Replacement keeps existing view handles. Rebuilding is a separate
  * cold-owner control and is not a legal swap under an outstanding lease. */
 import assert from 'node:assert/strict'
-import { bandHierarchy, type BandElement, type BandChange } from '@everlight/rendering/radiance'
+import { count, stable, moving, options, start, element, make, updates } from './movement'
 import { context, median, shift, time, bytes } from './measure'
 
 const trial = Number(process.argv[2])
-const stable = 100000,
-  moving = 10000,
-  count = stable + moving
-const options = { unit: 'W/(m^2*sr)', band: 'visible.500-600nm.v1', leafSize: 32 } as const
 const eye = [20, 25, 10] as const
 const policy = { strategy: 'clipmap', eye, radius: 64 } as const
 const direction = [1, 0, 1] as const
@@ -22,34 +18,6 @@ const meta = context(trial, {
   policy,
   direction,
 })
-type Frame = { tick: number; extent: number; off: boolean }
-const start: Frame = { tick: 360, extent: 0, off: false }
-function element(id: number, f: Frame): BandElement {
-  const dynamic = id >= stable,
-    j = id - stable,
-    group = dynamic ? j % 5000 : Math.floor(id / 20)
-  const x = ((group % 100) + 0.5) * 40,
-    y = (Math.floor(group / 100) + 0.5) * 50
-  if (dynamic)
-    return {
-      position: [(x + (j < 5000 ? 0 : 3) + (f.tick * (j < 5000 ? 1 : -1)) / 8 + 4000) % 4000, y + 10, 1],
-      area: 0.5,
-      radiance: f.off && f.extent === stable ? 0 : 1 + ((j + f.tick / 60 + 703) % 5),
-    }
-  return {
-    position: [x + (id % 5) - 2, y + Math.floor((id % 20) / 5) - 2, 2],
-    area: 1,
-    radiance: f.off && id < f.extent ? 0 : 1 + ((id + 703) % 11),
-  }
-}
-const make = (f: Frame) => bandHierarchy(count, (i) => element(i, f), options)
-function updates(f: Frame) {
-  const changes: BandChange[] = []
-  for (let index = 0; index < f.extent; index++)
-    changes.push({ index, radiance: element(index, f).radiance })
-  for (let index = stable; index < count; index++) changes.push({ index, ...element(index, f) })
-  return changes
-}
 type Route = 'patch' | 'replace' | 'rebuild'
 const methods: Route[] = ['patch', 'replace', 'rebuild']
 const initial = time(() => make(start))

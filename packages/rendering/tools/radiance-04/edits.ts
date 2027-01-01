@@ -5,10 +5,15 @@ import { freemem } from 'node:os'
 import { getHeapStatistics } from 'node:v8'
 import { tiles } from 'everlight-engine/field'
 import { tiledBandHierarchy, type EditCosts } from '@everlight/rendering/radiance'
-import { bytes, context, median, shift, time } from './measure'
+import { bytes, context, median, repetitions, shift, time } from './measure'
 
 const trial = Number(process.argv[2]),
   count = Number(process.argv[3])
+// Same device and same publication contract. A second pass runs blocks of
+// one method so a dense replacement cannot always precede the auto path.
+const paired = process.argv[4] === 'paired'
+const staging = Number(process.env.RADIANCE_STAGING_BYTES ?? 0)
+assert(Number.isSafeInteger(staging) && staging >= 0 && (!staging || paired))
 const side = 10,
   cells = side ** 3
 assert([1000, 10000, 100000, 110000, 1000000, 10000000].includes(count))
@@ -79,8 +84,8 @@ function compare(affected: number) {
   const free = freemem(),
     heapLimit = getHeapStatistics().heap_size_limit
   const estimate = affected * 320
-  const blocked =
-    affected > 0 && (estimate + 512 * 1024 ** 2 > free || estimate > heapLimit - before.heapUsed)
+  const available = staging || Math.max(0, free - 512 * 1024 ** 2)
+  const blocked = affected > 0 && (estimate > available || estimate > heapLimit - before.heapUsed)
   const routes: Route[] =
     affected === 0 ? ['patch', 'auto'] : blocked ? ['replace'] : ['patch', 'replace', 'auto']
   const control: EditCosts = {
@@ -164,9 +169,21 @@ function compare(affected: number) {
       })
   }
   const rounds = count >= 1000000 ? 1 : count === 110000 ? 15 : 9
-  const runs = Array.from({ length: rounds }, (_, i) =>
-    shift(routes, i + trial - 1).flatMap(route),
-  ).flat()
+  const runs = paired
+    ? shift(routes, trial - 1).flatMap((method) => {
+        const total = training.filter((x) => {
+          if (method !== 'auto') return x.method === method
+          const { patchMs, replaceMs } = samples[Number(x.action === 'on')].sample
+          return x.method === (patchMs <= replaceMs ? 'patch' : 'replace')
+        })
+        const workMs = median(total.map((x) => x.totalMs))
+        // Target at least 40 ms of steady work per polarity for micro-edits.
+        // For multi-second transactions use one independent observation per session.
+        const repeats = repetitions(workMs)
+        if (workMs < 200) route(method)
+        return Array.from({ length: repeats }, () => route(method)).flat()
+      })
+    : Array.from({ length: rounds }, (_, i) => shift(routes, i + trial - 1).flatMap(route)).flat()
   let probe = light
   const diagnostic = data.value.map(({ pages, action }) => {
     const r = time(() =>
@@ -195,7 +212,7 @@ function compare(affected: number) {
   return {
     affected,
     setupMs: data.ms,
-    preflight: { blocked, free, heapLimit, estimate },
+    preflight: { blocked, free, heapLimit, estimate, available },
     before,
     diagnostic,
     warm,
@@ -216,6 +233,8 @@ const compact = (p: typeof first.value) => ({
 console.log(
   JSON.stringify({
     ...spec04,
+    paired,
+    staging,
     count,
     inputsMs: input.ms,
     constructFieldsMs: source.ms,

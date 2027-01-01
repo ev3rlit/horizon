@@ -14,7 +14,8 @@ export function median(values: number[]) {
  * set, before observing any of the held-out calls. */
 export function repetitions(typicalMs: number) {
   assert(Number.isFinite(typicalMs) && typicalMs >= 0)
-  return Math.max(1, Math.min(101, Math.ceil(40 / Math.max(typicalMs, 0.001))))
+  const minimum = typicalMs < 100 ? 9 : typicalMs < 1000 ? 3 : 1
+  return Math.max(minimum, Math.min(101, Math.ceil(40 / Math.max(typicalMs, 0.001))))
 }
 export function time<T>(run: () => T) {
   const t = performance.now()

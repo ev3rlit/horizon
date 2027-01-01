@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { archive, checkGroup } from '../../tools/radiance-04/archive'
 import { median, repetitions, shift } from '../../tools/radiance-04/measure'
+import { command, courses } from '../../tools/radiance-04/foreground'
+import { element, stable, count } from '../../tools/radiance-04/movement'
 
 test('04 ledger verifies raw bytes, missing runs, duplicate entries and accidental replacement', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'radiance-04-'))
@@ -46,6 +48,43 @@ test('04 median keeps independent trials equally weighted and uses prior calibra
   assert.throws(() => median([1, Infinity, 3]))
   assert.equal(repetitions(0), 101)
   assert.equal(repetitions(0.5), 80)
-  assert.equal(repetitions(500), 1)
+  assert.equal(repetitions(50), 9)
+  assert.equal(repetitions(500), 3)
+  assert.equal(repetitions(2000), 1)
   assert.throws(() => repetitions(-1))
+})
+
+test('04 foreground exercises twenty paired district and full transitions, descent and a right angle turn', () => {
+  for (const course of courses) {
+    const inputs = Array.from({ length: 720 }, (_, i) => command(course, i))
+    const changes = inputs.filter((x, i) => i > 0 && x.frame.off !== inputs[i - 1].frame.off)
+    assert.deepEqual(
+      inputs.filter((x) => x.changed),
+      changes,
+    )
+    if (course === 'district' || course === 'blackout') {
+      assert.equal(changes.length, 40)
+      for (const [i, c] of changes.entries()) {
+        assert.equal(c.frame.off, i % 2 === 0)
+        const end: number = course === 'district' ? 1000 : stable
+        assert.equal(c.changed, end)
+        for (const id of [0, 999, 1000, stable - 1, stable, count - 1])
+          assert.equal(element(id, c.frame).radiance === 0, c.frame.off && (id < end || end === stable))
+      }
+    } else assert.equal(changes.length, 0)
+    if (course === 'descent') {
+      assert.deepEqual(inputs[0].eye, [20, 25, 512])
+      assert.deepEqual(inputs.at(-1)!.eye, [20, 25, 10])
+    }
+    if (course === 'turn') {
+      const a = inputs[179],
+        b = inputs[180]
+      assert.deepEqual(a.eye, inputs[360].eye)
+      assert.notDeepEqual(a.eye, b.eye)
+      assert.equal(
+        a.direction.reduce<number>((sum, v, i) => sum + v * b.direction[i], 0),
+        0,
+      )
+    }
+  }
 })

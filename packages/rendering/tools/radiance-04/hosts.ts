@@ -11,15 +11,22 @@ import { withGpuLock, within } from '../gpu-guard'
 import { inspectSubmissions, type Submission } from '../radiance-continuous-check'
 import { sha } from '../radiance-continuous-ledger'
 import type { Receipt, openScene } from '../../tests/gpu/radiance-screen-hosts.entry'
-type Host = typeof globalThis & { stream: Awaited<ReturnType<typeof openScene>>['stream'] }
+import { command, courses, type Course, type Driver, type prepare } from './foreground'
+type Host = typeof globalThis & {
+  stream: Awaited<ReturnType<typeof openScene>>['stream']
+  prepare?: typeof prepare
+}
 
 const [api, trial, host, kind] = process.argv.slice(2)
+const course = process.argv[6] as Course | undefined
+assert(course === undefined || (kind === 'motion' && courses.includes(course)))
 assert(api === 'webgpu' || api === 'webgl2')
 assert(['1', '2', '3'].includes(trial))
 assert(host === 'editor' || host === 'standalone')
 assert(kind === 'motion' || kind === 'still')
 const editor = host === 'editor'
 const fixture = resolve('packages/rendering/tests/gpu/radiance-screen-hosts.entry.ts')
+const driver = resolve('packages/rendering/tools/radiance-04/foreground.ts')
 const main = resolve('examples/rendering/radiance-band/viewer.ts')
 const identifier = 'virtual:radiance-frame-test'
 await withGpuLock(async () => {
@@ -35,10 +42,16 @@ await withGpuLock(async () => {
         resolveId(id, importer) {
           if (id === './scene' && importer === main) return identifier
           if (id === 'radiance-host-fixture') return fixture
+          if (id === 'radiance-host-foreground') return driver
         },
         load(id) {
           if (id === identifier)
-            return "import {openScene as open} from 'radiance-host-fixture';export async function openScene(...args){const scene=await open(...args);globalThis.stream=scene.stream;return scene}"
+            return (
+              (course
+                ? "import {prepare} from 'radiance-host-foreground';globalThis.prepare=prepare;"
+                : '') +
+              "import {openScene as open} from 'radiance-host-fixture';export async function openScene(...args){const scene=await open(...args);globalThis.stream=scene.stream;return scene}"
+            )
         },
       },
     ],
@@ -77,33 +90,45 @@ await withGpuLock(async () => {
       const box = await canvas.boundingBox()
       assert(box && box.width === 1920 && box.height === 1080)
       const result = await within('viewer frames', 92000, () =>
-        canvas.evaluate(async (node, kind) => {
-          const canvas = node as HTMLCanvasElement
-          const first = JSON.parse(canvas.dataset.receipt!) as Receipt
-          const rows: Submission[] = []
-          const { stream } = globalThis as Host
-          const heap = performance as Performance & { memory?: { usedJSHeapSize: number } }
-          for (let i = 0; ; i++) {
-            const tick = kind === 'motion' ? i : 719
-            const rafMs = await new Promise<number>((ok) => requestAnimationFrame(ok))
-            const issueMs = performance.now()
-            const draw = stream(tick)
-            const returnMs = performance.now()
-            rows.push({
-              ...draw,
-              issueMs,
-              rafMs,
-              returnMs,
-              tick,
-              heapBytes: i % 60 === 0 ? (heap.memory?.usedJSHeapSize ?? null) : null,
-              width: canvas.width,
-              height: canvas.height,
-              visible: document.visibilityState === 'visible',
-            })
-            if (kind === 'motion' ? i === 719 : rafMs - rows[0].rafMs >= 60000) break
-          }
-          return { rows, first, ratio: devicePixelRatio, timeOrigin: performance.timeOrigin }
-        }, kind),
+        canvas.evaluate(
+          async (node, { kind, course, trial }) => {
+            const canvas = node as HTMLCanvasElement
+            const first = JSON.parse(canvas.dataset.receipt!) as Receipt
+            const rows: Submission[] = []
+            const { stream, prepare } = globalThis as Host
+            const driver = course ? prepare!(course, trial) : undefined
+            const observations: ReturnType<Driver['step']>[] = []
+            const heap = performance as Performance & { memory?: { usedJSHeapSize: number } }
+            for (let i = 0; ; i++) {
+              const tick = kind === 'motion' ? i : 719
+              const rafMs = await new Promise<number>((ok) => requestAnimationFrame(ok))
+              const issueMs = performance.now()
+              if (driver) observations.push(driver.step(tick))
+              const draw = stream(tick)
+              const returnMs = performance.now()
+              rows.push({
+                ...draw,
+                issueMs,
+                rafMs,
+                returnMs,
+                tick,
+                heapBytes: i % 60 === 0 ? (heap.memory?.usedJSHeapSize ?? null) : null,
+                width: canvas.width,
+                height: canvas.height,
+                visible: document.visibilityState === 'visible',
+              })
+              if (kind === 'motion' ? i === 719 : rafMs - rows[0].rafMs >= 60000) break
+            }
+            return {
+              rows,
+              first,
+              ratio: devicePixelRatio,
+              timeOrigin: performance.timeOrigin,
+              ...(driver ? { observations, setup: driver.setup } : {}),
+            }
+          },
+          { kind, course, trial: Number(trial) },
+        ),
       )
       assert.equal(result.ratio, 1)
       assert.deepEqual(errors, [])
@@ -118,6 +143,16 @@ await withGpuLock(async () => {
           session,
           browser: browser.version(),
           readyMs,
+          ...(course
+            ? {
+                course,
+                movement: sha(
+                  readFileSync(driver, 'utf8') +
+                    readFileSync(resolve('packages/rendering/tools/radiance-04/movement.ts'), 'utf8'),
+                ),
+                commands: sha(JSON.stringify(result.rows.map((r) => command(course, r.tick)))),
+              }
+            : {}),
           seed: 703,
           hz: 60,
           box,
