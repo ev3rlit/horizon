@@ -18,37 +18,77 @@ const manifest = z.strictObject({
   digest: z.string().regex(/^[a-f0-9]{64}$/),
 })
 export type HierarchyManifest = Readonly<z.output<typeof manifest>>
-/** Byte snapshots include both the source rows and the derived hierarchy. A new
- * source commit publishes the matching manifest, never an old list of addresses. */
-export async function encode(s: HierarchyData): Promise<{ entry: HierarchyManifest; data: Uint8Array }> {
+const name = z
+  .string()
+  .min(1)
+  .max(128)
+  .refine((v) => v.trim() === v)
+const bandShape = z.strictObject({
+  band: name,
+  unit: z.literal('W/(m^2*sr)'),
+  basis: name.default('panel.normal.v1'),
+})
+const bandManifest = manifest.extend({
+  format: z.literal('radiance.band.f64le@1'),
+  ...bandShape.shape,
+  basis: name,
+})
+export type BandManifest = Readonly<z.output<typeof bandManifest>>
+export type BandIdentity = Readonly<z.output<typeof bandShape>>
+type Entry = HierarchyManifest | BandManifest
+export function bandIdentity(input: z.input<typeof bandShape>): BandIdentity {
+  return Object.freeze(bandShape.parse(input))
+}
+
+function metadata(meaning: BandIdentity) {
+  return new TextEncoder().encode(JSON.stringify([meaning.unit, meaning.band, meaning.basis]))
+}
+function offset(label?: Uint8Array) {
+  return label ? header + 1 + Math.ceil(label.byteLength / 8) : header
+}
+
+/** Detach the full numeric snapshot synchronously before yielding at the digest.
+ * Version 1 is the existing photometric layout. Version 2 commits the physical
+ * unit, band and directional basis in the payload, not just in the manifest. */
+async function payload(s: HierarchyData, meaning?: BandIdentity) {
   if (!littleEndian) invalid('endian')
-  const body = new Float64Array(header + s.rows.length + s.cells.length)
-  body.set([1, s.count, s.leafSize])
-  body.set(s.rows, header)
-  body.set(s.cells, header + s.rows.length)
-  const data = new Uint8Array(body.buffer)
+  const label = meaning && metadata(meaning),
+    start = offset(label)
+  const words = new Float64Array(start + s.rows.length + s.cells.length)
+  words.set([label ? 2 : 1, s.count, s.leafSize])
+  const data = new Uint8Array(words.buffer)
+  if (label) {
+    words[header] = label.length
+    data.set(label, 8 * (header + 1))
+  }
+  words.set(s.rows, start)
+  words.set(s.cells, start + s.rows.length)
   const digest = await farPageDigest(data)
-  const entry = Object.freeze(
-    manifest.parse({
-      format: 'radiance.area.f64le@1',
-      count: s.count,
-      leafSize: s.leafSize,
-      bytes: data.length,
-      digest,
-    }),
-  )
-  return { entry, data }
+  return { data, shape: { count: s.count, leafSize: s.leafSize, bytes: data.length, digest } }
+}
+
+export async function encode(s: HierarchyData) {
+  const { data, shape } = await payload(s)
+  return { data, entry: Object.freeze(manifest.parse({ ...shape, format: 'radiance.area.f64le@1' })) }
+}
+
+export async function encodeBand(s: HierarchyData, meaning: BandIdentity) {
+  const { data, shape } = await payload(s, meaning)
+  return {
+    data,
+    entry: Object.freeze(bandManifest.parse({ ...shape, ...meaning, format: 'radiance.band.f64le@1' })),
+  }
 }
 
 type Contents = Omit<HierarchyData, 'revision'>
 type Cached = { refs: number; bytes: number; pending: boolean; content: Promise<Contents>; used: number }
-type Fetch = (entry: HierarchyManifest) => Promise<Uint8Array>
+type Fetch<E> = (entry: E) => Promise<Uint8Array>
 const dimensions = (count: number, leafSize: number) =>
   2 ** Math.ceil(Math.log2(Math.ceil(count / leafSize)))
 
-async function unpack(
-  entry: HierarchyManifest,
-  fetch: Fetch,
+async function unpack<E extends Entry>(
+  entry: E,
+  fetch: Fetch<E>,
   read: observation.Observation,
 ): Promise<Contents> {
   if (!observation.valid(read)) invalid('authority')
@@ -60,15 +100,27 @@ async function unpack(
   if (!observation.valid(read)) invalid('authority')
   const words = new Float64Array(data.buffer)
   const [version, count, leafSize] = words
-  if (version !== 1 || count !== entry.count || leafSize !== entry.leafSize) invalid('header')
-  const rows = words.subarray(header, header + count * width),
-    cells = words.subarray(header + count * width)
+  const label = entry.format === 'radiance.band.f64le@1' ? metadata(entry) : undefined
+  if (version !== (label ? 2 : 1) || count !== entry.count || leafSize !== entry.leafSize)
+    invalid('header')
+  if (
+    label &&
+    (words[header] !== label.byteLength || label.some((b, i) => data[8 * (header + 1) + i] !== b))
+  )
+    invalid('meaning')
+  const start = offset(label)
+  const rows = words.subarray(start, start + count * width),
+    cells = words.subarray(start + count * width)
   return { count, leafSize, leaves: dimensions(count, leafSize), rows, cells }
 }
 
 /** The content pool is independent of the grant: each lease must prove a fresh,
  * exact authorized read. Only the authority can publish a manifest. */
-export function pageCache<T>(limitBytes: number, integrate: (s: HierarchyData, q: HierarchyQuery) => T) {
+function cache<T, E extends Entry>(
+  limitBytes: number,
+  integrate: (s: HierarchyData, q: HierarchyQuery) => T,
+  parse: (x: unknown) => E,
+) {
   if (!Number.isSafeInteger(limitBytes) || limitBytes <= 0 || !littleEndian) invalid('capacity')
   const pages = new Map<string, Cached>()
   let used = 0,
@@ -99,12 +151,18 @@ export function pageCache<T>(limitBytes: number, integrate: (s: HierarchyData, q
   }
   /** If supplied, rebuild materializes the original authorized snapshot on read
    * failure. The same expected bytes and digest apply to the replacement. */
-  async function open(read: observation.Observation, field: string, fetch: Fetch, rebuild?: Fetch) {
+  async function open(
+    read: observation.Observation,
+    field: string,
+    fetch: Fetch<E>,
+    rebuild?: Fetch<E>,
+  ) {
     if (!observation.valid(read) || read.quality !== 'exact' || !read.permittedFields.includes(field))
       invalid('authority')
-    const entry = Object.freeze(manifest.parse(read.values[field]))
+    const entry = parse(read.values[field])
     const { count, leafSize, bytes, digest } = entry
-    if (bytes !== 8 * (header + count * width + 2 * stride * dimensions(count, leafSize)))
+    const label = entry.format === 'radiance.band.f64le@1' ? metadata(entry) : undefined
+    if (bytes !== 8 * (offset(label) + count * width + 2 * stride * dimensions(count, leafSize)))
       invalid('dimensions')
     let item = pages.get(digest)
     if (item) hits++
@@ -183,5 +241,21 @@ export function pageCache<T>(limitBytes: number, integrate: (s: HierarchyData, q
       rebuilds,
       pinned: Array.from(pages.values()).reduce((p, item) => p + item.refs, 0),
     }),
+  })
+}
+
+export function pageCache<T>(limitBytes: number, integrate: (s: HierarchyData, q: HierarchyQuery) => T) {
+  return cache(limitBytes, integrate, (x) => Object.freeze(manifest.parse(x)))
+}
+export function bandPageCache<T>(
+  limitBytes: number,
+  meaning: BandIdentity,
+  integrate: (s: HierarchyData, q: HierarchyQuery) => T,
+) {
+  return cache(limitBytes, integrate, (x) => {
+    const entry = Object.freeze(bandManifest.parse(x))
+    if (entry.band !== meaning.band || entry.basis !== meaning.basis || entry.unit !== meaning.unit)
+      invalid('meaning')
+    return entry
   })
 }

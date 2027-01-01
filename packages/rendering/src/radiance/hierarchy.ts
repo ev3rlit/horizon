@@ -1,9 +1,17 @@
 /** Area-weighted directional and irradiance queries over contiguous emitter IDs. @module */
-import { pageCache, encode, type HierarchyData } from './hierarchy-pages'
+import {
+  pageCache,
+  encode,
+  encodeBand,
+  bandIdentity,
+  bandPageCache,
+  type BandIdentity,
+  type HierarchyData,
+} from './hierarchy-pages'
 import { select, type HierarchyCosts } from './hierarchy-plan'
 import { residency, type Tiles } from './hierarchy-tiles'
 export { tilePolicy, type TilePolicy } from './hierarchy-tiles'
-export type { HierarchyManifest } from './hierarchy-pages'
+export type { HierarchyManifest, BandManifest } from './hierarchy-pages'
 export type { HierarchyCosts } from './hierarchy-plan'
 export { visibilityFrom } from './hierarchy-visibility'
 import type { Vec3 } from '../scene/types'
@@ -417,7 +425,27 @@ export function hierarchyCache(limitBytes: number) {
 
 export type BandElement = Omit<HierarchySample, 'luminance'> & { readonly radiance: number }
 export type BandChange = Partial<BandElement> & { readonly index: number }
-export type BandHierarchyOptions = Readonly<{ band: string; unit: 'W/(m^2*sr)'; leafSize?: number }>
+export type BandHierarchyOptions = Readonly<{
+  band: string
+  unit: 'W/(m^2*sr)'
+  basis?: string
+  leafSize?: number
+}>
+
+function radiometry(meaning: BandIdentity) {
+  return (data: HierarchyData, q: HierarchyQuery, pages?: Tiles) => {
+    const result = integrate(data, q, pages)
+    const unit = q.direction ? ('W/sr' as const) : q.receiver ? ('W/m^2' as const) : meaning.unit
+    return { ...result, ...meaning, unit, value: result.value[0], variance: result.variance[0] }
+  }
+}
+
+/** Cache only snapshots of the requested band and basis. Every read must
+ * still pin the matching authorized entry, including on a warm cache hit. */
+export function bandHierarchyCache(limitBytes: number, options: Omit<BandHierarchyOptions, 'leafSize'>) {
+  const meaning = bandIdentity(options)
+  return bandPageCache(limitBytes, meaning, radiometry(meaning))
+}
 
 /** A fixed band and fixed order of elemental emitters. A receiver result is
  * bounded relative to centre quadrature, not the continuous panel integral.
@@ -428,15 +456,9 @@ export function bandHierarchy(
   source: (index: number) => BandElement,
   options: BandHierarchyOptions,
 ) {
-  const { band, unit, leafSize = 32 } = options
-  if (
-    typeof band !== 'string' ||
-    !band.trim() ||
-    band !== band.trim() ||
-    band.length > 128 ||
-    unit !== 'W/(m^2*sr)'
-  )
-    invalid('meaning')
+  const { leafSize = 32, ...identity } = options
+  const meaning = bandIdentity(identity)
+  const run = radiometry(meaning)
   function scalar(radiance: number): Vec3 {
     if (!Number.isFinite(radiance) || radiance < 0) invalid('radiance')
     return [radiance, 0, 0]
@@ -449,15 +471,10 @@ export function bandHierarchy(
     },
     leafSize,
   )
-  function radiometry(data: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
-    const result = integrate(data, q, pages)
-    const measure = q.direction ? ('W/sr' as const) : q.receiver ? ('W/m^2' as const) : unit
-    return { ...result, band, unit: measure, value: result.value[0], variance: result.variance[0] }
-  }
   return {
     count,
-    band,
-    unit,
+    ...meaning,
+    pack: () => encodeBand(s, meaning),
     leafSize,
     get bytes() {
       return s.bytes()
@@ -488,9 +505,9 @@ export function bandHierarchy(
       return s.update(rows)
     },
     query(q: HierarchyQuery = {}) {
-      return radiometry(s, q)
+      return run(s, q)
     },
-    residency: () => residency(s, radiometry),
+    residency: () => residency(s, run),
   }
 }
 export type BandHierarchy = ReturnType<typeof bandHierarchy>
