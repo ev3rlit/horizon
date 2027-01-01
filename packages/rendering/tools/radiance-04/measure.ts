@@ -31,7 +31,7 @@ export function bytes() {
   return { rss, heapUsed, external, arrayBuffers, maxRSSKiB: process.resourceUsage().maxRSS }
 }
 
-export function context(trial: number, spec: object) {
+export function context<T extends object>(trial: number, spec: T) {
   assert(Number.isSafeInteger(trial) && trial > 0 && trial <= 3)
   const input = { seed: 703, ...spec }
   const digest = (value: string) => createHash('sha256').update(value).digest('hex')
