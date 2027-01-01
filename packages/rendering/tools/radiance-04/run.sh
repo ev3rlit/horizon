@@ -37,6 +37,8 @@ for trial in 1 2 3; do
     applications=(standalone editor)
   fi
   case "$1" in
+    choice)
+      measure "$out/choice-$trial.json" node --expose-gc --import tsx "$scripts/motion.ts" "$trial" auto ;;
     generation)
       measure "$out/generation-$trial.json" node_ts "$scripts/generation.ts" "$trial" ;;
     profile)

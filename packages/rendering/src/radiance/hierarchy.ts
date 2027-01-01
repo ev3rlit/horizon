@@ -8,7 +8,7 @@ import {
   type BandIdentity,
   type HierarchyData,
 } from './hierarchy-pages'
-import { select, type HierarchyCosts } from './hierarchy-plan'
+import { editMethod, select, type EditCosts, type HierarchyCosts } from './hierarchy-plan'
 import { residency, type Tiles } from './hierarchy-tiles'
 export { tilePolicy, type TilePolicy } from './hierarchy-tiles'
 export type { HierarchyManifest, BandManifest } from './hierarchy-pages'
@@ -484,6 +484,14 @@ export function bandHierarchy(
     sample(index: number): BandElement {
       const { value, ...geometry } = s.read(index)
       return { ...geometry, radiance: typeof value === 'number' ? value : value[0] }
+    },
+    /** Pick a publication method before building the change list. Pass the returned
+     * base revision to update or replace so a superseded plan cannot overwrite a newer edit. */
+    planEdit(affected: number, costs?: EditCosts) {
+      const baseRevision = s.revision()
+      const method = editMethod(count, affected, s.bytes(), costs)
+      if (s.revision() !== baseRevision) invalid('stale')
+      return { baseRevision, method } as const
     },
     replace(source: (i: number) => BandElement, baseRevision = s.revision()) {
       return s.replace((i) => {

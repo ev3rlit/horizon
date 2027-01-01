@@ -32,3 +32,22 @@ export function updates(f: Frame, changed = f.extent) {
   for (let index = stable; index < count; index++) changes.push({ index, ...element(index, f) })
   return changes
 }
+
+/** Delay materialization until the decision. Both routes are projections of
+ * the same immutable frame, including current positions during a blackout. */
+export function publish(
+  tree: radiance.BandHierarchy,
+  frame: Frame,
+  changed: number,
+  route: 'patch' | 'replace' | radiance.EditCosts,
+) {
+  const { method, baseRevision } =
+    typeof route === 'string'
+      ? { method: route, baseRevision: tree.revision() }
+      : tree.planEdit(frame.tick === 0 ? 0 : moving + changed, route)
+  const work =
+    method === 'patch'
+      ? tree.update(frame.tick === 0 ? [] : updates(frame, changed), baseRevision)
+      : tree.replace((id) => element(id, frame), baseRevision)
+  return { method, work }
+}

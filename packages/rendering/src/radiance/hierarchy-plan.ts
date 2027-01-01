@@ -1,7 +1,35 @@
 import { observation } from '../engine'
 import { compile, direct } from '../representation/contract'
 import { plan, type Measurement, type Budget } from '../representation/planner'
-import { invalid } from './hierarchy-store'
+import { invalid, width } from './hierarchy-store'
+
+/** Measurements for the same publication, hardware and affected population.
+ * Staging is a budget for temporary numeric storage, excluding JS objects. */
+export type EditCosts = Readonly<{
+  profile: string
+  stageBytes: number
+  sample: { profile: string; count: number; affected: number; patchMs: number; replaceMs: number }
+}>
+
+/** Choose before materializing the sparse edits. Unknown costs keep the sparse route. */
+export function editMethod(count: number, affected: number, bytes: number, costs?: EditCosts) {
+  if (!Number.isSafeInteger(affected) || affected < 0 || affected > count) invalid('affected')
+  if (!costs) return 'patch'
+  const { profile, sample, stageBytes } = costs
+  if (
+    !profile ||
+    !Number.isSafeInteger(stageBytes) ||
+    stageBytes < 0 ||
+    !sample ||
+    ![sample.patchMs, sample.replaceMs].every((ms) => Number.isFinite(ms) && ms >= 0)
+  )
+    invalid('profile')
+  const compatible = sample.profile === profile && sample.count === count && sample.affected === affected
+  if (affected && compatible && sample.replaceMs < sample.patchMs && bytes <= stageBytes)
+    return 'replace'
+  if (affected * width * Float64Array.BYTES_PER_ELEMENT > stageBytes) invalid('capacity')
+  return 'patch'
+}
 
 /** Measurements must be comparable costs of the same query at the same quality. */
 export type HierarchyCosts = Readonly<{

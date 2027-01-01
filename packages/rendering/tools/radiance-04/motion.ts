@@ -2,10 +2,12 @@
  * publication. Replacement keeps existing view handles. Rebuilding is a separate
  * cold-owner control and is not a legal swap under an outstanding lease. */
 import assert from 'node:assert/strict'
-import { count, stable, moving, options, start, element, make, updates } from './movement'
+import { count, stable, moving, options, start, element, make, publish as apply } from './movement'
+import type { EditCosts } from '@everlight/rendering/radiance'
 import { context, median, shift, time, bytes } from './measure'
 
 const trial = Number(process.argv[2])
+const compare = process.argv[3] === 'auto'
 const eye = [20, 25, 10] as const
 const policy = { strategy: 'clipmap', eye, radius: 64 } as const
 const direction = [1, 0, 1] as const
@@ -18,13 +20,14 @@ const meta = context(trial, {
   policy,
   direction,
 })
-type Route = 'patch' | 'replace' | 'rebuild'
+type Route = 'patch' | 'replace' | 'rebuild' | 'auto'
 const methods: Route[] = ['patch', 'replace', 'rebuild']
 const initial = time(() => make(start))
 let tree = initial.value
 let view = tree.residency()
 const first = time(() => view.prepare(policy, 8 * 1024 * 1024))
 const run = (extent: number) => {
+  const costs: EditCosts[] = []
   const frames = [
     { extent, off: true, tick: 420 },
     { extent, off: false, tick: 480 },
@@ -44,11 +47,15 @@ const run = (extent: number) => {
     return frames.map((frame, i) => {
       const begin = performance.now()
       let work
+      let selected: Route = method
       if (method === 'rebuild') {
         tree = make(frame)
         view = tree.residency()
-      } else if (method === 'patch') work = tree.update(updates(frame))
-      else work = tree.replace((id) => element(id, frame))
+      } else {
+        const choice = apply(tree, frame, extent, method === 'auto' ? costs[i] : method)
+        work = choice.work
+        selected = choice.method
+      }
       const publish = performance.now()
       const pages = view.prepare(policy, 8 * 1024 * 1024)
       const prepared = performance.now()
@@ -73,6 +80,7 @@ const run = (extent: number) => {
       }
       return {
         method,
+        selected,
         tick: frame.tick,
         editMs: publish - begin,
         prepareMs: prepared - publish,
@@ -95,8 +103,42 @@ const run = (extent: number) => {
       median(train.filter((r) => r.method === method && r.tick === tick).map((r) => r.totalMs))
     return { tick, count, affected: extent + moving, patchMs: ms('patch'), replaceMs: ms('replace') }
   })
-  const runs = shift(permutations, trial - 1).flatMap((order) => order.flatMap(pair))
-  return { affected: extent + moving, reference, warm, train, profile, runs, memory: bytes() }
+  for (const sample of profile) {
+    const name = meta.cpu + '/' + meta.version + '/motion/' + sample.tick
+    costs.push({ profile: name, sample: { ...sample, profile: name }, stageBytes: tree.bytes })
+  }
+  // Insert the selector at each of four positions for each permutation.
+  const orders = compare
+    ? permutations.flatMap((order) => Array.from({ length: 4 }, (_, i) => order.toSpliced(i, 0, 'auto')))
+    : permutations
+  const runs = shift(orders, trial - 1).flatMap((order) => order.flatMap(pair))
+  const plans = compare
+    ? costs.map((cost) => {
+        // Amortize the clock, and account for each selected result. Raw per-event
+        // costs above always include real dispatch and publication.
+        const block = () => {
+          let replacements = 0
+          const start = performance.now()
+          for (let i = 0; i < 1000; i++)
+            if (tree.planEdit(cost.sample.affected, cost).method === 'replace') replacements++
+          const usPerCall = performance.now() - start
+          assert.equal(replacements, cost.sample.replaceMs < cost.sample.patchMs ? 1000 : 0)
+          return usPerCall
+        }
+        return { warm: block(), microseconds: Array.from({ length: 51 }, block) }
+      })
+    : undefined
+  return {
+    affected: extent + moving,
+    reference,
+    warm,
+    train,
+    profile,
+    costs,
+    plans,
+    runs,
+    memory: bytes(),
+  }
 }
 const cases = shift([0, 1000, 45000, stable], trial - 1).map(run)
 console.log(JSON.stringify({ ...meta, initialMs: initial.ms, firstCopyMs: first.ms, cases }))

@@ -65,3 +65,30 @@ pass.guard(exposure)
 장치 교체를 지원하는 [두 창 예제](../../../examples/rendering/radiance-band/scene.ts)는 `openFieldView`에 새 장치를 여는 함수와 뷰 설정, 패스를 넘깁니다. `capture`가 돌려준 결과를 나중에 게시할 때도 `guard()`를 먼저 호출합니다. 원본 관측과 권한은 호출자가 해제하며 뷰와 렌더러, 장치의 정리는 세션의 `dispose()`가 담당합니다.
 
 관측자와 수광면 사이에 균일한 매질이 있으면 `opticalScreenPass(frame, tiles, screen, layers)`에 가까운 순서로 구간을 지정합니다. 각 구간의 `source`는 같은 판의 독립된 소광 필드(m⁻¹), `distance`는 m, `incident`는 외부에서 들어오는 대역 복사휘도입니다. 이때 `clear`는 원래 표면 출력이고 `output`에는 투과한 표면광, 단일 산란광, 무차원 투과율, 최종 합계가 들어갑니다. 소등 중 외부 산란광까지 끄려면 외부 입사광도 0으로 새로 선언합니다.
+
+
+## 이동하는 원천의 편집 경로 고르기
+<!-- everlight {"key":"edit","keywords":["bandHierarchy","patch","replace","radiance edit","moving emitters","부분 갱신"],"apiRefs":["@everlight/rendering/radiance#bandHierarchy","@everlight/rendering/radiance#tiledBandHierarchy","@everlight/rendering/radiance#EditCosts"]} -->
+
+창과 이동 광원을 같은 대역에 놓으면 한 프레임에 바뀌는 수가 달라집니다. `bandHierarchy`의 `planEdit`에 이번에 변경할 고유 원천 수와 같은 작업에서 측정한 비용을 줍니다. 새 판 전체를 한 번에 쓸지, 변경된 행만 계산할지 정한 다음에 필요한 자료만 만듭니다.
+
+```ts
+import type { BandElement, BandHierarchy, EditCosts } from '@everlight/rendering/radiance'
+
+function publish(
+  lights: BandHierarchy,
+  changedIds: readonly number[],
+  next: (id: number) => BandElement,
+  measured?: EditCosts,
+) {
+  const { method, baseRevision } = lights.planEdit(changedIds.length, measured)
+  if (method === 'replace') return lights.replace(next, baseRevision)
+  const edits = changedIds.map((index) => ({ ...next(index), index }))
+  return lights.update(edits, baseRevision)
+}
+```
+
+- 같은 판을 읽는 순수 함수 `next`를 두 경로에서 공유합니다. `changedIds`에는 실제로 변한 원천의 ID를 한 번씩만 넣습니다. 전체를 재구성할 수 없다면 측정값을 생략하고 부분 편집을 씁니다. 임시 저장소 한도는 비용 자료를 제공할 때에만 검사합니다.
+- `profile`은 장치, 실행본, 원천 배치, 편집과 관측 조건을 함께 식별합니다. 고정 경로의 자료 작성부터 상주 갱신과 첫 관측까지 잰 값을 `sample.patchMs`, `sample.replaceMs`로 줍니다. `sample.profile`, 전체 수, 변경 수가 다르거나 시간이 같으면 부분 갱신을 유지합니다. 별도의 프로필 보정 시간도 [측정 예](../../../packages/rendering/tools/radiance-04/motion.ts)처럼 기록합니다.
+- `stageBytes`는 임시 숫자 저장소에 쓸 수 있는 바이트입니다. JS 객체와 원본 계층, GPU 메모리는 따로 확보합니다. 전체 교체가 빠르더라도 현재 계층 크기만큼 여유가 없으면 부분 갱신을 검토합니다. 부분 자료도 담을 수 없으면 거부합니다.
+- `baseRevision`을 게시할 때 함께 넘깁니다. 그 사이 다른 판이 게시되면 최신 원본에서 변경을 다시 계산합니다. 성공한 뒤 기존 뷰의 `prepare`를 다시 호출합니다. 기하가 고정된 Field 페이지라면 `tiledBandHierarchy`의 `edit(change, measured)`가 실제 변경 수로 같은 정책을 적용합니다.

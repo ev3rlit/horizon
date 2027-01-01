@@ -101,6 +101,27 @@ const summaries = cohorts.map(({ api, host, course }) => {
     const extent = course === 'district' ? 1000 : course === 'blackout' ? 100000 : 0
     const samples = r.setup.samples
     assert.equal(samples.length, extent ? 32 : 16)
+    const decisions = new Map<number, string>()
+    for (const [key, profile] of r.setup.profiles ?? []) {
+      const affected = 10000 + Math.floor(key / 2)
+      const off = key % 2 === 1
+      const ms = (method: 'patch' | 'replace') => {
+        const measured = samples.filter(
+          (s) => !s.warm && s.affected === affected && s.off === off && s.method === method,
+        )
+        assert.equal(measured.length, 3)
+        return median(measured.map((x) => x.totalMs))
+      }
+      const { sample } = profile
+      assert.equal(sample.count, 110000)
+      assert.equal(sample.affected, affected)
+      assert.equal(profile.profile, sample.profile)
+      assert.equal(sample.patchMs, ms('patch'))
+      assert.equal(sample.replaceMs, ms('replace'))
+      assert.equal(profile.stageBytes, samples.find((x) => x.method === 'replace')!.written)
+      decisions.set(key, sample.patchMs <= sample.replaceMs ? 'patch' : 'replace')
+    }
+    if (r.setup.profiles) assert.equal(decisions.size, extent ? 4 : 2)
     const fixed = r.setup.fixed
     assert(fixed === undefined || fixed === 'patch' || fixed === 'replace')
     versions.add([r.fixture, r.movement, r.browser, fixed].filter(Boolean).join('/'))
@@ -112,7 +133,11 @@ const summaries = cohorts.map(({ api, host, course }) => {
       if (!ref.active) assert.equal(x.value, 0)
       worst = Math.max(worst, error)
       const affected = !tick ? 0 : 10000 + (tick % 18 === 9 ? extent : 0)
-      assert.equal(x.method, tick && fixed ? fixed : 'patch')
+      const key = (affected - 10000) * 2 + Number(extent !== 0 && tick % 36 >= 9 && tick % 36 < 27)
+      assert.equal(
+        x.method,
+        tick ? (fixed ?? (r.setup.profiles ? decisions.get(key) : 'patch')) : 'patch',
+      )
       assert.equal(x.revision, tick)
       assert.equal(x.evaluated + x.skipped, 110000)
       assert.equal(x.changed, x.method === 'replace' ? 110000 : affected)

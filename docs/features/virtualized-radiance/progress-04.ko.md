@@ -2,6 +2,8 @@
 
 [03 통합 결과](progress-03.ko.md) · [기존 인수 조건](acceptance.ko.md#budget) · [단계와 중단 조건](development.ko.md#measure)
 
+[04B 개선안과 검증](improvement-04.ko.md) · [실험 방법](method-04.ko.md) · [03 원본 기준과 대조](04/audit.json)
+
 ## 측정 계획
 
 2027-01-01에 기존 워크트리의 `6885f6bc02d97b4bd1da4935c9fef66ce707800d`에서 시작했다. 03 기록에 04 실험은 없었다. 다른 피처인 Field와 GI의 종료 기록은 그대로 둔다. 이 작업은 04에 한정한다. 서울 지형·건물·도로와 서울 시각 검사는 보류한다. 독립 합성 입력이 도시의 품질과 표시 성능을 입증하지는 않는다.

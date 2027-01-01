@@ -1,18 +1,13 @@
 /** Incrementally project a Virtualized Field cell grid onto elemental areas. @module */
 import { EngineFault, type TiledField } from '../engine'
 import { bandHierarchy, type BandChange, type BandElement, type HierarchyQuery } from './hierarchy'
-import { invalid, width } from './hierarchy-store'
+import { invalid } from './hierarchy-store'
+import type { EditCosts } from './hierarchy-plan'
+export type { EditCosts } from './hierarchy-plan'
 import type { TilePolicy } from './hierarchy-tiles'
 import type { Vec3 } from '../scene/types'
 
 type TileEdit = Parameters<TiledField['edit']>[0]
-/** Measurements must refer to the same number of affected cells and device.
- * Staging budget counts temporary numeric stores only. */
-export type EditCosts = Readonly<{
-  profile: string
-  stageBytes: number
-  sample: { profile: string; count: number; affected: number; patchMs: number; replaceMs: number }
-}>
 type Geometry = Omit<BandElement, 'radiance'>
 
 /** Tile IDs are X-fast, then each tile's cell IDs are X-fast. Each cell
@@ -74,25 +69,16 @@ export function tiledBandHierarchy(
       ? count
       : next.work.changed.reduce((n, c) => n + (c.cells === 'all' ? cells : c.cells.length), 0)
     if (costs) {
-      const { profile, sample, stageBytes } = costs
-      if (
-        !profile ||
-        !Number.isSafeInteger(stageBytes) ||
-        stageBytes < 0 ||
-        ![sample.patchMs, sample.replaceMs].every((ms) => Number.isFinite(ms) && ms >= 0)
-      )
-        invalid('profile')
-      const compatible =
-        sample.profile === profile && sample.count === count && sample.affected === affected
-      if (affected && compatible && sample.replaceMs < sample.patchMs && tree.bytes <= stageBytes) {
+      const plan = tree.planEdit(affected, costs)
+      if (plan.method === 'replace') {
         const all = new Map(next.pages.map((p) => [address(p.index), p.values]))
-        const work = tree.replace((i) =>
-          element(i, next.spec.origin, all.get(Math.floor(i / cells))?.[i % cells] ?? 0),
+        const work = tree.replace(
+          (i) => element(i, next.spec.origin, all.get(Math.floor(i / cells))?.[i % cells] ?? 0),
+          plan.baseRevision,
         )
         field = next
         return { method: 'replace' as const, work, fieldWork: field.work, spec: field.spec }
       }
-      if (affected * width * Float64Array.BYTES_PER_ELEMENT > stageBytes) invalid('capacity')
     }
     if (moved) {
       const all = new Map(next.pages.map((p) => [address(p.index), p.values]))
