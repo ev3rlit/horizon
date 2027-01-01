@@ -51,41 +51,34 @@ export type NoiseOptions = Readonly<{
   /** Patterns with different seeds have nothing in common. */
   seed?: number
 }>
-function fractal(form: keyof typeof forms, options: NoiseOptions, octaves: number): Field {
-  const { at = point.world(), basis = 'simplex', gain = 0.5, lacunarity = 2.03, seed = 0 } = options
+// Keep the same lowering for literal and host-bound seeds.
+export function seededCode(op: 'fractal' | 'cells', args: readonly number[], seed: string) {
+  if (op === 'cells')
+    return `cells_find($0, ${size(args[0])}, ${literal(within(args[1], 'jitter', 0, 1))}, ${seed})`
+  const [basis, form, spacing, octaves, gain, lacunarity] = args
   const numbers = [
-    `${bases[basis]}u`,
-    `${forms[form]}u`,
-    size(options.size),
-    whole(options.octaves ?? octaves, 'octaves', 1, 16),
+    `${basis}u`,
+    `${form}u`,
+    size(spacing),
+    whole(octaves, 'octaves', 1, 16),
     literal(within(gain, 'gain', 0, 1)),
     literal(within(lacunarity, 'lacunarity', 1.1, 8)),
-    `${whole(seed, 'seed', 0, 1e6)}u`,
+    seed,
   ]
-  return fieldNode(`noise_fractal($0, ${numbers.join(', ')})`, [at], {
+  return `noise_fractal($0, ${numbers.join(', ')})`
+}
+function fractal(form: keyof typeof forms, options: NoiseOptions, octaves: number): Field {
+  const { at = point.world(), basis = 'simplex', gain = 0.5, lacunarity = 2.03, seed = 0 } = options
+  const count = options.octaves ?? octaves
+  const literals = [bases[basis], forms[form], options.size, count, gain, lacunarity, seed]
+  return fieldNode(seededCode('fractal', literals, whole(seed, 'seed', 0, 1e6) + 'u'), [at], {
     ...noise,
     operation: {
       op: 'field.fractal@1',
-      params: {
-        size: options.size,
-        basis,
-        seed,
-        form,
-        gain,
-        lacunarity,
-        octaves: options.octaves ?? octaves,
-      },
+      params: { size: options.size, basis, seed, form, gain, lacunarity, octaves: count },
     },
     op: 'fractal',
-    literals: [
-      bases[basis],
-      forms[form],
-      options.size,
-      options.octaves ?? octaves,
-      gain,
-      lacunarity,
-      seed,
-    ],
+    literals,
   })
 }
 
@@ -135,12 +128,12 @@ export const field = {
   /** Cellular noise (Worley). `jitter` 0 is a regular grid and 1 fully random. */
   cells(options: Readonly<{ size: number; at?: Point; jitter?: number; seed?: number }>): Cells {
     const { at = point.world(), jitter = 1, seed = 0 } = options
-    const numbers = `${size(options.size)}, ${literal(within(jitter, 'jitter', 0, 1))}`
-    const cells = node('cells', `cells_find($0, ${numbers}, ${whole(seed, 'seed', 0, 1e6)}u)`, [at], {
+    const literals = [options.size, jitter, seed]
+    const cells = node('cells', seededCode('cells', literals, whole(seed, 'seed', 0, 1e6) + 'u'), [at], {
       ...noise,
       operation: { op: 'field.cells@1', params: { size: options.size, jitter, seed } },
       op: 'cells',
-      literals: [options.size, jitter, seed],
+      literals,
     })
     return {
       distance: fieldNode('cells_distance($0)', [cells], { ...noise, op: 'distance' }),

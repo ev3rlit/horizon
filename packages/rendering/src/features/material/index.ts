@@ -48,7 +48,13 @@ export * from './runtime'
 export * from './exchange'
 export * from './research'
 export * from './bake'
-export * from './device-bake'
+export {
+  materialBake,
+  materialPreviewBake,
+  materialPassGroups,
+  materialSeedHost,
+  type MaterialBakeRequest,
+} from './device-bake'
 export * from './variants'
 export * from './calibration'
 export * from './planning'
@@ -61,3 +67,4 @@ export * from './spatial'
 export * from './spatial-image'
 export * from './spatial-pattern'
 export * from './spatial-perception'
+export { materialPairBake } from './device-pair'

@@ -164,7 +164,7 @@ export function print(
   graph: Surface,
   output: 'surface' | 'matter' = 'surface',
   pixel = 'field_pixel(input)',
-  plane = false,
+  plane: boolean | ((item: Node) => string) = false,
 ): Readonly<{ body: string; uses: Id[]; uniforms: Record<string, Uniform> }> {
   const lines: string[] = []
   const { order: all, derivatives, common } = partitionSurface(graph)
@@ -222,7 +222,9 @@ export function print(
           ? 'bake_point(input.position,pixel)'
           : plane && item.op === 'uv'
             ? 'bake_uv(input.uv,pixel)'
-            : item.code
+            : typeof plane === 'function'
+              ? plane(item)
+              : item.code
       const text = expression.replace(/\$(\d+)/g, (_, i: string) => names[Number(i)])
       // The same expression over the same values is the same value.
       const key = item.op === 'imageMask' ? [item.op, names[0], ...item.literals!].join(',') : text

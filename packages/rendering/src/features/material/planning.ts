@@ -16,6 +16,12 @@ export type MaterialExecution = Readonly<{
   /** Subsamples per baked texel. Direct shading has its own frame footprint. */
   samples?: 1 | 4
   precision?: MaterialBakeRequest['precision']
+  /** Prefer storage output where supported, or reject any other route. */
+  compute?: 'prefer' | 'require'
+  seed?: MaterialBakeRequest['seed']
+  inputs?: MaterialBakeRequest['inputs']
+  /** Keep the baked outputs even without a shaded reader. */
+  retain?: boolean
   visiblePixels: number
   frames: number
   budgetBytes: number
@@ -59,6 +65,20 @@ export function planMaterial(id: string, root: Surface, request: MaterialExecuti
   const cost = (n: Node) =>
     n.op === 'fractal' ? 16 * n.literals![3] : n.op === 'cells' ? 27 : n.op === 'cover' ? 18 : 1
   const total = nodes.reduce((t, n) => t + cost(n), 0)
+  const formatName = request.precision === 'full' ? 'rgba32float' : 'rgba16float'
+  const planeBytes = request.precision === 'full' ? 16 : 8
+  const { limits, formats } = caps
+  const format = formats[formatName]
+  const compute = !!(
+    request.compute &&
+    format?.store &&
+    caps.supports.includes('compute') &&
+    caps.supports.includes('storageWrite') &&
+    limits.storageTextures > 0
+  )
+  const ports = compute
+    ? Math.min(4, limits.storageTextures)
+    : Math.min(4, limits.colorAttachments, Math.floor(limits.colorBytes / planeBytes))
   const candidates = (['direct', 'baked', 'hybrid'] as const).map((mode) => {
     const reasons: string[] = []
     const direct = mode === 'direct',
@@ -66,12 +86,13 @@ export function planMaterial(id: string, root: Surface, request: MaterialExecuti
     const base = hybrid && surface.op === 'wet' ? (surface.args[0] as Surface) : surface
     const cut = direct ? [] : steps(base)
     const stored = cut.reduce((t, n) => t + cost(n), 0)
-    const formatName = request.precision === 'full' ? 'rgba32float' : 'rgba16float'
-    const planeBytes = request.precision === 'full' ? 16 : 8
     const bytes = direct ? 0 : width * height * planeBytes * 4
-    const { limits, formats } = caps
-    const format = formats[formatName]
-    const ports = Math.min(4, limits.colorAttachments, Math.floor(limits.colorBytes / planeBytes))
+    if (request.compute === 'require' && (!compute || direct)) reasons.push('compute')
+    if (direct && (request.seed || request.retain)) reasons.push('bake-required')
+    if (!direct && request.inputs?.some((name) => !cut.some((n) => n.input === name)))
+      reasons.push('unused-input')
+    if (request.seed && !direct && !cut.some((n) => n.op === 'fractal' || n.op === 'cells'))
+      reasons.push('no-seeds')
     if (hybrid && base === surface) reasons.push('no-static-cut')
     if (!direct) {
       if (bytes > budgetBytes) reasons.push('budget')
@@ -79,7 +100,7 @@ export function planMaterial(id: string, root: Surface, request: MaterialExecuti
       if (!format?.filter || (!format.render && !format.store)) reasons.push(formatName)
       if (limits.sampledTextures < 4 || limits.samplers < 1 || ports < 1) reasons.push('bindings')
       for (const item of cut) {
-        if (item.input) reasons.push('live:' + item.input)
+        if (item.input && !request.inputs?.includes(item.input)) reasons.push('live:' + item.input)
         if (
           (item.derives && item.op !== 'uv') ||
           !item.op ||
@@ -132,11 +153,18 @@ export function planMaterial(id: string, root: Surface, request: MaterialExecuti
           extentM,
           samples,
           precision: request.precision,
-          bytesPerSample: caps.limits.colorBytes,
-          maxAttachments: caps.limits.colorAttachments,
+          compute,
+          retain: request.retain,
+          seed: request.seed,
+          inputs: request.inputs,
+          bytesPerSample: compute ? ports * planeBytes : limits.colorBytes,
+          maxAttachments: ports,
         }
   const made = options ? materialBake(id, surface, options) : undefined
-  const ids = new Map(nodes.map((n, i) => [n, i]))
+  // A seed family shares the lowered program. Keep the live tail and attachment partition
+  // in the key. This identifies a plan only, never the content of a particular frame.
+  const identity = made ? steps(made.surface) : nodes
+  const ids = new Map(identity.map((n, i) => [n, i]))
   const key = hashText(
     canonical([
       id,
@@ -147,7 +175,8 @@ export function planMaterial(id: string, root: Surface, request: MaterialExecuti
       chosen.mode === 'direct' ? 1 : samples,
       request.frozen,
       ...(chosen.mode !== 'direct' && request.precision === 'full' ? ['full'] : []),
-      nodes.map((n) => [n.code, n.literals, n.uses, n.uniforms, n.args.map((a) => ids.get(a))]),
+      made?.feature,
+      identity.map((n) => [n.code, n.literals, n.uses, n.uniforms, n.args.map((a) => ids.get(a))]),
     ]),
   )
   return freeze({
@@ -157,6 +186,8 @@ export function planMaterial(id: string, root: Surface, request: MaterialExecuti
     key,
     surface: made?.surface ?? surface,
     feature: made?.feature,
+    ...(made && { planes: made.planes }),
+    ...(made?.seedBinding && { seedBinding: made.seedBinding }),
   })
 }
 

@@ -1,6 +1,8 @@
 import { displayModule } from '../common/display'
 import {
   cycle,
+  input,
+  u32,
   extent,
   lifetime,
   module,
@@ -14,10 +16,28 @@ import {
 import { feature } from '../../ir/compose'
 import { fail } from '../../ir/fault'
 import { hashText } from '../../shader/hash'
-import { literal, node, print, steps, vector, whole, within, type Surface, type Node } from './node'
+import { seededCode } from './field'
+import {
+  inputName,
+  literal,
+  node,
+  print,
+  steps,
+  vector,
+  whole,
+  within,
+  type Surface,
+  type Node,
+} from './node'
 
 export type MaterialBakeRequest = Readonly<{
   mode: 'bake' | 'hybrid'
+  /** Bind the common origin of fractal and cell seeds. Other salts stay literal. */
+  seed?: Readonly<{ input: string; base: number }>
+  /** Explicitly allow named field.input values in the baked layer. */
+  inputs?: readonly string[]
+  /** Require storage writes on a compute-capable device. Otherwise use the image planner. */
+  compute?: boolean
   width: number
   height: number
   extentM: readonly [number, number]
@@ -56,23 +76,37 @@ function substitute(root: Surface, old: Surface, replacement: Surface) {
   }
   return done.get(root) as Surface
 }
-function bakeBasis(id: string, root: Surface, request: MaterialBakeRequest) {
+export function bakeBasis(id: string, root: Surface, request: MaterialBakeRequest) {
   const { width, height, extentM } = request
   whole(width, 'width', 1, 8192)
   whole(height, 'height', 1, 8192)
   for (const n of extentM) within(n, 'extentM', 1e-6, 1e6)
   const base = request.mode === 'hybrid' && root.op === 'wet' ? (root.args[0] as Surface) : root
+  const live = new Set(request.inputs ?? [])
+  const used = new Set<string>()
+  const seed = request.seed
+  let largest = -1
+  if (seed) {
+    whole(seed.base, 'seed.base', 0, 1e6)
+    if (!seed.input || live.has(seed.input))
+      fail('material.seed', [id], 'Expected a distinct seed input')
+  }
   for (const item of steps(base)) {
+    if (item.op === 'input' && item.input && live.has(item.input)) used.add(item.input)
+    if (seed && (item.op === 'fractal' || item.op === 'cells')) {
+      const offset = whole(item.literals!.at(-1)! - seed.base, 'seed.offset', 0, 1e6 - seed.base)
+      largest = Math.max(largest, offset)
+    }
     if (
       !item.op ||
-      item.input ||
+      (item.input !== undefined && (item.op !== 'input' || !live.has(item.input))) ||
       (item.derives && item.op !== 'uv') ||
       ['instance', 'shade', 'react'].includes(item.op)
     )
       fail(
         'material.unsupported',
         [id, item.op ?? item.gives],
-        'Only fixed, standard XY fields can be baked',
+        'Expected standard XY fields with declared inputs',
         { input: item.input },
       )
     if (
@@ -84,19 +118,50 @@ function bakeBasis(id: string, root: Surface, request: MaterialBakeRequest) {
   }
   const samples = request.samples ?? 1
   if (samples !== 1 && samples !== 4) fail('material.samples', ['samples'], 'Use one or four samples')
-  return { base, samples, width, height, extentM }
+  if (used.size !== live.size) fail('material.inputs', [id], 'Unused field input')
+  if (seed && largest < 0) fail('material.seed', [id], 'No fractal or cell seeds to bind')
+  const pixel = literal(Math.max(extentM[0] / width, extentM[1] / height) / Math.sqrt(samples))
+  const expression = (item: Node) => {
+    if (!seed || (item.op !== 'fractal' && item.op !== 'cells')) return item.code
+    const args = item.literals!
+    return seededCode(item.op, args, `(u.${inputName(seed.input)} + ${args.at(-1)! - seed.base}u)`)
+  }
+  const printed = print(base, 'matter', pixel, expression)
+  if (seed) {
+    used.add(seed.input)
+    printed.uniforms[inputName(seed.input)] = u32(input(seed.input))
+  }
+  const policy = used.size ? update.onChange(...used) : update.once()
+  const bindings = used.size ? { uniforms: printed.uniforms } : {}
+  const seedBinding = seed && { id: id + '.seed', input: seed.input, maximum: 1e6 - largest }
+  return { base, samples, width, height, extentM, pixel, printed, policy, bindings, seedBinding }
 }
 
-function bakeProgram(
+/** Supply one validated seed per frame. The binding, unlike the host module, is plain data. */
+export function materialSeedHost(
+  binding: NonNullable<ReturnType<typeof bakeBasis>['seedBinding']>,
+  readSeed: () => number,
+) {
+  const { id, input, maximum } = binding
+  return { id, inputs: { [input]: () => whole(readSeed(), input, 0, maximum) } }
+}
+
+export function bakeProgram(
   basis: ReturnType<typeof bakeBasis>,
   group: number[],
   compact = false,
   x = 0,
   y = 0,
+  storage = false,
 ) {
-  const { width, height, extentM, base, samples } = basis
-  const pixel = literal(Math.max(extentM[0] / width, extentM[1] / height) / Math.sqrt(samples))
-  const { uses, body } = print(base, 'matter', pixel, true)
+  const {
+    width,
+    height,
+    extentM,
+    samples,
+    pixel,
+    printed: { uses, body },
+  } = basis
   const offset = x || y ? `+ vec2f(${x}.0,${y}.0)` : ''
   const result = group.map((n) => (samples === 4 ? 'sum' + n : pack[n]))
   const finish = compact
@@ -123,7 +188,7 @@ function bakeProgram(
         ...(compact ? ['display.srgb'] : []),
       ]),
     ],
-    code: `
+    code: `${storage ? 'struct Out { ' + group.map((n) => 'p' + n + ': vec4f,').join(' ') + ' }' : ''}
 ${
   compact
     ? `
@@ -173,7 +238,7 @@ ${
 export function materialPreviewBake(
   id: string,
   root: Surface,
-  request: Pick<MaterialBakeRequest, 'width' | 'height' | 'extentM' | 'samples'> & {
+  request: Pick<MaterialBakeRequest, 'width' | 'height' | 'extentM' | 'samples' | 'inputs' | 'seed'> & {
     region?: Readonly<{ x: number; y: number; width: number; height: number }>
   },
 ) {
@@ -191,6 +256,7 @@ export function materialPreviewBake(
   const prefix = id + '.preview',
     plane = prefix + '.packed'
   return {
+    ...(basis.seedBinding && { seedBinding: basis.seedBinding }),
     plane,
     bytes: width * height * 16,
     feature: feature(
@@ -205,8 +271,9 @@ export function materialPreviewBake(
         size: extent.fixed(width, height),
         lifetime: lifetime.persistent(),
       }),
-      cycle(prefix, { update: update.once() }),
+      cycle(prefix, { update: basis.policy }),
       pass.image(prefix + '.pack', {
+        ...basis.bindings,
         cycle: prefix,
         effect: true,
         writes: [write(plane, { as: 'packed' })],
@@ -216,7 +283,7 @@ export function materialPreviewBake(
   }
 }
 
-/** Bake a static coupon with image passes, then restore its Matter in tangent space before live effects. */
+/** Bake once or when declared inputs change, then restore Matter before live effects. */
 export function materialBake(id: string, root: Surface, request: MaterialBakeRequest) {
   const basis = bakeBasis(id, root, request)
   const { width, height, base } = basis
@@ -226,17 +293,36 @@ export function materialBake(id: string, root: Surface, request: MaterialBakeReq
   const full = request.precision === 'full'
   const groups = materialPassGroups(
     4,
-    (request.bytesPerSample ?? 32) / (full ? 2 : 1),
+    (request.bytesPerSample ?? (request.compute && full ? 64 : 32)) / (full ? 2 : 1),
     request.maxAttachments,
   )
-  const passes = groups.map((group, i) =>
-    pass.image(prefix + '.pass' + i, {
+  const passes = groups.map((group, i) => {
+    const name = prefix + '.pass' + i
+    const options = {
+      ...basis.bindings,
       cycle: prefix,
       ...(request.retain && { effect: true as const }),
       writes: group.map((n) => write(planes[n], { as: 'plane' + n })),
-      program: bakeProgram(basis, group),
-    }),
-  )
+    }
+    const program = bakeProgram(basis, group, false, 0, 0, request.compute)
+    if (!request.compute) return pass.image(name, { ...options, program })
+    return pass.compute(name, {
+      ...options,
+      workgroups: [Math.ceil(width / 8), Math.ceil(height / 8), 1],
+      program: {
+        ...program,
+        code:
+          program.code +
+          `
+ @compute @workgroup_size(8,8)
+ fn main(@builtin(global_invocation_id) id: vec3u) {
+   if (id.x >= ${width}u || id.y >= ${height}u) { return; }
+   let value = kernel(id);
+   ${group.map((n) => `textureStore(plane${n}, id.xy, value.p${n});`).join('\n   ')}
+ }`,
+      },
+    })
+  })
   const restore = module(prefix + '.restore', {
     description: 'Reconstruct intrinsic roughness, height and slope variance in the mesh tangent frame.',
     uses: ['field.matter'],
@@ -261,6 +347,7 @@ export function materialBake(id: string, root: Surface, request: MaterialBakeReq
   for (const role of ['cuts', 'emits'] as const)
     if (steps(base).some((n) => n.role === role)) baked = node('surface', '$0', [baked], { role })
   return {
+    ...(basis.seedBinding && { seedBinding: basis.seedBinding }),
     planes,
     groups,
     surface: substitute(root, base, baked),
@@ -274,7 +361,7 @@ export function materialBake(id: string, root: Surface, request: MaterialBakeReq
           lifetime: lifetime.persistent(),
         }),
       ),
-      cycle(prefix, { update: update.once() }),
+      cycle(prefix, { update: basis.policy }),
       ...passes,
       restore,
     ),

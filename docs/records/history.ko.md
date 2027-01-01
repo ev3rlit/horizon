@@ -199,6 +199,8 @@
 
 **조건부 관측과 재합성(2027-01-01).** 사용자는 6종 재합성 결과를 두 제안서에 반영하고 기존 IR·함수 합성을 활용해 조건부 관측, 경계와 미세 형상, 조건부 PBR 채널과 렌더링 관측을 개선하도록 했다. [새 관측과 벽돌 시안](../features/spatial-analysis/conditional.ko.md)은 기존 04 및 6종 재합성 원장과 분리한다.
 
+**반복 생성과 관측 비용(2027-01-02).** 사용자는 512² 용암암 생성에 약 22초가 걸린 검토 결과를 제안서에 반영하고 기존 선언형 IR과 함수 합성으로 셰이더 재컴파일, 실행 계획 재사용, GPU Compute 베이크와 Spatial Analysis 성능을 개선하도록 했다. [경로별 검산](../features/composable-learning/texture-analysis/lava-rock/performance.ko.md)에 최초 준비와 반복 비용을 나누어 기록한다.
+
 ## Composable Learning
 
 **판재 마감과 검증 종료(2027-01-01).** 사용자는 [판재](../features/spatial-analysis/evidence-conditional/planks.png)의 규칙적인 세로선을 제거하고, 관측을 바탕으로 직접 생성식을 다듬는 과정이 작동함을 확인한 수준에서 이번 작업을 마치기로 했다.
