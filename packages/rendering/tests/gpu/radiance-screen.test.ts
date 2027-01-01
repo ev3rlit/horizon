@@ -27,6 +27,8 @@ test('Plane screen binds its receiver and rejects stale, oversized, or unsupport
     assert.equal(pass.addresses, 45)
     assert.throws(() => pass.expose(first))
     assert.throws(() => pass.expose({ ...pose(1), gain: -1 }))
+    assert.throws(() => pass.expose({ ...pose(1), shift: 2 }))
+    assert.throws(() => pass.expose({ ...pose(1), shutterDepth: 6 }))
     pass.guard(first)
     const last = pass.expose(pose(1))
     assert.throws(() => pass.guard(first))
@@ -142,3 +144,18 @@ for (const api of ['webgpu', 'webgl2'] as const)
       }
     })
   })
+
+test('Unsupported blockers, GI paths and nonuniform mirror pages must refine or fail', () => {
+  for (const options of [{ lampDepth: 2 }, { blocked: true }, { nonuniform: true }]) {
+    const { source, tiles, screen, grant } = lab(options)
+    try {
+      assert.throws(
+        () => planeScreenPass(source, tiles, screen),
+        /GI panel|static occluder|nonuniform mirror/,
+      )
+    } finally {
+      source.release()
+      grant.revoke()
+    }
+  }
+})

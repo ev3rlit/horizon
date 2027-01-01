@@ -46,32 +46,34 @@ const hits = levels.map(
       group: 0,
     }) as const,
 )
-const program = compileFieldScene({
-  layout: {
-    band,
-    panels: [
-      {
-        id: 'lamp',
-        group: 'exterior',
-        position: [5, 0, 6],
-        direction: [0, 0, 1],
-        right: [1, 0, 0],
-        width: 0.75,
-        height: 1.5,
-      },
+export function lab({ lampDepth = 6, blocked = false, nonuniform = false } = {}) {
+  const program = compileFieldScene({
+    layout: {
+      band,
+      blockers: blocked ? [{ minimum: [0, 0, 1], maximum: [1, 1, 2] }] : [],
+      panels: [
+        {
+          id: 'lamp',
+          group: 'exterior',
+          position: [5, 0, lampDepth],
+          direction: [0, 0, 1],
+          right: [1, 0, 0],
+          width: 0.75,
+          height: 1.5,
+        },
+      ],
+    },
+    basis,
+    fields: [
+      field.define('lamp', {
+        owner,
+        domain: { space: scope, clock: 'game', axes: 'xyz', boundary: 'reject', unit: 'm' },
+        value: { quantity: 'radiance', shape: 'scalar', support: 'point', unit, basis, band },
+      }),
     ],
-  },
-  basis,
-  fields: [
-    field.define('lamp', {
-      owner,
-      domain: { space: scope, clock: 'game', axes: 'xyz', boundary: 'reject', unit: 'm' },
-      value: { quantity: 'radiance', shape: 'scalar', support: 'point', unit, basis, band },
-    }),
-  ],
-  emission: { lamp: 'lamp' },
-})
-export function lab() {
+    emission: { lamp: 'lamp' },
+  })
+
   const tiles = field.tiles(
     {
       scope: { id: scope, generation: 1 },
@@ -87,7 +89,7 @@ export function lab() {
     },
     levels.map((level, i) => ({
       index: [i % 8, Math.floor(i / 8), 0],
-      values: Array(4096).fill(level),
+      values: nonuniform && i === 0 ? [level + 1, ...Array(4095).fill(level)] : Array(4096).fill(level),
     })),
   )
   if (!tiles.ok) throw Error(JSON.stringify(tiles.error))
@@ -187,7 +189,16 @@ async function openScreen(
         present(),
       ),
       world,
-      camera: { position: [0, 0, 0], rotation: [0, 0, 0, 1], fov: 1, near: 0.1 },
+      // Fixed display gain for the normalized diagnostic, independent of the linear readback.
+      camera: {
+        aperture: 2,
+        shutter: 0.5,
+        iso: 120,
+        position: [0, 0, 0],
+        rotation: [0, 0, 0, 1],
+        fov: 1,
+        near: 0.1,
+      },
     })
     let current: ScreenExposure | undefined
     function draw(tick: number, override?: Partial<Omit<ScreenExposure, 'revision'>>) {
@@ -225,7 +236,7 @@ async function openScreen(
       const bounce = hits.map((hit) => {
         const table = indirectReceiver(read, world, hit, 1, 1)
         const cells = Object.fromEntries(
-          table.addresses.map(({ key, position, normal }) => [
+          table.addresses.map(({ key, anchor: position, normal }) => [
             key,
             source.evaluate({ kind: 'wall', position, normal }).value,
           ]),
@@ -265,7 +276,21 @@ async function openScreen(
         bytes: pass.bytes,
       }
     }
-    return { draw, capture, chunk, dispose }
+    /** Read an unfiltered native scanline for temporal diagnostics only. */
+    async function scanline(y: number, includePatches: boolean) {
+      if (!current || !diagnostic) throw Error('Missing exposure')
+      const submitted = current
+      const line = await view.capture(pass.output, { region: { x: 0, y, width: 1920, height: 1 } })
+      const plane = includePatches ? Array.from((await view.capture(pass.patches)).data) : null
+      pass.guard(submitted)
+      if (line.data.length !== 1920 * 4) throw Error('Invalid scanline')
+      const values: number[] = []
+      for (let x = 6; x < 1920; x += 12) {
+        for (let c = 0; c < 4; c++) values.push(line.data[4 * x + c])
+      }
+      return { values, plane }
+    }
+    return { draw, capture, chunk, scanline, dispose }
   } catch (e) {
     dispose()
     throw e

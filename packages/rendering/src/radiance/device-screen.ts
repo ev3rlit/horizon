@@ -5,6 +5,7 @@ import { u32, f32 } from '../ir/build'
 import type { ReceiverHit } from '../lighting/receivers'
 import type { RenderWorld } from '../scene/types'
 import { render } from '../render'
+import { axes } from './field'
 import { bandPass } from './device'
 import { tiledBandPass } from './device-scale'
 import type { FieldFrame } from './field-program'
@@ -84,7 +85,21 @@ export function planeScreenPass(frame: FieldFrame, tiles: TiledField, screen: Pl
   )
     throw RangeError('Invalid screen support or capacity')
   if (tiles.pages.length !== count) throw RangeError('Incomplete plane')
-  let peak = Math.max(0, ...Object.values(emission.values))
+  // Only the moving strip clips paths to the receiver. Reject geometry that
+  // could occlude those paths or cut between a GI lamp and its patch.
+  if (layout.blockers?.length) throw RangeError('Unsupported static occluder')
+  let clearance = Infinity
+  let peak = 0
+  for (const panel of layout.panels) {
+    const { n, u, v } = axes(panel)
+    const z = panel.position[2]
+    const edge =
+      Math.abs(panel.position[0]) - (Math.abs(u[0]) * panel.width + Math.abs(v[0]) * panel.height) / 2
+    if (n[0] !== 0 || n[1] !== 0 || n[2] <= 0 || z <= depth / 2 || z >= depth || !(edge > cols / 2))
+      throw RangeError('GI panel crosses the supported optical paths')
+    clearance = Math.min(clearance, edge)
+    peak = Math.max(peak, emission.values[panel.id])
+  }
   for (const { index } of tiles.pages) {
     const summary = tiles.summary(0, index)
     if (!summary.ok) throw new EngineFault(summary.error)
@@ -126,7 +141,7 @@ export function planeScreenPass(frame: FieldFrame, tiles: TiledField, screen: Pl
       if (slot === undefined) {
         slot = queries.length
         addresses.set(address.key, slot)
-        queries.push({ kind: 'wall', position: address.position, normal: address.normal })
+        queries.push({ kind: 'wall', position: address.anchor, normal: address.normal })
       }
       data.set([slot, share, 0, 0], (count * row++ + i) * 4)
       support += share
@@ -153,6 +168,7 @@ export function planeScreenPass(frame: FieldFrame, tiles: TiledField, screen: Pl
       !Number.isFinite(shutterDepth) ||
       shutterDepth < 0.001 ||
       shutterDepth > depth * 0.5 ||
+      Math.abs(shift) + metres / 2 >= clearance ||
       gain < 0 ||
       typeof gi !== 'boolean' ||
       typeof reverse !== 'boolean' ||
@@ -255,9 +271,11 @@ export function planeScreenPass(frame: FieldFrame, tiles: TiledField, screen: Pl
    for(var x=0u;x<u.columns;x++){
      let edge=f32(x)-halfSize.x;
      // Projected width >= one tile, so the visible interval cannot split.
-     let cut=project*pose.y-(project-1.0)*p.x-edge;
-     let left=clamp(cut-project*u.blocker,0.0,1.0);
-     let right=clamp(1.0-cut-project*u.blocker,0.0,1.0);
+     // Subtract the near edge before magnifying it. Subtracting two
+     // projected positions can lose the entire tile for a close shutter.
+     let offset=pose.y-p.x;
+     let left=clamp((p.x-edge)+project*(offset-u.blocker),0.0,1.0);
+     let right=clamp((edge+1.0-p.x)-project*(offset+u.blocker),0.0,1.0);
      let width=left+right;
      let dx=edge+select(1.0-0.5*right,0.5*left,left>0.0)-p.x;
      let xx=dx*dx;

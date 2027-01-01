@@ -90,7 +90,15 @@ export function indirectReceiver(
     })
     return { weight: (col ? x : 1 - x) * (row ? y : 1 - y), available }
   })
-  const addresses = ordered.map(({ key, normal, position, level }) => ({ key, normal, position, level }))
+  // Keep GI's offset sampling position separate from the surface on which
+  // an analytic receiver evaluates irradiance. The v1 placement is unchanged.
+  const addresses = ordered.map(({ key, normal, position, anchor, level }) => ({
+    key,
+    normal,
+    position,
+    anchor,
+    level,
+  }))
   function publish({ version: at, ...data }: IndirectInput): IndirectEstimate {
     if (!observation.valid(read) || !same(stamp, at)) throw RangeError('Stale GI publication')
     const { cells: values, sky, screen, band, unit, path } = input.parse(data)
