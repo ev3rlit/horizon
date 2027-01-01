@@ -13,6 +13,11 @@ export type HierarchySample = Readonly<{
 }>
 export type HierarchyEdit = Partial<HierarchySample> & { readonly index: number }
 
+/** Packed moments are unit agnostic. The consumer owns the physical quantity.
+ * Never infer a radiometric value from photometric data. */
+export type AreaSample = Omit<HierarchySample, 'luminance'> & { readonly value: number | Vec3 }
+type AreaEdit = Partial<AreaSample> & { readonly index: number }
+
 export function invalid(field: string, index?: number): never {
   return fail(
     'radiance.hierarchy',
@@ -39,15 +44,15 @@ export const width = 10,
   stride = 20
 const front: Vec3 = [0, 0, 1]
 
-function write(row: Float64Array, j: number, i: number, s: HierarchySample, limit: number) {
-  const { position: p, normal = front, area, luminance: L } = s
+function write(row: Float64Array, j: number, i: number, s: AreaSample, limit: number) {
+  const { position: p, normal = front, area, value: L } = s
   if (!vector(p) || !Number.isFinite(area) || area <= 0 || area > limit) invalid('surface', i)
-  if (typeof L !== 'number' && !vector(L)) invalid('luminance', i)
+  if (typeof L !== 'number' && !vector(L)) invalid('value', i)
   const n = normal === front ? front : unitNormal(normal)
   row[j + 6] = area
   for (let k = 0; k < 3; k++) {
     const l = typeof L === 'number' ? L : L[k]
-    if (!(l >= 0 && l * area <= limit && l * area * l <= limit)) invalid('luminance', i)
+    if (!(l >= 0 && l * area <= limit && l * area * l <= limit)) invalid('value', i)
     row[j + k] = p[k]
     row[j + k + 3] = n[k]
     row[j + k + 7] = l
@@ -58,7 +63,7 @@ export function vectorAt(data: Float64Array, j: number): Vec3 {
   return [data[j], data[j + 1], data[j + 2]]
 }
 
-export function store(count: number, source: (index: number) => HierarchySample, leafSize: number) {
+export function store(count: number, source: (index: number) => AreaSample, leafSize: number) {
   if (!Number.isSafeInteger(count) || count < 1 || !Number.isSafeInteger(leafSize) || leafSize < 1)
     invalid('dimensions')
   const leaves = 2 ** Math.ceil(Math.log2(Math.ceil(count / leafSize)))
@@ -109,19 +114,19 @@ export function store(count: number, source: (index: number) => HierarchySample,
   for (let i = leaves; i < 2 * leaves; i++) leaf(i)
   for (let i = leaves - 1; i > 0; i--) combine(i)
 
-  function read(i: number): HierarchySample {
+  function read(i: number): AreaSample {
     if (!Number.isSafeInteger(i) || i < 0 || i >= count) invalid('index', i)
     const k = i * width
     return {
       position: vectorAt(rows, k),
       normal: vectorAt(rows, k + 3),
       area: rows[k + 6],
-      luminance: vectorAt(rows, k + 7),
+      value: vectorAt(rows, k + 7),
     }
   }
 
   /** Stage every row before publishing any of them. Recompute each shared ancestor once. */
-  function update(edits: readonly HierarchyEdit[]) {
+  function update(edits: readonly AreaEdit[]) {
     const pending = new Float64Array(edits.length * width)
     const ids = new Set<number>()
     let dirty = new Set<number>()
@@ -131,7 +136,7 @@ export function store(count: number, source: (index: number) => HierarchySample,
       const { index } = change
       if (ids.has(index)) invalid('duplicate', index)
       ids.add(index)
-      const { area, normal, luminance, position } = read(index)
+      const { area, normal, value, position } = read(index)
       write(
         pending,
         j * width,
@@ -140,7 +145,7 @@ export function store(count: number, source: (index: number) => HierarchySample,
           area: change.area === undefined ? area : change.area,
           normal: change.normal === undefined ? normal : change.normal,
           position: change.position === undefined ? position : change.position,
-          luminance: change.luminance === undefined ? luminance : change.luminance,
+          value: change.value === undefined ? value : change.value,
         },
         limit,
       )

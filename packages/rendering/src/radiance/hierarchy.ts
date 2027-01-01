@@ -16,6 +16,7 @@ import {
   vectorAt,
   width,
   type HierarchySample,
+  type HierarchyEdit,
 } from './hierarchy-store'
 export type { HierarchySample, HierarchyEdit } from './hierarchy-store'
 
@@ -24,9 +25,9 @@ export type EmitterRange = Readonly<{ from: number; to: number; minimum: Vec3; m
 export type HierarchyQuery = Readonly<{
   from?: number
   to?: number
-  /** Emitter-to-observer direction. Returns projected intensity (cd) instead of mean luminance. */
+  /** Emitter-to-observer direction. Projected intensity in cd or W/sr. */
   direction?: Vec3
-  /** Irradiance in lux at this receiver, for the declared centre quadrature. */
+  /** Illuminance in lx or irradiance in W/m² at this receiver, for the declared centre quadrature. */
   receiver?: Readonly<{ position: Vec3; normal: Vec3 }>
   /** A certificate over every member, not the visibility of a representative point.
    * Absence of the port means clear space. An unobserved range returns null. */
@@ -37,6 +38,8 @@ export type HierarchyQuery = Readonly<{
   maxVisits?: number
   mode?: 'full' | 'tree' | 'auto'
   costs?: HierarchyCosts
+  /** Record half-open source intervals represented by the final tree cut. */
+  trace?: boolean
 }>
 
 type Candidate = {
@@ -83,7 +86,7 @@ function angles(input: HierarchyQuery) {
   const r = input.receiver
   if (r && (d || !vector(r.position))) invalid('receiver')
   const n = r && unitNormal(r.normal)
-  // For an elemental area a_i, the lux transfer factor is
+  // For an elemental area a_i, the receiver transfer factor is
   // (n_i · delta)+ (-n_receiver · delta)+ / |delta|^4, delta = receiver - source.
   // Bounds on distance and both numerators are independent conservative intervals.
   return (data: Float64Array, i: number, j: number): readonly [number, number] => {
@@ -145,7 +148,12 @@ function integrate(s: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
         ? 'full'
         : 'tree'
   const angular = angles(q)
-  const unit = q.direction ? 'cd' : q.receiver ? 'lx' : 'cd/m2'
+  const mean = !q.direction && !q.receiver
+  const ranges: { from: number; to: number }[] = []
+  function include(start: number, end: number) {
+    groups++
+    if (q.trace) ranges.push({ from: start, to: end })
+  }
   const queue: Candidate[] = []
   const midpoint = zeros(),
     radius = zeros(),
@@ -205,7 +213,7 @@ function integrate(s: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
         }
       }
       if (!lit) continue
-      if (!visibility && unit === 'cd/m2') {
+      if (!visibility && mean) {
         for (let k = 0; k < 3; k++) midpoint[k] += a * raw[rgb + k]
         continue
       }
@@ -252,20 +260,20 @@ function integrate(s: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
       }
     }
     if (!cell[off + 13]) {
-      groups++
+      include(start, end)
       return
     }
     const [low, high] = groupBounds(start, end, cell, off, off + 6)
     if (low === high && Number.isFinite(high)) {
       for (let k = 0; k < 3; k++) sum(cell[rgb + k], k, low, high)
-      groups++
+      include(start, end)
       return
     }
     if (pages && !pages.has(node >= leaves ? -node : node * 2)) {
       missing = true
       if (!Number.isFinite(high)) singular++
       else for (let k = 0; k < 3; k++) sum(cell[rgb + k], k, low, high)
-      groups++
+      include(start, end)
       return
     }
     const delta = (high - low) / 2
@@ -276,7 +284,7 @@ function integrate(s: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
   }
   if (mode === 'full') evaluate(from, to, true)
   else cover(1, 0, leafSize * leaves, true)
-  const scale = unit === 'cd/m2' ? area : 1
+  const scale = mean ? area : 1
   const budget = tolerance * scale
   while (!exhausted && queue.length) {
     if (!singular && tolerance > 0 && waiting.every((v, k) => v + radius[k] <= budget)) break
@@ -298,12 +306,12 @@ function integrate(s: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
     }
   }
   // Sum the final cut from its positive terms, never certify via subtraction.
-  for (const { node, low, high } of queue) {
+  for (const { node, low, high, from: start, span } of queue) {
     if (!Number.isFinite(high)) continue
     const cell = pages ? pages.get(node)! : cells
     const off = pages ? 0 : node * stride
     for (let k = 0; k < 3; k++) sum(cell[off + 14 + k], k, low, high)
-    groups++
+    include(start, Math.min(count, start + span))
   }
   if (revision !== s.revision()) invalid('stale')
   const value = zeros(),
@@ -333,7 +341,8 @@ function integrate(s: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
     reason,
     revision,
     mode,
-    unit,
+    ranges,
+    skipped: reason ? 0 : to - from - evaluated,
     value: value as Vec3,
     error,
     visited,
@@ -347,6 +356,11 @@ function integrate(s: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
   }
 }
 
+function photometry(s: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
+  const unit = q.direction ? 'cd' : q.receiver ? 'lx' : 'cd/m2'
+  return { ...integrate(s, q, pages), unit }
+}
+
 /** Snapshot one row per stable ID, grouped in the caller's spatial order. A sample
  * is an elemental area. Quadrature and upstream quantization error are separate
  * from the returned cut error. Rebuilds only touched leaves and their ancestors. */
@@ -355,7 +369,14 @@ export function hierarchy(
   source: (index: number) => HierarchySample,
   options: { leafSize?: number } = {},
 ) {
-  const s = store(count, source, options.leafSize ?? 32)
+  const s = store(
+    count,
+    (i) => {
+      const { position, normal, area, luminance } = source(i)
+      return { position, normal, area, value: luminance }
+    },
+    options.leafSize ?? 32,
+  )
   return {
     count,
     leafSize: s.leafSize,
@@ -364,13 +385,26 @@ export function hierarchy(
     },
     /** Create an independent page set for a view. Each prepare returns copied
      * payload bytes and peak during the atomic handover. Queries stay within it. */
-    residency: () => residency(s, integrate),
-    sample: s.read,
-    update: s.update,
+    residency: () => residency(s, photometry),
+    sample(index: number): HierarchySample {
+      const { value, ...geometry } = s.read(index)
+      return { ...geometry, luminance: value }
+    },
+    update(edits: readonly HierarchyEdit[]) {
+      return s.update(
+        edits.map(({ index, area, position, normal, luminance }) => ({
+          index,
+          area,
+          position,
+          normal,
+          value: luminance,
+        })),
+      )
+    },
     revision: s.revision,
     pack: () => encode(s),
     query(q: HierarchyQuery = {}) {
-      return integrate(s, q)
+      return photometry(s, q)
     },
   }
 }
@@ -378,5 +412,85 @@ export type RadianceHierarchy = ReturnType<typeof hierarchy>
 
 /** Create a byte-limited read-only cache for manifests in pinned observations. */
 export function hierarchyCache(limitBytes: number) {
-  return pageCache(limitBytes, integrate)
+  return pageCache(limitBytes, photometry)
 }
+
+export type BandElement = Omit<HierarchySample, 'luminance'> & { readonly radiance: number }
+export type BandChange = Partial<BandElement> & { readonly index: number }
+export type BandHierarchyOptions = Readonly<{ band: string; unit: 'W/(m^2*sr)'; leafSize?: number }>
+
+/** A fixed band and fixed order of elemental emitters. A receiver result is
+ * bounded relative to centre quadrature, not the continuous panel integral.
+ * The three-channel storage is shared with the existing area reducer; only
+ * the first channel is populated. No spectral or photometric conversion. */
+export function bandHierarchy(
+  count: number,
+  source: (index: number) => BandElement,
+  options: BandHierarchyOptions,
+) {
+  const { band, unit, leafSize = 32 } = options
+  if (
+    typeof band !== 'string' ||
+    !band.trim() ||
+    band !== band.trim() ||
+    band.length > 128 ||
+    unit !== 'W/(m^2*sr)'
+  )
+    invalid('meaning')
+  function scalar(radiance: number): Vec3 {
+    if (!Number.isFinite(radiance) || radiance < 0) invalid('radiance')
+    return [radiance, 0, 0]
+  }
+  const s = store(
+    count,
+    (i) => {
+      const { area, position, normal, radiance } = source(i)
+      return { area, position, normal, value: scalar(radiance) }
+    },
+    leafSize,
+  )
+  function radiometry(data: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
+    const result = integrate(data, q, pages)
+    const measure = q.direction ? ('W/sr' as const) : q.receiver ? ('W/m^2' as const) : unit
+    return { ...result, band, unit: measure, value: result.value[0], variance: result.variance[0] }
+  }
+  return {
+    count,
+    band,
+    unit,
+    leafSize,
+    get bytes() {
+      return s.bytes()
+    },
+    revision: s.revision,
+    sample(index: number): BandElement {
+      const { value, ...geometry } = s.read(index)
+      return { ...geometry, radiance: typeof value === 'number' ? value : value[0] }
+    },
+    update(edits: readonly BandChange[], baseRevision = s.revision()) {
+      if (baseRevision !== s.revision()) invalid('stale')
+      const rows = edits.map((edit) => {
+        if (
+          Object.keys(edit).some(
+            (key) => !['index', 'area', 'position', 'normal', 'radiance'].includes(key),
+          )
+        )
+          invalid('edit')
+        const { index, area, normal, position, radiance } = edit
+        return {
+          index,
+          area,
+          normal,
+          position,
+          value: radiance === undefined ? undefined : scalar(radiance),
+        }
+      })
+      return s.update(rows)
+    },
+    query(q: HierarchyQuery = {}) {
+      return radiometry(s, q)
+    },
+    residency: () => residency(s, radiometry),
+  }
+}
+export type BandHierarchy = ReturnType<typeof bandHierarchy>

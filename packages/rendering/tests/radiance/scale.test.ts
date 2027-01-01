@@ -1,0 +1,216 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as field from 'everlight-engine/field'
+import {
+  bandHierarchy,
+  visibilityFrom,
+  type BandElement,
+  type HierarchyQuery,
+  type TilePolicy,
+} from '@everlight/rendering/radiance'
+import { tiledBandHierarchy } from '../../src/radiance/scale'
+
+const options = { band: 'visible.500-600nm.v1', unit: 'W/(m^2*sr)' } as const
+const count = 131072
+const source = (i: number): BandElement => ({ position: [i, 0, 0], area: 1, radiance: (i % 7) + 1 })
+const receiver = { position: [0, 0, 4], normal: [0, 0, -1] } as const
+const scope = { id: 'facade', generation: 7 }
+const origin = [0, 0, 0] as const
+const spec = {
+  scope,
+  revision: 5,
+  at: 8,
+  originRevision: 0,
+  origin,
+  counts: [16, 4, 4],
+  side: 8,
+  cellM: 1,
+  unit: options.unit,
+  missing: 'unknown',
+} as const
+function grid() {
+  const values = Array.from({ length: 512 }, (_, i) => 1 + (i % 7))
+  const result = field.tiles(
+    spec,
+    Array.from({ length: 256 }, (_, i) => ({
+      index: [i % 16, Math.floor(i / 16) % 4, Math.floor(i / 64)] as const,
+      values,
+    })),
+  )
+  assert(result.ok)
+  return result.value
+}
+const geometry = (_id: number, position: readonly [number, number, number]) => ({ position, area: 1 })
+const sparse = (x: number): TilePolicy => ({
+  strategy: 'sparse',
+  regions: [{ minimum: [x, -1, -1], maximum: [x + 8, 8, 8] }],
+})
+function close(x: number, y: number, eps = 0) {
+  assert.ok(Math.abs(x - y) <= eps + 1e-10, JSON.stringify({ x, y, eps }))
+}
+test('P1 radiometry uses only radiant area moments and centre quadrature', () => {
+  const t = bandHierarchy(1, () => ({ position: [0, 0, 0], area: 2, radiance: 8 }), options)
+  const mean = t.query(),
+    direction = t.query({ direction: [0, 0, 1] }),
+    wall = t.query({ receiver })
+  assert.deepEqual(
+    [mean.value, mean.unit, direction.value, direction.unit, wall.value, wall.unit],
+    [8, options.unit, 16, 'W/sr', 1, 'W/m^2'],
+  )
+  assert.equal(t.query({ direction: [0, 0, -1] }).value, 0)
+  assert.throws(() => bandHierarchy(1, source, { ...options, unit: 'cd/m2' as typeof options.unit }))
+  assert.throws(() => t.update([{ index: 0, luminance: 7 } as { index: number }]))
+  assert.throws(() => t.update([{ index: 0, radiance: -1 }]))
+  assert.equal(t.revision(), 0)
+  assert.throws(() => t.update([{ index: 0, radiance: 1 }], 1))
+  assert.equal(t.sample(0).radiance, 8)
+})
+
+test('P1 certified cut over 131072 centres, blocked ranges and error refinement', (t) => {
+  const h = bandHierarchy(count, source, options)
+  const visibility = visibilityFrom(receiver.position, [{ minimum: [4, -1, 2], maximum: [257, 1, 2] }])
+  for (const q of [
+    { direction: [0, 0, 1] as const },
+    { receiver, tolerance: 0.005 },
+    { from: 13, to: count - 13 },
+  ]) {
+    const tree = h.query({ ...q, visibility, trace: true }),
+      full = h.query({ ...q, visibility, mode: 'full' })
+    assert.equal(tree.status, 'ready')
+    assert(tree.skipped > 100000)
+    close(tree.value, full.value, tree.error)
+    assert(tree.error <= (q.tolerance ?? 0))
+    const ranges = tree.ranges.sort((a, b) => a.from - b.from)
+    assert.equal(
+      ranges.reduce((total, r) => total + r.to - r.from, 0),
+      tree.skipped,
+    )
+    for (let i = 1; i < ranges.length; i++) assert(ranges[i - 1].to <= ranges[i].from)
+    assert.equal(tree.skipped + tree.evaluated, tree.count)
+    t.diagnostic(
+      JSON.stringify({
+        unit: tree.unit,
+        evaluated: tree.evaluated,
+        skipped: tree.skipped,
+        ranges,
+        observed: Math.abs(tree.value - full.value),
+        bound: tree.error,
+      }),
+    )
+  }
+  const q: HierarchyQuery = { visibility: ({ from, to }) => (to - from === 1 ? from % 2 : null) }
+  const worst = h.query(q)
+  assert.equal(worst.evaluated, count)
+  const short = h.query({ ...q, maxVisits: 2 })
+  assert.equal(short.status, 'unresolved')
+  assert.equal(short.skipped, 0)
+  const profile = 'uneven'
+  const auto = h.query({
+    ...q,
+    mode: 'auto',
+    costs: {
+      profile,
+      full: { profile, cpuMs: 3, gpuMs: 0, setupMs: 0 },
+      tree: { profile, cpuMs: 9, gpuMs: 0, setupMs: 0 },
+    },
+  })
+  assert.equal(auto.mode, 'full')
+  assert.equal(auto.value, worst.value)
+})
+
+test('P1/P3 use changed Field pages, reject stale publications, reenter a moved view and handle blackout', (t) => {
+  const initial = grid()
+  const h = tiledBandHierarchy(initial, options.band, geometry)
+  const view = h.residency(),
+    other = h.residency()
+  assert.equal(h.count, count)
+  const first = view.prepare(sparse(0))
+  assert.equal(first.elements, 512)
+  assert.equal(view.prepare(sparse(0)).incoming, 0)
+  assert.equal(other.prepare(sparse(120)).elements, 512)
+  assert.throws(() => view.prepare(sparse(120), first.bytes))
+  assert.equal(view.query({ from: 1, to: 3 }).value, 2.5)
+  assert.equal(other.query({ from: 1, to: 3 }).reason, 'residency')
+  const page = initial.page(origin)
+  assert(page.ok)
+  const changed = h.edit({
+    scope,
+    unit: options.unit,
+    baseRevision: 5,
+    at: 9,
+    pages: [
+      {
+        index: [0, 0, 0],
+        values: page.value.values.map((x, i) => (i === 16 ? 0 : x)),
+      },
+    ],
+  })
+  assert.equal(changed.fieldWork.cells, 1)
+  assert.equal(changed.work.evaluated, 32)
+  assert.throws(() => view.query())
+  assert.throws(() => other.query())
+  const refresh = view.prepare(sparse(0))
+  assert(refresh.incoming < first.bytes)
+  assert.equal(view.query({ from: 16, to: 17 }).value, 0)
+  const jump = view.prepare(sparse(120))
+  assert.equal(view.query({ from: 16, to: 17 }).reason, 'residency')
+  const off = h.edit({
+    scope,
+    unit: options.unit,
+    baseRevision: 6,
+    at: 10,
+    pages: [{ index: origin, values: Array(512).fill(0) }],
+  })
+  assert.equal(off.work.changed, 511)
+  const back = view.prepare(sparse(0))
+  assert(back.incoming > 0)
+  assert.equal(view.query({ from: 0, to: 512 }).value, 0)
+  assert.throws(() => h.edit({ scope, unit: options.unit, baseRevision: 6, at: 11, pages: [] }))
+  assert.throws(() =>
+    h.edit({
+      scope,
+      unit: options.unit,
+      baseRevision: 7,
+      at: 11,
+      pages: [{ index: origin, values: Array(512).fill(-1) }],
+    }),
+  )
+  assert.equal(h.field.spec.revision, 7)
+  const on = h.edit({
+    scope,
+    unit: options.unit,
+    baseRevision: 7,
+    at: 11,
+    pages: [{ index: origin, values: Array(512).fill(6) }],
+  })
+  assert.equal(on.work.changed, 512)
+  view.prepare(sparse(0))
+  assert.equal(view.query({ from: 0, to: 512 }).value, 6)
+  assert.equal(h.query().value, h.query({ mode: 'full' }).value)
+  h.edit({ scope, unit: options.unit, baseRevision: 8, at: 12, pages: [] })
+  assert.throws(() => view.query())
+  assert.equal(h.query().spec.at, 12)
+  t.diagnostic(
+    JSON.stringify({ first, refresh, jump, back, partial: changed.work, off: off.work, on: on.work }),
+  )
+})
+
+test('P3 rebase of a Field and eye-following pages invalidate previous paths', () => {
+  const tiles = field.tiles({ ...spec, counts: [1, 1, 1], side: 1 }, [{ index: origin, values: [4] }])
+  assert(tiles.ok)
+  const h = tiledBandHierarchy(tiles.value, options.band, geometry)
+  const view = h.residency()
+  const policy = { strategy: 'clipmap', eye: origin, radius: 10 } as const
+  view.prepare(policy)
+  const before = view.query({ receiver })
+  h.edit({ scope, at: 9, baseRevision: 5, unit: options.unit, origin: [0, 0, 5], pages: [] })
+  assert.throws(() => view.query())
+  view.prepare(policy)
+  const after = view.query({ receiver })
+  assert(before.value > 0)
+  assert.equal(after.value, 0)
+  assert.equal(after.spec.originRevision, 1)
+  const wrong = field.tiles({ ...tiles.value.spec, unit: 'W/m^2' }, tiles.value.pages)
+  assert(wrong.ok)
+  assert.throws(() => tiledBandHierarchy(wrong.value, options.band, geometry))
+})

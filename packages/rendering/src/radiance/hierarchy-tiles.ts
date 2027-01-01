@@ -24,7 +24,8 @@ export function residency<T>(
 
   // Positive addresses are summaries. Negative leaf addresses hold source rows.
   // Prepare the whole replacement before retiring the previous cut.
-  function prepare(input: TilePolicy) {
+  function prepare(input: TilePolicy, capacityBytes = Number.MAX_SAFE_INTEGER) {
+    if (!Number.isSafeInteger(capacityBytes) || capacityBytes < 0) invalid('capacity')
     const policy = tilePolicy.parse(input)
     const fresh = new Map<number, Float64Array>()
     let incoming = 0,
@@ -35,6 +36,8 @@ export function residency<T>(
       let page = pages.get(id)
       if (page && changed[Math.abs(id)] <= revision) reused++
       else {
+        // Reserve the replacement before retiring any page from the last valid view.
+        if (bytes + incoming + size * data.BYTES_PER_ELEMENT > capacityBytes) invalid('capacity')
         page = data.slice(offset, offset + size)
         incoming += page.byteLength
       }
@@ -67,6 +70,7 @@ export function residency<T>(
     }
     visit(1, 0, leafSize * leaves, Math.log2(leaves))
     const peak = bytes + incoming
+    if (peak > capacityBytes) invalid('capacity')
     pages = fresh
     bytes = total
     revision = source.revision()
