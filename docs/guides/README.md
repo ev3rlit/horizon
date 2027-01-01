@@ -68,6 +68,7 @@
 - [BASALT REACH · 셰이더 입출력 연결, 슬롯 유지, 이삭과 해안 표현, 이동 중 계측](rendering/basalt.ko.md)
 - [한 장면에서 GPU 실시간 경로 추적과 제작 출력을 바꾸기](rendering/tracing.ko.md)
 - [같은 카메라에서 직접광과 런타임 하이브리드 조명 비교하기](rendering/hybrid-lighting.ko.md)
+- [Virtualized Radiance로 두 창의 밝기와 거울 반사 비교하기](rendering/radiance.ko.md)
 
 ## 월드와 촬영
 
