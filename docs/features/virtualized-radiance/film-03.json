@@ -1,0 +1,624 @@
+{
+  "width": 160,
+  "height": 90,
+  "input": {
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "bounce": [
+      4,
+      3.875,
+      3.75,
+      3.625,
+      3.5,
+      3.375,
+      3.25,
+      3.125,
+      3,
+      2.875,
+      2.75,
+      2.625,
+      2.5,
+      2.375,
+      2.25,
+      2.125,
+      2,
+      1.875,
+      1.75,
+      1.625,
+      1.5,
+      1.375,
+      1.25,
+      1.125,
+      1,
+      0.875,
+      0.75,
+      0.625,
+      0.5,
+      0.375,
+      0.25,
+      0.125
+    ],
+    "shift": 0.17,
+    "shutter": -0.67,
+    "gi": true
+  },
+  "unit": "W/(m^2*sr)",
+  "layout": [
+    "direct",
+    "indirect",
+    "specular",
+    "total"
+  ],
+  "reference": "rectangle-boundary-integral",
+  "sha256": "ff9bb7e07b6091fb19ee669a89242fd129dd8e1eb301e92e895fc771fc5797b0",
+  "runs": [
+    {
+      "spp": 256,
+      "seeds": [
+        1306,
+        1879
+      ],
+      "sha256": [
+        "1b10e4666fb9152fdbe5adef6e7f546fd041cb4a1c96684a8720da1ce59980be",
+        "2d226652b0417b715b36b3b901aa0536227b40e0fcd3d8abeab84134fc5619ee"
+      ],
+      "unresolved": false,
+      "vsClosedForm": [
+        {
+          "pixels": 14400,
+          "direct": {
+            "relativeL1": 0.0000571171207398975,
+            "relativeEnergy": 0.0000011353808222466664,
+            "p95": 0.0001265161465444642,
+            "max": 0.00031326037238466053,
+            "overTolerance": 0,
+            "centroidPixels": 0.000029109041400929223
+          },
+          "indirect": {
+            "relativeL1": 0.000057325515741980424,
+            "relativeEnergy": 0.0000011776719352299249,
+            "p95": 0.000015545234850061762,
+            "max": 0.000033912768197114085,
+            "overTolerance": 0,
+            "centroidPixels": 0.000025358121139204675
+          },
+          "specular": {
+            "relativeL1": 0,
+            "relativeEnergy": 0,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": 0
+          },
+          "total": {
+            "relativeL1": 0.00002367563969119736,
+            "relativeEnergy": 4.93730413431015e-7,
+            "p95": 0.0001346698849219452,
+            "max": 0.0003208066633446638,
+            "overTolerance": 0,
+            "centroidPixels": 0.000010582080448339354
+          },
+          "maxPassError": 1.7763568394002505e-15
+        },
+        {
+          "pixels": 14400,
+          "direct": {
+            "relativeL1": 0.00005728731556263181,
+            "relativeEnergy": 1.8898274697547734e-7,
+            "p95": 0.00012790318986422022,
+            "max": 0.000278955956704352,
+            "overTolerance": 0,
+            "centroidPixels": 0.000004167172693664595
+          },
+          "indirect": {
+            "relativeL1": 0.00005800029351725246,
+            "relativeEnergy": 7.053676619541185e-7,
+            "p95": 0.000015680881870927532,
+            "max": 0.000032486892559607794,
+            "overTolerance": 0,
+            "centroidPixels": 0.00004723745114331357
+          },
+          "specular": {
+            "relativeL1": 0,
+            "relativeEnergy": 0,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": 0
+          },
+          "total": {
+            "relativeL1": 0.000023721676387644423,
+            "relativeEnergy": 3.9556753377274753e-8,
+            "p95": 0.00013737526961854485,
+            "max": 0.00029464207199847436,
+            "overTolerance": 0,
+            "centroidPixels": 0.000002985373201031109
+          },
+          "maxPassError": 1.7763568394002505e-15
+        }
+      ],
+      "between": {
+        "pixels": 14400,
+        "direct": {
+          "relativeL1": 0.0000812944296632694,
+          "relativeEnergy": 0.0000013243650728808492,
+          "p95": 0.00018127902504261328,
+          "max": 0.0004490871650751904,
+          "overTolerance": 0,
+          "centroidPixels": 0.000032681662558518725
+        },
+        "indirect": {
+          "relativeL1": 0.00008150294101785924,
+          "relativeEnergy": 4.723048294959489e-7,
+          "p95": 0.00002212820220551248,
+          "max": 0.000045313382864758944,
+          "overTolerance": 0,
+          "centroidPixels": 0.000021905398902811625
+        },
+        "specular": {
+          "relativeL1": 0,
+          "relativeEnergy": 0,
+          "p95": 0,
+          "max": 0,
+          "overTolerance": 0,
+          "centroidPixels": 0
+        },
+        "total": {
+          "relativeL1": 0.00003368084598348571,
+          "relativeEnergy": 5.332874301085132e-7,
+          "p95": 0.00019493070584797323,
+          "max": 0.0004603952666444311,
+          "overTolerance": 0,
+          "centroidPixels": 0.000010671442888661988
+        },
+        "maxPassError": 1.7763568394002505e-15
+      },
+      "betweenRegions": {
+        "wall": {
+          "pixels": 9400,
+          "direct": {
+            "relativeL1": 0.00008239285888523967,
+            "relativeEnergy": 0.0000012488572659431967,
+            "p95": 0.00017881611795800278,
+            "max": 0.0004490871650751904,
+            "overTolerance": 0,
+            "centroidPixels": 0.0000496956214090259
+          },
+          "indirect": {
+            "relativeL1": 0.00008257079590482454,
+            "relativeEnergy": 4.5589269440354033e-7,
+            "p95": 0.000022193830521377578,
+            "max": 0.000045313382864758944,
+            "overTolerance": 0,
+            "centroidPixels": 0.000035320230310550634
+          },
+          "specular": {
+            "relativeL1": null,
+            "relativeEnergy": null,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": null
+          },
+          "total": {
+            "relativeL1": 0.00007885112441316966,
+            "relativeEnergy": 0.0000011619727009019426,
+            "p95": 0.00019274566767091272,
+            "max": 0.0004603952666444311,
+            "overTolerance": 0,
+            "centroidPixels": 0.00004055461997259609
+          },
+          "maxPassError": 1.1102230246251565e-16
+        },
+        "reflection": {
+          "pixels": 4500,
+          "direct": {
+            "relativeL1": 0.00008001358778506154,
+            "relativeEnergy": 0.0000016700157831595938,
+            "p95": 0.00018724043272932978,
+            "max": 0.0004312608716743327,
+            "overTolerance": 0,
+            "centroidPixels": 0.00005584962910332796
+          },
+          "indirect": {
+            "relativeL1": 0.00008009599698895268,
+            "relativeEnergy": 0.0000015026106742837797,
+            "p95": 0.00002214936981177751,
+            "max": 0.00004142143724408798,
+            "overTolerance": 0,
+            "centroidPixels": 0.000023691376552108776
+          },
+          "specular": {
+            "relativeL1": 0,
+            "relativeEnergy": 0,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": 0
+          },
+          "total": {
+            "relativeL1": 0.00001515632587825955,
+            "relativeEnergy": 3.275818941683807e-7,
+            "p95": 0.0002010865071557788,
+            "max": 0.0004444389185351838,
+            "overTolerance": 0,
+            "centroidPixels": 0.000007979290289055137
+          },
+          "maxPassError": 1.7763568394002505e-15
+        },
+        "shadow": {
+          "pixels": 500,
+          "direct": {
+            "relativeL1": 0.00007315591960475247,
+            "relativeEnergy": 4.725138446221688e-7,
+            "p95": 0.00016742757908305705,
+            "max": 0.00029847274623584497,
+            "overTolerance": 0,
+            "centroidPixels": 0.000027649574341024713
+          },
+          "indirect": {
+            "relativeL1": 0.00007495436610775586,
+            "relativeEnergy": 0.000008461333842353099,
+            "p95": 0.00002081039625331793,
+            "max": 0.00002919269087839349,
+            "overTolerance": 0,
+            "centroidPixels": 0.000008659533473788051
+          },
+          "specular": {
+            "relativeL1": null,
+            "relativeEnergy": null,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": null
+          },
+          "total": {
+            "relativeL1": 0.00007041622647240342,
+            "relativeEnergy": 0.0000013540240747494954,
+            "p95": 0.0001752885020422923,
+            "max": 0.00031135652858793605,
+            "overTolerance": 0,
+            "centroidPixels": 0.000025886722193971793
+          },
+          "maxPassError": 1.1102230246251565e-16
+        },
+        "edge": {
+          "pixels": 200,
+          "direct": {
+            "relativeL1": 0.0000732561374285251,
+            "relativeEnergy": 9.069869597994238e-7,
+            "p95": 0.0001414876851902891,
+            "max": 0.00029847274623584497,
+            "overTolerance": 0,
+            "centroidPixels": 0.00003433534594394564
+          },
+          "indirect": {
+            "relativeL1": 0.00007473898755047964,
+            "relativeEnergy": 0.000007134387833734879,
+            "p95": 0.000020488377399291435,
+            "max": 0.00002894962176590299,
+            "overTolerance": 0,
+            "centroidPixels": 0.00008425237920858851
+          },
+          "specular": {
+            "relativeL1": 0,
+            "relativeEnergy": 0,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": 0
+          },
+          "total": {
+            "relativeL1": 0.000024239410474055044,
+            "relativeEnergy": 6.73769878545713e-9,
+            "p95": 0.00015423682882165224,
+            "max": 0.00031135652858793605,
+            "overTolerance": 0,
+            "centroidPixels": 0.000013407665552787257
+          },
+          "maxPassError": 8.881784197001252e-16
+        }
+      }
+    },
+    {
+      "spp": 1024,
+      "seeds": [
+        1306,
+        1879
+      ],
+      "sha256": [
+        "f8b854d8c2cfd73d762fa23dff97fc3e10ebfe9d030b72abcc62a2735bff60f2",
+        "d8f701c587b212703d97148c5d7ac5ca3c8387c944c1c143e3cadeb103f45791"
+      ],
+      "unresolved": false,
+      "vsClosedForm": [
+        {
+          "pixels": 14400,
+          "direct": {
+            "relativeL1": 0.000007141306137022354,
+            "relativeEnergy": 8.590665734095972e-8,
+            "p95": 0.000015694892035567065,
+            "max": 0.00004015126667389346,
+            "overTolerance": 0,
+            "centroidPixels": 7.337894194299996e-7
+          },
+          "indirect": {
+            "relativeL1": 0.000007188990425660683,
+            "relativeEnergy": 6.120381749184635e-8,
+            "p95": 0.0000019531080357321207,
+            "max": 0.0000041381703694415295,
+            "overTolerance": 0,
+            "centroidPixels": 0.000003010905669594669
+          },
+          "specular": {
+            "relativeL1": 0,
+            "relativeEnergy": 0,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": 0
+          },
+          "total": {
+            "relativeL1": 0.000002953960893754172,
+            "relativeEnergy": 3.024953116856615e-8,
+            "p95": 0.000016781943521948506,
+            "max": 0.000043832628853879285,
+            "overTolerance": 0,
+            "centroidPixels": 3.8882562061675816e-7
+          },
+          "maxPassError": 1.7763568394002505e-15
+        },
+        {
+          "pixels": 14400,
+          "direct": {
+            "relativeL1": 0.000007203379408621233,
+            "relativeEnergy": 8.498516413660896e-8,
+            "p95": 0.000015919941909858792,
+            "max": 0.000032884598840321466,
+            "overTolerance": 0,
+            "centroidPixels": 0.000005793171445270008
+          },
+          "indirect": {
+            "relativeL1": 0.000007189368442795016,
+            "relativeEnergy": 9.143318114045378e-8,
+            "p95": 0.0000019554594862247754,
+            "max": 0.000004217636002959435,
+            "overTolerance": 0,
+            "centroidPixels": 0.0000011256784827379835
+          },
+          "specular": {
+            "relativeL1": 0,
+            "relativeEnergy": 0,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": 0
+          },
+          "total": {
+            "relativeL1": 0.0000029801325259638737,
+            "relativeEnergy": 3.711176819298637e-8,
+            "p95": 0.000017079796198027353,
+            "max": 0.000035217403263620994,
+            "overTolerance": 0,
+            "centroidPixels": 0.0000023014867885330055
+          },
+          "maxPassError": 1.7763568394002505e-15
+        }
+      ],
+      "between": {
+        "pixels": 14400,
+        "direct": {
+          "relativeL1": 0.000010060365908238056,
+          "relativeEnergy": 1.7089180679682478e-7,
+          "p95": 0.000022171897598122214,
+          "max": 0.00005539016256528306,
+          "overTolerance": 0,
+          "centroidPixels": 0.0000064834110656429355
+        },
+        "indirect": {
+          "relativeL1": 0.000010168294674736672,
+          "relativeEnergy": 3.022936549875999e-8,
+          "p95": 0.000002753540069427851,
+          "max": 0.000006090718872184264,
+          "overTolerance": 0,
+          "centroidPixels": 0.0000032441067519640984
+        },
+        "specular": {
+          "relativeL1": 0,
+          "relativeEnergy": 0,
+          "p95": 0,
+          "max": 0,
+          "overTolerance": 0,
+          "centroidPixels": 0
+        },
+        "total": {
+          "relativeL1": 0.000004169638141665733,
+          "relativeEnergy": 6.736129732390485e-8,
+          "p95": 0.000023728311052906292,
+          "max": 0.000060725998327626485,
+          "overTolerance": 0,
+          "centroidPixels": 0.00000256041490234701
+        },
+        "maxPassError": 1.7763568394002505e-15
+      },
+      "betweenRegions": {
+        "wall": {
+          "pixels": 9400,
+          "direct": {
+            "relativeL1": 0.000010145650813608124,
+            "relativeEnergy": 1.822740152981828e-7,
+            "p95": 0.00002203247637089234,
+            "max": 0.0000449264871907884,
+            "overTolerance": 0,
+            "centroidPixels": 0.000003524755660354678
+          },
+          "indirect": {
+            "relativeL1": 0.000010205983654049567,
+            "relativeEnergy": 1.4642450583517691e-8,
+            "p95": 0.0000027091674262985643,
+            "max": 0.000006030366031570256,
+            "overTolerance": 0,
+            "centroidPixels": 0.000005022733831435202
+          },
+          "specular": {
+            "relativeL1": null,
+            "relativeEnergy": null,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": null
+          },
+          "total": {
+            "relativeL1": 0.00000969890784203327,
+            "relativeEnergy": 1.6390674493075542e-7,
+            "p95": 0.0000235927113513279,
+            "max": 0.000049359023615247466,
+            "overTolerance": 0,
+            "centroidPixels": 0.000002885515035543963
+          },
+          "maxPassError": 1.1102230246251565e-16
+        },
+        "reflection": {
+          "pixels": 4500,
+          "direct": {
+            "relativeL1": 0.000010011862376392969,
+            "relativeEnergy": 1.0390844747310329e-7,
+            "p95": 0.00002282398763353566,
+            "max": 0.00005539016256528306,
+            "overTolerance": 0,
+            "centroidPixels": 0.000013117439874107206
+          },
+          "indirect": {
+            "relativeL1": 0.000010203304893631444,
+            "relativeEnergy": 8.598247745196007e-9,
+            "p95": 0.0000028350760924306107,
+            "max": 0.000006090718872184264,
+            "overTolerance": 0,
+            "centroidPixels": 0.000005286725846468889
+          },
+          "specular": {
+            "relativeL1": 0,
+            "relativeEnergy": 0,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": 0
+          },
+          "total": {
+            "relativeL1": 0.0000019052177671718308,
+            "relativeEnergy": 1.8189758593071167e-8,
+            "p95": 0.000024387179434981476,
+            "max": 0.000060725998327626485,
+            "overTolerance": 0,
+            "centroidPixels": 0.000002411299090210859
+          },
+          "maxPassError": 1.7763568394002505e-15
+        },
+        "shadow": {
+          "pixels": 500,
+          "direct": {
+            "relativeL1": 0.00000896247376575588,
+            "relativeEnergy": 5.778609648108518e-7,
+            "p95": 0.00002000388126199848,
+            "max": 0.00003730864199158468,
+            "overTolerance": 0,
+            "centroidPixels": 0.00001144592162576689
+          },
+          "indirect": {
+            "relativeL1": 0.000009178840361695817,
+            "relativeEnergy": 6.575150155256567e-7,
+            "p95": 0.0000024960722550676495,
+            "max": 0.000003992624202892037,
+            "overTolerance": 0,
+            "centroidPixels": 0.000004214680757792552
+          },
+          "specular": {
+            "relativeL1": null,
+            "relativeEnergy": null,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": null
+          },
+          "total": {
+            "relativeL1": 0.00000852108054539382,
+            "relativeEnergy": 5.866502050574766e-7,
+            "p95": 0.00002112964074285628,
+            "max": 0.00003824191393286824,
+            "overTolerance": 0,
+            "centroidPixels": 0.0000106162552045333
+          },
+          "maxPassError": 1.1102230246251565e-16
+        },
+        "edge": {
+          "pixels": 200,
+          "direct": {
+            "relativeL1": 0.000008708739214574915,
+            "relativeEnergy": 2.250232830503305e-7,
+            "p95": 0.00002000388126199848,
+            "max": 0.00003345413879485282,
+            "overTolerance": 0,
+            "centroidPixels": 0.00002408696426275193
+          },
+          "indirect": {
+            "relativeL1": 0.00000895177066406039,
+            "relativeEnergy": 4.881501036933567e-7,
+            "p95": 0.000002871721182948206,
+            "max": 0.0000036392617578095976,
+            "overTolerance": 0,
+            "centroidPixels": 0.000030397345071609945
+          },
+          "specular": {
+            "relativeL1": 0,
+            "relativeEnergy": 0,
+            "p95": 0,
+            "max": 0,
+            "overTolerance": 0,
+            "centroidPixels": 0
+          },
+          "total": {
+            "relativeL1": 0.0000028607871745271082,
+            "relativeEnergy": 5.023831150780168e-8,
+            "p95": 0.000020857485522718378,
+            "max": 0.000035757143963977,
+            "overTolerance": 0,
+            "centroidPixels": 0.000008259063021095914
+          },
+          "maxPassError": 8.881784197001252e-16
+        }
+      }
+    }
+  ]
+}
