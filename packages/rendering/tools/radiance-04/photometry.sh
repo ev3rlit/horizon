@@ -3,10 +3,10 @@
 set -euo pipefail
 for i in 1 2 3; do
 node --import tsx --input-type=module - "$i" <<'NODE'
-import {hierarchy} from '@everlight/rendering/radiance'
+import * as radiance from '@everlight/rendering/radiance'
 const trial=+process.argv[2]
 for (const route of trial===2?['axis','row']:['row','axis']) {
-  const h=hierarchy(12,i=>({position:[i,0,0],area:1,luminance:1}),{leafSize:4})
+  const h=radiance.hierarchy(12,i=>({position:[i,0,0],area:1,luminance:1}),{leafSize:4})
   const publish=()=>{ if (h.revision()===0) h.update([{index:0,luminance:44}]) }
   const v=[0,0,0]; if (route==='axis') Object.defineProperty(v,0,{get(){publish();return 7}})
   let stale=false
