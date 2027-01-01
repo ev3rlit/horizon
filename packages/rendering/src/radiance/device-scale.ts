@@ -3,6 +3,34 @@ import { EngineFault, type TiledField } from '../engine'
 import { createRaster, editRaster, fieldHost, rasterFeature } from '../features/field'
 import { u32 } from '../ir/build'
 import { render } from '../render'
+import type { Budget } from '../representation/planner'
+import { select, type HierarchyCosts } from './hierarchy-plan'
+
+/** Compare measurements of the same equal-weight workload at pass creation.
+ * The tree route uses the zero-level tile summaries. Byte budgets include
+ * padded inputs and transient reduction textures, excluding the shared Field. */
+export type TiledBandOptions =
+  | { mode?: 'full' | 'summaries'; maxBytes?: number }
+  | {
+      mode: 'auto'
+      costs: HierarchyCosts
+      budget: Omit<Budget, 'profile' | 'automatic'>
+    }
+
+function storage(cells: number, pages: number, full: boolean) {
+  const columns = Math.max(2, full ? cells : pages),
+    rows = Math.max(2, full ? pages : 1)
+  const uploadBytes = columns * rows * 4
+  return {
+    columns,
+    rows,
+    payload: {
+      uploadBytes,
+      hostBytes: uploadBytes,
+      workBytes: uploadBytes + 16 * (1 + (full ? pages : 0)),
+    },
+  }
+}
 
 const input = 'radiance.tiles.source'
 const intermediate = 'radiance.tiles.pages'
@@ -36,24 +64,43 @@ function meanStage(from: string, to: string, count: number, rows: number) {
 /** Read the mean over all cells, including dark cells. All cells must have
  * the same angular weight. This summary cannot answer mirror or wall queries.
  * Own the edit chain so a delta can never be applied to an unrelated base. */
-export function tiledBandPass(
-  initial: TiledField,
-  band: string,
-  options: { mode?: 'full' | 'summaries'; maxBytes?: number } = {},
-) {
+export function tiledBandPass(initial: TiledField, band: string, options: TiledBandOptions = {}) {
   const { side, counts, unit } = initial.spec
-  const mode = options.mode ?? 'full',
-    full = mode === 'full'
   const cells = side ** 3,
     pages = counts[0] * counts[1] * counts[2]
-  const columns = Math.max(2, full ? cells : pages),
-    rows = Math.max(2, full ? pages : 1)
-  const bytes = columns * rows * 4 + 16 * (1 + (full ? pages : 0))
-  const budget = options.maxBytes ?? 64 * 1024 * 1024
-  if (!band.trim() || unit !== 'W/(m^2*sr)' || (!full && mode !== 'summaries'))
-    throw RangeError('Invalid band or representation')
-  if (!Number.isSafeInteger(budget) || bytes > budget || cells > 8192 || pages > 8192)
+  const count = cells * pages
+  const budget =
+    options.mode === 'auto' ? options.budget.deviceBytes : (options.maxBytes ?? 64 * 1024 * 1024)
+  if (!band.trim() || unit !== 'W/(m^2*sr)') throw RangeError('Invalid band or representation')
+  if (!Number.isSafeInteger(budget) || cells > 8192 || pages > 8192)
     throw RangeError('Unsupported tile budget')
+  const raw = storage(cells, pages, true),
+    summaries = storage(cells, pages, false)
+  const mode =
+    options.mode === 'auto'
+      ? select(
+          options.costs,
+          {
+            revision: initial.spec.revision,
+            from: 0,
+            to: count,
+            count,
+            leafSize: cells,
+            maxVisits: count,
+          },
+          { budget: options.budget, full: raw.payload, tree: summaries.payload },
+        ) === 'full'
+        ? 'full'
+        : 'summaries'
+      : (options.mode ?? 'full')
+  const full = mode === 'full'
+  const {
+    columns,
+    rows,
+    payload: { workBytes: bytes },
+  } = full ? raw : summaries
+  if ((!full && mode !== 'summaries') || bytes > budget)
+    throw RangeError('Unsupported tile budget or representation')
   if (initial.spec.missing === 'unknown' && initial.pages.length !== pages)
     throw RangeError('Incomplete tile coverage')
   const address = ([x, y, z]: readonly number[]) => x + counts[0] * (y + counts[1] * z)

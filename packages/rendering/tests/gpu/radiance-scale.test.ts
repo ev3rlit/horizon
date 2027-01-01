@@ -48,14 +48,48 @@ test('Incompatible units, incomplete coverage, byte budgets, stale frames and ne
 for (const backend of ['webgpu', 'webgl2'] as const)
   test('131072 radiance cells, page edits and GPU readback on ' + backend, async (t) => {
     const reports = await withGpuPage(entry, async (page) => {
-      const results = []
+      const results: Awaited<ReturnType<Scope['tileMean']>>[] = []
       for (const mode of ['full', 'summaries'] as const)
         results.push(
           await page.evaluate(
-            ({ api, method }) => (globalThis as unknown as Scope).tileMean(api, method),
+            ({ api, method }) => (globalThis as unknown as Scope).tileMean(api, { mode: method }),
             { api: backend, method: mode },
           ),
         )
+      // Fit the steady-state device cost on these two runs. The selected
+      // document must work on a fresh device, including its initial upload.
+      const profile = backend + '.131072.fhd.mean'
+      const measure = (run: (typeof results)[number]) => {
+        const warmed = run.frames.slice(1)
+        const median = (values: number[]) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)]
+        const gpu = warmed.map((f) => f.gpuMs)
+        if (!gpu.every((ms): ms is number => typeof ms === 'number' && Number.isFinite(ms)))
+          throw Error('Missing GPU measurement')
+        return {
+          profile,
+          setupMs: run.setupMs,
+          cpuMs: median(
+            warmed.map((f) => {
+              if (f.cpuMs === null) throw Error('Missing CPU measurement')
+              return f.cpuMs + f.prepMs
+            }),
+          ),
+          gpuMs: median(gpu),
+        }
+      }
+      const costs = { profile, full: measure(results[0]), tree: measure(results[1]) }
+      const selected = await page.evaluate(
+        ({ api, costs }) =>
+          (globalThis as unknown as Scope).tileMean(api, {
+            mode: 'auto',
+            costs,
+            budget: { deviceBytes: 528400, bottleneck: 'gpuMs' },
+          }),
+        { api: backend, costs },
+      )
+      if (costs.tree.gpuMs !== costs.full.gpuMs)
+        assert.equal(selected.mode, costs.tree.gpuMs < costs.full.gpuMs ? 'summaries' : 'full')
+      results.push(selected)
       return results
     })
     t.diagnostic(JSON.stringify(reports))

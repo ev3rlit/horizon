@@ -1,6 +1,6 @@
 import { observation } from '../engine'
 import { compile, direct } from '../representation/contract'
-import { plan, type Measurement } from '../representation/planner'
+import { plan, type Measurement, type Budget } from '../representation/planner'
 import { invalid } from './hierarchy-store'
 
 /** Measurements must be comparable costs of the same query at the same quality. */
@@ -34,7 +34,12 @@ type Work = {
   leafSize: number
   maxVisits: number
 }
-export function select(costs: HierarchyCosts, work: Work) {
+type Payload = { workBytes: number; hostBytes: number; uploadBytes: number }
+export function select(
+  costs: HierarchyCosts,
+  work: Work,
+  device?: { budget: Budget; full: Payload; tree: Payload },
+) {
   if (!costs.profile || (costs.previous !== undefined && !methods.includes(costs.previous)))
     invalid('profile')
   const local = { scope: 'radiance.policy', generation: 1 }
@@ -57,7 +62,8 @@ export function select(costs: HierarchyCosts, work: Work) {
   )
   if (!read.ok) invalid('policy')
   try {
-    const feasible = work.maxVisits < work.to - work.from ? (['tree'] as const) : methods
+    const candidates = work.maxVisits < work.to - work.from ? (['tree'] as const) : methods
+    const feasible = candidates.filter((method) => !device || costs[method]?.profile === costs.profile)
     const choice = plan(
       registry,
       read.value,
@@ -67,10 +73,16 @@ export function select(costs: HierarchyCosts, work: Work) {
           demand: 'integral',
           previous: feasible.length === 1 ? undefined : costs.previous,
           remaining: costs.remaining,
-          routes: feasible.map((offer) => ({ offer, measurement: costs[offer] })),
+          routes: feasible.map((offer) => ({ offer, ...device?.[offer], measurement: costs[offer] })),
         },
       ],
-      { deviceBytes: 0, automatic: true, profile: costs.profile, bottleneck: 'cpuMs' },
+      {
+        deviceBytes: 0,
+        bottleneck: device ? 'gpuMs' : 'cpuMs',
+        ...device?.budget,
+        automatic: true,
+        profile: costs.profile,
+      },
     )
     const method = choice.current?.choices[0].offer
     if (method !== 'tree' && method !== 'full') invalid('policy')

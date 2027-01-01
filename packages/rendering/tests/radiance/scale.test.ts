@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import * as field from 'everlight-engine/field'
 import {
   bandHierarchy,
+  tiledBandPass,
+  type TiledBandOptions,
   visibilityFrom,
   type BandElement,
   type HierarchyQuery,
@@ -303,4 +305,27 @@ test('P4 reentrant clock-only commits cannot overtake a geometry patch or replac
     assert.equal(h.field.spec.at, 9)
     assert.equal(h.query().value, 2)
   }
+})
+
+test('P4 tile passes choose only measured device routes fitting cold transfer, timings and padded storage', () => {
+  const field = grid()
+  const profile = 'metal.fullhd.8cubed'
+  const costs = {
+    profile,
+    full: { profile, cpuMs: 2, gpuMs: 0.5, setupMs: 0 },
+    tree: { profile, cpuMs: 1, gpuMs: 1, setupMs: 0 },
+  }
+  const auto = { mode: 'auto', costs, budget: { deviceBytes: 528400 } } as const
+  const prepare = (budget: Extract<TiledBandOptions, { mode: 'auto' }>['budget']) =>
+    tiledBandPass(field, options.band, { ...auto, budget })
+  assert.equal(prepare(auto.budget).mode, 'full')
+  assert.equal(prepare({ ...auto.budget, bottleneck: 'cpuMs' }).mode, 'summaries')
+  assert.equal(prepare({ ...auto.budget, uploadBytes: 2048 }).mode, 'summaries')
+  assert.equal(prepare({ ...auto.budget, hostBytes: 2048 }).mode, 'summaries')
+  assert.equal(prepare({ deviceBytes: 2064 }).bytes, 2064)
+  assert.throws(() => prepare({ deviceBytes: 2063 }))
+  assert.throws(() => prepare({ ...auto.budget, gpuMs: 0.25 }))
+  assert.throws(() =>
+    tiledBandPass(field, options.band, { ...auto, costs: { ...costs, profile: 'another device' } }),
+  )
 })

@@ -4,9 +4,9 @@ import { createWebGPUDevice } from '../../src/device/webgpu'
 import { frame, present, simpleToneMap, surfaces } from '../../src/features'
 import { render } from '../../src/render'
 import { createRenderer, sceneData, sceneHost, inspectRender } from '../../src/host'
-import { tiledBandPass } from '../../src/radiance/device-scale'
+import { tiledBandPass, type TiledBandOptions } from '../../src/radiance/device-scale'
 
-async function run(backend: 'webgpu' | 'webgl2', mode: 'full' | 'summaries') {
+async function run(backend: 'webgpu' | 'webgl2', options: TiledBandOptions) {
   const scope = { id: 'Room', generation: 1 }
   const unit = 'W/(m^2*sr)'
   const pages = Array.from({ length: 256 }, (_, i) => ({
@@ -30,7 +30,7 @@ async function run(backend: 'webgpu' | 'webgl2', mode: 'full' | 'summaries') {
     pages,
   )
   if (!initial.ok) throw Error(initial.error.code)
-  const pass = tiledBandPass(initial.value, 'visible.500-600nm.v1', { mode })
+  const pass = tiledBandPass(initial.value, 'visible.500-600nm.v1', options)
   const setupMs = performance.now() - start
   const canvas = document.createElement('canvas')
   canvas.width = 1920
@@ -129,7 +129,7 @@ async function run(backend: 'webgpu' | 'webgl2', mode: 'full' | 'summaries') {
         estimatedBytes: memory.estimatedBytes,
       })
     }
-    return { backend, mode, setupMs, bytes: pass.bytes, frames }
+    return { backend, mode: pass.mode, requested: options.mode, setupMs, bytes: pass.bytes, frames }
   } finally {
     renderer.dispose()
     device.dispose()
