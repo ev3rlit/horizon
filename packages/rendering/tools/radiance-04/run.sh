@@ -22,6 +22,7 @@ for trial in 1 2 3; do
   phases=(motion still)
   courses=(descent turn district blackout)
   storage=(retain discard)
+  lifetimes=(idle hold reopen)
   methods=(full summaries mean)
   sizes=(1000 10000 100000 110000 1000000 10000000)
   applications=(editor standalone)
@@ -31,6 +32,7 @@ for trial in 1 2 3; do
     courses=(blackout district turn descent)
     sizes=(10000000 1000000 110000 100000 10000 1000)
     storage=(discard retain)
+    lifetimes=(reopen hold idle)
     methods=(mean summaries full)
     applications=(standalone editor)
   fi
@@ -39,6 +41,12 @@ for trial in 1 2 3; do
       measure "$out/generation-$trial.json" node_ts "$scripts/generation.ts" "$trial" ;;
     profile)
       measure "$out/profile-$trial.json" node_ts "$scripts/profile.ts" "$trial" ;;
+    retention)
+      for api in "${apis[@]}"; do
+        for action in "${lifetimes[@]}"; do
+          measure "$out/retention-$api-$trial-$action.json" node_ts "$scripts/retention.ts" "$api" "$trial" "$action"
+        done
+      done ;;
     lifetime)
       for api in "${apis[@]}"; do
         measure "$out/lifetime-$api-$trial.json" node_ts "$scripts/lifetime.ts" "$api" "$trial"
@@ -48,11 +56,28 @@ for trial in 1 2 3; do
       for api in "${apis[@]}"; do
         measure "$out/trace/$api-$trial-trace.done" node_ts "$tools/radiance-continuous.ts" "$api" "$trial" "$out/trace" trace
       done ;;
-    foreground)
+    foreground|replacement|contest)
+      routes=(default)
+      if test "$1" = replacement; then routes=(replace); fi
+      if test "$1" = contest; then
+        case "$trial" in
+          1) routes=(default patch replace) ;;
+          2) routes=(replace default patch) ;;
+          3) routes=(patch replace default) ;;
+        esac
+      fi
       for api in "${apis[@]}"; do
         for host in "${applications[@]}"; do
           for course in "${courses[@]}"; do
-            measure "$out/foreground-$api-$trial-$host-$course.json" node_ts "$scripts/hosts.ts" "$api" "$trial" "$host" motion "$course"
+            for route in "${routes[@]}"; do
+              target=foreground-$api-$trial-$host-$course.json
+              if test "$route" = default; then
+                measure "$out/$target" node_ts "$scripts/hosts.ts" "$api" "$trial" "$host" motion "$course"
+              else
+                mkdir -p "$out/$route"
+                measure "$out/$route/$target" node_ts "$scripts/hosts.ts" "$api" "$trial" "$host" motion "$course" "$route"
+              fi
+            done
           done
         done
       done ;;

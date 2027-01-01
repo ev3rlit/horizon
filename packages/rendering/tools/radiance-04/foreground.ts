@@ -70,7 +70,7 @@ function observer() {
   }
 }
 // Keep a fresh owner for the scored run. Never mix training with RAF intervals.
-export function prepare(course: Course, trial: number) {
+export function prepare(course: Course, trial: number, fixed?: Route) {
   const begin = performance.now()
   const control = observer()
   const {
@@ -97,12 +97,12 @@ export function prepare(course: Course, trial: number) {
   }
   const trained = performance.now()
   const observe = observer()
-  const setup = { trainingMs: trained - begin, buildMs: performance.now() - trained, samples }
+  const setup = { trainingMs: trained - begin, buildMs: performance.now() - trained, samples, fixed }
   return {
     setup,
     step(tick: number) {
       const { frame, changed, eye, direction } = command(course, tick)
-      return observe(frame, changed, eye, direction, 'patch')
+      return observe(frame, changed, eye, direction, tick && fixed ? fixed : 'patch')
     },
   }
 }

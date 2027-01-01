@@ -19,6 +19,8 @@ type Host = typeof globalThis & {
 
 const [api, trial, host, kind] = process.argv.slice(2)
 const course = process.argv[6] as Course | undefined
+const fixed = process.argv[7] as 'patch' | 'replace' | undefined
+assert(fixed === undefined || (course && (fixed === 'patch' || fixed === 'replace')))
 assert(course === undefined || (kind === 'motion' && courses.includes(course)))
 assert(api === 'webgpu' || api === 'webgl2')
 assert(['1', '2', '3'].includes(trial))
@@ -91,12 +93,12 @@ await withGpuLock(async () => {
       assert(box && box.width === 1920 && box.height === 1080)
       const result = await within('viewer frames', 92000, () =>
         canvas.evaluate(
-          async (node, { kind, course, trial }) => {
+          async (node, { kind, course, trial, fixed }) => {
             const canvas = node as HTMLCanvasElement
             const first = JSON.parse(canvas.dataset.receipt!) as Receipt
             const rows: Submission[] = []
             const { stream, prepare } = globalThis as Host
-            const driver = course ? prepare!(course, trial) : undefined
+            const driver = course ? prepare!(course, trial, fixed) : undefined
             const observations: ReturnType<Driver['step']>[] = []
             const heap = performance as Performance & { memory?: { usedJSHeapSize: number } }
             for (let i = 0; ; i++) {
@@ -127,7 +129,7 @@ await withGpuLock(async () => {
               ...(driver ? { observations, setup: driver.setup } : {}),
             }
           },
-          { kind, course, trial: Number(trial) },
+          { kind, course, trial: Number(trial), fixed },
         ),
       )
       assert.equal(result.ratio, 1)

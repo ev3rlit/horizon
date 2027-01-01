@@ -82,7 +82,6 @@ const summaries = cohorts.map(({ api, host, course }) => {
     origins.add(r.timeOrigin)
     sessions.add(r.session)
     assert(r.fixture && r.browser && r.movement)
-    versions.add([r.fixture, r.movement, r.browser].join('/'))
     const frames = r.rows
     assert.equal(sha(JSON.stringify(frames.map((x) => x.tick))), r.inputHash)
     assert.equal(sha(JSON.stringify(frames.map((x) => command(course, x.tick)))), r.commands)
@@ -102,6 +101,9 @@ const summaries = cohorts.map(({ api, host, course }) => {
     const extent = course === 'district' ? 1000 : course === 'blackout' ? 100000 : 0
     const samples = r.setup.samples
     assert.equal(samples.length, extent ? 32 : 16)
+    const fixed = r.setup.fixed
+    assert(fixed === undefined || fixed === 'patch' || fixed === 'replace')
+    versions.add([r.fixture, r.movement, r.browser, fixed].filter(Boolean).join('/'))
     for (const [tick, x] of r.observations.entries()) {
       const ref = expected(course, tick)
       const error = Math.abs(x.value - ref.value)
@@ -110,6 +112,7 @@ const summaries = cohorts.map(({ api, host, course }) => {
       if (!ref.active) assert.equal(x.value, 0)
       worst = Math.max(worst, error)
       const affected = !tick ? 0 : 10000 + (tick % 18 === 9 ? extent : 0)
+      assert.equal(x.method, tick && fixed ? fixed : 'patch')
       assert.equal(x.revision, tick)
       assert.equal(x.evaluated + x.skipped, 110000)
       assert.equal(x.changed, x.method === 'replace' ? 110000 : affected)
@@ -127,6 +130,18 @@ const summaries = cohorts.map(({ api, host, course }) => {
     return {
       trial: r.trial,
       session: r.session,
+      fixed: fixed ?? null,
+      fixture: r.fixture,
+      commands: r.commands,
+      browser: r.browser,
+      movement: r.movement,
+      inputHash: r.inputHash,
+      trainingPatch: median(
+        samples.filter((s) => !s.warm && s.method === 'patch').map((s) => s.totalMs),
+      ),
+      trainingReplace: median(
+        samples.filter((s) => !s.warm && s.method === 'replace').map((s) => s.totalMs),
+      ),
       build: r.setup.buildMs,
       training: r.setup.trainingMs,
       normal: stats(normal),
