@@ -1,4 +1,5 @@
 import { openScene, type Edit } from './scene'
+import { retireCanvas } from './canvas'
 import './viewer.css'
 
 /** The same editable fixture runs in the editor's sample list and as a standalone app. */
@@ -40,7 +41,22 @@ export async function openBand(root: HTMLElement, editor = false) {
       b.disabled = value
     })
   busy(true)
-  const scene = await openScene(app.querySelector('canvas')!, backend, initial)
+  const canvas = app.querySelector('canvas')!
+  let scene: Awaited<ReturnType<typeof openScene>>
+  function dispose() {
+    if (disposed) return
+    disposed = true
+    for (const button of buttons) button.onclick = null
+    try {
+      scene?.dispose()
+    } finally {
+      retireCanvas(canvas, backend)
+    }
+  }
+  function close() {
+    dispose()
+    app.remove()
+  }
   async function update(next?: Edit) {
     busy(true)
     try {
@@ -61,9 +77,10 @@ export async function openBand(root: HTMLElement, editor = false) {
     }
   }
   try {
+    scene = await openScene(canvas, backend, initial)
     await update()
   } catch (e) {
-    scene.dispose()
+    close()
     throw e
   }
   for (const button of buttons)
@@ -77,11 +94,7 @@ export async function openBand(root: HTMLElement, editor = false) {
             : action === 'blackout'
               ? { ...state, left: 0, right: 0 }
               : initial
-      void update(next).catch(() => scene.dispose())
+      void update(next).catch(dispose)
     }
-  return () => {
-    disposed = true
-    scene.dispose()
-    app.remove()
-  }
+  return close
 }

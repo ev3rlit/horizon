@@ -12,6 +12,7 @@ import { opticalScreenPass } from '../../src/radiance/device-screen-medium'
 import type { OpticalMedium } from '../../src/radiance/transport-medium'
 import { planeScreenPass, type ScreenExposure } from '../../src/radiance/device-screen'
 import type { RenderWorld } from '../../src/scene/types'
+import { retireCanvas } from '../../../../examples/rendering/radiance-band/canvas'
 
 const band = '500-600nm',
   unit = 'W/(m^2*sr)',
@@ -154,18 +155,28 @@ async function openScreen(
   canvas.width = screen.width
   canvas.height = screen.height
   document.body.replaceChildren(canvas)
-  const device =
-    api === 'webgpu'
-      ? await createWebGPUDevice({ canvas, debug: diagnostic })
-      : await createWebGL2Device({ canvas, debug: diagnostic })
-  const renderer = createRenderer({ device, modules: [sceneHost(), pass.host] })
+  let device: Awaited<ReturnType<typeof createWebGPUDevice | typeof createWebGL2Device>>
+  let renderer: ReturnType<typeof createRenderer>
+  let closed = false
   function dispose() {
-    source.release()
-    grant.revoke()
-    renderer.dispose()
-    device.dispose()
+    if (closed) return
+    closed = true
+    try {
+      source.release()
+      grant.revoke()
+      renderer?.dispose()
+      device?.dispose()
+    } finally {
+      retireCanvas(canvas, api)
+      canvas.remove()
+    }
   }
   try {
+    device =
+      api === 'webgpu'
+        ? await createWebGPUDevice({ canvas, debug: diagnostic })
+        : await createWebGL2Device({ canvas, debug: diagnostic })
+    renderer = createRenderer({ device, modules: [sceneHost(), pass.host] })
     const preview = render.feature(
       'lab.preview',
       { category: 'debug', description: 'Full-screen band.' },
