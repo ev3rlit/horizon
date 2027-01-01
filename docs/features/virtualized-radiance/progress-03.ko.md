@@ -2,13 +2,13 @@
 
 2027-01-01 · 기존 `virtualized-radiance-03` 워크트리 · [설계](contract.ko.md) · [계획](development.ko.md) · [인수 기준](acceptance.ko.md) · [실행 가이드](../../guides/rendering/radiance.ko.md)
 
-**P0~P4를 독립 기준 장면과 합성 입력으로 연결했다.** 두 창의 점등 위치만 바꾸면 원경 평균은 5로 유지되고 거울은 10에서 0으로 변한다. 같은 규칙을 두 전시장에 적용하고 13만 개 이상의 원천에서 집계와 개별 계산을 비교했다. 전체 화면의 방향별 광수송과 GI를 대규모 입력과 함께 측정한 근거는 부족하다. 원래 인수 기준의 전체 통과 판정은 미완료다.
+**P0~P4를 독립 기준 장면과 합성 입력으로 연결했다.** 두 창의 점등 위치만 바꾸면 원경 평균은 5로 유지되고 거울은 10에서 0으로 변한다. 같은 규칙을 두 전시장에 적용하고 13만 개 이상의 원천에서 집계와 개별 계산을 비교했다. 후속 구현에서 [FHD 수광면과 GI](screen-03.ko.md)를 한 판으로 계산하고, [전체 픽셀을 해석해와 대조](screen-film-03.ko.md)했다. [장치 손실](recovery-03.ko.md), [에디터와 독립 실행 편집](screen-hosts-03.ko.md), [연속 제출](continuous-03.ko.md)도 검증했다. [후속 회귀와 판정 범위](#closure)에 완료와 미판정을 구분했다.
 
 [제안 원문](original.ko.md)과 [단위 결정](proposal.ko.md#field-review), [첫 리뷰](review.ko.md), [이전 검산](verification.ko.md), [단일 대역 기준](acceptance.ko.md#band-results)을 유지했다. [서울 원본](references/seoul-panorama.png)과 [공간 설계](seoul-space.ko.md), [치수](seoul-dimensions.ko.md)는 보존했다. 서울 지형·건물·도로를 만들거나 복원하지 않았다. S01·S02의 서울 시각 판정은 요청에 따라 보류했다. 04와 05는 시작하지 않았다.
 
 ## 변경과 진행 순서
 
-기준은 Virtualized Field가 들어온 `544d7c20`이다. 직전 작업의 소스, 시험, 설계와 레퍼런스를 `abd9ffbb`에서 먼저 보존했다. 표의 건수는 각 시점에 실행한 관련 시험이다. 마지막 회귀는 엔진·CPU 301건, 네이티브 장치 99건, CLI 4건을 통과했고 실패·취소·건너뜀은 0건이었다. 문서 상대 링크 검사는 별도의 기존 실패가 있다. 이후 시험을 추가해 마지막 전체 회귀는 건수가 다르다. [최종 회귀의 진단값과 실제 생략 범위](checks-03.json)는 별도 실행의 TAP 출력 중 시험별 JSON과 요약을 모은 것이다.
+기준은 Virtualized Field가 들어온 `544d7c20`이다. 직전 작업의 소스, 시험, 설계와 레퍼런스를 `abd9ffbb`에서 먼저 보존했다. 표의 건수는 각 시점에 실행한 관련 시험이다. 최초 인계 시점의 회귀는 엔진·CPU 301건, 네이티브 장치 99건, CLI 4건을 통과했고 실패·취소·건너뜀은 0건이었다. 문서 상대 링크 검사는 별도의 기존 실패가 있다. 이후 시험을 추가해 후속 회귀는 건수가 다르다. [기존 회귀의 진단값과 실제 생략 범위](checks-03.json)는 별도 실행의 TAP 출력 중 시험별 JSON과 요약을 모은 것이다.
 
 | 단계 | 구현 및 대표 변경 파일 | 당시 확인 |
 | --- | --- | --- |
@@ -57,13 +57,13 @@
 
 | 인수 항목 | 확인한 값과 동작 | 범위와 남은 조건 |
 | --- | --- | --- |
-| F01~F03, T01~T04 | 전방 1의 적분 π, 대역 0.4+0.6, 완전 차폐 0, 대칭 절반 차폐 ½, 방향 교체, 면 분할 1·4·64, 화면 밖 원천 소등. 벽 CPU 3.7613734423, GPU 3.7613735199 W/m². | 측광 공급자와 방사량 공급자를 구분했다. 전체 화면에서 모든 재질이 같은 대역별 IR을 소비하는 연결은 남았다. |
-| T05~T06, T09 | 0.08 두 항을 0.1로 생략하지 않는다. 12의 ¼주기 셔터 평균은 3이다. 순서가 뒤집힌 게시, 잘못된 세대, 손상된 저장소, 용량 부족을 거부했다. | 셔터·교체·권한은 축소 입력과 기존 회귀에서 대조했다. 양쪽 실기에서 장치 손실을 강제로 일으킨 뒤 전체 조명 복귀까지 확인하지 않았다. |
-| F04, T07~T08 | 광학 두께 ln 2에서 투과율 ½. 직접 5, 산란 1. 25% 유리에서 직접 1.25. 0.5 m 차폐 앞쪽 산란만 약 0.31821이 남았다. 120틱 이동 차폐와 거친 반사, 순서 교체 4와 4.5, ¼픽셀 질량을 검사했다. | 장치 수송 최대 차이는 4.77×10⁻⁷ W/(m²·sr). CPU 거친 반사는 각도 필터, 유리는 직진 투과, 산란은 주어진 입사 평균에 대한 1차 계산이다. 이 경로에서 GPU 다중 반사·매질·GI 전체를 동시에 풀지 않는다. |
-| G01~G03 | 지지율 0·0.5·0.75·1에서 각각 2·4·6.5·0. 화면 ¼ 보충 시 9.875. 실제 주소에서 반사율을 절반으로 줄이면 대역 간접광도 절반이 됐다. 기존 96×96 GPU 시험에서 지지 픽셀 8,086, 잘못된 소유자 0, GI 연결·해제 시 직접광 차이 0. | [장치에서 직접 2.25682402, 간접 0.45825350 W/m²](device-receiver-03.ko.md)를 분리했다. 실제 주소 4개로 계산한 한 지점에서 최대 오차 4.28×10⁻⁷ W/m², 지지율 오차 0이었다. 전 화면 대역별 GI는 미검증이다. |
+| F01~F03, T01~T04 | 전방 1의 적분 π, 대역 0.4+0.6, 완전 차폐 0, 대칭 절반 차폐 ½, 방향 교체, 면 분할 1·4·64, 화면 밖 원천 소등. 벽 CPU 3.7613734423, GPU 3.7613735199 W/m². | 측광 공급자와 방사량 공급자를 구분했다. 평행한 수광면은 [화면 선언](screen-03.ko.md)을 사용한다. 일반 메시와 모든 재질에 대한 보장은 없다. |
+| T05~T06, T09 | 0.08 두 항을 0.1로 생략하지 않는다. 12의 ¼주기 셔터 평균은 3이다. 순서가 뒤집힌 게시, 잘못된 세대, 손상된 저장소, 용량 부족을 거부했다. | 셔터·교체·권한은 축소 입력과 기존 회귀에서 대조했다. 두 백엔드에서 [장치를 두 번 교체](recovery-03.ko.md)했다. 복구·복전 시 FHD 네 성분의 최초 대비 차이는 0이었다. |
+| F04, T07~T08 | 광학 두께 ln 2에서 투과율 ½. 직접 5, 산란 1. 25% 유리에서 직접 1.25. 0.5 m 차폐 앞쪽 산란만 약 0.31821이 남았다. 120틱 이동 차폐와 거친 반사, 순서 교체 4와 4.5, ¼픽셀 질량을 검사했다. | 장치 수송 최대 차이는 4.77×10⁻⁷ W/(m²·sr). CPU 거친 반사는 각도 필터, 유리는 직진 투과, 산란은 주어진 입사 평균에 대한 1차 계산이다. [관측자 앞의 균일 매질](screen-03.ko.md)은 FHD 직접광·GI·거울의 합계에 적용했다. 공간적으로 변하는 다중 산란·다중 반사는 별도다. |
+| G01~G03 | 지지율 0·0.5·0.75·1에서 각각 2·4·6.5·0. 화면 ¼ 보충 시 9.875. 실제 주소에서 반사율을 절반으로 줄이면 대역 간접광도 절반이 됐다. 기존 96×96 GPU 시험에서 지지 픽셀 8,086, 잘못된 소유자 0, GI 연결·해제 시 직접광 차이 0. | [장치에서 직접 2.25682402, 간접 0.45825350 W/m²](device-receiver-03.ko.md)를 분리했다. 실제 주소 4개로 계산한 한 지점에서 최대 오차 4.28×10⁻⁷ W/m², 지지율 오차 0이었다. 추가로 45개 주소의 [전체 화면 1회 반사](screen-film-03.ko.md)를 검사했다. |
 | T10, R01 | 10 km²에 정적 원천 10만과 이동 원천 1만, 편집·재진입, 구역 소등 0, 복전 1.58755 W/m². 정적 1천만 개 숫자 저장소 967,772,160 B. 별도 GPU 시험은 131,072셀 전수와 페이지 평균이 일치했다. 최초 전송 524,288 / 2,048 B, 첫 페이지 변경 2,048 / 4 B, 무변경 0 B. | 정수 입력의 균일한 가중 평균이다. 방향별 그림자 1천만 개, 복잡한 기하, 실제 버스 전송 패딩, 드라이버 전체 상주량, 10% 표시 성능 향상은 미판정이다. |
 | S03 | 두 전시장에 같은 선언과 창을 배치하고 한쪽만 외부 표본 공급자로 교체했다. 문턱을 가로지르는 상한은 판단을 보류하고 전수 계산 후 결정했다. 공급자 원복과 다른 월드 격리를 확인했다. | 합성 실내 센서 기준이다. 두 호스트의 편집 확인은 [두 창 장면](device-03.ko.md)에서 했다. 전시장 콘텐츠나 관객 검사는 수행하지 않았다. |
-| S01·S02, 전체 표시 | [서울 공간 자료](seoul-space.ko.md)는 설계로 유지했다. | 서울 연속 장면과 관객 검사는 별도 보류다. 오프라인 두 시드 필름 비교, 720개 고유 화면 × 3회, 60초 정지, 입력→표시 p95, 1440p·4K 목표는 미판정이다. 1920×1080 진단 창의 소수 관측값으로 표시 성능을 판정하지 않는다. |
+| S01·S02, 전체 표시 | [서울 공간 자료](seoul-space.ko.md)는 설계로 유지했다. | 서울 연속 장면과 관객 검사는 별도 보류다. [오프라인 두 시드](film-03.ko.md), 각 API 720회 제출 × 3회 및 60초 정지는 수행했다. 물리적인 고유 표시, 입력→표시 p95, 1440p·4K 목표는 미판정이다. |
 
 ## 재현 명령과 실제 결과
 
@@ -119,8 +119,44 @@ node --import tsx --test tests/docs.test.ts
 - 초기 CLI 시험은 기존 전체 예제 수 18을 12로 예상했다. 새 항목을 등록해 19개가 된 목록과 실제 `bandPass` 호출 위치를 검사한다.
 - `tests/docs.test.ts`에서 문서 루트와 목차 탐색은 통과했다. 상대 링크 검사는 기존 Composable Learning 9건, Spatial Analysis 28건, GI v1의 과거 로그 1건으로 실패했다. 14개 출발 파일은 `544d7c20`의 내용과 바이트 단위로 같고, 대상 38건은 해당 커밋에도 없다. Radiance 관련 누락은 없다. 관련 없는 문서를 수정하거나 빈 증거 파일을 만들지 않았다.
 
+<a id="closure"></a>
+
+## 03 재개분 · 2027-01-01
+
+기준 커밋은 `e9100e4d`이다. 기존 두 창과 서울 원본, GI v1의 종료 기록을 보존했다. 검증용 카메라와 수광면은 합성 입력이며 04의 성능 개선 반복은 수행하지 않았다.
+
+| 작업 | 변경 파일과 커밋 | 확인 결과 |
+| --- | --- | --- |
+| 장치 교체와 무효화 | [recovery.ts](../../../packages/rendering/src/radiance/recovery.ts), [두 창](../../../examples/rendering/radiance-band/scene.ts), [시험](../../../packages/rendering/tests/gpu/radiance-recovery.test.ts) · `849bc140`, `50ea7581`, `8e280c6b` | 구세대 게시 거부, 렌더러 생성 실패 시 반납, 두 번의 강제 손실을 거친 FHD 소등과 복전 |
+| 독립 기준 필름 | [사각형 적분과 오프라인 필름](../../../packages/rendering/tools/radiance-film.ts), [실기 비교](../../../packages/rendering/tools/radiance-screen-film.ts) · `db634729`, `2a6dd0b5`, `e636c398` | 고정 FHD 2,073,600픽셀과 두 시드 14,400점에서 네 경로 허용치 초과 0건. 최종 두 장치 간 최대 절대 차이 4.77 × 10⁻⁷ |
+| 같은 판의 수광면·GI·차폐 | [화면 경로](../../../packages/rendering/src/radiance/device-screen.ts), [GI 주소](../../../packages/rendering/src/radiance/transport-gi.ts), [시퀀스](../../../packages/rendering/tests/gpu/radiance-sequence.test.ts) · `a82b1df1`, `600c81cf` | 131,072셀, 32개 균일 패널, GI 45주소. 거리 0.4 m 차폐 뒤 0, 이동 중앙 행의 720틱 × 160점에서 잔여 신호 0 |
+| 매질 합성 | [device-screen-medium.ts](../../../packages/rendering/src/radiance/device-screen-medium.ts) · `2489d7c4` | 순서 교환 시 산란 4와 4.5, 투과율 0.125 유지. 발광을 소광 입력으로 재사용하는 경우 거부 |
+| 실사용 경로 | [호스트 재생](../../../packages/rendering/tools/radiance-screen-hosts.ts), [두 창 재생](../../../packages/rendering/tools/radiance-band-hosts.ts) · `e636c398`, `912c579d` | 두 호스트와 두 API에서 FHD 160개 클릭을 첫 제출에 반영. 두 창은 각 조합 45개 판과 막대의 합성 픽셀 대조 |
+| 측정과 재검산 | [측정기](../../../packages/rendering/tools/radiance-continuous.ts), [검증기](../../../packages/rendering/tools/radiance-continuous-replay.ts) · `f516a892`, `3d357a8d` | 제출 11,524회. 8개 세션을 저장본으로 재검산했다. GPU 타이머 29개 누락. 별도 합성 추적의 표식과 교환 이벤트 수가 달라 표시 결과는 미판정 |
+
+### 회귀 실행
+
+```sh
+export EVERLIGHT_RADIANCE_IES=/private/tmp/rad03/BEGA-84659K4.ies
+node --import tsx --test --test-concurrency=2 packages/rendering/tests/radiance/*.test.ts tests/virtualized-field/*.test.ts packages/rendering/tests/{virtualized-field,virtualized-gi}/*.test.ts packages/rendering/tests/representation-*.test.ts
+node --import tsx --test --test-concurrency=1 packages/rendering/tests/gpu/{field,representation,radiance,radiance-band,radiance-gi,radiance-scale,radiance-transport,radiance-receiver,radiance-recovery,radiance-screen,radiance-sequence,radiance-optical-screen}.test.ts
+node --import tsx packages/rendering/tools/radiance-band-hosts.ts
+node --import tsx packages/rendering/tools/radiance-screen-hosts.ts
+node --import tsx packages/rendering/tools/radiance-continuous-replay.ts docs/features/virtualized-radiance/continuous-03.json.gz
+node --import tsx packages/cli/src/main.ts describe api '@everlight/rendering/radiance#planeScreenPass,@everlight/rendering/radiance#openFieldView,@everlight/rendering/radiance#opticalScreenPass'
+node --import tsx packages/cli/src/main.ts describe guide 'rendering/radiance#screen'
+```
+
+최종 실행에서 CPU·Field·Representation·GI 회귀 314건, 장치 112건, CLI 4건을 통과했다. 세 묶음의 실패·취소·건너뜀은 0건이다. 앞의 타입 검사 네 건과 코어 빌드, 공개 API 세 항목 및 가이드 탐색, 변경한 TypeScript 파일의 서식 검사도 통과했다. 두 창 예제의 기본 진단 배율을 1로 고정해 막대가 실제 합성 화면에서도 보이게 했다. 동일한 세 위치의 초기 RGB 채널 합은 네 조합에서 모두 484·143·446이었으며 점등 교체 후 두 창이 뒤바뀌고 원복 후 처음과 일치했다.
+
+문서 시험 3건 중 루트와 목차 2건은 통과했다. 상대 링크 검사에서 Composable Learning 9개, Spatial Analysis 28개, 기존 GI 1개가 누락됐다. 출발 문서 14개를 재개 전 `e9100e4d`와 비교해 모두 동일했고, 누락된 38개 경로는 당시 트리에도 없었다. 이번 변경의 상대 링크 누락은 없다.
+
+[FHD 필름 생성·대조](screen-film-03.ko.md), [두 시드 시험](film-03.ko.md), [측정 세션 생성](continuous-03.ko.md)의 원본 명령과 수치는 각 문서에 기록했다.
+
+이번 장면의 131,072개 셀은 32개 균일 패널에 속한다. 이 결과는 13만 개의 독립적인 동적 그림자, 복잡한 도시 재질이나 고유 표시 60 fps를 검증하지 않는다. 화면 전체의 기준은 고정된 노출 한 장이며 720틱의 시간 오차는 지정한 중앙 행의 표본에 한정한다. 이 구분을 유지해 03 합성 장면과 04의 기본 판정 세트를 분리한다.
+
 ## 인계
 
-1. **03의 미완료 범위**는 동일 대규모 입력에서 방향별 실기 수송, 대역별 GI 생산·소비와 화면 전체의 경로별 오차를 한 판으로 기록하는 것이다. 실제 장치 손실·복구, 오프라인 기준 필름과 표시 원장도 필요하다. 다음 재개 지점은 같은 주소의 CPU와 장치를 비교한 한 지점에서 시작해 수신면을 늘리고 가까운 얇은 벽·화면 밖 원천·이동 차폐를 같은 실기 프레임에 넣는 작업이다. 서울 제작은 별도 요청이 있을 때까지 보류한다.
+1. **03의 합성 입력**에서 이전 인계가 지정한 방향별 FHD 광수송, 대역별 GI, 얇은 벽과 이동 차폐, 선형 필름 검산, 장치 복구와 연속 원장을 구현했다. 헤드리스 환경에서 실제 모니터의 표시 시각과 누락·반복 여부를 확정할 수 없었다. 서울 장면 제작과 그 장면의 시각적 인수는 보류한다.
 2. **04 Persistent**에서는 [기본 세트](acceptance.ko.md#budget)의 실기 조건을 고정한 뒤 전체 편집과 부분 편집의 역전, 얇은 차폐의 빛샘, 긴 광로의 자료 전송, 캐시 상주 비용을 우선 측정한다. [총 4개 변경안과 중단 조건](development.ko.md#measure)을 유지한다. 누락 증거를 추정치로 채우지 않는다.
 3. **05 Ultra**에서는 [독립 검증 절차](development.ko.md#final)에 따라 다른 시드·역방향 이동·월드별 정전·권한 취소를 재현한다. 생략 범위의 비중복, 오차 상한, GI 지지율, 원시 전송량, 표시 간격을 실행기의 요약과 별도로 계산한다. 시각·성능·엔진 판정을 나누고 기존 GI 종료 기록은 변경하지 않는다.
