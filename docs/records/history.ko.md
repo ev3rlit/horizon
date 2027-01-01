@@ -11,6 +11,7 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
+| [Virtualized Field System](#virtualized-field) | 가상화된 필드를 기반으로 Radiance·Matter·Particle·Physics·Cloud·Volumetric Field를 발전시킨다. [첫 리뷰](../features/virtualized-field/review.ko.md)의 권고를 [개정 제안서](../features/virtualized-field/proposal.ko.md)에 반영한다. | 2027-01-01 |
 | [Semantic Input System](#semantic-input) | 05에서 병렬 처리 예산과 호스트·워커의 누적 할당량을 검증했다. 실물 장치 시험은 보류하고, 반복 성능은 워커 예열 후 측정한다. 원격 전송과 스트리밍은 후속 범위다. | 2026-12-31 |
 | [Virtualized Global Illumination](#virtualized-gi) | 기존 Virtualized Representation 폴더를 유지하고, 두 시스템의 통합 제안을 독립 피처 `virtualized-gi/v1/`에 둔다. | 2026-12-31 |
 | [Virtualized Representation](#virtualized-representation) | 원문과 최종 제안을 보존하고 별도 워크트리에서 P1-S를 포함한 P0~P4를 한 번의 03 Ultra로 구현·검증한다. | 2026-12-31 |
@@ -59,6 +60,16 @@
 | [기술 데모 기획과 제작](#기술-데모-기획과-제작) | 모든 기술 데모에서 대표 장면의 설득력과 엔진 선언의 재현·재사용 가능성을 실행 시험과 구분해 검증한다. | 2026-12-27 |
 | [Git 작업](../../rules/git/README.md) | `main`에서 커밋한다. 요청 없이 브랜치를 만들거나 바꾸지 않는다. | 2026-12-25 |
 | [개발 모드 선택](../../rules/development-mode/README.md) | 피처 전체를 설계한 뒤 한 번의 Ultra 요청으로 모든 페이즈를 구현한다. 통합 후 Persistent 개선과 Ultra 최종 검증을 진행한다. | 2026-12-26 |
+
+<a id="virtualized-field"></a>
+
+## Virtualized Field System
+
+**첫 요청(2027-01-01).** [첨부 원문](../features/virtualized-field/original.ko.txt)을 피처 폴더에 보관하고 기존 아키텍처와 구현을 검토한다. [첫 리뷰](../features/virtualized-field/review.ko.md)와 [검산](../features/virtualized-field/verification.ko.md)에서 재사용 가능한 기능과 부족한 조건을 구분했다.
+
+**개정 방향(2027-01-01).** 사용자는 첫 리뷰의 권고를 제안서에 반영하고 가상화된 필드를 공통 기반으로 [Radiance, Matter, Particle, Physics, Cloud와 Volumetric Field](../features/virtualized-field/proposal.ko.md#domains)를 발전시키기로 했다. 기존 실행·관측·표현 기능을 활용하고, 표현 전환과 실제 상태 변경을 구분한다. 원본의 소유권과 보존 의무를 P0에서 다루고 안개의 관측과 모래의 이동으로 먼저 검증한다.
+
+**범위.** 이번 작업은 [제안서 개정](../features/virtualized-field/README.md)까지다. 세부 API, 솔버, 정량 목표와 장치별 예산은 후속 설계 대상이다. Matter의 최초 검증 대상인 MICRO WORLD 등 각 피처의 기존 결정은 유지한다.
 
 <a id="semantic-input"></a>
 
