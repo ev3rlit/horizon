@@ -1162,7 +1162,7 @@ Virtualized Geometry가 수많은 물체와 복잡한 형태를 표현하기 위
 
 ## Virtualized Field 기반으로 빛을 관측하는 설계 · 2027-01-01
 
-메인 544d7c20 병합 후 검토한 제안이다. [Field 공통 계약](../virtualized-field/contract.ko.md)을 공간·시간·관측 유효성의 기반으로 채택한다. [Radiance 설계](contract.ko.md)의 발광면과 가림, 방향별 입사광, 수광면 적분은 광학 규칙으로 유지한다. [단일 대역 CPU 기준 경로](../../../packages/rendering/src/radiance/band.ts)는 Field의 방향 응답 계산을 사용한다. 전체 렌더러와 Field의 페이지·시계 연결은 남아 있다.
+메인 544d7c20 병합 후 검토한 제안이다. [Field 공통 계약](../virtualized-field/contract.ko.md)을 공간·시간·관측 유효성의 기반으로 채택한다. [Radiance 설계](contract.ko.md)의 발광면과 가림, 방향별 입사광, 수광면 적분은 광학 규칙으로 유지한다. [단일 대역 CPU 기준 경로](../../../packages/rendering/src/radiance/band.ts)는 Field의 방향 응답 계산을 사용한다. 03에서 [Field 선언과 시간 고정](../../../packages/rendering/src/radiance/field-program.ts), [타일 부분 갱신](scale-03.ko.md), [GI 수신면](transport-03.ko.md), [두 장치의 합성](device-transport-03.ko.md)을 연결했다. 전체 화면의 대역별 GI와 대규모 동시 수송은 [검증 범위](progress-03.ko.md#acceptance) 밖이다.
 
 ### 결정 · Virtualized Field의 단위를 따른다
 

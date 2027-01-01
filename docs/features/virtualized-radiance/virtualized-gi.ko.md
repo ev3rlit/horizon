@@ -31,6 +31,8 @@
 
 ## 2. 현재 코드와 새로 연결할 부분
 
+03에서 [실제 수신면에 대한 단일 반사 계산](transport-03.ko.md)을 연결하고 [기존 GPU 경로의 연결·제거·복귀](device-03.ko.md)를 검증했다. [단일 수신면의 GPU 대역별 간접광 생산](device-receiver-03.ko.md)은 주소 네 개를 사용했다. 전체 화면 적용은 미검증이며 GI v1의 기존 종료 판정은 유지한다.
+
 | 경계 | 확인한 동작 | Radiance 통합안 |
 | --- | --- | --- |
 | 정책 | [조명 선언](../../../packages/rendering/src/lighting/policy.ts#L55)은 `lighting.direct()` 위에 `lighting.progressive()`를 구성한다. `lighting.virtualized()`는 수신면·이력을 더하고 배치·우선순위·복원을 교체한다 | A·B·V를 독립 비교군으로 유지한다. 필드 입력을 쓰는 정책에서만 직접광 공급자와 선택적 GI 역할을 묶는다. 전체 정책을 두 번 더하지 않는다 |

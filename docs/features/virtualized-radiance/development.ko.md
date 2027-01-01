@@ -2,7 +2,7 @@
 
 [03 Ultra 통합 구현 요청](contract.ko.md#implementation) · [관측별 실행](runtime.ko.md) · [GI 연결과 복귀](virtualized-gi.ko.md) · [인수 기준](acceptance.ko.md#matrix)
 
-**P0의 작은 기준 장면에 한해 구현을 재개했다.** [CPU 비교 결과](acceptance.ko.md#band-results)를 기록했다. 전체 통합과 서울 제작은 보류 중이다. 엔진의 작업본은 유지하고 기존 절차적 서울 장면은 제거했다. 새 장면은 [사용자 제공 원본을 기준으로 한 공간 설계](seoul-space.ko.md)까지다. [개발 모드 규칙](../../../rules/development-mode/README.md)에 따라 P0의 비교 기준을 P4까지 유지한다.
+**03 Ultra는 P0~P4를 하나의 작업으로 재개했다.** [단일 대역 CPU 기준](acceptance.ko.md#band-results)을 보존하고 독립 장면과 합성 입력으로 [구현과 검증](progress-03.ko.md)을 진행했다. 아래 원래 인수 목표는 유지한다. 서울 제작과 서울 장면에 의존하는 시각 판정은 이번 요청에서 보류했다. 엔진의 작업본은 유지하고 기존 절차적 서울 장면은 제거했다. 새 장면은 [사용자 제공 원본을 기준으로 한 공간 설계](seoul-space.ko.md)까지다. [개발 모드 규칙](../../../rules/development-mode/README.md)에 따라 P0의 비교 기준을 P4까지 유지한다.
 
 | 피처 전체 단계 | 종료할 때 갖춰야 할 근거 |
 | --- | --- |
