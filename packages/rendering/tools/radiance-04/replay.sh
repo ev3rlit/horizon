@@ -23,3 +23,18 @@ verify foreground-replace foreground
 node --import tsx "$s/compare-live.ts" | cmp - "$folder/04/live.json"
 node --import tsx "$s/audit.ts" | cmp - "$folder/04/audit.json"
 echo 'verified 04A comparisons'
+
+# 04B uses the same input and separate, counterbalanced route controls.
+verify choice-b choice
+verify edits-b edit
+verify paired-b edit
+for series in cpu static generation profile foreground controls device heap lifetime
+do
+  verify "$series-b" "$series"
+done
+verify foreground-b-patch foreground
+verify foreground-b-replace foreground
+verify continuous-b screen continuous
+verify hosts-b screen hosts
+node --import tsx "$s/compare-live.ts" -b | cmp - "$folder/04/live-b.json"
+echo 'verified 04B edit and foreground comparisons'
