@@ -1,6 +1,7 @@
 /** Open the real Vite entry points on loopback and replay the same field edits. */
 import { strict as assert } from 'node:assert'
 import { existsSync } from 'node:fs'
+import { PNG } from 'pngjs'
 import { createServer } from 'vite'
 import { chromium, type Browser } from 'playwright'
 import { withGpuLock } from './gpu-guard'
@@ -42,21 +43,40 @@ async function replay(browser: Browser, editor: boolean) {
         const first = [10, 0, 5, 3.7614, 10],
           other = [0, 10, 5, 3.7614, 0],
           off = [0, 0, 0, 0, 0]
+        // Verify the composited bars independently of the DOM readouts.
+        const bar = async () => {
+          const canvas = page.locator('.band-lab canvas')
+          const { data, width, height } = PNG.sync.read(await canvas.screenshot())
+          const middle = Math.floor(height / 2) * width
+          const brightness = (column: number) => {
+            const index = (middle + Math.floor(((column + 0.5) * width) / 5)) * 4
+            return data[index] + data[index + 1] + data[index + 2]
+          }
+          return [brightness(0), brightness(1), brightness(4)]
+        }
         await check(first)
+        const initial = await bar()
+        assert(initial[0] > initial[1] + 100 && initial[2] > initial[1] + 100)
         for (let i = 0; i < 20; i++) {
           await click('swap', other)
+          if (!i) {
+            const next = await bar()
+            assert(next[0] + 100 < next[1] && next[2] + 100 < initial[2])
+          }
           await click('restore', first)
         }
         await click('block', off)
         await click('block', first)
         await click('blackout', off)
         await click('restore', first)
+        assert.deepEqual(await bar(), initial)
         assert.deepEqual(errors, [])
         console.log(
           JSON.stringify({
             host: editor ? 'editor' : 'standalone',
             api,
             revision,
+            initial,
             browser: browser.version(),
           }),
         )

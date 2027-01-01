@@ -153,7 +153,16 @@ export async function openScene(canvas: HTMLCanvasElement, backend: 'webgpu' | '
         lights: [],
         environment: {},
       },
-      camera: { position: [0, 0, 0], rotation: [0, 0, 0, 1], fov: 1, near: 0.1 },
+      // Fixed display gain for the normalized diagnostic, independent of the linear readback.
+      camera: {
+        aperture: 1,
+        shutter: 1,
+        iso: 120,
+        position: [0, 0, 0],
+        rotation: [0, 0, 0, 1],
+        fov: 1,
+        near: 0.1,
+      },
     },
     band,
   ).catch((error) => {
