@@ -53,3 +53,37 @@ EVERLIGHT_TEST_INDEX=dist/core/api.json node --import tsx --test packages/cli/te
 node --import tsx packages/cli/src/main.ts describe api '@everlight/rendering/radiance#bandHierarchy,@everlight/rendering/radiance#tiledBandHierarchy,@everlight/rendering/radiance#EditCosts'
 node --import tsx packages/cli/src/main.ts describe guide 'rendering/radiance#edit'
 ```
+
+### 고정 기하와 원경 회귀
+
+[편집 순서 교차](04/edits-b.json) · [고정 예산 대조](04/paired-b.json) · [정지 방향별 대조](04/static-b.json) · [이동·페이지·캐시](04/cpu-b.json) · [CPU 표집](04/profile-b.json)
+
+`44e1d61f`의 엔진 지문은 `ea0cee31…d3dc`다. 첫 선택·판 시험은 제품 소스를 바꾼 뒤 커밋 전에 수행했다. 그 원장의 Git 기준점은 `fed96abc`이고 실제 소스 지문은 커밋 후 실행과 같다. 원본·변경안의 입력 지문은 일치했다.
+
+| 원천 수 | 고정 예산 충족 / 미달 / 미판정 | 순서 교차 충족 / 미달 / 미판정 |
+| ---: | ---: | ---: |
+| 1천 | 12 / 0 / 0 | 11 / 1 / 0 |
+| 1만 | 12 / 0 / 0 | 7 / 5 / 0 |
+| 10만 | 11 / 1 / 0 | 10 / 2 / 0 |
+| 11만 | 12 / 0 / 0 | 8 / 2 / 2 |
+| 100만 | 12 / 0 / 0 | 2 / 0 / 10 |
+| 1천만 | 12 / 0 / 0 | 1 / 1 / 10 |
+| 합계 | 71 / 1 / 0 | 39 / 11 / 22 |
+
+- **개선 효과 불확실**. 고정 예산에서 10만 개 중 한 셀 소등은 부분 0.149125 ms, 교체 41.738959 ms, 자동 0.165542 ms로 111.01%다. 3회 모두 더 빠른 부분 갱신을 선택했다. 회차별 비율은 91.6 · 102.3 · 111.6%로 분산됐다. 04A의 미달 4건은 이 입력과 다르다. 선택식은 보존했으므로 충족 수 차이를 최적화 효과로 보지 않는다.
+- **측정 불가능**. 순서 교차에서 메모리 사전 검사로 자동과 부분 경로를 실행할 수 없는 경우가 44회 있었다. 3회 중앙값이 없는 22개 칸에는 합격이나 비용을 부여하지 않았다. 예를 들어 1천만 규모를 여는 시점의 OS 여유 메모리는 593 · 3,300 · 582 MiB였다. 이 값은 실행 중 계속 변한다. 같은 입력의 고정 예산 결과는 별도 원장으로 남겼다.
+- **고정 예산의 전체 전환 목표 충족**. 11만 소등의 부분·교체·자동 시간은 각각 51.854 · 45.475 · 46.298 ms, 복전은 51.609 · 45.251 · 45.695 ms다. 1천만 소등에서는 각각 13.866 · 4.589 · 4.505초다. 고정 예산 모든 과정의 프로세스 최고 RSS는 6.14 GiB였다. 기하가 움직이는 11만 원천의 실측과 다른 입력이다.
+- **원경·전수 복귀 목표 충족**. 원천 131,072개 단순 가림의 전수 23.6310 ms, 계층 0.2544 ms, 자동 0.4239 ms이며 개별 평가 32개, 생략 131,040개다. 교차 차폐는 9.0391→7.3764 ms였지만 코드가 같은 04A에서는 10%에 미달했다. 이 시간 차이는 변경안에 귀속할 수 없다. 다섯 정지 관측 모두 기준과 개별 평가 수·생략 구간·방문 수·오차·경계가 같다. 원천마다 차폐를 다르게 한 별도 입력에서 10만·100만·1천만은 9회 모두 전수로 복귀했다. 1천만의 계층은 1,504.99 ms, 전수는 1,155.72 ms다.
+- **페이지 회귀 목표 충족**. 1천만 원천의 이동·편집·재진입 복사는 57,120 → 0 → 15,040 → 56,960 → 0 B였다. 별도 캐시는 매회 적중률 50%, 퇴거 23번, 해제 전후 별도 버퍼 차이 0 B였다.
+- **CPU 회귀 목표 충족**. 세 프로세스에서 각각 322건 모두 통과했다. 에디터·렌더링·예제·결합 예제의 타입 검사 네 가지와 기존 원장 재생도 통과했다.
+
+```sh
+for series in profile archives motion travel cache static edits; do
+  bash "$S/run.sh" "$series" "$D/raw"
+done
+bash "$S/run.sh" paired "$D/paired"
+node_modules/.bin/tsc --noEmit --pretty false -p packages/rendering
+node_modules/.bin/tsc --noEmit --pretty false -p packages/editor
+node_modules/.bin/tsc --noEmit --pretty false -p examples/rendering/tsconfig.json
+node_modules/.bin/tsc --noEmit --pretty false -p examples/rendering/tsconfig.joint.json
+```
