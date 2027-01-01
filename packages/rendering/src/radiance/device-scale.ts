@@ -184,6 +184,8 @@ export function tiledBandPass(initial: TiledField, band: string, options: TiledB
     bytes,
     document,
     output,
+    /** Per-page means in X-major order, before directional information is discarded. */
+    pageMeans: full ? intermediate : input,
     rasters,
     host: fieldHost({ rasters }),
     guard,
