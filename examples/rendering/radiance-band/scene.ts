@@ -2,12 +2,13 @@ import * as field from 'everlight-engine/field'
 import * as observation from 'everlight-engine/observation'
 import { render } from '@everlight/rendering'
 import { frame, present, simpleToneMap, surfaces } from '@everlight/rendering/features'
-import { sceneData, sceneHost, createRenderer, inspectRender } from '@everlight/rendering/host'
+import { sceneData, inspectRender } from '@everlight/rendering/host'
 import { createWebGL2Device } from '@everlight/rendering/webgl2'
 import { createWebGPUDevice } from '@everlight/rendering/webgpu'
 import {
   compileFieldScene,
   bandPass,
+  openFieldView,
   type BandLayout,
   type BandObservation,
 } from '@everlight/rendering/radiance'
@@ -131,21 +132,13 @@ export async function openScene(canvas: HTMLCanvasElement, backend: 'webgpu' | '
     simpleToneMap(),
     present(),
   )
-  const device =
+  const open = () =>
     backend === 'webgpu'
-      ? await createWebGPUDevice({ canvas, debug: true })
-      : await createWebGL2Device({ canvas, debug: true })
-  const renderer = createRenderer({ device, modules: [sceneHost(), band.host] })
-  let done = false
-  function dispose() {
-    if (done) return
-    done = true
-    active.release()
-    renderer.dispose()
-    device.dispose()
-  }
-  try {
-    const view = await renderer.view({
+      ? createWebGPUDevice({ canvas, debug: true })
+      : createWebGL2Device({ canvas, debug: true })
+  const session = await openFieldView(
+    open,
+    {
       id: 'lab',
       document,
       size: [width, height],
@@ -161,49 +154,63 @@ export async function openScene(canvas: HTMLCanvasElement, backend: 'webgpu' | '
         environment: {},
       },
       camera: { position: [0, 0, 0], rotation: [0, 0, 0, 1], fov: 1, near: 0.1 },
-    })
-    async function draw(edit?: Edit) {
-      if (done) throw Error('Session closed')
-      const prepare = performance.now()
-      if (edit) {
-        const next = observe(edit, active.version.at + 1)
-        band.update(next)
-        active.release()
-        active = next
-      }
-      const submitted = active
-      const start = performance.now()
-      view.render({ time: submitted.version.at / 60, delta: 1 / 60 })
-      const shot = await view.capture(band.output)
-      band.guard(submitted)
-      const duration = performance.now() - start
-      const gpu = queries.map((_, i) => Number(shot.data[i * shot.channels]))
-      const { timings, memory } = inspectRender(view)
-      const report = view.inspect()
-      return {
-        gpu,
-        cpu: queries.map((query) => submitted.evaluate(query).value),
-        units: band.units,
-        version: submitted.version,
-        bandBytes: band.bytes,
-        backend: device.capabilities.backend,
-        size: report.renderSize,
-        submission: report.submission,
-        frame: report.frame,
-        gpuFrame: timings.gpuFrame,
-        prepMs: edit ? start - prepare : initialPrepMs,
-        bandGpuMs: timings.passes.find((p) => p.id === 'radiance.band.integrate')?.gpu ?? null,
-        estimate: memory.estimatedBytes,
-        readbackMs: duration,
-        upload: timings.metrics['render.field.uploaded'] ?? 0,
-        reused: timings.metrics['render.field.reused'] ?? 0,
-        gpuMs: timings.gpu,
-        cpuMs: timings.cpu,
-      }
-    }
-    return { dispose, draw }
-  } catch (error) {
-    dispose()
+    },
+    band,
+  ).catch((error) => {
+    active.release()
     throw error
+  })
+  let done = false
+  function dispose() {
+    if (done) return
+    done = true
+    active.release()
+    session.dispose()
   }
+  async function draw(edit?: Edit) {
+    if (done) throw Error('Session closed')
+    const prepare = performance.now()
+    if (edit) {
+      const next = observe(edit, active.version.at + 1)
+      band.update(next)
+      active.release()
+      active = next
+    }
+    const submitted = active
+    const start = performance.now()
+    const readback = await session.capture(
+      submitted,
+      { time: submitted.version.at / 60, delta: 1 / 60 },
+      { replay: true },
+    )
+    readback.guard()
+    const shot = readback.pixels
+    const view = session.view
+    const duration = performance.now() - start
+    const gpu = queries.map((_, i) => Number(shot.data[i * shot.channels]))
+    const { timings, memory } = inspectRender(view)
+    const report = view.inspect()
+    return {
+      gpu,
+      cpu: queries.map((query) => submitted.evaluate(query).value),
+      units: band.units,
+      version: submitted.version,
+      bandBytes: band.bytes,
+      backend: session.device.capabilities.backend,
+      generation: readback.generation,
+      size: report.renderSize,
+      submission: report.submission,
+      frame: report.frame,
+      gpuFrame: timings.gpuFrame,
+      prepMs: edit ? start - prepare : initialPrepMs,
+      bandGpuMs: timings.passes.find((p) => p.id === 'radiance.band.integrate')?.gpu ?? null,
+      estimate: memory.estimatedBytes,
+      readbackMs: duration,
+      upload: timings.metrics['render.field.uploaded'] ?? 0,
+      reused: timings.metrics['render.field.reused'] ?? 0,
+      gpuMs: timings.gpu,
+      cpuMs: timings.cpu,
+    }
+  }
+  return { dispose, draw }
 }
