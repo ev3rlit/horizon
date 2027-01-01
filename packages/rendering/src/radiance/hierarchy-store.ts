@@ -126,7 +126,7 @@ export function store(count: number, source: (index: number) => AreaSample, leaf
   }
 
   /** Stage every row before publishing any of them. Recompute each shared ancestor once. */
-  function update(edits: readonly AreaEdit[]) {
+  function update(edits: readonly AreaEdit[], base: number) {
     const pending = new Float64Array(edits.length * width)
     const ids = new Set<number>()
     let dirty = new Set<number>()
@@ -154,6 +154,9 @@ export function store(count: number, source: (index: number) => AreaSample, leaf
         pending.set(rows.subarray(index * width + 3, index * width + 6), j * width + 3)
       dirty.add(leaves + Math.floor(index / leafSize))
     }
+    // Row or vector getters may have published another revision during staging.
+    // Check after the last caller read, before the first write to live storage.
+    if (revision !== base) invalid('stale')
     let cursor = 0
     for (const index of ids) {
       rows.set(pending.subarray(cursor, cursor + width), index * width)

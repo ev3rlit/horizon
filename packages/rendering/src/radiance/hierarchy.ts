@@ -400,6 +400,7 @@ export function hierarchy(
       return { ...geometry, luminance: value }
     },
     update(edits: readonly HierarchyEdit[]) {
+      const baseRevision = s.revision()
       return s.update(
         edits.map(({ index, area, position, normal, luminance }) => ({
           index,
@@ -408,6 +409,7 @@ export function hierarchy(
           normal,
           value: luminance,
         })),
+        baseRevision,
       )
     },
     revision: s.revision,
@@ -517,7 +519,7 @@ export function bandHierarchy(
           value: radiance === undefined ? undefined : scalar(radiance),
         }
       })
-      return s.update(rows)
+      return s.update(rows, baseRevision)
     },
     query(q: HierarchyQuery = {}) {
       return run(s, q)
