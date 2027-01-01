@@ -81,7 +81,14 @@ export async function encodeBand(s: HierarchyData, meaning: BandIdentity) {
 }
 
 type Contents = Omit<HierarchyData, 'revision'>
-type Cached = { refs: number; bytes: number; pending: boolean; content: Promise<Contents>; used: number }
+type Cached = {
+  cancelled?: boolean
+  refs: number
+  bytes: number
+  pending: boolean
+  content: Promise<Contents>
+  used: number
+}
 type Fetch<E> = (entry: E) => Promise<Uint8Array>
 const dimensions = (count: number, leafSize: number) =>
   2 ** Math.ceil(Math.log2(Math.ceil(count / leafSize)))
@@ -149,21 +156,13 @@ function cache<T, E extends Entry>(
     used += bytes
     peak = Math.max(peak, used)
   }
-  /** If supplied, rebuild materializes the original authorized snapshot on read
-   * failure. The same expected bytes and digest apply to the replacement. */
-  async function open(
+  async function acquire(
+    entry: E,
     read: observation.Observation,
-    field: string,
     fetch: Fetch<E>,
     rebuild?: Fetch<E>,
-  ) {
-    if (!observation.valid(read) || read.quality !== 'exact' || !read.permittedFields.includes(field))
-      invalid('authority')
-    const entry = parse(read.values[field])
-    const { count, leafSize, bytes, digest } = entry
-    const label = entry.format === 'radiance.band.f64le@1' ? metadata(entry) : undefined
-    if (bytes !== 8 * (offset(label) + count * width + 2 * stride * dimensions(count, leafSize)))
-      invalid('dimensions')
+  ): Promise<{ item: Cached; contents: Contents }> {
+    const { digest, bytes } = entry
     let item = pages.get(digest)
     if (item) hits++
     else {
@@ -190,6 +189,7 @@ function cache<T, E extends Entry>(
           item!.pending = false
         },
         () => {
+          item!.cancelled = !observation.valid(read)
           used -= bytes
           pages.delete(digest)
         },
@@ -197,6 +197,33 @@ function cache<T, E extends Entry>(
     }
     item.refs++
     item.used = ++now
+
+    try {
+      return { item, contents: await item.content }
+    } catch (error) {
+      item.refs--
+      // Only a cancelled producer permits a new load under another grant.
+      // Its failed reservation has been retired before the waiters resume.
+      if (item.cancelled && observation.valid(read)) return acquire(entry, read, fetch, rebuild)
+      throw error
+    }
+  }
+  /** If supplied, rebuild materializes the original authorized snapshot on read
+   * failure. The same expected bytes and digest apply to the replacement. */
+  async function open(
+    read: observation.Observation,
+    field: string,
+    fetch: Fetch<E>,
+    rebuild?: Fetch<E>,
+  ) {
+    if (!observation.valid(read) || read.quality !== 'exact' || !read.permittedFields.includes(field))
+      invalid('authority')
+    const entry = parse(read.values[field])
+    const { count, leafSize, bytes } = entry
+    const label = entry.format === 'radiance.band.f64le@1' ? metadata(entry) : undefined
+    if (bytes !== 8 * (offset(label) + count * width + 2 * stride * dimensions(count, leafSize)))
+      invalid('dimensions')
+    const { item, contents } = await acquire(entry, read, fetch, rebuild)
     let held: Cached | undefined = item
     let source: HierarchyData | undefined
     const valid = () => held !== undefined && observation.valid(read)
@@ -208,7 +235,6 @@ function cache<T, E extends Entry>(
       }
     }
     try {
-      const contents = await item.content
       if (contents.count !== count || contents.leafSize !== leafSize || item.bytes !== bytes)
         invalid('header')
       if (!valid()) invalid('authority')

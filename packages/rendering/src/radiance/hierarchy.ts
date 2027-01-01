@@ -349,14 +349,15 @@ function integrate(s: HierarchyData, q: HierarchyQuery, pages?: Tiles) {
     reason,
     revision,
     mode,
-    ranges,
+    // A provisional cover does not certify any skipped work for an unresolved query.
+    ranges: reason ? [] : ranges,
     skipped: reason ? 0 : to - from - evaluated,
     value: value as Vec3,
     error,
     visited,
     evaluated,
     visibilityTests,
-    groups,
+    groups: reason ? 0 : groups,
     count: to - from,
     active,
     area,
@@ -483,6 +484,12 @@ export function bandHierarchy(
     sample(index: number): BandElement {
       const { value, ...geometry } = s.read(index)
       return { ...geometry, radiance: typeof value === 'number' ? value : value[0] }
+    },
+    replace(source: (i: number) => BandElement, baseRevision = s.revision()) {
+      return s.replace((i) => {
+        const { position, normal, area, radiance } = source(i)
+        return { position, normal, area, value: scalar(radiance) }
+      }, baseRevision)
     },
     update(edits: readonly BandChange[], baseRevision = s.revision()) {
       if (baseRevision !== s.revision()) invalid('stale')

@@ -214,3 +214,93 @@ test('P3 rebase of a Field and eye-following pages invalidate previous paths', (
   assert(wrong.ok)
   assert.throws(() => tiledBandHierarchy(wrong.value, options.band, geometry))
 })
+
+test('P4 full rewrite policy uses matching workload costs, invalidates every view and preserves failed edits', () => {
+  const small = field.tiles({ ...spec, counts: [1, 1, 1], side: 2 }, [
+    { index: origin, values: Array(8).fill(2) },
+  ])
+  assert(small.ok)
+  const table = tiledBandHierarchy(small.value, options.band, geometry)
+  const view = table.residency()
+  view.prepare(sparse(0))
+  const edit = {
+    scope,
+    baseRevision: 5,
+    unit: options.unit,
+    at: 9,
+    pages: [{ index: origin, values: Array(8).fill(0) }],
+  }
+  const sample = { profile: 'desktop', count: 8, affected: 8, patchMs: 4, replaceMs: 1 }
+  const costs = { profile: 'desktop', stageBytes: table.bytes, sample }
+  assert.throws(() => table.edit(edit, { ...costs, stageBytes: 0 }))
+  assert.throws(() =>
+    table.edit({ ...edit, pages: [{ index: origin, values: Array(8).fill(-1) }] }, costs),
+  )
+  assert.equal(view.query().value, 2)
+  assert.equal(table.edit(edit, costs).method, 'replace')
+  assert.throws(() => view.query())
+  assert.equal(view.prepare(sparse(0)).reused, 0)
+  assert.equal(view.query().value, 0)
+  const back = { ...edit, baseRevision: 6, at: 10, pages: [{ index: origin, values: Array(8).fill(2) }] }
+  assert.equal(table.edit(back, { ...costs, profile: 'different' }).method, 'patch')
+  assert.equal(table.query().value, 2)
+})
+
+test('P1 do not report a tentative or partial cut as skipped when the answer is unavailable', () => {
+  const h = bandHierarchy(32, source, options)
+  const request = { visibility: () => null, trace: true, maxVisits: 1 }
+  const scarce = h.residency()
+  scarce.prepare({ strategy: 'sparse', regions: [] })
+  for (const r of [h.query(request), scarce.query(request), h.query({ ...request, from: 1, to: 4 })]) {
+    assert.equal(r.status, 'unresolved')
+    assert.equal(r.skipped, 0)
+    assert.equal(r.groups, 0)
+    assert.deepEqual(r.ranges, [])
+  }
+  const coarsened = h.query({ ...request, tolerance: 10 })
+  assert.equal(coarsened.status, 'ready')
+  assert.equal(coarsened.skipped, 32)
+  assert.equal(coarsened.groups, 1)
+  assert.deepEqual(coarsened.ranges, [{ from: 0, to: 32 }])
+})
+
+test('P4 reentrant clock-only commits cannot overtake a geometry patch or replacement', () => {
+  const one = field.tiles({ ...spec, counts: [1, 1, 1], side: 1 }, [{ index: origin, values: [1] }])
+  assert(one.ok)
+  for (const method of ['replace', 'patch']) {
+    let reenter: (() => void) | undefined
+    const h = tiledBandHierarchy(one.value, options.band, (id, p) => {
+      reenter?.()
+      return geometry(id, p)
+    })
+    const view = h.residency()
+    view.prepare(sparse(0))
+    const update = {
+      scope,
+      baseRevision: 5,
+      unit: options.unit,
+      at: 9,
+      origin: [1, 0, 0] as const,
+      pages: [{ index: origin, values: [2] }],
+    }
+    const costs = {
+      profile: 'p',
+      stageBytes: h.bytes,
+      sample: {
+        profile: 'p',
+        count: 1,
+        affected: 1,
+        patchMs: method === 'replace' ? 2 : 0,
+        replaceMs: 1,
+      },
+    }
+    reenter = () => h.edit({ scope, baseRevision: 5, unit: options.unit, at: 10, pages: [] })
+    assert.throws(() => h.edit(update, costs))
+    assert.equal(h.field, one.value)
+    assert.equal(view.query().value, 1)
+    reenter = undefined
+    assert.equal(h.edit(update, costs).method, method)
+    assert.equal(h.field.spec.at, 9)
+    assert.equal(h.query().value, 2)
+  }
+})

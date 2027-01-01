@@ -1,11 +1,18 @@
 /** Incrementally project a Virtualized Field cell grid onto elemental areas. @module */
 import { EngineFault, type TiledField } from '../engine'
 import { bandHierarchy, type BandChange, type BandElement, type HierarchyQuery } from './hierarchy'
-import { invalid } from './hierarchy-store'
+import { invalid, width } from './hierarchy-store'
 import type { TilePolicy } from './hierarchy-tiles'
 import type { Vec3 } from '../scene/types'
 
 type TileEdit = Parameters<TiledField['edit']>[0]
+/** Measurements must refer to the same number of affected cells and device.
+ * Staging budget counts temporary numeric stores only. */
+export type EditCosts = Readonly<{
+  profile: string
+  stageBytes: number
+  sample: { profile: string; count: number; affected: number; patchMs: number; replaceMs: number }
+}>
 type Geometry = Omit<BandElement, 'radiance'>
 
 /** Tile IDs are X-fast, then each tile's cell IDs are X-fast. Each cell
@@ -44,13 +51,49 @@ export function tiledBandHierarchy(
     { band, unit, leafSize },
   )
   pages.clear()
-  function edit(change: TileEdit) {
+  // Geometry runs inside staging. Even an edit with no changed rows would
+  // advance the Field clock without advancing the hierarchy revision.
+  let editing = false
+  function edit(change: TileEdit, costs?: EditCosts) {
+    if (editing) invalid('reentrant')
+    editing = true
+    try {
+      return commit(change, costs)
+    } finally {
+      editing = false
+    }
+  }
+  function commit(change: TileEdit, costs?: EditCosts) {
     const previous = field
     const result = previous.edit(change)
     if (!result.ok) throw new EngineFault(result.error)
     const next = result.value
     const changes: BandChange[] = []
     const moved = next.spec.originRevision !== previous.spec.originRevision
+    const affected = moved
+      ? count
+      : next.work.changed.reduce((n, c) => n + (c.cells === 'all' ? cells : c.cells.length), 0)
+    if (costs) {
+      const { profile, sample, stageBytes } = costs
+      if (
+        !profile ||
+        !Number.isSafeInteger(stageBytes) ||
+        stageBytes < 0 ||
+        ![sample.patchMs, sample.replaceMs].every((ms) => Number.isFinite(ms) && ms >= 0)
+      )
+        invalid('profile')
+      const compatible =
+        sample.profile === profile && sample.count === count && sample.affected === affected
+      if (affected && compatible && sample.replaceMs < sample.patchMs && tree.bytes <= stageBytes) {
+        const all = new Map(next.pages.map((p) => [address(p.index), p.values]))
+        const work = tree.replace((i) =>
+          element(i, next.spec.origin, all.get(Math.floor(i / cells))?.[i % cells] ?? 0),
+        )
+        field = next
+        return { method: 'replace' as const, work, fieldWork: field.work, spec: field.spec }
+      }
+      if (affected * width * Float64Array.BYTES_PER_ELEMENT > stageBytes) invalid('capacity')
+    }
     if (moved) {
       const all = new Map(next.pages.map((p) => [address(p.index), p.values]))
       for (let index = 0; index < count; index++)
@@ -73,7 +116,7 @@ export function tiledBandHierarchy(
     if (previous !== field) invalid('stale')
     const work = tree.update(changes)
     field = next
-    return { work, fieldWork: field.work, spec: field.spec }
+    return { method: 'patch' as const, work, fieldWork: field.work, spec: field.spec }
   }
   function tagged<T>(before: TiledField, answer: T) {
     if (field !== before) invalid('stale')

@@ -126,3 +126,36 @@ test('P4 reject photometric payloads, relabelled bands, differing bases and stal
   access.release()
   assert.equal(cache.stats().pinned, 0)
 })
+
+test('P4 sharing a cold load does not tie a live world to the authority of a revoked one', async () => {
+  const { data, entry } = await tree().pack()
+  for (const inFlight of [false, true]) {
+    const cache = bandHierarchyCache(entry.bytes, identity)
+    const first = pin(entry),
+      second = pin(entry, 'copy', 9)
+    let cancelledReads = 0,
+      validReads = 0
+    const a = cache.open(first.read, 'page', async () => {
+      cancelledReads++
+      first.revoke()
+      return data
+    })
+    const load = async () => {
+      validReads++
+      return data
+    }
+    const b = cache.open(second.read, 'page', load)
+    const c = cache.open(second.read, 'page', load)
+    if (!inFlight) first.revoke()
+    const [, live, shared] = await Promise.all([assert.rejects(a), b, c])
+    assert.equal(cancelledReads, inFlight ? 1 : 0)
+    assert.equal(validReads, 1)
+    assert.equal(live.query().revision, 9)
+    assert.equal(shared.query().value, 4)
+    assert.equal(cache.stats().bytes, entry.bytes)
+    assert.equal(cache.stats().pinned, 2)
+    live.release()
+    shared.release()
+    assert.equal(cache.stats().pinned, 0)
+  }
+})

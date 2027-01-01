@@ -189,6 +189,25 @@ export function store(count: number, source: (index: number) => AreaSample, leaf
     rows,
     cells,
     read,
+    /** Preserve the existing table and residency handles. Stage complete input
+     * before touching the published arrays, just like a sparse update. */
+    replace(source: (i: number) => AreaSample, base: number) {
+      if (revision !== base) invalid('stale')
+      const next = store(count, source, leafSize)
+      if (revision !== base) invalid('stale')
+      rows.set(next.rows)
+      cells.set(next.cells)
+      revision++
+      versions?.fill(revision)
+      return {
+        revision,
+        changed: count,
+        visited: leaves * 2 - 1,
+        evaluated: count,
+        stagedBytes: next.bytes(),
+        writtenBytes: next.bytes() + (versions?.byteLength ?? 0),
+      }
+    },
     update,
     track,
     bytes: () => cells.byteLength + rows.byteLength + (versions?.byteLength ?? 0),
