@@ -103,6 +103,9 @@ function ChooseWorld({
           <a className="button" href="./?sample=wilderness">
             <Trees /> VAST WILDERNESS
           </a>
+          <a className="button" href="./?sample=radiance-band">
+            <Layers /> 복사휘도 · 두 창
+          </a>
           <a className="button" href="./?sample=basalt">
             <Globe /> BASALT REACH
           </a>
@@ -239,6 +242,14 @@ async function launch(file?: File) {
       if (!closed) {
         document.title = 'COPPERBEND · Everlight 에디터'
         dispose = await openCopperbend(document.getElementById('root')!)
+        if (closed) dispose()
+      }
+      return
+    }
+    if (sample === 'radiance-band') {
+      const { openBand } = await import('../../../examples/rendering/radiance-band/viewer')
+      if (!closed) {
+        dispose = await openBand(document.getElementById('root')!, true)
         if (closed) dispose()
       }
       return
