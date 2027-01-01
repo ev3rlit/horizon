@@ -28,6 +28,14 @@ export type IndirectEstimate = Readonly<{
   missing: number
 }>
 const provenance = new WeakMap<IndirectEstimate, observation.Observation>()
+const owners = new WeakMap<IndirectEstimate, () => void>()
+
+/** Captured cells also depend on the originating Field providers and their lifetime. */
+export function retainProducer(estimate: IndirectEstimate, guard: () => void) {
+  guard()
+  owners.set(estimate, guard)
+  return estimate
+}
 
 /** The renderer supplies only GI v1 addresses and geometric support. A published
  * radiometric column is required. Existing lux and mixed GPU layers are not one. */
@@ -125,6 +133,7 @@ export function checkIndirect(
   normal: Vec3,
   gi: IndirectEstimate,
 ) {
+  owners.get(gi)?.()
   if (
     provenance.get(gi) !== read ||
     !observation.valid(read) ||

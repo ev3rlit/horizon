@@ -11,7 +11,7 @@ import {
   indirectReceiver,
   opticalPath,
 } from '../../src/radiance/transport'
-import type { BandLayout } from '@everlight/rendering/radiance'
+import { compileFieldScene, fieldTransport, type BandLayout } from '@everlight/rendering/radiance'
 const band = '500-600nm'
 const source = {
   id: 'window',
@@ -51,7 +51,13 @@ const world: RenderWorld = {
   surfaces: [{ id: 'lime', program: 'stone' }],
 }
 function pin(at = 1, mist: unknown = Math.LN2 / 2) {
-  const values = { geometry: { world: world.id, revision: world.revision }, samples: { count: 1 }, mist }
+  const values = {
+    lamp: 10,
+    window: 0,
+    geometry: { world: world.id, revision: world.revision },
+    samples: { count: 1 },
+    mist,
+  }
   const grant = observation.authorize({
     id: 'pin',
     scope: world.id,
@@ -242,4 +248,55 @@ test('F04 G01 G03 versioned GI v1 shares isolate direct, missing, black, mixed, 
   assert.throws(() => compileTransport(layout).emit(power, pin(2).read).evaluate(wall, { gi }))
   grant.revoke()
   assert.throws(() => capture([4, 8]))
+})
+test('G03 capture from a Field frame publishes reflected energy at real GI addresses only', () => {
+  const { read, grant } = pin()
+  const lamp = { ...source, id: 'lamp', position: [2, 0.5, 0] as const, direction: [0, 0, 1] as const }
+  const domain = { space: 'room', clock: 'game', axes: 'xyz', boundary: 'reject', unit: 'm' } as const
+  const basis = 'rect.v1'
+  const value = {
+    quantity: 'radiance',
+    shape: 'scalar',
+    support: 'point',
+    unit: power.unit,
+    basis,
+    band,
+  } as const
+  const owner = 'lighting'
+  const program = compileFieldScene({
+    layout: { band, panels: [source, lamp] },
+    basis,
+    fields: ['window', 'lamp'].map((id) => field.define(id, { owner, domain, value })),
+    emission: { window: 'window', lamp: 'lamp' },
+  })
+  const frame = program.open({ observation: read, providers: { window: { owner }, lamp: { owner } } })
+  const solver = fieldTransport(frame)
+  const hit = {
+    position: wall.position,
+    normal: wall.normal,
+    instance: 0,
+    face: 0,
+    area: 42,
+    tile: 1,
+    group: 0,
+  }
+  const gi = solver.capture(world, hit, 1, { window: 0.5 }, 1)
+  assert.equal(gi.support, 1)
+  assert(gi.value > 0)
+  near(solver.capture(world, hit, 1, { window: 0.25 }, 1).value, gi.value / 2)
+  near(solver.capture(world, hit, 1, { window: 0 }, 1).value, 0)
+  const result = solver.evaluate(wall, { gi })
+  near(result.direct, solver.evaluate(wall).value)
+  near(result.indirect, gi.value)
+  near(result.value, result.direct + gi.value)
+  assert.throws(() => solver.evaluate(wall, { gi, bounce: { window: 0.5 } }))
+  const replacement = program.open({
+    observation: read,
+    providers: { window: { owner }, lamp: { owner } },
+  })
+  frame.release()
+  assert.throws(() => fieldTransport(replacement).evaluate(wall, { gi }))
+  grant.revoke()
+  assert.throws(() => solver.capture(world, hit, 1, { window: 0.5 }, 1))
+  assert.throws(() => solver.evaluate(wall, { gi }))
 })
