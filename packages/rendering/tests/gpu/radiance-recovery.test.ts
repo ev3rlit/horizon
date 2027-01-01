@@ -62,3 +62,26 @@ for (const api of ['webgpu', 'webgl2'] as const)
       }
     },
   )
+
+for (const api of ['webgpu', 'webgl2'] as const)
+  test(
+    'T09 recover every FHD surface channel before and during a power edit on ' + api,
+    { timeout: 45000 },
+    async (t) => {
+      const result = await withGpuPage(
+        entry,
+        (page) => page.evaluate((api) => (globalThis as unknown as Scope).recoverScreen(api), api),
+        { allow: /CONTEXT_LOST_WEBGL|context lost/i },
+      )
+      t.diagnostic(JSON.stringify(result))
+      assert.equal(result.invalid, 'render.deviceLost')
+      assert.equal(result.max, 0)
+      assert.equal(result.leaks, 0)
+      assert(result.sample.every((x) => x > 0))
+      assert.deepEqual(result.bytes, [526776, 526776, 526776, 32])
+      for (const loss of [result.first, result.second]) {
+        assert(loss.replaced && loss.renewed)
+        assert.equal(loss.next, loss.previous + 1)
+      }
+    },
+  )

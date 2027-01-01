@@ -7,6 +7,8 @@ import { receiverPass } from '../../src/radiance/device-receiver'
 import { bandPass } from '../../src/radiance/device'
 import { openFieldView } from '../../src/radiance/recovery'
 import type { FieldFrame } from '../../src/radiance/field-program'
+import { lab, pose } from './radiance-screen.entry'
+import { planeScreenPass, type ScreenExposure } from '../../src/radiance/device-screen'
 import { observe, wall, world } from './radiance-receiver.entry'
 
 type Backend = 'webgpu' | 'webgl2'
@@ -23,9 +25,13 @@ function rejected(guard: () => void) {
   }
 }
 const input = (field: FieldFrame) => ({ time: field.version.at / 60, delta: 1 / 60 })
-async function open(
+async function openView<Source>(
   backend: Backend,
-  pass: ReturnType<typeof receiverPass> | ReturnType<typeof bandPass>,
+  pass: Pick<ReturnType<typeof bandPass>, 'document' | 'host'> & {
+    output: string
+    guard(source: Source): void
+  },
+  scene = world,
 ) {
   const canvas = document.createElement('canvas')
   canvas.width = 1920
@@ -41,13 +47,15 @@ async function open(
       writes: [render.write('scene.resolved', { as: 'color', stage: 'resolve' })],
       program: render.wgsl`
         fn kernel(id:vec3u) -> Out {
-          let value=textureLoad(observed,vec2i(0),0).x;
+          let address=min(vec2i(id.xy),vec2i(textureDimensions(observed))-vec2i(1));
+          let channel=textureLoad(observed,address,0);
+          let value=select(channel.x,channel.w,textureDimensions(observed).y>1u);
           return Out(vec4f(vec3f(value),1.0));
         }
       `,
     }),
   )
-  const session = await openFieldView(
+  const session = await openFieldView<Source>(
     async (reason) => {
       if (reason !== undefined) reasons.push(reason)
       const device =
@@ -59,7 +67,7 @@ async function open(
     },
     {
       id: 'field',
-      world,
+      world: scene,
       retain: true,
       size: [1920, 1080],
       document: render.define(
@@ -77,24 +85,6 @@ async function open(
     },
     pass,
   )
-  function read(field: FieldFrame, replay = false) {
-    return session.capture(field, input(field), { replay }).then(({ generation, pixels, guard }) => {
-      guard()
-      const report = session.view.inspect()
-      return {
-        guard,
-        record: {
-          generation,
-          at: field.version.at,
-          revision: field.version.revision,
-          submission: report.submission,
-          gpu: Array.from(pixels.data.slice(0, 4)),
-          upload: report.metrics['render.field.uploaded'] ?? 0,
-          reused: report.metrics['render.field.reused'] ?? 0,
-        },
-      }
-    })
-  }
   async function lose() {
     const device = devices.at(-1)!
     const generation = session.view.deviceGeneration
@@ -140,11 +130,90 @@ async function open(
   return {
     session,
     lose,
-    read,
     dispose() {
       session.dispose()
       canvas.remove()
     },
+  }
+}
+async function open(
+  backend: Backend,
+  pass: ReturnType<typeof receiverPass> | ReturnType<typeof bandPass>,
+) {
+  const view = await openView<FieldFrame>(backend, pass)
+  const { session } = view
+  function read(field: FieldFrame, replay = false) {
+    return session.capture(field, input(field), { replay }).then(({ generation, pixels, guard }) => {
+      guard()
+      const report = session.view.inspect()
+      return {
+        guard,
+        record: {
+          generation,
+          at: field.version.at,
+          revision: field.version.revision,
+          submission: report.submission,
+          gpu: Array.from(pixels.data.slice(0, 4)),
+          upload: report.metrics['render.field.uploaded'] ?? 0,
+          reused: report.metrics['render.field.reused'] ?? 0,
+        },
+      }
+    })
+  }
+
+  return { ...view, read }
+}
+async function recoverScreen(backend: Backend) {
+  const { source, screen, tiles, grant } = lab()
+  const pass = planeScreenPass(source, tiles, screen)
+  const view = await openView<ScreenExposure>(backend, pass, screen.world)
+  const { session } = view
+  try {
+    async function capture(exposure: ScreenExposure) {
+      const result = await session.capture(exposure, { time: exposure.revision / 60, delta: 1 / 60 })
+      result.guard()
+      const data = result.pixels.data
+      if (!(data instanceof Float32Array) || data.length !== 1920 * 1080 * 4)
+        throw Error('Missing FHD readback')
+      return {
+        data,
+        guard: result.guard,
+        upload: session.view.inspect().metrics['render.field.uploadBytes'] ?? 0,
+      }
+    }
+    const lit = pass.expose(pose(0))
+    const before = await capture(lit)
+    const first = await view.lose()
+    const invalid = rejected(before.guard)
+    const restored = await capture(lit)
+    const losing = view.lose()
+    const outage = pass.expose({ ...lit, revision: 2, gain: 0 })
+    const second = await losing
+    const dark = await capture(outage)
+    const relit = await capture(pass.expose({ ...lit, revision: 3 }))
+    let max = 0,
+      leaks = 0
+    for (let i = 0; i < before.data.length; i++) {
+      max = Math.max(
+        max,
+        Math.abs(before.data[i] - restored.data[i]),
+        Math.abs(before.data[i] - relit.data[i]),
+      )
+      if (dark.data[i] !== 0) leaks++
+    }
+    return {
+      first,
+      second,
+      invalid,
+      leaks,
+      max,
+      sample: Array.from(before.data.slice((315 * 1920 + 585) * 4, (315 * 1920 + 585) * 4 + 4)),
+      bytes: [before, restored, dark, relit].map((x) => x.upload),
+    }
+  } finally {
+    view.dispose()
+    source.release()
+    grant.revoke()
   }
 }
 async function run(backend: Backend) {
@@ -214,5 +283,6 @@ async function run(backend: Backend) {
     for (const sample of [lit, dark, restored]) sample.frame.release()
   }
 }
-export type Scope = { recoverField: typeof run }
+export type Scope = { recoverField: typeof run; recoverScreen: typeof recoverScreen }
+;(globalThis as unknown as Scope).recoverScreen = recoverScreen
 ;(globalThis as unknown as Scope).recoverField = run

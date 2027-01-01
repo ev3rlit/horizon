@@ -71,3 +71,7 @@ cmp /tmp/radiance-03-cohort.json docs/features/virtualized-radiance/continuous-0
 ```
 
 새 실행의 원장은 첫 번째 인수에 원본 폴더를 넣고 두 번째 인수에 새 `.json.gz` 경로를 지정해 저장한다. 모든 회차가 있어야 하며 기존 파일은 덮어쓰지 않는다.
+
+### 독립 합성 진단
+
+`node --import tsx packages/rendering/tools/radiance-continuous.ts all 1 artifacts/radiance-trace trace`로 두 백엔드를 추가 실행했다. Chrome 추적이 보고한 자료 손실은 없었다. 각각 720개의 입력 표식이 있었지만 WebGPU의 DrawFrame과 Display::DrawAndSwap 이벤트는 각각 722·727개, WebGL 2에서는 721·728개였다. 어느 쪽에서도 물리 표시 완료와 원천 판을 하나씩 대응할 수 없었다. 이 두 실행은 위 8개 성능 원장에 포함하지 않았다.

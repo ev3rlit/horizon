@@ -54,3 +54,16 @@ node_modules/.bin/tsc -p examples/rendering/tsconfig.joint.json --noEmit --prett
 ### 뷰 생성 전 실패
 
 호스트 모듈 ID가 중복되면 렌더러 생성이 뷰를 열기 전에 실패한다. 이때 이미 연 장치를 반납하도록 정리 범위를 넓혔다. [초기화 실패 회귀](../../../packages/rendering/tests/radiance/recovery.test.ts)는 같은 ID를 주고 장치 해제 1회를 확인한다. `node --import tsx --test packages/rendering/tests/radiance/recovery.test.ts`로 1건 통과했다.
+
+## FHD 원천과 화면 전체의 재생성
+
+위 T09에 [전체 수광면](screen-03.ko.md)을 추가해 같은 명령으로 다시 실행했다. `node --import tsx --test packages/rendering/tests/gpu/radiance-recovery.test.ts`의 기존 2건과 새 2건이 통과했다. 각 장치에서 131,072셀·45개 GI 주소를 가진 화면을 1세대에서 읽었다. 두 번의 실제 API 손실로 2세대와 3세대를 새로 열고, 두 번째 장치를 교체하는 중에 전원을 껐다.
+
+| 입력 | WebGPU와 WebGL 2의 선형 출력 검사 | Field 전송 B |
+| --- | --- | ---: |
+| 처음 열기 | 점등 지점 합계 7.42855930 W/(m²·sr) | 526,776 |
+| 첫 복구 | 이전 완료는 `render.deviceLost`. 8,294,400개 성분의 최대 절대 차이 0 | 526,776 |
+| 두 번째 복구 | 첫 유효 소등 화면에서 0이 아닌 성분 0개 | 526,776 |
+| 복전 | 8,294,400개 성분의 최초 대비 최대 절대 차이 0 | 32 |
+
+표는 전체 판의 수치 복원과 전송량을 다룬다. 손실이나 복구 시간에 대한 반복 성능 시험은 아니다. 같은 시각의 표면을 다시 열었을 때 계수와 원천 판, GI 주소에 잘못된 이전 장치의 결과가 섞이지 않아야 한다.
