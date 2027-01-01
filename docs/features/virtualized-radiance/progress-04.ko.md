@@ -272,3 +272,38 @@ bash "$S/run.sh" device "$D/raw"
 node --import tsx "$S/device-replay.ts" "$F/04/device.json.gz" > "$D/device.json"
 cmp "$D/device.json" "$F/04/device.json"
 ```
+
+
+## 04A · 반복 생성과 폐기
+
+[강제 GC 및 약한 참조 원장](04/lifetime.json.gz) · [요약](04/lifetime.json) · [시험](../../../packages/rendering/tools/radiance-04/lifetime.ts)
+
+각 브라우저에서 10회 열고 매번 12프레임을 그렸다. 독립 실행 3회의 중앙값으로 나타낸 증가량은 다음과 같다. V8이 `code`로 분류한 객체의 자체 크기와 JS 힙은 서로 겹칠 수 있으므로 더하지 않는다. 힙 측정 뒤 스냅샷을 수집하며, 도구에 의한 할당도 관찰될 수 있다.
+
+| API | 폐기 횟수 | JS 힙 변화 B | code 변화 B | 별도 버퍼 변화 B | 마지막까지 남은 추적 대상 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| WebGPU | 0→1 | +4,899,576 | +3,695,736 | +8,234 | 0 |
+| WebGPU | 1→5 | +897,380 | +853,680 | +7,894 | 0 |
+| WebGPU | 5→10 | +981,968 | +938,220 | 0 | 0 |
+| WebGL 2 | 0→1 | +5,343,000 | +4,034,928 | +6,757 | 0 |
+| WebGL 2 | 1→5 | +886,600 | +846,256 | +8,266 | 0 |
+| WebGL 2 | 5→10 | +991,500 | +951,160 | 0 | 0 |
+
+**목표 충족**. 6개 세션의 모든 폐기 지점에서 이전 회차를 포함해 검사한 약한 참조는 모두 비었다. 1→10회 구간에서 DOM 노드와 이벤트 수신기가 늘지 않았다. **개선 효과 불확실**. 힙과 함께 증가한 것이 실행 코드와 관련된 객체인지, 매회 계측기를 호출한 영향인지 가리기 위해 호출 수가 같은 추가 대조를 둔다.
+
+## 04A · 실제 표시 증거 확인
+
+[합성 사건 원장](04/trace.json.gz) · [독립 검산](04/trace.json) · [검산기](../../../packages/rendering/tools/radiance-04/trace-replay.ts)
+
+시각 진단 6회 모두 0~719의 서로 다른 표식 720개를 회수했다. 추적기에서 보고한 손실은 없다. WebGPU의 `Display::DrawAndSwap` 횟수는 736 · 729 · 727, WebGL 2는 731 · 727 · 732다. `DrawFrame`은 각 세션에서 722 또는 721회였다. `DroppedFrame` 사건은 WebGPU 0 · 1 · 0회, WebGL 2 4 · 1 · 5회였다.
+
+**측정 불가능**. 이 이벤트들의 수와 앱의 표식 수가 다르며 물리 패널의 고유 표시 ID와 시각을 복원할 근거가 없다. 브라우저가 기록한 드롭을 실제 누락으로 환산하지도, 실제 누락이 0이라고 판정하지도 않는다. 입력→표시, 첫 유효 조명, 고유 표시 빈도와 간격도 미판정이다.
+
+```sh
+for task in lifetime trace
+do
+  bash "$S/run.sh" "$task" "$D/raw"
+  node --import tsx "$S/$task-replay.ts" "$F/04/$task.json.gz" > "$D/$task.json"
+  cmp "$D/$task.json" "$F/04/$task.json"
+done
+```

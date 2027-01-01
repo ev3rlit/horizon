@@ -9,25 +9,7 @@ import { within } from '../gpu-guard'
 import { sha } from '../radiance-continuous-ledger'
 import type { ScreenHost } from '../../tests/gpu/radiance-screen.entry'
 
-type Snapshot = {
-  snapshot: { meta: { node_fields: string[]; node_types: unknown[] } }
-  nodes: number[]
-}
-function allocation(text: string) {
-  const {
-    snapshot: { meta },
-    nodes,
-  }: Snapshot = JSON.parse(text)
-  const fields = meta.node_fields
-  const index = fields.indexOf('type'),
-    bytes = fields.indexOf('self_size')
-  const kinds = meta.node_types[index] as string[]
-  assert(index >= 0 && bytes >= 0 && Array.isArray(kinds) && nodes.length % fields.length === 0)
-  const buckets: Record<string, number> = Object.fromEntries(kinds.map((k) => [k, 0]))
-  for (let i = 0; i < nodes.length; i += fields.length)
-    buckets[kinds[nodes[i + index]]] += nodes[i + bytes]
-  return buckets
-}
+import { captureShallowBytes } from './heap-snapshot'
 const [api, id] = process.argv.slice(2),
   trial = Number(id)
 assert(api === 'webgpu' || api === 'webgl2')
@@ -52,17 +34,6 @@ const report = await withGpuPage(
           g.observed.push(Object.fromEntries(Object.entries(items).map(([k, v]) => [k, new WeakRef(v)])))
         }
       })
-      const take = async () => {
-        const chunks: string[] = []
-        const append = ({ chunk }: { chunk: string }) => chunks.push(chunk)
-        client.on('HeapProfiler.addHeapSnapshotChunk', append)
-        try {
-          await client.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false })
-          return allocation(chunks.join(''))
-        } finally {
-          client.off('HeapProfiler.addHeapSnapshotChunk', append)
-        }
-      }
       const samples = []
       for (let cycle = 0; cycle <= 10; cycle++) {
         if (cycle) {
@@ -97,7 +68,7 @@ const report = await withGpuPage(
           return g.observed.map((row) => Object.keys(row).filter((k) => row[k].deref() !== undefined))
         })
         assert.equal(survivors.length, cycle)
-        const shallow = [0, 1, 5, 10].includes(cycle) ? await take() : null
+        const shallow = [0, 1, 5, 10].includes(cycle) ? await captureShallowBytes(client) : null
         samples.push({ cycle, usage, dom, survivors, shallow })
       }
       await client.detach()

@@ -1,0 +1,114 @@
+[
+  {
+    "trial": 1,
+    "api": "webgpu",
+    "session": "bf233bc7-dd0b-4799-a188-58b384dda12d",
+    "build": "94b6841a44d351fadfc0f82be18bc74a00367fa2b97bdef7be749057ee14cba7",
+    "frames": 720,
+    "marks": 720,
+    "complete": true,
+    "counts": {
+      "Display::DrawAndSwap": 736,
+      "DrawFrame": 722
+    },
+    "traceLoss": false,
+    "display": {
+      "status": "display.unknown",
+      "reason": "no scanout mapping"
+    }
+  },
+  {
+    "trial": 2,
+    "api": "webgpu",
+    "session": "a5d3bf46-87c6-4231-a7a3-d0bf4d3dfb34",
+    "build": "94b6841a44d351fadfc0f82be18bc74a00367fa2b97bdef7be749057ee14cba7",
+    "frames": 720,
+    "marks": 720,
+    "complete": true,
+    "counts": {
+      "Display::DrawAndSwap": 729,
+      "DrawFrame": 722,
+      "DroppedFrame": 1
+    },
+    "traceLoss": false,
+    "display": {
+      "status": "display.unknown",
+      "reason": "no scanout mapping"
+    }
+  },
+  {
+    "trial": 3,
+    "api": "webgpu",
+    "session": "7e840e45-3c47-40ad-8bea-265095f015ed",
+    "build": "94b6841a44d351fadfc0f82be18bc74a00367fa2b97bdef7be749057ee14cba7",
+    "frames": 720,
+    "marks": 720,
+    "complete": true,
+    "counts": {
+      "Display::DrawAndSwap": 727,
+      "DrawFrame": 722
+    },
+    "traceLoss": false,
+    "display": {
+      "status": "display.unknown",
+      "reason": "no scanout mapping"
+    }
+  },
+  {
+    "trial": 1,
+    "api": "webgl2",
+    "session": "ef26bbae-cf5b-4bed-baa4-40dc8be07930",
+    "build": "94b6841a44d351fadfc0f82be18bc74a00367fa2b97bdef7be749057ee14cba7",
+    "frames": 720,
+    "marks": 720,
+    "complete": true,
+    "counts": {
+      "Display::DrawAndSwap": 731,
+      "DrawFrame": 721,
+      "DroppedFrame": 4
+    },
+    "traceLoss": false,
+    "display": {
+      "status": "display.unknown",
+      "reason": "no scanout mapping"
+    }
+  },
+  {
+    "trial": 2,
+    "api": "webgl2",
+    "session": "3e273301-8874-41da-b821-fd7c61b5fab5",
+    "build": "94b6841a44d351fadfc0f82be18bc74a00367fa2b97bdef7be749057ee14cba7",
+    "frames": 720,
+    "marks": 720,
+    "complete": true,
+    "counts": {
+      "Display::DrawAndSwap": 727,
+      "DrawFrame": 721,
+      "DroppedFrame": 1
+    },
+    "traceLoss": false,
+    "display": {
+      "status": "display.unknown",
+      "reason": "no scanout mapping"
+    }
+  },
+  {
+    "trial": 3,
+    "api": "webgl2",
+    "session": "e49bba04-e82b-412f-a60f-ac4209665d2b",
+    "build": "94b6841a44d351fadfc0f82be18bc74a00367fa2b97bdef7be749057ee14cba7",
+    "frames": 720,
+    "marks": 720,
+    "complete": true,
+    "counts": {
+      "Display::DrawAndSwap": 732,
+      "DrawFrame": 721,
+      "DroppedFrame": 5
+    },
+    "traceLoss": false,
+    "display": {
+      "status": "display.unknown",
+      "reason": "no scanout mapping"
+    }
+  }
+]

@@ -1,0 +1,210 @@
+[
+  {
+    "api": "webgpu",
+    "first": {
+      "heap": 4899576,
+      "backing": 8234,
+      "code": 3695736,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "warm": {
+      "heap": 897380,
+      "backing": 7894,
+      "code": 853680,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "last": {
+      "heap": 981968,
+      "backing": 0,
+      "code": 938220,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "items": [
+      {
+        "trial": 1,
+        "first": {
+          "heap": 4897560,
+          "backing": 8234,
+          "code": 3695568,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 899420,
+          "backing": 7894,
+          "code": 853672,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 981968,
+          "backing": 0,
+          "code": 938220,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "survivors": [],
+        "peak": 0
+      },
+      {
+        "trial": 2,
+        "first": {
+          "heap": 4899576,
+          "backing": 8234,
+          "code": 3695768,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 896684,
+          "backing": 7894,
+          "code": 853680,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 980768,
+          "backing": 0,
+          "code": 938220,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "survivors": [],
+        "peak": 0
+      },
+      {
+        "trial": 3,
+        "first": {
+          "heap": 4899836,
+          "backing": 8234,
+          "code": 3695736,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 897380,
+          "backing": 7894,
+          "code": 853680,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 981988,
+          "backing": 0,
+          "code": 938220,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "survivors": [],
+        "peak": 0
+      }
+    ]
+  },
+  {
+    "api": "webgl2",
+    "first": {
+      "heap": 5343000,
+      "backing": 6757,
+      "code": 4034928,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "warm": {
+      "heap": 886600,
+      "backing": 8266,
+      "code": 846256,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "last": {
+      "heap": 991500,
+      "backing": 0,
+      "code": 951160,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "items": [
+      {
+        "trial": 1,
+        "first": {
+          "heap": 5347904,
+          "backing": 6757,
+          "code": 4034928,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 884520,
+          "backing": 8266,
+          "code": 846248,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 991500,
+          "backing": 0,
+          "code": 951160,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "survivors": [],
+        "peak": 0
+      },
+      {
+        "trial": 2,
+        "first": {
+          "heap": 5342292,
+          "backing": 6757,
+          "code": 4031364,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 886600,
+          "backing": 8266,
+          "code": 846280,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 991476,
+          "backing": 0,
+          "code": 951136,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "survivors": [],
+        "peak": 0
+      },
+      {
+        "trial": 3,
+        "first": {
+          "heap": 5343000,
+          "backing": 6757,
+          "code": 4035348,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 889660,
+          "backing": 8266,
+          "code": 846256,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 991672,
+          "backing": 0,
+          "code": 951332,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "survivors": [],
+        "peak": 0
+      }
+    ]
+  }
+]
