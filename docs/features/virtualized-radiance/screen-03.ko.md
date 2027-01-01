@@ -51,3 +51,15 @@ node --import tsx --test --test-concurrency=1 packages/rendering/tests/gpu/{radi
 | 719틱 고정 후 추가 60회 최대 평균제곱편차 | 0 | 0 |
 
 이 진단은 화면 일부를 매번 읽는다. [60초 정지와 제출 간격](continuous-03.ko.md)은 읽기 없이 별도로 측정했다. [실제 버튼을 사용한 편집과 원복](screen-hosts-03.ko.md)도 처리량에서 제외한다.
+
+## 수광면과 관측자 사이의 매질
+
+[opticalScreenPass](../../../packages/rendering/src/radiance/device-screen-medium.ts)는 같은 화면 패스에 최대 64개 균일 구간을 순서대로 합성한다. 같은 관측 판에 고정된 소광률 m⁻¹과 거리 m로 [Field 투과율](../../../packages/rendering/src/radiance/transport-medium.ts)을 계산한다. 직접광과 GI, 정반사를 합친 표면 신호에 투과율을 곱하고 앞쪽 매질의 산란광을 더한다. 산란에 쓰는 외부 입사광은 독립된 선언이다. 표면의 소등과 동시에 외부 입사광까지 꺼지지 않는다.
+
+[두 장치 실기와 입력 거부 시험](../../../packages/rendering/tests/gpu/radiance-optical-screen.test.ts)은 3건 모두 통과했다. FHD에서 (585,315) 지점을 읽었다. 최초 선형 표면 신호는 7.42846680 W/(m²·sr)다. 광학 두께 ln 2에 산란율 0이면 3.71423340으로 줄었다. 두 구간의 산란·투과율 쌍 (2, 0.5), (4, 0.25)를 차례로 놓으면 4.92855835, 순서를 바꾸면 5.42855835다. 동일한 투과율 0.125에서 표면을 끄면 외부 산란 성분인 4와 4.5만 남았다.
+
+```sh
+node --import tsx --test --test-concurrency=1 packages/rendering/tests/gpu/radiance-optical-screen.test.ts
+```
+
+이 화면의 카메라 광로는 평행하고 매질은 공간적으로 균일하다. 발광 입력을 소광률로 재사용하거나 공간적으로 변하는 체적을 한 값으로 축약하는 요청, 권한 만료와 메모리 부족을 거부한다. 체적 변화가 있는 광로는 [별도 방향별 관측](device-transport-03.ko.md)을 사용한다. 다중 산란과 도시 대기 계산은 이 검산에 포함되지 않는다.

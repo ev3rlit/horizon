@@ -8,6 +8,8 @@ import { createRenderer, sceneData, sceneHost, inspectRender } from '../../src/h
 import { bindReceiverSource } from '../../src/lighting/receivers'
 import { compileFieldScene } from '../../src/radiance/field-program'
 import { indirectReceiver } from '../../src/radiance/transport-gi'
+import { opticalScreenPass } from '../../src/radiance/device-screen-medium'
+import type { OpticalMedium } from '../../src/radiance/transport-medium'
 import { planeScreenPass, type ScreenExposure } from '../../src/radiance/device-screen'
 import type { RenderWorld } from '../../src/scene/types'
 
@@ -46,7 +48,7 @@ const hits = levels.map(
       group: 0,
     }) as const,
 )
-export function lab({ lampDepth = 6, blocked = false, nonuniform = false } = {}) {
+export function lab({ air = false, lampDepth = 6, blocked = false, nonuniform = false } = {}) {
   const program = compileFieldScene({
     layout: {
       band,
@@ -95,6 +97,7 @@ export function lab({ lampDepth = 6, blocked = false, nonuniform = false } = {})
   if (!tiles.ok) throw Error(JSON.stringify(tiles.error))
   const values = {
     lamp: 100,
+    ...(air ? { haze: Math.LN2, fog: Math.LN2 } : {}),
     geometry: { world: scope, revision: 1 },
     samples: { count: 32 },
     tiles: tiles.value.reference,
@@ -141,9 +144,12 @@ async function openScreen(
   api: 'webgpu' | 'webgl2',
   diagnostic = false,
   mode: 'full' | 'summaries' = 'full',
+  atmosphere?: readonly OpticalMedium[],
 ) {
-  const { source, tiles, screen, grant } = lab()
-  const pass = planeScreenPass(source, tiles, { ...screen, mode })
+  const { source, tiles, screen, grant } = lab({ air: !!atmosphere })
+  const pass = atmosphere
+    ? opticalScreenPass(source, tiles, { ...screen, mode }, atmosphere)
+    : planeScreenPass(source, tiles, { ...screen, mode })
   const canvas = document.createElement('canvas')
   canvas.width = screen.width
   canvas.height = screen.height
@@ -225,7 +231,7 @@ async function openScreen(
       return btoa(text)
     }
     async function capture(ids: number[]) {
-      if (!current || !diagnostic) throw Error('Missing exposure')
+      if (!current || !diagnostic || atmosphere) throw Error('Missing clear exposure')
       const submitted = current
       const { data } = await view.capture(pass.output)
       pass.guard(submitted)
@@ -278,7 +284,7 @@ async function openScreen(
     }
     /** Read an unfiltered native scanline for temporal diagnostics only. */
     async function scanline(y: number, includePatches: boolean) {
-      if (!current || !diagnostic) throw Error('Missing exposure')
+      if (!current || !diagnostic || atmosphere) throw Error('Missing clear exposure')
       const submitted = current
       const line = await view.capture(pass.output, { region: { x: 0, y, width: 1920, height: 1 } })
       const plane = includePatches ? Array.from((await view.capture(pass.patches)).data) : null
@@ -290,7 +296,16 @@ async function openScreen(
       }
       return { values, plane }
     }
-    return { draw, capture, chunk, scanline, dispose }
+    async function transfer() {
+      if (!current || !diagnostic || !('clear' in pass)) throw Error('No optical exposure')
+      const submitted = current
+      const region = { x: 585, y: 315, width: 1, height: 1 }
+      const clear = await view.capture(pass.clear, { region })
+      const medium = await view.capture(pass.output, { region })
+      pass.guard(submitted)
+      return { clear: Array.from(clear.data), medium: Array.from(medium.data) }
+    }
+    return { draw, capture, chunk, scanline, transfer, dispose }
   } catch (e) {
     dispose()
     throw e
