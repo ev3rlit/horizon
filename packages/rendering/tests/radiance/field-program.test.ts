@@ -154,3 +154,21 @@ test('F01–03 reject stale inputs, incompatible support, loss, estimates and un
   )
   assert.throws(() => program.open({ ...a, parents: [bind(updated).observation] }))
 })
+
+test('F04 optical evaluation shares the Field page authority and unit boundary', () => {
+  const a = bind(grid)
+  const frame = r.compileFieldScene(spec).open(a)
+  const transport = r.fieldTransport(frame)
+  const incoming = transport.evaluate(wall)
+  assert.equal(incoming.value, frame.evaluate(wall).value)
+  const exit = transport.outgoing(wall, 0.5)
+  assert.equal(exit.unit, unit)
+  assert.equal(exit.value, incoming.value * (0.5 / Math.PI))
+  assert.equal(transport.evaluate(mirror).value, 10)
+  assert.throws(() =>
+    transport.evaluate(mirror, { medium: { source: 'missing', owner: 'weather', distance: 5 } }),
+  )
+  frame.release()
+  assert.throws(() => transport.outgoing(wall, 1))
+  assert.throws(() => transport.evaluate(mirror))
+})
