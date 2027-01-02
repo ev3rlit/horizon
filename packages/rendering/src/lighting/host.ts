@@ -328,8 +328,20 @@ export function host() {
       : offer
     state.budget = budget
     const boundary = c.display?.sequence ?? c.frame
+    // A blocked fallback keeps foreground light from leaking. It is not a
+    // measured zero and must never become a reusable, supported capture.
+    const strict = c.plan.document.features.some(
+      (f) => f.id === 'shadow.local' && f.parameters.missing?.value === 'blocked',
+    )
+    const stableCount =
+      binding?.stableCount ??
+      c.world.lights.length - Number(c.world.lights.some((light) => light.kind === 'directional'))
+    const supported = !strict || Number(c.input('shadow.local.supportedPrefix')) >= stableCount
+    if (strict) c.measure('lighting.capture.shadowMissing', Number(!supported))
     const allowed =
-      budget.allowed && (!device || (observed?.stats.ready && boundaries.get(c.device) !== boundary))
+      supported &&
+      budget.allowed &&
+      (!device || (observed?.stats.ready && boundaries.get(c.device) !== boundary))
     if (allowed && !state.work) {
       const cell = pool.next(now)
       const ticket = cell && pool.request(cell)
@@ -367,7 +379,7 @@ export function host() {
     values['lighting.phase'] = observed?.phase ?? 0
     if (observed) values['lighting.cursor'] = observed.cursor
     values['lighting.collect'] = Number(!!observed?.collect)
-    values['lighting.captureLights'] = binding?.stableCount ?? c.world.lights.length
+    values['lighting.captureLights'] = stableCount
     values['lighting.staticLocal'] = binding?.live ? 0 : 1
     const center = subtract(values['probes.center'] as Entry['position'], position)
     values['probes.center'] = center

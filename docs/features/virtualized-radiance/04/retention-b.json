@@ -1,0 +1,1124 @@
+[
+  {
+    "api": "webgpu",
+    "action": "idle",
+    "health": "no-warning",
+    "first": {
+      "heap": 203120,
+      "backing": 5527,
+      "code": 16568,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "early": {
+      "heap": 2968,
+      "backing": 0,
+      "code": 2948,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "warm": {
+      "heap": 19664,
+      "backing": 0,
+      "code": 19272,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "last": {
+      "heap": 312,
+      "backing": 0,
+      "code": 284,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "disposed": {
+      "heap": 75800,
+      "backing": 13,
+      "code": 4528,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "all": {
+      "heap": 301864,
+      "backing": 5540,
+      "code": 43600,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "runs": [
+      {
+        "trial": 1,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 203120,
+          "backing": 5527,
+          "code": 16568,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 2968,
+          "backing": 0,
+          "code": 2948,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 19664,
+          "backing": 0,
+          "code": 19272,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 312,
+          "backing": 0,
+          "code": 284,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 75800,
+          "backing": 13,
+          "code": 4528,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 301864,
+          "backing": 5540,
+          "code": 43600,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 2,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 203120,
+          "backing": 5527,
+          "code": 16568,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 2968,
+          "backing": 0,
+          "code": 2948,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 19664,
+          "backing": 0,
+          "code": 19272,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 312,
+          "backing": 0,
+          "code": 284,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 75800,
+          "backing": 13,
+          "code": 4528,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 301864,
+          "backing": 5540,
+          "code": 43600,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 3,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 203120,
+          "backing": 5527,
+          "code": 16568,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 2968,
+          "backing": 0,
+          "code": 2948,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 19664,
+          "backing": 0,
+          "code": 19272,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 312,
+          "backing": 0,
+          "code": 284,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 75800,
+          "backing": 13,
+          "code": 4528,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 301864,
+          "backing": 5540,
+          "code": 43600,
+          "nodes": -2,
+          "listeners": 0
+        }
+      }
+    ]
+  },
+  {
+    "api": "webgpu",
+    "action": "hold",
+    "health": "no-warning",
+    "first": {
+      "heap": 5552372,
+      "backing": 797897,
+      "code": 3652700,
+      "nodes": -1,
+      "listeners": 1
+    },
+    "early": {
+      "heap": 294440,
+      "backing": 0,
+      "code": 263600,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "warm": {
+      "heap": 105704,
+      "backing": 0,
+      "code": 88684,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "last": {
+      "heap": 141212,
+      "backing": 0,
+      "code": 125516,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "disposed": {
+      "heap": -970468,
+      "backing": -789650,
+      "code": -255504,
+      "nodes": -1,
+      "listeners": -1
+    },
+    "all": {
+      "heap": 5123388,
+      "backing": 8247,
+      "code": 3875084,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "runs": [
+      {
+        "trial": 1,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 5552372,
+          "backing": 797897,
+          "code": 3652700,
+          "nodes": -1,
+          "listeners": 1
+        },
+        "early": {
+          "heap": 294492,
+          "backing": 0,
+          "code": 263656,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 105704,
+          "backing": 0,
+          "code": 88684,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 141212,
+          "backing": 0,
+          "code": 125548,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": -970392,
+          "backing": -789650,
+          "code": -255504,
+          "nodes": -1,
+          "listeners": -1
+        },
+        "all": {
+          "heap": 5123388,
+          "backing": 8247,
+          "code": 3875084,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 2,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 5550652,
+          "backing": 797897,
+          "code": 3648788,
+          "nodes": -1,
+          "listeners": 1
+        },
+        "early": {
+          "heap": 294440,
+          "backing": 0,
+          "code": 263600,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 105760,
+          "backing": 0,
+          "code": 88684,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 141168,
+          "backing": 0,
+          "code": 125516,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": -970468,
+          "backing": -789650,
+          "code": -255472,
+          "nodes": -1,
+          "listeners": -1
+        },
+        "all": {
+          "heap": 5121552,
+          "backing": 8247,
+          "code": 3871116,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 3,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 5554792,
+          "backing": 797897,
+          "code": 3653012,
+          "nodes": -1,
+          "listeners": 1
+        },
+        "early": {
+          "heap": 294436,
+          "backing": 0,
+          "code": 263600,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 105704,
+          "backing": 0,
+          "code": 88684,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 142128,
+          "backing": 0,
+          "code": 125388,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": -970580,
+          "backing": -789650,
+          "code": -255504,
+          "nodes": -1,
+          "listeners": -1
+        },
+        "all": {
+          "heap": 5126480,
+          "backing": 8247,
+          "code": 3875180,
+          "nodes": -2,
+          "listeners": 0
+        }
+      }
+    ]
+  },
+  {
+    "api": "webgpu",
+    "action": "reopen",
+    "health": "no-warning",
+    "first": {
+      "heap": 4878012,
+      "backing": 8247,
+      "code": 3682544,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "early": {
+      "heap": 1875512,
+      "backing": 7894,
+      "code": 1771508,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "warm": {
+      "heap": 382060,
+      "backing": 0,
+      "code": 293080,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "last": {
+      "heap": 207620,
+      "backing": 0,
+      "code": 174096,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "disposed": {
+      "heap": 16,
+      "backing": 0,
+      "code": 16,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "all": {
+      "heap": 7343268,
+      "backing": 16141,
+      "code": 5921260,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "runs": [
+      {
+        "trial": 1,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 4878412,
+          "backing": 8247,
+          "code": 3682884,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 1875692,
+          "backing": 7894,
+          "code": 1771688,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 381668,
+          "backing": 0,
+          "code": 292856,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 207620,
+          "backing": 0,
+          "code": 174240,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 16,
+          "backing": 0,
+          "code": 16,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 7343408,
+          "backing": 16141,
+          "code": 5921684,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 2,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 4878012,
+          "backing": 8247,
+          "code": 3682544,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 1875512,
+          "backing": 7894,
+          "code": 1771508,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 382060,
+          "backing": 0,
+          "code": 293080,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 207668,
+          "backing": 0,
+          "code": 174080,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 16,
+          "backing": 0,
+          "code": 16,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 7343268,
+          "backing": 16141,
+          "code": 5921228,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 3,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 4878012,
+          "backing": 8247,
+          "code": 3682544,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 1875512,
+          "backing": 7894,
+          "code": 1771508,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 384928,
+          "backing": 0,
+          "code": 293096,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 204632,
+          "backing": 0,
+          "code": 174096,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 16,
+          "backing": 0,
+          "code": 16,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 7343100,
+          "backing": 16141,
+          "code": 5921260,
+          "nodes": -2,
+          "listeners": 0
+        }
+      }
+    ]
+  },
+  {
+    "api": "webgl2",
+    "action": "idle",
+    "health": "no-warning",
+    "first": {
+      "heap": 203120,
+      "backing": 5527,
+      "code": 16568,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "early": {
+      "heap": 2968,
+      "backing": 0,
+      "code": 2948,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "warm": {
+      "heap": 19664,
+      "backing": 0,
+      "code": 19272,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "last": {
+      "heap": 312,
+      "backing": 0,
+      "code": 284,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "disposed": {
+      "heap": 75800,
+      "backing": 13,
+      "code": 4528,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "all": {
+      "heap": 301864,
+      "backing": 5540,
+      "code": 43600,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "runs": [
+      {
+        "trial": 1,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 203120,
+          "backing": 5527,
+          "code": 16568,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 2968,
+          "backing": 0,
+          "code": 2948,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 19664,
+          "backing": 0,
+          "code": 19272,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 312,
+          "backing": 0,
+          "code": 284,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 75800,
+          "backing": 13,
+          "code": 4528,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 301864,
+          "backing": 5540,
+          "code": 43600,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 2,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 203120,
+          "backing": 5527,
+          "code": 16568,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 2968,
+          "backing": 0,
+          "code": 2948,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 19664,
+          "backing": 0,
+          "code": 19272,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 312,
+          "backing": 0,
+          "code": 284,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 75800,
+          "backing": 13,
+          "code": 4528,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 301864,
+          "backing": 5540,
+          "code": 43600,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 3,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 203120,
+          "backing": 5527,
+          "code": 16568,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 2968,
+          "backing": 0,
+          "code": 2948,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 19664,
+          "backing": 0,
+          "code": 19272,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 312,
+          "backing": 0,
+          "code": 284,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 75800,
+          "backing": 13,
+          "code": 4528,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 301864,
+          "backing": 5540,
+          "code": 43600,
+          "nodes": -2,
+          "listeners": 0
+        }
+      }
+    ]
+  },
+  {
+    "api": "webgl2",
+    "action": "hold",
+    "health": "no-warning",
+    "first": {
+      "heap": 5995608,
+      "backing": 599590,
+      "code": 3978228,
+      "nodes": -1,
+      "listeners": 1
+    },
+    "early": {
+      "heap": 299184,
+      "backing": 0,
+      "code": 268476,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "warm": {
+      "heap": 148928,
+      "backing": 0,
+      "code": 126328,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "last": {
+      "heap": 114600,
+      "backing": 0,
+      "code": 99556,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "disposed": {
+      "heap": -976896,
+      "backing": -592820,
+      "code": -251804,
+      "nodes": -1,
+      "listeners": -1
+    },
+    "all": {
+      "heap": 5581352,
+      "backing": 6770,
+      "code": 4220784,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "runs": [
+      {
+        "trial": 1,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 5995476,
+          "backing": 599590,
+          "code": 3978020,
+          "nodes": -1,
+          "listeners": 1
+        },
+        "early": {
+          "heap": 299184,
+          "backing": 0,
+          "code": 268476,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 148928,
+          "backing": 0,
+          "code": 126328,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 114600,
+          "backing": 0,
+          "code": 99556,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": -976896,
+          "backing": -592820,
+          "code": -251804,
+          "nodes": -1,
+          "listeners": -1
+        },
+        "all": {
+          "heap": 5581292,
+          "backing": 6770,
+          "code": 4220576,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 2,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 5997004,
+          "backing": 599590,
+          "code": 3978228,
+          "nodes": -1,
+          "listeners": 1
+        },
+        "early": {
+          "heap": 298520,
+          "backing": 0,
+          "code": 268476,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 149148,
+          "backing": 0,
+          "code": 126328,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 114224,
+          "backing": 0,
+          "code": 99524,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": -976660,
+          "backing": -592820,
+          "code": -251772,
+          "nodes": -1,
+          "listeners": -1
+        },
+        "all": {
+          "heap": 5582236,
+          "backing": 6770,
+          "code": 4220784,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 3,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 5995608,
+          "backing": 599590,
+          "code": 3978260,
+          "nodes": -1,
+          "listeners": 1
+        },
+        "early": {
+          "heap": 299252,
+          "backing": 0,
+          "code": 268548,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 148692,
+          "backing": 0,
+          "code": 126328,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 114736,
+          "backing": 0,
+          "code": 99656,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": -976936,
+          "backing": -592820,
+          "code": -251904,
+          "nodes": -1,
+          "listeners": -1
+        },
+        "all": {
+          "heap": 5581352,
+          "backing": 6770,
+          "code": 4220888,
+          "nodes": -2,
+          "listeners": 0
+        }
+      }
+    ]
+  },
+  {
+    "api": "webgl2",
+    "action": "reopen",
+    "health": "context.exhausted",
+    "first": {
+      "heap": 5323920,
+      "backing": 6770,
+      "code": 4022332,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "early": {
+      "heap": 1880736,
+      "backing": 8266,
+      "code": 1779264,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "warm": {
+      "heap": 770444,
+      "backing": 0,
+      "code": 679600,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "last": {
+      "heap": 213432,
+      "backing": 0,
+      "code": 184732,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "disposed": {
+      "heap": 16,
+      "backing": 0,
+      "code": 16,
+      "nodes": 0,
+      "listeners": 0
+    },
+    "all": {
+      "heap": 8187880,
+      "backing": 15036,
+      "code": 6666032,
+      "nodes": -2,
+      "listeners": 0
+    },
+    "runs": [
+      {
+        "trial": 1,
+        "pressureFailures": 4,
+        "first": {
+          "heap": 5323920,
+          "backing": 6770,
+          "code": 4022784,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 1880936,
+          "backing": 8266,
+          "code": 1779412,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 770444,
+          "backing": 0,
+          "code": 679600,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 213432,
+          "backing": 0,
+          "code": 184980,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 16,
+          "backing": 0,
+          "code": 16,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 8188748,
+          "backing": 15036,
+          "code": 6666792,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 2,
+        "pressureFailures": 4,
+        "first": {
+          "heap": 5328664,
+          "backing": 6770,
+          "code": 4022252,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 1875644,
+          "backing": 8266,
+          "code": 1779264,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 770568,
+          "backing": 0,
+          "code": 679772,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 212988,
+          "backing": 0,
+          "code": 184728,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 16,
+          "backing": 0,
+          "code": 16,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 8187880,
+          "backing": 15036,
+          "code": 6666032,
+          "nodes": -2,
+          "listeners": 0
+        }
+      },
+      {
+        "trial": 3,
+        "pressureFailures": 0,
+        "first": {
+          "heap": 5323444,
+          "backing": 6770,
+          "code": 4022332,
+          "nodes": -2,
+          "listeners": 0
+        },
+        "early": {
+          "heap": 1880736,
+          "backing": 8266,
+          "code": 1779248,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "warm": {
+          "heap": 382868,
+          "backing": 0,
+          "code": 292028,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "last": {
+          "heap": 215128,
+          "backing": 0,
+          "code": 184732,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "disposed": {
+          "heap": 16,
+          "backing": 0,
+          "code": 16,
+          "nodes": 0,
+          "listeners": 0
+        },
+        "all": {
+          "heap": 7802192,
+          "backing": 15036,
+          "code": 6278356,
+          "nodes": -2,
+          "listeners": 0
+        }
+      }
+    ]
+  }
+]

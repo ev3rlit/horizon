@@ -1,0 +1,354 @@
+[
+  {
+    "api": "webgpu",
+    "policy": "retain",
+    "medians": {
+      "fieldDelta": 986968,
+      "fieldReleased": 582144,
+      "retained": 734684,
+      "ledgerReleased": 540244,
+      "afterClear": 194440,
+      "sceneReleased": 952076,
+      "final": 4846568,
+      "gcMedian": 2248138,
+      "backingDelta": 0,
+      "transfer": 0,
+      "estimatedRange": 0
+    },
+    "rows": [
+      {
+        "trial": 1,
+        "session": "f9fd34ac-ea9f-4d06-b172-30847eb9c3f9",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          266756,
+          380936,
+          466916,
+          570832,
+          659900,
+          734724
+        ],
+        "retained": 734724,
+        "ledgerReleased": 540244,
+        "afterClear": 194480,
+        "sceneReleased": 952076,
+        "final": 4846096,
+        "gcMedian": 2261752,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      },
+      {
+        "trial": 2,
+        "session": "3a66c179-3dc0-4d6f-bb2b-130494a5c94e",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          265976,
+          379980,
+          465996,
+          568220,
+          655980,
+          730844
+        ],
+        "retained": 730844,
+        "ledgerReleased": 540244,
+        "afterClear": 190600,
+        "sceneReleased": 952336,
+        "final": 4846568,
+        "gcMedian": 2214108,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      },
+      {
+        "trial": 3,
+        "session": "9ab41309-7c5b-4b26-969d-fe03bd386e5e",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          270080,
+          380908,
+          466900,
+          570792,
+          659872,
+          734684
+        ],
+        "retained": 734684,
+        "ledgerReleased": 540244,
+        "afterClear": 194440,
+        "sceneReleased": 952012,
+        "final": 4847832,
+        "gcMedian": 2248138,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      }
+    ]
+  },
+  {
+    "api": "webgpu",
+    "policy": "discard",
+    "medians": {
+      "fieldDelta": 986968,
+      "fieldReleased": 582144,
+      "retained": 197748,
+      "ledgerReleased": 3364,
+      "afterClear": 194384,
+      "sceneReleased": 952056,
+      "final": 4848084,
+      "gcMedian": 2207640,
+      "backingDelta": 0,
+      "transfer": 0,
+      "estimatedRange": 0
+    },
+    "rows": [
+      {
+        "trial": 1,
+        "session": "cdc00e27-8433-4ec4-8118-3aedddf3f607",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          179572,
+          198800,
+          199144,
+          212520,
+          209244,
+          197692
+        ],
+        "retained": 197692,
+        "ledgerReleased": 3364,
+        "afterClear": 194328,
+        "sceneReleased": 952056,
+        "final": 4848084,
+        "gcMedian": 2178904,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      },
+      {
+        "trial": 2,
+        "session": "447ab364-930b-4115-96c7-ee66854d7aee",
+        "fieldDelta": 986884,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          179540,
+          202180,
+          199068,
+          212600,
+          209312,
+          197748
+        ],
+        "retained": 197748,
+        "ledgerReleased": 3364,
+        "afterClear": 194384,
+        "sceneReleased": 952024,
+        "final": 4847828,
+        "gcMedian": 2207640,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      },
+      {
+        "trial": 3,
+        "session": "632573a2-a698-4f36-83e3-a47e6e0c7c07",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          177576,
+          199056,
+          206232,
+          214672,
+          213500,
+          198564
+        ],
+        "retained": 198564,
+        "ledgerReleased": -48,
+        "afterClear": 198612,
+        "sceneReleased": 955204,
+        "final": 4850772,
+        "gcMedian": 2636244,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      }
+    ]
+  },
+  {
+    "api": "webgl2",
+    "policy": "retain",
+    "medians": {
+      "fieldDelta": 986968,
+      "fieldReleased": 582144,
+      "retained": 786524,
+      "ledgerReleased": 577668,
+      "afterClear": 208856,
+      "sceneReleased": 962424,
+      "final": 5310472,
+      "gcMedian": 1925006,
+      "backingDelta": 0,
+      "transfer": 0,
+      "estimatedRange": 0
+    },
+    "rows": [
+      {
+        "trial": 1,
+        "session": "801c7e67-05db-45e1-9939-b5b2b74b8a03",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          267124,
+          395936,
+          505272,
+          603200,
+          687676,
+          786528
+        ],
+        "retained": 786528,
+        "ledgerReleased": 577668,
+        "afterClear": 208860,
+        "sceneReleased": 962372,
+        "final": 5306736,
+        "gcMedian": 1925006,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      },
+      {
+        "trial": 2,
+        "session": "4001a894-05f8-4df5-bfef-5575a3905f41",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          267036,
+          395932,
+          505208,
+          603184,
+          687632,
+          786524
+        ],
+        "retained": 786524,
+        "ledgerReleased": 577668,
+        "afterClear": 208856,
+        "sceneReleased": 962444,
+        "final": 5310472,
+        "gcMedian": 1935420,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      },
+      {
+        "trial": 3,
+        "session": "b644a1cf-e074-4f28-bbab-879a5009c1b9",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          267000,
+          395920,
+          505112,
+          603100,
+          687584,
+          786468
+        ],
+        "retained": 786468,
+        "ledgerReleased": 577668,
+        "afterClear": 208800,
+        "sceneReleased": 962424,
+        "final": 5310540,
+        "gcMedian": 1892982,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      }
+    ]
+  },
+  {
+    "api": "webgl2",
+    "policy": "discard",
+    "medians": {
+      "fieldDelta": 986968,
+      "fieldReleased": 582144,
+      "retained": 208828,
+      "ledgerReleased": -48,
+      "afterClear": 208876,
+      "sceneReleased": 962388,
+      "final": 5308684,
+      "gcMedian": 1868562,
+      "backingDelta": 0,
+      "transfer": 0,
+      "estimatedRange": 0
+    },
+    "rows": [
+      {
+        "trial": 1,
+        "session": "0320729f-3c9a-4d67-a444-844af2c82440",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          169344,
+          202828,
+          217044,
+          217424,
+          203516,
+          208796
+        ],
+        "retained": 208796,
+        "ledgerReleased": -48,
+        "afterClear": 208844,
+        "sceneReleased": 962376,
+        "final": 5308840,
+        "gcMedian": 1867798,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      },
+      {
+        "trial": 2,
+        "session": "ba3f2eaf-1209-420d-9265-2efc7d257529",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          169712,
+          203208,
+          217436,
+          217684,
+          203764,
+          209024
+        ],
+        "retained": 209024,
+        "ledgerReleased": -48,
+        "afterClear": 209072,
+        "sceneReleased": 962452,
+        "final": 5306868,
+        "gcMedian": 1868562,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      },
+      {
+        "trial": 3,
+        "session": "a878ff2c-122f-41e0-9929-0168b94bbaef",
+        "fieldDelta": 986968,
+        "fieldReleased": 582144,
+        "checkpoints": [
+          169388,
+          202860,
+          217040,
+          217468,
+          203560,
+          208828
+        ],
+        "retained": 208828,
+        "ledgerReleased": -48,
+        "afterClear": 208876,
+        "sceneReleased": 962388,
+        "final": 5308684,
+        "gcMedian": 1903306,
+        "backingDelta": 0,
+        "transfer": 0,
+        "estimatedRange": 0
+      }
+    ]
+  }
+]

@@ -1,0 +1,1262 @@
+{
+  "groups": [
+    {
+      "api": "webgpu",
+      "kind": "motion",
+      "host": "standalone",
+      "cpu95": 2.6450001001358032,
+      "gpu95": 5.37271,
+      "frames": [
+        720,
+        720,
+        720
+      ],
+      "missing": 5,
+      "setup": 1265.2505,
+      "firstUpload": [
+        0,
+        0,
+        0
+      ],
+      "restUpload": [
+        23008,
+        23008,
+        23008
+      ],
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "kind": "still",
+      "host": "standalone",
+      "cpu95": 2.659999966621399,
+      "gpu95": 5.432626,
+      "frames": [
+        3602,
+        3602,
+        3602
+      ],
+      "missing": 6,
+      "setup": 1227.4098339999998,
+      "firstUpload": [
+        32,
+        32,
+        32
+      ],
+      "restUpload": [
+        0,
+        0,
+        0
+      ],
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "kind": "motion",
+      "host": "editor",
+      "cpu95": 2.4000000953674316,
+      "gpu95": 5.373293,
+      "frames": [
+        720,
+        720,
+        720
+      ],
+      "missing": 3,
+      "setup": 1545.2525420000002,
+      "firstUpload": [
+        0,
+        0,
+        0
+      ],
+      "restUpload": [
+        23008,
+        23008,
+        23008
+      ],
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "kind": "still",
+      "host": "editor",
+      "cpu95": 2.399999976158142,
+      "gpu95": 5.438334,
+      "frames": [
+        3602,
+        3602,
+        3602
+      ],
+      "missing": 4,
+      "setup": 1455.939,
+      "firstUpload": [
+        32,
+        32,
+        32
+      ],
+      "restUpload": [
+        0,
+        0,
+        0
+      ],
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "kind": "motion",
+      "host": "standalone",
+      "cpu95": 3.0549999475479126,
+      "gpu95": 6.282999,
+      "frames": [
+        720,
+        720,
+        720
+      ],
+      "missing": 12,
+      "setup": 1253.0294579999997,
+      "firstUpload": [
+        0,
+        0,
+        0
+      ],
+      "restUpload": [
+        23008,
+        23008,
+        23008
+      ],
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "kind": "still",
+      "host": "standalone",
+      "cpu95": 2.659999966621399,
+      "gpu95": 6.378374,
+      "frames": [
+        3602,
+        3602,
+        3602
+      ],
+      "missing": 14,
+      "setup": 1257.7253749999998,
+      "firstUpload": [
+        32,
+        32,
+        32
+      ],
+      "restUpload": [
+        0,
+        0,
+        0
+      ],
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "kind": "motion",
+      "host": "editor",
+      "cpu95": 2.799999952316284,
+      "gpu95": 6.377333,
+      "frames": [
+        720,
+        720,
+        720
+      ],
+      "missing": 12,
+      "setup": 1523.5469999999998,
+      "firstUpload": [
+        0,
+        0,
+        0
+      ],
+      "restUpload": [
+        23008,
+        23008,
+        23008
+      ],
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "kind": "still",
+      "host": "editor",
+      "cpu95": 2.5,
+      "gpu95": 6.342041,
+      "frames": [
+        3602,
+        3602,
+        3602
+      ],
+      "missing": 12,
+      "setup": 1485.5776660000001,
+      "firstUpload": [
+        32,
+        32,
+        32
+      ],
+      "restUpload": [
+        0,
+        0,
+        0
+      ],
+      "display": "display.unknown"
+    }
+  ],
+  "runs": [
+    {
+      "api": "webgpu",
+      "host": "standalone",
+      "kind": "motion",
+      "trial": 1,
+      "session": "fbbefec6-d747-44f5-9195-23d3c414e8a8",
+      "origin": 1798838853974.46,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "7a2afc9643354015d180b587f228d161322f7126b1438d695c69d58ad5333767",
+      "frames": 720,
+      "setup": 1995.278292,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.852,
+      "rafHz": 60.00241011071488,
+      "raf95": 16.670000000000073,
+      "returnHz": 60.05258568603225,
+      "return95": 20.0349999666214,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.5350000858306885,
+        "p95": 2.6450001001358032,
+        "p99": 3.0800000429153442,
+        "max": 3.5950000286102295
+      },
+      "gpuMs": {
+        "samples": 718,
+        "p50": 3.875732,
+        "p95": 5.37271,
+        "p99": 5.478333,
+        "max": 5.65158
+      },
+      "gpuMissing": 2,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 1716413,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "standalone",
+      "kind": "motion",
+      "trial": 2,
+      "session": "6aed3be1-60ff-49f7-bf86-13c6337fda09",
+      "origin": 1798839312524.805,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "5181a67f65238710b8a35efbcd4ad5cc090c3142bac02c7b873a1c2c323f51c0",
+      "frames": 720,
+      "setup": 1220.4537920000002,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.855,
+      "rafHz": 60.00239508864958,
+      "raf95": 16.670000000000073,
+      "returnHz": 60.012486603443236,
+      "return95": 19.875,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.6050000190734863,
+        "p95": 2.365000009536743,
+        "p99": 2.75,
+        "max": 3.8949999809265137
+      },
+      "gpuMs": {
+        "samples": 719,
+        "p50": 3.801109,
+        "p95": 5.322711,
+        "p99": 5.48425,
+        "max": 5.576957
+      },
+      "gpuMissing": 1,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 2362649,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "standalone",
+      "kind": "motion",
+      "trial": 3,
+      "session": "b8e1f529-2266-4a49-a3fa-8b02cffd66cb",
+      "origin": 1798839486525.63,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "f2a65c36e3c7b6d1bb08e70edcbee42b5cf7d0d70d1a58855ab0da37f8cfaeac",
+      "frames": 720,
+      "setup": 1265.2505,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.855,
+      "rafHz": 60.00239508864958,
+      "raf95": 16.670000000000073,
+      "returnHz": 60.05968378892771,
+      "return95": 20.5900000333786,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.6100000143051147,
+        "p95": 2.7649999856948853,
+        "p99": 3.084999918937683,
+        "max": 3.3799999952316284
+      },
+      "gpuMs": {
+        "samples": 718,
+        "p50": 3.552778,
+        "p95": 5.410167,
+        "p99": 5.488833,
+        "max": 5.553707
+      },
+      "gpuMissing": 2,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 3084795,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "standalone",
+      "kind": "still",
+      "trial": 1,
+      "session": "1d96d4e2-51cc-4936-bbec-fa0ad585d1f0",
+      "origin": 1798838869154.3,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "94659ac63c0b18cba2a2362ee1ecf053668e8e2728dccf8a88c459e2f1cb939c",
+      "frames": 3602,
+      "setup": 1199.987125,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.265,
+      "rafHz": 60.00240109580614,
+      "raf95": 16.67000000000189,
+      "returnHz": 60.00492570286127,
+      "return95": 18.895000100135803,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.5199999809265137,
+        "p95": 2.034999966621399,
+        "p99": 2.4299999475479126,
+        "max": 3.8799999952316284
+      },
+      "gpuMs": {
+        "samples": 3601,
+        "p50": 3.673735,
+        "p95": 5.267545,
+        "p99": 5.503082,
+        "max": 5.929451
+      },
+      "gpuMissing": 1,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 10103749,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "standalone",
+      "kind": "still",
+      "trial": 2,
+      "session": "b49d4038-b959-4826-8915-f4e7758c1e9d",
+      "origin": 1798839248970.715,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "9ff2f711b0795fe338e3ac27dec6e79ac89d61a91c137a8b44a891f43dfe1a67",
+      "frames": 3602,
+      "setup": 1240.127583,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.265,
+      "rafHz": 60.00240109580614,
+      "raf95": 16.67000000000189,
+      "returnHz": 60.01541134419825,
+      "return95": 20.554999947547913,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.5399999618530273,
+        "p95": 2.6999999284744263,
+        "p99": 3.125,
+        "max": 3.959999918937683
+      },
+      "gpuMs": {
+        "samples": 3599,
+        "p50": 4.134103,
+        "p95": 5.432626,
+        "p99": 5.545333,
+        "max": 5.810077
+      },
+      "gpuMissing": 3,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 11060579,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "standalone",
+      "kind": "still",
+      "trial": 3,
+      "session": "bc346179-deb2-4231-b9de-3630308096cf",
+      "origin": 1798839501701.335,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "7f201800ad2f0570253244822bce54e437e33464d0faf3648f42018c8cfd9f12",
+      "frames": 3602,
+      "setup": 1227.4098339999998,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.267,
+      "rafHz": 60.00239909620157,
+      "raf95": 16.67000000000189,
+      "returnHz": 60.01430110295532,
+      "return95": 20.415000081062317,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.5600000619888306,
+        "p95": 2.659999966621399,
+        "p99": 3.125,
+        "max": 3.8350000381469727
+      },
+      "gpuMs": {
+        "samples": 3600,
+        "p50": 4.026521,
+        "p95": 5.502666,
+        "p99": 5.583623,
+        "max": 5.737412
+      },
+      "gpuMissing": 2,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 11506947,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "editor",
+      "kind": "motion",
+      "trial": 1,
+      "session": "8c84092f-6281-4914-b8b3-d2297efb684e",
+      "origin": 1798838773638.7,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "bcf47beb40fdd13343768bd68bd507493cc72d976d1c29ebd226981665ddfef1",
+      "frames": 720,
+      "setup": 1602.916334,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.9,
+      "rafHz": 60.002169758572634,
+      "raf95": 16.700000000000728,
+      "returnHz": 60.007177492837585,
+      "return95": 19.100000023841858,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.5999999046325684,
+        "p95": 2.1999999284744263,
+        "p99": 2.600000023841858,
+        "max": 3.899999976158142
+      },
+      "gpuMs": {
+        "samples": 719,
+        "p50": 4.196811,
+        "p95": 5.373293,
+        "p99": 5.496249,
+        "max": 5.616706
+      },
+      "gpuMissing": 1,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 12595612,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "editor",
+      "kind": "motion",
+      "trial": 2,
+      "session": "a63ef25a-5a44-4789-98fa-b246df011351",
+      "origin": 1798839391672.6,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "7a344f01323f13fcbf29ebc472bc28196e68b651fbaf14abbb95dd657f675959",
+      "frames": 720,
+      "setup": 1545.2525420000002,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.8,
+      "rafHz": 60.00267049437527,
+      "raf95": 16.700000000000728,
+      "returnHz": 60.01769645593932,
+      "return95": 20,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.6999999284744263,
+        "p95": 2.4000000953674316,
+        "p99": 2.899999976158142,
+        "max": 3.200000047683716
+      },
+      "gpuMs": {
+        "samples": 719,
+        "p50": 3.942565,
+        "p95": 5.358168,
+        "p99": 5.439667,
+        "max": 5.56454
+      },
+      "gpuMissing": 1,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 12454400,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "editor",
+      "kind": "motion",
+      "trial": 3,
+      "session": "3f6ee465-1ffa-4cac-a7e7-cda189893994",
+      "origin": 1798839407217.6,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "4eee6e6d4240c75fde6b1d2dc0fad378699b78778ec1751d37a1ccb065236206",
+      "frames": 720,
+      "setup": 1487.371917,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.8,
+      "rafHz": 60.00267049437527,
+      "raf95": 16.700000000000728,
+      "returnHz": 59.98565016471363,
+      "return95": 20.100000023841858,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.7999999523162842,
+        "p95": 2.600000023841858,
+        "p99": 2.899999976158142,
+        "max": 4
+      },
+      "gpuMs": {
+        "samples": 719,
+        "p50": 4.078979,
+        "p95": 5.42225,
+        "p99": 5.574248,
+        "max": 5.873535
+      },
+      "gpuMissing": 1,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 12145692,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "editor",
+      "kind": "still",
+      "trial": 1,
+      "session": "e23c7e24-f7a9-45cc-910b-557e22c0e8c9",
+      "origin": 1798838789260.4,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "423ce80676a83cb061ca22d10bbc2cdb811abff8b826f01aed1cb62e5f8bc35e",
+      "frames": 3602,
+      "setup": 1455.939,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.236000000004,
+      "rafHz": 60.00243009008729,
+      "raf95": 16.700000000004366,
+      "returnHz": 60.01076560807238,
+      "return95": 19.40000009536743,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.5,
+        "p95": 2.1999999284744263,
+        "p99": 2.600000023841858,
+        "max": 4.899999976158142
+      },
+      "gpuMs": {
+        "samples": 3601,
+        "p50": 4.015771,
+        "p95": 5.410125,
+        "p99": 5.526208,
+        "max": 5.680538
+      },
+      "gpuMissing": 1,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 9344240,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "editor",
+      "kind": "still",
+      "trial": 2,
+      "session": "036dfa0d-0ebc-4ab7-b611-4ffb48ad03a6",
+      "origin": 1798839327715.1,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "1fd2cf0331f1caf014d23180c2cf1b35c84b9ede168acb6b27ab2bc87ec30e5d",
+      "frames": 3602,
+      "setup": 1512.35725,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.3,
+      "rafHz": 60.00236610274551,
+      "raf95": 16.700000000004366,
+      "returnHz": 60.00456574588407,
+      "return95": 19.700000047683716,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.6999999284744263,
+        "p95": 2.399999976158142,
+        "p99": 2.8000000715255737,
+        "max": 4.900000095367432
+      },
+      "gpuMs": {
+        "samples": 3600,
+        "p50": 3.777983,
+        "p95": 5.452707,
+        "p99": 5.587705,
+        "max": 6.036283
+      },
+      "gpuMissing": 2,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 8434092,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgpu",
+      "host": "editor",
+      "kind": "still",
+      "trial": 3,
+      "session": "49cbbe55-ae5f-463b-ae53-63cffe430f02",
+      "origin": 1798839422735.1,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "343b81de5b4fc180acdeac82505221674e09d019bf9ec8715a1b003ee3436ed5",
+      "frames": 3602,
+      "setup": 1449.510084,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.299999999996,
+      "rafHz": 60.00236610274552,
+      "raf95": 16.700000000004366,
+      "returnHz": 60.00276602589451,
+      "return95": 19.90000009536743,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.6999999284744263,
+        "p95": 2.399999976158142,
+        "p99": 3,
+        "max": 7.600000023841858
+      },
+      "gpuMs": {
+        "samples": 3601,
+        "p50": 3.861775,
+        "p95": 5.438334,
+        "p99": 5.53325,
+        "max": 5.761247
+      },
+      "gpuMissing": 1,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 8374312,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "standalone",
+      "kind": "motion",
+      "trial": 1,
+      "session": "6592bb1b-f881-442b-85ed-9d3a2108df21",
+      "origin": 1798839012013.97,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "749462e65b452dee6bf9e1b68c626cacb215a4c39ace458c52fa3565d2ecc82b",
+      "frames": 720,
+      "setup": 1228.2945,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.855,
+      "rafHz": 60.00239508864958,
+      "raf95": 16.670000000000073,
+      "returnHz": 60.061439761853975,
+      "return95": 20.53000009059906,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.6799999475479126,
+        "p95": 3.0549999475479126,
+        "p99": 3.6200000047683716,
+        "max": 3.899999976158142
+      },
+      "gpuMs": {
+        "samples": 716,
+        "p50": 4.21425,
+        "p95": 6.282999,
+        "p99": 6.563791,
+        "max": 6.782458
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 6226292,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "standalone",
+      "kind": "motion",
+      "trial": 2,
+      "session": "6519eb1d-ea82-4ee3-b078-59567258c81c",
+      "origin": 1798839154264.69,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "c929ffc65beccae4a049476755df716d45918e9b5f2f9204c85d55e93013414d",
+      "frames": 720,
+      "setup": 1253.0294579999997,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.855,
+      "rafHz": 60.00239508864958,
+      "raf95": 16.670000000000073,
+      "returnHz": 60.053212658782535,
+      "return95": 20.375,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.6949999332427979,
+        "p95": 2.9899998903274536,
+        "p99": 3.3899999856948853,
+        "max": 4.165000081062317
+      },
+      "gpuMs": {
+        "samples": 716,
+        "p50": 4.254333,
+        "p95": 6.394333,
+        "p99": 6.531416,
+        "max": 6.681208
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 6147340,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "standalone",
+      "kind": "motion",
+      "trial": 3,
+      "session": "1a1a10ca-a58f-473f-84da-6a3ebe4eab70",
+      "origin": 1798839644612.445,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "f95d78718f402e3a69af4b531685815e5d42583ee522eefd54218a244329ce5b",
+      "frames": 720,
+      "setup": 1344.1979170000002,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.854,
+      "rafHz": 60.002400096003846,
+      "raf95": 16.670000000000073,
+      "returnHz": 60.08472866007613,
+      "return95": 20.43500006198883,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.8700000047683716,
+        "p95": 3.2549999952316284,
+        "p99": 3.8049999475479126,
+        "max": 4.945000052452087
+      },
+      "gpuMs": {
+        "samples": 716,
+        "p50": 4.354541,
+        "p95": 6.14125,
+        "p99": 6.486375,
+        "max": 6.634416
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 5642480,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "standalone",
+      "kind": "still",
+      "trial": 1,
+      "session": "ab0bb61c-1064-46e7-8c6e-637cafde796c",
+      "origin": 1798839027195.465,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "ed8abdcc74b0ba9f1a532e5f3910df693c8439891552c1db989ccb903a010119",
+      "frames": 3602,
+      "setup": 1260.173209,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.264,
+      "rafHz": 60.00240209560847,
+      "raf95": 16.67000000000189,
+      "returnHz": 60.013861018597275,
+      "return95": 20.289999961853027,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.559999942779541,
+        "p95": 2.649999976158142,
+        "p99": 3.149999976158142,
+        "max": 4.195000052452087
+      },
+      "gpuMs": {
+        "samples": 3598,
+        "p50": 4.754458,
+        "p95": 6.382875,
+        "p99": 6.509249,
+        "max": 6.609208
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 11902012,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "standalone",
+      "kind": "still",
+      "trial": 2,
+      "session": "438c2242-c347-4d79-971d-367d1ab86f80",
+      "origin": 1798839090706.01,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "2f2eea9f331d8edd8e0630e78f000c357f7991a5181c665f3337c66d52329931",
+      "frames": 3602,
+      "setup": 1257.7253749999998,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.265,
+      "rafHz": 60.00240109580614,
+      "raf95": 16.67000000000189,
+      "returnHz": 60.00407081210675,
+      "return95": 20.274999976158142,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.6800000667572021,
+        "p95": 2.8549998998641968,
+        "p99": 3.409999966621399,
+        "max": 22.394999980926514
+      },
+      "gpuMs": {
+        "samples": 3596,
+        "p50": 4.797749,
+        "p95": 6.333375,
+        "p99": 6.505958,
+        "max": 8.049999
+      },
+      "gpuMissing": 6,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 11911660,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "standalone",
+      "kind": "still",
+      "trial": 3,
+      "session": "e3fe40c9-7a89-41bd-a868-ba5a5c75f797",
+      "origin": 1798839660180.78,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "0ce736ffe31f1c341b714e89ee0f486a5577d3ae7eb5f21002c68338712aaa38",
+      "frames": 3602,
+      "setup": 1253.8438749999998,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.265,
+      "rafHz": 60.00240109580614,
+      "raf95": 16.67000000000189,
+      "returnHz": 60.00561063296,
+      "return95": 19.84999990463257,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.8250000476837158,
+        "p95": 2.659999966621399,
+        "p99": 3.100000023841858,
+        "max": 5.494999885559082
+      },
+      "gpuMs": {
+        "samples": 3598,
+        "p50": 4.668291,
+        "p95": 6.378374,
+        "p99": 6.501875,
+        "max": 6.647125
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 11177768,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "editor",
+      "kind": "motion",
+      "trial": 1,
+      "session": "2cf333a0-f66f-451c-9e2e-475b38d9d171",
+      "origin": 1798838932607,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "5439a47d108646fe13e7d55c82b12d68159c41862f88cd70d35e5f5f4715f56f",
+      "frames": 720,
+      "setup": 1484.9037500000002,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.800000000001,
+      "rafHz": 60.002670494375266,
+      "raf95": 16.700000000000728,
+      "returnHz": 60.00817913961613,
+      "return95": 19.199999928474426,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.6999999284744263,
+        "p95": 2.600000023841858,
+        "p99": 3.399999976158142,
+        "max": 5.099999904632568
+      },
+      "gpuMs": {
+        "samples": 716,
+        "p50": 4.806375,
+        "p95": 5.827625,
+        "p99": 6.419333,
+        "max": 6.658875
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 11865940,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "editor",
+      "kind": "motion",
+      "trial": 2,
+      "session": "7c5948ad-4d17-4457-9b9b-c57a59af0e6f",
+      "origin": 1798839233308.2,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "96aeec6938ad28cb9fcc3368256c34f7e17cc6f9ce21e11745f7741c6bdb7954",
+      "frames": 720,
+      "setup": 1574.4845000000003,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.9,
+      "rafHz": 60.002169758572634,
+      "raf95": 16.700000000000728,
+      "returnHz": 60.063321275876596,
+      "return95": 20.600000023841858,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 0.8000000715255737,
+        "p95": 3.399999976158142,
+        "p99": 4.100000023841858,
+        "max": 4.5
+      },
+      "gpuMs": {
+        "samples": 716,
+        "p50": 4.406416,
+        "p95": 6.377333,
+        "p99": 6.55475,
+        "max": 6.748833
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 12221192,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "editor",
+      "kind": "motion",
+      "trial": 3,
+      "session": "a623a18b-7862-4fe3-bfc2-f5526d7cf538",
+      "origin": 1798839565346.3,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "0ef46070f42bf5d03a013eeff3d5a2d0cfed8db0065ad899e301be7637a17101",
+      "frames": 720,
+      "setup": 1523.5469999999998,
+      "firstUpload": 0,
+      "restUpload": 23008,
+      "elapsed": 11982.9,
+      "rafHz": 60.002169758572634,
+      "raf95": 16.700000000000728,
+      "returnHz": 60.03874544896026,
+      "return95": 20,
+      "cpuMs": {
+        "samples": 720,
+        "p50": 1,
+        "p95": 2.799999952316284,
+        "p99": 3.1999999284744263,
+        "max": 3.5
+      },
+      "gpuMs": {
+        "samples": 716,
+        "p50": 4.374041,
+        "p95": 6.393083,
+        "p99": 6.559333,
+        "max": 6.727583
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 720,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 11552288,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "editor",
+      "kind": "still",
+      "trial": 1,
+      "session": "7b24f152-b4f1-4d7d-97ec-fde53c1fc2f0",
+      "origin": 1798838948132.3,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "1f4aae55332674e91b11806613397f10eebbc1b52641493042d31795b8526e9c",
+      "frames": 3602,
+      "setup": 1485.5776660000001,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.4,
+      "rafHz": 60.002266122797195,
+      "raf95": 16.700000000004366,
+      "returnHz": 60.00456574588407,
+      "return95": 19.700000047683716,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.6999999284744263,
+        "p95": 2.5,
+        "p99": 2.8000000715255737,
+        "max": 3.600000023841858
+      },
+      "gpuMs": {
+        "samples": 3598,
+        "p50": 4.267083,
+        "p95": 6.342041,
+        "p99": 6.508375,
+        "max": 6.613375
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 17681144,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "editor",
+      "kind": "still",
+      "trial": 2,
+      "session": "c4137056-db7b-4a7e-bf1b-2c22cc58f734",
+      "origin": 1798839169554.4,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "7ba6516de512390ffa10a7068a625f96c38a9362980fca30ffdc8fd63e594783",
+      "frames": 3602,
+      "setup": 1508.021,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.200000000004,
+      "rafHz": 60.00246608302701,
+      "raf95": 16.799999999995634,
+      "returnHz": 60.016666666666666,
+      "return95": 20.800000071525574,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.6999999284744263,
+        "p95": 3.100000023841858,
+        "p99": 3.6999999284744263,
+        "max": 5.399999976158142
+      },
+      "gpuMs": {
+        "samples": 3598,
+        "p50": 4.42175,
+        "p95": 6.4545,
+        "p99": 6.556999,
+        "max": 6.717166
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 4538492,
+      "display": "display.unknown"
+    },
+    {
+      "api": "webgl2",
+      "host": "editor",
+      "kind": "still",
+      "trial": 3,
+      "session": "7627fc14-8a16-4f3b-966d-27c1ebbc0d9f",
+      "origin": 1798839580859.7,
+      "browser": "159.0.8154.113",
+      "fingerprint": "31a1b6f74cde03e908e2f60c78b767e9c133a1739cc8d88d150f9bbf22084668",
+      "hash": "5e935eaa63f3c1664312a620a4526770113d3f80e4047cd12ada0750597b2b1c",
+      "frames": 3602,
+      "setup": 1467.0659170000001,
+      "firstUpload": 32,
+      "restUpload": 0,
+      "elapsed": 60014.3,
+      "rafHz": 60.00236610274551,
+      "raf95": 16.700000000004366,
+      "returnHz": 60.005165676578656,
+      "return95": 19.90000009536743,
+      "cpuMs": {
+        "samples": 3602,
+        "p50": 0.8000000715255737,
+        "p95": 2.5,
+        "p99": 2.899999976158142,
+        "max": 4.799999952316284
+      },
+      "gpuMs": {
+        "samples": 3598,
+        "p50": 4.366375,
+        "p95": 6.265999,
+        "p99": 6.474249,
+        "max": 6.623249
+      },
+      "gpuMissing": 4,
+      "estimatedBytes": {
+        "samples": 3602,
+        "p50": 58590036,
+        "p95": 58590036,
+        "p99": 58590036,
+        "max": 58590036
+      },
+      "sampledHeapChange": 17620456,
+      "display": "display.unknown"
+    }
+  ]
+}

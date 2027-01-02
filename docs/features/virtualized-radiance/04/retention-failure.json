@@ -1,0 +1,10 @@
+{
+  "api": "webgl2",
+  "action": "reopen",
+  "trial": 3,
+  "attempt": 1,
+  "exitCode": 1,
+  "sourceSha256": "f9a5e60bfd9290d018262d6203aeb05e44dce71f0e8c8d9fd52fd5f02414ce09",
+  "stderr": "packages/rendering/tools/gpu-page.ts:130\n    if (errors.length) throw new Error(errors.join('\\n'))\n                             ^\n\n\nError: WARNING: Too many active WebGL contexts. Oldest context will be lost.\nWARNING: Too many active WebGL contexts. Oldest context will be lost.\nWARNING: Too many active WebGL contexts. Oldest context will be lost.\n    at run (packages/rendering/tools/gpu-page.ts:130:30)\n    at async withGpuLock (packages/rendering/tools/gpu-guard.ts:48:12)\n    at async <anonymous> (packages/rendering/tools/radiance-04/retention.ts:21:16)\n\nNode.js v22.16.0\n",
+  "warningCount": 3
+}

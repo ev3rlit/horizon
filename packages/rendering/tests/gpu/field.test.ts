@@ -19,24 +19,23 @@ import {
 const backends = ['webgpu', 'webgl2'] as const
 const pictures = {} as Record<(typeof backends)[number], Record<string, Picture>>
 before(async () => {
-  await Promise.all(
-    backends.map(async (backend) => {
-      const file = fileURLToPath(new URL('./field.scene.ts', import.meta.url))
-      const session = await openSession(file, { backend, frames: 3, retain: true })
-      try {
-        pictures[backend] = {}
-        for (const name of [...names, 'baked', 'coarse']) {
-          const { summary, base64 } = (await session.ask({
-            ask: 'capture',
-            id: `out.${name}`,
-          })) as Captured
-          pictures[backend][name] = unpack({ ...summary, base64 })
-        }
-      } finally {
-        await session.close()
+  // Each browser session owns the same exclusive device lock until close().
+  for (const backend of backends) {
+    const file = fileURLToPath(new URL('./field.scene.ts', import.meta.url))
+    const session = await openSession(file, { backend, frames: 3, retain: true })
+    try {
+      pictures[backend] = {}
+      for (const name of [...names, 'baked', 'coarse']) {
+        const { summary, base64 } = (await session.ask({
+          ask: 'capture',
+          id: `out.${name}`,
+        })) as Captured
+        pictures[backend][name] = unpack({ ...summary, base64 })
       }
-    }),
-  )
+    } finally {
+      await session.close()
+    }
+  }
   const sheet = ['fbm', 'ridged', 'billow', 'cells', 'path', 'raster', 'shifted', 'curl']
   for (const name of sheet)
     savePicture(

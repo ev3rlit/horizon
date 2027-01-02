@@ -16,6 +16,7 @@
       "entries": [
         {"file":"materials/tool.ts","id":"rendering/materials/finish","export":"materialTool"},
         {"file":"materials/sphere/specimen.ts","id":"rendering/materials/sphere","export":"specimen"},
+        {"file":"radiance-band/scene.ts","id":"rendering/radiance-band","export":"openScene"},
         {"file":"terrain/valley.scene.ts"},
         {"file":"sky/sunset.scene.ts"},
         {"file":"sky/storm.scene.ts"},

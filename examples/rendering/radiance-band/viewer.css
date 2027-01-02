@@ -1,0 +1,100 @@
+.band-lab {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  overflow: auto;
+  color: #e2edf7;
+  background: #080f18;
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  color-scheme: dark;
+}
+.band-lab article {
+  width: min(820px, 92%, max(570px, 101vh));
+  margin: 0 auto;
+  padding: clamp(20px, 4vh, 56px) 0;
+}
+.band-lab header,
+.band-lab footer {
+  display: flex;
+  justify-content: space-between;
+  color: #9eb0bf;
+  font-size: 12px;
+}
+.band-lab header strong {
+  font: 600 11px/1.5 monospace;
+  letter-spacing: 0.12em;
+  color: #86cfbd;
+}
+.band-lab h1 {
+  font-size: clamp(25px, 4vw, 36px);
+  margin: 28px 0 4px;
+  letter-spacing: -0.04em;
+}
+.band-lab p {
+  margin: 0;
+  color: #afbecc;
+  text-wrap: balance;
+}
+.band-lab figure {
+  margin: 24px 0;
+  background: #0e1926;
+  border: 1px solid #263241;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.band-lab canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.band-lab figcaption {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  text-align: center;
+  padding: 14px 0;
+  border-top: 1px solid #324150;
+}
+.band-lab figcaption span,
+.band-lab small {
+  color: #9eb0bf;
+  font-size: clamp(10px, 2vw, 13px);
+}
+.band-lab output {
+  display: block;
+  color: #fff;
+  font: 500 clamp(11px, 2.45vw, 22px)/1.6 monospace;
+}
+.band-lab .band-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.band-lab button {
+  cursor: pointer;
+  font: inherit;
+  padding: 8px 14px;
+  border: 1px solid #405064;
+  border-radius: 7px;
+  background: #101d2b;
+  color: inherit;
+}
+.band-lab button:hover,
+.band-lab button:focus-visible {
+  border-color: #96e3d1;
+}
+.band-lab button:first-child,
+.band-lab button[aria-pressed='true'] {
+  background: #a3e9d8;
+  color: #111d2a;
+  border-color: transparent;
+  font-weight: 600;
+}
+.band-lab footer {
+  margin-top: 24px;
+  border-top: 1px solid #253445;
+  padding-top: 14px;
+}

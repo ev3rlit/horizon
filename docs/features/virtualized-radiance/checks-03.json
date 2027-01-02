@@ -1,0 +1,3273 @@
+{
+  "implementation": "fcd623c659db9f53b6c1f04f0ca167521c83c505",
+  "node": "v22.16.0",
+  "regression": {
+    "summary": {
+      "tests": 301,
+      "pass": 301,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "diagnostics": {
+      "P4 immutable band bytes survive restart, retain directional units and share only matching snapshots": [
+        {
+          "bytes": 90320,
+          "peak": 90320,
+          "limitBytes": 90320,
+          "pages": 1,
+          "hits": 1,
+          "misses": 3,
+          "evictions": 1,
+          "rebuilds": 1,
+          "pinned": 0
+        }
+      ],
+      "F03 two windows share emission across wall, pixel and mirror with an explicit error budget": [
+        [
+          {
+            "w0": 10,
+            "strict": [
+              5,
+              3.7613734422705374,
+              10,
+              7.5
+            ],
+            "relaxed": {
+              "band": "500-600nm.v1",
+              "unit": "W/(m^2*sr)",
+              "value": 5,
+              "method": "group",
+              "bound": 2.5,
+              "terms": 1,
+              "boundTerms": 1
+            }
+          },
+          {
+            "w0": 0,
+            "strict": [
+              5,
+              3.7613734422705374,
+              0,
+              2.5
+            ],
+            "relaxed": {
+              "band": "500-600nm.v1",
+              "unit": "W/(m^2*sr)",
+              "value": 5,
+              "method": "group",
+              "bound": 2.5,
+              "terms": 1,
+              "boundTerms": 1
+            }
+          }
+        ]
+      ],
+      "F03 group work includes the bound calculation and falls back when visibility changes": [
+        {
+          "full": {
+            "band": "500-600nm.v1",
+            "unit": "W/(m^2*sr)",
+            "value": 5,
+            "method": "full",
+            "bound": 0,
+            "terms": 64,
+            "boundTerms": 0
+          },
+          "group": {
+            "band": "500-600nm.v1",
+            "unit": "W/(m^2*sr)",
+            "value": 5,
+            "method": "group",
+            "bound": 0,
+            "terms": 1,
+            "boundTerms": 0
+          },
+          "changed": {
+            "band": "500-600nm.v1",
+            "unit": "W/(m^2*sr)",
+            "value": 2.5,
+            "method": "full",
+            "bound": 0,
+            "terms": 64,
+            "boundTerms": 1
+          }
+        }
+      ],
+      "F03 all 256 on/off states respect multi-group bounds under uneven angular weights": [
+        [
+          {
+            "tolerance": 0,
+            "selected": 4,
+            "terms": 2536,
+            "maxError": 1.1102230246251565e-16
+          },
+          {
+            "tolerance": 0.09,
+            "selected": 60,
+            "terms": 2200,
+            "maxError": 0.05555555555555558
+          },
+          {
+            "tolerance": 0.12,
+            "selected": 96,
+            "terms": 1984,
+            "maxError": 0.11111111111111116
+          },
+          {
+            "tolerance": 0.14,
+            "selected": 192,
+            "terms": 1408,
+            "maxError": 0.11111111111111116
+          },
+          {
+            "tolerance": 0.17,
+            "selected": 256,
+            "terms": 1024,
+            "maxError": 0.11111111111111116
+          }
+        ]
+      ],
+      "R01: fixed CPU probe allocations under the same 8192-direction budget, with and without a thin occluder": [
+        {
+          "method": "spatial",
+          "visits": 8192,
+          "clear": {
+            "relativeL1": 0.05538239213910515,
+            "maxLux": 0.5002910343787066,
+            "closed": 0,
+            "leak": 0
+          },
+          "shadow": {
+            "relativeL1": 0.09043479563899678,
+            "maxLux": 0.8288643558946197,
+            "closed": 5,
+            "leak": 0.09698360118222657
+          },
+          "accepted": false
+        },
+        {
+          "method": "cascaded",
+          "visits": 8192,
+          "clear": {
+            "relativeL1": 0.061715960422969916,
+            "maxLux": 0.4944580891672694,
+            "closed": 0,
+            "leak": 0
+          },
+          "shadow": {
+            "relativeL1": 0.17243762203563237,
+            "maxLux": 1.4657186428247302,
+            "closed": 5,
+            "leak": 0.5244732511063008
+          },
+          "accepted": false
+        }
+      ],
+      "R01: restart from an on-disk payload, then compare revisit, a forked lease and an independent second copy three times": [
+        {
+          "diskBytes": 9310744,
+          "independentBytes": 18621488,
+          "sharedBytes": 9310744,
+          "openAndQueryMs": [
+            {
+              "cold": 143.08104200000002,
+              "revisit": 0.05212500000016007,
+              "sharedFork": 0.024125000000140062,
+              "copyFork": 12.120333999999957
+            },
+            {
+              "cold": 9.150333000000046,
+              "revisit": 0.04795800000010786,
+              "sharedFork": 0.018708000000060565,
+              "copyFork": 7.740792000000056
+            },
+            {
+              "cold": 7.701542000000018,
+              "revisit": 0.054791000000022905,
+              "sharedFork": 0.020250000000032742,
+              "copyFork": 19.347582999999986
+            }
+          ]
+        }
+      ],
+      "T10 | linear CPU emission and a fixed dark divider over 1000 elements": [
+        {
+          "count": 1000,
+          "buildMs": 2.213459000000057,
+          "bytes": 90240,
+          "fullMs": 0.3368329999998423,
+          "cutMs": 0.014791000000059285,
+          "maskedVisited": 43,
+          "maskedEvaluated": 32,
+          "editVisited": 6,
+          "editEvaluated": 32,
+          "floor": {
+            "revision": 2,
+            "changed": 32,
+            "visited": 6,
+            "evaluated": 32,
+            "stagedBytes": 2560,
+            "writtenBytes": 3520
+          },
+          "blackout": {
+            "revision": 3,
+            "changed": 10,
+            "visited": 6,
+            "evaluated": 32,
+            "stagedBytes": 800,
+            "writtenBytes": 1760
+          },
+          "moved": {
+            "revision": 4,
+            "changed": 10,
+            "visited": 7,
+            "evaluated": 40,
+            "stagedBytes": 800,
+            "writtenBytes": 1920
+          },
+          "receiverVisits": 17,
+          "receiverError": 0
+        }
+      ],
+      "T10 | linear CPU emission and a fixed dark divider over 10000 elements": [
+        {
+          "count": 10000,
+          "buildMs": 39.02020799999991,
+          "bytes": 963840,
+          "fullMs": 11.45229200000017,
+          "cutMs": 0.03275000000007822,
+          "maskedVisited": 51,
+          "maskedEvaluated": 32,
+          "editVisited": 10,
+          "editEvaluated": 32,
+          "floor": {
+            "revision": 2,
+            "changed": 32,
+            "visited": 10,
+            "evaluated": 32,
+            "stagedBytes": 2560,
+            "writtenBytes": 4160
+          },
+          "blackout": {
+            "revision": 3,
+            "changed": 100,
+            "visited": 14,
+            "evaluated": 128,
+            "stagedBytes": 8000,
+            "writtenBytes": 10240
+          },
+          "moved": {
+            "revision": 4,
+            "changed": 100,
+            "visited": 17,
+            "evaluated": 112,
+            "stagedBytes": 8000,
+            "writtenBytes": 10720
+          },
+          "receiverVisits": 85,
+          "receiverError": 2.2338776316237323e-05
+        }
+      ],
+      "T10 | linear CPU emission and a fixed dark divider over 100000 elements": [
+        {
+          "count": 100000,
+          "buildMs": 27.698750000000018,
+          "bytes": 9310720,
+          "fullMs": 7.5815000000000055,
+          "cutMs": 0.029165999999804626,
+          "maskedVisited": 57,
+          "maskedEvaluated": 32,
+          "editVisited": 13,
+          "editEvaluated": 32,
+          "floor": {
+            "revision": 2,
+            "changed": 32,
+            "visited": 13,
+            "evaluated": 32,
+            "stagedBytes": 2560,
+            "writtenBytes": 4640
+          },
+          "blackout": {
+            "revision": 3,
+            "changed": 1000,
+            "visited": 73,
+            "evaluated": 1024,
+            "stagedBytes": 80000,
+            "writtenBytes": 91680
+          },
+          "moved": {
+            "revision": 4,
+            "changed": 1000,
+            "visited": 75,
+            "evaluated": 1024,
+            "stagedBytes": 80000,
+            "writtenBytes": 92000
+          },
+          "receiverVisits": 63,
+          "receiverError": 0.0005254130412453837
+        }
+      ],
+      "R01: select only after time and quality comparisons. A discontinuous shadow forces the tree back to individual elements.": [
+        {
+          "profile": "cold",
+          "count": 100000,
+          "selected": "tree",
+          "visited": 1,
+          "evaluated": 0,
+          "fullMs": [
+            1.68100000000004,
+            1.5995419999999285,
+            14.10245900000018
+          ],
+          "treeMs": [
+            0.24529200000006313,
+            0.019708999999920707,
+            1.6654160000000502
+          ],
+          "autoMs": [
+            5.030375000000049,
+            0.40399999999999636,
+            0.2127499999999145
+          ]
+        },
+        {
+          "profile": "revisit",
+          "count": 100000,
+          "selected": "tree",
+          "visited": 97,
+          "evaluated": 64,
+          "fullMs": [
+            16.8375410000001,
+            18.0295000000001,
+            10.918707999999924
+          ],
+          "treeMs": [
+            0.5398330000000442,
+            0.12233399999990979,
+            0.05287500000008549
+          ],
+          "autoMs": [
+            0.5208750000001601,
+            0.4220419999999194,
+            0.12995900000009897
+          ]
+        },
+        {
+          "profile": "jump",
+          "count": 100000,
+          "selected": "full",
+          "visited": 106256,
+          "evaluated": 100000,
+          "fullMs": [
+            28.334499999999935,
+            12.373125000000073,
+            12.59462499999995
+          ],
+          "treeMs": [
+            31.046041999999943,
+            19.530292000000145,
+            12.019791999999825
+          ],
+          "autoMs": [
+            14.324291999999787,
+            21.08466700000008,
+            24.219500000000153
+          ]
+        }
+      ],
+      "P1: camera-centred levels and sparse boxes transfer only changed payloads at a jump and at a one-window edit": [
+        {
+          "strategy": "sparse",
+          "frame": 0,
+          "x": 512,
+          "revision": 0,
+          "bytes": 29600,
+          "incoming": 29600,
+          "peak": 29600,
+          "pages": 50,
+          "reused": 0,
+          "elements": 288,
+          "visited": 97,
+          "evaluated": 64
+        },
+        {
+          "strategy": "sparse",
+          "frame": 1,
+          "x": 512,
+          "revision": 0,
+          "bytes": 29600,
+          "incoming": 0,
+          "peak": 29600,
+          "pages": 50,
+          "reused": 50,
+          "elements": 288,
+          "visited": 97,
+          "evaluated": 64
+        },
+        {
+          "strategy": "sparse",
+          "frame": 2,
+          "x": 81234,
+          "revision": 0,
+          "bytes": 29280,
+          "incoming": 28800,
+          "peak": 58400,
+          "pages": 48,
+          "reused": 3,
+          "elements": 288,
+          "visited": 89,
+          "evaluated": 64
+        },
+        {
+          "strategy": "sparse",
+          "coldRevisitJumpMs": [
+            [
+              1.0202500000000327,
+              0.31899999999996,
+              0.30645899999990434
+            ],
+            [
+              0.19391700000005585,
+              0.12770799999998417,
+              0.39191699999992125
+            ],
+            [
+              2.488416000000143,
+              0.35312500000009095,
+              0.22825000000011642
+            ]
+          ]
+        },
+        {
+          "strategy": "clipmap",
+          "frame": 0,
+          "x": 512,
+          "revision": 0,
+          "bytes": 33120,
+          "incoming": 33120,
+          "peak": 33120,
+          "pages": 72,
+          "reused": 0,
+          "elements": 288,
+          "visited": 97,
+          "evaluated": 64
+        },
+        {
+          "strategy": "clipmap",
+          "frame": 1,
+          "x": 512,
+          "revision": 0,
+          "bytes": 33120,
+          "incoming": 0,
+          "peak": 33120,
+          "pages": 72,
+          "reused": 72,
+          "elements": 288,
+          "visited": 97,
+          "evaluated": 64
+        },
+        {
+          "strategy": "clipmap",
+          "frame": 2,
+          "x": 81234,
+          "revision": 0,
+          "bytes": 34720,
+          "incoming": 34240,
+          "peak": 67360,
+          "pages": 82,
+          "reused": 3,
+          "elements": 288,
+          "visited": 89,
+          "evaluated": 64
+        },
+        {
+          "strategy": "clipmap",
+          "coldRevisitJumpMs": [
+            [
+              6.121041000000332,
+              0.1489160000000993,
+              0.327541999999994
+            ],
+            [
+              0.1732080000001588,
+              0.5050000000001091,
+              0.1992920000002414
+            ],
+            [
+              0.3266670000002705,
+              0.35645800000020245,
+              0.22616700000025958
+            ]
+          ]
+        }
+      ],
+      "R01 intensity proposals and temporal reuse compared with the full integral, including a rare bright light": [
+        {
+          "full": 6.277578360720364,
+          "metrics": [
+            {
+              "importance": false,
+              "reuse": false,
+              "mean": 6.058112521414508,
+              "rmse": 34.1623330551872,
+              "misses": 7945
+            },
+            {
+              "importance": true,
+              "reuse": false,
+              "mean": 6.265663652948498,
+              "rmse": 1.379101441786309,
+              "misses": 207
+            },
+            {
+              "importance": true,
+              "reuse": true,
+              "mean": 6.2658696256968245,
+              "rmse": 0.3604021635755029,
+              "misses": 0
+            }
+          ]
+        }
+      ],
+      "P1 certified cut over 131072 centres, blocked ranges and error refinement": [
+        {
+          "unit": "W/sr",
+          "evaluated": 64,
+          "skipped": 131008,
+          "ranges": [
+            {
+              "from": 32,
+              "to": 64
+            },
+            {
+              "from": 64,
+              "to": 128
+            },
+            {
+              "from": 128,
+              "to": 256
+            },
+            {
+              "from": 256,
+              "to": 512
+            },
+            {
+              "from": 544,
+              "to": 576
+            },
+            {
+              "from": 576,
+              "to": 640
+            },
+            {
+              "from": 640,
+              "to": 768
+            },
+            {
+              "from": 768,
+              "to": 1024
+            },
+            {
+              "from": 1024,
+              "to": 2048
+            },
+            {
+              "from": 2048,
+              "to": 4096
+            },
+            {
+              "from": 4096,
+              "to": 8192
+            },
+            {
+              "from": 8192,
+              "to": 16384
+            },
+            {
+              "from": 16384,
+              "to": 32768
+            },
+            {
+              "from": 32768,
+              "to": 65536
+            },
+            {
+              "from": 65536,
+              "to": 131072
+            }
+          ],
+          "observed": 0,
+          "bound": 0
+        },
+        {
+          "unit": "W/m^2",
+          "evaluated": 32,
+          "skipped": 131040,
+          "ranges": [
+            {
+              "from": 32,
+              "to": 64
+            },
+            {
+              "from": 64,
+              "to": 128
+            },
+            {
+              "from": 128,
+              "to": 256
+            },
+            {
+              "from": 256,
+              "to": 512
+            },
+            {
+              "from": 512,
+              "to": 1024
+            },
+            {
+              "from": 1024,
+              "to": 2048
+            },
+            {
+              "from": 2048,
+              "to": 4096
+            },
+            {
+              "from": 4096,
+              "to": 8192
+            },
+            {
+              "from": 8192,
+              "to": 16384
+            },
+            {
+              "from": 16384,
+              "to": 32768
+            },
+            {
+              "from": 32768,
+              "to": 65536
+            },
+            {
+              "from": 65536,
+              "to": 131072
+            }
+          ],
+          "observed": 1.1725557980124535e-07,
+          "bound": 2.7007731511167044e-07
+        },
+        {
+          "unit": "W/(m^2*sr)",
+          "evaluated": 70,
+          "skipped": 130976,
+          "ranges": [
+            {
+              "from": 32,
+              "to": 64
+            },
+            {
+              "from": 64,
+              "to": 128
+            },
+            {
+              "from": 128,
+              "to": 256
+            },
+            {
+              "from": 256,
+              "to": 512
+            },
+            {
+              "from": 544,
+              "to": 576
+            },
+            {
+              "from": 576,
+              "to": 640
+            },
+            {
+              "from": 640,
+              "to": 768
+            },
+            {
+              "from": 768,
+              "to": 1024
+            },
+            {
+              "from": 1024,
+              "to": 2048
+            },
+            {
+              "from": 2048,
+              "to": 4096
+            },
+            {
+              "from": 4096,
+              "to": 8192
+            },
+            {
+              "from": 8192,
+              "to": 16384
+            },
+            {
+              "from": 16384,
+              "to": 32768
+            },
+            {
+              "from": 32768,
+              "to": 65536
+            },
+            {
+              "from": 65536,
+              "to": 98304
+            },
+            {
+              "from": 98304,
+              "to": 114688
+            },
+            {
+              "from": 114688,
+              "to": 122880
+            },
+            {
+              "from": 122880,
+              "to": 126976
+            },
+            {
+              "from": 126976,
+              "to": 129024
+            },
+            {
+              "from": 129024,
+              "to": 130048
+            },
+            {
+              "from": 130048,
+              "to": 130560
+            },
+            {
+              "from": 130560,
+              "to": 130816
+            },
+            {
+              "from": 130816,
+              "to": 130944
+            },
+            {
+              "from": 130944,
+              "to": 131008
+            },
+            {
+              "from": 131008,
+              "to": 131040
+            }
+          ],
+          "observed": 0,
+          "bound": 0
+        }
+      ],
+      "P1/P3 use changed Field pages, reject stale publications, reenter a moved view and handle blackout": [
+        {
+          "first": {
+            "revision": 0,
+            "bytes": 48480,
+            "incoming": 48480,
+            "peak": 48480,
+            "pages": 63,
+            "reused": 0,
+            "elements": 512,
+            "spec": {
+              "scope": {
+                "id": "facade",
+                "generation": 7
+              },
+              "revision": 5,
+              "at": 8,
+              "originRevision": 0,
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "counts": [
+                16,
+                4,
+                4
+              ],
+              "side": 8,
+              "cellM": 1,
+              "unit": "W/(m^2*sr)",
+              "missing": "unknown"
+            }
+          },
+          "refresh": {
+            "revision": 1,
+            "bytes": 48480,
+            "incoming": 4640,
+            "peak": 53120,
+            "pages": 63,
+            "reused": 49,
+            "elements": 512,
+            "spec": {
+              "scope": {
+                "id": "facade",
+                "generation": 7
+              },
+              "revision": 6,
+              "at": 9,
+              "originRevision": 0,
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "counts": [
+                16,
+                4,
+                4
+              ],
+              "side": 8,
+              "cellM": 1,
+              "unit": "W/(m^2*sr)",
+              "missing": "unknown"
+            }
+          },
+          "jump": {
+            "revision": 1,
+            "bytes": 48480,
+            "incoming": 46720,
+            "peak": 95200,
+            "pages": 63,
+            "reused": 11,
+            "elements": 512,
+            "spec": {
+              "scope": {
+                "id": "facade",
+                "generation": 7
+              },
+              "revision": 6,
+              "at": 9,
+              "originRevision": 0,
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "counts": [
+                16,
+                4,
+                4
+              ],
+              "side": 8,
+              "cellM": 1,
+              "unit": "W/(m^2*sr)",
+              "missing": "unknown"
+            }
+          },
+          "back": {
+            "revision": 2,
+            "bytes": 48480,
+            "incoming": 47680,
+            "peak": 96160,
+            "pages": 63,
+            "reused": 5,
+            "elements": 512,
+            "spec": {
+              "scope": {
+                "id": "facade",
+                "generation": 7
+              },
+              "revision": 7,
+              "at": 10,
+              "originRevision": 0,
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "counts": [
+                16,
+                4,
+                4
+              ],
+              "side": 8,
+              "cellM": 1,
+              "unit": "W/(m^2*sr)",
+              "missing": "unknown"
+            }
+          },
+          "partial": {
+            "revision": 1,
+            "changed": 1,
+            "visited": 13,
+            "evaluated": 32,
+            "stagedBytes": 80,
+            "writtenBytes": 2264
+          },
+          "off": {
+            "revision": 2,
+            "changed": 511,
+            "visited": 39,
+            "evaluated": 512,
+            "stagedBytes": 40880,
+            "writtenBytes": 47432
+          },
+          "on": {
+            "revision": 3,
+            "changed": 512,
+            "visited": 39,
+            "evaluated": 512,
+            "stagedBytes": 40960,
+            "writtenBytes": 47512
+          }
+        }
+      ]
+    }
+  },
+  "native": {
+    "summary": {
+      "tests": 99,
+      "pass": 99,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "diagnostics": {
+      "Field emission and CPU/device parity on webgpu": [
+        {
+          "backend": "webgpu",
+          "error": 7.762692355584022e-08,
+          "frames": [
+            {
+              "gpu": [
+                10,
+                0,
+                5,
+                3.761373519897461,
+                10
+              ],
+              "cpu": [
+                10,
+                0,
+                5,
+                3.7613734422705374,
+                10
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 1,
+                "at": 1,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgpu",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 1,
+              "frame": 0,
+              "gpuFrame": 0,
+              "prepMs": 4.685000002384186,
+              "bandGpuMs": 0.065536,
+              "estimate": 24883928,
+              "readbackMs": 50.530000030994415,
+              "upload": 14,
+              "reused": 0,
+              "gpuMs": 0.5242879999999996,
+              "cpuMs": 6.685000002384186
+            },
+            {
+              "gpu": [
+                0,
+                10,
+                5,
+                3.761373519897461,
+                0
+              ],
+              "cpu": [
+                0,
+                10,
+                5,
+                3.7613734422705374,
+                0
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 2,
+                "at": 2,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgpu",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 3,
+              "frame": 1,
+              "gpuFrame": 1,
+              "prepMs": 0.3399999737739563,
+              "bandGpuMs": 0,
+              "estimate": 24883928,
+              "readbackMs": 2.950000047683716,
+              "upload": 2,
+              "reused": 12,
+              "gpuMs": 0.32768,
+              "cpuMs": 1.2750000357627869
+            },
+            {
+              "gpu": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "cpu": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 3,
+                "at": 3,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgpu",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 5,
+              "frame": 2,
+              "gpuFrame": 2,
+              "prepMs": 0.8649999499320984,
+              "bandGpuMs": 0.065536,
+              "estimate": 24883928,
+              "readbackMs": 2.9300000071525574,
+              "upload": 12,
+              "reused": 2,
+              "gpuMs": 0.458752,
+              "cpuMs": 1.0350000262260437
+            },
+            {
+              "gpu": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "cpu": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 4,
+                "at": 4,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgpu",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 7,
+              "frame": 3,
+              "gpuFrame": 3,
+              "prepMs": 0.4049999713897705,
+              "bandGpuMs": 0.065536,
+              "estimate": 24883928,
+              "readbackMs": 3.134999990463257,
+              "upload": 11,
+              "reused": 3,
+              "gpuMs": 0.39321599999999995,
+              "cpuMs": 0.875
+            },
+            {
+              "gpu": [
+                6.25,
+                0,
+                3.125,
+                2.350858449935913,
+                6.25
+              ],
+              "cpu": [
+                6.25,
+                0,
+                3.125,
+                2.350858401419086,
+                6.25
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 5,
+                "at": 5,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgpu",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 9,
+              "frame": 4,
+              "gpuFrame": 4,
+              "prepMs": 0.2850000262260437,
+              "bandGpuMs": 0.065536,
+              "estimate": 24883928,
+              "readbackMs": 2.0299999713897705,
+              "upload": 1,
+              "reused": 13,
+              "gpuMs": 0.393216,
+              "cpuMs": 0.7249999642372131
+            },
+            {
+              "gpu": [
+                6.25,
+                0,
+                3.125,
+                2.350858449935913,
+                6.25
+              ],
+              "cpu": [
+                6.25,
+                0,
+                3.125,
+                2.350858401419086,
+                6.25
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 6,
+                "at": 6,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgpu",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 11,
+              "frame": 5,
+              "gpuFrame": 5,
+              "prepMs": 0.19999998807907104,
+              "bandGpuMs": 0.065536,
+              "estimate": 24883928,
+              "readbackMs": 1.824999988079071,
+              "upload": 0,
+              "reused": 14,
+              "gpuMs": 0.393216,
+              "cpuMs": 0.5600000023841858
+            },
+            {
+              "gpu": [
+                10,
+                0,
+                5,
+                3.761373519897461,
+                10
+              ],
+              "cpu": [
+                10,
+                0,
+                5,
+                3.7613734422705374,
+                10
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 7,
+                "at": 7,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgpu",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 13,
+              "frame": 6,
+              "gpuFrame": 6,
+              "prepMs": 0.17000001668930054,
+              "bandGpuMs": 0.065536,
+              "estimate": 24883928,
+              "readbackMs": 2.365000009536743,
+              "upload": 1,
+              "reused": 13,
+              "gpuMs": 0.393216,
+              "cpuMs": 0.5600000023841858
+            }
+          ]
+        }
+      ],
+      "Field emission and CPU/device parity on webgl2": [
+        {
+          "backend": "webgl2",
+          "error": 7.762692355584022e-08,
+          "frames": [
+            {
+              "gpu": [
+                10,
+                0,
+                5,
+                3.761373519897461,
+                10
+              ],
+              "cpu": [
+                10,
+                0,
+                5,
+                3.7613734422705374,
+                10
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 1,
+                "at": 1,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgl2",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 1,
+              "frame": 0,
+              "gpuFrame": 0,
+              "prepMs": 4.160000026226044,
+              "bandGpuMs": null,
+              "estimate": 24883928,
+              "readbackMs": 79.58500003814697,
+              "upload": 14,
+              "reused": 0,
+              "gpuMs": 2.328291,
+              "cpuMs": 75.13499999046326
+            },
+            {
+              "gpu": [
+                0,
+                10,
+                5,
+                3.761373519897461,
+                0
+              ],
+              "cpu": [
+                0,
+                10,
+                5,
+                3.7613734422705374,
+                0
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 2,
+                "at": 2,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgl2",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 3,
+              "frame": 1,
+              "gpuFrame": 1,
+              "prepMs": 0.3449999690055847,
+              "bandGpuMs": null,
+              "estimate": 24883928,
+              "readbackMs": 8.564999997615814,
+              "upload": 2,
+              "reused": 12,
+              "gpuMs": 0.755125,
+              "cpuMs": 2.2899999618530273
+            },
+            {
+              "gpu": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "cpu": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 3,
+                "at": 3,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgl2",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 5,
+              "frame": 2,
+              "gpuFrame": 2,
+              "prepMs": 0.9900000095367432,
+              "bandGpuMs": null,
+              "estimate": 24883928,
+              "readbackMs": 7.245000004768372,
+              "upload": 12,
+              "reused": 2,
+              "gpuMs": 0.571375,
+              "cpuMs": 2.1549999713897705
+            },
+            {
+              "gpu": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "cpu": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 4,
+                "at": 4,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgl2",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 7,
+              "frame": 3,
+              "gpuFrame": 3,
+              "prepMs": 0.4150000214576721,
+              "bandGpuMs": null,
+              "estimate": 24883928,
+              "readbackMs": 6.519999980926514,
+              "upload": 11,
+              "reused": 3,
+              "gpuMs": 0.429916,
+              "cpuMs": 1.699999988079071
+            },
+            {
+              "gpu": [
+                6.25,
+                0,
+                3.125,
+                2.350858449935913,
+                6.25
+              ],
+              "cpu": [
+                6.25,
+                0,
+                3.125,
+                2.350858401419086,
+                6.25
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 5,
+                "at": 5,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgl2",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 9,
+              "frame": 4,
+              "gpuFrame": 4,
+              "prepMs": 0.27500003576278687,
+              "bandGpuMs": null,
+              "estimate": 24883928,
+              "readbackMs": 6.389999985694885,
+              "upload": 1,
+              "reused": 13,
+              "gpuMs": 0.573375,
+              "cpuMs": 1.7649999856948853
+            },
+            {
+              "gpu": [
+                6.25,
+                0,
+                3.125,
+                2.350858449935913,
+                6.25
+              ],
+              "cpu": [
+                6.25,
+                0,
+                3.125,
+                2.350858401419086,
+                6.25
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 6,
+                "at": 6,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgl2",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 11,
+              "frame": 5,
+              "gpuFrame": 5,
+              "prepMs": 0.21500003337860107,
+              "bandGpuMs": null,
+              "estimate": 24883928,
+              "readbackMs": 6.149999976158142,
+              "upload": 0,
+              "reused": 14,
+              "gpuMs": 0.426083,
+              "cpuMs": 1.0199999809265137
+            },
+            {
+              "gpu": [
+                10,
+                0,
+                5,
+                3.761373519897461,
+                10
+              ],
+              "cpu": [
+                10,
+                0,
+                5,
+                3.7613734422705374,
+                10
+              ],
+              "units": [
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/(m^2*sr)",
+                "W/m^2",
+                "W/(m^2*sr)"
+              ],
+              "version": {
+                "scope": "Room",
+                "generation": 1,
+                "revision": 7,
+                "at": 7,
+                "clock": "game",
+                "origin": 0,
+                "frame": "Room",
+                "source": "live"
+              },
+              "bandBytes": 136,
+              "backend": "webgl2",
+              "size": [
+                1920,
+                1080
+              ],
+              "submission": 13,
+              "frame": 6,
+              "gpuFrame": 6,
+              "prepMs": 0.18000000715255737,
+              "bandGpuMs": null,
+              "estimate": 24883928,
+              "readbackMs": 6.875,
+              "upload": 1,
+              "reused": 13,
+              "gpuMs": 0.429,
+              "cpuMs": 1.5300000309944153
+            }
+          ]
+        }
+      ],
+      "Radiance G02/G03 native feedback, completion and indirect contribution on webgpu": [
+        {
+          "size": [
+            96,
+            96
+          ],
+          "draws": 5,
+          "acquired": true,
+          "published": 1,
+          "completed": 1,
+          "passes": [
+            "probes.face0",
+            "probes.face1",
+            "probes.face2",
+            "probes.face3",
+            "probes.face4",
+            "probes.face5",
+            "lighting.hitPartial",
+            "lighting.filter0",
+            "lighting.hitPublish",
+            "lighting.partial",
+            "lighting.reduce",
+            "lighting.publish",
+            "lighting.filter1",
+            "lighting.filter2"
+          ],
+          "observed": 4578,
+          "candidates": 16,
+          "reason": "ready",
+          "supported": 8086,
+          "litPixels": 8086,
+          "wrongOwner": 0,
+          "closure": 0.0004881620407104492,
+          "peak": 0.60009765625,
+          "emission": 160,
+          "direct": 2.427734375,
+          "firstContribution": 0,
+          "emissionDelta": 0,
+          "directDelta": 0,
+          "unlinkedDelta": 0,
+          "restoredCold": 0,
+          "changedRows": 0,
+          "changedSupport": 0
+        }
+      ],
+      "Radiance G02/G03 native feedback, completion and indirect contribution on webgl2": [
+        {
+          "size": [
+            96,
+            96
+          ],
+          "draws": 5,
+          "acquired": true,
+          "published": 1,
+          "completed": 1,
+          "passes": [
+            "probes.face0",
+            "probes.face1",
+            "probes.face2",
+            "probes.face3",
+            "probes.face4",
+            "probes.face5",
+            "lighting.hitPartial",
+            "lighting.filter0",
+            "lighting.hitPublish",
+            "lighting.partial",
+            "lighting.reduce",
+            "lighting.publish",
+            "lighting.filter1",
+            "lighting.filter2"
+          ],
+          "observed": 4578,
+          "candidates": 16,
+          "reason": "ready",
+          "supported": 8086,
+          "litPixels": 8086,
+          "wrongOwner": 0,
+          "closure": 0.0004881620407104492,
+          "peak": 0.60009765625,
+          "emission": 160,
+          "direct": 2.427734375,
+          "firstContribution": 0,
+          "emissionDelta": 0,
+          "directDelta": 0,
+          "unlinkedDelta": 0,
+          "restoredCold": 0,
+          "changedRows": 0,
+          "changedSupport": 0
+        }
+      ],
+      "G03 real GI v1 addresses and GPU one-bounce irradiance on webgpu": [
+        {
+          "backend": "webgpu",
+          "bytes": 296,
+          "frames": [
+            {
+              "cpu": [
+                0.4582535114905899,
+                0,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                0.45825350284576416,
+                0,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.6553599999999998,
+              "cpuMs": 7.024999976158142,
+              "upload": 22
+            },
+            {
+              "cpu": [
+                0.22912675574529495,
+                0,
+                0.22912675574529495,
+                1
+              ],
+              "gpu": [
+                0.22912675142288208,
+                0,
+                0.22912675142288208,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.39321599999999995,
+              "cpuMs": 1.3849999904632568,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                0.4582535114905899,
+                0,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                0.45825350284576416,
+                0,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.39321600000000007,
+              "cpuMs": 0.925000011920929,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                2.7150775768529125,
+                2.2568240653623226,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                2.7150774002075195,
+                2.256824016571045,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.393216,
+              "cpuMs": 1.0149999856948853,
+              "upload": 13
+            },
+            {
+              "cpu": [
+                2.2568240653623226,
+                2.2568240653623226,
+                0,
+                0
+              ],
+              "gpu": [
+                2.256824016571045,
+                2.256824016571045,
+                0,
+                0
+              ],
+              "addresses": 4,
+              "gpuMs": 0.393216,
+              "cpuMs": 0.6800000071525574,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                2.7150775768529125,
+                2.2568240653623226,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                2.7150774002075195,
+                2.256824016571045,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.458752,
+              "cpuMs": 0.6050000190734863,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "gpu": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.39321599999999995,
+              "cpuMs": 0.6299999952316284,
+              "upload": 14
+            },
+            {
+              "cpu": [
+                2.7150775768529125,
+                2.2568240653623226,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                2.7150774002075195,
+                2.256824016571045,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.32768,
+              "cpuMs": 0.6049999594688416,
+              "upload": 14
+            },
+            {
+              "cpu": [
+                12.131824065362323,
+                2.2568240653623226,
+                9.875,
+                0.75
+              ],
+              "gpu": [
+                12.131824493408203,
+                2.256824016571045,
+                9.875,
+                0.75
+              ],
+              "addresses": 4,
+              "gpuMs": 0.26214400000000004,
+              "cpuMs": 0.5699999928474426,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                4.256824065362323,
+                2.2568240653623226,
+                2,
+                0
+              ],
+              "gpu": [
+                4.256824016571045,
+                2.256824016571045,
+                2,
+                0
+              ],
+              "addresses": 4,
+              "gpuMs": 0.32768,
+              "cpuMs": 0.6200000047683716,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                0.4582535114905899,
+                0,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                0.45825350284576416,
+                0,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.458752,
+              "cpuMs": 0.48500001430511475,
+              "upload": 13
+            }
+          ]
+        }
+      ],
+      "G03 real GI v1 addresses and GPU one-bounce irradiance on webgl2": [
+        {
+          "backend": "webgl2",
+          "bytes": 296,
+          "frames": [
+            {
+              "cpu": [
+                0.4582535114905899,
+                0,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                0.45825350284576416,
+                0,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 1.686375,
+              "cpuMs": 42.969999969005585,
+              "upload": 22
+            },
+            {
+              "cpu": [
+                0.22912675574529495,
+                0,
+                0.22912675574529495,
+                1
+              ],
+              "gpu": [
+                0.22912675142288208,
+                0,
+                0.22912675142288208,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.831375,
+              "cpuMs": 2.1549999713897705,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                0.4582535114905899,
+                0,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                0.45825350284576416,
+                0,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.592625,
+              "cpuMs": 1.9100000262260437,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                2.7150775768529125,
+                2.2568240653623226,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                2.7150774002075195,
+                2.256824016571045,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.461374,
+              "cpuMs": 2.4299999475479126,
+              "upload": 13
+            },
+            {
+              "cpu": [
+                2.2568240653623226,
+                2.2568240653623226,
+                0,
+                0
+              ],
+              "gpu": [
+                2.256824016571045,
+                2.256824016571045,
+                0,
+                0
+              ],
+              "addresses": 4,
+              "gpuMs": 0.605833,
+              "cpuMs": 1.4150000214576721,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                2.7150775768529125,
+                2.2568240653623226,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                2.7150774002075195,
+                2.256824016571045,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.521916,
+              "cpuMs": 1.5199999809265137,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "gpu": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.60425,
+              "cpuMs": 1.6550000309944153,
+              "upload": 14
+            },
+            {
+              "cpu": [
+                2.7150775768529125,
+                2.2568240653623226,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                2.7150774002075195,
+                2.256824016571045,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.424916,
+              "cpuMs": 1.5799999833106995,
+              "upload": 14
+            },
+            {
+              "cpu": [
+                12.131824065362323,
+                2.2568240653623226,
+                9.875,
+                0.75
+              ],
+              "gpu": [
+                12.131824493408203,
+                2.256824016571045,
+                9.875,
+                0.75
+              ],
+              "addresses": 4,
+              "gpuMs": 0.61125,
+              "cpuMs": 1.3650000095367432,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                4.256824065362323,
+                2.2568240653623226,
+                2,
+                0
+              ],
+              "gpu": [
+                4.256824016571045,
+                2.256824016571045,
+                2,
+                0
+              ],
+              "addresses": 4,
+              "gpuMs": 0.459083,
+              "cpuMs": 1.4350000023841858,
+              "upload": 12
+            },
+            {
+              "cpu": [
+                0.4582535114905899,
+                0,
+                0.4582535114905899,
+                1
+              ],
+              "gpu": [
+                0.45825350284576416,
+                0,
+                0.45825350284576416,
+                1
+              ],
+              "addresses": 4,
+              "gpuMs": 0.612,
+              "cpuMs": 1.6949999928474426,
+              "upload": 13
+            }
+          ]
+        }
+      ],
+      "131072 radiance cells, page edits and GPU readback on webgpu": [
+        [
+          {
+            "backend": "webgpu",
+            "mode": "full",
+            "requested": "full",
+            "setupMs": 21.94999998807907,
+            "bytes": 528400,
+            "frames": [
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 0.004999995231628418,
+                "referenceMs": 1.5600000023841858,
+                "readbackMs": 16.964999973773956,
+                "cpuMs": 8.074999988079071,
+                "gpuMs": 1.3762560000000001,
+                "frame": 0,
+                "gpuFrame": 0,
+                "upload": 131072,
+                "reused": 0,
+                "estimatedBytes": 25412192
+              },
+              {
+                "cpu": 4.0000152587890625,
+                "gpu": 4.0000152587890625,
+                "prepMs": 0.875,
+                "referenceMs": 2.3450000286102295,
+                "readbackMs": 3.9299999475479126,
+                "cpuMs": 1.4950000047683716,
+                "gpuMs": 0.720896,
+                "frame": 1,
+                "gpuFrame": 1,
+                "upload": 1,
+                "reused": 131071,
+                "estimatedBytes": 25412192
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0.4750000238418579,
+                "referenceMs": 1.6049999594688416,
+                "readbackMs": 3.115000009536743,
+                "cpuMs": 1.034999966621399,
+                "gpuMs": 0.786432,
+                "frame": 2,
+                "gpuFrame": 2,
+                "upload": 512,
+                "reused": 130560,
+                "estimatedBytes": 25412192
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0,
+                "referenceMs": 1.6150000095367432,
+                "readbackMs": 3.175000011920929,
+                "cpuMs": 0.8849999904632568,
+                "gpuMs": 0.851968,
+                "frame": 3,
+                "gpuFrame": 3,
+                "upload": 0,
+                "reused": 131072,
+                "estimatedBytes": 25412192
+              },
+              {
+                "cpu": 0,
+                "gpu": 0,
+                "prepMs": 17.25,
+                "referenceMs": 1.4900000095367432,
+                "readbackMs": 4.115000009536743,
+                "cpuMs": 1.9100000262260437,
+                "gpuMs": 0.720896,
+                "frame": 4,
+                "gpuFrame": 4,
+                "upload": 131072,
+                "reused": 0,
+                "estimatedBytes": 25412192
+              },
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 15.574999988079071,
+                "referenceMs": 1.3799999952316284,
+                "readbackMs": 3.5,
+                "cpuMs": 1.699999988079071,
+                "gpuMs": 0.786432,
+                "frame": 5,
+                "gpuFrame": 5,
+                "upload": 131072,
+                "reused": 0,
+                "estimatedBytes": 25412192
+              }
+            ]
+          },
+          {
+            "backend": "webgpu",
+            "mode": "summaries",
+            "requested": "summaries",
+            "setupMs": 13.490000009536743,
+            "bytes": 2064,
+            "frames": [
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 0.004999995231628418,
+                "referenceMs": 1.14000004529953,
+                "readbackMs": 49.19499999284744,
+                "cpuMs": 1.1349999904632568,
+                "gpuMs": 0.5242879999999999,
+                "frame": 0,
+                "gpuFrame": 0,
+                "upload": 512,
+                "reused": 0,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 4.0000152587890625,
+                "gpu": 4.0000152587890625,
+                "prepMs": 0.2749999761581421,
+                "referenceMs": 1.9050000309944153,
+                "readbackMs": 2.6649999618530273,
+                "cpuMs": 0.6800000071525574,
+                "gpuMs": 0.458752,
+                "frame": 1,
+                "gpuFrame": 1,
+                "upload": 1,
+                "reused": 511,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0.30000001192092896,
+                "referenceMs": 1.3849999904632568,
+                "readbackMs": 2.649999976158142,
+                "cpuMs": 0.6850000023841858,
+                "gpuMs": 0.458752,
+                "frame": 2,
+                "gpuFrame": 2,
+                "upload": 1,
+                "reused": 511,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0,
+                "referenceMs": 1.0899999737739563,
+                "readbackMs": 2.5,
+                "cpuMs": 0.7450000047683716,
+                "gpuMs": 0.393216,
+                "frame": 3,
+                "gpuFrame": 3,
+                "upload": 0,
+                "reused": 512,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 0,
+                "gpu": 0,
+                "prepMs": 12.935000002384186,
+                "referenceMs": 1.6200000047683716,
+                "readbackMs": 2.0149999856948853,
+                "cpuMs": 0.6499999761581421,
+                "gpuMs": 0.458752,
+                "frame": 4,
+                "gpuFrame": 4,
+                "upload": 256,
+                "reused": 256,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 13.129999995231628,
+                "referenceMs": 1.5450000166893005,
+                "readbackMs": 2.625,
+                "cpuMs": 0.6800000071525574,
+                "gpuMs": 0.524288,
+                "frame": 5,
+                "gpuFrame": 5,
+                "upload": 256,
+                "reused": 256,
+                "estimatedBytes": 24885856
+              }
+            ]
+          },
+          {
+            "backend": "webgpu",
+            "mode": "summaries",
+            "requested": "auto",
+            "setupMs": 13.620000004768372,
+            "bytes": 2064,
+            "frames": [
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 0,
+                "referenceMs": 1.0600000023841858,
+                "readbackMs": 6.75,
+                "cpuMs": 0.800000011920929,
+                "gpuMs": 1.9005440000000002,
+                "frame": 0,
+                "gpuFrame": 0,
+                "upload": 512,
+                "reused": 0,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 4.0000152587890625,
+                "gpu": 4.0000152587890625,
+                "prepMs": 0.2749999761581421,
+                "referenceMs": 1.7699999809265137,
+                "readbackMs": 2.0950000286102295,
+                "cpuMs": 0.5250000357627869,
+                "gpuMs": 0.458752,
+                "frame": 1,
+                "gpuFrame": 1,
+                "upload": 1,
+                "reused": 511,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0.19999998807907104,
+                "referenceMs": 1.2200000286102295,
+                "readbackMs": 2.6949999928474426,
+                "cpuMs": 0.574999988079071,
+                "gpuMs": 0.524288,
+                "frame": 2,
+                "gpuFrame": 2,
+                "upload": 1,
+                "reused": 511,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0,
+                "referenceMs": 1.074999988079071,
+                "readbackMs": 1.9600000381469727,
+                "cpuMs": 0.5099999904632568,
+                "gpuMs": 0.458752,
+                "frame": 3,
+                "gpuFrame": 3,
+                "upload": 0,
+                "reused": 512,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 0,
+                "gpu": 0,
+                "prepMs": 12.415000021457672,
+                "referenceMs": 1.0999999642372131,
+                "readbackMs": 2.150000035762787,
+                "cpuMs": 0.5850000381469727,
+                "gpuMs": 0.393216,
+                "frame": 4,
+                "gpuFrame": 4,
+                "upload": 256,
+                "reused": 256,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 12.549999952316284,
+                "referenceMs": 1.1800000071525574,
+                "readbackMs": 2.2950000166893005,
+                "cpuMs": 0.7300000190734863,
+                "gpuMs": 0.458752,
+                "frame": 5,
+                "gpuFrame": 5,
+                "upload": 256,
+                "reused": 256,
+                "estimatedBytes": 24885856
+              }
+            ]
+          }
+        ]
+      ],
+      "131072 radiance cells, page edits and GPU readback on webgl2": [
+        [
+          {
+            "backend": "webgl2",
+            "mode": "full",
+            "requested": "full",
+            "setupMs": 21.610000014305115,
+            "bytes": 528400,
+            "frames": [
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 0.004999995231628418,
+                "referenceMs": 1.824999988079071,
+                "readbackMs": 82.13499999046326,
+                "cpuMs": 78.18000000715256,
+                "gpuMs": 2.440416,
+                "frame": 0,
+                "gpuFrame": 0,
+                "upload": 131072,
+                "reused": 0,
+                "estimatedBytes": 25412192
+              },
+              {
+                "cpu": 4.0000152587890625,
+                "gpu": 4.0000152587890625,
+                "prepMs": 0.8400000333786011,
+                "referenceMs": 1.6299999952316284,
+                "readbackMs": 9.224999964237213,
+                "cpuMs": 2.615000009536743,
+                "gpuMs": 1.20175,
+                "frame": 1,
+                "gpuFrame": 1,
+                "upload": 1,
+                "reused": 131071,
+                "estimatedBytes": 25412192
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0.5149999856948853,
+                "referenceMs": 1.8149999976158142,
+                "readbackMs": 7.055000007152557,
+                "cpuMs": 2.0949999690055847,
+                "gpuMs": 0.984875,
+                "frame": 2,
+                "gpuFrame": 2,
+                "upload": 512,
+                "reused": 130560,
+                "estimatedBytes": 25412192
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0.004999995231628418,
+                "referenceMs": 1.1200000047683716,
+                "readbackMs": 6.574999988079071,
+                "cpuMs": 1.5400000214576721,
+                "gpuMs": 0.935624,
+                "frame": 3,
+                "gpuFrame": 3,
+                "upload": 0,
+                "reused": 131072,
+                "estimatedBytes": 25412192
+              },
+              {
+                "cpu": 0,
+                "gpu": 0,
+                "prepMs": 18.585000038146973,
+                "referenceMs": 1.0849999785423279,
+                "readbackMs": 10.785000026226044,
+                "cpuMs": 5.0450000166893005,
+                "gpuMs": 1.138375,
+                "frame": 4,
+                "gpuFrame": 4,
+                "upload": 131072,
+                "reused": 0,
+                "estimatedBytes": 25412192
+              },
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 16.400000035762787,
+                "referenceMs": 1.0699999928474426,
+                "readbackMs": 8.5799999833107,
+                "cpuMs": 3.074999988079071,
+                "gpuMs": 2.294,
+                "frame": 5,
+                "gpuFrame": 5,
+                "upload": 131072,
+                "reused": 0,
+                "estimatedBytes": 25412192
+              }
+            ]
+          },
+          {
+            "backend": "webgl2",
+            "mode": "summaries",
+            "requested": "summaries",
+            "setupMs": 13.415000021457672,
+            "bytes": 2064,
+            "frames": [
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 0.004999995231628418,
+                "referenceMs": 1.5950000286102295,
+                "readbackMs": 8.875,
+                "cpuMs": 4.14000004529953,
+                "gpuMs": 1.791416,
+                "frame": 0,
+                "gpuFrame": 0,
+                "upload": 512,
+                "reused": 0,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 4.0000152587890625,
+                "gpu": 4.0000152587890625,
+                "prepMs": 0.27000004053115845,
+                "referenceMs": 1.6399999856948853,
+                "readbackMs": 4.475000023841858,
+                "cpuMs": 1.649999976158142,
+                "gpuMs": 0.875458,
+                "frame": 1,
+                "gpuFrame": 1,
+                "upload": 1,
+                "reused": 511,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0.23500001430511475,
+                "referenceMs": 1.8100000023841858,
+                "readbackMs": 6.0299999713897705,
+                "cpuMs": 1.2800000309944153,
+                "gpuMs": 0.576374,
+                "frame": 2,
+                "gpuFrame": 2,
+                "upload": 1,
+                "reused": 511,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0,
+                "referenceMs": 1.090000033378601,
+                "readbackMs": 6.324999988079071,
+                "cpuMs": 1.284999966621399,
+                "gpuMs": 0.598375,
+                "frame": 3,
+                "gpuFrame": 3,
+                "upload": 0,
+                "reused": 512,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 0,
+                "gpu": 0,
+                "prepMs": 13.47000002861023,
+                "referenceMs": 1.4200000166893005,
+                "readbackMs": 6.5799999833106995,
+                "cpuMs": 1.3349999785423279,
+                "gpuMs": 0.495541,
+                "frame": 4,
+                "gpuFrame": 4,
+                "upload": 256,
+                "reused": 256,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 13.800000011920929,
+                "referenceMs": 1.6100000143051147,
+                "readbackMs": 6.120000004768372,
+                "cpuMs": 1.5,
+                "gpuMs": 0.65325,
+                "frame": 5,
+                "gpuFrame": 5,
+                "upload": 256,
+                "reused": 256,
+                "estimatedBytes": 24885856
+              }
+            ]
+          },
+          {
+            "backend": "webgl2",
+            "mode": "summaries",
+            "requested": "auto",
+            "setupMs": 13.575000047683716,
+            "bytes": 2064,
+            "frames": [
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 0,
+                "referenceMs": 1.1050000190734863,
+                "readbackMs": 6.724999964237213,
+                "cpuMs": 4.2799999713897705,
+                "gpuMs": 1.459958,
+                "frame": 0,
+                "gpuFrame": 0,
+                "upload": 512,
+                "reused": 0,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 4.0000152587890625,
+                "gpu": 4.0000152587890625,
+                "prepMs": 0.21999996900558472,
+                "referenceMs": 1.8849999904632568,
+                "readbackMs": 3.949999988079071,
+                "cpuMs": 1.225000023841858,
+                "gpuMs": 0.636833,
+                "frame": 1,
+                "gpuFrame": 1,
+                "upload": 1,
+                "reused": 511,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0.19999998807907104,
+                "referenceMs": 1.2200000286102295,
+                "readbackMs": 2.75,
+                "cpuMs": 1.125,
+                "gpuMs": 0.669458,
+                "frame": 2,
+                "gpuFrame": 2,
+                "upload": 1,
+                "reused": 511,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.984405517578125,
+                "gpu": 3.984405517578125,
+                "prepMs": 0,
+                "referenceMs": 1.1399999856948853,
+                "readbackMs": 7.790000021457672,
+                "cpuMs": 0.8700000047683716,
+                "gpuMs": 1.123375,
+                "frame": 3,
+                "gpuFrame": 3,
+                "upload": 0,
+                "reused": 512,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 0,
+                "gpu": 0,
+                "prepMs": 12.540000021457672,
+                "referenceMs": 1.125,
+                "readbackMs": 6.0299999713897705,
+                "cpuMs": 1.2649999856948853,
+                "gpuMs": 0.491916,
+                "frame": 4,
+                "gpuFrame": 4,
+                "upload": 256,
+                "reused": 256,
+                "estimatedBytes": 24885856
+              },
+              {
+                "cpu": 3.9999542236328125,
+                "gpu": 3.9999542236328125,
+                "prepMs": 12.65499997138977,
+                "referenceMs": 1.1350000500679016,
+                "readbackMs": 6.539999961853027,
+                "cpuMs": 1.4649999737739563,
+                "gpuMs": 0.634499,
+                "frame": 5,
+                "gpuFrame": 5,
+                "upload": 256,
+                "reused": 256,
+                "estimatedBytes": 24885856
+              }
+            ]
+          }
+        ]
+      ],
+      "F04 ordered glass and medium transfer on webgpu": [
+        {
+          "backend": "webgpu",
+          "bytes": 192,
+          "frames": [
+            {
+              "cpu": [
+                [
+                  6.000000000000001,
+                  5.000000000000001,
+                  0.9999999999999999
+                ],
+                [
+                  6.000000000000001,
+                  5.000000000000001,
+                  0.9999999999999999
+                ]
+              ],
+              "gpu": [
+                [
+                  5.999999523162842,
+                  4.999999523162842,
+                  1
+                ],
+                [
+                  5.999999523162842,
+                  4.999999523162842,
+                  1
+                ]
+              ],
+              "gpuMs": 0.589824,
+              "cpuMs": 6.8950000405311584,
+              "upload": 14
+            },
+            {
+              "cpu": [
+                [
+                  1.2500000000000002,
+                  1.2500000000000002,
+                  0
+                ],
+                [
+                  1.2500000000000002,
+                  1.2500000000000002,
+                  0
+                ]
+              ],
+              "gpu": [
+                [
+                  1.2499998807907104,
+                  1.2499998807907104,
+                  0
+                ],
+                [
+                  1.2499998807907104,
+                  1.2499998807907104,
+                  0
+                ]
+              ],
+              "gpuMs": 0.458752,
+              "cpuMs": 1.4049999713897705,
+              "upload": 6
+            },
+            {
+              "cpu": [
+                [
+                  1.9393398282201788,
+                  1.2500000000000002,
+                  0.6893398282201786
+                ],
+                [
+                  1.9393398282201788,
+                  1.2500000000000002,
+                  0.6893398282201786
+                ]
+              ],
+              "gpu": [
+                [
+                  1.9393397569656372,
+                  1.2499998807907104,
+                  0.6893398761749268
+                ],
+                [
+                  1.9393397569656372,
+                  1.2499998807907104,
+                  0.6893398761749268
+                ]
+              ],
+              "gpuMs": 0.39321600000000007,
+              "cpuMs": 0.9150000214576721,
+              "upload": 6
+            },
+            {
+              "cpu": [
+                [
+                  0.5857864376269049,
+                  0,
+                  0.5857864376269049
+                ],
+                [
+                  0.5857864376269049,
+                  0,
+                  0.5857864376269049
+                ]
+              ],
+              "gpu": [
+                [
+                  0.5857864618301392,
+                  0,
+                  0.5857864618301392
+                ],
+                [
+                  0.5857864618301392,
+                  0,
+                  0.5857864618301392
+                ]
+              ],
+              "gpuMs": 0.32768,
+              "cpuMs": 0.925000011920929,
+              "upload": 6
+            },
+            {
+              "cpu": [
+                [
+                  0.318207169492571,
+                  0,
+                  0.318207169492571
+                ],
+                [
+                  0.318207169492571,
+                  0,
+                  0.318207169492571
+                ]
+              ],
+              "gpu": [
+                [
+                  0.31820714473724365,
+                  0,
+                  0.31820714473724365
+                ],
+                [
+                  0.31820714473724365,
+                  0,
+                  0.31820714473724365
+                ]
+              ],
+              "gpuMs": 0.65536,
+              "cpuMs": 0.6700000166893005,
+              "upload": 10
+            },
+            {
+              "cpu": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "gpu": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "gpuMs": 0.393216,
+              "cpuMs": 0.8949999809265137,
+              "upload": 11
+            },
+            {
+              "cpu": [
+                [
+                  6.414213562373096,
+                  6.414213562373096,
+                  0
+                ],
+                [
+                  6.414213562373096,
+                  6.414213562373096,
+                  0
+                ]
+              ],
+              "gpu": [
+                [
+                  6.414213180541992,
+                  6.414213180541992,
+                  0
+                ],
+                [
+                  6.414213180541992,
+                  6.414213180541992,
+                  0
+                ]
+              ],
+              "gpuMs": 0.32767999999999997,
+              "cpuMs": 0.64000004529953,
+              "upload": 8
+            },
+            {
+              "cpu": [
+                [
+                  6.000000000000001,
+                  5.000000000000001,
+                  0.9999999999999999
+                ],
+                [
+                  6.000000000000001,
+                  5.000000000000001,
+                  0.9999999999999999
+                ]
+              ],
+              "gpu": [
+                [
+                  5.999999523162842,
+                  4.999999523162842,
+                  1
+                ],
+                [
+                  5.999999523162842,
+                  4.999999523162842,
+                  1
+                ]
+              ],
+              "gpuMs": 0.393216,
+              "cpuMs": 0.6800000071525574,
+              "upload": 7
+            }
+          ]
+        }
+      ],
+      "F04 ordered glass and medium transfer on webgl2": [
+        {
+          "backend": "webgl2",
+          "bytes": 192,
+          "frames": [
+            {
+              "cpu": [
+                [
+                  6.000000000000001,
+                  5.000000000000001,
+                  0.9999999999999999
+                ],
+                [
+                  6.000000000000001,
+                  5.000000000000001,
+                  0.9999999999999999
+                ]
+              ],
+              "gpu": [
+                [
+                  5.999999523162842,
+                  4.999999523162842,
+                  1
+                ],
+                [
+                  5.999999523162842,
+                  4.999999523162842,
+                  1
+                ]
+              ],
+              "gpuMs": 2.38475,
+              "cpuMs": 47.405000030994415,
+              "upload": 14
+            },
+            {
+              "cpu": [
+                [
+                  1.2500000000000002,
+                  1.2500000000000002,
+                  0
+                ],
+                [
+                  1.2500000000000002,
+                  1.2500000000000002,
+                  0
+                ]
+              ],
+              "gpu": [
+                [
+                  1.2499998807907104,
+                  1.2499998807907104,
+                  0
+                ],
+                [
+                  1.2499998807907104,
+                  1.2499998807907104,
+                  0
+                ]
+              ],
+              "gpuMs": 3.739624,
+              "cpuMs": 2.5850000381469727,
+              "upload": 6
+            },
+            {
+              "cpu": [
+                [
+                  1.9393398282201788,
+                  1.2500000000000002,
+                  0.6893398282201786
+                ],
+                [
+                  1.9393398282201788,
+                  1.2500000000000002,
+                  0.6893398282201786
+                ]
+              ],
+              "gpu": [
+                [
+                  1.9393397569656372,
+                  1.2499998807907104,
+                  0.6893398761749268
+                ],
+                [
+                  1.9393397569656372,
+                  1.2499998807907104,
+                  0.6893398761749268
+                ]
+              ],
+              "gpuMs": 0.556875,
+              "cpuMs": 2.024999976158142,
+              "upload": 6
+            },
+            {
+              "cpu": [
+                [
+                  0.5857864376269049,
+                  0,
+                  0.5857864376269049
+                ],
+                [
+                  0.5857864376269049,
+                  0,
+                  0.5857864376269049
+                ]
+              ],
+              "gpu": [
+                [
+                  0.5857864618301392,
+                  0,
+                  0.5857864618301392
+                ],
+                [
+                  0.5857864618301392,
+                  0,
+                  0.5857864618301392
+                ]
+              ],
+              "gpuMs": 0.453833,
+              "cpuMs": 1.5350000262260437,
+              "upload": 6
+            },
+            {
+              "cpu": [
+                [
+                  0.318207169492571,
+                  0,
+                  0.318207169492571
+                ],
+                [
+                  0.318207169492571,
+                  0,
+                  0.318207169492571
+                ]
+              ],
+              "gpu": [
+                [
+                  0.31820714473724365,
+                  0,
+                  0.31820714473724365
+                ],
+                [
+                  0.31820714473724365,
+                  0,
+                  0.31820714473724365
+                ]
+              ],
+              "gpuMs": 0.682874,
+              "cpuMs": 1.6600000262260437,
+              "upload": 10
+            },
+            {
+              "cpu": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "gpu": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "gpuMs": 0.448999,
+              "cpuMs": 1.7699999809265137,
+              "upload": 11
+            },
+            {
+              "cpu": [
+                [
+                  6.414213562373096,
+                  6.414213562373096,
+                  0
+                ],
+                [
+                  6.414213562373096,
+                  6.414213562373096,
+                  0
+                ]
+              ],
+              "gpu": [
+                [
+                  6.414213180541992,
+                  6.414213180541992,
+                  0
+                ],
+                [
+                  6.414213180541992,
+                  6.414213180541992,
+                  0
+                ]
+              ],
+              "gpuMs": 0.604583,
+              "cpuMs": 1.9000000357627869,
+              "upload": 8
+            },
+            {
+              "cpu": [
+                [
+                  6.000000000000001,
+                  5.000000000000001,
+                  0.9999999999999999
+                ],
+                [
+                  6.000000000000001,
+                  5.000000000000001,
+                  0.9999999999999999
+                ]
+              ],
+              "gpu": [
+                [
+                  5.999999523162842,
+                  4.999999523162842,
+                  1
+                ],
+                [
+                  5.999999523162842,
+                  4.999999523162842,
+                  1
+                ]
+              ],
+              "gpuMs": 0.446666,
+              "cpuMs": 1.6449999809265137,
+              "upload": 7
+            }
+          ]
+        }
+      ],
+      "Radiance T03 pre-tonemap visibility of 1, 4 and 64 pieces on webgpu": [
+        {
+          "reference": 3.171875,
+          "open": 1.125615763546798,
+          "control": 1.125615763546798,
+          "blocked": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "missing": 64,
+          "fallback": 1
+        }
+      ],
+      "Radiance T03 pre-tonemap visibility of 1, 4 and 64 pieces on webgl2": [
+        {
+          "reference": 3.171875,
+          "open": 1.125615763546798,
+          "control": 1.125615763546798,
+          "blocked": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "missing": 64,
+          "fallback": 1
+        }
+      ]
+    }
+  },
+  "catalog": {
+    "summary": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "diagnostics": {}
+  },
+  "hosts": [
+    {
+      "host": "standalone",
+      "api": "webgpu",
+      "revision": 45,
+      "browser": "159.0.8154.113"
+    },
+    {
+      "host": "standalone",
+      "api": "webgl2",
+      "revision": 45,
+      "browser": "159.0.8154.113"
+    },
+    {
+      "host": "editor",
+      "api": "webgpu",
+      "revision": 45,
+      "browser": "159.0.8154.113"
+    },
+    {
+      "host": "editor",
+      "api": "webgl2",
+      "revision": 45,
+      "browser": "159.0.8154.113"
+    }
+  ]
+}

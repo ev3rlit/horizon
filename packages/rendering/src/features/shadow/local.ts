@@ -85,13 +85,18 @@ export const localShadows = defineFeature({
     smallest: parameter.choice(128, [32, 64, 128, 256], 'Width of the smallest tile.', {
       unit: 'texel',
     }),
-    lights: parameter.integer(16, 'Lights with a shadow at once. The others shine through.', {
+    missing: parameter.choice(
+      'open',
+      ['open', 'blocked'],
+      'Visibility fallback when a shadow is missing or incomplete.',
+    ),
+    lights: parameter.integer(16, 'Lights with a shadow at once.', {
       minimum: 1,
       maximum: mostLights,
     }),
     updates: parameter.integer(
       8,
-      'Tiles to draw per frame. A new light over all directions needs six, and is shown without a shadow until all are there.',
+      'Tiles to draw per frame. A new light over all directions needs six.',
       { minimum: 1, maximum: 32 },
     ),
     density: parameter.number(0.5, 'Texels per pixel of the screen that a light covers.', {
@@ -106,7 +111,7 @@ export const localShadows = defineFeature({
     samples: parameter.integer(12, 'Comparisons per pixel and light.', { minimum: 1, maximum: 64 }),
     rotate: parameter.boolean(true, 'Turns the samples in each pixel. Off gives bands, not noise.'),
   },
-  build: ({ resolution, updates, samples, rotate }) => {
+  build: ({ resolution, updates, samples, rotate, missing }) => {
     const slots = Array.from({ length: updates }, (_, i) => slotParts(i))
     return [
       casterModule(caster),
@@ -144,7 +149,7 @@ export const localShadows = defineFeature({
         ],
         samplers: { shadow_atlas_compare: sampler({ compare: 'greater-equal' }) },
         uniforms: { shadow_local_samples: u32(samples), shadow_atlas_size: f32(resolution, 'texel') },
-        code: visibilityCode(rotate),
+        code: visibilityCode(rotate, missing),
       }),
       debugView('shadow.lampTiles', {
         description: 'Tiles of local lights: bright is near the light, blue is empty.',
@@ -201,7 +206,7 @@ function slotParts(i: number) {
   }
 }
 
-const visibilityCode = (rotate: boolean) => wgsl`
+const visibilityCode = (rotate: boolean, missing: 'open' | 'blocked') => wgsl`
   /** Part of a tile, x to the right and y down, from its middle: a place in the atlas. */
   fn shadow_atlas_place(tile: ShadowTile, q: vec2f) -> vec2f {
     // Filters never reach into the tile of another light.
@@ -221,7 +226,7 @@ const visibilityCode = (rotate: boolean) => wgsl`
   }
   fn light_visibility(light: u32, p: vec3f, n: vec3f) -> f32 {
     let owner = shadow_lights[light];
-    if (owner.faces == 0u) { return 1.0; }
+    if (owner.faces == 0u) { return ${missing === 'blocked' ? '0.0' : '1.0'}; }
     var tile = shadow_tiles[owner.first];
     var d = p - (vec3f(tile.cell - view.cell) * 1024.0 + (tile.position - view.origin));
     if (owner.faces == 6u) {

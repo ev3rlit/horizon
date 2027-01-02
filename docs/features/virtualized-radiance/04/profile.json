@@ -1,0 +1,450 @@
+[
+  {
+    "name": "wallFull",
+    "share": {
+      "gc": 0.05813953488372093,
+      "visibility": 0.3674959437533802,
+      "bounds": 0.00027041644131963225,
+      "integrateLeaves": 0.5500136276914691,
+      "refine": 0,
+      "changes": 0,
+      "rowStore": 0,
+      "residency": 0,
+      "other": 0.01838831800973499
+    },
+    "runs": [
+      {
+        "samples": 3669,
+        "calls": 28,
+        "elapsedMs": 723.372208,
+        "share": {
+          "gc": 0.06486781139275007,
+          "visibility": 0.3652221313709458,
+          "bounds": 0,
+          "integrateLeaves": 0.5500136276914691,
+          "refine": 0,
+          "changes": 0,
+          "rowStore": 0,
+          "residency": 0,
+          "other": 0.019896429544835104
+        }
+      },
+      {
+        "samples": 3698,
+        "calls": 27,
+        "elapsedMs": 726.288125,
+        "share": {
+          "gc": 0.05813953488372093,
+          "visibility": 0.3674959437533802,
+          "bounds": 0.00027041644131963225,
+          "integrateLeaves": 0.5557057869118442,
+          "refine": 0,
+          "changes": 0,
+          "rowStore": 0,
+          "residency": 0,
+          "other": 0.01838831800973499
+        }
+      },
+      {
+        "samples": 3663,
+        "calls": 29,
+        "elapsedMs": 717.6727079999996,
+        "share": {
+          "gc": 0.05541905541905542,
+          "visibility": 0.39421239421239423,
+          "bounds": 0.000273000273000273,
+          "integrateLeaves": 0.5364455364455365,
+          "refine": 0,
+          "changes": 0,
+          "rowStore": 0.000273000273000273,
+          "residency": 0,
+          "other": 0.013377013377013377
+        }
+      }
+    ]
+  },
+  {
+    "name": "wallExact",
+    "share": {
+      "gc": 0.06630727762803235,
+      "visibility": 0.40362438220757824,
+      "bounds": 0,
+      "integrateLeaves": 0.4330038440417353,
+      "refine": 0.09253157605711147,
+      "changes": 0,
+      "rowStore": 0,
+      "residency": 0,
+      "other": 0.002986695628563671
+    },
+    "runs": [
+      {
+        "samples": 3642,
+        "calls": 33,
+        "elapsedMs": 712.3715409999998,
+        "share": {
+          "gc": 0.06534870950027458,
+          "visibility": 0.40362438220757824,
+          "bounds": 0,
+          "integrateLeaves": 0.4330038440417353,
+          "refine": 0.09253157605711147,
+          "changes": 0,
+          "rowStore": 0.0002745744096650192,
+          "residency": 0,
+          "other": 0.005216913783635365
+        }
+      },
+      {
+        "samples": 3683,
+        "calls": 34,
+        "elapsedMs": 721.1457089999994,
+        "share": {
+          "gc": 0.06679337496606028,
+          "visibility": 0.3994026608742873,
+          "bounds": 0.00027151778441487917,
+          "integrateLeaves": 0.4341569372793918,
+          "refine": 0.0963888134672821,
+          "changes": 0,
+          "rowStore": 0,
+          "residency": 0,
+          "other": 0.002986695628563671
+        }
+      },
+      {
+        "samples": 3710,
+        "calls": 34,
+        "elapsedMs": 716.656958,
+        "share": {
+          "gc": 0.06630727762803235,
+          "visibility": 0.4091644204851752,
+          "bounds": 0,
+          "integrateLeaves": 0.4307277628032345,
+          "refine": 0.09164420485175202,
+          "changes": 0,
+          "rowStore": 0,
+          "residency": 0,
+          "other": 0.00215633423180593
+        }
+      }
+    ]
+  },
+  {
+    "name": "wallBounded",
+    "share": {
+      "gc": 0.0356341189674523,
+      "visibility": 0.5782122905027933,
+      "bounds": 0.0022290331568682086,
+      "integrateLeaves": 0.10858585858585859,
+      "refine": 0.2441077441077441,
+      "changes": 0,
+      "rowStore": 0.0008417508417508417,
+      "residency": 0,
+      "other": 0.0335195530726257
+    },
+    "runs": [
+      {
+        "samples": 3589,
+        "calls": 33382,
+        "elapsedMs": 700.0051659999999,
+        "share": {
+          "gc": 0.0331568682084146,
+          "visibility": 0.5594873223739203,
+          "bounds": 0.0022290331568682086,
+          "integrateLeaves": 0.11507383672332126,
+          "refine": 0.25160211758149903,
+          "changes": 0,
+          "rowStore": 0.0013931457230426303,
+          "residency": 0,
+          "other": 0.03705767623293396
+        }
+      },
+      {
+        "samples": 3564,
+        "calls": 33540,
+        "elapsedMs": 700.0111669999997,
+        "share": {
+          "gc": 0.0356341189674523,
+          "visibility": 0.5844556677890012,
+          "bounds": 0,
+          "integrateLeaves": 0.10858585858585859,
+          "refine": 0.2441077441077441,
+          "changes": 0,
+          "rowStore": 0.0008417508417508417,
+          "residency": 0,
+          "other": 0.026374859708193043
+        }
+      },
+      {
+        "samples": 3580,
+        "calls": 33249,
+        "elapsedMs": 700.0029999999997,
+        "share": {
+          "gc": 0.036312849162011177,
+          "visibility": 0.5782122905027933,
+          "bounds": 0.00558659217877095,
+          "integrateLeaves": 0.10251396648044693,
+          "refine": 0.2430167597765363,
+          "changes": 0,
+          "rowStore": 0.0008379888268156424,
+          "residency": 0,
+          "other": 0.0335195530726257
+        }
+      }
+    ]
+  },
+  {
+    "name": "simple",
+    "share": {
+      "gc": 0.025970399329796147,
+      "visibility": 0.6368762334367071,
+      "bounds": 0.000563856780377784,
+      "integrateLeaves": 0.012320328542094456,
+      "refine": 0.3102485339290701,
+      "changes": 0,
+      "rowStore": 0.0002933411557641537,
+      "residency": 0,
+      "other": 0.012320328542094456
+    },
+    "runs": [
+      {
+        "samples": 3547,
+        "calls": 3437,
+        "elapsedMs": 700.2950829999995,
+        "share": {
+          "gc": 0.02509162672681139,
+          "visibility": 0.6368762334367071,
+          "bounds": 0.000563856780377784,
+          "integrateLeaves": 0.01127713560755568,
+          "refine": 0.3137862982802368,
+          "changes": 0,
+          "rowStore": 0.000281928390188892,
+          "residency": 0,
+          "other": 0.012122920778122357
+        }
+      },
+      {
+        "samples": 3581,
+        "calls": 3235,
+        "elapsedMs": 700.156917,
+        "share": {
+          "gc": 0.025970399329796147,
+          "visibility": 0.6316671320860094,
+          "bounds": 0.00027925160569673273,
+          "integrateLeaves": 0.012845573862049707,
+          "refine": 0.3102485339290701,
+          "changes": 0,
+          "rowStore": 0.0005585032113934655,
+          "residency": 0,
+          "other": 0.018430605975984362
+        }
+      },
+      {
+        "samples": 3409,
+        "calls": 3202,
+        "elapsedMs": 700.2144170000001,
+        "share": {
+          "gc": 0.03256086828982106,
+          "visibility": 0.6418304488119683,
+          "bounds": 0.0005866823115283074,
+          "integrateLeaves": 0.012320328542094456,
+          "refine": 0.3000880023467292,
+          "changes": 0,
+          "rowStore": 0.0002933411557641537,
+          "residency": 0,
+          "other": 0.012320328542094456
+        }
+      }
+    ]
+  },
+  {
+    "name": "alternating",
+    "share": {
+      "gc": 0.11366825708672466,
+      "visibility": 0.03397638928879931,
+      "bounds": 0,
+      "integrateLeaves": 0.6733444629938787,
+      "refine": 0.18046589952287398,
+      "changes": 0,
+      "rowStore": 0,
+      "residency": 0,
+      "other": 0.0016839741790625876
+    },
+    "runs": [
+      {
+        "samples": 3563,
+        "calls": 67,
+        "elapsedMs": 702.3135000000002,
+        "share": {
+          "gc": 0.11366825708672466,
+          "visibility": 0.029750210496772383,
+          "bounds": 0,
+          "integrateLeaves": 0.6744316587145663,
+          "refine": 0.18046589952287398,
+          "changes": 0,
+          "rowStore": 0,
+          "residency": 0,
+          "other": 0.0016839741790625876
+        }
+      },
+      {
+        "samples": 3594,
+        "calls": 69,
+        "elapsedMs": 705.5893749999998,
+        "share": {
+          "gc": 0.10934891485809682,
+          "visibility": 0.03450194769059544,
+          "bounds": 0,
+          "integrateLeaves": 0.6733444629938787,
+          "refine": 0.18113522537562604,
+          "changes": 0,
+          "rowStore": 0,
+          "residency": 0,
+          "other": 0.001669449081803005
+        }
+      },
+      {
+        "samples": 3473,
+        "calls": 66,
+        "elapsedMs": 706.5754999999999,
+        "share": {
+          "gc": 0.12006910452058739,
+          "visibility": 0.03397638928879931,
+          "bounds": 0,
+          "integrateLeaves": 0.6636913331413763,
+          "refine": 0.1802476245321048,
+          "changes": 0,
+          "rowStore": 0.00028793550244745177,
+          "residency": 0,
+          "other": 0.0017276130146847107
+        }
+      }
+    ]
+  },
+  {
+    "name": "patch",
+    "share": {
+      "gc": 0.16044880785413745,
+      "visibility": 0,
+      "bounds": 0,
+      "integrateLeaves": 0,
+      "refine": 0.0005610098176718093,
+      "changes": 0.04567833698030634,
+      "rowStore": 0.7873772791023843,
+      "residency": 0.00510204081632653,
+      "other": 0.003401360544217687
+    },
+    "runs": [
+      {
+        "samples": 3565,
+        "calls": 6,
+        "elapsedMs": 707.3217499999992,
+        "share": {
+          "gc": 0.16044880785413745,
+          "visibility": 0,
+          "bounds": 0,
+          "integrateLeaves": 0,
+          "refine": 0.0005610098176718093,
+          "changes": 0.044600280504908836,
+          "rowStore": 0.7873772791023843,
+          "residency": 0.005049088359046283,
+          "other": 0.0019635343618513326
+        }
+      },
+      {
+        "samples": 3528,
+        "calls": 6,
+        "elapsedMs": 704.3358749999998,
+        "share": {
+          "gc": 0.15617913832199545,
+          "visibility": 0,
+          "bounds": 0,
+          "integrateLeaves": 0,
+          "refine": 0,
+          "changes": 0.046201814058956917,
+          "rowStore": 0.7891156462585034,
+          "residency": 0.00510204081632653,
+          "other": 0.003401360544217687
+        }
+      },
+      {
+        "samples": 3656,
+        "calls": 6,
+        "elapsedMs": 723.221875,
+        "share": {
+          "gc": 0.17231947483588622,
+          "visibility": 0,
+          "bounds": 0,
+          "integrateLeaves": 0,
+          "refine": 0.0008205689277899343,
+          "changes": 0.04567833698030634,
+          "rowStore": 0.7702407002188184,
+          "residency": 0.0057439824945295405,
+          "other": 0.005196936542669584
+        }
+      }
+    ]
+  },
+  {
+    "name": "replace",
+    "share": {
+      "gc": 0.10993303571428571,
+      "visibility": 0,
+      "bounds": 0.00027078256160303275,
+      "integrateLeaves": 0,
+      "refine": 0.0008455467869222097,
+      "changes": 0.006227998916869754,
+      "rowStore": 0.8667749796913079,
+      "residency": 0.015219842164599774,
+      "other": 0.0018954779312212293
+    },
+    "runs": [
+      {
+        "samples": 3548,
+        "calls": 22,
+        "elapsedMs": 704.5909579999998,
+        "share": {
+          "gc": 0.1161217587373168,
+          "visibility": 0,
+          "bounds": 0.0002818489289740699,
+          "integrateLeaves": 0,
+          "refine": 0.0008455467869222097,
+          "changes": 0.007328072153325817,
+          "rowStore": 0.8596392333709132,
+          "residency": 0.015219842164599774,
+          "other": 0.0005636978579481398
+        }
+      },
+      {
+        "samples": 3584,
+        "calls": 23,
+        "elapsedMs": 706.8104589999994,
+        "share": {
+          "gc": 0.10993303571428571,
+          "visibility": 0,
+          "bounds": 0,
+          "integrateLeaves": 0,
+          "refine": 0.0011160714285714285,
+          "changes": 0.003627232142857143,
+          "rowStore": 0.8685825892857143,
+          "residency": 0.014787946428571428,
+          "other": 0.001953125
+        }
+      },
+      {
+        "samples": 3693,
+        "calls": 23,
+        "elapsedMs": 727.8650419999999,
+        "share": {
+          "gc": 0.10885458976441917,
+          "visibility": 0,
+          "bounds": 0.00027078256160303275,
+          "integrateLeaves": 0,
+          "refine": 0.00027078256160303275,
+          "changes": 0.006227998916869754,
+          "rowStore": 0.8667749796913079,
+          "residency": 0.0157053885729759,
+          "other": 0.0018954779312212293
+        }
+      }
+    ]
+  }
+]

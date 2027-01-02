@@ -1,0 +1,67 @@
+{
+  "inputHash": "014b5d7cc8c25ab2110f83bad5ec953498ce0492b2b2bd76c61fb99d9720a637",
+  "sources": "7d543e8f98138851abd58e161e65fa3b1ec7dafdf3934cfab0395e61bc7c9623",
+  "overwritten": 12,
+  "results": [
+    {
+      "name": "row-patch",
+      "overwritten": 3,
+      "values": [
+        28,
+        28,
+        28
+      ],
+      "ms": 0.05550000000005184
+    },
+    {
+      "name": "row-replace",
+      "overwritten": 3,
+      "values": [
+        28,
+        28,
+        28
+      ],
+      "ms": 0.11858400000005531
+    },
+    {
+      "name": "axis-patch",
+      "overwritten": 3,
+      "values": [
+        28,
+        28,
+        28
+      ],
+      "ms": 0.05795799999998508
+    },
+    {
+      "name": "axis-replace",
+      "overwritten": 3,
+      "values": [
+        28,
+        28,
+        28
+      ],
+      "ms": 0.05020799999999781
+    },
+    {
+      "name": "replace-patch",
+      "overwritten": 0,
+      "values": [
+        55,
+        55,
+        55
+      ],
+      "ms": 0.4025420000000395
+    },
+    {
+      "name": "replace-replace",
+      "overwritten": 0,
+      "values": [
+        55,
+        55,
+        55
+      ],
+      "ms": 0.16145799999992505
+    }
+  ]
+}

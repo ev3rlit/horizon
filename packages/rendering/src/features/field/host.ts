@@ -111,11 +111,9 @@ export function fieldHost(
           )
           for (const region of missing) {
             const resource = context.resource(id)
-            context.writeTexture(
-              id,
-              region,
-              texelsOf(raster, region, resource as { format: ColorFormat }),
-            )
+            const texels = texelsOf(raster, region, resource as { format: ColorFormat })
+            context.writeTexture(id, region, texels)
+            context.measure('render.field.uploadBytes', texels.byteLength)
             context.measure('render.field.uploaded', region.width * region.height)
           }
           context.afterSubmit(() => sent.set(id, { raster, generation }))

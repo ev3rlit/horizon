@@ -51,6 +51,8 @@ export default defineConfig({
         url('../valley/index.html'),
         url('../meadow/index.html'),
         url('../basalt/index.html'),
+        url('../seoul-night/index.html'),
+        url('../radiance-band/index.html'),
         url('../copperbend/index.html'),
       ],
     },

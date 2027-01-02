@@ -56,6 +56,7 @@ test('I3: module and API pages use the same order and evidence in text and JSON'
   assert.deepEqual(ids(list), [
     'basalt-reach',
     'rendering/materials/finish',
+    'rendering/radiance-band',
     'rendering/sky/alien',
     'rendering/sky/storm',
     'rendering/sky/sunset',
@@ -64,8 +65,12 @@ test('I3: module and API pages use the same order and evidence in text and JSON'
     shore,
     'vast-wilderness',
   ])
-  assert.equal(list.total, 9)
-  assert.equal((await query(['get', 'examples'])).total, 12)
+  assert.equal(list.total, 10)
+  assert.equal((await query(['get', 'examples'])).total, 19)
+  assert.deepEqual(
+    ids(await query(['find', 'example', '--api', '@everlight/rendering/radiance#bandPass'])),
+    ['rendering/radiance-band'],
+  )
   assert.ok(
     ids(
       await query(['find', 'example', '--api', '@everlight/rendering/material#createMaterialGraph']),

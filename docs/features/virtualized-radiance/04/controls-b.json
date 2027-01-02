@@ -1,0 +1,302 @@
+{
+  "sessions": [
+    [
+      {
+        "api": "webgpu",
+        "host": "editor",
+        "action": "swap",
+        "trial": 1,
+        "submit95": 2.399999976158142,
+        "read95": 9.600000023841858,
+        "screenshot95": 71.5,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgpu",
+        "host": "editor",
+        "action": "restore",
+        "trial": 1,
+        "submit95": 1.7000000476837158,
+        "read95": 8.200000047683716,
+        "screenshot95": 71.60000002384186,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "editor",
+        "action": "swap",
+        "trial": 1,
+        "submit95": 1.399999976158142,
+        "read95": 18.5,
+        "screenshot95": 71.20000004768372,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "editor",
+        "action": "restore",
+        "trial": 1,
+        "submit95": 1.5,
+        "read95": 17.5,
+        "screenshot95": 70.70000004768372,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgpu",
+        "host": "standalone",
+        "action": "swap",
+        "trial": 1,
+        "submit95": 1.6050000190734863,
+        "read95": 7.560000061988831,
+        "screenshot95": 71.80999994277954,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgpu",
+        "host": "standalone",
+        "action": "restore",
+        "trial": 1,
+        "submit95": 1.2350000143051147,
+        "read95": 7.504999995231628,
+        "screenshot95": 71.71499991416931,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "standalone",
+        "action": "swap",
+        "trial": 1,
+        "submit95": 1.2750000953674316,
+        "read95": 16.865000009536743,
+        "screenshot95": 71.24500000476837,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "standalone",
+        "action": "restore",
+        "trial": 1,
+        "submit95": 1.1449999809265137,
+        "read95": 17.455000042915344,
+        "screenshot95": 70.7849999666214,
+        "display": "display.unknown"
+      }
+    ],
+    [
+      {
+        "api": "webgpu",
+        "host": "editor",
+        "action": "swap",
+        "trial": 2,
+        "submit95": 1.5,
+        "read95": 7.700000047683716,
+        "screenshot95": 70.10000002384186,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgpu",
+        "host": "editor",
+        "action": "restore",
+        "trial": 2,
+        "submit95": 1.7000000476837158,
+        "read95": 7.899999976158142,
+        "screenshot95": 70.70000004768372,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "editor",
+        "action": "swap",
+        "trial": 2,
+        "submit95": 1.4000000953674316,
+        "read95": 18.200000047683716,
+        "screenshot95": 71.70000004768372,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "editor",
+        "action": "restore",
+        "trial": 2,
+        "submit95": 1.5,
+        "read95": 17.800000071525574,
+        "screenshot95": 71.20000004768372,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgpu",
+        "host": "standalone",
+        "action": "swap",
+        "trial": 2,
+        "submit95": 2.284999966621399,
+        "read95": 8.245000004768372,
+        "screenshot95": 70.32000005245209,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgpu",
+        "host": "standalone",
+        "action": "restore",
+        "trial": 2,
+        "submit95": 1.2949999570846558,
+        "read95": 7.754999995231628,
+        "screenshot95": 70.12000000476837,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "standalone",
+        "action": "swap",
+        "trial": 2,
+        "submit95": 2.240000009536743,
+        "read95": 17.37000000476837,
+        "screenshot95": 70.13999998569489,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "standalone",
+        "action": "restore",
+        "trial": 2,
+        "submit95": 1.7450000047683716,
+        "read95": 17.365000009536743,
+        "screenshot95": 70.47000002861023,
+        "display": "display.unknown"
+      }
+    ],
+    [
+      {
+        "api": "webgpu",
+        "host": "editor",
+        "action": "swap",
+        "trial": 3,
+        "submit95": 1.8000000715255737,
+        "read95": 7.800000071525574,
+        "screenshot95": 71.09999990463257,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgpu",
+        "host": "editor",
+        "action": "restore",
+        "trial": 3,
+        "submit95": 1.7000000476837158,
+        "read95": 7.800000071525574,
+        "screenshot95": 70.80000007152557,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "editor",
+        "action": "swap",
+        "trial": 3,
+        "submit95": 1.4000000953674316,
+        "read95": 17.800000071525574,
+        "screenshot95": 69.79999995231628,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "editor",
+        "action": "restore",
+        "trial": 3,
+        "submit95": 1.4000000953674316,
+        "read95": 18.299999952316284,
+        "screenshot95": 70.10000002384186,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgpu",
+        "host": "standalone",
+        "action": "swap",
+        "trial": 3,
+        "submit95": 1.7200000286102295,
+        "read95": 7.200000047683716,
+        "screenshot95": 84.75,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgpu",
+        "host": "standalone",
+        "action": "restore",
+        "trial": 3,
+        "submit95": 1.4800000190734863,
+        "read95": 6.815000057220459,
+        "screenshot95": 72.49000000953674,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "standalone",
+        "action": "swap",
+        "trial": 3,
+        "submit95": 1.290000081062317,
+        "read95": 17.96999990940094,
+        "screenshot95": 69.99500000476837,
+        "display": "display.unknown"
+      },
+      {
+        "api": "webgl2",
+        "host": "standalone",
+        "action": "restore",
+        "trial": 3,
+        "submit95": 1.149999976158142,
+        "read95": 17.199999928474426,
+        "screenshot95": 70.51999998092651,
+        "display": "display.unknown"
+      }
+    ]
+  ],
+  "recovery": [
+    {
+      "api": "webgpu",
+      "runs": [
+        {
+          "trial": 1,
+          "firstMs": 8.200000047683716,
+          "secondMs": 7.159999966621399,
+          "remaining": 0
+        },
+        {
+          "trial": 2,
+          "firstMs": 7.950000047683716,
+          "secondMs": 6.809999942779541,
+          "remaining": 0
+        },
+        {
+          "trial": 3,
+          "firstMs": 8.534999966621399,
+          "secondMs": 8.009999990463257,
+          "remaining": 0
+        }
+      ],
+      "first": 8.200000047683716,
+      "second": 7.159999966621399
+    },
+    {
+      "api": "webgl2",
+      "runs": [
+        {
+          "trial": 1,
+          "firstMs": 41.6800000667572,
+          "secondMs": 42.44500005245209,
+          "remaining": 0
+        },
+        {
+          "trial": 2,
+          "firstMs": 42.2849999666214,
+          "secondMs": 42.86500000953674,
+          "remaining": 0
+        },
+        {
+          "trial": 3,
+          "firstMs": 39.294999957084656,
+          "secondMs": 40.5550000667572,
+          "remaining": 0
+        }
+      ],
+      "first": 41.6800000667572,
+      "second": 42.44500005245209
+    }
+  ]
+}

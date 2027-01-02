@@ -1,7 +1,10 @@
 /** Pure declarations. Programs never capture a device, a camera or a session. */
 import { render } from '../render'
 import { input, module, vec3f } from '../ir/build'
-import { defineFeature } from '../ir/feature'
+import { defineFeature, parameter } from '../ir/feature'
+import { fail } from '../ir/fault'
+import { localLight } from '../features/lighting/lights'
+import { surfaceShading } from '../features/lighting/brdf'
 import { skyBackground } from '../features/lighting/environment'
 import { cascadedShadows } from '../features/shadow'
 import { projection } from './projection'
@@ -88,6 +91,22 @@ import type { Document, Material } from '../ir/types'
 import { skyComposite, skySlots } from '../features'
 import { imageBasedLighting } from '../features/lighting/environment'
 
+// The policy owns just the local evaluator. Extend the source shading feature
+// to keep its material terms, area integrals and candidate provider intact.
+export const transport = defineFeature({
+  id: 'radiance.transport',
+  category: 'lighting',
+  description: 'Integrate every local source with visibility, including subpixel lights.',
+  parameters: {
+    atmosphere: parameter.choice(
+      'gradient',
+      ['gradient', 'source'],
+      'Owner of the sky and camera segment.',
+    ),
+  },
+  build: () => localLight(true),
+})
+
 /** Attach an observation's environment and optional cache policy, without changing the source. */
 export function compose(source: Document, policy: Document, replacements: readonly Material[] = []) {
   const ids = new Set(policy.features.map((f) => f.id))
@@ -105,6 +124,30 @@ export function compose(source: Document, policy: Document, replacements: readon
     skyBackground.id,
     cascadedShadows.id,
   ])
+  const field = policy.features.find((f) => f.id === transport.id)
+  const shading = source.features.find((f) => f.id === surfaceShading.id)
+  if (field && !shading)
+    fail('radiance.shading', ['source'], 'Field transport requires surface shading.')
+  if (field?.parameters.atmosphere?.value === 'source') {
+    const providers = new Set(
+      source.features.flatMap((f) =>
+        f.implementations.flatMap((impl) => impl.modules?.map((m) => m.fills) ?? []),
+      ),
+    )
+    const has = (id: string) => source.features.some((f) => f.id === id)
+    const composite = has(skyComposite.id)
+    if (
+      !providers.has('sky.radiance') ||
+      !providers.has('sky.irradiance') ||
+      !(composite || has(skyBackground.id)) ||
+      (has('atmosphere') && !composite)
+    )
+      fail('radiance.sky', ['source'], 'Expected a sky boundary, irradiance and one camera composite.')
+    superseded.clear()
+    superseded.add(cascadedShadows.id)
+    if (composite) superseded.add(skyBackground.id)
+  }
+  if (field && ids.has('shadow.local')) superseded.add('shadow.local')
   const remove = source.features
     .filter((f) => superseded.has(f.id))
     .map((f) => render.remove(f.id, 'feature'))
@@ -123,6 +166,9 @@ export function compose(source: Document, policy: Document, replacements: readon
     source.id + '.lit',
     source,
     ...remove,
+    ...(field && shading
+      ? [render.override(render.extend(shading, render.remove('lighting.local', 'module')))]
+      : []),
     ...replacements.map((m) => render.override(m)),
     policy,
     ...(virtual

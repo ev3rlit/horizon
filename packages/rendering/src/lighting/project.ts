@@ -8,6 +8,7 @@ import { dataOf, linkFrame, topologyOf, type FixedFrame } from '../offline/frame
 import { instancePublisher } from '../scene/changes'
 import { displaceWorld } from '../offline/geometry'
 import { compose } from './policy'
+import { bindReceiverIdentity, type ReceiverIdentity } from './receiver-page'
 import { host, identify } from './host'
 import type { CaptureSource } from './cache-edits'
 import { fail } from '../ir/fault'
@@ -15,6 +16,12 @@ import { fail } from '../ir/fault'
 /** Current light values for a raster material that shares the source's geometry. */
 export type Bindings = Readonly<{
   materials?: readonly Material[]
+  /** Identity of the committed world and its spatial origin. A change retires
+   * both receiver mappings even if every array and packed slot is reused. */
+  identity?: ReceiverIdentity
+  /** Immutable instance rows in the same mesh and surface namespace. Supply all
+   * rows, preserving unchanged references. Motion invalidates capture support. */
+  instances?: RenderWorld['instances']
   inputs?: RenderWorld['environment']
   /** Replacement lights are evaluated at the receiver. They may move during a capture. */
   lights?: RenderWorld['lights']
@@ -30,6 +37,7 @@ const dark = [0, 0, 0] as const
 /** Retain a displacement cut per projection session. No global scene or device ownership. */
 export function projector() {
   const controller = host()
+  const publishMotion = instancePublisher()
   const modules: readonly HostModule[] = [sceneHost(), shadowHost(), controller.module]
   let cut: RenderWorld | undefined,
     geometry = '',
@@ -47,7 +55,18 @@ export function projector() {
   let previousCapture: readonly string[] | undefined
   let previousImmediate: readonly string[] | undefined
   let previousVirtual = false
+  let previousIdentity: ReceiverIdentity | undefined
   function project(frame: FixedFrame, policy: Document, bindings: Bindings = {}) {
+    const { identity } = bindings
+    if (
+      identity &&
+      ![identity.generation, identity.originRevision].every((v) => Number.isSafeInteger(v) && v >= 0)
+    )
+      fail(
+        'lighting.identity',
+        ['bindings', 'identity'],
+        'Expected a nonnegative generation and origin revision.',
+      )
     const snapshot = dataOf(frame)
     const { scene, options } = snapshot
     const original = scene.world
@@ -76,9 +95,24 @@ export function projector() {
       geometry = cutStamp
       rebuilds++
     }
+    if (bindings.instances && options.heights?.length)
+      fail(
+        'lighting.motion',
+        ['bindings', 'instances'],
+        'Displaced geometry requires a new cut for motion.',
+      )
+    const instances = bindings.instances ? publishMotion(bindings.instances) : cut.instances
+    const moved = world && !recut && world.instances !== instances
+    const reassigned = !same(previousIdentity, identity)
+    if (moved || reassigned) epoch++
     const next = bindings.materials ?? []
     const swapped = active !== policy
-    const edited = changed || !same(next, materials)
+    const transportChanged =
+      swapped &&
+      (active?.features.some((f) => f.id === 'radiance.transport') ||
+        policy.features.some((f) => f.id === 'radiance.transport')) &&
+      !same(active, policy)
+    const edited = changed || transportChanged || !same(next, materials)
     if (!document || swapped || edited) {
       const fresh = compose(scene.document, policy, next)
       if (!document || !same(fresh, document)) {
@@ -102,6 +136,8 @@ export function projector() {
     if (
       !world ||
       recut ||
+      moved ||
+      reassigned ||
       edited ||
       previousVirtual !== virtual ||
       !same(stable, previousCapture) ||
@@ -124,14 +160,20 @@ export function projector() {
       // part of the revision even when a material input is marked immediate.
       const sun = lights.find((l) => l.kind === 'directional')
       const fixed = (stable ? lights.slice(0, stable.length) : lights).filter((l) => l !== sun)
+      const space = identity ? [epoch,identity.generation,identity.originRevision] : epoch
       const capture: CaptureSource | undefined = virtual
         ? {
-            basis: JSON.stringify([original.id, cutStamp, epoch, staticInputs]),
+            basis: JSON.stringify([original.id, cutStamp, space, staticInputs]),
             lights: sun ? [sun, ...fixed] : fixed,
           }
         : undefined
-      dependencyStamp = JSON.stringify(capture ?? [cutStamp, epoch, original.lights, staticInputs])
-      world = { ...cut, id: original.id, revision: ++revision, environment: inputs, lights }
+      dependencyStamp = JSON.stringify(capture ?? [cutStamp, space, original.lights, staticInputs])
+      world = { ...cut, instances, id: original.id, revision: ++revision, environment: inputs, lights }
+      previousIdentity = identity && {
+        generation: identity.generation,
+        originRevision: identity.originRevision,
+      }
+      if (previousIdentity) bindReceiverIdentity(world, previousIdentity)
       identify(world, dependencyStamp, !!bindings.lights, fixed.length, capture)
       previousVirtual = virtual
       previousCapture = stable
