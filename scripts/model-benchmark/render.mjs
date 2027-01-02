@@ -6,6 +6,7 @@ import { PNG } from 'pngjs'
 import { maps } from './maps.mjs'
 import { materialPerception } from '@everlight/rendering/material'
 
+import { extent, heightRangeM } from './context.mjs'
 const saturate = (x) => Math.min(1, Math.max(0, x))
 function light(x, y, z, r, g = r, b = r) {
   const a = Math.hypot(x, y, z)
@@ -112,7 +113,7 @@ function oblique(s) {
     for (let i = -n; i < 2 * n; i++) {
       const q = ((i + n) % n) * n + x
       const y =
-        n * 0.5 + (i + 0.5 - n * 0.5) * Math.cos(angle) - ((s.height[q] * n) / 3) * Math.sin(angle)
+        n * 0.5 + (i + 0.5 - n * 0.5) * Math.cos(angle) - ((s.height[q] * n) / extent) * Math.sin(angle)
       for (let b = Math.max(0, Math.ceil(lastY - 0.5)); b < Math.min(n, y - 0.5); b++) {
         const t = (b + 0.5 - lastY) / (y - lastY)
         for (let c = 0; c < 3; c++)
@@ -136,7 +137,7 @@ function image(path, side, values, mode) {
         mode === 'roughness'
           ? values[i]
           : mode === 'height'
-            ? 0.5 + values[i] / 0.027
+            ? 0.5 + values[i] / heightRangeM
             : mode === 'normal'
               ? 0.5 + 0.5 * values[3 * i + c]
               : transfer(values[3 * i + c])

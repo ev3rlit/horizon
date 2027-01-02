@@ -1,6 +1,6 @@
 # Composable Learning — Model Capability Benchmark
 
-**01 결과 공개 · 사용자 선호와 정량 비교 · 2027-01-02**
+**01 결과 공개 · 02 헤링본 마루 결과 공개 · 2027-01-02**
 
 [벤치마크 목록](../README.md) · [실험 절차](protocol.ko.md) · [제작자용 지시문](prompt.ko.txt) · [평가와 기록 양식](evaluation.ko.md) · [01 조건표](round-01.json) · [01 실행 기록](round-01.ko.md) · [01 결과](round-01.results.ko.md) · [측정값 CSV](round-01.metrics.csv)
 
@@ -41,6 +41,10 @@
 
 각 조합은 독립적으로 한 번 실행한다. 실행당 최대 30분 동안 초기안 포함 최대 8개 후보를 평가하고 최종본 1개를 제출한다. 총 7회 실행하며 후보는 최대 56개다. 제작 시간의 합은 최대 3시간 30분이며 준비와 독립 평가는 별도다. 통계적 순위나 보편적인 모델 우열을 정하기에는 표본이 작다.
 
+## 02 · Herringbone Parquet
+
+[02 조건표](round-02.json)의 네 조합으로 규칙적인 판재와 목재의 결을 재현한다. [블라인드 비교 절차와 검산](round-02.ko.md)에 공통 입력, 공간 패턴 대조 시험과 평가 방법을 기록한다. 01과 후보 문자 배정을 공유하지 않는다.
+
 ## 다른 기록과의 관계
 
 - [Composable Learning](../../features/composable-learning/proposal.ko.md)과 [Spatial Analysis](../../features/spatial-analysis/proposal.ko.md)는 이번에 고정한 엔진 역량이다. [Everlight 스킬](../../../skills/everlight/SKILL.md)은 모든 제작자에게 동일하게 제공한다.
@@ -52,5 +56,6 @@
 | 회차 | 준비 상태 | 결과 |
 | --- | --- | --- |
 | 01 | 엔진·스킬·입력 고정, 독립 실행 환경 7개 검산 | [7개 조합의 모델 배정과 사용자 선호 비교](round-01.results.ko.md) |
+| 02 | 동일 엔진·스킬, 헤링본 마루, 4개 조합 | [모델 공개와 사용자 선호](round-02.results.ko.md) · [측정값 CSV](round-02.metrics.csv) |
 
 추가 반복과 모델 간 인계는 별도 회차로 설계한다.

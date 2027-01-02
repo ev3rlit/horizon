@@ -5,8 +5,8 @@ import { materialSeedHost, planMaterial } from '@everlight/rendering/material'
 import { createWebGPUDevice } from '@everlight/rendering/webgpu'
 import { unpack, grid } from './common.mjs'
 const now = () => performance.now()
-globalThis.generate = async ({ doc, size, repeat }) => {
-  const { surface, base } = unpack(doc)
+globalThis.generate = async ({ doc, size, repeat, extent }) => {
+  const { surface, base } = unpack(doc, extent)
   const device = await createWebGPUDevice()
   const { vendor, architecture, isFallbackAdapter } = device.gpu.adapterInfo
   if (isFallbackAdapter) throw Error('software fallback')
@@ -35,7 +35,7 @@ globalThis.generate = async ({ doc, size, repeat }) => {
   try {
     let seed = base
     const bake = planMaterial('blind', surface, {
-      ...grid(size),
+      ...grid(size, extent),
       mode: 'baked',
       compute: 'require',
       capabilities: device.capabilities,

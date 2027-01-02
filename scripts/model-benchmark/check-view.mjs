@@ -6,6 +6,9 @@ import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const root = resolve(process.argv[2], 'blind')
+const { conditions } = JSON.parse(readFileSync(resolve(root, '../private/frozen.json')))
+const labels = ['ref', ...'ABCDEFG'.slice(0, conditions.length)]
+const last = labels.at(-1)
 const desktop = process.argv.includes('--desktop')
 async function check() {
   const browser = await chromium.launch({
@@ -37,8 +40,7 @@ async function check() {
         { timeout: 10000 },
       )
     }
-    await loaded(8)
-    const labels = ['ref', ...'ABCDEFG']
+    await loaded(labels.length)
     assert.deepEqual(await page.locator('canvas').evaluateAll((a) => a.map((c) => c.dataset.id)), labels)
     await page.screenshot({ path: join(root, 'contact.png'), fullPage: true })
     const click = (s) => page.locator(s).click()
@@ -46,7 +48,7 @@ async function check() {
     await loaded(2)
     await click('[data-page=detail]')
     await loaded(3)
-    await page.selectOption('#pickB', 'G')
+    await page.selectOption('#pickB', last)
     await click('#swap')
     for (const type of ['directional', 'oblique', 'hdri', 'diffuse'])
       await click('[data-mode=' + type + ']')
@@ -61,7 +63,7 @@ async function check() {
       ),
     )
     await click('#reset')
-    await click('[data-rate=G]')
+    await click('[data-rate=' + last + ']')
     for (const row of [0, 1, 2, 3])
       await page
         .locator('button[data-row="' + row + '"]')
@@ -69,12 +71,12 @@ async function check() {
         .click()
     await page.locator('textarea').fill('test')
     await page.reload()
-    await loaded(8)
-    assert.match(await page.locator('#progress').innerText(), /1 \/ 7/)
+    await loaded(labels.length)
+    assert.ok((await page.locator('#progress').innerText()).startsWith('1 / ' + conditions.length))
     const [download] = await Promise.all([page.waitForEvent('download'), click('#export')])
     const vote = JSON.parse(readFileSync(await download.path()))
-    assert.equal(vote.answers.G.note, 'test')
-    assert.deepEqual(Object.values(vote.answers.G.ratings), [1, 2, 3, null])
+    assert.equal(vote.answers[last].note, 'test')
+    assert.deepEqual(Object.values(vote.answers[last].ratings), [1, 2, 3, null])
     assert.deepEqual(Object.keys(vote.answers), labels.slice(1))
     await page.setViewportSize({ width: 390, height: 844 })
     for (const mode of ['all', 'detail', 'duo']) {
@@ -86,7 +88,7 @@ async function check() {
     }
     assert.deepEqual(errors, [])
     console.log(
-      'Local blind UI: 8 panels, comparison, channels, lights, zoom, repeat, votes, reload, export and mobile width checked',
+      'Local blind UI: all panels, comparison, channels, lights, zoom, repeat, votes, reload, export and mobile width checked',
     )
   } finally {
     await browser.close()

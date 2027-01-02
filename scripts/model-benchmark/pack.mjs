@@ -43,7 +43,27 @@ for (const [label, name] of Object.entries({ ref: 'ref', ...ids })) {
     }
 }
 const template = readFileSync(new URL('./blind.html', import.meta.url), 'utf8')
-const html = template.replaceAll('__SERIES__', id).replace('__ASSETS__', JSON.stringify(items))
+const { round, reference } = JSON.parse(readFileSync(join(dir, 'frozen.json')))
+const source = {
+  '01': ['Volcanic Gravel Ground', 'Quixel Megascans', 'Megascans', 'vg', 'vl1oaicfw'],
+  '02': ['Herringbone Parquet', 'Poly Haven', 'Poly Haven', 'hp', 'herringbone_parquet'],
+}[round]
+assert.ok(
+  source &&
+    source[4] === reference.id &&
+    reference.extentM.every((x) => x === reference.extentM[0] && Number.isFinite(x)) &&
+    Number.isFinite(reference.heightRangeM),
+)
+const html = template
+  .replaceAll('__SERIES__', id)
+  .replaceAll('__MATERIAL__', source[0])
+  .replaceAll('__SOURCE__', source[1])
+  .replaceAll('__VENDOR__', source[2])
+  .replaceAll('__KEY__', source[3])
+  .replaceAll('__ROUND__', round)
+  .replaceAll('__SIDE__', String(reference.extentM[0]))
+  .replaceAll('__MM__', String(reference.heightRangeM * 500))
+  .replace('__ASSETS__', JSON.stringify(items))
 for (const name of cases) assert.ok(!html.includes(name))
 assert.ok(!/gpt-6|astra|terra |luna |6\.2-sol|private\/|rollout/i.test(template))
 writeFileSync(join(screen, 'index.html'), html)

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Volcanic Gravel Ground · Everlight 블라인드 비교</title>
+    <title>__MATERIAL__ · Everlight 블라인드 비교</title>
     <style>
       :root {
         color-scheme: dark;
@@ -497,6 +497,19 @@
           font-size: 10px;
         }
       }
+      @media (min-width: 1021px) {
+        #grid.all:has(> :nth-child(5):last-child) {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          max-width: none;
+        }
+      }
+      @media (max-width: 1020px) {
+        #grid.all:has(> :nth-child(5):last-child) .ref {
+          grid-column: 1/-1;
+          justify-self: center;
+          width: calc(50% - 5px);
+        }
+      }
     </style>
   </head>
   <body>
@@ -511,7 +524,7 @@
               stroke-linejoin="round"
             /></svg
           ><span class="brand">EVERLIGHT</span><span class="sep desktop"></span
-          ><span class="sub mono desktop">MATERIAL STUDY &nbsp; / &nbsp; 01</span>
+          ><span class="sub mono desktop">MATERIAL STUDY &nbsp; / &nbsp; __ROUND__</span>
         </div>
         <div class="row">
           <span class="progress"><i id="bar"></i></span><span class="quiet" id="progress"></span
@@ -522,9 +535,9 @@
     <main>
       <section class="row spread title">
         <div>
-          <div class="mono eyebrow">BLIND REVIEW &nbsp; / &nbsp; 3 × 3 M</div>
-          <h1>Volcanic Gravel Ground</h1>
-          <p>Quixel Megascans 기준 재질과 익명 후보의 질감과 입체감을 비교하세요.</p>
+          <div class="mono eyebrow">BLIND REVIEW &nbsp; / &nbsp; __SIDE__ × __SIDE__ M</div>
+          <h1>__MATERIAL__</h1>
+          <p>__SOURCE__ 기준 재질과 익명 후보의 질감과 입체감을 비교하세요.</p>
         </div>
         <div class="seg" id="pageMode">
           <button data-page="all">전체 보기</button><button data-page="duo">1:1 비교</button
@@ -565,14 +578,15 @@
         <details>
           <summary>관측 조건과 평가 방법</summary>
           <p>
-            모든 패널은 같은 3 × 3 m 영역과 광원, 노출을 씁니다. 512²가 기본이고 1024²는 같은 영역을 다시
-            생성한 결과입니다. 스튜디오는 고정된 합성 HDR 환경광, 낮은 시점은 높이로 변위시킨 표면을 고도
-            25°에서 본 평행 투영입니다. 낮은 시점은 화면을 채우기 위해 앞뒤 타일도 함께 그립니다.
+            모든 패널은 같은 __SIDE__ × __SIDE__ m 영역과 광원, 노출을 씁니다. 512²가 기본이고 1024²는
+            같은 영역을 다시 생성한 결과입니다. 스튜디오는 고정된 합성 HDR 환경광, 낮은 시점은 높이로
+            변위시킨 표면을 고도 25°에서 본 평행 투영입니다. 낮은 시점은 화면을 채우기 위해 앞뒤 타일도
+            함께 그립니다.
           </p>
           <p>
-            높이는 중립면을 기준으로 −13.5~+13.5 mm를 검정에서 흰색으로 표시합니다. 법선은 Y가 위인
-            접공간입니다. 화면은 동일한 설정으로 압축한 미리보기입니다. 개별 자갈의 위치보다 재질로서의
-            인상을 비교하세요.
+            높이는 중립면을 기준으로 −__MM__~+__MM__ mm를 검정에서 흰색으로 표시합니다. 법선은 Y가 위인
+            접공간입니다. 화면은 동일한 설정으로 압축한 미리보기입니다. 전체 배열과 부분 질감, 빛에 따른
+            표면 반응을 함께 비교하세요.
           </p>
           <p>
             평가 항목마다 1점은 다른 재질, 3점은 같은 계열이지만 차이가 뚜렷함, 5점은 같은 재질의 다른
@@ -593,7 +607,7 @@
       const ids = Object.keys(assets).filter((k) => k !== 'ref')
       const tone = { diffuse: '확산광', directional: '사광', hdri: '스튜디오', oblique: '낮은 시점' }
       const questions = ['전체 유사성', '구조', '세부 질감', '표면 반응']
-      const key = 'everlight-vg-__SERIES__'
+      const key = 'everlight-__KEY__-__SERIES__'
       let answers = {},
         mode = 'all',
         a = ids[0],
@@ -635,7 +649,7 @@
       function draw() {
         const k = z * (repeat ? 0.5 : 1)
         $('zoom').textContent = Number(z.toFixed(2)) + '×'
-        $('scale').textContent = size + '² · 표시 폭 ' + Number((3 / k).toFixed(2)) + ' m'
+        $('scale').textContent = size + '² · 표시 폭 ' + Number((__SIDE__ / k).toFixed(2)) + ' m'
         for (const canvas of document.querySelectorAll('canvas')) {
           const id = canvas.dataset.id
           const src = assets[id][size + '-' + style]
@@ -836,7 +850,7 @@
             (ref ? '기준 재질' : '후보 ' + i) +
             '"></canvas><div class="row spread foot">' +
             (ref
-              ? '<strong><i class="dot"></i>기준 재질</strong><span>Megascans</span>'
+              ? '<strong><i class="dot"></i>기준 재질</strong><span>__VENDOR__</span>'
               : '<strong>후보 ' + i + '</strong><button data-rate="' + i + '"></button>') +
             '</div>'
           grid.append(tile)
@@ -896,7 +910,7 @@
         )
         const anchor = document.createElement('a')
         anchor.href = url
-        anchor.download = 'everlight-review-01.json'
+        anchor.download = 'everlight-review-__ROUND__.json'
         anchor.click()
         setTimeout(() => URL.revokeObjectURL(url), 2000)
         message('평가표를 JSON 파일로 저장했습니다.')

@@ -6,9 +6,10 @@ import assert from 'node:assert/strict'
 import { bakeMaterial, materialSpatialTile } from '@everlight/rendering/material'
 import { withGpuPage } from '../../packages/rendering/tools/gpu-page.ts'
 import { unpack, grid } from './common.mjs'
+import { extent } from './context.mjs'
 const [input, output, mode = 'gpu'] = process.argv.slice(2)
 const doc = JSON.parse(readFileSync(input))
-const { surface, steps, base } = unpack(doc)
+const { surface, steps, base } = unpack(doc, extent)
 const result = {
   digest: doc.bundle.digest,
   bytes: Buffer.byteLength(JSON.stringify(doc.bundle)),
@@ -23,7 +24,7 @@ function save(size, offset, tile, details) {
   for (const map of tile.planes) assert.ok(map.length === size * size * 4 && map.every(Number.isFinite))
   const hash = createHash('sha256')
   for (const map of tile.planes) hash.update(map)
-  const { samples, coverage } = materialSpatialTile(tile, [3, 3], doc.bundle.digest, 'valid')
+  const { samples, coverage } = materialSpatialTile(tile, [extent, extent], doc.bundle.digest, 'valid')
   assert.ok(!coverage || coverage.every((w) => w === 1), 'partial coverage')
   const { color, normal, roughness, heightM, metallic } = samples
   const ao = Float32Array.from(roughness, (_, i) => tile.planes[1][4 * i + 2])
@@ -58,7 +59,7 @@ function sampleSurface(offset) {
 function cpu(size, offset = 0) {
   const plan = sampleSurface(offset)
   const t = performance.now(),
-    tile = bakeMaterial(plan, grid(size))
+    tile = bakeMaterial(plan, grid(size, extent))
   save(size, offset, tile, { cpuMs: performance.now() - t })
 }
 if (['cpu', 'test', 'initial', 'master'].includes(mode)) {
@@ -78,6 +79,7 @@ if (['cpu', 'test', 'initial', 'master'].includes(mode)) {
     async (page) => {
       for (const size of [512, 256, 1024]) {
         const info = await page.evaluate((args) => globalThis.generate(args), {
+          extent,
           doc,
           size,
           repeat: size === 512,
@@ -114,7 +116,7 @@ if (['cpu', 'test', 'initial', 'master'].includes(mode)) {
             ]) {
               const side = 6
               const patch = bakeMaterial(surface, {
-                ...grid(size),
+                ...grid(size, extent),
                 region: { x, y, width: side, height: side },
               })
               const e = planes.map((a, i) => {

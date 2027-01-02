@@ -3,6 +3,7 @@ import { math, grid, scaleDescriptor } from 'everlight-engine/observation/analys
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { maps } from './maps.mjs'
+import { extent } from './context.mjs'
 const [directory, ref] = process.argv.slice(2)
 const sample = (sorted, p) => (sorted.length ? sorted[Math.floor((sorted.length - 1) * p)] : null)
 const quantiles = (arr, ps = [0.05, 0.5, 0.95]) => {
@@ -21,7 +22,7 @@ function deviation(v) {
 function geometry(g, cut) {
   const { labels, ids, count, sizes } = math.components(g, cut, { connectivity: 8 })
   const n = g.width,
-    step = 3000 / n
+    step = (extent * 1000) / n
   const acc = new Map(
     ids.map((k, i) => [k, { s: sizes[i], x: 0, y: 0, xx: 0, yy: 0, xy: 0, edge: false }]),
   )
@@ -70,7 +71,7 @@ function geometry(g, cut) {
   return {
     cutM: cut,
     count,
-    perM2: count / 9,
+    perM2: count / (extent * extent),
     interior: diameter.length,
     diameterMm: quantiles(diameter),
     aspect: quantiles(stretch),
@@ -79,7 +80,7 @@ function geometry(g, cut) {
 }
 async function describe(data, ref) {
   const { height: h, side: n, count, color, normal, roughness: r, luma: y } = data
-  const gridOf = (values) => ({ width: n, height: n, spacing: [3 / n, 3 / n], values })
+  const gridOf = (values) => ({ width: n, height: n, spacing: [extent / n, extent / n], values })
   const pair = (a, b) => math.pairs(gridOf(a), gridOf(b)).correlation
   const hq = quantiles(h, [0.05, 0.25, 0.5, 0.75, 0.95])
   const cuts = (ref?.heightQ ?? hq).slice(1, 4)
@@ -152,7 +153,9 @@ async function describe(data, ref) {
       sd: Object.fromEntries(Object.entries(d.descriptor.features).map(([k, v]) => [k, v.value])),
       power: freq,
       axisCorrelation: [1, 2, 4, 8, 16].map((k) =>
-        [0, 1].map((axis) => math.pairs(g, g, axis ? [0, (k * 3) / n] : [(k * 3) / n, 0]).correlation),
+        [0, 1].map(
+          (axis) => math.pairs(g, g, axis ? [0, (k * extent) / n] : [(k * extent) / n, 0]).correlation,
+        ),
       ),
       seam: math.seam(g),
     }

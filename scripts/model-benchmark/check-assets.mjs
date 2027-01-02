@@ -11,7 +11,10 @@ const page = readFileSync(join(dir, 'blind/index.html'), 'utf8')
 const block = page.match(/<script id="payload"[^>]*>([^<]+)<\/script>/)[1]
 const data = JSON.parse(block)
 const { ids } = JSON.parse(readFileSync(join(dir, 'private/assignment.json')))
-assert.deepEqual(Object.keys(data), ['ref', ...'ABCDEFG'])
+const { reference, conditions } = JSON.parse(readFileSync(join(dir, 'private/frozen.json')))
+assert.equal(Object.keys(ids).length, conditions.length)
+assert.deepEqual(Object.keys(data), ['ref', ...Object.keys(ids)])
+assert.ok(page.includes(reference.name))
 assert.ok(
   !/gpt-6|astra|terra |luna |sol[ -]|\.jsonl|file:\/\/|https?:\/\/|private\//i.test(
     page.replace(block, ''),
@@ -54,7 +57,7 @@ for (const [label, views] of Object.entries(data)) {
       for (let j = 0; j < side * side; j++) {
         for (let k = 0; k < 3; k++) {
           let value = source[source.length === side * side ? j : 3 * j + k]
-          if (kind === 'height') value = 0.5 + value / 0.027
+          if (kind === 'height') value = 0.5 + value / reference.heightRangeM
           if (kind === 'normal') value = 0.5 + 0.5 * value
           if (kind === 'color')
             value = value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055
@@ -69,5 +72,12 @@ for (const [label, views] of Object.entries(data)) {
     }
   }
 }
-assert.equal(seen.size, 128, 'Duplicate preview in the reviewed set')
-console.log(seen.size, 'unique decodable views, 64 channel comparisons, max channel MAE:', maxChannelMAE)
+const expected = Object.keys(data).length * 16
+assert.equal(seen.size, expected, 'Duplicate preview in the reviewed set')
+console.log(
+  seen.size,
+  'unique decodable views,',
+  expected / 2,
+  'channel comparisons, max channel MAE:',
+  maxChannelMAE,
+)

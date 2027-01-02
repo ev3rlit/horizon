@@ -127,10 +127,31 @@ for (const row of order) {
   const statistics = Object.fromEntries(
     samples.map((k) => [k, observation(item + '/maps/' + k + '.json')]),
   )
+  const initialComparison = {}
+  if (plan.round === '02') {
+    const pattern = (folder) => {
+      const channels = read(item + '/' + folder + '/pattern.json')
+      assert.equal(channels.side, 512)
+      return { luma: channels.luma.vsReference, height: channels.height.vsReference }
+    }
+    statistics['512-0'].pattern = pattern('maps')
+    if (initial) {
+      const start = pattern('first')
+      for (const key of ['luma', 'height'])
+        for (const [metric, final] of Object.entries(statistics['512-0'].pattern[key])) {
+          const before = start[key][metric]
+          if (Number.isFinite(before) && Number.isFinite(final))
+            initialComparison['pattern.' + key + '.' + metric] = {
+              initial: before,
+              final,
+              reduction: before - final,
+            }
+        }
+    }
+  }
   const appearance = read(item + '/maps/appearance.json')
   assert.equal(appearance.length, 3)
   assert.ok(appearance.every((x) => x.state === 'ok'))
-  const initialComparison = {}
   if (initial) {
     const f = read(item + '/first/512-0.diff.json'),
       g = read(item + '/maps/512-0.diff.json')

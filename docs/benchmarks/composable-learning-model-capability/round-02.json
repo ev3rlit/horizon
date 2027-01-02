@@ -1,0 +1,105 @@
+{
+  "round": "02",
+  "engineCommit": "56a04c38d487b13abd1633c90b7f51054c1b9f99",
+  "skillDigest": "5ff74e6b93b2ca64ff80d1894a36871d076da7cbf4912e4f8af2dddf0e6e4257",
+  "conditions": [
+    {
+      "id": "01",
+      "model": "gpt-6-luna",
+      "effort": "max"
+    },
+    {
+      "id": "02",
+      "model": "gpt-6.1-terra",
+      "effort": "max"
+    },
+    {
+      "id": "03",
+      "model": "gpt-6.3-astra",
+      "effort": "medium"
+    },
+    {
+      "id": "04",
+      "model": "gpt-6.3-astra",
+      "effort": "high"
+    }
+  ],
+  "reference": {
+    "id": "herringbone_parquet",
+    "name": "Herringbone Parquet",
+    "extentM": [
+      3.4,
+      3.4
+    ],
+    "heightRangeM": 0.004,
+    "maps": [
+      {
+        "file": "herringbone_parquet_diff_1k.png",
+        "side": 1024,
+        "sha256": "4703a36953450188679746680163d0e911cc1b6ae75297a40146a8f310d77921",
+        "channels": "sRGB",
+        "kind": "Diffuse",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/herringbone_parquet/herringbone_parquet_diff_1k.png"
+      },
+      {
+        "file": "herringbone_parquet_nor_gl_1k.png",
+        "side": 1024,
+        "sha256": "58e63892634b4417d6e07e0c90179c57125074c12c09fceb6894ca5ead55e93f",
+        "channels": "tangent XYZ Y up",
+        "kind": "nor_gl",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/herringbone_parquet/herringbone_parquet_nor_gl_1k.png"
+      },
+      {
+        "file": "herringbone_parquet_ao_1k.png",
+        "side": 1024,
+        "sha256": "8315015119fd9b368f9b4bb0b40f43931e894b623d9e09d93c724665466849f0",
+        "channels": "R",
+        "kind": "AO",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/herringbone_parquet/herringbone_parquet_ao_1k.png"
+      },
+      {
+        "file": "herringbone_parquet_rough_1k.png",
+        "side": 1024,
+        "sha256": "503c63bfbe5c0905f1fd1c96a6102a6e7b4f39f995c632705bba26172a382063",
+        "channels": "R",
+        "kind": "Rough",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/herringbone_parquet/herringbone_parquet_rough_1k.png"
+      },
+      {
+        "file": "herringbone_parquet_disp_1k.png",
+        "side": 1024,
+        "sha256": "6274445d22af051af258e82cefb917fdd438c9805ada3b2de9f5aa928d577185",
+        "channels": "R",
+        "kind": "Displacement",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/herringbone_parquet/herringbone_parquet_disp_1k.png"
+      }
+    ]
+  },
+  "budget": {
+    "runsPerCondition": 1,
+    "wallMinutesPerRun": 30,
+    "maxCandidatesIncludingInitial": 8,
+    "finalSubmissionsPerRun": 1,
+    "earlyStop": true
+  },
+  "evaluation": {
+    "primarySide": 512,
+    "additionalSides": [
+      256,
+      1024
+    ],
+    "primarySeed": "submitted",
+    "additionalSeedOffsetsAtPrimarySide": [
+      1,
+      2
+    ],
+    "samplesPerTexel": 1,
+    "lights": [
+      "diffuse",
+      "directional",
+      "hdri"
+    ]
+  },
+  "evaluationDigest": "8cf84484e7c2eeb24a533c674e9dbb3e31d1bcc03e2f905738130957349dc206",
+  "taskDigest": "50cd3afdb59f82d0216bfe1662feebadcaaacaf38605bbc7759f14c7555572aa"
+}
