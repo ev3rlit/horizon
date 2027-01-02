@@ -1,0 +1,704 @@
+--- a/power.ts
++++ b/power.ts
+@@ -60,7 +60,7 @@
+ }
+
+ export function powerGrid(){
+-  const lamps=102592, sills=7904, W=3424,H=1924
++  const lamps=102592, sills=7904, W=3424,H=7696
+   const geo=new Float32Array(512*201*4), spec=new Float32Array(geo.length)
+   const ledgePos=new Float32Array(128*62*4), spans=new Float32Array(ledgePos.length)
+   const ids=new Uint32Array(W*H)
+--- a/scene.ts
++++ b/scene.ts
+@@ -42,6 +42,49 @@
+     format: 'rgba8unorm',
+     lifetime: lifetime.external(),
+   })
++const query=new URLSearchParams(location.search)
++const radians=Math.PI*2/24
++function path(seconds:number){
++  const theta=seconds*radians
++  const x=22*Math.sin(theta), y=2*Math.sin(theta*2), z=12*(1-Math.cos(theta))
++  return [x,y,z,Math.atan2(-x,1650-z)]
++}
++const unprojectLayer=wgsl`
++fn layerPoint(uv:vec2f,d:f32)->vec2f{
++ let size=vec2f(1712.,962.);
++ let r=(uv-vec2f(.5))*size/(4300.*1.10);
++ let cs=cos(u.pose.w);
++ let sn=sin(u.pose.w);
++ let hit=(d-u.pose.z)/(cs-r.x*sn);
++ let pos=u.pose.xy+hit*vec2f(r.x*cs+sn,r.y);
++ return vec2f(.5)+(4300./d)*pos/size;
++}
++`
++const walk=wgsl`
++${unprojectLayer}
++fn kernel(id:vec3u)->Out{
++ let uv=(vec2f(id.xy)+.5)/vec2f(3424.,1924.);
++ var rgb=vec3f(0.);
++ var tags=vec3f(0.);
++ var surface=vec3f(0.);
++ for(var j=0;j<4;j++){
++   var distanceM=8500.;
++   if(j==1){distanceM=2180.;}
++   if(j==2){distanceM=1520.;}
++   if(j==3){distanceM=1010.;}
++   let p=layerPoint(uv,distanceM);
++   let at=vec2f(p.x,(p.y+f32(j))*.25);
++   let c=textureSampleLevel(litWalls,glass,at,0.);
++   let m=textureSampleLevel(wallTags,glass,at,0.).rgb;
++   let o=textureSampleLevel(wallOptics,glass,at,0.).rgb;
++   rgb=c.rgb+(1.-c.a)*rgb;
++   tags=m+(1.-c.a)*tags;
++   surface=o+(1.-c.a)*surface;
++ }
++ return Out(vec4f(rgb,1.),vec4f(tags,1.),vec4f(surface,1.));
++}
++`
++
+ export const document = render.define(
+   'seoulNight',
+   feature(
+@@ -52,22 +95,20 @@
+     },
+     cycle('survey', { update: update.once() }),
+
+-    layer('artwork', width, height),
+-    layer('feed', width, height),
+-    layer('facades', width, height),
+-    layer('flags', width, height),
+-    layer('optics', width, height),
++    cycle('supply',{update:update.onChange('seoul.epoch')}),
++    ...['artwork','feed','wallTags','wallOptics','litWalls'].map(key=>layer(key,width,height*4)),
++    ...['facades','flags','optics'].map(key=>layer(key,width,height)),
+     layer('flow', patch.w, patch.h),
+     ...['panelGeom','panelSpec','ledgeGeom','intervals','liveFlux','liveSills'].map(name=>
+       texture(name,{format:'rgba32float',size:['panelGeom','panelSpec','liveFlux'].includes(name)?extent.fixed(512,201):extent.fixed(128,62),lifetime:lifetime.external()})),
+-    layer('surfaceID',width,height),
++    layer('surfaceID',width,height*4),
+     pass.host('bake', {
+       cycle: 'survey', operation: 'seoul.seed',
+-      writes: ['artwork','feed','flags','optics','panelGeom','panelSpec','ledgeGeom','intervals','surfaceID'].map(n=>write(n)),
+-    }),
+-    pass.image('emitEachFrame',{
++      writes: ['artwork','feed','wallTags','wallOptics','panelGeom','panelSpec','ledgeGeom','intervals','surfaceID'].map(n=>write(n)),
++    }),
++    pass.image('emitEachFrame',{cycle:'supply',
+       reads:[read('panelSpec'),read('panelGeom')],writes:[write('liveFlux')],
+-      uniforms:{clock:vec4f(input('seoul.clock'))},
++      uniforms:{clock:vec4f(input('seoul.sourceClock'))},
+       program:wgsl`
+         fn kernel(id:vec3u)->Out{
+           let xy=vec2i(id.xy);
+@@ -82,7 +123,7 @@
+         }
+       `,
+     }),
+-    pass.image('solveEachFrame',{
++    pass.image('solveEachFrame',{cycle:'supply',
+       reads:[read('liveFlux'),read('panelGeom'),read('panelSpec'),read('intervals'),read('ledgeGeom')],
+       writes:[write('liveSills')],
+       program:wgsl`
+@@ -106,12 +147,18 @@
+         }
+       `,
+     }),
+-    pass.image('offices', {
++    pass.image('offices',{cycle:'supply',
+
+-      reads: [read('artwork'),read('feed'),read('flags'),read('surfaceID'),read('liveFlux'),read('liveSills')],
++      reads: [read('artwork'),read('feed'),read('wallTags',{as:'flags'}),read('surfaceID'),read('liveFlux'),read('liveSills')],
+       uniforms: { grid: vec4f(input('seoul.grid')) },
+-      writes: [write('facades')],
++      writes: [write('litWalls')],
+       program: energize,
++    }),
++    pass.image('projectLayers',{
++       reads:[read('litWalls'),read('wallTags'),read('wallOptics')],
++       samplers:{glass},uniforms:{pose:vec4f(input('seoul.pose'))},
++       writes:[write('facades'),write('flags'),write('optics')],
++       program:walk,
+     }),
+     pass.host('commute', { operation: 'seoul.cars', writes: [write('flow')] }),
+   ),
+@@ -139,7 +186,7 @@
+     }),
+     pass.image('develop', {
+       reads: [read('facades'), read('flags'), read('flow'), read('shine'), read('optics')],
+-      uniforms: { clock: vec4f(input('seoul.clock')), effects: vec4f(input('seoul.effects')) },
++      uniforms: { pose:vec4f(input('seoul.pose')), clock: vec4f(input('seoul.clock')), effects: vec4f(input('seoul.effects')) },
+       writes: [write('negative'), write('scene.resolved', { as: 'highlights', stage: 'resolve' })],
+       samplers: { glass },
+       program: expose,
+@@ -164,6 +211,7 @@
+     cars = traffic()
+   let supply = nightShift,
+     grid = gains(supply)
++  let pose=path(0),epoch=0,lightTime=6,priorMode=''
+   let circuits: Grid | undefined
+   let stock: Look = defaultLook
+   let effects = strengths(dream)
+@@ -174,11 +222,11 @@
+       'seoul.seed': (ctx) => {
+         const city = skyline()
+         circuits = city.circuits; circuits.upload(ctx)
+-        const area = { x: 0, y: 0, width: width * 2, height: height * 2 }
++        const area = { x: 0, y: 0, width: width * 2, height: height * 8 }
+         ctx.writeTexture('feed', area, pixels(city.feed))
+         ctx.writeTexture('artwork', area, pixels(city.light))
+-        ctx.writeTexture('flags', area, pixels(city.mask))
+-        ctx.writeTexture('optics', area, pixels(city.optics))
++        ctx.writeTexture('wallTags', area, pixels(city.mask))
++        ctx.writeTexture('wallOptics', area, pixels(city.optics))
+       },
+       'seoul.cars': (ctx) =>
+         ctx.writeTexture(
+@@ -188,6 +236,9 @@
+         ),
+     },
+     inputs: {
++      'seoul.pose':()=>pose,
++      'seoul.epoch':()=>epoch,
++      'seoul.sourceClock':()=>[lightTime,0,0,0],
+       'seoul.supply': () => supply,
+       'seoul.grid': () => grid,
+       'seoul.effects': () => effects,
+@@ -214,7 +265,8 @@
+       document,
+       size: [canvas.width, canvas.height],
+     })
+-    window.benchVerify=()=>circuits.verify(view,clock[0]); window.submittedCount=()=>view.inspect().execution.submitted; return {
++    window.snapshot=()=>({pose,epoch,lightTime,passes:view.inspect().passes.filter(p=>p.state==='ran').map(p=>p.pass)})
++    window.benchVerify=()=>circuits.verify(view,lightTime); window.submittedCount=()=>view.inspect().execution.submitted; return {
+       dispose,
+       draw(
+         time: number,
+@@ -222,12 +274,16 @@
+         lit: boolean,
+         look: Look = defaultLook,
+         settings: Effects = dream,
+-        state = nightShift,
++        state = nightShift, travel=0, mode="cached",
+       ) {
+         if (supply !== state) {
+           supply = state
+           grid = gains(state)
+         }
++        pose=path(travel)
++        lightTime=mode==='live'?time:6
++        if(mode!=='cached'||priorMode!==mode)epoch++
++        priorMode=mode
+         stock = look
+         effects = strengths(settings)
+         const { source, spill } = sign(time, lit)
+--- a/film.ts
++++ b/film.ts
+@@ -7,7 +7,9 @@
+ export const energize = wgsl`
+ fn kernel(id:vec3u)->Out{
+  let xy=vec2i(id.xy);
+- let base=textureLoad(artwork,xy,0).rgb;
++ let artworkPixel=textureLoad(artwork,xy,0);
++ let base=artworkPixel.rgb;
++ if(artworkPixel.a==0.){return Out(vec4f(0.));}
+  let addressBytes=vec3u(round(textureLoad(surfaceID,xy,0).rgb*255.));
+  let key=addressBytes.x+256u*addressBytes.y+65536u*addressBytes.z;
+  let coverage=textureLoad(feed,xy,0).rg;
+@@ -32,10 +34,10 @@
+  var c=mix(base,mix(dark,base*exposure,gain),window);
+  let glass=vec3f(.73,.92,1.13);
+  let amber=vec3f(1.11,.87,.61);
+- let floorHue=sin(floor(f32(xy.y)/20.)*2.79+floor(f32(xy.x)/104.)*1.3);
++ let floorHue=sin(floor(f32(xy.y%1924)/20.)*2.79+floor(f32(xy.x)/104.)*1.3);
+  let tint=mix(glass,amber,smoothstep(.48,.96,floorHue+base.r-base.b));
+  c+=gain*(tint*f.g*u.grid.w*1.25+glass*f.r*(1.-window)*.69);
+- return Out(vec4f(c,1.));
++ return Out(vec4f(c*artworkPixel.a,artworkPixel.a));
+ }
+ `
+ // Isolate small bright sources before integrating the broad lens halo.
+@@ -86,7 +88,7 @@
+  let signal=min(m.g,m.b);
+  let blue=vec3f(.12,.36,1.);
+  c+=vec3f(.23,.72,1.78)*signal*u.clock.y;
+- let sill=(p-vec2f(1161.,511.))/vec2f(16.,5.);
++ let sill=(layerPoint(uv,1520.)*size-vec2f(1200.,511.))/vec2f(16.,5.);
+  c+=blue*exp(-dot(sill,sill))*.42*u.clock.z;
+
+  // A distant flight crosses the clear strip of sky in just over four minutes.
+@@ -100,7 +102,7 @@
+  }
+  let blink=pow(.5+.5*cos(t*2.44+floor(p.x*.013)),5.);
+  c+=max(m.b-m.g,0.)*vec3f(.97,.14,.13)*blink;
+- let road=(p-vec2f(1216.,456.))/vec2f(208.,272.);
++ let road=(layerPoint(uv,2180.)*size-vec2f(1255.,456.))/vec2f(208.,272.);
+  if(all(road>vec2f(0.))&&all(road<vec2f(1.))){
+    let cars=textureSampleLevel(flow,glass,road,0.).rgb;
+    c*=1.-.55*max(m.g-m.b,0.)*smoothstep(.16,.8,cars.r);
+--- a/viewer.ts
++++ b/viewer.ts
+@@ -1,277 +1,81 @@
+-import { retireCanvas } from '../radiance-band/canvas'
+-import { width, height } from './paint'
+-import { lens } from './district'
+-import { dream, type Effects } from './dream'
+-import { defaultLook, looks, type Look } from './film'
+-import { relight, switchGrid, nightShift, overtime } from './power'
+-import { night } from './scene'
+-
+-export async function openSeoul(root: HTMLElement, editor = false) {
+-  const opts = new URLSearchParams(location.search)
+-  const names = Object.keys(looks) as Look[]
+-  const initialLook = opts.get('look') ?? root.dataset.look
+-  let look = names.find((name) => name === initialLook) ?? defaultLook
+-  let effects: Effects = { ...dream }
+-  const off = { breath: false, haze: false, reflection: false }
+-  if (opts.get('effects') === 'off') effects = off
+-  const requested = opts.get('api')
+-  let api: 'webgpu' | 'webgl2' =
+-    requested === 'webgl2' || (!requested && !navigator.gpu) ? 'webgl2' : 'webgpu'
+-  const app = document.createElement('section')
+-  app.className = 'seoul-night'
+-  document.title = '서울의 밤 · Everlight' + (editor ? ' 에디터' : '')
+-  app.innerHTML = `<style>
+-.seoul-night{position:fixed;inset:0;background:#080e17;color:#fff;display:grid;place-items:center;font:14px system-ui;cursor:none}
+-.seoul-night canvas{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+-.seoul-night output{z-index:1;max-width:90%;letter-spacing:.08em}
+-.seoul-night nav{display:flex;flex-wrap:wrap;justify-content:center;max-width:95%;align-items:center;position:absolute;bottom:5%;gap:6px;padding:5px;border:1px solid #eef3ff36;border-radius:28px;background:#0c1524d9;backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .4s}
+-.seoul-night button{font:500 13px system-ui;color:inherit;border:0;padding:10px 15px;background:transparent;border-radius:22px;cursor:pointer;white-space:nowrap}
+-.seoul-night button[aria-pressed=true]{background:#a3daff25;color:#c7efff}
+-.seoul-night aside{position:absolute;top:5%;right:3%;border-left:2px solid #a3ddff;padding:15px 22px;background:linear-gradient(98deg,#061224ee,#07152ea8);font-size:13px;color:#d1e2f3;font-variant-numeric:tabular-nums;pointer-events:none;line-height:1.6}
+-.seoul-night aside small{font:600 10px system-ui;color:#a7ddff;letter-spacing:.18em}
+-.seoul-night aside strong{font:400 34px system-ui;letter-spacing:-.025em;color:white}
+-.seoul-night aside span{margin-left:6px;color:#b6c9dd}
+-.seoul-night aside div{display:flex;justify-content:space-between;gap:22px}
+-.seoul-night aside hr{height:1px;border:none;background:#bed9ff3b;margin:10px 0}
+-.seoul-night button:hover,.seoul-night button:focus-visible{background:#d9edff26}
+-.seoul-night[data-ui],.seoul-night:focus-within{cursor:auto}
+-.seoul-night[data-ui] nav,.seoul-night nav:has(:focus-visible){opacity:1;pointer-events:auto}
+-</style>
+-<canvas width="1920" height="1080" aria-label="서울의 밤, 산 능선 아래 도심과 오른쪽 대로의 차량"></canvas>
+-<output>서울의 밤</output>
+-<aside hidden aria-label="창문 발광면 관측"><small>SEOUL  /  VIRTUALIZED RADIANCE</small><br><strong></strong><span></span><div>점등한 발광면 · 가려진 창 포함</div><hr><div>정면 복사강도<b></b></div><div>창턱 최대 복사조도<b></b></div><div>수광 지점<b></b></div></aside>
+-<nav aria-label="장면 조절"><button title="Space">일시 정지</button><button title="L">간판 끄기</button><button title="색감 전환 (C)" aria-label="색감 전환"></button><button title="전체 효과 D · 호흡 B · 대기 H · 반사 R"></button><button title="F">전체 화면</button><button title="M · 전체 창 점등과 원래 야경 전환"></button>
+-<button title="1">서쪽</button><button title="2">중앙</button><button title="3">동쪽</button>
+-<button title="0 · 창문 일괄 제어"></button><button title="I">광원 정보</button><button title="P · 서쪽부터 순차 점등">점등 시연</button></nav>`
+-  root.replaceChildren(app)
+-  let canvas = app.querySelector('canvas')!
+-  const status = app.querySelector('output')!
+-  const [play, light, color, effect, full, massive, west, center, east, blackout, info, show] =
+-    app.querySelectorAll('button')
+-  const panel = app.querySelector('aside')!
+-  const zones = [west, center, east]
+-  const fmt = new Intl.NumberFormat('ko-KR')
+-  let supply = 15
+-  let start: number | undefined
+-  panel.hidden = opts.get('info') !== '1'
+-  app.querySelector('nav').remove(); panel.hidden=true; const stop = new AbortController(),
+-    { signal } = stop
+-  let scene: Awaited<ReturnType<typeof night>> | undefined
+-  const initial = Number(opts.get('time'))
+-  let time = Number.isFinite(initial) ? Math.max(0, initial) : 0,
+-    paused = opts.get('paused') === '1',
+-    lit = true
+-  let previous = 0,
+-    frame = 0,
+-    timer = 0
+-  function close() {
+-    if (signal.aborted) return
+-    stop.abort()
+-    cancelAnimationFrame(frame)
+-    clearTimeout(timer)
+-    try {
+-      scene?.dispose()
+-    } finally {
+-      retireCanvas(canvas, api)
+-      app.remove()
+-    }
+-  }
+-  function draw(dt: number) {
+-    if (start !== undefined) supply = relight(time - start)
+-    const reading = scene!.draw(time, dt, lit, look, effects, 15)
+-    if (canvas.dataset.supply !== String(supply)) {
+-      canvas.dataset.supply = String(supply)
+-      canvas.dataset.emitters = String(reading.active)
+-      canvas.dataset.peak = String(reading.peak)
+-      panel.querySelector('strong')!.textContent = fmt.format(reading.active)
+-      panel.querySelector('span')!.textContent = '/ ' + fmt.format(reading.total)
+-      const [intensity, peak, count] = panel.querySelectorAll('b')
+-      intensity.textContent = fmt.format(Math.round(reading.intensity)) + ' W/sr'
+-      peak.textContent = '—' + ' W/m²'
+-      count.textContent = fmt.format(reading.receivers)
+-      massive.textContent = supply & overtime ? '기본 야경' : '모든 창 점등'
+-      blackout.textContent = supply & nightShift ? '창문 소등' : '창문 복구'
+-      zones.forEach((button, i) => button.setAttribute('aria-pressed', String(!!(supply & (1 << i)))))
+-      info.setAttribute('aria-pressed', String(!panel.hidden))
+-    }
+-    const state = Object.values(effects).every(Boolean)
+-      ? '전체 효과'
+-      : Object.values(effects).some(Boolean)
+-        ? '일부 효과'
+-        : '효과 꺼짐'
+-    if (effect.textContent !== state) effect.textContent = state
+-    if (canvas.dataset.look !== look) {
+-      canvas.dataset.look = look
+-      color.textContent = looks[look].label
+-    }
+-    canvas.dataset.time = String(time)
+-    if (canvas.dataset.lit !== String(lit)) canvas.dataset.lit = String(lit)
+-    if (canvas.dataset.paused !== String(paused)) canvas.dataset.paused = String(paused)
+-    const label = paused ? '재생' : '일시 정지'
+-    if (play.textContent !== label) play.textContent = label
+-    const action = lit ? '간판 끄기' : '간판 켜기'
+-    if (light.textContent !== action) light.textContent = action
+-  }
+-  function schedule() {
+-    cancelAnimationFrame(frame)
+-    if (!paused && !document.hidden) frame = requestAnimationFrame(animate)
+-  }
+-  function animate(now: number) {
+-    const dt = previous ? Math.max(0, (now - previous) / 1000) : 0
+-    previous = now
+-    time += dt
+-    try {
+-      draw(dt)
+-      schedule()
+-    } catch (error) {
+-      failure(error)
+-    }
+-  }
+-  function failure(error: unknown) {
+-    close()
+-    const message = document.createElement('p')
+-    message.textContent = '서울의 밤을 열 수 없습니다. ' + String(error)
+-    root.replaceChildren(message)
+-    console.error(error)
+-  }
+-  function reveal() {
+-    clearTimeout(timer)
+-    app.dataset.ui = ''
+-    timer = window.setTimeout(() => delete app.dataset.ui, 2100)
+-  }
+-  try {
+-    try {
+-      scene = await night(canvas, api)
+-    } catch (error) {
+-      if (requested || api === 'webgl2') throw error
+-      console.warn('WebGPU unavailable', error)
+-      const replacement = canvas.cloneNode() as HTMLCanvasElement
+-      canvas.replaceWith(replacement)
+-      canvas = replacement
+-      api = 'webgl2'
+-      scene = await night(canvas, api)
+-    }
+-    draw(0)
+-    status.remove()
+-    canvas.dataset.api = api
+-    function demonstration(active: boolean) {
+-      start = active ? time : undefined
+-      show.textContent = active ? '시연 종료' : '점등 시연'
+-      show.setAttribute('aria-pressed', String(active))
+-    }
+-    show.onclick = () => {
+-      const begin = start === undefined
+-      demonstration(begin)
+-      if (begin) {
+-        panel.hidden = false
+-        info.setAttribute('aria-pressed', 'true')
+-        paused = false
+-        previous = 0
+-      } else supply = nightShift
+-      draw(0)
+-      schedule()
+-    }
+-    const sources = [blackout, ...zones, massive]
+-    sources.forEach(
+-      (button, i) =>
+-        (button.onclick = () => {
+-          demonstration(false)
+-          supply = switchGrid(supply, i)
+-          draw(0)
+-        }),
+-    )
+-    info.onclick = () => {
+-      panel.hidden = !panel.hidden
+-      info.setAttribute('aria-pressed', String(!panel.hidden))
+-    }
+-    play.onclick = () => {
+-      paused = !paused
+-      previous = 0
+-      draw(0)
+-      schedule()
+-    }
+-    light.onclick = () => {
+-      lit = !lit
+-      draw(0)
+-    }
+-    color.onclick = () => {
+-      look = names[(names.indexOf(look) + 1) % names.length]
+-      draw(0)
+-    }
+-    effect.onclick = () => {
+-      effects = Object.values(effects).some(Boolean) ? off : dream
+-      draw(0)
+-    }
+-    const keys: Record<string, keyof Effects> = { KeyB: 'breath', KeyH: 'haze', KeyR: 'reflection' }
+-    full.onclick = () => {
+-      void (document.fullscreenElement ? document.exitFullscreen() : app.requestFullscreen()).catch(
+-        (error) => console.warn(error),
+-      )
+-    }
+-    full.hidden = !document.fullscreenEnabled
+-    document.addEventListener(
+-      'fullscreenchange',
+-      () => {
+-        full.textContent = document.fullscreenElement ? '축소' : '전체 화면'
+-      },
+-      { signal },
+-    )
+-    document.addEventListener(
+-      'visibilitychange',
+-      () => {
+-        previous = 0
+-        schedule()
+-      },
+-      { signal },
+-    )
+-    window.addEventListener(
+-      'keydown',
+-      (e) => {
+-        if(e.code!=='Space')return; if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+-        if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
+-          e.preventDefault()
+-          play.click()
+-        }
+-        const key = keys[e.code]
+-        if (key) {
+-          effects = { ...effects, [key]: !effects[key] }
+-          draw(0)
+-        }
+-        if (e.code === 'KeyP') show.click()
+-        if (e.code === 'KeyM') massive.click()
+-        if (e.code === 'KeyI') info.click()
+-        if (/^Digit[0-3]$/.test(e.code)) sources[Number(e.code.slice(-1))].click()
+-        if (e.code === 'KeyD') effect.click()
+-        if (e.code === 'KeyC') color.click()
+-        if (e.code === 'KeyL') light.click()
+-        if (e.code === 'KeyF' && !full.hidden) full.click()
+-      },
+-      { signal },
+-    )
+-    if (editor) {
+-      light.title = 'B7 · sign.ts · 450–490 nm (L)'
+-      canvas.addEventListener(
+-        'click',
+-        (e) => {
+-          const box = canvas.getBoundingClientRect()
+-          const scale = Math.min(box.width / canvas.width, box.height / canvas.height)
+-          const x =
+-            ((e.clientX - box.left - box.width / 2) / (scale * canvas.width) + 0.5) * width - lens.pad
+-          const y = ((e.clientY - box.top - box.height / 2) / (scale * canvas.height) + 0.5) * height
+-          if (x > 1094 && x < 1212 && y > 378 && y < 640) {
+-            light.click()
+-            reveal()
+-          }
+-        },
+-        { signal },
+-      )
+-    }
+-    app.addEventListener('pointermove', reveal, { signal })
+-    app.addEventListener('pointerdown', reveal, { signal })
+-    schedule()
+-  } catch (error) {
+-    failure(error)
+-    throw error
+-  }
+-  return close
++import {night} from './scene'
++import {retireCanvas} from '../radiance-band/canvas'
++import {dream} from './dream'
++export async function openSeoul(root:HTMLElement){
++ const opts=new URLSearchParams(location.search)
++ document.title="서울의 밤 · Dream Radiance"
++ root.innerHTML=`<style>
++ #root{position:fixed;inset:0;display:grid;place-items:center;background:#040812;color:#ecf4ff;font:14px system-ui;cursor:none}
++ canvas{width:100%;height:100%;position:absolute;object-fit:contain}
++ nav{display:flex;flex-wrap:wrap;max-width:94vw;justify-content:center;gap:4px;position:absolute;bottom:5%;padding:6px;border:1px solid #c3dcff36;border-radius:28px;background:#081329de;backdrop-filter:blur(14px);opacity:0;transition:opacity .3s;pointer-events:none}
++ #root:hover nav:focus-within,#root[data-ui] nav,nav:has(:focus-visible){opacity:1;pointer-events:auto}
++ #root[data-ui]{cursor:default}
++ button{font:500 13px system-ui;color:inherit;padding:10px 15px;border:0;border-radius:20px;background:transparent;cursor:pointer}
++ button[aria-pressed=true],button:hover{background:#8fd6ff28;color:#c5ecff}
++ output{z-index:1}
++ </style><canvas width="1920" height="1080" aria-label="발광면 102,592개가 있는 서울 야경"></canvas>
++ <output>서울의 밤을 준비하고 있습니다</output>
++ <nav><button title="Space">일시 정지</button><button title="C">이동 정지</button><button title="1">조명 캐시</button><button title="2">같은 빛 재계산</button><button title="3">동적 광원</button><button title="F">전체 화면</button></nav>`
++ let canvas=root.querySelector('canvas')!
++ let api=opts.get('api')??(navigator.gpu?'webgpu':'webgl2')
++ let renderer
++ try{ renderer=await night(canvas,api) }catch(err){
++   if(opts.has('api')||api==='webgl2')throw err
++   api='webgl2'
++   const other=canvas.cloneNode() as HTMLCanvasElement
++   canvas.replaceWith(other);canvas=other
++   renderer=await night(canvas,api)
++ }
++ const [play,travel,...buttons]=root.querySelectorAll('button')
++ const modes=['cached','full','live']
++ let mode=modes.includes(opts.get('mode'))?opts.get('mode'):'cached'
++ let t=Number(opts.get('time'))||0,cam=t,moving=opts.get('move')!=='0',paused=opts.get('paused')==='1'
++ let raf=0,previous=0,timer=0
++ function reveal(){
++  root.dataset.ui=''
++  clearTimeout(timer)
++  timer=setTimeout(()=>delete root.dataset.ui,2200)
++ }
++ function refresh(){
++   for(let i=0;i<3;i++)buttons[i].setAttribute('aria-pressed',String(modes[i]===mode))
++   play.textContent=paused?'재생':'일시 정지'
++   travel.textContent=moving?'이동 정지':'이동 재개'
++   canvas.dataset.mode=mode;canvas.dataset.paused=String(paused)
++ }
++ function draw(dt:number){
++  const reading=renderer.draw(t,dt,true,'dream',dream,15,cam,mode)
++  if(!canvas.dataset.emitters)canvas.dataset.emitters=String(reading.active)
++  canvas.dataset.time=String(t)
++ }
++ function schedule(){
++   cancelAnimationFrame(raf)
++   if(!document.hidden&&!paused)raf=requestAnimationFrame(now=>{
++    const dt=previous?(now-previous)*.001:0; previous=now
++    t+=dt;if(moving)cam+=dt
++    draw(dt);schedule()
++   })
++ }
++ function setState(n,at,freeze=true,cameraTime=at){
++   mode=n;t=at;cam=cameraTime;paused=freeze;previous=0
++   refresh();draw(0);schedule()
++ }
++ window.setWalk=setState
++ window.walkStep=(s,at,fixed)=>{if(!paused)throw Error("pause before stepping");mode=s;t=at;cam=fixed?0:at;draw(1/30)}
++ play.onclick=()=>{paused=!paused;previous=0;refresh();schedule()}
++ travel.onclick=()=>{moving=!moving;refresh()}
++ buttons[3].onclick=()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()
++ modes.forEach((m,i)=>buttons[i].onclick=()=>{mode=m;refresh();draw(0)})
++ const stop=new AbortController(),signal=stop.signal
++ window.addEventListener('keydown',e=>{
++   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
++   const controls={Space:play,KeyC:travel,Digit1:buttons[0],Digit2:buttons[1],Digit3:buttons[2],KeyF:buttons[3]}
++   if(controls[e.code]){e.preventDefault();controls[e.code].click()}
++ },{signal})
++ document.addEventListener('visibilitychange',()=>{previous=0;schedule()},{signal})
++ for(const name of ['pointermove','pointerdown'])root.addEventListener(name,reveal,{signal})
++ refresh();draw(0)
++ root.querySelector('output').remove()
++ canvas.dataset.api=api;canvas.dataset.look='dream'
++ schedule()
++ return ()=>{stop.abort();clearTimeout(timer);cancelAnimationFrame(raf);renderer.dispose();retireCanvas(canvas,api)}
+ }
+--- a/paint.ts
++++ b/paint.ts
+@@ -3,11 +3,11 @@
+ export const width = lens.width + lens.pad * 2,
+   height = lens.height
+ export type Pen = CanvasRenderingContext2D
+-export function paper(w: number, h: number) {
++export function paper(w: number, h: number, alpha=false) {
+   const node = document.createElement('canvas')
+   node.width = w
+   node.height = h
+-  return node.getContext('2d', { willReadFrequently: true, alpha: false })!
++  return node.getContext('2d', { willReadFrequently: true, alpha })!
+ }
+ export function pixels(p: Pen) {
+   const { width, height } = p.canvas
+@@ -68,13 +68,13 @@
+ // The colour and visibility layers use the same projected edges, even for unlit roofs.
+ export type Plates = { light: Pen; mask: Pen; optics: Pen; feed: Pen; circuits: Grid }
+ export function plates(scale: number, circuits: Grid): Plates {
+-  const create = () => {
+-    const p = paper(width * scale, height * scale)
++  const create = (transparent=false) => {
++    const p = paper(width * scale, height * scale * 4,transparent)
+     p.scale(scale, scale)
+     p.translate(lens.pad, 0)
+     return p
+   }
+-  return { light: create(), mask: create(), optics: create(), feed: create(), circuits }
++  return { light: create(true), mask: create(), optics: create(), feed: create(), circuits }
+ }
+ export function beacon({ light, mask }: Plates, x: number, y: number, r: number) {
+   star(light, x, y, r, '#ff5154')
+--- a/street.ts
++++ b/street.ts
+@@ -164,7 +164,22 @@
+   const city = plates(2, powerGrid()),
+     p = city.light,
+     rand = random(4316)
++  let layer=-1
++  function select(next:number){
++    if(next===layer)return
++    for(const ctx of [city.light,city.mask,city.feed,city.optics]){
++      if(layer>=0)ctx.restore()
++      ctx.save()
++      ctx.translate(0,next*962)
++      ctx.beginPath()
++      ctx.rect(-39,0,1712,962)
++      ctx.clip()
++    }
++    layer=next
++  }
++  select(0)
+   hills(city)
++  select(1)
+   rect(city.optics, -50, 394, 1750, 580, '#350000')
+   // The steep sightline puts a succession of lit service courts between the blocks.
+   rect(p, -50, 394, 1750, 580, fade(p, [0, 413], [0, 971], '#334459', '#536581', '#131f2d'))
+@@ -200,6 +215,7 @@
+     nextCourt = 0
+   let previous = all[0].d
+   for (const b of all) {
++    select(b.d>=1810?1:b.d>=1260?2:3)
+     if ((previous - b.d > 125 || b.d < 970) && previous > 970) {
+       aerial(p, previous, Math.max(970, b.d))
+       previous = b.d
+--- a/dream.ts
++++ b/dream.ts
+@@ -8,6 +8,16 @@
+
+ // All three processes sample absolute scene time, including after a pause or cut.
+ export const atmosphere = wgsl`
++
++fn layerPoint(uv:vec2f,d:f32)->vec2f{
++ let size=vec2f(1712.,962.);
++ let r=(uv-vec2f(.5))*size/(4300.*1.10);
++ let cs=cos(u.pose.w);
++ let sn=sin(u.pose.w);
++ let hit=(d-u.pose.z)/(cs-r.x*sn);
++ let pos=u.pose.xy+hit*vec2f(r.x*cs+sn,r.y);
++ return vec2f(.5)+(4300./d)*pos/size;
++}
+ fn suite(zone:f32,t:f32)->f32{
+  let phase=fract((zone-.5647)*2.44+t*.012);
+  return smoothstep(.008,.024,phase)*(1.-smoothstep(.12,.135,phase))*step(.56,zone);
+@@ -51,8 +61,8 @@
+ // projected source coordinate per pane and integrate across the vertical blur.
+ fn return_light(surface:vec3f,p:vec2f,t:f32)->vec3f{
+  let size=vec2f(1712.,962.);
+- let uv=vec2f(surface.b/max(surface.g,.02),(p.y+92.+53.*surface.r)/size.y);
+- if(uv.y>1.){return vec3f(0.);}
++ let uv=vec2f(.5+1.1*(surface.b/max(surface.g,.02)-.5)+u.pose.x*.0011,(p.y+92.+53.*surface.r)/size.y);
++ if(uv.y>1.||uv.x<0.||uv.x>1.){return vec3f(0.);}
+  let v=vec2f(0.,.007);
+  let shine0=glow(uv)*.5+.25*(glow(uv-v)+glow(uv+v));
+  let q=uv*size-vec2f(39.,0.);
+@@ -61,7 +71,7 @@
+  let bounce=shine0*vec3f(.64,.94,1.23);
+  var light=bounce*circuit(q,t)*(1.-.68*suite(zone,t));
+  light+=vec3f(.1,.38,1.2)*min(mask.g,mask.b)*u.clock.y;
+- let road=(q-vec2f(1216.,456.))/vec2f(208.,272.);
++ let road=(layerPoint(uv,2180.)*size-vec2f(1255.,456.))/vec2f(208.,272.);
+  if(all(road>vec2f(0.))&&all(road<vec2f(1.))){
+    light+=textureSampleLevel(flow,glass,road,0.).rgb*.78*max(0.,mask.g-mask.b);
+  }

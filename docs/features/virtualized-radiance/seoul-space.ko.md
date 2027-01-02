@@ -310,3 +310,47 @@ node examples/rendering/seoul-night/export.mjs /tmp/Seoul-Mass-Lights.html
 - R 전환으로 달라진 픽셀은 전체 점등 시 702,404개, 전체 창 소등 시 69,325개다. 독립 간판과 차량, 다른 밝은 구조물은 남는다. 이는 후처리까지 포함한 출력 차이이며 물리 오차나 속도 지표로 쓰지 않는다.
 - 예제와 에디터 타입 검사를 통과했다. HTML 내보내기는 성공했고 기존 tsconfig 경로 키 중복 경고가 있다. 첫 병렬 시험은 통과했으나 Chrome 동시 실행 중 재검사에서 G02 세대 교체 시험이 5회 이내에 캐시를 선택하지 못했다. 원인은 확정하지 않았다. `node --import tsx --test packages/rendering/tests/radiance/renderer-session.test.ts`는 6건 모두 통과했다. 위 전체 시험에 `--test-concurrency=1`을 추가한 최종 결과는 123건 통과, 외부 BEGA 배광 자료 필요 1건 건너뜀이다.
 - 공유 GPU 잠금을 유지했다. 하드웨어 WebGPU·WebGL 2, 실제 표시 프레임률과 외부 관객 평가는 미판정이다.
+
+## 동적 조명과 카메라 이동 실험 · 2027-01-02
+
+[실험 도구](../../../scripts/seoul-night/build.mjs)는 기존 장면을 임시 폴더에 복사하고 고정 시점, 매 프레임 광수송, 카메라 이동 순서로 HTML을 만든다. [동적 계산](../../../scripts/seoul-night/dynamic.patch)과 [이동](../../../scripts/seoul-night/walk.patch)의 소스 차이는 이 실험에서만 적용한다. 기본 장면과 에디터에는 반영하지 않는다.
+
+### 측정 범위
+
+- 고정 장면에서 M으로 전체 점등한다. 동적 실험은 전원을 켠 채 102,592개 발광면의 복사휘도를 위상과 주파수에 따라 ±12% 변조한다. 매 프레임 같은 외벽의 창턱 7,904개에 대해 총 1,873,720쌍을 직접 적분한다. 고정 기하와 창의 위치·방향·면적 및 화면의 표면 ID를 재사용한다. 한 텍셀에 여러 면이 걸린 경계는 대표 면 하나로 근사한다.
+- 이동 실험은 산과 시가지를 거리 8,500 · 2,180 · 1,520 · 1,010 m의 네 평면으로 분리한다. 시야를 1.10배 확대하고 좌우 ±22 m, 상하 ±2 m, 전진 0–24 m의 24초 경로를 반복한다. C로 이동만 멈추고 Space로 전체 재생을 멈춘다. 1은 조명 캐시, 2는 같은 빛을 매 프레임 다시 계산, 3은 광원 밝기까지 변화시키는 방식이다.
+- 1과 2의 물리 조명 시각은 6초로 고정했다. 1에서는 발광량과 직접광, 외벽에 적용된 색을 재사용한다. 시점 투영, 차량, 유리 반사 근사, 흐르는 대기와 화면 번짐은 계속 그린다. 네 평면의 색 텍스처 한 장은 RGBA8 3,424 × 7,696, 약 100.5 MiB다. 같은 평면 안의 시차, 건물 뒤편, 다른 벽 사이 가림과 수송, 다중 반사 GI 및 일반 3D 공간의 페이지 교체는 시험하지 않았다.
+
+### 당시 측정값
+
+Apple M1 Max, Chrome 159.0.8154.113 헤드리스, 1,920 × 1,080, DPR 1, Dream Radiance, 전체 점등. 프레임 제한과 수직 동기화를 해제했다. 아래 값은 백엔드별로 브라우저를 새로 띄운 3회 평균 처리량의 중앙값이다. 마지막 GPU 완료 대기까지 포함한다. 실제 모니터의 고유 표시 횟수와 입력 지연은 미판정이다.
+
+| 장면과 계산 조건 | WebGPU fps | WebGL 2 fps |
+| --- | ---: | ---: |
+| 고정 시점 한 장, 기존 회로 | 285.85 | 299.09 |
+| 고정 시점 한 장, 매 프레임 동적 발광 | 284.08 | 312.70 |
+| 네 평면, 카메라 정지 및 조명 캐시 | 277.88 | 302.85 |
+| 네 평면, 이동 및 조명 캐시 | 277.19 | 306.74 |
+| 네 평면, 이동 및 동일 조명 재계산 | 255.48 | 218.04 |
+| 네 평면, 이동 및 동적 발광 | 256.46 | 218.01 |
+
+고정 시점 두 시험은 2초 예열 후 8초 이상 측정했다. 이동 시험에서는 조건 순서를 바꾸고 75프레임 예열 후 시뮬레이션 시각을 1/30초씩 진행해 720장씩 총 17,280회 제출했다. 네 평면 안에서 카메라 정지와 이동의 처리량 범위는 겹쳤다. 이동 중 같은 조명을 재계산할 때와 비교하면 캐시 사용 시 처리량은 각각 8.5%, 40.7% 높았다. 외벽 색 갱신 비용도 포함된다. 렌더링 경로가 다른 고정 시점 한 장과 비교해 이동 비용을 산출하지 않는다.
+
+[측정 원장과 검증 결과](seoul/)의 cadence는 최초 60 Hz 관측, uncapped는 고정 시점 제한 해제, dynamic은 동적 조명, walk는 네 평면 이동이다. 최초 cadence는 백엔드별 1회 관측이다. 초기 동적 예비 시험은 GPU 완료 대기 중 생긴 두 건이 제출 수에 추가돼 기각했고, 본 측정에서는 대기 시작 전에 집계를 끝냈다. 측정 당시 작업본에는 별도 엔진 변경도 있었다. 각 HTML의 SHA-256을 원장에 보관했다. 해당 변경을 제외한 main 소스에서도 장면 시험 13건, 두 백엔드의 CPU 대비 수치 검사와 이동 화면 검사를 통과했다. HTML 해시는 달랐으며 각 백엔드에서 검증용 PNG 9개의 해시는 각각 기록과 일치했다. 위 처리량은 최초 측정본에만 해당한다.
+
+### 재현 명령
+
+저장소 루트에서 실행한다. 첫 두 명령은 GPU를 사용하지 않는다. check는 보관한 원장의 구간별 수치와 제출 수, 검증 기록을 확인하고 HTML 해시 차이를 표시한다. Chrome과 Playwright를 사용하는 후속 명령은 저장소의 공유 GPU 잠금을 따른다. 모든 새 결과는 OUT에 쓴다.
+
+```sh
+OUT=$(node scripts/seoul-night/build.mjs)
+node scripts/seoul-night/check.mjs "$OUT"
+node --import tsx --test examples/rendering/seoul-night/*.test.ts
+node --import tsx scripts/seoul-night/run.mjs "$OUT" verify dynamic
+node --import tsx scripts/seoul-night/run.mjs "$OUT" verify walk
+node --import tsx scripts/seoul-night/run.mjs "$OUT" measure fixed
+node --import tsx scripts/seoul-night/run.mjs "$OUT" measure dynamic
+node --import tsx scripts/seoul-night/run.mjs "$OUT" measure walk
+node --import tsx scripts/seoul-night/run.mjs "$OUT" clip walk
+ffmpeg -r 30 -i "$OUT/travel.h264" -c:v copy -movflags +faststart "$OUT/walk.mp4"
+```

@@ -1,0 +1,350 @@
+--- a/power.ts
++++ b/power.ts
+@@ -59,89 +59,94 @@
+   return { position, panel }
+ }
+
+-export function powerGrid() {
+-  const banks = districts.map(() => [meter(), meter()])
+-  let receivers = 0
+-  const lots = new Map<string, number>()
+-  function wall(p: Pen, b: Block, w: number, h: number, yaw: number, face: Face) {
+-    const lot = b.lot ?? b.id
+-    const zone =
+-      lots.get(lot) ??
+-      Math.max(0, Math.min(2, Math.floor((project(b.x, b.height, b.d)[0] * 3) / lens.width)))
+-    lots.set(lot, zone)
+-    const code = 85 * (zone + 1)
+-    rect(p, 0, 0, w, h, rgb(0, 0, code))
+-    const { position, panel } = aperture(b, w, h, yaw, face)
+-    const sources: BandElement[][] = [[], []]
+-    const sills: { x: number; y: number; span: number }[] = []
+-    function window(x: number, y: number, width: number, height: number, occupied: boolean, L: number) {
+-      const bank = occupied ? 0 : 1
+-      function strip(top: number, size: number, power: number) {
+-        const emitter = panel(x, top, width, size, power)
+-        sources[bank].push(emitter)
+-        const signal = (emitter.radiance * 255) / 2
+-        rect(p, x, top, width, size, rgb(occupied ? signal : 0, occupied ? 0 : signal, code))
+-      }
+-      strip(y, height * 0.25, L * 1.45)
+-      strip(y + height * 0.25, height * 0.75, L * 0.85)
+-    }
+-    function ledge(x: number, y: number, span: number) {
+-      sills.push({ x, y, span })
+-    }
+-    function integrate(rows: BandElement[], target: Meter) {
+-      if (!rows.length) return
+-      const tree = bandHierarchy(rows.length, (i) => rows[i], band)
+-      const forward = tree.query({ direction: [0, 0, 1], mode: 'tree', tolerance: 1e-6 })
+-      if (forward.status !== 'ready') throw Error('Unresolved window direction')
+-      target.emitters += forward.active
+-      target.intensity += forward.value
+-      target.skipped += forward.skipped
+-      return tree
+-    }
+-    function publish() {
+-      const pair = banks[zone]
+-      const trees = sources.map((rows, i) => integrate(rows, pair[i]))
+-      // One upward-facing receiver on each projecting ledge. Only the
+-      // associated wall is admitted, with a clear path to its own windows.
+-      for (const { x, y, span } of sills) {
+-        const receiver = { position: position(x + span / 2, y, 1.5), normal: [0, 1, 0] as const }
+-        let peak = 0
+-        const values = trees.map((tree, i) => {
+-          if (!tree) return 0
+-          const result = tree.query({ receiver, mode: 'full' })
+-          if (result.status !== 'ready') throw Error('Unresolved ledge')
+-          pair[i].peak = Math.max(pair[i].peak, result.value)
+-          peak += result.value
+-          return result.value
+-        })
+-        receivers++
+-        peaks[zone] = Math.max(peaks[zone], peak)
+-        // Linear receiver response, encoded separately from the emitter
+-        // signal on the narrow strip of cladding below the glass.
+-        rect(p, x, y, span, Math.min(1.2, b.step * 0.1), rgb(values[0] * 70, values[1] * 70, code))
++export function powerGrid(){
++  const lamps=102592, sills=7904, W=3424,H=1924
++  const geo=new Float32Array(512*201*4), spec=new Float32Array(geo.length)
++  const ledgePos=new Float32Array(128*62*4), spans=new Float32Array(ledgePos.length)
++  const ids=new Uint32Array(W*H)
++  let n=0,m=0,pairs=0
++  function wall(p,b,w,h,yaw,face){
++    const {position,panel}=aperture(b,w,h,yaw,face)
++    const t=p.getTransform(), inv=t.inverse()
++    // Only fixed camera geometry is rasterized at setup. Store a 1-based surface ID,
++    // and the facade's coverage mask in the original canvas. No radiometric terms.
++    function mark(x,y,width,height,key){
++      const l=t.a*x+t.c*y+t.e, top=t.b*x+t.d*y+t.f
++      const x0=Math.max(0,Math.floor(l+Math.min(0,t.c*height)-.5))
++      const x1=Math.min(W,Math.ceil(l+t.a*width+Math.max(0,t.c*height)+.5))
++      const y0=Math.max(0,Math.floor(top+Math.min(0,t.b*width)-.5))
++      const y1=Math.min(H,Math.ceil(top+t.d*height+Math.max(0,t.b*width)+.5))
++      for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){
++        const dx=inv.a*(i+.5)+inv.c*(j+.5)+inv.e-x
++        const dy=inv.b*(i+.5)+inv.d*(j+.5)+inv.f-y
++        const at=j*W+i
++        if((dx>=0&&dx<width&&dy>=0&&dy<height)||(!ids[at]&&dx>-.25&&dx<width+.25&&dy>-.25&&dy<height+.25))ids[at]=key
+       }
+     }
+-    return { window, ledge, publish }
+-  }
+-  const peaks = districts.map(() => 0)
+-  function observe(state: number) {
+-    const power = gains(state)
+-    let active = 0,
+-      total = 0,
+-      intensity = 0,
+-      peak = 0,
+-      skipped = 0
+-    for (const [zone, pair] of banks.entries()) {
+-      if (power[zone]) peak = Math.max(peak, power[3] ? peaks[zone] : pair[0].peak)
+-      for (const [index, bank] of pair.entries()) {
+-        total += bank.emitters
+-        if (!power[zone] || (index === 1 && !power[3])) continue
+-        active += bank.emitters
+-        intensity += bank.intensity
+-        skipped += bank.skipped
++    mark(0,0,w,h,0)
++    rect(p,0,0,w,h,'#000')
++    const first=n, ledges=[]
++    function window(x,y,width,height,occupied,L){
++      function strip(top,size,power){
++        const emitter=panel(x,top,width,size,power)
++        const [nx,,nz]=emitter.normal
++        geo.set([...emitter.position,emitter.area],n*4)
++        spec.set([nx,nz,power,occupied?0:1],n*4)
++        mark(x,top,width,size,++n)
++        rect(p,x,top,width,size,occupied?'#ff0000':'#00ff00')
++      }
++      strip(y,height*.25,L*1.45)
++      strip(y+height*.25,height*.75,L*.85)
++    }
++    function ledge(x,y,span){ledges.push([x,y,span])}
++    function publish(){
++      for(const [x,y,span] of ledges){
++        ledgePos.set([...position(x+span/2,y,1.5),1],m*4)
++        spans.set([first,n,0,0],m*4)
++        pairs+=n-first
++        const thick=Math.min(1.2,b.step*.1)
++        mark(x,y,span,thick,lamps+(++m))
++        rect(p,x,y,span,thick,'#ffff00')
+       }
+     }
+-    return { active, total, intensity, peak, receivers, skipped }
++    return {window,ledge,publish}
+   }
+-  return { wall, observe }
++  function upload(ctx){
++    if(n!==lamps||m!==sills)throw Error('geometry inventory '+n+' '+m)
++    for(const [name,width,height,buf] of [['panelGeom',512,201,geo],['panelSpec',512,201,spec],['ledgeGeom',128,62,ledgePos],['intervals',128,62,spans],['surfaceID',W,H,ids]]){
++      ctx.writeTexture(name,{x:0,y:0,width,height},new Uint8Array(buf.buffer))
++    }
++  }
++  // Validation is called only in a separate paused frame, outside timed runs.
++  async function verify(view,time){
++    const light=(await view.capture('liveFlux')).data
++    const receive=(await view.capture('liveSills')).data
++    let maxL=0,maxE=0,sum=0,check=0,livePairs=0,live=0
++    const reference=new Float64Array(n)
++    for(let i=0;i<n;i++){
++      const k=i*4
++      const v=spec[k+2]*(1+.12*Math.sin((i%997)*.03125+time*(.5+(i%43)*.078125)))
++      reference[i]=v
++      const error=Math.abs(light[k]-v)
++      if(light[k]>0)live++
++      maxL=Math.max(maxL,error)
++      sum+=light[k+1]
++    }
++    for(let j=0;j<m;j++){
++      const k=j*4
++      let a=0,b=0
++      for(let i=spans[k];i<spans[k+1];i++){
++        const q=i*4, dx=geo[q]-ledgePos[k],dy=geo[q+1]-ledgePos[k+1],dz=geo[q+2]-ledgePos[k+2]
++        const r2=dx*dx+dy*dy+dz*dz
++        const E=reference[i]*geo[q+3]*Math.max(0,dy)*Math.max(0,-dx*spec[q]-dz*spec[q+1])/(r2*r2)
++        if(spec[q+3])b+=E;else a+=E
++      }
++      maxE=Math.max(maxE,Math.abs(a-receive[k]),Math.abs(b-receive[k+1]))
++      livePairs+=receive[k+2]
++      check+=receive[k]+receive[k+1]
++    }
++    const passes=view.inspect().passes.filter(p=>p.state==='ran').map(p=>p.pass)
++    return {time,n,m,pairs,live,livePairs,maxL,maxE,sum,check,passes}
++  }
++  return {wall,upload,verify,observe:()=>({active:n,total:n,receivers:m})}
+ }
+--- a/scene.ts
++++ b/scene.ts
+@@ -1,5 +1,5 @@
+ import {
+-  render,
++  wgsl, render,
+   pass,
+   feature,
+   read,
+@@ -51,21 +51,64 @@
+       description: 'One fixed view of the ridge, office district and boulevard.',
+     },
+     cycle('survey', { update: update.once() }),
+-    cycle('supply', { update: update.onChange('seoul.supply') }),
++
+     layer('artwork', width, height),
+     layer('feed', width, height),
+     layer('facades', width, height),
+     layer('flags', width, height),
+     layer('optics', width, height),
+     layer('flow', patch.w, patch.h),
++    ...['panelGeom','panelSpec','ledgeGeom','intervals','liveFlux','liveSills'].map(name=>
++      texture(name,{format:'rgba32float',size:['panelGeom','panelSpec','liveFlux'].includes(name)?extent.fixed(512,201):extent.fixed(128,62),lifetime:lifetime.external()})),
++    layer('surfaceID',width,height),
+     pass.host('bake', {
+-      cycle: 'survey',
+-      operation: 'seoul.seed',
+-      writes: [write('artwork'), write('feed'), write('flags'), write('optics')],
++      cycle: 'survey', operation: 'seoul.seed',
++      writes: ['artwork','feed','flags','optics','panelGeom','panelSpec','ledgeGeom','intervals','surfaceID'].map(n=>write(n)),
++    }),
++    pass.image('emitEachFrame',{
++      reads:[read('panelSpec'),read('panelGeom')],writes:[write('liveFlux')],
++      uniforms:{clock:vec4f(input('seoul.clock'))},
++      program:wgsl`
++        fn kernel(id:vec3u)->Out{
++          let xy=vec2i(id.xy);
++          let i=id.y*512u+id.x;
++          if(i>=102592u){return Out(vec4f(0.));}
++          let a=textureLoad(panelSpec,xy,0);
++          let area=textureLoad(panelGeom,xy,0).w;
++          let phi=f32(i%997u)*.03125;
++          let omega=.5+f32(i%43u)*.078125;
++          let L=a.z*(1.+.12*sin(phi+u.clock.x*omega));
++          return Out(vec4f(L,L*area*max(a.y,0.),L*area,a.w));
++        }
++      `,
++    }),
++    pass.image('solveEachFrame',{
++      reads:[read('liveFlux'),read('panelGeom'),read('panelSpec'),read('intervals'),read('ledgeGeom')],
++      writes:[write('liveSills')],
++      program:wgsl`
++        fn kernel(id:vec3u)->Out{
++          let xy=vec2i(id.xy);
++          let ends=vec2u(textureLoad(intervals,xy,0).xy);
++          let at=textureLoad(ledgeGeom,xy,0).xyz;
++          var acc=vec2f(0.);
++          var count=0.;
++          for(var i=ends.x;i<ends.y;i++){
++            let pos=vec2i(i32(i%512u),i32(i/512u));
++            let v=textureLoad(panelGeom,pos,0).xyz-at;
++            let normal=textureLoad(panelSpec,pos,0).xy;
++            let flux=textureLoad(liveFlux,pos,0);
++            let d2=dot(v,v);
++            let e=flux.z*max(0.,v.y)*max(0.,-dot(v.xz,normal))/(d2*d2);
++            acc+=vec2f(1.-flux.w,flux.w)*e;
++            count+=1.;
++          }
++          return Out(vec4f(acc,count,1.));
++        }
++      `,
+     }),
+     pass.image('offices', {
+-      cycle: 'supply',
+-      reads: [read('artwork'), read('feed'), read('flags')],
++
++      reads: [read('artwork'),read('feed'),read('flags'),read('surfaceID'),read('liveFlux'),read('liveSills')],
+       uniforms: { grid: vec4f(input('seoul.grid')) },
+       writes: [write('facades')],
+       program: energize,
+@@ -88,7 +131,7 @@
+     }),
+     texture('image', { size: extent.output(), format: 'rgba8unorm' }),
+     pass.image('glints', {
+-      cycle: 'supply',
++
+       reads: [read('facades'), read('flags')],
+       writes: [write('shine')],
+       samplers: { glass },
+@@ -130,7 +173,7 @@
+     operations: {
+       'seoul.seed': (ctx) => {
+         const city = skyline()
+-        circuits = city.circuits
++        circuits = city.circuits; circuits.upload(ctx)
+         const area = { x: 0, y: 0, width: width * 2, height: height * 2 }
+         ctx.writeTexture('feed', area, pixels(city.feed))
+         ctx.writeTexture('artwork', area, pixels(city.light))
+@@ -171,7 +214,7 @@
+       document,
+       size: [canvas.width, canvas.height],
+     })
+-    return {
++    window.benchVerify=()=>circuits.verify(view,clock[0]); window.submittedCount=()=>view.inspect().execution.submitted; return {
+       dispose,
+       draw(
+         time: number,
+--- a/film.ts
++++ b/film.ts
+@@ -8,7 +8,20 @@
+ fn kernel(id:vec3u)->Out{
+  let xy=vec2i(id.xy);
+  let base=textureLoad(artwork,xy,0).rgb;
+- let f=textureLoad(feed,xy,0).rgb;
++ let addressBytes=vec3u(round(textureLoad(surfaceID,xy,0).rgb*255.));
++ let key=addressBytes.x+256u*addressBytes.y+65536u*addressBytes.z;
++ let coverage=textureLoad(feed,xy,0).rg;
++ var f=vec3f(0.);
++ if(key>0u && key<=102592u){
++   let i=key-1u;
++   let e=textureLoad(liveFlux,vec2i(i32(i%512u),i32(i/512u)),0);
++   f=vec3f(coverage*e.x*.5,0.);
++ }else if(key>102592u){
++   let i=key-102593u;
++   let e=textureLoad(liveSills,vec2i(i32(i%128u),i32(i/128u)),0);
++   f=vec3f(coverage*e.xy*(70./255.),0.);
++ }
++
+  let marker=textureLoad(flags,xy,0).r;
+  var gain=u.grid.x;
+  if(f.b>.5){gain=u.grid.y;}
+--- a/viewer.ts
++++ b/viewer.ts
+@@ -51,10 +51,10 @@
+   const panel = app.querySelector('aside')!
+   const zones = [west, center, east]
+   const fmt = new Intl.NumberFormat('ko-KR')
+-  let supply = opts.get('lights') === 'all' ? nightShift | overtime : nightShift
++  let supply = 15
+   let start: number | undefined
+   panel.hidden = opts.get('info') !== '1'
+-  const stop = new AbortController(),
++  app.querySelector('nav').remove(); panel.hidden=true; const stop = new AbortController(),
+     { signal } = stop
+   let scene: Awaited<ReturnType<typeof night>> | undefined
+   const initial = Number(opts.get('time'))
+@@ -78,7 +78,7 @@
+   }
+   function draw(dt: number) {
+     if (start !== undefined) supply = relight(time - start)
+-    const reading = scene!.draw(time, dt, lit, look, effects, supply)
++    const reading = scene!.draw(time, dt, lit, look, effects, 15)
+     if (canvas.dataset.supply !== String(supply)) {
+       canvas.dataset.supply = String(supply)
+       canvas.dataset.emitters = String(reading.active)
+@@ -87,7 +87,7 @@
+       panel.querySelector('span')!.textContent = '/ ' + fmt.format(reading.total)
+       const [intensity, peak, count] = panel.querySelectorAll('b')
+       intensity.textContent = fmt.format(Math.round(reading.intensity)) + ' W/sr'
+-      peak.textContent = reading.peak.toFixed(3) + ' W/m²'
++      peak.textContent = '—' + ' W/m²'
+       count.textContent = fmt.format(reading.receivers)
+       massive.textContent = supply & overtime ? '기본 야경' : '모든 창 점등'
+       blackout.textContent = supply & nightShift ? '창문 소등' : '창문 복구'
+@@ -227,7 +227,7 @@
+     window.addEventListener(
+       'keydown',
+       (e) => {
+-        if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
++        if(e.code!=='Space')return; if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+         if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
+           e.preventDefault()
+           play.click()
