@@ -1,0 +1,95 @@
+{
+  "round": "03",
+  "engineCommit": "56a04c38d487b13abd1633c90b7f51054c1b9f99",
+  "skillDigest": "5ff74e6b93b2ca64ff80d1894a36871d076da7cbf4912e4f8af2dddf0e6e4257",
+  "conditions": [
+    {
+      "id": "01",
+      "model": "gpt-6.1-terra",
+      "effort": "max"
+    },
+    {
+      "id": "02",
+      "model": "gpt-6.3-astra",
+      "effort": "medium"
+    }
+  ],
+  "reference": {
+    "id": "peeling_painted_wall",
+    "name": "Peeling Painted Wall",
+    "extentM": [
+      1.8,
+      1.8
+    ],
+    "heightRangeM": 0.03,
+    "maps": [
+      {
+        "file": "peeling_painted_wall_diff_1k.png",
+        "side": 1024,
+        "sha256": "d4e58ab63195cb4e7ad7f7deea423407e8f3b2df8697d6e0e5602c01cfbdacec",
+        "channels": "sRGB",
+        "kind": "Diffuse",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/peeling_painted_wall/peeling_painted_wall_diff_1k.png"
+      },
+      {
+        "file": "peeling_painted_wall_nor_gl_1k.png",
+        "side": 1024,
+        "sha256": "25e21f594088f8b32516e3615fc7187593cd15a15848102626a1efe57eeff80a",
+        "channels": "tangent XYZ Y up",
+        "kind": "nor_gl",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/peeling_painted_wall/peeling_painted_wall_nor_gl_1k.png"
+      },
+      {
+        "file": "peeling_painted_wall_ao_1k.png",
+        "side": 1024,
+        "sha256": "c7c31bae2b8574eda7590e817277aa8ab85a48c76c5a067138a6bca8c72fec5d",
+        "channels": "R",
+        "kind": "AO",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/peeling_painted_wall/peeling_painted_wall_ao_1k.png"
+      },
+      {
+        "file": "peeling_painted_wall_rough_1k.png",
+        "side": 1024,
+        "sha256": "9d48a137644986b46e77947f06ca6bcb050559af3df14dac9b934a2d5b865fe8",
+        "channels": "R",
+        "kind": "Rough",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/peeling_painted_wall/peeling_painted_wall_rough_1k.png"
+      },
+      {
+        "file": "peeling_painted_wall_disp_1k.png",
+        "side": 1024,
+        "sha256": "fb0a7ed1af1387a069c841c6a112012167442db4377c88bc2fccf325dc87693e",
+        "channels": "R",
+        "kind": "Displacement",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/peeling_painted_wall/peeling_painted_wall_disp_1k.png"
+      }
+    ]
+  },
+  "budget": {
+    "runsPerCondition": 1,
+    "wallMinutesPerRun": 30,
+    "maxCandidatesIncludingInitial": 8,
+    "finalSubmissionsPerRun": 1,
+    "earlyStop": true
+  },
+  "evaluation": {
+    "primarySide": 512,
+    "additionalSides": [
+      256,
+      1024
+    ],
+    "primarySeed": "submitted",
+    "additionalSeedOffsetsAtPrimarySide": [
+      1,
+      2
+    ],
+    "samplesPerTexel": 1,
+    "lights": [
+      "diffuse",
+      "directional",
+      "hdri"
+    ]
+  },
+  "evaluationDigest": "ae8d3a245bda295a21c237620d8bc0985d1fff9833b753f1598c25aa3fb387e6",
+  "taskDigest": "768360fbe033788162dfd9f318adb1bd025cbda6b8e42422d016bc223538b073"
+}

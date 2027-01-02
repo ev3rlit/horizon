@@ -498,12 +498,17 @@
         }
       }
       @media (min-width: 1021px) {
+        #grid.all:has(> :nth-child(3):last-child) {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          max-width: min(100%, max(870px, calc(300vh - 930px)));
+        }
         #grid.all:has(> :nth-child(5):last-child) {
           grid-template-columns: repeat(5, minmax(0, 1fr));
           max-width: none;
         }
       }
       @media (max-width: 1020px) {
+        #grid.all:has(> :nth-child(3):last-child) .ref,
         #grid.all:has(> :nth-child(5):last-child) .ref {
           grid-column: 1/-1;
           justify-self: center;
@@ -929,6 +934,7 @@
         if (mode !== 'all' && e.key === 'ArrowLeft') $('prev').click()
       })
       if (ids.length < 2) document.querySelector('[data-page=detail]').hidden = true
+      if (ids.length === 2) document.querySelector('[data-page=detail]').textContent = '나란히 평가'
       save()
       display(style)
       $('res').children[0].click()

@@ -47,6 +47,7 @@ const { round, reference } = JSON.parse(readFileSync(join(dir, 'frozen.json')))
 const source = {
   '01': ['Volcanic Gravel Ground', 'Quixel Megascans', 'Megascans', 'vg', 'vl1oaicfw'],
   '02': ['Herringbone Parquet', 'Poly Haven', 'Poly Haven', 'hp', 'herringbone_parquet'],
+  '03': ['Peeling Painted Wall', 'Poly Haven', 'Poly Haven', 'ppw', 'peeling_painted_wall'],
 }[round]
 assert.ok(
   source &&
