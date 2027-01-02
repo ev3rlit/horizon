@@ -22,7 +22,8 @@ import { skyline, traffic, patch } from './street'
 import { signField } from './sign'
 import { bloom } from '@everlight/rendering/features'
 import { dream, strengths, type Effects } from './dream'
-import { defaultLook, expose, film, highlights, looks, type Look } from './film'
+import { gains, nightShift, type Grid } from './power'
+import { energize, defaultLook, expose, film, highlights, looks, type Look } from './film'
 
 export const world: RenderWorld = {
   id: 'Seoul',
@@ -50,6 +51,9 @@ export const document = render.define(
       description: 'One fixed view of the ridge, office district and boulevard.',
     },
     cycle('survey', { update: update.once() }),
+    cycle('supply', { update: update.onChange('seoul.supply') }),
+    layer('artwork', width, height),
+    layer('feed', width, height),
     layer('facades', width, height),
     layer('flags', width, height),
     layer('optics', width, height),
@@ -57,7 +61,14 @@ export const document = render.define(
     pass.host('bake', {
       cycle: 'survey',
       operation: 'seoul.seed',
-      writes: [write('facades'), write('flags'), write('optics')],
+      writes: [write('artwork'), write('feed'), write('flags'), write('optics')],
+    }),
+    pass.image('offices', {
+      cycle: 'supply',
+      reads: [read('artwork'), read('feed'), read('flags')],
+      uniforms: { grid: vec4f(input('seoul.grid')) },
+      writes: [write('facades')],
+      program: energize,
     }),
     pass.host('commute', { operation: 'seoul.cars', writes: [write('flow')] }),
   ),
@@ -77,7 +88,7 @@ export const document = render.define(
     }),
     texture('image', { size: extent.output(), format: 'rgba8unorm' }),
     pass.image('glints', {
-      cycle: 'survey',
+      cycle: 'supply',
       reads: [read('facades'), read('flags')],
       writes: [write('shine')],
       samplers: { glass },
@@ -108,6 +119,9 @@ export const document = render.define(
 export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') {
   const sign = signField(),
     cars = traffic()
+  let supply = nightShift,
+    grid = gains(supply)
+  let circuits: Grid | undefined
   let stock: Look = defaultLook
   let effects = strengths(dream)
   let clock = [0, 0, 0, 0]
@@ -116,8 +130,10 @@ export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2')
     operations: {
       'seoul.seed': (ctx) => {
         const city = skyline()
+        circuits = city.circuits
         const area = { x: 0, y: 0, width: width * 2, height: height * 2 }
-        ctx.writeTexture('facades', area, pixels(city.light))
+        ctx.writeTexture('feed', area, pixels(city.feed))
+        ctx.writeTexture('artwork', area, pixels(city.light))
         ctx.writeTexture('flags', area, pixels(city.mask))
         ctx.writeTexture('optics', area, pixels(city.optics))
       },
@@ -129,6 +145,8 @@ export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2')
         ),
     },
     inputs: {
+      'seoul.supply': () => supply,
+      'seoul.grid': () => grid,
       'seoul.effects': () => effects,
       'seoul.clock': () => clock,
       'seoul.stock': () => looks[stock].grade,
@@ -161,12 +179,18 @@ export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2')
         lit: boolean,
         look: Look = defaultLook,
         settings: Effects = dream,
+        state = nightShift,
       ) {
+        if (supply !== state) {
+          supply = state
+          grid = gains(state)
+        }
         stock = look
         effects = strengths(settings)
         const { source, spill } = sign(time, lit)
         clock = [time, source, spill, 0]
         view.render({ time, delta, cut: delta === 0 })
+        return circuits!.observe(state)
       },
     }
   } catch (error) {

@@ -1,6 +1,30 @@
 import { atmosphere } from './dream'
 import { wgsl } from '@everlight/rendering'
 
+// Develop the two preintegrated banks only on a power edit. B identifies
+// the lot's supply, RG store night and extra shift responses. The original
+// painting provides colour and interior detail, never a radiometric input.
+export const energize = wgsl`
+fn kernel(id:vec3u)->Out{
+ let xy=vec2i(id.xy);
+ let base=textureLoad(artwork,xy,0).rgb;
+ let f=textureLoad(feed,xy,0).rgb;
+ let marker=textureLoad(flags,xy,0).r;
+ var gain=u.grid.x;
+ if(f.b>.5){gain=u.grid.y;}
+ if(f.b>.833){gain=u.grid.z;}
+ let window=smoothstep(.0,.12,marker)*smoothstep(.0,.09,f.r);
+ let dark=vec3f(.029,.051,.091);
+ let exposure=mix(.78,1.18,smoothstep(.12,.76,f.r));
+ var c=mix(base,mix(dark,base*exposure,gain),window);
+ let glass=vec3f(.73,.92,1.13);
+ let amber=vec3f(1.11,.87,.61);
+ let floorHue=sin(floor(f32(xy.y)/20.)*2.79+floor(f32(xy.x)/104.)*1.3);
+ let tint=mix(glass,amber,smoothstep(.48,.96,floorHue+base.r-base.b));
+ c+=gain*(tint*f.g*u.grid.w*1.25+glass*f.r*(1.-window)*.69);
+ return Out(vec4f(c,1.));
+}
+`
 // Isolate small bright sources before integrating the broad lens halo.
 export const highlights = wgsl`
 fn kernel(id:vec3u)->Out{

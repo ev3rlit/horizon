@@ -11,6 +11,7 @@ import { masses, openings, elevation } from './architecture'
 import { airDepth, neighbors } from './blocks'
 import { dream, strengths } from './dream'
 import { defaultLook, looks } from './film'
+import { gains } from './power'
 import { signField } from './sign'
 
 test('fixed lens preserves the skyline and the bend between the near roofs', () => {
@@ -66,6 +67,7 @@ test('optical depth leaves foreground clear and the farthest buildings in front 
 for (const compute of [true, false])
   test('fixed layers persist through play and edit, compute=' + compute, async () => {
     const device = createRecordingDevice({ compute })
+    let supply = 7
     let baked = 0,
       flow = 0
     let grade = looks[defaultLook].grade
@@ -76,6 +78,8 @@ for (const compute of [true, false])
         {
           id: 'seoul',
           inputs: {
+            'seoul.grid': () => gains(supply),
+            'seoul.supply': () => supply,
             'seoul.effects': () => effects,
             'seoul.stock': () => grade,
             'seoul.clock': () => [1, 1, 1, 0],
@@ -101,6 +105,8 @@ for (const compute of [true, false])
         [1, 0, 'copper'],
         [1, 0, 'midnight'],
       ] as const) {
+        if (look === 'amber') supply = 5
+        if (look === 'midnight') supply = 7
         effects = strengths({ ...dream, reflection: delta === 0 })
         grade = looks[look].grade
         view.render({ time, delta, cut: delta === 0 })
@@ -108,7 +114,8 @@ for (const compute of [true, false])
           .inspect()
           .passes.filter((p) => p.state === 'ran')
           .map((p) => p.pass)
-        assert.equal(passes.includes('glints'), time === 0)
+        for (const id of ['offices', 'glints'])
+          assert.equal(passes.includes(id), time === 0 || look === 'amber' || look === 'midnight', id)
         for (const id of ['commute', 'develop', 'bloom.apply', 'printFilm', 'display'])
           assert.ok(passes.includes(id), id)
       }

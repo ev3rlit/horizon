@@ -1,3 +1,4 @@
+import { powerGrid } from './power'
 import { masses } from './architecture'
 import { district, lane, lengthM, random } from './district'
 import {
@@ -17,7 +18,7 @@ import {
 import { building, neighbors } from './blocks'
 
 function grove(
-  { light, mask, optics }: Plates,
+  { light, mask, optics, feed }: Plates,
   x: number,
   y: number,
   r: number,
@@ -32,7 +33,7 @@ function grove(
       cy = y + d * 0.84 * Math.cos(a)
     const z = rand() * r * 0.36 + 1
     const value = rand() * (lit ? 75 : 16)
-    for (const ctx of [light, mask, optics]) {
+    for (const ctx of [light, mask, optics, feed]) {
       ctx.fillStyle = ctx === light ? rgb(7 + value, 16 + value * 1.08, 19 + value * 0.36) : '#000'
       ctx.beginPath()
       ctx.arc(cx, cy, z, 0, Math.PI * 2)
@@ -57,6 +58,7 @@ function avenue(plates: Plates) {
   const path = [...side(-14.2), ...side(14.2).reverse()]
   poly(p, path, fade(p, [0, 474], [0, 718], '#70584f', '#6a5553', '#68545b'))
   poly(m, path, '#00ff00')
+  poly(plates.feed, path, '#000')
   poly(plates.optics, path, '#410000')
   for (const offset of [-10, -7, -4, -1, 1, 4, 7, 10]) {
     for (let k = 0; k < lengthM; k += 10) {
@@ -112,6 +114,7 @@ function court(city: Plates, x: number, y: number, w: number, tint: string) {
     r = random(Math.floor(x * 37 + y))
   const left = x - w / 2
   rect(p, left, y, w, 63, fade(p, [x, y], [x, y + 63], '#4d5263', '#293349', '#152233'))
+  rect(city.feed, left, y, w, 63, '#000')
   rect(city.mask, left, y, w, 63, '#000')
   rect(city.optics, left, y, w, 63, '#160000')
   for (let i = 0; i < w; i += 9) rect(p, left + i, y + 22, 6, 1, '#b1b2a3ac')
@@ -158,7 +161,7 @@ function aerial(p: Plates['light'], from: number, to: number) {
   )
 }
 export function skyline() {
-  const city = plates(2),
+  const city = plates(2, powerGrid()),
     p = city.light,
     rand = random(4316)
   hills(city)

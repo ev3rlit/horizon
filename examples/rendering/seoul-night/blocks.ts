@@ -1,3 +1,4 @@
+import type { Wall } from './power'
 import { elevation, openings } from './architecture'
 import { cladding, rooms, roofPlant } from './facade'
 import { lens, type Block, unproject, key, random, project, type Point } from './district'
@@ -161,7 +162,15 @@ const numberOf = (arr: string[], n: number) => arr[Math.floor(n * arr.length)]
 export function airDepth(d: number) {
   return Math.round(144 * Math.max(0, Math.min(1, (d - 970) / 1670)))
 }
-function front(plates: Plates, b: Block, w: number, h: number, side: boolean, sourceCenter: number) {
+function front(
+  plates: Plates,
+  b: Block,
+  w: number,
+  h: number,
+  side: boolean,
+  sourceCenter: number,
+  wall: Wall,
+) {
   const { light: p, mask: m } = plates
   const { step: s, style: k, id } = b
   const rand = random(key(id) + (side ? 123 : 0))
@@ -367,6 +376,7 @@ function front(plates: Plates, b: Block, w: number, h: number, side: boolean, so
     let on = rand() < rate,
       light = rand(),
       phase = rand()
+    let bottom = y
     for (const [i, opening] of row.entries()) {
       const x = edge + opening.start + opening.pier
       const bay = opening.width - opening.pier
@@ -436,6 +446,8 @@ function front(plates: Plates, b: Block, w: number, h: number, side: boolean, so
             : black
               ? 0.79 + 0.37 * light
               : 0.49 + 0.35 * light + 0.18 * suiteLight + 0.25 * t
+      bottom = Math.max(bottom, y + dh)
+      wall.window(dx, y, dw, dh, on, intensity)
       pane(p, i, dx, y, dw, dh, on, intensity)
       if (reflectivity > 0) {
         const sampleX = sourceCenter + (w * 0.5 - dx - dw * 0.5) * slope
@@ -475,6 +487,7 @@ function front(plates: Plates, b: Block, w: number, h: number, side: boolean, so
         rect(p, x + 0.51, y - 2, 0.49, s, '#8cabc434')
       }
     }
+    wall.ledge(edge, Math.max(bottom, y + s * 0.9), span)
     if (ribbon && rand() < 0.35) rect(p, edge, y + rowHeight + 1, w - 2 * edge, 1, '#0e1628ae')
   }
   if (k === 'fins' || k === 'stone' || k === 'lantern' || k === 'ribs') {
@@ -543,6 +556,7 @@ function front(plates: Plates, b: Block, w: number, h: number, side: boolean, so
   rect(p, 0, h * 0.9, w, h * 0.1, fade(p, [0, h * 0.9], [0, h], '#111b2900', '#050b149a'))
   if (!side) {
     if (k === 'lattice') {
+      rect(plates.feed, w * 0.45, 61, 18, 7, '#000')
       rect(plates.optics, w * 0.45, 61, 18, 67, rgb(reach, 0, 0))
       // Red aviation marker and six blue panels have separate circuits.
       rect(p, w * 0.45, 61, 18, 7, '#fe5060')
@@ -550,6 +564,7 @@ function front(plates: Plates, b: Block, w: number, h: number, side: boolean, so
       halo(m, w * 0.52, 103, 46, '#00ffff', 0.6)
       for (let i = 1; i <= 6; i++) {
         rect(p, w * 0.45, 61 + i * 10, 18, 7, '#263645ce')
+        rect(plates.feed, w * 0.45, 61 + i * 10, 18, 7, '#000')
         rect(m, w * 0.45, 61 + i * 10, 18, 7, '#00ffff')
         rect(p, w * 0.45 + 4, 61 + i * 10, 7, 7, '#587295')
       }
@@ -599,6 +614,7 @@ function front(plates: Plates, b: Block, w: number, h: number, side: boolean, so
       const sh = id === 'C7' ? 23 : k === 'lattice' ? 9 : id === 'B1' ? 12 : 2.3 + rand() * 4
       rect(p, sx - 1, sy - 1, size + 2, sh + 3, '#122339')
       rect(p, sx, sy, size, sh, col)
+      rect(plates.feed, sx, sy, size, sh, '#000')
       rect(m, sx, sy, size, sh, '#6e0000')
       for (let x = 0; x < size - 2; x += 3.55)
         rect(p, sx + x, sy + rand(), 1.4 + rand() * 2.1, sh * 0.87, rand() < 0.7 ? '#fff' : '#daeffe90')
@@ -665,6 +681,7 @@ export function building(plates: Plates, b: Block) {
   const rand = random(key(id) + 90)
   const roof = [u, v, z, a]
   poly(p, roof, '#111d2c')
+  poly(plates.feed, roof, '#000')
   poly(m, roof, '#000')
   const roofDepth = rgb(airDepth(d), 0, 0)
   poly(plates.optics, roof, roofDepth)
@@ -681,6 +698,7 @@ export function building(plates: Plates, b: Block) {
       const l = u[0] + rand() * (span - w),
         y = u[1] + (a[1] - u[1]) * rand() * 0.81
       roofPlant(p, l, y, w, hh, key(id) + Math.floor(l * 11))
+      rect(plates.feed, l, y - hh, w, hh, '#000')
       rect(m, l, y - hh, w, hh, '#000')
       rect(plates.optics, l, y - hh, w, hh, roofDepth)
       if (rand() < 0.46) line(p, [l + 1, y], [l + 1, y - hh - 11 * rand()], '#25303e', 1.1)
@@ -689,7 +707,7 @@ export function building(plates: Plates, b: Block) {
     const w = r[0] - l[0],
       height = base[1] - l[1]
     if (w < 0.1 || height < 0.1) return
-    for (const ctx of [p, m, plates.optics]) {
+    for (const ctx of [p, m, plates.optics, plates.feed]) {
       ctx.save()
       ctx.transform(1, (r[1] - l[1]) / w, (base[0] - l[0]) / height, 1, l[0], l[1])
       ctx.beginPath()
@@ -697,8 +715,17 @@ export function building(plates: Plates, b: Block) {
       ctx.clip()
     }
     const across = side ? (l[0] < 817 ? 1 : -1) * 210 : (yaw < 0 ? -1 : 1) * 154 + yaw * 1280
-    front(plates, b, w, height, side, (l[0] + r[0]) * 0.5 + across)
-    for (const ctx of [p, m, plates.optics]) ctx.restore()
+    const wall = plates.circuits.wall(
+      plates.feed,
+      b,
+      w,
+      height,
+      yaw,
+      !side ? 'front' : l === z ? 'right' : 'left',
+    )
+    front(plates, b, w, height, side, (l[0] + r[0]) * 0.5 + across, wall)
+    wall.publish()
+    for (const ctx of [p, m, plates.optics, plates.feed]) ctx.restore()
   }
   if (v[0] > z[0]) face(z, v, project(right, 0, frontR), true)
   else face(u, a, project(left - yaw * depth, 0, frontL + depth), true)

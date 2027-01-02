@@ -1,3 +1,4 @@
+import type { Grid } from './power'
 import { lens, random, type Point } from './district'
 export const width = lens.width + lens.pad * 2,
   height = lens.height
@@ -65,15 +66,15 @@ export function star(p: Pen, x: number, y: number, r: number, color: string, fla
   }
 }
 // The colour and visibility layers use the same projected edges, even for unlit roofs.
-export type Plates = { light: Pen; mask: Pen; optics: Pen }
-export function plates(scale: number): Plates {
+export type Plates = { light: Pen; mask: Pen; optics: Pen; feed: Pen; circuits: Grid }
+export function plates(scale: number, circuits: Grid): Plates {
   const create = () => {
     const p = paper(width * scale, height * scale)
     p.scale(scale, scale)
     p.translate(lens.pad, 0)
     return p
   }
-  return { light: create(), mask: create(), optics: create() }
+  return { light: create(), mask: create(), optics: create(), feed: create(), circuits }
 }
 export function beacon({ light, mask }: Plates, x: number, y: number, r: number) {
   star(light, x, y, r, '#ff5154')
