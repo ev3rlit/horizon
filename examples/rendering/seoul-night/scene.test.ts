@@ -8,8 +8,9 @@ import { transmission } from './street'
 import { rooms } from './facade'
 import { type Pen } from './paint'
 import { masses, openings, elevation } from './architecture'
-import { neighbors } from './blocks'
-import { looks } from './film'
+import { airDepth, neighbors } from './blocks'
+import { dream, strengths } from './dream'
+import { defaultLook, looks } from './film'
 import { signField } from './sign'
 
 test('fixed lens preserves the skyline and the bend between the near roofs', () => {
@@ -50,18 +51,35 @@ test('one circuit drives the visible source and the sill with distinct responses
   assert.deepEqual(evaluate(6, true), on)
   assert.notDeepEqual(evaluate(12, true), on)
 })
+test('Dream starts with independently switchable light, haze and glass', () => {
+  assert.equal(defaultLook, 'dream')
+  assert.deepEqual(strengths(dream), [1, 1, 1, 0])
+  assert.deepEqual(strengths({ ...dream, breath: false }), [0, 1, 1, 0])
+  assert.deepEqual(strengths({ ...dream, haze: false }), [1, 0, 1, 0])
+  assert.deepEqual(strengths({ ...dream, reflection: false }), [1, 1, 0, 0])
+})
+test('optical depth leaves foreground clear and the farthest buildings in front of the ridges', () => {
+  assert.equal(airDepth(970), 0)
+  assert.ok(airDepth(1070) < airDepth(1520) && airDepth(1520) < airDepth(2220))
+  for (const b of [...district, ...neighbors]) assert.ok(airDepth(b.d) >= 0 && airDepth(b.d) < 172)
+})
 for (const compute of [true, false])
   test('fixed layers persist through play and edit, compute=' + compute, async () => {
     const device = createRecordingDevice({ compute })
     let baked = 0,
       flow = 0
-    let grade = looks.midnight.grade
+    let grade = looks[defaultLook].grade
+    let effects = strengths(dream)
     const renderer = createRenderer({
       device,
       modules: [
         {
           id: 'seoul',
-          inputs: { 'seoul.stock': () => grade, 'seoul.clock': () => [1, 1, 1, 0] },
+          inputs: {
+            'seoul.effects': () => effects,
+            'seoul.stock': () => grade,
+            'seoul.clock': () => [1, 1, 1, 0],
+          },
           operations: {
             'seoul.seed': () => {
               baked++
@@ -76,12 +94,14 @@ for (const compute of [true, false])
     try {
       const view = await renderer.view({ id: 'panorama', camera, world, document, size: [1920, 1080] })
       for (const [time, delta, look] of [
-        [0, 0, 'midnight'],
-        [1, 1, 'midnight'],
+        [0, 0, defaultLook],
+        [1, 1, defaultLook],
+        [1, 0, defaultLook],
         [1, 0, 'amber'],
         [1, 0, 'copper'],
         [1, 0, 'midnight'],
       ] as const) {
+        effects = strengths({ ...dream, reflection: delta === 0 })
         grade = looks[look].grade
         view.render({ time, delta, cut: delta === 0 })
         const passes = view
@@ -93,7 +113,7 @@ for (const compute of [true, false])
           assert.ok(passes.includes(id), id)
       }
       assert.equal(baked, 1)
-      assert.equal(flow, 5)
+      assert.equal(flow, 6)
     } finally {
       renderer.dispose()
       device.dispose()

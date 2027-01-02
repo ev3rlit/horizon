@@ -1,6 +1,6 @@
 import { elevation, openings } from './architecture'
 import { cladding, rooms, roofPlant } from './facade'
-import { type Block, unproject, key, random, project, type Point } from './district'
+import { lens, type Block, unproject, key, random, project, type Point } from './district'
 import { type Plates, rect, poly, line, fade, rgb, halo, beacon } from './paint'
 
 // Infills are hand placed by the two front corners of their eaves.
@@ -156,7 +156,12 @@ export const neighbors = infill.map(([u, v, y, d, style, lit]): Block => {
 })
 
 const numberOf = (arr: string[], n: number) => arr[Math.floor(n * arr.length)]
-function front(plates: Plates, b: Block, w: number, h: number, side = false) {
+// The projected optics plate carries air depth, pane reflectivity, and the
+// horizontal source coordinate. Occluders overwrite all three together.
+export function airDepth(d: number) {
+  return Math.round(144 * Math.max(0, Math.min(1, (d - 970) / 1670)))
+}
+function front(plates: Plates, b: Block, w: number, h: number, side: boolean, sourceCenter: number) {
   const { light: p, mask: m } = plates
   const { step: s, style: k, id } = b
   const rand = random(key(id) + (side ? 123 : 0))
@@ -251,6 +256,23 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
     fade(p, [0, 0], [w, h], tint(0.78 * dark), tint(1.14 * dark), tint(dark * 0.91), tint(1.42 * dark)),
   )
   rect(m, 0, 0, w, h, '#000')
+  const reach = airDepth(b.d)
+  rect(plates.optics, 0, 0, w, h, rgb(reach, 0, 0))
+  const reflectivity =
+    stone || core
+      ? 0
+      : finish === 'mirrored'
+        ? 1
+        : lattice
+          ? 0.91
+          : black
+            ? 0.94
+            : glass || finish === 'smoke'
+              ? 0.74
+              : 0.32
+  const tilt = random(key(id + '.pane'))
+  const slope = side ? 2.3 : 1.28
+  const glints = Array.from({ length: n }, () => 0.63 + tilt() * 0.37)
   if (
     k === 'blank' ||
     k === 'fins' ||
@@ -415,6 +437,23 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
               ? 0.79 + 0.37 * light
               : 0.49 + 0.35 * light + 0.18 * suiteLight + 0.25 * t
       pane(p, i, dx, y, dw, dh, on, intensity)
+      if (reflectivity > 0) {
+        const sampleX = sourceCenter + (w * 0.5 - dx - dw * 0.5) * slope
+        const strength = reflectivity * glints[i] * (on ? 0.37 : 1) * (side ? 1 : 0.88)
+        if (sampleX > 0 && sampleX < lens.width)
+          rect(
+            plates.optics,
+            dx,
+            y,
+            dw,
+            dh,
+            rgb(
+              reach,
+              255 * strength,
+              (255 * strength * (sampleX + lens.pad)) / (lens.width + 2 * lens.pad),
+            ),
+          )
+      }
       if (on) {
         // Red values below 128 carry a fixed fixture level. The upper
         // interval is reserved for the phase of switchable office suites.
@@ -504,6 +543,7 @@ function front(plates: Plates, b: Block, w: number, h: number, side = false) {
   rect(p, 0, h * 0.9, w, h * 0.1, fade(p, [0, h * 0.9], [0, h], '#111b2900', '#050b149a'))
   if (!side) {
     if (k === 'lattice') {
+      rect(plates.optics, w * 0.45, 61, 18, 67, rgb(reach, 0, 0))
       // Red aviation marker and six blue panels have separate circuits.
       rect(p, w * 0.45, 61, 18, 7, '#fe5060')
       halo(p, w * 0.52, 64, 14, '#f4273e', 0.5)
@@ -626,6 +666,8 @@ export function building(plates: Plates, b: Block) {
   const roof = [u, v, z, a]
   poly(p, roof, '#111d2c')
   poly(m, roof, '#000')
+  const roofDepth = rgb(airDepth(d), 0, 0)
+  poly(plates.optics, roof, roofDepth)
   for (let i = 0; i < 16; i++) {
     const t = rand(),
       y = u[1] + (a[1] - u[1]) * t
@@ -640,21 +682,23 @@ export function building(plates: Plates, b: Block) {
         y = u[1] + (a[1] - u[1]) * rand() * 0.81
       roofPlant(p, l, y, w, hh, key(id) + Math.floor(l * 11))
       rect(m, l, y - hh, w, hh, '#000')
+      rect(plates.optics, l, y - hh, w, hh, roofDepth)
       if (rand() < 0.46) line(p, [l + 1, y], [l + 1, y - hh - 11 * rand()], '#25303e', 1.1)
     }
   function face(l: Point, r: Point, base: Point, side: boolean) {
     const w = r[0] - l[0],
       height = base[1] - l[1]
     if (w < 0.1 || height < 0.1) return
-    for (const ctx of [p, m]) {
+    for (const ctx of [p, m, plates.optics]) {
       ctx.save()
       ctx.transform(1, (r[1] - l[1]) / w, (base[0] - l[0]) / height, 1, l[0], l[1])
       ctx.beginPath()
       ctx.rect(0, side ? 0 : -10, w + 0.2, height + 10)
       ctx.clip()
     }
-    front(plates, b, w, height, side)
-    for (const ctx of [p, m]) ctx.restore()
+    const across = side ? (l[0] < 817 ? 1 : -1) * 210 : (yaw < 0 ? -1 : 1) * 154 + yaw * 1280
+    front(plates, b, w, height, side, (l[0] + r[0]) * 0.5 + across)
+    for (const ctx of [p, m, plates.optics]) ctx.restore()
   }
   if (v[0] > z[0]) face(z, v, project(right, 0, frontR), true)
   else face(u, a, project(left - yaw * depth, 0, frontL + depth), true)

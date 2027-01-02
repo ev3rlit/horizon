@@ -21,7 +21,8 @@ import { width, height, pixels } from './paint'
 import { skyline, traffic, patch } from './street'
 import { signField } from './sign'
 import { bloom } from '@everlight/rendering/features'
-import { expose, film, highlights, looks, type Look } from './film'
+import { dream, strengths, type Effects } from './dream'
+import { defaultLook, expose, film, highlights, looks, type Look } from './film'
 
 export const world: RenderWorld = {
   id: 'Seoul',
@@ -51,11 +52,12 @@ export const document = render.define(
     cycle('survey', { update: update.once() }),
     layer('facades', width, height),
     layer('flags', width, height),
+    layer('optics', width, height),
     layer('flow', patch.w, patch.h),
     pass.host('bake', {
       cycle: 'survey',
       operation: 'seoul.seed',
-      writes: [write('facades'), write('flags')],
+      writes: [write('facades'), write('flags'), write('optics')],
     }),
     pass.host('commute', { operation: 'seoul.cars', writes: [write('flow')] }),
   ),
@@ -82,8 +84,8 @@ export const document = render.define(
       program: highlights,
     }),
     pass.image('develop', {
-      reads: [read('facades'), read('flags'), read('flow'), read('shine')],
-      uniforms: { clock: vec4f(input('seoul.clock')) },
+      reads: [read('facades'), read('flags'), read('flow'), read('shine'), read('optics')],
+      uniforms: { clock: vec4f(input('seoul.clock')), effects: vec4f(input('seoul.effects')) },
       writes: [write('negative'), write('scene.resolved', { as: 'highlights', stage: 'resolve' })],
       samplers: { glass },
       program: expose,
@@ -106,7 +108,8 @@ export const document = render.define(
 export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2') {
   const sign = signField(),
     cars = traffic()
-  let stock: Look = 'midnight'
+  let stock: Look = defaultLook
+  let effects = strengths(dream)
   let clock = [0, 0, 0, 0]
   const module: HostModule = {
     id: 'seoul',
@@ -116,6 +119,7 @@ export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2')
         const area = { x: 0, y: 0, width: width * 2, height: height * 2 }
         ctx.writeTexture('facades', area, pixels(city.light))
         ctx.writeTexture('flags', area, pixels(city.mask))
+        ctx.writeTexture('optics', area, pixels(city.optics))
       },
       'seoul.cars': (ctx) =>
         ctx.writeTexture(
@@ -124,7 +128,11 @@ export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2')
           cars(clock[0]),
         ),
     },
-    inputs: { 'seoul.clock': () => clock, 'seoul.stock': () => looks[stock].grade },
+    inputs: {
+      'seoul.effects': () => effects,
+      'seoul.clock': () => clock,
+      'seoul.stock': () => looks[stock].grade,
+    },
   }
   const device =
     api === 'webgpu' ? await createWebGPUDevice({ canvas }) : await createWebGL2Device({ canvas })
@@ -147,8 +155,15 @@ export async function night(canvas: HTMLCanvasElement, api: 'webgpu' | 'webgl2')
     })
     return {
       dispose,
-      draw(time: number, delta: number, lit: boolean, look: Look = 'midnight') {
+      draw(
+        time: number,
+        delta: number,
+        lit: boolean,
+        look: Look = defaultLook,
+        settings: Effects = dream,
+      ) {
         stock = look
+        effects = strengths(settings)
         const { source, spill } = sign(time, lit)
         clock = [time, source, spill, 0]
         view.render({ time, delta, cut: delta === 0 })

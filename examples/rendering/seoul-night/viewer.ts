@@ -1,14 +1,18 @@
 import { retireCanvas } from '../radiance-band/canvas'
 import { width, height } from './paint'
 import { lens } from './district'
-import { looks, type Look } from './film'
+import { dream, type Effects } from './dream'
+import { defaultLook, looks, type Look } from './film'
 import { night } from './scene'
 
 export async function openSeoul(root: HTMLElement, editor = false) {
   const opts = new URLSearchParams(location.search)
   const names = Object.keys(looks) as Look[]
   const initialLook = opts.get('look') ?? root.dataset.look
-  let look = names.find((name) => name === initialLook) ?? 'midnight'
+  let look = names.find((name) => name === initialLook) ?? defaultLook
+  let effects: Effects = { ...dream }
+  const off = { breath: false, haze: false, reflection: false }
+  if (opts.get('effects') === 'off') effects = off
   const requested = opts.get('api')
   let api: 'webgpu' | 'webgl2' =
     requested === 'webgl2' || (!requested && !navigator.gpu) ? 'webgl2' : 'webgpu'
@@ -27,11 +31,11 @@ export async function openSeoul(root: HTMLElement, editor = false) {
 </style>
 <canvas width="1920" height="1080" aria-label="서울의 밤, 산 능선 아래 도심과 오른쪽 대로의 차량"></canvas>
 <output>서울의 밤</output>
-<nav aria-label="장면 조절"><button title="Space">일시 정지</button><button title="L">간판 끄기</button><button title="색감 전환 (C)" aria-label="색감 전환"></button><button title="F">전체 화면</button></nav>`
+<nav aria-label="장면 조절"><button title="Space">일시 정지</button><button title="L">간판 끄기</button><button title="색감 전환 (C)" aria-label="색감 전환"></button><button title="전체 효과 D · 호흡 B · 대기 H · 반사 R"></button><button title="F">전체 화면</button></nav>`
   root.replaceChildren(app)
   let canvas = app.querySelector('canvas')!
   const status = app.querySelector('output')!
-  const [play, light, color, full] = app.querySelectorAll('button')
+  const [play, light, color, effect, full] = app.querySelectorAll('button')
   const stop = new AbortController(),
     { signal } = stop
   let scene: Awaited<ReturnType<typeof night>> | undefined
@@ -55,7 +59,13 @@ export async function openSeoul(root: HTMLElement, editor = false) {
     }
   }
   function draw(dt: number) {
-    scene!.draw(time, dt, lit, look)
+    scene!.draw(time, dt, lit, look, effects)
+    const state = Object.values(effects).every(Boolean)
+      ? '전체 효과'
+      : Object.values(effects).some(Boolean)
+        ? '일부 효과'
+        : '효과 꺼짐'
+    if (effect.textContent !== state) effect.textContent = state
     if (canvas.dataset.look !== look) {
       canvas.dataset.look = look
       color.textContent = looks[look].label
@@ -124,6 +134,11 @@ export async function openSeoul(root: HTMLElement, editor = false) {
       look = names[(names.indexOf(look) + 1) % names.length]
       draw(0)
     }
+    effect.onclick = () => {
+      effects = Object.values(effects).some(Boolean) ? off : dream
+      draw(0)
+    }
+    const keys: Record<string, keyof Effects> = { KeyB: 'breath', KeyH: 'haze', KeyR: 'reflection' }
     full.onclick = () => {
       void (document.fullscreenElement ? document.exitFullscreen() : app.requestFullscreen()).catch(
         (error) => console.warn(error),
@@ -153,6 +168,12 @@ export async function openSeoul(root: HTMLElement, editor = false) {
           e.preventDefault()
           play.click()
         }
+        const key = keys[e.code]
+        if (key) {
+          effects = { ...effects, [key]: !effects[key] }
+          draw(0)
+        }
+        if (e.code === 'KeyD') effect.click()
         if (e.code === 'KeyC') color.click()
         if (e.code === 'KeyL') light.click()
         if (e.code === 'KeyF' && !full.hidden) full.click()

@@ -1,3 +1,4 @@
+import { atmosphere } from './dream'
 import { wgsl } from '@everlight/rendering'
 
 // Isolate small bright sources before integrating the broad lens halo.
@@ -20,6 +21,7 @@ fn kernel(id:vec3u)->Out{
 
 export const expose = wgsl`
 fn glow(p:vec2f)->vec3f { return textureSampleLevel(shine,glass,p,0.).rgb; }
+${atmosphere}
 fn kernel(id:vec3u)->Out{
  let uv=(vec2f(id.xy)+.5)/view.outputSize;
  let size=vec2f(1712.,962.);
@@ -40,9 +42,7 @@ fn kernel(id:vec3u)->Out{
  let m=textureSampleLevel(flags,glass,uv,0.).rgb;
  let zone=textureLoad(flags,vec2i(uv*size*2.),0).r;
  let lamp=smoothstep(.035,.42,m.r);
- let phase=fract((zone-.5647)*2.44+t*.012);
- let office=smoothstep(.008,.024,phase)*(1.-smoothstep(.12,.135,phase));
- let dimmer=office*step(.56,zone);
+ let dimmer=suite(zone,t);
  // Exposed ceiling fixtures have headroom above the diffuse cladding.
  c*=1.+lamp*.48;
  c*=1.-.68*dimmer;
@@ -69,6 +69,14 @@ fn kernel(id:vec3u)->Out{
    c*=1.-.55*max(m.g-m.b,0.)*smoothstep(.16,.8,cars.r);
    c+=cars*max(m.g-m.b,0.)*vec3f(1.52,1.,1.39);
  }
+ let surface=textureSampleLevel(optics,glass,uv,0.).rgb;
+
+ let power=circuit(p,t);
+ c*=mix(1.,power,max(lamp,smoothstep(.36,.95,max(c.r,c.b))));
+ if(surface.g>.02 && u.effects.z>0.){
+   c+=return_light(surface,p,t)*(1.-.62*lamp);
+ }
+ if(surface.r>.001 && u.effects.y>0.){c=valley(c,p,surface.r,t);}
  // Narrow lens diffusion, a short horizontal glint, and a weaker
  // long tail. Keep the direct response and scattered light distinct.
  let h=vec2f(2.5,0.)/size;
@@ -81,7 +89,7 @@ fn kernel(id:vec3u)->Out{
  let ray=glow(uv+4.*h)+glow(uv-4.*h);
  let bloom=.26*core+.068*shoulder+.038*wing+.044*ray;
  let scatter=1.-.8*smoothstep(.13,.53,dot(bloom,vec3f(.25,.64,.11)));
- c+=bloom*vec3f(.83,.98,1.09)*scatter*(1.-.59*dimmer);
+ c+=power*bloom*vec3f(.83,.98,1.09)*scatter*(1.-.59*dimmer);
  // Relative linear exposure. The painted plate is display-referred and has
  // no absolute calibration. Keep bright fixtures unclipped through diffusion.
  let linear=c*c;
@@ -101,6 +109,7 @@ export const looks = {
   neutral: { label: '기본', grade: [1, 0, 0, 0] },
 }
 export type Look = keyof typeof looks
+export const defaultLook: Look = 'dream'
 export const film = wgsl`
 fn noise(p:vec2f)->f32{
  var a=fract(p.xyx*vec3f(.1031,.103,.0973));

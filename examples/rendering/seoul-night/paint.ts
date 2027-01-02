@@ -65,7 +65,7 @@ export function star(p: Pen, x: number, y: number, r: number, color: string, fla
   }
 }
 // The colour and visibility layers use the same projected edges, even for unlit roofs.
-export type Plates = { light: Pen; mask: Pen }
+export type Plates = { light: Pen; mask: Pen; optics: Pen }
 export function plates(scale: number): Plates {
   const create = () => {
     const p = paper(width * scale, height * scale)
@@ -73,7 +73,7 @@ export function plates(scale: number): Plates {
     p.translate(lens.pad, 0)
     return p
   }
-  return { light: create(), mask: create() }
+  return { light: create(), mask: create(), optics: create() }
 }
 export function beacon({ light, mask }: Plates, x: number, y: number, r: number) {
   star(light, x, y, r, '#ff5154')
@@ -88,6 +88,7 @@ export function hills(plates: Plates) {
     halo(p, rand() * 1700 - 40, 115 + 170 * rand(), 48 + rand() * 195, '#384e6a', rand() * 0.022)
   // Low haze catches the light of the far district. Paint it before the ridges
   // so the near hills cut through the skyglow, even at a subpixel edge.
+  rect(plates.optics, -50, 0, 1740, 520, '#ff0000')
   const sky = random(5124)
   p.save()
   p.scale(1, 0.46)
@@ -110,6 +111,7 @@ export function hills(plates: Plates) {
       r = 0.25 + sky() ** 5 * 0.85
     rect(p, x, y, r, r, rgb(164, 206, 244, 0.13 + sky() * 0.55))
   }
+  let reach = 236
   function ridge(points: Point[], top: string, foot: string, spread: number) {
     const path: Point[] = []
     for (let i = 1; i < points.length; i++) {
@@ -123,6 +125,8 @@ export function hills(plates: Plates) {
         ])
       }
     }
+    poly(plates.optics, [...path, [1720, 480], [-50, 480]], rgb(reach, 0, 0))
+    reach -= 32
     poly(p, [...path, [1720, 480], [-50, 480]], fade(p, [0, 100], [0, 390], top, foot))
     for (let i = 0; i < 1500; i++) {
       const [x, y] = path[Math.floor(rand() * path.length)]
