@@ -3,7 +3,8 @@ import { build } from 'esbuild'
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
-const output = process.argv[2]
+const [output, look] = process.argv.slice(2)
+if (look && !/^[a-z]+$/.test(look)) throw Error('Expected a lowercase look name')
 if (!output) throw Error('Supply a destination HTML path')
 const entry = new URL('main.ts', import.meta.url)
 const { outputFiles } = await build({
@@ -20,8 +21,10 @@ const script = '<script type="module" src="./main.ts"></script>'
 if (!source.includes(script) || outputFiles.length !== 1) throw Error('Expected a single inline entry')
 await writeFile(
   output,
-  source.replace(
-    script,
-    () => '<script>' + outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>',
-  ),
+  source
+    .replace('<main id="root"', look ? '<main id="root" data-look="' + look + '"' : '<main id="root"')
+    .replace(
+      script,
+      () => '<script>' + outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>',
+    ),
 )

@@ -90,11 +90,14 @@ fn kernel(id:vec3u)->Out{
  return Out(vec4f(linear,1.),vec4f(linear*shineWeight*shineWeight,1.));
 }
 `
-// Exposure, diffused highlight gain, colour separation, indigo tint.
+// Exposure, highlight diffusion, colour separation, tint. Positive tints
+// grade towards indigo. Negative tints interpolate from amber to copper.
 export const looks = {
   midnight: { label: '미드나이트', grade: [0.65, 0.193, 0.91, 0.29] },
   dream: { label: '잔광', grade: [0.71, 0.47, 0.52, 0.74] },
   pop: { label: '시티팝', grade: [0.68, 0.22, 1.31, 1.18] },
+  amber: { label: '앰버', grade: [0.67, 0.26, 0.89, -1] },
+  copper: { label: '코퍼', grade: [0.69, 0.325, 1.05, -2] },
   neutral: { label: '기본', grade: [1, 0, 0, 0] },
 }
 export type Look = keyof typeof looks
@@ -103,6 +106,42 @@ fn noise(p:vec2f)->f32{
  var a=fract(p.xyx*vec3f(.1031,.103,.0973));
  a+=vec3f(dot(a,a.yzx+33.33));
  return fract((a.x+a.y)*a.z);
+}
+fn moonlight(raw:vec3f,halo:vec3f,stock:vec4f)->vec3f{
+ let c=sqrt(raw);
+ let amount=stock.z;
+ let warm=smoothstep(.006,.19,c.r-c.b);
+ let cool=smoothstep(.015,.29,c.b-c.r);
+ let lamps=smoothstep(.17,.9,max(c.r,c.b));
+ let gold=vec3f(1.48,.79,.39);
+ let ice=vec3f(.42,1.16,1.34);
+ let tint=mix(vec3f(.98,.85,1.04),gold,warm);
+ let pigment=mix(tint,ice,cool);
+ let shade=vec3f(.35,.7,1.06);
+ let peak=smoothstep(.64,1.36,max(max(c.r,c.b),c.g));
+ let light=raw*(.91+1.69*peak*peak)*mix(vec3f(1.),mix(shade,pigment,lamps),amount);
+ let air=halo*vec3f(.58,1.,1.53);
+ return max(vec3f(0.),light+air*stock.y);
+}
+// Grade the print by tonal range. Keep red warning lamps and a few cool
+// electric signs distinct from the warm glass, without changing the source.
+fn tungsten(raw:vec3f,halo:vec3f,stock:vec4f)->vec3f{
+ let c=sqrt(raw);
+ let rose=clamp(-stock.w-1.,0.,1.);
+ let y=dot(c,vec3f(.21,.68,.11));
+ let vivid=smoothstep(.02,.24,c.b-c.r);
+ let practical=smoothstep(.01,.18,c.r-c.b);
+ let shade=mix(vec3f(1.14,.65,.58),vec3f(1.17,.46,.81),rose);
+ let brass=mix(vec3f(2.38,.74,.115),vec3f(2.19,.49,.245),rose);
+ let cream=mix(vec3f(1.54,1.04,.69),vec3f(1.72,.94,.66),rose);
+ let flame=mix(cream,brass,clamp(vivid*.83+practical,0.,1.));
+ let tint=mix(shade,flame,smoothstep(.05,.40,y));
+ let neon=smoothstep(.23,.58,c.b-c.r)*smoothstep(.57,1.14,c.b);
+ let red=smoothstep(.10,.4,c.r-c.g);
+ let peak=smoothstep(.62,1.33,max(max(c.r,c.b),c.g));
+ let glass=mix(raw,vec3f(y*y)*tint,stock.z*(1.-.98*neon)*(1.-.97*red));
+ let glow=dot(halo,vec3f(.2,.61,.19))*mix(vec3f(2.36,.80,.18),vec3f(2.17,.46,.28),rose);
+ return max(vec3f(0.),glass*(.88+1.96*peak*peak)+glow*stock.y);
 }
 fn kernel(id:vec3u)->Out{
  let uv=(vec2f(id.xy)+.5)/view.outputSize;
@@ -117,28 +156,24 @@ fn kernel(id:vec3u)->Out{
    c*=1.-.12*vignette;
    c+=vec3f(.009,.002,.001)*(1.-smoothstep(170.,335.,uv.y*962.));
  }else{
-   let amount=u.stock.z;
-   let indigo=u.stock.w;
-   let warm=smoothstep(.006,.19,c.r-c.b);
-   let cool=smoothstep(.015,.29,c.b-c.r);
-   let lamps=smoothstep(.17,.9,max(c.r,c.b));
-   let gold=vec3f(1.48,.79,.39);
-   let ice=vec3f(.42,1.16,1.34);
-   let tint=mix(vec3f(.98,.85,1.04),gold,warm);
-   let pigment=mix(tint,ice,cool);
-   let shade=vec3f(.35,.7,1.06);
-   let peak=smoothstep(.64,1.36,max(max(c.r,c.b),c.g));
-   let light=raw*(.91+1.69*peak*peak)*mix(vec3f(1.),mix(shade,pigment,lamps),amount);
-   let air=halo*vec3f(.58,1.,1.53);
-   let x=max(vec3f(0.),light+air*u.stock.y);
+   var x=vec3f(0.);
+   if(u.stock.w<0.){
+     x=tungsten(raw,halo,u.stock);
+   }else{
+     x=moonlight(raw,halo,u.stock);
+   }
    let density=u.stock.x*(1.-.74*vignette)*(1.-.36*smoothstep(.68,1.,uv.y));
    let e=x*density;
    // Shoulder before display encoding. Bright windows retain their hue until
    // the very top of the response, where the individual channels converge.
    c=sqrt((e*(1.67*e+.34))/(e*(1.65*e+1.)+.53));
    let shadow=1.-smoothstep(.04,.34,c.g);
-   c+=vec3f(.009,.014,.035)*shadow;
-   c+=vec3f(.061,-.016,.069)*indigo*smoothstep(.065,.42,c.b)*shadow;
+   if(u.stock.w<0.){
+     c+=vec3f(.019,.012,.025)*shadow;
+   }else{
+     c+=vec3f(.009,.014,.035)*shadow;
+     c+=vec3f(.061,-.016,.069)*u.stock.w*smoothstep(.065,.42,c.b)*shadow;
+   }
  }
  let grain=(noise(vec2f(id.xy))-.5)*(.008+.018*smoothstep(.09,.39,c.g));
  return Out(vec4f(c+grain,1.));

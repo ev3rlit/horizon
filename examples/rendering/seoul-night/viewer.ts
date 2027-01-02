@@ -7,7 +7,8 @@ import { night } from './scene'
 export async function openSeoul(root: HTMLElement, editor = false) {
   const opts = new URLSearchParams(location.search)
   const names = Object.keys(looks) as Look[]
-  let look = names.find((name) => name === opts.get('look')) ?? 'midnight'
+  const initialLook = opts.get('look') ?? root.dataset.look
+  let look = names.find((name) => name === initialLook) ?? 'midnight'
   const requested = opts.get('api')
   let api: 'webgpu' | 'webgl2' =
     requested === 'webgl2' || (!requested && !navigator.gpu) ? 'webgl2' : 'webgpu'

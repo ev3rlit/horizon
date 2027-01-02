@@ -55,12 +55,13 @@ for (const compute of [true, false])
     const device = createRecordingDevice({ compute })
     let baked = 0,
       flow = 0
+    let grade = looks.midnight.grade
     const renderer = createRenderer({
       device,
       modules: [
         {
           id: 'seoul',
-          inputs: { 'seoul.stock': () => looks.midnight.grade, 'seoul.clock': () => [1, 1, 1, 0] },
+          inputs: { 'seoul.stock': () => grade, 'seoul.clock': () => [1, 1, 1, 0] },
           operations: {
             'seoul.seed': () => {
               baked++
@@ -74,11 +75,14 @@ for (const compute of [true, false])
     })
     try {
       const view = await renderer.view({ id: 'panorama', camera, world, document, size: [1920, 1080] })
-      for (const [time, delta] of [
-        [0, 0],
-        [1, 1],
-        [1, 0],
-      ]) {
+      for (const [time, delta, look] of [
+        [0, 0, 'midnight'],
+        [1, 1, 'midnight'],
+        [1, 0, 'amber'],
+        [1, 0, 'copper'],
+        [1, 0, 'midnight'],
+      ] as const) {
+        grade = looks[look].grade
         view.render({ time, delta, cut: delta === 0 })
         const passes = view
           .inspect()
@@ -89,7 +93,7 @@ for (const compute of [true, false])
           assert.ok(passes.includes(id), id)
       }
       assert.equal(baked, 1)
-      assert.equal(flow, 3)
+      assert.equal(flow, 5)
     } finally {
       renderer.dispose()
       device.dispose()
